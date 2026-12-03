@@ -485,7 +485,7 @@ internal object Grammar {
         )
         point(
             "na", "～な", 5, "(before a noun)",
-            "だ becomes な before a noun: a na-adjective like きれい describes with it (きれいな部屋, a beautiful room). A noun or na-adjective also takes it before ん or の (学生なんだ, 好きなの？).",
+            "だ becomes な before a noun: a na-adjective like きれい describes with it (きれいな部屋, a beautiful room).",
             "きれいな部屋だね。", "It's a beautiful room, huh.",
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・ダ" && it.form == "体言接続" }),
         )
