@@ -476,6 +476,30 @@ class KanaDrillTest {
     }
 
     @Test
+    fun `a missed check is asked again before the new set starts`() {
+        var state = none()
+        val first = state.nextSet()!!.map { KanaCourse.unit(it)!! }
+        state = state.copy(progress = drill(KanaSession(state, day, noon, first, random = Random(6))), lastSetDay = day)
+        val back = day + 7
+        val at = back * 86_400_000L + 12 * 3_600_000L
+        val due = state.due(back, at)
+        val next = state.nextSet()!!.map { KanaCourse.unit(it)!! }
+        val s = KanaSession(state, back, at, next, random = Random(8))
+        val asked = ArrayList<KanaQuestion>()
+        val missed = HashSet<String>()
+        while (true) {
+            val q = s.next() ?: break
+            asked.add(q)
+            // Each check missed the first time, the last one too, whose retry would otherwise fall after the new set's first kana.
+            val wrong = q.unit.text in due && missed.add(q.unit.text)
+            s.answer(q, if (wrong) q.options.first { it != q.answer } else q.answer, 1000, at)
+        }
+        val start = asked.indexOfFirst { it.first }
+        assertEquals(due.size * 2, start)
+        assertTrue(asked.drop(start).none { it.unit.text in due })
+    }
+
+    @Test
     fun `the second look never falls in the night, and kana learned before the rollover wait three hours`() {
         val zone = ZoneId.of("America/St_Johns")
         val clock = StudyClock(zone)

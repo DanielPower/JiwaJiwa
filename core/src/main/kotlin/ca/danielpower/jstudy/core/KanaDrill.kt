@@ -393,9 +393,22 @@ class KanaSession(
         progress[text] = p
 
         queue.removeAt(0)
-        if (item.needed > 0) queue.add(minOf(KanaRules.GAP, queue.size), text)
+        if (item.needed > 0) queue.add(minOf(KanaRules.GAP, retryLimit(item)), text)
         return KanaResult(correct, quick, p, picked)
     }
+
+    /**
+     * How far back in the queue [item] can go again. A missed check is asked
+     * again before the new set starts, even sooner than [KanaRules.GAP], so
+     * the set's lesson and its new kana (maybe a lookalike) never come
+     * between a miss and its retry.
+     */
+    private fun retryLimit(item: Item): Int {
+        if (item.kind in NEW_KINDS || newStarted()) return queue.size
+        return queue.indexOfFirst { items.getValue(it).kind in NEW_KINDS }.takeIf { it >= 0 } ?: queue.size
+    }
+
+    private fun newStarted() = newSet.any { (items[it.text]?.asked ?: 0) > 0 }
 
     companion object {
         private val NEW_KINDS = setOf(Kind.NEW, Kind.KNOW_CHECK)
