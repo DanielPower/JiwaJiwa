@@ -31,6 +31,17 @@ data class Word(
      */
     val storySense: Sense? get() = storySenseIndex?.let(senses::getOrNull) ?: senses.firstOrNull()
 
+    /**
+     * Every sense with its place on the word page (from 0), the story's first:
+     * the reader leads with the meaning the chapter uses, numbered as the
+     * word page numbers it, so the two never disagree.
+     */
+    val sensesStoryFirst: List<IndexedValue<Sense>> get() {
+        val all = senses.withIndex().toList()
+        val pinned = storySenseIndex?.takeIf { it in senses.indices } ?: return all
+        return listOf(all[pinned]) + all.filterIndexed { i, _ -> i != pinned }
+    }
+
     /** Shown in kanji, with furigana available. */
     val showsKanji get() = kanji != null && !usuallyKana && furigana != null
 
