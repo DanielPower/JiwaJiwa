@@ -420,17 +420,21 @@ object StoryPath {
      * What opens [gaps], a story's locked chapters, in a few words: the main
      * thing missing. Grammar you haven't met comes first, since no words
      * open a chapter without it: the lesson for the first chapter's first
-     * point that has one ([lesson] gives a point's topic title). Else how
-     * many more of their words to learn, the most any of them needs. Null
-     * when neither says.
+     * point that has one. [lesson] gives a point's topic title and, when
+     * there's one, the chapter that teaches it in short ("Arrival 7"), since
+     * that chapter is what opens the lesson. Else how many more of their
+     * words to learn, the most any of them needs. Null when neither says.
      */
-    fun opensAfter(gaps: List<StepGap>, lesson: (String) -> String?): String? {
-        gaps.firstNotNullOfOrNull { g -> g.grammar.firstNotNullOfOrNull(lesson) }?.let { return "after the $it lesson" }
+    fun opensAfter(gaps: List<StepGap>, lesson: (String) -> Pair<String, String?>?): String? {
+        gaps.firstNotNullOfOrNull { g -> g.grammar.firstNotNullOfOrNull(lesson) }?.let { (title, where) ->
+            return "after the $title lesson" + where?.let { " ($it)" }.orEmpty()
+        }
         val words = gaps.maxOfOrNull { it.words.size - it.allowance } ?: return null
+        val whose = if (gaps.size == 1) "its" else "their"
         return when {
             words <= 0 -> null
-            words == 1 -> "after 1 more word"
-            else -> "after $words more words"
+            words == 1 -> "after 1 more of $whose words"
+            else -> "after $words more of $whose words"
         }
     }
 

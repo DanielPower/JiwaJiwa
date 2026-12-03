@@ -342,8 +342,11 @@ data class ChapterEntry(
     val newTopic: GrammarTopic?,
     /** Before where you start on the path ([StoryPath.start]): nothing in it was new to you, so it's folded away. */
     val atLevel: Boolean = false,
-    /** The topics of the grammar it's waiting for ([StepGap.grammar]), whose lessons would open it. */
-    val missingTopics: List<GrammarTopic> = emptyList(),
+    /**
+     * The topics of the grammar it's waiting for ([StepGap.grammar]), whose lessons would open it,
+     * each with the first chapter that teaches it, which is what opens the lesson.
+     */
+    val missingTopics: List<Pair<GrammarTopic, Pair<PathSeries, Chapter>?>> = emptyList(),
 ) {
     val ready get() = gap.ready
     val read get() = story.readAt != null
@@ -1056,7 +1059,7 @@ class Repository private constructor(context: Context) {
                 val topic = catalog.topic(c.topic)?.takeIf { !seen.containsAll(it.points) }
                 val needs = needs.getValue(c.story.id)
                 val left = if (series.prologue) StepGap(emptyList(), emptyList(), needs.allowance) else gap(needs)
-                ChapterEntry(series, c, story, left, topic, atLevel = start.before(i, j), missingTopics = left.grammar.mapNotNull(catalog::topicOf).distinct())
+                ChapterEntry(series, c, story, left, topic, atLevel = start.before(i, j), missingTopics = left.grammar.mapNotNull(catalog::topicOf).distinct().map { it to catalog.teaching(it.id).firstOrNull() })
             })
         }.also { once?.path = it }
     }
