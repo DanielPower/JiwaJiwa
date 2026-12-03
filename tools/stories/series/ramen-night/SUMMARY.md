@@ -34,7 +34,7 @@ Alex and Yuki hand over their meal tickets and wait for their ramen.
 
 ### 3. Which one? (`ramen-night/which-one`)
 
-Alex and Yuki choose their ramen, with eggs and beer.
+At the counter, Alex and Yuki add eggs and beer.
 
 - 11 words; 3 new of 3 allowed.
 - Teaches も (`mo`).
