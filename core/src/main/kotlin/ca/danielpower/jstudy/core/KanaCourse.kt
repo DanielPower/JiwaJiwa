@@ -176,10 +176,10 @@ object KanaCourse {
         "ア" to ("エア" to "air"), "エ" to ("エア" to "air"),
         "カ" to ("カカオ" to "cacao"), "キ" to ("キウイ" to "kiwi"), "ケ" to ("ケア" to "care"), "コ" to ("ココア" to "cocoa"),
         "ス" to ("アイス" to "ice"),
-        "タ" to ("タコス" to "tacos"), "テ" to ("テキスト" to "text"), "ト" to ("テキスト" to "text"),
+        "タ" to ("タコス" to "tacos"), "テ" to ("テキスト" to "text"), "ト" to ("テスト" to "test"),
         "ナ" to ("ナイス" to "nice"), "ニ" to ("テニス" to "tennis"), "ネ" to ("ネクタイ" to "necktie"),
         "ハ" to ("ハイテク" to "high-tech"), "フ" to ("ナイフ" to "knife"), "ヘ" to ("ヘア" to "hair"), "ホ" to ("ホスト" to "host"),
-        "マ" to ("マイク" to "mic"), "ミ" to ("ミス" to "mistake"), "ム" to ("ハム" to "ham"), "メ" to ("メモ" to "memo"), "モ" to ("メモ" to "memo"),
+        "マ" to ("マイク" to "mic"), "ミ" to ("ミス" to "mistake"), "ム" to ("ハム" to "ham"), "メ" to ("メモ" to "memo"), "モ" to ("モカ" to "mocha"),
         "ヤ" to ("タイヤ" to "tire"),
         "ラ" to ("クラス" to "class"), "リ" to ("クリスマス" to "Christmas"), "ル" to ("ホテル" to "hotel"), "レ" to ("トイレ" to "restroom"), "ロ" to ("フロア" to "floor"),
         "ワ" to ("ワイン" to "wine"), "ン" to ("エアコン" to "air conditioner"),
@@ -187,8 +187,18 @@ object KanaCourse {
         "パ" to ("パン" to "bread"), "ペ" to ("ペン" to "pen"), "シャ" to ("シャツ" to "shirt"),
     )
 
-    /** Whether [text]'s example comes only from [examples]: the plain kana, hiragana's and katakana's. */
-    fun handPicked(text: String): Boolean = basic.any { row -> row.any { (kana, _) -> kana == text || Kana.toKatakana(kana) == text } }
+    /**
+     * Whether [text]'s example comes only from [examples]: the plain kana,
+     * hiragana's and katakana's, and the few in [noExample].
+     */
+    fun handPicked(text: String): Boolean =
+        text in noExample || basic.any { row -> row.any { (kana, _) -> kana == text || Kana.toKatakana(kana) == text } }
+
+    /**
+     * Kana with no example, though the app would find one: ザ's would be
+     * ヤクザ, and ピザ and デザート need kana taught after it.
+     */
+    private val noExample = setOf("ザ")
 
     /** Words never used as an example, though a story or the dictionary has them: rude, slangy or odd for a first word. */
     val notExamples: Set<String> = setOf(

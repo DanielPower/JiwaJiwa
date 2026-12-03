@@ -272,6 +272,8 @@ class KanaDrillTest {
                 assertTrue(state.canRead(word, set.kana), "$word for $kana")
                 assertTrue(word !in KanaCourse.notExamples, word)
             }
+            // ザ has no word: the friendly ones need kana taught after it.
+            if ("ザ" in set.kana) assertTrue(!state.canRead("ピザ", set.kana) && !state.canRead("デザート", set.kana))
             practised = practised + set.kana.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day) }
         }
         assertEquals(emptySet(), unused)
@@ -284,6 +286,7 @@ class KanaDrillTest {
         }
         assertTrue(KanaCourse.handPicked("イ"))
         assertTrue(!KanaCourse.handPicked("ガ") && !KanaCourse.handPicked("シャ") && !KanaCourse.handPicked("ッ"))
+        assertTrue(KanaCourse.handPicked("ザ") && KanaCourse.examples["ザ"] == null)
     }
 
     @Test
