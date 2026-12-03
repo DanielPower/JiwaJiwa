@@ -32,4 +32,25 @@ class LessonTest {
         assertNull(romajiPieces("～た", setOf("る")))
         assertNull(romajiPieces("～た", emptySet()))
     }
+
+    private fun withForms(title: String, vararg rows: Pair<String, String>) = topic(title).copy(forms = LessonForms(listOf("Verb", "Form"), rows.map { FormRow(it.first, it.second, "") }))
+
+    @Test
+    fun `the ～ note shows its ending on the table's own example`() {
+        val topic = withForms("～た", "来る" to "来た")
+        val note = Lessons.tildeNote(topic)!!
+        assertEquals("～ marks where the word goes: ～た means a word with た on the end, like 来た.", note.joinToString("") { (it as? LessonPiece.English)?.text ?: (it as LessonPiece.Japanese).text })
+        // The example is the table's cell, so it reads as that run.
+        assertEquals(Lessons.blocks(topic).filterIsInstance<LessonBlock.Forms>().single().rows[0].second, note.filterIsInstance<LessonPiece.Japanese>().single())
+    }
+
+    @Test
+    fun `the ～ note picks the form its example ends with, and does without one`() {
+        val te = Lessons.tildeNote(withForms("～て / ～てください", "待つ" to "待ってください"))!!
+        assertEquals("～てください", (te[1] as LessonPiece.English).text)
+        val none = Lessons.tildeNote(topic("～とき"))!!
+        assertEquals(" means a word with とき on the end", (none[2] as LessonPiece.English).text)
+        assertEquals(0, none.filterIsInstance<LessonPiece.Japanese>().size)
+        assertNull(Lessons.tildeNote(topic("だ / です")))
+    }
 }

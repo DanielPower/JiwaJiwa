@@ -1292,12 +1292,8 @@ private fun LessonPage(
     ) {
         Tag("Grammar", MaterialTheme.colorScheme.secondary)
         val body = MaterialTheme.typography.bodyLarge
-        if (topic.title.any { it in "～〜" }) {
-            Text(
-                "～ stands for the word it goes on.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        remember(topic) { Lessons.tildeNote(topic) }?.let {
+            Rich(it, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
         }
         for ((n, block) in blocks.withIndex()) {
             // The first block folded under More: the row that opens it, then the rest only once it's open.
