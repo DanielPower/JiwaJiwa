@@ -1959,13 +1959,22 @@ private fun WordCard(
         if (entry != null) {
             val status = reading.statuses[entry.id]
             Row(verticalAlignment = Alignment.CenterVertically) {
+                val level = if (LocalShowLevels.current) levelLabel(entry.jlpt) + "  ·  " else ""
+                val stageColor = masteryColor(status?.mastery ?: 0)
                 Text(
-                    (if (LocalShowLevels.current) levelLabel(entry.jlpt) + "  ·  " else "") + when {
+                    when {
                         // A story's words you haven't started join your reviews when you finish it; a grammar page has none.
-                        status == null -> "New" + if (reading.lesson == null) ", joins your reviews when you finish" else ""
-                        status.suspended -> "Suspended"
-                        status.state == CardState.NEW -> "New"
-                        else -> "Mastery ${status.mastery}"
+                        status == null -> AnnotatedString(level + "New" + if (reading.lesson == null) ", joins your reviews when you finish" else "")
+                        status.suspended -> AnnotatedString(level + "Suspended")
+                        status.state == CardState.NEW -> AnnotatedString(level + "New")
+                        // Named in its own color, so a word that isn't red says what it is instead.
+                        else -> buildAnnotatedString {
+                            append(level)
+                            withStyle(SpanStyle(color = stageColor, fontWeight = FontWeight.Bold)) {
+                                append(MasteryRules.stage(status.mastery).label)
+                            }
+                            append(" · mastery ${status.mastery}")
+                        }
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
