@@ -42,6 +42,19 @@ data class Word(
         return listOf(all[pinned]) + all.filterIndexed { i, _ -> i != pinned }
     }
 
+    /**
+     * The reader pane's senses, at most [limit], each with its word-page
+     * number (from 0) or null for none. A story sense that isn't the first
+     * leads with no number, since a leading "2." reads as a missing 1; the
+     * rest keep the word page's numbers. A single sense has no number.
+     */
+    fun paneSenses(limit: Int = 3): List<Pair<Int?, Sense>> {
+        val lead = storySenseIndex?.takeIf { it in senses.indices && it != 0 }
+        return sensesStoryFirst.take(limit).map { (i, sense) ->
+            (if (senses.size < 2 || i == lead) null else i) to sense
+        }
+    }
+
     /** Shown in kanji, with furigana available. */
     val showsKanji get() = kanji != null && !usuallyKana && furigana != null
 

@@ -40,4 +40,24 @@ class StorySenseTest {
         assertEquals(listOf(0 to skillful, 1 to delicious), umai(null).sensesStoryFirst.map { it.index to it.value })
         assertEquals(listOf(0 to skillful, 1 to delicious), umai(5).sensesStoryFirst.map { it.index to it.value })
     }
+
+    @Test
+    fun `the pane leaves the story's sense unnumbered when it isn't the first`() {
+        val tasty = Sense(emptyList(), listOf("tasty"), null)
+        val umai = umai(1, listOf(skillful, delicious, tasty))
+        assertEquals(listOf(null to delicious, 0 to skillful, 2 to tasty), umai.paneSenses())
+    }
+
+    @Test
+    fun `the pane numbers every sense when the story's is the first`() {
+        assertEquals(listOf(0 to skillful, 1 to delicious), umai(0).paneSenses())
+        assertEquals(listOf(0 to skillful, 1 to delicious), umai(null).paneSenses())
+    }
+
+    @Test
+    fun `the pane shows at most three senses and no number for a single one`() {
+        val more = listOf(skillful, delicious, Sense(emptyList(), listOf("tasty"), null), Sense(emptyList(), listOf("good"), null))
+        assertEquals(listOf(null, 0, 2), umai(1, more).paneSenses().map { it.first })
+        assertEquals(listOf(null to skillful), umai(null, listOf(skillful)).paneSenses())
+    }
 }
