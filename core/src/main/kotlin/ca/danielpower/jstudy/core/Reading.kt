@@ -168,6 +168,24 @@ data class Headword(val title: String, val alsoWritten: String?) {
             return Headword(title, display.takeIf { it != title && !Kana.isKana(it) })
         }
 
+        /**
+         * A tapped word's card heading. A conjugated word is headed as the page
+         * shows it, read as it's said there (来た, きた), with its dictionary
+         * form (来る, くる) on the line under it: once furigana fades, the card
+         * is where a learner checks how to read what's in front of them, and
+         * 来る's く would have them read 来た "kuta". [display] and [kana] are
+         * the dictionary entry's spelling and reading, null without one.
+         */
+        fun card(word: ReadingWord, display: String?, kana: String?): WordHead {
+            val head = display?.let { of(word.lemma, it) }
+            val base = head?.title ?: word.lemma
+            // A spelling in kana is its own reading: あっち, not the dictionary's あちら.
+            val baseKana = if (Kana.isKana(base)) base else kana
+            val also = head?.alsoWritten?.takeIf { it != baseKana }
+            if (!word.conjugated || word.surface == base) return WordHead(base, baseKana ?: word.reading, also, null, null)
+            return WordHead(word.surface, word.reading, also, base, baseKana?.takeIf { it != base })
+        }
+
         /** How [paragraphs] first write each word, by its dictionary entry. */
         fun spellings(paragraphs: List<List<ReadingWord>>): Map<Long, String> {
             val out = mutableMapOf<Long, String>()
@@ -178,3 +196,17 @@ data class Headword(val title: String, val alsoWritten: String?) {
         }
     }
 }
+
+/**
+ * What heads a word's card: its [title] and [reading], and for a conjugated
+ * word the [dictionary] form it comes from and that form's reading
+ * ([dictionaryReading], null when the form is kana). [alsoWritten] belongs
+ * to the dictionary form.
+ */
+data class WordHead(
+    val title: String,
+    val reading: String,
+    val alsoWritten: String?,
+    val dictionary: String?,
+    val dictionaryReading: String?,
+)

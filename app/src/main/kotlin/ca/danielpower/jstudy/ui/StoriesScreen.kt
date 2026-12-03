@@ -1924,11 +1924,10 @@ private fun WordCard(
     // The topic's page, unless that's the page you're on.
     fun lessonFor(point: GrammarPoint): (() -> Unit)? = reading.lessons[point.id]?.takeIf { it != reading.story.id }?.let { id -> { onLesson(id) } }
     var followed by remember { mutableStateOf<GrammarPoint?>(null) }
-    // Headed as the story wrote it (ついに), with the dictionary's spelling (遂に) beside it.
-    val head = entry?.takeIf { !grammarOnly }?.let { Headword.of(word.lemma, it.display) }
-    val title = if (grammarOnly) word.surface else head?.title ?: word.lemma
-    // A spelling in kana is its own reading: あっち, not the dictionary's あちら.
-    val kana = if (Kana.isKana(title)) title else entry?.kana ?: word.reading
+    // Headed as the story wrote it: 来た read きた, from 来る くる; ついに, also 遂に.
+    val head = Headword.card(word, entry?.display, entry?.kana)
+    val title = if (grammarOnly) word.surface else head.title
+    val kana = head.reading
     followed?.let { point ->
         BackHandler { followed = null }
         GrammarCard(point, back = title, onBack = { followed = null }, onLesson = lessonFor(point))
@@ -1949,7 +1948,7 @@ private fun WordCard(
                 if (!grammarOnly && kana != title) {
                     Text(kana, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                head?.alsoWritten?.takeIf { it != kana }?.let {
+                head.alsoWritten?.takeIf { !grammarOnly && head.dictionary == null }?.let {
                     Text("also $it", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 // A particle on its own isn't said as it is in a sentence (は is wa), so it has no button.
@@ -1965,8 +1964,12 @@ private fun WordCard(
         // Under the title, not at the foot of the meanings, so a long entry never cuts it off.
         if (entry != null) {
             val status = reading.statuses[entry.id]
+            // A conjugated word's dictionary form leads the line: the mastery and meanings are its.
+            val from = head.dictionary?.takeIf { !grammarOnly }?.let { base ->
+                listOfNotNull("from $base", head.dictionaryReading, head.alsoWritten?.let { "also $it" }).joinToString(" ") + "  ·  "
+            }.orEmpty()
             Row(verticalAlignment = Alignment.CenterVertically) {
-                val level = if (LocalShowLevels.current) levelLabel(entry.jlpt) + "  ·  " else ""
+                val level = from + if (LocalShowLevels.current) levelLabel(entry.jlpt) + "  ·  " else ""
                 val stageColor = masteryColor(status?.mastery ?: 0)
                 Text(
                     when {
@@ -2015,7 +2018,7 @@ private fun WordCard(
                 GrammarLinks(word, title, points, onOpen = { followed = it })
             } else if (word.conjugated) {
                 Text(
-                    "${word.surface}: ${word.conjugation.joinToString(", ")}",
+                    (if (word.surface != title) "${word.surface}: " else "") + word.conjugation.joinToString(", "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.secondary,
                 )
