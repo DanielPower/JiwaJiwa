@@ -140,7 +140,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
         Text("Read", style = MaterialTheme.typography.headlineMedium)
 
         // The stories that come with the app, shown once a chapter is within reach.
-        // Those already at your level are folded away before them.
+        // Those already at your level are folded away after them.
         val atLevel = state.path.filter { it.atLevel }
         val shown = state.path.filter { it.shown && !it.atLevel }
         val pace = state.pace
@@ -160,15 +160,16 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                 )
             }
             SectionLabel("Your path", Modifier.padding(top = 8.dp))
-            AtLevelStories(atLevel, state.romaji, vm)
             val listed = state.nothingNew.filter { it.series.single }.map { it.series.id }.toSet()
             for (entry in shown.filter { it.series.id !in listed }) {
                 Box(Modifier.alpha(0.65f)) { PathRow(entry, state.place, state.romaji) { vm.openPathStory(entry) } }
             }
+            AtLevelStories(atLevel, state.romaji, vm)
         } else {
             SectionLabel("Ready to read")
-            AtLevelStories(atLevel, state.romaji, vm)
             for (entry in shown) PathRow(entry, state.place, state.romaji) { vm.openPathStory(entry) }
+            // After them, so the stories under "Ready to read" are the ones to read next.
+            AtLevelStories(atLevel, state.romaji, vm)
         }
         // The stories not open yet, folded away, each with why it's locked.
         val waiting = state.path.filter { !it.shown && it.chapters.isNotEmpty() }
@@ -208,7 +209,7 @@ private fun AtLevelFold(count: Int, content: @Composable () -> Unit) {
     if (count == 0) return
     var open by rememberSaveable { mutableStateOf(false) }
     Row(
-        Modifier.clip(WashiShape).clickable { open = !open }.padding(vertical = 6.dp),
+        Modifier.padding(top = 8.dp).clip(WashiShape).clickable { open = !open }.padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -257,16 +258,15 @@ private fun AtLevelRow(entry: SeriesEntry, romaji: Map<String, String>, onClick:
 }
 
 /**
- * Why the path starts past what's already at your level, in a few words
- * starting lowercase, or null when it starts at the very beginning:
- * "chapters 1–7 use only what you know". [before] names the one story
- * folded whole, when there's one.
+ * Why the path starts past what's already at your level, in a sentence, or
+ * null when it starts at the very beginning: "Chapters 1–7 use only words
+ * you know". [before] names the one story folded whole, when there's one.
  */
 internal fun startReason(start: PathStart, before: String? = null): String? = when {
-    start.chapter == 1 -> "chapter 1 uses only what you know"
-    start.chapter > 1 -> "chapters 1–${start.chapter} use only what you know"
-    start.story == 1 && before != null -> "$before uses only what you know"
-    start.story > 0 -> "earlier stories use only what you know"
+    start.chapter == 1 -> "Chapter 1 uses only words you know"
+    start.chapter > 1 -> "Chapters 1–${start.chapter} use only words you know"
+    start.story == 1 && before != null -> "You already know everything in $before"
+    start.story > 0 -> "You already know everything in the stories before it"
     else -> null
 }
 
@@ -339,10 +339,17 @@ private fun PathRow(entry: SeriesEntry, place: ReaderPlace?, romaji: Map<String,
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val folded = entry.atLevelCount
+                // Earlier chapters still locked when a later one is open, so "Chapter 3 ready" doesn't leave you wondering about 1 and 2.
+                val waiting = entry.next?.let { n -> entry.chapters.takeWhile { it !== n }.filter { !it.read && !it.atLevel && !it.ready } }.orEmpty()
                 if (!single && !done) {
                     Text(
                         // Chapters already at your level aren't counted as unread: say why they're passed instead.
-                        if (folded > 0) startReason(PathStart(0, folded))!!.replaceFirstChar { it.uppercaseChar() } else "${entry.readCount} of ${entry.chapters.size} chapters read",
+                        when {
+                            folded > 0 -> startReason(PathStart(0, folded))!!
+                            waiting.size == 1 -> "Chapter ${waiting.first().chapter.number} opens as you learn"
+                            waiting.isNotEmpty() -> "Chapters ${waiting.first().chapter.number}–${waiting.last().chapter.number} open as you learn"
+                            else -> "${entry.readCount} of ${entry.chapters.size} chapters read"
+                        },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -581,7 +588,7 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         SectionLabel("Already at your level · ${folded.size}")
-                        Text(startReason(PathStart(0, folded.size))!!.replaceFirstChar { it.uppercaseChar() }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(startReason(PathStart(0, folded.size))!!, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Icon(
                         if (foldOpen) WashiIcons.Up else WashiIcons.Down,
