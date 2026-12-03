@@ -67,26 +67,25 @@
   },
   {
     "id": "nai", "title": "～ない", "title_en": "Not", "points": ["nai"],
-    "summary": "～ない on a verb makes it negative, the way friends say it: わかる (understand), わからない (don't understand).",
+    "summary": "～ない on a verb says you don't do it: わかる, understand; わからない, don't understand. It's the plain form friends use.",
     "parts": [
       ["わからない。", "I don't know."],
-      "いる, 食べる and most verbs ending -iru or -eru are \"る verbs\": drop る. The rest move their last sound to the \"a\" row: わかる, わからない; 言う, 言わない.",
+      "わかる changes its last sound, る to ら, before ない.",
       ["人は多くない。", "It's not crowded."],
       "An i-adjective changes too: 多い, 多くない."
     ],
     "forms": {
-      "head": ["Verb", "Not"],
+      "head": ["Word", "Not"],
       "rows": [
         ["わかる", "わからない", "understand, don't"],
-        ["食べる", "食べない", "eat, don't eat"],
-        ["買う", "買わない", "buy, don't buy"],
         ["多い", "多くない", "a lot, not a lot"]
       ]
     },
     "more": [
+      "いる, 食べる and most verbs ending -iru or -eru are \"る verbs\": drop る, 食べない. The rest move their last sound to the \"a\" row, as わかる does: わからない. A verb ending in う takes わ, not あ: 買う, 買わない.",
       "する and 来る change their own way: しない, 来ない (こない).",
       ["いない。", "Nobody's here."],
-      "A final う becomes わ, not あ: 言う, 言わない; 買う, 買わない. ある has no ない form of its own: its negative is just ない.",
+      "ある has no ない form of its own: its negative is just ない.",
       "An i-adjective swaps its い for ～くない: 多い, 多くない; 高い, 高くない. いい becomes よくない.",
       "A few look like る verbs but aren't: 帰る, 帰らない; 知る, 知らない; 入る, 入らない.",
       "～ない changes like an i-adjective: 食べなかった, didn't eat; 多くなかった, wasn't many."
