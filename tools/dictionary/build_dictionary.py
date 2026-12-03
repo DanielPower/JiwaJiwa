@@ -354,6 +354,8 @@ class Word:
     senses: list[dict]
     forms: list[tuple[str, bool]]
     notes: list[str] = field(default_factory=list)
+    # What a reviewed level override changed ("N3 -> N5"), for the report.
+    relevel: str | None = None
 
 
 def select_word(
@@ -461,11 +463,15 @@ def apply_override(word: Word, entry: dict, fields: dict[str, str]) -> Word | No
     if "kana" in fields:
         word.kana = fields["kana"]
     if "jlpt" in fields:
+        old = f"N{word.jlpt}" if word.jlpt else "not listed"
         word.jlpt = int(fields["jlpt"])
+        word.relevel = f"{old} -> N{word.jlpt}"
     if "usually_kana" in fields:
         word.usually_kana = fields["usually_kana"].lower() in ("1", "true", "yes")
     word.senses = senses_for(entry, word.kanji, word.kana)
-    word.notes.append("override: " + ", ".join(f"{k}={v}" for k, v in sorted(fields.items())))
+    rest = {k: v for k, v in fields.items() if k != "jlpt"}
+    if rest:
+        word.notes.append("override: " + ", ".join(f"{k}={v}" for k, v in sorted(rest.items())))
     return word
 
 
@@ -761,6 +767,18 @@ def build(src: dict, overrides: dict[str, dict[str, str]]) -> Build:
                 continue
         words.append(word)
 
+    # A level override on a word the lists leave out (コンビニ) puts it on the
+    # study path like a listed word.
+    for seq, fields in overrides.items():
+        if seq in by_seq or "jlpt" not in fields:
+            continue
+        entry = entries.get(seq)
+        if entry is None:
+            raise SystemExit(f"overrides.csv: JMdict entry {seq} not found")
+        word = apply_override(select_other(entry, ranks), entry, fields)
+        if word is not None:
+            words.append(word)
+
     words.sort(key=lambda w: (-w.jlpt, w.freq_rank or UNRANKED, w.id))
 
     listed = {w.id for w in words}
@@ -973,6 +991,19 @@ def write_report(result: Build, digest: str, path: Path) -> None:
     ]
     for w in sorted(noted, key=lambda w: (-w.jlpt, w.id)):
         lines.append(f"| {w.id} | N{w.jlpt} | {word_label(w)} | {'; '.join(w.notes)} |")
+
+    relevelled = [w for w in words if w.relevel]
+    lines += [
+        "",
+        f"## Level overrides ({len(relevelled)})",
+        "",
+        "Levels set by hand in overrides.csv.",
+        "",
+        "| JMdict id | Shown as | Level |",
+        "| --- | --- | --- |",
+    ]
+    for w in sorted(relevelled, key=lambda w: (-w.jlpt, w.id)):
+        lines.append(f"| {w.id} | {word_label(w)} | {w.relevel} |")
 
     lines += [
         "",
