@@ -254,6 +254,14 @@ class KanaDrillTest {
     }
 
     @Test
+    fun `a preview starting a later set's kana doesn't hide a warm-up whose row is still new`() {
+        // A chapter preview (#212) brought in ア and か by themselves; the vowels and the k row aren't all practised.
+        val previewed = listOf("ア", "か").associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day) }
+        val state = none().copy(progress = previewed)
+        for (n in 1..StoryKana.PROLOGUE_SETS) assertTrue(state.warmUpShown(n, read = false, mainRead = false), "warm-up $n")
+    }
+
+    @Test
     fun `a warm-up you've read stays on the path`() {
         val learned = KanaCourse.sets.take(9).flatMap { it.kana }.associateWith { KanaProgress(it, KanaStage.CLEAR, introducedDay = day - 30) }
         assertTrue(none().copy(progress = learned).warmUpShown(1, read = true, mainRead = true))
