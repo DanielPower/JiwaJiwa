@@ -73,4 +73,33 @@ class VerticalTextTest {
     fun `leaves a column whole when there is nothing to carry over`() {
         assertEquals(listOf("」」」", "」"), columns("」」」」", 3))
     }
+
+    /** Places paragraphs one character per run, paginates them and reads back each column, by column number. */
+    private fun paged(paragraphs: List<String>, rows: Int, perPage: Int): Map<Int, String> {
+        val runs = paragraphs.flatMap { text -> text.mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 0) } }
+        val spots = VerticalText.paginate(runs, VerticalText.place(runs, rows), perPage)
+        return spots.indices.groupBy { spots[it].col }.mapValues { (_, ks) -> ks.joinToString("") { runs[it].chars[0] } }
+    }
+
+    @Test
+    fun `moves a whole paragraph to the next page rather than split it`() {
+        // Three columns a page: the second paragraph's two columns start page two, at column 3.
+        assertEquals(mapOf(0 to "あいう", 1 to "えお", 3 to "「ラー", 4 to "メン」"), paged(listOf("あいうえお", "「ラーメン」"), 3, 3))
+    }
+
+    @Test
+    fun `runs a paragraph longer than a page on, never leaving a few characters alone`() {
+        // Two columns a page and three columns of text: the last page gets two columns, not just ね。」.
+        assertEquals(mapOf(0 to "らーめん", 2 to "食べたい", 3 to "ね。」"), paged(listOf("らーめん食べたいね。」"), 4, 2))
+    }
+
+    @Test
+    fun `keeps a note's marker on its paragraph's page`() {
+        val runs = "あいうえお".mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 0) } +
+            "かきくけこ".mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 0) } +
+            VerticalRun(listOf("注"), glued = true)
+        val spots = VerticalText.paginate(runs, VerticalText.place(runs, 3), 3)
+        // The second paragraph would straddle the page, so it starts page two with its marker.
+        assertEquals(listOf(3, 3, 3, 4, 4, 4), spots.drop(5).map { it.col })
+    }
 }

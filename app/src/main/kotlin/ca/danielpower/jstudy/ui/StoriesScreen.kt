@@ -1132,7 +1132,7 @@ private fun HorizontalStory(
                 val column = nameColumns[p] ?: 0f
                 HorizontalText.lines(flow, width, indent = column, wrapIndent = if (column > 0f) column + charWidth else 0f)
             }
-            HorizontalText.pages(lines, lineHeight, gap, height)
+            HorizontalText.pages(flows, lines, lineHeight, gap, height)
         }
         val nameColor = speakerColor()
         val lineDp = with(density) { lineHeight.toDp() }

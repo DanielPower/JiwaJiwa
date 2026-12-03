@@ -139,15 +139,13 @@ fun VerticalStory(
         // below its longest name. A quote that runs on carries on a cell lower.
         val nameLengths = remember(reading) { Speech.columns(reading.speakers) { it.characters().size * NAME_RATIO } }
         val nameRows = remember(nameLengths) { nameLengths.map { it?.let { r -> ceil(r + NAME_GAP).toInt() } } }
-        val spots = remember(pieces, rows) {
-            VerticalText.place(
-                pieces.map { piece ->
-                    val names = nameRows[piece.p]
-                    if (names == null) VerticalRun(piece.chars, piece.paragraphStart, glued = piece.note)
-                    else VerticalRun(piece.chars, piece.paragraphStart, indent = names, wrapIndent = names + 1, glued = piece.note)
-                },
-                rows,
-            )
+        val spots = remember(pieces, rows, perPage) {
+            val runs = pieces.map { piece ->
+                val names = nameRows[piece.p]
+                if (names == null) VerticalRun(piece.chars, piece.paragraphStart, glued = piece.note)
+                else VerticalRun(piece.chars, piece.paragraphStart, indent = names, wrapIndent = names + 1, glued = piece.note)
+            }
+            VerticalText.paginate(runs, VerticalText.place(runs, rows), perPage)
         }
         // The pieces on each page, by index.
         val pages = remember(spots, perPage) {
