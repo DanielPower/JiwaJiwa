@@ -133,11 +133,40 @@ data class StoryCatalog(
     val grammar: List<GrammarTopic>,
     /** The voices the stories are recorded in. */
     val voices: RecordedVoices = RecordedVoices(),
-    /** What each name in the stories that isn't one of the cast is, in a line (成田: Narita, Tokyo's main airport), from tools/stories/names.json. */
+    /** What each name in the stories that isn't one of the cast is, in a line (成田: Narita, Tokyo's main international airport), from tools/stories/names.json. */
     val names: Map<String, String> = emptyMap(),
 ) {
-    /** What the name [name] is, for the word pane: its line in [names], or the cast member's `about`. */
-    fun nameGloss(name: String): String? = names[name] ?: cast.firstOrNull { it.name == name }?.about
+    /**
+     * What the name [name] is, for the word pane: its line in [names], or the
+     * `about` of the chapter that introduces them, capitalized as names.json
+     * writes its lines. That's the first chapter met in reading order, so a
+     * fuller `about` where they're met again can't give the story away.
+     */
+    fun nameGloss(name: String): String? =
+        names[name] ?: introduction(name)?.about?.replaceFirstChar { it.uppercaseChar() }
+
+    /** [name] as the chapter that introduces them describes them: of the chapters that meet them, one no other is read before. */
+    fun introduction(name: String): CastMember? {
+        val meetings = chapters.filter { (_, c) -> c.meets.any { it.name == name } }
+        val first = meetings.firstOrNull { m -> meetings.none { it != m && readBefore(it, m) } } ?: meetings.firstOrNull()
+        return first?.second?.meets?.first { it.name == name }
+    }
+
+    /** Whether chapter [a] is read before [b]: earlier in the same story, or in the stories [b]'s story follows (`after`). */
+    private fun readBefore(a: Pair<PathSeries, Chapter>, b: Pair<PathSeries, Chapter>): Boolean =
+        if (a.first.id == b.first.id) a.second.number < b.second.number else a.second.story.id in earlier(b.first, HashSet())
+
+    /** The ids of the chapters read before [series]: the stories it follows, or a story up to the chapter it names, and theirs. */
+    private fun earlier(series: PathSeries, seen: MutableSet<String>): Set<String> = buildSet {
+        if (!seen.add(series.id)) return@buildSet
+        for (id in series.after) {
+            val (s, upTo) = this@StoryCatalog.series.firstOrNull { it.id == id }?.let { it to it.chapters.size }
+                ?: this@StoryCatalog.series.firstOrNull { s -> s.chapters.any { it.story.id == id } }?.let { s -> s to s.chapters.first { it.story.id == id }.number }
+                ?: continue
+            s.chapters.take(upTo).forEach { add(it.story.id) }
+            addAll(earlier(s, seen))
+        }
+    }
 
     val chapters: List<Pair<PathSeries, Chapter>> get() = series.flatMap { s -> s.chapters.map { s to it } }
 

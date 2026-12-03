@@ -228,7 +228,7 @@ data class StoryReading(
     val unclearKana: Set<String> = emptySet(),
     /** Whether the reader offers vertical text: once every kana you learn has come clear ([Repository.verticalAllowed]). */
     val verticalAllowed: Boolean = true,
-    /** What each name in the text is, for its word pane ([StoryCatalog.nameGloss]): 成田, Narita, Tokyo's main airport. */
+    /** What each name in the text is, for its word pane ([StoryCatalog.nameGloss]): 成田, Narita, Tokyo's main international airport. */
     val names: Map<String, String> = emptyMap(),
 ) {
     private val newPoints = teaches?.points.orEmpty().toSet()

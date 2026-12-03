@@ -60,11 +60,23 @@ class StorySourceTest {
     @Test
     fun `names say what they are, from names json or the cast's about`() {
         val root = root(listOf("a"), chapter = """{"title": "T", "plot": "P", "meets": [{"name": "ユキ", "about": "a housemate", "voice": "woman"}], "paragraphs": [[["ユキ|「成田だ。」", "\"Narita.\""]]]}""")
-        File(root, "tools/stories/names.json").writeText("""{"成田": "Narita, Tokyo's main airport"}""")
+        File(root, "tools/stories/names.json").writeText("""{"成田": "Narita, Tokyo's main international airport"}""")
         val catalog = StoryPath.parse(StorySource.pathJson(root))
-        assertEquals("Narita, Tokyo's main airport", catalog.nameGloss("成田"))
-        assertEquals("a housemate", catalog.nameGloss("ユキ"))
+        assertEquals("Narita, Tokyo's main international airport", catalog.nameGloss("成田"))
+        assertEquals("A housemate", catalog.nameGloss("ユキ"), "the cast's about, capitalized as names.json writes")
         assertEquals(null, catalog.nameGloss("東京"))
+    }
+
+    @Test
+    fun `a name says what the chapter that introduces them does, whatever order the stories are listed in`() {
+        fun chapter(id: String, about: String) =
+            """{"id": "$id", "title": "T", "body": "来た。", "translations": ["I'm here."], "meets": [{"name": "ユキ", "about": "$about"}]}"""
+        // The later story is listed first, and meets her again with a fuller about that gives the plot away.
+        val path = """{"series": [
+            {"id": "later", "title": "L", "after": ["first/two"], "chapters": [${chapter("later/one", "sings at the festival")}]},
+            {"id": "first", "title": "F", "chapters": [{"id": "first/one", "title": "T", "body": "来た。", "translations": ["I'm here."]}, ${chapter("first/two", "lives in the share house")}]}
+        ], "grammar": []}"""
+        assertEquals("Lives in the share house", StoryPath.parse(path).nameGloss("ユキ"))
     }
 
     @Test
