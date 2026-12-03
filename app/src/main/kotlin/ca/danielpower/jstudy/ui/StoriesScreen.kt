@@ -1423,12 +1423,8 @@ internal fun StoryPager(
             }
         }
         Box(Modifier.fillMaxWidth().height(PAGE_LABEL_HEIGHT), contentAlignment = Alignment.Center) {
-            if (count > 1) {
-                Text(
-                    "${state.currentPage + 1} / $count",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            pageLabel(state.currentPage, count)?.let {
+                Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (state.currentPage == count - 2) {
                 FinishLink(
@@ -1440,6 +1436,14 @@ internal fun StoryPager(
         }
     }
 }
+
+/**
+ * The page number under a story's [count] pages, the stamp's page last: it
+ * counts only the pages of text, so a chapter of one page reads "1 / 1" by
+ * its "Finish" link, and the stamp's page has none.
+ */
+internal fun pageLabel(current: Int, count: Int): String? =
+    if (current < count - 1) "${current + 1} / ${count - 1}" else null
 
 /** Furigana follows each word's mastery, as on cards; new words and names always have it. */
 internal fun StoryReading.showsRuby(word: ReadingWord): Boolean {
