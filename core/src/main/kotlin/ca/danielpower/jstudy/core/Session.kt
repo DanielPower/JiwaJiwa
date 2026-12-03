@@ -63,6 +63,12 @@ data class DailyLimits(
      */
     val answeredSince: Long = 0,
     val endOfToday: Long = reviewDueBefore,
+    /**
+     * Unlocked production cards are in today's queue when first due before
+     * this: the end of today, a day later for each Study more today. A card
+     * unlocked today waits for the rollover, so "Done for today" stays true.
+     */
+    val newDueBefore: Long = endOfToday,
 ) {
     /** Whether a review card due at [dueAt], last answered at [lastReviewAt], is in today's queue. */
     fun isDue(dueAt: Long, lastReviewAt: Long?): Boolean =
@@ -85,6 +91,7 @@ data class DailyLimits(
                 reviews = (settings.reviewCap * days - reviewsDoneToday).coerceAtLeast(0),
                 answeredSince = clock.startOf(today),
                 endOfToday = clock.startOf(today + 1),
+                newDueBefore = clock.startOf(today + days),
             )
         }
     }
