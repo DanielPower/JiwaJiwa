@@ -345,6 +345,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _due = MutableStateFlow(0)
     val due: StateFlow<Int> = _due.asStateFlow()
 
+    /** Whether JLPT levels are shown: once you've said which you can read ([LocalShowLevels]). */
+    private val _showLevels = MutableStateFlow(false)
+    val showLevels: StateFlow<Boolean> = _showLevels.asStateFlow()
+
     /** How stories are read aloud. */
     private val _speech = MutableStateFlow(SpeechSettings())
     val speech: StateFlow<SpeechSettings> = _speech.asStateFlow()
@@ -426,6 +430,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Recount the Review tab's badge. Most screens do this on the way in. */
     private fun refreshBadge() {
         _due.value = repo.dueCount(now())
+        _showLevels.value = repo.readLevel() != ReadLevel.NONE
     }
 
 
@@ -663,6 +668,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         kanaFromReviewTab = false
         reviewKana = null
         _speech.value = repo.speechSettings()
+        _showLevels.value = repo.readLevel() != ReadLevel.NONE
     }
 
     // ------------------------------------------------------------ reset

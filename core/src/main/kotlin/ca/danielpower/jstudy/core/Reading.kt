@@ -151,3 +151,30 @@ internal class Morpheme(
 
     override fun toString() = "$surface($pos,$pos2,$pos3,$form,$type,$base,$readingOrSurface)"
 }
+
+/**
+ * How a word was written in a story, beside its dictionary spelling: ついに
+ * in the text is 遂に in the dictionary, あっち is あちら. A beginner looks
+ * for what they read, so that's the [title], and the dictionary's spelling
+ * is [alsoWritten] when it's a different one with kanji. A kana one is left
+ * out: あちら is a politer word than あっち, not another way to write it.
+ */
+data class Headword(val title: String, val alsoWritten: String?) {
+    companion object {
+        /** [written] is how the story wrote the word (its dictionary form), [display] the dictionary's spelling. */
+        fun of(written: String?, display: String): Headword {
+            val title = written?.takeIf { it.isNotBlank() && it != "*" } ?: display
+            // Only a kanji spelling is the same word written another way; あちら beside あっち is a different, politer word.
+            return Headword(title, display.takeIf { it != title && !Kana.isKana(it) })
+        }
+
+        /** How [paragraphs] first write each word, by its dictionary entry. */
+        fun spellings(paragraphs: List<List<ReadingWord>>): Map<Long, String> {
+            val out = mutableMapOf<Long, String>()
+            for (p in paragraphs) for (w in p) {
+                if (w.kind == WordKind.WORD && w.wordId != null) out.putIfAbsent(w.wordId, w.lemma)
+            }
+            return out
+        }
+    }
+}

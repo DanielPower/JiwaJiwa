@@ -95,10 +95,12 @@ import ca.danielpower.jstudy.core.FlowWord
 import ca.danielpower.jstudy.core.FuriganaMode
 import ca.danielpower.jstudy.core.GrammarPoint
 import ca.danielpower.jstudy.core.GrammarTopic
+import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.LessonBlock
 import ca.danielpower.jstudy.core.LessonPiece
 import ca.danielpower.jstudy.core.Lessons
 import ca.danielpower.jstudy.core.HorizontalText
+import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.Romaji
 import ca.danielpower.jstudy.core.RubyPiece
@@ -1814,7 +1816,11 @@ private fun WordCard(
     // The topic's page, unless that's the page you're on.
     fun lessonFor(point: GrammarPoint): (() -> Unit)? = reading.lessons[point.id]?.takeIf { it != reading.story.id }?.let { id -> { onLesson(id) } }
     var followed by remember { mutableStateOf<GrammarPoint?>(null) }
-    val title = if (grammarOnly) word.surface else entry?.display ?: word.lemma
+    // Headed as the story wrote it (ついに), with the dictionary's spelling (遂に) beside it.
+    val head = entry?.takeIf { !grammarOnly }?.let { Headword.of(word.lemma, it.display) }
+    val title = if (grammarOnly) word.surface else head?.title ?: word.lemma
+    // A spelling in kana is its own reading: あっち, not the dictionary's あちら.
+    val kana = if (Kana.isKana(title)) title else entry?.kana ?: word.reading
     followed?.let { point ->
         BackHandler { followed = null }
         GrammarCard(point, back = title, onBack = { followed = null }, onLesson = lessonFor(point))
@@ -1832,9 +1838,11 @@ private fun WordCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(title, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.weight(1f, fill = false))
-                val kana = entry?.kana ?: word.reading
                 if (!grammarOnly && kana != title) {
                     Text(kana, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                head?.alsoWritten?.takeIf { it != kana }?.let {
+                    Text("also $it", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 // A particle on its own isn't said as it is in a sentence (は is wa), so it has no button.
                 if (!grammarOnly) SayButton { onSay(kana) }
@@ -1851,7 +1859,7 @@ private fun WordCard(
             val status = reading.statuses[entry.id]
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    levelLabel(entry.jlpt) + "  ·  " + when {
+                    (if (LocalShowLevels.current) levelLabel(entry.jlpt) + "  ·  " else "") + when {
                         // A story's words you haven't started join your reviews when you finish it; a grammar page has none.
                         status == null -> "New" + if (reading.lesson == null) ", joins your reviews when you finish" else ""
                         status.suspended -> "Suspended"
@@ -1883,7 +1891,7 @@ private fun WordCard(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             // While a kana in it isn't clear, its sounds: the answer to a kana you're learning, a tap away.
-            if (!grammarOnly) reading.paneRomaji(entry?.kana ?: word.reading)?.let {
+            if (!grammarOnly) reading.paneRomaji(kana)?.let {
                 Text(it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (!grammarOnly && points.isNotEmpty()) {
@@ -1931,7 +1939,7 @@ private fun ParticleCard(points: List<GrammarPoint>, lessonFor: (GrammarPoint) -
             }
         }
         Text(
-            "Grammar" + "  ·  " + levelLabel(first.level),
+            "Grammar" + if (LocalShowLevels.current) "  ·  " + levelLabel(first.level) else "",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -2020,11 +2028,11 @@ private fun GrammarNote(point: GrammarPoint, onLesson: (() -> Unit)?) {
     }
 }
 
-/** "Grammar · N5", filling the row, and the Grammar lesson → link when there's a page for it. */
+/** "Grammar · N5" (just "Grammar" while levels are hidden), filling the row, and the Grammar lesson → link when there's a page for it. */
 @Composable
 private fun RowScope.GrammarLevel(point: GrammarPoint, onLesson: (() -> Unit)?) {
     Text(
-        "Grammar" + "  ·  " + levelLabel(point.level),
+        "Grammar" + if (LocalShowLevels.current) "  ·  " + levelLabel(point.level) else "",
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.weight(1f),
@@ -2063,7 +2071,7 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                 Text(topic.titleEn, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        state.impact?.let { WordImpact(it, state.reading.knownWords, state.knewNew, state.pace, vm::openWord, vm::toggleKnewNew) }
+        state.impact?.let { WordImpact(it, state.reading.knownWords, state.reading.spellings, state.knewNew, state.pace, vm::openWord, vm::toggleKnewNew) }
         val meets = chapter?.chapter?.meets.orEmpty()
         if (meets.isNotEmpty()) {
             SectionLabel(if (meets.size == 1) "New face" else "New faces", Modifier.padding(top = 8.dp))
@@ -2129,7 +2137,7 @@ internal fun knownWordsLine(count: Int) =
  * Last, quieter, the words you looked up, which reading didn't count.
  */
 @Composable
-private fun WordImpact(impact: ReadImpact, knownWords: Int, knewNew: Set<Long>, pace: Pace?, onWord: (Long) -> Unit, onKnewNew: (Long) -> Unit) {
+private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long, String>, knewNew: Set<Long>, pace: Pace?, onWord: (Long) -> Unit, onKnewNew: (Long) -> Unit) {
     SectionLabel("Your words", Modifier.padding(top = 8.dp))
     val known = impact.seen.filter { it.id in knewNew } + impact.known
     val groups = listOf(
@@ -2158,6 +2166,7 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, knewNew: Set<Long>, 
                 if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 ImpactWord(
                     word = word,
+                    written = spellings[word.id],
                     onClick = { onWord(word.id) },
                     knew = if (isNew) word.id in knewNew else null,
                     onKnew = { onKnewNew(word.id) },
@@ -2168,17 +2177,19 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, knewNew: Set<Long>, 
 }
 
 /**
- * One word in the end page's lists: its spelling, its kana if that's in
- * kanji, and its first meaning. Tap for its dictionary page. A new word
- * ([knew] not null) also has "I know this", or "✓ Known" and Undo.
+ * One word in the end page's lists: its spelling as the story [written] it
+ * (ついに, not the dictionary's 遂に), its kana if that's in kanji, and its
+ * first meaning. Tap for its dictionary page. A new word ([knew] not null)
+ * also has "I know this", or "✓ Known" and Undo.
  */
 @Composable
-private fun ImpactWord(word: Word, onClick: () -> Unit, knew: Boolean? = null, onKnew: () -> Unit = {}) {
+private fun ImpactWord(word: Word, written: String?, onClick: () -> Unit, knew: Boolean? = null, onKnew: () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val faded = if (knew == true) 0.55f else 1f
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
-            Text(word.display, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = LocalContentColor.current.copy(alpha = faded))
-            if (word.showsKanji) Text(word.kana, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded))
+            val title = Headword.of(written, word.display).title
+            Text(title, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = LocalContentColor.current.copy(alpha = faded))
+            if (!Kana.isKana(title)) Text(word.kana, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded))
             if (knew != true) {
                 Text(
                     word.senses.firstOrNull()?.glosses?.joinToString("; ").orEmpty(),
