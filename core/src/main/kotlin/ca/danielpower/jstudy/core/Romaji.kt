@@ -163,8 +163,12 @@ fun romajiPieces(word: ReadingWord, unread: Set<String>, next: String? = null): 
 /**
  * A line of [words] (a chapter's first paragraph, as a preview shows it) in
  * romaji, a space between words: 成田だ。日本だ！ is "narita da. nihon da!".
- * [speaker] goes first, as a script prints it. Null unless something in it
- * has a kana in [unread], so it drops away as the reader's romaji does.
+ * A verb keeps its endings (the tokenizer reads 行った as one word, itta), and
+ * a word the tokenizer cut after a small っ or before a contracted ちゃ joins
+ * what follows: 言っちゃだめ is iccha dame, 行かなくちゃ ikanakucha. Particles
+ * stay apart: watashi wa. [speaker] goes first, as a script prints it. Null
+ * unless something in it has a kana in [unread], so it drops away as the
+ * reader's romaji does.
  */
 fun romajiLine(words: List<ReadingWord>, unread: Set<String>, speaker: String? = null): String? {
     fun unreadIn(text: String) = KanaCourse.unitsIn(text).any { it.text in unread }
@@ -175,12 +179,13 @@ fun romajiLine(words: List<ReadingWord>, unread: Set<String>, speaker: String? =
         if (w.ruby.all { it.ruby == null }) w.surface to w.particles else w.ruby.joinToString("") { it.ruby ?: it.base } to emptyList()
     }
     val out = StringBuilder(speaker?.let { Romaji.of(it) + ": " }.orEmpty())
-    // Words take a space before them, except straight after an opening quote.
+    // Words take a space before them, except straight after an opening quote or as part of the word before.
     var opened = false
     said.forEachIndexed { i, (text, particles) ->
         val mark = PUNCTUATION[text]
         if (mark == null || text == "「") {
-            if (out.isNotEmpty() && !out.endsWith(' ') && !opened) out.append(' ')
+            val joined = mark == null && i > 0 && joinsBefore(words[i - 1], words[i])
+            if (out.isNotEmpty() && !out.endsWith(' ') && !opened && !joined) out.append(' ')
             out.append(mark ?: Romaji.of(text, particles, said.getOrNull(i + 1)?.first))
         } else {
             out.append(mark)
@@ -189,5 +194,10 @@ fun romajiLine(words: List<ReadingWord>, unread: Set<String>, speaker: String? =
     }
     return out.toString().trim()
 }
+
+/** Whether [word] is said as one with [before]: after a small っ, or a contracted ちゃ / じゃ on a conjugated word (なくちゃ). */
+private fun joinsBefore(before: ReadingWord, word: ReadingWord): Boolean =
+    before.kind != WordKind.PUNCTUATION && (Romaji.isSmallTsu(before.surface.takeLast(1)) ||
+        (word.kind == WordKind.GRAMMAR && before.conjugated && (word.surface.startsWith("ちゃ") || word.surface.startsWith("じゃ"))))
 
 private val PUNCTUATION = mapOf("。" to ".", "、" to ",", "！" to "!", "？" to "?", "「" to "\"", "」" to "\"", "…" to "...", "……" to "...", "・" to " ")

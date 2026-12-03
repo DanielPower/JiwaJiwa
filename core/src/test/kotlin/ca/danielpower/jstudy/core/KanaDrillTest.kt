@@ -626,12 +626,38 @@ class KanaDrillTest {
     }
 
     @Test
-    fun `a preview line keeps its speaker, quotes, particles and small tsu`() {
+    fun `a preview line keeps its speaker, quotes and particles, and a verb with its endings`() {
+        // As the tokenizer reads them: a verb is one word with its endings.
+        fun verb(kanji: Pair<String, String>, ending: String, conjugation: String) =
+            word(kanji, ending to null).copy(conjugation = listOf(conjugation))
         val line = listOf(
             word("「" to null, kind = WordKind.PUNCTUATION), word("私" to "わたし"), word("は" to null, kind = WordKind.GRAMMAR, particles = listOf(0)),
-            word("行" to "い", "っ" to null), word("た" to null, kind = WordKind.GRAMMAR), word("」" to null, kind = WordKind.PUNCTUATION),
+            verb("行" to "い", "った", "past"), word("」" to null, kind = WordKind.PUNCTUATION),
         )
-        assertEquals("yuki: \"watashi wa it ta\"", romajiLine(line, setOf("ユ"), speaker = "ユキ"))
+        assertEquals("yuki: \"watashi wa itta\"", romajiLine(line, setOf("ユ"), speaker = "ユキ"))
         assertNull(romajiLine(line, setOf("ユ")))
+        val endings = listOf(
+            verb("食" to "た", "べた", "past"),
+            verb("分" to "わ", "からない", "negative"),
+            verb("行" to "い", "きたい", "want to"),
+        )
+        assertEquals("tabeta wakaranai ikitai", romajiLine(endings, setOf("た")))
+    }
+
+    @Test
+    fun `a preview line joins a word cut after a small tsu or before a contracted cha`() {
+        // As the stories' tokens come: 言っ|ちゃ|だめ and だっ|たら.
+        val said = listOf(
+            word("言" to "い", "っ" to null), word("ちゃ" to null, kind = WordKind.GRAMMAR),
+            word("だめ" to null), word("。" to null, kind = WordKind.PUNCTUATION),
+        )
+        assertEquals("iccha dame.", romajiLine(said, setOf("ちゃ")))
+        assertEquals("dattara", romajiLine(listOf(word("だっ" to null, kind = WordKind.GRAMMAR), word("たら" to null, kind = WordKind.GRAMMAR)), setOf("ら")))
+        val must = listOf(
+            word("行" to "い", "かなく" to null).copy(conjugation = listOf("negative")), word("ちゃ" to null, kind = WordKind.GRAMMAR),
+        )
+        assertEquals("ikanakucha", romajiLine(must, setOf("ちゃ")))
+        // じゃない after a noun is its own word.
+        assertEquals("gakusei janai", romajiLine(listOf(word("学生" to "がくせい"), word("じゃない" to null, kind = WordKind.GRAMMAR)), setOf("じゃ")))
     }
 }
