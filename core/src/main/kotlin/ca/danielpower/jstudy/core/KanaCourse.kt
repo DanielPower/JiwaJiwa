@@ -212,9 +212,9 @@ object KanaCourse {
      * romaji lets a word with kana not learned yet be read; a word that's
      * the kana alone (え) has its sound beside it already. A word spelled in
      * kanji gives its reading too: "in 駅 (えき, eki)", and a name just itself: "in アレックス (arekkusu)".
+     * A phrase from a story gives its own [sound], a space between its words: "in 日本だ (にほんだ, nihon da)".
      */
-    fun exampleLine(text: String, word: String, reading: String, meaning: String): String {
-        val sound = Romaji.of(reading)
+    fun exampleLine(text: String, word: String, reading: String, meaning: String, sound: String = Romaji.of(reading)): String {
         val shown = when {
             word == text -> word
             word == reading -> "$word ($sound)"

@@ -134,7 +134,8 @@ data class Dashboard(
 )
 
 /** A word showing a kana: as written, as read (the kana may be in a kanji's reading), and what it means. */
-data class KanaExample(val word: String, val reading: String, val meaning: String)
+/** A word with a kana in, for its row; a phrase from a story ([PreviewKana]) brings its own [sound]. */
+data class KanaExample(val word: String, val reading: String, val meaning: String, val sound: String? = null)
 
 /** A chapter you've read to read again, and how many of its words reading it would review. */
 data class ReadAgain(val entry: ChapterEntry, val due: Int)
@@ -1446,10 +1447,12 @@ class Repository private constructor(context: Context) {
         )
     }
 
-    /** A preview's words with their meanings, by kana, for its rows: "in 日本 (にほん, nihon), “Japan”"; none for a word that's the kana alone (だ). */
-    fun previewExamples(kana: List<PreviewKana>): Map<String, KanaExample> = kana.filter { it.reading != it.kana }.associate { p ->
-        val gloss = p.wordId?.let { dictionary.word(it) }?.senses?.firstOrNull()?.glosses?.firstOrNull()
-        p.kana to KanaExample(p.word, p.reading, gloss?.let(KanaCourse::shortGloss).orEmpty())
+    /** [story]'s preview's words with their meanings, by kana, for its rows: "in 日本 (にほん, nihon), “Japan”"; none for a kana shown by itself. */
+    fun previewExamples(story: SavedStory, kana: List<PreviewKana>): Map<String, KanaExample> = kana.filter { it.reading != it.kana }.associate { p ->
+        // A phrase (日本だ) means what its sentence does: "It's Japan".
+        val meaning = p.sentence?.let { story.translations.getOrNull(it) }?.removeSuffix(".")
+            ?: p.wordId?.let { dictionary.word(it) }?.senses?.firstOrNull()?.glosses?.firstOrNull()?.let(KanaCourse::shortGloss)
+        p.kana to KanaExample(p.word, p.reading, meaning.orEmpty(), p.sound)
     }
 
     /** Today's new set has been started on, so another comes in by itself only tomorrow. */

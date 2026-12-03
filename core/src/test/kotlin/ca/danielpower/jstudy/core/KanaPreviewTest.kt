@@ -37,9 +37,29 @@ class KanaPreviewTest {
         val picked = KanaPreview.pick(chapter, state().unread)
         assertEquals(listOf("に", "ほ", "ん", "だ"), picked.map { it.kana })
         assertEquals(PreviewKana("に", "日本", "にほん"), picked.first())
-        assertEquals("だ", picked.last().word)
+        assertEquals("日本だ", picked.last().word)
         // With some practised, the rest move up.
         assertEquals(listOf("だ", "つ", "い"), KanaPreview.pick(chapter, state(started("に", "ほ", "ん")).unread).map { it.kana })
+    }
+
+    @Test
+    fun `a kana met only as a word of its own is shown in the short phrase it's in, with its sentence`() {
+        // Arrival 1: だ is only ever だ.
+        val da = KanaPreview.pick(chapter, state(started("に", "ほ", "ん")).unread).first()
+        assertEquals(PreviewKana("だ", "日本だ", "にほんだ", sound = "nihon da", sentence = 0), da)
+        assertEquals("in 日本だ (にほんだ, nihon da), “It's Japan”", KanaCourse.exampleLine("だ", da.word, da.reading, "It's Japan", da.sound!!))
+        // The sentence counts across paragraphs, and with nothing before it, the word after it does.
+        val later = listOf(
+            listOf(word("ついに" to null), period),
+            listOf(word("を" to null, kind = WordKind.GRAMMAR), word("見" to "み"), period),
+        )
+        assertEquals(PreviewKana("を", "を見", "をみ", sound = "o mi", sentence = 1), KanaPreview.phrase("を", later))
+        // A particle は is said wa.
+        val wa = listOf(listOf(word("私" to "わたし"), ReadingWord("は", "は", "は", WordKind.GRAMMAR, null, emptyList(), listOf(Ruby("は", null)), particles = listOf(0)), period))
+        assertEquals("watashi wa", KanaPreview.phrase("は", wa)?.sound)
+        // A word with more than the kana in it comes first, wherever it is.
+        val tada = chapter + listOf(listOf(word("ただ" to null), period))
+        assertEquals("ただ", KanaPreview.pick(tada, state().unread, own = listOf("だ")).first().word)
     }
 
     @Test
@@ -49,8 +69,8 @@ class KanaPreviewTest {
         // Only the kana it introduces: に, ほ and ん, met here but scheduled earlier, aren't shown.
         assertEquals(listOf("ア", "レ", "だ"), picked.map { it.kana })
         assertEquals(PreviewKana("ア", "アレックス", "アレックス"), picked.first())
-        // だ is in this chapter, so it's shown here.
-        assertEquals("だ", picked[2].word)
+        // だ is in this chapter, so it's shown here, in its phrase.
+        assertEquals("日本だ", picked[2].word)
         // One practised already is left out.
         assertEquals(listOf("レ", "だ"), KanaPreview.pick(chapter, state(started("ア")).unread, own = listOf("ア", "レ", "だ")).map { it.kana })
     }

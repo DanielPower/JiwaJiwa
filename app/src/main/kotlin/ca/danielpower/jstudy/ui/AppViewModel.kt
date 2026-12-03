@@ -792,7 +792,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         kanaFromReviewTab = false
         val s = repo.kanaPreviewSession(now(), kana)
         kanaSession = s
-        kanaIntro = KanaStep.Intro(s.newSet, repo.previewExamples(kana), 0, PREVIEW_LINE, emptyList(), preview = true)
+        kanaIntro = KanaStep.Intro(s.newSet, repo.previewExamples(story, kana), 0, PREVIEW_LINE, emptyList(), preview = true)
         askKana()
     }
 

@@ -3,8 +3,18 @@ package ca.danielpower.jstudy.core
 /**
  * A kana a chapter's preview brings in, shown in a word from the stories:
  * [word] as written, [reading] in kana as the reader shows it (日本, にほん).
+ * For a kana met only as a word of its own (だ, を, は), the short phrase
+ * it's in (日本だ), with its [sound] ("nihon da") and the index of its
+ * [sentence] in the chapter, for the sentence's English.
  */
-data class PreviewKana(val kana: String, val word: String, val reading: String, val wordId: Long? = null)
+data class PreviewKana(
+    val kana: String,
+    val word: String,
+    val reading: String,
+    val wordId: Long? = null,
+    val sound: String? = null,
+    val sentence: Int? = null,
+)
 
 /**
  * The few kana you haven't practised that a chapter's preview shows before it
@@ -22,8 +32,9 @@ object KanaPreview {
      * [MAX]. None on a [reread] of a chapter you've finished, and none you've
      * [seen] in one already: a kana skipped or missed before isn't carried
      * forward, but comes back through the kana course. Each is shown in this
-     * chapter's first word with it, else in [elsewhere]'s (a name a chapter
-     * or two on: アレックス).
+     * chapter's first word with it, else, when it's only met as a word of its
+     * own, in the short phrase it's in ([phrase]), else in [elsewhere]'s (a
+     * name a chapter or two on: アレックス).
      */
     fun pick(
         paragraphs: List<List<ReadingWord>>,
@@ -35,14 +46,47 @@ object KanaPreview {
     ): List<PreviewKana> {
         if (reread || unread.isEmpty()) return emptyList()
         return (own ?: kanaIn(paragraphs)).filter { it in unread && it !in seen }.distinct().take(MAX).map { kana ->
-            val word = wordWith(kana, paragraphs) ?: elsewhere(kana)
-            word?.let { preview(kana, it) } ?: PreviewKana(kana, kana, kana)
+            wordWith(kana, paragraphs, alone = false)?.let { preview(kana, it) }
+                ?: phrase(kana, paragraphs)
+                ?: elsewhere(kana)?.let { preview(kana, it) }
+                ?: PreviewKana(kana, kana, kana)
         }
     }
 
-    /** The first word of [paragraphs] with [kana] in it as the reader shows it. */
-    fun wordWith(kana: String, paragraphs: List<List<ReadingWord>>): ReadingWord? =
-        paragraphs.asSequence().flatten().firstOrNull { w -> w.kind != WordKind.PUNCTUATION && KanaCourse.unitsIn(spoken(w)).any { it.text == kana } }
+    /** The first word of [paragraphs] with [kana] in it as the reader shows it; without [alone], not one that's [kana] by itself. */
+    fun wordWith(kana: String, paragraphs: List<List<ReadingWord>>, alone: Boolean = true): ReadingWord? =
+        paragraphs.asSequence().flatten().firstOrNull { w -> has(w, kana) && (alone || spoken(w) != kana) }
+
+    /**
+     * [kana] in the first short phrase of [paragraphs] that has it as a word
+     * of its own: with the word before it in its sentence (日本だ, 本を, 私は),
+     * else the word after it. Null when it isn't met that way, or has nothing beside it.
+     */
+    fun phrase(kana: String, paragraphs: List<List<ReadingWord>>): PreviewKana? {
+        var sentencesBefore = 0
+        for (words in paragraphs) {
+            val ranges = sentenceRanges(words)
+            for ((n, range) in ranges.withIndex()) {
+                val at = range.firstOrNull { has(words[it], kana) && spoken(words[it]) == kana } ?: continue
+                val beside = range.lastOrNull { it < at && words[it].kind != WordKind.PUNCTUATION }?.let { it..at }
+                    ?: range.firstOrNull { it > at && words[it].kind != WordKind.PUNCTUATION }?.let { at..it }
+                    ?: return null
+                val pieces = beside.map { words[it] }
+                return PreviewKana(
+                    kana,
+                    pieces.joinToString("") { it.surface },
+                    pieces.joinToString("") { spoken(it) },
+                    sound = pieces.joinToString(" ") { Romaji.of(spoken(it), it.particles) },
+                    sentence = sentencesBefore + n,
+                )
+            }
+            sentencesBefore += ranges.size
+        }
+        return null
+    }
+
+    private fun has(word: ReadingWord, kana: String) =
+        word.kind != WordKind.PUNCTUATION && KanaCourse.unitsIn(spoken(word)).any { it.text == kana }
 
     /** The kana [paragraphs] use as the reader shows them, each once, in the order they first appear. */
     fun kanaIn(paragraphs: List<List<ReadingWord>>): List<String> =
