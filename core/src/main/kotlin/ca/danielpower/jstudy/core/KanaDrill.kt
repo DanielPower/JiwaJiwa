@@ -265,8 +265,8 @@ class KanaSession(
     /** When kana learned at a time are next asked ([KanaRules.lateCheckAt]). */
     private val lateCheck: (Long) -> Long = { it + KanaRules.LATE_CHECK_MILLIS },
     /**
-     * A chapter's preview ([KanaPreview]): no checks, and each new kana right
-     * once. Answered, it's started as a set's kana would be.
+     * A chapter's preview ([KanaPreview]): no checks, and each new kana asked
+     * once. Right, it's started as a set's kana would be; missed, it stays new.
      */
     private val preview: Boolean = false,
 ) {
@@ -401,7 +401,8 @@ class KanaSession(
                     p = p.copy(lastDay = today)
                     if (item.needed <= 0) p = p.copy(lateCheckAt = lateCheck(now))
                 } else {
-                    item.needed = maxOf(item.needed, if (preview) 1 else KanaRules.AFTER_MISS)
+                    // A preview's one check: missed, the kana stays new, in romaji, for the next preview.
+                    item.needed = if (preview) 0 else maxOf(item.needed, KanaRules.AFTER_MISS)
                 }
             }
             Kind.DUE -> {

@@ -56,6 +56,46 @@ class KanaPreviewTest {
     }
 
     @Test
+    fun `Arrival ch 2's ア is shown in アレックス, the word it's listed ahead for, not a word of its own text`() {
+        // As kana.json has it, and ch 2 (Narita) as the reader splits it: no katakana at all.
+        val schedule = StoryKana.parse("""{"arrival/narita": ["ア", "レ", "ク", "ス"], "arrival/tokyo": ["は", "ユ", "キ", "コ"]}""")
+        val narita = listOf(listOf(word("来" to "き"), word("た" to null, kind = WordKind.GRAMMAR), period))
+        // The chapters after it, nearest first: ビル in ch 4, then アレックス in ch 9 (The house).
+        val after = listOf(
+            listOf(listOf(word("ビル" to null))),
+            listOf(listOf(word("アレックス" to null, kind = WordKind.NAME), word("は" to null, kind = WordKind.GRAMMAR))),
+        )
+        val known = state(started("き", "た"))
+        val picked = KanaPreview.pick(narita, known.unread, schedule["arrival/narita"]) { kana -> after.firstNotNullOfOrNull { KanaPreview.wordWith(kana, it) } }
+        assertEquals(listOf("ア", "レ", "ク", "ス"), picked.map { it.kana })
+        assertEquals(PreviewKana("ア", "アレックス", "アレックス"), picked.first())
+        assertEquals(setOf("アレックス"), picked.map { it.word }.toSet())
+        assertEquals("in アレックス (arekkusu)", KanaCourse.exampleLine("ア", picked.first().word, picked.first().reading, ""))
+    }
+
+    @Test
+    fun `a kana missed in its preview stays new, in romaji, and comes back in the next preview`() {
+        val before = state()
+        val picked = KanaPreview.pick(chapter, before.unread)
+        val session = KanaSession(before, day, noon, picked.mapNotNull { KanaCourse.unit(it.kana) }, random = Random(1), preview = true)
+        val asked = ArrayList<String>()
+        while (true) {
+            val q = session.next() ?: break
+            asked += q.unit.text
+            // に missed, the rest right.
+            session.answer(q, if (q.unit.text == "に") q.options.first { it != q.answer } else q.answer, 1000, noon)
+        }
+        // Asked once each: a miss isn't asked again until it's right.
+        assertEquals(listOf("に", "ほ", "ん", "だ"), asked)
+        val after = state(session.practised.associateWith { session.progress(it) })
+        assertEquals(KanaStage.NEW, after.stage("に"))
+        assertEquals(KanaStage.LEARNING, after.stage("ほ"))
+        assertNotNull(romajiPieces(word("に" to null), after.unread))
+        assertNull(romajiPieces(word("ほ" to null), after.unread))
+        assertEquals("に", KanaPreview.pick(chapter, after.unread).first().kana)
+    }
+
+    @Test
     fun `kana skipped earlier come in four at a time, nearest first, over the next chapters`() {
         val order = listOf("a/1", "a/2", "a/3", "a/4", "a/5")
         val schedule = mapOf("a/1" to listOf("だ"), "a/2" to listOf("ア", "レ", "ク", "ス"), "a/3" to listOf("が", "っ"), "a/4" to listOf("れ"), "a/5" to listOf("は"))
@@ -77,7 +117,7 @@ class KanaPreviewTest {
 
     @Test
     fun `the schedule is chapter id to its kana, and without one nothing counts as earlier`() {
-        assertEquals(mapOf("arrival/narita" to listOf("ア", "レ")), KanaPreview.parseSchedule("""{"arrival/narita": ["ア", "レ"]}"""))
+        assertEquals(mapOf("arrival/narita" to listOf("ア", "レ")), StoryKana.parse("""{"arrival/narita": ["ア", "レ"]}"""))
         assertEquals(emptyList(), KanaPreview.before("a/2", listOf("a/1", "a/2"), null))
         assertEquals(listOf(listOf("だ")) + KanaCourse.sets.take(5).reversed().map { it.kana }, KanaPreview.before("a/2", listOf("a/1", "a/2"), mapOf("a/1" to listOf("だ"))))
     }

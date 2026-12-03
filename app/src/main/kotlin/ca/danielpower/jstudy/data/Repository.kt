@@ -29,6 +29,7 @@ import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.RenshuuImport
 import ca.danielpower.jstudy.core.Speech
+import ca.danielpower.jstudy.core.StoryKana
 import ca.danielpower.jstudy.core.RenshuuTerm
 import ca.danielpower.jstudy.core.Reviewer
 import ca.danielpower.jstudy.core.StartSource
@@ -1385,9 +1386,9 @@ class Repository private constructor(context: Context) {
         if (unread.isEmpty()) return emptyList()
         val order = catalog.chapters.map { it.second.story.id }
         val at = order.indexOf(story.pathId).takeIf { it >= 0 } ?: return emptyList()
-        // A kana not in this chapter is shown in the nearest chapter's word with it, the ones coming up first.
-        val nearby = order.subList(at + 1, minOf(order.size, at + 1 + KANA_PREVIEW_REACH)) +
-            order.subList(maxOf(0, at - KANA_PREVIEW_REACH), at).asReversed()
+        // A kana not in this chapter is shown in the first word to use it after it, the word it's listed ahead
+        // for (アレックス, chapters on), else, for one skipped earlier, the nearest before it.
+        val nearby = order.asSequence().drop(at + 1) + order.subList(maxOf(0, at - KANA_PREVIEW_REACH), at).asReversed()
         return KanaPreview.pick(
             paragraphs(story),
             unread,
@@ -1396,9 +1397,9 @@ class Repository private constructor(context: Context) {
         ) { kana -> nearby.firstNotNullOfOrNull { KanaPreview.wordWith(kana, text(it)) } }
     }
 
-    /** The kana each chapter introduces, as the story tools schedule them (stories/kana.json), if this build has them. */
+    /** The kana each chapter introduces, as the story tools schedule them (stories/kana.json, [StoryKana]). */
     private val kanaSchedule: Map<String, List<String>>? by lazy {
-        runCatching { appContext.assets.open("stories/kana.json").bufferedReader().use { it.readText() } }.getOrNull()?.let(KanaPreview::parseSchedule)
+        runCatching { appContext.assets.open("stories/kana.json").bufferedReader().use { it.readText() } }.getOrNull()?.let(StoryKana::parse)
     }
 
     /** A chapter's preview as a sitting: one quick check of each of [kana], and nothing else. */
@@ -1879,7 +1880,7 @@ class Repository private constructor(context: Context) {
 
         /** How far into the stories to look for a word to show a new kana in. */
         private const val KANA_EXAMPLE_CHAPTERS = 120
-        /** How many chapters either side a preview looks in for a word with a kana its own chapter doesn't use. */
+        /** How many chapters back a preview looks for a word with a skipped kana that neither its chapter nor any after it use. */
         private const val KANA_PREVIEW_REACH = 10
         private const val KANA_EXAMPLE_WORDS = 200
         private const val KANA_EXAMPLE_GLOSS = 25

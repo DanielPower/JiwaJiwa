@@ -1,10 +1,5 @@
 package ca.danielpower.jstudy.core
 
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
-
 /**
  * A kana a chapter's preview brings in, shown in a word from the stories:
  * [word] as written, [reading] in kana as the reader shows it (日本, にほん).
@@ -19,9 +14,6 @@ data class PreviewKana(val kana: String, val word: String, val reading: String, 
 object KanaPreview {
     /** At most this many, hiragana and katakana together. */
     const val MAX = 4
-
-    /** The course's sets the kana prologue teaches before the stories: the vowels and the か, さ, た and な rows. */
-    const val PROLOGUE_SETS = 5
 
     /**
      * The kana in [unread] to preview before a chapter of [paragraphs], at most
@@ -50,18 +42,14 @@ object KanaPreview {
 
     /**
      * The kana scheduled before chapter [id], nearest first: each earlier
-     * chapter's in [schedule] (chapter id to the kana it introduces), going
+     * chapter's in [schedule] (chapter id to the kana it introduces, [StoryKana]), going
      * back through the path's [order], then the prologue's sets. None without a schedule.
      */
     fun before(id: String, order: List<String>, schedule: Map<String, List<String>>?): List<List<String>> {
         if (schedule == null) return emptyList()
         val at = order.indexOf(id).takeIf { it >= 0 } ?: return emptyList()
-        return order.take(at).asReversed().mapNotNull { schedule[it] } + KanaCourse.sets.take(PROLOGUE_SETS).asReversed().map { it.kana }
+        return order.take(at).asReversed().mapNotNull { schedule[it] } + KanaCourse.sets.take(StoryKana.PROLOGUE_SETS).asReversed().map { it.kana }
     }
-
-    /** The story tools' stories/kana.json: chapter id to the kana it introduces, in order. */
-    fun parseSchedule(json: String): Map<String, List<String>> =
-        Json.parseToJsonElement(json).jsonObject.mapValues { (_, k) -> k.jsonArray.map { it.jsonPrimitive.content } }
 
     /** The first word of [paragraphs] with [kana] in it as the reader shows it. */
     fun wordWith(kana: String, paragraphs: List<List<ReadingWord>>): ReadingWord? =
