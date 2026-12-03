@@ -150,6 +150,18 @@ data class KanaState(
     fun nextSet(): List<String>? = next()?.kana?.filter { stage(it) == KanaStage.NEW }
 
     /**
+     * The set a kana warm-up teaches: warm-up n (counting from 1) teaches
+     * the course's nth set, the vowels then a row at a time. Null past them.
+     */
+    fun warmUpSet(n: Int): KanaSet? = KanaCourse.sets.getOrNull(n - 1)?.takeIf { it.script == Script.HIRAGANA && !known.covers(it.script) }
+
+    /** [set]'s kana not practised yet, which practice brings in as a new set. */
+    fun newIn(set: KanaSet): List<String> = set.kana.filter { stage(it) == KanaStage.NEW }
+
+    /** [set]'s lesson, while none of its kana has been practised, as [nextLesson] for the next set. */
+    fun lessonFor(set: KanaSet): KanaLesson? = set.lesson?.takeIf { set.kana.all { stage(it) == KanaStage.NEW } }
+
+    /**
      * The lesson before the next set, while none of its kana has been
      * practised: closed before practice, it shows again next time.
      */

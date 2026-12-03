@@ -97,6 +97,13 @@ data class PathSeries(
     val side: Boolean = false,
     /** The Fish Audio voice its narration is recorded in, when it isn't the stories' usual one. */
     val narrator: String? = null,
+    /**
+     * A warm-up before the stories, for learners new to kana: chapter n
+     * teaches the kana course's nth set and uses only kana taught by then.
+     * Its words aren't learned, and no story follows it, so the path stands
+     * without it.
+     */
+    val prologue: Boolean = false,
 ) {
     /** A one-chapter story opens straight to its chapter, with no chapter list. */
     val single get() = chapters.size == 1
@@ -282,6 +289,7 @@ object StoryPath {
                 after = o.texts("after"),
                 side = o["side"]?.jsonPrimitive?.boolean ?: false,
                 narrator = o["narrator"]?.jsonPrimitive?.content?.ifBlank { null },
+                prologue = o["prologue"]?.jsonPrimitive?.boolean ?: false,
                 chapters = o.getValue("chapters").jsonArray.mapIndexed { i, c ->
                     val ch = c.jsonObject
                     val topic = ch["topic"]?.jsonPrimitive?.content

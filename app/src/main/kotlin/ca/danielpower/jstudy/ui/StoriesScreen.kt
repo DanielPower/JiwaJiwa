@@ -291,9 +291,14 @@ private fun PathRow(entry: SeriesEntry, place: ReaderPlace?, romaji: Map<String,
     }
 }
 
-/** What's new in a chapter: "3 new words" and its grammar topic, or that nothing is. */
+/** The row of kana a warm-up teaches, before its lines: あ い う え お for the first. */
+internal fun warmUpKana(entry: ChapterEntry): List<String> =
+    if (entry.warmUp) KanaCourse.sets.getOrNull(entry.chapter.number - 1)?.kana.orEmpty() else emptyList()
+
+/** What's new in a chapter: "3 new words" and its grammar topic, or that nothing is. A warm-up's is its kana. */
 @Composable
 private fun newLabel(entry: ChapterEntry): String {
+    if (entry.warmUp) return "New kana: " + warmUpKana(entry).joinToString(" ")
     val words = entry.gap.words.size
     if (words == 0 && entry.newTopic == null) return "Nothing new"
     return listOfNotNull(
@@ -557,7 +562,8 @@ private fun ChapterRow(entry: ChapterEntry, next: Boolean, why: Boolean, romaji:
                 else -> {
                     val words = entry.gap.words.size
                     Text(
-                        listOfNotNull(if (words > 0) "$words new" else null, entry.newTopic?.let(::topicLabel)).joinToString(" · ").ifEmpty { "Ready" },
+                        if (entry.warmUp) warmUpKana(entry).joinToString(" ")
+                        else listOfNotNull(if (words > 0) "$words new" else null, entry.newTopic?.let(::topicLabel)).joinToString(" · ").ifEmpty { "Ready" },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                         textAlign = TextAlign.End,
@@ -839,6 +845,11 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                         val red = SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                         val blue = SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
                         val topic = reading.teaches
+                        if (reading.warmUp) {
+                            // Its words are new, but they're for reading the kana, not to learn yet.
+                            append("A first read of your new kana, with romaji over each. Tap a word to see it; the stories bring these words back to learn.")
+                            return@buildAnnotatedString
+                        }
                         if (reading.nothingNew) {
                             // With no red or blue at all, say why, so the plain text doesn't look broken.
                             withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("Nothing new here:") }
@@ -1975,7 +1986,8 @@ private fun WordCard(
                 Text(
                     when {
                         // A story's words you haven't started join your reviews when you finish it; a grammar page has none.
-                        status == null -> AnnotatedString(level + "New" + if (reading.lesson == null) ", joins your reviews when you finish" else "")
+                        // A warm-up's words don't: the stories bring them back.
+                        status == null -> AnnotatedString(level + "New" + if (reading.lesson == null && !reading.warmUp) ", joins your reviews when you finish" else "")
                         status.suspended -> AnnotatedString(level + "Suspended")
                         status.state == CardState.NEW -> AnnotatedString(level + "New")
                         // Named in its own color, so a word that isn't red says what it is instead.
@@ -2204,7 +2216,8 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         val chapter = state.chapter
-        if (chapter != null && !chapter.series.single) SectionLabel("Chapter ${chapter.chapter.number} done")
+        // A warm-up is named as Home names it, so it isn't taken for the stories' own Chapter 1.
+        if (chapter != null && !chapter.series.single) SectionLabel("${if (chapter.warmUp) "Warm-up" else "Chapter"} ${chapter.chapter.number} done")
         Text(if (chapter != null && !chapter.series.single) chapter.chapter.story.title else "The end", style = MaterialTheme.typography.headlineSmall)
         state.impact?.topic?.let { topic ->
             SectionLabel("Grammar", Modifier.padding(top = 8.dp))
@@ -2213,7 +2226,18 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                 Text(topic.titleEn, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        state.impact?.let { WordImpact(it, state.reading.knownWords, state.reading.spellings, state.knewNew, state.pace, state.reading.unclearKana, vm::openWord, vm::toggleKnewNew) }
+        if (state.reading.warmUp && chapter != null) {
+            // A warm-up's words aren't learned there, so it says what it did teach: its row of kana.
+            SectionLabel("Your kana", Modifier.padding(top = 8.dp))
+            Text(warmUpKana(chapter).joinToString("  "), fontFamily = Gothic, fontSize = 26.sp, color = MaterialTheme.colorScheme.tertiary)
+            Text(
+                "Kana practice checks them again over the next few days, until they're clear. The words come back in the stories, to learn there.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            state.impact?.let { WordImpact(it, state.reading.knownWords, state.reading.spellings, state.knewNew, state.pace, state.reading.unclearKana, vm::openWord, vm::toggleKnewNew) }
+        }
         val meets = chapter?.chapter?.meets.orEmpty()
         if (meets.isNotEmpty()) {
             SectionLabel(if (meets.size == 1) "New face" else "New faces", Modifier.padding(top = 8.dp))

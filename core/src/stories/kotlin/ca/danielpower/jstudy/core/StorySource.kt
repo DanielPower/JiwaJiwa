@@ -94,6 +94,7 @@ object StorySource {
                 }
             }
             if (meta["side"]?.jsonPrimitive?.boolean == true) put("side", true)
+            if (meta["prologue"]?.jsonPrimitive?.boolean == true) put("prologue", true)
             meta["narrator"]?.let { put("narrator", it) }
         }
     }

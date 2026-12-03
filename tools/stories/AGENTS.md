@@ -14,7 +14,7 @@ has no tokenizer of its own: what the check passes is exactly what it shows.
 | --- | --- |
 | `stories.json` | Every story's id, in the order the Stories tab lists them: the main stories, each following the one before, then side stories and one-shots. Add a new story here. |
 | `grammar.json` | The grammar topics (lessons), in Grammar-list order: `id`, `title` (the pattern), `title_en`, `points` (from core `Grammar.kt`), a `summary`, `parts` (Japanese lines with their English, `["来た。", "I'm here."]`, and notes in English, plain strings, between them), and optionally `forms` and `more`. See "Writing a grammar lesson". Chapters name topics by `id`. |
-| `series/<id>/story.json` | A story's `title`, `blurb`, the stories it follows (`after`: story ids, or a chapter id such as `share-house/yukis-gig` to mean the story up to that chapter), `side` for a side story, an optional `narrator` (a Fish Audio voice id, when its narration shouldn't be in the usual narrator's voice), and `chapters`: its chapters' slugs in reading order. A chapter moved in from a story of its own is listed by its id (`tokyo-mountains/tokyo-mountains`) and its file stays where it was, in a folder that no longer has a `story.json`, so saved progress keeps its id. |
+| `series/<id>/story.json` | A story's `title`, `blurb`, the stories it follows (`after`: story ids, or a chapter id such as `share-house/yukis-gig` to mean the story up to that chapter), `side` for a side story, `prologue` for the kana warm-ups (see below), an optional `narrator` (a Fish Audio voice id, when its narration shouldn't be in the usual narrator's voice), and `chapters`: its chapters' slugs in reading order. A chapter moved in from a story of its own is listed by its id (`tokyo-mountains/tokyo-mountains`) and its file stays where it was, in a folder that no longer has a `story.json`, so saved progress keeps its id. |
 | `names.json` | What each name in the stories is, in a line, shown when it's tapped: `{"成田": "Narita, Tokyo's main international airport"}`. Places, sounds written as names (ボン), titles after a name (さん) and so on; the cast say what they are by the `about` of the chapter that introduces them, capitalized. The check fails on a name with no line here (numbers in digits need none), and on a line for a name no story has. |
 | `voices.json` | The Fish Audio voices the stories are recorded in: `model`, the usual `narrator`, each of the `cast` by name, and `labels`, a voice for each kind (`woman`, `man`, `child`) for unnamed speakers. A blank id isn't recorded; the phone reads those lines. Someone new to the cast gets an entry here. Changing a voice records all of its lines again. |
 | `series/<id>/<slug>.json` | One chapter each, named by its slug (lowercase words joined by hyphens, usually from its title: `trash-day.json`): `title`, a one-line `plot`, optional `topic` (one grammar topic it teaches), `meets` (people it introduces, `{"name", "about", "voice", "pitch"}`: `voice` is `woman`, `man` or `child`, and the optional `pitch` (about 0.85 to 1.15) sets them apart from others of their kind, since phones have only a few Japanese voices; the same person keeps the same voice wherever they're met), `readings`, `entries` and `senses` (see below), and `paragraphs`, each a list of `[Japanese sentence, English]`, or a note (`{"note": "English…"}`) between two of them. Its id is the story's id and its slug (`share-house/trash-day`), which saved progress uses. To add or move a chapter, add its file and put its slug where it goes in `chapters`; never rename a slug or delete a chapter people may have read. |
@@ -158,6 +158,22 @@ Those files are worked out from every story, so two branches that each
 change a story both change them, and conflict when the second is merged or
 rebased. Never resolve them by hand: take either side, rerun
 `:core:stories`, and commit what it writes.
+
+## The kana prologue
+
+`series/kana-prologue` (`"prologue": true`) is five warm-ups for learners
+who read neither kana at setup; nobody else sees it. Warm-up n teaches the
+kana course's nth set (`KanaCourse.sets`: the vowels, then the か, さ, た
+and な rows): opening it runs that row's lesson and practice, as kana
+practice would bring the set in, then its lines are the row's first read.
+The check holds a prologue chapter to the kana of its set and the sets
+before, and to no cast, grammar topic or grammar at all. Its words aren't
+learned: finishing one starts no cards, so they aren't held to an
+allowance, and they're left out of the solver, `COVERAGE.md` and the other
+summaries. No story may follow it (`after`), so the path stands without it.
+
+A word in kana the tokenizer takes for a name (なつ as Natsu) can be pinned
+to its entry in `entries` like any other.
 
 ## Writing a grammar lesson
 

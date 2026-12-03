@@ -87,7 +87,7 @@ class StoryCheck(private val tools: StoryTools) {
             val spellings = lexicon.spellings(pin.id)
             val readings = tools.text.getValue(pin.page).flatten().filter { it.kind == WordKind.WORD && it.wordId == pin.id && (it.surface == pin.text || it.lemma == pin.text) }.map { it.reading }.toSet()
             when {
-                pin.found.isEmpty() -> problem(pin.page, "entries: no word written ${pin.text}")
+                !pin.written -> problem(pin.page, "entries: no word written ${pin.text}")
                 spellings.isEmpty() -> problem(pin.page, "entries: the dictionary has no entry ${pin.id}")
                 spellings.none { it.first == pin.text } -> problem(pin.page, "entries: ${lexicon.describe(pin.id)} isn't written ${pin.text}")
                 readings.any { r -> spellings.none { it.second && Kana.toHiragana(it.first) == Kana.toHiragana(r) } } ->
@@ -172,7 +172,8 @@ class StoryCheck(private val tools: StoryTools) {
                 val recent = walked.subList(maxOf(0, i - 5), i).map { it.needs.running }.sorted()
                 if (recent.isNotEmpty() && step.needs.running * 2 < recent[recent.size / 2])
                     problem(id, "${step.needs.running} words, under half the ${recent[recent.size / 2]} of the chapters before it")
-                if (gap.words.size > gap.allowance) problem(id, "${gap.words.size} new words, ${gap.allowance} allowed")
+                // A warm-up's words aren't learned there, so they're not held to an allowance.
+                if (gap.words.size > gap.allowance && !series.prologue) problem(id, "${gap.words.size} new words, ${gap.allowance} allowed")
                 if (gap.grammar.isNotEmpty()) problem(id, "grammar not taught yet: ${gap.grammar}")
                 if (series.side && (gap.words.isNotEmpty() || c.topic != null))
                     problem(id, "side story has something new: ${gap.words.map { it.lemma }} ${c.topic.orEmpty()}")
@@ -185,10 +186,45 @@ class StoryCheck(private val tools: StoryTools) {
             }
         }
 
-        val all = catalog.chapters.map { tools.needs.getValue(it.second.story.id) }
+        // The kana prologue: warm-ups for learners new to kana. Chapter n uses only the kana of the course's
+        // first n sets, has no cast or grammar, and nothing follows it, so the path stands without it.
+        val prologue = catalog.series.filter { it.prologue }.map { it.id }.toSet()
+        for (series in catalog.series) {
+            if (series.prologue) {
+                if (series.after.isNotEmpty()) problem(series.id, "a prologue follows no story")
+                for (c in series.chapters) prologueProblems(c).forEach { problem(c.story.id, it) }
+            } else {
+                val follows = series.after.filter { id -> id in prologue || catalog.series.any { s -> s.prologue && s.chapters.any { it.story.id == id } } }
+                if (follows.isNotEmpty()) problem(series.id, "follows the kana prologue (${follows.joinToString()}); the stories must stand without it")
+            }
+        }
+
+        // Every chapter is reached from knowing nothing, without the prologue, which only Neither learners see.
+        val path = tools.pathChapters
+        val all = path.map { tools.needs.getValue(it.second.story.id) }
         val order = StoryPath.solve(all).toSet()
-        stuck = all.indices.filter { it !in order }.map { catalog.chapters[it].second.story.id }
+        stuck = all.indices.filter { it !in order }.map { path[it].second.story.id }
         if (stuck.isNotEmpty()) problem(null, "the solver can't reach ${stuck.joinToString()}")
+    }
+
+    /**
+     * What's wrong with a prologue chapter: a cast, a grammar topic or
+     * grammar of any kind, or a kana the course hasn't taught by its set
+     * (chapter n has the first n sets).
+     */
+    private fun prologueProblems(c: Chapter): List<String> = buildList {
+        if (c.meets.isNotEmpty()) add("a prologue chapter has no cast")
+        if (c.topic != null) add("a prologue chapter teaches no grammar topic")
+        val grammar = tools.needs.getValue(c.story.id).grammar
+        if (grammar.isNotEmpty()) add("a prologue chapter uses no grammar: ${grammar.sorted()}")
+        val sets = KanaCourse.sets.filter { it.script == Script.HIRAGANA }
+        if (c.number > sets.size) {
+            add("the kana course has no set ${c.number}")
+            return@buildList
+        }
+        val taught = sets.take(c.number).flatMap { it.kana }.toSet()
+        val untaught = KanaCourse.segments(c.story.body).filter { s -> s.any { it.isLetter() } && s !in taught }.distinct()
+        if (untaught.isNotEmpty()) add("uses ${untaught.joinToString(" ")}, not taught by warm-up ${c.number} (it has ${sets[c.number - 1].kana.joinToString(" ")} and the rows before)")
     }
 
     /**
