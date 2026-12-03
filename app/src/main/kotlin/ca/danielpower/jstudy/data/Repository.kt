@@ -230,6 +230,9 @@ data class StoryReading(
     /** A word to learn that you haven't started: drawn in vermilion and underlined. */
     fun isUnknown(word: ReadingWord) = word.kind == WordKind.WORD && !isKnown(word.wordId)
 
+    /** Whether any word of the text is one you haven't started, so the empty pane says what the red means. */
+    val hasNewWords: Boolean by lazy { paragraphs.any { words -> words.any(::isUnknown) } }
+
     /**
      * The characters of word [i] in paragraph [p] that are the grammar this
      * chapter teaches, if any. A new word that is all pattern (なる in
