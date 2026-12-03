@@ -437,7 +437,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   before it fold into "Already at your level" on the Read tab, and earlier
   chapters of its story fold the same way on the story's page; one tap
   shows them, fully readable, with no counts or locks. Home and the story's
-  card say why in a line ("You already know everything in Arrival").
+  card say why ("You already know every word in Arrival. It's a quick read
+  if you want the story from the start.", since skipping it skips meeting
+  the cast; JWJ Lesson Planner, 2026-12-03).
   A story card whose next open chapter comes after locked ones says so
   ("Chapters 1–2 open as you learn").
 - A story with one chapter opens straight to it; one with more has a page

@@ -261,13 +261,19 @@ private fun AtLevelRow(entry: SeriesEntry, romaji: Map<String, String>, onClick:
  * Why the path starts past what's already at your level, in a sentence, or
  * null when it starts at the very beginning: "Chapters 1–7 use only words
  * you know". [before] names the one story folded whole, when there's one.
+ * With [invite], it adds that they're a quick read, since skipping them skips
+ * meeting the cast.
  */
-internal fun startReason(start: PathStart, before: String? = null): String? = when {
-    start.chapter == 1 -> "Chapter 1 uses only words you know"
-    start.chapter > 1 -> "Chapters 1–${start.chapter} use only words you know"
-    start.story == 1 && before != null -> "You already know everything in $before"
-    start.story > 0 -> "You already know everything in the stories before it"
-    else -> null
+internal fun startReason(start: PathStart, before: String? = null, invite: Boolean = false): String? {
+    val why = when {
+        start.chapter == 1 -> "Chapter 1 uses only words you know."
+        start.chapter > 1 -> "Chapters 1–${start.chapter} use only words you know."
+        start.story == 1 && before != null -> "You already know every word in $before."
+        start.story > 0 -> "You already know every word in the stories before it."
+        else -> return null
+    }
+    val quick = if (start.chapter == 1 || (start.chapter == 0 && start.story == 1 && before != null)) "It's" else "They're"
+    return if (invite) "$why $quick a quick read if you want the story from the start." else why.removeSuffix(".")
 }
 
 /** A story under Coming up: its title, why its first chapter is locked, and a lock. Tap for what would open it. */
