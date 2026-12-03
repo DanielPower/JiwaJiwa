@@ -185,6 +185,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
      */
     val senses: Map<Long, Int> by lazy {
         sensePins.filter { it.words.size == 1 && it.number in 1..lexicon.senseCount(it.words.single()) }
+            // Chapters count senses from 1, as the word's page numbers them; the app indexes them from 0.
             .associate { it.words.single() to it.number - 1 }
     }
 
