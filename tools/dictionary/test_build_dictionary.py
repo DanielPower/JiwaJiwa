@@ -172,6 +172,7 @@ class BuildTest(unittest.TestCase):
     def test_override_excludes_and_relevels(self):
         result = bd.build(self.source(), {"1577980": {"exclude": "1"}, "1601040": {"jlpt": "3"}})
         self.assertEqual([(w.id, w.jlpt) for w in result.words], [(1601040, 3)])
+        self.assertEqual(result.words[0].relevel, "N5 -> N3")
         # An excluded word is still there to look up.
         self.assertEqual([(w.id, w.jlpt) for w in result.others], [(1577980, 0)])
 
@@ -181,6 +182,7 @@ class BuildTest(unittest.TestCase):
         result = bd.build(src, {"2000001": {"jlpt": "5"}})
         self.assertEqual([(w.id, w.jlpt) for w in result.words], [(1577980, 5), (1601040, 5), (2000001, 5)])
         self.assertEqual(result.others, [])
+        self.assertEqual(result.words[2].relevel, "not listed -> N5")
         with tempfile.TemporaryDirectory() as tmp:
             db = Path(tmp) / "d.db"
             bd.write_db(result, db)

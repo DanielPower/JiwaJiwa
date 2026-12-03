@@ -543,21 +543,17 @@ JMdict treats these as one word, so they become one card. The other spellings st
 | 1598620 | N1: 尊い【たっとい】, N1: 貴い【たっとい】 |
 | 1598820 | N1: 留める【とどめる】, N1: 止める【とどめる】 |
 
-## Spelling and reading adjustments (284)
+## Spelling and reading adjustments (276)
 
 | JMdict id | Level | Shown as | What changed |
 | --- | --- | --- | --- |
-| 1000420 | N5 | あの | listed as 彼の, curated list writes it in kana; override: jlpt=5 |
-| 1000930 | N5 | いらっしゃいませ | override: jlpt=5 |
-| 1001090 | N5 | うん | override: jlpt=5 |
+| 1000420 | N5 | あの | listed as 彼の, curated list writes it in kana |
 | 1002610 | N5 | お腹【おなか】 | shown in kanji as お腹 (common spelling, not usually kana) |
 | 1006670 | N5 | そこ | listed as 其処, curated list writes it in kana |
 | 1006830 | N5 | その | listed as 其の, curated list writes it in kana |
-| 1006970 | N5 | それ | listed as 其れ, curated list writes it in kana; override: jlpt=5 |
+| 1006970 | N5 | それ | listed as 其れ, curated list writes it in kana |
 | 1008910 | N5 | どう | listed as 如何, curated list writes it in kana |
 | 1012980 | N5 | やる | listed as 遣る, curated list writes it in kana |
-| 1053280 | N5 | コンビニ | override: jlpt=5 |
-| 1137720 | N5 | ラーメン | override: jlpt=5 |
 | 1157070 | N5 | 椅子【いす】 | shown in kanji as 椅子 (common spelling, not usually kana) |
 | 1157170 | N5 | する | listed as 為る, curated list writes it in kana |
 | 1165970 | N5 | 一番【いちばん】 | shown in kanji as 一番 (common spelling, not usually kana) |
@@ -573,7 +569,6 @@ JMdict treats these as one word, so they become one card. The other spellings st
 | 1533580 | N5 | 面白い【おもしろい】 | shown in kanji as 面白い (common spelling, not usually kana) |
 | 1547450 | N5 | 浴びる【あびる】 | shown in kanji as 浴びる (common spelling, not usually kana) |
 | 1577980 | N5 | いる | listed as 居る, curated list writes it in kana |
-| 1582710 | N5 | 日本【にほん】 | override: jlpt=5 |
 | 1582920 | N5 | この | listed as 此の, curated list writes it in kana |
 | 1584640 | N5 | 明後日【あさって】 | shown in kanji as 明後日 (common spelling, not usually kana) |
 | 1586330 | N5 | 朝ごはん【あさごはん】 | spelling 朝御飯 -> 朝ごはん |
@@ -582,11 +577,8 @@ JMdict treats these as one word, so they become one card. The other spellings st
 | 1595020 | N5 | 醤油【しょうゆ】 | shown in kanji as 醤油 (common spelling, not usually kana) |
 | 1597530 | N5 | 茶碗【ちゃわん】 | shown in kanji as 茶碗 (common spelling, not usually kana) |
 | 1602340 | N5 | 昼ご飯【ひるごはん】 | spelling 昼御飯 -> 昼ご飯 |
-| 1628530 | N5 | これ | listed as 此れ, curated list writes it in kana; override: jlpt=5 |
+| 1628530 | N5 | これ | listed as 此れ, curated list writes it in kana |
 | 1920240 | N5 | どの | listed as 何の, curated list writes it in kana |
-| 2394370 | N5 | あ | override: jlpt=5 |
-| 2796520 | N5 | ビール | override: jlpt=5 |
-| 2846370 | N5 | よろしく | override: jlpt=5 |
 | 1004310 | N4 | こう | listed as 斯う, curated list writes it in kana |
 | 1004690 | N4 | この間【このあいだ】 | shown in kanji as この間 (common spelling, not usually kana) |
 | 1004710 | N4 | この頃【このごろ】 | shown in kanji as この頃 (common spelling, not usually kana) |
@@ -625,7 +617,7 @@ JMdict treats these as one word, so they become one card. The other spellings st
 | 1600160 | N4 | 値段【ねだん】 | shown in kanji as 値段 (common spelling, not usually kana) |
 | 1602800 | N4 | 船【ふね】 | spelling 舟 -> 船 |
 | 1603550 | N4 | 褒める【ほめる】 | shown in kanji as 褒める (common spelling, not usually kana) |
-| 2137720 | N4 | そう | listed as 然う, curated list writes it in kana; override: jlpt=4 |
+| 2137720 | N4 | そう | listed as 然う, curated list writes it in kana |
 | 2217040 | N4 | ご覧になる【ごらんになる】 | shown in kanji as ご覧になる (common spelling, not usually kana) |
 | 1002290 | N3 | お前【おまえ】 | shown in kanji as お前 (common spelling, not usually kana) |
 | 1005600 | N3 | しまった | listed as 仕舞った, curated list writes it in kana |
@@ -645,7 +637,7 @@ JMdict treats these as one word, so they become one card. The other spellings st
 | 1535810 | N3 | もっとも | listed as 尤も, curated list writes it in kana |
 | 1551940 | N3 | ほぼ | listed as 略, curated list writes it in kana |
 | 1565300 | N3 | 唸る【うなる】 | shown in kanji as 唸る (common spelling, not usually kana) |
-| 1570120 | N3 | やや | listed as 稍, curated list writes it in kana; override: jlpt=3 |
+| 1570120 | N3 | やや | listed as 稍, curated list writes it in kana |
 | 1577650 | N3 | 管【かん】 | reading くだ not in JMdict, using かん |
 | 1577660 | N3 | うがい | listed as 嗽, curated list writes it in kana |
 | 1589580 | N3 | 下ろす【おろす】 | spelling 下す -> 下ろす |
@@ -831,6 +823,26 @@ JMdict treats these as one word, so they become one card. The other spellings st
 | 2834093 | N1 | 流行り【はやり】 | spelling 流行 -> 流行り |
 | 2842190 | N1 | 辺【ほとり】 | spelling 辺り -> 辺 |
 | 2857913 | N1 | 驕る【おごる】 | listed as 傲る, curated list writes it in kana |
+
+## Level overrides (13)
+
+Levels set by hand in overrides.csv.
+
+| JMdict id | Shown as | Level |
+| --- | --- | --- |
+| 1000420 | あの | N1 -> N5 |
+| 1000930 | いらっしゃいませ | not listed -> N5 |
+| 1001090 | うん | N4 -> N5 |
+| 1006970 | それ | N1 -> N5 |
+| 1053280 | コンビニ | not listed -> N5 |
+| 1137720 | ラーメン | not listed -> N5 |
+| 1582710 | 日本【にほん】 | N3 -> N5 |
+| 1628530 | これ | N1 -> N5 |
+| 2394370 | あ | N4 -> N5 |
+| 2796520 | ビール | N3 -> N5 |
+| 2846370 | よろしく | not listed -> N5 |
+| 2137720 | そう | N3 -> N4 |
+| 1570120 | やや | N1 -> N3 |
 
 ## Kanji spellings with no furigana alignment (20)
 
