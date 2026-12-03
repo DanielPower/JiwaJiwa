@@ -7,7 +7,8 @@ import kotlin.math.ceil
  * Its words, and those of every easier level, start as known instead of
  * new: the level itself with furigana behind a tap, since some of its
  * words won't be known, and the easier ones further out the easier they
- * are. Reviews then check the guesses.
+ * are. Reviews then check the guesses. Grammar topics of the level and
+ * easier count as met, so their chapters open the way their words do.
  */
 object ReadLevel {
     /** No level: every word starts new. Levels are 5 (N5) to 1 (N1). */
@@ -33,6 +34,14 @@ object ReadLevel {
             else -> 365
         }
     }
+
+    /**
+     * Whether someone who reads at [readLevel] knows a grammar topic made of
+     * [points] already: every point is at that level or easier. A point the
+     * reader doesn't know of counts as harder.
+     */
+    fun knowsGrammar(readLevel: Int, points: List<String>): Boolean =
+        readLevel in 1..5 && points.isNotEmpty() && points.all { (grammarPoint(it)?.level ?: 0) >= readLevel }
 
     /** How many days the first reviews of [total] filled-in words spread over, at least [days]. */
     fun firstDueWithin(days: Int, total: Int): Int = maxOf(days, ceil(total.toDouble() / FIRST_REVIEWS_PER_DAY).toInt())

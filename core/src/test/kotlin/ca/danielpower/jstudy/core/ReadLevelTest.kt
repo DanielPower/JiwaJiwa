@@ -2,7 +2,9 @@ package ca.danielpower.jstudy.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class ReadLevelTest {
     @Test
@@ -26,5 +28,19 @@ class ReadLevelTest {
         assertEquals(15, ReadLevel.firstDueWithin(15, 667))
         assertEquals(31, ReadLevel.firstDueWithin(15, 3056))
         assertEquals(90, ReadLevel.firstDueWithin(90, 3056))
+    }
+
+    @Test
+    fun `grammar of the level and easier is known, harder or unknown points are not`() {
+        assertTrue(ReadLevel.knowsGrammar(5, listOf("desu")))
+        assertTrue(ReadLevel.knowsGrammar(4, listOf("ta", "to-quote")))
+        assertFalse(ReadLevel.knowsGrammar(5, listOf("ta", "to-quote")))
+        assertFalse(ReadLevel.knowsGrammar(1, listOf("ta", "no-such-point")))
+        assertFalse(ReadLevel.knowsGrammar(1, emptyList()))
+    }
+
+    @Test
+    fun `with no level no grammar is known`() {
+        assertFalse(ReadLevel.knowsGrammar(ReadLevel.NONE, listOf("desu")))
     }
 }
