@@ -128,9 +128,28 @@ object Suggest {
 data class WordDay(val day: Long, val seen: Int, val known: Int, val mastered: Int)
 
 /** A recognition review's mastery change, on the study day it happened. */
-data class MasteryChange(val wordId: Long, val day: Long, val before: Int, val after: Int)
+data class MasteryChange(val wordId: Long, val day: Long, val before: Int, val after: Int, val kind: LogKind = LogKind.ANSWER)
+
+/** A word with a recognition card that isn't new: its first day (null for older ones), mastery now and how it began. */
+data class StartedWord(val wordId: Long, val introducedDay: Long?, val mastery: Int, val source: StartSource)
 
 object WordHistory {
+    /**
+     * The day each word was met in the app, null when there's no telling,
+     * for [WordHistory.days]. Words filled in from your reading level or
+     * imported weren't met here: they're left out until first answered or
+     * read, and count from that day, so a fill isn't the week's progress.
+     */
+    fun met(words: List<StartedWord>, changes: List<MasteryChange>): Map<Long, Long?> {
+        val firstUse = HashMap<Long, Long>()
+        for (change in changes) if (change.kind != LogKind.KNOWN) firstUse.putIfAbsent(change.wordId, change.day)
+        return buildMap {
+            for (w in words) {
+                if (w.source.recent) put(w.wordId, w.introducedDay) else firstUse[w.wordId]?.let { put(w.wordId, it) }
+            }
+        }
+    }
+
     /**
      * One [WordDay] for each day from [from] to [to], replaying [changes]
      * (oldest first): answers, reads and marked-known changes. [started] is

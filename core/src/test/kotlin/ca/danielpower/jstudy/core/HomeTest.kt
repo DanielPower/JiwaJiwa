@@ -198,6 +198,36 @@ class HomeTest {
         assertEquals(listOf(WordDay(10, 1, 1, 0), WordDay(11, 1, 1, 0)), days)
     }
 
+    @Test
+    fun `level-filled and imported words are met when first answered or read, not when filled`() {
+        val words = listOf(
+            StartedWord(1, 10, 50, StartSource.LEVEL),
+            StartedWord(2, 10, 70, StartSource.IMPORT),
+            StartedWord(3, 10, 50, StartSource.LEVEL),
+            StartedWord(4, 12, 0, StartSource.STORY),
+            StartedWord(5, 12, 40, StartSource.KNOWN),
+            StartedWord(6, null, 0, StartSource.STORY),
+        )
+        val changes = listOf(
+            MasteryChange(1, 10, 0, 50, LogKind.KNOWN),
+            MasteryChange(2, 10, 0, 70, LogKind.KNOWN),
+            MasteryChange(3, 10, 0, 50, LogKind.KNOWN),
+            MasteryChange(1, 13, 50, 52, LogKind.READ),
+            MasteryChange(2, 14, 70, 75),
+            MasteryChange(1, 14, 52, 60),
+        )
+        assertEquals(mapOf(1L to 13L, 2L to 14L, 4L to 12L, 5L to 12L, 6L to null), WordHistory.met(words, changes))
+    }
+
+    @Test
+    fun `a level fill alone adds nothing to the words graph`() {
+        val words = listOf(StartedWord(1, 10, 50, StartSource.LEVEL), StartedWord(2, 10, 0, StartSource.STORY))
+        val changes = listOf(MasteryChange(1, 10, 0, 50, LogKind.KNOWN), MasteryChange(1, 12, 50, 55))
+        val days = WordHistory.days(WordHistory.met(words, changes), emptyMap(), changes, from = 10, to = 12)
+        assertEquals(listOf(1, 1, 2), days.map { it.seen })
+        assertEquals(listOf(0, 0, 1), days.map { it.known })
+    }
+
     // ------------------------------------------------------------ recent
 
     @Test

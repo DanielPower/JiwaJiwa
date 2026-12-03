@@ -237,9 +237,9 @@ Other features (all shipped):
   Mon–Sun streak (a day counts with a review answered or a chapter
   finished; arrows go back a week at a time), the words graph (seen, known
   and mastered as nested bands, 30 days or all, replayed from the review
-  log by `WordHistory`; every word counts from the day it was started,
-  however it was: words marked known, imported or filled in by reading
-  level don't back-fill the past), then "Recent": the week's new words from stories or marked known by hand (vermilion;
+  log by `WordHistory`; a word counts from the day it was started, but
+  imported or filled in by reading level only from the day it's first
+  answered or read here, so a fill isn't the week's progress, #189), then "Recent": the week's new words from stories or marked known by hand (vermilion;
   imported and level-filled words stay out) and grammar topics
   (indigo) in one row, newest first, every topic kept (`Recent.pick`), with
   a "N of M grammar" link to the Grammar list. A chapter left part way reopens on the page

@@ -10,10 +10,12 @@ import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.KanaProgress
 import ca.danielpower.jstudy.core.KanaStage
+import ca.danielpower.jstudy.core.LogKind
 import ca.danielpower.jstudy.core.MasteryChange
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.ReviewLog
 import ca.danielpower.jstudy.core.StartSource
+import ca.danielpower.jstudy.core.StartedWord
 import ca.danielpower.jstudy.core.WordProgress
 
 data class WordStatus(val state: CardState, val suspended: Boolean, val mastery: Int)
@@ -21,8 +23,6 @@ data class WordStatus(val state: CardState, val suspended: Boolean, val mastery:
 data class ReviewEntry(val at: Long, val correct: Boolean, val masteryAfter: Int)
 
 /** A word with a started recognition card: its first day, mastery now, and mastery before its first review, if it's had one. */
-data class StartedWord(val wordId: Long, val introducedDay: Long?, val mastery: Int, val source: StartSource)
-
 /** A story that comes with the app (a chapter or a grammar topic's page), as saved with whether you've read it. */
 data class SavedStory(
     val id: Long,
@@ -521,13 +521,13 @@ class ProgressStore(context: Context) : SQLiteOpenHelper(context, NAME, null, VE
     fun masteryChanges(): List<MasteryChange> =
         readableDatabase.rawQuery(
             """
-            SELECT c.word_id, l.day, l.mastery_before, l.mastery_after
+            SELECT c.word_id, l.day, l.mastery_before, l.mastery_after, l.kind
             FROM review_log l JOIN card c ON c.id = l.card_id
             WHERE c.direction = ?
             ORDER BY l.reviewed_at, l.id
             """,
             arrayOf(Direction.RECOGNITION.value.toString()),
-        ).use { c -> buildList { while (c.moveToNext()) add(MasteryChange(c.getLong(0), c.getLong(1), c.getInt(2), c.getInt(3))) } }
+        ).use { c -> buildList { while (c.moveToNext()) add(MasteryChange(c.getLong(0), c.getLong(1), c.getInt(2), c.getInt(3), LogKind.of(c.getInt(4)))) } }
 
     /** Study days with at least one answer, newest first. */
     fun studyDays(): List<Long> =

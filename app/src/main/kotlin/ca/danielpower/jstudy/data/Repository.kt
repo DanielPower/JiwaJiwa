@@ -1515,11 +1515,13 @@ class Repository private constructor(context: Context) {
         val today = clock.dayOf(now)
         val active = activeDays(clock)
         val started = store.startedWords()
-        val firstDays = started.associate { w -> w.wordId to w.introducedDay }
+        val changes = store.masteryChanges()
+        // Imported and level-filled words count once you first answer or read them here.
+        val firstDays = WordHistory.met(started, changes)
         val firsts = listOfNotNull(firstDays.values.filterNotNull().minOrNull(), active.minOrNull())
         val from = minOf(firsts.minOrNull() ?: today, today - MIN_GRAPH_DAYS + 1)
-        val words = WordHistory.days(firstDays, started.associate { it.wordId to it.mastery }, store.masteryChanges(), from, today)
-        // Imported and level-filled words count in the graph, but aren't the week's new words.
+        val words = WordHistory.days(firstDays, started.associate { it.wordId to it.mastery }, changes, from, today)
+        // Words met by answering or reading aren't the week's new words either.
         val ownWords = started.filter { it.source.recent && it.introducedDay != null }
         val rows = grammarRows()
         val learned = grammarDays()
