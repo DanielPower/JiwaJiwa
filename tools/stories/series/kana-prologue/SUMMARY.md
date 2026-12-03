@@ -35,7 +35,7 @@ Sushi, and it's delicious.
 A hot day, and expensive sushi.
 
 - 4 words; 3 new of 3 allowed.
-- New: あつい (N5), あ (N4), たかい (N5).
+- New: あつい (N5), あ (N5), たかい (N5).
 
 ### 5. Cat or dog (`kana-prologue/cat-or-dog`)
 
