@@ -155,6 +155,22 @@ data class KanaState(
      */
     fun warmUpSet(n: Int): KanaSet? = KanaCourse.sets.getOrNull(n - 1)?.takeIf { it.script == Script.HIRAGANA && !known.covers(it.script) }
 
+    /**
+     * Whether kana warm-up [n] is on the path (#214). A warm-up you've read stays, so it never reads as
+     * lost. One you haven't is there only for someone who read neither kana at the start, has read no
+     * chapter of the stories ([mainRead]), and hasn't moved past its row: practised all of it and begun a
+     * later set. Practice can teach the rows without the warm-ups, and someone well into the stories
+     * shouldn't be sent back to あおい いえ.
+     */
+    fun warmUpShown(n: Int, read: Boolean, mainRead: Boolean): Boolean {
+        if (read) return true
+        if (mainRead) return false
+        val set = warmUpSet(n) ?: return false
+        val later = KanaCourse.sets.drop(KanaCourse.sets.indexOf(set) + 1)
+        val past = set.kana.none { stage(it) == KanaStage.NEW } && later.any { s -> s.kana.any { stage(it) != KanaStage.NEW } }
+        return !past
+    }
+
     /** [set]'s kana not practised yet, which practice brings in as a new set. */
     fun newIn(set: KanaSet): List<String> = set.kana.filter { stage(it) == KanaStage.NEW }
 

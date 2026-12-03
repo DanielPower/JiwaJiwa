@@ -225,6 +225,41 @@ class KanaDrillTest {
     }
 
     @Test
+    fun `a fresh learner who read neither kana gets every warm-up`() {
+        for (n in 1..StoryKana.PROLOGUE_SETS) assertTrue(none().warmUpShown(n, read = false, mainRead = false), "warm-up $n")
+        // Partway through warm-up 1: its row practised, nothing later yet, so it stays to read.
+        val vowels = KanaCourse.sets[0].kana.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day) }
+        assertTrue(none().copy(progress = vowels).warmUpShown(1, read = false, mainRead = false))
+    }
+
+    @Test
+    fun `an existing learner past the warm-ups' rows and into the stories gets none of them (#214)`() {
+        // Sets 1-9 learned, Arrival and Ramen night read: the issue's learner.
+        val learned = KanaCourse.sets.take(9).flatMap { it.kana }.associateWith { KanaProgress(it, KanaStage.CLEAR, introducedDay = day - 30) }
+        val state = none().copy(progress = learned)
+        for (n in 1..StoryKana.PROLOGUE_SETS) {
+            assertFalse(state.warmUpShown(n, read = false, mainRead = true), "warm-up $n")
+            // A chapter of the stories read is enough on its own.
+            assertFalse(none().warmUpShown(n, read = false, mainRead = true), "warm-up $n, no kana")
+        }
+    }
+
+    @Test
+    fun `a learner with rows practised but no chapter read skips only those rows' warm-ups`() {
+        // The vowels and the k row practised, the s row begun.
+        val practised = (KanaCourse.sets[0].kana + KanaCourse.sets[1].kana + KanaCourse.sets[2].kana.take(1))
+            .associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day) }
+        val state = none().copy(progress = practised)
+        assertEquals(listOf(false, false, true, true, true), (1..5).map { state.warmUpShown(it, read = false, mainRead = false) })
+    }
+
+    @Test
+    fun `a warm-up you've read stays on the path`() {
+        val learned = KanaCourse.sets.take(9).flatMap { it.kana }.associateWith { KanaProgress(it, KanaStage.CLEAR, introducedDay = day - 30) }
+        assertTrue(none().copy(progress = learned).warmUpShown(1, read = true, mainRead = true))
+    }
+
+    @Test
     fun `a set's lesson comes first until one of its kana is practised`() {
         assertEquals(KanaLesson.VOWELS, none().nextLesson())
         val started = none().copy(progress = mapOf("い" to KanaProgress("い", KanaStage.LEARNING, introducedDay = day)), lastSetDay = day)
