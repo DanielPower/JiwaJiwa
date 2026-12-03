@@ -4,7 +4,7 @@ Written by `./gradlew -PcoreOnly=true :core:stories` from the chapter files here
 
 Yuki knows a ramen shop. Alex is very hungry.
 
-- Id `ramen-night`, 4 chapters.
+- Id `ramen-night`, 5 chapters.
 - Follows Arrival (`arrival`).
 
 ## Cast
@@ -47,6 +47,12 @@ The manager offers Alex a part-time job, and he jumps at it.
 - 15 words; 3 new of 3 allowed.
 - Teaches です / ます / か (`masu`).
 - New: 店長 (てんちょう, not JLPT), バイト (not JLPT), やる (N5).
+
+### 5. Seconds (`seconds/seconds`)
+
+Still hungry, Alex orders seconds, and the manager mentions the job.
+
+- 24 words; 0 new of 3 allowed.
 
 ## Known at the end
 
