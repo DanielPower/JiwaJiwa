@@ -12,6 +12,13 @@ enum class FuriganaMode {
     OFF,
 }
 
+/** Where a started word stands, by mastery: each has its own color across the app. */
+enum class WordStage(val label: String) {
+    SEEN("Seen"),
+    KNOWN("Known"),
+    MASTERED("Mastered"),
+}
+
 /**
  * Mastery is a 0-100 view of a word's FSRS stability: about how many days
  * you can go before your chance of recalling it drops to 90%. It isn't
@@ -34,6 +41,26 @@ object MasteryRules {
         mastery >= OFF_AT -> FuriganaMode.OFF
         mastery >= HIDE_AT -> FuriganaMode.HIDDEN
         else -> FuriganaMode.SHOWN
+    }
+
+    /** Seen below [HIDE_AT], known from it, mastered from [OFF_AT]: where furigana hides and goes. */
+    fun stage(mastery: Int): WordStage = when {
+        mastery >= OFF_AT -> WordStage.MASTERED
+        mastery >= HIDE_AT -> WordStage.KNOWN
+        else -> WordStage.SEEN
+    }
+
+    /**
+     * What follows a word's stage: nothing at 0, where "Seen · mastery 0" would read as a contradiction,
+     * the scale while it's seen or known, and the bare number once mastered. A known word whose
+     * [readingHidden] (its kanji have no furigana or romaji over them now) says so, since that's what
+     * reaching known changes in a story.
+     */
+    fun stageDetail(mastery: Int, readingHidden: Boolean = false): String = when {
+        mastery <= 0 -> ""
+        stage(mastery) == WordStage.MASTERED -> " · mastery $mastery"
+        stage(mastery) == WordStage.KNOWN && readingHidden -> " · mastery $mastery of $MAX · reading hidden"
+        else -> " · mastery $mastery of $MAX"
     }
 
     /** Mastery against stability in days: a week is 40, a month 70, three months 100. */

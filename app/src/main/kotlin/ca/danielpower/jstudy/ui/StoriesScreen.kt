@@ -1539,6 +1539,13 @@ internal fun StoryReading.showsRuby(word: ReadingWord): Boolean {
     return isUnknown(word) || word.kind == WordKind.NAME || MasteryRules.furigana(mastery) == FuriganaMode.SHOWN
 }
 
+/** Its kanji have a reading the story isn't showing: furigana hidden by mastery, with no romaji in its place. */
+internal fun StoryReading.readingHidden(word: ReadingWord): Boolean {
+    if (showsRuby(word)) return false
+    val pieces = pieces(word)
+    return pieces.any { it.ruby != null } && pieces.none { it.romaji }
+}
+
 /**
  * A word's pieces as drawn: its furigana, or romaji over the kana you haven't
  * practised yet. [next] is the word after it, for a small っ at its end.
@@ -1959,13 +1966,22 @@ private fun WordCard(
         if (entry != null) {
             val status = reading.statuses[entry.id]
             Row(verticalAlignment = Alignment.CenterVertically) {
+                val level = if (LocalShowLevels.current) levelLabel(entry.jlpt) + "  ·  " else ""
+                val stageColor = masteryColor(status?.mastery ?: 0)
                 Text(
-                    (if (LocalShowLevels.current) levelLabel(entry.jlpt) + "  ·  " else "") + when {
+                    when {
                         // A story's words you haven't started join your reviews when you finish it; a grammar page has none.
-                        status == null -> "New" + if (reading.lesson == null) ", joins your reviews when you finish" else ""
-                        status.suspended -> "Suspended"
-                        status.state == CardState.NEW -> "New"
-                        else -> "Mastery ${status.mastery}"
+                        status == null -> AnnotatedString(level + "New" + if (reading.lesson == null) ", joins your reviews when you finish" else "")
+                        status.suspended -> AnnotatedString(level + "Suspended")
+                        status.state == CardState.NEW -> AnnotatedString(level + "New")
+                        // Named in its own color, so a word that isn't red says what it is instead.
+                        else -> buildAnnotatedString {
+                            append(level)
+                            withStyle(SpanStyle(color = stageColor, fontWeight = FontWeight.Bold)) {
+                                append(MasteryRules.stage(status.mastery).label)
+                            }
+                            append(MasteryRules.stageDetail(status.mastery, readingHidden = reading.readingHidden(word)))
+                        }
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
