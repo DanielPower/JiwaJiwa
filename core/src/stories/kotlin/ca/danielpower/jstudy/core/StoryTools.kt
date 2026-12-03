@@ -30,8 +30,9 @@ import java.sql.ResultSet
 // together by StorySource), the index of each chapter's words and grammar
 // (needs.json, which the app reads in place of reading every chapter) and
 // every chapter and grammar page split into words (read/, which the app shows),
-// with each grammar page's Japanese outside its examples, and where each
-// grammar topic is used in the chapters (lines.json).
+// with each grammar page's Japanese outside its examples, where each
+// grammar topic is used in the chapters (lines.json), and the sense the
+// stories teach for words whose first sense isn't it (senses.json).
 
 /**
  * Writes the stories' summaries and the coverage report for the repository
@@ -81,6 +82,10 @@ class JdbcLexicon(private val conn: Connection) : Lexicon {
 
     fun entry(id: Long): Entry? =
         query("SELECT kana, jlpt FROM word WHERE id = ?", id.toString()) { Entry(getString(1), getInt(2)) }.firstOrNull()
+
+    /** How many senses an entry has. */
+    fun senseCount(id: Long): Int =
+        query("SELECT COUNT(*) FROM sense WHERE word_id = ?", id.toString()) { getInt(1) }.first()
 
     /** An entry in a line of the StoryPathTest report: 来る/くる N5, with "kana" when it's usually written in kana. */
     fun describe(id: Long?): String = id?.let {
@@ -158,6 +163,30 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     /** Each chapter's needs, from how it reads. */
     val needs: Map<String, StepNeeds> by lazy {
         catalog.chapters.associate { (_, c) -> c.story.id to StoryPath.needs(c.story, text.getValue(c.story.id)) }
+    }
+
+    /** A chapter's pin of the sense it teaches for a word: [number] counts from 1, [words] are the entries written [text] in it. */
+    data class SensePin(val page: String, val text: String, val number: Int, val words: Set<Long>)
+
+    /** Every chapter's sense pins, with the words each names. StoryCheck says what's wrong with them. */
+    val sensePins: List<SensePin> by lazy {
+        catalog.chapters.flatMap { (_, c) ->
+            val words = text.getValue(c.story.id).flatten().filter { it.kind == WordKind.WORD }
+            c.story.senses.map { (written, number) ->
+                SensePin(c.story.id, written, number, words.filter { it.surface == written || it.lemma == written }.mapNotNull { it.wordId }.toSet())
+            }
+        }
+    }
+
+    /**
+     * The senses the stories teach, by word id, as the app reads them
+     * (stories/senses.json): the index of each pinned sense, for pins
+     * naming one word and a sense it has.
+     */
+    val senses: Map<Long, Int> by lazy {
+        sensePins.filter { it.words.size == 1 && it.number in 1..lexicon.senseCount(it.words.single()) }
+            // Chapters count senses from 1, as the word's page numbers them; the app indexes them from 0.
+            .associate { it.words.single() to it.number - 1 }
     }
 
     private val bySeries = catalog.series.associateBy { it.id }
