@@ -2040,9 +2040,10 @@ private fun WordCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                val senses = entry.senses.take(3)
-                senses.forEachIndexed { i, sense ->
-                    MeaningLine(if (senses.size > 1) numeral(i) else null, sense.glosses.joinToString("; "), compact = true)
+                // The chapter's sense first, keeping the word page's numbers.
+                val senses = entry.sensesStoryFirst.take(3)
+                senses.forEach { (i, sense) ->
+                    MeaningLine(if (entry.senses.size > 1) numeral(i) else null, sense.glosses.joinToString("; "), compact = true)
                 }
             }
         }
@@ -2331,8 +2332,8 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long,
 /**
  * One word in the end page's lists: its spelling as the story [written] it
  * (ついに, not the dictionary's 遂に), its kana if that's in kanji, the
- * romaji of the kana shown while one is in [unclearKana] (as in the word pane), and its
- * first meaning. Tap for its dictionary page. A new word ([knew] not null)
+ * romaji of the kana shown while one is in [unclearKana] (as in the word pane), and the
+ * meaning the stories teach. Tap for its dictionary page. A new word ([knew] not null)
  * also has "I know this", or "✓ Known" and Undo.
  */
 @Composable
@@ -2349,7 +2350,7 @@ private fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, o
             if (romaji != null) Text(romaji, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded))
             if (knew != true) {
                 Text(
-                    word.senses.firstOrNull()?.glosses?.joinToString("; ").orEmpty(),
+                    word.storySense?.glosses?.joinToString("; ").orEmpty(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = if (knew == null) TextAlign.End else TextAlign.Start,

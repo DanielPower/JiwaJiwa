@@ -27,4 +27,17 @@ class StorySenseTest {
     fun `a word with no senses has none`() {
         assertNull(umai(null, emptyList()).storySense)
     }
+
+    @Test
+    fun `the reader lists the story's sense first, keeping each sense's number`() {
+        val tasty = Sense(emptyList(), listOf("tasty"), null)
+        val umai = umai(1, listOf(skillful, delicious, tasty))
+        assertEquals(listOf(1 to delicious, 0 to skillful, 2 to tasty), umai.sensesStoryFirst.map { it.index to it.value })
+    }
+
+    @Test
+    fun `with no pin the reader keeps the word page's order`() {
+        assertEquals(listOf(0 to skillful, 1 to delicious), umai(null).sensesStoryFirst.map { it.index to it.value })
+        assertEquals(listOf(0 to skillful, 1 to delicious), umai(5).sensesStoryFirst.map { it.index to it.value })
+    }
 }
