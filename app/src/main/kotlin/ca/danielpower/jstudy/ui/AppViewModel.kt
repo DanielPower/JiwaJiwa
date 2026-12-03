@@ -772,8 +772,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val s = kanaSession ?: return showHome()
         val q = s.next(canHear()) ?: return kanaDone()
         val fresh = s.newSet.any { it.text == q.unit.text }
-        // The session asks due checks first; the new set's pages come just before its first kana.
-        kanaIntro?.takeIf { fresh }?.let { intro ->
+        // The session asks due checks first; the new set's pages come just before its first kana,
+        // or before a missed check's retry, as the gap after the miss.
+        kanaIntro?.takeIf { fresh || q.opensSet }?.let { intro ->
             kanaIntro = null
             _screen.value = Screen.Kana(intro, s.newRemaining, s.checkRemaining, kanaProgress(s))
             return

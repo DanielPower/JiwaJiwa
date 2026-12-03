@@ -216,6 +216,11 @@ data class KanaQuestion(
     val optionUnits: List<String?>,
     /** Whether this is the first time the kana is shown, just after its set's intro. */
     val first: Boolean = false,
+    /**
+     * A missed check asked again just as the new set starts: its lesson and
+     * intro come before it, as the gap between the miss and the retry.
+     */
+    val opensSet: Boolean = false,
 )
 
 data class KanaResult(
@@ -252,6 +257,13 @@ class KanaSession(
     private val progress = HashMap(state.progress)
     private val items = LinkedHashMap<String, Item>()
     private val queue = ArrayList<String>()
+
+    /** Kana answered right already, asked once more as the gap before a retry; it changes nothing. */
+    private val warmUps = HashSet<String>()
+
+    /** The missed check to ask just after the new set's pages, until they've been shown. */
+    private var opener: String? = null
+    private var pagesShown = false
 
     init {
         for (unit in newSet) items[unit.text] = Item(Kind.NEW, KanaRules.FIRST_RIGHTS)
@@ -298,7 +310,8 @@ class KanaSession(
         val text = queue.firstOrNull() ?: return null
         val unit = KanaCourse.unit(text)!!
         val item = items.getValue(text)
-        if (unit.mark) return markQuestion(unit, item.asked == 0)
+        val opens = text == opener
+        if (unit.mark) return markQuestion(unit, item.asked == 0).copy(opensSet = opens)
         val firstSight = item.kind in NEW_KINDS && item.asked == 0
         val listen = canHear && !firstSight && canListen(text) && random.nextInt(4) == 0
         // Early on there may be too few kana met to choose from: then any will do.
@@ -306,9 +319,9 @@ class KanaSession(
         val wrong = Distractors.pick(unit, pool, progress(text).confusions, KanaRules.OPTIONS - 1, listen, random)
         val choices = (wrong + unit).shuffled(random)
         return if (listen) {
-            KanaQuestion(unit, true, unit.romaji, choices.map { it.text }, unit.text, choices.map { it.text }, firstSight)
+            KanaQuestion(unit, true, unit.romaji, choices.map { it.text }, unit.text, choices.map { it.text }, firstSight, opens)
         } else {
-            KanaQuestion(unit, false, unit.text, choices.map { it.romaji }, unit.romaji, choices.map { it.text }, firstSight)
+            KanaQuestion(unit, false, unit.text, choices.map { it.romaji }, unit.romaji, choices.map { it.text }, firstSight, opens)
         }
     }
 
@@ -332,6 +345,20 @@ class KanaSession(
         val picked = if (correct) null else question.optionUnits.getOrNull(question.options.indexOf(choice))
         var p = progress(text)
         if (picked != null) p = p.copy(confusions = (listOf(picked) + p.confusions.filter { it != picked }).take(KanaRules.CONFUSIONS))
+        if (question.opensSet) {
+            opener = null
+            pagesShown = true
+        }
+        if (warmUps.remove(text) && queue.firstOrNull() == text) {
+            // A gap before a retry, not a check: it only counts if it's missed.
+            progress[text] = p
+            queue.removeAt(0)
+            if (!correct) {
+                item.needed = maxOf(item.needed, 1)
+                retry(text, item, missed = true)
+            }
+            return KanaResult(correct, quick, p, picked)
+        }
         val firstAsk = item.asked == 0
         item.asked++
 
@@ -393,18 +420,40 @@ class KanaSession(
         progress[text] = p
 
         queue.removeAt(0)
-        if (item.needed > 0) queue.add(minOf(KanaRules.GAP, retryLimit(item)), text)
+        if (item.needed > 0) retry(text, item, !correct)
         return KanaResult(correct, quick, p, picked)
     }
 
     /**
-     * How far back in the queue [item] can go again. A missed check is asked
-     * again before the new set starts, even sooner than [KanaRules.GAP], so
-     * the set's lesson and its new kana (maybe a lookalike) never come
-     * between a miss and its retry.
+     * Puts [text] back in the queue, [KanaRules.GAP] on, or as far as there
+     * is. A missed check comes back before the new set's first kana, so no
+     * new kana (maybe a lookalike) comes between the miss and its retry. A
+     * miss is never asked again straight after its answer, which would only
+     * test what's still on screen: with nothing else to ask first, the new
+     * set's lesson and intro are the gap, else a kana answered right
+     * already, one that doesn't look like it.
      */
+    private fun retry(text: String, item: Item, missed: Boolean) {
+        val at = minOf(KanaRules.GAP, retryLimit(item))
+        if (at > 0 || !missed) return queue.add(at, text)
+        if (item.kind !in NEW_KINDS && !pagesShown && queue.isNotEmpty() && !newStarted()) {
+            opener = text
+            return queue.add(0, text)
+        }
+        val gap = items.entries
+            .filter { (t, it) -> t != text && it.asked > 0 && it.needed <= 0 && !KanaLooks.alike(t, text) && t !in warmUps }
+            .map { it.key }
+            .randomOrNull(random)
+        queue.add(0, text)
+        if (gap != null) {
+            warmUps.add(gap)
+            queue.add(0, gap)
+        }
+    }
+
+    /** How far back in the queue [item] can go again: a missed check, no further than the new set's first kana. */
     private fun retryLimit(item: Item): Int {
-        if (item.kind in NEW_KINDS || newStarted()) return queue.size
+        if (item.kind in NEW_KINDS || newStarted() || pagesShown) return queue.size
         return queue.indexOfFirst { items.getValue(it).kind in NEW_KINDS }.takeIf { it >= 0 } ?: queue.size
     }
 

@@ -475,28 +475,100 @@ class KanaDrillTest {
         assertTrue(asked[due.size].first)
     }
 
-    @Test
-    fun `a missed check is asked again before the new set starts`() {
-        var state = none()
+    /** A week after learning the first set: its kana all due for a check, and the next set ready. */
+    private fun weekLater(): Triple<KanaState, Long, Long> {
+        val state = none()
         val first = state.nextSet()!!.map { KanaCourse.unit(it)!! }
-        state = state.copy(progress = drill(KanaSession(state, day, noon, first, random = Random(6))), lastSetDay = day)
         val back = day + 7
-        val at = back * 86_400_000L + 12 * 3_600_000L
-        val due = state.due(back, at)
-        val next = state.nextSet()!!.map { KanaCourse.unit(it)!! }
-        val s = KanaSession(state, back, at, next, random = Random(8))
+        return Triple(state.copy(progress = drill(KanaSession(state, day, noon, first, random = Random(6))), lastSetDay = day), back, back * 86_400_000L + 12 * 3_600_000L)
+    }
+
+    /** Answers everything, missing the asks [miss] picks, and returns what was asked. */
+    private fun sit(s: KanaSession, at: Long, miss: (Int, KanaQuestion) -> Boolean): List<KanaQuestion> {
         val asked = ArrayList<KanaQuestion>()
-        val missed = HashSet<String>()
         while (true) {
             val q = s.next() ?: break
+            val wrong = miss(asked.size, q)
             asked.add(q)
-            // Each check missed the first time, the last one too, whose retry would otherwise fall after the new set's first kana.
-            val wrong = q.unit.text in due && missed.add(q.unit.text)
             s.answer(q, if (wrong) q.options.first { it != q.answer } else q.answer, 1000, at)
         }
+        return asked
+    }
+
+    @Test
+    fun `a missed check is asked again before the new set starts, never straight after its miss`() {
+        val (state, back, at) = weekLater()
+        val due = state.due(back, at)
+        val next = state.nextSet()!!.map { KanaCourse.unit(it)!! }
+        // Each check missed the first time, the last one too, whose retry would otherwise fall after the new set's first kana.
+        val missed = HashSet<String>()
+        val asked = sit(KanaSession(state, back, at, next, random = Random(8)), at) { _, q -> q.unit.text in due && missed.add(q.unit.text) }
         val start = asked.indexOfFirst { it.first }
         assertEquals(due.size * 2, start)
         assertTrue(asked.drop(start).none { it.unit.text in due })
+        // A kana asked twice in a row only has the set's lesson and intro between.
+        for (i in 1 until asked.size) {
+            if (asked[i].unit.text == asked[i - 1].unit.text && asked[i].unit.text in due) assertTrue(asked[i].opensSet, "${asked[i].unit.text} at $i")
+        }
+    }
+
+    @Test
+    fun `with a new set to come, the last check's retry comes after its lesson and intro, before its first kana`() {
+        val (state, back, at) = weekLater()
+        val due = state.due(back, at)
+        val next = state.nextSet()!!.map { KanaCourse.unit(it)!! }
+        val asked = sit(KanaSession(state, back, at, next, random = Random(9)), at) { i, _ -> i == due.size - 1 }
+        val missed = asked[due.size - 1]
+        // The app shows the set's pages before a question that opens the set.
+        assertEquals(missed.unit.text, asked[due.size].unit.text)
+        assertTrue(asked[due.size].opensSet)
+        assertFalse(asked[due.size].first)
+        assertTrue(asked[due.size + 1].first)
+        assertEquals(1, asked.count { it.opensSet })
+    }
+
+    @Test
+    fun `with no new set, the last check's retry waits for a kana answered right already, not a lookalike`() {
+        val (state, back, at) = weekLater()
+        val due = state.due(back, at)
+        for (seed in 0 until 20) {
+            val s = KanaSession(state, back, at, emptyList(), random = Random(seed))
+            val asked = ArrayList<KanaQuestion>()
+            var gapBefore: KanaProgress? = null
+            while (true) {
+                val q = s.next() ?: break
+                asked.add(q)
+                if (asked.size == due.size + 1) gapBefore = s.progress(q.unit.text)
+                s.answer(q, if (asked.size == due.size) q.options.first { it != q.answer } else q.answer, 1000, at)
+            }
+            val missed = asked[due.size - 1].unit.text
+            val gap = asked[due.size].unit.text
+            assertEquals(due.size + 2, asked.size)
+            assertTrue(gap != missed && gap in asked.take(due.size - 1).map { it.unit.text })
+            assertFalse(KanaLooks.alike(gap, missed), "$gap looks like $missed")
+            assertEquals(missed, asked[due.size + 1].unit.text)
+            assertFalse(asked.any { it.opensSet })
+            // Asking it again as a gap changes nothing.
+            assertEquals(gapBefore, s.progress(gap))
+        }
+    }
+
+    @Test
+    fun `a missed check's retry in the same sitting doesn't count towards clear`() {
+        val texts = listOf("あ", "い", "う", "え", "お")
+        val learning = KanaProgress("あ", KanaStage.LEARNING, introducedDay = day - 5, passDays = KanaRules.CLEAR_DAYS - 1, lastDay = day - 1)
+        val clear = KanaProgress("い", KanaStage.CLEAR, introducedDay = day - 10, passDays = KanaRules.CLEAR_DAYS, lastDay = day - 7, checkDue = day, checks = 1)
+        val others = texts.drop(2).associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day - 5, passDays = 1, lastDay = day - 1) }
+        val state = KanaState(KanaKnown.NONE, others + mapOf("あ" to learning, "い" to clear))
+        val s = KanaSession(state, day, noon, emptyList(), random = Random(4))
+        val asked = sit(s, noon) { i, q -> q.unit.text in setOf("あ", "い") && i < texts.size }
+        assertEquals(2, asked.count { it.unit.text == "あ" })
+        // Quick and right on the retry, but the miss stands: no pass day, and not clear.
+        assertEquals(KanaStage.LEARNING, s.progress("あ").stage)
+        assertEquals(0, s.progress("あ").passDays)
+        assertEquals(KanaStage.LEARNING, s.progress("い").stage)
+        assertEquals(KanaRules.CLEAR_DAYS - 1, s.progress("い").passDays)
+        assertNull(s.progress("い").checkDue)
     }
 
     @Test
