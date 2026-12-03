@@ -380,6 +380,15 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
             }
             WashiIconButton(WashiIcons.Undo, "Undo", vm::undoLast, enabled = state.canUndo)
         }
+        if (state.comesBackHint) {
+            Text(
+                "New words come back once more before they're done for today.",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+            )
+        }
 
         val cardShape = MaterialTheme.shapes.large
         Column(

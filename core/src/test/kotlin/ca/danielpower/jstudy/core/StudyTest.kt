@@ -205,6 +205,33 @@ class StudyTest {
     }
 
     @Test
+    fun `a learning card answered right says it comes back until one leaves learning`() {
+        val now = at("2026-10-10T20:00")
+        val endOfDay = clock.startOf(clock.dayOf(now) + 1)
+        val new = Card(id = 1, wordId = 1, direction = Direction.RECOGNITION)
+        // A learning card on its first step, as a story's new words start.
+        val first = reviewer.answer(new, WordProgress(1), false, now - 60_000L)
+        assertEquals(CardState.LEARNING, first.card.state)
+        val session = StudySession(emptyList(), emptyList(), listOf(first.card))
+        assertFalse(session.comesBackHint)
+
+        val shown = session.next(now)!!
+        val again = reviewer.answer(shown, first.progress, true, now)
+        session.answered(again.card, endOfDay)
+        // Still learning, so the count stays put: that's when the hint shows.
+        assertEquals(1, session.learningRemaining)
+        assertTrue(session.comesBackHint)
+
+        val last = session.next(now + 20 * 60_000L)!!
+        val done = reviewer.answer(last, again.progress, true, now + 20 * 60_000L).card
+        // "Done for today": the next Right graduates it to a later day.
+        assertTrue(done.dueAt >= endOfDay)
+        session.answered(done, endOfDay)
+        assertEquals(0, session.learningRemaining)
+        assertFalse(session.comesBackHint)
+    }
+
+    @Test
     fun `undo puts the card back first`() {
         val a = Card(id = 1, wordId = 1, direction = Direction.RECOGNITION)
         val b = Card(id = 2, wordId = 2, direction = Direction.RECOGNITION)

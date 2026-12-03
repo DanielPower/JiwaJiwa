@@ -130,6 +130,8 @@ sealed interface Screen {
         val furiganaVisible: Boolean,
         val counts: ReviewCounts,
         val canUndo: Boolean,
+        /** Say under the counts that learning words come back, while their count looks stuck. */
+        val comesBackHint: Boolean = false,
     ) : Screen
 
     /** Only learning steps remain and none is due yet. */
@@ -554,6 +556,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             furiganaVisible = mode == FuriganaMode.SHOWN,
             counts = counts,
             canUndo = undo != null,
+            comesBackHint = s.comesBackHint,
         )
     }
 
