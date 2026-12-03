@@ -149,6 +149,8 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
     val answered = summary.reviewedToday.takeIf { it > 0 }?.let { "$it answered so far, ${100 * summary.correctToday / it}% right" }
     // Before any word's been started there's nothing to review yet, rather than nothing left.
     val beforeFirst = due == 0 && !summary.started
+    // With nothing left to review, a chapter left part way whose new words are waiting on it.
+    val waiting = summary.unfinished?.takeIf { due == 0 && kanaDue == 0 && summary.started && it.newWords > 0 }
     // The button stays pinned at the foot and the rest scrolls, so a small screen never squeezes it.
     Column(Modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 20.dp)) {
         Column(
@@ -163,7 +165,7 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
             if (beforeFirst) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        summary.unfinished?.let { "Finish ${shortName(it)} to start reviewing its words" }
+                        summary.unfinished?.let { "Finish ${shortName(it.item)} to start reviewing its words" }
                             ?: "Reviews start after your first story",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
@@ -184,6 +186,15 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
                     DoneSeal()
                     Text("Done for today", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     answered?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    // Its words only come here once it's finished, as Home says too.
+                    waiting?.let {
+                        Text(
+                            "Finish ${shortName(it.item)} to add its " + if (it.newWords == 1) "new word" else "${it.newWords} new words",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -240,10 +251,10 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
         } else if (beforeFirst) {
             val unfinished = summary.unfinished
             PrimaryButton(
-                onClick = { if (unfinished != null) vm.openStory(unfinished.story.id) else vm.openStories() },
+                onClick = { if (unfinished != null) vm.openStory(unfinished.item.story.id) else vm.openStories() },
                 modifier = Modifier.fillMaxWidth().height(58.dp),
             ) {
-                Text(unfinished?.let { "Finish ${shortName(it)}" } ?: "Read your first story", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(unfinished?.let { "Finish ${shortName(it.item)}" } ?: "Read your first story", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         } else if (due > 0) {
             PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().height(58.dp)) {
@@ -251,6 +262,11 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                waiting?.let {
+                    PrimaryButton(onClick = { vm.openStory(it.item.story.id) }, modifier = Modifier.fillMaxWidth().height(58.dp)) {
+                        Text("Finish ${shortName(it.item)}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
                 SecondaryButton(onClick = vm::studyMore, modifier = Modifier.fillMaxWidth().height(52.dp)) {
                     Text("Study more", fontSize = 16.sp)
                 }

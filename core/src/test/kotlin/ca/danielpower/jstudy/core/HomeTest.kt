@@ -66,6 +66,16 @@ class HomeTest {
         assertEquals(ReadKind.LESSON, (Suggest.next(pace(), 0, lesson, null, anyRead = true) as NextUp.Read).kind)
     }
 
+    @Test
+    fun `a chapter left part way, even on its first page, is unfinished, and one not yet opened isn't`() {
+        assertEquals(null, Suggest.unfinished(ch5))
+        assertEquals(null, Suggest.unfinished<String>(null))
+        val left = ch5.copy(opened = true)
+        assertEquals(left, Suggest.unfinished(left))
+        val half = ch5.copy(opened = true, resumePage = 3)
+        assertEquals(half, Suggest.unfinished(half))
+    }
+
     // ------------------------------------------------------------ word history
 
     @Test
