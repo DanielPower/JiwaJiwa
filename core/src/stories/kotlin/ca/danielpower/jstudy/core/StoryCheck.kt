@@ -106,6 +106,17 @@ class StoryCheck(private val tools: StoryTools) {
             }
         }
 
+        // A chapter's notes show their Japanese with furigana or romaji, so it has to be words the dictionary
+        // has, with no reading written after it: the app shows that, and 母 (はは) would read はは as particles.
+        for ((_, c) in catalog.chapters) {
+            for (run in tools.runs[Lessons.notesId(c.story)].orEmpty()) {
+                for (w in run.filter { it.kind == WordKind.WORD && it.wordId == null }) problem(c.story.id, "${w.lemma} in its notes isn't in the dictionary")
+            }
+            for (note in c.story.notes) for (reading in Lessons.writtenReadings(note.text)) {
+                problem(c.story.id, "($reading) in its notes is a reading the app shows itself: leave it out")
+            }
+        }
+
         // Anyone in a story's cast. Any other speaker is a description (店員, 男の人), fine anywhere.
         val cast = catalog.chapters.flatMap { it.second.meets.map { m -> m.name } }.toSet()
         // Each of the cast has a voice to read their lines in, the same wherever they're met.

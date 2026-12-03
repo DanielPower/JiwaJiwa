@@ -151,10 +151,14 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
 
     /**
      * The Japanese in each grammar page's summary, notes and forms table, read
-     * a run at a time ([Lessons.runs]) so it can be tapped, by the page's runs id.
+     * a run at a time ([Lessons.runs]) so it can be tapped, by the page's runs
+     * id; and in each chapter's notes ([Lessons.noteRuns]), for their furigana.
      */
     val runs: Map<String, List<List<ReadingWord>>> by lazy {
-        catalog.grammar.associate { t -> Lessons.runsId(t) to Lessons.runs(t).map { reader.read(it, emptyMap(), t.page.names).flatten() } }
+        catalog.grammar.associate { t -> Lessons.runsId(t) to Lessons.runs(t).map { reader.read(it, emptyMap(), t.page.names).flatten() } } +
+            catalog.chapters.map { it.second.story }.filter { it.notes.isNotEmpty() }.associate { s ->
+                Lessons.notesId(s) to Lessons.noteRuns(s).map { reader.read(it, s.readings, s.names).flatten() }
+            }
     }
 
     /** Each grammar topic's lines in the chapters (stories/lines.json). */
