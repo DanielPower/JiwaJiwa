@@ -100,6 +100,16 @@ class StorySourceTest {
     }
 
     @Test
+    fun `a single kana named as a sound in a note is shown as written, and only a bracketed reading is flagged`() {
+        val text = "きれい, pretty, ends in い, but it takes だ; small ゃ after し makes しゃ. あっち is said acchi."
+        val chapter = """{"title": "T", "plot": "P", "paragraphs": [[["来た。", "I'm here."]], {"note": "$text"}]}"""
+        val story = StoryPath.parse(StorySource.pathJson(root(listOf("a"), chapter = chapter))).chapters.single().second.story
+        assertEquals(listOf("きれい", "しゃ", "あっち"), Lessons.noteRuns(story))
+        assertEquals(emptyList(), Lessons.writtenReadings(text))
+        assertEquals(listOf("はは", "おかあさん"), Lessons.writtenReadings("母 (はは) and お母さん（おかあさん）, but not いらっしゃいませ (\"welcome\")."))
+    }
+
+    @Test
     fun `a lesson's line is a chapter's sentence, or its end with a name or lead-in left off`() {
         assertTrue(Lessons.sameLine("今夜から朝まで？", "ケンタ|「今夜から朝まで？」"))
         assertTrue(Lessons.sameLine("雨、降ってるよ！", "「アレックス、雨、降ってるよ！」"))

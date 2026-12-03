@@ -122,6 +122,12 @@ object Lessons {
     /** The id the story tools give [story]'s note runs, read, beside the chapter (arrival/which-way/notes). */
     fun notesId(story: PathStory) = story.id + "/notes"
 
+    /**
+     * Readings written in brackets after a word in a note, 母 (はは): the app
+     * shows a word's reading itself. A kana named as a sound (ends in い) isn't one.
+     */
+    fun writtenReadings(text: String): List<String> = WRITTEN_READING.findAll(text).map { it.groupValues[1] }.toList()
+
     /** [text] cut into English and Japanese, its Japanese runs numbered from [first]. */
     private fun pieces(text: String, first: Int): List<LessonPiece> {
         var run = first
@@ -146,6 +152,8 @@ object Lessons {
         if (last < text.length) out += false to text.substring(last)
         return out
     }
+
+    private val WRITTEN_READING = Regex("[\\u3040-\\u30FF\\u3400-\\u4DBF\\u4E00-\\u9FFF々]\\s*[(（]([\\u3040-\\u30FFー]+)[)）]")
 
     private const val MARKS = "～〜「」『』、。！？…"
     private const val PAUSES = "、。！？…"

@@ -51,10 +51,12 @@ has no tokenizer of its own: what the check passes is exactly what it shows.
   about (never first), and shows as a 注 marker at that paragraph's end,
   opening the note in the reader's pane. Notes aren't counted as the
   chapter's words, but their Japanese is read so it shows furigana and
-  romaji as the story's words do. So don't write a reading or romaji
-  beside it (母 (はは), 多い (ooi)): the app shows it to whoever needs it,
-  and written out it shows twice. Put a run next to its English instead
-  (あっち, over there). The check fails a run that reads as no word.
+  romaji as the story's words do. Don't write a word's reading or romaji
+  beside it (母 (はは), 多い (ooi)); the app shows those, and written out
+  they show twice. Put it next to its English instead (多い, many).
+  Romaji that spells out how something sounds (あっち is said acchi) is
+  fine, and so is a single kana named as a sound (い, だ, ゃ): it's shown
+  as written. The check fails a reading in brackets after a word.
 
 ## Writing a chapter
 
