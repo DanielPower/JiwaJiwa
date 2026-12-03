@@ -79,10 +79,14 @@ class HorizontalTextTest {
         assertEquals(listOf(0..0, 1..1, 2..2), HorizontalText.lines(words, 3f))
     }
 
+    /** Paragraphs of one-word lines, each word's text given. */
+    private fun pages(paragraphs: List<List<String>>, lineHeight: Float, gap: Float, pageHeight: Float) =
+        HorizontalText.pages(paragraphs.map { it.map { w -> FlowWord(w, 1f) } }, paragraphs.map { it.indices.map { j -> j..j } }, lineHeight, gap, pageHeight)
+
     @Test
     fun `fills pages with whole lines and gaps between paragraphs`() {
         // Lines 10 tall, gaps 5, pages 30: two paragraphs of two lines need 45.
-        val pages = HorizontalText.pages(listOf(listOf(0..0, 1..1), listOf(0..0, 1..1)), 10f, 5f, 30f)
+        val pages = pages(listOf(listOf("あいう", "えお"), listOf("かき", "くけ")), 10f, 5f, 30f)
         assertEquals(
             listOf(
                 listOf(TextLine(0, 0..0), TextLine(0, 1..1)),
@@ -93,13 +97,29 @@ class HorizontalTextTest {
     }
 
     @Test
-    fun `runs a long paragraph on to the next page`() {
-        val pages = HorizontalText.pages(listOf(listOf(0..0, 1..1, 2..2)), 10f, 5f, 25f)
+    fun `moves a whole paragraph to the next page rather than split it`() {
+        // Room for three lines: the second paragraph's two lines don't fit after the first's two.
+        val pages = pages(listOf(listOf("あいうえお", "かき"), listOf("「ラーメン、食べたい", "ね。」")), 10f, 0f, 30f)
+        assertEquals(listOf(listOf(TextLine(0, 0..0), TextLine(0, 1..1)), listOf(TextLine(1, 0..0), TextLine(1, 1..1))), pages)
+    }
+
+    @Test
+    fun `runs a paragraph taller than a page on to the next`() {
+        val pages = pages(listOf(listOf("あいうえおか", "きくけこさし", "すせそたちつ")), 10f, 5f, 25f)
         assertEquals(listOf(listOf(TextLine(0, 0..0), TextLine(0, 1..1)), listOf(TextLine(0, 2..2))), pages)
     }
 
     @Test
+    fun `never leaves a long paragraph's last few characters a page of their own`() {
+        val pages = pages(listOf(listOf("あいうえおか", "きくけこさし", "ね。」"), listOf("次")), 10f, 0f, 20f)
+        assertEquals(
+            listOf(listOf(TextLine(0, 0..0)), listOf(TextLine(0, 1..1), TextLine(0, 2..2)), listOf(TextLine(1, 0..0))),
+            pages,
+        )
+    }
+
+    @Test
     fun `puts a line on every page even when it doesn't fit`() {
-        assertEquals(listOf(listOf(TextLine(0, 0..0)), listOf(TextLine(0, 1..1))), HorizontalText.pages(listOf(listOf(0..0, 1..1)), 10f, 0f, 5f))
+        assertEquals(listOf(listOf(TextLine(0, 0..0)), listOf(TextLine(0, 1..1))), pages(listOf(listOf("あいうえおか", "きくけこさし")), 10f, 0f, 5f))
     }
 }

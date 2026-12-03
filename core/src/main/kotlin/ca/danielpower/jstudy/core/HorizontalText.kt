@@ -45,25 +45,35 @@ object HorizontalText {
 
     /**
      * Fills pages [pageHeight] tall with the [paragraphs]' lines, each
-     * [lineHeight] tall, with [gap] between paragraphs on the same page. A
-     * paragraph may run on to the next page. Every page holds at least one line.
+     * [lineHeight] tall, with [gap] between paragraphs on the same page.
+     * Pages break between paragraphs: one that doesn't fit what's left of a
+     * page starts the next. Only a paragraph taller than a page runs on, and
+     * it breaks where [Kinsoku.pageStarts] says, from the lines' text in
+     * [words]. Every page holds at least one line.
      */
-    fun pages(paragraphs: List<List<IntRange>>, lineHeight: Float, gap: Float, pageHeight: Float): List<List<TextLine>> {
+    fun pages(words: List<List<FlowWord>>, paragraphs: List<List<IntRange>>, lineHeight: Float, gap: Float, pageHeight: Float): List<List<TextLine>> {
+        val perPage = (pageHeight / lineHeight).toInt().coerceAtLeast(1)
         val pages = ArrayList<List<TextLine>>()
         var page = ArrayList<TextLine>()
         var y = 0f
+        fun turn() {
+            pages += page
+            page = ArrayList()
+            y = 0f
+        }
         paragraphs.forEachIndexed { p, lines ->
-            lines.forEachIndexed { j, words ->
-                val top = if (page.isNotEmpty() && j == 0) y + gap else y
-                if (page.isNotEmpty() && top + lineHeight > pageHeight) {
-                    pages += page
-                    page = ArrayList()
-                    y = 0f
-                } else {
-                    y = top
+            if (lines.isEmpty()) return@forEachIndexed
+            if (page.isNotEmpty()) {
+                if (y + gap + lines.size * lineHeight > pageHeight) turn() else y += gap
+            }
+            val starts = if (lines.size <= perPage) listOf(0)
+            else Kinsoku.pageStarts(lines.map { r -> r.joinToString("") { words[p][it].text } }, perPage)
+            starts.forEachIndexed { k, start ->
+                if (k > 0) turn()
+                for (j in start until (starts.getOrNull(k + 1) ?: lines.size)) {
+                    page += TextLine(p, lines[j])
+                    y += lineHeight
                 }
-                page += TextLine(p, words)
-                y += lineHeight
             }
         }
         if (page.isNotEmpty()) pages += page

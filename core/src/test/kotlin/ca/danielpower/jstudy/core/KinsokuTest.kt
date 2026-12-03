@@ -1,6 +1,7 @@
 package ca.danielpower.jstudy.core
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -23,5 +24,25 @@ class KinsokuTest {
         assertTrue(Kinsoku.mayBreak("春から", "After"))
         assertTrue(Kinsoku.mayBreak("寒い", "から"))
         assertTrue(Kinsoku.mayBreak("", "from"))
+    }
+
+    @Test
+    fun `fills each page of a long paragraph`() {
+        assertEquals(listOf(0, 2, 4), Kinsoku.pageStarts(listOf("あいうえおか", "きくけこさし", "すせそたちつ", "てとなにぬね", "のはひふへほ"), 2))
+    }
+
+    @Test
+    fun `never starts a page with closing punctuation`() {
+        assertEquals(listOf(0, 1), Kinsoku.pageStarts(listOf("あいうえおか", "きくけこさし", "。すせそたちつ"), 2))
+    }
+
+    @Test
+    fun `never leaves a page holding just a few characters`() {
+        assertEquals(listOf(0, 1), Kinsoku.pageStarts(listOf("あいうえおか", "「ラーメン、食べたい", "ね。」"), 2))
+    }
+
+    @Test
+    fun `fills the page when no break follows the rules`() {
+        assertEquals(listOf(0, 2), Kinsoku.pageStarts(listOf("あ", "。", "」"), 2))
     }
 }

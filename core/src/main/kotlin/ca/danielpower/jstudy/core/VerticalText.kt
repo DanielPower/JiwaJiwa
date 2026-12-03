@@ -66,4 +66,36 @@ object VerticalText {
         }
         return spots
     }
+
+    /**
+     * Moves [place]'s columns on to pages of [perPage] columns: column `c`
+     * goes on page `c / perPage`. Pages break between paragraphs: one that
+     * doesn't fit what's left of a page starts the next, leaving the rest of
+     * that page empty. Only a paragraph longer than a page runs on, and it
+     * breaks where [Kinsoku.pageStarts] says.
+     */
+    fun paginate(runs: List<VerticalRun>, spots: List<VerticalSpot>, perPage: Int): List<VerticalSpot> {
+        val moved = spots.toMutableList()
+        var shift = 0
+        var k = 0
+        while (k < runs.size) {
+            var end = k + 1
+            while (end < runs.size && !runs[end].paragraphStart) end++
+            val first = spots[k].col
+            val texts = (k until end).groupBy { spots[it].col - first }.toSortedMap().values
+                .map { ks -> ks.joinToString("") { runs[it].chars.joinToString("") } }
+            var start = first + shift
+            if (start % perPage + texts.size > perPage && start % perPage > 0) start = (start / perPage + 1) * perPage
+            val starts = if (texts.size <= perPage) listOf(0) else Kinsoku.pageStarts(texts, perPage)
+            // Each column's new place, by its place in the paragraph.
+            val cols = texts.indices.map { j ->
+                val piece = starts.indexOfLast { it <= j }
+                start + piece * perPage + j - starts[piece]
+            }
+            for (i in k until end) moved[i] = VerticalSpot(cols[spots[i].col - first], spots[i].row)
+            shift = cols.last() - (first + texts.size - 1)
+            k = end
+        }
+        return moved
+    }
 }
