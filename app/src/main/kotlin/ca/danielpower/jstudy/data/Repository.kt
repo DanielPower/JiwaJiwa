@@ -62,6 +62,7 @@ import ca.danielpower.jstudy.core.StepGap
 import ca.danielpower.jstudy.core.StepNeeds
 import ca.danielpower.jstudy.core.StoryPath
 import ca.danielpower.jstudy.core.StoryText
+import ca.danielpower.jstudy.core.romajiLine
 import ca.danielpower.jstudy.core.sentenceRanges
 import kotlin.random.Random
 
@@ -1007,6 +1008,19 @@ class Repository private constructor(context: Context) {
                 ChapterEntry(series, c, story, gap(needs.getValue(c.story.id)), topic)
             })
         }.also { once?.path = it }
+    }
+
+    /**
+     * The first lines of [chapters] in romaji, by chapter id, for those that
+     * have a kana you haven't practised (core [romajiLine]). Only read while
+     * some kana are, so the lists don't open every chapter's text.
+     */
+    fun firstLineRomaji(chapters: List<ChapterEntry>): Map<String, String> {
+        val unread = kanaState().unread
+        if (unread.isEmpty()) return emptyMap()
+        return chapters.associate { c ->
+            c.chapter.story.id to romajiLine(paragraphs(c.story).firstOrNull().orEmpty(), unread, Speech.speakers(c.story.body).firstOrNull())
+        }.filterValues { it != null }.mapValues { it.value!! }
     }
 
     /** The story a saved chapter belongs to, and the chapter. */

@@ -147,7 +147,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
             NudgeCard(pace, onReview = vm::startReview)
             if (state.nothingNew.isNotEmpty()) {
                 SectionLabel("Nothing new to learn", Modifier.padding(top = 8.dp))
-                for (entry in state.nothingNew) NothingNewRow(entry) { vm.openStory(entry.story.id) }
+                for (entry in state.nothingNew) NothingNewRow(entry, state.romaji[entry.chapter.story.id]) { vm.openStory(entry.story.id) }
             } else {
                 Text(
                     "No stories with nothing new are open right now. Reviews make room for more.",
@@ -158,11 +158,11 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
             SectionLabel("Your path", Modifier.padding(top = 8.dp))
             val listed = state.nothingNew.filter { it.series.single }.map { it.series.id }.toSet()
             for (entry in shown.filter { it.series.id !in listed }) {
-                Box(Modifier.alpha(0.65f)) { PathRow(entry, state.place) { vm.openPathStory(entry) } }
+                Box(Modifier.alpha(0.65f)) { PathRow(entry, state.place, state.romaji) { vm.openPathStory(entry) } }
             }
         } else {
             SectionLabel("Ready to read")
-            for (entry in shown) PathRow(entry, state.place) { vm.openPathStory(entry) }
+            for (entry in shown) PathRow(entry, state.place, state.romaji) { vm.openPathStory(entry) }
         }
         // The stories not open yet, folded away, each with why it's locked.
         val waiting = state.path.filter { !it.shown && it.chapters.isNotEmpty() }
@@ -226,7 +226,7 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, onClick: () -> Un
  * side. A chapter left part way at [place] fills as far as its page.
  */
 @Composable
-private fun PathRow(entry: SeriesEntry, place: ReaderPlace?, onClick: () -> Unit) {
+private fun PathRow(entry: SeriesEntry, place: ReaderPlace?, romaji: Map<String, String>, onClick: () -> Unit) {
     val seal = MaterialTheme.colorScheme.primary
     val single = entry.series.single
     val done = entry.readCount == entry.chapters.size
@@ -244,13 +244,7 @@ private fun PathRow(entry: SeriesEntry, place: ReaderPlace?, onClick: () -> Unit
         Column(Modifier.padding(16.dp).alpha(if (done) 0.6f else 1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(entry.series.title, style = MaterialTheme.typography.titleLarge)
             val shownChapter = entry.next ?: entry.chapters.first()
-            Text(
-                Speech.firstLine(shownChapter.story.body),
-                style = MaterialTheme.typography.bodyMedium,
-                fontFamily = Gothic,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            FirstLine(shownChapter, romaji[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium)
             if (!single) {
                 val line = MaterialTheme.colorScheme.outlineVariant
                 Row(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(6.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -409,7 +403,7 @@ private fun NudgeCard(pace: Pace, onReview: () -> Unit) {
 
 /** An open chapter with nothing new to learn: its story, title and first line. */
 @Composable
-private fun NothingNewRow(entry: ChapterEntry, onClick: () -> Unit) {
+private fun NothingNewRow(entry: ChapterEntry, romaji: String?, onClick: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -421,19 +415,25 @@ private fun NothingNewRow(entry: ChapterEntry, onClick: () -> Unit) {
     ) {
         if (!entry.series.single) Tag("${entry.series.title} · chapter ${entry.chapter.number}", MaterialTheme.colorScheme.primary)
         Text(entry.chapter.story.title, style = MaterialTheme.typography.titleLarge)
-        Text(
-            Speech.firstLine(entry.story.body),
-            style = MaterialTheme.typography.bodyMedium,
-            fontFamily = Gothic,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        FirstLine(entry, romaji, MaterialTheme.typography.bodyMedium)
         Text(
             "Nothing new",
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/**
+ * A chapter's first line, as a preview, with [romaji] under it while it has a
+ * kana you haven't practised: the reader would show romaji over those too.
+ */
+@Composable
+private fun FirstLine(entry: ChapterEntry, romaji: String?, style: TextStyle, color: Color = Color.Unspecified) {
+    Text(Speech.firstLine(entry.story.body), style = style, fontFamily = Gothic, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    if (romaji != null) {
+        Text(romaji, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -490,6 +490,7 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
                 chapter,
                 next = chapter === entry.next,
                 why = chapter === firstLocked,
+                romaji = state.romaji[chapter.chapter.story.id],
                 onClick = { if (chapter.ready || chapter.read) vm.openStory(chapter.story.id) else vm.showLock(chapter.chapter.story.id) },
             )
         }
@@ -517,7 +518,7 @@ private fun CastChip(name: String, dashed: Boolean = false) {
 
 /** One chapter: its number and title, its first line or that it's locked (and [why]), and a check, what's new, or a lock. */
 @Composable
-private fun ChapterRow(entry: ChapterEntry, next: Boolean, why: Boolean, onClick: () -> Unit) {
+private fun ChapterRow(entry: ChapterEntry, next: Boolean, why: Boolean, romaji: String?, onClick: () -> Unit) {
     val locked = !entry.ready && !entry.read
     Column {
         Row(
@@ -546,14 +547,7 @@ private fun ChapterRow(entry: ChapterEntry, next: Boolean, why: Boolean, onClick
                 if (locked) {
                     Text(if (why) lockReason(entry) else "Locked", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
-                    Text(
-                        Speech.firstLine(entry.story.body),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontFamily = Gothic,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    FirstLine(entry, romaji, MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             when {
@@ -2178,13 +2172,17 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                 Text(topic.titleEn, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        state.impact?.let { WordImpact(it, state.reading.knownWords, state.reading.spellings, state.knewNew, state.pace, vm::openWord, vm::toggleKnewNew) }
+        state.impact?.let { WordImpact(it, state.reading.knownWords, state.reading.spellings, state.knewNew, state.pace, state.reading.unclearKana, vm::openWord, vm::toggleKnewNew) }
         val meets = chapter?.chapter?.meets.orEmpty()
         if (meets.isNotEmpty()) {
             SectionLabel(if (meets.size == 1) "New face" else "New faces", Modifier.padding(top = 8.dp))
             for (person in meets) {
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(person.name, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    // In romaji while it has a kana you haven't practised, as over a speaker's name in the text.
+                    person.name.takeIf { name -> KanaCourse.unitsIn(name).any { it.text in state.reading.unreadKana } }?.let {
+                        Text(Romaji.of(it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     Text(person.about, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -2244,7 +2242,7 @@ internal fun knownWordsLine(count: Int) =
  * Last, quieter, the words you looked up, which reading didn't count.
  */
 @Composable
-private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long, String>, knewNew: Set<Long>, pace: Pace?, onWord: (Long) -> Unit, onKnewNew: (Long) -> Unit) {
+private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long, String>, knewNew: Set<Long>, pace: Pace?, unclearKana: Set<String>, onWord: (Long) -> Unit, onKnewNew: (Long) -> Unit) {
     SectionLabel("Your words", Modifier.padding(top = 8.dp))
     val known = impact.seen.filter { it.id in knewNew } + impact.known
     val groups = listOf(
@@ -2274,6 +2272,7 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long,
                 ImpactWord(
                     word = word,
                     written = spellings[word.id],
+                    unclearKana = unclearKana,
                     onClick = { onWord(word.id) },
                     knew = if (isNew) word.id in knewNew else null,
                     onKnew = { onKnewNew(word.id) },
@@ -2285,18 +2284,23 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long,
 
 /**
  * One word in the end page's lists: its spelling as the story [written] it
- * (ついに, not the dictionary's 遂に), its kana if that's in kanji, and its
+ * (ついに, not the dictionary's 遂に), its kana if that's in kanji, the
+ * romaji of the kana shown while one is in [unclearKana] (as in the word pane), and its
  * first meaning. Tap for its dictionary page. A new word ([knew] not null)
  * also has "I know this", or "✓ Known" and Undo.
  */
 @Composable
-private fun ImpactWord(word: Word, written: String?, onClick: () -> Unit, knew: Boolean? = null, onKnew: () -> Unit = {}) {
+private fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, onClick: () -> Unit, knew: Boolean? = null, onKnew: () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val faded = if (knew == true) 0.55f else 1f
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
             val title = Headword.of(written, word.display).title
             Text(title, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = LocalContentColor.current.copy(alpha = faded))
             if (!Kana.isKana(title)) Text(word.kana, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded))
+            // The kana on screen: the story's own spelling when that's kana (あっち, not the dictionary's あちら).
+            val kana = if (Kana.isKana(title)) title else word.kana
+            val romaji = Romaji.of(kana).takeIf { KanaCourse.unitsIn(kana).any { it.text in unclearKana } }
+            if (romaji != null) Text(romaji, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded))
             if (knew != true) {
                 Text(
                     word.senses.firstOrNull()?.glosses?.joinToString("; ").orEmpty(),
