@@ -112,12 +112,14 @@ Study and scheduling:
   The page keeps Suspend and Reset progress.
 - "Study more" pulls every schedule one day earlier (a `daysAhead` counter)
   and adds another day's worth of production cards for today.
-- The card back is minimal: word, reading, the first English sense, a
-  speaker and "Full entry →" to the word's page (2026-10-19), plus the
-  mastery bar once mastery is above 0. The other senses and the kanji are
-  on the word's page (#104, 2026-12-03); an English → Japanese card's front
-  is the first sense too. Stories don't record which sense they used, so
-  it's always the first. No example sentences or pitch accent yet.
+- The card back is minimal: word, reading, one English sense (the one the
+  stories teach, `Word.storySense`, else the first), a speaker and "Full
+  entry →" to the word's page (2026-10-19), plus the mastery bar once
+  mastery is above 0. The other senses and the kanji are on the word's
+  page (#104, 2026-12-03); an English → Japanese card's front is that same
+  one sense. A word the stories write in kana is headed that way (ついに,
+  not 遂に; `Headword.onCard`); the word's page keeps the dictionary's
+  spelling. No example sentences or pitch accent yet.
 
 Kana (back 2026-10-20, Daniel; first removed 2026-10-17, progress DB
 version 9 deleted the old kana cards):

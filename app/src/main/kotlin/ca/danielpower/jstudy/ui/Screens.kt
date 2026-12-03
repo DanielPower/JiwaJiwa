@@ -359,11 +359,13 @@ private fun Count(label: String, value: Int, color: Color, modifier: Modifier) {
 @Composable
 private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
     val word = state.current.word
+    // Headed as the stories write it (ついに, not 遂に); the full entry keeps the dictionary's spelling.
+    val face = state.current.written?.let { word.copy(kanji = null, kana = it, furigana = null, usuallyKana = false) } ?: word
     val production = state.current.card.direction == Direction.PRODUCTION
     val revealed = state.revealed
     val noRipple = remember { MutableInteractionSource() }
     // The answer side says the word. A short one has room for the speaker beside it.
-    val speakerBeside = revealed && word.display.length <= 3
+    val speakerBeside = revealed && face.display.length <= 3
     val say = { vm.sayWord(word.kana) }
 
     Column(Modifier.fillMaxSize()) {
@@ -417,7 +419,7 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
                     if (state.revealed) {
                         HorizontalDivider(Modifier.padding(vertical = 20.dp), color = MaterialTheme.colorScheme.onSurface)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Bottom) {
-                            WordFace(word, showFurigana = true)
+                            WordFace(face, showFurigana = true)
                             if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), onClick = say)
                         }
                         CardRomaji(state.current, revealed = true)
@@ -433,15 +435,15 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
                                 modifier = Modifier.clickable(
                                     interactionSource = noRipple,
                                     indication = null,
-                                    enabled = word.showsKanji && state.current.furigana != FuriganaMode.OFF,
+                                    enabled = face.showsKanji && state.current.furigana != FuriganaMode.OFF,
                                 ) { vm.toggleFurigana() },
                             ) {
-                                WordFace(word, showFurigana = revealed || state.furiganaVisible)
+                                WordFace(face, showFurigana = revealed || state.furiganaVisible)
                             }
                             if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), onClick = say)
                         }
                         CardRomaji(state.current, revealed)
-                        if (!revealed && word.showsKanji && state.current.furigana == FuriganaMode.HIDDEN) {
+                        if (!revealed && face.showsKanji && state.current.furigana == FuriganaMode.HIDDEN) {
                             Text(
                                 "Tap the word for its reading",
                                 style = MaterialTheme.typography.labelMedium,
@@ -572,10 +574,10 @@ internal fun WordFace(word: Word, showFurigana: Boolean) {
 internal fun numeral(i: Int) = "${i + 1}"
 
 /**
- * A card's meaning: the first sense only, so the card stays about one thing; the word's page has the rest.
- * Stories don't record which sense they used, and JMdict lists the commonest first.
+ * A card's meaning: only the sense the stories teach (else the first), so the card stays about one thing;
+ * the word's page has the rest.
  */
-internal fun cardGloss(word: Word): String? = word.senses.firstOrNull()?.glosses?.joinToString("; ")
+internal fun cardGloss(word: Word): String? = word.storySense?.glosses?.joinToString("; ")
 
 @Composable
 private fun CardMeaning(word: Word, large: Boolean) {

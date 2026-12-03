@@ -958,6 +958,13 @@ class Repository private constructor(context: Context) {
     }
     private var pathSynced = false
 
+    /** How the stories first write each word, for a review card to head it the same way ([Headword.onCard]). */
+    private val storySpellings: Map<Long, String> by lazy {
+        Headword.storySpellings(catalog.chapters.mapNotNull { needs[it.second.story.id] })
+    }
+
+    fun storySpelling(wordId: Long): String? = storySpellings[wordId]
+
     // The saved chapters and the path, kept while [onePath] runs on this thread.
     private class PathOnce {
         var saved: Map<String, SavedStory>? = null
