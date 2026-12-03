@@ -2216,7 +2216,7 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long,
                 ImpactWord(
                     word = word,
                     written = spellings[word.id],
-                    romaji = Romaji.of(word.kana).takeIf { KanaCourse.unitsIn(word.kana).any { it.text in unclearKana } },
+                    unclearKana = unclearKana,
                     onClick = { onWord(word.id) },
                     knew = if (isNew) word.id in knewNew else null,
                     onKnew = { onKnewNew(word.id) },
@@ -2228,19 +2228,22 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long,
 
 /**
  * One word in the end page's lists: its spelling as the story [written] it
- * (ついに, not the dictionary's 遂に), its kana if that's in kanji, its
- * [romaji] while a kana in it isn't clear (as in the word pane), and its
+ * (ついに, not the dictionary's 遂に), its kana if that's in kanji, the
+ * romaji of the kana shown while one is in [unclearKana] (as in the word pane), and its
  * first meaning. Tap for its dictionary page. A new word ([knew] not null)
  * also has "I know this", or "✓ Known" and Undo.
  */
 @Composable
-private fun ImpactWord(word: Word, written: String?, romaji: String?, onClick: () -> Unit, knew: Boolean? = null, onKnew: () -> Unit = {}) {
+private fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, onClick: () -> Unit, knew: Boolean? = null, onKnew: () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val faded = if (knew == true) 0.55f else 1f
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
             val title = Headword.of(written, word.display).title
             Text(title, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = LocalContentColor.current.copy(alpha = faded))
             if (!Kana.isKana(title)) Text(word.kana, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded))
+            // The kana on screen: the story's own spelling when that's kana (あっち, not the dictionary's あちら).
+            val kana = if (Kana.isKana(title)) title else word.kana
+            val romaji = Romaji.of(kana).takeIf { KanaCourse.unitsIn(kana).any { it.text in unclearKana } }
             if (romaji != null) Text(romaji, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded))
             if (knew != true) {
                 Text(
