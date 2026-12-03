@@ -2004,9 +2004,18 @@ private fun WordCard(
                     color = MaterialTheme.colorScheme.secondary,
                 )
             }
-            if (entry == null) {
+            val gloss = reading.names[word.surface]?.takeIf { word.kind == WordKind.NAME }
+            if (entry == null && gloss != null) {
+                // A name says what it is (成田: Narita, Tokyo's main international airport), set as a meaning is.
+                MeaningLine(null, gloss, compact = true)
+            } else if (entry == null) {
                 if (!grammarOnly) Text(
-                    if (word.kind == WordKind.NAME) "A name or number" else "Not in the dictionary",
+                    when {
+                        word.kind != WordKind.NAME -> "Not in the dictionary"
+                        // Numbers in digits are themselves; every other name has a line (StoryCheck).
+                        word.surface.all(Char::isDigit) -> "A number"
+                        else -> "A name"
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
