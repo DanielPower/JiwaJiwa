@@ -24,6 +24,7 @@ At the ramen shop, Alex and Yuki buy tickets from the machine.
 - 14 words; 3 new of 3 allowed.
 - Teaches を (`wo`).
 - New: うまい (N4), 食券 (しょっけん, not JLPT), 買う (かう, N5).
+- New kana: を.
 
 ### 2. Hand it over (`ramen-night/hand-it-over`)
 
@@ -46,6 +47,7 @@ The huge, hot ramen arrives and it's great.
 
 - 14 words; 3 new of 3 allowed.
 - New: 熱い (あつい, N5), ゆっくり (N5), ラーメン屋 (ラーメンや, not JLPT).
+- New kana: しょ ゆ り.
 
 ### 5. The manager (`ramen-night/the-manager`)
 
@@ -54,6 +56,7 @@ The manager offers Alex a part-time job, and he jumps at it.
 - 15 words; 3 new of 3 allowed.
 - Teaches です / ます / か (`masu`).
 - New: 店長 (てんちょう, not JLPT), バイト (not JLPT), やる (N5).
+- New kana: バ イ ト や.
 
 ### 6. Seconds (`seconds/seconds`)
 

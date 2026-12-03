@@ -1,6 +1,7 @@
 {
   "title": "Tokyo mountains",
   "plot": "Outside the station, Alex spots a tall mountain, and it turns out to be a building.",
+  "kana": ["ニ", "ン", "ラ", "メ"],
   "paragraphs": [
     [["駅だ。", "The station."], ["人が多い。", "So many people."]],
     [["あ、あっちは山だ！", "Oh, there's a mountain over there!"]],

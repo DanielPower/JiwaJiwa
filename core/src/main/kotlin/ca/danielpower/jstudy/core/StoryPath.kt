@@ -78,6 +78,12 @@ data class Chapter(
     val meets: List<CastMember>,
     /** What happens in it, in a line, for the story tools' summaries. */
     val plot: String = "",
+    /**
+     * Kana its preview introduces ahead of the text that needs them (アレックス's
+     * ア, レ, ク and ス a chapter before he's named). Any kana no chapter lists is
+     * introduced by the first chapter whose text uses it ([StoryKana]).
+     */
+    val kana: List<String> = emptyList(),
 )
 
 /**
@@ -314,6 +320,7 @@ object StoryPath {
                             CastMember(member.text("name"), member.text("about"), voice)
                         },
                         plot = ch["plot"]?.jsonPrimitive?.content.orEmpty(),
+                        kana = ch.texts("kana"),
                     )
                 },
             )

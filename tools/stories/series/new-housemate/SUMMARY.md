@@ -28,6 +28,7 @@ Spring: Sora arrives from Hokkaido with a huge bag, and Yuki lets him in.
 - 42 words; 3 new of 3 allowed.
 - Teaches ～んだ / ～の？ (`n-desu`).
 - New: いる (N5), 荷物 (にもつ, N5), 大学 (だいがく, N5).
+- New kana: ソ.
 
 ### 2. Alex's room (`new-housemate/alexs-room`)
 
@@ -42,6 +43,7 @@ Sora meets Kenta, half asleep in a suit, on his way to the game company.
 
 - 43 words; 3 new of 3 allowed.
 - New: スーツ (N4), 俺 (おれ, N1), する (N5).
+- New kana: ツ.
 
 ### 4. The neighborhood (`new-housemate/the-neighborhood`)
 
@@ -57,6 +59,7 @@ Ramen night with Yuki and Kenta; the manager remembers Alex and welcomes Sora.
 
 - 44 words; 3 new of 3 allowed.
 - New: こんばんは (N2), いつも (N5), みんな (N5).
+- New kana: ば.
 
 ### 6. Miho's shop (`new-housemate/mihos-shop`)
 
@@ -79,6 +82,7 @@ Sora asks about the singing; Yuki only plays bass in other people's bands.
 
 - 45 words; 3 new of 3 allowed.
 - New: 聞く (きく, N5), 私 (わたし, N5), バンド (N2).
+- New kana: ド.
 
 ### 9. Late night (`new-housemate/late-night`)
 
@@ -101,6 +105,7 @@ Trash day: Yuki tells Sora to drop the polite talk, and Kenta slips into it.
 
 - 49 words; 3 new of 3 allowed.
 - New: 敬語 (けいご, N2), ほら (not JLPT), 同じ (おなじ, N5).
+- New kana: ほ じ.
 
 ### 12. The notebook (`new-housemate/the-notebook`)
 
@@ -108,6 +113,7 @@ Yuki shows Sora her notebook of songs, written since Alex left, and sings him on
 
 - 53 words; 3 new of 3 allowed.
 - New: ノート (N5), たくさん (N5), 作る (つくる, N5).
+- New kana: ノ.
 
 ### 13. Open mic (`new-housemate/open-mic`)
 
@@ -116,6 +122,7 @@ Miho brings news of an open mic at the live house, and everyone's going.
 - 47 words; 3 new of 3 allowed.
 - Teaches ～よう / ～おう (`volitional`).
 - New: オープン (N1), マイク (N3), 言う (いう, N5).
+- New kana: オ プ.
 
 ### 14. Open mic night (`new-housemate/open-mic-night`)
 
@@ -123,6 +130,7 @@ At the live house, people take turns at the mic; Yuki only watches, and Kenta tu
 
 - 58 words; 3 new of 3 allowed.
 - New: ライブハウス (not JLPT), こっち (N5), ギター (N5).
+- New kana: ハ ウ ギ.
 
 ### 15. The way home (`new-housemate/the-way-home`)
 
@@ -138,6 +146,7 @@ Over coffee, Yuki says she thinks she'll sing next time. Probably. Kenta has hea
 - 63 words; 3 new of 3 allowed.
 - Teaches ～と思う / ～と (`to-omou`).
 - New: 最高 (さいこう, N3), 思う (おもう, N4), たぶん (N5).
+- New kana: ぶ.
 
 ### 17. Kenta's day off (`new-housemate/kentas-day-off`)
 
@@ -189,6 +198,7 @@ Open mic night: Yuki's voice won't come out, until her friends call her name fro
 
 - 73 words; 3 new of 3 allowed.
 - New: 手 (て, N5), ステージ (N2), 笑う (わらう, N4).
+- New kana: テ ジ.
 
 ### 24. Snow in summer (`new-housemate/snow-in-summer`)
 

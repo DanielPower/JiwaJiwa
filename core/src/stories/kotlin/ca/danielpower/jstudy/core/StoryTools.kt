@@ -265,6 +265,25 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     /** The chapters of the stories proper: the path, without the kana prologue, whose words aren't learned. */
     val pathChapters: List<Pair<PathSeries, Chapter>> by lazy { catalog.chapters.filter { !it.first.prologue } }
 
+    /** A chapter read in order with the kana it introduces ([StoryKana]); [late] are kana it lists that are in by then. */
+    data class KanaStep(val chapter: Chapter, val own: Boolean, val introduces: List<String>, val late: List<String>)
+
+    /** [series] read in order after the stories it follows, from the kana prologue's kana, with what each chapter introduces. */
+    fun kanaWalk(series: PathSeries): List<KanaStep> {
+        val known = HashSet(StoryKana.prologue)
+        return (before(series) + series.chapters).map { c ->
+            val late = c.kana.filter { it in known }
+            val introduces = (c.kana + StoryKana.inText(c.story.body)).distinct().filter { it !in known }
+            known += introduces
+            KanaStep(c, c in series.chapters, introduces, late)
+        }
+    }
+
+    /** The kana each chapter introduces, read in its own story (stories/kana.json). */
+    val kana: Map<String, List<String>> by lazy {
+        catalog.series.flatMap { s -> kanaWalk(s).filter { it.own }.map { it.chapter.story.id to it.introduces } }.toMap()
+    }
+
     /** Each word, as the stories first write it in its dictionary form: the prologue's kana only where no story has it. */
     private val lemmas: Map<Long, String> by lazy {
         val out = HashMap<Long, String>()
@@ -315,6 +334,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
             appendLine("- ${s.needs.running} words; ${s.gap.words.size} new of ${s.gap.allowance} allowed.")
             if (topic != null) appendLine("- Teaches ${topic.title} (`${topic.id}`).")
             if (s.gap.words.isNotEmpty()) appendLine("- New: ${s.gap.words.joinToString(", ", transform = ::word)}.")
+            kana[c.story.id]?.takeIf { it.isNotEmpty() }?.let { appendLine("- New kana: ${it.joinToString(" ")}.") }
         }
         val last = steps.last()
         appendLine()

@@ -30,6 +30,7 @@ Back in Canada, Alex wakes to the first snow and sends a photo to the share hous
 
 - 134 words; 4 new of 4 allowed.
 - New: メッセージ (N1), その (N5), お母さん (おかあさん, N5), やっぱり (N4).
+- New kana: セ ぱ.
 
 ### 2. The new job (`messages-from-canada/the-new-job`)
 
@@ -59,6 +60,7 @@ Kenta asks Alex for a game: morning in Canada, night in Tokyo. Sora joins and lo
 
 - 113 words; 3 new of 3 allowed.
 - New: 起きる (おきる, N5), 遊ぶ (あそぶ, N5), 隣 (となり, N5).
+- New kana: び ぼ.
 
 ### 6. The festival video (`messages-from-canada/the-festival-video`)
 
