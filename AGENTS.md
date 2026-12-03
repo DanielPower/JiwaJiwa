@@ -291,7 +291,8 @@ Other features (all shipped):
   it so it never covers the text (as in Yomu Yomu), not a popover. Long-pressing a word shows its sentence's English,
   bundled with the story. The pane and the end page's word lists
   head a word as the story wrote it (ついに, あっち), the pane with the
-  dictionary's spelling after it ("also 遂に", core `Headword`). Story
+  dictionary's spelling after it when that has kanji ("also 遂に", but
+  nothing beside あっち: あちら is a politer word; core `Headword`). Story
   words you haven't started join your reviews when you finish the story;
   the pane has no way to mark one known. Stories show a page at a time, swiping between
   pages (no scrolling); horizontal pages are top-aligned, vertical pages

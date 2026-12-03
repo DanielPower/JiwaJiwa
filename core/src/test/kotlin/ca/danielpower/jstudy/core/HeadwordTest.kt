@@ -8,9 +8,14 @@ class HeadwordTest {
         ReadingWord(surface, lemma, surface, kind, id, emptyList(), emptyList())
 
     @Test
-    fun `a word is headed as the story wrote it, with the dictionary spelling as also`() {
+    fun `a word is headed as the story wrote it, with the dictionary's kanji spelling as also`() {
         assertEquals(Headword("ついに", "遂に"), Headword.of("ついに", "遂に"))
-        assertEquals(Headword("あっち", "あちら"), Headword.of("あっち", "あちら"))
+    }
+
+    @Test
+    fun `a kana spelling of another kana form isn't offered as also`() {
+        // あちら is a politer word than あっち, not the same word written another way.
+        assertEquals(Headword("あっち", null), Headword.of("あっち", "あちら"))
     }
 
     @Test
