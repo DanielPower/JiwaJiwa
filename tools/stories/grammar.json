@@ -1,6 +1,6 @@
 [
   {
-    "id": "ta", "title": "～た", "title_en": "Past (did)", "points": ["ta"],
+    "id": "ta", "title": "～た", "title_en": "Past", "points": ["ta"],
     "summary": "た on the end of a verb puts it in the past: 来る, come; 来た, came. It's the plain form friends use with each other, not a rude one.",
     "parts": [
       ["ついに来た！", "I'm finally here!"],
@@ -24,7 +24,7 @@
   },
   {
     "id": "da", "title": "だ / です", "title_en": "Is", "points": ["desu", "na"],
-    "summary": "だ ends a sentence that says what something is: 日本だ, it's Japan. (だ is た with ゛, which turns t into d.) Friends say だ or leave it off; strangers and staff say です.",
+    "summary": "だ ends a sentence that says what something is: 日本だ, it's Japan. (だ is た with two small marks, which turn t into d.) Friends say だ or drop it; strangers and staff say です.",
     "parts": [
       ["日本だ。", "It's Japan."],
       "だ comes last. Friends often leave it off, and a question never has it: 成田？",
