@@ -100,6 +100,20 @@ data class KanaCounts(
 
     /** Roughly how long practising them takes: a new kana is asked three times, a few seconds each. */
     val minutes get() = maxOf(1, ((new * KanaRules.FIRST_RIGHTS + check) * 4 + 59) / 60)
+
+    companion object {
+        /**
+         * "5 learning · 0 clear": what's moved, with no total, the same on the
+         * Review tab and the kana chart. A total (105, 226) on day one reads as no progress.
+         */
+        fun progress(learning: Int, clear: Int): String = "$learning learning · $clear clear"
+
+        /**
+         * Clear takes a quick, right answer on [KanaRules.CLEAR_DAYS] days after the one a kana
+         * was met, so "0 clear" after a good first sitting isn't a failure.
+         */
+        const val CLEAR_HINT = "A kana turns clear once you've answered it quickly and right on 3 more days."
+    }
 }
 
 /** Where you are with kana: what you read already ([known]), and your progress with each of the rest. */

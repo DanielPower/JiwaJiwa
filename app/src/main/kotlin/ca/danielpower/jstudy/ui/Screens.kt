@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Direction
+import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.FuriganaMode
 import ca.danielpower.jstudy.data.Sense
 import ca.danielpower.jstudy.data.Summary
@@ -301,7 +302,7 @@ private fun KanaSection(summary: Summary, vm: AppViewModel) {
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
             )
-            Text("${kana.clear} of ${kana.total} clear", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            Text(KanaCounts.progress(kana.learning, kana.clear), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
         }
         // Clear in ink, learning in gold, the rest not started.
         Row(Modifier.fillMaxWidth().height(4.dp).background(colors.surfaceVariant)) {

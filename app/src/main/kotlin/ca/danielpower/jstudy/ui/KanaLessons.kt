@@ -42,7 +42,7 @@ internal val BORROWED_ROWS = listOf("ファ", "フィ", "ティ", "ディ", "ウ
 @Composable
 fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel) {
     Column(Modifier.fillMaxSize()) {
-        NewKanaBar(step.intro.set, step.intro.sets, vm::closeKana)
+        NewKanaBar(step.intro.set, vm::closeKana)
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
