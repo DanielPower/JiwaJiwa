@@ -37,7 +37,8 @@ internal val BORROWED_ROWS = listOf("ファ", "フィ", "ティ", "ディ", "ウ
 /**
  * A page on what's new in a set, before its intro: the vowels before the
  * first row, ゛ before the first voiced row, and so on. Until the set's
- * practice starts, it shows each time the set comes up.
+ * practice starts, it shows each time the set comes up. The vowels' page
+ * is also their set's intro, so it goes straight on to practice.
  */
 @Composable
 fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel) {
@@ -48,7 +49,7 @@ fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel) {
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             when (step.lesson) {
-                KanaLesson.VOWELS -> Vowels(vm)
+                KanaLesson.VOWELS -> Vowels(step, vm)
                 KanaLesson.DAKUTEN -> Dakuten(vm)
                 KanaLesson.HANDAKUTEN -> Handakuten(vm)
                 KanaLesson.SMALL_YA -> SmallYa(vm)
@@ -58,9 +59,13 @@ fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel) {
                 KanaLesson.BORROWED -> Borrowed(step, vm)
             }
         }
-        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 4.dp)) {
-            PrimaryButton(onClick = vm::kanaLessonDone, modifier = Modifier.weight(1f).height(58.dp)) {
-                Text("Continue", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        if (step.lesson == KanaLesson.VOWELS) {
+            PracticeButtons(vm)
+        } else {
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 4.dp)) {
+                PrimaryButton(onClick = vm::kanaLessonDone, modifier = Modifier.weight(1f).height(58.dp)) {
+                    Text("Continue", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                }
             }
         }
     }
@@ -69,7 +74,7 @@ fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel) {
 // ------------------------------------------------------------------ lessons
 
 @Composable
-private fun Vowels(vm: AppViewModel) {
+private fun Vowels(step: KanaStep.Lesson, vm: AppViewModel) {
     Title("Five vowels")
     Para("Japanese has just five vowels, and each one always sounds the same. Tap one to hear it.", bottom = 4.dp)
     for ((kana, like) in listOf(
@@ -79,8 +84,11 @@ private fun Vowels(vm: AppViewModel) {
         "え" to "as in “get”",
         "お" to "as in “go”, but short",
     )) {
-        KanaRow(kana, KanaCourse.unit(kana)!!.romaji, listOf(like), onSay = { vm.sayKana(kana) })
+        val example = step.intro.examples[kana]?.let { exampleLine(kana, it) }
+        KanaRow(kana, KanaCourse.unit(kana)!!.romaji, listOfNotNull(like, example), onSay = { vm.sayKana(kana) })
     }
+    // The set's intro is skipped, so its lookalike (お and あ) is told apart here.
+    if (step.intro.looks.isNotEmpty()) LookAlike(step.intro.looks, vm::sayKana)
     Heading("Every other kana adds a consonant")
     Para("か is k + a, き is k + i, and so on. So the kana chart is a grid: a column for each vowel, a row for each consonant. You’ll learn it a row a day.")
     SoundChart()

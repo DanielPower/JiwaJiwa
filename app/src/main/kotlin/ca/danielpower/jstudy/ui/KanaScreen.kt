@@ -84,18 +84,24 @@ private fun KanaIntro(step: KanaStep.Intro, vm: AppViewModel) {
             for (unit in step.units) IntroRow(unit, step.examples[unit.text]) { vm.sayKana(unit.text) }
             if (step.looks.isNotEmpty()) LookAlike(step.looks, vm::sayKana)
         }
-        Row(
-            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            // Quiet, like a grammar lesson's: a quick check of each, once.
-            TextButton(onClick = { vm.practiseKana(know = true) }) {
-                Text("I know these", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            PrimaryButton(onClick = { vm.practiseKana() }, modifier = Modifier.weight(1f).height(58.dp)) {
-                Text("Practice", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            }
+        PracticeButtons(vm)
+    }
+}
+
+/** "I know these" and Practice, under a new set's intro, or the vowels' lesson that stands in for it. */
+@Composable
+internal fun PracticeButtons(vm: AppViewModel) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        // Quiet, like a grammar lesson's: a quick check of each, once.
+        TextButton(onClick = { vm.practiseKana(know = true) }) {
+            Text("I know these", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        PrimaryButton(onClick = { vm.practiseKana() }, modifier = Modifier.weight(1f).height(58.dp)) {
+            Text("Practice", fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -145,7 +151,7 @@ internal fun KanaRow(text: String, label: String, lines: List<String>, onSay: ((
  * in this set, each with what tells them apart. Tap a kana to hear it.
  */
 @Composable
-private fun LookAlike(notes: List<KanaLookNote>, onSay: (String) -> Unit) {
+internal fun LookAlike(notes: List<KanaLookNote>, onSay: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Column(
         Modifier
