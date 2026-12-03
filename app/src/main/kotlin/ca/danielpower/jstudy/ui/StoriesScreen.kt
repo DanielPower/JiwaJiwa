@@ -2176,10 +2176,9 @@ private fun WordCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                // The chapter's sense first, keeping the word page's numbers.
-                val senses = entry.sensesStoryFirst.take(3)
-                senses.forEach { (i, sense) ->
-                    MeaningLine(if (entry.senses.size > 1) numeral(i) else null, sense.glosses.joinToString("; "), compact = true)
+                // The chapter's sense first, unnumbered; the rest keep the word page's numbers.
+                entry.paneSenses().forEach { (i, sense) ->
+                    MeaningLine(i?.let(::numeral), sense.glosses.joinToString("; "), compact = true)
                 }
             }
         }
