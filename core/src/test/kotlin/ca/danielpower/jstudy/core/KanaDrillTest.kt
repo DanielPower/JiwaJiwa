@@ -113,6 +113,17 @@ class KanaDrillTest {
     }
 
     @Test
+    fun `n at the end of a word takes no apostrophe, even before a vowel`() {
+        assertEquals("shokken", Romaji.of("しょっけん", next = "を"))
+        assertEquals("hon", Romaji.of("ほん", next = "や"))
+        val n = setOf("ん")
+        assertEquals(listOf(RubyPiece("食券", "shokken", true)), romajiPieces(word("食券" to "しょっけん"), n, next = "を"))
+        assertEquals("shokken o katta", romajiLine(listOf(word("食券" to "しょっけん"), word("を" to null, kind = WordKind.GRAMMAR), word("買った" to "かった")), n))
+        // Within a word it still does, across its kanji too.
+        assertEquals(listOf(RubyPiece("金", "kin'", true), RubyPiece("曜", "you", true)), romajiPieces(word("金" to "きん", "曜" to "よう"), n + "よ" + "う"))
+    }
+
+    @Test
     fun `n before a vowel or y takes an apostrophe`() {
         assertEquals("kon'ya", Romaji.of("こんや"))
         assertEquals("kin'en", Romaji.of("きんえん"))
