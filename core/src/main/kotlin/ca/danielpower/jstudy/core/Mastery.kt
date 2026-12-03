@@ -52,11 +52,14 @@ object MasteryRules {
 
     /**
      * What follows a word's stage: nothing at 0, where "Seen · mastery 0" would read as a contradiction,
-     * the scale while it's seen or known, and the bare number once mastered.
+     * the scale while it's seen or known, and the bare number once mastered. A known word whose
+     * [readingHidden] (its kanji have no furigana or romaji over them now) says so, since that's what
+     * reaching known changes in a story.
      */
-    fun stageDetail(mastery: Int): String = when {
+    fun stageDetail(mastery: Int, readingHidden: Boolean = false): String = when {
         mastery <= 0 -> ""
         stage(mastery) == WordStage.MASTERED -> " · mastery $mastery"
+        stage(mastery) == WordStage.KNOWN && readingHidden -> " · mastery $mastery of $MAX · reading hidden"
         else -> " · mastery $mastery of $MAX"
     }
 

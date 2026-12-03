@@ -26,4 +26,12 @@ class MasteryTest {
         assertEquals(" · mastery 40 of 100", MasteryRules.stageDetail(MasteryRules.HIDE_AT))
         assertEquals(" · mastery 85", MasteryRules.stageDetail(85))
     }
+
+    @Test
+    fun `only a known word says its reading is hidden, and only when it is`() {
+        assertEquals(" · mastery 61 of 100 · reading hidden", MasteryRules.stageDetail(61, readingHidden = true))
+        assertEquals(" · mastery 61 of 100", MasteryRules.stageDetail(61, readingHidden = false))
+        assertEquals(" · mastery 20 of 100", MasteryRules.stageDetail(20, readingHidden = true))
+        assertEquals(" · mastery 85", MasteryRules.stageDetail(85, readingHidden = true))
+    }
 }

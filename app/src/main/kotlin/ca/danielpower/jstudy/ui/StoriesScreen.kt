@@ -1539,6 +1539,13 @@ internal fun StoryReading.showsRuby(word: ReadingWord): Boolean {
     return isUnknown(word) || word.kind == WordKind.NAME || MasteryRules.furigana(mastery) == FuriganaMode.SHOWN
 }
 
+/** Its kanji have a reading the story isn't showing: furigana hidden by mastery, with no romaji in its place. */
+internal fun StoryReading.readingHidden(word: ReadingWord): Boolean {
+    if (showsRuby(word)) return false
+    val pieces = pieces(word)
+    return pieces.any { it.ruby != null } && pieces.none { it.romaji }
+}
+
 /**
  * A word's pieces as drawn: its furigana, or romaji over the kana you haven't
  * practised yet. [next] is the word after it, for a small っ at its end.
@@ -1973,7 +1980,7 @@ private fun WordCard(
                             withStyle(SpanStyle(color = stageColor, fontWeight = FontWeight.Bold)) {
                                 append(MasteryRules.stage(status.mastery).label)
                             }
-                            append(MasteryRules.stageDetail(status.mastery))
+                            append(MasteryRules.stageDetail(status.mastery, readingHidden = reading.readingHidden(word)))
                         }
                     },
                     style = MaterialTheme.typography.labelMedium,
