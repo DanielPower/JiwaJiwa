@@ -245,5 +245,70 @@ class SelectOtherTest(unittest.TestCase):
         self.assertTrue(w.usually_kana)
 
 
+class AmericanSpellingTest(unittest.TestCase):
+    def test_british_words_become_american(self):
+        self.assertEqual(bd.american("favourite colour"), "favorite color")
+        self.assertEqual(bd.american("town centre; theatres"), "town center; theaters")
+        self.assertEqual(bd.american("grey; defence; programme"), "gray; defense; program")
+
+    def test_word_families_keep_their_endings(self):
+        cases = {
+            "discoloured": "discolored",
+            "centred": "centered",
+            "kilometres": "kilometers",
+            "reorganisation": "reorganization",
+            "paralysed": "paralyzed",
+            "travelling": "traveling",
+            "unparallelled": "unparalleled",
+        }
+        for british, american in cases.items():
+            self.assertEqual(bd.american(british), american)
+
+    def test_only_whole_words_change(self):
+        for word in ("glamour", "paramour", "barbouri", "palustre", "rise", "promise", "controlled", "cancellation"):
+            self.assertEqual(bd.american(word), word)
+
+    def test_the_other_spelling_in_brackets_is_dropped_once_it_repeats(self):
+        self.assertEqual(bd.american("amorous rumour (rumor)"), "amorous rumor")
+        self.assertEqual(bd.american("honor (honour) code"), "honor code")
+        self.assertEqual(bd.american("light pink (color, colour)"), "light pink (color)")
+        self.assertEqual(bd.american("project (program, programme, plan)"), "project (program, plan)")
+        self.assertEqual(bd.american("sold (monthly) in instalments"), "sold (monthly) in installments")
+        # Brackets the change didn't touch stay.
+        self.assertEqual(bd.american("color (color)"), "color (color)")
+
+    def test_glosses_repeated_by_the_change_are_dropped(self):
+        self.assertEqual(bd.american_list(["colour", "color", "hue"], {}), ["color", "hue"])
+        self.assertEqual(bd.american_list(["checkers (board game)", "draughts"], {}), ["checkers (board game)"])
+        # Unchanged glosses stay, whatever the others say.
+        self.assertEqual(bd.american_list(["tea (drink)", "tea"], {}), ["tea (drink)", "tea"])
+
+    def test_draughts_is_the_board_game(self):
+        self.assertEqual(bd.american("draughts"), "checkers")
+        self.assertEqual(bd.american("draught beer"), "draft beer")
+
+    def test_case_is_kept_and_names_are_left_alone(self):
+        self.assertEqual(bd.american("COLOUR TV"), "COLOR TV")
+        self.assertEqual(bd.american("Labour Party; labour"), "Labour Party; labor")
+        self.assertEqual(bd.american("Earl Grey (tea)"), "Earl Grey (tea)")
+
+    def test_glosses_notes_and_kanji_meanings_are_written_american(self):
+        src = BuildTest().source()
+        iro = dict(sense("colour", "color"), info=["of a favourite"])
+        src["jmdict"]["words"].append(entry(2000002, [], [kana("いろ")], [iro]))
+        src["kanjidic"] = dict(src["kanjidic"], characters=[character("歯", ["tooth", "honour"], strokes=12)])
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / "d.db"
+            bd.write_db(bd.build(src, {}), db)
+            con = sqlite3.connect(db)
+            sense_row = con.execute("SELECT gloss, info FROM sense WHERE word_id = 2000002").fetchone()
+            meanings = con.execute("SELECT meanings FROM kanji WHERE literal = '歯'").fetchone()[0]
+            spellings = con.execute("SELECT british, american FROM spelling").fetchall()
+            con.close()
+        self.assertEqual(sense_row, ('["color"]', "of a favorite"))
+        self.assertIn('"honor"', meanings)
+        self.assertEqual(spellings, [("colour", "color"), ("favourite", "favorite"), ("honour", "honor")])
+
+
 if __name__ == "__main__":
     unittest.main()

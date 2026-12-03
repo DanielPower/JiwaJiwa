@@ -16,6 +16,9 @@ python3 -m unittest discover tools/dictionary
   anything it couldn't resolve. CI fails if a build changes the report, so
   commit the regenerated report with any change to the build or sources.
 - Hand corrections go in `overrides.csv`, not in code.
+- Glosses, notes and kanji meanings are made American (`american`, a short
+  explicit word list; capitalized names keep theirs). The `spelling` table
+  lists what changed so English search still finds a British spelling.
 - `SCHEMA_VERSION` must be bumped when the table layout changes, and the
   app's queries in `app/.../data/Dictionary.kt` updated to match.
 - Sources: JMdict and KANJIDIC2 via jmdict-simplified, JmdictFurigana,
