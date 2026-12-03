@@ -236,6 +236,15 @@ data class StoryReading(
     val hasNewWords: Boolean by lazy { paragraphs.any { words -> words.any(::isUnknown) } }
 
     /**
+     * A chapter with nothing new for you: no words you haven't started and no
+     * grammar topic to learn, so there's no red or blue and the pane says why.
+     */
+    val nothingNew: Boolean get() = lesson == null && teaches == null && !hasNewWords
+
+    /** How many different words of the text you've started, for the end page of a chapter with nothing new. */
+    val knownWords: Int by lazy { paragraphs.flatten().filter { it.kind == WordKind.WORD }.mapNotNull { it.wordId }.distinct().count(::isKnown) }
+
+    /**
      * The characters of word [i] in paragraph [p] that are the grammar this
      * chapter teaches, if any. A new word that is all pattern (なる in
      * 暑くなる, when なる is new) has none, so it stays a new word.

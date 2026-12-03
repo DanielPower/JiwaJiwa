@@ -826,6 +826,12 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                         val red = SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                         val blue = SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
                         val topic = reading.teaches
+                        if (reading.nothingNew) {
+                            // With no red or blue at all, say why, so the plain text doesn't look broken.
+                            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("Nothing new here:") }
+                            append(" every word in this chapter is one you've met. Tap any to see it again, or hold one for its sentence in English.")
+                            return@buildAnnotatedString
+                        }
                         if (reading.hasNewWords) {
                             withStyle(red) { append("Red") }
                             append(if (topic != null) " words are new: tap one to see it. " else " words are new. ")
@@ -2054,7 +2060,7 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                 Text(topic.titleEn, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        state.impact?.let { WordImpact(it, state.knewNew, state.pace, vm::openWord, vm::toggleKnewNew) }
+        state.impact?.let { WordImpact(it, state.reading.knownWords, state.knewNew, state.pace, vm::openWord, vm::toggleKnewNew) }
         val meets = chapter?.chapter?.meets.orEmpty()
         if (meets.isNotEmpty()) {
             SectionLabel(if (meets.size == 1) "New face" else "New faces", Modifier.padding(top = 8.dp))
@@ -2116,7 +2122,7 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
  * Last, quieter, the words you looked up, which reading didn't count.
  */
 @Composable
-private fun WordImpact(impact: ReadImpact, knewNew: Set<Long>, pace: Pace?, onWord: (Long) -> Unit, onKnewNew: (Long) -> Unit) {
+private fun WordImpact(impact: ReadImpact, knownWords: Int, knewNew: Set<Long>, pace: Pace?, onWord: (Long) -> Unit, onKnewNew: (Long) -> Unit) {
     SectionLabel("Your words", Modifier.padding(top = 8.dp))
     val known = impact.seen.filter { it.id in knewNew } + impact.known
     val groups = listOf(
@@ -2126,7 +2132,11 @@ private fun WordImpact(impact: ReadImpact, knewNew: Set<Long>, pace: Pace?, onWo
         Triple("Known → mastered", impact.mastered, masteryColor(MasteryRules.OFF_AT)),
     ).filter { it.second.isNotEmpty() }
     if (groups.isEmpty()) {
-        Text("No changes to your words this time.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Nothing moved, which in a chapter with nothing new means you read all of it yourself: say that instead.
+        Text(
+            "You read this one with words you already know" + (if (knownWords > 1) ": $knownWords of them." else "."),
+            style = MaterialTheme.typography.bodyLarge,
+        )
     }
     val lookedUp = listOf(Triple("Looked up", impact.lookedUp, MaterialTheme.colorScheme.onSurfaceVariant)).filter { it.second.isNotEmpty() }
     for ((label, words, color) in groups + lookedUp) {
