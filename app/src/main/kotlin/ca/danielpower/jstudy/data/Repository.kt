@@ -1201,12 +1201,15 @@ class Repository private constructor(context: Context) {
 
     /**
      * Start the words of [level] and easier as known, each at its
-     * [ReadLevel] stability. Words you've studied keep their progress where
+     * [ReadLevel] stability, and count the grammar topics of [level] and
+     * easier as met (with no day learned, so they stay out of Recent). Words you've studied keep their progress where
      * it's higher, and suspended words are left alone. English-to-Japanese
      * cards wait until each word is next answered right, so the batch
      * doesn't crowd reviews with new cards.
      */
     private fun fillReadLevel(level: Int, now: Long) {
+        val grammar = catalog.grammar.filter { ReadLevel.knowsGrammar(level, it.points) }.flatMap { it.points }
+        if (grammar.isNotEmpty()) store.setValues(mapOf("grammar_seen" to (seenGrammar() + grammar).sorted().joinToString(",")))
         val statuses = store.wordStatuses()
         val fill = dictionary.levels().mapNotNull { (id, jlpt) ->
             val days = ReadLevel.stabilityDays(level, jlpt) ?: return@mapNotNull null
