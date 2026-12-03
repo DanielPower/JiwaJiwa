@@ -31,12 +31,21 @@ object StorySource {
     fun pathJson(root: File): String {
         val dir = dir(root)
         val ids = read(File(dir, "stories.json")).jsonArray.map { it.jsonPrimitive.content }
-        val folders = File(dir, "series").listFiles { f -> f.isDirectory }.orEmpty().map { it.name }.toSet()
+        val all = File(dir, "series").listFiles { f -> f.isDirectory }.orEmpty()
+        // A folder with no story.json holds chapters moved into another story (see story()).
+        val folders = all.filter { File(it, "story.json").exists() }.map { it.name }.toSet()
         require(folders == ids.toSet()) {
             "tools/stories/stories.json and series/ disagree: listed only ${ids - folders}, folders only ${folders - ids.toSet()}"
         }
+        val stories = ids.map { story(File(dir, "series/$it")) }
+        val listed = stories.flatMap { s -> s.getValue("chapters").jsonArray.map { it.jsonObject.text("id") } }
+        require(listed.size == listed.toSet().size) { "a chapter is in two stories: ${listed.groupBy { it }.filter { it.value.size > 1 }.keys}" }
+        val moved = all.filter { it.name !in folders }.flatMap { f ->
+            f.listFiles { c -> c.name.endsWith(".json") }.orEmpty().map { "${f.name}/${it.name.removeSuffix(".json")}" }
+        }
+        require(listed.containsAll(moved)) { "no story lists ${moved - listed.toSet()}: list it by id in a story's chapters, or give its folder a story.json" }
         val path = buildJsonObject {
-            putJsonArray("series") { for (id in ids) add(story(File(dir, "series/$id"))) }
+            putJsonArray("series") { for (s in stories) add(s) }
             putJsonArray("grammar") { for (t in read(File(dir, "grammar.json")).jsonArray) add(topic(t.jsonObject)) }
             // The Fish Audio voices the stories are recorded in, so the app finds each sentence's clip.
             File(dir, "voices.json").takeIf { it.exists() }?.let { put("voices", read(it)) }
@@ -50,7 +59,10 @@ object StorySource {
      * A story: story.json lists its chapters' slugs in reading order, and each
      * is a file of that name. A chapter's id is the story's id and its slug
      * (share-house/trash-day), so chapters can be added or moved anywhere
-     * without changing the ids saved progress uses.
+     * without changing the ids saved progress uses. A chapter moved in from
+     * a story of its own is listed by its id (tokyo-mountains/tokyo-mountains)
+     * and stays in its old folder, which then has no story.json, so it keeps
+     * that id.
      */
     private fun story(folder: File): JsonObject {
         val id = folder.name
@@ -58,17 +70,26 @@ object StorySource {
         val meta = read(File(folder, "story.json")).jsonObject
         val slugs = meta["chapters"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty()
         require(slugs.isNotEmpty()) { "$id: story.json lists no \"chapters\"" }
-        for (slug in slugs) require(slug.matches(SLUG)) { "$id: chapter \"$slug\" should be lowercase words joined by hyphens" }
+        for (slug in slugs) require(slug.split('/').all { it.matches(SLUG) } && slug.count { it == '/' } <= 1) { "$id: chapter \"$slug\" should be lowercase words joined by hyphens" }
         require(slugs.size == slugs.toSet().size) { "$id: a chapter is listed twice: ${slugs.groupBy { it }.filter { it.value.size > 1 }.keys}" }
+        val own = slugs.filter { '/' !in it }
         val files = folder.listFiles { f -> f.name.endsWith(".json") && f.name != "story.json" }.orEmpty().map { it.name.removeSuffix(".json") }.toSet()
-        require(files == slugs.toSet()) { "$id: story.json and the chapter files disagree: listed only ${slugs - files}, files only ${files - slugs.toSet()}" }
+        require(files == own.toSet()) { "$id: story.json and the chapter files disagree: listed only ${own - files}, files only ${files - own.toSet()}" }
+        val series = folder.parentFile
+        for (moved in slugs - own.toSet()) {
+            require(!File(series, "${moved.substringBefore('/')}/story.json").exists()) { "$id: $moved belongs to a story of its own" }
+            require(File(series, "$moved.json").exists()) { "$id: no chapter $moved" }
+        }
         return buildJsonObject {
             put("id", id)
             put("title", meta.text("title"))
             put("blurb", meta.text("blurb"))
             put("after", meta["after"] ?: JsonArray(emptyList()))
             putJsonArray("chapters") {
-                for (slug in slugs) add(chapter("$id/$slug", read(File(folder, "$slug.json")).jsonObject))
+                for (slug in slugs) {
+                    val chapterId = if ('/' in slug) slug else "$id/$slug"
+                    add(chapter(chapterId, read(File(series, "$chapterId.json")).jsonObject))
+                }
             }
             if (meta["side"]?.jsonPrimitive?.boolean == true) put("side", true)
             meta["narrator"]?.let { put("narrator", it) }
