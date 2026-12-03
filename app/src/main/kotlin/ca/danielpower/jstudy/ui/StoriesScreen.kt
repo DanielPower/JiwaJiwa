@@ -1231,9 +1231,9 @@ private fun LessonPage(
 
     // The words at place [p] (a paragraph, or one of the reading's extras), as they'd show in a story.
     @Composable
-    fun Words(p: Int, words: List<ReadingWord>, textSize: Float, modifier: Modifier = Modifier) {
+    fun Words(p: Int, words: List<ReadingWord>, textSize: Float) {
         words.forEachIndexed { i, word ->
-            Box(modifier) {
+            Box(Modifier.flowText(word.surface)) {
                 StoryWord(
                     word = word,
                     next = words.getOrNull(i + 1),
@@ -1255,11 +1255,11 @@ private fun LessonPage(
     // English with its Japanese read as words: run n is extra n.
     @Composable
     fun Rich(pieces: List<LessonPiece>, style: TextStyle, color: Color = Color.Unspecified) {
-        FlowRow(Modifier.fillMaxWidth()) {
+        KinsokuFlow(Modifier.fillMaxWidth()) {
             for (piece in pieces) {
                 val run = (piece as? LessonPiece.Japanese)?.let { reading.extra.getOrNull(it.run) }
                 if (run != null && run.isNotEmpty()) {
-                    Words(reading.paragraphs.size + (piece as LessonPiece.Japanese).run, run, style.fontSize.value + 2, Modifier.align(Alignment.Bottom))
+                    Words(reading.paragraphs.size + (piece as LessonPiece.Japanese).run, run, style.fontSize.value + 2)
                 } else {
                     val text = (piece as? LessonPiece.English)?.text ?: (piece as LessonPiece.Japanese).text
                     // A word at a time, so the line breaks between words as text would.
@@ -1267,8 +1267,8 @@ private fun LessonPage(
                         // A lone kana or ending (る, ～た) gets romaji over it as a word would.
                         val parts = Lessons.split(w.value)
                         if (parts.none { it.first }) {
-                            Text(w.value, style = style, color = color, modifier = Modifier.align(Alignment.Bottom))
-                        } else Row(Modifier.align(Alignment.Bottom), verticalAlignment = Alignment.Bottom) {
+                            Text(w.value, style = style, color = color, modifier = Modifier.flowText(w.value))
+                        } else Row(Modifier.flowText(w.value), verticalAlignment = Alignment.Bottom) {
                             for ((japanese, part) in parts) {
                                 if (japanese) WrittenJapanese(part, reading.unreadKana, (style.fontSize.value + 2).sp, family, color = color)
                                 else Text(part, style = style, color = color)
@@ -1299,7 +1299,7 @@ private fun LessonPage(
                 is LessonBlock.Summary -> Rich(block.pieces, body)
                 is LessonBlock.Note -> Rich(block.pieces, body)
                 is LessonBlock.Line -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FlowRow(
+                    KinsokuFlow(
                         Modifier
                             .fillMaxWidth()
                             .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
@@ -1314,7 +1314,7 @@ private fun LessonPage(
                 }
                 is LessonBlock.Forms -> FormsTable(block) { cell, textSize ->
                     val run = reading.extra.getOrNull(cell.run)
-                    FlowRow {
+                    KinsokuFlow {
                         if (run.isNullOrEmpty()) WrittenJapanese(cell.text, reading.unreadKana, textSize.sp, family)
                         else Words(reading.paragraphs.size + cell.run, run, textSize)
                     }
@@ -1336,12 +1336,12 @@ private fun LessonPage(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.Top) {
                         Column(Modifier.weight(1f)) {
-                            FlowRow {
+                            KinsokuFlow {
                                 val lineSize = STORY_LINE_SIZE
                                 line.speaker?.let {
-                                    Text(it, fontFamily = family, fontSize = (lineSize * NAME_RATIO).sp, color = nameColor, modifier = Modifier.align(Alignment.Bottom).padding(end = (lineSize * NAME_GAP).dp))
+                                    Text(it, fontFamily = family, fontSize = (lineSize * NAME_RATIO).sp, color = nameColor, modifier = Modifier.padding(end = (lineSize * NAME_GAP).dp))
                                 }
-                                Words(reading.storyLineAt(n), line.words, lineSize, Modifier.align(Alignment.Bottom))
+                                Words(reading.storyLineAt(n), line.words, lineSize)
                             }
                             Text(line.chapter, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
