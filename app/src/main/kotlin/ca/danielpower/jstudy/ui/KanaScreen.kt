@@ -452,6 +452,15 @@ fun KanaChartView(chart: KanaChart, onSay: (String) -> Unit, modifier: Modifier 
             val name = if (script == Script.HIRAGANA) "Hiragana" else "Katakana"
             SectionLabel("$name · ${KanaCounts.progress(learning.count { state.stage(it) == KanaStage.LEARNING }, learning.count { state.stage(it) == KanaStage.CLEAR })}")
         }
+        // Above the grid, where it's seen without scrolling: the tints mean nothing without it.
+        if (legend) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(bottom = 2.dp)) {
+                LegendItem(MaterialTheme.colorScheme.primary, "new today")
+                LegendItem(MaterialTheme.colorScheme.tertiary, "learning")
+                LegendItem(MaterialTheme.colorScheme.onSurface, "clear")
+                LegendItem(MaterialTheme.colorScheme.onSurfaceVariant, "not started")
+            }
+        }
         ChartGrid(BASIC_ROWS.map { row -> row.map { it?.let(::spell) } }, chart, onSay)
         SectionLabel("Voiced ゛ ゜", Modifier.padding(top = 6.dp))
         ChartGrid(VOICED_ROWS.map { row -> row.map(::spell) }, chart, onSay)
@@ -464,14 +473,6 @@ fun KanaChartView(chart: KanaChart, onSay: (String) -> Unit, modifier: Modifier 
         if (others.isNotEmpty()) {
             SectionLabel(if (script == Script.KATAKANA) "Marks and borrowed sounds" else "Marks", Modifier.padding(top = 6.dp))
             ChartGrid(others.map { it.text }.chunked(5), chart, onSay)
-        }
-        if (legend) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(top = 4.dp)) {
-                LegendItem(MaterialTheme.colorScheme.primary, "new today")
-                LegendItem(MaterialTheme.colorScheme.tertiary, "learning")
-                LegendItem(MaterialTheme.colorScheme.onSurface, "clear")
-                LegendItem(MaterialTheme.colorScheme.onSurfaceVariant, "not started")
-            }
         }
     }
 }

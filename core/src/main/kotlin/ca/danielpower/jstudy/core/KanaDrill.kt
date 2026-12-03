@@ -108,8 +108,11 @@ data class KanaCounts(
          */
         fun progress(learning: Int, clear: Int): String = "$learning learning · $clear clear"
 
-        /** Clear takes a quick, right answer on 3 days, so "0 clear" after a good first sitting isn't a failure. */
-        const val CLEAR_HINT = "A kana is clear after about 3 days of quick, right answers."
+        /**
+         * Clear takes a quick, right answer on [KanaRules.CLEAR_DAYS] days after the one a kana
+         * was met, so "0 clear" after a good first sitting isn't a failure.
+         */
+        const val CLEAR_HINT = "A kana turns clear once you've answered it quickly and right on 3 more days."
     }
 }
 

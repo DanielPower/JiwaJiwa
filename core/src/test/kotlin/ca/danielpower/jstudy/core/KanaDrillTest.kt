@@ -267,6 +267,8 @@ class KanaDrillTest {
         val after = KanaState(KanaKnown.NONE, set.associate { it to KanaProgress(it, KanaStage.LEARNING, introducedDay = day) })
         val counts = after.counts(day, noon)
         assertEquals("5 learning · 0 clear", KanaCounts.progress(counts.learning, counts.clear))
+        // The hint explains the rule, so it has to say the same number of days.
+        assertTrue("on ${KanaRules.CLEAR_DAYS} more days" in KanaCounts.CLEAR_HINT)
     }
 
     @Test
