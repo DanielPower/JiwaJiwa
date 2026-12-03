@@ -14,6 +14,31 @@ class HomeTest {
     // ------------------------------------------------------------ suggestion
 
     @Test
+    fun `back after days away, the overdue reviews come first with a welcome back`() {
+        assertEquals(
+            NextUp.Review(18, backlog = true, orRead = ch5, welcomeBack = true),
+            Suggest.next(pace(reviewsDue = 18), 18, ch5, side, anyRead = true, daysAway = 7),
+        )
+    }
+
+    @Test
+    fun `missing only one day keeps the chapter first`() {
+        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 18), Suggest.next(pace(reviewsDue = 18), 18, ch5, side, anyRead = true, daysAway = 2))
+    }
+
+    @Test
+    fun `back after days away with nothing due, the chapter comes first`() {
+        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 0), Suggest.next(pace(), 0, ch5, side, anyRead = true, daysAway = 7))
+    }
+
+    @Test
+    fun `days away counts from the last study day, and is 0 once you study today or never have`() {
+        assertEquals(7, Suggest.daysAway(setOf(90L, 93L), 100))
+        assertEquals(0, Suggest.daysAway(setOf(93L, 100L), 100))
+        assertEquals(0, Suggest.daysAway(emptySet(), 100))
+    }
+
+    @Test
     fun `the next chapter comes first, with due reviews as the other option`() {
         assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 14), Suggest.next(pace(reviewsDue = 14), 14, ch5, side, anyRead = true))
     }
@@ -165,5 +190,12 @@ class HomeTest {
     @Test
     fun aWideMoreChipCanPushOutSeveral() {
         assertEquals(2, Recent.fitting(List(6) { 30f }, maxWidth = 100f, gap = 5f, lines = 1) { 30f })
+    }
+
+    @Test
+    fun `recent shows the week up to the last day you learned something, even after a break`() {
+        assertEquals(94L, Recent.from(listOf(90L, 100L), today = 100, days = 7))
+        assertEquals(86L, Recent.from(listOf(80L, 92L), today = 100, days = 7))
+        assertEquals(94L, Recent.from(emptyList(), today = 100, days = 7))
     }
 }
