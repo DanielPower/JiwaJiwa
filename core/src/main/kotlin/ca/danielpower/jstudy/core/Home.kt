@@ -38,8 +38,11 @@ enum class ReadKind {
 
 /** What Home suggests for this session. */
 sealed interface NextUp<out T> {
-    /** Review [due] cards; [orRead] is a chapter to read instead, if there is one. */
-    data class Review<T>(val due: Int, val backlog: Boolean, val orRead: Candidate<T>?) : NextUp<T>
+    /**
+     * Review [due] cards; [orRead] is a chapter to read instead, if there is one.
+     * [backlog] when reviews come first; [welcomeBack] when that's because you've been away.
+     */
+    data class Review<T>(val due: Int, val backlog: Boolean, val orRead: Candidate<T>?, val welcomeBack: Boolean = false) : NextUp<T>
 
     /** Read [chapter]; [orReview] is how many reviews could be done instead. */
     data class Read<T>(val chapter: Candidate<T>, val kind: ReadKind, val orReview: Int) : NextUp<T>
@@ -57,15 +60,28 @@ object Suggest {
      * on ([current]), unless it would take you past today's new-word limit:
      * then a chapter with nothing new ([side]), then reviews, then nothing.
      * [due] is what a review session would show now; [anyRead] is whether
-     * any chapter has been read, for the very first suggestion.
+     * any chapter has been read, for the very first suggestion. Back after
+     * [AWAY_DAYS] or more ([daysAway]), reviews come first too: what's slipping
+     * before anything new, as kana checks do.
      */
-    fun <T> next(pace: Pace, due: Int, current: Candidate<T>?, side: Candidate<T>?, anyRead: Boolean): NextUp<T> {
+    fun <T> next(pace: Pace, due: Int, current: Candidate<T>?, side: Candidate<T>?, anyRead: Boolean, daysAway: Int = 0): NextUp<T> {
         val fits = current?.takeIf { !pace.over(it.newWords) }
-        if (pace.backlog && due > 0) return NextUp.Review(due, backlog = true, orRead = fits ?: side)
+        val back = daysAway >= AWAY_DAYS
+        if ((pace.backlog || back) && due > 0) return NextUp.Review(due, backlog = true, orRead = fits ?: side, welcomeBack = back)
         if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due)
         if (side != null) return NextUp.Read(side, ReadKind.SIDE, due)
         if (due > 0) return NextUp.Review(due, backlog = false, orRead = null)
         return if (current == null) NextUp.AllRead else NextUp.Done(current)
+    }
+
+    /** Days since the last study day ([active]) before [today], from which on a return leads with reviews: two days missed. */
+    const val AWAY_DAYS = 3
+
+    /** Days since the last of [active] before [today]; 0 once you've studied today, or if you never have. */
+    fun daysAway(active: Set<Long>, today: Long): Int {
+        if (today in active) return 0
+        val last = active.filter { it < today }.maxOrNull() ?: return 0
+        return (today - last).toInt()
     }
 
     /** [chapter], if you opened it and left before finishing: its new words join reviews only once it's finished. */
@@ -145,6 +161,14 @@ object WordHistory {
 // ------------------------------------------------------------ recent
 
 object Recent {
+    /**
+     * The first day of Home's recent window: the [days] up to the last day
+     * anything was learned ([learned]), so coming back after a break still
+     * shows the last words you met rather than nothing.
+     */
+    fun from(learned: List<Long>, today: Long, days: Int): Long =
+        minOf(learned.maxOrNull() ?: today, today) - days + 1
+
     /**
      * Home's recent words and grammar, newest day first, at most [shown] in
      * all, and how many words were left out. Every grammar topic stays, since

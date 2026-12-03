@@ -320,9 +320,9 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
         }
         is NextUp.Review -> if (next.backlog) {
             NextContent(
-                "Reviews waiting",
+                if (next.welcomeBack) "Welcome back" else "Reviews waiting",
                 verdigris,
-                "Catch up on reviews",
+                if (next.welcomeBack) "Start with your reviews" else "Catch up on reviews",
                 if (d.reviewsLater > 0) "${next.due} today · ${d.reviewsLater} more after that" else "${next.due} due today",
                 vm::startReview,
                 next.orRead?.let { "keep reading ${shortName(it.item)}" },
@@ -672,7 +672,7 @@ private fun niceCeiling(n: Int): Int {
 
 // ------------------------------------------------------------------ recent
 
-/** The week's new words (vermilion, as new words are everywhere) and grammar (indigo) together. */
+/** The last week's new words (vermilion, as new words are everywhere) and grammar (indigo) together. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RecentSection(d: Dashboard, vm: AppViewModel) {
@@ -689,7 +689,7 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
         }
         if (d.recent.isEmpty()) {
             Text(
-                "Nothing new this week. Words and grammar you meet in stories show up here.",
+                "Nothing new yet. Words and grammar you meet in stories show up here.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

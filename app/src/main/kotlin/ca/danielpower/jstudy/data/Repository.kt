@@ -107,7 +107,7 @@ data class Dashboard(
     val streak: Int,
     /** Words seen, known and mastered at the end of each day, up to today. */
     val words: List<WordDay>,
-    /** Words started and grammar learned in the last week, newest first ([Recent.pick]). */
+    /** Words started and grammar learned in the week up to the last day anything was ([Recent.from]), newest first ([Recent.pick]). */
     val recent: List<RecentItem>,
     /** Reviews due past today's review limit, which wait for the days after. */
     val reviewsLater: Int = 0,
@@ -1503,20 +1503,18 @@ class Repository private constructor(context: Context) {
         val firsts = listOfNotNull(firstDays.values.filterNotNull().minOrNull(), active.minOrNull())
         val from = minOf(firsts.minOrNull() ?: today, today - MIN_GRAPH_DAYS + 1)
         val words = WordHistory.days(firstDays, started.associate { it.wordId to it.mastery }, store.masteryChanges(), from, today)
-        val since = today - RECENT_DAYS
         // Imported and level-filled words count in the graph, but aren't the week's new words.
-        val recentWords = started
-            .filter { it.source.recent && it.introducedDay != null && it.introducedDay > since }
-            .sortedByDescending { it.introducedDay }
-        val entries = dictionary.words(recentWords.map { it.wordId })
-        val newWords = recentWords.mapNotNull { w -> entries[w.wordId]?.let { RecentItem.NewWord(it) to w.introducedDay!! } }
+        val ownWords = started.filter { it.source.recent && it.introducedDay != null }
         val rows = grammarRows()
         val learned = grammarDays()
-        val newGrammar = rows.mapNotNull { row ->
-            learned[row.topic.id]?.takeIf { row.seen && it > since }?.let { RecentItem.NewGrammar(row.topic, row.pageId) to it }
-        }
+        val seenTopics = rows.mapNotNull { row -> learned[row.topic.id]?.takeIf { row.seen }?.let { row to it } }
+        val recentFrom = Recent.from(ownWords.map { it.introducedDay!! } + seenTopics.map { it.second }, today, RECENT_DAYS)
+        val recentWords = ownWords.filter { it.introducedDay!! >= recentFrom }.sortedByDescending { it.introducedDay }
+        val entries = dictionary.words(recentWords.map { it.wordId })
+        val newWords = recentWords.mapNotNull { w -> entries[w.wordId]?.let { RecentItem.NewWord(it) to w.introducedDay!! } }
+        val newGrammar = seenTopics.filter { it.second >= recentFrom }.map { (row, day) -> RecentItem.NewGrammar(row.topic, row.pageId) to day }
         val recent = Recent.pick<RecentItem>(newWords, newGrammar, Int.MAX_VALUE).first
-        val next = nextUp(now)
+        val next = nextUp(now, Suggest.daysAway(active, today))
         val settings = settings()
         return Dashboard(
             today = today,
@@ -1551,7 +1549,7 @@ class Repository private constructor(context: Context) {
         (store.studyDays() + store.storyReadTimes().map(clock::dayOf) + store.kanaDays()).toSet()
 
     /** What Home suggests: see [Suggest.next]. */
-    private fun nextUp(now: Long): NextUp<ChapterEntry> {
+    private fun nextUp(now: Long, daysAway: Int): NextUp<ChapterEntry> {
         val path = storyPath()
         val chapters = path.flatMap { it.chapters }
         val place = readerPlace()
@@ -1571,6 +1569,7 @@ class Repository private constructor(context: Context) {
             current = current?.let { candidate(it, place) },
             side = side?.let { candidate(it, place) },
             anyRead = chapters.any { it.read },
+            daysAway = daysAway,
         )
     }
 
