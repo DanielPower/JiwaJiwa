@@ -88,6 +88,8 @@ data class Summary(
     val kanaLearned: Int = 0,
     /** Whether the last of them came clear today. */
     val kanaClearToday: Boolean = false,
+    /** Before any word is started, a chapter you opened and left before finishing: reviews start when you do. */
+    val unfinished: ChapterEntry? = null,
 ) {
     val anythingDue get() = newCards + learning + reviews > 0
 }
@@ -1509,6 +1511,7 @@ class Repository private constructor(context: Context) {
             teachesGrammar = entry.newTopic != null,
             resumePage = place?.takeIf { it.storyId == entry.story.id }?.page ?: 0,
             pages = place?.takeIf { it.storyId == entry.story.id }?.pages ?: 0,
+            opened = place?.storyId == entry.story.id,
         )
         val pace = pace(now)
         return Suggest.next(
@@ -1606,6 +1609,7 @@ class Repository private constructor(context: Context) {
         val queue = queue(settings, clock, now)
         val kana = kanaState()
         val active = activeDays(clock)
+        val started = store.count("SELECT COUNT(*) FROM card WHERE state != ?", CardState.NEW.value) > 0
         return Summary(
             newCards = queue.newCards,
             learning = queue.learning,
@@ -1619,10 +1623,11 @@ class Repository private constructor(context: Context) {
             answersPerDay = store.answersPerDay(today - 370),
             readDays = store.storyReadTimes().map(clock::dayOf).toSet(),
             comingUp = forecast(clock, today, 8).drop(1),
-            started = store.count("SELECT COUNT(*) FROM card WHERE state != ?", CardState.NEW.value) > 0,
+            started = started,
             kana = kanaCounts(now, kana),
             kanaLearned = if (kana.done) kana.toLearn.size else 0,
             kanaClearToday = kana.done && store.getValue("kana_clear_day")?.toLongOrNull() == today,
+            unfinished = if (started) null else readerPlace()?.let { store.story(it.storyId) }?.takeIf { it.readAt == null }?.let(::chapterEntry),
         )
     }
 

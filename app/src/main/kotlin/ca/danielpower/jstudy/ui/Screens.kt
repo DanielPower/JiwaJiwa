@@ -163,7 +163,8 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
             if (beforeFirst) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "Reviews start after your first story",
+                        summary.unfinished?.let { "Finish ${shortName(it)} to start reviewing its words" }
+                            ?: "Reviews start after your first story",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
@@ -237,8 +238,12 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
                 }
             }
         } else if (beforeFirst) {
-            PrimaryButton(onClick = vm::openStories, modifier = Modifier.fillMaxWidth().height(58.dp)) {
-                Text("Read your first story", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            val unfinished = summary.unfinished
+            PrimaryButton(
+                onClick = { if (unfinished != null) vm.openStory(unfinished.story.id) else vm.openStories() },
+                modifier = Modifier.fillMaxWidth().height(58.dp),
+            ) {
+                Text(unfinished?.let { "Finish ${shortName(it)}" } ?: "Read your first story", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         } else if (due > 0) {
             PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().height(58.dp)) {
