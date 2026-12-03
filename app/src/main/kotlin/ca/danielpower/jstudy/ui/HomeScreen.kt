@@ -255,6 +255,17 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
     }
 }
 
+/**
+ * The Continue card's tag: the page you left on, out of the chapter's [pages]
+ * of text when known. A chapter of one page has no page to give, since
+ * "page 1 of 1" reads as not started yet.
+ */
+internal fun continueTag(resumePage: Int, pages: Int): String = when {
+    pages == 1 -> "Continue"
+    pages > 1 -> "Continue · page ${resumePage + 1} of $pages"
+    else -> "Continue · page ${resumePage + 1}"
+}
+
 @Composable
 private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewModel): NextContent {
     // The tag takes the colour of what comes next: reading vermilion, a grammar
@@ -272,7 +283,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             when (next.kind) {
                 ReadKind.START -> NextContent("Start here", colors.primary, chapterName(e), seriesLine(e, c), open, reviewAlt(next.orReview), vm::startReview)
                 ReadKind.CONTINUE -> NextContent(
-                    "Continue · page ${c.resumePage + 1}" + if (c.pages > 0) " of ${c.pages}" else "",
+                    continueTag(c.resumePage, c.pages),
                     colors.primary,
                     "Finish ${chapterName(e)}",
                     // Its words only join reviews once the 読了 stamp is in, so say so rather than leave it to be found out.
@@ -284,7 +295,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     open,
                     reviewAlt(next.orReview),
                     vm::startReview,
-                    progress = if (c.pages > 0) (c.resumePage + 1f) / c.pages else null,
+                    progress = if (c.pages > 1) (c.resumePage + 1f) / c.pages else null,
                 )
                 ReadKind.LESSON -> NextContent(
                     "Next · grammar lesson",
