@@ -1,6 +1,7 @@
 {
   "title": "The credits",
   "plot": "The game is out; the whole house plays it through the night, and at the end, there's Kenta's name.",
+  "senses": {"すごい": 2},
   "paragraphs": [
     [["夏の夜だ。", "A summer night."], ["新しいゲームが出た。", "The new game is out."]],
     [["ケンタの部屋に、みんながいる。", "Everyone's in Kenta's room."]],

@@ -81,6 +81,24 @@ class StoryCheck(private val tools: StoryTools) {
                 else if (read(emptyMap()) == pinned) problem(s.id, "readings: $text is already read $reading")
             }
         }
+        // An entry pin names a word in its chapter and an entry written that way and read as the word is,
+        // other than the one the reader already picks, and each spelling is pinned one way.
+        for (pin in tools.entryPins) {
+            val spellings = lexicon.spellings(pin.id)
+            val readings = tools.text.getValue(pin.page).flatten().filter { it.kind == WordKind.WORD && it.wordId == pin.id && (it.surface == pin.text || it.lemma == pin.text) }.map { it.reading }.toSet()
+            when {
+                pin.found.isEmpty() -> problem(pin.page, "entries: no word written ${pin.text}")
+                spellings.isEmpty() -> problem(pin.page, "entries: the dictionary has no entry ${pin.id}")
+                spellings.none { it.first == pin.text } -> problem(pin.page, "entries: ${lexicon.describe(pin.id)} isn't written ${pin.text}")
+                readings.any { r -> spellings.none { it.second && Kana.toHiragana(it.first) == Kana.toHiragana(r) } } ->
+                    problem(pin.page, "entries: ${lexicon.describe(pin.id)} isn't read ${readings.joinToString(" or ")}")
+                pin.found == setOf(pin.id) -> problem(pin.page, "entries: ${pin.text} is already ${lexicon.describe(pin.id)}")
+            }
+        }
+        for ((text, pins) in tools.entryPins.groupBy { it.text }) {
+            if (pins.map { it.id }.distinct().size > 1)
+                problem(null, "entries: $text is pinned to different entries: " + pins.joinToString { "${it.id} in ${it.page}" })
+        }
         // A sense pin names one word in its chapter and a sense it has, and each word is pinned one way.
         for (pin in tools.sensePins) {
             val id = pin.words.singleOrNull()
@@ -152,7 +170,7 @@ class StoryCheck(private val tools: StoryTools) {
                 if (c.plot.isBlank()) problem(id, "no plot line")
                 // The topic's example, shown before reading, uses only words you have by then.
                 catalog.topic(c.topic)?.example?.let { (jp, _) ->
-                    val unknown = StoryPath.words(reader.read(jp, emptyMap(), c.story.names)).filter { it.wordId !in step.words }
+                    val unknown = StoryPath.words(tools.pinEntries(reader.read(jp, emptyMap(), c.story.names))).filter { it.wordId !in step.words }
                     if (unknown.isNotEmpty()) problem(id, "${c.topic} example has new words ${unknown.map { it.lemma }}")
                 }
             }

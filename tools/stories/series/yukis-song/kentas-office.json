@@ -1,6 +1,7 @@
 {
   "title": "Kenta's office",
   "plot": "Kenta is too shy to hand out flyers at work until Tanaka-san asks about them; she knows the live house, used to play drums, and hands them out for him at lunch.",
+  "senses": {"どうぞ": 3},
   "paragraphs": [
     [["朝の会社。", "Morning at the office."]],
     [["俺の机の上に、チラシがある。", "There's a stack of flyers on my desk."], ["ユキのライブのチラシだ。", "Flyers for Yuki's show."]],

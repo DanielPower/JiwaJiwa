@@ -1,6 +1,7 @@
 {
   "title": "Next Year",
   "plot": "Behind Sora is Alex, back from Canada with his bag still in his hand; Sora's secret is out, and Yuki sings 'Next Year' to the person it was written for.",
+  "senses": {"嘘": 4, "まあ": 4},
   "paragraphs": [
     [["もう一人。", "One more."]],
     [["大きい荷物を、持っている。", "Carrying a big bag."], ["冬なのに、汗がすごい。", "Dripping with sweat, in winter."]],

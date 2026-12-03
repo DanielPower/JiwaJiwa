@@ -72,6 +72,13 @@ class StorySourceTest {
     }
 
     @Test
+    fun `a chapter's pinned entries reach the app`() {
+        val chapter = """{"title": "T", "plot": "P", "entries": {"ベース": 2845313}, "paragraphs": [[["ベースだ。", "It's a bass."]]]}"""
+        val story = StoryPath.parse(StorySource.pathJson(root(listOf("a"), chapter = chapter))).chapters.single().second.story
+        assertEquals(mapOf("ベース" to 2845313L), story.entries)
+    }
+
+    @Test
     fun `sense pins read back as written`() {
         val senses = mapOf(1310460L to 1, 1586265L to 1)
         assertEquals(senses, StorySenses.parse(StorySenses.write(senses)))

@@ -83,6 +83,10 @@ class JdbcLexicon(private val conn: Connection) : Lexicon {
     fun entry(id: Long): Entry? =
         query("SELECT kana, jlpt FROM word WHERE id = ?", id.toString()) { Entry(getString(1), getInt(2)) }.firstOrNull()
 
+    /** An entry's spellings, kanji and kana, each with whether it's kana; empty for no such entry. */
+    fun spellings(id: Long): List<Pair<String, Boolean>> =
+        query("SELECT text, is_kana FROM form WHERE word_id = ? ORDER BY ord", id.toString()) { getString(1) to (getInt(2) == 1) }
+
     /** How many senses an entry has. */
     fun senseCount(id: Long): Int =
         query("SELECT COUNT(*) FROM sense WHERE word_id = ?", id.toString()) { getInt(1) }.first()
@@ -144,10 +148,34 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     val pathJson = StorySource.pathJson(root)
     val catalog = StoryPath.parse(pathJson)
 
-    /** Every chapter and grammar page, read: what the app shows (stories/read), by id. */
-    val text: Map<String, List<List<ReadingWord>>> by lazy {
+    /** Every chapter and grammar page as the reader reads it, before the chapters' entry pins. */
+    private val unpinned: Map<String, List<List<ReadingWord>>> by lazy {
         (catalog.chapters.map { it.second.story } + catalog.grammar.map { it.page }).associate { it.id to reader.read(it.body, it.readings, it.names) }
     }
+
+    /** A chapter's pin of the dictionary entry for a word: [found] are the entries the reader picks for [text] there, unpinned. */
+    data class EntryPin(val page: String, val text: String, val id: Long, val found: Set<Long>)
+
+    /** Every chapter's entry pins. StoryCheck says what's wrong with them. */
+    val entryPins: List<EntryPin> by lazy {
+        catalog.chapters.flatMap { (_, c) ->
+            val words = unpinned.getValue(c.story.id).flatten()
+            c.story.entries.map { (written, id) -> EntryPin(c.story.id, written, id, words.filter { pinnable(it, written) }.mapNotNull { it.wordId }.toSet()) }
+        }
+    }
+
+    // A pin holds for its spelling in every story, so a word reads the same wherever it's met.
+    private val entries: Map<String, Long> by lazy { entryPins.associate { it.text to it.id } }
+
+    private fun pinnable(w: ReadingWord, written: String) = w.kind == WordKind.WORD && (w.surface == written || w.lemma == written)
+
+    /** [paragraphs] with each word a chapter pins an entry for matched to that entry. */
+    fun pinEntries(paragraphs: List<List<ReadingWord>>): List<List<ReadingWord>> =
+        if (entries.isEmpty()) paragraphs
+        else paragraphs.map { p -> p.map { w -> entries.entries.firstOrNull { pinnable(w, it.key) }?.let { w.copy(wordId = it.value) } ?: w } }
+
+    /** Every chapter and grammar page, read: what the app shows (stories/read), by id. */
+    val text: Map<String, List<List<ReadingWord>>> by lazy { unpinned.mapValues { pinEntries(it.value) } }
 
     /**
      * The Japanese in each grammar page's summary, notes and forms table, read
@@ -155,9 +183,9 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
      * id; and in each chapter's notes ([Lessons.noteRuns]), for their furigana.
      */
     val runs: Map<String, List<List<ReadingWord>>> by lazy {
-        catalog.grammar.associate { t -> Lessons.runsId(t) to Lessons.runs(t).map { reader.read(it, emptyMap(), t.page.names).flatten() } } +
+        catalog.grammar.associate { t -> Lessons.runsId(t) to Lessons.runs(t).map { pinEntries(reader.read(it, emptyMap(), t.page.names)).flatten() } } +
             catalog.chapters.map { it.second.story }.filter { it.notes.isNotEmpty() }.associate { s ->
-                Lessons.notesId(s) to Lessons.noteRuns(s).map { reader.read(it, s.readings, s.names).flatten() }
+                Lessons.notesId(s) to Lessons.noteRuns(s).map { pinEntries(reader.read(it, s.readings, s.names)).flatten() }
             }
     }
 

@@ -1,6 +1,7 @@
 {
   "title": "Every night",
   "plot": "Sora hears Yuki singing through the wall late every night, her voice getting rougher; she won't rest, and when Sora messages Alex, Alex asks him to look after her, for now.",
+  "senses": {"遅い": 2},
   "paragraphs": [
     [["夜、遅い時間。", "Late at night."]],
     [["隣の部屋から、ユキさんの声が聞こえる。", "I can hear Yuki's voice from the room next door."], ["ボン、ボン。", "Boom, boom."], ["ベースの音も。", "Her bass, too."]],

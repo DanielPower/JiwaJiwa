@@ -120,6 +120,7 @@ object StorySource {
             if (notes.isNotEmpty()) put("notes", notes)
             c["readings"]?.let { put("readings", it) }
             c["senses"]?.let { put("senses", it) }
+            c["entries"]?.let { put("entries", it) }
             c["topic"]?.let { put("topic", it) }
             c["meets"]?.let { put("meets", it) }
         }

@@ -2,6 +2,7 @@
   "title": "Rin's song",
   "plot": "On a rainy day Rin looks angry and won't talk, until she plays the band a new song she's written; it has no words yet, and she wants Yuki's.",
   "topic": "mitai",
+  "senses": {"言葉": 4},
   "paragraphs": [
     [["今日のスタジオは、静かだ。", "The studio is quiet today."], ["リンが、全然話さない。", "Rin isn't talking at all."]],
     [["リンは、いつも静かだ。", "Rin is always quiet."], ["でも、今日は、ちょっと違う。", "But today's a bit different."]],

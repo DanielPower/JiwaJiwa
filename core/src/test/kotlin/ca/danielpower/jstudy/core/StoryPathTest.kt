@@ -159,5 +159,43 @@ class StoryPathTest {
         }
     }
 
+    /**
+     * An entry pin is checked against the real dictionary: it names a word in
+     * its chapter and an entry written that way, other than the reader's own
+     * pick, and a spelling is pinned one way. It holds in every chapter.
+     */
+    @Test
+    fun `an entry pin must name a word in its chapter and an entry written that way, the same everywhere`() {
+        val db = StoryTools.dictionary(File(".."))
+        assumeTrue(db.exists(), "dictionary not built")
+        val root = Files.createTempDirectory("stories").toFile()
+        val dir = File(root, "tools/stories/series/trip").apply { mkdirs() }
+        File(root, "tools/stories/stories.json").writeText("""["trip"]""")
+        File(root, "tools/stories/grammar.json").writeText("[]")
+        File(dir, "story.json").writeText("""{"title": "Trip", "blurb": "B", "chapters": ["a", "b", "c", "d", "e"]}""")
+        fun chapter(slug: String, entries: String) =
+            File(dir, "$slug.json").writeText("""{"title": "T", "plot": "P", "entries": {$entries}, "paragraphs": [[["ユキのベースだ。", "It's Yuki's bass."]]]}""")
+        chapter("a", "\"ベース\": 2845313")
+        chapter("b", "\"ベース\": 1310460, \"猫\": 2845313")
+        chapter("c", "\"ベース\": 1119210")
+        chapter("d", "")
+        chapter("e", "\"ベース\": 99999999")
+        StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
+            val problems = StoryCheck(tools).problems.map { it.toString() }.filter { "entries:" in it }
+            assertEquals(
+                listOf(
+                    "trip/b: entries: ${tools.lexicon.describe(1310460)} isn't written ベース",
+                    "trip/b: entries: no word written 猫",
+                    "trip/c: entries: ベース is already ${tools.lexicon.describe(1119210)}",
+                    "trip/e: entries: the dictionary has no entry 99999999",
+                    "entries: ベース is pinned to different entries: 2845313 in trip/a, 1310460 in trip/b, 1119210 in trip/c, 99999999 in trip/e",
+                ),
+                problems,
+            )
+            // Unpinned chapter d still reads ベース as the pinned entry: a pin holds for its spelling everywhere.
+            assertTrue(tools.text.getValue("trip/d").flatten().any { it.surface == "ベース" && it.wordId != 1119210L })
+        }
+    }
+
     private val bundled = StorySource.pathJson(File(".."))
 }
