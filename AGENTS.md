@@ -147,7 +147,8 @@ version 9 deleted the old kana cards):
   `KanaLessons.kt`): the vowels and the chart as a grid, ゛, ゜, small
   ゃ ゅ ょ, small っ, katakana, ー and ッ, borrowed sounds. It shows until
   one of its set's kana has been practised (`KanaState.nextLesson`), so
-  nothing is stored for it. A set's intro opens with its row's rule,
+  nothing is stored for it. The vowels' lesson is set 1's intro too: each
+  vowel's row has its example word, and it goes straight to practice. A set's intro opens with its row's rule,
   worked out from the chart (`KanaCourse.introLine`: "The s row: s + each
   vowel, except し, said shi."), and ends with the worst lookalikes, each
   told apart on the later kana's set whatever row the other is in
