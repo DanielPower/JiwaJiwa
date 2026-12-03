@@ -2,6 +2,7 @@ package ca.danielpower.jstudy.ui
 
 import android.app.Application
 import android.content.Context
+import android.media.AudioManager
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -388,6 +389,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var reviewFrom: Screen.StoryReader? = null
     // Kana practice: the sitting, whether word cards follow it, and the tab it was started from.
     private var kanaSession: KanaSession? = null
+    /** "Can't listen now" was tapped this sitting: no more questions by sound until it ends. */
+    private var kanaNoSound = false
     private var kanaThenCards = false
     private var kanaFromReviewTab = false
     // How far the sitting's progress line has got: it never goes back when a miss adds a question.
@@ -722,6 +725,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (!more) kanaFromReviewTab = _screen.value is Screen.ReviewTab
         kanaThenCards = thenCards
         kanaProgressShown = 0f
+        kanaNoSound = false
         // Until the phone's speech engine says, assume it has a Japanese voice; it's started here, for the sounds.
         val phone = voiceEngine?.state?.value
         repo.hasJapaneseVoice = phone == null || !phone.ready || !phone.missing
@@ -754,11 +758,25 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun askKana() {
         val s = kanaSession ?: return showHome()
-        val q = s.next() ?: return kanaDone()
+        val q = s.next(canHear()) ?: return kanaDone()
         val fresh = s.newSet.any { it.text == q.unit.text }
         _screen.value = Screen.Kana(KanaStep.Ask(q, now(), fresh), s.newRemaining, s.checkRemaining, kanaProgress(s))
         // Asked by sound, the sound plays as the question opens.
         if (q.listen) sayKana(q.unit.text)
+    }
+
+    /** Whether a kana can be asked by sound: not with the media volume at 0, or after "Can't listen now". */
+    private fun canHear(): Boolean {
+        val audio = getApplication<Application>().getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        return !kanaNoSound && audio.getStreamVolume(AudioManager.STREAM_MUSIC) > 0
+    }
+
+    /** "Can't listen now": the open sound question becomes the same kana by sight, with no miss, and the rest of the sitting too. */
+    fun cantListen() = launchIo {
+        val ask = (_screen.value as? Screen.Kana)?.step as? KanaStep.Ask ?: return@launchIo
+        if (ask.result != null || !ask.question.listen) return@launchIo
+        kanaNoSound = true
+        askKana()
     }
 
     private fun kanaProgress(s: KanaSession): Float {

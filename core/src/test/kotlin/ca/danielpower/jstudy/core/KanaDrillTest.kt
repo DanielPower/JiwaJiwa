@@ -360,6 +360,32 @@ class KanaDrillTest {
     }
 
     @Test
+    fun `a kana is never asked by sound when it can't be heard`() {
+        val text = "あ"
+        val p = KanaProgress(text, KanaStage.CLEAR, introducedDay = day - 17, passDays = 3, lastDay = day - 7, checkDue = day, checks = 2)
+        val state = KanaState(KanaKnown.NONE, mapOf(text to p))
+        // With sound, a due kana is asked by sound now and then; without, never.
+        assertTrue((0 until 200).any { KanaSession(state, day, noon, emptyList(), random = Random(it)).next()!!.listen })
+        assertTrue((0 until 200).none { KanaSession(state, day, noon, emptyList(), random = Random(it)).next(canHear = false)!!.listen })
+    }
+
+    @Test
+    fun `can't listen now asks the same kana by sight without counting a miss`() {
+        val text = "あ"
+        val p = KanaProgress(text, KanaStage.CLEAR, introducedDay = day - 17, passDays = 3, lastDay = day - 7, checkDue = day, checks = 2)
+        val state = KanaState(KanaKnown.NONE, mapOf(text to p))
+        val s = (0 until 200).map { KanaSession(state, day, noon, emptyList(), random = Random(it)) }.first { it.next()!!.listen }
+        val q = s.next(canHear = false)!!
+        assertFalse(q.listen)
+        assertEquals(text, q.unit.text)
+        assertEquals(0, s.answered)
+        val r = s.answer(q, q.answer, 1000, noon)
+        assertTrue(r.correct)
+        assertEquals(KanaStage.CLEAR, r.progress.stage)
+        assertTrue(s.isEmpty)
+    }
+
+    @Test
     fun `a missed weekly check costs a kana one day`() {
         val text = "あ"
         val p = KanaProgress(text, KanaStage.CLEAR, introducedDay = day - 17, passDays = 3, lastDay = day - 7, checkDue = day, checks = 2)

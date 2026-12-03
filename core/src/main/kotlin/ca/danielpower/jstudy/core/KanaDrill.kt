@@ -287,14 +287,18 @@ class KanaSession(
 
     fun progress(text: String): KanaProgress = progress[text] ?: KanaProgress(text)
 
-    /** The next question, or null when the session's done. */
-    fun next(): KanaQuestion? {
+    /**
+     * The next question, or null when the session's done. Without [canHear]
+     * (the phone muted, or "Can't listen now") it's never asked by sound.
+     * Until it's answered, asking again gives the same kana.
+     */
+    fun next(canHear: Boolean = true): KanaQuestion? {
         val text = queue.firstOrNull() ?: return null
         val unit = KanaCourse.unit(text)!!
         val item = items.getValue(text)
         if (unit.mark) return markQuestion(unit, item.asked == 0)
         val firstSight = item.kind in NEW_KINDS && item.asked == 0
-        val listen = !firstSight && canListen(text) && random.nextInt(4) == 0
+        val listen = canHear && !firstSight && canListen(text) && random.nextInt(4) == 0
         // Early on there may be too few kana met to choose from: then any will do.
         val pool = pool().takeIf { it.size >= KanaRules.OPTIONS } ?: KanaCourse.units.filter { !it.mark }
         val wrong = Distractors.pick(unit, pool, progress(text).confusions, KanaRules.OPTIONS - 1, listen, random)

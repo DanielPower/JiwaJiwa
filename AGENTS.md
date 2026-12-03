@@ -130,6 +130,10 @@ version 9 deleted the old kana cards):
 - Multiple choice, four answers, mostly kana → sound, one in four sound →
   kana. Wrong answers come from past mix-ups, lookalikes (`KanaLooks`),
   voicing pairs and similar sounds, never one that sounds the same.
+  Sound → kana is never asked with the media volume at 0, and "Can't
+  listen now" under its speaker turns it into Kana → sound with no miss,
+  and keeps sound questions off for the rest of the sitting (issue #84).
+  Answered options say Right / Wrong beside ○ / ×.
 - Taught in the standard order, a row of the chart a set (`KanaCourse.sets`,
   Daniel, 2026-10-20): hiragana's rows (あ row to わ row), then its ゛ and ゜
   rows, then combinations two rows a set, then っ; then katakana the same

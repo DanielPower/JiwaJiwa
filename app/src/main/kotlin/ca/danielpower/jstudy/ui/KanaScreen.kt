@@ -243,6 +243,10 @@ private fun KanaAsk(state: Screen.Kana, step: KanaStep.Ask, vm: AppViewModel) {
                             Icon(WashiIcons.Sound, contentDescription = "Play it again", tint = colors.primary, modifier = Modifier.size(64.dp))
                         }
                         Text("Pick the kana you hear", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                        // Muted on the bus: the same kana by sight instead, with no miss.
+                        TextButton(onClick = vm::cantListen) {
+                            Text("Can't listen now", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
+                        }
                     }
                 } else {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -296,7 +300,7 @@ private fun FeedbackKana(unit: KanaUnit, mark: String, color: Color, onSay: () -
     }
 }
 
-/** The four answers, two by two. Once answered, the right one goes pine with a ○ and a wrong pick crimson with a ×. */
+/** The four answers, two by two. Once answered, the right one goes pine with ○ Right and a wrong pick crimson with × Wrong. */
 @Composable
 private fun Options(q: KanaQuestion, step: KanaStep.Ask, vm: AppViewModel, modifier: Modifier) {
     val answered = step.result != null
@@ -328,17 +332,24 @@ private fun Options(q: KanaQuestion, step: KanaStep.Ask, vm: AppViewModel, modif
                             .clickable(enabled = !answered, role = Role.Button) { vm.answerKana(option) },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            if (mark != null) {
-                                Text(mark, fontFamily = Gothic, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = content, modifier = Modifier.clearAndSetSemantics {})
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                if (mark != null) {
+                                    Text(mark, fontFamily = Gothic, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = content, modifier = Modifier.clearAndSetSemantics {})
+                                }
+                                Text(
+                                    option,
+                                    fontFamily = if (q.listen) Gothic else null,
+                                    fontSize = if (q.listen) 34.sp else 22.sp,
+                                    lineHeight = if (q.listen) 40.sp else 28.sp,
+                                    fontWeight = if (q.listen) null else FontWeight.Bold,
+                                    color = content,
+                                )
+                                // Asked by sound, the right kana's sound in writing too, for anyone who couldn't hear it.
+                                if (answered && right && q.listen) Text(q.prompt, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = content)
                             }
-                            Text(
-                                option,
-                                fontFamily = if (q.listen) Gothic else null,
-                                fontSize = if (q.listen) 34.sp else 22.sp,
-                                fontWeight = if (q.listen) null else FontWeight.Bold,
-                                color = content,
-                            )
+                            // In words as well, as on the word cards' grade buttons: ○ alone reads as a letter O to many.
+                            if (state != null) Text(state, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, color = content, modifier = Modifier.clearAndSetSemantics {})
                         }
                     }
                 }
@@ -354,10 +365,10 @@ private fun ProgressLine(done: Float, modifier: Modifier = Modifier) {
     }
 }
 
-// How long a right answer stays up, its sound playing, before the next question: at least RIGHT_PAUSE
-// (MARK_PAUSE for a mark's word, which the phone's voice is slower to say), then on until its
+// How long a right answer stays up, its sound playing, before the next question: at least RIGHT_PAUSE,
+// long enough to see it with the sound off (MARK_PAUSE for a mark's word, which the phone's voice is slower to say), then on until its
 // recording ends, but no more than SOUND_WAIT longer.
-private const val RIGHT_PAUSE = 600L
+private const val RIGHT_PAUSE = 1000L
 private const val MARK_PAUSE = 1200L
 private const val SOUND_WAIT = 2500L
 
