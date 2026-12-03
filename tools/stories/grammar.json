@@ -156,7 +156,7 @@
     "summary": "Staff, strangers and bosses speak politely: verbs end in ます, and \"is\" is です. か on the end makes it a question: やりますか, will you?",
     "parts": [
       ["バイト、やりますか？", "Would you like the job?"],
-      "ます goes on a verb's stem, the same stem as ～たい: 食べます, 飲みます.",
+      "ます goes on a verb's stem, the same stem as ～たい: 食べます, 買います.",
       "か at the end of a polite sentence makes it a question. With friends, a rising voice is enough: やる？",
       ["ラーメン、うまいですか？", "Is the ramen good?"]
     ],
@@ -164,14 +164,15 @@
       "head": ["Plain", "Polite"],
       "rows": [
         ["やる", "やります", "do"],
-        ["お願いする", "お願いします", "ask; please"],
+        ["食べる", "食べます", "eat"],
         ["やった", "やりました", "did"]
       ]
     },
     "more": [
       "You'll hear polite speech long before you need to say it. か on a plain sentence can sound blunt, so it mostly goes with です and ます.",
       "Friends would say the plain form instead. Using ます with friends sounds distant; leaving it off with strangers sounds rude.",
-      "です in the past: 好きでした, I liked it."
+      "です in the past: 好きでした, I liked it.",
+      "お願いします, please, is お願いする with ます."
     ]
   },
   {
@@ -195,12 +196,10 @@
   },
   {
     "id": "te-kudasai", "title": "～て / ～てください", "title_en": "Please do; and", "points": ["te-kudasai", "te"],
-    "summary": "A verb's て form plus ください politely asks someone to do something. Friends just use the て form, which also links actions: do this, and then that.",
+    "summary": "A verb's て form plus ください politely asks someone to do something: 待ってください, please wait. Friends just use the て form.",
     "parts": [
       ["ちょっと待ってください！", "Just a moment, please!"],
-      "て changes a verb just as た does: 待つ, 待った, 待って; 飲む, 飲んだ, 飲んで. With friends, 待って on its own is enough.",
-      ["ラーメンを食べて、ビールを飲む。", "I eat ramen and drink a beer."],
-      "In the middle of a sentence, the て form means \"and then\": one action, then the next."
+      "て changes a verb just as た does: 待つ, 待った, 待って; 飲む, 飲んだ, 飲んで. With friends, 待って on its own is enough."
     ],
     "forms": {
       "head": ["Verb", "て form"],
@@ -214,6 +213,8 @@
       ]
     },
     "more": [
+      "In the middle of a sentence, the て form means \"and then\": one action, then the next.",
+      ["ラーメンを食べて、ビールを飲む。", "I eat ramen and drink a beer."],
       "How the て form is made depends on the verb's last sound. る verbs (いる, 食べる) drop る: 食べて. For the rest, う, つ and る become ～って (買って, 待って, わかって); む, ぶ and ぬ become ～んで (飲んで, 呼んで, 読んで); く becomes ～いて (書いて), ぐ becomes ～いで; す becomes ～して (話して). 行く is the odd one: 行って. する is して, 来る is 来て (きて).",
       "Adjectives link the same way. An i-adjective swaps its い for くて: 熱くて、うまい, hot and good. Words like きれい and 静か take で: 静かで、優しい, quiet and gentle."
     ]
@@ -223,7 +224,10 @@
     "summary": "に marks where something goes, or where it is: 店に来た, came to the shop.",
     "parts": [
       ["マンガの店に来た。", "I came to the manga shop."],
-      "It also marks a clock time or a day: 七時に, 日曜日に. 今日, 明日 and 今夜 go without it. In casual talk it's sometimes dropped after places."
+      "In casual talk it's sometimes dropped after places."
+    ],
+    "more": [
+      "It also marks a clock time or a day: 七時に, 日曜日に. 今日, 明日 and 今夜 go without it."
     ]
   },
   {
