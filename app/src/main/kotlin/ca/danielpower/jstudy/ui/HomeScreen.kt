@@ -189,8 +189,9 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
         "Kana practice",
         MaterialTheme.colorScheme.tertiary,
         listOfNotNull(
-            kana.new.takeIf { it > 0 }?.let { "$it new kana" },
+            // In the order the sitting asks them.
             kana.check.takeIf { it > 0 }?.let { "$it to check" },
+            kana.new.takeIf { it > 0 }?.let { "$it new kana" },
         ).joinToString(", "),
         "About ${kana.minutes} minute" + if (kana.minutes == 1) "" else "s",
         vm::startKana,

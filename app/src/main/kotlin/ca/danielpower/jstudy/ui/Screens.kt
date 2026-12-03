@@ -299,8 +299,8 @@ private fun KanaSection(summary: Summary, vm: AppViewModel) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 listOfNotNull(
-                    kana.new.takeIf { it > 0 }?.let { "$it new" },
                     kana.check.takeIf { it > 0 }?.let { "$it to check" },
+                    kana.new.takeIf { it > 0 }?.let { "$it new" },
                 ).joinToString(", ").ifEmpty { if (kana.later > 0) "A quick check later today" else "Nothing to practice today" },
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
