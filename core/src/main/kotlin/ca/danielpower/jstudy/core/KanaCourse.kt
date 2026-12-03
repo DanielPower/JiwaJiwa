@@ -155,9 +155,12 @@ object KanaCourse {
     private val byText = units.associateBy { it.text }
 
     /**
-     * A hand-picked example word for each plain hiragana, with its meaning:
-     * common, concrete and short, using only kana from its own row or the
-     * rows before it, so it can be read when the row is new.
+     * Hand-picked example words, with their meanings: common, concrete and
+     * short, using only kana from its own set or the sets before it, so it
+     * can be read when the set is new. Every plain hiragana has one; a plain
+     * katakana without one shows none, since the katakana lesson pairs each
+     * with its hiragana ([handPicked]). A few voiced kana and combinations
+     * have one where the word the app would pick reads oddly.
      */
     val examples: Map<String, Pair<String, String>> = mapOf(
         "あ" to ("あお" to "blue"), "い" to ("いえ" to "house"), "う" to ("うえ" to "above"), "え" to ("え" to "picture"), "お" to ("おい" to "hey!"),
@@ -170,6 +173,36 @@ object KanaCourse {
         "や" to ("やま" to "mountain"), "ゆ" to ("ゆき" to "snow"), "よ" to ("よむ" to "read"),
         "ら" to ("そら" to "sky"), "り" to ("とり" to "bird"), "る" to ("よる" to "night"), "れ" to ("これ" to "this"), "ろ" to ("いろ" to "color"),
         "わ" to ("わたし" to "I"), "を" to ("を" to "marks the object (said o)"), "ん" to ("ほん" to "book"),
+        "ア" to ("エア" to "air"), "エ" to ("エア" to "air"),
+        "カ" to ("カカオ" to "cacao"), "キ" to ("キウイ" to "kiwi"), "ケ" to ("ケア" to "care"), "コ" to ("ココア" to "cocoa"),
+        "ス" to ("アイス" to "ice"),
+        "タ" to ("タコス" to "tacos"), "テ" to ("テキスト" to "text"), "ト" to ("テスト" to "test"),
+        "ナ" to ("ナイス" to "nice"), "ニ" to ("テニス" to "tennis"), "ネ" to ("ネクタイ" to "necktie"),
+        "ハ" to ("ハイテク" to "high-tech"), "フ" to ("ナイフ" to "knife"), "ヘ" to ("ヘア" to "hair"), "ホ" to ("ホスト" to "host"),
+        "マ" to ("マイク" to "mic"), "ミ" to ("ミス" to "mistake"), "ム" to ("ハム" to "ham"), "メ" to ("メモ" to "memo"), "モ" to ("モカ" to "mocha"),
+        "ヤ" to ("タイヤ" to "tire"),
+        "ラ" to ("クラス" to "class"), "リ" to ("クリスマス" to "Christmas"), "ル" to ("ホテル" to "hotel"), "レ" to ("トイレ" to "restroom"), "ロ" to ("フロア" to "floor"),
+        "ワ" to ("ワイン" to "wine"), "ン" to ("エアコン" to "air conditioner"),
+        "ゴ" to ("ゴミ" to "trash"), "ビ" to ("ビル" to "building"), "ボ" to ("ボタン" to "button"),
+        "パ" to ("パン" to "bread"), "ペ" to ("ペン" to "pen"), "シャ" to ("シャツ" to "shirt"),
+    )
+
+    /**
+     * Whether [text]'s example comes only from [examples]: the plain kana,
+     * hiragana's and katakana's, and the few in [noExample].
+     */
+    fun handPicked(text: String): Boolean =
+        text in noExample || basic.any { row -> row.any { (kana, _) -> kana == text || Kana.toKatakana(kana) == text } }
+
+    /**
+     * Kana with no example, though the app would find one: ザ's would be
+     * ヤクザ, and ピザ and デザート need kana taught after it.
+     */
+    private val noExample = setOf("ザ")
+
+    /** Words never used as an example, though a story or the dictionary has them: rude, slangy or odd for a first word. */
+    val notExamples: Set<String> = setOf(
+        "ペニス", "パンツ", "ククク", "イキる", "ウザイ", "シュンと", "サボる", "ヒソヒソ", "ハハハ", "マスコミ", "カチカチ", "コツコツ",
     )
 
     fun unit(text: String): KanaUnit? = byText[text]

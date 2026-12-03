@@ -1277,17 +1277,18 @@ class Repository private constructor(context: Context) {
 
     /**
      * A word with each kana in it, and what it means, for introducing a new
-     * set: "い in いえ, house". The plain hiragana have their own; for the
-     * rest, only a word a learner can read with this set and the kana
-     * they've practised: from the first stories if one is, else a common
-     * word from the dictionary, else none.
+     * set: "い in いえ, house". The plain kana have hand-picked words, or
+     * none ([KanaCourse.handPicked]); for the rest, only a word a learner
+     * can read with this set and the kana they've practised, and never one
+     * of [KanaCourse.notExamples]: from the first stories if one is, else a
+     * common word from the dictionary, else none.
      */
     fun kanaExamples(texts: Collection<String>): Map<String, KanaExample> {
         val kana = kanaState()
         val out = HashMap<String, KanaExample>()
-        // The plain hiragana have hand-picked words; the rest come from the stories or the dictionary.
+        // The plain kana and a few others have hand-picked words; the rest come from the stories or the dictionary.
         for (t in texts) KanaCourse.examples[t]?.let { (word, meaning) -> out[t] = KanaExample(word, word, meaning) }
-        val left = texts.filterTo(HashSet()) { it !in out }
+        val left = texts.filterTo(HashSet()) { it !in out && !KanaCourse.handPicked(it) }
         fun gloss(id: Long) = dictionary.word(id)?.senses?.firstOrNull()?.glosses?.firstOrNull()
         for ((_, chapter) in catalog.chapters.take(KANA_EXAMPLE_CHAPTERS)) {
             if (left.isEmpty()) break
@@ -1295,7 +1296,7 @@ class Repository private constructor(context: Context) {
                 val id = word.wordId ?: continue
                 // A conjugated word's meaning is its dictionary form's, and a は said "wa" would teach the wrong sound.
                 if (word.kind != WordKind.WORD || word.conjugated || word.lemma != word.surface || word.particles.isNotEmpty()) continue
-                if (!kana.canRead(word.surface, texts)) continue
+                if (!kana.canRead(word.surface, texts) || word.surface in KanaCourse.notExamples) continue
                 val found = KanaCourse.unitsIn(word.surface).map { it.text }.filter { it in left }
                 if (found.isEmpty()) continue
                 val gloss = gloss(id) ?: continue
@@ -1308,7 +1309,7 @@ class Repository private constructor(context: Context) {
         for (t in left) {
             // A long first meaning ("sillago (any fish of genus Sillago, …)") is a word too rare to help.
             out[t] = dictionary.kanaWords(t, KANA_EXAMPLE_WORDS).firstNotNullOfOrNull { (id, spelled) ->
-                if (!kana.canRead(spelled, texts)) return@firstNotNullOfOrNull null
+                if (!kana.canRead(spelled, texts) || spelled in KanaCourse.notExamples) return@firstNotNullOfOrNull null
                 gloss(id)?.takeIf { it.length <= KANA_EXAMPLE_GLOSS }?.let { KanaExample(spelled, spelled, it) }
             } ?: continue
         }

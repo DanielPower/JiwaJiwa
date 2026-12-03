@@ -262,18 +262,31 @@ class KanaDrillTest {
     @Test
     fun `every hand-picked example is readable by its set, with the sets before it practised`() {
         var practised = mapOf<String, KanaProgress>()
-        val plain = KanaCourse.sets.filter { it.script == Script.HIRAGANA }.take(10)
-        assertEquals(46, plain.sumOf { it.kana.size })
-        for (set in plain) {
+        val unused = KanaCourse.examples.keys.toMutableSet()
+        for (set in KanaCourse.sets) {
             val state = KanaState(KanaKnown.NONE, practised)
             for (kana in set.kana) {
-                val (word, _) = assertNotNull(KanaCourse.examples[kana], kana)
-                assertTrue(kana in word, "$word for $kana")
+                val (word, _) = KanaCourse.examples[kana] ?: continue
+                unused.remove(kana)
+                assertTrue(kana in KanaCourse.unitsIn(word).map { it.text }, "$word for $kana")
                 assertTrue(state.canRead(word, set.kana), "$word for $kana")
+                assertTrue(word !in KanaCourse.notExamples, word)
             }
+            // ザ has no word: the friendly ones need kana taught after it.
+            if ("ザ" in set.kana) assertTrue(!state.canRead("ピザ", set.kana) && !state.canRead("デザート", set.kana))
             practised = practised + set.kana.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day) }
         }
-        assertEquals(46, KanaCourse.examples.size)
+        assertEquals(emptySet(), unused)
+        // Every plain hiragana has a word; a plain katakana may have none.
+        val plainHiragana = KanaCourse.sets.filter { it.script == Script.HIRAGANA }.take(10).flatMap { it.kana }
+        assertEquals(46, plainHiragana.size)
+        for (kana in plainHiragana) {
+            assertTrue(KanaCourse.handPicked(kana), kana)
+            assertNotNull(KanaCourse.examples[kana], kana)
+        }
+        assertTrue(KanaCourse.handPicked("イ"))
+        assertTrue(!KanaCourse.handPicked("ガ") && !KanaCourse.handPicked("シャ") && !KanaCourse.handPicked("ッ"))
+        assertTrue(KanaCourse.handPicked("ザ") && KanaCourse.examples["ザ"] == null)
     }
 
     @Test
