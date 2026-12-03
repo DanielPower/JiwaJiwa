@@ -123,7 +123,7 @@
     "summary": "～たい on a verb's stem says you want to do it: 食べる, 食べたい, want to eat.",
     "parts": [
       ["ラーメン、食べたい？", "Want some ramen?"],
-      "Drop る from a る verb, or move other verbs to their \"i\" sound, and add ～たい: 食べたい; 買う, 買いたい.",
+      "A verb's stem: a る verb drops る (食べる, 食べ); others move their last sound to the i row (買う, 買い). 食べ + ～たい = 食べたい.",
       "It changes like an adjective: 食べたくない is \"don't want to eat\"."
     ],
     "forms": {
@@ -132,7 +132,10 @@
         ["食べる", "食べたい", "eat"],
         ["買う", "買いたい", "buy"]
       ]
-    }
+    },
+    "more": [
+      "る verbs end in -iru or -eru, like 食べる and いる. わかる ends in -aru, so it isn't one, and a few -iru/-eru verbs like 帰る aren't either."
+    ]
   },
   {
     "id": "wo", "title": "を", "title_en": "Object", "points": ["wo"],
