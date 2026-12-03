@@ -3,7 +3,9 @@ package ca.danielpower.jstudy.core
 import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class HomeTest {
     private fun pace(newToday: Int = 0, limit: Int = 20, reviewsDue: Int = 0, nudge: Int = 50) =
@@ -11,6 +13,85 @@ class HomeTest {
 
     private val ch5 = Candidate("ch5", newWords = 4, teachesGrammar = false)
     private val side = Candidate("side", newWords = 0, teachesGrammar = false)
+
+    // ------------------------------------------------------------ where you start
+
+    // Arrival (three chapters), Ramen night (two), The Share House (three). Words 1 to 9 are N5, 10 to 19 N3, the rest harder.
+    private fun chapter(vararg words: Long, grammar: Set<String> = setOf("desu"), teaches: Set<String> = emptySet()) =
+        StepNeeds(words.map { StepWord(it, "w$it") }, 100, grammar, teaches)
+
+    private val needs = listOf(
+        listOf(chapter(1, 2, 10, teaches = setOf("desu")), chapter(3, 11), chapter(4, 20)),
+        listOf(chapter(5, 21, grammar = setOf("desu", "ta"), teaches = setOf("ta")), chapter(6, 22)),
+        listOf(chapter(7, 23), chapter(24), chapter(25)),
+    )
+    private val grammar = setOf("desu", "ta")
+
+    private fun start(known: (Long) -> Boolean, met: Set<String> = grammar, newKana: (Int, Int) -> Boolean = { _, _ -> false }) =
+        StoryPath.start(needs, known, met, newKana)
+
+    /** The chapter Home suggests, as "story/chapter" counted from 0, with every chapter open and [read] read. */
+    private fun current(start: PathStart, read: Set<String> = emptySet(), last: Int? = null) =
+        Suggest.current(
+            needs.indices.map { s -> needs[s].indices.map { "$s/$it" } },
+            start,
+            open = { true },
+            read = { it in read },
+            side = { false },
+            last = last,
+            resumed = null,
+        )
+
+    @Test
+    fun `with no level, the path starts at the first chapter with nothing folded`() {
+        val start = start({ false }, met = emptySet())
+        assertEquals(PathStart(0, 0), start)
+        assertEquals("0/0", current(start))
+    }
+
+    @Test
+    fun `an N5 learner starts at the first chapter while it has a word past N5`() {
+        assertEquals(PathStart(0, 0), start({ it < 10 }))
+    }
+
+    @Test
+    fun `an N3 learner starts at the first chapter with something new, past the ones at their level`() {
+        val start = start({ it < 20 })
+        assertEquals(PathStart(0, 2), start)
+        assertTrue(start.before(0, 1))
+        assertFalse(start.before(0, 2))
+        assertFalse(start.before(1, 0))
+        assertEquals("0/2", current(start))
+    }
+
+    @Test
+    fun `stories with nothing new fold whole, and the start can fall inside a later one`() {
+        val start = start({ it != 22L })
+        assertEquals(PathStart(1, 1), start)
+        assertTrue(start.before(0, 2))
+        assertEquals("1/1", current(start))
+    }
+
+    @Test
+    fun `grammar not met and kana not practised count as something new`() {
+        // Ramen night teaches ～た, which an N3 reader who hasn't met it would find new.
+        assertEquals(PathStart(1, 0), start({ it != 22L }, met = setOf("desu")))
+        assertEquals(PathStart(0, 1), start({ it < 20 }, newKana = { s, c -> s == 0 && c == 1 }))
+    }
+
+    @Test
+    fun `with nothing new anywhere, there's no later place to start, so nothing folds`() {
+        assertEquals(PathStart(0, 0), start({ true }))
+    }
+
+    @Test
+    fun `reading a chapter at your level keeps the start where it was`() {
+        // What counts is what you knew before reading, so the start stays; and Home doesn't go back to the fold.
+        val start = start({ it < 20 })
+        assertEquals("0/2", current(start, read = setOf("0/0"), last = 0))
+        assertEquals("0/2", current(start, read = setOf("0/1"), last = 0))
+        assertEquals("1/0", current(start, read = setOf("0/2"), last = 0))
+    }
 
     // ------------------------------------------------------------ suggestion
 

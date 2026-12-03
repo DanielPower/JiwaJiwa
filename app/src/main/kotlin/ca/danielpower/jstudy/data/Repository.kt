@@ -58,6 +58,7 @@ import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordDay
 import ca.danielpower.jstudy.core.WordHistory
 import ca.danielpower.jstudy.core.PathSeries
+import ca.danielpower.jstudy.core.PathStart
 import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.StepGap
 import ca.danielpower.jstudy.core.StepNeeds
@@ -120,6 +121,10 @@ data class Dashboard(
     val kana: KanaCounts? = null,
     /** Days since you last studied before today ([Suggest.daysAway]). */
     val daysAway: Int = 0,
+    /** Where the path starts, past what's already at your level. */
+    val start: PathStart = PathStart(0, 0),
+    /** The title of the story before [start], when it's the one story folded whole. */
+    val startAfter: String? = null,
 )
 
 /** A word showing a kana: as written, as read (the kana may be in a kanji's reading), and what it means. */
@@ -332,6 +337,8 @@ data class ChapterEntry(
     val gap: StepGap,
     /** The grammar topic it teaches, when you haven't seen it yet. */
     val newTopic: GrammarTopic?,
+    /** Before where you start on the path ([StoryPath.start]): nothing in it was new to you, so it's folded away. */
+    val atLevel: Boolean = false,
 ) {
     val ready get() = gap.ready
     val read get() = story.readAt != null
@@ -347,8 +354,14 @@ data class ChapterEntry(
 data class SeriesEntry(val series: PathSeries, val chapters: List<ChapterEntry>) {
     val readCount get() = chapters.count { it.read }
 
-    /** The first chapter that's open and unread. */
-    val next get() = chapters.firstOrNull { it.ready && !it.read }
+    /** The first chapter that's open and unread, past those already at your level. */
+    val next get() = chapters.firstOrNull { it.ready && !it.read && !it.atLevel }
+
+    /** Every chapter is already at your level, so the story is folded away. */
+    val atLevel get() = chapters.isNotEmpty() && chapters.all { it.atLevel }
+
+    /** How many of its chapters are already at your level: its first few, or all of it. */
+    val atLevelCount get() = chapters.count { it.atLevel }
 
     /** On the list once something in it is open, or read. */
     val shown get() = chapters.any { it.ready || it.read }
@@ -1030,12 +1043,15 @@ class Repository private constructor(context: Context) {
         val gap = gaps()
         val seen = seenGrammar()
         val warmUps = kanaKnown() == KanaKnown.NONE
-        return catalog.series.filter { !it.prologue || warmUps }.map { series ->
-            SeriesEntry(series, series.chapters.mapNotNull { c ->
-                val story = saved[c.story.id] ?: return@mapNotNull null
+        val listed = catalog.series.filter { !it.prologue || warmUps }
+        val start = pathStart(listed)
+        return listed.mapIndexed { i, series ->
+            SeriesEntry(series, series.chapters.mapIndexedNotNull { j, c ->
+                val story = saved[c.story.id] ?: return@mapIndexedNotNull null
                 val topic = catalog.topic(c.topic)?.takeIf { !seen.containsAll(it.points) }
                 val needs = needs.getValue(c.story.id)
-                ChapterEntry(series, c, story, if (series.prologue) StepGap(emptyList(), emptyList(), needs.allowance) else gap(needs), topic)
+                val left = if (series.prologue) StepGap(emptyList(), emptyList(), needs.allowance) else gap(needs)
+                ChapterEntry(series, c, story, left, topic, atLevel = start.before(i, j))
             })
         }.also { once?.path = it }
     }
@@ -1052,6 +1068,26 @@ class Repository private constructor(context: Context) {
         val state = kanaState()
         val set = state.warmUpSet(chapter.number) ?: return null
         return state.newIn(set).takeIf { it.isNotEmpty() }?.let { it to state.lessonFor(set) }
+    }
+
+    /**
+     * The first chapter with something new to you: see [StoryPath.start].
+     * Only what you knew before reading counts (words from your level, an
+     * import or marked known, your level's grammar and the kana you read at
+     * setup), so the start stays put as you read.
+     */
+    private fun pathStart(series: List<PathSeries>): PathStart {
+        val known = store.startedWords().filter { it.source != StartSource.STORY }.map { it.wordId }.toSet()
+        val level = readLevel()
+        val met = catalog.grammar.filter { ReadLevel.knowsGrammar(level, it.points) }.flatMap { it.points }.toSet()
+        // The kana you read at setup, not those practised since, so practising doesn't move the start either.
+        val unread = KanaState(kanaKnown(), emptyMap()).toLearn
+        return StoryPath.start(
+            series.map { s -> s.chapters.map { needs.getValue(it.story.id) } },
+            { it in known },
+            met,
+            newKana = { s, c -> unread.isNotEmpty() && series[s].chapters[c].story.body.let { body -> unread.any { it in body } } },
+        )
     }
 
     /**
@@ -1585,6 +1621,8 @@ class Repository private constructor(context: Context) {
             readAgain = if (next is NextUp.AllRead) readAgain(now) else null,
             kana = kanaCounts(now),
             daysAway = away,
+            start = startOf(storyPath()),
+            startAfter = storyPath().filter { it.atLevel }.singleOrNull()?.series?.title,
         )
     }
 
@@ -1614,13 +1652,16 @@ class Repository private constructor(context: Context) {
         val open = chapters.filter { it.ready && !it.read }
         val resumed = resumed(chapters, place)
         val lastSeries = chapters.filter { it.read }.maxByOrNull { it.story.readAt ?: 0 }?.series?.id
-        // The chapter you left part way, else the next kana warm-up while there is one, else the next in the
-        // story you read last, else the first open on the path.
-        val current = resumed
-            ?: chapters.firstOrNull { it.warmUp && !it.read }
-            ?: path.firstOrNull { it.series.id == lastSeries }?.next
-            ?: path.firstOrNull { !it.series.side && it.next != null }?.next
-            ?: open.firstOrNull()
+        // The chapter you left part way, else the next kana warm-up while there is one, else as Suggest.current picks.
+        val current = Suggest.current(
+            path.map { it.chapters },
+            start = startOf(path),
+            open = { it.ready },
+            read = { it.read },
+            side = { path[it].series.side },
+            last = path.indexOfFirst { it.series.id == lastSeries }.takeIf { it >= 0 },
+            resumed = resumed ?: chapters.firstOrNull { it.warmUp && !it.read },
+        ) ?: open.firstOrNull()
         val side = open.firstOrNull { it.nothingNew && it.story.id != current?.story?.id }
         val pace = pace(now)
         return Suggest.next(
@@ -1631,6 +1672,12 @@ class Repository private constructor(context: Context) {
             anyRead = chapters.any { it.read },
             daysAway = daysAway,
         )
+    }
+
+    /** Where [path] starts: past its stories and chapters already at your level. */
+    private fun startOf(path: List<SeriesEntry>): PathStart {
+        val stories = path.indexOfFirst { !it.atLevel }.takeIf { it >= 0 } ?: return PathStart(0, 0)
+        return PathStart(stories, path[stories].atLevelCount)
     }
 
     /** The open chapter [place] was left on, if it's still unread. */

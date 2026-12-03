@@ -88,6 +88,25 @@ object Suggest {
     fun <T> kanaFirst(next: NextUp<T>, daysAway: Int): KanaFirst<T> =
         KanaFirst(welcomeBack = daysAway >= AWAY_DAYS, then = next.takeIf { it is NextUp.Review || it is NextUp.Read })
 
+    /**
+     * The chapter you're on: the one you left part way ([resumed]), else the
+     * next in the story you read last ([last], an index into [stories]), else
+     * the first open on the main path. Chapters before [start] are already at
+     * your level, so neither counts them: reading one doesn't move you back.
+     */
+    fun <C> current(
+        stories: List<List<C>>,
+        start: PathStart,
+        open: (C) -> Boolean,
+        read: (C) -> Boolean,
+        side: (Int) -> Boolean,
+        last: Int?,
+        resumed: C?,
+    ): C? {
+        fun next(s: Int) = stories[s].withIndex().firstOrNull { (c, ch) -> !start.before(s, c) && open(ch) && !read(ch) }?.value
+        return resumed ?: last?.let(::next) ?: stories.indices.firstOrNull { !side(it) && next(it) != null }?.let(::next)
+    }
+
     /** Days since the last study day ([active]) before [today], from which on a return leads with reviews: two days missed. */
     const val AWAY_DAYS = 3
 

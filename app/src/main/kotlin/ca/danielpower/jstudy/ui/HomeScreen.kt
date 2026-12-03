@@ -301,7 +301,10 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             val e = c.item
             val open: () -> Unit = { vm.openStory(e.story.id) }
             when (next.kind) {
-                ReadKind.START -> NextContent("Start here", colors.primary, chapterName(e), seriesLine(e, c), open, reviewAlt(next.orReview), vm::startReview)
+                ReadKind.START -> NextContent("Start here", colors.primary, chapterName(e), startReason(d.start, d.startAfter)?.let { why ->
+                        // "Ramen night · Arrival uses only what you know": where you are, and why not at the start.
+                        listOfNotNull(e.series.title.takeIf { !e.series.single }, why).joinToString(" · ").replaceFirstChar { it.uppercaseChar() }
+                    } ?: seriesLine(e, c), open, reviewAlt(next.orReview), vm::startReview)
                 ReadKind.CONTINUE -> NextContent(
                     continueTag(c.resumePage, c.pages),
                     colors.primary,
