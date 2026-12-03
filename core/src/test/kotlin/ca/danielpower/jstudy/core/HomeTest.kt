@@ -64,6 +64,31 @@ class HomeTest {
     }
 
     @Test
+    fun `with kana due after a break, kana lead with a welcome back and the reviews are offered after them`() {
+        val next = Suggest.next(pace(reviewsDue = 73), 73, ch5, side, anyRead = true, daysAway = 4)
+        assertEquals(KanaFirst(welcomeBack = true, then = next), Suggest.kanaFirst(next, daysAway = 4))
+        assertEquals(NextUp.Review(73, backlog = true, orRead = ch5, welcomeBack = true), next)
+    }
+
+    @Test
+    fun `with kana due and reviews piled up but no break, kana lead without a welcome and the reviews come after`() {
+        val next = Suggest.next(pace(reviewsDue = 73), 73, ch5, side, anyRead = true, daysAway = 1)
+        assertEquals(KanaFirst(welcomeBack = false, then = NextUp.Review(73, backlog = true, orRead = ch5)), Suggest.kanaFirst(next, daysAway = 1))
+    }
+
+    @Test
+    fun `with kana due and a few reviews on a normal day, the chapter is offered after kana as Home would`() {
+        val next = Suggest.next(pace(reviewsDue = 12), 12, ch5, side, anyRead = true, daysAway = 1)
+        assertEquals(KanaFirst(welcomeBack = false, then = NextUp.Read(ch5, ReadKind.NEXT, 12)), Suggest.kanaFirst(next, daysAway = 1))
+    }
+
+    @Test
+    fun `with only kana due, nothing is offered after them`() {
+        assertEquals(KanaFirst<String>(welcomeBack = false, then = null), Suggest.kanaFirst(NextUp.AllRead, daysAway = 0))
+        assertEquals(KanaFirst(welcomeBack = true, then = null), Suggest.kanaFirst(NextUp.Done(ch5), daysAway = 5))
+    }
+
+    @Test
     fun `days away counts from the last study day, and is 0 once you study today or never have`() {
         assertEquals(7, Suggest.daysAway(setOf(90L, 93L), 100))
         assertEquals(0, Suggest.daysAway(setOf(93L, 100L), 100))

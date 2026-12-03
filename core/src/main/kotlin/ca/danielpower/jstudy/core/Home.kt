@@ -57,6 +57,9 @@ sealed interface NextUp<out T> {
 /** The chapter a chapter's end page offers next, and [back], the first one you haven't read, when that's another. */
 data class After<out T>(val next: T, val back: T? = null)
 
+/** Kana practice leading Home's card: [welcomeBack] after a break, and [then] the reviews or chapter to offer after it, if any. */
+data class KanaFirst<out T>(val welcomeBack: Boolean, val then: NextUp<T>?)
+
 object Suggest {
     /**
      * Reviews first once they pile up past the nudge, then the chapter you're
@@ -76,6 +79,14 @@ object Suggest {
         if (due > 0) return NextUp.Review(due, backlog = false, orRead = null)
         return if (current == null) NextUp.AllRead else NextUp.Done(current)
     }
+
+    /**
+     * Home's card while kana are due: kana practice comes first, headed
+     * "Welcome back" after a break ([AWAY_DAYS], as for reviews), and [next]'s
+     * reviews or chapter is the step offered after it, so neither drops out.
+     */
+    fun <T> kanaFirst(next: NextUp<T>, daysAway: Int): KanaFirst<T> =
+        KanaFirst(welcomeBack = daysAway >= AWAY_DAYS, then = next.takeIf { it is NextUp.Review || it is NextUp.Read })
 
     /** Days since the last study day ([active]) before [today], from which on a return leads with reviews: two days missed. */
     const val AWAY_DAYS = 3
