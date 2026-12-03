@@ -1274,26 +1274,38 @@ class Repository private constructor(context: Context) {
     }
 
     /**
-     * A word from the first stories with each kana in it, and what it means,
-     * for introducing a new set: "た in 来た, came".
+     * A word with each kana in it, and what it means, for introducing a new
+     * set: "い in いい, good". Only a word a learner can read with this set
+     * and the kana they've practised: from the first stories if one is, else
+     * a common word from the dictionary, else none.
      */
     fun kanaExamples(texts: Collection<String>): Map<String, KanaExample> {
+        val kana = kanaState()
         val out = HashMap<String, KanaExample>()
         val left = texts.toMutableSet()
+        fun gloss(id: Long) = dictionary.word(id)?.senses?.firstOrNull()?.glosses?.firstOrNull()
         for ((_, chapter) in catalog.chapters.take(KANA_EXAMPLE_CHAPTERS)) {
             if (left.isEmpty()) break
             for (word in text(chapter.story.id).flatten()) {
                 val id = word.wordId ?: continue
-                if (word.kind != WordKind.WORD) continue
-                val spelled = word.ruby.joinToString("") { it.ruby ?: it.base }
-                val found = KanaCourse.unitsIn(spelled).map { it.text }.filter { it in left }
+                // A conjugated word's meaning is its dictionary form's, and a は said "wa" would teach the wrong sound.
+                if (word.kind != WordKind.WORD || word.conjugated || word.lemma != word.surface || word.particles.isNotEmpty()) continue
+                if (!kana.canRead(word.surface, texts)) continue
+                val found = KanaCourse.unitsIn(word.surface).map { it.text }.filter { it in left }
                 if (found.isEmpty()) continue
-                val gloss = dictionary.word(id)?.senses?.firstOrNull()?.glosses?.firstOrNull() ?: continue
+                val gloss = gloss(id) ?: continue
                 for (t in found) {
-                    out[t] = KanaExample(word.surface, spelled, gloss)
+                    out[t] = KanaExample(word.surface, word.surface, gloss)
                     left.remove(t)
                 }
             }
+        }
+        for (t in left) {
+            // A long first meaning ("sillago (any fish of genus Sillago, …)") is a word too rare to help.
+            out[t] = dictionary.kanaWords(t, KANA_EXAMPLE_WORDS).firstNotNullOfOrNull { (id, spelled) ->
+                if (!kana.canRead(spelled, texts)) return@firstNotNullOfOrNull null
+                gloss(id)?.takeIf { it.length <= KANA_EXAMPLE_GLOSS }?.let { KanaExample(spelled, spelled, it) }
+            } ?: continue
         }
         return out
     }
@@ -1649,6 +1661,8 @@ class Repository private constructor(context: Context) {
 
         /** How far into the stories to look for a word to show a new kana in. */
         private const val KANA_EXAMPLE_CHAPTERS = 120
+        private const val KANA_EXAMPLE_WORDS = 200
+        private const val KANA_EXAMPLE_GLOSS = 25
 
         @Volatile private var instance: Repository? = null
 

@@ -232,6 +232,26 @@ class KanaDrillTest {
     private fun none() = KanaState(KanaKnown.NONE, emptyMap())
 
     @Test
+    fun `a set's example word uses only kana from the set or practised already`() {
+        val vowels = listOf("あ", "い", "う", "え", "お")
+        val k = listOf("か", "き", "く", "け", "こ")
+        val fresh = none()
+        assertTrue(fresh.canRead("いい", vowels))
+        assertFalse(fresh.canRead("あっち", vowels), "small っ comes much later")
+        assertFalse(fresh.canRead("駅", vowels), "kanji")
+        assertFalse(fresh.canRead("ここ", vowels))
+        assertFalse(fresh.canRead("", vowels))
+
+        val practised = KanaState(KanaKnown.NONE, vowels.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day) })
+        assertTrue(practised.canRead("ここ", k))
+        assertTrue(practised.canRead("いく", k))
+        assertFalse(practised.canRead("いく", listOf("さ")), "く is neither in the set nor practised")
+        assertFalse(practised.canRead("アイ", k), "katakana isn't practised")
+        assertTrue(KanaState(KanaKnown.HIRAGANA, emptyMap()).canRead("アイス", listOf("ア", "イ", "ス")))
+        assertTrue(KanaState(KanaKnown.HIRAGANA, emptyMap()).canRead("きって", listOf("カ")), "hiragana already read")
+    }
+
+    @Test
     fun `a new set is practised until each is right three times, then looked at again later that day`() {
         val state = none()
         val set = state.nextSet()!!.map { KanaCourse.unit(it)!! }
