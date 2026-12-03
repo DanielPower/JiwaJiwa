@@ -694,6 +694,8 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     // The page showing, so a turn can clear the pane, and whether it's the stamp's.
     var pageNow by remember(reading.story.id) { mutableStateOf<Int?>(null) }
     var onStamp by remember(reading.story.id) { mutableStateOf(false) }
+    // Whether the pane has been opened on this page.
+    var openedHere by remember(reading.story.id) { mutableStateOf(false) }
     DisposableEffect(reading.story.id) { onDispose { vm.stopPlayback() } }
     val openWord = open?.let { reading.word(it.p, it.i) }
     val openSentence = open?.takeIf { it.sentence }?.let { reading.sentence(it.p, it.i) }
@@ -767,6 +769,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         if (pageNow != null && pageNow != page) {
             open = null
             note = null
+            openedHere = false
         }
         pageNow = page
         onStamp = page == pages - 1
@@ -807,7 +810,9 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         }
         // Always there over the story's text, so it never covers it and nothing moves when it fills.
         // Away from the text it would only sit empty, so it shows there just while something's open.
-        val pane = paneShown(anyOpen, lesson = reading.lesson != null, finished = state.impact != null, onStamp = onStamp)
+        // On a grammar page it stays once opened, so tapping through its words doesn't shift the page each time.
+        LaunchedEffect(anyOpen) { if (anyOpen) openedHere = true }
+        val pane = paneShown(anyOpen, lesson = reading.lesson != null, finished = state.impact != null, onStamp = onStamp, opened = openedHere)
         if (pane) Box(Modifier.fillMaxWidth().height(PANE_HEIGHT).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
             val o = open
             val n = note?.let { reading.notes[it] }
@@ -1460,10 +1465,12 @@ internal fun pageLabel(current: Int, count: Int): String? =
 /**
  * Whether the reader's pane shows: over the story's text, or wherever
  * something is [open] in it. A grammar page, the stamp's page and the summary
- * aren't the story, so there it would only sit empty.
+ * aren't the story, so there it would only sit empty. A grammar page keeps it
+ * once it has [opened] there, since its words are tapped one after another and
+ * the page shouldn't jump with each.
  */
-internal fun paneShown(open: Boolean, lesson: Boolean, finished: Boolean, onStamp: Boolean): Boolean =
-    open || !(lesson || finished || onStamp)
+internal fun paneShown(open: Boolean, lesson: Boolean, finished: Boolean, onStamp: Boolean, opened: Boolean = false): Boolean =
+    open || (lesson && opened) || !(lesson || finished || onStamp)
 
 /** Furigana follows each word's mastery, as on cards; new words and names always have it. */
 internal fun StoryReading.showsRuby(word: ReadingWord): Boolean {

@@ -22,4 +22,10 @@ class PaneShownTest {
         assertTrue(paneShown(open = true, lesson = true, finished = false, onStamp = false))
         assertTrue(paneShown(open = true, lesson = false, finished = true, onStamp = false))
     }
+
+    @Test
+    fun `a grammar page keeps the pane once it has opened, so tapping through doesn't shift it`() {
+        assertTrue(paneShown(open = false, lesson = true, finished = false, onStamp = false, opened = true))
+        assertFalse(paneShown(open = false, lesson = false, finished = false, onStamp = true, opened = true))
+    }
 }
