@@ -382,7 +382,7 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
         }
         if (state.comesBackHint) {
             Text(
-                "Learning words come back once more before they count down",
+                "New words come back once more before they're done for today.",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

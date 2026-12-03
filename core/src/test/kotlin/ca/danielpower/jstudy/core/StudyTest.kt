@@ -223,7 +223,10 @@ class StudyTest {
         assertTrue(session.comesBackHint)
 
         val last = session.next(now + 20 * 60_000L)!!
-        session.answered(reviewer.answer(last, again.progress, true, now + 20 * 60_000L).card, endOfDay)
+        val done = reviewer.answer(last, again.progress, true, now + 20 * 60_000L).card
+        // "Done for today": the next Right graduates it to a later day.
+        assertTrue(done.dueAt >= endOfDay)
+        session.answered(done, endOfDay)
         assertEquals(0, session.learningRemaining)
         assertFalse(session.comesBackHint)
     }
