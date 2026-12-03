@@ -84,7 +84,7 @@ private fun Vowels(vm: AppViewModel) {
     Heading("Every other kana adds a consonant")
     Para("か is k + a, き is k + i, and so on. So the kana chart is a grid: a column for each vowel, a row for each consonant. You’ll learn it a row a day.")
     SoundChart()
-    Para("In red, the few that bend the pattern. Each row’s page points them out. ん, the last kana, is just n.", top = 8.dp, small = true)
+    Para("In red, the few that bend the pattern: し is shi, ち chi, つ tsu, ふ fu, and を is o. ん, the last kana, is just n.", top = 8.dp, small = true)
 }
 
 @Composable
