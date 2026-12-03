@@ -1275,14 +1275,17 @@ class Repository private constructor(context: Context) {
 
     /**
      * A word with each kana in it, and what it means, for introducing a new
-     * set: "い in いい, good". Only a word a learner can read with this set
-     * and the kana they've practised: from the first stories if one is, else
-     * a common word from the dictionary, else none.
+     * set: "い in いえ, house". The plain hiragana have their own; for the
+     * rest, only a word a learner can read with this set and the kana
+     * they've practised: from the first stories if one is, else a common
+     * word from the dictionary, else none.
      */
     fun kanaExamples(texts: Collection<String>): Map<String, KanaExample> {
         val kana = kanaState()
         val out = HashMap<String, KanaExample>()
-        val left = texts.toMutableSet()
+        // The plain hiragana have hand-picked words; the rest come from the stories or the dictionary.
+        for (t in texts) KanaCourse.examples[t]?.let { (word, meaning) -> out[t] = KanaExample(word, word, meaning) }
+        val left = texts.filterTo(HashSet()) { it !in out }
         fun gloss(id: Long) = dictionary.word(id)?.senses?.firstOrNull()?.glosses?.firstOrNull()
         for ((_, chapter) in catalog.chapters.take(KANA_EXAMPLE_CHAPTERS)) {
             if (left.isEmpty()) break

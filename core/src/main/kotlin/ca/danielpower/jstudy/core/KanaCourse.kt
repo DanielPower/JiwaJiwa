@@ -154,6 +154,24 @@ object KanaCourse {
 
     private val byText = units.associateBy { it.text }
 
+    /**
+     * A hand-picked example word for each plain hiragana, with its meaning:
+     * common, concrete and short, using only kana from its own row or the
+     * rows before it, so it can be read when the row is new.
+     */
+    val examples: Map<String, Pair<String, String>> = mapOf(
+        "あ" to ("あお" to "blue"), "い" to ("いえ" to "house"), "う" to ("うえ" to "above"), "え" to ("え" to "picture"), "お" to ("あお" to "blue"),
+        "か" to ("かお" to "face"), "き" to ("き" to "tree"), "く" to ("いく" to "go"), "け" to ("いけ" to "pond"), "こ" to ("ここ" to "here"),
+        "さ" to ("かさ" to "umbrella"), "し" to ("あし" to "foot"), "す" to ("すし" to "sushi"), "せ" to ("せき" to "seat"), "そ" to ("そこ" to "there"),
+        "た" to ("たこ" to "octopus"), "ち" to ("くち" to "mouth"), "つ" to ("つくえ" to "desk"), "て" to ("て" to "hand"), "と" to ("そと" to "outside"),
+        "な" to ("なつ" to "summer"), "に" to ("にく" to "meat"), "ぬ" to ("いぬ" to "dog"), "ね" to ("ねこ" to "cat"), "の" to ("きのこ" to "mushroom"),
+        "は" to ("はな" to "flower"), "ひ" to ("ひと" to "person"), "ふ" to ("ふね" to "boat"), "へ" to ("へそ" to "belly button"), "ほ" to ("ほし" to "star"),
+        "ま" to ("いま" to "now"), "み" to ("みみ" to "ear"), "む" to ("むし" to "bug"), "め" to ("あめ" to "rain"), "も" to ("もも" to "peach"),
+        "や" to ("やま" to "mountain"), "ゆ" to ("ゆき" to "snow"), "よ" to ("よむ" to "read"),
+        "ら" to ("そら" to "sky"), "り" to ("とり" to "bird"), "る" to ("よる" to "night"), "れ" to ("これ" to "this"), "ろ" to ("いろ" to "color"),
+        "わ" to ("わたし" to "I"), "を" to ("を" to "marks the object (said o)"), "ん" to ("ほん" to "book"),
+    )
+
     fun unit(text: String): KanaUnit? = byText[text]
 
     /**
