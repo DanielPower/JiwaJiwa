@@ -202,7 +202,8 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
             if (first.welcomeBack) "$counts · ${minutes.lowercase()}" else minutes,
             vm::startKana,
             when (then) {
-                is NextUp.Review -> "review ${then.due} due"
+                // "words", since the Review badge counts these and the kana together.
+                is NextUp.Review -> "review ${then.due} " + if (then.due == 1) "word" else "words"
                 is NextUp.Read -> (if (then.kind == ReadKind.CONTINUE) "finish " else "read ") + shortName(then.chapter.item)
                 else -> null
             },
