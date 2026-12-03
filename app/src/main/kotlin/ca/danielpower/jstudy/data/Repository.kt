@@ -490,8 +490,8 @@ class Repository private constructor(context: Context) {
         )
         // New words come from the story path, not reviews; only unlocked production cards are new here.
         val newWords = store.cards(
-            "state = ? AND direction = ? AND suspended = 0",
-            arrayOf(CardState.NEW.value.toString(), Direction.PRODUCTION.value.toString()),
+            "state = ? AND direction = ? AND due_at < ? AND suspended = 0",
+            arrayOf(CardState.NEW.value.toString(), Direction.PRODUCTION.value.toString(), limits.newDueBefore.toString()),
             "sort_key, id",
             limits.newCards,
         )
@@ -532,16 +532,16 @@ class Repository private constructor(context: Context) {
         val settings = settings()
         val reviewer = Reviewer(Fsrs(), clock(settings))
         val before = store.progress(card.wordId)
-        return save(card, before, reviewer.answer(card, before, correct, now, Random.Default), now)
+        return save(card, before, reviewer.answer(card, before, correct, now, Random.Default), reviewer, now)
     }
 
-    private fun save(card: Card, before: WordProgress, answer: Answer, now: Long): Pair<Answer, Undo> =
+    private fun save(card: Card, before: WordProgress, answer: Answer, reviewer: Reviewer, now: Long): Pair<Answer, Undo> =
         store.transaction { db ->
             store.updateCard(db, answer.card)
             store.saveProgress(db, answer.progress)
             val logId = store.insertLog(db, answer.log)
             val production = if (answer.unlockedProduction) {
-                store.insertNewCard(db, card.wordId, Direction.PRODUCTION, now / 1000)
+                store.insertNewCard(db, card.wordId, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
                     .takeIf { it > 0 }
             } else {
                 null
@@ -566,7 +566,7 @@ class Repository private constructor(context: Context) {
             store.saveProgress(db, known.progress)
             store.insertLog(db, known.log)
             if (known.unlockedProduction) {
-                store.insertNewCard(db, card.wordId, Direction.PRODUCTION, now / 1000)
+                store.insertNewCard(db, card.wordId, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
             }
         }
     }
@@ -741,7 +741,7 @@ class Repository private constructor(context: Context) {
                 store.saveProgress(db, known.progress)
                 store.insertLog(db, known.log)
                 if (known.unlockedProduction) {
-                    store.insertNewCard(db, wordId, Direction.PRODUCTION, now / 1000)
+                    store.insertNewCard(db, wordId, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
                 }
             }
         }
@@ -1071,7 +1071,7 @@ class Repository private constructor(context: Context) {
             val card = recognitionCard(id) ?: continue
             if (!reviewer.readCounts(card, now) || store.isSuspended(id)) continue
             val before = store.progress(id)
-            save(card, before, reviewer.read(card, before, now, Random.Default), now)
+            save(card, before, reviewer.read(card, before, now, Random.Default), reviewer, now)
         }
     }
 
@@ -1575,9 +1575,10 @@ class Repository private constructor(context: Context) {
         )
         // New words come from the story path, so only unlocked production cards wait here.
         val newWaiting = store.count(
-            "SELECT COUNT(*) FROM card WHERE state = ? AND direction = ? AND suspended = 0",
+            "SELECT COUNT(*) FROM card WHERE state = ? AND direction = ? AND due_at < ? AND suspended = 0",
             CardState.NEW.value,
             Direction.PRODUCTION.value,
+            limits.newDueBefore,
         )
         return Queue(
             newCards = minOf(limits.newCards, newWaiting),

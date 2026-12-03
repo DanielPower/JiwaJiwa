@@ -110,6 +110,28 @@ class StudyTest {
     }
 
     @Test
+    fun `a production card unlocked in a sitting waits for the next rollover`() {
+        val now = at("2026-10-10T20:00")
+        val today = clock.dayOf(now)
+        val card = Card(id = 1, wordId = 7, direction = Direction.RECOGNITION, state = CardState.REVIEW, stability = 5.0, difficulty = 5.0, lastReviewAt = at("2026-10-01T09:00"))
+        assertTrue(reviewer.answer(card, WordProgress(7, mastery = 30), correct = true, now = now).unlockedProduction)
+        val due = reviewer.productionDue(now)
+        assertEquals(at("2026-10-11T04:00"), due)
+
+        fun limits(at: Long, ahead: StudyAhead = StudyAhead()) =
+            DailyLimits.of(StudySettings(), ahead, clock, at, newIntroducedToday = 0, reviewsDoneToday = 0)
+        assertFalse(due < limits(now).newDueBefore, "not in today's sitting, so Done for today stays true")
+        assertFalse(due < limits(at("2026-10-11T03:59")).newDueBefore, "still today before 4am")
+        assertTrue(due < limits(at("2026-10-11T04:00")).newDueBefore, "joins the next day's reviews")
+        assertTrue(0L < limits(now).newDueBefore, "cards unlocked before this change are due as before")
+
+        val more = StudyAhead().studyMore(today)
+        assertTrue(due < limits(now, more).newDueBefore, "Study more brings it in")
+        val earlier = StudyAhead().studyMore(today - 1)
+        assertFalse(due < limits(now, earlier).newDueBefore, "a Study more on an earlier day doesn't")
+    }
+
+    @Test
     fun `study more pulls schedules a day forward and adds a day of new cards`() {
         val settings = StudySettings(newPerDay = 10, reviewCap = 200)
         val now = at("2026-10-10T20:00")

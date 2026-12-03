@@ -318,13 +318,14 @@ class ProgressStore(context: Context) : SQLiteOpenHelper(context, NAME, null, VE
         direction: Direction,
         sortKey: Long,
         suspended: Boolean = false,
+        dueAt: Long = 0L,
     ): Long {
         val values = ContentValues().apply {
             put("suspended", if (suspended) 1 else 0)
             put("word_id", wordId)
             put("direction", direction.value)
             put("state", CardState.NEW.value)
-            put("due_at", 0L)
+            put("due_at", dueAt)
             put("reps", 0)
             put("lapses", 0)
             put("sort_key", sortKey)

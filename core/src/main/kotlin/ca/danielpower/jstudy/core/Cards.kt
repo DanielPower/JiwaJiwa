@@ -132,6 +132,12 @@ class Reviewer(
     private val fsrs: Fsrs,
     private val clock: StudyClock,
 ) {
+    /**
+     * When a production card unlocked at [now] is first due: the next
+     * rollover, so it never joins a sitting that's already said it's done.
+     */
+    fun productionDue(now: Long): Long = clock.startOf(clock.dayOf(now) + 1)
+
     fun answer(card: Card, progress: WordProgress, correct: Boolean, now: Long, fuzz: Random? = null): Answer =
         grade(card, progress, if (correct) Rating.GOOD else Rating.AGAIN, now, fuzz)
 
