@@ -10,6 +10,7 @@ import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.KanaProgress
 import ca.danielpower.jstudy.core.KanaStage
 import ca.danielpower.jstudy.core.LogKind
+import ca.danielpower.jstudy.core.MetReading
 import ca.danielpower.jstudy.core.ReviewLog
 import ca.danielpower.jstudy.core.StartSource
 import ca.danielpower.jstudy.core.WordProgress
@@ -410,5 +411,22 @@ class ProgressStoreTest {
         assertNull(store.getValue("production_at"))
         assertNull(store.getValue("speech_narrator"))
         assertEquals("8", store.getValue("daily_new"))
+    }
+
+    @Test
+    fun upgradingToVersion14StartsWithNoReadingsMet() {
+        store.close()
+        context.deleteDatabase(ProgressStore.NAME)
+        val path = context.getDatabasePath(ProgressStore.NAME).apply { parentFile!!.mkdirs() }
+        SQLiteDatabase.openOrCreateDatabase(path, null).use { db ->
+            ProgressStore(context).onCreate(db)
+            db.execSQL("DROP TABLE reading_met")
+            db.version = 13
+        }
+
+        store = ProgressStore(context)
+        assertTrue(store.metReadings(listOf(3L)).isEmpty())
+        store.meetReadings(listOf(MetReading(3, "来:こ"), MetReading(3, "来:こ"), MetReading(4, "後:あと")))
+        assertEquals(setOf(MetReading(3, "来:こ")), store.metReadings(listOf(3L)))
     }
 }

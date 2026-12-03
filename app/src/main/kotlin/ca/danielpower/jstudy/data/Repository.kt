@@ -40,6 +40,9 @@ import ca.danielpower.jstudy.core.StudySettings
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.core.WordProgress
 import ca.danielpower.jstudy.core.ReadingWord
+import ca.danielpower.jstudy.core.MetReading
+import ca.danielpower.jstudy.core.ReadingsMet
+import ca.danielpower.jstudy.core.Ruby
 import ca.danielpower.jstudy.core.CastMember
 import ca.danielpower.jstudy.core.CastVoice
 import ca.danielpower.jstudy.core.Narration
@@ -245,8 +248,15 @@ data class StoryReading(
     val verticalAllowed: Boolean = true,
     /** What each name in the text is, for its word pane ([StoryCatalog.nameGloss]): 成田, Narita, Tokyo's main international airport. */
     val names: Map<String, String> = emptyMap(),
+    /** Readings of your words you've met in stories, beyond their dictionary forms ([ReadingsMet]). */
+    val metReadings: Set<MetReading> = emptySet(),
 ) {
     private val newPoints = teaches?.points.orEmpty().toSet()
+
+    /** Which of the text's readings you've met, so furigana fades a reading at a time ([Furigana.shows]). */
+    val readings: ReadingsMet by lazy {
+        ReadingsMet(metReadings, words.mapValues { (_, w) -> w.furigana?.map { Ruby(it.base, it.ruby) }.orEmpty() }.filterValues { it.isNotEmpty() })
+    }
 
     /** Whether word [id] is one you've started (or set aside), rather than new to you. */
     fun isKnown(id: Long?): Boolean {
@@ -888,6 +898,7 @@ class Repository private constructor(context: Context) {
             verticalAllowed = verticalAllowed(kana),
             names = (paragraphs + extra).flatten().filter { it.kind == WordKind.NAME }.map { it.surface }.distinct()
                 .mapNotNull { name -> catalog.nameGloss(name)?.let { name to it } }.toMap(),
+            metReadings = store.metReadings(ids),
         ).let { it.copy(clips = clips(story, it.narration)) }
     }
 
@@ -1236,6 +1247,8 @@ class Repository private constructor(context: Context) {
             } else {
                 readWords(story, lookedUp, now)
                 forgetWords(forgotten, now)
+                // Each word's reading as written here is met now, so its furigana can fade with the word (#200).
+                store.meetReadings(ReadingsMet.meetIn(paragraphs(story).flatten()))
                 startStoryWords(story, now)
             }
         }

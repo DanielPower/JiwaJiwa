@@ -13,6 +13,7 @@ import ca.danielpower.jstudy.core.KanaStage
 import ca.danielpower.jstudy.core.LogKind
 import ca.danielpower.jstudy.core.MasteryChange
 import ca.danielpower.jstudy.core.MasteryRules
+import ca.danielpower.jstudy.core.MetReading
 import ca.danielpower.jstudy.core.ReviewLog
 import ca.danielpower.jstudy.core.StartSource
 import ca.danielpower.jstudy.core.StartedWord
@@ -106,6 +107,7 @@ class ProgressStore(context: Context) : SQLiteOpenHelper(context, NAME, null, VE
         db.execSQL("CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         createStories(db)
         createKana(db)
+        createReadingMet(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -134,6 +136,36 @@ class ProgressStore(context: Context) : SQLiteOpenHelper(context, NAME, null, VE
         // Version 13: settings that were renamed or removed long ago, still left in some databases.
         if (oldVersion < 13 && hasColumn(db, "kv", "key")) {
             db.execSQL("DELETE FROM kv WHERE key IN ('new_per_day', 'production_at', 'speech_narrator')")
+        }
+        // Version 14: readings met in stories. It starts empty: a word's dictionary form counts as met without a row.
+        if (oldVersion < 14) createReadingMet(db)
+    }
+
+    /** Each reading of a word's kanji you've met in a story (core [MetReading]): 来:こ once you've read 来ない. */
+    private fun createReadingMet(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS reading_met (
+                word_id INTEGER NOT NULL,
+                reading TEXT NOT NULL,
+                PRIMARY KEY (word_id, reading)
+            )
+            """,
+        )
+    }
+
+    /** The readings you've met of words [ids]. */
+    fun metReadings(ids: Collection<Long>): Set<MetReading> {
+        if (ids.isEmpty()) return emptySet()
+        return readableDatabase.rawQuery(
+            "SELECT word_id, reading FROM reading_met WHERE word_id IN (${ids.joinToString(",")})",
+            null,
+        ).use { c -> buildSet { while (c.moveToNext()) add(MetReading(c.getLong(0), c.getString(1))) } }
+    }
+
+    fun meetReadings(readings: Collection<MetReading>) = transaction { db ->
+        for (r in readings) {
+            db.execSQL("INSERT OR IGNORE INTO reading_met (word_id, reading) VALUES (?, ?)", arrayOf<Any>(r.wordId, r.reading))
         }
     }
 
@@ -669,7 +701,7 @@ class ProgressStore(context: Context) : SQLiteOpenHelper(context, NAME, null, VE
 
     companion object {
         const val NAME = "progress.db"
-        const val VERSION = 13
+        const val VERSION = 14
         private const val CARD_COLUMNS =
             "id, word_id, direction, state, step, stability, difficulty, due_at, last_review_at, reps, lapses, introduced_day, start_source"
     }
