@@ -1310,7 +1310,7 @@ class Repository private constructor(context: Context) {
                 if (found.isEmpty()) continue
                 val gloss = gloss(id) ?: continue
                 for (t in found) {
-                    out[t] = KanaExample(word.surface, word.surface, gloss)
+                    out[t] = KanaExample(word.surface, word.surface, KanaCourse.shortGloss(gloss))
                     left.remove(t)
                 }
             }
@@ -1319,7 +1319,7 @@ class Repository private constructor(context: Context) {
             // A long first meaning ("sillago (any fish of genus Sillago, …)") is a word too rare to help.
             out[t] = dictionary.kanaWords(t, KANA_EXAMPLE_WORDS).firstNotNullOfOrNull { (id, spelled) ->
                 if (!kana.canRead(spelled, texts) || spelled in KanaCourse.notExamples) return@firstNotNullOfOrNull null
-                gloss(id)?.takeIf { it.length <= KANA_EXAMPLE_GLOSS }?.let { KanaExample(spelled, spelled, it) }
+                gloss(id)?.takeIf { it.length <= KANA_EXAMPLE_GLOSS }?.let { KanaExample(spelled, spelled, KanaCourse.shortGloss(it)) }
             } ?: continue
         }
         return out

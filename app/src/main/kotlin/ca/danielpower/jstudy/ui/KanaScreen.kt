@@ -122,11 +122,8 @@ private fun IntroRow(unit: KanaUnit, example: KanaExample?, onSay: () -> Unit) {
     KanaRow(unit.text, soundLabel(unit), lines, onSay.takeIf { !unit.mark })
 }
 
-/** "in 来た (きた), “came”": a word with [text] in, with its reading when the word spells it in kanji. */
-internal fun exampleLine(text: String, e: KanaExample): String {
-    val word = if (text in e.word) e.word else "${e.word} (${e.reading})"
-    return "in $word, “${e.meaning}”"
-}
+/** "in あお (ao), “blue”": a word with [text] in, with its romaji. */
+internal fun exampleLine(text: String, e: KanaExample): String = KanaCourse.exampleLine(text, e.word, e.reading, e.meaning)
 
 /** A kana large, its [label] and [lines] beside it, and a speaker if it has a sound: tap anywhere on it to hear it. */
 @Composable
