@@ -2,6 +2,7 @@ package ca.danielpower.jstudy.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class HeadwordTest {
     private fun word(surface: String, lemma: String, id: Long?, kind: WordKind = WordKind.WORD) =
@@ -71,5 +72,28 @@ class HeadwordTest {
             WordHead("来た", "きた", null, "来る", null),
             Headword.card(conjugated("来た", "来る", "きた"), null, null),
         )
+    }
+
+    @Test
+    fun `story spellings come from the chapters in reading order, the first one winning`() {
+        fun needs(vararg words: StepWord) = StepNeeds(words.toList(), words.size, emptySet(), emptySet())
+        val chapters = listOf(
+            needs(StepWord(2, "ついに"), StepWord(null, "アレックス")),
+            needs(StepWord(2, "遂に"), StepWord(3, "きれい")),
+        )
+        assertEquals(mapOf(2L to "ついに", 3L to "きれい"), Headword.storySpellings(chapters))
+    }
+
+    @Test
+    fun `a card takes the story's kana spelling over the dictionary's kanji one`() {
+        assertEquals("ついに", Headword.onCard("ついに", "遂に"))
+        assertEquals("きれい", Headword.onCard("きれい", "綺麗"))
+    }
+
+    @Test
+    fun `a card keeps the dictionary's spelling when the story wrote it that way, in other kanji or not at all`() {
+        assertNull(Headword.onCard("来る", "来る"))
+        assertNull(Headword.onCard("奇麗", "綺麗"))
+        assertNull(Headword.onCard(null, "遂に"))
     }
 }

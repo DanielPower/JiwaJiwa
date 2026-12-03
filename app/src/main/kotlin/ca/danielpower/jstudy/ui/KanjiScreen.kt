@@ -48,7 +48,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.Kanji
@@ -292,22 +291,21 @@ private fun DrawScope.inKanjiSpace(block: DrawScope.() -> Unit) {
 
 /** The kanji in a word, each with its first meanings, opening its page when tapped. */
 @Composable
-fun KanjiLinks(kanji: List<Kanji>, onOpen: (String) -> Unit, compact: Boolean = false) {
-    val size: Dp = if (compact) 36.dp else 44.dp
-    Column(verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 6.dp)) {
+fun KanjiLinks(kanji: List<Kanji>, onOpen: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (k in kanji) {
             Row(
                 Modifier.fillMaxWidth().clickable { onOpen(k.literal) }.padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(size).border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape), contentAlignment = Alignment.Center) {
-                    Text(k.literal, fontFamily = Gothic, fontSize = if (compact) 22.sp else 26.sp, lineHeight = if (compact) 26.sp else 30.sp)
+                Box(Modifier.size(44.dp).border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape), contentAlignment = Alignment.Center) {
+                    Text(k.literal, fontFamily = Gothic, fontSize = 26.sp, lineHeight = 30.sp)
                 }
                 Spacer(Modifier.width(12.dp))
                 Text(
                     k.meanings.take(3).joinToString(", "),
-                    style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
-                    color = if (compact) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),

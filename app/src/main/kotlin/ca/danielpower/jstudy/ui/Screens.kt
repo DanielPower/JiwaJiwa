@@ -57,7 +57,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.FuriganaMode
-import ca.danielpower.jstudy.data.Sense
 import ca.danielpower.jstudy.data.Summary
 import ca.danielpower.jstudy.data.Word
 import ca.danielpower.jstudy.data.levelLabel
@@ -360,11 +359,13 @@ private fun Count(label: String, value: Int, color: Color, modifier: Modifier) {
 @Composable
 private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
     val word = state.current.word
+    // Headed as the stories write it (ついに, not 遂に); the full entry keeps the dictionary's spelling.
+    val face = state.current.written?.let { word.copy(kanji = null, kana = it, furigana = null, usuallyKana = false) } ?: word
     val production = state.current.card.direction == Direction.PRODUCTION
     val revealed = state.revealed
     val noRipple = remember { MutableInteractionSource() }
     // The answer side says the word. A short one has room for the speaker beside it.
-    val speakerBeside = revealed && word.display.length <= 3
+    val speakerBeside = revealed && face.display.length <= 3
     val say = { vm.sayWord(word.kana) }
 
     Column(Modifier.fillMaxSize()) {
@@ -413,12 +414,12 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
 
                 if (production) {
                     Box(Modifier.fillMaxWidth().heightIn(min = 160.dp), contentAlignment = Alignment.Center) {
-                        Meanings(word.senses, limit = 3, large = true)
+                        CardMeaning(word, large = true)
                     }
                     if (state.revealed) {
                         HorizontalDivider(Modifier.padding(vertical = 20.dp), color = MaterialTheme.colorScheme.onSurface)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Bottom) {
-                            WordFace(word, showFurigana = true)
+                            WordFace(face, showFurigana = true)
                             if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), onClick = say)
                         }
                         CardRomaji(state.current, revealed = true)
@@ -434,15 +435,15 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
                                 modifier = Modifier.clickable(
                                     interactionSource = noRipple,
                                     indication = null,
-                                    enabled = word.showsKanji && state.current.furigana != FuriganaMode.OFF,
+                                    enabled = face.showsKanji && state.current.furigana != FuriganaMode.OFF,
                                 ) { vm.toggleFurigana() },
                             ) {
-                                WordFace(word, showFurigana = revealed || state.furiganaVisible)
+                                WordFace(face, showFurigana = revealed || state.furiganaVisible)
                             }
                             if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), onClick = say)
                         }
                         CardRomaji(state.current, revealed)
-                        if (!revealed && word.showsKanji && state.current.furigana == FuriganaMode.HIDDEN) {
+                        if (!revealed && face.showsKanji && state.current.furigana == FuriganaMode.HIDDEN) {
                             Text(
                                 "Tap the word for its reading",
                                 style = MaterialTheme.typography.labelMedium,
@@ -453,16 +454,13 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
                     }
                     if (revealed) {
                         HorizontalDivider(Modifier.padding(vertical = 20.dp), color = MaterialTheme.colorScheme.onSurface)
-                        Meanings(word.senses, limit = 3, large = false)
-                        if (state.current.kanji.isNotEmpty()) {
-                            Spacer(Modifier.height(20.dp))
-                            KanjiLinks(state.current.kanji, vm::openKanji, compact = true)
-                        }
+                        CardMeaning(word, large = false)
                     }
                 }
 
                 if (state.revealed) {
-                    Row(
+                    // Mastery 0 says nothing yet; the bar shows once the word has some.
+                    if (state.current.mastery > 0) Row(
                         modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -575,30 +573,19 @@ internal fun WordFace(word: Word, showFurigana: Boolean) {
 /** Numbers for numbered meanings, in digits a beginner can read. */
 internal fun numeral(i: Int) = "${i + 1}"
 
-/** Meanings, numbered in red when there are several. */
+/**
+ * A card's meaning: only the sense the stories teach (else the first), so the card stays about one thing;
+ * the word's page has the rest.
+ */
+internal fun cardGloss(word: Word): String? = word.storySense?.glosses?.joinToString("; ")
+
 @Composable
-internal fun Meanings(senses: List<Sense>, limit: Int, large: Boolean) {
-    val shown = senses.take(limit)
+private fun CardMeaning(word: Word, large: Boolean) {
+    val gloss = cardGloss(word) ?: return
     if (large) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            for (sense in shown) {
-                Text(
-                    sense.glosses.joinToString("; "),
-                    style = MaterialTheme.typography.headlineSmall,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
+        Text(gloss, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     } else {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            shown.forEachIndexed { i, sense ->
-                MeaningLine(if (shown.size > 1) numeral(i) else null, sense.glosses.joinToString("; "))
-            }
-        }
+        MeaningLine(null, gloss)
     }
 }
 

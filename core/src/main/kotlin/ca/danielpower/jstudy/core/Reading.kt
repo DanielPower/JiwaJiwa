@@ -186,6 +186,21 @@ data class Headword(val title: String, val alsoWritten: String?) {
             return WordHead(word.surface, word.reading, also, base, baseKana?.takeIf { it != base })
         }
 
+        /** How the stories first write each word, by its dictionary entry, from each chapter's [needs] in reading order. */
+        fun storySpellings(needs: List<StepNeeds>): Map<Long, String> {
+            val out = mutableMapOf<Long, String>()
+            for (n in needs) for (w in n.words) if (w.wordId != null) out.putIfAbsent(w.wordId, w.lemma)
+            return out
+        }
+
+        /**
+         * The spelling a review card heads a word with in place of the dictionary's [display]: the stories'
+         * when they write it in kana only (ついに, not 遂に), else null. A different kanji spelling keeps
+         * [display], since the card's furigana is for that one.
+         */
+        fun onCard(written: String?, display: String): String? =
+            of(written, display).title.takeIf { it != display && Kana.isKana(it) }
+
         /** How [paragraphs] first write each word, by its dictionary entry. */
         fun spellings(paragraphs: List<List<ReadingWord>>): Map<Long, String> {
             val out = mutableMapOf<Long, String>()
