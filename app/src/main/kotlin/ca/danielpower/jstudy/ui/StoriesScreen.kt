@@ -42,6 +42,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -1939,7 +1940,7 @@ private fun WordCard(
     }
     // Always from the top, so the title line and its buttons sit in the same place for every word.
     Column(
-        Modifier.fillMaxSize().padding(start = 20.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
+        Modifier.fillMaxSize().padding(start = 20.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1956,7 +1957,7 @@ private fun WordCard(
             }
             // The word's dictionary page, where there is one.
             if (entry != null) {
-                TextButton(onClick = { onEntry(entry.id) }) {
+                PaneButton(onClick = { onEntry(entry.id) }) {
                     Text("Full entry →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
                 }
             }
@@ -1995,11 +1996,11 @@ private fun WordCard(
                     Spacer(Modifier.width(8.dp))
                     if (entry.id in forgotten) {
                         Text("✓ Forgot", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        TextButton(onClick = { onForgot(entry.id) }) {
+                        PaneButton(onClick = { onForgot(entry.id) }) {
                             Text("Undo", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
                         }
                     } else {
-                        TextButton(onClick = { onForgot(entry.id) }) {
+                        PaneButton(onClick = { onForgot(entry.id) }) {
                             Text("I forgot this", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
                         }
                     }
@@ -2079,6 +2080,17 @@ private fun ParticleCard(points: List<GrammarPoint>, lessonFor: (GrammarPoint) -
             GrammarBody(first)
             for (point in points.drop(1)) GrammarNote(point, lessonFor(point))
         }
+    }
+}
+
+/**
+ * A word card's text button, as tall as its speaker rather than the 48dp
+ * touch minimum, so a two-line first meaning still fits in the pane.
+ */
+@Composable
+private fun PaneButton(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 36.dp) {
+        TextButton(onClick, Modifier.heightIn(min = 36.dp), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp), content = content)
     }
 }
 
