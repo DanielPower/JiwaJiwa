@@ -54,6 +54,9 @@ sealed interface NextUp<out T> {
     data object AllRead : NextUp<Nothing>
 }
 
+/** The chapter a chapter's end page offers next, and [back], the first one you haven't read, when that's another. */
+data class After<out T>(val next: T, val back: T? = null)
+
 object Suggest {
     /**
      * Reviews first once they pile up past the nudge, then the chapter you're
@@ -86,6 +89,19 @@ object Suggest {
 
     /** [chapter], if you opened it and left before finishing: its new words join reviews only once it's finished. */
     fun <T> unfinished(chapter: Candidate<T>?): Candidate<T>? = chapter?.takeIf { it.opened || it.resumePage > 0 }
+
+    /**
+     * Where a chapter's end page goes next in its story: the chapter that follows it when that's open,
+     * read or not; else the story's first open, unread chapter after [at], wrapping round; or null.
+     * [After.back] is that first unread chapter when the one that follows has been read, as after
+     * re-reading an earlier chapter: a link to pick up where you'd got to.
+     */
+    fun <T> after(chapters: List<T>, at: Int, open: (T) -> Boolean, read: (T) -> Boolean): After<T>? {
+        val following = chapters.getOrNull(at + 1)?.takeIf { open(it) || read(it) }
+        val unread = (chapters.drop(at + 1) + chapters.take(at)).firstOrNull { open(it) && !read(it) }
+        val next = following ?: unread ?: return null
+        return After(next, back = unread.takeIf { following != null && read(following) && it != following })
+    }
 
     private fun kind(c: Candidate<*>, anyRead: Boolean) = when {
         unfinished(c) != null -> ReadKind.CONTINUE

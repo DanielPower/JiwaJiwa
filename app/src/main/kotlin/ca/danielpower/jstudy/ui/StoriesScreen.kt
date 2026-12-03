@@ -2249,6 +2249,12 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             PrimaryButton(onClick = { vm.openStory(nextStep.storyId) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
                 Text(nextStep.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            // After a re-read: pick up at the first chapter you haven't read.
+            nextStep.back?.let { back ->
+                TextButton(onClick = { vm.openStory(back.storyId) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                    Text(back.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
         }
         TextButton(onClick = vm::readAgain, modifier = Modifier.align(Alignment.CenterHorizontally)) {
             Text("Read it again", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
