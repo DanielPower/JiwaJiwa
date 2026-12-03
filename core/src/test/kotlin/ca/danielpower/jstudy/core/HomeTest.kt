@@ -13,6 +13,38 @@ class HomeTest {
 
     // ------------------------------------------------------------ suggestion
 
+    // Chapters 1 to 10: read up to 9, 10 open, and with [locked] closed.
+    private fun path(read: Int = 9, locked: Set<Int> = emptySet()) = (1..10).toList().let { c ->
+        { at: Int -> Suggest.after(c, at - 1, open = { it !in locked }, read = { it <= read }) }
+    }
+
+    @Test
+    fun `after a chapter read for the first time, next is the one that follows it, with nowhere to pick up`() {
+        assertEquals(After(10), path()(9))
+    }
+
+    @Test
+    fun `after re-reading an earlier chapter, next is still the one that follows, with a place to pick up at the first unread`() {
+        assertEquals(After(7, back = 10), path()(6))
+    }
+
+    @Test
+    fun `re-reading the chapter just before the first unread one offers only that one`() {
+        assertEquals(After(9), path(read = 8)(8))
+    }
+
+    @Test
+    fun `a locked chapter is passed over for the next open one, wrapping round`() {
+        assertEquals(After(8), path(read = 3, locked = setOf(7))(6))
+        assertEquals(After(4), path(read = 3, locked = (7..10).toSet())(6))
+    }
+
+    @Test
+    fun `with every chapter of the story read, next is the one that follows and nowhere to pick up`() {
+        assertEquals(After(7), path(read = 10)(6))
+        assertEquals(null, path(read = 10)(10))
+    }
+
     @Test
     fun `back after days away, the overdue reviews come first with a welcome back`() {
         assertEquals(

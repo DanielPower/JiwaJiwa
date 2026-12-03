@@ -32,6 +32,7 @@ import ca.danielpower.jstudy.core.Recording
 import ca.danielpower.jstudy.core.StudyClock
 import ca.danielpower.jstudy.core.StudySession
 import ca.danielpower.jstudy.core.StudySettings
+import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.data.BackupException
 import ca.danielpower.jstudy.data.ChapterEntry
 import ca.danielpower.jstudy.data.Dashboard
@@ -315,7 +316,8 @@ data class ReadImpact(
 )
 
 /** The next chapter to read, and how to name it on the button. */
-data class NextStep(val storyId: Long, val label: String)
+/** A chapter to go to, and its button's label; [back] is a quieter link to pick up at your first unread chapter. */
+data class NextStep(val storyId: Long, val label: String, val back: NextStep? = null)
 
 
 
@@ -1185,17 +1187,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * After [chapter]: the chapter that follows it, read or not, when it's open; else its story's next
-     * open, unread chapter, or else the next story on the path that has one.
+     * After [chapter]: its story's next chapter ([Suggest.after]), with a link to pick up at the first one you haven't
+     * read when you've re-read an earlier one; or else the next story on the path that has one.
      */
     private fun nextStep(chapter: ChapterEntry): NextStep? {
         val path = repo.storyPath()
         val here = path.firstOrNull { it.series.id == chapter.series.id }
-        val following = here?.chapters?.let { c -> c.getOrNull(c.indexOfFirst { it.story.id == chapter.story.id } + 1) }
-        val sameStory = following?.takeIf { it.ready || it.read }
-            ?: here?.chapters?.let { c -> c.drop(c.indexOfFirst { it.story.id == chapter.story.id } + 1) + c }
-                ?.firstOrNull { it.ready && !it.read && it.story.id != chapter.story.id }
-        if (sameStory != null) return NextStep(sameStory.story.id, "Next: ${sameStory.chapter.number}. ${sameStory.chapter.story.title}")
+        val after = here?.chapters?.let { c -> Suggest.after(c, c.indexOfFirst { it.story.id == chapter.story.id }, { it.ready }, { it.read }) }
+        if (after != null) {
+            fun name(c: ChapterEntry) = "${c.chapter.number}. ${c.chapter.story.title}"
+            return NextStep(after.next.story.id, "Next: ${name(after.next)}", after.back?.let { NextStep(it.story.id, "Pick up at ${name(it)}") })
+        }
         val other = path.firstOrNull { it.series.id != chapter.series.id && it.next != null } ?: return null
         val next = other.next!!
         return NextStep(next.story.id, "Next story: ${other.series.title}")
