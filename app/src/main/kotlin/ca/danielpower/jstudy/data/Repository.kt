@@ -107,6 +107,8 @@ data class Dashboard(
     val streak: Int,
     /** Words seen, known and mastered at the end of each day, up to today. */
     val words: List<WordDay>,
+    /** "Plus 667 from your N5 level": level-filled and imported words [words] leaves out until you meet them; null with none. */
+    val waiting: String? = null,
     /** Words started and grammar learned in the week up to the last day anything was ([Recent.from]), newest first ([Recent.pick]). */
     val recent: List<RecentItem>,
     /** Reviews due past today's review limit, which wait for the days after. */
@@ -1521,6 +1523,7 @@ class Repository private constructor(context: Context) {
         val firsts = listOfNotNull(firstDays.values.filterNotNull().minOrNull(), active.minOrNull())
         val from = minOf(firsts.minOrNull() ?: today, today - MIN_GRAPH_DAYS + 1)
         val words = WordHistory.days(firstDays, started.associate { it.wordId to it.mastery }, changes, from, today)
+        val waiting = WordHistory.waiting(started, firstDays).line(readLevel())
         // Words met by answering or reading aren't the week's new words either.
         val ownWords = started.filter { it.source.recent && it.introducedDay != null }
         val rows = grammarRows()
@@ -1542,6 +1545,7 @@ class Repository private constructor(context: Context) {
             activeDays = active,
             streak = Streak.current(active, today),
             words = words,
+            waiting = waiting,
             recent = recent,
             reviewsLater = queue(settings, clock(settings), now).later,
             readAgain = if (next is NextUp.AllRead) readAgain(now) else null,

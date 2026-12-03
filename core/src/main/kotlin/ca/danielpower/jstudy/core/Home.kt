@@ -133,6 +133,18 @@ data class MasteryChange(val wordId: Long, val day: Long, val before: Int, val a
 /** A word with a recognition card that isn't new: its first day (null for older ones), mastery now and how it began. */
 data class StartedWord(val wordId: Long, val introducedDay: Long?, val mastery: Int, val source: StartSource)
 
+/** Level-filled and imported words not met in the app yet ([WordHistory.waiting]). */
+data class Waiting(val level: Int, val imported: Int) {
+    /** "Plus 667 from your N5 level and 40 imported", or null with none; [readLevel] is 5 for N5, [ReadLevel.NONE] for none. */
+    fun line(readLevel: Int): String? {
+        val parts = listOfNotNull(
+            level.takeIf { it > 0 }?.let { if (readLevel in 1..5) "$it from your N$readLevel level" else "$it from your level" },
+            imported.takeIf { it > 0 }?.let { "$it imported" },
+        )
+        return if (parts.isEmpty()) null else "Plus " + parts.joinToString(" and ")
+    }
+}
+
 object WordHistory {
     /**
      * The day each word was met in the app, null when there's no telling,
@@ -148,6 +160,16 @@ object WordHistory {
                 if (w.source.recent) put(w.wordId, w.introducedDay) else firstUse[w.wordId]?.let { put(w.wordId, it) }
             }
         }
+    }
+
+    /**
+     * The words filled in from your reading level or imported that [met]
+     * leaves out so far, for Home's line under the totals, so the level you
+     * picked doesn't look ignored.
+     */
+    fun waiting(words: List<StartedWord>, met: Map<Long, Long?>): Waiting {
+        val unmet = words.filter { it.wordId !in met }
+        return Waiting(unmet.count { it.source == StartSource.LEVEL }, unmet.count { it.source == StartSource.IMPORT })
     }
 
     /**

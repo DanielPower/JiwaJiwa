@@ -3,6 +3,7 @@ package ca.danielpower.jstudy.core
 import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class HomeTest {
     private fun pace(newToday: Int = 0, limit: Int = 20, reviewsDue: Int = 0, nudge: Int = 50) =
@@ -226,6 +227,24 @@ class HomeTest {
         val days = WordHistory.days(WordHistory.met(words, changes), emptyMap(), changes, from = 10, to = 12)
         assertEquals(listOf(1, 1, 2), days.map { it.seen })
         assertEquals(listOf(0, 0, 1), days.map { it.known })
+    }
+
+    @Test
+    fun `filled and imported words wait for a line under the totals until they're met`() {
+        val words = listOf(
+            StartedWord(1, 10, 50, StartSource.LEVEL),
+            StartedWord(2, 10, 50, StartSource.LEVEL),
+            StartedWord(3, 10, 70, StartSource.IMPORT),
+            StartedWord(4, 12, 0, StartSource.STORY),
+        )
+        val changes = listOf(MasteryChange(1, 10, 0, 50, LogKind.KNOWN), MasteryChange(2, 12, 50, 55, LogKind.READ))
+        val waiting = WordHistory.waiting(words, WordHistory.met(words, changes))
+        assertEquals(Waiting(level = 1, imported = 1), waiting)
+        assertEquals("Plus 1 from your N5 level and 1 imported", waiting.line(5))
+        assertEquals("Plus 667 from your N5 level", Waiting(667, 0).line(5))
+        assertEquals("Plus 40 imported", Waiting(0, 40).line(ReadLevel.NONE))
+        assertEquals("Plus 3 from your level", Waiting(3, 0).line(ReadLevel.NONE))
+        assertNull(Waiting(0, 0).line(5))
     }
 
     // ------------------------------------------------------------ recent

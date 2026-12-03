@@ -100,7 +100,7 @@ fun HomeScreen(d: Dashboard, vm: AppViewModel) {
             HomeHeader(d.today, vm::openSettings)
             NextCard(d, vm)
             StreakWeek(d.activeDays, d.streak, d.today)
-            WordsSection(d.words)
+            WordsSection(d.words, d.waiting)
             // The version keeps close to Recent rather than taking a gap of its own.
             Column {
                 RecentSection(d, vm)
@@ -510,8 +510,21 @@ private fun Modifier.dashedOutline(color: Color, radius: Dp, dash: Float = 4f): 
 // ------------------------------------------------------------------ words graph
 
 @Composable
-private fun WordsSection(words: List<WordDay>) {
+private fun WordsSection(words: List<WordDay>, waiting: String?) {
     var all by rememberSaveable { mutableStateOf(false) }
+    // Level-filled and imported words aren't in the counts until you meet them, so the level you picked doesn't look ignored.
+    @Composable
+    fun Waiting() {
+        if (waiting != null) {
+            Text(
+                waiting,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionLabel("Words", Modifier.weight(1f))
@@ -526,6 +539,7 @@ private fun WordsSection(words: List<WordDay>) {
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().dashedOutline(MaterialTheme.colorScheme.outlineVariant, 4.dp).padding(20.dp),
             )
+            Waiting()
             return@Column
         }
         val shown = if (all) words else words.takeLast(GRAPH_DAYS)
@@ -537,6 +551,7 @@ private fun WordsSection(words: List<WordDay>) {
             Total(last.known, "known", last.known - weekAgo.known, MaterialTheme.washi.verdigris, Modifier.weight(1f))
             Total(last.mastered, "mastered", last.mastered - weekAgo.mastered, MaterialTheme.washi.pine, Modifier.weight(1f))
         }
+        Waiting()
     }
 }
 
