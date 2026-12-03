@@ -159,3 +159,35 @@ fun romajiPieces(word: ReadingWord, unread: Set<String>, next: String? = null): 
     flush()
     return out
 }
+
+/**
+ * A line of [words] (a chapter's first paragraph, as a preview shows it) in
+ * romaji, a space between words: 成田だ。日本だ！ is "narita da. nihon da!".
+ * [speaker] goes first, as a script prints it. Null unless something in it
+ * has a kana in [unread], so it drops away as the reader's romaji does.
+ */
+fun romajiLine(words: List<ReadingWord>, unread: Set<String>, speaker: String? = null): String? {
+    fun unreadIn(text: String) = KanaCourse.unitsIn(text).any { it.text in unread }
+    val needs = (speaker != null && unreadIn(speaker)) || words.any { w -> w.ruby.any { unreadIn(it.ruby ?: it.base) } }
+    if (!needs) return null
+    // Each word as said: a kanji's reading, its kana as written (so は can be the particle).
+    val said = words.map { w ->
+        if (w.ruby.all { it.ruby == null }) w.surface to w.particles else w.ruby.joinToString("") { it.ruby ?: it.base } to emptyList()
+    }
+    val out = StringBuilder(speaker?.let { Romaji.of(it) + ": " }.orEmpty())
+    // Words take a space before them, except straight after an opening quote.
+    var opened = false
+    said.forEachIndexed { i, (text, particles) ->
+        val mark = PUNCTUATION[text]
+        if (mark == null || text == "「") {
+            if (out.isNotEmpty() && !out.endsWith(' ') && !opened) out.append(' ')
+            out.append(mark ?: Romaji.of(text, particles, said.getOrNull(i + 1)?.first))
+        } else {
+            out.append(mark)
+        }
+        opened = text == "「"
+    }
+    return out.toString().trim()
+}
+
+private val PUNCTUATION = mapOf("。" to ".", "、" to ",", "！" to "!", "？" to "?", "「" to "\"", "」" to "\"", "…" to "...", "……" to "...", "・" to " ")

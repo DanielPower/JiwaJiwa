@@ -215,10 +215,13 @@ sealed interface Screen {
         val place: ReaderPlace? = null,
         /** Why a story under Coming up is locked, once you tap it. */
         val lock: LockInfo? = null,
+        /** The first lines shown in romaji while they have kana you haven't practised, by chapter id. */
+        val romaji: Map<String, String> = emptyMap(),
     ) : Screen
 
     /** A story with more than one chapter: its chapters, and why one is locked once you tap it. */
-    data class Series(val entry: SeriesEntry, val lock: LockInfo? = null) : Screen
+    /** [romaji] as for [Stories]. */
+    data class Series(val entry: SeriesEntry, val lock: LockInfo? = null, val romaji: Map<String, String> = emptyMap()) : Screen
 
     data class StoryReader(
         val reading: StoryReading,
@@ -980,11 +983,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun showStories() {
         val path = repo.storyPath()
+        val nothingNew = nothingNew(path)
+        // The chapters whose first line the Read tab shows: each story's next, and those with nothing new.
+        val lines = path.filter { it.shown }.map { it.next ?: it.chapters.first() } + nothingNew
         _screen.value = Screen.Stories(
             path = path,
             pace = repo.pace(now()),
-            nothingNew = nothingNew(path),
+            nothingNew = nothingNew,
             place = repo.readerPlace(),
+            romaji = repo.firstLineRomaji(lines),
         )
     }
 
@@ -1000,7 +1007,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun showSeries(id: String) {
         val entry = repo.storyPath().firstOrNull { it.series.id == id } ?: return showStories()
-        _screen.value = Screen.Series(entry)
+        _screen.value = Screen.Series(entry, romaji = repo.firstLineRomaji(entry.chapters.filter { it.ready || it.read }))
     }
 
     /** Tapping a locked chapter, or a story under Coming up: what it's missing, and where to find it. */

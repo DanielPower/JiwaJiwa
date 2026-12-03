@@ -612,4 +612,26 @@ class KanaDrillTest {
         // The topic particle is said "wa".
         assertEquals(listOf(RubyPiece("は", "wa", true)), romajiPieces(word("は" to null, kind = WordKind.GRAMMAR, particles = listOf(0)), setOf("は")))
     }
+
+    @Test
+    fun `a preview line reads as romaji while it has a kana you haven't practised`() {
+        val line = listOf(
+            word("成田" to "なりた", kind = WordKind.NAME), word("だ" to null, kind = WordKind.GRAMMAR), word("。" to null, kind = WordKind.PUNCTUATION),
+            word("日本" to "にほん"), word("だ" to null, kind = WordKind.GRAMMAR), word("！" to null, kind = WordKind.PUNCTUATION),
+        )
+        assertEquals("narita da. nihon da!", romajiLine(line, setOf("だ")))
+        assertEquals("narita da. nihon da!", romajiLine(line, setOf("ほ")))
+        assertNull(romajiLine(line, setOf("あ")))
+        assertNull(romajiLine(line, emptySet()))
+    }
+
+    @Test
+    fun `a preview line keeps its speaker, quotes, particles and small tsu`() {
+        val line = listOf(
+            word("「" to null, kind = WordKind.PUNCTUATION), word("私" to "わたし"), word("は" to null, kind = WordKind.GRAMMAR, particles = listOf(0)),
+            word("行" to "い", "っ" to null), word("た" to null, kind = WordKind.GRAMMAR), word("」" to null, kind = WordKind.PUNCTUATION),
+        )
+        assertEquals("yuki: \"watashi wa it ta\"", romajiLine(line, setOf("ユ"), speaker = "ユキ"))
+        assertNull(romajiLine(line, setOf("ユ")))
+    }
 }
