@@ -104,7 +104,7 @@ Miho recommends manga, and Alex buys them all.
 Yuki's bass is too loud while Alex reads; she apologizes.
 
 - 12 words; 3 new of 3 allowed.
-- New: うるさい (N5), ベース (N1), ごめん (N2).
+- New: うるさい (N5), ベース (not JLPT), ごめん (N2).
 
 ### 13. Laundry day (`share-house/laundry-day`)
 

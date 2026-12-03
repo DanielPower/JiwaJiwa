@@ -1,6 +1,7 @@
 {
   "title": "The box",
   "plot": "Alex messages Sora alone: the box marked 'ticket' is full and he's bought a plane ticket to Tokyo for the day of the show. Sora promises to keep it secret, and the next morning Yuki won't wake up.",
+  "senses": {"守る": 2},
   "paragraphs": [
     [["次の日、アレックスさんから、メッセージが来た。", "The next day, a message came from Alex."], ["僕だけに。", "Just to me."]],
     [["アレックス|「ソラ、秘密、守れる？」", "\"Sora, can you keep a secret?\""], ["ソラ|「…何？」", "\"…What?\""]],

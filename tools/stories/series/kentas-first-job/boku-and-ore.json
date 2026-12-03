@@ -1,6 +1,7 @@
 {
   "title": "僕 and 俺",
   "plot": "Home from work, Kenta tells Yuki and Sora that at the office he's polite, and calls himself 僕.",
+  "senses": {"おかえり": 2},
   "paragraphs": [
     [["夜だ。", "Night."], ["ケンタが帰った。", "Kenta's home."]],
     [["ケンタ|「ただいま。」", "\"I'm home.\""], ["ユキ|「おかえり！」", "\"Welcome back!\""]],

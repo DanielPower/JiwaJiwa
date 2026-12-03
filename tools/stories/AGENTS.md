@@ -16,7 +16,7 @@ has no tokenizer of its own: what the check passes is exactly what it shows.
 | `grammar.json` | The grammar topics (lessons), in Grammar-list order: `id`, `title` (the pattern), `title_en`, `points` (from core `Grammar.kt`), a `summary`, `parts` (Japanese lines with their English, `["来た。", "I'm here."]`, and notes in English, plain strings, between them), and optionally `forms` and `more`. See "Writing a grammar lesson". Chapters name topics by `id`. |
 | `series/<id>/story.json` | A story's `title`, `blurb`, the stories it follows (`after`: story ids, or a chapter id such as `share-house/yukis-gig` to mean the story up to that chapter), `side` for a side story, an optional `narrator` (a Fish Audio voice id, when its narration shouldn't be in the usual narrator's voice), and `chapters`: its chapters' slugs in reading order. A chapter moved in from a story of its own is listed by its id (`tokyo-mountains/tokyo-mountains`) and its file stays where it was, in a folder that no longer has a `story.json`, so saved progress keeps its id. |
 | `voices.json` | The Fish Audio voices the stories are recorded in: `model`, the usual `narrator`, each of the `cast` by name, and `labels`, a voice for each kind (`woman`, `man`, `child`) for unnamed speakers. A blank id isn't recorded; the phone reads those lines. Someone new to the cast gets an entry here. Changing a voice records all of its lines again. |
-| `series/<id>/<slug>.json` | One chapter each, named by its slug (lowercase words joined by hyphens, usually from its title: `trash-day.json`): `title`, a one-line `plot`, optional `topic` (one grammar topic it teaches), `meets` (people it introduces, `{"name", "about", "voice", "pitch"}`: `voice` is `woman`, `man` or `child`, and the optional `pitch` (about 0.85 to 1.15) sets them apart from others of their kind, since phones have only a few Japanese voices; the same person keeps the same voice wherever they're met), `readings` and `senses` (see below), and `paragraphs`, each a list of `[Japanese sentence, English]`, or a note (`{"note": "English…"}`) between two of them. Its id is the story's id and its slug (`share-house/trash-day`), which saved progress uses. To add or move a chapter, add its file and put its slug where it goes in `chapters`; never rename a slug or delete a chapter people may have read. |
+| `series/<id>/<slug>.json` | One chapter each, named by its slug (lowercase words joined by hyphens, usually from its title: `trash-day.json`): `title`, a one-line `plot`, optional `topic` (one grammar topic it teaches), `meets` (people it introduces, `{"name", "about", "voice", "pitch"}`: `voice` is `woman`, `man` or `child`, and the optional `pitch` (about 0.85 to 1.15) sets them apart from others of their kind, since phones have only a few Japanese voices; the same person keeps the same voice wherever they're met), `readings`, `entries` and `senses` (see below), and `paragraphs`, each a list of `[Japanese sentence, English]`, or a note (`{"note": "English…"}`) between two of them. Its id is the story's id and its slug (`share-house/trash-day`), which saved progress uses. To add or move a chapter, add its file and put its slug where it goes in `chapters`; never rename a slug or delete a chapter people may have read. |
 | `series/<id>/SUMMARY.md` | Written by the tools, never by hand: the cast so far, each chapter's plot, words and new words, and every word and grammar topic known by the end. |
 | `PLAN.md` | The approved plan for the stories being written next: grammar topics in order, and each story's cast and outline. |
 | `COVERAGE.md` | Written by the tools: how many of the most common words the stories use, the words left (most common first), and the grammar points left. |
@@ -45,6 +45,15 @@ has no tokenizer of its own: what the check passes is exactly what it shows.
   a wrong reading there means a wrong card. It also lists the kanji words
   off the JLPT lists, the likeliest to be read the wrong way. The check
   fails if a pin isn't needed, or doesn't take.
+- When the reader matches a word to the wrong dictionary entry, and no
+  reading tells them apart, pin the entry in the chapter's `entries`: the
+  word as the text writes it (or its dictionary form), and the entry's id
+  (`"entries": {"ベース": 2845313}`, the bass guitar, not "base"). Find the
+  id in the dictionary's `word` and `form` tables. Pin it in the chapter
+  that first uses the word; the pin holds for that spelling in every
+  story and grammar page, and a spelling can be pinned to only one entry.
+  The check fails if no word is written that way, if the entry isn't
+  written or read that way, or if the reader already picks it.
 - When a new word's first dictionary sense isn't the one the chapter
   means, pin the sense in the chapter's `senses`: the word as the text
   writes it (or its dictionary form), and the sense's number, counting from

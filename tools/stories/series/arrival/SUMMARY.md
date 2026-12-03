@@ -88,7 +88,7 @@ Alex finds the share house, and someone calls his name.
 Alex meets Yuki, his housemate, and gushes about Tokyo.
 
 - 11 words; 1 new of 3 allowed.
-- New: よろしく (N3).
+- New: よろしく (not JLPT).
 
 ### 11. The room (`arrival/the-room`)
 

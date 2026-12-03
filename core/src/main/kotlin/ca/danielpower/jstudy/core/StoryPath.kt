@@ -13,6 +13,7 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
@@ -53,6 +54,13 @@ data class PathStory(
      * delicious). See [StorySenses].
      */
     val senses: Map<String, Int> = emptyMap(),
+    /**
+     * The dictionary entry it means for a word the reader matches to the
+     * wrong one: the word as written (or its dictionary form) to the entry's
+     * id (ベース: 2845313, the bass guitar, not "base"). It holds for that
+     * spelling in every story.
+     */
+    val entries: Map<String, Long> = emptyMap(),
     /** Cast names written in katakana, read as names even where the dictionary has a word spelled the same (リン, not 燐). */
     val names: Set<String> = emptySet(),
 )
@@ -253,6 +261,7 @@ object StoryPath {
                             notes = ch.notes(),
                             readings = ch["readings"]?.jsonObject.orEmpty().mapValues { it.value.jsonPrimitive.content },
                             senses = ch["senses"]?.jsonObject.orEmpty().mapValues { it.value.jsonPrimitive.int },
+                            entries = ch["entries"]?.jsonObject.orEmpty().mapValues { it.value.jsonPrimitive.long },
                             names = names,
                         ),
                         number = i + 1,

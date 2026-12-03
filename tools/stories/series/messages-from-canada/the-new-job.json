@@ -1,6 +1,7 @@
 {
   "title": "The new job",
   "plot": "Alex's new job is at a ramen shop in Canada; Yuki is at the manager's shop that night and shows him the photos, and the manager has questions about the eggs.",
+  "senses": {"お客さん": 2},
   "paragraphs": [
     [["仕事が終わった。", "Work was over."], ["夜、みんなにメッセージを送った。", "That night, I messaged everyone."]],
     [["アレックス|「新しい仕事は、ラーメン屋！」", "\"My new job's at a ramen shop!\""]],

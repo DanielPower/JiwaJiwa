@@ -1,6 +1,8 @@
 {
   "title": "The bass upstairs",
   "plot": "Yuki's bass is too loud while Alex reads; she apologizes.",
+  "entries": {"ベース": 2845313},
+  "senses": {"ベース": 2},
   "paragraphs": [
     [["今夜は休み。", "Tonight I'm off."]],
     [["ミホさんのマンガだ。", "The manga Miho picked."], ["おもしろい！", "It's great!"]],

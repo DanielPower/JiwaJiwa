@@ -1,6 +1,7 @@
 {
   "title": "Yuki's gig",
   "plot": "Everyone goes to Yuki's gig; even Kenta isn't sleepy.",
+  "senses": {"ライブ": 2, "楽しみ": 2},
   "paragraphs": [
     [["ユキ|「今夜、ライブだよ。来る？」", "\"I've got a gig tonight. Coming?\""], ["アレックス|「行く！」", "\"I'll go!\""]],
     [["アレックス|「ユキのベース？」", "\"You on bass?\""], ["ユキ|「うん、ベース。」", "\"Yeah, bass.\""]],

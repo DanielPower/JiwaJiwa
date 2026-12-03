@@ -1,6 +1,7 @@
 {
   "title": "The way home",
   "plot": "Walking home under the spring sky, everyone wants to hear Yuki sing next time.",
+  "senses": {"無理": 6},
   "paragraphs": [
     [["夜、みんなで帰った。", "Late that night, we all walked home together."]],
     [["ミホ|「楽しかった！」", "\"That was fun!\""], ["ケンタ|「ビール、うまかった。」", "\"The beer was good.\""]],
