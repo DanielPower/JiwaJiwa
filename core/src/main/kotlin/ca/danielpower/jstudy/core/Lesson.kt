@@ -91,6 +91,17 @@ object Lessons {
         return text.length == 1 && Kana.isKana(text)
     }
 
+    /**
+     * [topic]'s title cut to the forms a chapter uses, given the text of its
+     * uses there ([spans]): だ for "だ / です" in a chapter with no です. The
+     * whole title when it has one form, or the chapter uses all or none of them.
+     */
+    fun formsUsed(topic: GrammarTopic, spans: Collection<String>): String {
+        val forms = topic.title.split(" / ")
+        val used = forms.filter { form -> form.filter { it !in "～〜" }.let { f -> f.isNotEmpty() && spans.any { f in it } } }
+        return if (used.isEmpty() || used.size == forms.size) topic.title else used.joinToString(" / ")
+    }
+
     /** A line as a lesson and a chapter can both write it: without its speaker, the 「」 around it, or spaces. */
     fun lineKey(text: String): String = Speech.of(text).text.filter { it !in "「」 　" }
 
