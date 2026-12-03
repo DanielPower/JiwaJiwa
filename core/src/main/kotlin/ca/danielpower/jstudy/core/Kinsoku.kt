@@ -6,12 +6,12 @@ object Kinsoku {
     internal val HANGING = setOf("、", "。", "，", "．")
 
     /**
-     * Never start a line: closing brackets and punctuation belong with the word before them,
+     * Never start a line: closing brackets and punctuation (・ too, as in ダイチ・バンド) belong with the word before them,
      * small kana and ー with the sound they're part of. The ASCII ones are for a lesson's
      * English, where a full stop or comma can follow a Japanese word.
      */
     internal val CLOSING = setOf(
-        "、", "。", "，", "．", "」", "』", "）", "】", "〕", "！", "？", "!", "?", "…", "‥",
+        "、", "。", "，", "．", "」", "』", "）", "】", "〕", "！", "？", "!", "?", "…", "‥", "・",
         "ぁ", "ぃ", "ぅ", "ぇ", "ぉ", "っ", "ゃ", "ゅ", "ょ", "ゎ",
         "ァ", "ィ", "ゥ", "ェ", "ォ", "ッ", "ャ", "ュ", "ョ", "ヮ", "ヵ", "ヶ", "ー",
         ".", ",", ")", ":", ";",

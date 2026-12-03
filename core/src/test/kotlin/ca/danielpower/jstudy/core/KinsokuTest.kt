@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 class KinsokuTest {
     @Test
     fun `won't break before closing punctuation, small kana or a long vowel mark`() {
-        for (after in listOf("。", "、", "」", "）", "！", "？", "ゃ", "ゅ", "ょ", "っ", "ャ", "ュ", "ョ", "ッ", "ー", ". After", ", ")) {
+        for (after in listOf("。", "、", "」", "）", "！", "？", "ゃ", "ゅ", "ょ", "っ", "ャ", "ュ", "ョ", "ッ", "ー", "・", ". After", ", ")) {
             assertFalse(Kinsoku.mayBreak("春から", after), after)
         }
     }

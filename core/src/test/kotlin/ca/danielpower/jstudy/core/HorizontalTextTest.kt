@@ -29,6 +29,12 @@ class HorizontalTextTest {
     }
 
     @Test
+    fun `keeps a middle dot with the name before it`() {
+        val words = listOf(FlowWord("あ", 1f), FlowWord("ダイチ", 3f), FlowWord("・", 1f), FlowWord("バンド", 3f))
+        assertEquals(listOf(0..0, 1..2, 3..3), HorizontalText.lines(words, 4f))
+    }
+
+    @Test
     fun `keeps a lesson's English full stop with the Japanese before it`() {
         // "春から. After": the full stop is a word of the English that follows.
         val words = listOf(FlowWord("朝から, ", 4f), FlowWord("春から", 3f), FlowWord(". ", 1f), FlowWord("After ", 3f))
