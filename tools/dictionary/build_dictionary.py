@@ -38,7 +38,7 @@ OUTPUT = REPO / "app" / "src" / "main" / "assets" / "databases" / "dictionary.db
 CACHE = HERE / ".cache"
 
 # Bump when the table layout changes; the app's queries must match.
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 # Kanji and kana forms that are rare, outdated, irregular or search-only.
 BAD_KANJI_TAGS = {"rK", "sK", "oK", "iK"}
@@ -95,6 +95,12 @@ CREATE INDEX index_kanji_jlpt ON kanji (jlpt);
 CREATE TABLE tag (
     code TEXT NOT NULL PRIMARY KEY,
     description TEXT NOT NULL
+);
+
+-- British spellings the build made American, so English search finds them.
+CREATE TABLE spelling (
+    british TEXT NOT NULL PRIMARY KEY,
+    american TEXT NOT NULL
 );
 
 CREATE TABLE meta (
@@ -511,6 +517,209 @@ def segments(word: Word, furigana: dict) -> tuple[list | None, bool]:
     return [[word.kanji, word.kana]], False
 
 
+# ---------------------------------------------------------------- spelling
+
+
+# JMdict and KANJIDIC write British English; the app is in American English.
+# Word families match inside longer words too (discoloured, kilometre).
+_OUR = (
+    "arbour ardour armour behaviour clamour colour demeanour endeavour favour fervour flavour harbour honour"
+    " humour labour neighbour odour parlour rigour rumour saviour savour splendour succour tumour valour vapour"
+    " vigour"
+).split()
+# Only after these prefixes, so names like barbouri keep their spelling.
+_OUR_PREFIXES = "|".join(["", "de", "dis", "mis", "multi", "neuro", "tri", "un", "vari", "water"])
+# Roots of -re words: centre, centres, centred, centring.
+_RE = "calib cent fib goit lit meag met mit nit sab saltpet scept somb spect theat tit".split()
+# Roots of -ise words; "-ise" alone (rise, promise) is left alone.
+_ISE = (
+    "apologis authoris capitalis centralis characteris civilis coloris criticis emphasis fertilis harmonis legalis"
+    " liberalis localis memoris minimis mobilis modernis nationalis neutralis normalis organis popularis"
+    " privatis realis recognis specialis standardis sterilis summaris symbolis sympathis visualis vocalis"
+).split()
+_ISE_ENDINGS = "e es ed ing er ers ation ations".split()
+_YSE = "analys catalys dialys electrolys hydrolys paralys".split()
+# Words that double their l before -ed or -ing only in British spelling.
+_LL = (
+    "cancel channel counsel dial dishevel duel equal fuel jewel label level marshal model panel parallel"
+    " pedal quarrel ravel rival shovel signal snorkel total travel tunnel yodel"
+).split()
+_WORDS = {
+    "acknowledgement": "acknowledgment",
+    "aeroplane": "airplane",
+    "aeroplanes": "airplanes",
+    "ageing": "aging",
+    "aluminium": "aluminum",
+    "anaemia": "anemia",
+    "anaemic": "anemic",
+    "anaesthesia": "anesthesia",
+    "anaesthetic": "anesthetic",
+    "anaesthetics": "anesthetics",
+    "analogue": "analog",
+    "artefact": "artifact",
+    "artefacts": "artifacts",
+    "catalogue": "catalog",
+    "catalogues": "catalogs",
+    "catalogued": "cataloged",
+    "cheque": "check",
+    "cheques": "checks",
+    "cosy": "cozy",
+    "defence": "defense",
+    "defences": "defenses",
+    "diarrhoea": "diarrhea",
+    "draught": "draft",
+    # In JMdict "draughts" is the board game, next to "checkers (board game)".
+    "draughts": "checkers",
+    "encyclopaedia": "encyclopedia",
+    "enrol": "enroll",
+    "enrolment": "enrollment",
+    "faeces": "feces",
+    "foetal": "fetal",
+    "foetus": "fetus",
+    "fulfil": "fulfill",
+    "fulfilment": "fulfillment",
+    "gaol": "jail",
+    "grey": "gray",
+    "greyish": "grayish",
+    "gynaecologist": "gynecologist",
+    "gynaecology": "gynecology",
+    "haemorrhage": "hemorrhage",
+    "haemorrhoids": "hemorrhoids",
+    "instalment": "installment",
+    "instalments": "installments",
+    "jewellery": "jewelry",
+    "judgement": "judgment",
+    "judgements": "judgments",
+    "kerb": "curb",
+    "leukaemia": "leukemia",
+    "lustre": "luster",
+    "licence": "license",
+    "licences": "licenses",
+    "liquorice": "licorice",
+    "manoeuvre": "maneuver",
+    "manoeuvres": "maneuvers",
+    "manoeuvred": "maneuvered",
+    "manoeuvring": "maneuvering",
+    "maths": "math",
+    "mediaeval": "medieval",
+    "mould": "mold",
+    "moulds": "molds",
+    "moulded": "molded",
+    "moulding": "molding",
+    "mouldy": "moldy",
+    "moustache": "mustache",
+    "oedema": "edema",
+    "oestrogen": "estrogen",
+    "offence": "offense",
+    "offences": "offenses",
+    "orthopaedic": "orthopedic",
+    "paediatric": "pediatric",
+    "paediatrician": "pediatrician",
+    "paediatrics": "pediatrics",
+    "plough": "plow",
+    "ploughs": "plows",
+    "ploughed": "plowed",
+    "ploughing": "plowing",
+    "practise": "practice",
+    "practised": "practiced",
+    "practising": "practicing",
+    "pretence": "pretense",
+    "programme": "program",
+    "programmes": "programs",
+    "pyjamas": "pajamas",
+    "sceptic": "skeptic",
+    "sceptical": "skeptical",
+    "scepticism": "skepticism",
+    "skilful": "skillful",
+    "skilfully": "skillfully",
+    "speciality": "specialty",
+    "storey": "story",
+    "storeys": "stories",
+    "sulphate": "sulfate",
+    "sulphide": "sulfide",
+    "sulphur": "sulfur",
+    "sulphuric": "sulfuric",
+    "tyre": "tire",
+    "tyres": "tires",
+    "wilful": "willful",
+    "wilfully": "willfully",
+    "woollen": "woolen",
+    "yoghurt": "yogurt",
+}
+_FAMILIES = [
+    (re.compile("^(" + _OUR_PREFIXES + ")(" + "|".join(_OUR) + ")"), lambda m: m[1] + m[2][:-3] + "or"),
+    (
+        re.compile("(" + "|".join(_RE) + ")(re|res|red|ring)$"),
+        lambda m: m[1] + {"re": "er", "res": "ers", "red": "ered", "ring": "ering"}[m[2]],
+    ),
+    (re.compile("(" + "|".join(_ISE) + ")(" + "|".join(_ISE_ENDINGS) + ")$"), lambda m: m[1][:-1] + "z" + m[2]),
+    (re.compile("(" + "|".join(_YSE) + ")(e|ed|ing|er|ers)$"), lambda m: m[1][:-1] + "z" + m[2]),
+    (re.compile("(" + "|".join(_LL) + ")l(ed|ing|er|ers|ist|ists)$"), lambda m: m[1] + m[2]),
+]
+
+
+def american_word(word: str) -> str:
+    """The American spelling of one word. Capitalized words are names (Labour Party, Earl Grey) and keep theirs."""
+    if word[0].isupper() and not word.isupper():
+        return word
+    lower = word.lower()
+    out = _WORDS.get(lower)
+    if out is None:
+        out = lower
+        for pattern, fix in _FAMILIES:
+            out = pattern.sub(fix, out)
+    if out == lower:
+        return word
+    return out.upper() if word.isupper() and len(word) > 1 else out
+
+
+def american(text: str, changed: dict[str, str] | None = None) -> str:
+    """English text with British spellings made American, a whole word at a time; [changed] collects them.
+
+    JMdict often gives the other spelling in brackets ("rumour (rumor)", "(colour, color)"), so a bracketed
+    word that the change made, and that the text now has elsewhere, is dropped.
+    """
+    made: set[str] = set()
+
+    def fix(m: re.Match) -> str:
+        out = american_word(m[0])
+        if out != m[0]:
+            made.add(out.lower())
+            if changed is not None:
+                changed[m[0].lower()] = out.lower()
+        return out
+
+    text = re.sub(r"[A-Za-z]+", fix, text)
+    if not made:
+        return text
+
+    def has(rest: str, word: str) -> bool:
+        return re.search(r"(?<![a-z])" + word + r"(?![a-z])", rest.lower()) is not None
+
+    def bracket(m: re.Match) -> str:
+        items = m[1].split(", ")
+        i = 0
+        while i < len(items):
+            word = items[i].lower()
+            rest = text[: m.start()] + ", ".join(items[:i] + items[i + 1 :]) + text[m.end() :]
+            if word in made and has(rest, word):
+                del items[i]
+            else:
+                i += 1
+        return "(" + ", ".join(items) + ")" if items else ""
+
+    out = re.sub(r"\(([^()]*)\)", bracket, text)
+    return re.sub(r"  +", " ", out).replace(" )", ")").strip()
+
+
+def american_list(texts: list[str], changed: dict[str, str]) -> list[str]:
+    """Each text made American, without the repeats that leaves ("colour; color", "checkers (board game); draughts")."""
+    made = [(american(t, changed), t) for t in texts]
+    # A changed text that another one already says, with a note in brackets, adds nothing.
+    noted = {re.sub(r" *\([^()]*\)", "", out).strip() for out, _ in made if "(" in out}
+    return list(dict.fromkeys(out for out, t in made if out == t or out not in noted))
+
+
 # ---------------------------------------------------------------- build
 
 
@@ -602,6 +811,7 @@ def write_db(result: Build, path: Path) -> None:
     try:
         db.executescript(SCHEMA)
         used_tags: set[str] = set()
+        spellings: dict[str, str] = {}
         orders: list[int | None] = list(range(len(result.words))) + [None] * len(result.others)
         for order, w in zip(orders, result.words + result.others):
             seg = result.furigana[w.id]
@@ -630,8 +840,8 @@ def write_db(result: Build, path: Path) -> None:
                         i,
                         json.dumps(s["partOfSpeech"]),
                         json.dumps(s["misc"]),
-                        json.dumps([g["text"] for g in s["gloss"]], ensure_ascii=False),
-                        "; ".join(s["info"]) or None,
+                        json.dumps(american_list([g["text"] for g in s["gloss"]], spellings), ensure_ascii=False),
+                        american("; ".join(s["info"]), spellings) or None,
                     ),
                 )
         for k in result.kanji:
@@ -639,7 +849,7 @@ def write_db(result: Build, path: Path) -> None:
                 "INSERT INTO kanji VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     k.literal,
-                    json.dumps(k.meanings, ensure_ascii=False),
+                    json.dumps(american_list(k.meanings, spellings), ensure_ascii=False),
                     json.dumps(k.onyomi, ensure_ascii=False),
                     json.dumps(k.kunyomi, ensure_ascii=False),
                     k.strokes,
@@ -651,6 +861,7 @@ def write_db(result: Build, path: Path) -> None:
             )
         for code in sorted(used_tags):
             db.execute("INSERT INTO tag VALUES (?, ?)", (code, result.tags.get(code, code)))
+        db.executemany("INSERT INTO spelling VALUES (?, ?)", sorted(spellings.items()))
         for key, value in sorted(result.meta.items()):
             db.execute("INSERT INTO meta VALUES (?, ?)", (key, value))
         db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")

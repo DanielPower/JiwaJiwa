@@ -203,7 +203,7 @@ class Dictionary(context: Context) {
             }
         }
         if (q.any { it in 'a'..'z' || it in 'A'..'Z' }) {
-            val english = q.lowercase()
+            val english = american(q.lowercase())
             val word = Regex("(^|[^a-z])" + Regex.escape(english) + "($|[^a-z])")
             db.rawQuery(
                 "SELECT word_id, ord, gloss FROM sense WHERE gloss LIKE ? ESCAPE '\\'",
@@ -231,6 +231,14 @@ class Dictionary(context: Context) {
     fun forms(id: Long): List<String> =
         db.rawQuery("SELECT text FROM form WHERE word_id = ? ORDER BY is_kana, ord", arrayOf(id.toString())).use { c ->
             buildList { while (c.moveToNext()) add(c.getString(0)) }
+        }
+
+    /** [text] with the British spellings the dictionary build changed made American too, so "colour" finds color. */
+    private fun american(text: String): String =
+        Regex("[a-z]+").replace(text) { m ->
+            db.rawQuery("SELECT american FROM spelling WHERE british = ?", arrayOf(m.value)).use { c ->
+                if (c.moveToFirst()) c.getString(0) else m.value
+            }
         }
 
     private fun escapeLike(s: String) = s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
