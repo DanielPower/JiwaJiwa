@@ -58,6 +58,16 @@ class StorySourceTest {
     }
 
     @Test
+    fun `names say what they are, from names json or the cast's about`() {
+        val root = root(listOf("a"), chapter = """{"title": "T", "plot": "P", "meets": [{"name": "ユキ", "about": "a housemate", "voice": "woman"}], "paragraphs": [[["ユキ|「成田だ。」", "\"Narita.\""]]]}""")
+        File(root, "tools/stories/names.json").writeText("""{"成田": "Narita, Tokyo's main airport"}""")
+        val catalog = StoryPath.parse(StorySource.pathJson(root))
+        assertEquals("Narita, Tokyo's main airport", catalog.nameGloss("成田"))
+        assertEquals("a housemate", catalog.nameGloss("ユキ"))
+        assertEquals(null, catalog.nameGloss("東京"))
+    }
+
+    @Test
     fun `a chapter's pinned readings reach the app`() {
         val chapter = """{"title": "T", "plot": "P", "readings": {"方": "かた"}, "paragraphs": [[["あの方だ。", "It's that person."]]]}"""
         val story = StoryPath.parse(StorySource.pathJson(root(listOf("a"), chapter = chapter))).chapters.single().second.story

@@ -228,6 +228,8 @@ data class StoryReading(
     val unclearKana: Set<String> = emptySet(),
     /** Whether the reader offers vertical text: once every kana you learn has come clear ([Repository.verticalAllowed]). */
     val verticalAllowed: Boolean = true,
+    /** What each name in the text is, for its word pane ([StoryCatalog.nameGloss]): 成田, Narita, Tokyo's main airport. */
+    val names: Map<String, String> = emptyMap(),
 ) {
     private val newPoints = teaches?.points.orEmpty().toSet()
 
@@ -850,6 +852,8 @@ class Repository private constructor(context: Context) {
             unreadKana = kana.unread,
             unclearKana = kana.unclear,
             verticalAllowed = verticalAllowed(kana),
+            names = (paragraphs + extra).flatten().filter { it.kind == WordKind.NAME }.map { it.surface }.distinct()
+                .mapNotNull { name -> catalog.nameGloss(name)?.let { name to it } }.toMap(),
         ).let { it.copy(clips = clips(story, it.narration)) }
     }
 

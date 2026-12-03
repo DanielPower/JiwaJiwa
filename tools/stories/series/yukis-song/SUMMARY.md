@@ -81,7 +81,7 @@ Winter comes and the live house says hardly any tickets have sold, even after al
 
 Sora hears Yuki singing through the wall late every night, her voice getting rougher; she won't rest, and when Sora messages Alex, Alex asks him to look after her, for now.
 
-- 164 words; 4 new of 4 allowed.
+- 165 words; 4 new of 4 allowed.
 - New: 遅い (おそい, N5), 変 (へん, N4), 喉 (のど, N4), 休む (やすむ, N5).
 
 ### 9. The box (`yukis-song/the-box`)

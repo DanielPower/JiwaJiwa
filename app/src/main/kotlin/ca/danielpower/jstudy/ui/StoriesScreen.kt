@@ -2006,7 +2006,11 @@ private fun WordCard(
             }
             if (entry == null) {
                 if (!grammarOnly) Text(
-                    if (word.kind == WordKind.NAME) "A name or number" else "Not in the dictionary",
+                    when {
+                        word.kind != WordKind.NAME -> "Not in the dictionary"
+                        // Names say what they are (成田: Narita, Tokyo's main airport); numbers in digits are themselves.
+                        else -> reading.names[word.surface] ?: if (word.surface.all(Char::isDigit)) "A number" else "A name"
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

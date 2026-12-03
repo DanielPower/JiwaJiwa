@@ -133,7 +133,12 @@ data class StoryCatalog(
     val grammar: List<GrammarTopic>,
     /** The voices the stories are recorded in. */
     val voices: RecordedVoices = RecordedVoices(),
+    /** What each name in the stories that isn't one of the cast is, in a line (成田: Narita, Tokyo's main airport), from tools/stories/names.json. */
+    val names: Map<String, String> = emptyMap(),
 ) {
+    /** What the name [name] is, for the word pane: its line in [names], or the cast member's `about`. */
+    fun nameGloss(name: String): String? = names[name] ?: cast.firstOrNull { it.name == name }?.about
+
     val chapters: List<Pair<PathSeries, Chapter>> get() = series.flatMap { s -> s.chapters.map { s to it } }
 
     fun topic(id: String?): GrammarTopic? = grammar.firstOrNull { it.id == id }
@@ -290,7 +295,8 @@ object StoryPath {
                 }.toMap(),
             )
         } ?: RecordedVoices()
-        return StoryCatalog(series, grammar, voices)
+        val glosses = root["names"]?.jsonObject.orEmpty().mapValues { it.value.jsonPrimitive.content }
+        return StoryCatalog(series, grammar, voices, glosses)
     }
 
     /**

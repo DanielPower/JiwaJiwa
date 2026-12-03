@@ -30,7 +30,7 @@ Everyone met by the end, in the chapter that introduces them.
 
 Kenta's ice cream has gone missing and he questions Sora and Yuki, until Sora finds the empty box on Kenta's own desk: he ate it himself while gaming late at night.
 
-- 83 words; 0 new of 3 allowed.
+- 84 words; 0 new of 3 allowed.
 
 ## Known at the end
 

@@ -135,6 +135,15 @@ class StoryCheck(private val tools: StoryTools) {
             }
         }
 
+        // Every name in the stories says what it is in the word pane: the cast by their `about`, the rest
+        // in names.json. Numbers in digits say nothing more than themselves.
+        val named = HashMap<String, String>()
+        for ((page, paragraphs) in tools.text + tools.runs) for (w in paragraphs.flatten()) {
+            if (w.kind == WordKind.NAME && !w.surface.all(Char::isDigit)) named.putIfAbsent(w.surface, page)
+        }
+        for ((name, page) in named) if (catalog.nameGloss(name) == null) problem(page, "$name is a name with no line saying what it is: add it to tools/stories/names.json")
+        for (name in catalog.names.keys - named.keys) problem(null, "names.json: no story has the name $name")
+
         // Anyone in a story's cast. Any other speaker is a description (店員, 男の人), fine anywhere.
         val cast = catalog.chapters.flatMap { it.second.meets.map { m -> m.name } }.toSet()
         // Each of the cast has a voice to read their lines in, the same wherever they're met.
