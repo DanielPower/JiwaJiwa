@@ -50,6 +50,16 @@ object MasteryRules {
         else -> WordStage.SEEN
     }
 
+    /**
+     * What follows a word's stage: nothing at 0, where "Seen · mastery 0" would read as a contradiction,
+     * the scale while it's seen or known, and the bare number once mastered.
+     */
+    fun stageDetail(mastery: Int): String = when {
+        mastery <= 0 -> ""
+        stage(mastery) == WordStage.MASTERED -> " · mastery $mastery"
+        else -> " · mastery $mastery of $MAX"
+    }
+
     /** Mastery against stability in days: a week is 40, a month 70, three months 100. */
     private val POINTS = listOf(0 to 1.0, 40 to 7.0, 70 to 30.0, 100 to 90.0)
 

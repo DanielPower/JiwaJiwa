@@ -1973,7 +1973,7 @@ private fun WordCard(
                             withStyle(SpanStyle(color = stageColor, fontWeight = FontWeight.Bold)) {
                                 append(MasteryRules.stage(status.mastery).label)
                             }
-                            append(" · mastery ${status.mastery}")
+                            append(MasteryRules.stageDetail(status.mastery))
                         }
                     },
                     style = MaterialTheme.typography.labelMedium,
