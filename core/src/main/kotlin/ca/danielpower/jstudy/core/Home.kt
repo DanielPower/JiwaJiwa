@@ -15,13 +15,15 @@ data class Candidate<out T>(
     val resumePage: Int = 0,
     /** How many pages the chapter had then, or 0 when unknown. */
     val pages: Int = 0,
+    /** Whether you opened it and left before finishing, even on its first page. */
+    val opened: Boolean = false,
 )
 
 enum class ReadKind {
     /** Nothing read yet: the first chapter. */
     START,
 
-    /** A chapter you left part way through. */
+    /** A chapter you opened and left before finishing. */
     CONTINUE,
 
     /** The next chapter, which starts with its grammar's page. */
@@ -67,8 +69,8 @@ object Suggest {
     }
 
     private fun kind(c: Candidate<*>, anyRead: Boolean) = when {
-        !anyRead && c.resumePage == 0 -> ReadKind.START
-        c.resumePage > 0 -> ReadKind.CONTINUE
+        c.opened || c.resumePage > 0 -> ReadKind.CONTINUE
+        !anyRead -> ReadKind.START
         c.teachesGrammar -> ReadKind.LESSON
         else -> ReadKind.NEXT
     }

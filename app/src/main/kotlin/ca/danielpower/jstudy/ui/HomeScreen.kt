@@ -194,7 +194,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
         ).joinToString(", "),
         "About ${kana.minutes} minute" + if (kana.minutes == 1) "" else "s",
         vm::startKana,
-        (d.next as? NextUp.Read)?.let { "read ${shortName(it.chapter.item)}" },
+        (d.next as? NextUp.Read)?.let { (if (it.kind == ReadKind.CONTINUE) "finish " else "read ") + shortName(it.chapter.item) },
         { (d.next as? NextUp.Read)?.let { vm.openStory(it.chapter.item.story.id) } },
     )
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -273,8 +273,13 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                 ReadKind.CONTINUE -> NextContent(
                     "Continue · page ${c.resumePage + 1}" + if (c.pages > 0) " of ${c.pages}" else "",
                     colors.primary,
-                    chapterName(e),
-                    seriesLine(e, c),
+                    "Finish ${chapterName(e)}",
+                    // Its words only join reviews once the 読了 stamp is in, so say so rather than leave it to be found out.
+                    when (c.newWords) {
+                        0 -> seriesLine(e, c)
+                        1 -> "Then its new word joins your reviews"
+                        else -> "Then its ${c.newWords} new words join your reviews"
+                    },
                     open,
                     reviewAlt(next.orReview),
                     vm::startReview,
@@ -346,7 +351,7 @@ private fun chapterName(e: ChapterEntry) =
     if (e.series.single) e.series.title else "Ch. ${e.chapter.number} · ${e.chapter.story.title}"
 
 /** "Ch. 5", or a one-chapter story's title. */
-private fun shortName(e: ChapterEntry) = if (e.series.single) e.series.title else "Ch. ${e.chapter.number}"
+internal fun shortName(e: ChapterEntry) = if (e.series.single) e.series.title else "Ch. ${e.chapter.number}"
 
 /** The story it's in and what's new in it: "The Share House · 4 new words". */
 private fun seriesLine(e: ChapterEntry, c: Candidate<ChapterEntry>) = listOfNotNull(

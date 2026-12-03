@@ -59,6 +59,9 @@ class HomeTest {
         assertEquals(ReadKind.START, (Suggest.next(pace(), 0, ch5, null, anyRead = false) as NextUp.Read).kind)
         val half = ch5.copy(resumePage = 3)
         assertEquals(ReadKind.CONTINUE, (Suggest.next(pace(), 0, half, null, anyRead = false) as NextUp.Read).kind)
+        // Left on its first page, it's still a chapter to finish rather than to start.
+        val left = ch5.copy(opened = true)
+        assertEquals(ReadKind.CONTINUE, (Suggest.next(pace(), 0, left, null, anyRead = false) as NextUp.Read).kind)
         val lesson = ch5.copy(teachesGrammar = true)
         assertEquals(ReadKind.LESSON, (Suggest.next(pace(), 0, lesson, null, anyRead = true) as NextUp.Read).kind)
     }
