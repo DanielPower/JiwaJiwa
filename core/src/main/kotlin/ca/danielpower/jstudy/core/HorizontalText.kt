@@ -27,7 +27,7 @@ object HorizontalText {
             if (k == 0) {
                 starts += 0
             } else if (x + word.width > width) {
-                fun bad(i: Int) = words[i].glued || words[i].text.take(1) in Kinsoku.CLOSING || words[i - 1].text.takeLast(1) in Kinsoku.OPENING
+                fun bad(i: Int) = words[i].glued || !Kinsoku.mayBreak(words[i - 1].text, words[i].text)
                 val lineStart = starts.last()
                 var start = k
                 while (start > lineStart + 1 && bad(start)) start--

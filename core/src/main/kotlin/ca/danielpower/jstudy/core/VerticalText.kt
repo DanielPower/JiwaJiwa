@@ -45,7 +45,7 @@ object VerticalText {
                 var start = k
                 while (
                     start > 0 && spots[start - 1].col == col &&
-                    (runs[start].glued || runs[start].chars.first() in Kinsoku.CLOSING || runs[start - 1].chars.last() in Kinsoku.OPENING)
+                    (runs[start].glued || !Kinsoku.mayBreak(runs[start - 1].chars.last(), runs[start].chars.first()))
                 ) {
                     start--
                 }

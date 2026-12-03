@@ -22,6 +22,26 @@ class HorizontalTextTest {
     }
 
     @Test
+    fun `never starts a line with a small kana or a long vowel mark`() {
+        assertEquals(listOf("あい", "うっ"), lines("あいうっ", 3))
+        assertEquals(listOf("あい", "ラー"), lines("あいラー", 3))
+        assertEquals(listOf("あい", "きょ"), lines("あいきょ", 3))
+    }
+
+    @Test
+    fun `keeps a middle dot with the name before it`() {
+        val words = listOf(FlowWord("あ", 1f), FlowWord("ダイチ", 3f), FlowWord("・", 1f), FlowWord("バンド", 3f))
+        assertEquals(listOf(0..0, 1..2, 3..3), HorizontalText.lines(words, 4f))
+    }
+
+    @Test
+    fun `keeps a lesson's English full stop with the Japanese before it`() {
+        // "春から. After": the full stop is a word of the English that follows.
+        val words = listOf(FlowWord("朝から, ", 4f), FlowWord("春から", 3f), FlowWord(". ", 1f), FlowWord("After ", 3f))
+        assertEquals(listOf(0..0, 1..3), HorizontalText.lines(words, 7f))
+    }
+
+    @Test
     fun `never ends a line with an opening bracket`() {
         assertEquals(listOf("あい", "「う"), lines("あい「う", 3))
     }
