@@ -133,8 +133,9 @@ private fun ColumnScope.WelcomePage() {
 private fun ColumnScope.KanaPage(state: Screen.Setup, vm: AppViewModel) {
     Title("Kana")
     Help(
-        "Japanese is written with two sets of sound letters, hiragana and katakana, plus kanji. " +
-            "Stories use all three from the start.",
+        "Japanese is written with two sets of sound letters, hiragana and katakana, plus kanji: characters " +
+            "borrowed from Chinese, each with a meaning and often more than one reading. Stories use all three " +
+            "from the start, with each kanji's reading written above it until you know the word.",
     )
     Example("あい", "Hiragana", "Endings, small words, most of a sentence.")
     Example("アイ", "Katakana", "Names and words from other languages.")
