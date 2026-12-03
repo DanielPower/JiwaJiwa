@@ -4,6 +4,7 @@
   "after": ["arrival"],
   "chapters": [
     "the-ticket-machine",
+    "hand-it-over",
     "which-one",
     "slurp",
     "the-manager",

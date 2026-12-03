@@ -4,7 +4,7 @@ Written by `./gradlew -PcoreOnly=true :core:stories` from the chapter files here
 
 Yuki knows a ramen shop. Alex is very hungry.
 
-- Id `ramen-night`, 5 chapters.
+- Id `ramen-night`, 6 chapters.
 - Follows Arrival (`arrival`).
 
 ## Cast
@@ -25,7 +25,14 @@ At the ramen shop, Alex and Yuki buy tickets from the machine.
 - Teaches を (`wo`).
 - New: うまい (N4), 食券 (しょっけん, not JLPT), 買う (かう, N5).
 
-### 2. Which one? (`ramen-night/which-one`)
+### 2. Hand it over (`ramen-night/hand-it-over`)
+
+Alex and Yuki hand over their meal tickets and wait for their ramen.
+
+- 18 words; 2 new of 3 allowed.
+- New: 出す (だす, N5), まだ (N5).
+
+### 3. Which one? (`ramen-night/which-one`)
 
 Alex and Yuki choose their ramen, with eggs and beer.
 
@@ -33,14 +40,14 @@ Alex and Yuki choose their ramen, with eggs and beer.
 - Teaches も (`mo`).
 - New: これ (N5), 卵 (たまご, N5), ビール (N3).
 
-### 3. Slurp (`ramen-night/slurp`)
+### 4. Slurp (`ramen-night/slurp`)
 
 The huge, hot ramen arrives and it's great.
 
 - 14 words; 3 new of 3 allowed.
 - New: 熱い (あつい, N5), ゆっくり (N5), ラーメン屋 (ラーメンや, not JLPT).
 
-### 4. The manager (`ramen-night/the-manager`)
+### 5. The manager (`ramen-night/the-manager`)
 
 The manager offers Alex a part-time job, and he jumps at it.
 
@@ -48,7 +55,7 @@ The manager offers Alex a part-time job, and he jumps at it.
 - Teaches です / ます / か (`masu`).
 - New: 店長 (てんちょう, not JLPT), バイト (not JLPT), やる (N5).
 
-### 5. Seconds (`seconds/seconds`)
+### 6. Seconds (`seconds/seconds`)
 
 Still hungry, Alex orders seconds, and the manager mentions the job.
 
@@ -60,4 +67,4 @@ Read in order after the stories it follows, a reader knows these by the end of t
 
 Grammar: だ / です (`da`), ～た (`ta`), が (`ga`), は (`wa`), ～ない (`nai`), よ / ね / な / でしょ (`yo-ne`), の (`no`), ～たい (`tai`), を (`wo`), も (`mo`), です / ます / か (`masu`).
 
-42 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 外 山 きれい ビル 高い あ ここ どこ わかる コンビニ いらっしゃいませ いい うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う これ 卵 ビール 熱い ゆっくり ラーメン屋 店長 バイト やる
+44 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 外 山 きれい ビル 高い あ ここ どこ わかる コンビニ いらっしゃいませ いい うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う 出す まだ これ 卵 ビール 熱い ゆっくり ラーメン屋 店長 バイト やる
