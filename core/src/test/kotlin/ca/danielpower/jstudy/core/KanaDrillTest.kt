@@ -216,7 +216,7 @@ class KanaDrillTest {
         assertEquals(listOf("か", "き", "く", "け", "こ"), none().warmUpSet(2)?.kana)
         assertEquals(KanaLesson.VOWELS, none().warmUpSet(1)?.let { none().lessonFor(it) })
         // Some of its row practised already: only the rest, and no lesson.
-        val started = none().copy(progress = mapOf("い" to KanaProgress("い", KanaStage.LEARNING, introducedDay = day)))
+        val started = none().copy(progress = mapOf("い" to KanaProgress("い", KanaStage.LEARNING, introducedDay = day)), lastSetDay = day)
         val vowels = started.warmUpSet(1)!!
         assertEquals(listOf("あ", "う", "え", "お"), started.newIn(vowels))
         assertNull(started.lessonFor(vowels))
@@ -227,13 +227,17 @@ class KanaDrillTest {
     @Test
     fun `a set's lesson comes first until one of its kana is practised`() {
         assertEquals(KanaLesson.VOWELS, none().nextLesson())
-        val started = none().copy(progress = mapOf("い" to KanaProgress("い", KanaStage.LEARNING, introducedDay = day)))
+        val started = none().copy(progress = mapOf("い" to KanaProgress("い", KanaStage.LEARNING, introducedDay = day)), lastSetDay = day)
         assertEquals(listOf("あ", "う", "え", "お"), started.nextSet())
         assertNull(started.nextLesson())
         // A set without one.
         val vowels = KanaCourse.sets[0].kana.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day) }
         assertNull(none().copy(progress = vowels).nextLesson())
         assertEquals(KanaLesson.KATAKANA, KanaState(KanaKnown.HIRAGANA, emptyMap()).nextLesson())
+        // ア started in a chapter's preview, on a day no set was: katakana still gets its lesson, without ア.
+        val preview = KanaState(KanaKnown.HIRAGANA, mapOf("ア" to KanaProgress("ア", KanaStage.LEARNING, introducedDay = day + 1)), lastSetDay = day)
+        assertEquals(KanaLesson.KATAKANA, preview.nextLesson())
+        assertEquals(listOf("イ", "ウ", "エ", "オ"), preview.nextSet())
     }
 
     @Test

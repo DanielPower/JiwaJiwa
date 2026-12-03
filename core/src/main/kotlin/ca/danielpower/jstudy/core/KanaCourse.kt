@@ -211,7 +211,7 @@ object KanaCourse {
      * An example word's line in [text]'s intro: "in あお (ao), “blue”". The
      * romaji lets a word with kana not learned yet be read; a word that's
      * the kana alone (え) has its sound beside it already. A word spelled in
-     * kanji gives its reading too: "in 駅 (えき, eki)".
+     * kanji gives its reading too: "in 駅 (えき, eki)", and a name just itself: "in アレックス (arekkusu)".
      */
     fun exampleLine(text: String, word: String, reading: String, meaning: String): String {
         val sound = Romaji.of(reading)
@@ -220,7 +220,8 @@ object KanaCourse {
             word == reading -> "$word ($sound)"
             else -> "$word ($reading, $sound)"
         }
-        return "in $shown, “$meaning”"
+        // A name (アレックス) has no meaning to give.
+        return if (meaning.isEmpty()) "in $shown" else "in $shown, “$meaning”"
     }
 
     /**
