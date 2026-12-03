@@ -174,7 +174,7 @@ Fireworks at night, and a photo of everyone together.
 
 Alex's mom calls about the fireworks photo, and Canada feels far away.
 
-- 27 words; 0 new of 3 allowed.
+- 30 words; 0 new of 3 allowed.
 
 ### 23. Kenta's interview (`share-house/kentas-interview`)
 
