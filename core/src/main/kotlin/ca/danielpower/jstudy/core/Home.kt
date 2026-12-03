@@ -68,8 +68,11 @@ object Suggest {
         return if (current == null) NextUp.AllRead else NextUp.Done(current)
     }
 
+    /** [chapter], if you opened it and left before finishing: its new words join reviews only once it's finished. */
+    fun <T> unfinished(chapter: Candidate<T>?): Candidate<T>? = chapter?.takeIf { it.opened || it.resumePage > 0 }
+
     private fun kind(c: Candidate<*>, anyRead: Boolean) = when {
-        c.opened || c.resumePage > 0 -> ReadKind.CONTINUE
+        unfinished(c) != null -> ReadKind.CONTINUE
         !anyRead -> ReadKind.START
         c.teachesGrammar -> ReadKind.LESSON
         else -> ReadKind.NEXT

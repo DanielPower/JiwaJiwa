@@ -88,8 +88,8 @@ data class Summary(
     val kanaLearned: Int = 0,
     /** Whether the last of them came clear today. */
     val kanaClearToday: Boolean = false,
-    /** Before any word is started, a chapter you opened and left before finishing: reviews start when you do. */
-    val unfinished: ChapterEntry? = null,
+    /** A chapter you opened and left before finishing: its new words join reviews when you do. */
+    val unfinished: Candidate<ChapterEntry>? = null,
 ) {
     val anythingDue get() = newCards + learning + reviews > 0
 }
@@ -1522,7 +1522,7 @@ class Repository private constructor(context: Context) {
         val chapters = path.flatMap { it.chapters }
         val place = readerPlace()
         val open = chapters.filter { it.ready && !it.read }
-        val resumed = open.firstOrNull { it.story.id == place?.storyId }
+        val resumed = resumed(chapters, place)
         val lastSeries = chapters.filter { it.read }.maxByOrNull { it.story.readAt ?: 0 }?.series?.id
         // The chapter you left part way, else the next in the story you read last, else the first open on the path.
         val current = resumed
@@ -1530,22 +1530,33 @@ class Repository private constructor(context: Context) {
             ?: path.firstOrNull { !it.series.side && it.next != null }?.next
             ?: open.firstOrNull()
         val side = open.firstOrNull { it.nothingNew && it.story.id != current?.story?.id }
-        fun candidate(entry: ChapterEntry) = Candidate(
-            entry,
-            newWords = entry.gap.words.size,
-            teachesGrammar = entry.newTopic != null,
-            resumePage = place?.takeIf { it.storyId == entry.story.id }?.page ?: 0,
-            pages = place?.takeIf { it.storyId == entry.story.id }?.pages ?: 0,
-            opened = place?.storyId == entry.story.id,
-        )
         val pace = pace(now)
         return Suggest.next(
             pace,
             due = pace.reviewsDue,
-            current = current?.let(::candidate),
-            side = side?.let(::candidate),
+            current = current?.let { candidate(it, place) },
+            side = side?.let { candidate(it, place) },
             anyRead = chapters.any { it.read },
         )
+    }
+
+    /** The open chapter [place] was left on, if it's still unread. */
+    private fun resumed(chapters: List<ChapterEntry>, place: ReaderPlace?): ChapterEntry? =
+        place?.let { p -> chapters.firstOrNull { it.ready && !it.read && it.story.id == p.storyId } }
+
+    private fun candidate(entry: ChapterEntry, place: ReaderPlace?) = Candidate(
+        entry,
+        newWords = entry.gap.words.size,
+        teachesGrammar = entry.newTopic != null,
+        resumePage = place?.takeIf { it.storyId == entry.story.id }?.page ?: 0,
+        pages = place?.takeIf { it.storyId == entry.story.id }?.pages ?: 0,
+        opened = place?.storyId == entry.story.id,
+    )
+
+    /** The chapter you left part way, as Home suggests finishing it: see [Suggest.unfinished]. */
+    private fun unfinished(): Candidate<ChapterEntry>? {
+        val place = readerPlace()
+        return Suggest.unfinished(resumed(storyPath().flatMap { it.chapters }, place)?.let { candidate(it, place) })
     }
 
     fun readerPlace(): ReaderPlace? {
@@ -1653,7 +1664,7 @@ class Repository private constructor(context: Context) {
             kana = kanaCounts(now, kana),
             kanaLearned = if (kana.done) kana.toLearn.size else 0,
             kanaClearToday = kana.done && store.getValue("kana_clear_day")?.toLongOrNull() == today,
-            unfinished = if (started) null else readerPlace()?.let { store.story(it.storyId) }?.takeIf { it.readAt == null }?.let(::chapterEntry),
+            unfinished = unfinished(),
         )
     }
 
