@@ -208,6 +208,31 @@ object KanaCourse {
     fun unit(text: String): KanaUnit? = byText[text]
 
     /**
+     * An example word's line in [text]'s intro: "in あお (ao), “blue”". The
+     * romaji lets a word with kana not learned yet be read; a word that's
+     * the kana alone (え) has its sound beside it already. A word spelled in
+     * kanji gives its reading too: "in 駅 (えき, eki)".
+     */
+    fun exampleLine(text: String, word: String, reading: String, meaning: String): String {
+        val sound = Romaji.of(reading)
+        val shown = when {
+            word == text -> word
+            word == reading -> "$word ($sound)"
+            else -> "$word ($reading, $sound)"
+        }
+        return "in $shown, “$meaning”"
+    }
+
+    /**
+     * A dictionary meaning cut short for an example line: up to a ";", without
+     * anything in brackets, so "to come (spatially or temporally)" is "to come".
+     */
+    fun shortGloss(gloss: String): String {
+        val short = gloss.substringBefore(';').replace(Regex("""\s*\([^)]*\)"""), "").trim()
+        return short.ifEmpty { gloss.trim() }
+    }
+
+    /**
      * [text] split into kana units, longest first so きょう is きょ and う,
      * with anything else (kanji, punctuation, a lone small ぁ) as its own
      * one-character piece.
