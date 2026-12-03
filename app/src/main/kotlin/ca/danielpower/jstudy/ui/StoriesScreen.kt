@@ -691,6 +691,9 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     val spoken = line?.let { l -> voice.offset?.let { l.p to l.wordAt(it) } }
     // The first word on the page showing, where reading starts with nothing else to start from.
     var pageFirst by remember(reading.story.id) { mutableStateOf<Pair<Int, Int>?>(null) }
+    // The page showing, so a turn can clear the pane, and whether it's the stamp's.
+    var pageNow by remember(reading.story.id) { mutableStateOf<Int?>(null) }
+    var onStamp by remember(reading.story.id) { mutableStateOf(false) }
     DisposableEffect(reading.story.id) { onDispose { vm.stopPlayback() } }
     val openWord = open?.let { reading.word(it.p, it.i) }
     val openSentence = open?.takeIf { it.sentence }?.let { reading.sentence(it.p, it.i) }
@@ -760,6 +763,13 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     val pageShown = { page: Int, pages: Int, first: Pair<Int, Int>? ->
         vm.readerAt(page, pages, first)
         pageFirst = first
+        // A word or sentence belongs to the page it was on.
+        if (pageNow != null && pageNow != page) {
+            open = null
+            note = null
+        }
+        pageNow = page
+        onStamp = page == pages - 1
         // Turned by hand while stopped: play starts from the new page.
         if (!voice.playing) vm.forgetPlaybackPlace()
     }
@@ -795,8 +805,10 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                 }
             }
         }
-        // Always there, with the story below it, so it never covers the text and nothing moves when it fills.
-        Box(Modifier.fillMaxWidth().height(PANE_HEIGHT).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+        // Always there over the story's text, so it never covers it and nothing moves when it fills.
+        // Away from the text it would only sit empty, so it shows there just while something's open.
+        val pane = paneShown(anyOpen, lesson = reading.lesson != null, finished = state.impact != null, onStamp = onStamp)
+        if (pane) Box(Modifier.fillMaxWidth().height(PANE_HEIGHT).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
             val o = open
             val n = note?.let { reading.notes[it] }
             when {
@@ -848,7 +860,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                 }
             }
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        if (pane) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         // A sequel opens in this same screen; it starts on its first page.
         key(reading.story.id) {
             val lesson = reading.lesson
@@ -1445,6 +1457,14 @@ internal fun StoryPager(
 internal fun pageLabel(current: Int, count: Int): String? =
     if (current < count - 1) "${current + 1} / ${count - 1}" else null
 
+/**
+ * Whether the reader's pane shows: over the story's text, or wherever
+ * something is [open] in it. A grammar page, the stamp's page and the summary
+ * aren't the story, so there it would only sit empty.
+ */
+internal fun paneShown(open: Boolean, lesson: Boolean, finished: Boolean, onStamp: Boolean): Boolean =
+    open || !(lesson || finished || onStamp)
+
 /** Furigana follows each word's mastery, as on cards; new words and names always have it. */
 internal fun StoryReading.showsRuby(word: ReadingWord): Boolean {
     val mastery = word.wordId?.let { statuses[it]?.mastery } ?: 0
@@ -1810,6 +1830,38 @@ private fun WordCard(
                 }
             }
         }
+        // Under the title, not at the foot of the meanings, so a long entry never cuts it off.
+        if (entry != null) {
+            val status = reading.statuses[entry.id]
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    levelLabel(entry.jlpt) + "  ·  " + when {
+                        // A story's words you haven't started join your reviews when you finish it; a grammar page has none.
+                        status == null -> "New" + if (reading.lesson == null) ", joins your reviews when you finish" else ""
+                        status.suspended -> "Suspended"
+                        status.state == CardState.NEW -> "New"
+                        else -> "Mastery ${status.mastery}"
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                // A word you're reviewing can be marked forgotten: one Wrong review when you finish, never just for tapping it.
+                if (status != null && status.state == CardState.REVIEW && !status.suspended && reading.lesson == null) {
+                    Spacer(Modifier.width(8.dp))
+                    if (entry.id in forgotten) {
+                        Text("✓ Forgot", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        TextButton(onClick = { onForgot(entry.id) }) {
+                            Text("Undo", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                        }
+                    } else {
+                        TextButton(onClick = { onForgot(entry.id) }) {
+                            Text("I forgot this", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                        }
+                    }
+                }
+            }
+        }
         Column(
             Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(end = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -1837,35 +1889,6 @@ private fun WordCard(
                 val senses = entry.senses.take(3)
                 senses.forEachIndexed { i, sense ->
                     MeaningLine(if (senses.size > 1) numeral(i) else null, sense.glosses.joinToString("; "), compact = true)
-                }
-                val status = reading.statuses[entry.id]
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        levelLabel(entry.jlpt) + "  ·  " + when {
-                            // A story's words you haven't started join your reviews when you finish it; a grammar page has none.
-                            status == null -> "New" + if (reading.lesson == null) ", joins your reviews when you finish" else ""
-                            status.suspended -> "Suspended"
-                            status.state == CardState.NEW -> "New"
-                            else -> "Mastery ${status.mastery}"
-                        },
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    // A word you're reviewing can be marked forgotten: one Wrong review when you finish, never just for tapping it.
-                    if (status != null && status.state == CardState.REVIEW && !status.suspended && reading.lesson == null) {
-                        Spacer(Modifier.width(8.dp))
-                        if (entry.id in forgotten) {
-                            Text("✓ Forgot", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            TextButton(onClick = { onForgot(entry.id) }) {
-                                Text("Undo", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
-                            }
-                        } else {
-                            TextButton(onClick = { onForgot(entry.id) }) {
-                                Text("I forgot this", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
-                            }
-                        }
-                    }
                 }
             }
         }
