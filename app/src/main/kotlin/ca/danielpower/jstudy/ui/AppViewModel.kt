@@ -22,7 +22,6 @@ import ca.danielpower.jstudy.core.KanaSession
 import ca.danielpower.jstudy.core.KanaState
 import ca.danielpower.jstudy.core.KanaUnit
 import ca.danielpower.jstudy.core.Romaji
-import ca.danielpower.jstudy.core.Kanji
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.NarrationLine
 import ca.danielpower.jstudy.core.Pace
@@ -86,8 +85,6 @@ data class ReviewCard(
     /** Furigana on the front, from the word's mastery. */
     val furigana: FuriganaMode,
     val mastery: Int,
-    /** The kanji in the word's spelling, linked from the answer side. */
-    val kanji: List<Kanji> = emptyList(),
     /** The reading in romaji, while a kana in it isn't clear yet: on the answer side. */
     val romaji: String? = null,
     /** And on the front too, while a kana in it hasn't been practised at all. */
@@ -548,7 +545,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val unclear = reviewKana?.unclear.orEmpty()
         _screen.value = Screen.Review(
             current = ReviewCard(
-                card, word, mode, mastery, kanji = repo.kanjiIn(word),
+                card, word, mode, mastery,
                 romaji = Romaji.of(word.kana).takeIf { kana.any { it in unclear } },
                 romajiOnFront = reviewKana?.unread.orEmpty().let { unread -> kana.any { it in unread } },
             ),

@@ -112,9 +112,12 @@ Study and scheduling:
   The page keeps Suspend and Reset progress.
 - "Study more" pulls every schedule one day earlier (a `daysAhead` counter)
   and adds another day's worth of production cards for today.
-- The card back is minimal: word, reading, English meanings, a speaker and
-  "Full entry →" to the word's page (2026-10-19). No example sentences or
-  pitch accent yet.
+- The card back is minimal: word, reading, the first English sense, a
+  speaker and "Full entry →" to the word's page (2026-10-19), plus the
+  mastery bar once mastery is above 0. The other senses and the kanji are
+  on the word's page (#104, 2026-12-03); an English → Japanese card's front
+  is the first sense too. Stories don't record which sense they used, so
+  it's always the first. No example sentences or pitch accent yet.
 
 Kana (back 2026-10-20, Daniel; first removed 2026-10-17, progress DB
 version 9 deleted the old kana cards):
@@ -186,7 +189,7 @@ Other features (all shipped):
 - Kanji pages, not kanji cards (Daniel, 2026-10-13): meanings, on and kun
   readings (the ones your words use in red), animated stroke order
   (KanjiVG), JLPT level, your words written with it and more words to
-  learn. Linked from the word page, the card's answer side and dictionary
+  learn. Linked from the word page and dictionary
   search. Kanji have no mastery or stats of their own; Daniel saw no use
   for them without kanji cards.
 - First-run setup: "Which level can you already read?" (None, N5..N1), the

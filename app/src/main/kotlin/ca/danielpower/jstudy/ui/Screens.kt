@@ -57,7 +57,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.FuriganaMode
-import ca.danielpower.jstudy.data.Sense
 import ca.danielpower.jstudy.data.Summary
 import ca.danielpower.jstudy.data.Word
 import ca.danielpower.jstudy.data.levelLabel
@@ -413,7 +412,7 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
 
                 if (production) {
                     Box(Modifier.fillMaxWidth().heightIn(min = 160.dp), contentAlignment = Alignment.Center) {
-                        Meanings(word.senses, limit = 3, large = true)
+                        CardMeaning(word, large = true)
                     }
                     if (state.revealed) {
                         HorizontalDivider(Modifier.padding(vertical = 20.dp), color = MaterialTheme.colorScheme.onSurface)
@@ -453,16 +452,13 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
                     }
                     if (revealed) {
                         HorizontalDivider(Modifier.padding(vertical = 20.dp), color = MaterialTheme.colorScheme.onSurface)
-                        Meanings(word.senses, limit = 3, large = false)
-                        if (state.current.kanji.isNotEmpty()) {
-                            Spacer(Modifier.height(20.dp))
-                            KanjiLinks(state.current.kanji, vm::openKanji, compact = true)
-                        }
+                        CardMeaning(word, large = false)
                     }
                 }
 
                 if (state.revealed) {
-                    Row(
+                    // Mastery 0 says nothing yet; the bar shows once the word has some.
+                    if (state.current.mastery > 0) Row(
                         modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -575,30 +571,19 @@ internal fun WordFace(word: Word, showFurigana: Boolean) {
 /** Numbers for numbered meanings, in digits a beginner can read. */
 internal fun numeral(i: Int) = "${i + 1}"
 
-/** Meanings, numbered in red when there are several. */
+/**
+ * A card's meaning: the first sense only, so the card stays about one thing; the word's page has the rest.
+ * Stories don't record which sense they used, and JMdict lists the commonest first.
+ */
+internal fun cardGloss(word: Word): String? = word.senses.firstOrNull()?.glosses?.joinToString("; ")
+
 @Composable
-internal fun Meanings(senses: List<Sense>, limit: Int, large: Boolean) {
-    val shown = senses.take(limit)
+private fun CardMeaning(word: Word, large: Boolean) {
+    val gloss = cardGloss(word) ?: return
     if (large) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            for (sense in shown) {
-                Text(
-                    sense.glosses.joinToString("; "),
-                    style = MaterialTheme.typography.headlineSmall,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
+        Text(gloss, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     } else {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            shown.forEachIndexed { i, sense ->
-                MeaningLine(if (shown.size > 1) numeral(i) else null, sense.glosses.joinToString("; "))
-            }
-        }
+        MeaningLine(null, gloss)
     }
 }
 
