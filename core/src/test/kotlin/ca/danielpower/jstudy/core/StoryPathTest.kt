@@ -47,6 +47,18 @@ class StoryPathTest {
     }
 
     @Test
+    fun `locked chapters say what opens them, grammar first, else the most words any needs`() {
+        fun gap(words: Int, grammar: List<String> = emptyList()) = StepGap(List(words) { StepWord(it.toLong(), "w$it") }, grammar, 3)
+        val lessons = mapOf("te" to "～て").let { m -> { point: String -> m[point] } }
+        assertEquals("after 4 more words", StoryPath.opensAfter(listOf(gap(5), gap(7)), lessons))
+        assertEquals("after 1 more word", StoryPath.opensAfter(listOf(gap(4)), lessons))
+        assertEquals("after the ～て lesson", StoryPath.opensAfter(listOf(gap(9), gap(2, listOf("te"))), lessons))
+        // A point with no lesson to name falls back to the words.
+        assertEquals("after 6 more words", StoryPath.opensAfter(listOf(gap(9, listOf("odd"))), lessons))
+        assertNull(StoryPath.opensAfter(listOf(gap(1, listOf("odd"))), lessons))
+    }
+
+    @Test
     fun `a chapter waits for its grammar to be taught, unless it teaches it`() {
         val story = needs("猫は犬です。")
         val none = StoryPath.gap(story, { true }, emptySet())
