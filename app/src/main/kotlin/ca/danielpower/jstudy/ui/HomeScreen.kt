@@ -184,7 +184,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
     val story = nextContent(d.next, d, vm)
     // While kana are due, practising them comes first, with the story on the "or" line.
     val kana = d.kana?.takeIf { it.due > 0 }
-    // Its tag is ochre, the colour of what you're still learning, like the 習 count.
+    // Its tag is ochre, the colour of what you're still learning, like the learning count.
     val c = if (kana == null) story else NextContent(
         "Kana practice",
         MaterialTheme.colorScheme.tertiary,
