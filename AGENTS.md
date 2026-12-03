@@ -179,6 +179,10 @@ version 9 deleted the old kana cards):
 Other features (all shipped):
 
 - Dictionary search and word pages; non-JLPT words show as "Other".
+- JLPT levels (the seal on cards, word and kanji pages, "N3" in the
+  reader's pane) show only once a reading level is picked in setup or
+  Settings (#90): to a beginner with no JLPT plans they're jargon. The
+  Dictionary's level filters stay. Meanings are numbered 1 2 3.
 - Kanji pages, not kanji cards (Daniel, 2026-10-13): meanings, on and kun
   readings (the ones your words use in red), animated stroke order
   (KanjiVG), JLPT level, your words written with it and more words to
@@ -285,7 +289,9 @@ Other features (all shipped):
   2026-10-17. The meaning opens in a
   pane fixed at the top of the reader, always visible with the story below
   it so it never covers the text (as in Yomu Yomu), not a popover. Long-pressing a word shows its sentence's English,
-  bundled with the story. Story
+  bundled with the story. The pane and the end page's word lists
+  head a word as the story wrote it (ついに, あっち), the pane with the
+  dictionary's spelling after it ("also 遂に", core `Headword`). Story
   words you haven't started join your reviews when you finish the story;
   the pane has no way to mark one known. Stories show a page at a time, swiping between
   pages (no scrolling); horizontal pages are top-aligned, vertical pages

@@ -44,6 +44,7 @@ import ca.danielpower.jstudy.core.Recording
 import ca.danielpower.jstudy.core.Recordings
 import ca.danielpower.jstudy.core.Chapter
 import ca.danielpower.jstudy.core.GrammarTopic
+import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.Lessons
 import ca.danielpower.jstudy.core.TopicLines
 import ca.danielpower.jstudy.core.Candidate
@@ -234,6 +235,9 @@ data class StoryReading(
 
     /** Whether any word of the text is one you haven't started, so the empty pane says what the red means. */
     val hasNewWords: Boolean by lazy { paragraphs.any { words -> words.any(::isUnknown) } }
+
+    /** How the text writes each word, for the end page to list it as you read it ([Headword]). */
+    val spellings: Map<Long, String> by lazy { Headword.spellings(paragraphs) }
 
     /**
      * A chapter with nothing new for you: no words you haven't started and no

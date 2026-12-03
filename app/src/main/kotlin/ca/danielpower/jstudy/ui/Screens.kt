@@ -547,10 +547,8 @@ internal fun WordFace(word: Word, showFurigana: Boolean) {
     }
 }
 
-private val NUMERALS = listOf("一", "二", "三", "四", "五", "六", "七", "八", "九", "十")
-
-/** Kanji numerals for numbered meanings. */
-internal fun numeral(i: Int) = NUMERALS.getOrElse(i) { "${i + 1}" }
+/** Numbers for numbered meanings, in digits a beginner can read. */
+internal fun numeral(i: Int) = "${i + 1}"
 
 /** Meanings, numbered in red when there are several. */
 @Composable

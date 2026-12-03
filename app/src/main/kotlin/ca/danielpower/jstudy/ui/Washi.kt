@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -159,9 +160,16 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** The JLPT level, stamped like a seal. */
+/**
+ * Whether JLPT levels show: only once you've said which level you can read,
+ * in setup or Settings. To a beginner with no JLPT plans "N3" means nothing.
+ */
+val LocalShowLevels = compositionLocalOf { true }
+
+/** The JLPT level, stamped like a seal, when levels show ([LocalShowLevels]). */
 @Composable
 fun LevelSeal(label: String, modifier: Modifier = Modifier, tilted: Boolean = false) {
+    if (!LocalShowLevels.current) return
     val color = MaterialTheme.colorScheme.primary
     Box(
         modifier = modifier
