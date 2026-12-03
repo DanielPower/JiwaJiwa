@@ -52,7 +52,7 @@ with licences in `assets/licenses`. Use the shared components
 in `ui/Washi.kt` (`PrimaryButton`, `SealButton`, `SecondaryButton`,
 `WashiChip`, `LevelSeal`, bottom nav, line icons) for new screens rather than
 stock Material ones. New/learning/review counts are labeled in English
-("3 learning"), not 新/習/復, which a beginner can't read (issue #82).
+("3 learning", "0 due"), not 新/習/復, which a beginner can't read (issue #82).
 
 Colour roles (Daniel, 2026-10-21): one job per colour, so a new thing takes
 the colour of what it means.

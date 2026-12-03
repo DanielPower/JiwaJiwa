@@ -203,7 +203,7 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
                         VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         Count("Learning", summary.learning, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f).padding(start = 16.dp))
                         VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Count("Review", summary.reviews, MaterialTheme.washi.verdigris, Modifier.weight(1f).padding(start = 16.dp))
+                        Count("Due", summary.reviews, MaterialTheme.washi.verdigris, Modifier.weight(1f).padding(start = 16.dp))
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
@@ -354,7 +354,7 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally)) {
                 QueueCount("new", state.counts.new, MaterialTheme.colorScheme.primary)
                 QueueCount("learning", state.counts.learning, MaterialTheme.colorScheme.tertiary)
-                QueueCount("review", state.counts.review, MaterialTheme.washi.verdigris)
+                QueueCount("due", state.counts.review, MaterialTheme.washi.verdigris)
             }
             WashiIconButton(WashiIcons.Undo, "Undo", vm::undoLast, enabled = state.canUndo)
         }
