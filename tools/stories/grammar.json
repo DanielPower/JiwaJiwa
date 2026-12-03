@@ -44,11 +44,11 @@
     "summary": "が points at who or what does something, or what a description is about: 人が多い, there are lots of people.",
     "parts": [
       ["人が多い！", "So many people!"],
-      "は sets the topic for what follows; が picks out the one thing the sentence is about. A question word as the subject takes が, never は: 誰が来た？",
-      ["ビルが高い。", "The buildings are tall."]
+      "が comes right after the thing it points at (人), and what's said about it follows (多い).",
+      ["空港が大きい！", "The airport is big!"]
     ],
     "more": [
-      "が is also for what you've just noticed (雨が降ってる！), and for what you like, understand or have (ラーメンが好き). は sets one thing against others: コーヒーは飲まない, coffee I don't drink."
+      "が is also for what you've just noticed (雨が降ってる！), and for what you like, understand or have (ラーメンが好き)."
     ]
   },
   {
@@ -60,7 +60,9 @@
       ["東京は、ビルが高い。", "In Tokyo, the buildings are tall."]
     ],
     "more": [
-      "は and が often share a sentence: は is what you're talking about, が what's true of it."
+      "は and が often share a sentence: は is what you're talking about, が what's true of it.",
+      "が picks out the one thing a sentence is about, and a question word takes が, never は: 誰が来た？",
+      "は also sets one thing against others: コーヒーは飲まない, coffee I don't drink."
     ]
   },
   {
