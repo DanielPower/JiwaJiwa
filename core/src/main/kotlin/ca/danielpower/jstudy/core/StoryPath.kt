@@ -417,6 +417,28 @@ object StoryPath {
     )
 
     /**
+     * What opens [gaps], a story's locked chapters, in a few words: the main
+     * thing missing. Grammar you haven't met comes first, since no words
+     * open a chapter without it: the lesson for the first chapter's first
+     * point that has one. [lesson] gives a point's topic title and, when
+     * there's one, the chapter that teaches it in short ("Arrival 7"), since
+     * that chapter is what opens the lesson. Else how many more of their
+     * words to learn, the most any of them needs. Null when neither says.
+     */
+    fun opensAfter(gaps: List<StepGap>, lesson: (String) -> Pair<String, String?>?): String? {
+        gaps.firstNotNullOfOrNull { g -> g.grammar.firstNotNullOfOrNull(lesson) }?.let { (title, where) ->
+            return "after the $title lesson" + where?.let { " ($it)" }.orEmpty()
+        }
+        val words = gaps.maxOfOrNull { it.words.size - it.allowance } ?: return null
+        val whose = if (gaps.size == 1) "its" else "their"
+        return when {
+            words <= 0 -> null
+            words == 1 -> "after 1 more of $whose words"
+            else -> "after $words more of $whose words"
+        }
+    }
+
+    /**
      * Where you start on the path: the first chapter, in path order, with
      * something new to you: a word to learn, grammar you haven't met (its
      * own topic included) or a kana you haven't practised ([newKana], by

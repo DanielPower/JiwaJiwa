@@ -114,6 +114,7 @@ import ca.danielpower.jstudy.core.PathStart
 import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Speech
+import ca.danielpower.jstudy.core.StoryPath
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.core.unexplainedConjugation
 import ca.danielpower.jstudy.data.ChapterEntry
@@ -352,12 +353,23 @@ private fun PathRow(entry: SeriesEntry, place: ReaderPlace?, romaji: Map<String,
                         // Chapters already at your level aren't counted as unread: say why they're passed instead.
                         when {
                             folded > 0 -> startReason(PathStart(0, folded))!!
-                            waiting.size == 1 -> "Chapter ${waiting.first().chapter.number} opens as you learn"
-                            waiting.isNotEmpty() -> "Chapters ${waiting.first().chapter.number}–${waiting.last().chapter.number} open as you learn"
+                            waiting.isNotEmpty() -> {
+                                // What opens them: their lesson, else how many more words ("Chapters 1–2 open after 4 more of their words").
+                                val after = StoryPath.opensAfter(waiting.map { it.gap }) { point ->
+                                    waiting.flatMap { it.missingTopics }.firstOrNull { point in it.first.points }?.let { (topic, taught) ->
+                                        // Short: "Arrival 7", or a one-chapter story's title.
+                                        topic.title to taught?.let { (s, c) -> if (s.single) s.title else "${s.title} ${c.number}" }
+                                    }
+                                } ?: "as you learn"
+                                if (waiting.size == 1) "Chapter ${waiting.first().chapter.number} opens $after"
+                                else "Chapters ${waiting.first().chapter.number}–${waiting.last().chapter.number} open $after"
+                            }
                             else -> "${entry.readCount} of ${entry.chapters.size} chapters read"
                         },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        // A long lesson name wraps, rather than squeezing out what's ready.
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                 }
                 val next = entry.next
