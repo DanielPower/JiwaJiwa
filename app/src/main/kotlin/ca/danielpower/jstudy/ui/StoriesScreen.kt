@@ -972,6 +972,8 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                         if (reading.warmUp) {
                             // Its words are new, but they're for reading the kana, not to learn yet.
                             append("A first read of your new kana, with romaji over each. Tap a word to see it; the stories bring these words back to learn.")
+                            // Warm-up 1's note is the first 注 a newcomer meets, so say it can be tapped.
+                            if (reading.notes.isNotEmpty()) append(" Tap 注 for notes.")
                             return@buildAnnotatedString
                         }
                         if (reading.nothingNew) {
