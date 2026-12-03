@@ -153,26 +153,34 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         (catalog.chapters.map { it.second.story } + catalog.grammar.map { it.page }).associate { it.id to reader.read(it.body, it.readings, it.names) }
     }
 
-    /** A chapter's pin of the dictionary entry for a word: [found] are the entries the reader picks for [text] there, unpinned. */
-    data class EntryPin(val page: String, val text: String, val id: Long, val found: Set<Long>)
+    /**
+     * A chapter's pin of the dictionary entry for a word: [found] are the entries the reader picks for [text] there,
+     * unpinned, and [written] whether it's written there at all (as a word, or a name with no entry).
+     */
+    data class EntryPin(val page: String, val text: String, val id: Long, val found: Set<Long>, val written: Boolean)
 
     /** Every chapter's entry pins. StoryCheck says what's wrong with them. */
     val entryPins: List<EntryPin> by lazy {
         catalog.chapters.flatMap { (_, c) ->
             val words = unpinned.getValue(c.story.id).flatten()
-            c.story.entries.map { (written, id) -> EntryPin(c.story.id, written, id, words.filter { pinnable(it, written) }.mapNotNull { it.wordId }.toSet()) }
+            c.story.entries.map { (written, id) ->
+                val pinned = words.filter { pinnable(it, written) }
+                EntryPin(c.story.id, written, id, pinned.filter { it.kind == WordKind.WORD }.mapNotNull { it.wordId }.toSet(), pinned.isNotEmpty())
+            }
         }
     }
 
     // A pin holds for its spelling in every story, so a word reads the same wherever it's met.
     private val entries: Map<String, Long> by lazy { entryPins.associate { it.text to it.id } }
 
-    private fun pinnable(w: ReadingWord, written: String) = w.kind == WordKind.WORD && (w.surface == written || w.lemma == written)
+    // A word in kana the tokenizer takes for a name (なつ as Natsu) can be pinned to the word it is.
+    private fun pinnable(w: ReadingWord, written: String) =
+        (w.kind == WordKind.WORD && (w.surface == written || w.lemma == written)) || (w.kind == WordKind.NAME && Kana.isKana(written) && w.surface == written)
 
     /** [paragraphs] with each word a chapter pins an entry for matched to that entry. */
     fun pinEntries(paragraphs: List<List<ReadingWord>>): List<List<ReadingWord>> =
         if (entries.isEmpty()) paragraphs
-        else paragraphs.map { p -> p.map { w -> entries.entries.firstOrNull { pinnable(w, it.key) }?.let { w.copy(wordId = it.value) } ?: w } }
+        else paragraphs.map { p -> p.map { w -> entries.entries.firstOrNull { pinnable(w, it.key) }?.let { w.copy(wordId = it.value, kind = WordKind.WORD) } ?: w } }
 
     /** Every chapter and grammar page, read: what the app shows (stories/read), by id. */
     val text: Map<String, List<List<ReadingWord>>> by lazy { unpinned.mapValues { pinEntries(it.value) } }
@@ -254,10 +262,13 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         }
     }
 
-    /** Each word, as the stories first write it in its dictionary form. */
+    /** The chapters of the stories proper: the path, without the kana prologue, whose words aren't learned. */
+    val pathChapters: List<Pair<PathSeries, Chapter>> by lazy { catalog.chapters.filter { !it.first.prologue } }
+
+    /** Each word, as the stories first write it in its dictionary form: the prologue's kana only where no story has it. */
     private val lemmas: Map<Long, String> by lazy {
         val out = HashMap<Long, String>()
-        for (n in needs.values) for (w in n.words) w.wordId?.let { out.putIfAbsent(it, w.lemma) }
+        for ((_, c) in pathChapters + catalog.chapters) for (w in needs.getValue(c.story.id).words) w.wordId?.let { out.putIfAbsent(it, w.lemma) }
         out
     }
 
@@ -279,6 +290,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
             appendLine("- Follows ${series.after.joinToString { id -> bySeries[id]?.let { "${it.title} (`$id`)" } ?: "`$id`" }}.")
         }
         if (series.side) appendLine("- A side story: it has nothing new to learn, no new words and no grammar topic.")
+        if (series.prologue) appendLine("- A prologue for learners new to kana: chapter n teaches the kana course's nth set. Its words aren't learned, and no story depends on it.")
         // Someone introduced again later keeps their first chapter and takes the later description.
         val met = (before(series) + series.chapters).flatMap { c -> c.meets.map { c to it } }
             .groupBy { it.second.name }.values.map { it.first().first to it.last().second }
@@ -324,8 +336,10 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
      * its topic. Words go by how common they are; JLPT levels are only a hint.
      */
     fun coverage(): String = buildString {
-        val used = needs.values.flatMap { n -> n.words.mapNotNull { it.wordId } }.toSet()
-        val grammar = needs.values.flatMap { it.grammar + it.teaches }.toSet()
+        // The prologue's words aren't learned there, so they're left for the stories to cover.
+        val path = pathChapters.map { needs.getValue(it.second.story.id) }
+        val used = path.flatMap { n -> n.words.mapNotNull { it.wordId } }.toSet()
+        val grammar = path.flatMap { it.grammar + it.teaches }.toSet()
         val common = lexicon.common(COMMON)
         val left = common.filter { it.id !in used }
         appendLine("# What's left to cover")

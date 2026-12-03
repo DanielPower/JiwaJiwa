@@ -405,6 +405,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // The new set's lesson or intro, held until the checks before it are done.
     private var kanaIntro: KanaStep? = null
     private var kanaThenCards = false
+    // A kana warm-up's chapter, opened once its row's practice is done.
+    private var kanaThenStory: Long? = null
     private var kanaFromReviewTab = false
     // How far the sitting's progress line has got: it never goes back when a miss adds a question.
     private var kanaProgressShown = 0f
@@ -674,6 +676,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         beforeGrammar = null
         kanaSession = null
         kanaThenCards = false
+        kanaThenStory = null
         kanaFromReviewTab = false
         reviewKana = null
         _speech.value = repo.speechSettings()
@@ -738,8 +741,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** "5 more" at the end of kana practice: the next set, now. */
     fun moreKana() = launchIo { beginKana(thenCards = kanaThenCards, more = true) }
 
-    private fun beginKana(thenCards: Boolean, more: Boolean = false, withSet: Boolean = true) {
+    /**
+     * A sitting of kana practice. A kana warm-up passes its row ([warmUp]: the kana to bring in, and the
+     * lesson before them, if any), and its chapter opens when the sitting's done.
+     */
+    private fun beginKana(thenCards: Boolean, more: Boolean = false, withSet: Boolean = true, warmUp: Pair<List<String>, KanaLesson?>? = null) {
         if (!more) kanaFromReviewTab = _screen.value is Screen.ReviewTab
+        if (warmUp == null) kanaThenStory = null
         kanaThenCards = thenCards
         kanaProgressShown = 0f
         kanaNoSound = false
@@ -747,7 +755,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val phone = voiceEngine?.state?.value
         repo.hasJapaneseVoice = phone == null || !phone.ready || !phone.missing
         if (voiceEngine == null) viewModelScope.launch { voice.state }
-        val s = repo.kanaSession(now(), more, withSet)
+        val s = repo.kanaSession(now(), more, withSet, warmUp?.first)
         kanaSession = s
         kanaIntro = null
         if (s.newSet.isEmpty()) return askKana()
@@ -760,7 +768,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             state.introLine(texts.first()),
             KanaLooks.notesFor(texts),
         )
-        val lesson = state.nextLesson()
+        val lesson = if (warmUp != null) warmUp.second else state.nextLesson()
         kanaIntro = if (lesson == null) intro else KanaStep.Lesson(lesson, intro, if (lesson == KanaLesson.BORROWED) repo.kanaExamples(BORROWED_ROWS) else emptyMap())
         askKana()
     }
@@ -834,6 +842,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun kanaDone() {
         val s = kanaSession ?: return showHome()
+        // A warm-up goes straight on to its lines, which are the row's first read.
+        kanaThenStory?.let { id ->
+            kanaThenStory = null
+            kanaSession = null
+            return repo.onePath { showStory(id) }
+        }
         val at = now()
         val state = repo.kanaState()
         val clock = repo.clock()
@@ -865,6 +879,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val step = (_screen.value as? Screen.Kana)?.step
         if (step is KanaStep.Intro || step is KanaStep.Lesson) kanaSetPutOff = repo.clock().dayOf(now())
         kanaSession = null
+        kanaThenStory = null
         if (kanaFromReviewTab) showReviewTab() else showHome()
     }
 
@@ -1089,8 +1104,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         continueChapter(story, learn)
     }
 
-    /** On towards reading [story]: its new grammar's page, then the story. */
+    /** On towards reading [story]: a kana warm-up's row of kana, or its new grammar's page, then the story. */
     private fun continueChapter(story: SavedStory, learn: StepToLearn?) {
+        repo.warmUpKana(story)?.let { kana ->
+            kanaThenStory = story.id
+            return beginKana(thenCards = false, warmUp = kana)
+        }
         val page = learn?.topic?.let { repo.grammarPageId(it) } ?: return showStory(story.id)
         val chapter = repo.chapterEntry(story)
         val name = if (chapter != null && !chapter.series.single) "chapter ${chapter.chapter.number}: ${chapter.chapter.story.title}" else story.title

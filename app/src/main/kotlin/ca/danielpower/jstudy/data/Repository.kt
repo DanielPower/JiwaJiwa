@@ -15,6 +15,7 @@ import ca.danielpower.jstudy.core.ImportPlan
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaKnown
+import ca.danielpower.jstudy.core.KanaLesson
 import ca.danielpower.jstudy.core.KanaResult
 import ca.danielpower.jstudy.core.KanaRules
 import ca.danielpower.jstudy.core.KanaSession
@@ -226,6 +227,8 @@ data class StoryReading(
     val fromStories: List<StoryLine> = emptyList(),
     /** For a chapter that teaches a grammar topic, on a first reading: the topic, drawn in indigo wherever it's used ([StoryCatalog.teaches]). */
     val teaches: GrammarTopic? = null,
+    /** A kana warm-up: its words don't join your reviews; the stories bring them back. */
+    val warmUp: Boolean = false,
     /** Kana you've never practised, with romaji over them. */
     val unreadKana: Set<String> = emptySet(),
     /** Kana that aren't clear yet, whose words' panes show their romaji. */
@@ -333,8 +336,11 @@ data class ChapterEntry(
     val ready get() = gap.ready
     val read get() = story.readAt != null
 
-    /** Open, with no new words or grammar: something new to read with nothing to learn. */
-    val nothingNew get() = ready && gap.words.isEmpty() && newTopic == null
+    /** A kana warm-up, before the stories: its words aren't learned, and it opens with its row of kana. */
+    val warmUp get() = series.prologue
+
+    /** Open, with no new words or grammar: something new to read with nothing to learn. A warm-up teaches kana. */
+    val nothingNew get() = ready && gap.words.isEmpty() && newTopic == null && !warmUp
 }
 
 /** A story that comes with the app, with each of its chapters. */
@@ -853,6 +859,7 @@ class Repository private constructor(context: Context) {
             extra = extra,
             fromStories = fromStories,
             teaches = catalog.teaches(story.pathId, store.pathStories().filterValues { it.readAt != null }.keys),
+            warmUp = isWarmUp(story),
             unreadKana = kana.unread,
             unclearKana = kana.unclear,
             verticalAllowed = verticalAllowed(kana),
@@ -1009,20 +1016,40 @@ class Repository private constructor(context: Context) {
         return { needs -> StoryPath.gap(needs, isKnown, grammar) }
     }
 
-    /** Every story that comes with the app, in order, with each chapter and what you haven't learned of it. */
+    /**
+     * Every story that comes with the app, in order, with each chapter and what you haven't learned of it.
+     * The kana warm-ups are only for someone who read neither kana at the start, and are always open:
+     * their words aren't learned, so they have none to learn.
+     */
     fun storyPath(): List<SeriesEntry> {
         val once: PathOnce? = pathOnce.get()
         once?.path?.let { return it }
         val saved = savedPath()
         val gap = gaps()
         val seen = seenGrammar()
-        return catalog.series.map { series ->
+        val warmUps = kanaKnown() == KanaKnown.NONE
+        return catalog.series.filter { !it.prologue || warmUps }.map { series ->
             SeriesEntry(series, series.chapters.mapNotNull { c ->
                 val story = saved[c.story.id] ?: return@mapNotNull null
                 val topic = catalog.topic(c.topic)?.takeIf { !seen.containsAll(it.points) }
-                ChapterEntry(series, c, story, gap(needs.getValue(c.story.id)), topic)
+                val needs = needs.getValue(c.story.id)
+                ChapterEntry(series, c, story, if (series.prologue) StepGap(emptyList(), emptyList(), needs.allowance) else gap(needs), topic)
             })
         }.also { once?.path = it }
+    }
+
+    /** Whether [story] is a kana warm-up. */
+    fun isWarmUp(story: SavedStory): Boolean = catalog.series.any { s -> s.prologue && s.chapters.any { it.story.id == story.pathId } }
+
+    /**
+     * The row of kana a warm-up teaches before its lines, as practice brings in a new set: its kana you
+     * haven't practised, with its lesson while none of them has been. Null once they all have been.
+     */
+    fun warmUpKana(story: SavedStory): Pair<List<String>, KanaLesson?>? {
+        val chapter = catalog.chapters.firstOrNull { (s, c) -> s.prologue && c.story.id == story.pathId }?.second ?: return null
+        val state = kanaState()
+        val set = state.warmUpSet(chapter.number) ?: return null
+        return state.newIn(set).takeIf { it.isNotEmpty() }?.let { it to state.lessonFor(set) }
     }
 
     /**
@@ -1153,9 +1180,14 @@ class Repository private constructor(context: Context) {
         store.transaction {
             markStoryRead(story.id, now)
             if (readerPlace()?.storyId == story.id) clearReaderPlace()
-            readWords(story, lookedUp, now)
-            forgetWords(forgotten, now)
-            startStoryWords(story, now)
+            // A warm-up's words aren't learned there: they come back when the stories meet them.
+            if (isWarmUp(story)) {
+                emptyList()
+            } else {
+                readWords(story, lookedUp, now)
+                forgetWords(forgotten, now)
+                startStoryWords(story, now)
+            }
         }
 
     /**
@@ -1289,11 +1321,11 @@ class Repository private constructor(context: Context) {
      * has been started on yet today ([kanaSetStarted]). With [more], the next set whatever the day;
      * without [withSet], only the checks.
      */
-    fun kanaSession(now: Long, more: Boolean = false, withSet: Boolean = true): KanaSession {
+    fun kanaSession(now: Long, more: Boolean = false, withSet: Boolean = true, set: List<String>? = null): KanaSession {
         val state = kanaState()
         val clock = clock()
         val today = clock.dayOf(now)
-        val set = if (more || (withSet && state.lastSetDay != today)) state.nextSet().orEmpty() else emptyList()
+        val set = set ?: if (more || (withSet && state.lastSetDay != today)) state.nextSet().orEmpty() else emptyList()
         return KanaSession(
             state,
             today,
@@ -1556,7 +1588,7 @@ class Repository private constructor(context: Context) {
 
     /** The chapter you've read with the most words reading it would review, else the one read longest ago. */
     private fun readAgain(now: Long): ReadAgain? {
-        val read = storyPath().flatMap { it.chapters }.filter { it.read }
+        val read = storyPath().flatMap { it.chapters }.filter { it.read && !it.warmUp }
         if (read.isEmpty()) return null
         val reviewer = Reviewer(Fsrs(), clock())
         val due = store.cards("direction = ? AND suspended = 0", arrayOf(Direction.RECOGNITION.value.toString()), "id")
@@ -1580,8 +1612,10 @@ class Repository private constructor(context: Context) {
         val open = chapters.filter { it.ready && !it.read }
         val resumed = resumed(chapters, place)
         val lastSeries = chapters.filter { it.read }.maxByOrNull { it.story.readAt ?: 0 }?.series?.id
-        // The chapter you left part way, else the next in the story you read last, else the first open on the path.
+        // The chapter you left part way, else the next kana warm-up while there is one, else the next in the
+        // story you read last, else the first open on the path.
         val current = resumed
+            ?: chapters.firstOrNull { it.warmUp && !it.read }
             ?: path.firstOrNull { it.series.id == lastSeries }?.next
             ?: path.firstOrNull { !it.series.side && it.next != null }?.next
             ?: open.firstOrNull()
@@ -1613,7 +1647,8 @@ class Repository private constructor(context: Context) {
     /** The chapter you left part way, as Home suggests finishing it: see [Suggest.unfinished]. */
     private fun unfinished(): Candidate<ChapterEntry>? {
         val place = readerPlace()
-        return Suggest.unfinished(resumed(storyPath().flatMap { it.chapters }, place)?.let { candidate(it, place) })
+        // A warm-up adds no words to review, so the Review tab doesn't wait on one.
+        return Suggest.unfinished(resumed(storyPath().flatMap { it.chapters }, place)?.takeIf { !it.warmUp }?.let { candidate(it, place) })
     }
 
     fun readerPlace(): ReaderPlace? {

@@ -212,6 +212,19 @@ class KanaDrillTest {
     }
 
     @Test
+    fun `a kana warm-up teaches the course's set of its number, as practice would bring it in`() {
+        assertEquals(listOf("か", "き", "く", "け", "こ"), none().warmUpSet(2)?.kana)
+        assertEquals(KanaLesson.VOWELS, none().warmUpSet(1)?.let { none().lessonFor(it) })
+        // Some of its row practised already: only the rest, and no lesson.
+        val started = none().copy(progress = mapOf("い" to KanaProgress("い", KanaStage.LEARNING, introducedDay = day)))
+        val vowels = started.warmUpSet(1)!!
+        assertEquals(listOf("あ", "う", "え", "お"), started.newIn(vowels))
+        assertNull(started.lessonFor(vowels))
+        // Someone who reads hiragana has no warm-ups.
+        assertNull(KanaState(KanaKnown.HIRAGANA, emptyMap()).warmUpSet(1))
+    }
+
+    @Test
     fun `a set's lesson comes first until one of its kana is practised`() {
         assertEquals(KanaLesson.VOWELS, none().nextLesson())
         val started = none().copy(progress = mapOf("い" to KanaProgress("い", KanaStage.LEARNING, introducedDay = day)))

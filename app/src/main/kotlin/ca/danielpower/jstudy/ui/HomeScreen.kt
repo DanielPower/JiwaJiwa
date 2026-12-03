@@ -183,8 +183,10 @@ private class NextContent(
 @Composable
 private fun NextCard(d: Dashboard, vm: AppViewModel) {
     val story = nextContent(d.next, d, vm)
-    // While kana are due, practising them comes first, with the reviews or story on the "or" line.
-    val kana = d.kana?.takeIf { it.due > 0 }
+    // While kana are due, practising them comes first, with the reviews or story on the "or" line. Not
+    // before a warm-up: it opens with its own row of kana, after any checks that are due.
+    val warmUp = (d.next as? NextUp.Read)?.chapter?.item?.warmUp == true
+    val kana = d.kana?.takeIf { it.due > 0 && !warmUp }
     val c = if (kana == null) story else {
         val first = Suggest.kanaFirst(d.next, d.daysAway)
         val counts = listOfNotNull(
@@ -377,14 +379,21 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
 }
 
 /** "Ch. 5 · The interview", or a one-chapter story's title. */
-private fun chapterName(e: ChapterEntry) =
-    if (e.series.single) e.series.title else "Ch. ${e.chapter.number} · ${e.chapter.story.title}"
+private fun chapterName(e: ChapterEntry) = when {
+    e.warmUp -> "Warm-up ${e.chapter.number} · ${e.chapter.story.title}"
+    e.series.single -> e.series.title
+    else -> "Ch. ${e.chapter.number} · ${e.chapter.story.title}"
+}
 
 /** "Ch. 5", or a one-chapter story's title. */
-internal fun shortName(e: ChapterEntry) = if (e.series.single) e.series.title else "Ch. ${e.chapter.number}"
+internal fun shortName(e: ChapterEntry) = when {
+    e.warmUp -> "Warm-up ${e.chapter.number}"
+    e.series.single -> e.series.title
+    else -> "Ch. ${e.chapter.number}"
+}
 
-/** The story it's in and what's new in it: "The Share House · 4 new words". */
-private fun seriesLine(e: ChapterEntry, c: Candidate<ChapterEntry>) = listOfNotNull(
+/** The story it's in and what's new in it: "The Share House · 4 new words", or a warm-up's kana. */
+private fun seriesLine(e: ChapterEntry, c: Candidate<ChapterEntry>) = if (e.warmUp) "${e.series.title} · ${warmUpKana(e).joinToString(" ")}, then a short read" else listOfNotNull(
     e.series.title.takeIf { !e.series.single },
     when (c.newWords) {
         0 -> "nothing new"

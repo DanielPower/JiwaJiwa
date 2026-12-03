@@ -171,6 +171,15 @@ version 9 deleted the old kana cards):
   the reader's Direction row only shows once every kana is Clear (vertical text is off
   until then, and the gear marks it new once). Once they've all been Clear,
   it stays, whatever a later check does (`Repository.verticalAllowed`).
+- Kana prologue (#184, 2026-12-03): a Neither learner starts with five
+  warm-ups (`tools/stories/series/kana-prologue`, a `prologue` story),
+  one per set: the vowels, then the か, さ, た and な rows. Opening one runs
+  its row's lesson and practice (with any checks due first), then its few
+  lines in kana. Their words never become cards or count as new; the
+  stories bring them back. Home leads with the next unread warm-up, ahead
+  of kana practice, until all five are read; any can be left for another
+  day. Everyone else never sees them, and the main path doesn't depend on
+  them (the solver runs without them).
 - Kana practice lives on the Review tab: a Kana section above Today, and
   Start studying runs due kana first, then the cards. Home's Next card
   offers it first while kana are due. Within a sitting, kana due for a check
