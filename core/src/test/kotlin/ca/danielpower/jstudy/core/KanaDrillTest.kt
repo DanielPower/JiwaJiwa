@@ -25,7 +25,7 @@ class KanaDrillTest {
     fun `romaji follows small tsu and the long vowel mark`() {
         assertEquals("kitte", Romaji.of("きって"))
         assertEquals("koohii", Romaji.of("コーヒー"))
-        assertEquals("matcha", Romaji.of("まっちゃ"))
+        assertEquals("maccha", Romaji.of("まっちゃ"))
         assertEquals("nihon", Romaji.of("にほん"))
         assertEquals("a'", Romaji.of("あっ"))
         assertEquals("tsuini", Romaji.of("ついに"))
@@ -39,24 +39,52 @@ class KanaDrillTest {
     @Test
     fun `a small tsu at the end of a piece doubles the sound after it`() {
         assertEquals("nat", Romaji.of("なっ", next = "た"))
-        assertEquals("it", Romaji.of("いっ", next = "ちゃ"))
+        assertEquals("ic", Romaji.of("いっ", next = "ちゃ"))
         assertEquals("a'", Romaji.of("あっ", next = "。"))
         val all = setOf("な", "っ", "た")
-        // なった is read なっ and た.
+        // なった is read なっ and た: the っ still shares た's romaji.
         assertEquals(
-            listOf(RubyPiece("な", "na", true), RubyPiece("っ", "t", true), RubyPiece("た", "ta", true)),
+            listOf(RubyPiece("な", "na", true), RubyPiece("った", "tta", true)),
             romajiPieces(word("なっ" to null, "た" to null), all),
         )
-        // 笑った: the kanji's reading, then っ before た.
+        // 笑った: the kanji's reading, then っ with the た it doubles.
         assertEquals(
-            listOf(RubyPiece("笑", "わら"), RubyPiece("っ", "t", true), RubyPiece("た", null)),
-            romajiPieces(word("笑" to "わら", "っ" to null, "た" to null), setOf("っ")),
+            listOf(RubyPiece("笑", "わら"), RubyPiece("った", "tta", true)),
+            romajiPieces(word("笑" to "わら", "った" to null), setOf("っ")),
         )
-        // At the end of a word, the next word's sound: 言っ before ちゃ.
+        // At the end of a word, only the next word's consonant: 言っ before ちゃ.
         assertEquals(
-            listOf(RubyPiece("言", "い"), RubyPiece("っ", "t", true)),
+            listOf(RubyPiece("言", "い"), RubyPiece("っ", "c", true)),
             romajiPieces(word("言" to "い", "っ" to null), setOf("っ"), next = "ちゃ"),
         )
+    }
+
+    @Test
+    fun `an unread small tsu shares its romaji with the kana it doubles`() {
+        val tsu = setOf("っ")
+        fun over(kana: String) = romajiPieces(word(kana to null), tsu)
+        assertEquals(listOf(RubyPiece("あ", null), RubyPiece("っち", "cchi", true)), over("あっち"))
+        assertEquals(listOf(RubyPiece("が", null), RubyPiece("っこ", "kko", true), RubyPiece("う", null)), over("がっこう"))
+        assertEquals(listOf(RubyPiece("い", null), RubyPiece("っさ", "ssa", true), RubyPiece("い", null)), over("いっさい"))
+        assertEquals(listOf(RubyPiece("き", null), RubyPiece("って", "tte", true)), over("きって"))
+        assertEquals(listOf(RubyPiece("い", null), RubyPiece("っぱ", "ppa", true), RubyPiece("い", null)), over("いっぱい"))
+        assertEquals(listOf(RubyPiece("ま", null), RubyPiece("っちゃ", "ccha", true)), over("まっちゃ"))
+        assertEquals(listOf(RubyPiece("チケ", null), RubyPiece("ット", "tto", true)), romajiPieces(word("チケット" to null), setOf("ッ")))
+        // At the end of a word there's nothing to share: the stop shows as an apostrophe.
+        assertEquals(listOf(RubyPiece("あ", null), RubyPiece("っ", "'", true)), over("あっ"))
+        // With the kana after it unread too, the pair still reads as one.
+        assertEquals(
+            listOf(RubyPiece("あ", "a", true), RubyPiece("っち", "cchi", true)),
+            romajiPieces(word("あっち" to null), setOf("あ", "っ", "ち")),
+        )
+    }
+
+    @Test
+    fun `the word pane says a small tsu with the sound it doubles`() {
+        assertEquals(listOf("a", "cchi"), Romaji.sounds("あっち"))
+        assertEquals(listOf("ga", "kko", "u"), Romaji.sounds("がっこう"))
+        assertEquals(listOf("a", "'"), Romaji.sounds("あっ"))
+        assertEquals(listOf("tsu", "i", "ni"), Romaji.sounds("ついに"))
     }
 
     @Test
