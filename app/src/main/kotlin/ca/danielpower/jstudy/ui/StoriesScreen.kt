@@ -804,14 +804,25 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                 audio -> AudioMenu(speech, voice.missing && reading.clips.all { it == null }, vm::setSpeechRate)
                 n != null -> NoteCard(n)
                 o == null -> Text(
-                    // A chapter that teaches a topic says what's in indigo; the rest say how the pane works.
-                    reading.teaches?.let { topic ->
-                        buildAnnotatedString {
-                            append("New in this chapter: ")
-                            withStyle(SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)) { append(topic.page.title) }
-                            append(", shown in blue.")
+                    // Says what the red and the blue mean, in their colours, since a newcomer could take them for mistakes or links.
+                    buildAnnotatedString {
+                        val red = SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                        val blue = SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
+                        val topic = reading.teaches
+                        if (reading.hasNewWords) {
+                            withStyle(red) { append("Red") }
+                            append(if (topic != null) " words are new: tap one to see it. " else " words are new. ")
                         }
-                    } ?: AnnotatedString("Tap a word to see what it means. Hold one to read its sentence in English."),
+                        if (topic != null) {
+                            withStyle(blue) { append("Blue") }
+                            append(" is this chapter's grammar, ")
+                            withStyle(blue) { append(topic.page.title) }
+                            append(".")
+                            if (!reading.hasNewWords) append(" Tap any word to see it.")
+                        } else {
+                            append(if (reading.hasNewWords) "Tap any word to see it; hold one for its sentence in English." else "Tap a word to see what it means. Hold one to read its sentence in English.")
+                        }
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
