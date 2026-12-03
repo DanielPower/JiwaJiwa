@@ -18,7 +18,7 @@
       ["お腹すいた。", "I'm hungry. (My stomach has emptied.)"],
       "Other verbs change their last sound before た: すく, すいた; 買う, 買った; 飲む, 飲んだ.",
       "The polite past is ～ました: 来ました.",
-      "A verb's last sound decides between た and だ. いる, 食べる and most verbs ending -iru or -eru are \"る verbs\": they drop る (食べた). For the rest, う, つ and る become ～った (買った, 待った, わかった); む, ぶ and ぬ become ～んだ (飲んだ, 呼んだ); く becomes ～いた (書いた), ぐ becomes ～いだ; す becomes ～した (話した). 行く is the odd one: 行った. する is した, and 来る is 来た (きた).",
+      "A verb's last sound decides between た and だ. いる, 食べる and most verbs ending -iru or -eru are \"る verbs\": they drop る (食べた). For the rest, う, つ and る become ～った (買った, 待った, わかった); む, ぶ and ぬ become ～んだ (飲んだ, 呼んだ); く becomes ～いた (書いた), ぐ becomes ～いだ; す becomes ～した (話した). 行く is the odd one: 行った. する is した, and 来る is 来た, with 来 read き.",
       "An i-adjective changes too: うまい, うまかった; 高い, 高かった. いい becomes よかった."
     ]
   },
@@ -83,7 +83,7 @@
     },
     "more": [
       "いる, 食べる and most verbs ending -iru or -eru are \"る verbs\": drop る, 食べない. The rest move their last sound to the \"a\" row, as わかる does: わからない. A verb ending in う takes わ, not あ: 買う, 買わない.",
-      "する and 来る change their own way: しない, 来ない (こない).",
+      "する and 来る change their own way: しない, 来ない, with 来 read こ.",
       ["いない。", "Nobody's here."],
       "ある has no ない form of its own: its negative is just ない.",
       "An i-adjective swaps its い for ～くない: 多い, 多くない; 高い, 高くない. いい becomes よくない.",
@@ -217,7 +217,7 @@
     "more": [
       "In the middle of a sentence, the て form means \"and then\": one action, then the next.",
       ["ラーメンを食べて、ビールを飲む。", "I eat ramen and drink a beer."],
-      "How the て form is made depends on the verb's last sound. る verbs (いる, 食べる) drop る: 食べて. For the rest, う, つ and る become ～って (買って, 待って, わかって); む, ぶ and ぬ become ～んで (飲んで, 呼んで, 読んで); く becomes ～いて (書いて), ぐ becomes ～いで; す becomes ～して (話して). 行く is the odd one: 行って. する is して, 来る is 来て (きて).",
+      "How the て form is made depends on the verb's last sound. る verbs (いる, 食べる) drop る: 食べて. For the rest, う, つ and る become ～って (買って, 待って, わかって); む, ぶ and ぬ become ～んで (飲んで, 呼んで, 読んで); く becomes ～いて (書いて), ぐ becomes ～いで; す becomes ～して (話して). 行く is the odd one: 行って. する is して, 来る is 来て, with 来 read き.",
       "Adjectives link the same way. An i-adjective swaps its い for くて: 熱くて、うまい, hot and good. Words like きれい and 静か take で: 静かで、優しい, quiet and gentle."
     ]
   },
@@ -631,7 +631,7 @@
       ["毎日、仕事に行く前に、描く。", "Every day, I draw before I go to work."],
       "The verb before 前に is always plain present, even in a story told in the past: 寝る前に読んだ, I read before bed.",
       ["仕事が終わった後で、ラーメンを食べる。", "After work's over, I have ramen."],
-      "後で (あとで) goes the other way: the verb before it is always past. On its own, 後で means \"later\".",
+      "後で goes the other way: the verb before it is always past. On its own, 後で means \"later\".",
       ["食べてから、行こう。", "Let's eat first, then go."]
     ],
     "more": [
