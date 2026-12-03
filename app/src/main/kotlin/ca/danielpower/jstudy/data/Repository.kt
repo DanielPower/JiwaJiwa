@@ -16,10 +16,12 @@ import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.KanaLesson
+import ca.danielpower.jstudy.core.KanaPreview
 import ca.danielpower.jstudy.core.KanaResult
 import ca.danielpower.jstudy.core.KanaRules
 import ca.danielpower.jstudy.core.KanaSession
 import ca.danielpower.jstudy.core.KanaState
+import ca.danielpower.jstudy.core.PreviewKana
 import ca.danielpower.jstudy.core.Kanji
 import ca.danielpower.jstudy.core.Kanjis
 import ca.danielpower.jstudy.core.LocalWord
@@ -1374,6 +1376,51 @@ class Repository private constructor(context: Context) {
         )
     }
 
+    /**
+     * The kana you haven't practised to preview before [story], each in a word
+     * from the stories ([KanaPreview]); empty for a grammar page, or once you've practised them all.
+     */
+    fun kanaPreview(story: SavedStory): List<PreviewKana> {
+        val unread = kanaState().unread
+        if (unread.isEmpty()) return emptyList()
+        val order = catalog.chapters.map { it.second.story.id }
+        val at = order.indexOf(story.pathId).takeIf { it >= 0 } ?: return emptyList()
+        // A kana not in this chapter is shown in the nearest chapter's word with it, the ones coming up first.
+        val nearby = order.subList(at + 1, minOf(order.size, at + 1 + KANA_PREVIEW_REACH)) +
+            order.subList(maxOf(0, at - KANA_PREVIEW_REACH), at).asReversed()
+        return KanaPreview.pick(
+            paragraphs(story),
+            unread,
+            own = kanaSchedule?.let { it[story.pathId].orEmpty() },
+            earlier = KanaPreview.before(story.pathId, order, kanaSchedule),
+        ) { kana -> nearby.firstNotNullOfOrNull { KanaPreview.wordWith(kana, text(it)) } }
+    }
+
+    /** The kana each chapter introduces, as the story tools schedule them (stories/kana.json), if this build has them. */
+    private val kanaSchedule: Map<String, List<String>>? by lazy {
+        runCatching { appContext.assets.open("stories/kana.json").bufferedReader().use { it.readText() } }.getOrNull()?.let(KanaPreview::parseSchedule)
+    }
+
+    /** A chapter's preview as a sitting: one quick check of each of [kana], and nothing else. */
+    fun kanaPreviewSession(now: Long, kana: List<PreviewKana>): KanaSession {
+        val clock = clock()
+        return KanaSession(
+            kanaState(),
+            clock.dayOf(now),
+            now,
+            kana.mapNotNull { KanaCourse.unit(it.kana) },
+            canListen = { kanaClip(it) != null || hasJapaneseVoice },
+            lateCheck = { KanaRules.lateCheckAt(it, clock) },
+            preview = true,
+        )
+    }
+
+    /** A preview's words with their meanings, by kana, for its rows: "in 日本 (にほん, nihon), “Japan”"; none for a word that's the kana alone (だ). */
+    fun previewExamples(kana: List<PreviewKana>): Map<String, KanaExample> = kana.filter { it.reading != it.kana }.associate { p ->
+        val gloss = p.wordId?.let { dictionary.word(it) }?.senses?.firstOrNull()?.glosses?.firstOrNull()
+        p.kana to KanaExample(p.word, p.reading, gloss?.let(KanaCourse::shortGloss).orEmpty())
+    }
+
     /** Today's new set has been started on, so another comes in by itself only tomorrow. */
     fun kanaSetStarted(now: Long) = store.setValues(mapOf("kana_set_day" to clock().dayOf(now).toString()))
 
@@ -1832,6 +1879,8 @@ class Repository private constructor(context: Context) {
 
         /** How far into the stories to look for a word to show a new kana in. */
         private const val KANA_EXAMPLE_CHAPTERS = 120
+        /** How many chapters either side a preview looks in for a word with a kana its own chapter doesn't use. */
+        private const val KANA_PREVIEW_REACH = 10
         private const val KANA_EXAMPLE_WORDS = 200
         private const val KANA_EXAMPLE_GLOSS = 25
 

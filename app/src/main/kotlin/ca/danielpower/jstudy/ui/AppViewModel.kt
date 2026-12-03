@@ -27,6 +27,7 @@ import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.NarrationLine
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.PhoneVoice
+import ca.danielpower.jstudy.core.PreviewKana
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.Recording
 import ca.danielpower.jstudy.core.StudyClock
@@ -259,7 +260,8 @@ sealed interface Screen {
 sealed interface KanaStep {
     /**
      * A new set: its row's [line], each kana, its sound, and a word from the
-     * stories with it in, by kana, then any lookalikes to tell apart.
+     * stories with it in, by kana, then any lookalikes to tell apart. Or, as
+     * a chapter's [preview], the kana in it you haven't practised, each in its word.
      */
     data class Intro(
         val units: List<KanaUnit>,
@@ -267,6 +269,7 @@ sealed interface KanaStep {
         val set: Int,
         val line: String,
         val looks: List<KanaLookNote>,
+        val preview: Boolean = false,
     ) : KanaStep
 
     /** A page on what's new in a set, before its [intro]; [examples] for the borrowed sounds' rows, by kana. */
@@ -412,6 +415,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var kanaProgressShown = 0f
     // The study day a new set's intro was closed on: Start studying leaves that set out then, so it still reaches the cards.
     private var kanaSetPutOff: Long? = null
+    // The chapter a kana preview is before, with its step to learn: it opens once the preview's done or skipped.
+    private var kanaPreviewFor: Pair<SavedStory, StepToLearn?>? = null
     // The kana not clear yet as the review session began, for its cards' romaji.
     private var reviewKana: KanaState? = null
 
@@ -678,6 +683,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         kanaThenCards = false
         kanaThenStory = null
         kanaFromReviewTab = false
+        kanaPreviewFor = null
         reviewKana = null
         _speech.value = repo.speechSettings()
         _showLevels.value = repo.readLevel() != ReadLevel.NONE
@@ -749,12 +755,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (!more) kanaFromReviewTab = _screen.value is Screen.ReviewTab
         if (warmUp == null) kanaThenStory = null
         kanaThenCards = thenCards
-        kanaProgressShown = 0f
-        kanaNoSound = false
-        // Until the phone's speech engine says, assume it has a Japanese voice; it's started here, for the sounds.
-        val phone = voiceEngine?.state?.value
-        repo.hasJapaneseVoice = phone == null || !phone.ready || !phone.missing
-        if (voiceEngine == null) viewModelScope.launch { voice.state }
+        startKanaSitting()
         val s = repo.kanaSession(now(), more, withSet, warmUp?.first)
         kanaSession = s
         kanaIntro = null
@@ -771,6 +772,37 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val lesson = if (warmUp != null) warmUp.second else state.nextLesson()
         kanaIntro = if (lesson == null) intro else KanaStep.Lesson(lesson, intro, if (lesson == KanaLesson.BORROWED) repo.kanaExamples(BORROWED_ROWS) else emptyMap())
         askKana()
+    }
+
+    private fun startKanaSitting() {
+        kanaPreviewFor = null
+        kanaProgressShown = 0f
+        kanaNoSound = false
+        // Until the phone's speech engine says, assume it has a Japanese voice; it's started here, for the sounds.
+        val phone = voiceEngine?.state?.value
+        repo.hasJapaneseVoice = phone == null || !phone.ready || !phone.missing
+        if (voiceEngine == null) viewModelScope.launch { voice.state }
+    }
+
+    /** Before [story]: [kana] it uses that you haven't practised, each in its word, with a quick check of each. */
+    private fun beginKanaPreview(story: SavedStory, learn: StepToLearn?, kana: List<PreviewKana>) {
+        startKanaSitting()
+        kanaPreviewFor = story to learn
+        kanaThenCards = false
+        kanaFromReviewTab = false
+        val s = repo.kanaPreviewSession(now(), kana)
+        kanaSession = s
+        kanaIntro = KanaStep.Intro(s.newSet, repo.previewExamples(kana), 0, PREVIEW_LINE, emptyList(), preview = true)
+        askKana()
+    }
+
+    /** The preview's done or skipped: on to its chapter, its grammar page first. */
+    private fun endKanaPreview(): Boolean {
+        val (story, learn) = kanaPreviewFor ?: return false
+        kanaPreviewFor = null
+        kanaSession = null
+        continueChapter(story, learn, preview = false)
+        return true
     }
 
     /** On from a set's lesson to its intro. */
@@ -828,7 +860,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val millis = at - ask.shownAt
         val result = s.answer(ask.question, choice, millis, at)
         repo.saveKana(result, at, millis)
-        if (ask.fresh) repo.kanaSetStarted(at)
+        // A preview's kana aren't the day's set, which still comes in by itself.
+        if (ask.fresh && kanaPreviewFor == null) repo.kanaSetStarted(at)
         _screen.value = Screen.Kana(ask.copy(picked = choice, result = result), s.newRemaining, s.checkRemaining, kanaProgress(s))
         // Right or wrong, the right answer's sound: after a miss, it's the one to hear.
         sayKanaAnswer(ask.question)
@@ -841,6 +874,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun kanaDone() {
+        if (endKanaPreview()) return
         val s = kanaSession ?: return showHome()
         // A warm-up goes straight on to its lines, which are the row's first read.
         kanaThenStory?.let { id ->
@@ -876,6 +910,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Leave kana practice: what's answered is saved already. */
     fun closeKana() = launchIo {
+        if (endKanaPreview()) return@launchIo
         val step = (_screen.value as? Screen.Kana)?.step
         if (step is KanaStep.Intro || step is KanaStep.Lesson) kanaSetPutOff = repo.clock().dayOf(now())
         kanaSession = null
@@ -1104,12 +1139,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         continueChapter(story, learn)
     }
 
-    /** On towards reading [story]: a kana warm-up's row of kana, or its new grammar's page, then the story. */
-    private fun continueChapter(story: SavedStory, learn: StepToLearn?) {
+    /**
+     * On towards reading [story]: a kana warm-up's row of kana, or for any other chapter a preview of kana
+     * in it you haven't practised; then its new grammar's page, then the story.
+     */
+    private fun continueChapter(story: SavedStory, learn: StepToLearn?, preview: Boolean = true) {
         repo.warmUpKana(story)?.let { kana ->
             kanaThenStory = story.id
             return beginKana(thenCards = false, warmUp = kana)
         }
+        if (preview && !repo.isWarmUp(story)) repo.kanaPreview(story).takeIf { it.isNotEmpty() }?.let { return beginKanaPreview(story, learn, it) }
         val page = learn?.topic?.let { repo.grammarPageId(it) } ?: return showStory(story.id)
         val chapter = repo.chapterEntry(story)
         val name = if (chapter != null && !chapter.series.single) "chapter ${chapter.chapter.number}: ${chapter.chapter.story.title}" else story.title

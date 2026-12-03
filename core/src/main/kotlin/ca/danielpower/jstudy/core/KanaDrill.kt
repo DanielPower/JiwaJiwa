@@ -158,14 +158,18 @@ data class KanaState(
     /** [set]'s kana not practised yet, which practice brings in as a new set. */
     fun newIn(set: KanaSet): List<String> = set.kana.filter { stage(it) == KanaStage.NEW }
 
-    /** [set]'s lesson, while none of its kana has been practised, as [nextLesson] for the next set. */
-    fun lessonFor(set: KanaSet): KanaLesson? = set.lesson?.takeIf { set.kana.all { stage(it) == KanaStage.NEW } }
+    /** [set]'s lesson, while none of its kana has been practised in a set's sitting, as [nextLesson] for the next set. */
+    fun lessonFor(set: KanaSet): KanaLesson? = set.lesson?.takeIf {
+        set.kana.none { stage(it) != KanaStage.NEW && progress[it]?.introducedDay.let { day -> day == null || day == lastSetDay } }
+    }
 
     /**
      * The lesson before the next set, while none of its kana has been
-     * practised: closed before practice, it shows again next time.
+     * practised in a set's sitting: closed before practice, it shows again
+     * next time. A kana started in a chapter's preview, on a day no set was
+     * started, doesn't count, so ア met in アレックス doesn't skip katakana's lesson.
      */
-    fun nextLesson(): KanaLesson? = next()?.takeIf { set -> set.kana.all { stage(it) == KanaStage.NEW } }?.lesson
+    fun nextLesson(): KanaLesson? = next()?.let(::lessonFor)
 
     /**
      * Whether [spelling] is all kana from [set] or kana practised already, so
@@ -260,6 +264,11 @@ class KanaSession(
     private val random: Random = Random.Default,
     /** When kana learned at a time are next asked ([KanaRules.lateCheckAt]). */
     private val lateCheck: (Long) -> Long = { it + KanaRules.LATE_CHECK_MILLIS },
+    /**
+     * A chapter's preview ([KanaPreview]): no checks, and each new kana right
+     * once. Answered, it's started as a set's kana would be.
+     */
+    private val preview: Boolean = false,
 ) {
     private enum class Kind { NEW, KNOW_CHECK, DUE, LATE, CHECK }
 
@@ -278,8 +287,8 @@ class KanaSession(
     private var pagesShown = false
 
     init {
-        for (unit in newSet) items[unit.text] = Item(Kind.NEW, KanaRules.FIRST_RIGHTS)
-        val due = state.due(today, now).filter { it !in items }.shuffled(random)
+        for (unit in newSet) items[unit.text] = Item(Kind.NEW, if (preview) 1 else KanaRules.FIRST_RIGHTS)
+        val due = if (preview) emptyList() else state.due(today, now).filter { it !in items }.shuffled(random)
         for (text in due) {
             val p = progress.getValue(text)
             val kind = when {
@@ -392,7 +401,7 @@ class KanaSession(
                     p = p.copy(lastDay = today)
                     if (item.needed <= 0) p = p.copy(lateCheckAt = lateCheck(now))
                 } else {
-                    item.needed = maxOf(item.needed, KanaRules.AFTER_MISS)
+                    item.needed = maxOf(item.needed, if (preview) 1 else KanaRules.AFTER_MISS)
                 }
             }
             Kind.DUE -> {

@@ -70,7 +70,7 @@ fun KanaScreen(state: Screen.Kana, vm: AppViewModel) {
 @Composable
 private fun KanaIntro(step: KanaStep.Intro, vm: AppViewModel) {
     Column(Modifier.fillMaxSize()) {
-        NewKanaBar(step.set, vm::closeKana)
+        NewKanaBar(step.set, vm::closeKana, preview = step.preview)
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -81,24 +81,31 @@ private fun KanaIntro(step: KanaStep.Intro, vm: AppViewModel) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp),
             )
-            for (unit in step.units) IntroRow(unit, step.examples[unit.text]) { vm.sayKana(unit.text) }
+            for (unit in step.units) IntroRow(unit, step.examples[unit.text], step.preview) { vm.sayKana(unit.text) }
             if (step.looks.isNotEmpty()) LookAlike(step.looks, vm::sayKana)
         }
-        PracticeButtons(vm)
+        PracticeButtons(vm, preview = step.preview)
     }
 }
 
-/** "I know these" and Practice, under a new set's intro, or the vowels' lesson that stands in for it. */
+/** The line over a chapter's kana preview. */
+internal const val PREVIEW_LINE = "Kana in the story you haven't met yet. A quick check of each, then the chapter."
+
+/**
+ * "I know these" and Practice, under a new set's intro, or the vowels' lesson
+ * that stands in for it. Under a chapter's [preview], Skip in place of "I know
+ * these", straight to the chapter.
+ */
 @Composable
-internal fun PracticeButtons(vm: AppViewModel) {
+internal fun PracticeButtons(vm: AppViewModel, preview: Boolean = false) {
     Row(
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // Quiet, like a grammar lesson's: a quick check of each, once.
-        TextButton(onClick = { vm.practiseKana(know = true) }) {
-            Text("I know these", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        TextButton(onClick = { if (preview) vm.closeKana() else vm.practiseKana(know = true) }) {
+            Text(if (preview) "Skip" else "I know these", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         PrimaryButton(onClick = { vm.practiseKana() }, modifier = Modifier.weight(1f).height(58.dp)) {
             Text("Practice", fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -106,19 +113,24 @@ internal fun PracticeButtons(vm: AppViewModel) {
     }
 }
 
-/** The close button and "New kana · set 2", over a set's lesson and its intro. No total: 47 sets on day one reads as a mountain. */
+/**
+ * The close button and "New kana · set 2", over a set's lesson and its intro, or "Coming up" over a chapter's
+ * [preview]. No total: 47 sets on day one reads as a mountain.
+ */
 @Composable
-internal fun NewKanaBar(set: Int, onClose: () -> Unit) {
+internal fun NewKanaBar(set: Int, onClose: () -> Unit, preview: Boolean = false) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        WashiIconButton(WashiIcons.Close, "Close", onClose)
-        Text("New kana · set $set", style = MaterialTheme.typography.titleMedium)
+        WashiIconButton(WashiIcons.Close, if (preview) "Skip" else "Close", onClose)
+        Text(if (preview) "Coming up" else "New kana · set $set", style = MaterialTheme.typography.titleMedium)
     }
 }
 
 @Composable
-private fun IntroRow(unit: KanaUnit, example: KanaExample?, onSay: () -> Unit) {
+private fun IntroRow(unit: KanaUnit, example: KanaExample?, preview: Boolean, onSay: () -> Unit) {
+    val word = example?.let { exampleLine(unit.text, it) }
     // How a voiced or combined kana is built on one met already: "フ with ゛ · fu → bu".
-    val lines = listOfNotNull(KanaCourse.built(unit.text), unit.note ?: example?.let { exampleLine(unit.text, it) })
+    // A preview always shows the chapter's word, which is the point of it.
+    val lines = listOfNotNull(KanaCourse.built(unit.text), unit.note.takeIf { preview }, if (preview) word else unit.note ?: word)
     KanaRow(unit.text, soundLabel(unit), lines, onSay.takeIf { !unit.mark })
 }
 

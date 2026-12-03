@@ -21,6 +21,8 @@ class KanaCourseTest {
     @Test
     fun `a word in kanji gives its reading and romaji`() {
         assertEquals("in 駅 (えき, eki), “station”", KanaCourse.exampleLine("え", "駅", "えき", "station"))
+        // A name in a chapter's preview has no meaning.
+        assertEquals("in アレックス (arekkusu)", KanaCourse.exampleLine("ア", "アレックス", "アレックス", ""))
     }
 
     @Test
