@@ -2177,8 +2177,10 @@ private fun WordCard(
                 )
             } else {
                 // The chapter's sense first, unnumbered; the rest keep the word page's numbers.
+                // An empty numeral keeps the lead's text in line with the numbered senses under it.
                 entry.paneSenses().forEach { (i, sense) ->
-                    MeaningLine(i?.let(::numeral), sense.glosses.joinToString("; "), compact = true)
+                    val numeral = i?.let(::numeral) ?: "".takeIf { entry.senses.size > 1 }
+                    MeaningLine(numeral, sense.glosses.joinToString("; "), compact = true)
                 }
             }
         }
