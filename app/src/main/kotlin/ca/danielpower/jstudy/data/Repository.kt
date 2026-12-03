@@ -1042,7 +1042,8 @@ class Repository private constructor(context: Context) {
     /**
      * Every story that comes with the app, in order, with each chapter and what you haven't learned of it.
      * The kana warm-ups are only for someone who read neither kana at the start, and are always open:
-     * their words aren't learned, so they have none to learn.
+     * their words aren't learned, so they have none to learn. Those you haven't read leave once you've
+     * moved past them ([KanaState.warmUpShown]).
      */
     fun storyPath(): List<SeriesEntry> {
         val once: PathOnce? = pathOnce.get()
@@ -1051,17 +1052,20 @@ class Repository private constructor(context: Context) {
         val gap = gaps()
         val seen = seenGrammar()
         val warmUps = kanaKnown() == KanaKnown.NONE
+        val kana = if (warmUps) kanaState() else null
+        val mainRead = catalog.chapters.any { (s, c) -> !s.prologue && saved[c.story.id]?.readAt != null }
         val listed = catalog.series.filter { !it.prologue || warmUps }
         val start = pathStart(listed)
         return listed.mapIndexed { i, series ->
             SeriesEntry(series, series.chapters.mapIndexedNotNull { j, c ->
                 val story = saved[c.story.id] ?: return@mapIndexedNotNull null
+                if (series.prologue && kana?.warmUpShown(c.number, story.readAt != null, mainRead) != true) return@mapIndexedNotNull null
                 val topic = catalog.topic(c.topic)?.takeIf { !seen.containsAll(it.points) }
                 val needs = needs.getValue(c.story.id)
                 val left = if (series.prologue) StepGap(emptyList(), emptyList(), needs.allowance) else gap(needs)
                 ChapterEntry(series, c, story, left, topic, atLevel = start.before(i, j), missingTopics = left.grammar.mapNotNull(catalog::topicOf).distinct().map { it to catalog.teaching(it.id).firstOrNull() })
             })
-        }.also { once?.path = it }
+        }.filter { !it.series.prologue || it.chapters.isNotEmpty() }.also { once?.path = it }
     }
 
     /** Whether [story] is a kana warm-up. */
