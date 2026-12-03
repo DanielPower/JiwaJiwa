@@ -38,15 +38,17 @@ object Romaji {
     /**
      * [text] as one word of romaji, with anything that isn't kana left as it
      * is: にほん is nihon. ん before a vowel or y takes an apostrophe, so
-     * こんや is kon'ya, not ko-nya. [particles] and [next] are as for [split].
+     * こんや is kon'ya, not ko-nya, but only within a word: a ん at the end
+     * never takes one (食券を is shokken o). [particles] and [next] are as for
+     * [split]; [sameWord] says [next] is the rest of this word (金 before 曜 is kin').
      */
-    fun of(text: String, particles: Collection<Int> = particlesIn(text), next: String? = null): String {
+    fun of(text: String, particles: Collection<Int> = particlesIn(text), next: String? = null, sameWord: Boolean = false): String {
         val pieces = split(text, particles, next)
         val out = StringBuilder()
         pieces.forEachIndexed { i, (piece, sound) ->
             out.append(sound ?: piece)
             if (piece == "ん" || piece == "ン") {
-                val after = if (i < pieces.lastIndex) pieces[i + 1].second else next?.let(::firstSound)
+                val after = if (i < pieces.lastIndex) pieces[i + 1].second else next?.takeIf { sameWord }?.let(::firstSound)
                 if (after != null && (after.first() in VOWELS || after.first() == 'y')) out.append('\'')
             }
         }
@@ -132,10 +134,11 @@ fun romajiPieces(word: ReadingWord, unread: Set<String>, next: String? = null): 
         at += piece.base.length
         starts += parts.size
         // What's said after this piece: the rest of the word, else the next word.
-        val after = word.ruby.getOrNull(n + 1)?.let { it.ruby ?: it.base } ?: next
+        val rest = word.ruby.getOrNull(n + 1)?.let { it.ruby ?: it.base }
+        val after = rest ?: next
         val reading = piece.ruby
         if (reading != null) {
-            kanji[parts.size] = if (KanaCourse.unitsIn(reading).any { it.text in unread }) RubyPiece(piece.base, Romaji.of(reading, emptyList(), after), romaji = true) else RubyPiece(piece.base, reading)
+            kanji[parts.size] = if (KanaCourse.unitsIn(reading).any { it.text in unread }) RubyPiece(piece.base, Romaji.of(reading, emptyList(), after, sameWord = rest != null), romaji = true) else RubyPiece(piece.base, reading)
             parts += piece.base to null
             return@forEachIndexed
         }
