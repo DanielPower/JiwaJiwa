@@ -45,4 +45,16 @@ class KinsokuTest {
     fun `fills the page when no break follows the rules`() {
         assertEquals(listOf(0, 2), Kinsoku.pageStarts(listOf("あ", "。", "」"), 2))
     }
+
+    @Test
+    fun `prefers to end a page after a comma or full stop`() {
+        val lines = listOf("あいうえおか", "きくけこさ、", "しすせそた", "ちつてとな", "にぬねのは")
+        assertEquals(listOf(0, 2), Kinsoku.pageStarts(lines, 3))
+    }
+
+    @Test
+    fun `won't leave a page under half full for a comma`() {
+        val lines = listOf("あいうえお、", "かきくけこ", "さしすせそ", "たちつてと", "なにぬねの")
+        assertEquals(listOf(0, 3), Kinsoku.pageStarts(lines, 3))
+    }
 }

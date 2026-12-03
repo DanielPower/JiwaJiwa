@@ -92,4 +92,14 @@ class VerticalTextTest {
         // Two columns a page and three columns of text: the last page gets two columns, not just ね。」.
         assertEquals(mapOf(0 to "らーめん", 2 to "食べたい", 3 to "ね。」"), paged(listOf("らーめん食べたいね。」"), 4, 2))
     }
+
+    @Test
+    fun `keeps a note's marker on its paragraph's page`() {
+        val runs = "あいうえお".mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 0) } +
+            "かきくけこ".mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 0) } +
+            VerticalRun(listOf("注"), glued = true)
+        val spots = VerticalText.paginate(runs, VerticalText.place(runs, 3), 3)
+        // The second paragraph would straddle the page, so it starts page two with its marker.
+        assertEquals(listOf(3, 3, 3, 4, 4, 4), spots.drop(5).map { it.col })
+    }
 }

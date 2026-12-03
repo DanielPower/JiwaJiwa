@@ -2,6 +2,7 @@ package ca.danielpower.jstudy.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class HorizontalTextTest {
     /** One word per character, each 1 wide; lines read back as text. */
@@ -121,5 +122,29 @@ class HorizontalTextTest {
     @Test
     fun `puts a line on every page even when it doesn't fit`() {
         assertEquals(listOf(listOf(TextLine(0, 0..0)), listOf(TextLine(0, 1..1))), pages(listOf(listOf("あいうえおか", "きくけこさし")), 10f, 0f, 5f))
+    }
+
+    @Test
+    fun `splits a paragraph taller than a page between whole words`() {
+        // Words two wide on lines five wide: the split falls between lines, so between words.
+        val words = listOf("食券", "を", "買っ", "た", "。", "ユキ", "は", "、", "食券", "を", "買っ", "た", "。").map { FlowWord(it, 2f) }
+        val lines = HorizontalText.lines(words, 5f)
+        val pages = HorizontalText.pages(listOf(words), listOf(lines), 10f, 0f, 30f)
+        assertTrue(pages.size > 1)
+        // Page two starts on one of the paragraph's own lines, never part way through a word or on 。.
+        val next = pages[1].first().words
+        assertTrue(next in lines)
+        assertTrue(Kinsoku.mayBreak(words[next.first - 1].text, words[next.first].text))
+        assertEquals(words.indices.toList(), pages.flatten().flatMap { it.words })
+    }
+
+    @Test
+    fun `keeps a note's marker on its paragraph's page`() {
+        val first = listOf(FlowWord("あいうえ", 4f), FlowWord("おかき", 3f))
+        val noted = listOf(FlowWord("くけこさ", 4f), FlowWord("しすせ", 3f), FlowWord("注", 1f, glued = true))
+        val flows = listOf(first, noted)
+        val pages = HorizontalText.pages(flows, flows.map { HorizontalText.lines(it, 5f) }, 10f, 0f, 30f)
+        // The noted paragraph's two lines don't fit after the first's two, so both move, marker and all.
+        assertEquals(listOf(listOf(TextLine(0, 0..0), TextLine(0, 1..1)), listOf(TextLine(1, 0..0), TextLine(1, 1..2))), pages)
     }
 }
