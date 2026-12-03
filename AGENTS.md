@@ -98,7 +98,9 @@ Study and scheduling:
   In stories it fades a reading at a time (#200): from 40 a word's
   furigana hides only over readings you've met, its dictionary form's
   or one a finished chapter showed you: 来ない (こ) keeps its furigana
-  once 来る (く) has lost it (core `Furigana.shows`, `ReadingsMet`).
+  once 来る (く) has lost it (core `Furigana.shows`, `ReadingsMet`). The
+  update that brought it in filled the readings of chapters already read
+  once (`ProgressStore.backfillReadings`).
 - Recognition (Japanese → English) comes first. The production card
   (English → Japanese) unlocks when mastery reaches 40. Production reviews
   schedule their own card but don't change mastery.

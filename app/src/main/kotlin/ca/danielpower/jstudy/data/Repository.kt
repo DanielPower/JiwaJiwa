@@ -1038,6 +1038,7 @@ class Repository private constructor(context: Context) {
         if (!pathSynced) {
             val stories = catalog.chapters.map { it.second.story } + catalog.grammar.map { it.page }
             store.syncPathStories(stories.map { p -> SavedStory(0, p.id, p.title, p.body, p.translations) })
+            store.backfillReadings(::readingsIn)
             pathSynced = true
         }
         return store.pathStories().also { once?.saved = it }
@@ -1080,6 +1081,13 @@ class Repository private constructor(context: Context) {
     }
 
     /** Whether [story] is a kana warm-up. */
+    /**
+     * The readings finishing chapter [story] meets: each word's kanji as written there, so its furigana
+     * can fade with the word (#200). None for a grammar page or a warm-up, whose words aren't learned there.
+     */
+    private fun readingsIn(story: SavedStory): Set<MetReading> =
+        if (chapterOf(story) == null || isWarmUp(story)) emptySet() else ReadingsMet.meetIn(paragraphs(story).flatten())
+
     fun isWarmUp(story: SavedStory): Boolean = catalog.series.any { s -> s.prologue && s.chapters.any { it.story.id == story.pathId } }
 
     /**
@@ -1247,8 +1255,7 @@ class Repository private constructor(context: Context) {
             } else {
                 readWords(story, lookedUp, now)
                 forgetWords(forgotten, now)
-                // Each word's reading as written here is met now, so its furigana can fade with the word (#200).
-                store.meetReadings(ReadingsMet.meetIn(paragraphs(story).flatten()))
+                store.meetReadings(readingsIn(story))
                 startStoryWords(story, now)
             }
         }
