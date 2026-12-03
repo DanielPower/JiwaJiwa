@@ -2,6 +2,7 @@
   "title": "The house",
   "plot": "Alex finds the share house, and someone calls his name.",
   "topic": "yo-ne",
+  "meets": [{"name": "アレックス", "about": "from Canada, in Japan for a year", "voice": "man"}],
   "paragraphs": [
     [["駅は、あっち。", "The station's that way."], ["コンビニは、ここ。", "The konbini's here."]],
     [["ここだ。", "This is it."], ["大きいな。", "It's big."], ["きれいだ。", "It's nice."]],

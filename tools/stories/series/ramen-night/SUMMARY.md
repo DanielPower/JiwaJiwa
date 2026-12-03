@@ -11,7 +11,7 @@ Yuki knows a ramen shop. Alex is very hungry.
 
 Everyone met by the end, in the chapter that introduces them.
 
-- **アレックス** (`arrival/im-here`): from Canada, in Japan for a year
+- **アレックス** (`arrival/the-house`): from Canada, in Japan for a year
 - **ユキ** (`arrival/yuki`): lives in the share house, makes coffee, plays bass
 - **店長** (`ramen-night/the-manager`): runs the ramen shop, needs help
 
@@ -52,6 +52,6 @@ The manager offers Alex a part-time job, and he jumps at it.
 
 Read in order after the stories it follows, a reader knows these by the end of the last chapter.
 
-Grammar: ～た (`ta`), だ / です (`da`), が (`ga`), は (`wa`), ～ない (`nai`), よ / ね / な / でしょ (`yo-ne`), の (`no`), ～たい (`tai`), を (`wo`), も (`mo`), です / ます / か (`masu`).
+Grammar: だ / です (`da`), ～た (`ta`), が (`ga`), は (`wa`), ～ない (`nai`), よ / ね / な / でしょ (`yo-ne`), の (`no`), ～たい (`tai`), を (`wo`), も (`mo`), です / ます / か (`masu`).
 
-42 words: 来る ついに 日本 大きい 空港 人 多い 駅 あっち 外 山 きれい ビル 高い あ ここ どこ わかる コンビニ いらっしゃいませ いい うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う これ 卵 ビール 熱い ゆっくり ラーメン屋 店長 バイト やる
+42 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 外 山 きれい ビル 高い あ ここ どこ わかる コンビニ いらっしゃいませ いい うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う これ 卵 ビール 熱い ゆっくり ラーメン屋 店長 バイト やる

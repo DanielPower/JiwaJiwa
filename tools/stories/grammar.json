@@ -1,34 +1,34 @@
 [
   {
-    "id": "ta", "title": "～た", "title_en": "Did", "points": ["ta"],
-    "summary": "た on the end of a verb puts it in the past, the way friends say it: 来る (come), 来た (came).",
+    "id": "ta", "title": "～た", "title_en": "Past (did)", "points": ["ta"],
+    "summary": "た on the end of a verb puts it in the past: 来る, come; 来た, came. It's the plain form friends use with each other, not a rude one.",
     "parts": [
       ["ついに来た！", "I'm finally here!"],
-      "Verbs like 食べる just swap る for た: 食べた. 来る is one of two verbs that change their own way: 来る, 来た (くる, きた)."
+      "Verbs come last in a sentence, so ～た often ends it.",
+      "来 is read く in 来る but き in 来た: one kanji can have more than one reading."
     ],
     "forms": {
       "head": ["Verb", "Past"],
       "rows": [
-        ["来る", "来た", "come, came"],
-        ["食べる", "食べた", "eat, ate"],
-        ["すく", "すいた", "get empty"]
+        ["来る", "来た", "come, came"]
       ]
     },
     "more": [
+      "Verbs like 食べる just swap る for た: 食べた. 来る and する (do) change their own way: 来た, した.",
       ["お腹すいた。", "I'm hungry. (My stomach has emptied.)"],
       "Other verbs change their last sound before た: すく, すいた; 買う, 買った; 飲む, 飲んだ.",
-      "This plain form is what you use with friends. The polite past is ～ました: 来ました.",
+      "The polite past is ～ました: 来ました.",
       "A verb's last sound decides between た and だ. いる, 食べる and most verbs ending -iru or -eru are \"る verbs\": they drop る (食べた). For the rest, う, つ and る become ～った (買った, 待った, わかった); む, ぶ and ぬ become ～んだ (飲んだ, 呼んだ); く becomes ～いた (書いた), ぐ becomes ～いだ; す becomes ～した (話した). 行く is the odd one: 行った. する is した, and 来る is 来た (きた).",
       "An i-adjective changes too: うまい, うまかった; 高い, 高かった. いい becomes よかった."
     ]
   },
   {
     "id": "da", "title": "だ / です", "title_en": "Is", "points": ["desu", "na"],
-    "summary": "だ ends a sentence that says what something is: 成田だ, it's Narita. Friends say だ or leave it off; strangers and staff say です.",
+    "summary": "だ ends a sentence that says what something is: 日本だ, it's Japan. (だ is た with ゛, which turns t into d.) Friends say だ or leave it off; strangers and staff say です.",
     "parts": [
-      ["成田だ。", "It's Narita."],
-      "だ comes at the very end of the sentence. Friends often leave it off, and a question never has it: 成田？",
-      ["いい部屋だ！", "It's a nice room!"],
+      ["日本だ。", "It's Japan."],
+      "だ comes last. Friends often leave it off, and a question never has it: 成田？",
+      ["空港だ！", "The airport!"],
       "です means the same thing, politely. You'll hear it from staff and strangers."
     ],
     "more": [

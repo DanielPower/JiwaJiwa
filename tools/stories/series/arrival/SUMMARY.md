@@ -10,7 +10,7 @@ Alex has a year in Japan on a working holiday visa. First, he has to get there.
 
 Everyone met by the end, in the chapter that introduces them.
 
-- **アレックス** (`arrival/im-here`): from Canada, in Japan for a year
+- **アレックス** (`arrival/the-house`): from Canada, in Japan for a year
 - **ユキ** (`arrival/yuki`): lives in the share house, makes coffee, plays bass
 
 ## Chapters
@@ -19,17 +19,17 @@ Everyone met by the end, in the chapter that introduces them.
 
 Alex lands in Japan at last.
 
-- 7 words; 3 new of 3 allowed.
-- Teaches ～た (`ta`).
-- New: 来る (くる, N5), ついに (N3), 日本 (にほん, N3).
+- 4 words; 3 new of 3 allowed.
+- Teaches だ / です (`da`).
+- New: 日本 (にほん, N3), ついに (N3), 空港 (くうこう, N4).
 
 ### 2. Narita (`arrival/narita`)
 
-Narita: a big airport and crowds of people.
+Narita: Alex is finally here, in a big airport full of people.
 
-- 8 words; 3 new of 3 allowed.
-- Teaches だ / です (`da`).
-- New: 大きい (おおきい, N5), 空港 (くうこう, N4), 人 (ひと, N5).
+- 12 words; 3 new of 3 allowed.
+- Teaches ～た (`ta`).
+- New: 来る (くる, N5), 大きい (おおきい, N5), 人 (ひと, N5).
 
 ### 3. Which way? (`arrival/which-way`)
 
@@ -123,6 +123,6 @@ Yuki suggests the big-bowl ramen shop past the station.
 
 Read in order after the stories it follows, a reader knows these by the end of the last chapter.
 
-Grammar: ～た (`ta`), だ / です (`da`), が (`ga`), は (`wa`), ～ない (`nai`), よ / ね / な / でしょ (`yo-ne`), の (`no`), ～たい (`tai`).
+Grammar: だ / です (`da`), ～た (`ta`), が (`ga`), は (`wa`), ～ない (`nai`), よ / ね / な / でしょ (`yo-ne`), の (`no`), ～たい (`tai`).
 
-30 words: 来る ついに 日本 大きい 空港 人 多い 駅 あっち 外 山 きれい ビル 高い あ ここ どこ わかる コンビニ いらっしゃいませ いい うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう
+30 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 外 山 きれい ビル 高い あ ここ どこ わかる コンビニ いらっしゃいませ いい うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう
