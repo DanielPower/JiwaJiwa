@@ -102,6 +102,14 @@ object Romaji {
 data class RubyPiece(val base: String, val ruby: String?, val romaji: Boolean = false)
 
 /**
+ * [text] as it's written, with no reading of its own (a lesson's bare た or
+ * ～ている, a topic's title), with romaji over its kana in [unread] as a word
+ * gets it; null when it has none. A kanji in it stays bare.
+ */
+fun romajiPieces(text: String, unread: Set<String>): List<RubyPiece>? =
+    romajiPieces(ReadingWord(text, text, text, WordKind.GRAMMAR, null, emptyList(), listOf(Ruby(text, null))), unread)
+
+/**
  * [word]'s pieces with romaji over the kana in [unread] (kana not practised
  * yet), or null when it has none. Kana get a sound each; furigana over a
  * kanji turns to romaji as a whole if any of its kana is unread (日本 is

@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -302,7 +303,7 @@ private fun newLabel(entry: ChapterEntry): String {
     if (words == 0 && entry.newTopic == null) return "Nothing new"
     return listOfNotNull(
         words.takeIf { it > 0 }?.let { if (it == 1) "1 new word" else "$it new words" },
-        entry.newTopic?.title,
+        entry.newTopic?.let(::topicLabel),
     ).joinToString(" · ")
 }
 
@@ -561,9 +562,12 @@ private fun ChapterRow(entry: ChapterEntry, next: Boolean, why: Boolean, onClick
                 else -> {
                     val words = entry.gap.words.size
                     Text(
-                        listOfNotNull(if (words > 0) "$words new" else null, entry.newTopic?.title).joinToString(" · ").ifEmpty { "Ready" },
+                        listOfNotNull(if (words > 0) "$words new" else null, entry.newTopic?.let(::topicLabel)).joinToString(" · ").ifEmpty { "Ready" },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.End,
+                        // A long topic wraps rather than squeezing the chapter's title.
+                        modifier = Modifier.widthIn(max = 150.dp),
                     )
                 }
             }
@@ -643,6 +647,9 @@ private fun LockSheet(lock: LockInfo, vm: AppViewModel) {
 /** A grammar topic's English title inside a sentence: "past", but "I think, said" keeps its I. */
 internal fun inSentence(title: String) =
     if (title.startsWith("I ") || title.startsWith("I,")) title else title.replaceFirstChar { it.lowercase() }
+
+/** A grammar topic with its English, as a list names it: "～た (past)". */
+internal fun topicLabel(topic: GrammarTopic) = "${topic.title} (${inSentence(topic.titleEn)})"
 
 /** A chapter as the lock sheet names it: "Ramen night 3", or a one-chapter story's title. */
 private fun chapterName(entry: ChapterEntry) =
@@ -790,8 +797,14 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             WashiIconButton(WashiIcons.Back, "Back", vm::storyBackPressed)
             Box(Modifier.weight(1f)) {
-                // A chapter's English title, or a grammar page's pattern, isn't read like the story.
-                Text(reading.story.title, style = MaterialTheme.typography.headlineSmall, fontFamily = if (reading.lesson != null) Gothic else null)
+                // A chapter's English title, or a grammar page's pattern and its English, isn't read like the story.
+                val lesson = reading.lesson
+                if (lesson == null) Text(reading.story.title, style = MaterialTheme.typography.headlineSmall)
+                else Row(verticalAlignment = Alignment.Bottom) {
+                    val style = MaterialTheme.typography.headlineSmall
+                    WrittenJapanese(lesson.title, reading.unreadKana, style.fontSize, Gothic, weight = style.fontWeight)
+                    Text(" · ${lesson.titleEn}", style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
             CompositionLocalProvider(LocalContentColor provides if (menu) MaterialTheme.colorScheme.primary else LocalContentColor.current) {
                 Box {
@@ -844,8 +857,8 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                         if (topic != null) {
                             withStyle(blue) { append("Blue") }
                             append(" is this chapter's grammar, ")
-                            withStyle(blue) { append(topic.page.title) }
-                            append(".")
+                            withStyle(blue) { append(reading.teachesForms) }
+                            append(" (${inSentence(topic.titleEn)}).")
                             if (!reading.hasNewWords) append(" Tap any word to see it.")
                         } else {
                             append(if (reading.hasNewWords) "Tap any word to see it; hold one for its sentence in English." else "Tap a word to see what it means. Hold one to read its sentence in English.")
@@ -1257,7 +1270,16 @@ private fun LessonPage(
                     val text = (piece as? LessonPiece.English)?.text ?: (piece as LessonPiece.Japanese).text
                     // A word at a time, so the line breaks between words as text would.
                     for (w in Regex("\\S+\\s*|\\s+").findAll(text)) {
-                        Text(w.value, style = style, color = color, modifier = Modifier.align(Alignment.Bottom))
+                        // A lone kana or ending (る, ～た) gets romaji over it as a word would.
+                        val parts = Lessons.split(w.value)
+                        if (parts.none { it.first }) {
+                            Text(w.value, style = style, color = color, modifier = Modifier.align(Alignment.Bottom))
+                        } else Row(Modifier.align(Alignment.Bottom), verticalAlignment = Alignment.Bottom) {
+                            for ((japanese, part) in parts) {
+                                if (japanese) WrittenJapanese(part, reading.unreadKana, (style.fontSize.value + 2).sp, family, color = color)
+                                else Text(part, style = style, color = color)
+                            }
+                        }
                     }
                 }
             }
@@ -1270,6 +1292,9 @@ private fun LessonPage(
     ) {
         Tag("Grammar", MaterialTheme.colorScheme.secondary)
         val body = MaterialTheme.typography.bodyLarge
+        remember(topic) { Lessons.tildeNote(topic) }?.let {
+            Rich(it, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         for ((n, block) in blocks.withIndex()) {
             // The first block folded under More: the row that opens it, then the rest only once it's open.
             if (block.more && !blocks[n - 1].more) {
@@ -1296,7 +1321,7 @@ private fun LessonPage(
                 is LessonBlock.Forms -> FormsTable(block) { cell, textSize ->
                     val run = reading.extra.getOrNull(cell.run)
                     FlowRow {
-                        if (run.isNullOrEmpty()) Text(cell.text, fontFamily = family, fontSize = textSize.sp)
+                        if (run.isNullOrEmpty()) WrittenJapanese(cell.text, reading.unreadKana, textSize.sp, family)
                         else Words(reading.paragraphs.size + cell.run, run, textSize)
                     }
                 }
@@ -1335,6 +1360,37 @@ private fun LessonPage(
         then?.let {
             PrimaryButton(onClick = onRead, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(52.dp)) {
                 Text(it.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+/**
+ * Japanese written out rather than read as words (a lesson's る, a topic's
+ * title), with romaji over the kana in [unread] as the reader puts it over a
+ * word's, so a few letters of sound sit over it until its kana are practised.
+ */
+@Composable
+internal fun WrittenJapanese(
+    text: String,
+    unread: Set<String>,
+    size: TextUnit,
+    family: FontFamily,
+    modifier: Modifier = Modifier,
+    color: Color = LocalContentColor.current,
+    weight: FontWeight? = null,
+) {
+    val pieces = romajiPieces(text, unread)
+    if (pieces == null) {
+        Text(text, fontSize = size, fontFamily = family, fontWeight = weight, color = color, softWrap = false, modifier = modifier)
+        return
+    }
+    val rubySize = size * RUBY_RATIO
+    Row(modifier, verticalAlignment = Alignment.Bottom) {
+        for (piece in pieces) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(piece.ruby ?: " ", fontSize = rubySize, lineHeight = rubySize * 1.2f, fontFamily = family, color = color, maxLines = 1, softWrap = false)
+                Text(piece.base, fontSize = size, fontFamily = family, fontWeight = weight, color = color, softWrap = false)
             }
         }
     }
@@ -2118,7 +2174,7 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
         state.impact?.topic?.let { topic ->
             SectionLabel("Grammar", Modifier.padding(top = 8.dp))
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(topic.title, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = MaterialTheme.colorScheme.secondary)
+                WrittenJapanese(topic.title, state.reading.unreadKana, 20.sp, Gothic, color = MaterialTheme.colorScheme.secondary, weight = FontWeight.Bold)
                 Text(topic.titleEn, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

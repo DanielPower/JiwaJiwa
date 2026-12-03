@@ -89,6 +89,42 @@ object Lessons {
         return text.length == 1 && Kana.isKana(text)
     }
 
+    /**
+     * What ～ in [topic]'s title means, shown with one of its forms: "～ marks
+     * where the word goes: ～た means a word with た on the end, like 来た."
+     * The example is the first new form in the forms table that ends that
+     * way, as the table's own run so it reads and taps the same; with none,
+     * the line stops at "on the end". Null when the title has no ～.
+     */
+    fun tildeNote(topic: GrammarTopic): List<LessonPiece>? {
+        val forms = topic.title.split(" / ").filter { it.startsWith("～") }
+        if (forms.isEmpty()) return null
+        val cells = blocks(topic).filterIsInstance<LessonBlock.Forms>().flatMap { b -> b.rows.map { it.second } }
+        val (form, example) = forms.firstNotNullOfOrNull { f -> cells.firstOrNull { it.text.endsWith(f.drop(1)) }?.let { f to it } }
+            ?: (forms.first() to null)
+        return buildList {
+            add(LessonPiece.English("～ marks where the word goes: "))
+            add(LessonPiece.English(form))
+            add(LessonPiece.English(" means a word with ${form.drop(1)} on the end"))
+            if (example != null) {
+                add(LessonPiece.English(", like "))
+                add(example)
+            }
+            add(LessonPiece.English("."))
+        }
+    }
+
+    /**
+     * [topic]'s title cut to the forms a chapter uses, given the text of its
+     * uses there ([spans]): だ for "だ / です" in a chapter with no です. The
+     * whole title when it has one form, or the chapter uses all or none of them.
+     */
+    fun formsUsed(topic: GrammarTopic, spans: Collection<String>): String {
+        val forms = topic.title.split(" / ")
+        val used = forms.filter { form -> form.filter { it !in "～〜" }.let { f -> f.isNotEmpty() && spans.any { f in it } } }
+        return if (used.isEmpty() || used.size == forms.size) topic.title else used.joinToString(" / ")
+    }
+
     /** A line as a lesson and a chapter can both write it: without its speaker, the 「」 around it, or spaces. */
     fun lineKey(text: String): String = Speech.of(text).text.filter { it !in "「」 　" }
 
