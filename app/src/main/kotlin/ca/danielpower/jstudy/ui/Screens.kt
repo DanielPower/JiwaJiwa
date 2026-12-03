@@ -54,7 +54,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.FuriganaMode
 import ca.danielpower.jstudy.data.Sense
@@ -200,11 +199,11 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
                 Column {
                     HorizontalDivider(color = MaterialTheme.colorScheme.onSurface)
                     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                        Count("新 New", summary.newCards, MaterialTheme.colorScheme.primary, Modifier.weight(1f))
+                        Count("New", summary.newCards, MaterialTheme.colorScheme.primary, Modifier.weight(1f))
                         VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Count("習 Learning", summary.learning, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f).padding(start = 16.dp))
+                        Count("Learning", summary.learning, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f).padding(start = 16.dp))
                         VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Count("復 Review", summary.reviews, MaterialTheme.washi.verdigris, Modifier.weight(1f).padding(start = 16.dp))
+                        Count("Review", summary.reviews, MaterialTheme.washi.verdigris, Modifier.weight(1f).padding(start = 16.dp))
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
@@ -353,9 +352,9 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
         ) {
             WashiIconButton(WashiIcons.Close, "Close", vm::closeReview)
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally)) {
-                QueueCount("新", state.counts.new, MaterialTheme.colorScheme.primary)
-                QueueCount("習", state.counts.learning, MaterialTheme.colorScheme.tertiary)
-                QueueCount("復", state.counts.review, MaterialTheme.washi.verdigris)
+                QueueCount("new", state.counts.new, MaterialTheme.colorScheme.primary)
+                QueueCount("learning", state.counts.learning, MaterialTheme.colorScheme.tertiary)
+                QueueCount("review", state.counts.review, MaterialTheme.washi.verdigris)
             }
             WashiIconButton(WashiIcons.Undo, "Undo", vm::undoLast, enabled = state.canUndo)
         }
@@ -373,14 +372,7 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
                     if (!revealed) vm.reveal()
                 },
         ) {
-            CardTopper(
-                stageMark(state.current.card.state) + " " + if (production) {
-                    "English → Japanese"
-                } else {
-                    "Japanese → English"
-                },
-                production,
-            )
+            CardTopper(if (production) "English → Japanese" else "Japanese → English", production)
             Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (revealed && !speakerBeside) SayButton(onClick = say)
@@ -513,16 +505,9 @@ private fun CardTopper(label: String, production: Boolean) {
     )
 }
 
-/** The 新, 習 or 復 a card shares with the queue counts. */
-private fun stageMark(state: CardState): String = when (state) {
-    CardState.NEW -> "新"
-    CardState.LEARNING, CardState.RELEARNING -> "習"
-    CardState.REVIEW -> "復"
-}
-
 @Composable
-private fun QueueCount(kanji: String, value: Int, color: Color) {
-    Text("$kanji $value", color = color, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+private fun QueueCount(label: String, value: Int, color: Color) {
+    Text("$value $label", color = color, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
 }
 
 @Composable

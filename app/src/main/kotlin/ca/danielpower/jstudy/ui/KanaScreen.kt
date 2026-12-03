@@ -204,8 +204,8 @@ private fun KanaAsk(state: Screen.Kana, step: KanaStep.Ask, vm: AppViewModel) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             WashiIconButton(WashiIcons.Close, "Close", vm::closeKana)
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally)) {
-                Text("新 ${state.newLeft}", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                Text("習 ${state.checkLeft}", color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                Text("${state.newLeft} new", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                Text("${state.checkLeft} to check", color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
             }
             // Balances the close button, so the counts sit in the middle.
             Spacer(Modifier.size(48.dp))
@@ -225,7 +225,7 @@ private fun KanaAsk(state: Screen.Kana, step: KanaStep.Ask, vm: AppViewModel) {
         ) {
             // Indigo when you answer with a sound, vermilion when you answer with a kana, as on the word cards.
             Text(
-                (if (step.fresh) "新 " else "習 ") + if (q.listen) "Sound → kana" else if (q.unit.mark) "Word → sound" else "Kana → sound",
+                if (q.listen) "Sound → kana" else if (q.unit.mark) "Word → sound" else "Kana → sound",
                 style = MaterialTheme.typography.labelLarge,
                 color = if (q.listen) colors.onPrimary else colors.onSecondary,
                 modifier = Modifier.fillMaxWidth().background(if (q.listen) colors.primary else colors.secondary).padding(horizontal = 24.dp, vertical = 8.dp),

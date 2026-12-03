@@ -176,7 +176,7 @@ sealed interface Screen {
     /** Kana practice: a new set's intro, its questions, then how you did. */
     data class Kana(
         val step: KanaStep,
-        /** New kana and kana to check still to get right, as the 新 and 習 counts show. */
+        /** New kana and kana to check still to get right, as the header counts show. */
         val newLeft: Int = 0,
         val checkLeft: Int = 0,
         /** How far through the sitting, from 0 to 1. */

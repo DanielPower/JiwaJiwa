@@ -123,7 +123,7 @@ private val Dark = darkColorScheme(
 /** The Washi colours Material's scheme has no slot for. Read them as `MaterialTheme.washi`. */
 @Immutable
 class WashiColors(
-    /** Known words (mastery 40 to 69), the 復 review count and reviews due ahead. */
+    /** Known words (mastery 40 to 69), the review count and reviews due ahead. */
     val verdigris: Color,
     /** Mastered words (70 and up), Right, and finished. */
     val pine: Color,
