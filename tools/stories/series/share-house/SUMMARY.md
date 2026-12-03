@@ -4,7 +4,7 @@ Written by `./gradlew -PcoreOnly=true :core:stories` from the chapter files here
 
 Alex has a year in Tokyo, a room in a Shimokitazawa share house, and housemates with opinions.
 
-- Id `share-house`, 26 chapters.
+- Id `share-house`, 28 chapters.
 - Follows Ramen night (`ramen-night`).
 
 ## Cast
@@ -136,42 +136,54 @@ Hanami with Miho under the cherry blossoms, and photos; Kenta stays in bed.
 - Teaches で (`de`).
 - New: 写真 (しゃしん, N5), 撮る (とる, N5), 友達 (ともだち, N5).
 
-### 17. A call from home (`share-house/a-call-from-home`)
+### 17. Rain on the sakura (`rain-on-the-sakura/rain-on-the-sakura`)
+
+On a rainy day Alex and Yuki visit the empty park, and Alex forgets his laundry again.
+
+- 26 words; 0 new of 3 allowed.
+
+### 18. A call from home (`share-house/a-call-from-home`)
 
 Alex's mom calls from Canada; he tells her about friends and work.
 
 - 25 words; 3 new of 3 allowed.
 - New: 電話 (でんわ, N5), 母 (はは, not JLPT), 元気 (げんき, N5).
 
-### 18. Summer (`share-house/summer`)
+### 19. Summer (`share-house/summer`)
 
 Summer heat drives everyone into the konbini for water and beer.
 
 - 29 words; 3 new of 3 allowed.
 - New: 夏 (なつ, N5), 暑い (あつい, N5), 水 (みず, N5).
 
-### 19. The festival (`share-house/the-festival`)
+### 20. The festival (`share-house/the-festival`)
 
 A festival in the park: ramen, crowds, and talk of fireworks.
 
 - 30 words; 3 new of 3 allowed.
 - New: 祭り (まつり, N3), 花火 (はなび, N2), 見る (みる, N5).
 
-### 20. Fireworks (`share-house/fireworks`)
+### 21. Fireworks (`share-house/fireworks`)
 
 Fireworks at night, and a photo of everyone together.
 
 - 30 words; 3 new of 3 allowed.
 - New: 夜 (よる, N5), 空 (そら, N5), 一緒 (いっしょ, N5).
 
-### 21. Kenta's interview (`share-house/kentas-interview`)
+### 22. The fireworks photo (`fireworks-photo/fireworks-photo`)
+
+Alex's mom calls about the fireworks photo, and Canada feels far away.
+
+- 30 words; 0 new of 3 allowed.
+
+### 23. Kenta's interview (`share-house/kentas-interview`)
 
 Kenta interviews at a game company and does his best.
 
 - 31 words; 3 new of 3 allowed.
 - New: 会社 (かいしゃ, N5), 仕事 (しごと, N5), 頑張る (がんばる, not JLPT).
 
-### 22. Autumn (`share-house/autumn`)
+### 24. Autumn (`share-house/autumn`)
 
 Autumn: Kenta gets the job; Alex tells his mom he's going home.
 
@@ -179,28 +191,28 @@ Autumn: Kenta gets the job; Alex tells his mom he's going home.
 - Teaches から (`kara-because`).
 - New: 秋 (あき, N5), 寒い (さむい, N5), 帰る (かえる, N5).
 
-### 23. Yuki's song (`share-house/yukis-song`)
+### 25. Yuki's song (`share-house/yukis-song`)
 
 Yuki writes a new song for Alex because he's leaving.
 
 - 23 words; 3 new of 3 allowed.
 - New: 新しい (あたらしい, N5), 曲 (きょく, N1), 歌う (うたう, N5).
 
-### 24. Snow (`share-house/snow`)
+### 26. Snow (`share-house/snow`)
 
 Snow in Tokyo; Alex will be in Canada next year.
 
 - 27 words; 3 new of 3 allowed.
 - New: 冬 (ふゆ, N5), 雪 (ゆき, N5), 来年 (らいねん, N5).
 
-### 25. The last shift (`share-house/the-last-shift`)
+### 27. The last shift (`share-house/the-last-shift`)
 
 Alex's last shift and one last ramen with his friends.
 
 - 28 words; 3 new of 3 allowed.
 - New: 最後 (さいご, N4), 寂しい (さびしい, N4), 本当に (ほんとうに, not JLPT).
 
-### 26. Goodbye (`share-house/goodbye`)
+### 28. Goodbye (`share-house/goodbye`)
 
 Goodbyes at the station; Alex flies home, and Yuki wonders whether to sing her new song.
 
