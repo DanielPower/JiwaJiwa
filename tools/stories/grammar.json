@@ -93,12 +93,12 @@
   },
   {
     "id": "yo-ne", "title": "よ / ね / な / でしょ", "title_en": "You know / right? / huh", "points": ["yo", "ne", "na-final", "deshou"],
-    "summary": "よ at the end tells someone something they don't know yet. な is said half to yourself, like \"huh\".",
+    "summary": "よ at the end tells someone something they don't know yet. な is said half to yourself, like \"huh\". ね and でしょ, under More, come later.",
     "parts": [
       ["うん、アレックスだよ！", "Yeah, I'm Alex!"],
       "よ is friendly emphasis: you're filling the listener in.",
       ["大きいな。", "It's big, huh."],
-      "な is a thought out loud. ね is な said to someone else, looking for agreement: いい部屋だね."
+      "ね is な said to someone else, looking for agreement: いい部屋だね."
     ],
     "more": [
       ["いい部屋だね。", "It's a nice room, huh."],
