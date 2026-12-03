@@ -40,6 +40,9 @@ import ca.danielpower.jstudy.core.StudySettings
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.core.WordProgress
 import ca.danielpower.jstudy.core.ReadingWord
+import ca.danielpower.jstudy.core.MetReading
+import ca.danielpower.jstudy.core.ReadingsMet
+import ca.danielpower.jstudy.core.Ruby
 import ca.danielpower.jstudy.core.CastMember
 import ca.danielpower.jstudy.core.CastVoice
 import ca.danielpower.jstudy.core.Narration
@@ -245,8 +248,15 @@ data class StoryReading(
     val verticalAllowed: Boolean = true,
     /** What each name in the text is, for its word pane ([StoryCatalog.nameGloss]): 成田, Narita, Tokyo's main international airport. */
     val names: Map<String, String> = emptyMap(),
+    /** Readings of your words you've met in stories, beyond their dictionary forms ([ReadingsMet]). */
+    val metReadings: Set<MetReading> = emptySet(),
 ) {
     private val newPoints = teaches?.points.orEmpty().toSet()
+
+    /** Which of the text's readings you've met, so furigana fades a reading at a time ([Furigana.shows]). */
+    val readings: ReadingsMet by lazy {
+        ReadingsMet(metReadings, words.mapValues { (_, w) -> w.furigana?.map { Ruby(it.base, it.ruby) }.orEmpty() }.filterValues { it.isNotEmpty() })
+    }
 
     /** Whether word [id] is one you've started (or set aside), rather than new to you. */
     fun isKnown(id: Long?): Boolean {
@@ -888,6 +898,7 @@ class Repository private constructor(context: Context) {
             verticalAllowed = verticalAllowed(kana),
             names = (paragraphs + extra).flatten().filter { it.kind == WordKind.NAME }.map { it.surface }.distinct()
                 .mapNotNull { name -> catalog.nameGloss(name)?.let { name to it } }.toMap(),
+            metReadings = store.metReadings(ids),
         ).let { it.copy(clips = clips(story, it.narration)) }
     }
 
@@ -1027,6 +1038,7 @@ class Repository private constructor(context: Context) {
         if (!pathSynced) {
             val stories = catalog.chapters.map { it.second.story } + catalog.grammar.map { it.page }
             store.syncPathStories(stories.map { p -> SavedStory(0, p.id, p.title, p.body, p.translations) })
+            store.backfillReadings(::readingsIn)
             pathSynced = true
         }
         return store.pathStories().also { once?.saved = it }
@@ -1069,6 +1081,13 @@ class Repository private constructor(context: Context) {
     }
 
     /** Whether [story] is a kana warm-up. */
+    /**
+     * The readings finishing chapter [story] meets: each word's kanji as written there, so its furigana
+     * can fade with the word (#200). None for a grammar page or a warm-up, whose words aren't learned there.
+     */
+    private fun readingsIn(story: SavedStory): Set<MetReading> =
+        if (chapterOf(story) == null || isWarmUp(story)) emptySet() else ReadingsMet.meetIn(paragraphs(story).flatten())
+
     fun isWarmUp(story: SavedStory): Boolean = catalog.series.any { s -> s.prologue && s.chapters.any { it.story.id == story.pathId } }
 
     /**
@@ -1236,6 +1255,7 @@ class Repository private constructor(context: Context) {
             } else {
                 readWords(story, lookedUp, now)
                 forgetWords(forgotten, now)
+                store.meetReadings(readingsIn(story))
                 startStoryWords(story, now)
             }
         }

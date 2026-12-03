@@ -10,6 +10,12 @@ import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.KanaProgress
 import ca.danielpower.jstudy.core.KanaStage
 import ca.danielpower.jstudy.core.LogKind
+import ca.danielpower.jstudy.core.MetReading
+import ca.danielpower.jstudy.core.ReadingWord
+import ca.danielpower.jstudy.core.ReadingsMet
+import ca.danielpower.jstudy.core.Ruby
+import ca.danielpower.jstudy.core.WordKind
+import ca.danielpower.jstudy.ui.showsRuby
 import ca.danielpower.jstudy.core.ReviewLog
 import ca.danielpower.jstudy.core.StartSource
 import ca.danielpower.jstudy.core.WordProgress
@@ -410,5 +416,65 @@ class ProgressStoreTest {
         assertNull(store.getValue("production_at"))
         assertNull(store.getValue("speech_narrator"))
         assertEquals("8", store.getValue("daily_new"))
+    }
+
+    @Test
+    fun upgradingToVersion14StartsWithNoReadingsMet() {
+        store.close()
+        context.deleteDatabase(ProgressStore.NAME)
+        val path = context.getDatabasePath(ProgressStore.NAME).apply { parentFile!!.mkdirs() }
+        SQLiteDatabase.openOrCreateDatabase(path, null).use { db ->
+            ProgressStore(context).onCreate(db)
+            db.execSQL("DROP TABLE reading_met")
+            db.version = 13
+        }
+
+        store = ProgressStore(context)
+        assertTrue(store.metReadings(listOf(3L)).isEmpty())
+        store.meetReadings(listOf(MetReading(3, "来:こ"), MetReading(3, "来:こ"), MetReading(4, "後:あと")))
+        assertEquals(setOf(MetReading(3, "来:こ")), store.metReadings(listOf(3L)))
+    }
+
+    @Test
+    fun anExistingLearnerKeepsTheReadingsOfChaptersTheyveReadHiddenAfterTheUpdate() {
+        // The manager's first line, 店長が来た, as the story tools read it: 来た is 来る read き.
+        val kita = ReadingWord("来た", "来る", "きた", WordKind.WORD, 1547720, listOf("past"), listOf(Ruby("来", "き"), Ruby("た", null)))
+        val line = listOf(ReadingWord("が", "が", "が", WordKind.GRAMMAR, null, emptyList(), listOf(Ruby("が", null))), kita)
+        val kuru = Word(1547720, "来る", "くる", false, listOf(FuriganaSegment("来", "く"), FuriganaSegment("る", null)), 5, emptyList())
+
+        // A version 13 learner who has read The manager, with 来る known.
+        store.close()
+        context.deleteDatabase(ProgressStore.NAME)
+        val path = context.getDatabasePath(ProgressStore.NAME).apply { parentFile!!.mkdirs() }
+        SQLiteDatabase.openOrCreateDatabase(path, null).use { db ->
+            ProgressStore(context).onCreate(db)
+            db.execSQL("DROP TABLE reading_met")
+            db.execSQL("INSERT INTO story (path_id, title, body, read_at) VALUES ('ramen-night/the-manager', 'The manager', '店長が来た。', 1000)")
+            db.execSQL("INSERT INTO story (path_id, title, body) VALUES ('ramen-night/seconds', 'Seconds', '来た。')")
+            db.version = 13
+        }
+
+        store = ProgressStore(context)
+        val asRead = mutableListOf<String>()
+        store.backfillReadings { story -> asRead += story.pathId; ReadingsMet.meetIn(line) }
+        assertEquals(listOf("ramen-night/the-manager"), asRead)
+
+        val manager = store.pathStories().getValue("ramen-night/the-manager")
+        val reading = StoryReading(
+            story = manager,
+            paragraphs = listOf(line),
+            words = mapOf(kuru.id to kuru),
+            statuses = mapOf(kuru.id to WordStatus(CardState.REVIEW, suspended = false, mastery = 50)),
+            metReadings = store.metReadings(listOf(kuru.id)),
+        )
+        assertFalse(reading.showsRuby(kita))
+
+        // It runs once: a later load doesn't read the chapters again.
+        store.backfillReadings { error("backfilled twice") }
+    }
+
+    @Test
+    fun aNewLearnerHasNothingToBackfill() {
+        store.backfillReadings { error("nothing was read before") }
     }
 }

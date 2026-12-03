@@ -1,11 +1,14 @@
 package ca.danielpower.jstudy.ui
 
 import ca.danielpower.jstudy.core.CardState
+import ca.danielpower.jstudy.core.MetReading
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Ruby
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.data.SavedStory
 import ca.danielpower.jstudy.data.StoryReading
+import ca.danielpower.jstudy.data.FuriganaSegment
+import ca.danielpower.jstudy.data.Word
 import ca.danielpower.jstudy.data.WordStatus
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -41,5 +44,30 @@ class ReadingHiddenTest {
     @Test
     fun `a word in kana has no reading to hide`() {
         assertFalse(reading(40).readingHidden(tsuini))
+    }
+
+    private val konai = ReadingWord("来ない", "来る", "こない", WordKind.WORD, 3, listOf("negative"), listOf(Ruby("来", "こ"), Ruby("ない", null)))
+    private val kuru = Word(3, "来る", "くる", false, listOf(FuriganaSegment("来", "く"), FuriganaSegment("る", null)), 5, emptyList())
+
+    private fun konaiReading(met: Set<MetReading>) = StoryReading(
+        story = SavedStory(1, "ch1", "I'm here", "来ない"),
+        paragraphs = listOf(listOf(konai)),
+        words = mapOf(3L to kuru),
+        statuses = mapOf(3L to WordStatus(CardState.REVIEW, suspended = false, mastery = 50)),
+        metReadings = met,
+    )
+
+    @Test
+    fun `a known word keeps furigana over a reading you haven't met, and the pane doesn't say it's hidden`() {
+        val reading = konaiReading(emptySet())
+        assertTrue(reading.showsRuby(konai))
+        assertFalse(reading.readingHidden(konai))
+    }
+
+    @Test
+    fun `once you've met the reading its furigana hides, and the pane says so`() {
+        val reading = konaiReading(setOf(MetReading(3, "来:こ")))
+        assertFalse(reading.showsRuby(konai))
+        assertTrue(reading.readingHidden(konai))
     }
 }

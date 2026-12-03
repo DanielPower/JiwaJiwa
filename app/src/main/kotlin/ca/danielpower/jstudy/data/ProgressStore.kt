@@ -13,6 +13,7 @@ import ca.danielpower.jstudy.core.KanaStage
 import ca.danielpower.jstudy.core.LogKind
 import ca.danielpower.jstudy.core.MasteryChange
 import ca.danielpower.jstudy.core.MasteryRules
+import ca.danielpower.jstudy.core.MetReading
 import ca.danielpower.jstudy.core.ReviewLog
 import ca.danielpower.jstudy.core.StartSource
 import ca.danielpower.jstudy.core.StartedWord
@@ -106,6 +107,7 @@ class ProgressStore(context: Context) : SQLiteOpenHelper(context, NAME, null, VE
         db.execSQL("CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         createStories(db)
         createKana(db)
+        createReadingMet(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -134,6 +136,53 @@ class ProgressStore(context: Context) : SQLiteOpenHelper(context, NAME, null, VE
         // Version 13: settings that were renamed or removed long ago, still left in some databases.
         if (oldVersion < 13 && hasColumn(db, "kv", "key")) {
             db.execSQL("DELETE FROM kv WHERE key IN ('new_per_day', 'production_at', 'speech_narrator')")
+        }
+        // Version 14: readings met in stories. The chapters already read fill it once the app has their text
+        // ([backfillReadings]), so furigana doesn't come back over readings you've read many times.
+        if (oldVersion < 14) {
+            createReadingMet(db)
+            if (hasColumn(db, "kv", "key")) db.execSQL("INSERT OR REPLACE INTO kv (key, value) VALUES ('$BACKFILL_READINGS', '1')")
+        }
+    }
+
+    /** Each reading of a word's kanji you've met in a story (core [MetReading]): 来:こ once you've read 来ない. */
+    private fun createReadingMet(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS reading_met (
+                word_id INTEGER NOT NULL,
+                reading TEXT NOT NULL,
+                PRIMARY KEY (word_id, reading)
+            )
+            """,
+        )
+    }
+
+    /** The readings you've met of words [ids]. */
+    fun metReadings(ids: Collection<Long>): Set<MetReading> {
+        if (ids.isEmpty()) return emptySet()
+        return readableDatabase.rawQuery(
+            "SELECT word_id, reading FROM reading_met WHERE word_id IN (${ids.joinToString(",")})",
+            null,
+        ).use { c -> buildSet { while (c.moveToNext()) add(MetReading(c.getLong(0), c.getString(1))) } }
+    }
+
+    /**
+     * Once, after the upgrade to version 14: the readings of every chapter you'd already read, as
+     * finishing it would have met them. [readings] gives a read story's (none for a grammar page or a warm-up).
+     */
+    fun backfillReadings(readings: (SavedStory) -> Set<MetReading>) {
+        if (getValue(BACKFILL_READINGS) == null) return
+        val met = storyRows("read_at IS NOT NULL", null).flatMap(readings)
+        transaction {
+            meetReadings(met)
+            deleteValue(BACKFILL_READINGS)
+        }
+    }
+
+    fun meetReadings(readings: Collection<MetReading>) = transaction { db ->
+        for (r in readings) {
+            db.execSQL("INSERT OR IGNORE INTO reading_met (word_id, reading) VALUES (?, ?)", arrayOf<Any>(r.wordId, r.reading))
         }
     }
 
@@ -669,7 +718,8 @@ class ProgressStore(context: Context) : SQLiteOpenHelper(context, NAME, null, VE
 
     companion object {
         const val NAME = "progress.db"
-        const val VERSION = 13
+        const val VERSION = 14
+        private const val BACKFILL_READINGS = "backfill_readings"
         private const val CARD_COLUMNS =
             "id, word_id, direction, state, step, stability, difficulty, due_at, last_review_at, reps, lapses, introduced_day, start_source"
     }

@@ -94,7 +94,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.FlowWord
-import ca.danielpower.jstudy.core.FuriganaMode
+import ca.danielpower.jstudy.core.Furigana
 import ca.danielpower.jstudy.core.GrammarPoint
 import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.Headword
@@ -1683,11 +1683,9 @@ internal fun pageLabel(current: Int, count: Int): String? =
 internal fun paneShown(open: Boolean, lesson: Boolean, finished: Boolean, onStamp: Boolean, opened: Boolean = false): Boolean =
     open || (lesson && opened) || !(lesson || finished || onStamp)
 
-/** Furigana follows each word's mastery, as on cards; new words and names always have it. */
-internal fun StoryReading.showsRuby(word: ReadingWord): Boolean {
-    val mastery = word.wordId?.let { statuses[it]?.mastery } ?: 0
-    return isUnknown(word) || word.kind == WordKind.NAME || MasteryRules.furigana(mastery) == FuriganaMode.SHOWN
-}
+/** Furigana follows each word's mastery, as on cards, and stays over a reading you haven't met yet ([Furigana.shows]). */
+internal fun StoryReading.showsRuby(word: ReadingWord): Boolean =
+    Furigana.shows(word, word.wordId?.let { statuses[it]?.mastery } ?: 0, isUnknown(word), readings)
 
 /** Its kanji have a reading the story isn't showing: furigana hidden by mastery, with no romaji in its place. */
 internal fun StoryReading.readingHidden(word: ReadingWord): Boolean {
