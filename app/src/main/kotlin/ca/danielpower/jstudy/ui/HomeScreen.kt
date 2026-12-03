@@ -67,6 +67,7 @@ import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.Recent
 import ca.danielpower.jstudy.core.Streak
+import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordDay
 import ca.danielpower.jstudy.data.ChapterEntry
 import ca.danielpower.jstudy.data.Dashboard
@@ -182,22 +183,38 @@ private class NextContent(
 @Composable
 private fun NextCard(d: Dashboard, vm: AppViewModel) {
     val story = nextContent(d.next, d, vm)
-    // While kana are due, practising them comes first, with the story on the "or" line.
+    // While kana are due, practising them comes first, with the reviews or story on the "or" line.
     val kana = d.kana?.takeIf { it.due > 0 }
-    // Its tag is ochre, the colour of what you're still learning, like the learning count.
-    val c = if (kana == null) story else NextContent(
-        "Kana practice",
-        MaterialTheme.colorScheme.tertiary,
-        listOfNotNull(
+    val c = if (kana == null) story else {
+        val first = Suggest.kanaFirst(d.next, d.daysAway)
+        val counts = listOfNotNull(
             // In the order the sitting asks them.
             kana.check.takeIf { it > 0 }?.let { "$it to check" },
             kana.new.takeIf { it > 0 }?.let { "$it new kana" },
-        ).joinToString(", "),
-        "About ${kana.minutes} minute" + if (kana.minutes == 1) "" else "s",
-        vm::startKana,
-        (d.next as? NextUp.Read)?.let { (if (it.kind == ReadKind.CONTINUE) "finish " else "read ") + shortName(it.chapter.item) },
-        { (d.next as? NextUp.Read)?.let { vm.openStory(it.chapter.item.story.id) } },
-    )
+        ).joinToString(", ")
+        val minutes = "About ${kana.minutes} minute" + if (kana.minutes == 1) "" else "s"
+        val then = first.then
+        NextContent(
+            if (first.welcomeBack) "Welcome back" else "Kana practice",
+            // Ochre, the colour of what you're still learning, like the learning count.
+            MaterialTheme.colorScheme.tertiary,
+            if (first.welcomeBack) "Start with kana practice" else counts,
+            if (first.welcomeBack) "$counts · ${minutes.lowercase()}" else minutes,
+            vm::startKana,
+            when (then) {
+                is NextUp.Review -> "review ${then.due} due"
+                is NextUp.Read -> (if (then.kind == ReadKind.CONTINUE) "finish " else "read ") + shortName(then.chapter.item)
+                else -> null
+            },
+            {
+                when (then) {
+                    is NextUp.Review -> vm.startReview()
+                    is NextUp.Read -> vm.openStory(then.chapter.item.story.id)
+                    else -> {}
+                }
+            },
+        )
+    }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val seal = MaterialTheme.colorScheme.primary
         Row(

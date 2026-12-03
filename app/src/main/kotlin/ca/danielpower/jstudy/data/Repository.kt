@@ -115,6 +115,8 @@ data class Dashboard(
     val readAgain: ReadAgain? = null,
     /** Kana practice, while any kana isn't clear. */
     val kana: KanaCounts? = null,
+    /** Days since you last studied before today ([Suggest.daysAway]). */
+    val daysAway: Int = 0,
 )
 
 /** A word showing a kana: as written, as read (the kana may be in a kanji's reading), and what it means. */
@@ -1521,7 +1523,8 @@ class Repository private constructor(context: Context) {
         val newWords = recentWords.mapNotNull { w -> entries[w.wordId]?.let { RecentItem.NewWord(it) to w.introducedDay!! } }
         val newGrammar = seenTopics.filter { it.second >= recentFrom }.map { (row, day) -> RecentItem.NewGrammar(row.topic, row.pageId) to day }
         val recent = Recent.pick<RecentItem>(newWords, newGrammar, Int.MAX_VALUE).first
-        val next = nextUp(now, Suggest.daysAway(active, today))
+        val away = Suggest.daysAway(active, today)
+        val next = nextUp(now, away)
         val settings = settings()
         return Dashboard(
             today = today,
@@ -1534,6 +1537,7 @@ class Repository private constructor(context: Context) {
             reviewsLater = queue(settings, clock(settings), now).later,
             readAgain = if (next is NextUp.AllRead) readAgain(now) else null,
             kana = kanaCounts(now),
+            daysAway = away,
         )
     }
 
