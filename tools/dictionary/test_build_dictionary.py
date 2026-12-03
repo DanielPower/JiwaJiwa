@@ -175,6 +175,24 @@ class BuildTest(unittest.TestCase):
         # An excluded word is still there to look up.
         self.assertEqual([(w.id, w.jlpt) for w in result.others], [(1577980, 0)])
 
+    def test_override_levels_a_word_off_the_lists(self):
+        src = self.source()
+        src["jmdict"]["words"].append(MADOUSHI)
+        result = bd.build(src, {"2000001": {"jlpt": "5"}})
+        self.assertEqual([(w.id, w.jlpt) for w in result.words], [(1577980, 5), (1601040, 5), (2000001, 5)])
+        self.assertEqual(result.others, [])
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / "d.db"
+            bd.write_db(result, db)
+            con = sqlite3.connect(db)
+            row = con.execute("SELECT kanji, kana, jlpt, study_order FROM word WHERE id = 2000001").fetchone()
+            con.close()
+        self.assertEqual(row, ("魔導士", "まどうし", 5, 2))
+
+    def test_override_of_a_missing_entry_fails(self):
+        with self.assertRaises(SystemExit):
+            bd.build(self.source(), {"9999999": {"jlpt": "5"}})
+
     def test_words_off_the_lists_are_kept_for_lookups(self):
         src = self.source()
         src["jmdict"]["words"].append(MADOUSHI)

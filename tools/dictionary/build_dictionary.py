@@ -761,6 +761,18 @@ def build(src: dict, overrides: dict[str, dict[str, str]]) -> Build:
                 continue
         words.append(word)
 
+    # A level override on a word the lists leave out (コンビニ) puts it on the
+    # study path like a listed word.
+    for seq, fields in overrides.items():
+        if seq in by_seq or "jlpt" not in fields:
+            continue
+        entry = entries.get(seq)
+        if entry is None:
+            raise SystemExit(f"overrides.csv: JMdict entry {seq} not found")
+        word = apply_override(select_other(entry, ranks), entry, fields)
+        if word is not None:
+            words.append(word)
+
     words.sort(key=lambda w: (-w.jlpt, w.freq_rank or UNRANKED, w.id))
 
     listed = {w.id for w in words}

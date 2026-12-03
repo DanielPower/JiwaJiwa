@@ -21,7 +21,7 @@ Alex lands in Japan at last.
 
 - 4 words; 3 new of 3 allowed.
 - Teaches だ / です (`da`).
-- New: 日本 (にほん, N3), ついに (N3), 空港 (くうこう, N4).
+- New: 日本 (にほん, N5), ついに (N3), 空港 (くうこう, N4).
 
 ### 2. Narita (`arrival/narita`)
 
@@ -52,7 +52,7 @@ Tokyo: tall buildings, crowds, and the mountains far off.
 
 - 16 words; 3 new of 3 allowed.
 - Teaches は (`wa`).
-- New: ビル (N4), 高い (たかい, N5), あ (N4).
+- New: ビル (N4), 高い (たかい, N5), あ (N5).
 
 ### 6. Tokyo mountains (`tokyo-mountains/tokyo-mountains`)
 
@@ -73,7 +73,7 @@ Alex gets lost in a huge, crowded station.
 Out of the station, Alex finds his first konbini and loves it.
 
 - 12 words; 3 new of 3 allowed.
-- New: コンビニ (not JLPT), いらっしゃいませ (not JLPT), いい (N5).
+- New: コンビニ (N5), いらっしゃいませ (N5), いい (N5).
 
 ### 9. The house (`arrival/the-house`)
 
@@ -81,14 +81,14 @@ Alex finds the share house, and someone calls his name.
 
 - 8 words; 1 new of 3 allowed.
 - Teaches よ / ね / な / でしょ (`yo-ne`).
-- New: うん (N4).
+- New: うん (N5).
 
 ### 10. Yuki (`arrival/yuki`)
 
 Alex meets Yuki, his housemate, and gushes about Tokyo.
 
 - 11 words; 1 new of 3 allowed.
-- New: よろしく (not JLPT).
+- New: よろしく (N5).
 
 ### 11. The room (`arrival/the-room`)
 
@@ -117,7 +117,7 @@ Yuki suggests the big-bowl ramen shop past the station.
 
 - 11 words; 3 new of 3 allowed.
 - Teaches ～たい (`tai`).
-- New: ラーメン (not JLPT), 食べる (たべる, N5), 向こう (むこう, N5).
+- New: ラーメン (N5), 食べる (たべる, N5), 向こう (むこう, N5).
 
 ## Known at the end
 

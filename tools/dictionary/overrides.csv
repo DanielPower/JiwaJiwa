@@ -1,4 +1,5 @@
-# Hand corrections applied after automatic selection.
+# Hand corrections applied after automatic selection. A jlpt override also
+# puts a word the JLPT lists leave out on the study path.
 # field: kanji | kana | jlpt | usually_kana | exclude. An empty kanji value removes the kanji spelling.
 #
 # The JLPT list links these basic words to rarer JMdict entries with the same
@@ -17,3 +18,13 @@ jmdict_seq,field,value
 2219590,exclude,1
 2771700,exclude,1
 1570120,jlpt,3
+# Levels reviewed against beginner courses (#188): words every N5 course
+# teaches though the JLPT lists put them higher or leave them out.
+1582710,jlpt,5
+2394370,jlpt,5
+1001090,jlpt,5
+2846370,jlpt,5
+1000930,jlpt,5
+1053280,jlpt,5
+1137720,jlpt,5
+2796520,jlpt,5
