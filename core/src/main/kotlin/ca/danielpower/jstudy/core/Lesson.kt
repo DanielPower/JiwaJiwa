@@ -47,9 +47,7 @@ sealed interface LessonBlock {
 object Lessons {
     fun blocks(topic: GrammarTopic): List<LessonBlock> {
         var run = 0
-        fun pieces(text: String): List<LessonPiece> = split(text).map { (japanese, part) ->
-            if (japanese && !fragment(part)) LessonPiece.Japanese(part, run++) else LessonPiece.English(part)
-        }
+        fun pieces(text: String): List<LessonPiece> = pieces(text, run).also { run += it.count { p -> p is LessonPiece.Japanese } }
         val page = topic.page
         val lines = paragraphs(page.body).size
         val notes = page.notes.groupBy { it.before }
@@ -107,6 +105,30 @@ object Lessons {
 
     /** The id the story tools give [topic]'s runs, read, beside its page (grammar/tara/runs). */
     fun runsId(topic: GrammarTopic) = topic.page.id + "/runs"
+
+    /**
+     * A chapter's notes, each cut into English and Japanese as a grammar
+     * page's are, so the Japanese can show furigana or romaji as the story's
+     * does. Runs are numbered on through the notes in order ([noteRuns]).
+     */
+    fun notes(story: PathStory): List<List<LessonPiece>> {
+        var run = 0
+        return story.notes.map { note -> pieces(note.text, run).also { run += it.count { p -> p is LessonPiece.Japanese } } }
+    }
+
+    /** Every run of Japanese in [story]'s notes, numbered as [notes] numbers them. */
+    fun noteRuns(story: PathStory): List<String> = notes(story).flatten().filterIsInstance<LessonPiece.Japanese>().map { it.text }
+
+    /** The id the story tools give [story]'s note runs, read, beside the chapter (arrival/which-way/notes). */
+    fun notesId(story: PathStory) = story.id + "/notes"
+
+    /** [text] cut into English and Japanese, its Japanese runs numbered from [first]. */
+    private fun pieces(text: String, first: Int): List<LessonPiece> {
+        var run = first
+        return split(text).map { (japanese, part) ->
+            if (japanese && !fragment(part)) LessonPiece.Japanese(part, run++) else LessonPiece.English(part)
+        }
+    }
 
     /**
      * English cut into its runs of Japanese and the rest, each with whether

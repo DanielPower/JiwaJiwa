@@ -824,7 +824,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
             when {
                 menu -> ReaderMenu(style, vm::setReaderStyle, direction = reading.verticalAllowed, directionNew = directionNew)
                 audio -> AudioMenu(speech, voice.missing && reading.clips.all { it == null }, vm::setSpeechRate)
-                n != null -> NoteCard(n)
+                n != null -> NoteCard(n, reading, style.font.family)
                 o == null -> Text(
                     // Says what the red and the blue mean, in their colours, since a newcomer could take them for mistakes or links.
                     buildAnnotatedString {
@@ -1754,16 +1754,67 @@ private fun SentenceCard(translation: String?, onPlay: (() -> Unit)?) {
     }
 }
 
-/** A chapter's note, opened from its marker: English the reader might want beside the story. */
+/**
+ * A chapter's note, opened from its marker: English the reader might want
+ * beside the story. Its Japanese has furigana and romaji as the story's
+ * words do, so a beginner can read what it explains; it's in plain ink and
+ * isn't tapped, since the note has the pane a word would open in.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun NoteCard(text: String) {
+private fun NoteCard(notes: List<List<LessonPiece>>, reading: StoryReading, family: FontFamily) {
+    val size = 16.sp
+    // Larger than a story's ratio would give at this size, so romaji stays readable.
+    val rubySize = 10.sp
     BoxWithConstraints(Modifier.fillMaxSize()) {
         Column(
             Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(horizontal = 20.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
         ) {
             Tag("注 · Note", MaterialTheme.washi.plum)
-            Text(text, fontSize = 16.sp, lineHeight = 22.sp)
+            for ((n, pieces) in notes.withIndex()) {
+                if (n > 0) Spacer(Modifier.height(8.dp))
+                FlowRow(Modifier.fillMaxWidth()) {
+                    // How much of this piece went with the Japanese before it.
+                    var drop = 0
+                    for ((k, piece) in pieces.withIndex()) {
+                        val words = (piece as? LessonPiece.Japanese)?.let { reading.noteRuns.getOrNull(it.run) }.orEmpty()
+                        val text = ((piece as? LessonPiece.English)?.text ?: (piece as LessonPiece.Japanese).text).drop(drop)
+                        drop = 0
+                        if (words.isEmpty()) {
+                            // A word at a time, so the line breaks between words as text would.
+                            for (w in Regex("\\S+\\s*|\\s+").findAll(text)) {
+                                Text(w.value, fontSize = size, lineHeight = 22.sp, modifier = Modifier.align(Alignment.Bottom))
+                            }
+                            continue
+                        }
+                        // Punctuation right after the Japanese stays on its line ("おお, but").
+                        val tail = (pieces.getOrNull(k + 1) as? LessonPiece.English)?.text?.let { Regex("^\\S*\\s?").find(it)?.value }.orEmpty()
+                        Row(Modifier.align(Alignment.Bottom), verticalAlignment = Alignment.Bottom) {
+                            words.forEachIndexed { i, word ->
+                                val showRuby = reading.showsRuby(word)
+                                for (p in reading.pieces(word, words.getOrNull(i + 1))) {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(
+                                            p.ruby ?: " ",
+                                            fontSize = rubySize,
+                                            lineHeight = rubySize * 1.2f,
+                                            fontFamily = family,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            color = LocalContentColor.current.copy(alpha = if (p.romaji) 1f else 0.75f),
+                                            modifier = if (p.romaji || (showRuby && p.ruby != null)) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
+                                        )
+                                        Text(p.base, fontSize = size, lineHeight = 22.sp, fontFamily = family, softWrap = false)
+                                    }
+                                }
+                            }
+                            if (tail.isNotEmpty()) Text(tail, fontSize = size, lineHeight = 22.sp)
+                        }
+                        drop = tail.length
+                    }
+                }
+            }
         }
     }
 }

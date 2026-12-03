@@ -49,7 +49,12 @@ has no tokenizer of its own: what the check passes is exactly what it shows.
   context the dialogue doesn't make clear, or an exception in the language
   explained. Most chapters have none. A note goes after the paragraph it's
   about (never first), and shows as a 注 marker at that paragraph's end,
-  opening the note in the reader's pane. Notes aren't read for words.
+  opening the note in the reader's pane. Notes aren't counted as the
+  chapter's words, but their Japanese is read so it shows furigana and
+  romaji as the story's words do. So don't write a reading or romaji
+  beside it (母 (はは), 多い (ooi)): the app shows it to whoever needs it,
+  and written out it shows twice. Put a run next to its English instead
+  (あっち, over there). The check fails a run that reads as no word.
 
 ## Writing a chapter
 

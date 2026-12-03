@@ -45,6 +45,7 @@ import ca.danielpower.jstudy.core.Recordings
 import ca.danielpower.jstudy.core.Chapter
 import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.Headword
+import ca.danielpower.jstudy.core.LessonPiece
 import ca.danielpower.jstudy.core.Lessons
 import ca.danielpower.jstudy.core.TopicLines
 import ca.danielpower.jstudy.core.Candidate
@@ -199,8 +200,13 @@ data class StoryReading(
     val statuses: Map<Long, WordStatus>,
     /** For a grammar topic's page: the topic, with its notes, forms and what's folded under More. */
     val lesson: GrammarTopic? = null,
-    /** A chapter's English notes, by the paragraph whose end has their marker. */
-    val notes: Map<Int, String> = emptyMap(),
+    /**
+     * A chapter's English notes, by the paragraph whose end has their marker:
+     * each note's pieces, its Japanese read as the run of [noteRuns] it names.
+     */
+    val notes: Map<Int, List<List<LessonPiece>>> = emptyMap(),
+    /** The Japanese in a chapter's notes, read ([Lessons.noteRuns]), so it shows furigana and romaji as the story does. */
+    val noteRuns: List<List<ReadingWord>> = emptyList(),
     /** The saved page of the grammar topic each grammar point belongs to, by point id. */
     val lessons: Map<String, Long> = emptyMap(),
     /** Each line of [narration]'s recording, or null for the phone to read it. */
@@ -826,6 +832,7 @@ class Repository private constructor(context: Context) {
             statuses = statuses,
             lesson = topic,
             notes = notes(story),
+            noteRuns = chapterOf(story)?.let { text(Lessons.notesId(it)) }.orEmpty(),
             lessons = lessons(),
             extra = extra,
             fromStories = fromStories,
@@ -858,10 +865,10 @@ class Repository private constructor(context: Context) {
         catalog.chapters.firstOrNull { it.second.story.id == story.pathId }?.second?.story
 
     /** A chapter's notes, each shown from the end of the paragraph before it; two after one paragraph share its marker. */
-    private fun notes(story: SavedStory): Map<Int, String> =
-        chapterOf(story)?.notes.orEmpty()
-            .groupBy({ it.before - 1 }, { it.text })
-            .mapValues { it.value.joinToString("\n\n") }
+    private fun notes(story: SavedStory): Map<Int, List<List<LessonPiece>>> {
+        val chapter = chapterOf(story) ?: return emptyMap()
+        return chapter.notes.zip(Lessons.notes(chapter)).groupBy({ it.first.before - 1 }, { it.second })
+    }
 
     /** The bundled pages split into words as the story tools read them, a story's file at a time (core [StoryText]). */
     private val texts = HashMap<String, Map<String, List<List<ReadingWord>>>>()

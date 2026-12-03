@@ -85,6 +85,21 @@ class StorySourceTest {
     }
 
     @Test
+    fun `japanese in a chapter's notes is numbered on from one note to the next`() {
+        val chapter = """{"title": "T", "plot": "P", "paragraphs": [[["来た。", "I'm here."]], {"note": "母 is mother; た stays."},
+            [["駅だ。", "The station."]], {"note": "駅, station, and 雨."}]}"""
+        val story = StoryPath.parse(StorySource.pathJson(root(listOf("a"), chapter = chapter))).chapters.single().second.story
+        assertEquals("trip/a/notes", Lessons.notesId(story))
+        assertEquals(listOf("母", "駅", "雨"), Lessons.noteRuns(story))
+        val notes = Lessons.notes(story)
+        assertEquals(
+            listOf(LessonPiece.Japanese("母", 0), LessonPiece.English(" is mother; "), LessonPiece.English("た"), LessonPiece.English(" stays.")),
+            notes[0],
+        )
+        assertEquals(listOf(1, 2), notes[1].filterIsInstance<LessonPiece.Japanese>().map { it.run })
+    }
+
+    @Test
     fun `a lesson's line is a chapter's sentence, or its end with a name or lead-in left off`() {
         assertTrue(Lessons.sameLine("今夜から朝まで？", "ケンタ|「今夜から朝まで？」"))
         assertTrue(Lessons.sameLine("雨、降ってるよ！", "「アレックス、雨、降ってるよ！」"))
