@@ -391,6 +391,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var kanaSession: KanaSession? = null
     /** "Can't listen now" was tapped this sitting: no more questions by sound until it ends. */
     private var kanaNoSound = false
+    // The new set's lesson or intro, held until the checks before it are done.
+    private var kanaIntro: KanaStep? = null
     private var kanaThenCards = false
     private var kanaFromReviewTab = false
     // How far the sitting's progress line has got: it never goes back when a miss adds a question.
@@ -732,6 +734,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (voiceEngine == null) viewModelScope.launch { voice.state }
         val s = repo.kanaSession(now(), more, withSet)
         kanaSession = s
+        kanaIntro = null
         if (s.newSet.isEmpty()) return askKana()
         val state = repo.kanaState()
         val texts = s.newSet.map { it.text }
@@ -743,8 +746,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             KanaLooks.notesFor(texts),
         )
         val lesson = state.nextLesson()
-        val step = if (lesson == null) intro else KanaStep.Lesson(lesson, intro, if (lesson == KanaLesson.BORROWED) repo.kanaExamples(BORROWED_ROWS) else emptyMap())
-        _screen.value = Screen.Kana(step, s.newRemaining, s.checkRemaining)
+        kanaIntro = if (lesson == null) intro else KanaStep.Lesson(lesson, intro, if (lesson == KanaLesson.BORROWED) repo.kanaExamples(BORROWED_ROWS) else emptyMap())
+        askKana()
     }
 
     /** On from a set's lesson to its intro. */
@@ -760,6 +763,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val s = kanaSession ?: return showHome()
         val q = s.next(canHear()) ?: return kanaDone()
         val fresh = s.newSet.any { it.text == q.unit.text }
+        // The session asks due checks first; the new set's pages come just before its first kana.
+        kanaIntro?.takeIf { fresh }?.let { intro ->
+            kanaIntro = null
+            _screen.value = Screen.Kana(intro, s.newRemaining, s.checkRemaining, kanaProgress(s))
+            return
+        }
         _screen.value = Screen.Kana(KanaStep.Ask(q, now(), fresh), s.newRemaining, s.checkRemaining, kanaProgress(s))
         // Asked by sound, the sound plays as the question opens.
         if (q.listen) sayKana(q.unit.text)

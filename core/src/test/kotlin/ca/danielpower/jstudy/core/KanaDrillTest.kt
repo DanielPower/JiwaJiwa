@@ -440,6 +440,29 @@ class KanaDrillTest {
     }
 
     @Test
+    fun `kana due for a check come before a new set, even after days away`() {
+        var state = none()
+        val first = state.nextSet()!!.map { KanaCourse.unit(it)!! }
+        state = state.copy(progress = drill(KanaSession(state, day, noon, first, random = Random(6))), lastSetDay = day)
+        // Back three days later: the first set is overdue, and the next set is ready.
+        val back = day + 3
+        val at = back * 86_400_000L + 12 * 3_600_000L
+        val due = state.due(back, at)
+        assertEquals(first.map { it.text }.toSet(), due.toSet())
+        val next = state.nextSet()!!.map { KanaCourse.unit(it)!! }
+        val s = KanaSession(state, back, at, next, random = Random(7))
+        val asked = ArrayList<KanaQuestion>()
+        while (true) {
+            val q = s.next() ?: break
+            asked.add(q)
+            s.answer(q, q.answer, 1000, at)
+        }
+        assertEquals(due.toSet(), asked.take(due.size).map { it.unit.text }.toSet())
+        assertTrue(asked.take(due.size).none { it.first })
+        assertTrue(asked[due.size].first)
+    }
+
+    @Test
     fun `the second look never falls in the night, and kana learned before the rollover wait three hours`() {
         val zone = ZoneId.of("America/St_Johns")
         val clock = StudyClock(zone)

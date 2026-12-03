@@ -480,10 +480,13 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
                 SectionLabel("Chapters · ${entry.readCount} of ${entry.chapters.size} read")
             }
         }
+        // Only the first locked chapter says why: the rest would mostly repeat it.
+        val firstLocked = entry.chapters.firstOrNull { !it.ready && !it.read }
         items(entry.chapters, key = { it.story.id }) { chapter ->
             ChapterRow(
                 chapter,
                 next = chapter === entry.next,
+                why = chapter === firstLocked,
                 onClick = { if (chapter.ready || chapter.read) vm.openStory(chapter.story.id) else vm.showLock(chapter.chapter.story.id) },
             )
         }
@@ -509,9 +512,9 @@ private fun CastChip(name: String, dashed: Boolean = false) {
     )
 }
 
-/** One chapter: its number and title, its first line or why it's locked, and a check, what's new, or a lock. */
+/** One chapter: its number and title, its first line or that it's locked (and [why]), and a check, what's new, or a lock. */
 @Composable
-private fun ChapterRow(entry: ChapterEntry, next: Boolean, onClick: () -> Unit) {
+private fun ChapterRow(entry: ChapterEntry, next: Boolean, why: Boolean, onClick: () -> Unit) {
     val locked = !entry.ready && !entry.read
     Column {
         Row(
@@ -538,7 +541,7 @@ private fun ChapterRow(entry: ChapterEntry, next: Boolean, onClick: () -> Unit) 
                     color = if (locked) MaterialTheme.colorScheme.onSurfaceVariant else LocalContentColor.current,
                 )
                 if (locked) {
-                    Text(lockReason(entry), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (why) lockReason(entry) else "Locked", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     Text(
                         Speech.firstLine(entry.story.body),

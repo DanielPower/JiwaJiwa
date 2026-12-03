@@ -168,7 +168,9 @@ version 9 deleted the old kana cards):
   it stays, whatever a later check does (`Repository.verticalAllowed`).
 - Kana practice lives on the Review tab: a Kana section above Today, and
   Start studying runs due kana first, then the cards. Home's Next card
-  offers it first while kana are due. The Dictionary has a Kana chart tab.
+  offers it first while kana are due. Within a sitting, kana due for a check
+  always come before a new set and its lesson (2026-12-03, #92: a comeback
+  after days off warms up on what's slipping first). The Dictionary has a Kana chart tab.
 - Each kana has a Fish clip, recorded once in the narrator's voice and
   committed in `app/src/main/assets/audio` (`Recordings.kana`), so kana
   practice works offline from the first launch. They aren't recorded again,

@@ -227,7 +227,7 @@ data class KanaResult(
 )
 
 /**
- * One sitting of kana practice: today's checks, and maybe a new set,
+ * One sitting of kana practice: today's checks, then maybe a new set,
  * practised until each of the set is right [KanaRules.FIRST_RIGHTS] times.
  * Each answer's progress is handed back to be saved straight away, so
  * leaving part way keeps what was done.
@@ -236,7 +236,7 @@ class KanaSession(
     state: KanaState,
     private val today: Long,
     now: Long,
-    /** The new set to learn, if any, shown first. */
+    /** The new set to learn, if any, after the kana due for a check. */
     val newSet: List<KanaUnit>,
     /** Whether a kana has a sound to play, for asking it by sound. */
     private val canListen: (String) -> Boolean = { true },
@@ -265,8 +265,10 @@ class KanaSession(
             }
             items[text] = Item(kind, 1)
         }
-        queue.addAll(newSet.map { it.text })
+        // Checks first: the kana already met warm you up, and a comeback after days off
+        // shouldn't pile new kana on top of the ones slipping.
         queue.addAll(due)
+        queue.addAll(newSet.map { it.text })
     }
 
     /** Check the new set rather than learn it: each one quick and right is clear straight away. */
