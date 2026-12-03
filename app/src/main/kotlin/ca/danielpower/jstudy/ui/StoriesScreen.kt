@@ -847,7 +847,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                         val topic = reading.teaches
                         if (reading.warmUp) {
                             // Its words are new, but they're for reading the kana, not to learn yet.
-                            append("A first read in kana. Tap a word to see it; the stories bring these words back to learn.")
+                            append("A first read of your new kana, with romaji over each. Tap a word to see it; the stories bring these words back to learn.")
                             return@buildAnnotatedString
                         }
                         if (reading.nothingNew) {
@@ -2216,7 +2216,8 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         val chapter = state.chapter
-        if (chapter != null && !chapter.series.single) SectionLabel("Chapter ${chapter.chapter.number} done")
+        // A warm-up is named as Home names it, so it isn't taken for the stories' own Chapter 1.
+        if (chapter != null && !chapter.series.single) SectionLabel("${if (chapter.warmUp) "Warm-up" else "Chapter"} ${chapter.chapter.number} done")
         Text(if (chapter != null && !chapter.series.single) chapter.chapter.story.title else "The end", style = MaterialTheme.typography.headlineSmall)
         state.impact?.topic?.let { topic ->
             SectionLabel("Grammar", Modifier.padding(top = 8.dp))

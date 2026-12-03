@@ -246,8 +246,8 @@ data class StoryReading(
         return s.state != CardState.NEW || s.suspended
     }
 
-    /** A word to learn that you haven't started: drawn in vermilion and underlined. */
-    fun isUnknown(word: ReadingWord) = word.kind == WordKind.WORD && !isKnown(word.wordId)
+    /** A word to learn that you haven't started: drawn in vermilion and underlined. A warm-up's words aren't to learn, so they're plain ink. */
+    fun isUnknown(word: ReadingWord) = word.kind == WordKind.WORD && !warmUp && !isKnown(word.wordId)
 
     /** Whether any word of the text is one you haven't started, so the empty pane says what the red means. */
     val hasNewWords: Boolean by lazy { paragraphs.any { words -> words.any(::isUnknown) } }
@@ -846,6 +846,7 @@ class Repository private constructor(context: Context) {
         val ids = (paragraphs + extra).flatten().mapNotNull { it.wordId }.toSet()
         val statuses = store.wordStatuses()
         val kana = kanaState()
+        val warmUp = isWarmUp(story)
         return StoryReading(
             story = story,
             paragraphs = paragraphs,
@@ -859,8 +860,9 @@ class Repository private constructor(context: Context) {
             extra = extra,
             fromStories = fromStories,
             teaches = catalog.teaches(story.pathId, store.pathStories().filterValues { it.readAt != null }.keys),
-            warmUp = isWarmUp(story),
-            unreadKana = kana.unread,
+            warmUp = warmUp,
+            // A warm-up is the first read of kana met minutes before, so it keeps romaji over every one.
+            unreadKana = if (warmUp) KanaCourse.units.map { it.text }.toSet() else kana.unread,
             unclearKana = kana.unclear,
             verticalAllowed = verticalAllowed(kana),
             names = (paragraphs + extra).flatten().filter { it.kind == WordKind.NAME }.map { it.surface }.distinct()
