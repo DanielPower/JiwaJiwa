@@ -2115,6 +2115,10 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     }
 }
 
+/** The end page's line when reading changed none of your words: every word was one you know, so say how many. */
+internal fun knownWordsLine(count: Int) =
+    "You read this one with words you already know" + (if (count > 1) ", all $count of them." else ".")
+
 /**
  * What reading a path story did for your words: each word newly seen, or
  * moved up to known or mastered. A new word you say you already know is
@@ -2134,7 +2138,7 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, knewNew: Set<Long>, 
     if (groups.isEmpty()) {
         // Nothing moved, which in a chapter with nothing new means you read all of it yourself: say that instead.
         Text(
-            "You read this one with words you already know" + (if (knownWords > 1) ": $knownWords of them." else "."),
+            knownWordsLine(knownWords),
             style = MaterialTheme.typography.bodyLarge,
         )
     }
