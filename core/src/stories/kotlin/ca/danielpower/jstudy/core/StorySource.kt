@@ -119,6 +119,7 @@ object StorySource {
             putJsonArray("translations") { for (p in paragraphs) for ((_, en) in p) add(en) }
             if (notes.isNotEmpty()) put("notes", notes)
             c["readings"]?.let { put("readings", it) }
+            c["senses"]?.let { put("senses", it) }
             c["topic"]?.let { put("topic", it) }
             c["meets"]?.let { put("meets", it) }
         }

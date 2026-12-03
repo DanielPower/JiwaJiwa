@@ -46,6 +46,13 @@ data class PathStory(
     val lesson: Boolean = false,
     /** Words the reader gets wrong in it, as written, with their reading ([Reader.words]). */
     val readings: Map<String, String> = emptyMap(),
+    /**
+     * The sense it teaches for a word whose first dictionary sense isn't the
+     * one it means: the word as written (or its dictionary form) to the
+     * sense's number, counting from 1 as the word's page does (うまい: 2,
+     * delicious). See [StorySenses].
+     */
+    val senses: Map<String, Int> = emptyMap(),
     /** Cast names written in katakana, read as names even where the dictionary has a word spelled the same (リン, not 燐). */
     val names: Set<String> = emptySet(),
 )
@@ -245,6 +252,7 @@ object StoryPath {
                             teaches = topic?.let { topics[it]?.points }.orEmpty(),
                             notes = ch.notes(),
                             readings = ch["readings"]?.jsonObject.orEmpty().mapValues { it.value.jsonPrimitive.content },
+                            senses = ch["senses"]?.jsonObject.orEmpty().mapValues { it.value.jsonPrimitive.int },
                             names = names,
                         ),
                         number = i + 1,

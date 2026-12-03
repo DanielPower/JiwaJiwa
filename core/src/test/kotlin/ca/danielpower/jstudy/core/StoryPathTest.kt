@@ -2,6 +2,8 @@ package ca.danielpower.jstudy.core
 
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File
+import java.nio.file.Files
+import java.sql.DriverManager
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -115,10 +117,45 @@ class StoryPathTest {
             // The app shows the stories as the tools read them.
             for ((file, text) in StoryText.write(tools.text)) assertEquals(tools.text.filterKeys { StoryText.file(it) == file }, StoryText.parse(text), "$file reads back as written")
             assertEquals(tools.needs, StoryPath.parseNeeds(StoryPath.writeNeeds(tools.needs), tools.catalog), "the index reads back as written")
+            assertEquals(tools.senses, StorySenses.parse(StorySenses.write(tools.senses)), "the sense pins read back as written")
 
             File("build/reports").mkdirs()
             File("build/reports/story-path.txt").writeText(check.report() + problems.drop(check.problems.size).joinToString("") { "$it\n" })
             assertTrue(problems.isEmpty(), problems.distinct().joinToString("\n"))
+        }
+    }
+
+    /**
+     * A sense pin is checked against the real dictionary: it names one word
+     * in its chapter and a sense that word has, and a word is pinned one way
+     * in every story. Skipped where the dictionary isn't built.
+     */
+    @Test
+    fun `a sense pin must name a word in its chapter and a sense it has, the same everywhere`() {
+        val db = StoryTools.dictionary(File(".."))
+        assumeTrue(db.exists(), "dictionary not built")
+        val root = Files.createTempDirectory("stories").toFile()
+        val dir = File(root, "tools/stories/series/trip").apply { mkdirs() }
+        File(root, "tools/stories/stories.json").writeText("""["trip"]""")
+        File(root, "tools/stories/grammar.json").writeText("[]")
+        File(dir, "story.json").writeText("""{"title": "Trip", "blurb": "B", "chapters": ["a", "b", "c", "d"]}""")
+        fun chapter(slug: String, senses: String) =
+            File(dir, "$slug.json").writeText("""{"title": "T", "plot": "P", "senses": {$senses}, "paragraphs": [[["ラーメン、うまい。", "Ramen, delicious."]]]}""")
+        chapter("a", "\"うまい\": 2")
+        chapter("b", "\"うまい\": 3, \"猫\": 1")
+        chapter("c", "\"うまい\": 9")
+        chapter("d", "")
+        StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
+            val problems = StoryCheck(tools).problems.map { it.toString() }.filter { "senses:" in it }
+            val umai = tools.sensePins.first().words.single()
+            assertEquals(
+                listOf(
+                    "trip/b: senses: no word written 猫",
+                    "trip/c: senses: ${tools.lexicon.describe(umai)} has no sense 9 (it has 3, counting from 1)",
+                    "senses: ${tools.lexicon.describe(umai)} is pinned to different senses: 2 in trip/a, 3 in trip/b",
+                ),
+                problems,
+            )
         }
     }
 

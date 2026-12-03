@@ -65,6 +65,20 @@ class StorySourceTest {
     }
 
     @Test
+    fun `a chapter's pinned senses reach the app`() {
+        val chapter = """{"title": "T", "plot": "P", "senses": {"うまい": 2}, "paragraphs": [[["うまい。", "Delicious."]]]}"""
+        val story = StoryPath.parse(StorySource.pathJson(root(listOf("a"), chapter = chapter))).chapters.single().second.story
+        assertEquals(mapOf("うまい" to 2), story.senses)
+    }
+
+    @Test
+    fun `sense pins read back as written`() {
+        val senses = mapOf(1310460L to 1, 1586265L to 1)
+        assertEquals(senses, StorySenses.parse(StorySenses.write(senses)))
+        assertEquals(emptyMap(), StorySenses.parse(StorySenses.write(emptyMap())))
+    }
+
+    @Test
     fun `a lesson's forms come after its first line and its more is folded after the rest`() {
         val grammar = """[{"id": "ta", "title": "～た", "title_en": "Did", "points": ["ta"], "summary": "Past: 来た.",
             "parts": [["来た。", "I'm here."], "Plain past.", ["見た。", "I saw it."]],

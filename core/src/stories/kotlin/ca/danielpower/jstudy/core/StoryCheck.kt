@@ -81,6 +81,20 @@ class StoryCheck(private val tools: StoryTools) {
                 else if (read(emptyMap()) == pinned) problem(s.id, "readings: $text is already read $reading")
             }
         }
+        // A sense pin names one word in its chapter and a sense it has, and each word is pinned one way.
+        for (pin in tools.sensePins) {
+            val id = pin.words.singleOrNull()
+            when {
+                pin.words.isEmpty() -> problem(pin.page, "senses: no word written ${pin.text}")
+                id == null -> problem(pin.page, "senses: ${pin.text} is more than one word here: ${pin.words.joinToString { lexicon.describe(it) }}")
+                pin.number !in 1..lexicon.senseCount(id) ->
+                    problem(pin.page, "senses: ${lexicon.describe(id)} has no sense ${pin.number} (it has ${lexicon.senseCount(id)}, counting from 1)")
+            }
+        }
+        for ((id, pins) in tools.sensePins.filter { it.words.size == 1 && it.number in 1..lexicon.senseCount(it.words.single()) }.groupBy { it.words.single() }) {
+            if (pins.map { it.number }.distinct().size > 1)
+                problem(null, "senses: ${lexicon.describe(id)} is pinned to different senses: " + pins.joinToString { "${it.number} in ${it.page}" })
+        }
         for (t in catalog.grammar) {
             page(t.page)
             for (id in t.points.filter { grammarPoint(it) == null }) problem(t.page.id, "no grammar point $id")

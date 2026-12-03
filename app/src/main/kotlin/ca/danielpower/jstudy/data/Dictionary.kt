@@ -4,6 +4,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.Kanji
+import ca.danielpower.jstudy.core.StorySenses
 import org.json.JSONArray
 import java.io.File
 
@@ -21,7 +22,15 @@ data class Word(
     /** 5 to 1, or 0 for a word that isn't on the JLPT lists. */
     val jlpt: Int,
     val senses: List<Sense>,
+    /** Which of [senses] the stories teach, when they pin one (stories/senses.json); null for the first. */
+    val storySenseIndex: Int? = null,
 ) {
+    /**
+     * The sense the stories teach: the one a chapter pins (うまい, delicious,
+     * not skillful), else the first. Null only for a word with no senses.
+     */
+    val storySense: Sense? get() = storySenseIndex?.let(senses::getOrNull) ?: senses.firstOrNull()
+
     /** Shown in kanji, with furigana available. */
     val showsKanji get() = kanji != null && !usuallyKana && furigana != null
 
@@ -81,6 +90,13 @@ class Dictionary(context: Context) {
 
     fun word(id: Long): Word? = words(listOf(id))[id]
 
+    private val assets = context.assets
+
+    /** The sense the stories teach for words whose first sense isn't it, by word id; empty if the build has none. */
+    private val storySenses: Map<Long, Int> by lazy {
+        runCatching { StorySenses.parse(assets.open("stories/senses.json").bufferedReader().use { it.readText() }) }.getOrDefault(emptyMap())
+    }
+
     /** Several words with their senses, two queries for each 500; ids the dictionary doesn't have are left out. */
     fun words(ids: Collection<Long>): Map<Long, Word> {
         val found = HashMap<Long, Word>()
@@ -109,6 +125,7 @@ class Dictionary(context: Context) {
                         furigana = if (c.isNull(4)) null else parseFurigana(c.getString(4)),
                         jlpt = c.getInt(5),
                         senses = senses[id].orEmpty(),
+                        storySenseIndex = storySenses[id],
                     )
                 }
             }
