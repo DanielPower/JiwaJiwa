@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.Kana
+import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaLookNote
 import ca.danielpower.jstudy.core.KanaQuestion
@@ -69,7 +70,7 @@ fun KanaScreen(state: Screen.Kana, vm: AppViewModel) {
 @Composable
 private fun KanaIntro(step: KanaStep.Intro, vm: AppViewModel) {
     Column(Modifier.fillMaxSize()) {
-        NewKanaBar(step.set, step.sets, vm::closeKana)
+        NewKanaBar(step.set, vm::closeKana)
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -99,12 +100,12 @@ private fun KanaIntro(step: KanaStep.Intro, vm: AppViewModel) {
     }
 }
 
-/** The close button and "New kana · set 2 of 47", over a set's lesson and its intro. */
+/** The close button and "New kana · set 2", over a set's lesson and its intro. No total: 47 sets on day one reads as a mountain. */
 @Composable
-internal fun NewKanaBar(set: Int, sets: Int, onClose: () -> Unit) {
+internal fun NewKanaBar(set: Int, onClose: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         WashiIconButton(WashiIcons.Close, "Close", onClose)
-        Text("New kana · set $set of $sets", style = MaterialTheme.typography.titleMedium)
+        Text("New kana · set $set", style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -380,6 +381,7 @@ private fun KanaDone(step: KanaStep.Done, vm: AppViewModel) {
                         step.checked.takeIf { it > 0 }?.let { "$it checked" },
                     ).joinToString(", ").takeIf { it.isNotEmpty() }?.let { "$it." },
                     "One more quick check of the new kana later today.".takeIf { step.later > 0 },
+                    KanaCounts.CLEAR_HINT.takeIf { step.chart.state.toLearn.none { step.chart.state.stage(it) == KanaStage.CLEAR } },
                 ).joinToString(" "),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -448,7 +450,7 @@ fun KanaChartView(chart: KanaChart, onSay: (String) -> Unit, modifier: Modifier 
         val learning = state.toLearn.filter { KanaCourse.unit(it)?.script == script }
         if (learning.isNotEmpty()) {
             val name = if (script == Script.HIRAGANA) "Hiragana" else "Katakana"
-            SectionLabel("$name · ${learning.count { state.stage(it) == KanaStage.CLEAR }} of ${learning.size} clear")
+            SectionLabel("$name · ${KanaCounts.progress(learning.count { state.stage(it) == KanaStage.LEARNING }, learning.count { state.stage(it) == KanaStage.CLEAR })}")
         }
         ChartGrid(BASIC_ROWS.map { row -> row.map { it?.let(::spell) } }, chart, onSay)
         SectionLabel("Voiced ゛ ゜", Modifier.padding(top = 6.dp))

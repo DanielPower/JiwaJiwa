@@ -258,7 +258,6 @@ sealed interface KanaStep {
         val units: List<KanaUnit>,
         val examples: Map<String, KanaExample>,
         val set: Int,
-        val sets: Int,
         val line: String,
         val looks: List<KanaLookNote>,
     ) : KanaStep
@@ -736,7 +735,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             s.newSet,
             repo.kanaExamples(texts),
             state.setNumber(texts.first()),
-            state.sets.size,
             state.introLine(texts.first()),
             KanaLooks.notesFor(texts),
         )

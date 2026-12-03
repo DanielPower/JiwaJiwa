@@ -262,6 +262,14 @@ class KanaDrillTest {
     }
 
     @Test
+    fun `kana progress counts what moved, with no total`() {
+        val set = KanaState(KanaKnown.NONE, emptyMap()).nextSet()!!
+        val after = KanaState(KanaKnown.NONE, set.associate { it to KanaProgress(it, KanaStage.LEARNING, introducedDay = day) })
+        val counts = after.counts(day, noon)
+        assertEquals("5 learning · 0 clear", KanaCounts.progress(counts.learning, counts.clear))
+    }
+
+    @Test
     fun `a miss in the first sitting means at least two more rights`() {
         val state = none()
         val set = state.nextSet()!!.take(2).map { KanaCourse.unit(it)!! }
