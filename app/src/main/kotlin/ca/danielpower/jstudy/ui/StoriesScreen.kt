@@ -1465,7 +1465,7 @@ internal fun StoryReading.speakerRomaji(p: Int): String? =
 /** [kana] in romaji a sound at a time, tsu · i · ni, while it has a kana that isn't clear yet. */
 internal fun StoryReading.paneRomaji(kana: String): String? =
     kana.takeIf { k -> KanaCourse.unitsIn(k).any { it.text in unclearKana } }
-        ?.let { k -> Romaji.split(k).mapNotNull { it.second }.joinToString(" · ") }
+        ?.let { k -> Romaji.sounds(k).joinToString(" · ") }
 
 internal fun ReadingWord.tappable() = kind == WordKind.WORD || kind == WordKind.NAME || grammar.isNotEmpty()
 
