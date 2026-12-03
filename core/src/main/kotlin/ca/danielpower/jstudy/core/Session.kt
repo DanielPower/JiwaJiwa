@@ -128,6 +128,14 @@ class StudySession(
     val reviewRemaining get() = main.count { it.state == CardState.REVIEW }
     val learningRemaining get() = learning.size
 
+    /**
+     * Whether to say that learning cards come back: from the first one answered Right that stays
+     * in learning (so its count doesn't move) until one leaves it, once a sitting.
+     */
+    var comesBackHint = false
+        private set
+    private var hintShown = false
+
     /** When the next learning card is due, if any are waiting. */
     val nextLearningDue: Long? get() = learning.firstOrNull()?.dueAt
 
@@ -146,10 +154,20 @@ class StudySession(
 
     /** Record the answered card. Steps that land before [endOfDay] come back this sitting. */
     fun answered(updated: Card, endOfDay: Long) {
+        val before = learning.firstOrNull { it.id == updated.id }
+        val wasLearning = before != null
         remove(updated.id)
-        if (updated.state.inSteps && updated.dueAt < endOfDay) {
+        val staysLearning = updated.state.inSteps && updated.dueAt < endOfDay
+        if (staysLearning) {
             learning.add(updated)
             learning.sortBy { it.dueAt }
+        }
+        // A step forward is a Right; a Wrong going back a step explains itself.
+        if (staysLearning && (updated.step ?: 0) > (before?.step ?: Int.MAX_VALUE) && !hintShown) {
+            comesBackHint = true
+            hintShown = true
+        } else if (wasLearning && !staysLearning) {
+            comesBackHint = false
         }
     }
 
