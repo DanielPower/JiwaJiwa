@@ -29,6 +29,7 @@ Kenta's first day on the new game, with Tanaka-san, his strict and very polite s
 - 48 words; 3 new of 3 allowed.
 - Teaches ～ましょう / ～ませんか (`mashou`).
 - New: 机 (つくえ, N5), 始める (はじめる, N4), ありがとうございます (not JLPT).
+- New kana: ざ.
 
 ### 2. Lunch (`kentas-first-job/lunch`)
 
@@ -58,6 +59,7 @@ Kenta keeps slipping into office talk at home, and a night of games in his room 
 
 - 57 words; 3 new of 3 allowed.
 - New: 入る (はいる, N5), だめ (N4), それ (N5).
+- New kana: ちゃ.
 
 ### 6. The bug (`kentas-first-job/the-bug`)
 
@@ -65,6 +67,7 @@ Playing the game at his desk, Kenta finds a character who flies off into the sky
 
 - 75 words; 3 new of 3 allowed.
 - New: 毎日 (まいにち, N5), 飛ぶ (とぶ, N5), 問題 (もんだい, N5).
+- New kana: び.
 
 ### 7. The rules (`kentas-first-job/the-rules`)
 

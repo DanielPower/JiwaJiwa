@@ -30,6 +30,7 @@ Early summer: after playing bass in a friend's band, Yuki meets Daichi, a loud d
 - 97 words; 3 new of 3 allowed.
 - Teaches ～える / ～られる (`potential`).
 - New: 弾く (ひく, N5), ドラム (not JLPT), 音 (おと, N4).
+- New kana: チ.
 
 ### 2. The guitarist (`the-band/the-guitarist`)
 
@@ -37,6 +38,7 @@ Daichi takes Yuki to the park at night to meet Rin, a guitarist who says almost 
 
 - 94 words; 3 new of 3 allowed.
 - New: 上手 (じょうず, N5), 三 (さん, N5), 人 (にん, not JLPT).
+- New kana: リ.
 
 ### 3. The studio (`the-band/the-studio`)
 
@@ -74,6 +76,7 @@ To enter the festival they have to send a video by tomorrow, so Sora comes to th
 - 88 words; 3 new of 3 allowed.
 - Teaches ～なきゃ / ～なくてもいい (`nakereba`).
 - New: いつ (N5), ちゃんと (N3), 自分 (じぶん, N5).
+- New kana: きゃ ちゃ.
 
 ### 8. Till morning (`the-band/till-morning`)
 
@@ -132,6 +135,7 @@ The studio's air conditioner is out on the hottest day yet; Rin turns up with ic
 
 - 101 words; 3 new of 3 allowed.
 - New: エアコン (not JLPT), 死ぬ (しぬ, N5), アイス (not JLPT).
+- New kana: エ.
 
 ### 16. The string (`the-band/the-string`)
 
@@ -154,6 +158,7 @@ Over late-night ramen, loud Daichi tells Yuki quietly about the band he lost las
 
 - 111 words; 3 new of 3 allowed.
 - New: 三つ (みっつ, N5), 前 (まえ, N5), ずっと (N3).
+- New kana: ず.
 
 ### 19. Try it (`the-band/try-it`)
 

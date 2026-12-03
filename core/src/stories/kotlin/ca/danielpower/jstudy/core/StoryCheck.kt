@@ -199,6 +199,24 @@ class StoryCheck(private val tools: StoryTools) {
             }
         }
 
+        // The kana the stories start from are the prologue's, one set a warm-up.
+        catalog.series.filter { it.prologue }.forEach { s ->
+            if (s.chapters.size != StoryKana.PROLOGUE_SETS) problem(s.id, "${s.chapters.size} warm-ups, but the stories start from StoryKana.PROLOGUE_SETS = ${StoryKana.PROLOGUE_SETS} sets")
+        }
+
+        // Kana come in a few at a time, from what the kana prologue teaches: at most StoryKana.MAX_NEW a chapter,
+        // listed for its preview a chapter or two ahead of the text, or else where the text first uses them.
+        for (series in catalog.series) {
+            for (step in tools.kanaWalk(series).filter { it.own }) {
+                val id = step.chapter.story.id
+                val odd = step.chapter.kana.filter { KanaCourse.unit(it) == null }
+                if (odd.isNotEmpty()) problem(id, "kana: ${odd.joinToString(" ")} isn't a kana the course teaches")
+                if (step.late.isNotEmpty()) problem(id, "kana: ${step.late.joinToString(" ")} ${if (step.late.size == 1) "is" else "are"} in before this chapter (the prologue, or an earlier chapter's text or list)")
+                if (step.introduces.size > StoryKana.MAX_NEW && !series.side)
+                    problem(id, "introduces ${step.introduces.size} new kana (${step.introduces.joinToString(" ")}), ${StoryKana.MAX_NEW} at most: list some in an earlier chapter's \"kana\"")
+            }
+        }
+
         // Every chapter is reached from knowing nothing, without the prologue, which only Neither learners see.
         val path = tools.pathChapters
         val all = path.map { tools.needs.getValue(it.second.story.id) }

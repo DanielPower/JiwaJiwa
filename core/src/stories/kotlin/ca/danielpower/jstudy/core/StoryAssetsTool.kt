@@ -8,7 +8,8 @@ import java.io.File
  * path (path.json), each chapter's words and grammar (needs.json), and every
  * chapter and grammar page as read (read/, with the Japanese in grammar
  * pages' notes), where each grammar topic is used (lines.json), and the
- * sense the stories teach for words whose first sense isn't it (senses.json).
+ * sense the stories teach for words whose first sense isn't it (senses.json),
+ * and the kana each chapter introduces, for its preview (kana.json).
  */
 fun main(args: Array<String>) {
     val out = File(args[1])
@@ -20,5 +21,6 @@ fun main(args: Array<String>) {
         for ((file, text) in StoryText.write(tools.text + tools.runs)) File(out, "read/$file").writeText(text)
         File(out, "lines.json").writeText(TopicLines.write(tools.lines))
         File(out, "senses.json").writeText(StorySenses.write(tools.senses))
+        File(out, "kana.json").writeText(StoryKana.write(tools.kana))
     }
 }

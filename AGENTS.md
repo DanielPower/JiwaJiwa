@@ -394,6 +394,13 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   that teach a topic, and reuse each topic in the chapters after it.
   Stories don't follow a kana order: kana are taught in chart order, and
   stories show romaji over the ones not practised yet.
+- Kana pace in the stories (#180, 2026-12-03): read in order from what the
+  kana prologue teaches (vowels, か さ た な rows), each chapter introduces
+  at most 4 new kana, hiragana and katakana together. A chapter's optional
+  `kana` list lets its preview introduce kana a chapter or two before the
+  text needs them; any other kana is introduced where the text first uses
+  it. The check enforces it, and the app build writes each chapter's kana
+  to `stories/kana.json` for the previews (#181).
 - Grammar lessons (Daniel, 2026-10-19): every topic's page has one shape:
   summary, the teaching chapter's line with its English, a forms table for
   patterns that change a word, at most two notes and three lines, and the

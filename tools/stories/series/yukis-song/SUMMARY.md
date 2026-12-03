@@ -32,6 +32,7 @@ Autumn: a live house in Shimokitazawa has seen the festival video and wants Summ
 - 143 words; 4 new of 4 allowed.
 - Teaches ～てくれる / ～てあげる / ～てもらう (`te-kureru`).
 - New: 小さい (ちいさい, N5), チラシ (not JLPT), ポスター (N2), 渡す (わたす, N5).
+- New kana: シ ポ.
 
 ### 2. The last song (`yukis-song/the-last-song`)
 
@@ -61,6 +62,7 @@ Kenta is too shy to hand out flyers at work until Tanaka-san asks about them; sh
 
 - 152 words; 3 new of 4 allowed.
 - New: 音楽 (おんがく, N5), どうぞ (N5), 近い (ちかい, N5).
+- New kana: ぞ.
 
 ### 6. The words (`yukis-song/the-words`)
 
@@ -83,6 +85,7 @@ Sora hears Yuki singing through the wall late every night, her voice getting rou
 
 - 165 words; 4 new of 4 allowed.
 - New: 遅い (おそい, N5), 変 (へん, N4), 喉 (のど, N4), 休む (やすむ, N5).
+- New kana: げ.
 
 ### 9. The box (`yukis-song/the-box`)
 
@@ -98,6 +101,7 @@ Yuki wakes with a fever and almost no voice: everyone says she's practised too m
 - 173 words; 5 new of 5 allowed.
 - Teaches ～ほうがいい / ～すぎる (`hou-ga-ii`).
 - New: 熱 (ねつ, N4), 痛い (いたい, N5), 風邪 (かぜ, N5), 病院 (びょういん, N5), 薬 (くすり, N5).
+- New kana: ぎ.
 
 ### 11. Three days (`yukis-song/three-days`)
 
@@ -127,6 +131,7 @@ The trains stop, Sora won't answer, the running order changes so Summer Snow goe
 
 - 197 words; 5 new of 5 allowed.
 - New: 止まる (とまる, N5), 急ぐ (いそぐ, N4), 変わる (かわる, N4), 走る (はしる, N5), 間に合う (まにあう, N4).
+- New kana: ぐ.
 
 ### 15. Next Year (`yukis-song/next-year`)
 

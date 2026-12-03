@@ -22,6 +22,7 @@ Everyone met by the end, in the chapter that introduces them.
 Waiting for their ramen, Alex eyes other people's bowls and buys another beer.
 
 - 24 words; 0 new of 3 allowed.
+- New kana: しょ.
 
 ## Known at the end
 

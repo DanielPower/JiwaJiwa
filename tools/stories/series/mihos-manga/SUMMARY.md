@@ -31,6 +31,7 @@ Miho finds a manga contest in a new magazine at the shop, and goes straight to t
 - 113 words; 3 new of 3 allowed.
 - Teaches ～に行く / へ (`ni-iku`).
 - New: 雑誌 (ざっし, N5), コンテスト (N1), 見せる (みせる, N5).
+- New kana: へ.
 
 ### 2. The heroine (`mihos-manga/the-heroine`)
 
@@ -45,6 +46,7 @@ Miho and Sora take the train to the magazine's publisher to see pages by real pr
 
 - 109 words; 3 new of 3 allowed.
 - New: 出版社 (しゅっぱんしゃ, not JLPT), プロ (N3), 電車 (でんしゃ, N5).
+- New kana: ロ.
 
 ### 4. The pros' pages (`mihos-manga/the-pros-pages`)
 
@@ -60,6 +62,7 @@ Between shifts at the shop Miho has only a few pages done; Kenta, who knows dead
 
 - 113 words; 3 new of 3 allowed.
 - New: 時間 (じかん, N5), ページ (N5), 少し (すこし, N5).
+- New kana: ペ.
 
 ### 6. Drawing the band (`mihos-manga/drawing-the-band`)
 
@@ -110,6 +113,7 @@ Back at the publisher with Yuki, Miho learns her manga got an honourable mention
 
 - 172 words; 3 new of 5 allowed.
 - New: 佳作 (かさく, not JLPT), おめでとうございます (not JLPT), 名刺 (めいし, N2).
+- New kana: ざ.
 
 ## Known at the end
 

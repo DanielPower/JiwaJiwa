@@ -26,6 +26,7 @@ Alex meets Kenta, the sleepy housemate, one morning.
 
 - 12 words; 3 new of 3 allowed.
 - New: 朝 (あさ, N5), おはよう (N2), 眠い (ねむい, N4).
+- New kana: ケ タ.
 
 ### 2. All night (`share-house/all-night`)
 
@@ -34,6 +35,7 @@ Kenta gamed until morning; he and Alex plan a game night.
 - 15 words; 3 new of 3 allowed.
 - Teaches から / まで (`kara-made`).
 - New: ゲーム (N3), 好き (すき, N5), 今夜 (こんや, N4).
+- New kana: ゲ ム.
 
 ### 3. Coffee (`share-house/coffee`)
 
@@ -41,12 +43,14 @@ Yuki makes coffee for Alex and a sleepy Kenta.
 
 - 11 words; 3 new of 3 allowed.
 - New: コーヒー (N5), 飲む (のむ, N5), ありがとう (N3).
+- New kana: ヒ む.
 
 ### 4. Alex's coffee (`alexs-coffee/alexs-coffee`)
 
 Alex makes the morning coffee; it's hot, it's good, and Kenta wakes up.
 
 - 24 words; 0 new of 3 allowed.
+- New kana: る.
 
 ### 5. Trash day (`share-house/trash-day`)
 
@@ -55,6 +59,7 @@ Yuki teaches Alex trash day; Kenta's trash is all coffee.
 - 25 words; 3 new of 3 allowed.
 - Teaches と (`to`).
 - New: 今日 (きょう, N5), ゴミ (N4), 日 (ひ, N4).
+- New kana: ゴ ミ.
 
 ### 6. The interview (`share-house/the-interview`)
 
@@ -70,6 +75,7 @@ Alex's first shift: a rush of customers and ramen.
 - 20 words; 3 new of 3 allowed.
 - Teaches ～て / ～てください (`te-kudasai`).
 - New: すみません (N3), ちょっと (N5), 待つ (まつ, N5).
+- New kana: み ちょ.
 
 ### 8. Game night (`share-house/game-night`)
 
@@ -91,6 +97,7 @@ On his day off, Alex finds a manga shop where Miho works.
 - 15 words; 3 new of 3 allowed.
 - Teaches に (`ni`).
 - New: 休み (やすみ, N5), マンガ (N4), 店 (みせ, N5).
+- New kana: マ ガ ホ.
 
 ### 11. Miho's pick (`share-house/mihos-pick`)
 
@@ -98,6 +105,7 @@ Miho recommends manga, and Alex buys them all.
 
 - 18 words; 2 new of 3 allowed.
 - New: じゃあ (N5), おもしろい (N5).
+- New kana: じゃ.
 
 ### 12. The bass upstairs (`share-house/the-bass-upstairs`)
 
@@ -105,6 +113,7 @@ Yuki's bass is too loud while Alex reads; she apologizes.
 
 - 12 words; 3 new of 3 allowed.
 - New: うるさい (N5), ベース (not JLPT), ごめん (N2).
+- New kana: ボ ベ ご め.
 
 ### 13. Laundry day (`share-house/laundry-day`)
 
@@ -120,6 +129,7 @@ Everyone goes to Yuki's gig; even Kenta isn't sleepy.
 
 - 24 words; 3 new of 3 allowed.
 - New: ライブ (not JLPT), 行く (いく, N5), 楽しみ (たのしみ, N4).
+- New kana: ブ.
 
 ### 15. Spring (`share-house/spring`)
 
@@ -148,6 +158,7 @@ Alex's mom calls from Canada; he tells her about friends and work.
 
 - 25 words; 3 new of 3 allowed.
 - New: 電話 (でんわ, N5), 母 (はは, not JLPT), 元気 (げんき, N5).
+- New kana: カ ナ ダ.
 
 ### 19. Summer (`share-house/summer`)
 

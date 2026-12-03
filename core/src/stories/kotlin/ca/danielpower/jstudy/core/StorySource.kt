@@ -126,6 +126,7 @@ object StorySource {
             c["entries"]?.let { put("entries", it) }
             c["topic"]?.let { put("topic", it) }
             c["meets"]?.let { put("meets", it) }
+            c["kana"]?.let { put("kana", it) }
         }
     }
 
