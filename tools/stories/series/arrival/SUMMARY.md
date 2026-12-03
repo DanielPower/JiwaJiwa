@@ -4,7 +4,7 @@ Written by `./gradlew -PcoreOnly=true :core:stories` from the chapter files here
 
 Alex has a year in Japan on a working holiday visa. First, he has to get there.
 
-- Id `arrival`, 12 chapters.
+- Id `arrival`, 14 chapters.
 
 ## Cast
 
@@ -54,7 +54,13 @@ Tokyo: tall buildings, crowds, and the mountains far off.
 - Teaches は (`wa`).
 - New: ビル (N4), 高い (たかい, N5), あ (N4).
 
-### 6. Lost (`arrival/lost`)
+### 6. Tokyo mountains (`tokyo-mountains/tokyo-mountains`)
+
+Outside the station, Alex spots a tall mountain, and it turns out to be a building.
+
+- 21 words; 0 new of 3 allowed.
+
+### 7. Lost (`arrival/lost`)
 
 Alex gets lost in a huge, crowded station.
 
@@ -62,14 +68,14 @@ Alex gets lost in a huge, crowded station.
 - Teaches ～ない (`nai`).
 - New: ここ (N5), どこ (N5), わかる (N5).
 
-### 7. The konbini (`arrival/the-konbini`)
+### 8. The konbini (`arrival/the-konbini`)
 
 Out of the station, Alex finds his first konbini and loves it.
 
 - 12 words; 3 new of 3 allowed.
 - New: コンビニ (not JLPT), いらっしゃいませ (not JLPT), いい (N5).
 
-### 8. The house (`arrival/the-house`)
+### 9. The house (`arrival/the-house`)
 
 Alex finds the share house, and someone calls his name.
 
@@ -77,14 +83,14 @@ Alex finds the share house, and someone calls his name.
 - Teaches よ / ね / な / でしょ (`yo-ne`).
 - New: うん (N4).
 
-### 9. Yuki (`arrival/yuki`)
+### 10. Yuki (`arrival/yuki`)
 
 Alex meets Yuki, his housemate, and gushes about Tokyo.
 
 - 11 words; 1 new of 3 allowed.
 - New: よろしく (N3).
 
-### 10. The room (`arrival/the-room`)
+### 11. The room (`arrival/the-room`)
 
 Yuki shows Alex his room and its view.
 
@@ -92,14 +98,20 @@ Yuki shows Alex his room and its view.
 - Teaches の (`no`).
 - New: 部屋 (へや, N5).
 
-### 11. Hungry (`arrival/hungry`)
+### 12. Wrong room (`wrong-room/wrong-room`)
+
+Alex can't find his room and walks into Yuki's.
+
+- 22 words; 0 new of 3 allowed.
+
+### 13. Hungry (`arrival/hungry`)
 
 Both are starving; the konbini would do, but…
 
 - 8 words; 3 new of 3 allowed.
 - New: お腹 (おなか, N5), すく (N4), でも (N5).
 
-### 12. Ramen? (`arrival/ramen`)
+### 14. Ramen? (`arrival/ramen`)
 
 Yuki suggests the big-bowl ramen shop past the station.
 

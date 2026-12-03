@@ -36,6 +36,18 @@ class StorySourceTest {
     }
 
     @Test
+    fun `a chapter moved in from a story of its own keeps its id and its folder`() {
+        val root = root(listOf("a", "side-trip/side-trip", "b"), files = listOf("a", "b"))
+        File(root, "tools/stories/series/side-trip").mkdirs()
+        val chapter = File(root, "tools/stories/series/trip/a.json").readText()
+        File(root, "tools/stories/series/side-trip/side-trip.json").writeText(chapter)
+        assertEquals(listOf("trip/a", "side-trip/side-trip", "trip/b"), chapterIds(root))
+        // Left out of every story, its chapter would vanish from the app.
+        File(root, "tools/stories/series/side-trip/extra.json").writeText(chapter)
+        assertFailsWith<IllegalArgumentException> { StorySource.pathJson(root) }
+    }
+
+    @Test
     fun `a note sits before the paragraph after it and never opens a chapter`() {
         val chapter = """{"title": "T", "plot": "P", "paragraphs": [[["来た。", "I'm here."]], {"note": "N"}, [["駅だ。", "The station."]]]}"""
         val notes = StoryPath.parse(StorySource.pathJson(root(listOf("a"), chapter = chapter))).chapters.single().second.story.notes
