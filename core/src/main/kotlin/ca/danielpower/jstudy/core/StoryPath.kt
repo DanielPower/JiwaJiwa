@@ -207,6 +207,17 @@ data class StoryCatalog(
     val cast: List<CastMember> get() = chapters.flatMap { it.second.meets }.distinctBy { it.name }
 }
 
+/**
+ * The first chapter with something new to you ([StoryPath.start]): chapter
+ * [chapter] of story [story], both counted from 0. What comes before it is
+ * already at your level: the first [story] stories whole, and that many
+ * chapters of the next.
+ */
+data class PathStart(val story: Int, val chapter: Int) {
+    /** Whether chapter [chapter] of story [story] comes before the start. */
+    fun before(story: Int, chapter: Int) = story < this.story || (story == this.story && chapter < this.chapter)
+}
+
 /** A word a step counts: its dictionary entry, or only its dictionary form when it has none. */
 data class StepWord(val wordId: Long?, val lemma: String) {
     /** Identifies the word for counting, as [ReadingWord.key] does. */
@@ -404,6 +415,26 @@ object StoryPath {
         grammar = (needs.grammar - needs.teaches - seenGrammar).sorted(),
         allowance = needs.allowance,
     )
+
+    /**
+     * Where you start on the path: the first chapter, in path order, with
+     * something new to you: a word to learn, grammar you haven't met (its
+     * own topic included) or a kana you haven't practised ([newKana], by
+     * story and chapter index). [stories] holds each story's chapters'
+     * needs. With nothing new anywhere, it's the very start: there's no
+     * later place to begin. [isKnown] and [met] should be what you knew
+     * before reading (your level, an import, words marked known), so reading
+     * never moves the start.
+     */
+    fun start(stories: List<List<StepNeeds>>, isKnown: (Long) -> Boolean, met: Set<String>, newKana: (Int, Int) -> Boolean): PathStart {
+        for ((s, chapters) in stories.withIndex()) {
+            for ((c, n) in chapters.withIndex()) {
+                val new = newWords(n.words, isKnown).any { it.wordId != null } || !met.containsAll(n.grammar + n.teaches) || newKana(s, c)
+                if (new) return PathStart(s, c)
+            }
+        }
+        return PathStart(0, 0)
+    }
 
     /**
      * Reads every step that's open, learning what it teaches, until none is

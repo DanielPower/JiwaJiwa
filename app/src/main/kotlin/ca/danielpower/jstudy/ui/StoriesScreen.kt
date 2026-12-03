@@ -110,6 +110,7 @@ import ca.danielpower.jstudy.core.romajiPieces
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.Narration
 import ca.danielpower.jstudy.core.Pace
+import ca.danielpower.jstudy.core.PathStart
 import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Speech
@@ -139,7 +140,9 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
         Text("Read", style = MaterialTheme.typography.headlineMedium)
 
         // The stories that come with the app, shown once a chapter is within reach.
-        val shown = state.path.filter { it.shown }
+        // Those already at your level are folded away after them.
+        val atLevel = state.path.filter { it.atLevel }
+        val shown = state.path.filter { it.shown && !it.atLevel }
         val pace = state.pace
         PathProgress(state.path)
         if (pace != null) PaceMeter(pace)
@@ -161,9 +164,12 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
             for (entry in shown.filter { it.series.id !in listed }) {
                 Box(Modifier.alpha(0.65f)) { PathRow(entry, state.place, state.romaji) { vm.openPathStory(entry) } }
             }
+            AtLevelStories(atLevel, state.romaji, vm)
         } else {
             SectionLabel("Ready to read")
             for (entry in shown) PathRow(entry, state.place, state.romaji) { vm.openPathStory(entry) }
+            // After them, so the stories under "Ready to read" are the ones to read next.
+            AtLevelStories(atLevel, state.romaji, vm)
         }
         // The stories not open yet, folded away, each with why it's locked.
         val waiting = state.path.filter { !it.shown && it.chapters.isNotEmpty() }
@@ -195,6 +201,79 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
             LockSheet(lock, vm)
         }
     }
+}
+
+/** Folded stories, and chapters, behind a row like Coming up's: one tap shows them. */
+@Composable
+private fun AtLevelFold(count: Int, content: @Composable () -> Unit) {
+    if (count == 0) return
+    var open by rememberSaveable { mutableStateOf(false) }
+    Row(
+        Modifier.padding(top = 8.dp).clip(WashiShape).clickable { open = !open }.padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        SectionLabel("Already at your level · $count")
+        Icon(
+            if (open) WashiIcons.Up else WashiIcons.Down,
+            contentDescription = if (open) "Hide" else "Show",
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(16.dp),
+        )
+    }
+    if (open) content()
+}
+
+/** The stories before where you start, every chapter of them already at your level. */
+@Composable
+private fun AtLevelStories(stories: List<SeriesEntry>, romaji: Map<String, String>, vm: AppViewModel) =
+    AtLevelFold(stories.size) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            for (entry in stories) AtLevelRow(entry, romaji) { vm.openPathStory(entry) }
+        }
+    }
+
+/** A story already at your level: its title and first line, with nothing to say read or not, since it's yours to read or skip. */
+@Composable
+private fun AtLevelRow(entry: SeriesEntry, romaji: Map<String, String>, onClick: () -> Unit) {
+    val first = entry.chapters.first()
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(WashiShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(entry.series.title, style = MaterialTheme.typography.titleLarge)
+        FirstLine(first, romaji[first.chapter.story.id], MaterialTheme.typography.bodyMedium)
+        Text(
+            if (entry.series.single) "Nothing new" else "${entry.chapters.size} chapters · nothing new",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/**
+ * Why the path starts past what's already at your level, in a sentence, or
+ * null when it starts at the very beginning: "Chapters 1–7 use only words
+ * you know". [before] names the one story folded whole, when there's one.
+ * With [invite], it adds that they're a quick read, since skipping them skips
+ * meeting the cast.
+ */
+internal fun startReason(start: PathStart, before: String? = null, invite: Boolean = false): String? {
+    val why = when {
+        start.chapter == 1 -> "Chapter 1 uses only words you know."
+        start.chapter > 1 -> "Chapters 1–${start.chapter} use only words you know."
+        start.story == 1 && before != null -> "You already know every word in $before."
+        start.story > 0 -> "You already know every word in the stories before it."
+        else -> return null
+    }
+    val quick = if (start.chapter == 1 || (start.chapter == 0 && start.story == 1 && before != null)) "It's" else "They're"
+    return if (invite) "$why $quick a quick read if you want the story from the start." else why.removeSuffix(".")
 }
 
 /** A story under Coming up: its title, why its first chapter is locked, and a lock. Tap for what would open it. */
@@ -254,6 +333,8 @@ private fun PathRow(entry: SeriesEntry, place: ReaderPlace?, romaji: Map<String,
                         Box(Modifier.weight(1f).fillMaxHeight().clip(WashiShape).background(line)) {
                             when {
                                 chapter.read -> Box(Modifier.fillMaxSize().background(seal))
+                                // Already at your level: covered, so not a gap waiting to be filled.
+                                chapter.atLevel -> Box(Modifier.fillMaxSize().background(MaterialTheme.washi.pine.copy(alpha = 0.5f)))
                                 partWay != null -> Box(
                                     Modifier.fillMaxWidth(((partWay.page + 1f) / partWay.pages).coerceIn(0f, 1f)).fillMaxHeight().background(seal),
                                 )
@@ -263,9 +344,18 @@ private fun PathRow(entry: SeriesEntry, place: ReaderPlace?, romaji: Map<String,
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                val folded = entry.atLevelCount
+                // Earlier chapters still locked when a later one is open, so "Chapter 3 ready" doesn't leave you wondering about 1 and 2.
+                val waiting = entry.next?.let { n -> entry.chapters.takeWhile { it !== n }.filter { !it.read && !it.atLevel && !it.ready } }.orEmpty()
                 if (!single && !done) {
                     Text(
-                        "${entry.readCount} of ${entry.chapters.size} chapters read",
+                        // Chapters already at your level aren't counted as unread: say why they're passed instead.
+                        when {
+                            folded > 0 -> startReason(PathStart(0, folded))!!
+                            waiting.size == 1 -> "Chapter ${waiting.first().chapter.number} opens as you learn"
+                            waiting.isNotEmpty() -> "Chapters ${waiting.first().chapter.number}–${waiting.last().chapter.number} open as you learn"
+                            else -> "${entry.readCount} of ${entry.chapters.size} chapters read"
+                        },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -313,7 +403,8 @@ private fun newLabel(entry: ChapterEntry): String {
  */
 @Composable
 private fun PathProgress(path: List<SeriesEntry>) {
-    val main = path.filter { !it.series.side }
+    // Chapters already at your level are left out, so they don't count as unread.
+    val main = path.filter { !it.series.side && !it.atLevel }.map { it.copy(chapters = it.chapters.filter { c -> !c.atLevel }) }
     if (main.isEmpty()) return
     val seal = MaterialTheme.colorScheme.primary
     val line = MaterialTheme.colorScheme.outlineVariant
@@ -466,7 +557,11 @@ private fun Tag(text: String, color: Color) {
 @Composable
 fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
     val entry = state.entry
-    val start = (entry.next ?: entry.chapters.firstOrNull { !it.read })?.let { entry.chapters.indexOf(it) }?.coerceAtLeast(0) ?: 0
+    // Its first chapters, when they're already at your level, fold away; a story that's all at your level shows whole.
+    val folded = entry.chapters.filter { it.atLevel }.takeIf { it.size < entry.chapters.size }.orEmpty()
+    val chapters = entry.chapters.drop(folded.size)
+    var foldOpen by rememberSaveable { mutableStateOf(false) }
+    val start = (entry.next ?: chapters.firstOrNull { !it.read })?.let { chapters.indexOf(it) }?.coerceAtLeast(0) ?: 0
     val list = rememberLazyListState(initialFirstVisibleItemIndex = start)
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
         item {
@@ -486,12 +581,39 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
                     }
                 }
                 HorizontalDivider(Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurface)
-                SectionLabel("Chapters · ${entry.readCount} of ${entry.chapters.size} read")
+                // A story all at your level has no count, so it doesn't look unread.
+                SectionLabel(if (entry.atLevel) "Chapters" else "Chapters · ${chapters.count { it.read }} of ${chapters.size} read")
+            }
+        }
+        if (folded.isNotEmpty()) {
+            item(key = "at-level") {
+                Row(
+                    Modifier.fillMaxWidth().clip(WashiShape).clickable { foldOpen = !foldOpen }.padding(horizontal = 8.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        SectionLabel("Already at your level · ${folded.size}")
+                        Text(startReason(PathStart(0, folded.size))!!, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Icon(
+                        if (foldOpen) WashiIcons.Up else WashiIcons.Down,
+                        contentDescription = if (foldOpen) "Hide" else "Show",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            }
+            if (foldOpen) {
+                items(folded, key = { it.story.id }) { chapter ->
+                    ChapterRow(chapter, next = false, why = false, romaji = state.romaji[chapter.chapter.story.id], onClick = { vm.openStory(chapter.story.id) })
+                }
             }
         }
         // Only the first locked chapter says why: the rest would mostly repeat it.
-        val firstLocked = entry.chapters.firstOrNull { !it.ready && !it.read }
-        items(entry.chapters, key = { it.story.id }) { chapter ->
+        val firstLocked = chapters.firstOrNull { !it.ready && !it.read }
+        items(chapters, key = { it.story.id }) { chapter ->
             ChapterRow(
                 chapter,
                 next = chapter === entry.next,
@@ -558,6 +680,8 @@ private fun ChapterRow(entry: ChapterEntry, next: Boolean, why: Boolean, romaji:
             }
             when {
                 entry.read -> Text("✓", color = MaterialTheme.washi.pine, fontWeight = FontWeight.Bold)
+                // Already at your level: nothing to call for, read or not.
+                entry.atLevel -> {}
                 locked -> Icon(WashiIcons.Lock, contentDescription = "Locked", modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 else -> {
                     val words = entry.gap.words.size
