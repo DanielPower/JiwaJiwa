@@ -287,6 +287,24 @@ class Dictionary(context: Context) {
         return ids.mapNotNull { rows[it] }
     }
 
+    /**
+     * Common words written in kana with [kana] in their spelling, as id and
+     * spelling: JLPT words first, then the rest, each by frequency. For an
+     * example word when the stories have none a learner can read, so a
+     * spelling another common word shares is left out: its frequency could
+     * be either's, and its meaning a rare one (こく, "to expel").
+     */
+    fun kanaWords(kana: String, limit: Int): List<Pair<Long, String>> =
+        db.rawQuery(
+            """
+            SELECT id, kana FROM word w
+            WHERE kana LIKE ? ESCAPE '\' AND (kanji IS NULL OR usually_kana = 1) AND length(kana) > 1 AND freq_rank <= ?
+                AND NOT EXISTS (SELECT 1 FROM form f JOIN word o ON o.id = f.word_id WHERE f.text = w.kana AND o.id != w.id AND o.freq_rank <= ?)
+            ORDER BY jlpt = 0, freq_rank, id LIMIT ?
+            """,
+            arrayOf("%" + escapeLike(kana) + "%", COMMON_RANK.toString(), COMMON_RANK.toString(), limit.toString()),
+        ).use { c -> buildList { while (c.moveToNext()) add(c.getLong(0) to c.getString(1)) } }
+
     fun partOfSpeechNames(): Map<String, String> =
         db.rawQuery("SELECT code, description FROM tag", null).use { c ->
             buildMap { while (c.moveToNext()) put(c.getString(0), c.getString(1)) }
@@ -312,5 +330,8 @@ class Dictionary(context: Context) {
         const val NAME = "dictionary.db"
 
         private val PARENTHESES = Regex("\\([^)]*\\)")
+
+        // Past this, an example word is too rare to help.
+        private const val COMMON_RANK = 20_000
     }
 }

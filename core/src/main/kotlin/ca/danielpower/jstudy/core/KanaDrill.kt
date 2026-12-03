@@ -141,6 +141,15 @@ data class KanaState(
      */
     fun nextLesson(): KanaLesson? = next()?.takeIf { set -> set.kana.all { stage(it) == KanaStage.NEW } }?.lesson
 
+    /**
+     * Whether [spelling] is all kana from [set] or kana practised already, so
+     * it can be a new set's example word: no kanji, and nothing not met yet.
+     */
+    fun canRead(spelling: String, set: Collection<String>): Boolean {
+        val parts = KanaCourse.segments(spelling)
+        return parts.isNotEmpty() && parts.all { it in set || (KanaCourse.unit(it) != null && stage(it) != KanaStage.NEW) }
+    }
+
     /** The line its intro opens with, for the set [text] is in. */
     fun introLine(text: String): String = KanaCourse.introLine(sets.first { text in it.kana })
 
