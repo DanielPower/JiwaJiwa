@@ -92,6 +92,13 @@ class VerticalTextTest {
     }
 
     @Test
+    fun `carries a word with its furigana down whole`() {
+        // 飛行機 is one run under one furigana: っ takes all of it to the next column, never 機 alone.
+        val runs = listOf("あ", "い", "う").map { VerticalRun(listOf(it)) } + VerticalRun(listOf("飛", "行", "機")) + VerticalRun(listOf("っ"))
+        assertEquals(listOf(VerticalSpot(0, 0), VerticalSpot(0, 1), VerticalSpot(0, 2), VerticalSpot(1, 0), VerticalSpot(1, 3)), VerticalText.place(runs, 5))
+    }
+
+    @Test
     fun `hangs a small kana below a column a bracketed word fills`() {
         // 『飛行機』 is one run with its furigana, so nothing can move down: っ hangs rather than start a column.
         val runs = listOf(VerticalRun(listOf("『")), VerticalRun(listOf("飛", "行", "機")), VerticalRun(listOf("』")), VerticalRun(listOf("っ")), VerticalRun(listOf("て")))
