@@ -38,6 +38,13 @@ class HeadwordTest {
     }
 
     @Test
+    fun `only a suru tail is read onto the noun's reading`() {
+        // 話す resolved to the noun 話 would otherwise read はなしす.
+        assertEquals("はなし", Headword.reading("話す", "話", "はなし"))
+        assertEquals(Headword("話す", "話"), Headword.of("話す", "話"))
+    }
+
+    @Test
     fun `spellings take each word's dictionary form, the first time it's used`() {
         val paragraphs = listOf(
             listOf(word("来た", "来る", 1), word("ついに", "ついに", 2), word("アレックス", "アレックス", null, WordKind.NAME)),

@@ -176,15 +176,16 @@ data class Headword(val title: String, val alsoWritten: String?) {
          */
         fun reading(title: String, display: String, kana: String): String = when {
             Kana.isKana(title) -> title
-            suruOf(title, display) -> kana + title.removePrefix(display)
+            suruOf(title, display) -> kana + "する"
             else -> kana
         }
 
-        /** Whether [title] is [display] with kana after it: 緊張する written for the dictionary's 緊張. */
-        private fun suruOf(title: String, display: String): Boolean {
-            val rest = title.removePrefix(display)
-            return rest != title && rest.isNotEmpty() && Kana.isKana(rest)
-        }
+        /**
+         * Whether [title] is [display] with する after it: 緊張する written for the dictionary's 緊張. Only
+         * する: another tail (話す for 話) is a different word, not the noun's verb.
+         */
+        private fun suruOf(title: String, display: String): Boolean =
+            display.isNotEmpty() && title == display + "する"
 
         /**
          * A tapped word's card heading. A conjugated word is headed as the page

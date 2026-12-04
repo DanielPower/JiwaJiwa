@@ -2700,9 +2700,10 @@ private fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, o
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
             val title = Headword.of(written, word.display).title
             Text(title, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = LocalContentColor.current.copy(alpha = faded))
-            if (!Kana.isKana(title)) Text(Headword.reading(title, word.display, word.kana), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded))
-            // The kana on screen: the story's own spelling when that's kana (あっち, not the dictionary's あちら).
-            val kana = if (Kana.isKana(title)) title else word.kana
+            // The kana on screen: the story's own spelling when that's kana (あっち, not the dictionary's あちら),
+            // and a する verb on its noun's entry read with the する (きんちょうする).
+            val kana = Headword.reading(title, word.display, word.kana)
+            if (!Kana.isKana(title)) Text(kana, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded))
             val romaji = Romaji.of(kana).takeIf { KanaCourse.unitsIn(kana).any { it.text in unclearKana } }
             if (romaji != null) Text(romaji, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded))
             if (knew != true) {
