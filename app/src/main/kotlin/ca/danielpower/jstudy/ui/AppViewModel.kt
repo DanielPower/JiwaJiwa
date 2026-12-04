@@ -553,11 +553,17 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         trail.clear()
         session = null
         undo = null
-        val home = Screen.Home(repo.dashboard(now()))
+        val home = Screen.Home(repo.onePath { repo.dashboard(now()).let { it.copy(branch = homeBranch(it)) } })
         // A chapter added behind you is pointed out once (#374): this Home shows it, the next won't.
         (home.dashboard.next as? NextUp.Read)?.chapter?.takeIf { it.added }?.let { repo.surfaceAdded(listOf(it.item)) }
         homeBuilt = home to HomeBuilt(home.dashboard.today, now(), repo.progressStamp())
         _screen.value = home
+    }
+
+    /** The newly opened branch [d]'s card names on its "or" line, recording that it has ([BranchMention]). */
+    private fun homeBranch(d: Dashboard): SeriesEntry? {
+        val card = branchCard(d) ?: return null
+        return repo.mentionBranch(openBranches(repo.storyPath(), repo.branchPoints(), repo.readerPlace()), card.series.id, d.today)
     }
 
     /** Whether [screen] is the Home last built, moments ago, today, with nothing written since. */
