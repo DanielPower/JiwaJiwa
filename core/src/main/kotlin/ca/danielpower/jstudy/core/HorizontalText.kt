@@ -62,9 +62,12 @@ object HorizontalText {
      * bracket, the words before the break move down too, as long as some of
      * the line stays behind and the next one still fits. A word wider than a
      * line gets a line of its own.
+     * When no word can move down, closing punctuation hangs up to [hang]
+     * past the end instead (as in print), so 「いらっしゃいませ！」 never
+     * leaves its 」 alone on the next line.
      * The first line starts [indent] in, and the rest [wrapIndent] in.
      */
-    fun lines(words: List<FlowWord>, maxWidth: Float, indent: Float = 0f, wrapIndent: Float = 0f): List<IntRange> {
+    fun lines(words: List<FlowWord>, maxWidth: Float, indent: Float = 0f, wrapIndent: Float = 0f, hang: Float = 0f): List<IntRange> {
         val starts = ArrayList<Int>()
         var x = 0f
         words.forEachIndexed { k, word ->
@@ -80,6 +83,10 @@ object HorizontalText {
                 // Carrying words down mustn't overflow the next line either.
                 fun carried() = (start until k).sumOf { words[it].width.toDouble() }.toFloat()
                 if (carried() + word.width + word.overhang > maxWidth - wrapIndent) start = k
+                if (start == k && Kinsoku.mayHang(word.text) && x + word.width <= width + hang) {
+                    x += word.width
+                    return@forEachIndexed
+                }
                 starts += start
                 x = carried()
             }

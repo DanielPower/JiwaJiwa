@@ -17,6 +17,10 @@ object Kinsoku {
         ".", ",", ")", ":", ";",
     )
 
+    /** Whether [text] is only closing punctuation, which may hang past the end of a line rather than start the next. Small kana and ー never hang. */
+    fun mayHang(text: String): Boolean =
+        text.isNotEmpty() && text.all { it.toString() in CLOSING && it !in '\u3040'..'\u30ff' }
+
     /** Never end a line. */
     internal val OPENING = setOf("「", "『", "（", "【", "〔", "(")
 
