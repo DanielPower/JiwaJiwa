@@ -23,7 +23,7 @@
     [["ハル|「洗った。次は？」", "\"Done. What's next?\""]],
     [["ハルの母|「次は、炊飯器の使い方。」", "\"Next, how to use the rice cooker.\""], ["ハルの母|「米を入れて、中の線まで水を入れて。」", "\"Put the rice in, and add water up to the line inside.\""]],
     [["米を入れた。", "I put the rice in."], ["水を入れた。", "I added the water."], ["線まで。", "Up to the line."]],
-    [["ハルの母|「前の、一番大きい所を押して。」", "\"Press the biggest button on the front.\""]],
+    [["ハルの母|「前の、一番大きい所を押して。」", "\"Press the biggest spot on the front.\""]],
     [["押した。", "I pressed it."], ["小さい音がした。", "There was a little click."]],
     [["ハルの母|「これで、炊ける。あとは、待つだけ。」", "\"That's it, it'll cook. Now you just wait.\""]],
     [["ハル|「…もう、いいの？」", "\"…That's it?\""], ["ハルの母|「いいの。簡単でしょ？」", "\"That's it. Easy, right?\""]],
@@ -46,9 +46,9 @@
     [["炊飯器の中を見た。", "I looked inside the rice cooker."]],
     [["白いご飯。", "White rice."], ["熱い。", "Hot."], ["本当に、私のご飯ができた。", "I really did make my own rice."]],
     [["ご飯に、卵と、塩。", "Rice, with an egg and some salt."], ["一人で、食べた。", "I ate it on my own."]],
-    [["おいしい。", "It was good."], ["母のご飯と、同じ…じゃない。", "Just like Mom's… not quite."], ["でも、おいしい。", "But it's good."]],
+    [["おいしい。", "It's good."], ["母のご飯と、同じ…じゃない。", "Just like Mom's… not quite."], ["でも、おいしい。", "But it's good."]],
     [["写真を撮って、母に送った。", "I took a photo and sent it to Mom."], ["『見て！炊けた！』", "\"Look! I made rice!\""]],
-    [["母から、すぐ来た。", "She wrote back right away."], ["『上手！次は、何の作り方？』", "\"Well done! What do you want to learn to make next?\""]],
+    [["母から、すぐメッセージが来た。", "She wrote back right away."], ["『上手！次は、何の作り方？』", "\"Well done! What do you want to learn to make next?\""]],
     [["食べた後で、炊飯器を洗った。", "After I ate, I washed the rice cooker."], ["明日も、使う。", "I'll use it again tomorrow."]],
     [["明日の朝も、炊こう。", "I'll make rice tomorrow morning, too."]]
   ]

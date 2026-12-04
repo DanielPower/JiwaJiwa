@@ -55,7 +55,7 @@ Haru's first shopping trip, with a list from Mom and not much money until payday
 
 After her first day at work, Haru wants rice but has never made it. She calls Mom, who talks her through how to wash it and how to use the rice cooker, and the rice cooker sings when it's done.
 
-- 234 words; 7 new of 7 allowed.
+- 235 words; 7 new of 7 allowed.
 - Teaches ～方 (`kata`).
 - New: 炊飯器 (すいはんき, not JLPT), 炊く (たく, N2), もしもし (N5), 簡単 (かんたん, N5), 洗う (あらう, N5), 押す (おす, N5), 切る (きる, N5).
 
