@@ -22,6 +22,9 @@ object StoryKana {
     /** The most kana a chapter introduces, hiragana and katakana together. */
     const val MAX_NEW = 4
 
+    /** How many chapters, in path order, a chapter's `kana` may list a kana before the text first uses it. */
+    const val MAX_AHEAD = 2
+
     /** What a learner reads before the stories. */
     val prologue: Set<String> get() = KanaCourse.sets.take(PROLOGUE_SETS).flatMap { it.kana }.toSet()
 

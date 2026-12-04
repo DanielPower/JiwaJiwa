@@ -191,7 +191,11 @@ earlier chapter lists it in `kana`: `"kana": ["ア", "レ", "ク", "ス"]`. That
 for the chapter preview, which shows a kana a chapter or two before the
 text needs it, in the word coming up (アレックス), so that a chapter whose
 text needs more than 4 new kana can spread them out. The check fails a
-chapter over 4, and a kana listed after its first use, or listed twice.
+chapter over 4, and a kana listed after its first use, more than 2
+chapters before it (`StoryKana.MAX_AHEAD`, counting the path in the order
+the app leads you through it, side stories included), or listed twice.
+List a kana as late as the 4 allow: practised days before its word, it's
+forgotten by then (#287).
 A mark (っ, ッ, ー) is practised in a word, and only in one whose other kana
 are in by then (`KanaSession.MARK_WORDS`): the check fails a chapter that
 introduces a mark none of its words can show yet.
