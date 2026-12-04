@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -638,8 +639,20 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
     val folded = entry.chapters.filter { it.atLevel }.takeIf { it.size < entry.chapters.size }.orEmpty()
     val chapters = entry.chapters.drop(folded.size)
     var foldOpen by rememberSaveable { mutableStateOf(false) }
-    val start = (entry.next ?: chapters.firstOrNull { !it.read })?.let { chapters.indexOf(it) }?.coerceAtLeast(0) ?: 0
-    val list = rememberLazyListState(initialFirstVisibleItemIndex = start)
+    val start = (entry.next ?: chapters.firstOrNull { !it.read })?.let { chapters.indexOf(it) }?.takeIf { it >= 0 }
+    val list = rememberLazyListState()
+    // Only as far down as it takes to show the next chapter, at the bottom: the header and the chapter
+    // just read stay above it while they fit. Once, so turning the phone keeps where you'd scrolled to.
+    var placed by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (placed) return@LaunchedEffect
+        placed = true
+        val target = chapterItem(start ?: return@LaunchedEffect, folded.size, foldOpen)
+        list.scrollToItem(target)
+        val info = list.layoutInfo
+        val row = info.visibleItemsInfo.firstOrNull { it.index == target } ?: return@LaunchedEffect
+        list.scrollBy(-(info.viewportEndOffset - info.afterContentPadding - row.offset - row.size).toFloat())
+    }
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 8.dp)) {
@@ -706,6 +719,10 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
         }
     }
 }
+
+/** The list item [chapter] (of those not folded away) is on, after the header and the fold's row and rows. */
+internal fun chapterItem(chapter: Int, folded: Int, foldOpen: Boolean) =
+    1 + (if (folded == 0) 0 else 1 + if (foldOpen) folded else 0) + chapter
 
 @Composable
 private fun CastChip(name: String, dashed: Boolean = false) {
