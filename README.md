@@ -15,6 +15,7 @@ APK and publishes it on the [Releases](../../releases) page.
 | `app/` | The Android app (Kotlin, Jetpack Compose) |
 | `core/` | Pure-Kotlin study logic: FSRS, the review session, mastery and furigana rules, and the story path (stories split into words at build time with Kuromoji, conjugation notes, grammar) |
 | `tools/dictionary/` | Builds `app/src/main/assets/databases/dictionary.db` from pinned sources |
+| `tools/android-image/` | The Docker image for building and running the app without a local Android SDK |
 | `tools/stories/` | The bundled stories and grammar topics, as they're written (see its AGENTS.md) |
 | `tools/fsrs/` | Generates the FSRS reference vectors the core tests replay |
 
@@ -35,6 +36,17 @@ Without the Android SDK, the core can be built and tested on its own:
 
 ```sh
 ./gradlew -PcoreOnly=true :core:test
+```
+
+### Docker image
+
+`tools/android-image/Dockerfile` has the JDK, the Android SDK and an emulator
+(AVD `test`, started as root with `--device /dev/kvm`). Rebuild it after
+changing `compileSdk` or the Android Gradle plugin, adding any new SDK package
+to its `sdkmanager` line:
+
+```sh
+docker build -t jwj-android:latest tools/android-image
 ```
 
 ## Dictionary
