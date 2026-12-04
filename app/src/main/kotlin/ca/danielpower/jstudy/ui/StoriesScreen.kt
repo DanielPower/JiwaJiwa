@@ -806,12 +806,12 @@ private fun ChapterRow(entry: ChapterEntry, next: Boolean, why: Boolean, romaji:
     }
 }
 
-/** Why a chapter is locked, in a few words. */
+/** What would open a chapter, in a few words: the lesson it waits on, else how few new words it opens at. */
 private fun lockReason(entry: ChapterEntry): String {
     val gap = entry.gap
     return when {
-        gap.grammar.isNotEmpty() -> "Needs grammar you haven't met yet"
-        else -> "${gap.words.size} new words"
+        gap.grammar.isNotEmpty() -> entry.missingTopics.firstOrNull()?.let { "Waits on the ${it.first.title} lesson" } ?: "Needs grammar you haven't met yet"
+        else -> "${gap.words.size} new words · opens at ${gap.allowance} or fewer"
     }
 }
 
