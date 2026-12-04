@@ -449,6 +449,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val lookedUpWords: MutableSet<Long> = ConcurrentHashMap.newKeySet()
     // The chapter end page a review was started from, for closing it.
     private var reviewFrom: Screen.StoryReader? = null
+    // Home or the Review tab, when the open chapter was started there: Back goes back to it, not to the story's list.
+    private var chapterFrom: Screen? = null
     // Kana practice: the sitting, whether word cards follow it, and the tab it was started from.
     private var kanaSession: KanaSession? = null
     /** "Can't listen now" was tapped this sitting: no more questions by sound until it ends. */
@@ -1172,7 +1174,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Back from a story screen: a grammar page to where it was opened, a chapter to its story's list, the rest to the stories. */
+    /**
+     * Back from a story screen: a grammar page to where it was opened, a chapter to Home or the Review tab when it
+     * was opened there, else to its story's list, the rest to the stories.
+     */
     private fun storyBack() = launchIo {
         val screen = _screen.value
         val grammarFrom = beforeGrammar
@@ -1189,6 +1194,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
             // A chapter opened from a word's page goes back to it.
             screen is Screen.StoryReader && trail.lastOrNull() is Screen.WordPage -> returnTo(trail.removeLastOrNull())
+            screen is Screen.StoryReader && chapterFrom is Screen.Home -> showHome()
+            screen is Screen.StoryReader && chapterFrom is Screen.ReviewTab -> showReviewTab()
             chapter != null && !chapter.series.single -> showSeries(chapter.series.id)
             else -> showStories()
         }
@@ -1202,7 +1209,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * chapter; its new words you learn by reading.
      * Past today's limit, a chapter that adds more asks first, unless [anyway].
      */
-    fun openStory(id: Long, anyway: Boolean = false) = launchIo { beginStory(id, anyway) }
+    fun openStory(id: Long, anyway: Boolean = false) = launchIo {
+        // From a chapter (its end page's Next), it keeps where the first was opened from.
+        when (val from = _screen.value) {
+            is Screen.StoryReader -> {}
+            is Screen.Home, is Screen.ReviewTab -> chapterFrom = from
+            else -> chapterFrom = null
+        }
+        beginStory(id, anyway)
+    }
 
     // Opening a chapter asks several things of the story path, so it's worked out once for them.
     private fun beginStory(id: Long, anyway: Boolean = false) = repo.onePath { startChapter(id, anyway) }
