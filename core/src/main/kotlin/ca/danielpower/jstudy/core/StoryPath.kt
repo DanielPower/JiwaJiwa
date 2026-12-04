@@ -143,6 +143,13 @@ data class GrammarTopic(
     val example: Pair<String, String>? get() = page.body.lineSequence().firstOrNull()?.let { it to page.translations.first() }
 }
 
+/**
+ * Where a story branches off another: [at] is that chapter's place among all the chapters in path order,
+ * and [read] whether you've read it. A branch opens by its words, not by that chapter, so [label] and
+ * [short] say "After …" only once you have, and "Set after …" before. [short] leaves out the chapter's title.
+ */
+data class BranchPoint(val at: Int, val read: Boolean, val label: String, val short: String)
+
 /** Every story and grammar topic that comes with the app. */
 data class StoryCatalog(
     val series: List<PathSeries>,
@@ -203,6 +210,24 @@ data class StoryCatalog(
         this.series.firstOrNull { it.id == id }?.let { return it.title }
         val (s, c) = chapters.firstOrNull { it.second.story.id == id } ?: return null
         return if (s.single) s.title else "${s.title} ${c.number} · ${c.story.title}"
+    }
+
+    /**
+     * Where [series] branches off, given the chapters you've [read] (by id): the chapter its first `after`
+     * names, or a whole story's last chapter, read once all of that story is. Null when it follows nothing.
+     */
+    fun branchPoint(series: PathSeries, read: Set<String>): BranchPoint? {
+        val id = series.after.firstOrNull() ?: return null
+        val from = branchesFrom(series) ?: return null
+        val all = chapters
+        val whole = this.series.firstOrNull { it.id == id }
+        val at = all.indexOfFirst { it.second.story.id == (whole?.chapters?.lastOrNull()?.story?.id ?: id) }
+        if (at < 0) return null
+        val (s, c) = all[at]
+        val done = whole?.chapters?.all { it.story.id in read } ?: (id in read)
+        val name = if (whole != null || s.single) s.title else "${s.title} ${c.number}"
+        return if (done) BranchPoint(at, true, "After $from", "After $name")
+        else BranchPoint(at, false, "Set after $from · not read yet", "Set after $name")
     }
 
     /**

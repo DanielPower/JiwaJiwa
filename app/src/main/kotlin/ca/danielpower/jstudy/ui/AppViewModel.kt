@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import ca.danielpower.jstudy.core.BranchPoint
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.FuriganaMode
@@ -265,6 +266,8 @@ sealed interface Screen {
         val next: ChapterEntry? = null,
         /** Where each side story, or a story that follows a chapter, branches off, by story id: "After Ramen night 3 · Which one?". */
         val branches: Map<String, String> = emptyMap(),
+        /** The same branch points in full, by story id, for ordering the ones branching off your path. */
+        val branchPoints: Map<String, BranchPoint> = emptyMap(),
         /** Asked for from the limit sheet: the chapters with nothing new lead, as they do past the limit (#311). */
         val nothingNewFirst: Boolean = false,
     ) : Screen
@@ -1172,6 +1175,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val lines = path.filter { it.shown }.map { it.next ?: it.chapters.first() } + nothingNew + listOfNotNull(next, aside?.let { it.next ?: it.chapters.first() })
         // A chapter added behind you is pointed out once (#374), on its story's card; not one folded away at your level, unless it leads.
         repo.surfaceAdded(path.filter { !it.atLevel || it.series.id == next?.series?.id }.mapNotNull { s -> s.next?.takeIf { it.added } })
+        val branchPoints = repo.branchPoints()
         _screen.value = Screen.Stories(
             path = path,
             aside = aside,
@@ -1180,7 +1184,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             place = repo.readerPlace(),
             romaji = repo.firstLineRomaji(lines),
             next = next,
-            branches = repo.branches(),
+            branches = repo.branches(branchPoints),
+            branchPoints = branchPoints,
             nothingNewFirst = nothingNewFirst,
         )
     }
