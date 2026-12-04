@@ -1,0 +1,23 @@
+{
+  "title": "Any questions?",
+  "plot": "Yamamoto-sensei sets English homework for tonight; only Mei asks a question, and at home Yuki is no help either.",
+  "paragraphs": [
+    [["英語の授業だ。", "English class."], ["タクミも、メイも一緒だ。", "Takumi and Mei are here too."]],
+    [["山本|「今日は、宿題があります。」", "\"There's homework today.\""]],
+    [["タクミ|「宿題か…。」", "\"Homework, huh…\""]],
+    [["山本|「質問はありますか？」", "\"Do you have any questions?\""]],
+    [["みんな、先生を見ている。", "Everyone just looks at the teacher."]],
+    [["メイ|「先生、質問があります。」", "\"Sensei, I have a question.\""], ["メイ|「宿題は、明日までですか？」", "\"Is the homework for tomorrow?\""]],
+    [["山本|「明日じゃありません。今夜までです。」", "\"Not tomorrow. It's due tonight.\""]],
+    [["タクミ|「今夜！？どうして！？」", "\"Tonight?! Why?!\""]],
+    [["山本|「明日も、英語の授業がありますから。」", "\"Because there's English class tomorrow too.\""]],
+    [["ソラ|「メイさんは、どうして質問するんですか？」", "\"Mei, why do you ask questions?\""]],
+    [["メイ|「わからないですから。」", "\"Because I don't understand.\""]],
+    [["僕も、わからない。", "I don't understand either."], ["でも、質問はしない。", "But I don't ask."]],
+    [["夜。", "Night."], ["部屋で、宿題を見た。", "In my room, I looked at the homework."]],
+    [["ユキ|「ソラ、宿題？」", "\"Sora, homework?\""], ["ソラ|「うん…英語の宿題。」", "\"Yeah… English homework.\""]],
+    [["ユキ|「英語？私も、あまりわからないよ。」", "\"English? I don't know much either.\""]],
+    [["ユキ|「アレックスに、電話する？」", "\"Want to call Alex?\""]],
+    [["ソラ|「…カナダは、今、朝？」", "\"…Is it morning in Canada now?\""]]
+  ]
+}
