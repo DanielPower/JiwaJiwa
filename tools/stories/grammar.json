@@ -97,15 +97,14 @@
     "parts": [
       ["うん、アレックスだよ！", "Yeah, I'm Alex!"],
       "よ is friendly emphasis: you're filling the listener in.",
-      ["大きいな。", "It's big, huh."],
-      "ね is な said to someone else, looking for agreement: いい部屋だね."
+      ["大きいな。", "It's big, huh."]
     ],
     "more": [
-      ["いい部屋だね。", "It's a nice room, huh."],
-      "ね assumes the listener sees it the same way.",
+      "ね is な said to someone else, looking for agreement. It assumes the listener sees it the same way.",
+      ["ここ、きれいだね。", "It's nice here, huh."],
       ["大きいでしょ？", "Big, right?"],
       "でしょ? expects a yes: you knew it, and you're checking they see it too. Said flat, でしょう is a polite guess, \"probably\".",
-      "よね checks something you're fairly sure of: ゴミが多いよね."
+      "よね checks something you're fairly sure of: 人が多いよね。"
     ]
   },
   {
