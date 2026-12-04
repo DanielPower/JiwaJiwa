@@ -296,18 +296,16 @@ class Reader(private val lexicon: Lexicon) {
     }
 
     /**
-     * A loanword newer than the tokenizer, which it sometimes splits into
-     * pieces it does know (スマホで、 as スマ・ホ・で, though スマホで見た
-     * comes whole): one token, as the tokenizer gives a word it doesn't know,
-     * when the dictionary has it. The で after it is then the particle, as
-     * the tokenizer reads it after any noun it knows (電話で、), not だ.
-     */
-    /**
      * A noun written in hiragana that the tokenizer breaks into pieces, because it only knows it in kanji:
      * 『としょかん』 comes out as と, しょ and かん. A run of hiragana pieces that spells a noun on the JLPT
      * lists, with a small ゃ, ゅ or ょ in it, is that noun. The small kana keeps it to words IPADIC splits
-     * oddly; ordinary runs of kana (でも, はい) are left as the tokenizer reads them.
+     * oddly; ordinary runs of kana (でも, はい) are left as the tokenizer reads them. The small kana must
+     * come from a piece that isn't a particle or an ending: じゃ in じゃない and the ょ of でしょう or
+     * ～ましょう are the commonest ones, and a run they make isn't a noun. Each join is kept in [joins].
      */
+    /** Every run of kana [kanaNouns] has made one word, with the pieces the tokenizer gave: としょかん to と・しょ・かん. */
+    val joins = sortedMapOf<String, String>()
+
     private fun kanaNouns(tokens: List<Morpheme>): List<Morpheme> {
         fun piece(t: Morpheme) = t.pos != "記号" && t.surface.isNotEmpty() && t.surface.all { it in 'ぁ'..'ゖ' || it == 'ー' }
         val out = ArrayList<Morpheme>(tokens.size)
@@ -317,7 +315,7 @@ class Reader(private val lexicon: Lexicon) {
             while (end < tokens.size && piece(tokens[end])) end++
             val stop = (end downTo i + 2).firstOrNull { stop ->
                 val text = tokens.subList(i, stop).joinToString("") { it.surface }
-                text.any { it in "ゃゅょ" } &&
+                tokens.subList(i, stop).any { it.pos != "助詞" && it.pos != "助動詞" && it.surface.any { c -> c in "ゃゅょ" } } &&
                     lexicon.find(text, text, WordClass.NOUN)?.let { it.reading == text && it.jlpt > 0 && WordClass.NOUN in it.classes } == true
             }
             if (stop == null) {
@@ -325,12 +323,20 @@ class Reader(private val lexicon: Lexicon) {
                 continue
             }
             val text = tokens.subList(i, stop).joinToString("") { it.surface }
+            joins[text] = tokens.subList(i, stop).joinToString("・") { it.surface }
             out += Morpheme(text, "名詞", "一般", "*", "*", "*", text, text)
             i = stop
         }
         return out
     }
 
+    /**
+     * A loanword newer than the tokenizer, which it sometimes splits into
+     * pieces it does know (スマホで、 as スマ・ホ・で, though スマホで見た
+     * comes whole): one token, as the tokenizer gives a word it doesn't know,
+     * when the dictionary has it. The で after it is then the particle, as
+     * the tokenizer reads it after any noun it knows (電話で、), not だ.
+     */
     private fun loanwords(tokens: List<Morpheme>, names: Set<String>): List<Morpheme> {
         fun piece(t: Morpheme) = t.pos == "名詞" && t.surface.all { it in 'ァ'..'ヺ' || it == 'ー' } && t.surface !in names
         val out = ArrayList<Morpheme>(tokens.size)

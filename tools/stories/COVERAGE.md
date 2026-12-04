@@ -6,6 +6,12 @@ What the stories cover so far, and what's left to bring in: pick a chapter's new
 
 The stories use 430 words, 349 of them among the 3,000 most common (Jiten's frequency list, from anime, drama, novels, manga and games).
 
+## Kana read as one word
+
+Runs of hiragana the tokenizer splits that the reader reads as one noun (see `Reader.kanaNouns`), with the pieces it split them into and the pages that use them. Check a new one here is the word the text means.
+
+None yet.
+
 ## Words left
 
 The most common words the stories don't use yet, most common first, with their first meaning and their JLPT level as a rough guide. The list ranks spellings, so a few are grammar the reader handles itself (だろう), or a rarer word written the same way as a common one (ところ as a yam).

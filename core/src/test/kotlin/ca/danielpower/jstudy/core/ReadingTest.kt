@@ -127,6 +127,15 @@ class ReadingTest {
     }
 
     @Test
+    fun aKanaNounIsJoinedOnlyByItsOwnSmallKana() {
+        // Pretend each run spells a noun, so only the guard on where the small kana comes from keeps them apart.
+        val nouns = mapOf("としょかん" to 80L, "そうじゃ" to 81L, "いきましょう" to 82L, "いきましょ" to 83L, "でしょう" to 84L, "あめでしょう" to 85L)
+        val reader = Reader { text, _ -> nouns[text]?.let { LexiconMatch(it, text, 5, setOf(WordClass.NOUN)) } }
+        for (text in listOf("『としょかん』です。", "そうじゃない。", "いきましょう。", "あめでしょう。")) reader.words(text)
+        assertEquals(mapOf("としょかん" to "と・しょ・かん"), reader.joins.toMap())
+    }
+
+    @Test
     fun aGreetingWithItsPoliteEndingIsOneWord() {
         val reader = Reader { text, _ -> mapOf("ありがとう" to 70L, "ありがとうございます" to 71L)[text]?.let { LexiconMatch(it, "ありがとうございます") } }
         assertEquals(listOf(71L), reader.words("ありがとうございます。").filter { it.kind == WordKind.WORD }.map { it.wordId })

@@ -79,6 +79,9 @@ class ReaderTrapsTest {
         Case("…カレー、食べたい。", "カレー", "カレー", "かれー", "カレー"),
         // A noun the tokenizer knows only in kanji, written in kana, is that noun, not と, しょ and かん.
         Case("『としょかん』です。", "としょかん", "としょかん", "としょかん", "としょかん"),
+        // A small kana from じゃ or ～ましょう doesn't make a run a noun: these stay as they were.
+        Case("そうじゃない。", "じゃない", "じゃ", "じゃない", null, "janai"),
+        Case("としょかんにいきましょう。", "いきましょう", "いく", "いきましょう", "いく", "mashou"),
     )
 
     @Test
