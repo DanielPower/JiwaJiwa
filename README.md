@@ -49,6 +49,28 @@ to its `sdkmanager` line:
 docker build -t jwj-android:latest tools/android-image
 ```
 
+Build as your own user, never root, so nothing in the checkout ends up owned
+by root. The shared `jwj-gradle` volume holds Gradle's cache. With the
+dictionary built (see above):
+
+```sh
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e GRADLE_USER_HOME=/gradle \
+  -v "$PWD":/work -v jwj-gradle:/gradle -w /work jwj-android:latest \
+  ./gradlew --no-daemon :app:assembleDebug
+```
+
+The emulator runs as root, so its container must not mount a workspace. Copy
+APKs in with `docker cp`, then install them with `adb`:
+
+```sh
+docker run -d --name jwj-emu-mine --device /dev/kvm jwj-android:latest \
+  sh -c 'emulator -avd test -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot & sleep infinity'
+docker exec jwj-emu-mine sh -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+docker cp app/build/outputs/apk/debug/app-debug.apk jwj-emu-mine:/tmp/app.apk
+docker exec jwj-emu-mine adb install -r /tmp/app.apk
+docker rm -f jwj-emu-mine   # when you're done
+```
+
 ## Dictionary
 
 ```sh
