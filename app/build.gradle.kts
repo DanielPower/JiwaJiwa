@@ -118,7 +118,37 @@ androidComponents {
     }
 }
 
+// Robolectric downloads its Android jar itself on each fresh machine, outside
+// Gradle's cache, so every CI run fetched it and a 429 from Maven Central
+// failed the tests (#358). Gradle fetches it instead and CI caches it like any
+// other dependency; Robolectric runs offline from the copy. The jar must match
+// the Robolectric version and the sdk in src/test/resources/robolectric.properties
+// (DefaultSdkProvider lists them); a mismatch fails every test with "Unable to
+// locate dependency".
+val robolectricVersion = "4.14.1"
+val robolectricAndroidAll = configurations.create("robolectricAndroidAll")
+
+val robolectricJars = tasks.register<Sync>("robolectricJars") {
+    from(robolectricAndroidAll)
+    into(layout.buildDirectory.dir("robolectric"))
+}
+
+class RobolectricOffline(
+    @get:InputFiles @get:PathSensitive(PathSensitivity.NAME_ONLY) val dir: FileCollection,
+) : CommandLineArgumentProvider {
+    override fun asArguments() = listOf(
+        "-Drobolectric.offline=true",
+        "-Drobolectric.dependency.dir=${dir.singleFile.absolutePath}",
+    )
+}
+
+tasks.withType<Test>().configureEach {
+    jvmArgumentProviders.add(RobolectricOffline(files(robolectricJars)))
+}
+
 dependencies {
+    robolectricAndroidAll("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
+
     implementation(project(":core"))
 
     val composeBom = platform("androidx.compose:compose-bom:2025.02.00")
@@ -135,6 +165,6 @@ dependencies {
 
     // Unit tests run on the JVM; Robolectric stands in for Android (SQLite, Context).
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("org.robolectric:robolectric:$robolectricVersion")
     testImplementation("androidx.test:core-ktx:1.6.1")
 }
