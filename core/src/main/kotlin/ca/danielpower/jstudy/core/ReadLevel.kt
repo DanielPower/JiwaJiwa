@@ -44,13 +44,22 @@ object ReadLevel {
     fun knowsGrammar(readLevel: Int, points: List<String>): Boolean =
         readLevel in 1..5 && points.isNotEmpty() && points.all { (grammarPoint(it)?.level ?: 0) >= readLevel }
 
+    /** The grammar points you've met, and the ids of the topics a level fill has covered ([grammarMet]). */
+    data class GrammarFill(val seen: Set<String>, val covered: Set<String>)
+
     /**
-     * The grammar points you've met ([seen]) with those of every topic in [topics] (each a topic's
-     * points) that [readLevel] knows added, as a fill counts them. Only ever adds: nothing seen is
-     * dropped, so a topic added to the stories later is met as setup would have met it (#362).
+     * Meet the grammar of [readLevel] as a fill does: each topic of [topics] (points by topic id) the
+     * level knows that isn't in [covered] has its points added to [seen], and every topic the level
+     * knows joins [covered]. A topic the stories add later is met once, as setup would have met it
+     * (#362), but one covered before stays as you left it, so it isn't met again after a reset, as a
+     * word the catch-up filled isn't (#318). With no record ([covered] null), every topic is new to it.
+     * Only ever adds: nothing seen is dropped.
      */
-    fun grammarMet(readLevel: Int, topics: List<List<String>>, seen: Set<String>): Set<String> =
-        seen + topics.filter { knowsGrammar(readLevel, it) }.flatten()
+    fun grammarMet(readLevel: Int, topics: Map<String, List<String>>, seen: Set<String>, covered: Set<String>?): GrammarFill {
+        val known = topics.filterValues { knowsGrammar(readLevel, it) }
+        val fresh = known.filterKeys { covered == null || it !in covered }
+        return GrammarFill(seen + fresh.values.flatten(), covered.orEmpty() + known.keys)
+    }
 
     /** The words a fill at [readLevel] covers, of [levels] (each word's JLPT level). */
     fun covered(readLevel: Int, levels: Map<Long, Int>): Set<Long> =

@@ -74,11 +74,20 @@ class ReadLevelTest {
 
     @Test
     fun `catching up meets the level's topics and keeps everything already met`() {
-        val topics = listOf(listOf("desu"), listOf("ta", "to-quote"), listOf("no-such-point"))
-        assertEquals(setOf("desu", "kara"), ReadLevel.grammarMet(5, topics, setOf("kara")))
-        assertEquals(setOf("desu", "ta", "to-quote"), ReadLevel.grammarMet(4, topics, emptySet()))
-        assertEquals(setOf("ta"), ReadLevel.grammarMet(ReadLevel.NONE, topics, setOf("ta")))
-        assertEquals(setOf("kosoado"), ReadLevel.grammarMet(5, listOf(listOf("kosoado")), emptySet()), "the topic of #362")
+        val topics = mapOf("desu" to listOf("desu"), "ta" to listOf("ta", "to-quote"), "odd" to listOf("no-such-point"))
+        assertEquals(ReadLevel.GrammarFill(setOf("desu", "kara"), setOf("desu")), ReadLevel.grammarMet(5, topics, setOf("kara"), null))
+        assertEquals(setOf("desu", "ta", "to-quote"), ReadLevel.grammarMet(4, topics, emptySet(), null).seen)
+        assertEquals(ReadLevel.GrammarFill(setOf("ta"), emptySet()), ReadLevel.grammarMet(ReadLevel.NONE, topics, setOf("ta"), null))
+        assertEquals(setOf("kosoado"), ReadLevel.grammarMet(5, mapOf("kosoado" to listOf("kosoado")), emptySet(), setOf("desu")).seen, "the topic of #362")
+    }
+
+    @Test
+    fun `a covered topic you later unmark stays unmarked, while a topic new to the stories is met`() {
+        val topics = mapOf("desu" to listOf("desu"), "kosoado" to listOf("kosoado"))
+        val fill = ReadLevel.grammarMet(5, topics, emptySet(), setOf("desu"))
+        assertEquals(ReadLevel.GrammarFill(setOf("kosoado"), setOf("desu", "kosoado")), fill)
+        // Reset: kosoado is removed from what you've met, and the next start leaves it so.
+        assertEquals(ReadLevel.GrammarFill(emptySet(), setOf("desu", "kosoado")), ReadLevel.grammarMet(5, topics, emptySet(), fill.covered))
     }
 
     @Test
