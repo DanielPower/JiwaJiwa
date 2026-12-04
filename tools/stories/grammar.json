@@ -900,11 +900,12 @@
       ["ラジオを聞きながら、米を洗った。", "I washed the rice while I listened to the radio."],
       "Take the verb as it is before ます (聞きます, 歌います) and add ～ながら. The verb at the end of the sentence is the main thing you're doing, and the ながら verb goes along with it.",
       ["私は、料理をしながら、ソウタと話した。", "I talked with Sota while I cooked."],
-      "Both things are done by the same person. For two people at once, say it another way: ソウタがゲームをしているとき、私は料理をした."
+      "Both things are done by the same person. For two people at once, use ～とき:",
+      ["ソウタがゲームをしているとき、私は料理をした。", "While Sota played his game, I cooked."]
     ],
     "forms": {"head": ["Verb", "While"], "rows": [["聞く", "聞きながら", "listen"], ["歌う", "歌いながら", "sing"], ["食べる", "食べながら", "eat"], ["する", "しながら", "do"]]},
     "more": [
-      "The ながら verb is the side activity: 歌いながら料理する is cooking, singing along; 料理しながら歌う is singing, cooking along."
+      "The ながら verb is the side activity. 歌いながら料理する: you're cooking, and you sing as you go. 料理しながら歌う: you're singing, and you cook as you go."
     ]
   }
 ]
