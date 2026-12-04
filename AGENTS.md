@@ -475,8 +475,12 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   only story words count. Past either, the Read
   tab leads with open chapters that have nothing new, tapping a chapter
   that adds more shows a sheet suggesting them first ("Read it anyway"
-  carries on), and a chapter's end offers one before the next chapter.
-  Nothing is ever locked by it.
+  carries on). A chapter's end still leads with the next chapter in
+  order, its label counting the new words past the limit ("Next: 10.
+  Title · 3 new words"), with reviews under it; past the review nudge,
+  reviews lead and Next goes under them (#282: offering a chapter with
+  nothing new there skipped ahead in the story). Nothing is ever locked
+  by it.
   Unlocked production cards in reviews fill what's left of the limit.
 - The path starts at the first chapter with something new to you: a word
   to learn, grammar not met or kana you didn't read at setup (core

@@ -264,8 +264,8 @@ data class StoryReading(
 
     /** Whether word [id] is one you've started (or set aside), rather than new to you. */
     fun isKnown(id: Long?): Boolean {
-        val s = id?.let { statuses[it] } ?: return false
-        return s.state != CardState.NEW || s.suspended
+        val s = id?.let { statuses[it] }
+        return StoryPath.started(s?.state, s?.suspended == true)
     }
 
     /** A word to learn that you haven't started: drawn in vermilion and underlined. A warm-up's words aren't to learn, so they're plain ink. */
@@ -876,8 +876,7 @@ class Repository private constructor(context: Context) {
 
     /** Words you've started, or suspended to leave alone, count as known while reading. */
     private fun known(statuses: Map<Long, WordStatus>): (Long) -> Boolean = { id ->
-        val s = statuses[id]
-        s != null && (s.state != CardState.NEW || s.suspended)
+        statuses[id].let { StoryPath.started(it?.state, it?.suspended == true) }
     }
 
     fun markStoryRead(id: Long, now: Long) = store.markStoryRead(id, now)
@@ -1190,7 +1189,7 @@ class Repository private constructor(context: Context) {
     /** How many words in a chapter you haven't learned yet, and its new grammar, or null off the path. */
     fun stepToLearn(story: SavedStory): StepToLearn? {
         val entry = chapterEntry(story) ?: return null
-        return StepToLearn(entry.gap.words.count { it.wordId != null }, entry.newTopic)
+        return StepToLearn(entry.gap.newWords, entry.newTopic)
     }
 
     /** Why [chapterId] is locked: what it's missing, and where to pick that up. */

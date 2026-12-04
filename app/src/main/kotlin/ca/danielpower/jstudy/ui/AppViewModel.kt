@@ -263,7 +263,7 @@ sealed interface Screen {
         val next: NextStep? = null,
         /** For a path story, once read: what reading it did for your words. */
         val impact: ReadImpact? = null,
-        /** For a path story, once read: today's pace, and something with nothing new to read next. */
+        /** For a path story, once read: today's pace, and something with nothing new to read when there's no [next]. */
         val pace: Pace? = null,
         val rest: NextStep? = null,
         /** For a grammar page opened before a chapter: that chapter, to read once it's done. */
@@ -1332,12 +1332,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val path = repo.storyPath()
         val here = path.firstOrNull { it.series.id == chapter.series.id }
         val after = here?.chapters?.let { c -> Suggest.after(c, c.indexOfFirst { it.story.id == chapter.story.id }, { it.ready }, { it.read }) }
+        // It's the next in order whatever the daily limit (#282); past it, the label says how many new words it adds.
+        val pace = repo.pace(now())
+        fun adds(c: ChapterEntry) = if (repo.isWarmUp(c.story)) 0 else c.gap.newWords
         val step = if (after != null) {
             fun name(c: ChapterEntry) = "${c.chapter.number}. ${c.chapter.story.title}"
-            NextStep(after.next.story.id, "Next: ${name(after.next)}", after.back?.let { NextStep(it.story.id, "Pick up at ${name(it)}") })
+            NextStep(after.next.story.id, pace.withNew("Next: ${name(after.next)}", adds(after.next)), after.back?.let { NextStep(it.story.id, "Pick up at ${name(it)}") })
         } else {
             val other = path.firstOrNull { it.series.id != chapter.series.id && it.next != null } ?: return@onePath null
-            NextStep(other.next!!.story.id, "Next story: ${other.series.title}")
+            NextStep(other.next!!.story.id, pace.withNew("Next story: ${other.series.title}", adds(other.next!!)))
         }
         // A story that branches off here, as a quiet second way on (#295); Next stays the main one.
         val branch = repo.branchesOpenedBy(chapter).firstOrNull { it.next!!.story.id != step.storyId }
@@ -1375,11 +1378,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             lookedUp = state.reading.paragraphs.flatten().mapNotNull { it.wordId }.distinct()
                 .filter { it in lookedUp && it !in started }.mapNotNull { words[it] },
         )
-        val rest = nothingNew(repo.storyPath()).firstOrNull { it.story.id != story.id }?.let {
+        val pace = repo.pace(at)
+        val next = state.chapter?.let(::nextStep)
+        // With no next chapter, something with nothing new to read.
+        val rest = if (next != null) null else nothingNew(repo.storyPath()).firstOrNull { it.story.id != story.id }?.let {
             val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
             NextStep(it.story.id, "Next: $name · nothing new")
         }
-        val pace = repo.pace(at)
         viewModelScope.launch {
             delay(summaryAt - now())
             launchIo {

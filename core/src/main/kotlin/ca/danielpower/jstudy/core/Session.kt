@@ -29,8 +29,14 @@ data class Pace(val newToday: Int, val limit: Int, val reviewsDue: Int, val revi
     val backlog get() = reviewNudge > 0 && reviewsDue >= reviewNudge
     val nudge get() = atLimit || backlog
 
+    /** On a chapter's end page, reviews lead over the next chapter only with a backlog, never for the new-word limit alone (#282). */
+    val reviewsLead get() = backlog
+
     /** Whether learning [adding] more new words now would take you past the limit. */
     fun over(adding: Int) = adding > 0 && newToday + adding > limit
+
+    /** A next chapter's label past the limit says what it adds, "Next: 10. Title · 3 new words"; within it, [label] as is. */
+    fun withNew(label: String, adding: Int) = if (over(adding)) "$label · $adding new word${if (adding == 1) "" else "s"}" else label
 }
 
 /**

@@ -2618,44 +2618,33 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
         HorizontalDivider(Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
         val nextStep = state.next
         val pace = state.pace
-        if (pace?.nudge == true) {
-            // At today's limit or behind on reviews: something with nothing new, or reviews, before the next chapter.
-            // The New list shows the meter when there is one.
-            pace.takeIf { it.atLimit && state.impact?.seen.isNullOrEmpty() }?.let { PaceMeter(it) }
-            val rest = state.rest
-            if (rest != null) {
-                PrimaryButton(onClick = { vm.openStory(rest.storyId) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                    Text(rest.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+        // The New list shows the meter when there is one.
+        pace?.takeIf { it.atLimit && state.impact?.seen.isNullOrEmpty() }?.let { PaceMeter(it) }
+        // Next is the next chapter in order, whatever the limit (#282): once read, its label counts the new words
+        // when they'd go past it, so it opens without asking. With no next chapter, something with nothing new.
+        // Reviews come under it at the limit, and lead it only with a backlog past the review nudge.
+        val go = nextStep ?: state.rest
+        val review = pace?.takeIf { it.nudge && it.reviewsDue > 0 }
+        val reviewFirst = review != null && (go == null || review.reviewsLead)
+        @Composable fun Review(main: Boolean) {
+            val label = "Review · ${review?.reviewsDue} due"
+            if (main) PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(label) }
+            else SecondaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth()) { Text(label) }
+        }
+        if (reviewFirst) Review(main = true)
+        if (go != null) {
+            val open = { vm.openStory(go.storyId, anyway = pace != null) }
+            if (reviewFirst) {
+                SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(go.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            } else {
+                PrimaryButton(onClick = open, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(go.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
-            if (pace.reviewsDue > 0) {
-                if (rest == null) {
-                    PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Review · ${pace.reviewsDue} due") }
-                } else {
-                    SecondaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth()) { Text("Review · ${pace.reviewsDue} due") }
-                }
-            }
-            if (nextStep != null && nextStep.storyId != rest?.storyId) {
-                TextButton(onClick = { vm.openStory(nextStep.storyId, anyway = true) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                    Text(
-                        // "Next: 5. Title" or "Next story: Title".
-                        nextStep.label.replaceFirst(Regex("^Next( story)?:"), "Next$1 anyway:"),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        } else if (nextStep != null) {
-            PrimaryButton(onClick = { vm.openStory(nextStep.storyId) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                Text(nextStep.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            // After a re-read, pick up at the first chapter you haven't read; and any new story this one opened.
-            for (link in listOfNotNull(nextStep.back, nextStep.branch)) {
-                TextButton(onClick = { vm.openStory(link.storyId) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                    Text(link.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+        }
+        if (review != null && !reviewFirst) Review(main = false)
+        // After a re-read, pick up at the first chapter you haven't read; and any new story this one opened.
+        for (link in listOfNotNull(nextStep?.back, nextStep?.branch)) {
+            TextButton(onClick = { vm.openStory(link.storyId) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                Text(link.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         TextButton(onClick = vm::readAgain, modifier = Modifier.align(Alignment.CenterHorizontally)) {

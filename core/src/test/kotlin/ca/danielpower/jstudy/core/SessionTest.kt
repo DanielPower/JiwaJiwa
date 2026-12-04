@@ -87,6 +87,23 @@ class SessionTest {
     }
 
     @Test
+    fun `past the limit a next chapter's label says how many new words it adds`() {
+        val pace = Pace(newToday = 20, limit = 20, reviewsDue = 0, reviewNudge = 50)
+        assertEquals("Next: 10. Manga · 3 new words", pace.withNew("Next: 10. Manga", 3))
+        assertEquals("Next: 10. Manga · 1 new word", pace.withNew("Next: 10. Manga", 1))
+        assertEquals("Next: 10. Manga", pace.withNew("Next: 10. Manga", 0), "nothing new needs no count")
+        assertEquals("Next: 10. Manga", pace.copy(newToday = 5).withNew("Next: 10. Manga", 3), "within the limit it's left alone")
+    }
+
+    @Test
+    fun `reviews lead the end page only with a backlog, not for the new-word limit alone`() {
+        val pace = Pace(newToday = 25, limit = 20, reviewsDue = 49, reviewNudge = 50)
+        assertFalse(pace.reviewsLead)
+        assertTrue(pace.copy(reviewsDue = 50).reviewsLead)
+        assertFalse(pace.copy(reviewsDue = 500, reviewNudge = 0).reviewsLead, "with the nudge off, Next always leads")
+    }
+
+    @Test
     fun `study more stacks within a day and the shift carries over`() {
         val today = clock.dayOf(at("2026-10-10T20:00"))
         val twice = StudyAhead().studyMore(today).studyMore(today)
