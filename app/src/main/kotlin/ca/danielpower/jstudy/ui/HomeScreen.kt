@@ -356,7 +356,11 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     "Nothing new to learn",
                     colors.onSurfaceVariant,
                     chapterName(e),
-                    "${newWords(newToday)} today · side story",
+                    // Never a word count under "Nothing new": side by side they read as this chapter's (#374).
+                    listOfNotNull(
+                        e.series.title.takeIf { !e.series.single },
+                        if (d.pace.atLimit) "you've met today's new words" else "the next chapter would go past today's limit",
+                    ).joinToString(" · ").replaceFirstChar { it.uppercase() },
                     open,
                     reviewAlt(next.orReview),
                     vm::startReview,
