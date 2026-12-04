@@ -1,12 +1,15 @@
 package ca.danielpower.jstudy.data
 
 import android.content.Context
+import android.content.res.AssetManager
 import android.database.sqlite.SQLiteDatabase
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.Kanji
 import ca.danielpower.jstudy.core.StorySenses
 import org.json.JSONArray
 import java.io.File
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /** One piece of a spelling: base text and the reading above it (null for kana). */
 data class FuriganaSegment(val base: String, val ruby: String?)
@@ -83,38 +86,15 @@ fun levelLabel(jlpt: Int) = if (jlpt in 1..5) "N$jlpt" else "Other"
  * It holds every JMdict entry. The JLPT words have a level and a place in
  * the study order; the rest (level 0) are there to look up while reading.
  */
-class Dictionary(context: Context) {
-    private val db: SQLiteDatabase
-
+class Dictionary internal constructor(
+    private val db: SQLiteDatabase,
     /** Changes whenever the app, and so possibly the dictionary, is updated. */
-    val version: Long = context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
-
-    init {
-        val target = context.getDatabasePath(NAME)
-        val installedAt = version
-        val prefs = context.getSharedPreferences("dictionary", Context.MODE_PRIVATE)
-        if (!target.exists() || prefs.getLong("copied_for", -1) != installedAt) {
-            copyFromAssets(context, target)
-            prefs.edit().putLong("copied_for", installedAt).apply()
-        }
-        db = SQLiteDatabase.openDatabase(target.path, null, SQLiteDatabase.OPEN_READONLY)
-    }
-
-    private fun copyFromAssets(context: Context, target: File) {
-        target.parentFile?.mkdirs()
-        val tmp = File(target.path + ".tmp")
-        context.assets.open("databases/$NAME").use { input ->
-            tmp.outputStream().use { input.copyTo(it) }
-        }
-        if (!tmp.renameTo(target)) {
-            target.delete()
-            check(tmp.renameTo(target)) { "could not install the dictionary" }
-        }
-    }
+    val version: Long,
+    private val assets: AssetManager,
+) {
+    constructor(context: Context) : this(install(context), installedAt(context), context.assets)
 
     fun word(id: Long): Word? = words(listOf(id))[id]
-
-    private val assets = context.assets
 
     /** The sense the stories teach for words whose first sense isn't it, by word id; empty if the build has none. */
     private val storySenses: Map<Long, Int> by lazy {
@@ -207,10 +187,14 @@ class Dictionary(context: Context) {
      * Words matching [query] with a rank for each, lower is better: an exact
      * spelling, then a spelling that starts with it, then one containing it,
      * then English meanings. Romaji is matched as hiragana and katakana too.
+     * A single letter matches English only as a whole word ("a little", "K"),
+     * since nearly every meaning contains it. It stops when its coroutine is
+     * cancelled, so a search the next keystroke replaced doesn't run on.
      */
-    fun search(query: String): Map<Long, Int> {
+    suspend fun search(query: String): Map<Long, Int> {
         val q = query.trim()
         if (q.isEmpty()) return emptyMap()
+        val context = currentCoroutineContext()
         val ranks = HashMap<Long, Int>()
         fun hit(id: Long, rank: Int) {
             ranks.merge(id, rank) { a, b -> minOf(a, b) }
@@ -221,6 +205,7 @@ class Dictionary(context: Context) {
                 arrayOf("%" + escapeLike(variant) + "%"),
             ).use { c ->
                 while (c.moveToNext()) {
+                    context.ensureActive()
                     val text = c.getString(1)
                     hit(c.getLong(0), if (text == variant) 0 else if (text.startsWith(variant)) 1 else 2)
                 }
@@ -228,19 +213,29 @@ class Dictionary(context: Context) {
         }
         if (q.any { it in 'a'..'z' || it in 'A'..'Z' }) {
             val english = american(q.lowercase())
+            val letter = english.length == 1 && english[0] in 'a'..'z'
             val word = Regex("(^|[^a-z])" + Regex.escape(english) + "($|[^a-z])")
-            db.rawQuery(
-                "SELECT word_id, ord, gloss FROM sense WHERE gloss LIKE ? ESCAPE '\\'",
-                arrayOf("%" + escapeLike(english) + "%"),
-            ).use { c ->
+            // For a letter, GLOB keeps only meanings with it standing alone, so
+            // SQLite skips most rows before they're copied out and parsed. The
+            // gloss column is a JSON array, so quotes bound the first and last
+            // meanings ("K", "vitamin K") and the pattern always has a neighbour.
+            val (sql, args) = if (letter) {
+                "SELECT word_id, ord, gloss FROM sense WHERE gloss LIKE ? AND gloss GLOB ?" to
+                    arrayOf("%$english%", "*[^a-zA-Z][$english${english.uppercase()}][^a-zA-Z]*")
+            } else {
+                "SELECT word_id, ord, gloss FROM sense WHERE gloss LIKE ? ESCAPE '\\'" to
+                    arrayOf("%" + escapeLike(english) + "%")
+            }
+            db.rawQuery(sql, args).use { c ->
                 while (c.moveToNext()) {
+                    context.ensureActive()
                     val first = c.getInt(1) == 0
                     for (gloss in strings(c.getString(2))) {
                         val g = gloss.lowercase().replace(PARENTHESES, "").trim()
                         val rank = when {
                             g == english || g == "to $english" -> if (first) 3 else 4
                             word.containsMatchIn(g) -> if (first) 5 else 6
-                            english in g -> 7
+                            !letter && english in g -> 7
                             else -> continue
                         }
                         hit(c.getLong(0), rank)
@@ -377,6 +372,33 @@ class Dictionary(context: Context) {
 
     companion object {
         const val NAME = "dictionary.db"
+
+        private fun installedAt(context: Context): Long =
+            context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
+
+        /** Copies the bundled database to app storage when the app is installed or updated, and opens it. */
+        private fun install(context: Context): SQLiteDatabase {
+            val target = context.getDatabasePath(NAME)
+            val installedAt = installedAt(context)
+            val prefs = context.getSharedPreferences("dictionary", Context.MODE_PRIVATE)
+            if (!target.exists() || prefs.getLong("copied_for", -1) != installedAt) {
+                copyFromAssets(context, target)
+                prefs.edit().putLong("copied_for", installedAt).apply()
+            }
+            return SQLiteDatabase.openDatabase(target.path, null, SQLiteDatabase.OPEN_READONLY)
+        }
+
+        private fun copyFromAssets(context: Context, target: File) {
+            target.parentFile?.mkdirs()
+            val tmp = File(target.path + ".tmp")
+            context.assets.open("databases/$NAME").use { input ->
+                tmp.outputStream().use { input.copyTo(it) }
+            }
+            if (!tmp.renameTo(target)) {
+                target.delete()
+                check(tmp.renameTo(target)) { "could not install the dictionary" }
+            }
+        }
 
         private val PARENTHESES = Regex("\\([^)]*\\)")
 
