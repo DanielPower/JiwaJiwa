@@ -281,9 +281,10 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 is ReadRow.Story -> Box(if (row.dimmed) Modifier.alpha(0.65f) else Modifier) {
-                    PathRow(row.entry, state.place, state.romaji, next = row.next, branch = row.branch, lead = row.lead, quiet = row.quiet) {
-                        vm.openPathStory(row.entry)
-                    }
+                    PathRow(
+                        row.entry, state.place, state.romaji, next = row.next, branch = row.branch, lead = row.lead, quiet = row.quiet,
+                        onLesson = vm::openStory,
+                    ) { vm.openPathStory(row.entry) }
                 }
                 is ReadRow.AtLevelFold -> FoldRow("Already at your level · ${row.count}", row.open) { atLevelOpen = !atLevelOpen }
                 is ReadRow.AtLevel -> AtLevelRow(row.entry, state.romaji) { vm.openPathStory(row.entry) }
@@ -396,7 +397,8 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, onClick: () -> Un
  * far as its page. [next] is the chapter it offers, its first open one
  * unless Home suggests another. A side story, or one that follows a chapter,
  * says where it [branch]es off; a branch that isn't a side story says
- * where to start and that it's an easy read when nothing open in it is new.
+ * where to start and that it's an easy read when nothing open in it is new,
+ * after the lesson that opens its first chapter when there is one ([onLesson]).
  * The [lead] one, Home's pick, has a heavier border, not a colour of its own.
  * A [quiet] one, for an optional story off the path, has no bar down the
  * side and says what's open in grey, so it never outranks the path's.
@@ -411,6 +413,7 @@ private fun PathRow(
     branch: String? = null,
     lead: Boolean = false,
     quiet: Boolean = false,
+    onLesson: (Long) -> Unit = {},
     onClick: () -> Unit,
 ) {
     val seal = MaterialTheme.colorScheme.primary
@@ -489,10 +492,22 @@ private fun PathRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                // Earlier chapters waiting only on a lesson you can take now: start there, not partway in (#439).
+                val lesson = remember(entry, easy, next) { if (easy != null) lessonStart(entry, next) else null }
+                if (lesson != null) {
+                    Text(
+                        lesson.first,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = seal,
+                        modifier = Modifier.clickable { onLesson(lesson.second.story.id) },
+                    )
+                }
                 Text(
                     when {
                         // Rereading is how furigana fade, so a finished story still invites it.
                         done -> "Read again"
+                        lesson != null -> "or $easy"
                         easy != null -> easy
                         next == null -> "More opens up as you learn"
                         // What's new in it, as a one-chapter story says, so stories can be compared (#295).
@@ -503,6 +518,7 @@ private fun PathRow(
                     fontWeight = FontWeight.Medium,
                     color = when {
                         done -> MaterialTheme.washi.pine
+                        lesson != null -> MaterialTheme.colorScheme.onSurfaceVariant
                         quiet || next == null || next.nothingNew -> MaterialTheme.colorScheme.onSurfaceVariant
                         else -> seal
                     },
@@ -521,6 +537,19 @@ internal fun easyRead(entry: SeriesEntry, next: ChapterEntry?): String? {
     if (entry.series.side || next?.nothingNew != true) return null
     if (entry.chapters.any { it.ready && !it.read && !it.atLevel && !it.nothingNew }) return null
     return if (entry.series.single) "Easy read · nothing new" else "Ch. ${next.chapter.number} · Easy read"
+}
+
+/**
+ * "Take the が lesson to start at Ch. 1", and the open chapter it's taught before, for a story that's an
+ * easy read from [next] (#439) whose unread chapters before it all wait only on lessons you can take now
+ * (#382); the first of them names its own. Null otherwise, as when one needs words you haven't met.
+ */
+internal fun lessonStart(entry: SeriesEntry, next: ChapterEntry?): Pair<String, ChapterEntry>? {
+    if (easyRead(entry, next) == null) return null
+    val before = entry.chapters.takeWhile { it !== next }.filter { !it.read && !it.atLevel }
+    val with = before.firstOrNull()?.opensWith ?: return null
+    if (before.any { it.opensWith == null }) return null
+    return "Take the ${lessonNames(before.first().missingTopics.map { it.first.title })} to start at Ch. ${before.first().chapter.number}" to with
 }
 
 /** The row of kana a warm-up teaches, before its lines: あ い う え お for the first. */
@@ -889,8 +918,13 @@ private fun lockReason(entry: ChapterEntry): String {
  * [topics] title, which come before the open chapter [where] (#382), quoted so a title like "Which way?" reads as one.
  */
 internal fun opensWithLine(topics: List<String>, where: String): String {
+    return "Opens after the ${lessonNames(topics)} in “$where”"
+}
+
+/** "から lesson", or "で and から lessons". */
+private fun lessonNames(topics: List<String>): String {
     val names = if (topics.size <= 1) topics.joinToString() else topics.dropLast(1).joinToString(", ") + " and " + topics.last()
-    return "Opens after the $names ${if (topics.size == 1) "lesson" else "lessons"} in “$where”"
+    return "$names ${if (topics.size == 1) "lesson" else "lessons"}"
 }
 
 /**
