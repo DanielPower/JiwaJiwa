@@ -117,6 +117,56 @@ object Kana {
         return listOfNotNull(q, hiragana, toKatakana(hiragana), said).distinct()
     }
 
+    /**
+     * For romaji typed without its long vowels ("tokyo", "ohayo", #373): [regex] finds a form with or
+     * without each one (と[うお]?きょ[うお]?), and [like] narrows the forms to look at when one could be
+     * inside the word (%と%きょ%); a long vowel at the end is already found by the plain spelling, which
+     * the form starts with. A long e typed え (sensee) finds い too. Null when no vowel could be long,
+     * or for a kana alone.
+     */
+    fun longVowels(query: String): LongVowels? {
+        val hiragana = romajiToHiragana(query.trim().lowercase())?.takeIf { it.length > 1 } ?: return null
+        val regex = StringBuilder()
+        val like = StringBuilder("%")
+        var inside = false
+        for ((i, c) in hiragana.withIndex()) {
+            // A long e typed as it's said, sensee, is written い: せんせい.
+            if (c == 'え' && i > 0 && longFor(hiragana[i - 1]) == "い") {
+                regex.append("[えい]")
+                like.append('_')
+                inside = true
+                continue
+            }
+            regex.append(c)
+            like.append(c)
+            val next = hiragana.getOrNull(i + 1)
+            // Not before ん or っ, nor where the long vowel is already typed (toukyou).
+            val long = longFor(c) ?: continue
+            if (next != null && (next in "んっ" || next in long || (long == "い" && next == 'え'))) continue
+            // The う in とう is the long vowel already, not a kana to lengthen.
+            if (i > 0 && c in longFor(hiragana[i - 1]).orEmpty()) continue
+            regex.append(if (long.length == 1) "$long?" else "[$long]?")
+            if (next != null) {
+                like.append('%')
+                inside = true
+            }
+        }
+        if (regex.toString() == hiragana) return null
+        return LongVowels(like.append('%').toString().takeIf { inside }, Regex(regex.toString()))
+    }
+
+    private fun longFor(c: Char) = LONG.entries.firstOrNull { c in it.key }?.value
+
+    /** What a kana's vowel is made long with, by the kana that end in that vowel: とう or とお, くう, けい. */
+    private val LONG = mapOf(
+        "おこそとのほもよろごぞどぼぽょ" to "うお",
+        "うくすつぬふむゆるぐずづぶぷゅ" to "う",
+        "えけせてねへめれげぜでべぺ" to "い",
+    )
+
     /** The particles written with one kana and said as another, by the kana they're said as. */
     private val PARTICLES = mapOf('わ' to 'は', 'え' to 'へ', 'お' to 'を')
 }
+
+/** See [Kana.longVowels]. */
+data class LongVowels(val like: String?, val regex: Regex)

@@ -2,6 +2,7 @@ package ca.danielpower.jstudy.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -56,5 +57,34 @@ class KanaTest {
         assertEquals(listOf("konbanha", "こんばんは", "コンバンハ"), Kana.searchVariants("konbanha"))
         assertEquals(listOf("wa", "わ", "ワ"), Kana.searchVariants("wa"))
         assertEquals(listOf("e", "え", "エ"), Kana.searchVariants("e"))
+    }
+
+    @Test
+    fun `romaji typed without its long vowels finds the words with them`() {
+        val tokyo = Kana.longVowels("tokyo")!!
+        assertEquals("%と%きょ%", tokyo.like)
+        for (form in listOf("とうきょう", "ときょう", "とおきょ", "とうきょうと")) assertTrue(tokyo.regex.containsMatchIn(form), form)
+        assertTrue(tokyo.regex.matches("とうきょう"))
+        assertFalse(tokyo.regex.containsMatchIn("とけいきょ"))
+        assertEquals("%お%はよ%", Kana.longVowels("ohayo")!!.like)
+        assertTrue(Kana.longVowels("ohayo")!!.regex.matches("おはよう"))
+        assertTrue(Kana.longVowels("sense")!!.regex.matches("せんせい"))
+        assertNull(Kana.longVowels("sensei"))
+        assertTrue(Kana.longVowels("sensee")!!.regex.matches("せんせい"))
+        assertEquals("%せんせ_%", Kana.longVowels("sensee")!!.like)
+        // A long vowel at the end needs no pattern of its own: ありがとう starts with ありがと.
+        assertNull(Kana.longVowels("arigato")!!.like)
+        assertTrue(Kana.longVowels("arigato")!!.regex.matches("ありがとう"))
+    }
+
+    @Test
+    fun `long vowels are only tried where one could be`() {
+        // Already typed long, before ん, or no vowel that could be long.
+        assertNull(Kana.longVowels("toukyou"))
+        assertNull(Kana.longVowels("hon"))
+        assertNull(Kana.longVowels("kana"))
+        // A kana alone stays as it is, and English isn't romaji.
+        assertNull(Kana.longVowels("to"))
+        assertNull(Kana.longVowels("to eat"))
     }
 }
