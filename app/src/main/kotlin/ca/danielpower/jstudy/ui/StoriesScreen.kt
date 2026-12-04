@@ -71,6 +71,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -89,6 +90,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -1399,6 +1401,7 @@ private fun LessonPage(
                     size = textSize.sp,
                     rubySize = rubySize,
                     family = family,
+                    overhang = true,
                 )
             }
         }
@@ -1776,6 +1779,8 @@ private fun StoryWord(
     family: FontFamily,
     /** Its characters that are the grammar the chapter teaches, drawn and underlined in indigo. */
     newGrammar: IntRange? = null,
+    /** Whether a reading wider than its kanji may run on over the kana after it, as in a lesson's smaller prose. */
+    overhang: Boolean = false,
 ) {
     val unknown = reading.isUnknown(word)
     val indigo = MaterialTheme.colorScheme.secondary
@@ -1797,7 +1802,8 @@ private fun StoryWord(
     Box(modifier) {
         Row(verticalAlignment = Alignment.Bottom) {
             var at = 0
-            for (piece in reading.pieces(word, next)) {
+            val pieces = reading.pieces(word, next)
+            for ((n, piece) in pieces.withIndex()) {
                 val start = at
                 at += piece.base.length
                 // The new grammar is the word's ending, never inside a kanji, so a piece's furigana follows where it starts.
@@ -1808,7 +1814,9 @@ private fun StoryWord(
                         if (start + k in newGrammar) withStyle(SpanStyle(color = indigo, textDecoration = TextDecoration.Underline)) { append(c) } else append(c)
                     }
                 }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                // Only over plain kana: never over another kanji's reading, or romaji.
+                val runsOn = overhang && !piece.romaji && pieces.getOrNull(n + 1)?.ruby == null && n + 1 < pieces.size
+                RubyOver(runsOn) {
                     Text(
                         text = piece.ruby ?: " ",
                         fontSize = rubySize,
@@ -1831,6 +1839,26 @@ private fun StoryWord(
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * A reading (the first child) over its text (the second), each centred. With
+ * [runsOn], a reading wider than its text starts at the text's left edge and
+ * runs on over what follows, instead of spreading the text apart.
+ */
+@Composable
+private fun RubyOver(runsOn: Boolean, content: @Composable () -> Unit) {
+    Layout(content) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity)
+        val ruby = measurables[0].measure(loose)
+        val base = measurables[1].measure(loose)
+        val wide = runsOn && ruby.width > base.width
+        val width = if (runsOn) base.width else maxOf(ruby.width, base.width)
+        layout(width, ruby.height + base.height) {
+            ruby.placeRelative(if (wide) 0 else (width - ruby.width) / 2, 0)
+            base.placeRelative((width - base.width) / 2, ruby.height)
         }
     }
 }
