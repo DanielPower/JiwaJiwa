@@ -396,7 +396,7 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, onClick: () -> Un
  * far as its page. [next] is the chapter it offers, its first open one
  * unless Home suggests another. A side story, or one that follows a chapter,
  * says where it [branch]es off; a branch that isn't a side story says
- * "Easy read · nothing new" when nothing open in it is new.
+ * where to start and that it's an easy read when nothing open in it is new.
  * The [lead] one, Home's pick, has a heavier border, not a colour of its own.
  * A [quiet] one, for an optional story off the path, has no bar down the
  * side and says what's open in grey, so it never outranks the path's.
@@ -452,10 +452,13 @@ private fun PathRow(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                // A branch whose open chapters have nothing to learn says so plainly, as a break to pick (#399),
+                // and alone, so it's one line saying where to start (#425).
+                val easy = remember(entry, branch, next) { if (branch != null && !done) easyRead(entry, next) else null }
                 val folded = entry.atLevelCount
                 // Earlier chapters still locked when a later one is open, so "Chapter 3 ready" doesn't leave you wondering about 1 and 2.
                 val waiting = next?.let { n -> entry.chapters.takeWhile { it !== n }.filter { !it.read && !it.atLevel && !it.ready } }.orEmpty()
-                if (!single && !done) {
+                if (!single && !done && easy == null) {
                     Text(
                         // Chapters already at your level aren't counted as unread: say why they're passed instead.
                         when {
@@ -481,16 +484,11 @@ private fun PathRow(
                         modifier = Modifier.weight(1f, fill = false),
                     )
                 }
-                // A branch whose open chapters have nothing to learn says so plainly, as a break to pick (#399).
-                val easy = remember(entry, branch, next) {
-                    branch != null && !entry.series.side && !done && next?.nothingNew == true &&
-                        entry.chapters.none { it.ready && !it.read && !it.atLevel && !it.nothingNew }
-                }
                 Text(
                     when {
                         // Rereading is how furigana fade, so a finished story still invites it.
                         done -> "Read again"
-                        easy -> "Easy read · nothing new"
+                        easy != null -> easy
                         next == null -> "More opens up as you learn"
                         // What's new in it, as a one-chapter story says, so stories can be compared (#295).
                         !single -> "Ch. ${next.chapter.number} · ${newLabel(next)}"
@@ -507,6 +505,17 @@ private fun PathRow(
             }
         }
     }
+}
+
+/**
+ * "Ch. 4 · Easy read" for a story, not a side story, whose open chapters
+ * have nothing new, starting at [next]; "Easy read · nothing new" with one
+ * chapter. Null when something open in it is new.
+ */
+internal fun easyRead(entry: SeriesEntry, next: ChapterEntry?): String? {
+    if (entry.series.side || next?.nothingNew != true) return null
+    if (entry.chapters.any { it.ready && !it.read && !it.atLevel && !it.nothingNew }) return null
+    return if (entry.series.single) "Easy read · nothing new" else "Ch. ${next.chapter.number} · Easy read"
 }
 
 /** The row of kana a warm-up teaches, before its lines: あ い う え お for the first. */
