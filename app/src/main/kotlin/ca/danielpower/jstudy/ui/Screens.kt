@@ -6,7 +6,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -46,12 +48,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -401,77 +407,89 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
             )
         }
 
-        val cardShape = MaterialTheme.shapes.large
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp)
-                .clip(cardShape)
-                .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, cardShape)
-                .clickable(interactionSource = noRipple, indication = null) {
-                    if (!revealed) vm.reveal()
-                },
-        ) {
-            CardTopper(if (production) "English → Japanese" else "Japanese → English", production)
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (revealed && !speakerBeside) SayButton(onClick = say)
-                    Spacer(Modifier.weight(1f))
-                    LevelSeal(levelLabel(word.jlpt), tilted = true)
+        // The grade buttons go beside the card on a phone on its side, so the card keeps the height for the word (#461).
+        val config = LocalConfiguration.current
+        val buttonsBeside = config.screenWidthDp > config.screenHeightDp && config.screenHeightDp < 480
+        val buttons: @Composable (Modifier, Modifier) -> Unit = { each, showAnswer ->
+            // At least 72dp, taller when the phone's text size needs it, so "Wrong" and "Right" always show (#378).
+            if (state.revealed) {
+                GradeButton(right = false, onClick = { vm.answer(false) }, modifier = each) {
+                    GradeLabel("×", "Wrong")
                 }
+                GradeButton(right = true, onClick = { vm.answer(true) }, modifier = each) {
+                    GradeLabel("○", "Right")
+                }
+            } else {
+                SecondaryButton(onClick = vm::reveal, modifier = showAnswer) {
+                    Text("Show answer", fontSize = 18.sp, textAlign = TextAlign.Center)
+                }
+            }
+        }
 
-                if (production) {
-                    Box(Modifier.fillMaxWidth().heightIn(min = 160.dp), contentAlignment = Alignment.Center) {
-                        CardMeaning(word, large = true)
+        val cardShape = MaterialTheme.shapes.large
+        Row(Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .padding(start = 20.dp, end = if (buttonsBeside) 0.dp else 20.dp, top = 12.dp, bottom = if (buttonsBeside) 20.dp else 12.dp)
+                    .clip(cardShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, cardShape)
+                    .clickable(interactionSource = noRipple, indication = null) {
+                        if (!revealed) vm.reveal()
+                    },
+            ) {
+                CardTopper(if (production) "English → Japanese" else "Japanese → English", production)
+                // The side you're asked about: the word, or for English → Japanese its meaning.
+                val question: @Composable (Dp) -> Unit = { minHeight ->
+                    if (production) {
+                        Box(Modifier.fillMaxWidth().heightIn(min = minHeight), contentAlignment = Alignment.Center) {
+                            CardMeaning(word, large = true)
+                        }
+                    } else {
+                        Column(
+                            Modifier.fillMaxWidth().heightIn(min = minHeight),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Row(verticalAlignment = Alignment.Bottom) {
+                                // The same room on the left as the speaker takes on the right, so the word stays where the front had it.
+                                if (speakerBeside) Spacer(Modifier.width(SpeakerRoom))
+                                Box(
+                                    modifier = Modifier.clickable(
+                                        interactionSource = noRipple,
+                                        indication = null,
+                                        enabled = face.showsKanji && state.current.furigana != FuriganaMode.OFF,
+                                    ) { vm.toggleFurigana() },
+                                ) {
+                                    WordFace(face, showFurigana = revealed || state.furiganaVisible)
+                                }
+                                if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), onClick = say)
+                            }
+                            CardRomaji(state.current, revealed)
+                            if (!revealed && face.showsKanji && state.current.furigana == FuriganaMode.HIDDEN) {
+                                Text(
+                                    "Tap the word for its reading",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(top = 8.dp),
+                                )
+                            }
+                        }
                     }
-                    if (state.revealed) {
-                        HorizontalDivider(Modifier.padding(vertical = 20.dp), color = MaterialTheme.colorScheme.onSurface)
+                }
+                val answer: @Composable ColumnScope.() -> Unit = {
+                    if (production) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Bottom) {
                             if (speakerBeside) Spacer(Modifier.width(SpeakerRoom))
                             WordFace(face, showFurigana = true)
                             if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), onClick = say)
                         }
                         CardRomaji(state.current, revealed = true)
-                    }
-                } else {
-                    Column(
-                        Modifier.fillMaxWidth().heightIn(min = 200.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        Row(verticalAlignment = Alignment.Bottom) {
-                            // The same room on the left as the speaker takes on the right, so the word stays where the front had it.
-                            if (speakerBeside) Spacer(Modifier.width(SpeakerRoom))
-                            Box(
-                                modifier = Modifier.clickable(
-                                    interactionSource = noRipple,
-                                    indication = null,
-                                    enabled = face.showsKanji && state.current.furigana != FuriganaMode.OFF,
-                                ) { vm.toggleFurigana() },
-                            ) {
-                                WordFace(face, showFurigana = revealed || state.furiganaVisible)
-                            }
-                            if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), onClick = say)
-                        }
-                        CardRomaji(state.current, revealed)
-                        if (!revealed && face.showsKanji && state.current.furigana == FuriganaMode.HIDDEN) {
-                            Text(
-                                "Tap the word for its reading",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(top = 8.dp),
-                            )
-                        }
-                    }
-                    if (revealed) {
-                        HorizontalDivider(Modifier.padding(vertical = 20.dp), color = MaterialTheme.colorScheme.onSurface)
+                    } else {
                         CardMeaning(word, large = false)
                     }
-                }
-
-                if (state.revealed) {
                     // Mastery 0 says nothing yet; the bar shows once the word has some.
                     if (state.current.mastery > 0) Row(
                         modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
@@ -487,29 +505,76 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
                         Text("Full entry →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
                     }
                 }
+                val rule = MaterialTheme.colorScheme.onSurface
+
+                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                    val tall = maxHeight
+                    if (maxWidth > maxHeight * 2) {
+                        // A phone on its side leaves too little height for the answer under the word, so it goes beside it (#461).
+                        Row(
+                            Modifier.verticalScroll(rememberScrollState()).heightIn(min = tall).padding(horizontal = 24.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(Modifier.weight(1f)) { question(0.dp) }
+                            Column(
+                                Modifier
+                                    .weight(1f)
+                                    .padding(start = 24.dp)
+                                    .drawBehind { if (revealed) drawLine(rule, Offset.Zero, Offset(0f, size.height), 1.dp.toPx()) }
+                                    .padding(start = 24.dp),
+                            ) {
+                                if (revealed) answer()
+                            }
+                            Column(Modifier.align(Alignment.Top).padding(start = 12.dp), horizontalAlignment = Alignment.End) {
+                                LevelSeal(levelLabel(word.jlpt), tilted = true)
+                                if (revealed && !speakerBeside) SayButton(Modifier.padding(top = 8.dp), onClick = say)
+                            }
+                        }
+                    } else {
+                        Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (revealed && !speakerBeside) SayButton(onClick = say)
+                                Spacer(Modifier.weight(1f))
+                                LevelSeal(levelLabel(word.jlpt), tilted = true)
+                            }
+                            question(if (production) 160.dp else 200.dp)
+                            if (revealed) {
+                                HorizontalDivider(Modifier.padding(vertical = 20.dp), color = rule)
+                                answer()
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (buttonsBeside) {
+                Column(
+                    Modifier.width(168.dp).fillMaxHeight().padding(start = 12.dp, end = 20.dp, top = 12.dp, bottom = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
+                ) {
+                    // Show answer fills the column, so the tap that flips the card isn't over Right.
+                    buttons(Modifier.fillMaxWidth().heightIn(min = 72.dp), Modifier.fillMaxWidth().weight(1f))
+                }
             }
         }
 
-        Row(
+        if (!buttonsBeside) Row(
             modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // At least 72dp, taller when the phone's text size needs it, so "Wrong" and "Right" always show (#378).
-            if (state.revealed) {
-                GradeButton(right = false, onClick = { vm.answer(false) }, modifier = Modifier.weight(1f).heightIn(min = 72.dp)) {
-                    GradeLabel("×", "Wrong")
-                }
-                GradeButton(right = true, onClick = { vm.answer(true) }, modifier = Modifier.weight(1f).heightIn(min = 72.dp)) {
-                    GradeLabel("○", "Right")
-                }
-            } else {
-                SecondaryButton(onClick = vm::reveal, modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
-                    Text("Show answer", fontSize = 18.sp)
-                }
-            }
+            buttons(Modifier.weight(1f).heightIn(min = 72.dp), Modifier.weight(1f).heightIn(min = 72.dp))
         }
     }
 }
+
+/**
+ * Whether a grade tap at [at] counts, on a card whose answer showed at [revealedAt]: not before the
+ * answer shows, nor within FLIP_GAP of it, since Show answer sits where Right comes up and a double
+ * tap would otherwise grade the card without a decision.
+ */
+internal fun gradeTapCounts(revealedAt: Long?, at: Long): Boolean = revealedAt != null && at - revealedAt >= FLIP_GAP
+
+private const val FLIP_GAP = 300L
 
 /** The word's reading in romaji, for kana you're still learning: on the answer, and on the front for kana not practised yet. */
 @Composable
