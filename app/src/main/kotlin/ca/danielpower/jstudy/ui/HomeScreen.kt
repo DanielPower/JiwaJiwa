@@ -349,7 +349,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     colors.primary,
                     chapterName(e),
                     (if (e.continues > 0) "${e.series.title} continues" else "Just added to ${e.series.title}") +
-                        if (c.teachesGrammar) ", with a grammar lesson" else "",
+                        if (c.teachesGrammar) ", with a grammar lesson" else if (e.nothingNew) " · easy read" else "",
                     open,
                     reviewAlt(next.orReview),
                     vm::startReview,

@@ -294,7 +294,8 @@ Other features (all shipped):
   So do chapters added after a story's last one once you'd read it (Sora's
   First Term grew from one chapter to eight): its first open one leads once
   as "New chapters · Sora's First Term continues", and all of them are
-  recorded then (`AddedChapters.appended`). Chapters added to the end of a
+  recorded then (`AddedChapters.appended`); with every word known, even
+  at your level, it's "… continues · easy read" (#430). Chapters added to the end of a
   story you hadn't finished come in order and are never called new.
   A side story's chapter listed inside another story never counts, as
   it's often skipped. Past today's
