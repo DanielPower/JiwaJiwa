@@ -449,10 +449,28 @@ class ProgressStoreTest {
             store.insertLog(it, log(id, day = 11, correct = true).copy(masteryBefore = 20, masteryAfter = 45))
         }
         assertEquals(listOf(20, 45), store.masteryChanges().map { it.after })
-        val plan = store.readableDatabase.rawQuery("EXPLAIN QUERY PLAN ${ProgressStore.MASTERY_CHANGES}", arrayOf("0")).use { c ->
+        val plan = store.readableDatabase.rawQuery("EXPLAIN QUERY PLAN ${ProgressStore.MASTERY_CHANGES}", arrayOf("0", "0", "10")).use { c ->
             buildList { while (c.moveToNext()) add(c.getString(c.getColumnIndexOrThrow("detail"))) }
         }
         assertFalse("sorting the whole log made Home slow (#314): $plan", plan.any { "TEMP B-TREE" in it })
+    }
+
+    @Test
+    fun homesWordHistoryReadsTheLogInPagesWithEveryRowOnceInOrder() {
+        // Paged so a long log isn't read again for every cursor window (#478).
+        val recognition = store.transaction { store.insertNewCard(it, wordId = 7, direction = Direction.RECOGNITION, sortKey = 1) }
+        val production = store.transaction { store.insertNewCard(it, wordId = 7, direction = Direction.PRODUCTION, sortKey = 2) }
+        val other = store.transaction { store.insertNewCard(it, wordId = 8, direction = Direction.RECOGNITION, sortKey = 3) }
+        store.transaction {
+            for (i in 0 until 10) {
+                store.insertLog(it, log(if (i % 2 == 0) recognition else other, day = 10L + i, correct = true).copy(masteryBefore = i, masteryAfter = i + 1))
+                store.insertLog(it, log(production, day = 10L + i, correct = true))
+            }
+        }
+        val whole = store.masteryChanges(pageSize = 1000)
+        assertEquals((1..10).toList(), whole.map { it.after })
+        assertEquals(List(10) { if (it % 2 == 0) 7L else 8L }, whole.map { it.wordId })
+        for (size in listOf(1, 3, 5, 9, 10, 11)) assertEquals("pages of $size", whole, store.masteryChanges(pageSize = size))
     }
 
     @Test
