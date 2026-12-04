@@ -47,6 +47,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -500,7 +501,8 @@ private fun PathRow(
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
                         color = seal,
-                        modifier = Modifier.clickable { onLesson(lesson.second.story.id) },
+                        // A full touch target: a near miss would open the easy read instead.
+                        modifier = Modifier.minimumInteractiveComponentSize().clickable { onLesson(lesson.second.story.id) },
                     )
                 }
                 Text(
@@ -540,16 +542,18 @@ internal fun easyRead(entry: SeriesEntry, next: ChapterEntry?): String? {
 }
 
 /**
- * "Take the が lesson to start at Ch. 1", and the open chapter it's taught before, for a story that's an
- * easy read from [next] (#439) whose unread chapters before it all wait only on lessons you can take now
- * (#382); the first of them names its own. Null otherwise, as when one needs words you haven't met.
+ * "Take the が lesson in “Through the wall” to start at Ch. 1", and the open chapter it's taught before
+ * (named, as tapping it goes there), for a story that's an easy read from [next] (#439) whose unread
+ * chapters before it all wait only on lessons you can take now (#382); the first of them names its own.
+ * Null otherwise, as when one needs words you haven't met.
  */
 internal fun lessonStart(entry: SeriesEntry, next: ChapterEntry?): Pair<String, ChapterEntry>? {
     if (easyRead(entry, next) == null) return null
     val before = entry.chapters.takeWhile { it !== next }.filter { !it.read && !it.atLevel }
     val with = before.firstOrNull()?.opensWith ?: return null
     if (before.any { it.opensWith == null }) return null
-    return "Take the ${lessonNames(before.first().missingTopics.map { it.first.title })} to start at Ch. ${before.first().chapter.number}" to with
+    val lessons = lessonNames(before.first().missingTopics.map { it.first.title })
+    return "Take the $lessons in “${with.chapter.story.title}” to start at Ch. ${before.first().chapter.number}" to with
 }
 
 /** The row of kana a warm-up teaches, before its lines: あ い う え お for the first. */

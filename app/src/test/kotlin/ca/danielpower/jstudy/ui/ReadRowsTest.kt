@@ -157,7 +157,7 @@ class ReadRowsTest {
         val which = share.chapters[0]
         val sora = opensWithLesson(series("sora", chapters = 8), upTo = 3, teacher = which)
         assertEquals("Ch. 4 · Easy read", easyRead(sora, sora.chapters[3]))
-        assertEquals("Take the が lesson to start at Ch. 1" to which, lessonStart(sora, sora.chapters[3]))
+        assertEquals("Take the が lesson in “share 1” to start at Ch. 1" to which, lessonStart(sora, sora.chapters[3]))
     }
 
     @Test
@@ -169,6 +169,6 @@ class ReadRowsTest {
         assertNull(lessonStart(plain, plain.chapters[0]))
         // Chapter 1 read already: the lesson only opens 2 and 3, so start there.
         val partWay = opensWithLesson(series("sora", chapters = 8, read = 1), upTo = 3, teacher = which)
-        assertEquals("Take the が lesson to start at Ch. 2" to which, lessonStart(partWay, partWay.chapters[3]))
+        assertEquals("Take the が lesson in “share 1” to start at Ch. 2" to which, lessonStart(partWay, partWay.chapters[3]))
     }
 }
