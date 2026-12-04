@@ -90,10 +90,10 @@ class KanaPreviewTest {
     @Test
     fun `a kana listed ahead of the text that needs it is shown in the word coming up`() {
         val alex = word("アレックス" to null, kind = WordKind.NAME)
-        val picked = KanaPreview.pick(chapter, state().unread, own = listOf("ア", "レ", "だ")) { kana -> alex.takeIf { kana in "アレックス" } }
+        val picked = KanaPreview.pick(chapter, state().unread, own = listOf("ア", "レ", "だ")) { kana -> (alex to 2).takeIf { kana in "アレックス" } }
         // Only the kana it introduces: に, ほ and ん, met here but scheduled earlier, aren't shown.
         assertEquals(listOf("ア", "レ", "だ"), picked.map { it.kana })
-        assertEquals(PreviewKana("ア", "アレックス", "アレックス", later = true), picked.first())
+        assertEquals(PreviewKana("ア", "アレックス", "アレックス", ahead = 2), picked.first())
         // だ is in this chapter, so it's shown here, in its phrase.
         assertEquals("日本だ", picked[2].word)
         // One practised already is left out.
@@ -103,14 +103,15 @@ class KanaPreviewTest {
     @Test
     fun `the preview puts this chapter's kana first and names a later word once, over its own kana`() {
         val alex = word("アレックス" to null, kind = WordKind.NAME)
-        val picked = KanaPreview.pick(chapter, state().unread, own = listOf("ア", "レ", "だ")) { kana -> alex.takeIf { kana in "アレックス" } }
+        val picked = KanaPreview.pick(chapter, state().unread, own = listOf("ア", "レ", "だ")) { kana -> (alex to 1).takeIf { kana in "アレックス" } }
         val (here, later) = KanaPreview.groups(picked)
         assertEquals(listOf("だ"), here.map { it.kana })
         assertEquals(listOf(listOf("ア", "レ")), later.map { group -> group.map { it.kana } })
         // The name in English with its romaji, or just the romaji without one; a word's reading leads when it's in kanji.
-        assertEquals("Coming up soon, in アレックス (arekkusu, Alex)", KanaPreview.laterLine(later.single().first(), "Alex"))
-        assertEquals("Coming up soon, in アレックス (arekkusu)", KanaPreview.laterLine(later.single().first(), ""))
-        assertEquals("Coming up soon, in 電車 (でんしゃ, densha, train)", KanaPreview.laterLine(PreviewKana("で", "電車", "でんしゃ", later = true), "train"))
+        // How far on it is: the next chapter, or two on.
+        assertEquals("For アレックス (arekkusu, Alex), in the next chapter", KanaPreview.laterLine(later.single().first(), "Alex"))
+        assertEquals("For アレックス (arekkusu), in the next chapter", KanaPreview.laterLine(later.single().first(), ""))
+        assertEquals("For 電車 (でんしゃ, densha, train), in 2 chapters", KanaPreview.laterLine(PreviewKana("で", "電車", "でんしゃ", ahead = 2), "train"))
         // A chapter whose text uses them all has nothing coming up.
         assertEquals(emptyList(), KanaPreview.groups(KanaPreview.pick(chapter, state().unread, own = listOf("に", "ほ"))).second)
     }
@@ -126,9 +127,9 @@ class KanaPreviewTest {
             listOf(listOf(word("アレックス" to null, kind = WordKind.NAME), word("は" to null, kind = WordKind.GRAMMAR))),
         )
         val known = state(started("き", "た"))
-        val picked = KanaPreview.pick(narita, known.unread, schedule["arrival/narita"]) { kana -> after.firstNotNullOfOrNull { KanaPreview.wordWith(kana, it) } }
+        val picked = KanaPreview.pick(narita, known.unread, schedule["arrival/narita"]) { kana -> after.withIndex().firstNotNullOfOrNull { (i, text) -> KanaPreview.wordWith(kana, text)?.let { it to i + 1 } } }
         assertEquals(listOf("ア", "レ", "ク", "ス"), picked.map { it.kana })
-        assertEquals(PreviewKana("ア", "アレックス", "アレックス", later = true), picked.first())
+        assertEquals(PreviewKana("ア", "アレックス", "アレックス", ahead = 2), picked.first())
         assertEquals(setOf("アレックス"), picked.map { it.word }.toSet())
         assertEquals("in アレックス (arekkusu)", KanaCourse.exampleLine("ア", picked.first().word, picked.first().reading, ""))
     }
@@ -165,7 +166,7 @@ class KanaPreviewTest {
             state().unread,
             own = listOf("ア", "レ", "ク", "ス"),
             seen = KanaPreview.kanaIn(chapter).toSet(),
-        ) { kana -> alex.takeIf { kana in "アレックス" } }
+        ) { kana -> (alex to 1).takeIf { kana in "アレックス" } }
         assertEquals("ア", picked.first().kana)
         assertEquals(listOf("ア", "レ", "ク", "ス"), picked.map { it.kana })
     }

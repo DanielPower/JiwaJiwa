@@ -9,7 +9,7 @@ package ca.danielpower.jstudy.core
  * sentence's English, else the [wordId] of the word beside it, for its
  * gloss; and, for a particle said otherwise than the kana's own sound
  * (は said wa, へ said e), how it's [said]. A kana listed ahead of the
- * text that needs it is shown in a word from a [later] chapter (アレックス).
+ * text that needs it is shown in a word from a chapter [ahead] (アレックス).
  */
 data class PreviewKana(
     val kana: String,
@@ -19,8 +19,11 @@ data class PreviewKana(
     val sound: String? = null,
     val sentence: Int? = null,
     val said: String? = null,
-    val later: Boolean = false,
-)
+    /** How many chapters on the word is: 0 for this chapter's own, else 1 or 2 (a preview looks at most two ahead). */
+    val ahead: Int = 0,
+) {
+    val later: Boolean get() = ahead > 0
+}
 
 /**
  * The few kana you haven't practised that a chapter's preview shows before it
@@ -40,7 +43,7 @@ object KanaPreview {
      * forward, but comes back through the kana course. Each is shown in this
      * chapter's first word with it, else, when it's only met as a word of its
      * own, in the short phrase it's in ([phrase]), else in [elsewhere]'s (a
-     * name a chapter or two on: アレックス).
+     * name a chapter or two on, アレックス, with how many chapters on).
      */
     fun pick(
         paragraphs: List<List<ReadingWord>>,
@@ -48,13 +51,13 @@ object KanaPreview {
         own: List<String>? = null,
         reread: Boolean = false,
         seen: Set<String> = emptySet(),
-        elsewhere: (String) -> ReadingWord? = { null },
+        elsewhere: (String) -> Pair<ReadingWord, Int>? = { null },
     ): List<PreviewKana> {
         if (reread || unread.isEmpty()) return emptyList()
         return (own ?: kanaIn(paragraphs)).filter { it in unread && it !in seen }.distinct().take(MAX).map { kana ->
             wordWith(kana, paragraphs, alone = false)?.let { preview(kana, it) }
                 ?: phrase(kana, paragraphs)
-                ?: elsewhere(kana)?.let { preview(kana, it).copy(later = true) }
+                ?: elsewhere(kana)?.let { (word, ahead) -> preview(kana, word).copy(ahead = ahead) }
                 ?: PreviewKana(kana, kana, kana)
         }
     }
@@ -108,12 +111,13 @@ object KanaPreview {
     }
 
     /**
-     * The line over a later word's kana: "Coming up soon, in アレックス (arekkusu, Alex)",
+     * The line over a later word's kana: "For アレックス (arekkusu, Alex), in the next chapter" (or "in 2 chapters"),
      * its [meaning] (a name in English, else a short gloss) in the brackets, or just its romaji without one.
      */
     fun laterLine(p: PreviewKana, meaning: String): String {
         val said = listOfNotNull(p.reading.takeIf { it != p.word }, p.sound ?: Romaji.of(p.reading), meaning.ifEmpty { null })
-        return "Coming up soon, in ${p.word} (${said.joinToString(", ")})"
+        val where = if (p.ahead <= 1) "the next chapter" else "${p.ahead} chapters"
+        return "For ${p.word} (${said.joinToString(", ")}), in $where"
     }
 
     /** "は is ha; as a particle it's said wa", for a kana [PreviewKana.said] otherwise. */

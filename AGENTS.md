@@ -293,7 +293,9 @@ Other features (all shipped):
   A side story's chapter listed inside another story never counts, as
   it's often skipped. Past today's
   new-word limit, an open chapter with nothing new; then reviews alone;
-  then "Done for today" with a grained 済 stamp and no button. With every
+  then "Done for today" with a grained 済 stamp and no button ("Done for
+  now" and the time while today's new kana still have their quick check to
+  come, there and wherever a session ends, #301). With every
   chapter read and nothing due, "Read again" suggests the read chapter
   with the most words reading would review, else the one read longest ago
   (2026-10-19). The reviews card's line says today's reviews and how many
@@ -521,8 +523,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   words at most 3% of its running words, and at least 3; and no grammar
   point you haven't seen, other than its own topic. Tapping a locked chapter shows what it's missing and
   the open chapters with the most of it. The Read tab ends with a folded
-  "Coming up · N" list of the stories not open yet, each with why its first
-  chapter is locked; tapping one shows the same sheet (2026-10-19).
+  "Locked for now · N" list of the stories not open yet, each with why its first
+  chapter is locked; tapping one shows the same sheet (2026-10-19). "Coming up"
+  means only the Review tab's forecast (#301).
 - Grammar comes in as topics (one or more related points, like から/まで),
   at most one per chapter; the same topic can be listed on several
   chapters, and whichever you reach first teaches it. Each topic has a full

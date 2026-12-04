@@ -225,7 +225,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                SectionLabel("Coming up · ${waiting.size}")
+                SectionLabel("Locked for now · ${waiting.size}")
                 Icon(
                     if (comingUp) WashiIcons.Up else WashiIcons.Down,
                     contentDescription = if (comingUp) "Hide" else "Show",
@@ -248,7 +248,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
     }
 }
 
-/** Folded stories, and chapters, behind a row like Coming up's: one tap shows them. */
+/** Folded stories, and chapters, behind a row like Locked for now's: one tap shows them. */
 @Composable
 private fun AtLevelFold(count: Int, content: @Composable () -> Unit) {
     if (count == 0) return
@@ -321,7 +321,7 @@ internal fun startReason(start: PathStart, before: String? = null, invite: Boole
     return if (invite) "$why $quick a quick read if you want the story from the start." else why.removeSuffix(".")
 }
 
-/** A story under Coming up: its title, why its first chapter is locked, and a lock. Tap for what would open it. */
+/** A story under Locked for now: its title, why its first chapter is locked, and a lock. Tap for what would open it. */
 @Composable
 private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, onClick: () -> Unit) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -806,13 +806,23 @@ private fun ChapterRow(entry: ChapterEntry, next: Boolean, why: Boolean, romaji:
     }
 }
 
-/** Why a chapter is locked, in a few words. */
+/** What would open a chapter, in a few words: the lesson it waits on, else how few new words it opens at. */
 private fun lockReason(entry: ChapterEntry): String {
     val gap = entry.gap
     return when {
-        gap.grammar.isNotEmpty() -> "Needs grammar you haven't met yet"
-        else -> "${gap.words.size} new words"
+        gap.grammar.isNotEmpty() -> entry.missingTopics.firstOrNull()?.let { "Waits on the ${it.first.title} lesson" } ?: "Needs grammar you haven't met yet"
+        else -> wordsToOpen(gap.words.size, gap.allowance)
     }
+}
+
+/**
+ * "12 new words · learn 4 to open": a chapter with more new words than it opens at ([allowance]),
+ * with how many to learn first, so the learner needn't work it out. Without one to learn, just the count.
+ */
+internal fun wordsToOpen(words: Int, allowance: Int): String {
+    val count = if (words == 1) "1 new word" else "$words new words"
+    val learn = words - allowance
+    return if (learn > 0) "$count · learn $learn to open" else count
 }
 
 /** What a locked chapter is missing, and the open chapters that have the most of it. */

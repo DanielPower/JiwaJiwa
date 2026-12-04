@@ -95,6 +95,8 @@ data class KanaCounts(
     val later: Int = 0,
     /** Kana practised but not clear yet. */
     val learning: Int = 0,
+    /** When the first of the [later] checks comes due, or null with none. */
+    val laterAt: Long? = null,
 ) {
     val due get() = new + check
 
@@ -259,12 +261,15 @@ data class KanaState(
         check = due(today, now).size,
         clear = toLearn.count { stage(it) == KanaStage.CLEAR },
         total = toLearn.size,
-        later = toLearn.count { t ->
-            val p = progress[t]
-            p?.lateCheckAt != null && p.introducedDay == today && p.lateCheckAt > now && p.lateCheckAt < tomorrow
-        },
+        later = laterChecks(today, now, tomorrow).size,
         learning = toLearn.count { stage(it) == KanaStage.LEARNING },
+        laterAt = laterChecks(today, now, tomorrow).minOrNull(),
     )
+
+    /** When each kana introduced [today] is next checked, for those still to come before [tomorrow]. */
+    private fun laterChecks(today: Long, now: Long, tomorrow: Long): List<Long> = toLearn.mapNotNull { t ->
+        progress[t]?.takeIf { it.introducedDay == today }?.lateCheckAt?.takeIf { it in (now + 1) until tomorrow }
+    }
 }
 
 /**

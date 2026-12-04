@@ -61,8 +61,11 @@ import ca.danielpower.jstudy.core.FuriganaMode
 import ca.danielpower.jstudy.data.Summary
 import ca.danielpower.jstudy.data.Word
 import ca.danielpower.jstudy.data.levelLabel
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Locale
 import kotlinx.coroutines.delay
 
@@ -184,8 +187,9 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
                 // Nothing due: the same 済 as Home's Done card.
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     DoneSeal()
-                    Text("Done for today", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(doneTitle(summary.kana), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     answered?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    kanaCheckLine(summary.kana)?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     // Its words only come here once it's finished, as Home says too.
                     waiting?.let {
                         Text(
@@ -648,6 +652,17 @@ private fun WaitingScreen(state: Screen.Waiting, vm: AppViewModel) {
 /** The speaker beside a card's word, with its gap: 8dp, then the 36dp button. */
 private val SpeakerRoom = 44.dp
 
+/**
+ * "Done for today", or "Done for now" while the kana brought in today still have their quick check to
+ * come (#301): the day isn't over, and [kanaCheckLine] says when.
+ */
+internal fun doneTitle(kana: KanaCounts?): String = if ((kana?.later ?: 0) > 0) "Done for now" else "Done for today"
+
+/** "A quick kana check at 1:10 PM", in the phone's time format, while one is still to come today. */
+internal fun kanaCheckLine(kana: KanaCounts?): String? = kana?.laterAt?.let {
+    "A quick kana check at " + Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalTime().format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+}
+
 @Composable
 private fun DoneScreen(summary: Summary, onStudyMore: () -> Unit, onHome: () -> Unit) {
     Column(
@@ -661,7 +676,8 @@ private fun DoneScreen(summary: Summary, onStudyMore: () -> Unit, onHome: () -> 
         ) {
             Text("済", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 52.sp, color = MaterialTheme.colorScheme.primary)
         }
-        Text("Done for today", style = MaterialTheme.typography.headlineMedium)
+        Text(doneTitle(summary.kana), style = MaterialTheme.typography.headlineMedium)
+        kanaCheckLine(summary.kana)?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
         if (summary.reviewedToday > 0) {
             val accuracy = 100 * summary.correctToday / summary.reviewedToday
             Text(

@@ -381,10 +381,10 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             NextContent("${newWords(newToday)} today", verdigris, "Review ${next.due} due", "Today's new words are in", vm::startReview)
         }
         is NextUp.Done -> NextContent(
-            "Done for today",
+            doneTitle(d.kana),
             pine,
             next.tomorrow?.let { "${shortName(it.item)} tomorrow" } ?: "See you tomorrow",
-            "${newWords(newToday)}, every review done",
+            kanaCheckLine(d.kana) ?: "${newWords(newToday)}, every review done",
             null,
         )
         NextUp.AllRead -> d.readAgain?.let { again ->

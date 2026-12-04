@@ -1611,7 +1611,7 @@ class Repository private constructor(context: Context) {
             own = kanaSchedule?.let { it[story.pathId].orEmpty() },
             reread = story.pathId in finished,
             seen = if (story.pathId in finished) emptySet() else finished.flatMapTo(HashSet()) { KanaPreview.kanaIn(text(it)) },
-        ) { kana -> after.firstNotNullOfOrNull { KanaPreview.wordWith(kana, text(it)) } }
+        ) { kana -> after.withIndex().firstNotNullOfOrNull { (i, id) -> KanaPreview.wordWith(kana, text(id))?.let { it to i + 1 } } }
     }
 
     /** The kana each chapter introduces, as the story tools schedule them (stories/kana.json, [StoryKana]). */
