@@ -176,6 +176,8 @@ private class NextContent(
     val onClick: (() -> Unit)?,
     val alt: String? = null,
     val onAlt: () -> Unit = {},
+    /** What comes first, before the "or" line's alternative: "then 6 reviews". */
+    val then: String? = null,
     /** How far through a chapter you left part way, from 0 to 1, shown as a bar along the card's foot. */
     val progress: Float? = null,
 )
@@ -202,7 +204,8 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
             MaterialTheme.colorScheme.tertiary,
             if (first.welcomeBack) "Start with kana practice" else counts,
             if (first.welcomeBack) "$counts · ${minutes.lowercase()}" else minutes,
-            vm::startKana,
+            // On to the cards after the kana when the "or" line says so, as Start studying does.
+            { vm.startKana(thenCards = first.reviews > 0) },
             when (then) {
                 // "words", since the Review badge counts these and the kana together.
                 is NextUp.Review -> "review ${then.due} " + if (then.due == 1) "word" else "words"
@@ -216,6 +219,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
                     else -> {}
                 }
             },
+            then = first.reviews.takeIf { it > 0 }?.let { "then $it " + if (it == 1) "review" else "reviews" },
         )
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -264,6 +268,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
         if (c.alt != null) {
             Text(
                 buildAnnotatedString {
+                    c.then?.let { append("$it · ") }
                     append("or ")
                     withStyle(SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)) { append(c.alt) }
                 },

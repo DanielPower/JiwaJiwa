@@ -782,8 +782,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Kana practice on its own, from Home's Next card. */
-    fun startKana() = launchIo { beginKana(thenCards = false) }
+    /** Kana practice from Home's Next card, going on to the cards ([thenCards]) when the card says so. */
+    fun startKana(thenCards: Boolean) = launchIo { beginKana(thenCards) }
 
     /** "5 more" at the end of kana practice: the next set, now. */
     fun moreKana() = launchIo { beginKana(thenCards = kanaThenCards, more = true) }
