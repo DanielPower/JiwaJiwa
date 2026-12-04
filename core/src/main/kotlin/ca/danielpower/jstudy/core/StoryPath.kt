@@ -465,6 +465,14 @@ object StoryPath {
     )
 
     /**
+     * Whether a locked chapter opens with a lesson you can take now (#382): it's waiting only on grammar,
+     * its new words already fit, and every point it's missing has a lesson that's open, its teaching
+     * chapter open and unread ([lessonOpen]). The lesson comes before that chapter, so taking it opens this one.
+     */
+    fun opensWithLesson(gap: StepGap, lessonOpen: (String) -> Boolean): Boolean =
+        !gap.ready && gap.words.size <= gap.allowance && gap.grammar.isNotEmpty() && gap.grammar.all(lessonOpen)
+
+    /**
      * What opens [gaps], a story's locked chapters, in a few words: the main
      * thing missing. Grammar you haven't met comes first, since no words
      * open a chapter without it: the lesson for the first chapter's first

@@ -61,6 +61,22 @@ class StoryPathTest {
     }
 
     @Test
+    fun `a chapter waiting only on a lesson that's open now opens with it`() {
+        fun gap(words: Int, grammar: List<String> = emptyList()) = StepGap(List(words) { StepWord(it.toLong(), "w$it") }, grammar, 3)
+        val open = setOf("kara-because", "te")
+        // Yuki's song after Autumn: its new words fit, and Autumn's から lesson can be taken now (#382).
+        assertTrue(StoryPath.opensWithLesson(gap(2, listOf("kara-because")), open::contains))
+        assertTrue(StoryPath.opensWithLesson(gap(0, listOf("kara-because", "te")), open::contains))
+        // Too many new words: the lesson alone wouldn't open it.
+        assertFalse(StoryPath.opensWithLesson(gap(5, listOf("kara-because")), open::contains))
+        // One of its lessons isn't open yet.
+        assertFalse(StoryPath.opensWithLesson(gap(1, listOf("kara-because", "yo")), open::contains))
+        // Only words hold it back, or nothing does.
+        assertFalse(StoryPath.opensWithLesson(gap(5), open::contains))
+        assertFalse(StoryPath.opensWithLesson(gap(1), open::contains))
+    }
+
+    @Test
     fun `a chapter waits for its grammar to be taught, unless it teaches it`() {
         val story = needs("猫は犬です。")
         val none = StoryPath.gap(story, { true }, emptySet())
