@@ -879,5 +879,18 @@
     "more": [
       "It's about what you've been through, not about today: ラーメンを食べた is what you just did; ラーメンを食べたことがある says you know what it's like."
     ]
+  },
+  {
+    "id": "kata", "title": "～方", "title_en": "How to", "points": ["kata"],
+    "summary": "～方 after a verb's stem, the form before ます, means the way to do it: 使い方, how to use it.",
+    "parts": [
+      ["次は、炊飯器の使い方。", "Next, how to use the rice cooker."],
+      "Take the verb as it is before ます (使います, 炊きます) and add ～方, said ～かた. Now it's a word for a thing, so it takes の and を like one: ご飯の炊き方, how to cook rice.",
+      ["お母さん、ご飯の炊き方、教えて。", "Mom, teach me how to cook rice."]
+    ],
+    "forms": {"head": ["Verb", "How to"], "rows": [["使う", "使い方", "use"], ["洗う", "洗い方", "wash"], ["炊く", "炊き方", "cook (rice)"], ["作る", "作り方", "make"], ["食べる", "食べ方", "eat"]]},
+    "more": [
+      "It's also the way someone does something: 話し方, the way someone talks; 書き方, the way it's written."
+    ]
   }
 ]
