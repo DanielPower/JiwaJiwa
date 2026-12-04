@@ -18,6 +18,7 @@
     [["ダイチ|「ユキ！」", "\"Yuki!\""], ["リン|「…静かに。」", "\"…Quiet.\""], ["ダイチ|「…ユキ。」", "\"…Yuki.\""]],
     [["ダイチ|「スタジオに、田中さんが来てくれた！」", "\"Tanaka-san came to the studio!\""]],
     [["ユキ|「田中さん、どうやって、スタジオに来たの？」", "\"How did Tanaka-san end up at the studio?\""], ["ダイチ|「ケンタから、聞いたって！」", "\"She heard about it from Kenta!\""]],
+    {"note": "どうやって, how, by what means: どう, how, and やって, from やる."},
     [["ダイチ|「ドラム、すごくうまい！俺、ドラムを教えてもらった！」", "\"She's an amazing drummer! She gave me a lesson!\""]],
     [["リン|「…ダイチより、うまい。」", "\"…Better than Daichi.\""], ["ダイチ|「…うん。」", "\"…Yeah.\""]],
     [["リン|「…ユキの曲、二人で練習した。」", "\"…The two of us practised your songs.\""], ["リン|「最後の言葉は？」", "\"The last words?\""]],
