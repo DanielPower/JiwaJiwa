@@ -56,7 +56,13 @@ android {
             versionNameSuffix = "-debug"
         }
         release {
-            isMinifyEnabled = false
+            // R8 shrinks and optimises the code and drops unused resources. The app loads
+            // nothing by name (no reflection, no JSON models), so it needs few keep rules;
+            // proguard-rules.pro lists them. The baseline profile is rewritten with R8's
+            // mapping, and :baselineprofile runs on the unminified copy (nonMinifiedRelease).
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
