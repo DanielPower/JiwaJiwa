@@ -515,6 +515,13 @@ class ProgressStore(
         db.delete("card", "id = ?", arrayOf(id.toString()))
     }
 
+    /** Rows written since the database was opened, by anything; it's one connection, so every write counts. */
+    fun changes(): Long =
+        readableDatabase.rawQuery("SELECT total_changes()", null).use {
+            it.moveToFirst()
+            it.getLong(0)
+        }
+
     fun count(sql: String, vararg args: Any): Int =
         readableDatabase.rawQuery(sql, args.map { it.toString() }.toTypedArray()).use {
             it.moveToFirst()

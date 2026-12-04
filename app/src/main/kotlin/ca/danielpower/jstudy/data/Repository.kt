@@ -60,6 +60,7 @@ import ca.danielpower.jstudy.core.TopicLines
 import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.Pace
+import ca.danielpower.jstudy.core.ProgressStamp
 import ca.danielpower.jstudy.core.Recent
 import ca.danielpower.jstudy.core.Streak
 import ca.danielpower.jstudy.core.Suggest
@@ -1710,6 +1711,12 @@ class Repository private constructor(context: Context) {
     }
 
     // ------------------------------------------------------------ home
+
+    /** Moves with every write to your progress, for keeping a Home nothing has changed ([HomeRefresh]). */
+    fun progressStamp(): ProgressStamp {
+        val changes = store.changes()
+        return ProgressStamp(store.opened, changes)
+    }
 
     /** Everything Home shows, with the story path worked out once for it. */
     fun dashboard(now: Long): Dashboard = onePath { home(now) }
