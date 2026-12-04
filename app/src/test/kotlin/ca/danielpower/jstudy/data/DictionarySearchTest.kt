@@ -35,6 +35,9 @@ class DictionarySearchTest {
         word(5, "けいおん", "[\"light music (K-on)\"]")
         word(6, "ビタミンケー", "[\"vitamin K\"]")
         word(7, "こんばんは", "[\"good evening\"]")
+        word(8, "とうきょう", "[\"Tokyo\"]")
+        word(9, "ありがとう", "[\"thank you\"]")
+        word(10, "せんせい", "[\"teacher\"]")
         dictionary = Dictionary(db, "test", context.assets)
     }
 
@@ -50,8 +53,8 @@ class DictionarySearchTest {
 
     @Test
     fun `a single letter finds English meanings only where it stands alone`() {
-        // あい is a kana match for "a"; りんご's "apple" merely contains it.
-        assertEquals(mapOf(2L to 5, 4L to 1), search("a"))
+        // あい and ありがとう are kana matches for "a"; りんご's "apple" merely contains it.
+        assertEquals(mapOf(2L to 5, 4L to 1, 9L to 1), search("a"))
         assertEquals(mapOf(1L to 3, 6L to 5), search("K"))
     }
 
@@ -85,5 +88,14 @@ class DictionarySearchTest {
         assertEquals(0, search("konbanwa")[7L])
         assertEquals(0, search("konbanha")[7L])
         assertEquals(1, search("konban")[7L])
+    }
+
+    @Test
+    fun `romaji without its long vowels finds the word, a step after one typed exactly`() {
+        assertEquals(1, search("tokyo")[8L])
+        assertEquals(0, search("toukyou")[8L])
+        assertEquals(1, search("arigato")[9L])
+        assertEquals(0, search("arigatou")[9L])
+        assertEquals(1, search("sensee")[10L])
     }
 }

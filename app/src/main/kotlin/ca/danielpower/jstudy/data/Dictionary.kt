@@ -230,9 +230,12 @@ class Dictionary internal constructor(
         }
         // Every spelling in one pass over the forms, rather than a scan each.
         val variants = Kana.searchVariants(q)
+        // Romaji typed without its long vowels finds them too, a step after what was typed: tokyo, とうきょう.
+        val long = Kana.longVowels(q)
+        val patterns = variants.map { "%" + escapeLike(it) + "%" } + listOfNotNull(long?.like)
         db.rawQuery(
-            "SELECT word_id, text FROM form WHERE " + variants.joinToString(" OR ") { "text LIKE ? ESCAPE '\\'" },
-            variants.map { "%" + escapeLike(it) + "%" }.toTypedArray(),
+            "SELECT word_id, text FROM form WHERE " + patterns.joinToString(" OR ") { "text LIKE ? ESCAPE '\\'" },
+            patterns.toTypedArray(),
         ).use { c ->
             while (c.moveToNext()) {
                 context.ensureActive()
@@ -241,6 +244,7 @@ class Dictionary internal constructor(
                     // As LIKE matches: ignoring case in ASCII.
                     if (text.contains(variant, ignoreCase = true)) hit(c.getLong(0), if (text == variant) 0 else if (text.startsWith(variant)) 1 else 2)
                 }
+                if (long != null && long.regex.containsMatchIn(text)) hit(c.getLong(0), if (long.regex.matches(text)) 1 else 2)
             }
         }
         if (q.any { it in 'a'..'z' || it in 'A'..'Z' }) {
