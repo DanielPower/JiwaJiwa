@@ -389,6 +389,21 @@ class BuiltDictionaryTest(unittest.TestCase):
             with self.subTest(kana):
                 self.assertEqual([row[0] for row in self.word(kana, 5)], [id])
 
+    def test_a_search_for_are_lists_that_before_the_rare_entry(self):
+        # The Dictionary tab lists exact matches in study order, then words
+        # off the lists (AppViewModel.rows), so "that" has to be the one with
+        # a study order.
+        con = sqlite3.connect(BUILT)
+        try:
+            rows = con.execute(
+                "SELECT w.id, w.study_order IS NOT NULL FROM form f JOIN word w ON w.id = f.word_id"
+                " WHERE f.text = 'あれ' ORDER BY w.study_order IS NULL, w.study_order, w.id"
+            ).fetchall()
+        finally:
+            con.close()
+        self.assertEqual(rows[0], (1000580, 1))
+        self.assertIn((2847612, 0), rows)
+
     def test_sugu_is_n5_in_kana_and_ranked_as_common(self):
         [(id, kanji, usually_kana, rank)] = self.word("すぐ", 5)
         self.assertEqual((id, kanji, usually_kana), (1430610, "直ぐ", 1))

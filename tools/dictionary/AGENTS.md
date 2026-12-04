@@ -15,7 +15,9 @@ python3 -m unittest discover tools/dictionary
   records the content digest plus every spelling the build changed and
   anything it couldn't resolve. CI fails if a build changes the report, so
   commit the regenerated report with any change to the build or sources.
-- Hand corrections go in `overrides.csv`, not in code.
+- Hand corrections go in `overrides.csv`, not in code. A `link` override (a
+  list word linked to the wrong entry) moves learners' cards too: add the pair
+  to core `EntryMoves.ALL`, which `EntryMovesTest` checks.
 - Glosses, notes and kanji meanings are made American (`american`, a short
   explicit word list; capitalized names keep theirs). The `spelling` table
   lists what changed so English search still finds a British spelling.
