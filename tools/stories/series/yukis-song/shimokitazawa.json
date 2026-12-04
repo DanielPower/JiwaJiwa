@@ -5,7 +5,8 @@
   "paragraphs": [
     [["ライブの日。", "The day of the show."]],
     [["朝、ソラは、すごく早く、家を出た。", "In the morning, Sora left the house really early."]],
-    [["ソラ|「僕、ちょっと、駅に！」", "\"I've got to, um, go to the station!\""], ["ユキ|「駅？ライブは、夜だよ。」", "\"The station? The show's tonight.\""]],
+    [["ユキ|「ソラ、どこか行くの？」", "\"Sora, are you going somewhere?\""], ["ソラ|「僕、ちょっと、駅に！」", "\"I've got to, um, go to the station!\""], ["ユキ|「駅？ライブは、夜だよ。」", "\"The station? The show's tonight.\""]],
+    {"note": "どこか, somewhere. A question word with か on it means some-: 誰か, someone; 何か, something."},
     [["ソラ|「わかってる！夜は、絶対行く！」", "\"I know! I'll definitely be there tonight!\""]],
     [["ユキ|「何時に、帰るの？」", "\"What time will you be back?\""], ["ソラ|「十時の前に！」", "\"Before ten!\""]],
     [["ケンタ|「…ソラ、変だね。」", "\"…Sora's being weird.\""], ["ユキ|「ずっと、変。」", "\"He's been weird for ages.\""]],
@@ -46,6 +47,7 @@
     [["ユキ|「…主人公じゃないです。」", "\"…I'm not the heroine.\""]],
     [["でも、ソラがいない。", "But Sora wasn't there."], ["ケンタも、田中さんも、まだ来ない。", "Kenta and Tanaka-san hadn't come yet, either."]],
     [["スマホを見た。", "I checked my phone."], ["メッセージは、ない。", "No messages."]],
-    [["ユキ|「…みんな、遅いね。」", "\"…Everyone's late.\""]]
+    [["ユキ|「…みんな、遅いね。」", "\"…Everyone's late.\""]],
+    [["ダイチ|「誰か、ソラから、メッセージ、来た？」", "\"Has anyone heard from Sora?\""], ["リン|「…ない。」", "\"…No.\""]]
   ]
 }
