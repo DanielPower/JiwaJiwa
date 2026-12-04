@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -356,6 +357,7 @@ private fun Count(label: String, value: Int, color: Color, modifier: Modifier) {
 
 // ------------------------------------------------------------------ review
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
     val word = state.current.word
@@ -374,7 +376,11 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             WashiIconButton(WashiIcons.Close, "Close", vm::closeReview)
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally)) {
+            // At large text sizes a count that doesn't fit goes to the next line whole, not a letter a line (#378).
+            FlowRow(
+                Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally),
+            ) {
                 QueueCount("new", state.counts.new, MaterialTheme.colorScheme.primary)
                 QueueCount("learning", state.counts.learning, MaterialTheme.colorScheme.tertiary)
                 QueueCount("due", state.counts.review, MaterialTheme.washi.verdigris)
@@ -484,15 +490,16 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
             modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // At least 72dp, taller when the phone's text size needs it, so "Wrong" and "Right" always show (#378).
             if (state.revealed) {
-                GradeButton(right = false, onClick = { vm.answer(false) }, modifier = Modifier.weight(1f).height(72.dp)) {
+                GradeButton(right = false, onClick = { vm.answer(false) }, modifier = Modifier.weight(1f).heightIn(min = 72.dp)) {
                     GradeLabel("×", "Wrong")
                 }
-                GradeButton(right = true, onClick = { vm.answer(true) }, modifier = Modifier.weight(1f).height(72.dp)) {
+                GradeButton(right = true, onClick = { vm.answer(true) }, modifier = Modifier.weight(1f).heightIn(min = 72.dp)) {
                     GradeLabel("○", "Right")
                 }
             } else {
-                SecondaryButton(onClick = vm::reveal, modifier = Modifier.fillMaxWidth().height(72.dp)) {
+                SecondaryButton(onClick = vm::reveal, modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
                     Text("Show answer", fontSize = 18.sp)
                 }
             }
@@ -539,7 +546,7 @@ private fun CardTopper(label: String, production: Boolean) {
 
 @Composable
 private fun QueueCount(label: String, value: Int, color: Color) {
-    Text("$value $label", color = color, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+    Text("$value $label", color = color, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, softWrap = false)
 }
 
 @Composable
