@@ -183,6 +183,51 @@ object Suggest {
     }
 }
 
+// ------------------------------------------------------------ newly opened branches
+
+/**
+ * Home's "or New story: …" line (#493): a story that has branched off your path is named once, for the
+ * rest of that study day, so someone who only uses Home hears of it without it taking the main chapter's place.
+ */
+object BranchMention {
+    /**
+     * [shown] is the branch named on [day]; [covered], every branch open when one got its day: those are
+     * never named again, so several open at once don't take a day each.
+     */
+    data class Record(val day: Long, val shown: String, val covered: Set<String>) {
+        fun format() = "$day|$shown|${covered.sorted().joinToString(",")}"
+
+        companion object {
+            fun parse(value: String?): Record? {
+                val parts = value?.split('|')?.takeIf { it.size == 3 } ?: return null
+                return Record(parts[0].toLongOrNull() ?: return null, parts[1], parts[2].split(',').filter { it.isNotEmpty() }.toSet())
+            }
+        }
+    }
+
+    /** [shown]: the branch for the line, if any; [record]: what to keep. */
+    data class Result(val shown: String?, val record: Record?)
+
+    /**
+     * Whether Home's card for [next] can carry the line: only one suggesting a chapter to read on, not a
+     * "Nothing new" one, and not while kana practice leads instead ([kanaLeads]). A chapter's "or review N
+     * due" gives way to it, since the Review tab still has those; the other cards keep their own line.
+     */
+    fun fits(next: NextUp<*>, kanaLeads: Boolean): Boolean = !kanaLeads && next is NextUp.Read && next.kind != ReadKind.SIDE
+
+    /**
+     * Which of the [open] branches (ids of those you could start, the one to name first at the head) the
+     * line names on [today]. [card] is the story the card itself suggests, which needs no second mention.
+     */
+    fun of(open: List<String>, card: String, today: Long, record: Record?): Result {
+        val others = open.filter { it != card }
+        if (record != null && record.day == today && record.shown in others) return Result(record.shown, record)
+        val covered = record?.covered.orEmpty()
+        val pick = others.firstOrNull { it !in covered } ?: return Result(null, record)
+        return Result(pick, Record(today, pick, covered + open))
+    }
+}
+
 // ------------------------------------------------------------ words over time
 
 /** How many words had been seen (started), known and mastered by the end of [day]. Each count includes the next. */

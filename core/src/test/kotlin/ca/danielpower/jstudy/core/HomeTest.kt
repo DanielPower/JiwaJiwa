@@ -14,6 +14,72 @@ class HomeTest {
     private val ch5 = Candidate("ch5", newWords = 4, teachesGrammar = false)
     private val side = Candidate("side", newWords = 0, teachesGrammar = false)
 
+    // ------------------------------------------------------------ newly opened branches
+
+    @Test
+    fun `a new branch is named for the rest of that day, then never again`() {
+        val first = BranchMention.of(listOf("sora"), card = "share", today = 10, record = null)
+        assertEquals("sora", first.shown)
+        assertEquals("sora", BranchMention.of(listOf("sora"), "share", 10, first.record).shown)
+        assertNull(BranchMention.of(listOf("sora"), "share", 11, first.record).shown)
+        assertNull(BranchMention.of(listOf("sora"), "share", 40, first.record).shown)
+    }
+
+    @Test
+    fun `a branch you've started is no longer named`() {
+        val first = BranchMention.of(listOf("sora"), "share", 10, null)
+        // Started, it's no longer one of the open ones.
+        assertNull(BranchMention.of(emptyList(), "share", 10, first.record).shown)
+    }
+
+    @Test
+    fun `only the newest of several branches is named, and the rest never take a day of their own`() {
+        val first = BranchMention.of(listOf("job", "sora"), "share", 10, null)
+        assertEquals("job", first.shown)
+        assertNull(BranchMention.of(listOf("job", "sora"), "share", 11, first.record).shown)
+        // Nor when the one named has been started.
+        assertNull(BranchMention.of(listOf("sora"), "share", 10, first.record).shown)
+        // One that opens later does.
+        val later = BranchMention.of(listOf("race", "job", "sora"), "share", 12, first.record)
+        assertEquals("race", later.shown)
+        assertNull(BranchMention.of(listOf("race", "job", "sora"), "share", 13, later.record).shown)
+    }
+
+    @Test
+    fun `a branch that opens during the day waits while today's is still named`() {
+        val first = BranchMention.of(listOf("sora"), "share", 10, null)
+        assertEquals("sora", BranchMention.of(listOf("job", "sora"), "share", 10, first.record).shown)
+        assertEquals("job", BranchMention.of(listOf("job", "sora"), "share", 11, first.record).shown)
+    }
+
+    @Test
+    fun `the story on the card isn't named under it`() {
+        assertNull(BranchMention.of(listOf("sora"), card = "sora", today = 10, record = null).shown)
+        assertEquals("job", BranchMention.of(listOf("sora", "job"), "sora", 10, null).shown)
+    }
+
+    @Test
+    fun `the record of a mention reads back as written`() {
+        val record = BranchMention.Record(20_000, "sora", setOf("sora", "job"))
+        assertEquals(record, BranchMention.Record.parse(record.format()))
+        assertNull(BranchMention.Record.parse(null))
+        assertNull(BranchMention.Record.parse("nonsense"))
+    }
+
+    @Test
+    fun `only a card suggesting a chapter to read on can name a branch`() {
+        fun read(kind: ReadKind) = NextUp.Read(ch5, kind, orReview = 6)
+        for (kind in listOf(ReadKind.START, ReadKind.CONTINUE, ReadKind.LESSON, ReadKind.NEXT, ReadKind.ADDED)) {
+            assertTrue(BranchMention.fits(read(kind), kanaLeads = false))
+        }
+        assertFalse(BranchMention.fits(read(ReadKind.NEXT), kanaLeads = true))
+        assertFalse(BranchMention.fits(read(ReadKind.SIDE), kanaLeads = false))
+        // The reviews card keeps its own "or keep reading" line.
+        assertFalse(BranchMention.fits(NextUp.Review(80, backlog = true, orRead = ch5), kanaLeads = false))
+        assertFalse(BranchMention.fits(NextUp.Done(ch5), kanaLeads = false))
+        assertFalse(BranchMention.fits(NextUp.AllRead, kanaLeads = false))
+    }
+
     // ------------------------------------------------------------ where you start
 
     // Arrival (three chapters), Ramen night (two), The Share House (three). Words 1 to 9 are N5, 10 to 19 N3, the rest harder.

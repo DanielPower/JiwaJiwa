@@ -306,7 +306,15 @@ Other features (all shipped):
   chapter read and nothing due, "Read again" suggests the read chapter
   with the most words reading would review, else the one read longest ago
   (2026-10-19). The reviews card's line says today's reviews and how many
-  wait past the review limit ("200 today · 512 more after that"). Under it: a
+  wait past the review limit ("200 today · 512 more after that").
+  A story that has branched off your path (core `BranchMention`, #493)
+  is named once there, "or New story: Sora's First Term": a branch off a
+  chapter you've read, with a chapter open and none started. Only a
+  reading card names it (not "Nothing new", reviews, done or kana
+  practice), in place of "or review N due", for the rest of that study
+  day or until it's started. With several open, only the newest (Read's
+  order) is named, and the rest never are; later ones get their own day
+  (the `branch_mention` value). Under the card: a
   Mon–Sun streak (a day counts with a review answered or a chapter
   finished; arrows go back a week at a time), the words graph (seen, known
   and mastered as nested bands, 30 days or all, replayed from the review

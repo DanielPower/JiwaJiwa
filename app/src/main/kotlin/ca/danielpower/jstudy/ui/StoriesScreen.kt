@@ -214,6 +214,17 @@ internal fun branchOrder(stories: List<SeriesEntry>, points: Map<String, BranchP
         finished.sortedWith(compareByDescending<SeriesEntry> { at(it) }.then(tie))
 }
 
+/**
+ * The branches off your path you could start, for Home to name one ([BranchMention]): unstarted, with a
+ * chapter open, and branching off a chapter you've read, the newest first as Read orders them.
+ */
+internal fun openBranches(path: List<SeriesEntry>, points: Map<String, BranchPoint>, place: ReaderPlace?): List<SeriesEntry> =
+    branchOrder(
+        path.filter { !it.series.side && !it.series.prologue && !it.atLevel && it.next != null && it.readCount == 0 && !holds(it, place) && points[it.series.id]?.read == true },
+        points,
+        place,
+    )
+
 /** The Read tab's rows for [state], with the folds open or not. */
 internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen: Boolean, branchesOpen: Boolean = false): List<ReadRow> = buildList {
     add(ReadRow.Title)

@@ -64,7 +64,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ca.danielpower.jstudy.core.BranchMention
 import ca.danielpower.jstudy.core.Candidate
+import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.Recent
@@ -74,6 +76,7 @@ import ca.danielpower.jstudy.core.WordDay
 import ca.danielpower.jstudy.data.ChapterEntry
 import ca.danielpower.jstudy.data.Dashboard
 import ca.danielpower.jstudy.data.RecentItem
+import ca.danielpower.jstudy.data.SeriesEntry
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -168,7 +171,7 @@ private fun HomeHeader(today: Long, onSettings: () -> Unit) {
 // ------------------------------------------------------------------ next step
 
 /** What the next-step card says, and what tapping it and its second line do. */
-private class NextContent(
+internal class NextContent(
     val tag: String,
     val tagColor: Color,
     val title: String,
@@ -183,13 +186,30 @@ private class NextContent(
     val progress: Float? = null,
 )
 
+/**
+ * The kana practice leading the card, if any: while kana are due, practising them comes first, with the
+ * reviews or story on the "or" line. Not before a warm-up: it opens with its own row of kana, after any
+ * checks that are due.
+ */
+private fun kanaLeading(d: Dashboard): KanaCounts? {
+    val warmUp = (d.next as? NextUp.Read)?.chapter?.item?.warmUp == true
+    return d.kana?.takeIf { it.due > 0 && !warmUp }
+}
+
+/** The chapter [d]'s card suggests, when its "or" line can name a new branch story ([BranchMention.fits]). */
+internal fun branchCard(d: Dashboard): ChapterEntry? =
+    (d.next as? NextUp.Read)?.chapter?.item?.takeIf { BranchMention.fits(d.next, kanaLeading(d) != null) }
+
+/** The card with [branch] named on its "or" line, in place of what was there, opening its first open chapter. */
+internal fun NextContent.naming(branch: SeriesEntry?, open: (Long) -> Unit): NextContent {
+    val chapter = branch?.next ?: return this
+    return NextContent(tag, tagColor, title, sub, onClick, "New story: ${branch.series.title}", { open(chapter.story.id) }, progress = progress)
+}
+
 @Composable
 private fun NextCard(d: Dashboard, vm: AppViewModel) {
-    val story = nextContent(d.next, d, vm)
-    // While kana are due, practising them comes first, with the reviews or story on the "or" line. Not
-    // before a warm-up: it opens with its own row of kana, after any checks that are due.
-    val warmUp = (d.next as? NextUp.Read)?.chapter?.item?.warmUp == true
-    val kana = d.kana?.takeIf { it.due > 0 && !warmUp }
+    val story = nextContent(d.next, d, vm).naming(d.branch) { vm.openStory(it) }
+    val kana = kanaLeading(d)
     val c = if (kana == null) story else {
         val first = Suggest.kanaFirst(d.next, d.daysAway)
         val counts = listOfNotNull(

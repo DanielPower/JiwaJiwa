@@ -59,6 +59,7 @@ import ca.danielpower.jstudy.core.LessonPiece
 import ca.danielpower.jstudy.core.Lessons
 import ca.danielpower.jstudy.core.TopicLines
 import ca.danielpower.jstudy.core.AddedChapters
+import ca.danielpower.jstudy.core.BranchMention
 import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.Pace
@@ -135,6 +136,8 @@ data class Dashboard(
     val start: PathStart = PathStart(0, 0),
     /** The title of the story before [start], when it's the one story folded whole. */
     val startAfter: String? = null,
+    /** A story that has branched off your path, for the card's "or" line this study day ([BranchMention]). */
+    val branch: SeriesEntry? = null,
 )
 
 /** A word showing a kana: as written, as read (the kana may be in a kanji's reading), and what it means. */
@@ -1971,6 +1974,14 @@ class Repository private constructor(context: Context) {
         return path.filter { it.series.id in ids && it.next != null && it.readCount == 0 }.sortedBy { it.series.side }
     }
 
+    /** Of the [open] branches, the one Home names under the [card] story today ([BranchMention]), keeping the record of it. */
+    fun mentionBranch(open: List<SeriesEntry>, card: String, today: Long): SeriesEntry? {
+        val record = BranchMention.Record.parse(store.getValue(BRANCH_MENTION))
+        val result = BranchMention.of(open.map { it.series.id }, card, today, record)
+        if (result.record != record) result.record?.let { store.setValues(mapOf(BRANCH_MENTION to it.format())) }
+        return open.firstOrNull { it.series.id == result.shown }
+    }
+
     /** What Home suggests: see [Suggest.next]. */
     private fun nextUp(now: Long, daysAway: Int): NextUp<ChapterEntry> {
         val path = storyPath()
@@ -2170,6 +2181,8 @@ class Repository private constructor(context: Context) {
         private const val LEVEL_FILL = "level_fill"
         /** The chapters, by path id, that aren't new to you: every one not behind you, and those pointed out ([AddedChapters]). */
         private const val CHAPTERS_LISTED = "chapters_listed"
+        /** The branch story Home last named, its day, and those it won't name again ([BranchMention.Record]). */
+        private const val BRANCH_MENTION = "branch_mention"
         /** The kana notes shown, each with the chapter it's shown in ([KanaNotes.format]). */
         private const val KANA_NOTES = "kana_notes"
 
