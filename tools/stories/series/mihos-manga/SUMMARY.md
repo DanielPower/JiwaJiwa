@@ -68,7 +68,7 @@ Between shifts at the shop Miho has only a few pages done; Kenta, who knows dead
 
 Miho goes to the studio to draw the band as they play; Rin says the heroine's face is wrong, because on stage Yuki always smiles, and Daichi wants to look cooler.
 
-- 118 words; 0 new of 3 allowed.
+- 119 words; 0 new of 3 allowed.
 
 ### 7. When I was a kid (`mihos-manga/when-i-was-a-kid`)
 
@@ -82,8 +82,8 @@ Drawing late in Yuki's room, Miho tells her how she started: a quiet kid alone a
 
 On her day off Miho goes home to her mom's to look at her childhood notebooks, and finds the first manga she ever drew: a girl with a guitar who sings, and a band.
 
-- 134 words; 3 new of 4 allowed.
-- New: 昔 (むかし, N4), 全部 (ぜんぶ, N5), 初めて (はじめて, N5).
+- 137 words; 4 new of 4 allowed.
+- New: 昔 (むかし, N4), 所 (ところ, N5), 全部 (ぜんぶ, N5), 初めて (はじめて, N5).
 
 ### 9. The ending (`mihos-manga/the-ending`)
 
@@ -96,16 +96,16 @@ Miho can't get her manga's last page right and asks the band; Daichi wants the h
 
 The last three days: drawing before work, after work and before bed; Yuki and Sora come to help, make her eat, and at dawn on the last day of summer they send it off from the konbini.
 
-- 147 words; 2 new of 4 allowed.
+- 153 words; 4 new of 4 allowed.
 - Teaches ～前に / ～た後で / ～てから (`mae-ni`).
-- New: あと (N5), 早い (はやい, N5).
+- New: あと (N5), 物 (もの, N5), 先 (さき, N5), 早い (はやい, N5).
 
 ### 11. Waiting (`mihos-manga/waiting`)
 
 Summer turns to autumn and Miho waits for the results without drawing, until Kenta tells her to start the next one; then the woman from the publisher calls: she's an editor, and she's read it.
 
-- 171 words; 4 new of 5 allowed.
-- New: 思い出す (おもいだす, N4), 結果 (けっか, N3), スマホ (not JLPT), 編集者 (へんしゅうしゃ, not JLPT).
+- 174 words; 5 new of 5 allowed.
+- New: 思い出す (おもいだす, N4), 結果 (けっか, N3), スマホ (not JLPT), 本 (ほん, N5), 編集者 (へんしゅうしゃ, not JLPT).
 
 ### 12. Honourable mention (`mihos-manga/honourable-mention`)
 
@@ -121,4 +121,4 @@ Read in order after the stories it follows, a reader knows these by the end of t
 
 Grammar: だ / です (`da`), ～た (`ta`), が (`ga`), は (`wa`), ～ない (`nai`), よ / ね / な / でしょ (`yo-ne`), の (`no`), ～たい (`tai`), を (`wo`), も (`mo`), です / ます / か (`masu`), から / まで (`kara-made`), と (`to`), ～て / ～てください (`te-kudasai`), に (`ni`), ～てる / ～ている (`te-iru`), で (`de`), これ / それ / あれ / どれ (`kosoado`), から (`kara-because`), ～んだ / ～の？ (`n-desu`), あのー / えーと (`filler`), ～じゃない / じゃん (`janai`), ～けど / ～が (`keredo`), ～よう / ～おう (`volitional`), ～と思う / ～と (`to-omou`), ～って / ～という (`tte`), かな / かも (`kana`), 一つ / 一人 / 一回 (`counters`), ～える / ～られる (`potential`), ～たら (`tara`), ～なきゃ / ～なくてもいい (`nakereba`), ～くなる / ～になる / ～く (`naru`), ～みたい / ～そう (`mitai`), ～ちゃう / ～てしまう (`te-shimau`), ～てみる (`te-miru`), だけ / しか (`dake`), ～に行く / へ (`ni-iku`), より / ～のほうが (`yori`), ～とき (`toki`), ～前に / ～た後で / ～てから (`mae-ni`).
 
-292 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 外 山 きれい ビル 高い あ ここ どこ わかる コンビニ いらっしゃいませ いい うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う 出す まだ これ 卵 ビール 熱い ゆっくり ラーメン屋 店長 バイト やる 朝 おはよう 眠い ゲーム 好き 今夜 コーヒー 飲む ありがとう 今日 ゴミ 日 はい おいしい お願いする すみません ちょっと 待つ 負ける もう 一回 休み マンガ 店 じゃあ おもしろい うるさい ベース ごめん 洗濯 雨 降る ライブ 行く 楽しみ 春 公園 桜 写真 撮る 友達 電話 母 元気 夏 暑い 水 祭り 花火 見る あれ あそこ どれ 夜 空 一緒 会社 仕事 頑張る 秋 寒い 帰る 新しい 曲 歌う 冬 雪 来年 最後 寂しい 本当に いる 荷物 大学 この 今 僕 スーツ 俺 する 何 ある また こんばんは いつも みんな 誰 読む そう 歌 声 知る 聞く 私 バンド 明日 疲れる こんな 一人 どう 大丈夫 敬語 ほら 同じ ノート たくさん 作る オープン マイク 言う ライブハウス こっち ギター 楽しい 次 無理 最高 思う たぶん できる 忙しい 去年 毎日 練習 考える 名前 書く 字 なんで 怒る バカ 久しぶり 動画 送る 出る 忘れる 緊張する 手 ステージ 笑う 終わる 静か そんな そこ 持つ 弾く ドラム 音 上手 三 人 スタジオ 借りる 聞こえる 一番 もし 勝つ 違う 決める 有名 話す 全然 絶対 いつ ちゃんと 自分 優しい 汗 すぐ 三日 あの うれしい なる 一つ それ ない すごい 時々 絵 描く かっこいい 顔 怖い 言葉 それから 難しい 会う エアコン 死ぬ アイス 切れる 弦 三本 寝る 上 最初 三つ 前 ずっと 泣く もっと 長い あまり 子供 拍手する おやすみ 私たち ほか 俺たち 始まる 今年 呼ぶ 雑誌 コンテスト 見せる 話 主人公 締め切り 出版社 プロ 電車 線 下手 どっち 時間 ページ 少し 家 夢 マンガ家 昔 全部 初めて そして だから 大事 心配 あと 早い 思い出す 結果 スマホ 編集者 いいえ 佳作 おめでとうございます とても 名刺
+300 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 外 山 きれい ビル 高い あ ここ どこ わかる コンビニ いらっしゃいませ いい うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う 出す まだ これ 卵 ビール 熱い ゆっくり ラーメン屋 店長 バイト やる 朝 おはよう 眠い ゲーム 好き 今夜 コーヒー 飲む ありがとう 今日 ゴミ 日 はい おいしい お願いする すみません ちょっと 待つ 負ける もう 一回 休み マンガ 店 じゃあ おもしろい うるさい ベース ごめん 洗濯 雨 降る ライブ 行く 楽しみ 春 公園 桜 写真 撮る 友達 電話 母 元気 夏 暑い 水 祭り 花火 見る あれ あそこ どれ 夜 空 一緒 会社 仕事 頑張る 秋 寒い 帰る 新しい 曲 歌う 冬 雪 来年 最後 寂しい 本当に いる 荷物 大学 この 今 僕 スーツ 俺 する 何 ある また こんばんは いつも みんな 誰 読む そう 歌 声 知る 聞く 私 バンド 明日 疲れる こんな 一人 どう 大丈夫 敬語 ほら 同じ ノート たくさん 作る オープン マイク 言う ライブハウス こっち ギター 楽しい 次 無理 最高 思う たぶん できる 忙しい 去年 毎日 練習 考える 名前 書く 字 なんで 怒る バカ 久しぶり 動画 送る 出る 忘れる 緊張する 手 ステージ 笑う 終わる 静か そんな そこ 持つ 弾く ドラム 音 上手 三 人 スタジオ 借りる 聞こえる 一番 もし 勝つ 違う 決める 有名 話す 全然 絶対 いつ ちゃんと 自分 優しい 汗 すぐ 三日 あの うれしい なる 一つ それ ない すごい 時々 絵 描く かっこいい 顔 怖い 言葉 それから 難しい 会う エアコン 死ぬ アイス 切れる 弦 三本 寝る 上 最初 三つ 前 ずっと 泣く もっと 長い あまり 子供 拍手する いくつ おやすみ 私たち ほか 俺たち 始まる 今年 呼ぶ 中 下 近く 雑誌 コンテスト 見せる 話 主人公 締め切り 出版社 プロ 電車 線 下手 どっち 時間 ページ 少し 家 夢 マンガ家 昔 所 全部 初めて そして だから 大事 心配 あと 物 先 早い 思い出す 結果 スマホ 本 編集者 いいえ 佳作 おめでとうございます とても 名刺
