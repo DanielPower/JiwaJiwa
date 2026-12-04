@@ -5,10 +5,12 @@
   "paragraphs": [
     [["朝だ。", "Morning."], ["大学に来た。", "I got to the university."]],
     [["今日は、301に行く。", "Today I'm going to room 301."]],
+    {"note": "Room numbers are often read a digit at a time: 301 is san-maru-ichi, with maru (a circle) for the zero."},
     [["大学は大きい。", "The university is big."], ["ビルも多い。", "And there are lots of buildings."]],
     [["「…301は、どこ？」", "\"…Where's 301?\""]],
     [["地図を見た。", "I looked at the map."], ["…わからない。", "…I can't make it out."]],
     [["右か、左か。", "Right, or left?"]],
+    {"note": "か between two choices means \"or\": 右か、左か, right or left."},
     [["向こうに、地図を見てる人がいる。", "Over there, someone else is looking at a map."]],
     [["メイ|「あのー、すみません。」", "\"Um, excuse me.\""], ["メイ|「301は、どこですか？」", "\"Where is 301?\""]],
     [["ソラ|「えーと…僕も、301に行きます。」", "\"Um… I'm going to 301 too.\""], ["ソラ|「でも、わかりません。」", "\"But I don't know where it is.\""]],
