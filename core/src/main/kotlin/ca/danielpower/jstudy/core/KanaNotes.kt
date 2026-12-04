@@ -88,10 +88,20 @@ object KanaNotes {
     /**
      * The notes chapters read before kana notes came in would have shown, for [pick]'s
      * `shown`, so they aren't shown again: [read] is each chapter's id, paragraphs and
-     * own notes, in the order they were read.
+     * own notes, in the order they were read. No more of [read] is taken once every
+     * note that can show has, so its text needn't be parsed (#488).
      */
-    fun shownBefore(read: List<Triple<String, List<List<ReadingWord>>, List<String>>>, learning: Set<String>): Map<String, String> =
-        read.fold(emptyMap()) { shown, (id, paragraphs, notes) -> shown + pick(paragraphs, learning, shown, id, notes).associate { it.note.id to id } }
+    fun shownBefore(read: Sequence<Triple<String, List<List<ReadingWord>>, List<String>>>, learning: Set<String>): Map<String, String> {
+        // Only a note with a kana you're learning can show, and each shows once: later chapters add nothing after that.
+        val possible = KanaNote.entries.filter { note -> note.kana.any { it in learning } }.map { it.id }
+        var shown = emptyMap<String, String>()
+        val chapters = read.iterator()
+        while (!shown.keys.containsAll(possible) && chapters.hasNext()) {
+            val (id, paragraphs, notes) = chapters.next()
+            shown = shown + pick(paragraphs, learning, shown, id, notes).associate { it.note.id to id }
+        }
+        return shown
+    }
 
     /** [shown] as saved: `id=chapter` pairs, comma-separated. */
     fun parse(saved: String?): Map<String, String> =

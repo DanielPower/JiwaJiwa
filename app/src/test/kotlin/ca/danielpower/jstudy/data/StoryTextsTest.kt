@@ -25,18 +25,18 @@ class StoryTextsTest {
     private val learning = KanaState(KanaKnown.NONE, emptyMap()).unclear
     private val read = listOf("a/one", "a/two", "b/one")
 
-    private fun notes(texts: List<List<List<ReadingWord>>>) =
-        KanaNotes.shownBefore(read.zip(texts) { id, p -> Triple(id, p, emptyList<String>()) }, learning)
+    private fun notes(text: (String) -> List<List<ReadingWord>>) =
+        KanaNotes.shownBefore(read.asSequence().map { Triple(it, text(it), emptyList<String>()) }, learning)
 
     @Test
     fun `a one-time pass over the chapters read gives the same notes without keeping them`() {
         val cached = StoryTexts { files.getValue(it) }
-        val expected = notes(read.map { cached[it] })
+        val expected = notes { cached[it] }
         assertEquals(setOf("wa", "small-tsu", "chi", "shi", "o"), expected.keys)
 
         val texts = StoryTexts { files.getValue(it) }
         texts["b/two"]
-        assertEquals(expected, notes(texts.once(read)))
+        assertEquals(expected, notes(texts.once()))
         assertEquals(setOf("b.json"), texts.kept)
     }
 
@@ -45,7 +45,7 @@ class StoryTextsTest {
         val opened = mutableListOf<String>()
         val texts = StoryTexts { opened += it; files.getValue(it) }
         texts["b/two"]
-        assertEquals(read.map { pages.getValue(it) }, texts.once(read))
+        assertEquals(read.map { pages.getValue(it) }, read.map(texts.once()))
         assertEquals(listOf("b.json", "a.json"), opened)
         assertTrue(texts["a/one"].isNotEmpty())
         assertEquals(setOf("a.json", "b.json"), texts.kept)

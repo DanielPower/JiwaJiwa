@@ -18,12 +18,13 @@ class StoryTexts(private val read: (file: String) -> String) {
     }
 
     /**
-     * Each of [ids]' paragraphs without keeping them: a pass over every chapter read
-     * would otherwise hold them all (about 10 MB for years of reading, #406).
+     * A lookup of paragraphs that keeps nothing here, for one pass over the chapters
+     * read, which would otherwise hold them all (about 10 MB for years of reading,
+     * #406). A file is parsed when first asked for, and goes with the lookup.
      */
-    fun once(ids: List<String>): List<List<List<ReadingWord>>> {
+    fun once(): (String) -> List<List<ReadingWord>> {
         val parsed = HashMap<String, Map<String, List<List<ReadingWord>>>>()
-        return ids.map { id ->
+        return { id ->
             val file = StoryText.file(id)
             val pages = synchronized(files) { files[file] } ?: parsed.getOrPut(file) { StoryText.parse(read(file)) }
             pages[id].orEmpty()
