@@ -410,7 +410,7 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
         // The grade buttons go beside the card on a phone on its side, so the card keeps the height for the word (#461).
         val config = LocalConfiguration.current
         val buttonsBeside = config.screenWidthDp > config.screenHeightDp && config.screenHeightDp < 480
-        val buttons: @Composable (Modifier) -> Unit = { each ->
+        val buttons: @Composable (Modifier, Modifier) -> Unit = { each, showAnswer ->
             // At least 72dp, taller when the phone's text size needs it, so "Wrong" and "Right" always show (#378).
             if (state.revealed) {
                 GradeButton(right = false, onClick = { vm.answer(false) }, modifier = each) {
@@ -420,7 +420,7 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
                     GradeLabel("○", "Right")
                 }
             } else {
-                SecondaryButton(onClick = vm::reveal, modifier = each) {
+                SecondaryButton(onClick = vm::reveal, modifier = showAnswer) {
                     Text("Show answer", fontSize = 18.sp, textAlign = TextAlign.Center)
                 }
             }
@@ -552,7 +552,8 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
                     Modifier.width(168.dp).fillMaxHeight().padding(start = 12.dp, end = 20.dp, top = 12.dp, bottom = 20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
                 ) {
-                    buttons(Modifier.fillMaxWidth().heightIn(min = 72.dp))
+                    // Show answer fills the column, so the tap that flips the card isn't over Right.
+                    buttons(Modifier.fillMaxWidth().heightIn(min = 72.dp), Modifier.fillMaxWidth().weight(1f))
                 }
             }
         }
@@ -561,10 +562,19 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
             modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            buttons(Modifier.weight(1f).heightIn(min = 72.dp))
+            buttons(Modifier.weight(1f).heightIn(min = 72.dp), Modifier.weight(1f).heightIn(min = 72.dp))
         }
     }
 }
+
+/**
+ * Whether a grade tap at [at] counts, on a card whose answer showed at [revealedAt]: not before the
+ * answer shows, nor within FLIP_GAP of it, since Show answer sits where Right comes up and a double
+ * tap would otherwise grade the card without a decision.
+ */
+internal fun gradeTapCounts(revealedAt: Long?, at: Long): Boolean = revealedAt != null && at - revealedAt >= FLIP_GAP
+
+private const val FLIP_GAP = 300L
 
 /** The word's reading in romaji, for kana you're still learning: on the answer, and on the front for kana not practised yet. */
 @Composable

@@ -94,6 +94,8 @@ class BaselineProfileGenerator {
         if (!click(By.text("Start studying"), 5_000)) return
         repeat(6) { i ->
             if (!click(By.text("Show answer"), 3_000)) return@repeat
+            // The app ignores a grade tapped in the first moment after the answer shows.
+            Thread.sleep(400)
             click(By.text(if (i == 2) "Wrong" else "Right"), 3_000)
             device.waitForIdle()
         }

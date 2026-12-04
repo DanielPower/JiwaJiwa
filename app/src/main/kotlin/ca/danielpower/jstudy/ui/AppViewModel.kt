@@ -160,6 +160,8 @@ sealed interface Screen {
         val canUndo: Boolean,
         /** Say under the counts that learning words come back, while their count looks stuck. */
         val comesBackHint: Boolean = false,
+        /** When the answer showed, so a double tap on Show answer can't grade the card (#461). */
+        val revealedAt: Long? = null,
     ) : Screen
 
     /** Only learning steps remain and none is due yet. */
@@ -666,7 +668,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         )
     }
 
-    fun reveal() = _screen.update { if (it is Screen.Review) it.copy(revealed = true) else it }
+    fun reveal() = _screen.update { if (it is Screen.Review && !it.revealed) it.copy(revealed = true, revealedAt = now()) else it }
 
     fun toggleFurigana() = _screen.update {
         if (it is Screen.Review && it.current.furigana != FuriganaMode.OFF && it.current.word.showsKanji) {
@@ -678,9 +680,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     fun answer(correct: Boolean) = launchIo {
         val state = _screen.value as? Screen.Review ?: return@launchIo
-        if (!state.revealed) return@launchIo
-        val s = session ?: return@launchIo
         val now = now()
+        if (!gradeTapCounts(state.revealedAt, now)) return@launchIo
+        val s = session ?: return@launchIo
         val (answer, u) = repo.answer(state.current.card, correct, now)
         s.answered(answer.card, repo.endOfToday(now))
         undo = u
