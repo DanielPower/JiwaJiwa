@@ -16,6 +16,7 @@ import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.KanaLesson
+import ca.danielpower.jstudy.core.KanaNotes
 import ca.danielpower.jstudy.core.KanaPreview
 import ca.danielpower.jstudy.core.KanaResult
 import ca.danielpower.jstudy.core.KanaRules
@@ -886,7 +887,7 @@ class Repository private constructor(context: Context) {
             words = dictionary.words(ids),
             statuses = statuses,
             lesson = topic,
-            notes = notes(story),
+            notes = notes(story, paragraphs, kana),
             noteRuns = chapterOf(story)?.let { text(Lessons.notesId(it)) }.orEmpty(),
             lessons = lessons(),
             extra = extra,
@@ -924,10 +925,25 @@ class Repository private constructor(context: Context) {
     private fun chapterOf(story: SavedStory): PathStory? =
         catalog.chapters.firstOrNull { it.second.story.id == story.pathId }?.second?.story
 
-    /** A chapter's notes, each shown from the end of the paragraph before it; two after one paragraph share its marker. */
-    private fun notes(story: SavedStory): Map<Int, List<List<LessonPiece>>> {
+    /**
+     * A chapter's notes, each shown from the end of the paragraph before it; two after one paragraph share its marker.
+     * Then its kana notes ([KanaNotes]), after the paragraph each kana first comes in, saved as shown here.
+     */
+    private fun notes(story: SavedStory, paragraphs: List<List<ReadingWord>>, kana: KanaState): Map<Int, List<List<LessonPiece>>> {
         val chapter = chapterOf(story) ?: return emptyMap()
-        return chapter.notes.zip(Lessons.notes(chapter)).groupBy({ it.first.before - 1 }, { it.second })
+        val own = chapter.notes.zip(Lessons.notes(chapter)).groupBy({ it.first.before - 1 }, { it.second })
+        // Unset before kana notes came in: the chapters already read had their chance to show them.
+        val shown = store.getValue(KANA_NOTES)?.let(KanaNotes::parse) ?: KanaNotes.shownBefore(
+            store.pathStories().values.filter { it.readAt != null }.sortedBy { it.readAt }
+                .mapNotNull { s -> chapterOf(s)?.let { Triple(it.id, paragraphs(s), it.notes.map { n -> n.text }) } },
+            kana.unclear,
+        )
+        val picked = KanaNotes.pick(paragraphs, kana.unclear, shown, chapter.id, chapter.notes.map { it.text })
+        if (store.getValue(KANA_NOTES) == null || picked.any { it.note.id !in shown }) {
+            store.setValues(mapOf(KANA_NOTES to KanaNotes.format(shown + picked.associate { it.note.id to chapter.id })))
+        }
+        val added = picked.filter { it.text != null }.groupBy({ it.p }, { listOf<LessonPiece>(LessonPiece.English(it.text!!)) })
+        return (own.keys + added.keys).associateWith { own[it].orEmpty() + added[it].orEmpty() }
     }
 
     /** The bundled pages split into words as the story tools read them, a story's file at a time (core [StoryText]). */
@@ -1895,6 +1911,9 @@ class Repository private constructor(context: Context) {
         listOf(limits.endOfToday, limits.reviewDueBefore, limits.answeredSince)
 
     companion object {
+        /** The kana notes shown, each with the chapter it's shown in ([KanaNotes.format]). */
+        private const val KANA_NOTES = "kana_notes"
+
         /** DailyLimits.isDue in SQL. */
         private const val REVIEW_DUE =
             "(due_at < ? OR (due_at < ? AND (last_review_at IS NULL OR last_review_at < ?)))"

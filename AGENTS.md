@@ -170,7 +170,12 @@ version 9 deleted the old kana cards):
   over new grammar) over kana not practised yet; it goes after a kana's
   first drill. Furigana over a kanji turns to romaji as a whole if any of
   its kana is unread. The word pane and the review card show romaji while
-  a kana isn't Clear.
+  a kana isn't Clear. The first chapter you open that uses し, ち, つ,
+  を, a small っ, or は or へ as a particle, while that kana isn't Clear,
+  adds a one-line 注 note after the paragraph it's first in ("は is ha; as
+  a particle it's said wa."), unless the chapter's own note says it
+  (core `KanaNotes`, #182). Each shows in that one chapter only (the
+  `kana_notes` value); chapters read before it count as having shown them.
 - Setup asks Both / Hiragana only / Neither; unset (older installs) is
   Both. Settings has the same row. Unless Both, setup skips the Level page
   (they start from the first story, no JLPT level) and the Direction page;
