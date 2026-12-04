@@ -66,23 +66,40 @@ class KanaTest {
         for (form in listOf("とうきょう", "ときょう", "とおきょ", "とうきょうと")) assertTrue(tokyo.regex.containsMatchIn(form), form)
         assertTrue(tokyo.regex.matches("とうきょう"))
         assertFalse(tokyo.regex.containsMatchIn("とけいきょ"))
-        assertEquals("%お%はよ%", Kana.longVowels("ohayo")!!.like)
+        assertEquals("%お%は%よ%", Kana.longVowels("ohayo")!!.like)
         assertTrue(Kana.longVowels("ohayo")!!.regex.matches("おはよう"))
         assertTrue(Kana.longVowels("sense")!!.regex.matches("せんせい"))
         assertNull(Kana.longVowels("sensei"))
         assertTrue(Kana.longVowels("sensee")!!.regex.matches("せんせい"))
         assertEquals("%せんせ_%", Kana.longVowels("sensee")!!.like)
-        // A long vowel at the end needs no pattern of its own: ありがとう starts with ありがと.
-        assertNull(Kana.longVowels("arigato")!!.like)
+        // A long vowel at the end needs no pattern of its own: にんじゃ starts what it finds.
+        assertNull(Kana.longVowels("ninja")!!.like)
         assertTrue(Kana.longVowels("arigato")!!.regex.matches("ありがとう"))
     }
 
     @Test
+    fun `katakana's long mark and long a, i and e are found too`() {
+        // Forms are matched as hiragana, so コーヒー is こーひー.
+        val kohi = Kana.longVowels("kohi")!!
+        assertEquals("%こ%ひ%", kohi.like)
+        assertEquals("%コ%ヒ%", kohi.katakanaLike)
+        assertTrue(kohi.regex.matches("こーひー"))
+        assertTrue(Kana.longVowels("keki")!!.regex.matches("けーき"))
+        assertTrue(Kana.longVowels("okasan")!!.regex.matches("おかあさん"))
+        assertTrue(Kana.longVowels("okasan")!!.regex.matches("おかさん"))
+        assertTrue(Kana.longVowels("ojisan")!!.regex.matches("おじいさん"))
+        assertTrue(Kana.longVowels("onesan")!!.regex.matches("おねえさん"))
+        assertTrue(Kana.longVowels("onesan")!!.regex.matches("おねいさん"))
+        // A long vowel already typed isn't lengthened again; only お could still be long.
+        assertEquals("お[うおー]?かあさん", Kana.longVowels("okaasan")!!.regex.pattern)
+        assertEquals("お[うおー]?ね[えい]さん", Kana.longVowels("oneesan")!!.regex.pattern)
+    }
+
+    @Test
     fun `long vowels are only tried where one could be`() {
-        // Already typed long, before ん, or no vowel that could be long.
+        // Already typed long, or before ん.
         assertNull(Kana.longVowels("toukyou"))
         assertNull(Kana.longVowels("hon"))
-        assertNull(Kana.longVowels("kana"))
         // A kana alone stays as it is, and English isn't romaji.
         assertNull(Kana.longVowels("to"))
         assertNull(Kana.longVowels("to eat"))

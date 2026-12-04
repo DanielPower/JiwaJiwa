@@ -38,6 +38,12 @@ class DictionarySearchTest {
         word(8, "とうきょう", "[\"Tokyo\"]")
         word(9, "ありがとう", "[\"thank you\"]")
         word(10, "せんせい", "[\"teacher\"]")
+        word(11, "コーヒー", "[\"coffee\"]")
+        word(12, "おかあさん", "[\"mother\"]")
+        word(13, "おねえさん", "[\"older sister\"]")
+        word(14, "おじいさん", "[\"grandfather\"]")
+        word(15, "おばさん", "[\"aunt\"]")
+        word(16, "おばあさん", "[\"grandmother\"]")
         dictionary = Dictionary(db, "test", context.assets)
     }
 
@@ -97,5 +103,17 @@ class DictionarySearchTest {
         assertEquals(1, search("arigato")[9L])
         assertEquals(0, search("arigatou")[9L])
         assertEquals(1, search("sensee")[10L])
+    }
+
+    @Test
+    fun `katakana's long mark and long a, i and e are found, a step after one typed exactly`() {
+        assertEquals(1, search("kohi")[11L])
+        assertEquals(1, search("okasan")[12L])
+        assertEquals(1, search("onesan")[13L])
+        assertEquals(1, search("ojisan")[14L])
+        // おばさん is what was typed; おばあさん only with a long vowel added.
+        assertEquals(0, search("obasan")[15L])
+        assertEquals(1, search("obasan")[16L])
+        assertEquals(0, search("obaasan")[16L])
     }
 }
