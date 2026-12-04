@@ -248,7 +248,9 @@ class StoryCheck(private val tools: StoryTools) {
      * Each setup's learner reading [pathOrder] from where their path starts
      * ([StoryPath.start]): no level (Neither, after the warm-ups, or Both,
      * which open chapters alike) and each reading level, which fills in its words and grammar. Every
-     * word of a chapter read is learned. A chapter that isn't open by then
+     * word of a chapter read is learned, as in the app: finishing a chapter starts each of its words
+     * as a learning card, and a word counts as known once its card has left New, with no review
+     * needed. A chapter that isn't open by then
      * is a problem naming what it's missing and where else the path has it.
      */
     private fun pathOrderProblems(): List<Pair<String, List<Problem>>> {
