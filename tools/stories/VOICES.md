@@ -1,0 +1,33 @@
+# Where the voices come from
+
+Every voice in `voices.json` is a public voice from Fish Audio's library.
+Fish's own official voices (author "Fish Official") are Fish's to offer for
+any use. A community voice was uploaded by someone else, so before launch each
+one must be re-cast or get Fish's written OK (DAN-50 in the vision doc). When
+you cast or re-cast someone, update this table too. Each voice's page is
+`https://fish.audio/m/<id>`.
+
+| Who | Voice | Source | Fish id | Author (Fish user id) |
+| --- | --- | --- | --- | --- |
+| Narrator | 信ボイスver1.0 | Community | `92c556e1a13e4ac7add3d1a8665c3cb8` | 株式会社Namaka (`70f74d7ca02b45aca9f24bbe7a8ff5b4`) |
+| アレックス | 士道 | Community | `8f99ad75c8184f1db0c21d3a906445a4` | 1025942417 (`eaeb6eb3df9f40ddba7bd45cd0c7f36e`) |
+| ユキ | あかり Akari | Fish official | `97eda32449cf443bbc4b8782853ca554` | Fish Official |
+| ケンタ | ほしVer4 | Community | `4da3f8598f874e47a55eb887783575f7` | 株式会社Namaka (`70f74d7ca02b45aca9f24bbe7a8ff5b4`) |
+| ミホ | 元気な女性v2 | Community | `63bc41e652214372b15d9416a30a60b4` | 比留間大地 (`93eed0f47edc44ad87fe1b3f7c9ff50f`) |
+| 店長 | じん Jin | Fish official | `d738c70d206149e69f8e3b6fc8af9d96` | Fish Official |
+| 母 | 落ち着いた女性 | Community | `0089dce5fefb4c6ba9b9f2f0debe1ddc` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
+| 田中 | 美咲 Misaki | Fish official | `35c8e5ae5239435f8d9c26c86802b86d` | Fish Official |
+| 佐藤 | きょうこ Kyoko | Fish official | `b2d9d8db057042688a5e318b8f405bc2` | Fish Official |
+| ソラ | さとる Satoru | Fish official | `297a6fd278df47c3b9da9bfdf55ac89a` | Fish Official |
+| リン | しおり Shiori | Fish official | `5da7f24e9e274f91b2b677669c818ce9` | Fish Official |
+| ダイチ | 元気な男性 | Community | `f92df673645b4436ac0a8c3a0caff8db` | clch (`16d66b2ca5fe4616a0f868b384e199af`) |
+| メイ | 元気な女性 | Community | `5161d41404314212af1254556477c17d` | 比留間大地 (`93eed0f47edc44ad87fe1b3f7c9ff50f`) |
+| 山本 | まこと Makoto | Fish official | `59a78821a8924989b70d2a63d588e8eb` | Fish Official |
+| タクミ | 純 Jun 02 | Community | `4736d29b6bb346049ace3d8bd0b7faeb` | Junichi Sakaki (`7277d294f91f4e0787375ff714931818`) |
+| Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
+| Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
+| Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
+
+No story sets its own `narrator` yet. The kana clips in
+`app/src/main/assets/audio` are in the narrator's voice, so they come under
+DAN-50 too.
