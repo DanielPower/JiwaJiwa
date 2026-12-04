@@ -50,4 +50,4 @@ Read in order after the stories it follows, a reader knows these by the end of t
 
 Grammar: .
 
-14 words: あおい 家 いい ここ 赤い すし おいしい 暑い あ 高い 夏 何 ねこ 犬
+14 words: 青い 家 いい ここ 赤い すし おいしい 暑い あ 高い 夏 何 ねこ 犬
