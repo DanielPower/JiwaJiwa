@@ -248,7 +248,12 @@ Other features (all shipped):
   (`ProgressStore.respreadLevelFill`, the `level_spread` value), only cards
   never answered or read since. Words already higher keep their
   progress. Raising the level in Settings asks first; lowering changes
-  nothing. No random mastery jitter.
+  nothing. After each app update, words and grammar topics that joined your
+  level's lists since are filled in the same way, adding only
+  (`Repository.catchUpReadLevel`, #318, #362). Each is recorded once
+  covered (`level_words`, `level_topics`), so one you reset later stays
+  reset. Today grammar has no reset of its own; only erasing all data
+  clears it. No random mastery jitter.
 - Reader word pane: "I forgot this" on words with a review card (not on
   grammar pages), shown as "✓ Forgot" with Undo once tapped; each gives one
   Wrong review when the story is finished. Tapping a word never counts as
