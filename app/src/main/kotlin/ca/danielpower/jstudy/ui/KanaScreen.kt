@@ -237,7 +237,7 @@ internal fun MarkedText(text: String, style: TextStyle, color: Color, modifier: 
         }
     }
     val ink = MaterialTheme.colorScheme.onSurface
-    val box = Placeholder(1.em, 1.em, PlaceholderVerticalAlign.TextCenter)
+    val box = Placeholder(1.1.em, 1.1.em, PlaceholderVerticalAlign.TextCenter)
     val content = mapOf(
         DAKUTEN to InlineTextContent(box) { MarkGlyph(ink, round = false) },
         HANDAKUTEN to InlineTextContent(box) { MarkGlyph(ink, round = true) },
@@ -254,23 +254,23 @@ private const val HANDAKUTEN = "handakuten"
  */
 @Composable
 private fun MarkGlyph(ink: Color, round: Boolean) {
-    val faint = MaterialTheme.colorScheme.outlineVariant
+    val faint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
     Canvas(Modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
         val stroke = h * 0.11f
         drawRoundRect(
             faint,
-            topLeft = Offset(w * 0.08f, h * 0.2f),
-            size = Size(w * 0.62f, h * 0.7f),
+            topLeft = Offset(w * 0.06f, h * 0.14f),
+            size = Size(w * 0.68f, h * 0.8f),
             cornerRadius = CornerRadius(h * 0.06f),
-            style = Stroke(h * 0.05f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(h * 0.1f, h * 0.07f))),
+            style = Stroke(h * 0.045f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(h * 0.09f, h * 0.06f))),
         )
         if (round) {
             drawCircle(ink, radius = w * 0.11f, center = Offset(w * 0.8f, h * 0.2f), style = Stroke(stroke * 0.8f))
         } else {
-            for (x in listOf(0.66f, 0.84f)) {
-                drawLine(ink, Offset(w * x, h * 0.04f), Offset(w * (x + 0.08f), h * 0.32f), stroke, StrokeCap.Round)
+            for (x in listOf(0.68f, 0.88f)) {
+                drawLine(ink, Offset(w * x, h * 0.02f), Offset(w * (x + 0.08f), h * 0.36f), stroke, StrokeCap.Round)
             }
         }
     }
