@@ -81,7 +81,18 @@ private fun KanaIntro(step: KanaStep.Intro, vm: AppViewModel) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp),
             )
-            for (unit in step.units) IntroRow(unit, step.examples[unit.text], step.preview) { vm.sayKana(unit.text) }
+            val later = step.comingUp.flatMapTo(HashSet()) { it.second }
+            for (unit in step.units.filter { it.text !in later }) IntroRow(unit, step.examples[unit.text], step.preview) { vm.sayKana(unit.text) }
+            // A later word's kana under one quiet line naming it, not the word on every row.
+            for ((line, kana) in step.comingUp) {
+                Text(
+                    line,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+                )
+                for (unit in step.units.filter { it.text in kana }) IntroRow(unit, null, step.preview) { vm.sayKana(unit.text) }
+            }
             if (step.looks.isNotEmpty()) LookAlike(step.looks, vm::sayKana)
         }
         PracticeButtons(vm, preview = step.preview)
@@ -89,7 +100,10 @@ private fun KanaIntro(step: KanaStep.Intro, vm: AppViewModel) {
 }
 
 /** The line over a chapter's kana preview. */
-internal const val PREVIEW_LINE = "Kana you haven't practised yet, from this story. A quick check of each, then the chapter."
+internal const val PREVIEW_LINE = "Kana you haven't practiced yet, from this story. A quick check of each, then the chapter."
+
+/** The line over a preview whose kana are all for a word in a later chapter; [KanaStep.Intro.comingUp] names it. */
+internal const val PREVIEW_LATER_LINE = "Kana you haven't practiced yet. A quick check of each, then the chapter."
 
 /**
  * "I know these" and Practice, under a new set's intro, or the vowels' lesson
@@ -114,14 +128,14 @@ internal fun PracticeButtons(vm: AppViewModel, preview: Boolean = false) {
 }
 
 /**
- * The close button and "New kana · set 2", over a set's lesson and its intro, or "Coming up" over a chapter's
- * [preview]. No total: 47 sets on day one reads as a mountain.
+ * The close button and "New kana · set 2", over a set's lesson and its intro, or "New kana" over a
+ * chapter's [preview] ("Coming up soon" there means a later chapter). No total: 47 sets on day one reads as a mountain.
  */
 @Composable
 internal fun NewKanaBar(set: Int, onClose: () -> Unit, preview: Boolean = false) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         WashiIconButton(WashiIcons.Close, if (preview) "Skip" else "Close", onClose)
-        Text(if (preview) "Coming up" else "New kana · set $set", style = MaterialTheme.typography.titleMedium)
+        Text(if (preview) "New kana" else "New kana · set $set", style = MaterialTheme.typography.titleMedium)
     }
 }
 

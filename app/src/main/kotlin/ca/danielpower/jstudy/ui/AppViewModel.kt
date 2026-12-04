@@ -19,6 +19,7 @@ import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.KanaLesson
 import ca.danielpower.jstudy.core.KanaLookNote
 import ca.danielpower.jstudy.core.KanaLooks
+import ca.danielpower.jstudy.core.KanaPreview
 import ca.danielpower.jstudy.core.KanaQuestion
 import ca.danielpower.jstudy.core.KanaResult
 import ca.danielpower.jstudy.core.KanaSession
@@ -282,7 +283,8 @@ sealed interface KanaStep {
     /**
      * A new set: its row's [line], each kana, its sound, and a word from the
      * stories with it in, by kana, then any lookalikes to tell apart. Or, as
-     * a chapter's [preview], the kana in it you haven't practised, each in its word.
+     * a chapter's [preview], the kana in it you haven't practised, each in its word,
+     * then any listed ahead for a later word, under [comingUp]'s line for that word.
      */
     data class Intro(
         val units: List<KanaUnit>,
@@ -291,6 +293,7 @@ sealed interface KanaStep {
         val line: String,
         val looks: List<KanaLookNote>,
         val preview: Boolean = false,
+        val comingUp: List<Pair<String, List<String>>> = emptyList(),
     ) : KanaStep
 
     /** A page on what's new in a set, before its [intro]; [examples] for the borrowed sounds' rows, by kana. */
@@ -824,7 +827,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         kanaFromReviewTab = false
         val s = repo.kanaPreviewSession(now(), kana)
         kanaSession = s
-        kanaIntro = KanaStep.Intro(s.newSet, repo.previewExamples(story, kana), 0, PREVIEW_LINE, emptyList(), preview = true)
+        val examples = repo.previewExamples(story, kana)
+        // Kana listed ahead for a word in a later chapter go under their own line, naming the word once.
+        val (here, later) = KanaPreview.groups(kana)
+        val comingUp = later.map { g -> KanaPreview.laterLine(g.first(), examples[g.first().kana]?.meaning.orEmpty()) to g.map { it.kana } }
+        val line = if (here.isEmpty()) PREVIEW_LATER_LINE else PREVIEW_LINE
+        kanaIntro = KanaStep.Intro(s.newSet, examples, 0, line, emptyList(), preview = true, comingUp = comingUp)
         askKana()
     }
 

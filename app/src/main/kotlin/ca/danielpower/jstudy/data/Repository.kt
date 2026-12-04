@@ -1502,7 +1502,9 @@ class Repository private constructor(context: Context) {
     /** [story]'s preview's words with their meanings, by kana, for its rows: "in 日本 (にほん, nihon), “Japan”"; none for a kana shown by itself. */
     fun previewExamples(story: SavedStory, kana: List<PreviewKana>): Map<String, KanaExample> = kana.filter { it.reading != it.kana }.associate { p ->
         // A phrase (日本だ) that's most of its sentence means what the sentence does: "It's Japan"; else the gloss of the word beside it.
-        val meaning = p.sentence?.let { story.translations.getOrNull(it) }?.removeSuffix(".")
+        // A name says who or what it is in English (アレックス: Alex), not a gloss of a word spelled the same.
+        val meaning = catalog.englishName(p.word)
+            ?: p.sentence?.let { story.translations.getOrNull(it) }?.removeSuffix(".")
             ?: p.wordId?.let { dictionary.word(it) }?.senses?.firstOrNull()?.glosses?.firstOrNull()?.let(KanaCourse::shortGloss)
         p.kana to KanaExample(p.word, p.reading, meaning.orEmpty(), p.sound, KanaPreview.saidLine(p))
     }
