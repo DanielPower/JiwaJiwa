@@ -104,12 +104,19 @@ object Kana {
 
     /**
      * Spellings to look up for a search query: the query itself, and for
-     * romaji or kana input, its hiragana and katakana forms.
+     * romaji or kana input, its hiragana and katakana forms. A word ending
+     * in わ, え or お is also looked up with は, へ or を, as it's said in
+     * こんばんは (#361), so "konbanwa" finds it; in hiragana only, since
+     * katakana words don't end in a particle.
      */
     fun searchVariants(query: String): List<String> {
         val q = query.trim()
         if (q.isEmpty()) return emptyList()
         val hiragana = romajiToHiragana(q) ?: toHiragana(q).takeIf(::isKana) ?: return listOf(q)
-        return listOf(q, hiragana, toKatakana(hiragana)).distinct()
+        val said = PARTICLES[hiragana.last()]?.takeIf { hiragana.length > 1 }?.let { hiragana.dropLast(1) + it }
+        return listOfNotNull(q, hiragana, toKatakana(hiragana), said).distinct()
     }
+
+    /** The particles written with one kana and said as another, by the kana they're said as. */
+    private val PARTICLES = mapOf('わ' to 'は', 'え' to 'へ', 'お' to 'を')
 }
