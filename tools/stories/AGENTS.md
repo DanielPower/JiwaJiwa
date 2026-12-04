@@ -192,6 +192,9 @@ for the chapter preview, which shows a kana a chapter or two before the
 text needs it, in the word coming up (アレックス), so that a chapter whose
 text needs more than 4 new kana can spread them out. The check fails a
 chapter over 4, and a kana listed after its first use, or listed twice.
+A mark (っ, ッ, ー) is practised in a word, and only in one whose other kana
+are in by then (`KanaSession.MARK_WORDS`): the check fails a chapter that
+introduces a mark none of its words can show yet.
 Side stories aren't held to the 4. Each story's `SUMMARY.md` says which
 kana each chapter introduces, and the app build writes them to
 `stories/kana.json` (chapter id to its kana, in order), which the preview reads.

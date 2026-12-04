@@ -265,8 +265,11 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     /** The chapters of the stories proper: the path, without the kana prologue, whose words aren't learned. */
     val pathChapters: List<Pair<PathSeries, Chapter>> by lazy { catalog.chapters.filter { !it.first.prologue } }
 
-    /** A chapter read in order with the kana it introduces ([StoryKana]); [late] are kana it lists that are in by then. */
-    data class KanaStep(val chapter: Chapter, val own: Boolean, val introduces: List<String>, val late: List<String>)
+    /**
+     * A chapter read in order with the kana it introduces ([StoryKana]); [late] are kana it lists that are in by then,
+     * and [known] every kana in once it's read.
+     */
+    data class KanaStep(val chapter: Chapter, val own: Boolean, val introduces: List<String>, val late: List<String>, val known: Set<String>)
 
     /** [series] read in order after the stories it follows, from the kana prologue's kana, with what each chapter introduces. */
     fun kanaWalk(series: PathSeries): List<KanaStep> {
@@ -275,7 +278,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
             val late = c.kana.filter { it in known }
             val introduces = (c.kana + StoryKana.inText(c.story.body)).distinct().filter { it !in known }
             known += introduces
-            KanaStep(c, c in series.chapters, introduces, late)
+            KanaStep(c, c in series.chapters, introduces, late, known.toSet())
         }
     }
 

@@ -377,14 +377,18 @@ class KanaSession(
     }
 
     private fun markQuestion(unit: KanaUnit, first: Boolean): KanaQuestion {
-        val (word, options) = MARK_WORDS.getValue(unit.text).random(random)
+        val (word, options) = markWords(unit.text, ::met).random(random)
         val shuffled = options.shuffled(random)
         return KanaQuestion(unit, false, word, shuffled, options.first(), shuffled.map { null }, first)
     }
 
     /** Kana you've met: the ones to draw wrong answers from. */
-    private fun pool(): List<KanaUnit> = KanaCourse.units.filter { u ->
-        !u.mark && (known.covers(u.script) || (progress[u.text]?.stage ?: KanaStage.NEW) != KanaStage.NEW || u.text in items)
+    private fun pool(): List<KanaUnit> = KanaCourse.units.filter { u -> !u.mark && met(u.text) }
+
+    /** Whether you've met [text]: in a script you read, practised already, or in this sitting. */
+    private fun met(text: String): Boolean {
+        val u = KanaCourse.unit(text) ?: return false
+        return known.covers(u.script) || (progress[text]?.stage ?: KanaStage.NEW) != KanaStage.NEW || text in items
     }
 
     /** Answer [question] with [choice], [millis] after it was shown. */
@@ -521,6 +525,7 @@ class KanaSession(
          */
         val MARK_WORDS: Map<String, List<Pair<String, List<String>>>> = mapOf(
             "っ" to listOf(
+                "あっち" to listOf("acchi", "achi", "aachi", "acchii"),
                 "きって" to listOf("kitte", "kite", "kiite", "kittee"),
                 "ちょっと" to listOf("chotto", "choto", "chooto", "chottoo"),
                 "もっと" to listOf("motto", "moto", "mooto", "mottoo"),
@@ -528,6 +533,7 @@ class KanaSession(
                 "やった" to listOf("yatta", "yata", "yaata", "yattaa"),
             ),
             "ッ" to listOf(
+                "アレックス" to listOf("arekkusu", "arekusu", "areekusu", "arekkuusu"),
                 "ベッド" to listOf("beddo", "bedo", "beedo", "beddoo"),
                 "カップ" to listOf("kappu", "kapu", "kaapu", "kappuu"),
                 "ネット" to listOf("netto", "neto", "neeto", "nettoo"),
@@ -535,6 +541,7 @@ class KanaSession(
                 "チケット" to listOf("chiketto", "chiketo", "chikeeto", "chikettoo"),
             ),
             "ー" to listOf(
+                "レース" to listOf("reesu", "resu", "resuu", "reesuu"),
                 "ラーメン" to listOf("raamen", "ramen", "rameen", "raameen"),
                 "コーヒー" to listOf("koohii", "kohi", "koohi", "kohii"),
                 "ゲーム" to listOf("geemu", "gemu", "gemuu", "geemuu"),
@@ -542,6 +549,21 @@ class KanaSession(
                 "スーパー" to listOf("suupaa", "supa", "suupa", "supaa"),
             ),
         )
+
+        /**
+         * [mark]'s words whose other kana are all [met], so the question tests
+         * the mark and nothing else: before Arrival 3 a learner has met ア レ ク ス
+         * but not ネ or ト (#285). The story check holds every mark a chapter
+         * introduces to having one; with none, any of them.
+         */
+        fun markWords(mark: String, met: (String) -> Boolean): List<Pair<String, List<String>>> {
+            val all = MARK_WORDS.getValue(mark)
+            return readable(mark, met).ifEmpty { all }
+        }
+
+        /** [mark]'s words with only kana [met] besides it. */
+        fun readable(mark: String, met: (String) -> Boolean): List<Pair<String, List<String>>> =
+            MARK_WORDS.getValue(mark).filter { (word, _) -> KanaCourse.segments(word).all { it == mark || met(it) } }
     }
 }
 

@@ -215,6 +215,11 @@ class StoryCheck(private val tools: StoryTools) {
                 if (step.late.isNotEmpty()) problem(id, "kana: ${step.late.joinToString(" ")} ${if (step.late.size == 1) "is" else "are"} in before this chapter (the prologue, or an earlier chapter's text or list)")
                 if (step.introduces.size > StoryKana.MAX_NEW && !series.side)
                     problem(id, "introduces ${step.introduces.size} new kana (${step.introduces.joinToString(" ")}), ${StoryKana.MAX_NEW} at most: list some in an earlier chapter's \"kana\"")
+                // A mark's practice word uses only kana in by then (the preview's own too), so it tests the mark alone (#285).
+                for (mark in step.introduces.filter { KanaCourse.unit(it)?.mark == true }) {
+                    if (KanaSession.readable(mark) { it in step.known }.isEmpty())
+                        problem(id, "kana: no practice word for $mark uses only kana in by then; add one to KanaSession.MARK_WORDS")
+                }
             }
         }
 
