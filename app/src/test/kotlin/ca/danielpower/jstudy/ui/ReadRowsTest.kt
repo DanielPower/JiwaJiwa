@@ -147,6 +147,28 @@ class ReadRowsTest {
         val keys = keys(state, more = true)
         assertEquals(emptyList<String>(), keys.filter { it.startsWith("branching:") })
         assertEquals(listOf("branch:b1", "branch:b2"), keys.filter { it.startsWith("branch:") })
+        assertEquals("Branches you've read · 2", readRows(state, false, false).filterIsInstance<ReadRow.BranchFold>().single().label)
+        // With any left to read, one shows and the rest are "more".
+        assertEquals("More branches · 2", readRows(branching(5), false, false).filterIsInstance<ReadRow.BranchFold>().single().label)
+    }
+
+    @Test
+    fun `a folded branch numbers the chapter open next when it isn't the first`() {
+        assertEquals("Easy read", branchStatus(series("sora", chapters = 8)))
+        assertEquals("Ch. 4 · Easy read", branchStatus(branch(series("sora", chapters = 8), locked = 3)))
+        assertEquals("1 new word", branchStatus(branch(series("sora", chapters = 8), newWord = 1)))
+        assertEquals("Ch. 2 · 1 new word", branchStatus(branch(series("sora", chapters = 8, read = 1), newWord = 2)))
+        // Something new further on, so the open one isn't called an easy read.
+        assertEquals("Nothing new", branchStatus(branch(series("sora", chapters = 8), newWord = 3)))
+        assertEquals("Easy read", branchStatus(series("short", chapters = 1)))
+        assertEquals("Read again", branchStatus(series("done", read = 2)))
+        assertEquals("More opens up as you learn", branchStatus(branch(series("later"), locked = 2)))
+    }
+
+    @Test
+    fun `a folded branch waiting only on a lesson says so`() {
+        val sora = opensWithLesson(series("sora", chapters = 8), upTo = 3, teacher = share.chapters[0])
+        assertEquals("Take the が lesson to start at Ch. 1", branchStatus(sora))
     }
 
     @Test

@@ -144,8 +144,8 @@ data class GrammarTopic(
 }
 
 /**
- * Where a story branches off another: [at] is that chapter's place among all the chapters in path order,
- * and [read] whether you've read it. A branch opens by its words, not by that chapter, so [label] and
+ * Where a story branches off another: [at] is that chapter's place among all the chapters in path order
+ * (the latest, when it follows more than one), and [read] whether you've read all it follows. A branch opens by its words, not by that chapter, so [label] and
  * [short] say "After …" only once you have, and "Set after …" before. [short] leaves out the chapter's title.
  */
 data class BranchPoint(val at: Int, val read: Boolean, val label: String, val short: String)
@@ -201,36 +201,42 @@ data class StoryCatalog(
     }
 
     /**
-     * Where [series] branches off, for a side story's card: the first story it follows ("Arrival"),
-     * or the chapter it names in one, by number and title ("Ramen night 3 · Which one?"; a one-chapter
-     * story by its title alone).
+     * How a branch point names the `after` [id]: a story's title ("Arrival"), or a chapter in one, by number
+     * and title ("Ramen night 3 · Which one?"; a one-chapter story by its title alone).
      */
-    fun branchesFrom(series: PathSeries): String? {
-        val id = series.after.firstOrNull() ?: return null
-        this.series.firstOrNull { it.id == id }?.let { return it.title }
+    fun branchesFrom(id: String): String? {
+        series.firstOrNull { it.id == id }?.let { return it.title }
         val (s, c) = chapters.firstOrNull { it.second.story.id == id } ?: return null
         return if (s.single) s.title else "${s.title} ${c.number} · ${c.story.title}"
     }
 
     /**
-     * Where [series] branches off, given the chapters you've [read] (by id): the chapter its first `after`
-     * names, or a whole story's last chapter, read once all of that story is. Null when it follows nothing.
-     * Only the first `after` counts, and places are in path order, which isn't always reading order: a
-     * branch with a second `after`, or one off a story listed before the stories it follows, needs more.
+     * Where [series] branches off, given the chapters you've [read] (by id): each `after` is the chapter it
+     * names, or a whole story's last chapter, read once all of that story is. [BranchPoint.at] is the latest
+     * of them, and the branch point is read once they all are. It's named for the latest, or until then the
+     * latest you haven't read. Null when it follows nothing. Places are in path order, so a branch leaving
+     * from inside another branch story needs that story listed in reading order.
      */
     fun branchPoint(series: PathSeries, read: Set<String>): BranchPoint? {
-        val id = series.after.firstOrNull() ?: return null
-        val from = branchesFrom(series) ?: return null
         val all = chapters
-        val whole = this.series.firstOrNull { it.id == id }
-        val at = all.indexOfFirst { it.second.story.id == (whole?.chapters?.lastOrNull()?.story?.id ?: id) }
-        if (at < 0) return null
-        val (s, c) = all[at]
-        val done = whole?.chapters?.all { it.story.id in read } ?: (id in read)
-        val name = if (whole != null || s.single) s.title else "${s.title} ${c.number}"
-        return if (done) BranchPoint(at, true, "After $from", "After $name")
+        val afters = series.after.mapNotNull { id ->
+            val whole = this.series.firstOrNull { it.id == id }
+            val at = all.indexOfFirst { it.second.story.id == (whole?.chapters?.lastOrNull()?.story?.id ?: id) }
+            if (at < 0) null else id to at
+        }
+        val at = afters.maxOfOrNull { it.second } ?: return null
+        val unread = afters.filterNot { isRead(it.first, read) }
+        val (id, place) = unread.ifEmpty { afters }.maxBy { it.second }
+        val from = branchesFrom(id) ?: return null
+        val (s, c) = all[place]
+        val name = if (this.series.any { it.id == id } || s.single) s.title else "${s.title} ${c.number}"
+        return if (unread.isEmpty()) BranchPoint(at, true, "After $from", "After $name")
         else BranchPoint(at, false, "Set after $from · not read yet", "Set after $name")
     }
+
+    /** Whether all that the `after` [id] asks for is in [read]: that chapter, or every chapter of that story. */
+    private fun isRead(id: String, read: Set<String>) =
+        series.firstOrNull { it.id == id }?.chapters?.all { it.story.id in read } ?: (id in read)
 
     /**
      * The stories finishing chapter [id] lets you go on to: those whose `after` names it, or its story
@@ -238,10 +244,8 @@ data class StoryCatalog(
      */
     fun branchesAt(id: String, read: Set<String>): List<PathSeries> {
         val done = read + id
-        fun story(after: String) = series.firstOrNull { it.id == after }
-        fun names(after: String) = after == id || story(after)?.chapters?.lastOrNull()?.story?.id == id
-        fun complete(after: String) = story(after)?.chapters?.all { it.story.id in done } ?: (after in done)
-        return series.filter { s -> s.after.any(::names) && s.after.all(::complete) }
+        fun names(after: String) = after == id || series.firstOrNull { it.id == after }?.chapters?.lastOrNull()?.story?.id == id
+        return series.filter { s -> s.after.any(::names) && s.after.all { isRead(it, done) } }
     }
 
     /** Every chapter with its story, in path order. Kept, since much looks through it, once per story or more. */

@@ -535,10 +535,15 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   stories you've started first (all of them show), then new ones by where
   they branch off, newest passed first, then branch points not read yet,
   nearest first, then finished ones; fewer new words only breaks ties. At
-  least one new one shows, three in all when fewer are started. A card says
+  least one new one shows, three in all when fewer are started; with every
+  branch finished the fold is "Branches you've read · N" (#495). A folded row
+  says what its card would in a line: the lesson that opens its first
+  chapters, and "Ch. N ·" when the open one isn't the first. A card says
   "After X" only once X is read, else "Set after X … · not read yet" (core
   `StoryCatalog.branchPoint`). A story page's first locked chapter doesn't
-  count words the unread chapters before it teach ("Opens after Ch. 2").
+  count words the unread chapters before it teach ("Opens after Ch. 2",
+  naming the last of them that shares a word), and its lock sheet splits the
+  count the same way.
 - A story with one chapter opens straight to it; one with more has a page
   listing its chapters and the people met so far. Titles are English, with
   Japanese where it fits. Chapters and grammar pages are saved in the

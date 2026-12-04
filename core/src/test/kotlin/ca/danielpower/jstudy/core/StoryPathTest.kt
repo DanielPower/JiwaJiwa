@@ -100,13 +100,12 @@ class StoryPathTest {
         fun chapter(id: String, n: Int) = Chapter(PathStory(id, id, "", emptyList()), n, null, emptyList())
         val ramen = PathSeries("ramen", "Ramen night", "", emptyList(), listOf(chapter("ramen/a", 1), chapter("ramen/b", 2), chapter("ramen/c", 3)))
         val konbini = PathSeries("konbini", "Midnight konbini", "", listOf("ramen"), listOf(chapter("konbini/a", 1)), side = true)
-        fun side(after: String) = PathSeries("x", "X", "", listOf(after), listOf(chapter("x/a", 1)), side = true)
         val catalog = StoryCatalog(listOf(ramen, konbini), emptyList())
-        assertEquals("Ramen night 3 · ramen/c", catalog.branchesFrom(side("ramen/c")))
-        assertEquals("Ramen night", catalog.branchesFrom(side("ramen")))
+        assertEquals("Ramen night 3 · ramen/c", catalog.branchesFrom("ramen/c"))
+        assertEquals("Ramen night", catalog.branchesFrom("ramen"))
         // A one-chapter story's only chapter goes by its title.
-        assertEquals("Midnight konbini", catalog.branchesFrom(side("konbini/a")))
-        assertNull(catalog.branchesFrom(ramen.copy(after = emptyList())))
+        assertEquals("Midnight konbini", catalog.branchesFrom("konbini/a"))
+        assertNull(catalog.branchesFrom("gone"))
     }
 
     private fun branchCatalog(): Pair<StoryCatalog, (String) -> PathSeries> {
@@ -140,10 +139,35 @@ class StoryPathTest {
     }
 
     @Test
-    fun `a branch with more than one after branches from the first`() {
+    fun `a branch with two afters is read once both are, and placed at the later one`() {
         val (catalog, after) = branchCatalog()
-        val two = after("band/a").copy(after = listOf("band/a", "konbini"))
-        assertEquals(BranchPoint(2, true, "After The Band 1 · Flyer", "After The Band 1"), catalog.branchPoint(two, setOf("band/a")))
+        // Listed latest first: it's the place that counts, not the order they're written in.
+        val two = after("konbini/a").copy(after = listOf("konbini/a", "band/a"))
+        assertEquals(BranchPoint(4, true, "After Midnight konbini", "After Midnight konbini"), catalog.branchPoint(two, setOf("band/a", "konbini/a")))
+        assertEquals(
+            BranchPoint(4, false, "Set after Midnight konbini · not read yet", "Set after Midnight konbini"),
+            catalog.branchPoint(two, setOf("band/a")),
+        )
+        // The later one read, it names the one still to read.
+        assertEquals(
+            BranchPoint(4, false, "Set after The Band 1 · Flyer · not read yet", "Set after The Band 1"),
+            catalog.branchPoint(two, setOf("konbini/a")),
+        )
+    }
+
+    @Test
+    fun `a branch off a chapter inside another branch story is placed after that story's own branch point`() {
+        val (base, after) = branchCatalog()
+        val song = PathSeries(
+            "song", "The song", "", listOf("band/a"),
+            listOf(Chapter(PathStory("song/a", "Lyrics", "", emptyList()), 1, null, emptyList()), Chapter(PathStory("song/b", "After the show", "", emptyList()), 2, null, emptyList())),
+        )
+        val catalog = base.copy(series = base.series + song)
+        val inner = catalog.branchPoint(after("song/b"), setOf("band/a", "song/a", "song/b"))!!
+        assertEquals(BranchPoint(6, true, "After The song 2 · After the show", "After The song 2"), inner)
+        assert(inner.at > catalog.branchPoint(song, emptySet())!!.at)
+        // Having read what the outer story branches off isn't enough.
+        assertEquals(false, catalog.branchPoint(after("song/b"), setOf("band/a"))!!.read)
     }
 
     @Test
