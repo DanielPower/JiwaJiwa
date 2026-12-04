@@ -382,6 +382,30 @@
     ]
   },
   {
+    "id": "counters", "title": "一つ / 一人 / 一回", "title_en": "Counting", "points": ["counters"],
+    "summary": "A number takes a counter for the kind of thing counted: 一回, once; 一人, one person, or alone; 三つ, three things.",
+    "parts": [
+      ["もう一回！", "One more time! (Encore!)"],
+      "The counter says what's counted: 一回 is times, 一人 is people, and 一つ is things in general, so つ is the safe choice. The number and its counter go after the thing: ラーメンを三つ, three ramen.",
+      ["ステージのユキさんは、もう一人じゃない。", "Up on the stage, Yuki isn't alone anymore."],
+      "Some numbers change their sound before a counter, as 一人 and 三本 do, so learn each pair as a word."
+    ],
+    "forms": {
+      "head": ["One", "Three"],
+      "rows": [
+        ["一つ", "三つ", "things"],
+        ["一人", "三人", "people"],
+        ["一回", "三回", "times"],
+        ["一本", "三本", "long things: bottles, strings"],
+        ["一曲", "三曲", "songs"]
+      ]
+    },
+    "more": [
+      "二人, two people, changes its sound as 一人 does; from three on, people are counted the regular way.",
+      "三日 is three days, and also the third of the month."
+    ]
+  },
+  {
     "id": "mashou", "title": "～ましょう / ～ませんか", "title_en": "Let's, won't you?", "points": ["mashou", "masenka", "mashouka"],
     "summary": "～ましょう is the polite \"let's\": 行きましょう, let's go. ～ませんか invites: 飲みませんか, won't you have some? ～ましょうか offers or suggests: shall we?",
     "parts": [

@@ -296,13 +296,24 @@ data class StoryReading(
         return chars.takeUnless { it.first == 0 && it.last == word.surface.length - 1 && isUnknown(word) }
     }
 
+    /** The text of each use of the grammar this chapter teaches, as drawn in indigo. */
+    private val teachingSpans: List<String> by lazy {
+        if (newPoints.isEmpty()) return@lazy emptyList()
+        paragraphs.flatMap { words ->
+            words.mapIndexedNotNull { i, word -> word.grammarChars(i, newPoints)?.let { word.surface.substring(it) } }
+        }
+    }
+
+    /**
+     * Whether any of the text is drawn as the grammar this chapter teaches. A
+     * lesson-only topic (counting) has nothing to draw, so the pane mustn't promise blue.
+     */
+    val marksGrammar: Boolean get() = teachingSpans.isNotEmpty()
+
     /** The forms of [teaches]' title this chapter uses, for the pane to name: だ, not "だ / です", in a chapter with no です. */
     val teachesForms: String by lazy {
         val topic = teaches ?: return@lazy ""
-        val spans = paragraphs.flatMap { words ->
-            words.mapIndexedNotNull { i, word -> word.grammarChars(i, newPoints)?.let { word.surface.substring(it) } }
-        }
-        Lessons.formsUsed(topic, spans)
+        Lessons.formsUsed(topic, teachingSpans)
     }
 
     /** The text as sentences to read aloud. */
