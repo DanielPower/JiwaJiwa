@@ -146,106 +146,154 @@ import kotlin.math.roundToInt
 
 // ------------------------------------------------------------------ list
 
+/**
+ * One row of the Read tab, in order, with a [key] that stays the same while
+ * the list changes around it. The tab is a lazy list of these, so only the
+ * rows on screen are composed: composing every story up front made tapping
+ * Read one long frame, longer with every story added (#404).
+ */
+internal sealed interface ReadRow {
+    val key: String
+
+    data object Title : ReadRow { override val key = "title" }
+    data object Progress : ReadRow { override val key = "progress" }
+    data class PaceMeter(val pace: Pace) : ReadRow { override val key = "pace" }
+    data class Nudge(val pace: Pace) : ReadRow { override val key = "nudge" }
+    /** A section's label; [gap] puts a little more space above it. */
+    data class Label(val text: String, val gap: Boolean, override val key: String = "label:$text") : ReadRow
+    data class NothingNew(val entry: ChapterEntry) : ReadRow { override val key = "nothing-new:${entry.chapter.story.id}" }
+    data object NoneWithNothingNew : ReadRow { override val key = "none-with-nothing-new" }
+    /** A story on the path, under the section [section]; [dimmed] while ones with nothing new lead. */
+    data class Story(
+        val entry: SeriesEntry,
+        val section: String,
+        val next: ChapterEntry? = entry.next,
+        val branch: String? = null,
+        val lead: Boolean = false,
+        val quiet: Boolean = false,
+        val dimmed: Boolean = false,
+    ) : ReadRow { override val key = "$section:${entry.series.id}" }
+    data class AtLevelFold(val count: Int, val open: Boolean) : ReadRow { override val key = "at-level" }
+    data class AtLevel(val entry: SeriesEntry) : ReadRow { override val key = "at-level:${entry.series.id}" }
+    data object OptionalNote : ReadRow { override val key = "optional-note" }
+    data class ComingUpFold(val count: Int, val open: Boolean) : ReadRow { override val key = "coming-up" }
+    data class Locked(val entry: SeriesEntry, val first: ChapterEntry) : ReadRow { override val key = "coming-up:${entry.series.id}" }
+}
+
+/** The Read tab's rows for [state], with the folds open or not. */
+internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen: Boolean): List<ReadRow> = buildList {
+    add(ReadRow.Title)
+    // The stories that come with the app, shown once a chapter is within reach.
+    // Those already at your level are folded away after them.
+    val atLevel = state.path.filter { it.atLevel }
+    // Warm-ups you skipped come after the stories instead, with the ones you read (#224).
+    val aside = state.aside
+    // Finished stories go after the ones with something left to read (#311).
+    val shown = state.path.filter { it.shown && !it.atLevel && it.series.id != aside?.series?.id }.sortedBy { it.readCount == it.chapters.size }
+    val pace = state.pace
+    fun atLevelFold(stories: List<SeriesEntry>) {
+        if (stories.isEmpty()) return
+        add(ReadRow.AtLevelFold(stories.size, atLevelOpen))
+        if (atLevelOpen) stories.forEach { add(ReadRow.AtLevel(it)) }
+    }
+    if (progressStories(state.path).isNotEmpty()) add(ReadRow.Progress)
+    if (pace != null) add(ReadRow.PaceMeter(pace))
+    if (pace != null && (pace.nudge || state.nothingNewFirst)) {
+        // Past today's limit, behind on reviews, or asked for: what you can read with nothing new comes first.
+        // Asked for under the limit, the list says enough on its own.
+        if (pace.nudge) add(ReadRow.Nudge(pace))
+        if (state.nothingNew.isNotEmpty()) {
+            add(ReadRow.Label("Nothing new to learn", gap = pace.nudge))
+            state.nothingNew.forEach { add(ReadRow.NothingNew(it)) }
+        } else {
+            add(ReadRow.NoneWithNothingNew)
+        }
+        add(ReadRow.Label("Your path", gap = true))
+        val listed = state.nothingNew.filter { it.series.single }.map { it.series.id }.toSet()
+        shown.filter { it.series.id !in listed }.forEach { add(ReadRow.Story(it, "path", dimmed = true)) }
+        atLevelFold(atLevel)
+    } else {
+        // Home's pick leads (#295), then the stories branching off, then the side stories, each saying where it branches off, then the rest of the path.
+        val lead = state.next?.let { n -> state.path.firstOrNull { it.series.id == n.series.id } }
+        if (lead != null) {
+            add(ReadRow.Label("Next on your path", gap = false))
+            add(ReadRow.Story(lead, "lead", next = state.next, branch = state.branches[lead.series.id], lead = true))
+        }
+        // A story that branches off partway through another has its own group, ahead of the side stories:
+        // it brings new words, so it's part of the path, not a break from it (#399).
+        val rest = shown.filter { it.series.id != lead?.series?.id }
+        val (side, others) = rest.partition { it.series.side }
+        val (branching, main) = others.partition { it.series.id in state.branches }
+        if (branching.isNotEmpty()) {
+            add(ReadRow.Label("Branching off your path", gap = true))
+            branching.forEach { add(ReadRow.Story(it, "branching", branch = state.branches[it.series.id])) }
+        }
+        if (side.isNotEmpty()) {
+            add(ReadRow.Label("Side stories", gap = true))
+            side.forEach { add(ReadRow.Story(it, "side", branch = state.branches[it.series.id])) }
+        }
+        if (main.isNotEmpty()) {
+            add(ReadRow.Label(if (lead == null && side.isEmpty() && branching.isEmpty()) "Ready to read" else "Also open", gap = true, key = "label:main"))
+            main.forEach { add(ReadRow.Story(it, "main", branch = state.branches[it.series.id])) }
+        }
+        // After them, so the stories above are the ones to read next.
+        atLevelFold(atLevel.filter { it.series.id != lead?.series?.id })
+    }
+    if (aside != null) {
+        add(ReadRow.Label("Optional", gap = true))
+        add(ReadRow.OptionalNote)
+        add(ReadRow.Story(aside, "optional", quiet = true))
+    }
+    // The stories not open yet, folded away, each with why it's locked.
+    val waiting = state.path.filter { !it.shown && it.chapters.isNotEmpty() }
+    if (waiting.isNotEmpty()) {
+        add(ReadRow.ComingUpFold(waiting.size, comingUpOpen))
+        if (comingUpOpen) waiting.forEach { add(ReadRow.Locked(it, it.chapters.first())) }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
-    val scroll = rememberScrollState()
+    val list = rememberLazyListState()
     // Sent here for something with nothing new: start at the top, where those stories now lead.
-    LaunchedEffect(state.nothingNewFirst) { if (state.nothingNewFirst) scroll.scrollTo(0) }
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(scroll).padding(24.dp),
+    LaunchedEffect(state.nothingNewFirst) { if (state.nothingNewFirst) list.scrollToItem(0) }
+    var atLevelOpen by rememberSaveable { mutableStateOf(false) }
+    var comingUpOpen by rememberSaveable { mutableStateOf(false) }
+    val rows = remember(state, atLevelOpen, comingUpOpen) { readRows(state, atLevelOpen, comingUpOpen) }
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        state = list,
+        contentPadding = PaddingValues(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Read", style = MaterialTheme.typography.headlineMedium)
-
-        // The stories that come with the app, shown once a chapter is within reach.
-        // Those already at your level are folded away after them.
-        val atLevel = state.path.filter { it.atLevel }
-        // Warm-ups you skipped come after the stories instead, with the ones you read (#224).
-        val aside = state.aside
-        // Finished stories go after the ones with something left to read (#311).
-        val shown = state.path.filter { it.shown && !it.atLevel && it.series.id != aside?.series?.id }.sortedBy { it.readCount == it.chapters.size }
-        val pace = state.pace
-        PathProgress(state.path)
-        if (pace != null) PaceMeter(pace)
-        if (pace != null && (pace.nudge || state.nothingNewFirst)) {
-            // Past today's limit, behind on reviews, or asked for: what you can read with nothing new comes first.
-            // Asked for under the limit, the list says enough on its own.
-            if (pace.nudge) NudgeCard(pace, onReview = vm::startReview)
-            if (state.nothingNew.isNotEmpty()) {
-                SectionLabel("Nothing new to learn", Modifier.padding(top = if (pace.nudge) 8.dp else 0.dp))
-                for (entry in state.nothingNew) NothingNewRow(entry, state.romaji[entry.chapter.story.id]) { vm.openStory(entry.story.id) }
-            } else {
-                Text(
+        items(rows, key = { it.key }, contentType = { it::class }) { row ->
+            when (row) {
+                ReadRow.Title -> Text("Read", style = MaterialTheme.typography.headlineMedium)
+                ReadRow.Progress -> PathProgress(state.path)
+                is ReadRow.PaceMeter -> PaceMeter(row.pace)
+                is ReadRow.Nudge -> NudgeCard(row.pace, onReview = vm::startReview)
+                is ReadRow.Label -> SectionLabel(row.text, Modifier.padding(top = if (row.gap) 8.dp else 0.dp))
+                is ReadRow.NothingNew -> NothingNewRow(row.entry, state.romaji[row.entry.chapter.story.id]) { vm.openStory(row.entry.story.id) }
+                ReadRow.NoneWithNothingNew -> Text(
                     "No stories with nothing new are open right now. Reviews make room for more.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            }
-            SectionLabel("Your path", Modifier.padding(top = 8.dp))
-            val listed = state.nothingNew.filter { it.series.single }.map { it.series.id }.toSet()
-            for (entry in shown.filter { it.series.id !in listed }) {
-                Box(Modifier.alpha(0.65f)) { PathRow(entry, state.place, state.romaji) { vm.openPathStory(entry) } }
-            }
-            AtLevelStories(atLevel, state.romaji, vm)
-        } else {
-            // Home's pick leads (#295), then the stories branching off, then the side stories, each saying where it branches off, then the rest of the path.
-            val lead = state.next?.let { n -> state.path.firstOrNull { it.series.id == n.series.id } }
-            if (lead != null) {
-                SectionLabel("Next on your path")
-                PathRow(lead, state.place, state.romaji, next = state.next, branch = state.branches[lead.series.id], lead = true) { vm.openPathStory(lead) }
-            }
-            // A story that branches off partway through another has its own group, ahead of the side stories:
-            // it brings new words, so it's part of the path, not a break from it (#399).
-            val rest = shown.filter { it.series.id != lead?.series?.id }
-            val (side, others) = rest.partition { it.series.side }
-            val (branching, main) = others.partition { it.series.id in state.branches }
-            if (branching.isNotEmpty()) {
-                SectionLabel("Branching off your path", Modifier.padding(top = 8.dp))
-                for (entry in branching) PathRow(entry, state.place, state.romaji, branch = state.branches[entry.series.id]) { vm.openPathStory(entry) }
-            }
-            if (side.isNotEmpty()) {
-                SectionLabel("Side stories", Modifier.padding(top = 8.dp))
-                for (entry in side) PathRow(entry, state.place, state.romaji, branch = state.branches[entry.series.id]) { vm.openPathStory(entry) }
-            }
-            if (main.isNotEmpty()) {
-                SectionLabel(if (lead == null && side.isEmpty() && branching.isEmpty()) "Ready to read" else "Also open", Modifier.padding(top = 8.dp))
-                for (entry in main) PathRow(entry, state.place, state.romaji, branch = state.branches[entry.series.id]) { vm.openPathStory(entry) }
-            }
-            // After them, so the stories above are the ones to read next.
-            AtLevelStories(atLevel.filter { it.series.id != lead?.series?.id }, state.romaji, vm)
-        }
-        if (aside != null) {
-            SectionLabel("Optional", Modifier.padding(top = 8.dp))
-            Text(
-                "Easy reads for the kana rows you're learning.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            PathRow(aside, state.place, state.romaji, quiet = true) { vm.openPathStory(aside) }
-        }
-        // The stories not open yet, folded away, each with why it's locked.
-        val waiting = state.path.filter { !it.shown && it.chapters.isNotEmpty() }
-        if (waiting.isNotEmpty()) {
-            var comingUp by rememberSaveable { mutableStateOf(false) }
-            Row(
-                Modifier.padding(top = 8.dp).clip(WashiShape).clickable { comingUp = !comingUp }.padding(vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                SectionLabel("Locked for now · ${waiting.size}")
-                Icon(
-                    if (comingUp) WashiIcons.Up else WashiIcons.Down,
-                    contentDescription = if (comingUp) "Hide" else "Show",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(16.dp),
-                )
-            }
-            if (comingUp) {
-                for (entry in waiting) {
-                    val first = entry.chapters.first()
-                    LockedRow(entry, first) { vm.showLock(first.chapter.story.id) }
+                is ReadRow.Story -> Box(if (row.dimmed) Modifier.alpha(0.65f) else Modifier) {
+                    PathRow(row.entry, state.place, state.romaji, next = row.next, branch = row.branch, lead = row.lead, quiet = row.quiet) {
+                        vm.openPathStory(row.entry)
+                    }
                 }
+                is ReadRow.AtLevelFold -> FoldRow("Already at your level · ${row.count}", row.open) { atLevelOpen = !atLevelOpen }
+                is ReadRow.AtLevel -> AtLevelRow(row.entry, state.romaji) { vm.openPathStory(row.entry) }
+                ReadRow.OptionalNote -> Text(
+                    "Easy reads for the kana rows you're learning.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                is ReadRow.ComingUpFold -> FoldRow("Locked for now · ${row.count}", row.open) { comingUpOpen = !comingUpOpen }
+                is ReadRow.Locked -> LockedRow(row.entry, row.first) { vm.showLock(row.first.chapter.story.id) }
             }
         }
     }
@@ -256,17 +304,15 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
     }
 }
 
-/** Folded stories, and chapters, behind a row like Locked for now's: one tap shows them. */
+/** A folded section's label, with an arrow: one tap shows its stories. */
 @Composable
-private fun AtLevelFold(count: Int, content: @Composable () -> Unit) {
-    if (count == 0) return
-    var open by rememberSaveable { mutableStateOf(false) }
+private fun FoldRow(label: String, open: Boolean, onClick: () -> Unit) {
     Row(
-        Modifier.padding(top = 8.dp).clip(WashiShape).clickable { open = !open }.padding(vertical = 6.dp),
+        Modifier.padding(top = 8.dp).clip(WashiShape).clickable(onClick = onClick).padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        SectionLabel("Already at your level · $count")
+        SectionLabel(label)
         Icon(
             if (open) WashiIcons.Up else WashiIcons.Down,
             contentDescription = if (open) "Hide" else "Show",
@@ -274,17 +320,7 @@ private fun AtLevelFold(count: Int, content: @Composable () -> Unit) {
             modifier = Modifier.size(16.dp),
         )
     }
-    if (open) content()
 }
-
-/** The stories before where you start, every chapter of them already at your level. */
-@Composable
-private fun AtLevelStories(stories: List<SeriesEntry>, romaji: Map<String, String>, vm: AppViewModel) =
-    AtLevelFold(stories.size) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            for (entry in stories) AtLevelRow(entry, romaji) { vm.openPathStory(entry) }
-        }
-    }
 
 /** A story already at your level: its title and first line, with nothing to say read or not, since it's yours to read or skip. */
 @Composable
