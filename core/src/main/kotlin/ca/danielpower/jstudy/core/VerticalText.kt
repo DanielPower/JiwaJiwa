@@ -22,8 +22,9 @@ data class VerticalSpot(val col: Int, val row: Int)
 object VerticalText {
     /**
      * Where each run goes, given how many cells fit down a column. One more
-     * cell below that is kept for a hanging 、 or 。, or any closing mark
-     * that has nothing before it to carry over.
+     * cell below that is kept for a hanging 、 or 。, a closing mark carried
+     * over with the characters before it, or any mark that can't start a
+     * column with nothing before it to carry over.
      */
     fun place(runs: List<VerticalRun>, rows: Int): List<VerticalSpot> {
         val spots = ArrayList<VerticalSpot>(runs.size)
@@ -54,9 +55,13 @@ object VerticalText {
                 // Nor overflow the next column with what it carries.
                 val carried = (start until k).sumOf { runs[it].chars.size }
                 val end = wrapRow + carried
-                if (start < k && end + n > rows && !(n == 1 && run.chars[0] in Kinsoku.HANGING && end == rows)) start = k
-                // With nothing to carry, closing punctuation hangs in the spare cell rather than start the next column.
-                if (start == k && row + n <= rows + 1 && Kinsoku.mayHang(run.chars.joinToString(""))) {
+                // The mark may hang in the next column's spare cell when it can't hang in this one (。」 with the 。
+                // already there), or is a small kana, which moves down with what's before it where it can.
+                val hangsHere = row + n <= rows + 1 && Kinsoku.mayHang(run.chars.joinToString(""))
+                if (start < k && end + n > rows && !(end + n <= rows + 1 && closing(run) && !hangsHere)) start = k
+                // With nothing to carry, a mark that can't start a column hangs in the spare cell instead, even a
+                // small kana after a closing bracket (『飛行機』っ in a column the bracket fills), as vertical books do.
+                if (start == k && row + n <= rows + 1 && closing(run)) {
                     spots.add(VerticalSpot(col, row))
                     row += n
                     return@forEachIndexed
@@ -73,6 +78,9 @@ object VerticalText {
         }
         return spots
     }
+
+    /** A run that can't start a column: every character closing punctuation or a small kana (#369). */
+    private fun closing(run: VerticalRun) = run.chars.all { it in Kinsoku.CLOSING }
 
     /**
      * Moves [place]'s columns on to pages of [perPage] columns: column `c`
