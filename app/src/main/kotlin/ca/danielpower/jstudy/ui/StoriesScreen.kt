@@ -1376,6 +1376,9 @@ private fun LessonPage(
 ) {
     val reading = state.reading
     val blocks = remember(topic) { Lessons.blocks(topic) }
+    // Furigana and romaji at the reader's size, even over the smaller prose and tables: the
+    // readings (the こ of 来ない) are what a lesson is there to show.
+    val rubySize = (size * RUBY_RATIO).sp
     var more by remember(topic.id) { mutableStateOf(false) }
 
     // The words at place [p] (a paragraph, or one of the reading's extras), as they'd show in a story.
@@ -1394,7 +1397,7 @@ private fun LessonPage(
                     onTap = { if (word.tappable()) onTap(p to i) else onBlank() },
                     onHold = { onHold(p to i) },
                     size = textSize.sp,
-                    rubySize = (textSize * RUBY_RATIO).sp,
+                    rubySize = rubySize,
                     family = family,
                 )
             }
@@ -1419,7 +1422,7 @@ private fun LessonPage(
                             Text(w.value, style = style, color = color, modifier = Modifier.flowText(w.value))
                         } else Row(Modifier.flowText(w.value), verticalAlignment = Alignment.Bottom) {
                             for ((japanese, part) in parts) {
-                                if (japanese) WrittenJapanese(part, reading.unreadKana, (style.fontSize.value + 2).sp, family, color = color)
+                                if (japanese) WrittenJapanese(part, reading.unreadKana, (style.fontSize.value + 2).sp, family, color = color, rubySize = rubySize)
                                 else Text(part, style = style, color = color)
                             }
                         }
@@ -1464,7 +1467,7 @@ private fun LessonPage(
                 is LessonBlock.Forms -> FormsTable(block) { cell, textSize ->
                     val run = reading.extra.getOrNull(cell.run)
                     KinsokuFlow {
-                        if (run.isNullOrEmpty()) WrittenJapanese(cell.text, reading.unreadKana, textSize.sp, family)
+                        if (run.isNullOrEmpty()) WrittenJapanese(cell.text, reading.unreadKana, textSize.sp, family, rubySize = rubySize)
                         else Words(reading.paragraphs.size + cell.run, run, textSize)
                     }
                 }
@@ -1522,13 +1525,13 @@ internal fun WrittenJapanese(
     modifier: Modifier = Modifier,
     color: Color = LocalContentColor.current,
     weight: FontWeight? = null,
+    rubySize: TextUnit = size * RUBY_RATIO,
 ) {
     val pieces = romajiPieces(text, unread)
     if (pieces == null) {
         Text(text, fontSize = size, fontFamily = family, fontWeight = weight, color = color, softWrap = false, modifier = modifier)
         return
     }
-    val rubySize = size * RUBY_RATIO
     Row(modifier, verticalAlignment = Alignment.Bottom) {
         for (piece in pieces) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
