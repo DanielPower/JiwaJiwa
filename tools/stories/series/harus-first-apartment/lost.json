@@ -24,7 +24,7 @@
     [["ソウタ|「会社、どこ？」", "\"Where's your work?\""], ["ハル|「駅の向こう。」", "\"Past the station.\""]],
     [["ハル|「ソウタは、どこに行くの？」", "\"Where are you going, Sota?\""], ["ソウタ|「友達の家。」", "\"My friend's house.\""]],
     [["ソウタ|「こっち。近道。」", "\"This way. It's a shortcut.\""]],
-    [["ソウタは、すぐ歩いた。", "Sota set off right away."], ["小さいけど、早い。", "He's small, but fast."], ["私は、ソウタの後ろを歩いた。", "I walked behind him."]],
+    [["ソウタは、すぐ歩いた。", "Sota set off right away."], ["私は、急いで、ソウタの後ろを歩いた。", "I hurried along behind him."]],
     [["ソウタ|「まっすぐ。」", "\"Straight.\""]],
     [["まっすぐ、行った。", "We went straight."]],
     [["ソウタ|「あの角を、曲がる。」", "\"Turn at that corner.\""]],
@@ -48,7 +48,7 @@
     [["ソウタ|「ハル、迷わなかった？」", "\"Haru, did you get lost?\""], ["ハル|「迷わなかった。」", "\"Nope.\""]],
     [["ソウタ|「明日は、もっと近い道、教える。」", "\"Tomorrow I'll show you an even shorter way.\""]],
     [["部屋に入って、母に、メッセージを送った。", "I went inside and sent Mom a message."], ["『今日、迷った。でも、隣のソウタが、近道を教えてくれた。』", "\"I got lost today. But Sota next door showed me a shortcut.\""]],
-    [["母から、すぐ来た。", "She wrote back right away."], ["『ソウタに、ありがとうって言ってね。』", "\"Tell Sota thank you.\""]],
+    [["母から、すぐメッセージが来た。", "She wrote back right away."], ["『ソウタに、ありがとうって言ってね。』", "\"Tell Sota thank you.\""]],
     [["もう、言ったよ。", "I already did."]],
     [["ここに慣れるのは、まだ先。", "Getting used to this place will take a while yet."], ["でも、近道は、一つ覚えた。", "But I've learned one shortcut."]],
     [["明日の朝も、この道で行こう。", "I'll go this way tomorrow morning, too."]]
