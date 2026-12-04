@@ -390,6 +390,12 @@ data class SeriesEntry(val series: PathSeries, val chapters: List<ChapterEntry>)
     /** The first chapter that's open and unread, past those already at your level. */
     val next get() = chapters.firstOrNull { it.ready && !it.read && !it.atLevel }
 
+    /**
+     * The chapter to read next, when it's open with nothing new: the first you haven't read, past those
+     * already at your level, so something with nothing new never starts a story part way through.
+     */
+    val nothingNewNext get() = chapters.firstOrNull { !it.read && !it.atLevel }?.takeIf { it.nothingNew }
+
     /** Every chapter is already at your level, so the story is folded away. */
     val atLevel get() = chapters.isNotEmpty() && chapters.all { it.atLevel }
 
@@ -1899,7 +1905,7 @@ class Repository private constructor(context: Context) {
             resumed = resumed ?: chapters.firstOrNull { it.warmUp && !it.read },
             new = { !it.nothingNew || unread.isNotEmpty() && unread.any { k -> k in it.story.body } },
         ) ?: open.firstOrNull()
-        val side = open.firstOrNull { it.nothingNew && it.story.id != current?.story?.id }
+        val side = path.mapNotNull { it.nothingNewNext }.firstOrNull { it.story.id != current?.story?.id }
         val pace = pace(now)
         return Suggest.next(
             pace,
