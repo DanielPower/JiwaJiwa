@@ -189,20 +189,27 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
             }
             AtLevelStories(atLevel, state.romaji, vm)
         } else {
-            // Home's pick leads (#295), then the side stories, each saying where it branches off, then the rest of the path.
+            // Home's pick leads (#295), then the stories branching off, then the side stories, each saying where it branches off, then the rest of the path.
             val lead = state.next?.let { n -> state.path.firstOrNull { it.series.id == n.series.id } }
             if (lead != null) {
                 SectionLabel("Next on your path")
                 PathRow(lead, state.place, state.romaji, next = state.next, branch = state.branches[lead.series.id], lead = true) { vm.openPathStory(lead) }
             }
-            // A story that branches off partway through another sits with the side stories, wherever it leads (#399).
-            val (side, main) = shown.filter { it.series.id != lead?.series?.id }.partition { it.series.side || it.series.id in state.branches }
+            // A story that branches off partway through another has its own group, ahead of the side stories:
+            // it brings new words, so it's part of the path, not a break from it (#399).
+            val rest = shown.filter { it.series.id != lead?.series?.id }
+            val (side, others) = rest.partition { it.series.side }
+            val (branching, main) = others.partition { it.series.id in state.branches }
+            if (branching.isNotEmpty()) {
+                SectionLabel("Branching off your path", Modifier.padding(top = 8.dp))
+                for (entry in branching) PathRow(entry, state.place, state.romaji, branch = state.branches[entry.series.id]) { vm.openPathStory(entry) }
+            }
             if (side.isNotEmpty()) {
                 SectionLabel("Side stories", Modifier.padding(top = 8.dp))
                 for (entry in side) PathRow(entry, state.place, state.romaji, branch = state.branches[entry.series.id]) { vm.openPathStory(entry) }
             }
             if (main.isNotEmpty()) {
-                SectionLabel(if (lead == null && side.isEmpty()) "Ready to read" else "Also open", Modifier.padding(top = 8.dp))
+                SectionLabel(if (lead == null && side.isEmpty() && branching.isEmpty()) "Ready to read" else "Also open", Modifier.padding(top = 8.dp))
                 for (entry in main) PathRow(entry, state.place, state.romaji, branch = state.branches[entry.series.id]) { vm.openPathStory(entry) }
             }
             // After them, so the stories above are the ones to read next.
@@ -352,8 +359,8 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, onClick: () -> Un
  * seal-red bar down the side. A chapter left part way at [place] fills as
  * far as its page. [next] is the chapter it offers, its first open one
  * unless Home suggests another. A side story, or one that follows a chapter,
- * says where it [branch]es off, and "Easy read · nothing new" when nothing
- * open in it is new.
+ * says where it [branch]es off; a branch that isn't a side story says
+ * "Easy read · nothing new" when nothing open in it is new.
  * The [lead] one, Home's pick, has a heavier border, not a colour of its own.
  * A [quiet] one, for an optional story off the path, has no bar down the
  * side and says what's open in grey, so it never outranks the path's.
@@ -438,8 +445,9 @@ private fun PathRow(
                     )
                 }
                 // A branch whose open chapters have nothing to learn says so plainly, as a break to pick (#399).
-                val easy = remember(entry, branch) {
-                    branch != null && !done && next?.nothingNew == true && entry.chapters.none { it.ready && !it.read && !it.atLevel && !it.nothingNew }
+                val easy = remember(entry, branch, next) {
+                    branch != null && !entry.series.side && !done && next?.nothingNew == true &&
+                        entry.chapters.none { it.ready && !it.read && !it.atLevel && !it.nothingNew }
                 }
                 Text(
                     when {
