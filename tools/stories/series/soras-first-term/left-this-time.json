@@ -1,0 +1,23 @@
+{
+  "title": "Left, this time",
+  "plot": "After the English test, a lost student asks Sora the way, and he knows it; on the train home, Yuki calls.",
+  "senses": {"ちゃんと": 2},
+  "paragraphs": [
+    [["テストの日だ。", "Test day."]],
+    [["英語…わかる！", "The English… I get it!"], ["図書館の勉強は、いい勉強だった。", "Studying in the library worked."]],
+    [["山本|「ソラさん、テストは、大丈夫でしたよ。」", "\"Sora, you did fine on the test.\""], ["ソラ|「あ…はい！」", "\"Oh… right!\""]],
+    [["タクミ|「俺は、大丈夫じゃない…。」", "\"I didn't…\""], ["タクミ|「…カレーが食べたい。」", "\"…I want curry.\""]],
+    [["外に、地図を見ている人がいる。", "Outside, someone is looking at a map."]],
+    [["学生|「すみません。図書館は、どこですか？」", "\"Excuse me. Where's the library?\""]],
+    [["ソラ|「図書館は、左のビルです。」", "\"The library is the building on the left.\""], ["学生|「左ですね。ありがとう！」", "\"Left, then. Thanks!\""]],
+    [["メイ|「ソラさん、もう、大学がわかりますね。」", "\"Sora, you know your way around the university now.\""]],
+    [["ソラ|「春は、右か左か、わかりませんでした。」", "\"In spring, I didn't know right from left.\""]],
+    [["メイ|「私は、今も、右と左の漢字がわかりません。」", "\"I still can't tell the kanji for right and left apart.\""], ["ソラ|「じゃあ、明日、一緒に勉強しますか？」", "\"Then shall we study them together tomorrow?\""]],
+    [["夜。", "Night."], ["駅で乗った。", "I got on the train at the station."]],
+    [["ユキから、電話だ。", "A call from Yuki."]],
+    [["ユキ|「ソラ、大学、どう？」", "\"Sora, how's university?\""]],
+    [["ソラ|「うん。友達がいるよ。」", "\"Good. I've got friends.\""]],
+    [["ユキ|「でしょ？ソラも、大丈夫。」", "\"See? You're fine too.\""]],
+    [["下北沢に着いた。", "I got to Shimokitazawa."], ["今日は、ちゃんとここで降りた。", "This time, I got off at the right stop."]]
+  ]
+}
