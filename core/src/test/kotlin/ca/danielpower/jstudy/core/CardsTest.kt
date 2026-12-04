@@ -48,6 +48,25 @@ class CardsTest {
     }
 
     @Test
+    fun `a chapter's new words leave out words known, imported or filled in from your level, and names`() {
+        val now = at("2026-10-10T20:00")
+        fun card(id: Long) = Card(id = id, wordId = id, direction = Direction.RECOGNITION)
+        val cards = listOf(
+            reviewer.markKnown(card(1), WordProgress(1), 50, now, Random(1)).card,
+            reviewer.markKnown(card(2), WordProgress(2), 50, now, Random(1), StartSource.IMPORT).card,
+            reviewer.markKnownFor(card(3), WordProgress(3), 15, 30, now).card,
+            reviewer.introduce(card(4), now),
+            card(5),
+        ).associateBy { it.wordId }
+        val needs = StepNeeds((1L..6L).map { StepWord(it, "w$it") } + StepWord(null, "ユキ"), 100, emptySet(), emptySet())
+        val gap = StoryPath.gap(needs, { id -> cards[id].let { StoryPath.started(it?.state, false) } }, emptySet())
+        // 4 was started by a story; 5 has a card not started yet, 6 none.
+        assertEquals(listOf(5L, 6L, null), gap.words.map { it.wordId })
+        assertEquals(2, gap.newWords)
+        assertTrue(StoryPath.started(CardState.NEW, suspended = true), "a suspended word isn't new either")
+    }
+
+    @Test
     fun `marking a word known at any mastery gives a card with that mastery`() {
         val now = at("2026-10-10T20:00")
         val card = Card(id = 1, wordId = 7, direction = Direction.RECOGNITION)

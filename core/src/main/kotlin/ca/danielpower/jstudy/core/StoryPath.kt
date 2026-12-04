@@ -282,6 +282,9 @@ data class StepNeeds(
 data class StepGap(val words: List<StepWord>, val grammar: List<String>, val allowance: Int) {
     /** Open to read: few enough new words, and no grammar that hasn't been taught. */
     val ready get() = words.size <= allowance && grammar.isEmpty()
+
+    /** The words reading it would start as new cards: dictionary words only, not names. */
+    val newWords get() = words.count { it.wordId != null }
 }
 
 /**
@@ -445,6 +448,12 @@ object StoryPath {
     }
 
     /** Of a story's [words], the ones still to learn. A word with no dictionary entry can't be learned, so it always counts. */
+    /**
+     * Whether a word with its recognition card in [state] (null for none) isn't new to a chapter: anything
+     * past new, whether read, marked known, imported or filled in from your level, or suspended.
+     */
+    fun started(state: CardState?, suspended: Boolean) = state != null && (state != CardState.NEW || suspended)
+
     fun newWords(words: List<StepWord>, isKnown: (Long) -> Boolean): List<StepWord> =
         words.filter { w -> w.wordId?.let(isKnown) != true }
 
