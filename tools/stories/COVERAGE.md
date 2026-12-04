@@ -10,7 +10,7 @@ The stories use 430 words, 349 of them among the 3,000 most common (Jiten's freq
 
 Runs of hiragana the tokenizer splits that the reader reads as one noun (see `Reader.kanaNouns`), with the pieces it split them into and the pages that use them. Check a new one here is the word the text means.
 
-None yet.
+- としょかん (と・しょ・かん): `soras-first-term/the-library`
 
 ## Words left
 
