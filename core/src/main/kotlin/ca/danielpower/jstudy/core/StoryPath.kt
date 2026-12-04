@@ -242,7 +242,8 @@ data class StoryCatalog(
         return series.filter { s -> s.after.any(::names) && s.after.all(::complete) }
     }
 
-    val chapters: List<Pair<PathSeries, Chapter>> get() = series.flatMap { s -> s.chapters.map { s to it } }
+    /** Every chapter with its story, in path order. Kept, since much looks through it, once per story or more. */
+    val chapters: List<Pair<PathSeries, Chapter>> by lazy { series.flatMap { s -> s.chapters.map { s to it } } }
 
     fun topic(id: String?): GrammarTopic? = grammar.firstOrNull { it.id == id }
 
