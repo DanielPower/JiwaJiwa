@@ -249,7 +249,7 @@ object StorySource {
     /** A short list of the British spellings and usage that crept into glosses before; not every one there is. */
     private val BRITISH = Regex(
         "\\b(?:(?:colour|favour|honour|neighbour|flavour|behaviour|humour)\\w*|(?:centre|theatre|metre|litre)s?|practis(?:e|ed|es|ing)|" +
-            "(?:real|organ|apolog|recogn|memor)is(?:e|ed|es|ing|ation)|whilst|amongst|learnt|spelt|grey|mum|queue\\w*|travell\\w*|" +
+            "(?:real|organ|apolog|recogn|memor)is(?:e|ed|es|ing|ation)|whilst|amongst|learnt|spelt|grey|mum|travell\\w*|" +
             "at the weekend|full stop|loads of)\\b",
         RegexOption.IGNORE_CASE,
     )
