@@ -8,7 +8,8 @@ package ca.danielpower.jstudy.core
  * [sentence] in the chapter when the phrase is most of it, for the
  * sentence's English, else the [wordId] of the word beside it, for its
  * gloss; and, for a particle said otherwise than the kana's own sound
- * (は said wa, へ said e), how it's [said].
+ * (は said wa, へ said e), how it's [said]. A kana listed ahead of the
+ * text that needs it is shown in a word from a [later] chapter (アレックス).
  */
 data class PreviewKana(
     val kana: String,
@@ -18,6 +19,7 @@ data class PreviewKana(
     val sound: String? = null,
     val sentence: Int? = null,
     val said: String? = null,
+    val later: Boolean = false,
 )
 
 /**
@@ -52,7 +54,7 @@ object KanaPreview {
         return (own ?: kanaIn(paragraphs)).filter { it in unread && it !in seen }.distinct().take(MAX).map { kana ->
             wordWith(kana, paragraphs, alone = false)?.let { preview(kana, it) }
                 ?: phrase(kana, paragraphs)
-                ?: elsewhere(kana)?.let { preview(kana, it) }
+                ?: elsewhere(kana)?.let { preview(kana, it).copy(later = true) }
                 ?: PreviewKana(kana, kana, kana)
         }
     }
@@ -94,6 +96,20 @@ object KanaPreview {
         }
         return null
     }
+
+    /**
+     * The [preview] split for its page: the kana this chapter uses, then the
+     * ones for a word in a later chapter, a group for each word in the order
+     * they're first listed, so each word is named once (ア レ ク ス, in アレックス).
+     */
+    fun groups(preview: List<PreviewKana>): Pair<List<PreviewKana>, List<List<PreviewKana>>> {
+        val (later, here) = preview.partition { it.later }
+        return here to later.groupBy { it.word }.values.toList()
+    }
+
+    /** The line over a later word's kana: "Coming up soon, in アレックス (arekkusu)", with its [meaning] when it has one. */
+    fun laterLine(p: PreviewKana, meaning: String): String =
+        "Coming up soon, " + if (p.sound != null) KanaCourse.exampleLine(p.kana, p.word, p.reading, meaning, p.sound) else KanaCourse.exampleLine(p.kana, p.word, p.reading, meaning)
 
     /** "は is ha; as a particle it's said wa", for a kana [PreviewKana.said] otherwise. */
     fun saidLine(p: PreviewKana): String? = p.said?.let { "${p.kana} is ${Romaji.of(p.kana, emptyList())}; as a particle it's said $it" }
