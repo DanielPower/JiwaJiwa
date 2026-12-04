@@ -373,6 +373,17 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         appendLine()
         appendLine("The stories use ${used.size} words, ${common.size - left.size} of them among the ${"%,d".format(COMMON)} most common (Jiten's frequency list, from anime, drama, novels, manga and games).")
         appendLine()
+        appendLine("## Kana read as one word")
+        appendLine()
+        appendLine("Runs of hiragana the tokenizer splits that the reader reads as one noun (see `Reader.kanaNouns`), with the pieces it split them into and the pages that use them. Check a new one here is the word the text means.")
+        appendLine()
+        val pages = unpinned
+        if (reader.joins.isEmpty()) appendLine("None yet.")
+        for ((word, pieces) in reader.joins) {
+            val on = pages.filterValues { p -> p.any { line -> line.any { it.surface == word } } }.keys
+            appendLine("- $word ($pieces): ${on.joinToString(", ") { "`$it`" }.ifEmpty { "only in a lesson's notes or lines" }}")
+        }
+        appendLine()
         appendLine("## Words left")
         appendLine()
         appendLine("The most common words the stories don't use yet, most common first, with their first meaning and their JLPT level as a rough guide. The list ranks spellings, so a few are grammar the reader handles itself (だろう), or a rarer word written the same way as a common one (ところ as a yam).")
