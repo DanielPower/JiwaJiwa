@@ -2,7 +2,7 @@
 
 Written by `./gradlew -PcoreOnly=true :core:stories` from the chapter files here. Don't edit it by hand.
 
-Ramen at the manager's shop for Miho's honourable mention, and Kenta finds out who her next manga is about.
+Ramen at the manager's shop for Miho's honorable mention, and Kenta finds out who her next manga is about.
 
 - Id `celebration-ramen`, 1 chapter.
 - Follows `mihos-manga/honourable-mention`.
@@ -27,7 +27,7 @@ Everyone met by the end, in the chapter that introduces them.
 
 ### 1. Celebration ramen (`celebration-ramen/celebration-ramen`)
 
-Everyone celebrates Miho's honourable mention at the manager's ramen shop, until she says who her next manga is about and they all turn to look at Kenta.
+Everyone celebrates Miho's honorable mention at the manager's ramen shop, until she says who her next manga is about and they all turn to look at Kenta.
 
 - 80 words; 0 new of 3 allowed.
 

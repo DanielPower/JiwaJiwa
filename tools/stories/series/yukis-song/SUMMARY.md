@@ -96,7 +96,7 @@ Alex messages Sora alone: the box marked 'ticket' is full and he's bought a plan
 
 ### 10. Too much (`yukis-song/too-much`)
 
-Yuki wakes with a fever and almost no voice: everyone says she's practised too much, Kenta takes her to the doctor, who says no singing for three days, and Rin tells her not to say sorry.
+Yuki wakes with a fever and almost no voice: everyone says she's practiced too much, Kenta takes her to the doctor, who says no singing for three days, and Rin tells her not to say sorry.
 
 - 173 words; 5 new of 5 allowed.
 - Teaches ～ほうがいい / ～すぎる (`hou-ga-ii`).
@@ -120,7 +120,7 @@ Back at the studio, Yuki sings the finished song softly for the band; Daichi cri
 
 ### 13. Shimokitazawa (`yukis-song/shimokitazawa`)
 
-The day of the show: Sora rushes off early, the band sound-checks at the little live house, Rin remembers seeing her favourite band there as a kid, and by evening Sora, Kenta and Tanaka-san still haven't come.
+The day of the show: Sora rushes off early, the band sound-checks at the little live house, Rin remembers seeing her favorite band there as a kid, and by evening Sora, Kenta and Tanaka-san still haven't come.
 
 - 234 words; 5 new of 7 allowed.
 - Teaches ～たことがある (`ta-koto`).

@@ -70,11 +70,13 @@ class StorySourceTest {
     @Test
     fun `a name in English is the cast's english, else its names json line's head, else none`() {
         val root = root(listOf("a"), chapter = """{"title": "T", "plot": "P", "meets": [{"name": "アレックス", "english": "Alex", "about": "from Canada"}, {"name": "ユキ", "about": "a housemate"}], "paragraphs": [[["ユキ|「成田だ。」", "\"Narita.\""]]]}""")
-        File(root, "tools/stories/names.json").writeText("""{"成田": "Narita, Tokyo's main international airport", "さん": "Mr. or Ms.: polite, after a name"}""")
+        File(root, "tools/stories/names.json").writeText("""{"成田": "Narita, Tokyo's main international airport", "さん": "Mr. or Ms.: polite, after a name", "ボン": "Boom: the sound of a bass"}""")
         val catalog = StoryPath.parse(StorySource.pathJson(root))
         assertEquals("Alex", catalog.englishName("アレックス"))
         assertEquals("Narita", catalog.englishName("成田"))
         assertEquals("Mr. or Ms.", catalog.englishName("さん"))
+        // A sound written as a name is the sound in a kana preview, not the dictionary's ボン, "good" (#354).
+        assertEquals("Boom", catalog.englishName("ボン"))
         // A Japanese name is its romaji already.
         assertEquals(null, catalog.englishName("ユキ"))
     }
@@ -172,6 +174,16 @@ class StorySourceTest {
         assertEquals(listOf("きれい", "しゃ", "あっち"), Lessons.noteRuns(story))
         assertEquals(emptyList(), Lessons.writtenReadings(text))
         assertEquals(listOf("はは", "おかあさん"), Lessons.writtenReadings("母 (はは) and お母さん（おかあさん）, but not いらっしゃいませ (\"welcome\")."))
+    }
+
+    @Test
+    fun `British spellings in the English are flagged, but not in ids or slugs`() {
+        val chapter = """{"title": "Honourable mention", "plot": "P", "paragraphs": [[["練習した。", "We practised at the weekend."]], [["来た。", "Our favourite practice, in the center."]]]}"""
+        val root = root(listOf("a"), chapter = chapter)
+        File(root, "tools/stories/names.json").writeText("{}")
+        File(root, "tools/stories/series/trip/story.json").writeText("""{"title": "Trip", "blurb": "B", "after": ["mihos-manga/honourable-mention"], "chapters": ["a"]}""")
+        assertEquals(mapOf("trip/a" to listOf("Honourable", "practised", "at the weekend", "favourite")), StorySource.britishSpellings(root))
+        assertEquals(emptyList(), StorySource.britishIn("We practiced on the weekend; my favorite color, gray."))
     }
 
     @Test

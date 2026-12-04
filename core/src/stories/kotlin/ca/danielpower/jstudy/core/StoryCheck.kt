@@ -137,6 +137,9 @@ class StoryCheck(private val tools: StoryTools) {
             }
         }
 
+        // The app's English is American, the stories' glosses too (#395).
+        for ((page, words) in StorySource.britishSpellings(tools.root)) problem(page, "British spelling in its English: ${words.joinToString()} (the app's English is American)")
+
         // Every name in the stories says what it is in the word pane: the cast by their `about`, the rest
         // in names.json. Numbers in digits say nothing more than themselves.
         val named = HashMap<String, String>()

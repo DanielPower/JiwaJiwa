@@ -2,7 +2,7 @@
 
 Written by `./gradlew -PcoreOnly=true :core:stories` from the chapter files here. Don't edit it by hand.
 
-Spring at university: a campus too big to find your way round, a classmate from Thailand, and a teacher who talks like a textbook.
+Spring at university: a campus too big to find your way around, a classmate from Thailand, and a teacher who talks like a textbook.
 
 - Id `soras-first-term`, 8 chapters.
 - Follows `new-housemate/first-day`.

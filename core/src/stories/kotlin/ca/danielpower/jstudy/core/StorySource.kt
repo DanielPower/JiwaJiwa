@@ -215,6 +215,45 @@ object StorySource {
         return out
     }
 
+    /**
+     * British spellings and usage in the stories' English, by page (a chapter,
+     * a story's story.json, grammar/<id>): the app's English is American.
+     * Ids and slugs are skipped, so a chapter's old slug can stay as it is.
+     */
+    fun britishSpellings(root: File): Map<String, List<String>> {
+        val dir = dir(root)
+        val out = LinkedHashMap<String, List<String>>()
+        fun add(page: String, e: JsonElement) = british(e).takeIf { it.isNotEmpty() }?.let { out[page] = it.distinct() }
+        for (folder in File(dir, "series").listFiles { f -> f.isDirectory }.orEmpty().sortedBy { it.name }) {
+            for (file in folder.listFiles { f -> f.name.endsWith(".json") }.orEmpty().sortedBy { it.name }) {
+                add(if (file.name == "story.json") folder.name else "${folder.name}/${file.name.removeSuffix(".json")}", read(file))
+            }
+        }
+        for (t in read(File(dir, "grammar.json")).jsonArray) add("grammar/${t.jsonObject.text("id")}", t)
+        File(dir, "names.json").takeIf { it.exists() }?.let { add("names.json", read(it)) }
+        return out
+    }
+
+    /** The British words in [text]'s English. */
+    fun britishIn(text: String): List<String> = BRITISH.findAll(text).map { it.value }.toList()
+
+    private fun british(e: JsonElement): List<String> = when (e) {
+        is JsonPrimitive -> if (e.isString) britishIn(e.content) else emptyList()
+        is JsonArray -> e.flatMap(::british)
+        is JsonObject -> e.filterKeys { it !in IDS }.values.flatMap(::british)
+    }
+
+    /** Keys holding ids, slugs or Japanese only. */
+    private val IDS = setOf("id", "after", "chapters", "topic", "points", "kana", "readings", "entries", "senses", "unmet", "voice", "narrator")
+
+    /** A short list of the British spellings and usage that crept into glosses before; not every one there is. */
+    private val BRITISH = Regex(
+        "\\b(?:(?:colour|favour|honour|neighbour|flavour|behaviour|humour)\\w*|(?:centre|theatre|metre|litre)s?|practis(?:e|ed|es|ing)|" +
+            "(?:real|organ|apolog|recogn|memor)is(?:e|ed|es|ing|ation)|whilst|amongst|learnt|spelt|grey|mum|travell\\w*|" +
+            "at the weekend|full stop|loads of)\\b",
+        RegexOption.IGNORE_CASE,
+    )
+
     /** A grammar page's forms cells and note runs that may use words a reader hasn't met (`unmet`), and why (`unmet_why`). */
     data class Unmet(val cells: List<String>, val why: String?)
 

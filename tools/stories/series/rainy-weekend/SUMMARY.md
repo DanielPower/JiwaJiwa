@@ -27,7 +27,7 @@ Everyone met by the end, in the chapter that introduces them.
 
 ### 1. Rainy weekend (`rainy-weekend/rainy-weekend`)
 
-Sora's trip to the mountains is rained off, so he spends the weekend at home with Yuki's coffee and bass, and Kenta, who wakes up late and beats him at games again.
+Sora's trip to the mountains is rained out, so he spends the weekend at home with Yuki's coffee and bass, and Kenta, who wakes up late and beats him at games again.
 
 - 91 words; 0 new of 3 allowed.
 
