@@ -118,15 +118,24 @@ androidComponents {
     }
 }
 
-// Robolectric downloads its Android jar itself on each fresh machine, outside
-// Gradle's cache, so every CI run fetched it and a 429 from Maven Central
-// failed the tests (#358). Gradle fetches it instead and CI caches it like any
-// other dependency; Robolectric runs offline from the copy. The jar must match
-// the Robolectric version and the sdk in src/test/resources/robolectric.properties
-// (DefaultSdkProvider lists them); a mismatch fails every test with "Unable to
-// locate dependency".
+// Robolectric downloads its Android jars itself on each fresh machine, outside
+// Gradle's cache, so every CI run fetched them and a 429 from Maven Central
+// failed the tests (#358). Gradle fetches them instead and CI caches them like
+// any other dependency; Robolectric runs offline from the copies. It needs the
+// jar for the sdk in src/test/resources/robolectric.properties and, to read the
+// app's resources, the newest one it knows. Both must match the Robolectric
+// version (DefaultSdkProvider lists them), or every test fails with "Path is
+// not a file". Each gets its own configuration, as Gradle would otherwise keep
+// only the newer of two versions of one module.
 val robolectricVersion = "4.14.1"
-val robolectricAndroidAll = configurations.create("robolectricAndroidAll")
+val robolectricAndroidAll = listOf(
+    "14-robolectric-10818077-i7", // sdk=34
+    "15-robolectric-12650502-i7", // the newest, for resources
+).mapIndexed { i, version ->
+    configurations.create("robolectricAndroidAll$i") {
+        dependencies.add(project.dependencies.create("org.robolectric:android-all-instrumented:$version"))
+    }
+}
 
 val robolectricJars = tasks.register<Sync>("robolectricJars") {
     from(robolectricAndroidAll)
@@ -147,9 +156,6 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
-    robolectricAndroidAll("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
-    robolectricAndroidAll("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
-
     implementation(project(":core"))
 
     val composeBom = platform("androidx.compose:compose-bom:2025.02.00")
