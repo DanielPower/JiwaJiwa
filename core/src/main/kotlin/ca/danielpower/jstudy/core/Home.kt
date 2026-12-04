@@ -332,3 +332,24 @@ object Streak {
         return day - (date.dayOfWeek.value - DayOfWeek.MONDAY.value)
     }
 }
+
+// ------------------------------------------------------------ building it again
+
+/** Which write the progress database is at: it moves with every write, and a restore or reset reopens it. */
+data class ProgressStamp(val opened: Int, val changes: Long)
+
+/** When a Home was built, the study day it shows and the progress it was built from. */
+data class HomeBuilt(val day: Long, val at: Long, val progress: ProgressStamp)
+
+/**
+ * Whether coming back to the app should build Home again (#315). A cold start resumes right after
+ * building Home, which then took a second pass over the whole review log. Home's due counts move
+ * with the clock, so only a Home built moments ago, on the same study day, with nothing written
+ * since, is kept.
+ */
+object HomeRefresh {
+    const val FRESH_MS = 5_000L
+
+    fun needed(built: HomeBuilt?, day: Long, now: Long, progress: ProgressStamp): Boolean =
+        built == null || built.day != day || built.progress != progress || now - built.at !in 0 until FRESH_MS
+}

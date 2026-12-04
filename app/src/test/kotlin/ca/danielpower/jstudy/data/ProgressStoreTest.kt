@@ -174,6 +174,34 @@ class ProgressStoreTest {
         assertEquals(500L, store.story(id)!!.readAt)
     }
 
+    // Home is kept on a resume only while this stays put (#315), so every way progress moves must move it.
+    @Test
+    fun changesMoveWithReviewsReadsAndKanaButNotWithLooking() {
+        store.syncPathStories(listOf(SavedStory(0, "path-01", "Cat", "猫だ。", listOf("A cat."))))
+        val story = store.pathStories().getValue("path-01").id
+        val card = store.transaction { store.insertNewCard(it, wordId = 7, direction = Direction.RECOGNITION, sortKey = 1) }
+
+        var last = store.changes()
+        fun moved(): Boolean = store.changes().let { now -> (now != last).also { last = now } }
+
+        store.masteryChanges()
+        store.startedWords()
+        store.kanaProgress()
+        assertFalse(moved())
+
+        // Back from a review.
+        store.transaction { store.insertLog(it, log(card, 10, true)) }
+        assertTrue(moved())
+        // Back from a chapter.
+        store.markStoryRead(story, 500)
+        assertTrue(moved())
+        // Back from kana practice.
+        store.saveKana(KanaProgress("か", KanaStage.LEARNING, introducedDay = 5, lastDay = 5), 1000, 5, true, 900)
+        assertTrue(moved())
+        store.setValues(mapOf("theme" to "dark"))
+        assertTrue(moved())
+    }
+
     @Test
     fun pathStoriesAreSavedOnceAndUpdatedInPlace() {
         fun path(body: String) = SavedStory(0, "path-01", "猫", body, listOf("A cat."))

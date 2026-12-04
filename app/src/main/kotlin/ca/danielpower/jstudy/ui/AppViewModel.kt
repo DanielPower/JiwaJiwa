@@ -11,6 +11,8 @@ import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.FuriganaMode
 import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.Headword
+import ca.danielpower.jstudy.core.HomeBuilt
+import ca.danielpower.jstudy.core.HomeRefresh
 import ca.danielpower.jstudy.core.ImportPlan
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaKnown
@@ -406,6 +408,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     @Volatile private var readerFirst: Pair<Int, Int>? = null
     private var undo: Undo? = null
     private val lock = Mutex()
+    // The Home on screen and what it was built from, so a resume moments later keeps it (#315).
+    private var homeBuilt: Pair<Screen.Home, HomeBuilt>? = null
 
     /** The JLPT words. Other words join the list when a search finds them or you've started them. */
     private var entries: List<Entry>? = null
@@ -480,7 +484,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         trail.clear()
         session = null
         undo = null
-        _screen.value = Screen.Home(repo.dashboard(now()))
+        val home = Screen.Home(repo.dashboard(now()))
+        homeBuilt = home to HomeBuilt(home.dashboard.today, now(), repo.progressStamp())
+        _screen.value = home
+    }
+
+    /** Whether [screen] is the Home last built, moments ago, today, with nothing written since. */
+    private fun homeCurrent(screen: Screen.Home): Boolean {
+        val (home, built) = homeBuilt ?: return false
+        val now = now()
+        return home === screen && !HomeRefresh.needed(built, repo.clock().dayOf(now), now, repo.progressStamp())
     }
 
     fun goHome() = launchIo { showHome() }
@@ -491,7 +504,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun onResume() = launchIo {
         when (val screen = _screen.value) {
-            is Screen.Home -> showHome()
+            // Not the Home a cold start has only just built: see HomeRefresh.
+            is Screen.Home -> if (!homeCurrent(screen)) showHome()
             is Screen.ReviewTab -> showReviewTab()
             // Unless a locked story's sheet is open over it.
             is Screen.Stories -> if (screen.lock == null) showStories() else refreshBadge()
