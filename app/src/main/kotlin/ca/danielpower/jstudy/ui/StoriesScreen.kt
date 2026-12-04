@@ -774,16 +774,21 @@ private fun LockSheet(lock: LockInfo, vm: AppViewModel) {
                 style = MaterialTheme.typography.bodyMedium,
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (word in lock.words) {
-                    Text(
-                        word,
-                        fontFamily = Gothic,
-                        fontSize = 16.sp,
-                        modifier = Modifier
+                // Words not met yet, so a kanji one has its reading beside it, as on a chapter's end page.
+                for ((word, reading) in lock.words) {
+                    Row(
+                        Modifier
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
                             .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
                             .padding(horizontal = 8.dp, vertical = 3.dp),
-                    )
+                        verticalAlignment = Alignment.Bottom,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(word, fontFamily = Gothic, fontSize = 16.sp)
+                        if (reading != null) {
+                            Text(reading, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
                 }
             }
         }

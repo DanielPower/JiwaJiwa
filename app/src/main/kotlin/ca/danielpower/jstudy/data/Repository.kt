@@ -12,6 +12,7 @@ import ca.danielpower.jstudy.core.DailyLimits
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.Fsrs
 import ca.danielpower.jstudy.core.ImportPlan
+import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaKnown
@@ -407,8 +408,8 @@ data class SeriesEntry(val series: PathSeries, val chapters: List<ChapterEntry>)
 /** Why a chapter is locked, and what would open it. */
 data class LockInfo(
     val entry: ChapterEntry,
-    /** New words with dictionary entries, headed as the chapter writes them ([Headword.shown]). */
-    val words: List<String>,
+    /** New words with dictionary entries, headed as the chapter writes them ([Headword.shown]), each with its reading unless that's kana. */
+    val words: List<Pair<String, String?>>,
     /** Grammar it uses that you haven't seen, with the chapters that teach it. */
     val grammar: List<Pair<GrammarTopic, List<ChapterEntry>>>,
     /** Open, unread chapters that have some of the new words, most first, with how many. */
@@ -1212,7 +1213,12 @@ class Repository private constructor(context: Context) {
         val found = dictionary.words(missing)
         return LockInfo(
             entry = entry,
-            words = entry.gap.words.mapNotNull { w -> w.wordId?.let { found[it] }?.let { Headword.shown(w.lemma, it.display) } },
+            words = entry.gap.words.mapNotNull { w ->
+                w.wordId?.let { found[it] }?.let { word ->
+                    val title = Headword.shown(w.lemma, word.display)
+                    title to word.kana.takeUnless { Kana.isKana(title) }
+                }
+            },
             grammar = grammar,
             sources = sources,
             earlierCover = missing.isNotEmpty() && earlier.containsAll(missing),

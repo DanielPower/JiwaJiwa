@@ -127,7 +127,8 @@ Study and scheduling:
   words) a word is headed by one rule, `Headword.shown`: the stories'
   spelling when the first chapter to use it writes it in kana only
   (ついに, not 遂に), else the dictionary's, which the card's furigana is
-  for (#286). The kana prologue doesn't count: it writes 高い as たかい
+  for (#286); the locked chapter list puts a kanji word's reading beside
+  it. The kana prologue doesn't count: it writes 高い as たかい
   only because its reader knows no kanji. The reader's pane and a
   chapter's end page head a word as that chapter wrote it; the word's
   page keeps the dictionary's spelling. No example sentences or pitch
