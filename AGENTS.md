@@ -531,7 +531,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   point you haven't seen, other than its own topic. Tapping a locked chapter shows what it's missing and
   the open chapters with the most of it. One waiting only on a lesson you can take now (its words fit,
   and the chapter that teaches it is open) isn't called locked: "Opens after the が lesson in “Which way?”",
-  with no lock, and its sheet has "Take the が lesson" (core `StoryPath.opensWithLesson`, #382). The Read tab ends with a folded
+  with no lock, and its sheet has "Take the が lesson" (core `StoryPath.opensWithLesson`, #382). A branch
+  card that would say "Ch. 4 · Easy read" while its earlier chapters wait only on such lessons
+  leads with "Take the が lesson in “Through the wall” to start at Ch. 1", the easy read under it (#439). The Read tab ends with a folded
   "Locked for now · N" list of the stories not open yet, each with why its first
   chapter is locked; tapping one shows the same sheet (2026-10-19). "Coming up"
   means only the Review tab's forecast (#301).

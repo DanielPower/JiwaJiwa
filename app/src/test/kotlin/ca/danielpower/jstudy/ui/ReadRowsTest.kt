@@ -1,6 +1,7 @@
 package ca.danielpower.jstudy.ui
 
 import ca.danielpower.jstudy.core.Chapter
+import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.PathSeries
 import ca.danielpower.jstudy.core.PathStory
@@ -134,5 +135,40 @@ class ReadRowsTest {
         assertNull(easyRead(stalls, stalls.chapters[0]))
         val locked = branch(series("later", chapters = 2), locked = 2)
         assertNull(easyRead(locked, null))
+    }
+
+    /** [base]'s chapters 1 to [upTo] opening with the が lesson taught before [teacher], the first [wordsToo] of them needing words too. */
+    private fun opensWithLesson(base: SeriesEntry, upTo: Int, teacher: ChapterEntry, wordsToo: Int = 0): SeriesEntry {
+        val ga = GrammarTopic("ga", "が", "Subject", listOf("ga"), "", PathStory("ga", "が", "", emptyList()))
+        return base.copy(
+            chapters = base.chapters.map { c ->
+                val n = c.chapter.number
+                if (n > upTo) c else c.copy(
+                    gap = StepGap(if (n <= wordsToo) List(5) { StepWord(it.toLong(), "w$it") } else emptyList(), listOf("ga"), 3),
+                    missingTopics = listOf(ga to null),
+                    opensWith = if (n <= wordsToo) null else teacher,
+                )
+            },
+        )
+    }
+
+    @Test
+    fun `a branch whose first chapters wait only on a lesson offers it to start at chapter 1, before the easy read`() {
+        val which = share.chapters[0]
+        val sora = opensWithLesson(series("sora", chapters = 8), upTo = 3, teacher = which)
+        assertEquals("Ch. 4 · Easy read", easyRead(sora, sora.chapters[3]))
+        assertEquals("Take the が lesson in “share 1” to start at Ch. 1" to which, lessonStart(sora, sora.chapters[3]))
+    }
+
+    @Test
+    fun `a branch offers no lesson when an earlier chapter also needs words, or nothing before is waiting`() {
+        val which = share.chapters[0]
+        val words = opensWithLesson(series("sora", chapters = 8), upTo = 3, teacher = which, wordsToo = 2)
+        assertNull(lessonStart(words, words.chapters[3]))
+        val plain = series("sora", chapters = 8)
+        assertNull(lessonStart(plain, plain.chapters[0]))
+        // Chapter 1 read already: the lesson only opens 2 and 3, so start there.
+        val partWay = opensWithLesson(series("sora", chapters = 8, read = 1), upTo = 3, teacher = which)
+        assertEquals("Take the が lesson in “share 1” to start at Ch. 2" to which, lessonStart(partWay, partWay.chapters[3]))
     }
 }
