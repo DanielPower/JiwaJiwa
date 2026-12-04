@@ -108,6 +108,8 @@ import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.Kanjis
 import ca.danielpower.jstudy.core.Romaji
+import ca.danielpower.jstudy.core.RubyBox
+import ca.danielpower.jstudy.core.RubyFit
 import ca.danielpower.jstudy.core.RubyPiece
 import ca.danielpower.jstudy.core.romajiPieces
 import ca.danielpower.jstudy.core.MasteryRules
@@ -131,6 +133,7 @@ import ca.danielpower.jstudy.data.StoryReading
 import ca.danielpower.jstudy.data.Word
 import ca.danielpower.jstudy.data.levelLabel
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 // ------------------------------------------------------------------ list
 
@@ -1263,25 +1266,37 @@ private fun HorizontalStory(
 ) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    // Words measured as StoryWord draws them: each piece as wide as its text or its furigana, shown or not.
+    // Words measured as StoryWord draws them, each piece as wide as RubyFit says.
     val rubySize = size * RUBY_RATIO
     // A note's marker, with a little room before it, ends its paragraph and never starts a line.
     val markerWidth = remember(density, size) {
         val style = TextStyle(fontSize = (size * MARKER_RATIO).sp, fontFamily = Gothic, fontWeight = FontWeight.Bold)
         measurer.measure("注", style, softWrap = false).size.width + with(density) { (MARKER_PADDING * 2 + MARKER_BORDER * 2).toPx() + (size * 0.4f).sp.toPx() }
     }
-    val flows = remember(reading, density, size, family) {
+    // Each word's pieces measured once, for both its width and the bare kana it starts with.
+    val boxes = remember(reading, density, size, family) {
         val base = TextStyle(fontSize = size.sp, fontFamily = family)
         val ruby = TextStyle(fontSize = rubySize.sp, fontFamily = family)
-        reading.paragraphs.mapIndexed { p, words ->
+        reading.paragraphs.map { words ->
             words.mapIndexed { i, word ->
-                val width = reading.pieces(word, words.getOrNull(i + 1)).sumOf { piece ->
-                    maxOf(
+                val showRuby = reading.showsRuby(word)
+                reading.pieces(word, words.getOrNull(i + 1)).map { piece ->
+                    piece.box(
                         measurer.measure(piece.base, base, softWrap = false).size.width,
                         measurer.measure(piece.ruby ?: " ", ruby, softWrap = false).size.width,
+                        showRuby,
                     )
                 }
-                FlowWord(word.surface, width.toFloat())
+            }
+        }
+    }
+    // The width of the bare kana each word starts with (0 for a kanji or romaji), which a reading before it may run on over.
+    val afters = remember(boxes) { boxes.map { words -> words.map { w -> w.firstOrNull()?.takeIf { it.bare }?.base ?: 0f } } }
+    val flows = remember(boxes, markerWidth) {
+        reading.paragraphs.mapIndexed { p, words ->
+            words.mapIndexed { i, word ->
+                val after = afters[p].getOrElse(i + 1) { 0f }
+                FlowWord(word.surface, RubyFit.widths(boxes[p][i], after).sum(), overhang = RubyFit.overhang(boxes[p][i], after))
             } + listOfNotNull(FlowWord("注", markerWidth, glued = true).takeIf { p in reading.notes })
         }
     }
@@ -1370,6 +1385,7 @@ private fun HorizontalStory(
                                 rubySize = rubySize.sp,
                                 family = family,
                                 newGrammar = reading.newGrammar(p, i),
+                                after = afters[p].getOrElse(i + 1) { 0f },
                             )
                         }
                     }
@@ -1431,7 +1447,6 @@ private fun LessonPage(
                     size = textSize.sp,
                     rubySize = rubySize,
                     family = family,
-                    overhang = true,
                     plain = plain,
                 )
             }
@@ -1813,10 +1828,10 @@ private fun StoryWord(
     family: FontFamily,
     /** Its characters that are the grammar the chapter teaches, drawn and underlined in indigo. */
     newGrammar: IntRange? = null,
-    /** Whether a reading wider than its kanji may run on over the kana after it, as in a lesson's smaller prose. */
-    overhang: Boolean = false,
     /** In plain ink, never marked as new, as in a lesson's forms table. */
     plain: Boolean = false,
+    /** The width of the bare kana starting the next word on its line, which this word's last reading may run on over. */
+    after: Float = 0f,
 ) {
     val unknown = !plain && reading.isUnknown(word)
     val indigo = MaterialTheme.colorScheme.secondary
@@ -1835,45 +1850,58 @@ private fun StoryWord(
         drawLine(ink, Offset(0f, y), Offset(this.size.width, y), strokeWidth = 2.dp.toPx())
     }
     modifier = modifier.storyWordGestures(onTap, onHold)
-    Box(modifier) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            var at = 0
-            val pieces = reading.pieces(word, next)
-            for ((n, piece) in pieces.withIndex()) {
-                val start = at
-                at += piece.base.length
-                // The new grammar is the word's ending, never inside a kanji, so a piece's furigana follows where it starts.
-                // Romaji takes the word's colour too, so it's indigo only over the new grammar.
-                val rubyColor = if (newGrammar != null && start in newGrammar) indigo else color
-                val base = if (newGrammar == null) AnnotatedString(piece.base) else buildAnnotatedString {
-                    piece.base.forEachIndexed { k, c ->
-                        if (start + k in newGrammar) withStyle(SpanStyle(color = indigo, textDecoration = TextDecoration.Underline)) { append(c) } else append(c)
-                    }
+    val pieces = reading.pieces(word, next)
+    Layout({
+        var at = 0
+        for (piece in pieces) {
+            val start = at
+            at += piece.base.length
+            // The new grammar is the word's ending, never inside a kanji, so a piece's furigana follows where it starts.
+            // Romaji takes the word's colour too, so it's indigo only over the new grammar.
+            val rubyColor = if (newGrammar != null && start in newGrammar) indigo else color
+            val base = if (newGrammar == null) AnnotatedString(piece.base) else buildAnnotatedString {
+                piece.base.forEachIndexed { k, c ->
+                    if (start + k in newGrammar) withStyle(SpanStyle(color = indigo, textDecoration = TextDecoration.Underline)) { append(c) } else append(c)
                 }
-                // Only over plain kana: never over another kanji's reading, or romaji.
-                val runsOn = overhang && !piece.romaji && pieces.getOrNull(n + 1)?.ruby == null && n + 1 < pieces.size
-                RubyOver(runsOn) {
-                    Text(
-                        text = piece.ruby ?: " ",
-                        fontSize = rubySize,
-                        lineHeight = rubySize * 1.2f,
-                        fontFamily = family,
-                        maxLines = 1,
-                        softWrap = false,
-                        // Romaji is read, not glanced at like furigana, so it's full strength.
-                        color = if (piece.romaji) rubyColor else rubyColor.copy(alpha = 0.75f),
-                        modifier = if (piece.romaji || (showRuby && piece.ruby != null)) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
-                    )
-                    Text(
-                        text = base,
-                        fontSize = size,
-                        lineHeight = size * 1.5f,
-                        fontFamily = family,
-                        softWrap = false,
-                        color = color,
-                        textDecoration = if (unknown) TextDecoration.Underline else null,
-                    )
-                }
+            }
+            Text(
+                text = piece.ruby ?: " ",
+                fontSize = rubySize,
+                lineHeight = rubySize * 1.2f,
+                fontFamily = family,
+                maxLines = 1,
+                softWrap = false,
+                // Romaji is read, not glanced at like furigana, so it's full strength.
+                color = if (piece.romaji) rubyColor else rubyColor.copy(alpha = 0.75f),
+                modifier = if (piece.drawsRuby(showRuby)) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
+            )
+            Text(
+                text = base,
+                fontSize = size,
+                lineHeight = size * 1.5f,
+                fontFamily = family,
+                softWrap = false,
+                color = color,
+                textDecoration = if (unknown) TextDecoration.Underline else null,
+            )
+        }
+    }, modifier) { measurables, _ ->
+        // Each piece's reading over its text, as wide as RubyFit says.
+        val placed = measurables.map { it.measure(Constraints()) }
+        val rubies = placed.filterIndexed { k, _ -> k % 2 == 0 }
+        val bases = placed.filterIndexed { k, _ -> k % 2 == 1 }
+        val boxes = pieces.mapIndexed { n, piece -> piece.box(bases[n].width, rubies[n].width, showRuby) }
+        val widths = RubyFit.widths(boxes, after).map { it.roundToInt() }
+        val rubyHeight = rubies.maxOfOrNull { it.height } ?: 0
+        layout(widths.sum(), rubyHeight + (bases.maxOfOrNull { it.height } ?: 0)) {
+            var x = 0
+            pieces.indices.forEach { n ->
+                val ruby = rubies[n]
+                val base = bases[n]
+                // A reading wider than its piece starts with it and runs on; any other is centred.
+                ruby.placeRelative(if (ruby.width > widths[n]) x else x + (widths[n] - ruby.width) / 2, 0)
+                base.placeRelative(x + (widths[n] - base.width) / 2, rubyHeight)
+                x += widths[n]
             }
         }
     }
@@ -1928,25 +1956,12 @@ private fun JoinedWords(
     }
 }
 
-/**
- * A reading (the first child) over its text (the second), each centred. With
- * [runsOn], a reading wider than its text starts at the text's left edge and
- * runs on over what follows, instead of spreading the text apart.
- */
-@Composable
-private fun RubyOver(runsOn: Boolean, content: @Composable () -> Unit) {
-    Layout(content) { measurables, constraints ->
-        val loose = constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity)
-        val ruby = measurables[0].measure(loose)
-        val base = measurables[1].measure(loose)
-        val wide = runsOn && ruby.width > base.width
-        val width = if (runsOn) base.width else maxOf(ruby.width, base.width)
-        layout(width, ruby.height + base.height) {
-            ruby.placeRelative(if (wide) 0 else (width - ruby.width) / 2, 0)
-            base.placeRelative((width - base.width) / 2, ruby.height)
-        }
-    }
-}
+/** Whether a piece's furigana or romaji shows, given whether its word's furigana does. */
+private fun RubyPiece.drawsRuby(showRuby: Boolean) = romaji || (showRuby && ruby != null)
+
+/** A piece measured for [RubyFit]: a hidden reading takes no room. */
+internal fun RubyPiece.box(base: Int, ruby: Int, showRuby: Boolean) =
+    RubyBox(base.toFloat(), if (drawsRuby(showRuby)) ruby.toFloat() else 0f, bare = this.ruby == null && !romaji, romaji = romaji)
 
 internal val ReaderFont.family: FontFamily
     get() = when (this) {
