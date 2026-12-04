@@ -40,7 +40,7 @@ Haru moves to a new town for her first job. The landlady downstairs gives her th
 
 Haru's fridge and bed arrive, but the big fridge Mom chose won't go through the entrance. Sota, the boy next door, has seen it before, and the room ends up very full.
 
-- 235 words; 7 new of 7 allowed.
+- 237 words; 7 new of 7 allowed.
 - New: 冷蔵庫 (れいぞうこ, N5), ベッド (N5), 重い (おもい, N5), 階段 (かいだん, N5), 玄関 (げんかん, N5), 狭い (せまい, N5), 一人暮らし (ひとりぐらし, not JLPT).
 
 ## Known at the end
