@@ -1020,17 +1020,16 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                         }
                         if (reading.hasNewWords) {
                             withStyle(red) { append("Red") }
-                            append(if (topic != null) " words are new: tap one to see it. " else " words are new. ")
+                            append(" words are new. ")
                         }
                         if (topic != null) {
                             withStyle(blue) { append("Blue") }
                             append(" is this chapter's grammar, ")
                             withStyle(blue) { append(reading.teachesForms) }
-                            append(" (${inSentence(topic.titleEn)}).")
-                            if (!reading.hasNewWords) append(" Tap any word to see it.")
-                        } else {
-                            append(if (reading.hasNewWords) "Tap any word to see it; hold one for its sentence in English." else "Tap a word to see what it means. Hold one to read its sentence in English.")
+                            append(" (${inSentence(topic.titleEn)}). ")
                         }
+                        // Every chapter says how the pane works, the first ones (which all teach grammar) too.
+                        append("Tap a word to look it up; hold it for the sentence in English.")
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1731,11 +1730,6 @@ internal fun StoryReading.pieces(word: ReadingWord, next: ReadingWord? = null): 
 internal fun StoryReading.speakerRomaji(p: Int): String? =
     speakers.getOrNull(p)?.takeIf { name -> KanaCourse.unitsIn(name).any { it.text in unreadKana } }?.let { Romaji.of(it) }
 
-/** [kana] in romaji a sound at a time, tsu · i · ni, while it has a kana that isn't clear yet. */
-internal fun StoryReading.paneRomaji(kana: String): String? =
-    kana.takeIf { k -> KanaCourse.unitsIn(k).any { it.text in unclearKana } }
-        ?.let { k -> Romaji.sounds(k).joinToString(" · ") }
-
 internal fun ReadingWord.tappable() = kind == WordKind.WORD || kind == WordKind.NAME || grammar.isNotEmpty()
 
 /** A tapped word's shading, and the lighter wash on its sentence or the one read aloud. */
@@ -2129,11 +2123,11 @@ private fun WordCard(
     val kana = head.reading
     followed?.let { point ->
         BackHandler { followed = null }
-        GrammarCard(point, back = title, onBack = { followed = null }, onLesson = lessonFor(point))
+        GrammarCard(point, reading, back = title, onBack = { followed = null }, onLesson = lessonFor(point))
         return
     }
     if (grammarOnly && points.isNotEmpty()) {
-        ParticleCard(points, ::lessonFor)
+        ParticleCard(points, reading, ::lessonFor)
         return
     }
     // Always from the top, so the title line and its buttons sit in the same place for every word.
@@ -2214,8 +2208,20 @@ private fun WordCard(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             // While a kana in it isn't clear, its sounds: the answer to a kana you're learning, a tap away.
-            if (!grammarOnly) reading.paneRomaji(kana)?.let {
-                Text(it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // A changed form's follow its dictionary form's (ku · ru → ki · ta), unless that needs a second line.
+            if (!grammarOnly) {
+                val single = Romaji.pane(kana, reading.unclearKana)
+                val both = head.dictionary?.let { Romaji.pane(kana, reading.unclearKana, from = head.dictionaryReading ?: it) }
+                var fits by remember(word) { mutableStateOf(true) }
+                (if (fits) both ?: single else single)?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        onTextLayout = { layout -> if (layout.hasVisualOverflow) fits = false },
+                    )
+                }
             }
             if (!grammarOnly && points.isNotEmpty()) {
                 GrammarLinks(word, title, points, onOpen = { followed = it })
@@ -2258,14 +2264,14 @@ private fun WordCard(
  * place. What you tapped is already marked in the text, so it isn't repeated.
  */
 @Composable
-private fun ParticleCard(points: List<GrammarPoint>, lessonFor: (GrammarPoint) -> (() -> Unit)?) {
+private fun ParticleCard(points: List<GrammarPoint>, reading: StoryReading, lessonFor: (GrammarPoint) -> (() -> Unit)?) {
     val first = points.first()
     Column(
         Modifier.fillMaxSize().padding(start = 20.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(first.pattern, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.weight(1f))
+            Box(Modifier.weight(1f)) { PatternName(first, reading, 22.sp) }
             lessonFor(first)?.let { onLesson ->
                 TextButton(onClick = onLesson) {
                     Text("Grammar lesson →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
@@ -2282,7 +2288,7 @@ private fun ParticleCard(points: List<GrammarPoint>, lessonFor: (GrammarPoint) -
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             GrammarBody(first)
-            for (point in points.drop(1)) GrammarNote(point, lessonFor(point))
+            for (point in points.drop(1)) GrammarNote(point, reading, lessonFor(point))
         }
     }
 }
@@ -2335,7 +2341,7 @@ private fun GrammarLinks(word: ReadingWord, title: String, points: List<GrammarP
 
 /** A grammar point followed from a word's conjugation line, with ‹ [back] to the word. */
 @Composable
-private fun GrammarCard(point: GrammarPoint, back: String, onBack: () -> Unit, onLesson: (() -> Unit)?) {
+private fun GrammarCard(point: GrammarPoint, reading: StoryReading, back: String, onBack: () -> Unit, onLesson: (() -> Unit)?) {
     Column(
         Modifier.fillMaxSize().padding(start = 20.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -2348,7 +2354,7 @@ private fun GrammarCard(point: GrammarPoint, back: String, onBack: () -> Unit, o
                 maxLines = 1,
                 modifier = Modifier.clickable(onClickLabel = "Back to $back", onClick = onBack).padding(vertical = 6.dp),
             )
-            Text(point.pattern, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+            PatternName(point, reading, 22.sp)
             GrammarLevel(point, onLesson)
         }
         Column(
@@ -2362,11 +2368,11 @@ private fun GrammarCard(point: GrammarPoint, back: String, onBack: () -> Unit, o
 
 /** A particle card's second or later grammar point: the pattern, what it means, an example, and [onLesson] for its topic's page. */
 @Composable
-private fun GrammarNote(point: GrammarPoint, onLesson: (() -> Unit)?) {
+private fun GrammarNote(point: GrammarPoint, reading: StoryReading, onLesson: (() -> Unit)?) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(top = 2.dp)) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 4.dp)) {
-            Text(point.pattern, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            PatternName(point, reading, 17.sp)
             GrammarLevel(point, onLesson)
         }
         GrammarBody(point)
@@ -2387,6 +2393,12 @@ private fun RowScope.GrammarLevel(point: GrammarPoint, onLesson: (() -> Unit)?) 
             Text("Grammar lesson →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
         }
     }
+}
+
+/** A grammar point's pattern as the pane heads it, with romaji over its kana while they aren't clear, as a word's sounds show. */
+@Composable
+private fun PatternName(point: GrammarPoint, reading: StoryReading, size: TextUnit) {
+    WrittenJapanese(point.pattern, reading.unclearKana, size, Gothic, weight = FontWeight.Bold)
 }
 
 @Composable

@@ -504,7 +504,7 @@ internal object Grammar {
         )
         point(
             "nai", "～ない", 5, "not (plain)",
-            "The plain negative, as friends say it: 食べる, 食べない; わかる, わからない. An i-adjective takes く: 多い, 多くない.",
+            "The plain negative, as friends say it: 食べる, 食べない. Other verbs change their last sound to an a sound first (わかる, わからない; an う becomes わ), and 来る and する have their own: こない, しない. An i-adjective swaps its い for く: 多い, 多くない.",
             "肉は食べない。", "I don't eat meat.",
             // Not なきゃ, which is ～なければ.
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・ナイ" && !it.form.startsWith("仮定縮約") }),
@@ -518,13 +518,13 @@ internal object Grammar {
         )
         point(
             "tai", "～たい", 5, "want to",
-            "On a verb's stem: you want to do it. It changes like an i-adjective: 食べたい, 食べたくない, 食べたかった.",
+            "On a verb's stem: you want to do it. A る verb's stem drops its る (食べる, 食べたい); other verbs change their last sound to an i sound, and 来る becomes きたい. It changes like an i-adjective: 食べたくない, 食べたかった.",
             "ラーメン食べたい。", "I want ramen.",
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・タイ" }),
         )
         point(
             "masu", "～ます", 5, "polite verb ending",
-            "The polite form of a verb, used with strangers, staff and at work: 食べます, 食べません, 食べました.",
+            "The polite form of a verb, used with strangers, staff and at work: 食べます, 食べません, 食べました. On the stem, as with ～たい: other verbs change their last sound to an i sound (買う, 買います; 出す, 出します), and 来る and する become きます and します.",
             "これ、お願いします。", "This one, please.",
             // Not set phrases learned whole: いらっしゃいませ, ありがとうございます.
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・マス" && !it.form.startsWith("命令") }),
@@ -565,7 +565,7 @@ internal object Grammar {
         // Te-form patterns.
         point(
             "te", "～て", 5, "and; (casual) please",
-            "The て form links actions in order (起きて、食べる) and describes with adjectives (安くて、うまい). At the end of a sentence it's a casual request, as friends say it (待って, wait). Patterns like ～てください build on it.",
+            "The て form links actions in order (起きて、食べる) and describes with adjectives (安くて、うまい). At the end of a sentence it's a casual request, as friends say it (待って, wait). It changes a verb just as ～た does: 待つ, 待った, 待って. Patterns like ～てください build on it.",
             "ラーメンを食べて、ビールを飲む。", "I eat ramen and drink a beer.",
             listOf(te),
             // The で after a noun or na-adjective (静かで), which links the same way.

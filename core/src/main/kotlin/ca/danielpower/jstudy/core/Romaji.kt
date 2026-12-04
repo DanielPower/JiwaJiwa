@@ -71,6 +71,18 @@ object Romaji {
         return out
     }
 
+    /**
+     * The word pane's romaji for a word read [reading], a sound at a time
+     * (tsu · i · ni), while a kana in it is in [unclear]. A changed form leads
+     * with the dictionary form it comes from, read [from]: ku · ru → ki · ta,
+     * so the ki over 来た meets the ku of 来る.
+     */
+    fun pane(reading: String, unclear: Set<String>, from: String? = null): String? {
+        val forms = listOfNotNull(from?.takeIf { Kana.toHiragana(it) != Kana.toHiragana(reading) }, reading)
+        if (forms.none { f -> KanaCourse.unitsIn(f).any { it.text in unclear } }) return null
+        return forms.joinToString(" → ") { sounds(it).joinToString(" · ") }
+    }
+
     internal fun isSmallTsu(piece: String) = piece == "っ" || piece == "ッ"
 
     /**

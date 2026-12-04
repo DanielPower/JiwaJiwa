@@ -170,7 +170,9 @@ version 9 deleted the old kana cards):
   over new grammar) over kana not practised yet; it goes after a kana's
   first drill. Furigana over a kanji turns to romaji as a whole if any of
   its kana is unread. The word pane and the review card show romaji while
-  a kana isn't Clear. The first chapter you open that uses し, ち, つ,
+  a kana isn't Clear; in the pane a changed form's follows its dictionary
+  form's, "ku · ru → ki · ta" (one line or just "ki · ta"), and a grammar
+  point's pattern has romaji over it (#244). The first chapter you open that uses し, ち, つ,
   を, a small っ, or は or へ as a particle, while that kana isn't Clear,
   adds a one-line 注 note after the paragraph it's first in ("は is ha; as
   a particle it's said wa."), unless the chapter's own note says it
