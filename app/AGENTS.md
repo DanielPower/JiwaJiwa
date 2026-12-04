@@ -100,3 +100,55 @@ cloud containers).
 The debug build type has app id `com.crispyumbrella.jiwajiwa.debug`, so a PR's APK
 installs next to the real app without touching its progress. Its name is "Jiwa Jiwa
 Debug" (`app/src/debug/res/values/strings.xml`) so the two can be told apart.
+
+## Baseline profile
+
+`src/main/generated/baselineProfiles/baseline-prof.txt` lists the classes
+and methods a learner's day runs, so Android compiles them ahead of time
+on install (Play ships it with the app; `profileinstaller` covers
+sideloads). It's committed because it's the profile's source: builds
+read it, they don't write it.
+
+It's written by `:baselineprofile`'s `BaselineProfileGenerator`, a
+journey through the release app: cold start, setup on the first run,
+the Read tab, the next chapter on the path (paged through, a word tapped,
+finished), then a few review cards. It finds things by their text, so a
+PR that changes any of these labels changes `BaselineProfileGenerator.kt`
+with it:
+
+- Setup: "Welcome", "Both", "Next", "Start".
+- Tabs: "Read", "Review".
+- Read tab: the "Your path" section label and a story card's
+  "Ch. 8 · 3 new words" line.
+- A story's chapter list: "Ready" or "3 new" (alone or followed by " · ").
+- Into the chapter: a lesson's "Read chapter 1: …" button, or "Read it
+  anyway"; any "Read …" but "Read it again".
+- Reader: the "Reader settings" gear, the "2 / 5" page number, "Finish",
+  and "Chapter 1 done" on the end page.
+- Reviews: "Start studying", "Show answer", "Right", "Wrong".
+
+CI can't run it (it needs a device), so regenerate it by hand after a
+big change to startup, Home, Read, the reader or reviews:
+
+1. Start an emulator or plug in a phone on API 33 or later (or a rooted
+   one), with nothing of `com.crispyumbrella.jiwajiwa` installed that you
+   want to keep: the journey installs the app and goes through setup.
+2. Build the dictionary as for any app build.
+3. `./gradlew :app:generateBaselineProfile` (about 5 to 10 minutes on an
+   emulator), then commit the changed `baseline-prof.txt`.
+
+On JWJ's Docker image (API 35 x86_64) Gradle's test task hangs before
+it starts: it lists the device's services, and the emulator's Bluetooth
+HAL never answers. Run the journey by hand there instead:
+
+```sh
+./gradlew :app:assembleNonMinifiedRelease :baselineprofile:assembleNonMinifiedRelease
+adb install -r app/build/outputs/apk/nonMinifiedRelease/app-nonMinifiedRelease.apk
+adb install -r -t baselineprofile/build/outputs/apk/nonMinifiedRelease/baselineprofile-nonMinifiedRelease.apk
+OUT=/sdcard/Android/media/ca.danielpower.jstudy.baselineprofile/additional_test_output
+adb shell am instrument -w -e class ca.danielpower.jstudy.baselineprofile.BaselineProfileGenerator \
+  -e androidx.benchmark.enabledRules BaselineProfile -e additionalTestOutputDir $OUT \
+  ca.danielpower.jstudy.baselineprofile/androidx.test.runner.AndroidJUnitRunner
+adb pull $OUT/BaselineProfileGenerator_generate-baseline-prof.txt \
+  app/src/main/generated/baselineProfiles/baseline-prof.txt
+```

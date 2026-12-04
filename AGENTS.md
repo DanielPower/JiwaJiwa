@@ -27,6 +27,7 @@ Guiding rules from Daniel:
 | --- | --- |
 | `core/` | Pure-Kotlin (JVM) study logic: FSRS, cards and mastery, the daily queue, kanji readings, romaji, the story path, Renshuu import planning, and (in `src/stories`, not shipped) the story tools that split the stories into words with Kuromoji. No Android imports. |
 | `app/` | The Android app: Jetpack Compose UI, SQLite storage, reminder, backup. |
+| `baselineprofile/` | Writes the app's baseline profile by driving the release app on a device; run by hand (see "Baseline profile" in `app/AGENTS.md`). |
 | `tools/dictionary/` | Python (stdlib only) build of the bundled dictionary DB from pinned sources. |
 | `tools/fsrs/` | Generates `core/src/test/resources/fsrs_vectors.tsv` from py-fsrs. |
 | `.github/workflows/` | CI (see below). |
