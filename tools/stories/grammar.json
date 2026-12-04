@@ -700,6 +700,28 @@
     }
   },
   {
+    "id": "koto-ni-suru", "title": "～ことにする", "title_en": "Deciding to", "points": ["koto-ni-suru"],
+    "summary": "～ことにする after a plain verb says you decide to do it. As ことにした, it's a decision you've made: 開けることにした, we've decided to open.",
+    "parts": [
+      ["三人で、店を開けることにした。", "We've decided to open the shop, the three of us."],
+      "Put ～ことにした straight after the verb as you'd say it plainly. It's your own choice, often one you've just made and are telling someone. After ない it's deciding not to: やらないことにした.",
+      ["僕は、アオイを手伝うことにした！", "I've decided to help Aoi!"]
+    ],
+    "forms": {
+      "head": ["Verb", "Decide to", "Decided to"],
+      "rows": [
+        ["作る", "作ることにする", "作ることにした", "make"],
+        ["行く", "行くことにする", "行くことにした", "go"],
+        ["寝る", "寝ることにする", "寝ることにした", "sleep"],
+        ["やらない", "やらないことにする", "やらないことにした", "not do"]
+      ]
+    },
+    "more": [
+      "In the present, ～ことにする is a decision you're making as you speak: 今日は、寝ることにする, I'm going to bed.",
+      "Politely: 開けることにしました."
+    ]
+  },
+  {
     "id": "ni-iku", "title": "～に行く / へ", "title_en": "Go to do; toward", "points": ["ni-iku", "e"],
     "summary": "に after a verb's stem says what you're going or coming for: 見に行く, go to see; 見せに来た, came to show. へ marks where you're headed, much like に: スタジオへ行く.",
     "parts": [
