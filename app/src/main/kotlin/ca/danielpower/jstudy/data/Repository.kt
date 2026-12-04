@@ -73,7 +73,6 @@ import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.StepGap
 import ca.danielpower.jstudy.core.StepNeeds
 import ca.danielpower.jstudy.core.StoryPath
-import ca.danielpower.jstudy.core.StoryText
 import ca.danielpower.jstudy.core.romajiLine
 import ca.danielpower.jstudy.core.sentenceRanges
 import kotlin.random.Random
@@ -981,11 +980,11 @@ class Repository private constructor(context: Context) {
         val chapter = chapterOf(story) ?: return emptyMap()
         val own = chapter.notes.zip(Lessons.notes(chapter)).groupBy({ it.first.before - 1 }, { it.second })
         // Unset before kana notes came in: the chapters already read had their chance to show them.
-        val shown = store.getValue(KANA_NOTES)?.let(KanaNotes::parse) ?: KanaNotes.shownBefore(
-            store.pathStories().values.filter { it.readAt != null }.sortedBy { it.readAt }
-                .mapNotNull { s -> chapterOf(s)?.let { Triple(it.id, paragraphs(s), it.notes.map { n -> n.text }) } },
-            kana.unclear,
-        )
+        val shown = store.getValue(KANA_NOTES)?.let(KanaNotes::parse) ?: run {
+            val read = store.pathStories().values.filter { it.readAt != null }.sortedBy { it.readAt }.mapNotNull { s -> chapterOf(s)?.let { s to it } }
+            val pages = texts.once(read.map { it.first.pathId })
+            KanaNotes.shownBefore(read.zip(pages) { (_, c), p -> Triple(c.id, p, c.notes.map { n -> n.text }) }, kana.unclear)
+        }
         val picked = KanaNotes.pick(paragraphs, kana.unclear, shown, chapter.id, chapter.notes.map { it.text })
         if (store.getValue(KANA_NOTES) == null || picked.any { it.note.id !in shown }) {
             store.setValues(mapOf(KANA_NOTES to KanaNotes.format(shown + picked.associate { it.note.id to chapter.id })))
@@ -994,20 +993,13 @@ class Repository private constructor(context: Context) {
         return (own.keys + added.keys).associateWith { own[it].orEmpty() + added[it].orEmpty() }
     }
 
-    /** The bundled pages split into words as the story tools read them, a story's file at a time (core [StoryText]). */
-    private val texts = HashMap<String, Map<String, List<List<ReadingWord>>>>()
+    private val texts = StoryTexts { file -> appContext.assets.open("stories/read/$file").bufferedReader().use { it.readText() } }
 
     /** [story]'s paragraphs of words. */
     private fun paragraphs(story: SavedStory): List<List<ReadingWord>> = text(story.pathId)
 
     /** The paragraphs of words the story tools read for [id]: a page, or a grammar page's runs. */
-    private fun text(id: String): List<List<ReadingWord>> {
-        val file = StoryText.file(id)
-        val pages = synchronized(texts) {
-            texts.getOrPut(file) { StoryText.parse(appContext.assets.open("stories/read/$file").bufferedReader().use { it.readText() }) }
-        }
-        return pages[id].orEmpty()
-    }
+    private fun text(id: String): List<List<ReadingWord>> = texts[id]
 
     /** Where each grammar topic is used in the chapters, worked out by the story tools (core [TopicLines]). */
     private val topicLines by lazy {
