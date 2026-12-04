@@ -61,6 +61,8 @@ data class DailyLimits(
     val reviewDueBefore: Long,
     val newCards: Int,
     val reviews: Int,
+    /** New English → Japanese cards for words filled in by reading level, which have a cap of their own ([ReadLevel.NEW_PRODUCTION_PER_DAY]). */
+    val filledNewCards: Int = 0,
     /**
      * A card answered since this instant (the start of today) isn't pulled
      * ahead by Study more: it's due only if it's due before [endOfToday].
@@ -88,6 +90,8 @@ data class DailyLimits(
             now: Long,
             newIntroducedToday: Int,
             reviewsDoneToday: Int,
+            /** Filled-in words' English → Japanese cards first answered today, which [newIntroducedToday] leaves out. */
+            filledIntroducedToday: Int = 0,
         ): DailyLimits {
             val today = clock.dayOf(now)
             val days = 1 + ahead.extraOn(today)
@@ -95,6 +99,7 @@ data class DailyLimits(
                 reviewDueBefore = clock.startOf(today + 1 + ahead.daysAhead),
                 newCards = (settings.newPerDay * days - newIntroducedToday).coerceAtLeast(0),
                 reviews = (settings.reviewCap * days - reviewsDoneToday).coerceAtLeast(0),
+                filledNewCards = (ReadLevel.NEW_PRODUCTION_PER_DAY * days - filledIntroducedToday).coerceAtLeast(0),
                 answeredSince = clock.startOf(today),
                 endOfToday = clock.startOf(today + 1),
                 newDueBefore = clock.startOf(today + days),
