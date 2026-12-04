@@ -148,6 +148,7 @@ tasks.withType<Test>().configureEach {
 
 dependencies {
     robolectricAndroidAll("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
+    robolectricAndroidAll("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
 
     implementation(project(":core"))
 
