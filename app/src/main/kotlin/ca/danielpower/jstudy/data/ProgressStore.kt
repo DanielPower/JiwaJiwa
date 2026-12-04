@@ -577,7 +577,8 @@ class ProgressStore(
 
     /**
      * The only way rows go into the log. Write each as it happens, never back-dated:
-     * Home replays the log in id order as time order ([MASTERY_CHANGES]).
+     * Home replays the log in id order as time order ([MASTERY_CHANGES]). Rows are only added or
+     * deleted, never updated: [WordGraph] keeps Home's graph until the log's count or last id moves.
      */
     fun insertLog(db: SQLiteDatabase, log: ReviewLog): Long {
         val values = ContentValues().apply {
@@ -665,6 +666,15 @@ class ProgressStore(
                     add(StartedWord(c.getLong(0), if (c.isNull(1)) null else c.getLong(1), c.getInt(2), StartSource.of(c.getInt(3))))
                 }
             }
+        }
+
+    /** The review log's row count and last id: together they move with any row added or deleted. */
+    data class LogStamp(val count: Long, val lastId: Long)
+
+    fun logStamp(): LogStamp =
+        readableDatabase.rawQuery("SELECT COUNT(*), COALESCE(MAX(id), 0) FROM review_log", null).use {
+            it.moveToFirst()
+            LogStamp(it.getLong(0), it.getLong(1))
         }
 
     /** Every recognition review's mastery change, oldest first. */

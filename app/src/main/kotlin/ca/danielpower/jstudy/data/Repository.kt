@@ -493,6 +493,7 @@ class Repository private constructor(context: Context) {
     // receivers, which only read progress, never spend their few seconds copying the dictionary.
     val dictionary by lazy { Dictionary(appContext) }
     private val store = ProgressStore(context)
+    private val wordGraph = WordGraph(store)
 
     // ------------------------------------------------------------ settings
 
@@ -1862,12 +1863,7 @@ class Repository private constructor(context: Context) {
         val today = clock.dayOf(now)
         val active = activeDays(clock)
         val started = store.startedWords()
-        val changes = store.masteryChanges()
-        // Imported and level-filled words count once you first answer or read them here.
-        val firstDays = WordHistory.met(started, changes)
-        val firsts = listOfNotNull(firstDays.values.filterNotNull().minOrNull(), active.minOrNull())
-        val from = minOf(firsts.minOrNull() ?: today, today - MIN_GRAPH_DAYS + 1)
-        val words = WordHistory.days(firstDays, started.associate { it.wordId to it.mastery }, changes, from, today)
+        val (firstDays, words) = wordGraph.of(started, active, today)
         val waiting = WordHistory.waiting(started, firstDays).line(readLevel())
         // Words met by answering or reading aren't the week's new words either.
         val ownWords = started.filter { it.source.recent && it.introducedDay != null }
@@ -2165,9 +2161,6 @@ class Repository private constructor(context: Context) {
 
         private const val FORECAST_DAYS = 30
         private const val HISTORY_DAYS = 30
-
-        /** The words graph covers at least this many days, so a new start isn't a single point. */
-        private const val MIN_GRAPH_DAYS = 7
 
         /** Words started within this many days are new on Home. */
         private const val RECENT_DAYS = 7
