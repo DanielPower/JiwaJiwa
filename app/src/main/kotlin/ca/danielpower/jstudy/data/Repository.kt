@@ -1784,6 +1784,8 @@ class Repository private constructor(context: Context) {
         val open = chapters.filter { it.ready && !it.read }
         val resumed = resumed(chapters, place)
         val lastSeries = chapters.filter { it.read }.maxByOrNull { it.story.readAt ?: 0 }?.series?.id
+        // Kana you haven't practised count as something new, as they do for where the path starts.
+        val unread = kanaState().unread
         // The chapter you left part way, else the next kana warm-up while there is one, else as Suggest.current picks.
         val current = Suggest.current(
             path.map { it.chapters },
@@ -1793,6 +1795,7 @@ class Repository private constructor(context: Context) {
             side = { path[it].series.side },
             last = path.indexOfFirst { it.series.id == lastSeries }.takeIf { it >= 0 },
             resumed = resumed ?: chapters.firstOrNull { it.warmUp && !it.read },
+            new = { !it.nothingNew || unread.isNotEmpty() && unread.any { k -> k in it.story.body } },
         ) ?: open.firstOrNull()
         val side = open.firstOrNull { it.nothingNew && it.story.id != current?.story?.id }
         val pace = pace(now)
