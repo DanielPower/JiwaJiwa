@@ -141,9 +141,9 @@ object Kana {
             regex.append(c)
             like.append(c)
             val next = hiragana.getOrNull(i + 1)
-            // Not before ん or っ, inside きょ, nor where the long vowel is already typed (toukyou).
+            // Not before ん or っ, inside きょ or てぃ, nor where the long vowel is already typed (toukyou).
             val long = longFor(c) ?: continue
-            if (next != null && (next in "んっゃゅょ" || next in long)) continue
+            if (next != null && (next in "んっゃゅょぁぃぅぇぉ" || next in long)) continue
             // The う in とう is the long vowel already, not a kana to lengthen.
             if (i > 0 && c in longFor(hiragana[i - 1]).orEmpty()) continue
             regex.append("[${long}ー]?")
@@ -164,11 +164,11 @@ object Kana {
      * じい, くう, けい or ねえ, とう or とお. Katakana writes each with ー.
      */
     private val LONG = mapOf(
-        "あかさたなはまやらわがざだばぱゃ" to "あ",
-        "いきしちにひみりぎじぢびぴ" to "い",
-        "うくすつぬふむゆるぐずづぶぷゅ" to "う",
-        "えけせてねへめれげぜでべぺ" to "いえ",
-        "おこそとのほもよろごぞどぼぽょ" to "うお",
+        "あかさたなはまやらわがざだばぱゃぁ" to "あ",
+        "いきしちにひみりぎじぢびぴぃ" to "い",
+        "うくすつぬふむゆるぐずづぶぷゅぅ" to "う",
+        "えけせてねへめれげぜでべぺぇ" to "いえ",
+        "おこそとのほもよろごぞどぼぽょぉ" to "うお",
     )
 
     /** The particles written with one kana and said as another, by the kana they're said as. */

@@ -90,6 +90,9 @@ class KanaTest {
         assertTrue(Kana.longVowels("ojisan")!!.regex.matches("おじいさん"))
         assertTrue(Kana.longVowels("onesan")!!.regex.matches("おねえさん"))
         assertTrue(Kana.longVowels("onesan")!!.regex.matches("おねいさん"))
+        // Borrowed sounds stay whole and take a long vowel after them: パーティー, ファーム.
+        assertTrue(Kana.longVowels("pathi")!!.regex.matches("ぱーてぃー"))
+        assertTrue(Kana.longVowels("famu")!!.regex.matches("ふぁーむ"))
         // A long vowel already typed isn't lengthened again; only お could still be long.
         assertEquals("お[うおー]?かあさん", Kana.longVowels("okaasan")!!.regex.pattern)
         assertEquals("お[うおー]?ね[えい]さん", Kana.longVowels("oneesan")!!.regex.pattern)
