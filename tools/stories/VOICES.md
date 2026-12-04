@@ -33,6 +33,10 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | ハナ | 結衣 Yui | Fish official | `88b4365cf39d46e980f07cce0dab0478` | Fish Official |
 | お父さん (Sora's father) | 健太 Kenta | Fish official | `7873f381e4c34277a6d64cf861fe809e` | Fish Official |
 | おばあさん (Sora's grandmother) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
+| アオイ (narrates The bakery on the hill) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
+| シュン | 涼太 Ryota | Fish official | `cbe9a9a0dde34b279a9e1b5da6e766b5` | Fish Official |
+| リク | 颯太 Sota | Fish official | `c496c7d0e93640a59a0befd78b47f39e` | Fish Official |
+| お母さん (Aoi's mother) | 陽子 Yoko | Fish official | `d0c0671126c449a786160aeeae2ad737` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -47,6 +51,7 @@ Why the community voices stay:
   presenter) and きょうこ Kyoko (佐藤's voice); neither sounds like a
   grandmother. This one is a warm, gentle elderly woman.
 
-No story sets its own `narrator` yet. The kana clips in
-`app/src/main/assets/audio` are in the narrator's voice, so they come under
+The bakery on the hill sets its own `narrator`: アオイ tells it, so her
+voice reads the narration as well as her lines. The kana clips in
+`app/src/main/assets/audio` are in the usual narrator's voice, so they come under
 DAN-50 too.
