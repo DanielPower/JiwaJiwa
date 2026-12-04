@@ -524,6 +524,30 @@ class HomeTest {
     }
 
     @Test
+    fun `chapters added after a story you'd finished are new, and only then`() {
+        val sora = (1..8).map { "sora/$it" }
+        // You'd read its one chapter; the update brings 2 to 8.
+        assertEquals(sora.drop(1), AddedChapters.appended(sora, { it }, { it == "sora/1" }, setOf("sora/1")))
+        // Not finished then: you'll come to them in order.
+        assertEquals(emptyList(), AddedChapters.appended(sora, { it }, { false }, setOf("sora/1", "sora/2")))
+        // A story you hadn't started, or no record yet.
+        assertEquals(emptyList(), AddedChapters.appended(sora, { it }, { false }, emptySet()))
+        assertEquals(emptyList(), AddedChapters.appended(sora, { it }, { true }, null))
+    }
+
+    @Test
+    fun `appended chapters stay out of the record until surfaced`() {
+        val listed = setOf("sora/1")
+        val all = (1..8).map { "sora/$it" }
+        val appended = all.drop(1).toSet()
+        val update = AddedChapters.of(all, emptySet(), setOf("sora/2"), listed, appended)
+        assertEquals(setOf("sora/2"), update.added, "only the open one")
+        assertEquals(listed, update.listed)
+        val shown = AddedChapters.surfaced(update.listed, appended)
+        assertEquals(emptyList(), AddedChapters.appended(all, { it }, { it == "sora/1" }, shown))
+    }
+
+    @Test
     fun `an added chapter leads Home as a new chapter, not a jump back`() {
         val added = Candidate("21", newWords = 3, teachesGrammar = true, added = true)
         assertEquals(NextUp.Read(added, ReadKind.ADDED, 0), Suggest.next(pace(), 0, added, null, anyRead = true))

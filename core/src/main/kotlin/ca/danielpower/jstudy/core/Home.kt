@@ -395,15 +395,29 @@ object AddedChapters {
     data class Result(val added: Set<String>, val listed: Set<String>)
 
     /**
-     * Of [all] chapter ids, those [behind] you and [open] that [listed] doesn't have are new to you.
+     * Of [all] chapter ids, those [behind] you and [open] that [listed] doesn't have are new to you,
+     * and so are the open ones of [appended].
      * Every chapter that isn't behind you joins the record, so one appended at the end, which you'll
      * come to in order, is never surfaced; one behind you joins it once surfaced ([surfaced]). With no
      * record yet (null), it starts as every chapter not behind you, so an existing reader still sees
      * one added before the record existed.
      */
-    fun of(all: Collection<String>, behind: Set<String>, open: Set<String>, listed: Set<String>?): Result {
+    fun of(all: Collection<String>, behind: Set<String>, open: Set<String>, listed: Set<String>?, appended: Set<String> = emptySet()): Result {
         val base = listed ?: all.filterNot { it in behind }.toSet()
-        return Result(behind.intersect(open) - base, base + all.filterNot { it in behind })
+        return Result(behind.intersect(open) - base + appended.intersect(open), base + all.filterNot { it in behind || it in appended })
+    }
+
+    /**
+     * The chapters of one story, in order, added after its last chapter once you'd read that one: a
+     * story you'd finished that carries on (Sora's First Term grew from one chapter to eight), so
+     * its new chapters are surfaced, not left for you to find. They stay out of [listed] until
+     * surfaced. With no record yet, nothing is known to be new.
+     */
+    fun <C> appended(chapters: List<C>, id: (C) -> String, read: (C) -> Boolean, listed: Set<String>?): List<C> {
+        if (listed == null) return emptyList()
+        val last = chapters.indexOfLast { id(it) in listed }
+        if (last < 0 || !read(chapters[last])) return emptyList()
+        return chapters.drop(last + 1).filter { id(it) !in listed }
     }
 
     /** The record once [ids] have been surfaced. */

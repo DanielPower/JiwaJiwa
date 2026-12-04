@@ -290,6 +290,11 @@ Other features (all shipped):
   you'd read to (The stalls, between chapters already read) leads once as
   "New chapter · Just added to …", and the Read tab's story card says so
   if Home hasn't (core `AddedChapters`, the `chapters_listed` value; #374).
+  So do chapters added after a story's last one once you'd read it (Sora's
+  First Term grew from one chapter to eight): its first open one leads once
+  as "New chapters · Sora's First Term continues", and all of them are
+  recorded then (`AddedChapters.appended`). Chapters added to the end of a
+  story you hadn't finished come in order and are never called new.
   A side story's chapter listed inside another story never counts, as
   it's often skipped. Past today's
   new-word limit, an open chapter with nothing new; then reviews alone;
