@@ -246,8 +246,8 @@ class StoryCheck(private val tools: StoryTools) {
 
     /**
      * Each setup's learner reading [pathOrder] from where their path starts
-     * ([StoryPath.start]): no level (Neither, after the warm-ups, or Both)
-     * and each reading level, which fills in its words and grammar. Every
+     * ([StoryPath.start]): no level (Neither, after the warm-ups, or Both,
+     * which open chapters alike) and each reading level, which fills in its words and grammar. Every
      * word of a chapter read is learned. A chapter that isn't open by then
      * is a problem naming what it's missing and where else the path has it.
      */
@@ -259,7 +259,8 @@ class StoryCheck(private val tools: StoryTools) {
         val uses = HashMap<Long, MutableList<String>>()
         for ((_, c) in order) for (w in tools.needs.getValue(c.story.id).words) w.wordId?.let { uses.getOrPut(it, ::ArrayList) += c.story.id }
         val jlpt = uses.keys.associateWith { lexicon.entry(it)?.jlpt ?: 0 }
-        val setups = listOf("Neither" to ReadLevel.NONE, "Both" to ReadLevel.NONE) + (5 downTo 1).map { "N$it" to it }
+        // Neither and Both open chapters alike: the warm-ups teach no words or grammar, and kana never lock a chapter.
+        val setups = listOf("no level" to ReadLevel.NONE) + (5 downTo 1).map { "N$it" to it }
         return setups.map { (setup, level) ->
             val words = jlpt.filterValues { ReadLevel.stabilityDays(level, it) != null }.keys.toHashSet()
             val grammar = catalog.grammar.filter { ReadLevel.knowsGrammar(level, it.points) }.flatMap { it.points }.toHashSet()
