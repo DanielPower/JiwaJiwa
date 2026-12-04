@@ -107,7 +107,10 @@ class KanaPreviewTest {
         val (here, later) = KanaPreview.groups(picked)
         assertEquals(listOf("だ"), here.map { it.kana })
         assertEquals(listOf(listOf("ア", "レ")), later.map { group -> group.map { it.kana } })
+        // The name in English with its romaji, or just the romaji without one; a word's reading leads when it's in kanji.
+        assertEquals("Coming up soon, in アレックス (arekkusu, Alex)", KanaPreview.laterLine(later.single().first(), "Alex"))
         assertEquals("Coming up soon, in アレックス (arekkusu)", KanaPreview.laterLine(later.single().first(), ""))
+        assertEquals("Coming up soon, in 電車 (でんしゃ, densha, train)", KanaPreview.laterLine(PreviewKana("で", "電車", "でんしゃ", later = true), "train"))
         // A chapter whose text uses them all has nothing coming up.
         assertEquals(emptyList(), KanaPreview.groups(KanaPreview.pick(chapter, state().unread, own = listOf("に", "ほ"))).second)
     }

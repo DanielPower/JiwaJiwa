@@ -107,9 +107,14 @@ object KanaPreview {
         return here to later.groupBy { it.word }.values.toList()
     }
 
-    /** The line over a later word's kana: "Coming up soon, in アレックス (arekkusu)", with its [meaning] when it has one. */
-    fun laterLine(p: PreviewKana, meaning: String): String =
-        "Coming up soon, " + if (p.sound != null) KanaCourse.exampleLine(p.kana, p.word, p.reading, meaning, p.sound) else KanaCourse.exampleLine(p.kana, p.word, p.reading, meaning)
+    /**
+     * The line over a later word's kana: "Coming up soon, in アレックス (arekkusu, Alex)",
+     * its [meaning] (a name in English, else a short gloss) in the brackets, or just its romaji without one.
+     */
+    fun laterLine(p: PreviewKana, meaning: String): String {
+        val said = listOfNotNull(p.reading.takeIf { it != p.word }, p.sound ?: Romaji.of(p.reading), meaning.ifEmpty { null })
+        return "Coming up soon, in ${p.word} (${said.joinToString(", ")})"
+    }
 
     /** "は is ha; as a particle it's said wa", for a kana [PreviewKana.said] otherwise. */
     fun saidLine(p: PreviewKana): String? = p.said?.let { "${p.kana} is ${Romaji.of(p.kana, emptyList())}; as a particle it's said $it" }

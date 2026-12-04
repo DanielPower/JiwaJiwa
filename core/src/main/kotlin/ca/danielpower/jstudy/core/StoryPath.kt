@@ -65,8 +65,11 @@ data class PathStory(
     val names: Set<String> = emptySet(),
 )
 
-/** Someone in a story, as the chapter that introduces them describes them, and how they sound. */
-data class CastMember(val name: String, val about: String, val voice: CastVoice? = null)
+/**
+ * Someone in a story, as the chapter that introduces them describes them, and how they sound;
+ * their name in [english] when it isn't just its romaji (アレックス: Alex).
+ */
+data class CastMember(val name: String, val about: String, val voice: CastVoice? = null, val english: String? = null)
 
 /** One chapter of a story: [number] counts from 1. */
 data class Chapter(
@@ -157,6 +160,15 @@ data class StoryCatalog(
      */
     fun nameGloss(name: String): String? =
         names[name] ?: introduction(name)?.about?.replaceFirstChar { it.uppercaseChar() }
+
+    /**
+     * [name] in English, in a word or two: a cast member's `english` (Alex),
+     * else the head of its line in [names] (Narita). Null for a name that's
+     * just its romaji (ケンタ) or isn't a name.
+     */
+    fun englishName(name: String): String? =
+        chapters.firstNotNullOfOrNull { (_, c) -> c.meets.firstNotNullOfOrNull { m -> m.english?.takeIf { m.name == name } } }
+            ?: names[name]?.substringBefore(", ")?.substringBefore(": ")
 
     /** [name] as the chapter that introduces them describes them: of the chapters that meet them, one no other is read before. */
     fun introduction(name: String): CastMember? {
@@ -328,7 +340,7 @@ object StoryPath {
                         meets = ch["meets"]?.jsonArray.orEmpty().map { m ->
                             val member = m.jsonObject
                             val voice = member["voice"]?.jsonPrimitive?.content?.let { CastVoice.parse(it, member["pitch"]?.jsonPrimitive?.floatOrNull) }
-                            CastMember(member.text("name"), member.text("about"), voice)
+                            CastMember(member.text("name"), member.text("about"), voice, member["english"]?.jsonPrimitive?.content)
                         },
                         plot = ch["plot"]?.jsonPrimitive?.content.orEmpty(),
                         kana = ch.texts("kana"),
