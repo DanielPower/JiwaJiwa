@@ -57,7 +57,7 @@ fun SetupScreen(state: Screen.Setup, vm: AppViewModel) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
-                "${index + 1} / ${pages.size}",
+                state.stepLabel,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
