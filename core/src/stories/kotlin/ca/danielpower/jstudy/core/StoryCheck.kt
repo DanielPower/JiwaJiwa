@@ -223,6 +223,9 @@ class StoryCheck(private val tools: StoryTools) {
         // along the path; this also checks the path's order and each setup, from where its path starts.
         for ((setup, problems) in pathOrderProblems()) for (p in problems) problem(p.page, "read in path order ($setup): ${p.text}")
 
+        // A lesson opens just before the chapter that teaches it, so its lines are words met by then (#284).
+        problems += lessonWordProblems()
+
         // Every chapter is reached from knowing nothing, without the prologue, which only Neither learners see.
         val path = tools.pathChapters
         val all = path.map { tools.needs.getValue(it.second.story.id) }
@@ -295,6 +298,52 @@ class StoryCheck(private val tools: StoryTools) {
                 grammar += n.grammar + n.teaches
             }
             setup to problems
+        }
+    }
+
+    /**
+     * Words in a lesson's lines and forms table (folded under More too) that
+     * a reader hasn't met when it opens: the lesson shows before the first
+     * chapter on the path that teaches it, so they know the words of the
+     * chapters before that one, read in path order from knowing nothing as
+     * [pathOrderProblems] reads them, and that chapter's own. A level only
+     * adds words. A line or cell listed in the topic's `unmet` may use new
+     * words: it's shown for its form (一本, a sound change).
+     */
+    private fun lessonWordProblems(): List<Problem> {
+        val order = pathOrder()
+        val place = order.withIndex().associate { (i, sc) -> sc.second.story.id to i }
+        val opens = catalog.grammar.mapNotNull { t ->
+            catalog.teaching(t.id).minByOrNull { place[it.second.story.id] ?: Int.MAX_VALUE }?.second?.story?.id?.takeIf { it in place }?.let { it to t }
+        }.groupBy({ it.first }, { it.second })
+        // Where each word is first met, to say where to borrow a word from.
+        val first = HashMap<Long, String>()
+        for ((_, c) in order) for (w in tools.needs.getValue(c.story.id).words) w.wordId?.let { first.putIfAbsent(it, c.story.id) }
+        val unmet = StorySource.unmet(tools.root)
+        val known = HashSet<Long>()
+        return buildList {
+            for ((_, c) in order) {
+                val id = c.story.id
+                known += tools.needs.getValue(id).words.mapNotNull { it.wordId }
+                for (t in opens[id].orEmpty()) {
+                    val page = t.page.id
+                    val forms = Lessons.blocks(t).filterIsInstance<LessonBlock.Forms>().flatMap { b -> b.rows.flatMap { listOf(it.first, it.second) } }
+                    val runs = tools.runs.getValue(Lessons.runsId(t))
+                    val shown = tools.text.getValue(page).map { p -> p.joinToString("") { it.surface } to p } +
+                        forms.map { it.text to runs[it.run] }
+                    val allowed = unmet[page].orEmpty()
+                    for ((text, words) in shown) {
+                        val new = StoryPath.words(listOf(words)).filter { it.wordId != null && it.wordId !in known }
+                        if (text in allowed) {
+                            if (new.isEmpty()) add(Problem(page, "unmet: $text has only words met by $id; take it out"))
+                        } else if (new.isNotEmpty()) {
+                            add(Problem(page, "$text uses " + new.joinToString { w -> w.lemma + (first[w.wordId]?.let { " (first in $it)" } ?: " (in no chapter)") } +
+                                ", not met before $id, which it opens before: use words a reader has by then"))
+                        }
+                    }
+                    for (text in allowed - shown.map { it.first }.toSet()) add(Problem(page, "unmet: $text isn't one of its lines or forms"))
+                }
+            }
         }
     }
 

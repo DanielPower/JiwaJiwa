@@ -15,11 +15,11 @@
     },
     "more": [
       "Verbs like 食べる just swap る for た: 食べた. 来る and する (do) change their own way: 来た, した.",
-      ["お腹すいた。", "I'm hungry. (My stomach has emptied.)"],
       "Other verbs change their last sound before た: すく, すいた; 買う, 買った; 飲む, 飲んだ.",
       "The polite past is ～ました: 来ました.",
       "A verb's last sound decides between た and だ. いる, 食べる and most verbs ending -iru or -eru are \"る verbs\": they drop る (食べた). For the rest, う, つ and る become ～った (買った, 待った, わかった); む, ぶ and ぬ become ～んだ (飲んだ, 呼んだ); く becomes ～いた (書いた), ぐ becomes ～いだ; す becomes ～した (話した). 行く is the odd one: 行った. する is した, and 来る is 来た, with 来 read き.",
-      "An i-adjective changes too: うまい, うまかった; 高い, 高かった. いい becomes よかった."
+      "An i-adjective changes too: うまい, うまかった; 高い, 高かった. いい becomes よかった.",
+      ["空港、大きかった！", "The airport was huge!"]
     ]
   },
   {
@@ -32,8 +32,7 @@
       "です means the same thing, politely. You'll hear it from staff and strangers."
     ],
     "more": [
-      ["きれいな部屋だ！", "It's a beautiful room!"],
-      "Before a noun, だ becomes な. Words like きれい that work this way are called na-adjectives.",
+      "Before a noun, だ becomes な: きれいな部屋, a beautiful room. Words like きれい that work this way are called na-adjectives.",
       "きれい ends in い but works like a noun: きれいだ, きれいな部屋.",
       "だ never follows an i-adjective (高い, 多い): say 高い。 or 高いよ, not 高いだ.",
       "Past: 朝までゲームだった, I was gaming till morning."
@@ -84,7 +83,7 @@
     "more": [
       "いる, 食べる and most verbs ending -iru or -eru are \"る verbs\": drop る, 食べない. The rest move their last sound to the \"a\" row, as わかる does: わからない. A verb ending in う takes わ, not あ: 買う, 買わない.",
       "する and 来る change their own way: しない, and 来ない, said with こ, not く.",
-      ["いない。", "Nobody's here."],
+      ["人が来ない。", "Nobody's coming."],
       "ある has no ない form of its own: its negative is just ない.",
       "An i-adjective swaps its い for ～くない: 多い, 多くない; 高い, 高くない. いい becomes よくない.",
       "A few look like る verbs but aren't: 帰る, 帰らない; 知る, 知らない; 入る, 入らない.",
@@ -113,7 +112,7 @@
     "parts": [
       ["アレックスの部屋。", "Alex's room."],
       "The first noun owns or describes the second.",
-      ["ここのラーメン。", "The ramen here."],
+      ["ここのコンビニ。", "The konbini here."],
       "ここ works like a noun in Japanese, \"this place\", so it takes の too."
     ]
   },
@@ -129,7 +128,7 @@
       "head": ["Verb", "Want to"],
       "rows": [
         ["食べる", "食べたい", "eat"],
-        ["買う", "買いたい", "buy"]
+        ["わかる", "わかりたい", "understand"]
       ]
     },
     "more": [
@@ -285,7 +284,7 @@
       "A の at the end, said with a rise, is how friends ask when they want to know more. Said flat, it explains, like ～んだ."
     ],
     "more": [
-      ["そうなんだ。", "Oh, I see. (So that's how it is.)"],
+      ["マンガなんだ。", "Oh, it's manga. (So that's what's in it.)"],
       "After a noun or a na-adjective, な comes first: そうなんだ, 好きなの？",
       "Use it when there's something to explain or react to. On every sentence it sounds pushy, and ～んですか can sound like a challenge: 本当に行くんですか？, are you really going?"
     ]
@@ -540,6 +539,7 @@
         ["静か", "静かになる", "get quiet"]
       ]
     },
+    "unmet": ["よくなる"],
     "more": [
       "Loud isn't 大きく but 大きい声で: 大きい声で歌う, sing loud."
     ]
