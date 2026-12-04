@@ -34,7 +34,7 @@ class DictionarySearchTest {
         word(4, "あい", "[\"love\"]")
         word(5, "けいおん", "[\"light music (K-on)\"]")
         word(6, "ビタミンケー", "[\"vitamin K\"]")
-        dictionary = Dictionary(db, 0, context.assets)
+        dictionary = Dictionary(db, "test", context.assets)
     }
 
     private fun word(id: Long, kana: String, glosses: String) {

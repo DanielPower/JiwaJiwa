@@ -1,6 +1,7 @@
 package ca.danielpower.jstudy.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.res.AssetManager
 import android.database.sqlite.SQLiteDatabase
 import ca.danielpower.jstudy.core.Kana
@@ -81,18 +82,20 @@ fun levelLabel(jlpt: Int) = if (jlpt in 1..5) "N$jlpt" else "Other"
 
 /**
  * The read-only word database built by tools/dictionary and shipped in the
- * APK. It is copied to app storage when the app is installed or updated.
+ * APK. It is copied to app storage when it's installed and whenever an
+ * update brings a different dictionary, not on every app update (#317).
  *
  * It holds every JMdict entry. The JLPT words have a level and a place in
  * the study order; the rest (level 0) are there to look up while reading.
  */
 class Dictionary internal constructor(
     private val db: SQLiteDatabase,
-    /** Changes whenever the app, and so possibly the dictionary, is updated. */
-    val version: Long,
+    /** The dictionary's identity ([identity]): it changes when the dictionary does, not with every app update. */
+    val version: String,
     private val assets: AssetManager,
 ) {
-    constructor(context: Context) : this(install(context), installedAt(context), context.assets)
+    private constructor(context: Context, version: String) : this(install(context, version), version, context.assets)
+    constructor(context: Context) : this(context, identity(context))
 
     fun word(id: Long): Word? = words(listOf(id))[id]
 
@@ -379,20 +382,42 @@ class Dictionary internal constructor(
     companion object {
         const val NAME = "dictionary.db"
 
-        private fun installedAt(context: Context): Long =
-            context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
+        /** Written next to the database by tools/dictionary: a digest of its rows and schema. */
+        const val IDENTITY = "dictionary.version"
 
-        /** Copies the bundled database to app storage when the app is installed or updated, and opens it. */
-        private fun install(context: Context): SQLiteDatabase {
+        /**
+         * The bundled dictionary's identity, from the build. A database built
+         * before the build wrote one has none, so the app update stands in.
+         */
+        private fun identity(context: Context): String = identity(
+            bundled = { context.assets.open("databases/$IDENTITY").bufferedReader().use { it.readText() } },
+            updatedAt = { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime },
+        )
+
+        internal fun identity(bundled: () -> String, updatedAt: () -> Long): String =
+            runCatching(bundled).getOrNull()?.trim()?.takeIf { it.isNotEmpty() } ?: "app:${updatedAt()}"
+
+        /** Copies the bundled database to app storage unless the copy there is already this one, and opens it. */
+        private fun install(context: Context, identity: String): SQLiteDatabase {
             val target = context.getDatabasePath(NAME)
-            val installedAt = installedAt(context)
             val prefs = context.getSharedPreferences("dictionary", Context.MODE_PRIVATE)
-            if (!target.exists() || prefs.getLong("copied_for", -1) != installedAt) {
-                copyFromAssets(context, target)
-                prefs.edit().putLong("copied_for", installedAt).apply()
-            }
+            copyIfChanged(target, prefs, identity) { copyFromAssets(context, it) }
             return SQLiteDatabase.openDatabase(target.path, null, SQLiteDatabase.OPEN_READONLY)
         }
+
+        /**
+         * Runs [copy] to [target] when it's missing or holds another dictionary
+         * than [identity], and says whether it did. Installs from before #317
+         * kept the app's update time ("copied_for") instead, so they copy once.
+         */
+        internal fun copyIfChanged(target: File, prefs: SharedPreferences, identity: String, copy: (File) -> Unit): Boolean {
+            if (target.exists() && prefs.getString(COPIED, null) == identity) return false
+            copy(target)
+            prefs.edit().putString(COPIED, identity).remove("copied_for").apply()
+            return true
+        }
+
+        private const val COPIED = "copied_version"
 
         private fun copyFromAssets(context: Context, target: File) {
             target.parentFile?.mkdirs()

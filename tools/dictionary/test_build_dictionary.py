@@ -173,6 +173,22 @@ class BuildTest(unittest.TestCase):
             bd.write_db(result, db)
             self.assertEqual(first, bd.content_digest(db))
 
+    def test_identity_is_stable_and_changes_with_the_rows_or_the_schema(self):
+        result = bd.build(self.source(), {})
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / "d.db"
+            bd.write_db(result, db)
+            first = bd.identity(db, bd.content_digest(db))
+            bd.write_db(result, db)
+            self.assertEqual(first, bd.identity(db, bd.content_digest(db)))
+            conn = sqlite3.connect(db)
+            conn.execute("CREATE INDEX extra ON word (kana)")
+            conn.commit()
+            conn.close()
+            digest = bd.content_digest(db)
+            self.assertNotEqual(first, bd.identity(db, digest))
+            self.assertNotEqual(bd.identity(db, digest), bd.identity(db, "other rows"))
+
     def test_override_excludes_and_relevels(self):
         result = bd.build(self.source(), {"1577980": {"exclude": "1"}, "1601040": {"jlpt": "3"}})
         self.assertEqual([(w.id, w.jlpt) for w in result.words], [(1601040, 3)])

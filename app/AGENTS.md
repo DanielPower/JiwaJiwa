@@ -16,7 +16,7 @@ blocked there), so CI is the build check. Keep logic in `core` where you can.
 | `ui/VerticalStory.kt` | Custom vertical (tategaki) layout; Compose has no vertical writing mode. Line breaking lives in core `VerticalText`. |
 | `data/Repository.kt` | Everything the UI asks for. Owns settings, sessions, undo, backup, reset, stories, stats. |
 | `data/ProgressStore.kt` | The user's SQLite DB (`progress.db`): cards, word progress, review log, a `kv` settings table, stories. |
-| `data/Dictionary.kt` | The read-only dictionary DB, copied from assets on install or update. |
+| `data/Dictionary.kt` | The read-only dictionary DB, copied from assets on install and when the bundled `dictionary.version` changes. |
 | `data/RenshuuClient.kt` | Renshuu API client (`/list/all/vocab`, 50 per page). |
 | `audio/StoryVoice.kt` | Reads a story a line at a time: each line's recording (assets `audio/`, core `Recordings`) with ExoPlayer, or where it has none, the phone's text-to-speech in the speaker's voice (core `Voices`). The lines are core `Narration`. |
 | `reminder/DailyReminder.kt` | Inexact daily alarm and notification. |

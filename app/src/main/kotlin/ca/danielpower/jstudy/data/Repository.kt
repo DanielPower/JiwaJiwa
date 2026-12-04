@@ -1415,7 +1415,7 @@ class Repository private constructor(context: Context) {
     /**
      * Fill in the words that joined your level's lists since it was filled (#318: greetings moved to
      * N5 stayed new to N5 readers), as the fill does, leaving every word you have a card for as it is.
-     * Checked once per app update: with nothing changed it costs one look at the level and one at
+     * Checked once per dictionary: with nothing changed it costs one look at the level and one at
      * [LEVEL_FILL].
      */
     fun catchUpReadLevel(now: Long) {
@@ -1427,8 +1427,7 @@ class Repository private constructor(context: Context) {
         recordFill(level, levels)
     }
 
-    // The level and app update the words of LEVEL_WORDS were last checked for.
-    private fun fillKey(level: Int) = "$level:${dictionary.version}"
+    private fun fillKey(level: Int) = fillKey(level, dictionary.version)
 
     private fun recordFill(level: Int, levels: Map<Long, Int>) = store.setValues(
         mapOf(LEVEL_WORDS to ReadLevel.covered(level, levels).sorted().joinToString(","), LEVEL_FILL to fillKey(level)),
@@ -2063,6 +2062,14 @@ class Repository private constructor(context: Context) {
         private const val LEVEL_FILL = "level_fill"
         /** The kana notes shown, each with the chapter it's shown in ([KanaNotes.format]). */
         private const val KANA_NOTES = "kana_notes"
+
+        /**
+         * The level and dictionary ([Dictionary.version]) the words of [LEVEL_WORDS] were last
+         * checked for: an app update that keeps the dictionary keeps it, so the catch-up is skipped.
+         * It covers the dictionary's words only; grammar topics come from the app's code, not the
+         * dictionary, so a change to them needs its own check.
+         */
+        internal fun fillKey(level: Int, dictionary: String) = "$level:$dictionary"
 
         /** DailyLimits.isDue in SQL. */
         private const val REVIEW_DUE =
