@@ -267,6 +267,28 @@
     ]
   },
   {
+    "id": "kosoado", "title": "これ / それ / あれ / どれ", "title_en": "This, that, which", "points": ["kosoado"],
+    "summary": "Pointing words come in sets: こ is near me, そ near you, あ over there, and ど asks which. これ, this one; あれ, that one over there.",
+    "parts": [
+      ["これ、うまい！", "This is great!"],
+      "Each set has a word for a thing and one for a place: a thing over there is あれ, and the place is あそこ.",
+      ["ビールは、あそこ。", "The beer's over there."]
+    ],
+    "forms": {
+      "head": ["Thing", "Place"],
+      "rows": [
+        ["これ", "ここ", "near me: this one, here"],
+        ["それ", "そこ", "near you: that one, there"],
+        ["あれ", "あそこ", "over there"],
+        ["どれ", "どこ", "which one? where?"]
+      ]
+    },
+    "more": [
+      "Before a noun, れ becomes の: この曲, this song; あの店, that shop over there.",
+      "こっち, あっち and どっち point at a way or a side: あっち, over there. こんな and そんな mean this kind of and that kind of: こんなゲーム, a game like this."
+    ]
+  },
+  {
     "id": "kara-because", "title": "から", "title_en": "Because, so", "points": ["kara-because"],
     "summary": "～から after a reason means \"because\", and what follows is what happens: 寒いから, because it's cold.",
     "parts": [

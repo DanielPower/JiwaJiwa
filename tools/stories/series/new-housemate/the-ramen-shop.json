@@ -8,6 +8,7 @@
     [["店長|「この人は？」", "\"And who's this?\""], ["ユキ|「ソラ。アレックスの部屋の、新しい人。」", "\"Sora. He's the new guy in Alex's room.\""]],
     [["ソラ|「あのー、ソラです。よろしくお願いします。」", "\"Um, I'm Sora. Nice to meet you.\""], ["店長|「よろしくお願いします。」", "\"Nice to meet you.\""]],
     [["店長|「アレックスは、元気？」", "\"How's Alex doing?\""], ["ユキ|「元気だよ。でも、カナダは今も寒いの。」", "\"He's fine. But it's still cold in Canada.\""]],
+    [["ソラ|「あのー、どれがいいですか？」", "\"Um, which one's good?\""], ["ユキ|「これ！ここのラーメンは、うまいよ。」", "\"This one! The ramen here is great.\""]],
     [["ケンタ|「ラーメン、お願いします！」", "\"Ramen, please!\""]],
     [["ラーメンが来た。", "The ramen came."], ["熱い。", "It's hot."]],
     [["ソラ|「…うまい！」", "\"…So good!\""], ["ケンタ|「でしょ？」", "\"Right?\""]],

@@ -1025,6 +1025,11 @@ internal object Grammar {
             "A number takes a counter for the kind of thing counted: つ for things, 人 for people, 回 for times, 本 for long things like bottles. Some numbers change their sound with a counter, as in 一人 and 三本.",
             "ラーメンを三つ買った。", "We bought three bowls of ramen.",
         )
+        lesson(
+            "kosoado", "これ / それ / あれ / どれ", 5, "this, that, which",
+            "Pointing words come in sets: こ is near me, そ near you, あ over there, and ど asks which. これ, それ, あれ, どれ; ここ, そこ, あそこ, どこ.",
+            "これ、うまい！", "This is great!",
+        )
     }
 
     /** Every point, for listing and tests. */
