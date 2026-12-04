@@ -1013,7 +1013,8 @@ internal fun lockReason(entry: ChapterEntry, story: List<ChapterEntry> = emptyLi
         else -> {
             val earlier = story.filter { it.chapter.number < entry.chapter.number && !it.read && !it.atLevel }
             if (earlier.isEmpty()) return wordsToOpen(gap.words.size, gap.allowance)
-            val taught = earlier.flatMapTo(HashSet()) { c -> c.gap.words.map { it.key } }
+            // A word with no dictionary entry is never learned, so reading doesn't take it off the count.
+            val taught = earlier.flatMapTo(HashSet()) { c -> c.gap.words.filter { it.wordId != null }.map { it.key } }
             wordsToOpen(gap.words.count { it.key !in taught }, gap.allowance, after = earlier.last().chapter.number)
         }
     }

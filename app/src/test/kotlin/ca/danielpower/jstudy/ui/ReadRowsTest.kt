@@ -141,6 +141,15 @@ class ReadRowsTest {
     }
 
     @Test
+    fun `with every branch finished, they're all under the fold`() {
+        val done = (1..2).map { series("b$it", read = 2) }
+        val state = Screen.Stories(done, branches = done.associate { it.series.id to "After 0" })
+        val keys = keys(state, more = true)
+        assertEquals(emptyList<String>(), keys.filter { it.startsWith("branching:") })
+        assertEquals(listOf("branch:b1", "branch:b2"), keys.filter { it.startsWith("branch:") })
+    }
+
+    @Test
     fun `an open fold lists its stories right under it`() {
         val state = Screen.Stories(path)
         val open = keys(state, atLevel = true, comingUp = true)

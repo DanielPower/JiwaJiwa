@@ -140,6 +140,13 @@ class StoryPathTest {
     }
 
     @Test
+    fun `a branch with more than one after branches from the first`() {
+        val (catalog, after) = branchCatalog()
+        val two = after("band/a").copy(after = listOf("band/a", "konbini"))
+        assertEquals(BranchPoint(2, true, "After The Band 1 · Flyer", "After The Band 1"), catalog.branchPoint(two, setOf("band/a")))
+    }
+
+    @Test
     fun `finishing a chapter opens the stories that branch off it, once all they follow is read`() {
         fun chapter(id: String, n: Int) = Chapter(PathStory(id, id, "", emptyList()), n, null, emptyList())
         val ramen = PathSeries("ramen", "Ramen night", "", emptyList(), listOf(chapter("ramen/a", 1), chapter("ramen/b", 2)))

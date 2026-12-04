@@ -215,6 +215,8 @@ data class StoryCatalog(
     /**
      * Where [series] branches off, given the chapters you've [read] (by id): the chapter its first `after`
      * names, or a whole story's last chapter, read once all of that story is. Null when it follows nothing.
+     * Only the first `after` counts, and places are in path order, which isn't always reading order: a
+     * branch with a second `after`, or one off a story listed before the stories it follows, needs more.
      */
     fun branchPoint(series: PathSeries, read: Set<String>): BranchPoint? {
         val id = series.after.firstOrNull() ?: return null
