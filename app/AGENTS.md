@@ -113,7 +113,19 @@ It's written by `:baselineprofile`'s `BaselineProfileGenerator`, a
 journey through the release app: cold start, setup on the first run,
 the Read tab, the next chapter on the path (paged through, a word tapped,
 finished), then a few review cards. It finds things by their text, so a
-renamed button there needs the journey changed too.
+PR that changes any of these labels changes `BaselineProfileGenerator.kt`
+with it:
+
+- Setup: "Welcome", "Both", "Next", "Start".
+- Tabs: "Read", "Review".
+- Read tab: the "Your path" section label and a story card's
+  "Ch. 8 · 3 new words" line.
+- A story's chapter list: "Ready" or "3 new" (alone or followed by " · ").
+- Into the chapter: a lesson's "Read chapter 1: …" button, or "Read it
+  anyway"; any "Read …" but "Read it again".
+- Reader: the "Reader settings" gear, the "2 / 5" page number, "Finish",
+  and "Chapter 1 done" on the end page.
+- Reviews: "Start studying", "Show answer", "Right", "Wrong".
 
 CI can't run it (it needs a device), so regenerate it by hand after a
 big change to startup, Home, Read, the reader or reviews:
