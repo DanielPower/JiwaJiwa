@@ -45,4 +45,16 @@ class KanaTest {
         assertTrue("eat" in Kana.searchVariants("eat"))
         assertEquals(listOf("食べる"), Kana.searchVariants("食べる"))
     }
+
+    @Test
+    fun `a search ending as a particle is said also finds it as it's written`() {
+        assertEquals(listOf("konbanwa", "こんばんわ", "コンバンワ", "こんばんは"), Kana.searchVariants("konbanwa"))
+        assertTrue("こんにちは" in Kana.searchVariants("konnichiwa"))
+        assertTrue("どこへ" in Kana.searchVariants("dokoe"))
+        assertTrue("ほんを" in Kana.searchVariants("hon'o"))
+        // The way it's written still works. A kana alone stays as it is: は alone would match most words.
+        assertEquals(listOf("konbanha", "こんばんは", "コンバンハ"), Kana.searchVariants("konbanha"))
+        assertEquals(listOf("wa", "わ", "ワ"), Kana.searchVariants("wa"))
+        assertEquals(listOf("e", "え", "エ"), Kana.searchVariants("e"))
+    }
 }

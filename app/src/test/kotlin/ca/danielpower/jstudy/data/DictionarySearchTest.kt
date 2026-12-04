@@ -34,6 +34,7 @@ class DictionarySearchTest {
         word(4, "あい", "[\"love\"]")
         word(5, "けいおん", "[\"light music (K-on)\"]")
         word(6, "ビタミンケー", "[\"vitamin K\"]")
+        word(7, "こんばんは", "[\"good evening\"]")
         dictionary = Dictionary(db, "test", context.assets)
     }
 
@@ -77,5 +78,12 @@ class DictionarySearchTest {
         }
         assertTrue(stopped)
         assertEquals(false, finished)
+    }
+
+    @Test
+    fun `a greeting is found as it's said and as it's written`() {
+        assertEquals(0, search("konbanwa")[7L])
+        assertEquals(0, search("konbanha")[7L])
+        assertEquals(1, search("konban")[7L])
     }
 }

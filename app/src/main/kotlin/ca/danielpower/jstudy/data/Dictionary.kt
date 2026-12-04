@@ -228,15 +228,18 @@ class Dictionary internal constructor(
         fun hit(id: Long, rank: Int) {
             ranks.merge(id, rank) { a, b -> minOf(a, b) }
         }
-        for (variant in Kana.searchVariants(q)) {
-            db.rawQuery(
-                "SELECT word_id, text FROM form WHERE text LIKE ? ESCAPE '\\'",
-                arrayOf("%" + escapeLike(variant) + "%"),
-            ).use { c ->
-                while (c.moveToNext()) {
-                    context.ensureActive()
-                    val text = c.getString(1)
-                    hit(c.getLong(0), if (text == variant) 0 else if (text.startsWith(variant)) 1 else 2)
+        // Every spelling in one pass over the forms, rather than a scan each.
+        val variants = Kana.searchVariants(q)
+        db.rawQuery(
+            "SELECT word_id, text FROM form WHERE " + variants.joinToString(" OR ") { "text LIKE ? ESCAPE '\\'" },
+            variants.map { "%" + escapeLike(it) + "%" }.toTypedArray(),
+        ).use { c ->
+            while (c.moveToNext()) {
+                context.ensureActive()
+                val text = c.getString(1)
+                for (variant in variants) {
+                    // As LIKE matches: ignoring case in ASCII.
+                    if (text.contains(variant, ignoreCase = true)) hit(c.getLong(0), if (text == variant) 0 else if (text.startsWith(variant)) 1 else 2)
                 }
             }
         }
