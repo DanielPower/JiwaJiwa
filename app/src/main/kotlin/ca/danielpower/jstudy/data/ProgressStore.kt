@@ -667,6 +667,15 @@ class ProgressStore(
             }
         }
 
+    /** The review log's row count and last id: together they move with any row added or deleted. */
+    data class LogStamp(val count: Long, val lastId: Long)
+
+    fun logStamp(): LogStamp =
+        readableDatabase.rawQuery("SELECT COUNT(*), COALESCE(MAX(id), 0) FROM review_log", null).use {
+            it.moveToFirst()
+            LogStamp(it.getLong(0), it.getLong(1))
+        }
+
     /** Every recognition review's mastery change, oldest first. */
     fun masteryChanges(): List<MasteryChange> =
         readableDatabase.rawQuery(
