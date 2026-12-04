@@ -43,7 +43,7 @@ class NothingNewNextTest {
 
     @Test
     fun `a chapter added to a story you'd finished is its next, even at your level`() {
-        // Sora's First Term carries on, and you know every word of it: pointed out once as an easy read (#430).
+        // Sora's First Term carries on, and you know every word of it: pointed out once, "Sora's First Term continues · easy read" (#430).
         val sora = story("raff")
         assertEquals(2, sora.next?.chapter?.number)
         assertEquals(true, sora.next?.nothingNew)

@@ -295,7 +295,7 @@ Other features (all shipped):
   First Term grew from one chapter to eight): its first open one leads once
   as "New chapters · Sora's First Term continues", and all of them are
   recorded then (`AddedChapters.appended`); with every word known, even
-  at your level, it's ", an easy read" (#430). Chapters added to the end of a
+  at your level, it's "… continues · easy read" (#430). Chapters added to the end of a
   story you hadn't finished come in order and are never called new.
   A side story's chapter listed inside another story never counts, as
   it's often skipped. Past today's
