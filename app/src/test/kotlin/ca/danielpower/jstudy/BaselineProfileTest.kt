@@ -1,0 +1,32 @@
+package ca.danielpower.jstudy
+
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/**
+ * The committed baseline profile covers what the journey is for: start,
+ * Home, Read, the reader and reviews. A profile written from a journey that
+ * stopped early (a renamed button it looks for) would miss most of them.
+ */
+class BaselineProfileTest {
+    private val rules = File("src/main/generated/baselineProfiles/baseline-prof.txt").readLines()
+
+    @Test
+    fun `the profile covers start, Home, Read, the reader and reviews`() {
+        for (owner in listOf(
+            "MainActivity",
+            "ui/AppViewModel",
+            "ui/HomeScreenKt",
+            "ui/StoriesScreenKt",
+            "ui/FinishStampKt",
+            "ui/ScreensKt",
+            "data/Repository",
+            "core/StudySession",
+        )) {
+            // Method rules start with their flags (HSP) and the class: HSPLca/…/Repository;->dashboard(J)…
+            val methods = "Lca/danielpower/jstudy/$owner;->"
+            assertTrue("$owner has no method rules", rules.any { it.trimStart('H', 'S', 'P').startsWith(methods) })
+        }
+    }
+}

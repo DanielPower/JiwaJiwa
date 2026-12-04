@@ -100,3 +100,30 @@ cloud containers).
 The debug build type has app id `com.crispyumbrella.jiwajiwa.debug`, so a PR's APK
 installs next to the real app without touching its progress. Its name is "Jiwa Jiwa
 Debug" (`app/src/debug/res/values/strings.xml`) so the two can be told apart.
+
+## Baseline profile
+
+`src/main/generated/baselineProfiles/baseline-prof.txt` lists the classes
+and methods a learner's day runs, so Android compiles them ahead of time
+on install (Play ships it with the app; `profileinstaller` covers
+sideloads). It's committed because it's the profile's source: builds
+read it, they don't write it.
+
+It's written by `:baselineprofile`'s `BaselineProfileGenerator`, a
+journey through the release app: cold start, setup on the first run,
+the Read tab, the next chapter on the path (paged through, a word tapped,
+finished), then a few review cards. It finds things by their text, so a
+renamed button there needs the journey changed too.
+
+CI can't run it (it needs a device), so regenerate it by hand after a
+big change to startup, Home, Read, the reader or reviews:
+
+1. Start an emulator or plug in a phone on API 33 or later (or a rooted
+   one), with nothing of `com.crispyumbrella.jiwajiwa` installed that you
+   want to keep: the journey installs the app and goes through setup.
+2. Build the dictionary as for any app build.
+3. `./gradlew :app:generateBaselineProfile` (about 5 to 10 minutes on an
+   emulator), then commit the changed `baseline-prof.txt`.
+
+On JWJ's Docker image the emulator is API 35 x86_64; run Gradle in the
+same container as the emulator so it sees it through adb.

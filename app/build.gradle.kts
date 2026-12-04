@@ -5,6 +5,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("androidx.baselineprofile")
 }
 
 // release.yml sets the version (APP_VERSION_CODE keeps rising past every upload to
@@ -81,6 +82,14 @@ android {
         }
     }
 
+}
+
+// The baseline profile (src/main/generated/baselineProfiles/baseline-prof.txt)
+// is committed: it's the profile's source, written by the :baselineprofile
+// journey on a device, not by every build. See "Baseline profile" in AGENTS.md.
+baselineProfile {
+    mergeIntoMain = true
+    automaticGenerationDuringBuild = false
 }
 
 // The stories (assets' stories/: path.json, needs.json, read/, each
@@ -167,6 +176,9 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    // Installs the baseline profile on devices whose store doesn't (and on sideloads).
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
+    baselineProfile(project(":baselineprofile"))
     // Plays the stories' recordings (Ogg Opus, which MediaPlayer can't before Android 10).
     implementation("androidx.media3:media3-exoplayer:1.6.1")
 

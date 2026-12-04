@@ -12,6 +12,8 @@ pluginManagement {
     }
     plugins {
         id("com.android.application") version "8.11.1"
+        id("com.android.test") version "8.11.1"
+        id("androidx.baselineprofile") version "1.4.1"
         id("org.jetbrains.kotlin.android") version "2.1.20"
         id("org.jetbrains.kotlin.jvm") version "2.1.20"
         id("org.jetbrains.kotlin.plugin.compose") version "2.1.20"
@@ -40,4 +42,6 @@ include(":core")
 // ./gradlew -PcoreOnly=true :core:test
 if (providers.gradleProperty("coreOnly").orNull != "true") {
     include(":app")
+    // Generates the app's baseline profile on a device; see "Baseline profile" in app/AGENTS.md.
+    include(":baselineprofile")
 }
