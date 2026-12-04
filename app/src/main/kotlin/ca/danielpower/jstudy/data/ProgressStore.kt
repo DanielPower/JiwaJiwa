@@ -549,6 +549,10 @@ class ProgressStore(
 
     // ------------------------------------------------------------ history
 
+    /**
+     * The only way rows go into the log. Write each as it happens, never back-dated:
+     * Home replays the log in id order as time order ([MASTERY_CHANGES]).
+     */
     fun insertLog(db: SQLiteDatabase, log: ReviewLog): Long {
         val values = ContentValues().apply {
             put("card_id", log.cardId)
@@ -788,7 +792,7 @@ class ProgressStore(
         private const val BACKFILL_READINGS = "backfill_readings"
 
         /**
-         * Logs are written as they happen, so id order is time order. Sorting by
+         * Logs are written as they happen ([insertLog]), so id order is time order. Sorting by
          * reviewed_at instead made SQLite sort the whole log, again for every
          * cursor window: seconds on Home after a few years of reviews (#314).
          */

@@ -19,6 +19,7 @@ import ca.danielpower.jstudy.ui.showsRuby
 import ca.danielpower.jstudy.core.ReviewLog
 import ca.danielpower.jstudy.core.StartSource
 import ca.danielpower.jstudy.core.WordProgress
+import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -415,6 +416,16 @@ class ProgressStoreTest {
             buildList { while (c.moveToNext()) add(c.getString(c.getColumnIndexOrThrow("detail"))) }
         }
         assertFalse("sorting the whole log made Home slow (#314): $plan", plan.any { "TEMP B-TREE" in it })
+    }
+
+    @Test
+    fun onlyInsertLogWritesTheLogSoItsIdsStayInTimeOrder() {
+        // Home reads the log in id order as time order (#314). A path that wrote older
+        // rows after newer ones, like a history merge or backfill, would scramble the words graph.
+        val writes = Regex("""(insert\w*|replace\w*)\(\s*"review_log"|INSERT[\w\s]*INTO\s+review_log""", RegexOption.IGNORE_CASE)
+        val found = File("src/main/kotlin").walk().filter { it.extension == "kt" }
+            .flatMap { f -> writes.findAll(f.readText()).map { "${f.name}: ${it.value}" } }.toList()
+        assertEquals(listOf("ProgressStore.kt: insert(\"review_log\""), found)
     }
 
     @Test
