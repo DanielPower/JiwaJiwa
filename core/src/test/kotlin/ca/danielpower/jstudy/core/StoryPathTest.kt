@@ -86,7 +86,7 @@ class StoryPathTest {
         val konbini = PathSeries("konbini", "Midnight konbini", "", listOf("ramen"), listOf(chapter("konbini/a", 1)), side = true)
         fun side(after: String) = PathSeries("x", "X", "", listOf(after), listOf(chapter("x/a", 1)), side = true)
         val catalog = StoryCatalog(listOf(ramen, konbini), emptyList())
-        assertEquals("Ramen night 3", catalog.branchesFrom(side("ramen/c")))
+        assertEquals("Ramen night 3 · ramen/c", catalog.branchesFrom(side("ramen/c")))
         assertEquals("Ramen night", catalog.branchesFrom(side("ramen")))
         // A one-chapter story's only chapter goes by its title.
         assertEquals("Midnight konbini", catalog.branchesFrom(side("konbini/a")))

@@ -1843,7 +1843,7 @@ class Repository private constructor(context: Context) {
     }
 
     /**
-     * Where each side story branches off, by story id: "After Ramen night 3" ([StoryCatalog.branchesFrom]).
+     * Where each side story branches off, by story id: "After Ramen night 3 · Which one?" ([StoryCatalog.branchesFrom]).
      * Another story says so too when it follows a chapter, not a whole story, so it runs alongside that one.
      */
     fun branches(): Map<String, String> =

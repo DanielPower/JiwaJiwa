@@ -245,7 +245,7 @@ sealed interface Screen {
         val romaji: Map<String, String> = emptyMap(),
         /** The chapter Home suggests, whose story leads the list as "Next on your path". */
         val next: ChapterEntry? = null,
-        /** Where each side story, or a story that follows a chapter, branches off, by story id: "After Ramen night 3". */
+        /** Where each side story, or a story that follows a chapter, branches off, by story id: "After Ramen night 3 · Which one?". */
         val branches: Map<String, String> = emptyMap(),
     ) : Screen
 

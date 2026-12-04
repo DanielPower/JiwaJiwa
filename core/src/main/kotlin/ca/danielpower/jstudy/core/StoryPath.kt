@@ -195,13 +195,14 @@ data class StoryCatalog(
 
     /**
      * Where [series] branches off, for a side story's card: the first story it follows ("Arrival"),
-     * or the chapter it names in one, by number ("Ramen night 3"; a one-chapter story by its title).
+     * or the chapter it names in one, by number and title ("Ramen night 3 · Which one?"; a one-chapter
+     * story by its title alone).
      */
     fun branchesFrom(series: PathSeries): String? {
         val id = series.after.firstOrNull() ?: return null
         this.series.firstOrNull { it.id == id }?.let { return it.title }
         val (s, c) = chapters.firstOrNull { it.second.story.id == id } ?: return null
-        return if (s.single) s.title else "${s.title} ${c.number}"
+        return if (s.single) s.title else "${s.title} ${c.number} · ${c.story.title}"
     }
 
     /**
