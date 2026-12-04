@@ -147,4 +147,59 @@ class HorizontalTextTest {
         // The noted paragraph's two lines don't fit after the first's two, so both move, marker and all.
         assertEquals(listOf(listOf(TextLine(0, 0..0), TextLine(0, 1..1)), listOf(TextLine(1, 0..0), TextLine(1, 1..2))), pages)
     }
+
+    @Test
+    fun `breaks before a word whose reading would run on past the line's end`() {
+        // 卵 is 1 wide with its reading running 0.5 on over the を after it.
+        val words = listOf(FlowWord("あい", 2f), FlowWord("卵", 1f, overhang = 0.5f), FlowWord("を", 1f))
+        assertEquals(listOf(0..0, 1..2), HorizontalText.lines(words, 3f))
+        assertEquals(listOf(0..1, 2..2), HorizontalText.lines(words, 3.5f))
+    }
+
+    /** Each piece's width, with text a character 1 wide. */
+    private fun widths(pieces: List<RubyBox>, after: Float = 0f) = RubyFit.places(pieces, em = 1f, after = after).map { it.width }
+
+    @Test
+    fun `lets a wide reading overhang the kana after it by half a character`() {
+        // たまご (1.5) over 卵 (1), then が: centred, a quarter over が, nothing spare.
+        val egg = listOf(RubyBox(1f, 1.5f, bare = false))
+        assertEquals(listOf(RubyPlace(1.25f, 0.25f)), RubyFit.places(egg, em = 1f, after = 1f))
+        assertEquals(0.25f, RubyFit.overhang(egg, em = 1f, after = 1f))
+        // A reading 3 wide over one kanji overhangs が by half a character at most; the rest is space.
+        val wide = listOf(RubyBox(1f, 3f, bare = false))
+        assertEquals(listOf(2.5f), widths(wide, after = 1f))
+        assertEquals(0.5f, RubyFit.overhang(wide, em = 1f, after = 1f))
+    }
+
+    @Test
+    fun `lets a wide reading overhang its own kana on each side`() {
+        // き, then 大 with a reading 2 wide, then い: half a character over each.
+        val pieces = listOf(RubyBox(1f, 0f, bare = true), RubyBox(1f, 2f, bare = false), RubyBox(1f, 0f, bare = true))
+        assertEquals(listOf(1f, 1f, 1f), widths(pieces))
+        assertEquals(RubyPlace(1f, 0f), RubyFit.places(pieces, em = 1f)[1])
+    }
+
+    @Test
+    fun `keeps a wide reading centred when only one side has kana`() {
+        // 大 (reading 2 wide) then き: half over き, and half a character of space before 大.
+        val places = RubyFit.places(listOf(RubyBox(1f, 2f, bare = false), RubyBox(1f, 0f, bare = true)), em = 1f)
+        assertEquals(RubyPlace(1.5f, 0.5f), places[0])
+    }
+
+    @Test
+    fun `never overhangs a kanji, romaji or more than half a kana`() {
+        // Before another kanji (its furigana shown or not), the reading keeps its own room.
+        assertEquals(listOf(1.5f, 1f), widths(listOf(RubyBox(1f, 1.5f, bare = false), RubyBox(1f, 0f, bare = false))))
+        // Over a narrow kana, only half of it.
+        assertEquals(listOf(1.75f), widths(listOf(RubyBox(1f, 2f, bare = false)), after = 0.5f))
+        // Romaji keeps its own room, and nothing overhangs it.
+        assertEquals(listOf(1.5f), widths(listOf(RubyBox(1f, 1.5f, bare = false, romaji = true)), after = 1f))
+        assertEquals(listOf(1.5f, 1f), widths(listOf(RubyBox(1f, 1.5f, bare = false), RubyBox(1f, 1f, bare = false, romaji = true))))
+    }
+
+    @Test
+    fun `gives a hidden reading no room`() {
+        assertEquals(listOf(1f), widths(listOf(RubyBox(1f, 0f, bare = false)), after = 1f))
+        assertEquals(0f, RubyFit.overhang(listOf(RubyBox(1f, 0f, bare = false)), em = 1f, after = 1f))
+    }
 }

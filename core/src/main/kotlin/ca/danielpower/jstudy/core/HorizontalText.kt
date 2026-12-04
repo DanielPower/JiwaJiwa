@@ -3,8 +3,53 @@ package ca.danielpower.jstudy.core
 /**
  * A word to set in horizontal text: its text, and how wide it is drawn.
  * A [glued] word never starts a line, like closing punctuation (a note's marker).
+ * Its last reading may overhang the kana starting the next word by
+ * [overhang] ([RubyFit]), so a line it ends must have room for that too.
  */
-class FlowWord(val text: String, val width: Float, val glued: Boolean = false)
+class FlowWord(val text: String, val width: Float, val glued: Boolean = false, val overhang: Float = 0f)
+
+/**
+ * A piece of a word as drawn: its text's width and its reading's (0 when the
+ * reading is hidden or it has none). A [bare] piece has no reading at all
+ * (kana, punctuation), so a reading beside it may overhang it; [romaji]
+ * is read sound by sound, so it never overhangs.
+ */
+data class RubyBox(val base: Float, val ruby: Float, val bare: Boolean, val romaji: Boolean = false)
+
+/** Where a piece sits in its word: how wide it is, and how far in its text starts. Its reading is centred on its text. */
+data class RubyPlace(val width: Float, val baseAt: Float)
+
+/**
+ * How a word's pieces are set. A reading wider than its kanji (たまご over 卵)
+ * stays centred on them and, as in print, may overhang a bare kana beside it
+ * by up to half a character, or half that kana, whichever is less: the
+ * word's own okurigana on either side, or on the right the kana starting the
+ * next word, so たまご over 卵が never reads as a reading for が. Whatever is
+ * left over becomes space beside the kanji. A hidden reading takes no room.
+ */
+object RubyFit {
+    /** Each piece's place, with text [em] wide a character; [after] is the bare kana starting the next word. */
+    fun places(pieces: List<RubyBox>, em: Float, after: Float = 0f): List<RubyPlace> = pieces.mapIndexed { n, piece ->
+        val extra = piece.ruby - piece.base
+        if (piece.romaji || extra <= 0f) {
+            val width = maxOf(piece.base, piece.ruby)
+            RubyPlace(width, (width - piece.base) / 2)
+        } else {
+            val prev = pieces.getOrNull(n - 1)?.takeIf { it.bare }?.base ?: 0f
+            val next = pieces.getOrNull(n + 1)?.let { if (it.bare) it.base else 0f } ?: after
+            val left = minOf(extra / 2, em / 2, prev / 2)
+            val right = minOf(extra / 2, em / 2, next / 2)
+            RubyPlace(piece.base + extra - left - right, extra / 2 - left)
+        }
+    }
+
+    /** How far the word's last reading runs on past its end. */
+    fun overhang(pieces: List<RubyBox>, em: Float, after: Float = 0f): Float {
+        val last = pieces.lastOrNull() ?: return 0f
+        val place = places(pieces, em, after).last()
+        return (place.baseAt + (last.base + last.ruby) / 2 - place.width).coerceAtLeast(0f)
+    }
+}
 
 /** The words of paragraph [paragraph] that make up one line. */
 data class TextLine(val paragraph: Int, val words: IntRange)
@@ -26,7 +71,7 @@ object HorizontalText {
             val width = maxWidth - if (starts.size <= 1) indent else wrapIndent
             if (k == 0) {
                 starts += 0
-            } else if (x + word.width > width) {
+            } else if (x + word.width + word.overhang > width) {
                 fun bad(i: Int) = words[i].glued || !Kinsoku.mayBreak(words[i - 1].text, words[i].text)
                 val lineStart = starts.last()
                 var start = k
@@ -34,7 +79,7 @@ object HorizontalText {
                 if (bad(start)) start = k
                 // Carrying words down mustn't overflow the next line either.
                 fun carried() = (start until k).sumOf { words[it].width.toDouble() }.toFloat()
-                if (carried() + word.width > maxWidth - wrapIndent) start = k
+                if (carried() + word.width + word.overhang > maxWidth - wrapIndent) start = k
                 starts += start
                 x = carried()
             }
