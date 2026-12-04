@@ -53,7 +53,7 @@ Sora's house by the sea at night: the dog Mugi knocks Kenta flat, Hana finds out
 
 Dad heads out to sea before dawn; breakfast is fish again, Kenta asks for ramen and gets Grandma's vegetables and Hokkaido milk instead, and Hana tells everyone Sora used to hate fish.
 
-- 202 words; 6 new of 6 allowed.
+- 205 words; 6 new of 6 allowed.
 - New: 起こす (おこす, N4), 漁師 (りょうし, N2), 朝ご飯 (あさごはん, N5), 野菜 (やさい, N5), 嫌い (きらい, N5), 牛乳 (ぎゅうにゅう, N5).
 
 ## Known at the end
