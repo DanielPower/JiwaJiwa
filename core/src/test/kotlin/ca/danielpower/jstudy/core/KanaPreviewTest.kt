@@ -46,13 +46,13 @@ class KanaPreviewTest {
     fun `a kana listed ahead of the text that needs it is shown in the word coming up`() {
         val alex = word("アレックス" to null, kind = WordKind.NAME)
         val picked = KanaPreview.pick(chapter, state().unread, own = listOf("ア", "レ", "だ")) { kana -> alex.takeIf { kana in "アレックス" } }
-        // Then the text's own, up to four.
-        assertEquals(listOf("ア", "レ", "だ", "に"), picked.map { it.kana })
+        // Only the kana it introduces: に, ほ and ん, met here but scheduled earlier, aren't shown.
+        assertEquals(listOf("ア", "レ", "だ"), picked.map { it.kana })
         assertEquals(PreviewKana("ア", "アレックス", "アレックス"), picked.first())
         // だ is in this chapter, so it's shown here.
         assertEquals("だ", picked[2].word)
         // One practised already is left out.
-        assertEquals(listOf("レ", "だ", "に", "ほ"), KanaPreview.pick(chapter, state(started("ア")).unread, own = listOf("ア", "レ", "だ")).map { it.kana })
+        assertEquals(listOf("レ", "だ"), KanaPreview.pick(chapter, state(started("ア")).unread, own = listOf("ア", "レ", "だ")).map { it.kana })
     }
 
     @Test
@@ -74,7 +74,7 @@ class KanaPreviewTest {
     }
 
     @Test
-    fun `a kana missed in its preview stays new, in romaji, and comes back in the next preview`() {
+    fun `a kana missed in its preview stays new, in romaji, and comes back if the chapter is opened again`() {
         val before = state()
         val picked = KanaPreview.pick(chapter, before.unread)
         val session = KanaSession(before, day, noon, picked.mapNotNull { KanaCourse.unit(it.kana) }, random = Random(1), preview = true)
@@ -96,30 +96,27 @@ class KanaPreviewTest {
     }
 
     @Test
-    fun `kana skipped earlier come in four at a time, nearest first, over the next chapters`() {
-        val order = listOf("a/1", "a/2", "a/3", "a/4", "a/5")
-        val schedule = mapOf("a/1" to listOf("だ"), "a/2" to listOf("ア", "レ", "ク", "ス"), "a/3" to listOf("が", "っ"), "a/4" to listOf("れ"), "a/5" to listOf("は"))
-        // Through the prologue's first sets only, then nothing: chapter 4 shows its own, then chapter 3's, then chapter 2's last.
-        val prologue = KanaCourse.sets.take(3).flatMap { it.kana }.toTypedArray()
-        var progress = started(*prologue)
-        val shown = ArrayList<List<String>>()
-        for (id in order.drop(3)) {
-            val picked = KanaPreview.pick(chapter, state(progress).unread, schedule[id], KanaPreview.before(id, order, schedule))
-            shown += picked.map { it.kana }
-            progress = progress + started(*picked.map { it.kana }.toTypedArray())
-        }
-        assertEquals(listOf("れ", "が", "っ", "ア"), shown[0])
-        assertEquals(listOf("は", "レ", "ク", "ス"), shown[1])
-        // The rest of what was skipped (だ, then the prologue's t and n rows) still waits for the chapters after.
-        val next = KanaPreview.pick(chapter, state(progress).unread, emptyList(), KanaPreview.before("a/5", order, schedule))
-        assertEquals(listOf("だ", "な", "に", "ぬ"), next.map { it.kana })
+    fun `a re-read of a finished chapter has no preview`() {
+        assertEquals(emptyList(), KanaPreview.pick(chapter, state().unread, own = listOf("に", "ほ"), reread = true))
     }
 
     @Test
-    fun `the schedule is chapter id to its kana, and without one nothing counts as earlier`() {
-        assertEquals(mapOf("arrival/narita" to listOf("ア", "レ")), StoryKana.parse("""{"arrival/narita": ["ア", "レ"]}"""))
-        assertEquals(emptyList(), KanaPreview.before("a/2", listOf("a/1", "a/2"), null))
-        assertEquals(listOf(listOf("だ")) + KanaCourse.sets.take(5).reversed().map { it.kana }, KanaPreview.before("a/2", listOf("a/1", "a/2"), mapOf("a/1" to listOf("だ"))))
+    fun `only the kana the chapter introduces are shown, not ones skipped earlier`() {
+        // Narita introduces ア レ ク ス; ほ, from Arrival 1's preview, was skipped, and Narita's text uses it too.
+        val narita = chapter + listOf(listOf(word("アレックス" to null, kind = WordKind.NAME)))
+        val picked = KanaPreview.pick(narita, state().unread, own = listOf("ア", "レ", "ク", "ス"))
+        assertEquals(listOf("ア", "レ", "ク", "ス"), picked.map { it.kana })
+        // A chapter that introduces none has no preview, whatever it uses you haven't practised.
+        assertEquals(emptyList(), KanaPreview.pick(chapter, state().unread, own = emptyList()))
+    }
+
+    @Test
+    fun `a kana seen in a chapter you've finished isn't previewed, though it's never been practised`() {
+        val read = KanaPreview.kanaIn(listOf(listOf(word("日本" to "にほん"), period)))
+        assertEquals(listOf("に", "ほ", "ん"), read)
+        assertEquals(listOf("だ"), KanaPreview.pick(chapter, state().unread, own = listOf("に", "ほ", "ん", "だ"), seen = read.toSet()).map { it.kana })
+        // With no schedule, the same goes for the chapter's own text.
+        assertEquals(listOf("だ", "つ", "い"), KanaPreview.pick(chapter, state().unread, seen = read.toSet()).map { it.kana })
     }
 
     @Test

@@ -89,7 +89,7 @@ private fun KanaIntro(step: KanaStep.Intro, vm: AppViewModel) {
 }
 
 /** The line over a chapter's kana preview. */
-internal const val PREVIEW_LINE = "Kana in the story you haven't met yet. A quick check of each, then the chapter."
+internal const val PREVIEW_LINE = "Kana in the story you haven't practised yet. A quick check of each, then the chapter."
 
 /**
  * "I know these" and Practice, under a new set's intro, or the vowels' lesson

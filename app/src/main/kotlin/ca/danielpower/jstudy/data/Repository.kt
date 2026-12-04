@@ -1415,15 +1415,16 @@ class Repository private constructor(context: Context) {
         if (unread.isEmpty()) return emptyList()
         val order = catalog.chapters.map { it.second.story.id }
         val at = order.indexOf(story.pathId).takeIf { it >= 0 } ?: return emptyList()
-        // A kana not in this chapter is shown in the first word to use it after it, the word it's listed ahead
-        // for (アレックス, chapters on), else, for one skipped earlier, the nearest before it.
-        val nearby = order.asSequence().drop(at + 1) + order.subList(maxOf(0, at - KANA_PREVIEW_REACH), at).asReversed()
+        val finished = store.pathStories().filterValues { it.readAt != null }.keys
+        // A kana listed ahead of the text that needs it is shown in the first word to use it after, the word it's for (アレックス).
+        val after = order.asSequence().drop(at + 1)
         return KanaPreview.pick(
             paragraphs(story),
             unread,
             own = kanaSchedule?.let { it[story.pathId].orEmpty() },
-            earlier = KanaPreview.before(story.pathId, order, kanaSchedule),
-        ) { kana -> nearby.firstNotNullOfOrNull { KanaPreview.wordWith(kana, text(it)) } }
+            reread = story.pathId in finished,
+            seen = if (story.pathId in finished) emptySet() else finished.flatMapTo(HashSet()) { KanaPreview.kanaIn(text(it)) },
+        ) { kana -> after.firstNotNullOfOrNull { KanaPreview.wordWith(kana, text(it)) } }
     }
 
     /** The kana each chapter introduces, as the story tools schedule them (stories/kana.json, [StoryKana]). */
@@ -1909,8 +1910,6 @@ class Repository private constructor(context: Context) {
 
         /** How far into the stories to look for a word to show a new kana in. */
         private const val KANA_EXAMPLE_CHAPTERS = 120
-        /** How many chapters back a preview looks for a word with a skipped kana that neither its chapter nor any after it use. */
-        private const val KANA_PREVIEW_REACH = 10
         private const val KANA_EXAMPLE_WORDS = 200
         private const val KANA_EXAMPLE_GLOSS = 25
 
