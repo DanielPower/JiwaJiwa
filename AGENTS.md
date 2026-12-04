@@ -489,7 +489,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   when it isn't): each story, read in order after the ones it follows,
   opens chapter by chapter, so side stories are never required, and a
   `side` story has nothing new at all; and
-  `StoryPath.solve` reaches every chapter from knowing nothing.
+  `StoryPath.solve` reaches every chapter from knowing nothing. Read in
+  path order, each side story after the chapter it follows, every chapter
+  opens once the ones before it are read, from each setup: Neither, Both
+  and each reading level from where its path starts (#238).
   Readiness only grows as you learn, so no reading order can get
   stuck. It also checks the summaries and
   `tools/stories/COVERAGE.md` are up to date. After editing a story, run

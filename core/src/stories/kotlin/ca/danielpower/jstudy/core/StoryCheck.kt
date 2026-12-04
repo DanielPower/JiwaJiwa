@@ -13,7 +13,8 @@ data class Problem(val page: String?, val text: String) {
  * dictionary, topics name real grammar points, each story read in order
  * (after the stories it follows) opens chapter by chapter, with its cast
  * speaking only once introduced and no chapter under half the length of
- * those before it, and the solver reaches every chapter from knowing
+ * those before it, the path read in order from each setup opens chapter
+ * by chapter too, and the solver reaches every chapter from knowing
  * nothing. `:core:stories` prints what it finds, StoryPathTest fails on it,
  * and [chapter] is what a writer reads about the chapter they're writing.
  */
@@ -217,12 +218,84 @@ class StoryCheck(private val tools: StoryTools) {
             }
         }
 
+        // Read as the app leads a learner, every chapter opens once the ones before it are read (#238).
+        // The walks above read each story after its own `after`, which covers this while every `after` points back
+        // along the path; this also checks the path's order and each setup, from where its path starts.
+        for ((setup, problems) in pathOrderProblems()) for (p in problems) problem(p.page, "read in path order ($setup): ${p.text}")
+
         // Every chapter is reached from knowing nothing, without the prologue, which only Neither learners see.
         val path = tools.pathChapters
         val all = path.map { tools.needs.getValue(it.second.story.id) }
         val order = StoryPath.solve(all).toSet()
         stuck = all.indices.filter { it !in order }.map { path[it].second.story.id }
         if (stuck.isNotEmpty()) problem(null, "the solver can't reach ${stuck.joinToString()}")
+    }
+
+    /**
+     * The chapters in the order the app leads you through them: the stories
+     * in path order, each side story right after the last chapter it follows,
+     * since it opens there. Warm-ups are left out: their words aren't learned.
+     */
+    private fun pathOrder(): List<Pair<PathSeries, Chapter>> {
+        val main = tools.pathChapters.filter { !it.first.side }
+        val at = main.withIndex().associate { (i, sc) -> sc.second.story.id to i }
+        val sides = tools.pathChapters.filter { it.first.side }
+            .groupBy { (s, _) -> tools.before(s).maxOfOrNull { at[it.story.id] ?: -1 } ?: -1 }
+        return sides[-1].orEmpty() + main.flatMapIndexed { i, sc -> listOf(sc) + sides[i].orEmpty() }
+    }
+
+    /**
+     * Each setup's learner reading [pathOrder] from where their path starts
+     * ([StoryPath.start]): no level (Neither, after the warm-ups, or Both,
+     * which open chapters alike) and each reading level, which fills in its words and grammar. Every
+     * word of a chapter read is learned, as in the app: finishing a chapter starts each of its words
+     * as a learning card, and a word counts as known once its card has left New, with no review
+     * needed. A chapter that isn't open by then
+     * is a problem naming what it's missing and where else the path has it.
+     */
+    private fun pathOrderProblems(): List<Pair<String, List<Problem>>> {
+        val order = pathOrder()
+        val listed = catalog.series.filter { !it.prologue }
+        val place = order.withIndex().associate { (i, sc) -> sc.second.story.id to i }
+        // The chapters that use each word, in path order.
+        val uses = HashMap<Long, MutableList<String>>()
+        for ((_, c) in order) for (w in tools.needs.getValue(c.story.id).words) w.wordId?.let { uses.getOrPut(it, ::ArrayList) += c.story.id }
+        val jlpt = uses.keys.associateWith { lexicon.entry(it)?.jlpt ?: 0 }
+        // Neither and Both open chapters alike: the warm-ups teach no words or grammar, and kana never lock a chapter.
+        val setups = listOf("no level" to ReadLevel.NONE) + (5 downTo 1).map { "N$it" to it }
+        return setups.map { (setup, level) ->
+            val words = jlpt.filterValues { ReadLevel.stabilityDays(level, it) != null }.keys.toHashSet()
+            val grammar = catalog.grammar.filter { ReadLevel.knowsGrammar(level, it.points) }.flatMap { it.points }.toHashSet()
+            // What you knew before reading, as the app's start counts it; levels come only with both kana read.
+            val start = StoryPath.start(listed.map { s -> s.chapters.map { tools.needs.getValue(it.story.id) } }, { it in words }, grammar) { _, _ -> false }
+            val atLevel = listed.withIndex().flatMap { (i, s) -> s.chapters.withIndex().filter { (j, _) -> start.before(i, j) }.map { it.value.story.id } }.toSet()
+            val problems = ArrayList<Problem>()
+            for ((_, c) in order) {
+                val id = c.story.id
+                // Chapters already at your level can be skipped; reading them would teach nothing new.
+                if (id in atLevel) continue
+                val n = tools.needs.getValue(id)
+                val gap = StoryPath.gap(n, { it in words }, grammar)
+                if (!gap.ready) problems += Problem(id, buildList {
+                    if (gap.words.size > gap.allowance) add("${gap.words.size} new words, ${gap.allowance} allowed: " + gap.words.joinToString { w ->
+                        val other = w.wordId?.let { uses.getValue(it).firstOrNull { o -> o != id } }
+                        w.lemma + when {
+                            w.wordId == null -> " (no entry)"
+                            other == null -> " (in no other chapter)"
+                            place.getValue(other) < place.getValue(id) -> " (first in $other)"
+                            else -> " (next in $other)"
+                        }
+                    })
+                    if (gap.grammar.isNotEmpty()) add("grammar not met: " + gap.grammar.joinToString { p ->
+                        val teaching = catalog.topicOf(p)?.let { t -> catalog.teaching(t.id).minByOrNull { place[it.second.story.id] ?: Int.MAX_VALUE } }
+                        p + (teaching?.let { " (taught in ${it.second.story.id})" } ?: " (no chapter teaches it)")
+                    })
+                }.joinToString("; "))
+                words += n.words.mapNotNull { it.wordId }
+                grammar += n.grammar + n.teaches
+            }
+            setup to problems
+        }
     }
 
     /**
