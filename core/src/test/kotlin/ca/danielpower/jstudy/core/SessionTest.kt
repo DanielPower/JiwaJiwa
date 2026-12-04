@@ -148,6 +148,57 @@ class SessionTest {
     }
 
     @Test
+    fun `a shuffled sitting mixes up learning cards each pass, never early or twice in a row`() {
+        // Twelve words from a chapter, met in order: their steps fall due in that order.
+        val start = at("2026-10-10T20:00")
+        val endOfDay = clock.startOf(clock.dayOf(start) + 1)
+        val metOrder = (1L..12L).toList()
+        val passes = (1..5).map { seed ->
+            val learning = metOrder.map { id ->
+                Card(id = id, wordId = id, direction = Direction.RECOGNITION, state = CardState.LEARNING, step = 0, dueAt = start + id)
+            }
+            val session = StudySession(listOf(review(20)), emptyList(), learning, random = kotlin.random.Random(seed))
+            var now = start + 100
+            val shown = mutableListOf<Long>()
+            while (true) {
+                val card = session.next(now) ?: break
+                assertTrue(card.dueAt <= now || session.reviewRemaining == 0, "a learning card waits until due while other cards wait")
+                assertTrue(card.dueAt <= now + 20 * 60_000, "never shown before the learn-ahead window")
+                assertTrue(shown.lastOrNull() != card.id || session.learningRemaining == 1, "not the same card twice in a row")
+                shown += card.id
+                // Right on the first pass moves a word on a step, ten minutes out; Right again graduates it.
+                val updated = if (card.state == CardState.LEARNING && card.step == 0) {
+                    card.copy(step = 1, dueAt = now + 10 * 60_000)
+                } else {
+                    card.copy(state = CardState.REVIEW, step = null, dueAt = endOfDay + 86_400_000L)
+                }
+                session.answered(updated, endOfDay)
+                now += 10_000
+            }
+            assertTrue(session.isEmpty())
+            val words = shown.filter { it in metOrder }
+            words.take(12) to words.drop(12)
+        }
+        for ((first, second) in passes) {
+            assertEquals(metOrder.toSet(), first.toSet())
+            assertEquals(metOrder.toSet(), second.toSet())
+        }
+        assertTrue(passes.any { (first, _) -> first != metOrder }, "the first pass isn't the order they were met")
+        assertTrue(passes.any { (first, second) -> second != first }, "the second pass isn't the first again")
+        assertTrue(passes.map { it.first }.distinct().size > 1)
+    }
+
+    @Test
+    fun `an unshuffled sitting takes learning cards by due time`() {
+        val now = at("2026-10-10T20:00")
+        val learning = (1L..3L).map { id ->
+            Card(id = id, wordId = id, direction = Direction.RECOGNITION, state = CardState.LEARNING, step = 0, dueAt = now - 10 + id)
+        }
+        val session = StudySession(emptyList(), emptyList(), learning.reversed())
+        assertEquals(1, session.next(now)!!.id)
+    }
+
+    @Test
     fun `counts what's left in the sitting`() {
         val now = at("2026-10-10T20:00")
         val learning = Card(id = 9, wordId = 9, direction = Direction.RECOGNITION, state = CardState.LEARNING, step = 0, dueAt = now + 5 * 60_000)
