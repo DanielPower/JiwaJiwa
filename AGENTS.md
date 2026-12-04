@@ -447,7 +447,8 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   "New in this chapter: ～たら, shown in blue." A new word that is all
   pattern (なる in 暑くなる) stays vermilion, as any new word does. It's only
   on a first reading, and not in a chapter whose topic another chapter
-  you've read already taught or your reading level knows (core
+  you've read already taught or you knew before reading, as your
+  reading level's (core
   `StoryCatalog.teaches`, `ReadLevel.knowsGrammar`; #296).
 - Side stories and one-shots (`side`) use only what the stories they
   follow teach: no new words or grammar. They're there so you can
