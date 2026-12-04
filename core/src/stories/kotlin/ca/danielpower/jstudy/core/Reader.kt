@@ -479,7 +479,9 @@ class Reader(private val lexicon: Lexicon) {
      * A number with its counter that's a word of its own: a dictionary word
      * whose reading isn't its pieces read in turn (一つ, 二人, 一回, 六本,
      * 二十歳). Others (三時, 三人, 五百円) are read a piece at a time, so you
-     * learn 三 and 時 rather than every pair.
+     * learn 三 and 時 rather than every pair. An hour is always read that
+     * way, the number taking the sound it has before 時 (九時 is 九 read く
+     * and 時), so 九 is learned rather than a word for each hour.
      */
     private fun counted(tokens: List<Morpheme>, start: Int): Pair<ReadingWord, Int>? {
         if (!tokens[start].isNumber || tokens.getOrNull(start - 1)?.isNumber == true) return null
@@ -494,6 +496,11 @@ class Reader(private val lexicon: Lexicon) {
         // exactly what these words don't do, so the dictionary's reading wins.
         val pieces = Kana.toHiragana(group.joinToString("") { it.readingOrSurface })
         val match = lexicon.find(text, null)?.takeIf { it.reading != pieces } ?: return null
+        if (group.size == 2 && group[1].surface == "時" && match.reading.endsWith("じ")) {
+            val number = content(group[0])
+            val said = match.reading.dropLast(1)
+            return number.copy(reading = said, ruby = ruby(number.surface, said)) to start + 1
+        }
         return plain(group, WordKind.WORD, match.wordId).copy(reading = match.reading, ruby = ruby(text, match.reading)) to end
     }
 
