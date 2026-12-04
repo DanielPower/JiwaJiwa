@@ -982,9 +982,11 @@ class Repository private constructor(context: Context) {
         val own = chapter.notes.zip(Lessons.notes(chapter)).groupBy({ it.first.before - 1 }, { it.second })
         // Unset before kana notes came in: the chapters already read had their chance to show them.
         val shown = store.getValue(KANA_NOTES)?.let(KanaNotes::parse) ?: run {
-            val read = store.pathStories().values.filter { it.readAt != null }.sortedBy { it.readAt }.mapNotNull { s -> chapterOf(s)?.let { s to it } }
-            val pages = texts.once(read.map { it.first.pathId })
-            KanaNotes.shownBefore(read.zip(pages) { (_, c), p -> Triple(c.id, p, c.notes.map { n -> n.text }) }, kana.unclear)
+            val read = store.pathStories().values.filter { it.readAt != null }.sortedBy { it.readAt }
+                .asSequence().mapNotNull { s -> chapterOf(s)?.let { s to it } }
+            val text = texts.once()
+            // A sequence: the pass stops as soon as it can, and only the chapters it reaches are parsed.
+            KanaNotes.shownBefore(read.map { (s, c) -> Triple(c.id, text(s.pathId), c.notes.map { n -> n.text }) }, kana.unclear)
         }
         val picked = KanaNotes.pick(paragraphs, kana.unclear, shown, chapter.id, chapter.notes.map { it.text })
         if (store.getValue(KANA_NOTES) == null || picked.any { it.note.id !in shown }) {
