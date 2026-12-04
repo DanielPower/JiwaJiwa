@@ -909,6 +909,14 @@ internal object Grammar {
             endings = false,
         )
         point(
+            "chuu", "～中", 5, "during; all through",
+            "After a noun for something going on, read ちゅう: in the middle of it (仕事中, at work). After a stretch of time or a place, read じゅう: all through it (一日中, all day).",
+            "一日中雨だった。", "It rained all day.",
+            listOf(Step(false) { it.isDuring }),
+            // 練習中です is "I'm at practice": the です is its own.
+            endings = false,
+        )
+        point(
             "toki", "～とき", 5, "when",
             "After a verb, adjective or \"noun + の\": the time when something happens (子供のとき, when I was a child).",
             "暇なとき、マンガを読みます。", "When I have free time, I read manga.",

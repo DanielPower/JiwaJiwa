@@ -84,6 +84,17 @@ class ReaderTrapsTest {
         // ころ in kana is the word 頃, as in kanji.
         Case("子供のころ、速かった。", "ころ", "ころ", "ころ", "ころ"),
         Case("子供の頃、速かった。", "頃", "頃", "ころ", "ころ"),
+        // ～中 is the noun and the point, whether the tokenizer knows the whole (仕事中, 一日中) or not (練習中).
+        Case("練習中だよ。", "中", "中", "ちゅう", null, "chuu"),
+        Case("仕事中に電話した。", "仕事", "仕事", "しごと", "しごと"),
+        Case("仕事中に電話した。", "中", "中", "ちゅう", null, "chuu"),
+        Case("一日中雨だった。", "一日", "一日", "いちにち", "いちにち"),
+        Case("一日中雨だった。", "中", "中", "じゅう", null, "chuu"),
+        Case("一日中走った。", "中", "中", "じゅう", null, "chuu"),
+        Case("一年中暑い。", "中", "中", "じゅう", null, "chuu"),
+        // Words that end in 中 but aren't a noun and ～中 stay words.
+        Case("途中で止まった。", "途中", "途中", "とちゅう", "とちゅう"),
+        Case("背中が痛い。", "背中", "背中", "せなか", "せなか"),
         Case("毎日、聞いてる。", "毎日", "毎日", "まいにち", "まいにち"),
         Case("「です、ます」は大事。", "ます", "ます", "ます", null, "masu"),
         Case("ご、ごめん。", "ご", "ご", "ご", null),
