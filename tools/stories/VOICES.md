@@ -32,6 +32,7 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | タクミ | 純 Jun 02 | Community | `4736d29b6bb346049ace3d8bd0b7faeb` | Junichi Sakaki (`7277d294f91f4e0787375ff714931818`) |
 | ハナ | 結衣 Yui | Fish official | `88b4365cf39d46e980f07cce0dab0478` | Fish Official |
 | お父さん (Sora's father) | 健太 Kenta | Fish official | `7873f381e4c34277a6d64cf861fe809e` | Fish Official |
+| おばあさん (Sora's grandmother) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -41,6 +42,10 @@ Why the community voices stay:
 - タクミ (Sora's First Term): no official voice fits as well. 涼太 Ryota is
   within 10% of 山本's pitch, and they share class scenes, so the two would
   blur; 陽翔 Haruto is brisk, not easy-going like タクミ.
+- おばあさん (Summer in Hokkaido): Fish has no official elderly woman's voice
+  in Japanese. The oldest official women are 陽子 Yoko (an early-fifties news
+  presenter) and きょうこ Kyoko (佐藤's voice); neither sounds like a
+  grandmother. This one is a warm, gentle elderly woman.
 
 No story sets its own `narrator` yet. The kana clips in
 `app/src/main/assets/audio` are in the narrator's voice, so they come under
