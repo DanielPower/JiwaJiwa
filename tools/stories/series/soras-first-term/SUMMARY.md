@@ -56,7 +56,7 @@ Over tea, Mei helps Sora with English and asks about kanji; she likes what his n
 
 Yamamoto-sensei sets English homework for tonight; only Mei asks a question, and at home Yuki is no help either.
 
-- 47 words; 3 new of 3 allowed.
+- 48 words; 3 new of 3 allowed.
 - New: 宿題 (しゅくだい, N5), 質問 (しつもん, N5), どうして (N5).
 
 ## Known at the end
