@@ -27,7 +27,7 @@
     [["母|「アレックス、その『チケット』は？」", "\"Alex, what's that 'ticket'?\""]],
     [["アレックス|「…秘密。」", "\"…It's a secret.\""]],
     [["母|「何のチケット？」", "\"A ticket for what?\""], ["アレックス|「秘密！」", "\"Secret!\""]],
-    [["母は、ちょっと笑った。", "Mom just smiled."]],
+    [["母は、ちょっと笑った。", "Mom just smiled."], ["母|「…東京でしょう。」", "\"…Tokyo, I'd guess.\""]],
     [["夜、またメッセージが来た。", "That night, more messages came."]],
     [["ユキ|「アレックス、東京も、寒くなったよ。」", "\"Alex, it's got cold in Tokyo too.\""]],
     [["アレックス|「カナダのほうが、寒い！」", "\"Canada's colder!\""]],
