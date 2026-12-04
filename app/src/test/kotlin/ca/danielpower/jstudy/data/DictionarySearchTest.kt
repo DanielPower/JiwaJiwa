@@ -59,8 +59,8 @@ class DictionarySearchTest {
 
     @Test
     fun `a single letter finds English meanings only where it stands alone`() {
-        // あい and ありがとう are kana matches for "a"; りんご's "apple" merely contains it.
-        assertEquals(mapOf(2L to 5, 4L to 1, 9L to 1), search("a"))
+        // あい and ありがとう start with "a", おかあさん and おばあさん contain it; りんご's "apple" merely contains it.
+        assertEquals(mapOf(2L to 5, 4L to 1, 9L to 1, 12L to 2, 16L to 2), search("a"))
         assertEquals(mapOf(1L to 3, 6L to 5), search("K"))
     }
 
