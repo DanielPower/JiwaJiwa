@@ -96,6 +96,21 @@ class KanaPreviewTest {
     }
 
     @Test
+    fun `a fresh learner opening Arrival 2 still gets the kana listed ahead for it, ア first`() {
+        // Arrival 1 (日本だ。ついに、日本だ！) finished, nothing practised; Narita's text has no katakana, but kana.json lists ア レ ク ス for it.
+        val narita = listOf(listOf(word("来" to "き"), word("た" to null, kind = WordKind.GRAMMAR), period))
+        val alex = word("アレックス" to null, kind = WordKind.NAME)
+        val picked = KanaPreview.pick(
+            narita,
+            state().unread,
+            own = listOf("ア", "レ", "ク", "ス"),
+            seen = KanaPreview.kanaIn(chapter).toSet(),
+        ) { kana -> alex.takeIf { kana in "アレックス" } }
+        assertEquals("ア", picked.first().kana)
+        assertEquals(listOf("ア", "レ", "ク", "ス"), picked.map { it.kana })
+    }
+
+    @Test
     fun `a re-read of a finished chapter has no preview`() {
         assertEquals(emptyList(), KanaPreview.pick(chapter, state().unread, own = listOf("に", "ほ"), reread = true))
     }
