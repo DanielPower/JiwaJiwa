@@ -530,7 +530,8 @@ private fun PathRow(
         ) {
             Text(entry.series.title, style = MaterialTheme.typography.titleLarge)
             if (branch != null) {
-                Text(branch, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // Two lines, so large text or a narrow phone doesn't cut off "not read yet".
+                Text(branch, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             val shownChapter = next ?: entry.chapters.first()
             FirstLine(shownChapter, romaji[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium)
