@@ -920,5 +920,15 @@
     "more": [
       "～くらい can also mean \"so much that\": 足が痛いくらい, so much that my legs hurt."
     ]
+  },
+  {
+    "id": "chuu", "title": "～中", "title_en": "During, all through", "points": ["chuu"],
+    "summary": "中 after a noun says you're in the middle of it, or all through it: 仕事中, at work; 一日中, all day.",
+    "parts": [
+      ["今日は、一日中、雨だ。", "Today it's raining all day."],
+      "After a stretch of time, 中 is read juu: all through it. 一日中 is all day long.",
+      ["お父さんは、まだ仕事中でしょ。", "Your dad's still at work."],
+      "After something you're doing, it's read chuu: in the middle of it. After の it's the word なか, inside: 雨の中, in the rain."
+    ]
   }
 ]

@@ -26,6 +26,27 @@ internal object Tokens {
         return listOf(verb.copy(reading = reading), Morpheme("方", "名詞", "接尾", "特殊", "*", "*", "方", "カタ"))
     }
 
+    /** Nouns ending in 中 read ちゅう or じゅう that aren't a noun and ～中, though they look it. */
+    private val NOT_DURING = setOf("真っ最中", "世界中央")
+
+    /**
+     * [t], a noun such as 仕事中 or 一日中, as the noun and ～中 ("during", "all through"), when
+     * what comes before 中 is a word of two characters or more: 途中, 夢中 and 集中 are words of their own.
+     */
+    private fun during(t: Morpheme): List<Morpheme>? {
+        val head = t.surface.dropLast(1)
+        val said = Kana.toHiragana(t.readingOrSurface)
+        val end = when {
+            said.endsWith("ちゅう") -> "ちゅう"
+            said.endsWith("じゅう") -> "じゅう"
+            else -> return null
+        }
+        if (head.length < 2 || t.surface in NOT_DURING) return null
+        val tokens = Reader.tokenizer.tokenize(head).map { it.morpheme() }
+        if (tokens.any { it.pos != "名詞" }) return null
+        return tokens + Morpheme("中", "名詞", "接尾", "副詞可能", "*", "*", "中", end)
+    }
+
     fun repair(tokens: List<Morpheme>): List<Morpheme> {
         val out = ArrayList<Morpheme>(tokens.size + 2)
         var i = 0
@@ -78,6 +99,8 @@ internal object Tokens {
             Morpheme("あの", "連体詞", "*", "*", "*", "*", "あの", "あの")
         // 半 after a counter (一時間半, 五時半) is the word "half", which the tokenizer sometimes files as a suffix.
         t.surface == "半" && t.pos == "名詞" && t.pos2 == "接尾" && prev?.isCounter == true -> t.copy(pos2 = "一般", pos3 = "*")
+        // 中 after a counted stretch of time (一日中, 一年中) is じゅう, "all through it", not ちゅう.
+        t.isDuring && t.readingOrSurface == "ちゅう" && prev?.isCounter == true && before?.isNumber == true -> t.copy(reading = "じゅう")
         // ます quoted with です (「です、ます」) is the ending, not 鱒, a trout.
         t.surface == "ます" && t.pos == "名詞" && prev?.pos == "記号" && before?.base == "です" ->
             Morpheme("ます", "助動詞", "*", "*", "基本形", "特殊・マス", "ます", "ます")
@@ -128,6 +151,9 @@ internal object Tokens {
             // "how to": the verb is the word to learn, and 方 the grammar, as in 行き方, which it reads that way already.
             t.pos == "名詞" && t.surface.length > 1 && t.surface.endsWith("方") && t.surface !in NOT_HOW_TO &&
                 Kana.toHiragana(t.readingOrSurface).endsWith("かた") -> howTo(t)?.let { it to 1 }
+            // 仕事中, 電話中 and 一日中, which the tokenizer knows as nouns of their own, are the noun and ～中,
+            // as 練習中 reads already: the noun is the word to learn, and 中 the grammar.
+            t.pos == "名詞" && t.pos2 != "接尾" && t.surface.length > 2 && t.surface.endsWith("中") -> during(t)?.let { it to 1 }
             // 五時半 is 五時 and 半, "half past five", not 時半, a word of its own the tokenizer knows.
             t.surface == "時半" && t.isCounter ->
                 listOf(

@@ -139,6 +139,8 @@ internal class Morpheme(
     val isCounter get() = pos == "名詞" && pos2 == "接尾" && pos3 == "助数詞"
     /** ごろ (or 頃) after a time: 七時ごろ, "around seven". */
     val isAround get() = pos == "名詞" && pos2 == "接尾" && (base == "ごろ" || base == "頃") && readingOrSurface == "ごろ"
+    /** ～中 after a noun: 練習中 (ちゅう), "during practice", or 一日中 (じゅう), "all day". */
+    val isDuring get() = pos == "名詞" && pos2 == "接尾" && base == "中" && (readingOrSurface == "ちゅう" || readingOrSurface == "じゅう")
 
     fun copy(
         surface: String = this.surface,

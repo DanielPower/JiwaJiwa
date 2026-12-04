@@ -184,7 +184,7 @@ class Reader(private val lexicon: Lexicon) {
                     i++
                 }
                 t.pos == "助詞" || t.pos == "助動詞" || (t.pos == "動詞" && t.pos2 == "非自立") ||
-                    (t.pos == "名詞" && t.pos2 == "非自立") || t.pos == "フィラー" || t.isAround -> {
+                    (t.pos == "名詞" && t.pos2 == "非自立") || t.pos == "フィラー" || t.isAround || t.isDuring -> {
                     out += plain(listOf(t), WordKind.GRAMMAR, null)
                     i++
                 }
@@ -498,8 +498,8 @@ class Reader(private val lexicon: Lexicon) {
         while (end < tokens.size && end - start < MAX_COMPOUND &&
             (tokens[end].pos == "名詞" || (end == start && tokens[end].pos == "接頭詞")) &&
             tokens[end].pos2 != "数" && tokens[end].pos2 != "非自立" &&
-            // ごろ is grammar after a time, and 半 after an hour is half past (五時半).
-            !tokens[end].isAround && !(tokens[end].surface == "半" && tokens.getOrNull(end - 1)?.isCounter == true)
+            // ～中 and ごろ are grammar after a noun (仕事中, not the entry 仕事中), and 半 after an hour is half past (五時半).
+            !tokens[end].isDuring && !tokens[end].isAround && !(tokens[end].surface == "半" && tokens.getOrNull(end - 1)?.isCounter == true)
         ) {
             end++
         }
