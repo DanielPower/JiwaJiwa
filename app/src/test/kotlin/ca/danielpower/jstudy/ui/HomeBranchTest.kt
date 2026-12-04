@@ -14,13 +14,17 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class HomeBranchTest {
-    private fun series(id: String, number: Int, read: Int = 0, open: Boolean = true, side: Boolean = false): SeriesEntry {
+    /** A two-chapter story: its first [read] chapters read, those in [locked] locked, and its first [atLevel] at your level. */
+    private fun series(
+        id: String, number: Int, read: Int = 0, locked: Set<Int> = emptySet(), side: Boolean = false,
+        prologue: Boolean = false, atLevel: Int = 0,
+    ): SeriesEntry {
         val stories = (1..2).map { PathStory("$id/$it", "$id $it", "", emptyList()) }
-        val path = PathSeries(id, id, "", emptyList(), stories.mapIndexed { n, s -> Chapter(s, n + 1, null, emptyList()) }, side = side)
+        val path = PathSeries(id, id, "", emptyList(), stories.mapIndexed { n, s -> Chapter(s, n + 1, null, emptyList()) }, side = side, prologue = prologue)
         return SeriesEntry(path, path.chapters.mapIndexed { n, c ->
             ChapterEntry(
                 path, c, SavedStory(number * 10L + n, c.story.id, c.story.title, "", readAt = if (n < read) 1L else null),
-                StepGap(emptyList(), if (open) emptyList() else listOf("te"), 0), null,
+                StepGap(emptyList(), if (n + 1 in locked) listOf("te") else emptyList(), 0), null, atLevel = n < atLevel,
             )
         })
     }
@@ -30,16 +34,27 @@ class HomeBranchTest {
     @Test
     fun `Home can name unstarted open branches off a chapter you've read, the newest first`() {
         val path = listOf(
-            series("old", 1), series("new", 2), series("ahead", 3), series("locked", 4, open = false),
+            series("old", 1), series("new", 2), series("ahead", 3), series("locked", 4, locked = setOf(1, 2)),
             series("started", 5, read = 1), series("opened", 6), series("side", 7, side = true), series("main", 8),
+            series("warm-ups", 9, prologue = true), series("level", 10, atLevel = 2),
         )
         val points = mapOf(
             "old" to point(1), "new" to point(5), "ahead" to point(9, read = false), "locked" to point(6),
-            "started" to point(7), "opened" to point(8), "side" to point(4),
+            "started" to point(7), "opened" to point(8), "side" to point(4), "warm-ups" to point(3), "level" to point(2),
         )
         // "opened" was left part way, so it's started.
         val place = ReaderPlace(60, 0, 2, null)
         assertEquals(listOf("new", "old"), openBranches(path, points, place).map { it.series.id })
+    }
+
+    @Test
+    fun `a new story is never started part way in`() {
+        // Chapter 2 is open, but chapter 1 isn't yet: it gets its day once chapter 1 opens.
+        val waiting = series("waiting", 1, locked = setOf(1))
+        assertEquals(emptyList<String>(), openBranches(listOf(waiting), mapOf("waiting" to point(1)), null).map { it.series.id })
+        // A first chapter already at your level is passed over, as everywhere on the path.
+        val past = series("past", 2, atLevel = 1)
+        assertEquals(listOf("past"), openBranches(listOf(past), mapOf("past" to point(1)), null).map { it.series.id })
     }
 
     @Test

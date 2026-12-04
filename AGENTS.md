@@ -309,7 +309,8 @@ Other features (all shipped):
   wait past the review limit ("200 today · 512 more after that").
   A story that has branched off your path (core `BranchMention`, #493)
   is named once there, "or New story: Sora's First Term": a branch off a
-  chapter you've read, with a chapter open and none started. Only a
+  chapter you've read (so never one off a chapter folded at your level),
+  with its first chapter open and none started. Only a
   reading card names it (not "Nothing new", reviews, done or kana
   practice), in place of "or review N due", for the rest of that study
   day or until it's started. With several open, only the newest (Read's

@@ -53,6 +53,14 @@ class HomeTest {
     }
 
     @Test
+    fun `a branch not yet named waits however long for a card that can name it`() {
+        // Days when kana or reviews lead record nothing, so it's still new when a reading card comes back.
+        val earlier = BranchMention.of(listOf("sora"), "share", 8, null)
+        assertEquals("job", BranchMention.of(listOf("job", "sora"), "share", 12, earlier.record).shown)
+        assertEquals("sora", BranchMention.of(listOf("sora"), "share", 12, null).shown)
+    }
+
+    @Test
     fun `the story on the card isn't named under it`() {
         assertNull(BranchMention.of(listOf("sora"), card = "sora", today = 10, record = null).shown)
         assertEquals("job", BranchMention.of(listOf("sora", "job"), "sora", 10, null).shown)

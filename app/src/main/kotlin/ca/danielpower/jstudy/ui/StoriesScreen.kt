@@ -215,12 +215,16 @@ internal fun branchOrder(stories: List<SeriesEntry>, points: Map<String, BranchP
 }
 
 /**
- * The branches off your path you could start, for Home to name one ([BranchMention]): unstarted, with a
- * chapter open, and branching off a chapter you've read, the newest first as Read orders them.
+ * The branches off your path you could start, for Home to name one ([BranchMention]): unstarted, with their
+ * first chapter open (past those at your level), so a "new story" never starts part way in, and branching
+ * off a chapter you've read, the newest first as Read orders them.
  */
 internal fun openBranches(path: List<SeriesEntry>, points: Map<String, BranchPoint>, place: ReaderPlace?): List<SeriesEntry> =
     branchOrder(
-        path.filter { !it.series.side && !it.series.prologue && !it.atLevel && it.next != null && it.readCount == 0 && !holds(it, place) && points[it.series.id]?.read == true },
+        path.filter { e ->
+            val first = e.chapters.firstOrNull { !it.atLevel }
+            !e.series.side && !e.series.prologue && first?.ready == true && e.readCount == 0 && !holds(e, place) && points[e.series.id]?.read == true
+        },
         points,
         place,
     )
