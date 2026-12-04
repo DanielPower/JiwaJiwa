@@ -85,7 +85,7 @@ Haru turns twenty-three on a work day and tells no one. That night Sota and the 
 
 A month on, Haru knows the way to work and the way to the supermarket. On payday she keeps her promise to Sota and buys his birthday cake, and when she gets home, her door opens on the first try.
 
-- 193 words; 0 new of 5 allowed.
+- 201 words; 0 new of 6 allowed.
 
 ## Known at the end
 

@@ -3,11 +3,11 @@
   "plot": "A month on, Haru knows the way to work and the way to the supermarket. On payday she keeps her promise to Sota and buys his birthday cake, and when she gets home, her door opens on the first try.",
   "readings": {"米": "こめ", "開く": "あく", "角": "かど"},
   "paragraphs": [
-    [["このアパートに引っ越して、少し慣れた。", "I've gotten a little used to this building since I moved in."]],
+    [["このアパートに引っ越して、もう慣れた。", "I've settled into this building now."]],
     [["朝は、アパートの前の道を、まっすぐ。", "In the morning, it's straight down the road in front of the building."], ["角を曲がって、橋の上を歩く。", "Around the corner, then over the bridge."], ["ソウタの近道だ。", "Sota's shortcut."], ["もう、迷わない。", "I don't get lost anymore."]],
     [["今日は、日曜日。", "Today is Sunday."], ["朝から、晴れている。", "It's been sunny since morning."]],
     [["ラジオを聞きながら、布団を窓に干した。", "I hung my futon out of the window while I listened to the radio."], ["大家さんの布団も、もう外にある。", "The landlady's was already out too."]],
-    [["今日は、給料が出た。", "Payday came today."], ["前は、給料がなかった。", "Before, there wasn't any."], ["でも、今日は、ある。", "But today there is."]],
+    [["昨日、給料が出た。", "I got paid yesterday."], ["前は、給料がなかった。", "Before, there wasn't any."], ["でも、今は、ある。", "But now there is."]],
     [["今日は、ソウタの誕生日でもある。", "Today is Sota's birthday, too."], ["ケーキは、私が買う。", "I'm buying the cake."]],
     [["スーパーで、買い物をした。", "I went shopping at the supermarket."]],
     [["米と、塩と、砂糖。", "Rice, salt and sugar."], ["卵も、少し。", "Some eggs, too."], ["安いのは、もうわかる。", "I know which ones are cheap now."]],
@@ -17,8 +17,8 @@
     [["ハルの母|「ケーキの作り方、教えようか？」", "\"Want me to teach you how to make a cake?\""], ["ハル|「大丈夫。もう、買った。」", "\"It's okay. I already bought one.\""]],
     [["ハルの母|「簡単なのよ。」", "\"It's easy, you know.\""], ["ハル|「来月、教えて。」", "\"Teach me next month.\""], ["電話を切った。", "I hung up."]],
     [["ケーキと米は、重い。", "The cake and the rice were heavy."], ["階段を、ゆっくり歩いた。", "I took the stairs slowly."]],
-    [["鍵を出して、ドアを引いた。", "I took out my key and pulled the door."], ["ドアは、すぐ開いた。", "It opened right away."]],
-    {"note": "On moving day, Haru's door wouldn't open. 開く is \"to open\": the door opens."},
+    [["鍵を出して、ドアを引いた。", "I took out my key and pulled the door."], ["もう、強く引かなくてもいい。", "I don't need to pull hard anymore."], ["ドアは、すぐ開いた。", "It opened right away."]],
+    {"note": "On moving day, Haru's door only opened when she pulled hard (強く引いた). 開く is \"to open\": the door opens."},
     [["ケーキは、冷蔵庫に入れた。", "I put the cake in the fridge."], ["米を洗って、炊飯器の大きい所を押した。", "I washed the rice and pressed the big spot on the rice cooker."]],
     [["夜、布団を中に入れて、ベッドに置いた。", "In the evening, I brought the futon in and put it on the bed."], ["テーブルと椅子を、ベッドの前に置いた。", "I set the table and chair in front of the bed."]],
     [["玄関から、声がした。", "Voices came from the entrance."], ["ソウタと、大家さんだ。", "Sota and the landlady."]],
@@ -31,7 +31,7 @@
     [["ソウタ|「ハル、トイレ、どこ？」", "\"Haru, where's the bathroom?\""], ["ハル|「前と、同じ所。」", "\"Same place as before.\""], ["大家さんが、笑った。", "The landlady laughed."]],
     [["二人が帰ってから、炊飯器を洗った。", "After the two of them went home, I washed the rice cooker."]],
     [["ソウタの傘が、また玄関にある。", "Sota's umbrella was in my entrance again."], ["今日は、雨じゃないのに。", "And it didn't even rain today."]],
-    [["鍵を見た。", "I looked at my key."], ["私の鍵。", "My key."], ["私のドア。", "My door."], ["私の部屋。", "My room."]],
+    [["寝る前に、鍵を、もう一回見た。", "Before bed, I looked at my key again."], ["私の鍵。", "My key."], ["私のドア。", "My door."], ["私の部屋。", "My room."]],
     [["私は、ここに住んでいる。", "I live here."]],
     [["ここは、私の家だ。", "This is my home."]]
   ]
