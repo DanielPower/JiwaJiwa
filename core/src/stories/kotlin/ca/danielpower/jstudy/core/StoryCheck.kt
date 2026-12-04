@@ -223,6 +223,9 @@ class StoryCheck(private val tools: StoryTools) {
         // along the path; this also checks the path's order and each setup, from where its path starts.
         for ((setup, problems) in pathOrderProblems()) for (p in problems) problem(p.page, "read in path order ($setup): ${p.text}")
 
+        // A lesson opens just before the chapter that teaches it, so its lines are words met by then (#284).
+        problems += lessonWordProblems()
+
         // Every chapter is reached from knowing nothing, without the prologue, which only Neither learners see.
         val path = tools.pathChapters
         val all = path.map { tools.needs.getValue(it.second.story.id) }
@@ -295,6 +298,58 @@ class StoryCheck(private val tools: StoryTools) {
                 grammar += n.grammar + n.teaches
             }
             setup to problems
+        }
+    }
+
+    /**
+     * Words in a lesson's lines, forms table and notes (folded under More too) that
+     * a reader hasn't met when it opens: the lesson shows before the first
+     * chapter on the path that teaches it, so they know the words of the
+     * chapters before that one, read in path order from knowing nothing as
+     * [pathOrderProblems] reads them, and that chapter's own. A level only
+     * adds words. A forms cell or a run of Japanese in a note listed in the
+     * topic's `unmet`, with its `unmet_why`, may use new words: it's shown
+     * for its form (一本, a sound change; 行った, an irregular past), in
+     * plain ink. Example lines are always held to it.
+     */
+    private fun lessonWordProblems(): List<Problem> {
+        val order = pathOrder()
+        val place = order.withIndex().associate { (i, sc) -> sc.second.story.id to i }
+        val opens = catalog.grammar.mapNotNull { t ->
+            catalog.teaching(t.id).minByOrNull { place[it.second.story.id] ?: Int.MAX_VALUE }?.second?.story?.id?.takeIf { it in place }?.let { it to t }
+        }.groupBy({ it.first }, { it.second })
+        // Where each word is first met, to say where to borrow a word from.
+        val first = HashMap<Long, String>()
+        for ((_, c) in order) for (w in tools.needs.getValue(c.story.id).words) w.wordId?.let { first.putIfAbsent(it, c.story.id) }
+        val unmet = StorySource.unmet(tools.root)
+        val known = HashSet<Long>()
+        return buildList {
+            for ((_, c) in order) {
+                val id = c.story.id
+                known += tools.needs.getValue(id).words.mapNotNull { it.wordId }
+                for (t in opens[id].orEmpty()) {
+                    val page = t.page.id
+                    val blocks = Lessons.blocks(t)
+                    val forms = blocks.filterIsInstance<LessonBlock.Forms>().flatMap { b -> b.rows.flatMap { listOf(it.first, it.second) } }
+                    val notes = blocks.filterIsInstance<LessonBlock.Note>().flatMap { it.pieces }.filterIsInstance<LessonPiece.Japanese>()
+                    val runs = tools.runs.getValue(Lessons.runsId(t))
+                    // What may be exempt: forms cells and note runs, shown in plain ink. Example lines never are.
+                    val exemptible = forms.map { Triple(it.text, "", runs[it.run]) } + notes.map { Triple(it.text, " in a note", runs[it.run]) }
+                    val shown = tools.text.getValue(page).map { p -> Triple(p.joinToString("") { it.surface }, "", p) } + exemptible
+                    val allowed = unmet[page]?.cells.orEmpty().toSet()
+                    if (allowed.isNotEmpty() && unmet[page]?.why.isNullOrBlank()) add(Problem(page, "unmet: say why in \"unmet_why\""))
+                    val used = HashSet<String>()
+                    for ((i, shownRun) in shown.withIndex()) {
+                        val (text, where, words) = shownRun
+                        val new = StoryPath.words(listOf(words)).filter { it.wordId != null && it.wordId !in known }
+                        if (new.isEmpty()) continue
+                        if (i >= shown.size - exemptible.size && text in allowed) used += text
+                        else add(Problem(page, "$text$where uses " + new.joinToString { w -> w.lemma + (first[w.wordId]?.let { " (first in $it)" } ?: " (in no chapter)") } +
+                            ", not met before $id, which it opens before: use words a reader has by then"))
+                    }
+                    for (text in allowed - used) add(Problem(page, "unmet: $text isn't a forms cell or note run with words a reader hasn't met; take it out"))
+                }
+            }
         }
     }
 

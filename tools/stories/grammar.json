@@ -1,6 +1,8 @@
 [
   {
     "id": "ta", "title": "～た", "title_en": "Past", "points": ["ta"],
+    "unmet": ["食べる", "食べた", "する", "した", "すく", "すいた", "買う", "買った", "飲む", "飲んだ", "いる", "待った", "わかった", "呼んだ", "書いた", "話した", "行く", "行った", "いい", "よかった"],
+    "unmet_why": "Class examples and irregular pasts (した, 行った, よかった) every learner needs, shown before the stories bring them in.",
     "summary": "た on the end of a verb puts it in the past: 来る, come; 来た, came. It's the plain form friends use with each other, not a rude one.",
     "parts": [
       ["ついに来た！", "I'm finally here!"],
@@ -15,15 +17,17 @@
     },
     "more": [
       "Verbs like 食べる just swap る for た: 食べた. 来る and する (do) change their own way: 来た, した.",
-      ["お腹すいた。", "I'm hungry. (My stomach has emptied.)"],
       "Other verbs change their last sound before た: すく, すいた; 買う, 買った; 飲む, 飲んだ.",
       "The polite past is ～ました: 来ました.",
       "A verb's last sound decides between た and だ. いる, 食べる and most verbs ending -iru or -eru are \"る verbs\": they drop る (食べた). For the rest, う, つ and る become ～った (買った, 待った, わかった); む, ぶ and ぬ become ～んだ (飲んだ, 呼んだ); く becomes ～いた (書いた), ぐ becomes ～いだ; す becomes ～した (話した). 行く is the odd one: 行った. する is した, and 来る is 来た, with 来 read き.",
-      "An i-adjective changes too: うまい, うまかった; 高い, 高かった. いい becomes よかった."
+      "An i-adjective changes too: 大きい, 大きかった. いい becomes よかった.",
+      ["空港、大きかった！", "The airport was huge!"]
     ]
   },
   {
     "id": "da", "title": "だ / です", "title_en": "Is", "points": ["desu", "na"],
+    "unmet": ["きれいな部屋", "きれい", "きれいだ", "高い", "多い", "高い。", "高いよ", "高いだ"],
+    "unmet_why": "Class examples: how a na-adjective and an i-adjective take だ, shown before the stories bring them in.",
     "summary": "だ ends a sentence that says what something is: 日本だ, it's Japan. (だ is た with two small marks, which turn t into d.) Friends say だ or drop it; strangers and staff say です.",
     "parts": [
       ["日本だ。", "It's Japan."],
@@ -32,11 +36,10 @@
       "です means the same thing, politely. You'll hear it from staff and strangers."
     ],
     "more": [
-      ["きれいな部屋だ！", "It's a beautiful room!"],
-      "Before a noun, だ becomes な. Words like きれい that work this way are called na-adjectives.",
+      "Before a noun, だ becomes な: きれいな部屋, a beautiful room. Words like きれい that work this way are called na-adjectives.",
       "きれい ends in い but works like a noun: きれいだ, きれいな部屋.",
       "だ never follows an i-adjective (高い, 多い): say 高い。 or 高いよ, not 高いだ.",
-      "Past: 朝までゲームだった, I was gaming till morning."
+      "Past: 空港だった, it was the airport."
     ]
   },
   {
@@ -48,7 +51,7 @@
       ["空港が大きい！", "The airport is big!"]
     ],
     "more": [
-      "が is also for what you've just noticed (雨が降ってる！), and for what you like, understand or have (ラーメンが好き)."
+      "が is also for what you've just noticed (人が来た！), and for what you like, understand or have."
     ]
   },
   {
@@ -61,16 +64,18 @@
     ],
     "more": [
       "は and が often share a sentence: は is what you're talking about, が what's true of it.",
-      "が picks out the one thing a sentence is about, and a question word takes が, never は: 誰が来た？",
-      "は also sets one thing against others: コーヒーは飲まない, coffee I don't drink."
+      "が picks out the one thing a sentence is about, and a question word (who, what) takes が, never は.",
+      "は also sets one thing against others: ビルは高い, the buildings, at least, are tall."
     ]
   },
   {
     "id": "nai", "title": "～ない", "title_en": "Not", "points": ["nai"],
+    "unmet": ["いる", "食べる", "食べない", "買う", "買わない", "する", "しない", "ある", "ない", "いい", "よくない", "帰る", "帰らない", "知る", "知らない", "入る", "入らない"],
+    "unmet_why": "Class examples and irregular negatives (しない, よくない, ある's ない) every learner needs, shown before the stories bring them in.",
     "summary": "～ない on a verb says you don't do it: わかる, understand; わからない, don't understand. It's the plain form friends use.",
     "parts": [
       ["わからない。", "I don't know."],
-      "わかる changes its last sound, る to ら, before ない.",
+      "わかる changes its last sound, る to ら, before ～ない.",
       ["人は多くない。", "It's not crowded."],
       "An i-adjective changes too: 多い, 多くない."
     ],
@@ -84,11 +89,11 @@
     "more": [
       "いる, 食べる and most verbs ending -iru or -eru are \"る verbs\": drop る, 食べない. The rest move their last sound to the \"a\" row, as わかる does: わからない. A verb ending in う takes わ, not あ: 買う, 買わない.",
       "する and 来る change their own way: しない, and 来ない, said with こ, not く.",
-      ["いない。", "Nobody's here."],
       "ある has no ない form of its own: its negative is just ない.",
+      ["人が来ない。", "Nobody's coming."],
       "An i-adjective swaps its い for ～くない: 多い, 多くない; 高い, 高くない. いい becomes よくない.",
       "A few look like る verbs but aren't: 帰る, 帰らない; 知る, 知らない; 入る, 入らない.",
-      "～ない changes like an i-adjective: 食べなかった, didn't eat; 多くなかった, wasn't many."
+      "～ない changes like an i-adjective: わからなかった, didn't understand; 多くなかった, wasn't many."
     ]
   },
   {
@@ -113,23 +118,25 @@
     "parts": [
       ["アレックスの部屋。", "Alex's room."],
       "The first noun owns or describes the second.",
-      ["ここのラーメン。", "The ramen here."],
+      ["ここのコンビニ。", "The konbini here."],
       "ここ works like a noun in Japanese, \"this place\", so it takes の too."
     ]
   },
   {
     "id": "tai", "title": "～たい", "title_en": "Want to", "points": ["tai"],
+    "unmet": ["いる", "帰る"],
+    "unmet_why": "Class examples of る verbs and one that isn't, shown before the stories bring them in.",
     "summary": "～たい on a verb's stem says you want to do it: 食べる, 食べたい, want to eat.",
     "parts": [
       ["ラーメン、食べたい？", "Want some ramen?"],
-      "A verb's stem: a る verb drops る (食べる, 食べ); others move their last sound to the i row (買う, 買い). 食べ + ～たい = 食べたい.",
+      "A verb's stem: a る verb drops る (食べる, 食べ); others move their last sound to the i row. 食べ + ～たい = 食べたい.",
       "It changes like an adjective: 食べたくない is \"don't want to eat\"."
     ],
     "forms": {
       "head": ["Verb", "Want to"],
       "rows": [
         ["食べる", "食べたい", "eat"],
-        ["買う", "買いたい", "buy"]
+        ["わかる", "わかりたい", "understand"]
       ]
     },
     "more": [
@@ -152,11 +159,13 @@
       ["これも！", "This one too!"]
     ],
     "more": [
-      "After a question word, with a negative, も means \"no…\": 何も言わない, says nothing; 誰もいない, nobody's there."
+      "After a question word, with a negative, も means \"no…\": nothing, nobody, nowhere."
     ]
   },
   {
     "id": "masu", "title": "です / ます / か", "title_en": "Polite speech and questions", "points": ["masu", "ka"],
+    "unmet": ["お願いします", "お願いする"],
+    "unmet_why": "A set phrase, お願いします, taken apart.",
     "summary": "Staff, strangers and bosses speak politely: verbs end in ます, and \"is\" is です. か on the end makes it a question: やりますか, will you?",
     "parts": [
       ["バイト、やりますか？", "Would you like the job?"],
@@ -175,7 +184,7 @@
     "more": [
       "You'll hear polite speech long before you need to say it. か on a plain sentence can sound blunt, so it mostly goes with です and ます.",
       "Friends would say the plain form instead. Using ます with friends sounds distant; leaving it off with strangers sounds rude.",
-      "です in the past: 好きでした, I liked it.",
+      "です in the past is ～でした: バイトでした, I was at work.",
       "お願いします, please, is お願いする with ます."
     ]
   },
@@ -189,6 +198,8 @@
   },
   {
     "id": "to", "title": "と", "title_en": "And, with", "points": ["to"],
+    "unmet": ["一緒に", "ユキと一緒に"],
+    "unmet_why": "A set phrase, ～と一緒に, shown before the stories bring it in.",
     "summary": "と joins nouns, \"A and B\", or marks who you do something with: 店長と, with the manager.",
     "parts": [
       ["ユキと、コーヒーを飲んだ。", "I had coffee with Yuki."],
@@ -200,6 +211,8 @@
   },
   {
     "id": "te-kudasai", "title": "～て / ～てください", "title_en": "Please do; and", "points": ["te-kudasai", "te"],
+    "unmet": ["いる", "行く", "行って", "する", "して"],
+    "unmet_why": "Class examples and irregular て forms (行って, して), shown before the stories bring them in.",
     "summary": "A verb's て form plus ください politely asks someone to do something: 待ってください, please wait. Friends just use the て form.",
     "parts": [
       ["ちょっと待ってください！", "Just a moment, please!"],
@@ -219,12 +232,14 @@
     "more": [
       "In the middle of a sentence, the て form means \"and then\": one action, then the next.",
       ["ラーメンを食べて、ビールを飲む。", "I eat ramen and drink a beer."],
-      "How the て form is made depends on the verb's last sound. る verbs (いる, 食べる) drop る: 食べて. For the rest, う, つ and る become ～って (買って, 待って, わかって); む, ぶ and ぬ become ～んで (飲んで, 呼んで, 読んで); く becomes ～いて (書いて), ぐ becomes ～いで; す becomes ～して (話して). 行く is the odd one: 行って. する is して, 来る is 来て, with 来 read き.",
-      "Adjectives link the same way. An i-adjective swaps its い for くて: 熱くて、うまい, hot and good. Words like きれい and 静か take で: 静かで、優しい, quiet and gentle."
+      "How the て form is made depends on the verb's last sound. る verbs (いる, 食べる) drop る: 食べて. For the rest, う, つ and る become ～って (買って, 待って, わかって); む, ぶ and ぬ become ～んで (飲んで); く becomes ～いて (すいて), ぐ becomes ～いで; す becomes ～して (出して). 行く is the odd one: 行って. する is して, 来る is 来て, with 来 read き.",
+      "Adjectives link the same way. An i-adjective swaps its い for くて: 熱くて、うまい, hot and good. Words like きれい take で: きれいで、おいしい, pretty and tasty."
     ]
   },
   {
     "id": "ni", "title": "に", "title_en": "To, at", "points": ["ni"],
+    "unmet": ["七時に", "日曜日に", "明日"],
+    "unmet_why": "Examples of time words that take に and one that doesn't, shown before the stories bring them in.",
     "summary": "に marks where something goes, or where it is: 店に来た, came to the shop.",
     "parts": [
       ["マンガの店に来た。", "I came to the manga shop."],
@@ -236,6 +251,8 @@
   },
   {
     "id": "te-iru", "title": "～てる / ～ている", "title_en": "Is doing", "points": ["te-iru"],
+    "unmet": ["知ってる", "知らない", "知ってない"],
+    "unmet_why": "An irregular negative, 知らない, shown before the stories bring it in.",
     "summary": "A verb's て form plus いる says something is going on now. Friends say 降ってる for 降っている.",
     "parts": [
       ["雨、降ってるよ！", "It's raining!"],
@@ -263,7 +280,7 @@
       "Compare に: 公園に行く is going to the park; 公園で食べる is eating there."
     ],
     "more": [
-      "で also marks how something's done (電車で, by train), a cause (雪で, because of the snow), and who's in it (みんなで, all together; 一人で, on your own)."
+      "で also marks how something's done (by train, by hand), a cause (雨で, because of the rain), and who's in it (all together, on your own)."
     ]
   },
   {
@@ -285,8 +302,8 @@
       "A の at the end, said with a rise, is how friends ask when they want to know more. Said flat, it explains, like ～んだ."
     ],
     "more": [
-      ["そうなんだ。", "Oh, I see. (So that's how it is.)"],
-      "After a noun or a na-adjective, な comes first: そうなんだ, 好きなの？",
+      ["マンガなんだ。", "Oh, it's manga. (So that's what's in it.)"],
+      "After a noun or a na-adjective, な comes first: マンガなんだ, 好きなの？",
       "Use it when there's something to explain or react to. On every sentence it sounds pushy, and ～んですか can sound like a challenge: 本当に行くんですか？, are you really going?"
     ]
   },
@@ -386,9 +403,9 @@
     "summary": "A number takes a counter for the kind of thing counted: 一回, once; 一人, one person, or alone; 三つ, three things.",
     "parts": [
       ["もう一回！", "One more time! (Encore!)"],
-      "The counter says what's counted: 一回 is times, 一人 is people, and 一つ is things in general, so つ is the safe choice. The number and its counter go after the thing: ラーメンを三つ, three ramen.",
+      "The counter says what's counted: 一回 is times, 一人 is people, and ～つ is things in general, so it's the safe choice. The number and its counter go after the thing.",
       ["ステージのユキさんは、もう一人じゃない。", "Up on the stage, Yuki isn't alone anymore."],
-      "Some numbers change their sound before a counter, as 一人 and 三本 do, so learn each pair as a word."
+      "Some numbers change their sound before a counter, as 一人 does, so learn each pair as a word."
     ],
     "forms": {
       "head": ["One", "Three"],
@@ -400,9 +417,11 @@
         ["一曲", "三曲", "songs"]
       ]
     },
+    "unmet": ["一つ", "三つ", "三人", "三回", "一本", "三本", "一曲", "三曲"],
+    "unmet_why": "Counting is this lesson's subject: each cell is a number and counter shown for its form, before the stories use them; lessons make no cards.",
     "more": [
-      "二人, two people, changes its sound as 一人 does; from three on, people are counted the regular way.",
-      "三日 is three days, and also the third of the month."
+      "Two people changes its sound as 一人 does; from three on, people are counted the regular way.",
+      "～日, the counter for days, also names a date: three days, or the third of the month."
     ]
   },
   {
@@ -437,7 +456,7 @@
       "～てはいけない is \"if you do, it won't do\": it isn't allowed. Politely it's ～てはいけません."
     ],
     "more": [
-      "Friends shorten ～ては to ～ちゃ and say だめ: 触っちゃだめ, don't touch."
+      "Friends shorten ～ては to ～ちゃ, and say ～ちゃだめ for \"you mustn't\"."
     ]
   },
   {
@@ -445,7 +464,7 @@
     "summary": "A verb's ～ない form plus で asks someone not to do it: 撮らないでください, please don't take pictures. In the middle of a sentence it means \"without\": 食べないで来た, came without eating.",
     "parts": [
       ["ゲームの写真を、撮らないでください。", "Please don't take pictures of the game."],
-      "～ないでください is the negative of ～てください: 撮ってください, please take one; 撮らないでください, please don't. Friends drop ください: 撮らないで！",
+      "～ないでください is the negative of ～てください: 撮ってください, please take one; 撮らないでください, please don't. Friends leave it off: 撮らないで！",
       ["朝、食べないで会社に来ました。", "I came to work without eating this morning."],
       "In the middle of a sentence, ～ないで says how the next thing was done: without doing this one, or instead of it."
     ]
@@ -507,7 +526,7 @@
       "Take the ～ない form and swap ～ない for ～なくちゃ: 撮らない, 撮らなくちゃ. It's short for ～なくてはいけない: \"if I don't, it won't do\".",
       ["動画を送らなきゃいけない。", "We have to send a video."],
       ["新しい曲じゃなくてもいい。", "It doesn't have to be a new song."],
-      "なくてもいい is the other way round: even not doing it is fine. After a noun it's じゃなくてもいい."
+      "～なくてもいい is the other way round: even not doing it is fine. After a noun it's ～じゃなくてもいい."
     ],
     "forms": {
       "head": ["ない form", "Must, needn't"],
@@ -529,7 +548,7 @@
       ["歌が、上手になった。", "Your singing's got good."],
       "An i-adjective swaps い for く before なる. A noun or na-adjective takes に.",
       ["今は、うまく歌える。", "Now I can sing it well."],
-      "The same く form, with no なる after it, tells how something's done: 早く (early, fast), 楽しく (happily), うまく (well)."
+      "The same く form, with no なる after it, tells how something's done: 楽しく (happily), うまく (well)."
     ],
     "forms": {
       "head": ["Word", "Become"],
@@ -540,12 +559,16 @@
         ["静か", "静かになる", "get quiet"]
       ]
     },
+    "unmet": ["よくなる"],
+    "unmet_why": "Shown only for いい's sound change to よく, which the stories bring in later; lessons make no cards.",
     "more": [
       "Loud isn't 大きく but 大きい声で: 大きい声で歌う, sing loud."
     ]
   },
   {
     "id": "mitai", "title": "～みたい / ～そう", "title_en": "Seems, looks", "points": ["you", "sou-looks"],
+    "unmet": ["よさそう"],
+    "unmet_why": "An irregular form, いい to よさそう.",
     "summary": "みたい after a noun or a plain verb says it seems so: 雨みたい, sounds like rain. ～そう on an adjective's stem says how it looks: 怖そう, she looks scary.",
     "parts": [
       ["雨みたい。", "Sounds like rain."],
@@ -556,7 +579,7 @@
     ],
     "more": [
       "Before a noun it's みたいな: 雨みたいな曲, a song like rain. In writing and formal talk it's ～ようだ.",
-      "On a verb, ～そう often means \"about to\": 泣きそう, about to cry; 切れそう, about to snap."
+      "On a verb, ～そう often means \"about to\": 負けそう, about to lose; 終わりそう, about to end."
     ]
   },
   {
@@ -603,7 +626,7 @@
       ["ステージは、一回だけ。", "We only get one go on the stage."]
     ],
     "more": [
-      "それだけ, \"that's all\", ends what you have to say."
+      "After それ, it means \"that's all\", and ends what you have to say."
     ]
   },
   {
@@ -632,7 +655,7 @@
     ],
     "more": [
       "To ask which of two, say どっち: どっちがいい？, which is better? The answer often has のほうが, and sometimes ～より too.",
-      "For \"the most\", put 一番 (number one) before the adjective: 一番好き, like it best; 一番大事, the most important.",
+      "For \"the most\", put 一番 (number one) before the adjective: 一番好き, like it best; 一番大きい, the biggest.",
       "On its own, \"more\" is もっと: もっと練習したい, I want to practise more."
     ]
   },
@@ -641,7 +664,7 @@
     "summary": "とき after a verb, an adjective, or a noun with の says when something happens: 行くとき, when I go; 子供のとき, when I was a kid.",
     "parts": [
       ["描くとき、いつもユキの歌を聞く。", "When I draw, I always listen to Yuki's songs."],
-      "とき (時) is the word for time. What comes before it says which time: a plain verb, an adjective (忙しいとき, when I'm busy), a na-adjective with な (静かなとき), or a noun with の.",
+      "とき is the word for time. What comes before it says which time: a plain verb, an adjective (忙しいとき, when I'm busy), a na-adjective with な (静かなとき), or a noun with の.",
       ["子供のとき、毎日マンガを読んでいた。", "When I was a kid, I read manga every day."],
       "A past verb before とき says it had already happened: 見たとき, when I saw it. A present verb says it hadn't yet, or happens every time.",
       ["ユキのバンドを見たとき、すごいと思った。", "When I saw Yuki's band, I thought it was amazing."]
@@ -657,7 +680,7 @@
       ["毎日、仕事に行く前に、描く。", "Every day, I draw before I go to work."],
       "The verb before 前に is always plain present, even in a story told in the past: 寝る前に読んだ, I read before bed.",
       ["仕事が終わった後で、ラーメンを食べる。", "After work's over, I have ramen."],
-      "後で goes the other way: the verb before it is always past. On its own, 後で means \"later\".",
+      "～た後で goes the other way: the verb before it is always past. On its own, it means \"later\".",
       ["食べてから、行こう。", "Let's eat first, then go."]
     ],
     "more": [
@@ -744,7 +767,7 @@
       ["今は、寝たほうがいいよ。", "Right now, you'd better sleep."],
       "For doing something, the verb before ～ほうがいい is usually past: 行ったほうがいい, you should go. For not doing it, use ～ない: 行かないほうがいい, better not go. It's the ～ほう of のほうが: of the two ways, this one's better.",
       ["夜、ビールを飲みすぎた。", "I drank too much beer at night."],
-      "～すぎる goes on a verb's stem (飲み, 食べ) or an adjective without its い (高い, 高すぎる; 静か, 静かすぎる), and changes like 食べる: ～すぎた, ～すぎない.",
+      "～すぎる goes on a verb's stem (飲みすぎ, 食べすぎ) or an adjective without its い (高い, 高すぎる; 静か, 静かすぎる), and changes like 食べる: ～すぎた, ～すぎない.",
       ["このラーメン、熱すぎる。", "This ramen's too hot."]
     ],
     "more": [

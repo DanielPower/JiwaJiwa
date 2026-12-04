@@ -13,7 +13,7 @@ has no tokenizer of its own: what the check passes is exactly what it shows.
 | Path | What's in it |
 | --- | --- |
 | `stories.json` | Every story's id, in the order the Stories tab lists them: the main stories, each following the one before, then side stories and one-shots. Add a new story here. |
-| `grammar.json` | The grammar topics (lessons), in Grammar-list order: `id`, `title` (the pattern), `title_en`, `points` (from core `Grammar.kt`), a `summary`, `parts` (Japanese lines with their English, `["来た。", "I'm here."]`, and notes in English, plain strings, between them), and optionally `forms` and `more`. See "Writing a grammar lesson". Chapters name topics by `id`. |
+| `grammar.json` | The grammar topics (lessons), in Grammar-list order: `id`, `title` (the pattern), `title_en`, `points` (from core `Grammar.kt`), a `summary`, `parts` (Japanese lines with their English, `["来た。", "I'm here."]`, and notes in English, plain strings, between them), and optionally `forms`, `more` and `unmet`. See "Writing a grammar lesson". Chapters name topics by `id`. |
 | `series/<id>/story.json` | A story's `title`, `blurb`, the stories it follows (`after`: story ids, or a chapter id such as `share-house/yukis-gig` to mean the story up to that chapter), `side` for a side story, `prologue` for the kana warm-ups (see below), an optional `narrator` (a Fish Audio voice id, when its narration shouldn't be in the usual narrator's voice), and `chapters`: its chapters' slugs in reading order. A chapter moved in from a story of its own is listed by its id (`tokyo-mountains/tokyo-mountains`) and its file stays where it was, in a folder that no longer has a `story.json`, so saved progress keeps its id. |
 | `names.json` | What each name in the stories is, in a line, shown when it's tapped: `{"成田": "Narita, Tokyo's main international airport"}`. Places, sounds written as names (ボン), titles after a name (さん) and so on; the cast say what they are by the `about` of the chapter that introduces them, capitalized. The check fails on a name with no line here (numbers in digits need none), and on a line for a name no story has. |
 | `voices.json` | The Fish Audio voices the stories are recorded in: `model`, the usual `narrator`, each of the `cast` by name, and `labels`, a voice for each kind (`woman`, `man`, `child`) for unnamed speakers. A blank id isn't recorded; the phone reads those lines. Someone new to the cast gets an entry here. Changing a voice records all of its lines again. |
@@ -229,6 +229,23 @@ The app adds the rest itself: each line's English under it, and, once the
 lesson has been read, lines from the reader's own chapters that use it.
 A topic about words rather than an ending (counting) gets neither the
 lines nor a link from the reader, so its lesson has to stand on its own.
+
+Every line, forms cell and run of Japanese in a note, under More too, uses only words a reader has
+met when the lesson opens: the words of the chapters before the first
+chapter on the path that teaches it, read in path order from knowing
+nothing, and that chapter's own. A new word in an example line would show in red and pull the
+eye off the grammar. The check names the lesson, the line, the word and the
+chapter it's first in. Forms tables and the Japanese in notes are drawn
+in plain ink, with furigana, since they show forms rather than words to
+learn. So a forms cell or a run of Japanese in a note that shows a form
+the reader needs before the stories bring it in (an irregular such as
+いい, よくなる or 行った, a class example such as 買う, 買わない, a set
+phrase, a counting lesson's number and counter) can be listed in the
+topic's `unmet` (`"unmet": ["よくなる"]`), with a line saying why in
+`unmet_why`, to allow new words in it. Prefer a word the reader has met
+where one teaches the same thing. Example lines are never exempt; the
+check fails an `unmet` entry that isn't a forms cell or note run with new
+words, and an `unmet` with no `unmet_why`.
 
 Japanese written in notes, the summary and forms is read like the
 examples, so it can be tapped: keep it to words a reader can look up, and
