@@ -5,7 +5,7 @@ Usage:
     python3 tools/dictionary/build_dictionary.py            # download (cached), build, write report
     python3 tools/dictionary/build_dictionary.py --check    # rebuild and compare with the digest in the report
 
-The database holds every JMdict entry and kanji, about 85 MB, so it is built in CI and
+The database holds every JMdict entry and kanji, about 71 MB, so it is built in CI and
 not committed. build_report.md records its content digest instead.
 
 Sources and their checksums are pinned in sources.json. Hand corrections go in
@@ -41,7 +41,7 @@ IDENTITY = OUTPUT.with_name("dictionary.version")
 CACHE = HERE / ".cache"
 
 # Bump when the table layout changes; the app's queries must match.
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 # Kanji and kana forms that are rare, outdated, irregular or search-only.
 BAD_KANJI_TAGS = {"rK", "sK", "oK", "iK"}
@@ -69,13 +69,15 @@ CREATE TABLE word (
 CREATE UNIQUE INDEX index_word_study_order ON word (study_order) WHERE study_order IS NOT NULL;
 CREATE INDEX index_word_jlpt ON word (jlpt) WHERE jlpt > 0;
 
+-- form and sense are WITHOUT ROWID: stored by (word_id, ord), the order the
+-- app reads them in, without a second index holding every key again (#469).
 CREATE TABLE form (
     word_id INTEGER NOT NULL,
     ord INTEGER NOT NULL,
     text TEXT NOT NULL,
     is_kana INTEGER NOT NULL,
     PRIMARY KEY (word_id, ord)
-);
+) WITHOUT ROWID;
 CREATE INDEX index_form_text ON form (text);
 
 CREATE TABLE sense (
@@ -86,7 +88,7 @@ CREATE TABLE sense (
     gloss TEXT NOT NULL,
     info TEXT,
     PRIMARY KEY (word_id, ord)
-);
+) WITHOUT ROWID;
 
 CREATE TABLE kanji (
     literal TEXT NOT NULL PRIMARY KEY,
@@ -982,6 +984,8 @@ def write_db(result: Build, path: Path) -> None:
                     order,
                 ),
             )
+        # In the order the tables are keyed, so rows go in at the end.
+        for w in sorted(result.words + result.others, key=lambda w: w.id):
             for i, (text, is_kana) in enumerate(w.forms):
                 db.execute("INSERT INTO form VALUES (?, ?, ?, ?)", (w.id, i, text, int(is_kana)))
             for i, s in enumerate(w.senses):
