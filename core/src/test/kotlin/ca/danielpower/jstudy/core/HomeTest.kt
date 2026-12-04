@@ -31,15 +31,22 @@ class HomeTest {
         StoryPath.start(needs, known, met, newKana)
 
     /** The chapter Home suggests, as "story/chapter" counted from 0, with every chapter open and [read] read. */
-    private fun current(start: PathStart, read: Set<String> = emptySet(), last: Int? = null) =
+    private fun current(
+        start: PathStart,
+        read: Set<String> = emptySet(),
+        last: Int? = null,
+        new: (String) -> Boolean = { true },
+        side: (Int) -> Boolean = { false },
+    ) =
         Suggest.current(
             needs.indices.map { s -> needs[s].indices.map { "$s/$it" } },
             start,
             open = { true },
             read = { it in read },
-            side = { false },
+            side = side,
             last = last,
             resumed = null,
+            new = new,
         )
 
     @Test
@@ -91,6 +98,37 @@ class HomeTest {
         assertEquals("0/2", current(start, read = setOf("0/0"), last = 0))
         assertEquals("0/2", current(start, read = setOf("0/1"), last = 0))
         assertEquals("1/0", current(start, read = setOf("0/2"), last = 0))
+    }
+
+    @Test
+    fun `after a chapter, a story whose next chapter has nothing new is passed over for the first one on the path with something`() {
+        // An N4 reader after Arrival 1, whose only new word was off the JLPT list: the rest of Arrival has nothing new (#293).
+        val nothing = setOf("0/1", "0/2")
+        assertEquals("1/0", current(PathStart(0, 0), read = setOf("0/0"), last = 0, new = { it !in nothing }))
+    }
+
+    @Test
+    fun `a story's own chapters are never skipped for a later one with something new`() {
+        // Ramen night's next chapter has nothing new but its last has: Home goes on to The Share House, not past ch. 1 (#282).
+        assertEquals("2/0", current(PathStart(0, 0), read = setOf("0/0", "0/1", "0/2"), last = 1, new = { it != "1/0" }))
+    }
+
+    @Test
+    fun `a fresh reader with something new everywhere starts at the first chapter and goes on in order`() {
+        assertEquals("0/0", current(PathStart(0, 0), new = { true }))
+        assertEquals("0/1", current(PathStart(0, 0), read = setOf("0/0"), last = 0, new = { true }))
+    }
+
+    @Test
+    fun `with nothing new in any open chapter, it's the next chapter as before`() {
+        assertEquals("0/1", current(PathStart(0, 0), read = setOf("0/0"), last = 0, new = { false }))
+        assertEquals("0/0", current(PathStart(0, 0), new = { false }))
+    }
+
+    @Test
+    fun `a side story you're reading carries on, though it has nothing new`() {
+        assertEquals("1/1", current(PathStart(0, 0), read = setOf("1/0"), last = 1, new = { false }, side = { it == 1 }))
+        assertEquals("1/1", current(PathStart(0, 0), read = setOf("1/0"), last = 1, new = { !it.startsWith("1/") }, side = { it == 1 }))
     }
 
     // ------------------------------------------------------------ suggestion

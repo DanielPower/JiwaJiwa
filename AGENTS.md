@@ -256,7 +256,10 @@ Other features (all shipped):
 - Home (Daniel, 2026-10-17, layout "Journal"): one next-step card with a
   quiet blue "or ..." line under it (`core/Home.kt` `Suggest`): reviews
   first once due reviews reach the review nudge; else the chapter you left
-  part way, or the next one in the story you read last; past today's
+  part way, or the next one in the story you read last; a story whose next
+  chapter has nothing new (no words, grammar or kana) is passed over for
+  the first on the path whose next has something, never skipping within a
+  story (#293, #282); past today's
   new-word limit, an open chapter with nothing new; then reviews alone;
   then "Done for today" with a grained 済 stamp and no button. With every
   chapter read and nothing due, "Read again" suggests the read chapter
