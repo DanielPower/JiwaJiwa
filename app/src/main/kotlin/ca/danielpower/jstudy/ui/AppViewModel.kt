@@ -95,6 +95,23 @@ data class ReviewCard(
     val romajiOnFront: Boolean = false,
 )
 
+/**
+ * A review card for [word], headed as the stories write it ([Headword.onCard]). Its romaji reads the
+ * kana the card shows: あっち is acchi, not the dictionary's あちら.
+ */
+internal fun reviewCard(card: Card, word: Word, mastery: Int, storySpelling: String?, kanaState: KanaState?): ReviewCard {
+    val written = Headword.onCard(storySpelling, word.display)
+    val reading = written ?: word.kana
+    val kana = KanaCourse.unitsIn(reading).map { it.text }
+    val unclear = kanaState?.unclear.orEmpty()
+    return ReviewCard(
+        card, word, MasteryRules.furigana(mastery), mastery,
+        written = written,
+        romaji = Romaji.of(reading).takeIf { kana.any { it in unclear } },
+        romajiOnFront = kanaState?.unread.orEmpty().let { unread -> kana.any { it in unread } },
+    )
+}
+
 data class ReviewCounts(val new: Int, val learning: Int, val review: Int)
 
 enum class StatusFilter(val label: String) {
@@ -551,19 +568,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             s.drop(card.id)
             return advance()
         }
-        val mastery = repo.progress(card.wordId).mastery
-        val mode = MasteryRules.furigana(mastery)
-        val kana = KanaCourse.unitsIn(word.kana).map { it.text }
-        val unclear = reviewKana?.unclear.orEmpty()
+        val current = reviewCard(card, word, repo.progress(card.wordId).mastery, repo.storySpelling(word.id), reviewKana)
         _screen.value = Screen.Review(
-            current = ReviewCard(
-                card, word, mode, mastery,
-                written = Headword.onCard(repo.storySpelling(word.id), word.display),
-                romaji = Romaji.of(word.kana).takeIf { kana.any { it in unclear } },
-                romajiOnFront = reviewKana?.unread.orEmpty().let { unread -> kana.any { it in unread } },
-            ),
+            current = current,
             revealed = false,
-            furiganaVisible = mode == FuriganaMode.SHOWN,
+            furiganaVisible = current.furigana == FuriganaMode.SHOWN,
             counts = counts,
             canUndo = undo != null,
             comesBackHint = s.comesBackHint,
