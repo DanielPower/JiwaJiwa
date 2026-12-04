@@ -76,9 +76,9 @@ A month before the race, Dad's leg hurts, and the doctor says his legs are still
 
 ### 7. October (`dads-first-race/october`)
 
-On October 1, a neighbor in a white hat, 井上さん, runs past, then comes back. She's sixty-seven and has run the town's race seven times. Breathe in through your nose and out through your mouth, she says, and if your legs hurt, walk: half of it, if you must.
+On October 1, Dad's day off, a neighbor in a white hat, 井上さん, runs past, then comes back. She's sixty-seven and has run the town's race the last few years. Breathe in through your nose and out through your mouth, she says, and if your legs hurt, walk: half of it, if you must.
 
-- 238 words; 7 new of 7 allowed.
+- 241 words; 7 new of 7 allowed.
 - New: 大会 (たいかい, N3), 帽子 (ぼうし, N5), 年 (とし, N5), 七 (しち, N5), 吸う (すう, N5), 口 (くち, N5), 半分 (はんぶん, N5).
 
 ## Known at the end
