@@ -43,7 +43,7 @@ internal val BORROWED_ROWS = listOf("ファ", "フィ", "ティ", "ディ", "ウ
 @Composable
 fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel) {
     Column(Modifier.fillMaxSize()) {
-        NewKanaBar(step.intro.set, vm::closeKana)
+        NewKanaBar(step.intro.set, vm::closeKana, preview = step.intro.preview)
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -54,7 +54,7 @@ fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel) {
                 KanaLesson.HANDAKUTEN -> Handakuten(vm)
                 KanaLesson.SMALL_YA -> SmallYa(vm)
                 KanaLesson.SMALL_TSU -> SmallTsu(vm)
-                KanaLesson.KATAKANA -> Katakana(vm)
+                KanaLesson.KATAKANA -> Katakana(vm, step.intro.preview)
                 KanaLesson.LONG_VOWEL -> LongVowel(vm)
                 KanaLesson.BORROWED -> Borrowed(step, vm)
             }
@@ -137,10 +137,11 @@ private fun SmallTsu(vm: AppViewModel) {
 }
 
 @Composable
-private fun Katakana(vm: AppViewModel) {
+private fun Katakana(vm: AppViewModel, preview: Boolean) {
     Title("Katakana")
     Para("Katakana spells the same sounds as hiragana, in sharper shapes. You’ll see it in words from other languages, like コーヒー, “coffee”, and in foreign names, like アレックス.")
-    Para("Everything else carries over: ゛ and ゜, small ャ ュ ョ and small ッ work just as they do in hiragana.", top = 8.dp)
+    // Before a chapter, the marks may not have come up yet: the stories show each when it does.
+    if (!preview) Para("Everything else carries over: ゛ and ゜, small ャ ュ ョ and small ッ work just as they do in hiragana.", top = 8.dp)
     Heading("Some look like their hiragana")
     Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (row in listOf("か", "き", "へ", "り", "も", "や").chunked(3)) {
@@ -164,7 +165,7 @@ private fun Katakana(vm: AppViewModel) {
             }
         }
     }
-    Para("Again, a row a day, starting with アイウエオ.", top = 12.dp)
+    Para(if (preview) "The stories bring them in a few at a time, each in a word you're about to read." else "Again, a row a day, starting with アイウエオ.", top = 12.dp)
 }
 
 @Composable
@@ -201,7 +202,7 @@ private fun Heading(text: String) {
 @Composable
 private fun Para(text: String, top: Dp = 0.dp, bottom: Dp = 0.dp, small: Boolean = false) {
     Text(
-        text,
+        withMarks(text),
         style = if (small) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
         color = if (small) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
         modifier = Modifier.padding(top = top, bottom = bottom),

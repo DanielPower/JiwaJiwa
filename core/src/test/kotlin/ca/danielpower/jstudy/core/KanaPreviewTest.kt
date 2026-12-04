@@ -216,4 +216,28 @@ class KanaPreviewTest {
         val rows = KanaCourse.sets.take(4).flatMap { it.kana }.toTypedArray()
         assertEquals(listOf("な", "ぬ", "ね", "の"), state(after.progress + started(*rows)).nextSet())
     }
+
+    @Test
+    fun `the first ゛ and the first katakana open their preview with a lesson`() {
+        // Before Arrival 1, だ is the first voiced kana a Neither learner meets.
+        assertEquals(listOf(KanaLesson.DAKUTEN), state().previewLessons(listOf("だ")))
+        // Once one has been practised, in either script, ゛ needs no lesson; ガ is カ with it.
+        assertEquals(listOf(KanaLesson.KATAKANA), state(started("だ")).previewLessons(listOf("ガ", "ア")))
+        assertEquals(emptyList(), state(started("だ", "ア")).previewLessons(listOf("ガ", "レ")))
+        // Both at once: ゛ first, as the course has it.
+        assertEquals(listOf(KanaLesson.DAKUTEN, KanaLesson.KATAKANA), state().previewLessons(listOf("ビ", "ル")))
+        // Nothing for a script you read at setup.
+        assertEquals(emptyList(), KanaState(KanaKnown.BOTH, emptyMap()).previewLessons(listOf("だ", "ア")))
+        assertEquals(emptyList(), state().previewLessons(listOf("れ", "っ")))
+    }
+
+    @Test
+    fun `a katakana is likened to its hiragana once you've met that`() {
+        val s = state(started("あ"))
+        assertEquals("like あ", s.likeLine("ア"))
+        assertNull(s.likeLine("レ"))
+        assertNull(s.likeLine("あ"))
+        assertNull(s.likeLine("ッ"))
+        assertEquals("like る", KanaState(KanaKnown.HIRAGANA, emptyMap()).likeLine("ル"))
+    }
 }

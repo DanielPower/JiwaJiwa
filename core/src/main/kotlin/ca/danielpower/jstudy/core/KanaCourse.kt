@@ -280,6 +280,10 @@ object KanaCourse {
         return "${base.text} with ${mark(text)} · ${base.romaji} → ${unit.romaji}"
     }
 
+    /** Whether [text] is one kana with ゛ (だ, ガ), not ゜ or a combination. */
+    fun voiced(text: String): Boolean =
+        text.length == 1 && base(text) != null && java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD).endsWith("\u3099")
+
     /** ゜ for a kana that has one (ぱ), else ゛. */
     private fun mark(text: String) =
         if (java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD).endsWith("\u309A")) "゜" else "゛"

@@ -39,9 +39,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.KanaCounts
@@ -82,7 +87,7 @@ private fun KanaIntro(step: KanaStep.Intro, vm: AppViewModel) {
                 modifier = Modifier.padding(bottom = 8.dp),
             )
             val later = step.comingUp.flatMapTo(HashSet()) { it.second }
-            for (unit in step.units.filter { it.text !in later }) IntroRow(unit, step.examples[unit.text], step.preview) { vm.sayKana(unit.text) }
+            for (unit in step.units.filter { it.text !in later }) IntroRow(unit, step.examples[unit.text], step.preview, step.likes[unit.text]) { vm.sayKana(unit.text) }
             // A later word's kana under one quiet line naming it, not the word on every row.
             for ((line, kana) in step.comingUp) {
                 Text(
@@ -91,7 +96,7 @@ private fun KanaIntro(step: KanaStep.Intro, vm: AppViewModel) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
                 )
-                for (unit in step.units.filter { it.text in kana }) IntroRow(unit, null, step.preview) { vm.sayKana(unit.text) }
+                for (unit in step.units.filter { it.text in kana }) IntroRow(unit, null, step.preview, step.likes[unit.text]) { vm.sayKana(unit.text) }
             }
             if (step.looks.isNotEmpty()) LookAlike(step.looks, vm::sayKana)
         }
@@ -140,12 +145,13 @@ internal fun NewKanaBar(set: Int, onClose: () -> Unit, preview: Boolean = false)
 }
 
 @Composable
-private fun IntroRow(unit: KanaUnit, example: KanaExample?, preview: Boolean, onSay: () -> Unit) {
+private fun IntroRow(unit: KanaUnit, example: KanaExample?, preview: Boolean, like: String?, onSay: () -> Unit) {
     val word = example?.let { exampleLine(unit.text, it) }
     // How a voiced or combined kana is built on one met already: "フ with ゛ · fu → bu".
     // A preview always shows the chapter's word, which is the point of it.
     // A particle met in its phrase says so in place of the kana's own note: "は is ha; as a particle it's said wa".
-    val lines = listOfNotNull(KanaCourse.built(unit.text), (example?.note ?: unit.note).takeIf { preview }, if (preview) word else unit.note ?: word)
+    // A katakana next to the hiragana you know for it: ア · a, like あ.
+    val lines = listOfNotNull(KanaCourse.built(unit.text), like, (example?.note ?: unit.note).takeIf { preview }, if (preview) word else unit.note ?: word)
     KanaRow(unit.text, soundLabel(unit), lines, onSay.takeIf { !unit.mark })
 }
 
@@ -165,7 +171,7 @@ internal fun KanaRow(text: String, label: String, lines: List<String>, onSay: ((
         Text(text, fontFamily = Gothic, fontSize = if (text.length > 1) 34.sp else 44.sp, lineHeight = 50.sp, modifier = Modifier.width(76.dp), textAlign = TextAlign.Center)
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            for (line in lines) Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            for (line in lines) Text(withMarks(line), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (onSay != null) SayButton(onClick = onSay)
     }
@@ -204,6 +210,21 @@ internal fun LookAlike(notes: List<KanaLookNote>, onSay: (String) -> Unit) {
             }
         }
         Text("They come up as wrong answers for each other.", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+    }
+}
+
+/**
+ * [text] with each ゛ and ゜ named in it drawn at a kana's size and in ink: at
+ * the text's own size they're a faint speck (#299).
+ */
+@Composable
+internal fun withMarks(text: String): AnnotatedString {
+    if ('゛' !in text && '゜' !in text) return AnnotatedString(text)
+    val ink = MaterialTheme.colorScheme.onSurface
+    return buildAnnotatedString {
+        for (c in text) {
+            if (c == '゛' || c == '゜') withStyle(SpanStyle(fontSize = 1.5.em, color = ink, fontFamily = Gothic)) { append(c) } else append(c)
+        }
     }
 }
 
