@@ -141,8 +141,11 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
+    val scroll = rememberScrollState()
+    // Sent here for something with nothing new: start at the top, where those stories now lead.
+    LaunchedEffect(state.nothingNewFirst) { if (state.nothingNewFirst) scroll.scrollTo(0) }
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(scroll).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text("Read", style = MaterialTheme.typography.headlineMedium)
@@ -152,15 +155,17 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
         val atLevel = state.path.filter { it.atLevel }
         // Warm-ups you skipped come after the stories instead, with the ones you read (#224).
         val aside = state.aside
-        val shown = state.path.filter { it.shown && !it.atLevel && it.series.id != aside?.series?.id }
+        // Finished stories go after the ones with something left to read (#311).
+        val shown = state.path.filter { it.shown && !it.atLevel && it.series.id != aside?.series?.id }.sortedBy { it.readCount == it.chapters.size }
         val pace = state.pace
         PathProgress(state.path)
         if (pace != null) PaceMeter(pace)
-        if (pace?.nudge == true) {
-            // Past today's limit, or behind on reviews: what you can read with nothing new comes first.
-            NudgeCard(pace, onReview = vm::startReview)
+        if (pace != null && (pace.nudge || state.nothingNewFirst)) {
+            // Past today's limit, behind on reviews, or asked for: what you can read with nothing new comes first.
+            // Asked for under the limit, the list says enough on its own.
+            if (pace.nudge) NudgeCard(pace, onReview = vm::startReview)
             if (state.nothingNew.isNotEmpty()) {
-                SectionLabel("Nothing new to learn", Modifier.padding(top = 8.dp))
+                SectionLabel("Nothing new to learn", Modifier.padding(top = if (pace.nudge) 8.dp else 0.dp))
                 for (entry in state.nothingNew) NothingNewRow(entry, state.romaji[entry.chapter.story.id]) { vm.openStory(entry.story.id) }
             } else {
                 Text(

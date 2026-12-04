@@ -252,6 +252,8 @@ sealed interface Screen {
         val next: ChapterEntry? = null,
         /** Where each side story, or a story that follows a chapter, branches off, by story id: "After Ramen night 3 · Which one?". */
         val branches: Map<String, String> = emptyMap(),
+        /** Asked for from the limit sheet: the chapters with nothing new lead, as they do past the limit (#311). */
+        val nothingNewFirst: Boolean = false,
     ) : Screen
 
     /** A story with more than one chapter: its chapters, and why one is locked once you tap it. */
@@ -528,7 +530,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             is Screen.Home -> if (!homeCurrent(screen)) showHome()
             is Screen.ReviewTab -> showReviewTab()
             // Unless a locked story's sheet is open over it.
-            is Screen.Stories -> if (screen.lock == null) showStories() else refreshBadge()
+            is Screen.Stories -> if (screen.lock == null) showStories(screen.nothingNewFirst) else refreshBadge()
             is Screen.Series, is Screen.Dictionary -> refreshBadge()
             else -> {}
         }
@@ -1115,7 +1117,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         showStories()
     }
 
-    private fun showStories() = repo.onePath {
+    private fun showStories(nothingNewFirst: Boolean = false) = repo.onePath {
         val path = repo.storyPath()
         val nothingNew = nothingNew(path)
         val next = repo.suggestedChapter(now())
@@ -1131,6 +1133,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             romaji = repo.firstLineRomaji(lines),
             next = next,
             branches = repo.branches(),
+            nothingNewFirst = nothingNewFirst,
         )
     }
 
@@ -1250,7 +1253,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun readNothingNew() {
         val prompt = _limit.value
         _limit.value = null
-        if (prompt?.nothingNewOpen == false) startReview() else openStories()
+        if (prompt?.nothingNewOpen == false) startReview() else launchIo {
+            trail.clear()
+            showStories(nothingNewFirst = true)
+        }
     }
 
     fun closeLimit() {
