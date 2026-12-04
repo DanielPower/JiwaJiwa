@@ -476,7 +476,7 @@ class Reader(private val lexicon: Lexicon) {
     /**
      * An everyday set phrase the tokenizer splits or misreads, as its
      * dictionary entry: ただいま (not ただ + いま before ！), いってきます (not a
-     * form of 言う), もしもし (not もしも + し).
+     * form of 言う), もしもし (not もしも + し), お大事に (not お + 大事 + に).
      */
     private fun setPhrase(tokens: List<Morpheme>, start: Int): Pair<ReadingWord, Int>? {
         for (phrase in SET_PHRASES) {
@@ -710,7 +710,7 @@ class Reader(private val lexicon: Lexicon) {
         private val MOVING = setOf("行く", "来る", "帰る", "戻る", "出る", "出かける")
         private val I_TO_U = mapOf('い' to 'う', 'き' to 'く', 'し' to 'す', 'ち' to 'つ', 'に' to 'ぬ', 'び' to 'ぶ', 'み' to 'む', 'り' to 'る', 'ぎ' to 'ぐ')
 
-        private val SET_PHRASES = listOf("もしもし", "ただいま", "おかえりなさい", "おかえり", "いってきます", "いってらっしゃい")
+        private val SET_PHRASES = listOf("お大事に", "もしもし", "ただいま", "おかえりなさい", "おかえり", "いってきます", "いってらっしゃい")
         private val CONTRACTIONS = setOf("ちゃう", "じゃう", "ちまう", "とく", "てる", "でる")
         private val U_TO_E by lazy { E_TO_U.entries.associate { it.value to it.key } }
         private val E_TO_U = mapOf('え' to 'う', 'け' to 'く', 'せ' to 'す', 'て' to 'つ', 'ね' to 'ぬ', 'べ' to 'ぶ', 'め' to 'む', 'れ' to 'る', 'げ' to 'ぐ')
