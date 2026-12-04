@@ -57,8 +57,11 @@ sealed interface NextUp<out T> {
 /** The chapter a chapter's end page offers next, and [back], the first one you haven't read, when that's another. */
 data class After<out T>(val next: T, val back: T? = null)
 
-/** Kana practice leading Home's card: [welcomeBack] after a break, and [then] the reviews or chapter to offer after it, if any. */
-data class KanaFirst<out T>(val welcomeBack: Boolean, val then: NextUp<T>?)
+/**
+ * Kana practice leading Home's card: [welcomeBack] after a break, and [then] the reviews or chapter to offer
+ * after it, if any. With a chapter offered, [reviews] are the cards due, which the kana go on to (#297).
+ */
+data class KanaFirst<out T>(val welcomeBack: Boolean, val then: NextUp<T>?, val reviews: Int = 0)
 
 object Suggest {
     /**
@@ -84,9 +87,14 @@ object Suggest {
      * Home's card while kana are due: kana practice comes first, headed
      * "Welcome back" after a break ([AWAY_DAYS], as for reviews), and [next]'s
      * reviews or chapter is the step offered after it, so neither drops out.
+     * Reviews due under a chapter come after the kana, as Start studying runs them.
      */
     fun <T> kanaFirst(next: NextUp<T>, daysAway: Int): KanaFirst<T> =
-        KanaFirst(welcomeBack = daysAway >= AWAY_DAYS, then = next.takeIf { it is NextUp.Review || it is NextUp.Read })
+        KanaFirst(
+            welcomeBack = daysAway >= AWAY_DAYS,
+            then = next.takeIf { it is NextUp.Review || it is NextUp.Read },
+            reviews = (next as? NextUp.Read)?.orReview ?: 0,
+        )
 
     /**
      * The chapter you're on: the one you left part way ([resumed]), else the

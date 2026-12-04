@@ -199,9 +199,15 @@ class HomeTest {
     }
 
     @Test
-    fun `with kana due and a few reviews on a normal day, the chapter is offered after kana as Home would`() {
+    fun `with kana due and a few reviews on a normal day, the reviews follow the kana and the chapter is offered`() {
         val next = Suggest.next(pace(reviewsDue = 12), 12, ch5, side, anyRead = true, daysAway = 1)
-        assertEquals(KanaFirst(welcomeBack = false, then = NextUp.Read(ch5, ReadKind.NEXT, 12)), Suggest.kanaFirst(next, daysAway = 1))
+        assertEquals(KanaFirst(welcomeBack = false, then = NextUp.Read(ch5, ReadKind.NEXT, 12), reviews = 12), Suggest.kanaFirst(next, daysAway = 1))
+    }
+
+    @Test
+    fun `with kana due and no reviews, only the chapter is offered after them`() {
+        val next = Suggest.next(pace(), 0, ch5, side, anyRead = true, daysAway = 1)
+        assertEquals(KanaFirst(welcomeBack = false, then = NextUp.Read(ch5, ReadKind.NEXT, 0), reviews = 0), Suggest.kanaFirst(next, daysAway = 1))
     }
 
     @Test
