@@ -1392,12 +1392,41 @@ class Repository private constructor(context: Context) {
         val grammar = catalog.grammar.filter { ReadLevel.knowsGrammar(level, it.points) }.flatMap { it.points }
         if (grammar.isNotEmpty()) store.setValues(mapOf("grammar_seen" to (seenGrammar() + grammar).sorted().joinToString(",")))
         val statuses = store.wordStatuses()
-        val fill = dictionary.levels().mapNotNull { (id, jlpt) ->
+        val levels = dictionary.levels()
+        val fill = levels.mapNotNull { (id, jlpt) ->
             val days = ReadLevel.stabilityDays(level, jlpt) ?: return@mapNotNull null
             val status = statuses[id]
             val skip = status != null && (status.suspended || status.mastery >= MasteryRules.fromStability(days.toDouble()))
             if (skip) null else id to days
         }
+        fillWords(fill, now)
+        recordFill(level, levels)
+    }
+
+    /**
+     * Fill in the words that joined your level's lists since it was filled (#318: greetings moved to
+     * N5 stayed new to N5 readers), as the fill does, leaving every word you have a card for as it is.
+     * Checked once per app update: with nothing changed it costs one look at the level and one at
+     * [LEVEL_FILL].
+     */
+    fun catchUpReadLevel(now: Long) {
+        val level = readLevel()
+        if (level == ReadLevel.NONE || store.getValue(LEVEL_FILL) == fillKey(level)) return
+        val levels = dictionary.levels()
+        val recorded = store.getValue(LEVEL_WORDS)?.split(',')?.mapNotNull { it.toLongOrNull() }?.toSet()
+        fillWords(ReadLevel.added(level, levels, recorded, store.wordStatuses().keys).toList(), now)
+        recordFill(level, levels)
+    }
+
+    // The level and app update the words of LEVEL_WORDS were last checked for.
+    private fun fillKey(level: Int) = "$level:${dictionary.version}"
+
+    private fun recordFill(level: Int, levels: Map<Long, Int>) = store.setValues(
+        mapOf(LEVEL_WORDS to ReadLevel.covered(level, levels).sorted().joinToString(","), LEVEL_FILL to fillKey(level)),
+    )
+
+    private fun fillWords(fill: List<Pair<Long, Int>>, now: Long) {
+        if (fill.isEmpty()) return
         val reviewer = Reviewer(Fsrs(), clock())
         store.transaction { db ->
             for ((id, days) in fill) {
@@ -1973,6 +2002,10 @@ class Repository private constructor(context: Context) {
         listOf(limits.endOfToday, limits.reviewDueBefore, limits.answeredSince)
 
     companion object {
+        /** The words the last level fill covered, so a later one fills only words new to the lists. */
+        private const val LEVEL_WORDS = "level_words"
+        /** When [LEVEL_WORDS] was last checked against the lists ([fillKey]). */
+        private const val LEVEL_FILL = "level_fill"
         /** The kana notes shown, each with the chapter it's shown in ([KanaNotes.format]). */
         private const val KANA_NOTES = "kana_notes"
 

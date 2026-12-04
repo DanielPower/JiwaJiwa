@@ -43,4 +43,37 @@ class ReadLevelTest {
     fun `with no level no grammar is known`() {
         assertFalse(ReadLevel.knowsGrammar(ReadLevel.NONE, listOf("desu")))
     }
+
+    // おはよう moved to N5 after an N5 reader's fill (#318); 一 was there all along, 漢字 is N4.
+    private val before = mapOf(1L to 5, 2L to 4)
+    private val after = before + (3L to 5)
+
+    @Test
+    fun `a word that joins the level's list after its fill is filled in at the level's stability`() {
+        val recorded = ReadLevel.covered(5, before)
+        assertEquals(setOf(1L), recorded)
+        assertEquals(mapOf(3L to ReadLevel.stabilityDays(5, 5)), ReadLevel.added(5, after, recorded, started = setOf(1L)))
+    }
+
+    @Test
+    fun `a new word to the list you already have a card for keeps it`() {
+        assertEquals(emptyMap(), ReadLevel.added(5, after, ReadLevel.covered(5, before), started = setOf(1L, 3L)))
+    }
+
+    @Test
+    fun `a word the last fill covered is never filled again, so a reset word stays reset`() {
+        val recorded = ReadLevel.covered(5, after)
+        assertEquals(emptyMap(), ReadLevel.added(5, after, recorded, started = emptySet()))
+    }
+
+    @Test
+    fun `a store with no fill recorded fills every list word it has no card for`() {
+        assertEquals(mapOf(3L to ReadLevel.stabilityDays(5, 5)), ReadLevel.added(5, after, null, started = setOf(1L)))
+    }
+
+    @Test
+    fun `with no level nothing is filled in`() {
+        assertEquals(emptySet(), ReadLevel.covered(ReadLevel.NONE, after))
+        assertEquals(emptyMap(), ReadLevel.added(ReadLevel.NONE, after, null, started = emptySet()))
+    }
 }
