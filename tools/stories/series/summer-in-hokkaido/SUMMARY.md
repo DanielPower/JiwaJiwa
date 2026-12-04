@@ -26,7 +26,7 @@ Everyone met by the end, in the chapter that introduces them.
 
 ### 1. The plan (`summer-in-hokkaido/the-plan`)
 
-In the summer heat, Sora packs to go home to Hokkaido for the holidays; Kenta hears it's cool there and invites himself, Yuki comes too, and Sora's sister Hana answers his call home.
+In the summer heat, Sora packs to go home to Hokkaido for summer vacation; Kenta hears it's cool there and invites himself, Yuki comes too, and Sora's sister Hana answers his call home.
 
 - 201 words; 6 new of 6 allowed.
 - Teaches ～つもり / ～ようと思う (`tsumori`).
