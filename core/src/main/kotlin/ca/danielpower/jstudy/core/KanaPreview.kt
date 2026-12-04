@@ -16,47 +16,36 @@ object KanaPreview {
     const val MAX = 4
 
     /**
-     * The kana in [unread] to preview before a chapter of [paragraphs], at most
-     * [MAX], nearest first: the chapter's [own] (the kana the story data says it
-     * introduces, else the ones its text uses, in the order they first appear),
-     * then [earlier] ones you skipped, the most recently scheduled first
-     * ([before]), then any other its text uses. The rest stay romaji, for the
-     * next chapters' previews. Each is shown in this chapter's first word with
-     * it, else in [elsewhere]'s (a name a chapter or two on: アレックス).
+     * The kana in [unread] to preview before a chapter of [paragraphs]: only
+     * the ones it introduces, [own] (the story data's list for it), else, with
+     * no list, the ones its text uses in the order they first appear; at most
+     * [MAX]. None on a [reread] of a chapter you've finished, and none you've
+     * [seen] in one already: a kana skipped or missed before isn't carried
+     * forward, but comes back through the kana course. Each is shown in this
+     * chapter's first word with it, else in [elsewhere]'s (a name a chapter
+     * or two on: アレックス).
      */
     fun pick(
         paragraphs: List<List<ReadingWord>>,
         unread: Set<String>,
         own: List<String>? = null,
-        earlier: List<List<String>> = emptyList(),
+        reread: Boolean = false,
+        seen: Set<String> = emptySet(),
         elsewhere: (String) -> ReadingWord? = { null },
     ): List<PreviewKana> {
-        if (unread.isEmpty()) return emptyList()
-        val text = inText(paragraphs)
-        val order = (own ?: text) + earlier.flatten() + text
-        return order.filter { it in unread }.distinct().take(MAX).map { kana ->
+        if (reread || unread.isEmpty()) return emptyList()
+        return (own ?: kanaIn(paragraphs)).filter { it in unread && it !in seen }.distinct().take(MAX).map { kana ->
             val word = wordWith(kana, paragraphs) ?: elsewhere(kana)
             word?.let { preview(kana, it) } ?: PreviewKana(kana, kana, kana)
         }
-    }
-
-    /**
-     * The kana scheduled before chapter [id], nearest first: each earlier
-     * chapter's in [schedule] (chapter id to the kana it introduces, [StoryKana]), going
-     * back through the path's [order], then the prologue's sets. None without a schedule.
-     */
-    fun before(id: String, order: List<String>, schedule: Map<String, List<String>>?): List<List<String>> {
-        if (schedule == null) return emptyList()
-        val at = order.indexOf(id).takeIf { it >= 0 } ?: return emptyList()
-        return order.take(at).asReversed().mapNotNull { schedule[it] } + KanaCourse.sets.take(StoryKana.PROLOGUE_SETS).asReversed().map { it.kana }
     }
 
     /** The first word of [paragraphs] with [kana] in it as the reader shows it. */
     fun wordWith(kana: String, paragraphs: List<List<ReadingWord>>): ReadingWord? =
         paragraphs.asSequence().flatten().firstOrNull { w -> w.kind != WordKind.PUNCTUATION && KanaCourse.unitsIn(spoken(w)).any { it.text == kana } }
 
-    /** The kana [paragraphs] use, each once, in the order they first appear. */
-    private fun inText(paragraphs: List<List<ReadingWord>>): List<String> =
+    /** The kana [paragraphs] use as the reader shows them, each once, in the order they first appear. */
+    fun kanaIn(paragraphs: List<List<ReadingWord>>): List<String> =
         paragraphs.flatten().filter { it.kind != WordKind.PUNCTUATION }.flatMap { w -> KanaCourse.unitsIn(spoken(w)).map { it.text } }.distinct()
 
     /** The word as the reader shows it in kana: furigana over its kanji, its own kana elsewhere. */
