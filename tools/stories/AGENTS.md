@@ -239,7 +239,7 @@ chapter it's first in. A cell shown only for its form, a sound change such
 as いい, よくなる, can be listed in the topic's `unmet` (`"unmet":
 ["よくなる"]`) to allow new words in it. Keep that rare; the check fails an
 `unmet` entry that isn't a line or cell of the lesson, or has no new words.
-Notes aren't held to this: their Japanese shows in plain ink.
+Notes aren't held to it: they name forms to look up, often of words met later.
 
 Japanese written in notes, the summary and forms is read like the
 examples, so it can be tapped: keep it to words a reader can look up, and
