@@ -1842,9 +1842,22 @@ class Repository private constructor(context: Context) {
         }
     }
 
-    /** Where each side story branches off the path, by story id: "After Ramen night 3" ([StoryCatalog.branchesFrom]). */
+    /**
+     * Where each side story branches off, by story id: "After Ramen night 3" ([StoryCatalog.branchesFrom]).
+     * Another story says so too when it follows a chapter, not a whole story, so it runs alongside that one.
+     */
     fun branches(): Map<String, String> =
-        catalog.series.filter { it.side }.mapNotNull { s -> catalog.branchesFrom(s)?.let { s.id to "After $it" } }.toMap()
+        catalog.series.filter { s -> s.side || s.after.any { a -> catalog.series.none { it.id == a } } }
+            .mapNotNull { s -> catalog.branchesFrom(s)?.let { s.id to "After $it" } }.toMap()
+
+    /** The new stories finishing [chapter] opened ([StoryCatalog.branchesAt]): open, none of them read yet, main stories first. */
+    fun branchesOpenedBy(chapter: ChapterEntry): List<SeriesEntry> {
+        val path = storyPath()
+        val read = path.flatMap { it.chapters }.filter { it.read }.mapTo(HashSet()) { it.chapter.story.id }
+        if (chapter.chapter.story.id !in read) return emptyList()
+        val ids = catalog.branchesAt(chapter.chapter.story.id, read).mapTo(HashSet()) { it.id }
+        return path.filter { it.series.id in ids && it.next != null && it.readCount == 0 }.sortedBy { it.series.side }
+    }
 
     /** What Home suggests: see [Suggest.next]. */
     private fun nextUp(now: Long, daysAway: Int): NextUp<ChapterEntry> {

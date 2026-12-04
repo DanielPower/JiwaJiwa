@@ -204,6 +204,18 @@ data class StoryCatalog(
         return if (s.single) s.title else "${s.title} ${c.number}"
     }
 
+    /**
+     * The stories finishing chapter [id] lets you go on to: those whose `after` names it, or its story
+     * when it's that story's last chapter, and whose other `after`s are read too ([read]).
+     */
+    fun branchesAt(id: String, read: Set<String>): List<PathSeries> {
+        val done = read + id
+        fun story(after: String) = series.firstOrNull { it.id == after }
+        fun names(after: String) = after == id || story(after)?.chapters?.lastOrNull()?.story?.id == id
+        fun complete(after: String) = story(after)?.chapters?.all { it.story.id in done } ?: (after in done)
+        return series.filter { s -> s.after.any(::names) && s.after.all(::complete) }
+    }
+
     val chapters: List<Pair<PathSeries, Chapter>> get() = series.flatMap { s -> s.chapters.map { s to it } }
 
     fun topic(id: String?): GrammarTopic? = grammar.firstOrNull { it.id == id }

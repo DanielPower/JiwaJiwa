@@ -188,7 +188,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
             }
             if (main.isNotEmpty()) {
                 SectionLabel(if (lead == null && side.isEmpty()) "Ready to read" else "Also open", Modifier.padding(top = 8.dp))
-                for (entry in main) PathRow(entry, state.place, state.romaji) { vm.openPathStory(entry) }
+                for (entry in main) PathRow(entry, state.place, state.romaji, branch = state.branches[entry.series.id]) { vm.openPathStory(entry) }
             }
             // After them, so the stories above are the ones to read next.
             AtLevelStories(atLevel.filter { it.series.id != lead?.series?.id }, state.romaji, vm)
@@ -336,7 +336,8 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, onClick: () -> Un
  * how far you've read and what's new in the chapter open next, with a
  * seal-red bar down the side. A chapter left part way at [place] fills as
  * far as its page. [next] is the chapter it offers, its first open one
- * unless Home suggests another. A side story says where it [branch]es off.
+ * unless Home suggests another. A side story, or one that follows a chapter,
+ * says where it [branch]es off.
  * The [lead] one, Home's pick, has a heavier border, not a colour of its own.
  * A [quiet] one, for an optional story off the path, has no bar down the
  * side and says what's open in grey, so it never outranks the path's.
@@ -2648,10 +2649,10 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             PrimaryButton(onClick = { vm.openStory(nextStep.storyId) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
                 Text(nextStep.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            // After a re-read: pick up at the first chapter you haven't read.
-            nextStep.back?.let { back ->
-                TextButton(onClick = { vm.openStory(back.storyId) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                    Text(back.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // After a re-read, pick up at the first chapter you haven't read; and any new story this one opened.
+            for (link in listOfNotNull(nextStep.back, nextStep.branch)) {
+                TextButton(onClick = { vm.openStory(link.storyId) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                    Text(link.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
