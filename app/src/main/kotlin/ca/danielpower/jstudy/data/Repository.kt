@@ -2066,6 +2066,8 @@ class Repository private constructor(context: Context) {
         /**
          * The level and dictionary ([Dictionary.version]) the words of [LEVEL_WORDS] were last
          * checked for: an app update that keeps the dictionary keeps it, so the catch-up is skipped.
+         * It covers the dictionary's words only; grammar topics come from the app's code, not the
+         * dictionary, so a change to them needs its own check.
          */
         internal fun fillKey(level: Int, dictionary: String) = "$level:$dictionary"
 
