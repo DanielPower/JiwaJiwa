@@ -183,7 +183,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            PathRow(aside, state.place, state.romaji) { vm.openPathStory(aside) }
+            PathRow(aside, state.place, state.romaji, quiet = true) { vm.openPathStory(aside) }
         }
         // The stories not open yet, folded away, each with why it's locked.
         val waiting = state.path.filter { !it.shown && it.chapters.isNotEmpty() }
@@ -318,9 +318,11 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, onClick: () -> Un
  * line and what's new in it; more show a bar with a segment per chapter,
  * how far you've read and what's open next, with a seal-red bar down the
  * side. A chapter left part way at [place] fills as far as its page.
+ * A [quiet] one, for an optional story off the path, has no bar down the
+ * side and says what's open in grey, so it never outranks the path's.
  */
 @Composable
-private fun PathRow(entry: SeriesEntry, place: ReaderPlace?, romaji: Map<String, String>, onClick: () -> Unit) {
+private fun PathRow(entry: SeriesEntry, place: ReaderPlace?, romaji: Map<String, String>, quiet: Boolean = false, onClick: () -> Unit) {
     val seal = MaterialTheme.colorScheme.primary
     val single = entry.series.single
     val done = entry.readCount == entry.chapters.size
@@ -334,7 +336,7 @@ private fun PathRow(entry: SeriesEntry, place: ReaderPlace?, romaji: Map<String,
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
             .clickable(onClick = onClick),
     ) {
-        if (!single) Box(Modifier.width(3.dp).fillMaxHeight().background(seal))
+        if (!single && !quiet) Box(Modifier.width(3.dp).fillMaxHeight().background(seal))
         Column(Modifier.padding(16.dp).alpha(if (done) 0.6f else 1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(entry.series.title, style = MaterialTheme.typography.titleLarge)
             val shownChapter = entry.next ?: entry.chapters.first()
@@ -397,7 +399,7 @@ private fun PathRow(entry: SeriesEntry, place: ReaderPlace?, romaji: Map<String,
                     fontWeight = FontWeight.Medium,
                     color = when {
                         done -> MaterialTheme.washi.pine
-                        next == null || (single && next.nothingNew) -> MaterialTheme.colorScheme.onSurfaceVariant
+                        quiet || next == null || (single && next.nothingNew) -> MaterialTheme.colorScheme.onSurfaceVariant
                         else -> seal
                     },
                 )
@@ -428,8 +430,7 @@ private fun newLabel(entry: ChapterEntry): String {
  */
 @Composable
 private fun PathProgress(path: List<SeriesEntry>) {
-    // Chapters already at your level are left out, so they don't count as unread.
-    val main = path.filter { !it.series.side && !it.atLevel }.map { it.copy(chapters = it.chapters.filter { c -> !c.atLevel }) }
+    val main = progressStories(path)
     if (main.isEmpty()) return
     val seal = MaterialTheme.colorScheme.primary
     val line = MaterialTheme.colorScheme.outlineVariant
@@ -465,6 +466,17 @@ private fun PathProgress(path: List<SeriesEntry>) {
             color = muted,
         )
     }
+}
+
+/**
+ * The stories [PathProgress] counts: the main path, without side stories or chapters already at your
+ * level, so they don't count as unread. The kana warm-ups count only while you're on them, before any
+ * chapter of the stories is read; after that they're off your path, even the ones you read (#224).
+ */
+internal fun progressStories(path: List<SeriesEntry>): List<SeriesEntry> {
+    val onStories = path.any { e -> !e.series.prologue && e.chapters.any { it.read } }
+    return path.filter { !it.series.side && !it.atLevel && !(it.series.prologue && onStories) }
+        .map { it.copy(chapters = it.chapters.filter { c -> !c.atLevel }) }
 }
 
 /** Today's new words against the daily limit, in vermilion like new words everywhere, at the limit too. */
