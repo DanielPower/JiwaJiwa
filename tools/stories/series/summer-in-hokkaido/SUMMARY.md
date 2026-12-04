@@ -89,7 +89,7 @@ After a bath, everyone goes out to see the stars over the sea; the summer night 
 
 On Friday Dad drives everyone into town for souvenirs; the woman at the shop remembers a quiet Sora, everyone says Hana looks just like him, and Yuki picks something for Miho.
 
-- 201 words; 6 new of 6 allowed.
+- 207 words; 6 new of 6 allowed.
 - New: 金曜日 (きんようび, N5), 町 (まち, N5), お土産 (おみやげ, N5), 寄る (よる, N4), 似る (にる, N4), 大切 (たいせつ, N5).
 
 ## Known at the end
