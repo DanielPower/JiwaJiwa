@@ -125,5 +125,18 @@ big change to startup, Home, Read, the reader or reviews:
 3. `./gradlew :app:generateBaselineProfile` (about 5 to 10 minutes on an
    emulator), then commit the changed `baseline-prof.txt`.
 
-On JWJ's Docker image the emulator is API 35 x86_64; run Gradle in the
-same container as the emulator so it sees it through adb.
+On JWJ's Docker image (API 35 x86_64) Gradle's test task hangs before
+it starts: it lists the device's services, and the emulator's Bluetooth
+HAL never answers. Run the journey by hand there instead:
+
+```sh
+./gradlew :app:assembleNonMinifiedRelease :baselineprofile:assembleNonMinifiedRelease
+adb install -r app/build/outputs/apk/nonMinifiedRelease/app-nonMinifiedRelease.apk
+adb install -r -t baselineprofile/build/outputs/apk/nonMinifiedRelease/baselineprofile-nonMinifiedRelease.apk
+OUT=/sdcard/Android/media/ca.danielpower.jstudy.baselineprofile/additional_test_output
+adb shell am instrument -w -e class ca.danielpower.jstudy.baselineprofile.BaselineProfileGenerator \
+  -e androidx.benchmark.enabledRules BaselineProfile -e additionalTestOutputDir $OUT \
+  ca.danielpower.jstudy.baselineprofile/androidx.test.runner.AndroidJUnitRunner
+adb pull $OUT/BaselineProfileGenerator_generate-baseline-prof.txt \
+  app/src/main/generated/baselineProfiles/baseline-prof.txt
+```
