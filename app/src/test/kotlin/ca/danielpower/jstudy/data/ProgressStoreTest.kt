@@ -19,6 +19,7 @@ import ca.danielpower.jstudy.ui.showsRuby
 import ca.danielpower.jstudy.core.ReviewLog
 import ca.danielpower.jstudy.core.StartSource
 import ca.danielpower.jstudy.core.WordProgress
+import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -401,6 +402,30 @@ class ProgressStoreTest {
         assertEquals(listOf(10L), store.studyDays())
         assertEquals(3, store.masteryChanges().size)
         assertEquals("the word page lists answers only", 1, store.logs(7).size)
+    }
+
+    @Test
+    fun homesWordHistoryReadsTheLogInOrderWithoutSortingIt() {
+        val id = store.transaction { store.insertNewCard(it, wordId = 7, direction = Direction.RECOGNITION, sortKey = 1) }
+        store.transaction {
+            store.insertLog(it, log(id, day = 10, correct = true).copy(masteryBefore = 0, masteryAfter = 20))
+            store.insertLog(it, log(id, day = 11, correct = true).copy(masteryBefore = 20, masteryAfter = 45))
+        }
+        assertEquals(listOf(20, 45), store.masteryChanges().map { it.after })
+        val plan = store.readableDatabase.rawQuery("EXPLAIN QUERY PLAN ${ProgressStore.MASTERY_CHANGES}", arrayOf("0")).use { c ->
+            buildList { while (c.moveToNext()) add(c.getString(c.getColumnIndexOrThrow("detail"))) }
+        }
+        assertFalse("sorting the whole log made Home slow (#314): $plan", plan.any { "TEMP B-TREE" in it })
+    }
+
+    @Test
+    fun onlyInsertLogWritesTheLogSoItsIdsStayInTimeOrder() {
+        // Home reads the log in id order as time order (#314). A path that wrote older
+        // rows after newer ones, like a history merge or backfill, would scramble the words graph.
+        val writes = Regex("""(insert\w*|replace\w*)\(\s*"review_log"|INSERT[\w\s]*INTO\s+review_log""", RegexOption.IGNORE_CASE)
+        val found = File("src/main/kotlin").walk().filter { it.extension == "kt" }
+            .flatMap { f -> writes.findAll(f.readText()).map { "${f.name}: ${it.value}" } }.toList()
+        assertEquals(listOf("ProgressStore.kt: insert(\"review_log\""), found)
     }
 
     @Test
