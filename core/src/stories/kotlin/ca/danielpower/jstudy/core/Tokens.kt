@@ -56,6 +56,9 @@ internal object Tokens {
         // あれ that isn't asked or cried out on its own (あれ、ビール？, a table's あれ) is "that one", not "huh?" (あれ？).
         t.surface == "あれ" && t.pos == "感動詞" && next?.surface !in setOf("？", "！", "?", "!", "っ") ->
             Morpheme("あれ", "名詞", "代名詞", "一般", "*", "*", "あれ", "あれ")
+        // あの on its own, with nothing before or after it (a table's あの), is "that", not the "um" of a pause.
+        t.surface == "あの" && t.pos == "フィラー" && prev == null && next == null ->
+            Morpheme("あの", "連体詞", "*", "*", "*", "*", "あの", "あの")
         // ます quoted with です (「です、ます」) is the ending, not 鱒, a trout.
         t.surface == "ます" && t.pos == "名詞" && prev?.pos == "記号" && before?.base == "です" ->
             Morpheme("ます", "助動詞", "*", "*", "基本形", "特殊・マス", "ます", "ます")

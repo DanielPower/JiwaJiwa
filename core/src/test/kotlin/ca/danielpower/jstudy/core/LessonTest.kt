@@ -41,7 +41,7 @@ class LessonTest {
         val note = Lessons.tildeNote(topic)!!
         assertEquals("～ marks where the word goes: ～た means a word with た on the end, like 来た.", note.joinToString("") { (it as? LessonPiece.English)?.text ?: (it as LessonPiece.Japanese).text })
         // The example is the table's cell, so it reads as that run.
-        assertEquals(Lessons.blocks(topic).filterIsInstance<LessonBlock.Forms>().single().rows[0].second, note.filterIsInstance<LessonPiece.Japanese>().single())
+        assertEquals(Lessons.blocks(topic).filterIsInstance<LessonBlock.Forms>().single().rows[0].cells[1], note.filterIsInstance<LessonPiece.Japanese>().single())
     }
 
     @Test

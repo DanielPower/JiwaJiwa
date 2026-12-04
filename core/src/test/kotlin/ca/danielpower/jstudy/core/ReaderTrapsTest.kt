@@ -72,6 +72,8 @@ class ReaderTrapsTest {
         Case("店が変わったって聞いた。", "って", "って", "って", null, "tte"),
         Case("天気がよさそう。", "よさそう", "よい", "よさそう", "よい", "sou-looks"),
         Case("ビール、飲んじゃう。", "飲んじゃう", "飲む", "のんじゃう", "のむ", "te-shimau"),
+        // A table's lone あの is "that", not the "um" of a pause.
+        Case("あの", "あの", "あの", "あの", "あの"),
     )
 
     @Test
