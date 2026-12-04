@@ -200,6 +200,15 @@ sealed interface Screen {
          */
         val pages: List<SetupPage> get() = SetupPage.entries.filter { (it != SetupPage.LEVEL && it != SetupPage.DIRECTION) || kana == KanaKnown.BOTH }
 
+        /**
+         * The counter over each page: "Step 3 of 5". The kana answer decides how many pages
+         * follow, so up to and including its page there's no total, or it would change (#335).
+         */
+        val stepLabel: String get() {
+            val step = pages.indexOf(page) + 1
+            return if (page.ordinal > SetupPage.KANA.ordinal) "Step $step of ${pages.size}" else "Step $step"
+        }
+
         /** The level setup saves: none while kana are still to learn, even if one was picked before going back. */
         val startLevel: Int get() = if (kana == KanaKnown.BOTH) readLevel else ReadLevel.NONE
     }
