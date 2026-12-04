@@ -905,7 +905,7 @@ class Repository private constructor(context: Context) {
             lessons = lessons(),
             extra = extra,
             fromStories = fromStories,
-            teaches = catalog.teaches(story.pathId, store.pathStories().filterValues { it.readAt != null }.keys),
+            teaches = catalog.teaches(story.pathId, store.pathStories().filterValues { it.readAt != null }.keys, readLevel()),
             warmUp = warmUp,
             // A warm-up is the first read of kana met minutes before, so it keeps romaji over every one.
             unreadKana = if (warmUp) KanaCourse.units.map { it.text }.toSet() else kana.unread,

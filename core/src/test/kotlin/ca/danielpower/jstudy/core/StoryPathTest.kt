@@ -95,6 +95,10 @@ class StoryPathTest {
         assertNull(catalog.teaches("s/2", setOf("s/1")))
         assertNull(catalog.teaches("s/3", emptySet()))
         assertNull(catalog.teaches("grammar/ta", emptySet()))
+        // ～た is N5: a reader at N5 or harder knows it from setup, so it isn't new; one at no level is taught it.
+        assertNull(catalog.teaches("s/1", emptySet(), readLevel = 5))
+        assertNull(catalog.teaches("s/1", emptySet(), readLevel = 4))
+        assertEquals(ta, catalog.teaches("s/1", emptySet(), readLevel = ReadLevel.NONE))
     }
 
     @Test

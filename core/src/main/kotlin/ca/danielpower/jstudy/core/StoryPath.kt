@@ -207,11 +207,13 @@ data class StoryCatalog(
      * The topic chapter [id] teaches as you read it, shown as new there: only
      * on a first reading ([read] holds the chapters you've finished), and
      * only while no other chapter that lists the topic is read, since
-     * whichever you reach first teaches it.
+     * whichever you reach first teaches it. Nor is a topic your reading
+     * level ([readLevel]) already knows, whose lesson was skipped.
      */
-    fun teaches(id: String, read: Set<String>): GrammarTopic? {
+    fun teaches(id: String, read: Set<String>, readLevel: Int = ReadLevel.NONE): GrammarTopic? {
         if (id in read) return null
         val topic = topic(chapters.firstOrNull { it.second.story.id == id }?.second?.topic) ?: return null
+        if (ReadLevel.knowsGrammar(readLevel, topic.points)) return null
         return topic.takeIf { teaching(topic.id).none { it.second.story.id in read } }
     }
 
