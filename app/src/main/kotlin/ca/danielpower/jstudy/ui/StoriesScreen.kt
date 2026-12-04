@@ -830,7 +830,8 @@ private fun ChapterRow(entry: ChapterEntry, next: Boolean, why: Boolean, romaji:
                     color = if (locked) MaterialTheme.colorScheme.onSurfaceVariant else LocalContentColor.current,
                 )
                 if (locked) {
-                    Text(if (why) lockReason(entry) else "Locked", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    // One a lesson can open now always says so: it isn't locked for long (#382).
+                    Text(if (why || entry.opensWith != null) lockReason(entry) else "Locked", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     FirstLine(entry, romaji, MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -839,6 +840,7 @@ private fun ChapterRow(entry: ChapterEntry, next: Boolean, why: Boolean, romaji:
                 entry.read -> Text("✓", color = MaterialTheme.washi.pine, fontWeight = FontWeight.Bold)
                 // Already at your level: nothing to call for, read or not.
                 entry.atLevel -> {}
+                entry.opensWith != null -> {}
                 locked -> Icon(WashiIcons.Lock, contentDescription = "Locked", modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 else -> {
                     val words = entry.gap.words.size
@@ -861,10 +863,20 @@ private fun ChapterRow(entry: ChapterEntry, next: Boolean, why: Boolean, romaji:
 /** What would open a chapter, in a few words: the lesson it waits on, else how few new words it opens at. */
 private fun lockReason(entry: ChapterEntry): String {
     val gap = entry.gap
+    entry.opensWith?.let { return opensWithLine(entry.missingTopics.map { it.first.title }, it.chapter.story.title) }
     return when {
         gap.grammar.isNotEmpty() -> entry.missingTopics.firstOrNull()?.let { "Waits on the ${it.first.title} lesson" } ?: "Needs grammar you haven't met yet"
         else -> wordsToOpen(gap.words.size, gap.allowance)
     }
+}
+
+/**
+ * "Opens after the から lesson in “Autumn”": a chapter waiting only on lessons you can take now, each its
+ * [topics] title, which come before the open chapter [where] (#382), quoted so a title like "Which way?" reads as one.
+ */
+internal fun opensWithLine(topics: List<String>, where: String): String {
+    val names = if (topics.size <= 1) topics.joinToString() else topics.dropLast(1).joinToString(", ") + " and " + topics.last()
+    return "Opens after the $names ${if (topics.size == 1) "lesson" else "lessons"} in “$where”"
 }
 
 /**
@@ -887,11 +899,23 @@ private fun LockSheet(lock: LockInfo, vm: AppViewModel) {
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        SectionLabel(if (entry.series.single) "Locked" else "Chapter ${entry.chapter.number} · locked")
+        val state = if (entry.opensWith != null) "opens with a lesson" else "locked"
+        SectionLabel(if (entry.series.single) state.replaceFirstChar { it.uppercase() } else "Chapter ${entry.chapter.number} · $state")
         Text(entry.chapter.story.title, style = MaterialTheme.typography.titleLarge)
         for ((topic, teaching) in lock.grammar) {
             val where = teaching.firstOrNull()?.let { " It's taught before ${chapterName(it)}." }.orEmpty()
             Text("It uses ${topic.title} (${inSentence(topic.titleEn)}), which you haven't met yet.$where", style = MaterialTheme.typography.bodyMedium)
+        }
+        // Its lesson is open now, and taking it opens this chapter (#382).
+        entry.opensWith?.let { with ->
+            val topics = entry.missingTopics.map { it.first.title }
+            PrimaryButton(
+                onClick = {
+                    vm.closeLock()
+                    vm.openStory(with.story.id)
+                },
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            ) { Text(if (topics.size == 1) "Take the ${topics.single()} lesson" else "Take the lessons") }
         }
         if (gap.words.size > gap.allowance) {
             Text(

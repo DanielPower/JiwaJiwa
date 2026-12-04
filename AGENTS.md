@@ -527,7 +527,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
 - A chapter opens on its own once it's within reach (`StoryPath.gap`): new
   words at most 3% of its running words, and at least 3; and no grammar
   point you haven't seen, other than its own topic. Tapping a locked chapter shows what it's missing and
-  the open chapters with the most of it. The Read tab ends with a folded
+  the open chapters with the most of it. One waiting only on a lesson you can take now (its words fit,
+  and the chapter that teaches it is open) isn't called locked: "Opens after the が lesson in “Which way?”",
+  with no lock, and its sheet has "Take the が lesson" (core `StoryPath.opensWithLesson`, #382). The Read tab ends with a folded
   "Locked for now · N" list of the stories not open yet, each with why its first
   chapter is locked; tapping one shows the same sheet (2026-10-19). "Coming up"
   means only the Review tab's forecast (#301).

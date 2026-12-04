@@ -377,6 +377,11 @@ data class ChapterEntry(
     val added: Boolean = false,
     /** When [added] after the story's last chapter, which you'd read: how many chapters it gained ([AddedChapters.appended]). */
     val continues: Int = 0,
+    /**
+     * Locked only by grammar whose lesson you can take now ([StoryPath.opensWithLesson]): the open, unread
+     * chapter that teaches it, whose lesson comes first and opens this one too (#382).
+     */
+    val opensWith: ChapterEntry? = null,
 ) {
     val ready get() = gap.ready
     val read get() = story.readAt != null
@@ -1157,8 +1162,16 @@ class Repository private constructor(context: Context) {
             })
         }.filter { !it.series.prologue || it.chapters.isNotEmpty() }
         val added = addedChapters(entries)
-        if (added.isEmpty()) return entries
-        return entries.map { s -> s.copy(chapters = s.chapters.map { c -> added[c.story.pathId]?.let { c.copy(added = true, continues = it) } ?: c }) }
+        val open = entries.flatMap { it.chapters }.filter { it.ready && !it.read }.associateBy { it.story.pathId }
+        // The open chapter whose lesson teaches a point: its lesson can be taken now.
+        fun teacher(point: String) = catalog.topicOf(point)?.let { t -> catalog.teaching(t.id).firstNotNullOfOrNull { open[it.second.story.id] } }
+        return entries.map { s ->
+            s.copy(chapters = s.chapters.map { c ->
+                val opensWith = if (c.read || c.series.prologue || !StoryPath.opensWithLesson(c.gap) { teacher(it) != null }) null else c.gap.grammar.firstNotNullOfOrNull(::teacher)
+                val more = added[c.story.pathId]
+                if (more != null || opensWith != null) c.copy(added = more != null, continues = more ?: 0, opensWith = opensWith) else c
+            })
+        }
     }
 
     /**
