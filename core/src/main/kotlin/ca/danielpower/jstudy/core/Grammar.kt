@@ -565,7 +565,7 @@ internal object Grammar {
         // Te-form patterns.
         point(
             "te", "～て", 5, "and; (casual) please",
-            "The て form links actions in order (起きて、食べる) and describes with adjectives (安くて、うまい). At the end of a sentence it's a casual request, as friends say it (待って, wait). It changes a verb just as ～た does: 待って, 飲んで. Patterns like ～てください build on it.",
+            "The て form links actions in order (起きて、食べる) and describes with adjectives (安くて、うまい). At the end of a sentence it's a casual request, as friends say it (待って, wait). It changes a verb just as ～た does: 待つ, 待った, 待って. Patterns like ～てください build on it.",
             "ラーメンを食べて、ビールを飲む。", "I eat ramen and drink a beer.",
             listOf(te),
             // The で after a noun or na-adjective (静かで), which links the same way.
