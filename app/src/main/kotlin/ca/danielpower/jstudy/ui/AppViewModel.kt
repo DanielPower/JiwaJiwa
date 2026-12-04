@@ -299,6 +299,8 @@ sealed interface KanaStep {
         val looks: List<KanaLookNote>,
         val preview: Boolean = false,
         val comingUp: List<Pair<String, List<String>>> = emptyList(),
+        /** "like あ" for a katakana whose hiragana you've met, by kana. */
+        val likes: Map<String, String> = emptyMap(),
     ) : KanaStep
 
     /** A page on what's new in a set, before its [intro]; [examples] for the borrowed sounds' rows, by kana. */
@@ -446,6 +448,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var kanaNoSound = false
     // The new set's lesson or intro, held until the checks before it are done.
     private var kanaIntro: KanaStep? = null
+
+    /** Lessons still to show after the one open, before a preview's kana (#299). */
+    private var kanaLessonsAfter: List<KanaLesson> = emptyList()
     private var kanaThenCards = false
     // A kana warm-up's chapter, opened once its row's practice is done.
     private var kanaThenStory: Long? = null
@@ -801,6 +806,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val s = repo.kanaSession(now(), more, withSet, warmUp?.first)
         kanaSession = s
         kanaIntro = null
+        kanaLessonsAfter = emptyList()
         if (s.newSet.isEmpty()) return askKana()
         val state = repo.kanaState()
         val texts = s.newSet.map { it.text }
@@ -810,6 +816,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             state.setNumber(texts.first()),
             state.introLine(texts.first()),
             KanaLooks.notesFor(texts),
+            likes = likes(state, texts),
         )
         val lesson = if (warmUp != null) warmUp.second else state.nextLesson()
         kanaIntro = if (lesson == null) intro else KanaStep.Lesson(lesson, intro, if (lesson == KanaLesson.BORROWED) repo.kanaExamples(BORROWED_ROWS) else emptyMap())
@@ -839,9 +846,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val (here, later) = KanaPreview.groups(kana)
         val comingUp = later.map { g -> KanaPreview.laterLine(g.first(), examples[g.first().kana]?.meaning.orEmpty()) to g.map { it.kana } }
         val line = if (here.isEmpty()) PREVIEW_LATER_LINE else PREVIEW_LINE
-        kanaIntro = KanaStep.Intro(s.newSet, examples, 0, line, emptyList(), preview = true, comingUp = comingUp)
+        val state = repo.kanaState()
+        val texts = s.newSet.map { it.text }
+        val intro = KanaStep.Intro(s.newSet, examples, 0, line, emptyList(), preview = true, comingUp = comingUp, likes = likes(state, texts))
+        // The first ゛ or katakana gets its lesson first, as a set's would (#299).
+        val lessons = state.previewLessons(texts)
+        kanaIntro = lessons.firstOrNull()?.let { KanaStep.Lesson(it, intro, emptyMap()) } ?: intro
+        kanaLessonsAfter = lessons.drop(1)
         askKana()
     }
+
+    private fun likes(state: KanaState, texts: List<String>): Map<String, String> =
+        texts.mapNotNull { t -> state.likeLine(t)?.let { t to it } }.toMap()
 
     /** The preview's done or skipped: on to its chapter, its grammar page first. */
     private fun endKanaPreview(): Boolean {
@@ -853,7 +869,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** On from a set's lesson to its intro. */
-    fun kanaLessonDone() = _screen.update { s -> if (s is Screen.Kana && s.step is KanaStep.Lesson) s.copy(step = s.step.intro) else s }
+    fun kanaLessonDone() {
+        val s = _screen.value as? Screen.Kana ?: return
+        val step = s.step as? KanaStep.Lesson ?: return
+        val next = kanaLessonsAfter.firstOrNull()
+        kanaLessonsAfter = kanaLessonsAfter.drop(1)
+        _screen.value = s.copy(step = next?.let { step.copy(lesson = it) } ?: step.intro)
+    }
 
     /** On from a new set's intro; with [know], "I know these": each is asked once, and quick and right is clear. */
     fun practiseKana(know: Boolean = false) = launchIo {

@@ -210,6 +210,27 @@ data class KanaState(
         return parts.isNotEmpty() && parts.all { it in set || (KanaCourse.unit(it) != null && stage(it) != KanaStage.NEW) }
     }
 
+    /**
+     * The lessons a chapter's preview of [kana] opens with (#299): ゛'s, the
+     * first time a voiced kana comes up, and katakana's, the first time one
+     * does, as a set's lesson shows when practice brings it in. Each shows
+     * until a kana it's about has been practised, in either script, so a
+     * learner who reads a script already never sees it.
+     */
+    fun previewLessons(kana: List<String>): List<KanaLesson> = buildList {
+        fun firstOf(kind: (String) -> Boolean) =
+            kana.any(kind) && KanaCourse.units.none { kind(it.text) && stage(it.text) != KanaStage.NEW }
+        if (firstOf(KanaCourse::voiced)) add(KanaLesson.DAKUTEN)
+        if (firstOf { KanaCourse.unit(it)?.script == Script.KATAKANA }) add(KanaLesson.KATAKANA)
+    }
+
+    /** "like あ" for a katakana whose hiragana you've met (#299): the same sound, in a shape you know. */
+    fun likeLine(text: String): String? {
+        val unit = KanaCourse.unit(text)?.takeIf { it.script == Script.KATAKANA && !it.mark } ?: return null
+        val hiragana = Kana.toHiragana(unit.text).takeIf { it != unit.text && KanaCourse.unit(it) != null } ?: return null
+        return if (stage(hiragana) != KanaStage.NEW) "like $hiragana" else null
+    }
+
     /** The line its intro opens with, for the set [text] is in. */
     fun introLine(text: String): String = KanaCourse.introLine(sets.first { text in it.kana })
 

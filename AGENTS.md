@@ -171,6 +171,11 @@ version 9 deleted the old kana cards):
   vowel, except し, said shi."), and ends with the worst lookalikes, each
   told apart on the later kana's set whatever row the other is in
   (`KanaLooks.notesFor`; Daniel, 2026-10-20: ぬ and め, ね and れ, る and ろ).
+  A chapter's kana preview opens with ゛'s lesson the first time a voiced
+  kana comes up, and katakana's the first time a katakana does
+  (`KanaState.previewLessons`, #299). A katakana's row, there and in a
+  set's intro, likens it to its hiragana once that's met ("ア · a, like
+  あ"), and ゛ and ゜ named in a line are drawn at kana size.
 - No kana gating. Stories show romaji (Hepburn without macrons: koohii,
   kon'ya; the particles は and へ as wa and e, from the tokenizer's
   pronunciation, `ReadingWord.particles`; in its word's colour, indigo

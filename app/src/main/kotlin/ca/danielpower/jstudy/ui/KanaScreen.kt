@@ -39,9 +39,23 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.KanaCounts
@@ -82,7 +96,7 @@ private fun KanaIntro(step: KanaStep.Intro, vm: AppViewModel) {
                 modifier = Modifier.padding(bottom = 8.dp),
             )
             val later = step.comingUp.flatMapTo(HashSet()) { it.second }
-            for (unit in step.units.filter { it.text !in later }) IntroRow(unit, step.examples[unit.text], step.preview) { vm.sayKana(unit.text) }
+            for (unit in step.units.filter { it.text !in later }) IntroRow(unit, step.examples[unit.text], step.preview, step.likes[unit.text]) { vm.sayKana(unit.text) }
             // A later word's kana under one quiet line naming it, not the word on every row.
             for ((line, kana) in step.comingUp) {
                 Text(
@@ -91,7 +105,7 @@ private fun KanaIntro(step: KanaStep.Intro, vm: AppViewModel) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
                 )
-                for (unit in step.units.filter { it.text in kana }) IntroRow(unit, null, step.preview) { vm.sayKana(unit.text) }
+                for (unit in step.units.filter { it.text in kana }) IntroRow(unit, null, step.preview, step.likes[unit.text]) { vm.sayKana(unit.text) }
             }
             if (step.looks.isNotEmpty()) LookAlike(step.looks, vm::sayKana)
         }
@@ -140,12 +154,13 @@ internal fun NewKanaBar(set: Int, onClose: () -> Unit, preview: Boolean = false)
 }
 
 @Composable
-private fun IntroRow(unit: KanaUnit, example: KanaExample?, preview: Boolean, onSay: () -> Unit) {
+private fun IntroRow(unit: KanaUnit, example: KanaExample?, preview: Boolean, like: String?, onSay: () -> Unit) {
     val word = example?.let { exampleLine(unit.text, it) }
     // How a voiced or combined kana is built on one met already: "フ with ゛ · fu → bu".
     // A preview always shows the chapter's word, which is the point of it.
     // A particle met in its phrase says so in place of the kana's own note: "は is ha; as a particle it's said wa".
-    val lines = listOfNotNull(KanaCourse.built(unit.text), (example?.note ?: unit.note).takeIf { preview }, if (preview) word else unit.note ?: word)
+    // A katakana next to the hiragana you know for it: ア · a, like あ.
+    val lines = listOfNotNull(KanaCourse.built(unit.text), like, (example?.note ?: unit.note).takeIf { preview }, if (preview) word else unit.note ?: word)
     KanaRow(unit.text, soundLabel(unit), lines, onSay.takeIf { !unit.mark })
 }
 
@@ -165,7 +180,7 @@ internal fun KanaRow(text: String, label: String, lines: List<String>, onSay: ((
         Text(text, fontFamily = Gothic, fontSize = if (text.length > 1) 34.sp else 44.sp, lineHeight = 50.sp, modifier = Modifier.width(76.dp), textAlign = TextAlign.Center)
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            for (line in lines) Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            for (line in lines) MarkedText(line, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (onSay != null) SayButton(onClick = onSay)
     }
@@ -204,6 +219,60 @@ internal fun LookAlike(notes: List<KanaLookNote>, onSay: (String) -> Unit) {
             }
         }
         Text("They come up as wrong answers for each other.", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+    }
+}
+
+/**
+ * [text] with each ゛ and ゜ named in it drawn the size they are on a kana, and in
+ * ink: as characters they're a faint speck in the corner of their box (#299).
+ */
+@Composable
+internal fun MarkedText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+    if ('゛' !in text && '゜' !in text) return Text(text, style = style, color = color, modifier = modifier)
+    val marked = buildAnnotatedString {
+        for (c in text) when (c) {
+            '゛' -> appendInlineContent(DAKUTEN, "゛")
+            '゜' -> appendInlineContent(HANDAKUTEN, "゜")
+            else -> append(c)
+        }
+    }
+    val ink = MaterialTheme.colorScheme.onSurface
+    val box = Placeholder(1.1.em, 1.1.em, PlaceholderVerticalAlign.TextCenter)
+    val content = mapOf(
+        DAKUTEN to InlineTextContent(box) { MarkGlyph(ink, round = false) },
+        HANDAKUTEN to InlineTextContent(box) { MarkGlyph(ink, round = true) },
+    )
+    Text(marked, style = style, color = color, modifier = modifier, inlineContent = content)
+}
+
+private const val DAKUTEN = "dakuten"
+private const val HANDAKUTEN = "handakuten"
+
+/**
+ * ゛ (two strokes) or ゜ (a ring) at the top right of a faint kana-sized box, where
+ * they sit on a kana, so they don't read as a quote mark beside the text (#360).
+ */
+@Composable
+private fun MarkGlyph(ink: Color, round: Boolean) {
+    val faint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+    Canvas(Modifier.fillMaxSize()) {
+        val w = size.width
+        val h = size.height
+        val stroke = h * 0.11f
+        drawRoundRect(
+            faint,
+            topLeft = Offset(w * 0.06f, h * 0.14f),
+            size = Size(w * 0.68f, h * 0.8f),
+            cornerRadius = CornerRadius(h * 0.06f),
+            style = Stroke(h * 0.045f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(h * 0.09f, h * 0.06f))),
+        )
+        if (round) {
+            drawCircle(ink, radius = w * 0.11f, center = Offset(w * 0.8f, h * 0.2f), style = Stroke(stroke * 0.8f))
+        } else {
+            for (x in listOf(0.68f, 0.88f)) {
+                drawLine(ink, Offset(w * x, h * 0.02f), Offset(w * (x + 0.08f), h * 0.36f), stroke, StrokeCap.Round)
+            }
+        }
     }
 }
 
