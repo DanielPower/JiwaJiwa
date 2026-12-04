@@ -74,6 +74,9 @@ class ReaderTrapsTest {
         Case("ビール、飲んじゃう。", "飲んじゃう", "飲む", "のんじゃう", "のむ", "te-shimau"),
         // A table's lone あの is "that", not the "um" of a pause.
         Case("あの", "あの", "あの", "あの", "あの"),
+        // カレー before a comma is the food, not a name.
+        Case("ここのカレー、うまいよ。", "カレー", "カレー", "かれー", "カレー"),
+        Case("…カレー、食べたい。", "カレー", "カレー", "かれー", "カレー"),
     )
 
     @Test
