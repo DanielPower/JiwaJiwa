@@ -434,9 +434,28 @@ data class LockInfo(
     val grammar: List<Pair<GrammarTopic, List<ChapterEntry>>>,
     /** Open, unread chapters that have some of the new words, most first, with how many. */
     val sources: List<Pair<ChapterEntry, Int>>,
-    /** Reading this story's earlier chapters gives you every one of the new words. */
-    val earlierCover: Boolean,
+    /** What this story's earlier chapters still to be read teach of the new words. */
+    val earlier: TaughtEarlier?,
 )
+
+/** [words] of a chapter's new words, taught by the unread chapters before it numbered [from] to [to]. */
+data class TaughtEarlier(val from: Int, val to: Int, val words: Int)
+
+/**
+ * What the unread chapters before [entry] in its [story] teach of its new words, from the first of them that
+ * has one to the last, so a chapter that wouldn't help is never named. Null when none does.
+ */
+fun taughtEarlier(entry: ChapterEntry, story: List<ChapterEntry>): TaughtEarlier? {
+    // A word with no dictionary entry is never learned, so reading doesn't teach it.
+    val wanted = entry.gap.words.filter { it.wordId != null }.mapTo(HashSet()) { it.key }
+    val taught = HashSet<String>()
+    val teachers = story.filter { c ->
+        c.chapter.number < entry.chapter.number && !c.read && !c.atLevel &&
+            c.gap.words.filter { it.key in wanted }.onEach { taught.add(it.key) }.isNotEmpty()
+    }
+    if (teachers.isEmpty()) return null
+    return TaughtEarlier(teachers.first().chapter.number, teachers.last().chapter.number, entry.gap.words.count { it.key in taught })
+}
 
 /** A grammar topic for the Dictionary tab's Grammar list: whether you've met it, where it's taught, and its page. */
 data class GrammarRow(val topic: GrammarTopic, val seen: Boolean, val taughtIn: ChapterEntry?, val pageId: Long)
@@ -1290,10 +1309,7 @@ class Repository private constructor(context: Context) {
             .filter { it.second > 0 }
             .sortedByDescending { it.second }
             .take(3)
-        val earlier = entry.series.chapters.takeWhile { it !== entry.chapter }
-            .filter { c -> chapters.firstOrNull { it.chapter === c }?.read == false }
-            .flatMap { c -> needs.getValue(c.story.id).words.mapNotNull { it.wordId } }
-            .toSet()
+        val story = path.first { s -> s.chapters.any { it === entry } }.chapters
         val found = dictionary.words(missing)
         return LockInfo(
             entry = entry,
@@ -1305,7 +1321,7 @@ class Repository private constructor(context: Context) {
             },
             grammar = grammar,
             sources = sources,
-            earlierCover = missing.isNotEmpty() && earlier.containsAll(missing),
+            earlier = taughtEarlier(entry, story),
         )
     }
 
