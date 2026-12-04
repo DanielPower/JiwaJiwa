@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,6 +35,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -328,7 +330,10 @@ private val Sample = listOf(
 
 private val SampleSize = 20.sp
 
-/** Fills lines of [perLine] characters; a full stop may hang past the end rather than start a line. */
+/**
+ * Fills lines of [perLine] characters; a full stop may hang past the end rather than start a line, so
+ * callers leave a character's room for it.
+ */
 private fun sampleLines(perLine: Int): List<List<Pair<String, String?>>> {
     val lines = mutableListOf<MutableList<Pair<String, String?>>>()
     for (cell in Sample) {
@@ -343,7 +348,7 @@ private fun HorizontalSample() {
     val em = with(LocalDensity.current) { SampleSize.toDp() }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         Column(verticalArrangement = Arrangement.spacedBy(em * 0.3f)) {
-            for (line in sampleLines((this@BoxWithConstraints.maxWidth / em).toInt().coerceAtLeast(1))) {
+            for (line in sampleLines((this@BoxWithConstraints.maxWidth / em).toInt().minus(1).coerceAtLeast(1))) {
                 Row {
                     for ((base, ruby) in line) {
                         Column(Modifier.width(em), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -363,7 +368,7 @@ private fun VerticalSample() {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // Columns run right to left, so the first is drawn at the end of the row.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(em * 0.3f, Alignment.End)) {
-            for (column in sampleLines((this@BoxWithConstraints.maxHeight / em).toInt().coerceAtLeast(1)).asReversed()) {
+            for (column in sampleLines((this@BoxWithConstraints.maxHeight / em).toInt().minus(1).coerceAtLeast(1)).asReversed()) {
                 Column {
                     for ((base, ruby) in column) {
                         Row {
@@ -384,14 +389,17 @@ private fun VerticalSample() {
 @Composable
 private fun SampleGlyph(text: String, size: TextUnit, modifier: Modifier, ruby: Boolean = false) {
     Box(modifier, contentAlignment = Alignment.Center) {
+        // At its own size, centred on the square: a glyph's line box is taller and a little wider than
+        // the square, and squeezing it in cut off its foot and right edge (#300).
         Text(
             text,
+            modifier = Modifier.wrapContentSize(unbounded = true),
             fontSize = size,
-            lineHeight = size,
             fontFamily = if (ruby) Gothic else Mincho,
             color = if (ruby) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             softWrap = false,
+            overflow = TextOverflow.Visible,
         )
     }
 }
@@ -417,7 +425,9 @@ private fun ColumnScope.ReminderPage(state: Screen.Setup, vm: AppViewModel) {
             SecondaryButton(onClick = { vm.editSetup { it.copy(reminderMinute = null) } }) { Text("No reminder") }
         }
     }
-    Help("You can change the kana you know, your level and the reminder later in Settings.")
+    // Only those who read both were asked their level.
+    val level = if (SetupPage.LEVEL in state.pages) ", your level" else ""
+    Help("You can change the kana you know$level and the reminder later in Settings.")
 }
 
 /** How [KanaKnown] reads on its chips. */

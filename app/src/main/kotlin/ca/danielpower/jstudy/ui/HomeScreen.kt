@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.ui
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -48,6 +49,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
@@ -153,9 +155,8 @@ private fun HomeHeader(today: Long, onSettings: () -> Unit) {
             Text("学", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = MaterialTheme.colorScheme.onPrimary)
         }
         Text("Jiwa Jiwa", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.weight(1f))
-        val day = LocalDate.ofEpochDay(today)
         Text(
-            day.format(DateTimeFormatter.ofPattern("M月d日（E）", Locale.JAPANESE)),
+            homeDate(LocalDate.ofEpochDay(today), LocalConfiguration.current.locales[0]),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -278,6 +279,15 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
             )
         }
     }
+}
+
+/**
+ * Home's date in English, "Fri, Dec 4", ordered as the device's region writes it ("Fri 4 Dec" in the UK),
+ * since the rest of the app is English and a Japanese date would be a beginner's first unread kanji (#300).
+ */
+internal fun homeDate(day: LocalDate, locale: Locale): String {
+    val english = Locale("en", locale.country)
+    return day.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(english, "EEEMMMd"), english))
 }
 
 /**
