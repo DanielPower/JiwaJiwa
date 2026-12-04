@@ -30,12 +30,13 @@ enum class KanaNote(val id: String, val kana: List<String>) {
 
     /** The note's line, for [k], one of [kana], first seen in word [i] of [words]. */
     internal fun text(k: String, words: List<ReadingWord>, i: Int): String = when (this) {
-        SHI -> "$k is said shi, not si."
-        CHI -> "$k is said chi, not ti."
-        TSU -> "$k is said tsu, not tu."
+        // The row's first kana, in [k]'s own script: the サ row for シ.
+        SHI -> "In the ${if (k == "シ") "サ" else "さ"} row, $k is said shi."
+        CHI -> "In the ${if (k == "チ") "タ" else "た"} row, $k is said chi."
+        TSU -> "In the ${if (k == "ツ") "タ" else "た"} row, $k is said tsu."
         WA -> "は is ha; as a particle it's said wa."
         E -> "へ is he; as a particle it's said e."
-        O -> "を is said o. It only marks an object."
+        O -> "を is said o, like お. It's only used as a particle."
         SMALL_TSU -> {
             // A っ at a word's end doubles the next word's sound (行っ before た), so the example takes both.
             val word = words[i]

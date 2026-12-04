@@ -24,7 +24,7 @@ class KanaNotesTest {
             listOf(
                 KanaNoteAt(KanaNote.WA, 1, "は is ha; as a particle it's said wa."),
                 KanaNoteAt(KanaNote.SMALL_TSU, 1, "A small っ doubles the next sound: 行った is itta."),
-                KanaNoteAt(KanaNote.CHI, 2, "ち is said chi, not ti."),
+                KanaNoteAt(KanaNote.CHI, 2, "In the た row, ち is said chi."),
             ),
             notes,
         )
@@ -61,5 +61,14 @@ class KanaNotesTest {
         val shown = KanaNotes.shownBefore(listOf(Triple("a/zero", listOf(listOf(word("あっち"))), emptyList()), Triple("a/one", chapter, emptyList())), learning)
         assertEquals(mapOf("small-tsu" to "a/zero", "chi" to "a/zero", "wa" to "a/one"), shown)
         assertTrue(KanaNotes.pick(chapter, learning, shown, "a/two").isEmpty())
+    }
+
+    @Test
+    fun `を and katakana get their own wording`() {
+        val notes = KanaNotes.pick(listOf(listOf(word("シャツ", "しゃつ"), word("を"))), learning, emptyMap(), "a/one")
+        assertEquals(
+            listOf("In the サ row, シ is said shi.", "In the タ row, ツ is said tsu.", "を is said o, like お. It's only used as a particle."),
+            notes.map { it.text },
+        )
     }
 }
