@@ -17,6 +17,8 @@ data class Candidate<out T>(
     val pages: Int = 0,
     /** Whether you opened it and left before finishing, even on its first page. */
     val opened: Boolean = false,
+    /** Whether the stories added it behind where you'd read to, and it hasn't been pointed out yet ([AddedChapters]). */
+    val added: Boolean = false,
 )
 
 enum class ReadKind {
@@ -34,6 +36,9 @@ enum class ReadKind {
 
     /** Past today's limit: a chapter with nothing new instead. */
     SIDE,
+
+    /** A chapter the stories added behind where you'd read to ([AddedChapters]). */
+    ADDED,
 }
 
 /** What Home suggests for this session. */
@@ -60,9 +65,6 @@ sealed interface NextUp<out T> {
     /** Every chapter has been read and nothing is due. */
     data object AllRead : NextUp<Nothing>
 }
-
-/** The chapter a chapter's end page offers next, and [back], the first one you haven't read, when that's another. */
-data class After<out T>(val next: T, val back: T? = null)
 
 /**
  * Kana practice leading Home's card: [welcomeBack] after a break, and [then] the reviews or chapter to offer
@@ -165,21 +167,17 @@ object Suggest {
     fun <T> unfinished(chapter: Candidate<T>?): Candidate<T>? = chapter?.takeIf { it.opened || it.resumePage > 0 }
 
     /**
-     * Where a chapter's end page goes next in its story: the chapter that follows it when that's open,
-     * read or not; else the story's first open, unread chapter after [at], wrapping round; or null.
-     * [After.back] is that first unread chapter when the one that follows has been read, as after
-     * re-reading an earlier chapter: a link to pick up where you'd got to.
+     * Where a chapter's end page goes next in its story: the first open chapter after [at] you haven't
+     * read, wrapping round, or null. Never one you've read (#374): after re-reading an earlier chapter,
+     * or reading one added behind you, it's where you'd got to, not a step back.
      */
-    fun <T> after(chapters: List<T>, at: Int, open: (T) -> Boolean, read: (T) -> Boolean): After<T>? {
-        val following = chapters.getOrNull(at + 1)?.takeIf { open(it) || read(it) }
-        val unread = (chapters.drop(at + 1) + chapters.take(at)).firstOrNull { open(it) && !read(it) }
-        val next = following ?: unread ?: return null
-        return After(next, back = unread.takeIf { following != null && read(following) && it != following })
-    }
+    fun <T> after(chapters: List<T>, at: Int, open: (T) -> Boolean, read: (T) -> Boolean): T? =
+        (chapters.drop(at + 1) + chapters.take(at)).firstOrNull { open(it) && !read(it) }
 
     private fun kind(c: Candidate<*>, anyRead: Boolean) = when {
         unfinished(c) != null -> ReadKind.CONTINUE
         !anyRead -> ReadKind.START
+        c.added -> ReadKind.ADDED
         c.teachesGrammar -> ReadKind.LESSON
         else -> ReadKind.NEXT
     }
@@ -382,4 +380,32 @@ object HomeRefresh {
 
     fun needed(built: HomeBuilt?, day: Long, now: Long, progress: ProgressStamp): Boolean =
         built == null || built.day != day || built.progress != progress || now - built.at !in 0 until FRESH_MS
+}
+
+/**
+ * Chapters the stories gained behind where you'd read to (#374: The stalls came out after its
+ * readers had passed it), surfaced once on Home and the Read tab as new rather than left unseen.
+ */
+object AddedChapters {
+    /** The chapters of one story, in order, that are unread with a chapter after them read. */
+    fun <C> behind(chapters: List<C>, read: (C) -> Boolean): List<C> =
+        chapters.take(chapters.indexOfLast(read).coerceAtLeast(0)).filterNot(read)
+
+    /** [added]: the chapters to surface; [listed]: the record to keep. */
+    data class Result(val added: Set<String>, val listed: Set<String>)
+
+    /**
+     * Of [all] chapter ids, those [behind] you and [open] that [listed] doesn't have are new to you.
+     * Every chapter that isn't behind you joins the record, so one appended at the end, which you'll
+     * come to in order, is never surfaced; one behind you joins it once surfaced ([surfaced]). With no
+     * record yet (null), it starts as every chapter not behind you, so an existing reader still sees
+     * one added before the record existed.
+     */
+    fun of(all: Collection<String>, behind: Set<String>, open: Set<String>, listed: Set<String>?): Result {
+        val base = listed ?: all.filterNot { it in behind }.toSet()
+        return Result(behind.intersect(open) - base, base + all.filterNot { it in behind })
+    }
+
+    /** The record once [ids] have been surfaced. */
+    fun surfaced(listed: Set<String>, ids: Collection<String>): Set<String> = listed + ids
 }

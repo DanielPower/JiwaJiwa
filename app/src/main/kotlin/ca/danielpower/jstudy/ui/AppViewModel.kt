@@ -36,6 +36,7 @@ import ca.danielpower.jstudy.core.Recording
 import ca.danielpower.jstudy.core.StudyClock
 import ca.danielpower.jstudy.core.StudySession
 import ca.danielpower.jstudy.core.StudySettings
+import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.data.BackupException
 import ca.danielpower.jstudy.data.ChapterEntry
@@ -367,7 +368,7 @@ data class ReadImpact(
 /** The next chapter to read, and how to name it on the button. */
 /** A chapter to go to, and its button's label; [back] is a quieter link to pick up at your first unread chapter. */
 /** [branch] is a quieter link to a new story finishing the chapter opened. */
-data class NextStep(val storyId: Long, val label: String, val back: NextStep? = null, val branch: NextStep? = null)
+data class NextStep(val storyId: Long, val label: String, val branch: NextStep? = null)
 
 
 
@@ -509,6 +510,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         session = null
         undo = null
         val home = Screen.Home(repo.dashboard(now()))
+        // A chapter added behind you is pointed out once (#374): this Home shows it, the next won't.
+        (home.dashboard.next as? NextUp.Read)?.chapter?.takeIf { it.added }?.let { repo.surfaceAdded(listOf(it.item)) }
         homeBuilt = home to HomeBuilt(home.dashboard.today, now(), repo.progressStamp())
         _screen.value = home
     }
@@ -1126,6 +1129,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // The chapters whose first line the Read tab shows: each story's next, and those with nothing new.
         val aside = repo.warmUpsAside()
         val lines = path.filter { it.shown }.map { it.next ?: it.chapters.first() } + nothingNew + listOfNotNull(next, aside?.let { it.next ?: it.chapters.first() })
+        // A chapter added behind you is pointed out once (#374), on its story's card.
+        repo.surfaceAdded(path.mapNotNull { s -> s.next?.takeIf { it.added } })
         _screen.value = Screen.Stories(
             path = path,
             aside = aside,
@@ -1352,8 +1357,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * After [chapter]: its story's next chapter ([Suggest.after]), with a link to pick up at the first one you haven't
-     * read when you've re-read an earlier one; or else the next story on the path that has one.
+     * After [chapter]: its story's next chapter you haven't read ([Suggest.after]), or else the next story on the
+     * path that has one.
      */
     private fun nextStep(chapter: ChapterEntry): NextStep? = repo.onePath {
         val path = repo.storyPath()
@@ -1364,7 +1369,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         fun adds(c: ChapterEntry) = if (repo.isWarmUp(c.story)) 0 else c.gap.newWords
         val step = if (after != null) {
             fun name(c: ChapterEntry) = "${c.chapter.number}. ${c.chapter.story.title}"
-            NextStep(after.next.story.id, pace.withNew("Next: ${name(after.next)}", adds(after.next)), after.back?.let { NextStep(it.story.id, "Pick up at ${name(it)}") })
+            NextStep(after.story.id, pace.withNew("Next: ${name(after)}", adds(after)))
         } else {
             val other = path.firstOrNull { it.series.id != chapter.series.id && it.next != null } ?: return@onePath null
             NextStep(other.next!!.story.id, pace.withNew("Next story: ${other.series.title}", adds(other.next!!)))

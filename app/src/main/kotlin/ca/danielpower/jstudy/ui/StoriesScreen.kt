@@ -407,6 +407,7 @@ private fun PathRow(
                     Text(
                         // Chapters already at your level aren't counted as unread: say why they're passed instead.
                         when {
+                            next?.added == true -> "Chapter ${next.chapter.number} was just added"
                             folded > 0 -> startReason(PathStart(0, folded))!!
                             waiting.isNotEmpty() -> {
                                 // What opens them: their lesson, else how many more words ("Chapters 1–2 open after 4 more of their words").
@@ -2667,8 +2668,8 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             }
         }
         if (review != null && !reviewFirst) Review(main = false)
-        // After a re-read, pick up at the first chapter you haven't read; and any new story this one opened.
-        for (link in listOfNotNull(nextStep?.back, nextStep?.branch)) {
+        // Any new story this one opened.
+        for (link in listOfNotNull(nextStep?.branch)) {
             TextButton(onClick = { vm.openStory(link.storyId) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                 Text(link.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
