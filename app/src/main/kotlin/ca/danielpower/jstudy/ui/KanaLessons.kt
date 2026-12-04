@@ -201,11 +201,11 @@ private fun Heading(text: String) {
 /** A paragraph; [small] for an aside, muted. */
 @Composable
 private fun Para(text: String, top: Dp = 0.dp, bottom: Dp = 0.dp, small: Boolean = false) {
-    Text(
-        withMarks(text),
-        style = if (small) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
-        color = if (small) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
-        modifier = Modifier.padding(top = top, bottom = bottom),
+    MarkedText(
+        text,
+        if (small) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
+        if (small) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
+        Modifier.padding(top = top, bottom = bottom),
     )
 }
 

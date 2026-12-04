@@ -39,11 +39,17 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -171,7 +177,7 @@ internal fun KanaRow(text: String, label: String, lines: List<String>, onSay: ((
         Text(text, fontFamily = Gothic, fontSize = if (text.length > 1) 34.sp else 44.sp, lineHeight = 50.sp, modifier = Modifier.width(76.dp), textAlign = TextAlign.Center)
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            for (line in lines) Text(withMarks(line), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            for (line in lines) MarkedText(line, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (onSay != null) SayButton(onClick = onSay)
     }
@@ -214,16 +220,44 @@ internal fun LookAlike(notes: List<KanaLookNote>, onSay: (String) -> Unit) {
 }
 
 /**
- * [text] with each ゛ and ゜ named in it drawn at a kana's size and in ink: at
- * the text's own size they're a faint speck (#299).
+ * [text] with each ゛ and ゜ named in it drawn the size they are on a kana, and in
+ * ink: as characters they're a faint speck in the corner of their box (#299).
  */
 @Composable
-internal fun withMarks(text: String): AnnotatedString {
-    if ('゛' !in text && '゜' !in text) return AnnotatedString(text)
+internal fun MarkedText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+    if ('゛' !in text && '゜' !in text) return Text(text, style = style, color = color, modifier = modifier)
+    val marked = buildAnnotatedString {
+        for (c in text) when (c) {
+            '゛' -> appendInlineContent(DAKUTEN, "゛")
+            '゜' -> appendInlineContent(HANDAKUTEN, "゜")
+            else -> append(c)
+        }
+    }
     val ink = MaterialTheme.colorScheme.onSurface
-    return buildAnnotatedString {
-        for (c in text) {
-            if (c == '゛' || c == '゜') withStyle(SpanStyle(fontSize = 1.5.em, color = ink, fontFamily = Gothic)) { append(c) } else append(c)
+    val box = Placeholder(0.6.em, 1.em, PlaceholderVerticalAlign.TextCenter)
+    val content = mapOf(
+        DAKUTEN to InlineTextContent(box) { MarkGlyph(ink, round = false) },
+        HANDAKUTEN to InlineTextContent(box) { MarkGlyph(ink, round = true) },
+    )
+    Text(marked, style = style, color = color, modifier = modifier, inlineContent = content)
+}
+
+private const val DAKUTEN = "dakuten"
+private const val HANDAKUTEN = "handakuten"
+
+/** ゛ as two short slanting strokes, or ゜ as a small ring, filling the top of a kana-sized box. */
+@Composable
+private fun MarkGlyph(ink: Color, round: Boolean) {
+    Canvas(Modifier.fillMaxSize()) {
+        val w = size.width
+        val h = size.height
+        val stroke = h * 0.08f
+        if (round) {
+            drawCircle(ink, radius = w * 0.26f, center = Offset(w * 0.5f, h * 0.32f), style = Stroke(stroke))
+        } else {
+            for (x in listOf(0.18f, 0.6f)) {
+                drawLine(ink, Offset(w * x, h * 0.05f), Offset(w * (x + 0.18f), h * 0.45f), stroke, StrokeCap.Round)
+            }
         }
     }
 }
