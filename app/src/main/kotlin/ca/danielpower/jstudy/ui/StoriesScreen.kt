@@ -104,6 +104,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ca.danielpower.jstudy.core.BranchPoint
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.FlowWord
 import ca.danielpower.jstudy.core.Furigana
@@ -174,6 +175,10 @@ internal sealed interface ReadRow {
         val quiet: Boolean = false,
         val dimmed: Boolean = false,
     ) : ReadRow { override val key = "$section:${entry.series.id}" }
+    /** The branches past the first few, folded away. */
+    data class BranchFold(val count: Int, val open: Boolean) : ReadRow { override val key = "branch-fold" }
+    /** A branch under that fold, on a smaller card. */
+    data class Branch(val entry: SeriesEntry) : ReadRow { override val key = "branch:${entry.series.id}" }
     data class AtLevelFold(val count: Int, val open: Boolean) : ReadRow { override val key = "at-level" }
     data class AtLevel(val entry: SeriesEntry) : ReadRow { override val key = "at-level:${entry.series.id}" }
     data object OptionalNote : ReadRow { override val key = "optional-note" }
@@ -181,8 +186,36 @@ internal sealed interface ReadRow {
     data class Locked(val entry: SeriesEntry, val first: ChapterEntry) : ReadRow { override val key = "coming-up:${entry.series.id}" }
 }
 
+/** How many branching stories show before the rest fold away; every started one shows, however many. */
+const val BRANCHES_SHOWN = 3
+
+/** A branching story you're partway through: not finished, with a chapter read or one left part way at [place]. */
+private fun started(entry: SeriesEntry, place: ReaderPlace?) =
+    entry.readCount < entry.chapters.size && (entry.readCount > 0 || holds(entry, place))
+
+private fun holds(entry: SeriesEntry, place: ReaderPlace?) = place != null && entry.chapters.any { it.story.id == place.storyId }
+
+/**
+ * The stories branching off your path, easiest to pick from first: the ones you've started (the one you
+ * left part way, then the latest read), then new ones whose branch point you've read, the newest first,
+ * then those you haven't reached, the nearest first, and finished ones last. Fewer new words breaks a tie.
+ */
+internal fun branchOrder(stories: List<SeriesEntry>, points: Map<String, BranchPoint>, place: ReaderPlace?): List<SeriesEntry> {
+    fun at(e: SeriesEntry) = points[e.series.id]?.at ?: -1
+    val tie = compareBy<SeriesEntry>({ it.next?.gap?.words?.size ?: Int.MAX_VALUE }, { it.series.title })
+    val (finished, unfinished) = stories.partition { it.readCount == it.chapters.size }
+    val (going, new) = unfinished.partition { started(it, place) }
+    val (passed, ahead) = new.partition { points[it.series.id]?.read != false }
+    val latest = compareByDescending<SeriesEntry> { holds(it, place) }
+        .thenByDescending { e -> e.chapters.maxOfOrNull { it.story.readAt ?: 0L } ?: 0L }
+    return going.sortedWith(latest.then(tie)) +
+        passed.sortedWith(compareByDescending<SeriesEntry> { at(it) }.then(tie)) +
+        ahead.sortedWith(compareBy<SeriesEntry> { at(it) }.then(tie)) +
+        finished.sortedWith(compareByDescending<SeriesEntry> { at(it) }.then(tie))
+}
+
 /** The Read tab's rows for [state], with the folds open or not. */
-internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen: Boolean): List<ReadRow> = buildList {
+internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen: Boolean, branchesOpen: Boolean = false): List<ReadRow> = buildList {
     add(ReadRow.Title)
     // The stories that come with the app, shown once a chapter is within reach.
     // Those already at your level are folded away after them.
@@ -227,7 +260,17 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
         val (branching, main) = others.partition { it.series.id in state.branches }
         if (branching.isNotEmpty()) {
             add(ReadRow.Label("Branching off your path", gap = true))
-            branching.forEach { add(ReadRow.Story(it, "branching", branch = state.branches[it.series.id])) }
+            // Only a few show, so there's an obvious one to pick however many are open.
+            val ordered = branchOrder(branching, state.branchPoints, state.place)
+            val going = ordered.count { started(it, state.place) }
+            val new = ordered.drop(going).count { it.readCount < it.chapters.size }
+            val top = going + minOf(new, maxOf(1, BRANCHES_SHOWN - going))
+            ordered.take(top).forEach { add(ReadRow.Story(it, "branching", branch = state.branches[it.series.id])) }
+            val more = ordered.drop(top)
+            if (more.isNotEmpty()) {
+                add(ReadRow.BranchFold(more.size, branchesOpen))
+                if (branchesOpen) more.forEach { add(ReadRow.Branch(it)) }
+            }
         }
         if (side.isNotEmpty()) {
             add(ReadRow.Label("Side stories", gap = true))
@@ -261,7 +304,8 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
     LaunchedEffect(state.nothingNewFirst) { if (state.nothingNewFirst) list.scrollToItem(0) }
     var atLevelOpen by rememberSaveable { mutableStateOf(false) }
     var comingUpOpen by rememberSaveable { mutableStateOf(false) }
-    val rows = remember(state, atLevelOpen, comingUpOpen) { readRows(state, atLevelOpen, comingUpOpen) }
+    var branchesOpen by rememberSaveable { mutableStateOf(false) }
+    val rows = remember(state, atLevelOpen, comingUpOpen, branchesOpen) { readRows(state, atLevelOpen, comingUpOpen, branchesOpen) }
     LazyColumn(
         Modifier.fillMaxSize(),
         state = list,
@@ -287,6 +331,8 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                         onLesson = vm::openStory,
                     ) { vm.openPathStory(row.entry) }
                 }
+                is ReadRow.BranchFold -> FoldRow("More branches · ${row.count}", row.open) { branchesOpen = !branchesOpen }
+                is ReadRow.Branch -> BranchRow(row.entry, state.branchPoints[row.entry.series.id], state.romaji) { vm.openPathStory(row.entry) }
                 is ReadRow.AtLevelFold -> FoldRow("Already at your level · ${row.count}", row.open) { atLevelOpen = !atLevelOpen }
                 is ReadRow.AtLevel -> AtLevelRow(row.entry, state.romaji) { vm.openPathStory(row.entry) }
                 ReadRow.OptionalNote -> Text(
@@ -314,12 +360,58 @@ private fun FoldRow(label: String, open: Boolean, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        SectionLabel(label)
+        // The label gives way, so large text that wraps it doesn't push the arrow off.
+        SectionLabel(label, Modifier.weight(1f, fill = false))
         Icon(
             if (open) WashiIcons.Up else WashiIcons.Down,
             contentDescription = if (open) "Hide" else "Show",
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(16.dp),
+        )
+    }
+}
+
+/**
+ * A branching story under the fold, about half a path card's height: its title, first line, and where it
+ * branches off with what's open in it.
+ */
+@Composable
+private fun BranchRow(entry: SeriesEntry, point: BranchPoint?, romaji: Map<String, String>, onClick: () -> Unit) {
+    val done = entry.readCount == entry.chapters.size
+    val next = entry.next
+    val shownChapter = next ?: entry.chapters.first()
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val status = when {
+        done -> "Read again"
+        next == null -> "More opens up as you learn"
+        next.nothingNew -> "Easy read"
+        else -> newLabel(next)
+    }
+    val color = when {
+        done -> MaterialTheme.washi.pine
+        next == null || next.nothingNew -> muted
+        else -> MaterialTheme.colorScheme.primary
+    }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(WashiShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .alpha(if (done) 0.6f else 1f),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(entry.series.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        FirstLine(shownChapter, romaji[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium)
+        Text(
+            buildAnnotatedString {
+                if (point != null) append("${point.short} · ")
+                withStyle(SpanStyle(color = color, fontWeight = FontWeight.Medium)) { append(status) }
+            },
+            style = MaterialTheme.typography.labelMedium,
+            color = muted,
         )
     }
 }
@@ -438,7 +530,8 @@ private fun PathRow(
         ) {
             Text(entry.series.title, style = MaterialTheme.typography.titleLarge)
             if (branch != null) {
-                Text(branch, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // Two lines, so large text or a narrow phone doesn't cut off "not read yet".
+                Text(branch, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             val shownChapter = next ?: entry.chapters.first()
             FirstLine(shownChapter, romaji[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium)
@@ -807,7 +900,7 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
             }
             if (foldOpen) {
                 items(folded, key = { it.story.id }) { chapter ->
-                    ChapterRow(chapter, next = false, why = false, romaji = state.romaji[chapter.chapter.story.id], onClick = { vm.openStory(chapter.story.id) })
+                    ChapterRow(chapter, entry.chapters, next = false, why = false, romaji = state.romaji[chapter.chapter.story.id], onClick = { vm.openStory(chapter.story.id) })
                 }
             }
         }
@@ -816,6 +909,7 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
         items(chapters, key = { it.story.id }) { chapter ->
             ChapterRow(
                 chapter,
+                entry.chapters,
                 next = chapter === entry.next,
                 why = chapter === firstLocked,
                 romaji = state.romaji[chapter.chapter.story.id],
@@ -850,7 +944,7 @@ private fun CastChip(name: String, dashed: Boolean = false) {
 
 /** One chapter: its number and title, its first line or that it's locked (and [why]), and a check, what's new, or a lock. */
 @Composable
-private fun ChapterRow(entry: ChapterEntry, next: Boolean, why: Boolean, romaji: String?, onClick: () -> Unit) {
+private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boolean, why: Boolean, romaji: String?, onClick: () -> Unit) {
     val locked = !entry.ready && !entry.read
     Column {
         Row(
@@ -878,7 +972,7 @@ private fun ChapterRow(entry: ChapterEntry, next: Boolean, why: Boolean, romaji:
                 )
                 if (locked) {
                     // One a lesson can open now always says so: it isn't locked for long (#382).
-                    Text(if (why || entry.opensWith != null) lockReason(entry) else "Locked", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (why || entry.opensWith != null) lockReason(entry, story) else "Locked", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     FirstLine(entry, romaji, MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -907,13 +1001,22 @@ private fun ChapterRow(entry: ChapterEntry, next: Boolean, why: Boolean, romaji:
     }
 }
 
-/** What would open a chapter, in a few words: the lesson it waits on, else how few new words it opens at. */
-private fun lockReason(entry: ChapterEntry): String {
+/**
+ * What would open a chapter, in a few words: the lesson it waits on, else how few new words it opens at.
+ * Words the unread chapters before it in its [story] will teach aren't counted against it.
+ */
+internal fun lockReason(entry: ChapterEntry, story: List<ChapterEntry> = emptyList()): String {
     val gap = entry.gap
     entry.opensWith?.let { return opensWithLine(entry.missingTopics.map { it.first.title }, it.chapter.story.title) }
     return when {
         gap.grammar.isNotEmpty() -> entry.missingTopics.firstOrNull()?.let { "Waits on the ${it.first.title} lesson" } ?: "Needs grammar you haven't met yet"
-        else -> wordsToOpen(gap.words.size, gap.allowance)
+        else -> {
+            val earlier = story.filter { it.chapter.number < entry.chapter.number && !it.read && !it.atLevel }
+            if (earlier.isEmpty()) return wordsToOpen(gap.words.size, gap.allowance)
+            // A word with no dictionary entry is never learned, so reading doesn't take it off the count.
+            val taught = earlier.flatMapTo(HashSet()) { c -> c.gap.words.filter { it.wordId != null }.map { it.key } }
+            wordsToOpen(gap.words.count { it.key !in taught }, gap.allowance, after = earlier.last().chapter.number)
+        }
     }
 }
 
@@ -934,11 +1037,16 @@ private fun lessonNames(topics: List<String>): String {
 /**
  * "12 new words · learn 4 to open": a chapter with more new words than it opens at ([allowance]),
  * with how many to learn first, so the learner needn't work it out. Without one to learn, just the count.
+ * [after] is the chapter the count assumes you've read up to, whose reading may be all it takes.
  */
-internal fun wordsToOpen(words: Int, allowance: Int): String {
+internal fun wordsToOpen(words: Int, allowance: Int, after: Int? = null): String {
     val count = if (words == 1) "1 new word" else "$words new words"
     val learn = words - allowance
-    return if (learn > 0) "$count · learn $learn to open" else count
+    return when {
+        after == null -> if (learn > 0) "$count · learn $learn to open" else count
+        learn > 0 -> "$count after Ch. $after · learn $learn to open"
+        else -> "Opens after Ch. $after"
+    }
 }
 
 /** What a locked chapter is missing, and the open chapters that have the most of it. */

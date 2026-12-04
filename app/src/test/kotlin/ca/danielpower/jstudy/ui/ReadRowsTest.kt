@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.ui
 
+import ca.danielpower.jstudy.core.BranchPoint
 import ca.danielpower.jstudy.core.Chapter
 import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.Pace
@@ -8,6 +9,7 @@ import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.StepGap
 import ca.danielpower.jstudy.core.StepWord
 import ca.danielpower.jstudy.data.ChapterEntry
+import ca.danielpower.jstudy.data.ReaderPlace
 import ca.danielpower.jstudy.data.SavedStory
 import ca.danielpower.jstudy.data.SeriesEntry
 import org.junit.Assert.assertEquals
@@ -43,8 +45,25 @@ class ReadRowsTest {
     private val warmUps = series("warm-ups", prologue = true)
     private val path = listOf(warmUps, arrival, ramen, share, stalls, band, later)
 
-    private fun keys(state: Screen.Stories, atLevel: Boolean = false, comingUp: Boolean = false) =
-        readRows(state, atLevel, comingUp).map { it.key }
+    private fun keys(state: Screen.Stories, atLevel: Boolean = false, comingUp: Boolean = false, more: Boolean = false) =
+        readRows(state, atLevel, comingUp, more).map { it.key }
+
+    /** [count] branching stories, b01 up, each branching off a later chapter than the one before; the first [started] have a chapter read. */
+    private fun branching(count: Int, started: Int = 0): Screen.Stories {
+        val stories = (1..count).map { series("b%02d".format(it), read = if (it <= started) 1 else 0) }
+        val points = stories.mapIndexed { i, s -> s.series.id to point(i) }.toMap()
+        return Screen.Stories(stories, branches = points.mapValues { it.value.label }, branchPoints = points)
+    }
+
+    private fun point(at: Int, read: Boolean = true) = BranchPoint(at, read, "After $at", "After $at")
+
+    /** [base]'s next chapter bringing [words] new words. */
+    private fun withWords(base: SeriesEntry, words: Int) =
+        base.copy(chapters = base.chapters.map { it.copy(gap = StepGap(List(words) { w -> StepWord(w.toLong(), "w$w") }, emptyList(), 9)) })
+
+    /** [base] with chapter 1 read at [at]. */
+    private fun readAt(base: SeriesEntry, at: Long) =
+        base.copy(chapters = base.chapters.mapIndexed { i, c -> if (i == 0) c.copy(story = c.story.copy(readAt = at)) else c })
 
     @Test
     fun `the list is in the same order as before, the folds closed`() {
@@ -73,6 +92,64 @@ class ReadRowsTest {
     }
 
     @Test
+    fun `branches go started first, then the latest branch point, fewer new words breaking a tie, finished last`() {
+        val older = readAt(series("older"), 10)
+        val newer = readAt(series("newer"), 20)
+        // Left part way, with nothing read yet: still the one to carry on with.
+        val partWay = series("part-way").let { s -> s.copy(chapters = s.chapters.map { it.copy(story = it.story.copy(id = 90L + it.chapter.number)) }) }
+        val early = series("early")
+        val late = series("late")
+        val few = withWords(series("few"), 1)
+        val many = withWords(series("many"), 5)
+        val done = series("done", read = 2)
+        val doneLater = series("done-later", read = 2)
+        val points = mapOf(
+            "older" to point(9), "newer" to point(1), "part-way" to point(0), "early" to point(2), "late" to point(8),
+            "few" to point(5), "many" to point(5), "done" to point(3), "done-later" to point(7),
+        )
+        val order = branchOrder(listOf(done, many, early, older, few, doneLater, newer, late, partWay), points, ReaderPlace(91, 0, 2, null))
+        assertEquals(
+            listOf("part-way", "newer", "older", "late", "few", "many", "early", "done-later", "done"),
+            order.map { it.series.id },
+        )
+    }
+
+    @Test
+    fun `a branch whose branch point you haven't read comes after those you have, nearest first`() {
+        val points = mapOf("far" to point(9, read = false), "near" to point(6, read = false), "old" to point(1), "recent" to point(4))
+        val stories = listOf("far", "old", "near", "recent", "none").map { series(it) }
+        // One with no branch point counts as read, before every other.
+        assertEquals(listOf("recent", "old", "none", "near", "far"), branchOrder(stories, points, null).map { it.series.id })
+    }
+
+    @Test
+    fun `three branches show before the fold, every started one, and at least one not started`() {
+        fun shown(started: Int) = keys(branching(16, started)).filter { it.startsWith("branching:") }
+        assertEquals(listOf("branching:b16", "branching:b15", "branching:b14"), shown(0))
+        assertEquals(listOf("branching:b01", "branching:b02", "branching:b16"), shown(2))
+        assertEquals(listOf("branching:b01", "branching:b02", "branching:b03", "branching:b04", "branching:b16"), shown(4))
+    }
+
+    @Test
+    fun `the fold lists the rest only when open, and is absent with three branches or fewer`() {
+        val closed = readRows(branching(5), false, false)
+        assertEquals(ReadRow.BranchFold(2, false), closed.filterIsInstance<ReadRow.BranchFold>().single())
+        assertEquals(emptyList<String>(), closed.map { it.key }.filter { it.startsWith("branch:") })
+        val open = keys(branching(5), more = true)
+        assertEquals(listOf("branch-fold", "branch:b02", "branch:b01"), open.takeLast(3))
+        assert("branch-fold" !in keys(branching(3), more = true))
+    }
+
+    @Test
+    fun `with every branch finished, they're all under the fold`() {
+        val done = (1..2).map { series("b$it", read = 2) }
+        val state = Screen.Stories(done, branches = done.associate { it.series.id to "After 0" })
+        val keys = keys(state, more = true)
+        assertEquals(emptyList<String>(), keys.filter { it.startsWith("branching:") })
+        assertEquals(listOf("branch:b1", "branch:b2"), keys.filter { it.startsWith("branch:") })
+    }
+
+    @Test
     fun `an open fold lists its stories right under it`() {
         val state = Screen.Stories(path)
         val open = keys(state, atLevel = true, comingUp = true)
@@ -98,9 +175,10 @@ class ReadRowsTest {
             Screen.Stories(path, aside = arrival, pace = Pace(3, 20, 0, 50), nothingNewFirst = true, nothingNew = listOf(share.chapters[0], stalls.chapters[0])),
             Screen.Stories(path, pace = Pace(20, 20, 80, 50)),
             Screen.Stories(path, next = arrival.chapters[0]),
+            branching(16),
         )
         for (state in states) for (a in listOf(false, true)) for (c in listOf(false, true)) {
-            val k = keys(state, a, c)
+            val k = keys(state, a, c, more = true)
             assertEquals(k.size, k.toSet().size)
         }
     }

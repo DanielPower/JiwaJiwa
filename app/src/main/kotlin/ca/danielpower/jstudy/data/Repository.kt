@@ -6,6 +6,7 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import ca.danielpower.jstudy.core.Answer
+import ca.danielpower.jstudy.core.BranchPoint
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.DailyLimits
@@ -1947,12 +1948,17 @@ class Repository private constructor(context: Context) {
     }
 
     /**
-     * Where each side story branches off, by story id: "After Ramen night 3 · Which one?" ([StoryCatalog.branchesFrom]).
-     * Another story says so too when it follows a chapter, not a whole story, so it runs alongside that one.
+     * Where each side story branches off, by story id ([StoryCatalog.branchPoint]). Another story has a
+     * branch point too when it follows a chapter, not a whole story, so it runs alongside that one.
      */
-    fun branches(): Map<String, String> =
-        catalog.series.filter { s -> s.side || s.after.any { a -> catalog.series.none { it.id == a } } }
-            .mapNotNull { s -> catalog.branchesFrom(s)?.let { s.id to "After $it" } }.toMap()
+    fun branchPoints(): Map<String, BranchPoint> {
+        val read = storyPath().flatMap { it.chapters }.filter { it.read }.mapTo(HashSet()) { it.chapter.story.id }
+        return catalog.series.filter { s -> s.side || s.after.any { a -> catalog.series.none { it.id == a } } }
+            .mapNotNull { s -> catalog.branchPoint(s, read)?.let { s.id to it } }.toMap()
+    }
+
+    /** Each branch point as a card says it: "After Ramen night 3 · Which one?". */
+    fun branches(points: Map<String, BranchPoint> = branchPoints()): Map<String, String> = points.mapValues { it.value.label }
 
     /** The new stories finishing [chapter] opened ([StoryCatalog.branchesAt]): open, none of them read yet, main stories first. */
     fun branchesOpenedBy(chapter: ChapterEntry): List<SeriesEntry> {

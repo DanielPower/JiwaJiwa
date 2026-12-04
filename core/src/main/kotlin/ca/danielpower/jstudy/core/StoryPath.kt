@@ -143,6 +143,13 @@ data class GrammarTopic(
     val example: Pair<String, String>? get() = page.body.lineSequence().firstOrNull()?.let { it to page.translations.first() }
 }
 
+/**
+ * Where a story branches off another: [at] is that chapter's place among all the chapters in path order,
+ * and [read] whether you've read it. A branch opens by its words, not by that chapter, so [label] and
+ * [short] say "After …" only once you have, and "Set after …" before. [short] leaves out the chapter's title.
+ */
+data class BranchPoint(val at: Int, val read: Boolean, val label: String, val short: String)
+
 /** Every story and grammar topic that comes with the app. */
 data class StoryCatalog(
     val series: List<PathSeries>,
@@ -206,6 +213,26 @@ data class StoryCatalog(
     }
 
     /**
+     * Where [series] branches off, given the chapters you've [read] (by id): the chapter its first `after`
+     * names, or a whole story's last chapter, read once all of that story is. Null when it follows nothing.
+     * Only the first `after` counts, and places are in path order, which isn't always reading order: a
+     * branch with a second `after`, or one off a story listed before the stories it follows, needs more.
+     */
+    fun branchPoint(series: PathSeries, read: Set<String>): BranchPoint? {
+        val id = series.after.firstOrNull() ?: return null
+        val from = branchesFrom(series) ?: return null
+        val all = chapters
+        val whole = this.series.firstOrNull { it.id == id }
+        val at = all.indexOfFirst { it.second.story.id == (whole?.chapters?.lastOrNull()?.story?.id ?: id) }
+        if (at < 0) return null
+        val (s, c) = all[at]
+        val done = whole?.chapters?.all { it.story.id in read } ?: (id in read)
+        val name = if (whole != null || s.single) s.title else "${s.title} ${c.number}"
+        return if (done) BranchPoint(at, true, "After $from", "After $name")
+        else BranchPoint(at, false, "Set after $from · not read yet", "Set after $name")
+    }
+
+    /**
      * The stories finishing chapter [id] lets you go on to: those whose `after` names it, or its story
      * when it's that story's last chapter, and whose other `after`s are read too ([read]).
      */
@@ -217,7 +244,8 @@ data class StoryCatalog(
         return series.filter { s -> s.after.any(::names) && s.after.all(::complete) }
     }
 
-    val chapters: List<Pair<PathSeries, Chapter>> get() = series.flatMap { s -> s.chapters.map { s to it } }
+    /** Every chapter with its story, in path order. Kept, since much looks through it, once per story or more. */
+    val chapters: List<Pair<PathSeries, Chapter>> by lazy { series.flatMap { s -> s.chapters.map { s to it } } }
 
     fun topic(id: String?): GrammarTopic? = grammar.firstOrNull { it.id == id }
 

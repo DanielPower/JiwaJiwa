@@ -109,6 +109,43 @@ class StoryPathTest {
         assertNull(catalog.branchesFrom(ramen.copy(after = emptyList())))
     }
 
+    private fun branchCatalog(): Pair<StoryCatalog, (String) -> PathSeries> {
+        fun chapter(id: String, title: String, n: Int) = Chapter(PathStory(id, title, "", emptyList()), n, null, emptyList())
+        val arrival = PathSeries("arrival", "Arrival", "", emptyList(), listOf(chapter("arrival/a", "Landing", 1), chapter("arrival/b", "The train", 2)))
+        val band = PathSeries("band", "The Band", "", listOf("arrival"), listOf(chapter("band/a", "Flyer", 1), chapter("band/b", "The studio", 2)))
+        val konbini = PathSeries("konbini", "Midnight konbini", "", listOf("arrival"), listOf(chapter("konbini/a", "Night", 1)))
+        fun after(id: String) = PathSeries("x", "X", "", listOf(id), listOf(chapter("x/a", "X", 1)))
+        return StoryCatalog(listOf(arrival, band, konbini), emptyList()) to ::after
+    }
+
+    @Test
+    fun `a branch point says After once its chapter is read, and Set after … not read yet before`() {
+        val (catalog, after) = branchCatalog()
+        assertEquals(BranchPoint(3, true, "After The Band 2 · The studio", "After The Band 2"), catalog.branchPoint(after("band/b"), setOf("band/b")))
+        assertEquals(
+            BranchPoint(3, false, "Set after The Band 2 · The studio · not read yet", "Set after The Band 2"),
+            catalog.branchPoint(after("band/b"), setOf("band/a")),
+        )
+        // A one-chapter story's only chapter goes by its title.
+        assertEquals(BranchPoint(4, true, "After Midnight konbini", "After Midnight konbini"), catalog.branchPoint(after("konbini/a"), setOf("konbini/a")))
+        assertNull(catalog.branchPoint(after("band/b").copy(after = emptyList()), emptySet()))
+    }
+
+    @Test
+    fun `a branch after a whole story branches from its last chapter`() {
+        val (catalog, after) = branchCatalog()
+        assertEquals(BranchPoint(1, true, "After Arrival", "After Arrival"), catalog.branchPoint(after("arrival"), setOf("arrival/a", "arrival/b")))
+        // Read only once all of it is.
+        assertEquals(BranchPoint(1, false, "Set after Arrival · not read yet", "Set after Arrival"), catalog.branchPoint(after("arrival"), setOf("arrival/b")))
+    }
+
+    @Test
+    fun `a branch with more than one after branches from the first`() {
+        val (catalog, after) = branchCatalog()
+        val two = after("band/a").copy(after = listOf("band/a", "konbini"))
+        assertEquals(BranchPoint(2, true, "After The Band 1 · Flyer", "After The Band 1"), catalog.branchPoint(two, setOf("band/a")))
+    }
+
     @Test
     fun `finishing a chapter opens the stories that branch off it, once all they follow is read`() {
         fun chapter(id: String, n: Int) = Chapter(PathStory(id, id, "", emptyList()), n, null, emptyList())

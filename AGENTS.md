@@ -521,6 +521,15 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   the cast; JWJ Lesson Planner, 2026-12-03).
   A story card whose next open chapter comes after locked ones says so
   ("Chapters 1–2 open as you learn").
+- Read's "Branching off your path" shows a few and folds the rest under
+  "More branches · N" (#485; `branchOrder` in app `StoriesScreen.kt`):
+  stories you've started first (all of them show), then new ones by where
+  they branch off, newest passed first, then branch points not read yet,
+  nearest first, then finished ones; fewer new words only breaks ties. At
+  least one new one shows, three in all when fewer are started. A card says
+  "After X" only once X is read, else "Set after X … · not read yet" (core
+  `StoryCatalog.branchPoint`). A story page's first locked chapter doesn't
+  count words the unread chapters before it teach ("Opens after Ch. 2").
 - A story with one chapter opens straight to it; one with more has a page
   listing its chapters and the people met so far. Titles are English, with
   Japanese where it fits. Chapters and grammar pages are saved in the
