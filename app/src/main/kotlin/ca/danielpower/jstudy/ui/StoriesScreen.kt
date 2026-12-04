@@ -1266,7 +1266,7 @@ private fun HorizontalStory(
 ) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    // Words measured as StoryWord draws them, each piece as wide as RubyFit says.
+    // Words measured as StoryWord draws them, each piece placed as RubyFit says.
     val rubySize = size * RUBY_RATIO
     // A note's marker, with a little room before it, ends its paragraph and never starts a line.
     val markerWidth = remember(density, size) {
@@ -1290,13 +1290,16 @@ private fun HorizontalStory(
             }
         }
     }
-    // The width of the bare kana each word starts with (0 for a kanji or romaji), which a reading before it may run on over.
+    // The width of the bare kana each word starts with (0 for a kanji or romaji), which a reading before it may overhang.
     val afters = remember(boxes) { boxes.map { words -> words.map { w -> w.firstOrNull()?.takeIf { it.bare }?.base ?: 0f } } }
     val flows = remember(boxes, markerWidth) {
+        val em = with(density) { size.sp.toPx() }
         reading.paragraphs.mapIndexed { p, words ->
             words.mapIndexed { i, word ->
                 val after = afters[p].getOrElse(i + 1) { 0f }
-                FlowWord(word.surface, RubyFit.widths(boxes[p][i], after).sum(), overhang = RubyFit.overhang(boxes[p][i], after))
+                // Rounded a piece at a time, as StoryWord places them.
+                val width = RubyFit.places(boxes[p][i], em, after).sumOf { it.width.roundToInt() }
+                FlowWord(word.surface, width.toFloat(), overhang = RubyFit.overhang(boxes[p][i], em, after))
             } + listOfNotNull(FlowWord("注", markerWidth, glued = true).takeIf { p in reading.notes })
         }
     }
@@ -1830,7 +1833,7 @@ private fun StoryWord(
     newGrammar: IntRange? = null,
     /** In plain ink, never marked as new, as in a lesson's forms table. */
     plain: Boolean = false,
-    /** The width of the bare kana starting the next word on its line, which this word's last reading may run on over. */
+    /** The width of the bare kana starting the next word, which this word's last reading may overhang. */
     after: Float = 0f,
 ) {
     val unknown = !plain && reading.isUnknown(word)
@@ -1886,21 +1889,23 @@ private fun StoryWord(
             )
         }
     }, modifier) { measurables, _ ->
-        // Each piece's reading over its text, as wide as RubyFit says.
+        // Each piece's reading over its text, placed as RubyFit says.
         val placed = measurables.map { it.measure(Constraints()) }
         val rubies = placed.filterIndexed { k, _ -> k % 2 == 0 }
         val bases = placed.filterIndexed { k, _ -> k % 2 == 1 }
         val boxes = pieces.mapIndexed { n, piece -> piece.box(bases[n].width, rubies[n].width, showRuby) }
-        val widths = RubyFit.widths(boxes, after).map { it.roundToInt() }
+        val places = RubyFit.places(boxes, size.toPx(), after)
+        val widths = places.map { it.width.roundToInt() }
         val rubyHeight = rubies.maxOfOrNull { it.height } ?: 0
         layout(widths.sum(), rubyHeight + (bases.maxOfOrNull { it.height } ?: 0)) {
             var x = 0
             pieces.indices.forEach { n ->
                 val ruby = rubies[n]
                 val base = bases[n]
-                // A reading wider than its piece starts with it and runs on; any other is centred.
-                ruby.placeRelative(if (ruby.width > widths[n]) x else x + (widths[n] - ruby.width) / 2, 0)
-                base.placeRelative(x + (widths[n] - base.width) / 2, rubyHeight)
+                // The reading centred on its text, which may overhang the kana beside it.
+                val baseX = x + places[n].baseAt.roundToInt()
+                ruby.placeRelative(baseX + (base.width - ruby.width) / 2, 0)
+                base.placeRelative(baseX, rubyHeight)
                 x += widths[n]
             }
         }
