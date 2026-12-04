@@ -173,6 +173,25 @@ class BuildTest(unittest.TestCase):
             bd.write_db(result, db)
             self.assertEqual(first, bd.content_digest(db))
 
+    def test_forms_and_senses_are_stored_by_word_without_a_second_copy_of_their_keys(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / "d.db"
+            bd.write_db(bd.build(self.source(), {}), db)
+            con = sqlite3.connect(db)
+            indexes = {
+                table: [row[2:4] for row in con.execute(f"PRAGMA index_list({table})")]
+                for table in ("form", "sense")
+            }
+            without_rowid = {
+                table: con.execute("SELECT wr FROM pragma_table_list WHERE name = ?", (table,)).fetchone()[0]
+                for table in ("form", "sense")
+            }
+            con.close()
+        self.assertEqual(without_rowid, {"form": 1, "sense": 1})
+        # The primary key is the table itself; form has its search index besides.
+        self.assertEqual(sorted(origin for _, origin in indexes["form"]), ["c", "pk"])
+        self.assertEqual([origin for _, origin in indexes["sense"]], ["pk"])
+
     def test_identity_is_stable_and_changes_with_the_rows_or_the_schema(self):
         result = bd.build(self.source(), {})
         with tempfile.TemporaryDirectory() as tmp:

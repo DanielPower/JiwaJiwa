@@ -13,7 +13,7 @@ python3 -m unittest discover tools/dictionary
 
 - Sources and checksums are pinned in `sources.json`; downloads are cached in
   `.cache/` (gitignored, cached in CI).
-- The DB is not committed (it's about 85 MB). `build_report.md` is, and
+- The DB is not committed (it's about 71 MB). `build_report.md` is, and
   records the content digest plus every spelling the build changed and
   anything it couldn't resolve. CI fails if a build changes the report, so
   commit the regenerated report with any change to the build or sources.
