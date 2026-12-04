@@ -41,8 +41,15 @@ sealed interface NextUp<out T> {
     /**
      * Review [due] cards; [orRead] is a chapter to read instead, if there is one.
      * [backlog] when reviews come first; [welcomeBack] when that's because you've been away.
+     * [catchUp] when some were due before today: many due today alone isn't falling behind (#325).
      */
-    data class Review<T>(val due: Int, val backlog: Boolean, val orRead: Candidate<T>?, val welcomeBack: Boolean = false) : NextUp<T>
+    data class Review<T>(
+        val due: Int,
+        val backlog: Boolean,
+        val orRead: Candidate<T>?,
+        val welcomeBack: Boolean = false,
+        val catchUp: Boolean = false,
+    ) : NextUp<T>
 
     /** Read [chapter]; [orReview] is how many reviews could be done instead. */
     data class Read<T>(val chapter: Candidate<T>, val kind: ReadKind, val orReview: Int) : NextUp<T>
@@ -71,12 +78,22 @@ object Suggest {
      * [due] is what a review session would show now; [anyRead] is whether
      * any chapter has been read, for the very first suggestion. Back after
      * [AWAY_DAYS] or more ([daysAway]), reviews come first too: what's slipping
-     * before anything new, as kana checks do.
+     * before anything new, as kana checks do. [overdue] is whether any review was due before today.
      */
-    fun <T> next(pace: Pace, due: Int, current: Candidate<T>?, side: Candidate<T>?, anyRead: Boolean, daysAway: Int = 0): NextUp<T> {
+    fun <T> next(
+        pace: Pace,
+        due: Int,
+        current: Candidate<T>?,
+        side: Candidate<T>?,
+        anyRead: Boolean,
+        daysAway: Int = 0,
+        overdue: Boolean = false,
+    ): NextUp<T> {
         val fits = current?.takeIf { !pace.over(it.newWords) }
         val back = daysAway >= AWAY_DAYS
-        if ((pace.backlog || back) && due > 0) return NextUp.Review(due, backlog = true, orRead = fits ?: side, welcomeBack = back)
+        if ((pace.backlog || back) && due > 0) {
+            return NextUp.Review(due, backlog = true, orRead = fits ?: side, welcomeBack = back, catchUp = overdue && !back)
+        }
         if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due)
         if (side != null) return NextUp.Read(side, ReadKind.SIDE, due)
         if (due > 0) return NextUp.Review(due, backlog = false, orRead = null)

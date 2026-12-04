@@ -15,6 +15,7 @@ import ca.danielpower.jstudy.core.LogKind
 import ca.danielpower.jstudy.core.MasteryChange
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.MetReading
+import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.ReviewLog
 import ca.danielpower.jstudy.core.StartSource
 import ca.danielpower.jstudy.core.StartedWord
@@ -241,6 +242,31 @@ class ProgressStore(
         transaction {
             meetReadings(met)
             deleteValue(BACKFILL_READINGS)
+        }
+    }
+
+    /**
+     * Once (#325): first reviews from a reading level filled in before they trickled in, spread again
+     * from [today] as a fill now spreads them ([ReadLevel.firstDays]). Only cards the fill started
+     * that you haven't answered or read since are moved; their history stays. [startOf] gives a
+     * study day's start, and [ranks] each word's frequency rank, asked for only when it runs.
+     */
+    fun respreadLevelFill(today: Long, startOf: (Long) -> Long, ranks: () -> Map<Long, Int>) {
+        if (getValue(LEVEL_SPREAD) != null) return
+        val days = readableDatabase.rawQuery(
+            "SELECT word_id, stability FROM card WHERE direction = ? AND state = ? AND start_source = ? AND reps = 0 AND stability IS NOT NULL",
+            arrayOf(Direction.RECOGNITION.value.toString(), CardState.REVIEW.value.toString(), StartSource.LEVEL.value.toString()),
+        ).use { c -> buildMap { while (c.moveToNext()) put(c.getLong(0), Math.round(c.getDouble(1)).toInt().coerceAtLeast(1)) } }
+        val firstDays = if (days.isEmpty()) emptyMap() else ReadLevel.firstDays(days, ranks())
+        transaction { db ->
+            val update = db.compileStatement("UPDATE card SET due_at = ? WHERE word_id = ? AND direction = ?")
+            for ((id, day) in firstDays) {
+                update.bindLong(1, startOf(today + day))
+                update.bindLong(2, id)
+                update.bindLong(3, Direction.RECOGNITION.value.toLong())
+                update.executeUpdateDelete()
+            }
+            db.execSQL("INSERT OR REPLACE INTO kv (key, value) VALUES (?, '1')", arrayOf(LEVEL_SPREAD))
         }
     }
 
@@ -803,6 +829,7 @@ class ProgressStore(
             ORDER BY l.id
             """
         private const val ENTRY_MOVES = "entry_moves"
+        private const val LEVEL_SPREAD = "level_spread"
         private const val CARD_COLUMNS =
             "id, word_id, direction, state, step, stability, difficulty, due_at, last_review_at, reps, lapses, introduced_day, start_source"
     }

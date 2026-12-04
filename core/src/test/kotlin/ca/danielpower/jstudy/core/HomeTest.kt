@@ -234,6 +234,16 @@ class HomeTest {
     }
 
     @Test
+    fun `many reviews due today come first without saying catch up, which waits for ones due before today`() {
+        val today = Suggest.next(pace(reviewsDue = 90), 90, ch5, side, anyRead = true)
+        assertEquals(false, (today as NextUp.Review).catchUp)
+        val behind = Suggest.next(pace(reviewsDue = 90), 90, ch5, side, anyRead = true, overdue = true)
+        assertEquals(NextUp.Review(90, backlog = true, orRead = ch5, catchUp = true), behind)
+        val back = Suggest.next(pace(reviewsDue = 90), 90, ch5, side, anyRead = true, daysAway = 7, overdue = true)
+        assertEquals(false, (back as NextUp.Review).catchUp)
+    }
+
+    @Test
     fun `a nudge of 0 never puts reviews first`() {
         assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 300), Suggest.next(pace(reviewsDue = 300, nudge = 0), 300, ch5, null, anyRead = true))
     }

@@ -229,10 +229,17 @@ Other features (all shipped):
   optional reminder time; all can change later. A level
   pre-fills mastery (`ReadLevel`, Daniel 2026-10-17): the chosen level's
   words at mastery 50 (15-day stability), one level easier 70 (30 days),
-  two easier 90 days, three or more 365 days. First reviews are spread so
-  the fill adds at most ~100 a day. Words already higher keep their
+  two easier 90 days, three or more 365 days. First reviews trickle in, as
+  setup's "now and then" promises (#325): at most about 15 a day, over at
+  least 30 days and never less than the longest stability (N5 about six
+  weeks, N1 about 17 months), evenly, your own level's words first, then
+  the easier levels, each most frequent first (`ReadLevel.firstDays`). A filled word's English →
+  Japanese card waits until it's answered Right or met in a finished
+  chapter (`Reviewer.meet`). Fills from before this were spread again once
+  (`ProgressStore.respreadLevelFill`, the `level_spread` value), only cards
+  never answered or read since. Words already higher keep their
   progress. Raising the level in Settings asks first; lowering changes
-  nothing. No random mastery jitter (the random first-due date spreads them).
+  nothing. No random mastery jitter.
 - Reader word pane: "I forgot this" on words with a review card (not on
   grammar pages), shown as "✓ Forgot" with Undo once tapped; each gives one
   Wrong review when the story is finished. Tapping a word never counts as
@@ -255,7 +262,8 @@ Other features (all shipped):
   Study more (2026-10-19).
 - Home (Daniel, 2026-10-17, layout "Journal"): one next-step card with a
   quiet blue "or ..." line under it (`core/Home.kt` `Suggest`): reviews
-  first once due reviews reach the review nudge; else the chapter you left
+  first once due reviews reach the review nudge ("Catch up on reviews" only
+  when some were due before today, else "Today's reviews", #325); else the chapter you left
   part way, or the next one in the story you read last; a story with
   nothing new (no words, grammar or kana) in any chapter it has left is
   passed over for the first on the path with something; one with something

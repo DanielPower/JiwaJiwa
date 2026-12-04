@@ -297,23 +297,33 @@ class Reviewer(
         val newMastery = mastery.coerceIn(0, MasteryRules.MAX)
         val days = MasteryRules.stabilityDays(newMastery)
         // The exact stability, so the next answer doesn't move mastery on its own.
-        return known(card, progress, newMastery, MasteryRules.stabilityFor(newMastery), days, now, random, source)
+        return known(card, progress, newMastery, MasteryRules.stabilityFor(newMastery), 1 + random.nextInt(days), now, source)
     }
 
     /**
      * Mark a word known with a stability of [days], as the reading level
-     * does. The first review lands within [firstDueWithin] days, which can
-     * be longer than [days] to spread out a large batch.
+     * does, first due [firstDue] days from today ([ReadLevel.firstDays]).
+     * Its English-to-Japanese card waits until the word is answered right
+     * or met in a story ([meet]): the level is only a guess (#325).
      */
-    fun markKnownFor(card: Card, progress: WordProgress, days: Int, firstDueWithin: Int, now: Long, random: Random): Known =
-        known(card, progress, MasteryRules.fromStability(days.toDouble()), days.toDouble(), maxOf(days, firstDueWithin), now, random, StartSource.LEVEL)
+    fun markKnownFor(card: Card, progress: WordProgress, days: Int, firstDue: Int, now: Long): Known =
+        known(card, progress, MasteryRules.fromStability(days.toDouble()), days.toDouble(), firstDue, now, StartSource.LEVEL, unlocks = false)
 
-    private fun known(card: Card, progress: WordProgress, newMastery: Int, stability: Double, firstDueWithin: Int, now: Long, random: Random, source: StartSource): Known {
+    /**
+     * Meeting [card]'s word in a finished chapter: the progress with its English-to-Japanese card
+     * unlocked, when the reading level held it back ([markKnownFor]), else null.
+     */
+    fun meet(card: Card, progress: WordProgress): WordProgress? =
+        progress.copy(productionUnlocked = true).takeIf {
+            card.direction == Direction.RECOGNITION && card.state == CardState.REVIEW &&
+                !progress.productionUnlocked && progress.mastery >= MasteryRules.PRODUCTION_AT
+        }
+
+    private fun known(card: Card, progress: WordProgress, newMastery: Int, stability: Double, firstDue: Int, now: Long, source: StartSource, unlocks: Boolean = true): Known {
         require(card.wordId == progress.wordId)
         val today = clock.dayOf(now)
         val startsToday = card.state == CardState.NEW || card.introducedDay == today
-        val firstDue = 1 + random.nextInt(firstDueWithin)
-        val unlock = card.direction == Direction.RECOGNITION &&
+        val unlock = unlocks && card.direction == Direction.RECOGNITION &&
             !progress.productionUnlocked &&
             newMastery >= MasteryRules.PRODUCTION_AT
         val updated = card.copy(

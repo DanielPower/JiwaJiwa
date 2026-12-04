@@ -149,6 +149,12 @@ class Dictionary internal constructor(
             buildMap { while (c.moveToNext()) put(c.getLong(0), c.getInt(1)) }
         }
 
+    /** Each JLPT word's frequency rank, lower is more used; words without one are left out. */
+    fun freqRanks(): Map<Long, Int> =
+        db.rawQuery("SELECT id, freq_rank FROM word WHERE jlpt > 0 AND freq_rank IS NOT NULL", null).use { c ->
+            buildMap { while (c.moveToNext()) put(c.getLong(0), c.getInt(1)) }
+        }
+
     /** Every JLPT word in study order, for the dictionary list. */
     fun entries(): List<Entry> = entryRows("w.jlpt > 0", emptyArray())
 
