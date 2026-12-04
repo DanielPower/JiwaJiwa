@@ -1129,8 +1129,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // The chapters whose first line the Read tab shows: each story's next, and those with nothing new.
         val aside = repo.warmUpsAside()
         val lines = path.filter { it.shown }.map { it.next ?: it.chapters.first() } + nothingNew + listOfNotNull(next, aside?.let { it.next ?: it.chapters.first() })
-        // A chapter added behind you is pointed out once (#374), on its story's card.
-        repo.surfaceAdded(path.mapNotNull { s -> s.next?.takeIf { it.added } })
+        // A chapter added behind you is pointed out once (#374), on its story's card; not one folded away at your level, unless it leads.
+        repo.surfaceAdded(path.filter { !it.atLevel || it.series.id == next?.series?.id }.mapNotNull { s -> s.next?.takeIf { it.added } })
         _screen.value = Screen.Stories(
             path = path,
             aside = aside,

@@ -397,8 +397,8 @@ data class ChapterEntry(
 data class SeriesEntry(val series: PathSeries, val chapters: List<ChapterEntry>) {
     val readCount get() = chapters.count { it.read }
 
-    /** The first chapter that's open and unread, past those already at your level. */
-    val next get() = chapters.firstOrNull { it.ready && !it.read && !it.atLevel }
+    /** The first chapter that's open and unread, past those already at your level unless just [ChapterEntry.added]. */
+    val next get() = chapters.firstOrNull { it.ready && !it.read && (!it.atLevel || it.added) }
 
     /**
      * The chapter to read next, when it's open with nothing new: the first you haven't read, past those
@@ -1188,15 +1188,16 @@ class Repository private constructor(context: Context) {
         val listed = store.getValue(CHAPTERS_LISTED)?.split(',')?.filter { it.isNotEmpty() }?.toSet()
         val appended = chapters.map { c -> AddedChapters.appended(c.filter(::own), { it.story.pathId }, { it.read }, listed) }.filter { it.isNotEmpty() }
         val opens = { c: ChapterEntry -> c.ready && !c.atLevel }
+        // A story you'd finished carrying on is worth telling you about even when you know every word: an easy read (#430).
         val result = AddedChapters.of(
             chapters.flatten().map { it.story.pathId },
             behind.map { it.story.pathId }.toSet(),
-            behind.filter(opens).map { it.story.pathId }.toSet(),
+            (behind.filter(opens) + appended.flatten().filter { it.ready }).map { it.story.pathId }.toSet(),
             listed,
             appended.flatten().map { it.story.pathId }.toSet(),
         )
         if (result.listed != listed) store.setValues(mapOf(CHAPTERS_LISTED to result.listed.sorted().joinToString(",")))
-        val continues = appended.mapNotNull { a -> a.firstOrNull(opens)?.let { it.story.pathId to a.size } }.toMap()
+        val continues = appended.mapNotNull { a -> a.firstOrNull { it.ready }?.let { it.story.pathId to a.size } }.toMap()
         return result.added.filter { id -> appended.none { a -> a.any { it.story.pathId == id } } }.associateWith { 0 } + continues
     }
 
