@@ -130,12 +130,14 @@ private fun IntroRow(unit: KanaUnit, example: KanaExample?, preview: Boolean, on
     val word = example?.let { exampleLine(unit.text, it) }
     // How a voiced or combined kana is built on one met already: "フ with ゛ · fu → bu".
     // A preview always shows the chapter's word, which is the point of it.
-    val lines = listOfNotNull(KanaCourse.built(unit.text), unit.note.takeIf { preview }, if (preview) word else unit.note ?: word)
+    // A particle met in its phrase says so in place of the kana's own note: "は is ha; as a particle it's said wa".
+    val lines = listOfNotNull(KanaCourse.built(unit.text), (example?.note ?: unit.note).takeIf { preview }, if (preview) word else unit.note ?: word)
     KanaRow(unit.text, soundLabel(unit), lines, onSay.takeIf { !unit.mark })
 }
 
 /** "in あお (ao), “blue”": a word with [text] in, with its romaji. */
-internal fun exampleLine(text: String, e: KanaExample): String = KanaCourse.exampleLine(text, e.word, e.reading, e.meaning)
+internal fun exampleLine(text: String, e: KanaExample): String =
+    if (e.sound != null) KanaCourse.exampleLine(text, e.word, e.reading, e.meaning, e.sound) else KanaCourse.exampleLine(text, e.word, e.reading, e.meaning)
 
 /** A kana large, its [label] and [lines] beside it, and a speaker if it has a sound: tap anywhere on it to hear it. */
 @Composable

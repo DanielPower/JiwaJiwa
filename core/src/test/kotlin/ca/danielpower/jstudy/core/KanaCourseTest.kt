@@ -32,5 +32,8 @@ class KanaCourseTest {
         assertEquals("mother", KanaCourse.shortGloss("(one's) mother"))
         assertEquals("station", KanaCourse.shortGloss("station"))
         assertEquals("(something)", KanaCourse.shortGloss("(something)"))
+        // Brackets inside brackets go too: JMdict's first gloss for いぬ.
+        assertEquals("dog", KanaCourse.shortGloss("dog (Canis (lupus) familiaris)"))
+        assertEquals("to go", KanaCourse.shortGloss("to go (to (somewhere)) (formal)"))
     }
 }
