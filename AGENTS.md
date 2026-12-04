@@ -417,6 +417,8 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   patterns that change a word, at most two notes and three lines, and the
   rest folded under "More on …". The notes grow with the reader. Japanese
   in the English is tappable (read at build time as the topic's "runs").
+  The word pane is there from the start, as in the reader, so a lookup
+  never moves the page; empty, it says "Tap a word to look it up" (#234).
   Opened any other time than just before its chapter, a lesson ends with "From your
   stories": up to six lines using it from chapters you've read, two at
   most from a chapter, short ones and each of its parts first, never its

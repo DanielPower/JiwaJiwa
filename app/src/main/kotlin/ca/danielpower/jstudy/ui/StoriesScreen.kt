@@ -843,8 +843,6 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     // The page showing, so a turn can clear the pane, and whether it's the stamp's.
     var pageNow by remember(reading.story.id) { mutableStateOf<Int?>(null) }
     var onStamp by remember(reading.story.id) { mutableStateOf(false) }
-    // Whether the pane has been opened on this page.
-    var openedHere by remember(reading.story.id) { mutableStateOf(false) }
     DisposableEffect(reading.story.id) { onDispose { vm.stopPlayback() } }
     val openWord = open?.let { reading.word(it.p, it.i) }
     val openSentence = open?.takeIf { it.sentence }?.let { reading.sentence(it.p, it.i) }
@@ -918,7 +916,6 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         if (pageNow != null && pageNow != page) {
             open = null
             note = null
-            openedHere = false
         }
         pageNow = page
         onStamp = page == pages - 1
@@ -963,11 +960,9 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                 }
             }
         }
-        // Always there over the story's text, so it never covers it and nothing moves when it fills.
+        // Always there over the story's text or a grammar page, so it never covers them and nothing moves when it fills.
         // Away from the text it would only sit empty, so it shows there just while something's open.
-        // On a grammar page it stays once opened, so tapping through its words doesn't shift the page each time.
-        LaunchedEffect(anyOpen) { if (anyOpen) openedHere = true }
-        val pane = paneShown(anyOpen, lesson = reading.lesson != null, finished = state.impact != null, onStamp = onStamp, opened = openedHere)
+        val pane = paneShown(anyOpen, finished = state.impact != null, onStamp = onStamp)
         if (pane) Box(Modifier.fillMaxWidth().height(PANE_HEIGHT).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
             val o = open
             val n = note?.let { reading.notes[it] }
@@ -981,6 +976,10 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                         val red = SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                         val blue = SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
                         val topic = reading.teaches
+                        if (reading.lesson != null) {
+                            append("Tap a word to look it up")
+                            return@buildAnnotatedString
+                        }
                         if (reading.warmUp) {
                             // Its words are new, but they're for reading the kana, not to learn yet.
                             append("A first read of your new kana, with romaji over each. Tap a word to see it; the stories bring these words back to learn.")
@@ -1674,14 +1673,12 @@ internal fun pageLabel(current: Int, count: Int): String? =
     if (current < count - 1) "${current + 1} / ${count - 1}" else null
 
 /**
- * Whether the reader's pane shows: over the story's text, or wherever
- * something is [open] in it. A grammar page, the stamp's page and the summary
- * aren't the story, so there it would only sit empty. A grammar page keeps it
- * once it has [opened] there, since its words are tapped one after another and
- * the page shouldn't jump with each.
+ * Whether the reader's pane shows: over the story's text and a grammar page,
+ * or wherever something is [open] in it. The stamp's page and the summary
+ * have nothing to look up, so there it would only sit empty.
  */
-internal fun paneShown(open: Boolean, lesson: Boolean, finished: Boolean, onStamp: Boolean, opened: Boolean = false): Boolean =
-    open || (lesson && opened) || !(lesson || finished || onStamp)
+internal fun paneShown(open: Boolean, finished: Boolean, onStamp: Boolean): Boolean =
+    open || !(finished || onStamp)
 
 /** Furigana follows each word's mastery, as on cards, and stays over a reading you haven't met yet ([Furigana.shows]). */
 internal fun StoryReading.showsRuby(word: ReadingWord): Boolean =
