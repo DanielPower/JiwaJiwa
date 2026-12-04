@@ -508,7 +508,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   path order, each side story after the chapter it follows, every chapter
   opens once the ones before it are read, from each setup: Neither, Both
   and each reading level from where its path starts (#238). Each
-  lesson's lines and forms use only words met when it opens, before the
+  lesson's lines, forms and notes use only words met when it opens, before the
   first chapter on the path that teaches it (#284).
   Readiness only grows as you learn, so no reading order can get
   stuck. It also checks the summaries and

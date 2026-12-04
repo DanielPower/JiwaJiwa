@@ -230,7 +230,7 @@ lesson has been read, lines from the reader's own chapters that use it.
 A topic about words rather than an ending (counting) gets neither the
 lines nor a link from the reader, so its lesson has to stand on its own.
 
-Every line and forms cell, under More too, uses only words a reader has
+Every line, forms cell and run of Japanese in a note, under More too, uses only words a reader has
 met when the lesson opens: the words of the chapters before the first
 chapter on the path that teaches it, read in path order from knowing
 nothing, and that chapter's own. A new word would show in red and pull the
@@ -241,7 +241,9 @@ in the topic's `unmet` (`"unmet": ["よくなる"]`), with a line saying why
 in `unmet_why`, to allow new words in it. Keep that rare. Example lines
 are never exempt; the check fails an `unmet` entry that isn't a forms cell
 or has no new words, and an `unmet` with no `unmet_why`.
-Notes aren't held to it: they name forms to look up, often of words met later.
+A note can't be exempt: name an ending with ～ (～った, shown as
+written), use a verb the reader has met, or say it in English (the verb
+for "go").
 
 Japanese written in notes, the summary and forms is read like the
 examples, so it can be tapped: keep it to words a reader can look up, and

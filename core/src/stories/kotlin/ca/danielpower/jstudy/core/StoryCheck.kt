@@ -302,14 +302,14 @@ class StoryCheck(private val tools: StoryTools) {
     }
 
     /**
-     * Words in a lesson's lines and forms table (folded under More too) that
+     * Words in a lesson's lines, forms table and notes (folded under More too) that
      * a reader hasn't met when it opens: the lesson shows before the first
      * chapter on the path that teaches it, so they know the words of the
      * chapters before that one, read in path order from knowing nothing as
      * [pathOrderProblems] reads them, and that chapter's own. A level only
      * adds words. A forms cell listed in the topic's `unmet`, with its
      * `unmet_why`, may use new words: it's shown for its form (一本, a
-     * sound change). Example lines are always held to it.
+     * sound change). Example lines and notes are always held to it.
      */
     private fun lessonWordProblems(): List<Problem> {
         val order = pathOrder()
@@ -328,10 +328,13 @@ class StoryCheck(private val tools: StoryTools) {
                 known += tools.needs.getValue(id).words.mapNotNull { it.wordId }
                 for (t in opens[id].orEmpty()) {
                     val page = t.page.id
-                    val forms = Lessons.blocks(t).filterIsInstance<LessonBlock.Forms>().flatMap { b -> b.rows.flatMap { listOf(it.first, it.second) } }
+                    val blocks = Lessons.blocks(t)
+                    val forms = blocks.filterIsInstance<LessonBlock.Forms>().flatMap { b -> b.rows.flatMap { listOf(it.first, it.second) } }
+                    val notes = blocks.filterIsInstance<LessonBlock.Note>().flatMap { it.pieces }.filterIsInstance<LessonPiece.Japanese>()
                     val runs = tools.runs.getValue(Lessons.runsId(t))
                     val cells = forms.map { it.text to runs[it.run] }
-                    val shown = tools.text.getValue(page).map { p -> p.joinToString("") { it.surface } to p } + cells
+                    val shown = tools.text.getValue(page).map { p -> p.joinToString("") { it.surface } to p } + cells +
+                        notes.map { "${it.text} in a note" to runs[it.run] }
                     val allowed = unmet[page]?.cells.orEmpty()
                     if (allowed.isNotEmpty() && unmet[page]?.why.isNullOrBlank()) add(Problem(page, "unmet: say why in \"unmet_why\""))
                     for ((text, words) in shown) {
