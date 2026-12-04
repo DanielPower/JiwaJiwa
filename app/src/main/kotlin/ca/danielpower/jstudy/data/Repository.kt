@@ -1443,8 +1443,7 @@ class Repository private constructor(context: Context) {
      * it's higher, and suspended words are left alone ([fillWords]).
      */
     private fun fillReadLevel(level: Int, now: Long) {
-        val grammar = catalog.grammar.filter { ReadLevel.knowsGrammar(level, it.points) }.flatMap { it.points }
-        if (grammar.isNotEmpty()) store.setValues(mapOf("grammar_seen" to (seenGrammar() + grammar).sorted().joinToString(",")))
+        meetLevelGrammar(level)
         val statuses = store.wordStatuses()
         val levels = dictionary.levels()
         val fill = levels.mapNotNull { (id, jlpt) ->
@@ -1459,17 +1458,29 @@ class Repository private constructor(context: Context) {
 
     /**
      * Fill in the words that joined your level's lists since it was filled (#318: greetings moved to
-     * N5 stayed new to N5 readers), as the fill does, leaving every word you have a card for as it is.
-     * Checked once per dictionary: with nothing changed it costs one look at the level and one at
-     * [LEVEL_FILL].
+     * N5 stayed new to N5 readers), as the fill does, leaving every word you have a card for as it is,
+     * and meet the grammar topics of your level the stories added since (#362: a new N5 topic sent
+     * N5 readers to its lesson). Words are checked once per dictionary update: with nothing changed
+     * they cost one look at [LEVEL_FILL]. Grammar comes with the app's code, not the dictionary, so it's
+     * checked on every start against what you've met, which is its own record: one look at that and
+     * the topics already in memory, and a write only when one is missing.
      */
     fun catchUpReadLevel(now: Long) {
         val level = readLevel()
-        if (level == ReadLevel.NONE || store.getValue(LEVEL_FILL) == fillKey(level)) return
+        if (level == ReadLevel.NONE) return
+        meetLevelGrammar(level)
+        if (store.getValue(LEVEL_FILL) == fillKey(level)) return
         val levels = dictionary.levels()
         val recorded = store.getValue(LEVEL_WORDS)?.split(',')?.mapNotNull { it.toLongOrNull() }?.toSet()
         fillWords(ReadLevel.added(level, levels, recorded, store.wordStatuses().keys).toList(), now)
         recordFill(level, levels)
+    }
+
+    /** Count the grammar topics of [level] and easier as met, with no day learned, so they stay out of Recent. */
+    private fun meetLevelGrammar(level: Int) {
+        val seen = seenGrammar()
+        val met = ReadLevel.grammarMet(level, catalog.grammar.map { it.points }, seen)
+        if (met != seen) store.setValues(mapOf("grammar_seen" to met.sorted().joinToString(",")))
     }
 
     private fun fillKey(level: Int) = fillKey(level, dictionary.version)

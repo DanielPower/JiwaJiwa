@@ -44,6 +44,14 @@ object ReadLevel {
     fun knowsGrammar(readLevel: Int, points: List<String>): Boolean =
         readLevel in 1..5 && points.isNotEmpty() && points.all { (grammarPoint(it)?.level ?: 0) >= readLevel }
 
+    /**
+     * The grammar points you've met ([seen]) with those of every topic in [topics] (each a topic's
+     * points) that [readLevel] knows added, as a fill counts them. Only ever adds: nothing seen is
+     * dropped, so a topic added to the stories later is met as setup would have met it (#362).
+     */
+    fun grammarMet(readLevel: Int, topics: List<List<String>>, seen: Set<String>): Set<String> =
+        seen + topics.filter { knowsGrammar(readLevel, it) }.flatten()
+
     /** The words a fill at [readLevel] covers, of [levels] (each word's JLPT level). */
     fun covered(readLevel: Int, levels: Map<Long, Int>): Set<Long> =
         levels.filter { (_, jlpt) -> stabilityDays(readLevel, jlpt) != null }.keys

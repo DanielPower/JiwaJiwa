@@ -73,6 +73,15 @@ class ReadLevelTest {
     }
 
     @Test
+    fun `catching up meets the level's topics and keeps everything already met`() {
+        val topics = listOf(listOf("desu"), listOf("ta", "to-quote"), listOf("no-such-point"))
+        assertEquals(setOf("desu", "kara"), ReadLevel.grammarMet(5, topics, setOf("kara")))
+        assertEquals(setOf("desu", "ta", "to-quote"), ReadLevel.grammarMet(4, topics, emptySet()))
+        assertEquals(setOf("ta"), ReadLevel.grammarMet(ReadLevel.NONE, topics, setOf("ta")))
+        assertEquals(setOf("kosoado"), ReadLevel.grammarMet(5, listOf(listOf("kosoado")), emptySet()), "the topic of #362")
+    }
+
+    @Test
     fun `with no level no grammar is known`() {
         assertFalse(ReadLevel.knowsGrammar(ReadLevel.NONE, listOf("desu")))
     }
