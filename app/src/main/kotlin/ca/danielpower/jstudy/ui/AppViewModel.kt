@@ -5,6 +5,7 @@ import android.content.Context
 import android.media.AudioManager
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.CardState
@@ -296,7 +297,13 @@ sealed interface Screen {
         val knewNew: Set<Long> = emptySet(),
         /** Vertical text just came back, with every kana clear: the reader's gear marks it until its menu is opened. */
         val verticalNew: Boolean = false,
-    ) : Screen
+    ) : Screen {
+        /**
+         * What to reopen after Android stops the app in the background (#462): the chapter being read, or the grammar
+         * page, with the chapter it leads into; not a finished chapter's end page.
+         */
+        val reopens: Reopen? get() = if (impact != null) null else Reopen(reading.story.id, then?.storyId)
+    }
 }
 
 /** What kana practice shows. */
@@ -379,6 +386,9 @@ data class ReadImpact(
 /** [branch] is a quieter link to a new story finishing the chapter opened. */
 data class NextStep(val storyId: Long, val label: String, val branch: NextStep? = null)
 
+/** A chapter or grammar page ([id]) to reopen, and the chapter a grammar page leads into ([then]). */
+data class Reopen(val id: Long, val then: Long? = null)
+
 
 
 enum class SetupPage { WELCOME, KANA, LEVEL, DIRECTION, REMINDER }
@@ -391,7 +401,7 @@ sealed interface ImportStep {
     data class Done(val updated: Int) : ImportStep
 }
 
-class AppViewModel(app: Application) : AndroidViewModel(app) {
+class AppViewModel(app: Application, private val saved: SavedStateHandle) : AndroidViewModel(app) {
     private val _screen = MutableStateFlow<Screen>(Screen.Loading)
     val screen: StateFlow<Screen> = _screen.asStateFlow()
 
@@ -484,6 +494,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var reviewKana: KanaState? = null
 
     init {
+        // The chapter open when Android stopped the app in the background, and its page's first word (#462). Saved
+        // state outlives that but not closing the app, so a launch from the icon still starts on Home.
+        val reopen = saved.get<Long>(READER)?.let { Reopen(it, saved.get<Long>(READER_THEN)) }
+        val reopenAt = saved.get<IntArray>(READER_AT)?.let { it[0] to it[1] }
+        viewModelScope.launch {
+            _screen.collect { screen ->
+                val reopens = (screen as? Screen.StoryReader)?.reopens
+                if (reopens != saved.get<Long>(READER)?.let { Reopen(it, saved.get<Long>(READER_THEN)) }) {
+                    saved[READER] = reopens?.id
+                    saved[READER_THEN] = reopens?.then
+                    saved.remove<IntArray>(READER_AT)
+                }
+            }
+        }
         launchIo {
             repo = Repository.get(getApplication())
             _speech.value = repo.speechSettings()
@@ -492,7 +516,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 _screen.value = Screen.Setup(repo.levelCounts(), reminderMinute = null)
             } else {
                 repo.catchUpReadLevel(now())
-                showHome()
+                if (reopen != null && repo.story(reopen.id) != null) {
+                    refreshBadge()
+                    val then = reopen.then?.let { repo.story(it) }?.let { NextStep(it.id, readLabel(it)) }
+                    showStory(reopen.id, then = then, resume = reopenAt)
+                } else {
+                    showHome()
+                }
             }
         }
     }
@@ -1264,10 +1294,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         if (preview && !repo.isWarmUp(story)) repo.kanaPreview(story).takeIf { it.isNotEmpty() }?.let { return beginKanaPreview(story, learn, it) }
         val page = learn?.topic?.let { repo.grammarPageId(it) } ?: return showStory(story.id)
-        val chapter = repo.chapterEntry(story)
-        val name = if (chapter != null && !chapter.series.single) "chapter ${chapter.chapter.number}: ${chapter.chapter.story.title}" else story.title
         beforeGrammar = null
-        showStory(page, then = NextStep(story.id, "Read $name"))
+        showStory(page, then = NextStep(story.id, readLabel(story)))
+    }
+
+    /** The button at the end of a grammar page before [story]. */
+    private fun readLabel(story: SavedStory): String {
+        val chapter = repo.chapterEntry(story)
+        return "Read " + if (chapter != null && !chapter.series.single) "chapter ${chapter.chapter.number}: ${chapter.chapter.story.title}" else story.title
     }
 
     /** The button at the end of a grammar page before a chapter: the grammar counts as seen, and the chapter opens. */
@@ -1313,6 +1347,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         readerPage = page
         readerFirst = first
         val state = _screen.value as? Screen.StoryReader ?: return
+        if (state.reading.lesson == null && state.reopens != null && first != null) saved[READER_AT] = intArrayOf(first.first, first.second)
         if (state.reading.lesson != null || state.impact != null || state.reading.story.readAt != null) return
         // The stamp's page isn't a place to come back to: the last page of text, seen just before it, is.
         if (first == null) return
@@ -1328,7 +1363,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Open a story, or a grammar page; a grammar page leaves the story it was opened from as it was. */
-    private fun showStory(id: Long, then: NextStep? = null, startAt: Pair<Int, Int>? = null) {
+    private fun showStory(id: Long, then: NextStep? = null, startAt: Pair<Int, Int>? = null, resume: Pair<Int, Int>? = null) {
         val reading = repo.readStory(id) ?: return showStories()
         val style = repo.readerStyle()
         var startPage = 0
@@ -1340,8 +1375,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             lookedUpWords.clear()
             // Back on the page with the word you'd got to, however the pages are laid out now.
             // A place saved before words were kept has only its page.
-            val place = repo.readerPlace()?.takeIf { it.storyId == id }
-            resumeAt = place?.at
+            // A chapter reopened after Android stopped the app has its own place, read or not.
+            val place = repo.readerPlace()?.takeIf { it.storyId == id && resume == null }
+            resumeAt = resume ?: place?.at
             startPage = place?.takeIf { it.at == null }?.page ?: 0
             readerPage = startPage
         }
@@ -1712,6 +1748,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setSuspended(suspended: Boolean) = wordAction { repo.setSuspended(it, suspended) }
 
     companion object {
+        private const val READER = "reader"
+        private const val READER_AT = "reader_at"
+        private const val READER_THEN = "reader_then"
+
         /** Search hits beyond the JLPT words to list, best first. */
         private const val MAX_OTHER_HITS = 200
 
