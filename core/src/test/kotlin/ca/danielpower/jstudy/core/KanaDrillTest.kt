@@ -807,6 +807,20 @@ class KanaDrillTest {
     }
 
     @Test
+    fun `a mark with no word you can read yet is left out`() {
+        // No katakana met: ー has no word to show it in, so it waits, still new.
+        val s = KanaSession(none(), day, noon, listOf("ー", "あ").map { KanaCourse.unit(it)!! }, random = Random(3))
+        val asked = HashSet<String>()
+        while (true) {
+            val q = s.next() ?: break
+            asked += q.unit.text
+            s.answer(q, q.answer, 1000, noon)
+        }
+        assertEquals(setOf("あ"), asked)
+        assertFalse("ー" in s.practised)
+    }
+
+    @Test
     fun `every mark has a word to read where the course brings it in`() {
         val met = HashSet<String>()
         for (set in KanaCourse.sets) {
@@ -819,7 +833,8 @@ class KanaDrillTest {
 
     @Test
     fun `marks are asked in a word`() {
-        val q = KanaSession(none(), day, noon, listOf(KanaCourse.unit("っ")!!), random = Random(8)).next()!!
+        val met = listOf("き", "て").associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day - 1, lastDay = day) }
+        val q = KanaSession(KanaState(KanaKnown.NONE, met), day, noon, listOf(KanaCourse.unit("っ")!!), random = Random(8)).next()!!
         assertEquals("っ", q.unit.text)
         assertTrue(q.prompt.contains("っ"))
         assertEquals(Romaji.of(q.prompt), q.answer)

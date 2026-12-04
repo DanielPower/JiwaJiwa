@@ -358,6 +358,7 @@ class KanaSession(
      * Until it's answered, asking again gives the same kana.
      */
     fun next(canHear: Boolean = true): KanaQuestion? {
+        skipUnreadableMarks()
         val text = queue.firstOrNull() ?: return null
         val unit = KanaCourse.unit(text)!!
         val item = items.getValue(text)
@@ -376,8 +377,22 @@ class KanaSession(
         }
     }
 
+    /**
+     * Leaves out a mark with no word you can read yet (#285): it stays as it
+     * was, and comes back once you've met the kana one of its words needs.
+     * The story check keeps the stories from ever bringing one in that way.
+     */
+    private fun skipUnreadableMarks() {
+        while (true) {
+            val text = queue.firstOrNull() ?: return
+            if (KanaCourse.unit(text)?.mark != true || readable(text, ::met).isNotEmpty()) return
+            queue.removeAll { it == text }
+            items.remove(text)
+        }
+    }
+
     private fun markQuestion(unit: KanaUnit, first: Boolean): KanaQuestion {
-        val (word, options) = markWords(unit.text, ::met).random(random)
+        val (word, options) = readable(unit.text, ::met).random(random)
         val shuffled = options.shuffled(random)
         return KanaQuestion(unit, false, word, shuffled, options.first(), shuffled.map { null }, first)
     }
@@ -552,16 +567,10 @@ class KanaSession(
 
         /**
          * [mark]'s words whose other kana are all [met], so the question tests
-         * the mark and nothing else: before Arrival 3 a learner has met ア レ ク ス
-         * but not ネ or ト (#285). The story check holds every mark a chapter
-         * introduces to having one; with none, any of them.
+         * the mark and nothing else: a learner who has met ア レ ク ス but not ネ
+         * or ト isn't asked ネット (#285). The story check holds every mark a
+         * chapter introduces to having one.
          */
-        fun markWords(mark: String, met: (String) -> Boolean): List<Pair<String, List<String>>> {
-            val all = MARK_WORDS.getValue(mark)
-            return readable(mark, met).ifEmpty { all }
-        }
-
-        /** [mark]'s words with only kana [met] besides it. */
         fun readable(mark: String, met: (String) -> Boolean): List<Pair<String, List<String>>> =
             MARK_WORDS.getValue(mark).filter { (word, _) -> KanaCourse.segments(word).all { it == mark || met(it) } }
     }
