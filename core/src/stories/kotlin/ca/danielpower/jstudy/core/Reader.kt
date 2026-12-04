@@ -530,6 +530,13 @@ class Reader(private val lexicon: Lexicon) {
         // The tokenizer reads each piece on its own (二人 as に・にん), which is
         // exactly what these words don't do, so the dictionary's reading wins.
         val pieces = Kana.toHiragana(group.joinToString("") { it.readingOrSurface })
+        // 一日 is two words: the 1st of a month after one (九月一日, ついたち), else "one day" (いちにち),
+        // read as its pieces but a word to learn all the same.
+        if (text == "一日") {
+            val month = tokens.getOrNull(start - 1)?.let { it.surface.endsWith("月") && it.surface.length > 1 } == true
+            val day = lexicon.find(text, if (month) "ついたち" else "いちにち") ?: return null
+            return plain(group, WordKind.WORD, day.wordId).copy(reading = day.reading, ruby = ruby(text, day.reading)) to end
+        }
         val match = lexicon.find(text, null)?.takeIf { it.reading != pieces } ?: return null
         if (group.size == 2 && group[1].surface == "時" && match.reading.endsWith("じ")) {
             val number = content(group[0])
