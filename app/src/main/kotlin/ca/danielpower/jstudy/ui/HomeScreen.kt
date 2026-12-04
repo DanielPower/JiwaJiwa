@@ -342,6 +342,16 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     vm::startReview,
                 )
                 ReadKind.NEXT -> NextContent("Next", colors.primary, chapterName(e), seriesLine(e, c), open, reviewAlt(next.orReview), vm::startReview)
+                // Added behind where you'd read to (#374): new, not a step back.
+                ReadKind.ADDED -> NextContent(
+                    "New chapter",
+                    colors.primary,
+                    chapterName(e),
+                    "Just added to ${e.series.title}" + if (c.teachesGrammar) ", with a grammar lesson" else "",
+                    open,
+                    reviewAlt(next.orReview),
+                    vm::startReview,
+                )
                 ReadKind.SIDE -> NextContent(
                     "Nothing new to learn",
                     colors.onSurfaceVariant,

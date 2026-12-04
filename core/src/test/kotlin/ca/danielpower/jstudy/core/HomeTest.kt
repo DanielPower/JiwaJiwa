@@ -172,29 +172,32 @@ class HomeTest {
     }
 
     @Test
-    fun `after a chapter read for the first time, next is the one that follows it, with nowhere to pick up`() {
-        assertEquals(After(10), path()(9))
+    fun `after a chapter read for the first time, next is the one that follows it`() {
+        assertEquals(10, path()(9))
     }
 
     @Test
-    fun `after re-reading an earlier chapter, next is still the one that follows, with a place to pick up at the first unread`() {
-        assertEquals(After(7, back = 10), path()(6))
+    fun `after re-reading an earlier chapter, next is the first you haven't read, never a read one`() {
+        assertEquals(10, path()(6))
+        assertEquals(9, path(read = 8)(8))
     }
 
     @Test
-    fun `re-reading the chapter just before the first unread one offers only that one`() {
-        assertEquals(After(9), path(read = 8)(8))
+    fun `after a chapter added behind you, next carries on past the ones you've read`() {
+        // 7 came out after you'd read 8 and 9.
+        val chapters = (1..10).toList()
+        assertEquals(10, Suggest.after(chapters, 6, open = { true }, read = { it <= 9 && it != 7 }))
     }
 
     @Test
     fun `a locked chapter is passed over for the next open one, wrapping round`() {
-        assertEquals(After(8), path(read = 3, locked = setOf(7))(6))
-        assertEquals(After(4), path(read = 3, locked = (7..10).toSet())(6))
+        assertEquals(8, path(read = 3, locked = setOf(7))(6))
+        assertEquals(4, path(read = 3, locked = (7..10).toSet())(6))
     }
 
     @Test
-    fun `with every chapter of the story read, next is the one that follows and nowhere to pick up`() {
-        assertEquals(After(7), path(read = 10)(6))
+    fun `with every chapter of the story read, there's no next in it`() {
+        assertEquals(null, path(read = 10)(6))
         assertEquals(null, path(read = 10)(10))
     }
 
@@ -471,5 +474,51 @@ class HomeTest {
         assertEquals(94L, Recent.from(listOf(90L, 100L), today = 100, days = 7))
         assertEquals(86L, Recent.from(listOf(80L, 92L), today = 100, days = 7))
         assertEquals(94L, Recent.from(emptyList(), today = 100, days = 7))
+    }
+
+    // ------------------------------------------------------------ chapters added behind you
+
+    @Test
+    fun `a chapter is behind you when it's unread and a later one in its story is read`() {
+        assertEquals(listOf(21), AddedChapters.behind((19..23).toList()) { it != 21 && it < 23 })
+        assertEquals(emptyList(), AddedChapters.behind((1..5).toList()) { it <= 3 })
+        assertEquals(emptyList(), AddedChapters.behind((1..5).toList()) { false })
+    }
+
+    @Test
+    fun `a chapter added behind you is new once, until it's surfaced`() {
+        val all = listOf("19", "20", "22", "23")
+        // Read up to 22, so 23 is next and nothing is behind.
+        val first = AddedChapters.of(all, emptySet(), emptySet(), null)
+        assertEquals(emptySet(), first.added)
+        assertEquals(all.toSet(), first.listed)
+        // An update adds 21 behind you.
+        val update = AddedChapters.of(all + "21", setOf("21"), setOf("21"), first.listed)
+        assertEquals(setOf("21"), update.added)
+        assertEquals(all.toSet(), update.listed, "not listed until it's surfaced")
+        val shown = AddedChapters.surfaced(update.listed, listOf("21"))
+        assertEquals(emptySet(), AddedChapters.of(all + "21", setOf("21"), setOf("21"), shown).added)
+    }
+
+    @Test
+    fun `an added chapter that's locked waits to be surfaced until it opens`() {
+        val listed = setOf("19", "20", "22", "23")
+        assertEquals(emptySet(), AddedChapters.of(listed + "21", setOf("21"), emptySet(), listed).added)
+        assertEquals(setOf("21"), AddedChapters.of(listed + "21", setOf("21"), setOf("21"), listed).added)
+    }
+
+    @Test
+    fun `with no record yet, a chapter already behind you is new, and one added at the end never is`() {
+        assertEquals(setOf("21"), AddedChapters.of(listOf("20", "21", "22"), setOf("21"), setOf("21"), null).added)
+        val listed = setOf("20", "21", "22")
+        val appended = AddedChapters.of(listed + "23", emptySet(), emptySet(), listed)
+        assertEquals(emptySet(), appended.added)
+        assertEquals(listed + "23", appended.listed)
+    }
+
+    @Test
+    fun `an added chapter leads Home as a new chapter, not a jump back`() {
+        val added = Candidate("21", newWords = 3, teachesGrammar = true, added = true)
+        assertEquals(NextUp.Read(added, ReadKind.ADDED, 0), Suggest.next(pace(), 0, added, null, anyRead = true))
     }
 }

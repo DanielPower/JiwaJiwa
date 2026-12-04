@@ -57,6 +57,7 @@ import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.LessonPiece
 import ca.danielpower.jstudy.core.Lessons
 import ca.danielpower.jstudy.core.TopicLines
+import ca.danielpower.jstudy.core.AddedChapters
 import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.Pace
@@ -372,6 +373,8 @@ data class ChapterEntry(
      * each with the first chapter that teaches it, which is what opens the lesson.
      */
     val missingTopics: List<Pair<GrammarTopic, Pair<PathSeries, Chapter>?>> = emptyList(),
+    /** The stories added it behind where you'd read to, and it hasn't been pointed out yet ([AddedChapters]). */
+    val added: Boolean = false,
 ) {
     val ready get() = gap.ready
     val read get() = story.readAt != null
@@ -1125,7 +1128,7 @@ class Repository private constructor(context: Context) {
         val mainRead = catalog.chapters.any { (s, c) -> !s.prologue && saved[c.story.id]?.readAt != null }
         val listed = catalog.series.filter { !it.prologue || warmUps }
         val start = pathStart(listed)
-        return listed.mapIndexed { i, series ->
+        val entries = listed.mapIndexed { i, series ->
             SeriesEntry(series, series.chapters.mapIndexedNotNull { j, c ->
                 val story = saved[c.story.id] ?: return@mapIndexedNotNull null
                 val read = story.readAt != null
@@ -1137,6 +1140,36 @@ class Repository private constructor(context: Context) {
                 ChapterEntry(series, c, story, left, topic, atLevel = start.before(i, j), missingTopics = left.grammar.mapNotNull(catalog::topicOf).distinct().map { it to catalog.teaching(it.id).firstOrNull() })
             })
         }.filter { !it.series.prologue || it.chapters.isNotEmpty() }
+        val added = addedChapters(entries)
+        if (added.isEmpty()) return entries
+        return entries.map { s -> s.copy(chapters = s.chapters.map { if (it.story.pathId in added) it.copy(added = true) else it }) }
+    }
+
+    /**
+     * The chapters the stories added behind where you'd read to that haven't been pointed out yet
+     * ([AddedChapters]), by path id, keeping the record ([CHAPTERS_LISTED]) up to date: it's written
+     * only when the stories gain a chapter, so it costs one stored value most of the time.
+     */
+    private fun addedChapters(path: List<SeriesEntry>): Set<String> {
+        val chapters = path.filter { !it.series.prologue }.map { it.chapters }
+        // A side story's chapter listed in another story (alexs-coffee/… in The Share House) is often skipped on purpose.
+        val behind = chapters.flatMap { c -> AddedChapters.behind(c) { it.read } }.filter { it.story.pathId.startsWith(it.series.id + "/") }
+        val listed = store.getValue(CHAPTERS_LISTED)?.split(',')?.filter { it.isNotEmpty() }?.toSet()
+        val result = AddedChapters.of(
+            chapters.flatten().map { it.story.pathId },
+            behind.map { it.story.pathId }.toSet(),
+            behind.filter { it.ready && !it.atLevel }.map { it.story.pathId }.toSet(),
+            listed,
+        )
+        if (result.listed != listed) store.setValues(mapOf(CHAPTERS_LISTED to result.listed.sorted().joinToString(",")))
+        return result.added
+    }
+
+    /** [chapters], added behind you, have been pointed out on Home or the Read tab, so they won't be again. */
+    fun surfaceAdded(chapters: Collection<ChapterEntry>) {
+        if (chapters.isEmpty()) return
+        val listed = store.getValue(CHAPTERS_LISTED)?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty()
+        store.setValues(mapOf(CHAPTERS_LISTED to AddedChapters.surfaced(listed, chapters.map { it.story.pathId }).sorted().joinToString(",")))
     }
 
     /** Whether [story] is a kana warm-up. */
@@ -1902,7 +1935,8 @@ class Repository private constructor(context: Context) {
             read = { it.read },
             side = { path[it].series.side },
             last = path.indexOfFirst { it.series.id == lastSeries }.takeIf { it >= 0 },
-            resumed = resumed ?: chapters.firstOrNull { it.warmUp && !it.read },
+            // A chapter added behind you comes next once, so it isn't missed (#374).
+            resumed = resumed ?: chapters.firstOrNull { it.warmUp && !it.read } ?: chapters.firstOrNull { it.added },
             new = { !it.nothingNew || unread.isNotEmpty() && unread.any { k -> k in it.story.body } },
         ) ?: open.firstOrNull()
         val side = path.mapNotNull { it.nothingNewNext }.firstOrNull { it.story.id != current?.story?.id }
@@ -1945,6 +1979,7 @@ class Repository private constructor(context: Context) {
         resumePage = place?.takeIf { it.storyId == entry.story.id }?.page ?: 0,
         pages = place?.takeIf { it.storyId == entry.story.id }?.pages ?: 0,
         opened = place?.storyId == entry.story.id,
+        added = entry.added,
     )
 
     /** The chapter you left part way, as Home suggests finishing it: see [Suggest.unfinished]. */
@@ -2072,6 +2107,8 @@ class Repository private constructor(context: Context) {
         private const val LEVEL_WORDS = "level_words"
         /** When [LEVEL_WORDS] was last checked against the lists ([fillKey]). */
         private const val LEVEL_FILL = "level_fill"
+        /** The chapters, by path id, that aren't new to you: every one not behind you, and those pointed out ([AddedChapters]). */
+        private const val CHAPTERS_LISTED = "chapters_listed"
         /** The kana notes shown, each with the chapter it's shown in ([KanaNotes.format]). */
         private const val KANA_NOTES = "kana_notes"
 

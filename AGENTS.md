@@ -278,7 +278,12 @@ Other features (all shipped):
   passed over for the first on the path with something; one with something
   new further on keeps its next chapter, never skipping within a story
   (#293, #282), and so does one you've started with at most two chapters
-  left, to finish its arc (#344); past today's
+  left, to finish its arc (#344). A chapter the stories add behind where
+  you'd read to (The stalls, between chapters already read) leads once as
+  "New chapter · Just added to …", and the Read tab's story card says so
+  if Home hasn't (core `AddedChapters`, the `chapters_listed` value; #374).
+  A side story's chapter listed inside another story never counts, as
+  it's often skipped. Past today's
   new-word limit, an open chapter with nothing new; then reviews alone;
   then "Done for today" with a grained 済 stamp and no button. With every
   chapter read and nothing due, "Read again" suggests the read chapter
@@ -558,6 +563,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   so it moves mastery and the words graph but stays out of answer counts,
   recall, the heatmap and the daily review cap. The end page shows how many words were
   seen, moved to known and moved to mastered, the grammar topic, anyone
-  you met, and the next chapter.
+  you met, and the next chapter: the first open one in its story you
+  haven't read, never one you have (#374), else the next story.
 
 Not decided or not built yet: example sentences.
