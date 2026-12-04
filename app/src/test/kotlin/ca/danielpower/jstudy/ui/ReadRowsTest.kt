@@ -5,10 +5,12 @@ import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.PathSeries
 import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.StepGap
+import ca.danielpower.jstudy.core.StepWord
 import ca.danielpower.jstudy.data.ChapterEntry
 import ca.danielpower.jstudy.data.SavedStory
 import ca.danielpower.jstudy.data.SeriesEntry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class ReadRowsTest {
@@ -100,5 +102,37 @@ class ReadRowsTest {
             val k = keys(state, a, c)
             assertEquals(k.size, k.toSet().size)
         }
+    }
+
+    /** [base] with chapters 1 to [locked] waiting on grammar, and [newWord] (by number) bringing a word. */
+    private fun branch(base: SeriesEntry, locked: Int = 0, newWord: Int? = null) = base.copy(
+        chapters = base.chapters.map { c ->
+            when {
+                c.chapter.number <= locked -> c.copy(gap = StepGap(emptyList(), listOf("jan"), 0))
+                c.chapter.number == newWord -> c.copy(gap = StepGap(listOf(StepWord(1L, "授業")), emptyList(), 3))
+                else -> c
+            }
+        },
+    )
+
+    @Test
+    fun `a branch with nothing new says which chapter to start on, in one label`() {
+        val sora = branch(series("sora", chapters = 8), locked = 3)
+        assertEquals("Ch. 4 · Easy read", easyRead(sora, sora.chapters[3]))
+    }
+
+    @Test
+    fun `a one-chapter branch with nothing new needs no chapter number`() {
+        val short = series("short", chapters = 1)
+        assertEquals("Easy read · nothing new", easyRead(short, short.chapters[0]))
+    }
+
+    @Test
+    fun `a branch isn't an easy read when an open chapter has something new, or it's a side story`() {
+        val sora = branch(series("sora", chapters = 8), locked = 3, newWord = 6)
+        assertNull(easyRead(sora, sora.chapters[3]))
+        assertNull(easyRead(stalls, stalls.chapters[0]))
+        val locked = branch(series("later", chapters = 2), locked = 2)
+        assertNull(easyRead(locked, null))
     }
 }
