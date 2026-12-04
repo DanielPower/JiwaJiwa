@@ -682,6 +682,24 @@
     ]
   },
   {
+    "id": "te-oku", "title": "～ておく", "title_en": "Do ahead of time", "points": ["te-oku"],
+    "summary": "～ておく after a verb's て form says you do it ahead of time, so it's ready for later: 買っておく, buy it in advance; 買っておいた, bought it in advance.",
+    "parts": [
+      ["ケンタさんの肉、買っておいたよ。", "I bought meat for Kenta, ahead of time."],
+      "～ておく changes like 書く: ～ておいた is done already, ～ておく is will do. Friends often say ～とく: 買っとく, 言っとく.",
+      ["ユキさんの部屋も、準備しておいたよ。", "I had your room ready for you too, Yuki."]
+    ],
+    "forms": {
+      "head": ["Verb", "Ahead of time", "Done ahead"],
+      "rows": [
+        ["買う", "買っておく", "買っておいた", "buy"],
+        ["出す", "出しておく", "出しておいた", "put out"],
+        ["言う", "言っておく", "言っておいた", "tell"],
+        ["準備する", "準備しておく", "準備しておいた", "get ready"]
+      ]
+    }
+  },
+  {
     "id": "ni-iku", "title": "～に行く / へ", "title_en": "Go to do; toward", "points": ["ni-iku", "e"],
     "summary": "に after a verb's stem says what you're going or coming for: 見に行く, go to see; 見せに来た, came to show. へ marks where you're headed, much like に: スタジオへ行く.",
     "parts": [
