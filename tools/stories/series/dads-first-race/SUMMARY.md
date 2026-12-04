@@ -47,7 +47,7 @@ At six, Natsuki wakes Dad for the run he promised, but he has nothing to run in,
 
 The mornings don't work, so Dad runs after work instead: at about five on September 4, in his new clothes. He stops after about 500 m, walks and runs a hundred meters at a time, and is home with sore legs at half past five, happy.
 
-- 237 words; 7 new of 7 allowed.
+- 238 words; 7 new of 7 allowed.
 - Teaches くらい / ごろ (`kurai-goro`).
 - New: 四日 (よっか, N5), 夕方 (ゆうがた, N5), 五 (ご, N5), 百 (ひゃく, N5), メートル (N5), 足 (あし, N5), 半 (はん, N5).
 
