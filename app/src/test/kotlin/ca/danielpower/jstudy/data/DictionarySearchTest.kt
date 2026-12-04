@@ -33,6 +33,7 @@ class DictionarySearchTest {
         word(3, "りんご", "[\"apple\"]")
         word(4, "あい", "[\"love\"]")
         word(5, "けいおん", "[\"light music (K-on)\"]")
+        word(6, "ビタミンケー", "[\"vitamin K\"]")
         dictionary = Dictionary(db, 0, context.assets)
     }
 
@@ -50,7 +51,7 @@ class DictionarySearchTest {
     fun `a single letter finds English meanings only where it stands alone`() {
         // あい is a kana match for "a"; りんご's "apple" merely contains it.
         assertEquals(mapOf(2L to 5, 4L to 1), search("a"))
-        assertEquals(mapOf(1L to 3), search("K"))
+        assertEquals(mapOf(1L to 3, 6L to 5), search("K"))
     }
 
     @Test

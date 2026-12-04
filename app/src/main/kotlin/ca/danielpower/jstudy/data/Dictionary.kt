@@ -216,7 +216,9 @@ class Dictionary internal constructor(
             val letter = english.length == 1 && english[0] in 'a'..'z'
             val word = Regex("(^|[^a-z])" + Regex.escape(english) + "($|[^a-z])")
             // For a letter, GLOB keeps only meanings with it standing alone, so
-            // SQLite skips most rows before they're copied out and parsed.
+            // SQLite skips most rows before they're copied out and parsed. The
+            // gloss column is a JSON array, so quotes bound the first and last
+            // meanings ("K", "vitamin K") and the pattern always has a neighbour.
             val (sql, args) = if (letter) {
                 "SELECT word_id, ord, gloss FROM sense WHERE gloss LIKE ? AND gloss GLOB ?" to
                     arrayOf("%$english%", "*[^a-zA-Z][$english${english.uppercase()}][^a-zA-Z]*")
