@@ -76,6 +76,8 @@ internal object Tokens {
         // あの on its own, with nothing before or after it (a table's あの), is "that", not the "um" of a pause.
         t.surface == "あの" && t.pos == "フィラー" && prev == null && next == null ->
             Morpheme("あの", "連体詞", "*", "*", "*", "*", "あの", "あの")
+        // 半 after a counter (一時間半, 五時半) is the word "half", which the tokenizer sometimes files as a suffix.
+        t.surface == "半" && t.pos == "名詞" && t.pos2 == "接尾" && prev?.isCounter == true -> t.copy(pos2 = "一般", pos3 = "*")
         // ます quoted with です (「です、ます」) is the ending, not 鱒, a trout.
         t.surface == "ます" && t.pos == "名詞" && prev?.pos == "記号" && before?.base == "です" ->
             Morpheme("ます", "助動詞", "*", "*", "基本形", "特殊・マス", "ます", "ます")
@@ -126,6 +128,12 @@ internal object Tokens {
             // "how to": the verb is the word to learn, and 方 the grammar, as in 行き方, which it reads that way already.
             t.pos == "名詞" && t.surface.length > 1 && t.surface.endsWith("方") && t.surface !in NOT_HOW_TO &&
                 Kana.toHiragana(t.readingOrSurface).endsWith("かた") -> howTo(t)?.let { it to 1 }
+            // 五時半 is 五時 and 半, "half past five", not 時半, a word of its own the tokenizer knows.
+            t.surface == "時半" && t.isCounter ->
+                listOf(
+                    Morpheme("時", "名詞", "接尾", "助数詞", "*", "*", "時", "じ"),
+                    Morpheme("半", "名詞", "一般", "*", "*", "*", "半", "はん"),
+                ) to 1
             // ～たって after a past, ending the sentence or before 聞く or 言う, is ～た and the quoting って ("they say it changed").
             t.surface == "たって" && t.pos2 == "接続助詞" && tokens.getOrNull(i - 1)?.form == "連用タ接続" &&
                 (next == null || next.pos == "記号" || next.pos2 == "終助詞" || next.base in SAYING) ->
