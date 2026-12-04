@@ -216,8 +216,9 @@ private fun KanaAsk(state: Screen.Kana, step: KanaStep.Ask, vm: AppViewModel) {
         }
     }
     val wrong = result != null && !result.correct
+    // Once answered, a tap anywhere goes on, the answers included: that's where the thumb is.
     Column(
-        Modifier.fillMaxSize().clickable(interactionSource = noRipple, indication = null, enabled = wrong, onClickLabel = "Go on", role = if (wrong) Role.Button else null) { vm.nextKana() },
+        Modifier.fillMaxSize().clickable(interactionSource = noRipple, indication = null, enabled = result != null, onClickLabel = "Go on", role = if (wrong) Role.Button else null) { vm.nextKana() },
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             WashiIconButton(WashiIcons.Close, "Close", vm::closeKana)
@@ -346,7 +347,9 @@ private fun Options(q: KanaQuestion, step: KanaStep.Ask, vm: AppViewModel, modif
                             .background(container)
                             .border(1.dp, if (answered) container else colors.outline, WashiShape)
                             .semantics { if (state != null) stateDescription = state }
-                            .clickable(enabled = !answered, role = Role.Button) { vm.answerKana(option) },
+                            .clickable(role = Role.Button, onClickLabel = if (answered) "Go on" else null) {
+                                if (answered) vm.nextKana() else vm.answerKana(option)
+                            },
                         contentAlignment = Alignment.Center,
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -388,6 +391,21 @@ private fun ProgressLine(done: Float, modifier: Modifier = Modifier) {
 private const val RIGHT_PAUSE = 1000L
 private const val MARK_PAUSE = 1200L
 private const val SOUND_WAIT = 2500L
+
+internal enum class KanaTap { ANSWER, GO_ON, NONE }
+
+/**
+ * What a tap at [at] does on a question shown at [shownAt] and answered at [answeredAt]: answers it,
+ * goes on, or nothing within TAP_GAP of either, so a quick double tap neither answers and goes on
+ * nor goes on and answers the next question.
+ */
+internal fun kanaTap(shownAt: Long, answeredAt: Long?, at: Long): KanaTap = when {
+    at - (answeredAt ?: shownAt) < TAP_GAP -> KanaTap.NONE
+    answeredAt == null -> KanaTap.ANSWER
+    else -> KanaTap.GO_ON
+}
+
+private const val TAP_GAP = 400L
 
 // ------------------------------------------------------------------ done
 

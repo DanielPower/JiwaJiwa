@@ -296,9 +296,16 @@ sealed interface KanaStep {
 
     /**
      * A question, shown at [shownAt], about a kana from this sitting's new set
-     * or not ([fresh]); once answered, what you [picked] and how it went.
+     * or not ([fresh]); once answered (at [answeredAt]), what you [picked] and how it went.
      */
-    data class Ask(val question: KanaQuestion, val shownAt: Long, val fresh: Boolean, val picked: String? = null, val result: KanaResult? = null) : KanaStep
+    data class Ask(
+        val question: KanaQuestion,
+        val shownAt: Long,
+        val fresh: Boolean,
+        val picked: String? = null,
+        val result: KanaResult? = null,
+        val answeredAt: Long? = null,
+    ) : KanaStep
 
     /**
      * The end: how many kana were new and how many checked, the chart, how
@@ -865,23 +872,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun answerKana(choice: String) = launchIo {
         val state = _screen.value as? Screen.Kana ?: return@launchIo
         val ask = state.step as? KanaStep.Ask ?: return@launchIo
-        if (ask.result != null) return@launchIo
-        val s = kanaSession ?: return@launchIo
         val at = now()
+        if (kanaTap(ask.shownAt, ask.answeredAt, at) != KanaTap.ANSWER) return@launchIo
+        val s = kanaSession ?: return@launchIo
         val millis = at - ask.shownAt
         val result = s.answer(ask.question, choice, millis, at)
         repo.saveKana(result, at, millis)
         // A preview's kana aren't the day's set, which still comes in by itself.
         if (ask.fresh && kanaPreviewFor == null) repo.kanaSetStarted(at)
-        _screen.value = Screen.Kana(ask.copy(picked = choice, result = result), s.newRemaining, s.checkRemaining, kanaProgress(s))
+        _screen.value = Screen.Kana(ask.copy(picked = choice, result = result, answeredAt = at), s.newRemaining, s.checkRemaining, kanaProgress(s))
         // Right or wrong, the right answer's sound: after a miss, it's the one to hear.
         sayKanaAnswer(ask.question)
     }
 
-    /** On from an answered question: a right one goes by itself, a wrong one on a tap. */
+    /** On from an answered question: a right one goes by itself, a wrong one on a tap, and either on a tap anywhere. */
     fun nextKana() = launchIo {
         val ask = (_screen.value as? Screen.Kana)?.step as? KanaStep.Ask ?: return@launchIo
-        if (ask.result != null) askKana()
+        if (kanaTap(ask.shownAt, ask.answeredAt, now()) == KanaTap.GO_ON) askKana()
     }
 
     private fun kanaDone() {
