@@ -76,13 +76,38 @@ class HeadwordTest {
 
     @Test
     fun `story spellings come from the chapters in reading order, the first one winning`() {
-        fun needs(vararg words: StepWord) = StepNeeds(words.toList(), words.size, emptySet(), emptySet())
-        val chapters = listOf(
-            needs(StepWord(2, "ついに"), StepWord(null, "アレックス")),
-            needs(StepWord(2, "遂に"), StepWord(3, "きれい")),
+        val needs = mapOf(
+            "a" to needs(StepWord(2, "ついに"), StepWord(null, "アレックス")),
+            "b" to needs(StepWord(2, "遂に"), StepWord(3, "きれい")),
         )
-        assertEquals(mapOf(2L to "ついに", 3L to "きれい"), Headword.storySpellings(chapters))
+        assertEquals(mapOf(2L to "ついに", 3L to "きれい"), Headword.storySpellings(catalog(series("s", "a", "b")), needs))
     }
+
+    @Test
+    fun `the kana prologue's spelling never heads a card`() {
+        // The prologue writes 高い in kana for a reader who knows only kana; the stories write it 高い.
+        val needs = mapOf("warm-up" to needs(StepWord(1, "たかい")), "arrival" to needs(StepWord(1, "高い")))
+        val spellings = Headword.storySpellings(catalog(series("kana", "warm-up", prologue = true), series("s", "arrival")), needs)
+        assertEquals(mapOf(1L to "高い"), spellings)
+        assertEquals("高い", Headword.shown(spellings[1], "高い"))
+    }
+
+    @Test
+    fun `outside the reader a word is shown in the stories' kana, else the dictionary's spelling`() {
+        assertEquals("ついに", Headword.shown("ついに", "遂に"))
+        assertEquals("綺麗", Headword.shown("奇麗", "綺麗"))
+        assertEquals("遂に", Headword.shown(null, "遂に"))
+    }
+
+    private fun needs(vararg words: StepWord) = StepNeeds(words.toList(), words.size, emptySet(), emptySet())
+
+    private fun series(id: String, vararg chapters: String, prologue: Boolean = false) = PathSeries(
+        id, id, "", emptyList(),
+        chapters.mapIndexed { i, c -> Chapter(PathStory(c, c, "", emptyList()), i + 1, null, emptyList()) },
+        prologue = prologue,
+    )
+
+    private fun catalog(vararg series: PathSeries) = StoryCatalog(series.toList(), emptyList())
 
     @Test
     fun `a card takes the story's kana spelling over the dictionary's kanji one`() {
