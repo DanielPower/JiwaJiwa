@@ -80,8 +80,22 @@ class VerticalTextTest {
         // A speaker's line in a short column: the next column has room for one, so い」 can't move down.
         fun runs(text: String) = text.mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 2, wrapIndent = 4) }
         assertEquals(listOf("「あい」"), columns("", 5, runs("「あい」")))
-        // A small kana never hangs.
-        assertEquals(listOf("「あい", "っ"), columns("", 5, runs("「あいっ")))
+        // A small kana carries the character before it down and hangs below it there (#369).
+        assertEquals(listOf("「あ", "いっ"), columns("", 5, runs("「あいっ")))
+    }
+
+    @Test
+    fun `hangs a closing bracket below the next column after the stop it carries over`() {
+        // The 。 already fills the spare cell, so お。 moves down and 」 hangs below them there.
+        fun runs(text: String) = text.mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 2, wrapIndent = 2) }
+        assertEquals(listOf("「あ", "いう", "え", "お。」"), columns("", 4, runs("「あいうえお。」")))
+    }
+
+    @Test
+    fun `hangs a small kana below a column a bracketed word fills`() {
+        // 『飛行機』 is one run with its furigana, so nothing can move down: っ hangs rather than start a column.
+        val runs = listOf(VerticalRun(listOf("『")), VerticalRun(listOf("飛", "行", "機")), VerticalRun(listOf("』")), VerticalRun(listOf("っ")), VerticalRun(listOf("て")))
+        assertEquals(listOf("『飛行機』っ", "て"), columns("", 5, runs))
     }
 
     /** Places paragraphs one character per run, paginates them and reads back each column, by column number. */
