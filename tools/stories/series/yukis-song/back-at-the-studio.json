@@ -29,6 +29,8 @@
     [["今度は、リンのギターが入った。", "This time, Rin's guitar came in."], ["ダイチのドラムも、小さい音で入った。", "Then Daichi's drums, softly."]],
     [["一人の曲が、三人の曲になった。", "My song became a song for three."]],
     [["練習の後で、曲の順番を決めた。", "After practice, we decided the running order."]],
+    [["ユキ|「最初は、『夏の夜』か、『雪』？」", "\"Do we open with 'Summer Night' or 'Snow'?\""]],
+    {"note": "か between two choices means or: 夏か、冬, summer or winter. Here it sits between them, not at the end, so it doesn't sound blunt."},
     [["ダイチ|「最初は、『夏の夜』！大きい音で！」", "\"We open with 'Summer Night'! Loud!\""]],
     [["リン|「…最初は、『雪』のほうがいい。」", "\"…'Snow' first is better.\""], ["リン|「ユキの喉。最初から、大きい声を出さないほうがいい。」", "\"Yuki's throat. Better not to go loud right from the start.\""]],
     [["ダイチ|「…そうだね。」", "\"…Fair enough.\""]],

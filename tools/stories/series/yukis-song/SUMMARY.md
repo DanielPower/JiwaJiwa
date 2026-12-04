@@ -115,7 +115,7 @@ Three days without singing: Miho brings manga and ice cream, Rin and Daichi repo
 
 Back at the studio, Yuki sings the finished song softly for the band; Daichi cries, Rin names it a good name, and they set the order, with 'Next Year' last. At home, Sora is acting strange on the phone.
 
-- 188 words; 4 new of 5 allowed.
+- 192 words; 4 new of 5 allowed.
 - New: 目 (め, N5), どうして (N5), 順番 (じゅんばん, N3), よく (N5).
 
 ### 13. Shimokitazawa (`yukis-song/shimokitazawa`)
