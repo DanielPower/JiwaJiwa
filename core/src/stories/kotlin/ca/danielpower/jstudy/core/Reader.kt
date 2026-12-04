@@ -473,7 +473,7 @@ class Reader(private val lexicon: Lexicon) {
     /**
      * An everyday set phrase the tokenizer splits or misreads, as its
      * dictionary entry: ただいま (not ただ + いま before ！), いってきます (not a
-     * form of 言う).
+     * form of 言う), もしもし (not もしも + し).
      */
     private fun setPhrase(tokens: List<Morpheme>, start: Int): Pair<ReadingWord, Int>? {
         for (phrase in SET_PHRASES) {
@@ -563,10 +563,13 @@ class Reader(private val lexicon: Lexicon) {
                 t.pos == "形容詞" && t.pos2 == "非自立" -> true
                 t.pos == "名詞" && t.base == "そう" && (t.pos3 == "助動詞語幹" || t.pos2 == "接尾") ->
                     prev.form.startsWith("連用") || prev.form == "ガル接続"
+                t.isHowTo -> prev.pos == "動詞" && prev.form == "連用形"
                 else -> false
             }
             if (!attaches) break
             i++
+            // ～方 makes a noun: nothing after it is the verb's.
+            if (t.isHowTo) break
         }
         return i
     }
@@ -695,7 +698,7 @@ class Reader(private val lexicon: Lexicon) {
         private val MOVING = setOf("行く", "来る", "帰る", "戻る", "出る", "出かける")
         private val I_TO_U = mapOf('い' to 'う', 'き' to 'く', 'し' to 'す', 'ち' to 'つ', 'に' to 'ぬ', 'び' to 'ぶ', 'み' to 'む', 'り' to 'る', 'ぎ' to 'ぐ')
 
-        private val SET_PHRASES = listOf("ただいま", "おかえりなさい", "おかえり", "いってきます", "いってらっしゃい")
+        private val SET_PHRASES = listOf("もしもし", "ただいま", "おかえりなさい", "おかえり", "いってきます", "いってらっしゃい")
         private val CONTRACTIONS = setOf("ちゃう", "じゃう", "ちまう", "とく", "てる", "でる")
         private val U_TO_E by lazy { E_TO_U.entries.associate { it.value to it.key } }
         private val E_TO_U = mapOf('え' to 'う', 'け' to 'く', 'せ' to 'す', 'て' to 'つ', 'ね' to 'ぬ', 'べ' to 'ぶ', 'め' to 'む', 'れ' to 'る', 'げ' to 'ぐ')
@@ -785,6 +788,7 @@ class Reader(private val lexicon: Lexicon) {
                         "ほしい" -> out += "want someone to"
                     }
                     t.pos == "名詞" && t.base == "そう" -> out += "looks like"
+                    t.isHowTo -> out += "how to"
                 }
             }
             if (head.form.startsWith("命令")) out.add("imperative")
@@ -882,3 +886,6 @@ internal fun Token.morpheme(): Morpheme {
         pronunciation = pronunciation.takeIf { it != "*" },
     )
 }
+
+/** The 方 of ～方 ("how to"), as the tokenizer gives it after a verb's stem (行き方) and [Tokens] splits it off (作り方). */
+internal val Morpheme.isHowTo: Boolean get() = pos == "名詞" && pos2 == "接尾" && base == "方" && Kana.toHiragana(readingOrSurface) == "かた"
