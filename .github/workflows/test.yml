@@ -61,7 +61,7 @@ jobs:
       - run: ls -la ~/.gradle/caches/modules-2/files-2.1/org.robolectric/android-all-instrumented/*/* ~/.m2/repository/org/robolectric 2>&1 || true # TEMP for #358
 
       # JVM tests with Robolectric (app/src/test). The runner image has the Android SDK.
-      - run: ./gradlew :app:testDebugUnitTest
+      - run: ./gradlew :app:testDebugUnitTest --rerun # TEMP for #358: run the tests, not the build cache
 
       - if: failure()
         uses: actions/upload-artifact@v4
