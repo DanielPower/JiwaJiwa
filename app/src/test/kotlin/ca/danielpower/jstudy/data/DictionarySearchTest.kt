@@ -1,0 +1,80 @@
+package ca.danielpower.jstudy.data
+
+import android.content.ContentValues
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class DictionarySearchTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private lateinit var db: SQLiteDatabase
+    private lateinit var dictionary: Dictionary
+
+    @Before
+    fun open() {
+        db = SQLiteDatabase.create(null)
+        db.execSQL("CREATE TABLE form (word_id INTEGER, text TEXT)")
+        db.execSQL("CREATE TABLE sense (word_id INTEGER, ord INTEGER, gloss TEXT)")
+        db.execSQL("CREATE TABLE spelling (british TEXT, american TEXT)")
+        word(1, "ケー", "[\"K\",\"k\"]")
+        word(2, "ちょっと", "[\"a little\",\"a bit\"]")
+        word(3, "りんご", "[\"apple\"]")
+        word(4, "あい", "[\"love\"]")
+        word(5, "けいおん", "[\"light music (K-on)\"]")
+        dictionary = Dictionary(db, 0, context.assets)
+    }
+
+    private fun word(id: Long, kana: String, glosses: String) {
+        db.insert("form", null, ContentValues().apply { put("word_id", id); put("text", kana) })
+        db.insert("sense", null, ContentValues().apply { put("word_id", id); put("ord", 0); put("gloss", glosses) })
+    }
+
+    @After
+    fun close() = db.close()
+
+    private fun search(query: String) = runBlocking { dictionary.search(query) }
+
+    @Test
+    fun `a single letter finds English meanings only where it stands alone`() {
+        // あい is a kana match for "a"; りんご's "apple" merely contains it.
+        assertEquals(mapOf(2L to 5, 4L to 1), search("a"))
+        assertEquals(mapOf(1L to 3), search("K"))
+    }
+
+    @Test
+    fun `two letters still find meanings that contain them`() {
+        assertEquals(mapOf(3L to 7), search("ap"))
+        assertEquals(mapOf(2L to 7), search("lit"))
+    }
+
+    @Test
+    fun `a superseded search stops instead of scanning on`() {
+        var finished = false
+        var stopped = false
+        runBlocking {
+            launch {
+                cancel()
+                try {
+                    dictionary.search("a")
+                    finished = true
+                } catch (e: CancellationException) {
+                    stopped = true
+                }
+            }
+        }
+        assertTrue(stopped)
+        assertEquals(false, finished)
+    }
+}

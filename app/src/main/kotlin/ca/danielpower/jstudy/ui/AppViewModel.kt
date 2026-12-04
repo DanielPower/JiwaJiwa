@@ -70,6 +70,7 @@ import ca.danielpower.jstudy.data.WordDetail
 import ca.danielpower.jstudy.data.WordStatus
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Dispatchers
@@ -1507,16 +1508,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _screen.value = state.copy(rows = rows(state))
     }
 
-    /** Words matching the query and filters, best match first. */
-    private fun rows(state: Screen.Dictionary): List<DictionaryRow> {
+    /** Words matching the query and filters, best match first; stops once its search is superseded. */
+    private suspend fun rows(state: Screen.Dictionary): List<DictionaryRow> {
         val jlpt = entries ?: return emptyList()
         val ranks = if (state.query.isBlank()) null else repo.dictionary.search(state.query)
+        currentCoroutineContext().ensureActive()
         val others = if (ranks == null) {
             statuses.keys.filter { it !in entryIds }
         } else {
             ranks.keys.filter { it !in entryIds }.sortedBy { ranks.getValue(it) }.take(MAX_OTHER_HITS)
         }
         val all = jlpt + repo.dictionary.entries(others)
+        currentCoroutineContext().ensureActive()
         val matching = all.filter { e ->
             (ranks == null || e.id in ranks) &&
                 (state.levels.isEmpty() || e.jlpt in state.levels) &&
