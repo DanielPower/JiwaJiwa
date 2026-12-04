@@ -118,11 +118,12 @@ object Kana {
     }
 
     /**
-     * For romaji typed without its long vowels ("tokyo", "ohayo", #373): [regex] finds a form with or
-     * without each one (と[うお]?きょ[うお]?), and [like] narrows the forms to look at when one could be
-     * inside the word (%と%きょ%); a long vowel at the end is already found by the plain spelling, which
-     * the form starts with. A long e typed え (sensee) finds い too. Null when no vowel could be long,
-     * or for a kana alone.
+     * For romaji typed without its long vowels ("tokyo", "ohayo", #373): [regex] finds a form, read as
+     * hiragana, with or without each one (と[うおー]?きょ[うおー]?), katakana's ー included (kohi,
+     * コーヒー; #426), and [like] narrows the forms to look at when one could be inside the word
+     * (%と%きょ%, and [katakanaLike] %ト%キョ%); a long vowel at the end is already found by the plain
+     * spelling, which the form starts with. A long e typed え (sensee) finds い too. Null when no vowel
+     * could be long, or for a kana alone.
      */
     fun longVowels(query: String): LongVowels? {
         val hiragana = romajiToHiragana(query.trim().lowercase())?.takeIf { it.length > 1 } ?: return null
@@ -131,7 +132,7 @@ object Kana {
         var inside = false
         for ((i, c) in hiragana.withIndex()) {
             // A long e typed as it's said, sensee, is written い: せんせい.
-            if (c == 'え' && i > 0 && longFor(hiragana[i - 1]) == "い") {
+            if (c == 'え' && i > 0 && longFor(hiragana[i - 1]) == "いえ") {
                 regex.append("[えい]")
                 like.append('_')
                 inside = true
@@ -140,28 +141,34 @@ object Kana {
             regex.append(c)
             like.append(c)
             val next = hiragana.getOrNull(i + 1)
-            // Not before ん or っ, nor where the long vowel is already typed (toukyou).
+            // Not before ん or っ, inside きょ or てぃ, nor where the long vowel is already typed (toukyou).
             val long = longFor(c) ?: continue
-            if (next != null && (next in "んっ" || next in long || (long == "い" && next == 'え'))) continue
+            if (next != null && (next in "んっゃゅょぁぃぅぇぉ" || next in long)) continue
             // The う in とう is the long vowel already, not a kana to lengthen.
             if (i > 0 && c in longFor(hiragana[i - 1]).orEmpty()) continue
-            regex.append(if (long.length == 1) "$long?" else "[$long]?")
+            regex.append("[${long}ー]?")
             if (next != null) {
                 like.append('%')
                 inside = true
             }
         }
         if (regex.toString() == hiragana) return null
-        return LongVowels(like.append('%').toString().takeIf { inside }, Regex(regex.toString()))
+        val pattern = like.append('%').toString().takeIf { inside }
+        return LongVowels(pattern, pattern?.let(::toKatakana), Regex(regex.toString()))
     }
 
     private fun longFor(c: Char) = LONG.entries.firstOrNull { c in it.key }?.value
 
-    /** What a kana's vowel is made long with, by the kana that end in that vowel: とう or とお, くう, けい. */
+    /**
+     * What a kana's vowel is made long with in hiragana, by the kana that end in that vowel: かあ,
+     * じい, くう, けい or ねえ, とう or とお. Katakana writes each with ー.
+     */
     private val LONG = mapOf(
-        "おこそとのほもよろごぞどぼぽょ" to "うお",
-        "うくすつぬふむゆるぐずづぶぷゅ" to "う",
-        "えけせてねへめれげぜでべぺ" to "い",
+        "あかさたなはまやらわがざだばぱゃぁ" to "あ",
+        "いきしちにひみりぎじぢびぴぃ" to "い",
+        "うくすつぬふむゆるぐずづぶぷゅぅ" to "う",
+        "えけせてねへめれげぜでべぺぇ" to "いえ",
+        "おこそとのほもよろごぞどぼぽょぉ" to "うお",
     )
 
     /** The particles written with one kana and said as another, by the kana they're said as. */
@@ -169,4 +176,4 @@ object Kana {
 }
 
 /** See [Kana.longVowels]. */
-data class LongVowels(val like: String?, val regex: Regex)
+data class LongVowels(val like: String?, val katakanaLike: String?, val regex: Regex)

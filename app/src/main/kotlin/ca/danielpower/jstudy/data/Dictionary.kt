@@ -232,21 +232,38 @@ class Dictionary internal constructor(
         val variants = Kana.searchVariants(q)
         // Romaji typed without its long vowels finds them too, a step after what was typed: tokyo, とうきょう.
         val long = Kana.longVowels(q)
-        val patterns = variants.map { "%" + escapeLike(it) + "%" } + listOfNotNull(long?.like)
+        val longLikes = listOfNotNull(long?.like, long?.katakanaLike)
+        // A spelling the long-vowel patterns already find (ときょ in %と%きょ%) needs no scan of its own (#426).
+        val covered = longLikes.map { Regex(it.replace("%", ".*").replace("_", ".")) }
+        val patterns = variants.filter { v -> covered.none { it.matches(v) } }.map { "%" + escapeLike(it) + "%" } + longLikes
+        val exact = HashSet<Long>()
+        val lengthened = HashSet<Long>()
         db.rawQuery(
             "SELECT word_id, text FROM form WHERE " + patterns.joinToString(" OR ") { "text LIKE ? ESCAPE '\\'" },
             patterns.toTypedArray(),
         ).use { c ->
             while (c.moveToNext()) {
                 context.ensureActive()
+                val id = c.getLong(0)
                 val text = c.getString(1)
                 for (variant in variants) {
                     // As LIKE matches: ignoring case in ASCII.
-                    if (text.contains(variant, ignoreCase = true)) hit(c.getLong(0), if (text == variant) 0 else if (text.startsWith(variant)) 1 else 2)
+                    if (text.contains(variant, ignoreCase = true)) {
+                        if (text == variant) exact += id
+                        hit(id, if (text == variant) 0 else if (text.startsWith(variant)) 1 else 2)
+                    }
                 }
-                if (long != null && long.regex.containsMatchIn(text)) hit(c.getLong(0), if (long.regex.matches(text)) 1 else 2)
+                if (long != null) {
+                    val read = Kana.toHiragana(text)
+                    if (long.regex.containsMatchIn(read)) {
+                        val whole = long.regex.matches(read)
+                        if (whole) lengthened += id
+                        hit(id, if (whole) 1 else 2)
+                    }
+                }
             }
         }
+        preferCommoner(ranks, exact, lengthened - exact)
         if (q.any { it in 'a'..'z' || it in 'A'..'Z' }) {
             val english = american(q.lowercase())
             val letter = english.length == 1 && english[0] in 'a'..'z'
@@ -280,6 +297,24 @@ class Dictionary internal constructor(
             }
         }
         return ranks
+    }
+
+    /**
+     * What was typed exactly ranks first only while it's at least as common as a word its long
+     * vowels spell: okasan leads with お母さん, not the rare 岡三, but obasan keeps おばさん first.
+     * Otherwise the commoner long-vowel words take first place and the exact ones come next.
+     */
+    private fun preferCommoner(ranks: HashMap<Long, Int>, exact: Set<Long>, lengthened: Set<Long>) {
+        if (exact.isEmpty() || lengthened.isEmpty()) return
+        val freq = HashMap<Long, Int>()
+        db.rawQuery("SELECT id, freq_rank FROM word WHERE freq_rank IS NOT NULL AND id IN (${(exact + lengthened).joinToString(",")})", null).use { c ->
+            while (c.moveToNext()) freq[c.getLong(0)] = c.getInt(1)
+        }
+        val best = exact.minOf { freq[it] ?: Int.MAX_VALUE }
+        val commoner = lengthened.filter { (freq[it] ?: Int.MAX_VALUE) < best }
+        if (commoner.isEmpty()) return
+        for (id in exact) ranks[id] = 1
+        for (id in commoner) ranks[id] = 0
     }
 
     /** Every spelling of a word, kanji first. */
