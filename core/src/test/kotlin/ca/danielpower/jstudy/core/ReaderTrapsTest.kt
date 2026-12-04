@@ -81,6 +81,9 @@ class ReaderTrapsTest {
         // ごろ after a time is grammar, in kana or kanji.
         Case("七時ごろ起きた。", "ごろ", "ごろ", "ごろ", null, "goro"),
         Case("五時頃に走る。", "頃", "頃", "ごろ", null, "goro"),
+        // ころ in kana is the word 頃, as in kanji.
+        Case("子供のころ、速かった。", "ころ", "ころ", "ころ", "ころ"),
+        Case("子供の頃、速かった。", "頃", "頃", "ころ", "ころ"),
         Case("毎日、聞いてる。", "毎日", "毎日", "まいにち", "まいにち"),
         Case("「です、ます」は大事。", "ます", "ます", "ます", null, "masu"),
         Case("ご、ごめん。", "ご", "ご", "ご", null),
