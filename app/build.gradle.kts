@@ -127,7 +127,7 @@ androidComponents {
 // version (DefaultSdkProvider lists them), or every test fails with "Path is
 // not a file". Each gets its own configuration, as Gradle would otherwise keep
 // only the newer of two versions of one module.
-val robolectricVersion = "4.14.1"
+val robolectricVersion = "4.14.1" // update robolectricAndroidAll with it
 val robolectricAndroidAll = listOf(
     "14-robolectric-10818077-i7", // sdk=34
     "15-robolectric-12650502-i7", // the newest, for resources
