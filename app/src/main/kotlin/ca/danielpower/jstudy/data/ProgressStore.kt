@@ -577,7 +577,8 @@ class ProgressStore(
 
     /**
      * The only way rows go into the log. Write each as it happens, never back-dated:
-     * Home replays the log in id order as time order ([MASTERY_CHANGES]).
+     * Home replays the log in id order as time order ([MASTERY_CHANGES]). Rows are only added or
+     * deleted, never updated: [WordGraph] keeps Home's graph until the log's count or last id moves.
      */
     fun insertLog(db: SQLiteDatabase, log: ReviewLog): Long {
         val values = ContentValues().apply {
