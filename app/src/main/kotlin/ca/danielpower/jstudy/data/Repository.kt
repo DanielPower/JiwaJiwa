@@ -1829,6 +1829,23 @@ class Repository private constructor(context: Context) {
     private fun activeDays(clock: StudyClock): Set<Long> =
         (store.studyDays() + store.storyReadTimes().map(clock::dayOf) + store.kanaDays()).toSet()
 
+    /**
+     * The chapter Home suggests reading, which Read leads with as "Next on your path": the same pick
+     * ([nextUp]), so the two never disagree. Days away only decide whether reviews come first, not the chapter.
+     */
+    fun suggestedChapter(now: Long): ChapterEntry? = onePath {
+        when (val next = nextUp(now, daysAway = 0)) {
+            is NextUp.Read -> next.chapter.item
+            is NextUp.Review -> next.orRead?.item
+            is NextUp.Done -> next.tomorrow?.item
+            NextUp.AllRead -> null
+        }
+    }
+
+    /** Where each side story branches off the path, by story id: "After Ramen night 3" ([StoryCatalog.branchesFrom]). */
+    fun branches(): Map<String, String> =
+        catalog.series.filter { it.side }.mapNotNull { s -> catalog.branchesFrom(s)?.let { s.id to "After $it" } }.toMap()
+
     /** What Home suggests: see [Suggest.next]. */
     private fun nextUp(now: Long, daysAway: Int): NextUp<ChapterEntry> {
         val path = storyPath()

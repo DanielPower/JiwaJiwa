@@ -243,6 +243,10 @@ sealed interface Screen {
         val lock: LockInfo? = null,
         /** The first lines shown in romaji while they have kana you haven't practised, by chapter id. */
         val romaji: Map<String, String> = emptyMap(),
+        /** The chapter Home suggests, whose story leads the list as "Next on your path". */
+        val next: ChapterEntry? = null,
+        /** Where each side story branches off, by story id: "After Ramen night 3". */
+        val branches: Map<String, String> = emptyMap(),
     ) : Screen
 
     /** A story with more than one chapter: its chapters, and why one is locked once you tap it. */
@@ -1081,12 +1085,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         showStories()
     }
 
-    private fun showStories() {
+    private fun showStories() = repo.onePath {
         val path = repo.storyPath()
         val nothingNew = nothingNew(path)
+        val next = repo.suggestedChapter(now())
         // The chapters whose first line the Read tab shows: each story's next, and those with nothing new.
         val aside = repo.warmUpsAside()
-        val lines = path.filter { it.shown }.map { it.next ?: it.chapters.first() } + nothingNew + listOfNotNull(aside?.let { it.next ?: it.chapters.first() })
+        val lines = path.filter { it.shown }.map { it.next ?: it.chapters.first() } + nothingNew + listOfNotNull(next, aside?.let { it.next ?: it.chapters.first() })
         _screen.value = Screen.Stories(
             path = path,
             aside = aside,
@@ -1094,6 +1099,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             nothingNew = nothingNew,
             place = repo.readerPlace(),
             romaji = repo.firstLineRomaji(lines),
+            next = next,
+            branches = repo.branches(),
         )
     }
 
