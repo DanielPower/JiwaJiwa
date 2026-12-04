@@ -124,7 +124,9 @@ object Suggest {
      * chapter, even one with nothing new: it's a quick read, and later stories
      * are written to follow it. A story's own chapters are never skipped
      * (#282), and a side story you're reading, which never has anything new,
-     * carries on. With nothing new anywhere, it's the next chapter as before.
+     * carries on. A story you've started keeps its next chapter while at most
+     * [CLOSING] are left, new or not: finishing it is the reward (#344). With
+     * nothing new anywhere, it's the next chapter as before.
      */
     fun <C> current(
         stories: List<List<C>>,
@@ -139,12 +141,15 @@ object Suggest {
         fun unread(s: Int) = stories[s].withIndex().filter { (c, ch) -> !start.before(s, c) && !read(ch) }.map { it.value }
         fun next(s: Int) = unread(s).firstOrNull(open)
         // A locked chapter is locked for what it brings, so [new] counts it.
-        fun fresh(s: Int) = unread(s).any(new)
+        fun fresh(s: Int) = unread(s).let { left -> left.any(new) || left.size <= CLOSING && stories[s].any(read) }
         fun pick(all: Boolean): C? =
             last?.takeIf { all || side(it) || fresh(it) }?.let(::next)
                 ?: stories.indices.filter { !side(it) && (all || fresh(it)) }.firstNotNullOfOrNull(::next)
         return resumed ?: pick(all = false) ?: pick(all = true)
     }
+
+    /** Chapters a started story may have left with nothing new and still be offered: a quick end to its arc. */
+    const val CLOSING = 2
 
     /** Days since the last study day ([active]) before [today], from which on a return leads with reviews: two days missed. */
     const val AWAY_DAYS = 3
