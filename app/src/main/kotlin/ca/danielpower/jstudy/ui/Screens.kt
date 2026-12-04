@@ -419,6 +419,7 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
                     if (state.revealed) {
                         HorizontalDivider(Modifier.padding(vertical = 20.dp), color = MaterialTheme.colorScheme.onSurface)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Bottom) {
+                            if (speakerBeside) Spacer(Modifier.width(SpeakerRoom))
                             WordFace(face, showFurigana = true)
                             if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), onClick = say)
                         }
@@ -431,6 +432,8 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
                         verticalArrangement = Arrangement.Center,
                     ) {
                         Row(verticalAlignment = Alignment.Bottom) {
+                            // The same room on the left as the speaker takes on the right, so the word stays where the front had it.
+                            if (speakerBeside) Spacer(Modifier.width(SpeakerRoom))
                             Box(
                                 modifier = Modifier.clickable(
                                     interactionSource = noRipple,
@@ -634,6 +637,9 @@ private fun WaitingScreen(state: Screen.Waiting, vm: AppViewModel) {
         SecondaryButton(onClick = vm::goHome) { Text("Home") }
     }
 }
+
+/** The speaker beside a card's word, with its gap: 8dp, then the 36dp button. */
+private val SpeakerRoom = 44.dp
 
 @Composable
 private fun DoneScreen(summary: Summary, onStudyMore: () -> Unit, onHome: () -> Unit) {

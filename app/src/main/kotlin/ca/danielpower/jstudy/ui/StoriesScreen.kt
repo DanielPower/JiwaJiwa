@@ -35,6 +35,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -68,8 +69,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
@@ -1550,87 +1557,90 @@ private fun LessonPage(
         }
     }
 
-    Column(
-        modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Tag("Grammar", MaterialTheme.colorScheme.secondary)
-        val body = MaterialTheme.typography.bodyLarge
-        remember(topic) { Lessons.tildeNote(topic) }?.let {
-            Rich(it, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        for ((n, block) in blocks.withIndex()) {
-            // The first block folded under More: the row that opens it, then the rest only once it's open.
-            if (block.more && !blocks[n - 1].more) {
-                MoreRow(topic.page.title, more) { more = !more }
+    val then = state.then
+    // Opened before a chapter, the button on into it stays at the foot, above the read-aloud bar,
+    // rather than at the end of the scroll, where it first showed half under the bar (#302).
+    Column(modifier) {
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Tag("Grammar", MaterialTheme.colorScheme.secondary)
+            val body = MaterialTheme.typography.bodyLarge
+            remember(topic) { Lessons.tildeNote(topic) }?.let {
+                Rich(it, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (block.more && !more) continue
-            when (block) {
-                is LessonBlock.Summary -> Rich(block.pieces, body)
-                is LessonBlock.Note -> Rich(block.pieces, body)
-                is LessonBlock.Line -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    KinsokuFlow(
-                        Modifier
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
-                            .padding(horizontal = 16.dp, vertical = 10.dp),
-                    ) {
-                        Words(block.p, reading.paragraphs.getOrNull(block.p).orEmpty(), size)
-                    }
-                    // A lesson's lines are a sentence each, in the order of their English.
-                    reading.story.translations.getOrNull(block.p)?.let {
-                        Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+            for ((n, block) in blocks.withIndex()) {
+                // The first block folded under More: the row that opens it, then the rest only once it's open.
+                if (block.more && !blocks[n - 1].more) {
+                    MoreRow(topic.page.title, more) { more = !more }
                 }
-                is LessonBlock.Forms -> FormsTable(block) { cell, textSize ->
-                    val run = reading.extra.getOrNull(cell.run)
-                    val p = reading.paragraphs.size + cell.run
-                    // A table shows forms, not words to learn, so it's in plain ink: red would mark some cells and not others.
-                    when {
-                        run.isNullOrEmpty() -> WrittenJapanese(cell.text, reading.unreadKana, textSize.sp, family, rubySize = rubySize)
-                        joinsReading(run) -> JoinedWords(
-                            run, reading, textSize.sp, rubySize, family,
-                            marked = { i -> selected == (p to i) || (p to i) in lit },
-                            onTap = { i -> onTap(p to i) },
-                            onHold = { i -> onHold(p to i) },
-                        )
-                        else -> KinsokuFlow { Words(p, run, textSize, plain = true) }
-                    }
-                }
-            }
-        }
-        val then = state.then
-        if (then == null && reading.fromStories.isNotEmpty()) {
-            Column(Modifier.padding(top = 8.dp)) {
-                Text(
-                    "FROM YOUR STORIES",
-                    style = MaterialTheme.typography.labelMedium,
-                    letterSpacing = 1.5.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 6.dp),
-                )
-                val nameColor = speakerColor()
-                reading.fromStories.forEachIndexed { n, line ->
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.Top) {
-                        Column(Modifier.weight(1f)) {
-                            KinsokuFlow {
-                                val lineSize = STORY_LINE_SIZE
-                                line.speaker?.let {
-                                    Text(it, fontFamily = family, fontSize = (lineSize * NAME_RATIO).sp, color = nameColor, modifier = Modifier.padding(end = (lineSize * NAME_GAP).dp))
-                                }
-                                Words(reading.storyLineAt(n), line.words, lineSize)
-                            }
-                            Text(line.chapter, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (block.more && !more) continue
+                when (block) {
+                    is LessonBlock.Summary -> Rich(block.pieces, body)
+                    is LessonBlock.Note -> Rich(block.pieces, body)
+                    is LessonBlock.Line -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        KinsokuFlow(
+                            Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                        ) {
+                            Words(block.p, reading.paragraphs.getOrNull(block.p).orEmpty(), size)
                         }
-                        SayButton { onPlayLine(n) }
+                        // A lesson's lines are a sentence each, in the order of their English.
+                        reading.story.translations.getOrNull(block.p)?.let {
+                            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    is LessonBlock.Forms -> FormsTable(block) { cell, textSize ->
+                        val run = reading.extra.getOrNull(cell.run)
+                        val p = reading.paragraphs.size + cell.run
+                        // A table shows forms, not words to learn, so it's in plain ink: red would mark some cells and not others.
+                        when {
+                            run.isNullOrEmpty() -> WrittenJapanese(cell.text, reading.unreadKana, textSize.sp, family, rubySize = rubySize)
+                            joinsReading(run) -> JoinedWords(
+                                run, reading, textSize.sp, rubySize, family,
+                                marked = { i -> selected == (p to i) || (p to i) in lit },
+                                onTap = { i -> onTap(p to i) },
+                                onHold = { i -> onHold(p to i) },
+                            )
+                            else -> KinsokuFlow { Words(p, run, textSize, plain = true) }
+                        }
+                    }
+                }
+            }
+            if (then == null && reading.fromStories.isNotEmpty()) {
+                Column(Modifier.padding(top = 8.dp)) {
+                    Text(
+                        "FROM YOUR STORIES",
+                        style = MaterialTheme.typography.labelMedium,
+                        letterSpacing = 1.5.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    )
+                    val nameColor = speakerColor()
+                    reading.fromStories.forEachIndexed { n, line ->
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.Top) {
+                            Column(Modifier.weight(1f)) {
+                                KinsokuFlow {
+                                    val lineSize = STORY_LINE_SIZE
+                                    line.speaker?.let {
+                                        Text(it, fontFamily = family, fontSize = (lineSize * NAME_RATIO).sp, color = nameColor, modifier = Modifier.padding(end = (lineSize * NAME_GAP).dp))
+                                    }
+                                    Words(reading.storyLineAt(n), line.words, lineSize)
+                                }
+                                Text(line.chapter, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            SayButton { onPlayLine(n) }
+                        }
                     }
                 }
             }
         }
-        // Opened before a chapter: on into it.
         then?.let {
-            PrimaryButton(onClick = onRead, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(52.dp)) {
+            PrimaryButton(onClick = onRead, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp).height(52.dp)) {
                 Text(it.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -2390,7 +2400,7 @@ private fun WordCard(
             }
         }
         Column(
-            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(end = 16.dp),
+            Modifier.weight(1f, fill = false).scrollWithFade(rememberScrollState()).padding(end = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             // While a kana in it isn't clear, its sounds: the answer to a kana you're learning, a tap away.
@@ -2470,7 +2480,7 @@ private fun ParticleCard(points: List<GrammarPoint>, reading: StoryReading, less
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Column(
-            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(end = 16.dp),
+            Modifier.weight(1f, fill = false).scrollWithFade(rememberScrollState()).padding(end = 16.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             GrammarBody(first)
@@ -2483,6 +2493,26 @@ private fun ParticleCard(points: List<GrammarPoint>, reading: StoryReading, less
  * A word card's text button, as tall as its speaker rather than the 48dp
  * touch minimum, so a two-line first meaning still fits in the pane.
  */
+/**
+ * Scrolls, fading out the last few lines while there's more below, so a sense the pane cuts in half
+ * reads as more to scroll to rather than as all there is (#302).
+ */
+private fun Modifier.scrollWithFade(state: ScrollState): Modifier = this
+    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+    .drawWithContent {
+        drawContent()
+        if (state.canScrollForward) {
+            val fade = 28.dp.toPx().coerceAtMost(size.height / 2)
+            drawRect(
+                Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - fade, endY = size.height),
+                topLeft = Offset(0f, size.height - fade),
+                size = Size(size.width, fade),
+                blendMode = BlendMode.DstIn,
+            )
+        }
+    }
+    .verticalScroll(state)
+
 @Composable
 private fun PaneButton(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 36.dp) {
@@ -2544,7 +2574,7 @@ private fun GrammarCard(point: GrammarPoint, reading: StoryReading, back: String
             GrammarLevel(point, onLesson)
         }
         Column(
-            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(end = 16.dp),
+            Modifier.weight(1f, fill = false).scrollWithFade(rememberScrollState()).padding(end = 16.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             GrammarBody(point)
@@ -2738,28 +2768,30 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long,
  * meaning the stories teach. Tap for its dictionary page. A new word ([knew] not null)
  * also has "I know this", or "✓ Known" and Undo.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, onClick: () -> Unit, knew: Boolean? = null, onKnew: () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val faded = if (knew == true) 0.55f else 1f
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
+        // A meaning too long to finish beside the word goes under it, up to two lines, rather than being cut short (#302).
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
             val title = Headword.of(written, word.display).title
-            Text(title, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = LocalContentColor.current.copy(alpha = faded))
+            Text(title, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = LocalContentColor.current.copy(alpha = faded), modifier = Modifier.alignByBaseline())
             // The kana on screen: the story's own spelling when that's kana (あっち, not the dictionary's あちら),
             // and a する verb on its noun's entry read with the する (きんちょうする).
             val kana = Headword.reading(title, word.display, word.kana)
-            if (!Kana.isKana(title)) Text(kana, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded))
+            if (!Kana.isKana(title)) Text(kana, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded), modifier = Modifier.alignByBaseline())
             val romaji = Romaji.of(kana).takeIf { KanaCourse.unitsIn(kana).any { it.text in unclearKana } }
-            if (romaji != null) Text(romaji, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded))
+            if (romaji != null) Text(romaji, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded), modifier = Modifier.alignByBaseline())
             if (knew != true) {
                 Text(
                     word.storySense?.glosses?.joinToString("; ").orEmpty(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = if (knew == null) TextAlign.End else TextAlign.Start,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).alignByBaseline(),
                 )
             }
         }
