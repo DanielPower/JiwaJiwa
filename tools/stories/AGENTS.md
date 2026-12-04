@@ -235,10 +235,12 @@ met when the lesson opens: the words of the chapters before the first
 chapter on the path that teaches it, read in path order from knowing
 nothing, and that chapter's own. A new word would show in red and pull the
 eye off the grammar. The check names the lesson, the line, the word and the
-chapter it's first in. A cell shown only for its form, a sound change such
-as いい, よくなる, can be listed in the topic's `unmet` (`"unmet":
-["よくなる"]`) to allow new words in it. Keep that rare; the check fails an
-`unmet` entry that isn't a line or cell of the lesson, or has no new words.
+chapter it's first in. A forms cell shown only for its form, a sound change such
+as いい, よくなる, or a counting lesson's number and counter, can be listed
+in the topic's `unmet` (`"unmet": ["よくなる"]`), with a line saying why
+in `unmet_why`, to allow new words in it. Keep that rare. Example lines
+are never exempt; the check fails an `unmet` entry that isn't a forms cell
+or has no new words, and an `unmet` with no `unmet_why`.
 Notes aren't held to it: they name forms to look up, often of words met later.
 
 Japanese written in notes, the summary and forms is read like the

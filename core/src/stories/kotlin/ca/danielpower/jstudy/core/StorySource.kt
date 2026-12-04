@@ -214,15 +214,18 @@ object StorySource {
         return out
     }
 
+    /** A grammar page's forms cells that may use words a reader hasn't met (`unmet`), and why (`unmet_why`). */
+    data class Unmet(val cells: List<String>, val why: String?)
+
     /**
-     * Each grammar page's `unmet`, by id (grammar/counters): its lines or
-     * forms cells shown for their form alone (一本 for its sound change),
-     * which may use words a reader hasn't met. Lessons don't make cards,
-     * so it's for the story check only, not the app.
+     * Each grammar page's [Unmet], by id (grammar/counters): forms cells
+     * shown for their form alone (一本 for its sound change). Lessons don't
+     * make cards, so it's for the story check only, not the app.
      */
-    fun unmet(root: File): Map<String, List<String>> =
+    fun unmet(root: File): Map<String, Unmet> =
         read(File(dir(root), "grammar.json")).jsonArray.associate { t ->
-            "grammar/${t.jsonObject.text("id")}" to t.jsonObject["unmet"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty()
+            val o = t.jsonObject
+            "grammar/${o.text("id")}" to Unmet(o["unmet"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty(), o["unmet_why"]?.jsonPrimitive?.content)
         }
 
     private fun pair(e: JsonElement): Pair<String, String> {

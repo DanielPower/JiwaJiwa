@@ -307,8 +307,9 @@ class StoryCheck(private val tools: StoryTools) {
      * chapter on the path that teaches it, so they know the words of the
      * chapters before that one, read in path order from knowing nothing as
      * [pathOrderProblems] reads them, and that chapter's own. A level only
-     * adds words. A line or cell listed in the topic's `unmet` may use new
-     * words: it's shown for its form (一本, a sound change).
+     * adds words. A forms cell listed in the topic's `unmet`, with its
+     * `unmet_why`, may use new words: it's shown for its form (一本, a
+     * sound change). Example lines are always held to it.
      */
     private fun lessonWordProblems(): List<Problem> {
         val order = pathOrder()
@@ -329,9 +330,10 @@ class StoryCheck(private val tools: StoryTools) {
                     val page = t.page.id
                     val forms = Lessons.blocks(t).filterIsInstance<LessonBlock.Forms>().flatMap { b -> b.rows.flatMap { listOf(it.first, it.second) } }
                     val runs = tools.runs.getValue(Lessons.runsId(t))
-                    val shown = tools.text.getValue(page).map { p -> p.joinToString("") { it.surface } to p } +
-                        forms.map { it.text to runs[it.run] }
-                    val allowed = unmet[page].orEmpty()
+                    val cells = forms.map { it.text to runs[it.run] }
+                    val shown = tools.text.getValue(page).map { p -> p.joinToString("") { it.surface } to p } + cells
+                    val allowed = unmet[page]?.cells.orEmpty()
+                    if (allowed.isNotEmpty() && unmet[page]?.why.isNullOrBlank()) add(Problem(page, "unmet: say why in \"unmet_why\""))
                     for ((text, words) in shown) {
                         val new = StoryPath.words(listOf(words)).filter { it.wordId != null && it.wordId !in known }
                         if (text in allowed) {
@@ -341,7 +343,7 @@ class StoryCheck(private val tools: StoryTools) {
                                 ", not met before $id, which it opens before: use words a reader has by then"))
                         }
                     }
-                    for (text in allowed - shown.map { it.first }.toSet()) add(Problem(page, "unmet: $text isn't one of its lines or forms"))
+                    for (text in allowed - cells.map { it.first }.toSet()) add(Problem(page, "unmet: $text isn't a cell of its forms table; only those may use new words"))
                 }
             }
         }

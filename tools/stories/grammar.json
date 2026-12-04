@@ -399,6 +399,8 @@
         ["一曲", "三曲", "songs"]
       ]
     },
+    "unmet": ["一つ", "三つ", "三人", "三回", "一本", "三本", "一曲", "三曲"],
+    "unmet_why": "Counting is this lesson's subject: each cell is a number and counter shown for its form, before the stories use them; lessons make no cards.",
     "more": [
       "二人, two people, changes its sound as 一人 does; from three on, people are counted the regular way.",
       "三日 is three days, and also the third of the month."
@@ -540,6 +542,7 @@
       ]
     },
     "unmet": ["よくなる"],
+    "unmet_why": "Shown only for いい's sound change to よく, which the stories bring in later; lessons make no cards.",
     "more": [
       "Loud isn't 大きく but 大きい声で: 大きい声で歌う, sing loud."
     ]
