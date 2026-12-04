@@ -344,6 +344,12 @@ class KanjiTest(unittest.TestCase):
         })
         self.assertEqual(strokes, {"歯": ["M10,20c1,2", "M30,40"]})
 
+    def test_kanjivg_numbers_are_rounded_to_one_decimal(self):
+        # The start of 亜's strokes as KanjiVG writes them, plus numbers that round to zero or a whole.
+        before = "M49.006179,6.3643159C50.501036,7.4,50.9,8.82,50.9,9.97c3.19-0.04,10.0-1.96,0.75,100.25"
+        strokes = bd.parse_kanjivg({"kanji/04e9c.svg": f'<svg><path d="{before}"/></svg>'})
+        self.assertEqual(strokes["亜"], ["M49,6.4C50.5,7.4,50.9,8.8,50.9,10c3.2-0,10-2,0.8,100.2"])
+
 
 class SelectOtherTest(unittest.TestCase):
     def test_common_spelling_and_every_form(self):
