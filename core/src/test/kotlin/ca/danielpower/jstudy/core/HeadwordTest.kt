@@ -83,14 +83,14 @@ class HeadwordTest {
     private fun read(surface: String, reading: String) = ReadingWord(surface, surface, reading, WordKind.WORD, 1, emptyList(), emptyList())
 
     @Test
-    fun `a word the text reads another way is headed with that reading, and the dictionary's as usually`() {
+    fun `a word the text reads another way is headed with that reading, and the dictionary's as also`() {
         // 九時 reads 九 as く; the card mustn't contradict the furigana above it.
         assertEquals(WordHead("九", "く", null, null, null, "きゅう"), Headword.card(read("九", "く"), "九", "きゅう"))
         assertEquals(WordHead("何", "なん", null, null, null, "なに"), Headword.card(read("何", "なん"), "何", "なに"))
     }
 
     @Test
-    fun `a word read as the dictionary reads it has no usually`() {
+    fun `a word read as the dictionary reads it has no other reading`() {
         assertEquals(WordHead("九", "きゅう", null, null, null), Headword.card(read("九", "きゅう"), "九", "きゅう"))
         // Only the script differs: not another reading.
         assertEquals(WordHead("消しゴム", "けしゴム", null, null, null), Headword.card(read("消しゴム", "けしごむ"), "消しゴム", "けしゴム"))

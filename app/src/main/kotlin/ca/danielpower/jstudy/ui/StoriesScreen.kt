@@ -2461,7 +2461,7 @@ private fun WordCard(
             // A conjugated word's dictionary form leads the line: the mastery and meanings are its.
             val from = head.dictionary?.takeIf { !grammarOnly }?.let { base ->
                 listOfNotNull("from $base", head.dictionaryReading, head.alsoWritten?.let { "also $it" }).joinToString(" ") + "  ·  "
-            } ?: head.usually?.takeIf { !grammarOnly }?.let { "usually $it  ·  " }.orEmpty()
+            } ?: head.alsoRead?.takeIf { !grammarOnly }?.let { "also $it  ·  " }.orEmpty()
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val level = from + if (LocalShowLevels.current) levelLabel(entry.jlpt) + "  ·  " else ""
                 val stageColor = masteryColor(status?.mastery ?: 0)

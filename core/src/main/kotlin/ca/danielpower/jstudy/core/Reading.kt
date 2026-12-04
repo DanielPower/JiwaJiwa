@@ -202,10 +202,10 @@ data class Headword(val title: String, val alsoWritten: String?) {
             val baseKana = if (Kana.isKana(base)) base else kana?.let { reading(base, display ?: base, it) }
             val also = head?.alsoWritten?.takeIf { it != baseKana }
             if (!word.conjugated || word.surface == base) {
-                // Read as the text reads it (九 く in 九時, 何 なん in 何だ), with the dictionary's reading as what it usually is.
+                // Read as the text reads it (九 く in 九時, 何 なん in 何だ), and the dictionary's reading beside it, as also きゅう.
                 val read = word.reading.takeIf { word.surface == base && !Kana.isKana(base) && Kana.isKana(it) }
-                val usual = baseKana?.takeIf { read != null && Kana.toHiragana(it) != read }
-                return WordHead(base, if (usual != null) read!! else baseKana ?: word.reading, also, null, null, usual)
+                val other = baseKana?.takeIf { read != null && Kana.toHiragana(it) != read }
+                return WordHead(base, if (other != null) read!! else baseKana ?: word.reading, also, null, null, other)
             }
             return WordHead(word.surface, word.reading, also, base, baseKana?.takeIf { it != base })
         }
@@ -259,5 +259,5 @@ data class WordHead(
     val dictionary: String?,
     val dictionaryReading: String?,
     /** The dictionary's reading when the text reads the word another way: きゅう for 九 read く. */
-    val usually: String? = null,
+    val alsoRead: String? = null,
 )
