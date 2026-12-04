@@ -96,7 +96,7 @@ On Friday Dad drives everyone into town for souvenirs; the woman at the shop rem
 
 The last morning: Grandma grills fish to take home, Mom calls from Sapporo, Hana asks to visit Tokyo in the winter, Kenta promises Mugi he'll come back in summer, and on the plane Yuki writes her Hokkaido song.
 
-- 203 words; 6 new of 6 allowed.
+- 205 words; 6 new of 6 allowed.
 - New: 土曜日 (どようび, N5), やっぱり (N4), お母さん (おかあさん, N5), 恥ずかしい (はずかしい, N4), 遠い (とおい, N5), 見える (みえる, N4).
 - New kana: ぱ.
 
