@@ -1,9 +1,15 @@
 package ca.danielpower.jstudy.core
 
-/** One row of a grammar topic's forms table: a form you know, the new form made from it, and a few words of English. */
-data class FormRow(val from: String, val to: String, val english: String)
+/**
+ * One row of a grammar topic's forms table: usually a form you know and the
+ * new form made from it, or a set of related words (これ, それ, あれ, どれ),
+ * then a few words of English.
+ */
+data class FormRow(val cells: List<String>, val english: String) {
+    constructor(from: String, to: String, english: String) : this(listOf(from, to), english)
+}
 
-/** A grammar topic's forms table, shown after its first example: column headings for [FormRow.from] and [FormRow.to], and the rows. */
+/** A grammar topic's forms table, shown after its first example: a heading for each of [FormRow.cells], and the rows. */
 data class LessonForms(val head: List<String>, val rows: List<FormRow>)
 
 /**
@@ -33,8 +39,10 @@ sealed interface LessonBlock {
     data class Line(val p: Int, override val more: Boolean) : LessonBlock
 
     /** The forms table, after the first example; each cell's Japanese is one run. */
-    data class Forms(val head: List<String>, val rows: List<Triple<LessonPiece.Japanese, LessonPiece.Japanese, String>>) : LessonBlock {
+    data class Forms(val head: List<String>, val rows: List<Row>) : LessonBlock {
         override val more get() = false
+
+        data class Row(val cells: List<LessonPiece.Japanese>, val english: String)
     }
 }
 
@@ -60,7 +68,7 @@ object Lessons {
                 val forms = topic.forms
                 if (p == 0 && forms != null) {
                     add(LessonBlock.Forms(forms.head, forms.rows.map { r ->
-                        Triple(LessonPiece.Japanese(r.from, run++), LessonPiece.Japanese(r.to, run++), r.english)
+                        LessonBlock.Forms.Row(r.cells.map { LessonPiece.Japanese(it, run++) }, r.english)
                     }))
                 }
             }
@@ -72,7 +80,7 @@ object Lessons {
         when (block) {
             is LessonBlock.Summary -> block.pieces
             is LessonBlock.Note -> block.pieces
-            is LessonBlock.Forms -> block.rows.flatMap { listOf(it.first, it.second) }
+            is LessonBlock.Forms -> block.rows.flatMap { it.cells }
             is LessonBlock.Line -> emptyList()
         }.filterIsInstance<LessonPiece.Japanese>().map { it.text }
     }
@@ -99,7 +107,7 @@ object Lessons {
     fun tildeNote(topic: GrammarTopic): List<LessonPiece>? {
         val forms = topic.title.split(" / ").filter { it.startsWith("～") }
         if (forms.isEmpty()) return null
-        val cells = blocks(topic).filterIsInstance<LessonBlock.Forms>().flatMap { b -> b.rows.map { it.second } }
+        val cells = blocks(topic).filterIsInstance<LessonBlock.Forms>().flatMap { b -> b.rows.mapNotNull { it.cells.getOrNull(1) } }
         val (form, example) = forms.firstNotNullOfOrNull { f -> cells.firstOrNull { it.text.endsWith(f.drop(1)) }?.let { f to it } }
             ?: (forms.first() to null)
         return buildList {

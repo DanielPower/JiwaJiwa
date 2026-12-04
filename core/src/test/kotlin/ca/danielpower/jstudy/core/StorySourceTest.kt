@@ -140,6 +140,16 @@ class StorySourceTest {
     }
 
     @Test
+    fun `a forms table can have a column for each word in a set`() {
+        val grammar = """[{"id": "ko", "title": "これ / それ", "title_en": "This", "points": ["ko"], "summary": "Pointing.",
+            "parts": [["これだ。", "It's this."]],
+            "forms": {"head": ["Near me", "Near you", "Over there", "Which"], "rows": [["これ", "それ", "あれ", "どれ", "thing"]]}}]"""
+        val topic = StoryPath.parse(StorySource.pathJson(root(listOf("a"), grammar = grammar))).grammar.single()
+        assertEquals(listOf(FormRow(listOf("これ", "それ", "あれ", "どれ"), "thing")), topic.forms?.rows)
+        assertEquals(listOf("これ", "それ", "あれ", "どれ"), Lessons.runs(topic))
+    }
+
+    @Test
     fun `japanese in a chapter's notes is numbered on from one note to the next`() {
         val chapter = """{"title": "T", "plot": "P", "paragraphs": [[["来た。", "I'm here."]], {"note": "母 is mother; た stays."},
             [["駅だ。", "The station."]], {"note": "駅, station, and 雨."}]}"""

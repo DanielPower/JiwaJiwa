@@ -1642,33 +1642,47 @@ private fun MoreRow(pattern: String, open: Boolean, onClick: () -> Unit) {
 @Composable
 private fun FormsTable(forms: LessonBlock.Forms, cell: @Composable (LessonPiece.Japanese, Float) -> Unit) {
     val heading = MaterialTheme.typography.labelSmall
-    Column(
+    val fontScale = LocalDensity.current.fontScale
+    BoxWithConstraints(
         Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
             .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row {
-            for (h in forms.head) {
-                Text(h.uppercase(), style = heading, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        // Each cell must fit on one line with a gap after it: a table of four sets (こっち, そっち…)
+        // shrinks its text on a narrow phone or with large fonts rather than breaking or running words together.
+        // The English grows with the font size, so its column does too.
+        val english = ENGLISH_WEIGHT * maxOf(1f, fontScale)
+        val cellWidth = maxWidth.value / (forms.head.size + english) - CELL_GAP
+        val longest = forms.rows.maxOfOrNull { r -> r.cells.maxOfOrNull { it.text.length } ?: 1 } ?: 1
+        val size = minOf(FORMS_SIZE, cellWidth / (longest * 1.1f * fontScale))
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row {
+                for (h in forms.head) {
+                    Text(h.uppercase(), style = heading, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                }
+                Spacer(Modifier.weight(english))
             }
-            Spacer(Modifier.weight(0.8f))
-        }
-        for ((from, to, english) in forms.rows) {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Box(Modifier.weight(1f)) { cell(from, FORMS_SIZE) }
-                Box(Modifier.weight(1f)) { cell(to, FORMS_SIZE) }
-                Text(
-                    english,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(0.8f).padding(bottom = 4.dp),
-                )
+            for (row in forms.rows) {
+                Row(verticalAlignment = Alignment.Bottom) {
+                    for (c in row.cells) Box(Modifier.weight(1f).padding(end = CELL_GAP.dp)) { cell(c, size) }
+                    Text(
+                        row.english,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(english).padding(bottom = 4.dp),
+                    )
+                }
             }
         }
     }
 }
+
+/** The share of a forms table's width its English takes, against 1 for each column of Japanese. */
+private const val ENGLISH_WEIGHT = 0.8f
+
+/** The space after each cell of a forms table, in dp, so neighbouring words never touch. */
+private const val CELL_GAP = 8f
 
 /** Japanese in a grammar page's forms table, and in its lines from your stories, in sp. */
 private const val FORMS_SIZE = 20f

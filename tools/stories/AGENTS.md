@@ -220,8 +220,11 @@ same shape, so a reader always knows where to look:
 3. **`forms`**, for a pattern that changes a word: a small table of the
    form the reader knows and the new form, with a few words of English.
    `{"head": ["Verb", "Past"], "rows": [["来る", "来た", "come, came"]]}`,
-   at most six rows, using words from the stories. It shows after the first
-   line, so the notes don't need to spell the forms out again.
+   at most six rows, using words from the stories. A topic about a set of
+   words can have up to four columns, a cell for each heading and then the
+   English (これ / それ / あれ / どれ has one column for each of こ, そ, あ
+   and ど). It shows after the first line, so the notes don't need to spell
+   the forms out again.
 4. **At most two notes**, each a few sentences, and at most three lines in
    all. A note says what the reader needs to read the next chapters: how
    the form is made, and the one distinction that matters most. The notes'

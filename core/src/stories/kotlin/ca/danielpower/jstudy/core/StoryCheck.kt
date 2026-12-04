@@ -114,6 +114,7 @@ class StoryCheck(private val tools: StoryTools) {
             if (pins.map { it.number }.distinct().size > 1)
                 problem(null, "senses: ${lexicon.describe(id)} is pinned to different senses: " + pins.joinToString { "${it.number} in ${it.page}" })
         }
+        val unmet = StorySource.unmet(tools.root)
         for (t in catalog.grammar) {
             page(t.page)
             for (id in t.points.filter { grammarPoint(it) == null }) problem(t.page.id, "no grammar point $id")
@@ -121,7 +122,7 @@ class StoryCheck(private val tools: StoryTools) {
             lesson(t)?.let { problem(t.page.id, it) }
             for (run in tools.runs.getValue(Lessons.runsId(t))) {
                 for (w in run.filter { it.kind == WordKind.WORD && it.wordId == null }) problem(t.page.id, "${w.lemma} in its notes isn't in the dictionary")
-                misread(t, run)?.let { problem(t.page.id, it) }
+                misread(t, run, unmet[t.page.id]?.cells.orEmpty())?.let { problem(t.page.id, it) }
             }
         }
 
@@ -347,7 +348,7 @@ class StoryCheck(private val tools: StoryTools) {
                 for (t in opens[id].orEmpty()) {
                     val page = t.page.id
                     val blocks = Lessons.blocks(t)
-                    val forms = blocks.filterIsInstance<LessonBlock.Forms>().flatMap { b -> b.rows.flatMap { listOf(it.first, it.second) } }
+                    val forms = blocks.filterIsInstance<LessonBlock.Forms>().flatMap { b -> b.rows.flatMap { it.cells } }
                     val notes = blocks.filterIsInstance<LessonBlock.Note>().flatMap { it.pieces }.filterIsInstance<LessonPiece.Japanese>()
                     val runs = tools.runs.getValue(Lessons.runsId(t))
                     // What may be exempt: forms cells and note runs, shown in plain ink. Example lines never are.
@@ -426,12 +427,14 @@ class StoryCheck(private val tools: StoryTools) {
      * it, or null: a piece of a word in kana read as a word no story uses
      * (たい as 対, versus; かも as 鴨, a duck), or bare grammar read as another
      * lesson's (られる as the passive). Lone kana and ～ endings are shown as
-     * written ([Lessons.fragment]).
+     * written ([Lessons.fragment]). A run in the topic's [unmet] is a word in
+     * its own right that the stories don't use yet (そっち in a table of
+     * pointing words), so only its grammar is checked.
      */
-    private fun misread(topic: GrammarTopic, run: List<ReadingWord>): String? {
+    private fun misread(topic: GrammarTopic, run: List<ReadingWord>, unmet: Collection<String>): String? {
         val text = run.filter { it.kind != WordKind.PUNCTUATION }.joinToString("") { it.surface }
         if (text.length > SHORT_RUN) return null
-        val word = run.firstOrNull { it.kind == WordKind.WORD && it.wordId != null && it.wordId !in storyWords }?.takeIf { Kana.isKana(text) }
+        val word = run.firstOrNull { it.kind == WordKind.WORD && it.wordId != null && it.wordId !in storyWords }?.takeIf { Kana.isKana(text) && text !in unmet }
         val point = run.flatMap { it.grammar }.firstOrNull { it.point.id !in topic.points }?.point
             ?.takeIf { run.none { it.kind == WordKind.WORD || it.kind == WordKind.NAME } }
         val read = word?.let { "the word ${lexicon.describe(it.wordId).substringBefore(' ')}" } ?: point?.let { "${it.pattern}, ${it.meaning}" } ?: return null

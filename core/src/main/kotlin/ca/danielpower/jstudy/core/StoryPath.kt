@@ -303,8 +303,8 @@ object StoryPath {
                     LessonForms(
                         head = f.texts("head"),
                         rows = f.getValue("rows").jsonArray.map { r ->
-                            val (from, to, english) = r.jsonArray.map { it.jsonPrimitive.content }
-                            FormRow(from, to, english)
+                            val cells = r.jsonArray.map { it.jsonPrimitive.content }
+                            FormRow(cells.dropLast(1), cells.last())
                         },
                     )
                 },

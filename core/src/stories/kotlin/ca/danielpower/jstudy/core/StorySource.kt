@@ -186,8 +186,9 @@ object StorySource {
             put("notes", notes)
             t["forms"]?.let { forms ->
                 val rows = forms.jsonObject.getValue("rows").jsonArray
-                require(forms.jsonObject.getValue("head").jsonArray.size == 2) { "grammar/$id: forms has two headings" }
-                for (r in rows) require(r.jsonArray.size == 3) { "grammar/$id: a forms row is [form, new form, English]: $r" }
+                val columns = forms.jsonObject.getValue("head").jsonArray.size
+                require(columns in 2..4) { "grammar/$id: forms has two to four headings" }
+                for (r in rows) require(r.jsonArray.size == columns + 1) { "grammar/$id: a forms row is a cell for each heading, then English: $r" }
                 put("forms", forms)
             }
         }

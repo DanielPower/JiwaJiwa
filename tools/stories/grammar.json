@@ -292,20 +292,22 @@
       ["ビールは、あそこ。", "The beer's over there."]
     ],
     "forms": {
-      "head": ["Thing", "Place"],
+      "head": ["こ", "そ", "あ", "ど"],
       "rows": [
-        ["これ", "ここ", "near me: this one, here"],
-        ["それ", "そこ", "near you: that one, there"],
-        ["あれ", "あそこ", "over there"],
-        ["どれ", "どこ", "which one? where?"]
+        ["これ", "それ", "あれ", "どれ", "thing"],
+        ["ここ", "そこ", "あそこ", "どこ", "place"],
+        ["この", "その", "あの", "どの", "+noun"],
+        ["こっち", "そっち", "あっち", "どっち", "way"],
+        ["こんな", "そんな", "あんな", "どんな", "kind"]
       ]
     },
     "more": [
-      "Before a noun, the れ becomes の: \"this shop\", \"that shop over there\".",
-      "Each set also has a word for a way or a side, as あっち, over there, and words for \"this kind of\" and \"that kind of\"."
+      "Before a noun, the れ becomes の: that's the table's third row.",
+      "The fourth row points at a way or a side: あっち, over there.",
+      "The last row means \"this kind of\" and \"that kind of\": こんな is this kind of."
     ],
-    "unmet": ["それ", "そこ"],
-    "unmet_why": "The table itself: それ and そこ fill the そ row, shown before the stories bring them in; lessons make no cards."
+    "unmet": ["それ", "そこ", "この", "その", "あの", "どの", "こっち", "そっち", "どっち", "こんな", "そんな", "あんな", "どんな"],
+    "unmet_why": "The table itself: each column is one of the sets, こ, そ, あ and ど, shown whole before the stories bring all of them in; lessons make no cards."
   },
   {
     "id": "kara-because", "title": "から", "title_en": "Because, so", "points": ["kara-because"],
