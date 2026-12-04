@@ -1000,7 +1000,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                     buildAnnotatedString {
                         val red = SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                         val blue = SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
-                        val topic = reading.teaches
+                        val topic = reading.teaches?.takeIf { reading.marksGrammar }
                         if (reading.lesson != null) {
                             append("Tap a word to look it up")
                             return@buildAnnotatedString
