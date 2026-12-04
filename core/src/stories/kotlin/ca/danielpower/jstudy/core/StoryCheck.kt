@@ -223,6 +223,18 @@ class StoryCheck(private val tools: StoryTools) {
             }
         }
 
+        // A kana listed ahead of its text is in the word coming up a chapter or two later, not days later (#287).
+        val read = pathOrder()
+        for ((i, sc) in read.withIndex()) {
+            val c = sc.second
+            for (k in c.kana.filter { KanaCourse.unit(it) != null }) {
+                val use = (i until read.size).firstOrNull { k in StoryKana.inText(read[it].second.story.body) }
+                if (use == null) problem(c.story.id, "kana: $k is listed, but no chapter from here on uses it")
+                else if (use - i > StoryKana.MAX_AHEAD)
+                    problem(c.story.id, "kana: $k is listed ${use - i} chapters before ${read[use].second.story.id} first uses it, ${StoryKana.MAX_AHEAD} at most: list it later")
+            }
+        }
+
         // Read as the app leads a learner, every chapter opens once the ones before it are read (#238).
         // The walks above read each story after its own `after`, which covers this while every `after` points back
         // along the path; this also checks the path's order and each setup, from where its path starts.
