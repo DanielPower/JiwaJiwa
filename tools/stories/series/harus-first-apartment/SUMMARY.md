@@ -47,7 +47,7 @@ Haru's fridge and bed arrive, but the big fridge Mom chose won't go through the 
 
 Haru's first shopping trip, with a list from Mom and not much money until payday next month. Sota is at the supermarket too, and has tips.
 
-- 235 words; 7 new of 7 allowed.
+- 236 words; 7 new of 7 allowed.
 - New: 買い物 (かいもの, N5), 米 (こめ, N4), 塩 (しお, N5), 砂糖 (さとう, N5), スーパー (N5), 給料 (きゅうりょう, N3), 来月 (らいげつ, N5).
 
 ## Known at the end
