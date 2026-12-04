@@ -43,7 +43,7 @@ Tanaka-san invites Kenta to lunch, and it turns out she plays games every night 
 Home from work, Kenta tells Yuki and Sora that at the office he's polite, and calls himself 僕.
 
 - 55 words; 3 new of 3 allowed.
-- New: ただいま (not JLPT), おかえり (N2), 前 (まえ, N5).
+- New: ただいま (N5), おかえり (N5), 前 (まえ, N5).
 
 ### 4. Tanaka-san's lunch (`kentas-first-job/tanaka-sans-lunch`)
 

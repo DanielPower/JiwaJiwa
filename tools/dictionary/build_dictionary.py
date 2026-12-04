@@ -45,6 +45,8 @@ BAD_KANJI_TAGS = {"rK", "sK", "oK", "iK"}
 BAD_KANA_TAGS = {"rk", "sk", "ok", "ik"}
 
 UNRANKED = 10**9
+# Interjections ranked this common show in the report when the lists rate them N3 or harder.
+COMMON_INTERJECTION_RANK = 5000
 
 SCHEMA = """
 CREATE TABLE word (
@@ -1077,6 +1079,26 @@ def write_report(result: Build, digest: str, path: Path) -> None:
     ]
     for w in sorted(relevelled, key=lambda w: (-w.jlpt, w.id)):
         lines.append(f"| {w.id} | {word_label(w)} | {w.relevel} |")
+
+    # The lists put most greetings at N3 or N2 (#278), so a common
+    # interjection rated that high is worth a look.
+    interjections = [
+        w for w in words
+        if 1 <= w.jlpt <= 3 and not w.relevel and (w.freq_rank or UNRANKED) <= COMMON_INTERJECTION_RANK
+        and w.senses and "int" in w.senses[0]["partOfSpeech"]
+    ]
+    lines += [
+        "",
+        f"## Common interjections at N3 or harder ({len(interjections)})",
+        "",
+        f"Frequency rank {COMMON_INTERJECTION_RANK} or better, no level override. Greetings a beginner"
+        " learns first belong at N5 with a jlpt override in overrides.csv.",
+        "",
+    ]
+    lines += [
+        f"- {w.id} {word_label(w)}: N{w.jlpt}, rank {w.freq_rank}"
+        for w in sorted(interjections, key=lambda w: w.freq_rank or UNRANKED)
+    ] or ["None"]
 
     lines += [
         "",

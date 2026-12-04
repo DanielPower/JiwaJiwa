@@ -45,3 +45,22 @@ jmdict_seq,field,value
 # kanji (#277).
 1430610,jlpt,5
 1430610,usually_kana,1
+# Greetings and set phrases (#278). The JLPT lists give them at N3 or N2 (or
+# leave them out), but every beginner course opens with them: each one here is
+# in Genki I's Lesson 0 greetings. ごめんなさい and おめでとう stay as listed.
+# よろしく is N5 already, as 2846370 (#188).
+1612820,jlpt,5
+1612680,jlpt,5
+1586820,jlpt,5
+1295060,jlpt,5
+1289400,jlpt,5
+1289480,jlpt,5
+1291050,jlpt,5
+1625780,jlpt,5
+1410800,jlpt,5
+1270520,jlpt,5
+2020140,jlpt,5
+2088750,jlpt,5
+1538960,jlpt,5
+1612780,jlpt,5
+2133750,jlpt,5

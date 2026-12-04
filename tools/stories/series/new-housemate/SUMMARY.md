@@ -58,7 +58,7 @@ Yuki shows Sora around Shimokitazawa, and he says えーと a lot.
 Ramen night with Yuki and Kenta; the manager remembers Alex and welcomes Sora.
 
 - 50 words; 3 new of 3 allowed.
-- New: こんばんは (N2), いつも (N5), みんな (N5).
+- New: こんばんは (N5), いつも (N5), みんな (N5).
 - New kana: ば.
 
 ### 6. Miho's shop (`new-housemate/mihos-shop`)
