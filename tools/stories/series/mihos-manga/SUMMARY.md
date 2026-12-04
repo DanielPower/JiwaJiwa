@@ -76,7 +76,7 @@ Drawing late in Yuki's room, Miho tells her how she started: a quiet kid alone a
 
 - 136 words; 3 new of 4 allowed.
 - Teaches ～とき (`toki`).
-- New: 家 (いえ, N5), 夢 (ゆめ, N4), マンガ家 (まんがか, not JLPT).
+- New: 家 (いえ, N5), 夢 (ゆめ, N5), マンガ家 (まんがか, not JLPT).
 
 ### 8. Old notebooks (`mihos-manga/old-notebooks`)
 
@@ -90,7 +90,7 @@ On her day off Miho goes home to her mom's to look at her childhood notebooks, a
 Miho can't get her manga's last page right and asks the band; Daichi wants the heroine to win the festival the band didn't, Rin says she doesn't have to, and Yuki remembers her first time on stage.
 
 - 143 words; 4 new of 4 allowed.
-- New: そして (N5), だから (N4), 大事 (だいじ, N4), 心配 (しんぱい, N4).
+- New: そして (N5), だから (N5), 大事 (だいじ, N4), 心配 (しんぱい, N4).
 
 ### 10. The deadline (`mihos-manga/the-deadline`)
 
@@ -112,7 +112,7 @@ Summer turns to autumn and Miho waits for the results without drawing, until Ken
 Back at the publisher with Yuki, Miho learns her manga got an honourable mention; Sato liked its story best, cried at the last page, and gives Miho her card.
 
 - 172 words; 3 new of 5 allowed.
-- New: 佳作 (かさく, not JLPT), おめでとうございます (not JLPT), 名刺 (めいし, N2).
+- New: 佳作 (かさく, not JLPT), おめでとうございます (N5), 名刺 (めいし, N5).
 - New kana: ざ.
 
 ## Known at the end

@@ -165,8 +165,27 @@ data class Headword(val title: String, val alsoWritten: String?) {
         fun of(written: String?, display: String): Headword {
             val title = written?.takeIf { it.isNotBlank() && it != "*" } ?: display
             // Only a kanji spelling is the same word written another way; あちら beside あっち is a different, politer word.
-            return Headword(title, display.takeIf { it != title && !Kana.isKana(it) })
+            // Nor is 緊張 beside 緊張する: it's the same spelling, with the する.
+            return Headword(title, display.takeIf { it != title && !Kana.isKana(it) && !suruOf(title, it) })
         }
+
+        /**
+         * The reading of [title], how the story wrote a word whose dictionary spelling is [display], read
+         * [kana]: a する verb the dictionary has as its noun (緊張する, 緊張) is read with the する too
+         * (きんちょうする). A kana title is its own reading.
+         */
+        fun reading(title: String, display: String, kana: String): String = when {
+            Kana.isKana(title) -> title
+            suruOf(title, display) -> kana + "する"
+            else -> kana
+        }
+
+        /**
+         * Whether [title] is [display] with する after it: 緊張する written for the dictionary's 緊張. Only
+         * する: another tail (話す for 話) is a different word, not the noun's verb.
+         */
+        private fun suruOf(title: String, display: String): Boolean =
+            display.isNotEmpty() && title == display + "する"
 
         /**
          * A tapped word's card heading. A conjugated word is headed as the page
@@ -180,7 +199,7 @@ data class Headword(val title: String, val alsoWritten: String?) {
             val head = display?.let { of(word.lemma, it) }
             val base = head?.title ?: word.lemma
             // A spelling in kana is its own reading: あっち, not the dictionary's あちら.
-            val baseKana = if (Kana.isKana(base)) base else kana
+            val baseKana = if (Kana.isKana(base)) base else kana?.let { reading(base, display ?: base, it) }
             val also = head?.alsoWritten?.takeIf { it != baseKana }
             if (!word.conjugated || word.surface == base) return WordHead(base, baseKana ?: word.reading, also, null, null)
             return WordHead(word.surface, word.reading, also, base, baseKana?.takeIf { it != base })

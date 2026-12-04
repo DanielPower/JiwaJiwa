@@ -47,6 +47,10 @@ BAD_KANA_TAGS = {"rk", "sk", "ok", "ik"}
 UNRANKED = 10**9
 # Interjections ranked this common show in the report when the lists rate them N3 or harder.
 COMMON_INTERJECTION_RANK = 5000
+# Words ranked this common show in the report when the lists rate them N4 or harder.
+VERY_COMMON_RANK = 200
+# Plain words ranked this common show in the report when their N5 polite form is rated easier.
+PLAIN_FORM_RANK = 5000
 
 SCHEMA = """
 CREATE TABLE word (
@@ -242,7 +246,7 @@ def parse_spellings(bank: list[list]) -> dict[str, list[tuple[str, int]]]:
 
 
 def parse_overrides(path: Path) -> dict[str, dict[str, str]]:
-    """jmdict_seq -> {field: value}. Fields: kanji, kana, jlpt, usually_kana, exclude, link."""
+    """jmdict_seq -> {field: value}. Fields: kanji, kana, jlpt, usually_kana, exclude, link, verb_sense."""
     if not path.exists():
         return {}
     out: dict[str, dict[str, str]] = defaultdict(dict)
@@ -306,6 +310,51 @@ def parse_kanji(kanjidic: dict, levels: dict[str, dict], strokes: dict[str, list
         )
     out.sort(key=lambda k: k.literal)
     return out
+
+
+# ---------------------------------------------------------------- level checks
+
+
+def very_common_above_n5(words: list["Word"]) -> list["Word"]:
+    """Listed words among the most common that the lists rate N4 or harder,
+    with no level override: どんな (N3) was one. Each is either honestly N4 or
+    harder or belongs at N5 in overrides.csv."""
+    return sorted(
+        (w for w in words if 1 <= w.jlpt <= 4 and not w.relevel and (w.freq_rank or UNRANKED) <= VERY_COMMON_RANK),
+        key=lambda w: w.freq_rank or UNRANKED,
+    )
+
+
+POLITE_PREFIXES = ("お", "御", "ご")
+POLITE_SUFFIXES = ("さん", "様", "さま")
+
+
+def plain_form(text: str) -> str | None:
+    """お母さん -> 母, お茶 -> 茶; None when text has no polite prefix."""
+    for prefix in POLITE_PREFIXES:
+        if text.startswith(prefix) and len(text) > len(prefix):
+            rest = text[len(prefix):]
+            for suffix in POLITE_SUFFIXES:
+                if rest.endswith(suffix) and len(rest) > len(suffix):
+                    return rest[: -len(suffix)]
+            return rest
+    return None
+
+
+def plain_above_polite(words: list["Word"], others: list["Word"]) -> list[tuple["Word", "Word"]]:
+    """(N5 polite word, plain word) where the plain kanji spelling is rated
+    above N5 or not listed, with no level override: the lists have お母さん at
+    N5 but no 母 at all. Common plain words only, so rare readings stay out."""
+    by_kanji: dict[str, list[Word]] = defaultdict(list)
+    for w in [*words, *others]:
+        if w.kanji and w.jlpt != 5 and not w.relevel and (w.freq_rank or UNRANKED) <= PLAIN_FORM_RANK:
+            by_kanji[w.kanji].append(w)
+    out = []
+    for polite in words:
+        plain = polite.jlpt == 5 and polite.kanji and plain_form(polite.kanji)
+        for w in by_kanji.get(plain, []) if plain else []:
+            out.append((polite, w))
+    return sorted(out, key=lambda p: (p[1].freq_rank, p[1].id))
 
 
 # ---------------------------------------------------------------- word selection
@@ -460,6 +509,18 @@ def select_word(
     )
 
 
+def verb_sense(glosses: list[str]) -> dict:
+    """A sense added by hand for an entry's する verb, after JMdict's own."""
+    return {
+        "partOfSpeech": ["vs", "vi"],
+        "appliesToKanji": ["*"],
+        "appliesToKana": ["*"],
+        "misc": [],
+        "info": [],
+        "gloss": [{"text": g} for g in glosses],
+    }
+
+
 def apply_override(
     word: Word, entry: dict, fields: dict[str, str], ranks: dict[tuple[str, str], int] | None = None
 ) -> Word | None:
@@ -467,6 +528,10 @@ def apply_override(
         return None
     if "kanji" in fields:
         word.kanji = fields["kanji"] or None
+        # The shown spelling leads the forms, as select_word orders them.
+        if word.kanji and (word.kanji, False) in word.forms:
+            word.forms.remove((word.kanji, False))
+            word.forms.insert(1 if word.usually_kana else 0, (word.kanji, False))
     if "kana" in fields:
         word.kana = fields["kana"]
     if "jlpt" in fields:
@@ -482,6 +547,11 @@ def apply_override(
             if rank < (word.freq_rank or UNRANKED):
                 word.freq_rank = rank
     word.senses = senses_for(entry, word.kanji, word.kana)
+    # JMdict glosses a する noun as a noun (緊張: "tension; nervousness"), so a
+    # story that writes 緊張する has no sense to pin that reads as a verb.
+    if fields.get("verb_sense"):
+        glosses = [g.strip() for g in fields["verb_sense"].split(";") if g.strip()]
+        word.senses = [*word.senses, verb_sense(glosses)]
     rest = {k: v for k, v in fields.items() if k not in ("jlpt", "link")}
     if rest:
         word.notes.append("override: " + ", ".join(f"{k}={v}" for k, v in sorted(rest.items())))
@@ -1098,6 +1168,33 @@ def write_report(result: Build, digest: str, path: Path) -> None:
     lines += [
         f"- {w.id} {word_label(w)}: N{w.jlpt}, rank {w.freq_rank}"
         for w in sorted(interjections, key=lambda w: w.freq_rank or UNRANKED)
+    ] or ["None"]
+
+    common = very_common_above_n5(words)
+    lines += [
+        "",
+        f"## Very common words rated N4 or harder ({len(common)})",
+        "",
+        f"Frequency rank {VERY_COMMON_RANK} or better, no level override. A word every beginner course"
+        " teaches belongs at N5 with a jlpt override in overrides.csv; the rest are honestly harder.",
+        "",
+    ]
+    lines += [f"- {w.id} {word_label(w)}: N{w.jlpt}, rank {w.freq_rank}" for w in common] or ["None"]
+
+    plain = plain_above_polite(words, result.others)
+    lines += [
+        "",
+        f"## Plain forms rated above their N5 polite form ({len(plain)})",
+        "",
+        f"The polite form is N5 but its plain spelling isn't, has frequency rank {PLAIN_FORM_RANK} or better"
+        " and no level override (お母さん and 母)."
+        " Often the plain word is a different, harder one (お金 and 金【きん】); when it's the same word"
+        " a beginner learns, give it a jlpt override in overrides.csv.",
+        "",
+    ]
+    lines += [
+        f"- {word_label(p)} ({p.id}) -> {w.id} {word_label(w)}: {f'N{w.jlpt}' if w.jlpt else 'not listed'}, rank {w.freq_rank}"
+        for p, w in plain
     ] or ["None"]
 
     lines += [

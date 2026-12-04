@@ -25,7 +25,7 @@ Everyone met by the end, in the chapter that introduces them.
 Alex meets Kenta, the sleepy housemate, one morning.
 
 - 12 words; 3 new of 3 allowed.
-- New: 朝 (あさ, N5), おはよう (N5), 眠い (ねむい, N4).
+- New: 朝 (あさ, N5), おはよう (N5), 眠い (ねむい, N5).
 - New kana: ケ タ.
 
 ### 2. All night (`share-house/all-night`)
@@ -58,7 +58,7 @@ Yuki teaches Alex trash day; Kenta's trash is all coffee.
 
 - 25 words; 3 new of 3 allowed.
 - Teaches と (`to`).
-- New: 今日 (きょう, N5), ゴミ (N4), 日 (ひ, N4).
+- New: 今日 (きょう, N5), ゴミ (N4), 日 (ひ, N5).
 - New kana: ゴ ミ.
 
 ### 6. The interview (`share-house/the-interview`)
@@ -66,7 +66,7 @@ Yuki teaches Alex trash day; Kenta's trash is all coffee.
 Alex's interview with the big manager: he starts today.
 
 - 16 words; 3 new of 3 allowed.
-- New: はい (N5), おいしい (N5), お願いする (おねがい, not JLPT).
+- New: はい (N5), おいしい (N5), お願いする (おねがい, N5).
 
 ### 7. First shift (`share-house/first-shift`)
 
@@ -96,7 +96,7 @@ On his day off, Alex finds a manga shop where Miho works.
 
 - 15 words; 3 new of 3 allowed.
 - Teaches に (`ni`).
-- New: 休み (やすみ, N5), マンガ (N4), 店 (みせ, N5).
+- New: 休み (やすみ, N5), マンガ (N5), 店 (みせ, N5).
 - New kana: マ ガ ホ.
 
 ### 11. Miho's pick (`share-house/mihos-pick`)
@@ -112,7 +112,7 @@ Miho recommends manga, and Alex buys them all.
 Yuki's bass is too loud while Alex reads; she apologizes.
 
 - 12 words; 3 new of 3 allowed.
-- New: うるさい (N5), ベース (not JLPT), ごめん (N2).
+- New: うるさい (N5), ベース (not JLPT), ごめん (N4).
 - New kana: ボ ベ ご め.
 
 ### 13. Laundry day (`share-house/laundry-day`)
@@ -136,7 +136,7 @@ Everyone goes to Yuki's gig; even Kenta isn't sleepy.
 Spring: the housemates see the cherry blossoms in the park.
 
 - 28 words; 3 new of 3 allowed.
-- New: 春 (はる, N5), 公園 (こうえん, N5), 桜 (さくら, N3).
+- New: 春 (はる, N5), 公園 (こうえん, N5), 桜 (さくら, N5).
 
 ### 16. Hanami (`share-house/hanami`)
 
@@ -157,7 +157,7 @@ On a rainy day Alex and Yuki visit the empty park, and Alex forgets his laundry 
 Alex's mom calls from Canada; he tells her about friends and work.
 
 - 25 words; 3 new of 3 allowed.
-- New: 電話 (でんわ, N5), 母 (はは, not JLPT), 元気 (げんき, N5).
+- New: 電話 (でんわ, N5), 母 (はは, N5), 元気 (げんき, N5).
 - New kana: カ ナ ダ.
 
 ### 19. Summer (`share-house/summer`)
@@ -172,7 +172,7 @@ Summer heat drives everyone into the konbini for water and beer.
 A festival in the park: ramen, crowds, and talk of fireworks.
 
 - 30 words; 3 new of 3 allowed.
-- New: 祭り (まつり, N3), 花火 (はなび, N2), 見る (みる, N5).
+- New: 祭り (まつり, N5), 花火 (はなび, N2), 見る (みる, N5).
 
 ### 21. The stalls (`share-house/the-stalls`)
 
@@ -200,7 +200,7 @@ Alex's mom calls about the fireworks photo, and Canada feels far away.
 Kenta interviews at a game company and does his best.
 
 - 31 words; 3 new of 3 allowed.
-- New: 会社 (かいしゃ, N5), 仕事 (しごと, N5), 頑張る (がんばる, not JLPT).
+- New: 会社 (かいしゃ, N5), 仕事 (しごと, N5), 頑張る (がんばる, N4).
 
 ### 25. Autumn (`share-house/autumn`)
 
@@ -229,7 +229,7 @@ Snow in Tokyo; Alex will be in Canada next year.
 Alex's last shift and one last ramen with his friends.
 
 - 28 words; 3 new of 3 allowed.
-- New: 最後 (さいご, N4), 寂しい (さびしい, N4), 本当に (ほんとうに, not JLPT).
+- New: 最後 (さいご, N4), 寂しい (さびしい, N5), 本当に (ほんとうに, N5).
 
 ### 29. Goodbye (`share-house/goodbye`)
 

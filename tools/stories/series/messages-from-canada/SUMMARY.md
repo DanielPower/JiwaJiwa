@@ -37,7 +37,7 @@ Back in Canada, Alex wakes to the first snow and sends a photo to the share hous
 Alex's new job is at a ramen shop in Canada; Yuki is at the manager's shop that night and shows him the photos, and the manager has questions about the eggs.
 
 - 121 words; 3 new of 3 allowed.
-- New: お客さん (おきゃくさん, not JLPT), 働く (はたらく, N5), 教える (おしえる, N5).
+- New: お客さん (おきゃくさん, N4), 働く (はたらく, N5), 教える (おしえる, N5).
 
 ### 3. The weekend (`messages-from-canada/the-weekend`)
 
@@ -45,14 +45,14 @@ Sora asks the group chat what everyone did at the weekend: mountains, manga, pra
 
 - 127 words; 3 new of 3 allowed.
 - Teaches や / ～たり / など (`ya`).
-- New: 週末 (しゅうまつ, not JLPT), 散歩する (さんぽ, N5), 料理する (りょうり, N5).
+- New: 週末 (しゅうまつ, N5), 散歩する (さんぽ, N5), 料理する (りょうり, N5).
 
 ### 4. Miho's news (`messages-from-canada/mihos-news`)
 
 Miho sends a photo of the magazine page with her name on it; Alex wants a copy, reads her manga that night, cries a little at the last page, and works out who the next one is about.
 
 - 115 words; 3 new of 3 allowed.
-- New: おめでとう (N3), 欲しい (ほしい, N5), お金 (おかね, N5).
+- New: おめでとう (N5), 欲しい (ほしい, N5), お金 (おかね, N5).
 
 ### 5. Morning game (`messages-from-canada/morning-game`)
 
@@ -67,7 +67,7 @@ Kenta asks Alex for a game: morning in Canada, night in Tokyo. Sora joins and lo
 Alex says good morning to the group chat at nine, to friends about to go to bed; Kenta works out the time difference, and Yuki finds an hour they can talk.
 
 - 143 words; 4 new of 4 allowed.
-- New: 何時 (なんじ, not JLPT), 九 (きゅう, N5), 時 (じ, not JLPT), 十 (じゅう, N5).
+- New: 何時 (なんじ, N5), 九 (きゅう, N5), 時 (じ, N5), 十 (じゅう, N5).
 
 ### 7. An hour late (`messages-from-canada/an-hour-late`)
 
@@ -96,14 +96,14 @@ Yuki can't sleep and messages Alex in the middle of the Tokyo night; they talk a
 Winter in Canada: Alex works extra days, cooks at home and walks because it's cheap, Miho's magazine arrives, and there's a box in his room marked 'ticket' that he calls a secret.
 
 - 115 words; 2 new of 3 allowed.
-- New: 箱 (はこ, N5), チケット (not JLPT).
+- New: 箱 (はこ, N5), チケット (N5).
 
 ### 11. How much is a ticket? (`messages-from-canada/how-much`)
 
 Alex looks up a winter ticket to Tokyo and asks Kenta, without saying why, what ramen costs there; the ticket is a whole lot of ramen, the box holds far less, and Kenta nearly lets the secret slip to Yuki.
 
 - 149 words; 4 new of 4 allowed.
-- New: 円 (えん, N3), 万 (まん, N5), いくら (N5), 千 (せん, N5).
+- New: 円 (えん, N5), 万 (まん, N5), いくら (N5), 千 (せん, N5).
 
 ## Known at the end
 

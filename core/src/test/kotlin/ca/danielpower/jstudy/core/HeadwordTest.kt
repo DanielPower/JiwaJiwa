@@ -31,6 +31,20 @@ class HeadwordTest {
     }
 
     @Test
+    fun `a suru verb the dictionary has as its noun is read with the suru`() {
+        assertEquals("きんちょうする", Headword.reading("緊張する", "緊張", "きんちょう"))
+        assertEquals("きんちょう", Headword.reading("緊張", "緊張", "きんちょう"))
+        assertEquals("あっち", Headword.reading("あっち", "あちら", "あちら"))
+    }
+
+    @Test
+    fun `only a suru tail is read onto the noun's reading`() {
+        // 話す resolved to the noun 話 would otherwise read はなしす.
+        assertEquals("はなし", Headword.reading("話す", "話", "はなし"))
+        assertEquals(Headword("話す", "話"), Headword.of("話す", "話"))
+    }
+
+    @Test
     fun `spellings take each word's dictionary form, the first time it's used`() {
         val paragraphs = listOf(
             listOf(word("来た", "来る", 1), word("ついに", "ついに", 2), word("アレックス", "アレックス", null, WordKind.NAME)),
@@ -64,6 +78,15 @@ class HeadwordTest {
         assertEquals(WordHead("来る", "くる", null, null, null), Headword.card(word("来る", "来る", 1), "来る", "くる"))
         assertEquals(WordHead("ついに", "ついに", "遂に", null, null), Headword.card(word("ついに", "ついに", 2), "遂に", "ついに"))
         assertEquals(WordHead("あっち", "あっち", null, null, null), Headword.card(word("あっち", "あっち", 3), "あちら", "あちら"))
+    }
+
+    @Test
+    fun `a suru verb's card is read with the suru, with no also for its noun`() {
+        assertEquals(Headword("緊張する", null), Headword.of("緊張する", "緊張"))
+        assertEquals(
+            WordHead("緊張して", "きんちょうして", null, "緊張する", "きんちょうする"),
+            Headword.card(conjugated("緊張して", "緊張する", "きんちょうして"), "緊張", "きんちょう"),
+        )
     }
 
     @Test

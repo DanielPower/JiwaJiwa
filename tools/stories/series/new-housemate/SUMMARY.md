@@ -35,14 +35,14 @@ Spring: Sora arrives from Hokkaido with a huge bag, and Yuki lets him in.
 Yuki shows Sora his room and the photo Alex left; at night, her bass is as loud as ever.
 
 - 44 words; 3 new of 3 allowed.
-- New: この (N5), 今 (いま, N5), 僕 (ぼく, N4).
+- New: この (N5), 今 (いま, N5), 僕 (ぼく, N5).
 
 ### 3. Kenta's suit (`new-housemate/kentas-suit`)
 
 Sora meets Kenta, half asleep in a suit, on his way to the game company.
 
 - 43 words; 3 new of 3 allowed.
-- New: スーツ (N4), 俺 (おれ, N1), する (N5).
+- New: スーツ (N5), 俺 (おれ, N1), する (N5).
 - New kana: ツ.
 
 ### 4. The neighborhood (`new-housemate/the-neighborhood`)
@@ -137,7 +137,7 @@ At the live house, people take turns at the mic; Yuki only watches, and Kenta tu
 Walking home under the spring sky, everyone wants to hear Yuki sing next time.
 
 - 56 words; 3 new of 3 allowed.
-- New: 楽しい (たのしい, N5), 次 (つぎ, N5), 無理 (むり, N4).
+- New: 楽しい (たのしい, N5), 次 (つぎ, N5), 無理 (むり, N5).
 
 ### 16. Next time (`new-housemate/next-time`)
 
@@ -145,7 +145,7 @@ Over coffee, Yuki says she thinks she'll sing next time. Probably. Kenta has hea
 
 - 63 words; 3 new of 3 allowed.
 - Teaches ～と思う / ～と (`to-omou`).
-- New: 最高 (さいこう, N3), 思う (おもう, N4), たぶん (N5).
+- New: 最高 (さいこう, N3), 思う (おもう, N5), たぶん (N5).
 - New kana: ぶ.
 
 ### 17. Kenta's day off (`new-housemate/kentas-day-off`)
@@ -168,7 +168,7 @@ Sora writes Yuki's name on the open mic list, and Yuki hears about it before he 
 
 - 67 words; 3 new of 3 allowed.
 - Teaches ～って / ～という (`tte`).
-- New: 名前 (なまえ, N5), 書く (かく, N5), 字 (じ, N4).
+- New: 名前 (なまえ, N5), 書く (かく, N5), 字 (じ, N5).
 
 ### 20. Yuki is angry (`new-housemate/yuki-is-angry`)
 
@@ -182,7 +182,7 @@ Yuki is furious that Sora signed her up, but after a night with the snow song, s
 Alex calls from Canada, meets Sora, and hears that Yuki is going to sing.
 
 - 79 words; 3 new of 3 allowed.
-- New: 久しぶり (ひさしぶり, N4), 動画 (どうが, not JLPT), 送る (おくる, N4).
+- New: 久しぶり (ひさしぶり, N5), 動画 (どうが, not JLPT), 送る (おくる, N4).
 
 ### 22. The day before (`new-housemate/the-day-before`)
 
