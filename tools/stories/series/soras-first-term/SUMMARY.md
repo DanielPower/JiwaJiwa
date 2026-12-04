@@ -78,7 +78,7 @@ There's an English test tomorrow, so Sora, Mei and Takumi study in the library u
 
 After the English test, a lost student asks Sora the way, and he knows it; on the train home, Yuki calls.
 
-- 61 words; 1 new of 3 allowed.
+- 63 words; 1 new of 3 allowed.
 - New: ちゃんと (N3).
 - New kana: ちゃ.
 
