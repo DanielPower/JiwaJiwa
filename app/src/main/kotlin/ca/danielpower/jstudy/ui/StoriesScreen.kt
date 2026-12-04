@@ -106,6 +106,7 @@ import ca.danielpower.jstudy.core.Lessons
 import ca.danielpower.jstudy.core.HorizontalText
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.KanaCourse
+import ca.danielpower.jstudy.core.Kanjis
 import ca.danielpower.jstudy.core.Romaji
 import ca.danielpower.jstudy.core.RubyPiece
 import ca.danielpower.jstudy.core.romajiPieces
@@ -843,6 +844,7 @@ fun LimitSheet(prompt: LimitPrompt, vm: AppViewModel) {
 
 // ------------------------------------------------------------------ reader
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     val reading = state.reading
@@ -959,10 +961,16 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                 // A chapter's English title, or a grammar page's pattern and its English, isn't read like the story.
                 val lesson = reading.lesson
                 if (lesson == null) Text(reading.story.title, style = MaterialTheme.typography.headlineSmall)
-                else Row(verticalAlignment = Alignment.Bottom) {
+                else Column {
+                    // The English under the pattern, so a long pattern never cuts it off; the pattern wraps between its forms.
                     val style = MaterialTheme.typography.headlineSmall
-                    WrittenJapanese(lesson.title, reading.unreadKana, style.fontSize, Gothic, weight = style.fontWeight)
-                    Text(" · ${lesson.titleEn}", style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    FlowRow(verticalArrangement = Arrangement.Bottom) {
+                        val forms = lesson.title.split(" / ")
+                        forms.forEachIndexed { n, form ->
+                            WrittenJapanese(if (n < forms.size - 1) "$form / " else form, reading.unreadKana, style.fontSize, Gothic, weight = style.fontWeight)
+                        }
+                    }
+                    Text(lesson.titleEn, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             CompositionLocalProvider(LocalContentColor provides if (menu) MaterialTheme.colorScheme.primary else LocalContentColor.current) {
@@ -1407,7 +1415,7 @@ private fun LessonPage(
 
     // The words at place [p] (a paragraph, or one of the reading's extras), as they'd show in a story.
     @Composable
-    fun Words(p: Int, words: List<ReadingWord>, textSize: Float) {
+    fun Words(p: Int, words: List<ReadingWord>, textSize: Float, plain: Boolean = false) {
         words.forEachIndexed { i, word ->
             Box(Modifier.flowText(word.surface)) {
                 StoryWord(
@@ -1424,6 +1432,7 @@ private fun LessonPage(
                     rubySize = rubySize,
                     family = family,
                     overhang = true,
+                    plain = plain,
                 )
             }
         }
@@ -1491,9 +1500,17 @@ private fun LessonPage(
                 }
                 is LessonBlock.Forms -> FormsTable(block) { cell, textSize ->
                     val run = reading.extra.getOrNull(cell.run)
-                    KinsokuFlow {
-                        if (run.isNullOrEmpty()) WrittenJapanese(cell.text, reading.unreadKana, textSize.sp, family, rubySize = rubySize)
-                        else Words(reading.paragraphs.size + cell.run, run, textSize)
+                    val p = reading.paragraphs.size + cell.run
+                    // A table shows forms, not words to learn, so it's in plain ink: red would mark some cells and not others.
+                    when {
+                        run.isNullOrEmpty() -> WrittenJapanese(cell.text, reading.unreadKana, textSize.sp, family, rubySize = rubySize)
+                        joinsReading(run) -> JoinedWords(
+                            run, reading, textSize.sp, rubySize, family,
+                            marked = { i -> selected == (p to i) || (p to i) in lit },
+                            onTap = { i -> onTap(p to i) },
+                            onHold = { i -> onHold(p to i) },
+                        )
+                        else -> KinsokuFlow { Words(p, run, textSize, plain = true) }
                     }
                 }
             }
@@ -1798,8 +1815,10 @@ private fun StoryWord(
     newGrammar: IntRange? = null,
     /** Whether a reading wider than its kanji may run on over the kana after it, as in a lesson's smaller prose. */
     overhang: Boolean = false,
+    /** In plain ink, never marked as new, as in a lesson's forms table. */
+    plain: Boolean = false,
 ) {
-    val unknown = reading.isUnknown(word)
+    val unknown = !plain && reading.isUnknown(word)
     val indigo = MaterialTheme.colorScheme.secondary
     val showRuby = reading.showsRuby(word)
     // A tapped word keeps its colour; the tint shows the tap.
@@ -1855,6 +1874,55 @@ private fun StoryWord(
                         textDecoration = if (unknown) TextDecoration.Underline else null,
                     )
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Whether a forms cell's words are all kanji with their readings showing, as a
+ * number and its counter read a piece at a time (三 and 曲): then one reading
+ * spans them ([JoinedWords]), since さん is wider than 三 and would push 曲 away.
+ */
+private fun joinsReading(words: List<ReadingWord>) = words.size > 1 &&
+    words.all { w -> w.kind == WordKind.WORD && w.surface.all(Kanjis::isKanji) && w.ruby.isNotEmpty() && w.ruby.all { it.ruby != null } }
+
+/**
+ * A forms cell's words with their readings joined into one, さんきょく over
+ * 三曲, in plain ink. Each word is still tapped and held on its own. Where a
+ * word's reading is hidden (you know it well), the whole reading is, so it
+ * never shows over half the pair.
+ */
+@Composable
+private fun JoinedWords(
+    words: List<ReadingWord>,
+    reading: StoryReading,
+    size: TextUnit,
+    rubySize: TextUnit,
+    family: FontFamily,
+    marked: (Int) -> Boolean,
+    onTap: (Int) -> Unit,
+    onHold: (Int) -> Unit,
+) {
+    val seal = MaterialTheme.colorScheme.primary
+    val color = LocalContentColor.current
+    val shown = words.all { reading.showsRuby(it) }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            words.joinToString("") { w -> w.ruby.joinToString("") { it.ruby.orEmpty() } },
+            fontSize = rubySize,
+            lineHeight = rubySize * 1.2f,
+            fontFamily = family,
+            maxLines = 1,
+            softWrap = false,
+            color = color.copy(alpha = 0.75f),
+            modifier = if (shown) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
+        )
+        Row {
+            words.forEachIndexed { i, word ->
+                var m = Modifier.storyWordGestures({ onTap(i) }, { onHold(i) })
+                if (marked(i)) m = Modifier.background(seal.copy(alpha = HIGHLIGHT), WashiShape).then(m)
+                Text(word.surface, fontSize = size, lineHeight = size * 1.5f, fontFamily = family, softWrap = false, color = color, modifier = m)
             }
         }
     }
