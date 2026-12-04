@@ -180,7 +180,7 @@ Three days before the festival, the band tries playing in the park at night for 
 The night before the festival, Yuki can't sleep: Sora brings ice cream, Kenta swears he's coming, Alex calls about the park video, and Rin can't sleep either.
 
 - 116 words; 1 new of 3 allowed.
-- New: おやすみ (N2).
+- New: おやすみ (N5).
 
 ### 22. Only three songs (`the-band/only-three-songs`)
 

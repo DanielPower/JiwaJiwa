@@ -25,7 +25,7 @@ Everyone met by the end, in the chapter that introduces them.
 Alex meets Kenta, the sleepy housemate, one morning.
 
 - 12 words; 3 new of 3 allowed.
-- New: 朝 (あさ, N5), おはよう (N2), 眠い (ねむい, N4).
+- New: 朝 (あさ, N5), おはよう (N5), 眠い (ねむい, N4).
 - New kana: ケ タ.
 
 ### 2. All night (`share-house/all-night`)
@@ -42,7 +42,7 @@ Kenta gamed until morning; he and Alex plan a game night.
 Yuki makes coffee for Alex and a sleepy Kenta.
 
 - 11 words; 3 new of 3 allowed.
-- New: コーヒー (N5), 飲む (のむ, N5), ありがとう (N3).
+- New: コーヒー (N5), 飲む (のむ, N5), ありがとう (N5).
 - New kana: ヒ む.
 
 ### 4. Alex's coffee (`alexs-coffee/alexs-coffee`)
@@ -74,7 +74,7 @@ Alex's first shift: a rush of customers and ramen.
 
 - 20 words; 3 new of 3 allowed.
 - Teaches ～て / ～てください (`te-kudasai`).
-- New: すみません (N3), ちょっと (N5), 待つ (まつ, N5).
+- New: すみません (N5), ちょっと (N5), 待つ (まつ, N5).
 - New kana: み ちょ.
 
 ### 8. Game night (`share-house/game-night`)
