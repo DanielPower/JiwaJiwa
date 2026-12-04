@@ -433,15 +433,14 @@ class Dictionary internal constructor(
         return List(array.length()) { array.getString(it) }
     }
 
-    private fun parseFurigana(json: String): List<FuriganaSegment> {
-        val array = JSONArray(json)
-        return List(array.length()) {
-            val seg = array.getJSONArray(it)
-            FuriganaSegment(seg.getString(0), if (seg.isNull(1)) null else seg.getString(1))
-        }
-    }
-
     companion object {
+        /** The word table's furigana: "base|ruby" segments joined by ";", a segment without a reading bare (tools/dictionary). */
+        internal fun parseFurigana(text: String): List<FuriganaSegment> =
+            text.split(';').map {
+                val bar = it.indexOf('|')
+                if (bar < 0) FuriganaSegment(it, null) else FuriganaSegment(it.substring(0, bar), it.substring(bar + 1))
+            }
+
         const val NAME = "dictionary.db"
 
         /** Written next to the database by tools/dictionary: a digest of its rows and schema. */

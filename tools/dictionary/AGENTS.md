@@ -13,10 +13,14 @@ python3 -m unittest discover tools/dictionary
 
 - Sources and checksums are pinned in `sources.json`; downloads are cached in
   `.cache/` (gitignored, cached in CI).
-- The DB is not committed (it's about 71 MB). `build_report.md` is, and
+- The DB is not committed (it's about 66 MB). `build_report.md` is, and
   records the content digest plus every spelling the build changed and
   anything it couldn't resolve. CI fails if a build changes the report, so
   commit the regenerated report with any change to the build or sources.
+- `word.furigana` is compact text, `base|ruby` segments joined by `;`, a
+  segment without a reading bare (`encode_furigana`; the app's
+  `Dictionary.parseFurigana`). Both sides' tests read
+  `app/src/test/resources/furigana_sample.tsv`.
 - Hand corrections go in `overrides.csv`, not in code. A `link` override (a
   list word linked to the wrong entry) moves learners' cards too: add the pair
   to core `EntryMoves.ALL`, which `EntryMovesTest` checks.

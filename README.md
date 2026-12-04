@@ -80,7 +80,7 @@ python3 -m unittest discover tools/dictionary
 ```
 
 The database holds every JMdict entry (about 218,000) and every KANJIDIC2
-kanji, about 71 MB in all. JLPT words have a level; the rest have level 0
+kanji, about 66 MB in all. JLPT words have a level; the rest have level 0
 (shown as "Other"). Every entry can turn up in a story or a search. Because
 of its size the database is built in CI rather than committed;
 `build_report.md` records its content digest.
