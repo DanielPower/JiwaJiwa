@@ -529,16 +529,19 @@ internal fun progressStories(path: List<SeriesEntry>): List<SeriesEntry> {
 }
 
 /** Today's new words against the daily limit, in vermilion like new words everywhere, at the limit too. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PaceMeter(pace: Pace) {
     val color = MaterialTheme.colorScheme.primary
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("New vocabulary", Modifier.weight(1f))
+        // The count goes under the label when large text won't fit both on a line, rather than breaking the label (#378).
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            SectionLabel("New vocabulary", Modifier.align(Alignment.CenterVertically))
             Text(
                 "${pace.newToday} of ${pace.limit} words today",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.align(Alignment.CenterVertically),
             )
         }
         Box(Modifier.fillMaxWidth().height(4.dp).clip(WashiShape).background(MaterialTheme.colorScheme.outlineVariant)) {
@@ -2773,7 +2776,8 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long,
 private fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, onClick: () -> Unit, knew: Boolean? = null, onKnew: () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val faded = if (knew == true) 0.55f else 1f
-        // A meaning too long to finish beside the word goes under it, up to two lines, rather than being cut short (#302).
+        // A meaning that won't fit on the line beside the word goes under it, up to two lines, rather than being
+        // cut short (#302) or squeezed into a narrow column beside it (#378).
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
             val title = Headword.of(written, word.display).title
             Text(title, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = LocalContentColor.current.copy(alpha = faded), modifier = Modifier.alignByBaseline())
@@ -2788,10 +2792,9 @@ private fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, o
                     word.storySense?.glosses?.joinToString("; ").orEmpty(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = if (knew == null) TextAlign.End else TextAlign.Start,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).alignByBaseline(),
+                    modifier = Modifier.alignByBaseline(),
                 )
             }
         }

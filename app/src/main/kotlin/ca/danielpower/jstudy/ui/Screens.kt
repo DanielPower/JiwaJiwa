@@ -484,15 +484,16 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
             modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // At least 72dp, taller when the phone's text size needs it, so "Wrong" and "Right" always show (#378).
             if (state.revealed) {
-                GradeButton(right = false, onClick = { vm.answer(false) }, modifier = Modifier.weight(1f).height(72.dp)) {
+                GradeButton(right = false, onClick = { vm.answer(false) }, modifier = Modifier.weight(1f).heightIn(min = 72.dp)) {
                     GradeLabel("×", "Wrong")
                 }
-                GradeButton(right = true, onClick = { vm.answer(true) }, modifier = Modifier.weight(1f).height(72.dp)) {
+                GradeButton(right = true, onClick = { vm.answer(true) }, modifier = Modifier.weight(1f).heightIn(min = 72.dp)) {
                     GradeLabel("○", "Right")
                 }
             } else {
-                SecondaryButton(onClick = vm::reveal, modifier = Modifier.fillMaxWidth().height(72.dp)) {
+                SecondaryButton(onClick = vm::reveal, modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
                     Text("Show answer", fontSize = 18.sp)
                 }
             }
