@@ -37,9 +37,10 @@ class HomeTest {
         last: Int? = null,
         new: (String) -> Boolean = { true },
         side: (Int) -> Boolean = { false },
+        sizes: List<Int> = needs.map { it.size },
     ) =
         Suggest.current(
-            needs.indices.map { s -> needs[s].indices.map { "$s/$it" } },
+            sizes.indices.map { s -> (0 until sizes[s]).map { "$s/$it" } },
             start,
             open = { true },
             read = { it in read },
@@ -103,8 +104,21 @@ class HomeTest {
     @Test
     fun `after a chapter, a story whose next chapter has nothing new is passed over for the first one on the path with something`() {
         // An N4 reader after Arrival 1, whose only new word was off the JLPT list: the rest of Arrival has nothing new (#293).
+        val sizes = listOf(14, 2, 3)
+        assertEquals("1/0", current(PathStart(0, 0), read = setOf("0/0"), last = 0, new = { !it.startsWith("0/") }, sizes = sizes))
+        // Three nothing-new chapters left is still more than a closing one.
+        val read = (0..10).map { "0/$it" }.toSet()
+        assertEquals("1/0", current(PathStart(0, 0), read = read, last = 0, new = { !it.startsWith("0/") }, sizes = sizes))
+    }
+
+    @Test
+    fun `a story you've started keeps its last chapter or two, though they have nothing new`() {
+        // After Sora's First Term ch. 7, its closing ch. 8 has no new words: Home offers it rather than going back to New Housemate (#344).
         val nothing = setOf("0/1", "0/2")
-        assertEquals("1/0", current(PathStart(0, 0), read = setOf("0/0"), last = 0, new = { it !in nothing }))
+        assertEquals("0/1", current(PathStart(0, 0), read = setOf("0/0"), last = 0, new = { it !in nothing }))
+        assertEquals("0/2", current(PathStart(0, 0), read = setOf("0/0", "0/1"), last = 0, new = { it !in nothing }))
+        // A story you haven't started is still passed over.
+        assertEquals("1/0", current(PathStart(0, 0), new = { !it.startsWith("0/") }))
     }
 
     @Test

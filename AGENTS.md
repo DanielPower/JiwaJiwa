@@ -273,7 +273,8 @@ Other features (all shipped):
   nothing new (no words, grammar or kana) in any chapter it has left is
   passed over for the first on the path with something; one with something
   new further on keeps its next chapter, never skipping within a story
-  (#293, #282); past today's
+  (#293, #282), and so does one you've started with at most two chapters
+  left, to finish its arc (#344); past today's
   new-word limit, an open chapter with nothing new; then reviews alone;
   then "Done for today" with a grained 済 stamp and no button. With every
   chapter read and nothing due, "Read again" suggests the read chapter
