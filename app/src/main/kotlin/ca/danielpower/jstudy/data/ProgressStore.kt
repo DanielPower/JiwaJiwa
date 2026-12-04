@@ -677,12 +677,25 @@ class ProgressStore(
             LogStamp(it.getLong(0), it.getLong(1))
         }
 
-    /** Every recognition review's mastery change, oldest first. */
-    fun masteryChanges(): List<MasteryChange> =
-        readableDatabase.rawQuery(
-            MASTERY_CHANGES,
-            arrayOf(Direction.RECOGNITION.value.toString()),
-        ).use { c -> buildList { while (c.moveToNext()) add(MasteryChange(c.getLong(0), c.getLong(1), c.getInt(2), c.getInt(3), LogKind.of(c.getInt(4)))) } }
+    /**
+     * Every recognition review's mastery change, oldest first, read [pageSize] rows at a time.
+     * One cursor over the whole log is slow: Android refills its 2 MB window by running the
+     * query again from the first row, so a long log was read many times over (#478).
+     */
+    fun masteryChanges(pageSize: Int = MASTERY_PAGE): List<MasteryChange> = buildList {
+        val direction = Direction.RECOGNITION.value.toString()
+        var after = 0L
+        while (true) {
+            val read = readableDatabase.rawQuery(MASTERY_CHANGES, arrayOf(direction, after.toString(), pageSize.toString())).use { c ->
+                while (c.moveToNext()) {
+                    add(MasteryChange(c.getLong(0), c.getLong(1), c.getInt(2), c.getInt(3), LogKind.of(c.getInt(4))))
+                    after = c.getLong(5)
+                }
+                c.count
+            }
+            if (read < pageSize) break
+        }
+    }
 
     /** Study days with at least one answer, newest first. */
     fun studyDays(): List<Long> =
@@ -833,11 +846,15 @@ class ProgressStore(
          * cursor window: seconds on Home after a few years of reviews (#314).
          */
         internal const val MASTERY_CHANGES = """
-            SELECT c.word_id, l.day, l.mastery_before, l.mastery_after, l.kind
+            SELECT c.word_id, l.day, l.mastery_before, l.mastery_after, l.kind, l.id
             FROM review_log l JOIN card c ON c.id = l.card_id
-            WHERE c.direction = ?
+            WHERE c.direction = ? AND l.id > ?
             ORDER BY l.id
+            LIMIT ?
             """
+
+        /** Rows of [MASTERY_CHANGES] a page: well inside one cursor window (about 20,000 of these rows). */
+        private const val MASTERY_PAGE = 10_000
         private const val ENTRY_MOVES = "entry_moves"
         private const val LEVEL_SPREAD = "level_spread"
         private const val CARD_COLUMNS =
