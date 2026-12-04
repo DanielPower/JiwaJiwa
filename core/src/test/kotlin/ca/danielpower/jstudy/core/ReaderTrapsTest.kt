@@ -2,6 +2,7 @@ package ca.danielpower.jstudy.core
 
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File
+import java.sql.DriverManager
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -115,6 +116,38 @@ class ReaderTrapsTest {
             assertEquals(that, entry("あれ、ビール？"))
             assertEquals(that, entry("あれ"))
             assertTrue(entry("あれ？") != that, "あれ？ should be \"huh?\"")
+        }
+    }
+
+    /**
+     * おやすみ is お休み, whose first sense is "holiday; day off"; the
+     * stories teach its "good night" (#363). Every おやすみ in them, and the
+     * greetings on their own, must be N5 and taught as "good night".
+     */
+    @Test
+    fun `おやすみ and おやすみなさい are N5 and say good night, not day off`() {
+        val root = File("..")
+        val db = StoryTools.dictionary(root)
+        assumeTrue(db.exists(), "dictionary not built")
+        DriverManager.getConnection("jdbc:sqlite:${db.path}").use { sql ->
+            StoryTools.open(root).use { tools ->
+                fun taught(id: Long): String = sql.prepareStatement("SELECT gloss FROM sense WHERE word_id = ? AND ord = ?").use { q ->
+                    q.setLong(1, id)
+                    q.setInt(2, tools.senses[id] ?: 0)
+                    q.executeQuery().use { if (it.next()) it.getString(1) else "" }
+                }
+                val said = tools.text.flatMap { (page, paragraphs) ->
+                    paragraphs.flatten().filter { it.surface.startsWith("おやすみ") }.map { page to it }
+                } + listOf("おやすみ。", "おやすみなさい。", "…おやすみ、リン。").map { text ->
+                    text to tools.reader.words(text).first { it.surface.startsWith("おやすみ") }
+                }
+                assertTrue(said.size > 3, "the stories say おやすみ")
+                for ((where, w) in said) {
+                    val id = w.wordId ?: fail("$where: ${w.surface} has no entry")
+                    assertEquals(5, tools.lexicon.entry(id)?.jlpt, "$where: ${w.surface} is ${tools.lexicon.describe(id)}")
+                    assertTrue("good night" in taught(id), "$where: ${w.surface} is taught as ${taught(id)}")
+                }
+            }
         }
     }
 
