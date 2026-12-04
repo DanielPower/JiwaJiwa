@@ -1072,11 +1072,25 @@ class Repository private constructor(context: Context) {
      * Every story that comes with the app, in order, with each chapter and what you haven't learned of it.
      * The kana warm-ups are only for someone who read neither kana at the start, and are always open:
      * their words aren't learned, so they have none to learn. Those you haven't read leave once you've
-     * moved past them ([KanaState.warmUpShown]).
+     * moved past them ([KanaState.warmUpShown]); see [warmUpsAside] for those a learner skipped.
      */
     fun storyPath(): List<SeriesEntry> {
         val once: PathOnce? = pathOnce.get()
         once?.path?.let { return it }
+        return path(aside = false).also { once?.path = it }
+    }
+
+    /**
+     * The kana warm-ups, for someone who read neither kana at the start and skipped ahead into the stories
+     * with some unread whose rows they haven't practised (#224): those, with any read, or null when there
+     * are none. They're off [storyPath], so they aren't unread progress and Home doesn't suggest them; Read
+     * lists them below the stories.
+     */
+    fun warmUpsAside(): SeriesEntry? =
+        path(aside = true).firstOrNull { it.series.prologue }?.takeIf { e -> e.chapters.any { !it.read } }
+
+    /** The path, with the warm-ups a learner skipped ([KanaState.warmUpAside]) in place of the rest, when [aside]. */
+    private fun path(aside: Boolean): List<SeriesEntry> {
         val saved = savedPath()
         val gap = gaps()
         val seen = seenGrammar()
@@ -1088,13 +1102,15 @@ class Repository private constructor(context: Context) {
         return listed.mapIndexed { i, series ->
             SeriesEntry(series, series.chapters.mapIndexedNotNull { j, c ->
                 val story = saved[c.story.id] ?: return@mapIndexedNotNull null
-                if (series.prologue && kana?.warmUpShown(c.number, story.readAt != null, mainRead) != true) return@mapIndexedNotNull null
+                val read = story.readAt != null
+                val keep = if (aside) kana?.warmUpAside(c.number, read, mainRead) == true || read else kana?.warmUpShown(c.number, read, mainRead) == true
+                if (series.prologue && !keep) return@mapIndexedNotNull null
                 val topic = catalog.topic(c.topic)?.takeIf { !seen.containsAll(it.points) }
                 val needs = needs.getValue(c.story.id)
                 val left = if (series.prologue) StepGap(emptyList(), emptyList(), needs.allowance) else gap(needs)
                 ChapterEntry(series, c, story, left, topic, atLevel = start.before(i, j), missingTopics = left.grammar.mapNotNull(catalog::topicOf).distinct().map { it to catalog.teaching(it.id).firstOrNull() })
             })
-        }.filter { !it.series.prologue || it.chapters.isNotEmpty() }.also { once?.path = it }
+        }.filter { !it.series.prologue || it.chapters.isNotEmpty() }
     }
 
     /** Whether [story] is a kana warm-up. */
@@ -1154,6 +1170,7 @@ class Repository private constructor(context: Context) {
     /** The story a saved chapter belongs to, and the chapter. */
     fun chapterEntry(story: SavedStory): ChapterEntry? =
         storyPath().flatMap { it.chapters }.firstOrNull { it.chapter.story.id == story.pathId }
+            ?: if (isWarmUp(story)) warmUpsAside()?.chapters?.firstOrNull { it.chapter.story.id == story.pathId } else null
 
     /** How many words in a chapter you haven't learned yet, and its new grammar, or null off the path. */
     fun stepToLearn(story: SavedStory): StepToLearn? {

@@ -262,6 +262,33 @@ class KanaDrillTest {
     }
 
     @Test
+    fun `a Neither learner who skipped ahead keeps the warm-ups for rows not practised aside (#224)`() {
+        // Read warm-ups 1 and 2, practised the vowels and the k row, then read Arrival 1.
+        val practised = (KanaCourse.sets[0].kana + KanaCourse.sets[1].kana).associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day) }
+        val state = none().copy(progress = practised)
+        val read = listOf(true, true, false, false, false)
+        // Off the path, as #222 has it: none unread is shown there.
+        assertEquals(listOf(true, true, false, false, false), (1..5).map { state.warmUpShown(it, read[it - 1], mainRead = true) })
+        // Aside for Read: 3-5, the rows still to practise; not the two read.
+        assertEquals(listOf(false, false, true, true, true), (1..5).map { state.warmUpAside(it, read[it - 1], mainRead = true) })
+        // With nothing practised at all, every unread one is aside.
+        for (n in 1..StoryKana.PROLOGUE_SETS) assertTrue(none().warmUpAside(n, read = false, mainRead = true), "warm-up $n")
+        // Begun the s row: the k row's warm-up is past, so not aside either.
+        val moved = state.copy(progress = practised + ("さ" to KanaProgress("さ", KanaStage.LEARNING, introducedDay = day)))
+        assertEquals(listOf(false, false, true, true, true), (1..5).map { moved.warmUpAside(it, read = false, mainRead = true) })
+    }
+
+    @Test
+    fun `nothing is aside before a chapter is read, or for a learner past every warm-up's row`() {
+        for (n in 1..StoryKana.PROLOGUE_SETS) assertFalse(none().warmUpAside(n, read = false, mainRead = false), "warm-up $n")
+        // The #214 learner: sets 1-9 learned, stories read.
+        val learned = KanaCourse.sets.take(9).flatMap { it.kana }.associateWith { KanaProgress(it, KanaStage.CLEAR, introducedDay = day - 30) }
+        for (n in 1..StoryKana.PROLOGUE_SETS) assertFalse(none().copy(progress = learned).warmUpAside(n, read = false, mainRead = true), "warm-up $n")
+        // Someone who reads hiragana has none.
+        assertFalse(KanaState(KanaKnown.HIRAGANA, emptyMap()).warmUpAside(1, read = false, mainRead = true))
+    }
+
+    @Test
     fun `a warm-up you've read stays on the path`() {
         val learned = KanaCourse.sets.take(9).flatMap { it.kana }.associateWith { KanaProgress(it, KanaStage.CLEAR, introducedDay = day - 30) }
         assertTrue(none().copy(progress = learned).warmUpShown(1, read = true, mainRead = true))

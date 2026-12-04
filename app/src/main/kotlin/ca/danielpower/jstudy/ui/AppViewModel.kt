@@ -211,6 +211,8 @@ sealed interface Screen {
     data class Stories(
         /** The stories that come with the app, in order, ready or not. */
         val path: List<SeriesEntry>,
+        /** The kana warm-ups a learner who read neither kana skipped ahead of, listed below the stories (#224). */
+        val aside: SeriesEntry? = null,
         /** Today's new words against the daily limit, and reviews waiting. */
         val pace: Pace? = null,
         /** Open chapters you haven't read that have nothing new to learn. */
@@ -1042,9 +1044,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val path = repo.storyPath()
         val nothingNew = nothingNew(path)
         // The chapters whose first line the Read tab shows: each story's next, and those with nothing new.
-        val lines = path.filter { it.shown }.map { it.next ?: it.chapters.first() } + nothingNew
+        val aside = repo.warmUpsAside()
+        val lines = path.filter { it.shown }.map { it.next ?: it.chapters.first() } + nothingNew + listOfNotNull(aside?.let { it.next ?: it.chapters.first() })
         _screen.value = Screen.Stories(
             path = path,
+            aside = aside,
             pace = repo.pace(now()),
             nothingNew = nothingNew,
             place = repo.readerPlace(),
@@ -1063,7 +1067,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun openSeries(id: String) = launchIo { showSeries(id) }
 
     private fun showSeries(id: String) {
-        val entry = repo.storyPath().firstOrNull { it.series.id == id } ?: return showStories()
+        val entry = repo.warmUpsAside()?.takeIf { it.series.id == id } ?: repo.storyPath().firstOrNull { it.series.id == id } ?: return showStories()
         _screen.value = Screen.Series(entry, romaji = repo.firstLineRomaji(entry.chapters.filter { it.ready || it.read }))
     }
 

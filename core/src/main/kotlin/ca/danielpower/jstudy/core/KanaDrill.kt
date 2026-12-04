@@ -165,10 +165,24 @@ data class KanaState(
     fun warmUpShown(n: Int, read: Boolean, mainRead: Boolean): Boolean {
         if (read) return true
         if (mainRead) return false
-        val set = warmUpSet(n) ?: return false
+        return warmUpSet(n)?.let { !pastRow(it) } ?: false
+    }
+
+    /**
+     * Whether kana warm-up [n], unread, is kept aside for someone who read neither kana at the start and
+     * skipped ahead into the stories ([mainRead]) before practising its row (#224). It's off the path, so
+     * it isn't unread progress and Home doesn't suggest it, but Read still lists it below the stories as
+     * easy reading for a row you're practising. Never one whose row you've moved past, as [warmUpShown].
+     */
+    fun warmUpAside(n: Int, read: Boolean, mainRead: Boolean): Boolean {
+        if (read || !mainRead) return false
+        return warmUpSet(n)?.let { !pastRow(it) } ?: false
+    }
+
+    /** Whether you've moved past [set]'s row: practised all of it and begun a later set. */
+    private fun pastRow(set: KanaSet): Boolean {
         val later = KanaCourse.sets.drop(KanaCourse.sets.indexOf(set) + 1)
-        val past = set.kana.none { stage(it) == KanaStage.NEW } && later.any { s -> s.kana.any { stage(it) != KanaStage.NEW } }
-        return !past
+        return set.kana.none { stage(it) == KanaStage.NEW } && later.any { s -> s.kana.any { stage(it) != KanaStage.NEW } }
     }
 
     /** [set]'s kana not practised yet, which practice brings in as a new set. */
