@@ -1468,7 +1468,9 @@ private fun LessonPage(
             for (piece in pieces) {
                 val run = (piece as? LessonPiece.Japanese)?.let { reading.extra.getOrNull(it.run) }
                 if (run != null && run.isNotEmpty()) {
-                    Words(reading.paragraphs.size + (piece as LessonPiece.Japanese).run, run, style.fontSize.value + 2)
+                    // In plain ink, as the forms table is: a note's Japanese shows forms to read, not words to learn,
+                    // and its examples may come before the stories bring them in. Furigana still shows.
+                    Words(reading.paragraphs.size + (piece as LessonPiece.Japanese).run, run, style.fontSize.value + 2, plain = true)
                 } else {
                     val text = (piece as? LessonPiece.English)?.text ?: (piece as LessonPiece.Japanese).text
                     // A word at a time, so the line breaks between words as text would.

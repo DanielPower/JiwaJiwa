@@ -307,9 +307,10 @@ class StoryCheck(private val tools: StoryTools) {
      * chapter on the path that teaches it, so they know the words of the
      * chapters before that one, read in path order from knowing nothing as
      * [pathOrderProblems] reads them, and that chapter's own. A level only
-     * adds words. A forms cell listed in the topic's `unmet`, with its
-     * `unmet_why`, may use new words: it's shown for its form (一本, a
-     * sound change). Example lines and notes are always held to it.
+     * adds words. A forms cell or a run of Japanese in a note listed in the
+     * topic's `unmet`, with its `unmet_why`, may use new words: it's shown
+     * for its form (一本, a sound change; 行った, an irregular past), in
+     * plain ink. Example lines are always held to it.
      */
     private fun lessonWordProblems(): List<Problem> {
         val order = pathOrder()
@@ -332,21 +333,21 @@ class StoryCheck(private val tools: StoryTools) {
                     val forms = blocks.filterIsInstance<LessonBlock.Forms>().flatMap { b -> b.rows.flatMap { listOf(it.first, it.second) } }
                     val notes = blocks.filterIsInstance<LessonBlock.Note>().flatMap { it.pieces }.filterIsInstance<LessonPiece.Japanese>()
                     val runs = tools.runs.getValue(Lessons.runsId(t))
-                    val cells = forms.map { it.text to runs[it.run] }
-                    val shown = tools.text.getValue(page).map { p -> p.joinToString("") { it.surface } to p } + cells +
-                        notes.map { "${it.text} in a note" to runs[it.run] }
-                    val allowed = unmet[page]?.cells.orEmpty()
+                    // What may be exempt: forms cells and note runs, shown in plain ink. Example lines never are.
+                    val exemptible = forms.map { Triple(it.text, "", runs[it.run]) } + notes.map { Triple(it.text, " in a note", runs[it.run]) }
+                    val shown = tools.text.getValue(page).map { p -> Triple(p.joinToString("") { it.surface }, "", p) } + exemptible
+                    val allowed = unmet[page]?.cells.orEmpty().toSet()
                     if (allowed.isNotEmpty() && unmet[page]?.why.isNullOrBlank()) add(Problem(page, "unmet: say why in \"unmet_why\""))
-                    for ((text, words) in shown) {
+                    val used = HashSet<String>()
+                    for ((i, shownRun) in shown.withIndex()) {
+                        val (text, where, words) = shownRun
                         val new = StoryPath.words(listOf(words)).filter { it.wordId != null && it.wordId !in known }
-                        if (text in allowed) {
-                            if (new.isEmpty()) add(Problem(page, "unmet: $text has only words met by $id; take it out"))
-                        } else if (new.isNotEmpty()) {
-                            add(Problem(page, "$text uses " + new.joinToString { w -> w.lemma + (first[w.wordId]?.let { " (first in $it)" } ?: " (in no chapter)") } +
-                                ", not met before $id, which it opens before: use words a reader has by then"))
-                        }
+                        if (new.isEmpty()) continue
+                        if (i >= shown.size - exemptible.size && text in allowed) used += text
+                        else add(Problem(page, "$text$where uses " + new.joinToString { w -> w.lemma + (first[w.wordId]?.let { " (first in $it)" } ?: " (in no chapter)") } +
+                            ", not met before $id, which it opens before: use words a reader has by then"))
                     }
-                    for (text in allowed - cells.map { it.first }.toSet()) add(Problem(page, "unmet: $text isn't a cell of its forms table; only those may use new words"))
+                    for (text in allowed - used) add(Problem(page, "unmet: $text isn't a forms cell or note run with words a reader hasn't met; take it out"))
                 }
             }
         }

@@ -233,17 +233,19 @@ lines nor a link from the reader, so its lesson has to stand on its own.
 Every line, forms cell and run of Japanese in a note, under More too, uses only words a reader has
 met when the lesson opens: the words of the chapters before the first
 chapter on the path that teaches it, read in path order from knowing
-nothing, and that chapter's own. A new word would show in red and pull the
+nothing, and that chapter's own. A new word in an example line would show in red and pull the
 eye off the grammar. The check names the lesson, the line, the word and the
-chapter it's first in. A forms cell shown only for its form, a sound change such
-as いい, よくなる, or a counting lesson's number and counter, can be listed
-in the topic's `unmet` (`"unmet": ["よくなる"]`), with a line saying why
-in `unmet_why`, to allow new words in it. Keep that rare. Example lines
-are never exempt; the check fails an `unmet` entry that isn't a forms cell
-or has no new words, and an `unmet` with no `unmet_why`.
-A note can't be exempt: name an ending with ～ (～った, shown as
-written), use a verb the reader has met, or say it in English (the verb
-for "go").
+chapter it's first in. Forms tables and the Japanese in notes are drawn
+in plain ink, with furigana, since they show forms rather than words to
+learn. So a forms cell or a run of Japanese in a note that shows a form
+the reader needs before the stories bring it in (an irregular such as
+いい, よくなる or 行った, a class example such as 買う, 買わない, a set
+phrase, a counting lesson's number and counter) can be listed in the
+topic's `unmet` (`"unmet": ["よくなる"]`), with a line saying why in
+`unmet_why`, to allow new words in it. Prefer a word the reader has met
+where one teaches the same thing. Example lines are never exempt; the
+check fails an `unmet` entry that isn't a forms cell or note run with new
+words, and an `unmet` with no `unmet_why`.
 
 Japanese written in notes, the summary and forms is read like the
 examples, so it can be tapped: keep it to words a reader can look up, and

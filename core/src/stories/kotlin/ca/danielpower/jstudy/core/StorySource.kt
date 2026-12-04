@@ -214,12 +214,13 @@ object StorySource {
         return out
     }
 
-    /** A grammar page's forms cells that may use words a reader hasn't met (`unmet`), and why (`unmet_why`). */
+    /** A grammar page's forms cells and note runs that may use words a reader hasn't met (`unmet`), and why (`unmet_why`). */
     data class Unmet(val cells: List<String>, val why: String?)
 
     /**
-     * Each grammar page's [Unmet], by id (grammar/counters): forms cells
-     * shown for their form alone (一本 for its sound change). Lessons don't
+     * Each grammar page's [Unmet], by id (grammar/counters): forms cells and
+     * runs of Japanese in notes shown for their form alone (一本 for its
+     * sound change, 行った as an irregular past). Lessons don't
      * make cards, so it's for the story check only, not the app.
      */
     fun unmet(root: File): Map<String, Unmet> =
