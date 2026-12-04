@@ -1029,7 +1029,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                             append(" (${inSentence(topic.titleEn)}). ")
                         }
                         // Every chapter says how the pane works, the first ones (which all teach grammar) too.
-                        append(if (reading.hasNewWords) "Tap any word to see it; hold one for its sentence in English." else "Tap a word to see what it means. Hold one to read its sentence in English.")
+                        append("Tap a word to look it up; hold it for the sentence in English.")
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
