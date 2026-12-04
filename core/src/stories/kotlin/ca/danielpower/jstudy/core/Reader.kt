@@ -604,8 +604,9 @@ class Reader(private val lexicon: Lexicon) {
         val name = t.pos2 == "固有名詞" && !newWord || (t.isNumber && t.surface.any(Char::isDigit)) ||
             (t.pos == "名詞" && t.pos2 == "接尾" && !t.isCounter && t.pos3 !in setOf("形容動詞語幹", "助動詞語幹")) || (t.unknown && Kana.isKana(t.surface) && !newWord)
         val match = if (t.unknown && name) null else lexicon.find(t.base, t.readingOrSurface, WordClass.of(t))
-        // The tokenizer files some everyday words as names (毎日 the newspaper, 日本 the country): a word on the JLPT lists is a word.
-        val word = t.pos2 == "固有名詞" && t.surface.any(::isKanji) && (match?.jlpt ?: 0) > 0
+        // The tokenizer files some everyday words as names (毎日 the newspaper, 日本 the country, カレー a place before a comma):
+        // a word on the JLPT lists is a word. In katakana that holds for places only, so a cast name stays a name.
+        val word = t.pos2 == "固有名詞" && (t.surface.any(::isKanji) || (t.pos3 == "地域" && Kana.isKana(t.surface))) && (match?.jlpt ?: 0) > 0
         return plain(listOf(t), if (name && !word) WordKind.NAME else WordKind.WORD, match?.wordId)
     }
 
