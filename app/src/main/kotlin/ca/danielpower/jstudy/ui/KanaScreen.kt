@@ -397,15 +397,19 @@ internal enum class KanaTap { ANSWER, GO_ON, NONE }
 /**
  * What a tap at [at] does on a question shown at [shownAt] and answered at [answeredAt]: answers it,
  * goes on, or nothing within TAP_GAP of either, so a quick double tap neither answers and goes on
- * nor goes on and answers the next question.
+ * nor goes on and answers the next question. After a [wrong] answer it waits longer, MISS_GAP and
+ * while the right kana's sound is [playing] (up to MISS_WAIT), so a reflex tap can't skip the correction.
  */
-internal fun kanaTap(shownAt: Long, answeredAt: Long?, at: Long): KanaTap = when {
-    at - (answeredAt ?: shownAt) < TAP_GAP -> KanaTap.NONE
-    answeredAt == null -> KanaTap.ANSWER
-    else -> KanaTap.GO_ON
+internal fun kanaTap(shownAt: Long, answeredAt: Long?, at: Long, wrong: Boolean = false, playing: Boolean = false): KanaTap {
+    if (answeredAt == null) return if (at - shownAt < TAP_GAP) KanaTap.NONE else KanaTap.ANSWER
+    val since = at - answeredAt
+    val waiting = if (wrong) since < MISS_GAP || (playing && since < MISS_WAIT) else since < TAP_GAP
+    return if (waiting) KanaTap.NONE else KanaTap.GO_ON
 }
 
 private const val TAP_GAP = 400L
+private const val MISS_GAP = 1000L
+private const val MISS_WAIT = 2500L
 
 // ------------------------------------------------------------------ done
 

@@ -888,7 +888,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** On from an answered question: a right one goes by itself, a wrong one on a tap, and either on a tap anywhere. */
     fun nextKana() = launchIo {
         val ask = (_screen.value as? Screen.Kana)?.step as? KanaStep.Ask ?: return@launchIo
-        if (kanaTap(ask.shownAt, ask.answeredAt, now()) == KanaTap.GO_ON) askKana()
+        val sound = voice.state.value
+        val wrong = ask.result?.correct == false
+        if (kanaTap(ask.shownAt, ask.answeredAt, now(), wrong, sound.playing && sound.key == KANA_KEY) == KanaTap.GO_ON) askKana()
     }
 
     private fun kanaDone() {
