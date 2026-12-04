@@ -71,6 +71,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -89,6 +90,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -1376,6 +1378,9 @@ private fun LessonPage(
 ) {
     val reading = state.reading
     val blocks = remember(topic) { Lessons.blocks(topic) }
+    // Furigana and romaji at the reader's size, even over the smaller prose and tables: the
+    // readings (the こ of 来ない) are what a lesson is there to show.
+    val rubySize = (size * RUBY_RATIO).sp
     var more by remember(topic.id) { mutableStateOf(false) }
 
     // The words at place [p] (a paragraph, or one of the reading's extras), as they'd show in a story.
@@ -1394,8 +1399,9 @@ private fun LessonPage(
                     onTap = { if (word.tappable()) onTap(p to i) else onBlank() },
                     onHold = { onHold(p to i) },
                     size = textSize.sp,
-                    rubySize = (textSize * RUBY_RATIO).sp,
+                    rubySize = rubySize,
                     family = family,
+                    overhang = true,
                 )
             }
         }
@@ -1419,7 +1425,7 @@ private fun LessonPage(
                             Text(w.value, style = style, color = color, modifier = Modifier.flowText(w.value))
                         } else Row(Modifier.flowText(w.value), verticalAlignment = Alignment.Bottom) {
                             for ((japanese, part) in parts) {
-                                if (japanese) WrittenJapanese(part, reading.unreadKana, (style.fontSize.value + 2).sp, family, color = color)
+                                if (japanese) WrittenJapanese(part, reading.unreadKana, (style.fontSize.value + 2).sp, family, color = color, rubySize = rubySize)
                                 else Text(part, style = style, color = color)
                             }
                         }
@@ -1464,7 +1470,7 @@ private fun LessonPage(
                 is LessonBlock.Forms -> FormsTable(block) { cell, textSize ->
                     val run = reading.extra.getOrNull(cell.run)
                     KinsokuFlow {
-                        if (run.isNullOrEmpty()) WrittenJapanese(cell.text, reading.unreadKana, textSize.sp, family)
+                        if (run.isNullOrEmpty()) WrittenJapanese(cell.text, reading.unreadKana, textSize.sp, family, rubySize = rubySize)
                         else Words(reading.paragraphs.size + cell.run, run, textSize)
                     }
                 }
@@ -1522,13 +1528,13 @@ internal fun WrittenJapanese(
     modifier: Modifier = Modifier,
     color: Color = LocalContentColor.current,
     weight: FontWeight? = null,
+    rubySize: TextUnit = size * RUBY_RATIO,
 ) {
     val pieces = romajiPieces(text, unread)
     if (pieces == null) {
         Text(text, fontSize = size, fontFamily = family, fontWeight = weight, color = color, softWrap = false, modifier = modifier)
         return
     }
-    val rubySize = size * RUBY_RATIO
     Row(modifier, verticalAlignment = Alignment.Bottom) {
         for (piece in pieces) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -1773,6 +1779,8 @@ private fun StoryWord(
     family: FontFamily,
     /** Its characters that are the grammar the chapter teaches, drawn and underlined in indigo. */
     newGrammar: IntRange? = null,
+    /** Whether a reading wider than its kanji may run on over the kana after it, as in a lesson's smaller prose. */
+    overhang: Boolean = false,
 ) {
     val unknown = reading.isUnknown(word)
     val indigo = MaterialTheme.colorScheme.secondary
@@ -1794,7 +1802,8 @@ private fun StoryWord(
     Box(modifier) {
         Row(verticalAlignment = Alignment.Bottom) {
             var at = 0
-            for (piece in reading.pieces(word, next)) {
+            val pieces = reading.pieces(word, next)
+            for ((n, piece) in pieces.withIndex()) {
                 val start = at
                 at += piece.base.length
                 // The new grammar is the word's ending, never inside a kanji, so a piece's furigana follows where it starts.
@@ -1805,7 +1814,9 @@ private fun StoryWord(
                         if (start + k in newGrammar) withStyle(SpanStyle(color = indigo, textDecoration = TextDecoration.Underline)) { append(c) } else append(c)
                     }
                 }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                // Only over plain kana: never over another kanji's reading, or romaji.
+                val runsOn = overhang && !piece.romaji && pieces.getOrNull(n + 1)?.ruby == null && n + 1 < pieces.size
+                RubyOver(runsOn) {
                     Text(
                         text = piece.ruby ?: " ",
                         fontSize = rubySize,
@@ -1828,6 +1839,26 @@ private fun StoryWord(
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * A reading (the first child) over its text (the second), each centred. With
+ * [runsOn], a reading wider than its text starts at the text's left edge and
+ * runs on over what follows, instead of spreading the text apart.
+ */
+@Composable
+private fun RubyOver(runsOn: Boolean, content: @Composable () -> Unit) {
+    Layout(content) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity)
+        val ruby = measurables[0].measure(loose)
+        val base = measurables[1].measure(loose)
+        val wide = runsOn && ruby.width > base.width
+        val width = if (runsOn) base.width else maxOf(ruby.width, base.width)
+        layout(width, ruby.height + base.height) {
+            ruby.placeRelative(if (wide) 0 else (width - ruby.width) / 2, 0)
+            base.placeRelative((width - base.width) / 2, ruby.height)
         }
     }
 }
