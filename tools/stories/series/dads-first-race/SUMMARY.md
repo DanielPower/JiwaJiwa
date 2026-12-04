@@ -55,7 +55,7 @@ The mornings don't work, so Dad runs after work instead: at about five on Septem
 
 A week in, Dad goes to bed early, so Natsuki can wake him at six every morning, and he runs before work every Wednesday. On Sunday the 8th he says he was fast as a kid, and Mom finds the photo to prove it.
 
-- 235 words; 7 new of 7 allowed.
+- 237 words; 7 new of 7 allowed.
 - New: 八日 (ようか, N5), 六 (ろく, N5), 毎朝 (まいあさ, N5), 起こす (おこす, N4), 毎週 (まいしゅう, N5), 水曜日 (すいようび, N5), ころ (N5).
 
 ## Known at the end
