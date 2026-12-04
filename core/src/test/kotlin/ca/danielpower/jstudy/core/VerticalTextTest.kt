@@ -71,7 +71,17 @@ class VerticalTextTest {
 
     @Test
     fun `leaves a column whole when there is nothing to carry over`() {
-        assertEquals(listOf("」」」", "」"), columns("」」」」", 3))
+        // One hangs in the spare cell; past that, the rule gives way.
+        assertEquals(listOf("」」」」", "」"), columns("」」」」」", 3))
+    }
+
+    @Test
+    fun `hangs a closing bracket below a column when carrying would overflow the next`() {
+        // A speaker's line in a short column: the next column has room for one, so い」 can't move down.
+        fun runs(text: String) = text.mapIndexed { i, c -> VerticalRun(listOf(c.toString()), paragraphStart = i == 0, indent = 2, wrapIndent = 4) }
+        assertEquals(listOf("「あい」"), columns("", 5, runs("「あい」")))
+        // A small kana never hangs.
+        assertEquals(listOf("「あい", "っ"), columns("", 5, runs("「あいっ")))
     }
 
     /** Places paragraphs one character per run, paginates them and reads back each column, by column number. */
