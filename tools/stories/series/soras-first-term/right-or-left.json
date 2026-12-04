@@ -1,0 +1,27 @@
+{
+  "title": "Right or left?",
+  "plot": "Sora's second day: lost on the big campus with a map, he meets Mei, an exchange student just as lost.",
+  "meets": [{"name": "メイ", "about": "an exchange student from Thailand; speaks slow, careful, polite Japanese", "voice": "woman", "pitch": 1.08}],
+  "paragraphs": [
+    [["朝だ。", "Morning."], ["大学に来た。", "I got to the university."]],
+    [["今日は、301に行く。", "Today I'm going to room 301."]],
+    [["大学は大きい。", "The university is big."], ["ビルも多い。", "And there are lots of buildings."]],
+    [["「…301は、どこ？」", "\"…Where's 301?\""]],
+    [["地図を見た。", "I looked at the map."], ["…わからない。", "…I can't make it out."]],
+    [["右か、左か。", "Right, or left?"]],
+    [["向こうに、地図を見てる人がいる。", "Over there, someone else is looking at a map."]],
+    [["メイ|「あのー、すみません。」", "\"Um, excuse me.\""], ["メイ|「301は、どこですか？」", "\"Where is 301?\""]],
+    [["ソラ|「えーと…僕も、301に行きます。」", "\"Um… I'm going to 301 too.\""], ["ソラ|「でも、わかりません。」", "\"But I don't know where it is.\""]],
+    [["メイ|「私は、メイです。タイから来ました。」", "\"I'm Mei. I came from Thailand.\""]],
+    [["ソラ|「ソラです。北海道から来ました。」", "\"I'm Sora. I came from Hokkaido.\""]],
+    [["一緒に、地図を見た。", "We looked at the map together."]],
+    [["メイ|「右ですか？左ですか？」", "\"Is it right? Or left?\""], ["ソラ|「えーと…左！」", "\"Um… left!\""]],
+    [["左に行った。", "We went left."], ["左は、公園だった。", "Left was a park."]],
+    [["桜はきれいだ。", "The cherry blossoms are pretty."], ["でも、301じゃない。", "But it isn't 301."]],
+    [["メイ|「…右ですね。」", "\"…It's right, then.\""]],
+    [["右に行った。", "We went right."], ["大きいビルがある。", "There's a big building."]],
+    [["ソラ|「あ！301、ここです！」", "\"Oh! Here's 301!\""]],
+    [["ソラ|「すみません、左…」", "\"Sorry about the left…\""]],
+    [["メイ|「大丈夫です。公園、きれいでしたよ。」", "\"It's fine. The park was pretty.\""]]
+  ]
+}
