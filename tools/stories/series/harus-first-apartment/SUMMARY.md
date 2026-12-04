@@ -31,7 +31,7 @@ Everyone met by the end, in the chapter that introduces them.
 
 Haru moves to a new town for her first job. The landlady downstairs gives her the key, the door won't open until Haru learns to pull it, and that night the landlady brings her dinner.
 
-- 268 words; 8 new of 8 allowed.
+- 270 words; 8 new of 8 allowed.
 - New: 引っ越す (ひっこす, N4), アパート (N5), 住む (すむ, N5), 大家さん (おおやさん, not JLPT), 鍵 (かぎ, N5), ドア (N5), 開く (あく, N5), 引く (ひく, N5).
 - New kana: パ.
 
