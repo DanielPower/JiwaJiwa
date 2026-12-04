@@ -694,6 +694,12 @@ class Repository private constructor(context: Context) {
         )
     }
 
+    /** Words in the chapters you've read: you've met them in a story. */
+    fun wordsMet(): Set<Long> {
+        val read = savedPath().filterValues { it.readAt != null }.keys
+        return read.flatMapTo(HashSet()) { id -> needs[id]?.words.orEmpty().mapNotNull { it.wordId } }
+    }
+
     /** Up to [limit] sentences with [wordId], one from each chapter you've read that has it, the last read first. */
     private fun storyUses(wordId: Long, limit: Int = 3): List<StoryUse> {
         val saved = savedPath()

@@ -51,7 +51,10 @@ jmdict_seq,field,value
 # in Genki I's Lesson 0 greetings. ごめんなさい and おめでとう stay as listed.
 # よろしく is N5 already, as 2846370 (#188).
 1612820,jlpt,5
+# お休み is おやすみ: 'good night' is its third sense, which the stories pin
+# where they say it. おやすみなさい is its own entry (#363).
 1612680,jlpt,5
+1001780,jlpt,5
 1586820,jlpt,5
 1295060,jlpt,5
 1289400,jlpt,5

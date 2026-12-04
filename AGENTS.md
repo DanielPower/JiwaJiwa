@@ -217,7 +217,11 @@ version 9 deleted the old kana cards):
 
 Other features (all shipped):
 
-- Dictionary search and word pages; non-JLPT words show as "Other".
+- Dictionary search and word pages; non-JLPT words show as "Other". Once a
+  chapter you've read has a word, its search row leads with the sense the
+  stories pin, then the first in a quieter colour ("good night · also
+  holiday; day off; absence", #363); before that it shows the first sense.
+  The word page keeps the dictionary's order.
 - JLPT levels (the seal on cards, word and kanji pages, "N3" in the
   reader's pane) show only once a reading level is picked in setup or
   Settings (#90): to a beginner with no JLPT plans they're jargon. The
