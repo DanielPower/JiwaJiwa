@@ -190,6 +190,13 @@ class HomeTest {
     }
 
     @Test
+    fun `with 23 read and 21 inserted behind it, Next after 21 is 24`() {
+        val chapters = (19..26).toList()
+        val read = setOf(19, 20, 21, 22, 23)
+        assertEquals(24, Suggest.after(chapters, chapters.indexOf(21), open = { true }, read = { it in read }))
+    }
+
+    @Test
     fun `a locked chapter is passed over for the next open one, wrapping round`() {
         assertEquals(8, path(read = 3, locked = setOf(7))(6))
         assertEquals(4, path(read = 3, locked = (7..10).toSet())(6))
