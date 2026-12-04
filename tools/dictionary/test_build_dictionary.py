@@ -15,8 +15,8 @@ def kanji(text, common=True, tags=()):
     return {"text": text, "common": common, "tags": list(tags)}
 
 
-def kana(text, applies=("*",), tags=()):
-    return {"text": text, "common": True, "tags": list(tags), "appliesToKanji": list(applies)}
+def kana(text, applies=("*",), tags=(), common=True):
+    return {"text": text, "common": common, "tags": list(tags), "appliesToKanji": list(applies)}
 
 
 def sense(*glosses, misc=(), kanji=("*",), kana=("*",)):
@@ -47,6 +47,10 @@ MADOUSHI = entry(
     [kana("まどうし")],
     [sense("sorcerer")],
 )
+
+COP = entry(2846389, [], [kana("コップ", common=False)], [sense("cop", "police officer")])
+GLASS = entry(1050390, [kanji("洋杯", common=False)], [kana("コップ")], [sense("glass (drinking vessel)", "tumbler")])
+SUGU = entry(1430610, [kanji("直ぐ")], [kana("すぐ")], [sense("immediately", misc=["uk"])])
 
 IRU = entry(1577980, [kanji("居る", common=False, tags=["rK"])], [kana("いる")], [sense("to be")])
 
@@ -191,6 +195,40 @@ class BuildTest(unittest.TestCase):
             con.close()
         self.assertEqual(row, ("魔導士", "まどうし", 5, 2))
 
+    def glass_source(self):
+        src = self.source()
+        src["jlpt"][5] += "2846389,コップ,,a glass\n"
+        src["jmdict"]["words"] += [COP, GLASS]
+        return src
+
+    def test_a_kana_row_linked_to_a_rare_homograph_is_reported(self):
+        result = bd.build(self.glass_source(), {})
+        self.assertEqual([(r.kana, r.seq, e["id"]) for r, e in result.suspect], [("コップ", "2846389", "1050390")])
+        self.assertIn(2846389, [w.id for w in result.words])
+
+    def test_link_override_moves_the_row_to_the_entry_it_means(self):
+        result = bd.build(self.glass_source(), {"2846389": {"link": "1050390"}})
+        self.assertEqual(result.suspect, [])
+        glass = next(w for w in result.words if w.id == 1050390)
+        self.assertEqual((glass.kana, glass.jlpt, glass.relevel), ("コップ", 5, None))
+        self.assertIn("the list links 2846389", glass.notes)
+        self.assertEqual([w.id for w in result.others], [2846389])
+
+    def test_link_to_a_missing_entry_fails(self):
+        with self.assertRaises(SystemExit):
+            bd.build(self.glass_source(), {"2846389": {"link": "9999999"}})
+
+    def test_usually_kana_override_ranks_by_the_kana_spelling(self):
+        src = self.source()
+        src["jmdict"]["words"].append(SUGU)
+        src["jlpt"][1] += "1430610,すぐ,直ぐ,immediately\n"
+        src["spellings"].append(["直ぐ", "freq", {"reading": "すぐ", "frequency": {"displayValue": "N1"}}])
+        src["frequency"] += "すぐ,すぐ,264\n直ぐ,すぐ,31663\n"
+        word = next(w for w in bd.build(src, {}).words if w.id == 1430610)
+        self.assertEqual((word.usually_kana, word.freq_rank), (False, 31663))
+        word = next(w for w in bd.build(src, {"1430610": {"usually_kana": "1", "jlpt": "5"}}).words if w.id == 1430610)
+        self.assertEqual((word.usually_kana, word.jlpt, word.freq_rank), (True, 5, 264))
+
     def test_override_of_a_missing_entry_fails(self):
         with self.assertRaises(SystemExit):
             bd.build(self.source(), {"9999999": {"jlpt": "5"}})
@@ -328,6 +366,33 @@ class AmericanSpellingTest(unittest.TestCase):
         self.assertEqual(sense_row, ('["color"]', "of a favorite"))
         self.assertIn('"honor"', meanings)
         self.assertEqual(spellings, [("colour", "color"), ("favourite", "favorite"), ("honour", "honor")])
+
+
+BUILT = Path(__file__).resolve().parents[2] / "app/src/main/assets/databases/dictionary.db"
+
+
+@unittest.skipUnless(BUILT.exists(), "dictionary not built")
+class BuiltDictionaryTest(unittest.TestCase):
+    """Checks the built dictionary where the JLPT lists link the wrong entry (#277)."""
+
+    def word(self, kana, jlpt):
+        con = sqlite3.connect(BUILT)
+        try:
+            return con.execute(
+                "SELECT id, kanji, usually_kana, freq_rank FROM word WHERE kana = ? AND jlpt = ?", (kana, jlpt)
+            ).fetchall()
+        finally:
+            con.close()
+
+    def test_n5_kana_words_are_the_common_entries(self):
+        for kana, id in [("コップ", 1050390), ("ボタン", 1123880), ("マッチ", 1128430), ("だんだん", 1597350), ("あれ", 1000580)]:
+            with self.subTest(kana):
+                self.assertEqual([row[0] for row in self.word(kana, 5)], [id])
+
+    def test_sugu_is_n5_in_kana_and_ranked_as_common(self):
+        [(id, kanji, usually_kana, rank)] = self.word("すぐ", 5)
+        self.assertEqual((id, kanji, usually_kana), (1430610, "直ぐ", 1))
+        self.assertLess(rank, 1000)
 
 
 if __name__ == "__main__":

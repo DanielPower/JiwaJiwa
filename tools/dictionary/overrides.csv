@@ -1,6 +1,7 @@
 # Hand corrections applied after automatic selection. A jlpt override also
 # puts a word the JLPT lists leave out on the study path.
-# field: kanji | kana | jlpt | usually_kana | exclude. An empty kanji value removes the kanji spelling.
+# field: kanji | kana | jlpt | usually_kana | exclude | link. An empty kanji value removes the kanji spelling.
+# link moves the JLPT rows linked to this entry onto the entry given.
 #
 # The JLPT list links these basic words to rarer JMdict entries with the same
 # spelling (interjections and the like). Each pair would otherwise show the
@@ -28,3 +29,19 @@ jmdict_seq,field,value
 1053280,jlpt,5
 1137720,jlpt,5
 2796520,jlpt,5
+# The JLPT lists link these kana-only words to a rarer entry with the same
+# spelling (#277): コップ to "cop", ボタン to "tree peony", マッチ to "match
+# (contest)", だんだん to "thank you", あれ, こと and もし to interjections,
+# しばしば to blinking. The build report lists any new ones.
+2847612,link,1000580
+2846389,link,1050390
+2546180,link,1597350
+1182880,link,1123880
+2784220,link,1128430
+2524270,link,1313580
+2607730,link,1012500
+2179090,link,1005580
+# The lists have only すぐに at N5 and すぐ at N1 as 直ぐ, which is rare in
+# kanji (#277).
+1430610,jlpt,5
+1430610,usually_kana,1

@@ -53,7 +53,7 @@ Over ramen after practice, Daichi explains the festival picks a winning band, an
 
 - 88 words; 3 new of 3 allowed.
 - Teaches ～たら (`tara`).
-- New: 一番 (いちばん, N5), もし (N1), 勝つ (かつ, N4).
+- New: 一番 (いちばん, N5), もし (N4), 勝つ (かつ, N4).
 
 ### 5. The name (`the-band/the-name`)
 
