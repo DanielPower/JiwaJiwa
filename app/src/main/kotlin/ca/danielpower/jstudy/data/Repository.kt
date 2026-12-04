@@ -375,6 +375,8 @@ data class ChapterEntry(
     val missingTopics: List<Pair<GrammarTopic, Pair<PathSeries, Chapter>?>> = emptyList(),
     /** The stories added it behind where you'd read to, and it hasn't been pointed out yet ([AddedChapters]). */
     val added: Boolean = false,
+    /** When [added] after the story's last chapter, which you'd read: how many chapters it gained ([AddedChapters.appended]). */
+    val continues: Int = 0,
 ) {
     val ready get() = gap.ready
     val read get() = story.readAt != null
@@ -1156,34 +1158,44 @@ class Repository private constructor(context: Context) {
         }.filter { !it.series.prologue || it.chapters.isNotEmpty() }
         val added = addedChapters(entries)
         if (added.isEmpty()) return entries
-        return entries.map { s -> s.copy(chapters = s.chapters.map { if (it.story.pathId in added) it.copy(added = true) else it }) }
+        return entries.map { s -> s.copy(chapters = s.chapters.map { c -> added[c.story.pathId]?.let { c.copy(added = true, continues = it) } ?: c }) }
     }
 
     /**
      * The chapters the stories added behind where you'd read to that haven't been pointed out yet
      * ([AddedChapters]), by path id, keeping the record ([CHAPTERS_LISTED]) up to date: it's written
-     * only when the stories gain a chapter, so it costs one stored value most of the time.
+     * only when the stories gain a chapter, so it costs one stored value most of the time. Each maps to
+     * [ChapterEntry.continues]: a story you'd finished that gained chapters has only its first open one.
      */
-    private fun addedChapters(path: List<SeriesEntry>): Set<String> {
+    private fun addedChapters(path: List<SeriesEntry>): Map<String, Int> {
         val chapters = path.filter { !it.series.prologue }.map { it.chapters }
         // A side story's chapter listed in another story (alexs-coffee/… in The Share House) is often skipped on purpose.
-        val behind = chapters.flatMap { c -> AddedChapters.behind(c) { it.read } }.filter { it.story.pathId.startsWith(it.series.id + "/") }
+        fun own(c: ChapterEntry) = c.story.pathId.startsWith(c.series.id + "/")
+        val behind = chapters.flatMap { c -> AddedChapters.behind(c) { it.read } }.filter(::own)
         val listed = store.getValue(CHAPTERS_LISTED)?.split(',')?.filter { it.isNotEmpty() }?.toSet()
+        val appended = chapters.map { c -> AddedChapters.appended(c.filter(::own), { it.story.pathId }, { it.read }, listed) }.filter { it.isNotEmpty() }
+        val opens = { c: ChapterEntry -> c.ready && !c.atLevel }
         val result = AddedChapters.of(
             chapters.flatten().map { it.story.pathId },
             behind.map { it.story.pathId }.toSet(),
-            behind.filter { it.ready && !it.atLevel }.map { it.story.pathId }.toSet(),
+            behind.filter(opens).map { it.story.pathId }.toSet(),
             listed,
+            appended.flatten().map { it.story.pathId }.toSet(),
         )
         if (result.listed != listed) store.setValues(mapOf(CHAPTERS_LISTED to result.listed.sorted().joinToString(",")))
-        return result.added
+        val continues = appended.mapNotNull { a -> a.firstOrNull(opens)?.let { it.story.pathId to a.size } }.toMap()
+        return result.added.filter { id -> appended.none { a -> a.any { it.story.pathId == id } } }.associateWith { 0 } + continues
     }
 
-    /** [chapters], added behind you, have been pointed out on Home or the Read tab, so they won't be again. */
+    /**
+     * [chapters], added behind you, have been pointed out on Home or the Read tab, so they won't be again;
+     * for a story that carries on, all its chapters, so the rest of the new ones aren't pointed out one by one.
+     */
     fun surfaceAdded(chapters: Collection<ChapterEntry>) {
         if (chapters.isEmpty()) return
         val listed = store.getValue(CHAPTERS_LISTED)?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty()
-        store.setValues(mapOf(CHAPTERS_LISTED to AddedChapters.surfaced(listed, chapters.map { it.story.pathId }).sorted().joinToString(",")))
+        val ids = chapters.flatMap { c -> if (c.continues > 0) c.series.chapters.map { it.story.id } else listOf(c.story.pathId) }
+        store.setValues(mapOf(CHAPTERS_LISTED to AddedChapters.surfaced(listed, ids).sorted().joinToString(",")))
     }
 
     /** Whether [story] is a kana warm-up. */

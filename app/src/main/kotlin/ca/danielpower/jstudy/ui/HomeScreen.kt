@@ -343,11 +343,13 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                 )
                 ReadKind.NEXT -> NextContent("Next", colors.primary, chapterName(e), seriesLine(e, c), open, reviewAlt(next.orReview), vm::startReview)
                 // Added behind where you'd read to (#374): new, not a step back.
+                // A story you'd finished that carries on: "New chapters · Sora's First Term continues".
                 ReadKind.ADDED -> NextContent(
-                    "New chapter",
+                    if (e.continues > 1) "New chapters" else "New chapter",
                     colors.primary,
                     chapterName(e),
-                    "Just added to ${e.series.title}" + if (c.teachesGrammar) ", with a grammar lesson" else "",
+                    (if (e.continues > 0) "${e.series.title} continues" else "Just added to ${e.series.title}") +
+                        if (c.teachesGrammar) ", with a grammar lesson" else "",
                     open,
                     reviewAlt(next.orReview),
                     vm::startReview,

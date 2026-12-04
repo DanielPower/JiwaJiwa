@@ -459,6 +459,7 @@ private fun PathRow(
                     Text(
                         // Chapters already at your level aren't counted as unread: say why they're passed instead.
                         when {
+                            next?.added == true && next.continues > 1 -> "${next.series.title} continues: ${next.continues} new chapters"
                             next?.added == true -> "Chapter ${next.chapter.number} was just added"
                             folded > 0 -> startReason(PathStart(0, folded))!!
                             waiting.isNotEmpty() -> {
