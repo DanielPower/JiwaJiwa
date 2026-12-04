@@ -461,6 +461,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (repo.needsSetup()) {
                 _screen.value = Screen.Setup(repo.levelCounts(), reminderMinute = null)
             } else {
+                repo.catchUpReadLevel(now())
                 showHome()
             }
         }

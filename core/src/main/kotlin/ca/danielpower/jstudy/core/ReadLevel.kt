@@ -43,6 +43,22 @@ object ReadLevel {
     fun knowsGrammar(readLevel: Int, points: List<String>): Boolean =
         readLevel in 1..5 && points.isNotEmpty() && points.all { (grammarPoint(it)?.level ?: 0) >= readLevel }
 
+    /** The words a fill at [readLevel] covers, of [levels] (each word's JLPT level). */
+    fun covered(readLevel: Int, levels: Map<Long, Int>): Set<Long> =
+        levels.filter { (_, jlpt) -> stabilityDays(readLevel, jlpt) != null }.keys
+
+    /**
+     * Words that joined the lists of [readLevel] and easier since the last fill covered [recorded], each
+     * with the stability it starts at, as the fill gives it (#318). A store from before fills were
+     * recorded passes null, and every word counts as new to it. Words in [started] (a card of any kind:
+     * learning, known, suspended, failed) keep what they have.
+     */
+    fun added(readLevel: Int, levels: Map<Long, Int>, recorded: Set<Long>?, started: Set<Long>): Map<Long, Int> =
+        levels.mapNotNull { (id, jlpt) ->
+            val days = stabilityDays(readLevel, jlpt) ?: return@mapNotNull null
+            if (recorded?.contains(id) == true || id in started) null else id to days
+        }.toMap()
+
     /** How many days the first reviews of [total] filled-in words spread over, at least [days]. */
     fun firstDueWithin(days: Int, total: Int): Int = maxOf(days, ceil(total.toDouble() / FIRST_REVIEWS_PER_DAY).toInt())
 }
