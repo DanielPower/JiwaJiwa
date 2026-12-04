@@ -10,6 +10,6 @@
     [["ユキ|「お腹、すいた？」", "\"Hungry?\""], ["アレックス|「すいた！」", "\"Starving!\""]],
     [["アレックス|「これ、うまい！」", "\"This is great!\""]],
     [["ケンタが来た。", "Kenta came back."], ["ケンタ|「ビール、買った！」", "\"Got the beer!\""]],
-    [["ミホさんは、あそこで待っている。", "Miho's waiting for us over there."], ["ユキ|「祭りは、いいね。」", "\"Festivals are the best.\""]]
+    [["ケンタ|「ミホさん、あそこで待ってるよ。」", "\"Miho's waiting for us over there.\""], ["ユキ|「祭りは、いいね。」", "\"Festivals are the best.\""]]
   ]
 }
