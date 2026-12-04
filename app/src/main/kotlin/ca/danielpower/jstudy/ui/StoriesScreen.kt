@@ -145,7 +145,9 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
         // The stories that come with the app, shown once a chapter is within reach.
         // Those already at your level are folded away after them.
         val atLevel = state.path.filter { it.atLevel }
-        val shown = state.path.filter { it.shown && !it.atLevel }
+        // Warm-ups you skipped come after the stories instead, with the ones you read (#224).
+        val aside = state.aside
+        val shown = state.path.filter { it.shown && !it.atLevel && it.series.id != aside?.series?.id }
         val pace = state.pace
         PathProgress(state.path)
         if (pace != null) PaceMeter(pace)
@@ -173,6 +175,15 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
             for (entry in shown) PathRow(entry, state.place, state.romaji) { vm.openPathStory(entry) }
             // After them, so the stories under "Ready to read" are the ones to read next.
             AtLevelStories(atLevel, state.romaji, vm)
+        }
+        if (aside != null) {
+            SectionLabel("Optional", Modifier.padding(top = 8.dp))
+            Text(
+                "Easy reads for the kana rows you're learning.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            PathRow(aside, state.place, state.romaji) { vm.openPathStory(aside) }
         }
         // The stories not open yet, folded away, each with why it's locked.
         val waiting = state.path.filter { !it.shown && it.chapters.isNotEmpty() }
