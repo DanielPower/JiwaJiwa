@@ -368,6 +368,50 @@ class AmericanSpellingTest(unittest.TestCase):
         self.assertEqual(spellings, [("colour", "color"), ("favourite", "favorite"), ("honour", "honor")])
 
 
+def word(id, kanji, kana, jlpt, rank, relevel=None):
+    return bd.Word(id, kanji, kana, False, jlpt, rank, [], [], relevel=relevel)
+
+
+class LevelCheckTest(unittest.TestCase):
+    def test_very_common_words_rated_n4_or_harder_are_listed(self):
+        donna = word(1009330, None, "どんな", 3, 167)
+        words = [
+            donna,
+            word(1, "思う", "おもう", 4, 31, relevel="N4 -> N5"),  # overridden
+            word(2, "雨", "あめ", 5, 100),  # N5 already
+            word(3, "嘘", "うそ", 4, 1804),  # not common enough
+            word(4, "事", "こと", 4, 16),
+        ]
+        self.assertEqual([w.id for w in bd.very_common_above_n5(words)], [4, 1009330])
+
+    def test_plain_form_of_an_n5_polite_word(self):
+        self.assertEqual(bd.plain_form("お母さん"), "母")
+        self.assertEqual(bd.plain_form("お茶"), "茶")
+        self.assertEqual(bd.plain_form("御飯"), "飯")
+        self.assertIsNone(bd.plain_form("母"))
+        self.assertIsNone(bd.plain_form("お"))
+
+    def test_plain_forms_rated_above_their_polite_form_are_listed(self):
+        okaasan = word(1002650, "お母さん", "おかあさん", 5, 400)
+        haha = word(1514990, "母", "はは", 0, 1008)
+        chichi = word(1497610, "父", "ちち", 5, 917, relevel="not listed -> N5")
+        otousan = word(1002590, "お父さん", "おとうさん", 5, 500)
+        rare = word(2, "母", "かか", 0, None)
+        pairs = bd.plain_above_polite([okaasan, otousan, chichi], [haha, rare])
+        self.assertEqual([(p.id, w.id) for p, w in pairs], [(1002650, 1514990)])
+
+    def test_verb_sense_adds_a_last_sense_for_the_suru_verb(self):
+        kinchou = entry(1241880, [kanji("緊張")], [kana("きんちょう")], [sense("tension", "nervousness")])
+        w = bd.apply_override(bd.select_other(kinchou, {}), kinchou, {"verb_sense": "to get nervous; to be tense"})
+        self.assertEqual([[g["text"] for g in s["gloss"]] for s in w.senses], [["tension", "nervousness"], ["to get nervous", "to be tense"]])
+        self.assertEqual(w.senses[1]["partOfSpeech"], ["vs", "vi"])
+
+    def test_a_kanji_override_leads_the_forms(self):
+        matsuri = entry(1604130, [kanji("祭"), kanji("祭り")], [kana("まつり")], [sense("festival")])
+        w = bd.apply_override(bd.select_other(matsuri, {("祭", "まつり"): 1}), matsuri, {"kanji": "祭り"})
+        self.assertEqual((w.kanji, w.forms[0]), ("祭り", ("祭り", False)))
+
+
 BUILT = Path(__file__).resolve().parents[2] / "app/src/main/assets/databases/dictionary.db"
 
 
@@ -408,6 +452,12 @@ class BuiltDictionaryTest(unittest.TestCase):
         [(id, kanji, usually_kana, rank)] = self.word("すぐ", 5)
         self.assertEqual((id, kanji, usually_kana), (1430610, "直ぐ", 1))
         self.assertLess(rank, 1000)
+
+    def test_core_beginner_words_are_n5(self):
+        # The lists rate だめ N4 and どんな N3, and have no 母, 父 or 顔 (#326).
+        for kana, id in [("だめ", 1409110), ("どんな", 1009330), ("はは", 1514990), ("ちち", 1497610), ("かお", 1217730)]:
+            with self.subTest(kana):
+                self.assertIn(id, [row[0] for row in self.word(kana, 5)])
 
 
 if __name__ == "__main__":

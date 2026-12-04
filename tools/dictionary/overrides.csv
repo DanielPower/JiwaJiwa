@@ -1,6 +1,7 @@
 # Hand corrections applied after automatic selection. A jlpt override also
 # puts a word the JLPT lists leave out on the study path.
-# field: kanji | kana | jlpt | usually_kana | exclude | link. An empty kanji value removes the kanji spelling.
+# field: kanji | kana | jlpt | usually_kana | exclude | link | verb_sense. An empty kanji value removes the kanji spelling.
+# verb_sense adds a last sense, its glosses separated by ;, for a する verb JMdict glosses only as a noun.
 # link moves the JLPT rows linked to this entry onto the entry given.
 #
 # The JLPT list links these basic words to rarer JMdict entries with the same
@@ -64,3 +65,203 @@ jmdict_seq,field,value
 1538960,jlpt,5
 1612780,jlpt,5
 2133750,jlpt,5
+# Core N5 words the JLPT lists rate higher or leave out (#326). Each is
+# taught in the N5 half of both standard courses: Genki I (lessons 0-12,
+# 3rd edition) and Minna no Nihongo I (lessons 1-25). Waller's lists have
+# no 顔, 父 or 母 at all, and どんな at N3. Particles (から, まで, ぐらい) and
+# suffixes (人 じん, 語) are left to the grammar.
+# 何か 顔 一緒に 早く 家 どんな 僕 彼女 世界 勿論
+# 彼 間 夢 全然 簡単 お願いします どうやって 生活 ううん 頃
+# そうですね もうすぐ 寂しい 父 髪 一人で もしもし 後で プレゼント 用事
+# 高校 良かったら 素敵 喉 眠い 船 男の人 季節 スーパー 社長
+# 女の人 乾杯 試合 試験 親切 アメリカ お土産 専門 ジュース 是非
+# どの位 週末 アルバイト カラオケ 野球 政治 中国 お帰りなさい ピアノ 林檎
+# サッカー ビデオ 背が高い 本屋 経済 お大事に イギリス 頭がいい 新幹線 テニス
+# コンサート スキー 美術館 会社員 ハンサム 韓国 コンピュータ オーストラリア 歌舞伎 床屋
+# ホームステイ
+1188270,jlpt,5
+1217730,jlpt,5
+1163420,jlpt,5
+1400150,jlpt,5
+1191740,jlpt,5
+1009330,jlpt,5
+1521400,jlpt,5
+1483150,jlpt,5
+1373860,jlpt,5
+1535780,jlpt,5
+1483070,jlpt,5
+1215230,jlpt,5
+1529410,jlpt,5
+1395620,jlpt,5
+1214330,jlpt,5
+1001720,jlpt,5
+1009010,jlpt,5
+1378860,jlpt,5
+2002400,jlpt,5
+1579080,jlpt,5
+2008670,jlpt,5
+2015610,jlpt,5
+1579720,jlpt,5
+1497610,jlpt,5
+1477950,jlpt,5
+1163700,jlpt,5
+1012550,jlpt,5
+1269350,jlpt,5
+1116840,jlpt,5
+1546300,jlpt,5
+1283500,jlpt,5
+1554530,jlpt,5
+1397350,jlpt,5
+1600280,jlpt,5
+1529330,jlpt,5
+1602800,jlpt,5
+1420020,jlpt,5
+1222840,jlpt,5
+1066710,jlpt,5
+1322920,jlpt,5
+1344980,jlpt,5
+1590950,jlpt,5
+1312420,jlpt,5
+1312350,jlpt,5
+1365250,jlpt,5
+1149830,jlpt,5
+1002500,jlpt,5
+1389880,jlpt,5
+1065950,jlpt,5
+1374530,jlpt,5
+1009250,jlpt,5
+1333520,jlpt,5
+1019420,jlpt,5
+1038660,jlpt,5
+1537300,jlpt,5
+1375970,jlpt,5
+1424270,jlpt,5
+1001740,jlpt,5
+1106400,jlpt,5
+1555480,jlpt,5
+1056700,jlpt,5
+1105360,jlpt,5
+1472660,jlpt,5
+1522240,jlpt,5
+1251320,jlpt,5
+1002390,jlpt,5
+1021160,jlpt,5
+2146840,jlpt,5
+1361590,jlpt,5
+1080000,jlpt,5
+1051970,jlpt,5
+1067770,jlpt,5
+1486460,jlpt,5
+1198560,jlpt,5
+1096560,jlpt,5
+1216170,jlpt,5
+1053350,jlpt,5
+1031680,jlpt,5
+1193420,jlpt,5
+1349410,jlpt,5
+1121880,jlpt,5
+# Words the stories use that one of those courses teaches in its N5 half
+# (a fresh N5 learner met each as new).
+# 空港 and ビル stay N4, as #188 decided.
+# 思う: Genki I L8
+# だから: Genki I L4
+# 今度: Genki I L9
+# 怖い: Genki I L5
+# 決める: Genki I L10
+# 始める: Genki I L8
+# 急ぐ: Genki I L6
+# 久しぶり: Genki I L11
+# 円: Genki I L2
+# 時 (じ): Genki I L1
+# かっこいい: Genki I L7
+# お願い (お願いする): Genki I L2
+# ありがとうございます: Genki I L0
+# おはようございます: Genki I L0
+# 母: Minna I L7
+# だめ: Minna I L9 (だめですか)
+# 私たち: Minna I L1
+# 名刺: Minna I L2
+# 何時 (なんじ): Minna I L4
+# 桜: Minna I L8
+# 字: Minna I L9
+# チケット: Minna I L9
+# ずっと: Minna I L12
+# 祭り: Minna I L12 (お祭り)
+# エアコン: Minna I L14
+# 熱: Minna I L17
+# 日 (ひ): Minna I L19
+# 無理: Minna I L19
+# 実は: Minna I L19
+# マンガ: Minna I L21
+# すごい: Minna I L21
+# 本当に: Minna I L21
+# スーツ: Minna I L22
+# 音: Minna I L23
+# もし: Minna I L25
+1589350,jlpt,5
+1007310,jlpt,5
+1289370,jlpt,5
+1593480,jlpt,5
+1254180,jlpt,5
+1307550,jlpt,5
+1228650,jlpt,5
+1227370,jlpt,5
+1175570,jlpt,5
+2020680,jlpt,5
+1577490,jlpt,5
+2036870,jlpt,5
+1541040,jlpt,5
+1002340,jlpt,5
+1514990,jlpt,5
+1409110,jlpt,5
+1311300,jlpt,5
+1531550,jlpt,5
+1188770,jlpt,5
+1593710,jlpt,5
+1315130,jlpt,5
+1077720,jlpt,5
+1006380,jlpt,5
+1604130,jlpt,5
+1027180,jlpt,5
+1467710,jlpt,5
+1463770,jlpt,5
+1530970,jlpt,5
+1320830,jlpt,5
+1526920,jlpt,5
+1374550,jlpt,5
+1611580,jlpt,5
+1066680,jlpt,5
+1576900,jlpt,5
+1012500,jlpt,5
+# Interjections and set phrases from #326 that a course teaches in its N5
+# half. いや (no), ごめん and お疲れ様, and the stories' 頑張る and お客さん, come
+# in the second halves (Genki II, Minna no Nihongo II), so N4. まさか, はあ,
+# あら, さて, しまった, いざ, おおい, バイバイ, サンキュー and ノー are in neither
+# course's N5 half and keep their listed level. 乾杯 is in the list above.
+# えっと: Minna I L4, L22 (えーと)
+# いらっしゃい: Minna I L7
+# おめでとう: Minna I L22
+# おめでとうございます: Minna I L22
+# ごめんなさい: Genki I L4
+# ごめん: Genki II L16 (N4)
+# いや (no): Genki II L23 (N4)
+# 頑張る: Genki II L13 (N4)
+# お客さん: Genki II L17 (N4)
+# お疲れ様: Minna II L39 (N4)
+1001150,jlpt,5
+1000920,jlpt,5
+1270700,jlpt,5
+1001540,jlpt,5
+1270680,jlpt,5
+1270670,jlpt,4
+2857380,jlpt,4
+1217700,jlpt,4
+1001760,jlpt,4
+1002570,jlpt,4
+# Waller writes まつり 祭, and the curated list gives 祭 and 祭り at the same
+# level, so the list's spelling won. Jiten ranks 祭り well ahead (4498 to 8895),
+# and the stories write 祭り, so a card shows the spelling read there (#337).
+1604130,kanji,祭り
+# JMdict glosses 緊張 as a noun only, though it's also 緊張する. New Housemate's
+# The day before pins this sense, so its card says what the verb means (#337).
+1241880,verb_sense,to get nervous; to be tense

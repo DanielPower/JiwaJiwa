@@ -46,7 +46,7 @@ Yuki plays Alex's unfinished song alone at night and remembers last autumn; Sora
 Miho brings the finished poster, which her editor Sato has seen; Sora has stayed up making the flyers with it, and Sato wants to come to the show.
 
 - 135 words; 3 new of 4 allowed.
-- New: 実は (じつは, N3), 大好き (だいすき, N5), 置く (おく, N5).
+- New: 実は (じつは, N5), 大好き (だいすき, N5), 置く (おく, N5).
 
 ### 4. The flyers (`yukis-song/the-flyers`)
 
@@ -84,7 +84,7 @@ Winter comes and the live house says hardly any tickets have sold, even after al
 Sora hears Yuki singing through the wall late every night, her voice getting rougher; she won't rest, and when Sora messages Alex, Alex asks him to look after her, for now.
 
 - 165 words; 4 new of 4 allowed.
-- New: 遅い (おそい, N5), 変 (へん, N4), 喉 (のど, N4), 休む (やすむ, N5).
+- New: 遅い (おそい, N5), 変 (へん, N4), 喉 (のど, N5), 休む (やすむ, N5).
 - New kana: げ.
 
 ### 9. The box (`yukis-song/the-box`)
@@ -100,7 +100,7 @@ Yuki wakes with a fever and almost no voice: everyone says she's practised too m
 
 - 173 words; 5 new of 5 allowed.
 - Teaches ～ほうがいい / ～すぎる (`hou-ga-ii`).
-- New: 熱 (ねつ, N4), 痛い (いたい, N5), 風邪 (かぜ, N5), 病院 (びょういん, N5), 薬 (くすり, N5).
+- New: 熱 (ねつ, N5), 痛い (いたい, N5), 風邪 (かぜ, N5), 病院 (びょういん, N5), 薬 (くすり, N5).
 - New kana: ぎ.
 
 ### 11. Three days (`yukis-song/three-days`)
@@ -130,7 +130,7 @@ The day of the show: Sora rushes off early, the band sound-checks at the little 
 The trains stop, Sora won't answer, the running order changes so Summer Snow goes on first, the mic dies halfway through 'Cherry Blossoms' and Yuki's voice cracks; then, just before the last song, the latecomers burst in.
 
 - 197 words; 5 new of 5 allowed.
-- New: 止まる (とまる, N5), 急ぐ (いそぐ, N4), 変わる (かわる, N4), 走る (はしる, N5), 間に合う (まにあう, N4).
+- New: 止まる (とまる, N5), 急ぐ (いそぐ, N5), 変わる (かわる, N4), 走る (はしる, N5), 間に合う (まにあう, N4).
 - New kana: ぐ.
 
 ### 15. Next Year (`yukis-song/next-year`)

@@ -28,7 +28,7 @@ Kenta's first day on the new game, with Tanaka-san, his strict and very polite s
 
 - 48 words; 3 new of 3 allowed.
 - Teaches ～ましょう / ～ませんか (`mashou`).
-- New: 机 (つくえ, N5), 始める (はじめる, N4), ありがとうございます (not JLPT).
+- New: 机 (つくえ, N5), 始める (はじめる, N5), ありがとうございます (N5).
 - New kana: ざ.
 
 ### 2. Lunch (`kentas-first-job/lunch`)
@@ -36,7 +36,7 @@ Kenta's first day on the new game, with Tanaka-san, his strict and very polite s
 Tanaka-san invites Kenta to lunch, and it turns out she plays games every night too.
 
 - 46 words; 3 new of 3 allowed.
-- New: お昼 (おひる, N3), 今度 (こんど, N4), 戻る (もどる, N4).
+- New: お昼 (おひる, N3), 今度 (こんど, N5), 戻る (もどる, N4).
 
 ### 3. 僕 and 俺 (`kentas-first-job/boku-and-ore`)
 
@@ -51,14 +51,14 @@ Kenta learns what he may use at the office, and the one thing on Tanaka-san's de
 
 - 51 words; 3 new of 3 allowed.
 - Teaches ～てもいい / ～てはいけない (`te-mo-ii`).
-- New: おはようございます (not JLPT), 使う (つかう, N5), 触る (さわる, N4).
+- New: おはようございます (N5), 使う (つかう, N5), 触る (さわる, N4).
 
 ### 5. Kenta's room (`kentas-first-job/kentas-room`)
 
 Kenta keeps slipping into office talk at home, and a night of games in his room turns up his work suit in the trash.
 
 - 57 words; 3 new of 3 allowed.
-- New: 入る (はいる, N5), だめ (N4), それ (N5).
+- New: 入る (はいる, N5), だめ (N5), それ (N5).
 - New kana: ちゃ.
 
 ### 6. The bug (`kentas-first-job/the-bug`)
@@ -82,21 +82,21 @@ The game comes out in summer, and Tanaka-san has rules: no photos, no telling fr
 Yuki and Sora want to hear about the new game, Kenta can't tell them, and he falls asleep on the floor.
 
 - 67 words; 3 new of 3 allowed.
-- New: どんな (N3), ご飯 (ごはん, N5), 起きる (おきる, N5).
+- New: どんな (N5), ご飯 (ごはん, N5), 起きる (おきる, N5).
 
 ### 9. The last night (`kentas-first-job/the-last-night`)
 
 The night before the game comes out, the flying bug is back; Kenta stays to fix it with Tanaka-san, and she smiles.
 
 - 66 words; 3 new of 3 allowed.
-- New: 終わる (おわる, N5), お疲れ様 (おつかれさま, not JLPT), 笑う (わらう, N4).
+- New: 終わる (おわる, N5), お疲れ様 (おつかれさま, N4), 笑う (わらう, N4).
 
 ### 10. The credits (`kentas-first-job/the-credits`)
 
 The game is out; the whole house plays it through the night, and at the end, there's Kenta's name.
 
 - 97 words; 3 new of 3 allowed.
-- New: 名前 (なまえ, N5), すごい (N4), 見せる (みせる, N5).
+- New: 名前 (なまえ, N5), すごい (N5), 見せる (みせる, N5).
 
 ## Known at the end
 

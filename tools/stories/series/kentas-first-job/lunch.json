@@ -1,7 +1,7 @@
 {
   "title": "Lunch",
   "plot": "Tanaka-san invites Kenta to lunch, and it turns out she plays games every night too.",
-  "senses": {"お昼": 2, "今度": 2},
+  "senses": {"お昼": 2, "今度": 2, "戻る": 2},
   "paragraphs": [
     [["お昼だ。", "Noon."], ["ケンタは、まだゲームをしている。", "Kenta's still playing the game."]],
     [["田中|「ケンタさん、お昼、一緒に行きませんか？」", "\"Kenta, would you like to go to lunch together?\""]],

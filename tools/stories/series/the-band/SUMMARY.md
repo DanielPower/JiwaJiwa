@@ -29,7 +29,7 @@ Early summer: after playing bass in a friend's band, Yuki meets Daichi, a loud d
 
 - 101 words; 3 new of 3 allowed.
 - Teaches ～える / ～られる (`potential`).
-- New: 弾く (ひく, N5), ドラム (not JLPT), 音 (おと, N4).
+- New: 弾く (ひく, N5), ドラム (not JLPT), 音 (おと, N5).
 - New kana: チ.
 
 ### 2. The guitarist (`the-band/the-guitarist`)
@@ -53,21 +53,21 @@ Over ramen after practice, Daichi explains the festival picks a winning band, an
 
 - 88 words; 3 new of 3 allowed.
 - Teaches ～たら (`tara`).
-- New: 一番 (いちばん, N5), もし (N4), 勝つ (かつ, N4).
+- New: 一番 (いちばん, N5), もし (N5), 勝つ (かつ, N4).
 
 ### 5. The name (`the-band/the-name`)
 
 The festival wants a band name: Daichi's ideas are all wrong, and quiet Rin comes up with 'Summer Snow'.
 
 - 100 words; 3 new of 3 allowed.
-- New: 違う (ちがう, N5), 決める (きめる, N4), 有名 (ゆうめい, N5).
+- New: 違う (ちがう, N5), 決める (きめる, N5), 有名 (ゆうめい, N5).
 
 ### 6. If I can go (`the-band/if-i-can-go`)
 
 At the share house, Sora is thrilled about the band, and Kenta promises to come to the festival 'if he can', which everyone knows means no.
 
 - 90 words; 3 new of 3 allowed.
-- New: 話す (はなす, N5), 全然 (ぜんぜん, N4), 絶対 (ぜったい, N3).
+- New: 話す (はなす, N5), 全然 (ぜんぜん, N5), 絶対 (ぜったい, N3).
 
 ### 7. The video (`the-band/the-video`)
 
@@ -105,14 +105,14 @@ July heat: practice every day, Daichi gets quieter, Yuki's voice gets stronger, 
 Alex calls from Canada and is thrilled about the band; afterwards Yuki looks at his unfinished song and decides it isn't ready.
 
 - 89 words; 2 new of 3 allowed.
-- New: ない (not JLPT), すごい (N4).
+- New: ない (not JLPT), すごい (N5).
 
 ### 12. Miho's notebook (`the-band/mihos-notebook`)
 
 Miho comes to watch practice, sketches the band as they play, and decides she wants to draw a manga about them.
 
 - 96 words; 3 new of 3 allowed.
-- New: 絵 (え, N5), 描く (えがく, N3), かっこいい (not JLPT).
+- New: 絵 (え, N5), 描く (えがく, N3), かっこいい (N5).
 
 ### 13. Rin's song (`the-band/rins-song`)
 
@@ -120,7 +120,7 @@ On a rainy day Rin looks angry and won't talk, until she plays the band a new so
 
 - 113 words; 3 new of 3 allowed.
 - Teaches ～みたい / ～そう (`mitai`).
-- New: 顔 (かお, not JLPT), 怖い (こわい, N4), 言葉 (ことば, N5).
+- New: 顔 (かお, N5), 怖い (こわい, N5), 言葉 (ことば, N5).
 
 ### 14. No words (`the-band/no-words`)
 
@@ -134,7 +134,7 @@ Yuki tries all night to write words for Rin's tune and nothing comes, until Sora
 The studio's air conditioner is out on the hottest day yet; Rin turns up with ice cream for everyone, and Yuki sings the first few lines of her words.
 
 - 101 words; 3 new of 3 allowed.
-- New: エアコン (not JLPT), 死ぬ (しぬ, N5), アイス (not JLPT).
+- New: エアコン (N5), 死ぬ (しぬ, N5), アイス (not JLPT).
 - New kana: エ.
 
 ### 16. The string (`the-band/the-string`)
@@ -157,7 +157,7 @@ Yuki falls asleep over her notebook still missing the last words; Kenta, on his 
 Over late-night ramen, loud Daichi tells Yuki quietly about the band he lost last year, and why he asked her that night at the live house.
 
 - 111 words; 3 new of 3 allowed.
-- New: 三つ (みっつ, N5), 前 (まえ, N5), ずっと (N3).
+- New: 三つ (みっつ, N5), 前 (まえ, N5), ずっと (N5).
 - New kana: ず.
 
 ### 19. Try it (`the-band/try-it`)
@@ -188,7 +188,7 @@ Festival day: the other bands have long set lists and Summer Snow has only three
 
 - 129 words; 3 new of 3 allowed.
 - Teaches だけ / しか (`dake`).
-- New: 私たち (わたしたち, not JLPT), ほか (N5), 俺たち (おれたち, not JLPT).
+- New: 私たち (わたしたち, N5), ほか (N5), 俺たち (おれたち, not JLPT).
 
 ### 23. The festival (`the-band/the-festival`)
 
