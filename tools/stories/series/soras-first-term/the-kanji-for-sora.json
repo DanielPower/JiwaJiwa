@@ -5,7 +5,7 @@
     [["今日も、英語の授業だった。", "English class again today."]],
     [["山本先生の英語は、ゆっくりだ。", "Yamamoto-sensei speaks English slowly."], ["でも、僕は、あまりわからない。", "But I still don't understand much."]],
     [["メイと一緒に、お茶を飲んだ。", "Mei and I had tea together."]],
-    [["メイ|「ソラさん、英語、やりますか？」", "\"Sora, shall we do some English?\""], ["ソラ|「…はい。お願いします。」", "\"…Yes. Please.\""]],
+    [["メイ|「ソラさん、今日も、英語、やりますか？」", "\"Sora, shall we do some English again today?\""], ["ソラ|「…はい。お願いします。」", "\"…Yes. Please.\""]],
     [["メイの英語は、本当にわかる。", "Mei's English, I can actually understand."]],
     [["メイ|「でも、私は、漢字があまりわかりません。」", "\"But I don't know many kanji.\""]],
     [["メイ|「『ソラ』の漢字は、何ですか？」", "\"What's the kanji for 'Sora'?\""]],
@@ -14,7 +14,7 @@
     [["僕は、外の空を見た。", "I looked at the sky outside."]],
     [["メイ|「あ！空！」", "\"Oh! The sky!\""], ["メイ|「きれいな意味ですね。」", "\"What a pretty meaning.\""]],
     [["ソラ|「メイさんの漢字は？」", "\"What about your kanji, Mei?\""]],
-    [["メイ|「私は、タイの人ですから、漢字はありません。」", "\"I'm from Thailand, so I don't have any kanji.\""]],
+    [["メイ|「私は、タイの人ですから、漢字はありません。」", "\"I'm from Thailand, so my name has no kanji.\""]],
     [["メイ|「漢字は、本当におもしろいですね。」", "\"Kanji are really interesting.\""]],
     [["英語は、あまりおもしろくない。", "English isn't all that interesting to me."], ["でも、今日は、いい日だった。", "But today was a good day."]]
   ]

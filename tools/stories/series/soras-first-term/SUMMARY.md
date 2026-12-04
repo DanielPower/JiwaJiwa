@@ -49,7 +49,7 @@ Lunch in the busy cafeteria: Mei orders curry, and Takumi from English class sit
 
 Over tea, Mei helps Sora with English and asks about kanji; she likes what his name means.
 
-- 52 words; 3 new of 3 allowed.
+- 53 words; 3 new of 3 allowed.
 - New: あまり (N5), 漢字 (かんじ, N5), 意味 (いみ, N5).
 
 ## Known at the end
