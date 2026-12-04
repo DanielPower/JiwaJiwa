@@ -53,10 +53,11 @@ internal object Tokens {
         // 方 after あの, この, その or どの is a person (あの方), not ～のほう.
         t.surface == "方" && prev?.pos == "連体詞" && prev.base in setOf("あの", "この", "その", "どの") ->
             t.copy(pos2 = "一般", pos3 = "*", reading = "かた")
-        // いい standing alone (すごい！いい！) is "good", not the stem of 言う, and so is いい before です (はい！いいですよ！):
-        // a verb's stem never takes です.
+        // いい standing alone (すごい！いい！) is "good", not the stem of 言う, and so is いい before です (はい！いいですよ！)
+        // or じゃん and じゃない (いいじゃん！): a verb's stem never takes either.
         t.surface == "いい" && t.base == "いう" &&
-            (((prev == null || prev.pos == "記号") && (next == null || next.pos == "記号" || next.pos2 == "終助詞")) || next?.base == "です") ->
+            (((prev == null || prev.pos == "記号") && (next == null || next.pos == "記号" || next.pos2 == "終助詞")) ||
+                next?.base == "です" || next?.surface?.startsWith("じゃ") == true) ->
             Morpheme("いい", "形容詞", "自立", "*", "基本形", "形容詞・イイ", "いい", "いい")
         // よし standing alone (よし、行こう！) is "all right!", not old-fashioned よい.
         t.surface == "よし" && t.pos == "形容詞" && (prev == null || prev.pos == "記号") && (next == null || next.pos == "記号") ->
@@ -107,6 +108,14 @@ internal object Tokens {
             t.pos == "動詞" && t.form == "連用タ接続" && next?.surface == "じゃ" && next.pos == "助詞" &&
                 after?.surface == "う" && (after.pos == "感動詞" || after.pos == "助動詞") ->
                 listOf(t, Morpheme("じゃう", "動詞", "非自立", "*", "基本形", "五段・ワ行促音便", "じゃう", "じゃう")) to 3
+            // じゃありません after anything but a verb's ～て (ゲームだけじゃありません, いいじゃありませんか) is じゃ, the
+            // では of the negative of だ, and ある, as じゃない reads: not the じゃ of 飲んじゃ (飲んでは).
+            t.surface == "じゃ" && t.pos2 == "接続助詞" && tokens.getOrNull(i - 1)?.form != "連用タ接続" &&
+                next?.base == "ある" && next.pos == "動詞" ->
+                listOf(
+                    t.copy(pos2 = "副助詞"),
+                    next.copy(pos = "助動詞", pos2 = "*", type = "五段・ラ行アル"),
+                ) to 2
             // 来られる is 来る's "can come" (or passive), not a form of 来る read きたる, "coming".
             t.surface == "来ら" && t.base == "来る" && next?.pos == "動詞" && next.pos2 == "接尾" && next.base == "れる" ->
                 listOf(

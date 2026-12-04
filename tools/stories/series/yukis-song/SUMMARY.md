@@ -60,7 +60,7 @@ Sora hands out flyers on the streets of Shimokitazawa: most people walk past, on
 
 Kenta is too shy to hand out flyers at work until Tanaka-san asks about them; she knows the live house, used to play drums, and hands them out for him at lunch.
 
-- 170 words; 4 new of 5 allowed.
+- 169 words; 4 new of 5 allowed.
 - New: ええ (N5), 音楽 (おんがく, N5), どうぞ (N5), 近い (ちかい, N5).
 - New kana: ぞ.
 
