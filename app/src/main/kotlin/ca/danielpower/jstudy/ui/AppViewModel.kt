@@ -1137,8 +1137,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         )
     }
 
-    /** Open chapters you haven't read with nothing new to learn, story order. */
-    private fun nothingNew(path: List<SeriesEntry>) = path.flatMap { it.chapters }.filter { it.nothingNew && !it.read }
+    /** Each story's next chapter when it has nothing new to learn ([SeriesEntry.nothingNewNext]), story order. */
+    private fun nothingNew(path: List<SeriesEntry>) = path.mapNotNull { it.nothingNewNext }
 
     /** A story from the path: one chapter opens straight away, more show their chapters. */
     fun openPathStory(entry: SeriesEntry) {

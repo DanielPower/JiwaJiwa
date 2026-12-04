@@ -428,7 +428,8 @@ private fun PathRow(
                 }
                 Text(
                     when {
-                        done -> "Read"
+                        // Rereading is how furigana fade, so a finished story still invites it.
+                        done -> "Read again"
                         next == null -> "More opens up as you learn"
                         // What's new in it, as a one-chapter story says, so stories can be compared (#295).
                         !single -> "Ch. ${next.chapter.number} · ${newLabel(next)}"
