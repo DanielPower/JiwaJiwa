@@ -99,9 +99,10 @@ object KanaCourse {
         "ん" to "Said \"n\", or \"m\" before b, m and p.",
         "は" to "Said \"wa\" when it marks the topic: わたしは.",
         "へ" to "Said \"e\" when it means \"to\": にほんへ.",
+        // The marks' examples are practice words with only kana the stories bring in first (#285).
         "っ" to "A small つ doubles the next sound: きって is kitte.",
-        "ッ" to "A small ツ doubles the next sound: ベッド is beddo.",
-        "ー" to "Makes the vowel before it long: コーヒー is koohii.",
+        "ッ" to "A small ツ doubles the next sound: アレックス is arekkusu.",
+        "ー" to "Makes the vowel before it long: レース is reesu.",
         "ヲ" to "Said \"o\". Hardly ever seen.",
         "ヂ" to "Sounds like ジ. Very rare.",
         "ヅ" to "Sounds like ズ. Very rare.",
