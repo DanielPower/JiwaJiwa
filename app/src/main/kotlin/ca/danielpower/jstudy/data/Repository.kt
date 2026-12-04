@@ -1287,8 +1287,9 @@ class Repository private constructor(context: Context) {
 
     /**
      * Finishing a path story: each word due for review that you read without
-     * looking it up counts as a lighter review than a Right answer ([Reviewer.read]).
-     * One the reading level filled in that isn't due unlocks its English-to-Japanese card ([Reviewer.meet]).
+     * looking it up counts as a lighter review than a Right answer ([Reviewer.read]),
+     * as does one the reading level filled in before its first review ([Reviewer.readCounts]).
+     * Any other filled word unlocks its English-to-Japanese card ([Reviewer.meet]).
      */
     fun readWords(story: SavedStory, lookedUp: Set<Long>, now: Long) {
         val reviewer = Reviewer(Fsrs(), clock())

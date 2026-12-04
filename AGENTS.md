@@ -538,8 +538,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   Finishing starts every word
   in it you haven't started as a card (`Repository.startStoryWords`).
 - At the end of a chapter, each word you read without tapping counts as a
-  small part of a Right answer (`Reviewer.read`) if it's due for review, or
-  still in learning and last seen on an earlier day (`Reviewer.readCounts`).
+  small part of a Right answer (`Reviewer.read`) if it's due for review,
+  still in learning and last seen on an earlier day, or filled in by the
+  reading level on an earlier day and not reviewed yet (`Reviewer.readCounts`,
+  #347). A read before the card is due never brings its review forward.
   It gets 6% (`Reviewer.READ_SHARE`) of the stability gain FSRS gives Good
   and keeps its difficulty, since context helps; a learning word moves to
   review, from stability 1 if it has none. Ten reads, counting the one that
