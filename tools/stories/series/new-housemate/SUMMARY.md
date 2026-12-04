@@ -57,7 +57,7 @@ Yuki shows Sora around Shimokitazawa, and he says えーと a lot.
 
 Ramen night with Yuki and Kenta; the manager remembers Alex and welcomes Sora.
 
-- 44 words; 3 new of 3 allowed.
+- 50 words; 3 new of 3 allowed.
 - New: こんばんは (N5), いつも (N5), みんな (N5).
 - New kana: ば.
 
@@ -65,7 +65,7 @@ Ramen night with Yuki and Kenta; the manager remembers Alex and welcomes Sora.
 
 Sora finds the manga shop, meets Miho, and his bag ends up huge again.
 
-- 43 words; 3 new of 3 allowed.
+- 47 words; 3 new of 3 allowed.
 - New: 誰 (だれ, N5), 読む (よむ, N5), そう (N4).
 
 ### 7. Through the wall (`new-housemate/through-the-wall`)
@@ -88,8 +88,8 @@ Sora asks about the singing; Yuki only plays bass in other people's bands.
 
 Kenta gets home late and worn out from the game company; tomorrow he starts on a new game.
 
-- 47 words; 2 new of 3 allowed.
-- New: 明日 (あした, N5), 疲れる (つかれる, N5).
+- 52 words; 3 new of 3 allowed.
+- New: 明日 (あした, N5), 疲れる (つかれる, N5), こんな (N5).
 
 ### 10. First day (`new-housemate/first-day`)
 
@@ -111,7 +111,7 @@ Trash day: Yuki tells Sora to drop the polite talk, and Kenta slips into it.
 
 Yuki shows Sora her notebook of songs, written since Alex left, and sings him one.
 
-- 53 words; 3 new of 3 allowed.
+- 56 words; 3 new of 3 allowed.
 - New: ノート (N5), たくさん (N5), 作る (つくる, N5).
 - New kana: ノ.
 
@@ -212,13 +212,13 @@ Yuki starts again and sings her snow song, the crowd goes quiet to listen, and A
 
 The morning after: coffee, a new photo for Sora's wall, and Yuki's plans for her own band and an unfinished song.
 
-- 108 words; 1 new of 3 allowed.
-- New: 持つ (もつ, N5).
+- 116 words; 3 new of 3 allowed.
+- New: そんな (N4), そこ (N5), 持つ (もつ, N5).
 
 ## Known at the end
 
 Read in order after the stories it follows, a reader knows these by the end of the last chapter.
 
-Grammar: だ / です (`da`), ～た (`ta`), が (`ga`), は (`wa`), ～ない (`nai`), よ / ね / な / でしょ (`yo-ne`), の (`no`), ～たい (`tai`), を (`wo`), も (`mo`), です / ます / か (`masu`), から / まで (`kara-made`), と (`to`), ～て / ～てください (`te-kudasai`), に (`ni`), ～てる / ～ている (`te-iru`), で (`de`), から (`kara-because`), ～んだ / ～の？ (`n-desu`), あのー / えーと (`filler`), ～じゃない / じゃん (`janai`), ～けど / ～が (`keredo`), ～よう / ～おう (`volitional`), ～と思う / ～と (`to-omou`), ～って / ～という (`tte`), かな / かも (`kana`), 一つ / 一人 / 一回 (`counters`).
+Grammar: だ / です (`da`), ～た (`ta`), が (`ga`), は (`wa`), ～ない (`nai`), よ / ね / な / でしょ (`yo-ne`), の (`no`), ～たい (`tai`), を (`wo`), も (`mo`), です / ます / か (`masu`), から / まで (`kara-made`), と (`to`), ～て / ～てください (`te-kudasai`), に (`ni`), ～てる / ～ている (`te-iru`), で (`de`), これ / それ / あれ / どれ (`kosoado`), から (`kara-because`), ～んだ / ～の？ (`n-desu`), あのー / えーと (`filler`), ～じゃない / じゃん (`janai`), ～けど / ～が (`keredo`), ～よう / ～おう (`volitional`), ～と思う / ～と (`to-omou`), ～って / ～という (`tte`), かな / かも (`kana`), 一つ / 一人 / 一回 (`counters`).
 
-183 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 外 山 きれい ビル 高い あ ここ どこ わかる コンビニ いらっしゃいませ いい うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う 出す まだ これ 卵 ビール 熱い ゆっくり ラーメン屋 店長 バイト やる 朝 おはよう 眠い ゲーム 好き 今夜 コーヒー 飲む ありがとう 今日 ゴミ 日 はい おいしい お願いする すみません ちょっと 待つ 負ける もう 一回 休み マンガ 店 じゃあ おもしろい うるさい ベース ごめん 洗濯 雨 降る ライブ 行く 楽しみ 春 公園 桜 写真 撮る 友達 電話 母 元気 夏 暑い 水 祭り 花火 見る 夜 空 一緒 会社 仕事 頑張る 秋 寒い 帰る 新しい 曲 歌う 冬 雪 来年 最後 寂しい 本当に いる 荷物 大学 この 今 僕 スーツ 俺 する 何 ある また こんばんは いつも みんな 誰 読む そう 歌 声 知る 聞く 私 バンド 明日 疲れる 一人 どう 大丈夫 敬語 ほら 同じ ノート たくさん 作る オープン マイク 言う ライブハウス こっち ギター 楽しい 次 無理 最高 思う たぶん できる 忙しい 去年 毎日 練習 考える 名前 書く 字 なんで 怒る バカ 久しぶり 動画 送る 出る 忘れる 緊張する 手 ステージ 笑う 終わる 静か 持つ
+189 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 外 山 きれい ビル 高い あ ここ どこ わかる コンビニ いらっしゃいませ いい うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う 出す まだ これ 卵 ビール 熱い ゆっくり ラーメン屋 店長 バイト やる 朝 おはよう 眠い ゲーム 好き 今夜 コーヒー 飲む ありがとう 今日 ゴミ 日 はい おいしい お願いする すみません ちょっと 待つ 負ける もう 一回 休み マンガ 店 じゃあ おもしろい うるさい ベース ごめん 洗濯 雨 降る ライブ 行く 楽しみ 春 公園 桜 写真 撮る 友達 電話 母 元気 夏 暑い 水 祭り 花火 見る あれ あそこ どれ 夜 空 一緒 会社 仕事 頑張る 秋 寒い 帰る 新しい 曲 歌う 冬 雪 来年 最後 寂しい 本当に いる 荷物 大学 この 今 僕 スーツ 俺 する 何 ある また こんばんは いつも みんな 誰 読む そう 歌 声 知る 聞く 私 バンド 明日 疲れる こんな 一人 どう 大丈夫 敬語 ほら 同じ ノート たくさん 作る オープン マイク 言う ライブハウス こっち ギター 楽しい 次 無理 最高 思う たぶん できる 忙しい 去年 毎日 練習 考える 名前 書く 字 なんで 怒る バカ 久しぶり 動画 送る 出る 忘れる 緊張する 手 ステージ 笑う 終わる 静か そんな そこ 持つ
