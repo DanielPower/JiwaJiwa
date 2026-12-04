@@ -1,0 +1,20 @@
+{
+  "title": "The library",
+  "plot": "There's an English test tomorrow, so Sora, Mei and Takumi study in the library until night.",
+  "paragraphs": [
+    [["山本|「明日は、英語のテストです。」", "\"Tomorrow is the English test.\""]],
+    [["タクミ|「テスト！？どうして明日！？」", "\"A test?! Why tomorrow?!\""]],
+    [["僕は、英語の勉強を、あまりしていない。", "I haven't really been studying English."]],
+    [["メイ|「ソラさん、図書館で、勉強しますか？」", "\"Sora, shall we study at the library?\""], ["ソラ|「はい！」", "\"Yes!\""]],
+    [["図書館は、左のビルだ。", "The library is the building on the left."], ["今日は、地図を見なかった。", "Today I didn't look at the map."]],
+    [["図書館は、本当に大きい。", "The library is really big."], ["人も多いけど、みんな勉強している。", "There are lots of people, but they're all studying."]],
+    [["みんなで、勉強した。", "We all studied together."], ["メイは漢字、僕とタクミは英語だ。", "Mei did kanji, and Takumi and I did English."]],
+    [["メイ|「ソラさん、この漢字は、どう読みますか？」", "\"Sora, how do you read this kanji?\""]],
+    [["ソラ|「『図書館』です。ここです。」", "\"It says library. This place.\""], ["メイ|「あ！ここ！」", "\"Oh! Here!\""]],
+    [["ソラ|「メイさん、質問があります。」", "\"Mei, I have a question.\""], ["ソラ|「この英語の意味は？」", "\"What does this English mean?\""], ["メイ|「えーと…」", "\"Um…\""]],
+    [["タクミは、もう眠い。", "Takumi is already sleepy."], ["タクミ|「英語の宿題も、まだ…。」", "\"And I haven't even done the English homework…\""]],
+    [["夜まで、勉強した。", "We studied until night."]],
+    [["タクミ|「明日、大丈夫？」", "\"Will we be OK tomorrow?\""]],
+    [["メイ|「私は、大丈夫じゃありません。」", "\"I won't be.\""], ["ソラ|「僕も…。」", "\"Me neither…\""]]
+  ]
+}
