@@ -88,6 +88,18 @@ class KanaDrillTest {
     }
 
     @Test
+    fun `the word pane says a changed form's sounds after its dictionary form's`() {
+        val unclear = setOf("き", "く")
+        assertEquals("ku · ru → ki · ta", Romaji.pane("きた", unclear, from = "くる"))
+        // Either form's kana is enough to show both.
+        assertEquals("ku · ru → ki · ta", Romaji.pane("きた", setOf("く"), from = "くる"))
+        assertEquals("tsu · i · ni", Romaji.pane("ついに", setOf("つ"), from = null))
+        // A form read like its dictionary form says its sounds once.
+        assertEquals("ki · ta", Romaji.pane("きた", unclear, from = "きた"))
+        assertNull(Romaji.pane("きた", setOf("あ"), from = "くる"))
+    }
+
+    @Test
     fun `the particle は is said wa wherever it is in a word, and only there`() {
         val ha = setOf("は")
         assertEquals(
