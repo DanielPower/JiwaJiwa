@@ -82,7 +82,7 @@ Hana, Sora and Yuki cycle up into the hills to the river while Kenta naps with M
 
 After a bath, everyone goes out to see the stars over the sea; the summer night is cold, so Kenta wears Dad's clothes, and back inside Grandma has the futons out.
 
-- 200 words; 6 new of 6 allowed.
+- 202 words; 6 new of 6 allowed.
 - New: お風呂 (おふろ, N5), 星 (ほし, N4), 服 (ふく, N5), 着る (きる, N5), 脱ぐ (ぬぐ, N5), 布団 (ふとん, N4).
 
 ## Known at the end
