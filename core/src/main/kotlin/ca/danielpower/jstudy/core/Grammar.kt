@@ -511,7 +511,7 @@ internal object Grammar {
         )
         point(
             "ta", "～た", 5, "did (plain past)",
-            "The plain past, as friends say it: 食べる, 食べた. Other verbs change their last sound first (買った, 飲んだ, すいた), and 来る and する have their own: 来た, した.",
+            "The plain past, as friends say it: 食べる, 食べた. Other verbs change their last sound first (買った, 飲んだ, すいた), and 来る and する have their own: 来た, した. An i-adjective swaps its い for ～かった: うまい, うまかった, was tasty; いい becomes よかった.",
             "もう食べた。", "I already ate.",
             // Not たら, which is its own point.
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・タ" && it.form != "仮定形" }),
