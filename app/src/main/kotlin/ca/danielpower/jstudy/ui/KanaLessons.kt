@@ -139,7 +139,7 @@ private fun SmallTsu(vm: AppViewModel) {
 @Composable
 private fun Katakana(vm: AppViewModel, preview: Boolean) {
     Title("Katakana")
-    Para("Katakana spells the same sounds as hiragana, in sharper shapes. You’ll see it in words from other languages, like コーヒー, “coffee”, and in foreign names, like アレックス.")
+    Para("Katakana spells the same sounds as hiragana, in sharper shapes. You’ll see it in words from other languages, like コーヒー, “coffee” (ー makes the sound long), and in foreign names, like アレックス.")
     // Before a chapter, the marks may not have come up yet: the stories show each when it does.
     if (!preview) Para("Everything else carries over: ゛ and ゜, small ャ ュ ョ and small ッ work just as they do in hiragana.", top = 8.dp)
     Heading("Some look like their hiragana")

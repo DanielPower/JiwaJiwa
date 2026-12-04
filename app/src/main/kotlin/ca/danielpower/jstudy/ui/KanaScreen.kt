@@ -42,7 +42,10 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.Placeholder
@@ -234,7 +237,7 @@ internal fun MarkedText(text: String, style: TextStyle, color: Color, modifier: 
         }
     }
     val ink = MaterialTheme.colorScheme.onSurface
-    val box = Placeholder(0.6.em, 1.em, PlaceholderVerticalAlign.TextCenter)
+    val box = Placeholder(1.em, 1.em, PlaceholderVerticalAlign.TextCenter)
     val content = mapOf(
         DAKUTEN to InlineTextContent(box) { MarkGlyph(ink, round = false) },
         HANDAKUTEN to InlineTextContent(box) { MarkGlyph(ink, round = true) },
@@ -245,18 +248,29 @@ internal fun MarkedText(text: String, style: TextStyle, color: Color, modifier: 
 private const val DAKUTEN = "dakuten"
 private const val HANDAKUTEN = "handakuten"
 
-/** ゛ as two short slanting strokes, or ゜ as a small ring, filling the top of a kana-sized box. */
+/**
+ * ゛ (two strokes) or ゜ (a ring) at the top right of a faint kana-sized box, where
+ * they sit on a kana, so they don't read as a quote mark beside the text (#360).
+ */
 @Composable
 private fun MarkGlyph(ink: Color, round: Boolean) {
+    val faint = MaterialTheme.colorScheme.outlineVariant
     Canvas(Modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
-        val stroke = h * 0.08f
+        val stroke = h * 0.11f
+        drawRoundRect(
+            faint,
+            topLeft = Offset(w * 0.08f, h * 0.2f),
+            size = Size(w * 0.62f, h * 0.7f),
+            cornerRadius = CornerRadius(h * 0.06f),
+            style = Stroke(h * 0.05f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(h * 0.1f, h * 0.07f))),
+        )
         if (round) {
-            drawCircle(ink, radius = w * 0.26f, center = Offset(w * 0.5f, h * 0.32f), style = Stroke(stroke))
+            drawCircle(ink, radius = w * 0.11f, center = Offset(w * 0.8f, h * 0.2f), style = Stroke(stroke * 0.8f))
         } else {
-            for (x in listOf(0.18f, 0.6f)) {
-                drawLine(ink, Offset(w * x, h * 0.05f), Offset(w * (x + 0.18f), h * 0.45f), stroke, StrokeCap.Round)
+            for (x in listOf(0.66f, 0.84f)) {
+                drawLine(ink, Offset(w * x, h * 0.04f), Offset(w * (x + 0.08f), h * 0.32f), stroke, StrokeCap.Round)
             }
         }
     }

@@ -370,6 +370,15 @@ class KanaDrillTest {
     private fun none() = KanaState(KanaKnown.NONE, emptyMap())
 
     @Test
+    fun `no two kana of a set share a hand-picked example`() {
+        // エア under both ア and エ reads as one example twice: a kana with no word of its own shows just its sound.
+        for (set in KanaCourse.sets) {
+            val words = set.kana.mapNotNull { KanaCourse.examples[it]?.first }
+            assertEquals(words.distinct(), words, set.kana.toString())
+        }
+    }
+
+    @Test
     fun `every hand-picked example is readable by its set, with the sets before it practised`() {
         var practised = mapOf<String, KanaProgress>()
         val unused = KanaCourse.examples.keys.toMutableSet()
