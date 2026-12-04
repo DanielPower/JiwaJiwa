@@ -39,6 +39,8 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | お母さん (Aoi's mother) | 陽子 Yoko | Fish official | `d0c0671126c449a786160aeeae2ad737` | Fish Official |
 | 山田 | 浩明 Hiroaki | Fish official | `ad06a7fd39004c3486732e9a7ac43bdf` | Fish Official |
 | エミ | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
+| ハル (narrates Haru's first apartment) | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
+| 大家さん (Haru's landlady) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -56,7 +58,15 @@ Why the community voices stay:
 エミ shares メイ's voice: Fish has no official girl's voice, 七海 Nanami is
 the softest and youngest of its women, and the two are in unrelated stories.
 
-The bakery on the hill sets its own `narrator`: アオイ tells it, so her
-voice reads the narration as well as her lines. The kana clips in
+Haru's first apartment shares voices with stories it doesn't follow, since
+every official Japanese woman's voice is cast already. ハル is 七海 Nanami,
+the one official voice described as in her early twenties, like Haru (メイ
+and エミ, who share it, have a handful of lines each). 大家さん, in her
+seventies, shares おばあさん's voice for the reason above: Fish has no
+official elderly woman, and reusing it adds nothing to the DAN-50 list.
+
+The bakery on the hill and Haru's first apartment each set their own
+`narrator`: アオイ and ハル tell them, so each one's voice reads the
+narration as well as her lines. The kana clips in
 `app/src/main/assets/audio` are in the usual narrator's voice, so they come under
 DAN-50 too.
