@@ -26,7 +26,7 @@ Everyone met by the end, in the chapter that introduces them.
 
 ### 1. Drums next door (`drums-next-door/drums-next-door`)
 
-Sora hears drums from Kenta's room late at night and finds him playing a drum game, practising in case the band needs a drummer; Yuki comes home and beats them both.
+Sora hears drums from Kenta's room late at night and finds him playing a drum game, practicing in case the band needs a drummer; Yuki comes home and beats them both.
 
 - 126 words; 0 new of 3 allowed.
 

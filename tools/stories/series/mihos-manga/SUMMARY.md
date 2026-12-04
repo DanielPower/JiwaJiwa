@@ -108,9 +108,9 @@ Summer turns to autumn and Miho waits for the results without drawing, until Ken
 - 174 words; 5 new of 5 allowed.
 - New: 思い出す (おもいだす, N4), 結果 (けっか, N3), スマホ (not JLPT), 本 (ほん, N5), 編集者 (へんしゅうしゃ, not JLPT).
 
-### 12. Honourable mention (`mihos-manga/honourable-mention`)
+### 12. Honorable mention (`mihos-manga/honourable-mention`)
 
-Back at the publisher with Yuki, Miho learns her manga got an honourable mention; Sato liked its story best, cried at the last page, and gives Miho her card.
+Back at the publisher with Yuki, Miho learns her manga got an honorable mention; Sato liked its story best, cried at the last page, and gives Miho her card.
 
 - 176 words; 5 new of 5 allowed.
 - New: いいえ (N5), 佳作 (かさく, not JLPT), おめでとうございます (N5), とても (N5), 名刺 (めいし, N5).

@@ -26,7 +26,7 @@ Everyone met by the end, in the chapter that introduces them.
 
 ### 1. Too hot (`mountain-day/too-hot`)
 
-The studio is too hot to practise in, so Daichi says they should take a day off and go to the mountains; Rin agrees at once, Sora invites himself, and they meet at the station in the morning.
+The studio is too hot to practice in, so Daichi says they should take a day off and go to the mountains; Rin agrees at once, Sora invites himself, and they meet at the station in the morning.
 
 - 97 words; 0 new of 3 allowed.
 

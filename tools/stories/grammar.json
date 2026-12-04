@@ -547,18 +547,18 @@
   },
   {
     "id": "nakereba", "title": "～なきゃ / ～なくてもいい", "title_en": "Have to, don't have to", "points": ["nakereba", "nakute-mo-ii"],
-    "summary": "～なきゃいけない or ～なくちゃ on a verb's ～ない stem says you have to: 練習しなくちゃ, I have to practise. ～なくてもいい says you don't: 緊張しなくてもいい, no need to be nervous.",
+    "summary": "～なきゃいけない or ～なくちゃ on a verb's ～ない stem says you have to: 練習しなくちゃ, I have to practice. ～なくてもいい says you don't: 緊張しなくてもいい, no need to be nervous.",
     "parts": [
       ["今夜、撮らなくちゃ。", "We have to film it tonight."],
       "Take the ～ない form and swap ～ない for ～なくちゃ: 撮らない, 撮らなくちゃ. It's short for ～なくてはいけない: \"if I don't, it won't do\".",
       ["動画を送らなきゃいけない。", "We have to send a video."],
       ["新しい曲じゃなくてもいい。", "It doesn't have to be a new song."],
-      "～なくてもいい is the other way round: even not doing it is fine. After a noun it's ～じゃなくてもいい."
+      "～なくてもいい is the other way around: even not doing it is fine. After a noun it's ～じゃなくてもいい."
     ],
     "forms": {
-      "head": ["ない form", "Must, needn't"],
+      "head": ["ない form", "Must, don't have to"],
       "rows": [
-        ["練習しない", "練習しなくちゃ", "have to practise"],
+        ["練習しない", "練習しなくちゃ", "have to practice"],
         ["送らない", "送らなきゃ", "have to send"],
         ["行かない", "行かなくてもいい", "don't have to go"]
       ]
@@ -572,7 +572,7 @@
     "summary": "なる means become: 暑くなる, get hot; 上手になる, get good. An adjective's く form on its own says how something's done: 楽しく歌う, sing happily.",
     "parts": [
       ["外は、毎日、暑くなる。", "Outside, it gets hotter every day."],
-      ["歌が、上手になった。", "Your singing's got good."],
+      ["歌が、上手になった。", "Your singing's gotten good."],
       "An i-adjective swaps い for く before なる. A noun or na-adjective takes に.",
       ["今は、うまく歌える。", "Now I can sing it well."],
       "The same く form, with no なる after it, tells how something's done: 楽しく (happily), うまく (well)."
@@ -667,7 +667,7 @@
       "へ is the kana he, but read え. It points toward a place, and with 行く and 来る it does the same job as に."
     ],
     "more": [
-      "With a する verb it's 練習しに行く, go to practise. 何しに来たの？ asks what someone came for."
+      "With a する verb it's 練習しに行く, go to practice. 何しに来たの？ asks what someone came for."
     ]
   },
   {
@@ -683,7 +683,7 @@
     "more": [
       "To ask which of two, say どっち: どっちがいい？, which is better? The answer often has のほうが, and sometimes ～より too.",
       "For \"the most\", put 一番 (number one) before the adjective: 一番好き, like it best; 一番大きい, the biggest.",
-      "On its own, \"more\" is もっと: もっと練習したい, I want to practise more."
+      "On its own, \"more\" is もっと: もっと練習したい, I want to practice more."
     ]
   },
   {
@@ -745,17 +745,17 @@
   },
   {
     "id": "te-kureru", "title": "～てくれる / ～てあげる / ～てもらう", "title_en": "Doing for someone", "points": ["te-kureru", "te-ageru", "te-morau"],
-    "summary": "～てくれる, ～てあげる and ～てもらう say who a favour is for: 作ってくれた, someone made it for me; 作ってあげた, I made it for someone; 作ってもらった, I had someone make it.",
+    "summary": "～てくれる, ～てあげる and ～てもらう say who a favor is for: 作ってくれた, someone made it for me; 作ってあげた, I made it for someone; 作ってもらった, I had someone make it.",
     "parts": [
       ["ソラが、送ってくれたんだって。", "Sora sent it for us, apparently."],
       ["ソラに、コーヒーを入れてあげた。", "I made Sora a coffee."],
       "～てくれる: someone does something for me, or my side, with a little thanks. ～てあげる goes the other way: I do something for someone else.",
       ["ケンタに、写真を撮ってもらった。", "I got Kenta to take a photo."],
-      "～てもらう looks at the same favour from my side: I get it done. The one who does it takes に."
+      "～てもらう looks at the same favor from my side: I get it done. The one who does it takes に."
     ],
     "more": [
-      "Said to the person's face, ～てあげる can sound like a big favour, so people often say just 入れるよ instead.",
-      "To ask for a favour: 撮ってもらってもいい？, could you take it for me?"
+      "Said to the person's face, ～てあげる can sound like a big favor, so people often say just 入れるよ instead.",
+      "To ask for a favor: 撮ってもらってもいい？, could you take it for me?"
     ]
   },
   {
@@ -775,11 +775,11 @@
   },
   {
     "id": "noni", "title": "～のに", "title_en": "Even though", "points": ["noni"],
-    "summary": "のに joins two things where the second isn't what you'd expect: 練習したのに、うまくできなかった, I practised, and still it didn't go well.",
+    "summary": "のに joins two things where the second isn't what you'd expect: 練習したのに、うまくできなかった, I practiced, and still it didn't go well.",
     "parts": [
       ["冬なのに、ソラの顔に、汗。", "Even though it's winter, Sora's face is sweaty."],
       "のに goes after a plain verb or adjective. A noun or na-adjective takes な first: 休みなのに, even though it's a day off. It carries a feeling: surprise, disappointment, sometimes a complaint.",
-      ["練習したのに、うまく歌えなかった。", "Even though I practised, I couldn't sing it well."],
+      ["練習したのに、うまく歌えなかった。", "Even though I practiced, I couldn't sing it well."],
       ["見たかったのに。", "And I wanted to see it, too."],
       "At the end of a sentence, のに is a sigh about what should have been, with the rest left unsaid."
     ],

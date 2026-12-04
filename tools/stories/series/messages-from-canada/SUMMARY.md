@@ -41,7 +41,7 @@ Alex's new job is at a ramen shop in Canada; Yuki is at the manager's shop that 
 
 ### 3. The weekend (`messages-from-canada/the-weekend`)
 
-Sora asks the group chat what everyone did at the weekend: mountains, manga, practice, sleep and games, and Alex has been going for walks and cooking, which nobody believes.
+Sora asks the group chat what everyone did over the weekend: mountains, manga, practice, sleep and games, and Alex has been going for walks and cooking, which nobody believes.
 
 - 128 words; 3 new of 3 allowed.
 - Teaches や / ～たり / など (`ya`).

@@ -157,7 +157,7 @@ Gaming on Kenta's day off, Sora learns Yuki wrote a song for Alex last year and 
 
 ### 18. Practice (`new-housemate/practice`)
 
-Every night Yuki practises the snow song; she still won't say she'll sing, so Sora decides to do something.
+Every night Yuki practices the snow song; she still won't say she'll sing, so Sora decides to do something.
 
 - 73 words; 3 new of 3 allowed.
 - New: 毎日 (まいにち, N5), 練習 (れんしゅう, N5), 考える (かんがえる, N4).
