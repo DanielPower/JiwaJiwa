@@ -5,7 +5,7 @@ Usage:
     python3 tools/dictionary/build_dictionary.py            # download (cached), build, write report
     python3 tools/dictionary/build_dictionary.py --check    # rebuild and compare with the digest in the report
 
-The database holds every JMdict entry and kanji, about 71 MB, so it is built in CI and
+The database holds every JMdict entry and kanji, about 66 MB, so it is built in CI and
 not committed. build_report.md records its content digest instead.
 
 Sources and their checksums are pinned in sources.json. Hand corrections go in
@@ -41,7 +41,7 @@ IDENTITY = OUTPUT.with_name("dictionary.version")
 CACHE = HERE / ".cache"
 
 # Bump when the table layout changes; the app's queries must match.
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 # Kanji and kana forms that are rare, outdated, irregular or search-only.
 BAD_KANJI_TAGS = {"rK", "sK", "oK", "iK"}
@@ -611,6 +611,16 @@ def segments(word: Word, furigana: dict) -> tuple[list | None, bool]:
     return [[word.kanji, word.kana]], False
 
 
+def encode_furigana(segments: list) -> str:
+    """The word table's furigana: "base|ruby" segments joined by ";", a segment
+    without a reading as its base alone (#472). The app's Dictionary.parseFurigana
+    splits it again."""
+    for base, ruby in segments:
+        for part in (base,) if ruby is None else (base, ruby):
+            assert part and "|" not in part and ";" not in part, f"furigana can't hold {part!r} in {segments}"
+    return ";".join(base if ruby is None else f"{base}|{ruby}" for base, ruby in segments)
+
+
 # ---------------------------------------------------------------- spelling
 
 
@@ -978,7 +988,7 @@ def write_db(result: Build, path: Path) -> None:
                     w.kanji,
                     w.kana,
                     int(w.usually_kana),
-                    json.dumps(seg, ensure_ascii=False) if seg else None,
+                    encode_furigana(seg) if seg else None,
                     w.jlpt,
                     w.freq_rank,
                     order,

@@ -3,6 +3,7 @@
 Run with: python3 -m unittest discover tools/dictionary
 """
 
+import json
 import sqlite3
 import tempfile
 import unittest
@@ -140,6 +141,28 @@ class SelectWordTest(unittest.TestCase):
         self.assertEqual([s["gloss"][0]["text"] for s in w.senses], ["to meet"])
 
 
+class FuriganaTest(unittest.TestCase):
+    def test_segments_are_written_compactly(self):
+        self.assertEqual(bd.encode_furigana([["お", None], ["母", "かあ"], ["さん", None]]), "お;母|かあ;さん")
+        self.assertEqual(bd.encode_furigana([["今日", "きょう"]]), "今日|きょう")
+
+    def test_a_separator_in_a_segment_stops_the_build(self):
+        for segments in ([["a;b", None]], [["a|b", "c"]], [["a", "b;c"]], [["a", "b|c"]], [["a", ""]]):
+            with self.assertRaises(AssertionError):
+                bd.encode_furigana(segments)
+
+    def test_real_words_round_trip(self):
+        """The sample the app's tests read: each old JSON value is written as its compact text, and splits back."""
+        sample = bd.REPO / "app" / "src" / "test" / "resources" / "furigana_sample.tsv"
+        lines = sample.read_text(encoding="utf-8").splitlines()
+        rows = [line.split("\t") for line in lines if not line.startswith("#")]
+        self.assertGreaterEqual(len(rows), 2000)
+        for old, compact in rows:
+            segments = json.loads(old)
+            self.assertEqual(bd.encode_furigana(segments), compact)
+            self.assertEqual([(s.split("|") + [None])[:2] for s in compact.split(";")], segments)
+
+
 class BuildTest(unittest.TestCase):
     def source(self):
         n5 = "jmdict_seq,kana,kanji,waller_definition\n1601040,はみがき,歯磨,toothpaste\n1577980,いる,居る,to be\n"
@@ -169,6 +192,10 @@ class BuildTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             db = Path(tmp) / "d.db"
             bd.write_db(result, db)
+            con = sqlite3.connect(db)
+            stored = con.execute("SELECT furigana FROM word WHERE id = 1601040").fetchone()[0]
+            con.close()
+            self.assertEqual(stored, "歯|は;磨|みが;き")
             first = bd.content_digest(db)
             bd.write_db(result, db)
             self.assertEqual(first, bd.content_digest(db))

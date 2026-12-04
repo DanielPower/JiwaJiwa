@@ -35,7 +35,7 @@ blocked there), so CI is the build check. Keep logic in `core` where you can.
 - SharedPreferences hold only what must not go in a backup or must load
   before the DB: `display` (theme, read on
   the first frame) and `dictionary` (asset copy bookkeeping).
-- The dictionary DB (`assets/databases/dictionary.db`, about 71 MB, all of
+- The dictionary DB (`assets/databases/dictionary.db`, about 66 MB, all of
   JMdict) is built by `tools/dictionary` and isn't committed. JLPT words
   have level 1–5 and a `study_order`; others have level 0 and no order.
   `levelLabel` shows them as "Other".
