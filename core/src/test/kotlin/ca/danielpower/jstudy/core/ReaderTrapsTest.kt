@@ -78,6 +78,7 @@ class ReaderTrapsTest {
         Case("五時半に起きた。", "半", "半", "はん", "はん"),
         Case("五時半に起きた。", "時", "時", "じ", "じ"),
         Case("一時間半。", "半", "半", "はん", "はん"),
+        Case("お大事に。", "お大事に", "お大事に", "おだいじに", "おだいじに"),
         // ごろ after a time is grammar, in kana or kanji.
         Case("七時ごろ起きた。", "ごろ", "ごろ", "ごろ", null, "goro"),
         Case("五時頃に走る。", "頃", "頃", "ごろ", null, "goro"),
