@@ -39,7 +39,7 @@ On the first of September, Natsuki's dad, who never runs, sees a poster at the s
 
 At six, Natsuki wakes Dad for the run he promised, but he has nothing to run in, so after work they go to a sports store. He's so tall that every pair of pants is short, and at the register his wallet isn't in his pocket. Natsuki pays.
 
-- 240 words; 7 new of 7 allowed.
+- 246 words; 7 new of 7 allowed.
 - New: 二日 (ふつか, N5), シャツ (N5), ズボン (N5), 背 (せ, N5), 短い (みじかい, N5), ポケット (N5), 財布 (さいふ, N5).
 - New kana: シャ ズ.
 
