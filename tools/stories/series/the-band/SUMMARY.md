@@ -201,7 +201,7 @@ Evening at the festival in the park: everyone turns up, Kenta included, the othe
 
 On the festival stage in the park, Summer Snow plays its three songs: spring, winter, and a summer night, as the fireworks begin.
 
-- 206 words; 3 new of 6 allowed.
+- 207 words; 3 new of 6 allowed.
 - New: 中 (なか, N5), 下 (した, N5), 近く (ちかく, N5).
 
 ## Known at the end

@@ -60,7 +60,7 @@ Sora hands out flyers on the streets of Shimokitazawa: most people walk past, on
 
 Kenta is too shy to hand out flyers at work until Tanaka-san asks about them; she knows the live house, used to play drums, and hands them out for him at lunch.
 
-- 160 words; 3 new of 4 allowed.
+- 166 words; 3 new of 4 allowed.
 - New: 音楽 (おんがく, N5), どうぞ (N5), 近い (ちかい, N5).
 - New kana: ぞ.
 
@@ -129,7 +129,7 @@ The day of the show: Sora rushes off early, the band sound-checks at the little 
 
 The trains stop, Sora won't answer, the running order changes so Summer Snow goes on first, the mic dies halfway through 'Cherry Blossoms' and Yuki's voice cracks; then, just before the last song, the latecomers burst in.
 
-- 197 words; 5 new of 5 allowed.
+- 201 words; 5 new of 6 allowed.
 - New: 止まる (とまる, N5), 急ぐ (いそぐ, N5), 変わる (かわる, N4), 走る (はしる, N5), 間に合う (まにあう, N4).
 - New kana: ぐ.
 
@@ -144,7 +144,7 @@ Behind Sora is Alex, back from Canada with his bag still in his hand; Sora's sec
 
 Outside in the snow, Alex tells Yuki about the box marked 'ticket'; everyone meets everyone, they all go for the manager's ramen, and Yuki tells Alex she'll be waiting here next year.
 
-- 240 words; 1 new of 7 allowed.
+- 249 words; 1 new of 7 allowed.
 - New: 大変 (たいへん, N5).
 
 ## Known at the end
