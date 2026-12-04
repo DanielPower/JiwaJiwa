@@ -128,14 +128,14 @@ internal fun PracticeButtons(vm: AppViewModel, preview: Boolean = false) {
 }
 
 /**
- * The close button and "New kana · set 2", over a set's lesson and its intro, or "New kana first" over a
+ * The close button and "New kana · set 2", over a set's lesson and its intro, or "New kana" over a
  * chapter's [preview] ("Coming up soon" there means a later chapter). No total: 47 sets on day one reads as a mountain.
  */
 @Composable
 internal fun NewKanaBar(set: Int, onClose: () -> Unit, preview: Boolean = false) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         WashiIconButton(WashiIcons.Close, if (preview) "Skip" else "Close", onClose)
-        Text(if (preview) "New kana first" else "New kana · set $set", style = MaterialTheme.typography.titleMedium)
+        Text(if (preview) "New kana" else "New kana · set $set", style = MaterialTheme.typography.titleMedium)
     }
 }
 
