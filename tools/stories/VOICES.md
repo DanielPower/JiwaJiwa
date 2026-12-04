@@ -46,6 +46,7 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | ナツキ (narrates Dad's first race) | 結衣 Yui | Fish official | `88b4365cf39d46e980f07cce0dab0478` | Fish Official |
 | トオル (Natsuki's dad) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
 | ナツキの母 (Natsuki's mother) | きょうこ Kyoko | Fish official | `b2d9d8db057042688a5e318b8f405bc2` | Fish Official |
+| 井上さん (Natsuki's neighbor) | 陽子 Yoko | Fish official | `d0c0671126c449a786160aeeae2ad737` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -79,7 +80,9 @@ first apartment, which opens at the same point, so it isn't used here.
 トオル, 45, is 拓也 Takuya, an official voice "in his late forties" cast
 for no one else. ナツキの母 shares きょうこ Kyoko with 佐藤 in Kenta's
 First Job, the official voice nearest her age not already a mother on
-this path.
+this path. 井上さん, the neighbor in her sixties, is 陽子 Yoko, the oldest
+official woman's voice, shared with Aoi's and Haru's mothers in stories
+this one doesn't follow.
 
 The bakery on the hill, Haru's first apartment and Dad's first race each set their own
 `narrator`: アオイ, ハル and ナツキ tell them, so each one's voice reads the
