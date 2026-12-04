@@ -108,9 +108,11 @@ class HomeTest {
     }
 
     @Test
-    fun `a story's own chapters are never skipped for a later one with something new`() {
-        // Ramen night's next chapter has nothing new but its last has: Home goes on to The Share House, not past ch. 1 (#282).
-        assertEquals("2/0", current(PathStart(0, 0), read = setOf("0/0", "0/1", "0/2"), last = 1, new = { it != "1/0" }))
+    fun `a story with something new further on keeps its next chapter, though that one has nothing new`() {
+        // Arrival's ch. 2 is at your level but ch. 3 has a new word: Home stays in Arrival rather than skipping to Ramen night, or past ch. 2 (#282).
+        assertEquals("0/1", current(PathStart(0, 0), read = setOf("0/0"), last = 0, new = { it != "0/1" }))
+        // The same for the first story on the path, with nothing read.
+        assertEquals("0/0", current(PathStart(0, 0), new = { it == "0/2" }))
     }
 
     @Test

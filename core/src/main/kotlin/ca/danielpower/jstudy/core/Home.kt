@@ -93,11 +93,13 @@ object Suggest {
      * next in the story you read last ([last], an index into [stories]), else
      * the first open on the main path. Chapters before [start] are already at
      * your level, so neither counts them: reading one doesn't move you back.
-     * A story whose next chapter has nothing new for you ([new]: no words,
-     * grammar or kana to learn) is passed over while another's has something
-     * (#293), but a story's own chapters are never skipped (#282), and a
-     * side story you're reading, which never has anything new, carries on.
-     * With nothing new anywhere, it's the next chapter as before.
+     * A story with nothing new for you ([new]: no words, grammar or kana to
+     * learn) in any chapter it has left is passed over while another has
+     * something (#293). One with something new further on keeps its next
+     * chapter, even one with nothing new: it's a quick read, and later stories
+     * are written to follow it. A story's own chapters are never skipped
+     * (#282), and a side story you're reading, which never has anything new,
+     * carries on. With nothing new anywhere, it's the next chapter as before.
      */
     fun <C> current(
         stories: List<List<C>>,
@@ -109,10 +111,14 @@ object Suggest {
         resumed: C?,
         new: (C) -> Boolean = { true },
     ): C? {
-        fun next(s: Int) = stories[s].withIndex().firstOrNull { (c, ch) -> !start.before(s, c) && open(ch) && !read(ch) }?.value
-        fun pick(ok: (C) -> Boolean): C? =
-            last?.let { s -> next(s)?.takeIf { side(s) || ok(it) } } ?: stories.indices.filter { !side(it) }.firstNotNullOfOrNull { s -> next(s)?.takeIf(ok) }
-        return resumed ?: pick(new) ?: pick { true }
+        fun unread(s: Int) = stories[s].withIndex().filter { (c, ch) -> !start.before(s, c) && !read(ch) }.map { it.value }
+        fun next(s: Int) = unread(s).firstOrNull(open)
+        // A locked chapter is locked for what it brings, so [new] counts it.
+        fun fresh(s: Int) = unread(s).any(new)
+        fun pick(all: Boolean): C? =
+            last?.takeIf { all || side(it) || fresh(it) }?.let(::next)
+                ?: stories.indices.filter { !side(it) && (all || fresh(it)) }.firstNotNullOfOrNull(::next)
+        return resumed ?: pick(all = false) ?: pick(all = true)
     }
 
     /** Days since the last study day ([active]) before [today], from which on a return leads with reviews: two days missed. */
