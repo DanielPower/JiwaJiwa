@@ -116,14 +116,18 @@ data class DailyLimits(
  * next one is shown early if it is due within [learnAheadMillis], as Anki does.
  *
  * With [random], reviews and new words come in a shuffled order, so cards
- * aren't always met in the same order or next to the same neighbours.
+ * aren't always met in the same order or next to the same neighbours. So do
+ * learning cards: each time, one is picked at random from those due (or, with
+ * only learning cards left, from those in the learn-ahead window). Picked by
+ * due time, words met together came back in the order they were read, pass
+ * after pass, and the order gave the next one away (#336).
  */
 class StudySession(
     reviews: List<Card>,
     newCards: List<Card>,
     learning: List<Card>,
     private val learnAheadMillis: Long = 20 * 60_000L,
-    random: Random? = null,
+    private val random: Random? = null,
 ) {
     private val main = ArrayDeque(
         if (random == null) {
@@ -154,13 +158,19 @@ class StudySession(
 
     /** The card to show at [now], or null when nothing is due yet. */
     fun next(now: Long): Card? {
-        val dueLearning = learning.firstOrNull { it.dueAt <= now && (it.id != lastShownId || main.isEmpty()) }
+        val dueLearning = pick(learning.filter { it.dueAt <= now && (it.id != lastShownId || main.isEmpty()) })
         val card = dueLearning
             ?: main.firstOrNull()
-            ?: learning.firstOrNull { it.dueAt <= now + learnAheadMillis }
+            ?: pick(learning.filter { it.dueAt <= now + learnAheadMillis })
             ?: return null
         lastShownId = card.id
         return card
+    }
+
+    /** The earliest of [cards] due, or with [random] any of them, but not the card just shown while another is there. */
+    private fun pick(cards: List<Card>): Card? {
+        if (random == null) return cards.firstOrNull()
+        return cards.filter { it.id != lastShownId }.ifEmpty { cards }.randomOrNull(random)
     }
 
     /** Record the answered card. Steps that land before [endOfDay] come back this sitting. */
