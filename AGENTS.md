@@ -244,7 +244,10 @@ Other features (all shipped):
   weeks, N1 about 17 months), evenly, your own level's words first, then
   the easier levels, each most frequent first (`ReadLevel.firstDays`). A filled word's English →
   Japanese card waits until it's answered Right or met in a finished
-  chapter (`Reviewer.meet`). Fills from before this were spread again once
+  chapter (`Reviewer.meet`); once unlocked, at most 5 of those cards join
+  reviews as new a day (`ReadLevel.NEW_PRODUCTION_PER_DAY`, #400), a cap of
+  their own beside the story words' new-word limit, so a new learner's
+  first weeks stay near 25 cards a day. Fills from before this were spread again once
   (`ProgressStore.respreadLevelFill`, the `level_spread` value), only cards
   never answered or read since. Words already higher keep their
   progress. Raising the level in Settings asks first; lowering changes

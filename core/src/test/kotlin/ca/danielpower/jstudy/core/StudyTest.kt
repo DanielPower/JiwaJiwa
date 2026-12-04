@@ -154,6 +154,19 @@ class StudyTest {
     }
 
     @Test
+    fun `filled-in words' new English to Japanese cards have a cap of their own`() {
+        val now = at("2026-10-10T20:00")
+        val limits = DailyLimits.of(StudySettings(newPerDay = 20), StudyAhead(), clock, now, newIntroducedToday = 12, reviewsDoneToday = 0, filledIntroducedToday = 3)
+        assertEquals(ReadLevel.NEW_PRODUCTION_PER_DAY - 3, limits.filledNewCards)
+        assertEquals(8, limits.newCards, "story words' cards keep the daily limit, whatever the filled ones take")
+        val spent = DailyLimits.of(StudySettings(), StudyAhead(), clock, now, newIntroducedToday = 0, reviewsDoneToday = 0, filledIntroducedToday = 9)
+        assertEquals(0, spent.filledNewCards)
+        // Study more adds another day's worth of each.
+        val more = DailyLimits.of(StudySettings(), StudyAhead().studyMore(clock.dayOf(now)), clock, now, newIntroducedToday = 0, reviewsDoneToday = 0, filledIntroducedToday = 5)
+        assertEquals(ReadLevel.NEW_PRODUCTION_PER_DAY, more.filledNewCards)
+    }
+
+    @Test
     fun `study more doesn't bring back a card answered today`() {
         val now = at("2026-10-10T20:00")
         val today = clock.dayOf(now)

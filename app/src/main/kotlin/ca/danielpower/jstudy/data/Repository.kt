@@ -561,12 +561,23 @@ class Repository private constructor(context: Context) {
             ahead = ahead(),
             clock = clock,
             now = now,
-            // Production cards fill what today's new words leave of the daily limit.
-            newIntroducedToday = store.count("SELECT COUNT(*) FROM card WHERE introduced_day = ? AND start_source = 0", today),
+            // Production cards fill what today's new words leave of the daily limit; filled-in words' have their own.
+            newIntroducedToday = store.count(
+                "SELECT COUNT(*) FROM card WHERE introduced_day = ? AND start_source = 0 AND NOT (direction = ? AND $FILLED)",
+                today,
+                Direction.PRODUCTION.value,
+                *FILLED_ARGS,
+            ),
             reviewsDoneToday = store.count(
                 "SELECT COUNT(*) FROM review_log WHERE day = ? AND state_before = ? AND kind = 0",
                 today,
                 CardState.REVIEW.value,
+            ),
+            filledIntroducedToday = store.count(
+                "SELECT COUNT(*) FROM card WHERE introduced_day = ? AND direction = ? AND $FILLED",
+                today,
+                Direction.PRODUCTION.value,
+                *FILLED_ARGS,
             ),
         )
     }
@@ -586,13 +597,15 @@ class Repository private constructor(context: Context) {
             "due_at, id",
             limits.reviews,
         )
-        // New words come from the story path, not reviews; only unlocked production cards are new here.
-        val newWords = store.cards(
-            "state = ? AND direction = ? AND due_at < ? AND suspended = 0",
-            arrayOf(CardState.NEW.value.toString(), Direction.PRODUCTION.value.toString(), limits.newDueBefore.toString()),
+        // New words come from the story path, not reviews; only unlocked production cards are new here,
+        // filled-in words' under their own cap.
+        fun newWords(filled: Boolean, limit: Int) = store.cards(
+            "state = ? AND direction = ? AND due_at < ? AND suspended = 0 AND ${if (filled) "" else "NOT "}$FILLED",
+            arrayOf(CardState.NEW.value.toString(), Direction.PRODUCTION.value.toString(), limits.newDueBefore.toString(), *FILLED_ARGS.map(Any::toString).toTypedArray()),
             "sort_key, id",
-            limits.newCards,
+            limit,
         )
+        val newWords = newWords(false, limits.newCards) + newWords(true, limits.filledNewCards)
         return StudySession(reviews, newWords, learning, random = Random.Default)
     }
 
@@ -2047,14 +2060,15 @@ class Repository private constructor(context: Context) {
             *reviewDueArgs(limits).toTypedArray(),
         )
         // New words come from the story path, so only unlocked production cards wait here.
-        val newWaiting = store.count(
-            "SELECT COUNT(*) FROM card WHERE state = ? AND direction = ? AND due_at < ? AND suspended = 0",
+        fun newWaiting(filled: Boolean) = store.count(
+            "SELECT COUNT(*) FROM card WHERE state = ? AND direction = ? AND due_at < ? AND suspended = 0 AND ${if (filled) "" else "NOT "}$FILLED",
             CardState.NEW.value,
             Direction.PRODUCTION.value,
             limits.newDueBefore,
+            *FILLED_ARGS,
         )
         return Queue(
-            newCards = minOf(limits.newCards, newWaiting),
+            newCards = minOf(limits.newCards, newWaiting(false)) + minOf(limits.filledNewCards, newWaiting(true)),
             learning = store.count(
                 "SELECT COUNT(*) FROM card WHERE state IN (?, ?) AND suspended = 0",
                 CardState.LEARNING.value,
@@ -2122,6 +2136,10 @@ class Repository private constructor(context: Context) {
         listOf(limits.endOfToday, limits.reviewDueBefore, limits.answeredSince)
 
     companion object {
+        /** A card whose word was filled in by reading level: its Japanese → English card began that way. */
+        private const val FILLED = "word_id IN (SELECT word_id FROM card WHERE direction = ? AND start_source = ?)"
+        private val FILLED_ARGS = arrayOf<Any>(Direction.RECOGNITION.value, StartSource.LEVEL.value)
+
         /** The words the last level fill covered, so a later one fills only words new to the lists. */
         private const val LEVEL_WORDS = "level_words"
         /** The grammar topics a level fill has covered, so a later one meets only topics new to the stories. */

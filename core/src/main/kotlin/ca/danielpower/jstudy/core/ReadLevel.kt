@@ -18,6 +18,12 @@ object ReadLevel {
     const val FIRST_REVIEWS_PER_DAY = 15
     const val SPREAD_MIN = 30
 
+    /**
+     * New English → Japanese cards a day for filled-in words, a cap of their own (#400): at the
+     * general new-word rate they doubled a new learner's first weeks, which setup says come "now and then".
+     */
+    const val NEW_PRODUCTION_PER_DAY = 5
+
     /** Mastery for words of the level you read at: known, furigana on tap, back within about two weeks. */
     const val AT_LEVEL = 50
 
