@@ -404,6 +404,20 @@ class ProgressStoreTest {
     }
 
     @Test
+    fun homesWordHistoryReadsTheLogInOrderWithoutSortingIt() {
+        val id = store.transaction { store.insertNewCard(it, wordId = 7, direction = Direction.RECOGNITION, sortKey = 1) }
+        store.transaction {
+            store.insertLog(it, log(id, day = 10, correct = true).copy(masteryBefore = 0, masteryAfter = 20))
+            store.insertLog(it, log(id, day = 11, correct = true).copy(masteryBefore = 20, masteryAfter = 45))
+        }
+        assertEquals(listOf(20, 45), store.masteryChanges().map { it.after })
+        val plan = store.readableDatabase.rawQuery("EXPLAIN QUERY PLAN ${ProgressStore.MASTERY_CHANGES}", arrayOf("0")).use { c ->
+            buildList { while (c.moveToNext()) add(c.getString(c.getColumnIndexOrThrow("detail"))) }
+        }
+        assertFalse("sorting the whole log made Home slow (#314): $plan", plan.any { "TEMP B-TREE" in it })
+    }
+
+    @Test
     fun upgradingToVersion12AddsKanaPractice() {
         store.close()
         context.deleteDatabase(ProgressStore.NAME)

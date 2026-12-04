@@ -640,12 +640,7 @@ class ProgressStore(
     /** Every recognition review's mastery change, oldest first. */
     fun masteryChanges(): List<MasteryChange> =
         readableDatabase.rawQuery(
-            """
-            SELECT c.word_id, l.day, l.mastery_before, l.mastery_after, l.kind
-            FROM review_log l JOIN card c ON c.id = l.card_id
-            WHERE c.direction = ?
-            ORDER BY l.reviewed_at, l.id
-            """,
+            MASTERY_CHANGES,
             arrayOf(Direction.RECOGNITION.value.toString()),
         ).use { c -> buildList { while (c.moveToNext()) add(MasteryChange(c.getLong(0), c.getLong(1), c.getInt(2), c.getInt(3), LogKind.of(c.getInt(4)))) } }
 
@@ -791,6 +786,18 @@ class ProgressStore(
         const val NAME = "progress.db"
         const val VERSION = 14
         private const val BACKFILL_READINGS = "backfill_readings"
+
+        /**
+         * Logs are written as they happen, so id order is time order. Sorting by
+         * reviewed_at instead made SQLite sort the whole log, again for every
+         * cursor window: seconds on Home after a few years of reviews (#314).
+         */
+        internal const val MASTERY_CHANGES = """
+            SELECT c.word_id, l.day, l.mastery_before, l.mastery_after, l.kind
+            FROM review_log l JOIN card c ON c.id = l.card_id
+            WHERE c.direction = ?
+            ORDER BY l.id
+            """
         private const val ENTRY_MOVES = "entry_moves"
         private const val CARD_COLUMNS =
             "id, word_id, direction, state, step, stability, difficulty, due_at, last_review_at, reps, lapses, introduced_day, start_source"
