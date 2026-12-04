@@ -178,7 +178,7 @@ A festival in the park: ramen, crowds, and talk of fireworks.
 
 At the festival stalls, Kenta spots the beer and Alex can't pick just one thing to eat.
 
-- 25 words; 3 new of 3 allowed.
+- 28 words; 3 new of 3 allowed.
 - Teaches これ / それ / あれ / どれ (`kosoado`).
 - New: あれ (N5), あそこ (N5), どれ (N5).
 
