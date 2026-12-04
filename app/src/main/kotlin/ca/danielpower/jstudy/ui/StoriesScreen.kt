@@ -965,20 +965,22 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             WashiIconButton(WashiIcons.Back, "Back", vm::storyBackPressed)
-            Box(Modifier.weight(1f)) {
+            // One height for every title, so the pane under it never moves between pages (#239).
+            Box(Modifier.weight(1f).height(TITLE_HEIGHT), contentAlignment = Alignment.CenterStart) {
                 // A chapter's English title, or a grammar page's pattern and its English, isn't read like the story.
                 val lesson = reading.lesson
-                if (lesson == null) Text(reading.story.title, style = MaterialTheme.typography.headlineSmall)
+                val style = MaterialTheme.typography.headlineSmall
+                if (lesson == null) Text(reading.story.title, style = style, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 else Column {
-                    // The English under the pattern, so a long pattern never cuts it off; the pattern wraps between its forms.
-                    val style = MaterialTheme.typography.headlineSmall
-                    FlowRow(verticalArrangement = Arrangement.Bottom) {
-                        val forms = lesson.title.split(" / ")
-                        forms.forEachIndexed { n, form ->
-                            WrittenJapanese(if (n < forms.size - 1) "$form / " else form, reading.unreadKana, style.fontSize, Gothic, weight = style.fontWeight)
-                        }
+                    // The English under the pattern. A long pattern shrinks to its one line rather than wrap,
+                    // and romaji over it takes a smaller size, so the two lines always fit.
+                    BoxWithConstraints {
+                        val romaji = romajiPieces(lesson.title, reading.unreadKana)?.any { it.ruby != null } == true
+                        val fits = with(LocalDensity.current) { maxWidth.toSp() } * 0.95f / titleEms(lesson.title)
+                        val size = minOf(style.fontSize.value, fits.value, if (romaji) TITLE_ROMAJI_SIZE else Float.MAX_VALUE).sp
+                        WrittenJapanese(lesson.title, reading.unreadKana, size, Gothic, weight = style.fontWeight)
                     }
-                    Text(lesson.titleEn, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(lesson.titleEn, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             CompositionLocalProvider(LocalContentColor provides if (menu) MaterialTheme.colorScheme.primary else LocalContentColor.current) {
@@ -1439,7 +1441,7 @@ private fun LessonPage(
 
     // The words at place [p] (a paragraph, or one of the reading's extras), as they'd show in a story.
     @Composable
-    fun Words(p: Int, words: List<ReadingWord>, textSize: Float, plain: Boolean = false) {
+    fun Words(p: Int, words: List<ReadingWord>, textSize: Float, plain: Boolean = false, cue: Boolean = false) {
         words.forEachIndexed { i, word ->
             Box(Modifier.flowText(word.surface)) {
                 StoryWord(
@@ -1456,6 +1458,7 @@ private fun LessonPage(
                     rubySize = rubySize,
                     family = family,
                     plain = plain,
+                    cue = cue && word.tappable(),
                 )
             }
         }
@@ -1470,7 +1473,7 @@ private fun LessonPage(
                 if (run != null && run.isNotEmpty()) {
                     // In plain ink, as the forms table is: a note's Japanese shows forms to read, not words to learn,
                     // and its examples may come before the stories bring them in. Furigana still shows.
-                    Words(reading.paragraphs.size + (piece as LessonPiece.Japanese).run, run, style.fontSize.value + 2, plain = true)
+                    Words(reading.paragraphs.size + (piece as LessonPiece.Japanese).run, run, style.fontSize.value + 2, plain = true, cue = true)
                 } else {
                     val text = (piece as? LessonPiece.English)?.text ?: (piece as LessonPiece.Japanese).text
                     // A word at a time, so the line breaks between words as text would.
@@ -1778,6 +1781,18 @@ internal fun ReadingWord.tappable() = kind == WordKind.WORD || kind == WordKind.
 internal const val HIGHLIGHT = 0.14f
 internal const val WASH = 0.06f
 
+/** The reader's title row: a two-line chapter title, or a grammar pattern over its English. */
+private val TITLE_HEIGHT = 64.dp
+
+/** The most a grammar pattern's title is, in sp, with romaji over it, so both lines still fit [TITLE_HEIGHT]. */
+private const val TITLE_ROMAJI_SIZE = 18f
+
+/** About how many character widths [title] takes: kana, kanji and ～ one each, spaces and slashes less. */
+private fun titleEms(title: String): Float = title.sumOf { c -> if (c == ' ' || c == '/') 0.4 else 1.0 }.toFloat().coerceAtLeast(1f)
+
+/** How strong the faint line under a word in plain ink is. */
+internal const val CUE = 0.3f
+
 /** Furigana's size against the text it sits on. */
 internal const val RUBY_RATIO = 10f / 22f
 
@@ -1840,6 +1855,8 @@ private fun StoryWord(
     newGrammar: IntRange? = null,
     /** In plain ink, never marked as new, as in a lesson's forms table. */
     plain: Boolean = false,
+    /** A faint line in the text colour under it, so a word in plain ink among English still reads as one to tap. */
+    cue: Boolean = false,
     /** The width of the bare kana starting the next word, which this word's last reading may overhang. */
     after: Float = 0f,
 ) {
@@ -1858,6 +1875,10 @@ private fun StoryWord(
     if (spoken) modifier = modifier.drawBehind {
         val y = this.size.height - 1.dp.toPx()
         drawLine(ink, Offset(0f, y), Offset(this.size.width, y), strokeWidth = 2.dp.toPx())
+    }
+    else if (cue) modifier = modifier.drawBehind {
+        val y = this.size.height - 1.dp.toPx()
+        drawLine(color.copy(alpha = CUE), Offset(0f, y), Offset(this.size.width, y), strokeWidth = 1.dp.toPx())
     }
     modifier = modifier.storyWordGestures(onTap, onHold)
     val pieces = reading.pieces(word, next)
