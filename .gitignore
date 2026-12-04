@@ -9,9 +9,10 @@ local.properties
 *.iml
 .DS_Store
 
-# Dictionary build downloads, and the database it builds (about 75 MB, built in CI)
+# Dictionary build downloads, and the database it builds (about 75 MB, built in CI) with its identity
 tools/dictionary/.cache/
 app/src/main/assets/databases/dictionary.db
+app/src/main/assets/databases/dictionary.version
 __pycache__/
 
 # What a recording run leaves if it's stopped partway; only finished .opus clips are committed

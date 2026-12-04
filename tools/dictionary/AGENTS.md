@@ -1,7 +1,9 @@
 # tools/dictionary/AGENTS.md
 
 Builds `app/src/main/assets/databases/dictionary.db` from pinned upstream
-sources, using only the Python standard library.
+sources, using only the Python standard library. Beside it goes
+`dictionary.version`, a digest of its rows and schema: the app copies the
+database out of the APK only when that changes (#317). Neither is committed.
 
 ```sh
 python3 tools/dictionary/build_dictionary.py          # build, rewrite build_report.md

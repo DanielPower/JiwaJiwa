@@ -35,6 +35,9 @@ SOURCES = HERE / "sources.json"
 OVERRIDES = HERE / "overrides.csv"
 REPORT = HERE / "build_report.md"
 OUTPUT = REPO / "app" / "src" / "main" / "assets" / "databases" / "dictionary.db"
+# The database's identity, shipped beside it: the app copies the database out
+# of the APK only when this changes, not on every app update (#317).
+IDENTITY = OUTPUT.with_name("dictionary.version")
 CACHE = HERE / ".cache"
 
 # Bump when the table layout changes; the app's queries must match.
@@ -1037,6 +1040,19 @@ def content_digest(path: Path) -> str:
     return h.hexdigest()
 
 
+def identity(path: Path, digest: str) -> str:
+    """The content digest with the schema (indexes too, which the digest leaves out) and its version."""
+    h = hashlib.sha256(digest.encode())
+    db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        h.update(str(db.execute("PRAGMA user_version").fetchone()[0]).encode())
+        for row in db.execute("SELECT type, name, sql FROM sqlite_master ORDER BY type, name"):
+            h.update(json.dumps(row, ensure_ascii=False).encode())
+    finally:
+        db.close()
+    return h.hexdigest()
+
+
 # ---------------------------------------------------------------- report
 
 
@@ -1234,11 +1250,13 @@ def main() -> int:
 
     write_db(result, OUTPUT)
     digest = content_digest(OUTPUT)
+    IDENTITY.write_text(identity(OUTPUT, digest) + "\n", encoding="utf-8")
     write_report(result, digest, REPORT)
     print(
         f"wrote {OUTPUT.relative_to(REPO)}: {len(result.words)} JLPT words, {len(result.others)} others, "
         f"{OUTPUT.stat().st_size // 1024} KiB"
     )
+    print(f"wrote {IDENTITY.relative_to(REPO)}")
     print(f"wrote {REPORT.relative_to(REPO)}")
     return 0
 
