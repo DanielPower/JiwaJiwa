@@ -137,7 +137,11 @@ enum class StatusFilter(val label: String) {
     }
 }
 
-data class DictionaryRow(val entry: Entry, val status: WordStatus?)
+/** A dictionary list row; [met] when a chapter you've read has the word, so it leads with the stories' sense. */
+data class DictionaryRow(val entry: Entry, val status: WordStatus?, val met: Boolean = false) {
+    /** The meaning the row leads with, and the first sense after it when that's another one (#363). */
+    val glosses: Pair<String, String?> get() = entry.storyGloss?.takeIf { met }?.let { it to entry.gloss } ?: (entry.gloss to null)
+}
 
 sealed interface Screen {
     data object Loading : Screen
@@ -426,6 +430,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var entries: List<Entry>? = null
     private var entryIds: Set<Long> = emptySet()
     private var statuses: Map<Long, WordStatus> = emptyMap()
+    private var met: Set<Long> = emptySet()
     private var lastDictionary: Screen.Dictionary? = null
 
     /** Where Back goes from kanji pages and the words opened from them, most recent last. */
@@ -721,6 +726,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         session = null
         undo = null
         statuses = emptyMap()
+        met = emptySet()
         lastDictionary = null
         // Back from the screens these lead to would show the old progress.
         trail.clear()
@@ -1531,6 +1537,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             entryIds = entries!!.mapTo(HashSet()) { it.id }
         }
         statuses = repo.wordStatuses()
+        met = repo.wordsMet()
         val state = Screen.Dictionary("", emptySet(), status, emptyList(), if (grammar) repo.grammarRows() else null, if (kana) kanaChart() else null)
         _screen.value = state.copy(rows = rows(state))
     }
@@ -1554,7 +1561,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         // Entries are in study order, and the sort is stable.
         val sorted = if (ranks == null) matching else matching.sortedBy { ranks.getValue(it.id) }
-        return sorted.map { DictionaryRow(it, statuses[it.id]) }
+        return sorted.map { DictionaryRow(it, statuses[it.id], it.id in met) }
     }
 
     private fun filterDictionary(debounce: Long, change: (Screen.Dictionary) -> Screen.Dictionary) {

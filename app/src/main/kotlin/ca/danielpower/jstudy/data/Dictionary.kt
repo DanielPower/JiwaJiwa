@@ -73,8 +73,11 @@ data class Entry(
     val display: String,
     /** The reading for a kanji spelling, or the occasional kanji for a kana word. */
     val secondary: String?,
+    /** The first sense. */
     val gloss: String,
     val jlpt: Int,
+    /** The sense the stories teach, when a chapter pins one other than the first. */
+    val storyGloss: String? = null,
 )
 
 /** "N5" to "N1", or "Other" for a word that isn't on the JLPT lists. */
@@ -194,10 +197,7 @@ class Dictionary internal constructor(
             }
         }.let(::withStoryGlosses)
 
-    /**
-     * Rows gloss a word with the sense the stories teach, as its card does:
-     * おやすみ is "good night", not お休み's first sense, "holiday" (#363).
-     */
+    /** Each row's [Entry.storyGloss], for words a chapter pins to a sense other than the first (#363). */
     private fun withStoryGlosses(rows: List<Entry>): List<Entry> {
         val pinned = rows.mapNotNull { row -> storySenses[row.id]?.takeIf { it > 0 }?.let { row.id to it } }.toMap()
         if (pinned.isEmpty()) return rows
@@ -209,7 +209,7 @@ class Dictionary internal constructor(
                 }
             }
         }
-        return rows.map { row -> glosses[row.id]?.let { row.copy(gloss = it) } ?: row }
+        return rows.map { row -> glosses[row.id]?.let { row.copy(storyGloss = it) } ?: row }
     }
 
     /**

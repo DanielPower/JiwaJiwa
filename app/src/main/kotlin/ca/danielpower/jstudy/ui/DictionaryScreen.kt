@@ -246,7 +246,17 @@ private fun DictionaryRowItem(row: DictionaryRow, onClick: () -> Unit) {
                     )
                 }
             }
-            Text(e.gloss, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val (lead, also) = row.glosses
+            val muted = MaterialTheme.colorScheme.onSurfaceVariant
+            Text(
+                buildAnnotatedString {
+                    append(lead)
+                    if (also != null) withStyle(SpanStyle(color = muted)) { append(" · also $also") }
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         Spacer(Modifier.width(12.dp))
         Column(horizontalAlignment = Alignment.End) {

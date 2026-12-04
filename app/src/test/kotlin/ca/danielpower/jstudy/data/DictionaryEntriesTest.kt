@@ -31,14 +31,16 @@ class DictionaryEntriesTest {
     fun close() = db.close()
 
     @Test
-    fun `a list row glosses a word with the sense the stories teach`() {
-        val dictionary = Dictionary(db, 0, context.assets, pinnedSenses = mapOf(1612680L to 2))
-        assertEquals(listOf("good night", "good night"), dictionary.entries().map { it.gloss })
+    fun `a row keeps the first sense, with the sense the stories pin beside it`() {
+        val dictionary = Dictionary(db, "test", context.assets, pinnedSenses = mapOf(1612680L to 2))
+        val rows = dictionary.entries()
+        assertEquals(listOf("holiday; day off; absence", "good night"), rows.map { it.gloss })
+        assertEquals(listOf("good night", null), rows.map { it.storyGloss })
     }
 
     @Test
-    fun `with no pin a row keeps the first sense`() {
-        val dictionary = Dictionary(db, 0, context.assets, pinnedSenses = emptyMap())
-        assertEquals(listOf("holiday; day off; absence", "good night"), dictionary.entries(listOf(1612680L, 1001780L)).map { it.gloss })
+    fun `a pin on the first sense, or none, adds nothing`() {
+        val dictionary = Dictionary(db, "test", context.assets, pinnedSenses = mapOf(1001780L to 0))
+        assertEquals(listOf(null, null), dictionary.entries(listOf(1612680L, 1001780L)).map { it.storyGloss })
     }
 }
