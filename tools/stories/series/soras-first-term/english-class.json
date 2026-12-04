@@ -10,12 +10,14 @@
     [["英語…。", "English…"], ["僕は、英語がわからない。", "I don't understand English."]],
     [["山本|「ソラさん、英語は好きですか？」", "\"Sora, do you like English?\""]],
     [["ソラ|「えーと…好きじゃありません。」", "\"Um… no, I don't.\""]],
-    {"note": "じゃありません is the polite じゃない, and ～ません is the polite ～ない: わかりません, I don't understand."},
+    {"note": "じゃありません is the polite じゃない: 好きじゃありません, I don't like it."},
     [["山本|「そうですか。メイさんは？」", "\"I see. And you, Mei?\""]],
     [["メイ|「はい、好きです。タイの大学は、英語の授業が多いです。」", "\"Yes, I like it. Universities in Thailand have lots of English classes.\""]],
     [["メイの英語は、きれいだ。", "Mei's English is beautiful."], ["僕の英語は…。", "Mine, though…"]],
     [["山本|「ソラさん、大丈夫ですよ。」", "\"Sora, it's all right.\""], ["山本|「英語は、ゆっくりでいいです。」", "\"Take English slowly. That's fine.\""]],
+    {"note": "～でいい means \"… is fine\": ゆっくりでいい, slowly is fine."},
     [["授業は、もう最後だ。", "The class is nearly over."], ["英語は、本当にわからなかった。", "I really didn't understand the English."]],
+    {"note": "～なかった is the past of ～ない: わからなかった, didn't understand."},
     [["メイ|「ソラさん、英語、一緒にやりますか？」", "\"Sora, shall we do English together?\""]],
     [["ソラ|「…お願いします。」", "\"…Yes, please.\""]]
   ]

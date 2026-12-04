@@ -12,8 +12,10 @@
     [["右か、左か。", "Right, or left?"]],
     {"note": "か between two choices means \"or\": 右か、左か, right or left."},
     [["向こうに、地図を見てる人がいる。", "Over there, someone else is looking at a map."]],
+    {"note": "見てる is short for 見ている, is looking."},
     [["メイ|「あのー、すみません。」", "\"Um, excuse me.\""], ["メイ|「301は、どこですか？」", "\"Where is 301?\""]],
     [["ソラ|「えーと…僕も、301に行きます。」", "\"Um… I'm going to 301 too.\""], ["ソラ|「でも、わかりません。」", "\"But I don't know where it is.\""]],
+    {"note": "～ません is the polite ～ない: わかりません, I don't know."},
     [["メイ|「私は、メイです。タイから来ました。」", "\"I'm Mei. I came from Thailand.\""]],
     [["ソラ|「ソラです。北海道から来ました。」", "\"I'm Sora. I came from Hokkaido.\""]],
     [["一緒に、地図を見た。", "We looked at the map together."]],
@@ -24,6 +26,7 @@
     [["右に行った。", "We went right."], ["大きいビルがある。", "There's a big building."]],
     [["ソラ|「あ！301、ここです！」", "\"Oh! Here's 301!\""]],
     [["ソラ|「すみません、左…」", "\"Sorry about the left…\""]],
-    [["メイ|「大丈夫です。公園、きれいでしたよ。」", "\"It's fine. The park was pretty.\""]]
+    [["メイ|「大丈夫です。公園、きれいでしたよ。」", "\"It's fine. The park was pretty.\""]],
+    {"note": "でした is the polite だった: きれいでした, it was pretty."}
   ]
 }

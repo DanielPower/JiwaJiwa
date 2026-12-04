@@ -1,6 +1,7 @@
 {
   "title": "Any questions?",
   "plot": "Yamamoto-sensei sets English homework for tonight; only Mei asks a question, and at home Yuki is no help either.",
+  "senses": {"どうして": 2},
   "paragraphs": [
     [["英語の授業だ。", "English class."], ["タクミも、メイも一緒だ。", "Takumi and Mei are here too."]],
     [["山本|「今日は、宿題があります。」", "\"There's homework today.\""]],
