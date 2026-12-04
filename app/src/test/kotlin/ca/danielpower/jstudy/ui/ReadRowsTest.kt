@@ -169,6 +169,9 @@ class ReadRowsTest {
     fun `a folded branch waiting only on a lesson says so`() {
         val sora = opensWithLesson(series("sora", chapters = 8), upTo = 3, teacher = share.chapters[0])
         assertEquals("Take the が lesson to start at Ch. 1", branchStatus(sora))
+        // Not when one of them needs words too, which the lesson alone wouldn't open.
+        val words = opensWithLesson(series("sora", chapters = 8), upTo = 3, teacher = share.chapters[0], wordsToo = 1)
+        assertEquals("Ch. 4 · Easy read", branchStatus(words))
     }
 
     @Test
