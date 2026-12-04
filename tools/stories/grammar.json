@@ -683,19 +683,19 @@
   },
   {
     "id": "te-oku", "title": "～ておく", "title_en": "Do ahead of time", "points": ["te-oku"],
-    "summary": "～ておく on a verb says you do it now, ready for later: 買っておいた, I bought it ahead of time.",
+    "summary": "～ておく after a verb's て form says you do it ahead of time, so it's ready for later: 買っておく, buy it in advance; 買っておいた, bought it in advance.",
     "parts": [
-      ["ケンタさんの肉、買っておいたよ。", "I bought meat for Kenta."],
+      ["ケンタさんの肉、買っておいたよ。", "I bought meat for Kenta, ahead of time."],
       "～ておく changes like 書く: ～ておいた is done already, ～ておく is will do. Friends often say ～とく: 買っとく, 言っとく.",
-      ["お父さんに、言っておくね。", "I'll make sure Dad hears that."]
+      ["ユキさんの部屋も、準備しておいたよ。", "I had your room ready for you too, Yuki."]
     ],
     "forms": {
-      "head": ["Verb", "Ahead of time"],
+      "head": ["Verb", "Ahead of time", "Done ahead"],
       "rows": [
-        ["買う", "買っておく", "buy"],
-        ["出す", "出しておく", "put out"],
-        ["言う", "言っておく", "tell"],
-        ["準備する", "準備しておく", "get ready"]
+        ["買う", "買っておく", "買っておいた", "buy"],
+        ["出す", "出しておく", "出しておいた", "put out"],
+        ["言う", "言っておく", "言っておいた", "tell"],
+        ["準備する", "準備しておく", "準備しておいた", "get ready"]
       ]
     }
   },
