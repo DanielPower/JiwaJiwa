@@ -871,12 +871,12 @@ private fun lockReason(entry: ChapterEntry): String {
 }
 
 /**
- * "Opens with the から lesson in Autumn": a chapter waiting only on lessons you can take now, each its
- * [topics] title, which come before the open chapter [where] (#382).
+ * "Opens after the から lesson in “Autumn”": a chapter waiting only on lessons you can take now, each its
+ * [topics] title, which come before the open chapter [where] (#382), quoted so a title like "Which way?" reads as one.
  */
 internal fun opensWithLine(topics: List<String>, where: String): String {
     val names = if (topics.size <= 1) topics.joinToString() else topics.dropLast(1).joinToString(", ") + " and " + topics.last()
-    return "Opens with the $names ${if (topics.size == 1) "lesson" else "lessons"} in $where"
+    return "Opens after the $names ${if (topics.size == 1) "lesson" else "lessons"} in “$where”"
 }
 
 /**
