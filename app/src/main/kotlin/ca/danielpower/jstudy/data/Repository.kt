@@ -905,7 +905,7 @@ class Repository private constructor(context: Context) {
             lessons = lessons(),
             extra = extra,
             fromStories = fromStories,
-            teaches = catalog.teaches(story.pathId, store.pathStories().filterValues { it.readAt != null }.keys),
+            teaches = catalog.teaches(story.pathId, store.pathStories().filterValues { it.readAt != null }.keys, grammarKnewBefore()),
             warmUp = warmUp,
             // A warm-up is the first read of kana met minutes before, so it keeps romaji over every one.
             unreadKana = if (warmUp) KanaCourse.units.map { it.text }.toSet() else kana.unread,
@@ -1242,6 +1242,21 @@ class Repository private constructor(context: Context) {
 
     /** The saved story holding [topic]'s page. */
     fun grammarPageId(topic: GrammarTopic): Long? = savedPath()[topic.page.id]?.id
+
+    /**
+     * Grammar points you knew before reading, whose lessons are skipped: your
+     * level's ([ReadLevel.knowsGrammar]), and those seen with no day learned,
+     * which a level's fill left, so lowering the level later doesn't bring
+     * them back as new.
+     */
+    private fun grammarKnewBefore(): Set<String> {
+        val level = readLevel()
+        val seen = seenGrammar()
+        val days = grammarDays()
+        return catalog.grammar.filter { t ->
+            ReadLevel.knowsGrammar(level, t.points) || (t.id !in days && seen.containsAll(t.points))
+        }.flatMap { it.points }.toSet()
+    }
 
     /** Grammar points you've been taught, or said you knew. */
     fun seenGrammar(): Set<String> =

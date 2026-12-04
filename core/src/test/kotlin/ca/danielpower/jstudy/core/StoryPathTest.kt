@@ -95,6 +95,26 @@ class StoryPathTest {
         assertNull(catalog.teaches("s/2", setOf("s/1")))
         assertNull(catalog.teaches("s/3", emptySet()))
         assertNull(catalog.teaches("grammar/ta", emptySet()))
+        // Known before reading, such as from your level, it isn't new either.
+        assertNull(catalog.teaches("s/1", emptySet(), knew = setOf("ta")))
+        assertEquals(ta, catalog.teaches("s/1", emptySet(), knew = setOf("wa")))
+    }
+
+    @Test
+    fun `grammar a level learner knows from setup isn't new in the chapter that teaches it`() {
+        fun chapter(id: String, n: Int, topic: String?) = Chapter(PathStory(id, id, "", emptyList()), n, topic, emptyList())
+        val desu = GrammarTopic("desu", "だ / です", "Is", listOf("desu"), "", PathStory("grammar/desu", "だ", "日本だ。", listOf("It's Japan.")))
+        val catalog = StoryCatalog(
+            series = listOf(PathSeries("arrival", "Arrival", "", emptyList(), listOf(chapter("arrival/1", 1, "desu")))),
+            grammar = listOf(desu),
+        )
+        // What the setup fill marks seen, and the path start counts, for each level.
+        fun knew(level: Int) = catalog.grammar.filter { ReadLevel.knowsGrammar(level, it.points) }.flatMap { it.points }.toSet()
+        // N4 knows だ (N5), so nothing is blue, the pane names no grammar and the end page lists none.
+        assertNull(catalog.teaches("arrival/1", emptySet(), knew(4)))
+        assertNull(catalog.teaches("arrival/1", emptySet(), knew(5)))
+        // With no level (Neither, or Both at None), it's taught as before.
+        assertEquals(desu, catalog.teaches("arrival/1", emptySet(), knew(ReadLevel.NONE)))
     }
 
     @Test
