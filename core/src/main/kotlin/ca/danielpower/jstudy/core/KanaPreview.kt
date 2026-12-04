@@ -4,8 +4,11 @@ package ca.danielpower.jstudy.core
  * A kana a chapter's preview brings in, shown in a word from the stories:
  * [word] as written, [reading] in kana as the reader shows it (日本, にほん).
  * For a kana met only as a word of its own (だ, を, は), the short phrase
- * it's in (日本だ), with its [sound] ("nihon da") and the index of its
- * [sentence] in the chapter, for the sentence's English.
+ * it's in (日本だ), with its [sound] ("nihon da"), the index of its
+ * [sentence] in the chapter when the phrase is most of it, for the
+ * sentence's English, else the [wordId] of the word beside it, for its
+ * gloss; and, for a particle said otherwise than the kana's own sound
+ * (は said wa, へ said e), how it's [said].
  */
 data class PreviewKana(
     val kana: String,
@@ -14,6 +17,7 @@ data class PreviewKana(
     val wordId: Long? = null,
     val sound: String? = null,
     val sentence: Int? = null,
+    val said: String? = null,
 )
 
 /**
@@ -72,18 +76,27 @@ object KanaPreview {
                     ?: range.firstOrNull { it > at && words[it].kind != WordKind.PUNCTUATION }?.let { at..it }
                     ?: return null
                 val pieces = beside.map { words[it] }
+                val other = words[if (beside.first == at) beside.last else beside.first]
+                val length = range.count { words[it].kind != WordKind.PUNCTUATION }
+                val said = Romaji.of(kana, words[at].particles).takeIf { it != Romaji.of(kana, emptyList()) }
                 return PreviewKana(
                     kana,
                     pieces.joinToString("") { it.surface },
                     pieces.joinToString("") { spoken(it) },
+                    wordId = other.wordId,
                     sound = pieces.joinToString(" ") { Romaji.of(spoken(it), it.particles) },
-                    sentence = sentencesBefore + n,
+                    // Its English fits only a sentence the phrase is most of: 日本だ, not 私は in a long one.
+                    sentence = (sentencesBefore + n).takeIf { pieces.size * 2 > length },
+                    said = said,
                 )
             }
             sentencesBefore += ranges.size
         }
         return null
     }
+
+    /** "は is ha; as a particle it's said wa", for a kana [PreviewKana.said] otherwise. */
+    fun saidLine(p: PreviewKana): String? = p.said?.let { "${p.kana} is ${Romaji.of(p.kana, emptyList())}; as a particle it's said $it" }
 
     private fun has(word: ReadingWord, kana: String) =
         word.kind != WordKind.PUNCTUATION && KanaCourse.unitsIn(spoken(word)).any { it.text == kana }

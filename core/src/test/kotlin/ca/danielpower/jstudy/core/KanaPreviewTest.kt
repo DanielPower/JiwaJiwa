@@ -55,11 +55,36 @@ class KanaPreviewTest {
         )
         assertEquals(PreviewKana("を", "を見", "をみ", sound = "o mi", sentence = 1), KanaPreview.phrase("を", later))
         // A particle は is said wa.
-        val wa = listOf(listOf(word("私" to "わたし"), ReadingWord("は", "は", "は", WordKind.GRAMMAR, null, emptyList(), listOf(Ruby("は", null)), particles = listOf(0)), period))
+        val wa = listOf(listOf(word("私" to "わたし"), particle("は"), period))
         assertEquals("watashi wa", KanaPreview.phrase("は", wa)?.sound)
         // A word with more than the kana in it comes first, wherever it is.
         val tada = chapter + listOf(listOf(word("ただ" to null), period))
         assertEquals("ただ", KanaPreview.pick(tada, state().unread, own = listOf("だ")).first().word)
+    }
+
+    private fun particle(kana: String) = ReadingWord(kana, kana, kana, WordKind.GRAMMAR, null, emptyList(), listOf(Ruby(kana, null)), particles = listOf(0))
+
+    @Test
+    fun `a particle said otherwise than its kana says so, and one said the same doesn't`() {
+        val wa = KanaPreview.phrase("は", listOf(listOf(word("私" to "わたし"), particle("は"), period)))!!
+        assertEquals("wa", wa.said)
+        assertEquals("は is ha; as a particle it's said wa", KanaPreview.saidLine(wa))
+        val e = KanaPreview.phrase("へ", listOf(listOf(word("日本" to "にほん"), particle("へ"), period)))!!
+        assertEquals("へ is he; as a particle it's said e", KanaPreview.saidLine(e))
+        // を is always said o.
+        assertNull(KanaPreview.phrase("を", listOf(listOf(word("本" to "ほん"), particle("を"), period)))!!.said)
+    }
+
+    @Test
+    fun `a phrase that's only a little of a long sentence takes the gloss of the word beside it, not the sentence's English`() {
+        val i = ReadingWord("私", "私", "わたし", WordKind.WORD, 42L, emptyList(), listOf(Ruby("私", "わたし")))
+        // 私は明日駅に行きます。: "I'm going to the station tomorrow" isn't what 私は means.
+        val long = listOf(listOf(i, particle("は"), word("明日" to "あした"), word("駅" to "えき"), particle("に"), word("行きます" to null), period))
+        val p = KanaPreview.phrase("は", long)!!
+        assertNull(p.sentence)
+        assertEquals(42L, p.wordId)
+        // 私は。 is all phrase, so its English fits.
+        assertEquals(0, KanaPreview.phrase("は", listOf(listOf(i, particle("は"), period)))!!.sentence)
     }
 
     @Test

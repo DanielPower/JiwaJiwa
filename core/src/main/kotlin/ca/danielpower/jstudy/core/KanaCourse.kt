@@ -226,12 +226,17 @@ object KanaCourse {
 
     /**
      * A dictionary meaning cut short for an example line: up to a ";", without
-     * anything in brackets, so "to come (spatially or temporally)" is "to come".
+     * anything in brackets, so "to come (spatially or temporally)" is "to come",
+     * nested ones too: "dog (Canis (lupus) familiaris)" is "dog".
      */
     fun shortGloss(gloss: String): String {
-        val short = gloss.substringBefore(';').replace(Regex("""\s*\([^)]*\)"""), "").trim()
-        return short.ifEmpty { gloss.trim() }
+        var short = gloss.substringBefore(';')
+        // Innermost brackets first, until none are left.
+        while (true) short = short.replace(innermost, "").takeIf { it != short } ?: break
+        return short.trim().ifEmpty { gloss.trim() }
     }
+
+    private val innermost = Regex("""\s*\([^()]*\)""")
 
     /**
      * [text] split into kana units, longest first so きょう is きょ and う,
