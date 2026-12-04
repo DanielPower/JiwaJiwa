@@ -44,9 +44,9 @@ internal object Grammar {
     /**
      * A token pattern for [point]. [before], when set, must hold for the token
      * just before the match, and [after] for the token just after it (null at
-     * the end).
+     * the end). With [endings], it takes in the endings after it (つもり + です).
      */
-    class Rule(val point: GrammarPoint, val steps: List<Step>, val before: ((Morpheme) -> Boolean)?, val after: ((Morpheme?) -> Boolean)? = null)
+    class Rule(val point: GrammarPoint, val steps: List<Step>, val before: ((Morpheme) -> Boolean)?, val after: ((Morpheme?) -> Boolean)? = null, val endings: Boolean = true)
 
     /** A match over tokens [start] until [end], [core] of them matched by the pattern itself rather than trailing endings. */
     data class Match(val point: GrammarPoint, val start: Int, val end: Int, val core: Int = end - start)
@@ -62,7 +62,7 @@ internal object Grammar {
                 val core = end - start
                 // Take in the endings that follow (いけ + ない, つもり + です) so the whole phrase lights up,
                 // but not a conditional (たら, なきゃ), which is a point of its own.
-                while (end < tokens.size && tokens[end].pos == "助動詞" && tokens[end].base in ENDINGS && !tokens[end].form.startsWith("仮定")) end++
+                while (rule.endings && end < tokens.size && tokens[end].pos == "助動詞" && tokens[end].base in ENDINGS && !tokens[end].form.startsWith("仮定")) end++
                 found += Match(rule.point, start, end, core)
             }
         }
@@ -116,9 +116,10 @@ internal object Grammar {
         vararg variants: List<Step>,
         before: ((Morpheme) -> Boolean)? = null,
         after: ((Morpheme?) -> Boolean)? = null,
+        endings: Boolean = true,
     ) {
         val p = GrammarPoint(id, pattern, level, meaning, note, example, exampleMeaning)
-        for (steps in variants) rules += Rule(p, steps, before, after)
+        for (steps in variants) rules += Rule(p, steps, before, after, endings)
     }
 
     private val lessonOnly = ArrayList<GrammarPoint>()
@@ -893,6 +894,15 @@ internal object Grammar {
             listOf(dependentNoun("ため", "為"), particle("に").optional()),
         )
         point(
+            "kata", "～方", 5, "how to, the way of",
+            "After a verb stem (the form before ます): the way to do it (作り方, how to make; 使い方, how to use). Read かた.",
+            "カレーの作り方を教えて。", "Teach me how to make curry.",
+            listOf(Step(false) { it.pos == "名詞" && it.pos2 == "接尾" && it.base == "方" && Kana.toHiragana(it.readingOrSurface) == "かた" }),
+            before = { it.pos == "動詞" && it.form == "連用形" },
+            // 作り方です is "it's how to make it": the です is its own.
+            endings = false,
+        )
+        point(
             "toki", "～とき", 5, "when",
             "After a verb, adjective or \"noun + の\": the time when something happens (子供のとき, when I was a child).",
             "暇なとき、マンガを読みます。", "When I have free time, I read manga.",
@@ -1050,6 +1060,7 @@ internal val LABEL_POINTS = mapOf(
     "negative" to setOf("nai", "janai", "naide", "naide-kudasai", "nakute-mo-ii"),
     "polite" to setOf("masu", "masenka", "mashou", "mashouka", "desu", "deshou"),
     "want to" to setOf("tai"),
+    "how to" to setOf("kata"),
     "volitional (let's)" to setOf("volitional", "mashou", "mashouka", "you-to-omou"),
     "probably" to setOf("deshou"),
     "seems" to setOf("rashii"),

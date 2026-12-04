@@ -10,6 +10,22 @@ internal object Tokens {
     /** Verbs a quote goes with. */
     private val SAYING = setOf("言う", "聞く", "思う", "話す", "書く")
 
+    /** Nouns ending in 方 read かた that aren't a verb's stem and ～方, though they look it. */
+    private val NOT_HOW_TO = setOf("仕方")
+
+    /**
+     * [t], a noun such as 作り方, as the verb's stem and 方, when what comes
+     * before 方 is a stem: the tokenizer reads it as one before ます. Null when it isn't (夕方, 両方).
+     */
+    private fun howTo(t: Morpheme): List<Morpheme>? {
+        val stem = t.surface.dropLast(1)
+        val tokens = Reader.tokenizer.tokenize(stem + "ます").map { it.morpheme() }
+        val verb = tokens.firstOrNull()?.takeIf { it.surface == stem && it.pos == "動詞" && it.form == "連用形" } ?: return null
+        if (tokens.getOrNull(1)?.base != "ます") return null
+        val reading = t.readingOrSurface.dropLast(2)
+        return listOf(verb.copy(reading = reading), Morpheme("方", "名詞", "接尾", "特殊", "*", "*", "方", "カタ"))
+    }
+
     fun repair(tokens: List<Morpheme>): List<Morpheme> {
         val out = ArrayList<Morpheme>(tokens.size + 2)
         var i = 0
@@ -97,6 +113,10 @@ internal object Tokens {
                     Morpheme("来", "動詞", "自立", "*", "未然形", "カ変・来ル", "来る", "こ"),
                     next.copy(surface = "ら" + next.surface, base = "られる", reading = "ら" + next.readingOrSurface),
                 ) to 2
+            // 作り方, 使い方 and the like, which the tokenizer knows as nouns of their own, are a verb's stem and ～方,
+            // "how to": the verb is the word to learn, and 方 the grammar, as in 行き方, which it reads that way already.
+            t.pos == "名詞" && t.surface.length > 1 && t.surface.endsWith("方") && t.surface !in NOT_HOW_TO &&
+                Kana.toHiragana(t.readingOrSurface).endsWith("かた") -> howTo(t)?.let { it to 1 }
             // ～たって after a past, ending the sentence or before 聞く or 言う, is ～た and the quoting って ("they say it changed").
             t.surface == "たって" && t.pos2 == "接続助詞" && tokens.getOrNull(i - 1)?.form == "連用タ接続" &&
                 (next == null || next.pos == "記号" || next.pos2 == "終助詞" || next.base in SAYING) ->
