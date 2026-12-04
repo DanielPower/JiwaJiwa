@@ -22,7 +22,8 @@ data class VerticalSpot(val col: Int, val row: Int)
 object VerticalText {
     /**
      * Where each run goes, given how many cells fit down a column. One more
-     * cell below that is kept for a hanging 、 or 。.
+     * cell below that is kept for a hanging 、 or 。, or any closing mark
+     * that has nothing before it to carry over.
      */
     fun place(runs: List<VerticalRun>, rows: Int): List<VerticalSpot> {
         val spots = ArrayList<VerticalSpot>(runs.size)
@@ -54,6 +55,12 @@ object VerticalText {
                 val carried = (start until k).sumOf { runs[it].chars.size }
                 val end = wrapRow + carried
                 if (start < k && end + n > rows && !(n == 1 && run.chars[0] in Kinsoku.HANGING && end == rows)) start = k
+                // With nothing to carry, closing punctuation hangs in the spare cell rather than start the next column.
+                if (start == k && row + n <= rows + 1 && Kinsoku.mayHang(run.chars.joinToString(""))) {
+                    spots.add(VerticalSpot(col, row))
+                    row += n
+                    return@forEachIndexed
+                }
                 col++
                 row = wrapRow
                 for (j in start until k) {

@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -1364,7 +1365,8 @@ private fun HorizontalStory(
         val pages = remember(flows, nameColumns, width, height, lineHeight, gap) {
             val lines = flows.mapIndexed { p, flow ->
                 val column = nameColumns[p] ?: 0f
-                HorizontalText.lines(flow, width, indent = column, wrapIndent = if (column > 0f) column + charWidth else 0f)
+                // Closing punctuation with nowhere to break before it hangs into the page's margin.
+                HorizontalText.lines(flow, width, indent = column, wrapIndent = if (column > 0f) column + charWidth else 0f, hang = charWidth)
             }
             HorizontalText.pages(flows, lines, lineHeight, gap, height)
         }
@@ -1382,7 +1384,8 @@ private fun HorizontalStory(
             Column(Modifier.fillMaxSize().padding(horizontal = PAGE_PADDING_H, vertical = PAGE_PADDING)) {
                 pages.getOrNull(page).orEmpty().forEachIndexed { n, line ->
                     if (n > 0 && line.words.first == 0) Spacer(Modifier.height(PARAGRAPH_GAP))
-                    Row(Modifier.height(lineDp), verticalAlignment = Alignment.Bottom) {
+                    // Unbounded, so a hanging 」 is drawn past the edge rather than squeezed.
+                    Row(Modifier.height(lineDp).wrapContentWidth(Alignment.Start, unbounded = true), verticalAlignment = Alignment.Bottom) {
                         val column = nameColumns[line.paragraph]
                         if (column != null) {
                             val columnDp = with(density) { column.toDp() }

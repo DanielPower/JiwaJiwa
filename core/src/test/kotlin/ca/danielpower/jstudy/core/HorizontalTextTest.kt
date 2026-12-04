@@ -75,6 +75,29 @@ class HorizontalTextTest {
     }
 
     @Test
+    fun `hangs a closing bracket past the end when no word can move down`() {
+        // A speaker's line: the quote starts beside the name, and only 「 could start a line.
+        val words = listOf(FlowWord("「", 1f), FlowWord("いらっしゃいませ", 8f), FlowWord("！", 1f), FlowWord("」", 1f))
+        assertEquals(listOf(0..3), HorizontalText.lines(words, 12f, indent = 2f, wrapIndent = 3f, hang = 1f))
+        // Without room to hang it, the bracket still wraps rather than overflow.
+        assertEquals(listOf(0..2, 3..3), HorizontalText.lines(words, 12f, indent = 2f, wrapIndent = 3f))
+    }
+
+    @Test
+    fun `still carries a word over when it can, rather than hang`() {
+        val words = "あいう」".map { FlowWord(it.toString(), 1f) }
+        assertEquals(listOf(0..1, 2..3), HorizontalText.lines(words, 3f, hang = 1f))
+    }
+
+    @Test
+    fun `hangs only one character of punctuation, never a small kana`() {
+        val words = listOf(FlowWord("「", 1f), FlowWord("あ", 1f), FlowWord("！", 1f), FlowWord("」", 1f))
+        assertEquals(listOf(0..2, 3..3), HorizontalText.lines(words, 2f, hang = 1f))
+        val kana = listOf(FlowWord("「", 1f), FlowWord("あ", 1f), FlowWord("っ", 1f))
+        assertEquals(listOf(0..1, 2..2), HorizontalText.lines(kana, 2f, hang = 1f))
+    }
+
+    @Test
     fun `puts a word wider than the line on its own line`() {
         val words = listOf(FlowWord("あ", 1f), FlowWord("長い", 5f), FlowWord("い", 1f))
         assertEquals(listOf(0..0, 1..1, 2..2), HorizontalText.lines(words, 3f))
