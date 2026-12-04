@@ -85,7 +85,12 @@ seals stay Japanese.
 
 `src/test/kotlin`, JUnit 4. Tests that need Android (SQLite, `Context`) use
 `@RunWith(RobolectricTestRunner::class)`; Robolectric is pinned to SDK 34 in
-`src/test/resources/robolectric.properties`. `ProgressStoreTest` covers the
+`src/test/resources/robolectric.properties`. Robolectric runs offline from
+the SDK jars Gradle fetches (`robolectricAndroidAll` in `build.gradle.kts`),
+so CI caches them, and local runs get them through Gradle too, with no
+separate download to fail on a 429; update them with Robolectric's version or
+the sdk.
+`ProgressStoreTest` covers the
 DB layer including its migrations (3 → 4, 7 → 8, 8 → 9, 9 → 10, 10 → 11, 11 → 12, 12 → 13); add a migration test with
 any schema change. Run with `./gradlew :app:testDebugUnitTest` (CI only in
 cloud containers).

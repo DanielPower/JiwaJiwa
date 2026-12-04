@@ -118,6 +118,43 @@ androidComponents {
     }
 }
 
+// Robolectric downloads its Android jars itself on each fresh machine, outside
+// Gradle's cache, so every CI run fetched them and a 429 from Maven Central
+// failed the tests (#358). Gradle fetches them instead and CI caches them like
+// any other dependency; Robolectric runs offline from the copies. It needs the
+// jar for the sdk in src/test/resources/robolectric.properties and, to read the
+// app's resources, the newest one it knows. Both must match the Robolectric
+// version (DefaultSdkProvider lists them), or every test fails with "Path is
+// not a file". Each gets its own configuration, as Gradle would otherwise keep
+// only the newer of two versions of one module.
+val robolectricVersion = "4.14.1" // update robolectricAndroidAll with it
+val robolectricAndroidAll = listOf(
+    "14-robolectric-10818077-i7", // sdk=34
+    "15-robolectric-12650502-i7", // the newest, for resources
+).mapIndexed { i, version ->
+    configurations.create("robolectricAndroidAll$i") {
+        dependencies.add(project.dependencies.create("org.robolectric:android-all-instrumented:$version"))
+    }
+}
+
+val robolectricJars = tasks.register<Sync>("robolectricJars") {
+    from(robolectricAndroidAll)
+    into(layout.buildDirectory.dir("robolectric"))
+}
+
+class RobolectricOffline(
+    @get:InputFiles @get:PathSensitive(PathSensitivity.NAME_ONLY) val dir: FileCollection,
+) : CommandLineArgumentProvider {
+    override fun asArguments() = listOf(
+        "-Drobolectric.offline=true",
+        "-Drobolectric.dependency.dir=${dir.singleFile.absolutePath}",
+    )
+}
+
+tasks.withType<Test>().configureEach {
+    jvmArgumentProviders.add(RobolectricOffline(files(robolectricJars)))
+}
+
 dependencies {
     implementation(project(":core"))
 
@@ -135,6 +172,6 @@ dependencies {
 
     // Unit tests run on the JVM; Robolectric stands in for Android (SQLite, Context).
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("org.robolectric:robolectric:$robolectricVersion")
     testImplementation("androidx.test:core-ktx:1.6.1")
 }
