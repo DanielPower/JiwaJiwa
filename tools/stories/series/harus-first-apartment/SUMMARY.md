@@ -4,7 +4,7 @@ Written by `./gradlew -PcoreOnly=true :core:stories` from the chapter files here
 
 A new town and a new face: Haru, 22, moves to the city for her first job and lives on her own for the first time, with a landlady downstairs and a boy next door who knows every shortcut.
 
-- Id `harus-first-apartment`, 7 chapters.
+- Id `harus-first-apartment`, 8 chapters.
 - Follows `yukis-song/after-the-show`.
 
 ## Cast
@@ -80,6 +80,12 @@ Haru turns twenty-three on a work day and tells no one. That night Sota and the 
 
 - 271 words; 8 new of 8 allowed.
 - New: 誕生日 (たんじょうび, N5), 今晩 (こんばん, N5), ケーキ (N4), 消す (けす, N5), テーブル (N5), 椅子 (いす, N5), ろうそく (N2), トイレ (N5).
+
+### 8. Home (`harus-first-apartment/home`)
+
+A month on, Haru knows the way to work and the way to the supermarket. On payday she keeps her promise to Sota and buys his birthday cake, and when she gets home, her door opens on the first try.
+
+- 193 words; 0 new of 5 allowed.
 
 ## Known at the end
 
