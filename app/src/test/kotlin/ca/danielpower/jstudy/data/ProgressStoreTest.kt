@@ -477,4 +477,101 @@ class ProgressStoreTest {
     fun aNewLearnerHasNothingToBackfill() {
         store.backfillReadings { error("nothing was read before") }
     }
+
+    // ------------------------------------------------------------ entry moves
+
+    /** Reopen the store with [moves], as an update that moves story words to other entries would. */
+    private fun reopen(moves: List<Pair<Long, Long>>) {
+        store.close()
+        store = ProgressStore(context, moves)
+    }
+
+    /** A card on [word] reviewed to [stability], with a log of each of [days] and its mastery. */
+    private fun reviewed(word: Long, direction: Direction, stability: Double, mastery: Int, vararg days: Long): Long = store.transaction { db ->
+        val id = store.insertNewCard(db, word, direction, word)
+        store.updateCard(db, Card(id, word, direction, CardState.REVIEW, stability = stability, difficulty = 5.0, reps = days.size, introducedDay = days.first()))
+        for (day in days) store.insertLog(db, log(id, day, true))
+        if (direction == Direction.RECOGNITION) store.saveProgress(db, WordProgress(word, mastery, productionUnlocked = mastery >= 40))
+        id
+    }
+
+    private fun logCount(cardId: Long) = store.count("SELECT COUNT(*) FROM review_log WHERE card_id = ?", cardId)
+
+    @Test
+    fun aMovedEntryTakesItsCardHistoryAndMasteryWithIt() {
+        reopen(emptyList())
+        val recognition = reviewed(1224890, Direction.RECOGNITION, 20.0, 55, 10, 12, 15)
+        val production = reviewed(1224890, Direction.PRODUCTION, 3.0, 0, 14)
+        store.meetReadings(listOf(MetReading(1224890, "よろしく")))
+        assertFalse(store.wordStatuses().containsKey(2846370))
+
+        reopen(listOf(1224890L to 2846370L))
+        assertEquals(setOf(2846370L), wordIds(Direction.RECOGNITION))
+        assertEquals(setOf(2846370L), wordIds(Direction.PRODUCTION))
+        assertEquals(2846370L, store.card(recognition)!!.wordId)
+        assertEquals(3, logCount(recognition))
+        assertEquals(1, logCount(production))
+        assertEquals(WordProgress(2846370, 55, productionUnlocked = true), store.progress(2846370))
+        assertEquals(WordProgress(1224890), store.progress(1224890))
+        assertEquals(setOf(MetReading(2846370, "よろしく")), store.metReadings(listOf(1224890, 2846370)))
+        // The chapter lock counts the stories' よろしく as learned.
+        assertEquals(WordStatus(CardState.REVIEW, false, 55), store.wordStatuses()[2846370])
+    }
+
+    @Test
+    fun whenBothEntriesHaveACardTheStrongerStays() {
+        reopen(emptyList())
+        val oldStrong = reviewed(1, Direction.RECOGNITION, 30.0, 70, 10, 20)
+        val newWeak = reviewed(2, Direction.RECOGNITION, 1.0, 10, 21)
+        val oldProduction = reviewed(1, Direction.PRODUCTION, 1.0, 0, 22)
+        val newProduction = reviewed(2, Direction.PRODUCTION, 8.0, 0, 23, 24)
+
+        reopen(listOf(1L to 2L))
+        assertEquals(listOf(oldStrong), store.cards("word_id = 2 AND direction = 0", emptyArray(), "id").map { it.id })
+        assertEquals(listOf(newProduction), store.cards("word_id = 2 AND direction = 1", emptyArray(), "id").map { it.id })
+        assertEquals(0, store.count("SELECT COUNT(*) FROM card WHERE word_id = 1"))
+        assertEquals(2, logCount(oldStrong))
+        assertEquals(0, logCount(newWeak))
+        assertEquals(0, logCount(oldProduction))
+        assertEquals(2, logCount(newProduction))
+        assertEquals(WordProgress(2, 70, productionUnlocked = true), store.progress(2))
+        assertEquals(WordProgress(1), store.progress(1))
+    }
+
+    @Test
+    fun movingEntriesAgainChangesNothing() {
+        reopen(emptyList())
+        val id = reviewed(1, Direction.RECOGNITION, 20.0, 55, 10)
+        reopen(listOf(1L to 2L))
+        // Nothing runs again while the list is the same.
+        val later = reviewed(1, Direction.RECOGNITION, 2.0, 10, 30)
+        reopen(listOf(1L to 2L))
+        assertEquals(2L, store.card(id)!!.wordId)
+        assertEquals(1L, store.card(later)!!.wordId)
+        assertEquals(WordProgress(2, 55, productionUnlocked = true), store.progress(2))
+    }
+
+    @Test
+    fun aLaterMoveIsMadeWhenTheListGrows() {
+        reopen(emptyList())
+        val first = reviewed(1, Direction.RECOGNITION, 20.0, 55, 10)
+        reopen(listOf(1L to 2L))
+        val second = reviewed(3, Direction.RECOGNITION, 5.0, 25, 11)
+        reopen(listOf(1L to 2L, 3L to 4L))
+        assertEquals(2L, store.card(first)!!.wordId)
+        assertEquals(4L, store.card(second)!!.wordId)
+        assertEquals(1, logCount(second))
+        assertEquals(WordProgress(4, 25), store.progress(4))
+    }
+
+    @Test
+    fun theAppsOwnMovesTakeAnAreCardToThatNotHuh() {
+        reopen(emptyList())
+        val are = reviewed(2847612, Direction.RECOGNITION, 12.0, 40, 10, 14)
+        store.close()
+        store = ProgressStore(context)
+        assertEquals(1000580L, store.card(are)!!.wordId)
+        assertEquals(2, logCount(are))
+        assertEquals(WordProgress(1000580, 40, productionUnlocked = true), store.progress(1000580))
+    }
 }

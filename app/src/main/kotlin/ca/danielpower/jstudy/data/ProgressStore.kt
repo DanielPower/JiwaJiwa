@@ -8,6 +8,7 @@ import android.database.sqlite.SQLiteOpenHelper
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Direction
+import ca.danielpower.jstudy.core.EntryMoves
 import ca.danielpower.jstudy.core.KanaProgress
 import ca.danielpower.jstudy.core.KanaStage
 import ca.danielpower.jstudy.core.LogKind
@@ -38,7 +39,11 @@ data class SavedStory(
 )
 
 /** Your cards, mastery and review history. This is what a backup saves. */
-class ProgressStore(context: Context) : SQLiteOpenHelper(context, NAME, null, VERSION) {
+class ProgressStore(
+    context: Context,
+    /** Story words moved to another dictionary entry, whose cards follow them ([EntryMoves]). */
+    private val moves: List<Pair<Long, Long>> = EntryMoves.ALL,
+) : SQLiteOpenHelper(context, NAME, null, VERSION) {
 
     /** How many times the database has been opened: a restore or reset closes and reopens it. */
     @Volatile var opened = 0
@@ -46,6 +51,65 @@ class ProgressStore(context: Context) : SQLiteOpenHelper(context, NAME, null, VE
 
     override fun onOpen(db: SQLiteDatabase) {
         opened++
+        // On every open, as a restored backup may be from before a move.
+        if (!db.isReadOnly) moveEntries(db)
+    }
+
+    /**
+     * Move each card on a moved entry, with its history, mastery and readings met, to the entry the
+     * stories use now. Where both entries have a card the stronger one stays ([EntryMoves.stronger]) and
+     * the other goes with its history. Done again only when [moves] changes, and harmless to redo.
+     */
+    private fun moveEntries(db: SQLiteDatabase) {
+        val key = EntryMoves.key(moves)
+        val done = db.rawQuery("SELECT value FROM kv WHERE key = ?", arrayOf(ENTRY_MOVES)).use { if (it.moveToFirst()) it.getString(0) else null }
+        // A store too old to have cards (as some upgrade tests make) has none to move.
+        if (done == key || !hasColumn(db, "card", "word_id")) return
+        db.beginTransaction()
+        try {
+            for ((from, to) in moves) moveEntry(db, from, to)
+            db.execSQL("INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)", arrayOf(ENTRY_MOVES, key))
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    private fun moveEntry(db: SQLiteDatabase, from: Long, to: Long) {
+        fun cardsOf(word: Long) = db.rawQuery("SELECT $CARD_COLUMNS FROM card WHERE word_id = ?", arrayOf(word.toString()))
+            .use { c -> buildList { while (c.moveToNext()) add(card(c)) } }.associateBy { it.direction }
+        val moved = cardsOf(from)
+        if (moved.isEmpty()) return
+        val there = cardsOf(to)
+        // Mastery comes from the recognition card, so it goes with the one kept.
+        var masteryFrom = to
+        for ((direction, old) in moved) {
+            val new = there[direction]
+            val kept = if (new == null) old else EntryMoves.stronger(new, old)
+            val dropped = if (kept == old) new else old
+            if (dropped != null) {
+                db.delete("review_log", "card_id = ?", arrayOf(dropped.id.toString()))
+                db.delete("card", "id = ?", arrayOf(dropped.id.toString()))
+            }
+            if (kept == old) {
+                db.execSQL("UPDATE card SET word_id = ? WHERE id = ?", arrayOf<Any>(to, old.id))
+                if (direction == Direction.RECOGNITION) masteryFrom = from
+            }
+        }
+        fun progressOf(word: Long) = db.rawQuery("SELECT mastery, production_unlocked FROM word_progress WHERE word_id = ?", arrayOf(word.toString()))
+            .use { if (it.moveToFirst()) it.getInt(0) to (it.getInt(1) != 0) else null }
+        val progress = listOfNotNull(progressOf(from), progressOf(to))
+        if (progress.isNotEmpty()) {
+            val values = ContentValues().apply {
+                put("word_id", to)
+                put("mastery", progressOf(masteryFrom)?.first ?: 0)
+                put("production_unlocked", if (progress.any { it.second }) 1 else 0)
+            }
+            db.insertWithOnConflict("word_progress", null, values, SQLiteDatabase.CONFLICT_REPLACE)
+        }
+        db.delete("word_progress", "word_id = ?", arrayOf(from.toString()))
+        db.execSQL("INSERT OR IGNORE INTO reading_met (word_id, reading) SELECT ?, reading FROM reading_met WHERE word_id = ?", arrayOf<Any>(to, from))
+        db.delete("reading_met", "word_id = ?", arrayOf(from.toString()))
     }
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -720,6 +784,7 @@ class ProgressStore(context: Context) : SQLiteOpenHelper(context, NAME, null, VE
         const val NAME = "progress.db"
         const val VERSION = 14
         private const val BACKFILL_READINGS = "backfill_readings"
+        private const val ENTRY_MOVES = "entry_moves"
         private const val CARD_COLUMNS =
             "id, word_id, direction, state, step, stability, difficulty, due_at, last_review_at, reps, lapses, introduced_day, start_source"
     }
