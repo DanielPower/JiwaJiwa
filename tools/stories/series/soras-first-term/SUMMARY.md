@@ -63,7 +63,7 @@ Yamamoto-sensei sets English homework for tonight; only Mei asks a question, and
 
 Sora takes Mei and Takumi to the manager's ramen shop, and gets them off the train one stop too early.
 
-- 52 words; 3 new of 3 allowed.
+- 55 words; 3 new of 3 allowed.
 - New: 乗る (のる, N5), 降りる (おりる, N5), 着く (つく, N5).
 
 ## Known at the end
