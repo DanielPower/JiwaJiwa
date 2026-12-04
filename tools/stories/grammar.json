@@ -907,5 +907,18 @@
     "more": [
       "The ながら verb is the side activity. 歌いながら料理する: you're cooking, and you sing as you go. 料理しながら歌う: you're singing, and you cook as you go."
     ]
+  },
+  {
+    "id": "kurai-goro", "title": "くらい / ごろ", "title_en": "About, around", "points": ["kurai", "goro"],
+    "summary": "～くらい after an amount means about that much: 三キロぐらい, about three kilometers. ～ごろ after a time means around then: 五時ごろ, around five.",
+    "parts": [
+      ["五百メートルぐらいで、お父さんは止まった。", "After about 500 meters, he stopped."],
+      "～くらい and ～ぐらい are the same; say whichever comes easier. It goes after an amount: a distance, a number of times, a length of time.",
+      ["仕事から、五時ごろ帰るよ。", "I'll be home from work around five."],
+      "～ごろ goes after a point in time, a clock time or a date. For an amount of time it's ～くらい."
+    ],
+    "more": [
+      "～くらい can also mean \"so much that\": 足が痛いくらい, so much that my legs hurt."
+    ]
   }
 ]

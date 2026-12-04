@@ -74,6 +74,13 @@ class ReaderTrapsTest {
         Case("十月一日に走る。", "一日", "一日", "ついたち", "ついたち"),
         Case("今日は一日、家にいた。", "一日", "一日", "いちにち", "いちにち"),
         Case("一日に一回走る。", "一日", "一日", "いちにち", "いちにち"),
+        // Half past is the hour and 半, not the tokenizer's 時半; 半 after a counter is a word, not a suffix.
+        Case("五時半に起きた。", "半", "半", "はん", "はん"),
+        Case("五時半に起きた。", "時", "時", "じ", "じ"),
+        Case("一時間半。", "半", "半", "はん", "はん"),
+        // ごろ after a time is grammar, in kana or kanji.
+        Case("七時ごろ起きた。", "ごろ", "ごろ", "ごろ", null, "goro"),
+        Case("五時頃に走る。", "頃", "頃", "ごろ", null, "goro"),
         Case("毎日、聞いてる。", "毎日", "毎日", "まいにち", "まいにち"),
         Case("「です、ます」は大事。", "ます", "ます", "ます", null, "masu"),
         Case("ご、ごめん。", "ご", "ご", "ご", null),

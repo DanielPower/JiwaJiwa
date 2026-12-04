@@ -382,6 +382,12 @@ internal object Grammar {
             listOf(particle("くらい", "ぐらい")),
         )
         point(
+            "goro", "ごろ", 5, "about, around (a time)",
+            "After a time or a date: around then (七時ごろ, around seven). Also written 頃.",
+            "七時ごろ起きた。", "I got up around seven.",
+            listOf(Step(false) { it.isAround }),
+        )
+        point(
             "hodo", "ほど", 4, "about; (not) as … as",
             "After a number it means \"about\". In A は B ほど…ない it means \"A is not as … as B\".",
             "今日は昨日ほど寒くないです。", "Today isn't as cold as yesterday.",
