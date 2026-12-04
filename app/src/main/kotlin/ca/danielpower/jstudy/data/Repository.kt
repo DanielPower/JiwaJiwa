@@ -143,7 +143,7 @@ data class ReadAgain(val entry: ChapterEntry, val due: Int)
 
 /** A word or grammar topic on Home's Recent row. */
 sealed interface RecentItem {
-    data class NewWord(val word: Word) : RecentItem
+    data class NewWord(val word: Word, val title: String) : RecentItem
     data class NewGrammar(val topic: GrammarTopic, val pageId: Long) : RecentItem
 }
 
@@ -407,8 +407,8 @@ data class SeriesEntry(val series: PathSeries, val chapters: List<ChapterEntry>)
 /** Why a chapter is locked, and what would open it. */
 data class LockInfo(
     val entry: ChapterEntry,
-    /** New words with dictionary entries, and how many it allows. */
-    val words: List<Word>,
+    /** New words with dictionary entries, headed as the chapter writes them ([Headword.shown]). */
+    val words: List<String>,
     /** Grammar it uses that you haven't seen, with the chapters that teach it. */
     val grammar: List<Pair<GrammarTopic, List<ChapterEntry>>>,
     /** Open, unread chapters that have some of the new words, most first, with how many. */
@@ -1031,12 +1031,13 @@ class Repository private constructor(context: Context) {
     }
     private var pathSynced = false
 
-    /** How the stories first write each word, for a review card to head it the same way ([Headword.onCard]). */
-    private val storySpellings: Map<Long, String> by lazy {
-        Headword.storySpellings(catalog.chapters.mapNotNull { needs[it.second.story.id] })
-    }
+    /** How the stories first write each word, for a card or list to head it the same way ([Headword.shown]). */
+    private val storySpellings: Map<Long, String> by lazy { Headword.storySpellings(catalog, needs) }
 
     fun storySpelling(wordId: Long): String? = storySpellings[wordId]
+
+    /** What heads [word] outside the reader: ついに as the stories write it, not the dictionary's 遂に. */
+    fun headword(word: Word): String = Headword.shown(storySpelling(word.id), word.display)
 
     // The saved chapters and the path, kept while [onePath] runs on this thread.
     private class PathOnce {
@@ -1211,7 +1212,7 @@ class Repository private constructor(context: Context) {
         val found = dictionary.words(missing)
         return LockInfo(
             entry = entry,
-            words = entry.gap.words.mapNotNull { w -> w.wordId?.let { found[it] } },
+            words = entry.gap.words.mapNotNull { w -> w.wordId?.let { found[it] }?.let { Headword.shown(w.lemma, it.display) } },
             grammar = grammar,
             sources = sources,
             earlierCover = missing.isNotEmpty() && earlier.containsAll(missing),
@@ -1727,7 +1728,7 @@ class Repository private constructor(context: Context) {
         val recentFrom = Recent.from(ownWords.map { it.introducedDay!! } + seenTopics.map { it.second }, today, RECENT_DAYS)
         val recentWords = ownWords.filter { it.introducedDay!! >= recentFrom }.sortedByDescending { it.introducedDay }
         val entries = dictionary.words(recentWords.map { it.wordId })
-        val newWords = recentWords.mapNotNull { w -> entries[w.wordId]?.let { RecentItem.NewWord(it) to w.introducedDay!! } }
+        val newWords = recentWords.mapNotNull { w -> entries[w.wordId]?.let { RecentItem.NewWord(it, headword(it)) to w.introducedDay!! } }
         val newGrammar = seenTopics.filter { it.second >= recentFrom }.map { (row, day) -> RecentItem.NewGrammar(row.topic, row.pageId) to day }
         val recent = Recent.pick<RecentItem>(newWords, newGrammar, Int.MAX_VALUE).first
         val away = Suggest.daysAway(active, today)

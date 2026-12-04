@@ -760,7 +760,7 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (item in d.recent.take(shown)) when (item) {
-                        is RecentItem.NewWord -> Chip(item.word.display, seal, seal.copy(alpha = 0.4f)) { vm.openWord(item.word.id) }
+                        is RecentItem.NewWord -> Chip(item.title, seal, seal.copy(alpha = 0.4f)) { vm.openWord(item.word.id) }
                         is RecentItem.NewGrammar -> Chip(
                             item.topic.title,
                             indigo,
@@ -780,7 +780,7 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
 /** What a recent item's chip says. */
 private val RecentItem.label
     get() = when (this) {
-        is RecentItem.NewWord -> word.display
+        is RecentItem.NewWord -> title
         is RecentItem.NewGrammar -> topic.title
     }
 

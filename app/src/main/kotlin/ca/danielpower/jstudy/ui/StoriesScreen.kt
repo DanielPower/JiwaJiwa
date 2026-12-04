@@ -776,7 +776,7 @@ private fun LockSheet(lock: LockInfo, vm: AppViewModel) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (word in lock.words) {
                     Text(
-                        word.display,
+                        word,
                         fontFamily = Gothic,
                         fontSize = 16.sp,
                         modifier = Modifier

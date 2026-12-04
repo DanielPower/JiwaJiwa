@@ -186,10 +186,17 @@ data class Headword(val title: String, val alsoWritten: String?) {
             return WordHead(word.surface, word.reading, also, base, baseKana?.takeIf { it != base })
         }
 
-        /** How the stories first write each word, by its dictionary entry, from each chapter's [needs] in reading order. */
-        fun storySpellings(needs: List<StepNeeds>): Map<Long, String> {
+        /**
+         * How the stories first write each word, by its dictionary entry, from each chapter's [needs] in
+         * the [catalog]'s order. The kana prologue is left out: it writes 高い as たかい because its reader
+         * knows only kana, its words never become cards, and the stories bring them back in their usual spelling.
+         */
+        fun storySpellings(catalog: StoryCatalog, needs: Map<String, StepNeeds>): Map<Long, String> {
             val out = mutableMapOf<Long, String>()
-            for (n in needs) for (w in n.words) if (w.wordId != null) out.putIfAbsent(w.wordId, w.lemma)
+            for ((series, chapter) in catalog.chapters) {
+                if (series.prologue) continue
+                for (w in needs[chapter.story.id]?.words.orEmpty()) if (w.wordId != null) out.putIfAbsent(w.wordId, w.lemma)
+            }
             return out
         }
 
@@ -200,6 +207,9 @@ data class Headword(val title: String, val alsoWritten: String?) {
          */
         fun onCard(written: String?, display: String): String? =
             of(written, display).title.takeIf { it != display && Kana.isKana(it) }
+
+        /** What a word is headed with outside the reader (cards, Home's Recent, a locked chapter's words): [onCard], else [display]. */
+        fun shown(written: String?, display: String): String = onCard(written, display) ?: display
 
         /** How [paragraphs] first write each word, by its dictionary entry. */
         fun spellings(paragraphs: List<List<ReadingWord>>): Map<Long, String> {

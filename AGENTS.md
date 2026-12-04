@@ -123,9 +123,15 @@ Study and scheduling:
   entry →" to the word's page (2026-10-19), plus the mastery bar once
   mastery is above 0. The other senses and the kanji are on the word's
   page (#104, 2026-12-03); an English → Japanese card's front is that same
-  one sense. A word the stories write in kana is headed that way (ついに,
-  not 遂に; `Headword.onCard`); the word's page keeps the dictionary's
-  spelling. No example sentences or pitch accent yet.
+  one sense. Outside the reader (cards, Home's Recent, a locked chapter's
+  words) a word is headed by one rule, `Headword.shown`: the stories'
+  spelling when the first chapter to use it writes it in kana only
+  (ついに, not 遂に), else the dictionary's, which the card's furigana is
+  for (#286). The kana prologue doesn't count: it writes 高い as たかい
+  only because its reader knows no kanji. The reader's pane and a
+  chapter's end page head a word as that chapter wrote it; the word's
+  page keeps the dictionary's spelling. No example sentences or pitch
+  accent yet.
 
 Kana (back 2026-10-20, Daniel; first removed 2026-10-17, progress DB
 version 9 deleted the old kana cards):
