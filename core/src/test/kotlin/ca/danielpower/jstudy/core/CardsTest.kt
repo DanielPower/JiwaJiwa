@@ -7,6 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CardsTest {
@@ -114,7 +115,7 @@ class CardsTest {
     @Test
     fun `a word filled in by reading level starts that day, and relearning it doesn't change how`() {
         val now = at("2026-10-10T20:00")
-        val known = reviewer.markKnownFor(Card(id = 1, wordId = 7, direction = Direction.RECOGNITION), WordProgress(7), 15, 40, now, Random(1))
+        val known = reviewer.markKnownFor(Card(id = 1, wordId = 7, direction = Direction.RECOGNITION), WordProgress(7), 15, 40, now)
         val missed = reviewer.answer(known.card, known.progress, correct = false, now = known.card.dueAt)
         assertEquals(CardState.RELEARNING, missed.card.state)
         val relearned = reviewer.answer(missed.card, missed.progress, correct = true, now = missed.card.dueAt)
@@ -183,17 +184,36 @@ class CardsTest {
     }
 
     @Test
-    fun `marking known for a stability spreads the first review over the window`() {
+    fun `marking known for a stability puts the first review on the day given`() {
         val now = at("2026-10-10T20:00")
         val card = Card(id = 1, wordId = 7, direction = Direction.RECOGNITION)
-        val dues = (1..50).map { seed ->
-            reviewer.markKnownFor(card, WordProgress(7), 15, 40, now, Random(seed)).card.dueAt
-        }
-        val known = reviewer.markKnownFor(card, WordProgress(7), 15, 40, now, Random(1))
+        val known = reviewer.markKnownFor(card, WordProgress(7), 15, 40, now)
         assertEquals(15.0, known.card.stability)
         assertEquals(50, known.progress.mastery)
-        assertTrue(dues.all { it > now && it <= now + 41 * 86_400_000L })
-        assertTrue(dues.any { it > now + 16 * 86_400_000L })
+        assertEquals(clock.startOf(clock.dayOf(now) + 40), known.card.dueAt)
+    }
+
+    @Test
+    fun `a word filled in by level holds its English to Japanese card until it's answered right`() {
+        val now = at("2026-10-10T20:00")
+        val known = reviewer.markKnownFor(Card(id = 1, wordId = 7, direction = Direction.RECOGNITION), WordProgress(7), 15, 40, now)
+        assertFalse(known.unlockedProduction)
+        assertFalse(known.progress.productionUnlocked)
+        val right = reviewer.answer(known.card, known.progress, correct = true, now = known.card.dueAt)
+        assertTrue(right.unlockedProduction)
+        val wrong = reviewer.answer(known.card, known.progress, correct = false, now = known.card.dueAt)
+        assertFalse(wrong.unlockedProduction)
+    }
+
+    @Test
+    fun `meeting a word filled in by level in a story releases its English to Japanese card, once`() {
+        val now = at("2026-10-10T20:00")
+        val known = reviewer.markKnownFor(Card(id = 1, wordId = 7, direction = Direction.RECOGNITION), WordProgress(7), 15, 40, now)
+        val met = reviewer.meet(known.card, known.progress)
+        assertEquals(true, met?.productionUnlocked)
+        assertNull(reviewer.meet(known.card, met!!))
+        val low = reviewer.markKnown(Card(id = 2, wordId = 8, direction = Direction.RECOGNITION), WordProgress(8), 20, now, Random(1))
+        assertNull(reviewer.meet(low.card, low.progress))
     }
 
     @Test

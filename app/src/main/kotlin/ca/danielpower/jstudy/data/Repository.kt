@@ -1070,6 +1070,7 @@ class Repository private constructor(context: Context) {
             val stories = catalog.chapters.map { it.second.story } + catalog.grammar.map { it.page }
             store.syncPathStories(stories.map { p -> SavedStory(0, p.id, p.title, p.body, p.translations) })
             store.backfillReadings(::readingsIn)
+            clock().let { c -> store.respreadLevelFill(c.dayOf(System.currentTimeMillis()), c::startOf) { dictionary.freqRanks() } }
             pathSynced = true
         }
         return store.pathStories().also { once?.saved = it }
@@ -1287,15 +1288,25 @@ class Repository private constructor(context: Context) {
     /**
      * Finishing a path story: each word due for review that you read without
      * looking it up counts as a lighter review than a Right answer ([Reviewer.read]).
+     * One the reading level filled in that isn't due unlocks its English-to-Japanese card ([Reviewer.meet]).
      */
     fun readWords(story: SavedStory, lookedUp: Set<Long>, now: Long) {
         val reviewer = Reviewer(Fsrs(), clock())
         val ids = StoryPath.words(paragraphs(story)).mapNotNull { it.wordId }
-        for (id in ids.distinct() - lookedUp) {
-            val card = recognitionCard(id) ?: continue
-            if (!reviewer.readCounts(card, now) || store.isSuspended(id)) continue
-            val before = store.progress(id)
-            save(card, before, reviewer.read(card, before, now, Random.Default), reviewer, now)
+        // One commit for the chapter, not one a word: after a big fill a chapter can release hundreds.
+        store.transaction { db ->
+            for (id in ids.distinct() - lookedUp) {
+                val card = recognitionCard(id) ?: continue
+                if (store.isSuspended(id)) continue
+                val before = store.progress(id)
+                if (reviewer.readCounts(card, now)) {
+                    save(card, before, reviewer.read(card, before, now, Random.Default), reviewer, now)
+                } else {
+                    val met = reviewer.meet(card, before) ?: continue
+                    store.saveProgress(db, met)
+                    store.insertNewCard(db, id, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
+                }
+            }
         }
     }
 
@@ -1384,9 +1395,7 @@ class Repository private constructor(context: Context) {
      * Start the words of [level] and easier as known, each at its
      * [ReadLevel] stability, and count the grammar topics of [level] and
      * easier as met (with no day learned, so they stay out of Recent). Words you've studied keep their progress where
-     * it's higher, and suspended words are left alone. English-to-Japanese
-     * cards wait until each word is next answered right, so the batch
-     * doesn't crowd reviews with new cards.
+     * it's higher, and suspended words are left alone ([fillWords]).
      */
     private fun fillReadLevel(level: Int, now: Long) {
         val grammar = catalog.grammar.filter { ReadLevel.knowsGrammar(level, it.points) }.flatMap { it.points }
@@ -1425,18 +1434,23 @@ class Repository private constructor(context: Context) {
         mapOf(LEVEL_WORDS to ReadLevel.covered(level, levels).sorted().joinToString(","), LEVEL_FILL to fillKey(level)),
     )
 
+    /**
+     * Start each of [fill] as known at its stability in days. First reviews trickle in, your own
+     * level's words first ([ReadLevel.firstDays]), and English-to-Japanese cards wait until each
+     * word is answered right or met in a story ([Reviewer.markKnownFor]), so the batch doesn't
+     * crowd reviews (#325).
+     */
     private fun fillWords(fill: List<Pair<Long, Int>>, now: Long) {
         if (fill.isEmpty()) return
         val reviewer = Reviewer(Fsrs(), clock())
+        val firstDays = ReadLevel.firstDays(fill.toMap(), dictionary.freqRanks())
         store.transaction { db ->
             for ((id, days) in fill) {
                 if (recognitionCard(id) == null) store.insertNewCard(db, id, Direction.RECOGNITION, 0)
                 val card = recognitionCard(id) ?: continue
-                val before = store.progress(id)
-                val within = ReadLevel.firstDueWithin(days, fill.size)
-                val known = reviewer.markKnownFor(card, before, days, within, now, Random.Default)
+                val known = reviewer.markKnownFor(card, store.progress(id), days, firstDays.getValue(id), now)
                 store.updateCard(db, known.card)
-                store.saveProgress(db, known.progress.copy(productionUnlocked = before.productionUnlocked))
+                store.saveProgress(db, known.progress)
                 store.insertLog(db, known.log)
             }
         }
@@ -1889,7 +1903,18 @@ class Repository private constructor(context: Context) {
             side = side?.let { candidate(it, place) },
             anyRead = chapters.any { it.read },
             daysAway = daysAway,
+            overdue = pace.backlog && overdue(now),
         )
+    }
+
+    /** Whether a review was due before today, so it slipped past a study day. */
+    private fun overdue(now: Long): Boolean {
+        val clock = clock()
+        return store.count(
+            "SELECT EXISTS (SELECT 1 FROM card WHERE state = ? AND due_at < ? AND suspended = 0)",
+            CardState.REVIEW.value,
+            clock.startOf(clock.dayOf(now)),
+        ) > 0
     }
 
     /** Where [path] starts: past its stories and chapters already at your level. */

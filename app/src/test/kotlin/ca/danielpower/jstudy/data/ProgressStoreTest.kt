@@ -56,6 +56,43 @@ class ProgressStoreTest {
     )
 
     @Test
+    fun respreadLevelFillMovesOnlyUnansweredFillCardsAndOnlyOnce() {
+        val day = 86_400_000L
+        fun startOf(d: Long) = d * day
+        val ids = store.transaction { db ->
+            (1L..300L).associateWith { word ->
+                val id = store.insertNewCard(db, word, Direction.RECOGNITION, word)
+                val source = if (word == 300L) StartSource.STORY else StartSource.LEVEL
+                // Word 1 has been answered since the fill; the rest are as the old fill left them, due in two weeks.
+                store.updateCard(
+                    db,
+                    store.card(id)!!.copy(
+                        state = CardState.REVIEW, stability = 15.0, difficulty = 5.0, dueAt = startOf(100 + word % 14),
+                        reps = if (word == 1L) 1 else 0, introducedDay = 98, startSource = source,
+                    ),
+                )
+                id
+            }
+        }
+        store.transaction { store.insertLog(it, log(ids.getValue(2), day = 98, correct = true)) }
+
+        store.respreadLevelFill(today = 100, startOf = ::startOf) { emptyMap() }
+        val dues = ids.mapValues { store.card(it.value)!!.dueAt / day - 100 }
+        assertEquals(1L % 14, dues[1L])
+        assertEquals(300L % 14, dues[300L])
+        val spread = (2L..299L).map { dues.getValue(it) }
+        assertEquals(1L..30L, spread.min()..spread.max())
+        assertTrue(spread.groupingBy { it }.eachCount().values.all { it <= 10 })
+        assertEquals(1, store.logs(2).size)
+        assertEquals(15.0, store.card(ids.getValue(2))!!.stability!!, 0.0)
+
+        // Done once: later changes to a fill card's due date stay.
+        store.transaction { db -> store.updateCard(db, store.card(ids.getValue(2))!!.copy(dueAt = startOf(500))) }
+        store.respreadLevelFill(today = 120, startOf = ::startOf) { error("Only once") }
+        assertEquals(startOf(500), store.card(ids.getValue(2))!!.dueAt)
+    }
+
+    @Test
     fun cardsRoundTripEveryField() {
         val id = store.transaction { store.insertNewCard(it, wordId = 7, direction = Direction.RECOGNITION, sortKey = 1) }
         val fresh = store.card(id)!!

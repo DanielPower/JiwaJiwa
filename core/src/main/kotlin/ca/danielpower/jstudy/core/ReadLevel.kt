@@ -14,8 +14,9 @@ object ReadLevel {
     /** No level: every word starts new. Levels are 5 (N5) to 1 (N1). */
     const val NONE = 0
 
-    /** First reviews from filling in a level are spread so they add about this many a day at most. */
-    const val FIRST_REVIEWS_PER_DAY = 100
+    /** First reviews from filling in a level come at most about this many a day, over at least [SPREAD_MIN] days. */
+    const val FIRST_REVIEWS_PER_DAY = 15
+    const val SPREAD_MIN = 30
 
     /** Mastery for words of the level you read at: known, furigana on tap, back within about two weeks. */
     const val AT_LEVEL = 50
@@ -59,6 +60,19 @@ object ReadLevel {
             if (recorded?.contains(id) == true || id in started) null else id to days
         }.toMap()
 
-    /** How many days the first reviews of [total] filled-in words spread over, at least [days]. */
-    fun firstDueWithin(days: Int, total: Int): Int = maxOf(days, ceil(total.toDouble() / FIRST_REVIEWS_PER_DAY).toInt())
+    /**
+     * The day, counted from the fill, of each filled-in word's first review, from its stability
+     * in [days] by word id: a light trickle, as setup promises (#325). The batch spreads evenly
+     * at most [FIRST_REVIEWS_PER_DAY] a day, over at least [SPREAD_MIN] days and never less than
+     * the longest stability, so an N1 fill takes about 17 months (N5 about six weeks). Words of the
+     * level you read at come first, as the shortest stability, then the easier levels, each by
+     * [ranks] (frequency, most used first; unranked last), then by id, so it's the same every time.
+     */
+    fun firstDays(days: Map<Long, Int>, ranks: Map<Long, Int> = emptyMap()): Map<Long, Int> {
+        if (days.isEmpty()) return emptyMap()
+        val window = maxOf(SPREAD_MIN, ceil(days.size.toDouble() / FIRST_REVIEWS_PER_DAY).toInt(), days.values.max())
+        return days.keys.sortedWith(compareBy({ days.getValue(it) }, { ranks[it] ?: Int.MAX_VALUE }, { it }))
+            .mapIndexed { i, id -> id to 1 + (i.toLong() * window / days.size).toInt() }
+            .toMap()
+    }
 }

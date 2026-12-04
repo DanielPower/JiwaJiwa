@@ -347,7 +347,11 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             NextContent(
                 if (next.welcomeBack) "Welcome back" else "Reviews waiting",
                 verdigris,
-                if (next.welcomeBack) "Start with your reviews" else "Catch up on reviews",
+                when {
+                    next.welcomeBack -> "Start with your reviews"
+                    next.catchUp -> "Catch up on reviews"
+                    else -> "Today's reviews"
+                },
                 if (d.reviewsLater > 0) "${next.due} today · ${d.reviewsLater} more after that" else "${next.due} due today",
                 vm::startReview,
                 next.orRead?.let { "keep reading ${shortName(it.item)}" },

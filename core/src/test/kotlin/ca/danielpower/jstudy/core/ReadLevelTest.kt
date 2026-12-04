@@ -24,10 +24,43 @@ class ReadLevelTest {
     }
 
     @Test
-    fun `a big batch spreads its first reviews to about 100 a day`() {
-        assertEquals(15, ReadLevel.firstDueWithin(15, 667))
-        assertEquals(31, ReadLevel.firstDueWithin(15, 3056))
-        assertEquals(90, ReadLevel.firstDueWithin(90, 3056))
+    fun `an N5 fill trickles its first reviews in over six weeks, never more than 15 a day`() {
+        val days = ReadLevel.firstDays((1L..675L).associateWith { 15 })
+        val perDay = days.values.groupingBy { it }.eachCount()
+        assertEquals(1..45, perDay.keys.min()..perDay.keys.max())
+        assertTrue(perDay.values.all { it in 14..15 })
+        assertEquals(days, ReadLevel.firstDays((675L downTo 1L).associateWith { 15 }))
+    }
+
+    @Test
+    fun `a small fill still takes a month`() {
+        assertEquals(listOf(1, 4, 7, 10, 13, 16, 19, 22, 25, 28), ReadLevel.firstDays((1L..10L).associateWith { 15 }).values.sorted())
+    }
+
+    @Test
+    fun `a big fill runs past two months rather than more than 15 a day`() {
+        // About an N1 fill: N1 to N3 at their stabilities, N4 and N5 at a year.
+        val days = (1L..7700L).associateWith { if (it <= 2800) 15 else if (it <= 4600) 30 else if (it <= 6400) 90 else 365 }
+        val first = ReadLevel.firstDays(days)
+        val perDay = first.values.groupingBy { it }.eachCount()
+        assertEquals(514, perDay.keys.max())
+        assertTrue(perDay.values.all { it <= 15 })
+        assertEquals(105, (1..7).sumOf { perDay[it] ?: 0 })
+    }
+
+    @Test
+    fun `the window is never shorter than the longest stability`() {
+        val first = ReadLevel.firstDays((1L..900L).associateWith { if (it <= 600) 15 else 365 })
+        assertEquals(365, first.values.max())
+        assertTrue(first.values.groupingBy { it }.eachCount().values.all { it <= 15 })
+    }
+
+    @Test
+    fun `your own level's words come first, each level most frequent first, then by id`() {
+        val days = mapOf(1L to 30, 2L to 15, 3L to 15, 4L to 15, 5L to 30)
+        val ranks = mapOf(3L to 100, 4L to 5, 1L to 1)
+        val order = ReadLevel.firstDays(days, ranks).entries.sortedBy { it.value }.map { it.key }
+        assertEquals(listOf(4L, 3L, 2L, 1L, 5L), order)
     }
 
     @Test
