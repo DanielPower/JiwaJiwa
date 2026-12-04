@@ -401,6 +401,7 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, onClick: () -> Un
  * A [quiet] one, for an optional story off the path, has no bar down the
  * side and says what's open in grey, so it never outranks the path's.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PathRow(
     entry: SeriesEntry,
@@ -415,18 +416,22 @@ private fun PathRow(
     val seal = MaterialTheme.colorScheme.primary
     val single = entry.series.single
     val done = entry.readCount == entry.chapters.size
-    Row(
+    val bar = !single && !quiet
+    Box(
         Modifier
             .fillMaxWidth()
-            .height(IntrinsicSize.Min)
             // Clipped so the bar follows the card's corners.
             .clip(WashiShape)
             .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
+            // Drawn, not a child filling an intrinsic height, which a FlowRow below measures short (#444).
+            .drawBehind { if (bar) drawRect(seal, size = Size(3.dp.toPx(), size.height)) }
             .border(if (lead) 2.dp else 1.dp, if (lead) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.outlineVariant, WashiShape)
             .clickable(onClick = onClick),
     ) {
-        if (!single && !quiet) Box(Modifier.width(3.dp).fillMaxHeight().background(seal))
-        Column(Modifier.padding(16.dp).alpha(if (done) 0.6f else 1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(
+            Modifier.padding(start = if (bar) 19.dp else 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp).alpha(if (done) 0.6f else 1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             Text(entry.series.title, style = MaterialTheme.typography.titleLarge)
             if (branch != null) {
                 Text(branch, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -451,7 +456,8 @@ private fun PathRow(
                     }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            // Flowed, not a Row: a long "Ch." line goes under the progress instead of squeezing it to nothing (#444).
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 // A branch whose open chapters have nothing to learn says so plainly, as a break to pick (#399),
                 // and alone, so it's one line saying where to start (#425).
                 // So is a finished story carrying on with nothing new, still saying it carries on (#430).
@@ -481,8 +487,6 @@ private fun PathRow(
                         },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        // A long lesson name wraps, rather than squeezing out what's ready.
-                        modifier = Modifier.weight(1f, fill = false),
                     )
                 }
                 Text(
