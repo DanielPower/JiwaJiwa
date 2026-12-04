@@ -1,0 +1,16 @@
+{
+  "title": "The stalls",
+  "plot": "At the festival stalls, Kenta spots the beer and Alex can't pick just one thing to eat.",
+  "topic": "kosoado",
+  "paragraphs": [
+    [["祭りの店は、多い。", "There are so many stalls at the festival."]],
+    [["ケンタ|「あれは、ビール？」", "\"Is that beer over there?\""], ["ユキ|「うん。ビールは、あそこ。」", "\"Yeah. The beer's over there.\""]],
+    [["ケンタ|「行く！」", "\"I'm going!\""]],
+    [["ユキ|「アレックスは、どれがいい？」", "\"Alex, which one do you want?\""], ["アレックス|「これ！あれも！」", "\"This one! And that one!\""]],
+    [["ユキ|「お腹、すいた？」", "\"Hungry?\""], ["アレックス|「すいた！」", "\"Starving!\""]],
+    [["アレックス|「これ、うまい！」", "\"This is great!\""]],
+    [["ケンタさんが来た。", "Kenta came back."], ["ケンタ|「ビール、買った！」", "\"Got the beer!\""]],
+    [["ミホさんは、あそこで待っている。", "Miho's waiting for us over there."]],
+    [["ユキ|「祭りは、いいね。」", "\"Festivals are the best.\""]]
+  ]
+}

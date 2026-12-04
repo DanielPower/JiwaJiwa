@@ -96,6 +96,19 @@ class ReaderTrapsTest {
     }
 
     @Test
+    fun `あれ is "that one" unless it's asked on its own`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            fun entry(text: String) = tools.reader.words(text).first { it.surface == "あれ" }.wordId
+            val that = entry("あれは、ビール。")
+            assertEquals(that, entry("あれ、ビール？"))
+            assertEquals(that, entry("あれ"))
+            assertTrue(entry("あれ？") != that, "あれ？ should be \"huh?\"")
+        }
+    }
+
+    @Test
     fun `the recorded voice says 何 the way the reader reads it`() {
         val root = File("..")
         assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")

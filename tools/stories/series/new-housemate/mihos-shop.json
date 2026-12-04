@@ -11,7 +11,8 @@
     [["ソラ|「えーと、ソラです。ユキさんの…えーと…」", "\"Er, I'm Sora. Yuki's… um…\""], ["ミホ|「あ！アレックスさんの部屋の人！」", "\"Oh! The guy in Alex's room!\""]],
     [["ミホ|「ソラさん、何を読むんですか？」", "\"Sora, what do you read?\""], ["ソラ|「えーと…これと、これと、これです。」", "\"Um… this, this and this.\""]],
     [["ミホ|「いいですね！じゃあ、これも。おもしろいですよ。」", "\"Nice! Then this one too. It's good.\""]],
-    [["ソラ|「…これも、買います。」", "\"…I'll buy this too.\""], ["ミホ|「アレックスさんも、そうでした。」", "\"Alex was the same.\""]],
+    [["ソラ|「あのー、あれは？」", "\"Um, what about that one?\""], ["ミホ|「あれも、おもしろいですよ。」", "\"That one's good too.\""]],
+    [["ソラ|「…これも、あれも、買います。」", "\"…I'll buy this one and that one too.\""], ["ミホ|「アレックスさんも、そうでした。」", "\"Alex was the same.\""]],
     [["ミホ|「また来てくださいね。」", "\"Come again.\""], ["ソラ|「はい！」", "\"I will!\""]],
     [["荷物が、また大きい。", "My bag's huge again."]]
   ]

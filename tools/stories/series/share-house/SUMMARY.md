@@ -4,7 +4,7 @@ Written by `./gradlew -PcoreOnly=true :core:stories` from the chapter files here
 
 Alex has a year in Tokyo, a room in a Shimokitazawa share house, and housemates with opinions.
 
-- Id `share-house`, 28 chapters.
+- Id `share-house`, 29 chapters.
 - Follows Ramen night (`ramen-night`).
 
 ## Cast
@@ -174,27 +174,35 @@ A festival in the park: ramen, crowds, and talk of fireworks.
 - 30 words; 3 new of 3 allowed.
 - New: 祭り (まつり, N3), 花火 (はなび, N2), 見る (みる, N5).
 
-### 21. Fireworks (`share-house/fireworks`)
+### 21. The stalls (`share-house/the-stalls`)
+
+At the festival stalls, Kenta spots the beer and Alex can't pick just one thing to eat.
+
+- 25 words; 3 new of 3 allowed.
+- Teaches これ / それ / あれ / どれ (`kosoado`).
+- New: あれ (N5), あそこ (N5), どれ (N5).
+
+### 22. Fireworks (`share-house/fireworks`)
 
 Fireworks at night, and a photo of everyone together.
 
 - 30 words; 3 new of 3 allowed.
 - New: 夜 (よる, N5), 空 (そら, N5), 一緒 (いっしょ, N5).
 
-### 22. The fireworks photo (`fireworks-photo/fireworks-photo`)
+### 23. The fireworks photo (`fireworks-photo/fireworks-photo`)
 
 Alex's mom calls about the fireworks photo, and Canada feels far away.
 
 - 30 words; 0 new of 3 allowed.
 
-### 23. Kenta's interview (`share-house/kentas-interview`)
+### 24. Kenta's interview (`share-house/kentas-interview`)
 
 Kenta interviews at a game company and does his best.
 
 - 31 words; 3 new of 3 allowed.
 - New: 会社 (かいしゃ, N5), 仕事 (しごと, N5), 頑張る (がんばる, not JLPT).
 
-### 24. Autumn (`share-house/autumn`)
+### 25. Autumn (`share-house/autumn`)
 
 Autumn: Kenta gets the job; Alex tells his mom he's going home.
 
@@ -202,28 +210,28 @@ Autumn: Kenta gets the job; Alex tells his mom he's going home.
 - Teaches から (`kara-because`).
 - New: 秋 (あき, N5), 寒い (さむい, N5), 帰る (かえる, N5).
 
-### 25. Yuki's song (`share-house/yukis-song`)
+### 26. Yuki's song (`share-house/yukis-song`)
 
 Yuki writes a new song for Alex because he's leaving.
 
 - 23 words; 3 new of 3 allowed.
 - New: 新しい (あたらしい, N5), 曲 (きょく, N1), 歌う (うたう, N5).
 
-### 26. Snow (`share-house/snow`)
+### 27. Snow (`share-house/snow`)
 
 Snow in Tokyo; Alex will be in Canada next year.
 
 - 27 words; 3 new of 3 allowed.
 - New: 冬 (ふゆ, N5), 雪 (ゆき, N5), 来年 (らいねん, N5).
 
-### 27. The last shift (`share-house/the-last-shift`)
+### 28. The last shift (`share-house/the-last-shift`)
 
 Alex's last shift and one last ramen with his friends.
 
 - 28 words; 3 new of 3 allowed.
 - New: 最後 (さいご, N4), 寂しい (さびしい, N4), 本当に (ほんとうに, not JLPT).
 
-### 28. Goodbye (`share-house/goodbye`)
+### 29. Goodbye (`share-house/goodbye`)
 
 Goodbyes at the station; Alex flies home, and Yuki wonders whether to sing her new song.
 
@@ -233,6 +241,6 @@ Goodbyes at the station; Alex flies home, and Yuki wonders whether to sing her n
 
 Read in order after the stories it follows, a reader knows these by the end of the last chapter.
 
-Grammar: だ / です (`da`), ～た (`ta`), が (`ga`), は (`wa`), ～ない (`nai`), よ / ね / な / でしょ (`yo-ne`), の (`no`), ～たい (`tai`), を (`wo`), も (`mo`), です / ます / か (`masu`), から / まで (`kara-made`), と (`to`), ～て / ～てください (`te-kudasai`), に (`ni`), ～てる / ～ている (`te-iru`), で (`de`), から (`kara-because`).
+Grammar: だ / です (`da`), ～た (`ta`), が (`ga`), は (`wa`), ～ない (`nai`), よ / ね / な / でしょ (`yo-ne`), の (`no`), ～たい (`tai`), を (`wo`), も (`mo`), です / ます / か (`masu`), から / まで (`kara-made`), と (`to`), ～て / ～てください (`te-kudasai`), に (`ni`), ～てる / ～ている (`te-iru`), で (`de`), これ / それ / あれ / どれ (`kosoado`), から (`kara-because`).
 
-112 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 外 山 きれい ビル 高い あ ここ どこ わかる コンビニ いらっしゃいませ いい うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う 出す まだ これ 卵 ビール 熱い ゆっくり ラーメン屋 店長 バイト やる 朝 おはよう 眠い ゲーム 好き 今夜 コーヒー 飲む ありがとう 今日 ゴミ 日 はい おいしい お願いする すみません ちょっと 待つ 負ける もう 一回 休み マンガ 店 じゃあ おもしろい うるさい ベース ごめん 洗濯 雨 降る ライブ 行く 楽しみ 春 公園 桜 写真 撮る 友達 電話 母 元気 夏 暑い 水 祭り 花火 見る 夜 空 一緒 会社 仕事 頑張る 秋 寒い 帰る 新しい 曲 歌う 冬 雪 来年 最後 寂しい 本当に
+115 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 外 山 きれい ビル 高い あ ここ どこ わかる コンビニ いらっしゃいませ いい うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う 出す まだ これ 卵 ビール 熱い ゆっくり ラーメン屋 店長 バイト やる 朝 おはよう 眠い ゲーム 好き 今夜 コーヒー 飲む ありがとう 今日 ゴミ 日 はい おいしい お願いする すみません ちょっと 待つ 負ける もう 一回 休み マンガ 店 じゃあ おもしろい うるさい ベース ごめん 洗濯 雨 降る ライブ 行く 楽しみ 春 公園 桜 写真 撮る 友達 電話 母 元気 夏 暑い 水 祭り 花火 見る あれ あそこ どれ 夜 空 一緒 会社 仕事 頑張る 秋 寒い 帰る 新しい 曲 歌う 冬 雪 来年 最後 寂しい 本当に
