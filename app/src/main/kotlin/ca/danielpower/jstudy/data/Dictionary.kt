@@ -93,6 +93,8 @@ class Dictionary internal constructor(
     /** The dictionary's identity ([identity]): it changes when the dictionary does, not with every app update. */
     val version: String,
     private val assets: AssetManager,
+    /** The stories' sense pins, for tests; null reads them from the assets. */
+    private val pinnedSenses: Map<Long, Int>? = null,
 ) {
     private constructor(context: Context, version: String) : this(install(context, version), version, context.assets)
     constructor(context: Context) : this(context, identity(context))
@@ -101,7 +103,7 @@ class Dictionary internal constructor(
 
     /** The sense the stories teach for words whose first sense isn't it, by word id; empty if the build has none. */
     private val storySenses: Map<Long, Int> by lazy {
-        runCatching { StorySenses.parse(assets.open("stories/senses.json").bufferedReader().use { it.readText() }) }.getOrDefault(emptyMap())
+        pinnedSenses ?: runCatching { StorySenses.parse(assets.open("stories/senses.json").bufferedReader().use { it.readText() }) }.getOrDefault(emptyMap())
     }
 
     /** Several words with their senses, two queries for each 500; ids the dictionary doesn't have are left out. */
@@ -190,7 +192,25 @@ class Dictionary internal constructor(
                     )
                 }
             }
+        }.let(::withStoryGlosses)
+
+    /**
+     * Rows gloss a word with the sense the stories teach, as its card does:
+     * おやすみ is "good night", not お休み's first sense, "holiday" (#363).
+     */
+    private fun withStoryGlosses(rows: List<Entry>): List<Entry> {
+        val pinned = rows.mapNotNull { row -> storySenses[row.id]?.takeIf { it > 0 }?.let { row.id to it } }.toMap()
+        if (pinned.isEmpty()) return rows
+        val glosses = HashMap<Long, String>()
+        for (chunk in pinned.keys.chunked(500)) {
+            db.rawQuery("SELECT word_id, ord, gloss FROM sense WHERE word_id IN (${chunk.joinToString(",")})", null).use { c ->
+                while (c.moveToNext()) {
+                    if (pinned[c.getLong(0)] == c.getInt(1)) glosses[c.getLong(0)] = strings(c.getString(2)).joinToString("; ")
+                }
+            }
         }
+        return rows.map { row -> glosses[row.id]?.let { row.copy(gloss = it) } ?: row }
+    }
 
     /**
      * Words matching [query] with a rank for each, lower is better: an exact

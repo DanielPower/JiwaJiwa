@@ -217,7 +217,9 @@ version 9 deleted the old kana cards):
 
 Other features (all shipped):
 
-- Dictionary search and word pages; non-JLPT words show as "Other".
+- Dictionary search and word pages; non-JLPT words show as "Other". A
+  search row glosses a word with the sense the stories teach, as its card
+  does (お休み: "good night", #363); the word page keeps the dictionary's order.
 - JLPT levels (the seal on cards, word and kanji pages, "N3" in the
   reader's pane) show only once a reading level is picked in setup or
   Settings (#90): to a beginner with no JLPT plans they're jargon. The
