@@ -195,7 +195,8 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                 SectionLabel("Next on your path")
                 PathRow(lead, state.place, state.romaji, next = state.next, branch = state.branches[lead.series.id], lead = true) { vm.openPathStory(lead) }
             }
-            val (side, main) = shown.filter { it.series.id != lead?.series?.id }.partition { it.series.side }
+            // A story that branches off partway through another sits with the side stories, wherever it leads (#399).
+            val (side, main) = shown.filter { it.series.id != lead?.series?.id }.partition { it.series.side || it.series.id in state.branches }
             if (side.isNotEmpty()) {
                 SectionLabel("Side stories", Modifier.padding(top = 8.dp))
                 for (entry in side) PathRow(entry, state.place, state.romaji, branch = state.branches[entry.series.id]) { vm.openPathStory(entry) }
@@ -351,7 +352,8 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, onClick: () -> Un
  * seal-red bar down the side. A chapter left part way at [place] fills as
  * far as its page. [next] is the chapter it offers, its first open one
  * unless Home suggests another. A side story, or one that follows a chapter,
- * says where it [branch]es off.
+ * says where it [branch]es off, and "Easy read · nothing new" when nothing
+ * open in it is new.
  * The [lead] one, Home's pick, has a heavier border, not a colour of its own.
  * A [quiet] one, for an optional story off the path, has no bar down the
  * side and says what's open in grey, so it never outranks the path's.
@@ -435,10 +437,15 @@ private fun PathRow(
                         modifier = Modifier.weight(1f, fill = false),
                     )
                 }
+                // A branch whose open chapters have nothing to learn says so plainly, as a break to pick (#399).
+                val easy = remember(entry, branch) {
+                    branch != null && !done && next?.nothingNew == true && entry.chapters.none { it.ready && !it.read && !it.atLevel && !it.nothingNew }
+                }
                 Text(
                     when {
                         // Rereading is how furigana fade, so a finished story still invites it.
                         done -> "Read again"
+                        easy -> "Easy read · nothing new"
                         next == null -> "More opens up as you learn"
                         // What's new in it, as a one-chapter story says, so stories can be compared (#295).
                         !single -> "Ch. ${next.chapter.number} · ${newLabel(next)}"
