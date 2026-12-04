@@ -77,6 +77,8 @@ class ReaderTrapsTest {
         // カレー before a comma is the food, not a name.
         Case("ここのカレー、うまいよ。", "カレー", "カレー", "かれー", "カレー"),
         Case("…カレー、食べたい。", "カレー", "カレー", "かれー", "カレー"),
+        // A noun the tokenizer knows only in kanji, written in kana, is that noun, not と, しょ and かん.
+        Case("『としょかん』です。", "としょかん", "としょかん", "としょかん", "としょかん"),
     )
 
     @Test

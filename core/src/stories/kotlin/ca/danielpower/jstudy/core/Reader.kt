@@ -141,7 +141,7 @@ class Reader(private val lexicon: Lexicon) {
      * [names] are always names, never words: リン the guitarist, not 燐.
      */
     fun words(paragraph: String, readings: Map<String, String> = emptyMap(), names: Set<String> = emptySet()): List<ReadingWord> {
-        val tokens = purposeStems(loanwords(Tokens.repair(tokenizer.tokenize(paragraph).map { it.morpheme() }), names))
+        val tokens = purposeStems(kanaNouns(loanwords(Tokens.repair(tokenizer.tokenize(paragraph).map { it.morpheme() }), names)))
         val out = ArrayList<ReadingWord>()
         // The tokens each word was made from, for placing grammar points.
         val spans = ArrayList<IntRange>()
@@ -302,6 +302,35 @@ class Reader(private val lexicon: Lexicon) {
      * when the dictionary has it. The で after it is then the particle, as
      * the tokenizer reads it after any noun it knows (電話で、), not だ.
      */
+    /**
+     * A noun written in hiragana that the tokenizer breaks into pieces, because it only knows it in kanji:
+     * 『としょかん』 comes out as と, しょ and かん. A run of hiragana pieces that spells a noun on the JLPT
+     * lists, with a small ゃ, ゅ or ょ in it, is that noun. The small kana keeps it to words IPADIC splits
+     * oddly; ordinary runs of kana (でも, はい) are left as the tokenizer reads them.
+     */
+    private fun kanaNouns(tokens: List<Morpheme>): List<Morpheme> {
+        fun piece(t: Morpheme) = t.pos != "記号" && t.surface.isNotEmpty() && t.surface.all { it in 'ぁ'..'ゖ' || it == 'ー' }
+        val out = ArrayList<Morpheme>(tokens.size)
+        var i = 0
+        while (i < tokens.size) {
+            var end = i
+            while (end < tokens.size && piece(tokens[end])) end++
+            val stop = (end downTo i + 2).firstOrNull { stop ->
+                val text = tokens.subList(i, stop).joinToString("") { it.surface }
+                text.any { it in "ゃゅょ" } &&
+                    lexicon.find(text, text, WordClass.NOUN)?.let { it.reading == text && it.jlpt > 0 && WordClass.NOUN in it.classes } == true
+            }
+            if (stop == null) {
+                out += tokens[i++]
+                continue
+            }
+            val text = tokens.subList(i, stop).joinToString("") { it.surface }
+            out += Morpheme(text, "名詞", "一般", "*", "*", "*", text, text)
+            i = stop
+        }
+        return out
+    }
+
     private fun loanwords(tokens: List<Morpheme>, names: Set<String>): List<Morpheme> {
         fun piece(t: Morpheme) = t.pos == "名詞" && t.surface.all { it in 'ァ'..'ヺ' || it == 'ー' } && t.surface !in names
         val out = ArrayList<Morpheme>(tokens.size)
