@@ -186,6 +186,7 @@ class JlptRow:
     kana: str
     kanji: str
     level: int
+    definition: str = ""
 
 
 def parse_jlpt(texts: dict[int, str]) -> tuple[list[JlptRow], list[JlptRow]]:
@@ -193,7 +194,9 @@ def parse_jlpt(texts: dict[int, str]) -> tuple[list[JlptRow], list[JlptRow]]:
     linked, unlinked = [], []
     for level in sorted(texts, reverse=True):
         for r in csv.DictReader(texts[level].splitlines()):
-            row = JlptRow(r["jmdict_seq"].strip(), r["kana"].strip(), r["kanji"].strip(), level)
+            row = JlptRow(
+                r["jmdict_seq"].strip(), r["kana"].strip(), r["kanji"].strip(), level, r.get("waller_definition", "").strip()
+            )
             (linked if row.seq else unlinked).append(row)
     return linked, unlinked
 
@@ -237,7 +240,7 @@ def parse_spellings(bank: list[list]) -> dict[str, list[tuple[str, int]]]:
 
 
 def parse_overrides(path: Path) -> dict[str, dict[str, str]]:
-    """jmdict_seq -> {field: value}. Fields: kanji, kana, jlpt, usually_kana, exclude."""
+    """jmdict_seq -> {field: value}. Fields: kanji, kana, jlpt, usually_kana, exclude, link."""
     if not path.exists():
         return {}
     out: dict[str, dict[str, str]] = defaultdict(dict)
@@ -455,7 +458,9 @@ def select_word(
     )
 
 
-def apply_override(word: Word, entry: dict, fields: dict[str, str]) -> Word | None:
+def apply_override(
+    word: Word, entry: dict, fields: dict[str, str], ranks: dict[tuple[str, str], int] | None = None
+) -> Word | None:
     if fields.get("exclude", "").lower() in ("1", "true", "yes"):
         return None
     if "kanji" in fields:
@@ -468,8 +473,14 @@ def apply_override(word: Word, entry: dict, fields: dict[str, str]) -> Word | No
         word.relevel = f"{old} -> N{word.jlpt}"
     if "usually_kana" in fields:
         word.usually_kana = fields["usually_kana"].lower() in ("1", "true", "yes")
+        # A word written in kana is ranked by its kana spelling too (すぐ, not
+        # the rare 直ぐ).
+        if word.usually_kana and ranks is not None:
+            rank = min(ranks.get((t, hiragana(word.kana)), UNRANKED) for t, _ in word.forms)
+            if rank < (word.freq_rank or UNRANKED):
+                word.freq_rank = rank
     word.senses = senses_for(entry, word.kanji, word.kana)
-    rest = {k: v for k, v in fields.items() if k != "jlpt"}
+    rest = {k: v for k, v in fields.items() if k not in ("jlpt", "link")}
     if rest:
         word.notes.append("override: " + ", ".join(f"{k}={v}" for k, v in sorted(rest.items())))
     return word
@@ -737,10 +748,44 @@ class Build:
     furigana: dict[int, list | None]
     missing_furigana: list[Word]
     unlinked: list[JlptRow]
+    suspect: list[tuple[JlptRow, dict]]
     collapsed: dict[int, list[JlptRow]]
     tags: dict[str, str]
     meta: dict[str, str]
     kanji: list[Kanji] = field(default_factory=list)
+
+
+def suspect_links(rows: list[JlptRow], entries: dict[str, dict], overrides: dict) -> list[tuple[JlptRow, dict]]:
+    """Kana-only rows that look linked to the wrong entry, with the entry they likely mean.
+
+    A row is suspect when its entry has no common spelling and another entry
+    spelled the same way is common and shares more words with the list's
+    definition (ボタン linked to "tree peony", not "button"). Rows with an
+    override for their entry have been looked at already.
+    """
+    by_kana: dict[str, list[dict]] = defaultdict(list)
+    for e in entries.values():
+        for k in e["kana"]:
+            by_kana[k["text"]].append(e)
+
+    def common(e: dict) -> bool:
+        return any(f["common"] for f in e["kanji"] + e["kana"])
+
+    def overlap(definition: set[str], e: dict) -> int:
+        glosses = " ".join(g["text"] for s in e["sense"] for g in s["gloss"])
+        return len(definition & set(re.findall(r"[a-z]{2,}", glosses.lower())))
+
+    out = []
+    for row in rows:
+        entry = entries.get(row.seq)
+        if row.kanji or entry is None or common(entry) or row.seq in overrides:
+            continue
+        definition = set(re.findall(r"[a-z]{2,}", row.definition.lower())) - {"to", "the", "of", "a", "an"}
+        own = overlap(definition, entry)
+        better = [e for e in by_kana[row.kana] if common(e) and overlap(definition, e) >= max(own, 1)]
+        if better:
+            out.append((row, max(better, key=lambda e: overlap(definition, e))))
+    return out
 
 
 def build(src: dict, overrides: dict[str, dict[str, str]]) -> Build:
@@ -750,6 +795,19 @@ def build(src: dict, overrides: dict[str, dict[str, str]]) -> Build:
     furigana = parse_furigana(src["furigana"])
     linked, unlinked = parse_jlpt(src["jlpt"])
     curated = parse_spellings(src["spellings"])
+
+    # The lists link some kana-only words to a rarer entry with the same
+    # spelling (コップ as "cop"); a link override moves those rows to the
+    # entry they mean.
+    relinked: dict[str, str] = {}
+    for row in linked:
+        target = overrides.get(row.seq, {}).get("link")
+        if target:
+            if target not in entries:
+                raise SystemExit(f"overrides.csv: JMdict entry {target} not found")
+            relinked[target] = row.seq
+            row.seq = target
+    suspect = suspect_links(linked, entries, overrides)
 
     by_seq: dict[str, list[JlptRow]] = defaultdict(list)
     for row in linked:
@@ -761,8 +819,10 @@ def build(src: dict, overrides: dict[str, dict[str, str]]) -> Build:
         if entry is None:
             raise SystemExit(f"JMdict entry {seq} ({rows[0].kanji or rows[0].kana}) not found; pin a matching JMdict release")
         word = select_word(entry, rows, curated, ranks)
+        if seq in relinked:
+            word.notes.append(f"the list links {relinked[seq]}")
         if seq in overrides:
-            word = apply_override(word, entry, overrides[seq])
+            word = apply_override(word, entry, overrides[seq], ranks)
             if word is None:
                 continue
         words.append(word)
@@ -775,7 +835,7 @@ def build(src: dict, overrides: dict[str, dict[str, str]]) -> Build:
         entry = entries.get(seq)
         if entry is None:
             raise SystemExit(f"overrides.csv: JMdict entry {seq} not found")
-        word = apply_override(select_other(entry, ranks), entry, fields)
+        word = apply_override(select_other(entry, ranks), entry, fields, ranks)
         if word is not None:
             words.append(word)
 
@@ -814,6 +874,7 @@ def build(src: dict, overrides: dict[str, dict[str, str]]) -> Build:
         furigana=seg_by_id,
         missing_furigana=missing,
         unlinked=unlinked,
+        suspect=suspect,
         collapsed={int(seq): rows for seq, rows in by_seq.items() if len(rows) > 1},
         tags=jmdict["tags"],
         meta=meta,
@@ -980,6 +1041,18 @@ def write_report(result: Build, digest: str, path: Path) -> None:
     ]
     for seq, rows in sorted(result.collapsed.items(), key=lambda kv: (-kv[1][0].level, kv[0])):
         lines.append(f"| {seq} | " + ", ".join(f"N{r.level}: {r.kanji or r.kana}【{r.kana}】" for r in rows) + " |")
+
+    lines += [
+        "",
+        f"## Kana-only rows that may be linked to the wrong entry ({len(result.suspect)})",
+        "",
+        "Fix each with a link or exclude override in overrides.csv.",
+        "",
+    ]
+    lines += [
+        f"- N{r.level} {r.kana} ({r.definition}) is linked to {r.seq}; likely {e['id']}"
+        for r, e in result.suspect
+    ] or ["None"]
 
     noted = [w for w in words if w.notes]
     lines += [
