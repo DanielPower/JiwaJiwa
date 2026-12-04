@@ -359,7 +359,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     // Never a word count under "Nothing new": side by side they read as this chapter's (#374).
                     listOfNotNull(
                         e.series.title.takeIf { !e.series.single },
-                        if (d.pace.atLimit) "today's new words are in" else "the next chapter's would pass today's limit",
+                        if (d.pace.atLimit) "you've met today's new words" else "the next chapter would go past today's limit",
                     ).joinToString(" · ").replaceFirstChar { it.uppercase() },
                     open,
                     reviewAlt(next.orReview),
