@@ -175,10 +175,23 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
             }
             AtLevelStories(atLevel, state.romaji, vm)
         } else {
-            SectionLabel("Ready to read")
-            for (entry in shown) PathRow(entry, state.place, state.romaji) { vm.openPathStory(entry) }
-            // After them, so the stories under "Ready to read" are the ones to read next.
-            AtLevelStories(atLevel, state.romaji, vm)
+            // Home's pick leads (#295), then the side stories, each saying where it branches off, then the rest of the path.
+            val lead = state.next?.let { n -> state.path.firstOrNull { it.series.id == n.series.id } }
+            if (lead != null) {
+                SectionLabel("Next on your path")
+                PathRow(lead, state.place, state.romaji, next = state.next, branch = state.branches[lead.series.id], lead = true) { vm.openPathStory(lead) }
+            }
+            val (side, main) = shown.filter { it.series.id != lead?.series?.id }.partition { it.series.side }
+            if (side.isNotEmpty()) {
+                SectionLabel("Side stories", Modifier.padding(top = 8.dp))
+                for (entry in side) PathRow(entry, state.place, state.romaji, branch = state.branches[entry.series.id]) { vm.openPathStory(entry) }
+            }
+            if (main.isNotEmpty()) {
+                SectionLabel(if (lead == null && side.isEmpty()) "Ready to read" else "Also open", Modifier.padding(top = 8.dp))
+                for (entry in main) PathRow(entry, state.place, state.romaji, branch = state.branches[entry.series.id]) { vm.openPathStory(entry) }
+            }
+            // After them, so the stories above are the ones to read next.
+            AtLevelStories(atLevel.filter { it.series.id != lead?.series?.id }, state.romaji, vm)
         }
         if (aside != null) {
             SectionLabel("Optional", Modifier.padding(top = 8.dp))
@@ -320,13 +333,26 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, onClick: () -> Un
 /**
  * A story on the path, by its English title. One chapter shows its first
  * line and what's new in it; more show a bar with a segment per chapter,
- * how far you've read and what's open next, with a seal-red bar down the
- * side. A chapter left part way at [place] fills as far as its page.
+ * how far you've read and what's new in the chapter open next, with a
+ * seal-red bar down the side. A chapter left part way at [place] fills as
+ * far as its page. [next] is the chapter it offers, its first open one
+ * unless Home suggests another. A side story, or one that follows a chapter,
+ * says where it [branch]es off.
+ * The [lead] one, Home's pick, has a heavier border, not a colour of its own.
  * A [quiet] one, for an optional story off the path, has no bar down the
  * side and says what's open in grey, so it never outranks the path's.
  */
 @Composable
-private fun PathRow(entry: SeriesEntry, place: ReaderPlace?, romaji: Map<String, String>, quiet: Boolean = false, onClick: () -> Unit) {
+private fun PathRow(
+    entry: SeriesEntry,
+    place: ReaderPlace?,
+    romaji: Map<String, String>,
+    next: ChapterEntry? = entry.next,
+    branch: String? = null,
+    lead: Boolean = false,
+    quiet: Boolean = false,
+    onClick: () -> Unit,
+) {
     val seal = MaterialTheme.colorScheme.primary
     val single = entry.series.single
     val done = entry.readCount == entry.chapters.size
@@ -337,13 +363,16 @@ private fun PathRow(entry: SeriesEntry, place: ReaderPlace?, romaji: Map<String,
             // Clipped so the bar follows the card's corners.
             .clip(WashiShape)
             .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
+            .border(if (lead) 2.dp else 1.dp, if (lead) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.outlineVariant, WashiShape)
             .clickable(onClick = onClick),
     ) {
         if (!single && !quiet) Box(Modifier.width(3.dp).fillMaxHeight().background(seal))
         Column(Modifier.padding(16.dp).alpha(if (done) 0.6f else 1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(entry.series.title, style = MaterialTheme.typography.titleLarge)
-            val shownChapter = entry.next ?: entry.chapters.first()
+            if (branch != null) {
+                Text(branch, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            val shownChapter = next ?: entry.chapters.first()
             FirstLine(shownChapter, romaji[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium)
             if (!single) {
                 val line = MaterialTheme.colorScheme.outlineVariant
@@ -366,7 +395,7 @@ private fun PathRow(entry: SeriesEntry, place: ReaderPlace?, romaji: Map<String,
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val folded = entry.atLevelCount
                 // Earlier chapters still locked when a later one is open, so "Chapter 3 ready" doesn't leave you wondering about 1 and 2.
-                val waiting = entry.next?.let { n -> entry.chapters.takeWhile { it !== n }.filter { !it.read && !it.atLevel && !it.ready } }.orEmpty()
+                val waiting = next?.let { n -> entry.chapters.takeWhile { it !== n }.filter { !it.read && !it.atLevel && !it.ready } }.orEmpty()
                 if (!single && !done) {
                     Text(
                         // Chapters already at your level aren't counted as unread: say why they're passed instead.
@@ -391,19 +420,19 @@ private fun PathRow(entry: SeriesEntry, place: ReaderPlace?, romaji: Map<String,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                 }
-                val next = entry.next
                 Text(
                     when {
                         done -> "Read"
                         next == null -> "More opens up as you learn"
-                        !single -> "Chapter ${next.chapter.number} ready"
+                        // What's new in it, as a one-chapter story says, so stories can be compared (#295).
+                        !single -> "Ch. ${next.chapter.number} · ${newLabel(next)}"
                         else -> newLabel(next)
                     },
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Medium,
                     color = when {
                         done -> MaterialTheme.washi.pine
-                        quiet || next == null || (single && next.nothingNew) -> MaterialTheme.colorScheme.onSurfaceVariant
+                        quiet || next == null || next.nothingNew -> MaterialTheme.colorScheme.onSurfaceVariant
                         else -> seal
                     },
                 )
@@ -2622,10 +2651,10 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             PrimaryButton(onClick = { vm.openStory(nextStep.storyId) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
                 Text(nextStep.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            // After a re-read: pick up at the first chapter you haven't read.
-            nextStep.back?.let { back ->
-                TextButton(onClick = { vm.openStory(back.storyId) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                    Text(back.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // After a re-read, pick up at the first chapter you haven't read; and any new story this one opened.
+            for (link in listOfNotNull(nextStep.back, nextStep.branch)) {
+                TextButton(onClick = { vm.openStory(link.storyId) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                    Text(link.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

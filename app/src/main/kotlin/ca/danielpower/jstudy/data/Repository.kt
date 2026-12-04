@@ -1829,6 +1829,36 @@ class Repository private constructor(context: Context) {
     private fun activeDays(clock: StudyClock): Set<Long> =
         (store.studyDays() + store.storyReadTimes().map(clock::dayOf) + store.kanaDays()).toSet()
 
+    /**
+     * The chapter Home suggests reading, which Read leads with as "Next on your path": the same pick
+     * ([nextUp]), so the two never disagree. Days away only decide whether reviews come first, not the chapter.
+     */
+    fun suggestedChapter(now: Long): ChapterEntry? = onePath {
+        when (val next = nextUp(now, daysAway = 0)) {
+            is NextUp.Read -> next.chapter.item
+            is NextUp.Review -> next.orRead?.item
+            is NextUp.Done -> next.tomorrow?.item
+            NextUp.AllRead -> null
+        }
+    }
+
+    /**
+     * Where each side story branches off, by story id: "After Ramen night 3 · Which one?" ([StoryCatalog.branchesFrom]).
+     * Another story says so too when it follows a chapter, not a whole story, so it runs alongside that one.
+     */
+    fun branches(): Map<String, String> =
+        catalog.series.filter { s -> s.side || s.after.any { a -> catalog.series.none { it.id == a } } }
+            .mapNotNull { s -> catalog.branchesFrom(s)?.let { s.id to "After $it" } }.toMap()
+
+    /** The new stories finishing [chapter] opened ([StoryCatalog.branchesAt]): open, none of them read yet, main stories first. */
+    fun branchesOpenedBy(chapter: ChapterEntry): List<SeriesEntry> {
+        val path = storyPath()
+        val read = path.flatMap { it.chapters }.filter { it.read }.mapTo(HashSet()) { it.chapter.story.id }
+        if (chapter.chapter.story.id !in read) return emptyList()
+        val ids = catalog.branchesAt(chapter.chapter.story.id, read).mapTo(HashSet()) { it.id }
+        return path.filter { it.series.id in ids && it.next != null && it.readCount == 0 }.sortedBy { it.series.side }
+    }
+
     /** What Home suggests: see [Suggest.next]. */
     private fun nextUp(now: Long, daysAway: Int): NextUp<ChapterEntry> {
         val path = storyPath()

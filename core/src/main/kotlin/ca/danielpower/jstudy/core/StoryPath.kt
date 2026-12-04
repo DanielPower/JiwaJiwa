@@ -193,6 +193,30 @@ data class StoryCatalog(
         }
     }
 
+    /**
+     * Where [series] branches off, for a side story's card: the first story it follows ("Arrival"),
+     * or the chapter it names in one, by number and title ("Ramen night 3 · Which one?"; a one-chapter
+     * story by its title alone).
+     */
+    fun branchesFrom(series: PathSeries): String? {
+        val id = series.after.firstOrNull() ?: return null
+        this.series.firstOrNull { it.id == id }?.let { return it.title }
+        val (s, c) = chapters.firstOrNull { it.second.story.id == id } ?: return null
+        return if (s.single) s.title else "${s.title} ${c.number} · ${c.story.title}"
+    }
+
+    /**
+     * The stories finishing chapter [id] lets you go on to: those whose `after` names it, or its story
+     * when it's that story's last chapter, and whose other `after`s are read too ([read]).
+     */
+    fun branchesAt(id: String, read: Set<String>): List<PathSeries> {
+        val done = read + id
+        fun story(after: String) = series.firstOrNull { it.id == after }
+        fun names(after: String) = after == id || story(after)?.chapters?.lastOrNull()?.story?.id == id
+        fun complete(after: String) = story(after)?.chapters?.all { it.story.id in done } ?: (after in done)
+        return series.filter { s -> s.after.any(::names) && s.after.all(::complete) }
+    }
+
     val chapters: List<Pair<PathSeries, Chapter>> get() = series.flatMap { s -> s.chapters.map { s to it } }
 
     fun topic(id: String?): GrammarTopic? = grammar.firstOrNull { it.id == id }

@@ -80,6 +80,36 @@ class StoryPathTest {
     }
 
     @Test
+    fun `a side story says the story or chapter it branches off`() {
+        fun chapter(id: String, n: Int) = Chapter(PathStory(id, id, "", emptyList()), n, null, emptyList())
+        val ramen = PathSeries("ramen", "Ramen night", "", emptyList(), listOf(chapter("ramen/a", 1), chapter("ramen/b", 2), chapter("ramen/c", 3)))
+        val konbini = PathSeries("konbini", "Midnight konbini", "", listOf("ramen"), listOf(chapter("konbini/a", 1)), side = true)
+        fun side(after: String) = PathSeries("x", "X", "", listOf(after), listOf(chapter("x/a", 1)), side = true)
+        val catalog = StoryCatalog(listOf(ramen, konbini), emptyList())
+        assertEquals("Ramen night 3 · ramen/c", catalog.branchesFrom(side("ramen/c")))
+        assertEquals("Ramen night", catalog.branchesFrom(side("ramen")))
+        // A one-chapter story's only chapter goes by its title.
+        assertEquals("Midnight konbini", catalog.branchesFrom(side("konbini/a")))
+        assertNull(catalog.branchesFrom(ramen.copy(after = emptyList())))
+    }
+
+    @Test
+    fun `finishing a chapter opens the stories that branch off it, once all they follow is read`() {
+        fun chapter(id: String, n: Int) = Chapter(PathStory(id, id, "", emptyList()), n, null, emptyList())
+        val ramen = PathSeries("ramen", "Ramen night", "", emptyList(), listOf(chapter("ramen/a", 1), chapter("ramen/b", 2)))
+        val house = PathSeries("house", "House", "", listOf("ramen"), listOf(chapter("house/a", 1), chapter("house/b", 2)))
+        val wait = PathSeries("wait", "The wait", "", listOf("ramen/a"), listOf(chapter("wait/a", 1)), side = true)
+        val both = PathSeries("both", "Both", "", listOf("ramen", "house/a"), listOf(chapter("both/a", 1)))
+        val catalog = StoryCatalog(listOf(ramen, house, wait, both), emptyList())
+        assertEquals(listOf(wait), catalog.branchesAt("ramen/a", emptySet()))
+        // A story that follows a whole story opens with its last chapter, once the rest of it is read too.
+        assertEquals(listOf(house), catalog.branchesAt("ramen/b", setOf("ramen/a")))
+        assertEquals(emptyList(), catalog.branchesAt("ramen/b", emptySet()))
+        assertEquals(listOf(both), catalog.branchesAt("house/a", setOf("ramen/a", "ramen/b")))
+        assertEquals(emptyList(), catalog.branchesAt("house/a", setOf("ramen/a")))
+    }
+
+    @Test
     fun `a chapter's topic is new in it on a first reading, in whichever chapter that lists it you reach first`() {
         fun chapter(id: String, n: Int, topic: String?) = Chapter(PathStory(id, id, "", emptyList()), n, topic, emptyList())
         val ta = GrammarTopic("ta", "～た", "Did", listOf("ta"), "", PathStory("grammar/ta", "～た", "来た。", listOf("Came.")))

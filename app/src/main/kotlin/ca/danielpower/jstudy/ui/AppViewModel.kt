@@ -243,6 +243,10 @@ sealed interface Screen {
         val lock: LockInfo? = null,
         /** The first lines shown in romaji while they have kana you haven't practised, by chapter id. */
         val romaji: Map<String, String> = emptyMap(),
+        /** The chapter Home suggests, whose story leads the list as "Next on your path". */
+        val next: ChapterEntry? = null,
+        /** Where each side story, or a story that follows a chapter, branches off, by story id: "After Ramen night 3 · Which one?". */
+        val branches: Map<String, String> = emptyMap(),
     ) : Screen
 
     /** A story with more than one chapter: its chapters, and why one is locked once you tap it. */
@@ -353,7 +357,8 @@ data class ReadImpact(
 
 /** The next chapter to read, and how to name it on the button. */
 /** A chapter to go to, and its button's label; [back] is a quieter link to pick up at your first unread chapter. */
-data class NextStep(val storyId: Long, val label: String, val back: NextStep? = null)
+/** [branch] is a quieter link to a new story finishing the chapter opened. */
+data class NextStep(val storyId: Long, val label: String, val back: NextStep? = null, val branch: NextStep? = null)
 
 
 
@@ -1081,12 +1086,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         showStories()
     }
 
-    private fun showStories() {
+    private fun showStories() = repo.onePath {
         val path = repo.storyPath()
         val nothingNew = nothingNew(path)
+        val next = repo.suggestedChapter(now())
         // The chapters whose first line the Read tab shows: each story's next, and those with nothing new.
         val aside = repo.warmUpsAside()
-        val lines = path.filter { it.shown }.map { it.next ?: it.chapters.first() } + nothingNew + listOfNotNull(aside?.let { it.next ?: it.chapters.first() })
+        val lines = path.filter { it.shown }.map { it.next ?: it.chapters.first() } + nothingNew + listOfNotNull(next, aside?.let { it.next ?: it.chapters.first() })
         _screen.value = Screen.Stories(
             path = path,
             aside = aside,
@@ -1094,6 +1100,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             nothingNew = nothingNew,
             place = repo.readerPlace(),
             romaji = repo.firstLineRomaji(lines),
+            next = next,
+            branches = repo.branches(),
         )
     }
 
@@ -1297,17 +1305,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * After [chapter]: its story's next chapter ([Suggest.after]), with a link to pick up at the first one you haven't
      * read when you've re-read an earlier one; or else the next story on the path that has one.
      */
-    private fun nextStep(chapter: ChapterEntry): NextStep? {
+    private fun nextStep(chapter: ChapterEntry): NextStep? = repo.onePath {
         val path = repo.storyPath()
         val here = path.firstOrNull { it.series.id == chapter.series.id }
         val after = here?.chapters?.let { c -> Suggest.after(c, c.indexOfFirst { it.story.id == chapter.story.id }, { it.ready }, { it.read }) }
-        if (after != null) {
+        val step = if (after != null) {
             fun name(c: ChapterEntry) = "${c.chapter.number}. ${c.chapter.story.title}"
-            return NextStep(after.next.story.id, "Next: ${name(after.next)}", after.back?.let { NextStep(it.story.id, "Pick up at ${name(it)}") })
+            NextStep(after.next.story.id, "Next: ${name(after.next)}", after.back?.let { NextStep(it.story.id, "Pick up at ${name(it)}") })
+        } else {
+            val other = path.firstOrNull { it.series.id != chapter.series.id && it.next != null } ?: return@onePath null
+            NextStep(other.next!!.story.id, "Next story: ${other.series.title}")
         }
-        val other = path.firstOrNull { it.series.id != chapter.series.id && it.next != null } ?: return null
-        val next = other.next!!
-        return NextStep(next.story.id, "Next story: ${other.series.title}")
+        // A story that branches off here, as a quiet second way on (#295); Next stays the main one.
+        val branch = repo.branchesOpenedBy(chapter).firstOrNull { it.next!!.story.id != step.storyId }
+        step.copy(branch = branch?.let { NextStep(it.next!!.story.id, "New story open: ${it.series.title}") })
     }
 
     /**
