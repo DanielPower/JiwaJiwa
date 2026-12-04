@@ -144,23 +144,32 @@ class Reviewer(
     /**
      * Whether reading [card]'s word in a story without looking it up counts
      * as a [read]: a review card once it's due, or a word still in learning
-     * at most once a study day, so a word only ever read still grows.
+     * at most once a study day, so a word only ever read still grows. A word
+     * the reading level filled in counts before its first review too, from
+     * the day after the fill: meeting it is evidence you know it (#347).
      */
     fun readCounts(card: Card, now: Long): Boolean = when (card.state) {
-        CardState.REVIEW -> card.dueAt <= now
+        CardState.REVIEW -> card.dueAt <= now || awaitsFirstReview(card) && lastSeenDay(card)!! < clock.dayOf(now)
         CardState.LEARNING -> lastSeenDay(card)?.let { it < clock.dayOf(now) } ?: false
         else -> false
     }
+
+    /** A word the reading level filled in that hasn't been answered or read since. */
+    private fun awaitsFirstReview(card: Card) = card.startSource == StartSource.LEVEL && card.reps == 0 && card.lastReviewAt != null
 
     /**
      * A word read in a story without looking it up. Context helps in a
      * story, so it's worth [READ_SHARE] of a Right answer's stability gain,
      * and leaves difficulty alone. A word still in learning goes to review,
-     * from [READ_START_STABILITY] if no answer has given it one yet.
+     * from [READ_START_STABILITY] if no answer has given it one yet. Read
+     * before it's due, its review never comes sooner than it would have:
+     * a level's words trickle in over months, and a read shouldn't undo that.
      */
     fun read(card: Card, progress: WordProgress, now: Long, fuzz: Random? = null): Answer {
         require(card.state == CardState.REVIEW || card.state == CardState.LEARNING)
-        return grade(card, progress, Rating.GOOD, now, fuzz, read = true)
+        val read = grade(card, progress, Rating.GOOD, now, fuzz, read = true)
+        if (card.state != CardState.REVIEW || read.card.dueAt >= card.dueAt) return read
+        return read.copy(card = read.card.copy(dueAt = card.dueAt), log = read.log.copy(dueAt = card.dueAt))
     }
 
     private fun lastSeenDay(card: Card): Long? = card.lastReviewAt?.let { clock.dayOf(it) } ?: card.introducedDay

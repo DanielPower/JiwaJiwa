@@ -217,6 +217,39 @@ class CardsTest {
     }
 
     @Test
+    fun `a word filled in by level counts as read before its first review, from the day after the fill, once`() {
+        val fill = at("2026-10-10T20:00")
+        val known = reviewer.markKnownFor(Card(id = 1, wordId = 7, direction = Direction.RECOGNITION), WordProgress(7), 15, 5, fill)
+        assertFalse(reviewer.readCounts(known.card, fill + 3_600_000), "not the day it was filled in")
+        val now = at("2026-10-12T20:00")
+        assertTrue(reviewer.readCounts(known.card, now))
+        val read = reviewer.read(known.card, known.progress, now)
+        assertEquals(LogKind.READ, read.log.kind)
+        assertEquals(1, read.card.reps)
+        assertTrue(read.card.stability!! > 15.0)
+        assertTrue(read.card.dueAt > known.card.dueAt, "its first review moves back")
+        assertTrue(read.progress.productionUnlocked)
+        assertFalse(reviewer.readCounts(read.card, now + 86_400_000), "after that, only once it's due")
+    }
+
+    @Test
+    fun `reading a filled word early never brings a review spread months out forward`() {
+        val fill = at("2026-10-10T20:00")
+        val known = reviewer.markKnownFor(Card(id = 1, wordId = 7, direction = Direction.RECOGNITION), WordProgress(7), 15, 200, fill)
+        val read = reviewer.read(known.card, known.progress, at("2026-10-12T20:00"))
+        assertEquals(known.card.dueAt, read.card.dueAt)
+        assertEquals(known.card.dueAt, read.log.dueAt)
+        assertTrue(read.card.stability!! > 15.0)
+    }
+
+    @Test
+    fun `a word marked known by hand still waits until it's due to count as read`() {
+        val now = at("2026-10-10T20:00")
+        val known = reviewer.markKnown(Card(id = 1, wordId = 7, direction = Direction.RECOGNITION), WordProgress(7), 50, now, Random(1))
+        assertFalse(reviewer.readCounts(known.card, known.card.dueAt - 1))
+    }
+
+    @Test
     fun `marking a word known below the production threshold keeps it locked`() {
         val now = at("2026-10-10T20:00")
         val card = Card(id = 1, wordId = 7, direction = Direction.RECOGNITION)
