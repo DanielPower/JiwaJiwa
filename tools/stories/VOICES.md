@@ -3,8 +3,12 @@
 Every voice in `voices.json` is a public voice from Fish Audio's library.
 Fish's own official voices (author "Fish Official") are Fish's to offer for
 any use. A community voice was uploaded by someone else, so before launch each
-one must be re-cast or get Fish's written OK (DAN-50 in the vision doc). When
-you cast or re-cast someone, update this table too. Each voice's page is
+one must be re-cast or get Fish's written OK (DAN-50 in the vision doc).
+
+Cast new characters from Fish official voices unless there's a reason not to,
+and write the reason here. Every community voice adds to the DAN-50 list. The
+narrator matters most, because it reads both the stories and the kana clips.
+When you cast or re-cast someone, update this table too. Each voice's page is
 `https://fish.audio/m/<id>`.
 
 | Who | Voice | Source | Fish id | Author (Fish user id) |
