@@ -60,7 +60,7 @@ Dad heads out to sea before dawn; breakfast is fish again, Kenta asks for ramen 
 
 Dad takes everyone out on his boat from the harbor: a fine day, a strong wind, a blue sea; Kenta is seasick, Yuki catches a fish, and Dad says Sora once meant to be a fisherman too.
 
-- 202 words; 6 new of 6 allowed.
+- 204 words; 6 new of 6 allowed.
 - New: 天気 (てんき, N5), 船 (ふね, N5), 港 (みなと, N4), 風 (かぜ, N5), 青い (あおい, N5), 釣る (つる, N4).
 
 ## Known at the end

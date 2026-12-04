@@ -16,7 +16,7 @@
     [["父の船で、海に出た。", "We headed out to sea in Dad's boat."]],
     [["風が、強い。", "The wind is strong."], ["でも、涼しい。", "But it's cool."], ["最高だ。", "It's perfect."]],
     [["空も、海も、青い。", "The sky and the sea are both blue."], ["東京の空と、全然違う。", "Nothing like the sky in Tokyo."]],
-    [["ユキ|「きれい！」", "\"Beautiful!\""], ["ユキ|「ソラ、海と空、どれが一番きれい？」", "\"Sora, which is prettiest, the sea or the sky?\""]],
+    [["ユキ|「きれい！」", "\"Beautiful!\""], ["ユキ|「海も、空も、きれい！ソラは、海が好き？空が好き？」", "\"They're both beautiful! Sora, do you like the sea or the sky?\""]],
     [["ソラ|「…海、かな。」", "\"…The sea, I think.\""]],
     [["お父さん|「夏の海は、優しいよ。冬の海は、もっと強い。」", "\"The sea's gentle in summer. In winter it's much rougher.\""], ["お父さん|「でも、冬も、雪の日も、仕事だよ。」", "\"But I work in winter too, even on snowy days.\""]],
     [["ケンタさんは、静かだ。", "Kenta's quiet."], ["何も言わない。", "He isn't saying anything."]],
@@ -35,7 +35,7 @@
     [["お父さん|「すごい！ユキさん、上手だ！」", "\"Amazing! Yuki, you're a natural!\""]],
     [["ユキ|「釣った！私、魚を釣った！」", "\"I caught it! I caught a fish!\""], ["ユキさんは、本当にうれしそうだ。", "Yuki looks really happy."]],
     [["ソラ|「僕は、釣れない。」", "\"I can't catch anything.\""], ["お父さん|「ソラは、いつも釣れないね。」", "\"You never can, Sora.\""]],
-    [["お父さん|「でも、ソラは、前は、漁師になるつもりだったよ。」", "\"But Sora used to plan to be a fisherman.\""]],
+    [["お父さん|「でも、ソラは、前は、漁師になるつもりだったよ。」", "\"But back then, Sora was planning to be a fisherman.\""]],
     [["ユキ|「本当に？」", "\"Really?\""], ["ソラ|「…子供だったから。」", "\"…I was a kid.\""]],
     [["お父さん|「毎日、俺の船に来て、『僕も、漁師になる』って言ってた。」", "\"He'd come to my boat every day and say 'I'm going to be a fisherman too.'\""]],
     [["ユキ|「今は？」", "\"And now?\""]],
@@ -43,10 +43,10 @@
     [["父は、何も言わない。", "Dad doesn't say anything."], ["でも、ちょっと笑った。", "But he smiled a little."]],
     [["ケンタ|「…ソラ。もう、帰ろう。」", "\"…Sora. Let's go back.\""], ["ケンタさんは、まだ静かだ。", "Kenta's still quiet."]],
     [["港に帰った。", "We went back to the harbor."], ["ケンタさんは、港で、すぐ寝た。", "Kenta lay straight down at the harbor."]],
-    [["ケンタ|「…港、最高。」", "\"…Dry land. The best.\""], ["ムギが、ケンタさんの顔の近くに来た。", "Mugi came over to Kenta's face."]],
+    [["ケンタ|「…港、最高。」", "\"…The harbor. Best place ever.\""], ["ムギが、ケンタさんの顔の近くに来た。", "Mugi came over to Kenta's face."]],
     [["お父さん|「今夜は、ユキさんの魚を食べよう！」", "\"Tonight, we eat Yuki's fish!\""], ["ユキ|「やった！ありがとう！」", "\"Yes! Thank you!\""]],
     [["夜、祖母が、ユキさんの魚を作った。", "That night, Grandma cooked Yuki's fish."]],
     [["ユキ|「自分で釣った魚、一番おいしい！」", "\"A fish you caught yourself tastes the best!\""], ["お父さん|「でしょ！」", "\"Right?\""]],
-    [["ケンタさんは、今夜は、牛乳だけ。", "Tonight, Kenta's only having milk."], ["ケンタ|「…海は、明日も無理。」", "\"…The sea's a no for tomorrow too.\""]]
+    [["ケンタさんは、今夜は、牛乳だけ。", "Tonight, Kenta's only having milk."], ["ケンタ|「…海は、明日も無理。」", "\"…No sea for me tomorrow, either.\""]]
   ]
 }
