@@ -722,11 +722,14 @@ class KanaDrillTest {
 
         val afternoon = learnAt("2026-10-20T14:00")
         assertEquals(5, counts(afternoon, "2026-10-20T15:00").later)
+        // The time "Done for now" gives for it.
+        assertEquals(at("2026-10-20T17:00"), counts(afternoon, "2026-10-20T15:00").laterAt)
         assertEquals(5, counts(afternoon, "2026-10-20T17:00").check)
 
         // At 10pm: nothing later that night, and the next day's check from the rollover.
         val evening = learnAt("2026-10-20T22:00")
         assertEquals(0, counts(evening, "2026-10-20T22:30").later)
+        assertEquals(null, counts(evening, "2026-10-20T22:30").laterAt)
         assertEquals(0, counts(evening, "2026-10-21T02:00").check)
         assertEquals(5, counts(evening, "2026-10-21T04:01").check)
 

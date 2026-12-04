@@ -245,7 +245,7 @@ sealed interface Screen {
         val nothingNew: List<ChapterEntry> = emptyList(),
         /** Where you left a chapter part way, for its story's bar. */
         val place: ReaderPlace? = null,
-        /** Why a story under Coming up is locked, once you tap it. */
+        /** Why a story under Locked for now is locked, once you tap it. */
         val lock: LockInfo? = null,
         /** The first lines shown in romaji while they have kana you haven't practised, by chapter id. */
         val romaji: Map<String, String> = emptyMap(),
@@ -804,7 +804,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Kana practice from Home's Next card, going on to the cards ([thenCards]) when the card says so. */
     fun startKana(thenCards: Boolean) = launchIo { beginKana(thenCards) }
 
-    /** "5 more" at the end of kana practice: the next set, now. */
+    /** "5 new kana" at the end of kana practice: the next set, now. */
     fun moreKana() = launchIo { beginKana(thenCards = kanaThenCards, more = true) }
 
     /**
@@ -1159,7 +1159,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _screen.value = Screen.Series(entry, romaji = repo.firstLineRomaji(entry.chapters.filter { it.ready || it.read }))
     }
 
-    /** Tapping a locked chapter, or a story under Coming up: what it's missing, and where to find it. */
+    /** Tapping a locked chapter, or a story under Locked for now: what it's missing, and where to find it. */
     fun showLock(chapterId: String) = launchIo {
         val lock = repo.lockInfo(chapterId) ?: return@launchIo
         _screen.update {

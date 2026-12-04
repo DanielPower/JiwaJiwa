@@ -143,7 +143,7 @@ internal fun PracticeButtons(vm: AppViewModel, preview: Boolean = false) {
 
 /**
  * The close button and "New kana · set 2", over a set's lesson and its intro, or "New kana" over a
- * chapter's [preview] ("Coming up soon" there means a later chapter). No total: 47 sets on day one reads as a mountain.
+ * chapter's [preview]. No total: 47 sets on day one reads as a mountain.
  */
 @Composable
 internal fun NewKanaBar(set: Int, onClose: () -> Unit, preview: Boolean = false) {
@@ -532,7 +532,7 @@ private fun KanaDone(step: KanaStep.Done, vm: AppViewModel) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (step.more > 0) {
-                    SecondaryButton(onClick = vm::moreKana, modifier = Modifier.weight(1f).height(56.dp)) { Text("${step.more} more", fontSize = 16.sp) }
+                    SecondaryButton(onClick = vm::moreKana, modifier = Modifier.weight(1f).height(56.dp)) { Text("${step.more} new kana", fontSize = 16.sp) }
                 }
                 if (step.cardsNext > 0) {
                     SecondaryButton(onClick = vm::closeKana, modifier = Modifier.weight(1f).height(56.dp)) { Text("Done", fontSize = 16.sp) }

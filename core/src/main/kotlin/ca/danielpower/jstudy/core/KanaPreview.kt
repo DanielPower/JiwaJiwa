@@ -108,12 +108,12 @@ object KanaPreview {
     }
 
     /**
-     * The line over a later word's kana: "Coming up soon, in アレックス (arekkusu, Alex)",
+     * The line over a later word's kana: "For アレックス (arekkusu, Alex), in a later chapter",
      * its [meaning] (a name in English, else a short gloss) in the brackets, or just its romaji without one.
      */
     fun laterLine(p: PreviewKana, meaning: String): String {
         val said = listOfNotNull(p.reading.takeIf { it != p.word }, p.sound ?: Romaji.of(p.reading), meaning.ifEmpty { null })
-        return "Coming up soon, in ${p.word} (${said.joinToString(", ")})"
+        return "For ${p.word} (${said.joinToString(", ")}), in a later chapter"
     }
 
     /** "は is ha; as a particle it's said wa", for a kana [PreviewKana.said] otherwise. */

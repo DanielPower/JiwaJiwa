@@ -225,7 +225,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                SectionLabel("Coming up · ${waiting.size}")
+                SectionLabel("Locked for now · ${waiting.size}")
                 Icon(
                     if (comingUp) WashiIcons.Up else WashiIcons.Down,
                     contentDescription = if (comingUp) "Hide" else "Show",
@@ -248,7 +248,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
     }
 }
 
-/** Folded stories, and chapters, behind a row like Coming up's: one tap shows them. */
+/** Folded stories, and chapters, behind a row like Locked for now's: one tap shows them. */
 @Composable
 private fun AtLevelFold(count: Int, content: @Composable () -> Unit) {
     if (count == 0) return
@@ -321,7 +321,7 @@ internal fun startReason(start: PathStart, before: String? = null, invite: Boole
     return if (invite) "$why $quick a quick read if you want the story from the start." else why.removeSuffix(".")
 }
 
-/** A story under Coming up: its title, why its first chapter is locked, and a lock. Tap for what would open it. */
+/** A story under Locked for now: its title, why its first chapter is locked, and a lock. Tap for what would open it. */
 @Composable
 private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, onClick: () -> Unit) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
