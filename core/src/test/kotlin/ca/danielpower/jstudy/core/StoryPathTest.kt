@@ -658,8 +658,8 @@ class StoryPathTest {
 
     /**
      * A scene may use a less common word (#650): one on no JLPT list and past the 3,000 most common counts
-     * against the allowance as one new word, and the check says nothing else about it. Skipped where the
-     * dictionary isn't built.
+     * against the allowance as one new word, and the check says nothing else about it, as a problem or a
+     * warning. Skipped where the dictionary isn't built.
      */
     @Test
     fun `a rare word off the JLPT lists only counts against the new word allowance`() {
@@ -680,8 +680,10 @@ class StoryPathTest {
             assertTrue(rare.all { tools.lexicon.entry(it)!!.jlpt == 0 }, "off the JLPT lists: ${rare.map(tools.lexicon::describe)}")
             assertTrue(tools.lexicon.common(3000).none { it.id in rare }, "past the 3,000 most common")
             // Reading in path order and the solver repeat an over-full chapter; its own step says it once.
-            val problems = StoryCheck(tools).problems.filter { it.page?.startsWith("trip/") == true && "read in path order" !in it.text }
+            val check = StoryCheck(tools)
+            val problems = check.problems.filter { it.page?.startsWith("trip/") == true && "read in path order" !in it.text }
             assertEquals(listOf("trip/b: 4 new words, 3 allowed"), problems.map { it.toString() })
+            assertEquals(emptyList(), check.warnings.filter { it.page?.startsWith("trip/") == true })
         }
     }
 
