@@ -167,7 +167,9 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
     val kanaDue = summary.kana?.due ?: 0
     val answered = summary.reviewedToday.takeIf { it > 0 }?.let { "$it answered so far, ${100 * summary.correctToday / it}% right" }
     // Before any word's been started there's nothing to review yet, rather than nothing left.
-    val beforeFirst = due == 0 && !summary.started
+    val beforeFirst = summary.beforeFirstWord
+    // Then, with kana waiting, they're the one thing to do: the word side steps back (#603).
+    val kanaFirst = summary.kanaBeforeWords
     // With nothing left to review, a chapter left part way whose new words are waiting on it.
     val waiting = summary.unfinished?.takeIf { due == 0 && kanaDue == 0 && summary.started && it.newWords > 0 }
     // The button stays pinned at the foot and the rest scrolls, so a small screen never squeezes it.
@@ -184,10 +186,9 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
             if (beforeFirst) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        summary.unfinished?.let { "Finish ${shortName(it.item)} to start reviewing its words" }
-                            ?: "Reviews start after your first story",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
+                        beforeFirstLine(summary.unfinished?.let { shortName(it.item) }, kanaFirst),
+                        style = if (kanaFirst) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.headlineSmall,
+                        fontWeight = if (kanaFirst) FontWeight.Normal else FontWeight.Bold,
                         textAlign = TextAlign.Center,
                     )
                     Text(
@@ -249,21 +250,24 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    SectionLabel("Study days", Modifier.weight(1f))
-                    Text(
-                        "Stats ›",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.clickable(onClick = vm::openStats).padding(horizontal = 8.dp, vertical = 4.dp),
-                    )
+            if (summary.studyDaysShown) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SectionLabel("Study days", Modifier.weight(1f))
+                        Text(
+                            "Stats ›",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.clickable(onClick = vm::openStats).padding(horizontal = 8.dp, vertical = 4.dp),
+                        )
+                    }
+                    StudyHeatmap(summary.answersPerDay, summary.readDays, summary.today)
                 }
-                StudyHeatmap(summary.answersPerDay, summary.readDays, summary.today)
             }
 
-            ComingUp(summary.comingUp, summary.today)
+            // With no word started there's nothing on the way either.
+            if (!kanaFirst) ComingUp(summary.comingUp, summary.today)
         }
 
         Spacer(Modifier.height(22.dp))
@@ -271,7 +275,7 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
             // Kana first, then the cards, so a beginner always has the one thing to press.
             PrimaryButton(onClick = vm::startStudy, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Start studying", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text(kanaButton(kanaFirst), fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     if (due > 0) Text("Kana first, then ${if (due == 1) "1 card" else "$due cards"}", fontSize = 12.sp)
                 }
             }
@@ -313,7 +317,27 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
     }
 }
 
-/** Kana practice while you learn them: what's due, and how many are clear. Start studying runs it. */
+/** Before any word's been started there are no word reviews to speak of yet. */
+internal val Summary.beforeFirstWord: Boolean get() = !anythingDue && !started
+
+/** Kana are waiting and no word has been started, so kana are all there is to study. */
+internal val Summary.kanaBeforeWords: Boolean get() = beforeFirstWord && (kana?.due ?: 0) > 0
+
+/** The study days and their Stats link, left out while only kana wait and no day has a mark yet; a chapter read gives one. */
+internal val Summary.studyDaysShown: Boolean get() = !kanaBeforeWords || answersPerDay.isNotEmpty() || readDays.isNotEmpty()
+
+/** The Review tab's line before any word's been started; [unfinished] names a chapter left part way. */
+internal fun beforeFirstLine(unfinished: String?, kanaWaiting: Boolean): String = when {
+    unfinished != null -> "Finish $unfinished to start reviewing its words"
+    // With kana to practice above it, only the word reviews are waiting.
+    kanaWaiting -> "Word reviews start after your first story"
+    else -> "Reviews start after your first story"
+}
+
+/** The button that runs the waiting kana, and any cards after them. */
+internal fun kanaButton(kanaBeforeWords: Boolean): String = if (kanaBeforeWords) "Practice kana" else "Start studying"
+
+/** Kana practice while you learn them: what's due, and how many are clear. The button below runs it. */
 @Composable
 private fun KanaSection(summary: Summary, vm: AppViewModel) {
     val kana = summary.kana
