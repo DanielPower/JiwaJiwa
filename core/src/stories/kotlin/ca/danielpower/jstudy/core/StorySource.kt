@@ -101,6 +101,10 @@ object StorySource {
             if (meta["side"]?.jsonPrimitive?.boolean == true) put("side", true)
             if (meta["prologue"]?.jsonPrimitive?.boolean == true) put("prologue", true)
             meta["narrator"]?.let { put("narrator", it) }
+            meta["names"]?.let { names ->
+                for (n in names.jsonArray) require(Kana.isKana(n.jsonPrimitive.content)) { "$id: \"names\" lists ${n.jsonPrimitive.content}, which isn't kana: only kana names need listing" }
+                put("names", names)
+            }
             meta["moved"]?.let { put("moved", it) }
         }
     }

@@ -114,6 +114,9 @@ internal object Tokens {
         // で after ない (押さないで。) is ～ないで's, "don't", not the sentence-ending で the tokenizer sometimes files it as.
         t.surface == "で" && t.pos == "助詞" && t.pos2 == "終助詞" && prev?.pos == "助動詞" && prev.base == "ない" ->
             t.copy(pos2 = "接続助詞", pos3 = "*")
+        // すい after お腹 (お腹すいてる, お腹がすいてる) is すく, "be hungry", not 吸う, "breathe in".
+        t.surface == "すい" && t.base == "すう" && (prev?.base == "お腹" || (prev?.surface == "が" && before?.base == "お腹")) ->
+            t.copy(base = "すく", type = "五段・カ行イ音便", reading = "すい")
         // ます quoted with です (「です、ます」) is the ending, not 鱒, a trout.
         t.surface == "ます" && t.pos == "名詞" && prev?.pos == "記号" && before?.base == "です" ->
             Morpheme("ます", "助動詞", "*", "*", "基本形", "特殊・マス", "ます", "ます")
@@ -149,6 +152,10 @@ internal object Tokens {
                     Morpheme("やろ", "動詞", "自立", "*", "未然ウ接続", "五段・ラ行", "やる", "やろ"),
                     Morpheme("う", "助動詞", "*", "*", "基本形", "不変化型", "う", "う"),
                 ) to 2
+            // ～なきゃ before だめなんだって is ～なきゃ and the rest read on their own, not なき and an unknown ゃだめなんだって.
+            t.surface == "なき" && t.base == "ない" && t.pos == "助動詞" && next?.unknown == true && next.surface.startsWith("ゃ") && next.surface.length > 1 ->
+                listOf(t.copy(surface = "なきゃ", form = "仮定縮約２", reading = "なきゃ")) +
+                    Reader.tokenizer.tokenize(next.surface.drop(1)).map { it.morpheme() } to 2
             // いつ opening a sentence (いつ、結婚するの？) is "when", not いる and the old perfect つ.
             t.surface == "い" && t.base == "いる" && next?.surface == "つ" && next.pos == "助動詞" ->
                 listOf(Morpheme("いつ", "名詞", "代名詞", "一般", "*", "*", "いつ", "いつ")) to 2

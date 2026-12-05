@@ -62,6 +62,7 @@ Phase 2, outlined later: passive and causative; ～ておく / ～てある; ～
 | 5 | `messages-from-canada` | Messages from Canada | about 8 | `mihos-manga` | 24 to 25 |
 | 6 | `yukis-song` | Yuki's Song | about 16 | `the-band`, `kentas-first-job`, `messages-from-canada` | 26 to 30 |
 | 7 | `new-year` | New Year at the House | 10 | `yukis-song` | ～方, ～中, ～ておく (#552) |
+| 8 | `spring-next-door` | Spring Next Door | 10 | `new-year` | none (#553) |
 
 All six are main line (#513): each follows whole stories, so Home and Read offer them before the branches, and Messages from Canada and Yuki's Song may use what Kenta's First Job and Miho's Manga teach. Kenta's First Job and The Band both follow New Housemate alone, so neither may use the other's words or topics: Kenta's First Job's polite forms can't appear in The Band. Yuki's Song follows everything before it.
 
@@ -103,3 +104,7 @@ The band gets a slot at a real live house in Shimokitazawa. Yuki finishes the so
 ### New Year at the House (year end and New Year, #552)
 
 Alex stays two more weeks after the show, until the first Monday of the new year. The house's big year-end clean, 木村さん (the owner, a retired teacher in his seventies who lives next door; voiced by 浩明 Hiroaki) and his old building, shopping for New Year food, New Year's Eve, the first shrine visit before dawn, and New Year's lunch. Ends with the train to Narita again. It moves the main walk toward the N4 gate: about 58 of the 522 common N5 words, no new N4 topic. ～方 comes in at chapter 3, ～中 at 6 and ～ておく (`early`) at 9, with lesson-free chapters between. Told in the third person by the usual narrator.
+
+### Spring Next Door (late winter into spring, #553)
+
+A few weeks after Alex flies home, 木村さん slips on the snowy steps of his house next door and hurts his foot; the doctor says he's to stay home until spring. The share house takes turns walking his late wife's dog マル, doing his shopping and keeping him company. His old photos show his thirty years as a high school teacher, and one of his students, 石井さん (now a company president; voiced by 拓也 Takuya), comes to visit. By spring the tree in his garden is in flower, he's walking again, and they have tea in his garden. It takes the main walk past 400 of the 522 common N5 words, with no new grammar topic: it reuses what the walk has taught. Told in the third person by the usual narrator.
