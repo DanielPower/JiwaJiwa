@@ -54,6 +54,7 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | 原田さん (a guest at the inn, about 80) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
 | 木村さん (the share house's owner, in his seventies) | 浩明 Hiroaki | Fish official | `ad06a7fd39004c3486732e9a7ac43bdf` | Fish Official |
 | 石井さん (Kimura-san's old student, about fifty) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
+| 小林さん (the driving school's instructor, in her fifties) | 陽子 Yoko | Fish official | `d0c0671126c449a786160aeeae2ad737` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -112,6 +113,11 @@ seventies: 浩明 Hiroaki, the only official voice of an older man, shared
 with 山田 (The bakery on the hill) and 森田さん (The inn in the mountains).
 Neither is on the main line, so no reader of this story has heard that
 voice as anyone else.
+
+The White Car brings in 小林さん, the driving school's instructor, in her
+fifties, calm and exact: 陽子 Yoko, the clear early-fifties official voice.
+It plays Aoi's mother, Haru's mother and 井上さん, all in branches off the
+main line, so no one on this walk shares it.
 
 The bakery on the hill, Haru's first apartment, Dad's first race and The inn in the mountains each set their own
 `narrator`: アオイ, ハル, ナツキ and コウタ tell them, so each one's voice reads the
