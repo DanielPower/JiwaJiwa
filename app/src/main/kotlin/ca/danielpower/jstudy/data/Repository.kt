@@ -1256,6 +1256,7 @@ class Repository private constructor(context: Context) {
     private class PathOnce {
         var saved: Map<String, SavedStory>? = null
         var path: List<SeriesEntry>? = null
+        var gateCount: Int? = null
     }
     private val pathOnce = ThreadLocal<PathOnce>()
 
@@ -1289,10 +1290,20 @@ class Repository private constructor(context: Context) {
 
     /** What's left of a step to learn: words you haven't started, and grammar you haven't seen. */
     private fun gaps(): (StepNeeds) -> StepGap {
-        val isKnown = known(store.wordStatuses())
+        val statuses = store.wordStatuses()
+        val isKnown = known(statuses)
         val grammar = seenGrammar()
-        return { needs -> StoryPath.gap(needs, isKnown, grammar, catalog) }
+        val gateOpen = grammarGateOpen(catalog.grammar, grammar) { countGate(statuses) }
+        return { needs -> StoryPath.gap(needs, isKnown, grammar, catalog, gateOpen) }
     }
+
+    /** The most common N5 words, by id: read only once the count of them is wanted. */
+    private val commonWords: LongArray by lazy {
+        parseCommonWords(appContext.assets.open("stories/common.json").bufferedReader().use { it.readText() })
+    }
+
+    private fun countGate(statuses: Map<Long, WordStatus>): Int =
+        startedCommon(commonWords, statuses).also { pathOnce.get()?.gateCount = it }
 
     /**
      * Every story that comes with the app, in order, with each chapter and what you haven't learned of it.
@@ -1303,7 +1314,8 @@ class Repository private constructor(context: Context) {
     fun storyPath(): List<SeriesEntry> {
         val once: PathOnce? = pathOnce.get()
         once?.path?.let { return it }
-        return path(aside = false).also { once?.path = it }
+        // In onePath, so the gate's count is shared between the gaps and the lock copy.
+        return onePath { path(aside = false) }.also { once?.path = it }
     }
 
     /**
@@ -1313,7 +1325,7 @@ class Repository private constructor(context: Context) {
      * lists them below the stories.
      */
     fun warmUpsAside(): SeriesEntry? =
-        path(aside = true).firstOrNull { it.series.prologue }?.takeIf { e -> e.chapters.any { !it.read } }
+        onePath { path(aside = true) }.firstOrNull { it.series.prologue }?.takeIf { e -> e.chapters.any { !it.read } }
 
     /** The path, with the warm-ups a learner skipped ([KanaState.warmUpAside]) in place of the rest, when [aside]. */
     private fun path(aside: Boolean): List<SeriesEntry> {
@@ -1370,13 +1382,13 @@ class Repository private constructor(context: Context) {
     }
 
     /**
-     * How many of the most common N5 words you've started, for a gated chapter's lock (#534). Task 4
-     * counts it from stories/common.json; nothing is gated until then, so nothing asks.
+     * How many of the most common N5 words you've started, for a gated chapter's lock: gated grammar
+     * opens at [StoryPath.GATE] ([startedCommon]). The path has already counted them when it asks.
      */
-    private fun gateCount(): Int = 0
+    private fun gateCount(): Int = pathOnce.get()?.gateCount ?: countGate(store.wordStatuses())
 
-    /** How many words the most common list holds (522 today), for the lock sheet; task 4 reads it from stories/common.json. */
-    private fun commonTotal(): Int = 522
+    /** How many words the most common list holds, for the lock sheet. */
+    private fun commonTotal(): Int = commonWords.size
 
     /** Where you met each grammar topic, by topic id: the chapter its lesson came before ([GrammarFirst]). */
     private fun grammarFirst(): Map<String, String> = GrammarFirst.parse(store.getValue(GRAMMAR_FIRST))
