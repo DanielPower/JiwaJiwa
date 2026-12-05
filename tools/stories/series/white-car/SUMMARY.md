@@ -89,9 +89,9 @@ Yuki's first drive on real roads, in the white car with Kimura-san beside her an
 
 ### 9. The beginner's mark (`white-car/the-beginners-mark`)
 
-Yuki takes her road test with 小林さん and passes. At home the whole house is waiting, and Kimura-san has a little green and yellow mark for the back of the white car.
+Yuki takes her road test with Kobayashi-san and passes. At home the whole house is waiting, and Kimura-san has a little green and yellow mark for the back of the white car.
 
-- 200 words; 6 new of 6 allowed.
+- 203 words; 6 new of 6 allowed.
 - New: いかが (N5), どうも (N5), 緑 (みどり, N5), 黄色 (きいろ, N5), 若葉マーク (わかばマーク, not JLPT), 貼る (はる, N5).
 
 ## Known at the end
