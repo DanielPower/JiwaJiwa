@@ -528,20 +528,28 @@ class Repository private constructor(context: Context) {
     private val appContext = context.applicationContext
     // Opened (and after an update, copied out of the app) when first asked for, so the reminder's
     // receivers, which only read progress, never spend their few seconds copying the dictionary.
-    // The app starts it early on a thread of its own ([prepareDictionary]); lazy's lock makes
-    // anything else that asks wait for that one copy to finish, never start a second.
-    val dictionary by lazy(LazyThreadSafetyMode.SYNCHRONIZED) { Dictionary(appContext) }
+    // The app starts it early on a thread of its own ([prepareDictionary]); anything else that asks
+    // waits for that one copy to finish, never starts a second.
+    private val dictionaries = Dictionary.install(appContext)
     private val dictionaryStarted = AtomicBoolean()
+
+    /** The bundled dictionary: after an update that brings a new one, this waits for it to unpack. */
+    val dictionary: Dictionary get() = dictionaries.current()
 
     /**
      * Copy the dictionary out of the app, if it needs it, and open it, on a thread of its own: on a
      * first run that's done while you go through setup, which never needs it ([levelCounts]), so
-     * only finishing setup can wait for it (#468). A failure is left for the next to ask to report.
+     * only finishing setup can wait for it (#468); after an update, the old one serves Home
+     * meanwhile (#535). A failure is left for the next to ask to report.
      */
     fun prepareDictionary() {
         if (dictionaryStarted.getAndSet(true)) return
-        thread(name = "dictionary") { runCatching { dictionary } }
+        dictionaries.starting()
+        thread(name = "dictionary") { runCatching { dictionaries.current() } }
     }
+
+    /** Whether an update's new dictionary is still unpacking; [dictionary] waits for it, Home doesn't. */
+    fun dictionaryUpdating(): Boolean = dictionaries.updating()
     private val store = ProgressStore(context)
     private val wordGraph = WordGraph(store)
 
@@ -1546,6 +1554,15 @@ class Repository private constructor(context: Context) {
     }
 
     /**
+     * [catchUpReadLevel]'s grammar alone: topics come with the app's code, not the dictionary, so
+     * they're met before Home even while an update's dictionary unpacks (#535).
+     */
+    fun catchUpLevelGrammar() {
+        val level = readLevel()
+        if (level != ReadLevel.NONE) meetLevelGrammar(level)
+    }
+
+    /**
      * Fill in the words that joined your level's lists since it was filled (#318: greetings moved to
      * N5 stayed new to N5 readers), as the fill does, leaving every word you have a card for as it is,
      * and meet the grammar topics of your level the stories added since (#362: a new N5 topic sent
@@ -1951,7 +1968,8 @@ class Repository private constructor(context: Context) {
         val seenTopics = rows.mapNotNull { row -> learned[row.topic.id]?.takeIf { row.seen }?.let { row to it } }
         val recentFrom = Recent.from(ownWords.map { it.introducedDay!! } + seenTopics.map { it.second }, today, RECENT_DAYS)
         val recentWords = ownWords.filter { it.introducedDay!! >= recentFrom }.sortedByDescending { it.introducedDay }
-        val entries = dictionary.words(recentWords.map { it.wordId })
+        // Words you've started, for their spelling: the dictionary before an update's has them (#535).
+        val entries = dictionaries.serving { it.words(recentWords.map { w -> w.wordId }) }
         val newWords = recentWords.mapNotNull { w -> entries[w.wordId]?.let { RecentItem.NewWord(it, headword(it)) to w.introducedDay!! } }
         val newGrammar = seenTopics.filter { it.second >= recentFrom }.map { (row, day) -> RecentItem.NewGrammar(row.topic, row.pageId) to day }
         val recent = Recent.pick<RecentItem>(newWords, newGrammar, Int.MAX_VALUE).first

@@ -518,14 +518,21 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         launchIo {
             repo = Repository.get(getApplication())
             // Copied out of the app on a fresh install or a new dictionary: a first run has it ready by the time
-            // setup is done; an update waits for it on the loading screen.
+            // setup is done; after an update Home uses the old one meanwhile (#535).
             repo.prepareDictionary()
             _speech.value = repo.speechSettings()
             DailyReminder.schedule(getApplication(), repo.reminder())
             if (repo.needsSetup()) {
                 _screen.value = Screen.Setup(repo.levelCounts(), reminderMinute = null)
             } else {
-                repo.catchUpReadLevel(now())
+                // The level catch-up's words need the new dictionary's levels: while it unpacks, Home shows first and
+                // they follow it. Its grammar doesn't, so Home never offers a lesson for a topic at your level.
+                if (repo.dictionaryUpdating()) {
+                    repo.catchUpLevelGrammar()
+                    catchUpAfterUnpack()
+                } else {
+                    repo.catchUpReadLevel(now())
+                }
                 if (reopen != null && repo.story(reopen.id) != null) {
                     refreshBadge()
                     val then = reopen.then?.let { repo.story(it) }?.let { NextStep(it.id, readLabel(it)) }
@@ -533,6 +540,18 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 } else {
                     showHome()
                 }
+            }
+        }
+    }
+
+    /** Fills in words that joined your level once the update's dictionary is in, then Home again if it changed. */
+    private fun catchUpAfterUnpack() {
+        viewModelScope.launch(Dispatchers.IO) {
+            // Waits outside [lock], so nothing else waits on it; a failure is the next to ask's to report.
+            if (runCatching { repo.dictionary }.isFailure) return@launch
+            launchIo {
+                repo.catchUpReadLevel(now())
+                (_screen.value as? Screen.Home)?.let { if (!homeCurrent(it)) showHome() }
             }
         }
     }
