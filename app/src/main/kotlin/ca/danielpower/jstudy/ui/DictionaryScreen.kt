@@ -88,7 +88,7 @@ fun DictionaryScreen(state: Screen.Dictionary, vm: AppViewModel, listState: Lazy
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 4.dp),
         )
-        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             WashiChip(selected = state.grammar == null && state.kana == null, onClick = { vm.showGrammar(false) }, label = "Words")
             WashiChip(selected = state.grammar != null, onClick = { vm.showGrammar(true) }, label = "Grammar")
             WashiChip(selected = state.kana != null, onClick = { vm.showKana(true) }, label = "Kana")
@@ -244,6 +244,7 @@ private fun ColumnScope.GrammarList(rows: List<GrammarRow>, vm: AppViewModel) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DictionaryRowItem(row: DictionaryRow, onClick: () -> Unit) {
     val e = row.entry
@@ -252,18 +253,26 @@ private fun DictionaryRowItem(row: DictionaryRow, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(e.display, style = MaterialTheme.typography.titleLarge)
+            val reading: @Composable (Modifier) -> Unit = { modifier ->
                 if (e.secondary != null) {
-                    Spacer(Modifier.width(8.dp))
                     Text(
                         e.secondary,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
+                        maxLines = if (tightRows()) Int.MAX_VALUE else 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = modifier,
                     )
                 }
+            }
+            // Where space is short, a reading that doesn't fit beside its word goes under it.
+            if (tightRows()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(e.display, style = MaterialTheme.typography.titleLarge, modifier = Modifier.align(Alignment.Bottom))
+                reading(Modifier.align(Alignment.Bottom))
+            } else Row(verticalAlignment = Alignment.Bottom) {
+                Text(e.display, style = MaterialTheme.typography.titleLarge)
+                if (e.secondary != null) Spacer(Modifier.width(8.dp))
+                reading(Modifier)
             }
             val (lead, also) = row.glosses
             val muted = MaterialTheme.colorScheme.onSurfaceVariant
