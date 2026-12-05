@@ -120,6 +120,7 @@ fun VerticalStory(
     startAt: Pair<Int, Int>? = null,
 ) {
     val pieces = remember(reading) { pieces(reading) }
+    val labelHeight = pageLabelHeight()
     BoxWithConstraints(modifier) {
         val density = LocalDensity.current
         val rubySize = size * RUBY_RATIO
@@ -130,7 +131,7 @@ fun VerticalStory(
         val colWidth = cell + rubyCell
         val pad = with(density) { PAGE_PADDING.toPx() }
         val width = constraints.maxWidth - 2 * pad
-        val height = constraints.maxHeight - 2 * pad - with(density) { PAGE_LABEL_HEIGHT.toPx() }
+        val height = constraints.maxHeight - 2 * pad - with(density) { labelHeight.toPx() }
         // Keep one cell spare at the foot for hanging punctuation.
         val rows = ((height / cell).toInt() - 1).coerceAtLeast(4)
         val perPage = ((width + gap) / (colWidth + gap)).toInt().coerceAtLeast(1)

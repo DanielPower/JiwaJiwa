@@ -3,6 +3,7 @@ package ca.danielpower.jstudy.ui
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -27,15 +29,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -47,22 +49,22 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -101,8 +103,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.BranchPoint
 import ca.danielpower.jstudy.core.CardState
@@ -111,43 +115,43 @@ import ca.danielpower.jstudy.core.Furigana
 import ca.danielpower.jstudy.core.GrammarPoint
 import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.Headword
-import ca.danielpower.jstudy.core.LessonBlock
-import ca.danielpower.jstudy.core.LessonPiece
-import ca.danielpower.jstudy.core.Lessons
 import ca.danielpower.jstudy.core.HorizontalText
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.Kanjis
-import ca.danielpower.jstudy.core.Romaji
-import ca.danielpower.jstudy.core.RubyBox
-import ca.danielpower.jstudy.core.RubyFit
-import ca.danielpower.jstudy.core.RubyPiece
-import ca.danielpower.jstudy.core.romajiPieces
+import ca.danielpower.jstudy.core.LessonBlock
+import ca.danielpower.jstudy.core.LessonPiece
+import ca.danielpower.jstudy.core.Lessons
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.Narration
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.PathStart
 import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.ReadingWord
+import ca.danielpower.jstudy.core.Romaji
+import ca.danielpower.jstudy.core.RubyBox
+import ca.danielpower.jstudy.core.RubyFit
+import ca.danielpower.jstudy.core.RubyPiece
 import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.StoryPath
 import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordKind
+import ca.danielpower.jstudy.core.romajiPieces
 import ca.danielpower.jstudy.core.unexplainedConjugation
 import ca.danielpower.jstudy.data.ChapterEntry
 import ca.danielpower.jstudy.data.LockInfo
 import ca.danielpower.jstudy.data.ReaderFont
-import ca.danielpower.jstudy.data.ReaderStyle
 import ca.danielpower.jstudy.data.ReaderPlace
+import ca.danielpower.jstudy.data.ReaderStyle
 import ca.danielpower.jstudy.data.SeriesEntry
-import ca.danielpower.jstudy.data.TaughtEarlier
-import ca.danielpower.jstudy.data.taughtEarlier
 import ca.danielpower.jstudy.data.SpeechSettings
 import ca.danielpower.jstudy.data.StoryReading
+import ca.danielpower.jstudy.data.TaughtEarlier
 import ca.danielpower.jstudy.data.Word
 import ca.danielpower.jstudy.data.levelLabel
-import kotlinx.coroutines.launch
+import ca.danielpower.jstudy.data.taughtEarlier
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 // ------------------------------------------------------------------ list
 
@@ -380,7 +384,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
         }
     }
     state.lock?.let { lock ->
-        ModalBottomSheet(onDismissRequest = vm::closeLock, containerColor = MaterialTheme.colorScheme.surface) {
+        ModalBottomSheet(onDismissRequest = vm::closeLock, modifier = Modifier.statusBarsPadding(), containerColor = MaterialTheme.colorScheme.surface) {
             LockSheet(lock, vm)
         }
     }
@@ -395,7 +399,7 @@ private fun FoldRow(label: String, open: Boolean, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         // The label gives way, so large text that wraps it doesn't push the arrow off.
-        SectionLabel(label, Modifier.weight(1f, fill = false))
+        SectionLabel(label.replace(" · ", "\u00a0·\u00a0"), Modifier.weight(1f, fill = false))
         Icon(
             if (open) WashiIcons.Up else WashiIcons.Down,
             contentDescription = if (open) "Hide" else "Show",
@@ -434,12 +438,13 @@ private fun BranchRow(entry: SeriesEntry, point: BranchPoint?, romaji: Map<Strin
             .alpha(if (done) 0.6f else 1f),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text(entry.series.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(entry.series.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
         FirstLine(shownChapter, romaji[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium)
         Text(
             buildAnnotatedString {
-                if (point != null) append("${point.short} · ")
-                withStyle(SpanStyle(color = color, fontWeight = FontWeight.Medium)) { append(status) }
+                // A no-break space keeps each · at the end of its line rather than the start of the next.
+                if (point != null) append("${point.short} · ".replace(" · ", "\u00a0· "))
+                withStyle(SpanStyle(color = color, fontWeight = FontWeight.Medium)) { append(wholeWords(status)) }
             },
             style = MaterialTheme.typography.labelMedium,
             color = muted,
@@ -521,7 +526,7 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, onClick: () -> Un
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(entry.series.title, style = MaterialTheme.typography.titleLarge, color = muted)
-            Text(lockReason(first), style = MaterialTheme.typography.labelMedium, color = muted)
+            Text(wholeWords(lockReason(first)), style = MaterialTheme.typography.labelMedium, color = muted)
         }
         Icon(WashiIcons.Lock, contentDescription = "Locked", modifier = Modifier.size(18.dp), tint = muted)
     }
@@ -575,8 +580,8 @@ private fun PathRow(
         ) {
             Text(entry.series.title, style = MaterialTheme.typography.titleLarge)
             if (branch != null) {
-                // Two lines, so large text or a narrow phone doesn't cut off "not read yet".
-                Text(branch, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                // Room to wrap, so large text or a narrow phone doesn't cut off "not read yet".
+                Text(wholeWords(branch.replace(" · ", "\u00a0· ")), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
             }
             val shownChapter = next ?: entry.chapters.first()
             FirstLine(shownChapter, romaji[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium)
@@ -635,7 +640,7 @@ private fun PathRow(
                 val lesson = remember(entry, easy, next) { if (easy != null) lessonStart(entry, next) else null }
                 if (lesson != null) {
                     Text(
-                        lesson.first,
+                        wholeWords(lesson.first),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
                         color = seal,
@@ -644,7 +649,7 @@ private fun PathRow(
                     )
                 }
                 Text(
-                    when {
+                    wholeWords(when {
                         // Rereading is how furigana fade, so a finished story still invites it.
                         done -> "Read again"
                         lesson != null -> "or $easy"
@@ -653,7 +658,7 @@ private fun PathRow(
                         // What's new in it, as a one-chapter story says, so stories can be compared (#295).
                         !single -> "Ch. ${next.chapter.number} · ${newLabel(next)}"
                         else -> newLabel(next)
-                    },
+                    }),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Medium,
                     color = when {
@@ -866,7 +871,9 @@ private fun NothingNewRow(entry: ChapterEntry, romaji: String?, onClick: () -> U
  */
 @Composable
 private fun FirstLine(entry: ChapterEntry, romaji: String?, style: TextStyle, color: Color = Color.Unspecified) {
-    Text(Speech.firstLine(entry.story.body), style = style, fontFamily = Gothic, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    // Large text fits so little on a line that a second one saves the preview from ending mid-word.
+    val line = Speech.firstLine(entry.story.body)
+    Text(if (largeText()) wholeWords(line) else line, style = style, fontFamily = Gothic, color = color, maxLines = if (largeText()) 2 else 1, overflow = TextOverflow.Ellipsis)
     if (romaji != null) {
         Text(romaji, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
@@ -975,7 +982,7 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
         }
     }
     state.lock?.let { lock ->
-        ModalBottomSheet(onDismissRequest = vm::closeLock, containerColor = MaterialTheme.colorScheme.surface) {
+        ModalBottomSheet(onDismissRequest = vm::closeLock, modifier = Modifier.statusBarsPadding(), containerColor = MaterialTheme.colorScheme.surface) {
             LockSheet(lock, vm)
         }
     }
@@ -999,10 +1006,22 @@ private fun CastChip(name: String, dashed: Boolean = false) {
     )
 }
 
+/** A chapter row's "what's new" short enough to trail it even on a narrow phone: "Ready", "3 new". */
+private const val SHORT_NEWS = 12
+
 /** One chapter: its number and title, its first line or that it's locked (and [why]), and a check, what's new, or a lock. */
 @Composable
 private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boolean, why: Boolean, romaji: String?, onClick: () -> Unit) {
     val locked = !entry.ready && !entry.read
+    // What's new in an open chapter. It trails the row; large text, or a long label on a narrow phone, puts it under the title's lines instead.
+    val news = if (entry.read || entry.atLevel || entry.opensWith != null || locked) null else {
+        val words = entry.gap.words.size
+        wholeWords(
+            if (entry.warmUp) warmUpKana(entry).joinToString(" ")
+            else listOfNotNull(if (words > 0) "$words new" else null, entry.newTopic?.let(::topicLabel)).joinToString(" · ").ifEmpty { "Ready" },
+        )
+    }
+    val stacked = largeText() || (tightRows() && (news?.length ?: 0) > SHORT_NEWS)
     Column {
         Row(
             Modifier
@@ -1029,10 +1048,11 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
                 )
                 if (locked) {
                     // One a lesson can open now always says so: it isn't locked for long (#382).
-                    Text(if (why || entry.opensWith != null) lockReason(entry, story) else "Locked", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (why || entry.opensWith != null) wholeWords(lockReason(entry, story)) else "Locked", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     FirstLine(entry, romaji, MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                if (stacked && news != null) Text(news, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             }
             when {
                 entry.read -> Text("✓", color = MaterialTheme.washi.pine, fontWeight = FontWeight.Bold)
@@ -1040,18 +1060,14 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
                 entry.atLevel -> {}
                 entry.opensWith != null -> {}
                 locked -> Icon(WashiIcons.Lock, contentDescription = "Locked", modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                else -> {
-                    val words = entry.gap.words.size
-                    Text(
-                        if (entry.warmUp) warmUpKana(entry).joinToString(" ")
-                        else listOfNotNull(if (words > 0) "$words new" else null, entry.newTopic?.let(::topicLabel)).joinToString(" · ").ifEmpty { "Ready" },
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        textAlign = TextAlign.End,
-                        // A long topic wraps rather than squeezing the chapter's title.
-                        modifier = Modifier.widthIn(max = 150.dp),
-                    )
-                }
+                news != null && !stacked -> Text(
+                    news,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.End,
+                    // A long topic wraps rather than squeezing the chapter's title.
+                    modifier = Modifier.widthIn(max = 150.dp),
+                )
             }
         }
         if (!next) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -1206,7 +1222,7 @@ private fun chapterName(entry: ChapterEntry) =
 @Composable
 fun LimitSheet(prompt: LimitPrompt, vm: AppViewModel) {
     Column(
-        Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         SectionLabel(listOfNotNull(prompt.chapter, "Over today's limit").joinToString(" · "))
@@ -1217,7 +1233,7 @@ fun LimitSheet(prompt: LimitPrompt, vm: AppViewModel) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         // A suggestion, not a lock: the alternative leads, and reading anyway is one tap.
-        PrimaryButton(onClick = vm::readNothingNew, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+        PrimaryButton(onClick = vm::readNothingNew, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
             Text(if (prompt.nothingNewOpen) "Read something with nothing new" else "Review instead")
         }
         SecondaryButton(onClick = { vm.openStory(prompt.storyId, anyway = true) }, modifier = Modifier.fillMaxWidth()) {
@@ -1342,7 +1358,10 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             WashiIconButton(WashiIcons.Back, "Back", vm::storyBackPressed)
             // One height for every title, so the pane under it never moves between pages (#239).
-            Box(Modifier.weight(1f).height(TITLE_HEIGHT), contentAlignment = Alignment.CenterStart) {
+            val titleLine = MaterialTheme.typography.headlineSmall.lineHeight
+            val titleHeight = with(LocalDensity.current) { maxOf(TITLE_HEIGHT, (titleLine.toDp() * 2)) }
+            val titleRoom = if (reading.lesson == null) Modifier.height(titleHeight) else Modifier.heightIn(min = titleHeight)
+            Box(Modifier.weight(1f).then(titleRoom), contentAlignment = Alignment.CenterStart) {
                 // A chapter's English title, or a grammar page's pattern and its English, isn't read like the story.
                 val lesson = reading.lesson
                 val style = MaterialTheme.typography.headlineSmall
@@ -1352,11 +1371,13 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                     // and romaji over it takes a smaller size, so the two lines always fit.
                     BoxWithConstraints {
                         val romaji = romajiPieces(lesson.title, reading.unreadKana)?.any { it.ruby != null } == true
-                        val fits = with(LocalDensity.current) { maxWidth.toSp() } * 0.95f / titleEms(lesson.title)
+                        // Turned into sp a character at a time: large font sizes don't scale evenly,
+                        // so a share of the width in sp would come out too big.
+                        val fits = with(LocalDensity.current) { (maxWidth * 0.95f / titleEms(lesson.title)).toSp() }
                         val size = minOf(style.fontSize.value, fits.value, if (romaji) TITLE_ROMAJI_SIZE else Float.MAX_VALUE).sp
                         WrittenJapanese(lesson.title, reading.unreadKana, size, Gothic, weight = style.fontWeight)
                     }
-                    Text(lesson.titleEn, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(lesson.titleEn, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (largeText()) 2 else 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             CompositionLocalProvider(LocalContentColor provides if (menu) MaterialTheme.colorScheme.primary else LocalContentColor.current) {
@@ -1382,7 +1403,9 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         // Always there over the story's text or a grammar page, so it never covers them and nothing moves when it fills.
         // Away from the text it would only sit empty, so it shows there just while something's open.
         val pane = paneShown(anyOpen, finished = state.impact != null, onStamp = onStamp)
-        if (pane) Box(Modifier.fillMaxWidth().height(PANE_HEIGHT).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+        // Large text gets a taller pane, though not as much taller, so the story keeps most of the screen.
+        val paneHeight = PANE_HEIGHT * LocalDensity.current.fontScale.coerceIn(1f, 1.4f)
+        if (pane) Box(Modifier.fillMaxWidth().height(paneHeight).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
             val o = open
             val n = note?.let { reading.notes[it] }
             when {
@@ -1428,7 +1451,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.align(Alignment.Center).padding(horizontal = 32.dp),
+                    modifier = Modifier.align(Alignment.Center).verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 4.dp),
                 )
                 o.sentence -> {
                     // Its own line of the narration, when it has something to say and something to say it with.
@@ -1590,7 +1613,7 @@ private fun AudioMenu(speech: SpeechSettings, missing: Boolean, onRate: (Float) 
     if (missing) {
         val context = LocalContext.current
         Column(
-            Modifier.fillMaxSize().padding(horizontal = 32.dp),
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -1690,7 +1713,7 @@ private fun HorizontalStory(
     // quotes in a run of dialogue all start in line, after its widest name.
     // A quote that wraps carries on a character further in.
     // The name keeps the text's line height, so it sits on about the same baseline.
-    val nameStyle = TextStyle(fontSize = (size * NAME_RATIO).sp, lineHeight = (size * 1.5f).sp, fontFamily = family)
+    val nameStyle = TextStyle(fontSize = (size * NAME_RATIO).sp, lineHeight = NAME_LINE, fontFamily = family)
     val nameColumns = remember(reading, density, size, family) {
         val space = with(density) { (size * NAME_GAP).sp.toPx() }
         val rubyStyle = TextStyle(fontSize = rubySize.sp, fontFamily = family)
@@ -1702,12 +1725,13 @@ private fun HorizontalStory(
         columns.map { it?.let { w -> maxOf(w, romaji) + space } }
     }
     val charWidth = with(density) { size.sp.toPx() }
+    val labelHeight = pageLabelHeight()
     BoxWithConstraints(modifier) {
-        val lineHeight = with(density) { (rubySize * 1.2f).sp.toPx() + (size * 1.5f).sp.toPx() }
+        val lineHeight = with(density) { rubySize.sp.toPx() * RUBY_LINE.value + size.sp.toPx() * TEXT_LINE.value }
         val gap = with(density) { PARAGRAPH_GAP.toPx() }
         // A pixel or two spare, so rounding never pushes a word past the edge.
         val width = constraints.maxWidth - with(density) { (PAGE_PADDING_H * 2 + 2.dp).toPx() }
-        val height = constraints.maxHeight - with(density) { (PAGE_PADDING * 2 + PAGE_LABEL_HEIGHT).toPx() }
+        val height = constraints.maxHeight - with(density) { (PAGE_PADDING * 2 + labelHeight).toPx() }
         val pages = remember(flows, nameColumns, width, height, lineHeight, gap) {
             val lines = flows.mapIndexed { p, flow ->
                 val column = nameColumns[p] ?: 0f
@@ -1738,7 +1762,7 @@ private fun HorizontalStory(
                             if (line.words.first == 0) {
                                 Column(Modifier.width(columnDp)) {
                                     reading.speakerRomaji(line.paragraph)?.let {
-                                        Text(it, fontSize = rubySize.sp, lineHeight = (rubySize * 1.2f).sp, fontFamily = family, softWrap = false, color = nameColor)
+                                        Text(it, fontSize = rubySize.sp, lineHeight = RUBY_LINE, fontFamily = family, softWrap = false, color = nameColor)
                                     }
                                     Text(reading.speakers[line.paragraph].orEmpty(), style = nameStyle, color = nameColor, softWrap = false)
                                 }
@@ -1755,7 +1779,7 @@ private fun HorizontalStory(
                                     textSize = size.sp,
                                     open = openNote == p,
                                     onClick = { onNote(p) },
-                                    modifier = Modifier.width(with(density) { markerWidth.toDp() }).height(with(density) { (size * 1.5f).sp.toDp() }),
+                                    modifier = Modifier.width(with(density) { markerWidth.toDp() }).height(with(density) { (size.sp.toPx() * TEXT_LINE.value).toDp() }),
                                 )
                                 continue
                             }
@@ -1955,8 +1979,8 @@ private fun LessonPage(
             }
         }
         then?.let {
-            PrimaryButton(onClick = onRead, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp).height(52.dp)) {
-                Text(it.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            PrimaryButton(onClick = onRead, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp).heightIn(min = 52.dp)) {
+                Text(it.label, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             }
         }
     }
@@ -1986,7 +2010,7 @@ internal fun WrittenJapanese(
     Row(modifier, verticalAlignment = Alignment.Bottom) {
         for (piece in pieces) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(piece.ruby ?: " ", fontSize = rubySize, lineHeight = rubySize * 1.2f, fontFamily = family, color = color, maxLines = 1, softWrap = false)
+                Text(piece.ruby ?: " ", fontSize = rubySize, lineHeight = RUBY_LINE, fontFamily = family, color = color, maxLines = 1, softWrap = false)
                 Text(piece.base, fontSize = size, fontFamily = family, fontWeight = weight, color = color, softWrap = false)
             }
         }
@@ -2117,7 +2141,7 @@ internal fun StoryPager(
                 page(it)
             }
         }
-        Box(Modifier.fillMaxWidth().height(PAGE_LABEL_HEIGHT), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(pageLabelHeight()), contentAlignment = Alignment.Center) {
             pageLabel(state.currentPage, count)?.let {
                 Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -2188,6 +2212,17 @@ private fun titleEms(title: String): Float = title.sumOf { c -> if (c == ' ' || 
 /** How strong the faint line under a word in plain ink is. */
 internal const val CUE = 0.3f
 
+/**
+ * A story line's furigana and text, as heights of their own sizes. In em, not sp: from
+ * Android 14 large text sizes grow less than small ones, so a line height in sp ended
+ * up shorter than its characters and lines ran into each other.
+ */
+internal val RUBY_LINE = 1.2.em
+internal val TEXT_LINE = 1.5.em
+
+/** [TEXT_LINE] as a speaker's smaller name counts it, so the name keeps the line of the text it labels. */
+private val NAME_LINE = (TEXT_LINE.value / NAME_RATIO).em
+
 /** Furigana's size against the text it sits on. */
 internal const val RUBY_RATIO = 10f / 22f
 
@@ -2211,7 +2246,14 @@ internal fun speakerColor(): Color {
 }
 internal val PAGE_PADDING = 16.dp
 private val PAGE_PADDING_H = 24.dp
-internal val PAGE_LABEL_HEIGHT = 28.dp
+private val PAGE_LABEL_HEIGHT = 28.dp
+
+/** The room under a story's page for its number and "Finish": taller when large text needs it. */
+@Composable
+internal fun pageLabelHeight(): Dp {
+    val line = MaterialTheme.typography.labelLarge.lineHeight
+    return with(LocalDensity.current) { maxOf(PAGE_LABEL_HEIGHT, line.toDp() + 4.dp) }
+}
 private val PARAGRAPH_GAP = 16.dp
 /** Tall enough for a word's first meaning or two and its buttons; the rest scrolls. */
 private val PANE_HEIGHT = 160.dp
@@ -2293,7 +2335,7 @@ private fun StoryWord(
             Text(
                 text = piece.ruby ?: " ",
                 fontSize = rubySize,
-                lineHeight = rubySize * 1.2f,
+                lineHeight = RUBY_LINE,
                 fontFamily = family,
                 maxLines = 1,
                 softWrap = false,
@@ -2304,7 +2346,7 @@ private fun StoryWord(
             Text(
                 text = base,
                 fontSize = size,
-                lineHeight = size * 1.5f,
+                lineHeight = TEXT_LINE,
                 fontFamily = family,
                 softWrap = false,
                 color = color,
@@ -2367,7 +2409,7 @@ private fun JoinedWords(
         Text(
             words.joinToString("") { w -> w.ruby.joinToString("") { it.ruby.orEmpty() } },
             fontSize = rubySize,
-            lineHeight = rubySize * 1.2f,
+            lineHeight = RUBY_LINE,
             fontFamily = family,
             maxLines = 1,
             softWrap = false,
@@ -2378,7 +2420,7 @@ private fun JoinedWords(
             words.forEachIndexed { i, word ->
                 var m = Modifier.storyWordGestures({ onTap(i) }, { onHold(i) })
                 if (marked(i)) m = Modifier.background(seal.copy(alpha = HIGHLIGHT), WashiShape).then(m)
-                Text(word.surface, fontSize = size, lineHeight = size * 1.5f, fontFamily = family, softWrap = false, color = color, modifier = m)
+                Text(word.surface, fontSize = size, lineHeight = TEXT_LINE, fontFamily = family, softWrap = false, color = color, modifier = m)
             }
         }
     }
@@ -2408,9 +2450,10 @@ private val ReaderFont.label: String
 /** The reader's settings, laid out to fit the pane without scrolling. Changes apply as you tap. */
 @Composable
 private fun ReaderMenu(style: ReaderStyle, onChange: (ReaderStyle) -> Unit, direction: Boolean, directionNew: Boolean) {
+    val scroll = if (largeText()) Modifier.scrollWithFade(rememberScrollState()) else Modifier
     Column(
-        Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
+        Modifier.fillMaxSize().then(scroll).padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = if (largeText()) Arrangement.spacedBy(8.dp) else Arrangement.SpaceBetween,
     ) {
         MenuRow("Size") {
             ReaderStyle.SIZES.forEachIndexed { i, size ->
@@ -2439,18 +2482,24 @@ private fun ReaderMenu(style: ReaderStyle, onChange: (ReaderStyle) -> Unit, dire
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MenuRow(label: String, new: Boolean = false, options: @Composable RowScope.() -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Column(Modifier.width(72.dp)) {
-            Text(
-                label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-            )
-            if (new) Text("New", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-        }
+    val name: @Composable () -> Unit = {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+        if (new) Text("New", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+    }
+    // At large text the options wrap after the label rather than cut their words short.
+    if (largeText()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.align(Alignment.CenterVertically).padding(end = 4.dp)) { name() }
+        options()
+    } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.width(72.dp)) { name() }
         options()
     }
 }
@@ -2459,10 +2508,9 @@ private fun MenuRow(label: String, new: Boolean = false, options: @Composable Ro
 @Composable
 private fun RowScope.MenuOption(selected: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
     val ink = MaterialTheme.colorScheme.onSurface
+    val size = if (largeText()) Modifier.heightIn(min = 38.dp).widthIn(min = 56.dp) else Modifier.weight(1f).height(38.dp)
     Box(
-        Modifier
-            .weight(1f)
-            .height(38.dp)
+        size
             .clip(WashiShape)
             .background(if (selected) ink else Color.Transparent)
             .border(1.dp, ink, WashiShape)
@@ -2470,7 +2518,7 @@ private fun RowScope.MenuOption(selected: Boolean, onClick: () -> Unit, content:
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(LocalContentColor provides if (selected) MaterialTheme.colorScheme.surface else ink) {
-            content()
+            Box(Modifier.padding(horizontal = if (largeText()) 8.dp else 0.dp)) { content() }
         }
     }
 }
@@ -2559,7 +2607,7 @@ private fun NoteCard(notes: List<List<LessonPiece>>, reading: StoryReading, fami
                                         Text(
                                             p.ruby ?: " ",
                                             fontSize = rubySize,
-                                            lineHeight = rubySize * 1.2f,
+                                            lineHeight = RUBY_LINE,
                                             fontFamily = family,
                                             maxLines = 1,
                                             softWrap = false,
@@ -2641,29 +2689,35 @@ private fun WordCard(
         ParticleCard(points, reading, ::lessonFor)
         return
     }
+    val large = largeText()
     // Always from the top, so the title line and its buttons sit in the same place for every word.
-    Column(
-        Modifier.fillMaxSize().padding(start = 20.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(title, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.weight(1f, fill = false))
-                if (!grammarOnly && kana != title) {
-                    Text(kana, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                head.alsoWritten?.takeIf { !grammarOnly && head.dictionary == null }?.let {
-                    Text("also $it", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                // A particle on its own isn't said as it is in a sentence (は is wa), so it has no button.
-                if (!grammarOnly) SayButton { onSay(kana) }
+    PaneCard(large, top = 4.dp) {
+        val heading: @Composable RowScope.() -> Unit = {
+            val middle = Modifier.align(Alignment.CenterVertically)
+            Text(title, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = if (large) middle else Modifier.weight(1f, fill = false))
+            if (!grammarOnly && kana != title) {
+                Text(kana, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = middle)
             }
-            // The word's dictionary page, where there is one.
+            head.alsoWritten?.takeIf { !grammarOnly && head.dictionary == null }?.let {
+                Text("also $it", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = middle)
+            }
+            // A particle on its own isn't said as it is in a sentence (は is wa), so it has no button.
+            if (!grammarOnly) SayButton(middle) { onSay(kana) }
+        }
+        // The word's dictionary page, where there is one.
+        val fullEntry: @Composable () -> Unit = {
             if (entry != null) {
                 PaneButton(onClick = { onEntry(entry.id) }) {
                     Text("Full entry →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
                 }
             }
+        }
+        if (large) PaneRow(wraps = true, spacing = 12.dp) {
+            heading()
+            fullEntry()
+        } else Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), content = heading)
+            fullEntry()
         }
         // Under the title, not at the foot of the meanings, so a long entry never cuts it off.
         // A name (さん, 成田) is never a word to learn, even with a dictionary entry: finishing doesn't start it.
@@ -2674,7 +2728,7 @@ private fun WordCard(
             val from = head.dictionary?.takeIf { !grammarOnly }?.let { base ->
                 listOfNotNull("from $base", head.dictionaryReading, head.alsoWritten?.let { "also $it" }).joinToString(" ") + "  ·  "
             } ?: head.alsoRead?.takeIf { !grammarOnly }?.let { "also $it  ·  " }.orEmpty()
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            PaneRow(wraps = large) {
                 val level = from + if (LocalShowLevels.current) levelLabel(entry.jlpt) + "  ·  " else ""
                 val stageColor = masteryColor(status?.mastery ?: 0)
                 Text(
@@ -2696,7 +2750,7 @@ private fun WordCard(
                     },
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f, fill = false),
+                    modifier = if (large) Modifier.align(Alignment.CenterVertically) else Modifier.weight(1f, fill = false),
                 )
                 // A word you're reviewing can be marked forgotten: one Wrong review when you finish, never just for tapping it.
                 if (status != null && status.state == CardState.REVIEW && !status.suspended && reading.lesson == null) {
@@ -2714,10 +2768,7 @@ private fun WordCard(
                 }
             }
         }
-        Column(
-            Modifier.weight(1f, fill = false).scrollWithFade(rememberScrollState()).padding(end = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
+        PaneBody(large, spacing = 4.dp) {
             // While a kana in it isn't clear, its sounds: the answer to a kana you're learning, a tap away.
             // A changed form's follow its dictionary form's (ku · ru → ki · ta), unless that needs a second line.
             if (!grammarOnly) {
@@ -2777,12 +2828,10 @@ private fun WordCard(
 @Composable
 private fun ParticleCard(points: List<GrammarPoint>, reading: StoryReading, lessonFor: (GrammarPoint) -> (() -> Unit)?) {
     val first = points.first()
-    Column(
-        Modifier.fillMaxSize().padding(start = 20.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { PatternName(first, reading, 22.sp) }
+    val large = largeText()
+    PaneCard(large) {
+        PaneRow(wraps = large, spacing = if (large) 12.dp else 0.dp) {
+            Box(if (large) Modifier.align(Alignment.CenterVertically) else Modifier.weight(1f)) { PatternName(first, reading, 22.sp) }
             lessonFor(first)?.let { onLesson ->
                 TextButton(onClick = onLesson) {
                     Text("Grammar lesson →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
@@ -2794,14 +2843,40 @@ private fun ParticleCard(points: List<GrammarPoint>, reading: StoryReading, less
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Column(
-            Modifier.weight(1f, fill = false).scrollWithFade(rememberScrollState()).padding(end = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
+        PaneBody(large, spacing = 2.dp) {
             GrammarBody(first)
             for (point in points.drop(1)) GrammarNote(point, reading, lessonFor(point))
         }
     }
+}
+
+/**
+ * A word or grammar card filling the pane. Its heading stays put and the text under it
+ * scrolls ([PaneBody]); with [large] text the heading is too tall for that, so it all scrolls.
+ */
+@Composable
+private fun PaneCard(large: Boolean, top: Dp = 8.dp, content: @Composable ColumnScope.() -> Unit) {
+    val scroll = if (large) Modifier.scrollWithFade(rememberScrollState()) else Modifier
+    Column(
+        Modifier.fillMaxSize().then(scroll).padding(start = 20.dp, end = 4.dp, top = top, bottom = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        content = content,
+    )
+}
+
+/** The text under a pane card's heading. */
+@Composable
+private fun ColumnScope.PaneBody(large: Boolean, spacing: Dp, content: @Composable ColumnScope.() -> Unit) {
+    val scroll = if (large) Modifier else Modifier.weight(1f, fill = false).scrollWithFade(rememberScrollState())
+    Column(scroll.padding(end = 16.dp), verticalArrangement = Arrangement.spacedBy(spacing), content = content)
+}
+
+/** A row in a pane card, which [wraps] onto more lines at large text. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PaneRow(wraps: Boolean, spacing: Dp = 0.dp, content: @Composable RowScope.() -> Unit) {
+    if (wraps) FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing)) { content() }
+    else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing), content = content)
 }
 
 /**
@@ -2873,11 +2948,9 @@ private fun GrammarLinks(word: ReadingWord, title: String, points: List<GrammarP
 /** A grammar point followed from a word's conjugation line, with ‹ [back] to the word. */
 @Composable
 private fun GrammarCard(point: GrammarPoint, reading: StoryReading, back: String, onBack: () -> Unit, onLesson: (() -> Unit)?) {
-    Column(
-        Modifier.fillMaxSize().padding(start = 20.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    val large = largeText()
+    PaneCard(large) {
+        PaneRow(wraps = large, spacing = 12.dp) {
             Text(
                 "‹ $back",
                 style = MaterialTheme.typography.labelLarge,
@@ -2886,12 +2959,9 @@ private fun GrammarCard(point: GrammarPoint, reading: StoryReading, back: String
                 modifier = Modifier.clickable(onClickLabel = "Back to $back", onClick = onBack).padding(vertical = 6.dp),
             )
             PatternName(point, reading, 22.sp)
-            GrammarLevel(point, onLesson)
+            GrammarLevel(point, onLesson, wraps = large)
         }
-        Column(
-            Modifier.weight(1f, fill = false).scrollWithFade(rememberScrollState()).padding(end = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
+        PaneBody(large, spacing = 2.dp) {
             GrammarBody(point)
         }
     }
@@ -2902,9 +2972,12 @@ private fun GrammarCard(point: GrammarPoint, reading: StoryReading, back: String
 private fun GrammarNote(point: GrammarPoint, reading: StoryReading, onLesson: (() -> Unit)?) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(top = 2.dp)) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 4.dp)) {
-            PatternName(point, reading, 17.sp)
-            GrammarLevel(point, onLesson)
+        val large = largeText()
+        Box(Modifier.padding(top = 4.dp)) {
+            PaneRow(wraps = large, spacing = 12.dp) {
+                PatternName(point, reading, 17.sp)
+                GrammarLevel(point, onLesson, wraps = large)
+            }
         }
         GrammarBody(point)
     }
@@ -2912,12 +2985,12 @@ private fun GrammarNote(point: GrammarPoint, reading: StoryReading, onLesson: ((
 
 /** "Grammar · N5" (just "Grammar" while levels are hidden), filling the row, and the Grammar lesson → link when there's a page for it. */
 @Composable
-private fun RowScope.GrammarLevel(point: GrammarPoint, onLesson: (() -> Unit)?) {
+private fun RowScope.GrammarLevel(point: GrammarPoint, onLesson: (() -> Unit)?, wraps: Boolean) {
     Text(
         "Grammar" + if (LocalShowLevels.current) "  ·  " + levelLabel(point.level) else "",
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.weight(1f),
+        modifier = if (wraps) Modifier.align(Alignment.CenterVertically) else Modifier.weight(1f),
     )
     if (onLesson != null) {
         TextButton(onClick = onLesson) {
@@ -3000,23 +3073,23 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
         val reviewFirst = review != null && (go == null || review.reviewsLead)
         @Composable fun Review(main: Boolean) {
             val label = "Review · ${review?.reviewsDue} due"
-            if (main) PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(label) }
+            if (main) PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(label) }
             else SecondaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth()) { Text(label) }
         }
         if (reviewFirst) Review(main = true)
         if (go != null) {
             val open = { vm.openStory(go.storyId, anyway = pace != null) }
             if (reviewFirst) {
-                SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(go.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
             } else {
-                PrimaryButton(onClick = open, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(go.label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                PrimaryButton(onClick = open, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
             }
         }
         if (review != null && !reviewFirst) Review(main = false)
         // Any new story this one opened.
         for (link in listOfNotNull(nextStep?.branch)) {
             TextButton(onClick = { vm.openStory(link.storyId) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                Text(link.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(link.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             }
         }
         TextButton(onClick = vm::readAgain, modifier = Modifier.align(Alignment.CenterHorizontally)) {
