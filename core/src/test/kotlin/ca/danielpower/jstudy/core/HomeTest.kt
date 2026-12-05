@@ -113,6 +113,8 @@ class HomeTest {
         side: (Int) -> Boolean = { false },
         sizes: List<Int> = needs.map { it.size },
         open: (String) -> Boolean = { true },
+        branch: (Int) -> Boolean = { false },
+        resumed: String? = null,
     ) =
         Suggest.current(
             sizes.indices.map { s -> (0 until sizes[s]).map { "$s/$it" } },
@@ -121,8 +123,9 @@ class HomeTest {
             read = { it in read },
             side = side,
             last = last,
-            resumed = null,
+            resumed = resumed,
             new = new,
+            branch = branch,
         )
 
     @Test
@@ -236,6 +239,38 @@ class HomeTest {
     fun `a side story you're reading carries on, though it has nothing new`() {
         assertEquals("1/1", current(PathStart(0, 0), read = setOf("1/0"), last = 1, new = { false }, side = { it == 1 }))
         assertEquals("1/1", current(PathStart(0, 0), read = setOf("1/0"), last = 1, new = { !it.startsWith("1/") }, side = { it == 1 }))
+    }
+
+    // Three stories of two chapters: story 1 is a branch, listed before the main-line story 2.
+    private fun branched(read: Set<String>, last: Int?, new: (String) -> Boolean = { true }, resumed: String? = null) =
+        current(PathStart(0, 0), read = read, last = last, new = new, sizes = listOf(2, 2, 2), branch = { it == 1 }, resumed = resumed)
+
+    @Test
+    fun `with the story you read last finished, an open main-line story comes before a branch listed earlier`() {
+        assertEquals("2/0", branched(read = setOf("0/0", "0/1"), last = 0))
+    }
+
+    @Test
+    fun `a branch you read last or left part way carries on`() {
+        assertEquals("1/1", branched(read = setOf("0/0", "0/1", "1/0"), last = 1))
+        assertEquals("1/0", branched(read = setOf("0/0", "0/1"), last = 0, resumed = "1/0"))
+    }
+
+    @Test
+    fun `a branch is offered once the main line has nothing left`() {
+        assertEquals("1/0", branched(read = setOf("0/0", "0/1", "2/0", "2/1"), last = 2))
+    }
+
+    @Test
+    fun `a branch with something new comes before a main-line story with nothing new`() {
+        assertEquals("1/0", branched(read = setOf("0/0", "0/1"), last = 0, new = { !it.startsWith("2/") }))
+        // With nothing new in either, the main line first.
+        assertEquals("2/0", branched(read = setOf("0/0", "0/1"), last = 0, new = { false }))
+    }
+
+    @Test
+    fun `main-line stories go ahead of branches, each in the order they came`() {
+        assertEquals(listOf("b", "d", "a", "c"), Suggest.mainLineFirst(listOf("a", "b", "c", "d")) { it == "a" || it == "c" })
     }
 
     // ------------------------------------------------------------ suggestion

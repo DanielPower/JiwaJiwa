@@ -234,6 +234,12 @@ data class StoryCatalog(
         else BranchPoint(at, false, "Set after $from · not read yet", "Set after $name")
     }
 
+    /**
+     * Whether [series] is off the main line: a side story, or one that follows a chapter rather than whole
+     * stories, so it runs alongside that one. Open main-line stories are offered before these (#516).
+     */
+    fun isBranch(series: PathSeries) = series.side || series.after.any { a -> this.series.none { it.id == a } }
+
     /** Whether all that the `after` [id] asks for is in [read]: that chapter, or every chapter of that story. */
     private fun isRead(id: String, read: Set<String>) =
         series.firstOrNull { it.id == id }?.chapters?.all { it.story.id in read } ?: (id in read)

@@ -118,7 +118,8 @@ object Suggest {
     /**
      * The chapter you're on: the one you left part way ([resumed]), else the
      * next in the story you read last ([last], an index into [stories]), else
-     * the first open on the main path. Chapters before [start] are already at
+     * the first open on the main path, a main-line story before a [branch]
+     * (#516). The one you left or read last carries on, branch or not. Chapters before [start] are already at
      * your level, so neither counts them: reading one doesn't move you back.
      * A story with nothing new for you ([new]: no words, grammar or kana to
      * learn) in any chapter it has left is passed over while another has
@@ -139,6 +140,7 @@ object Suggest {
         last: Int?,
         resumed: C?,
         new: (C) -> Boolean = { true },
+        branch: (Int) -> Boolean = { false },
     ): C? {
         fun unread(s: Int) = stories[s].withIndex().filter { (c, ch) -> !start.before(s, c) && !read(ch) }.map { it.value }
         fun next(s: Int) = unread(s).firstOrNull(open)
@@ -146,9 +148,12 @@ object Suggest {
         fun fresh(s: Int) = unread(s).let { left -> left.any(new) || left.size <= CLOSING && stories[s].any(read) }
         fun pick(all: Boolean): C? =
             last?.takeIf { all || side(it) || fresh(it) }?.let(::next)
-                ?: stories.indices.filter { !side(it) && (all || fresh(it)) }.firstNotNullOfOrNull(::next)
+                ?: mainLineFirst(stories.indices.filter { !side(it) && (all || fresh(it)) }, branch).firstNotNullOfOrNull(::next)
         return resumed ?: pick(all = false) ?: pick(all = true)
     }
+
+    /** [stories] with the main line ahead of the branches off it, each in the order they came (#516). */
+    fun <T> mainLineFirst(stories: List<T>, branch: (T) -> Boolean): List<T> = stories.sortedBy(branch)
 
     /** Chapters a started story may have left with nothing new and still be offered: a quick end to its arc. */
     const val CLOSING = 2

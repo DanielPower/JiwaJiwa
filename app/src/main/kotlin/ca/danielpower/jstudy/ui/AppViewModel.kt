@@ -1415,8 +1415,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     /**
-     * After [chapter]: its story's next chapter you haven't read ([Suggest.after]), or else the next story on the
-     * path that has one.
+     * After [chapter]: its story's next chapter you haven't read ([Suggest.after]), or else the first story on the
+     * path that has one, main line before branches.
      */
     private fun nextStep(chapter: ChapterEntry): NextStep? = repo.onePath {
         val path = repo.storyPath()
@@ -1429,7 +1429,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             fun name(c: ChapterEntry) = "${c.chapter.number}. ${c.chapter.story.title}"
             NextStep(after.story.id, pace.withNew("Next: ${name(after)}", adds(after)))
         } else {
-            val other = path.firstOrNull { it.series.id != chapter.series.id && it.next != null } ?: return@onePath null
+            val other = Suggest.mainLineFirst(path.filter { it.series.id != chapter.series.id && it.next != null }) { repo.isBranch(it.series) }
+                .firstOrNull() ?: return@onePath null
             NextStep(other.next!!.story.id, pace.withNew("Next story: ${other.series.title}", adds(other.next!!)))
         }
         // A story that branches off here, as a quiet second way on (#295); Next stays the main one.

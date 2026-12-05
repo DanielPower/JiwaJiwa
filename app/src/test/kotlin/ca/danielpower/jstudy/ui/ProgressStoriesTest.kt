@@ -34,4 +34,13 @@ class ProgressStoriesTest {
         assertEquals(listOf("arrival" to 14), counted(path))
         assertEquals(1, progressStories(path).sumOf { it.readCount })
     }
+
+    @Test
+    fun `you're in the first unfinished main-line story, ahead of a branch listed earlier (#516)`() {
+        val path = listOf(series("housemate", 2, read = 2), series("sora", 8, read = 0), series("job", 10, read = 0))
+        assertEquals(2, nowIn(path, setOf("sora")))
+        // Only the branch left: you're in it. With nothing left, nowhere.
+        assertEquals(1, nowIn(listOf(series("housemate", 2, read = 2), series("sora", 8, read = 0)), setOf("sora")))
+        assertEquals(-1, nowIn(listOf(series("housemate", 2, read = 2)), emptySet()))
+    }
 }
