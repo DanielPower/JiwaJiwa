@@ -31,6 +31,7 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
@@ -187,7 +188,8 @@ private fun RomajiExample() {
     // Large text leaves no room side by side, so the arrow points down from one to the other.
     if (large) Column(Modifier.padding(top = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         before()
-        Text("↓", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // The same arrow turned: the story fonts are cut down to characters already used.
+        Text("→", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.rotate(90f))
         after()
     } else Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
         before()
