@@ -78,7 +78,7 @@ Ten people from a company in Tokyo come for one night, the most guests Kota has 
 
 An old man comes alone: Harada-san, who has stayed in the same room every autumn since his wedding. His wife Fumi died last winter. He puts her watch on the desk, and at dinner he asks for two cups of sake.
 
-- 236 words; 6 new of 7 allowed.
+- 234 words; 6 new of 7 allowed.
 - New: 結婚する (けっこん, N5), 季節 (きせつ, N5), 奥さん (おくさん, N5), おじいさん (N5), 時計 (とけい, N5), お酒 (おさけ, N5).
 - New kana: フ.
 
