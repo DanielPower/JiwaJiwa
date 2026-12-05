@@ -4,10 +4,10 @@
   "kana": ["は"],
   "topic": "wa",
   "paragraphs": [
-    [["東京だ！", "Tokyo!"]],
+    [["東京だ！", "Tokyo!"], ["ついに来た！", "I made it at last!"]],
     [["人が多い。", "There are so many people."], ["ビルが高い。", "The buildings are tall."], ["ビル、ビル、ビル。", "Buildings, buildings, buildings."]],
     [["山は？", "And the mountains?"], ["あ、山はあっちだ。", "Oh, the mountains are that way."]],
-    [["東京は、ビルが高い。", "In Tokyo, the buildings are tall."]],
+    [["山は、大きかった。", "The mountains were big."], ["東京は、ビルが高い。", "In Tokyo, the buildings are tall."]],
     [["高いビルが、きれいだ。", "The tall buildings are beautiful."]]
   ]
 }
