@@ -119,6 +119,23 @@ internal object Tokens {
                     Morpheme("ありがとう", "感動詞", "*", "*", "*", "*", "ありがとう", "ありがとう"),
                     Morpheme("って", "助詞", "格助詞", "連語", "*", "*", "って", "って"),
                 ) to 3
+            // えっと on its own (えっと…, えっと、コーヒー) is "um", not えっ and the quoting と.
+            t.surface == "えっ" && next?.surface == "と" && (after == null || after.pos == "記号") ->
+                listOf(Morpheme("えっと", "感動詞", "*", "*", "*", "*", "えっと", "えっと")) to 2
+            // だし after a noun, ending the clause (近くだし。, 雨だし、), is だ and the listing し, not 出汁, soup stock.
+            t.surface == "だし" && t.pos == "名詞" && tokens.getOrNull(i - 1)?.pos == "名詞" &&
+                (next == null || next.pos == "記号" || next.pos2 == "終助詞") ->
+                listOf(
+                    Morpheme("だ", "助動詞", "*", "*", "基本形", "特殊・ダ", "だ", "だ"),
+                    Morpheme("し", "助詞", "接続助詞", "*", "*", "*", "し", "し"),
+                ) to 1
+            // ゲームやろう！ is やる's "let's", not the listing や and ろう, wax: a noun ending the clause after や never does.
+            t.surface == "や" && t.pos2 == "並立助詞" && next?.surface == "ろう" && next.pos == "名詞" &&
+                (after == null || after.pos == "記号" || after.pos2 == "終助詞") ->
+                listOf(
+                    Morpheme("やろ", "動詞", "自立", "*", "未然ウ接続", "五段・ラ行", "やる", "やろ"),
+                    Morpheme("う", "助動詞", "*", "*", "基本形", "不変化型", "う", "う"),
+                ) to 2
             // ～てたんだ is ～てた and ん, not て and 歎: the い of ～ていた dropped.
             t.pos == "助詞" && t.pos2 == "接続助詞" && t.base in setOf("て", "で") && next?.surface == "たん" && next.pos == "名詞" ->
                 listOf(
