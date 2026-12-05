@@ -110,7 +110,7 @@ fun App(vm: AppViewModel, screen: Screen) {
                     is Screen.ReviewTab -> ReviewTabScreen(screen.summary, vm)
                     is Screen.Review -> ReviewScreen(screen, vm)
                     is Screen.Waiting -> WaitingScreen(screen, vm)
-                    is Screen.Done -> DoneScreen(screen.summary, vm::studyMore, vm::goHome)
+                    is Screen.Done -> DoneScreen(screen.summary, screen.moreProduction, vm::studyMore, vm::goHome)
                     is Screen.Settings -> SettingsScreen(
                         screen,
                         theme,
@@ -758,8 +758,12 @@ internal fun kanaCheckLine(kana: KanaCounts?): String? = kana?.laterAt?.let {
     "A quick kana check at " + Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalTime().format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
 }
 
+/** What "Study more" does, naming English → Japanese cards only when it would bring some in (#606). */
+internal fun studyMoreLine(production: Boolean): String =
+    "Study more brings tomorrow's reviews forward" + (if (production) ", with any English → Japanese cards waiting." else ".")
+
 @Composable
-private fun DoneScreen(summary: Summary, onStudyMore: () -> Unit, onHome: () -> Unit) {
+private fun DoneScreen(summary: Summary, moreProduction: Boolean, onStudyMore: () -> Unit, onHome: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -780,15 +784,16 @@ private fun DoneScreen(summary: Summary, onStudyMore: () -> Unit, onHome: () -> 
                 style = MaterialTheme.typography.bodyLarge,
             )
         }
+        Spacer(Modifier.height(8.dp))
+        // The screen says to stop, so leaving is the main button and carrying on the quieter one (#606).
+        PrimaryButton(onClick = onHome, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Home", fontSize = 18.sp) }
+        SecondaryButton(onClick = onStudyMore, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Study more", fontSize = 18.sp) }
         Text(
-            "Study more brings tomorrow's reviews forward, with any English → Japanese cards waiting.",
+            studyMoreLine(moreProduction),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(8.dp))
-        PrimaryButton(onClick = onStudyMore, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Study more", fontSize = 18.sp) }
-        SecondaryButton(onClick = onHome, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Home", fontSize = 18.sp) }
     }
 }
 

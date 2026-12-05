@@ -678,11 +678,11 @@ class Repository private constructor(context: Context) {
 
     // ------------------------------------------------------------ queue
 
-    private fun limits(settings: StudySettings, clock: StudyClock, now: Long): DailyLimits {
+    private fun limits(settings: StudySettings, clock: StudyClock, now: Long, ahead: StudyAhead = ahead()): DailyLimits {
         val today = clock.dayOf(now)
         return DailyLimits.of(
             settings = settings,
-            ahead = ahead(),
+            ahead = ahead,
             clock = clock,
             now = now,
             // Production cards fill what today's new words leave of the daily limit; filled-in words' have their own.
@@ -821,6 +821,14 @@ class Repository private constructor(context: Context) {
     fun studyMore(now: Long) {
         val clock = clock()
         saveAhead(ahead().studyMore(clock.dayOf(now)))
+    }
+
+    /** Whether one more "Study more" would leave any English → Japanese cards to review. */
+    fun studyMoreAddsProduction(now: Long): Boolean {
+        val settings = settings()
+        val clock = clock(settings)
+        // Only unlocked production cards are new in reviews.
+        return queue(settings, clock, now, ahead().studyMore(clock.dayOf(now))).newCards > 0
     }
 
     // ------------------------------------------------------------ dictionary
@@ -2378,8 +2386,8 @@ class Repository private constructor(context: Context) {
         val later get() = reviewsDue - reviews
     }
 
-    private fun queue(settings: StudySettings, clock: StudyClock, now: Long): Queue {
-        val limits = limits(settings, clock, now)
+    private fun queue(settings: StudySettings, clock: StudyClock, now: Long, ahead: StudyAhead = ahead()): Queue {
+        val limits = limits(settings, clock, now, ahead)
         val reviewsDue = store.count(
             "SELECT COUNT(*) FROM card WHERE state = ? AND $REVIEW_DUE AND suspended = 0",
             CardState.REVIEW.value,
