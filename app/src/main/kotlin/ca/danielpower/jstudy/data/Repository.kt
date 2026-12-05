@@ -568,6 +568,7 @@ data class Stats(
     /** Right and total answers on cards in review, over the last 30 days and ever. */
     val recall30: Pair<Int, Int>,
     val recallAll: Pair<Int, Int>,
+    /** N5 to N1, or none until a reading level is picked. */
     val levels: List<LevelStats>,
     val wordsStarted: Int,
     val totalAnswers: Int,
@@ -576,6 +577,19 @@ data class Stats(
 
 /** Words of one JLPT level by how far along they are. Each count includes the ones after it. */
 data class LevelStats(val label: String, val total: Int, val started: Int, val known: Int, val mastered: Int)
+
+/** N5 to N1: of each level's [counts] words, how many of your [statuses] have started, are known and are mastered. */
+internal fun levelStats(levelOf: Map<Long, Int>, counts: Map<Int, Int>, statuses: Map<Long, WordStatus>): List<LevelStats> =
+    (5 downTo 1).map { level ->
+        val mine = statuses.filter { (id, st) -> levelOf[id] == level && st.state != CardState.NEW && !st.suspended }.values
+        LevelStats(
+            label = "N$level",
+            total = counts[level] ?: 0,
+            started = mine.size,
+            known = mine.count { it.mastery >= MasteryRules.HIDE_AT },
+            mastered = mine.count { it.mastery >= MasteryRules.OFF_AT },
+        )
+    }
 
 /** The daily reminder. There's no default time: [minuteOfDay] is null until you pick one. */
 data class Reminder(val enabled: Boolean, val minuteOfDay: Int?) {
@@ -2126,19 +2140,10 @@ class Repository private constructor(context: Context) {
         val perDay = store.answersAndRightPerDay(today - (HISTORY_DAYS - 1))
         val answers = (0 until HISTORY_DAYS).map { perDay[today - (HISTORY_DAYS - 1) + it] ?: (0 to 0) }
 
-        val levelOf = dictionary.levels()
-        val counts = dictionary.levelCounts()
         val statuses = store.wordStatuses()
-        val levels = (5 downTo 1).map { level ->
-            val mine = statuses.filter { (id, st) -> levelOf[id] == level && st.state != CardState.NEW && !st.suspended }.values
-            LevelStats(
-                label = "N$level",
-                total = counts[level] ?: 0,
-                started = mine.size,
-                known = mine.count { it.mastery >= MasteryRules.HIDE_AT },
-                mastered = mine.count { it.mastery >= MasteryRules.OFF_AT },
-            )
-        }
+        // Like the level seals, only once a reading level is picked (#610).
+        val levels = if (readLevel() == ReadLevel.NONE) emptyList()
+        else levelStats(dictionary.levels(), dictionary.levelCounts(), statuses)
         return Stats(
             today = today,
             forecast = forecast,

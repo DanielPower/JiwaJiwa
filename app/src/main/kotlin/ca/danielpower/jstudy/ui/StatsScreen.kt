@@ -88,9 +88,11 @@ fun StatsScreen(state: Screen.StatsPage, vm: AppViewModel) {
                     if (total > 0) ", $right right" else "",
             )
 
-            Heading("Words by level")
-            for (level in s.levels) LevelRow(level)
-            Legend(listOf("Mastered" to masteryColor(MasteryRules.OFF_AT), "Known" to masteryColor(MasteryRules.HIDE_AT), "Seen" to masteryColor(0)))
+            if (s.levels.isNotEmpty()) {
+                Heading("Words by level")
+                for (level in s.levels) LevelRow(level)
+                Legend(listOf("Mastered" to masteryColor(MasteryRules.OFF_AT), "Known" to masteryColor(MasteryRules.HIDE_AT), "Seen" to masteryColor(0)))
+            }
             Spacer(Modifier.height(24.dp))
         }
     }

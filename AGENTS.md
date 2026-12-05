@@ -235,8 +235,9 @@ Other features (all shipped):
   The word page keeps the dictionary's order.
 - JLPT levels (the seal on cards, word and kanji pages, "N3" in the
   reader's pane) show only once a reading level is picked in setup or
-  Settings (#90): to a beginner with no JLPT plans they're jargon. The
-  Dictionary's level filters stay. Meanings are numbered 1 2 3.
+  Settings (#90): to a beginner with no JLPT plans they're jargon. So does
+  the Stats page's "Words by level" (#610). The Dictionary's level filters
+  stay. Meanings are numbered 1 2 3.
 - Kanji pages, not kanji cards (Daniel, 2026-10-13): meanings, on and kun
   readings (the ones your words use in red), animated stroke order
   (KanjiVG), JLPT level, your words written with it and more words to
