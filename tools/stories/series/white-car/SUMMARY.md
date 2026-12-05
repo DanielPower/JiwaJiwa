@@ -98,7 +98,7 @@ Yuki takes her road test with Kobayashi-san and passes. At home the whole house 
 
 Yuki drives the white car to the festival by the sea, with Daichi's drums, Rin, Kimura-san and Maru on board: a stop for drinks, the first sight of the water, Daichi in the waves, and Kimura-san on the sand thinking of his wife.
 
-- 205 words; 6 new of 6 allowed.
+- 211 words; 6 new of 6 allowed.
 - New: 旅行 (りょこう, N5), 飲み物 (のみもの, N5), メートル (N5), 船 (ふね, N5), 消す (けす, N5), 泳ぐ (およぐ, N5).
 
 ## Known at the end
