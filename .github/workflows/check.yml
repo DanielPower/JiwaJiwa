@@ -76,14 +76,18 @@ jobs:
       - name: Build
         run: ./gradlew :app:assembleRelease :app:bundleRelease :app:assembleDebug
 
-      # The stories aren't committed: the build writes them, so check they made it in.
-      - name: Check the stories are bundled
+      # The stories and dictionary aren't committed: the build writes them, so check they made it in.
+      - name: Check the stories and dictionary are bundled
         run: |
           unzip -l app/build/outputs/apk/debug/app-debug.apk > apk.txt
           grep -q "assets/stories/path.json" apk.txt
           grep -q "assets/stories/needs.json" apk.txt
           grep -q "assets/stories/read/arrival.json" apk.txt
           grep -q "assets/stories/lines.json" apk.txt
+          # The dictionary goes in as xz parts, without the raw database (#468).
+          grep -q "assets/databases/dictionary.db.0.xz" apk.txt
+          grep -q "assets/databases/dictionary.counts" apk.txt
+          if grep -q "assets/databases/dictionary.db$" apk.txt; then exit 1; fi
 
       - uses: actions/upload-artifact@v4
         id: apk

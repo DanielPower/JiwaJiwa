@@ -26,6 +26,7 @@ import tempfile
 import urllib.request
 import zipfile
 from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -38,6 +39,15 @@ OUTPUT = REPO / "app" / "src" / "main" / "assets" / "databases" / "dictionary.db
 # The database's identity, shipped beside it: the app copies the database out
 # of the APK only when this changes, not on every app update (#317).
 IDENTITY = OUTPUT.with_name("dictionary.version")
+# What the APK carries in place of the database: the same bytes in parts of
+# PART bytes (the last shorter), each xz-compressed on its own so the app can
+# unpack them side by side as it copies them out (#468). The app's Dictionary.PART
+# must match.
+PACKED = "dictionary.db.{}.xz"
+PART = 16 << 20
+# The words at each JLPT level, so first-run setup can show them before the
+# database is unpacked (#468).
+COUNTS = OUTPUT.with_name("dictionary.counts")
 CACHE = HERE / ".cache"
 
 # Bump when the table layout changes; the app's queries must match.
@@ -1060,6 +1070,48 @@ def content_digest(path: Path) -> str:
     return h.hexdigest()
 
 
+def pack(chunk: bytes) -> bytes:
+    """One part, xz-compressed with preset 9 and the extreme flag, its dictionary no bigger than the part:
+    the app's decoder allocates the whole dictionary."""
+    filters = [{"id": lzma.FILTER_LZMA2, "preset": 9 | lzma.PRESET_EXTREME, "dict_size": PART}]
+    xz = lzma.compress(chunk, format=lzma.FORMAT_XZ, check=lzma.CHECK_CRC64, filters=filters)
+    if lzma.decompress(xz) != chunk:
+        raise RuntimeError("an xz part doesn't unpack to its bytes")
+    return xz
+
+
+def packed_parts(folder: Path) -> list[Path]:
+    return sorted(folder.glob(PACKED.format("*")), key=lambda p: int(p.name.split(".")[2]))
+
+
+def write_packed(db: Path) -> list[Path]:
+    """Write the database's xz parts beside it, replacing any from an earlier build.
+
+    Four 16 MiB parts come to 0.5 MB more than one xz stream, but a phone
+    unpacks them about four times as fast. They're compressed side by side too.
+    """
+    data = db.read_bytes()
+    with ProcessPoolExecutor() as pool:
+        packed = list(pool.map(pack, [data[i:i + PART] for i in range(0, len(data), PART)]))
+    for old in packed_parts(db.parent):
+        old.unlink()
+    paths = []
+    for i, xz in enumerate(packed):
+        path = db.with_name(PACKED.format(i))
+        path.write_bytes(xz)
+        paths.append(path)
+    return paths
+
+
+def level_counts(path: Path) -> dict[str, int]:
+    """The words at each JLPT level, as the app's Dictionary.levelCounts counts them."""
+    db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        return {str(jlpt): n for jlpt, n in db.execute("SELECT jlpt, COUNT(*) FROM word WHERE jlpt > 0 GROUP BY jlpt ORDER BY jlpt")}
+    finally:
+        db.close()
+
+
 def identity(path: Path, digest: str) -> str:
     """The content digest with the schema (indexes too, which the digest leaves out) and its version."""
     h = hashlib.sha256(digest.encode())
@@ -1270,12 +1322,17 @@ def main() -> int:
 
     write_db(result, OUTPUT)
     digest = content_digest(OUTPUT)
+    # The identity last, so a build cut short never ships an old copy under a new identity.
+    parts = write_packed(OUTPUT)
+    COUNTS.write_text(json.dumps(level_counts(OUTPUT)) + "\n", encoding="utf-8")
     IDENTITY.write_text(identity(OUTPUT, digest) + "\n", encoding="utf-8")
     write_report(result, digest, REPORT)
     print(
         f"wrote {OUTPUT.relative_to(REPO)}: {len(result.words)} JLPT words, {len(result.others)} others, "
         f"{OUTPUT.stat().st_size // 1024} KiB"
     )
+    print(f"wrote {len(parts)} xz parts: {sum(p.stat().st_size for p in parts) // 1024} KiB")
+    print(f"wrote {COUNTS.relative_to(REPO)}")
     print(f"wrote {IDENTITY.relative_to(REPO)}")
     print(f"wrote {REPORT.relative_to(REPO)}")
     return 0

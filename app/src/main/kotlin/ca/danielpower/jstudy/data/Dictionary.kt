@@ -8,7 +8,16 @@ import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.Kanji
 import ca.danielpower.jstudy.core.StorySenses
 import org.json.JSONArray
+import org.json.JSONObject
+import org.tukaani.xz.XZInputStream
+import java.io.BufferedInputStream
 import java.io.File
+import java.io.InputStream
+import java.io.RandomAccessFile
+import java.nio.ByteBuffer
+import java.nio.channels.FileChannel
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.Executors
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
@@ -85,8 +94,9 @@ fun levelLabel(jlpt: Int) = if (jlpt in 1..5) "N$jlpt" else "Other"
 
 /**
  * The read-only word database built by tools/dictionary and shipped in the
- * APK. It is copied to app storage when it's installed and whenever an
- * update brings a different dictionary, not on every app update (#317).
+ * APK, xz-compressed (#468). It is unpacked to app storage when it's
+ * installed and whenever an update brings a different dictionary, not on
+ * every app update (#317).
  *
  * It holds every JMdict entry. The JLPT words have a level and a place in
  * the study order; the rest (level 0) are there to look up while reading.
@@ -443,6 +453,19 @@ class Dictionary internal constructor(
 
         const val NAME = "dictionary.db"
 
+        /**
+         * The database as the APK carries it: in parts of [PART] bytes (the last shorter), each
+         * xz-compressed by tools/dictionary and stored as it is (app/build.gradle.kts). That makes the
+         * APK about 8 MB smaller than a deflated copy, and the parts unpack side by side (#468).
+         */
+        private val PACKED = Regex("""dictionary\.db\.(\d+)\.xz""")
+
+        /** The bytes in every part but the last: tools/dictionary's PART. */
+        internal const val PART = 16 shl 20
+
+        /** Written beside it by tools/dictionary: the words at each JLPT level, as [levelCounts] would count them. */
+        const val COUNTS = "dictionary.counts"
+
         /** Written next to the database by tools/dictionary: a digest of its rows and schema. */
         const val IDENTITY = "dictionary.version"
 
@@ -457,6 +480,19 @@ class Dictionary internal constructor(
 
         internal fun identity(bundled: () -> String, updatedAt: () -> Long): String =
             runCatching(bundled).getOrNull()?.trim()?.takeIf { it.isNotEmpty() } ?: "app:${updatedAt()}"
+
+        /**
+         * The bundled database's [levelCounts], from the file beside it, so first-run setup can show
+         * them while the database is still being unpacked; null if the build didn't write one.
+         */
+        fun bundledCounts(assets: AssetManager): Map<Int, Int>? = runCatching {
+            parseCounts(assets.open("databases/$COUNTS").bufferedReader().use { it.readText() })
+        }.getOrNull()
+
+        internal fun parseCounts(json: String): Map<Int, Int> {
+            val counts = JSONObject(json)
+            return counts.keys().asSequence().associate { it.toInt() to counts.getInt(it) }
+        }
 
         /** Copies the bundled database to app storage unless the copy there is already this one, and opens it. */
         private fun install(context: Context, identity: String): SQLiteDatabase {
@@ -481,16 +517,64 @@ class Dictionary internal constructor(
         private const val COPIED = "copied_version"
 
         private fun copyFromAssets(context: Context, target: File) {
+            val parts = context.assets.list("databases").orEmpty()
+                .mapNotNull { name -> PACKED.matchEntire(name)?.let { it.groupValues[1].toInt() to name } }
+                .sortedBy { it.first }
+            check(parts.isNotEmpty() && parts.map { it.first } == parts.indices.toList()) { "the dictionary's parts are missing" }
+            unpack(parts.map { (_, name) -> { context.assets.open("databases/$name") } }, target)
+        }
+
+        /**
+         * Unpacks the xz [parts] to [target], several side by side, each at its place: into a .tmp
+         * file first, synced to disk, then renamed into place, so nothing ever opens a half-written
+         * database. A copy cut short by the process dying leaves only the .tmp, which the next one
+         * starts again.
+         */
+        internal fun unpack(parts: List<() -> InputStream>, target: File, partSize: Int = PART) {
             target.parentFile?.mkdirs()
             val tmp = File(target.path + ".tmp")
-            context.assets.open("databases/$NAME").use { input ->
-                tmp.outputStream().use { input.copyTo(it) }
+            RandomAccessFile(tmp, "rw").use { file ->
+                file.setLength(0)
+                val pool = Executors.newFixedThreadPool(unpackThreads(parts.size, partSize))
+                try {
+                    parts.mapIndexed { i, open ->
+                        pool.submit<Unit> { unpackPart(open(), file.channel, i.toLong() * partSize, partSize, last = i == parts.lastIndex) }
+                    }.forEach { it.get() }
+                } catch (e: ExecutionException) {
+                    throw e.cause ?: e
+                } finally {
+                    pool.shutdownNow()
+                }
+                file.channel.force(true)
             }
             if (!tmp.renameTo(target)) {
                 target.delete()
                 check(tmp.renameTo(target)) { "could not install the dictionary" }
             }
         }
+
+        private fun unpackPart(packed: InputStream, out: FileChannel, from: Long, partSize: Int, last: Boolean) {
+            var at = from
+            val buffer = ByteArray(BUFFER)
+            XZInputStream(BufferedInputStream(packed, BUFFER)).use { input ->
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    val bytes = ByteBuffer.wrap(buffer, 0, read)
+                    while (bytes.hasRemaining()) at += out.write(bytes, at)
+                }
+            }
+            val size = at - from
+            check(if (last) size in 1..partSize else size == partSize.toLong()) { "a dictionary part unpacked to $size bytes" }
+        }
+
+        /** Each part holds a dictionary its size while it unpacks: as many at once as the cores and a quarter of the heap allow. */
+        private fun unpackThreads(parts: Int, partSize: Int): Int {
+            val runtime = Runtime.getRuntime()
+            return minOf(parts, runtime.availableProcessors(), (runtime.maxMemory() / 4 / partSize).toInt()).coerceAtLeast(1)
+        }
+
+        private const val BUFFER = 1 shl 16
 
         private val PARENTHESES = Regex("\\([^)]*\\)")
 

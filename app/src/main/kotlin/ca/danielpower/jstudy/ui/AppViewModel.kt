@@ -517,6 +517,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         }
         launchIo {
             repo = Repository.get(getApplication())
+            // Copied out of the app on a fresh install or a new dictionary: a first run has it ready by the time
+            // setup is done; an update waits for it on the loading screen.
+            repo.prepareDictionary()
             _speech.value = repo.speechSettings()
             DailyReminder.schedule(getApplication(), repo.reminder())
             if (repo.needsSetup()) {
