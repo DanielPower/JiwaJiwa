@@ -997,11 +997,11 @@
     "id": "you-ni-naru", "title": "～ようになる / ～ようにする", "title_en": "Come to; make a point of", "points": ["you-ni-naru", "you-ni-suru"],
     "summary": "～ようになる says something has changed: 曲がれるようになった, I can turn now. ～ようにする says you make a point of it: 乗るようにする, I'll make sure I drive.",
     "parts": [
-      ["右にも、曲がれるようになった！", "I can turn right now too!"],
+      ["右にも、曲がれるようになった！", "Now I can turn right too!"],
       "～ようになる goes after a verb's plain form, often a can form: 曲がれる, can turn. なる says it has become so, and なった that it's so now.",
       ["毎日、少し運転するようにしよう。", "Let's make a point of driving a little every day."],
       "With する in place of なる, it's what you do on purpose: 運転するようにする, make a point of driving. With ない before it, it's making sure not to: 忘れないようにする.",
-      ["止まる前に、右と左を見るのも、忘れないようにします。", "And I'll make sure I don't forget to look right and left before I stop."]
+      ["曲がる前に、右と左を見るのも、忘れないようにします。", "And I'll make sure I don't forget to look right and left before I turn."]
     ],
     "forms": {
       "head": ["Verb", "With ように"],
@@ -1013,6 +1013,7 @@
       ]
     },
     "more": [
+      "With ～ている, it's a habit you keep up: 毎日、運転するようにしている, I make a point of driving every day.",
       "Politely, they're ～ようになりました and ～ようにします."
     ]
   }

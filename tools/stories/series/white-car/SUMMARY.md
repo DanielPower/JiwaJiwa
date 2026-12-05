@@ -83,7 +83,7 @@ The test on the school's course, at four. Yuki can't eat and keeps looking at th
 
 Yuki's first drive on real roads, in the white car with Kimura-san beside her and Maru in the back: narrow streets, a cat that won't move, a little bridge she gets out to look at first. She can turn right now too, and they agree she'll drive a little every day.
 
-- 200 words; 6 new of 6 allowed.
+- 203 words; 6 new of 6 allowed.
 - Teaches ～ようになる / ～ようにする (`you-ni-naru`).
 - New: 細い (ほそい, N5), 猫 (ねこ, N5), 橋 (はし, N5), 降りる (おりる, N5), 着く (つく, N5), 便利 (べんり, N5).
 
