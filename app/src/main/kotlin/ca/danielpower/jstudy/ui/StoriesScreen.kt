@@ -442,7 +442,8 @@ private fun BranchRow(entry: SeriesEntry, point: BranchPoint?, romaji: Map<Strin
         FirstLine(shownChapter, romaji[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium)
         Text(
             buildAnnotatedString {
-                if (point != null) append("${point.short} · ")
+                // A no-break space keeps each · at the end of its line rather than the start of the next.
+                if (point != null) append("${point.short} · ".replace(" · ", "\u00a0· "))
                 withStyle(SpanStyle(color = color, fontWeight = FontWeight.Medium)) { append(wholeWords(status)) }
             },
             style = MaterialTheme.typography.labelMedium,
@@ -580,7 +581,7 @@ private fun PathRow(
             Text(entry.series.title, style = MaterialTheme.typography.titleLarge)
             if (branch != null) {
                 // Room to wrap, so large text or a narrow phone doesn't cut off "not read yet".
-                Text(wholeWords(branch), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                Text(wholeWords(branch.replace(" · ", "\u00a0· ")), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
             }
             val shownChapter = next ?: entry.chapters.first()
             FirstLine(shownChapter, romaji[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium)
@@ -871,7 +872,8 @@ private fun NothingNewRow(entry: ChapterEntry, romaji: String?, onClick: () -> U
 @Composable
 private fun FirstLine(entry: ChapterEntry, romaji: String?, style: TextStyle, color: Color = Color.Unspecified) {
     // Large text fits so little on a line that a second one saves the preview from ending mid-word.
-    Text(Speech.firstLine(entry.story.body), style = style, fontFamily = Gothic, color = color, maxLines = if (largeText()) 2 else 1, overflow = TextOverflow.Ellipsis)
+    val line = Speech.firstLine(entry.story.body)
+    Text(if (largeText()) wholeWords(line) else line, style = style, fontFamily = Gothic, color = color, maxLines = if (largeText()) 2 else 1, overflow = TextOverflow.Ellipsis)
     if (romaji != null) {
         Text(romaji, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
@@ -1004,11 +1006,14 @@ private fun CastChip(name: String, dashed: Boolean = false) {
     )
 }
 
+/** A chapter row's "what's new" short enough to trail it even on a narrow phone: "Ready", "3 new". */
+private const val SHORT_NEWS = 12
+
 /** One chapter: its number and title, its first line or that it's locked (and [why]), and a check, what's new, or a lock. */
 @Composable
 private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boolean, why: Boolean, romaji: String?, onClick: () -> Unit) {
     val locked = !entry.ready && !entry.read
-    // What's new in an open chapter. It trails the row; large text or a narrow phone puts it under the title's lines instead.
+    // What's new in an open chapter. It trails the row; large text, or a long label on a narrow phone, puts it under the title's lines instead.
     val news = if (entry.read || entry.atLevel || entry.opensWith != null || locked) null else {
         val words = entry.gap.words.size
         wholeWords(
@@ -1016,7 +1021,7 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
             else listOfNotNull(if (words > 0) "$words new" else null, entry.newTopic?.let(::topicLabel)).joinToString(" · ").ifEmpty { "Ready" },
         )
     }
-    val stacked = tightRows()
+    val stacked = largeText() || (tightRows() && (news?.length ?: 0) > SHORT_NEWS)
     Column {
         Row(
             Modifier
