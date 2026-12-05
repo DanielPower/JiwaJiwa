@@ -1979,7 +1979,8 @@ private fun LessonPage(
     val then = state.then
     // Opened before a chapter, the button on into it stays at the foot, above the read-aloud bar,
     // rather than at the end of the scroll, where it first showed half under the bar (#302). With
-    // large text or a narrow phone a pinned one leaves the lesson too little room, so there it ends the scroll (#577).
+    // large text or a narrow phone a pinned one leaves the lesson too little room, so there it scrolls, at the
+    // end of the main part: above "More on …", so opening that never puts it further off (#577).
     val pinned = !tightRows()
     @Composable
     fun ReadButton(label: String, modifier: Modifier) {
@@ -2000,6 +2001,7 @@ private fun LessonPage(
             for ((n, block) in blocks.withIndex()) {
                 // The first block folded under More: the row that opens it, then the rest only once it's open.
                 if (block.more && !blocks[n - 1].more) {
+                    if (!pinned) then?.let { ReadButton(it.label, Modifier) }
                     MoreRow(topic.page.title, more) { more = !more }
                 }
                 if (block.more && !more) continue
@@ -2072,7 +2074,7 @@ private fun LessonPage(
                     }
                 }
             }
-            if (!pinned) then?.let { ReadButton(it.label, Modifier) }
+            if (!pinned && blocks.none { it.more }) then?.let { ReadButton(it.label, Modifier) }
         }
         if (pinned) then?.let { ReadButton(it.label, Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) }
     }
