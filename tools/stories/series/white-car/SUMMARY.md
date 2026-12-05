@@ -59,7 +59,7 @@ An evening at the house studying the rules of the road: red means stop, and a gr
 
 ### 5. The corner (`white-car/the-corner`)
 
-On the school's course, Yuki can't take a corner: too fast, then too wide, then she stalls it. However often she tries, it won't go, but Kobayashi-san says mistakes are fine here, and on the last try she turns it cleanly.
+On the school's course, Yuki can't take a corner: too fast, then too wide, then she brakes too hard. However often she tries, it won't go, but Kobayashi-san says mistakes are fine here, and on the last try she turns it cleanly.
 
 - 200 words; 6 new of 6 allowed.
 - Teaches ～ても (`te-mo`).

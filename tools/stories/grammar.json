@@ -969,11 +969,13 @@
   },
   {
     "id": "te-mo", "title": "～ても", "title_en": "Even if", "points": ["te-mo"],
+    "unmet": ["よくても", "よい"],
+    "unmet_why": "いい's ても form is irregular: よくても, from よい (良い), the older word for いい, which the stories haven't used yet. The note names よい to explain it.",
     "summary": "も on a verb's て form says \"even if\": 失敗しても, even if you make mistakes. Whatever comes first, what comes after still holds.",
     "parts": [
-      ["失敗しても、大丈夫です。", "It's all right to make mistakes."],
-      "Take the て form and add も: 行って, 行っても; 読んで, 読んでも. An adjective swaps い for ～くても: 高い, 高くても.",
-      ["もう一回やっても、うまく曲がれない。", "Even if I try again, I can't turn it right."],
+      ["失敗しても、大丈夫です。", "Even if you make mistakes, it's all right."],
+      "Take the て form and add も: 行って, 行っても; 読んで, 読んでも. An adjective swaps い for ～くても: 高い, 高くても. いい is the odd one again: it changes as よい, so よくても.",
+      ["もう一回やっても、同じだ。", "Even if I try again, it'll be the same."],
       "You've met it already, in ～てもいい: 行ってもいい is \"even if you go, it's fine\", so you may go."
     ],
     "forms": {
