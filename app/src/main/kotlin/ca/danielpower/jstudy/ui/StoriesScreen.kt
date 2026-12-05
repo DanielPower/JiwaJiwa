@@ -1117,7 +1117,7 @@ internal fun chapterNumbers(numbers: List<Int>): String {
  * how many common words you've started ([commonOf]: so far, of how many), then the rest, saying how many
  * of them it takes ([StepGap.waits]). Its rows ([lockRow]) say where to meet each.
  */
-internal fun lockGrammar(entry: ChapterEntry, topics: List<LockTopic>, commonOf: Pair<Int, Int>?): List<String> = buildList {
+internal fun lockGrammar(entry: ChapterEntry, topics: List<LockTopic>, commonOf: Pair<Int, Int>?, own: GrammarTopic? = null): List<String> = buildList {
     for (t in topics.filter { it.gated }) {
         val (so, of) = commonOf ?: (entry.common to null)
         val most = if (of != null) "$of most common beginner words" else "most common beginner words"
@@ -1134,8 +1134,8 @@ internal fun lockGrammar(entry: ChapterEntry, topics: List<LockTopic>, commonOf:
         is Waits.Either -> "It uses two things you haven't met: ${w.a} and ${w.b}. Meet either one in another chapter, and the other's lesson opens with this one."
         is Waits.All -> "It uses ${count(names.size)} things you haven't met: ${StoryPath.andList(names)}. Meet ${if (names.size == 2) "both" else "them all"} in other chapters first."
         is Waits.Some -> {
-            // The topic it brings in itself isn't named: its lesson comes with it.
-            val all = if (names.size == w.of) names else names + "one it brings in itself"
+            // The topic it brings in itself: its lesson comes with it.
+            val all = if (names.size == w.of) names else names + ((own?.let(::topicLabel) ?: "one") + ", which it brings in itself")
             "It uses ${count(w.of)} things you haven't met: ${StoryPath.andList(all)}. Meet ${count(w.needed)} of them in other chapters, and the last one's lesson opens with this one."
         }
         else -> null
@@ -1168,7 +1168,7 @@ private fun LockSheet(lock: LockInfo, vm: AppViewModel) {
     ) {
         SectionLabel(if (entry.series.single) "Locked" else "Chapter ${entry.chapter.number} · locked")
         Text(entry.chapter.story.title, style = MaterialTheme.typography.titleLarge)
-        for (line in lockGrammar(entry, lock.grammar, lock.commonOf)) Text(line, style = MaterialTheme.typography.bodyMedium)
+        for (line in lockGrammar(entry, lock.grammar, lock.commonOf, lock.own)) Text(line, style = MaterialTheme.typography.bodyMedium)
         // A row a topic, to the nearest open chapter that brings it in, lesson first. No row for a gated one.
         val rows = lock.grammar.filter { !it.gated }
         if (rows.isNotEmpty()) Column {

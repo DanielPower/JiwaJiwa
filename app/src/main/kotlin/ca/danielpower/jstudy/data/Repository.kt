@@ -451,6 +451,8 @@ data class LockInfo(
     val earlier: TaughtEarlier?,
     /** For a gated chapter ([StepGap.gated]): how many of the most common words you've started, of how many. */
     val commonOf: Pair<Int, Int>? = null,
+    /** The topic it brings in itself, when it's missing that too: its lesson comes with it. */
+    val own: GrammarTopic? = null,
 )
 
 /**
@@ -1067,7 +1069,7 @@ class Repository private constructor(context: Context) {
             lessons = lessons(),
             extra = extra,
             fromStories = fromStories,
-            teaches = catalog.teaches(story.pathId, if (story.readAt != null) setOf(story.pathId) else emptySet(), grammarKnewBefore(), GrammarFirst.broughtIn(grammarFirst(), story.pathId)),
+            teaches = if (story.readAt != null) null else shownIn(story),
             warmUp = warmUp,
             // A warm-up is the first read of kana met minutes before, so it keeps romaji over every one.
             unreadKana = if (warmUp) KanaCourse.units.map { it.text }.toSet() else kana.unread,
@@ -1077,6 +1079,15 @@ class Repository private constructor(context: Context) {
                 .mapNotNull { name -> catalog.nameGloss(name)?.let { name to it } }.toMap(),
             metReadings = store.metReadings(ids),
         ).let { r -> r.copy(clips = clips(story, r.narration).mapIndexed { i, clip -> if (lead != null && r.narration[i].p == 0) lead.line.clip else clip }) }
+    }
+
+    /** The grammar topic chapter [story] shows as new on a first reading ([GrammarFirst.shownIn]). */
+    private fun shownIn(story: SavedStory): GrammarTopic? {
+        val first = grammarFirst()
+        val uses = needs[story.pathId] ?: return null
+        val topics = uses.grammar.mapNotNull { catalog.topicOf(it)?.id }.distinct() + listOfNotNull(catalog.chapters.firstOrNull { it.second.story.id == story.pathId }?.second?.topic)
+        val read = store.pathStories(topics.mapNotNull { first[it] }.toSet()).filterValues { it.readAt != null }.keys
+        return catalog.teaches(story.pathId, emptySet(), grammarKnewBefore(), GrammarFirst.shownIn(first, story.pathId, topics, read))
     }
 
     /** A line a lesson leads with: where it's from, and the line as "From your stories" shows one. */
@@ -1508,6 +1519,7 @@ class Repository private constructor(context: Context) {
             sources = sources,
             earlier = earlier,
             commonOf = if (entry.gap.gated.isEmpty()) null else entry.common to commonTotal(),
+            own = introduces[entry.chapter.story.id]?.takeIf { it in entry.gap.topics }?.let(catalog::topic),
         )
     }
 

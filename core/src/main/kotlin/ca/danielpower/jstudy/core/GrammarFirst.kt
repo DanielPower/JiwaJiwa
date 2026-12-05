@@ -31,4 +31,13 @@ object GrammarFirst {
     /** The topic [chapter] brought in, if its lesson was read before it. */
     fun broughtIn(first: Map<String, String>, chapter: String): String? =
         first.entries.firstOrNull { it.value == chapter }?.key
+
+    /**
+     * The topic shown as new while you read [chapter] for the first time: the one whose lesson came
+     * before it, else one of [topics] (those it uses) whose lesson came before a chapter you haven't
+     * finished ([read] holds those you have), which finishing this one moves here ([moved]). So the
+     * chapter a topic moves to shows it in indigo and on its end page, as the move happens when it ends.
+     */
+    fun shownIn(first: Map<String, String>, chapter: String, topics: Collection<String>, read: Set<String>): String? =
+        broughtIn(first, chapter) ?: topics.firstOrNull { t -> first[t]?.let { it != chapter && it !in read } == true }
 }

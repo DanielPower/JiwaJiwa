@@ -104,6 +104,10 @@ class StoryPathTest {
         assertEquals(first, GrammarFirst.moved(first, "band/if-we-win", setOf("tara"), read = emptySet()))
         // A topic the chapter doesn't use, or one never met before a chapter, doesn't move.
         assertEquals(first, GrammarFirst.moved(first, "band/the-video", setOf("node"), read = emptySet()))
+        // Read while it's still to move, The video shows ～たら as new, as finishing it will move it there.
+        assertEquals("tara", GrammarFirst.shownIn(first, "band/the-video", setOf("tara", "ga"), read = setOf("arrival/which-way")))
+        assertEquals("tara", GrammarFirst.shownIn(first, "band/if-we-win", setOf("tara"), read = emptySet()))
+        assertNull(GrammarFirst.shownIn(first, "band/the-video", setOf("tara"), read = setOf("band/if-we-win")))
         assertEquals(first, GrammarFirst.parse(GrammarFirst.format(first)))
         assertEquals(emptyMap(), GrammarFirst.parse(null))
     }
