@@ -375,8 +375,8 @@ data class ChapterEntry(
     /** Before where you start on the path ([StoryPath.start]): nothing in it was new to you, so it's folded away. */
     val atLevel: Boolean = false,
     /**
-     * The topics it hasn't met ([StepGap.topics]), each with the first chapter on the path that brings
-     * it in, whose lesson comes before it.
+     * The topics it hasn't met when grammar locks it ([StepGap.grammarLocked]; empty otherwise), each with
+     * the first open chapter that would bring it in on its own ([StoryPath.lessonChapters]), if any.
      */
     val missingTopics: List<Pair<GrammarTopic, Pair<PathSeries, Chapter>?>> = emptyList(),
     /** The stories added it behind where you'd read to, and it hasn't been pointed out yet ([AddedChapters]). */
@@ -1155,6 +1155,13 @@ class Repository private constructor(context: Context) {
     }
 
     /** The chapters that bring in [topic] on their own story's walk, in path order. */
+    /**
+     * For each topic, the open, unread chapters of [chapters] (in path order) whose only missing topic it is
+     * ([StoryPath.lessonChapters]): reading one brings it in, lesson first.
+     */
+    private fun lessonChapters(chapters: List<ChapterEntry>): Map<String, List<ChapterEntry>> =
+        StoryPath.lessonChapters(chapters.filter { !it.read && !it.warmUp }) { it.gap }
+
     private fun introducing(topic: String, chapters: List<ChapterEntry>): List<ChapterEntry> {
         val ids = introductions[topic].orEmpty()
         return ids.mapNotNull { id -> chapters.firstOrNull { it.chapter.story.id == id } }
@@ -1259,17 +1266,19 @@ class Repository private constructor(context: Context) {
                 val left = if (series.prologue) StepGap(emptyList(), emptyList(), needs.allowance) else gap(needs)
                 // A word topic it names, or else the one topic it's missing, whose lesson comes before it.
                 val topic = catalog.topic(c.topic)?.takeIf { !seen.containsAll(it.points) } ?: left.lesson?.let(catalog::topic)
-                val missing = left.topics.mapNotNull(catalog::topic).map { t ->
-                    t to introductions[t.id]?.firstOrNull()?.let { id -> catalog.chapters.firstOrNull { it.second.story.id == id } }
-                }
-                ChapterEntry(series, c, story, left, topic, atLevel = start.before(i, j), missingTopics = missing)
+                ChapterEntry(series, c, story, left, topic, atLevel = start.before(i, j))
             })
         }.filter { !it.series.prologue || it.chapters.isNotEmpty() }
         val added = addedChapters(entries)
+        val bringing = lessonChapters(entries.flatMap { it.chapters })
         return entries.map { s ->
             s.copy(chapters = s.chapters.map { c ->
                 val more = added[c.story.pathId]
-                if (more != null) c.copy(added = true, continues = more) else c
+                // Only grammar that locks it is missing: one topic it brings in itself comes as its lesson.
+                val missing = if (!c.gap.grammarLocked) emptyList() else c.gap.topics.mapNotNull(catalog::topic).map { t ->
+                    t to bringing[t.id]?.firstOrNull()?.let { it.series to it.chapter }
+                }
+                if (more != null || missing.isNotEmpty()) c.copy(added = more != null, continues = more ?: 0, missingTopics = missing) else c
             })
         }
     }
@@ -1383,7 +1392,11 @@ class Repository private constructor(context: Context) {
         val chapters = path.flatMap { it.chapters }
         val entry = chapters.firstOrNull { it.chapter.story.id == chapterId } ?: return null
         val missing = entry.gap.words.mapNotNull { it.wordId }.toSet()
-        val grammar = entry.gap.topics.mapNotNull(catalog::topic).map { topic -> topic to introducing(topic.id, chapters) }
+        // Grammar it can't bring in itself, each with the open chapters that would bring it in, else where the path does.
+        val bringing = lessonChapters(chapters)
+        val grammar = if (!entry.gap.grammarLocked) emptyList() else entry.gap.topics.mapNotNull(catalog::topic).map { topic ->
+            topic to (bringing[topic.id] ?: introducing(topic.id, chapters)).filter { it !== entry }
+        }
         val sources = chapters
             .filter { it.ready && !it.read && it !== entry }
             .map { c -> c to needs.getValue(c.chapter.story.id).words.count { it.wordId in missing } }

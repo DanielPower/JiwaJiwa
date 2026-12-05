@@ -52,12 +52,14 @@ class StoryPathTest {
         val lessons = mapOf("te" to ("～て" to "Arrival 7"), "yo" to ("よ" to null)).let { m -> { point: String -> m[point] } }
         assertEquals("after 4 more of their words", StoryPath.opensAfter(listOf(gap(5), gap(7)), lessons))
         assertEquals("after 1 more of its words", StoryPath.opensAfter(listOf(gap(4)), lessons))
-        // The lesson, with the chapter that teaches it when there's one.
-        assertEquals("after the ～て lesson (Arrival 7)", StoryPath.opensAfter(listOf(gap(9), gap(2, listOf("te"))), lessons))
-        assertEquals("after the よ lesson", StoryPath.opensAfter(listOf(gap(2, listOf("yo"))), lessons))
+        // The lesson, with the chapter that teaches it when there's one, where grammar locks it: two topics not met.
+        assertEquals("after the ～て lesson (Arrival 7)", StoryPath.opensAfter(listOf(gap(9), gap(2, listOf("te", "odd"))), lessons))
+        assertEquals("after the よ lesson", StoryPath.opensAfter(listOf(gap(2, listOf("yo", "odd"))), lessons))
+        // One topic it brings in itself doesn't lock it: its words do.
+        assertEquals("after 6 more of its words", StoryPath.opensAfter(listOf(gap(9, listOf("te"))), lessons))
         // A point with no lesson to name falls back to the words.
-        assertEquals("after 6 more of its words", StoryPath.opensAfter(listOf(gap(9, listOf("odd"))), lessons))
-        assertNull(StoryPath.opensAfter(listOf(gap(1, listOf("odd"))), lessons))
+        assertEquals("after 6 more of its words", StoryPath.opensAfter(listOf(gap(9, listOf("odd", "other"))), lessons))
+        assertNull(StoryPath.opensAfter(listOf(gap(1, listOf("odd", "other"))), lessons))
     }
 
     private fun topic(id: String, vararg points: String, early: Boolean = false) =
@@ -84,6 +86,33 @@ class StoryPathTest {
         // A side story brings in no lesson.
         assertFalse(StoryPath.gap(story.copy(lessons = 0), { true }, setOf("wa"), topics).ready)
         assertTrue(StoryPath.gap(story.copy(lessons = 0), { true }, setOf("wa", "desu"), topics).ready)
+    }
+
+    @Test
+    fun `grammar locks a chapter only past the one lesson it can bring in, and a kept-open chapter still gets one`() {
+        val story = needs("猫は犬です。")
+        val one = StoryPath.gap(story, { false }, setOf("wa"), topics).copy(allowance = 1)
+        assertFalse(one.ready)
+        assertFalse(one.grammarLocked)
+        assertNull(one.lesson)
+        assertEquals("da", one.keptOpenLesson)
+        val two = StoryPath.gap(story, { true }, emptySet(), topics)
+        assertTrue(two.grammarLocked)
+        assertEquals("da", two.keptOpenLesson)
+        assertTrue(StoryPath.gap(story.copy(lessons = 0), { true }, setOf("wa"), topics).grammarLocked)
+    }
+
+    @Test
+    fun `the chapters that bring in each topic on their own are listed once, in path order`() {
+        val gaps = listOf(
+            "a" to StepGap(emptyList(), listOf("te"), 3),
+            "b" to StepGap(emptyList(), listOf("te", "ni"), 3),
+            "c" to StepGap(emptyList(), listOf("ni"), 3, lessons = 0),
+            "d" to StepGap(List(5) { StepWord(it.toLong(), "w") }, listOf("ni"), 3),
+            "e" to StepGap(emptyList(), listOf("te"), 3),
+            "f" to StepGap(emptyList(), emptyList(), 3),
+        )
+        assertEquals(mapOf("te" to listOf("a", "e")), StoryPath.lessonChapters(gaps) { it.second }.mapValues { (_, l) -> l.map { it.first } })
     }
 
     @Test

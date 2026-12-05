@@ -423,6 +423,19 @@ data class StepGap(
     /** The topic whose lesson comes before it, when it's open and brings one in. */
     val lesson: String? get() = topics.singleOrNull()?.takeIf { ready }
 
+    /**
+     * Whether grammar is what holds it back: more topics not met than its lessons can bring in, or a
+     * gated one. One topic it brings in itself never locks it; its words can.
+     */
+    val grammarLocked: Boolean get() = topics.size > lessons || gated.isNotEmpty()
+
+    /**
+     * The lesson before it when it's kept open whatever its gap says (a saved place in it, or its lesson
+     * already read): [lesson] when it's ready, else the first topic it's missing that isn't gated. Any
+     * other topic it misses is read unmet, explained in the word pane as any point is.
+     */
+    val keptOpenLesson: String? get() = lesson ?: topics.firstOrNull { it !in gated }
+
     /** The words reading it would start as new cards: dictionary words only, not names. */
     val newWords get() = words.count { it.wordId != null }
 }
@@ -662,16 +675,29 @@ object StoryPath {
     fun gateOpen(common: Int) = common >= GATE
 
     /**
+     * For each topic, the open chapters of [chapters] (in path order, each with its [gap]) whose only
+     * missing topic it is, in that order: reading any of them brings it in, lesson first. Built once per
+     * path, for a locked chapter's sheet to point to and Next to stop at. A side chapter is never in it,
+     * since it brings in no lesson.
+     */
+    fun <T> lessonChapters(chapters: List<T>, gap: (T) -> StepGap): Map<String, List<T>> {
+        val out = LinkedHashMap<String, MutableList<T>>()
+        for (c in chapters) gap(c).lesson?.let { out.getOrPut(it, ::ArrayList) += c }
+        return out
+    }
+
+    /**
      * What opens [gaps], a story's locked chapters, in a few words: the main
-     * thing missing. Grammar you haven't met comes first, since no words
-     * open a chapter without it: the lesson for the first chapter's first
-     * point that has one. [lesson] gives a point's topic title and, when
+     * thing missing. Grammar you haven't met comes first, where it's what
+     * locks a chapter ([StepGap.grammarLocked]), since no words open it
+     * without it: the lesson for the first such chapter's first point that
+     * has one. [lesson] gives a point's topic title and, when
      * there's one, the chapter that teaches it in short ("Arrival 7"), since
      * that chapter is what opens the lesson. Else how many more of their
      * words to learn, the most any of them needs. Null when neither says.
      */
     fun opensAfter(gaps: List<StepGap>, lesson: (String) -> Pair<String, String?>?): String? {
-        gaps.firstNotNullOfOrNull { g -> g.grammar.firstNotNullOfOrNull(lesson) }?.let { (title, where) ->
+        gaps.filter { it.grammarLocked }.firstNotNullOfOrNull { g -> g.grammar.firstNotNullOfOrNull(lesson) }?.let { (title, where) ->
             return "after the $title lesson" + where?.let { " ($it)" }.orEmpty()
         }
         val words = gaps.maxOfOrNull { it.words.size - it.allowance } ?: return null
