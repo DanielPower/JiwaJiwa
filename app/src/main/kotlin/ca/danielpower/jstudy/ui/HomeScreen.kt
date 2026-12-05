@@ -371,7 +371,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     "Next · grammar lesson",
                     colors.secondary,
                     "${e.newTopic?.title ?: ""}, then ${shortName(e)}",
-                    seriesLine(e, c),
+                    seriesLine(e, c, lesson = true),
                     open,
                     reviewAlt(next.orReview),
                     vm::startReview,
@@ -470,12 +470,20 @@ internal fun shortName(e: ChapterEntry) = when {
 }
 
 /** The story it's in and what's new in it: "The Share House · 4 new words", or a warm-up's kana. */
-private fun seriesLine(e: ChapterEntry, c: Candidate<ChapterEntry>) = if (e.warmUp) "${e.series.title} · ${warmUpKana(e).joinToString(" ")}, then a short read" else listOfNotNull(
-    e.series.title.takeIf { !e.series.single },
-    when (c.newWords) {
-        0 -> "nothing new"
+private fun seriesLine(e: ChapterEntry, c: Candidate<ChapterEntry>, lesson: Boolean = false) =
+    if (e.warmUp) "${e.series.title} · ${warmUpKana(e).joinToString(" ")}, then a short read"
+    else newWordsLine(e.series.title.takeIf { !e.series.single }, c.newWords, lesson)
+
+/**
+ * "Arrival · 4 new words". With none, "nothing new", but under a grammar lesson
+ * that reads as contradicting it, so there it's "no new words" (#656).
+ */
+internal fun newWordsLine(series: String?, newWords: Int, lesson: Boolean): String = listOfNotNull(
+    series,
+    when (newWords) {
+        0 -> if (lesson) "no new words" else "nothing new"
         1 -> "1 new word"
-        else -> "${c.newWords} new words"
+        else -> "$newWords new words"
     },
 ).joinToString(" · ")
 

@@ -84,6 +84,7 @@ fun SetupScreen(state: Screen.Setup, vm: AppViewModel) {
             }
             PrimaryButton(
                 onClick = if (last) vm::finishSetup else vm::setupNext,
+                enabled = state.canGoOn,
                 modifier = Modifier.weight(1f).heightIn(min = 58.dp),
             ) {
                 Text(if (last) "Start" else "Next", fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -150,7 +151,7 @@ private fun ColumnScope.KanaPage(state: Screen.Setup, vm: AppViewModel) {
 
     SectionLabel("Which can you already read?", Modifier.padding(top = 8.dp))
     KanaKnownChips(state.kana) { known -> vm.editSetup { it.copy(kana = known) } }
-    if (state.kana != KanaKnown.BOTH) {
+    if (state.kana == KanaKnown.HIRAGANA || state.kana == KanaKnown.NONE) {
         Help(
             "You'll learn them five at a time, a few minutes a day. Until you've practiced a kana, stories " +
                 "write its sound above it in English letters, called romaji.",
@@ -159,10 +160,10 @@ private fun ColumnScope.KanaPage(state: Screen.Setup, vm: AppViewModel) {
     }
 }
 
-/** Both, Hiragana only, Neither. */
+/** Both, Hiragana only, Neither; in setup, none until one is tapped. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun KanaKnownChips(selected: KanaKnown, onSelect: (KanaKnown) -> Unit) {
+internal fun KanaKnownChips(selected: KanaKnown?, onSelect: (KanaKnown) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (known in KanaKnown.entries) WashiChip(selected = selected == known, onClick = { onSelect(known) }, label = known.label)
     }
