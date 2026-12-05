@@ -140,6 +140,18 @@ class GrammarTest {
     }
 
     @Test
+    fun `ば on a verb or adjective is if, but なければ is must`() {
+        assertEquals(listOf("ba"), points("どうすればいい？"))
+        assertEquals(listOf("ni", "ba"), points("教習所に行けばいい。"))
+        assertEquals(listOf("ba"), points("練習すれば、できる。"))
+        assertEquals(listOf("ba"), points("安ければ、買う。"))
+        assertEquals(listOf("ba"), points("良ければ、どうぞ。"))
+        // A word of its own: すればいい is one tap.
+        assertEquals(listOf("すればいい"), reader.words("もっとバイトすればいい。").filter { "ba" in it.grammar.map { g -> g.point.id } }.map { it.surface })
+        assertEquals(listOf("nakereba"), points("行かなければいけない。"))
+    }
+
+    @Test
     fun `られる on a る verb is can, on a う verb it's the passive`() {
         assertEquals(listOf("potential"), points("食べられる？"))
         assertEquals(listOf("potential"), points("食べれる？"))
