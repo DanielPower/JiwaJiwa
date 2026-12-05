@@ -160,6 +160,9 @@ private fun ReadingLine(label: String, readings: List<String>, met: Set<String>)
     val red = MaterialTheme.colorScheme.primary
     // "On" and "Kun" in one column, wide enough for "Kun" and a gap at large text.
     val labelWidth = with(LocalDensity.current) { maxOf(44.dp, 14.sp.toDp() * 2.2f + 8.dp) }
+    // At large text each reading stays whole, so lines break only between them.
+    val large = largeText()
+    fun held(part: String) = if (large) wholeWords(part) else part
     Row {
         Text(label, style = MaterialTheme.typography.labelLarge, color = dim, modifier = Modifier.width(labelWidth).padding(top = 3.dp))
         Text(
@@ -168,9 +171,9 @@ private fun ReadingLine(label: String, readings: List<String>, met: Set<String>)
                     if (i > 0) append("、")
                     val used = reading in met
                     withStyle(SpanStyle(color = if (used) red else Color.Unspecified, fontWeight = if (used) FontWeight.Bold else null)) {
-                        append(reading.substringBefore('.'))
+                        append(held(reading.substringBefore('.')))
                     }
-                    if ('.' in reading) withStyle(SpanStyle(color = if (used) red.copy(alpha = 0.6f) else dim)) { append(reading.substringAfter('.')) }
+                    if ('.' in reading) withStyle(SpanStyle(color = if (used) red.copy(alpha = 0.6f) else dim)) { append((if (large) "\u2060" else "") + held(reading.substringAfter('.'))) }
                 }
             },
             fontFamily = Gothic,

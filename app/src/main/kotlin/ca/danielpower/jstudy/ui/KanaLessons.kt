@@ -33,6 +33,9 @@ import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaLesson
 
+/** A kana and the space before its sound: "し shi". */
+private val KANA_SOUND = Regex("([ぁ-ヺ]) (?=[a-z])")
+
 /** The borrowed sounds the lesson before them shows, each with a word from the stories where there is one. */
 internal val BORROWED_ROWS = listOf("ファ", "フィ", "ティ", "ディ", "ウィ", "シェ", "ヴ")
 
@@ -203,8 +206,9 @@ private fun Heading(text: String) {
 /** A paragraph; [small] for an aside, muted. */
 @Composable
 private fun Para(text: String, top: Dp = 0.dp, bottom: Dp = 0.dp, small: Boolean = false) {
+    // At large text, Japanese words stay whole and a kana keeps its sound on its line.
     MarkedText(
-        text,
+        if (largeText()) wholeWords(text).replace(KANA_SOUND, "$1\u00a0") else text,
         if (small) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
         if (small) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
         Modifier.padding(top = top, bottom = bottom),

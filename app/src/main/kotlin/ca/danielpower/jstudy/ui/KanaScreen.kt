@@ -127,18 +127,25 @@ internal const val PREVIEW_LATER_LINE = "Kana you haven't practiced yet. A quick
  */
 @Composable
 internal fun PracticeButtons(vm: AppViewModel, preview: Boolean = false) {
-    Row(
-        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        // Quiet, like a grammar lesson's: a quick check of each, once.
+    val padding = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 4.dp)
+    // Quiet, like a grammar lesson's: a quick check of each, once.
+    val quiet: @Composable () -> Unit = {
         TextButton(onClick = { if (preview) vm.closeKana() else vm.practiseKana(know = true) }) {
             Text(if (preview) "Skip" else "I know these", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        PrimaryButton(onClick = { vm.practiseKana() }, modifier = Modifier.weight(1f).heightIn(min = 58.dp)) {
+    }
+    val practice: @Composable (Modifier) -> Unit = { modifier ->
+        PrimaryButton(onClick = { vm.practiseKana() }, modifier = modifier.heightIn(min = 58.dp)) {
             Text("Practice", fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
+    }
+    // Side by side, large text leaves "Practice" too little room, so it takes a row of its own.
+    if (largeText()) Column(padding, horizontalAlignment = Alignment.CenterHorizontally) {
+        practice(Modifier.fillMaxWidth())
+        quiet()
+    } else Row(padding, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        quiet()
+        practice(Modifier.weight(1f))
     }
 }
 
@@ -579,11 +586,21 @@ fun KanaChartView(chart: KanaChart, onSay: (String) -> Unit, modifier: Modifier 
     }
     fun spell(text: String) = if (script == Script.KATAKANA) Kana.toKatakana(text) else text
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val scripts: @Composable () -> Unit = {
             WashiChip(selected = script == Script.HIRAGANA, onClick = { script = Script.HIRAGANA }, label = "Hiragana")
             WashiChip(selected = script == Script.KATAKANA, onClick = { script = Script.KATAKANA }, label = "Katakana")
-            Spacer(Modifier.weight(1f))
+        }
+        val hint: @Composable () -> Unit = {
             Text("Tap to hear", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        // At large text the hint goes under the two scripts, rather than into what's left beside them.
+        if (largeText()) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { scripts() }
+            hint()
+        } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            scripts()
+            Spacer(Modifier.weight(1f))
+            hint()
         }
         val learning = state.toLearn.filter { KanaCourse.unit(it)?.script == script }
         if (learning.isNotEmpty()) {
