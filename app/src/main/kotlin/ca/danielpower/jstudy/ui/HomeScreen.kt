@@ -279,7 +279,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     // "of 15" stays together when large text wraps the tag.
-                    c.tag.uppercase().replace(" OF ", " OF\u00a0"),
+                    c.tag.uppercase().replace("PAGE ", "PAGE\u00a0").replace(" OF ", " OF\u00a0"),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp,
