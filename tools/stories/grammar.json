@@ -97,11 +97,11 @@
   },
   {
     "id": "yo-ne", "title": "よ / ね / な / でしょ", "title_en": "You know / right? / huh", "points": ["yo", "ne", "na-final", "deshou"],
-    "summary": "Small words that end a sentence. よ tells someone something they don't know yet. ね looks for agreement, like \"huh?\", and な is like ね, but said half to yourself. でしょ？ expects a yes: \"right?\"",
+    "summary": "Small words that end a sentence. よ tells someone something new. ね looks for agreement, like \"isn't it?\", and な is like ね, but said half to yourself, like \"huh\". でしょ？ expects a yes: \"right?\"",
     "parts": [
       ["うん、アレックスだよ！", "Yeah, I'm Alex!"],
       "よ fills the listener in; ね asks for a nod.",
-      ["ここ、きれいだね。", "It's nice here, huh."],
+      ["ここ、きれいだね。", "It's nice here, isn't it?"],
       ["大きいな。", "It's big, huh."]
     ],
     "more": [
@@ -456,7 +456,7 @@
   },
   {
     "id": "mashou", "title": "～ましょう / ～ませんか", "title_en": "Let's, won't you?", "points": ["mashou", "masenka", "mashouka"],
-    "summary": "～ましょう is the polite \"let's\": 行きましょう, let's go. ～ませんか invites: 飲みませんか, won't you have some? With か, it's \"shall we?\" or \"shall I?\": 帰りましょうか, shall we head home?",
+    "summary": "～ましょう is the polite \"let's\": 行きましょう, let's go. ～ませんか invites: 飲みませんか, won't you have some? Add か to ～ましょう for \"shall we?\" or \"shall I?\": 帰りましょうか, shall we head home?",
     "parts": [
       ["明日も、頑張りましょう。", "Let's work hard tomorrow too."],
       "ましょう goes on the same stem as ます. It's how people at work, staff and strangers suggest doing something together.",
