@@ -252,7 +252,7 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
         Spacer(Modifier.height(22.dp))
         if (kanaDue > 0) {
             // Kana first, then the cards, so a beginner always has the one thing to press.
-            PrimaryButton(onClick = vm::startStudy, modifier = Modifier.fillMaxWidth().height(58.dp)) {
+            PrimaryButton(onClick = vm::startStudy, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("Start studying", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     if (due > 0) Text("Kana first, then ${if (due == 1) "1 card" else "$due cards"}", fontSize = 12.sp)
@@ -262,22 +262,22 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
             val unfinished = summary.unfinished
             PrimaryButton(
                 onClick = { if (unfinished != null) vm.openStory(unfinished.item.story.id) else vm.openStories() },
-                modifier = Modifier.fillMaxWidth().height(58.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp),
             ) {
                 Text(unfinished?.let { "Finish ${shortName(it.item)}" } ?: "Read your first story", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         } else if (due > 0) {
-            PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().height(58.dp)) {
+            PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
                 Text("Start studying", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 waiting?.let {
-                    PrimaryButton(onClick = { vm.openStory(it.item.story.id) }, modifier = Modifier.fillMaxWidth().height(58.dp)) {
+                    PrimaryButton(onClick = { vm.openStory(it.item.story.id) }, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
                         Text("Finish ${shortName(it.item)}", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     }
                 }
-                SecondaryButton(onClick = vm::studyMore, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                SecondaryButton(onClick = vm::studyMore, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                     Text("Study more", fontSize = 16.sp)
                 }
                 Text(
@@ -757,20 +757,22 @@ private fun DoneScreen(summary: Summary, onStudyMore: () -> Unit, onHome: () -> 
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(8.dp))
-        PrimaryButton(onClick = onStudyMore, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text("Study more", fontSize = 18.sp) }
-        SecondaryButton(onClick = onHome, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text("Home", fontSize = 18.sp) }
+        PrimaryButton(onClick = onStudyMore, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Study more", fontSize = 18.sp) }
+        SecondaryButton(onClick = onHome, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Home", fontSize = 18.sp) }
     }
 }
 
 /** Reviews due on each of the next seven days, as bars under their weekdays. */
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 private fun ComingUp(days: List<Int>, today: Long) {
     val verdigris = MaterialTheme.washi.verdigris
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val max = days.maxOrNull()?.coerceAtLeast(1) ?: 1
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("Coming up", Modifier.weight(1f))
+        // The totals go under the heading when large text leaves no room beside it.
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            SectionLabel("Coming up", Modifier.align(Alignment.CenterVertically).padding(end = 8.dp))
             Text(
                 buildAnnotatedString {
                     withStyle(SpanStyle(color = verdigris, fontWeight = FontWeight.Bold)) { append("${days.firstOrNull() ?: 0}") }
@@ -778,6 +780,7 @@ private fun ComingUp(days: List<Int>, today: Long) {
                 },
                 style = MaterialTheme.typography.labelMedium,
                 color = muted,
+                modifier = Modifier.align(Alignment.CenterVertically),
             )
         }
         Row(Modifier.fillMaxWidth().height(36.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {

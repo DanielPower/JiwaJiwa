@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -28,11 +30,13 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -42,8 +46,12 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.MasteryRules
@@ -235,52 +243,87 @@ enum class Tab(val label: String, val icon: ImageVector) {
 fun WashiNavBar(current: Tab, badges: Map<Tab, Int> = emptyMap(), onSelect: (Tab) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Row(
-            modifier = Modifier
+        BoxWithConstraints(
+            Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.navigationBars)
-                .height(64.dp),
+                .height(NAV_HEIGHT),
         ) {
-            for (tab in Tab.entries) {
-                val selected = tab == current
-                val color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(64.dp)
-                        .clickable(role = Role.Tab) { if (!selected) onSelect(tab) },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
-                ) {
-                    Box {
-                        Icon(tab.icon, contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
-                        val count = badges[tab] ?: 0
-                        if (count > 0) {
-                            Text(
-                                if (count > 99) "99+" else "$count",
-                                fontSize = 9.sp,
-                                lineHeight = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .offset(x = 10.dp, y = (-4).dp)
-                                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp))
-                                    .padding(horizontal = 4.dp),
-                            )
+            val density = LocalDensity.current
+            val style = LocalTextStyle.current
+            val measurer = rememberTextMeasurer()
+            // The bar keeps its height and four equal tabs, so it's the one place text stops growing:
+            // the labels take your text size until the widest would no longer fit its tab, and then all
+            // of them shrink alike.
+            val widest = remember(measurer, density, style) {
+                val bold = style.merge(TextStyle(fontSize = NAV_TEXT, fontWeight = FontWeight.Bold))
+                Tab.entries.maxOf { measurer.measure(it.label, bold, softWrap = false).size.width }
+            }
+            val room = constraints.maxWidth / Tab.entries.size - with(density) { 4.dp.toPx() }
+            val labelSize = with(density) { if (widest <= room) NAV_TEXT else (NAV_TEXT.toPx() * room / widest).toSp() }
+            // A large line height would push the label out of the foot of the bar.
+            val lineHeight = with(density) { if (style.lineHeight.isSp && style.lineHeight.toDp() > NAV_LINE) NAV_LINE.toSp() else style.lineHeight }
+            Row(Modifier.fillMaxWidth()) {
+                for (tab in Tab.entries) {
+                    val selected = tab == current
+                    val color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(NAV_HEIGHT)
+                            .clickable(role = Role.Tab) { if (!selected) onSelect(tab) },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                    ) {
+                        // The icon's size alone, so a count over its corner never moves the label.
+                        Box(Modifier.size(22.dp)) {
+                            Icon(tab.icon, contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
+                            val count = badges[tab] ?: 0
+                            if (count > 0) NavBadge(count, Modifier.align(Alignment.TopEnd))
                         }
+                        Text(
+                            tab.label,
+                            fontSize = labelSize,
+                            lineHeight = lineHeight,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                            color = color,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
-                    Text(
-                        tab.label,
-                        fontSize = 12.sp,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                        color = color,
-                    )
                 }
             }
         }
     }
 }
+
+/** How many are waiting, over a tab's icon. It grows with your text size only so far, to leave the icon showing. */
+@Composable
+private fun NavBadge(count: Int, modifier: Modifier) {
+    val (size, line) = with(LocalDensity.current) {
+        (if (9.sp.toDp() > 12.dp) 12.dp.toSp() else 9.sp) to (if (11.sp.toDp() > 14.dp) 14.dp.toSp() else 11.sp)
+    }
+    Text(
+        if (count > 99) "99+" else "$count",
+        fontSize = size,
+        lineHeight = line,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onPrimary,
+        maxLines = 1,
+        softWrap = false,
+        modifier = modifier
+            .wrapContentSize(Alignment.TopEnd, unbounded = true)
+            .offset(x = 10.dp, y = (-4).dp)
+            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp))
+            .padding(horizontal = 4.dp),
+    )
+}
+
+private val NAV_HEIGHT = 64.dp
+private val NAV_TEXT = 12.sp
+
+/** The tallest a tab label's line gets, with room for the icon over it. */
+private val NAV_LINE = 34.dp
 
 // ------------------------------------------------------------------ icons
 
