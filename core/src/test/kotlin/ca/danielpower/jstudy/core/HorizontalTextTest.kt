@@ -65,11 +65,11 @@ class HorizontalTextTest {
 
     @Test
     fun `wraps a spoken line a character in from its quote mark`() {
-        val words = "「あいうえおか」".map { FlowWord(it.toString(), 1f) }
+        val words = "「あいうえおかき".map { FlowWord(it.toString(), 1f) }
         fun set(column: Float) = HorizontalText.scriptLines(words, 6f, column, 1f).map { r -> r.joinToString("") { words[it].text } }
         // The name takes 2, so the quote starts there and carries on at 3.
-        assertEquals(listOf("「あいう", "えおか」"), set(2f))
-        assertEquals(listOf("「あいうえお", "か」"), set(0f))
+        assertEquals(listOf("「あいう", "えおか", "き"), set(2f))
+        assertEquals(listOf("「あいうえお", "かき"), set(0f))
     }
 
     @Test
