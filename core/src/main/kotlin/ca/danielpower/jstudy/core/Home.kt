@@ -17,7 +17,10 @@ data class Candidate<out T>(
     val pages: Int = 0,
     /** Whether you opened it and left before finishing, even on its first page. */
     val opened: Boolean = false,
-    /** Whether the stories added it behind where you'd read to, and it hasn't been pointed out yet ([AddedChapters]). */
+    /**
+     * Whether it's to be shown as a new chapter: added behind where you'd read to and not pointed out
+     * yet ([AddedChapters]), or moved into a story after you'd passed it ([StoryCatalog.movedPast]).
+     */
     val added: Boolean = false,
 )
 
@@ -37,7 +40,7 @@ enum class ReadKind {
     /** Past today's limit: a chapter with nothing new instead. */
     SIDE,
 
-    /** A chapter the stories added behind where you'd read to ([AddedChapters]). */
+    /** A chapter the stories added to what you'd passed ([Candidate.added]). */
     ADDED,
 }
 

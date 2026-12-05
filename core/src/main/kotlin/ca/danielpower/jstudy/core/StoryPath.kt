@@ -18,6 +18,7 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import java.time.Instant
 
 /**
  * English beside the Japanese, shown before paragraph [before] (after the
@@ -120,6 +121,11 @@ data class PathSeries(
      * without it.
      */
     val prologue: Boolean = false,
+    /**
+     * Chapters moved in from a story of their own that are new to anyone who'd already passed this one:
+     * each one's id, and when the app that moved it came out, in epoch milliseconds ([StoryCatalog.movedPast]).
+     */
+    val moved: Map<String, Long> = emptyMap(),
 ) {
     /** A one-chapter story opens straight to its chapter, with no chapter list. */
     val single get() = chapters.size == 1
@@ -257,6 +263,19 @@ data class StoryCatalog(
      * stories, so it runs alongside that one. Open main-line stories are offered before these (#516).
      */
     fun isBranch(series: PathSeries) = series.side || series.after.any { a -> this.series.none { it.id == a } }
+
+    /**
+     * Whether [chapter] was moved into [series] ([PathSeries.moved]) after you'd passed it: before the
+     * move you'd read a later chapter of the story, or a chapter of a story that follows past it. The
+     * chapters saved as read can't tell, since a moved chapter keeps its id. [readAt] is when chapter
+     * [id] was last read, if it was.
+     */
+    fun movedPast(series: PathSeries, chapter: Chapter, readAt: (String) -> Long?): Boolean {
+        val at = series.moved[chapter.story.id] ?: return false
+        val later = series.chapters.drop(chapter.number) +
+            this.series.filter { chapter.story.id in earlier(it, HashSet()) }.flatMap { it.chapters }
+        return later.any { c -> readAt(c.story.id)?.let { it < at } == true }
+    }
 
     /** Whether all that the `after` [id] asks for is in [read]: that chapter, or every chapter of that story. */
     private fun isRead(id: String, read: Set<String>) =
@@ -553,6 +572,7 @@ object StoryPath {
                 side = o["side"]?.jsonPrimitive?.boolean ?: false,
                 narrator = o["narrator"]?.jsonPrimitive?.content?.ifBlank { null },
                 prologue = o["prologue"]?.jsonPrimitive?.boolean ?: false,
+                moved = o["moved"]?.jsonObject.orEmpty().mapValues { Instant.parse(it.value.jsonPrimitive.content).toEpochMilli() },
                 chapters = o.getValue("chapters").jsonArray.mapIndexed { i, c ->
                     val ch = c.jsonObject
                     val topic = ch["topic"]?.jsonPrimitive?.content

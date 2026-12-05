@@ -35,6 +35,47 @@ class StorySourceTest {
         assertFailsWith<IllegalArgumentException> { StorySource.pathJson(root(listOf("Not A Slug"))) }
     }
 
+    /** "trip" with chapters a and b, and side-trip's moved in between, declared moved by [moved]; "after" follows trip. */
+    private fun movedRoot(moved: String): File {
+        val root = root(listOf("a", "side-trip/side-trip", "b"), files = listOf("a", "b"))
+        val series = File(root, "tools/stories/series")
+        File(series, "side-trip").mkdirs()
+        File(series, "side-trip/side-trip.json").writeText(File(series, "trip/a.json").readText())
+        File(series, "trip/story.json").writeText("""{"title": "Trip", "blurb": "B", "chapters": ["a", "side-trip/side-trip", "b"], "moved": {$moved}}""")
+        for ((id, after) in listOf("next" to "trip", "aside" to "trip/a")) {
+            File(series, id).mkdirs()
+            File(series, "$id/a.json").writeText(File(series, "trip/a.json").readText())
+            File(series, "$id/story.json").writeText("""{"title": "T", "blurb": "B", "after": ["$after"], "chapters": ["a"]}""")
+        }
+        File(root, "tools/stories/stories.json").writeText("""["trip", "next", "aside"]""")
+        return root
+    }
+
+    @Test
+    fun `a declared move marks the chapter only for someone who'd passed it before then`() {
+        val catalog = StoryPath.parse(StorySource.pathJson(movedRoot(""""side-trip/side-trip": "2026-12-05T02:42:04Z"""")))
+        val trip = catalog.series.first()
+        val moved = trip.chapters[1]
+        val at = trip.moved.getValue(moved.story.id)
+        fun passed(vararg read: Pair<String, Long>) = catalog.movedPast(trip, moved) { read.toMap()[it] }
+        // A later chapter of the story, or one of a story that follows it, read before the move.
+        assertTrue(passed("trip/b" to at - 1))
+        assertTrue(passed("next/a" to at - 1))
+        // Read since: you came to it in order, and passing it by is your choice.
+        assertFalse(passed("trip/b" to at + 1, "next/a" to at + 1))
+        // Nothing past it: partway through, or a story that branches off earlier.
+        assertFalse(passed("trip/a" to at - 1, "aside/a" to at - 1))
+        assertFalse(passed())
+        // A chapter no move names is never marked.
+        assertFalse(catalog.movedPast(trip, trip.chapters[0]) { at - 1 })
+    }
+
+    @Test
+    fun `a move must name a chapter moved in, with a time`() {
+        assertFailsWith<IllegalArgumentException> { StorySource.pathJson(movedRoot(""""a": "2026-12-05T02:42:04Z"""")) }
+        assertFailsWith<IllegalArgumentException> { StorySource.pathJson(movedRoot(""""side-trip/side-trip": "yesterday"""")) }
+    }
+
     @Test
     fun `a chapter moved in from a story of its own keeps its id and its folder`() {
         val root = root(listOf("a", "side-trip/side-trip", "b"), files = listOf("a", "b"))

@@ -379,11 +379,16 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                 ReadKind.NEXT -> NextContent("Next", colors.primary, chapterName(e), seriesLine(e, c), open, reviewAlt(next.orReview), vm::startReview)
                 // Added behind where you'd read to (#374): new, not a step back.
                 // A story you'd finished that carries on: "New chapters · Sora's First Term continues".
+                // One moved into a story you'd passed stays marked until read, so isn't "just" added (#570).
                 ReadKind.ADDED -> NextContent(
                     if (e.continues > 1) "New chapters" else "New chapter",
                     colors.primary,
                     chapterName(e),
-                    (if (e.continues > 0) "${e.series.title} continues" else "Just added to ${e.series.title}") +
+                    when {
+                        e.continues > 0 -> "${e.series.title} continues"
+                        e.movedIn -> addedTo(e)
+                        else -> "Just added to ${e.series.title}"
+                    } +
                         if (c.teachesGrammar) ", with a grammar lesson" else if (e.nothingNew) " · easy read" else "",
                     open,
                     reviewAlt(next.orReview),
@@ -395,7 +400,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     chapterName(e),
                     // Never a word count under "Nothing new": side by side they read as this chapter's (#374).
                     listOfNotNull(
-                        e.series.title.takeIf { !e.series.single },
+                        if (e.movedIn) addedTo(e) else e.series.title.takeIf { !e.series.single },
                         if (d.pace.atLimit) "you've met today's new words" else "the next chapter would go past today's limit",
                     ).joinToString(" · ").replaceFirstChar { it.uppercase() },
                     open,
@@ -447,6 +452,8 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
         } ?: NextContent("All read", pine, "You've read every story", "More stories are on the way", null)
     }
 }
+
+private fun addedTo(e: ChapterEntry) = "Added to ${e.series.title}"
 
 /** "Ch. 5 · The interview", or a one-chapter story's title. */
 private fun chapterName(e: ChapterEntry) = when {

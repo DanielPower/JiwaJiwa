@@ -17,6 +17,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import java.io.File
+import java.time.Instant
 
 /**
  * The stories as they're written, in tools/stories (see its AGENTS.md), put
@@ -82,6 +83,10 @@ object StorySource {
             require(!File(series, "${moved.substringBefore('/')}/story.json").exists()) { "$id: $moved belongs to a story of its own" }
             require(File(series, "$moved.json").exists()) { "$id: no chapter $moved" }
         }
+        meta["moved"]?.jsonObject?.forEach { (chapter, date) ->
+            require(chapter in slugs - own.toSet()) { "$id: \"moved\" names $chapter, which isn't a chapter moved in from another story" }
+            require(runCatching { Instant.parse(date.jsonPrimitive.content) }.isSuccess) { "$id: \"moved\" gives $chapter a time like 2026-12-05T02:42:04Z" }
+        }
         return buildJsonObject {
             put("id", id)
             put("title", meta.text("title"))
@@ -96,6 +101,7 @@ object StorySource {
             if (meta["side"]?.jsonPrimitive?.boolean == true) put("side", true)
             if (meta["prologue"]?.jsonPrimitive?.boolean == true) put("prologue", true)
             meta["narrator"]?.let { put("narrator", it) }
+            meta["moved"]?.let { put("moved", it) }
         }
     }
 
