@@ -70,7 +70,7 @@ Hayato teaches the Australian boy chopsticks in the morning. In the evening, Kot
 
 Ten people from a company in Tokyo come for one night, the most guests Kota has seen at the inn. He sets two plates and a rice bowl at every place, their president makes a toast, and Kota watches a tired young office worker who looks the way he used to feel.
 
-- 235 words; 7 new of 7 allowed.
+- 237 words; 7 new of 7 allowed.
 - New: 大勢 (おおぜい, N5), 夕飯 (ゆうはん, N5), お皿 (おさら, N5), 二つ (ふたつ, N5), 茶碗 (ちゃわん, N5), 四つ (よっつ, N5), 乾杯 (かんぱい, N5).
 
 ## Known at the end
