@@ -111,6 +111,7 @@ import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.BranchPoint
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.FlowWord
+import ca.danielpower.jstudy.core.Gloss
 import ca.danielpower.jstudy.core.Furigana
 import ca.danielpower.jstudy.core.GrammarPoint
 import ca.danielpower.jstudy.core.GrammarTopic
@@ -3273,7 +3274,8 @@ private fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, o
             if (romaji != null) Text(romaji, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded), modifier = Modifier.alignByBaseline())
             if (knew != true) {
                 Text(
-                    word.storySense?.glosses?.joinToString("; ").orEmpty(),
+                    // One meaning to remember, not the whole sense (#608); the word's page has the rest.
+                    word.storySense?.glosses?.let(Gloss::brief).orEmpty(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
