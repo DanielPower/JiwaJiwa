@@ -429,6 +429,9 @@ class StoryCheck(private val tools: StoryTools) {
      * line of a chapter that can bring the topic in uses (any chapter outside a side story or the
      * prologue) shows above More, in an example or a run of Japanese in the summary, notes or forms
      * ([upTop]). The part above More doesn't put anything off to it or to later, either.
+     *
+     * It sees a point appear up top, not that the English explains it: a word with the point and no word
+     * on what it means passes, so a reviewer still reads the top part for the meaning a lead line needs.
      */
     private fun leadPointProblems(): List<Problem> = buildList {
         val side = catalog.series.filter { it.side || it.prologue }.flatMap { s -> s.chapters.map { it.story.id } }.toSet()
@@ -748,7 +751,7 @@ class StoryCheck(private val tools: StoryTools) {
         private const val SHORT_RUN = 3
 
         /** English above a lesson's More that puts a point off to it, or to later (#575). */
-        private val PUT_OFF = Regex("under More|in More|comes? later|later on", RegexOption.IGNORE_CASE)
+        private val PUT_OFF = Regex("\\b(under|in) More\\b|\\bcomes? later\\b")
 
         /** The most a topic's summary may be, in words. */
         const val SUMMARY_WORDS = 35

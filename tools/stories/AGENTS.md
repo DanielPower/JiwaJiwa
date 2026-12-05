@@ -287,7 +287,9 @@ lesson has the same shape, so a reader always knows where to look:
    line, or in a word in the summary, a note or the forms (a lone kana or
    a ～ ending isn't read, so write it in a word: いいじゃん, not ～じゃん).
    The check fails a lead point nothing above More shows, and English
-   there that puts something off ("under More", "comes later").
+   there that puts something off ("under More", "comes later"). It sees
+   the point appear, not whether it's explained: say what it means next
+   to the word, in the meaning the lead lines use.
 3. **`forms`**, for a pattern that changes a word: a small table of the
    form the reader knows and the new form, with a few words of English.
    `{"head": ["Verb", "Past"], "rows": [["来る", "来た", "come, came"]]}`,
