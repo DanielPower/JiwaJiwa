@@ -134,7 +134,7 @@ Yuki suggests the big-bowl ramen shop past the station.
 
 Jet-lagged and hungry, Alex finds a konbini at midnight.
 
-- 20 words; 0 new of 3 allowed.
+- 21 words; 0 new of 3 allowed.
 
 ## Known at the end
 
