@@ -62,7 +62,8 @@ internal object WordSpeech {
     const val LOOK_UP = "Look up"
     const val SHOW_ENGLISH = "Show English"
 
-    private val JAPANESE = LocaleList("ja")
+    /** Marks Japanese in a label so a screen reader can read it in a Japanese voice. */
+    val JAPANESE = LocaleList("ja")
     private val PARTICLE_SOUNDS = mapOf('は' to 'わ', 'へ' to 'え')
 }
 

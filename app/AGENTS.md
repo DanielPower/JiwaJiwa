@@ -127,6 +127,10 @@ ten-word dictionary and five small chapters in place of the generated
 `asset` reader; `FinishChapterTest`, `StoryPathLocksTest`,
 `BackupRestoreTest` and `ReadLevelCatchUpTest` use it. Use it for anything
 that changes progress through the repository.
+Semantics tests (what TalkBack is given) use `composeRuleWithActivity()`
+(`ui/ComposeRule.kt`) and draw with `FontFamily.Default`: unit tests don't
+merge the app's resources, as that would need the built dictionary, so leave
+`isIncludeAndroidResources` off. `WordSpeechTest` is an example.
 Run with `./gradlew :app:testDebugUnitTest` (CI only in
 cloud containers).
 

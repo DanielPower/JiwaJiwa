@@ -1,18 +1,10 @@
 package ca.danielpower.jstudy.ui
 
-import android.app.Application
-import android.content.ComponentName
-import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Row
-import androidx.test.core.app.ApplicationProvider
-import org.junit.rules.RuleChain
-import org.junit.runners.model.Statement
-import org.robolectric.Shadows.shadowOf
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.text.font.FontFamily
@@ -35,19 +27,8 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class WordSpeechTest {
-    private val compose = createComposeRule()
-
-    // The app's fonts are resources, which these tests don't load, so they draw in the default font.
-    // Robolectric's test app has no manifest listing the activity the compose rule starts.
-    @get:Rule val rules: RuleChain = RuleChain.outerRule { base, _ ->
-        object : Statement() {
-            override fun evaluate() {
-                val app = ApplicationProvider.getApplicationContext<Application>()
-                shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
-                base.evaluate()
-            }
-        }
-    }.around(compose)
+    // The app's fonts are resources these tests don't load, so words draw in the default font.
+    @get:Rule val compose = composeRuleWithActivity()
 
     private val open = ReadingWord("「", "「", "", WordKind.PUNCTUATION, null, emptyList(), listOf(Ruby("「", null)))
     private val nihon = ReadingWord("日本", "日本", "にほん", WordKind.WORD, 1, emptyList(), listOf(Ruby("日本", "にほん")))
