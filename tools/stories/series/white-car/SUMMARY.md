@@ -38,7 +38,7 @@ The band has a summer gig at a festival by the sea, and Daichi's drums won't go 
 
 Over breakfast Yuki asks how you get a license: Sora looks it up, a driving school with classes and a test, cheaper for students. She has only half the money, and wants to pay her own way, so she'll work more shifts; that afternoon she goes to hear about the classes.
 
-- 201 words; 6 new of 6 allowed.
+- 200 words; 6 new of 6 allowed.
 - Teaches ～ば (`ba`).
 - New: 免許 (めんきょ, N3), 教習所 (きょうしゅうじょ, not JLPT), クラス (N5), 試験 (しけん, N5), 学生 (がくせい, N5), 半分 (はんぶん, N5).
 
