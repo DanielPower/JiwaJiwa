@@ -702,7 +702,9 @@ class Repository private constructor(context: Context) {
         val settings = settings()
         val reviewer = Reviewer(Fsrs(), clock(settings))
         val before = store.progress(card.wordId)
-        return save(card, before, reviewer.answer(card, before, correct, now, Random.Default), reviewer, now)
+        val filled = card.startSource == StartSource.LEVEL ||
+            card.direction == Direction.PRODUCTION && store.count("SELECT COUNT(*) FROM card WHERE word_id = ? AND direction = ? AND start_source = ?", card.wordId, *FILLED_ARGS) > 0
+        return save(card, before, reviewer.answer(card, before, correct, now, Random.Default, filled), reviewer, now)
     }
 
     private fun save(card: Card, before: WordProgress, answer: Answer, reviewer: Reviewer, now: Long): Pair<Answer, Undo> =

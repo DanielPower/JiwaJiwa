@@ -138,8 +138,52 @@ class Reviewer(
      */
     fun productionDue(now: Long): Long = clock.startOf(clock.dayOf(now) + 1)
 
-    fun answer(card: Card, progress: WordProgress, correct: Boolean, now: Long, fuzz: Random? = null): Answer =
-        grade(card, progress, if (correct) Rating.GOOD else Rating.AGAIN, now, fuzz)
+    /**
+     * A Wrong or Right answer. [filled] says the word was filled in by the reading level (its
+     * Japanese → English card began that way), which a production card doesn't record itself.
+     */
+    fun answer(
+        card: Card,
+        progress: WordProgress,
+        correct: Boolean,
+        now: Long,
+        fuzz: Random? = null,
+        filled: Boolean = card.startSource == StartSource.LEVEL,
+    ): Answer {
+        val answer = grade(card, progress, if (correct) Rating.GOOD else Rating.AGAIN, now, fuzz)
+        return if (correct && provesKnown(card, filled)) known(answer, progress, now, fuzz) else answer
+    }
+
+    /**
+     * Whether a Right answer to [card] shows its filled-in word is known, as the level guessed (#539):
+     * its Japanese → English card never missed, or the first answer to its English → Japanese card.
+     * Such a word was going to climb the whole ladder again, a few days at a time, and made most of a
+     * new learner's reviews. A miss puts the word back on the usual schedule for good, and a word
+     * met in a story never counts here.
+     */
+    private fun provesKnown(card: Card, filled: Boolean): Boolean = filled && when (card.direction) {
+        Direction.RECOGNITION -> card.state == CardState.REVIEW && card.lapses == 0
+        Direction.PRODUCTION -> card.state == CardState.NEW
+    }
+
+    /**
+     * [answer] with its card's stability raised to at least [KNOWN_STABILITY], as a review, so it's next
+     * due a month or more away. Never lowers it: a word already further out keeps what FSRS gives.
+     */
+    private fun known(answer: Answer, progress: WordProgress, now: Long, fuzz: Random?): Answer {
+        val stability = maxOf(answer.card.stability!!, KNOWN_STABILITY)
+        if (answer.card.state == CardState.REVIEW && stability == answer.card.stability) return answer
+        val days = fsrs.nextInterval(stability).let { if (fuzz != null) fsrs.fuzzed(it, fuzz) else it }
+        val dueAt = clock.startOf(clock.dayOf(now) + days)
+        val mastery = if (answer.card.direction == Direction.RECOGNITION) MasteryRules.fromStability(stability) else progress.mastery
+        val unlock = answer.card.direction == Direction.RECOGNITION && !progress.productionUnlocked && mastery >= MasteryRules.PRODUCTION_AT
+        return answer.copy(
+            card = answer.card.copy(state = CardState.REVIEW, step = null, stability = stability, dueAt = dueAt),
+            progress = answer.progress.copy(mastery = mastery, productionUnlocked = progress.productionUnlocked || unlock),
+            unlockedProduction = unlock,
+            log = answer.log.copy(stateAfter = CardState.REVIEW, stabilityAfter = stability, dueAt = dueAt, masteryAfter = mastery),
+        )
+    }
 
     /**
      * Whether reading [card]'s word in a story without looking it up counts
@@ -272,6 +316,12 @@ class Reviewer(
 
         /** Stability (mastery 0) a read starts from for a word no answer has given one yet. */
         const val READ_START_STABILITY = 1.0
+
+        /**
+         * Stability in days, and so the interval, that a filled-in word gets when a Right answer shows
+         * it's known ([provesKnown]): a month, mastered, so it's back about once a month at most.
+         */
+        val KNOWN_STABILITY = MasteryRules.stabilityFor(MasteryRules.OFF_AT)
     }
 
     /**

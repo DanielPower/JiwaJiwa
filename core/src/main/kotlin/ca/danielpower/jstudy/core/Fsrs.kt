@@ -209,7 +209,8 @@ class Fsrs(
         return lo..hi
     }
 
-    private fun fuzzed(days: Int, random: Random): Int {
+    /** [days] fuzzed as a review interval is: a whole number of days picked evenly from [fuzzRange]. */
+    fun fuzzed(days: Int, random: Random): Int {
         val range = fuzzRange(days)
         if (range.first == range.last) return days
         return range.first + floor(random.nextDouble() * (range.last - range.first + 1)).toInt()

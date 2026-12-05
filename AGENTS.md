@@ -258,7 +258,12 @@ Other features (all shipped):
   (`Repository.catchUpReadLevel`, #318, #362). Each is recorded once
   covered (`level_words`, `level_topics`), so one you reset later stays
   reset. Today grammar has no reset of its own; only erasing all data
-  clears it. No random mastery jitter.
+  clears it. No random mastery jitter. A filled word answered Right
+  without ever being missed counts as known: its stability goes to at
+  least 30 days (mastery 70), and its English → Japanese card answered
+  Right the first time goes straight to a 30-day review, with no steps
+  (`Reviewer.provesKnown`, #539). A miss puts the word on the usual
+  schedule for good; story words never jump.
 - Reader word pane: "I forgot this" on words with a review card (not on
   grammar pages), shown as "✓ Forgot" with Undo once tapped; each gives one
   Wrong review when the story is finished. Tapping a word never counts as
