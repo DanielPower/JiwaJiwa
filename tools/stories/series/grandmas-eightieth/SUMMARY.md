@@ -41,7 +41,7 @@ Nine at night, and Wataru is still at the office in Tokyo when his older sister 
 
 Wataru takes the midday bullet train to Kanazawa with a station bento. Chie messages that Grandma says she doesn't want anything, but what she really wants is for everyone to come. Chie meets him at the station's east exit: with their parents abroad, Grandma's family here is just the two of them.
 
-- 220 words; 6 new of 6 allowed.
+- 218 words; 6 new of 6 allowed.
 - Teaches ～てほしい (`te-hoshii`).
 - New: 昼 (ひる, N5), 新幹線 (しんかんせん, N5), お弁当 (おべんとう, N5), 東 (ひがし, N5), 出口 (でぐち, N5), 兄弟 (きょうだい, N5).
 
