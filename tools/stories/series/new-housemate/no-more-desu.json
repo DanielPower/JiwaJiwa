@@ -8,14 +8,14 @@
     [["ユキ|「ソラと私、友達でしょ？」", "\"You and I are friends, aren't we?\""], ["ソラ|「…はい。」", "\"…Yes.\""], ["ユキ|「ほら、また。」", "\"See, there you go again.\""]],
     [["ユキ|「ケンタも、敬語じゃないよ。」", "\"Kenta doesn't use polite talk either.\""], ["ソラ|「ケンタさんは…ケンタさんだから。」", "\"Kenta's… Kenta.\""]],
     [["ユキ|「アレックスも、敬語じゃなかったよ。」", "\"Alex didn't use it either.\""]],
-    [["ソラ|「えーと…うん。わかった。」", "\"Um… okay. Got it.\""], ["ユキ|「そう！」", "\"That's it!\""]],
+    [["ソラ|「アレックスさんは、そうだけど…」", "\"Alex is Alex, but…\""], ["ソラ|「えーと…うん。わかった。」", "\"Um… okay. Got it.\""], ["ユキ|「そう！」", "\"That's it!\""]],
     [["ソラ|「ゴミ、僕が…やる、よ。」", "\"I'll… do the trash.\""], ["ユキ|「うん！」", "\"Yep!\""]],
     [["ケンタ|「おはよう…ソラ、ゴミ？」", "\"Morning… Sora, trash?\""], ["ソラ|「うん。ケンタさんのゴミも？」", "\"Yeah. Yours too?\""]],
     [["ケンタ|「…お願いします。」", "\"…If you would, please.\""]],
     [["ソラ|「ケンタさん、今、敬語！」", "\"Kenta, that was polite!\""], ["ケンタ|「仕事の朝だから…」", "\"It's a work morning…\""]],
     [["ユキ|「ケンタ、部屋のゴミは？」", "\"Kenta, what about the trash in your room?\""], ["ケンタ|「部屋に、ゴミ…」", "\"There's trash in my room…\""]],
     [["ソラ|「ケンタさんの部屋、ゴミが多いよね。」", "\"Your room's got a lot of trash, huh.\""], ["ケンタ|「ソラ、敬語じゃない！」", "\"Sora, you're not being polite!\""]],
-    [["ソラ|「うん。もう、敬語じゃないよ。」", "\"Yeah. No more polite talk.\""], ["ケンタ|「いいね、ソラ。」", "\"Nice one, Sora.\""]],
+    [["ソラ|「うん。もう、敬語じゃないよ。」", "\"Yeah. No more polite talk.\""], ["ケンタ|「いいね、ソラ。」", "\"Nice one, Sora.\""], ["ケンタ|「ゴミは多いけど。」", "\"Lots of trash, though.\""]],
     [["ユキ|「ソラとケンタ、同じだね。」", "\"You two are the same.\""]]
   ]
 }

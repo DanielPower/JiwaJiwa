@@ -518,6 +518,12 @@ class BackupException(message: String) : Exception(message)
  * app and the reminder receivers never copy the dictionary at the same time
  * or open the progress database twice.
  */
+/**
+ * Grammar topics moved to a later chapter (#513), each with the chapter that
+ * taught it before: the counting lesson left New Housemate for Yuki's Song.
+ */
+private val MOVED_TOPICS = mapOf("counters" to "new-housemate/snow-in-summer")
+
 class Repository private constructor(context: Context) {
     private val appContext = context.applicationContext
     // Opened (and after an update, copied out of the app) when first asked for, so the reminder's
@@ -1367,9 +1373,23 @@ class Repository private constructor(context: Context) {
         val level = readLevel()
         val seen = seenGrammar()
         val days = grammarDays()
+        val read = store.pathStories()
+        val clock = clock()
         return catalog.grammar.filter { t ->
-            ReadLevel.knowsGrammar(level, t.points) || (t.id !in days && seen.containsAll(t.points))
+            ReadLevel.knowsGrammar(level, t.points) || (t.id !in days && seen.containsAll(t.points)) ||
+                movedFrom(t.id, days, read, clock)
         }.flatMap { it.points }.toSet()
+    }
+
+    /**
+     * Whether [topic] was learned in the chapter that taught it before it
+     * moved ([MOVED_TOPICS]): learned no later than the day that chapter was
+     * read, so the chapter it moved to doesn't teach it a second time.
+     */
+    private fun movedFrom(topic: String, days: Map<String, Long>, read: Map<String, SavedStory>, clock: StudyClock): Boolean {
+        val day = days[topic] ?: return false
+        val readAt = MOVED_TOPICS[topic]?.let { read[it]?.readAt } ?: return false
+        return day <= clock.dayOf(readAt)
     }
 
     /** Grammar points you've been taught, or said you knew. */
