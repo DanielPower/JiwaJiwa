@@ -695,6 +695,40 @@ class StoryPathTest {
     }
 
     /**
+     * The gate end to end, on the bundled stories (#601): The White Car 2 brings in ～ば, the first gated
+     * topic. Read in order up to it, a learner below [StoryPath.GATE] common words finds it waiting on
+     * the gate; at the gate it's open, with the ～ば lesson first. The walk itself is past the gate there.
+     * Skipped where the dictionary isn't built.
+     */
+    @Test
+    fun `The White Car 2 waits on the gate below 400 common words and opens with the ～ば lesson at 400`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            val walk = tools.walk(tools.catalog.series.first { it.id == "white-car" })
+            val at = walk.indexOfFirst { it.chapter.story.id == "white-car/how-do-i-get-one" }
+            val before = walk[at - 1]
+            val needs = tools.needs.getValue("white-car/how-do-i-get-one")
+            assertTrue(tools.catalog.topic("ba")!!.gated, "～ば is gated")
+            assertEquals(listOf("ba"), needs.brings)
+            assertTrue(walk[at].common >= StoryPath.GATE, "the main walk is past the gate before it: ${walk[at].common}")
+
+            fun gap(common: Int) = StoryPath.gap(needs, { it in before.words }, before.grammar, tools.catalog, StoryPath.gateOpen(common))
+            val shut = gap(StoryPath.GATE - 1)
+            assertFalse(shut.ready)
+            assertTrue(shut.grammarLocked)
+            assertEquals(listOf("ba"), shut.gated)
+            assertEquals(Waits.Gate, shut.waits(listOf("～ば")))
+            assertEquals("at 400 common words", StoryPath.opensAfter(listOf(shut)) { listOf("～ば" to null) })
+
+            val open = gap(StoryPath.GATE)
+            assertTrue(open.ready)
+            assertEquals("ba", open.lesson)
+            assertTrue("ba" in needs.leads, "its lesson leads with a line of it")
+        }
+    }
+
+    /**
      * The most common N5 words, whose count opens gated grammar, are the app's: N5 by the levels the app
      * reads (its dictionary's `levels()`), ranked in the top 3,000 by its `freqRanks()`.
      */

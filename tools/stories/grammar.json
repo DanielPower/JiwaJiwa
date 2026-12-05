@@ -937,5 +937,32 @@
       ["お父さんは、まだ仕事中でしょ。", "Your dad's still at work."],
       "After something you're doing, it's read chuu: in the middle of it. After の it's the word なか, inside: 雨の中, in the rain."
     ]
+  },
+  {
+    "id": "ba", "title": "～ば", "title_en": "If", "points": ["ba"],
+    "unmet": ["よければ"],
+    "unmet_why": "いい's ば form is irregular: よければ, from 良い, the older word for いい, which the stories haven't used yet.",
+    "summary": "ば on a verb or adjective says \"if\": 頑張れば, if I work at it. With いい after it, it says what to do: どうすればいい？ what should I do?",
+    "parts": [
+      ["免許って、どうすればいい？", "How do you get a license?"],
+      "To make it, change a verb's last sound to the え row and add ば: 行く, 行けば; 頑張る, 頑張れば. する becomes すれば. An adjective swaps い for ～ければ: 安い, 安ければ.",
+      ["教習所に行けばいいです。", "You just go to a driving school."],
+      "～ばいい says what to do, or that it's all you need: もっとバイトすればいい, just work more shifts.",
+      ["毎日、練習すれば、できるよ。", "If you practice every day, you can do it."]
+    ],
+    "forms": {
+      "head": ["Verb", "If"],
+      "rows": [
+        ["行く", "行けば", "go"],
+        ["頑張る", "頑張れば", "work at it"],
+        ["する", "すれば", "do"],
+        ["安い", "安ければ", "be cheap"],
+        ["いい", "よければ", "be good"]
+      ]
+    },
+    "more": [
+      "～ば and ～たら both say \"if\". ～ば is the one for how to get something, and for what always happens: 練習すれば、上手になる, practice and you get good. For one time, friends usually say ～たら.",
+      "The ～なきゃ of 行かなきゃ is short for 行かなければ, the ば form of 行かない: if I don't go, it won't do."
+    ]
   }
 ]
