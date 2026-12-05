@@ -49,17 +49,67 @@ class StoryPathTest {
     @Test
     fun `locked chapters say what opens them, grammar first, else the most words any needs`() {
         fun gap(words: Int, grammar: List<String> = emptyList()) = StepGap(List(words) { StepWord(it.toLong(), "w$it") }, grammar, 3)
-        val lessons = mapOf("te" to ("～て" to "Arrival 7"), "yo" to ("よ" to null)).let { m -> { point: String -> m[point] } }
-        assertEquals("after 4 more of their words", StoryPath.opensAfter(listOf(gap(5), gap(7)), lessons))
-        assertEquals("after 1 more of its words", StoryPath.opensAfter(listOf(gap(4)), lessons))
-        // The lesson, with the chapter that teaches it when there's one, where grammar locks it: two topics not met.
-        assertEquals("after the ～て lesson (Arrival 7)", StoryPath.opensAfter(listOf(gap(9), gap(2, listOf("te", "odd"))), lessons))
-        assertEquals("after the よ lesson", StoryPath.opensAfter(listOf(gap(2, listOf("yo", "odd"))), lessons))
+        val none = { _: Int -> emptyList<Pair<String, String?>>() }
+        assertEquals("after 4 more of their words", StoryPath.opensAfter(listOf(gap(5), gap(7)), none))
+        assertEquals("after 1 more of its words", StoryPath.opensAfter(listOf(gap(4)), none))
+        // The lesson the first grammar-locked chapter waits on, with the open chapter that brings it in when there's one.
+        val te = { i: Int -> if (i == 1) listOf("～て" to "Arrival 7") else emptyList() }
+        assertEquals("after the ～て lesson (Arrival 7)", StoryPath.opensAfter(listOf(gap(9), gap(2, listOf("te", "own"))), te))
+        assertEquals("after the よ lesson", StoryPath.opensAfter(listOf(gap(2, listOf("yo", "own"))), { listOf("よ" to null) }))
         // One topic it brings in itself doesn't lock it: its words do.
-        assertEquals("after 6 more of its words", StoryPath.opensAfter(listOf(gap(9, listOf("te"))), lessons))
+        assertEquals("after 6 more of its words", StoryPath.opensAfter(listOf(gap(9, listOf("te"))), none))
         // A point with no lesson to name falls back to the words.
-        assertEquals("after 6 more of its words", StoryPath.opensAfter(listOf(gap(9, listOf("odd", "other"))), lessons))
-        assertNull(StoryPath.opensAfter(listOf(gap(1, listOf("odd", "other"))), lessons))
+        assertEquals("after 6 more of its words", StoryPath.opensAfter(listOf(gap(9, listOf("odd", "other"))), none))
+        assertNull(StoryPath.opensAfter(listOf(gap(1, listOf("odd", "other"))), none))
+    }
+
+    @Test
+    fun `a story card names the first locked chapter's own lessons, not a later chapter's`() {
+        // Chapter 1 waits on ～た; chapter 2 waits on が, which chapter 1 brings in itself.
+        val first = StepGap(emptyList(), listOf("ga", "ta"), 3)
+        val second = StepGap(emptyList(), listOf("ga", "wa"), 3)
+        val locking = listOf(listOf("～た" to "Narita"), listOf("が" to null, "は" to null))
+        assertEquals("after the ～た lesson (Narita)", StoryPath.opensAfter(listOf(first, second)) { locking[it] })
+    }
+
+    @Test
+    fun `a chapter missing one, two or three topics, or a gated one, says how many lessons it waits on`() {
+        // Its own topic and one other: the other.
+        assertEquals(Waits.One("ta"), StepGap(emptyList(), listOf("ga", "ta"), 3).waits(listOf("ta")))
+        // Two it doesn't bring in: meeting either opens it.
+        assertEquals(Waits.Either("tara", "nakya"), StepGap(emptyList(), listOf("nakya", "tara"), 3).waits(listOf("tara", "nakya")))
+        // Three: any two.
+        assertEquals(Waits.Some(2, 3), StepGap(emptyList(), listOf("a", "b", "c"), 3).waits(listOf("a", "b", "c")))
+        // A side story brings in none: both.
+        assertEquals(Waits.All(listOf("a", "b")), StepGap(emptyList(), listOf("a", "b"), 3, lessons = 0).waits(listOf("a", "b")))
+        assertEquals(Waits.One("a"), StepGap(emptyList(), listOf("a"), 3, lessons = 0).waits(listOf("a")))
+        // Gated: the count, whatever else.
+        assertEquals(Waits.Gate, StepGap(emptyList(), listOf("ba"), 3, gated = listOf("ba")).waits(listOf("ba")))
+        // Not locked by grammar: nothing.
+        assertNull(StepGap(emptyList(), listOf("ga"), 3).waits(emptyList<String>()))
+        assertEquals("at 400 common words", StoryPath.opensAfter(listOf(StepGap(emptyList(), listOf("ba"), 3, gated = listOf("ba")))) { listOf("～ば" to null) })
+        assertEquals("after the ～たら or ～なきゃ lesson", StoryPath.opensAfter(listOf(StepGap(emptyList(), listOf("a", "b"), 3))) { listOf("～たら" to "x", "～なきゃ" to null) })
+        assertEquals("after 2 of 3 lessons", StoryPath.opensAfter(listOf(StepGap(emptyList(), listOf("a", "b", "c"), 3))) { listOf("A" to null, "B" to null, "C" to null) })
+    }
+
+    @Test
+    fun `a topic met before a chapter you then left moves to the chapter you finish first that uses it`() {
+        val first = mapOf("tara" to "band/if-we-win", "ga" to "arrival/which-way")
+        // Back out of If we win after its lesson, and finish The video, which uses ～たら too.
+        val moved = GrammarFirst.moved(first, "band/the-video", setOf("tara", "ga"), read = setOf("arrival/which-way"))
+        assertEquals(mapOf("tara" to "band/the-video", "ga" to "arrival/which-way"), moved)
+        assertEquals("tara", GrammarFirst.broughtIn(moved, "band/the-video"))
+        assertNull(GrammarFirst.broughtIn(moved, "band/if-we-win"))
+        // Finishing the chapter it was met before keeps it there.
+        assertEquals(first, GrammarFirst.moved(first, "band/if-we-win", setOf("tara"), read = emptySet()))
+        // A topic the chapter doesn't use, or one never met before a chapter, doesn't move.
+        assertEquals(first, GrammarFirst.moved(first, "band/the-video", setOf("node"), read = emptySet()))
+        // Read while it's still to move, The video shows ～たら as new, as finishing it will move it there.
+        assertEquals("tara", GrammarFirst.shownIn(first, "band/the-video", setOf("tara", "ga"), read = setOf("arrival/which-way")))
+        assertEquals("tara", GrammarFirst.shownIn(first, "band/if-we-win", setOf("tara"), read = emptySet()))
+        assertNull(GrammarFirst.shownIn(first, "band/the-video", setOf("tara"), read = setOf("band/if-we-win")))
+        assertEquals(first, GrammarFirst.parse(GrammarFirst.format(first)))
+        assertEquals(emptyMap(), GrammarFirst.parse(null))
     }
 
     private fun topic(id: String, vararg points: String, early: Boolean = false) =

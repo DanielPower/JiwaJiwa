@@ -134,12 +134,14 @@ import ca.danielpower.jstudy.core.RubyFit
 import ca.danielpower.jstudy.core.RubyPiece
 import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.StoryPath
+import ca.danielpower.jstudy.core.Waits
 import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.core.romajiPieces
 import ca.danielpower.jstudy.core.unexplainedConjugation
 import ca.danielpower.jstudy.data.ChapterEntry
 import ca.danielpower.jstudy.data.LockInfo
+import ca.danielpower.jstudy.data.LockTopic
 import ca.danielpower.jstudy.data.ReaderFont
 import ca.danielpower.jstudy.data.ReaderPlace
 import ca.danielpower.jstudy.data.ReaderStyle
@@ -366,7 +368,6 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                 is ReadRow.Story -> Box(if (row.dimmed) Modifier.alpha(0.65f) else Modifier) {
                     PathRow(
                         row.entry, state.place, state.romaji, next = row.next, branch = row.branch, lead = row.lead, quiet = row.quiet,
-                        onLesson = vm::openStory,
                     ) { vm.openPathStory(row.entry) }
                 }
                 is ReadRow.BranchFold -> FoldRow(row.label, row.open) { branchesOpen = !branchesOpen }
@@ -420,10 +421,8 @@ private fun BranchRow(entry: SeriesEntry, point: BranchPoint?, romaji: Map<Strin
     val shownChapter = next ?: entry.chapters.first()
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val status = remember(entry) { branchStatus(entry) }
-    val lesson = remember(entry) { lessonStart(entry, next) != null }
     val color = when {
         done -> MaterialTheme.washi.pine
-        lesson -> MaterialTheme.colorScheme.primary
         next == null || next.nothingNew -> muted
         else -> MaterialTheme.colorScheme.primary
     }
@@ -453,15 +452,13 @@ private fun BranchRow(entry: SeriesEntry, point: BranchPoint?, romaji: Map<Strin
 }
 
 /**
- * What's open in a folded branch, as its path card says it, in one line: the lesson that opens its first
- * chapters, else what's new in the chapter open next, numbered when that isn't the first.
+ * What's open in a folded branch, as its path card says it, in one line: what's new in the chapter open
+ * next, numbered when that isn't the first.
  */
 internal fun branchStatus(entry: SeriesEntry): String {
     val next = entry.next
     if (entry.readCount == entry.chapters.size) return "Read again"
     if (next == null) return "More opens up as you learn"
-    // Without the chapter the lesson is taught before, which tapping this row doesn't go to.
-    lessonStart(entry, next, named = false)?.let { return it.first }
     val chapter = if (next.chapter.number > 1) "Ch. ${next.chapter.number} · " else ""
     return chapter + if (easyRead(entry, next) != null) "Easy read" else newLabel(next)
 }
@@ -540,8 +537,7 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, onClick: () -> Un
  * far as its page. [next] is the chapter it offers, its first open one
  * unless Home suggests another. A side story, or one that follows a chapter,
  * says where it [branch]es off; a branch that isn't a side story says
- * where to start and that it's an easy read when nothing open in it is new,
- * after the lesson that opens its first chapter when there is one ([onLesson]).
+ * where to start and that it's an easy read when nothing open in it is new.
  * The [lead] one, Home's pick, has a heavier border, not a colour of its own.
  * A [quiet] one, for an optional story off the path, has no bar down the
  * side and says what's open in grey, so it never outranks the path's.
@@ -556,7 +552,6 @@ private fun PathRow(
     branch: String? = null,
     lead: Boolean = false,
     quiet: Boolean = false,
-    onLesson: (Long) -> Unit = {},
     onClick: () -> Unit,
 ) {
     val seal = MaterialTheme.colorScheme.primary
@@ -620,9 +615,10 @@ private fun PathRow(
                             next?.added == true -> "Chapter ${next.chapter.number} was just added"
                             folded > 0 -> startReason(PathStart(0, folded))!!
                             waiting.isNotEmpty() -> {
-                                // What opens them: their lesson, else how many more words ("Chapters 1–2 open after 4 more of their words").
-                                val after = StoryPath.opensAfter(waiting.map { it.gap }) { point ->
-                                    waiting.flatMap { it.missingTopics }.firstOrNull { point in it.first.points }?.let { (topic, taught) ->
+                                // What opens them: the first one's lessons, else how many more words ("Chapters 1–2 open after 4 more of their words").
+                                val after = StoryPath.opensAfter(waiting.map { it.gap }) { i ->
+                                    // Each its own: a later chapter's lesson may be one the first brings in itself.
+                                    waiting[i].missingTopics.map { (topic, taught) ->
                                         // Short: "Arrival 7", or a one-chapter story's title.
                                         topic.title to taught?.let { (s, c) -> if (s.single) s.title else "${s.title} ${c.number}" }
                                     }
@@ -636,23 +632,10 @@ private fun PathRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                // Earlier chapters waiting only on a lesson you can take now: start there, not partway in (#439).
-                val lesson = remember(entry, easy, next) { if (easy != null) lessonStart(entry, next) else null }
-                if (lesson != null) {
-                    Text(
-                        wholeWords(lesson.first),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = seal,
-                        // A full touch target: a near miss would open the easy read instead.
-                        modifier = Modifier.minimumInteractiveComponentSize().clickable { onLesson(lesson.second.story.id) },
-                    )
-                }
                 Text(
                     wholeWords(when {
                         // Rereading is how furigana fade, so a finished story still invites it.
                         done -> "Read again"
-                        lesson != null -> "or $easy"
                         easy != null -> easy
                         next == null -> "More opens up as you learn"
                         // What's new in it, as a one-chapter story says, so stories can be compared (#295).
@@ -663,7 +646,6 @@ private fun PathRow(
                     fontWeight = FontWeight.Medium,
                     color = when {
                         done -> MaterialTheme.washi.pine
-                        lesson != null -> MaterialTheme.colorScheme.onSurfaceVariant
                         quiet || next == null || next.nothingNew -> MaterialTheme.colorScheme.onSurfaceVariant
                         else -> seal
                     },
@@ -682,22 +664,6 @@ internal fun easyRead(entry: SeriesEntry, next: ChapterEntry?): String? {
     if (entry.series.side || next?.nothingNew != true) return null
     if (entry.chapters.any { it.ready && !it.read && !it.atLevel && !it.nothingNew }) return null
     return if (entry.series.single) "Easy read · nothing new" else "Ch. ${next.chapter.number} · Easy read"
-}
-
-/**
- * "Take the が lesson in “Through the wall” to start at Ch. 1", and the open chapter it's taught before
- * (named, as tapping it goes there), for a story that's an easy read from [next] (#439) whose unread
- * chapters before it all wait only on lessons you can take now (#382); the first of them names its own.
- * Null otherwise, as when one needs words you haven't met. Unless [named], it leaves the chapter out.
- */
-internal fun lessonStart(entry: SeriesEntry, next: ChapterEntry?, named: Boolean = true): Pair<String, ChapterEntry>? {
-    if (easyRead(entry, next) == null) return null
-    val before = entry.chapters.takeWhile { it !== next }.filter { !it.read && !it.atLevel }
-    val with = before.firstOrNull()?.opensWith ?: return null
-    if (before.any { it.opensWith == null }) return null
-    val lessons = lessonNames(before.first().missingTopics.map { it.first.title })
-    val where = if (named) " in “${with.chapter.story.title}”" else ""
-    return "Take the $lessons$where to start at Ch. ${before.first().chapter.number}" to with
 }
 
 /** The row of kana a warm-up teaches, before its lines: あ い う え お for the first. */
@@ -1014,7 +980,7 @@ private const val SHORT_NEWS = 12
 private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boolean, why: Boolean, romaji: String?, onClick: () -> Unit) {
     val locked = !entry.ready && !entry.read
     // What's new in an open chapter. It trails the row; large text, or a long label on a narrow phone, puts it under the title's lines instead.
-    val news = if (entry.read || entry.atLevel || entry.opensWith != null || locked) null else {
+    val news = if (entry.read || entry.atLevel || locked) null else {
         val words = entry.gap.words.size
         wholeWords(
             if (entry.warmUp) warmUpKana(entry).joinToString(" ")
@@ -1047,8 +1013,7 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
                     color = if (locked) MaterialTheme.colorScheme.onSurfaceVariant else LocalContentColor.current,
                 )
                 if (locked) {
-                    // One a lesson can open now always says so: it isn't locked for long (#382).
-                    Text(if (why || entry.opensWith != null) wholeWords(lockReason(entry, story)) else "Locked", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (why) wholeWords(lockReason(entry, story)) else "Locked", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     FirstLine(entry, romaji, MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -1058,7 +1023,6 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
                 entry.read -> Text("✓", color = MaterialTheme.washi.pine, fontWeight = FontWeight.Bold)
                 // Already at your level: nothing to call for, read or not.
                 entry.atLevel -> {}
-                entry.opensWith != null -> {}
                 locked -> Icon(WashiIcons.Lock, contentDescription = "Locked", modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 news != null && !stacked -> Text(
                     news,
@@ -1075,40 +1039,32 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
 }
 
 /**
- * What would open a chapter, in a few words: the lesson it waits on, else how few new words it opens at.
- * Words the unread chapters before it in its [story] will teach ([taughtEarlier]) aren't counted against it.
- * It only says the chapter opens after them when reading them would, as the lock sheet does ([lockWords]).
+ * What would open a chapter, in a few words: the lessons it waits on ([StepGap.waits]: one of two is
+ * enough, "Needs the ～たら or ～なきゃ lesson first"), or the common words a gated one opens at, else how
+ * few new words it opens at. Words the unread chapters before it in its [story] will teach ([taughtEarlier])
+ * aren't counted against it. It only says the chapter opens after them when reading them would, as the
+ * lock sheet does ([lockWords]).
  */
 internal fun lockReason(entry: ChapterEntry, story: List<ChapterEntry> = emptyList()): String {
     val gap = entry.gap
-    entry.opensWith?.let { return opensWithLine(entry.missingTopics.map { it.first.title }, it.chapter.story.title) }
-    return when {
-        gap.grammarLocked -> entry.missingTopics.firstOrNull()?.let { "Waits on the ${it.first.title} lesson" } ?: "Needs grammar you haven't met yet"
-        else -> {
-            val earlier = taughtEarlier(entry, story) ?: return wordsToOpen(gap.words.size, gap.allowance)
-            val left = gap.words.size - earlier.words
-            when {
-                left > gap.allowance || earlier.opens -> wordsToOpen(left, gap.allowance, after = earlier.to)
-                earlier.allOpen -> "Opens after the chapters before it"
-                // Few enough words would be left, but those chapters can't all be opened by reading.
-                else -> wordsToOpen(gap.words.size, gap.allowance)
-            }
+    if (gap.grammarLocked) {
+        return when (val w = gap.waits(entry.missingTopics.map { it.first.title })) {
+            Waits.Gate -> "Opens at ${StoryPath.GATE} common words · ${entry.common} so far"
+            is Waits.One -> "Waits on the ${w.topic} lesson"
+            is Waits.Either -> "Needs the ${w.a} or ${w.b} lesson first"
+            is Waits.All -> "Waits on the ${StoryPath.andList(w.topics)} lessons"
+            is Waits.Some -> "Needs ${w.needed} of ${w.of} lessons first"
+            null -> "Needs grammar you haven't met yet"
         }
     }
-}
-
-/**
- * "Opens after the から lesson in “Autumn”": a chapter waiting only on lessons you can take now, each its
- * [topics] title, which come before the open chapter [where] (#382), quoted so a title like "Which way?" reads as one.
- */
-internal fun opensWithLine(topics: List<String>, where: String): String {
-    return "Opens after the ${lessonNames(topics)} in “$where”"
-}
-
-/** "から lesson", or "で and から lessons". */
-private fun lessonNames(topics: List<String>): String {
-    val names = if (topics.size <= 1) topics.joinToString() else topics.dropLast(1).joinToString(", ") + " and " + topics.last()
-    return "$names ${if (topics.size == 1) "lesson" else "lessons"}"
+    val earlier = taughtEarlier(entry, story) ?: return wordsToOpen(gap.words.size, gap.allowance)
+    val left = gap.words.size - earlier.words
+    return when {
+        left > gap.allowance || earlier.opens -> wordsToOpen(left, gap.allowance, after = earlier.to)
+        earlier.allOpen -> "Opens after the chapters before it"
+        // Few enough words would be left, but those chapters can't all be opened by reading.
+        else -> wordsToOpen(gap.words.size, gap.allowance)
+    }
 }
 
 /**
@@ -1156,6 +1112,50 @@ internal fun chapterNumbers(numbers: List<Int>): String {
     return if (names.size == 1) names.single() else names.dropLast(1).joinToString(", ") + " and " + names.last()
 }
 
+/**
+ * What a lock sheet says of the grammar that locks [entry] ([LockInfo.grammar]): a gated topic first, with
+ * how many common words you've started ([commonOf]: so far, of how many), then the rest, saying how many
+ * of them it takes ([StepGap.waits]). Its rows ([lockRow]) say where to meet each.
+ */
+internal fun lockGrammar(entry: ChapterEntry, topics: List<LockTopic>, commonOf: Pair<Int, Int>?, own: GrammarTopic? = null): List<String> = buildList {
+    for (t in topics.filter { it.gated }) {
+        val (so, of) = commonOf ?: (entry.common to null)
+        val most = if (of != null) "$of most common beginner words" else "most common beginner words"
+        add(
+            "It uses ${t.topic.title}, which opens once you've started ${StoryPath.GATE} of the $most. You're at $so. " +
+                "Any chapter with new words counts, and so do words from your level or an import.",
+        )
+    }
+    val names = topics.filter { !it.gated }.map { topicLabel(it.topic) }
+    if (names.isEmpty()) return@buildList
+    val gap = entry.gap.let { it.copy(topics = it.topics - it.gated.toSet(), gated = emptyList()) }
+    val line = when (val w = gap.waits(names)) {
+        is Waits.One -> "It uses ${w.topic}, which you haven't met yet."
+        is Waits.Either -> "It uses two things you haven't met: ${w.a} and ${w.b}. Meet either one in another chapter, and the other's lesson opens with this one."
+        is Waits.All -> "It uses ${count(names.size)} things you haven't met: ${StoryPath.andList(names)}. Meet ${if (names.size == 2) "both" else "them all"} in other chapters first."
+        is Waits.Some -> {
+            // The topic it brings in itself: its lesson comes with it.
+            val all = if (names.size == w.of) names else names + ((own?.let(::topicLabel) ?: "one") + ", which it brings in itself")
+            "It uses ${count(w.of)} things you haven't met: ${StoryPath.andList(all)}. Meet ${count(w.needed)} of them in other chapters, and the last one's lesson opens with this one."
+        }
+        else -> null
+    }
+    line?.let(::add)
+}
+
+/** A number in a sentence: "two", "three", up to ten, then digits. */
+private fun count(n: Int) = listOf("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten").getOrNull(n) ?: "$n"
+
+/** A lock sheet's row for a topic: "～たら · The Band 4 · If we win", or "～なきゃ · comes later in The Band". */
+internal fun lockRow(t: LockTopic): String {
+    val open = t.open
+    return t.topic.title + " · " + when {
+        open != null -> if (open.series.single) open.series.title else "${chapterName(open)} · ${open.chapter.story.title}"
+        t.later != null -> "comes later in ${t.later}"
+        else -> "comes later"
+    }
+}
+
 /** What a locked chapter is missing, and the open chapters that have the most of it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -1166,23 +1166,28 @@ private fun LockSheet(lock: LockInfo, vm: AppViewModel) {
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        val state = if (entry.opensWith != null) "opens with a lesson" else "locked"
-        SectionLabel(if (entry.series.single) state.replaceFirstChar { it.uppercase() } else "Chapter ${entry.chapter.number} · $state")
+        SectionLabel(if (entry.series.single) "Locked" else "Chapter ${entry.chapter.number} · locked")
         Text(entry.chapter.story.title, style = MaterialTheme.typography.titleLarge)
-        for ((topic, teaching) in lock.grammar) {
-            val where = teaching.firstOrNull()?.let { " It's taught before ${chapterName(it)}." }.orEmpty()
-            Text("It uses ${topic.title} (${inSentence(topic.titleEn)}), which you haven't met yet.$where", style = MaterialTheme.typography.bodyMedium)
-        }
-        // Its lesson is open now, and taking it opens this chapter (#382).
-        entry.opensWith?.let { with ->
-            val topics = entry.missingTopics.map { it.first.title }
-            PrimaryButton(
-                onClick = {
-                    vm.closeLock()
-                    vm.openStory(with.story.id)
-                },
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-            ) { Text(if (topics.size == 1) "Take the ${topics.single()} lesson" else "Take the lessons") }
+        for (line in lockGrammar(entry, lock.grammar, lock.commonOf, lock.own)) Text(line, style = MaterialTheme.typography.bodyMedium)
+        // A row a topic, to the nearest open chapter that brings it in, lesson first. No row for a gated one.
+        val rows = lock.grammar.filter { !it.gated }
+        if (rows.isNotEmpty()) Column {
+            for (t in rows) {
+                val open = t.open
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(WashiShape)
+                        .then(if (open == null) Modifier else Modifier.clickable { vm.closeLock(); vm.openStory(open.story.id) })
+                        .padding(vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(lockRow(t), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    if (open != null) Text("›", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            }
         }
         if (gap.words.size > gap.allowance) {
             Text(
@@ -1950,6 +1955,10 @@ private fun LessonPage(
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
                                 .padding(horizontal = 16.dp, vertical = 10.dp),
                         ) {
+                            // A lead line from a chapter (#534) says who speaks it, as "From your stories" does.
+                            reading.speakers.getOrNull(block.p)?.let {
+                                Text(it, fontFamily = family, fontSize = (size * NAME_RATIO).sp, color = speakerColor(), modifier = Modifier.padding(end = (size * NAME_GAP).dp))
+                            }
                             Words(block.p, reading.paragraphs.getOrNull(block.p).orEmpty(), size)
                         }
                         // A lesson's lines are a sentence each, in the order of their English.

@@ -425,6 +425,11 @@ class ProgressStore(
     /** The stories that come with the app, keyed by path id. */
     fun pathStories(): Map<String, SavedStory> = storyRows(null, null).associateBy { it.pathId }
 
+    /** The saved path stories among [ids], by path id: a few rows, not the whole table. */
+    fun pathStories(ids: Collection<String>): Map<String, SavedStory> =
+        if (ids.isEmpty()) emptyMap()
+        else storyRows("path_id IN (${ids.joinToString(",") { "?" }})", ids.toTypedArray()).associateBy { it.pathId }
+
     fun story(id: Long): SavedStory? = storyRows("id = ?", arrayOf(id.toString())).firstOrNull()
 
     private fun storyRows(where: String?, args: Array<String>?): List<SavedStory> =

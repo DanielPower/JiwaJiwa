@@ -321,6 +321,29 @@ class HomeTest {
     }
 
     @Test
+    fun `a chapter its grammar locks isn't skipped, next is the open chapter that brings in what it waits on`() {
+        val chapters = (1..10).toList()
+        // 7 waits on a lesson chapter 20, in another story, brings in; 8 is open.
+        assertEquals(20, Suggest.after(chapters, 5, open = { it != 7 }, read = { it <= 6 }, waits = { it == 7 }, via = { 20 }))
+        // With no open chapter bringing it in, the story has no next: another story's comes instead.
+        assertNull(Suggest.after(chapters, 5, open = { it != 7 }, read = { it <= 6 }, waits = { it == 7 }, via = { null }))
+        // Locked by its words alone, it's passed over as before.
+        assertEquals(8, Suggest.after(chapters, 5, open = { it != 7 }, read = { it <= 6 }))
+    }
+
+    @Test
+    fun `Home stops at a chapter its grammar locks in the story you're reading`() {
+        val stories = listOf(listOf("a/1", "a/2", "a/3"), listOf("b/1", "b/2"))
+        fun pick(via: String?) = Suggest.current(
+            stories, PathStart(0, 0), open = { it != "a/2" }, read = { it == "a/1" }, side = { false }, last = 0, resumed = null,
+            waits = { it == "a/2" }, via = { via },
+        )
+        assertEquals("b/2", pick("b/2"))
+        // Nothing open brings it in: on to another story, not a/3.
+        assertEquals("b/1", pick(null))
+    }
+
+    @Test
     fun `with every chapter of the story read, there's no next in it`() {
         assertEquals(null, path(read = 10)(6))
         assertEquals(null, path(read = 10)(10))
