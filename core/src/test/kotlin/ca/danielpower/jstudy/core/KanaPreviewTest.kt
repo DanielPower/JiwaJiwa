@@ -5,6 +5,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class KanaPreviewTest {
     private val day = 20_000L
@@ -85,6 +87,83 @@ class KanaPreviewTest {
         assertEquals(42L, p.wordId)
         // 私は。 is all phrase, so its English fits.
         assertEquals(0, KanaPreview.phrase("は", listOf(listOf(i, particle("は"), period)))!!.sentence)
+    }
+
+    @Test
+    fun `a preview's meaning fits exactly the Japanese shown, never a changed form's or a whole line's`() {
+        // Arrival 7: わからない isn't "to understand"; it leads with what it means, then its dictionary form.
+        val wakaranai = ReadingWord("わからない", "わかる", "わからない", WordKind.WORD, 1L, listOf("negative"), listOf(Ruby("わからない", null)))
+        val ra = KanaPreview.pick(listOf(listOf(wakaranai, period)), state().unread, own = listOf("ら")).single()
+        assertEquals("わかる", ra.base)
+        assertEquals(1L, ra.wordId)
+        assertTrue(ra.negative)
+        assertEquals("don't understand", KanaPreview.negate("to understand"))
+        assertEquals("in わからない (wakaranai), “don't understand”, from わかる", line(ra, KanaPreview.negate("to understand")))
+        // A dictionary form in kanji gives its reading, as the app fills it from the dictionary.
+        val konai = ReadingWord("来ない", "来る", "こない", WordKind.WORD, 2L, listOf("negative"), listOf(Ruby("来", "こ"), Ruby("ない", null)))
+        val ko = KanaPreview.pick(listOf(listOf(konai, period)), state().unread, own = listOf("こ")).single()
+        assertEquals("in 来ない (こない, konai), “don't come”, from 来る (くる)", line(ko.copy(baseReading = "くる"), KanaPreview.negate("to come")))
+        // An adjective's negative isn't "don't".
+        assertEquals("not expensive", KanaPreview.negate("expensive"))
+        // And so does a word coming up in a later chapter.
+        assertEquals("For わからない (wakaranai, “don't understand”, from わかる), in the next chapter", KanaPreview.laterLine(ra.copy(ahead = 1), "don't understand"))
+
+        // Any other changed form names its dictionary form before the meaning, which is that form's.
+        val tabetai = ReadingWord("食べたい", "食べる", "たべたい", WordKind.WORD, 7L, listOf("want to"), listOf(Ruby("食", "た"), Ruby("べたい", null)))
+        val be = KanaPreview.pick(listOf(listOf(tabetai, period)), state().unread, own = listOf("べ")).single()
+        assertFalse(be.negative)
+        assertEquals("in 食べたい (たべたい, tabetai), from 食べる (たべる), “to eat”", line(be.copy(baseReading = "たべる"), "to eat"))
+        // A negative with more on it (didn't, must) isn't turned: "don't" would be wrong.
+        val nakatta = ReadingWord("来なかった", "来る", "こなかった", WordKind.WORD, 2L, listOf("negative", "past"), listOf(Ruby("来", "こ"), Ruby("なかった", null)))
+        assertFalse(KanaPreview.pick(listOf(listOf(nakatta, period)), state().unread, own = listOf("か")).single().negative)
+
+        // Ramen night 1: 食券を買った。 isn't what 食券を means; 食券 is "meal ticket".
+        val shokken = ReadingWord("食券", "食券", "しょっけん", WordKind.WORD, 3L, emptyList(), listOf(Ruby("食券", "しょっけん")))
+        val katta = ReadingWord("買った", "買う", "かった", WordKind.WORD, 4L, listOf("past"), listOf(Ruby("買", "か"), Ruby("った", null)))
+        val wo = KanaPreview.pick(listOf(listOf(shokken, particle("を"), katta, period)), state().unread, own = listOf("を")).single()
+        assertNull(wo.sentence)
+        assertEquals(3L, wo.wordId)
+        assertEquals("in 食券を (しょっけんを, shokken o), 食券 is “meal ticket”", line(wo, "meal ticket"))
+
+        // Arrival 3: 人が多い！ isn't what 人が means either.
+        val hito = ReadingWord("人", "人", "ひと", WordKind.WORD, 5L, emptyList(), listOf(Ruby("人", "ひと")))
+        val ooi = ReadingWord("多い", "多い", "おおい", WordKind.WORD, 6L, emptyList(), listOf(Ruby("多", "おお"), Ruby("い", null)))
+        val ga = KanaPreview.pick(listOf(listOf(hito, particle("が"), ooi, period)), state().unread, own = listOf("が")).single()
+        assertNull(ga.sentence)
+        assertEquals("in 人が (ひとが, hito ga), 人 is “person”", line(ga, "person"))
+
+        // A phrase that's its whole sentence keeps the sentence's English, as itself.
+        val da = KanaPreview.pick(chapter, state().unread, own = listOf("だ")).single()
+        assertEquals(0, da.sentence)
+        assertNull(da.meaningOf)
+        // A plain word's meaning is its own.
+        assertNull(KanaPreview.pick(chapter, state().unread, own = listOf("に")).single().meaningOf)
+    }
+
+    private fun line(p: PreviewKana, meaning: String) = KanaCourse.exampleLine(p.kana, p.word, p.reading, meaning, p.sound ?: Romaji.of(p.reading), p.meaningOf, p.meaningFrom)
+
+    @Test
+    fun `a phrase's romaji runs a small っ into the next word`() {
+        // Kenta's First Job: 入っちゃ is haiccha, as the app writes あっち acchi, not hai' cha.
+        val hai = ReadingWord("入っ", "入る", "はいっ", WordKind.WORD, 8L, emptyList(), listOf(Ruby("入", "はい"), Ruby("っ", null)))
+        val cha = word("ちゃ" to null, kind = WordKind.GRAMMAR)
+        val p = KanaPreview.phrase("ちゃ", listOf(listOf(hai, cha, word("だめ" to null), period)))!!
+        assertEquals("haiccha", p.sound)
+        assertEquals("入る", p.base)
+    }
+
+    @Test
+    fun `a word or name with the kana comes before a grammar piece with it`() {
+        // Yuki's Song: すぎだ (a grammar piece, no meaning) came before a word with ぎ.
+        val sugida = ReadingWord("すぎだ", "すぎる", "すぎだ", WordKind.GRAMMAR, null, emptyList(), listOf(Ruby("すぎ", null), Ruby("だ", null)))
+        val kagi = ReadingWord("かぎ", "かぎ", "かぎ", WordKind.WORD, 9L, emptyList(), listOf(Ruby("かぎ", null)))
+        assertEquals("かぎ", KanaPreview.pick(listOf(listOf(sugida, period), listOf(kagi, period)), state().unread, own = listOf("ぎ")).single().word)
+        // With no word, the grammar piece still shows the kana, meaning what its point does.
+        val sugi = Grammar.points.first { it.id == "sugiru" }
+        val withPoint = sugida.copy(grammar = listOf(GrammarUse(sugi, 0, 0)))
+        val gi = KanaPreview.pick(listOf(listOf(withPoint, period)), state().unread, own = listOf("ぎ")).single()
+        assertEquals("すぎだ", gi.word)
+        assertEquals("too much", gi.grammar)
     }
 
     @Test

@@ -147,8 +147,12 @@ data class Dashboard(
 )
 
 /** A word showing a kana: as written, as read (the kana may be in a kanji's reading), and what it means. */
-/** A word with a kana in, for its row; a phrase from a story ([PreviewKana]) brings its own [sound]. */
-data class KanaExample(val word: String, val reading: String, val meaning: String, val sound: String? = null, val note: String? = null)
+/**
+ * A word with a kana in, for its row; a phrase from a story ([PreviewKana]) brings its own [sound], and [of]
+ * says whose the meaning is when it isn't the shown word's own ("from 食べる,", "食券 is", [PreviewKana.meaningOf]);
+ * a negative's comes after it, as [from] ("from わかる", [PreviewKana.meaningFrom]).
+ */
+data class KanaExample(val word: String, val reading: String, val meaning: String, val sound: String? = null, val note: String? = null, val of: String? = null, val from: String? = null)
 
 /** A chapter you've read to read again, and how many of its words reading it would review. */
 data class ReadAgain(val entry: ChapterEntry, val due: Int)
@@ -1939,12 +1943,22 @@ class Repository private constructor(context: Context) {
 
     /** [story]'s preview's words with their meanings, by kana, for its rows: "in 日本 (にほん, nihon), “Japan”"; none for a kana shown by itself. */
     fun previewExamples(story: SavedStory, kana: List<PreviewKana>): Map<String, KanaExample> = kana.filter { it.reading != it.kana }.associate { p ->
-        // A phrase (日本だ) that's most of its sentence means what the sentence does: "It's Japan"; else the gloss of the word beside it.
+        // A phrase that's its whole sentence (日本だ) means what the sentence does: "It's Japan"; else the gloss of its word,
+        // the sense the stories teach, said to be the dictionary form's or the word beside the particle's (#609).
         // A name says who or what it is in English (アレックス: Alex), not a gloss of a word spelled the same.
-        val meaning = catalog.englishName(p.word)
-            ?: p.sentence?.let { story.translations.getOrNull(it) }?.removeSuffix(".")
-            ?: p.wordId?.let { dictionary.word(it) }?.senses?.firstOrNull()?.glosses?.firstOrNull()?.let(KanaCourse::shortGloss)
-        p.kana to KanaExample(p.word, p.reading, meaning.orEmpty(), p.sound, KanaPreview.saidLine(p))
+        val word = p.wordId?.let { dictionary.word(it) }
+        val name = catalog.englishName(p.word)
+        val line = if (name == null) p.sentence?.let { story.translations.getOrNull(it) }?.removeSuffix(".") else null
+        val gloss = word?.storySense?.glosses?.let(KanaCourse::senseGloss)
+        // A negative says what it means: わからない is "don't understand".
+        val meaning = name ?: line ?: gloss?.let { if (p.negative) KanaPreview.negate(it) else it } ?: p.grammar
+        // A dictionary form in kanji (来る) gives its reading: the learner may not know the kanji.
+        val glossed = when {
+            name != null || line != null || gloss == null -> p.copy(base = null)
+            p.changed && word != null && p.base?.let(Kana::isKana) == false -> p.copy(baseReading = word.kana)
+            else -> p
+        }
+        p.kana to KanaExample(p.word, p.reading, meaning.orEmpty(), p.sound, KanaPreview.saidLine(p), glossed.meaningOf, glossed.meaningFrom)
     }
 
     /** Today's new set has been started on, so another comes in by itself only tomorrow. */
