@@ -469,7 +469,11 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
 - Grammar pace (Daniel, 2026-10-17): don't teach too much too fast. Keep
   chapters with no new grammar, using what came before, between the ones
   that teach a topic, and reuse each topic in the chapters after it.
-  Stories don't follow a kana order: kana are taught in chart order, and
+  The numbers (#513, 2026-12-04): a lesson-free chapter between lessons,
+  each topic in 6 sentences before the next and 8 in the 5 chapters after,
+  at most 10 topics per 100 new words, and no new N4 topic until 400 of the
+  522 most common N5 words are met ("Grammar pace" in
+  `tools/stories/AGENTS.md`). Stories don't follow a kana order: kana are taught in chart order, and
   stories show romaji over the ones not practised yet.
 - Kana pace in the stories (#180, 2026-12-03): read in order from what the
   kana prologue teaches (vowels, か さ た な rows), each chapter introduces
