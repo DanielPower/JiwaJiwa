@@ -147,6 +147,9 @@ class ReaderTrapsTest {
         // ～なきゃだめなんだって: ～なきゃ, then だめ, not an unknown ゃだめなんだって.
         Case("家にいなきゃだめなんだって。", "いなきゃ", "いる", "いなきゃ", "いる", "nakereba"),
         Case("家にいなきゃだめなんだって。", "だめ", "だめ", "だめ", "だめ"),
+        // 本当は is 本当 and は, not one word the dictionary doesn't have.
+        Case("本当は、行きたい。", "本当", "本当", "ほんとう", "ほんとう"),
+        Case("本当は、行きたい。", "は", "は", "は", null, "wa"),
         // A table's lone あの is "that", not the "um" of a pause.
         Case("あの", "あの", "あの", "あの", "あの"),
         // カレー before a comma is the food, not a name.
