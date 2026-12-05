@@ -52,6 +52,7 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | サエ (森田さん's daughter) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
 | ハヤト (サエ's son, 10) | 陽菜 Hina | Fish official | `bf5634e34ee5489991fe687ad0d202c5` | Fish Official |
 | 原田さん (a guest at the inn, about 80) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
+| 木村さん (the share house's owner, in his seventies) | 浩明 Hiroaki | Fish official | `ad06a7fd39004c3486732e9a7ac43bdf` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -104,6 +105,12 @@ voice of a man his age: 浩明 Hiroaki, the only one over fifty, is 森田さん
 and the two share every scene. Takuya is the gentlest of the rest. If a
 community voice of an old man sounds clearly better when heard, 原田さん
 can be re-cast and added to the DAN-50 list.
+
+New Year at the House brings in 木村さん, the share house's owner, in his
+seventies: 浩明 Hiroaki, the only official voice of an older man, shared
+with 山田 (The bakery on the hill) and 森田さん (The inn in the mountains).
+Neither is on the main line, so no reader of this story has heard that
+voice as anyone else.
 
 The bakery on the hill, Haru's first apartment, Dad's first race and The inn in the mountains each set their own
 `narrator`: アオイ, ハル, ナツキ and コウタ tell them, so each one's voice reads the
