@@ -1,6 +1,7 @@
 {
   "title": "Red and blue",
   "plot": "An evening at the house studying the rules of the road: red means stop, and a green light is called blue. Kenta's father has driven Tokyo's streets for years and always says safety comes first, and Sora quizzes Yuki until bedtime.",
+  "senses": {"信号": 2, "注意": 2},
   "paragraphs": [
     [["その日の夜。", "That night."], ["ユキは、テーブルで、教習所の本を読んでいる。", "Yuki was at the table, reading her driving school book."]],
     [["ミホ|「何の勉強？」", "\"What are you studying?\""], ["ユキ|「信号。」", "\"Traffic lights.\""]],
