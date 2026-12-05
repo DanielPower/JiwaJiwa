@@ -281,6 +281,15 @@ lesson has the same shape, so a reader always knows where to look:
    the end of one with a name or lead-in left off (雨、降ってるよ！ for
    アレックス、雨、降ってるよ！). The check fails a first line that isn't
    one of a chapter's that brings it in.
+   A lesson can open before any chapter that uses its topic (outside side
+   stories), and that chapter's lead line can use any of its points, so
+   the part above More shows every point a lead line uses (#575): in a
+   line, or in a word in the summary, a note or the forms (a lone kana or
+   a ～ ending isn't read, so write it in a word: いいじゃん, not ～じゃん).
+   The check fails a lead point nothing above More shows, and English
+   there that puts something off ("under More", "comes later"). It sees
+   the point appear, not whether it's explained: say what it means next
+   to the word, in the meaning the lead lines use.
 3. **`forms`**, for a pattern that changes a word: a small table of the
    form the reader knows and the new form, with a few words of English.
    `{"head": ["Verb", "Past"], "rows": [["来る", "来た", "come, came"]]}`,
