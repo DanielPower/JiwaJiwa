@@ -1,12 +1,16 @@
 {
   "title": "Grandma's Eightieth",
   "blurb": "A new town and a new family: Wataru, 25, takes the bullet train home to Kanazawa for his grandmother's eightieth, and she says she needs nothing at all.",
+  "names": [
+    "ミケ"
+  ],
   "after": [
     "spring-next-door/tea-in-the-garden"
   ],
   "narrator": "8fb06bac5bff4f51936abd2a36df1535",
   "chapters": [
     "a-call-from-kanazawa",
-    "the-bullet-train"
+    "the-bullet-train",
+    "grandmas-piano"
   ]
 }

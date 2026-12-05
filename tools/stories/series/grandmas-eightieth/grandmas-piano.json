@@ -1,0 +1,318 @@
+{
+  "title": "Grandma's piano",
+  "plot": "Grandma, nearly eighty, has all her own teeth and a doctor who calls her healthy. Her old piano, where the neighborhood's children and Chie and Wataru learned, has Mike the cat asleep on top. She has Wataru try playing, and says she needs nothing for the weekend.",
+  "meets": [
+    {
+      "name": "おばあちゃん",
+      "about": "Wataru and Chie's grandmother, turning eighty; taught piano to the neighborhood's children for years",
+      "voice": "woman",
+      "pitch": 0.9
+    }
+  ],
+  "paragraphs": [
+    [
+      [
+        "おばあちゃんの家は、古くて大きい。",
+        "Grandma's house is big and old."
+      ],
+      [
+        "庭には、木と花がたくさんある。",
+        "There are lots of trees and flowers in the garden."
+      ]
+    ],
+    [
+      [
+        "家に入ったら、おばあちゃんが、すぐ来た。",
+        "When we went in, Grandma came right away."
+      ]
+    ],
+    [
+      [
+        "おばあちゃん|「ワタル！よく来たね。」",
+        "\"Wataru! So glad you came!\""
+      ]
+    ],
+    [
+      [
+        "ワタル|「ただいま、おばあちゃん。」",
+        "\"I'm home, Grandma.\""
+      ]
+    ],
+    [
+      [
+        "おばあちゃん|「おかえり。新幹線、疲れたでしょう。」",
+        "\"Welcome home. The bullet train must have worn you out.\""
+      ]
+    ],
+    [
+      [
+        "おばあちゃんは、もうすぐ八十だ。",
+        "Grandma is almost eighty."
+      ],
+      [
+        "でも、とても元気だ。",
+        "But she's very lively."
+      ],
+      [
+        "体は小さいけど、声は大きい。",
+        "She's small, but her voice is big."
+      ]
+    ],
+    [
+      [
+        "歯も、全部、自分の歯だ。",
+        "And her teeth are all her own."
+      ]
+    ],
+    [
+      [
+        "おばあちゃん|「ほら、見て。全部あるよ。」",
+        "\"Look. I've got every one.\""
+      ]
+    ],
+    [
+      [
+        "チエ|「おばあちゃんは、本当に丈夫だよね。」",
+        "\"You really are healthy, Grandma.\""
+      ]
+    ],
+    [
+      [
+        "おばあちゃん|「医者も、そう言うよ。『丈夫ですね』って。」",
+        "\"The doctor says so too. 'You're healthy.'\""
+      ]
+    ],
+    [
+      [
+        "部屋に、古いピアノがある。",
+        "There's an old piano in the room."
+      ]
+    ],
+    [
+      [
+        "おばあちゃんは、昔、近くの子供に、ピアノを教えていた。",
+        "Grandma used to teach piano to the kids around here."
+      ],
+      [
+        "チエも僕も、このピアノで習った。",
+        "Chie and I both learned on this piano."
+      ]
+    ],
+    [
+      [
+        "ピアノの横に、古い写真がたくさんある。",
+        "Beside the piano are lots of old photos."
+      ],
+      [
+        "小さい子供が、ピアノの前で笑っている。",
+        "Little kids smiling in front of the piano."
+      ]
+    ],
+    [
+      [
+        "おばあちゃん|「この男の子は、今、先生。こっちは、東京の大学。みんな、大きくなったね。」",
+        "\"This boy's a teacher now. This one's at a university in Tokyo. They've all grown up.\""
+      ]
+    ],
+    [
+      [
+        "おばあちゃんは、一人一人の名前を、全部覚えている。",
+        "Grandma remembers every one of their names."
+      ]
+    ],
+    [
+      [
+        "チエ|「ワタルの写真もあるよ。ほら。」",
+        "\"There's one of you too. Look.\""
+      ]
+    ],
+    [
+      [
+        "小さい僕が、ピアノの前で泣いていた。",
+        "Little me, crying in front of the piano."
+      ]
+    ],
+    [
+      [
+        "ワタル|「どうして泣いてるの、これ？」",
+        "\"Why am I crying in this?\""
+      ]
+    ],
+    [
+      [
+        "おばあちゃん|「練習が嫌いだったから。いつも、ここで泣いてたよ。」",
+        "\"Because you hated practicing. You were always crying here.\""
+      ]
+    ],
+    [
+      [
+        "チエ|「私は、泣かなかったよ。」",
+        "\"I never cried.\""
+      ]
+    ],
+    [
+      [
+        "おばあちゃん|「チエは、練習が好きだったね。でも、ワタルも、最後は上手になったよ。」",
+        "\"You liked practicing, Chie. But Wataru got good in the end too.\""
+      ]
+    ],
+    [
+      [
+        "ピアノの上に、動物がいた。",
+        "There was an animal on top of the piano."
+      ],
+      [
+        "おばあちゃんのミケだ。",
+        "Grandma's cat, Mike."
+      ],
+      [
+        "大きくて、とても静かだ。",
+        "Big and very quiet."
+      ],
+      [
+        "ミケは、いつもそこで寝ている。",
+        "She always sleeps there."
+      ]
+    ],
+    [
+      [
+        "おばあちゃん|「ミケは、ピアノの音が好きなの。変な動物でしょう。」",
+        "\"Mike likes the sound of the piano. Funny animal, isn't she?\""
+      ]
+    ],
+    [
+      [
+        "おばあちゃん|「ワタル、弾いてみて。」",
+        "\"Wataru, play something.\""
+      ]
+    ],
+    [
+      [
+        "ワタル|「もう、全然覚えてないよ。」",
+        "\"I don't remember any of it anymore.\""
+      ]
+    ],
+    [
+      [
+        "おばあちゃん|「大丈夫。手が覚えてるから。」",
+        "\"It's fine. Your hands remember.\""
+      ]
+    ],
+    [
+      [
+        "僕は、ピアノの前に座って、少し弾いてみた。",
+        "I sat at the piano and tried playing a little."
+      ],
+      [
+        "とても下手だった。",
+        "It was really bad."
+      ]
+    ],
+    [
+      [
+        "ミケは、すぐに部屋を出た。",
+        "Mike left the room right away."
+      ]
+    ],
+    [
+      [
+        "チエは笑った。",
+        "Chie laughed."
+      ],
+      [
+        "おばあちゃんも笑った。",
+        "Grandma laughed too."
+      ]
+    ],
+    [
+      [
+        "おばあちゃん|「ほら、ミケも、何か言いたいみたい。」",
+        "\"See, even Mike has something to say.\""
+      ]
+    ],
+    [
+      [
+        "おばあちゃん|「さあ、ご飯にしましょう。」",
+        "\"Now, let's eat.\""
+      ]
+    ],
+    [
+      [
+        "テーブルには、もう料理がたくさん並んでいた。",
+        "The table was already full of food."
+      ],
+      [
+        "魚、野菜、卵、ご飯。",
+        "Fish, vegetables, eggs, rice."
+      ],
+      [
+        "全部、おばあちゃんが作った。",
+        "Grandma made all of it."
+      ]
+    ],
+    [
+      [
+        "ワタル|「おいしい！やっぱり、おばあちゃんのご飯が一番だ。」",
+        "\"Delicious! Your cooking really is the best, Grandma.\""
+      ]
+    ],
+    [
+      [
+        "それから、三人でお茶を飲んだ。",
+        "Then the three of us had tea."
+      ]
+    ],
+    [
+      [
+        "チエ|「おばあちゃん、週末に、何か欲しい？」",
+        "\"Grandma, is there anything you want for the weekend?\""
+      ]
+    ],
+    [
+      [
+        "おばあちゃん|「何も要らないよ。」",
+        "\"I don't need anything.\""
+      ]
+    ],
+    [
+      [
+        "チエ|「でも、八十だよ。」",
+        "\"But you're turning eighty.\""
+      ]
+    ],
+    [
+      [
+        "おばあちゃん|「本当に、何も要らない。みんなに、何もしてほしくないの。」",
+        "\"I really don't need anything. I don't want anyone doing anything for me.\""
+      ]
+    ],
+    [
+      [
+        "おばあちゃん|「私は元気なので、大丈夫。」",
+        "\"I'm well, so I'm fine.\""
+      ]
+    ],
+    [
+      [
+        "チエは、僕を見た。",
+        "Chie looked at me."
+      ],
+      [
+        "『ほらね』という顔だ。",
+        "Her face said, \"Told you.\""
+      ]
+    ],
+    [
+      [
+        "おばあちゃんは、何も言わないで、古いピアノを、ずっと見ていた。",
+        "Grandma didn't say anything; she kept looking at the old piano."
+      ]
+    ],
+    [
+      [
+        "その夜、ミケは、またピアノの上に戻って、静かに寝た。",
+        "That night, Mike went back up on the piano and slept quietly."
+      ]
+    ]
+  ]
+}
