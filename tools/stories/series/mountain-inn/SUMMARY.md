@@ -100,7 +100,7 @@ Hayato has to write an essay for his class about his home, the inn. He asks Kota
 
 The first frost turns the village white. The last guests of the season leave, Hayato's essay comes back marked as the best in his class, and Harada-san calls to say he'll come again next autumn. Morita-san tells Kota the autumn work is over, and Kota asks if he can stay for the winter.
 
-- 201 words; 6 new of 6 allowed.
+- 207 words; 6 new of 6 allowed.
 - New: 晴れ (はれ, N5), 西 (にし, N5), 素敵 (すてき, N5), さようなら (N5), 鉛筆 (えんぴつ, N5), 付ける (つける, N5).
 
 ## Known at the end

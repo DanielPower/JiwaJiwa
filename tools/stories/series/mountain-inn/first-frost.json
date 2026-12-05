@@ -48,8 +48,12 @@
     ],
     [
       [
-        "空は、きれいな晴れだ。",
-        "The sky was clear and beautiful."
+        "今日は、晴れだ。",
+        "It was a clear day."
+      ],
+      [
+        "空が、とてもきれいだ。",
+        "The sky was beautiful."
       ],
       [
         "西の山まで、よく見える。",
@@ -102,8 +106,12 @@
         "\"It was a lovely inn. We'll come again.\""
       ],
       [
-        "男の人|「温泉も、ご飯も、とてもおいしかったです。」",
-        "\"The hot spring and the food were both great.\""
+        "男の人|「ご飯も、とてもおいしかったです。」",
+        "\"The food was delicious, too.\""
+      ],
+      [
+        "男の人|「温泉も、最高でした。」",
+        "\"And the hot spring was the best.\""
       ]
     ],
     [
@@ -160,12 +168,16 @@
         "Sae gave Hayato a new pencil."
       ],
       [
-        "森田さんは、古い辞書を渡した。",
-        "Morita-san gave him his old dictionary."
+        "森田さんは、あの大きい辞書を渡した。",
+        "Morita-san gave him that big dictionary."
       ],
       [
         "森田さんの辞書だ。",
-        "His own."
+        "It was his own."
+      ],
+      [
+        "今日から、ハヤトの辞書。",
+        "From today, it was Hayato's."
       ]
     ],
     [
