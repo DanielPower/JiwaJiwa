@@ -191,6 +191,15 @@ class StorySourceTest {
     }
 
     @Test
+    fun `a topic's meaning for each form is kept, one for each form in its title`() {
+        fun grammar(meanings: String) = """[{"id": "ko", "title": "これ / それ", "title_en": "This, that", "forms_en": $meanings,
+            "points": ["ko"], "summary": "Pointing.", "parts": [["これだ。", "It's this."]]}]"""
+        val topic = StoryPath.parse(StorySource.pathJson(root(listOf("a"), grammar = grammar("""["this", "that"]""")))).grammar.single()
+        assertEquals(listOf("this", "that"), topic.formsEn)
+        assertFailsWith<IllegalArgumentException> { StorySource.pathJson(root(listOf("a"), grammar = grammar("""["this"]"""))) }
+    }
+
+    @Test
     fun `a forms table can have a column for each word in a set`() {
         val grammar = """[{"id": "ko", "title": "これ / それ", "title_en": "This", "points": ["ko"], "summary": "Pointing.",
             "parts": [["これだ。", "It's this."]],

@@ -96,7 +96,7 @@
     ]
   },
   {
-    "id": "yo-ne", "title": "よ / ね / な / でしょ", "title_en": "You know / right? / huh", "points": ["yo", "ne", "na-final", "deshou"],
+    "id": "yo-ne", "title": "よ / ね / な / でしょ", "title_en": "You know / right? / huh", "forms_en": ["you know", "isn't it?", "huh", "right?"], "points": ["yo", "ne", "na-final", "deshou"],
     "summary": "Small words that end a sentence. よ tells someone something new. ね looks for agreement, like \"isn't it?\", and な is like ね, but said half to yourself, like \"huh\". でしょ？ expects a yes: \"right?\"",
     "parts": [
       ["うん、アレックスだよ！", "Yeah, I'm Alex!"],
@@ -162,7 +162,7 @@
     ]
   },
   {
-    "id": "masu", "title": "です / ます / か", "title_en": "Polite speech and questions", "points": ["masu", "ka"],
+    "id": "masu", "title": "です / ます / か", "title_en": "Polite speech and questions", "forms_en": ["polite \"is\"", "polite verb ending", "question"], "points": ["masu", "ka"],
     "unmet": ["お願いします", "お願いする", "ある", "ありません"],
     "unmet_why": "A set phrase, お願いします, taken apart, and ある's polite negative, which Tanaka-san's 問題ありません needs before the stories bring in ある.",
     "summary": "Staff, strangers and bosses speak politely: verbs end in ます, and \"is\" is です. か on the end makes it a question: やりますか, will you?",
@@ -189,7 +189,7 @@
     ]
   },
   {
-    "id": "kara-made", "title": "から / まで", "title_en": "From, until", "points": ["kara-from", "made"],
+    "id": "kara-made", "title": "から / まで", "title_en": "From, until", "forms_en": ["from", "until"], "points": ["kara-from", "made"],
     "summary": "から marks where or when something starts; まで, where or when it ends: 朝まで, until morning.",
     "parts": [
       ["今夜から朝まで？", "From tonight until morning?"],
@@ -210,7 +210,7 @@
     ]
   },
   {
-    "id": "te-kudasai", "title": "～て / ～てください", "title_en": "Please do; and", "points": ["te-kudasai", "te"],
+    "id": "te-kudasai", "title": "～て / ～てください", "title_en": "Please do; and", "forms_en": ["and", "please do"], "points": ["te-kudasai", "te"],
     "unmet": ["いる", "行く", "行って", "する", "して"],
     "unmet_why": "Class examples and irregular て forms (行って, して), shown before the stories bring them in.",
     "summary": "A verb's て form plus ください politely asks someone to do something: 待ってください, please wait. Friends just use the て form.",
@@ -319,7 +319,7 @@
     ]
   },
   {
-    "id": "n-desu", "title": "～んだ / ～の？", "title_en": "Explaining, asking", "points": ["n-desu", "no-question"], "early": true,
+    "id": "n-desu", "title": "～んだ / ～の？", "title_en": "Explaining, asking", "forms_en": ["explaining", "asking"], "points": ["n-desu", "no-question"], "early": true,
     "summary": "ん or の before だ or です explains: 帰ったんだ, (the thing is,) he went home. A bare の with a rise asks for the story: 来たの？, you came?",
     "parts": [
       ["カナダに帰ったんだ。", "He went home to Canada."],
@@ -391,7 +391,7 @@
     }
   },
   {
-    "id": "to-omou", "title": "～と思う / ～と", "title_en": "I think, said", "points": ["to-omou", "to-quote"], "early": true,
+    "id": "to-omou", "title": "～と思う / ～と", "title_en": "I think, said", "forms_en": ["I think", "said"], "points": ["to-omou", "to-quote"], "early": true,
     "summary": "と思う after a plain sentence says what you think: 歌うと思う, I think I'll sing. The same と quotes what someone said: 「来年は歌う」と言った.",
     "parts": [
       ["次は歌うと思う。", "I think I'll sing next time."],
@@ -405,7 +405,7 @@
     ]
   },
   {
-    "id": "tte", "title": "～って / ～という", "title_en": "Says, called", "points": ["tte", "toiu"], "early": true,
+    "id": "tte", "title": "～って / ～という", "title_en": "Says, called", "forms_en": ["says", "called"], "points": ["tte", "toiu"], "early": true,
     "summary": "って is a casual と言う: 歌うって, says she's singing, or 歌うって？, she's singing, you say? という names something: 『雪』という曲, a song called \"Snow\".",
     "parts": [
       ["ユキが歌うって？", "Yuki's singing, you say?"],
@@ -419,7 +419,7 @@
     ]
   },
   {
-    "id": "kana", "title": "かな / かも", "title_en": "I wonder, maybe", "points": ["kana", "kamoshirenai"], "early": true,
+    "id": "kana", "title": "かな / かも", "title_en": "I wonder, maybe", "forms_en": ["I wonder", "maybe"], "points": ["kana", "kamoshirenai"], "early": true,
     "summary": "かな at the end of a sentence wonders out loud: 大丈夫かな, will it be okay, I wonder. 出ないかも says it might not come out: ～かも, short for かもしれない, is \"maybe\".",
     "parts": [
       ["私、大丈夫かな。", "Will I be okay, I wonder."],
@@ -455,7 +455,7 @@
     ]
   },
   {
-    "id": "mashou", "title": "～ましょう / ～ませんか", "title_en": "Let's, won't you?", "points": ["mashou", "masenka", "mashouka"],
+    "id": "mashou", "title": "～ましょう / ～ませんか", "title_en": "Let's, won't you?", "forms_en": ["let's", "won't you?"], "points": ["mashou", "masenka", "mashouka"],
     "summary": "～ましょう is the polite \"let's\": 行きましょう, let's go. ～ませんか invites: 飲みませんか, won't you have some? Add か to ～ましょう for \"shall we?\" or \"shall I?\": 帰りましょうか, shall we head home?",
     "parts": [
       ["明日も、頑張りましょう。", "Let's work hard tomorrow too."],
@@ -477,7 +477,7 @@
     ]
   },
   {
-    "id": "te-mo-ii", "title": "～てもいい / ～てはいけない", "title_en": "May, must not", "points": ["te-mo-ii", "te-wa-ikenai"],
+    "id": "te-mo-ii", "title": "～てもいい / ～てはいけない", "title_en": "May, must not", "forms_en": ["may", "must not"], "points": ["te-mo-ii", "te-wa-ikenai"],
     "summary": "A verb's て form plus ～もいい gives or asks permission: 飲んでもいい, it's okay to drink. Plus ～はいけない, it forbids: 触ってはいけない, you mustn't touch.",
     "parts": [
       ["机で、コーヒーを飲んでもいいですか？", "May I drink coffee at my desk?"],
@@ -490,7 +490,7 @@
     ]
   },
   {
-    "id": "naide", "title": "～ないで / ～ないでください", "title_en": "Without, please don't", "points": ["naide", "naide-kudasai"], "early": true,
+    "id": "naide", "title": "～ないで / ～ないでください", "title_en": "Without, please don't", "forms_en": ["without", "please don't"], "points": ["naide", "naide-kudasai"], "early": true,
     "summary": "A verb's ～ない form plus で means \"without\": 食べないで来た, came without eating. At the end of a sentence, friends use it to ask \"don't\": 撮らないで！",
     "parts": [
       ["朝も、食べないで会社に来ました。", "I came to work without eating breakfast, too."],
@@ -553,7 +553,7 @@
     ]
   },
   {
-    "id": "nakereba", "title": "～なきゃ / ～なくてもいい", "title_en": "Have to, don't have to", "points": ["nakereba", "nakute-mo-ii"], "early": true,
+    "id": "nakereba", "title": "～なきゃ / ～なくてもいい", "title_en": "Have to, don't have to", "forms_en": ["have to", "don't have to"], "points": ["nakereba", "nakute-mo-ii"], "early": true,
     "summary": "～なきゃいけない or ～なくちゃ on a verb's ～ない stem says you have to: 練習しなくちゃ, I have to practice. ～なくてもいい says you don't: 緊張しなくてもいい, no need to be nervous.",
     "parts": [
       ["今夜、撮らなくちゃ。", "We have to film it tonight."],
@@ -575,7 +575,7 @@
     ]
   },
   {
-    "id": "naru", "title": "～くなる / ～になる / ～く", "title_en": "Become; -ly", "points": ["naru", "ku-adverb"],
+    "id": "naru", "title": "～くなる / ～になる / ～く", "title_en": "Become; -ly", "forms_en": ["become", "become", "-ly"], "points": ["naru", "ku-adverb"],
     "summary": "なる means become: 暑くなる, get hot; 上手になる, get good. An adjective's く form on its own says how something's done: 楽しく歌う, sing happily.",
     "parts": [
       ["外は、毎日、暑くなる。", "Outside, it gets hotter every day."],
@@ -600,7 +600,7 @@
     ]
   },
   {
-    "id": "mitai", "title": "～みたい / ～そう", "title_en": "Seems, looks", "points": ["you", "sou-looks"], "early": true,
+    "id": "mitai", "title": "～みたい / ～そう", "title_en": "Seems, looks", "forms_en": ["seems", "looks"], "points": ["you", "sou-looks"], "early": true,
     "unmet": ["よさそう"],
     "unmet_why": "An irregular form, いい to よさそう.",
     "summary": "みたい after a noun or a plain verb says it seems so: 雨みたい, sounds like rain. ～そう on an adjective's stem says how it looks: 怖そう, she looks scary.",
@@ -729,7 +729,7 @@
     ]
   },
   {
-    "id": "ni-iku", "title": "～に行く / へ", "title_en": "Go to do; toward", "points": ["ni-iku", "e"],
+    "id": "ni-iku", "title": "～に行く / へ", "title_en": "Go to do; toward", "forms_en": ["go to do", "toward"], "points": ["ni-iku", "e"],
     "summary": "に after a verb's stem says what you're going or coming for: 見に行く, go to see; 見せに来た, came to show. へ marks where you're headed, much like に: スタジオへ行く.",
     "parts": [
       ["これ、見せに来た！", "I came to show you this!"],
@@ -743,7 +743,7 @@
     ]
   },
   {
-    "id": "yori", "title": "より / ～のほうが", "title_en": "Than; the … one", "points": ["yori", "hou-ga"],
+    "id": "yori", "title": "より / ～のほうが", "title_en": "Than; the … one", "forms_en": ["than", "the … one"], "points": ["yori", "hou-ga"],
     "summary": "～より marks what you compare against: 私の絵より, than my drawing. のほうが picks the side that's more so: プロのほうが上手, the pro's better.",
     "parts": [
       ["プロの絵は、私の絵よりきれい。", "The pro's drawing is cleaner than mine."],
@@ -773,7 +773,7 @@
     ]
   },
   {
-    "id": "mae-ni", "title": "～前に / ～た後で / ～てから", "title_en": "Before, after", "points": ["mae-ni", "ato-de", "te-kara"],
+    "id": "mae-ni", "title": "～前に / ～た後で / ～てから", "title_en": "Before, after", "forms_en": ["before", "after", "after"], "points": ["mae-ni", "ato-de", "te-kara"],
     "summary": "前に after a plain verb says before: 寝る前に, before bed. 後で after a past verb says after: 終わった後で, after it's over. ～てから says after, and then: 食べてから, after eating.",
     "parts": [
       ["毎日、仕事に行く前に、描く。", "Every day, I draw before I go to work."],
@@ -831,7 +831,7 @@
     ]
   },
   {
-    "id": "node", "title": "～ので / ～し", "title_en": "Because; and besides", "points": ["node", "shi"], "early": true,
+    "id": "node", "title": "～ので / ～し", "title_en": "Because; and besides", "forms_en": ["because", "and besides"], "points": ["node", "shi"], "early": true,
     "summary": "ので gives a reason, softer than ～から: 仕事なので, since I've got work. し adds a reason, hinting there are more: 安いし、うまいし, it's cheap, it's good.",
     "parts": [
       ["今日は、大学が休みなので、一人で来た。", "The university's closed today, so I came on my own."],
@@ -860,7 +860,7 @@
     ]
   },
   {
-    "id": "hou-ga-ii", "title": "～ほうがいい / ～すぎる", "title_en": "Had better; too much", "points": ["hou-ga-ii", "sugiru"], "early": true,
+    "id": "hou-ga-ii", "title": "～ほうがいい / ～すぎる", "title_en": "Had better; too much", "forms_en": ["had better", "too much"], "points": ["hou-ga-ii", "sugiru"], "early": true,
     "summary": "～ほうがいい gives advice: 寝たほうがいい, you'd better get some sleep. ～すぎる after a stem says too much: 飲みすぎた, I drank too much.",
     "parts": [
       ["病院に、行ったほうがいいよ。", "You should go to the doctor."],
