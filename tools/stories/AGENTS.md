@@ -35,7 +35,10 @@ has no tokenizer of its own: what the check passes is exactly what it shows.
   unnamed, or take a description as their label (`店員|「…」`,
   `男の人|「…」`), which may be used anywhere. Thinking aloud has no name.
   A cast name written in katakana is always read as a name, even where the
-  dictionary has a word spelled the same (リン is the guitarist, not 燐).
+  dictionary has a word spelled the same (リン is the guitarist, not 燐), and
+  so is a kana name a story lists in its `story.json`'s `names` (マル is
+  the dog, not 丸). A kana key in `names.json` alone isn't forced: that's a
+  glossary, and its バン is a sound, not a van.
 - English quotes are escaped in JSON: `"\"Morning!\""`.
 - When the reader picks the wrong word, pin it in the chapter's `readings`:
   the word as the text writes it, and its reading (`"readings": {"方":

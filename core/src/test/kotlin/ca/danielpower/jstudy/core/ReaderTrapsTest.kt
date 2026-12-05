@@ -141,6 +141,12 @@ class ReaderTrapsTest {
         // の下で is "under", した and the で of where, not もと and だ.
         Case("机の下で、寝た。", "下", "下", "した", "した"),
         Case("机の下で、寝た。", "で", "で", "で", null, "de"),
+        // すいてる after お腹 is すく, hungry, not 吸う.
+        Case("お腹すいてるかな。", "すいてる", "すく", "すいてる", "すく", "te-iru"),
+        Case("お腹がすいてる？", "すいてる", "すく", "すいてる", "すく", "te-iru"),
+        // ～なきゃだめなんだって: ～なきゃ, then だめ, not an unknown ゃだめなんだって.
+        Case("家にいなきゃだめなんだって。", "いなきゃ", "いる", "いなきゃ", "いる", "nakereba"),
+        Case("家にいなきゃだめなんだって。", "だめ", "だめ", "だめ", "だめ"),
         // A table's lone あの is "that", not the "um" of a pause.
         Case("あの", "あの", "あの", "あの", "あの"),
         // カレー before a comma is the food, not a name.
@@ -171,6 +177,20 @@ class ReaderTrapsTest {
                 if (w.kind == WordKind.GRAMMAR) assertTrue(w.grammar.isNotEmpty(), "${c.text} ${c.surface}: no grammar point explains it")
             }
             assertEquals(emptyList(), wrong)
+        }
+    }
+
+    @Test
+    fun `only the kana names a story lists are forced, not every kana word names json glosses`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            val names = tools.catalog.chapters.first().second.story.names
+            fun kind(text: String, surface: String) = tools.reader.words(text, names = names).first { it.surface == surface }.kind
+            assertEquals(WordKind.NAME, kind("マルと散歩に行った。", "マル"), "マル is the dog")
+            // バン and タイ are in names.json as a sound and a country, but a van and a sea bream are words.
+            assertEquals(WordKind.WORD, kind("白いバンで行った。", "バン"), "バン is a van here")
+            assertEquals(WordKind.WORD, kind("魚は、タイだった。", "タイ"), "タイ is a sea bream here")
         }
     }
 

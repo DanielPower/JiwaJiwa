@@ -66,7 +66,7 @@ data class PathStory(
      * spelling in every story.
      */
     val entries: Map<String, Long> = emptyMap(),
-    /** Cast names written in katakana, read as names even where the dictionary has a word spelled the same (リン, not 燐). */
+    /** Names written in kana, the cast's and those a story's `names` lists, read as names even where the dictionary has a word spelled the same (リン, not 燐; マル, not 丸). */
     val names: Set<String> = emptySet(),
 )
 
@@ -551,9 +551,13 @@ object StoryPath {
             val note = n.jsonObject
             LessonNote(note.getValue("before").jsonPrimitive.int, note.text("text"), note["more"]?.jsonPrimitive?.boolean ?: false)
         }
+        val glosses = root["names"]?.jsonObject.orEmpty().mapValues { it.value.jsonPrimitive.content }
+        // Kana names are always names: the cast's, and those a story lists in its "names" (マル the dog, not 丸).
+        // Not every kana key in names.json: that's a glossary, and バン there is a sound, not a van.
         val names = root.getValue("series").jsonArray.flatMap { e ->
             e.jsonObject.getValue("chapters").jsonArray.flatMap { c -> c.jsonObject["meets"]?.jsonArray.orEmpty() }
-        }.map { it.jsonObject.text("name") }.filter { Kana.isKana(it) }.toSet()
+                .map { it.jsonObject.text("name") } + e.jsonObject.texts("names")
+        }.filter { Kana.isKana(it) }.toSet()
         val grammar = root["grammar"]?.jsonArray.orEmpty().map { e ->
             val o = e.jsonObject
             val id = o.text("id")
@@ -641,7 +645,6 @@ object StoryPath {
                 }.toMap(),
             )
         } ?: RecordedVoices()
-        val glosses = root["names"]?.jsonObject.orEmpty().mapValues { it.value.jsonPrimitive.content }
         return StoryCatalog(series, grammar, voices, glosses)
     }
 

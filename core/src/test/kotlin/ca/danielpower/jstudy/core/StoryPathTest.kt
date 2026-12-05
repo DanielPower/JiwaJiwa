@@ -473,6 +473,11 @@ class StoryPathTest {
             assertTrue(note.before in 1..paragraphs(c.story.body).size, "${c.story.id}: note before paragraph ${note.before}")
         }
         assertTrue(catalog.chapters.any { it.second.story.notes.isNotEmpty() }, "chapter notes are read")
+        // Kana names are always names: a cast member's, and one a story lists (マル the dog, not 丸),
+        // but not every kana key in names.json, which is a glossary (バン is a sound there).
+        val story = catalog.chapters.first().second.story
+        assertTrue("リン" in story.names && "マル" in story.names, "kana names are read as names")
+        for (word in listOf("さん", "ちゃん", "タイ", "バン", "ボン", "ドン")) assertTrue(word !in story.names, "$word is in names.json, not forced as a name")
     }
 
     /**
