@@ -134,6 +134,13 @@ class ReaderTrapsTest {
         // The New Year greeting is one phrase, said short among friends: not 開ける, "open", and おめでとう.
         Case("あけましておめでとう！", "あけましておめでとう", "あけましておめでとう", "あけましておめでとう", "あけましておめでとうございます"),
         Case("あけましておめでとうございます。", "あけましておめでとうございます", "あけましておめでとうございます", "あけましておめでとうございます", "あけましておめでとうございます"),
+        Case("木村さん|「いつ、結婚するの？」", "いつ", "いつ", "いつ", "いつ"),
+        // いただきます on its own before a meal is the greeting, not a polite form of いただく.
+        Case("みんなで、「いただきます！」", "いただきます", "いただきます", "いただきます", "いただきます"),
+        Case("これ、いただきます。", "いただきます", "いただく", "いただきます", "いただく", "masu"),
+        // の下で is "under", した and the で of where, not もと and だ.
+        Case("机の下で、寝た。", "下", "下", "した", "した"),
+        Case("机の下で、寝た。", "で", "で", "で", null, "de"),
         // A table's lone あの is "that", not the "um" of a pause.
         Case("あの", "あの", "あの", "あの", "あの"),
         // カレー before a comma is the food, not a name.
