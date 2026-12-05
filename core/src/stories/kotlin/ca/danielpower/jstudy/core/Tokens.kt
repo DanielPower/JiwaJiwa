@@ -162,6 +162,13 @@ internal object Tokens {
                     Morpheme("本当", "名詞", "形容動詞語幹", "*", "*", "*", "本当", "ほんとう"),
                     Morpheme("は", "助詞", "係助詞", "*", "*", "*", "は", "は"),
                 ) to 1
+            // 木の下, "under the tree", is 木, の and 下 (き の した), not the old compound このした the tokenizer knows.
+            t.surface == "木の下" && t.pos == "名詞" ->
+                listOf(
+                    Morpheme("木", "名詞", "一般", "*", "*", "*", "木", "き"),
+                    Morpheme("の", "助詞", "連体化", "*", "*", "*", "の", "の"),
+                    Morpheme("下", "名詞", "一般", "*", "*", "*", "下", "した"),
+                ) to 1
             // いつ opening a sentence (いつ、結婚するの？) is "when", not いる and the old perfect つ.
             t.surface == "い" && t.base == "いる" && next?.surface == "つ" && next.pos == "助動詞" ->
                 listOf(Morpheme("いつ", "名詞", "代名詞", "一般", "*", "*", "いつ", "いつ")) to 2
