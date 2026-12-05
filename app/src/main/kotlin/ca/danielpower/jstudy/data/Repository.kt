@@ -475,7 +475,22 @@ data class LockInfo(
     val commonOf: Pair<Int, Int>? = null,
     /** The topic it brings in itself, when it's missing that too: its lesson comes with it. */
     val own: GrammarTopic? = null,
+    /** For a gated chapter: open, unread chapters with common words you haven't started ([commonSources]), most first. */
+    val commonSources: List<Pair<ChapterEntry, Int>> = emptyList(),
 )
+
+/**
+ * The open, unread chapters other than [entry] that would raise the gate's count: each with how many of the
+ * [common] words it would start, most first (then in path order), the first [max]. Only those words count
+ * toward the gate, so a chapter whose new words are all others isn't named (#633).
+ */
+internal fun commonSources(entry: ChapterEntry, chapters: List<ChapterEntry>, common: Set<Long>, max: Int = 3): List<Pair<ChapterEntry, Int>> =
+    chapters
+        .filter { it.ready && !it.read && it !== entry && !it.warmUp }
+        .map { c -> c to c.gap.words.count { it.wordId in common } }
+        .filter { it.second > 0 }
+        .sortedByDescending { it.second }
+        .take(max)
 
 /**
  * A topic that locks a chapter, on its lock sheet: [gated] until enough common words are started, else
@@ -1584,6 +1599,7 @@ class Repository private constructor(context: Context) {
             earlier = earlier,
             commonOf = if (entry.gap.gated.isEmpty()) null else entry.common to commonTotal(),
             own = introduces[entry.chapter.story.id]?.takeIf { it in entry.gap.topics }?.let(catalog::topic),
+            commonSources = if (entry.gap.gated.isEmpty()) emptyList() else commonSources(entry, chapters, commonWords.toHashSet()),
         )
     }
 

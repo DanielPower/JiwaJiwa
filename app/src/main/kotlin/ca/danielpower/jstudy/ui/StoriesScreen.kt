@@ -466,7 +466,7 @@ private fun BranchRow(entry: SeriesEntry, point: BranchPoint?, romaji: Map<Strin
 internal fun branchStatus(entry: SeriesEntry): String {
     val next = entry.next
     if (entry.readCount == entry.chapters.size) return "Read again"
-    if (next == null) return "More opens up as you learn"
+    if (next == null) return gateHeld(entry.chapters) ?: "More opens up as you learn"
     val chapter = if (next.chapter.number > 1) "Ch. ${next.chapter.number} · " else ""
     return chapter + if (easyRead(entry, next) != null) "Easy read" else newLabel(next)
 }
@@ -646,7 +646,7 @@ private fun PathRow(
                         // Rereading is how furigana fade, so a finished story still invites it.
                         done -> "Read again"
                         easy != null -> easy
-                        next == null -> "More opens up as you learn"
+                        next == null -> gateHeld(entry.chapters) ?: "More opens up as you learn"
                         // What's new in it, as a one-chapter story says, so stories can be compared (#295).
                         !single -> "Ch. ${next.chapter.number} · ${newLabel(next)}"
                         else -> newLabel(next)
@@ -1154,8 +1154,9 @@ internal fun lockGrammar(entry: ChapterEntry, topics: List<LockTopic>, commonOf:
         val (so, of) = commonOf ?: (entry.common to null)
         val most = if (of != null) "$of most common beginner words" else "most common beginner words"
         add(
+            // Only those words move the count, so not every new word does (#633).
             "It uses ${t.topic.title}, which opens once you've started ${StoryPath.GATE} of the $most. You're at $so. " +
-                "Any chapter with new words counts, and so do words from your level or an import.",
+                "Only new words from that list count, along with words from your level or an import.",
         )
     }
     val names = topics.filter { !it.gated }.map { topicLabel(it.topic) }
@@ -1202,6 +1203,28 @@ internal fun lockGrammar(entry: ChapterEntry, topics: List<LockTopic>, commonOf:
         else -> null
     }
     line?.let(::add)
+}
+
+/**
+ * What a gated chapter's lock sheet says before the chapters that would raise its count ([LockInfo.commonSources]),
+ * or that none you can read now would. It never names one that wouldn't (#633).
+ */
+internal fun commonSourcesLine(sources: Int): String =
+    if (sources == 0) "No chapter you can read now has common words you haven't started."
+    else "${if (sources == 1) "A chapter" else "Chapters"} you can read now with common words you haven't started:"
+
+/**
+ * Why a story's next chapter isn't open, when the gate on N4 grammar ([StoryPath.GATE]) is all that holds it:
+ * "Ch. 2 opens at 400 common words · 143 so far". Null otherwise, as other locks say more on the story's page.
+ */
+internal fun gateHeld(chapters: List<ChapterEntry>): String? {
+    val held = chapters.firstOrNull { !it.read && !it.atLevel } ?: return null
+    val gap = held.gap
+    if (held.ready || gap.gated.isEmpty()) return null
+    // Only when the count is all it waits on, so "opens at 400" is true.
+    if (!gap.copy(topics = gap.topics - gap.gated.toSet(), gated = emptyList()).ready) return null
+    val opens = if (held.series.single) "Opens" else "Ch. ${held.chapter.number} opens"
+    return "$opens at ${StoryPath.GATE} common words · ${held.common} so far"
 }
 
 /**
@@ -1282,6 +1305,13 @@ private fun LockSheet(lock: LockInfo, vm: AppViewModel) {
             val label = if (shownRows.isEmpty()) "Lessons it waits on" else "Other lessons"
             FoldRow("$label · ${foldedRows.size}", laterOpen) { laterOpen = !laterOpen }
         }
+        // Gated: the chapters that would raise its count, as only the common words do (#633).
+        if (lock.commonOf != null) {
+            Text(commonSourcesLine(lock.commonSources.size), style = MaterialTheme.typography.bodyMedium)
+            if (lock.commonSources.isNotEmpty()) Column {
+                for ((source, count) in lock.commonSources) SourceRow(source, count, vm)
+            }
+        }
         // With many lessons to go, its words are a long list it won't open on anyway: fold them too.
         var wordsOpen by remember(lock) { mutableStateOf(foldedRows.isEmpty()) }
         if (gap.words.size > gap.allowance) {
@@ -1312,25 +1342,29 @@ private fun LockSheet(lock: LockInfo, vm: AppViewModel) {
         val sources = lockSources(lock, wordsOpen)
         if (sources.isNotEmpty()) {
             SectionLabel("Pick them up faster", Modifier.padding(top = 8.dp))
-            for ((source, count) in sources) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(WashiShape)
-                        .clickable {
-                            vm.closeLock()
-                            vm.openStory(source.story.id)
-                        }
-                        .padding(vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(chapterName(source), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    Text(if (count == 1) "1 of them" else "$count of them", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            }
+            for ((source, count) in sources) SourceRow(source, count, vm)
         }
     }
+}
+
+/** A lock sheet's row for an open chapter with [count] of the words it's about: tapping it opens the chapter. */
+@Composable
+private fun SourceRow(source: ChapterEntry, count: Int, vm: AppViewModel) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(WashiShape)
+            .clickable {
+                vm.closeLock()
+                vm.openStory(source.story.id)
+            }
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(chapterName(source), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(if (count == 1) "1 of them" else "$count of them", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+    }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 /** A grammar topic's English title inside a sentence: "past", but "I think, said" keeps its I. */
@@ -3176,6 +3210,8 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             if (main) PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(label) }
             else SecondaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth()) { Text(label) }
         }
+        // The story's next chapter waits on the gate, so Next goes elsewhere: say why (#633).
+        state.held?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         if (reviewFirst) Review(main = true)
         if (go != null) {
             val open = { vm.openStory(go.storyId, anyway = pace != null) }
