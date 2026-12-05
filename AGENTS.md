@@ -505,8 +505,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   change a word, at most two notes and three lines, and the rest folded
   under "More on …". Before a chapter, the line is that chapter's lead
   line, picked at build time (the lesson's own line where the chapter has
-  it, else its shortest sentence using the topic) and marked in
-  `stories/lines.json`; a chapter can name another in its `leads`. From the
+  it, else its shortest sentence using the topic) and written with the
+  chapter's needs in `stories/needs.json`, so opening a lesson reads
+  nothing more; a chapter can name another in its `leads`. From the
   Grammar list before it's met, it's the first of the lesson's `parts`,
   from the chapter that brings it in on the main path. The fixed parts use
   only words met on every story walk that brings the topic in. The notes grow with the reader. Japanese
@@ -515,8 +516,8 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   never moves the page; empty, it says "Tap a word to look it up" (#234).
   Opened any other time than just before its chapter, a lesson ends with "From your
   stories": up to six lines using it from chapters you've read, two at
-  most from a chapter, short ones and each of its parts first, never one
-  of its own lines (flagged in `lines.json`), latest first, with play (`stories/lines.json`, built
+  most from a chapter, short ones and each of its parts first, never its
+  own example line, latest first, with play (`stories/lines.json`, built
   like the rest; core `TopicLines.pick` chooses). How to write one, and
   the limits the check enforces: "Writing a grammar lesson" in
   `tools/stories/AGENTS.md`.

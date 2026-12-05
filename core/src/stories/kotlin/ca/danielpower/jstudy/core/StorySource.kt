@@ -273,7 +273,7 @@ object StorySource {
     /**
      * The lines chapters name to open a lesson with (`leads`: topic id to the
      * sentence as written), by chapter id, in place of the line the tools
-     * pick ([TopicLines.lead]). For a line that gives the chapter away.
+     * pick ([StoryPath.leads]). For a line that gives the chapter away.
      */
     fun leads(root: File): Map<String, Map<String, String>> {
         val out = LinkedHashMap<String, Map<String, String>>()

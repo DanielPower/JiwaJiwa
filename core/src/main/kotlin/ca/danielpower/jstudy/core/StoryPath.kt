@@ -17,6 +17,7 @@ import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 
 /**
  * English beside the Japanese, shown before paragraph [before] (after the
@@ -367,6 +368,12 @@ data class StepWord(val wordId: Long?, val lemma: String) {
     val key: String get() = wordId?.toString() ?: lemma
 }
 
+/**
+ * The line a lesson opens with when it comes before a chapter: words [words] of the chapter's paragraph
+ * [p], one sentence, as the story tools read it (stories/read/).
+ */
+data class LeadLine(val p: Int, val words: IntRange)
+
 /** What a step asks of you: the words and grammar its Japanese uses. */
 data class StepNeeds(
     /** Each counted word once, in the order they first appear. */
@@ -379,6 +386,8 @@ data class StepNeeds(
     val teaches: Set<String>,
     /** How many lessons may come before it: one, or none for a side story, which has nothing new to learn. */
     val lessons: Int = 1,
+    /** For each topic its Japanese uses, by id, the line that topic's lesson opens with when it comes before it ([StoryPath.leads]). */
+    val leads: Map<String, LeadLine> = emptyMap(),
 ) {
     /** How many new words it may have: 3% of its running words, and at least [StoryPath.MIN_NEW]. */
     val allowance get() = (running * 3 / 100).coerceAtLeast(StoryPath.MIN_NEW)
@@ -532,6 +541,9 @@ object StoryPath {
             val entry = buildJsonObject {
                 put("running", n.running)
                 putJsonArray("grammar") { n.grammar.sorted().forEach { add(it) } }
+                if (n.leads.isNotEmpty()) putJsonObject("leads") {
+                    for ((topic, lead) in n.leads.toSortedMap()) putJsonArray(topic) { add(lead.p); add(lead.words.first); add(lead.words.last) }
+                }
                 putJsonArray("words") {
                     for (w in n.words) addJsonArray { w.wordId?.let { add(it) }; add(w.lemma) }
                 }
@@ -554,9 +566,41 @@ object StoryPath {
                 grammar = o.getValue("grammar").jsonArray.map { it.jsonPrimitive.content }.toSet(),
                 teaches = c.story.teaches.toSet(),
                 lessons = if (s.side) 0 else 1,
+                leads = o["leads"]?.jsonObject.orEmpty().mapValues { (_, a) ->
+                    val (p, first, last) = a.jsonArray.map { it.jsonPrimitive.int }
+                    LeadLine(p, first..last)
+                },
             )
         }
     }
+
+    /**
+     * The line each topic's lesson opens with, before a chapter that brings it in: for each topic the
+     * chapter's [text] uses, by id, the line [named] gives (the sentence as written: a chapter's
+     * `leads`), else one of the lesson's own lines where the chapter has it, the first of them, else its
+     * shortest sentence in [counted] words using the topic's first point, else any of its points, the first
+     * of those. The story tools write them to stories/needs.json, so a lesson opens without reading more.
+     */
+    fun leads(catalog: StoryCatalog, text: List<List<ReadingWord>>, named: Map<String, String> = emptyMap()): Map<String, LeadLine> {
+        val found = LinkedHashMap<GrammarTopic, MutableList<Triple<LeadLine, String, List<String>>>>()
+        text.forEachIndexed { p, words ->
+            for (range in sentenceRanges(words)) {
+                val used = range.flatMap { i -> words[i].grammar.map { it.point.id } }.distinct()
+                val sentence = range.joinToString("") { words[it].surface }
+                for (t in used.mapNotNull(catalog::topicOf).distinct()) found.getOrPut(t, ::ArrayList) += Triple(LeadLine(p, range), sentence, used)
+            }
+        }
+        return found.entries.associate { (t, lines) ->
+            val examples = paragraphs(t.page.body)
+            val lead = named[t.id]?.let { want -> lines.firstOrNull { Lessons.sameLine(want, it.second) } }
+                ?: examples.firstNotNullOfOrNull { e -> lines.firstOrNull { Lessons.sameLine(e, it.second) } }
+                ?: lines.filter { t.points.first() in it.third }.ifEmpty { lines }.minBy { counted(text, it.first) }
+            t.id to lead.first
+        }
+    }
+
+    /** How many words of [line] count, as a chapter's words do: not grammar, names or punctuation. */
+    fun counted(paragraphs: List<List<ReadingWord>>, line: LeadLine) = line.words.count { paragraphs[line.p][it].kind == WordKind.WORD }
 
     /** The words [paragraphs] count, each once, in the order they first appear. */
     fun words(paragraphs: List<List<ReadingWord>>): List<ReadingWord> =

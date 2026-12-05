@@ -150,6 +150,34 @@ class StoryPathTest {
     }
 
     @Test
+    fun `a chapter's lead line is the lesson's own where it has it, else its shortest using the first point`() {
+        val reader = Reader { _, _ -> null }
+        val topic = GrammarTopic(
+            id = "kara-made",
+            title = "～から～まで",
+            titleEn = "From, to",
+            points = listOf("kara-from", "made"),
+            summary = "",
+            page = PathStory("grammar/kara-made", "～から～まで", "今夜から朝まで？", listOf("From tonight till morning?"), lesson = true),
+        )
+        val catalog = StoryCatalog(emptyList(), listOf(topic))
+        val night = reader.read("ユキ|「ケンタ、今夜から朝まで？」\n駅まで歩いた。朝から雨だった。")
+        // The lesson's own line, in the first paragraph, though the others are shorter.
+        assertEquals(0, StoryPath.leads(catalog, night).getValue("kara-made").p)
+        val day = reader.read("駅まで歩いた。朝から雨だった。")
+        // から comes first in the topic, so its line leads, though まで's is as short.
+        val lead = StoryPath.leads(catalog, day).getValue("kara-made")
+        assertEquals("朝から雨だった。", lead.words.joinToString("") { day[lead.p][it].surface })
+        // A chapter can name its own.
+        val named = StoryPath.leads(catalog, day, mapOf("kara-made" to "駅まで歩いた。")).getValue("kara-made")
+        assertEquals("駅まで歩いた。", named.words.joinToString("") { day[named.p][it].surface })
+        // They're written with the chapter's needs, and read back.
+        val needs = mapOf("s/1" to StepNeeds(emptyList(), 4, setOf("made"), emptySet(), leads = mapOf("kara-made" to named)))
+        val chapters = StoryCatalog(listOf(PathSeries("s", "S", "", emptyList(), listOf(Chapter(PathStory("s/1", "One", "", emptyList()), 1, null, emptyList())))), listOf(topic))
+        assertEquals(needs, StoryPath.parseNeeds(StoryPath.writeNeeds(needs), chapters))
+    }
+
+    @Test
     fun `a topic is brought in where its story's walk first uses it`() {
         fun chapter(id: String, n: Int) = Chapter(PathStory(id, id, "", emptyList()), n, null, emptyList())
         val main = PathSeries("main", "Main", "", emptyList(), listOf(chapter("main/1", 1), chapter("main/2", 2)))

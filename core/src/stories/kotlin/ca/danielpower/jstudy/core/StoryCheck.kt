@@ -212,8 +212,8 @@ class StoryCheck(private val tools: StoryTools) {
         }
         // A chapter's named lead is one of its lines using that topic.
         for ((id, leads) in tools.leads) for ((topic, line) in leads) {
-            if (tools.lines[topic].orEmpty().none { it.chapter == id && it.lead && Lessons.sameLine(line, sentence(id, it)) })
-                problem(id, "leads: $line isn't a line of it that uses $topic")
+            val lead = tools.needs[id]?.leads?.get(topic)
+            if (lead == null || !Lessons.sameLine(line, sentence(id, lead))) problem(id, "leads: $line isn't a line of it that uses $topic")
         }
 
         // The kana prologue: warm-ups for learners new to kana. Chapter n uses only the kana of the course's
@@ -397,13 +397,13 @@ class StoryCheck(private val tools: StoryTools) {
     }
 
     /**
-     * What's wrong with chapter [id]'s lead line for [topic] ([TopicLine.lead]), which its lesson opens with when
+     * What's wrong with chapter [id]'s lead line for [topic] ([StepNeeds.leads]), which its lesson opens with when
      * it comes before this chapter, with whether it fails the check: none, more than [LEAD_WORDS] counted words,
      * or no English of its own. Over [TopicLines.SHORT] is only a warning.
      */
     private fun leadProblem(id: String, topic: String): Pair<String, Boolean>? {
-        val line = tools.lines[topic].orEmpty().firstOrNull { it.chapter == id && it.lead } ?: return "no line of it uses $topic to open its lesson with" to true
-        val n = TopicLines.counted(tools.text.getValue(id), line)
+        val line = tools.needs.getValue(id).leads[topic] ?: return "no line of it uses $topic to open its lesson with" to true
+        val n = StoryPath.counted(tools.text.getValue(id), line)
         val jp = sentence(id, line)
         val english = translation(id, line)
         return when {
@@ -415,10 +415,10 @@ class StoryCheck(private val tools: StoryTools) {
     }
 
     /** The sentence [line] of chapter [id], as written. */
-    private fun sentence(id: String, line: TopicLine) = tools.text.getValue(id)[line.p].let { p -> line.words.joinToString("") { p[it].surface } }
+    private fun sentence(id: String, line: LeadLine) = tools.text.getValue(id)[line.p].let { p -> line.words.joinToString("") { p[it].surface } }
 
     /** [line]'s English in chapter [id], by its place among the chapter's sentences. */
-    private fun translation(id: String, line: TopicLine): String? {
+    private fun translation(id: String, line: LeadLine): String? {
         val text = tools.text.getValue(id)
         val before = (0 until line.p).sumOf { sentenceRanges(text[it]).size } + sentenceRanges(text[line.p]).indexOfFirst { it.first == line.words.first }
         val story = catalog.chapters.first { it.second.story.id == id }.second.story

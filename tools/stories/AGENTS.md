@@ -2,9 +2,9 @@
 
 The stories that come with the app, as they're written. The app reads
 `stories/path.json` (the text), `needs.json` (each chapter's words and
-grammar), `stories/read/` (every chapter split into words, which the
+grammar, and the line each topic's lesson opens with before it), `stories/read/` (every chapter split into words, which the
 reader shows) and `lines.json` (where each grammar topic is used, for the
-lessons' "From your stories", with each chapter's lead line marked),
+lessons' "From your stories"),
 `common.json` (the most common N5 words, whose count opens gated grammar), `kana.json` (the kana each chapter introduces, for its preview), all put together from here by the story tools (core
 `src/stories`) when the app is built; none of them is committed. The app
 has no tokenizer of its own: what the check passes is exactly what it shows.
@@ -261,8 +261,8 @@ lesson has the same shape, so a reader always knows where to look:
 1. **`summary`**: what the pattern does, in one or two sentences with a
    short example (`勝ったら, if we win`). At most 35 words.
 2. **A line from the chapter**: before a chapter, the lesson opens with
-   that chapter's lead line, picked when the stories are built (marked in
-   `lines.json`): one of the lesson's own lines where the chapter has it,
+   that chapter's lead line, picked when the stories are built (written
+   with the chapter's needs in `needs.json`): one of the lesson's own lines where the chapter has it,
    else its shortest sentence, in counted words, using the topic's first
    point, else any of its points. Every chapter that brings the topic in
    needs one of at most 20 words, with its own English; `:core:stories`

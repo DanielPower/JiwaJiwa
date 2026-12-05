@@ -216,12 +216,21 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     /** The lines chapters name to open a topic's lesson with, by chapter id and topic id (`leads`). */
     val leads: Map<String, Map<String, String>> by lazy { StorySource.leads(root) }
 
-    /** Each grammar topic's lines in the chapters, each chapter's lead marked (stories/lines.json). */
-    val lines: Map<String, List<TopicLine>> by lazy { TopicLines.of(catalog, leads) { text.getValue(it) } }
+    /** Each grammar topic's lines in the chapters (stories/lines.json). */
+    val lines: Map<String, List<TopicLine>> by lazy { TopicLines.of(catalog) { text.getValue(it) } }
 
-    /** Each chapter's needs, from how it reads. A side story's chapters may bring in no lesson. */
+    /**
+     * Each chapter's needs, from how it reads, with each topic's lead line there ([StoryPath.leads]).
+     * A side story's chapters may bring in no lesson.
+     */
     val needs: Map<String, StepNeeds> by lazy {
-        catalog.chapters.associate { (s, c) -> c.story.id to StoryPath.needs(c.story, text.getValue(c.story.id)).copy(lessons = if (s.side) 0 else 1) }
+        catalog.chapters.associate { (s, c) ->
+            val paragraphs = text.getValue(c.story.id)
+            c.story.id to StoryPath.needs(c.story, paragraphs).copy(
+                lessons = if (s.side) 0 else 1,
+                leads = StoryPath.leads(catalog, paragraphs, leads[c.story.id].orEmpty()),
+            )
+        }
     }
 
     /** The most common N5 words by id ([JdbcLexicon.commonN5]), which open gated grammar (stories/common.json). */
@@ -442,10 +451,10 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     }
 
     /**
-     * Every lead line ([TopicLine.lead]) a lesson could open with, a topic at a time, for a once-over: the
+     * Every lead line ([StepNeeds.leads]) a lesson could open with, a topic at a time, for a once-over: the
      * shortest line can give a chapter away. Each chapter that uses the topic has one, so only those
-     * that bring it in on their own story's walk are listed ([introductions]); [TopicLines.SHORT] and
-     * longer are marked.
+     * that bring it in on their own story's walk are listed ([introductions]); over [TopicLines.SHORT]
+     * is marked.
      */
     fun leadReport(): String = buildString {
         appendLine("# Lead lines")
@@ -458,16 +467,17 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
             appendLine("## ${t.title} (`${t.id}`)")
             appendLine()
             for (id in at) {
-                val line = lines[t.id].orEmpty().firstOrNull { it.chapter == id && it.lead }
+                val line = needs.getValue(id).leads[t.id]
                 if (line == null) {
                     // A topic about words (counting) has no line in the text; its lesson opens with its own.
                     appendLine("- `$id`: ${t.example?.first} (the lesson's own; no line of the text can show a topic about words)")
                     continue
                 }
                 val words = text.getValue(id)
-                val n = TopicLines.counted(words, line)
+                val n = StoryPath.counted(words, line)
                 val jp = line.words.joinToString("") { words[line.p][it].surface }
-                appendLine("- `$id`: $jp ($n words${if (n > TopicLines.SHORT) ", long" else ""}${if (line.example) ", the lesson's own" else ""}${if (leads[id]?.containsKey(t.id) == true) ", named" else ""})")
+                val own = paragraphs(t.page.body).any { Lessons.sameLine(it, jp) }
+                appendLine("- `$id`: $jp ($n words${if (n > TopicLines.SHORT) ", long" else ""}${if (own) ", the lesson's own" else ""}${if (leads[id]?.containsKey(t.id) == true) ", named" else ""})")
             }
         }
     }
