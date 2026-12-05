@@ -137,6 +137,7 @@ import ca.danielpower.jstudy.core.StoryPath
 import ca.danielpower.jstudy.core.Waits
 import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordKind
+import ca.danielpower.jstudy.core.grammarPoint
 import ca.danielpower.jstudy.core.romajiPieces
 import ca.danielpower.jstudy.core.unexplainedConjugation
 import ca.danielpower.jstudy.data.ChapterEntry
@@ -1168,9 +1169,18 @@ internal fun lockGrammar(entry: ChapterEntry, topics: List<LockTopic>, commonOf:
         is Waits.Either -> "It uses two things you haven't met: ${w.a} and ${w.b}. Meet either one in another chapter, and the other's lesson opens with this one."
         is Waits.All -> "It uses ${count(names.size)} things you haven't met: ${StoryPath.andList(names)}. Meet ${if (names.size == 2) "both" else "them all"} in other chapters first."
         is Waits.Some -> {
-            // The topic it brings in itself: its lesson comes with it.
-            val all = if (names.size == w.of) names else names + ((own?.let(::topicLabel) ?: "one") + ", which it brings in itself")
-            "It uses ${count(w.of)} things you haven't met: ${StoryPath.andList(all)}. Meet ${count(w.needed)} of them in other chapters, and the last one's lesson opens with this one."
+            // The topic it brings in itself, when it's one of them, goes last: its lesson comes with this chapter.
+            val all = if (names.size == w.of) names else names + (own?.let(::topicLabel) ?: "one more")
+            val needed = count(w.needed)
+            val then = when {
+                names.size == w.of -> "Meet $needed of them in other chapters, and the last one's lesson opens with this one."
+                // A gated one is missing too, so meeting these isn't enough on its own: no promise.
+                entry.gap.gated.isNotEmpty() -> "Meet at least $needed of them in other chapters first."
+                // A topic about words, like counting, is only taught by the chapter that names it.
+                own?.points?.all { grammarPoint(it)?.inText == false } == true -> "Meet the first $needed in other chapters, and this one teaches you the last."
+                else -> "Meet any $needed of them in other chapters, and this one teaches you the last."
+            }
+            "It uses ${count(w.of)} things you haven't met: ${StoryPath.andList(all)}. $then"
         }
         else -> null
     }
@@ -1207,6 +1217,13 @@ internal fun lockRow(t: LockTopic): String {
         else -> "comes later"
     }
 }
+
+/**
+ * The chapters a lock sheet offers under "Pick them up faster": none unless it's listing the new words
+ * they're about, so never for grammar alone, nor while the words are folded (#576).
+ */
+internal fun lockSources(lock: LockInfo, wordsOpen: Boolean): List<Pair<ChapterEntry, Int>> =
+    if (wordsOpen && lock.entry.gap.words.size > lock.entry.gap.allowance) lock.sources else emptyList()
 
 /** What a locked chapter is missing, and the open chapters that have the most of it. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -1275,9 +1292,10 @@ private fun LockSheet(lock: LockInfo, vm: AppViewModel) {
                 }
             }
         }
-        if (lock.sources.isNotEmpty()) {
+        val sources = lockSources(lock, wordsOpen)
+        if (sources.isNotEmpty()) {
             SectionLabel("Pick them up faster", Modifier.padding(top = 8.dp))
-            for ((source, count) in lock.sources) {
+            for ((source, count) in sources) {
                 Row(
                     Modifier
                         .fillMaxWidth()
