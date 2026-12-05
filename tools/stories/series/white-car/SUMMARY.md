@@ -52,9 +52,9 @@ Yuki's first class at the driving school, with Kobayashi-san, calm, exact and po
 
 ### 4. Red and blue (`white-car/red-and-blue`)
 
-An evening at the house studying the rules of the road: red means stop, and a green light is called blue. Kenta's father has driven Tokyo's streets for years and always says safety comes first, and Sora quizzes Yuki until bedtime.
+An evening at the house studying the rules of the road: red means stop, and a green light is called blue. Kenta's father drives for a living and always says safety comes first, and Sora quizzes Yuki until bedtime.
 
-- 200 words; 6 new of 6 allowed.
+- 201 words; 6 new of 6 allowed.
 - New: 信号 (しんごう, N3), 赤 (あか, N5), 青 (あお, N5), 注意 (ちゅうい, N4), 安全 (あんぜん, N4), 父 (ちち, N5).
 
 ## Known at the end
