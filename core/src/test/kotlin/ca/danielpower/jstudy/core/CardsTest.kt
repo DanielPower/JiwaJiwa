@@ -284,4 +284,96 @@ class CardsTest {
         assertFalse(already.unlockedProduction, "reports only a new unlock")
         assertTrue(already.progress.productionUnlocked)
     }
+
+    @Test
+    fun `a filled-in word answered right on its first review is known for about a month`() {
+        val now = at("2026-10-10T20:00")
+        val known = reviewer.markKnownFor(Card(id = 1, wordId = 7, direction = Direction.RECOGNITION), WordProgress(7), 15, 1, now)
+        val reviewAt = known.card.dueAt + 3_600_000
+        val day = clock.dayOf(reviewAt)
+        // Left to FSRS, a check the next day would bring it back within three weeks.
+        val story = reviewer.answer(known.card.copy(startSource = StartSource.STORY), known.progress, correct = true, now = reviewAt)
+        assertTrue(story.card.dueAt < clock.startOf(day + 21), "FSRS alone gave ${story.card.stability}")
+
+        val right = reviewer.answer(known.card, known.progress, correct = true, now = reviewAt)
+        assertEquals(CardState.REVIEW, right.card.state)
+        assertEquals(Reviewer.KNOWN_STABILITY, right.card.stability)
+        assertEquals(clock.startOf(day + 29), right.card.dueAt)
+        assertEquals(MasteryRules.OFF_AT - 1, right.progress.mastery)
+        assertTrue(right.unlockedProduction)
+        assertEquals(LogKind.ANSWER, right.log.kind)
+        assertEquals(Reviewer.KNOWN_STABILITY to right.card.dueAt, right.log.stabilityAfter to right.log.dueAt)
+        assertEquals(50 to 69, right.log.masteryBefore to right.log.masteryAfter)
+        // Fuzz spreads it, never under the month's range.
+        val fuzzed = reviewer.answer(known.card, known.progress, correct = true, now = reviewAt, fuzz = Random(3))
+        assertTrue(clock.dayOf(fuzzed.card.dueAt) - day in Fsrs().fuzzRange(29))
+
+        // From there on FSRS takes it further, as usual.
+        val next = reviewer.answer(right.card, right.progress, correct = true, now = right.card.dueAt)
+        assertTrue(next.card.stability!! > Reviewer.KNOWN_STABILITY)
+    }
+
+    @Test
+    fun `a filled-in word read in stories before its first review still counts as known when answered right`() {
+        val now = at("2026-10-10T20:00")
+        val known = reviewer.markKnownFor(Card(id = 1, wordId = 7, direction = Direction.RECOGNITION), WordProgress(7), 15, 20, now)
+        val read = reviewer.read(known.card, known.progress, now + 2 * 86_400_000)
+        val right = reviewer.answer(read.card, read.progress, correct = true, now = now + 3 * 86_400_000)
+        assertEquals(Reviewer.KNOWN_STABILITY, right.card.stability)
+    }
+
+    @Test
+    fun `a filled-in word further out than a month keeps what FSRS gives it`() {
+        val now = at("2026-10-10T20:00")
+        val known = reviewer.markKnownFor(Card(id = 1, wordId = 7, direction = Direction.RECOGNITION), WordProgress(7), 90, 10, now)
+        val right = reviewer.answer(known.card, known.progress, correct = true, now = known.card.dueAt)
+        val story = reviewer.answer(known.card.copy(startSource = StartSource.STORY), known.progress, correct = true, now = known.card.dueAt)
+        assertEquals(story.card, right.card.copy(startSource = StartSource.STORY))
+        assertTrue(right.card.stability!! > 90)
+    }
+
+    @Test
+    fun `a filled-in word's English to Japanese card answered right the first time is known for about a month`() {
+        val now = at("2026-10-12T20:00")
+        val today = clock.dayOf(now)
+        val card = Card(id = 2, wordId = 7, direction = Direction.PRODUCTION)
+        val progress = WordProgress(7, mastery = 70, productionUnlocked = true)
+        val right = reviewer.answer(card, progress, correct = true, now = now, filled = true)
+        assertEquals(CardState.REVIEW, right.card.state)
+        assertNull(right.card.step)
+        assertEquals(Reviewer.KNOWN_STABILITY, right.card.stability)
+        assertEquals(clock.startOf(today + 29), right.card.dueAt)
+        // Started today, under the filled-in words' own cap; production leaves mastery alone.
+        assertEquals(today, right.card.introducedDay)
+        assertEquals(progress, right.progress)
+        assertFalse(right.unlockedProduction)
+
+        // A story word's card goes through its steps, as always.
+        val story = reviewer.answer(card, progress, correct = true, now = now)
+        assertEquals(CardState.LEARNING, story.card.state)
+    }
+
+    @Test
+    fun `a filled-in word missed first stays on the usual schedule`() {
+        val now = at("2026-10-10T20:00")
+        val known = reviewer.markKnownFor(Card(id = 1, wordId = 7, direction = Direction.RECOGNITION), WordProgress(7), 15, 3, now)
+        val missed = reviewer.answer(known.card, known.progress, correct = false, now = known.card.dueAt)
+        assertEquals(CardState.RELEARNING, missed.card.state)
+        val relearned = reviewer.answer(missed.card, missed.progress, correct = true, now = missed.card.dueAt)
+        assertEquals(CardState.REVIEW, relearned.card.state)
+        assertTrue(relearned.card.stability!! < 7, "relearning gave ${relearned.card.stability}")
+        // Its later Right answers climb the usual way too.
+        val later = reviewer.answer(relearned.card, relearned.progress, correct = true, now = relearned.card.dueAt)
+        val usual = reviewer.answer(relearned.card.copy(startSource = StartSource.STORY), relearned.progress, correct = true, now = relearned.card.dueAt)
+        assertEquals(usual.card.stability, later.card.stability)
+
+        // So does its English to Japanese card, missed on its first answer.
+        val production = Card(id = 2, wordId = 7, direction = Direction.PRODUCTION)
+        val progress = WordProgress(7, mastery = 70, productionUnlocked = true)
+        val wrong = reviewer.answer(production, progress, correct = false, now = now, filled = true)
+        assertEquals(CardState.LEARNING, wrong.card.state)
+        var card = wrong.card
+        while (card.state == CardState.LEARNING) card = reviewer.answer(card, progress, correct = true, now = card.dueAt, filled = true).card
+        assertTrue(card.stability!! < 7, "learning gave ${card.stability}")
+    }
 }

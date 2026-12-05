@@ -702,7 +702,10 @@ class Repository private constructor(context: Context) {
         val settings = settings()
         val reviewer = Reviewer(Fsrs(), clock(settings))
         val before = store.progress(card.wordId)
-        return save(card, before, reviewer.answer(card, before, correct, now, Random.Default), reviewer, now)
+        // An English → Japanese card counts as filled while its word's Japanese → English card, which began with the fill, was never missed.
+        val filled = card.startSource == StartSource.LEVEL ||
+            card.direction == Direction.PRODUCTION && store.count("SELECT COUNT(*) FROM card WHERE word_id = ? AND direction = ? AND start_source = ? AND lapses = 0", card.wordId, *FILLED_ARGS) > 0
+        return save(card, before, reviewer.answer(card, before, correct, now, Random.Default, filled), reviewer, now)
     }
 
     private fun save(card: Card, before: WordProgress, answer: Answer, reviewer: Reviewer, now: Long): Pair<Answer, Undo> =
