@@ -1377,7 +1377,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                         val size = minOf(style.fontSize.value, fits.value, if (romaji) TITLE_ROMAJI_SIZE else Float.MAX_VALUE).sp
                         WrittenJapanese(lesson.title, reading.unreadKana, size, Gothic, weight = style.fontWeight)
                     }
-                    Text(lesson.titleEn, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(lesson.titleEn, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (largeText()) 2 else 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             CompositionLocalProvider(LocalContentColor provides if (menu) MaterialTheme.colorScheme.primary else LocalContentColor.current) {
