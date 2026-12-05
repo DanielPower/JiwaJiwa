@@ -407,14 +407,21 @@ data class StepNeeds(
     val teaches: Set<String>,
     /** How many lessons may come before it: one, or none for a side story, which has nothing new to learn. */
     val lessons: Int = 1,
-    /** For each topic its Japanese uses, by id, the line that topic's lesson opens with when it comes before it ([StoryPath.leads]). */
-    val leads: Map<String, LeadLine> = emptyMap(),
+    /** [leads] as stories/needs.json writes them ([StoryPath.packLeads]). */
+    val packedLeads: String = "",
     /**
      * The topics it brings in on its own story's walk ([StoryCatalog.broughtIn]): at most one, whose lesson
      * comes before it when you read the story in order. Worked out by the story tools, so the app needn't walk.
      */
     val brings: List<String> = emptyList(),
 ) {
+    /**
+     * For each topic its Japanese uses, by id, the line that topic's lesson opens with when it comes before it
+     * ([StoryPath.leads]). Split from [packedLeads] only when asked for: a lesson wants one chapter's, and
+     * making every chapter's at once slowed the app's start (#567).
+     */
+    val leads: Map<String, LeadLine> by lazy { StoryPath.unpackLeads(packedLeads) }
+
     /** How many new words it may have: 3% of its running words, and at least [StoryPath.MIN_NEW]. */
     val allowance get() = (running * 3 / 100).coerceAtLeast(StoryPath.MIN_NEW)
 }
@@ -631,9 +638,7 @@ object StoryPath {
                 put("running", n.running)
                 putJsonArray("grammar") { n.grammar.sorted().forEach { add(it) } }
                 if (n.brings.isNotEmpty()) putJsonArray("brings") { n.brings.forEach { add(it) } }
-                if (n.leads.isNotEmpty()) putJsonObject("leads") {
-                    for ((topic, lead) in n.leads.toSortedMap()) putJsonArray(topic) { add(lead.p); add(lead.words.first); add(lead.words.last) }
-                }
+                if (n.packedLeads.isNotEmpty()) put("leads", n.packedLeads)
                 putJsonArray("words") {
                     for (w in n.words) addJsonArray { w.wordId?.let { add(it) }; add(w.lemma) }
                 }
@@ -657,13 +662,27 @@ object StoryPath {
                 teaches = c.story.teaches.toSet(),
                 lessons = if (s.side) 0 else 1,
                 brings = o["brings"]?.jsonArray.orEmpty().map { it.jsonPrimitive.content },
-                leads = o["leads"]?.jsonObject.orEmpty().mapValues { (_, a) ->
-                    val (p, first, last) = a.jsonArray.map { it.jsonPrimitive.int }
-                    LeadLine(p, first..last)
-                },
+                packedLeads = o["leads"]?.jsonPrimitive?.content.orEmpty(),
             )
         }
     }
+
+    /**
+     * A chapter's lead lines as one string, "topic:paragraph:first:last" joined by ';', in topic order.
+     * Fails, and with it the build, on a topic id that has either mark.
+     */
+    fun packLeads(leads: Map<String, LeadLine>): String =
+        leads.toSortedMap().entries.joinToString(";") { (topic, lead) ->
+            require(':' !in topic && ';' !in topic) { "grammar topic id '$topic' can't have ':' or ';': stories/needs.json separates lead lines with them" }
+            "$topic:${lead.p}:${lead.words.first}:${lead.words.last}"
+        }
+
+    /** The lead lines [packLeads] packed. */
+    fun unpackLeads(packed: String): Map<String, LeadLine> =
+        if (packed.isEmpty()) emptyMap() else packed.split(';').associate { entry ->
+            val (topic, p, first, last) = entry.split(':')
+            topic to LeadLine(p.toInt(), first.toInt()..last.toInt())
+        }
 
     /**
      * The line each topic's lesson opens with, before a chapter that brings it in: for each topic the

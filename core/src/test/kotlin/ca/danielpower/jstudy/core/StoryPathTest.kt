@@ -6,6 +6,7 @@ import java.nio.file.Files
 import java.sql.DriverManager
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -262,10 +263,27 @@ class StoryPathTest {
         // A chapter can name its own.
         val named = StoryPath.leads(catalog, day, mapOf("kara-made" to "駅まで歩いた。")).getValue("kara-made")
         assertEquals("駅まで歩いた。", named.words.joinToString("") { day[named.p][it].surface })
-        // They're written with the chapter's needs, and read back.
-        val needs = mapOf("s/1" to StepNeeds(emptyList(), 4, setOf("made"), emptySet(), leads = mapOf("kara-made" to named)))
-        val chapters = StoryCatalog(listOf(PathSeries("s", "S", "", emptyList(), listOf(Chapter(PathStory("s/1", "One", "", emptyList()), 1, null, emptyList())))), listOf(topic))
-        assertEquals(needs, StoryPath.parseNeeds(StoryPath.writeNeeds(needs), chapters))
+    }
+
+    @Test
+    fun `a chapter's lead lines are written with its needs and read back`() {
+        val leads = mapOf("tara" to LeadLine(5, 2..14), "te-kureru" to LeadLine(3, 0..9))
+        val needs = mapOf(
+            "s/1" to StepNeeds(emptyList(), 4, setOf("tara"), emptySet(), packedLeads = StoryPath.packLeads(leads)),
+            "s/2" to StepNeeds(emptyList(), 4, emptySet(), emptySet()),
+        )
+        val chapters = needs.keys.mapIndexed { i, id -> Chapter(PathStory(id, id, "", emptyList()), i + 1, null, emptyList()) }
+        val written = StoryPath.writeNeeds(needs)
+        assertTrue("\"leads\":\"tara:5:2:14;te-kureru:3:0:9\"" in written, written)
+        val read = StoryPath.parseNeeds(written, StoryCatalog(listOf(PathSeries("s", "S", "", emptyList(), chapters)), emptyList()))
+        assertEquals(needs, read)
+        assertEquals(leads, read.getValue("s/1").leads)
+        assertEquals(emptyMap(), read.getValue("s/2").leads, "a chapter with no lead lines")
+    }
+
+    @Test
+    fun `a topic id with a mark that separates lead lines fails the build`() {
+        for (id in listOf("a:b", "a;b")) assertFailsWith<IllegalArgumentException> { StoryPath.packLeads(mapOf(id to LeadLine(0, 0..1))) }
     }
 
     @Test
