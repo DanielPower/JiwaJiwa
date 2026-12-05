@@ -66,7 +66,7 @@ class FontSubsetTest {
     }
 
     @Test
-    fun `the committed fonts are the ones cut to the character list`() {
+    fun `the committed fonts are the ones subset py wrote`() {
         for (line in File(fonts, "fonts.sha256").readLines()) {
             val (digest, path) = line.split("  ")
             val actual = MessageDigest.getInstance("SHA-256").digest(File(root, path).readBytes()).joinToString("") { "%02x".format(it) }

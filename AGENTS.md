@@ -29,7 +29,7 @@ Guiding rules from Daniel:
 | `app/` | The Android app: Jetpack Compose UI, SQLite storage, reminder, backup. |
 | `baselineprofile/` | Writes the app's baseline profile by driving the release app on a device; run by hand (see "Baseline profile" in `app/AGENTS.md`). |
 | `tools/dictionary/` | Python (stdlib only) build of the bundled dictionary DB from pinned sources. |
-| `tools/fonts/` | Cuts the serif and rounded story fonts down to the characters they can draw (`subset.py`, run by hand). |
+| `tools/fonts/` | Writes the app's fonts: cuts the serif and rounded story fonts down to the characters they can draw, and strips glyph names from the gothic (`subset.py`, run by hand). |
 | `tools/fsrs/` | Generates `core/src/test/resources/fsrs_vectors.tsv` from py-fsrs. |
 | `.github/workflows/` | CI (see below). |
 

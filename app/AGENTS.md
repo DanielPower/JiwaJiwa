@@ -60,7 +60,8 @@ with licences in `assets/licenses`. The serif and rounded fonts are cut down
 to the stories' characters, Jōyō kanji, kana, ASCII and CJK punctuation
 (`tools/fonts/subset.py`, run by hand; core `FontSubsetTest` fails when
 something needs more), so never use them for dictionary text or anything a
-user types. Use the shared components
+user types. Zen Kaku Gothic New ships with every character; the same script
+only drops its glyph names, which Android never reads (#473). Use the shared components
 in `ui/Washi.kt` (`PrimaryButton`, `SealButton`, `SecondaryButton`,
 `WashiChip`, `LevelSeal`, bottom nav, line icons) for new screens rather than
 stock Material ones. New/learning/review counts are labeled in English

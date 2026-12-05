@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Cuts the story fonts, Zen Old Mincho and Zen Maru Gothic, down to the characters they can draw.
+"""Writes the app's fonts: the story fonts, Zen Old Mincho and Zen Maru Gothic, cut down to the characters
+they can draw, and Zen Kaku Gothic New, which draws the dictionary and anything typed, with every character.
 
 Run by hand, with the dictionary built (python3 tools/dictionary/build_dictionary.py) and uv installed:
 
@@ -7,9 +8,10 @@ Run by hand, with the dictionary built (python3 tools/dictionary/build_dictionar
 
 It keeps every character of the sources in sources.txt, all Jōyō kanji (so a new story rarely needs a
 rerun), kana, ASCII and CJK punctuation, with all layout features (vertical text needs vert and vrt2),
-and writes the two fonts into app/src/main/res/font, the characters it asked for into chars.txt and the
-fonts' checksums into fonts.sha256. Commit all four. core's FontSubsetTest fails when the sources use
-a character chars.txt lacks. The full fonts are downloaded from a pinned commit of google/fonts.
+and writes the two story fonts into app/src/main/res/font and the characters it asked for into chars.txt.
+Zen Kaku Gothic New keeps all its glyphs and only loses what the app never reads, mostly the glyph names.
+All four fonts' checksums go into fonts.sha256. Commit what changed. core's FontSubsetTest fails when the
+sources use a character chars.txt lacks. The originals are downloaded from pinned commits of google/fonts.
 """
 
 import hashlib
@@ -42,6 +44,25 @@ FONTS = {
         "a0c0b53543e0993ae2225e629c833f3d51495ad31720694ff112ce4ce11111ef",
     ),
 }
+# Never cut down: dictionary entries and user-typed text can need any of its characters.
+WHOLE_FONTS = {
+    "zen_kaku_gothic_new_regular.ttf": (
+        "ba225958c40ae6268a256861d80355a84b26e535",
+        "zenkakugothicnew/ZenKakuGothicNew-Regular.ttf",
+        "b840cd07a67d89cacca44249ae49aa99ee7640eb5ce623be8d8983d6aabac801",
+    ),
+    "zen_kaku_gothic_new_bold.ttf": (
+        "ba225958c40ae6268a256861d80355a84b26e535",
+        "zenkakugothicnew/ZenKakuGothicNew-Bold.ttf",
+        "0081cedabc4921982fcd061f845a005664ac7fb642af2dd34b4007bc63ccd235",
+    ),
+}
+# Every layout feature, and the names that carry the copyright and licence. pyftsubset drops glyph names
+# by default; Android draws without hinting these CJK outlines, so any a font brings goes too.
+OPTIONS = [
+    "--layout-features=*", "--name-IDs=*", "--name-languages=*", "--name-legacy",
+    "--notdef-outline", "--no-hinting",
+]
 
 # ASCII (romaji and English); general punctuation, quotes, dashes and dots; CJK punctuation, hiragana
 # and katakana; katakana phonetic extensions; full-width and half-width forms.
@@ -87,7 +108,7 @@ def joyo():
 
 
 def original(name):
-    commit, path, digest = FONTS[name]
+    commit, path, digest = (FONTS | WHOLE_FONTS)[name]
     file = CACHE / name
     if not file.exists() or hashlib.sha256(file.read_bytes()).hexdigest() != digest:
         CACHE.mkdir(exist_ok=True)
@@ -119,23 +140,24 @@ def main():
         "".join(ordered[i : i + 64] + "\n" for i in range(0, len(ordered), 64)), encoding="utf-8"
     )
     sums = []
+
+    def write(name, full, *keep):
+        out = FONT_DIR / name
+        fonttools("pyftsubset", str(full), *keep, f"--output-file={out}", *OPTIONS)
+        sums.append(f"{hashlib.sha256(out.read_bytes()).hexdigest()}  app/src/main/res/font/{name}\n")
+        print(f"{name}: {full.stat().st_size} -> {out.stat().st_size} bytes")
+
     with tempfile.TemporaryDirectory() as tmp:
         wanted = Path(tmp) / "wanted.txt"
         wanted.write_text(ordered, encoding="utf-8")
         for name in FONTS:
             full = original(name)
-            out = FONT_DIR / name
-            fonttools(
-                "pyftsubset", str(full), f"--text-file={wanted}", f"--output-file={out}",
-                # Every layout feature, and the names that carry the copyright and licence.
-                "--layout-features=*", "--name-IDs=*", "--name-languages=*", "--name-legacy",
-                "--notdef-outline",
-            )
+            write(name, full, f"--text-file={wanted}")
             missing = sorted(used - {chr(c) for c in codepoints(full)})
             if missing:
                 print(f"{name}: not in the full font, so the phone's own font draws them: {' '.join(missing)}")
-            sums.append(f"{hashlib.sha256(out.read_bytes()).hexdigest()}  app/src/main/res/font/{name}\n")
-            print(f"{name}: {full.stat().st_size} -> {out.stat().st_size} bytes")
+    for name in WHOLE_FONTS:
+        write(name, original(name), "--glyphs=*", "--unicodes=*")
     (HERE / "fonts.sha256").write_text("".join(sums), encoding="utf-8")
     print(f"{len(chars)} characters asked for, {len(used)} of them used by the sources")
 
