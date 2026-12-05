@@ -987,5 +987,28 @@
       "With a question word, it means \"no matter\": 誰が来ても, no matter who comes; どこに行っても, wherever you go.",
       "After a noun it's でも: 雨でも, even if it rains. That でも is the same one as \"but\" opening a sentence."
     ]
+  },
+  {
+    "id": "you-ni-naru", "title": "～ようになる / ～ようにする", "title_en": "Come to; make a point of", "points": ["you-ni-naru", "you-ni-suru"],
+    "summary": "～ようになる says something has changed: 曲がれるようになった, I can turn now. ～ようにする says you make a point of it: 乗るようにする, I'll make sure I drive.",
+    "parts": [
+      ["右にも、曲がれるようになった！", "I can turn right now too!"],
+      "～ようになる goes after a verb's plain form, often a can form: 曲がれる, can turn. なる says it has become so, and なった that it's so now.",
+      ["毎日、少し運転するようにしよう。", "Let's make a point of driving a little every day."],
+      "With する in place of なる, it's what you do on purpose: 運転するようにする, make a point of driving. With ない before it, it's making sure not to: 忘れないようにする.",
+      ["止まる前に、右と左を見るのも、忘れないようにします。", "And I'll make sure I don't forget to look right and left before I stop."]
+    ],
+    "forms": {
+      "head": ["Verb", "With ように"],
+      "rows": [
+        ["できる", "できるようになる", "become able to"],
+        ["曲がれる", "曲がれるようになる", "come to be able to turn"],
+        ["乗る", "乗るようにする", "make a point of driving"],
+        ["忘れない", "忘れないようにする", "make sure not to forget"]
+      ]
+    },
+    "more": [
+      "Politely, they're ～ようになりました and ～ようにします."
+    ]
   }
 ]

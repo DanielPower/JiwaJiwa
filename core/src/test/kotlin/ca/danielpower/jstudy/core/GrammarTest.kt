@@ -161,6 +161,15 @@ class GrammarTest {
     }
 
     @Test
+    fun `ようになる is coming to, ようにする is making a point of, but ようだ stays seems`() {
+        assertEquals(listOf("ni", "mo", "you-ni-naru"), points("右にも曲がれるようになった！"))
+        assertEquals(listOf("you-ni-suru", "volitional"), points("毎日、少し運転するようにしよう。"))
+        assertEquals(listOf("nai", "you-ni-suru", "te-iru"), points("忘れないようにしてる。"))
+        assertEquals(listOf("you-ni-suru"), points("乗るようにする。"))
+        assertEquals(listOf("nai", "you"), points("来ないようだ。"))
+    }
+
+    @Test
     fun `られる on a る verb is can, on a う verb it's the passive`() {
         assertEquals(listOf("potential"), points("食べられる？"))
         assertEquals(listOf("potential"), points("食べれる？"))
