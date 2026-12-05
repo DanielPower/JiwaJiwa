@@ -162,7 +162,7 @@ fun DictionaryScreen(state: Screen.Dictionary, vm: AppViewModel, listState: Lazy
                             },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(k, fontFamily = Gothic, fontSize = 22.sp, lineHeight = 26.sp)
+                            Text(k, fontFamily = Gothic, fontSize = 22.sp, lineHeight = if (largeText()) 1.4.em else 26.sp)
                         }
                     }
                 }
@@ -273,7 +273,7 @@ private fun DictionaryRowItem(row: DictionaryRow, onClick: () -> Unit) {
                     if (also != null) withStyle(SpanStyle(color = muted)) { append(" · also $also") }
                 },
                 style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
+                maxLines = if (tightRows()) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }

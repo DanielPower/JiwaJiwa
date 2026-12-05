@@ -50,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.Kanji
 import ca.danielpower.jstudy.data.Entry
@@ -212,7 +213,7 @@ private fun KanjiWordItem(entry: Entry, kanji: String, mine: KanjiWordRow?, onCl
                 if (entry.secondary != null) Spacer(Modifier.width(8.dp))
                 reading()
             }
-            Text(entry.gloss, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(entry.gloss, style = MaterialTheme.typography.bodyMedium, maxLines = if (tightRows()) 2 else 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(12.dp))
         Column(horizontalAlignment = Alignment.End) {
@@ -309,8 +310,9 @@ fun KanjiLinks(kanji: List<Kanji>, onOpen: (String) -> Unit) {
                 Modifier.fillMaxWidth().clickable { onOpen(k.literal) }.padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(44.dp).border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape), contentAlignment = Alignment.Center) {
-                    Text(k.literal, fontFamily = Gothic, fontSize = 26.sp, lineHeight = 30.sp)
+                val box = with(LocalDensity.current) { maxOf(44.dp, 26.sp.toDp() * 1.6f) }
+                Box(Modifier.size(box).border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape), contentAlignment = Alignment.Center) {
+                    Text(k.literal, fontFamily = Gothic, fontSize = 26.sp, lineHeight = if (largeText()) 1.2.em else 30.sp)
                 }
                 Spacer(Modifier.width(12.dp))
                 Text(
