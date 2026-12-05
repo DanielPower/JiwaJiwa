@@ -2,6 +2,7 @@
   "title": "After the show",
   "plot": "Outside in the snow, Alex tells Yuki about the box marked 'ticket'; everyone meets everyone, they all go for the manager's ramen, and Yuki tells Alex she'll be waiting here next year.",
   "senses": {"大変": 4},
+  "topic": "counters",
   "paragraphs": [
     [["ライブが、終わった。", "The show was over."], ["店の外は、寒い。", "It was cold outside."], ["雪が、ちょっと降っている。", "A little snow was falling."]],
     [["アレックスが、店の前に立って、待っていた。", "Alex was standing outside the live house, waiting."], ["大きい荷物と、一緒に。", "With his big bag."]],

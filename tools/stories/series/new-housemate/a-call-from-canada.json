@@ -21,7 +21,7 @@
     [["アレックス|「なんで？」", "\"How come?\""], ["ユキ|「ソラが、バカだから。」", "\"Because Sora's an idiot.\""], ["ソラ|「ごめん…」", "\"Sorry…\""]],
     [["アレックス|「ソラ、ありがとう！」", "\"Sora, thank you!\""], ["ソラ|「えーと…」", "\"Um…\""]],
     [["アレックス|「ユキの歌、俺も聞きたい。動画、送って！」", "\"I want to hear Yuki sing too. Send me a video!\""], ["ユキ|「無理！」", "\"No way!\""]],
-    [["アレックス|「ユキ、頑張って！」", "\"Yuki, good luck!\""], ["ユキ|「…頑張る。」", "\"…I'll do my best.\""]],
+    [["アレックス|「ユキ、頑張って！」", "\"Yuki, good luck!\""], ["ユキ|「…頑張る。」", "\"…I'll do my best.\""], ["ソラ|「ユキさん、頑張るって！」", "\"Yuki says she'll do her best!\""]],
     [["ユキ|「アレックス、元気だったね。」", "\"Alex sounded good.\""], ["ソラ|「アレックスさん、いい人だね。」", "\"Alex seems like a nice guy.\""], ["ユキ|「…うん。」", "\"…Yeah.\""]]
   ]
 }
