@@ -94,6 +94,10 @@ internal object Tokens {
         // あれ that isn't asked or cried out on its own (あれ、ビール？, a table's あれ) is "that one", not "huh?" (あれ？).
         t.surface == "あれ" && t.pos == "感動詞" && next?.surface !in setOf("？", "！", "?", "!", "っ") ->
             Morpheme("あれ", "名詞", "代名詞", "一般", "*", "*", "あれ", "あれ")
+        // あれ asked after a pause (…あれ？) is "huh?", not ある's old command "be!".
+        t.surface == "あれ" && t.pos == "動詞" && t.base == "ある" && t.form.startsWith("命令") &&
+            next?.surface in setOf("？", "！", "?", "!") ->
+            Morpheme("あれ", "感動詞", "*", "*", "*", "*", "あれ", "あれ")
         // あの on its own, with nothing before or after it (a table's あの), is "that", not the "um" of a pause.
         t.surface == "あの" && t.pos == "フィラー" && prev == null && next == null ->
             Morpheme("あの", "連体詞", "*", "*", "*", "*", "あの", "あの")

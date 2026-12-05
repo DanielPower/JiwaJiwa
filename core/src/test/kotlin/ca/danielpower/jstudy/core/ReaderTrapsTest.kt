@@ -174,6 +174,7 @@ class ReaderTrapsTest {
             assertEquals(that, entry("あれ、ビール？"))
             assertEquals(that, entry("あれ"))
             assertTrue(entry("あれ？") != that, "あれ？ should be \"huh?\"")
+            assertEquals(entry("あれ？"), entry("…あれ？軽いね。"))
         }
     }
 
