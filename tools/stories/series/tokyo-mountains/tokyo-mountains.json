@@ -7,7 +7,8 @@
     [["あ、あっちは山だ！", "Oh, there's a mountain over there!"]],
     [["大きい山だ。", "A big mountain."], ["高い山だ。", "A tall one."]],
     [["きれいだ…", "Beautiful…"]],
-    [["あ、ビルだ！", "Oh, it's a building!"]],
+    [["あ、ビルだ！", "Oh, it's a building!"], ["山…ビルだった！", "The mountain… was a building!"]],
+    {"note": "だった is だ in the past."},
     [["高いビルだ。", "A tall building."], ["ビル、ビル、ビル。", "Buildings, buildings, buildings."]],
     [["東京は、ビルが山だ。", "In Tokyo, the buildings are the mountains."]],
     [["山は…外だ。", "The real mountains are… out there."]]

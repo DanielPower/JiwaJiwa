@@ -21,7 +21,7 @@ Everyone met by the end, in the chapter that introduces them.
 
 At the ramen shop, Alex and Yuki buy tickets from the machine.
 
-- 14 words; 3 new of 3 allowed.
+- 15 words; 3 new of 3 allowed.
 - Teaches を (`wo`).
 - New: うまい (N4), 食券 (しょっけん, not JLPT), 買う (かう, N5).
 - New kana: を.
@@ -37,7 +37,7 @@ Alex and Yuki hand over their meal tickets and wait for their ramen.
 
 At the counter, Alex and Yuki add eggs and beer.
 
-- 11 words; 3 new of 3 allowed.
+- 12 words; 3 new of 3 allowed.
 - Teaches も (`mo`).
 - New: これ (N5), 卵 (たまご, N5), ビール (N5).
 

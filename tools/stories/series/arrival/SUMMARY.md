@@ -36,7 +36,7 @@ Narita: Alex is finally here, in a big airport full of people.
 
 Alex pushes through the airport crowds looking for the station.
 
-- 15 words; 3 new of 3 allowed.
+- 16 words; 3 new of 3 allowed.
 - Teaches が (`ga`).
 - New: 多い (おおい, N5), 駅 (えき, N5), あっち (N5).
 - New kana: が っ.
@@ -45,7 +45,7 @@ Alex pushes through the airport crowds looking for the station.
 
 From the train window, Alex sees mountains and thinks Japan is beautiful.
 
-- 11 words; 3 new of 3 allowed.
+- 15 words; 3 new of 3 allowed.
 - New: 外 (そと, N5), 山 (やま, N5), きれい (N5).
 - New kana: れ.
 
@@ -53,7 +53,7 @@ From the train window, Alex sees mountains and thinks Japan is beautiful.
 
 Tokyo: tall buildings, crowds, and the mountains far off.
 
-- 16 words; 3 new of 3 allowed.
+- 20 words; 3 new of 3 allowed.
 - Teaches は (`wa`).
 - New: ビル (N4), 高い (たかい, N5), あ (N5).
 - New kana: は ビ ル.
@@ -62,14 +62,14 @@ Tokyo: tall buildings, crowds, and the mountains far off.
 
 Outside the station, Alex spots a tall mountain, and it turns out to be a building.
 
-- 21 words; 0 new of 3 allowed.
+- 23 words; 0 new of 3 allowed.
 - New kana: コ ン ニ.
 
 ### 7. Lost (`arrival/lost`)
 
 Alex gets lost in a huge, crowded station.
 
-- 16 words; 3 new of 3 allowed.
+- 20 words; 3 new of 3 allowed.
 - Teaches ～ない (`nai`).
 - New: ここ (N5), どこ (N5), わかる (N5).
 - New kana: ら わ ど しゃ.
@@ -78,7 +78,7 @@ Alex gets lost in a huge, crowded station.
 
 Out of the station, Alex finds his first konbini and loves it.
 
-- 12 words; 3 new of 3 allowed.
+- 16 words; 3 new of 3 allowed.
 - New: コンビニ (N5), いらっしゃいませ (N5), いい (N5).
 - New kana: ま ア レ ク.
 
@@ -86,7 +86,7 @@ Out of the station, Alex finds his first konbini and loves it.
 
 Alex finds the share house, and someone calls his name.
 
-- 8 words; 1 new of 3 allowed.
+- 10 words; 1 new of 3 allowed.
 - Teaches よ / ね / な / でしょ (`yo-ne`).
 - New: うん (N5).
 - New kana: よ ん ッ ス.
@@ -95,7 +95,7 @@ Alex finds the share house, and someone calls his name.
 
 Alex meets Yuki, his housemate, and gushes about Tokyo.
 
-- 11 words; 1 new of 3 allowed.
+- 13 words; 1 new of 3 allowed.
 - New: よろしく (N5).
 - New kana: ろ ユ キ.
 
@@ -103,7 +103,7 @@ Alex meets Yuki, his housemate, and gushes about Tokyo.
 
 Yuki shows Alex his room and its view.
 
-- 11 words; 1 new of 3 allowed.
+- 12 words; 1 new of 3 allowed.
 - Teaches の (`no`).
 - New: 部屋 (へや, N5).
 
@@ -134,7 +134,7 @@ Yuki suggests the big-bowl ramen shop past the station.
 
 Jet-lagged and hungry, Alex finds a konbini at midnight.
 
-- 21 words; 0 new of 3 allowed.
+- 24 words; 0 new of 3 allowed.
 
 ## Known at the end
 
