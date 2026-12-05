@@ -1,7 +1,6 @@
 {
   "title": "Ramen?",
   "plot": "Yuki suggests the big-bowl ramen shop past the station.",
-  "topic": "tai",
   "paragraphs": [
     [["ユキ|「ラーメン、食べたい？」", "\"Want some ramen?\""], ["アレックス|「食べたい！」", "\"Yes!\""]],
     [["ユキ|「駅の向こうのラーメン、いいよ。」", "\"The ramen place past the station is good.\""]],

@@ -31,7 +31,7 @@ class ReadRowsTest {
         return SeriesEntry(path, path.chapters.mapIndexed { n, c ->
             ChapterEntry(
                 path, c, SavedStory(n.toLong(), c.story.id, c.story.title, "", readAt = if (n < read) 1L else null),
-                StepGap(emptyList(), if (open) emptyList() else listOf("te"), 0), null, atLevel = atLevel,
+                StepGap(emptyList(), if (open) emptyList() else listOf("te", "ni"), 0), null, atLevel = atLevel,
             )
         })
     }
@@ -259,7 +259,7 @@ class ReadRowsTest {
     private fun branch(base: SeriesEntry, locked: Int = 0, newWord: Int? = null) = base.copy(
         chapters = base.chapters.map { c ->
             when {
-                c.chapter.number <= locked -> c.copy(gap = StepGap(emptyList(), listOf("jan"), 0))
+                c.chapter.number <= locked -> c.copy(gap = StepGap(emptyList(), listOf("jan", "ga"), 0))
                 c.chapter.number == newWord -> c.copy(gap = StepGap(listOf(StepWord(1L, "授業")), emptyList(), 3))
                 else -> c
             }
@@ -294,7 +294,7 @@ class ReadRowsTest {
             chapters = base.chapters.map { c ->
                 val n = c.chapter.number
                 if (n > upTo) c else c.copy(
-                    gap = StepGap(if (n <= wordsToo) List(5) { StepWord(it.toLong(), "w$it") } else emptyList(), listOf("ga"), 3),
+                    gap = StepGap(if (n <= wordsToo) List(5) { StepWord(it.toLong(), "w$it") } else emptyList(), listOf("ga", "jan"), 3),
                     missingTopics = listOf(ga to null),
                     opensWith = if (n <= wordsToo) null else teacher,
                 )

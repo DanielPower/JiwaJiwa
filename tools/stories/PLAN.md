@@ -6,15 +6,15 @@ Write the stories in this order, each in its own folder under `series/`, and lis
 
 ## Pace
 
-- One grammar topic per chapter at most, and at least two chapters with no new grammar after each. Use each new topic again in the chapters after it.
-- The pacing target from #513 (2026-12-04) holds for everything written from now on, and for rewrites: see "Grammar pace" in `AGENTS.md`. In short, a lesson-free chapter between lessons, reuse of each topic where it reads naturally (guidance, with no count), at most 10 topics per 100 new words, and, until 400 of the 522 most common N5 words are met on the main walk, no new N4 topic on the main path and no new topic at all in a branch (the topics already taught stay). Rule 1's one lesson-free chapter is the floor; Phase 2 keeps two.
+- A lesson opens before whichever chapter first uses its topic (#534), so a topic goes where its point is first written, on the main path or in a branch. One new topic per chapter at most on each story's walk, and at least two chapters with no new grammar after each. Use each new topic again in the chapters after it where it reads naturally.
+- The pacing rules from #513 and #534 hold for everything written from now on, and for rewrites: see "Grammar pace" in `AGENTS.md`. In short, one topic a chapter and a lesson-free chapter between lessons (both checked), reuse where it reads naturally (guidance, with no count), at most 10 topics per 100 new words (a warning), and a new N4 topic only where its walk has met 400 of the 522 most common N5 words (checked; the 23 N4 topics taught already are `early`). Branches may bring in topics; side stories never do. Rule 1's one lesson-free chapter is the floor; Phase 2 keeps two.
 - Chapters grow from where The Share House ends (about 30 words) to 150 to 300 words. Grow them a step at a time: a chapter under half the median of the five before it fails the check.
 - New words come from `COVERAGE.md`, most common first, preferring words friends say. Bring back recent words often, so every word appears in at least two chapters.
 - About one side story (`side: true`, nothing new at all) per ten chapters, following the chapter it continues.
 
 ## Grammar topics
 
-Each topic gets an entry in `grammar.json` (in this order, after the ones there) when the chapter that teaches it is written: `id`, `title`, `title_en`, `points`, `summary`, and `parts` whose first line is the example shown before the chapter.
+Each topic gets an entry in `grammar.json` (in this order, after the ones there) when the first chapter that uses it is written: `id`, `title`, `title_en`, `points`, `summary`, and `parts` whose first line is from that chapter, the line the Grammar list shows before it's met. Before a chapter, a lesson opens with that chapter's lead line instead (see "Writing a grammar lesson" in `AGENTS.md`). The table says where each topic was planned; the stories' text decides where it's met.
 
 | # | Topic id | Title | Points | Story |
 | --- | --- | --- | --- | --- |

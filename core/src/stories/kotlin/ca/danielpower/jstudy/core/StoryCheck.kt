@@ -30,6 +30,9 @@ class StoryCheck(private val tools: StoryTools) {
     val steps = LinkedHashMap<String, StoryTools.Step>()
     val problems = ArrayList<Problem>()
 
+    /** What a writer should look at but the check lets pass: a long lead line, a fast grammar pace (#513 rule 3). */
+    val warnings = ArrayList<Problem>()
+
     /** Words the reader may have looked up wrong, by page: entries off the JLPT lists where one on them is written the same. */
     val readings = LinkedHashMap<String, List<String>>()
 
@@ -71,7 +74,13 @@ class StoryCheck(private val tools: StoryTools) {
             val s = c.story
             page(s)
             for (w in tools.needs.getValue(s.id).words.filter { it.wordId == null }) problem(s.id, "${w.lemma} isn't in the dictionary")
-            if (c.topic != null && catalog.topic(c.topic) == null) problem(s.id, "no grammar topic ${c.topic}")
+            if (c.topic != null) {
+                val topic = catalog.topic(c.topic)
+                // A lesson opens before the chapter whose text first uses its topic; only a topic no text can use is named.
+                if (topic == null) problem(s.id, "no grammar topic ${c.topic}")
+                else if (topic.points.any { grammarPoint(it)?.inText != false })
+                    problem(s.id, "topic: ${c.topic} is brought in by the first chapter that uses it; only a topic no text uses (counting, これ / それ) is named")
+            }
             // A pinned reading must be needed, and must take: the reader agrees once it's pinned.
             for ((text, reading) in s.readings) {
                 // A dictionary form pins its conjugations too (描く pins 描いた).
@@ -118,7 +127,7 @@ class StoryCheck(private val tools: StoryTools) {
         for (t in catalog.grammar) {
             page(t.page)
             for (id in t.points.filter { grammarPoint(it) == null }) problem(t.page.id, "no grammar point $id")
-            if (catalog.teaching(t.id).isEmpty()) problem(t.page.id, "no chapter teaches it")
+            if (tools.introductions[t.id].isNullOrEmpty()) problem(t.page.id, "no chapter uses it")
             lesson(t)?.let { problem(t.page.id, it) }
             for (run in tools.runs.getValue(Lessons.runsId(t))) {
                 for (w in run.filter { it.kind == WordKind.WORD && it.wordId == null }) problem(t.page.id, "${w.lemma} in its notes isn't in the dictionary")
@@ -161,9 +170,11 @@ class StoryCheck(private val tools: StoryTools) {
         for (name in catalog.voices.cast.keys - cast) problem(null, "voices.json: $name isn't in any story's cast")
         // Each story read in order, after the ones it follows, opens one chapter at a time.
         // A side story opens with nothing new at all. The stories it follows are checked on their own turn.
+        val starter = catalog.series.firstOrNull { !it.prologue }?.chapters?.take(STARTER).orEmpty().map { it.story.id }.toSet()
         for (series in catalog.series) {
             val walked = tools.walk(series) { problem(series.id, "no story or chapter $it") }
             val met = HashSet<String>()
+            pace(series, walked)
             for ((i, step) in walked.withIndex()) {
                 val c = step.chapter
                 met += c.meets.map { it.name }
@@ -179,16 +190,30 @@ class StoryCheck(private val tools: StoryTools) {
                     problem(id, "${step.needs.running} words, under half the ${recent[recent.size / 2]} of the chapters before it")
                 // A warm-up's words aren't learned there, so they're not held to an allowance.
                 if (gap.words.size > gap.allowance && !series.prologue) problem(id, "${gap.words.size} new words, ${gap.allowance} allowed")
-                if (gap.grammar.isNotEmpty()) problem(id, "grammar not taught yet: ${gap.grammar}")
-                if (series.side && (gap.words.isNotEmpty() || c.topic != null))
-                    problem(id, "side story has something new: ${gap.words.map { it.lemma }} ${c.topic.orEmpty()}")
+                // One lesson at most before a chapter (#534): it brings in one topic its story hasn't used by then.
+                if (step.topics.size > 1) problem(id, "brings in ${step.topics.size} grammar topics (${step.topics.joinToString()}), one at most: use one of them in an earlier chapter, or reword")
+                for (t in step.topics.mapNotNull(catalog::topic).filter { it.gated && step.common < StoryPath.GATE })
+                    problem(id, "brings in ${t.id}, which opens at ${StoryPath.GATE} of the most common N5 words; its story has met ${step.common} by then")
+                // A lesson-free chapter between two that bring in a topic (#513 rule 1), past the starter.
+                val previous = walked.getOrNull(i - 1)
+                if (step.topics.isNotEmpty() && previous != null && previous.topics.isNotEmpty() && !(id in starter && previous.chapter.story.id in starter))
+                    problem(id, "brings in ${step.topics.joinToString()} right after ${previous.chapter.story.id} brings in ${previous.topics.joinToString()}: keep a chapter with no new grammar between them")
+                if (series.side && (gap.words.isNotEmpty() || step.topics.isNotEmpty()))
+                    problem(id, "side story has something new: ${gap.words.map { it.lemma }} ${step.topics.joinToString()}")
                 if (c.plot.isBlank()) problem(id, "no plot line")
-                // The topic's example, shown before reading, uses only words you have by then.
-                catalog.topic(c.topic)?.example?.let { (jp, _) ->
+                // A word topic's own example, shown before reading, uses only words you have by then.
+                catalog.topic(c.topic)?.takeIf { it.id in step.topics }?.example?.let { (jp, _) ->
                     val unknown = StoryPath.words(tools.pinEntries(reader.read(jp, emptyMap(), c.story.names))).filter { it.wordId !in step.words }
                     if (unknown.isNotEmpty()) problem(id, "${c.topic} example has new words ${unknown.map { it.lemma }}")
                 }
+                // Any other lesson opens with this chapter's lead line: short, and a sentence with its own English.
+                for (t in step.topics.filter { it != c.topic }) leadProblem(id, t)?.let { (text, fails) -> if (fails) problem(id, text) else warnings += Problem(id, text) }
             }
+        }
+        // A chapter's named lead is one of its lines using that topic.
+        for ((id, leads) in tools.leads) for ((topic, line) in leads) {
+            if (tools.lines[topic].orEmpty().none { it.chapter == id && it.lead && Lessons.sameLine(line, sentence(id, it)) })
+                problem(id, "leads: $line isn't a line of it that uses $topic")
         }
 
         // The kana prologue: warm-ups for learners new to kana. Chapter n uses only the kana of the course's
@@ -250,7 +275,7 @@ class StoryCheck(private val tools: StoryTools) {
         // Every chapter is reached from knowing nothing, without the prologue, which only Neither learners see.
         val path = tools.pathChapters
         val all = path.map { tools.needs.getValue(it.second.story.id) }
-        val order = StoryPath.solve(all).toSet()
+        val order = StoryPath.solve(all, catalog, tools.commonKeys).toSet()
         stuck = all.indices.filter { it !in order }.map { path[it].second.story.id }
         if (stuck.isNotEmpty()) problem(null, "the solver can't reach ${stuck.joinToString()}")
     }
@@ -294,12 +319,13 @@ class StoryCheck(private val tools: StoryTools) {
             val start = StoryPath.start(listed.map { s -> s.chapters.map { tools.needs.getValue(it.story.id) } }, { it in words }, grammar) { _, _ -> false }
             val atLevel = listed.withIndex().flatMap { (i, s) -> s.chapters.withIndex().filter { (j, _) -> start.before(i, j) }.map { it.value.story.id } }.toSet()
             val problems = ArrayList<Problem>()
+            val common = tools.common.toHashSet()
             for ((_, c) in order) {
                 val id = c.story.id
                 // Chapters already at your level can be skipped; reading them would teach nothing new.
                 if (id in atLevel) continue
                 val n = tools.needs.getValue(id)
-                val gap = StoryPath.gap(n, { it in words }, grammar)
+                val gap = StoryPath.gap(n, { it in words }, grammar, catalog, StoryPath.gateOpen(words.count { it in common }))
                 if (!gap.ready) problems += Problem(id, buildList {
                     if (gap.words.size > gap.allowance) add("${gap.words.size} new words, ${gap.allowance} allowed: " + gap.words.joinToString { w ->
                         val other = w.wordId?.let { uses.getValue(it).firstOrNull { o -> o != id } }
@@ -310,68 +336,121 @@ class StoryCheck(private val tools: StoryTools) {
                             else -> " (next in $other)"
                         }
                     })
-                    if (gap.grammar.isNotEmpty()) add("grammar not met: " + gap.grammar.joinToString { p ->
-                        val teaching = catalog.topicOf(p)?.let { t -> catalog.teaching(t.id).minByOrNull { place[it.second.story.id] ?: Int.MAX_VALUE } }
-                        p + (teaching?.let { " (taught in ${it.second.story.id})" } ?: " (no chapter teaches it)")
+                    if (gap.topics.size > gap.lessons || gap.gated.isNotEmpty()) add("grammar not met: " + gap.topics.joinToString { t ->
+                        val first = tools.introductions[t].orEmpty().minByOrNull { place[it] ?: Int.MAX_VALUE }
+                        t + (first?.let { " (first in $it)" } ?: " (no chapter uses it)")
                     })
                 }.joinToString("; "))
                 words += n.words.mapNotNull { it.wordId }
-                grammar += n.grammar + n.teaches
+                grammar += n.grammar + n.teaches + gap.topics.flatMap { catalog.topic(it)?.points.orEmpty() }
             }
             setup to problems
         }
     }
 
     /**
-     * Words in a lesson's lines, forms table and notes (folded under More too) that
-     * a reader hasn't met when it opens: the lesson shows before the first
-     * chapter on the path that teaches it, so they know the words of the
-     * chapters before that one, read in path order from knowing nothing as
-     * [pathOrderProblems] reads them, and that chapter's own. A level only
-     * adds words. A forms cell or a run of Japanese in a note listed in the
-     * topic's `unmet`, with its `unmet_why`, may use new words: it's shown
-     * for its form (一本, a sound change; 行った, an irregular past), in
-     * plain ink. Example lines are always held to it.
+     * Words in a lesson's lines, forms table and notes (folded under More too)
+     * that a reader may not have met when it opens. A lesson opens before
+     * whichever chapter first uses its topic, so it may use only the words
+     * met by then on every story's walk that brings the topic in
+     * ([StoryCatalog.introductions]): the words known after each such chapter
+     * on its own walk ([steps]), that chapter's own included, in common. A
+     * level only adds words. A forms cell or a run of Japanese in a note
+     * listed in the topic's `unmet`, with its `unmet_why`, may use new words:
+     * it's shown for its form (一本, a sound change; 行った, an irregular
+     * past), in plain ink. Example lines are always held to it.
      */
     private fun lessonWordProblems(): List<Problem> {
         val order = pathOrder()
-        val place = order.withIndex().associate { (i, sc) -> sc.second.story.id to i }
-        val opens = catalog.grammar.mapNotNull { t ->
-            catalog.teaching(t.id).minByOrNull { place[it.second.story.id] ?: Int.MAX_VALUE }?.second?.story?.id?.takeIf { it in place }?.let { it to t }
-        }.groupBy({ it.first }, { it.second })
         // Where each word is first met, to say where to borrow a word from.
         val first = HashMap<Long, String>()
         for ((_, c) in order) for (w in tools.needs.getValue(c.story.id).words) w.wordId?.let { first.putIfAbsent(it, c.story.id) }
         val unmet = StorySource.unmet(tools.root)
-        val known = HashSet<Long>()
         return buildList {
-            for ((_, c) in order) {
-                val id = c.story.id
-                known += tools.needs.getValue(id).words.mapNotNull { it.wordId }
-                for (t in opens[id].orEmpty()) {
-                    val page = t.page.id
-                    val blocks = Lessons.blocks(t)
-                    val forms = blocks.filterIsInstance<LessonBlock.Forms>().flatMap { b -> b.rows.flatMap { it.cells } }
-                    val notes = blocks.filterIsInstance<LessonBlock.Note>().flatMap { it.pieces }.filterIsInstance<LessonPiece.Japanese>()
-                    val runs = tools.runs.getValue(Lessons.runsId(t))
-                    // What may be exempt: forms cells and note runs, shown in plain ink. Example lines never are.
-                    val exemptible = forms.map { Triple(it.text, "", runs[it.run]) } + notes.map { Triple(it.text, " in a note", runs[it.run]) }
-                    val shown = tools.text.getValue(page).map { p -> Triple(p.joinToString("") { it.surface }, "", p) } + exemptible
-                    val allowed = unmet[page]?.cells.orEmpty().toSet()
-                    if (allowed.isNotEmpty() && unmet[page]?.why.isNullOrBlank()) add(Problem(page, "unmet: say why in \"unmet_why\""))
-                    val used = HashSet<String>()
-                    for ((i, shownRun) in shown.withIndex()) {
-                        val (text, where, words) = shownRun
-                        val new = StoryPath.words(listOf(words)).filter { it.wordId != null && it.wordId !in known }
-                        if (new.isEmpty()) continue
-                        if (i >= shown.size - exemptible.size && text in allowed) used += text
-                        else add(Problem(page, "$text$where uses " + new.joinToString { w -> w.lemma + (first[w.wordId]?.let { " (first in $it)" } ?: " (in no chapter)") } +
-                            ", not met before $id, which it opens before: use words a reader has by then"))
-                    }
-                    for (text in allowed - used) add(Problem(page, "unmet: $text isn't a forms cell or note run with words a reader hasn't met; take it out"))
+            for (t in catalog.grammar) {
+                val at = tools.introductions[t.id].orEmpty().filter { it in steps }
+                if (at.isEmpty()) continue
+                val known = at.map { steps.getValue(it).words }.reduce { a, b -> a intersect b }
+                val opens = if (at.size == 1) at.single() else "${at.joinToString()} (the words all of them have met)"
+                val page = t.page.id
+                val blocks = Lessons.blocks(t)
+                val forms = blocks.filterIsInstance<LessonBlock.Forms>().flatMap { b -> b.rows.flatMap { it.cells } }
+                val notes = blocks.filterIsInstance<LessonBlock.Note>().flatMap { it.pieces }.filterIsInstance<LessonPiece.Japanese>()
+                val runs = tools.runs.getValue(Lessons.runsId(t))
+                // What may be exempt: forms cells and note runs, shown in plain ink. Example lines never are.
+                val exemptible = forms.map { Triple(it.text, "", runs[it.run]) } + notes.map { Triple(it.text, " in a note", runs[it.run]) }
+                val shown = tools.text.getValue(page).map { p -> Triple(p.joinToString("") { it.surface }, "", p) } + exemptible
+                val allowed = unmet[page]?.cells.orEmpty().toSet()
+                if (allowed.isNotEmpty() && unmet[page]?.why.isNullOrBlank()) add(Problem(page, "unmet: say why in \"unmet_why\""))
+                val used = HashSet<String>()
+                for ((i, shownRun) in shown.withIndex()) {
+                    val (text, where, words) = shownRun
+                    val new = StoryPath.words(listOf(words)).filter { it.wordId != null && it.wordId !in known }
+                    if (new.isEmpty()) continue
+                    if (i >= shown.size - exemptible.size && text in allowed) used += text
+                    else add(Problem(page, "$text$where uses " + new.joinToString { w -> w.lemma + (first[w.wordId]?.let { " (first in $it)" } ?: " (in no chapter)") } +
+                        ", not met by $opens, which it opens before: use words a reader has by then"))
                 }
+                for (text in allowed - used) add(Problem(page, "unmet: $text isn't a forms cell or note run with words a reader hasn't met; take it out"))
             }
         }
+    }
+
+    /**
+     * What's wrong with chapter [id]'s lead line for [topic] ([TopicLine.lead]), which its lesson opens with when
+     * it comes before this chapter, with whether it fails the check: none, more than [LEAD_WORDS] counted words,
+     * or no English of its own. Over [TopicLines.SHORT] is only a warning.
+     */
+    private fun leadProblem(id: String, topic: String): Pair<String, Boolean>? {
+        val line = tools.lines[topic].orEmpty().firstOrNull { it.chapter == id && it.lead } ?: return "no line of it uses $topic to open its lesson with" to true
+        val n = TopicLines.counted(tools.text.getValue(id), line)
+        val jp = sentence(id, line)
+        val english = translation(id, line)
+        return when {
+            english.isNullOrBlank() -> "$topic lesson's line $jp has no English of its own" to true
+            n > LEAD_WORDS -> "$topic lesson opens with $jp, $n words, $LEAD_WORDS at most: name a shorter one in \"leads\", or add one" to true
+            n > TopicLines.SHORT -> "$topic lesson opens with $jp, $n words: a shorter line reads better" to false
+            else -> null
+        }
+    }
+
+    /** The sentence [line] of chapter [id], as written. */
+    private fun sentence(id: String, line: TopicLine) = tools.text.getValue(id)[line.p].let { p -> line.words.joinToString("") { p[it].surface } }
+
+    /** [line]'s English in chapter [id], by its place among the chapter's sentences. */
+    private fun translation(id: String, line: TopicLine): String? {
+        val text = tools.text.getValue(id)
+        val before = (0 until line.p).sumOf { sentenceRanges(text[it]).size } + sentenceRanges(text[line.p]).indexOfFirst { it.first == line.words.first }
+        val story = catalog.chapters.first { it.second.story.id == id }.second.story
+        return story.translations.getOrNull(before)
+    }
+
+    /**
+     * #513's rule 3 on [series]'s walk, as a warning: at most [PACE_TOPICS] new topics per 100 new words over
+     * any [PACE_CHAPTERS] chapters in a row, past the walk's first [PACE_FREE] topics. Each run is [series]'s
+     * when its last chapter is and one of its chapters brings in a topic, so a run the stories share is told once.
+     */
+    private fun pace(series: PathSeries, walked: List<StoryTools.Step>) {
+        if (series.prologue) return
+        var seen = 0
+        val counted = walked.map { step -> step.topics.count { seen++ >= PACE_FREE } }
+        var worst: Triple<Int, Int, Int>? = null
+        var over = 0
+        for (end in PACE_CHAPTERS - 1 until walked.size) {
+            val run = (end - PACE_CHAPTERS + 1)..end
+            // A run is the story's when it ends in one of its chapters and it brings in a lesson there.
+            if (!walked[end].own || run.none { walked[it].own && walked[it].topics.isNotEmpty() }) continue
+            val topics = run.sumOf { counted[it] }
+            val words = run.sumOf { walked[it].gap.newWords }
+            if (topics * 100 <= PACE_TOPICS * words) continue
+            over++
+            val w = worst
+            if (w == null || topics.toDouble() / maxOf(words, 1) > w.second.toDouble() / maxOf(w.third, 1)) worst = Triple(end, topics, words)
+        }
+        val (end, topics, words) = worst ?: return
+        val from = walked[end - PACE_CHAPTERS + 1].chapter.story.id
+        val rate = if (words == 0) "no new words" else "%.1f per 100 new words".format(topics * 100.0 / words)
+        warnings += Problem(series.id, "grammar pace: $over run${if (over == 1) "" else "s"} of $PACE_CHAPTERS chapters over $PACE_TOPICS topics per 100 new words; the most, $from to ${walked[end].chapter.story.id}: $topics topics, $words new words ($rate)")
     }
 
     /**
@@ -396,21 +475,21 @@ class StoryCheck(private val tools: StoryTools) {
 
     /**
      * What's wrong with [topic]'s page as a lesson (the lesson guide in
-     * tools/stories/AGENTS.md), or null: a first line from the chapter that
-     * teaches it, a short summary, at most three examples and two notes
+     * tools/stories/AGENTS.md), or null: a first line from a chapter that
+     * brings it in (shown from the Grammar list before it's met), a short summary, at most three examples and two notes
      * before "More", English before "More" in proportion to that chapter,
      * and a short forms table.
      */
     private fun lesson(topic: GrammarTopic): String? {
-        val teaching = catalog.teaching(topic.id)
+        val teaching = tools.introductions[topic.id].orEmpty()
         val chapter = teaching.firstOrNull() ?: return null
-        val budget = lessonBudget(tools.needs.getValue(chapter.second.story.id).running)
+        val budget = lessonBudget(tools.needs.getValue(chapter).running)
         val shown = topic.page.notes.filter { !it.more }
         val words = shown.sumOf { countWords(it.text) }
         val first = topic.example?.first
         return when {
-            first != null && teaching.none { (_, c) -> sentences(c.story.id).any { Lessons.sameLine(first, it) } } ->
-                "its first line, $first, isn't a line of ${chapter.second.story.id}; open with one of the chapter's own sentences"
+            first != null && teaching.none { c -> sentences(c).any { Lessons.sameLine(first, it) } } ->
+                "its first line, $first, isn't a line of $chapter, where it's first met; open with one of that chapter's own sentences"
             countWords(topic.summary) > SUMMARY_WORDS -> "its summary is ${countWords(topic.summary)} words; keep it to $SUMMARY_WORDS"
             topic.moreAt > 3 -> "${topic.moreAt} examples before More; keep three at most and fold the rest"
             shown.size > 2 -> "${shown.size} notes before More; keep two at most and fold the rest"
@@ -460,7 +539,7 @@ class StoryCheck(private val tools: StoryTools) {
             val gap = step.gap
             appendLine("  ${step.needs.running} words, ${gap.words.size} new of ${gap.allowance} allowed${if (gap.words.isEmpty()) "" else ": " + gap.words.joinToString(", ", transform = ::word)}")
             appendLine("  Grammar: ${step.needs.grammar.sorted().joinToString(" ")}")
-            if (gap.grammar.isNotEmpty()) appendLine("  Not taught yet: ${gap.grammar.joinToString(" ") { p -> catalog.topicOf(p)?.let { "$p (topic ${it.id})" } ?: p }}")
+            if (step.topics.isNotEmpty()) appendLine("  Brings in: ${step.topics.joinToString(" ")}${if (step.topics.size > 1) " (one at most)" else ""}")
             if (id in stuck) appendLine("  The solver can't reach it.")
         }
         val own = problems.filter { it.page == id }
@@ -483,7 +562,7 @@ class StoryCheck(private val tools: StoryTools) {
             for (c in series.chapters) {
                 val step = steps[c.story.id] ?: continue
                 val gap = step.gap
-                appendLine("${c.story.id} ${c.story.title}  words ${gap.words.size}/${gap.allowance}, total ${step.words.size}${c.topic?.let { "; teaches $it" }.orEmpty()}")
+                appendLine("${c.story.id} ${c.story.title}  words ${gap.words.size}/${gap.allowance}, total ${step.words.size}${step.topics.takeIf { it.isNotEmpty() }?.let { "; teaches ${it.joinToString()}" }.orEmpty()}")
                 appendLine("    grammar ${step.needs.grammar.sorted()}")
                 for (w in gap.words) appendLine("    ${w.lemma} ${w.wordId} ${lexicon.describe(w.wordId)}")
             }
@@ -506,6 +585,17 @@ class StoryCheck(private val tools: StoryTools) {
 
     companion object {
         private const val NUMERALS = "0123456789０１２３４５６７８９一二三四五六七八九十百千万何"
+
+        /** The first chapters of the first story, the starter: they may bring in a topic each, back to back. */
+        private const val STARTER = 3
+
+        /** The most counted words a lesson's lead line may have. */
+        const val LEAD_WORDS = 20
+
+        /** #513's rule 3: at most this many new topics per 100 new words over [PACE_CHAPTERS] chapters, past the first [PACE_FREE]. */
+        private const val PACE_TOPICS = 10
+        private const val PACE_CHAPTERS = 10
+        private const val PACE_FREE = 11
 
         /** A run of Japanese in a lesson's notes this short is checked for what it reads as. */
         private const val SHORT_RUN = 3

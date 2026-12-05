@@ -56,7 +56,7 @@ class TopicLinesTest {
     }
 
     @Test
-    fun `leaves out the lesson's own example and counts what each line uses`() {
+    fun `marks the lesson's own example, counts what each line uses and leads with the example`() {
         val reader = Reader { _, _ -> null }
         val topic = GrammarTopic(
             id = "kara-made",
@@ -67,12 +67,30 @@ class TopicLinesTest {
             page = PathStory("grammar/kara-made", "～から～まで", "今夜から朝まで？", listOf("From tonight till morning?"), lesson = true),
         )
         val chapter = PathStory("night", "Night", "ユキ|「ケンタ、今夜から朝まで？」\n駅まで歩いた。朝から雨だった。", listOf("", "", ""))
+        val other = PathStory("day", "Day", "駅まで歩いた。朝から雨だった。", listOf("", ""))
         val catalog = StoryCatalog(
-            series = listOf(PathSeries("night", "Night", "", emptyList(), listOf(Chapter(chapter, 1, "kara-made", emptyList())))),
+            series = listOf(PathSeries("s", "S", "", emptyList(), listOf(Chapter(chapter, 1, null, emptyList()), Chapter(other, 2, null, emptyList())))),
             grammar = listOf(topic),
         )
-        val lines = TopicLines.of(catalog) { reader.read(chapter.body) }.getValue("kara-made")
-        assertEquals(listOf(1 to listOf(1), 1 to listOf(0)), lines.map { it.p to it.points })
-        assertEquals(listOf(3, 4), lines.map { it.size })
+        val text = mapOf("night" to reader.read(chapter.body), "day" to reader.read(other.body))
+        val lines = TopicLines.of(catalog) { text.getValue(it) }.getValue("kara-made")
+        val night = lines.filter { it.chapter == "night" }
+        assertEquals(listOf(0 to listOf(0, 1), 1 to listOf(1), 1 to listOf(0)), night.map { it.p to it.points })
+        assertEquals(listOf(true, false, false), night.map { it.example })
+        // The lesson's own line leads where the chapter has it.
+        assertEquals(listOf(true, false, false), night.map { it.lead })
+        // Else the shortest using its first point, から.
+        assertEquals(listOf(false, true), lines.filter { it.chapter == "day" }.map { it.lead })
+        // A chapter can name its own.
+        val named = TopicLines.of(catalog, mapOf("day" to mapOf("kara-made" to "駅まで歩いた。"))) { text.getValue(it) }.getValue("kara-made")
+        assertEquals(listOf(true, false), named.filter { it.chapter == "day" }.map { it.lead })
+        // "From your stories" never shows the page's own line again.
+        assertEquals(listOf("night:1", "night:1"), TopicLines.pick(night, mapOf("night" to 1L), points = 2).map { "${it.chapter}:${it.p}" })
+    }
+
+    @Test
+    fun `writes and reads a line's lead and example marks`() {
+        val lines = mapOf("ta" to listOf(TopicLine("a", 0, 0..2, 2, listOf(0), lead = true), TopicLine("a", 1, 0..2, 2, listOf(0), example = true, lead = true), TopicLine("b", 0, 1..3, 2)))
+        assertEquals(lines, TopicLines.parse(TopicLines.write(lines)))
     }
 }

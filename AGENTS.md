@@ -476,13 +476,19 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   words, and break ties between entries spelled the same way.
 - Grammar pace (Daniel, 2026-10-17): don't teach too much too fast. Keep
   chapters with no new grammar, using what came before, between the ones
-  that teach a topic, and reuse each topic in the chapters after it.
-  The numbers (#513, 2026-12-04): a lesson-free chapter between lessons
-  and at most 10 topics per 100 new words; each topic is reused after its
-  lesson where it reads naturally, with no count to reach. In new
-  writing, the main path teaches no new N4 topic, and a branch no new
-  topic at all, until 400 of the 522 most common N5 words are met on the
-  main walk; topics already taught stay ("Grammar pace" in `tools/stories/AGENTS.md`). Stories don't
+  that bring in a topic. The numbers (#513, 2026-12-04; per story walk
+  since #534): on each story's walk (the stories it follows, then its
+  chapters in order), a chapter brings in at most one topic, and a
+  lesson-free chapter comes between two that do (Arrival 1 to 3 excepted),
+  both checked; at most 10 topics per 100 new words over any 10 chapters
+  is a warning `:core:stories` prints. Reuse is guidance, with no count to
+  reach. A new N4 (or harder) topic is gated: it opens for a learner only
+  once they've started 400 of the 522 most common N5 words (Jiten's top
+  3,000, `StoryPath.GATE`), and a chapter that brings one in on its walk
+  must be past 400 there. The 23 N4 topics taught before the gate are
+  `"early": true` in `grammar.json` and not gated. Branches may bring in
+  topics, N4 included, under the same rules; side stories bring in none
+  ("Grammar pace" in `tools/stories/AGENTS.md`). Stories don't
   follow a kana order: kana are taught in chart order, and stories show
   romaji over the ones not practised yet.
 - Kana pace in the stories (#180, 2026-12-03): read in order from what the
@@ -492,31 +498,38 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   text needs them (never more than two, in path order, #287); any other kana is introduced where the text first uses
   it. The check enforces it, and the app build writes each chapter's kana
   to `stories/kana.json` for the previews (#181).
-- Grammar lessons (Daniel, 2026-10-19): every topic's page has one shape:
-  summary, the teaching chapter's line with its English, a forms table for
-  patterns that change a word, at most two notes and three lines, and the
-  rest folded under "More on …". The notes grow with the reader. Japanese
+- Grammar lessons (Daniel, 2026-10-19; #534, 2026-12-05): a lesson opens
+  before whichever chapter, in any story, first uses its topic, the way new
+  words do; nothing ties it to one chapter. Every topic's page has one
+  shape: summary, a line with its English, a forms table for patterns that
+  change a word, at most two notes and three lines, and the rest folded
+  under "More on …". Before a chapter, the line is that chapter's lead
+  line, picked at build time (the lesson's own line where the chapter has
+  it, else its shortest sentence using the topic) and marked in
+  `stories/lines.json`; a chapter can name another in its `leads`. From the
+  Grammar list before it's met, it's the first of the lesson's `parts`,
+  from the chapter that brings it in on the main path. The fixed parts use
+  only words met on every story walk that brings the topic in. The notes grow with the reader. Japanese
   in the English is tappable (read at build time as the topic's "runs").
   The word pane is there from the start, as in the reader, so a lookup
   never moves the page; empty, it says "Tap a word to look it up" (#234).
   Opened any other time than just before its chapter, a lesson ends with "From your
   stories": up to six lines using it from chapters you've read, two at
-  most from a chapter, short ones and each of its parts first, never its
-  own example line, latest first, with play (`stories/lines.json`, built
+  most from a chapter, short ones and each of its parts first, never one
+  of its own lines (flagged in `lines.json`), latest first, with play (`stories/lines.json`, built
   like the rest; core `TopicLines.pick` chooses). How to write one, and
   the limits the check enforces: "Writing a grammar lesson" in
   `tools/stories/AGENTS.md`.
 - New grammar in its chapter (Daniel, 2026-10-19): in the chapter that
-  teaches a topic, the topic's part of each word is indigo with an indigo
+  brings in a topic, the topic's part of each word is indigo with an indigo
   underline, the rest keeps its own colour (a new verb stays vermilion and
   underlined: 勝っ|たら). The split comes from the tokenizer: core
   `GrammarUse.from`/`to`, written by the story tools. The empty pane says
   "New in this chapter: ～たら, shown in blue." A new word that is all
   pattern (なる in 暑くなる) stays vermilion, as any new word does. It's only
-  on a first reading, and not in a chapter whose topic another chapter
-  you've read already taught or you knew before reading, as your
-  reading level's (core
-  `StoryCatalog.teaches`, `ReadLevel.knowsGrammar`; #296).
+  on a first reading, and not for a topic another chapter you've read
+  already brought in or you knew before reading, as your reading level's
+  (core `StoryCatalog.teaches`, `ReadLevel.knowsGrammar`; #296).
 - Side stories and one-shots (`side`) use only what the stories they
   follow teach: no new words or grammar. They're there so you can
   keep reading something new without learning anything new.
@@ -577,20 +590,22 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   Japanese where it fits. Chapters and grammar pages are saved in the
   `story` table by `path_id`, with when you read them; rows the app no
   longer ships are removed when it syncs.
-- A chapter opens on its own once it's within reach (`StoryPath.gap`): new
-  words at most 3% of its running words, and at least 3; and no grammar
-  point you haven't seen, other than its own topic. Tapping a locked chapter shows what it's missing and
-  the open chapters with the most of it. One waiting only on a lesson you can take now (its words fit,
-  and the chapter that teaches it is open) isn't called locked: "Opens after the が lesson in “Which way?”",
-  with no lock, and its sheet has "Take the が lesson" (core `StoryPath.opensWithLesson`, #382). A branch
-  card that would say "Ch. 4 · Easy read" while its earlier chapters wait only on such lessons
-  leads with "Take the が lesson in “Through the wall” to start at Ch. 1", the easy read under it (#439). The Read tab ends with a folded
+- A chapter opens on its own once it's within reach (`StoryPath.gap`,
+  `StepGap.ready`): new words at most 3% of its running words, and at
+  least 3; and at most one grammar topic you haven't met, not a gated one
+  (none for a side story). That topic's lesson comes before it
+  (`StepGap.lesson`), #534. Tapping a locked chapter shows what it's
+  missing and the open chapters with the most of it. (#382's "Opens after
+  the が lesson" and #439's "Take the が lesson … to start at Ch. 1" are
+  gone: such a chapter is now simply open.) The Read tab ends with a folded
   "Locked for now · N" list of the stories not open yet, each with why its first
   chapter is locked; tapping one shows the same sheet (2026-10-19). "Coming up"
   means only the Review tab's forecast (#301).
 - Grammar comes in as topics (one or more related points, like から/まで),
-  at most one per chapter; the same topic can be listed on several
-  chapters, and whichever you reach first teaches it. Each topic has a full
+  at most one per chapter, met whole: a chapter that uses only まで opens
+  the から / まで lesson. Whichever chapter you reach first that uses a
+  topic brings it in. A chapter names a topic (`topic`) only for the two
+  about words (counting, これ / それ), which no text can bring in. Each topic has a full
   page: opened before the chapter, it ends with a button into the chapter,
   which marks its points seen (the `grammar_seen` value, no cards) and
   the day the topic was learned (`grammar_days`, `id:day` pairs; topics
@@ -606,12 +621,14 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   when it isn't): each story, read in order after the ones it follows,
   opens chapter by chapter, so side stories are never required, and a
   `side` story has nothing new at all; and
-  `StoryPath.solve` reaches every chapter from knowing nothing. Read in
+  `StoryPath.solve` reaches every chapter from knowing nothing, taking one
+  lesson a step and holding gated topics to the N5 count. Read in
   path order, each side story after the chapter it follows, every chapter
   opens once the ones before it are read, from each setup: Neither, Both
   and each reading level from where its path starts (#238). Each
-  lesson's lines, forms and notes use only words met when it opens, before the
-  first chapter on the path that teaches it (#284).
+  lesson's lines, forms and notes use only words met by every chapter that
+  brings its topic in on its own story's walk (#284, #534), and each such
+  chapter's lead line is at most 20 words (over 12 is a warning).
   Readiness only grows as you learn, so no reading order can get
   stuck. It also checks the summaries and
   `tools/stories/COVERAGE.md` are up to date. After editing a story, run

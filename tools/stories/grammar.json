@@ -320,7 +320,7 @@
     ]
   },
   {
-    "id": "n-desu", "title": "～んだ / ～の？", "title_en": "Explaining, asking", "points": ["n-desu", "no-question"],
+    "id": "n-desu", "title": "～んだ / ～の？", "title_en": "Explaining, asking", "points": ["n-desu", "no-question"], "early": true,
     "summary": "ん or の before だ or です explains: 帰ったんだ, (the thing is,) he went home. A bare の with a rise asks for the story: 来たの？, you came?",
     "parts": [
       ["カナダに帰ったんだ。", "He went home to Canada."],
@@ -359,7 +359,7 @@
     ]
   },
   {
-    "id": "keredo", "title": "～けど / ～が", "title_en": "But", "points": ["keredo", "ga-but"],
+    "id": "keredo", "title": "～けど / ～が", "title_en": "But", "points": ["keredo", "ga-but"], "early": true,
     "summary": "～けど after a full sentence means \"but\": 大きいけど, it's big, but…. At the end of a sentence it leaves the rest unsaid.",
     "parts": [
       ["行きたくないけど、行きます。", "I don't want to go, but I'm going."],
@@ -372,7 +372,7 @@
     ]
   },
   {
-    "id": "volitional", "title": "～よう / ～おう", "title_en": "Let's", "points": ["volitional"],
+    "id": "volitional", "title": "～よう / ～おう", "title_en": "Let's", "points": ["volitional"], "early": true,
     "summary": "～おう / ～よう on a verb is a casual \"let's\": 行こう, let's go. Said about yourself, it's what you've decided: 歌おう, I'll sing.",
     "parts": [
       ["みんなで行こう！", "Let's all go!"],
@@ -392,7 +392,7 @@
     }
   },
   {
-    "id": "to-omou", "title": "～と思う / ～と", "title_en": "I think, said", "points": ["to-omou", "to-quote"],
+    "id": "to-omou", "title": "～と思う / ～と", "title_en": "I think, said", "points": ["to-omou", "to-quote"], "early": true,
     "summary": "と思う after a plain sentence says what you think: 歌うと思う, I think I'll sing. The same と quotes what someone said: 「来年は歌う」と言った.",
     "parts": [
       ["次は歌うと思う。", "I think I'll sing next time."],
@@ -406,7 +406,7 @@
     ]
   },
   {
-    "id": "tte", "title": "～って / ～という", "title_en": "Says, called", "points": ["tte", "toiu"],
+    "id": "tte", "title": "～って / ～という", "title_en": "Says, called", "points": ["tte", "toiu"], "early": true,
     "summary": "って is a casual と言う: 歌うって, says she's singing, or 歌うって？, she's singing, you say? という names something: 『雪』という曲, a song called \"Snow\".",
     "parts": [
       ["ユキが歌うって？", "Yuki's singing, you say?"],
@@ -420,7 +420,7 @@
     ]
   },
   {
-    "id": "kana", "title": "かな / かも", "title_en": "I wonder, maybe", "points": ["kana", "kamoshirenai"],
+    "id": "kana", "title": "かな / かも", "title_en": "I wonder, maybe", "points": ["kana", "kamoshirenai"], "early": true,
     "summary": "かな at the end of a sentence wonders out loud: 大丈夫かな, will it be okay, I wonder. 出ないかも says it might not come out: ～かも, short for かもしれない, is \"maybe\".",
     "parts": [
       ["私、大丈夫かな。", "Will I be okay, I wonder."],
@@ -491,7 +491,7 @@
     ]
   },
   {
-    "id": "naide", "title": "～ないで / ～ないでください", "title_en": "Without, please don't", "points": ["naide", "naide-kudasai"],
+    "id": "naide", "title": "～ないで / ～ないでください", "title_en": "Without, please don't", "points": ["naide", "naide-kudasai"], "early": true,
     "summary": "A verb's ～ない form plus で means \"without\": 食べないで来た, came without eating. At the end of a sentence, friends use it to ask \"don't\": 撮らないで！",
     "parts": [
       ["朝も、食べないで会社に来ました。", "I came to work without eating breakfast, too."],
@@ -505,7 +505,7 @@
     ]
   },
   {
-    "id": "potential", "title": "～える / ～られる", "title_en": "Can", "points": ["potential"],
+    "id": "potential", "title": "～える / ～られる", "title_en": "Can", "points": ["potential"], "early": true,
     "summary": "～える / ～られる on a verb says you can: 歌える, can sing; 出られる, can take part.",
     "parts": [
       ["新しいバンドも、出られるの？", "Can new bands play too?"],
@@ -529,7 +529,7 @@
     ]
   },
   {
-    "id": "tara", "title": "～たら", "title_en": "If, when", "points": ["tara"],
+    "id": "tara", "title": "～たら", "title_en": "If, when", "points": ["tara"], "early": true,
     "summary": "ら on a verb's past form says \"if\" or \"when\": 勝ったら, if we win. It's the everyday way to say \"if\".",
     "parts": [
       ["もし勝ったら、どうする？", "What do we do if we win?"],
@@ -554,7 +554,7 @@
     ]
   },
   {
-    "id": "nakereba", "title": "～なきゃ / ～なくてもいい", "title_en": "Have to, don't have to", "points": ["nakereba", "nakute-mo-ii"],
+    "id": "nakereba", "title": "～なきゃ / ～なくてもいい", "title_en": "Have to, don't have to", "points": ["nakereba", "nakute-mo-ii"], "early": true,
     "summary": "～なきゃいけない or ～なくちゃ on a verb's ～ない stem says you have to: 練習しなくちゃ, I have to practice. ～なくてもいい says you don't: 緊張しなくてもいい, no need to be nervous.",
     "parts": [
       ["今夜、撮らなくちゃ。", "We have to film it tonight."],
@@ -601,7 +601,7 @@
     ]
   },
   {
-    "id": "mitai", "title": "～みたい / ～そう", "title_en": "Seems, looks", "points": ["you", "sou-looks"],
+    "id": "mitai", "title": "～みたい / ～そう", "title_en": "Seems, looks", "points": ["you", "sou-looks"], "early": true,
     "unmet": ["よさそう"],
     "unmet_why": "An irregular form, いい to よさそう.",
     "summary": "みたい after a noun or a plain verb says it seems so: 雨みたい, sounds like rain. ～そう on an adjective's stem says how it looks: 怖そう, she looks scary.",
@@ -618,7 +618,7 @@
     ]
   },
   {
-    "id": "te-shimau", "title": "～ちゃう / ～てしまう", "title_en": "Oops, all done", "points": ["te-shimau"],
+    "id": "te-shimau", "title": "～ちゃう / ～てしまう", "title_en": "Oops, all done", "points": ["te-shimau"], "early": true,
     "summary": "～てしまう on a verb says it's done and over, often when you didn't want it: 切れてしまった, it went and snapped. Friends say 切れちゃった.",
     "parts": [
       ["切れちゃった。", "It snapped."],
@@ -640,7 +640,7 @@
     ]
   },
   {
-    "id": "te-miru", "title": "～てみる", "title_en": "Try and see", "points": ["te-miru"],
+    "id": "te-miru", "title": "～てみる", "title_en": "Try and see", "points": ["te-miru"], "early": true,
     "summary": "みる after a verb's て form means do it and see how it goes: 歌ってみる, try singing it.",
     "parts": [
       ["歌ってみて。", "Try singing it."],
@@ -665,7 +665,7 @@
     ]
   },
   {
-    "id": "tsumori", "title": "～つもり / ～ようと思う", "title_en": "Plans and intentions", "points": ["tsumori", "you-to-omou"],
+    "id": "tsumori", "title": "～つもり / ～ようと思う", "title_en": "Plans and intentions", "points": ["tsumori", "you-to-omou"], "early": true,
     "summary": "～つもり after a plain verb says what you mean to do: 帰るつもり, I plan to go home. ～ようと思う says you're thinking of doing it: 行こうと思う, I'm thinking of going.",
     "parts": [
       ["夏休みは、北海道に帰るつもり。", "I'm planning to go home to Hokkaido for summer vacation."],
@@ -690,7 +690,7 @@
     ]
   },
   {
-    "id": "te-oku", "title": "～ておく", "title_en": "Do ahead of time", "points": ["te-oku"],
+    "id": "te-oku", "title": "～ておく", "title_en": "Do ahead of time", "points": ["te-oku"], "early": true,
     "summary": "～ておく after a verb's て form says you do it ahead of time, so it's ready for later: 買っておく, buy it in advance; 買っておいた, bought it in advance.",
     "parts": [
       ["ケンタさんの肉、買っておいたよ。", "I bought meat for Kenta, ahead of time."],
@@ -708,7 +708,7 @@
     }
   },
   {
-    "id": "koto-ni-suru", "title": "～ことにする", "title_en": "Deciding to", "points": ["koto-ni-suru"],
+    "id": "koto-ni-suru", "title": "～ことにする", "title_en": "Deciding to", "points": ["koto-ni-suru"], "early": true,
     "summary": "～ことにする after a plain verb says you decide to do it. As ことにした, it's a decision you've made: 開けることにした, we've decided to open.",
     "parts": [
       ["三人で、店を開けることにした。", "We've decided to open the shop, the three of us."],
@@ -817,7 +817,7 @@
     ]
   },
   {
-    "id": "te-kureru", "title": "～てくれる / ～てあげる / ～てもらう", "title_en": "Doing for someone", "points": ["te-kureru", "te-ageru", "te-morau"],
+    "id": "te-kureru", "title": "～てくれる / ～てあげる / ～てもらう", "title_en": "Doing for someone", "points": ["te-kureru", "te-ageru", "te-morau"], "early": true,
     "summary": "～てくれる, ～てあげる and ～てもらう say who a favor is for: 作ってくれた, someone made it for me; 作ってあげた, I made it for someone; 作ってもらった, I had someone make it.",
     "parts": [
       ["ソラが、送ってくれたんだって。", "Sora sent it for us, apparently."],
@@ -832,7 +832,7 @@
     ]
   },
   {
-    "id": "node", "title": "～ので / ～し", "title_en": "Because; and besides", "points": ["node", "shi"],
+    "id": "node", "title": "～ので / ～し", "title_en": "Because; and besides", "points": ["node", "shi"], "early": true,
     "summary": "ので gives a reason, softer than ～から: 仕事なので, since I've got work. し adds a reason, hinting there are more: 安いし、うまいし, it's cheap, it's good.",
     "parts": [
       ["今日は、大学が休みなので、一人で来た。", "The university's closed today, so I came on my own."],
@@ -847,7 +847,7 @@
     ]
   },
   {
-    "id": "noni", "title": "～のに", "title_en": "Even though", "points": ["noni"],
+    "id": "noni", "title": "～のに", "title_en": "Even though", "points": ["noni"], "early": true,
     "summary": "のに joins two things where the second isn't what you'd expect: 練習したのに、うまくできなかった, I practiced, and still it didn't go well.",
     "parts": [
       ["冬なのに、ソラの顔に、汗。", "Even though it's winter, Sora's face is sweaty."],
@@ -861,7 +861,7 @@
     ]
   },
   {
-    "id": "hou-ga-ii", "title": "～ほうがいい / ～すぎる", "title_en": "Had better; too much", "points": ["hou-ga-ii", "sugiru"],
+    "id": "hou-ga-ii", "title": "～ほうがいい / ～すぎる", "title_en": "Had better; too much", "points": ["hou-ga-ii", "sugiru"], "early": true,
     "summary": "～ほうがいい gives advice: 寝たほうがいい, you'd better get some sleep. ～すぎる after a stem says too much: 飲みすぎた, I drank too much.",
     "parts": [
       ["今は、寝たほうがいいよ。", "Right now, you'd better sleep."],
@@ -875,7 +875,7 @@
     ]
   },
   {
-    "id": "ta-koto", "title": "～たことがある", "title_en": "Have done before", "points": ["ta-koto-ga-aru"],
+    "id": "ta-koto", "title": "～たことがある", "title_en": "Have done before", "points": ["ta-koto-ga-aru"], "early": true,
     "summary": "A past verb, then ことがある, says it's happened at least once: 行ったことがある, I've been there. ことがない says never.",
     "parts": [
       ["リン、下北沢で、弾いたことがある？", "Rin, have you ever played in Shimokitazawa?"],
@@ -902,7 +902,7 @@
     ]
   },
   {
-    "id": "nagara", "title": "～ながら", "title_en": "While", "points": ["nagara"],
+    "id": "nagara", "title": "～ながら", "title_en": "While", "points": ["nagara"], "early": true,
     "summary": "ながら after a verb's stem says you do two things at once: 聞きながら, while listening.",
     "parts": [
       ["ラジオを聞きながら、米を洗った。", "I washed the rice while I listened to the radio."],
@@ -917,7 +917,7 @@
     ]
   },
   {
-    "id": "kurai-goro", "title": "くらい / ごろ", "title_en": "About, around", "points": ["kurai", "goro"],
+    "id": "kurai-goro", "title": "くらい / ごろ", "title_en": "About, around", "points": ["kurai", "goro"], "early": true,
     "summary": "～くらい after an amount means about that much: 三キロぐらい, about three kilometers. ～ごろ after a time means around then: 五時ごろ, around five.",
     "parts": [
       ["五百メートルぐらいで、お父さんは止まった。", "After about 500 meters, he stopped."],

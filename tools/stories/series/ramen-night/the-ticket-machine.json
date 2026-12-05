@@ -1,7 +1,6 @@
 {
   "title": "The ticket machine",
   "plot": "At the ramen shop, Alex and Yuki buy tickets from the machine.",
-  "topic": "wo",
   "senses": {"うまい": 2},
   "paragraphs": [
     [["ユキ|「ここだよ。」", "\"This is it.\""], ["アレックス|「人が多いね！」", "\"So many people!\""]],

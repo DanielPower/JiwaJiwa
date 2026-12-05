@@ -46,10 +46,18 @@ fun main(args: Array<String>) {
         println("Read ${tools.catalog.chapters.size} chapters; wrote ${tools.catalog.series.size} summaries and the coverage report")
         val check = StoryCheck(tools)
         val chapter = args.getOrNull(1)?.takeIf { it.isNotBlank() }
+        // The line each lesson opens with, for a once-over: the shortest line can give its chapter away.
+        val leads = File(args[0], "core/build/reports/lead-lines.md")
+        leads.parentFile.mkdirs()
+        leads.writeText(tools.leadReport())
         when {
             chapter != null -> print(check.chapter(StoryCheck.pageId(chapter)))
-            check.problems.isEmpty() -> println("No problems.")
-            else -> println("Problems:\n" + check.problems.distinct().joinToString("\n"))
+            else -> {
+                if (check.warnings.isNotEmpty()) println("Warnings:\n" + check.warnings.distinct().joinToString("\n"))
+                println("Each lesson's lead line, to look over: ${leads.relativeTo(File(args[0]))}")
+                if (check.problems.isEmpty()) println("No problems.")
+                else println("Problems:\n" + check.problems.distinct().joinToString("\n"))
+            }
         }
     }
 }
@@ -86,6 +94,14 @@ class JdbcLexicon(private val conn: Connection) : Lexicon {
     /** An entry's spellings, kanji and kana, each with whether it's kana; empty for no such entry. */
     fun spellings(id: Long): List<Pair<String, Boolean>> =
         query("SELECT text, is_kana FROM form WHERE word_id = ? ORDER BY ord", id.toString()) { getString(1) to (getInt(2) == 1) }
+
+    /**
+     * The most common N5 words, whose count opens gated grammar ([StoryPath.GATE]): JLPT N5 by the
+     * levels the app reads (its dictionary's `levels()`), ranked [top] or better in the frequency
+     * list. By id, smallest first.
+     */
+    fun commonN5(top: Int): List<Long> =
+        query("SELECT id FROM word WHERE jlpt = 5 AND freq_rank <= ? ORDER BY id", top.toString()) { getLong(1) }
 
     /** How many senses an entry has. */
     fun senseCount(id: Long): Int =
@@ -197,13 +213,22 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
             }
     }
 
-    /** Each grammar topic's lines in the chapters (stories/lines.json). */
-    val lines: Map<String, List<TopicLine>> by lazy { TopicLines.of(catalog) { text.getValue(it) } }
+    /** The lines chapters name to open a topic's lesson with, by chapter id and topic id (`leads`). */
+    val leads: Map<String, Map<String, String>> by lazy { StorySource.leads(root) }
 
-    /** Each chapter's needs, from how it reads. */
+    /** Each grammar topic's lines in the chapters, each chapter's lead marked (stories/lines.json). */
+    val lines: Map<String, List<TopicLine>> by lazy { TopicLines.of(catalog, leads) { text.getValue(it) } }
+
+    /** Each chapter's needs, from how it reads. A side story's chapters may bring in no lesson. */
     val needs: Map<String, StepNeeds> by lazy {
-        catalog.chapters.associate { (_, c) -> c.story.id to StoryPath.needs(c.story, text.getValue(c.story.id)) }
+        catalog.chapters.associate { (s, c) -> c.story.id to StoryPath.needs(c.story, text.getValue(c.story.id)).copy(lessons = if (s.side) 0 else 1) }
     }
+
+    /** The most common N5 words by id ([JdbcLexicon.commonN5]), which open gated grammar (stories/common.json). */
+    val common: List<Long> by lazy { lexicon.commonN5(COMMON) }
+
+    /** [common] as the solver counts words, by [StepWord.key]. */
+    val commonKeys: Set<String> by lazy { common.map { StepWord(it, "").key }.toSet() }
 
     /** A chapter's pin of the sense it teaches for a word: [number] counts from 1, [words] are the entries written [text] in it. */
     data class SensePin(val page: String, val text: String, val number: Int, val words: Set<Long>)
@@ -230,35 +255,44 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     }
 
     private val bySeries = catalog.series.associateBy { it.id }
-    private val seriesOf = catalog.series.flatMap { s -> s.chapters.map { it.story.id to s } }.toMap()
+
+    /** The chapters read before [series], in order ([StoryCatalog.before]). */
+    fun before(series: PathSeries, missing: (String) -> Unit = {}): List<Chapter> = catalog.before(series, missing)
 
     /**
-     * The chapters read before [series], in order: the stories it follows
-     * (`after`), and the ones they follow. [missing] hears of an `after` that
-     * names no story or chapter.
+     * A chapter of a story read in order after the ones it follows, with what it adds: [topics] are the
+     * topics it brings in, each a lesson before it (its word topic too), and [common] how many of the
+     * most common N5 words ([StoryTools.common]) are met before it.
      */
-    fun before(series: PathSeries, missing: (String) -> Unit = {}): List<Chapter> = series.after.flatMap { id ->
-        bySeries[id]?.let { before(it, missing) + it.chapters }
-            ?: seriesOf[id]?.let { s -> before(s, missing) + s.chapters.takeWhile { it.story.id != id } + s.chapters.first { it.story.id == id } }
-            ?: emptyList<Chapter>().also { missing(id) }
-    }.distinct()
-
-    /** A chapter of a story read in order after the ones it follows, with what it adds. */
-    data class Step(val chapter: Chapter, val own: Boolean, val needs: StepNeeds, val gap: StepGap, val words: Set<Long>, val grammar: Set<String>)
+    data class Step(
+        val chapter: Chapter,
+        val own: Boolean,
+        val needs: StepNeeds,
+        val gap: StepGap,
+        val words: Set<Long>,
+        val grammar: Set<String>,
+        val topics: List<String> = emptyList(),
+        val common: Int = 0,
+    )
 
     /**
      * [series] read in order, after the stories it follows: each chapter, what
      * it has that's new by then, and the words and grammar known after it.
+     * Each topic it brings in is met whole, as its lesson teaches it.
      */
     fun walk(series: PathSeries, missing: (String) -> Unit = {}): List<Step> {
         val words = LinkedHashSet<Long>()
         val grammar = LinkedHashSet<String>()
+        val counted = common.toHashSet()
+        var met = 0
         return (before(series, missing) + series.chapters).map { c ->
             val n = needs.getValue(c.story.id)
-            val gap = StoryPath.gap(n, { it in words }, grammar)
-            words += n.words.mapNotNull { it.wordId }
-            grammar += n.grammar + n.teaches
-            Step(c, c in series.chapters, n, gap, words.toSet(), grammar.toSet())
+            val gap = StoryPath.gap(n, { it in words }, grammar, catalog)
+            val topics = (gap.topics + listOfNotNull(c.topic?.takeUnless { catalog.topic(it)?.points?.let(grammar::containsAll) == true })).distinct()
+            val before = met
+            for (id in n.words.mapNotNull { it.wordId }) if (words.add(id) && id in counted) met++
+            grammar += n.grammar + n.teaches + topics.flatMap { catalog.topic(it)?.points.orEmpty() }
+            Step(c, c in series.chapters, n, gap, words.toSet(), grammar.toSet(), topics, before)
         }
     }
 
@@ -333,9 +367,8 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
             appendLine()
             appendLine(c.plot)
             appendLine()
-            val topic = catalog.topic(c.topic)
             appendLine("- ${s.needs.running} words; ${s.gap.words.size} new of ${s.gap.allowance} allowed.")
-            if (topic != null) appendLine("- Teaches ${topic.title} (`${topic.id}`).")
+            for (topic in s.topics.mapNotNull(catalog::topic)) appendLine("- Teaches ${topic.title} (`${topic.id}`).")
             if (s.gap.words.isNotEmpty()) appendLine("- New: ${s.gap.words.joinToString(", ", transform = ::word)}.")
             kana[c.story.id]?.takeIf { it.isNotEmpty() }?.let { appendLine("- New kana: ${it.joinToString(" ")}.") }
         }
@@ -407,6 +440,40 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
             }
         }
     }
+
+    /**
+     * Every lead line ([TopicLine.lead]) a lesson could open with, a topic at a time, for a once-over: the
+     * shortest line can give a chapter away. Each chapter that uses the topic has one, so only those
+     * that bring it in on their own story's walk are listed ([introductions]); [TopicLines.SHORT] and
+     * longer are marked.
+     */
+    fun leadReport(): String = buildString {
+        appendLine("# Lead lines")
+        appendLine()
+        appendLine("Written by `./gradlew -PcoreOnly=true :core:stories`. The line each lesson opens with, before the chapter that brings its topic in. A chapter can name another in its `leads`.")
+        for (t in catalog.grammar) {
+            val at = introductions[t.id].orEmpty()
+            if (at.isEmpty()) continue
+            appendLine()
+            appendLine("## ${t.title} (`${t.id}`)")
+            appendLine()
+            for (id in at) {
+                val line = lines[t.id].orEmpty().firstOrNull { it.chapter == id && it.lead }
+                if (line == null) {
+                    // A topic about words (counting) has no line in the text; its lesson opens with its own.
+                    appendLine("- `$id`: ${t.example?.first} (the lesson's own; no line of the text can show a topic about words)")
+                    continue
+                }
+                val words = text.getValue(id)
+                val n = TopicLines.counted(words, line)
+                val jp = line.words.joinToString("") { words[line.p][it].surface }
+                appendLine("- `$id`: $jp ($n words${if (n > TopicLines.SHORT) ", long" else ""}${if (line.example) ", the lesson's own" else ""}${if (leads[id]?.containsKey(t.id) == true) ", named" else ""})")
+            }
+        }
+    }
+
+    /** Where each topic is first met ([StoryCatalog.introductions]). */
+    val introductions: Map<String, List<String>> by lazy { catalog.introductions(needs) }
 
     /** Every file the tools write, with what goes in it. */
     fun outputs(): Map<File, String> =
