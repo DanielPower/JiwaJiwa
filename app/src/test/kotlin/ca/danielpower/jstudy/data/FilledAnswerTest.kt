@@ -56,7 +56,7 @@ class FilledAnswerTest {
         val before = card(id)
         val (right, undo) = repo.answer(before, correct = true, now = now)
         assertEquals(Reviewer.KNOWN_STABILITY, card(id).stability)
-        assertTrue(daysOut(card(id)) in Fsrs().fuzzRange(29))
+        assertTrue(daysOut(card(id)) in 29L..58L)
         assertTrue(right.unlockedProduction)
 
         repo.undo(undo)
@@ -76,7 +76,7 @@ class FilledAnswerTest {
         val (right, _) = repo.answer(production(7), correct = true, now = now)
         assertEquals(CardState.REVIEW, right.card.state)
         assertEquals(Reviewer.KNOWN_STABILITY, right.card.stability)
-        assertTrue(daysOut(right.card) in Fsrs().fuzzRange(29))
+        assertTrue(daysOut(right.card) in 29L..58L)
         assertEquals(StartSource.STORY, right.card.startSource)
     }
 

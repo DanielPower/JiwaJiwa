@@ -262,7 +262,10 @@ Other features (all shipped):
   without ever being missed counts as known: its stability goes to at
   least 29 days (mastery 69, still known), and its English → Japanese
   card answered Right the first time goes straight to a 29-day review, with no steps
-  (`Reviewer.provesKnown`, #539). A miss in either direction puts the
+  (`Reviewer.provesKnown`, #539). Either comes back on a random day 29
+  to 58 days on, not 26 to 32, so the early ones don't all return while
+  the first reviews still trickle in (`Reviewer.KNOWN_SPREAD`, #545).
+  A miss in either direction puts the
   word on the usual schedule for good; story words never jump.
 - Reader word pane: "I forgot this" on words with a review card (not on
   grammar pages), shown as "✓ Forgot" with Undo once tapped; each gives one
