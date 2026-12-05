@@ -833,6 +833,16 @@ object StoryPath {
         }
     }
 
+    /**
+     * How many of [gaps], a story's locked chapters, one [opensAfter] line can name truthfully: the first
+     * and those after it locked the same way. A lesson never opens a chapter only its words lock, and words
+     * never open one grammar locks, so Yuki's Song 1 (words) isn't promised Yuki's Song 2's lesson (#655).
+     */
+    fun lockRun(gaps: List<StepGap>): Int {
+        val first = gaps.firstOrNull() ?: return 0
+        return gaps.takeWhile { it.grammarLocked == first.grammarLocked }.size
+    }
+
     /** "A", "A and B", "A, B and C". */
     fun andList(items: List<String>): String =
         if (items.size <= 1) items.joinToString() else items.dropLast(1).joinToString(", ") + " and " + items.last()
