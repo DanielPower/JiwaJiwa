@@ -61,40 +61,92 @@ class StoryCheck(private val tools: StoryTools) {
     /** What the solver can't reach. */
     val stuck: List<String>
 
+    /** Each page's sentences as written, to name one the reader splits differently. */
+    private val writtenSentences by lazy { StorySource.sentences(tools.root) }
+
+    // The checks, a function a rule group, run in the order their problems are listed. A new rule goes in
+    // the group it fits, or in a new function called from here.
+    //   chapterProblems     each chapter's page (pageProblems), dictionary misses, named topic, readingPinProblems
+    //   pinProblems         entry and sense pins
+    //   lessonPageProblems  each grammar topic's page (pageProblems), points, lesson layout, notes
+    //   noteProblems        chapters' notes
+    //   spellingProblems    American English
+    //   nameProblems        names.json
+    //   castProblems        voices
+    //   walkProblems        each story read in order: speakers, length, new words and grammar, leads, pace, gaps
+    //   namedLeadProblems   the leads chapters name
+    //   prologueProblems    the kana prologue
+    //   kanaPaceProblems    new kana a chapter
+    //   kanaAheadProblems   kana listed ahead of their text
+    //   pathOrderProblems   the path read in order from each setup
+    //   lessonWordProblems  lessons' words (after walkProblems, whose steps it reads)
+    //   leadPointProblems   what a lesson shows of its lead lines
+    //   solverProblems      every chapter reached from knowing nothing
     init {
-        val sentences by lazy { StorySource.sentences(tools.root) }
-        fun problem(page: String?, text: String) { problems += Problem(page, text) }
+        chapterProblems()
+        pinProblems()
+        lessonPageProblems()
+        noteProblems()
+        spellingProblems()
+        nameProblems()
+        // Anyone in a story's cast. Any other speaker is a description (店員, 男の人), fine anywhere.
+        val cast = catalog.chapters.flatMap { it.second.meets.map { m -> m.name } }.toSet()
+        castProblems(cast)
+        walkProblems(cast)
+        namedLeadProblems()
+        prologueProblems()
+        kanaPaceProblems()
+        kanaAheadProblems()
 
-        fun page(s: PathStory) {
-            val text = tools.text.getValue(s.id)
-            val count = text.sumOf { sentenceRanges(it).size }
-            if (count != s.translations.size) {
-                // Name the sentence the reader splits differently from how it's written.
-                val split = sentences[s.id].orEmpty().map { it to reader.read(it).sumOf { p -> sentenceRanges(p).size } }.firstOrNull { it.second != 1 }
-                problem(s.id, split?.let { (jp, n) -> "「$jp」 reads as $n sentences, with one translation: split it, or rejoin it with its neighbour" }
-                    ?: "$count sentences, ${s.translations.size} translations")
-            }
-            // Grammar the reader can't explain would go untaught and unchecked: a particle or ending
-            // with no grammar point, or a form of a word that no point covers and the dictionary
-            // doesn't have whole (いらっしゃいませ is a word; いいじゃん needs じゃん).
-            val unexplained = text.flatten().filter { it.grammar.isEmpty() && (it.kind == WordKind.GRAMMAR || it.conjugated) }
-            if (unexplained.isNotEmpty()) problem(s.id, "no grammar point explains " + unexplained.joinToString { it.surface } + " (add one to Grammar.kt)")
-            // A counter after a number (三人) is read as a counter, rightly.
-            val doubtful = text.flatMap { p -> p.filterIndexed { i, w -> p.getOrNull(i - 1)?.surface?.all { it in NUMERALS } != true && w.kind == WordKind.WORD } }
-                .filter { it.wordId != null && it.surface.any(Kanjis::isKanji) }
-                .distinctBy { it.wordId }
-                .mapNotNull { w ->
-                    lexicon.likelier(w.lemma, w.wordId!!).takeIf { it.isNotEmpty() }?.let { others ->
-                        "${w.lemma} is read ${w.reading} (${lexicon.describe(w.wordId)}), not " +
-                            others.joinToString(" or ") { "${it.kana} (N${it.jlpt})" }
-                    }
-                }
-            if (doubtful.isNotEmpty()) readings[s.id] = doubtful
+        // Read as the app leads a learner, every chapter opens once the ones before it are read (#238).
+        // The walks above read each story after its own `after`, which covers this while every `after` points back
+        // along the path; this also checks the path's order and each setup, from where its path starts.
+        for ((setup, problems) in pathOrderProblems()) for (p in problems) problem(p.page, "read in path order ($setup): ${p.text}")
+
+        // A lesson opens just before the chapter that teaches it, so its lines are words met by then (#284).
+        problems += lessonWordProblems()
+
+        // A lesson can open before any chapter that uses its topic, led by that chapter's line (#575), so the
+        // part above More explains every point a lead line uses, and promises nothing for later.
+        problems += leadPointProblems()
+
+        stuck = solverProblems()
+    }
+
+    private fun problem(page: String?, text: String) { problems += Problem(page, text) }
+
+    /** A chapter or grammar page's sentences against its English, grammar nothing explains, and words perhaps looked up wrong ([readings]). */
+    private fun pageProblems(s: PathStory) {
+        val text = tools.text.getValue(s.id)
+        val count = text.sumOf { sentenceRanges(it).size }
+        if (count != s.translations.size) {
+            // Name the sentence the reader splits differently from how it's written.
+            val split = writtenSentences[s.id].orEmpty().map { it to reader.read(it).sumOf { p -> sentenceRanges(p).size } }.firstOrNull { it.second != 1 }
+            problem(s.id, split?.let { (jp, n) -> "「$jp」 reads as $n sentences, with one translation: split it, or rejoin it with its neighbour" }
+                ?: "$count sentences, ${s.translations.size} translations")
         }
+        // Grammar the reader can't explain would go untaught and unchecked: a particle or ending
+        // with no grammar point, or a form of a word that no point covers and the dictionary
+        // doesn't have whole (いらっしゃいませ is a word; いいじゃん needs じゃん).
+        val unexplained = text.flatten().filter { it.grammar.isEmpty() && (it.kind == WordKind.GRAMMAR || it.conjugated) }
+        if (unexplained.isNotEmpty()) problem(s.id, "no grammar point explains " + unexplained.joinToString { it.surface } + " (add one to Grammar.kt)")
+        // A counter after a number (三人) is read as a counter, rightly.
+        val doubtful = text.flatMap { p -> p.filterIndexed { i, w -> p.getOrNull(i - 1)?.surface?.all { it in NUMERALS } != true && w.kind == WordKind.WORD } }
+            .filter { it.wordId != null && it.surface.any(Kanjis::isKanji) }
+            .distinctBy { it.wordId }
+            .mapNotNull { w ->
+                lexicon.likelier(w.lemma, w.wordId!!).takeIf { it.isNotEmpty() }?.let { others ->
+                    "${w.lemma} is read ${w.reading} (${lexicon.describe(w.wordId)}), not " +
+                        others.joinToString(" or ") { "${it.kana} (N${it.jlpt})" }
+                }
+            }
+        if (doubtful.isNotEmpty()) readings[s.id] = doubtful
+    }
 
+    private fun chapterProblems() {
         for ((_, c) in catalog.chapters) {
             val s = c.story
-            page(s)
+            pageProblems(s)
             for (w in tools.needs.getValue(s.id).words.filter { it.wordId == null }) problem(s.id, "${w.lemma} isn't in the dictionary")
             if (c.topic != null) {
                 val topic = catalog.topic(c.topic)
@@ -103,16 +155,23 @@ class StoryCheck(private val tools: StoryTools) {
                 else if (topic.points.any { grammarPoint(it)?.inText != false })
                     problem(s.id, "topic: ${c.topic} is brought in by the first chapter that uses it; only a topic no text uses (counting, これ / それ) is named")
             }
-            // A pinned reading must be needed, and must take: the reader agrees once it's pinned.
-            for ((text, reading) in s.readings) {
-                // A dictionary form pins its conjugations too (描く pins 描いた).
-                fun read(pins: Map<String, String>) = reader.read(s.body, pins, s.names).flatten().filter { it.surface == text || (it.kind == WordKind.WORD && it.lemma == text) }
-                val pinned = read(s.readings)
-                if (pinned.isEmpty()) problem(s.id, "readings: no word written $text")
-                else if (pinned.any { (it.surface == text && it.reading != reading) || it.wordId == null }) problem(s.id, "readings: the dictionary has no $text read $reading")
-                else if (read(emptyMap()) == pinned) problem(s.id, "readings: $text is already read $reading")
-            }
+            readingPinProblems(s)
         }
+    }
+
+    private fun readingPinProblems(s: PathStory) {
+        // A pinned reading must be needed, and must take: the reader agrees once it's pinned.
+        for ((text, reading) in s.readings) {
+            // A dictionary form pins its conjugations too (描く pins 描いた).
+            fun read(pins: Map<String, String>) = reader.read(s.body, pins, s.names).flatten().filter { it.surface == text || (it.kind == WordKind.WORD && it.lemma == text) }
+            val pinned = read(s.readings)
+            if (pinned.isEmpty()) problem(s.id, "readings: no word written $text")
+            else if (pinned.any { (it.surface == text && it.reading != reading) || it.wordId == null }) problem(s.id, "readings: the dictionary has no $text read $reading")
+            else if (read(emptyMap()) == pinned) problem(s.id, "readings: $text is already read $reading")
+        }
+    }
+
+    private fun pinProblems() {
         // An entry pin names a word in its chapter and an entry written that way and read as the word is,
         // other than the one the reader already picks, and each spelling is pinned one way.
         for (pin in tools.entryPins) {
@@ -145,9 +204,12 @@ class StoryCheck(private val tools: StoryTools) {
             if (pins.map { it.number }.distinct().size > 1)
                 problem(null, "senses: ${lexicon.describe(id)} is pinned to different senses: " + pins.joinToString { "${it.number} in ${it.page}" })
         }
+    }
+
+    private fun lessonPageProblems() {
         val unmet = StorySource.unmet(tools.root)
         for (t in catalog.grammar) {
-            page(t.page)
+            pageProblems(t.page)
             for (id in t.points.filter { grammarPoint(it) == null }) problem(t.page.id, "no grammar point $id")
             if (tools.introductions[t.id].isNullOrEmpty()) problem(t.page.id, "no chapter uses it")
             lesson(t)?.let { problem(t.page.id, it) }
@@ -156,7 +218,9 @@ class StoryCheck(private val tools: StoryTools) {
                 misread(t, run, unmet[t.page.id]?.cells.orEmpty())?.let { problem(t.page.id, it) }
             }
         }
+    }
 
+    private fun noteProblems() {
         // A chapter's notes show their Japanese with furigana or romaji, so it has to be words the dictionary
         // has, with no reading written after it: the app shows that, and 母 (はは) would read はは as particles.
         for ((_, c) in catalog.chapters) {
@@ -167,10 +231,14 @@ class StoryCheck(private val tools: StoryTools) {
                 problem(c.story.id, "($reading) in its notes is a reading the app shows itself: leave it out")
             }
         }
+    }
 
+    private fun spellingProblems() {
         // The app's English is American, the stories' glosses too (#395).
         for ((page, words) in StorySource.britishSpellings(tools.root)) problem(page, "British spelling in its English: ${words.joinToString()} (the app's English is American)")
+    }
 
+    private fun nameProblems() {
         // Every name in the stories says what it is in the word pane: the cast by their `about`, the rest
         // in names.json. Numbers in digits say nothing more than themselves.
         val named = HashMap<String, String>()
@@ -179,9 +247,9 @@ class StoryCheck(private val tools: StoryTools) {
         }
         for ((name, page) in named) if (catalog.nameGloss(name) == null) problem(page, "$name is a name with no line saying what it is: add it to tools/stories/names.json")
         for (name in catalog.names.keys - named.keys) problem(null, "names.json: no story has the name $name")
+    }
 
-        // Anyone in a story's cast. Any other speaker is a description (店員, 男の人), fine anywhere.
-        val cast = catalog.chapters.flatMap { it.second.meets.map { m -> m.name } }.toSet()
+    private fun castProblems(cast: Set<String>) {
         // Each of the cast has a voice to read their lines in, the same wherever they're met.
         for ((_, c) in catalog.chapters) for (m in c.meets) {
             if (m.voice == null) problem(c.story.id, "${m.name}: give them a \"voice\" (woman, man or child)")
@@ -190,6 +258,10 @@ class StoryCheck(private val tools: StoryTools) {
             if (met.mapNotNull { it.voice }.distinct().size > 1) problem(null, "$name has a different voice where they're met again")
         }
         for (name in catalog.voices.cast.keys - cast) problem(null, "voices.json: $name isn't in any story's cast")
+    }
+
+    /** Fills [steps] too. [cast] is everyone the stories introduce. */
+    private fun walkProblems(cast: Set<String>) {
         // Each story read in order, after the ones it follows, opens one chapter at a time.
         // A side story opens with nothing new at all. The stories it follows are checked on their own turn.
         val starter = catalog.series.firstOrNull { !it.prologue }?.chapters?.take(STARTER).orEmpty().map { it.story.id }.toSet()
@@ -233,19 +305,24 @@ class StoryCheck(private val tools: StoryTools) {
                 for (t in step.topics.filter { it != c.topic }) leadProblem(id, t)?.let { (text, fails) -> if (fails) problem(id, text) else warnings += Problem(id, text) }
             }
         }
+    }
+
+    private fun namedLeadProblems() {
         // A chapter's named lead is one of its lines using that topic.
         for ((id, leads) in tools.leads) for ((topic, line) in leads) {
             val lead = tools.needs[id]?.leads?.get(topic)
             if (lead == null || !Lessons.sameLine(line, sentence(id, lead))) problem(id, "leads: $line isn't a line of it that uses $topic")
         }
+    }
 
+    private fun prologueProblems() {
         // The kana prologue: warm-ups for learners new to kana. Chapter n uses only the kana of the course's
         // first n sets, has no cast or grammar, and nothing follows it, so the path stands without it.
         val prologue = catalog.series.filter { it.prologue }.map { it.id }.toSet()
         for (series in catalog.series) {
             if (series.prologue) {
                 if (series.after.isNotEmpty()) problem(series.id, "a prologue follows no story")
-                for (c in series.chapters) prologueProblems(c).forEach { problem(c.story.id, it) }
+                for (c in series.chapters) prologueChapterProblems(c).forEach { problem(c.story.id, it) }
             } else {
                 val follows = series.after.filter { id -> id in prologue || catalog.series.any { s -> s.prologue && s.chapters.any { it.story.id == id } } }
                 if (follows.isNotEmpty()) problem(series.id, "follows the kana prologue (${follows.joinToString()}); the stories must stand without it")
@@ -256,7 +333,9 @@ class StoryCheck(private val tools: StoryTools) {
         catalog.series.filter { it.prologue }.forEach { s ->
             if (s.chapters.size != StoryKana.PROLOGUE_SETS) problem(s.id, "${s.chapters.size} warm-ups, but the stories start from StoryKana.PROLOGUE_SETS = ${StoryKana.PROLOGUE_SETS} sets")
         }
+    }
 
+    private fun kanaPaceProblems() {
         // Kana come in a few at a time, from what the kana prologue teaches: at most StoryKana.MAX_NEW a chapter,
         // listed for its preview a chapter or two ahead of the text, or else where the text first uses them.
         for (series in catalog.series) {
@@ -274,7 +353,9 @@ class StoryCheck(private val tools: StoryTools) {
                 }
             }
         }
+    }
 
+    private fun kanaAheadProblems() {
         // A kana listed ahead of its text is in the word coming up a chapter or two later, not days later (#287).
         val read = pathOrder()
         for ((i, sc) in read.withIndex()) {
@@ -286,25 +367,17 @@ class StoryCheck(private val tools: StoryTools) {
                     problem(c.story.id, "kana: $k is listed ${use - i} chapters before ${read[use].second.story.id} first uses it, ${StoryKana.MAX_AHEAD} at most: list it later")
             }
         }
+    }
 
-        // Read as the app leads a learner, every chapter opens once the ones before it are read (#238).
-        // The walks above read each story after its own `after`, which covers this while every `after` points back
-        // along the path; this also checks the path's order and each setup, from where its path starts.
-        for ((setup, problems) in pathOrderProblems()) for (p in problems) problem(p.page, "read in path order ($setup): ${p.text}")
-
-        // A lesson opens just before the chapter that teaches it, so its lines are words met by then (#284).
-        problems += lessonWordProblems()
-
-        // A lesson can open before any chapter that uses its topic, led by that chapter's line (#575), so the
-        // part above More explains every point a lead line uses, and promises nothing for later.
-        problems += leadPointProblems()
-
+    /** The chapters the solver can't reach ([stuck]). */
+    private fun solverProblems(): List<String> {
         // Every chapter is reached from knowing nothing, without the prologue, which only Neither learners see.
         val path = tools.pathChapters
         val all = path.map { tools.needs.getValue(it.second.story.id) }
         val order = StoryPath.solve(all, catalog, tools.commonKeys).toSet()
-        stuck = all.indices.filter { it !in order }.map { path[it].second.story.id }
+        val stuck = all.indices.filter { it !in order }.map { path[it].second.story.id }
         if (stuck.isNotEmpty()) problem(null, "the solver can't reach ${stuck.joinToString()}")
+        return stuck
     }
 
     /**
@@ -604,7 +677,7 @@ class StoryCheck(private val tools: StoryTools) {
      * grammar of any kind, or a kana the course hasn't taught by its set
      * (chapter n has the first n sets).
      */
-    private fun prologueProblems(c: Chapter): List<String> = buildList {
+    private fun prologueChapterProblems(c: Chapter): List<String> = buildList {
         if (c.meets.isNotEmpty()) add("a prologue chapter has no cast")
         if (c.topic != null) add("a prologue chapter teaches no grammar topic")
         val grammar = tools.needs.getValue(c.story.id).grammar
