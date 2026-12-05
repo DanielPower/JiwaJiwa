@@ -4,7 +4,7 @@ Written by `./gradlew -PcoreOnly=true :core:stories` from the chapter files here
 
 Alex has a year in Japan on a working holiday visa. First, he has to get there.
 
-- Id `arrival`, 14 chapters.
+- Id `arrival`, 15 chapters.
 
 ## Cast
 
@@ -129,6 +129,12 @@ Yuki suggests the big-bowl ramen shop past the station.
 - Teaches ～たい (`tai`).
 - New: ラーメン (N5), 食べる (たべる, N5), 向こう (むこう, N5).
 - New kana: ラ ー メ べ.
+
+### 15. Midnight konbini (`midnight-konbini/midnight-konbini`)
+
+Jet-lagged and hungry, Alex finds a konbini at midnight.
+
+- 20 words; 0 new of 3 allowed.
 
 ## Known at the end
 
