@@ -399,7 +399,7 @@ private fun FoldRow(label: String, open: Boolean, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         // The label gives way, so large text that wraps it doesn't push the arrow off.
-        SectionLabel(label, Modifier.weight(1f, fill = false))
+        SectionLabel(label.replace(" · ", "\u00a0·\u00a0"), Modifier.weight(1f, fill = false))
         Icon(
             if (open) WashiIcons.Up else WashiIcons.Down,
             contentDescription = if (open) "Hide" else "Show",
@@ -526,7 +526,7 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, onClick: () -> Un
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(entry.series.title, style = MaterialTheme.typography.titleLarge, color = muted)
-            Text(lockReason(first), style = MaterialTheme.typography.labelMedium, color = muted)
+            Text(wholeWords(lockReason(first)), style = MaterialTheme.typography.labelMedium, color = muted)
         }
         Icon(WashiIcons.Lock, contentDescription = "Locked", modifier = Modifier.size(18.dp), tint = muted)
     }
@@ -1371,7 +1371,9 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                     // and romaji over it takes a smaller size, so the two lines always fit.
                     BoxWithConstraints {
                         val romaji = romajiPieces(lesson.title, reading.unreadKana)?.any { it.ruby != null } == true
-                        val fits = with(LocalDensity.current) { maxWidth.toSp() } * 0.95f / titleEms(lesson.title)
+                        // Turned into sp a character at a time: large font sizes don't scale evenly,
+                        // so a share of the width in sp would come out too big.
+                        val fits = with(LocalDensity.current) { (maxWidth * 0.95f / titleEms(lesson.title)).toSp() }
                         val size = minOf(style.fontSize.value, fits.value, if (romaji) TITLE_ROMAJI_SIZE else Float.MAX_VALUE).sp
                         WrittenJapanese(lesson.title, reading.unreadKana, size, Gothic, weight = style.fontWeight)
                     }
