@@ -24,7 +24,7 @@ Everyone met by the end, in the chapter that introduces them.
 
 Alex meets Kenta, the sleepy housemate, one morning.
 
-- 12 words; 3 new of 3 allowed.
+- 13 words; 3 new of 3 allowed.
 - New: 朝 (あさ, N5), おはよう (N5), 眠い (ねむい, N5).
 - New kana: ケ タ.
 
@@ -32,7 +32,7 @@ Alex meets Kenta, the sleepy housemate, one morning.
 
 Kenta gamed until morning; he and Alex plan a game night.
 
-- 15 words; 3 new of 3 allowed.
+- 18 words; 3 new of 3 allowed.
 - Teaches から / まで (`kara-made`).
 - New: ゲーム (N3), 好き (すき, N5), 今夜 (こんや, N4).
 - New kana: ゲ ム.
@@ -65,7 +65,7 @@ Yuki teaches Alex trash day; Kenta's trash is all coffee.
 
 Alex's interview with the big manager: he starts today.
 
-- 27 words; 3 new of 3 allowed.
+- 26 words; 3 new of 3 allowed.
 - New: はい (N5), おいしい (N5), お願いする (おねがい, N5).
 
 ### 7. First shift (`share-house/first-shift`)
@@ -81,7 +81,7 @@ Alex's first shift: a rush of customers and ramen.
 
 Game night in Kenta's messy room lasts until morning.
 
-- 24 words; 3 new of 3 allowed.
+- 25 words; 3 new of 3 allowed.
 - New: 負ける (まける, N4), もう (N5), 一回 (いっかい, not JLPT).
 
 ### 9. Kenta's side (`kentas-side/kentas-side`)
@@ -94,7 +94,7 @@ Kenta's view of his life and his first game night with Alex.
 
 On his day off, Alex finds a manga shop where Miho works.
 
-- 22 words; 3 new of 3 allowed.
+- 21 words; 3 new of 3 allowed.
 - Teaches に (`ni`).
 - New: 休み (やすみ, N5), マンガ (N5), 店 (みせ, N5).
 - New kana: マ ガ ホ.
@@ -119,7 +119,7 @@ Yuki's bass is too loud while Alex reads; she apologizes.
 
 Rain hits Alex's laundry and he rushes out, too loud for Kenta.
 
-- 22 words; 3 new of 3 allowed.
+- 23 words; 3 new of 3 allowed.
 - Teaches ～てる / ～ている (`te-iru`).
 - New: 洗濯 (せんたく, N5), 雨 (あめ, N5), 降る (ふる, N5).
 
@@ -142,7 +142,7 @@ Spring: the housemates see the cherry blossoms in the park.
 
 Hanami with Miho under the cherry blossoms, and photos; Kenta stays in his room gaming.
 
-- 29 words; 3 new of 3 allowed.
+- 30 words; 3 new of 3 allowed.
 - Teaches で (`de`).
 - New: 写真 (しゃしん, N5), 撮る (とる, N5), 友達 (ともだち, N5).
 
@@ -164,14 +164,14 @@ Alex's mom calls from Canada; he tells her about friends and work.
 
 Summer heat drives everyone into the konbini for water and beer.
 
-- 30 words; 3 new of 3 allowed.
+- 31 words; 3 new of 3 allowed.
 - New: 夏 (なつ, N5), 暑い (あつい, N5), 水 (みず, N5).
 
 ### 20. The festival (`share-house/the-festival`)
 
 A festival in the park: ramen, crowds, and talk of fireworks.
 
-- 30 words; 3 new of 3 allowed.
+- 32 words; 3 new of 3 allowed.
 - New: 祭り (まつり, N5), 花火 (はなび, N2), 見る (みる, N5).
 
 ### 21. The stalls (`share-house/the-stalls`)
@@ -186,7 +186,7 @@ At the festival stalls, Kenta spots the beer and Alex can't pick just one thing 
 
 Fireworks at night, and a photo of everyone together.
 
-- 30 words; 3 new of 3 allowed.
+- 31 words; 3 new of 3 allowed.
 - New: 夜 (よる, N5), 空 (そら, N5), 一緒 (いっしょ, N5).
 
 ### 23. The fireworks photo (`fireworks-photo/fireworks-photo`)
@@ -199,7 +199,7 @@ Alex's mom calls about the fireworks photo, and Canada feels far away.
 
 Kenta interviews at a game company and does his best.
 
-- 31 words; 3 new of 3 allowed.
+- 35 words; 3 new of 3 allowed.
 - New: 会社 (かいしゃ, N5), 仕事 (しごと, N5), 頑張る (がんばる, N4).
 
 ### 25. Autumn (`share-house/autumn`)
@@ -214,14 +214,14 @@ Autumn: Kenta gets the job; Alex tells his mom he's going home.
 
 Yuki writes a new song for Alex because he's leaving.
 
-- 23 words; 3 new of 3 allowed.
+- 24 words; 3 new of 3 allowed.
 - New: 新しい (あたらしい, N5), 曲 (きょく, N1), 歌う (うたう, N5).
 
 ### 27. Snow (`share-house/snow`)
 
 Snow in Tokyo; Alex will be in Canada next year.
 
-- 27 words; 3 new of 3 allowed.
+- 28 words; 3 new of 3 allowed.
 - New: 冬 (ふゆ, N5), 雪 (ゆき, N5), 来年 (らいねん, N5).
 
 ### 28. The last shift (`share-house/the-last-shift`)

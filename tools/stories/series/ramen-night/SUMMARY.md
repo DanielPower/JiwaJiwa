@@ -30,7 +30,7 @@ At the ramen shop, Alex and Yuki buy tickets from the machine.
 
 Alex and Yuki hand over their meal tickets and wait for their ramen.
 
-- 18 words; 2 new of 3 allowed.
+- 19 words; 2 new of 3 allowed.
 - New: 出す (だす, N5), まだ (N5).
 
 ### 3. Which one? (`ramen-night/which-one`)
@@ -62,7 +62,7 @@ The manager offers Alex a part-time job, and he jumps at it.
 
 Still hungry, Alex orders seconds, and the manager mentions the job.
 
-- 24 words; 0 new of 3 allowed.
+- 25 words; 0 new of 3 allowed.
 
 ## Known at the end
 

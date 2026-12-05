@@ -121,7 +121,13 @@ First Job are main path, since the stories after them need them.
    chapters after its lesson where it reads naturally. There's no number
    of uses to reach; a reader who forgets one reopens its lesson from the
    word pane. A point the next chapters barely use can go in its lesson's
-   `more`.
+   `more`. To see where points go quiet, `:core:stories` writes
+   `core/build/reports/grammar-gaps.md`: on each story's walk, each
+   topic's longest run of chapters with no use, and its uses in the 2
+   chapters after the one that brings it in. A run over 8 chapters is a
+   warning, never a failure. When a story's warnings name a point, bring
+   it back in a line or two where a native speaker would use it anyway,
+   about 3 or 4 chapters apart; stop where it would feel forced.
 5. A new topic whose first point is N4 or harder is gated: it opens for a
    learner only once they've started 400 of the 522 N5 words among
    Jiten's 3,000 most common (`StoryPath.GATE`, the app's `common.json`).

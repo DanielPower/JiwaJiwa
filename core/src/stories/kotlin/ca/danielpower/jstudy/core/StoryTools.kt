@@ -50,11 +50,15 @@ fun main(args: Array<String>) {
         val leads = File(args[0], "core/build/reports/lead-lines.md")
         leads.parentFile.mkdirs()
         leads.writeText(tools.leadReport())
+        // Where each topic goes quiet, so a story can bring it back on purpose.
+        val gaps = File(args[0], "core/build/reports/grammar-gaps.md")
+        gaps.writeText(check.gapMarkdown())
         when {
             chapter != null -> print(check.chapter(StoryCheck.pageId(chapter)))
             else -> {
                 if (check.warnings.isNotEmpty()) println("Warnings:\n" + check.warnings.distinct().joinToString("\n"))
                 println("Each lesson's lead line, to look over: ${leads.relativeTo(File(args[0]))}")
+                println("Where each topic goes quiet: ${gaps.relativeTo(File(args[0]))}")
                 if (check.problems.isEmpty()) println("No problems.")
                 else println("Problems:\n" + check.problems.distinct().joinToString("\n"))
             }
