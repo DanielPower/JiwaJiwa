@@ -1,6 +1,10 @@
 package ca.danielpower.jstudy.data
 
+import ca.danielpower.jstudy.core.Direction
+import ca.danielpower.jstudy.core.Fsrs
 import ca.danielpower.jstudy.core.GrammarFirst
+import ca.danielpower.jstudy.core.Reviewer
+import ca.danielpower.jstudy.core.WordProgress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -96,6 +100,34 @@ class StoryPathLocksTest {
         repo.finishChapter(fixture.saved("alpha/one"), now, emptySet(), emptySet())
         assertEquals(3 to RepositoryFixture.COMMON.size, repo.lockInfo("beta/two")!!.commonOf)
         assertFalse(fixture.entry("beta/two").ready)
+    }
+
+    @Test
+    fun `once enough common words are started the gate opens and the chapter waits only on its other topic`() {
+        repo.finishChapter(fixture.saved("alpha/one"), now, emptySet(), emptySet())
+        val reviewer = Reviewer(Fsrs(), repo.clock())
+        store.transaction { db ->
+            for (id in RepositoryFixture.COMMON.drop(3)) {
+                val card = store.card(store.insertNewCard(db, id, Direction.RECOGNITION, 0))!!
+                val known = reviewer.markKnownFor(card, WordProgress(id), 15, 1, now)
+                store.updateCard(db, known.card)
+                store.saveProgress(db, known.progress)
+            }
+        }
+
+        val two = fixture.entry("beta/two")
+        assertTrue(two.gap.gated.isEmpty())
+        assertFalse(two.ready)
+        // Now まで locks it, and Beta 1 brings that in.
+        val lock = repo.lockInfo("beta/two")!!
+        assertNull(lock.commonOf)
+        assertEquals(listOf("made"), lock.grammar.map { it.topic.id })
+        assertEquals("beta/one", lock.grammar.single().open?.chapter?.story?.id)
+
+        repo.learnGrammar(fixture.topic("made"), now, before = fixture.saved("beta/one").id)
+        val opened = fixture.entry("beta/two")
+        assertTrue(opened.ready)
+        assertEquals("shika", opened.gap.lesson)
     }
 
     @Test

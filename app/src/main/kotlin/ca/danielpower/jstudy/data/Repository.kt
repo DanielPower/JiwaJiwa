@@ -656,7 +656,8 @@ class Repository internal constructor(
 
     /** Whether an update's new dictionary is still unpacking; [dictionary] waits for it, Home doesn't. */
     fun dictionaryUpdating(): Boolean = dictionaries.updating()
-    private val store = ProgressStore(context)
+    /** Your progress; internal so tests can check what was saved. */
+    internal val store = ProgressStore(context)
     private val wordGraph = WordGraph(store, File(appContext.noBackupFilesDir, "word_graph"))
 
     // ------------------------------------------------------------ settings

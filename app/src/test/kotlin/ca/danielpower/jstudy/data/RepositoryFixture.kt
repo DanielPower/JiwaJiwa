@@ -40,7 +40,7 @@ class RepositoryFixture {
     val repo = Repository(context, ::asset)
 
     /** The repository's progress database, for checking what was saved. */
-    val store = Repository::class.java.getDeclaredField("store").apply { isAccessible = true }.get(repo) as ProgressStore
+    val store = repo.store
 
     /** The saved chapter or grammar page [pathId], as the path saved it. */
     fun saved(pathId: String): SavedStory = store.pathStories()[pathId] ?: run {
@@ -185,7 +185,10 @@ class RepositoryFixture {
         /** Grammar topics, each of one point with the same id: まで (N5), だけ (N5) and しか (N4, gated). */
         val TOPICS = listOf("made" to "まで", "dake" to "だけ", "shika" to "しか")
 
-        /** The "most common N5 words" for the gate on N4 grammar: far fewer than [StoryPath.GATE]. */
-        val COMMON = listOf(101L, 102L, 103L)
+        /**
+         * The "most common N5 words" for the gate on N4 grammar, [StoryPath.GATE] of them: Alpha 1's three, and
+         * others no chapter has (nor the dictionary, which the count doesn't need) for a test to start.
+         */
+        val COMMON = listOf(101L, 102L, 103L) + (1L..StoryPath.GATE - 3L).map { 10_000 + it }
     }
 }

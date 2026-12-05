@@ -149,6 +149,7 @@ class BackupRestoreTest {
 
     @Test
     fun `a backup cut short is refused and progress stays`() {
+        // Probably refused with the same raw SQLite error as #668; once that's fixed, expect a BackupException here too.
         study()
         val rows = fixture.dump()
         val bytes = backup()
