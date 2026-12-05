@@ -1987,7 +1987,7 @@ private fun HorizontalStory(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LessonPage(
+internal fun LessonPage(
     state: Screen.StoryReader,
     topic: GrammarTopic,
     size: Float,
@@ -2018,7 +2018,8 @@ private fun LessonPage(
                 StoryWord(
                     word = word,
                     next = words.getOrNull(i + 1),
-                    heard = WordSpeech.label(words, i),
+                    // Said with the paragraph, line or cell it's part of ([readAsOne]), never as a stop of its own.
+                    heard = null,
                     reading = reading,
                     selected = selected == (p to i),
                     lit = (p to i) in lit,
@@ -2037,10 +2038,21 @@ private fun LessonPage(
         }
     }
 
+    // A screen reader's look-up opens the word, and unlike a second tap never closes it again.
+    val lookUp = { key: Pair<Int, Int> -> if (selected != key) onTap(key) }
+
     // English with its Japanese read as words: run n is extra n.
     @Composable
     fun Rich(pieces: List<LessonPiece>, style: TextStyle, color: Color = Color.Unspecified) {
-        KinsokuFlow(Modifier.fillMaxWidth()) {
+        val runs = pieces.filterIsInstance<LessonPiece.Japanese>()
+        val said = buildAnnotatedString {
+            for (piece in pieces) {
+                val run = (piece as? LessonPiece.Japanese)?.let { reading.extra.getOrNull(it.run) }
+                append(if (run.isNullOrEmpty()) spokenText((piece as? LessonPiece.English)?.text ?: (piece as LessonPiece.Japanese).text) else spokenWords(run))
+            }
+        }
+        val words = runs.flatMap { lookUps(reading.paragraphs.size + it.run, reading.extra.getOrNull(it.run).orEmpty()) }
+        KinsokuFlow(Modifier.fillMaxWidth().readAsOne(said, words, lookUp)) {
             for (piece in pieces) {
                 val run = (piece as? LessonPiece.Japanese)?.let { reading.extra.getOrNull(it.run) }
                 if (run != null && run.isNotEmpty()) {
@@ -2101,9 +2113,11 @@ private fun LessonPage(
                     is LessonBlock.Note -> Rich(block.pieces, body)
                     is LessonBlock.Line -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         val speaker = reading.speakers.getOrNull(block.p)
+                        val line = reading.paragraphs.getOrNull(block.p).orEmpty()
                         KinsokuFlow(
                             Modifier
                                 .fillMaxWidth()
+                                .readAsOne(spokenLine(speaker, line), lookUps(block.p, line), lookUp)
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
                                 .padding(horizontal = 16.dp, vertical = 10.dp),
                             quoteSize = if (speaker != null) size.sp else TextUnit.Unspecified,
@@ -2112,7 +2126,7 @@ private fun LessonPage(
                             speaker?.let {
                                 Text(it, fontFamily = family, fontSize = (size * NAME_RATIO).sp, color = speakerColor(), modifier = Modifier.padding(end = (size * NAME_GAP).dp))
                             }
-                            Words(block.p, reading.paragraphs.getOrNull(block.p).orEmpty(), size)
+                            Words(block.p, line, size)
                         }
                         // A lesson's lines are a sentence each, in the order of their English.
                         reading.story.translations.getOrNull(block.p)?.let {
@@ -2124,15 +2138,17 @@ private fun LessonPage(
                         val run = reading.extra.getOrNull(cell.run)
                         val p = reading.paragraphs.size + cell.run
                         // A table shows forms, not words to learn, so it's in plain ink: red would mark some cells and not others.
-                        when {
-                            run.isNullOrEmpty() -> WrittenJapanese(cell.text, reading.unreadKana, it.size.sp, family, rubySize = it.rubySize)
-                            joinsReading(run) -> JoinedWords(
-                                run, reading, it.size.sp, it.rubySize, family,
-                                marked = { i -> selected == (p to i) || (p to i) in lit },
-                                onTap = { i -> onTap(p to i) },
-                                onHold = { i -> onHold(p to i) },
-                            )
-                            else -> KinsokuFlow { Words(p, run, it.size, plain = true, ruby = it.rubySize, afters = it.afters) }
+                        Box(Modifier.readAsOne(if (run.isNullOrEmpty()) spokenText(cell.text) else spokenWords(run), lookUps(p, run.orEmpty()), lookUp)) {
+                            when {
+                                run.isNullOrEmpty() -> WrittenJapanese(cell.text, reading.unreadKana, it.size.sp, family, rubySize = it.rubySize)
+                                joinsReading(run) -> JoinedWords(
+                                    run, reading, it.size.sp, it.rubySize, family,
+                                    marked = { i -> selected == (p to i) || (p to i) in lit },
+                                    onTap = { i -> onTap(p to i) },
+                                    onHold = { i -> onHold(p to i) },
+                                )
+                                else -> KinsokuFlow { Words(p, run, it.size, plain = true, ruby = it.rubySize, afters = it.afters) }
+                            }
                         }
                     }
                 }
@@ -2152,11 +2168,15 @@ private fun LessonPage(
                         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.Top) {
                             Column(Modifier.weight(1f)) {
                                 val lineSize = STORY_LINE_SIZE
-                                KinsokuFlow(quoteSize = if (line.speaker != null) lineSize.sp else TextUnit.Unspecified) {
+                                val place = reading.storyLineAt(n)
+                                KinsokuFlow(
+                                    Modifier.readAsOne(spokenLine(line.speaker, line.words), lookUps(place, line.words), lookUp, onSentence = { onHold(place to 0) }),
+                                    quoteSize = if (line.speaker != null) lineSize.sp else TextUnit.Unspecified,
+                                ) {
                                     line.speaker?.let {
                                         Text(it, fontFamily = family, fontSize = (lineSize * NAME_RATIO).sp, color = nameColor, modifier = Modifier.padding(end = (lineSize * NAME_GAP).dp))
                                     }
-                                    Words(reading.storyLineAt(n), line.words, lineSize)
+                                    Words(place, line.words, lineSize)
                                 }
                                 Text(line.chapter, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }

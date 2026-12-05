@@ -1,0 +1,63 @@
+package ca.danielpower.jstudy.ui
+
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import ca.danielpower.jstudy.core.Lessons
+import ca.danielpower.jstudy.core.ReadingWord
+
+// A grammar lesson lays each word out on its own, so lines can break around
+// furigana. A screen reader would stop on every one, so each paragraph, line
+// and table cell is read as one, with its words to look up as actions (#676).
+
+/** A word a screen reader can look up from the stop it's part of: word [key] (paragraph, index), written [surface] and read [said]. */
+internal data class LookUp(val surface: String, val said: String, val key: Pair<Int, Int>)
+
+/** The words of place [p] that a tap would open. */
+internal fun lookUps(p: Int, words: List<ReadingWord>): List<LookUp> =
+    words.mapIndexedNotNull { i, word -> if (word.tappable()) LookUp(word.surface, WordSpeech.said(word), p to i) else null }
+
+/**
+ * Japanese read as words, said by the readings the lesson pins ([WordSpeech.said]),
+ * so a voice can't read 方 or 間 as some other word, and marked as Japanese.
+ */
+internal fun spokenWords(words: List<ReadingWord>): AnnotatedString = japanese(words.joinToString("") { WordSpeech.said(it) })
+
+/** A lesson's written text, its Japanese (a lone る, ～た) marked as Japanese. */
+internal fun spokenText(written: String): AnnotatedString = buildAnnotatedString {
+    for ((isJapanese, part) in Lessons.split(written)) append(if (isJapanese) japanese(part) else AnnotatedString(part))
+}
+
+/** A line of Japanese as it's said, after its speaker's name. */
+internal fun spokenLine(speaker: String?, words: List<ReadingWord>): AnnotatedString = buildAnnotatedString {
+    speaker?.let {
+        append(spokenText(it))
+        append(": ")
+    }
+    append(spokenWords(words))
+}
+
+private fun japanese(text: String) = AnnotatedString(text, SpanStyle(localeList = WordSpeech.JAPANESE))
+
+/**
+ * Reads everything under this as the one sentence [said], with an action to
+ * look up each of [words], once for a word written there twice. [onSentence]
+ * is what holding a word does, where the English isn't already on the page.
+ */
+internal fun Modifier.readAsOne(
+    said: AnnotatedString,
+    words: List<LookUp>,
+    onLookUp: (Pair<Int, Int>) -> Unit,
+    onSentence: (() -> Unit)? = null,
+): Modifier = clearAndSetSemantics {
+    text = said
+    val actions = words.distinctBy { it.surface }.map { word ->
+        CustomAccessibilityAction("${WordSpeech.LOOK_UP} ${word.said}") { onLookUp(word.key); true }
+    } + listOfNotNull(onSentence?.let { show -> CustomAccessibilityAction(WordSpeech.SHOW_ENGLISH) { show(); true } })
+    if (actions.isNotEmpty()) customActions = actions
+}

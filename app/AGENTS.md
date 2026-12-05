@@ -105,6 +105,14 @@ Mastery is coloured by stage everywhere (`masteryColor`), the review
 card's bar too, with no extra labels or legend. Right and Wrong never
 rest on colour alone: they carry ○ and ×, or their names.
 
+## Screen readers
+
+A grammar lesson lays words out one `Text` each, so each paragraph, example
+line and forms cell is one stop (`ui/LessonSpeech.kt`, #676): its text, with
+a "Look up …" action a word, its Japanese said by the pinned readings
+(`WordSpeech.said`). New text drawn word by word there needs
+`readAsOne` too.
+
 ## UI text
 
 UI text is plain English strings. Design marks such as the 済/読了
