@@ -1,0 +1,370 @@
+{
+  "title": "Dressed up",
+  "plot": "Saturday, the day of the party. Wataru puts on his suit and a black tie, and Chie makes him take it off: black is for funerals. He wears Dad's old red one instead. Their uncle arrives first, at noon, loud as ever; their aunt at two, with sweets; and by three the house is full.",
+  "senses": {
+    "締める": 2
+  },
+  "meets": [
+    {
+      "name": "叔父さん",
+      "about": "Wataru and Chie's uncle, their dad's younger brother; about 50, from Osaka, loud and full of jokes",
+      "voice": "man",
+      "pitch": 0.95
+    },
+    {
+      "name": "伯母さん",
+      "about": "Wataru and Chie's aunt, their dad's older sister; about 58, from Tokyo, quiet and proper",
+      "voice": "woman",
+      "pitch": 1.0
+    }
+  ],
+  "paragraphs": [
+    [
+      [
+        "土曜日の朝。",
+        "Saturday morning."
+      ],
+      [
+        "今日は、おばあちゃんのパーティーだ。",
+        "Today was Grandma's party."
+      ]
+    ],
+    [
+      [
+        "僕は、スーツを着た。",
+        "I put on my suit."
+      ],
+      [
+        "会社で、いつも着ているスーツだ。",
+        "The one I always wear to work."
+      ],
+      [
+        "それから、ネクタイを締めた。",
+        "Then I put on a tie."
+      ],
+      [
+        "黒いネクタイだ。",
+        "A black one."
+      ]
+    ],
+    [
+      [
+        "おばあちゃん|「まあ、背広。ワタルも、大人ね。」",
+        "\"My, a suit. You're a grown-up now, Wataru.\""
+      ]
+    ],
+    [
+      [
+        "ワタル|「会社のスーツだよ。毎日着てる。」",
+        "\"It's my work suit. I wear it every day.\""
+      ]
+    ],
+    [
+      [
+        "その時、チエが部屋に来た。",
+        "Just then, Chie came into the room."
+      ]
+    ],
+    [
+      [
+        "チエ|「ワタル！そのネクタイ、だめ！」",
+        "\"Wataru! Not that tie!\""
+      ]
+    ],
+    [
+      [
+        "ワタル|「どうして？もう締めてしまったよ。」",
+        "\"Why? I've already got it on.\""
+      ]
+    ],
+    [
+      [
+        "チエ|「黒は、だめ。今日は、おばあちゃんの八十だよ。」",
+        "\"Not black. Today's Grandma's eightieth.\""
+      ]
+    ],
+    [
+      [
+        "ワタル|「あ、そうか。忘れてた。」",
+        "\"Oh, right. I forgot.\""
+      ]
+    ],
+    {
+      "note": "In Japan, a black tie with a dark suit is what men wear to funerals, so it's avoided at a happy occasion like a birthday party. At a wedding, men wear a white tie instead."
+    },
+    [
+      [
+        "チエ|「今日は、明るい色にしてほしいの。」",
+        "\"I want you in a bright color today.\""
+      ]
+    ],
+    [
+      [
+        "ワタル|「ネクタイ、これしかないよ。」",
+        "\"This is the only tie I have.\""
+      ]
+    ],
+    [
+      [
+        "チエは、お父さんの古いネクタイを出した。",
+        "Chie brought out one of Dad's old ties."
+      ],
+      [
+        "赤いネクタイだ。",
+        "A red one."
+      ]
+    ],
+    [
+      [
+        "僕は、黒いネクタイを取って、赤いのを締めた。",
+        "I took off the black tie and put on the red one."
+      ],
+      [
+        "少し短いけど、悪くない。",
+        "A little short, but not bad."
+      ]
+    ],
+    [
+      [
+        "チエのスカートは、黄色い。",
+        "Chie's skirt was yellow."
+      ]
+    ],
+    [
+      [
+        "ワタル|「チエも、黄色いの？」",
+        "\"You're in yellow too?\""
+      ]
+    ],
+    [
+      [
+        "チエ|「そう。セーターと同じ色。」",
+        "\"Yep. Same color as the sweater.\""
+      ]
+    ],
+    [
+      [
+        "ワタル|「チエのスカート、初めて見た。」",
+        "\"First time I've seen you in a skirt.\""
+      ]
+    ],
+    [
+      [
+        "チエ|「今日だけね。」",
+        "\"Just for today.\""
+      ]
+    ],
+    [
+      [
+        "おばあちゃんは、いつもの茶色の服だった。",
+        "Grandma was in her usual brown."
+      ],
+      [
+        "セーターは、まだ、チエの部屋にある。",
+        "The sweater was still in Chie's room."
+      ]
+    ],
+    [
+      [
+        "昼、外から、大きい声が聞こえた。",
+        "At noon, we heard a loud voice from outside."
+      ]
+    ],
+    [
+      [
+        "叔父さん|「来たよ！一番だろう！」",
+        "\"I'm here! First, right?\""
+      ]
+    ],
+    [
+      [
+        "叔父さんだ。",
+        "Our uncle."
+      ],
+      [
+        "大阪から、新幹線で来た。",
+        "He'd come from Osaka on the bullet train."
+      ]
+    ],
+    [
+      [
+        "叔父さん|「お母さん、おめでとう！ワタル、背広か！チエ、スカートか！」",
+        "\"Congratulations, Mom! Wataru, a suit! Chie, a skirt!\""
+      ]
+    ],
+    [
+      [
+        "おばあちゃん|「本当に、いつも一番で、いつもうるさいね。」",
+        "\"Always first, and always noisy.\""
+      ]
+    ],
+    [
+      [
+        "叔父さん|「金沢の駅、東の出口が、新しくなったな！」",
+        "\"Kanazawa Station's east exit is all new!\""
+      ]
+    ],
+    [
+      [
+        "叔父さんは、テーブルを見た。",
+        "Our uncle looked at the table."
+      ]
+    ],
+    [
+      [
+        "叔父さん|「ナイフとフォーク！コップもカップも！今日は、ホテルみたいだな！」",
+        "\"Knives and forks! Glasses and cups! It's like a hotel in here today!\""
+      ]
+    ],
+    [
+      [
+        "二時に、伯母さんが来た。",
+        "Our aunt came at two."
+      ],
+      [
+        "伯母さんは、とてもきれいな服を着ていた。",
+        "She was very nicely dressed."
+      ]
+    ],
+    [
+      [
+        "伯母さん|「ワタル、葉書、ありがとう。字が、少し上手になったね。」",
+        "\"Thank you for the postcard, Wataru. Your handwriting's improved a little.\""
+      ]
+    ],
+    [
+      [
+        "伯母さん|「駅のデパートで、お菓子を買ったの。あのエレベーター、まだ古いのね。」",
+        "\"I bought sweets at the department store by the station. That elevator's still the old one.\""
+      ]
+    ],
+    [
+      [
+        "伯母さんは、僕のネクタイを見た。",
+        "Our aunt looked at my tie."
+      ]
+    ],
+    [
+      [
+        "伯母さん|「赤いネクタイ。いいね。」",
+        "\"A red tie. Very nice.\""
+      ],
+      [
+        "伯母さん|「黒いネクタイだったら、私、怒ったよ。」",
+        "\"If it had been a black one, I'd have been mad.\""
+      ]
+    ],
+    [
+      [
+        "チエが、僕を見て、少し笑った。",
+        "Chie looked at me and smiled a little."
+      ]
+    ],
+    [
+      [
+        "伯母さん|「お母さん、元気そうね。歯も、まだ丈夫？」",
+        "\"You look well, Mom. Your teeth still strong?\""
+      ]
+    ],
+    [
+      [
+        "おばあちゃん|「全部あるよ。ほら。」",
+        "\"Every one. Look.\""
+      ]
+    ],
+    [
+      [
+        "三時には、みんなが来た。",
+        "By three, everyone had come."
+      ],
+      [
+        "隣の家の人、ピアノの昔の生徒、八百屋の人も。",
+        "The people next door, Grandma's old piano students, even the greengrocer."
+      ]
+    ],
+    [
+      [
+        "家の中は、とてもにぎやかになった。",
+        "The house got very lively."
+      ],
+      [
+        "東京の部屋は、いつも静かだ。",
+        "My place in Tokyo is always quiet."
+      ],
+      [
+        "こんな、にぎやかな日は、久しぶりだった。",
+        "It had been a long time since I'd had a day this lively."
+      ]
+    ],
+    [
+      [
+        "叔父さん|「ワタル、東京の仕事は、どうだ？」",
+        "\"Wataru, how's work in Tokyo?\""
+      ]
+    ],
+    [
+      [
+        "ワタル|「忙しいけど、大丈夫。」",
+        "\"Busy, but fine.\""
+      ]
+    ],
+    [
+      [
+        "叔父さん|「お父さんとお母さんにも、今日のこの家を、見てほしかったな。」",
+        "\"I wish your mom and dad could have seen this house today.\""
+      ]
+    ],
+    [
+      [
+        "叔父さんは、醤油の鶏肉を食べて、大きい声で笑った。",
+        "Our uncle ate the soy sauce chicken and laughed out loud."
+      ],
+      [
+        "伯母さんは、牛肉を、ナイフとフォークで、静かに食べた。",
+        "Our aunt ate the beef quietly, with a knife and fork."
+      ]
+    ],
+    [
+      [
+        "叔父さん|「豚肉も、うまい！お母さんの料理は、やっぱり一番だ！」",
+        "\"The pork's great too! Your cooking really is the best, Mom!\""
+      ]
+    ],
+    [
+      [
+        "おばあちゃん|「今日は、チエとワタルも、一緒に作ったのよ。」",
+        "\"Today, Chie and Wataru helped make it.\""
+      ]
+    ],
+    [
+      [
+        "ピアノの昔の生徒が、ピアノを弾いた。",
+        "One of Grandma's old piano students played the piano."
+      ],
+      [
+        "みんなが、一緒に歌った。",
+        "Everyone sang along."
+      ]
+    ],
+    [
+      [
+        "ミケは、ピアノの上から、にぎやかなみんなを見ていた。",
+        "Mike watched the lively crowd from the top of the piano."
+      ]
+    ],
+    [
+      [
+        "おばあちゃんは、何も要らないと言った。",
+        "Grandma had said she didn't need anything."
+      ],
+      [
+        "でも、今日は、ずっと笑っている。",
+        "But today, she hadn't stopped smiling."
+      ],
+      [
+        "チエは、僕を見て、小さい声で「ありがとう」と言った。",
+        "Chie looked at me and quietly said, \"Thanks.\""
+      ]
+    ]
+  ]
+}

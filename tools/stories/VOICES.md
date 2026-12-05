@@ -58,6 +58,8 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | ワタル (narrates Grandma's Eightieth) | 陽翔 Haruto | Fish official | `8fb06bac5bff4f51936abd2a36df1535` | Fish Official |
 | チエ (Wataru's older sister) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
 | おばあちゃん (Wataru and Chie's grandmother, turning eighty) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
+| 叔父さん (Wataru and Chie's uncle, about fifty) | 健太 Kenta | Fish official | `7873f381e4c34277a6d64cf861fe809e` | Fish Official |
+| 伯母さん (Wataru and Chie's aunt, about 58) | 陽子 Yoko | Fish official | `d0c0671126c449a786160aeeae2ad737` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -130,7 +132,15 @@ the mountains. His sister チエ, 31, is 真央 Mao ("thirty-one, calm"), as
 アオイ and サエ are in other branches. Their grandmother, turning eighty, is
 the community おばあちゃん voice, as Sora's grandmother and Haru's landlady
 are: Fish still has no official elderly woman's voice, and reusing it adds
-nothing to the DAN-50 list.
+nothing to the DAN-50 list. Their uncle from Osaka, about fifty and loud,
+is 健太 Kenta, Sora's father in Summer in Hokkaido; their aunt from Tokyo,
+about 58 and proper, is 陽子 Yoko, the oldest official woman's voice, as
+Aoi's and Haru's mothers are. None of those stories is on this one's walk.
+The White Car is, though, in a way: it's the main-line story Read offers at
+this same point, so many readers will have just heard 陽子 Yoko as 小林さん.
+That overlap is chosen, not missed. The only other official woman's voice
+old enough for the aunt is きょうこ Kyoko, who is 佐藤 on this story's own
+walk, and the rest are young women, so Yoko stays.
 
 The bakery on the hill, Haru's first apartment, Dad's first race, The inn in the mountains and Grandma's Eightieth each set their own
 `narrator`: アオイ, ハル, ナツキ, コウタ and ワタル tell them, so each one's voice reads the
