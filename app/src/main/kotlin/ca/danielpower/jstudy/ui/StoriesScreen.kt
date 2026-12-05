@@ -360,7 +360,9 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                 is ReadRow.PaceMeter -> PaceMeter(row.pace)
                 is ReadRow.Nudge -> NudgeCard(row.pace, onReview = vm::startReview)
                 is ReadRow.Label -> SectionLabel(row.text, Modifier.padding(top = if (row.gap) 8.dp else 0.dp))
-                is ReadRow.NothingNew -> NothingNewRow(row.entry, state.romaji[row.entry.chapter.story.id]) { vm.openStory(row.entry.story.id) }
+                is ReadRow.NothingNew -> NothingNewRow(row.entry, state.romaji[row.entry.chapter.story.id], state.follows[row.entry.series.id]) {
+                    vm.openStory(row.entry.story.id)
+                }
                 ReadRow.NoneWithNothingNew -> Text(
                     "No stories with nothing new are open right now. Reviews make room for more.",
                     style = MaterialTheme.typography.bodySmall,
@@ -368,7 +370,8 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                 )
                 is ReadRow.Story -> Box(if (row.dimmed) Modifier.alpha(0.65f) else Modifier) {
                     PathRow(
-                        row.entry, state.place, state.romaji, next = row.next, branch = row.branch, lead = row.lead, quiet = row.quiet,
+                        row.entry, state.place, state.romaji, next = row.next, branch = row.branch, follows = state.follows[row.entry.series.id],
+                        lead = row.lead, quiet = row.quiet,
                     ) { vm.openPathStory(row.entry) }
                 }
                 is ReadRow.BranchFold -> FoldRow(row.label, row.open) { branchesOpen = !branchesOpen }
@@ -537,7 +540,8 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, onClick: () -> Un
  * seal-red bar down the side. A chapter left part way at [place] fills as
  * far as its page. [next] is the chapter it offers, its first open one
  * unless Home suggests another. A side story, or one that follows a chapter,
- * says where it [branch]es off; a branch that isn't a side story says
+ * says where it [branch]es off, and a main-line one what it [follows] while
+ * that's unread; a branch that isn't a side story says
  * where to start and that it's an easy read when nothing open in it is new.
  * The [lead] one, Home's pick, has a heavier border, not a colour of its own.
  * A [quiet] one, for an optional story off the path, has no bar down the
@@ -551,6 +555,7 @@ private fun PathRow(
     romaji: Map<String, String>,
     next: ChapterEntry? = entry.next,
     branch: String? = null,
+    follows: String? = null,
     lead: Boolean = false,
     quiet: Boolean = false,
     onClick: () -> Unit,
@@ -575,10 +580,7 @@ private fun PathRow(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(entry.series.title, style = MaterialTheme.typography.titleLarge)
-            if (branch != null) {
-                // Room to wrap, so large text or a narrow phone doesn't cut off "not read yet".
-                Text(wholeWords(branch.replace(" · ", "\u00a0· ")), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
-            }
+            (branch ?: follows)?.let { StoryOrigin(it) }
             val shownChapter = next ?: entry.chapters.first()
             FirstLine(shownChapter, romaji[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium)
             if (!single) {
@@ -656,6 +658,13 @@ private fun PathRow(
             }
         }
     }
+}
+
+/** Where a story comes from on the path, under its title: its branch point, or the unread story it follows. */
+@Composable
+private fun StoryOrigin(text: String) {
+    // Room to wrap, so large text or a narrow phone doesn't cut off "not read yet".
+    Text(wholeWords(text.replace(" · ", "\u00a0· ")), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
 }
 
 /**
@@ -827,7 +836,7 @@ private fun NudgeCard(pace: Pace, onReview: () -> Unit) {
 
 /** An open chapter with nothing new to learn: its story, title and first line. */
 @Composable
-private fun NothingNewRow(entry: ChapterEntry, romaji: String?, onClick: () -> Unit) {
+private fun NothingNewRow(entry: ChapterEntry, romaji: String?, follows: String?, onClick: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -839,6 +848,7 @@ private fun NothingNewRow(entry: ChapterEntry, romaji: String?, onClick: () -> U
     ) {
         if (!entry.series.single) Tag("${entry.series.title} · chapter ${entry.chapter.number}", MaterialTheme.colorScheme.primary)
         Text(entry.chapter.story.title, style = MaterialTheme.typography.titleLarge)
+        follows?.let { StoryOrigin(it) }
         FirstLine(entry, romaji, MaterialTheme.typography.bodyMedium)
         Text(
             "Nothing new",

@@ -605,6 +605,11 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   before it would (#547), and lists first the words they won't teach (#503).
   The row goes by the same check: "Opens after Ch. 3", "Opens after the
   chapters before it", else the plain word count.
+- An open main-line story whose earlier story is unread stays open, and
+  its Read card says "Follows Yuki's Song · not read yet", naming the
+  latest unread one it follows (core `StoryCatalog.follows`, #585).
+  Chapters at your level or new behind you don't count as unread, and
+  once you've read some of both it isn't said.
 - A story with one chapter opens straight to it; one with more has a page
   listing its chapters and the people met so far. Titles are English, with
   Japanese where it fits. Chapters and grammar pages are saved in the

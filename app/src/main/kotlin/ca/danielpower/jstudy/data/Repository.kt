@@ -78,6 +78,7 @@ import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.StepGap
 import ca.danielpower.jstudy.core.StepNeeds
 import ca.danielpower.jstudy.core.StepWord
+import ca.danielpower.jstudy.core.StoryCatalog
 import ca.danielpower.jstudy.core.StoryPath
 import ca.danielpower.jstudy.core.romajiLine
 import ca.danielpower.jstudy.core.sentenceRanges
@@ -438,6 +439,14 @@ data class SeriesEntry(val series: PathSeries, val chapters: List<ChapterEntry>)
 
     /** Whether chapters you haven't read introduce anyone else. */
     val moreCast get() = chapters.any { !it.read && it.chapter.meets.isNotEmpty() }
+}
+
+/** [StoryCatalog.follows] for each story in [path] with a chapter open to read, by story id; chapters at your level or new behind you are passed. */
+internal fun StoryCatalog.followNotes(path: List<SeriesEntry>): Map<String, String> {
+    val chapters = path.flatMap { it.chapters }
+    val read = chapters.filter { it.read }.mapTo(HashSet()) { it.chapter.story.id }
+    val passed = chapters.filter { it.atLevel || it.isNew }.mapTo(HashSet()) { it.chapter.story.id }
+    return path.filter { it.next != null }.mapNotNull { s -> follows(s.series, read, passed)?.let { s.series.id to it } }.toMap()
 }
 
 /** Why a chapter is locked, and what would open it. */
@@ -2218,6 +2227,9 @@ class Repository private constructor(context: Context) {
         return catalog.series.filter(::isBranch)
             .mapNotNull { s -> catalog.branchPoint(s, read)?.let { s.id to it } }.toMap()
     }
+
+    /** What each open main-line story in [path] says it follows, by story id, while that's unread ([followNotes]). */
+    fun follows(path: List<SeriesEntry>): Map<String, String> = catalog.followNotes(path)
 
     /** Whether [series] is off the main line ([StoryCatalog.isBranch]). */
     fun isBranch(series: PathSeries) = catalog.isBranch(series)
