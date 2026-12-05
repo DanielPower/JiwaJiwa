@@ -45,7 +45,9 @@ has no tokenizer of its own: what the check passes is exactly what it shows.
   "ほう"}`). A pinned dictionary form pins its conjugations too. Few
   chapters need one: the reader already reads 何時 なんじ, 描く かく, 弦
   げん, 弾く ひく and 日本 にほん everywhere (`DEFAULT_READINGS` in the
-  reader), あの方 as かた, and 何 as なん before だ, です, の and って
+  reader), あの方 as かた, 方 after a noun as ほう, "direction", where it
+  isn't comparing (駅の方に; 猫のほうが stays ～のほうが), 間 after の as
+  あいだ, and 何 as なん before だ, です, の and って
   (何ですか; still the word 何). Check the new words the chapter check lists:
   a wrong reading there means a wrong card. It also lists the kanji words
   off the JLPT lists, the likeliest to be read the wrong way. The check
@@ -189,11 +191,27 @@ misreads something new, fix the reader and add the case rather than
 rewording around it. What's left, by design rather than misreading: ない on
 its own (ゴミがない, ことはない) is the word 無い; ありがとうございました,
 よかった (良い) and the なん of 何ページ or なんで are entries of their own,
-so each counts as a new word; 男 in 男の人 is a word (as a speaker label it
-isn't counted); and と opening a sentence (…と、思う) reads as "if", so
+so each counts as a new word; and と opening a sentence (…と、思う) reads as "if", so
 keep it after the quote. な before a noun (きれいな部屋) and before ん / の
 (そうなんだ) is taught with だ / です, so it's fine anywhere. ただいま,
 おかえり(なさい), いってきます and いってらっしゃい read as words.
+
+Some everyday phrases are words of their own in the dictionary, and the
+reader reads them whole (`PHRASES` in `Tokens.kt`): お願いします,
+よろしくお願いします, 一緒に, すぐに, 誰か (not 誰かな, "I wonder who"),
+一人で, "alone" (not before 十分: 一人で十分 is one person and で), よかったら
+opening a sentence or after もし (after a noun, 天気が良かったら, it's 良い
+and ～たら), どうやって (and the 行く or 来る after it is the verb), 男の人 and 女の人 (as a
+speaker label, not counted). So is 早く on its own (早く起きた, 早く！),
+while 早くない and 早くなる are 早い. Each is a word apart from the one
+inside it (お願い, 一緒, すぐ, 誰, 一人, 早い, 男, 女), so the chapter that
+uses one first spends a new word on it, even where the shorter word is
+known. Where a chapter has no room, the shorter word does the same job:
+すぐ寝た for すぐに寝た.
+
+より ("than") and など ("and so on") are grammar by design, the `yori` and
+`nado` points: like every particle, a lesson explains them and they're
+never counted as words.
 
 Use a new grammar point where a native speaker would, not in every line:
 a chapter that teaches ので still has friends say から, and one that

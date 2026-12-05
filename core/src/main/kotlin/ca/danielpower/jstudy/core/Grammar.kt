@@ -545,8 +545,8 @@ internal object Grammar {
         point(
             "masu", "～ます", 5, "polite verb ending",
             "The polite form of a verb, used with strangers, staff and at work: 食べます, 食べません, 食べました. On the stem, as with ～たい: other verbs change their last sound to an i sound (買う, 買います; 出す, 出します), and 来る and する become きます and します.",
-            "これ、お願いします。", "This one, please.",
-            // Not set phrases learned whole: いらっしゃいませ, ありがとうございます.
+            "これ、買います。", "I'll take this one.",
+            // Not set phrases learned whole: いらっしゃいませ, ありがとうございます, お願いします.
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・マス" && !it.form.startsWith("命令") }),
             before = { it.base != "ござる" },
         )
@@ -714,8 +714,8 @@ internal object Grammar {
         // Verbs that change form.
         point(
             "ku-adverb", "～く / ～に", 5, "-ly (adverb)",
-            "An i-adjective swaps い for く to say how something is done: 早い, fast; 早く起きる, get up early. いい becomes よく. A na-adjective takes に instead: 静かに歩く, walk quietly.",
-            "早く起きた。", "I got up early.",
+            "An i-adjective swaps い for く to say how something is done: 楽しい, fun; 楽しく歌う, sing happily. いい becomes よく. A na-adjective takes に instead: 静かに歩く, walk quietly.",
+            "楽しく歌った。", "We sang happily.",
             listOf(Step(false) { it.pos == "形容詞" && it.form == "連用テ接続" }),
             // Not the く of くて, くない and くなる, which belong to those patterns.
             after = { next -> next == null || next.base !in setOf("て", "ない", "ある", "なる", "は", "も") },

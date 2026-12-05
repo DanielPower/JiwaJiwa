@@ -2,7 +2,6 @@
   "title": "The interview",
   "plot": "Alex's interview with the big manager: he starts today.",
   "meets": [{"name": "店長", "about": "runs the ramen shop where Alex works", "voice": "man", "pitch": 0.88}],
-  "senses": {"お願いする": 2},
   "paragraphs": [
     [["ここだ。", "Here it is."], ["駅からここまで、人が多い。", "It's crowded all the way from the station."], ["…ラーメン、食べたい。", "…I want ramen."]],
     [["店長が来た。", "The manager came over."], ["大きい人だ。", "He's a big guy."]],

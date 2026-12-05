@@ -441,6 +441,9 @@ class Reader(private val lexicon: Lexicon) {
                 word.kind == WordKind.GRAMMAR && word.surface.any(::isKanji) &&
                     (tokens[spans[w].first].pos3 == "副詞可能" || word.lemma in TIME_NOUNS) ->
                     lexicon.find(word.lemma, word.reading)?.let { word.copy(kind = WordKind.WORD, wordId = it.wordId) } ?: word
+                // 方 after の that isn't comparing (駅の方に, 山の方を見た) is ほう, "direction, side", a word.
+                word.kind == WordKind.GRAMMAR && word.surface in setOf("方", "ほう") ->
+                    lexicon.find("方", "ほう")?.let { word.copy(kind = WordKind.WORD, wordId = it.wordId, reading = it.reading, ruby = ruby(word.surface, it.reading)) } ?: word
                 // ころ in kana (子供のころ, "when I was a kid") is the word 頃, as it is in kanji.
                 word.kind == WordKind.GRAMMAR && word.surface == "ころ" ->
                     lexicon.find("頃", "ころ")?.let { word.copy(kind = WordKind.WORD, wordId = it.wordId) } ?: word

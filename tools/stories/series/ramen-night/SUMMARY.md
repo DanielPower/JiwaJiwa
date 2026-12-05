@@ -30,8 +30,8 @@ At the ramen shop, Alex and Yuki buy tickets from the machine.
 
 Alex and Yuki hand over their meal tickets and wait for their ramen.
 
-- 21 words; 2 new of 3 allowed.
-- New: 出す (だす, N5), まだ (N5).
+- 23 words; 3 new of 3 allowed.
+- New: 出す (だす, N5), まだ (N5), お願い (おねがい, N5).
 
 ### 3. Which one? (`ramen-night/which-one`)
 
@@ -70,4 +70,4 @@ Read in order after the stories it follows, a reader knows these by the end of t
 
 Grammar: だ / です (`da`), ～た (`ta`), が (`ga`), は (`wa`), ～ない (`nai`), よ / ね / な / でしょ (`yo-ne`), の (`no`), ～たい (`tai`), を (`wo`), も (`mo`), です / ます / か (`masu`).
 
-44 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 外 山 きれい ビル 高い あ ここ どこ わかる コンビニ いらっしゃいませ いい うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う 出す まだ これ 卵 ビール 熱い ゆっくり ラーメン屋 店長 バイト やる
+45 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 外 山 きれい ビル 高い あ ここ どこ わかる コンビニ いらっしゃいませ いい うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う 出す まだ お願い これ 卵 ビール 熱い ゆっくり ラーメン屋 店長 バイト やる

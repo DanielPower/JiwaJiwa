@@ -25,7 +25,7 @@ Everyone met by the end, in the chapter that introduces them.
 
 Spring: Sora arrives from Hokkaido with a huge bag, and Yuki lets him in.
 
-- 42 words; 3 new of 3 allowed.
+- 41 words; 3 new of 3 allowed.
 - Teaches ～んだ / ～の？ (`n-desu`).
 - New: いる (N5), 荷物 (にもつ, N5), 大学 (だいがく, N5).
 - New kana: ソ.
@@ -41,7 +41,7 @@ Yuki shows Sora his room and the photo Alex left; at night, her bass is as loud 
 
 Sora meets Kenta, half asleep in a suit, on his way to the game company.
 
-- 43 words; 3 new of 3 allowed.
+- 42 words; 3 new of 3 allowed.
 - New: スーツ (N5), 俺 (おれ, N1), する (N5).
 - New kana: ツ.
 
@@ -57,7 +57,7 @@ Yuki shows Sora around Shimokitazawa, and he says えーと a lot.
 
 Ramen night with Yuki and Kenta; the manager remembers Alex and welcomes Sora.
 
-- 50 words; 3 new of 3 allowed.
+- 48 words; 3 new of 3 allowed.
 - New: こんばんは (N5), いつも (N5), みんな (N5).
 - New kana: ば.
 
@@ -166,7 +166,7 @@ Every night Yuki practices the snow song; she still won't say she'll sing, so So
 
 Sora writes Yuki's name on the open mic list, and Yuki hears about it before he can tell her.
 
-- 67 words; 3 new of 3 allowed.
+- 66 words; 3 new of 3 allowed.
 - Teaches ～って / ～という (`tte`).
 - New: 名前 (なまえ, N5), 書く (かく, N5), 字 (じ, N5).
 
@@ -181,7 +181,7 @@ Yuki is furious that Sora signed her up, but after a night with the snow song, s
 
 Alex calls from Canada, meets Sora, and hears that Yuki is going to sing.
 
-- 80 words; 3 new of 3 allowed.
+- 79 words; 3 new of 3 allowed.
 - New: 久しぶり (ひさしぶり, N5), 動画 (どうが, not JLPT), 送る (おくる, N4).
 
 ### 22. The day before (`new-housemate/the-day-before`)
@@ -204,8 +204,8 @@ Open mic night: Yuki's voice won't come out, until her friends call her name fro
 
 Yuki starts again and sings her snow song, the crowd goes quiet to listen, and Alex sees the video.
 
-- 93 words; 2 new of 3 allowed.
-- New: 終わる (おわる, N5), 静か (しずか, N5).
+- 94 words; 3 new of 3 allowed.
+- New: 一人で (ひとりで, N5), 終わる (おわる, N5), 静か (しずか, N5).
 
 ### 25. The next song (`new-housemate/the-next-song`)
 
@@ -220,4 +220,4 @@ Read in order after the stories it follows, a reader knows these by the end of t
 
 Grammar: だ / です (`da`), ～た (`ta`), が (`ga`), は (`wa`), ～ない (`nai`), よ / ね / な / でしょ (`yo-ne`), の (`no`), ～たい (`tai`), を (`wo`), も (`mo`), です / ます / か (`masu`), から / まで (`kara-made`), と (`to`), ～て / ～てください (`te-kudasai`), に (`ni`), ～てる / ～ている (`te-iru`), で (`de`), これ / それ / あれ / どれ (`kosoado`), から (`kara-because`), ～んだ / ～の？ (`n-desu`), あのー / えーと (`filler`), ～じゃない / じゃん (`janai`), ～けど / ～が (`keredo`), ～よう / ～おう (`volitional`), ～と思う / ～と (`to-omou`), ～って / ～という (`tte`), かな / かも (`kana`).
 
-189 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 外 山 きれい ビル 高い あ ここ どこ わかる コンビニ いらっしゃいませ いい うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う 出す まだ これ 卵 ビール 熱い ゆっくり ラーメン屋 店長 バイト やる 朝 おはよう 眠い ゲーム 好き 今夜 コーヒー 飲む ありがとう 今日 ゴミ 日 はい おいしい お願いする すみません ちょっと 待つ 負ける もう 一回 休み マンガ 店 じゃあ おもしろい うるさい ベース ごめん 洗濯 雨 降る ライブ 行く 楽しみ 春 公園 桜 写真 撮る 友達 電話 母 元気 夏 暑い 水 祭り 花火 見る あれ あそこ どれ 夜 空 一緒 会社 仕事 頑張る 秋 寒い 帰る 新しい 曲 歌う 冬 雪 来年 最後 寂しい 本当に いる 荷物 大学 この 今 僕 スーツ 俺 する 何 ある また こんばんは いつも みんな 誰 読む そう 歌 声 知る 聞く 私 バンド 明日 疲れる こんな 一人 どう 大丈夫 敬語 ほら 同じ ノート たくさん 作る オープン マイク 言う ライブハウス こっち ギター 楽しい 次 無理 最高 思う たぶん できる 忙しい 去年 毎日 練習 考える 名前 書く 字 なんで 怒る バカ 久しぶり 動画 送る 出る 忘れる 緊張する 手 ステージ 笑う 終わる 静か そんな そこ 持つ
+193 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 外 山 きれい ビル 高い あ ここ どこ わかる コンビニ いらっしゃいませ いい うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う 出す まだ お願い これ 卵 ビール 熱い ゆっくり ラーメン屋 店長 バイト やる 朝 おはよう 眠い ゲーム 好き 今夜 コーヒー 飲む ありがとう 今日 ゴミ 日 はい おいしい お願いします すみません ちょっと 待つ 負ける もう 一回 休み マンガ 店 じゃあ おもしろい よろしくお願いします うるさい ベース ごめん 洗濯 雨 降る ライブ 行く 楽しみ 春 公園 桜 写真 撮る 友達 電話 母 元気 夏 暑い 水 祭り 花火 見る あれ あそこ どれ 夜 空 一緒に 一緒 会社 仕事 頑張る 秋 寒い 帰る 新しい 曲 歌う 冬 雪 来年 最後 寂しい 本当に いる 荷物 大学 この 今 僕 スーツ 俺 する 何 ある また こんばんは いつも みんな 誰 読む そう 歌 声 知る 聞く 私 バンド 明日 疲れる こんな 一人 どう 大丈夫 敬語 ほら 同じ ノート たくさん 作る オープン マイク 言う ライブハウス こっち ギター 楽しい 次 無理 最高 思う たぶん できる 忙しい 去年 毎日 練習 考える 名前 書く 字 なんで 怒る バカ 久しぶり 動画 送る 出る 忘れる 緊張する 手 ステージ 笑う 一人で 終わる 静か そんな そこ 持つ

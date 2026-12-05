@@ -66,7 +66,7 @@ Yuki teaches Alex trash day; Kenta's trash is all coffee.
 Alex's interview with the big manager: he starts today.
 
 - 26 words; 3 new of 3 allowed.
-- New: はい (N5), おいしい (N5), お願いする (おねがい, N5).
+- New: はい (N5), おいしい (N5), お願いします (おねがいします, N5).
 
 ### 7. First shift (`share-house/first-shift`)
 
@@ -103,8 +103,8 @@ On his day off, Alex finds a manga shop where Miho works.
 
 Miho recommends manga, and Alex buys them all.
 
-- 30 words; 2 new of 3 allowed.
-- New: じゃあ (N5), おもしろい (N5).
+- 32 words; 3 new of 3 allowed.
+- New: じゃあ (N5), おもしろい (N5), よろしくお願いします (よろしくおねがいします, N5).
 - New kana: じゃ.
 
 ### 12. The bass upstairs (`share-house/the-bass-upstairs`)
@@ -187,13 +187,14 @@ At the festival stalls, Kenta spots the beer and Alex can't pick just one thing 
 Fireworks at night, and a photo of everyone together.
 
 - 38 words; 3 new of 3 allowed.
-- New: 夜 (よる, N5), 空 (そら, N5), 一緒 (いっしょ, N5).
+- New: 夜 (よる, N5), 空 (そら, N5), 一緒に (いっしょに, N5).
 
 ### 23. The fireworks photo (`fireworks-photo/fireworks-photo`)
 
 Alex's mom calls about the fireworks photo, and Canada feels far away.
 
-- 34 words; 0 new of 3 allowed.
+- 34 words; 1 new of 3 allowed.
+- New: 一緒 (いっしょ, N5).
 
 ### 24. Kenta's interview (`share-house/kentas-interview`)
 
@@ -243,4 +244,4 @@ Read in order after the stories it follows, a reader knows these by the end of t
 
 Grammar: だ / です (`da`), ～た (`ta`), が (`ga`), は (`wa`), ～ない (`nai`), よ / ね / な / でしょ (`yo-ne`), の (`no`), ～たい (`tai`), を (`wo`), も (`mo`), です / ます / か (`masu`), から / まで (`kara-made`), と (`to`), ～て / ～てください (`te-kudasai`), に (`ni`), ～てる / ～ている (`te-iru`), で (`de`), これ / それ / あれ / どれ (`kosoado`), から (`kara-because`).
 
-115 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 外 山 きれい ビル 高い あ ここ どこ わかる コンビニ いらっしゃいませ いい うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う 出す まだ これ 卵 ビール 熱い ゆっくり ラーメン屋 店長 バイト やる 朝 おはよう 眠い ゲーム 好き 今夜 コーヒー 飲む ありがとう 今日 ゴミ 日 はい おいしい お願いする すみません ちょっと 待つ 負ける もう 一回 休み マンガ 店 じゃあ おもしろい うるさい ベース ごめん 洗濯 雨 降る ライブ 行く 楽しみ 春 公園 桜 写真 撮る 友達 電話 母 元気 夏 暑い 水 祭り 花火 見る あれ あそこ どれ 夜 空 一緒 会社 仕事 頑張る 秋 寒い 帰る 新しい 曲 歌う 冬 雪 来年 最後 寂しい 本当に
+118 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 外 山 きれい ビル 高い あ ここ どこ わかる コンビニ いらっしゃいませ いい うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う 出す まだ お願い これ 卵 ビール 熱い ゆっくり ラーメン屋 店長 バイト やる 朝 おはよう 眠い ゲーム 好き 今夜 コーヒー 飲む ありがとう 今日 ゴミ 日 はい おいしい お願いします すみません ちょっと 待つ 負ける もう 一回 休み マンガ 店 じゃあ おもしろい よろしくお願いします うるさい ベース ごめん 洗濯 雨 降る ライブ 行く 楽しみ 春 公園 桜 写真 撮る 友達 電話 母 元気 夏 暑い 水 祭り 花火 見る あれ あそこ どれ 夜 空 一緒に 一緒 会社 仕事 頑張る 秋 寒い 帰る 新しい 曲 歌う 冬 雪 来年 最後 寂しい 本当に
