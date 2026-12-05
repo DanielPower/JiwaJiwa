@@ -69,11 +69,31 @@ object KanaPreview {
     const val MEANING_CHARS = 25
 
     /**
-     * A word's meaning on its example line, from one sense's [glosses]: shorter
-     * than a card's ([Gloss.brief]), for a learner still on kana. At most two
-     * glosses, within [MEANING_CHARS] and always the first: "to see; to look".
+     * Set phrases whose gloss misleads out of context (よろしく is no "best regards"
+     * on meeting Yuki): a chapter that says one by itself, よろしく！, gives that
+     * line's English instead. Listed one by one, since for most words a line
+     * that's only the word means something else (食べたい？ 食べたい！, "Yes!").
      */
-    fun meaning(glosses: List<String>): String = Gloss.brief(glosses, chars = MEANING_CHARS, count = 2)
+    private val SAID_ALONE = setOf("よろしく")
+
+    /**
+     * [p]'s meaning on its example line, from one sense's [glosses]: shorter than
+     * a card's ([Gloss.brief]), for a learner still on kana. At most two glosses,
+     * within [MEANING_CHARS] and always the first; only the first beside a
+     * dictionary form, which fills the line already. A negative's is turned
+     * ([negate]). A gloss that fits the room never breaks across lines.
+     */
+    fun meaning(p: PreviewKana, glosses: List<String>): String {
+        val brief = Gloss.brief(glosses, chars = MEANING_CHARS, count = if (p.changed) 1 else 2)
+        if (brief.isEmpty()) return ""
+        return (if (p.negative) negate(brief) else brief).split("; ").joinToString("; ") {
+            // One longer than the room has to wrap somewhere: better between its words than inside one.
+            if (it.length > MEANING_CHARS) it else it.replace(' ', '\u00A0')
+        }
+    }
+
+    /** A sentence's English as an example line quotes it: without the story's own quote marks or a full stop. */
+    fun lineMeaning(translation: String): String = translation.removeSurrounding("\"").removeSuffix(".")
 
     /**
      * The kana in [unread] to preview before a chapter of [paragraphs]: only
@@ -96,7 +116,7 @@ object KanaPreview {
     ): List<PreviewKana> {
         if (reread || unread.isEmpty()) return emptyList()
         return (own ?: kanaIn(paragraphs)).filter { it in unread && it !in seen }.distinct().take(MAX).map { kana ->
-            wordWith(kana, paragraphs, alone = false)?.let { preview(kana, it) }
+            wordWith(kana, paragraphs, alone = false)?.let { preview(kana, it).copy(sentence = it.surface.takeIf { s -> s in SAID_ALONE }?.let { s -> ownSentence(s, paragraphs) }) }
                 ?: phrase(kana, paragraphs)
                 ?: elsewhere(kana)?.let { (word, ahead) -> preview(kana, word).copy(ahead = ahead) }
                 ?: PreviewKana(kana, kana, kana)
@@ -109,6 +129,12 @@ object KanaPreview {
         // A word or name comes before a grammar piece, which has no meaning to give: すぎだ (#609).
         return all.firstOrNull { it.kind != WordKind.GRAMMAR } ?: all.firstOrNull()
     }
+
+    /** The index of the first sentence of [paragraphs] that's [surface] and nothing more (よろしく！), if there is one. */
+    private fun ownSentence(surface: String, paragraphs: List<List<ReadingWord>>): Int? = paragraphs
+        .flatMap { words -> sentenceRanges(words).map { range -> range.map(words::get).filter { it.kind != WordKind.PUNCTUATION } } }
+        .indexOfFirst { it.singleOrNull()?.surface == surface }
+        .takeIf { it >= 0 }
 
     /**
      * [kana] in the first short phrase of [paragraphs] that has it as a word

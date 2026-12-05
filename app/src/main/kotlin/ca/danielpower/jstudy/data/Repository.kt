@@ -1977,15 +1977,15 @@ class Repository private constructor(context: Context) {
 
     /** [story]'s preview's words with their meanings, by kana, for its rows: "in 日本 (にほん, nihon), “Japan”"; none for a kana shown by itself. */
     fun previewExamples(story: SavedStory, kana: List<PreviewKana>): Map<String, KanaExample> = kana.filter { it.reading != it.kana }.associate { p ->
-        // A phrase that's its whole sentence (日本だ) means what the sentence does: "It's Japan"; else the gloss of its word,
+        // A phrase that's its whole sentence (日本だ), or よろしく！ said alone, means what the sentence does; else the gloss of its word,
         // the sense the stories teach, said to be the dictionary form's or the word beside the particle's (#609).
         // A name says who or what it is in English (アレックス: Alex), not a gloss of a word spelled the same.
         val word = p.wordId?.let { dictionary.word(it) }
         val name = catalog.englishName(p.word)
-        val line = if (name == null) p.sentence?.let { story.translations.getOrNull(it) }?.removeSuffix(".") else null
-        val gloss = word?.storySense?.glosses?.let(KanaPreview::meaning)?.ifEmpty { null }
+        val line = if (name == null) p.sentence?.let { story.translations.getOrNull(it) }?.let(KanaPreview::lineMeaning) else null
+        val gloss = word?.storySense?.glosses?.let { KanaPreview.meaning(p, it) }?.ifEmpty { null }
         // A negative says what it means: わからない is "don't understand".
-        val meaning = name ?: line ?: gloss?.let { if (p.negative) KanaPreview.negate(it) else it } ?: p.grammar
+        val meaning = name ?: line ?: gloss ?: p.grammar
         // A dictionary form in kanji (来る) gives its reading: the learner may not know the kanji.
         val glossed = when {
             name != null || line != null || gloss == null -> p.copy(base = null)
