@@ -29,6 +29,10 @@ data class PreviewKana(
     val base: String? = null,
     val baseReading: String? = null,
     val changed: Boolean = false,
+    /** A plain negative (わからない, 来ない): its meaning is turned to match, "don't understand" ([negate]). */
+    val negative: Boolean = false,
+    /** A grammar piece's meaning, from its grammar point, when it has no dictionary entry: すぎだ, "too much". */
+    val grammar: String? = null,
 ) {
     val later: Boolean get() = ahead > 0
 
@@ -39,9 +43,17 @@ data class PreviewKana(
      */
     val meaningOf: String? get() {
         val base = base ?: return null
-        val written = if (baseReading != null && baseReading != base) "$base ($baseReading)" else base
-        return if (changed) "from $written," else "$written is"
+        if (negative) return null
+        return if (changed) "from ${written(base)}," else "${written(base)} is"
     }
+
+    /**
+     * What an example line says after the meaning: a negative's dictionary form,
+     * "from わかる", once the meaning says what the form does ("don't understand").
+     */
+    val meaningFrom: String? get() = base?.takeIf { negative }?.let { "from ${written(it)}" }
+
+    private fun written(base: String) = if (baseReading != null && baseReading != base) "$base ($baseReading)" else base
 }
 
 /**
@@ -82,8 +94,11 @@ object KanaPreview {
     }
 
     /** The first word of [paragraphs] with [kana] in it as the reader shows it; without [alone], not one that's [kana] by itself. */
-    fun wordWith(kana: String, paragraphs: List<List<ReadingWord>>, alone: Boolean = true): ReadingWord? =
-        paragraphs.asSequence().flatten().firstOrNull { w -> has(w, kana) && (alone || spoken(w) != kana) }
+    fun wordWith(kana: String, paragraphs: List<List<ReadingWord>>, alone: Boolean = true): ReadingWord? {
+        val all = paragraphs.asSequence().flatten().filter { w -> has(w, kana) && (alone || spoken(w) != kana) }
+        // A word or name comes before a grammar piece, which has no meaning to give: すぎだ (#609).
+        return all.firstOrNull { it.kind != WordKind.GRAMMAR } ?: all.firstOrNull()
+    }
 
     /**
      * [kana] in the first short phrase of [paragraphs] that has it as a word
@@ -108,7 +123,7 @@ object KanaPreview {
                     pieces.joinToString("") { it.surface },
                     pieces.joinToString("") { spoken(it) },
                     wordId = other.wordId,
-                    sound = pieces.joinToString(" ") { Romaji.of(spoken(it), it.particles) },
+                    sound = sound(pieces),
                     // Its English fits only a sentence that's the phrase and nothing more: 日本だ, not 食券を in 食券を買った (#609).
                     sentence = (sentencesBefore + n).takeIf { pieces.size == length },
                     said = said,
@@ -133,11 +148,37 @@ object KanaPreview {
      * The line over a later word's kana: "For アレックス (arekkusu, Alex), in the next chapter" (or "in 2 chapters"),
      * its [meaning] (a name in English, else a short gloss) in the brackets, or just its romaji without one.
      */
-    fun laterLine(p: PreviewKana, meaning: String, of: String? = p.meaningOf): String {
-        // A meaning that's another word's says whose: "from わかる, to understand".
-        val said = listOfNotNull(p.reading.takeIf { it != p.word }, p.sound ?: Romaji.of(p.reading), meaning.ifEmpty { null }?.let { m -> of?.let { "$it $m" } ?: m })
+    fun laterLine(p: PreviewKana, meaning: String, of: String? = p.meaningOf, from: String? = p.meaningFrom): String {
+        // A meaning that's another word's says whose, quoted to keep it apart: "from 食べる, “to eat”", "“don't understand”, from わかる".
+        val glossed = meaning.ifEmpty { null }?.let { m ->
+            when {
+                of != null -> "$of “$m”"
+                from != null -> "“$m”, $from"
+                else -> m
+            }
+        }
+        val said = listOfNotNull(p.reading.takeIf { it != p.word }, p.sound ?: Romaji.of(p.reading), glossed)
         val where = if (p.ahead <= 1) "the next chapter" else "${p.ahead} chapters"
         return "For ${p.word} (${said.joinToString(", ")}), in $where"
+    }
+
+    /**
+     * A plain negative's meaning, from its dictionary form's (#609): "to understand"
+     * is "don't understand"; anything else, an adjective's "expensive", is "not expensive".
+     */
+    fun negate(meaning: String): String = if (meaning.startsWith("to ")) "don't " + meaning.removePrefix("to ") else "not $meaning"
+
+    /**
+     * A phrase's romaji, a space between its words, except after a small っ,
+     * which doubles the next word's first sound: 入っちゃ is haiccha, not hai' cha.
+     */
+    private fun sound(pieces: List<ReadingWord>): String = buildString {
+        pieces.forEachIndexed { i, w ->
+            val kana = spoken(w)
+            val tsu = Romaji.isSmallTsu(kana.takeLast(1))
+            if (i > 0 && !Romaji.isSmallTsu(spoken(pieces[i - 1]).takeLast(1))) append(' ')
+            append(Romaji.of(kana, w.particles, next = pieces.getOrNull(i + 1)?.let(::spoken)?.takeIf { tsu }))
+        }
     }
 
     /** "は is ha; as a particle it's said wa", for a kana [PreviewKana.said] otherwise. */
@@ -162,9 +203,11 @@ object KanaPreview {
      * beside を), named too.
      */
     private fun glossedBy(p: PreviewKana, word: ReadingWord): PreviewKana = when {
+        // A grammar piece with no entry (すぎだ) means what its point does: "too much".
+        word.wordId == null && word.grammar.isNotEmpty() && word.surface == p.word -> p.copy(grammar = word.grammar.first().point.meaning)
         // Not only a conjugation: 読ん, いいじゃん and 入っ are changed forms of 読む, いい and 入る too.
         word.lemma.isNotEmpty() && word.lemma != word.surface ->
-            p.copy(base = word.lemma, baseReading = null, changed = true)
+            p.copy(base = word.lemma, baseReading = null, changed = true, negative = word.conjugation == listOf("negative"))
         // Its reading is in the phrase's already: "in 食券を (しょっけんを, shokken o), 食券 is …".
         word.surface != p.word -> p.copy(base = word.surface)
         else -> p

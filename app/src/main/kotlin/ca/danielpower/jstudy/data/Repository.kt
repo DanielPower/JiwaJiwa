@@ -149,9 +149,10 @@ data class Dashboard(
 /** A word showing a kana: as written, as read (the kana may be in a kanji's reading), and what it means. */
 /**
  * A word with a kana in, for its row; a phrase from a story ([PreviewKana]) brings its own [sound], and [of]
- * says whose the meaning is when it isn't the shown word's own ("from わかる,", "食券 is", [PreviewKana.meaningOf]).
+ * says whose the meaning is when it isn't the shown word's own ("from 食べる,", "食券 is", [PreviewKana.meaningOf]);
+ * a negative's comes after it, as [from] ("from わかる", [PreviewKana.meaningFrom]).
  */
-data class KanaExample(val word: String, val reading: String, val meaning: String, val sound: String? = null, val note: String? = null, val of: String? = null)
+data class KanaExample(val word: String, val reading: String, val meaning: String, val sound: String? = null, val note: String? = null, val of: String? = null, val from: String? = null)
 
 /** A chapter you've read to read again, and how many of its words reading it would review. */
 data class ReadAgain(val entry: ChapterEntry, val due: Int)
@@ -1948,14 +1949,16 @@ class Repository private constructor(context: Context) {
         val word = p.wordId?.let { dictionary.word(it) }
         val name = catalog.englishName(p.word)
         val line = if (name == null) p.sentence?.let { story.translations.getOrNull(it) }?.removeSuffix(".") else null
-        val meaning = name ?: line ?: word?.storySense?.glosses?.firstOrNull()?.let(KanaCourse::shortGloss)
+        val gloss = word?.storySense?.glosses?.let(KanaCourse::senseGloss)
+        // A negative says what it means: わからない is "don't understand".
+        val meaning = name ?: line ?: gloss?.let { if (p.negative) KanaPreview.negate(it) else it } ?: p.grammar
         // A dictionary form in kanji (来る) gives its reading: the learner may not know the kanji.
-        val of = when {
-            name != null || line != null -> null
-            p.changed && word != null && p.base?.let(Kana::isKana) == false -> p.copy(baseReading = word.kana).meaningOf
-            else -> p.meaningOf
+        val glossed = when {
+            name != null || line != null || gloss == null -> p.copy(base = null)
+            p.changed && word != null && p.base?.let(Kana::isKana) == false -> p.copy(baseReading = word.kana)
+            else -> p
         }
-        p.kana to KanaExample(p.word, p.reading, meaning.orEmpty(), p.sound, KanaPreview.saidLine(p), of)
+        p.kana to KanaExample(p.word, p.reading, meaning.orEmpty(), p.sound, KanaPreview.saidLine(p), glossed.meaningOf, glossed.meaningFrom)
     }
 
     /** Today's new set has been started on, so another comes in by itself only tomorrow. */

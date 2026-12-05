@@ -217,16 +217,22 @@ object KanaCourse {
      * kanji gives its reading too: "in 駅 (えき, eki)", and a name just itself: "in アレックス (arekkusu)".
      * A phrase from a story gives its own [sound], a space between its words: "in 日本だ (にほんだ, nihon da)".
      * A meaning that's another word's says whose ([of], [PreviewKana.meaningOf]):
-     * "in わからない (wakaranai), from わかる, “to understand”", "in 食券を (しょっけんを, shokken o), 食券 is “meal ticket”".
+     * "in 食べたい (たべたい, tabetai), from 食べる (たべる), “to eat”", "in 食券を (しょっけんを, shokken o), 食券 is “meal ticket”";
+     * a negative leads with what it means, its dictionary form [from] after: "in わからない (wakaranai), “don't understand”, from わかる".
      */
-    fun exampleLine(text: String, word: String, reading: String, meaning: String, sound: String = Romaji.of(reading), of: String? = null): String {
+    fun exampleLine(text: String, word: String, reading: String, meaning: String, sound: String = Romaji.of(reading), of: String? = null, from: String? = null): String {
         val shown = when {
             word == text -> word
             word == reading -> "$word ($sound)"
             else -> "$word ($reading, $sound)"
         }
         // A name (アレックス) has no meaning to give.
-        return if (meaning.isEmpty()) "in $shown" else if (of != null) "in $shown, $of “$meaning”" else "in $shown, “$meaning”"
+        return when {
+            meaning.isEmpty() -> "in $shown"
+            of != null -> "in $shown, $of “$meaning”"
+            from != null -> "in $shown, “$meaning”, $from"
+            else -> "in $shown, “$meaning”"
+        }
     }
 
     /**
@@ -242,6 +248,19 @@ object KanaCourse {
     }
 
     private val innermost = Regex("""\s*\([^()]*\)""")
+
+    /**
+     * A sense's meaning for an example line: its first gloss cut short, unless
+     * that's over [LONG_GLOSS] characters, when the shortest of its glosses
+     * (ライブハウス: "live music club", not "shop, bar, etc. where live jazz, …").
+     */
+    fun senseGloss(glosses: List<String>): String? {
+        val first = glosses.firstOrNull()?.let(::shortGloss) ?: return null
+        if (first.length <= LONG_GLOSS) return first
+        return glosses.map(::shortGloss).minBy { it.length }
+    }
+
+    const val LONG_GLOSS = 30
 
     /**
      * [text] split into kana units, longest first so きょう is きょ and う,
