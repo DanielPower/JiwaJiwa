@@ -1,7 +1,6 @@
 {
   "title": "The plan",
   "plot": "In the summer heat, Sora packs to go home to Hokkaido for summer vacation; Kenta hears it's cool there and invites himself, Yuki comes too, and Sora's sister Hana answers his call home.",
-  "topic": "tsumori",
   "meets": [{"name": "ハナ", "about": "Sora's younger sister, 15; teases him", "voice": "woman", "pitch": 1.15}],
   "paragraphs": [
     [["夏だ。", "Summer."], ["東京は、毎日、本当に暑い。", "Tokyo is really hot, every single day."]],

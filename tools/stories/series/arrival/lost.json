@@ -2,7 +2,6 @@
   "title": "Lost",
   "plot": "Alex gets lost in a huge, crowded station.",
   "kana": ["ら", "わ", "ど", "しゃ"],
-  "topic": "nai",
   "paragraphs": [
     [["駅が大きい。", "The station is huge."], ["人が多い。", "There are so many people."]],
     [["ここ、どこ？", "Where am I?"], ["あっち？", "That way?"], ["あっちは、来た。", "No, I came from there."], ["わからない。", "No idea."]],

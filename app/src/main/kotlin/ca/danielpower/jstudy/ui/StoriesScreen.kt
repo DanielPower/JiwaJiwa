@@ -1083,7 +1083,7 @@ internal fun lockReason(entry: ChapterEntry, story: List<ChapterEntry> = emptyLi
     val gap = entry.gap
     entry.opensWith?.let { return opensWithLine(entry.missingTopics.map { it.first.title }, it.chapter.story.title) }
     return when {
-        gap.grammar.isNotEmpty() -> entry.missingTopics.firstOrNull()?.let { "Waits on the ${it.first.title} lesson" } ?: "Needs grammar you haven't met yet"
+        gap.grammarLocked -> entry.missingTopics.firstOrNull()?.let { "Waits on the ${it.first.title} lesson" } ?: "Needs grammar you haven't met yet"
         else -> {
             val earlier = taughtEarlier(entry, story) ?: return wordsToOpen(gap.words.size, gap.allowance)
             val left = gap.words.size - earlier.words

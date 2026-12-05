@@ -1,7 +1,6 @@
 {
   "title": "How to cook rice",
   "plot": "After her first day at work, Haru wants rice but has never made it. She calls Mom, who talks her through how to wash it and how to use the rice cooker, and the rice cooker sings when it's done.",
-  "topic": "kata",
   "meets": [{"name": "ハルの母", "about": "Haru's mom, back home in the mountains", "voice": "woman", "pitch": 0.95}],
   "readings": {"米": "こめ"},
   "paragraphs": [

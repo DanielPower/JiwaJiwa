@@ -370,13 +370,13 @@ data class ChapterEntry(
     val chapter: Chapter,
     val story: SavedStory,
     val gap: StepGap,
-    /** The grammar topic it teaches, when you haven't seen it yet. */
+    /** The grammar topic whose lesson comes before it: its word topic, or the one topic it's missing ([StepGap.lesson]). */
     val newTopic: GrammarTopic?,
     /** Before where you start on the path ([StoryPath.start]): nothing in it was new to you, so it's folded away. */
     val atLevel: Boolean = false,
     /**
-     * The topics of the grammar it's waiting for ([StepGap.grammar]), whose lessons would open it,
-     * each with the first chapter that teaches it, which is what opens the lesson.
+     * The topics it hasn't met when grammar locks it ([StepGap.grammarLocked]; empty otherwise), each with
+     * the first open chapter that would bring it in on its own ([StoryPath.lessonChapters]), if any.
      */
     val missingTopics: List<Pair<GrammarTopic, Pair<PathSeries, Chapter>?>> = emptyList(),
     /** The stories added it behind where you'd read to, and it hasn't been pointed out yet ([AddedChapters]). */
@@ -384,8 +384,8 @@ data class ChapterEntry(
     /** When [added] after the story's last chapter, which you'd read: how many chapters it gained ([AddedChapters.appended]). */
     val continues: Int = 0,
     /**
-     * Locked only by grammar whose lesson you can take now ([StoryPath.opensWithLesson]): the open, unread
-     * chapter that teaches it, whose lesson comes first and opens this one too (#382).
+     * The #382 "opens with a lesson" state. A chapter missing one lesson is now open, with that lesson
+     * first (#534), so the path never sets it; the screens that read it go in a later change.
      */
     val opensWith: ChapterEntry? = null,
 ) {
@@ -478,11 +478,12 @@ private fun readingOpens(chapters: List<ChapterEntry>, entry: ChapterEntry): Boo
     val learned = HashSet<String>()
     val met = HashSet<String>()
     fun open(c: ChapterEntry) =
-        c.gap.copy(words = c.gap.words.filter { it.wordId == null || it.key !in learned }, grammar = c.gap.grammar - met).ready
+        c.gap.copy(words = c.gap.words.filter { it.wordId == null || it.key !in learned }, topics = c.gap.topics - met, gated = c.gap.gated - met).ready
     for (c in chapters) {
         if (!open(c)) return false
         learned += c.gap.words.map { it.key }
-        met += c.chapter.story.teaches
+        // Reading it meets every topic it was missing: at most one, whose lesson comes first.
+        met += c.gap.topics
     }
     return open(entry)
 }
@@ -550,12 +551,6 @@ class BackupException(message: String) : Exception(message)
  * app and the reminder receivers never copy the dictionary at the same time
  * or open the progress database twice.
  */
-/**
- * Grammar topics moved to a later chapter (#513), each with the chapter that
- * taught it before: the counting lesson left New Housemate for Yuki's Song.
- */
-private val MOVED_TOPICS = mapOf("counters" to "new-housemate/snow-in-summer")
-
 class Repository private constructor(context: Context) {
     private val appContext = context.applicationContext
     // Opened (and after an update, copied out of the app) when first asked for, so the reminder's
@@ -1026,7 +1021,9 @@ class Repository private constructor(context: Context) {
             lessons = lessons(),
             extra = extra,
             fromStories = fromStories,
-            teaches = catalog.teaches(story.pathId, store.pathStories().filterValues { it.readAt != null }.keys, grammarKnewBefore()),
+            teaches = store.pathStories().filterValues { it.readAt != null }.keys.let { read ->
+                catalog.teaches(story.pathId, read, grammarKnewBefore(), firstMet(story.pathId, read))
+            },
             warmUp = warmUp,
             // A warm-up is the first read of kana met minutes before, so it keeps romaji over every one.
             unreadKana = if (warmUp) KanaCourse.units.map { it.text }.toSet() else kana.unread,
@@ -1149,6 +1146,35 @@ class Repository private constructor(context: Context) {
     }
     private var pathSynced = false
 
+    /** Where each topic is first met, by topic id: the chapters that bring it in on their own story's walk, in path order. */
+    private val introductions: Map<String, List<String>> by lazy { catalog.introductions(needs) }
+
+    /** The topic each chapter brings in on its own story's walk, by chapter id. */
+    private val introduces: Map<String, String> by lazy {
+        introductions.flatMap { (topic, ids) -> ids.map { it to topic } }.toMap()
+    }
+
+    /**
+     * For each topic, the open, unread chapters of [chapters] (in path order) whose only missing topic it is
+     * ([StoryPath.lessonChapters]): reading one brings it in, lesson first.
+     */
+    private fun lessonChapters(chapters: List<ChapterEntry>): Map<String, List<ChapterEntry>> =
+        StoryPath.lessonChapters(chapters.filter { !it.read && !it.warmUp }) { it.gap }
+
+    /** The chapters that bring in [topic] on their own story's walk, in path order. */
+    private fun introducing(topic: String, chapters: List<ChapterEntry>): List<ChapterEntry> {
+        val ids = introductions[topic].orEmpty()
+        return ids.mapNotNull { id -> chapters.firstOrNull { it.chapter.story.id == id } }
+    }
+
+    /**
+     * The topic chapter [id] brings in, for its blue as you read it: the one it brings in on its story's
+     * walk, while no other chapter that does is read ([read]). For now this stands in for where you
+     * actually met it, which the app doesn't record yet (#534).
+     */
+    private fun firstMet(id: String, read: Set<String>): String? =
+        introduces[id]?.takeIf { t -> introductions[t].orEmpty().none { it != id && it in read } }
+
     /** How the stories first write each word, for a card or list to head it the same way ([Headword.shown]). */
     private val storySpellings: Map<Long, String> by lazy { Headword.storySpellings(catalog, needs) }
 
@@ -1196,7 +1222,7 @@ class Repository private constructor(context: Context) {
     private fun gaps(): (StepNeeds) -> StepGap {
         val isKnown = known(store.wordStatuses())
         val grammar = seenGrammar()
-        return { needs -> StoryPath.gap(needs, isKnown, grammar) }
+        return { needs -> StoryPath.gap(needs, isKnown, grammar, catalog) }
     }
 
     /**
@@ -1236,21 +1262,23 @@ class Repository private constructor(context: Context) {
                 val read = story.readAt != null
                 val keep = if (aside) kana?.warmUpAside(c.number, read, mainRead) == true || read else kana?.warmUpShown(c.number, read, mainRead) == true
                 if (series.prologue && !keep) return@mapIndexedNotNull null
-                val topic = catalog.topic(c.topic)?.takeIf { !seen.containsAll(it.points) }
                 val needs = needs.getValue(c.story.id)
                 val left = if (series.prologue) StepGap(emptyList(), emptyList(), needs.allowance) else gap(needs)
-                ChapterEntry(series, c, story, left, topic, atLevel = start.before(i, j), missingTopics = left.grammar.mapNotNull(catalog::topicOf).distinct().map { it to catalog.teaching(it.id).firstOrNull() })
+                // A word topic it names, or else the one topic it's missing, whose lesson comes before it.
+                val topic = catalog.topic(c.topic)?.takeIf { !seen.containsAll(it.points) } ?: left.lesson?.let(catalog::topic)
+                ChapterEntry(series, c, story, left, topic, atLevel = start.before(i, j))
             })
         }.filter { !it.series.prologue || it.chapters.isNotEmpty() }
         val added = addedChapters(entries)
-        val open = entries.flatMap { it.chapters }.filter { it.ready && !it.read }.associateBy { it.story.pathId }
-        // The open chapter whose lesson teaches a point: its lesson can be taken now.
-        fun teacher(point: String) = catalog.topicOf(point)?.let { t -> catalog.teaching(t.id).firstNotNullOfOrNull { open[it.second.story.id] } }
+        val bringing = lessonChapters(entries.flatMap { it.chapters })
         return entries.map { s ->
             s.copy(chapters = s.chapters.map { c ->
-                val opensWith = if (c.read || c.series.prologue || !StoryPath.opensWithLesson(c.gap) { teacher(it) != null }) null else c.gap.grammar.firstNotNullOfOrNull(::teacher)
                 val more = added[c.story.pathId]
-                if (more != null || opensWith != null) c.copy(added = more != null, continues = more ?: 0, opensWith = opensWith) else c
+                // Only grammar that locks it is missing: a topic it brings in itself comes as its lesson.
+                val missing = c.gap.locking(introduces[c.chapter.story.id]).mapNotNull(catalog::topic).map { t ->
+                    t to bringing[t.id]?.firstOrNull()?.let { it.series to it.chapter }
+                }
+                if (more != null || missing.isNotEmpty()) c.copy(added = more != null, continues = more ?: 0, missingTopics = missing) else c
             })
         }
     }
@@ -1364,8 +1392,10 @@ class Repository private constructor(context: Context) {
         val chapters = path.flatMap { it.chapters }
         val entry = chapters.firstOrNull { it.chapter.story.id == chapterId } ?: return null
         val missing = entry.gap.words.mapNotNull { it.wordId }.toSet()
-        val grammar = entry.gap.grammar.mapNotNull { catalog.topicOf(it) }.distinct().map { topic ->
-            topic to chapters.filter { it.chapter.topic == topic.id }
+        // Grammar it can't bring in itself, each with the open chapters that would bring it in, else where the path does.
+        val bringing = lessonChapters(chapters)
+        val grammar = entry.gap.locking(introduces[entry.chapter.story.id]).mapNotNull(catalog::topic).map { topic ->
+            topic to (bringing[topic.id] ?: introducing(topic.id, chapters)).filter { it !== entry }
         }
         val sources = chapters
             .filter { it.ready && !it.read && it !== entry }
@@ -1397,7 +1427,7 @@ class Repository private constructor(context: Context) {
         val chapters = storyPath().flatMap { it.chapters }
         val rows = catalog.grammar.mapNotNull { topic ->
             val page = saved[topic.page.id] ?: return@mapNotNull null
-            val taughtIn = chapters.filter { it.chapter.topic == topic.id }.let { c -> c.firstOrNull { it.read } ?: c.firstOrNull() }
+            val taughtIn = introducing(topic.id, chapters).let { c -> c.firstOrNull { it.read } ?: c.firstOrNull() }
             GrammarRow(topic, seen.containsAll(topic.points), taughtIn, page.id)
         }
         val (met, unmet) = rows.partition { it.seen }
@@ -1417,23 +1447,9 @@ class Repository private constructor(context: Context) {
         val level = readLevel()
         val seen = seenGrammar()
         val days = grammarDays()
-        val read = store.pathStories()
-        val clock = clock()
         return catalog.grammar.filter { t ->
-            ReadLevel.knowsGrammar(level, t.points) || (t.id !in days && seen.containsAll(t.points)) ||
-                movedFrom(t.id, days, read, clock)
+            ReadLevel.knowsGrammar(level, t.points) || (t.id !in days && seen.containsAll(t.points))
         }.flatMap { it.points }.toSet()
-    }
-
-    /**
-     * Whether [topic] was learned in the chapter that taught it before it
-     * moved ([MOVED_TOPICS]): learned no later than the day that chapter was
-     * read, so the chapter it moved to doesn't teach it a second time.
-     */
-    private fun movedFrom(topic: String, days: Map<String, Long>, read: Map<String, SavedStory>, clock: StudyClock): Boolean {
-        val day = days[topic] ?: return false
-        val readAt = MOVED_TOPICS[topic]?.let { read[it]?.readAt } ?: return false
-        return day <= clock.dayOf(readAt)
     }
 
     /** Grammar points you've been taught, or said you knew. */

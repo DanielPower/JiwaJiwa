@@ -159,6 +159,7 @@ object StorySource {
         var moreAt: Int? = null
         return buildJsonObject {
             for (key in listOf("id", "title", "title_en", "points", "summary")) put(key, t.getValue(key))
+            t["early"]?.let { put("early", it) }
             val notes = buildJsonArray {
                 fun parts(parts: JsonArray, folded: Boolean) {
                     for (part in parts) {
@@ -244,7 +245,7 @@ object StorySource {
     }
 
     /** Keys holding ids, slugs or Japanese only. */
-    private val IDS = setOf("id", "after", "chapters", "topic", "points", "kana", "readings", "entries", "senses", "unmet", "voice", "narrator")
+    private val IDS = setOf("id", "after", "chapters", "topic", "points", "kana", "readings", "entries", "senses", "unmet", "voice", "narrator", "leads")
 
     /** A short list of the British spellings and usage that crept into glosses before; not every one there is. */
     private val BRITISH = Regex(
@@ -268,6 +269,22 @@ object StorySource {
             val o = t.jsonObject
             "grammar/${o.text("id")}" to Unmet(o["unmet"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty(), o["unmet_why"]?.jsonPrimitive?.content)
         }
+
+    /**
+     * The lines chapters name to open a lesson with (`leads`: topic id to the
+     * sentence as written), by chapter id, in place of the line the tools
+     * pick ([StoryPath.leads]). For a line that gives the chapter away.
+     */
+    fun leads(root: File): Map<String, Map<String, String>> {
+        val out = LinkedHashMap<String, Map<String, String>>()
+        for (folder in File(dir(root), "series").listFiles { f -> f.isDirectory }.orEmpty().sortedBy { it.name }) {
+            for (file in folder.listFiles { f -> f.name.endsWith(".json") && f.name != "story.json" }.orEmpty().sortedBy { it.name }) {
+                val leads = read(file).jsonObject["leads"]?.jsonObject ?: continue
+                out["${folder.name}/${file.name.removeSuffix(".json")}"] = leads.mapValues { it.value.jsonPrimitive.content }
+            }
+        }
+        return out
+    }
 
     private fun pair(e: JsonElement): Pair<String, String> {
         val (jp, en) = e.jsonArray.map { it.jsonPrimitive.content }.also { require(it.size == 2) { "expected [Japanese, English]: $e" } }

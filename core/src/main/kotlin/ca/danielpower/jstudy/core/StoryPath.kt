@@ -17,6 +17,7 @@ import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 
 /**
  * English beside the Japanese, shown before paragraph [before] (after the
@@ -39,7 +40,10 @@ data class PathStory(
     val body: String,
     /** English for each sentence of the body, in order. */
     val translations: List<String>,
-    /** The grammar points it teaches (ids from [grammarPoint]): a chapter's topic, before you read it. */
+    /**
+     * The grammar points it teaches (ids from [grammarPoint]) whatever you know: a chapter's word topic
+     * (counting, これ / それ), whose points no text uses, so no gap can bring it in.
+     */
     val teaches: List<String> = emptyList(),
     /** English between the paragraphs: a grammar topic's explanations, or a chapter's culture notes. */
     val notes: List<LessonNote> = emptyList(),
@@ -75,7 +79,10 @@ data class CastMember(val name: String, val about: String, val voice: CastVoice?
 data class Chapter(
     val story: PathStory,
     val number: Int,
-    /** The grammar topic it introduces before you read it, if any. */
+    /**
+     * A word topic it teaches before you read it (counting, これ / それ): one whose points no text
+     * uses, so it can't be brought in by its text the way every other lesson is ([StepGap.lesson]).
+     */
     val topic: String?,
     /** The people you meet in it. */
     val meets: List<CastMember>,
@@ -138,7 +145,18 @@ data class GrammarTopic(
     val forms: LessonForms? = null,
     /** The first of the page's examples folded under "More on …"; all of them are shown when it's their count. */
     val moreAt: Int = paragraphs(page.body).size,
+    /**
+     * Taught before the N4 gate existed, so not held to it, though its first point is N4 or harder
+     * ([gated]). Only the topics taught by then have it (#534).
+     */
+    val early: Boolean = false,
 ) {
+    /**
+     * Opens only once you've started [StoryPath.GATE] of the most common N5 words: a topic whose first
+     * point is N4 or harder, unless it's [early].
+     */
+    val gated: Boolean get() = !early && (points.firstOrNull()?.let(::grammarPoint)?.level ?: 5) <= 4
+
     /** The first example and its English, shown with the summary. */
     val example: Pair<String, String>? get() = page.body.lineSequence().firstOrNull()?.let { it to page.translations.first() }
 }
@@ -257,28 +275,79 @@ data class StoryCatalog(
     /** Every chapter with its story, in path order. Kept, since much looks through it, once per story or more. */
     val chapters: List<Pair<PathSeries, Chapter>> by lazy { series.flatMap { s -> s.chapters.map { s to it } } }
 
-    fun topic(id: String?): GrammarTopic? = grammar.firstOrNull { it.id == id }
+    private val topics by lazy { grammar.associateBy { it.id } }
+    private val byPoint by lazy { grammar.flatMap { t -> t.points.map { it to t } }.toMap() }
+
+    fun topic(id: String?): GrammarTopic? = id?.let(topics::get)
 
     /** The topic a grammar point belongs to. */
-    fun topicOf(point: String): GrammarTopic? = grammar.firstOrNull { point in it.points }
-
-    /** The chapters that introduce [topic], in order. */
-    fun teaching(topic: String): List<Pair<PathSeries, Chapter>> = chapters.filter { it.second.topic == topic }
+    fun topicOf(point: String): GrammarTopic? = byPoint[point]
 
     /**
-     * The topic chapter [id] teaches as you read it, shown as new there: only
-     * on a first reading ([read] holds the chapters you've finished), and
-     * only while no other chapter that lists the topic is read, since
-     * whichever you reach first teaches it. Nor is a topic you knew before
-     * reading ([knew] holds those points, such as your reading level's),
-     * whose lesson was skipped.
+     * The topic [lesson] chapter [id] brings in, shown as new there as you
+     * read it: only on a first reading ([read] holds the chapters you've
+     * finished), and not a topic you knew before reading ([knew] holds those
+     * points, such as your reading level's), whose lesson was skipped.
+     * [lesson] is the topic its gap was missing before you took the lesson
+     * ([StepGap.lesson]), or its word topic ([Chapter.topic]).
      */
-    fun teaches(id: String, read: Set<String>, knew: Set<String> = emptySet()): GrammarTopic? {
+    fun teaches(id: String, read: Set<String>, knew: Set<String> = emptySet(), lesson: String?): GrammarTopic? {
         if (id in read) return null
-        val topic = topic(chapters.firstOrNull { it.second.story.id == id }?.second?.topic) ?: return null
-        if (knew.containsAll(topic.points)) return null
-        return topic.takeIf { teaching(topic.id).none { it.second.story.id in read } }
+        val topic = topic(lesson) ?: return null
+        return topic.takeUnless { knew.containsAll(it.points) }
     }
+
+    private val bySeries by lazy { series.associateBy { it.id } }
+    private val seriesOf by lazy { series.flatMap { s -> s.chapters.map { it.story.id to s } }.toMap() }
+
+    /**
+     * The chapters read before [series], in order: the stories it follows
+     * (`after`), or a story up to the chapter it names, and the ones they
+     * follow. [missing] hears of an `after` that names no story or chapter.
+     */
+    fun before(series: PathSeries, missing: (String) -> Unit = {}): List<Chapter> = series.after.flatMap { id ->
+        bySeries[id]?.let { before(it, missing) + it.chapters }
+            ?: seriesOf[id]?.let { s -> before(s, missing) + s.chapters.takeWhile { it.story.id != id } + s.chapters.first { it.story.id == id } }
+            ?: emptyList<Chapter>().also { missing(id) }
+    }.distinct()
+
+    /** The topics a chapter with [needs] uses: those of its grammar points, and its word topic. */
+    fun topicsIn(chapter: Chapter, needs: StepNeeds): List<String> =
+        (needs.grammar.mapNotNull { topicOf(it)?.id } + listOfNotNull(chapter.topic)).distinct()
+
+    /**
+     * [series] read in order, after the stories it follows ([before]): each
+     * chapter with the topics new there, the ones none before it on this walk
+     * uses. The lesson for each comes before it. [needs] are every chapter's.
+     */
+    fun broughtIn(series: PathSeries, needs: Map<String, StepNeeds>): List<Pair<Chapter, List<String>>> {
+        val met = HashSet<String>()
+        return (before(series) + series.chapters).map { c ->
+            val new = topicsIn(c, needs.getValue(c.story.id)).filter { it !in met }
+            met += new
+            c to new
+        }
+    }
+
+    /**
+     * Where each topic is first met, by topic id: the chapters that bring it
+     * in on their own story's walk ([StepNeeds.brings], which the story tools
+     * work out with [broughtIn]), in path order. Read in path order, the first
+     * is where its lesson opens, and its line opens the lesson's page in the
+     * Grammar list. The kana warm-ups are left out.
+     */
+    fun introductions(needs: Map<String, StepNeeds>): Map<String, List<String>> {
+        val out = LinkedHashMap<String, MutableList<String>>()
+        for ((s, c) in chapters) {
+            if (s.prologue) continue
+            for (t in needs[c.story.id]?.brings.orEmpty()) out.getOrPut(t, ::ArrayList) += c.story.id
+        }
+        return out
+    }
+
+    /** The topics each chapter of [series] brings in on its own walk ([broughtIn]), by chapter id. */
+    fun brings(series: PathSeries, needs: Map<String, StepNeeds>): Map<String, List<String>> =
+        broughtIn(series, needs).filter { (c, _) -> c in series.chapters }.associate { (c, new) -> c.story.id to new }
 
     /** Everyone in the stories, each once, in the order the stories list them. */
     val cast: List<CastMember> get() = chapters.flatMap { it.second.meets }.distinctBy { it.name }
@@ -301,6 +370,12 @@ data class StepWord(val wordId: Long?, val lemma: String) {
     val key: String get() = wordId?.toString() ?: lemma
 }
 
+/**
+ * The line a lesson opens with when it comes before a chapter: words [words] of the chapter's paragraph
+ * [p], one sentence, as the story tools read it (stories/read/).
+ */
+data class LeadLine(val p: Int, val words: IntRange)
+
 /** What a step asks of you: the words and grammar its Japanese uses. */
 data class StepNeeds(
     /** Each counted word once, in the order they first appear. */
@@ -309,17 +384,67 @@ data class StepNeeds(
     val running: Int,
     /** The grammar points its Japanese uses. */
     val grammar: Set<String>,
-    /** The grammar points it teaches, for a lesson. */
+    /** The grammar points it teaches whatever you know: a chapter's word topic ([PathStory.teaches]). */
     val teaches: Set<String>,
+    /** How many lessons may come before it: one, or none for a side story, which has nothing new to learn. */
+    val lessons: Int = 1,
+    /** For each topic its Japanese uses, by id, the line that topic's lesson opens with when it comes before it ([StoryPath.leads]). */
+    val leads: Map<String, LeadLine> = emptyMap(),
+    /**
+     * The topics it brings in on its own story's walk ([StoryCatalog.broughtIn]): at most one, whose lesson
+     * comes before it when you read the story in order. Worked out by the story tools, so the app needn't walk.
+     */
+    val brings: List<String> = emptyList(),
 ) {
     /** How many new words it may have: 3% of its running words, and at least [StoryPath.MIN_NEW]. */
     val allowance get() = (running * 3 / 100).coerceAtLeast(StoryPath.MIN_NEW)
 }
 
-/** What a step's [needs] leave to learn, for someone who knows some of it. */
-data class StepGap(val words: List<StepWord>, val grammar: List<String>, val allowance: Int) {
-    /** Open to read: few enough new words, and no grammar that hasn't been taught. */
-    val ready get() = words.size <= allowance && grammar.isEmpty()
+/**
+ * What a step's [needs] leave to learn, for someone who knows some of it: new [words], the [grammar]
+ * points not met, and their [topics], of which the [gated] ones can't open yet ([GrammarTopic.gated]).
+ */
+data class StepGap(
+    val words: List<StepWord>,
+    val grammar: List<String>,
+    val allowance: Int,
+    /** The topics of [grammar], by id: each a lesson to take. */
+    val topics: List<String> = grammar,
+    val gated: List<String> = emptyList(),
+    /** How many of [topics] its lesson can bring in: one, or none for a side story ([StepNeeds.lessons]). */
+    val lessons: Int = 1,
+) {
+    /**
+     * Open to read: few enough new words, and at most one topic not met, whose lesson comes before it
+     * (none for a side story), and that one not gated.
+     */
+    val ready get() = words.size <= allowance && topics.size <= lessons && gated.isEmpty()
+
+    /** The topic whose lesson comes before it, when it's open and brings one in. */
+    val lesson: String? get() = topics.singleOrNull()?.takeIf { ready }
+
+    /**
+     * Whether grammar is what holds it back: more topics not met than its lessons can bring in, or a
+     * gated one. One topic it brings in itself never locks it; its words can.
+     */
+    val grammarLocked: Boolean get() = topics.size > lessons || gated.isNotEmpty()
+
+    /**
+     * The topics that lock it, for its row and lock sheet: none unless [grammarLocked], and never [own],
+     * the topic it brings in itself, while another is missing (its lesson comes with it), unless gated.
+     * [topics] is in point order, so without this Arrival 3 waited on its own が, not on ～た.
+     */
+    fun locking(own: String?): List<String> =
+        if (!grammarLocked) emptyList() else topics.filter { it != own || it in gated || topics.size == 1 }
+
+    /**
+     * The lesson before it when it's kept open whatever its gap says (a saved place in it, or its lesson
+     * already read): [lesson] when it's ready, else [own] (the topic it brings in itself) when it's
+     * missing and not gated, else the first topic it's missing that isn't. Any other topic it misses is
+     * read unmet, explained in the word pane as any point is.
+     */
+    fun keptOpenLesson(own: String?): String? =
+        lesson ?: own?.takeIf { it in topics && it !in gated } ?: topics.firstOrNull { it !in gated }
 
     /** The words reading it would start as new cards: dictionary words only, not names. */
     val newWords get() = words.count { it.wordId != null }
@@ -328,8 +453,9 @@ data class StepGap(val words: List<StepWord>, val grammar: List<String>, val all
 /**
  * The bundled stories, whose chapters introduce new words and grammar in
  * place of the study queue. A chapter opens once it has few enough new
- * words and uses only grammar you've seen or it teaches. A chapter
- * teaches one grammar topic at most, before you read it.
+ * words and uses at most one grammar topic you haven't met, whose lesson
+ * comes before it: a lesson opens where you first meet its topic, in
+ * whichever story that is (#534).
  */
 object StoryPath {
     const val MIN_NEW = 3
@@ -374,6 +500,7 @@ object StoryPath {
                     )
                 },
                 moreAt = o["more_at"]?.jsonPrimitive?.int ?: paragraphs(page.body).size,
+                early = o["early"]?.jsonPrimitive?.boolean ?: false,
             )
         }
         val topics = grammar.associateBy { it.id }
@@ -444,6 +571,10 @@ object StoryPath {
             val entry = buildJsonObject {
                 put("running", n.running)
                 putJsonArray("grammar") { n.grammar.sorted().forEach { add(it) } }
+                if (n.brings.isNotEmpty()) putJsonArray("brings") { n.brings.forEach { add(it) } }
+                if (n.leads.isNotEmpty()) putJsonObject("leads") {
+                    for ((topic, lead) in n.leads.toSortedMap()) putJsonArray(topic) { add(lead.p); add(lead.words.first); add(lead.words.last) }
+                }
                 putJsonArray("words") {
                     for (w in n.words) addJsonArray { w.wordId?.let { add(it) }; add(w.lemma) }
                 }
@@ -455,7 +586,7 @@ object StoryPath {
     /** The needs [writeNeeds] wrote, with what each chapter teaches from [catalog]. */
     fun parseNeeds(json: String, catalog: StoryCatalog): Map<String, StepNeeds> {
         val root = Json.parseToJsonElement(json).jsonObject
-        return catalog.chapters.associate { (_, c) ->
+        return catalog.chapters.associate { (s, c) ->
             val o = root[c.story.id]?.jsonObject ?: error("stories/needs.json has no ${c.story.id}")
             c.story.id to StepNeeds(
                 words = o.getValue("words").jsonArray.map { w ->
@@ -465,9 +596,43 @@ object StoryPath {
                 running = o.getValue("running").jsonPrimitive.int,
                 grammar = o.getValue("grammar").jsonArray.map { it.jsonPrimitive.content }.toSet(),
                 teaches = c.story.teaches.toSet(),
+                lessons = if (s.side) 0 else 1,
+                brings = o["brings"]?.jsonArray.orEmpty().map { it.jsonPrimitive.content },
+                leads = o["leads"]?.jsonObject.orEmpty().mapValues { (_, a) ->
+                    val (p, first, last) = a.jsonArray.map { it.jsonPrimitive.int }
+                    LeadLine(p, first..last)
+                },
             )
         }
     }
+
+    /**
+     * The line each topic's lesson opens with, before a chapter that brings it in: for each topic the
+     * chapter's [text] uses, by id, the line [named] gives (the sentence as written: a chapter's
+     * `leads`), else one of the lesson's own lines where the chapter has it, the first of them, else its
+     * shortest sentence in [counted] words using the topic's first point, else any of its points, the first
+     * of those. The story tools write them to stories/needs.json, so a lesson opens without reading more.
+     */
+    fun leads(catalog: StoryCatalog, text: List<List<ReadingWord>>, named: Map<String, String> = emptyMap()): Map<String, LeadLine> {
+        val found = LinkedHashMap<GrammarTopic, MutableList<Triple<LeadLine, String, List<String>>>>()
+        text.forEachIndexed { p, words ->
+            for (range in sentenceRanges(words)) {
+                val used = range.flatMap { i -> words[i].grammar.map { it.point.id } }.distinct()
+                val sentence = range.joinToString("") { words[it].surface }
+                for (t in used.mapNotNull(catalog::topicOf).distinct()) found.getOrPut(t, ::ArrayList) += Triple(LeadLine(p, range), sentence, used)
+            }
+        }
+        return found.entries.associate { (t, lines) ->
+            val examples = paragraphs(t.page.body)
+            val lead = named[t.id]?.let { want -> lines.firstOrNull { Lessons.sameLine(want, it.second) } }
+                ?: examples.firstNotNullOfOrNull { e -> lines.firstOrNull { Lessons.sameLine(e, it.second) } }
+                ?: lines.filter { t.points.first() in it.third }.ifEmpty { lines }.minBy { counted(text, it.first) }
+            t.id to lead.first
+        }
+    }
+
+    /** How many words of [line] count, as a chapter's words do: not grammar, names or punctuation. */
+    fun counted(paragraphs: List<List<ReadingWord>>, line: LeadLine) = line.words.count { paragraphs[line.p][it].kind == WordKind.WORD }
 
     /** The words [paragraphs] count, each once, in the order they first appear. */
     fun words(paragraphs: List<List<ReadingWord>>): List<ReadingWord> =
@@ -495,32 +660,54 @@ object StoryPath {
     fun newWords(words: List<StepWord>, isKnown: (Long) -> Boolean): List<StepWord> =
         words.filter { w -> w.wordId?.let(isKnown) != true }
 
-    /** What's left of [needs] to learn, given the words and grammar you know. */
-    fun gap(needs: StepNeeds, isKnown: (Long) -> Boolean, seenGrammar: Set<String>) = StepGap(
-        words = newWords(needs.words, isKnown),
-        grammar = (needs.grammar - needs.teaches - seenGrammar).sorted(),
-        allowance = needs.allowance,
-    )
+    /**
+     * What's left of [needs] to learn, given the words and grammar you know: every point not met, with
+     * its topic in [catalog] (each point its own topic without one). Gated topics hold it back unless
+     * [gateOpen] ([gateOpen] for a count of words).
+     */
+    fun gap(needs: StepNeeds, isKnown: (Long) -> Boolean, seenGrammar: Set<String>, catalog: StoryCatalog? = null, gateOpen: Boolean = true): StepGap {
+        val grammar = (needs.grammar - seenGrammar).sorted()
+        val topics = grammar.map { p -> catalog?.topicOf(p)?.id ?: p }.distinct()
+        return StepGap(
+            words = newWords(needs.words, isKnown),
+            grammar = grammar,
+            allowance = needs.allowance,
+            topics = topics,
+            gated = if (gateOpen) emptyList() else topics.filter { catalog?.topic(it)?.gated == true },
+            lessons = needs.lessons,
+        )
+    }
+
+    /** How many of the most common N5 words you need to have started before a gated topic opens ([GrammarTopic.gated]). */
+    const val GATE = 400
+
+    /** Whether gated topics are open to someone who's started [common] of the most common N5 words. */
+    fun gateOpen(common: Int) = common >= GATE
 
     /**
-     * Whether a locked chapter opens with a lesson you can take now (#382): it's waiting only on grammar,
-     * its new words already fit, and every point it's missing has a lesson that's open, its teaching
-     * chapter open and unread ([lessonOpen]). The lesson comes before that chapter, so taking it opens this one.
+     * For each topic, the open chapters of [chapters] (in path order, each with its [gap]) whose only
+     * missing topic it is, in that order: reading any of them brings it in, lesson first. Built once per
+     * path, for a locked chapter's sheet to point to and Next to stop at. A side chapter is never in it,
+     * since it brings in no lesson.
      */
-    fun opensWithLesson(gap: StepGap, lessonOpen: (String) -> Boolean): Boolean =
-        !gap.ready && gap.words.size <= gap.allowance && gap.grammar.isNotEmpty() && gap.grammar.all(lessonOpen)
+    fun <T> lessonChapters(chapters: List<T>, gap: (T) -> StepGap): Map<String, List<T>> {
+        val out = LinkedHashMap<String, MutableList<T>>()
+        for (c in chapters) gap(c).lesson?.let { out.getOrPut(it, ::ArrayList) += c }
+        return out
+    }
 
     /**
      * What opens [gaps], a story's locked chapters, in a few words: the main
-     * thing missing. Grammar you haven't met comes first, since no words
-     * open a chapter without it: the lesson for the first chapter's first
-     * point that has one. [lesson] gives a point's topic title and, when
+     * thing missing. Grammar you haven't met comes first, where it's what
+     * locks a chapter ([StepGap.grammarLocked]), since no words open it
+     * without it: the lesson for the first such chapter's first point that
+     * has one. [lesson] gives a point's topic title and, when
      * there's one, the chapter that teaches it in short ("Arrival 7"), since
      * that chapter is what opens the lesson. Else how many more of their
      * words to learn, the most any of them needs. Null when neither says.
      */
     fun opensAfter(gaps: List<StepGap>, lesson: (String) -> Pair<String, String?>?): String? {
-        gaps.firstNotNullOfOrNull { g -> g.grammar.firstNotNullOfOrNull(lesson) }?.let { (title, where) ->
+        gaps.filter { it.grammarLocked }.firstNotNullOfOrNull { g -> g.grammar.firstNotNullOfOrNull(lesson) }?.let { (title, where) ->
             return "after the $title lesson" + where?.let { " ($it)" }.orEmpty()
         }
         val words = gaps.maxOfOrNull { it.words.size - it.allowance } ?: return null
@@ -554,28 +741,36 @@ object StoryPath {
 
     /**
      * Reads every step that's open, learning what it teaches, until none is
-     * left, starting from no words and no grammar. Returns the
-     * indexes read, in order; any step missing can never be reached.
+     * left, starting from no words and no grammar. A step is open as
+     * [StepGap.ready] says: its words fit, and it's missing at most one topic
+     * of [catalog] (none for a side story), which its lesson brings in whole
+     * first, and not a gated one until [gate] of [common] (the most common N5
+     * words, by [StepWord.key]) are known. Returns the indexes read, in order;
+     * any step missing can never be reached.
      *
      * Reading a step only adds to what you know, and knowing more never
      * closes a step, so this finds everything reachable. It also means no
      * order can get stuck: whatever you've read, the first step of this
      * order you haven't is open to you.
      */
-    fun solve(steps: List<StepNeeds>): List<Int> {
+    fun solve(steps: List<StepNeeds>, catalog: StoryCatalog? = null, common: Set<String> = emptySet(), gate: Int = GATE): List<Int> {
         val words = HashSet<String>()
         val grammar = HashSet<String>()
+        var known = 0
         val order = ArrayList<Int>()
         val left = steps.indices.toMutableList()
         while (true) {
+            var gap: StepGap? = null
             val i = left.firstOrNull { i ->
                 val s = steps[i]
                 s.words.count { it.wordId == null || it.key !in words } <= s.allowance &&
-                    grammar.containsAll(s.grammar - s.teaches)
+                    gap(s, { true }, grammar, catalog, known >= gate).takeIf { it.ready }?.also { gap = it } != null
             } ?: return order
             left.remove(i)
             order += i
-            words += steps[i].words.map { it.key }
+            for (w in steps[i].words) if (w.wordId != null && words.add(w.key) && w.key in common) known++
+            // The one topic it was missing comes in whole, with its lesson.
+            gap?.lesson?.let { t -> grammar += catalog?.topic(t)?.points ?: listOf(t) }
             grammar += steps[i].grammar + steps[i].teaches
         }
     }

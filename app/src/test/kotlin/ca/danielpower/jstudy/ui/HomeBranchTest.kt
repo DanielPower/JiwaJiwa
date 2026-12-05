@@ -24,7 +24,7 @@ class HomeBranchTest {
         return SeriesEntry(path, path.chapters.mapIndexed { n, c ->
             ChapterEntry(
                 path, c, SavedStory(number * 10L + n, c.story.id, c.story.title, "", readAt = if (n < read) 1L else null),
-                StepGap(emptyList(), if (n + 1 in locked) listOf("te") else emptyList(), 0), null, atLevel = n < atLevel,
+                StepGap(emptyList(), if (n + 1 in locked) listOf("te", "ni") else emptyList(), 0), null, atLevel = n < atLevel,
             )
         })
     }

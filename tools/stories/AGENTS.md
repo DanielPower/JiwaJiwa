@@ -2,9 +2,10 @@
 
 The stories that come with the app, as they're written. The app reads
 `stories/path.json` (the text), `needs.json` (each chapter's words and
-grammar), `stories/read/` (every chapter split into words, which the
+grammar, and the line each topic's lesson opens with before it), `stories/read/` (every chapter split into words, which the
 reader shows) and `lines.json` (where each grammar topic is used, for the
-lessons' "From your stories"), `kana.json` (the kana each chapter introduces, for its preview), all put together from here by the story tools (core
+lessons' "From your stories"),
+`common.json` (the most common N5 words, whose count opens gated grammar), `kana.json` (the kana each chapter introduces, for its preview), all put together from here by the story tools (core
 `src/stories`) when the app is built; none of them is committed. The app
 has no tokenizer of its own: what the check passes is exactly what it shows.
 
@@ -17,7 +18,7 @@ has no tokenizer of its own: what the check passes is exactly what it shows.
 | `series/<id>/story.json` | A story's `title`, `blurb`, the stories it follows (`after`: story ids, or a chapter id such as `share-house/yukis-gig` to mean the story up to that chapter), `side` for a side story, `prologue` for the kana warm-ups (see below), an optional `narrator` (a Fish Audio voice id, when its narration shouldn't be in the usual narrator's voice), and `chapters`: its chapters' slugs in reading order. A chapter moved in from a story of its own is listed by its id (`tokyo-mountains/tokyo-mountains`) and its file stays where it was, in a folder that no longer has a `story.json`, so saved progress keeps its id. |
 | `names.json` | What each name in the stories is, in a line, shown when it's tapped: `{"成田": "Narita, Tokyo's main international airport"}`. Places, sounds written as names (ボン), titles after a name (さん) and so on; the cast say what they are by the `about` of the chapter that introduces them, capitalized. The check fails on a name with no line here (numbers in digits need none), and on a line for a name no story has. |
 | `voices.json` | The Fish Audio voices the stories are recorded in: `model`, the usual `narrator`, each of the `cast` by name, and `labels`, a voice for each kind (`woman`, `man`, `child`) for unnamed speakers. A blank id isn't recorded; the phone reads those lines. Someone new to the cast gets an entry here, and a row in `VOICES.md`, which says whether each voice is a Fish official or a community voice (community voices must be re-cast or get Fish's written OK before launch, DAN-50). Changing a voice records all of its lines again. |
-| `series/<id>/<slug>.json` | One chapter each, named by its slug (lowercase words joined by hyphens, usually from its title: `trash-day.json`): `title`, a one-line `plot`, optional `topic` (one grammar topic it teaches), `meets` (people it introduces, `{"name", "about", "voice", "pitch"}`: `voice` is `woman`, `man` or `child`, and the optional `pitch` (about 0.85 to 1.15) sets them apart from others of their kind, since phones have only a few Japanese voices; the same person keeps the same voice wherever they're met), `readings`, `entries` and `senses` (see below), an optional `kana` (see "Kana" below), and `paragraphs`, each a list of `[Japanese sentence, English]`, or a note (`{"note": "English…"}`) between two of them. Its id is the story's id and its slug (`share-house/trash-day`), which saved progress uses. To add or move a chapter, add its file and put its slug where it goes in `chapters`; never rename a slug or delete a chapter people may have read. |
+| `series/<id>/<slug>.json` | One chapter each, named by its slug (lowercase words joined by hyphens, usually from its title: `trash-day.json`): `title`, a one-line `plot`, optional `topic` (a word topic it teaches: counting or これ / それ only, see "Writing a grammar lesson"), optional `leads` (the line a lesson opens with before this chapter, `{"tara": "もし勝ったら、どうする？"}`, in place of the one the tools pick), `meets` (people it introduces, `{"name", "about", "voice", "pitch"}`: `voice` is `woman`, `man` or `child`, and the optional `pitch` (about 0.85 to 1.15) sets them apart from others of their kind, since phones have only a few Japanese voices; the same person keeps the same voice wherever they're met), `readings`, `entries` and `senses` (see below), an optional `kana` (see "Kana" below), and `paragraphs`, each a list of `[Japanese sentence, English]`, or a note (`{"note": "English…"}`) between two of them. Its id is the story's id and its slug (`share-house/trash-day`), which saved progress uses. To add or move a chapter, add its file and put its slug where it goes in `chapters`; never rename a slug or delete a chapter people may have read. |
 | `series/<id>/SUMMARY.md` | Written by the tools, never by hand: the cast so far, each chapter's plot, words and new words, and every word and grammar topic known by the end. |
 | `PLAN.md` | The approved plan for the stories being written next: grammar topics in order, and each story's cast and outline. |
 | `COVERAGE.md` | Written by the tools: how many of the most common words the stories use, the words left (most common first), and the grammar points left. |
@@ -91,36 +92,48 @@ A short chapter now and then is fine, but one under half as long as the
 chapters before it fails the check.
 
 A chapter's new words must fit its allowance (3% of its running words, and at
-least 3), it may teach one grammar topic (and should usually teach none,
-see the grammar pace in the root AGENTS.md), and every word should appear in
-at least two chapters. Side stories have nothing new at all.
+least 3), it may bring in one grammar topic its story hasn't used yet
+(and should usually bring in none, see the grammar pace below), and every
+word should appear in at least two chapters. Side stories have nothing new
+at all.
 
 ### Grammar pace
 
-The target for the main path (#513, approved 2026-12-04). Miho's Manga and
-Kenta's First Job count as main path, since the stories after them need them.
-The check doesn't enforce it, so measure rules 1, 3 and 4 when you add or
-move a topic:
+A lesson opens before whichever chapter first uses its topic, in any story
+(#534): there's no teaching chapter to name. Using a point you haven't
+used before in a story brings its topic in there, so where you first
+write a point is where its lesson goes. Everything below counts on each
+story's walk: the stories it follows (`after`), then its chapters in order,
+as a learner reading it in order meets them. Miho's Manga and Kenta's
+First Job are main path, since the stories after them need them.
 
-1. At least one chapter with no new topic between two that teach one.
-   Arrival 1 to 3 are the exception, as the starter.
-2. Guidance, not a rule (Daniel, 2026-12-04): on the main path, reuse a
-   new point in the chapters after its lesson where it reads naturally.
-   There's no number of uses to reach; a reader who forgets one reopens its
-   lesson from the word pane. A point the next chapters barely use can go
-   in its lesson's `more`.
-3. At most 10 new topics per 100 new words in any 10 chapters in a row,
-   after the first 11 topics (through です / ます). New Housemate 10 to
-   The Band 22 are a recorded exception: they keep their lessons, a topic
-   every third chapter. The Share House 2 to 25 miss it too (up to 17.4),
-   which is open on #513.
-4. The restart point is when a reader has met 400 of the 522 N5 words among
-   Jiten's 3,000 most common, counted on the main walk (Kenta's First Job
-   and Miho's Manga included, other branches not). Before it, the main path
-   teaches no new N4 (or harder) topic; new N5 topics are fine, such as the
-   N5 topics only branches teach today. Before it, a branch teaches no new
-   topic of any level. This holds for new writing (Phase 2 and new
-   branches); topics already taught stay where they are.
+1. A chapter brings in at most one topic on its walk; the check fails two.
+   A word topic (counting, これ / それ) named in `topic` counts as one.
+2. At least one chapter with no new topic between two that bring one in,
+   on each walk; the check fails it. Arrival 1 to 3 are the exception, as
+   the starter.
+3. At most 10 new topics per 100 new words over any 10 chapters of a walk,
+   after its first 11 topics (through です / ます). `:core:stories` prints a
+   warning for each story over it, with its worst run; it doesn't fail.
+   New Housemate to The Band and The Share House are over it today, as
+   recorded on #513.
+4. Guidance, not a rule (Daniel, 2026-12-04): reuse a new point in the
+   chapters after its lesson where it reads naturally. There's no number
+   of uses to reach; a reader who forgets one reopens its lesson from the
+   word pane. A point the next chapters barely use can go in its lesson's
+   `more`.
+5. A new topic whose first point is N4 or harder is gated: it opens for a
+   learner only once they've started 400 of the 522 N5 words among
+   Jiten's 3,000 most common (`StoryPath.GATE`, the app's `common.json`).
+   A chapter that brings one in must be at or past 400 on its walk; the
+   check fails it otherwise. The 23 N4 topics taught before the gate are
+   `"early": true` in `grammar.json` and aren't gated; a new topic never
+   gets `early`. A branch may bring in topics, N4 included, under the same
+   rules. A side story brings in none.
+
+The solver proves no reading order gets stuck: it takes a chapter whose
+words fit and which is missing at most one topic (none gated), learns that
+topic whole, and must reach every chapter.
 
 A chapter between two topics is where the latest ones get used: a few lines
 with them, in words already met, cost nothing against the allowance.
@@ -128,7 +141,7 @@ with them, in words already met, cost nothing against the allowance.
 Every particle, ending and changed verb or adjective in a chapter (and on a
 grammar page) must belong to a grammar point in `core/Grammar.kt`, or the
 check fails with "no grammar point explains …". If the point exists, its
-topic must be taught by then; if none does, add the point (with an example
+topic is met by then or brought in by this chapter (one at most); if none does, add the point (with an example
 `GrammarTest` checks) and a topic for it in `grammar.json`, or reword the
 sentence. If the new point explains a conjugation label, add it to that
 label's row in `LABEL_POINTS` too (see core/AGENTS.md). A changed form no point explains but the dictionary lists as one
@@ -241,18 +254,28 @@ kana each chapter introduces, and the app build writes them to
 
 ## Writing a grammar lesson
 
-Each topic in `grammar.json` is a lesson page, read just before the chapter
-that teaches it, and again whenever it's looked up. Every lesson has the
-same shape, so a reader always knows where to look:
+Each topic in `grammar.json` is a lesson page, read just before whichever
+chapter first uses its topic, and again whenever it's looked up. Every
+lesson has the same shape, so a reader always knows where to look:
 
 1. **`summary`**: what the pattern does, in one or two sentences with a
    short example (`勝ったら, if we win`). At most 35 words.
-2. **The chapter's line**: the first of `parts` is a line from the chapter
-   that teaches it, with its English: one of its sentences as written, or
+2. **A line from the chapter**: before a chapter, the lesson opens with
+   that chapter's lead line in place of the first of `parts` (once task
+   3 of #534 is in the app), picked when the stories are built (written
+   with the chapter's needs in `needs.json`): one of the lesson's own lines where the chapter has it,
+   else its shortest sentence, in counted words, using the topic's first
+   point, else any of its points. Every chapter that brings the topic in
+   needs one of at most 20 words, with its own English; `:core:stories`
+   warns over 12, and writes every pick to
+   `core/build/reports/lead-lines.md` to look over, since the shortest
+   line can give the chapter away. To pick another, name it in the
+   chapter's `leads`. The first of `parts` is the default line, shown from
+   the Grammar list before the topic is met: a line from the chapter that
+   brings it in on the main path, with its English, as written there or
    the end of one with a name or lead-in left off (雨、降ってるよ！ for
-   アレックス、雨、降ってるよ！), and one sentence on its own. Its words
-   should be ones the reader has by then. The check fails a line that
-   isn't the chapter's.
+   アレックス、雨、降ってるよ！). The check fails a first line that isn't
+   one of a chapter's that brings it in.
 3. **`forms`**, for a pattern that changes a word: a small table of the
    form the reader knows and the new form, with a few words of English.
    `{"head": ["Verb", "Past"], "rows": [["来る", "来た", "come, came"]]}`,
@@ -266,20 +289,24 @@ same shape, so a reader always knows where to look:
    the form is made, and the one distinction that matters most. The notes'
    length grows with the reader: about 30 words in all for the first
    chapters, up to 90 once chapters run past 120 words (`lessonBudget` in
-   `StoryCheck`: 30 plus half the teaching chapter's length).
+   `StoryCheck`: 30 plus half the length of the first chapter that brings
+   it in).
 5. **`more`**: everything else, folded under "More on …": the polite or
    formal version, rarer uses, comparisons with patterns they know, slang.
    It's `parts` again (lines and notes), shown after the rest when opened.
 
 The app adds the rest itself: each line's English under it, and, once the
 lesson has been read, lines from the reader's own chapters that use it.
-A topic about words rather than an ending (counting) gets neither the
-lines nor a link from the reader, so its lesson has to stand on its own.
+A topic about words rather than an ending (counting, これ / それ) gets
+neither the lines nor a link from the reader, and no text can bring it in,
+so the one chapter that teaches it names it in `topic`; its lesson has to
+stand on its own. The check fails a `topic` naming any other topic.
 
 Every line, forms cell and run of Japanese in a note, under More too, uses only words a reader has
-met when the lesson opens: the words of the chapters before the first
-chapter on the path that teaches it, read in path order from knowing
-nothing, and that chapter's own. A new word in an example line would show in red and pull the
+met when the lesson opens, however they got there: the words every story
+walk that brings the topic in has met by that chapter, that chapter's own
+included. With one chapter bringing it in, that's its story read in order
+after the stories it follows. A new word in an example line would show in red and pull the
 eye off the grammar. The check names the lesson, the line, the word and the
 chapter it's first in. Forms tables and the Japanese in notes are drawn
 in plain ink, with furigana, since they show forms rather than words to
