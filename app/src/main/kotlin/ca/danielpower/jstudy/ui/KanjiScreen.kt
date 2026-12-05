@@ -317,7 +317,7 @@ fun KanjiLinks(kanji: List<Kanji>, onOpen: (String) -> Unit) {
                     k.meanings.take(3).joinToString(", "),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
+                    maxLines = if (tightRows()) Int.MAX_VALUE else 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
