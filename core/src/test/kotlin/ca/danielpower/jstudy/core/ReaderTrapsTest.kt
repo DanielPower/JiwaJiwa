@@ -131,6 +131,9 @@ class ReaderTrapsTest {
         Case("夜、ここでゲームやろう！", "やろう", "やる", "やろう", "やる", "volitional"),
         // ～ないで ending a request is ～ないで, whatever comes after it.
         Case("押さないで。横に引くの。", "押さないで", "押す", "おさないで", "おす", "naide"),
+        // The New Year greeting is one phrase, said short among friends: not 開ける, "open", and おめでとう.
+        Case("あけましておめでとう！", "あけましておめでとう", "あけましておめでとう", "あけましておめでとう", "あけましておめでとうございます"),
+        Case("あけましておめでとうございます。", "あけましておめでとうございます", "あけましておめでとうございます", "あけましておめでとうございます", "あけましておめでとうございます"),
         // A table's lone あの is "that", not the "um" of a pause.
         Case("あの", "あの", "あの", "あの", "あの"),
         // カレー before a comma is the food, not a name.
