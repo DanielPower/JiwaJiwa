@@ -170,6 +170,16 @@ class GrammarTest {
     }
 
     @Test
+    fun `てほしい after a verb is wanting someone to, but ほしい after a thing is the word`() {
+        assertEquals(listOf("ni", "te-hoshii"), points("みんなに来てほしい。"))
+        assertEquals(listOf("mo", "te-hoshii"), points("何もしてほしくない。"))
+        assertEquals(listOf("ga"), points("ケーキがほしい。"))
+        // One tap each: the verb and its ほしい.
+        assertEquals(listOf("来てほしい"), reader.words("みんなに来てほしい。").filter { "te-hoshii" in it.grammar.map { g -> g.point.id } }.map { it.surface })
+        assertEquals(listOf("してほしくない"), reader.words("何もしてほしくない。").filter { "te-hoshii" in it.grammar.map { g -> g.point.id } }.map { it.surface })
+    }
+
+    @Test
     fun `られる on a る verb is can, on a う verb it's the passive`() {
         assertEquals(listOf("potential"), points("食べられる？"))
         assertEquals(listOf("potential"), points("食べれる？"))
