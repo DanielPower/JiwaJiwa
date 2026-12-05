@@ -504,11 +504,14 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   shape: summary, a line with its English, a forms table for patterns that
   change a word, at most two notes and three lines, and the rest folded
   under "More on …". Before a chapter, the line is that chapter's lead
-  line (task 3 of #534; until then the first of `parts`), picked at build time (the lesson's own line where the chapter has
+  line, in place of the first of `parts`, with its speaker, English and
+  clip, picked at build time (the lesson's own line where the chapter has
   it, else its shortest sentence using the topic) and written with the
   chapter's needs in `stories/needs.json`, so opening a lesson reads
-  nothing more; a chapter can name another in its `leads`. From the
-  Grammar list before it's met, it's the first of the lesson's `parts`,
+  nothing more; a chapter can name another in its `leads`. Opened again
+  later, it leads with the line from the chapter you met it in
+  (`grammar_first`, below). From the Grammar list before it's met, or met
+  through your reading level, it's the first of the lesson's `parts`,
   from the chapter that brings it in on the main path. The fixed parts use
   only words met on every story walk that brings the topic in. The notes grow with the reader. Japanese
   in the English is tappable (read at build time as the topic's "runs").
@@ -517,7 +520,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   Opened any other time than just before its chapter, a lesson ends with "From your
   stories": up to six lines using it from chapters you've read, two at
   most from a chapter, short ones and each of its parts first, never its
-  own example line, latest first, with play (`stories/lines.json`, built
+  own example lines or the line it leads with, latest first, with play (`stories/lines.json`, built
   like the rest; core `TopicLines.pick` chooses). How to write one, and
   the limits the check enforces: "Writing a grammar lesson" in
   `tools/stories/AGENTS.md`.
@@ -528,9 +531,14 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   `GrammarUse.from`/`to`, written by the story tools. The empty pane says
   "New in this chapter: ～たら, shown in blue." A new word that is all
   pattern (なる in 暑くなる) stays vermilion, as any new word does. It's only
-  on a first reading, and not for a topic another chapter you've read
-  already brought in or you knew before reading, as your reading level's
-  (core `StoryCatalog.teaches`, `ReadLevel.knowsGrammar`; #296).
+  on a first reading of the chapter whose lesson you read the topic in
+  (the `grammar_first` value, `topic:chapter` pairs, core `GrammarFirst`:
+  the gap is already empty when the chapter opens), and not for a topic
+  you knew before reading, as your reading level's (core
+  `StoryCatalog.teaches`, `ReadLevel.knowsGrammar`; #296). Read a lesson,
+  back out, and finish another chapter that uses the topic first, and it
+  moves there (`GrammarFirst.moved`), so the indigo, the end page's "New
+  grammar" line and the lesson's line are from a chapter you've read.
 - Side stories and one-shots (`side`) use only what the stories they
   follow teach: no new words or grammar. They're there so you can
   keep reading something new without learning anything new.
@@ -595,8 +603,21 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   `StepGap.ready`): new words at most 3% of its running words, and at
   least 3; and at most one grammar topic you haven't met, not a gated one
   (none for a side story). That topic's lesson comes before it
-  (`StepGap.lesson`), #534. Tapping a locked chapter shows what it's
-  missing and the open chapters with the most of it. (#382's "Opens after
+  (`StepGap.lesson`), #534. A chapter you've opened stays open whatever
+  its gap says (`ChapterEntry.keptOpen`): one you left part way, or whose
+  lesson you've read; its lesson is `StepGap.keptOpenLesson`. Locked by
+  grammar, its row says what it waits on, never the topic it brings in
+  itself (`StepGap.locking`, `StepGap.waits`): "Waits on the ～た lesson",
+  "Needs the ～たら or ～なきゃ lesson first" (meeting either opens it),
+  "Needs 2 of 3 lessons first", and for a gated topic "Opens at 400 common
+  words · 312 so far". Tapping it shows the sheet: what it uses, then a
+  row a topic to the nearest open chapter that brings it in on its own
+  ("～たら · The Band 4 · If we win ›", lesson first), or "～なきゃ · comes
+  later in The Band"; a gated topic first, with the count and no row;
+  then the words and the open chapters with the most of them. Within the
+  story you're reading, Home and a chapter's Next don't skip a chapter
+  grammar locks: they go to that sheet's first open chapter, else to
+  another story (`Suggest.after`, `Suggest.current`). (#382's "Opens after
   the が lesson" and #439's "Take the が lesson … to start at Ch. 1" are
   gone: such a chapter is now simply open.) The Read tab ends with a folded
   "Locked for now · N" list of the stories not open yet, each with why its first

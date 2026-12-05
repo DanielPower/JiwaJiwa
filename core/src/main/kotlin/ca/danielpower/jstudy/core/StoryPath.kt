@@ -446,8 +446,47 @@ data class StepGap(
     fun keptOpenLesson(own: String?): String? =
         lesson ?: own?.takeIf { it in topics && it !in gated } ?: topics.firstOrNull { it !in gated }
 
+    /**
+     * The lessons it waits on while [grammarLocked], for its row, story card and lock sheet to say
+     * alike: [locking] are its locking topics ([locking]), each named as the caller shows it. Meeting
+     * any topic it misses counts, so with two missing and one lesson to bring in, either opens it
+     * (UX review on #534: "Needs 2 lessons first" sent learners after both). Null when nothing locks it
+     * or there's nothing to name.
+     */
+    fun <T> waits(locking: List<T>): Waits<T>? {
+        if (!grammarLocked) return null
+        if (gated.isNotEmpty()) return Waits.Gate
+        if (locking.isEmpty()) return null
+        val needed = topics.size - lessons
+        return when {
+            needed == 1 && locking.size == 1 -> Waits.One(locking.single())
+            needed == 1 && locking.size == 2 -> Waits.Either(locking[0], locking[1])
+            // A side story brings in none, so it waits on every one.
+            lessons == 0 -> Waits.All(locking)
+            else -> Waits.Some(needed, topics.size)
+        }
+    }
+
     /** The words reading it would start as new cards: dictionary words only, not names. */
     val newWords get() = words.count { it.wordId != null }
+}
+
+/** What a grammar-locked chapter waits on ([StepGap.waits]). */
+sealed interface Waits<out T> {
+    /** A gated topic: the common words it opens at ([StoryPath.GATE]). */
+    data object Gate : Waits<Nothing>
+
+    /** The one lesson it waits on. */
+    data class One<T>(val topic: T) : Waits<T>
+
+    /** Either of two lessons: the other comes with it. */
+    data class Either<T>(val a: T, val b: T) : Waits<T>
+
+    /** Every one of them: a side story brings in none itself. */
+    data class All<T>(val topics: List<T>) : Waits<T>
+
+    /** [needed] of the [of] topics it misses, any of them. */
+    data class Some<T>(val needed: Int, val of: Int) : Waits<T>
 }
 
 /**
@@ -697,18 +736,27 @@ object StoryPath {
     }
 
     /**
-     * What opens [gaps], a story's locked chapters, in a few words: the main
-     * thing missing. Grammar you haven't met comes first, where it's what
-     * locks a chapter ([StepGap.grammarLocked]), since no words open it
-     * without it: the lesson for the first such chapter's first point that
-     * has one. [lesson] gives a point's topic title and, when
-     * there's one, the chapter that teaches it in short ("Arrival 7"), since
-     * that chapter is what opens the lesson. Else how many more of their
-     * words to learn, the most any of them needs. Null when neither says.
+     * What opens [gaps], a story's locked chapters, in a few words: the main thing missing. Grammar comes
+     * first where it's what locks a chapter ([StepGap.grammarLocked]), since no words open it without it:
+     * for the first such chapter, the lessons it waits on ([waits]), [lessons] giving that chapter's
+     * locking topics ([StepGap.locking]) by its index in [gaps], each as its title and, when an open
+     * chapter brings it in, that chapter in short ("Arrival 7"). Each chapter names its own, so a later
+     * one's lesson is never put on the first. Else how many more of their words to learn, the most any
+     * of them needs. Null when neither says.
      */
-    fun opensAfter(gaps: List<StepGap>, lesson: (String) -> Pair<String, String?>?): String? {
-        gaps.filter { it.grammarLocked }.firstNotNullOfOrNull { g -> g.grammar.firstNotNullOfOrNull(lesson) }?.let { (title, where) ->
-            return "after the $title lesson" + where?.let { " ($it)" }.orEmpty()
+    fun opensAfter(gaps: List<StepGap>, lessons: (Int) -> List<Pair<String, String?>>): String? {
+        val locked = gaps.indexOfFirst { it.grammarLocked }
+        if (locked >= 0) {
+            val named = lessons(locked)
+            val phrase = when (val w = gaps[locked].waits(named.map { it.first })) {
+                is Waits.Gate -> "at $GATE common words"
+                is Waits.One -> "after the ${w.topic} lesson" + named.first().second?.let { " ($it)" }.orEmpty()
+                is Waits.Either -> "after the ${w.a} or ${w.b} lesson"
+                is Waits.All -> "after the ${andList(w.topics)} lessons"
+                is Waits.Some -> "after ${w.needed} of ${w.of} lessons"
+                null -> null
+            }
+            if (phrase != null) return phrase
         }
         val words = gaps.maxOfOrNull { it.words.size - it.allowance } ?: return null
         val whose = if (gaps.size == 1) "its" else "their"
@@ -718,6 +766,10 @@ object StoryPath {
             else -> "after $words more of $whose words"
         }
     }
+
+    /** "A", "A and B", "A, B and C". */
+    fun andList(items: List<String>): String =
+        if (items.size <= 1) items.joinToString() else items.dropLast(1).joinToString(", ") + " and " + items.last()
 
     /**
      * Where you start on the path: the first chapter, in path order, with

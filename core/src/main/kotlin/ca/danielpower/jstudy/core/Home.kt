@@ -129,7 +129,10 @@ object Suggest {
      * (#282), and a side story you're reading, which never has anything new,
      * carries on. A story you've started keeps its next chapter while at most
      * [CLOSING] are left, new or not: finishing it is the reward (#344). With
-     * nothing new anywhere, it's the next chapter as before.
+     * nothing new anywhere, it's the next chapter as before. A story never
+     * skips a chapter its grammar locks ([waits]): it stops there, at the open
+     * chapter that brings in what it waits on ([via]), or goes to another story
+     * when none does (#534).
      */
     fun <C> current(
         stories: List<List<C>>,
@@ -141,9 +144,11 @@ object Suggest {
         resumed: C?,
         new: (C) -> Boolean = { true },
         branch: (Int) -> Boolean = { false },
+        waits: (C) -> Boolean = { false },
+        via: (C) -> C? = { null },
     ): C? {
         fun unread(s: Int) = stories[s].withIndex().filter { (c, ch) -> !start.before(s, c) && !read(ch) }.map { it.value }
-        fun next(s: Int) = unread(s).firstOrNull(open)
+        fun next(s: Int) = firstOpen(unread(s), open, waits, via)
         // A locked chapter is locked for what it brings, so [new] counts it.
         fun fresh(s: Int) = unread(s).let { left -> left.any(new) || left.size <= CLOSING && stories[s].any(read) }
         fun pick(all: Boolean): C? =
@@ -179,10 +184,27 @@ object Suggest {
     /**
      * Where a chapter's end page goes next in its story: the first open chapter after [at] you haven't
      * read, wrapping round, or null. Never one you've read (#374): after re-reading an earlier chapter,
-     * or reading one added behind you, it's where you'd got to, not a step back.
+     * or reading one added behind you, it's where you'd got to, not a step back. A chapter its grammar
+     * locks ([waits]) isn't skipped (#534): Next is the open chapter that brings in what it waits on
+     * ([via], the lock sheet's first), or null, for another story, when none does.
      */
-    fun <T> after(chapters: List<T>, at: Int, open: (T) -> Boolean, read: (T) -> Boolean): T? =
-        (chapters.drop(at + 1) + chapters.take(at)).firstOrNull { open(it) && !read(it) }
+    fun <T> after(
+        chapters: List<T>,
+        at: Int,
+        open: (T) -> Boolean,
+        read: (T) -> Boolean,
+        waits: (T) -> Boolean = { false },
+        via: (T) -> T? = { null },
+    ): T? = firstOpen((chapters.drop(at + 1) + chapters.take(at)).filter { !read(it) }, open, waits, via)
+
+    /** The first of [chapters] that's [open], unless one before it [waits] on grammar: then what [via] gives for it. */
+    private fun <T> firstOpen(chapters: List<T>, open: (T) -> Boolean, waits: (T) -> Boolean, via: (T) -> T?): T? {
+        for (c in chapters) {
+            if (open(c)) return c
+            if (waits(c)) return via(c)
+        }
+        return null
+    }
 
     private fun kind(c: Candidate<*>, anyRead: Boolean) = when {
         unfinished(c) != null -> ReadKind.CONTINUE

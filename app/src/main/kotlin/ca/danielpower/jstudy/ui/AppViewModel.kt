@@ -1347,7 +1347,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     fun readAfterLesson() = launchIo {
         val state = _screen.value as? Screen.StoryReader ?: return@launchIo
         val then = state.then ?: return@launchIo
-        repo.topicOfPage(state.reading.story)?.let { repo.learnGrammar(it, now()) }
+        repo.topicOfPage(state.reading.story)?.let { repo.learnGrammar(it, now(), then.storyId) }
         showStory(then.storyId)
     }
 
@@ -1403,7 +1403,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     /** Open a story, or a grammar page; a grammar page leaves the story it was opened from as it was. */
     private fun showStory(id: Long, then: NextStep? = null, startAt: Pair<Int, Int>? = null, resume: Pair<Int, Int>? = null) {
-        val reading = repo.readStory(id) ?: return showStories()
+        val reading = repo.readStory(id, before = then?.storyId) ?: return showStories()
         val style = repo.readerStyle()
         var startPage = 0
         var resumeAt: Pair<Int, Int>? = null
@@ -1447,12 +1447,20 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     private fun nextStep(chapter: ChapterEntry): NextStep? = repo.onePath {
         val path = repo.storyPath()
         val here = path.firstOrNull { it.series.id == chapter.series.id }
-        val after = here?.chapters?.let { c -> Suggest.after(c, c.indexOfFirst { it.story.id == chapter.story.id }, { it.ready }, { it.read }) }
+        val chapters = path.flatMap { it.chapters }
+        // A chapter grammar locks stops the story: Next is the open chapter that brings it in, in any story (#534).
+        val after = here?.chapters?.let { c ->
+            Suggest.after(c, c.indexOfFirst { it.story.id == chapter.story.id }, { it.ready }, { it.read }, repo::waitsOnGrammar) { repo.lessonFor(it, chapters) }
+        }
         // It's the next in order whatever the daily limit (#282); past it, the label says how many new words it adds.
         val pace = repo.pace(now())
         fun adds(c: ChapterEntry) = if (repo.isWarmUp(c.story)) 0 else c.gap.newWords
         val step = if (after != null) {
-            fun name(c: ChapterEntry) = "${c.chapter.number}. ${c.chapter.story.title}"
+            fun name(c: ChapterEntry) = when {
+                c.series.id == chapter.series.id -> "${c.chapter.number}. ${c.chapter.story.title}"
+                c.series.single -> c.series.title
+                else -> "${c.series.title} ${c.chapter.number} · ${c.chapter.story.title}"
+            }
             NextStep(after.story.id, pace.withNew("Next: ${name(after)}", adds(after)))
         } else {
             val other = Suggest.otherStory(path, here = { it.series.id == chapter.series.id }, open = { it.next != null }) { repo.isBranch(it.series) }
@@ -1632,7 +1640,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     private fun refreshStory() {
         val state = _screen.value as? Screen.StoryReader ?: return
-        val reading = repo.readStory(state.reading.story.id) ?: return
+        val reading = repo.readStory(state.reading.story.id, before = state.then?.storyId) ?: return
         val chapter = repo.chapterEntry(reading.story)
         val next = chapter?.let(::nextStep)
         _screen.update { if (it is Screen.StoryReader) it.copy(reading = reading, chapter = chapter, next = next) else it }
