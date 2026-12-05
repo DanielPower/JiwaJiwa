@@ -101,6 +101,9 @@ internal object Tokens {
         t.surface == "半" && t.pos == "名詞" && t.pos2 == "接尾" && prev?.isCounter == true -> t.copy(pos2 = "一般", pos3 = "*")
         // 中 after a counted stretch of time (一日中, 一年中) is じゅう, "all through it", not ちゅう.
         t.isDuring && t.readingOrSurface == "ちゅう" && prev?.isCounter == true && before?.isNumber == true -> t.copy(reading = "じゅう")
+        // で after ない (押さないで。) is ～ないで's, "don't", not the sentence-ending で the tokenizer sometimes files it as.
+        t.surface == "で" && t.pos == "助詞" && t.pos2 == "終助詞" && prev?.pos == "助動詞" && prev.base == "ない" ->
+            t.copy(pos2 = "接続助詞", pos3 = "*")
         // ます quoted with です (「です、ます」) is the ending, not 鱒, a trout.
         t.surface == "ます" && t.pos == "名詞" && prev?.pos == "記号" && before?.base == "です" ->
             Morpheme("ます", "助動詞", "*", "*", "基本形", "特殊・マス", "ます", "ます")
@@ -168,6 +171,9 @@ internal object Tokens {
             // "how to": the verb is the word to learn, and 方 the grammar, as in 行き方, which it reads that way already.
             t.pos == "名詞" && t.surface.length > 1 && t.surface.endsWith("方") && t.surface !in NOT_HOW_TO &&
                 Kana.toHiragana(t.readingOrSurface).endsWith("かた") -> howTo(t)?.let { it to 1 }
+            // 洗い and 方 apart (「洗い方は…), the tokenizer's noun 洗い and the suffix 方, are a verb's stem and ～方 too.
+            t.pos == "名詞" && next?.surface == "方" && next.pos2 == "接尾" && t.surface + "方" !in NOT_HOW_TO ->
+                howTo(t.copy(surface = t.surface + "方", reading = t.readingOrSurface + "カタ"))?.let { it to 2 }
             // 仕事中, 電話中 and 一日中, which the tokenizer knows as nouns of their own, are the noun and ～中,
             // as 練習中 reads already: the noun is the word to learn, and 中 the grammar.
             t.pos == "名詞" && t.pos2 != "接尾" && t.surface.length > 2 && t.surface.endsWith("中") -> during(t)?.let { it to 1 }

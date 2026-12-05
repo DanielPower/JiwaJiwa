@@ -64,6 +64,7 @@ class ReaderTrapsTest {
         Case("炊飯器の使い方がわからない。", "使い方", "使う", "つかいかた", "つかう", "kata"),
         Case("カレーの作り方を教えて。", "作り方", "作る", "つくりかた", "つくる", "kata"),
         Case("駅への行き方。", "行き方", "行く", "いきかた", "いく", "kata"),
+        Case("「洗い方は、上から。」", "洗い方", "洗う", "あらいかた", "あらう", "kata"),
         Case("これが作り方です。", "です", "です", "です", null, "desu"),
         // Nouns ending in 方 that aren't a stem and ～方 stay words.
         Case("夕方に帰る。", "夕方", "夕方", "ゆうがた", "ゆうがた"),
@@ -128,6 +129,8 @@ class ReaderTrapsTest {
         Case("ここは部屋の近くだし。", "近く", "近く", "ちかく", "ちかく"),
         // やろう straight after a noun is やる's "let's", not the listing や and ろう, wax.
         Case("夜、ここでゲームやろう！", "やろう", "やる", "やろう", "やる", "volitional"),
+        // ～ないで ending a request is ～ないで, whatever comes after it.
+        Case("押さないで。横に引くの。", "押さないで", "押す", "おさないで", "おす", "naide"),
         // A table's lone あの is "that", not the "um" of a pause.
         Case("あの", "あの", "あの", "あの", "あの"),
         // カレー before a comma is the food, not a name.
