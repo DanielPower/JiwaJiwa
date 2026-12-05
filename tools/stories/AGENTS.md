@@ -150,6 +150,12 @@ committing, run the tests too:
 
     ./gradlew -PcoreOnly=true :core:stories :core:test
 
+`FontSubsetTest` fails when a story or lesson uses a character the serif and
+rounded story fonts don't have (a kanji outside Jōyō, such as 嘘). Build the
+dictionary, run `python3 tools/fonts/subset.py` and commit the fonts,
+`tools/fonts/chars.txt` and `fonts.sha256`; never merge those two files by
+hand, rerun it.
+
 `StoryPathTest` fails on any problem and on files out of date; its report
 (`core/build/reports/story-path.txt`) lists each chapter's new words.
 Commit all of the written files with the chapter.

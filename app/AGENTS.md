@@ -48,7 +48,11 @@ red `#E8704F`. Keep every text colour at 4.5:1 or better on its background. No d
 for Japanese, headings and UI. The story reader also offers Zen Old Mincho
 (serif) and Zen Maru Gothic (rounded) for story text only, in their regular
 weight alone (a note's bold 注 is in the gothic); all three are OFL,
-with licences in `assets/licenses`. Use the shared components
+with licences in `assets/licenses`. The serif and rounded fonts are cut down
+to the stories' characters, Jōyō kanji, kana, ASCII and CJK punctuation
+(`tools/fonts/subset.py`, run by hand; core `FontSubsetTest` fails when
+something needs more), so never use them for dictionary text or anything a
+user types. Use the shared components
 in `ui/Washi.kt` (`PrimaryButton`, `SealButton`, `SecondaryButton`,
 `WashiChip`, `LevelSeal`, bottom nav, line icons) for new screens rather than
 stock Material ones. New/learning/review counts are labeled in English

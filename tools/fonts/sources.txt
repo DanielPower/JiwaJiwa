@@ -1,0 +1,11 @@
+# Everything the story fonts (Zen Old Mincho and Zen Maru Gothic) can draw comes
+# from here: every string of the .json files under a folder, and a Kotlin file's
+# text outside its comments. subset.py and core's FontSubsetTest both read this
+# list; add a file here if it puts new text in those fonts.
+tools/stories
+core/src/main/kotlin/ca/danielpower/jstudy/core/Grammar.kt
+core/src/main/kotlin/ca/danielpower/jstudy/core/KanaNotes.kt
+core/src/main/kotlin/ca/danielpower/jstudy/core/Lesson.kt
+app/src/main/kotlin/ca/danielpower/jstudy/ui/SetupScreen.kt
+app/src/main/kotlin/ca/danielpower/jstudy/ui/StoriesScreen.kt
+app/src/main/kotlin/ca/danielpower/jstudy/ui/VerticalStory.kt
