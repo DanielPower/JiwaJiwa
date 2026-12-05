@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ca.danielpower.jstudy.core.CardCount
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.FuriganaMode
@@ -234,11 +235,15 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
                         // Equal thirds cut "Learning" in two at large text; there each is as wide as its word.
                         val large = largeText()
                         val third = if (large) Modifier else Modifier.weight(1f)
-                        Count("New", summary.newCards, MaterialTheme.colorScheme.primary, third)
-                        VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Count("Learning", summary.learning, MaterialTheme.colorScheme.tertiary, third.padding(start = if (large) 0.dp else 16.dp))
-                        VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Count("Due", summary.reviews, MaterialTheme.washi.verdigris, third.padding(start = if (large) 0.dp else 16.dp))
+                        CardCount.shown(summary.newCards, summary.learning, summary.reviews).forEachIndexed { i, (kind, n) ->
+                            if (i > 0) VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            val label = when (kind) {
+                                CardCount.NEW -> "New"
+                                CardCount.LEARNING -> "Learning"
+                                CardCount.DUE -> "Due"
+                            }
+                            Count(label, n, countColor(kind), third.padding(start = if (large || i == 0) 0.dp else 16.dp))
+                        }
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
@@ -370,6 +375,13 @@ private fun DoneSeal() {
 }
 
 @Composable
+private fun countColor(kind: CardCount): Color = when (kind) {
+    CardCount.NEW -> MaterialTheme.colorScheme.primary
+    CardCount.LEARNING -> MaterialTheme.colorScheme.tertiary
+    CardCount.DUE -> MaterialTheme.washi.verdigris
+}
+
+@Composable
 private fun Count(label: String, value: Int, color: Color, modifier: Modifier) {
     Column(modifier.padding(vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text("$value", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 30.sp, color = color)
@@ -403,9 +415,14 @@ private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
                 Modifier.weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally),
             ) {
-                QueueCount("new", state.counts.new, MaterialTheme.colorScheme.primary)
-                QueueCount("learning", state.counts.learning, MaterialTheme.colorScheme.tertiary)
-                QueueCount("due", state.counts.review, MaterialTheme.washi.verdigris)
+                CardCount.shown(state.counts.new, state.counts.learning, state.counts.review).forEach { (kind, n) ->
+                    val label = when (kind) {
+                        CardCount.NEW -> "new"
+                        CardCount.LEARNING -> "learning"
+                        CardCount.DUE -> "due"
+                    }
+                    QueueCount(label, n, countColor(kind))
+                }
             }
             WashiIconButton(WashiIcons.Undo, "Undo", vm::undoLast, enabled = state.canUndo)
         }
