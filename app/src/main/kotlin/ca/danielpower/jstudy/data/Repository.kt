@@ -551,7 +551,7 @@ class Repository private constructor(context: Context) {
     /** Whether an update's new dictionary is still unpacking; [dictionary] waits for it, Home doesn't. */
     fun dictionaryUpdating(): Boolean = dictionaries.updating()
     private val store = ProgressStore(context)
-    private val wordGraph = WordGraph(store)
+    private val wordGraph = WordGraph(store, File(appContext.noBackupFilesDir, "word_graph"))
 
     // ------------------------------------------------------------ settings
 
@@ -1843,6 +1843,7 @@ class Repository private constructor(context: Context) {
             checkBackup(incoming)
             synchronized(swapping) {
                 store.close()
+                wordGraph.forget()
                 val target = appContext.getDatabasePath(ProgressStore.NAME)
                 for (suffix in listOf("-wal", "-shm", "-journal")) File(target.path + suffix).delete()
                 incoming.copyTo(target, overwrite = true)
@@ -1885,6 +1886,7 @@ class Repository private constructor(context: Context) {
     fun resetAll() {
         synchronized(swapping) {
             store.close()
+            wordGraph.forget()
             val target = appContext.getDatabasePath(ProgressStore.NAME)
             SQLiteDatabase.deleteDatabase(target)
             pathSynced = false
@@ -1953,6 +1955,9 @@ class Repository private constructor(context: Context) {
 
     /** Everything Home shows, with the story path worked out once for it. */
     fun dashboard(now: Long): Dashboard = onePath { home(now) }
+
+    /** Saves the words graph's replay for the next cold start ([WordGraph.save]): call it once Home is showing. */
+    fun saveWordGraph() = wordGraph.save()
 
     private fun home(now: Long): Dashboard {
         val clock = clock()

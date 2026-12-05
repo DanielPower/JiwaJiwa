@@ -668,23 +668,36 @@ class ProgressStore(
             }
         }
 
-    /** The review log's row count and last id: together they move with any row added or deleted. */
-    data class LogStamp(val count: Long, val lastId: Long)
+    /** The review log's row count, last id and that row's time: together they move with any row added or deleted. */
+    data class LogStamp(val count: Long, val lastId: Long, val lastAt: Long?)
 
     fun logStamp(): LogStamp =
-        readableDatabase.rawQuery("SELECT COUNT(*), COALESCE(MAX(id), 0) FROM review_log", null).use {
+        readableDatabase.rawQuery(
+            "SELECT COUNT(*), COALESCE(MAX(id), 0), (SELECT reviewed_at FROM review_log ORDER BY id DESC LIMIT 1) FROM review_log",
+            null,
+        ).use {
             it.moveToFirst()
-            LogStamp(it.getLong(0), it.getLong(1))
+            LogStamp(it.getLong(0), it.getLong(1), if (it.isNull(2)) null else it.getLong(2))
+        }
+
+    /** How many log rows come after [id], and when the row [id] was logged (null if it's gone). */
+    fun logAfter(id: Long): Pair<Long, Long?> =
+        readableDatabase.rawQuery(
+            "SELECT (SELECT COUNT(*) FROM review_log WHERE id > ?1), (SELECT reviewed_at FROM review_log WHERE id = ?1)",
+            arrayOf(id.toString()),
+        ).use {
+            it.moveToFirst()
+            it.getLong(0) to if (it.isNull(1)) null else it.getLong(1)
         }
 
     /**
-     * Every recognition review's mastery change, oldest first, read [pageSize] rows at a time.
+     * Every recognition review's mastery change logged after row [after], oldest first, read [pageSize] rows at a time.
      * One cursor over the whole log is slow: Android refills its 2 MB window by running the
      * query again from the first row, so a long log was read many times over (#478).
      */
-    fun masteryChanges(pageSize: Int = MASTERY_PAGE): List<MasteryChange> = buildList {
+    fun masteryChanges(after: Long = 0, pageSize: Int = MASTERY_PAGE): List<MasteryChange> = buildList {
         val direction = Direction.RECOGNITION.value.toString()
-        var after = 0L
+        var after = after
         while (true) {
             val read = readableDatabase.rawQuery(MASTERY_CHANGES, arrayOf(direction, after.toString(), pageSize.toString())).use { c ->
                 while (c.moveToNext()) {
