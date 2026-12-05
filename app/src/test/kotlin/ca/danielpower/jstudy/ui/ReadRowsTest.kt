@@ -71,9 +71,8 @@ class ReadRowsTest {
         assertEquals(
             listOf(
                 "title", "progress",
-                "label:Next on your path", "lead:ramen",
+                "label:Next on your path", "lead:ramen", "main:share",
                 "label:Side stories", "side:stalls",
-                "label:main", "main:share",
                 "at-level",
                 "label:Optional", "optional-note", "optional:warm-ups",
                 "coming-up",
@@ -89,6 +88,54 @@ class ReadRowsTest {
             listOf("label:Next on your path", "lead:ramen", "label:Branching off your path", "branching:share", "label:Side stories", "side:stalls", "at-level"),
             keys(state).drop(2).take(7),
         )
+    }
+
+    @Test
+    fun `other open main-line stories sit with the next chapter, above the branches, finished ones below`() {
+        val done = series("done", read = 2)
+        val branch = series("sora")
+        val job = series("job")
+        val state = Screen.Stories(
+            listOf(done, ramen, branch, share, stalls, job), next = ramen.chapters[1], branches = mapOf("sora" to "After 0", "stalls" to "After 1"),
+        )
+        assertEquals(
+            listOf(
+                "label:Next on your path", "lead:ramen", "main:share", "main:job",
+                "label:Branching off your path", "branching:sora",
+                "label:Side stories", "side:stalls",
+                "label:main", "main:done",
+            ),
+            keys(state).drop(2),
+        )
+        assertEquals("Also open", readRows(state, false, false).filterIsInstance<ReadRow.Label>().single { it.key == "label:main" }.text)
+    }
+
+    @Test
+    fun `a started branch stays first among the branches while a main-line story leads`() {
+        val early = series("early", read = 1)
+        val late = series("late")
+        val points = mapOf("early" to point(0), "late" to point(5))
+        val state = Screen.Stories(listOf(ramen, share, late, early), next = ramen.chapters[1], branches = points.mapValues { it.value.label }, branchPoints = points)
+        assertEquals(
+            listOf("label:Next on your path", "lead:ramen", "main:share", "label:Branching off your path", "branching:early", "branching:late"),
+            keys(state).drop(2),
+        )
+    }
+
+    @Test
+    fun `with a branch leading, the open main-line stories still come before the other branches`() {
+        val sora = series("sora", read = 1)
+        val other = series("other")
+        val state = Screen.Stories(listOf(share, sora, other), next = sora.chapters[1], branches = mapOf("sora" to "After 0", "other" to "After 1"))
+        assertEquals(listOf("label:Next on your path", "lead:sora", "main:share", "label:Branching off your path", "branching:other"), keys(state).drop(2))
+    }
+
+    @Test
+    fun `past the limit, open main-line stories come first on your path, finished ones last`() {
+        val done = series("done", read = 2)
+        val sora = series("sora")
+        val state = Screen.Stories(listOf(done, sora, share), pace = Pace(20, 20, 0, 50), branches = mapOf("sora" to "After 0"))
+        assertEquals(listOf("path:share", "path:sora", "path:done"), keys(state).filter { it.startsWith("path:") })
     }
 
     @Test

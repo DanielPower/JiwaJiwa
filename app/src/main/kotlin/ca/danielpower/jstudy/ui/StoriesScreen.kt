@@ -131,6 +131,7 @@ import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.StoryPath
+import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.core.unexplainedConjugation
 import ca.danielpower.jstudy.data.ChapterEntry
@@ -235,6 +236,10 @@ internal fun openBranches(path: List<SeriesEntry>, points: Map<String, BranchPoi
         place,
     )
 
+/** A story on the main line, not a side story or branch, with a chapter open to read. */
+private fun openMainLine(entry: SeriesEntry, state: Screen.Stories) =
+    !entry.series.side && entry.series.id !in state.offMain && entry.next != null
+
 /** The Read tab's rows for [state], with the folds open or not. */
 internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen: Boolean, branchesOpen: Boolean = false): List<ReadRow> = buildList {
     add(ReadRow.Title)
@@ -265,18 +270,24 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
         }
         add(ReadRow.Label("Your path", gap = true))
         val listed = state.nothingNew.filter { it.series.single }.map { it.series.id }.toSet()
-        shown.filter { it.series.id !in listed }.forEach { add(ReadRow.Story(it, "path", dimmed = true)) }
+        // Main-line stories with a chapter open come first here too (#516).
+        shown.filter { it.series.id !in listed }.sortedByDescending { openMainLine(it, state) }.forEach { add(ReadRow.Story(it, "path", dimmed = true)) }
         atLevelFold(atLevel)
     } else {
-        // Home's pick leads (#295), then the stories branching off, then the side stories, each saying where it branches off, then the rest of the path.
+        // Home's pick leads (#295), with the other open main-line stories right under it (#516), then the stories
+        // branching off, then the side stories, each saying where it branches off, then the rest of the path.
         val lead = state.next?.let { n -> state.path.firstOrNull { it.series.id == n.series.id } }
         if (lead != null) {
             add(ReadRow.Label("Next on your path", gap = false))
             add(ReadRow.Story(lead, "lead", next = state.next, branch = state.branches[lead.series.id], lead = true))
         }
+        val (upNext, rest) = shown.filter { it.series.id != lead?.series?.id }.partition { openMainLine(it, state) }
+        if (upNext.isNotEmpty()) {
+            if (lead == null) add(ReadRow.Label("Next on your path", gap = false))
+            upNext.forEach { add(ReadRow.Story(it, "main")) }
+        }
         // A story that branches off partway through another has its own group, ahead of the side stories:
         // it brings new words, so it's part of the path, not a break from it (#399).
-        val rest = shown.filter { it.series.id != lead?.series?.id }
         val (side, others) = rest.partition { it.series.side }
         val (branching, main) = others.partition { it.series.id in state.branches }
         if (branching.isNotEmpty()) {
@@ -298,7 +309,9 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
             side.forEach { add(ReadRow.Story(it, "side", branch = state.branches[it.series.id])) }
         }
         if (main.isNotEmpty()) {
-            add(ReadRow.Label(if (lead == null && side.isEmpty() && branching.isEmpty()) "Ready to read" else "Also open", gap = true, key = "label:main"))
+            // Main-line stories with no chapter open: the ones you've finished, or waiting for more.
+            val first = lead == null && upNext.isEmpty() && side.isEmpty() && branching.isEmpty()
+            add(ReadRow.Label(if (first) "Ready to read" else "Also open", gap = true, key = "label:main"))
             main.forEach { add(ReadRow.Story(it, "main", branch = state.branches[it.series.id])) }
         }
         // After them, so the stories above are the ones to read next.
@@ -336,7 +349,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
         items(rows, key = { it.key }, contentType = { it::class }) { row ->
             when (row) {
                 ReadRow.Title -> Text("Read", style = MaterialTheme.typography.headlineMedium)
-                ReadRow.Progress -> PathProgress(state.path)
+                ReadRow.Progress -> PathProgress(state.path, state.next?.series?.id, state.offMain)
                 is ReadRow.PaceMeter -> PaceMeter(row.pace)
                 is ReadRow.Nudge -> NudgeCard(row.pace, onReview = vm::startReview)
                 is ReadRow.Label -> SectionLabel(row.text, Modifier.padding(top = if (row.gap) 8.dp else 0.dp))
@@ -702,7 +715,7 @@ private fun newLabel(entry: ChapterEntry): String {
  * chapters and filled as far as you've read it. Side stories aren't counted.
  */
 @Composable
-private fun PathProgress(path: List<SeriesEntry>) {
+private fun PathProgress(path: List<SeriesEntry>, next: String?, offMain: Set<String>) {
     val main = progressStories(path)
     if (main.isEmpty()) return
     val seal = MaterialTheme.colorScheme.primary
@@ -724,7 +737,7 @@ private fun PathProgress(path: List<SeriesEntry>) {
                 }
             }
         }
-        val current = main.indexOfFirst { it.readCount < it.chapters.size }
+        val current = nowIn(main, next, offMain)
         Text(
             if (current < 0) {
                 buildAnnotatedString { append("Every story on the path read") }
@@ -739,6 +752,18 @@ private fun PathProgress(path: List<SeriesEntry>) {
             color = muted,
         )
     }
+}
+
+/**
+ * Which of [PathProgress]'s [stories] you're in: the one Home suggests ([next], by id), branch or not,
+ * while it's counted and unfinished; else the first unfinished one, main line before [offMain] (#516);
+ * or -1 once all are read.
+ */
+internal fun nowIn(stories: List<SeriesEntry>, next: String?, offMain: Set<String>): Int {
+    val unfinished = stories.indices.filter { stories[it].readCount < stories[it].chapters.size }
+    return unfinished.firstOrNull { stories[it].series.id == next }
+        ?: Suggest.mainLineFirst(unfinished) { stories[it].series.id in offMain }.firstOrNull()
+        ?: -1
 }
 
 /**

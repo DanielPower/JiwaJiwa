@@ -1974,9 +1974,12 @@ class Repository private constructor(context: Context) {
      */
     fun branchPoints(): Map<String, BranchPoint> {
         val read = storyPath().flatMap { it.chapters }.filter { it.read }.mapTo(HashSet()) { it.chapter.story.id }
-        return catalog.series.filter { s -> s.side || s.after.any { a -> catalog.series.none { it.id == a } } }
+        return catalog.series.filter(::isBranch)
             .mapNotNull { s -> catalog.branchPoint(s, read)?.let { s.id to it } }.toMap()
     }
+
+    /** Whether [series] is off the main line ([StoryCatalog.isBranch]). */
+    fun isBranch(series: PathSeries) = catalog.isBranch(series)
 
     /** Each branch point as a card says it: "After Ramen night 3 · Which one?". */
     fun branches(points: Map<String, BranchPoint> = branchPoints()): Map<String, String> = points.mapValues { it.value.label }
@@ -2019,6 +2022,7 @@ class Repository private constructor(context: Context) {
             // A chapter added behind you comes next once, so it isn't missed (#374).
             resumed = resumed ?: chapters.firstOrNull { it.warmUp && !it.read } ?: chapters.firstOrNull { it.added },
             new = { !it.nothingNew || unread.isNotEmpty() && unread.any { k -> k in it.story.body } },
+            branch = { isBranch(path[it].series) },
         ) ?: open.firstOrNull()
         val side = path.mapNotNull { it.nothingNewNext }.firstOrNull { it.story.id != current?.story?.id }
         val pace = pace(now)

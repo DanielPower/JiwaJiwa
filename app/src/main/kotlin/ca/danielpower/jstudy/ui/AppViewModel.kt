@@ -268,6 +268,8 @@ sealed interface Screen {
         val branches: Map<String, String> = emptyMap(),
         /** The same branch points in full, by story id, for ordering the ones branching off your path. */
         val branchPoints: Map<String, BranchPoint> = emptyMap(),
+        /** The ids of the stories off the main line ([Repository.isBranch]), as Home counts them. */
+        val offMain: Set<String> = branches.keys,
         /** Asked for from the limit sheet: the chapters with nothing new lead, as they do past the limit (#311). */
         val nothingNewFirst: Boolean = false,
     ) : Screen
@@ -1192,6 +1194,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             next = next,
             branches = repo.branches(branchPoints),
             branchPoints = branchPoints,
+            offMain = path.filter { repo.isBranch(it.series) }.mapTo(HashSet()) { it.series.id },
             nothingNewFirst = nothingNewFirst,
         )
     }
@@ -1415,8 +1418,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     /**
-     * After [chapter]: its story's next chapter you haven't read ([Suggest.after]), or else the next story on the
-     * path that has one.
+     * After [chapter]: its story's next chapter you haven't read ([Suggest.after]), or else the first story on the
+     * path that has one, main line before branches.
      */
     private fun nextStep(chapter: ChapterEntry): NextStep? = repo.onePath {
         val path = repo.storyPath()
@@ -1429,7 +1432,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             fun name(c: ChapterEntry) = "${c.chapter.number}. ${c.chapter.story.title}"
             NextStep(after.story.id, pace.withNew("Next: ${name(after)}", adds(after)))
         } else {
-            val other = path.firstOrNull { it.series.id != chapter.series.id && it.next != null } ?: return@onePath null
+            val other = Suggest.otherStory(path, here = { it.series.id == chapter.series.id }, open = { it.next != null }) { repo.isBranch(it.series) }
+                ?: return@onePath null
             NextStep(other.next!!.story.id, pace.withNew("Next story: ${other.series.title}", adds(other.next!!)))
         }
         // A story that branches off here, as a quiet second way on (#295); Next stays the main one.

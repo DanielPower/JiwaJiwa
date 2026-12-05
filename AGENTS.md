@@ -283,7 +283,10 @@ Other features (all shipped):
   quiet blue "or ..." line under it (`core/Home.kt` `Suggest`): reviews
   first once due reviews reach the review nudge ("Catch up on reviews" only
   when some were due before today, else "Today's reviews", #325); else the chapter you left
-  part way, or the next one in the story you read last; a story with
+  part way, or the next one in the story you read last, branch or not,
+  else an open main-line story before a branch (a side story, or one that
+  follows a chapter; `StoryCatalog.isBranch`), as a chapter's end page
+  does for "Next story:" (#516); a story with
   nothing new (no words, grammar or kana) in any chapter it has left is
   passed over for the first on the path with something; one with something
   new further on keeps its next chapter, never skipping within a story
@@ -531,6 +534,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   the cast; JWJ Lesson Planner, 2026-12-03).
   A story card whose next open chapter comes after locked ones says so
   ("Chapters 1–2 open as you learn").
+- Read lists the other open main-line stories right under "Next on your
+  path", above the branches, and first under "Your path" past the pace
+  nudge; main-line stories with no chapter open (finished ones) stay in
+  "Also open" at the end (#516, which changes #399's order).
 - Read's "Branching off your path" shows a few and folds the rest under
   "More branches · N" (#485; `branchOrder` in app `StoriesScreen.kt`):
   stories you've started first (all of them show), then new ones by where
