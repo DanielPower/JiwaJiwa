@@ -345,7 +345,7 @@
   },
   {
     "id": "janai", "title": "～じゃない / じゃん", "title_en": "Isn't, right?", "points": ["janai", "jan"],
-    "summary": "～じゃない after a noun or na-adjective is the plain \"isn't\": ベースじゃない, it's not the bass. Said with a rise, it asks \"isn't it?\"",
+    "summary": "～じゃない after a noun or na-adjective is the plain \"isn't\": ベースじゃない, it's not the bass. Said with a rise, it asks \"isn't it?\", and ～じゃん says \"see?\".",
     "parts": [
       ["ケンタさんじゃない。", "It's not Kenta."],
       "～じゃない is the negative of だ, the way ～ない is the negative of a verb. With です it's ～じゃないです.",
@@ -407,7 +407,7 @@
   },
   {
     "id": "tte", "title": "～って / ～という", "title_en": "Says, called", "points": ["tte", "toiu"],
-    "summary": "って is a casual と言う: 歌うって, says she's singing, or 歌うって？, she's singing, you say?",
+    "summary": "って is a casual と言う: 歌うって, says she's singing, or 歌うって？, she's singing, you say? という names something: 『雪』という曲, a song called \"Snow\".",
     "parts": [
       ["ユキが歌うって？", "Yuki's singing, you say?"],
       "って quotes what someone said or wrote, and the verb after it often drops: 歌うって (言った). Said with a rise, it checks what you heard.",
@@ -497,7 +497,7 @@
       ["朝も、食べないで会社に来ました。", "I came to work without eating breakfast, too."],
       "In the middle of a sentence, ～ないで says how the next thing was done: without doing this one, or instead of it.",
       ["食べないで仕事をしてはいけません。", "You mustn't work without eating."],
-      "At the end of a sentence it asks someone not to do it, as friends say it: 撮らないで！, don't take pictures!"
+      "At the end of a sentence it asks someone not to do it, as friends say it: 撮らないで！, don't take pictures! The polite \"please don't\" that bosses and staff use is ～ないでください: 撮らないでください."
     ],
     "more": [
       ["ゲームの写真を、撮らないでください。", "Please don't take pictures of the game."],
