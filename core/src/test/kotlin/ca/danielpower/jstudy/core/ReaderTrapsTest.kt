@@ -60,6 +60,9 @@ class ReaderTrapsTest {
         Case("もう、終わり？", "終わり", "終わり", "おわり", "おわり"),
         Case("あの方は先生です。", "方", "方", "かた", "かた"),
         Case("もしもし、ハル？", "もしもし", "もしもし", "もしもし", "もしもし"),
+        // そうですね is a word, "that's right", but not the ～そう of looks like.
+        Case("そうですね。いいですよ。", "そうですね", "そうですね", "そうですね", "そうですね"),
+        Case("おいしそうですね。", "ね", "ね", "ね", null, "ne"),
         // ～方 is the verb and "how to", whether the tokenizer knows the noun (使い方) or not (行き方).
         Case("炊飯器の使い方がわからない。", "使い方", "使う", "つかいかた", "つかう", "kata"),
         Case("カレーの作り方を教えて。", "作り方", "作る", "つくりかた", "つくる", "kata"),
