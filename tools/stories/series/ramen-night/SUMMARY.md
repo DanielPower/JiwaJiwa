@@ -37,7 +37,7 @@ Alex and Yuki hand over their meal tickets and wait for their ramen.
 
 At the counter, Alex and Yuki add eggs and beer.
 
-- 15 words; 3 new of 3 allowed.
+- 18 words; 3 new of 3 allowed.
 - Teaches も (`mo`).
 - New: これ (N5), 卵 (たまご, N5), ビール (N5).
 
