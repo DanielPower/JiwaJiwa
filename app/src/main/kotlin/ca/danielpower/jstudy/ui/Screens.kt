@@ -221,12 +221,15 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
 
                 Column {
                     HorizontalDivider(color = MaterialTheme.colorScheme.onSurface)
-                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                        Count("New", summary.newCards, MaterialTheme.colorScheme.primary, Modifier.weight(1f))
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.SpaceBetween) {
+                        // Equal thirds cut "Learning" in two at large text; there each is as wide as its word.
+                        val large = largeText()
+                        val third = if (large) Modifier else Modifier.weight(1f)
+                        Count("New", summary.newCards, MaterialTheme.colorScheme.primary, third)
                         VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Count("Learning", summary.learning, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f).padding(start = 16.dp))
+                        Count("Learning", summary.learning, MaterialTheme.colorScheme.tertiary, third.padding(start = if (large) 0.dp else 16.dp))
                         VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Count("Due", summary.reviews, MaterialTheme.washi.verdigris, Modifier.weight(1f).padding(start = 16.dp))
+                        Count("Due", summary.reviews, MaterialTheme.washi.verdigris, third.padding(start = if (large) 0.dp else 16.dp))
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }

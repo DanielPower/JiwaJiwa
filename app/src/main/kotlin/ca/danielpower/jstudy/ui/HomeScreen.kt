@@ -278,7 +278,8 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    c.tag.uppercase(),
+                    // "of 15" stays together when large text wraps the tag.
+                    c.tag.uppercase().replace(" OF ", " OF\u00a0"),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp,
@@ -618,6 +619,7 @@ private fun Modifier.dashedOutline(color: Color, radius: Dp, dash: Float = 4f): 
 // ------------------------------------------------------------------ words graph
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 private fun WordsSection(words: List<WordDay>, waiting: String?) {
     var all by rememberSaveable { mutableStateOf(false) }
     // Level-filled and imported words aren't in the counts until you meet them, so the level you picked doesn't look ignored.
@@ -654,10 +656,16 @@ private fun WordsSection(words: List<WordDay>, waiting: String?) {
         WordsChart(shown)
         // This week's gains, against the end of the day a week ago.
         val weekAgo = words.getOrNull(words.size - 8) ?: WordDay(0, 0, 0, 0)
-        Row(Modifier.fillMaxWidth()) {
-            Total(last.seen, "seen", last.seen - weekAgo.seen, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f))
-            Total(last.known, "known", last.known - weekAgo.known, MaterialTheme.washi.verdigris, Modifier.weight(1f))
-            Total(last.mastered, "mastered", last.mastered - weekAgo.mastered, MaterialTheme.washi.pine, Modifier.weight(1f))
+        val totals: @Composable (Modifier) -> Unit = { modifier ->
+            Total(last.seen, "seen", last.seen - weekAgo.seen, MaterialTheme.colorScheme.tertiary, modifier)
+            Total(last.known, "known", last.known - weekAgo.known, MaterialTheme.washi.verdigris, modifier)
+            Total(last.mastered, "mastered", last.mastered - weekAgo.mastered, MaterialTheme.washi.pine, modifier)
+        }
+        // At large text each total is as wide as its words, and one that doesn't fit takes the next line.
+        if (largeText()) FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            totals(Modifier.padding(horizontal = 6.dp))
+        } else Row(Modifier.fillMaxWidth()) {
+            totals(Modifier.weight(1f))
         }
         Waiting()
     }
