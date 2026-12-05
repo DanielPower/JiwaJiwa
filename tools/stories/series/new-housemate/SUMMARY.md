@@ -136,7 +136,7 @@ At the live house, people take turns at the mic; Yuki only watches, and Kenta tu
 
 Walking home under the spring sky, everyone wants to hear Yuki sing next time.
 
-- 57 words; 3 new of 3 allowed.
+- 56 words; 3 new of 3 allowed.
 - New: 楽しい (たのしい, N5), 次 (つぎ, N5), 無理 (むり, N5).
 
 ### 16. Next time (`new-housemate/next-time`)

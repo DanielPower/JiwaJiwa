@@ -71,6 +71,12 @@ internal object Tokens {
         t.base == "勝る" && t.surface == "勝っ" -> t.copy(base = "勝つ", reading = "かっ", type = "五段・タ行")
         // 後 after の (仕事の後で) is あと; the tokenizer says のち.
         t.surface == "後" && t.pos2 == "非自立" -> t.copy(reading = "あと")
+        // 下 after の before で (机の下で) is した, "under", not the written もと, "under someone's guidance", and its で is
+        // "at", not だ.
+        t.surface == "下" && t.pos2 == "非自立" && prev?.surface == "の" && next?.surface == "で" ->
+            t.copy(pos2 = "一般", pos3 = "*", reading = "した")
+        t.surface == "で" && t.pos == "助動詞" && prev?.surface == "下" && prev.pos2 == "非自立" && before?.surface == "の" ->
+            Morpheme("で", "助詞", "格助詞", "一般", "*", "*", "で", "で")
         // 方 after あの, この, その or どの is a person (あの方), not ～のほう.
         t.surface == "方" && prev?.pos == "連体詞" && prev.base in setOf("あの", "この", "その", "どの") ->
             t.copy(pos2 = "一般", pos3 = "*", reading = "かた")
@@ -143,6 +149,14 @@ internal object Tokens {
                     Morpheme("やろ", "動詞", "自立", "*", "未然ウ接続", "五段・ラ行", "やる", "やろ"),
                     Morpheme("う", "助動詞", "*", "*", "基本形", "不変化型", "う", "う"),
                 ) to 2
+            // いつ opening a sentence (いつ、結婚するの？) is "when", not いる and the old perfect つ.
+            t.surface == "い" && t.base == "いる" && next?.surface == "つ" && next.pos == "助動詞" ->
+                listOf(Morpheme("いつ", "名詞", "代名詞", "一般", "*", "*", "いつ", "いつ")) to 2
+            // いただきます said on its own before a meal is the greeting, not いただく, "receive", made polite
+            // (これ、いただきます stays the verb).
+            t.surface == "いただき" && t.base == "いただく" && next?.base == "ます" && next.surface == "ます" &&
+                tokens.getOrNull(i - 1).let { it == null || (it.pos == "記号" && it.surface != "、") } && (after == null || after.pos == "記号") ->
+                listOf(Morpheme("いただきます", "感動詞", "*", "*", "*", "*", "いただきます", "いただきます")) to 2
             // ～てたんだ is ～てた and ん, not て and 歎: the い of ～ていた dropped.
             t.pos == "助詞" && t.pos2 == "接続助詞" && t.base in setOf("て", "で") && next?.surface == "たん" && next.pos == "名詞" ->
                 listOf(
