@@ -490,7 +490,8 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   lesson-free chapter comes between two that do (Arrival 1 to 3 excepted),
   both checked; at most 10 topics per 100 new words over any 10 chapters
   is a warning `:core:stories` prints. Reuse is guidance, with no count to
-  reach. A new N4 (or harder) topic is gated: it opens for a learner only
+  reach; a topic unused for over 8 chapters on a walk is a warning too
+  (`core/build/reports/grammar-gaps.md`). A new N4 (or harder) topic is gated: it opens for a learner only
   once they've started 400 of the 522 most common N5 words (Jiten's top
   3,000, `StoryPath.GATE`), and a chapter that brings one in on its walk
   must be past 400 there. The 23 N4 topics taught before the gate are

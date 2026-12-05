@@ -30,8 +30,30 @@ class StoryCheck(private val tools: StoryTools) {
     val steps = LinkedHashMap<String, StoryTools.Step>()
     val problems = ArrayList<Problem>()
 
-    /** What a writer should look at but the check lets pass: a long lead line, a fast grammar pace (#513 rule 3). */
+    /** What a writer should look at but the check lets pass: a long lead line, a fast grammar pace (#513 rule 3), a topic gone quiet. */
     val warnings = ArrayList<Problem>()
+
+    /**
+     * How many sentences of each chapter use each topic, by chapter id and topic id. A topic about words
+     * (counting, これ / それ) has no point in the text, so it's the sentences with a word from its forms table.
+     */
+    private val topicUses: Map<String, Map<String, Int>> by lazy {
+        val topicOf = catalog.grammar.flatMap { t -> t.points.map { it to t.id } }.toMap()
+        val wordTopics = catalog.grammar.filter { t -> t.points.none { grammarPoint(it)?.inText == true } }
+            .associate { t -> t.id to t.forms?.rows.orEmpty().flatMap { it.cells }.toSet() }
+        catalog.chapters.associate { (_, c) ->
+            val counts = HashMap<String, Int>()
+            for (words in tools.text.getValue(c.story.id)) for (range in sentenceRanges(words)) {
+                val used = range.flatMap { i -> words[i].grammar.mapNotNull { topicOf[it.point.id] } }.toMutableSet()
+                for ((t, cells) in wordTopics) if (range.any { words[it].lemma in cells || words[it].surface in cells }) used += t
+                for (t in used) counts.merge(t, 1, Int::plus)
+            }
+            c.story.id to counts
+        }
+    }
+
+    /** Each story's part of the grammar gap report ([gaps]), by story id, in catalog order. */
+    val gapReport = LinkedHashMap<String, List<GapRow>>()
 
     /** Words the reader may have looked up wrong, by page: entries off the JLPT lists where one on them is written the same. */
     val readings = LinkedHashMap<String, List<String>>()
@@ -175,6 +197,7 @@ class StoryCheck(private val tools: StoryTools) {
             val walked = tools.walk(series) { problem(series.id, "no story or chapter $it") }
             val met = HashSet<String>()
             pace(series, walked)
+            gaps(series, walked)
             for ((i, step) in walked.withIndex()) {
                 val c = step.chapter
                 met += c.meets.map { it.name }
@@ -454,6 +477,71 @@ class StoryCheck(private val tools: StoryTools) {
     }
 
     /**
+     * A topic's use along a story's walk: where it came in ([lesson], when [series] brings it in, with its
+     * sentences in the [SOON] chapters after), and its longest run of chapters with no use that a use in one
+     * of [series]'s own chapters closes ([gap], from [from] to [to], which may be in a story before it), and
+     * the run still open at the walk's end ([open]).
+     */
+    data class GapRow(
+        val topic: String,
+        val lesson: String?,
+        val soon: Int?,
+        val gap: Int,
+        val from: String?,
+        val to: String?,
+        val open: Int,
+    )
+
+    /**
+     * Guidance, not a rule (grammar pace rule 4 in tools/stories/AGENTS.md): each topic's longest run of chapters on [series]'s walk with no
+     * use of it, past the chapter that brings it in, so a story can bring a point back on purpose. A run over
+     * [GAP_WARN] chapters that a use in one of [series]'s chapters closes is a warning; every row goes in
+     * [gapReport]. Uses are sentences ([topicUses]); the walk counts every chapter, side stories listed in it too.
+     */
+    private fun gaps(series: PathSeries, walked: List<StoryTools.Step>) {
+        // A side story brings nothing in, and its walk skips the chapters it doesn't follow.
+        if (series.prologue || series.side || walked.none { it.own }) return
+        val rows = ArrayList<GapRow>()
+        for (t in catalog.grammar) {
+            val start = walked.indexOfFirst { t.id in it.topics || it.grammar.containsAll(t.points) }
+            if (start < 0) continue
+            fun uses(i: Int) = topicUses[walked[i].chapter.story.id]?.get(t.id) ?: 0
+            val lesson = walked[start].takeIf { it.own && t.id in it.topics }?.chapter?.story?.id
+            val soon = lesson?.let { (start + 1..minOf(start + SOON, walked.size - 1)).sumOf(::uses) }
+            var best: Triple<Int, Int, Int>? = null
+            var last = start
+            for (i in start + 1 until walked.size) {
+                if (uses(i) == 0) continue
+                val run = i - last - 1
+                if (run > 0 && walked[i].own && run > (best?.first ?: 0)) best = Triple(run, last + 1, i - 1)
+                last = i
+            }
+            val open = walked.size - 1 - last
+            if (lesson == null && best == null && open == 0) continue
+            val (gap, from, to) = best ?: Triple(0, -1, -1)
+            rows += GapRow(t.id, lesson, soon, gap, walked.getOrNull(from)?.chapter?.story?.id, walked.getOrNull(to)?.chapter?.story?.id, open)
+            if (gap > GAP_WARN) warnings += Problem(series.id, "grammar gap: ${t.id} unused for $gap chapters, ${walked[from].chapter.story.id} to ${walked[to].chapter.story.id}; bring it back where it reads naturally")
+        }
+        gapReport[series.id] = rows
+    }
+
+    /** The gap report ([gaps]) as Markdown, a table a story. */
+    fun gapMarkdown(): String = buildString {
+        appendLine("# Grammar gaps")
+        appendLine()
+        appendLine("Written by `./gradlew -PcoreOnly=true :core:stories`. Guidance, not a rule: each topic's longest run of chapters with no use on each story's walk, closed by a use in that story (the run itself can start in a story before it), and the sentences using it in the $SOON chapters after the chapter that brings it in. Over $GAP_WARN chapters is a warning.")
+        for ((id, rows) in gapReport) {
+            if (rows.isEmpty()) continue
+            appendLine()
+            appendLine("## $id")
+            appendLine()
+            appendLine("| Topic | Brought in | Uses in the next $SOON | Longest gap | From | To | Unused at the end |")
+            appendLine("| --- | --- | --- | --- | --- | --- | --- |")
+            for (r in rows) appendLine("| ${r.topic} | ${r.lesson ?: ""} | ${r.soon ?: ""} | ${r.gap} | ${r.from ?: ""} | ${r.to ?: ""} | ${r.open} |")
+        }
+    }
+
+    /**
      * What's wrong with a prologue chapter: a cast, a grammar topic or
      * grammar of any kind, or a kana the course hasn't taught by its set
      * (chapter n has the first n sets).
@@ -596,6 +684,10 @@ class StoryCheck(private val tools: StoryTools) {
         private const val PACE_TOPICS = 10
         private const val PACE_CHAPTERS = 10
         private const val PACE_FREE = 11
+
+        /** A topic unused for more chapters than this in a row is a warning ([gaps]); its first uses are counted over [SOON]. */
+        private const val GAP_WARN = 8
+        private const val SOON = 2
 
         /** A run of Japanese in a lesson's notes this short is checked for what it reads as. */
         private const val SHORT_RUN = 3

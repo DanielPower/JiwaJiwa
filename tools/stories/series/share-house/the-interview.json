@@ -4,7 +4,7 @@
   "meets": [{"name": "店長", "about": "runs the ramen shop where Alex works", "voice": "man", "pitch": 0.88}],
   "senses": {"お願いする": 2},
   "paragraphs": [
-    [["ここだ。", "Here it is."], ["駅からここまで、人が多い。", "It's crowded all the way from the station."], ["ラーメンと、ビールと、人。", "Ramen, beer and people."]],
+    [["ここだ。", "Here it is."], ["駅からここまで、人が多い。", "It's crowded all the way from the station."], ["…ラーメン、食べたい。", "…I want ramen."]],
     [["店長が来た。", "The manager came over."], ["大きい人だ。", "He's a big guy."]],
     [["店長|「アレックスさん？」", "\"Alex?\""], ["アレックス|「はい！」", "\"Yes!\""]],
     [["店長|「ラーメンとビール、好きですか？」", "\"You like ramen and beer?\""], ["アレックス|「はい、好きです！おいしいです！」", "\"Yes, I love them! They're delicious!\""]],
