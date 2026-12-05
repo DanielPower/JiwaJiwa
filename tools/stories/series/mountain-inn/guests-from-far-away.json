@@ -2,11 +2,11 @@
   "title": "Guests from far away",
   "plot": "A taxi brings a family from Australia up the narrow road: a mother who speaks careful Japanese, a father who loves Japan, and a boy who has never used chopsticks. At dinner in the cherry room, the boy can't pick anything up, and Kota says he'll teach him.",
   "paragraphs": [
-    [["次の日の午後。", "The next afternoon."]],
+    [["次の日の午後。", "The next afternoon."], ["今日は、土曜日。", "It was Saturday."]],
     [["村の細い道を、タクシーが、ゆっくり来た。", "A taxi came slowly up the village's narrow road."]],
     [["この村に、タクシーは、あまり来ない。", "Taxis don't come to this village much."], ["村の人は、みんな、それを見ている。", "Everyone in the village was watching it."]],
     [["タクシーは、門の前で止まった。", "The taxi stopped in front of the gate."], ["中から、三人が出た。", "Three people got out."]],
-    [["タクシーの人も、門を見て、「古い門ですね」と言った。", "Even the taxi driver looked at the gate and said, \"That's an old gate.\""]],
+    [["タクシーの人は、門を見て、「古い門ですね」と言った。", "The taxi driver looked at the gate and said, \"That's an old gate.\""]],
     [["外国人の家族だ。", "A family from another country."], ["小さい男の子もいる。", "There was a little boy, too."], ["男の子は、ハヤトより少し小さい。", "He was a bit smaller than Hayato."]],
     [["森田さん|「いらっしゃいませ。」", "\"Welcome.\""], ["ハヤト|「いらっしゃい！」", "\"Welcome!\""]],
     [["ハヤトは、朝から、門の前で、ずっと待っていた。", "Hayato had been waiting at the gate since morning."]],
@@ -20,12 +20,12 @@
     [["森田さん|「遠い所から、ありがとうございます。三日、泊まりますね。」", "\"Thank you for coming so far. You're staying three nights, aren't you?\""]],
     [["女の人|「はい。三日、泊まります。静かな村ですね。」", "\"Yes, three nights. It's a quiet village.\""]],
     [["女の人|「温泉も、楽しみです。」", "\"We're looking forward to the hot spring, too.\""], ["森田さん|「温泉は、夜が、とてもいいですよ。」", "\"The hot spring is lovely at night.\""]],
-    [["僕は、荷物を持って、桜の部屋まで歩いた。", "I carried their bags to the cherry room."], ["廊下は、今朝も、きれいだ。", "The corridor was spotless again this morning."]],
+    [["僕は、荷物を持って、桜の部屋まで歩いた。", "I carried their bags to the cherry room."], ["廊下は、今朝、磨いたから、きれいだ。", "The corridor was spotless. We'd polished it this morning."]],
     [["部屋に入って、男の子が言った。", "When we went into the room, the boy said:"]],
     [["男の子|「これ、何？」", "\"What's this?\""], ["コウタ|「布団です。ここで、寝ます。」", "\"It's a futon. You sleep on it.\""], ["男の子|「ここで？」", "\"Here?\""]],
     [["男の子は、布団の上に座って、笑った。", "The boy sat down on a futon and laughed."], ["女の人|「布団で寝るのは、初めてです。」", "\"It's our first time sleeping on futons.\""]],
     [["男の人|「いい部屋ですね。あの絵も、きれい。」", "\"It's a nice room. That picture's beautiful, too.\""], ["昨日、僕が掛けた絵だ。", "The picture I'd hung yesterday."]],
-    [["夜、サエさんのご飯を持って、部屋に行った。", "In the evening, I took Sae's dinner to their room."]],
+    [["夜、サエさんのご飯を持って、部屋に行った。", "In the evening, I took the dinner Sae had made to their room."]],
     {"note": "At an inn like this, dinner is often brought to the guests' own room."},
     [["ご飯と卵と、ほかにも、たくさん。", "Rice, egg, and lots more."], ["僕は、全部、きれいに並べた。", "I set everything out neatly."], ["箸も、三人の前に並べた。", "I set chopsticks in front of each of them, too."]],
     [["サエさんのご飯は、いつも、とてもおいしい。", "Sae's cooking is always delicious."]],
@@ -40,7 +40,7 @@
     [["廊下に出たら、ハヤトがいた。", "When I came out into the corridor, Hayato was there."]],
     [["ハヤト|「あの男の子、箸、だめなの？」", "\"That boy can't do chopsticks?\""], ["コウタ|「まだね。」", "\"Not yet.\""]],
     [["ハヤト|「僕も、最初は、だめだった。」", "\"I couldn't either, at first.\""], ["ハヤトは、少し考えて、言った。", "Hayato thought for a moment, then said:"], ["ハヤト|「明日、僕も教える。」", "\"Tomorrow, I'll teach him too.\""]],
-    [["ハヤト|「お兄さん、オーストラリアって、どこ？」", "\"Where's Australia?\""], ["コウタ|「すごく遠い所。」", "\"Somewhere really far away.\""]],
+    [["ハヤト|「お兄さん、オーストラリアって、どこ？」", "\"Mister, where's Australia?\""], ["コウタ|「すごく遠い所。」", "\"Somewhere really far away.\""]],
     [["遠い所から来た家族。", "A family from far away."], ["その夜、桜の部屋は、ずっと楽しそうだった。", "That night, the cherry room sounded happy for a long time."], ["男の子の笑う声が、廊下まで聞こえた。", "I could hear the boy laughing all the way down the corridor."]]
   ]
 }

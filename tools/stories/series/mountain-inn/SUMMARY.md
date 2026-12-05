@@ -55,7 +55,7 @@ Three guests are coming tomorrow, and Morita-san gives Kota his first room to ge
 
 A taxi brings a family from Australia up the narrow road: a mother who speaks careful Japanese, a father who loves Japan, and a boy who has never used chopsticks. At dinner in the cherry room, the boy can't pick anything up, and Kota says he'll teach him.
 
-- 235 words; 7 new of 7 allowed.
+- 238 words; 7 new of 7 allowed.
 - New: タクシー (N5), 外国人 (がいこくじん, N5), 男の子 (おとこのこ, N5), いらっしゃい (N5), オーストラリア (N5), 泊まる (とまる, N4), 箸 (はし, N5).
 
 ## Known at the end
