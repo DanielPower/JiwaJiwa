@@ -1,0 +1,344 @@
+{
+  "title": "A call from Kanazawa",
+  "plot": "Nine at night, and Wataru is still at the office in Tokyo when his older sister Chie calls from Kanazawa: their grandmother turns eighty on the 7th, a Tuesday, their parents are abroad, and it's up to the two of them.",
+  "meets": [
+    {
+      "name": "ワタル",
+      "about": "Narrates; 25, works for a company in Tokyo",
+      "voice": "man",
+      "pitch": 1.05
+    },
+    {
+      "name": "チエ",
+      "about": "Wataru's older sister; 31, lives in Kanazawa near their grandmother",
+      "voice": "woman",
+      "pitch": 0.97
+    }
+  ],
+  "paragraphs": [
+    [
+      [
+        "夜の九時。",
+        "Nine at night."
+      ],
+      [
+        "僕は、まだ会社にいた。",
+        "I was still at the office."
+      ],
+      [
+        "ほかの人は、もうみんな帰った。",
+        "Everyone else had already gone home."
+      ],
+      [
+        "会社の中は、とても静かだ。",
+        "The office was very quiet."
+      ]
+    ],
+    [
+      [
+        "僕は、ワタル。",
+        "I'm Wataru."
+      ],
+      [
+        "東京の会社で働いている。",
+        "I work for a company in Tokyo."
+      ],
+      [
+        "仕事は忙しいけど、嫌いじゃない。",
+        "Work is busy, but I don't mind it."
+      ]
+    ],
+    [
+      [
+        "スマホに、電話が来た。",
+        "My phone rang."
+      ],
+      [
+        "チエからだ。",
+        "It was Chie."
+      ]
+    ],
+    [
+      [
+        "チエは、僕のお姉さんだ。",
+        "Chie is my older sister."
+      ],
+      [
+        "金沢に住んでいる。",
+        "She lives in Kanazawa."
+      ],
+      [
+        "僕が生まれた町だ。",
+        "The town I was born in."
+      ],
+      [
+        "僕は、去年の冬から、一回も帰っていない。",
+        "I hadn't been back once since last winter."
+      ]
+    ],
+    [
+      [
+        "チエ|「もしもし、ワタル？今、大丈夫？」",
+        "\"Hello, Wataru? Is now okay?\""
+      ]
+    ],
+    [
+      [
+        "ワタル|「うん。まだ会社だけど。」",
+        "\"Yeah. I'm still at work, though.\""
+      ]
+    ],
+    [
+      [
+        "チエ|「また？もう九時だよ。」",
+        "\"Again? It's nine already.\""
+      ]
+    ],
+    [
+      [
+        "ワタル|「仕事が多いんだ。どうしたの？」",
+        "\"There's a lot of work. What's up?\""
+      ]
+    ],
+    [
+      [
+        "チエ|「おばあちゃんの話。」",
+        "\"It's about Grandma.\""
+      ]
+    ],
+    [
+      [
+        "ワタル|「おばあちゃん？元気？」",
+        "\"Grandma? Is she okay?\""
+      ]
+    ],
+    [
+      [
+        "チエ|「元気だよ。とても元気。」",
+        "\"She's fine. Very fine.\""
+      ],
+      [
+        "チエ|「ワタル、七日、覚えてる？」",
+        "\"Wataru, do you remember the 7th?\""
+      ]
+    ],
+    [
+      [
+        "僕は、少し考えた。",
+        "I thought for a moment."
+      ]
+    ],
+    [
+      [
+        "ワタル|「七日？あ！」",
+        "\"The 7th? Oh!\""
+      ]
+    ],
+    [
+      [
+        "チエ|「そう。おばあちゃん、七日で八十になるんだよ。」",
+        "\"Right. Grandma turns eighty on the 7th.\""
+      ]
+    ],
+    [
+      [
+        "ワタル|「もう八十か。すごいね。」",
+        "\"Eighty already. Wow.\""
+      ]
+    ],
+    [
+      [
+        "チエ|「七日は火曜日だけど、その前の週末に、みんなを呼びたいの。」",
+        "\"The 7th is a Tuesday, but I want to have everyone over the weekend before.\""
+      ]
+    ],
+    [
+      [
+        "ワタル|「お父さんとお母さんは？」",
+        "\"What about Mom and Dad?\""
+      ]
+    ],
+    [
+      [
+        "チエ|「二人は、まだ外国だよ。夏まで帰らない。」",
+        "\"They're still abroad. They won't be back until summer.\""
+      ]
+    ],
+    [
+      [
+        "そうだ。",
+        "That's right."
+      ],
+      [
+        "両親は、今、外国で働いている。",
+        "Our parents are working abroad now."
+      ]
+    ],
+    [
+      [
+        "チエ|「だから、私たち二人でやるの。」",
+        "\"So it's up to the two of us.\""
+      ]
+    ],
+    [
+      [
+        "ワタル|「僕も？」",
+        "\"Me too?\""
+      ]
+    ],
+    [
+      [
+        "チエ|「もちろん。ワタルも、金沢に来て。」",
+        "\"Of course. You come to Kanazawa too.\""
+      ]
+    ],
+    [
+      [
+        "チエ|「ワタル、最後におばあちゃんに電話したの、いつ？」",
+        "\"Wataru, when did you last call Grandma?\""
+      ]
+    ],
+    [
+      [
+        "ワタル|「えっと…冬かな。」",
+        "\"Um… in the winter, maybe.\""
+      ]
+    ],
+    [
+      [
+        "チエ|「ほら。おばあちゃん、何も言わないけど、寂しいんだよ。」",
+        "\"See? Grandma doesn't say anything, but she's lonely.\""
+      ]
+    ],
+    [
+      [
+        "ワタル|「でも、仕事が…。」",
+        "\"But work…\""
+      ]
+    ],
+    [
+      [
+        "チエ|「休みを取って。おばあちゃん、八十だよ。」",
+        "\"Take some time off. Grandma's turning eighty.\""
+      ]
+    ],
+    [
+      [
+        "僕は、おばあちゃんの家を思い出した。",
+        "I thought of Grandma's house."
+      ],
+      [
+        "古くて大きい家。",
+        "A big old house."
+      ],
+      [
+        "庭があって、いつもお菓子があった。",
+        "It had a garden, and there were always sweets."
+      ],
+      [
+        "おばあちゃんは料理が上手で、僕は、おばあちゃんのご飯が大好きだった。",
+        "Grandma was a good cook, and I loved her food."
+      ]
+    ],
+    [
+      [
+        "子供のとき、毎日、あの家で遊んだ。",
+        "When I was a kid, I played at that house every day."
+      ]
+    ],
+    [
+      [
+        "おばあちゃんは、一回も東京に来たことがない。",
+        "Grandma has never once come to Tokyo."
+      ],
+      [
+        "いつも、『金沢がいい』と言う。",
+        "She always says, \"Kanazawa suits me.\""
+      ]
+    ],
+    [
+      [
+        "ワタル|「わかった。休みを取るよ。」",
+        "\"Okay. I'll take some time off.\""
+      ]
+    ],
+    [
+      [
+        "チエ|「土曜日まで、いられる？準備が、たくさんあるから。」",
+        "\"Can you stay through Saturday? There's a lot to get ready.\""
+      ]
+    ],
+    [
+      [
+        "ワタル|「土曜日まで？…うん、大丈夫だと思う。」",
+        "\"Through Saturday? …Yeah, I think that's fine.\""
+      ]
+    ],
+    [
+      [
+        "チエ|「ありがとう。おばあちゃんには、私が話すね。じゃあ、またね。」",
+        "\"Thanks. I'll tell Grandma. Talk soon.\""
+      ]
+    ],
+    [
+      [
+        "電話が終わった。",
+        "The call ended."
+      ]
+    ],
+    [
+      [
+        "スマホで、七日を見た。",
+        "I looked up the 7th on my phone."
+      ],
+      [
+        "本当に、火曜日だ。",
+        "It really was a Tuesday."
+      ]
+    ],
+    [
+      [
+        "おばあちゃんは、金沢の古い家に、一人で住んでいる。",
+        "Grandma lives alone in an old house in Kanazawa."
+      ],
+      [
+        "チエの家は、その近くだ。",
+        "Chie's place is near it."
+      ],
+      [
+        "僕は、東京。",
+        "I'm in Tokyo."
+      ],
+      [
+        "お父さんとお母さんは、外国。",
+        "Mom and Dad are abroad."
+      ]
+    ],
+    [
+      [
+        "窓の外は、東京のビル。",
+        "Outside the window, Tokyo's buildings."
+      ],
+      [
+        "明るくて、とても大きい。",
+        "Bright, and very big."
+      ]
+    ],
+    [
+      [
+        "金沢は、遠い。",
+        "Kanazawa is far away."
+      ],
+      [
+        "でも、少し帰りたくなった。",
+        "But I felt a little like going home."
+      ]
+    ],
+    [
+      [
+        "明日、会社で、休みの話をしよう。",
+        "Tomorrow I'd ask about time off at work."
+      ]
+    ]
+  ]
+}

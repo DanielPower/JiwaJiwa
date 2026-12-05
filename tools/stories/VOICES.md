@@ -55,6 +55,8 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | 木村さん (the share house's owner, in his seventies) | 浩明 Hiroaki | Fish official | `ad06a7fd39004c3486732e9a7ac43bdf` | Fish Official |
 | 石井さん (Kimura-san's old student, about fifty) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
 | 小林さん (the driving school's instructor, in her fifties) | 陽子 Yoko | Fish official | `d0c0671126c449a786160aeeae2ad737` | Fish Official |
+| ワタル (narrates Grandma's Eightieth) | 陽翔 Haruto | Fish official | `8fb06bac5bff4f51936abd2a36df1535` | Fish Official |
+| チエ (Wataru's older sister) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -119,8 +121,15 @@ fifties, calm and exact: 陽子 Yoko, the clear early-fifties official voice.
 It plays Aoi's mother, Haru's mother and 井上さん, all in branches off the
 main line, so no one on this walk shares it.
 
-The bakery on the hill, Haru's first apartment, Dad's first race and The inn in the mountains each set their own
-`narrator`: アオイ, ハル, ナツキ and コウタ tell them, so each one's voice reads the
+Grandma's Eightieth, a branch after Spring Next Door, has its own family
+in Kanazawa, and every voice in it is one already cast in a story off its
+walk, so none is heard there as anyone else. ワタル, 25, who tells it, is
+陽翔 Haruto, the official young man's voice that plays コウタ in The inn in
+the mountains. His sister チエ, 31, is 真央 Mao ("thirty-one, calm"), as
+アオイ and サエ are in other branches.
+
+The bakery on the hill, Haru's first apartment, Dad's first race, The inn in the mountains and Grandma's Eightieth each set their own
+`narrator`: アオイ, ハル, ナツキ, コウタ and ワタル tell them, so each one's voice reads the
 narration as well as their lines. The kana clips in
 `app/src/main/assets/audio` are in the usual narrator's voice, so they come under
 DAN-50 too.
