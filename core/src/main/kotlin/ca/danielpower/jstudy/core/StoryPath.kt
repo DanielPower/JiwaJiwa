@@ -277,6 +277,24 @@ data class StoryCatalog(
         return later.any { c -> readAt(c.story.id)?.let { it < at } == true }
     }
 
+    /**
+     * What a card says of a main-line story whose earlier one you haven't read, so opening it out of order
+     * is a choice (#585): "Follows Yuki's Song · not read yet", naming the latest in path order of the
+     * stories it follows with a chapter neither in [read] nor [passed] (at your level, or added behind you).
+     * Once you've read some of both, you aren't told: that story likely gained chapters since you passed it.
+     * Null for a branch, which has its [branchPoint].
+     */
+    fun follows(series: PathSeries, read: Set<String>, passed: Set<String> = emptySet()): String? {
+        if (isBranch(series)) return null
+        val started = series.chapters.any { it.story.id in read }
+        val unread = this.series.lastOrNull { s ->
+            s.id in series.after &&
+                s.chapters.any { it.story.id !in read && it.story.id !in passed } &&
+                !(started && s.chapters.any { it.story.id in read })
+        } ?: return null
+        return "Follows ${unread.title} · not read yet"
+    }
+
     /** Whether all that the `after` [id] asks for is in [read]: that chapter, or every chapter of that story. */
     private fun isRead(id: String, read: Set<String>) =
         series.firstOrNull { it.id == id }?.chapters?.all { it.story.id in read } ?: (id in read)

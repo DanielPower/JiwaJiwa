@@ -377,6 +377,40 @@ class StoryPathTest {
     }
 
     @Test
+    fun `a main-line story says which unread story it follows, the latest of them`() {
+        fun chapter(id: String, n: Int) = Chapter(PathStory(id, id, "", emptyList()), n, null, emptyList())
+        fun story(id: String, title: String, vararg after: String) =
+            PathSeries(id, title, "", after.toList(), listOf(chapter("$id/a", 1), chapter("$id/b", 2)))
+        val band = story("band", "The Band")
+        val job = story("job", "First Job")
+        val song = story("song", "Yuki's Song", "job", "band")
+        val year = story("year", "New Year", "song")
+        val branch = story("branch", "Branch", "band/a")
+        val side = story("side", "Side", "band").copy(side = true)
+        val catalog = StoryCatalog(listOf(band, job, song, year, branch, side), emptyList())
+        fun read(vararg s: PathSeries) = s.flatMap { it.chapters }.mapTo(HashSet()) { it.story.id }
+
+        assertEquals("Follows Yuki's Song · not read yet", catalog.follows(year, emptySet()))
+        // Only the story it follows counts, not the ones before that.
+        assertNull(catalog.follows(year, read(song)))
+        // Half read isn't read.
+        assertEquals("Follows Yuki's Song · not read yet", catalog.follows(year, setOf("song/a")))
+        // Of several, the latest in path order, however they're written; then the one still to read.
+        assertEquals("Follows First Job · not read yet", catalog.follows(song, emptySet()))
+        assertEquals("Follows The Band · not read yet", catalog.follows(song, read(job)))
+        assertNull(catalog.follows(song, read(job, band)))
+        // Chapters at your level, or added behind you, aren't waiting to be read.
+        assertNull(catalog.follows(year, setOf("song/a"), passed = setOf("song/b")))
+        // Both started: it gained a chapter since you passed it.
+        assertNull(catalog.follows(year, setOf("song/a", "year/a")))
+        assertEquals("Follows Yuki's Song · not read yet", catalog.follows(year, setOf("year/a")))
+        // Branches and side stories say their branch point instead, and the first story follows nothing.
+        assertNull(catalog.follows(branch, emptySet()))
+        assertNull(catalog.follows(side, emptySet()))
+        assertNull(catalog.follows(band, emptySet()))
+    }
+
+    @Test
     fun `finishing a chapter opens the stories that branch off it, once all they follow is read`() {
         fun chapter(id: String, n: Int) = Chapter(PathStory(id, id, "", emptyList()), n, null, emptyList())
         val ramen = PathSeries("ramen", "Ramen night", "", emptyList(), listOf(chapter("ramen/a", 1), chapter("ramen/b", 2)))

@@ -268,6 +268,8 @@ sealed interface Screen {
         val branches: Map<String, String> = emptyMap(),
         /** The same branch points in full, by story id, for ordering the ones branching off your path. */
         val branchPoints: Map<String, BranchPoint> = emptyMap(),
+        /** What each open main-line story follows that you haven't read, by story id ([Repository.follows]). */
+        val follows: Map<String, String> = emptyMap(),
         /** The ids of the stories off the main line ([Repository.isBranch]), as Home counts them. */
         val offMain: Set<String> = branches.keys,
         /** Asked for from the limit sheet: the chapters with nothing new lead, as they do past the limit (#311). */
@@ -1217,6 +1219,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             next = next,
             branches = repo.branches(branchPoints),
             branchPoints = branchPoints,
+            follows = repo.follows(path),
             offMain = path.filter { repo.isBranch(it.series) }.mapTo(HashSet()) { it.series.id },
             nothingNewFirst = nothingNewFirst,
         )

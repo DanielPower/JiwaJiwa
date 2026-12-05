@@ -7,10 +7,12 @@ import ca.danielpower.jstudy.core.PathSeries
 import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.StepGap
 import ca.danielpower.jstudy.core.StepWord
+import ca.danielpower.jstudy.core.StoryCatalog
 import ca.danielpower.jstudy.data.ChapterEntry
 import ca.danielpower.jstudy.data.ReaderPlace
 import ca.danielpower.jstudy.data.SavedStory
 import ca.danielpower.jstudy.data.SeriesEntry
+import ca.danielpower.jstudy.data.followNotes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -243,6 +245,22 @@ class ReadRowsTest {
             val k = keys(state, a, c, more = true)
             assertEquals(k.size, k.toSet().size)
         }
+    }
+
+    @Test
+    fun `an open main-line story says what it follows, unless that's read or at your level`() {
+        fun after(base: SeriesEntry, id: String) = base.series.copy(after = listOf(id)).let { s -> SeriesEntry(s, base.chapters.map { it.copy(series = s) }) }
+        fun notes(vararg stories: SeriesEntry) = StoryCatalog(stories.map { it.series }, emptyList()).followNotes(stories.toList())
+        val next = after(series("next"), "first")
+        assertEquals(mapOf("next" to "Follows first · not read yet"), notes(series("first"), next))
+        assertEquals(emptyMap<String, String>(), notes(series("first", read = 2), next))
+        assertEquals(emptyMap<String, String>(), notes(series("first", atLevel = true), next))
+        // Nothing open to read in it: locked, or finished.
+        assertEquals(emptyMap<String, String>(), notes(series("first"), after(series("next", open = false), "first")))
+        assertEquals(emptyMap<String, String>(), notes(series("first"), after(series("next", read = 2), "first")))
+        // A chapter moved in behind you doesn't make a story you passed unread.
+        val grown = series("first", read = 1).let { s -> s.copy(chapters = s.chapters.map { it.copy(movedIn = !it.read) }) }
+        assertEquals(emptyMap<String, String>(), notes(grown, next))
     }
 
     /** [base] with chapters 1 to [locked] waiting on grammar, and [newWord] (by number) bringing a word. */
