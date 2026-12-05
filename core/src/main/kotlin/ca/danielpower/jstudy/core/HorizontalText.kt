@@ -95,6 +95,38 @@ object HorizontalText {
         return starts.mapIndexed { i, s -> s until (starts.getOrNull(i + 1) ?: words.size) }
     }
 
+    /** The fewest characters a wrapped line of a quote holds beside its speaker's name, else the name goes above it. */
+    const val MIN_QUOTE = 5
+
+    /**
+     * Breaks a line of dialogue whose speaker's name takes [column] of the
+     * first line, in text [em] wide a character. As a script prints it, the
+     * quote starts beside the name and wrapped lines carry on a character
+     * further in. When that leaves a wrapped line under [MIN_QUOTE]
+     * characters (large text on a narrow phone), or breaks badly (a line
+     * ending in 「, or a word past the margin) where the full width wouldn't,
+     * the name goes on a line of its own above the quote instead: the first
+     * line is then empty, and the quote starts at the margin. Narration
+     * (a [column] of 0) is simply [scriptLines].
+     */
+    fun spoken(words: List<FlowWord>, maxWidth: Float, column: Float, em: Float): List<IntRange> {
+        if (column <= 0f || words.isEmpty()) return scriptLines(words, maxWidth, 0f, em)
+        val hang = em
+        val beside = if (maxWidth - column - em >= MIN_QUOTE * em) scriptLines(words, maxWidth, column, em) else null
+        if (beside != null && !breaksBadly(words, beside, maxWidth, column, column + em, hang)) return beside
+        val above = listOf(0 until 0) + lines(words, maxWidth, wrapIndent = em, hang = hang)
+        return if (beside == null || !breaksBadly(words, above.drop(1), maxWidth, 0f, em, hang)) above else beside
+    }
+
+    /** Whether [lines] end one with an opening bracket, or run a word past the margin (beyond what closing punctuation may [hang]). */
+    private fun breaksBadly(words: List<FlowWord>, lines: List<IntRange>, maxWidth: Float, indent: Float, wrapIndent: Float, hang: Float): Boolean =
+        lines.withIndex().any { (n, line) ->
+            val last = words[line.last]
+            val width = line.sumOf { words[it].width.toDouble() }.toFloat() + last.overhang
+            val room = maxWidth - (if (n == 0) indent else wrapIndent) + if (Kinsoku.mayHang(last.text)) hang else 0f
+            (n < lines.size - 1 && last.text.takeLast(1) in Kinsoku.OPENING) || width > room + 0.5f
+        }
+
     /**
      * [lines] as a script prints a paragraph: a spoken one starts [column]
      * in, past its speaker's name, and its quote wraps a character ([em])
@@ -110,7 +142,8 @@ object HorizontalText {
      * Pages break between paragraphs: one that doesn't fit what's left of a
      * page starts the next. Only a paragraph taller than a page runs on, and
      * it breaks where [Kinsoku.pageStarts] says, from the lines' text in
-     * [words]. Every page holds at least one line.
+     * [words]. Every page holds at least one line. A paragraph's empty first
+     * line is its speaker's name above the quote ([spoken]), and stays with it.
      */
     fun pages(words: List<List<FlowWord>>, paragraphs: List<List<IntRange>>, lineHeight: Float, gap: Float, pageHeight: Float): List<List<TextLine>> {
         val perPage = (pageHeight / lineHeight).toInt().coerceAtLeast(1)

@@ -1761,14 +1761,14 @@ private fun HorizontalStory(
         // A pixel or two spare, so rounding never pushes a word past the edge.
         val width = constraints.maxWidth - with(density) { (PAGE_PADDING_H * 2 + 2.dp).toPx() }
         val height = constraints.maxHeight - with(density) { (PAGE_PADDING * 2 + labelHeight).toPx() }
-        val pages = remember(flows, nameColumns, width, height, lineHeight, gap) {
-            val lines = flows.mapIndexed { p, flow ->
-                val column = nameColumns[p] ?: 0f
+        // A quote too narrow beside its name (large text, a narrow phone) has the name on a line above it, an empty line here.
+        val lines = remember(flows, nameColumns, width, charWidth) {
+            flows.mapIndexed { p, flow ->
                 // Closing punctuation with nowhere to break before it hangs into the page's margin.
-                HorizontalText.scriptLines(flow, width, column, charWidth)
+                HorizontalText.spoken(flow, width, nameColumns[p] ?: 0f, em = charWidth)
             }
-            HorizontalText.pages(flows, lines, lineHeight, gap, height)
         }
+        val pages = remember(lines, lineHeight, gap, height) { HorizontalText.pages(flows, lines, lineHeight, gap, height) }
         val nameColor = speakerColor()
         val lineDp = with(density) { lineHeight.toDp() }
         // The finish stamp has the last page to itself.
@@ -1781,22 +1781,26 @@ private fun HorizontalStory(
         }
         StoryPager(count, reverse = false, startAt?.let(pageOf) ?: startPage, shown, followPage, onFinish) { page ->
             Column(Modifier.fillMaxSize().padding(horizontal = PAGE_PADDING_H, vertical = PAGE_PADDING)) {
-                pages.getOrNull(page).orEmpty().forEachIndexed { n, line ->
-                    if (n > 0 && line.words.first == 0) Spacer(Modifier.height(PARAGRAPH_GAP))
+                val shownLines = pages.getOrNull(page).orEmpty()
+                shownLines.forEachIndexed { n, line ->
+                    if (n > 0 && shownLines[n - 1].paragraph != line.paragraph) Spacer(Modifier.height(PARAGRAPH_GAP))
                     // Unbounded, so a hanging 」 is drawn past the edge rather than squeezed.
                     Row(Modifier.height(lineDp).wrapContentWidth(Alignment.Start, unbounded = true), verticalAlignment = Alignment.Bottom) {
                         val column = nameColumns[line.paragraph]
+                        // Set above its quote, the name has a line of its own, and the quote starts at the margin.
+                        val above = lines[line.paragraph].firstOrNull()?.isEmpty() == true
                         if (column != null) {
-                            val columnDp = with(density) { column.toDp() }
-                            if (line.words.first == 0) {
-                                Column(Modifier.width(columnDp)) {
+                            val start = line.words.first == 0
+                            if (line.words.isEmpty() || (start && !above)) {
+                                Column(if (above) Modifier else Modifier.width(with(density) { column.toDp() })) {
                                     reading.speakerRomaji(line.paragraph)?.let {
                                         Text(it, fontSize = rubySize.sp, lineHeight = RUBY_LINE, fontFamily = family, softWrap = false, color = nameColor)
                                     }
                                     Text(reading.speakers[line.paragraph].orEmpty(), style = nameStyle, color = nameColor, softWrap = false)
                                 }
-                            } else {
-                                Spacer(Modifier.width(columnDp + with(density) { charWidth.toDp() }))
+                            } else if (!start) {
+                                // A wrapped line carries on a character further in than the quote's start.
+                                Spacer(Modifier.width(with(density) { ((if (above) 0f else column) + charWidth).toDp() }))
                             }
                         }
                         for (i in line.words) {

@@ -112,6 +112,64 @@ class HorizontalTextTest {
         assertEquals(listOf(0..0, 1..1, 2..2), HorizontalText.lines(words, 3f))
     }
 
+    /** A quote as words, each character 1 wide but 「 kept with nothing (it's a word of its own). */
+    private fun quote(vararg words: String) = words.map { FlowWord(it, it.length.toFloat()) }
+
+    @Test
+    fun `sets a quote beside its speaker's name when there's room`() {
+        val words = quote("「", "ここ", "が", "部屋", "だよ", "。", "」")
+        // A name column of 3 in a line of 12: wrapped lines still hold 8, so nothing changes.
+        assertEquals(HorizontalText.lines(words, 12f, 3f, 4f, 1f), HorizontalText.spoken(words, 12f, 3f, em = 1f))
+    }
+
+    @Test
+    fun `puts the name above a quote that would be a sliver beside it`() {
+        // Large text: a name column of 4 in a line of 9 leaves wrapped lines 4 characters.
+        val words = quote("「", "ここ", "が", "部屋", "だよ", "。", "」")
+        val lines = HorizontalText.spoken(words, 9f, 4f, em = 1f)
+        assertEquals(0 until 0, lines.first())
+        assertEquals(HorizontalText.lines(words, 9f, wrapIndent = 1f, hang = 1f), lines.drop(1))
+    }
+
+    @Test
+    fun `puts the name above rather than leave 「 at the end of a line`() {
+        // A name column of 5 in a line of 12: beside it, only 「 fits before いらっしゃいませ,
+        // which then runs past a wrapped line of 6. Under the name the whole quote fits.
+        val words = quote("「", "いらっしゃいませ", "」")
+        assertEquals(listOf(0..0, 1..1, 2..2), HorizontalText.lines(words, 12f, 5f, 6f, 1f))
+        assertEquals(listOf(0 until 0, 0..2), HorizontalText.spoken(words, 12f, 5f, em = 1f))
+    }
+
+    @Test
+    fun `puts the name above rather than run a word past the margin`() {
+        val words = quote("「", "ここ", "は", "いらっしゃいませ", "」")
+        // Beside the name it would end up on a wrapped line of 6; under it, it fits.
+        assertEquals(listOf(0 until 0, 0..2, 3..4), HorizontalText.spoken(words, 12f, 5f, em = 1f))
+    }
+
+    @Test
+    fun `keeps the name beside a word too wide for any line`() {
+        val words = quote("「", "いらっしゃいませえええ", "」")
+        assertEquals(HorizontalText.lines(words, 9f, 3f, 4f, 1f), HorizontalText.spoken(words, 9f, 3f, em = 1f))
+    }
+
+    @Test
+    fun `sets narration as plain lines`() {
+        val words = quote("ユキ", "は", "笑っ", "た", "。")
+        assertEquals(HorizontalText.lines(words, 4f), HorizontalText.spoken(words, 4f, 0f, em = 1f))
+    }
+
+    @Test
+    fun `keeps a name set above its quote on the quote's page`() {
+        // A paragraph taller than a page: its name line never ends a page by itself.
+        val words = quote("「", "あいうえ", "かきくけ", "さしすせ", "たちつて", "」")
+        val lines = listOf(0 until 0) + HorizontalText.lines(words, 5f, wrapIndent = 1f, hang = 1f)
+        val pages = HorizontalText.pages(listOf(words), listOf(lines), 10f, 0f, 20f)
+        assertEquals(0 until 0, pages[0][0].words)
+        assertEquals(2, pages[0].size)
+        assertEquals(lines, pages.flatten().map { it.words })
+    }
+
     /** Paragraphs of one-word lines, each word's text given. */
     private fun pages(paragraphs: List<List<String>>, lineHeight: Float, gap: Float, pageHeight: Float) =
         HorizontalText.pages(paragraphs.map { it.map { w -> FlowWord(w, 1f) } }, paragraphs.map { it.indices.map { j -> j..j } }, lineHeight, gap, pageHeight)

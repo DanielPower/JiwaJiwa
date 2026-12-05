@@ -39,7 +39,8 @@ object Kinsoku {
      * [perPage] lines (or columns), given each line's text. Pages break
      * between lines, so never inside a word. A page never opens with closing
      * punctuation, nor leaves the paragraph's last page fewer than
-     * [MIN_PAGE_TAIL] characters. Of the breaks that keep a page at least
+     * [MIN_PAGE_TAIL] characters, nor ends after an empty line (a speaker's
+     * name set above their quote). Of the breaks that keep a page at least
      * half full, the latest after 、 or 。 wins, else simply the latest.
      * When no break follows the rules, the page is simply full.
      */
@@ -49,7 +50,7 @@ object Kinsoku {
         while (lines.size - starts.last() > perPage) {
             val s = starts.last()
             val ok = (s + perPage downTo s + 1).filter { b ->
-                mayBreak(lines[b - 1], lines[b]) && size.subList(b, lines.size).sum() >= MIN_PAGE_TAIL
+                lines[b - 1].isNotEmpty() && mayBreak(lines[b - 1], lines[b]) && size.subList(b, lines.size).sum() >= MIN_PAGE_TAIL
             }
             starts += ok.firstOrNull { b -> b - s >= (perPage + 1) / 2 && lines[b - 1].takeLast(1) in PAUSES }
                 ?: ok.firstOrNull() ?: (s + perPage)
