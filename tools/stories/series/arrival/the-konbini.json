@@ -8,6 +8,7 @@
     [["「いらっしゃいませ！」", "\"Welcome!\""]],
     {"note": "Staff call いらっしゃいませ, welcome, to everyone who comes in; a nod is plenty. しゃ is し and a small ゃ: one sound, sha. A small っ doubles the next sound: i-ra-ssha-i-ma-se."},
     [["きれいだ。", "It's clean."], ["大きくない。", "It's small."], ["人は多くない。", "It's not crowded."]],
-    [["ここ、いい。", "I like this place."], ["高くない。", "It's not expensive."], ["コンビニ、いい！", "Konbini are great!"]]
+    [["ここ、いい。", "I like this place."], ["高くない。", "It's not expensive."], ["コンビニ、いい！", "Konbini are great!"]],
+    {"note": "高い means expensive as well as tall."}
   ]
 }

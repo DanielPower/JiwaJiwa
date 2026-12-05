@@ -45,7 +45,7 @@ Alex pushes through the airport crowds looking for the station.
 
 From the train window, Alex sees mountains and thinks Japan is beautiful.
 
-- 13 words; 3 new of 3 allowed.
+- 15 words; 3 new of 3 allowed.
 - New: 外 (そと, N5), 山 (やま, N5), きれい (N5).
 - New kana: れ.
 
@@ -69,7 +69,7 @@ Outside the station, Alex spots a tall mountain, and it turns out to be a buildi
 
 Alex gets lost in a huge, crowded station.
 
-- 18 words; 3 new of 3 allowed.
+- 20 words; 3 new of 3 allowed.
 - Teaches ～ない (`nai`).
 - New: ここ (N5), どこ (N5), わかる (N5).
 - New kana: ら わ ど しゃ.
@@ -134,7 +134,7 @@ Yuki suggests the big-bowl ramen shop past the station.
 
 Jet-lagged and hungry, Alex finds a konbini at midnight.
 
-- 25 words; 0 new of 3 allowed.
+- 24 words; 0 new of 3 allowed.
 
 ## Known at the end
 
