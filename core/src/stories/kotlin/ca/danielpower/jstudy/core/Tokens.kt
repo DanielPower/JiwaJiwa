@@ -156,6 +156,12 @@ internal object Tokens {
             t.surface == "なき" && t.base == "ない" && t.pos == "助動詞" && next?.unknown == true && next.surface.startsWith("ゃ") && next.surface.length > 1 ->
                 listOf(t.copy(surface = "なきゃ", form = "仮定縮約２", reading = "なきゃ")) +
                     Reader.tokenizer.tokenize(next.surface.drop(1)).map { it.morpheme() } to 2
+            // 本当は, "actually", is 本当 and は, which the tokenizer knows as one conjunction the dictionary doesn't have.
+            t.surface == "本当は" && t.pos == "接続詞" ->
+                listOf(
+                    Morpheme("本当", "名詞", "形容動詞語幹", "*", "*", "*", "本当", "ほんとう"),
+                    Morpheme("は", "助詞", "係助詞", "*", "*", "*", "は", "は"),
+                ) to 1
             // いつ opening a sentence (いつ、結婚するの？) is "when", not いる and the old perfect つ.
             t.surface == "い" && t.base == "いる" && next?.surface == "つ" && next.pos == "助動詞" ->
                 listOf(Morpheme("いつ", "名詞", "代名詞", "一般", "*", "*", "いつ", "いつ")) to 2
