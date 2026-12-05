@@ -95,11 +95,23 @@ class StoryPathTest {
         assertFalse(one.ready)
         assertFalse(one.grammarLocked)
         assertNull(one.lesson)
-        assertEquals("da", one.keptOpenLesson)
+        assertEquals("da", one.keptOpenLesson(own = null))
         val two = StoryPath.gap(story, { true }, emptySet(), topics)
         assertTrue(two.grammarLocked)
-        assertEquals("da", two.keptOpenLesson)
+        assertEquals("da", two.keptOpenLesson(own = null))
+        assertEquals("wa", two.keptOpenLesson(own = "wa"))
         assertTrue(StoryPath.gap(story.copy(lessons = 0), { true }, setOf("wa"), topics).grammarLocked)
+    }
+
+    @Test
+    fun `a chapter missing two topics is locked by the one it doesn't bring in itself`() {
+        // Arrival 3 brings in が and needs Narita's ～た; it waits on ～た.
+        val which = StepGap(emptyList(), listOf("ga", "ta"), 3)
+        assertEquals(listOf("ta"), which.locking(own = "ga"))
+        assertEquals(listOf("ga", "ta"), which.locking(own = null))
+        assertEquals(listOf("ga", "ta"), which.copy(gated = listOf("ga")).locking(own = "ga"))
+        assertEquals(emptyList(), StepGap(emptyList(), listOf("ga"), 3).locking(own = "ga"))
+        assertEquals(listOf("ga"), StepGap(emptyList(), listOf("ga"), 3, gated = listOf("ga")).locking(own = "ga"))
     }
 
     @Test
@@ -383,6 +395,10 @@ class StoryPathTest {
             assertEquals(tools.needs, StoryPath.parseNeeds(StoryPath.writeNeeds(tools.needs), tools.catalog), "the index reads back as written")
             assertEquals(tools.senses, StorySenses.parse(StorySenses.write(tools.senses)), "the sense pins read back as written")
             assertEquals(tools.lines, TopicLines.parse(TopicLines.write(tools.lines)), "the lines read back as written")
+            // With Arrival 1 read, Arrival 3 waits on ～た (Narita's), not on its own が.
+            val which = tools.needs.getValue("arrival/which-way")
+            val gap = StoryPath.gap(which, { true }, tools.needs.getValue("arrival/im-here").grammar.toSet(), tools.catalog)
+            assertEquals(listOf("ta"), gap.locking(which.brings.singleOrNull()), "Arrival 3's lock")
             // The topic each chapter brings in, as written, is the one its story's walk brings in there.
             for (s in tools.catalog.series.filter { !it.prologue }) for (step in tools.walk(s).filter { it.own }) {
                 assertEquals(step.topics, tools.needs.getValue(step.chapter.story.id).brings, "${step.chapter.story.id} brings in what its walk does")

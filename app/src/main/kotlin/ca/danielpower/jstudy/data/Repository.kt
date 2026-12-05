@@ -1154,7 +1154,6 @@ class Repository private constructor(context: Context) {
         introductions.flatMap { (topic, ids) -> ids.map { it to topic } }.toMap()
     }
 
-    /** The chapters that bring in [topic] on their own story's walk, in path order. */
     /**
      * For each topic, the open, unread chapters of [chapters] (in path order) whose only missing topic it is
      * ([StoryPath.lessonChapters]): reading one brings it in, lesson first.
@@ -1162,6 +1161,7 @@ class Repository private constructor(context: Context) {
     private fun lessonChapters(chapters: List<ChapterEntry>): Map<String, List<ChapterEntry>> =
         StoryPath.lessonChapters(chapters.filter { !it.read && !it.warmUp }) { it.gap }
 
+    /** The chapters that bring in [topic] on their own story's walk, in path order. */
     private fun introducing(topic: String, chapters: List<ChapterEntry>): List<ChapterEntry> {
         val ids = introductions[topic].orEmpty()
         return ids.mapNotNull { id -> chapters.firstOrNull { it.chapter.story.id == id } }
@@ -1274,8 +1274,8 @@ class Repository private constructor(context: Context) {
         return entries.map { s ->
             s.copy(chapters = s.chapters.map { c ->
                 val more = added[c.story.pathId]
-                // Only grammar that locks it is missing: one topic it brings in itself comes as its lesson.
-                val missing = if (!c.gap.grammarLocked) emptyList() else c.gap.topics.mapNotNull(catalog::topic).map { t ->
+                // Only grammar that locks it is missing: a topic it brings in itself comes as its lesson.
+                val missing = c.gap.locking(introduces[c.chapter.story.id]).mapNotNull(catalog::topic).map { t ->
                     t to bringing[t.id]?.firstOrNull()?.let { it.series to it.chapter }
                 }
                 if (more != null || missing.isNotEmpty()) c.copy(added = more != null, continues = more ?: 0, missingTopics = missing) else c
@@ -1394,7 +1394,7 @@ class Repository private constructor(context: Context) {
         val missing = entry.gap.words.mapNotNull { it.wordId }.toSet()
         // Grammar it can't bring in itself, each with the open chapters that would bring it in, else where the path does.
         val bringing = lessonChapters(chapters)
-        val grammar = if (!entry.gap.grammarLocked) emptyList() else entry.gap.topics.mapNotNull(catalog::topic).map { topic ->
+        val grammar = entry.gap.locking(introduces[entry.chapter.story.id]).mapNotNull(catalog::topic).map { topic ->
             topic to (bringing[topic.id] ?: introducing(topic.id, chapters)).filter { it !== entry }
         }
         val sources = chapters

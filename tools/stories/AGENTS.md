@@ -261,7 +261,8 @@ lesson has the same shape, so a reader always knows where to look:
 1. **`summary`**: what the pattern does, in one or two sentences with a
    short example (`勝ったら, if we win`). At most 35 words.
 2. **A line from the chapter**: before a chapter, the lesson opens with
-   that chapter's lead line, picked when the stories are built (written
+   that chapter's lead line in place of the first of `parts` (once task
+   3 of #534 is in the app), picked when the stories are built (written
    with the chapter's needs in `needs.json`): one of the lesson's own lines where the chapter has it,
    else its shortest sentence, in counted words, using the topic's first
    point, else any of its points. Every chapter that brings the topic in

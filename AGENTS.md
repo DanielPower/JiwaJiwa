@@ -504,7 +504,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   shape: summary, a line with its English, a forms table for patterns that
   change a word, at most two notes and three lines, and the rest folded
   under "More on …". Before a chapter, the line is that chapter's lead
-  line, picked at build time (the lesson's own line where the chapter has
+  line (task 3 of #534; until then the first of `parts`), picked at build time (the lesson's own line where the chapter has
   it, else its shortest sentence using the topic) and written with the
   chapter's needs in `stories/needs.json`, so opening a lesson reads
   nothing more; a chapter can name another in its `leads`. From the

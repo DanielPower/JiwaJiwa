@@ -806,7 +806,7 @@
     "id": "no-nominal", "title": "～の", "title_en": "Doing; the one", "points": ["no-nominal"],
     "summary": "の after a verb or adjective makes it something you can talk about like a noun: 歌うのが好き, I like singing; 大きいのを買った, I bought the big one.",
     "parts": [
-      ["でも、ユキが、ステージで笑うのが、一番好き。", "Still, the bit I like best is you smiling on stage."],
+      ["ユキさん、歌うのが上手ね。", "Yuki's a good singer."],
       "A plain verb, then の, and the whole thing works like a noun: it takes が, を, は or も after it. 一人で食べるのは、寂しい: eating alone is lonely.",
       ["ユキが歌うのを、聞いた。", "I heard Yuki sing."],
       ["大きいのを買った。", "I bought the big one."],
@@ -820,7 +820,7 @@
     "id": "te-kureru", "title": "～てくれる / ～てあげる / ～てもらう", "title_en": "Doing for someone", "points": ["te-kureru", "te-ageru", "te-morau"], "early": true,
     "summary": "～てくれる, ～てあげる and ～てもらう say who a favor is for: 作ってくれた, someone made it for me; 作ってあげた, I made it for someone; 作ってもらった, I had someone make it.",
     "parts": [
-      ["ソラが、送ってくれたんだって。", "Sora sent it for us, apparently."],
+      ["下北沢のライブハウスが、祭りの動画を見てくれた！", "A live house in Shimokitazawa watched our festival video!"],
       ["ソラに、コーヒーを入れてあげた。", "I made Sora a coffee."],
       "～てくれる: someone does something for me, or my side, with a little thanks. ～てあげる goes the other way: I do something for someone else.",
       ["ケンタに、写真を撮ってもらった。", "I got Kenta to take a photo."],
@@ -864,7 +864,7 @@
     "id": "hou-ga-ii", "title": "～ほうがいい / ～すぎる", "title_en": "Had better; too much", "points": ["hou-ga-ii", "sugiru"], "early": true,
     "summary": "～ほうがいい gives advice: 寝たほうがいい, you'd better get some sleep. ～すぎる after a stem says too much: 飲みすぎた, I drank too much.",
     "parts": [
-      ["今は、寝たほうがいいよ。", "Right now, you'd better sleep."],
+      ["病院に、行ったほうがいいよ。", "You should go to the doctor."],
       "For doing something, the verb before ～ほうがいい is usually past: 行ったほうがいい, you should go. For not doing it, use ～ない: 行かないほうがいい, better not go. It's the ～ほう of のほうが: of the two ways, this one's better.",
       ["夜、ビールを飲みすぎた。", "I drank too much beer at night."],
       "～すぎる goes on a verb's stem (飲みすぎ, 食べすぎ) or an adjective without its い (高い, 高すぎる; 静か, 静かすぎる), and changes like 食べる: ～すぎた, ～すぎない.",

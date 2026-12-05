@@ -430,11 +430,21 @@ data class StepGap(
     val grammarLocked: Boolean get() = topics.size > lessons || gated.isNotEmpty()
 
     /**
-     * The lesson before it when it's kept open whatever its gap says (a saved place in it, or its lesson
-     * already read): [lesson] when it's ready, else the first topic it's missing that isn't gated. Any
-     * other topic it misses is read unmet, explained in the word pane as any point is.
+     * The topics that lock it, for its row and lock sheet: none unless [grammarLocked], and never [own],
+     * the topic it brings in itself, while another is missing (its lesson comes with it), unless gated.
+     * [topics] is in point order, so without this Arrival 3 waited on its own が, not on ～た.
      */
-    val keptOpenLesson: String? get() = lesson ?: topics.firstOrNull { it !in gated }
+    fun locking(own: String?): List<String> =
+        if (!grammarLocked) emptyList() else topics.filter { it != own || it in gated || topics.size == 1 }
+
+    /**
+     * The lesson before it when it's kept open whatever its gap says (a saved place in it, or its lesson
+     * already read): [lesson] when it's ready, else [own] (the topic it brings in itself) when it's
+     * missing and not gated, else the first topic it's missing that isn't. Any other topic it misses is
+     * read unmet, explained in the word pane as any point is.
+     */
+    fun keptOpenLesson(own: String?): String? =
+        lesson ?: own?.takeIf { it in topics && it !in gated } ?: topics.firstOrNull { it !in gated }
 
     /** The words reading it would start as new cards: dictionary words only, not names. */
     val newWords get() = words.count { it.wordId != null }
