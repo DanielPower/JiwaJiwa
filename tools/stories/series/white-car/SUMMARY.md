@@ -69,7 +69,7 @@ On the school's course, Yuki can't take a corner: too fast, then too wide, then 
 
 Early evening at Kimura-san's: he tells Yuki how his wife learned to drive when she was young, with him in the seat beside her. She was a terrible driver at first and said it was easy for him to talk, but she kept at it, got used to it, and drove far better than he ever did.
 
-- 200 words; 6 new of 6 allowed.
+- 203 words; 6 new of 6 allowed.
 - New: 夕方 (ゆうがた, N5), 初め (はじめ, N5), 女の子 (おんなのこ, N5), 口 (くち, N5), 慣れる (なれる, N4), 素敵 (すてき, N5).
 
 ## Known at the end
