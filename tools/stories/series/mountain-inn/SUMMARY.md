@@ -31,7 +31,7 @@ Everyone met by the end, in the chapter that introduces them.
 
 Kota, who worked late every night at a company in Tokyo until this summer, gets off the train at a small station in the mountains and walks up a narrow road to Moriya, an old hot-spring inn at the top of the village of Okuyama. Morita-san meets him at the gate.
 
-- 201 words; 6 new of 6 allowed.
+- 202 words; 6 new of 6 allowed.
 - New: 旅館 (りょかん, N4), 温泉 (おんせん, N2), 細い (ほそい, N5), 村 (むら, N5), 門 (もん, N5), はじめまして (N5).
 
 ## Known at the end
