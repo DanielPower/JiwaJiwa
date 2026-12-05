@@ -68,6 +68,7 @@ import ca.danielpower.jstudy.core.CardCount
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.FuriganaMode
+import ca.danielpower.jstudy.core.Gloss
 import ca.danielpower.jstudy.data.Summary
 import ca.danielpower.jstudy.data.Word
 import ca.danielpower.jstudy.data.levelLabel
@@ -706,14 +707,17 @@ internal fun WordFace(word: Word, showFurigana: Boolean) {
 internal fun numeral(i: Int) = "${i + 1}"
 
 /**
- * A card's meaning: only the sense the stories teach (else the first), so the card stays about one thing;
- * the word's page has the rest.
+ * A card's meaning: only the sense the stories teach (else the first), so the card stays about one thing,
+ * and only its first few glosses (#608); the word's page has the rest. As an English → Japanese [question]
+ * it keeps its notes, which tell close words apart; beside the Japanese it drops them.
  */
-internal fun cardGloss(word: Word): String? = word.storySense?.glosses?.joinToString("; ")
+internal fun cardGloss(word: Word, question: Boolean = false): String? =
+    word.storySense?.glosses?.let { Gloss.brief(it, keepNotes = question) }?.ifEmpty { null }
 
+/** The meaning on a card: [large] as an English → Japanese card's question, else under the word on its back. */
 @Composable
 private fun CardMeaning(word: Word, large: Boolean) {
-    val gloss = cardGloss(word) ?: return
+    val gloss = cardGloss(word, question = large) ?: return
     if (large) {
         Text(gloss, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     } else {

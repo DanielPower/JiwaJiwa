@@ -23,6 +23,21 @@ class CardGlossTest {
     }
 
     @Test
+    fun `a card cuts a long sense to a few glosses without notes`() {
+        val kuru = word(listOf("to come (spatially or temporally)", "to approach", "to arrive"))
+        assertEquals("to come; to approach; to arrive", cardGloss(kuru))
+        val wakaru = word(listOf("to understand", "to comprehend", "to grasp", "to see", "to get", "to follow"))
+        assertEquals("to understand; to comprehend; to grasp", cardGloss(wakaru))
+    }
+
+    @Test
+    fun `an English to Japanese question keeps the notes that tell words apart`() {
+        val iru = word(listOf("to be (of animate objects)", "to exist"))
+        assertEquals("to be (of animate objects); to exist", cardGloss(iru, question = true))
+        assertEquals("to be; to exist", cardGloss(iru))
+    }
+
+    @Test
     fun `a word with no senses has no meaning line`() {
         assertNull(cardGloss(word()))
     }
