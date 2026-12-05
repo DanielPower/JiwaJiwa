@@ -1605,6 +1605,9 @@ class Repository private constructor(context: Context) {
 
     /** Finish the first run: the level you read at, filled in, and the reminder. */
     fun finishSetup(readLevel: Int, kana: KanaKnown, vertical: Boolean, reminderMinute: Int?, now: Long) {
+        // Wait for the dictionary's copy (#468) before storing anything: closed during that wait, setup
+        // runs again in full, rather than with the level saved and its words never filled in.
+        dictionary
         if (reminderMinute != null) saveReminder(Reminder(enabled = true, minuteOfDay = reminderMinute))
         setKanaKnown(kana)
         setReaderStyle(readerStyle().copy(vertical = vertical && kana == KanaKnown.BOTH))
