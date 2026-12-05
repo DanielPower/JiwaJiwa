@@ -13,7 +13,7 @@
     [["小林さん|「どの車か、わかりますか？」", "\"Do you know which car?\""], ["ユキ|「えっと…どの車ですか？」", "\"Um… which one is it?\""], ["小林さん|「そちらの白の車です。」", "\"That white one there.\""]],
     [["小林さんの声は、いつもより、低くて、静かだ。", "Kobayashi-san's voice was lower and quieter than usual."], ["ユキの手が、少し、白くなった。", "Yuki's hands went a little white."]],
     [["小林さん|「緊張していますか？」", "\"Are you nervous?\""], ["ユキ|「…はい。すごく。」", "\"…Yes. Very.\""], ["小林さん|「緊張しても、大丈夫です。安全に、ゆっくり。」", "\"It's all right to be nervous. Safely, and slowly.\""], ["小林さん|「始めてください。」", "\"You may begin.\""]],
-    [["初めは、信号。", "First, a traffic light."], ["赤で、止まった。", "Red, and she stopped."], ["青で、ゆっくり進んだ。", "Blue, and she moved slowly ahead."]],
+    [["初めは、信号。", "First, a traffic light."], ["赤で、止まった。", "Red, and she stopped."], ["青で、ゆっくり進んだ。", "Green, and she moved slowly ahead."]],
     [["次は、角。", "Then a corner."], ["ユキは、角の前で、少し急に止めてしまった。", "Yuki stopped a little hard before it."], ["ユキ|「…あ。」", "\"…Oh.\""]],
     [["ユキは、思った。", "Yuki told herself:"], ["『失敗しても、大丈夫。次。』", "\"It's fine to make mistakes. Next.\""]],
     [["右を見て、左を見て、ゆっくり曲がった。", "She looked right, looked left, and turned slowly."], ["次の角も、その次の角も。", "The next corner too, and the one after that."]], [["角の向こうに、人がいた。", "There was someone just around a corner."], ["ユキは、すぐ止まった。", "Yuki stopped at once."], ["小林さんは、何も言わない。", "Kobayashi-san said nothing."]],
@@ -22,7 +22,7 @@
     [["小林さん|「ユキさん、合格です。」", "\"Yuki, you passed.\""], ["ユキ|「本当ですか！」", "\"Really?\""], ["小林さん|「本当です。でも、次は、道の試験ですよ。」", "\"Really. But next comes the road test.\""]],
     [["ユキ|「道の試験…。合格できるかな。」", "\"The road test… I wonder if I can pass.\""], ["小林さん|「練習すれば、大丈夫です。」", "\"If you practice, you'll be fine.\""], ["小林さんの声が、いつもの声に戻った。", "Kobayashi-san's voice was back to its usual self."]],
     [["その夜、家の前で、みんなが待っていた。", "That night, everyone was waiting outside the house."], ["ケンタ|「どうだった！？」", "\"How'd it go?!\""], ["ユキ|「合格！」", "\"I passed!\""]],
-    [["ミホ|「やった！今夜は、ユキの好きなご飯、作るね！」", "\"Yay! I'm making your favorite dinner tonight!\""], ["ソラ|「すごいです！」", "\"That's amazing!\""]], [["ケンタ|「ユキ、口が、ずっと笑ってるよ。」", "\"Yuki, you can't stop smiling.\""], ["ユキ|「うん。すごく、うれしいから。」", "\"Yeah. Because I'm so happy.\""]],
+    [["ミホ|「やった！今夜は、ユキの好きなご飯、作るね！」", "\"Yay! I'm making your favorite dinner tonight!\""], ["ソラ|「すごいです！」", "\"That's amazing!\""]], [["ケンタ|「ユキ、顔が、ずっと笑ってるよ。」", "\"Yuki, you can't stop smiling.\""], ["ユキ|「うん。すごく、うれしいから。」", "\"Yeah. Because I'm so happy.\""]],
     [["隣から、木村さんとマルも来た。", "Kimura-san and Maru came over from next door too."], ["木村さん|「ユキちゃん、おめでとう。」", "\"Congratulations, Yuki-chan.\""]],
     [["ユキ|「先生、あとは、道の試験だけです。」", "\"Sensei, all that's left is the road test.\""], ["木村さん|「じゃあ、次は、僕と、道で練習だね。」", "\"Then next, it's practice on the road, with me.\""]], [["木村さん|「奥さんは、最初の試験で、失敗したからね。ユキちゃんのほうが、上手だよ。」", "\"My wife failed her first test, you know. You're better than she was.\""], ["ユキ|「先生…。」", "\"Sensei…\""], ["木村さん|「本当だよ。」", "\"It's true.\""]], [["木村さん|「明日の夕方、あの白い車で、行こう。」", "\"Tomorrow evening, let's go out in the white car.\""], ["ユキ|「はい！よろしくお願いします！」", "\"Yes! Please!\""]]
   ]
