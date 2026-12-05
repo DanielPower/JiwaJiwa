@@ -105,6 +105,8 @@ class KanaPreviewTest {
         assertEquals("in 来ない (こない, konai), “don't come”, from 来る (くる)", line(ko.copy(baseReading = "くる"), KanaPreview.negate("to come")))
         // An adjective's negative isn't "don't".
         assertEquals("not expensive", KanaPreview.negate("expensive"))
+        // A brief meaning's first gloss alone is turned: a list of "don't"s reads badly.
+        assertEquals("don't understand", KanaPreview.negate("to understand; to comprehend; to grasp"))
         // And so does a word coming up in a later chapter.
         assertEquals("For わからない (wakaranai, “don't understand”, from わかる), in the next chapter", KanaPreview.laterLine(ra.copy(ahead = 1), "don't understand"))
 

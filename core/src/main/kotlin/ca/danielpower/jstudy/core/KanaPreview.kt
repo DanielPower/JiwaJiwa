@@ -163,10 +163,13 @@ object KanaPreview {
     }
 
     /**
-     * A plain negative's meaning, from its dictionary form's (#609): "to understand"
-     * is "don't understand"; anything else, an adjective's "expensive", is "not expensive".
+     * A plain negative's meaning, from its dictionary form's (#609): its first gloss
+     * alone, since "don't understand; don't comprehend; don't grasp" reads as a list.
+     * "to understand" is "don't understand"; anything else, an adjective's
+     * "expensive", is "not expensive".
      */
-    fun negate(meaning: String): String = if (meaning.startsWith("to ")) "don't " + meaning.removePrefix("to ") else "not $meaning"
+    fun negate(meaning: String): String =
+        meaning.substringBefore("; ").let { if (it.startsWith("to ")) "don't " + it.removePrefix("to ") else "not $it" }
 
     /**
      * A phrase's romaji, a space between its words, except after a small っ,

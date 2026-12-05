@@ -34,9 +34,10 @@ class GlossTest {
     }
 
     @Test
-    fun `a brief meaning always keeps the first gloss, however long`() {
-        val long = "to be in a state of being slightly surprised"
-        assertEquals(long, Gloss.brief(listOf(long, "to wonder")))
+    fun `a brief meaning keeps a long first gloss when it's the sense's only one`() {
+        // お土産, 初詣: a long first gloss stays whole when there's no shorter one to give way to (#609).
+        val long = "first shrine visit of the New Year"
+        assertEquals(long, Gloss.brief(listOf(long)))
     }
 
     @Test
@@ -63,5 +64,15 @@ class GlossTest {
     @Test
     fun `no glosses is an empty meaning`() {
         assertEquals("", Gloss.brief(emptyList()))
+    }
+
+    @Test
+    fun `a long first gloss gives way to the sense's shortest`() {
+        // ライブハウス (#609): the first is a description, the second a meaning.
+        assertEquals("live music club", Gloss.brief(listOf("shop, bar, etc. where live jazz, pop, rock, etc. is performed", "live music club")))
+        assertEquals("open", Gloss.brief(listOf("open (car, collar, tournament, etc.)")))
+        // A short first gloss leads as before: ちゃんと, 見る.
+        assertEquals("perfectly; properly; exactly", Gloss.brief(listOf("perfectly", "properly", "exactly", "orderly")))
+        assertEquals("to see; to look; to watch", Gloss.brief(listOf("to see", "to look", "to watch", "to view")))
     }
 }

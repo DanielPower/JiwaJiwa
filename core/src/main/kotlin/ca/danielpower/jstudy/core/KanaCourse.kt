@@ -236,33 +236,6 @@ object KanaCourse {
     }
 
     /**
-     * A dictionary meaning cut short for an example line: up to a ";", without
-     * anything in brackets, so "to come (spatially or temporally)" is "to come",
-     * nested ones too: "dog (Canis (lupus) familiaris)" is "dog".
-     */
-    fun shortGloss(gloss: String): String {
-        var short = gloss.substringBefore(';')
-        // Innermost brackets first, until none are left.
-        while (true) short = short.replace(innermost, "").takeIf { it != short } ?: break
-        return short.trim().ifEmpty { gloss.trim() }
-    }
-
-    private val innermost = Regex("""\s*\([^()]*\)""")
-
-    /**
-     * A sense's meaning for an example line: its first gloss cut short, unless
-     * that's over [LONG_GLOSS] characters, when the shortest of its glosses
-     * (ライブハウス: "live music club", not "shop, bar, etc. where live jazz, …").
-     */
-    fun senseGloss(glosses: List<String>): String? {
-        val first = glosses.firstOrNull()?.let(::shortGloss) ?: return null
-        if (first.length <= LONG_GLOSS) return first
-        return glosses.map(::shortGloss).minBy { it.length }
-    }
-
-    const val LONG_GLOSS = 30
-
-    /**
      * [text] split into kana units, longest first so きょう is きょ and う,
      * with anything else (kanji, punctuation, a lone small ぁ) as its own
      * one-character piece.

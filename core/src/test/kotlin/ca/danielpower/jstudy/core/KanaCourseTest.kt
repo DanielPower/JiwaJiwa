@@ -27,18 +27,6 @@ class KanaCourseTest {
     }
 
     @Test
-    fun `a short gloss stops at a semicolon and drops brackets`() {
-        assertEquals("to come", KanaCourse.shortGloss("to come (spatially or temporally)"))
-        assertEquals("that way", KanaCourse.shortGloss("that way; over there"))
-        assertEquals("mother", KanaCourse.shortGloss("(one's) mother"))
-        assertEquals("station", KanaCourse.shortGloss("station"))
-        assertEquals("(something)", KanaCourse.shortGloss("(something)"))
-        // Brackets inside brackets go too: JMdict's first gloss for いぬ.
-        assertEquals("dog", KanaCourse.shortGloss("dog (Canis (lupus) familiaris)"))
-        assertEquals("to go", KanaCourse.shortGloss("to go (to (somewhere)) (formal)"))
-    }
-
-    @Test
     fun `the particle notes on は and へ use only kana taught by their set, with romaji and English`() {
         val set = KanaCourse.sets.indexOfFirst { "は" in it.kana }
         val taught = KanaCourse.sets.take(set + 1).flatMap { it.kana }.toSet()
@@ -50,12 +38,5 @@ class KanaCourseTest {
         }
         assertEquals("Said \"wa\" when it marks the topic: あなたは (anata wa), “as for you”.", KanaCourse.unit("は")!!.note)
         assertEquals("Said \"e\" when it means \"to\": いえへ (ie e), “to the house”.", KanaCourse.unit("へ")!!.note)
-    }
-
-    @Test
-    fun `a sense's long first gloss gives way to its shortest`() {
-        assertEquals("live music club", KanaCourse.senseGloss(listOf("shop, bar, etc. where live jazz, pop, rock, etc. is performed", "live music club")))
-        assertEquals("perfectly", KanaCourse.senseGloss(listOf("perfectly", "properly", "exactly")))
-        assertEquals("open", KanaCourse.senseGloss(listOf("open (car, collar, tournament, etc.)")))
     }
 }

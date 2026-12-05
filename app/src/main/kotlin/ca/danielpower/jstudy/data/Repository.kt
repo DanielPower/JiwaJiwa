@@ -16,6 +16,7 @@ import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.Fsrs
 import ca.danielpower.jstudy.core.GrammarFirst
 import ca.danielpower.jstudy.core.ImportPlan
+import ca.danielpower.jstudy.core.Gloss
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.KanaCourse
@@ -1982,7 +1983,7 @@ class Repository private constructor(context: Context) {
         val word = p.wordId?.let { dictionary.word(it) }
         val name = catalog.englishName(p.word)
         val line = if (name == null) p.sentence?.let { story.translations.getOrNull(it) }?.removeSuffix(".") else null
-        val gloss = word?.storySense?.glosses?.let(KanaCourse::senseGloss)
+        val gloss = word?.storySense?.glosses?.let { Gloss.brief(it) }?.ifEmpty { null }
         // A negative says what it means: わからない is "don't understand".
         val meaning = name ?: line ?: gloss?.let { if (p.negative) KanaPreview.negate(it) else it } ?: p.grammar
         // A dictionary form in kanji (来る) gives its reading: the learner may not know the kanji.
@@ -2052,7 +2053,7 @@ class Repository private constructor(context: Context) {
                 if (found.isEmpty()) continue
                 val gloss = gloss(id) ?: continue
                 for (t in found) {
-                    out[t] = KanaExample(word.surface, word.surface, KanaCourse.shortGloss(gloss))
+                    out[t] = KanaExample(word.surface, word.surface, Gloss.plain(gloss))
                     left.remove(t)
                 }
             }
@@ -2061,7 +2062,7 @@ class Repository private constructor(context: Context) {
             // A long first meaning ("sillago (any fish of genus Sillago, …)") is a word too rare to help.
             out[t] = dictionary.kanaWords(t, KANA_EXAMPLE_WORDS).firstNotNullOfOrNull { (id, spelled) ->
                 if (!kana.canRead(spelled, texts) || spelled in KanaCourse.notExamples) return@firstNotNullOfOrNull null
-                gloss(id)?.takeIf { it.length <= KANA_EXAMPLE_GLOSS }?.let { KanaExample(spelled, spelled, KanaCourse.shortGloss(it)) }
+                gloss(id)?.takeIf { it.length <= KANA_EXAMPLE_GLOSS }?.let { KanaExample(spelled, spelled, Gloss.plain(it)) }
             } ?: continue
         }
         return out
