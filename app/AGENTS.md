@@ -74,6 +74,12 @@ in `ui/Washi.kt` (`PrimaryButton`, `SealButton`, `SecondaryButton`,
 stock Material ones. New/learning/review counts are labeled in English
 ("3 learning", "0 due"), not 新/習/復, which a beginner can't read (issue #82).
 
+Large text (#498): screens must hold up at font scale 2.0 and on a 360 dp
+phone. Let rows wrap or stack (`ui/TextFit.kt`: `largeText`, `tightRows`,
+`wholeWords`), give buttons `heightIn(min = …)` rather than a height, and set
+a large line height in em, not sp: Android 14 grows large sp sizes less than
+small ones, so an sp line height can end up shorter than its text.
+
 Colour roles (Daniel, 2026-10-21): one job per colour, so a new thing takes
 the colour of what it means.
 
