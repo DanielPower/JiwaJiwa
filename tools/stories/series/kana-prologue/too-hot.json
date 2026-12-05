@@ -2,6 +2,7 @@
   "title": "Too hot",
   "plot": "A hot day, and expensive sushi.",
   "entries": {"あつい": 1343460},
+  "senses": {"たかい": 2},
   "paragraphs": [
     [["あつい…", "It's hot…"]],
     [["あ、すし。", "Oh, sushi."], ["たかい！", "Expensive!"]]

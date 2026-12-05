@@ -66,7 +66,9 @@ has no tokenizer of its own: what the check passes is exactly what it shows.
   skillful). The app reads it as `Word.storySense`, for cards. Pin it in the
   chapter that first uses the word; a word can be pinned to only one sense
   across all the stories. The check fails if no word is written that way,
-  if it's more than one word, or if the entry has no such sense.
+  if it's more than one word, or if the entry has no such sense. A kana
+  warm-up's word pane shows only the sense its line uses, so pin that where
+  it isn't the first; a warm-up's pin holds there alone, not for cards.
 - Notes are rare: an aid for the odd spot where the reader needs cultural
   context the dialogue doesn't make clear, or an exception in the language
   explained. Most chapters have none. A note goes after the paragraph it's

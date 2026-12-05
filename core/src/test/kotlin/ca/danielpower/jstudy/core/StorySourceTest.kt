@@ -156,6 +156,14 @@ class StorySourceTest {
     }
 
     @Test
+    fun `a warm-up's sense pins name the words its text writes that way`() {
+        val takai = ReadingWord("たかい", "たかい", "たかい", WordKind.WORD, 7, emptyList(), emptyList())
+        val sushi = ReadingWord("すし", "すし", "すし", WordKind.WORD, 8, emptyList(), emptyList())
+        assertEquals(mapOf(7L to 1), StorySenses.inWarmUp(mapOf("たかい" to 2), listOf(listOf(sushi), listOf(takai))))
+        assertEquals(emptyMap(), StorySenses.inWarmUp(emptyMap(), listOf(listOf(takai))))
+    }
+
+    @Test
     fun `sense pins read back as written`() {
         val senses = mapOf(1310460L to 1, 1586265L to 1)
         assertEquals(senses, StorySenses.parse(StorySenses.write(senses)))

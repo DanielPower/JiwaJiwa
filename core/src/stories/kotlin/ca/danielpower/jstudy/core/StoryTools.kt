@@ -259,13 +259,20 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         }
     }
 
+    /** The pins of the stories proper, which hold for a word wherever its card shows. */
+    val storyPins: List<SensePin> by lazy {
+        val warmUps = catalog.series.filter { it.prologue }.flatMap { s -> s.chapters.map { it.story.id } }.toSet()
+        sensePins.filter { it.page !in warmUps }
+    }
+
     /**
      * The senses the stories teach, by word id, as the app reads them
      * (stories/senses.json): the index of each pinned sense, for pins
-     * naming one word and a sense it has.
+     * naming one word and a sense it has. The warm-ups' pins aren't among
+     * them ([StorySenses.inWarmUp]).
      */
     val senses: Map<Long, Int> by lazy {
-        sensePins.filter { it.words.size == 1 && it.number in 1..lexicon.senseCount(it.words.single()) }
+        storyPins.filter { it.words.size == 1 && it.number in 1..lexicon.senseCount(it.words.single()) }
             // Chapters count senses from 1, as the word's page numbers them; the app indexes them from 0.
             .associate { it.words.single() to it.number - 1 }
     }

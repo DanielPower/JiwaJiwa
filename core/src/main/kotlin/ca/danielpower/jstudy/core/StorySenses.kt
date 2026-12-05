@@ -11,9 +11,24 @@ import kotlinx.serialization.json.jsonPrimitive
  * isn't the one they mean (うまい is "skillful" first; the stories mean
  * "delicious"). Chapters pin them in `senses` ([PathStory.senses]); the
  * story tools resolve each to its word and write them to the app's
- * stories/senses.json, so cards can show the sense the reader met.
+ * stories/senses.json, so cards can show the sense the reader met. A kana
+ * warm-up's pins stay its own ([inWarmUp]): its lines use words before the
+ * stories teach them, maybe in another sense (たかい, expensive).
  */
 object StorySenses {
+    /**
+     * The senses a warm-up's lines use, by word id, from its chapter's [pins] (the word as written or its
+     * dictionary form to the sense's number, from 1) and its text. As in [write], a sense's index, from 0.
+     */
+    fun inWarmUp(pins: Map<String, Int>, paragraphs: List<List<ReadingWord>>): Map<Long, Int> {
+        val words = paragraphs.flatten().filter { it.kind == WordKind.WORD }
+        return buildMap {
+            for ((written, number) in pins) for (w in words) {
+                if (w.wordId != null && (w.surface == written || w.lemma == written)) put(w.wordId, number - 1)
+            }
+        }
+    }
+
     /** Word id to the sense's index in the word's senses (its `ord`, from 0). */
     fun write(senses: Map<Long, Int>): String =
         senses.entries.sortedBy { it.key }.joinToString(",\n", "{\n", "\n}\n") { (id, ord) -> " ${JsonPrimitive(id.toString())}: $ord" }
