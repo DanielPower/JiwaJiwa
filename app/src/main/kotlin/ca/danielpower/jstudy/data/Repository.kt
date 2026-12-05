@@ -626,7 +626,11 @@ class BackupException(message: String) : Exception(message)
  * app and the reminder receivers never copy the dictionary at the same time
  * or open the progress database twice.
  */
-class Repository private constructor(context: Context) {
+class Repository internal constructor(
+    context: Context,
+    /** Opens a file in the app's assets; tests hand it a small set of stories in their place. */
+    private val asset: (String) -> InputStream = context.applicationContext.assets::open,
+) {
     private val appContext = context.applicationContext
     // Opened (and after an update, copied out of the app) when first asked for, so the reminder's
     // receivers, which only read progress, never spend their few seconds copying the dictionary.
@@ -1220,7 +1224,7 @@ class Repository private constructor(context: Context) {
         return (own.keys + added.keys).associateWith { own[it].orEmpty() + added[it].orEmpty() }
     }
 
-    private val texts = StoryTexts { file -> appContext.assets.open("stories/read/$file").bufferedReader().use { it.readText() } }
+    private val texts = StoryTexts { file -> asset("stories/read/$file").bufferedReader().use { it.readText() } }
 
     /** [story]'s paragraphs of words. */
     private fun paragraphs(story: SavedStory): List<List<ReadingWord>> = text(story.pathId)
@@ -1230,7 +1234,7 @@ class Repository private constructor(context: Context) {
 
     /** Where each grammar topic is used in the chapters, worked out by the story tools (core [TopicLines]). */
     private val topicLines by lazy {
-        TopicLines.parse(appContext.assets.open("stories/lines.json").bufferedReader().use { it.readText() })
+        TopicLines.parse(asset("stories/lines.json").bufferedReader().use { it.readText() })
     }
 
     /**
@@ -1282,7 +1286,7 @@ class Repository private constructor(context: Context) {
 
     /** The stories and grammar topics that come with the app. */
     private val catalog by lazy {
-        StoryPath.parse(appContext.assets.open("stories/path.json").bufferedReader().use { it.readText() })
+        StoryPath.parse(asset("stories/path.json").bufferedReader().use { it.readText() })
     }
 
     /**
@@ -1290,7 +1294,7 @@ class Repository private constructor(context: Context) {
      * when the stories change (core StoryTools), so the app doesn't read every chapter.
      */
     private val needs: Map<String, StepNeeds> by lazy {
-        StoryPath.parseNeeds(appContext.assets.open("stories/needs.json").bufferedReader().use { it.readText() }, catalog)
+        StoryPath.parseNeeds(asset("stories/needs.json").bufferedReader().use { it.readText() }, catalog)
     }
     private var pathSynced = false
 
@@ -1370,7 +1374,7 @@ class Repository private constructor(context: Context) {
 
     /** The most common N5 words, by id: read only once the count of them is wanted. */
     private val commonWords: LongArray by lazy {
-        parseCommonWords(appContext.assets.open("stories/common.json").bufferedReader().use { it.readText() })
+        parseCommonWords(asset("stories/common.json").bufferedReader().use { it.readText() })
     }
 
     private fun countGate(statuses: Map<Long, WordStatus>): Int =
@@ -1960,7 +1964,7 @@ class Repository private constructor(context: Context) {
 
     /** The kana each chapter introduces, as the story tools schedule them (stories/kana.json, [StoryKana]). */
     private val kanaSchedule: Map<String, List<String>>? by lazy {
-        runCatching { appContext.assets.open("stories/kana.json").bufferedReader().use { it.readText() } }.getOrNull()?.let(StoryKana::parse)
+        runCatching { asset("stories/kana.json").bufferedReader().use { it.readText() } }.getOrNull()?.let(StoryKana::parse)
     }
 
     /** A chapter's preview as a sitting: one quick check of each of [kana], and nothing else. */
