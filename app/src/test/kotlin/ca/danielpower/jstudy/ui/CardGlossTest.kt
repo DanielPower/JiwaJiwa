@@ -31,6 +31,13 @@ class CardGlossTest {
     }
 
     @Test
+    fun `an English to Japanese question keeps the notes that tell words apart`() {
+        val iru = word(listOf("to be (of animate objects)", "to exist"))
+        assertEquals("to be (of animate objects); to exist", cardGloss(iru, question = true))
+        assertEquals("to be; to exist", cardGloss(iru))
+    }
+
+    @Test
     fun `a word with no senses has no meaning line`() {
         assertNull(cardGloss(word()))
     }

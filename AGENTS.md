@@ -128,8 +128,10 @@ Study and scheduling:
   mastery is above 0. The other senses and the kanji are on the word's
   page (#104, 2026-12-03); an English → Japanese card's front is that same
   one sense. Cards and a chapter's end page cut it to its first glosses,
-  without bracketed notes, up to three and about 40 characters (core
-  `Gloss.brief`, #608); the word's page and the reader's pane keep it whole. Outside the reader (cards, Home's Recent, a locked chapter's
+  up to three and about 40 characters, without bracketed notes except on an
+  English → Japanese card's front, where a note tells close words apart
+  (いる's "to be (of animate objects)"; core `Gloss.brief`, #608); the word's
+  page and the reader's pane keep it whole. Outside the reader (cards, Home's Recent, a locked chapter's
   words) a word is headed by one rule, `Headword.shown`: the stories'
   spelling when the first chapter to use it writes it in kana only
   (ついに, not 遂に), else the dictionary's, which the card's furigana is

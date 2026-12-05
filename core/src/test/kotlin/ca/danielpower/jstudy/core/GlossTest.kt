@@ -51,6 +51,16 @@ class GlossTest {
     }
 
     @Test
+    fun `a question keeps the notes that tell close words apart`() {
+        assertEquals("to be (of animate objects); to exist", Gloss.brief(listOf("to be (of animate objects)", "to exist"), keepNotes = true))
+        assertEquals("to be; to exist", Gloss.brief(listOf("to be (of animate objects)", "to exist")))
+        assertEquals(
+            "to open (a door, etc.)",
+            Gloss.brief(listOf("to open (a door, etc.)", "to unwrap (e.g. parcel, package)", "to unlock"), keepNotes = true),
+        )
+    }
+
+    @Test
     fun `no glosses is an empty meaning`() {
         assertEquals("", Gloss.brief(emptyList()))
     }
