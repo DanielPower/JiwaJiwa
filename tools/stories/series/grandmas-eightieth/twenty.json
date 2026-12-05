@@ -95,7 +95,7 @@
     [
       [
         "叔父さん|「このケーキ、バターがいいね！」",
-        "\"This cake, it's the butter!\""
+        "\"The butter in this cake is great!\""
       ]
     ],
     [
@@ -211,13 +211,17 @@
     ],
     [
       [
-        "お父さんは、何も言わないで、少し泣いていた。",
-        "Dad didn't say anything; he was crying a little."
+        "お父さんは、もう何も言えなかった。",
+        "Dad couldn't say anything more."
+      ],
+      [
+        "少し泣いていた。",
+        "He was crying a little."
       ]
     ],
     [
       [
-        "それから、おばあちゃんは、ピアノの前に座って、短い歌を弾いた。",
+        "それから、おばあちゃんは、ピアノの前に座って、短い曲を弾いた。",
         "Then Grandma sat at the piano and played a short song."
       ],
       [
@@ -265,8 +269,8 @@
     ],
     [
       [
-        "おばあちゃん|「ピアノを一つ持って、一人で来たの。最初は、寂しかった。」",
-        "\"I came alone, with just my piano. At first, I was lonely.\""
+        "おばあちゃん|「ピアノと一緒に、一人で来たの。最初は、寂しかった。」",
+        "\"I came alone, with my piano. At first, I was lonely.\""
       ]
     ],
     [
