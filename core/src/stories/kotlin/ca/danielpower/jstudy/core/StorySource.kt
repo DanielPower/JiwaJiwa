@@ -170,6 +170,11 @@ object StorySource {
         return buildJsonObject {
             for (key in listOf("id", "title", "title_en", "points", "summary")) put(key, t.getValue(key))
             t["early"]?.let { put("early", it) }
+            t["forms_en"]?.let { meanings ->
+                val forms = t.text("title").split(" / ").size
+                require(meanings.jsonArray.size == forms) { "grammar/$id: forms_en has a meaning for each of the $forms forms in its title" }
+                put("forms_en", meanings)
+            }
             val notes = buildJsonArray {
                 fun parts(parts: JsonArray, folded: Boolean) {
                     for (part in parts) {

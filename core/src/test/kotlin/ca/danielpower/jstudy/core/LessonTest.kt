@@ -20,6 +20,21 @@ class LessonTest {
         assertEquals("～た", Lessons.formsUsed(topic("～た"), listOf("だ")))
     }
 
+    private val endings = topic("よ / ね / な / でしょ").copy(titleEn = "You know / right? / huh", formsEn = listOf("you know", "right?", "huh", "right?"))
+
+    @Test
+    fun `a chapter's hint gives only the meanings of the forms it names`() {
+        assertEquals("you know / huh", Lessons.meaningUsed(endings, listOf("よ", "なあ")))
+        assertEquals("right?", Lessons.meaningUsed(endings, listOf("ね", "でしょ")))
+    }
+
+    @Test
+    fun `the whole English stays with the whole title, or with no meaning for each form`() {
+        assertEquals("You know / right? / huh", Lessons.meaningUsed(endings, listOf("よ", "ね", "な", "でしょ")))
+        assertEquals("You know / right? / huh", Lessons.meaningUsed(endings, emptyList()))
+        assertEquals("Is", Lessons.meaningUsed(topic("だ / です"), listOf("だ")))
+    }
+
     @Test
     fun `a written ending is found inside a longer use`() {
         assertEquals("～てる", Lessons.formsUsed(topic("～てる / ～ている"), listOf("てるの")))

@@ -129,8 +129,24 @@ object Lessons {
      */
     fun formsUsed(topic: GrammarTopic, spans: Collection<String>): String {
         val forms = topic.title.split(" / ")
-        val used = forms.filter { form -> form.filter { it !in "～〜" }.let { f -> f.isNotEmpty() && spans.any { f in it } } }
-        return if (used.isEmpty() || used.size == forms.size) topic.title else used.joinToString(" / ")
+        return usedForms(forms, spans)?.joinToString(" / ") { forms[it] } ?: topic.title
+    }
+
+    /**
+     * The English for [formsUsed]'s forms: "you know / huh" for よ / な, without
+     * ね's "right?". The whole [GrammarTopic.titleEn] when the title is whole,
+     * or the topic has no meaning for each form ([GrammarTopic.formsEn]).
+     */
+    fun meaningUsed(topic: GrammarTopic, spans: Collection<String>): String {
+        val meanings = topic.formsEn ?: return topic.titleEn
+        val used = usedForms(topic.title.split(" / "), spans) ?: return topic.titleEn
+        return used.map { meanings[it] }.distinct().joinToString(" / ")
+    }
+
+    /** Which of [forms] are in [spans], or null when that's all or none of them. */
+    private fun usedForms(forms: List<String>, spans: Collection<String>): List<Int>? {
+        val used = forms.indices.filter { i -> forms[i].filter { it !in "～〜" }.let { f -> f.isNotEmpty() && spans.any { f in it } } }
+        return used.takeUnless { it.isEmpty() || it.size == forms.size }
     }
 
     /** A line as a lesson and a chapter can both write it: without its speaker, the 「」 around it, or spaces. */
