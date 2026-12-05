@@ -1158,13 +1158,16 @@ internal fun lockGrammar(entry: ChapterEntry, topics: List<LockTopic>, commonOf:
     if (names.isEmpty()) return@buildList
     val gap = entry.gap.let { it.copy(topics = it.topics - it.gated.toSet(), gated = emptyList()) }
     val w = gap.waits(names)
+    // With a gated topic missing too, meeting the others isn't enough on its own, so no line promises it (#598).
+    val gatedToo = entry.gap.gated.isNotEmpty()
+    fun atLeast(needed: Int) = "Meet at least ${count(needed)} of them in ${if (needed == 1) "another chapter" else "other chapters"} first."
     // Too many to name: how many, and what to do. The rows that can be tapped now follow (#573).
     if (names.size > NAMED_TOPICS && (w is Waits.All || w is Waits.Some)) {
         val open = topics.count { !it.gated && it.open != null }
         val start = "It uses ${count(gap.topics.size)} grammar points you haven't met yet."
         add(
             when (w) {
-                is Waits.Some -> "$start Once you've met ${count(w.needed)} of them, the last one's lesson opens with this one."
+                is Waits.Some -> if (gatedToo) "$start ${atLeast(w.needed)}" else "$start Once you've met ${count(w.needed)} of them, the last one's lesson opens with this one."
                 else -> "$start Keep reading your path and it will open."
             } + when (open) {
                 0 -> ""
@@ -1176,16 +1179,16 @@ internal fun lockGrammar(entry: ChapterEntry, topics: List<LockTopic>, commonOf:
     }
     val line = when (w) {
         is Waits.One -> "It uses ${w.topic}, which you haven't met yet."
-        is Waits.Either -> "It uses two things you haven't met: ${w.a} and ${w.b}. Meet either one in another chapter, and the other's lesson opens with this one."
+        is Waits.Either -> "It uses two things you haven't met: ${w.a} and ${w.b}. " +
+            if (gatedToo) atLeast(1) else "Meet either one in another chapter, and the other's lesson opens with this one."
         is Waits.All -> "It uses ${count(names.size)} things you haven't met: ${StoryPath.andList(names)}. Meet ${if (names.size == 2) "both" else "them all"} in other chapters first."
         is Waits.Some -> {
             // The topic it brings in itself, when it's one of them, goes last: its lesson comes with this chapter.
             val all = if (names.size == w.of) names else names + (own?.let(::topicLabel) ?: "one more")
             val needed = count(w.needed)
             val then = when {
+                gatedToo -> atLeast(w.needed)
                 names.size == w.of -> "Meet $needed of them in other chapters, and the last one's lesson opens with this one."
-                // A gated one is missing too, so meeting these isn't enough on its own: no promise.
-                entry.gap.gated.isNotEmpty() -> "Meet at least $needed of them in other chapters first."
                 // A topic about words, like counting, is only taught by the chapter that names it.
                 own?.points?.all { grammarPoint(it)?.inText == false } == true -> "Meet the first $needed in other chapters, and this one teaches you the last."
                 else -> "Meet any $needed of them in other chapters, and this one teaches you the last."
