@@ -16,6 +16,7 @@
     [["メイ|「あ！空！」", "\"Oh! The sky!\""], ["メイ|「きれいな意味ですね。」", "\"What a pretty meaning.\""]],
     [["ソラ|「メイさんの漢字は？」", "\"What about your kanji, Mei?\""]],
     [["メイ|「タイには、漢字はありません。」", "\"We don't have kanji in Thailand.\""]],
+    {"note": "には is に and は together: タイには, in Thailand, as the topic."},
     [["メイ|「漢字は、本当におもしろいですね。」", "\"Kanji are really interesting.\""]],
     [["英語は、あまりおもしろくない。", "English isn't all that interesting to me."], ["でも、今日は、いい日だった。", "But today was a good day."]]
   ]
