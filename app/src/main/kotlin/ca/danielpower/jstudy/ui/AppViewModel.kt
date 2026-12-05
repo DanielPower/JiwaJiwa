@@ -293,6 +293,8 @@ sealed interface Screen {
         /** For a path story, once read: today's pace, and something with nothing new to read when there's no [next]. */
         val pace: Pace? = null,
         val rest: NextStep? = null,
+        /** For a chapter, once read: why its story's next chapter isn't open, when the gate on N4 grammar holds it ([gateHeld]). */
+        val held: String? = null,
         /** For a grammar page opened before a chapter: that chapter, to read once it's done. */
         val then: NextStep? = null,
         /** The page to open on, when coming back from a grammar page. */
@@ -1514,13 +1516,15 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
             NextStep(it.story.id, "Next: $name · nothing new")
         }
+        // After finishing, so the count includes the words this chapter just started.
+        val held = state.chapter?.let { c -> repo.storyPath().firstOrNull { it.series.id == c.series.id } }?.chapters?.let(::gateHeld)
         viewModelScope.launch {
             delay(summaryAt - now())
             launchIo {
                 // Unless you've left it by now.
                 val open = _screen.value as? Screen.StoryReader
                 if (open == null || open.reading.story.id != story.id || open.impact != null) return@launchIo
-                _screen.value = open.copy(impact = impact, pace = pace, rest = rest)
+                _screen.value = open.copy(impact = impact, pace = pace, rest = rest, held = held)
                 refreshStory()
                 prefetchClips(open.next)
             }

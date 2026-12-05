@@ -643,7 +643,11 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   itself (`StepGap.locking`, `StepGap.waits`): "Waits on the ～た lesson",
   "Needs the ～たら or ～なきゃ lesson first" (meeting either opens it),
   "Needs 2 of 3 lessons first", and for a gated topic "Opens at 400 common
-  words · 312 so far". A side story waits on every topic it misses; past
+  words · 312 so far". A gated chapter's sheet says only words from the 522 move
+  the count, and lists up to three open chapters with the most of them not
+  started, or says none has any; when the gate alone holds a story's next
+  chapter, its Read card and the end page before it say "Ch. 2 opens at 400
+  common words · 143 so far" (#633). A side story waits on every topic it misses; past
   three it says how many ("Waits on 19 lessons"), and its sheet says the
   count, shows only the rows that open a chapter now (three at most, in path order) and
   folds the other lessons and the word list (#573). Tapping it shows the sheet: what it uses, then a
