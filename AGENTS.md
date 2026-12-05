@@ -462,8 +462,8 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   shown with the name before it (core `Speech`), at 70% size in a quieter
   colour. In a run of labelled lines the quotes start level, after that
   run's longest name (a long name only widens its own run); a quote that
-  wraps carries on one character further in. Same in vertical text, names
-  at the top of the column. The cast speaks only once introduced; staff
+  wraps carries on one character further in, on a lesson's lines too
+  (#566). Same in vertical text, names at the top of the column. The cast speaks only once introduced; staff
   and strangers go unnamed or take a description (店員, 男の人), and
   thinking aloud has no name. Names and labels aren't words: not
   tappable, not counted (Daniel, 2026-10-17: fine for now).
