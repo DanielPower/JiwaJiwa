@@ -152,6 +152,15 @@ class GrammarTest {
     }
 
     @Test
+    fun `ても is even if, but ～てもいい and ～なくてもいい keep their own points`() {
+        assertEquals(listOf("te-mo", "desu"), points("失敗しても、大丈夫です。"))
+        assertEquals(listOf("te-mo"), points("高くても、買う。"))
+        assertEquals(listOf("te-mo", "nai"), points("読んでも、わからない。"))
+        assertEquals(listOf("te-mo-ii"), points("行ってもいい？"))
+        assertEquals(listOf("nakute-mo-ii"), points("行かなくてもいい。"))
+    }
+
+    @Test
     fun `られる on a る verb is can, on a う verb it's the passive`() {
         assertEquals(listOf("potential"), points("食べられる？"))
         assertEquals(listOf("potential"), points("食べれる？"))
