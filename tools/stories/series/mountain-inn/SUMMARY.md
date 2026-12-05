@@ -48,7 +48,7 @@ Early on Kota's first morning, Morita-san is polishing the long, old corridor by
 
 Three guests are coming tomorrow, and Morita-san gives Kota his first room to get ready: the cherry room at the end of the corridor. Kota lays out the futons, hangs a picture, puts a vase on the desk and shuts the window, and Morita-san checks each one. The old window isn't quite shut.
 
-- 201 words; 6 new of 6 allowed.
+- 202 words; 6 new of 6 allowed.
 - New: 布団 (ふとん, N4), 並べる (ならべる, N5), 掛ける (かける, N5), 花瓶 (かびん, N5), 閉める (しめる, N5), 閉まる (しまる, N5).
 
 ## Known at the end
