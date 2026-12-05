@@ -1,6 +1,7 @@
 {
   "title": "The next song",
   "plot": "The morning after: coffee, a new photo for Sora's wall, and Yuki's plans for her own band and an unfinished song.",
+  "senses": {"そんな": 2},
   "paragraphs": [
     [["朝だ。", "Morning."], ["今日は、静かだ。", "It's quiet today."]],
     [["ユキ|「おはよう、ソラ。コーヒー、飲む？」", "\"Morning, Sora. Coffee?\""], ["ソラ|「飲む！ありがとう。」", "\"Yes! Thanks.\""]],
@@ -17,6 +18,7 @@
     [["部屋の写真。", "The photo in my room."], ["アレックスさんと、みんな。", "Alex and everyone."], ["今は、新しい写真も。", "And now, a new one too."], ["僕と、みんな。", "Me and everyone."]],
     [["ユキ|「次は、新しい曲も歌いたい。」", "\"Next time, I want to sing a new song, too.\""], ["ソラ|「新しい曲？」", "\"A new song?\""]],
     [["ユキ|「ノートの、最後の曲。まだ、できていないの。」", "\"The last one in my notebook. It isn't finished yet.\""]],
+    {"note": "できている here means “is finished,” so まだ、できていない is “isn't finished yet.”"},
     [["ソラ|「アレックスさんの曲？」", "\"Alex's song?\""], ["ユキ|「…ソラ、なんで？なんで、知ってるの？」", "\"…Sora, what? How do you know about that?\""]],
     [["ソラ|「ケンタさんが…」", "\"Kenta told…\""], ["ケンタ|「…ごめん。」", "\"…Sorry.\""]],
     [["ユキ|「この曲は、まだ。でも、歌うと思う。」", "\"Not that one yet. But I think I'll sing it.\""]],

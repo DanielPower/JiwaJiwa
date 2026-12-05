@@ -21,6 +21,7 @@
     [["リン|「…『雪』の人？」", "\"…The 'Snow' girl?\""], ["ユキ|「知ってるの？」", "\"You know it?\""], ["リン|「動画、見た。」", "\"Saw the video.\""]],
     [["リン|「…『雪』、好き。」", "\"…I like 'Snow'.\""]],
     [["ユキ|「一緒に、できる？」", "\"Can we play it together?\""], ["リン|「…できる。」", "\"…We can.\""]],
+    {"note": "できる here is “can do it,” so 一緒に、できる？ asks “Can we play it together?”"},
     [["夜の公園で、『雪』を弾いた。", "We played 'Snow' in the park at night."], ["リンのギターと、私のベース。", "Rin's guitar and my bass."]],
     [["ダイチは、手でドラムをやった。", "Daichi drummed with his hands."]],
     [["私も、ちょっと歌った。", "I sang a little, too."], ["外だから、緊張した。", "Outdoors, so I was nervous."]],
