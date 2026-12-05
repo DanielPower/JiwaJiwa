@@ -625,15 +625,17 @@ private fun PathRow(
                             folded > 0 -> startReason(PathStart(0, folded))!!
                             waiting.isNotEmpty() -> {
                                 // What opens them: the first one's lessons, else how many more words ("Chapters 1–2 open after 4 more of their words").
-                                val after = StoryPath.opensAfter(waiting.map { it.gap }) { i ->
+                                // Only the first run locked the same way, so a chapter its words lock isn't promised a lesson (#655).
+                                val run = waiting.take(StoryPath.lockRun(waiting.map { it.gap }))
+                                val after = StoryPath.opensAfter(run.map { it.gap }) { i ->
                                     // Each its own: a later chapter's lesson may be one the first brings in itself.
-                                    waiting[i].missingTopics.map { (topic, taught) ->
+                                    run[i].missingTopics.map { (topic, taught) ->
                                         // Short: "Arrival 7", or a one-chapter story's title.
                                         topic.title to taught?.let { (s, c) -> if (s.single) s.title else "${s.title} ${c.number}" }
                                     }
                                 } ?: "as you learn"
-                                if (waiting.size == 1) "Chapter ${waiting.first().chapter.number} opens $after"
-                                else "Chapters ${waiting.first().chapter.number}–${waiting.last().chapter.number} open $after"
+                                if (run.size == 1) "Chapter ${run.first().chapter.number} opens $after"
+                                else "Chapters ${run.first().chapter.number}–${run.last().chapter.number} open $after"
                             }
                             else -> "${entry.readCount} of ${entry.chapters.size} chapters read"
                         },

@@ -74,6 +74,21 @@ class StoryPathTest {
     }
 
     @Test
+    fun `a story card's lock line names only the first chapters locked the same way`() {
+        fun words(n: Int) = StepGap(List(n) { StepWord(it.toLong(), "w$it") }, emptyList(), 3)
+        fun grammar(n: Int) = StepGap(List(n) { StepWord(it.toLong(), "w$it") }, listOf("a", "b", "c"), 3)
+        // Yuki's Song: chapter 1 waits on words, chapter 2 on lessons; the line is about chapter 1 alone (#655).
+        val yuki = listOf(words(6), grammar(2))
+        assertEquals(1, StoryPath.lockRun(yuki))
+        assertEquals("after 3 more of its words", StoryPath.opensAfter(yuki.take(StoryPath.lockRun(yuki))) { emptyList() })
+        // And the other way round: a lesson's chapter isn't followed by one only words lock.
+        assertEquals(1, StoryPath.lockRun(listOf(grammar(0), words(5))))
+        assertEquals(2, StoryPath.lockRun(listOf(words(5), words(7), grammar(0))))
+        assertEquals(2, StoryPath.lockRun(listOf(grammar(0), grammar(4))))
+        assertEquals(0, StoryPath.lockRun(emptyList()))
+    }
+
+    @Test
     fun `a chapter missing one, two or three topics, or a gated one, says how many lessons it waits on`() {
         // Its own topic and one other: the other.
         assertEquals(Waits.One("ta"), StepGap(emptyList(), listOf("ga", "ta"), 3).waits(listOf("ta")))
