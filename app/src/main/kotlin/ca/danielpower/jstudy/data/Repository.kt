@@ -1021,8 +1021,9 @@ class Repository private constructor(context: Context) {
         val first = grammarFirst()
         val uses = story?.let { needs[it.pathId] }
         if (story != null && uses != null && first.isNotEmpty()) {
-            val read = store.pathStories().filterValues { it.readAt != null }.keys
             val topics = uses.grammar.mapNotNull { catalog.topicOf(it)?.id }.toSet()
+            // Only the chapters those topics were met before can matter.
+            val read = store.pathStories(topics.mapNotNull { first[it] }.toSet()).filterValues { it.readAt != null }.keys
             val moved = GrammarFirst.moved(first, story.pathId, topics, read)
             if (moved != first) store.setValues(mapOf(GRAMMAR_FIRST to GrammarFirst.format(moved)))
         }
@@ -1036,7 +1037,12 @@ class Repository private constructor(context: Context) {
     fun readStory(id: Long, before: Long? = null): StoryReading? {
         val page = store.story(id) ?: return null
         val topic = topicOfPage(page)
-        val saved = if (topic != null) savedPath() else emptyMap()
+        // Before a chapter, only that chapter's row is needed: the page has no "From your stories" then.
+        val saved = when {
+            topic == null -> emptyMap()
+            before != null -> store.story(before)?.let { mapOf(it.pathId to it) }.orEmpty()
+            else -> savedPath()
+        }
         val lead = topic?.let { leadLine(it, before, saved) }
         // The lead line, with its speaker, English and clip, stands in for the page's first.
         val story = if (lead == null) page else page.copy(translations = listOf(lead.line.english.orEmpty()) + page.translations.drop(1))
@@ -1083,7 +1089,7 @@ class Repository private constructor(context: Context) {
      * topic met by your level, or for a word topic, which no line uses.
      */
     private fun leadLine(topic: GrammarTopic, before: Long?, saved: Map<String, SavedStory>): Lead? {
-        val chapter = if (before != null) store.story(before)?.pathId else grammarFirst()[topic.id]
+        val chapter = if (before != null) saved.values.firstOrNull()?.pathId else grammarFirst()[topic.id]
         val at = chapter?.let { needs[it]?.leads?.get(topic.id) } ?: return null
         return storyLine(saved, chapter, at.p, at.words)?.let { Lead(chapter, at.p, at.words, it) }
     }
