@@ -23,7 +23,8 @@ object FormsFit {
      * width at a size; they only grow with it. The English is [englishLine]
      * wide unwrapped, and beside the Japanese never narrower than
      * [englishLeast] (or its line, if that's less). When that would take the
-     * text below [minBeside], the English goes under each row instead.
+     * text below [minBeside], the English goes under each row instead, as it
+     * does when that makes the text [stackGain] times the size or more.
      */
     fun plan(
         width: Float,
@@ -33,11 +34,13 @@ object FormsFit {
         minSize: Float,
         minBeside: Float,
         maxSize: Float,
+        stackGain: Float = Float.POSITIVE_INFINITY,
         columns: (Float) -> List<Float>,
     ): FormsPlan {
         val least = minOf(englishLeast, englishLine)
         val beside = largest(minOf(minBeside, maxSize), maxSize) { cells -> columns(cells).let { it.sum() + gap * it.size + least <= width } }
-        if (beside != null) {
+        val under = largest(minSize, maxSize) { cells -> columns(cells).let { it.sum() + gap * (it.size - 1) <= width } } ?: minSize
+        if (beside != null && under < beside * stackGain) {
             val natural = columns(beside)
             val room = width - natural.sum() - gap * natural.size
             val english = minOf(englishLine, room)
@@ -45,8 +48,7 @@ object FormsFit {
             val share = (room - english) / (natural.size + 1)
             return FormsPlan(beside, natural.map { it + share }, english + share, stacked = false)
         }
-        val size = largest(minSize, maxSize) { cells -> columns(cells).let { it.sum() + gap * (it.size - 1) <= width } } ?: minSize
-        val natural = columns(size)
+        val natural = columns(under)
         val room = width - gap * (natural.size - 1)
         val spread = if (natural.sum() <= room) {
             val share = (room - natural.sum()) / natural.size
@@ -55,7 +57,7 @@ object FormsFit {
             // Too wide even at the smallest size: each column gives up its part, and its words wrap.
             natural.map { it * room / natural.sum() }
         }
-        return FormsPlan(size, spread, width, stacked = true)
+        return FormsPlan(under, spread, width, stacked = true)
     }
 
     /** The largest size from [min] to [max] that [fits], or null when even [min] doesn't. */

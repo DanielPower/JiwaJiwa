@@ -46,6 +46,15 @@ class FormsFitTest {
     }
 
     @Test
+    fun `the English goes under its row when that makes the text much bigger`() {
+        fun gaining(width: Float) = FormsFit.plan(width, gap = 10f, englishLeast = 60f, englishLine = 70f, minSize = 6f, minBeside = 8f, maxSize = 20f, stackGain = 1.3f, columns = ::columns)
+        // Beside the English the text is 12.5, under it 17.
+        assertTrue(gaining(310f).stacked)
+        // Where both reach about the same size, the English stays beside.
+        assertFalse(gaining(430f).stacked)
+    }
+
+    @Test
     fun `columns too wide at the smallest size give way in proportion`() {
         val plan = plan(80f)
         assertEquals(6f, plan.size)

@@ -56,8 +56,8 @@ internal fun FormsTable(
     cell: @Composable (FormsCell) -> Unit,
 ) {
     val density = LocalDensity.current
-    // Large English beside tiny Japanese reads badly, so at large text the Japanese has to stay bigger to keep it there.
-    val besideLeast = if (largeText()) BESIDE_LEAST_LARGE else BESIDE_LEAST
+    // Large English beside small Japanese reads badly, so at large text it goes under the row if that frees much room.
+    val stackGain = if (largeText()) STACK_GAIN_LARGE else Float.POSITIVE_INFINITY
     val measurer = rememberTextMeasurer()
     val base = LocalTextStyle.current
     val heading = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
@@ -72,9 +72,9 @@ internal fun FormsTable(
         val plan = remember(forms, reading, family, rubySize, density, width, base, heading, english) {
             fun measure(text: String, style: TextStyle) = measurer.measure(text, style, softWrap = false).size.width
             fun longestWord(text: String, style: TextStyle) = text.split(' ').maxOf { measure(it, style) }
-            val headings = forms.head.map { longestWord(it.uppercase(), heading) }
             val columns = { size: Float ->
-                headings.mapIndexed { n, head ->
+                forms.head.mapIndexed { n, title ->
+                    val head = longestWord(title.uppercase(), tableHeading(heading, size))
                     val cells = forms.rows.maxOfOrNull { row ->
                         row.cells.getOrNull(n)?.let { reading.cellWidth(it, size, tableRuby(size, rubySize), family) { text, s -> measure(text, base.merge(s)) } } ?: 0
                     } ?: 0
@@ -90,8 +90,9 @@ internal fun FormsTable(
                     englishLine = forms.rows.maxOf { measure(it.english, english) } + SPARE.toFloat(),
                     minSize = FORMS_LEAST,
                     // In dp: at a large font size, fewer sp are as easy to read.
-                    minBeside = besideLeast.toPx() / 1.sp.toPx(),
+                    minBeside = BESIDE_LEAST.toPx() / 1.sp.toPx(),
                     maxSize = FORMS_SIZE,
+                    stackGain = stackGain,
                     columns = columns,
                 )
             }
@@ -102,7 +103,7 @@ internal fun FormsTable(
         Column(verticalArrangement = Arrangement.spacedBy(if (plan.stacked) 12.dp else 6.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(CELL_GAP)) {
                 forms.head.forEachIndexed { n, h ->
-                    Text(h.uppercase(), style = heading, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(columns[n]))
+                    Text(h.uppercase(), style = tableHeading(heading, plan.size), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(columns[n]))
                 }
             }
             for (row in forms.rows) {
@@ -121,7 +122,7 @@ internal fun FormsTable(
                                     .width(columns[n])
                                     .alignBy(LastBaseline)
                                     // A reading wider than the kanji a cell starts with hangs out to the left, so the kanji still line up.
-                                    .offset { IntOffset(-minOf(lead, (CELL_GAP / 2).roundToPx()), 0) },
+                                    .offset { IntOffset(-minOf(lead, LEAD_MOST.roundToPx()), 0) },
                             ) { cell(FormsCell(c, plan.size, ruby, afters)) }
                         }
                         if (!plan.stacked) English(Modifier.width(englishWidth).alignByBaseline())
@@ -131,6 +132,14 @@ internal fun FormsTable(
             }
         }
     }
+}
+
+/** Headings over a table whose text has shrunk far shrink with it, so a column is never narrower than a word of its heading. */
+private fun tableHeading(style: TextStyle, size: Float): TextStyle {
+    val shrunk = maxOf(HEADING_LEAST, size * HEADING_RATIO)
+    if (shrunk >= style.fontSize.value) return style
+    val by = shrunk / style.fontSize.value
+    return style.copy(fontSize = style.fontSize * by, lineHeight = style.lineHeight * by, letterSpacing = style.letterSpacing * by)
 }
 
 /** Readings in a table whose text has shrunk shrink with it, so じゅんび doesn't dwarf 準備 and push its row apart. */
@@ -205,17 +214,26 @@ private fun joinedRubyWidth(words: List<ReadingWord>, rubySize: TextUnit, family
 
 /** Japanese in a grammar page's forms table, in sp: at most, and at the very least. */
 private const val FORMS_SIZE = 20f
-private const val FORMS_LEAST = 6f
+private const val FORMS_LEAST = 5.5f
 
 /** A table's Japanese smaller than this beside the English moves the English under its row. */
 private val BESIDE_LEAST = 13.dp
-private val BESIDE_LEAST_LARGE = 16.dp
+
+/** At large text, how many times bigger the Japanese must get under the English's row to move the English there. */
+private const val STACK_GAIN_LARGE = 1.3f
+
+/** A shrunken table's headings against its text, and the smallest they get, in sp. */
+private const val HEADING_RATIO = 1.3f
+private const val HEADING_LEAST = 7f
 
 /** The narrowest the English goes beside the Japanese, unless it's all shorter. */
 private val ENGLISH_LEAST = 80.dp
 
 /** The space between the columns of a forms table, so neighbouring words never touch. */
 private val CELL_GAP = 10.dp
+
+/** The furthest a cell's leading reading hangs into the space before it. */
+private val LEAD_MOST = 8.dp
 
 /** A table reading's size against its text, where the reader's is bigger than that. */
 private const val TABLE_RUBY_RATIO = 0.65f
