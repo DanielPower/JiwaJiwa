@@ -175,6 +175,9 @@ class ReaderTrapsTest {
         // A color before の that stands for a thing is the noun, not the stem of 茶色い.
         Case("茶色のと、黄色いのがあった。", "茶色", "茶色", "ちゃいろ", "ちゃいろ"),
         Case("茶色のがいい。", "茶色", "茶色", "ちゃいろ", "ちゃいろ"),
+        // 黄色い服 after 「 is 黄色い and 服, not 黄色 and い服, an old spelling of 衣服.
+        Case("「黄色い服は、着たことがない。」", "黄色い", "黄色い", "きいろい", "きいろい"),
+        Case("「赤い服を着た。」", "服", "服", "ふく", "ふく"),
         // ～てほしい is one tap on the verb, and ほしい after a thing stays the word 欲しい.
         Case("みんなに来てほしい。", "来てほしい", "来る", "きてほしい", "くる", "te-hoshii"),
         Case("何もしてほしくない。", "してほしくない", "する", "してほしくない", "する", "te-hoshii"),

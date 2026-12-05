@@ -128,6 +128,11 @@ internal object Tokens {
         // stem of 茶色い, which only comes before がる or さ.
         t.pos == "形容詞" && t.form == "ガル接続" && next?.surface == "の" && next.pos == "名詞" && next.pos2 == "非自立" ->
             Morpheme(t.surface, "名詞", "一般", "*", "*", "*", t.surface, t.readingOrSurface)
+        // 物 after an adjective or verb (欲しい物, つまらないもの, 買ったもの) is the word "thing", not grammar, but the
+        // もの of だもの ("because") stays as it is.
+        (t.surface == "物" || t.surface == "もの") && t.pos == "名詞" && t.pos2 == "非自立" &&
+            (prev?.pos == "形容詞" || prev?.pos == "動詞" || (prev?.pos == "助動詞" && prev.base in setOf("た", "ない"))) ->
+            t.copy(pos2 = "一般", pos3 = "*")
         // ます quoted with です (「です、ます」) is the ending, not 鱒, a trout.
         t.surface == "ます" && t.pos == "名詞" && prev?.pos == "記号" && before?.base == "です" ->
             Morpheme("ます", "助動詞", "*", "*", "基本形", "特殊・マス", "ます", "ます")
@@ -151,6 +156,13 @@ internal object Tokens {
                 ) to 3
             verbStem != null ->
                 listOf(verbStem, Morpheme("すぎ", "動詞", "非自立", "*", "連用形", "一段", "すぎる", "すぎ")) to 2
+            // 赤い服 and 黄色い服 are an adjective and 服, not 赤 or 黄色 and い服, an old spelling of 衣服 the
+            // tokenizer sometimes prefers (after 「).
+            t.pos == "名詞" && next?.surface == "い服" ->
+                listOf(
+                    Morpheme(t.surface + "い", "形容詞", "自立", "*", "基本形", "形容詞・アウオ段", t.surface + "い", t.readingOrSurface + "い"),
+                    Morpheme("服", "名詞", "一般", "*", "*", "*", "服", "ふく"),
+                ) to 2
             // えっと on its own (えっと…, えっと、コーヒー) is "um", not えっ and the quoting と.
             t.surface == "えっ" && next?.surface == "と" && (after == null || after.pos == "記号") ->
                 listOf(Morpheme("えっと", "感動詞", "*", "*", "*", "*", "えっと", "えっと")) to 2
