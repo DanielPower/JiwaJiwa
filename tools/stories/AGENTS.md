@@ -200,8 +200,8 @@ Some everyday phrases are words of their own in the dictionary, and the
 reader reads them whole (`PHRASES` in `Tokens.kt`): お願いします,
 よろしくお願いします, 一緒に, すぐに, 誰か (not 誰かな, "I wonder who"),
 一人で, "alone" (not before 十分: 一人で十分 is one person and で), よかったら
-opening a sentence (after a noun, 天気が良かったら, it's 良い and ～たら),
-どうやって (and the 行く after it is the verb), 男の人 and 女の人 (as a
+opening a sentence or after もし (after a noun, 天気が良かったら, it's 良い
+and ～たら), どうやって (and the 行く or 来る after it is the verb), 男の人 and 女の人 (as a
 speaker label, not counted). So is 早く on its own (早く起きた, 早く！),
 while 早くない and 早くなる are 早い. Each is a word apart from the one
 inside it (お願い, 一緒, すぐ, 誰, 一人, 早い, 男, 女), so the chapter that

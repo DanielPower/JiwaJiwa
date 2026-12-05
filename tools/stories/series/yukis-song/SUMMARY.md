@@ -107,7 +107,7 @@ Yuki wakes with a fever and almost no voice: everyone says she's practiced too m
 
 Three days without singing: Miho brings manga and ice cream, Rin and Daichi report that Tanaka-san gave Daichi a drum lesson, Alex keeps his secret, and with the first snow Yuki finds the last words.
 
-- 184 words; 5 new of 5 allowed.
+- 186 words; 5 new of 5 allowed.
 - New: 頭 (あたま, N5), 体 (からだ, N5), 耳 (みみ, N5), 治る (なおる, N4), なぜ (N5).
 - New kana: ぜ.
 

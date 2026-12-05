@@ -53,8 +53,11 @@ internal object Tokens {
         Phrase(mapOf("誰か" to "だれか", "だれか" to "だれか"), "名詞", "代名詞") { _, next -> next?.surface !in setOf("な", "なあ", "なぁ", "しら") },
         // "Alone", but "with one person" before 十分 (一人で十分).
         Phrase(mapOf("一人で" to "ひとりで", "ひとりで" to "ひとりで"), "副詞") { _, next -> next?.base !in ENOUGH },
-        // "If you like", opening a sentence as an offer; after a noun (天気が良かったら) it's 良い's "if it's good".
-        Phrase(mapOf("良かったら" to "よかったら", "よかったら" to "よかったら"), "副詞") { prev, _ -> prev == null || prev.pos == "記号" },
+        // "If you like", opening a sentence as an offer (or after もし); after a noun (天気が良かったら) it's 良い's
+        // "if it's good".
+        Phrase(mapOf("良かったら" to "よかったら", "よかったら" to "よかったら"), "副詞") { prev, _ ->
+            prev == null || prev.pos == "記号" || prev.surface == "もし"
+        },
         Phrase(mapOf("男の人" to "おとこのひと", "女の人" to "おんなのひと"), "名詞"),
     )
 
@@ -220,6 +223,16 @@ internal object Tokens {
                     listOf(how) to 3
                 }
             }
+            // どうやって来た is どうやって and 来る, not どう and やって来る, "come along", which the tokenizer knows as one verb.
+            t.surface == "どう" && next != null && next.pos == "動詞" && next.base in setOf("やって来る", "やってくる") ->
+                listOf(
+                    Morpheme("どうやって", "副詞", "一般", "*", "*", "*", "どうやって", "どうやって"),
+                    next.copy(
+                        surface = next.surface.removePrefix("やって"),
+                        base = next.base.removePrefix("やって"),
+                        reading = next.readingOrSurface.removePrefix("やって"),
+                    ),
+                ) to 2
             // ありがとうって is ありがとう and って, not ありがと and 売って.
             t.surface == "ありがと" && next?.surface == "うっ" && next.base == "うる" && after?.surface == "て" ->
                 listOf(
