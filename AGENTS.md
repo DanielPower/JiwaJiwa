@@ -119,7 +119,9 @@ Study and scheduling:
   a review schedule to match, first due on a random day in that interval.
   The page keeps Suspend and Reset progress.
 - "Study more" pulls every schedule one day earlier (a `daysAhead` counter)
-  and adds another day's worth of production cards for today.
+  and adds another day's worth of production cards for today. On "Done for
+  today" Home is the main button and Study more the quieter one, and its line
+  names English → Japanese cards only when it would bring some in (#606).
 - The card back is minimal: word, reading, one English sense (the one the
   stories teach, `Word.storySense`, else the first), a speaker and "Full
   entry →" to the word's page (2026-10-19), plus the mastery bar once

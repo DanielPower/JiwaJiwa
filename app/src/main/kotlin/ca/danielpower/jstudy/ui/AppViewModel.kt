@@ -167,7 +167,8 @@ sealed interface Screen {
 
     /** Only learning steps remain and none is due yet. */
     data class Waiting(val dueAt: Long, val counts: ReviewCounts) : Screen
-    data class Done(val summary: Summary) : Screen
+    /** [moreProduction]: whether "Study more" would bring in English → Japanese cards. */
+    data class Done(val summary: Summary, val moreProduction: Boolean) : Screen
     data class Settings(
         val settings: StudySettings,
         val attribution: String,
@@ -684,7 +685,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val card = s.next(now())
         if (card == null) {
             val due = s.nextLearningDue
-            _screen.value = if (due != null) Screen.Waiting(due, counts) else Screen.Done(repo.summary(now()))
+            _screen.value = if (due != null) Screen.Waiting(due, counts) else Screen.Done(repo.summary(now()), repo.studyMoreAddsProduction(now()))
             return
         }
         val word = repo.dictionary.word(card.wordId)
