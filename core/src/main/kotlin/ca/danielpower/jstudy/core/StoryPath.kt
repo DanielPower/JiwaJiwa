@@ -156,6 +156,11 @@ data class GrammarTopic(
      * ([gated]). Only the topics taught by then have it (#534).
      */
     val early: Boolean = false,
+    /**
+     * What each form in [title] means, where [titleEn] gives them different ones, so a chapter
+     * that uses only some of them is told only theirs ([Lessons.meaningUsed]).
+     */
+    val formsEn: List<String>? = null,
 ) {
     /**
      * Opens only once you've started [StoryPath.GATE] of the most common N5 words: a topic whose first
@@ -588,6 +593,7 @@ object StoryPath {
                 },
                 moreAt = o["more_at"]?.jsonPrimitive?.int ?: paragraphs(page.body).size,
                 early = o["early"]?.jsonPrimitive?.boolean ?: false,
+                formsEn = o["forms_en"]?.let { o.texts("forms_en") },
             )
         }
         val topics = grammar.associateBy { it.id }

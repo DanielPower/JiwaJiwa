@@ -1569,7 +1569,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                             withStyle(blue) { append("Blue") }
                             append(" is this chapter's grammar, ")
                             withStyle(blue) { append(reading.teachesForms) }
-                            append(" (${inSentence(topic.titleEn)}). ")
+                            append(" (${inSentence(reading.teachesMeaning)}). ")
                         }
                         // Every chapter says how the pane works, the first ones (which all teach grammar) too.
                         append("Tap a word to look it up; hold it for the sentence in English.")

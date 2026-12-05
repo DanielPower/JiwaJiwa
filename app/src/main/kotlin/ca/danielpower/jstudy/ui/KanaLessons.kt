@@ -144,7 +144,7 @@ private fun SmallTsu(vm: AppViewModel) {
 @Composable
 private fun Katakana(vm: AppViewModel, preview: Boolean) {
     Title("Katakana")
-    Para("Katakana spells the same sounds as hiragana, in sharper shapes. You’ll see it in words from other languages, like コーヒー, “coffee” (ー makes the sound long), and in foreign names, like アレックス.")
+    Para("Katakana spells the same sounds as hiragana, in sharper shapes. You’ll see it in borrowed words, like コーヒー, “coffee” (ー makes the sound long), and foreign names, like アレックス.")
     // Before a chapter, the marks may not have come up yet: the stories show each when it does.
     if (!preview) Para("Everything else carries over: ゛ and ゜, small ャ ュ ョ and small ッ work just as they do in hiragana.", top = 8.dp)
     Heading("Some look like their hiragana")
@@ -206,9 +206,10 @@ private fun Heading(text: String) {
 /** A paragraph; [small] for an aside, muted. */
 @Composable
 private fun Para(text: String, top: Dp = 0.dp, bottom: Dp = 0.dp, small: Boolean = false) {
-    // At large text, Japanese words stay whole and a kana keeps its sound on its line.
+    // Japanese words stay whole at any size (a narrow phone split コーヒー); at large text a kana keeps its sound on its line too.
+    val whole = wholeWords(text)
     MarkedText(
-        if (largeText()) wholeWords(text).replace(KANA_SOUND, "$1\u00a0") else text,
+        if (largeText()) whole.replace(KANA_SOUND, "$1\u00a0") else whole,
         if (small) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
         if (small) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
         Modifier.padding(top = top, bottom = bottom),
