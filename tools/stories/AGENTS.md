@@ -108,10 +108,13 @@ The check doesn't enforce it yet, so measure it when you add or move a topic:
    topic with several points, each comes back at least twice in those 5
    chapters, or moves to its lesson's `more`.
 3. At most 10 new topics per 100 new words in any 10 chapters in a row,
-   after the first 11 topics (through です / ます).
-4. No new N4 topic, on the main path or in a branch, until a reader has met
-   400 of the 522 N5 words among Jiten's 3,000 most common. Until then a
-   branch teaches no new grammar at all.
+   after the first 11 topics (through です / ます). New Housemate 10 to
+   The Band 22 are a recorded exception: they keep their lessons, a topic
+   every third chapter.
+4. In new writing (Phase 2 and new branches), no new N4 topic, on the main
+   path or in a branch, until a reader has met 400 of the 522 N5 words
+   among Jiten's 3,000 most common; until then a new branch teaches no new
+   grammar at all. The N4 topics already taught stay where they are.
 
 A chapter between two topics is where the latest ones get used: a few lines
 with them, in words already met, cost nothing against the allowance.
