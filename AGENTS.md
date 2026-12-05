@@ -581,6 +581,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   the cast; JWJ Lesson Planner, 2026-12-03).
   A story card whose next open chapter comes after locked ones says so
   ("Chapters 1–2 open as you learn").
+- On a fresh install, with no chapter read, the Read tab has no "Your path"
+  bar or new-vocabulary meter; any chapter read, a kana warm-up too, brings
+  both back (#605; hiding them longer, or the end page's meter below half
+  the limit, was turned down: both are always shown on purpose, #49).
 - Read lists the other open main-line stories right under "Next on your
   path", above the branches, and first under "Your path" past the pace
   nudge; main-line stories with no chapter open (finished ones) stay in

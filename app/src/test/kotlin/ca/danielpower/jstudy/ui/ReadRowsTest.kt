@@ -83,6 +83,22 @@ class ReadRowsTest {
     }
 
     @Test
+    fun `with nothing read, there's no path bar or new-word meter above the first story (#605)`() {
+        val fresh = Screen.Stories(listOf(warmUps, share), pace = Pace(0, 20, 0, 50), next = warmUps.chapters[0])
+        assertEquals(listOf("title", "label:Next on your path", "lead:warm-ups", "main:share"), keys(fresh))
+        // A reading level or an import can leave reviews waiting before any chapter: the nudge still says so.
+        assertEquals(listOf("title", "nudge"), keys(fresh.copy(pace = Pace(0, 20, 80, 50))).take(2))
+    }
+
+    @Test
+    fun `any chapter read brings the path bar and meter back, a kana warm-up too (#605)`() {
+        for (read in listOf(series("warm-ups", read = 1, prologue = true), series("arrival", read = 1, atLevel = true))) {
+            val state = Screen.Stories(listOf(read, share), pace = Pace(0, 20, 0, 50))
+            assertEquals(listOf("title", "progress", "pace"), keys(state).take(3))
+        }
+    }
+
+    @Test
     fun `a story branching off the path has its own group, ahead of the side stories`() {
         val state = Screen.Stories(path, aside = warmUps, next = ramen.chapters[1], branches = mapOf("stalls" to "After Ramen night 1", "share" to "After Ramen night 2"))
         assertEquals(

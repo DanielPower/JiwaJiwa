@@ -263,8 +263,11 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
         add(ReadRow.AtLevelFold(stories.size, atLevelOpen))
         if (atLevelOpen) stories.forEach { add(ReadRow.AtLevel(it)) }
     }
-    if (progressStories(state.path).isNotEmpty()) add(ReadRow.Progress)
-    if (pace != null) add(ReadRow.PaceMeter(pace))
+    // Not on a fresh install: before anything is read, "0 of 217 chapters" and "0 of 20 words" are only
+    // more to take in ahead of the first story. Any chapter read brings both, a kana warm-up too (#605).
+    val begun = state.path.any { e -> e.chapters.any { it.read } }
+    if (begun && progressStories(state.path).isNotEmpty()) add(ReadRow.Progress)
+    if (begun && pace != null) add(ReadRow.PaceMeter(pace))
     if (pace != null && (pace.nudge || state.nothingNewFirst)) {
         // Past today's limit, behind on reviews, or asked for: what you can read with nothing new comes first.
         // Asked for under the limit, the list says enough on its own.
