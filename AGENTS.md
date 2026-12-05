@@ -315,9 +315,11 @@ Other features (all shipped):
   moves a chapter must add for it to be marked (#570). Someone who'd passed
   the story by then (read, before that time, a later chapter of it or of a
   story that follows past it) sees "New chapter · … · Added to Arrival"
-  when Home's card offers it, and "Chapter 15 was just added" on the Read
-  tab, until it's read. It changes nothing about what's offered, and the
-  end page's Next keeps its label.
+  when Home's card offers it, and "Chapter 15 was added" on the Read
+  tab, until it's read. While it's all that's unread in its story, the line
+  under the Read tab's path bar says "A chapter was added to Arrival", not
+  "Now in Arrival · story 2 of 10" (#581). It changes nothing about what's
+  offered, and the end page's Next keeps its label.
   Past today's
   new-word limit, an open chapter with nothing new; then reviews alone;
   then "Done for today" with a grained 済 stamp and no button ("Done for

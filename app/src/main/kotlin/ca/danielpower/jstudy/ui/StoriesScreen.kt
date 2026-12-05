@@ -612,7 +612,9 @@ private fun PathRow(
                         // Chapters already at your level aren't counted as unread: say why they're passed instead.
                         when {
                             next?.added == true && next.continues > 1 -> "${next.series.title} continues: ${next.continues} new chapters"
-                            next?.isNew == true -> "Chapter ${next.chapter.number} was just added"
+                            // One moved into a story you'd passed stays marked until read, so isn't "just" added (#581).
+                            next?.movedIn == true -> "Chapter ${next.chapter.number} was added"
+                            next?.added == true -> "Chapter ${next.chapter.number} was just added"
                             folded > 0 -> startReason(PathStart(0, folded))!!
                             waiting.isNotEmpty() -> {
                                 // What opens them: the first one's lessons, else how many more words ("Chapters 1–2 open after 4 more of their words").
@@ -708,21 +710,36 @@ private fun PathProgress(path: List<SeriesEntry>, next: String?, offMain: Set<St
                 }
             }
         }
-        val current = nowIn(main, next, offMain)
         Text(
-            if (current < 0) {
-                buildAnnotatedString { append("Every story on the path read") }
-            } else {
-                buildAnnotatedString {
-                    append("Now in ")
-                    withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)) { append(main[current].series.title) }
-                    append(" · story ${current + 1} of ${main.size}")
-                }
-            },
+            whereLine(main, nowIn(main, next, offMain), SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)),
             style = MaterialTheme.typography.labelMedium,
             color = muted,
         )
     }
+}
+
+/**
+ * The line under [PathProgress]'s bar, for the story of [stories] at [current] ([nowIn]), its title in
+ * [title]. When all that's unread there was moved in after you'd passed it ([ChapterEntry.movedIn]),
+ * it says a chapter was added, not that you're back in that story (#581).
+ */
+internal fun whereLine(stories: List<SeriesEntry>, current: Int, title: SpanStyle): AnnotatedString = buildAnnotatedString {
+    if (current < 0) {
+        append("Every story on the path read")
+        return@buildAnnotatedString
+    }
+    val story = stories[current]
+    val unread = story.chapters.filter { !it.read }
+    val added = unread.isNotEmpty() && unread.all { it.movedIn }
+    append(
+        when {
+            !added -> "Now in "
+            unread.size == 1 -> "A chapter was added to "
+            else -> "${unread.size} chapters were added to "
+        },
+    )
+    withStyle(title) { append(story.series.title) }
+    if (!added) append(" · story ${current + 1} of ${stories.size}")
 }
 
 /**
