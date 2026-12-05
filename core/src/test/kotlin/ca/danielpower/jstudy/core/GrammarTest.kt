@@ -79,7 +79,7 @@ class GrammarTest {
         assertEquals(listOf("wa", "deshou"), points("明日は雨でしょう。"))
         assertEquals(listOf("deshou"), points("雨だろう。"))
         assertEquals(listOf("desu"), points("雨でした。"))
-        assertEquals(listOf("ni", "mashou"), points("一緒に行きましょう。"))
+        assertEquals(listOf("ni", "mashou"), points("公園に行きましょう。"))
         assertEquals(listOf("mashouka"), points("行きましょうか。"))
         assertEquals(listOf("volitional"), points("行こう。"))
     }
@@ -107,7 +107,7 @@ class GrammarTest {
 
     @Test
     fun `an adverb's く is its own point, but not in くて, くない or くなる`() {
-        assertEquals(listOf("ku-adverb"), points("早く起きる。"))
+        assertEquals(listOf("ku-adverb"), points("遅く起きる。"))
         assertEquals(listOf("te"), points("安くて、うまい。"))
         assertEquals(listOf("nai"), points("高くない。"))
         assertEquals(listOf("naru"), points("寒くなる。"))

@@ -28,7 +28,7 @@
     [["家の中から、祖母が来た。", "My grandmother came out of the house."]],
     [["おばあさん|「ソラ、元気だった？」", "\"Sora, have you been well?\""], ["ソラ|「うん。…祖母です。」", "\"Yeah. …This is my grandmother.\""]],
     {"note": "祖母 is the humble word for your own grandmother, like 父. Others say おばあさん."},
-    [["ユキ|「ユキです。よろしくお願いします。」", "\"I'm Yuki. Nice to meet you.\""], ["ケンタ|「ケンタです。…お願いします。」", "\"I'm Kenta. …Nice to meet you.\""]],
+    [["ユキ|「ユキです。よろしくお願いします。」", "\"I'm Yuki. Nice to meet you.\""], ["ケンタ|「ケンタです。…よろしく、お願いします。」", "\"I'm Kenta. …Nice to, um, meet you.\""]],
     [["おばあさん|「みんな、お腹すいたでしょ。食べよう。」", "\"You must all be hungry. Let's eat.\""]],
     [["ケンタさんの顔が、ムギの下から、すぐ出た。", "Kenta's face popped right out from under Mugi."]],
     [["今夜は、魚だった。", "Tonight, it was fish."], ["魚と、魚と、また魚。", "Fish, fish, and more fish."]],

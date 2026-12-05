@@ -163,7 +163,7 @@
   },
   {
     "id": "masu", "title": "です / ます / か", "title_en": "Polite speech and questions", "forms_en": ["polite \"is\"", "polite verb ending", "question"], "points": ["masu", "ka"],
-    "unmet": ["お願いします", "お願いする", "ある", "ありません"],
+    "unmet": ["お願いします", "ある", "ありません"],
     "unmet_why": "A set phrase, お願いします, taken apart, and ある's polite negative, which Tanaka-san's 問題ありません needs before the stories bring in ある.",
     "summary": "Staff, strangers and bosses speak politely: verbs end in ます, and \"is\" is です. か on the end makes it a question: やりますか, will you?",
     "parts": [
@@ -749,7 +749,7 @@
       ["プロの絵は、私の絵よりきれい。", "The pro's drawing is cleaner than mine."],
       "Put ～より after what you compare against, then the adjective: A is more so than B. You don't need a word for \"more\"; the adjective does the work.",
       ["プロのほうが、上手。", "The pro's better."],
-      "～ほう means side. A noun takes の before it (プロのほう), a verb doesn't (勝つほう). が marks it as the one that's more so.",
+      "～ほう means side. A noun takes の before it (プロのほうが), a verb doesn't (勝つほうが). が marks it as the one that's more so.",
       ["春より、上手になった。", "I'm better than I was in spring."]
     ],
     "more": [

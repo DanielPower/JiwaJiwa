@@ -26,6 +26,51 @@ internal object Tokens {
         return listOf(verb.copy(reading = reading), Morpheme("方", "名詞", "接尾", "特殊", "*", "*", "方", "カタ"))
     }
 
+    /**
+     * Set phrases the dictionary has as words of their own, which the tokenizer splits into their pieces
+     * (お願い, し and ます; 一緒 and に): each spelling with its reading, the part of speech it's read as, and
+     * when it's that phrase, given the tokens before and after it. A phrase is one token from here on, so
+     * no grammar point finds its pieces.
+     */
+    private class Phrase(
+        val spellings: Map<String, String>,
+        val pos: String,
+        val pos2: String = "一般",
+        val fits: (prev: Morpheme?, next: Morpheme?) -> Boolean = { _, _ -> true },
+    ) {
+        val longest = spellings.keys.maxOf { it.length }
+    }
+
+    /** Words before which 一人で is one person and で (一人で十分, one is enough), not "alone". */
+    private val ENOUGH = setOf("十分", "充分", "じゅうぶん", "足りる", "たりる")
+
+    private val PHRASES = listOf(
+        Phrase(mapOf("よろしくお願いします" to "よろしくおねがいします", "よろしくおねがいします" to "よろしくおねがいします"), "感動詞", "*"),
+        Phrase(mapOf("お願いします" to "おねがいします", "おねがいします" to "おねがいします"), "感動詞", "*"),
+        Phrase(mapOf("一緒に" to "いっしょに", "いっしょに" to "いっしょに"), "副詞"),
+        Phrase(mapOf("すぐに" to "すぐに"), "副詞"),
+        // "Someone", but not 誰 and かな, "I wonder who" (誰かな).
+        Phrase(mapOf("誰か" to "だれか", "だれか" to "だれか"), "名詞", "代名詞") { _, next -> next?.surface !in setOf("な", "なあ", "なぁ", "しら") },
+        // "Alone", but "with one person" before 十分 (一人で十分).
+        Phrase(mapOf("一人で" to "ひとりで", "ひとりで" to "ひとりで"), "副詞") { _, next -> next?.base !in ENOUGH },
+        // "If you like", opening a sentence as an offer; after a noun (天気が良かったら) it's 良い's "if it's good".
+        Phrase(mapOf("良かったら" to "よかったら", "よかったら" to "よかったら"), "副詞") { prev, _ -> prev == null || prev.pos == "記号" },
+        Phrase(mapOf("男の人" to "おとこのひと", "女の人" to "おんなのひと"), "名詞"),
+    )
+
+    /** The phrase in [PHRASES] at [i], as one token, and how many tokens it replaces. */
+    private fun phrase(tokens: List<Morpheme>, i: Int): Pair<Morpheme, Int>? {
+        for (p in PHRASES) {
+            var end = i
+            var text = ""
+            while (end < tokens.size && text.length < p.longest && text !in p.spellings) text += tokens[end++].surface
+            val reading = p.spellings[text] ?: continue
+            if (end - i < 2 || !p.fits(tokens.getOrNull(i - 1), tokens.getOrNull(end))) continue
+            return Morpheme(text, p.pos, p.pos2, "*", "*", "*", text, reading) to end - i
+        }
+        return null
+    }
+
     /** Nouns ending in 中 read ちゅう or じゅう that aren't a noun and ～中, though they look it. */
     private val NOT_DURING = setOf("真っ最中", "世界中央")
 
@@ -80,6 +125,14 @@ internal object Tokens {
         t.base == "行う" && t.surface == "行っ" -> t.copy(base = "行く", reading = "いっ", type = "五段・カ行促音便")
         // 勝っ(たら) is 勝つ, "win", not 勝る, "surpass", which the tokenizer picks opening a sentence.
         t.base == "勝る" && t.surface == "勝っ" -> t.copy(base = "勝つ", reading = "かっ", type = "五段・タ行")
+        // 早く standing alone (早く起きた, 早く！) is the adverb, "early, soon", a word of its own, not just 早い's
+        // く: but not before て, ない, なる and the rest, which make it 早い's form (早くない).
+        t.surface in setOf("早く", "はやく") && t.pos == "形容詞" && t.form == "連用テ接続" &&
+            next?.base !in setOf("て", "ない", "ある", "なる", "は", "も") ->
+            Morpheme(t.surface, "副詞", "一般", "*", "*", "*", t.surface, "はやく")
+        // 間 after の (二人の間, 夏休みの間) is あいだ, "between, during", not ま, "room, pause".
+        t.surface == "間" && t.pos == "名詞" && t.pos2 == "一般" && t.readingOrSurface == "ま" && prev?.surface == "の" && prev.pos == "助詞" ->
+            t.copy(reading = "あいだ")
         // 後 after の (仕事の後で) is あと; the tokenizer says のち.
         t.surface == "後" && t.pos2 == "非自立" -> t.copy(reading = "あと")
         // 下 after の before で (机の下で) is した, "under", not the written もと, "under someone's guidance", and its で is
@@ -153,7 +206,20 @@ internal object Tokens {
         // A stem the tokenizer files as a noun before すぎ (急ぎすぎ), with すぎ as a name, is the verb's stem and
         // ～すぎる cut short, as 飲みすぎ is. Worked out once: stem runs the tokenizer.
         val verbStem = if (t.pos == "名詞" && next?.surface == "すぎ" && next.pos == "名詞") stem(t) else null
+        val phrase = phrase(tokens, i)
         return when {
+            phrase != null -> listOf(phrase.first) to phrase.second
+            // どうやって, "how", is one word, not どう and やる's ～て, and a 行く or 来る after it is the verb of its
+            // own, not ～ていく's "go on doing".
+            t.surface == "どう" && next?.surface == "やっ" && next.base == "やる" && after?.surface == "て" && after.pos == "助詞" -> {
+                val verb = tokens.getOrNull(i + 3)
+                val how = Morpheme("どうやって", "副詞", "一般", "*", "*", "*", "どうやって", "どうやって")
+                if (verb?.pos == "動詞" && verb.pos2 == "非自立" && verb.base in setOf("行く", "いく", "来る", "くる")) {
+                    listOf(how, verb.copy(pos2 = "自立")) to 4
+                } else {
+                    listOf(how) to 3
+                }
+            }
             // ありがとうって is ありがとう and って, not ありがと and 売って.
             t.surface == "ありがと" && next?.surface == "うっ" && next.base == "うる" && after?.surface == "て" ->
                 listOf(
