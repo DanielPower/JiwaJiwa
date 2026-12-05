@@ -32,6 +32,7 @@ and tests on any JVM (`./gradlew -PcoreOnly=true :core:test`).
 | `Recordings.kt` | The Fish Audio voices the stories are recorded in (`RecordedVoices`), and each line's clip (`Recordings.keys`) and each kana's (`Recordings.kana`), named by a hash of the model, voice and text. |
 | `Voices.kt` | The phone's voices, for lines with no clip: which voice each of the cast speaks in, and at what pitch. |
 | `Home.kt` | What Home suggests reading next (`Suggest`), the words graph (`WordHistory`), recent words and grammar (`Recent`) and the streak. |
+| `WordReplay.kt` | The words graph's replay of the review log, kept so the app saves it and a cold start carries it on with only the rows logged since (#480). A change to how it counts must bump `WordGraph.VERSION` in the app, or old saves are carried on as they were (a new `HIDE_AT` or `OFF_AT` needs no bump: they're part of the save's format). |
 | `ReadLevel.kt` | The JLPT level you can already read, chosen at setup or in Settings, and how its words and easier ones start as known. |
 | `Sentences.kt` | Splits story paragraphs into sentences (a quote stays with the words around it), which the bundled English follows. |
 | `RenshuuImport.kt` | Plans a Renshuu mastery import (take the higher). |

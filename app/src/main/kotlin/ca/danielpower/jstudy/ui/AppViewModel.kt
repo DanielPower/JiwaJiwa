@@ -582,6 +582,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         (home.dashboard.next as? NextUp.Read)?.chapter?.takeIf { it.added }?.let { repo.surfaceAdded(listOf(it.item)) }
         homeBuilt = home to HomeBuilt(home.dashboard.today, now(), repo.progressStamp())
         _screen.value = home
+        viewModelScope.launch(Dispatchers.IO) { repo.saveWordGraph() }
     }
 
     /** The newly opened branch [d]'s card names on its "or" line, recording that it has ([BranchMention]). */

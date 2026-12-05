@@ -268,15 +268,7 @@ object WordHistory {
      * imported weren't met here: they're left out until first answered or
      * read, and count from that day, so a fill isn't the week's progress.
      */
-    fun met(words: List<StartedWord>, changes: List<MasteryChange>): Map<Long, Long?> {
-        val firstUse = HashMap<Long, Long>()
-        for (change in changes) if (change.kind != LogKind.KNOWN) firstUse.putIfAbsent(change.wordId, change.day)
-        return buildMap {
-            for (w in words) {
-                if (w.source.recent) put(w.wordId, w.introducedDay) else firstUse[w.wordId]?.let { put(w.wordId, it) }
-            }
-        }
-    }
+    fun met(words: List<StartedWord>, changes: List<MasteryChange>): Map<Long, Long?> = WordReplay.of(words, changes).met()
 
     /**
      * The words filled in from your reading level or imported that [met]
@@ -296,50 +288,8 @@ object WordHistory {
      * review count from the start, since there's no telling when they came.
      * Mastery can drop after a missed review, so known and mastered can too.
      */
-    fun days(started: Map<Long, Long?>, mastery: Map<Long, Int>, changes: List<MasteryChange>, from: Long, to: Long): List<WordDay> {
-        if (to < from) return emptyList()
-        val size = (to - from + 1).toInt()
-        val seen = IntArray(size + 1)
-        val known = IntArray(size + 1)
-        val mastered = IntArray(size + 1)
-        // Days before the range land on its first day; the last slot is past the end.
-        fun index(day: Long) = when {
-            day <= from -> 0
-            day > to -> size
-            else -> (day - from).toInt()
-        }
-        val byWord = changes.groupBy { it.wordId }
-        for ((word, firstDay) in started) {
-            val own = byWord[word].orEmpty()
-            val start = firstDay ?: Long.MIN_VALUE
-            seen[index(start)]++
-            // The stage each day ends on, as (day, mastery) steps.
-            var level = own.firstOrNull()?.before ?: mastery[word] ?: 0
-            var since = start
-            fun close(until: Long) {
-                if (until <= since) return
-                if (level >= MasteryRules.HIDE_AT) { known[index(since)]++; known[index(until)]-- }
-                if (level >= MasteryRules.OFF_AT) { mastered[index(since)]++; mastered[index(until)]-- }
-            }
-            for (change in own) {
-                if (change.day > since) {
-                    close(change.day)
-                    since = change.day
-                }
-                level = change.after
-            }
-            close(Long.MAX_VALUE)
-        }
-        var s = 0
-        var k = 0
-        var m = 0
-        return List(size) { i ->
-            s += seen[i]
-            k += known[i]
-            m += mastered[i]
-            WordDay(from + i, s, k, m)
-        }
-    }
+    fun days(started: Map<Long, Long?>, mastery: Map<Long, Int>, changes: List<MasteryChange>, from: Long, to: Long): List<WordDay> =
+        WordReplay.of(started.map { (id, day) -> StartedWord(id, day, mastery[id] ?: 0, StartSource.STORY) }, changes).days(mastery, from, to)
 }
 
 // ------------------------------------------------------------ recent
