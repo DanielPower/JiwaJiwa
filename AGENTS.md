@@ -310,7 +310,15 @@ Other features (all shipped):
   at your level, it's "… continues · easy read" (#430). Chapters added to the end of a
   story you hadn't finished come in order and are never called new.
   A side story's chapter listed inside another story never counts, as
-  it's often skipped. Past today's
+  it's often skipped, unless it was moved there and the move is declared:
+  `moved` in the story's `story.json`, with when it shipped, which whoever
+  moves a chapter must add for it to be marked (#570). Someone who'd passed
+  the story by then (read, before that time, a later chapter of it or of a
+  story that follows past it) sees "New chapter · … · Added to Arrival"
+  when Home's card offers it, and "Chapter 15 was just added" on the Read
+  tab, until it's read. It changes nothing about what's offered, and the
+  end page's Next keeps its label.
+  Past today's
   new-word limit, an open chapter with nothing new; then reviews alone;
   then "Done for today" with a grained 済 stamp and no button ("Done for
   now" and the time while today's new kana still have their quick check to

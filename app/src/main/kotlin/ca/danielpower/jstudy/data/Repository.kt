@@ -387,6 +387,8 @@ data class ChapterEntry(
     val added: Boolean = false,
     /** When [added] after the story's last chapter, which you'd read: how many chapters it gained ([AddedChapters.appended]). */
     val continues: Int = 0,
+    /** Unread, and moved into its story after you'd passed it ([StoryCatalog.movedPast]): marked new until read. */
+    val movedIn: Boolean = false,
     /**
      * Open whatever its gap says, as you've opened it already: you left it part way (its reader place),
      * or read its lesson before it. Otherwise an unsuspended word or a content update could lock it and
@@ -398,6 +400,9 @@ data class ChapterEntry(
 ) {
     val ready get() = gap.ready || keptOpen && !read
     val read get() = story.readAt != null
+
+    /** Shown as a new chapter: added behind you ([added]) or moved in after you'd passed ([movedIn]). */
+    val isNew get() = added || movedIn
 
     /** A kana warm-up, before the stories: its words aren't learned, and it opens with its row of kana. */
     val warmUp get() = series.prologue
@@ -1352,7 +1357,8 @@ class Repository private constructor(context: Context) {
                 // A word topic it names, or else the one topic it's missing, whose lesson comes before it.
                 val lesson = if (kept) left.keptOpenLesson(introduces[c.story.id]) else left.lesson
                 val topic = catalog.topic(c.topic)?.takeIf { !seen.containsAll(it.points) } ?: lesson?.let(catalog::topic)
-                ChapterEntry(series, c, story, left, topic, atLevel = start.before(i, j), keptOpen = kept)
+                val movedIn = !read && catalog.movedPast(series, c) { saved[it]?.readAt }
+                ChapterEntry(series, c, story, left, topic, atLevel = start.before(i, j), movedIn = movedIn, keptOpen = kept)
             })
         }.filter { !it.series.prologue || it.chapters.isNotEmpty() }
         val added = addedChapters(entries)
@@ -2307,7 +2313,7 @@ class Repository private constructor(context: Context) {
         resumePage = place?.takeIf { it.storyId == entry.story.id }?.page ?: 0,
         pages = place?.takeIf { it.storyId == entry.story.id }?.pages ?: 0,
         opened = place?.storyId == entry.story.id,
-        added = entry.added,
+        added = entry.isNew,
     )
 
     /** The chapter you left part way, as Home suggests finishing it: see [Suggest.unfinished]. */

@@ -603,16 +603,16 @@ private fun PathRow(
                 // A branch whose open chapters have nothing to learn says so plainly, as a break to pick (#399),
                 // and alone, so it's one line saying where to start (#425).
                 // So is a finished story carrying on with nothing new, still saying it carries on (#430).
-                val easy = remember(entry, branch, next) { if ((branch != null || next?.added == true) && !done) easyRead(entry, next) else null }
+                val easy = remember(entry, branch, next) { if ((branch != null || next?.isNew == true) && !done) easyRead(entry, next) else null }
                 val folded = entry.atLevelCount
                 // Earlier chapters still locked when a later one is open, so "Chapter 3 ready" doesn't leave you wondering about 1 and 2.
                 val waiting = next?.let { n -> entry.chapters.takeWhile { it !== n }.filter { !it.read && !it.atLevel && !it.ready } }.orEmpty()
-                if (!single && !done && (easy == null || next?.added == true)) {
+                if (!single && !done && (easy == null || next?.isNew == true)) {
                     Text(
                         // Chapters already at your level aren't counted as unread: say why they're passed instead.
                         when {
                             next?.added == true && next.continues > 1 -> "${next.series.title} continues: ${next.continues} new chapters"
-                            next?.added == true -> "Chapter ${next.chapter.number} was just added"
+                            next?.isNew == true -> "Chapter ${next.chapter.number} was just added"
                             folded > 0 -> startReason(PathStart(0, folded))!!
                             waiting.isNotEmpty() -> {
                                 // What opens them: the first one's lessons, else how many more words ("Chapters 1–2 open after 4 more of their words").

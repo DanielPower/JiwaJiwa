@@ -579,7 +579,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         undo = null
         val home = Screen.Home(repo.onePath { repo.dashboard(now()).let { it.copy(branch = homeBranch(it)) } })
         // A chapter added behind you is pointed out once (#374): this Home shows it, the next won't.
-        (home.dashboard.next as? NextUp.Read)?.chapter?.takeIf { it.added }?.let { repo.surfaceAdded(listOf(it.item)) }
+        (home.dashboard.next as? NextUp.Read)?.chapter?.takeIf { it.item.added }?.let { repo.surfaceAdded(listOf(it.item)) }
         homeBuilt = home to HomeBuilt(home.dashboard.today, now(), repo.progressStamp())
         _screen.value = home
         viewModelScope.launch(Dispatchers.IO) { repo.saveWordGraph() }
