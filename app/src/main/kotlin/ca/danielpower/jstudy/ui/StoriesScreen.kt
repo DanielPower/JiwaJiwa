@@ -1040,7 +1040,7 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
 
 /**
  * What would open a chapter, in a few words: the lessons it waits on ([StepGap.waits]: one of two is
- * enough, "Needs the ～たら or ～なきゃ lesson first"), or the common words a gated one opens at, else how
+ * enough, "Needs the ～たら or ～なきゃ lesson first"; past [NAMED_TOPICS], just how many), or the common words a gated one opens at, else how
  * few new words it opens at. Words the unread chapters before it in its [story] will teach ([taughtEarlier])
  * aren't counted against it. It only says the chapter opens after them when reading them would, as the
  * lock sheet does ([lockWords]).
@@ -1052,7 +1052,7 @@ internal fun lockReason(entry: ChapterEntry, story: List<ChapterEntry> = emptyLi
             Waits.Gate -> "Opens at ${StoryPath.GATE} common words · ${entry.common} so far"
             is Waits.One -> "Waits on the ${w.topic} lesson"
             is Waits.Either -> "Needs the ${w.a} or ${w.b} lesson first"
-            is Waits.All -> "Waits on the ${StoryPath.andList(w.topics)} lessons"
+            is Waits.All -> if (w.topics.size > NAMED_TOPICS) "Waits on ${w.topics.size} lessons" else "Waits on the ${StoryPath.andList(w.topics)} lessons"
             is Waits.Some -> "Needs ${w.needed} of ${w.of} lessons first"
             null -> "Needs grammar you haven't met yet"
         }
@@ -1129,7 +1129,24 @@ internal fun lockGrammar(entry: ChapterEntry, topics: List<LockTopic>, commonOf:
     val names = topics.filter { !it.gated }.map { topicLabel(it.topic) }
     if (names.isEmpty()) return@buildList
     val gap = entry.gap.let { it.copy(topics = it.topics - it.gated.toSet(), gated = emptyList()) }
-    val line = when (val w = gap.waits(names)) {
+    val w = gap.waits(names)
+    // Too many to name: how many, and what to do. The rows that can be tapped now follow (#573).
+    if (names.size > NAMED_TOPICS && (w is Waits.All || w is Waits.Some)) {
+        val open = topics.count { !it.gated && it.open != null }
+        val start = "It uses ${count(gap.topics.size)} grammar points you haven't met yet."
+        add(
+            when (w) {
+                is Waits.Some -> "$start Once you've met ${count(w.needed)} of them, the last one's lesson opens with this one."
+                else -> "$start Keep reading your path and it will open."
+            } + when (open) {
+                0 -> ""
+                1 -> " One chapter you can read now brings in one of them:"
+                else -> " Chapters you can read now bring in some of them:"
+            },
+        )
+        return@buildList
+    }
+    val line = when (w) {
         is Waits.One -> "It uses ${w.topic}, which you haven't met yet."
         is Waits.Either -> "It uses two things you haven't met: ${w.a} and ${w.b}. Meet either one in another chapter, and the other's lesson opens with this one."
         is Waits.All -> "It uses ${count(names.size)} things you haven't met: ${StoryPath.andList(names)}. Meet ${if (names.size == 2) "both" else "them all"} in other chapters first."
@@ -1141,6 +1158,24 @@ internal fun lockGrammar(entry: ChapterEntry, topics: List<LockTopic>, commonOf:
         else -> null
     }
     line?.let(::add)
+}
+
+/**
+ * The most topics a lock names. A side story brings in none, so it can wait on 19; past this its row and
+ * lock sheet say how many instead of naming them all (#573).
+ */
+internal const val NAMED_TOPICS = 3
+
+/**
+ * A lock sheet's topic rows ([lockRow]), not gated, split into the ones it shows and the ones it folds.
+ * Up to [NAMED_TOPICS] it shows them all, as #534 wrote it. Past that it shows only rows you can act on
+ * now, a chapter open that brings the topic in, the first [NAMED_TOPICS] of them on the path, and folds the rest.
+ */
+internal fun lockTopicRows(topics: List<LockTopic>): Pair<List<LockTopic>, List<LockTopic>> {
+    val rows = topics.filter { !it.gated }
+    if (rows.size <= NAMED_TOPICS) return rows to emptyList()
+    val shown = rows.filter { it.open != null }.sortedBy { it.openAt }.take(NAMED_TOPICS)
+    return shown to rows.filter { it !in shown }
 }
 
 /** A number in a sentence: "two", "three", up to ten, then digits. */
@@ -1170,7 +1205,10 @@ private fun LockSheet(lock: LockInfo, vm: AppViewModel) {
         Text(entry.chapter.story.title, style = MaterialTheme.typography.titleLarge)
         for (line in lockGrammar(entry, lock.grammar, lock.commonOf, lock.own)) Text(line, style = MaterialTheme.typography.bodyMedium)
         // A row a topic, to the nearest open chapter that brings it in, lesson first. No row for a gated one.
-        val rows = lock.grammar.filter { !it.gated }
+        // Past a few, only those you can tap now, with the rest folded ([lockTopicRows]).
+        val (shownRows, foldedRows) = lockTopicRows(lock.grammar)
+        var laterOpen by remember(lock) { mutableStateOf(false) }
+        val rows = if (laterOpen) shownRows + foldedRows else shownRows
         if (rows.isNotEmpty()) Column {
             for (t in rows) {
                 val open = t.open
@@ -1189,12 +1227,19 @@ private fun LockSheet(lock: LockInfo, vm: AppViewModel) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
         }
+        if (foldedRows.isNotEmpty()) {
+            val label = if (shownRows.isEmpty()) "Lessons it waits on" else "Other lessons"
+            FoldRow("$label · ${foldedRows.size}", laterOpen) { laterOpen = !laterOpen }
+        }
+        // With many lessons to go, its words are a long list it won't open on anyway: fold them too.
+        var wordsOpen by remember(lock) { mutableStateOf(foldedRows.isEmpty()) }
         if (gap.words.size > gap.allowance) {
             Text(
                 lockWords(gap.words.size, gap.allowance, lock.earlier),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (foldedRows.isNotEmpty()) FoldRow("Its new words · ${lock.words.size}", wordsOpen) { wordsOpen = !wordsOpen }
+            if (wordsOpen) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 // Words not met yet, so a kanji one has its reading beside it, as on a chapter's end page.
                 for ((word, reading) in lock.words) {
                     Row(
