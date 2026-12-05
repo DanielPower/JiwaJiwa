@@ -15,6 +15,7 @@ blocked there), so CI is the build check. Keep logic in `core` where you can.
 | `ui/KanjiScreen.kt` | The kanji page, stroke order drawn from KanjiVG paths, and the kanji links used on word pages and cards. |
 | `ui/VerticalStory.kt` | Custom vertical (tategaki) layout; Compose has no vertical writing mode. Line breaking lives in core `VerticalText`. |
 | `data/Repository.kt` | Everything the UI asks for. Owns settings, sessions, undo, backup, reset, stories, stats. |
+| `data/GrammarGate.kt` | The gate on N4 grammar: reading stories/common.json (the 522 most common N5 words), counting the ones started (`Repository.gateCount`), and counting them only while a gated topic waits. |
 | `data/ProgressStore.kt` | The user's SQLite DB (`progress.db`): cards, word progress, review log, a `kv` settings table, stories. |
 | `data/Dictionary.kt` | The read-only dictionary DB, copied from assets on install and when the bundled `dictionary.version` changes. |
 | `data/RenshuuClient.kt` | Renshuu API client (`/list/all/vocab`, 50 per page). |
