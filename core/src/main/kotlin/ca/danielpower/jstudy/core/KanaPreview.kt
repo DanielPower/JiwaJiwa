@@ -65,6 +65,31 @@ object KanaPreview {
     /** At most this many, hiragana and katakana together. */
     const val MAX = 4
 
+    /** Room for a meaning on an example line, which the Japanese and its romaji have mostly filled. */
+    const val MEANING_CHARS = 25
+
+    /** The longest gloss kept on one line: about what the narrow column holds, quoted, at a large font size. */
+    private const val UNBROKEN_CHARS = 16
+
+    /**
+     * [p]'s meaning on its example line, from one sense's [glosses]: shorter than
+     * a card's ([Gloss.brief]), for a learner still on kana. At most two glosses,
+     * within [MEANING_CHARS] and always the first; only the first beside a
+     * dictionary form, which fills the line already. A negative's is turned
+     * ([negate]). A gloss up to [UNBROKEN_CHARS] never breaks across lines.
+     */
+    fun meaning(p: PreviewKana, glosses: List<String>): String {
+        val brief = Gloss.brief(glosses, chars = MEANING_CHARS, count = if (p.changed) 1 else 2)
+        if (brief.isEmpty()) return ""
+        return (if (p.negative) negate(brief) else brief).split("; ").joinToString("; ") {
+            // A longer one may have to wrap: better between its words than inside one.
+            if (it.length > UNBROKEN_CHARS) it else it.replace(' ', '\u00A0')
+        }
+    }
+
+    /** A sentence's English as an example line quotes it: without the story's own quote marks or a full stop. */
+    fun lineMeaning(translation: String): String = translation.removeSurrounding("\"").removeSuffix(".")
+
     /**
      * The kana in [unread] to preview before a chapter of [paragraphs]: only
      * the ones it introduces, [own] (the story data's list for it), else, with
@@ -75,6 +100,11 @@ object KanaPreview {
      * chapter's first word with it, else, when it's only met as a word of its
      * own, in the short phrase it's in ([phrase]), else in [elsewhere]'s (a
      * name a chapter or two on, アレックス, with how many chapters on).
+     *
+     * A word that's a set expression ([setPhrase]) and that the chapter also says
+     * by itself takes that line's English: よろしく！ is "Nice to meet you!", where its
+     * gloss, "best regards", misleads. Not any word: for most, such a line means
+     * something else (食べたい？ 食べたい！, "Yes!").
      */
     fun pick(
         paragraphs: List<List<ReadingWord>>,
@@ -82,11 +112,12 @@ object KanaPreview {
         own: List<String>? = null,
         reread: Boolean = false,
         seen: Set<String> = emptySet(),
+        setPhrase: (ReadingWord) -> Boolean = { false },
         elsewhere: (String) -> Pair<ReadingWord, Int>? = { null },
     ): List<PreviewKana> {
         if (reread || unread.isEmpty()) return emptyList()
         return (own ?: kanaIn(paragraphs)).filter { it in unread && it !in seen }.distinct().take(MAX).map { kana ->
-            wordWith(kana, paragraphs, alone = false)?.let { preview(kana, it) }
+            wordWith(kana, paragraphs, alone = false)?.let { preview(kana, it).copy(sentence = if (setPhrase(it)) ownSentence(it.surface, paragraphs) else null) }
                 ?: phrase(kana, paragraphs)
                 ?: elsewhere(kana)?.let { (word, ahead) -> preview(kana, word).copy(ahead = ahead) }
                 ?: PreviewKana(kana, kana, kana)
@@ -99,6 +130,12 @@ object KanaPreview {
         // A word or name comes before a grammar piece, which has no meaning to give: すぎだ (#609).
         return all.firstOrNull { it.kind != WordKind.GRAMMAR } ?: all.firstOrNull()
     }
+
+    /** The index of the first sentence of [paragraphs] that's [surface] and nothing more (よろしく！), if there is one. */
+    private fun ownSentence(surface: String, paragraphs: List<List<ReadingWord>>): Int? = paragraphs
+        .flatMap { words -> sentenceRanges(words).map { range -> range.map(words::get).filter { it.kind != WordKind.PUNCTUATION } } }
+        .indexOfFirst { it.singleOrNull()?.surface == surface }
+        .takeIf { it >= 0 }
 
     /**
      * [kana] in the first short phrase of [paragraphs] that has it as a word

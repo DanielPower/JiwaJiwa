@@ -145,6 +145,66 @@ class KanaPreviewTest {
     private fun line(p: PreviewKana, meaning: String) = KanaCourse.exampleLine(p.kana, p.word, p.reading, meaning, p.sound ?: Romaji.of(p.reading), p.meaningOf, p.meaningFrom)
 
     @Test
+    fun `a preview's meaning is short, one gloss beside a dictionary form, and a gloss never splits`() {
+        // A no-break space reads as a space here, so a plain one left in a gloss shows up.
+        fun nb(s: String) = s.replace('_', '\u00A0')
+        fun shown(p: PreviewKana, vararg glosses: String) = line(p, KanaPreview.meaning(p, glosses.toList()))
+        // Yuki's Song, The Band and Kenta's First Job, which ran to four and five lines on a small phone.
+        assertEquals(
+            nb("in 見ててあげて (みててあげて, miteteagete), from 見る (みる), “to_see”"),
+            shown(PreviewKana("げ", "見ててあげて", "みててあげて", base = "見る", baseReading = "みる", changed = true), "to see", "to look", "to watch"),
+        )
+        assertEquals(
+            nb("in 送らなきゃ (おくらなきゃ, okuranakya), from 送る (おくる), “to_send”"),
+            shown(PreviewKana("きゃ", "送らなきゃ", "おくらなきゃ", base = "送る", baseReading = "おくる", changed = true), "to send", "to dispatch"),
+        )
+        assertEquals(
+            nb("in 入っちゃ (はいっちゃ, haiccha), from 入る (はいる), “to_enter”"),
+            shown(PreviewKana("ちゃ", "入っちゃ", "はいっちゃ", sound = "haiccha", base = "入る", baseReading = "はいる", changed = true), "to enter", "to come in"),
+        )
+        // A negative's one gloss holds together too.
+        val negative = PreviewKana("ら", "わからない", "わからない", base = "わかる", changed = true, negative = true)
+        assertEquals(nb("don't_understand"), KanaPreview.meaning(negative, listOf("to understand", "to grasp")))
+        // Elsewhere, two glosses at most, each whole, with a break only between them.
+        val plain = PreviewKana("み", "見る", "みる")
+        assertEquals(nb("to_see; to_look"), KanaPreview.meaning(plain, listOf("to see", "to look", "to watch")))
+        // 食券 beside を is no dictionary form: it keeps two.
+        assertEquals(nb("meal_ticket; food_coupon"), KanaPreview.meaning(plain.copy(base = "食券"), listOf("meal ticket", "food coupon")))
+        // The first stays even past the room, alone; one too long for a card still gives way to the shortest.
+        assertEquals(nb("best_regards; pleased"), KanaPreview.meaning(plain, listOf("best regards", "pleased")))
+        assertEquals(nb("live_music_club"), KanaPreview.meaning(plain, listOf("shop, bar, etc. where live jazz, pop, rock, etc. is performed", "live music club")))
+        // Up to 16 characters holds together, to fit the column at a large font size; longer may wrap between its words.
+        assertEquals(nb("to_come_to_visit"), KanaPreview.meaning(plain, listOf("to come to visit")))
+        assertEquals("please remember me", KanaPreview.meaning(plain, listOf("please remember me", "please treat me well")))
+        assertEquals("", KanaPreview.meaning(negative, emptyList()))
+        // A card keeps its three.
+        assertEquals("to see; to look; to watch", Gloss.brief(listOf("to see", "to look", "to watch")))
+    }
+
+    @Test
+    fun `よろしく on meeting Yuki means what Alex's line does, not best regards`() {
+        // Arrival, Yuki: 「ユキだよ。よろしくね。」「よろしく！」
+        val quote = { mark: String -> word(mark to null, kind = WordKind.PUNCTUATION) }
+        val yoroshiku = ReadingWord("よろしく", "よろしく", "よろしく", WordKind.WORD, 1L, emptyList(), listOf(Ruby("よろしく", null)))
+        val yuki = listOf(
+            listOf(
+                quote("「"), word("ユキ" to null, kind = WordKind.NAME), word("だよ" to null, kind = WordKind.GRAMMAR), period,
+                yoroshiku, word("ね" to null, kind = WordKind.GRAMMAR), period, quote("」"),
+                quote("「"), yoroshiku, quote("！」"),
+            ),
+        )
+        // よろしく is an expression in JMdict, as the app tells it.
+        val ro = KanaPreview.pick(yuki, state().unread, own = listOf("ろ"), setPhrase = { it.wordId == 1L }).single()
+        assertEquals(1, ro.sentence)
+        assertNull(ro.meaningOf)
+        assertEquals("in よろしく (yoroshiku), “Nice to meet you!”", line(ro, KanaPreview.lineMeaning("\"Nice to meet you!\"")))
+        assertEquals("It's Japan", KanaPreview.lineMeaning("It's Japan."))
+        // Any other word keeps its own meaning, though a line is only that word: 食べたい！ may answer "Yes!".
+        val tabetai = ReadingWord("食べたい", "食べる", "たべたい", WordKind.WORD, 7L, listOf("want to"), listOf(Ruby("食", "た"), Ruby("べたい", null)))
+        assertNull(KanaPreview.pick(listOf(listOf(tabetai, quote("！"))), state().unread, own = listOf("べ"), setPhrase = { it.wordId == 1L }).single().sentence)
+    }
+
+    @Test
     fun `a phrase's romaji runs a small っ into the next word`() {
         // Kenta's First Job: 入っちゃ is haiccha, as the app writes あっち acchi, not hai' cha.
         val hai = ReadingWord("入っ", "入る", "はいっ", WordKind.WORD, 8L, emptyList(), listOf(Ruby("入", "はい"), Ruby("っ", null)))
