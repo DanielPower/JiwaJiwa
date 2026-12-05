@@ -87,9 +87,13 @@ has no tokenizer of its own: what the check passes is exactly what it shows.
 To continue a story you don't need the others: read its `SUMMARY.md`, its
 last chapter or two, and the conventions above. The summary's "Known at
 the end" is what a reader has by then. Use those words freely and bring
-back ones met only once or twice. Pick new words from `COVERAGE.md`, most
-common first: the stories teach the words used most in casual Japanese,
-whatever their JLPT level, and any word in the dictionary can be used.
+back ones met only once or twice. Pick most new words from `COVERAGE.md`,
+most common first: the stories teach the words used most in casual
+Japanese, whatever their JLPT level, and any word in the dictionary can be
+used. A less common word (a higher JLPT level, on no JLPT list, or far down
+the frequency list or off it) is fine now and then when the scene needs it.
+It counts against the chapter's allowance like any new word, and nothing
+more.
 
 Chapters grow as the reader's words do: the allowance grows with length,
 and the next few hundred common words need chapters of 150 to 300 words.

@@ -657,6 +657,35 @@ class StoryPathTest {
     }
 
     /**
+     * A scene may use a less common word (#650): one on no JLPT list and past the 3,000 most common counts
+     * against the allowance as one new word, and the check says nothing else about it. Skipped where the
+     * dictionary isn't built.
+     */
+    @Test
+    fun `a rare word off the JLPT lists only counts against the new word allowance`() {
+        val db = StoryTools.dictionary(File(".."))
+        assumeTrue(db.exists(), "dictionary not built")
+        val root = Files.createTempDirectory("stories").toFile()
+        val dir = File(root, "tools/stories/series/trip").apply { mkdirs() }
+        File(root, "tools/stories/stories.json").writeText("""["trip"]""")
+        File(root, "tools/stories/grammar.json").writeText("[]")
+        File(dir, "story.json").writeText("""{"title": "Trip", "blurb": "B", "chapters": ["a", "b"]}""")
+        fun chapter(slug: String, vararg words: String) =
+            File(dir, "$slug.json").writeText("""{"title": "T", "plot": "P", "paragraphs": [${words.joinToString { """[["$it。", "A word."]]""" }}]}""")
+        chapter("a", "風鈴", "提灯", "火鉢")
+        chapter("b", "蚊帳", "番傘", "囲炉裏", "下駄箱")
+        StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
+            val rare = tools.needs.values.flatMap { it.words }.map { it.wordId!! }
+            assertEquals(7, rare.size)
+            assertTrue(rare.all { tools.lexicon.entry(it)!!.jlpt == 0 }, "off the JLPT lists: ${rare.map(tools.lexicon::describe)}")
+            assertTrue(tools.lexicon.common(3000).none { it.id in rare }, "past the 3,000 most common")
+            // Reading in path order and the solver repeat an over-full chapter; its own step says it once.
+            val problems = StoryCheck(tools).problems.filter { it.page?.startsWith("trip/") == true && "read in path order" !in it.text }
+            assertEquals(listOf("trip/b: 4 new words, 3 allowed"), problems.map { it.toString() })
+        }
+    }
+
+    /**
      * An entry pin is checked against the real dictionary: it names a word in
      * its chapter and an entry written that way, other than the reader's own
      * pick, and a spelling is pinned one way. It holds in every chapter.
