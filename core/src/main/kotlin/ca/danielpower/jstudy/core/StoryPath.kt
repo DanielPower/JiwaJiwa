@@ -331,21 +331,23 @@ data class StoryCatalog(
 
     /**
      * Where each topic is first met, by topic id: the chapters that bring it
-     * in on their own story's walk ([broughtIn]), in path order. Read in path
-     * order, the first is where its lesson opens, and its line opens the
-     * lesson's page in the Grammar list. The kana warm-ups are left out.
+     * in on their own story's walk ([StepNeeds.brings], which the story tools
+     * work out with [broughtIn]), in path order. Read in path order, the first
+     * is where its lesson opens, and its line opens the lesson's page in the
+     * Grammar list. The kana warm-ups are left out.
      */
     fun introductions(needs: Map<String, StepNeeds>): Map<String, List<String>> {
         val out = LinkedHashMap<String, MutableList<String>>()
-        for (s in series.filter { !it.prologue }) {
-            for ((c, new) in broughtIn(s, needs)) {
-                if (c !in s.chapters) continue
-                for (t in new) out.getOrPut(t, ::ArrayList) += c.story.id
-            }
+        for ((s, c) in chapters) {
+            if (s.prologue) continue
+            for (t in needs[c.story.id]?.brings.orEmpty()) out.getOrPut(t, ::ArrayList) += c.story.id
         }
-        val place = chapters.withIndex().associate { (i, sc) -> sc.second.story.id to i }
-        return out.mapValues { (_, ids) -> ids.sortedBy { place[it] } }
+        return out
     }
+
+    /** The topics each chapter of [series] brings in on its own walk ([broughtIn]), by chapter id. */
+    fun brings(series: PathSeries, needs: Map<String, StepNeeds>): Map<String, List<String>> =
+        broughtIn(series, needs).filter { (c, _) -> c in series.chapters }.associate { (c, new) -> c.story.id to new }
 
     /** Everyone in the stories, each once, in the order the stories list them. */
     val cast: List<CastMember> get() = chapters.flatMap { it.second.meets }.distinctBy { it.name }
@@ -388,6 +390,11 @@ data class StepNeeds(
     val lessons: Int = 1,
     /** For each topic its Japanese uses, by id, the line that topic's lesson opens with when it comes before it ([StoryPath.leads]). */
     val leads: Map<String, LeadLine> = emptyMap(),
+    /**
+     * The topics it brings in on its own story's walk ([StoryCatalog.broughtIn]): at most one, whose lesson
+     * comes before it when you read the story in order. Worked out by the story tools, so the app needn't walk.
+     */
+    val brings: List<String> = emptyList(),
 ) {
     /** How many new words it may have: 3% of its running words, and at least [StoryPath.MIN_NEW]. */
     val allowance get() = (running * 3 / 100).coerceAtLeast(StoryPath.MIN_NEW)
@@ -541,6 +548,7 @@ object StoryPath {
             val entry = buildJsonObject {
                 put("running", n.running)
                 putJsonArray("grammar") { n.grammar.sorted().forEach { add(it) } }
+                if (n.brings.isNotEmpty()) putJsonArray("brings") { n.brings.forEach { add(it) } }
                 if (n.leads.isNotEmpty()) putJsonObject("leads") {
                     for ((topic, lead) in n.leads.toSortedMap()) putJsonArray(topic) { add(lead.p); add(lead.words.first); add(lead.words.last) }
                 }
@@ -566,6 +574,7 @@ object StoryPath {
                 grammar = o.getValue("grammar").jsonArray.map { it.jsonPrimitive.content }.toSet(),
                 teaches = c.story.teaches.toSet(),
                 lessons = if (s.side) 0 else 1,
+                brings = o["brings"]?.jsonArray.orEmpty().map { it.jsonPrimitive.content },
                 leads = o["leads"]?.jsonObject.orEmpty().mapValues { (_, a) ->
                     val (p, first, last) = a.jsonArray.map { it.jsonPrimitive.int }
                     LeadLine(p, first..last)

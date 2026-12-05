@@ -185,7 +185,11 @@ class StoryPathTest {
         val catalog = StoryCatalog(listOf(main, branch), topics.grammar)
         val needs = mapOf("main/1" to needs("犬です。"), "main/2" to needs("猫は犬です。"), "branch/1" to needs("猫は犬です。"))
         assertEquals(listOf(listOf("da"), listOf("wa")), catalog.broughtIn(branch, needs).map { it.second })
-        assertEquals(mapOf("da" to listOf("main/1"), "wa" to listOf("main/2", "branch/1")), catalog.introductions(needs))
+        val brings = catalog.series.flatMap { catalog.brings(it, needs).entries }.associate { it.key to it.value }
+        assertEquals(mapOf("main/1" to listOf("da"), "main/2" to listOf("wa"), "branch/1" to listOf("wa")), brings)
+        // The app reads where each topic is met from what the tools wrote.
+        val written = needs.mapValues { (id, n) -> n.copy(brings = brings.getValue(id)) }
+        assertEquals(mapOf("da" to listOf("main/1"), "wa" to listOf("main/2", "branch/1")), catalog.introductions(written))
     }
 
     @Test
@@ -350,6 +354,10 @@ class StoryPathTest {
             assertEquals(tools.needs, StoryPath.parseNeeds(StoryPath.writeNeeds(tools.needs), tools.catalog), "the index reads back as written")
             assertEquals(tools.senses, StorySenses.parse(StorySenses.write(tools.senses)), "the sense pins read back as written")
             assertEquals(tools.lines, TopicLines.parse(TopicLines.write(tools.lines)), "the lines read back as written")
+            // The topic each chapter brings in, as written, is the one its story's walk brings in there.
+            for (s in tools.catalog.series.filter { !it.prologue }) for (step in tools.walk(s).filter { it.own }) {
+                assertEquals(step.topics, tools.needs.getValue(step.chapter.story.id).brings, "${step.chapter.story.id} brings in what its walk does")
+            }
 
             File("build/reports").mkdirs()
             File("build/reports/story-path.txt").writeText(check.report() + problems.drop(check.problems.size).joinToString("") { "$it\n" })

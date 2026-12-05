@@ -224,13 +224,16 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
      * A side story's chapters may bring in no lesson.
      */
     val needs: Map<String, StepNeeds> by lazy {
-        catalog.chapters.associate { (s, c) ->
+        val read = catalog.chapters.associate { (s, c) ->
             val paragraphs = text.getValue(c.story.id)
             c.story.id to StoryPath.needs(c.story, paragraphs).copy(
                 lessons = if (s.side) 0 else 1,
                 leads = StoryPath.leads(catalog, paragraphs, leads[c.story.id].orEmpty()),
             )
         }
+        // The topic each chapter brings in on its own story's walk, so the app reads it rather than walking.
+        val brings = catalog.series.filter { !it.prologue }.flatMap { catalog.brings(it, read).entries }.associate { it.key to it.value }
+        read.mapValues { (id, n) -> n.copy(brings = brings[id].orEmpty()) }
     }
 
     /** The most common N5 words by id ([JdbcLexicon.commonN5]), which open gated grammar (stories/common.json). */
