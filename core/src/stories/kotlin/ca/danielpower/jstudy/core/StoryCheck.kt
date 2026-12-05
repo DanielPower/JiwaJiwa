@@ -295,6 +295,10 @@ class StoryCheck(private val tools: StoryTools) {
         // A lesson opens just before the chapter that teaches it, so its lines are words met by then (#284).
         problems += lessonWordProblems()
 
+        // A lesson can open before any chapter that uses its topic, led by that chapter's line (#575), so the
+        // part above More explains every point a lead line uses, and promises nothing for later.
+        problems += leadPointProblems()
+
         // Every chapter is reached from knowing nothing, without the prologue, which only Neither learners see.
         val path = tools.pathChapters
         val all = path.map { tools.needs.getValue(it.second.story.id) }
@@ -417,6 +421,57 @@ class StoryCheck(private val tools: StoryTools) {
                 for (text in allowed - used) add(Problem(page, "unmet: $text isn't a forms cell or note run with words a reader hasn't met; take it out"))
             }
         }
+    }
+
+    /**
+     * Lead lines that use a point their lesson leaves to "More" (#575): a lesson opens before whichever
+     * chapter first uses its topic, led by that chapter's line ([StepNeeds.leads]), so every point a lead
+     * line of a chapter that can bring the topic in uses (any chapter outside a side story or the
+     * prologue) shows above More, in an example or a run of Japanese in the summary, notes or forms
+     * ([upTop]). The part above More doesn't put anything off to it or to later, either.
+     */
+    private fun leadPointProblems(): List<Problem> = buildList {
+        val side = catalog.series.filter { it.side || it.prologue }.flatMap { s -> s.chapters.map { it.story.id } }.toSet()
+        val leads = HashMap<String, LinkedHashMap<String, MutableList<String>>>()
+        for ((_, c) in catalog.chapters) {
+            val id = c.story.id
+            if (id in side) continue
+            val text = tools.text.getValue(id)
+            for ((topicId, line) in tools.needs.getValue(id).leads) {
+                val topic = catalog.topic(topicId) ?: continue
+                val used = line.words.flatMap { i -> text[line.p][i].grammar.map { it.point.id } }.filter { it in topic.points }.distinct()
+                for (point in used) leads.getOrPut(topicId, ::LinkedHashMap).getOrPut(point, ::ArrayList) += id
+            }
+        }
+        for (t in catalog.grammar) {
+            val shown = upTop(t)
+            for ((point, chapters) in leads[t.id].orEmpty().filterKeys { it !in shown }) {
+                val example = chapters.first().let { "$it, ${sentence(it, tools.needs.getValue(it).leads.getValue(t.id))}" }
+                add(Problem(t.page.id, "lead lines use $point in ${chapters.size} chapter${if (chapters.size == 1) "" else "s"} ($example), but nothing above More shows it: add a line with it, or a word with it in the summary or a note (a lone kana or a ～ ending isn't read), or name another lead in \"leads\""))
+            }
+            val put = Lessons.blocks(t).filter { !it.more }.flatMap { b ->
+                when (b) {
+                    is LessonBlock.Summary -> b.pieces
+                    is LessonBlock.Note -> b.pieces
+                    else -> emptyList()
+                }
+            }.filterIsInstance<LessonPiece.English>().joinToString("") { it.text }
+            if (PUT_OFF.containsMatchIn(put)) add(Problem(t.page.id, "the part above More puts something off (\"${PUT_OFF.find(put)!!.value}\"); a lead line can use any point, so explain it up top"))
+        }
+    }
+
+    /** The grammar points [topic]'s page shows above More: in its examples, and in the Japanese of its summary, notes and forms, as read. */
+    private fun upTop(topic: GrammarTopic): Set<String> {
+        val text = tools.text.getValue(topic.page.id)
+        val runs = tools.runs.getValue(Lessons.runsId(topic))
+        return Lessons.blocks(topic).filter { !it.more }.flatMap { b ->
+            when (b) {
+                is LessonBlock.Line -> listOf(text[b.p])
+                is LessonBlock.Summary -> b.pieces.filterIsInstance<LessonPiece.Japanese>().map { runs[it.run] }
+                is LessonBlock.Note -> b.pieces.filterIsInstance<LessonPiece.Japanese>().map { runs[it.run] }
+                is LessonBlock.Forms -> b.rows.flatMap { r -> r.cells.map { runs[it.run] } }
+            }
+        }.flatten().flatMap { w -> w.grammar.map { it.point.id } }.toSet()
     }
 
     /**
@@ -691,6 +746,9 @@ class StoryCheck(private val tools: StoryTools) {
 
         /** A run of Japanese in a lesson's notes this short is checked for what it reads as. */
         private const val SHORT_RUN = 3
+
+        /** English above a lesson's More that puts a point off to it, or to later (#575). */
+        private val PUT_OFF = Regex("under More|in More|comes? later|later on", RegexOption.IGNORE_CASE)
 
         /** The most a topic's summary may be, in words. */
         const val SUMMARY_WORDS = 35

@@ -556,6 +556,46 @@ class StoryPathTest {
     }
 
     /**
+     * A lesson can open before any chapter that uses its topic, led by that chapter's line (#575), so each
+     * point a lead line uses shows above More, and the part above More puts nothing off to it. Side
+     * stories bring in no lesson, so their lines don't count. Skipped where the dictionary isn't built.
+     */
+    @Test
+    fun `the check fails a lead line whose point its lesson leaves to More`() {
+        val db = StoryTools.dictionary(File(".."))
+        assumeTrue(db.exists(), "dictionary not built")
+        val root = Files.createTempDirectory("stories").toFile()
+        val series = File(root, "tools/stories/series").apply { mkdirs() }
+        File(root, "tools/stories/stories.json").writeText("""["trip", "side"]""")
+        File(root, "tools/stories/grammar.json").writeText(
+            """[{"id": "yo-ne", "title": "よ / ね", "title_en": "You know", "points": ["yo", "ne"], "summary": "よ fills someone in. ね, under More, comes later.",
+                 "parts": [["猫だよ。", "It's a cat."]], "more": [["犬だね。", "A dog, huh."]]}]""",
+        )
+        fun story(id: String, extra: String, vararg chapters: Pair<String, String>) {
+            val dir = File(series, id).apply { mkdirs() }
+            File(dir, "story.json").writeText("""{"title": "T", "blurb": "B", $extra "chapters": [${chapters.joinToString { "\"${it.first}\"" }}]}""")
+            for ((slug, body) in chapters) File(dir, "$slug.json").writeText("""{"title": "T", "plot": "P", $body}""")
+        }
+        story(
+            "trip", "",
+            "a" to """"paragraphs": [[["猫だよ。", "It's a cat."]], [["犬だ。", "A dog."]]]""",
+            "b" to """"paragraphs": [[["犬だね。", "A dog, huh."]], [["猫だ。", "A cat."]]]""",
+        )
+        story("side", """"after": ["trip/a"], "side": true,""", "s" to """"paragraphs": [[["猫だね。", "A cat, huh."]]]""")
+        StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
+            val problems = StoryCheck(tools).problems.map { it.toString() }.filter { "lead lines use" in it || "puts something off" in it }
+            assertEquals(
+                listOf(
+                    "grammar/yo-ne: lead lines use ne in 1 chapter (trip/b, 犬だね。), but nothing above More shows it: add a line with it, " +
+                        "or a word with it in the summary or a note (a lone kana or a ～ ending isn't read), or name another lead in \"leads\"",
+                    "grammar/yo-ne: the part above More puts something off (\"under More\"); a lead line can use any point, so explain it up top",
+                ),
+                problems,
+            )
+        }
+    }
+
+    /**
      * An entry pin is checked against the real dictionary: it names a word in
      * its chapter and an entry written that way, other than the reader's own
      * pick, and a spelling is pinned one way. It holds in every chapter.
