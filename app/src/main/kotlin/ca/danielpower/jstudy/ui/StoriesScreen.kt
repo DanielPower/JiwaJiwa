@@ -1077,6 +1077,7 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
 /**
  * What would open a chapter, in a few words: the lesson it waits on, else how few new words it opens at.
  * Words the unread chapters before it in its [story] will teach ([taughtEarlier]) aren't counted against it.
+ * It only says the chapter opens after them when reading them would, as the lock sheet does ([lockWords]).
  */
 internal fun lockReason(entry: ChapterEntry, story: List<ChapterEntry> = emptyList()): String {
     val gap = entry.gap
@@ -1085,7 +1086,13 @@ internal fun lockReason(entry: ChapterEntry, story: List<ChapterEntry> = emptyLi
         gap.grammar.isNotEmpty() -> entry.missingTopics.firstOrNull()?.let { "Waits on the ${it.first.title} lesson" } ?: "Needs grammar you haven't met yet"
         else -> {
             val earlier = taughtEarlier(entry, story) ?: return wordsToOpen(gap.words.size, gap.allowance)
-            wordsToOpen(gap.words.size - earlier.words, gap.allowance, after = earlier.to)
+            val left = gap.words.size - earlier.words
+            when {
+                left > gap.allowance || earlier.opens -> wordsToOpen(left, gap.allowance, after = earlier.to)
+                earlier.allOpen -> "Opens after the chapters before it"
+                // Few enough words would be left, but those chapters can't all be opened by reading.
+                else -> wordsToOpen(gap.words.size, gap.allowance)
+            }
         }
     }
 }
@@ -1130,7 +1137,11 @@ internal fun lockWords(words: Int, allowance: Int, earlier: TaughtEarlier?): Str
     val one = earlier.chapters.size == 1
     val teach = if (one) "Chapter ${earlier.to} teaches" else "Chapters ${chapterNumbers(earlier.chapters)} teach"
     val of = if (earlier.words == words) "all" else "${earlier.words}"
-    val read = if (earlier.opens) " Read ${if (one) "it" else "them"} and this chapter opens." else ""
+    val read = when {
+        earlier.opens -> " Read ${if (one) "it" else "them"} and this chapter opens."
+        earlier.allOpen -> " Read the chapters before it and this chapter opens."
+        else -> ""
+    }
     return "$count. $teach $of of them, and $opens$read"
 }
 

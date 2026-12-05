@@ -447,8 +447,10 @@ data class LockInfo(
 /**
  * The unread chapters numbered [chapters], before a locked one in its story, that share new words with it:
  * [keys] are those words' [StepWord.key]s. [opens] when reading just those chapters, in order, opens it.
+ * [allOpen] when they don't, but reading every unread chapter before it does: one that teaches none of
+ * its words can be what opens one that does.
  */
-data class TaughtEarlier(val chapters: List<Int>, val keys: Set<String>, val opens: Boolean) {
+data class TaughtEarlier(val chapters: List<Int>, val keys: Set<String>, val opens: Boolean, val allOpen: Boolean = false) {
     /** The last of them. */
     val to get() = chapters.last()
 
@@ -463,23 +465,26 @@ data class TaughtEarlier(val chapters: List<Int>, val keys: Set<String>, val ope
 fun taughtEarlier(entry: ChapterEntry, story: List<ChapterEntry>): TaughtEarlier? {
     // A word with no dictionary entry is never learned, so reading doesn't teach it.
     val wanted = entry.gap.words.filter { it.wordId != null }.mapTo(HashSet()) { it.key }
-    val teachers = story.filter { c ->
-        c.chapter.number < entry.chapter.number && !c.read && !c.atLevel && c.gap.words.any { it.key in wanted }
-    }
+    val unread = story.filter { c -> c.chapter.number < entry.chapter.number && !c.read && !c.atLevel }
+    val teachers = unread.filter { c -> c.gap.words.any { it.key in wanted } }
     if (teachers.isEmpty()) return null
-    // Read them one after another: each has to be open when you get to it, and then so does [entry].
+    val keys = teachers.flatMapTo(HashSet()) { c -> c.gap.words.map { it.key }.filter { it in wanted } }
+    val opens = readingOpens(teachers, entry)
+    return TaughtEarlier(teachers.map { it.chapter.number }, keys, opens, allOpen = !opens && readingOpens(unread, entry))
+}
+
+/** Whether reading [chapters] one after another opens [entry]: each has to be open when you get to it, and then so does [entry]. */
+private fun readingOpens(chapters: List<ChapterEntry>, entry: ChapterEntry): Boolean {
     val learned = HashSet<String>()
     val met = HashSet<String>()
     fun open(c: ChapterEntry) =
         c.gap.copy(words = c.gap.words.filter { it.wordId == null || it.key !in learned }, grammar = c.gap.grammar - met).ready
-    var reachable = true
-    for (c in teachers) {
-        reachable = reachable && open(c)
+    for (c in chapters) {
+        if (!open(c)) return false
         learned += c.gap.words.map { it.key }
         met += c.chapter.story.teaches
     }
-    val keys = wanted.filterTo(HashSet()) { it in learned }
-    return TaughtEarlier(teachers.map { it.chapter.number }, keys, opens = reachable && open(entry))
+    return open(entry)
 }
 
 /** A locked chapter's new [words] with those the chapters before it won't teach first, since those are the ones to learn. */
