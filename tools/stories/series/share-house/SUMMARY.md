@@ -56,7 +56,7 @@ Alex makes the morning coffee; it's hot, it's good, and Kenta wakes up.
 
 Yuki teaches Alex trash day; Kenta's trash is all coffee.
 
-- 35 words; 3 new of 3 allowed.
+- 37 words; 3 new of 3 allowed.
 - Teaches と (`to`).
 - New: 今日 (きょう, N5), ゴミ (N4), 日 (ひ, N5).
 - New kana: ゴ ミ.
