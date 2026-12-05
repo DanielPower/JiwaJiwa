@@ -65,6 +65,16 @@ object KanaPreview {
     /** At most this many, hiragana and katakana together. */
     const val MAX = 4
 
+    /** Room for a meaning on an example line, which the Japanese and its romaji have mostly filled. */
+    const val MEANING_CHARS = 25
+
+    /**
+     * A word's meaning on its example line, from one sense's [glosses]: shorter
+     * than a card's ([Gloss.brief]), for a learner still on kana. At most two
+     * glosses, within [MEANING_CHARS] and always the first: "to see; to look".
+     */
+    fun meaning(glosses: List<String>): String = Gloss.brief(glosses, chars = MEANING_CHARS, count = 2)
+
     /**
      * The kana in [unread] to preview before a chapter of [paragraphs]: only
      * the ones it introduces, [own] (the story data's list for it), else, with

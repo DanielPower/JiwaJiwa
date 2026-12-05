@@ -26,14 +26,16 @@ object Gloss {
      *
      * A first gloss over [LONG_CHARS] gives way to the sense's shortest, alone:
      * ライブハウス is "live music club", not "shop, bar, etc. where live jazz, … is performed" (#609).
+     *
+     * A tighter place asks for fewer [chars] or [count] glosses ([KanaPreview.meaning]).
      */
-    fun brief(glosses: List<String>, keepNotes: Boolean = false): String {
+    fun brief(glosses: List<String>, keepNotes: Boolean = false, chars: Int = BRIEF_CHARS, count: Int = BRIEF_GLOSSES): String {
         val kept = glosses.map { if (keepNotes) it.trim() else plain(it) }.filter { it.isNotEmpty() }.distinct()
         if (kept.isEmpty()) return ""
         if (kept.first().length > LONG_CHARS) return kept.minBy { it.length }
         var out = kept.first()
-        for (g in kept.drop(1).take(BRIEF_GLOSSES - 1)) {
-            if (out.length + 2 + g.length > BRIEF_CHARS) break
+        for (g in kept.drop(1).take(count - 1)) {
+            if (out.length + 2 + g.length > chars) break
             out += "; $g"
         }
         return out

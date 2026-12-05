@@ -145,6 +145,36 @@ class KanaPreviewTest {
     private fun line(p: PreviewKana, meaning: String) = KanaCourse.exampleLine(p.kana, p.word, p.reading, meaning, p.sound ?: Romaji.of(p.reading), p.meaningOf, p.meaningFrom)
 
     @Test
+    fun `a preview's meaning is one line's worth, shorter than a card's`() {
+        fun shown(p: PreviewKana, vararg glosses: String): String {
+            val meaning = KanaPreview.meaning(glosses.toList())
+            assertTrue(meaning.length <= KanaPreview.MEANING_CHARS, meaning)
+            return line(p, meaning)
+        }
+        // Yuki's Song, The Band and Kenta's First Job, where three glosses ran to three lines on a phone.
+        assertEquals(
+            "in 見ててあげて (みててあげて, miteteagete), from 見る (みる), “to see; to look”",
+            shown(PreviewKana("げ", "見ててあげて", "みててあげて", base = "見る", baseReading = "みる", changed = true), "to see", "to look", "to watch", "to view"),
+        )
+        assertEquals(
+            "in 送らなきゃ (おくらなきゃ, okuranakya), from 送る (おくる), “to send; to dispatch”",
+            shown(PreviewKana("きゃ", "送らなきゃ", "おくらなきゃ", base = "送る", baseReading = "おくる", changed = true), "to send", "to dispatch", "to forward"),
+        )
+        assertEquals(
+            "in 入っちゃ (はいっちゃ, haiccha), from 入る (はいる), “to enter; to come in”",
+            shown(PreviewKana("ちゃ", "入っちゃ", "はいっちゃ", sound = "haiccha", base = "入る", baseReading = "はいる", changed = true), "to enter", "to come in", "to go in"),
+        )
+        // Two glosses at most, however short.
+        assertEquals("but; however", KanaPreview.meaning(listOf("but", "however", "though")))
+        // The first stays even past the room, alone; one too long for a card still gives way to the shortest.
+        assertEquals("best regards; pleased", KanaPreview.meaning(listOf("best regards", "pleased")))
+        assertEquals("please remember me", KanaPreview.meaning(listOf("please remember me", "please treat me well")))
+        assertEquals("live music club", KanaPreview.meaning(listOf("shop, bar, etc. where live jazz, pop, rock, etc. is performed", "live music club")))
+        // A card keeps its three.
+        assertEquals("to see; to look; to watch", Gloss.brief(listOf("to see", "to look", "to watch")))
+    }
+
+    @Test
     fun `a phrase's romaji runs a small っ into the next word`() {
         // Kenta's First Job: 入っちゃ is haiccha, as the app writes あっち acchi, not hai' cha.
         val hai = ReadingWord("入っ", "入る", "はいっ", WordKind.WORD, 8L, emptyList(), listOf(Ruby("入", "はい"), Ruby("っ", null)))

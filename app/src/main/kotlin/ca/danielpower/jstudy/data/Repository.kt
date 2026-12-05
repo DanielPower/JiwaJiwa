@@ -1983,7 +1983,7 @@ class Repository private constructor(context: Context) {
         val word = p.wordId?.let { dictionary.word(it) }
         val name = catalog.englishName(p.word)
         val line = if (name == null) p.sentence?.let { story.translations.getOrNull(it) }?.removeSuffix(".") else null
-        val gloss = word?.storySense?.glosses?.let { Gloss.brief(it) }?.ifEmpty { null }
+        val gloss = word?.storySense?.glosses?.let(KanaPreview::meaning)?.ifEmpty { null }
         // A negative says what it means: わからない is "don't understand".
         val meaning = name ?: line ?: gloss?.let { if (p.negative) KanaPreview.negate(it) else it } ?: p.grammar
         // A dictionary form in kanji (来る) gives its reading: the learner may not know the kanji.
