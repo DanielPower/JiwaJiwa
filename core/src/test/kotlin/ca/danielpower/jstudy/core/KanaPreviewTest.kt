@@ -88,6 +88,46 @@ class KanaPreviewTest {
     }
 
     @Test
+    fun `a preview's meaning fits exactly the Japanese shown, never a changed form's or a whole line's`() {
+        // Arrival 7: わからない isn't "to understand"; it's shown as from わかる, whose meaning that is.
+        val wakaranai = ReadingWord("わからない", "わかる", "わからない", WordKind.WORD, 1L, listOf("negative"), listOf(Ruby("わからない", null)))
+        val ra = KanaPreview.pick(listOf(listOf(wakaranai, period)), state().unread, own = listOf("ら")).single()
+        assertEquals("わかる", ra.base)
+        assertEquals(1L, ra.wordId)
+        assertEquals("in わからない (wakaranai), from わかる, “to understand”", line(ra, "to understand"))
+        // A dictionary form in kanji gives its reading, as the app fills it from the dictionary.
+        val konai = ReadingWord("来ない", "来る", "こない", WordKind.WORD, 2L, listOf("negative"), listOf(Ruby("来", "こ"), Ruby("ない", null)))
+        val ko = KanaPreview.pick(listOf(listOf(konai, period)), state().unread, own = listOf("こ")).single()
+        assertEquals("in 来ない (こない, konai), from 来る (くる), “to come”", line(ko.copy(baseReading = "くる"), "to come"))
+        // And so does a word coming up in a later chapter.
+        assertEquals("For わからない (wakaranai, from わかる, to understand), in the next chapter", KanaPreview.laterLine(ra.copy(ahead = 1), "to understand"))
+
+        // Ramen night 1: 食券を買った。 isn't what 食券を means; 食券 is "meal ticket".
+        val shokken = ReadingWord("食券", "食券", "しょっけん", WordKind.WORD, 3L, emptyList(), listOf(Ruby("食券", "しょっけん")))
+        val katta = ReadingWord("買った", "買う", "かった", WordKind.WORD, 4L, listOf("past"), listOf(Ruby("買", "か"), Ruby("った", null)))
+        val wo = KanaPreview.pick(listOf(listOf(shokken, particle("を"), katta, period)), state().unread, own = listOf("を")).single()
+        assertNull(wo.sentence)
+        assertEquals(3L, wo.wordId)
+        assertEquals("in 食券を (しょっけんを, shokken o), 食券 is “meal ticket”", line(wo, "meal ticket"))
+
+        // Arrival 3: 人が多い！ isn't what 人が means either.
+        val hito = ReadingWord("人", "人", "ひと", WordKind.WORD, 5L, emptyList(), listOf(Ruby("人", "ひと")))
+        val ooi = ReadingWord("多い", "多い", "おおい", WordKind.WORD, 6L, emptyList(), listOf(Ruby("多", "おお"), Ruby("い", null)))
+        val ga = KanaPreview.pick(listOf(listOf(hito, particle("が"), ooi, period)), state().unread, own = listOf("が")).single()
+        assertNull(ga.sentence)
+        assertEquals("in 人が (ひとが, hito ga), 人 is “person”", line(ga, "person"))
+
+        // A phrase that's its whole sentence keeps the sentence's English, as itself.
+        val da = KanaPreview.pick(chapter, state().unread, own = listOf("だ")).single()
+        assertEquals(0, da.sentence)
+        assertNull(da.meaningOf)
+        // A plain word's meaning is its own.
+        assertNull(KanaPreview.pick(chapter, state().unread, own = listOf("に")).single().meaningOf)
+    }
+
+    private fun line(p: PreviewKana, meaning: String) = KanaCourse.exampleLine(p.kana, p.word, p.reading, meaning, p.sound ?: Romaji.of(p.reading), p.meaningOf)
+
+    @Test
     fun `a kana listed ahead of the text that needs it is shown in the word coming up`() {
         val alex = word("アレックス" to null, kind = WordKind.NAME)
         val picked = KanaPreview.pick(chapter, state().unread, own = listOf("ア", "レ", "だ")) { kana -> (alex to 2).takeIf { kana in "アレックス" } }

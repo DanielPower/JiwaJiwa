@@ -2,6 +2,7 @@ package ca.danielpower.jstudy.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class KanaCourseTest {
     @Test
@@ -35,5 +36,19 @@ class KanaCourseTest {
         // Brackets inside brackets go too: JMdict's first gloss for いぬ.
         assertEquals("dog", KanaCourse.shortGloss("dog (Canis (lupus) familiaris)"))
         assertEquals("to go", KanaCourse.shortGloss("to go (to (somewhere)) (formal)"))
+    }
+
+    @Test
+    fun `the particle notes on は and へ use only kana taught by their set, with romaji and English`() {
+        val set = KanaCourse.sets.indexOfFirst { "は" in it.kana }
+        val taught = KanaCourse.sets.take(set + 1).flatMap { it.kana }.toSet()
+        for (kana in listOf("は", "へ")) {
+            val note = KanaCourse.unit(kana)!!.note!!
+            val japanese = Regex("[ぁ-ゖ]+").findAll(note).map { it.value }.toList()
+            assertEquals(1, japanese.size, note)
+            assertTrue(KanaCourse.unitsIn(japanese.single()).all { it.text in taught }, note)
+        }
+        assertEquals("Said \"wa\" when it marks the topic: あなたは (anata wa), “as for you”.", KanaCourse.unit("は")!!.note)
+        assertEquals("Said \"e\" when it means \"to\": いえへ (ie e), “to the house”.", KanaCourse.unit("へ")!!.note)
     }
 }

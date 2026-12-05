@@ -935,7 +935,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val examples = repo.previewExamples(story, kana)
         // Kana listed ahead for a word in a later chapter go under their own line, naming the word once.
         val (here, later) = KanaPreview.groups(kana)
-        val comingUp = later.map { g -> KanaPreview.laterLine(g.first(), examples[g.first().kana]?.meaning.orEmpty()) to g.map { it.kana } }
+        val comingUp = later.map { g -> examples[g.first().kana].let { e -> KanaPreview.laterLine(g.first(), e?.meaning.orEmpty(), e?.of) } to g.map { it.kana } }
         val line = if (here.isEmpty()) PREVIEW_LATER_LINE else PREVIEW_LINE
         val state = repo.kanaState()
         val texts = s.newSet.map { it.text }

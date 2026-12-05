@@ -97,8 +97,9 @@ object KanaCourse {
         "づ" to "Sounds like ず. Rare: mostly in words like つづく.",
         "を" to "Said \"o\". Only used to mark an object.",
         "ん" to "Said \"n\", or \"m\" before b, m and p.",
-        "は" to "Said \"wa\" when it marks the topic: わたしは.",
-        "へ" to "Said \"e\" when it means \"to\": にほんへ.",
+        // Their examples use only kana taught by the h row, each with its romaji and English (#609).
+        "は" to "Said \"wa\" when it marks the topic: あなたは (anata wa), “as for you”.",
+        "へ" to "Said \"e\" when it means \"to\": いえへ (ie e), “to the house”.",
         // The marks' examples are practice words with only kana the stories bring in first (#285).
         "っ" to "きって is kitte.",
         "ッ" to "アレックス is arekkusu.",
@@ -215,15 +216,17 @@ object KanaCourse {
      * the kana alone (え) has its sound beside it already. A word spelled in
      * kanji gives its reading too: "in 駅 (えき, eki)", and a name just itself: "in アレックス (arekkusu)".
      * A phrase from a story gives its own [sound], a space between its words: "in 日本だ (にほんだ, nihon da)".
+     * A meaning that's another word's says whose ([of], [PreviewKana.meaningOf]):
+     * "in わからない (wakaranai), from わかる, “to understand”", "in 食券を (しょっけんを, shokken o), 食券 is “meal ticket”".
      */
-    fun exampleLine(text: String, word: String, reading: String, meaning: String, sound: String = Romaji.of(reading)): String {
+    fun exampleLine(text: String, word: String, reading: String, meaning: String, sound: String = Romaji.of(reading), of: String? = null): String {
         val shown = when {
             word == text -> word
             word == reading -> "$word ($sound)"
             else -> "$word ($reading, $sound)"
         }
         // A name (アレックス) has no meaning to give.
-        return if (meaning.isEmpty()) "in $shown" else "in $shown, “$meaning”"
+        return if (meaning.isEmpty()) "in $shown" else if (of != null) "in $shown, $of “$meaning”" else "in $shown, “$meaning”"
     }
 
     /**
