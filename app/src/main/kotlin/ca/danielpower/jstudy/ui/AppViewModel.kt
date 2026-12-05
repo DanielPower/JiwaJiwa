@@ -189,8 +189,11 @@ sealed interface Screen {
     /** First run, a page at a time: the kana and level you can already read, reading direction, and the reminder. */
     data class Setup(
         val levelCounts: Map<Int, Int>,
-        /** Which kana you can read already. */
-        val kana: KanaKnown = KanaKnown.NONE,
+        /**
+         * Which kana you can read already: none picked until you tap one, since
+         * anything but Both skips the level page and Next shouldn't decide that (#656).
+         */
+        val kana: KanaKnown? = null,
         val readLevel: Int = ReadLevel.NONE,
         /** Whether stories are set vertically, as in the reader's settings menu. */
         val vertical: Boolean = false,
@@ -213,6 +216,9 @@ sealed interface Screen {
             val step = pages.indexOf(page) + 1
             return if (page.ordinal > SetupPage.KANA.ordinal) "Step $step of ${pages.size}" else "Step $step"
         }
+
+        /** Whether Next can leave this page: not the kana page until one is picked. */
+        val canGoOn: Boolean get() = page != SetupPage.KANA || kana != null
 
         /** The level setup saves: none while kana are still to learn, even if one was picked before going back. */
         val startLevel: Int get() = if (kana == KanaKnown.BOTH) readLevel else ReadLevel.NONE
@@ -853,14 +859,14 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     fun editSetup(change: (Screen.Setup) -> Screen.Setup) = _screen.update { if (it is Screen.Setup) change(it) else it }
 
-    fun setupNext() = editSetup { s -> s.pages.getOrNull(s.pages.indexOf(s.page) + 1)?.let { s.copy(page = it) } ?: s }
+    fun setupNext() = editSetup { s -> s.pages.getOrNull(s.pages.indexOf(s.page) + 1)?.takeIf { s.canGoOn }?.let { s.copy(page = it) } ?: s }
 
     fun setupBack() = editSetup { s -> s.pages.getOrNull(s.pages.indexOf(s.page) - 1)?.let { s.copy(page = it) } ?: s }
 
     fun finishSetup() = launchIo {
         val setup = _screen.value as? Screen.Setup ?: return@launchIo
         _screen.value = Screen.Loading
-        repo.finishSetup(setup.startLevel, setup.kana, setup.vertical, setup.reminderMinute, now())
+        repo.finishSetup(setup.startLevel, setup.kana ?: KanaKnown.NONE, setup.vertical, setup.reminderMinute, now())
         DailyReminder.schedule(getApplication(), repo.reminder())
         showHome()
     }

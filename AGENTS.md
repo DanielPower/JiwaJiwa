@@ -198,8 +198,9 @@ version 9 deleted the old kana cards):
   a particle it's said wa."), unless the chapter's own note says it
   (core `KanaNotes`, #182). Each shows in that one chapter only (the
   `kana_notes` value); chapters read before it count as having shown them.
-- Setup asks Both / Hiragana only / Neither; unset (older installs) is
-  Both. Settings has the same row. Unless Both, setup skips the Level page
+- Setup asks Both / Hiragana only / Neither, with none picked: Next
+  waits for an answer, so the level page is never skipped unasked
+  (#656). Unset (older installs) is Both. Settings has the same row. Unless Both, setup skips the Level page
   (they start from the first story, no JLPT level) and the Direction page;
   the reader's Direction row only shows once every kana is Clear (vertical text is off
   until then, and the gear marks it new once). Once they've all been Clear,

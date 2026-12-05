@@ -148,6 +148,15 @@ class HorizontalTextTest {
     }
 
     @Test
+    fun `puts the name above rather than leave a note's marker alone on a line`() {
+        // Arrival 10's 「駅、わからなかった！」 beside アレックス: the 」 hangs, and the 注 after it
+        // has nothing to carry down with it, so it would sit on a line of its own (#656).
+        val words = quote("「", "駅", "、", "わからなかった", "！", "」") + FlowWord("注", 2f, glued = true)
+        assertEquals(listOf(0..2, 3..5, 6..6), HorizontalText.scriptLines(words, 14f, 5f, em = 1f))
+        assertEquals(listOf(0 until 0, 0..6), HorizontalText.spoken(words, 14f, 5f, em = 1f))
+    }
+
+    @Test
     fun `keeps the name beside a word too wide for any line`() {
         val words = quote("「", "いらっしゃいませえええ", "」")
         assertEquals(HorizontalText.lines(words, 9f, 3f, 4f, 1f), HorizontalText.spoken(words, 9f, 3f, em = 1f))
