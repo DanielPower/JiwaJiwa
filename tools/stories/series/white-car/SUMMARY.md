@@ -47,7 +47,7 @@ Over breakfast Yuki asks how you get a license: Sora looks it up, a driving scho
 
 Yuki's first class at the driving school, with Kobayashi-san, calm, exact and polite: press here and the car stops. The car moves, then stops much too hard, and Yuki holds on far too tight; she gets home worn out by a few meters.
 
-- 201 words; 6 new of 6 allowed.
+- 200 words; 6 new of 6 allowed.
 - New: こんにちは (N5), そちら (N5), 席 (せき, N4), そうですね (N5), 動く (うごく, N4), 止める (とめる, N4).
 
 ## Known at the end

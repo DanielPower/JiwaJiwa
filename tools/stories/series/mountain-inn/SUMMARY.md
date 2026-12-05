@@ -86,7 +86,7 @@ An old man comes alone: Harada-san, who has stayed in the same room every autumn
 
 Harada-san asks Kota to walk with him up the narrow path behind the inn, past the pond, to the big tree that he and Fumi climbed up to the autumn they married. A bird calls, and he sets her watch in front of the tree for a while.
 
-- 233 words; 6 new of 6 allowed.
+- 234 words; 6 new of 7 allowed.
 - New: 木 (き, N5), 入口 (いりぐち, N5), 池 (いけ, N5), 鳥 (とり, N5), 登る (のぼる, N5), 鳴く (なく, N5).
 
 ### 9. Hayato's essay (`mountain-inn/hayatos-essay`)
