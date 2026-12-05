@@ -140,7 +140,8 @@ class Reviewer(
 
     /**
      * A Wrong or Right answer. [filled] says the word was filled in by the reading level (its
-     * Japanese → English card began that way), which a production card doesn't record itself.
+     * Japanese → English card began that way), which a production card doesn't record itself;
+     * for one, pass it only while that card was never missed.
      */
     fun answer(
         card: Card,
@@ -156,10 +157,12 @@ class Reviewer(
 
     /**
      * Whether a Right answer to [card] shows its filled-in word is known, as the level guessed (#539):
-     * its Japanese → English card never missed, or the first answer to its English → Japanese card.
-     * Such a word was going to climb the whole ladder again, a few days at a time, and made most of a
-     * new learner's reviews. A miss puts the word back on the usual schedule for good, and a word
-     * met in a story never counts here.
+     * any Right answer to its Japanese → English card while it's never been missed (so a word
+     * answered before this rule catches up on its next one), or the first answer to its English →
+     * Japanese card, which [filled] only allows while the other was never missed either. Such a word
+     * was going to climb the whole ladder again, a few days at a time, and made most of a new
+     * learner's reviews. A miss puts the word back on the usual schedule for good, and a word met
+     * in a story never counts here.
      */
     private fun provesKnown(card: Card, filled: Boolean): Boolean = filled && when (card.direction) {
         Direction.RECOGNITION -> card.state == CardState.REVIEW && card.lapses == 0
@@ -319,9 +322,10 @@ class Reviewer(
 
         /**
          * Stability in days, and so the interval, that a filled-in word gets when a Right answer shows
-         * it's known ([provesKnown]): a month, mastered, so it's back about once a month at most.
+         * it's known ([provesKnown]): about a month, still known, not mastered, since one answer with
+         * the reading a tap away doesn't prove the kanji. The next Right answer takes it past.
          */
-        val KNOWN_STABILITY = MasteryRules.stabilityFor(MasteryRules.OFF_AT)
+        val KNOWN_STABILITY = MasteryRules.stabilityFor(MasteryRules.OFF_AT - 1)
     }
 
     /**

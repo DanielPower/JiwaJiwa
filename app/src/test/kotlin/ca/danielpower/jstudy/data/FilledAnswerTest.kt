@@ -17,7 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** A level-filled word answered right the first time is known for a month (#539), through the repository. */
+/** A level-filled word answered right the first time is known for about a month (#539), through the repository. */
 @RunWith(RobolectricTestRunner::class)
 class FilledAnswerTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
@@ -56,7 +56,7 @@ class FilledAnswerTest {
         val before = card(id)
         val (right, undo) = repo.answer(before, correct = true, now = now)
         assertEquals(Reviewer.KNOWN_STABILITY, card(id).stability)
-        assertTrue(daysOut(card(id)) in Fsrs().fuzzRange(30))
+        assertTrue(daysOut(card(id)) in Fsrs().fuzzRange(29))
         assertTrue(right.unlockedProduction)
 
         repo.undo(undo)
@@ -71,13 +71,33 @@ class FilledAnswerTest {
     }
 
     @Test
-    fun aFilledWordsEnglishToJapaneseCardAnsweredRightFirstIsKnownForAMonth() {
+    fun aFilledWordsEnglishToJapaneseCardAnsweredRightFirstIsKnownForAboutAMonth() {
         filled(7)
         val (right, _) = repo.answer(production(7), correct = true, now = now)
         assertEquals(CardState.REVIEW, right.card.state)
         assertEquals(Reviewer.KNOWN_STABILITY, right.card.stability)
-        assertTrue(daysOut(right.card) in Fsrs().fuzzRange(30))
+        assertTrue(daysOut(right.card) in Fsrs().fuzzRange(29))
         assertEquals(StartSource.STORY, right.card.startSource)
+    }
+
+    @Test
+    fun undoingTheEnglishToJapaneseJumpPutsTheCardBackAsNew() {
+        filled(7)
+        val before = production(7)
+        val (_, undo) = repo.answer(before, correct = true, now = now)
+        repo.undo(undo)
+        assertEquals(before, card(before.id))
+        val (wrong, _) = repo.answer(before, correct = false, now = now)
+        assertEquals(CardState.LEARNING, wrong.card.state)
+    }
+
+    @Test
+    fun aFilledWordMissedInJapaneseToEnglishGetsNoJumpInEnglishToJapanese() {
+        val id = filled(7)
+        repo.answer(card(id), correct = false, now = now)
+        assertEquals(1, card(id).lapses)
+        val (answer, _) = repo.answer(production(7), correct = true, now = now + 3_600_000L)
+        assertEquals(CardState.LEARNING, answer.card.state)
     }
 
     @Test

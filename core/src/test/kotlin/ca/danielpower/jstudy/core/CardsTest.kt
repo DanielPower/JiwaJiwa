@@ -286,7 +286,7 @@ class CardsTest {
     }
 
     @Test
-    fun `a filled-in word answered right on its first review is known for a month`() {
+    fun `a filled-in word answered right on its first review is known for about a month`() {
         val now = at("2026-10-10T20:00")
         val known = reviewer.markKnownFor(Card(id = 1, wordId = 7, direction = Direction.RECOGNITION), WordProgress(7), 15, 1, now)
         val reviewAt = known.card.dueAt + 3_600_000
@@ -298,15 +298,15 @@ class CardsTest {
         val right = reviewer.answer(known.card, known.progress, correct = true, now = reviewAt)
         assertEquals(CardState.REVIEW, right.card.state)
         assertEquals(Reviewer.KNOWN_STABILITY, right.card.stability)
-        assertEquals(clock.startOf(day + 30), right.card.dueAt)
-        assertEquals(MasteryRules.OFF_AT, right.progress.mastery)
+        assertEquals(clock.startOf(day + 29), right.card.dueAt)
+        assertEquals(MasteryRules.OFF_AT - 1, right.progress.mastery)
         assertTrue(right.unlockedProduction)
         assertEquals(LogKind.ANSWER, right.log.kind)
         assertEquals(Reviewer.KNOWN_STABILITY to right.card.dueAt, right.log.stabilityAfter to right.log.dueAt)
-        assertEquals(50 to 70, right.log.masteryBefore to right.log.masteryAfter)
+        assertEquals(50 to 69, right.log.masteryBefore to right.log.masteryAfter)
         // Fuzz spreads it, never under the month's range.
         val fuzzed = reviewer.answer(known.card, known.progress, correct = true, now = reviewAt, fuzz = Random(3))
-        assertTrue(clock.dayOf(fuzzed.card.dueAt) - day in Fsrs().fuzzRange(30))
+        assertTrue(clock.dayOf(fuzzed.card.dueAt) - day in Fsrs().fuzzRange(29))
 
         // From there on FSRS takes it further, as usual.
         val next = reviewer.answer(right.card, right.progress, correct = true, now = right.card.dueAt)
@@ -333,7 +333,7 @@ class CardsTest {
     }
 
     @Test
-    fun `a filled-in word's English to Japanese card answered right the first time is known for a month`() {
+    fun `a filled-in word's English to Japanese card answered right the first time is known for about a month`() {
         val now = at("2026-10-12T20:00")
         val today = clock.dayOf(now)
         val card = Card(id = 2, wordId = 7, direction = Direction.PRODUCTION)
@@ -342,7 +342,7 @@ class CardsTest {
         assertEquals(CardState.REVIEW, right.card.state)
         assertNull(right.card.step)
         assertEquals(Reviewer.KNOWN_STABILITY, right.card.stability)
-        assertEquals(clock.startOf(today + 30), right.card.dueAt)
+        assertEquals(clock.startOf(today + 29), right.card.dueAt)
         // Started today, under the filled-in words' own cap; production leaves mastery alone.
         assertEquals(today, right.card.introducedDay)
         assertEquals(progress, right.progress)
