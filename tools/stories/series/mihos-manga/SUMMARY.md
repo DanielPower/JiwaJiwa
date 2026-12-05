@@ -5,7 +5,7 @@ Written by `./gradlew -PcoreOnly=true :core:stories` from the chapter files here
 A magazine contest, a heroine who looks a lot like Yuki, and a deadline on the last day of summer.
 
 - Id `mihos-manga`, 12 chapters.
-- Follows `the-band/summer-snow`.
+- Follows The Band (`the-band`).
 
 ## Cast
 

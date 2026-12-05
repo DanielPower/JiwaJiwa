@@ -56,13 +56,13 @@ Phase 2, outlined later: passive and causative; ～ておく / ～てある; ～
 | Order | Id | Title | Chapters | Follows (`after`) | Topics |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `new-housemate` | New Housemate | about 24 | `share-house` | 1 to 8 |
-| 2 | `kentas-first-job` | Kenta's First Job | about 10 | `new-housemate/late-night` | 9 to 11 |
+| 2 | `kentas-first-job` | Kenta's First Job | about 10 | `new-housemate` | 9 to 11 |
 | 3 | `the-band` | The Band | about 24 | `new-housemate` | 12 to 19 |
-| 4 | `mihos-manga` | Miho's Manga | about 12 | `the-band/mihos-notebook` | 20 to 23 |
+| 4 | `mihos-manga` | Miho's Manga | about 12 | `the-band` | 20 to 23 |
 | 5 | `messages-from-canada` | Messages from Canada | about 8 | `mihos-manga` | 24 to 25 |
 | 6 | `yukis-song` | Yuki's Song | about 16 | `the-band`, `kentas-first-job`, `messages-from-canada` | 26 to 30 |
 
-A story that follows a chapter can only use what's known by that chapter, and the main line must not depend on the side lines: The Band follows New Housemate alone, so Kenta's First Job's polite forms and topics can't appear in it. Yuki's Song follows everything before it.
+All six are main line (#513): each follows whole stories, so Home and Read offer them before the branches, and Messages from Canada and Yuki's Song may use what Kenta's First Job and Miho's Manga teach. Kenta's First Job and The Band both follow New Housemate alone, so neither may use the other's words or topics: Kenta's First Job's polite forms can't appear in The Band. Yuki's Song follows everything before it.
 
 ### Cast
 
