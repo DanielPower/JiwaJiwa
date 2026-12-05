@@ -172,6 +172,9 @@ class ReaderTrapsTest {
         // A small kana from じゃ or ～ましょう doesn't make a run a noun: these stay as they were.
         Case("そうじゃない。", "じゃない", "じゃ", "じゃない", null, "janai"),
         Case("としょかんにいきましょう。", "いきましょう", "いく", "いきましょう", "いく", "mashou"),
+        // A color before の that stands for a thing is the noun, not the stem of 茶色い.
+        Case("茶色のと、黄色いのがあった。", "茶色", "茶色", "ちゃいろ", "ちゃいろ"),
+        Case("茶色のがいい。", "茶色", "茶色", "ちゃいろ", "ちゃいろ"),
         // ～てほしい is one tap on the verb, and ほしい after a thing stays the word 欲しい.
         Case("みんなに来てほしい。", "来てほしい", "来る", "きてほしい", "くる", "te-hoshii"),
         Case("何もしてほしくない。", "してほしくない", "する", "してほしくない", "する", "te-hoshii"),

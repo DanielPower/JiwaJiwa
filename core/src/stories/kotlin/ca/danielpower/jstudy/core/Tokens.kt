@@ -124,6 +124,10 @@ internal object Tokens {
         // すい after お腹 (お腹すいてる, お腹がすいてる) is すく, "be hungry", not 吸う, "breathe in".
         t.surface == "すい" && t.base == "すう" && (prev?.base == "お腹" || (prev?.surface == "が" && before?.base == "お腹")) ->
             t.copy(base = "すく", type = "五段・カ行イ音便", reading = "すい")
+        // A color before の standing for a thing (茶色のがいい, 茶色のと黄色いの) is the noun 茶色, "the brown one", not the
+        // stem of 茶色い, which only comes before がる or さ.
+        t.pos == "形容詞" && t.form == "ガル接続" && next?.surface == "の" && next.pos == "名詞" && next.pos2 == "非自立" ->
+            Morpheme(t.surface, "名詞", "一般", "*", "*", "*", t.surface, t.readingOrSurface)
         // ます quoted with です (「です、ます」) is the ending, not 鱒, a trout.
         t.surface == "ます" && t.pos == "名詞" && prev?.pos == "記号" && before?.base == "です" ->
             Morpheme("ます", "助動詞", "*", "*", "基本形", "特殊・マス", "ます", "ます")
