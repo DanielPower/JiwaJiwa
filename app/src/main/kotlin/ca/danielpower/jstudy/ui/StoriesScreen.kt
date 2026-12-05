@@ -1478,7 +1478,8 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         // Away from the text it would only sit empty, so it shows there just while something's open.
         val pane = paneShown(anyOpen, finished = state.impact != null, onStamp = onStamp)
         // Large text gets a taller pane, though not as much taller, so the story keeps most of the screen.
-        val paneHeight = PANE_HEIGHT * LocalDensity.current.fontScale.coerceIn(1f, 1.4f)
+        // A grammar page keeps the usual one: it scrolls as one long page, and needs the room more (#577).
+        val paneHeight = if (reading.lesson != null) PANE_HEIGHT else PANE_HEIGHT * LocalDensity.current.fontScale.coerceIn(1f, 1.4f)
         if (pane) Box(Modifier.fillMaxWidth().height(paneHeight).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
             val o = open
             val n = note?.let { reading.notes[it] }
@@ -1977,7 +1978,16 @@ private fun LessonPage(
 
     val then = state.then
     // Opened before a chapter, the button on into it stays at the foot, above the read-aloud bar,
-    // rather than at the end of the scroll, where it first showed half under the bar (#302).
+    // rather than at the end of the scroll, where it first showed half under the bar (#302). With
+    // large text or a narrow phone a pinned one leaves the lesson too little room, so there it scrolls, at the
+    // end of the main part: above "More on …", so opening that never puts it further off (#577).
+    val pinned = !tightRows()
+    @Composable
+    fun ReadButton(label: String, modifier: Modifier) {
+        PrimaryButton(onClick = onRead, modifier = modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+            Text(label, maxLines = if (pinned) 2 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+        }
+    }
     Column(modifier) {
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 20.dp),
@@ -1991,6 +2001,7 @@ private fun LessonPage(
             for ((n, block) in blocks.withIndex()) {
                 // The first block folded under More: the row that opens it, then the rest only once it's open.
                 if (block.more && !blocks[n - 1].more) {
+                    if (!pinned) then?.let { ReadButton(it.label, Modifier) }
                     MoreRow(topic.page.title, more) { more = !more }
                 }
                 if (block.more && !more) continue
@@ -2063,12 +2074,9 @@ private fun LessonPage(
                     }
                 }
             }
+            if (!pinned && blocks.none { it.more }) then?.let { ReadButton(it.label, Modifier) }
         }
-        then?.let {
-            PrimaryButton(onClick = onRead, modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp).heightIn(min = 52.dp)) {
-                Text(it.label, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-            }
-        }
+        if (pinned) then?.let { ReadButton(it.label, Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) }
     }
 }
 
