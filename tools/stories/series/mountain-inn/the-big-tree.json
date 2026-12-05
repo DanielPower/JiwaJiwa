@@ -6,7 +6,7 @@
     [["原田さん|「コウタさん。今日、少し、一緒に歩きませんか。」", "\"Kota. Would you take a little walk with me today?\""]],
     [["原田さん|「旅館の後ろの山に、大きい木があります。フミと、よく行きました。」", "\"There's a big tree on the hill behind the inn. Fumi and I used to go there a lot.\""]],
     [["森田さんは、すぐに言った。", "Morita-san said right away:"], ["森田さん|「行ってください。仕事は、大丈夫です。」", "\"Go. The work can wait.\""]],
-    [["旅館の後ろに、細い道がある。", "Behind the inn there was a narrow path."], ["道の前に、小さい池。", "In front of the path was a small pond."]],
+    [["旅館の後ろに、細い道がある。", "Behind the inn there was a narrow path."], ["道の入口に、小さい池。", "At the start of the path was a small pond."]],
     [["池の前で、ハヤトが、村の男の子と遊んでいた。", "Hayato was playing with a boy from the village by the pond."], ["ハヤト|「原田さん、どこに行くの？」", "\"Harada-san, where are you going?\""], ["原田さん|「大きい木まで。」", "\"Up to the big tree.\""], ["ハヤト|「池の水、冷たいよ！」", "\"The pond's cold!\""]],
     [["池の水は、とても冷たそうだ。", "The pond water looked very cold."], ["その上を、鳥が飛んだ。", "A bird flew over it."]],
     [["細い道を、ゆっくり登った。", "We climbed the narrow path slowly."]],
@@ -35,7 +35,7 @@
     [["夕飯の時、原田さんは、また、お酒を二つ頼んだ。", "At dinner, Harada-san asked for two cups of sake again."]],
     [["その夜は、とても寒かった。", "That night was very cold."], ["僕は、廊下の窓を、全部閉めた。", "I shut all the corridor windows."]],
     [["山の部屋の窓も、ちゃんと閉まっている。", "The mountain room's window was properly shut, too."], ["でも、外は、とても寒そうだ。", "But it looked very cold outside."]],
-    [["あの大きい木も、今、暗い山の中にいる。", "The big tree was out there right now, on the dark mountain."]],
+    [["あの大きい木も、今、暗い山の中にある。", "The big tree was out there right now, on the dark mountain."]],
     [["明日、原田さんは、帰る。", "Tomorrow, Harada-san would go home."], ["でも、あの木は、ずっと、そこにある。", "But that tree would always be there."]]
   ]
 }
