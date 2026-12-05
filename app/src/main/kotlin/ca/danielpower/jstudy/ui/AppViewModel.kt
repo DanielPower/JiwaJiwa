@@ -1510,14 +1510,17 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 .filter { it in lookedUp && it !in started }.mapNotNull { words[it] },
         )
         val pace = repo.pace(at)
-        val next = state.chapter?.let(::nextStep)
-        // With no next chapter, something with nothing new to read.
-        val rest = if (next != null) null else nothingNew(repo.storyPath()).firstOrNull { it.story.id != story.id }?.let {
-            val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
-            NextStep(it.story.id, "Next: $name · nothing new")
+        // One path for all three, worked out after finishing, so the gate's count has this chapter's words.
+        val (next, rest, held) = repo.onePath {
+            val next = state.chapter?.let(::nextStep)
+            // With no next chapter, something with nothing new to read.
+            val rest = if (next != null) null else nothingNew(repo.storyPath()).firstOrNull { it.story.id != story.id }?.let {
+                val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
+                NextStep(it.story.id, "Next: $name · nothing new")
+            }
+            val held = state.chapter?.let { c -> repo.storyPath().firstOrNull { it.series.id == c.series.id } }?.chapters?.let(::gateHeld)
+            Triple(next, rest, held)
         }
-        // After finishing, so the count includes the words this chapter just started.
-        val held = state.chapter?.let { c -> repo.storyPath().firstOrNull { it.series.id == c.series.id } }?.chapters?.let(::gateHeld)
         viewModelScope.launch {
             delay(summaryAt - now())
             launchIo {
