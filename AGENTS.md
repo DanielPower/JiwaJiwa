@@ -203,7 +203,10 @@ version 9 deleted the old kana cards):
   one per set: the vowels, then the か, さ, た and な rows. Opening one runs
   its row's lesson and practice (with any checks due first), then its few
   lines in kana. Their words never become cards or count as new; the
-  stories bring them back. Home leads with the next unread warm-up, ahead
+  stories bring them back. Their word pane is cut down (#604): the word,
+  its romaji, the speaker, the one sense its line uses (a warm-up's own
+  `senses` pin, たかい "expensive") and "Full entry →"; no "also …", no
+  "New" or other status line, no other senses. Home leads with the next unread warm-up, ahead
   of kana practice, until all five are read; any can be left for another
   day. Everyone else never sees them, and the main path doesn't depend on
   them (the solver runs without them).

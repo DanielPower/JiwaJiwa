@@ -40,6 +40,7 @@ import ca.danielpower.jstudy.core.RenshuuTerm
 import ca.danielpower.jstudy.core.Reviewer
 import ca.danielpower.jstudy.core.StartSource
 import ca.danielpower.jstudy.core.StudyAhead
+import ca.danielpower.jstudy.core.StorySenses
 import ca.danielpower.jstudy.core.StudyClock
 import ca.danielpower.jstudy.core.StudySession
 import ca.danielpower.jstudy.core.StudySettings
@@ -270,6 +271,10 @@ data class StoryReading(
     val readings: ReadingsMet by lazy {
         ReadingsMet(metReadings, words.mapValues { (_, w) -> w.furigana?.map { Ruby(it.base, it.ruby) }.orEmpty() }.filterValues { it.isNotEmpty() })
     }
+
+    /** The senses the word pane lists for [entry] ([Word.paneSenses]); in a warm-up, only the one its line uses. */
+    fun paneSenses(entry: Word): List<Pair<Int?, Sense>> =
+        if (warmUp) listOfNotNull(entry.storySense).map { null to it } else entry.paneSenses()
 
     /** Whether word [id] is one you've started (or set aside), rather than new to you. */
     fun isKnown(id: Long?): Boolean {
@@ -1076,7 +1081,7 @@ class Repository private constructor(context: Context) {
             story = story,
             paragraphs = paragraphs,
             speakers = Speech.speakers(story.body).let { if (lead == null) it else listOf(lead.line.speaker) + it.drop(1) },
-            words = dictionary.words(ids),
+            words = dictionary.words(ids).let { if (warmUp) warmUpWords(story, paragraphs, it) else it },
             statuses = statuses,
             lesson = topic,
             notes = notes(story, paragraphs, kana),
@@ -1140,6 +1145,12 @@ class Repository private constructor(context: Context) {
     /** The bundled chapter [story] was saved from, if it's one. */
     private fun chapterOf(story: SavedStory): PathStory? =
         catalog.chapters.firstOrNull { it.second.story.id == story.pathId }?.second?.story
+
+    /** A warm-up's [words], each with the sense its lines use where the chapter pins one ([StorySenses.inWarmUp]). */
+    private fun warmUpWords(story: SavedStory, paragraphs: List<List<ReadingWord>>, words: Map<Long, Word>): Map<Long, Word> {
+        val pins = StorySenses.inWarmUp(chapterOf(story)?.senses.orEmpty(), paragraphs)
+        return words.mapValues { (id, word) -> pins[id]?.let { word.copy(storySenseIndex = it) } ?: word }
+    }
 
     /**
      * A chapter's notes, each shown from the end of the paragraph before it; two after one paragraph share its marker.

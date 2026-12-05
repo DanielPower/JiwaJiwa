@@ -141,7 +141,7 @@ class StoryCheck(private val tools: StoryTools) {
                     problem(pin.page, "senses: ${lexicon.describe(id)} has no sense ${pin.number} (it has ${lexicon.senseCount(id)}, counting from 1)")
             }
         }
-        for ((id, pins) in tools.sensePins.filter { it.words.size == 1 && it.number in 1..lexicon.senseCount(it.words.single()) }.groupBy { it.words.single() }) {
+        for ((id, pins) in tools.storyPins.filter { it.words.size == 1 && it.number in 1..lexicon.senseCount(it.words.single()) }.groupBy { it.words.single() }) {
             if (pins.map { it.number }.distinct().size > 1)
                 problem(null, "senses: ${lexicon.describe(id)} is pinned to different senses: " + pins.joinToString { "${it.number} in ${it.page}" })
         }

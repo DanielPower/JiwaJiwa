@@ -44,6 +44,24 @@ class StoryReadingTest {
         assertFalse(reading(mapOf(1L to started, 2L to started), teaches = topic).nothingNew)
     }
 
+    private val takai = Word(
+        1, "高い", "たかい", false, null, 5,
+        listOf(Sense(emptyList(), listOf("high", "tall"), null), Sense(emptyList(), listOf("expensive"), null)),
+        storySenseIndex = 1,
+    )
+
+    @Test
+    fun `a warm-up's pane lists only the sense its line uses, with no number`() {
+        assertEquals(listOf(null to takai.senses[1]), reading(emptyMap()).copy(warmUp = true).paneSenses(takai))
+        assertEquals(listOf(null to takai.senses[0]), reading(emptyMap()).copy(warmUp = true).paneSenses(takai.copy(storySenseIndex = null)))
+    }
+
+    @Test
+    fun `a story's pane still lists the other senses`() {
+        assertEquals(takai.paneSenses(), reading(emptyMap()).paneSenses(takai))
+        assertEquals(2, reading(emptyMap()).paneSenses(takai).size)
+    }
+
     @Test
     fun `known words count each started word once`() {
         assertEquals(2, reading(mapOf(1L to started, 2L to started)).knownWords)

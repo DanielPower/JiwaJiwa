@@ -551,6 +551,28 @@ class StoryPathTest {
         }
     }
 
+    @Test
+    fun `a warm-up's sense pin is its own, not the stories' sense for the word`() {
+        val db = StoryTools.dictionary(File(".."))
+        assumeTrue(db.exists(), "dictionary not built")
+        val root = Files.createTempDirectory("stories").toFile()
+        val series = File(root, "tools/stories/series").apply { mkdirs() }
+        File(root, "tools/stories/stories.json").writeText("""["warm", "trip"]""")
+        File(root, "tools/stories/grammar.json").writeText("[]")
+        fun story(id: String, extra: String, sense: Int) {
+            val dir = File(series, id).apply { mkdirs() }
+            File(dir, "story.json").writeText("""{"title": "T", "blurb": "B", $extra "chapters": ["a"]}""")
+            File(dir, "a.json").writeText("""{"title": "T", "plot": "P", "senses": {"うまい": $sense}, "paragraphs": [[["うまい。", "Delicious."]]]}""")
+        }
+        story("warm", """"prologue": true,""", 2)
+        story("trip", "", 3)
+        StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
+            val umai = tools.sensePins.first().words.single()
+            assertEquals(mapOf(umai to 2), tools.senses)
+            assertEquals(emptyList(), StoryCheck(tools).problems.map { it.toString() }.filter { "senses:" in it })
+        }
+    }
+
     /**
      * The check holds the stories to one lesson a chapter on each story's walk, a chapter with none between
      * two that bring one in, no lesson in a side story, and a chapter `topic` only for a topic no text uses.

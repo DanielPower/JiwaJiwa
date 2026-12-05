@@ -2796,7 +2796,7 @@ private fun WordCard(
             if (!grammarOnly && kana != title) {
                 Text(kana, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = middle)
             }
-            head.alsoWritten?.takeIf { !grammarOnly && head.dictionary == null }?.let {
+            head.alsoWritten?.takeIf { !grammarOnly && head.dictionary == null && !reading.warmUp }?.let {
                 Text("also $it", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = middle)
             }
             // A particle on its own isn't said as it is in a sentence (は is wa), so it has no button.
@@ -2820,7 +2820,8 @@ private fun WordCard(
         // Under the title, not at the foot of the meanings, so a long entry never cuts it off.
         // A name (さん, 成田) is never a word to learn, even with a dictionary entry: finishing doesn't start it.
         val name = word.kind == WordKind.NAME
-        if (entry != null && !(name && reading.statuses[entry.id] == null && !LocalShowLevels.current && head.dictionary == null)) {
+        // A warm-up has no status line: its reader can't read the kanji it would give, and "New" suggests something to learn.
+        if (entry != null && !reading.warmUp && !(name && reading.statuses[entry.id] == null && !LocalShowLevels.current && head.dictionary == null)) {
             val status = reading.statuses[entry.id]
             // A conjugated word's dictionary form leads the line: the mastery and meanings are its.
             val from = head.dictionary?.takeIf { !grammarOnly }?.let { base ->
@@ -2832,9 +2833,8 @@ private fun WordCard(
                 Text(
                     when {
                         // A story's words you haven't started join your reviews when you finish it; a grammar page has none.
-                        // A warm-up's words don't: the stories bring them back.
                         status == null && name -> AnnotatedString(level.removeSuffix("  ·  "))
-                        status == null -> AnnotatedString(level + "New" + if (reading.lesson == null && !reading.warmUp) ", joins your reviews when you finish" else "")
+                        status == null -> AnnotatedString(level + "New" + if (reading.lesson == null) ", joins your reviews when you finish" else "")
                         status.suspended -> AnnotatedString(level + "Suspended")
                         status.state == CardState.NEW -> AnnotatedString(level + "New")
                         // Named in its own color, so a word that isn't red says what it is instead.
@@ -2910,8 +2910,9 @@ private fun WordCard(
             } else {
                 // The chapter's sense first, unnumbered; the rest keep the word page's numbers.
                 // An empty numeral keeps the lead's text in line with the numbered senses under it.
-                entry.paneSenses().forEach { (i, sense) ->
-                    val numeral = i?.let(::numeral) ?: "".takeIf { entry.senses.size > 1 }
+                val shown = reading.paneSenses(entry)
+                shown.forEach { (i, sense) ->
+                    val numeral = i?.let(::numeral) ?: "".takeIf { shown.size > 1 }
                     MeaningLine(numeral, sense.glosses.joinToString("; "), compact = true)
                 }
             }
