@@ -567,8 +567,11 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   naming the last of them that shares a word), and its lock sheet splits the
   count the same way, naming only those chapters ("Chapters 1 and 3"). It
   adds "Read them and this chapter opens." only when reading them in order
-  would (each open by its turn, no other grammar missing), and lists first
-  the words they won't teach (#503).
+  would (each open by its turn, no other grammar missing), else "Read the
+  chapters before it and this chapter opens." when reading every unread one
+  before it would (#547), and lists first the words they won't teach (#503).
+  The row goes by the same check: "Opens after Ch. 3", "Opens after the
+  chapters before it", else the plain word count.
 - A story with one chapter opens straight to it; one with more has a page
   listing its chapters and the people met so far. Titles are English, with
   Japanese where it fits. Chapters and grammar pages are saved in the
