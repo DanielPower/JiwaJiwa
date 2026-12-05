@@ -47,7 +47,7 @@ The huge, hot ramen arrives and it's great.
 
 - 14 words; 3 new of 3 allowed.
 - New: 熱い (あつい, N5), ゆっくり (N5), ラーメン屋 (ラーメンや, not JLPT).
-- New kana: しょ ゆ り.
+- New kana: ゆ り.
 
 ### 5. The manager (`ramen-night/the-manager`)
 

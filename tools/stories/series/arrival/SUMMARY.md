@@ -106,6 +106,7 @@ Yuki shows Alex his room and its view.
 - 12 words; 1 new of 3 allowed.
 - Teaches の (`no`).
 - New: 部屋 (へや, N5).
+- New kana: で しょ.
 
 ### 12. Wrong room (`wrong-room/wrong-room`)
 
@@ -119,7 +120,7 @@ Both are starving; the konbini would do, but…
 
 - 8 words; 3 new of 3 allowed.
 - New: お腹 (おなか, N5), すく (N4), でも (N5).
-- New kana: で も.
+- New kana: も.
 
 ### 14. Ramen? (`arrival/ramen`)
 
