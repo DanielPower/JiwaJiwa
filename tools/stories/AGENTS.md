@@ -110,11 +110,15 @@ The check doesn't enforce it yet, so measure it when you add or move a topic:
 3. At most 10 new topics per 100 new words in any 10 chapters in a row,
    after the first 11 topics (through です / ます). New Housemate 10 to
    The Band 22 are a recorded exception: they keep their lessons, a topic
-   every third chapter.
-4. In new writing (Phase 2 and new branches), no new N4 topic, on the main
-   path or in a branch, until a reader has met 400 of the 522 N5 words
-   among Jiten's 3,000 most common; until then a new branch teaches no new
-   grammar at all. The N4 topics already taught stay where they are.
+   every third chapter. The Share House 2 to 25 miss it too (up to 17.4),
+   which is open on #513.
+4. The restart point is when a reader has met 400 of the 522 N5 words among
+   Jiten's 3,000 most common, counted on the main walk (Kenta's First Job
+   and Miho's Manga included, other branches not). Before it, the main path
+   teaches no new N4 (or harder) topic; new N5 topics are fine, such as the
+   N5 topics only branches teach today. Before it, a branch teaches no new
+   topic of any level. This holds for new writing (Phase 2 and new
+   branches); topics already taught stay where they are.
 
 A chapter between two topics is where the latest ones get used: a few lines
 with them, in words already met, cost nothing against the allowance.
