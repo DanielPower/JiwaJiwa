@@ -4,6 +4,7 @@ Run with: python3 -m unittest discover tools/dictionary
 """
 
 import json
+import lzma
 import sqlite3
 import tempfile
 import unittest
@@ -526,6 +527,15 @@ class BuiltDictionaryTest(unittest.TestCase):
         for kana, id in [("だめ", 1409110), ("どんな", 1009330), ("はは", 1514990), ("ちち", 1497610), ("かお", 1217730)]:
             with self.subTest(kana):
                 self.assertIn(id, [row[0] for row in self.word(kana, 5)])
+
+    def test_the_packed_parts_unpack_to_the_database(self):
+        # The APK carries only the xz parts (#468), every one but the last a whole part.
+        parts = [lzma.decompress(p.read_bytes()) for p in bd.packed_parts(BUILT.parent)]
+        self.assertEqual(b"".join(parts), BUILT.read_bytes())
+        self.assertEqual({len(p) for p in parts[:-1]}, {bd.PART})
+
+    def test_the_bundled_level_counts_match_the_database(self):
+        self.assertEqual(json.loads(bd.COUNTS.read_text(encoding="utf-8")), bd.level_counts(BUILT))
 
 
 if __name__ == "__main__":

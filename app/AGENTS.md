@@ -39,6 +39,14 @@ blocked there), so CI is the build check. Keep logic in `core` where you can.
   JMdict) is built by `tools/dictionary` and isn't committed. JLPT words
   have level 1–5 and a `study_order`; others have level 0 and no order.
   `levelLabel` shows them as "Other".
+- The APK carries the dictionary as four xz parts (`dictionary.db.N.xz`,
+  stored, about 18 MB), not the raw DB (#468). `Dictionary` unpacks them
+  side by side to app storage on a fresh install and when
+  `dictionary.version` changes. `AppViewModel` starts that on a thread of
+  its own at launch (`Repository.prepareDictionary`), so first-run setup,
+  which reads its level counts from `dictionary.counts`, never waits; only
+  finishing setup, or Home after a dictionary update, can wait on it, on
+  the loading screen.
 
 ## Design: Washi
 

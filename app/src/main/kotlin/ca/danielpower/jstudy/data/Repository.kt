@@ -5,6 +5,8 @@ import android.database.sqlite.SQLiteDatabase
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
 import ca.danielpower.jstudy.core.Answer
 import ca.danielpower.jstudy.core.BranchPoint
 import ca.danielpower.jstudy.core.Card
@@ -520,7 +522,20 @@ class Repository private constructor(context: Context) {
     private val appContext = context.applicationContext
     // Opened (and after an update, copied out of the app) when first asked for, so the reminder's
     // receivers, which only read progress, never spend their few seconds copying the dictionary.
-    val dictionary by lazy { Dictionary(appContext) }
+    // The app starts it early on a thread of its own ([prepareDictionary]); lazy's lock makes
+    // anything else that asks wait for that one copy to finish, never start a second.
+    val dictionary by lazy(LazyThreadSafetyMode.SYNCHRONIZED) { Dictionary(appContext) }
+    private val dictionaryStarted = AtomicBoolean()
+
+    /**
+     * Copy the dictionary out of the app, if it needs it, and open it, on a thread of its own: on a
+     * first run that's done while you go through setup, which never needs it ([levelCounts]), so
+     * only finishing setup can wait for it (#468). A failure is left for the next to ask to report.
+     */
+    fun prepareDictionary() {
+        if (dictionaryStarted.getAndSet(true)) return
+        thread(name = "dictionary") { runCatching { dictionary } }
+    }
     private val store = ProgressStore(context)
     private val wordGraph = WordGraph(store)
 
@@ -1585,10 +1600,14 @@ class Repository private constructor(context: Context) {
         return true
     }
 
-    fun levelCounts(): Map<Int, Int> = dictionary.levelCounts()
+    /** Setup's words at each level: from the counts the dictionary's build bundles, so setup doesn't wait for its copy. */
+    fun levelCounts(): Map<Int, Int> = Dictionary.bundledCounts(appContext.assets) ?: dictionary.levelCounts()
 
     /** Finish the first run: the level you read at, filled in, and the reminder. */
     fun finishSetup(readLevel: Int, kana: KanaKnown, vertical: Boolean, reminderMinute: Int?, now: Long) {
+        // Wait for the dictionary's copy (#468) before storing anything: closed during that wait, setup
+        // runs again in full, rather than with the level saved and its words never filled in.
+        dictionary
         if (reminderMinute != null) saveReminder(Reminder(enabled = true, minuteOfDay = reminderMinute))
         setKanaKnown(kana)
         setReaderStyle(readerStyle().copy(vertical = vertical && kana == KanaKnown.BOTH))

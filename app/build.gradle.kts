@@ -81,6 +81,17 @@ android {
         buildConfig = true
     }
 
+    androidResources {
+        // The dictionary ships as xz parts (#468), stored as they are, since deflate gains nothing on
+        // them, and without the raw database beside them, which tools/dictionary also writes for the
+        // story tools and tests. aapt's default patterns are listed too, as setting any replaces them.
+        noCompress += "xz"
+        ignoreAssetsPatterns += listOf(
+            "!.svn", "!.git", "!.ds_store", "!*.scc", ".*", "<dir>_*", "!CVS", "!thumbs.db", "!picasa.ini", "!*~",
+            "!dictionary.db",
+        )
+    }
+
     packaging {
         resources {
             // Both Kuromoji jars carry the same license and contributor notes.
@@ -88,6 +99,19 @@ android {
         }
     }
 
+}
+
+// A dictionary built before #468 has no xz parts, and stale ones would ship an old
+// dictionary under the new one's identity: either way, build it again first.
+val dictionaryDir = file("src/main/assets/databases")
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach {
+    val raw = File(dictionaryDir, "dictionary.db")
+    val packed = File(dictionaryDir, "dictionary.db.0.xz")
+    doFirst {
+        check(!raw.exists() || (packed.exists() && packed.lastModified() >= raw.lastModified())) {
+            "The dictionary's xz parts are missing or older than dictionary.db: run python3 tools/dictionary/build_dictionary.py"
+        }
+    }
 }
 
 // The baseline profile (src/main/generated/baselineProfiles/baseline-prof.txt)
@@ -187,6 +211,8 @@ dependencies {
     baselineProfile(project(":baselineprofile"))
     // Plays the stories' recordings (Ogg Opus, which MediaPlayer can't before Android 10).
     implementation("androidx.media3:media3-exoplayer:1.6.1")
+    // Unpacks the bundled dictionary (#468); R8 keeps only the decoder. 0BSD.
+    implementation("org.tukaani:xz:1.10")
 
     // Unit tests run on the JVM; Robolectric stands in for Android (SQLite, Context).
     testImplementation("junit:junit:4.13.2")

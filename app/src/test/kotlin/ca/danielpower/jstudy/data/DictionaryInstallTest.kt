@@ -10,8 +10,14 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.tukaani.xz.LZMA2Options
+import org.tukaani.xz.XZOutputStream
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.IOException
+import kotlin.random.Random
 
 /** The dictionary is copied out of the APK once per dictionary, not once per app update (#317). */
 @RunWith(RobolectricTestRunner::class)
@@ -94,5 +100,60 @@ class DictionaryInstallTest {
         assertNotEquals(key(2L, "abc"), key(3L, "def"))
         // What the catch-up recorded before #317 never matches, so it runs once after upgrading.
         assertNotEquals("5:1700000000000", key(1_700_000_000_000, "abc"))
+    }
+
+    /** A stand-in for the database: some text that compresses well, and some random bytes that don't. */
+    private val built: ByteArray = Random(468).let { random ->
+        ByteArray(3 * PART + PART / 2) { i -> if (i % 4096 < 3000) TEXT[i % TEXT.length].code.toByte() else random.nextInt().toByte() }
+    }
+
+    /** [built] as tools/dictionary packs it: xz parts of [PART] bytes, the last shorter. */
+    private val packed: List<ByteArray> = (0 until built.size step PART).map { from ->
+        ByteArrayOutputStream().also { out ->
+            XZOutputStream(out, LZMA2Options(6).apply { dictSize = PART }).use { it.write(built, from, minOf(PART, built.size - from)) }
+        }.toByteArray()
+    }
+
+    private fun parts(cut: Int? = null) = packed.mapIndexed { i, bytes ->
+        { ByteArrayInputStream(bytes, 0, if (i == cut) bytes.size / 2 else bytes.size) }
+    }
+
+    @Test
+    fun `the installed dictionary is byte for byte the one built`() {
+        assertEquals(4, packed.size)
+        Dictionary.unpack(parts(), target, PART)
+        assertTrue(built.contentEquals(target.readBytes()))
+        assertFalse(File(target.path + ".tmp").exists())
+    }
+
+    @Test
+    fun `a copy cut short leaves no database, and the next copy starts clean`() {
+        // The process dying mid-copy, as a part that ends early does: only the .tmp is left.
+        val cut = runCatching { Dictionary.unpack(parts(cut = 2), target, PART) }
+        assertTrue(cut.exceptionOrNull() is IOException)
+        assertFalse(target.exists())
+        assertTrue(File(target.path + ".tmp").exists())
+        // An old dictionary is replaced, and the leftover started again.
+        target.writeText("old")
+        Dictionary.unpack(parts(), target, PART)
+        assertTrue(built.contentEquals(target.readBytes()))
+        assertFalse(File(target.path + ".tmp").exists())
+    }
+
+    @Test
+    fun `a part that unpacks short is refused`() {
+        val short = listOf(packed[0], packed[3]).map { bytes -> { ByteArrayInputStream(bytes) } }
+        assertTrue(runCatching { Dictionary.unpack(short.reversed(), target, PART) }.exceptionOrNull() is IllegalStateException)
+        assertFalse(target.exists())
+    }
+
+    @Test
+    fun `setup's level counts read as the build writes them`() {
+        assertEquals(mapOf(1 to 3052, 5 to 813), Dictionary.parseCounts("{\"1\": 3052, \"5\": 813}\n"))
+    }
+
+    private companion object {
+        const val PART = 1 shl 20
+        const val TEXT = "word|reading;"
     }
 }
