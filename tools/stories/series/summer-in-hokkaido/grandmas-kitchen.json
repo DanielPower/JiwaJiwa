@@ -2,6 +2,7 @@
   "title": "Grandma's kitchen",
   "plot": "A rainy day: Yuki helps Grandma cook, Grandma has bought meat for Kenta ahead of time, and an old photo notebook shows a young Grandma and a crying little Sora.",
   "topic": "te-oku",
+  "senses": {"焼く": 2},
   "paragraphs": [
     [["今日は、雨だ。", "It's raining today."], ["外は、雨の音だけ。", "Outside, there's only the sound of rain."]],
     [["雨の日は、父の仕事も、休みだ。", "On rainy days, Dad's off work too."], ["父は、部屋で寝ている。", "He's asleep in his room."]],

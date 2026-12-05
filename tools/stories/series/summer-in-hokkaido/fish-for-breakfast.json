@@ -1,6 +1,7 @@
 {
   "title": "Fish for breakfast",
   "plot": "Dad heads out to sea before dawn; breakfast is fish again, Kenta asks for ramen and gets Grandma's vegetables and Hokkaido milk instead, and Hana tells everyone Sora used to hate fish.",
+  "senses": {"起こす": 2},
   "paragraphs": [
     [["朝。", "Morning."], ["外は、まだ夜みたいだ。", "Outside, it still looks like night."]],
     [["父が、僕を起こした。", "Dad woke me up."]],

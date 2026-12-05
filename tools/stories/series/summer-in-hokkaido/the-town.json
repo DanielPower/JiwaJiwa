@@ -1,6 +1,7 @@
 {
   "title": "The town",
   "plot": "On Friday Dad drives everyone into town for souvenirs; the woman at the shop remembers a quiet Sora, everyone says Hana looks just like him, and Yuki picks something for Miho.",
+  "senses": {"寄る": 3},
   "paragraphs": [
     [["金曜日。", "Friday."], ["北海道の休みも、もう最後だ。", "Our week in Hokkaido is nearly over."]],
     [["お父さん|「今日は、町に行こう！みんなの、お土産！」", "\"Let's go into town today! Souvenirs for everyone!\""]],
