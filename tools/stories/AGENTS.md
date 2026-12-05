@@ -95,6 +95,34 @@ least 3), it may teach one grammar topic (and should usually teach none,
 see the grammar pace in the root AGENTS.md), and every word should appear in
 at least two chapters. Side stories have nothing new at all.
 
+### Grammar pace
+
+The target for the main path (#513, approved 2026-12-04). Miho's Manga and
+Kenta's First Job count as main path, since the stories after them need them.
+The check doesn't enforce it yet, so measure it when you add or move a topic:
+
+1. At least one chapter with no new topic between two that teach one.
+   Arrival 1 to 3 are the exception, as the starter.
+2. A topic's points are used in at least 6 sentences from its chapter up to
+   the next topic, and in at least 8 across the 5 chapters after it. In a
+   topic with several points, each comes back at least twice in those 5
+   chapters, or moves to its lesson's `more`.
+3. At most 10 new topics per 100 new words in any 10 chapters in a row,
+   after the first 11 topics (through です / ます). New Housemate 10 to
+   The Band 22 are a recorded exception: they keep their lessons, a topic
+   every third chapter. The Share House 2 to 25 miss it too (up to 17.4),
+   which is open on #513.
+4. The restart point is when a reader has met 400 of the 522 N5 words among
+   Jiten's 3,000 most common, counted on the main walk (Kenta's First Job
+   and Miho's Manga included, other branches not). Before it, the main path
+   teaches no new N4 (or harder) topic; new N5 topics are fine, such as the
+   N5 topics only branches teach today. Before it, a branch teaches no new
+   topic of any level. This holds for new writing (Phase 2 and new
+   branches); topics already taught stay where they are.
+
+A chapter between two topics is where the latest ones get used: a few lines
+with them, in words already met, cost nothing against the allowance.
+
 Every particle, ending and changed verb or adjective in a chapter (and on a
 grammar page) must belong to a grammar point in `core/Grammar.kt`, or the
 check fails with "no grammar point explains …". If the point exists, its
