@@ -7,7 +7,7 @@ Write the stories in this order, each in its own folder under `series/`, and lis
 ## Pace
 
 - One grammar topic per chapter at most, and at least two chapters with no new grammar after each. Use each new topic again in the chapters after it.
-- The pacing target from #513 (2026-12-04) holds for everything written from now on, and for rewrites: see "Grammar pace" in `AGENTS.md`. In short, 6 uses of a topic before the next and 8 in the 5 chapters after it, at most 10 topics per 100 new words, and, until 400 of the 522 most common N5 words are met on the main walk, no new N4 topic on the main path and no new topic at all in a branch (the topics already taught stay). Rule 1's one lesson-free chapter is the floor; Phase 2 keeps two.
+- The pacing target from #513 (2026-12-04) holds for everything written from now on, and for rewrites: see "Grammar pace" in `AGENTS.md`. In short, a lesson-free chapter between lessons, reuse of each topic where it reads naturally (guidance, with no count), at most 10 topics per 100 new words, and, until 400 of the 522 most common N5 words are met on the main walk, no new N4 topic on the main path and no new topic at all in a branch (the topics already taught stay). Rule 1's one lesson-free chapter is the floor; Phase 2 keeps two.
 - Chapters grow from where The Share House ends (about 30 words) to 150 to 300 words. Grow them a step at a time: a chapter under half the median of the five before it fails the check.
 - New words come from `COVERAGE.md`, most common first, preferring words friends say. Bring back recent words often, so every word appears in at least two chapters.
 - About one side story (`side: true`, nothing new at all) per ten chapters, following the chapter it continues.
