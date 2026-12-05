@@ -86,6 +86,7 @@ class StoryPathLocksTest {
         assertEquals(listOf("shika"), two.gap.gated)
 
         val lock = repo.lockInfo("beta/two")!!
+        // It uses まで too, but まで alone wouldn't lock it (it could be its lesson), so only the gate is named.
         assertEquals(listOf("shika"), lock.grammar.map { it.topic.id })
         assertTrue(lock.grammar.single().gated)
         assertNull(lock.grammar.single().open)
