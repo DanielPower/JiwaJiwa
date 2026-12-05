@@ -1140,8 +1140,8 @@ internal fun lockGrammar(entry: ChapterEntry, topics: List<LockTopic>, commonOf:
                 else -> "$start Keep reading your path and it will open."
             } + when (open) {
                 0 -> ""
-                1 -> " This chapter brings in one of them:"
-                else -> " These chapters bring in some of them:"
+                1 -> " One chapter you can read now brings in one of them:"
+                else -> " Chapters you can read now bring in some of them:"
             },
         )
         return@buildList
@@ -1169,12 +1169,12 @@ internal const val NAMED_TOPICS = 3
 /**
  * A lock sheet's topic rows ([lockRow]), not gated, split into the ones it shows and the ones it folds.
  * Up to [NAMED_TOPICS] it shows them all, as #534 wrote it. Past that it shows only rows you can act on
- * now, a chapter open that brings the topic in, the first [NAMED_TOPICS] of them, and folds the rest.
+ * now, a chapter open that brings the topic in, the first [NAMED_TOPICS] of them on the path, and folds the rest.
  */
 internal fun lockTopicRows(topics: List<LockTopic>): Pair<List<LockTopic>, List<LockTopic>> {
     val rows = topics.filter { !it.gated }
     if (rows.size <= NAMED_TOPICS) return rows to emptyList()
-    val shown = rows.filter { it.open != null }.take(NAMED_TOPICS)
+    val shown = rows.filter { it.open != null }.sortedBy { it.openAt }.take(NAMED_TOPICS)
     return shown to rows.filter { it !in shown }
 }
 

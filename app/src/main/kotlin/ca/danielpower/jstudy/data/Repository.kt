@@ -463,9 +463,10 @@ data class LockInfo(
 /**
  * A topic that locks a chapter, on its lock sheet: [gated] until enough common words are started, else
  * the nearest open chapter that brings it in on its own ([open]), else the story that brings it in later
- * ([later], null when none does).
+ * ([later], null when none does). [openAt] is that open chapter's place on the path, so a long list's rows
+ * can go in reading order.
  */
-data class LockTopic(val topic: GrammarTopic, val gated: Boolean, val open: ChapterEntry?, val later: String?)
+data class LockTopic(val topic: GrammarTopic, val gated: Boolean, val open: ChapterEntry?, val later: String?, val openAt: Int = 0)
 
 /**
  * The unread chapters numbered [chapters], before a locked one in its story, that share new words with it:
@@ -1514,7 +1515,7 @@ class Repository private constructor(context: Context) {
             val gated = topic.id in entry.gap.gated
             val open = bringing?.takeUnless { gated }?.let { (_, c) -> chapters.firstOrNull { it.chapter.story.id == c.story.id } }
             val later = introducing(topic.id, chapters).firstOrNull { it !== entry }?.series?.title
-            LockTopic(topic, gated, open, later)
+            LockTopic(topic, gated, open, later, open?.let(chapters::indexOf) ?: 0)
         }
         val sources = chapters
             .filter { it.ready && !it.read && it !== entry }
