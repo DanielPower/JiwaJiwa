@@ -1867,7 +1867,7 @@ private fun LessonPage(
 
     // The words at place [p] (a paragraph, or one of the reading's extras), as they'd show in a story.
     @Composable
-    fun Words(p: Int, words: List<ReadingWord>, textSize: Float, plain: Boolean = false, cue: Boolean = false) {
+    fun Words(p: Int, words: List<ReadingWord>, textSize: Float, plain: Boolean = false, cue: Boolean = false, ruby: TextUnit = rubySize, afters: List<Float> = emptyList()) {
         words.forEachIndexed { i, word ->
             Box(Modifier.flowText(word.surface)) {
                 StoryWord(
@@ -1881,10 +1881,11 @@ private fun LessonPage(
                     onTap = { if (word.tappable()) onTap(p to i) else onBlank() },
                     onHold = { onHold(p to i) },
                     size = textSize.sp,
-                    rubySize = rubySize,
+                    rubySize = ruby,
                     family = family,
                     plain = plain,
                     cue = cue && word.tappable(),
+                    after = afters.getOrElse(i) { 0f },
                 )
             }
         }
@@ -1956,19 +1957,20 @@ private fun LessonPage(
                             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                    is LessonBlock.Forms -> FormsTable(block) { cell, textSize ->
+                    is LessonBlock.Forms -> FormsTable(block, reading, family, rubySize) {
+                        val cell = it.cell
                         val run = reading.extra.getOrNull(cell.run)
                         val p = reading.paragraphs.size + cell.run
                         // A table shows forms, not words to learn, so it's in plain ink: red would mark some cells and not others.
                         when {
-                            run.isNullOrEmpty() -> WrittenJapanese(cell.text, reading.unreadKana, textSize.sp, family, rubySize = rubySize)
+                            run.isNullOrEmpty() -> WrittenJapanese(cell.text, reading.unreadKana, it.size.sp, family, rubySize = it.rubySize)
                             joinsReading(run) -> JoinedWords(
-                                run, reading, textSize.sp, rubySize, family,
+                                run, reading, it.size.sp, it.rubySize, family,
                                 marked = { i -> selected == (p to i) || (p to i) in lit },
                                 onTap = { i -> onTap(p to i) },
                                 onHold = { i -> onHold(p to i) },
                             )
-                            else -> KinsokuFlow { Words(p, run, textSize, plain = true) }
+                            else -> KinsokuFlow { Words(p, run, it.size, plain = true, ruby = it.rubySize, afters = it.afters) }
                         }
                     }
                 }
@@ -2067,54 +2069,7 @@ private fun MoreRow(pattern: String, open: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** A grammar page's forms: headings, then a row each of the form you know, the new form, and its English. */
-@Composable
-private fun FormsTable(forms: LessonBlock.Forms, cell: @Composable (LessonPiece.Japanese, Float) -> Unit) {
-    val heading = MaterialTheme.typography.labelSmall
-    val fontScale = LocalDensity.current.fontScale
-    BoxWithConstraints(
-        Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-    ) {
-        // Each cell must fit on one line with a gap after it: a table of four sets (こっち, そっち…)
-        // shrinks its text on a narrow phone or with large fonts rather than breaking or running words together.
-        // The English grows with the font size, so its column does too.
-        val english = ENGLISH_WEIGHT * maxOf(1f, fontScale)
-        val cellWidth = maxWidth.value / (forms.head.size + english) - CELL_GAP
-        val longest = forms.rows.maxOfOrNull { r -> r.cells.maxOfOrNull { it.text.length } ?: 1 } ?: 1
-        val size = minOf(FORMS_SIZE, cellWidth / (longest * 1.1f * fontScale))
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row {
-                for (h in forms.head) {
-                    Text(h.uppercase(), style = heading, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                }
-                Spacer(Modifier.weight(english))
-            }
-            for (row in forms.rows) {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    for (c in row.cells) Box(Modifier.weight(1f).padding(end = CELL_GAP.dp)) { cell(c, size) }
-                    Text(
-                        row.english,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(english).padding(bottom = 4.dp),
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** The share of a forms table's width its English takes, against 1 for each column of Japanese. */
-private const val ENGLISH_WEIGHT = 0.8f
-
-/** The space after each cell of a forms table, in dp, so neighbouring words never touch. */
-private const val CELL_GAP = 8f
-
-/** Japanese in a grammar page's forms table, and in its lines from your stories, in sp. */
-private const val FORMS_SIZE = 20f
+/** Japanese in a grammar page's lines from your stories, in sp. */
 private const val STORY_LINE_SIZE = 20f
 
 /**
@@ -2406,7 +2361,7 @@ private fun StoryWord(
  * number and its counter read a piece at a time (三 and 曲): then one reading
  * spans them ([JoinedWords]), since さん is wider than 三 and would push 曲 away.
  */
-private fun joinsReading(words: List<ReadingWord>) = words.size > 1 &&
+internal fun joinsReading(words: List<ReadingWord>) = words.size > 1 &&
     words.all { w -> w.kind == WordKind.WORD && w.surface.all(Kanjis::isKanji) && w.ruby.isNotEmpty() && w.ruby.all { it.ruby != null } }
 
 /**
