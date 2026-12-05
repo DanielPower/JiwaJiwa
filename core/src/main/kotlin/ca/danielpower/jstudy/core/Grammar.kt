@@ -321,6 +321,8 @@ internal object Grammar {
             "tte", listOf(particle("だって")), before = { it.pos == "名詞" },
             after = { it == null || it.pos == "記号" || it.pos2 == "終助詞" },
         )
+        // 何て言う is なんて言う, a casual 何と言う: the て quotes, as って does.
+        variant("tte", listOf(particle("て")), before = { it.surface == "何" })
         point(
             "jan", "～じゃん", 3, "…, right?, see?",
             "Casual: points out something the listener should see or agree with (いいじゃん, that's great, isn't it). It comes from じゃないか.",

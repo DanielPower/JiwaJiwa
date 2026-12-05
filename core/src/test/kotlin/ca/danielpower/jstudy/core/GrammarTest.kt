@@ -126,9 +126,11 @@ class GrammarTest {
     }
 
     @Test
-    fun `after a noun, 後で is ato-de and だって is tte`() {
+    fun `after a noun, 後で is ato-de, and だって and 何て are tte`() {
         assertEquals(listOf("no", "ato-de", "wo", "ta"), points("仕事の後で、ラーメンを食べた。"))
         assertEquals(listOf("ga", "tte"), points("ユキが好きだって。"))
+        // 何て言う is the casual なんて言う: the て quotes.
+        assertEquals(listOf("ni", "tte", "ba"), points("母に、何て言えばいい？"))
         // 後で is one tap, read あとで.
         assertEquals(listOf("あとで"), reader.words("仕事の後で").filter { it.surface == "後で" }.map { it.reading })
     }
