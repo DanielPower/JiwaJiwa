@@ -43,12 +43,14 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.Kanji
 import ca.danielpower.jstudy.data.Entry
@@ -156,17 +158,22 @@ private fun gradeLabel(grade: Int?): String? = when (grade) {
 private fun ReadingLine(label: String, readings: List<String>, met: Set<String>) {
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     val red = MaterialTheme.colorScheme.primary
+    // "On" and "Kun" in one column, wide enough for "Kun" and a gap at large text.
+    val labelWidth = with(LocalDensity.current) { maxOf(44.dp, 14.sp.toDp() * 2.2f + 8.dp) }
+    // At large text each reading stays whole, so lines break only between them.
+    val large = largeText()
+    fun held(part: String) = if (large) wholeWords(part) else part
     Row {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = dim, modifier = Modifier.width(44.dp).padding(top = 3.dp))
+        Text(label, style = MaterialTheme.typography.labelLarge, color = dim, modifier = Modifier.width(labelWidth).padding(top = 3.dp))
         Text(
             buildAnnotatedString {
                 readings.forEachIndexed { i, reading ->
                     if (i > 0) append("、")
                     val used = reading in met
                     withStyle(SpanStyle(color = if (used) red else Color.Unspecified, fontWeight = if (used) FontWeight.Bold else null)) {
-                        append(reading.substringBefore('.'))
+                        append(held(reading.substringBefore('.')))
                     }
-                    if ('.' in reading) withStyle(SpanStyle(color = if (used) red.copy(alpha = 0.6f) else dim)) { append(reading.substringAfter('.')) }
+                    if ('.' in reading) withStyle(SpanStyle(color = if (used) red.copy(alpha = 0.6f) else dim)) { append((if (large) "\u2060" else "") + held(reading.substringAfter('.'))) }
                 }
             },
             fontFamily = Gothic,
@@ -186,7 +193,7 @@ private fun KanjiWordItem(entry: Entry, kanji: String, mine: KanjiWordRow?, onCl
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.Bottom) {
+            val word: @Composable () -> Unit = {
                 Text(
                     buildAnnotatedString {
                         for (c in entry.display) {
@@ -196,12 +203,20 @@ private fun KanjiWordItem(entry: Entry, kanji: String, mine: KanjiWordRow?, onCl
                     fontFamily = Gothic,
                     style = MaterialTheme.typography.titleLarge,
                 )
-                if (entry.secondary != null) {
-                    Spacer(Modifier.width(8.dp))
-                    Text(entry.secondary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
             }
-            Text(entry.gloss, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val reading: @Composable () -> Unit = {
+                if (entry.secondary != null) Text(entry.secondary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            // Beside a long word at large text, the reading is squeezed to a couple of characters a line.
+            if (largeText()) Column {
+                word()
+                reading()
+            } else Row(verticalAlignment = Alignment.Bottom) {
+                word()
+                if (entry.secondary != null) Spacer(Modifier.width(8.dp))
+                reading()
+            }
+            Text(entry.gloss, style = MaterialTheme.typography.bodyMedium, maxLines = if (tightRows()) 2 else 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(12.dp))
         Column(horizontalAlignment = Alignment.End) {
@@ -298,15 +313,16 @@ fun KanjiLinks(kanji: List<Kanji>, onOpen: (String) -> Unit) {
                 Modifier.fillMaxWidth().clickable { onOpen(k.literal) }.padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(44.dp).border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape), contentAlignment = Alignment.Center) {
-                    Text(k.literal, fontFamily = Gothic, fontSize = 26.sp, lineHeight = 30.sp)
+                val box = with(LocalDensity.current) { maxOf(44.dp, 26.sp.toDp() * 1.6f) }
+                Box(Modifier.size(box).border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape), contentAlignment = Alignment.Center) {
+                    Text(k.literal, fontFamily = Gothic, fontSize = 26.sp, lineHeight = if (largeText()) 1.2.em else 30.sp)
                 }
                 Spacer(Modifier.width(12.dp))
                 Text(
                     k.meanings.take(3).joinToString(", "),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
+                    maxLines = if (tightRows()) Int.MAX_VALUE else 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )

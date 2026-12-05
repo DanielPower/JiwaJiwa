@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -67,6 +71,7 @@ import java.time.format.FormatStyle
 
 // ------------------------------------------------------------------ word list
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DictionaryScreen(state: Screen.Dictionary, vm: AppViewModel, listState: LazyListState) {
     val keyboard = LocalSoftwareKeyboardController.current
@@ -83,7 +88,7 @@ fun DictionaryScreen(state: Screen.Dictionary, vm: AppViewModel, listState: Lazy
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 4.dp),
         )
-        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             WashiChip(selected = state.grammar == null && state.kana == null, onClick = { vm.showGrammar(false) }, label = "Words")
             WashiChip(selected = state.grammar != null, onClick = { vm.showGrammar(true) }, label = "Grammar")
             WashiChip(selected = state.kana != null, onClick = { vm.showKana(true) }, label = "Kana")
@@ -114,8 +119,9 @@ fun DictionaryScreen(state: Screen.Dictionary, vm: AppViewModel, listState: Lazy
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
             )
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            // The chips wrap rather than run off the edge at large text.
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 // 0 is "Other": words off the JLPT lists, shown once searched for or started.
@@ -127,8 +133,8 @@ fun DictionaryScreen(state: Screen.Dictionary, vm: AppViewModel, listState: Lazy
                     )
                 }
             }
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 for (filter in StatusFilter.entries) {
@@ -150,13 +156,13 @@ fun DictionaryScreen(state: Screen.Dictionary, vm: AppViewModel, listState: Lazy
                     Text("Kanji", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     for (k in kanji) {
                         Box(
-                            Modifier.size(40.dp).border(1.dp, MaterialTheme.colorScheme.outline, WashiShape).clickable {
+                            Modifier.defaultMinSize(40.dp, 40.dp).border(1.dp, MaterialTheme.colorScheme.outline, WashiShape).clickable {
                                 keyboard?.hide()
                                 vm.openKanji(k)
                             },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(k, fontFamily = Gothic, fontSize = 22.sp, lineHeight = 26.sp)
+                            Text(k, fontFamily = Gothic, fontSize = 22.sp, lineHeight = if (largeText()) 1.4.em else 26.sp)
                         }
                     }
                 }
@@ -204,27 +210,41 @@ private fun ColumnScope.GrammarList(rows: List<GrammarRow>, vm: AppViewModel) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(
-                    row.topic.title,
-                    fontFamily = Gothic,
-                    fontWeight = if (row.seen) FontWeight.Bold else FontWeight.Normal,
-                    fontSize = 18.sp,
-                    color = if (row.seen) LocalContentColor.current else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
-                )
+                val large = largeText()
+                val pattern: @Composable (Modifier) -> Unit = { modifier ->
+                    Text(
+                        wholeWords(row.topic.title),
+                        fontFamily = Gothic,
+                        fontWeight = if (row.seen) FontWeight.Bold else FontWeight.Normal,
+                        fontSize = 18.sp,
+                        color = if (row.seen) LocalContentColor.current else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = modifier,
+                    )
+                }
                 val where = row.taughtIn?.let { c -> if (c.series.single) c.series.title else "${c.series.title} ${c.chapter.number}" }
-                Text(
-                    listOfNotNull(where.takeIf { row.seen }, inSentence(row.topic.titleEn)).joinToString(" · "),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.End,
-                )
+                val about: @Composable () -> Unit = {
+                    Text(
+                        listOfNotNull(where.takeIf { row.seen }, inSentence(row.topic.titleEn)).joinToString(" · "),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = if (large) TextAlign.Start else TextAlign.End,
+                    )
+                }
+                // Beside each other, a long English squeezes the pattern to a character a line at large text.
+                if (large) Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    pattern(Modifier)
+                    about()
+                } else {
+                    pattern(Modifier.weight(1f))
+                    about()
+                }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(horizontal = 24.dp))
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DictionaryRowItem(row: DictionaryRow, onClick: () -> Unit) {
     val e = row.entry
@@ -233,18 +253,26 @@ private fun DictionaryRowItem(row: DictionaryRow, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(e.display, style = MaterialTheme.typography.titleLarge)
+            val reading: @Composable (Modifier) -> Unit = { modifier ->
                 if (e.secondary != null) {
-                    Spacer(Modifier.width(8.dp))
                     Text(
                         e.secondary,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
+                        maxLines = if (tightRows()) Int.MAX_VALUE else 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = modifier,
                     )
                 }
+            }
+            // Where space is short, a reading that doesn't fit beside its word goes under it.
+            if (tightRows()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(e.display, style = MaterialTheme.typography.titleLarge, modifier = Modifier.align(Alignment.Bottom))
+                reading(Modifier.align(Alignment.Bottom))
+            } else Row(verticalAlignment = Alignment.Bottom) {
+                Text(e.display, style = MaterialTheme.typography.titleLarge)
+                if (e.secondary != null) Spacer(Modifier.width(8.dp))
+                reading(Modifier)
             }
             val (lead, also) = row.glosses
             val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -254,7 +282,7 @@ private fun DictionaryRowItem(row: DictionaryRow, onClick: () -> Unit) {
                     if (also != null) withStyle(SpanStyle(color = muted)) { append(" · also $also") }
                 },
                 style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
+                maxLines = if (tightRows()) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -293,9 +321,11 @@ fun WordScreen(state: Screen.WordPage, vm: AppViewModel) {
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                    Box(Modifier.weight(1f, fill = false)) { WordFace(word, showFurigana = true) }
-                    SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp)) { vm.sayWord(word.kana) }
-                    Spacer(Modifier.weight(1f))
+                    // The word and its speaker take all the room the level leaves: a long reading needs it.
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
+                        Box(Modifier.weight(1f, fill = false)) { WordFace(word, showFurigana = true) }
+                        SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp)) { vm.sayWord(word.kana) }
+                    }
                     LevelSeal(levelLabel(word.jlpt), Modifier.padding(start = 12.dp, bottom = 12.dp))
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.onSurface)
@@ -335,10 +365,11 @@ fun WordScreen(state: Screen.WordPage, vm: AppViewModel) {
 
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SectionLabel("Progress")
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                val large = largeText()
+                val circle: @Composable () -> Unit = {
                     if (started && !detail.suspended) {
                         Box(
-                            Modifier.size(64.dp).border(2.dp, masteryColor(detail.mastery), CircleShape),
+                            Modifier.size(64.dp * LocalDensity.current.fontScale.coerceIn(1f, 2f)).border(2.dp, masteryColor(detail.mastery), CircleShape),
                             contentAlignment = Alignment.Center,
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -347,7 +378,9 @@ fun WordScreen(state: Screen.WordPage, vm: AppViewModel) {
                             }
                         }
                     }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                }
+                val lines: @Composable (Modifier) -> Unit = { modifier ->
+                    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         when {
                             detail.suspended -> Text("Suspended", style = MaterialTheme.typography.bodyLarge)
                             recognition == null || recognition.state == CardState.NEW ->
@@ -358,6 +391,14 @@ fun WordScreen(state: Screen.WordPage, vm: AppViewModel) {
                             }
                         }
                     }
+                }
+                // Large text needs the circle's width for the lines, so they go under it.
+                if (large) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    circle()
+                    lines(Modifier.fillMaxWidth())
+                } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    circle()
+                    lines(Modifier.weight(1f))
                 }
                 if (detail.history.isNotEmpty()) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -482,7 +523,9 @@ private fun StoryUseRow(use: StoryUse, onOpen: () -> Unit, onPlay: () -> Unit) {
 @Composable
 private fun AnswerMark(correct: Boolean, size: Dp = 26.dp) {
     val color = if (correct) MaterialTheme.washi.pine else MaterialTheme.colorScheme.error
-    Box(Modifier.size(size).border(2.dp, color, CircleShape), contentAlignment = Alignment.Center) {
+    // The circle grows with the text in it.
+    val circle = size * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
+    Box(Modifier.size(circle).border(2.dp, color, CircleShape), contentAlignment = Alignment.Center) {
         Text(
             if (correct) "○" else "×",
             fontFamily = Gothic,
@@ -494,6 +537,7 @@ private fun AnswerMark(correct: Boolean, size: Dp = 26.dp) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CardLine(label: String, card: Card, clock: StudyClock) {
     val due = when (card.state) {
@@ -501,8 +545,9 @@ private fun CardLine(label: String, card: Card, clock: StudyClock) {
         CardState.LEARNING, CardState.RELEARNING -> "learning"
         CardState.REVIEW -> dueText(card.dueAt, clock)
     }
-    Row(Modifier.fillMaxWidth()) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+    // The date goes under the direction when they don't fit side by side.
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 12.dp))
         Text(due, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
