@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.data
 
+import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.StartedWord
 import ca.danielpower.jstudy.core.WordDay
 import ca.danielpower.jstudy.core.WordReplay
@@ -32,11 +33,14 @@ internal class WordGraph(private val store: ProgressStore, private val file: Fil
 
     /** The graph up to [today] for the [started] words, with [active] the days you studied. */
     @Synchronized
-    fun of(started: List<StartedWord>, active: Set<Long>, today: Long): Graph = store.transaction {
-        // In one transaction, so no row is logged between the stamp and the rows read.
-        val key = Key(store.opened, store.logStamp(), today, active.minOrNull(), started)
-        kept?.takeIf { it.key == key }?.graph
-            ?: draw(replayTo(started, key.log), started, key.firstActive, today).also { kept = Kept(key, it) }
+    fun of(started: List<StartedWord>, active: Set<Long>, today: Long): Graph {
+        // The stamp and the rows in one transaction, so no row is logged between them.
+        val (key, replay) = store.transaction {
+            val key = Key(store.opened, store.logStamp(), today, active.minOrNull(), started)
+            key to if (kept?.key == key) null else replayTo(started, key.log)
+        }
+        replay ?: return kept!!.graph
+        return draw(replay, started, key.firstActive, today).also { kept = Kept(key, it) }
     }
 
     /** The graph built from the whole log, as [of] does when nothing is kept or saved. */
@@ -68,7 +72,7 @@ internal class WordGraph(private val store: ProgressStore, private val file: Fil
 
     private fun load(): Replayed? = runCatching {
         val b = ByteBuffer.wrap(file.readBytes())
-        check(b.int == VERSION)
+        check(b.int == FORMAT)
         val log = ProgressStore.LogStamp(b.long, b.long, b.long.takeIf { it >= 0 })
         Replayed(WordReplay.fromBytes(ByteArray(b.remaining()).also(b::get))!!, store.opened, log, saved = true)
     }.getOrNull()
@@ -77,13 +81,13 @@ internal class WordGraph(private val store: ProgressStore, private val file: Fil
     @Synchronized
     fun save() {
         val r = replayed?.takeIf { !it.saved && it.opened == store.opened } ?: return
-        val header = ByteBuffer.allocate(28).putInt(VERSION).putLong(r.log.count).putLong(r.log.lastId).putLong(r.log.lastAt ?: -1)
+        val header = ByteBuffer.allocate(28).putInt(FORMAT).putLong(r.log.count).putLong(r.log.lastId).putLong(r.log.lastAt ?: -1)
         val temp = File(file.path + ".new")
         runCatching {
             temp.outputStream().use { it.write(header.array()); it.write(r.replay.toBytes()) }
             check(temp.renameTo(file))
             replayed = Replayed(r.replay, r.opened, r.log, saved = true)
-        }
+        }.onFailure { temp.delete() }
     }
 
     /** Drops what's kept and saved, for a database restored or erased. */
@@ -99,5 +103,7 @@ internal class WordGraph(private val store: ProgressStore, private val file: Fil
         const val MIN_DAYS = 7
         /** Bump it when [WordReplay] counts differently or saves another way, so older saves are replayed afresh. */
         private const val VERSION = 1
+        /** The save's format, with the mastery that counts as known and mastered, which its steps are built on. */
+        private val FORMAT = listOf(VERSION, MasteryRules.HIDE_AT, MasteryRules.OFF_AT).hashCode()
     }
 }

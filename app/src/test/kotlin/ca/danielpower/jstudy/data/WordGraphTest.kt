@@ -10,6 +10,7 @@ import ca.danielpower.jstudy.core.StartSource
 import ca.danielpower.jstudy.core.WordProgress
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertSame
 import org.junit.Before
@@ -236,5 +237,42 @@ class WordGraphTest {
         val started = store.startedWords()
         assertEquals(cold.replay(started, active.minOrNull(), 110), cold.of(started, active, 110))
         assertEquals(1, cold.fullReplays)
+    }
+
+    @Test
+    fun `a cold start after a row is deleted from the middle of the log replays the whole log`() {
+        history()
+        val middle = log(1, day = 105, before = 45, after = 60)
+        log(2, day = 106, before = 75, after = 80)
+        shown(110)
+        graph.save()
+        store.transaction { db -> store.deleteLog(db, middle) }
+        // One more row brings the count back level, with a new last row.
+        log(3, day = 110, before = 50, after = 55)
+        coldStart(110, fullReplays = 1)
+    }
+
+    @Test
+    fun `a cold start after a word moves to another dictionary entry replays the whole log`() {
+        history()
+        shown(110)
+        graph.save()
+        // An update that moves word 2: opening the store re-keys its card, and so its history.
+        store.close()
+        store = ProgressStore(context, listOf(2L to 20L))
+        graph = WordGraph(store, file)
+        coldStart(110, fullReplays = 1)
+        assertEquals(setOf(1L, 3L, 20L), store.startedWords().map { it.wordId }.toSet())
+    }
+
+    @Test
+    fun `a save that fails leaves no half-written file`() {
+        history()
+        shown(110)
+        // A folder in the save's place, so the finished file can't be moved there.
+        File(file, "in the way").mkdirs()
+        graph.save()
+        assertFalse(File(file.path + ".new").exists())
+        file.deleteRecursively()
     }
 }
