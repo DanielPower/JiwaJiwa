@@ -65,7 +65,7 @@ Yuki teaches Alex trash day; Kenta's trash is all coffee.
 
 Alex's interview with the big manager: he starts today.
 
-- 24 words; 3 new of 3 allowed.
+- 27 words; 3 new of 3 allowed.
 - New: はい (N5), おいしい (N5), お願いする (おねがい, N5).
 
 ### 7. First shift (`share-house/first-shift`)
@@ -140,7 +140,7 @@ Spring: the housemates see the cherry blossoms in the park.
 
 ### 16. Hanami (`share-house/hanami`)
 
-Hanami with Miho under the cherry blossoms, and photos; Kenta stays in bed.
+Hanami with Miho under the cherry blossoms, and photos; Kenta stays in his room gaming.
 
 - 29 words; 3 new of 3 allowed.
 - Teaches で (`de`).
