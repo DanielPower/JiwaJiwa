@@ -332,6 +332,9 @@ data class StoryReading(
         Lessons.formsUsed(topic, teachingSpans)
     }
 
+    /** The English for [teachesForms], so the pane gives no meaning for a form it didn't name. */
+    val teachesMeaning: String by lazy { teaches?.let { Lessons.meaningUsed(it, teachingSpans) }.orEmpty() }
+
     /** The text as sentences to read aloud. */
     val narration: List<NarrationLine> by lazy { Narration.lines(paragraphs, speakers) }
 
