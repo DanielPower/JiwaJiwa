@@ -94,7 +94,7 @@ Kenta's view of his life and his first game night with Alex.
 
 On his day off, Alex finds a manga shop where Miho works.
 
-- 21 words; 3 new of 3 allowed.
+- 23 words; 3 new of 3 allowed.
 - Teaches に (`ni`).
 - New: 休み (やすみ, N5), マンガ (N5), 店 (みせ, N5).
 - New kana: マ ガ ホ.
@@ -171,7 +171,7 @@ Summer heat drives everyone into the konbini for water and beer.
 
 A festival in the park: ramen, crowds, and talk of fireworks.
 
-- 32 words; 3 new of 3 allowed.
+- 33 words; 3 new of 3 allowed.
 - New: 祭り (まつり, N5), 花火 (はなび, N2), 見る (みる, N5).
 
 ### 21. The stalls (`share-house/the-stalls`)
