@@ -28,7 +28,7 @@
     "id": "da", "title": "だ / です", "title_en": "Is", "points": ["desu", "na"],
     "unmet": ["きれいな部屋", "きれい", "きれいだ", "高い", "多い", "高い。", "高いよ", "高いだ"],
     "unmet_why": "Class examples: how a na-adjective and an i-adjective take だ, shown before the stories bring them in.",
-    "summary": "だ ends a sentence that says what something is: 日本だ, it's Japan. (だ is た with two small marks, which turn t into d.) Friends say だ or drop it; strangers and staff say です.",
+    "summary": "だ ends a sentence that says what something is: 日本だ, it's Japan. Friends say だ or drop it; strangers and staff say です.",
     "parts": [
       ["日本だ。", "It's Japan."],
       "だ comes last. Friends often drop it; a question never has it: 成田？",
