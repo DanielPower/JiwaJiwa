@@ -56,7 +56,7 @@ Alex makes the morning coffee; it's hot, it's good, and Kenta wakes up.
 
 Yuki teaches Alex trash day; Kenta's trash is all coffee.
 
-- 32 words; 3 new of 3 allowed.
+- 37 words; 3 new of 3 allowed.
 - Teaches と (`to`).
 - New: 今日 (きょう, N5), ゴミ (N4), 日 (ひ, N5).
 - New kana: ゴ ミ.
@@ -186,20 +186,20 @@ At the festival stalls, Kenta spots the beer and Alex can't pick just one thing 
 
 Fireworks at night, and a photo of everyone together.
 
-- 31 words; 3 new of 3 allowed.
+- 38 words; 3 new of 3 allowed.
 - New: 夜 (よる, N5), 空 (そら, N5), 一緒 (いっしょ, N5).
 
 ### 23. The fireworks photo (`fireworks-photo/fireworks-photo`)
 
 Alex's mom calls about the fireworks photo, and Canada feels far away.
 
-- 30 words; 0 new of 3 allowed.
+- 34 words; 0 new of 3 allowed.
 
 ### 24. Kenta's interview (`share-house/kentas-interview`)
 
 Kenta interviews at a game company and does his best.
 
-- 35 words; 3 new of 3 allowed.
+- 37 words; 3 new of 3 allowed.
 - New: 会社 (かいしゃ, N5), 仕事 (しごと, N5), 頑張る (がんばる, N4).
 
 ### 25. Autumn (`share-house/autumn`)

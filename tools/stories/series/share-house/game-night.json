@@ -7,6 +7,6 @@
     [["ケンタ|「アレックス、これやる？」", "\"Alex, want to play this?\""], ["アレックス|「やりたい！」", "\"I want to!\""]],
     [["アレックス|「…負けた。」", "\"…I lost.\""], ["アレックス|「もう一回！」", "\"Again!\""]],
     [["アレックス|「待って、待って！」", "\"Wait, wait!\""], ["アレックス|「…負けた！」", "\"…Lost again!\""], ["ケンタ|「もう一回？」", "\"One more?\""], ["アレックス|「もう一回！」", "\"One more!\""]],
-    [["眠くない。", "I wasn't sleepy."], ["ケンタと、コーヒーを飲んで、朝までゲームだった。", "Kenta and I drank coffee and played until morning."]]
+    [["眠くなかった。", "I wasn't sleepy."], ["ケンタと、コーヒーを飲んで、朝までゲームだった。", "Kenta and I drank coffee and played until morning."]]
   ]
 }

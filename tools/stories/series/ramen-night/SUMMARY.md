@@ -30,14 +30,14 @@ At the ramen shop, Alex and Yuki buy tickets from the machine.
 
 Alex and Yuki hand over their meal tickets and wait for their ramen.
 
-- 19 words; 2 new of 3 allowed.
+- 21 words; 2 new of 3 allowed.
 - New: 出す (だす, N5), まだ (N5).
 
 ### 3. Which one? (`ramen-night/which-one`)
 
 At the counter, Alex and Yuki add eggs and beer.
 
-- 12 words; 3 new of 3 allowed.
+- 18 words; 3 new of 3 allowed.
 - Teaches も (`mo`).
 - New: これ (N5), 卵 (たまご, N5), ビール (N5).
 
@@ -45,7 +45,7 @@ At the counter, Alex and Yuki add eggs and beer.
 
 The huge, hot ramen arrives and it's great.
 
-- 14 words; 3 new of 3 allowed.
+- 16 words; 3 new of 3 allowed.
 - New: 熱い (あつい, N5), ゆっくり (N5), ラーメン屋 (ラーメンや, not JLPT).
 - New kana: ゆ り.
 

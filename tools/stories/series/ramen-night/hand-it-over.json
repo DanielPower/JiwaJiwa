@@ -3,6 +3,7 @@
   "plot": "Alex and Yuki hand over their meal tickets and wait for their ramen.",
   "paragraphs": [
     [["「いらっしゃいませ！」", "\"Welcome!\""]],
+    [["ユキ|「食券を出すよ。」", "\"Now we hand over the tickets.\""]],
     [["アレックスは、食券を出した。", "Alex handed over his ticket."], ["ユキは、食券を出した。", "So did Yuki."]],
     {"note": "出した is 出す in the past: a final す becomes ～した."},
     [["人が多い。", "It's packed."]],

@@ -9,6 +9,8 @@
     [["アレックス|「ラーメンと卵のゴミは？」", "\"What about the ramen and egg trash?\""], ["ユキ|「うん、今日。」", "\"Yep, today.\""]],
     [["アレックス|「ケンタのゴミは？」", "\"What about Kenta's trash?\""], ["ユキ|「…あっち。」", "\"…Over there.\""]],
     [["アレックス|「多い！」", "\"That's a lot!\""], ["ユキ|「コーヒーと、コーヒーと、コーヒー。」", "\"Coffee, coffee and coffee.\""], ["アレックス|「朝までゲームだね。」", "\"Gaming until morning, huh.\""]],
+    [["ゴミを出した。", "We took the trash out."]],
+    [["男の人|「コーヒー、好きですか？」", "\"Do you like coffee?\""], ["アレックス|「…ケンタのゴミです。」", "\"…It's Kenta's trash.\""]],
     [["ユキと、コーヒーを飲んだ。", "I had coffee with Yuki."], ["これも、コーヒーのゴミ。", "And that's more coffee trash."]]
   ]
 }
