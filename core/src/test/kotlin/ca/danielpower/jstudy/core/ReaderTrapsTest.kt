@@ -116,6 +116,9 @@ class ReaderTrapsTest {
         Case("行ったことはない。", "ことは", "こと", "ことは", null, "ta-koto-ga-aru"),
         Case("大きすぎ！", "すぎ", "すぎる", "すぎ", null, "sugiru"),
         Case("練習しすぎ。", "すぎ", "すぎる", "すぎ", null, "sugiru"),
+        // A stem the tokenizer takes for a noun (急ぎ) before すぎ, which it takes for a name.
+        Case("急ぎすぎです。", "急ぎ", "急ぐ", "いそぎ", "いそぐ", "sugiru"),
+        Case("急ぎすぎ。", "すぎ", "すぎる", "すぎ", null, "sugiru"),
         Case("部屋に入っちゃだめだよ。", "ちゃ", "ちゃ", "ちゃ", null, "te-wa-ikenai"),
         Case("静かに歩いた。", "に", "に", "に", null, "ku-adverb"),
         Case("楽しそうに歌った。", "に", "に", "に", null, "ku-adverb"),

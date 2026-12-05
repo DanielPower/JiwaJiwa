@@ -47,6 +47,13 @@ internal object Tokens {
         return tokens + Morpheme("中", "名詞", "接尾", "副詞可能", "*", "*", "中", end)
     }
 
+    /** [t], a noun such as 急ぎ, as the verb's stem it is, when the tokenizer reads it as one before ます. */
+    private fun stem(t: Morpheme): Morpheme? {
+        val tokens = Reader.tokenizer.tokenize(t.surface + "ます").map { it.morpheme() }
+        val verb = tokens.firstOrNull()?.takeIf { it.surface == t.surface && it.pos == "動詞" && it.form == "連用形" } ?: return null
+        return verb.takeIf { tokens.getOrNull(1)?.base == "ます" }?.copy(reading = t.readingOrSurface)
+    }
+
     fun repair(tokens: List<Morpheme>): List<Morpheme> {
         val out = ArrayList<Morpheme>(tokens.size + 2)
         var i = 0
@@ -128,6 +135,9 @@ internal object Tokens {
         val t = tokens[i]
         val next = tokens.getOrNull(i + 1)
         val after = tokens.getOrNull(i + 2)
+        // A stem the tokenizer files as a noun before すぎ (急ぎすぎ), with すぎ as a name, is the verb's stem and
+        // ～すぎる cut short, as 飲みすぎ is. Worked out once: stem runs the tokenizer.
+        val verbStem = if (t.pos == "名詞" && next?.surface == "すぎ" && next.pos == "名詞") stem(t) else null
         return when {
             // ありがとうって is ありがとう and って, not ありがと and 売って.
             t.surface == "ありがと" && next?.surface == "うっ" && next.base == "うる" && after?.surface == "て" ->
@@ -135,6 +145,8 @@ internal object Tokens {
                     Morpheme("ありがとう", "感動詞", "*", "*", "*", "*", "ありがとう", "ありがとう"),
                     Morpheme("って", "助詞", "格助詞", "連語", "*", "*", "って", "って"),
                 ) to 3
+            verbStem != null ->
+                listOf(verbStem, Morpheme("すぎ", "動詞", "非自立", "*", "連用形", "一段", "すぎる", "すぎ")) to 2
             // えっと on its own (えっと…, えっと、コーヒー) is "um", not えっ and the quoting と.
             t.surface == "えっ" && next?.surface == "と" && (after == null || after.pos == "記号") ->
                 listOf(Morpheme("えっと", "感動詞", "*", "*", "*", "*", "えっと", "えっと")) to 2
