@@ -175,7 +175,7 @@ private fun IntroRow(unit: KanaUnit, example: KanaExample?, preview: Boolean, li
 
 /** "in あお (ao), “blue”": a word with [text] in, with its romaji. */
 internal fun exampleLine(text: String, e: KanaExample): String =
-    KanaCourse.exampleLine(text, e.word, e.reading, e.meaning, e.sound ?: Romaji.of(e.reading), e.of)
+    KanaCourse.exampleLine(text, e.word, e.reading, e.meaning, e.sound ?: Romaji.of(e.reading), e.of, e.from)
 
 /** A kana large, its [label] and [lines] beside it, and a speaker if it has a sound: tap anywhere on it to hear it. */
 @Composable

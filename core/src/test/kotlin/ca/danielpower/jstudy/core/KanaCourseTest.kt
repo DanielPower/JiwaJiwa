@@ -51,4 +51,11 @@ class KanaCourseTest {
         assertEquals("Said \"wa\" when it marks the topic: あなたは (anata wa), “as for you”.", KanaCourse.unit("は")!!.note)
         assertEquals("Said \"e\" when it means \"to\": いえへ (ie e), “to the house”.", KanaCourse.unit("へ")!!.note)
     }
+
+    @Test
+    fun `a sense's long first gloss gives way to its shortest`() {
+        assertEquals("live music club", KanaCourse.senseGloss(listOf("shop, bar, etc. where live jazz, pop, rock, etc. is performed", "live music club")))
+        assertEquals("perfectly", KanaCourse.senseGloss(listOf("perfectly", "properly", "exactly")))
+        assertEquals("open", KanaCourse.senseGloss(listOf("open (car, collar, tournament, etc.)")))
+    }
 }
