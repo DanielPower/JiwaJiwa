@@ -1,7 +1,7 @@
 {
   "title": "Kenta's day off",
   "plot": "Gaming on Kenta's day off, Sora learns Yuki wrote a song for Alex last year and never sang it.",
-  "senses": {"できる": 4},
+  "senses": {"できる": 3},
   "paragraphs": [
     [["今日は、ケンタさんが休みだ。", "Kenta has the day off today."]],
     [["ケンタ|「ソラ、ゲームしよう！」", "\"Sora, let's play a game!\""], ["ソラ|「しよう！」", "\"Let's!\""]],
