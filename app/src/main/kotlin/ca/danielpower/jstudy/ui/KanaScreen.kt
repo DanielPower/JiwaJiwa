@@ -182,7 +182,8 @@ internal fun KanaRow(text: String, label: String, lines: List<String>, onSay: ((
         Text(text, fontFamily = Gothic, fontSize = if (text.length > 1) 34.sp else 44.sp, lineHeight = 50.sp, modifier = Modifier.width(width), textAlign = TextAlign.Center)
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            for (line in lines) MarkedText(line, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
+            // An arrow stays with both its sounds, and a Japanese word stays whole.
+            for (line in lines) MarkedText(wholeWords(line.replace(" → ", "\u00a0→\u00a0")), MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (onSay != null) SayButton(onClick = onSay)
     }

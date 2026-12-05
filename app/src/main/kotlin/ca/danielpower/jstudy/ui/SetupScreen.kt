@@ -168,20 +168,31 @@ internal fun KanaKnownChips(selected: KanaKnown, onSelect: (KanaKnown) -> Unit) 
 }
 
 /** つい に with its romaji over it while new, then plain once practised. Romaji takes its word's colour, as in stories. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RomajiExample() {
     val word = listOf("つ" to "tsu", "い" to "i", "に" to "ni")
-    FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-        Column(Modifier.align(Alignment.Bottom), horizontalAlignment = Alignment.CenterHorizontally) {
+    val large = largeText()
+    val before: @Composable () -> Unit = {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Row { for ((kana, sound) in word) RomajiGlyph(kana, sound) }
             Help("new kana")
         }
-        Text("→", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.Bottom).padding(bottom = 26.dp))
-        Column(Modifier.align(Alignment.Bottom), horizontalAlignment = Alignment.CenterHorizontally) {
+    }
+    val after: @Composable () -> Unit = {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Row { for ((kana, _) in word) RomajiGlyph(kana, null) }
             Help("once practiced")
         }
+    }
+    // Large text leaves no room side by side, so the arrow points down from one to the other.
+    if (large) Column(Modifier.padding(top = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        before()
+        Text("↓", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        after()
+    } else Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+        before()
+        Text("→", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 26.dp))
+        after()
     }
 }
 

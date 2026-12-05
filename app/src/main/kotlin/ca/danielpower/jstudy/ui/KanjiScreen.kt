@@ -189,7 +189,7 @@ private fun KanjiWordItem(entry: Entry, kanji: String, mine: KanjiWordRow?, onCl
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.Bottom) {
+            val word: @Composable () -> Unit = {
                 Text(
                     buildAnnotatedString {
                         for (c in entry.display) {
@@ -199,10 +199,18 @@ private fun KanjiWordItem(entry: Entry, kanji: String, mine: KanjiWordRow?, onCl
                     fontFamily = Gothic,
                     style = MaterialTheme.typography.titleLarge,
                 )
-                if (entry.secondary != null) {
-                    Spacer(Modifier.width(8.dp))
-                    Text(entry.secondary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+            }
+            val reading: @Composable () -> Unit = {
+                if (entry.secondary != null) Text(entry.secondary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            // Beside a long word at large text, the reading is squeezed to a couple of characters a line.
+            if (largeText()) Column {
+                word()
+                reading()
+            } else Row(verticalAlignment = Alignment.Bottom) {
+                word()
+                if (entry.secondary != null) Spacer(Modifier.width(8.dp))
+                reading()
             }
             Text(entry.gloss, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

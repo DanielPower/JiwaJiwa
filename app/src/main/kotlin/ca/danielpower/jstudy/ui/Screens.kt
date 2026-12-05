@@ -54,6 +54,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -691,7 +692,8 @@ internal fun MeaningLine(numeral: String?, text: String, info: String? = null, c
                 fontWeight = FontWeight.Bold,
                 fontSize = size,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.width(if (compact) 24.dp else 30.dp),
+                // Room for two digits however large they are: a verb like する has over ten senses.
+                modifier = Modifier.width(with(LocalDensity.current) { maxOf(if (compact) 24.dp else 30.dp, size.toDp() * 1.5f) }),
             )
         }
         Column(Modifier.weight(1f)) {

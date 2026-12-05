@@ -312,9 +312,11 @@ fun WordScreen(state: Screen.WordPage, vm: AppViewModel) {
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                    Box(Modifier.weight(1f, fill = false)) { WordFace(word, showFurigana = true) }
-                    SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp)) { vm.sayWord(word.kana) }
-                    Spacer(Modifier.weight(1f))
+                    // The word and its speaker take all the room the level leaves: a long reading needs it.
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
+                        Box(Modifier.weight(1f, fill = false)) { WordFace(word, showFurigana = true) }
+                        SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp)) { vm.sayWord(word.kana) }
+                    }
                     LevelSeal(levelLabel(word.jlpt), Modifier.padding(start = 12.dp, bottom = 12.dp))
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.onSurface)
@@ -358,7 +360,7 @@ fun WordScreen(state: Screen.WordPage, vm: AppViewModel) {
                 val circle: @Composable () -> Unit = {
                     if (started && !detail.suspended) {
                         Box(
-                            Modifier.size(64.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.75f)).border(2.dp, masteryColor(detail.mastery), CircleShape),
+                            Modifier.size(64.dp * LocalDensity.current.fontScale.coerceIn(1f, 2f)).border(2.dp, masteryColor(detail.mastery), CircleShape),
                             contentAlignment = Alignment.Center,
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
