@@ -68,27 +68,22 @@ object KanaPreview {
     /** Room for a meaning on an example line, which the Japanese and its romaji have mostly filled. */
     const val MEANING_CHARS = 25
 
-    /**
-     * Set phrases whose gloss misleads out of context (よろしく is no "best regards"
-     * on meeting Yuki): a chapter that says one by itself, よろしく！, gives that
-     * line's English instead. Listed one by one, since for most words a line
-     * that's only the word means something else (食べたい？ 食べたい！, "Yes!").
-     */
-    private val SAID_ALONE = setOf("よろしく")
+    /** The longest gloss kept on one line: about what the narrow column holds, quoted, at a large font size. */
+    private const val UNBROKEN_CHARS = 16
 
     /**
      * [p]'s meaning on its example line, from one sense's [glosses]: shorter than
      * a card's ([Gloss.brief]), for a learner still on kana. At most two glosses,
      * within [MEANING_CHARS] and always the first; only the first beside a
      * dictionary form, which fills the line already. A negative's is turned
-     * ([negate]). A gloss that fits the room never breaks across lines.
+     * ([negate]). A gloss up to [UNBROKEN_CHARS] never breaks across lines.
      */
     fun meaning(p: PreviewKana, glosses: List<String>): String {
         val brief = Gloss.brief(glosses, chars = MEANING_CHARS, count = if (p.changed) 1 else 2)
         if (brief.isEmpty()) return ""
         return (if (p.negative) negate(brief) else brief).split("; ").joinToString("; ") {
-            // One longer than the room has to wrap somewhere: better between its words than inside one.
-            if (it.length > MEANING_CHARS) it else it.replace(' ', '\u00A0')
+            // A longer one may have to wrap: better between its words than inside one.
+            if (it.length > UNBROKEN_CHARS) it else it.replace(' ', '\u00A0')
         }
     }
 
@@ -105,6 +100,11 @@ object KanaPreview {
      * chapter's first word with it, else, when it's only met as a word of its
      * own, in the short phrase it's in ([phrase]), else in [elsewhere]'s (a
      * name a chapter or two on, アレックス, with how many chapters on).
+     *
+     * A word that's a set expression ([setPhrase]) and that the chapter also says
+     * by itself takes that line's English: よろしく！ is "Nice to meet you!", where its
+     * gloss, "best regards", misleads. Not any word: for most, such a line means
+     * something else (食べたい？ 食べたい！, "Yes!").
      */
     fun pick(
         paragraphs: List<List<ReadingWord>>,
@@ -112,11 +112,12 @@ object KanaPreview {
         own: List<String>? = null,
         reread: Boolean = false,
         seen: Set<String> = emptySet(),
+        setPhrase: (ReadingWord) -> Boolean = { false },
         elsewhere: (String) -> Pair<ReadingWord, Int>? = { null },
     ): List<PreviewKana> {
         if (reread || unread.isEmpty()) return emptyList()
         return (own ?: kanaIn(paragraphs)).filter { it in unread && it !in seen }.distinct().take(MAX).map { kana ->
-            wordWith(kana, paragraphs, alone = false)?.let { preview(kana, it).copy(sentence = it.surface.takeIf { s -> s in SAID_ALONE }?.let { s -> ownSentence(s, paragraphs) }) }
+            wordWith(kana, paragraphs, alone = false)?.let { preview(kana, it).copy(sentence = if (setPhrase(it)) ownSentence(it.surface, paragraphs) else null) }
                 ?: phrase(kana, paragraphs)
                 ?: elsewhere(kana)?.let { (word, ahead) -> preview(kana, word).copy(ahead = ahead) }
                 ?: PreviewKana(kana, kana, kana)

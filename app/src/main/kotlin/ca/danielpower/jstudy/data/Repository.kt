@@ -1953,6 +1953,8 @@ class Repository private constructor(context: Context) {
             own = kanaSchedule?.let { it[story.pathId].orEmpty() },
             reread = story.pathId in finished,
             seen = if (story.pathId in finished) emptySet() else finished.flatMapTo(HashSet()) { KanaPreview.kanaIn(text(it)) },
+            // JMdict's "exp", for the sense the stories teach: よろしく, すみません.
+            setPhrase = { w -> w.wordId?.let { dictionary.word(it)?.storySense }?.partsOfSpeech?.contains("exp") == true },
         ) { kana -> after.withIndex().firstNotNullOfOrNull { (i, id) -> KanaPreview.wordWith(kana, text(id))?.let { it to i + 1 } } }
     }
 
@@ -1977,7 +1979,7 @@ class Repository private constructor(context: Context) {
 
     /** [story]'s preview's words with their meanings, by kana, for its rows: "in 日本 (にほん, nihon), “Japan”"; none for a kana shown by itself. */
     fun previewExamples(story: SavedStory, kana: List<PreviewKana>): Map<String, KanaExample> = kana.filter { it.reading != it.kana }.associate { p ->
-        // A phrase that's its whole sentence (日本だ), or よろしく！ said alone, means what the sentence does; else the gloss of its word,
+        // A phrase that's its whole sentence (日本だ), or a set expression said alone (よろしく！), means what the sentence does; else the gloss of its word,
         // the sense the stories teach, said to be the dictionary form's or the word beside the particle's (#609).
         // A name says who or what it is in English (アレックス: Alex), not a gloss of a word spelled the same.
         val word = p.wordId?.let { dictionary.word(it) }

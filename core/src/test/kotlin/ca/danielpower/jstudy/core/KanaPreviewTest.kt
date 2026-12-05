@@ -172,10 +172,10 @@ class KanaPreviewTest {
         assertEquals(nb("meal_ticket; food_coupon"), KanaPreview.meaning(plain.copy(base = "食券"), listOf("meal ticket", "food coupon")))
         // The first stays even past the room, alone; one too long for a card still gives way to the shortest.
         assertEquals(nb("best_regards; pleased"), KanaPreview.meaning(plain, listOf("best regards", "pleased")))
-        assertEquals(nb("please_remember_me"), KanaPreview.meaning(plain, listOf("please remember me", "please treat me well")))
         assertEquals(nb("live_music_club"), KanaPreview.meaning(plain, listOf("shop, bar, etc. where live jazz, pop, rock, etc. is performed", "live music club")))
-        // One longer than the room may wrap between its words.
-        assertEquals("first shrine visit of the New Year", KanaPreview.meaning(plain, listOf("first shrine visit of the New Year")))
+        // Up to 16 characters holds together, to fit the column at a large font size; longer may wrap between its words.
+        assertEquals(nb("to_come_to_visit"), KanaPreview.meaning(plain, listOf("to come to visit")))
+        assertEquals("please remember me", KanaPreview.meaning(plain, listOf("please remember me", "please treat me well")))
         assertEquals("", KanaPreview.meaning(negative, emptyList()))
         // A card keeps its three.
         assertEquals("to see; to look; to watch", Gloss.brief(listOf("to see", "to look", "to watch")))
@@ -193,14 +193,15 @@ class KanaPreviewTest {
                 quote("「"), yoroshiku, quote("！」"),
             ),
         )
-        val ro = KanaPreview.pick(yuki, state().unread, own = listOf("ろ")).single()
+        // よろしく is an expression in JMdict, as the app tells it.
+        val ro = KanaPreview.pick(yuki, state().unread, own = listOf("ろ"), setPhrase = { it.wordId == 1L }).single()
         assertEquals(1, ro.sentence)
         assertNull(ro.meaningOf)
         assertEquals("in よろしく (yoroshiku), “Nice to meet you!”", line(ro, KanaPreview.lineMeaning("\"Nice to meet you!\"")))
         assertEquals("It's Japan", KanaPreview.lineMeaning("It's Japan."))
-        // Any other word keeps its own meaning, though a line is only that word: 食べたい？ 食べたい！ is "Yes!".
+        // Any other word keeps its own meaning, though a line is only that word: 食べたい！ may answer "Yes!".
         val tabetai = ReadingWord("食べたい", "食べる", "たべたい", WordKind.WORD, 7L, listOf("want to"), listOf(Ruby("食", "た"), Ruby("べたい", null)))
-        assertNull(KanaPreview.pick(listOf(listOf(tabetai, quote("！"))), state().unread, own = listOf("べ")).single().sentence)
+        assertNull(KanaPreview.pick(listOf(listOf(tabetai, quote("！"))), state().unread, own = listOf("べ"), setPhrase = { it.wordId == 1L }).single().sentence)
     }
 
     @Test
