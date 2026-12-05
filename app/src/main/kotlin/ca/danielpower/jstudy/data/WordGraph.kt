@@ -97,6 +97,7 @@ internal class WordGraph(private val store: ProgressStore, private val file: Fil
     companion object {
         /** The words graph covers at least this many days, so a new start isn't a single point. */
         const val MIN_DAYS = 7
+        /** Bump it when [WordReplay] counts differently or saves another way, so older saves are replayed afresh. */
         private const val VERSION = 1
     }
 }
