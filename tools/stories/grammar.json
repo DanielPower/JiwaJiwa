@@ -1016,5 +1016,26 @@
       "With ～ている, it's a habit you keep up: 毎日、運転するようにしている, I make a point of driving every day.",
       "Politely, they're ～ようになりました and ～ようにします."
     ]
+  },
+  {
+    "id": "te-hoshii", "title": "～てほしい", "title_en": "Want someone to", "points": ["te-hoshii"],
+    "summary": "～てほしい after a verb's て form says you want someone else to do it: 来てほしい, I want you to come.",
+    "parts": [
+      ["おばあちゃん、みんなに来てほしいんだよ。", "Grandma wants everyone to come."],
+      "欲しい after a thing is wanting it: 何も欲しくない, I don't want anything. After a verb's て form, it's wanting someone else to do it, and に says who: ワタルに来てほしい, I want Wataru to come. After a て form it's usually written in kana: 来てほしい.",
+      ["僕も、おばあちゃんに、ずっと元気でいてほしい。", "I want Grandma to stay well for a long time too."]
+    ],
+    "forms": {
+      "head": ["Verb", "Want someone to"],
+      "rows": [
+        ["来る", "来てほしい", "come"],
+        ["する", "してほしい", "do"],
+        ["帰る", "帰ってほしい", "go home"]
+      ]
+    },
+    "more": [
+      "ほしい changes like any adjective. To say you don't want someone to do something, use ほしくない: 帰ってほしくない, I don't want you to go home.",
+      "Adding です makes it polite (来てほしいです), but saying what you want someone above you to do can sound pushy; ask with ～てください instead: 来てください."
+    ]
   }
 ]
