@@ -1765,7 +1765,7 @@ private fun HorizontalStory(
             val lines = flows.mapIndexed { p, flow ->
                 val column = nameColumns[p] ?: 0f
                 // Closing punctuation with nowhere to break before it hangs into the page's margin.
-                HorizontalText.lines(flow, width, indent = column, wrapIndent = if (column > 0f) column + charWidth else 0f, hang = charWidth)
+                HorizontalText.scriptLines(flow, width, column, charWidth)
             }
             HorizontalText.pages(flows, lines, lineHeight, gap, height)
         }
@@ -1949,14 +1949,16 @@ private fun LessonPage(
                     is LessonBlock.Summary -> Rich(block.pieces, body)
                     is LessonBlock.Note -> Rich(block.pieces, body)
                     is LessonBlock.Line -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val speaker = reading.speakers.getOrNull(block.p)
                         KinsokuFlow(
                             Modifier
                                 .fillMaxWidth()
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
                                 .padding(horizontal = 16.dp, vertical = 10.dp),
+                            quoteSize = if (speaker != null) size.sp else TextUnit.Unspecified,
                         ) {
                             // A lead line from a chapter (#534) says who speaks it, as "From your stories" does.
-                            reading.speakers.getOrNull(block.p)?.let {
+                            speaker?.let {
                                 Text(it, fontFamily = family, fontSize = (size * NAME_RATIO).sp, color = speakerColor(), modifier = Modifier.padding(end = (size * NAME_GAP).dp))
                             }
                             Words(block.p, reading.paragraphs.getOrNull(block.p).orEmpty(), size)
@@ -1998,8 +2000,8 @@ private fun LessonPage(
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.Top) {
                             Column(Modifier.weight(1f)) {
-                                KinsokuFlow {
-                                    val lineSize = STORY_LINE_SIZE
+                                val lineSize = STORY_LINE_SIZE
+                                KinsokuFlow(quoteSize = if (line.speaker != null) lineSize.sp else TextUnit.Unspecified) {
                                     line.speaker?.let {
                                         Text(it, fontFamily = family, fontSize = (lineSize * NAME_RATIO).sp, color = nameColor, modifier = Modifier.padding(end = (lineSize * NAME_GAP).dp))
                                     }

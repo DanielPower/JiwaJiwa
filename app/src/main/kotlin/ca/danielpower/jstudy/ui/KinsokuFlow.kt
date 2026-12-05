@@ -5,6 +5,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.ParentDataModifier
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.isSpecified
 import ca.danielpower.jstudy.core.FlowWord
 import ca.danielpower.jstudy.core.HorizontalText
 
@@ -13,24 +15,39 @@ import ca.danielpower.jstudy.core.HorizontalText
  * story reader does ([HorizontalText.lines]), so no line starts with 。 or a
  * small kana. Each child says what it shows with [flowText]; one that doesn't
  * breaks anywhere. Children in a line sit on its bottom.
+ *
+ * Given a [quoteSize], it's a line of dialogue set as the reader sets one
+ * ([HorizontalText.scriptLines]): the first child is the speaker's name, and
+ * the quote after it, in text that size, wraps a character in from where it
+ * started rather than under the name.
  */
 @Composable
-internal fun KinsokuFlow(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun KinsokuFlow(modifier: Modifier = Modifier, quoteSize: TextUnit = TextUnit.Unspecified, content: @Composable () -> Unit) {
     Layout(content, modifier) { measurables, constraints ->
         val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
-        val words = measurables.mapIndexed { i, m -> FlowWord((m.parentData as? FlowText)?.text.orEmpty(), placeables[i].width.toFloat()) }
+        val spoken = quoteSize.isSpecified && placeables.isNotEmpty()
+        val name = if (spoken) placeables.first() else null
+        val column = name?.width ?: 0
+        val em = if (spoken) quoteSize.roundToPx() else 0
+        val first = if (spoken) 1 else 0
+        val quote = placeables.drop(first)
+        val words = quote.mapIndexed { i, p -> FlowWord((measurables[first + i].parentData as? FlowText)?.text.orEmpty(), p.width.toFloat()) }
         val maxWidth = if (constraints.hasBoundedWidth) constraints.maxWidth.toFloat() else Float.MAX_VALUE
-        val lines = if (words.isEmpty()) emptyList() else HorizontalText.lines(words, maxWidth)
-        val width = maxOf(constraints.minWidth, lines.maxOfOrNull { line -> line.sumOf { placeables[it].width } } ?: 0)
-        val heights = lines.map { line -> line.maxOf { placeables[it].height } }
-        val height = maxOf(constraints.minHeight, heights.sum())
+        val lines = if (words.isEmpty()) emptyList() else HorizontalText.scriptLines(words, maxWidth, column.toFloat(), em.toFloat())
+        fun indent(n: Int) = if (spoken) column + if (n > 0) em else 0 else 0
+        // A hung 」 is drawn past the edge, without widening the layout.
+        val widest = lines.mapIndexed { n, line -> indent(n) + line.sumOf { quote[it].width } }.maxOrNull() ?: column
+        val width = widest.coerceIn(constraints.minWidth, constraints.maxWidth)
+        val heights = lines.mapIndexed { n, line -> maxOf(line.maxOf { quote[it].height }, if (n == 0) name?.height ?: 0 else 0) }
+        val height = maxOf(constraints.minHeight, if (lines.isEmpty()) name?.height ?: 0 else heights.sum())
         layout(width, height) {
+            name?.placeRelative(0, (heights.firstOrNull() ?: name.height) - name.height)
             var y = 0
             lines.forEachIndexed { n, line ->
-                var x = 0
+                var x = indent(n)
                 for (i in line) {
-                    placeables[i].placeRelative(x, y + heights[n] - placeables[i].height)
-                    x += placeables[i].width
+                    quote[i].placeRelative(x, y + heights[n] - quote[i].height)
+                    x += quote[i].width
                 }
                 y += heights[n]
             }

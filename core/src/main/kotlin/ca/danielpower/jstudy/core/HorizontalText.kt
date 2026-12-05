@@ -96,6 +96,15 @@ object HorizontalText {
     }
 
     /**
+     * [lines] as a script prints a paragraph: a spoken one starts [column]
+     * in, past its speaker's name, and its quote wraps a character ([em])
+     * further in; narration has no column. Closing punctuation with nowhere
+     * to break before it hangs up to a character past the end.
+     */
+    fun scriptLines(words: List<FlowWord>, maxWidth: Float, column: Float, em: Float): List<IntRange> =
+        lines(words, maxWidth, indent = column, wrapIndent = if (column > 0f) column + em else 0f, hang = em)
+
+    /**
      * Fills pages [pageHeight] tall with the [paragraphs]' lines, each
      * [lineHeight] tall, with [gap] between paragraphs on the same page.
      * Pages break between paragraphs: one that doesn't fit what's left of a
