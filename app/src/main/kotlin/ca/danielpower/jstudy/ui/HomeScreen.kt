@@ -43,12 +43,13 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -149,20 +150,33 @@ private class FillSpacing(private val min: Dp, private val max: Dp) : Arrangemen
 }
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 private fun HomeHeader(today: Long, onSettings: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        // The seal grows with its character, so large text isn't cut off by it.
+        val seal = with(LocalDensity.current) { maxOf(36.dp, 22.sp.toDp() * 1.35f) }
         Box(
-            Modifier.size(36.dp).background(MaterialTheme.colorScheme.primary, WashiShape),
+            Modifier.size(seal).background(MaterialTheme.colorScheme.primary, WashiShape),
             contentAlignment = Alignment.Center,
         ) {
             Text("学", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = MaterialTheme.colorScheme.onPrimary)
         }
-        Text("Jiwa Jiwa", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.weight(1f))
-        Text(
-            homeDate(LocalDate.ofEpochDay(today), LocalConfiguration.current.locales[0]),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        // The date sits at the far end, or under the name when large text leaves no room beside it.
+        FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(
+                "Jiwa Jiwa",
+                fontFamily = Gothic,
+                fontWeight = FontWeight.Bold,
+                fontSize = 22.sp,
+                modifier = Modifier.align(Alignment.CenterVertically).padding(end = 12.dp),
+            )
+            Text(
+                homeDate(LocalDate.ofEpochDay(today), LocalConfiguration.current.locales[0]),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.align(Alignment.CenterVertically),
+            )
+        }
         // Settings are rarely needed, so they're a gear here rather than a tab.
         Box(Modifier.padding(start = 4.dp)) { WashiIconButton(WashiIcons.Settings, "Settings", onSettings) }
     }
@@ -264,7 +278,8 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    c.tag.uppercase(),
+                    // "of 15" stays together when large text wraps the tag.
+                    c.tag.uppercase().replace("PAGE ", "PAGE\u00a0").replace(" OF ", " OF\u00a0"),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp,
@@ -485,27 +500,55 @@ private fun StreakWeek(days: Set<Long>, streak: Int, today: Long) {
     var week by rememberSaveable(today) { mutableLongStateOf(thisWeek) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // The week and its arrows sit centred in the label row, so the week needs no line of its own.
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            SectionLabel("Streak", Modifier.align(Alignment.CenterStart))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                WeekArrow(WashiIcons.Back, "Previous week", enabled = week > firstWeek) { week -= 7 }
-                Text(weekRange(week), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                WeekArrow(WashiIcons.Next, "Next week", enabled = week < thisWeek) { week += 7 }
-            }
-            Text(
-                buildAnnotatedString {
-                    withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)) { append("$streak") }
-                    append(if (streak == 1) " day" else " days")
-                },
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.align(Alignment.CenterEnd),
-            )
-        }
+        MiddleOrBelow(
+            start = { SectionLabel("Streak") },
+            middle = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    WeekArrow(WashiIcons.Back, "Previous week", enabled = week > firstWeek) { week -= 7 }
+                    Text(weekRange(week), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    WeekArrow(WashiIcons.Next, "Next week", enabled = week < thisWeek) { week += 7 }
+                }
+            },
+            end = {
+                Text(
+                    buildAnnotatedString {
+                        withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)) { append("$streak") }
+                        append(if (streak == 1) " day" else " days")
+                    },
+                    style = MaterialTheme.typography.titleSmall,
+                )
+            },
+        )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             for (i in 0..6) {
                 val day = week + i
                 DayDot(DAY_LETTERS[i], done = day in days, isToday = day == today, future = day > today)
             }
+        }
+    }
+}
+
+/**
+ * [start] and [end] at the two edges with [middle] centred on the whole width
+ * between them. Where it would run into either, as with large text, [middle]
+ * takes a line of its own below.
+ */
+@Composable
+private fun MiddleOrBelow(start: @Composable () -> Unit, middle: @Composable () -> Unit, end: @Composable () -> Unit) {
+    Layout({
+        Box { start() }
+        Box { middle() }
+        Box { end() }
+    }, Modifier.fillMaxWidth()) { measurables, constraints ->
+        val (s, m, e) = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+        val width = constraints.maxWidth
+        val left = (width - m.width) / 2
+        val beside = left >= s.width && left + m.width <= width - e.width
+        val top = if (beside) maxOf(s.height, m.height, e.height) else maxOf(s.height, e.height)
+        layout(width, if (beside) top else top + m.height) {
+            s.placeRelative(0, (top - s.height) / 2)
+            e.placeRelative(width - e.width, (top - e.height) / 2)
+            m.placeRelative(left, if (beside) (top - m.height) / 2 else top)
         }
     }
 }
@@ -528,18 +571,20 @@ private fun DayDot(letter: Char, done: Boolean, isToday: Boolean, future: Boolea
     val seal = MaterialTheme.colorScheme.primary
     val line = MaterialTheme.colorScheme.outlineVariant
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        val dot = Modifier.size(26.dp)
+        // Grows with the tick in it, as far as seven still fit across.
+        val side = with(LocalDensity.current) { 26.sp.toDp() }.coerceIn(26.dp, 40.dp)
+        val dot = Modifier.size(side)
         Box(
             when {
                 done -> dot.background(seal, CircleShape)
                 // Today stays open until something's done; it doesn't break the streak yet.
-                isToday -> dot.dashedOutline(seal, 13.dp)
-                future -> dot.alpha(0.5f).dashedOutline(line, 13.dp, dash = 2f)
+                isToday -> dot.dashedOutline(seal, side / 2)
+                future -> dot.alpha(0.5f).dashedOutline(line, side / 2, dash = 2f)
                 else -> dot.border(1.5.dp, line, CircleShape)
             },
             contentAlignment = Alignment.Center,
         ) {
-            if (done) Text("✓", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
+            if (done) Text("✓", fontSize = 13.sp, lineHeight = 15.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
         }
         Text(
             letter.toString(),
@@ -574,6 +619,7 @@ private fun Modifier.dashedOutline(color: Color, radius: Dp, dash: Float = 4f): 
 // ------------------------------------------------------------------ words graph
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 private fun WordsSection(words: List<WordDay>, waiting: String?) {
     var all by rememberSaveable { mutableStateOf(false) }
     // Level-filled and imported words aren't in the counts until you meet them, so the level you picked doesn't look ignored.
@@ -610,10 +656,16 @@ private fun WordsSection(words: List<WordDay>, waiting: String?) {
         WordsChart(shown)
         // This week's gains, against the end of the day a week ago.
         val weekAgo = words.getOrNull(words.size - 8) ?: WordDay(0, 0, 0, 0)
-        Row(Modifier.fillMaxWidth()) {
-            Total(last.seen, "seen", last.seen - weekAgo.seen, MaterialTheme.colorScheme.tertiary, Modifier.weight(1f))
-            Total(last.known, "known", last.known - weekAgo.known, MaterialTheme.washi.verdigris, Modifier.weight(1f))
-            Total(last.mastered, "mastered", last.mastered - weekAgo.mastered, MaterialTheme.washi.pine, Modifier.weight(1f))
+        val totals: @Composable (Modifier) -> Unit = { modifier ->
+            Total(last.seen, "seen", last.seen - weekAgo.seen, MaterialTheme.colorScheme.tertiary, modifier)
+            Total(last.known, "known", last.known - weekAgo.known, MaterialTheme.washi.verdigris, modifier)
+            Total(last.mastered, "mastered", last.mastered - weekAgo.mastered, MaterialTheme.washi.pine, modifier)
+        }
+        // At large text each total is as wide as its words, and one that doesn't fit takes the next line.
+        if (largeText()) FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            totals(Modifier.padding(horizontal = 6.dp))
+        } else Row(Modifier.fillMaxWidth()) {
+            totals(Modifier.weight(1f))
         }
         Waiting()
     }
@@ -643,10 +695,17 @@ private fun RangeToggle(all: Boolean, onChange: (Boolean) -> Unit) {
 @Composable
 private fun Total(value: Int, label: String, gain: Int, color: Color, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("$value", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = color, modifier = Modifier.alignByBaseline())
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.alignByBaseline())
-        }
+        // One text, so with large text the label moves under its number whole rather than breaking.
+        Text(
+            buildAnnotatedString {
+                withStyle(SpanStyle(fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = color)) { append("$value") }
+                append(" $label")
+            },
+            style = MaterialTheme.typography.labelMedium,
+            lineHeight = 24.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
         if (gain != 0) {
             Text(
                 buildAnnotatedString {
