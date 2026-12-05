@@ -477,10 +477,13 @@ class Reader(private val lexicon: Lexicon) {
      * An everyday set phrase the tokenizer splits or misreads, as its
      * dictionary entry: ただいま (not ただ + いま before ！), いってきます (not a
      * form of 言う), もしもし (not もしも + し), お大事に (not お + 大事 + に),
-     * あけましておめでとう (not 開ける, "open", and おめでとう).
+     * あけましておめでとう (not 開ける, "open", and おめでとう), and そうですね
+     * (not そう + です + ね) where そう is the adverb, not the ～そう of
+     * おいしそうですね.
      */
     private fun setPhrase(tokens: List<Morpheme>, start: Int): Pair<ReadingWord, Int>? {
         for (phrase in SET_PHRASES) {
+            if (phrase in ADVERB_PHRASES && tokens[start].pos != "副詞") continue
             var end = start
             var text = ""
             while (end < tokens.size && text.length < phrase.length) text += tokens[end++].surface
@@ -716,7 +719,11 @@ class Reader(private val lexicon: Lexicon) {
         private val SET_PHRASES = listOf(
             "あけましておめでとうございます", "あけましておめでとう",
             "お大事に", "もしもし", "ただいま", "おかえりなさい", "おかえり", "いってきます", "いってらっしゃい",
+            "そうですね",
         )
+
+        /** Set phrases read whole only when they start with an adverb, as そうですね does, not おいしそうですね. */
+        private val ADVERB_PHRASES = setOf("そうですね")
 
         /** Set phrases friends say short, which the dictionary has only whole: あけましておめでとう(ございます). */
         private val SHORT_PHRASES = mapOf("あけましておめでとう" to "あけましておめでとうございます")
