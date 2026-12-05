@@ -1121,15 +1121,28 @@ internal fun wordsToOpen(words: Int, allowance: Int, after: Int? = null): String
 
 /**
  * The lock sheet's count of a chapter's new [words] against the [allowance] it opens at, saying how many of
- * them the chapters before it teach, as its row does ([lockReason]).
+ * them the chapters before it teach, as its row does ([lockReason]), and whether reading those opens it.
  */
 internal fun lockWords(words: Int, allowance: Int, earlier: TaughtEarlier?): String {
     val count = "It has $words words you haven't learned"
     val opens = "a chapter this long opens at $allowance."
     if (earlier == null) return "$count; $opens"
-    val teach = if (earlier.from == earlier.to) "Chapter ${earlier.to} teaches" else "Chapters ${earlier.from}–${earlier.to} teach"
+    val one = earlier.chapters.size == 1
+    val teach = if (one) "Chapter ${earlier.to} teaches" else "Chapters ${chapterNumbers(earlier.chapters)} teach"
     val of = if (earlier.words == words) "all" else "${earlier.words}"
-    return "$count. $teach $of of them, and $opens"
+    val read = if (earlier.opens) " Read ${if (one) "it" else "them"} and this chapter opens." else ""
+    return "$count. $teach $of of them, and $opens$read"
+}
+
+/** Rising chapter [numbers], runs joined by a dash: "1–3", "1 and 3", "1–2, 4 and 6". */
+internal fun chapterNumbers(numbers: List<Int>): String {
+    val runs = mutableListOf<IntRange>()
+    for (n in numbers) {
+        val last = runs.lastOrNull()
+        if (last != null && n == last.last + 1) runs[runs.lastIndex] = last.first..n else runs.add(n..n)
+    }
+    val names = runs.map { if (it.first == it.last) "${it.first}" else "${it.first}–${it.last}" }
+    return if (names.size == 1) names.single() else names.dropLast(1).joinToString(", ") + " and " + names.last()
 }
 
 /** What a locked chapter is missing, and the open chapters that have the most of it. */
