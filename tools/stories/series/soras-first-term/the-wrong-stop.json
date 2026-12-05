@@ -1,6 +1,7 @@
 {
   "title": "The wrong stop",
   "plot": "Sora takes Mei and Takumi to the manager's ramen shop, and gets them off the train one stop too early.",
+  "senses": {"降りる": 2},
   "paragraphs": [
     [["ソラ|「今日、ラーメン、行きますか？」", "\"Want to go for ramen today?\""], ["ソラ|「下北沢に、いいラーメン屋があるんです。」", "\"There's a good ramen shop in Shimokitazawa.\""]],
     [["メイ|「行きたいです！」", "\"I'd love to!\""], ["タクミ|「行く！」", "\"I'm in!\""]],

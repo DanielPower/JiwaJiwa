@@ -11,7 +11,7 @@
     [["ここは、人が多い。", "It's packed in here."], ["みんな、カレーを食べている。", "Everyone's eating curry."]],
     [["店員|「いらっしゃいませ！」", "\"Welcome!\""]],
     [["メイ|「えーと…カレーをください。」", "\"Um… curry, please.\""]],
-    {"note": "A thing with を and ください asks for that thing: カレーをください, curry, please. After a verb's て form, ください asks for an action: 待ってください, please wait."},
+    {"note": "A thing with を and ください asks for that thing: カレーをください, curry, please; 水をください, water, please."},
     [["カレーは、お茶か水と一緒だ。", "The curry comes with tea or water."]],
     [["メイ|「お茶をください。」", "\"Tea, please.\""], ["ソラ|「僕も、カレーとお茶をください。」", "\"Curry and tea for me too, please.\""]],
     [["タクミ|「あ、英語の授業の人？」", "\"Oh, you're from English class?\""]],
