@@ -265,6 +265,12 @@ def parse_overrides(path: Path) -> dict[str, dict[str, str]]:
 # others (kanji/04e00-Kaisho.svg) are variant forms.
 KANJIVG_MAIN = re.compile(r"kanji/([0-9a-f]{5})\.svg")
 KANJIVG_PATH = re.compile(r'<path\b[^>]*?\sd="([^"]+)"')
+KANJIVG_DECIMAL = re.compile(r"\d+\.\d+")  # without its sign, so a "-" that separates two numbers stays
+
+
+def round_path(d: str) -> str:
+    """Path data with its numbers to one decimal place: 0.1 on the 109 grid is under a pixel, and saves APK size."""
+    return KANJIVG_DECIMAL.sub(lambda m: f"{float(m[0]):.1f}".rstrip("0").rstrip("."), d)
 
 
 def parse_kanjivg(files: dict[str, str]) -> dict[str, list[str]]:
@@ -273,7 +279,7 @@ def parse_kanjivg(files: dict[str, str]) -> dict[str, list[str]]:
     for name, svg in files.items():
         m = KANJIVG_MAIN.fullmatch(name)
         if m:
-            out[chr(int(m.group(1), 16))] = KANJIVG_PATH.findall(svg)
+            out[chr(int(m.group(1), 16))] = [round_path(d) for d in KANJIVG_PATH.findall(svg)]
     return out
 
 
