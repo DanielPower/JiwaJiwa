@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -156,8 +157,10 @@ private fun gradeLabel(grade: Int?): String? = when (grade) {
 private fun ReadingLine(label: String, readings: List<String>, met: Set<String>) {
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     val red = MaterialTheme.colorScheme.primary
+    // "On" and "Kun" in one column, wide enough for "Kun" and a gap at large text.
+    val labelWidth = with(LocalDensity.current) { maxOf(44.dp, 14.sp.toDp() * 2.2f + 8.dp) }
     Row {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = dim, modifier = Modifier.width(44.dp).padding(top = 3.dp))
+        Text(label, style = MaterialTheme.typography.labelLarge, color = dim, modifier = Modifier.width(labelWidth).padding(top = 3.dp))
         Text(
             buildAnnotatedString {
                 readings.forEachIndexed { i, reading ->

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -22,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -63,7 +65,7 @@ fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel) {
             PracticeButtons(vm)
         } else {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 4.dp)) {
-                PrimaryButton(onClick = vm::kanaLessonDone, modifier = Modifier.weight(1f).height(58.dp)) {
+                PrimaryButton(onClick = vm::kanaLessonDone, modifier = Modifier.weight(1f).heightIn(min = 58.dp)) {
                     Text("Continue", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 }
             }
@@ -151,7 +153,7 @@ private fun Katakana(vm: AppViewModel, preview: Boolean) {
                     Column(
                         Modifier
                             .weight(1f)
-                            .height(64.dp)
+                            .heightIn(min = 64.dp)
                             .clip(WashiShape)
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
                             .clickable { vm.sayKana(katakana) },
@@ -218,8 +220,9 @@ private fun PairRow(plain: String, marked: String, label: String, line: String?,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        val pairWidth = with(LocalDensity.current) { maxOf(112.dp, 34.sp.toDp() * 2 + 18.sp.toDp() + 12.dp) }
         Row(
-            Modifier.width(112.dp),
+            Modifier.width(pairWidth),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         ) {
@@ -289,8 +292,8 @@ private fun SoundChart() {
     Column(Modifier.padding(top = 4.dp)) {
         SOUNDS.forEachIndexed { i, (consonant, cells) ->
             if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.outlineVariant))
-            Row(Modifier.height(24.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(consonant, style = MaterialTheme.typography.bodyMedium, fontSize = 13.sp, color = colors.onSurfaceVariant, modifier = Modifier.width(28.dp))
+            Row(Modifier.heightIn(min = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(consonant, style = MaterialTheme.typography.bodyMedium, fontSize = 13.sp, color = colors.onSurfaceVariant, modifier = Modifier.width(with(LocalDensity.current) { maxOf(28.dp, 13.sp.toDp() * 2) }))
                 for (cell in cells) {
                     val odd = cell.startsWith("!")
                     Text(

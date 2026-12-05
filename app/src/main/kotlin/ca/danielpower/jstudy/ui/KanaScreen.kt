@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -19,6 +20,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,20 +37,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.foundation.text.appendInlineContent
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.TextStyle
@@ -135,7 +136,7 @@ internal fun PracticeButtons(vm: AppViewModel, preview: Boolean = false) {
         TextButton(onClick = { if (preview) vm.closeKana() else vm.practiseKana(know = true) }) {
             Text(if (preview) "Skip" else "I know these", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        PrimaryButton(onClick = { vm.practiseKana() }, modifier = Modifier.weight(1f).height(58.dp)) {
+        PrimaryButton(onClick = { vm.practiseKana() }, modifier = Modifier.weight(1f).heightIn(min = 58.dp)) {
             Text("Practice", fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
     }
@@ -177,7 +178,8 @@ internal fun KanaRow(text: String, label: String, lines: List<String>, onSay: ((
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         // A combined kana (しゃ) is two glyphs wide, too wide for this column at 44sp.
-        Text(text, fontFamily = Gothic, fontSize = if (text.length > 1) 34.sp else 44.sp, lineHeight = 50.sp, modifier = Modifier.width(76.dp), textAlign = TextAlign.Center)
+        val width = with(LocalDensity.current) { maxOf(76.dp, 34.sp.toDp() * 2 + 4.dp) }
+        Text(text, fontFamily = Gothic, fontSize = if (text.length > 1) 34.sp else 44.sp, lineHeight = 50.sp, modifier = Modifier.width(width), textAlign = TextAlign.Center)
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             for (line in lines) MarkedText(line, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
@@ -207,7 +209,7 @@ internal fun LookAlike(notes: List<KanaLookNote>, onSay: (String) -> Unit) {
                 Row {
                     for (text in listOf(note.kana) + note.like) {
                         Column(
-                            Modifier.width(44.dp).clip(WashiShape).clickable { onSay(text) },
+                            Modifier.width(with(LocalDensity.current) { maxOf(44.dp, 34.sp.toDp() + 4.dp) }).clip(WashiShape).clickable { onSay(text) },
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Text(text, fontFamily = Gothic, fontSize = 34.sp, lineHeight = 42.sp)
@@ -405,6 +407,8 @@ private fun FeedbackKana(unit: KanaUnit, mark: String, color: Color, onSay: () -
 @Composable
 private fun Options(q: KanaQuestion, step: KanaStep.Ask, vm: AppViewModel, modifier: Modifier) {
     val answered = step.result != null
+    // One height for all four, with room under the answer for "Right" or "Wrong" at any text size.
+    val height = with(LocalDensity.current) { maxOf(72.dp, ((if (q.listen) 34.sp else 22.sp).toDp() + 13.sp.toDp()) * 1.5f + 4.dp) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         for (row in q.options.chunked(2)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -425,7 +429,7 @@ private fun Options(q: KanaQuestion, step: KanaStep.Ask, vm: AppViewModel, modif
                     Box(
                         Modifier
                             .weight(1f)
-                            .height(72.dp)
+                            .height(height)
                             .clip(WashiShape)
                             .background(container)
                             .border(1.dp, if (answered) container else colors.outline, WashiShape)
@@ -526,18 +530,18 @@ private fun KanaDone(step: KanaStep.Done, vm: AppViewModel) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (step.cardsNext > 0) {
-                PrimaryButton(onClick = vm::kanaThenReview, modifier = Modifier.fillMaxWidth().height(58.dp)) {
+                PrimaryButton(onClick = vm::kanaThenReview, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
                     Text(if (step.cardsNext == 1) "Now 1 card" else "Now ${step.cardsNext} cards", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (step.more > 0) {
-                    SecondaryButton(onClick = vm::moreKana, modifier = Modifier.weight(1f).height(56.dp)) { Text("${step.more} new kana", fontSize = 16.sp) }
+                    SecondaryButton(onClick = vm::moreKana, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) { Text("${step.more} new kana", fontSize = 16.sp) }
                 }
                 if (step.cardsNext > 0) {
-                    SecondaryButton(onClick = vm::closeKana, modifier = Modifier.weight(1f).height(56.dp)) { Text("Done", fontSize = 16.sp) }
+                    SecondaryButton(onClick = vm::closeKana, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) { Text("Done", fontSize = 16.sp) }
                 } else {
-                    PrimaryButton(onClick = vm::closeKana, modifier = Modifier.weight(1f).height(56.dp)) {
+                    PrimaryButton(onClick = vm::closeKana, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
                         Text("Done", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
                 }

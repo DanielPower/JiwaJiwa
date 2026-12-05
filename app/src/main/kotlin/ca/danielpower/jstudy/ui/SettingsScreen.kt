@@ -6,6 +6,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,10 +19,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +48,7 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     state: Screen.Settings,
@@ -71,9 +74,10 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Section("Appearance")
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Theme", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // The chips go under the label when they don't fit beside it.
+            FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Theme", modifier = Modifier.align(Alignment.CenterVertically).padding(end = 12.dp), style = MaterialTheme.typography.bodyLarge)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (mode in ThemeMode.entries) {
                         WashiChip(selected = theme == mode, onClick = { onTheme(mode) }, label = mode.label)
                     }
@@ -321,23 +325,34 @@ private fun Section(title: String) {
     SectionLabel(title, Modifier.padding(top = 4.dp, bottom = 4.dp))
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Stepper(label: String, value: String, onStep: (Int) -> Unit) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    val tight = tightRows()
+    val buttons: @Composable () -> Unit = {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SecondaryButton(onClick = { onStep(-1) }, modifier = Modifier.size(44.dp), contentPadding = PaddingValues(0.dp)) {
+                Text("−", fontSize = 18.sp)
+            }
+            Text(
+                value,
+                modifier = Modifier.widthIn(min = 64.dp).padding(horizontal = if (tight) 8.dp else 0.dp),
+                textAlign = TextAlign.Center,
+                fontFamily = Gothic,
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
+            )
+            SecondaryButton(onClick = { onStep(1) }, modifier = Modifier.size(44.dp), contentPadding = PaddingValues(0.dp)) {
+                Text("+", fontSize = 18.sp)
+            }
+        }
+    }
+    // With little room beside it, a long label takes its own line and the buttons go under it.
+    if (tight) FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, modifier = Modifier.align(Alignment.CenterVertically).padding(end = 12.dp), style = MaterialTheme.typography.bodyLarge)
+        buttons()
+    } else Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        SecondaryButton(onClick = { onStep(-1) }, modifier = Modifier.size(44.dp), contentPadding = PaddingValues(0.dp)) {
-            Text("−", fontSize = 18.sp)
-        }
-        Text(
-            value,
-            modifier = Modifier.widthIn(min = 64.dp),
-            textAlign = TextAlign.Center,
-            fontFamily = Gothic,
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
-        )
-        SecondaryButton(onClick = { onStep(1) }, modifier = Modifier.size(44.dp), contentPadding = PaddingValues(0.dp)) {
-            Text("+", fontSize = 18.sp)
-        }
+        buttons()
     }
 }

@@ -6,14 +6,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,6 +27,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,7 +55,8 @@ fun SetupScreen(state: Screen.Setup, vm: AppViewModel) {
 
     Column(Modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
+            // Each page starts at its top, not where the last one was left.
+            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(key(state.page) { rememberScrollState() }).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
@@ -74,13 +77,13 @@ fun SetupScreen(state: Screen.Setup, vm: AppViewModel) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (index > 0) {
-                SecondaryButton(onClick = vm::setupBack, modifier = Modifier.weight(1f).height(58.dp)) {
+                SecondaryButton(onClick = vm::setupBack, modifier = Modifier.weight(1f).heightIn(min = 58.dp)) {
                     Text("Back", fontSize = 18.sp)
                 }
             }
             PrimaryButton(
                 onClick = if (last) vm::finishSetup else vm::setupNext,
-                modifier = Modifier.weight(1f).height(58.dp),
+                modifier = Modifier.weight(1f).heightIn(min = 58.dp),
             ) {
                 Text(if (last) "Start" else "Next", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
@@ -106,13 +109,15 @@ private fun Help(text: String) {
 /** A script or level with an example: the Japanese large on the left, what it is on the right. */
 @Composable
 private fun Example(japanese: String, name: String, description: String) {
+    // Room for two characters, however large they're set.
+    val japaneseWidth = with(LocalDensity.current) { maxOf(76.dp, 26.sp.toDp() * 2 + 8.dp) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             japanese,
             fontFamily = Gothic,
             fontWeight = FontWeight.Bold,
             fontSize = 26.sp,
-            modifier = Modifier.width(76.dp),
+            modifier = Modifier.width(japaneseWidth),
         )
         Column(Modifier.weight(1f)) {
             Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -163,16 +168,17 @@ internal fun KanaKnownChips(selected: KanaKnown, onSelect: (KanaKnown) -> Unit) 
 }
 
 /** つい に with its romaji over it while new, then plain once practised. Romaji takes its word's colour, as in stories. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RomajiExample() {
     val word = listOf("つ" to "tsu", "い" to "i", "に" to "ni")
-    Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+        Column(Modifier.align(Alignment.Bottom), horizontalAlignment = Alignment.CenterHorizontally) {
             Row { for ((kana, sound) in word) RomajiGlyph(kana, sound) }
             Help("new kana")
         }
-        Text("→", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 26.dp))
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("→", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.Bottom).padding(bottom = 26.dp))
+        Column(Modifier.align(Alignment.Bottom), horizontalAlignment = Alignment.CenterHorizontally) {
             Row { for ((kana, _) in word) RomajiGlyph(kana, null) }
             Help("once practiced")
         }
@@ -181,7 +187,9 @@ private fun RomajiExample() {
 
 @Composable
 private fun RomajiGlyph(kana: String, sound: String?) {
-    Column(Modifier.width(34.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    // Wide enough for the kana, and for "tsu" over it.
+    val width = with(LocalDensity.current) { maxOf(34.dp, 12.sp.toDp() * 2.2f, 28.sp.toDp() + 2.dp) }
+    Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(sound ?: " ", fontSize = 12.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold)
         Text(kana, fontSize = 28.sp, lineHeight = 34.sp, fontFamily = Mincho)
     }
@@ -220,14 +228,15 @@ internal fun ReadLevelChips(selected: Int, onSelect: (Int) -> Unit) {
 }
 
 /** What each level's words start as, for someone who reads at [readLevel]: hardest first. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ReadLevelSummary(readLevel: Int, levelCounts: Map<Int, Int>) {
     Column {
         for (level in readLevel..5) {
             val days = ReadLevel.stabilityDays(readLevel, level) ?: continue
             val mastery = MasteryRules.fromStability(days.toDouble())
-            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("N$level · ${levelCounts[level] ?: 0} words", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            FlowRow(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("N$level · ${levelCounts[level] ?: 0} words", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.align(Alignment.CenterVertically).padding(end = 12.dp))
                 Help(if (mastery >= MasteryRules.OFF_AT) "Mastered, no furigana" else "Known, furigana on tap")
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -256,21 +265,27 @@ private fun ColumnScope.DirectionPage(state: Screen.Setup, vm: AppViewModel) {
         },
         style = MaterialTheme.typography.bodyLarge,
     )
-    Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    val options: @Composable (Modifier) -> Unit = { modifier ->
         DirectionOption(
             selected = !state.vertical,
             onClick = { vm.editSetup { it.copy(vertical = false) } },
             label = "Horizontal",
             description = "Left to right",
-            modifier = Modifier.weight(1f),
+            modifier = modifier,
         ) { HorizontalSample() }
         DirectionOption(
             selected = state.vertical,
             onClick = { vm.editSetup { it.copy(vertical = true) } },
             label = "Vertical",
             description = "Columns right to left",
-            modifier = Modifier.weight(1f),
+            modifier = modifier,
         ) { VerticalSample() }
+    }
+    // Side by side the samples have no room for large characters, so they stack.
+    if (largeText()) Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        options(Modifier.fillMaxWidth())
+    } else Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        options(Modifier.weight(1f))
     }
     Help(
         "Both are ordinary Japanese, so pick whichever is easier to start with. Vertical is good practice " +
@@ -291,6 +306,8 @@ private fun DirectionOption(
     val colors = MaterialTheme.colorScheme
     val card = RoundedCornerShape(14.dp)
     val page = RoundedCornerShape(6.dp)
+    // Tall enough for a few lines or columns of the sample at any text size.
+    val sampleHeight = with(LocalDensity.current) { maxOf(220.dp, SampleSize.toDp() * 9) }
     Column(
         modifier = modifier
             .clip(card)
@@ -303,7 +320,7 @@ private fun DirectionOption(
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(220.dp)
+                .height(sampleHeight)
                 .clip(page)
                 .background(colors.surfaceContainerLowest)
                 .border(1.dp, colors.outlineVariant, page)
