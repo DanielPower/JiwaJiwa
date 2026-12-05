@@ -92,6 +92,9 @@ tasks.test {
     // StoryPathTest reads the stories, their summaries and, when it's been built, the dictionary.
     inputs.files(fileTree("../tools/stories")).withPropertyName("storySources")
     inputs.files(fileTree("../app/src/main/assets/databases") { include("dictionary.db") }).withPropertyName("dictionary")
+    // FontSubsetTest reads the story fonts, their character list and the sources it lists.
+    inputs.files(fileTree("../tools/fonts") { exclude(".cache/**") }, fileTree("../app/src/main/res/font")).withPropertyName("fonts")
+    inputs.files(fileTree("../app/src/main/kotlin/ca/danielpower/jstudy/ui")).withPropertyName("fontSources")
     // EntryMovesTest reads the dictionary build's link overrides.
     inputs.file("../tools/dictionary/overrides.csv").withPropertyName("dictionaryOverrides")
 }
