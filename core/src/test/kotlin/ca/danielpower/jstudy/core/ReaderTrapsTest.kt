@@ -150,6 +150,12 @@ class ReaderTrapsTest {
         // 本当は is 本当 and は, not one word the dictionary doesn't have.
         Case("本当は、行きたい。", "本当", "本当", "ほんとう", "ほんとう"),
         Case("本当は、行きたい。", "は", "は", "は", null, "wa"),
+        // 木の下 is 木, の and 下, "under the tree", not このした.
+        Case("木の下に座った。", "木", "木", "き", "き"),
+        Case("木の下に座った。", "下", "下", "した", "した"),
+        // And the で after it is where, not だ.
+        Case("木の下で、待った。", "下", "下", "した", "した"),
+        Case("木の下で、待った。", "で", "で", "で", null, "de"),
         // A table's lone あの is "that", not the "um" of a pause.
         Case("あの", "あの", "あの", "あの", "あの"),
         // カレー before a comma is the food, not a name.
