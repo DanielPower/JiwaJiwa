@@ -172,11 +172,14 @@ class Reviewer(
     /**
      * [answer] with its card's stability raised to at least [KNOWN_STABILITY], as a review, so it's next
      * due a month or more away. Never lowers it: a word already further out keeps what FSRS gives.
+     * With [fuzz], it comes back on any day from one to two intervals out (29 to 58 days), not the
+     * usual few days either side (#545): the level's first reviews trickle in for weeks (N5 about eight),
+     * and the words that jumped in the first ones all came back a month on while the rest still did.
      */
     private fun known(answer: Answer, progress: WordProgress, now: Long, fuzz: Random?): Answer {
         val stability = maxOf(answer.card.stability!!, KNOWN_STABILITY)
         if (answer.card.state == CardState.REVIEW && stability == answer.card.stability) return answer
-        val days = fsrs.nextInterval(stability).let { if (fuzz != null) fsrs.fuzzed(it, fuzz) else it }
+        val days = fsrs.nextInterval(stability).let { if (fuzz != null) fuzz.nextInt(it, KNOWN_SPREAD * it + 1) else it }
         val dueAt = clock.startOf(clock.dayOf(now) + days)
         val mastery = if (answer.card.direction == Direction.RECOGNITION) MasteryRules.fromStability(stability) else progress.mastery
         val unlock = answer.card.direction == Direction.RECOGNITION && !progress.productionUnlocked && mastery >= MasteryRules.PRODUCTION_AT
@@ -326,6 +329,9 @@ class Reviewer(
          * the reading a tap away doesn't prove the kanji. The next Right answer takes it past.
          */
         val KNOWN_STABILITY = MasteryRules.stabilityFor(MasteryRules.OFF_AT - 1)
+
+        /** How many of its intervals out, at most, a word shown known comes back ([known]). */
+        const val KNOWN_SPREAD = 2
     }
 
     /**

@@ -304,13 +304,42 @@ class CardsTest {
         assertEquals(LogKind.ANSWER, right.log.kind)
         assertEquals(Reviewer.KNOWN_STABILITY to right.card.dueAt, right.log.stabilityAfter to right.log.dueAt)
         assertEquals(50 to 69, right.log.masteryBefore to right.log.masteryAfter)
-        // Fuzz spreads it, never under the month's range.
+        // Fuzz spreads it over one to two months (#545), never sooner.
         val fuzzed = reviewer.answer(known.card, known.progress, correct = true, now = reviewAt, fuzz = Random(3))
-        assertTrue(clock.dayOf(fuzzed.card.dueAt) - day in Fsrs().fuzzRange(29))
+        assertTrue(clock.dayOf(fuzzed.card.dueAt) - day in 29..58)
 
         // From there on FSRS takes it further, as usual.
         val next = reviewer.answer(right.card, right.progress, correct = true, now = right.card.dueAt)
         assertTrue(next.card.stability!! > Reviewer.KNOWN_STABILITY)
+    }
+
+    @Test
+    fun `filled-in words answered right come back spread evenly over one to two months`() {
+        val now = at("2026-10-10T20:00")
+        val known = reviewer.markKnownFor(Card(id = 1, wordId = 7, direction = Direction.RECOGNITION), WordProgress(7), 15, 1, now)
+        val reviewAt = known.card.dueAt + 3_600_000
+        val day = clock.dayOf(reviewAt)
+        val fuzz = Random(5)
+        val answers = (1..600).map { reviewer.answer(known.card, known.progress, correct = true, now = reviewAt, fuzz = fuzz) }
+        val out = answers.map { clock.dayOf(it.card.dueAt) - day }
+        // From the month the floor gives to twice that: the level's first reviews, 15 a day for
+        // about six weeks, no longer all come back a month on while the rest still arrive.
+        assertEquals(29L..58L, out.min()..out.max())
+        assertTrue(out.groupingBy { (it - 29) / 6 }.eachCount().values.all { it in 90..150 }, "spread evenly: $out")
+        // Only the day moves: still known, not mastered, whenever it comes back.
+        assertTrue(answers.all { it.card.stability == Reviewer.KNOWN_STABILITY && it.progress.mastery == MasteryRules.OFF_AT - 1 })
+        assertTrue(answers.all { it.log.dueAt == it.card.dueAt })
+
+        // A filled word's English → Japanese card too.
+        val production = Card(id = 2, wordId = 7, direction = Direction.PRODUCTION)
+        val unlocked = WordProgress(7, mastery = 69, productionUnlocked = true)
+        val firstAnswers = (1..200).map { reviewer.answer(production, unlocked, correct = true, now = reviewAt, fuzz = fuzz, filled = true) }
+        assertEquals(29L..58L, firstAnswers.minOf { clock.dayOf(it.card.dueAt) - day }..firstAnswers.maxOf { clock.dayOf(it.card.dueAt) - day })
+
+        // A word that isn't filled in keeps FSRS's own fuzz, a few days either side.
+        val story = reviewer.answer(answers.first().card.copy(startSource = StartSource.STORY, dueAt = reviewAt), known.progress, correct = true, now = reviewAt, fuzz = fuzz)
+        val plain = reviewer.answer(answers.first().card.copy(startSource = StartSource.STORY, dueAt = reviewAt), known.progress, correct = true, now = reviewAt)
+        assertTrue(clock.dayOf(story.card.dueAt) - day in Fsrs().fuzzRange((clock.dayOf(plain.card.dueAt) - day).toInt()))
     }
 
     @Test
