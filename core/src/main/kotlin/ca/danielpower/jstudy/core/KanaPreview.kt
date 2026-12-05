@@ -10,6 +10,11 @@ package ca.danielpower.jstudy.core
  * gloss; and, for a particle said otherwise than the kana's own sound
  * (は said wa, へ said e), how it's [said]. A kana listed ahead of the
  * text that needs it is shown in a word from a chapter [ahead] (アレックス).
+ *
+ * Its meaning must fit exactly what's shown (#609), so when the gloss is
+ * another word's, that word is the [base]: a changed form's dictionary form
+ * ([changed], わかる for わからない), or the word beside a particle (食券 in
+ * 食券を); a dictionary form in kanji has its [baseReading] (来る, くる).
  */
 data class PreviewKana(
     val kana: String,
@@ -21,8 +26,34 @@ data class PreviewKana(
     val said: String? = null,
     /** How many chapters on the word is: 0 for this chapter's own, else 1 or 2 (a preview looks at most two ahead). */
     val ahead: Int = 0,
+    val base: String? = null,
+    val baseReading: String? = null,
+    val changed: Boolean = false,
+    /** A plain negative (わからない, 来ない): its meaning is turned to match, "don't understand" ([negate]). */
+    val negative: Boolean = false,
+    /** A grammar piece's meaning, from its grammar point, when it has no dictionary entry: すぎだ, "too much". */
+    val grammar: String? = null,
 ) {
     val later: Boolean get() = ahead > 0
+
+    /**
+     * What an example line says before the meaning, when the meaning is
+     * [base]'s: "from わかる," for a changed form, "食券 is" for a word with
+     * a particle. Null when the meaning is the shown word's own.
+     */
+    val meaningOf: String? get() {
+        val base = base ?: return null
+        if (negative) return null
+        return if (changed) "from ${written(base)}," else "${written(base)} is"
+    }
+
+    /**
+     * What an example line says after the meaning: a negative's dictionary form,
+     * "from わかる", once the meaning says what the form does ("don't understand").
+     */
+    val meaningFrom: String? get() = base?.takeIf { negative }?.let { "from ${written(it)}" }
+
+    private fun written(base: String) = if (baseReading != null && baseReading != base) "$base ($baseReading)" else base
 }
 
 /**
@@ -63,8 +94,11 @@ object KanaPreview {
     }
 
     /** The first word of [paragraphs] with [kana] in it as the reader shows it; without [alone], not one that's [kana] by itself. */
-    fun wordWith(kana: String, paragraphs: List<List<ReadingWord>>, alone: Boolean = true): ReadingWord? =
-        paragraphs.asSequence().flatten().firstOrNull { w -> has(w, kana) && (alone || spoken(w) != kana) }
+    fun wordWith(kana: String, paragraphs: List<List<ReadingWord>>, alone: Boolean = true): ReadingWord? {
+        val all = paragraphs.asSequence().flatten().filter { w -> has(w, kana) && (alone || spoken(w) != kana) }
+        // A word or name comes before a grammar piece, which has no meaning to give: すぎだ (#609).
+        return all.firstOrNull { it.kind != WordKind.GRAMMAR } ?: all.firstOrNull()
+    }
 
     /**
      * [kana] in the first short phrase of [paragraphs] that has it as a word
@@ -89,11 +123,11 @@ object KanaPreview {
                     pieces.joinToString("") { it.surface },
                     pieces.joinToString("") { spoken(it) },
                     wordId = other.wordId,
-                    sound = pieces.joinToString(" ") { Romaji.of(spoken(it), it.particles) },
-                    // Its English fits only a sentence the phrase is most of: 日本だ, not 私は in a long one.
-                    sentence = (sentencesBefore + n).takeIf { pieces.size * 2 > length },
+                    sound = sound(pieces),
+                    // Its English fits only a sentence that's the phrase and nothing more: 日本だ, not 食券を in 食券を買った (#609).
+                    sentence = (sentencesBefore + n).takeIf { pieces.size == length },
                     said = said,
-                )
+                ).let { p -> if (p.sentence != null) p else glossedBy(p, other) }
             }
             sentencesBefore += ranges.size
         }
@@ -114,10 +148,40 @@ object KanaPreview {
      * The line over a later word's kana: "For アレックス (arekkusu, Alex), in the next chapter" (or "in 2 chapters"),
      * its [meaning] (a name in English, else a short gloss) in the brackets, or just its romaji without one.
      */
-    fun laterLine(p: PreviewKana, meaning: String): String {
-        val said = listOfNotNull(p.reading.takeIf { it != p.word }, p.sound ?: Romaji.of(p.reading), meaning.ifEmpty { null })
+    fun laterLine(p: PreviewKana, meaning: String, of: String? = p.meaningOf, from: String? = p.meaningFrom): String {
+        // A meaning that's another word's says whose, quoted to keep it apart: "from 食べる, “to eat”", "“don't understand”, from わかる".
+        val glossed = meaning.ifEmpty { null }?.let { m ->
+            when {
+                of != null -> "$of “$m”"
+                from != null -> "“$m”, $from"
+                else -> m
+            }
+        }
+        val said = listOfNotNull(p.reading.takeIf { it != p.word }, p.sound ?: Romaji.of(p.reading), glossed)
         val where = if (p.ahead <= 1) "the next chapter" else "${p.ahead} chapters"
         return "For ${p.word} (${said.joinToString(", ")}), in $where"
+    }
+
+    /**
+     * A plain negative's meaning, from its dictionary form's (#609): its first gloss
+     * alone, since "don't understand; don't comprehend; don't grasp" reads as a list.
+     * "to understand" is "don't understand"; anything else, an adjective's
+     * "expensive", is "not expensive".
+     */
+    fun negate(meaning: String): String =
+        meaning.substringBefore("; ").let { if (it.startsWith("to ")) "don't " + it.removePrefix("to ") else "not $it" }
+
+    /**
+     * A phrase's romaji, a space between its words, except after a small っ,
+     * which doubles the next word's first sound: 入っちゃ is haiccha, not hai' cha.
+     */
+    private fun sound(pieces: List<ReadingWord>): String = buildString {
+        pieces.forEachIndexed { i, w ->
+            val kana = spoken(w)
+            val tsu = Romaji.isSmallTsu(kana.takeLast(1))
+            if (i > 0 && !Romaji.isSmallTsu(spoken(pieces[i - 1]).takeLast(1))) append(' ')
+            append(Romaji.of(kana, w.particles, next = pieces.getOrNull(i + 1)?.let(::spoken)?.takeIf { tsu }))
+        }
     }
 
     /** "は is ha; as a particle it's said wa", for a kana [PreviewKana.said] otherwise. */
@@ -133,5 +197,22 @@ object KanaPreview {
     /** The word as the reader shows it in kana: furigana over its kanji, its own kana elsewhere. */
     private fun spoken(word: ReadingWord) = if (word.ruby.isEmpty()) word.surface else word.ruby.joinToString("") { it.ruby ?: it.base }
 
-    private fun preview(kana: String, word: ReadingWord) = PreviewKana(kana, word.surface, spoken(word), word.wordId)
+    private fun preview(kana: String, word: ReadingWord) = glossedBy(PreviewKana(kana, word.surface, spoken(word), word.wordId), word)
+
+    /**
+     * [p] glossed by [word]'s meaning: a changed form (わからない), any word
+     * not in its dictionary form, by its
+     * dictionary form's, named as such; a word other than the one shown (食券
+     * beside を), named too.
+     */
+    private fun glossedBy(p: PreviewKana, word: ReadingWord): PreviewKana = when {
+        // A grammar piece with no entry (すぎだ) means what its point does: "too much".
+        word.wordId == null && word.grammar.isNotEmpty() && word.surface == p.word -> p.copy(grammar = word.grammar.first().point.meaning)
+        // Not only a conjugation: 読ん, いいじゃん and 入っ are changed forms of 読む, いい and 入る too.
+        word.lemma.isNotEmpty() && word.lemma != word.surface ->
+            p.copy(base = word.lemma, baseReading = null, changed = true, negative = word.conjugation == listOf("negative"))
+        // Its reading is in the phrase's already: "in 食券を (しょっけんを, shokken o), 食券 is …".
+        word.surface != p.word -> p.copy(base = word.surface)
+        else -> p
+    }
 }

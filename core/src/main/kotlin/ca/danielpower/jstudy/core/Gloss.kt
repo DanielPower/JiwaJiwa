@@ -10,6 +10,9 @@ object Gloss {
     const val BRIEF_CHARS = 40
     private const val BRIEF_GLOSSES = 3
 
+    /** A first gloss longer than this is a description, not a meaning to remember. */
+    const val LONG_CHARS = 30
+
     /**
      * [glosses] (one sense's) without bracketed notes, and only as many as fit
      * in [BRIEF_CHARS] joined by "; ", at most three and always the first:
@@ -20,10 +23,14 @@ object Gloss {
      * stay (and count toward the length): there the English is all the learner
      * has, and a note is often what tells two words apart, いる's "to be (of
      * animate objects)" from ある's, 寝る's "to sleep (lying down)" from 眠る's.
+     *
+     * A first gloss over [LONG_CHARS] gives way to the sense's shortest, alone:
+     * ライブハウス is "live music club", not "shop, bar, etc. where live jazz, … is performed" (#609).
      */
     fun brief(glosses: List<String>, keepNotes: Boolean = false): String {
         val kept = glosses.map { if (keepNotes) it.trim() else plain(it) }.filter { it.isNotEmpty() }.distinct()
         if (kept.isEmpty()) return ""
+        if (kept.first().length > LONG_CHARS) return kept.minBy { it.length }
         var out = kept.first()
         for (g in kept.drop(1).take(BRIEF_GLOSSES - 1)) {
             if (out.length + 2 + g.length > BRIEF_CHARS) break
