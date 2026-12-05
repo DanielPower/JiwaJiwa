@@ -238,7 +238,7 @@ internal fun openBranches(path: List<SeriesEntry>, points: Map<String, BranchPoi
 
 /** A story on the main line, not a side story or branch, with a chapter open to read. */
 private fun openMainLine(entry: SeriesEntry, state: Screen.Stories) =
-    !entry.series.side && entry.series.id !in state.branches && entry.next != null
+    !entry.series.side && entry.series.id !in state.offMain && entry.next != null
 
 /** The Read tab's rows for [state], with the folds open or not. */
 internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen: Boolean, branchesOpen: Boolean = false): List<ReadRow> = buildList {
@@ -349,7 +349,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
         items(rows, key = { it.key }, contentType = { it::class }) { row ->
             when (row) {
                 ReadRow.Title -> Text("Read", style = MaterialTheme.typography.headlineMedium)
-                ReadRow.Progress -> PathProgress(state.path, state.branches.keys)
+                ReadRow.Progress -> PathProgress(state.path, state.next?.series?.id, state.offMain)
                 is ReadRow.PaceMeter -> PaceMeter(row.pace)
                 is ReadRow.Nudge -> NudgeCard(row.pace, onReview = vm::startReview)
                 is ReadRow.Label -> SectionLabel(row.text, Modifier.padding(top = if (row.gap) 8.dp else 0.dp))
@@ -715,7 +715,7 @@ private fun newLabel(entry: ChapterEntry): String {
  * chapters and filled as far as you've read it. Side stories aren't counted.
  */
 @Composable
-private fun PathProgress(path: List<SeriesEntry>, branches: Set<String>) {
+private fun PathProgress(path: List<SeriesEntry>, next: String?, offMain: Set<String>) {
     val main = progressStories(path)
     if (main.isEmpty()) return
     val seal = MaterialTheme.colorScheme.primary
@@ -737,7 +737,7 @@ private fun PathProgress(path: List<SeriesEntry>, branches: Set<String>) {
                 }
             }
         }
-        val current = nowIn(main, branches)
+        val current = nowIn(main, next, offMain)
         Text(
             if (current < 0) {
                 buildAnnotatedString { append("Every story on the path read") }
@@ -755,12 +755,15 @@ private fun PathProgress(path: List<SeriesEntry>, branches: Set<String>) {
 }
 
 /**
- * Which of [PathProgress]'s [stories] you're in: the first unfinished one, main line before [branches]
- * as Home picks (#516), or -1 once all are read.
+ * Which of [PathProgress]'s [stories] you're in: the one Home suggests ([next], by id), branch or not,
+ * while it's counted and unfinished; else the first unfinished one, main line before [offMain] (#516);
+ * or -1 once all are read.
  */
-internal fun nowIn(stories: List<SeriesEntry>, branches: Set<String>): Int {
+internal fun nowIn(stories: List<SeriesEntry>, next: String?, offMain: Set<String>): Int {
     val unfinished = stories.indices.filter { stories[it].readCount < stories[it].chapters.size }
-    return Suggest.mainLineFirst(unfinished) { stories[it].series.id in branches }.firstOrNull() ?: -1
+    return unfinished.firstOrNull { stories[it].series.id == next }
+        ?: Suggest.mainLineFirst(unfinished) { stories[it].series.id in offMain }.firstOrNull()
+        ?: -1
 }
 
 /**

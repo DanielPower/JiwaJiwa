@@ -153,7 +153,12 @@ object Suggest {
     }
 
     /** [stories] with the main line ahead of the branches off it, each in the order they came (#516). */
-    fun <T> mainLineFirst(stories: List<T>, branch: (T) -> Boolean): List<T> = stories.sortedBy(branch)
+    fun <T> mainLineFirst(stories: List<T>, branch: (T) -> Boolean): List<T> =
+        stories.partition { !branch(it) }.let { (main, branches) -> main + branches }
+
+    /** Where a chapter's end page goes once its story ([here]) has no next: the first other [open] one, main line first (#516). */
+    fun <T> otherStory(stories: List<T>, here: (T) -> Boolean, open: (T) -> Boolean, branch: (T) -> Boolean): T? =
+        mainLineFirst(stories.filter { !here(it) && open(it) }, branch).firstOrNull()
 
     /** Chapters a started story may have left with nothing new and still be offered: a quick end to its arc. */
     const val CLOSING = 2

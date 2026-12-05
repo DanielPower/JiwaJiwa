@@ -111,6 +111,18 @@ class ReadRowsTest {
     }
 
     @Test
+    fun `a started branch stays first among the branches while a main-line story leads`() {
+        val early = series("early", read = 1)
+        val late = series("late")
+        val points = mapOf("early" to point(0), "late" to point(5))
+        val state = Screen.Stories(listOf(ramen, share, late, early), next = ramen.chapters[1], branches = points.mapValues { it.value.label }, branchPoints = points)
+        assertEquals(
+            listOf("label:Next on your path", "lead:ramen", "main:share", "label:Branching off your path", "branching:early", "branching:late"),
+            keys(state).drop(2),
+        )
+    }
+
+    @Test
     fun `with a branch leading, the open main-line stories still come before the other branches`() {
         val sora = series("sora", read = 1)
         val other = series("other")

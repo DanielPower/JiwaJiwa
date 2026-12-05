@@ -273,6 +273,15 @@ class HomeTest {
         assertEquals(listOf("b", "d", "a", "c"), Suggest.mainLineFirst(listOf("a", "b", "c", "d")) { it == "a" || it == "c" })
     }
 
+    @Test
+    fun `a finished story's end page goes to another open main-line story before a branch`() {
+        val stories = listOf("housemate", "sora", "locked", "job")
+        fun other(open: Set<String>) = Suggest.otherStory(stories, here = { it == "housemate" }, open = { it in open }) { it == "sora" }
+        assertEquals("job", other(setOf("housemate", "sora", "job")))
+        assertEquals("sora", other(setOf("housemate", "sora")))
+        assertNull(other(setOf("housemate")))
+    }
+
     // ------------------------------------------------------------ suggestion
 
     // Chapters 1 to 10: read up to 9, 10 open, and with [locked] closed.
