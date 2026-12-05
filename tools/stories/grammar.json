@@ -940,12 +940,12 @@
   },
   {
     "id": "ba", "title": "～ば", "title_en": "If", "points": ["ba"],
-    "unmet": ["よければ"],
-    "unmet_why": "いい's ば form is irregular: よければ, from 良い, the older word for いい, which the stories haven't used yet.",
+    "unmet": ["よければ", "よい"],
+    "unmet_why": "いい's ば form is irregular: よければ, from よい (良い), the older word for いい, which the stories haven't used yet. The note names よい to explain it.",
     "summary": "ば on a verb or adjective says \"if\": 頑張れば, if I work at it. With いい after it, it says what to do: どうすればいい？ what should I do?",
     "parts": [
       ["免許って、どうすればいい？", "So what do I do to get a license?"],
-      "To make it, change a verb's last sound to the え row and add ば: 行く, 行けば; 頑張る, 頑張れば. する becomes すれば. An adjective swaps い for ～ければ: 安い, 安ければ.",
+      "To make it, change a verb's last sound to the え row and add ば: 行く, 行けば; 頑張る, 頑張れば. する becomes すれば. An adjective swaps い for ～ければ: 安い, 安ければ. いい is the odd one: it changes as よい, its older form, so よければ.",
       ["教習所に行けばいいです。", "You just go to a driving school."],
       "～ばいい says what to do, or that it's all you need: もっとバイトすればいい, just work more shifts.",
       ["毎日、練習すれば、できるよ。", "If you practice every day, you can do it."]
@@ -961,7 +961,9 @@
       ]
     },
     "more": [
-      "～ば and ～たら both say \"if\". ～ば states a condition and what follows from it, and is common in advice: ～ばいい, \"you just need to…\" ～たら is for one particular \"if\" or \"when\" happening.",
+      "～ば and ～たら both say \"if\". ～ば states a condition and what follows from it, and is common in advice: ～ばいい, \"you just need to…\" ～たら is for one particular \"if\" or \"when\" happening. Side by side:",
+      ["安ければ、買う。", "If it's cheap, I buy it."],
+      ["家に帰ったら、電話するね。", "When I get home, I'll call you."],
       "The ～なきゃ of 行かなきゃ is short for 行かなければ, the ば form of 行かない: if I don't go, that's no good."
     ]
   }
