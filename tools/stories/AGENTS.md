@@ -82,6 +82,19 @@ has no tokenizer of its own: what the check passes is exactly what it shows.
   fine, and so is a single kana named as a sound (い, だ, ゃ): it's shown
   as written. The check fails a reading in brackets after a word.
 
+## Story canon
+
+Decided on #667. Hold new and reworded chapters to these; some older ones
+are still to be brought into line.
+
+- Alex arrives in early spring. The Share House 15 is when the cherry
+  blossoms come out, not the change of season.
+- Miho is a visitor at the share house, not a housemate.
+- Alex's hometown is a small coastal town in Quebec, 13 hours behind Tokyo
+  in summer and 14 in winter (Messages from Canada 6 and 7).
+- Yuki's Song relies on lessons from Miho's Manga and Kenta's First Job,
+  which are both main line.
+
 ## Writing a chapter
 
 To continue a story you don't need the others: read its `SUMMARY.md`, its
@@ -105,6 +118,9 @@ least 3), it may bring in one grammar topic its story hasn't used yet
 (and should usually bring in none, see the grammar pace below), and every
 word should appear in at least two chapters. Side stories have nothing new
 at all.
+
+The allowance is a ceiling, not a target (#667). A chapter that comes in
+under it is fine, and no line should exist only to fit a word in.
 
 ### Grammar pace
 
