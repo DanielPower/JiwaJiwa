@@ -54,6 +54,10 @@ internal object Tokens {
         return verb.takeIf { tokens.getOrNull(1)?.base == "ます" }?.copy(reading = t.readingOrSurface)
     }
 
+    /** Whether the tokenizer's dictionary reads [word] whole as an adjective (赤い, 黄色い). */
+    private fun isAdjective(word: String): Boolean =
+        Reader.tokenizer.tokenize(word).map { it.morpheme() }.singleOrNull()?.let { it.pos == "形容詞" && it.base == word } == true
+
     fun repair(tokens: List<Morpheme>): List<Morpheme> {
         val out = ArrayList<Morpheme>(tokens.size + 2)
         var i = 0
@@ -64,14 +68,14 @@ internal object Tokens {
                 i += split.second
                 continue
             }
-            out += word(tokens[i], tokens.getOrNull(i - 1), tokens.getOrNull(i + 1), tokens.getOrNull(i - 2))
+            out += word(tokens[i], tokens.getOrNull(i - 1), tokens.getOrNull(i + 1), tokens.getOrNull(i - 2), tokens.getOrNull(i + 2))
             i++
         }
         return out
     }
 
     /** A token read as the wrong word, given the tokens around it. */
-    private fun word(t: Morpheme, prev: Morpheme?, next: Morpheme?, before: Morpheme?): Morpheme = when {
+    private fun word(t: Morpheme, prev: Morpheme?, next: Morpheme?, before: Morpheme?, after: Morpheme?): Morpheme = when {
         // 行っ(た) is 行く, "went", far more often than 行う, "carried out", which the tokenizer sometimes picks.
         t.base == "行う" && t.surface == "行っ" -> t.copy(base = "行く", reading = "いっ", type = "五段・カ行促音便")
         // 勝っ(たら) is 勝つ, "win", not 勝る, "surpass", which the tokenizer picks opening a sentence.
@@ -128,6 +132,13 @@ internal object Tokens {
         // stem of 茶色い, which only comes before がる or さ.
         t.pos == "形容詞" && t.form == "ガル接続" && next?.surface == "の" && next.pos == "名詞" && next.pos2 == "非自立" ->
             Morpheme(t.surface, "名詞", "一般", "*", "*", "*", t.surface, t.readingOrSurface)
+        // 物 after an adjective or verb (欲しい物, つまらないもの, 買ったもの) is the word "thing", not grammar, but the
+        // もの of だもの ("because") and of ～ものだ ending a sentence ("that's what one does", 早く寝るものだ) stays
+        // as it is. つまらない物だけど goes on past the だ, so it's still the thing.
+        (t.surface == "物" || t.surface == "もの") && t.pos == "名詞" && t.pos2 == "非自立" &&
+            (prev?.pos == "形容詞" || prev?.pos == "動詞" || (prev?.pos == "助動詞" && prev.base in setOf("た", "ない"))) &&
+            !(next?.pos == "助動詞" && next.base in setOf("だ", "です") && (after == null || after.pos == "記号" || after.pos2 == "終助詞")) ->
+            t.copy(pos2 = "一般", pos3 = "*")
         // ます quoted with です (「です、ます」) is the ending, not 鱒, a trout.
         t.surface == "ます" && t.pos == "名詞" && prev?.pos == "記号" && before?.base == "です" ->
             Morpheme("ます", "助動詞", "*", "*", "基本形", "特殊・マス", "ます", "ます")
@@ -151,6 +162,13 @@ internal object Tokens {
                 ) to 3
             verbStem != null ->
                 listOf(verbStem, Morpheme("すぎ", "動詞", "非自立", "*", "連用形", "一段", "すぎる", "すぎ")) to 2
+            // 赤い服 and 黄色い服 are an adjective and 服, not 赤 or 黄色 and い服, an old spelling of 衣服 the
+            // tokenizer sometimes prefers (after 「). Only where the noun and い is an adjective: 犬い isn't.
+            t.pos == "名詞" && next?.surface == "い服" && isAdjective(t.surface + "い") ->
+                listOf(
+                    Morpheme(t.surface + "い", "形容詞", "自立", "*", "基本形", "形容詞・アウオ段", t.surface + "い", t.readingOrSurface + "い"),
+                    Morpheme("服", "名詞", "一般", "*", "*", "*", "服", "ふく"),
+                ) to 2
             // えっと on its own (えっと…, えっと、コーヒー) is "um", not えっ and the quoting と.
             t.surface == "えっ" && next?.surface == "と" && (after == null || after.pos == "記号") ->
                 listOf(Morpheme("えっと", "感動詞", "*", "*", "*", "*", "えっと", "えっと")) to 2

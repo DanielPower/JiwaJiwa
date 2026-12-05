@@ -175,11 +175,33 @@ class ReaderTrapsTest {
         // A color before の that stands for a thing is the noun, not the stem of 茶色い.
         Case("茶色のと、黄色いのがあった。", "茶色", "茶色", "ちゃいろ", "ちゃいろ"),
         Case("茶色のがいい。", "茶色", "茶色", "ちゃいろ", "ちゃいろ"),
+        // 黄色い服 after 「 is 黄色い and 服, not 黄色 and い服, an old spelling of 衣服.
+        Case("「黄色い服は、着たことがない。」", "黄色い", "黄色い", "きいろい", "きいろい"),
+        Case("「赤い服を着た。」", "服", "服", "ふく", "ふく"),
+        // But only where the noun and い is an adjective: 犬い isn't, so 犬 stays.
+        Case("「犬い服。」", "犬", "犬", "いぬ", "いぬ"),
+        // 物 after an adjective or verb is the word "thing", even with だ after it when the sentence goes on.
+        Case("「つまらない物だけど。」", "物", "物", "もの", "もの"),
+        Case("欲しい物がある。", "欲しい", "欲しい", "ほしい", "ほしい"),
+        Case("欲しい物がある。", "物", "物", "もの", "もの"),
+        Case("買ったものを見せた。", "もの", "もの", "もの", "もの"),
         // ～てほしい is one tap on the verb, and ほしい after a thing stays the word 欲しい.
         Case("みんなに来てほしい。", "来てほしい", "来る", "きてほしい", "くる", "te-hoshii"),
         Case("何もしてほしくない。", "してほしくない", "する", "してほしくない", "する", "te-hoshii"),
         Case("ケーキがほしい。", "ほしい", "ほしい", "ほしい", "ほしい"),
     )
+
+    @Test
+    fun `もの ending a sentence with だ or です is ～ものだ, not the word 物`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            for (text in listOf("早く寝るものだ。", "子供は早く寝るものです。", "早く寝るものだよ。")) {
+                val w = tools.reader.words(text).first { it.surface == "もの" }
+                assertTrue(w.kind != WordKind.WORD, "$text: もの read as the word ${w.lemma}")
+            }
+        }
+    }
 
     @Test
     fun `the reader reads everyday Japanese it once got wrong`() {
