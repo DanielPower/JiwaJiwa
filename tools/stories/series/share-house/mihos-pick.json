@@ -2,11 +2,12 @@
   "title": "Miho's pick",
   "plot": "Miho recommends manga, and Alex buys them all.",
   "paragraphs": [
-    [["アレックス|「すみません、ミホさん。」", "\"Excuse me, Miho.\""], ["ミホ|「はい？」", "\"Yes?\""]],
+    [["今日も、マンガの店に来た。", "I came to the manga shop again today."], ["アレックス|「すみません、ミホさん。」", "\"Excuse me, Miho.\""], ["ミホ|「はい？」", "\"Yes?\""]],
     [["ミホ|「アレックスさん、マンガは好きですか？」", "\"Alex, do you like manga?\""], ["アレックス|「好きです！」", "\"I love it!\""]],
-    [["ミホ|「これは、好きですか？」", "\"Do you like this one?\""], ["アレックス|「好きです！」", "\"I love it!\""]],
+    [["ミホ|「ちょっと待ってください。」", "\"One moment, please.\""], ["ミホ|「これは、好きですか？」", "\"Do you like this one?\""], ["アレックス|「好きです！」", "\"I love it!\""]],
     [["ミホ|「じゃあ、これも。おもしろいですよ。」", "\"Then this one too. It's good.\""]],
     [["アレックス|「これもおもしろいですか？」", "\"Is this one good too?\""], ["ミホ|「はい、おもしろいです。」", "\"Yes, it's good.\""]],
-    [["アレックス|「…買います！」", "\"…I'll take it!\""], ["アレックス|「これも買います！」", "\"This one too!\""]]
+    [["アレックス|「…買います！」", "\"…I'll take it!\""], ["アレックス|「これも買います！」", "\"This one too!\""], ["アレックス|「これは、ケンタに買います！」", "\"And this one's for Kenta!\""]],
+    [["ミホ|「休みの日に、店に来てくださいね。」", "\"Come by the shop on your days off.\""]]
   ]
 }

@@ -1,6 +1,6 @@
 {
   "title": "Hanami",
-  "plot": "Hanami with Miho under the cherry blossoms, and photos; Kenta stays in bed.",
+  "plot": "Hanami with Miho under the cherry blossoms, and photos; Kenta stays in his room gaming.",
   "topic": "de",
   "paragraphs": [
     [["今日は休みだ。", "It's my day off."], ["ユキと、公園でミホさんを待っている。", "Yuki and I are waiting for Miho in the park."]],
@@ -9,7 +9,7 @@
     [["ミホ|「アレックスさん、桜は好きですか？」", "\"Alex, do you like cherry blossoms?\""], ["アレックス|「好きです！」", "\"I do!\""]],
     [["ミホ|「ユキさんも、桜は好きですか？」", "\"Do you like them too, Yuki?\""], ["ユキ|「好きだよ！」", "\"I love them!\""]],
     [["アレックス|「写真、撮りたい！」", "\"I want to take a picture!\""], ["ユキ|「いいね！ここで撮って！」", "\"Sure! Take it here!\""]],
-    [["ミホ|「ケンタさんは、どこですか？」", "\"Where's Kenta?\""], ["ユキ|「…部屋。今日も、眠い。」", "\"…In his room. Sleepy again.\""]],
+    [["ミホ|「ケンタさんは、どこですか？」", "\"Where's Kenta?\""], ["ユキ|「…部屋で、ゲームやってる。」", "\"…In his room, playing games.\""]],
     [["友達の写真も、撮った。", "I took pictures of my friends, too."]]
   ]
 }
