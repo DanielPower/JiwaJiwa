@@ -76,6 +76,7 @@ import ca.danielpower.jstudy.core.PathStart
 import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.StepGap
 import ca.danielpower.jstudy.core.StepNeeds
+import ca.danielpower.jstudy.core.StepWord
 import ca.danielpower.jstudy.core.StoryPath
 import ca.danielpower.jstudy.core.romajiLine
 import ca.danielpower.jstudy.core.sentenceRanges
@@ -430,7 +431,10 @@ data class SeriesEntry(val series: PathSeries, val chapters: List<ChapterEntry>)
 /** Why a chapter is locked, and what would open it. */
 data class LockInfo(
     val entry: ChapterEntry,
-    /** New words with dictionary entries, headed as the chapter writes them ([Headword.shown]), each with its reading unless that's kana. */
+    /**
+     * New words with dictionary entries, headed as the chapter writes them ([Headword.shown]), each with its reading
+     * unless that's kana; those earlier chapters teach come last ([toLearnFirst]).
+     */
     val words: List<Pair<String, String?>>,
     /** Grammar it uses that you haven't seen, with the chapters that teach it. */
     val grammar: List<Pair<GrammarTopic, List<ChapterEntry>>>,
@@ -440,24 +444,47 @@ data class LockInfo(
     val earlier: TaughtEarlier?,
 )
 
-/** [words] of a chapter's new words, taught by the unread chapters before it numbered [from] to [to]. */
-data class TaughtEarlier(val from: Int, val to: Int, val words: Int)
+/**
+ * The unread chapters numbered [chapters], before a locked one in its story, that share new words with it:
+ * [keys] are those words' [StepWord.key]s. [opens] when reading just those chapters, in order, opens it.
+ */
+data class TaughtEarlier(val chapters: List<Int>, val keys: Set<String>, val opens: Boolean) {
+    /** The last of them. */
+    val to get() = chapters.last()
+
+    /** How many of the locked chapter's new words they teach. */
+    val words get() = keys.size
+}
 
 /**
- * What the unread chapters before [entry] in its [story] teach of its new words, from the first of them that
- * has one to the last, so a chapter that wouldn't help is never named. Null when none does.
+ * What the unread chapters before [entry] in its [story] teach of its new words. Only those with one of them
+ * are named, so a chapter that wouldn't help never is. Null when none does.
  */
 fun taughtEarlier(entry: ChapterEntry, story: List<ChapterEntry>): TaughtEarlier? {
     // A word with no dictionary entry is never learned, so reading doesn't teach it.
     val wanted = entry.gap.words.filter { it.wordId != null }.mapTo(HashSet()) { it.key }
-    val taught = HashSet<String>()
     val teachers = story.filter { c ->
-        c.chapter.number < entry.chapter.number && !c.read && !c.atLevel &&
-            c.gap.words.filter { it.key in wanted }.onEach { taught.add(it.key) }.isNotEmpty()
+        c.chapter.number < entry.chapter.number && !c.read && !c.atLevel && c.gap.words.any { it.key in wanted }
     }
     if (teachers.isEmpty()) return null
-    return TaughtEarlier(teachers.first().chapter.number, teachers.last().chapter.number, entry.gap.words.count { it.key in taught })
+    // Read them one after another: each has to be open when you get to it, and then so does [entry].
+    val learned = HashSet<String>()
+    val met = HashSet<String>()
+    fun open(c: ChapterEntry) =
+        c.gap.copy(words = c.gap.words.filter { it.wordId == null || it.key !in learned }, grammar = c.gap.grammar - met).ready
+    var reachable = true
+    for (c in teachers) {
+        reachable = reachable && open(c)
+        learned += c.gap.words.map { it.key }
+        met += c.chapter.story.teaches
+    }
+    val keys = wanted.filterTo(HashSet()) { it in learned }
+    return TaughtEarlier(teachers.map { it.chapter.number }, keys, opens = reachable && open(entry))
 }
+
+/** A locked chapter's new [words] with those the chapters before it won't teach first, since those are the ones to learn. */
+fun toLearnFirst(words: List<StepWord>, earlier: TaughtEarlier?): List<StepWord> =
+    words.sortedBy { earlier != null && it.key in earlier.keys }
 
 /** A grammar topic for the Dictionary tab's Grammar list: whether you've met it, where it's taught, and its page. */
 data class GrammarRow(val topic: GrammarTopic, val seen: Boolean, val taughtIn: ChapterEntry?, val pageId: Long)
@@ -1342,10 +1369,11 @@ class Repository private constructor(context: Context) {
             .sortedByDescending { it.second }
             .take(3)
         val story = path.first { s -> s.chapters.any { it === entry } }.chapters
+        val earlier = taughtEarlier(entry, story)
         val found = dictionary.words(missing)
         return LockInfo(
             entry = entry,
-            words = entry.gap.words.mapNotNull { w ->
+            words = toLearnFirst(entry.gap.words, earlier).mapNotNull { w ->
                 w.wordId?.let { found[it] }?.let { word ->
                     val title = Headword.shown(w.lemma, word.display)
                     title to word.kana.takeUnless { Kana.isKana(title) }
@@ -1353,7 +1381,7 @@ class Repository private constructor(context: Context) {
             },
             grammar = grammar,
             sources = sources,
-            earlier = taughtEarlier(entry, story),
+            earlier = earlier,
         )
     }
 

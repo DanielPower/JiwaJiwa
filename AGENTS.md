@@ -562,7 +562,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   `StoryCatalog.branchPoint`). A story page's first locked chapter doesn't
   count words the unread chapters before it teach ("Opens after Ch. 2",
   naming the last of them that shares a word), and its lock sheet splits the
-  count the same way.
+  count the same way, naming only those chapters ("Chapters 1 and 3"). It
+  adds "Read them and this chapter opens." only when reading them in order
+  would (each open by its turn, no other grammar missing), and lists first
+  the words they won't teach (#503).
 - A story with one chapter opens straight to it; one with more has a page
   listing its chapters and the people met so far. Titles are English, with
   Japanese where it fits. Chapters and grammar pages are saved in the
