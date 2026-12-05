@@ -18,6 +18,28 @@ class SessionTest {
 
     private fun newCard(id: Long) = Card(id = id, wordId = id, direction = Direction.RECOGNITION)
 
+    @Test
+    fun `a first session with only learning cards shows just that count`() {
+        assertEquals(listOf(CardCount.LEARNING to 9), CardCount.shown(new = 0, learning = 9, due = 0))
+    }
+
+    @Test
+    fun `counts above zero show in order, new then learning then due`() {
+        assertEquals(listOf(CardCount.NEW to 2, CardCount.DUE to 5), CardCount.shown(new = 2, learning = 0, due = 5))
+        assertEquals(
+            listOf(CardCount.NEW to 1, CardCount.LEARNING to 2, CardCount.DUE to 3),
+            CardCount.shown(new = 1, learning = 2, due = 3),
+        )
+    }
+
+    @Test
+    fun `all three counts show when every one is zero`() {
+        assertEquals(
+            listOf(CardCount.NEW to 0, CardCount.LEARNING to 0, CardCount.DUE to 0),
+            CardCount.shown(new = 0, learning = 0, due = 0),
+        )
+    }
+
     private fun review(id: Long) = Card(
         id = id, wordId = id, direction = Direction.RECOGNITION, state = CardState.REVIEW,
         stability = 5.0, difficulty = 5.0, lastReviewAt = at("2026-10-05T09:00"),

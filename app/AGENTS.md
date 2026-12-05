@@ -73,7 +73,9 @@ only drops its glyph names, which Android never reads (#473). Use the shared com
 in `ui/Washi.kt` (`PrimaryButton`, `SealButton`, `SecondaryButton`,
 `WashiChip`, `LevelSeal`, bottom nav, line icons) for new screens rather than
 stock Material ones. New/learning/review counts are labeled in English
-("3 learning", "0 due"), not 新/習/復, which a beginner can't read (issue #82).
+("9 learning", "3 due"), not 新/習/復, which a beginner can't read (issue #82).
+A zero count is left out, unless all three are zero (core `CardCount.shown`,
+#602).
 
 Large text (#498): screens must hold up at font scale 2.0 and on a 360 dp
 phone. Let rows wrap or stack (`ui/TextFit.kt`: `largeText`, `tightRows`,

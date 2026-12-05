@@ -39,6 +39,22 @@ data class Pace(val newToday: Int, val limit: Int, val reviewsDue: Int, val revi
     fun withNew(label: String, adding: Int) = if (over(adding)) "$label · $adding new word${if (adding == 1) "" else "s"}" else label
 }
 
+/** The three kinds of card waiting, in the order their counts show. */
+enum class CardCount {
+    NEW, LEARNING, DUE;
+
+    companion object {
+        /**
+         * The counts to show on the Review tab and over a card. A zero is left out, so a first
+         * session reads just "9 learning" (#602), unless all three are zero.
+         */
+        fun shown(new: Int, learning: Int, due: Int): List<Pair<CardCount, Int>> {
+            val all = listOf(NEW to new, LEARNING to learning, DUE to due)
+            return all.filter { it.second > 0 }.ifEmpty { all }
+        }
+    }
+}
+
 /**
  * "Study more" state. Each use pulls every schedule one more day forward
  * ([daysAhead] is never reset) and adds one more day's worth of new cards
