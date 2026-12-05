@@ -525,9 +525,14 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             if (repo.needsSetup()) {
                 _screen.value = Screen.Setup(repo.levelCounts(), reminderMinute = null)
             } else {
-                // The level catch-up needs the new dictionary's levels: while it unpacks, Home shows first and the
-                // catch-up follows it.
-                if (repo.dictionaryUpdating()) catchUpAfterUnpack() else repo.catchUpReadLevel(now())
+                // The level catch-up's words need the new dictionary's levels: while it unpacks, Home shows first and
+                // they follow it. Its grammar doesn't, so Home never offers a lesson for a topic at your level.
+                if (repo.dictionaryUpdating()) {
+                    repo.catchUpLevelGrammar()
+                    catchUpAfterUnpack()
+                } else {
+                    repo.catchUpReadLevel(now())
+                }
                 if (reopen != null && repo.story(reopen.id) != null) {
                     refreshBadge()
                     val then = reopen.then?.let { repo.story(it) }?.let { NextStep(it.id, readLabel(it)) }

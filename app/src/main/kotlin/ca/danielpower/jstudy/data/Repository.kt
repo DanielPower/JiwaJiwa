@@ -1562,6 +1562,15 @@ class Repository private constructor(context: Context) {
      * checked on every start against the topics a fill has covered ([LEVEL_TOPICS]): two looks at
      * stored values and the topics already in memory, and a write only when the stories add one.
      */
+    /**
+     * [catchUpReadLevel]'s grammar alone: topics come with the app's code, not the dictionary, so
+     * they're met before Home even while an update's dictionary unpacks (#535).
+     */
+    fun catchUpLevelGrammar() {
+        val level = readLevel()
+        if (level != ReadLevel.NONE) meetLevelGrammar(level)
+    }
+
     fun catchUpReadLevel(now: Long) {
         val level = readLevel()
         if (level == ReadLevel.NONE) return
