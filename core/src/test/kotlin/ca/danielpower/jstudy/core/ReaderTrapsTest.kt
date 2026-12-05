@@ -120,6 +120,14 @@ class ReaderTrapsTest {
         Case("店が変わったって聞いた。", "って", "って", "って", null, "tte"),
         Case("天気がよさそう。", "よさそう", "よい", "よさそう", "よい", "sou-looks"),
         Case("ビール、飲んじゃう。", "飲んじゃう", "飲む", "のんじゃう", "のむ", "te-shimau"),
+        // えっと is "um", alone or before a comma, not えっ and the quoting と.
+        Case("えっと…", "えっと", "えっと", "えっと", "えっと"),
+        Case("えっと、コーヒー、飲む？", "えっと", "えっと", "えっと", "えっと"),
+        // だし after a noun, ending the clause, is だ and the listing し, not 出汁, soup stock.
+        Case("ここは部屋の近くだし。", "し", "し", "し", null, "shi"),
+        Case("ここは部屋の近くだし。", "近く", "近く", "ちかく", "ちかく"),
+        // やろう straight after a noun is やる's "let's", not the listing や and ろう, wax.
+        Case("夜、ここでゲームやろう！", "やろう", "やる", "やろう", "やる", "volitional"),
         // A table's lone あの is "that", not the "um" of a pause.
         Case("あの", "あの", "あの", "あの", "あの"),
         // カレー before a comma is the food, not a name.
