@@ -478,9 +478,9 @@ class StoryCheck(private val tools: StoryTools) {
 
     /**
      * A topic's use along a story's walk: where it came in ([lesson], when [series] brings it in, with its
-     * sentences in the [SOON] chapters after), and its longest run of chapters with no use that ends in one
-     * of [series]'s own chapters, closed by a use ([gap], from [from] to [to]) or still open at the walk's end
-     * ([open]).
+     * sentences in the [SOON] chapters after), and its longest run of chapters with no use that a use in one
+     * of [series]'s own chapters closes ([gap], from [from] to [to], which may be in a story before it), and
+     * the run still open at the walk's end ([open]).
      */
     data class GapRow(
         val topic: String,
@@ -494,8 +494,8 @@ class StoryCheck(private val tools: StoryTools) {
 
     /**
      * Guidance, not a rule (grammar pace rule 4 in tools/stories/AGENTS.md): each topic's longest run of chapters on [series]'s walk with no
-     * use of it, past the chapter that brings it in, so a story can bring a point back on purpose. A closed
-     * run over [GAP_WARN] chapters that ends in one of [series]'s chapters is a warning; every row goes in
+     * use of it, past the chapter that brings it in, so a story can bring a point back on purpose. A run over
+     * [GAP_WARN] chapters that a use in one of [series]'s chapters closes is a warning; every row goes in
      * [gapReport]. Uses are sentences ([topicUses]); the walk counts every chapter, side stories listed in it too.
      */
     private fun gaps(series: PathSeries, walked: List<StoryTools.Step>) {
@@ -529,7 +529,7 @@ class StoryCheck(private val tools: StoryTools) {
     fun gapMarkdown(): String = buildString {
         appendLine("# Grammar gaps")
         appendLine()
-        appendLine("Written by `./gradlew -PcoreOnly=true :core:stories`. Guidance, not a rule: each topic's longest run of chapters with no use on each story's walk, ending in that story, and the sentences using it in the $SOON chapters after the chapter that brings it in. Over $GAP_WARN chapters is a warning.")
+        appendLine("Written by `./gradlew -PcoreOnly=true :core:stories`. Guidance, not a rule: each topic's longest run of chapters with no use on each story's walk, closed by a use in that story (the run itself can start in a story before it), and the sentences using it in the $SOON chapters after the chapter that brings it in. Over $GAP_WARN chapters is a warning.")
         for ((id, rows) in gapReport) {
             if (rows.isEmpty()) continue
             appendLine()

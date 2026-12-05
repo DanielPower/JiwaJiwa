@@ -4,9 +4,9 @@
   "senses": {"もう": 3},
   "paragraphs": [
     [["今夜は、ケンタとゲームだ。", "Tonight, games with Kenta."], ["ケンタの部屋。", "Kenta's room."], ["ゴミが多い。", "There's a lot of trash."], ["ゲームも多い。", "And a lot of games."]],
-    [["ケンタ|「アレックス、これやる？」", "\"Alex, want to play this?\""], ["アレックス|「やりたい！」", "\"Yes!\""]],
+    [["ケンタ|「アレックス、これやる？」", "\"Alex, want to play this?\""], ["アレックス|「やりたい！」", "\"I want to!\""]],
     [["アレックス|「…負けた。」", "\"…I lost.\""], ["アレックス|「もう一回！」", "\"Again!\""]],
     [["アレックス|「待って、待って！」", "\"Wait, wait!\""], ["アレックス|「…負けた！」", "\"…Lost again!\""], ["ケンタ|「もう一回？」", "\"One more?\""], ["アレックス|「もう一回！」", "\"One more!\""]],
-    [["眠くない。", "I'm not sleepy."], ["ケンタと、コーヒーを飲んで、朝までゲームだった。", "Kenta and I drank coffee and played until morning."]]
+    [["眠くない。", "I wasn't sleepy."], ["ケンタと、コーヒーを飲んで、朝までゲームだった。", "Kenta and I drank coffee and played until morning."]]
   ]
 }
