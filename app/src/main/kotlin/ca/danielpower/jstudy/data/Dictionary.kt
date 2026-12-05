@@ -1,7 +1,6 @@
 package ca.danielpower.jstudy.data
 
 import android.content.Context
-import android.content.SharedPreferences
 import android.content.res.AssetManager
 import android.database.sqlite.SQLiteDatabase
 import ca.danielpower.jstudy.core.Kana
@@ -109,8 +108,8 @@ class Dictionary internal constructor(
     /** The stories' sense pins, for tests; null reads them from the assets. */
     private val pinnedSenses: Map<Long, Int>? = null,
 ) {
-    private constructor(context: Context, version: String) : this(install(context, version), version, context.assets)
-    constructor(context: Context) : this(context, identity(context))
+    /** Closes the database; only [DictionaryInstall] does, once nothing reads it. */
+    internal fun close() = db.close()
 
     fun word(id: Long): Word? = words(listOf(id))[id]
 
@@ -494,27 +493,19 @@ class Dictionary internal constructor(
             return counts.keys().asSequence().associate { it.toInt() to counts.getInt(it) }
         }
 
-        /** Copies the bundled database to app storage unless the copy there is already this one, and opens it. */
-        private fun install(context: Context, identity: String): SQLiteDatabase {
-            val target = context.getDatabasePath(NAME)
-            val prefs = context.getSharedPreferences("dictionary", Context.MODE_PRIVATE)
-            copyIfChanged(target, prefs, identity) { copyFromAssets(context, it) }
-            return SQLiteDatabase.openDatabase(target.path, null, SQLiteDatabase.OPEN_READONLY)
-        }
-
         /**
-         * Runs [copy] to [target] when it's missing or holds another dictionary
-         * than [identity], and says whether it did. Installs from before #317
-         * kept the app's update time ("copied_for") instead, so they copy once.
+         * The dictionary installed in app storage, unpacked from the APK when it's installed and
+         * whenever an update brings a different one (#317), with the one before serving Home
+         * meanwhile (#535).
          */
-        internal fun copyIfChanged(target: File, prefs: SharedPreferences, identity: String, copy: (File) -> Unit): Boolean {
-            if (target.exists() && prefs.getString(COPIED, null) == identity) return false
-            copy(target)
-            prefs.edit().putString(COPIED, identity).remove("copied_for").apply()
-            return true
-        }
-
-        private const val COPIED = "copied_version"
+        internal fun install(context: Context): DictionaryInstall<Dictionary> = DictionaryInstall(
+            target = context.getDatabasePath(NAME),
+            prefs = context.getSharedPreferences("dictionary", Context.MODE_PRIVATE),
+            identity = { identity(context) },
+            copy = { copyFromAssets(context, it) },
+            open = { file, version -> Dictionary(SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY), version, context.assets) },
+            close = { it.close() },
+        )
 
         private fun copyFromAssets(context: Context, target: File) {
             val parts = context.assets.list("databases").orEmpty()

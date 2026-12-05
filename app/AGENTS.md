@@ -45,8 +45,15 @@ blocked there), so CI is the build check. Keep logic in `core` where you can.
   `dictionary.version` changes. `AppViewModel` starts that on a thread of
   its own at launch (`Repository.prepareDictionary`), so first-run setup,
   which reads its level counts from `dictionary.counts`, never waits; only
-  finishing setup, or Home after a dictionary update, can wait on it, on
-  the loading screen.
+  finishing setup can wait on it, on the loading screen.
+- After an update that changes `dictionary.version`, the old dictionary
+  serves Home while the new one unpacks beside it (`dictionary.db.next`),
+  then is swapped out (`DictionaryInstall`, #535). Only Home's Recent row
+  reads the old one, for the spelling of words you've started; everything
+  else (`Repository.dictionary`: the reader, word pages, search, reviews,
+  the level catch-up) waits for the new one, since the stories' sense pins
+  and word lists are built against it. The new identity is recorded only
+  after the swap, so a process killed mid-unpack starts it again.
 
 ## Design: Washi
 
