@@ -22,7 +22,7 @@ import org.robolectric.RobolectricTestRunner
 class FilledAnswerTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val repo = Repository.get(context)
-    private val store = Repository::class.java.getDeclaredField("store").apply { isAccessible = true }.get(repo) as ProgressStore
+    private val store = repo.store
     private val day = 86_400_000L
     private val now = 20_000 * day + 15 * 3_600_000L
 

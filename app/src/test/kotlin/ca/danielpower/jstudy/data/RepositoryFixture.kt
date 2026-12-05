@@ -1,0 +1,194 @@
+package ca.danielpower.jstudy.data
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import androidx.test.core.app.ApplicationProvider
+import ca.danielpower.jstudy.core.ReadingWord
+import ca.danielpower.jstudy.core.Ruby
+import ca.danielpower.jstudy.core.StepNeeds
+import ca.danielpower.jstudy.core.StepWord
+import ca.danielpower.jstudy.core.StoryPath
+import ca.danielpower.jstudy.core.StoryText
+import ca.danielpower.jstudy.core.WordKind
+import java.io.ByteArrayInputStream
+import java.io.FileNotFoundException
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * A [Repository] over a fresh progress database, a dictionary of ten words and a small set of
+ * stories in place of the generated assets, which unit tests don't have:
+ *
+ * - Alpha 1 (alpha/one): 猫 犬 見る. Open from the start.
+ * - Alpha 2 (alpha/two): 猫 犬 本 水 山. Five new words at first, so locked until Alpha 1 is read.
+ * - Beta 1 (beta/one), after Alpha: 川 空 花 and まで, which it brings in, its lesson first.
+ * - Beta 2 (beta/two): 猫 with まで and しか, an N4 topic gated at 400 common words, which it brings in.
+ * - Beta 3 (beta/three): 猫 with まで and だけ, which it brings in; missing まで too, so locked.
+ *
+ * Each chapter has 20 running words, so at most 3 new ones ([StoryPath.MIN_NEW]).
+ */
+class RepositoryFixture {
+    val context: Context = ApplicationProvider.getApplicationContext()
+
+    init {
+        context.deleteDatabase(ProgressStore.NAME)
+        context.deleteDatabase(Dictionary.NAME)
+        context.getSharedPreferences("backup", Context.MODE_PRIVATE).edit().clear().commit()
+        writeDictionary()
+    }
+
+    val repo = Repository(context, ::asset)
+
+    /** The repository's progress database, for checking what was saved. */
+    val store = repo.store
+
+    /** The saved chapter or grammar page [pathId], as the path saved it. */
+    fun saved(pathId: String): SavedStory = store.pathStories()[pathId] ?: run {
+        repo.storyPath()
+        store.pathStories().getValue(pathId)
+    }
+
+    fun entry(pathId: String): ChapterEntry = repo.storyPath().flatMap { it.chapters }.single { it.chapter.story.id == pathId }
+
+    fun topic(id: String) = repo.grammarRows().single { it.topic.id == id }.topic
+
+    /** Every row of every table in the progress database, to compare one state with another. */
+    fun dump(): Map<String, List<String>> {
+        val db = store.readableDatabase
+        val tables = db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT IN ('android_metadata', 'sqlite_sequence') ORDER BY name", null)
+            .use { c -> buildList { while (c.moveToNext()) add(c.getString(0)) } }
+        return tables.associateWith { table ->
+            db.rawQuery("SELECT * FROM $table", null).use { c ->
+                buildList { while (c.moveToNext()) add((0 until c.columnCount).joinToString("|") { c.getString(it) ?: "null" }) }.sorted()
+            }
+        }
+    }
+
+    // ------------------------------------------------------------ dictionary
+
+    /** A word in the dictionary: its id, kanji, reading and English. */
+    class Entry(val id: Long, val kanji: String, val kana: String, val gloss: String, val jlpt: Int = 5)
+
+    private fun writeDictionary() {
+        val file = context.getDatabasePath(Dictionary.NAME).apply { parentFile!!.mkdirs() }
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            db.execSQL("CREATE TABLE word (id INTEGER NOT NULL PRIMARY KEY, kanji TEXT, kana TEXT NOT NULL, usually_kana INTEGER NOT NULL, furigana TEXT, jlpt INTEGER NOT NULL, freq_rank INTEGER, study_order INTEGER)")
+            db.execSQL("CREATE TABLE form (word_id INTEGER NOT NULL, ord INTEGER NOT NULL, text TEXT NOT NULL, is_kana INTEGER NOT NULL, PRIMARY KEY (word_id, ord))")
+            db.execSQL("CREATE TABLE sense (word_id INTEGER NOT NULL, ord INTEGER NOT NULL, pos TEXT NOT NULL, misc TEXT NOT NULL, gloss TEXT NOT NULL, info TEXT, PRIMARY KEY (word_id, ord))")
+            db.execSQL("CREATE TABLE kanji (literal TEXT NOT NULL PRIMARY KEY, meanings TEXT NOT NULL, onyomi TEXT NOT NULL, kunyomi TEXT NOT NULL, strokes INTEGER NOT NULL, grade INTEGER, jlpt INTEGER NOT NULL, freq_rank INTEGER, stroke_paths TEXT)")
+            db.execSQL("CREATE TABLE tag (code TEXT NOT NULL PRIMARY KEY, description TEXT NOT NULL)")
+            db.execSQL("CREATE TABLE spelling (british TEXT NOT NULL PRIMARY KEY, american TEXT NOT NULL)")
+            db.execSQL("CREATE TABLE meta (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL)")
+            for ((i, w) in WORDS.withIndex()) {
+                db.execSQL(
+                    "INSERT INTO word VALUES (?, ?, ?, 0, ?, ?, ?, ?)",
+                    arrayOf<Any>(w.id, w.kanji, w.kana, "${w.kanji}|${w.kana}", w.jlpt, i + 1, i + 1),
+                )
+                db.execSQL("INSERT INTO form VALUES (?, 0, ?, 0)", arrayOf<Any>(w.id, w.kanji))
+                db.execSQL("INSERT INTO form VALUES (?, 1, ?, 1)", arrayOf<Any>(w.id, w.kana))
+                db.execSQL("INSERT INTO sense VALUES (?, 0, '[\"n\"]', '[]', ?, NULL)", arrayOf<Any>(w.id, JSONArray(listOf(w.gloss)).toString()))
+            }
+        }
+        // Recorded as installed, so the repository opens it rather than unpacking the APK's.
+        val identity = Dictionary.identity(
+            bundled = { context.assets.open("databases/${Dictionary.IDENTITY}").bufferedReader().use { it.readText() } },
+            updatedAt = { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime },
+        )
+        context.getSharedPreferences("dictionary", Context.MODE_PRIVATE).edit().putString(DictionaryInstall.COPIED, identity).commit()
+    }
+
+    // ------------------------------------------------------------ stories
+
+    /** A chapter: its id, title, words (by id) and the grammar points its text uses, and the topic it brings in. */
+    class Page(val id: String, val title: String, val words: List<Long>, val grammar: List<String> = emptyList(), val brings: String? = null)
+
+    private fun asset(name: String): java.io.InputStream {
+        val text = when {
+            name == "stories/path.json" -> pathJson()
+            name == "stories/needs.json" -> needsJson()
+            name == "stories/common.json" -> COMMON.joinToString(",", "[", "]")
+            name == "stories/lines.json" -> "{}"
+            name.startsWith("stories/read/") -> readJson(name.removePrefix("stories/read/"))
+            else -> null
+        } ?: throw FileNotFoundException(name)
+        return ByteArrayInputStream(text.toByteArray())
+    }
+
+    private fun body(page: Page) = page.words.joinToString("") { id -> WORDS.single { it.id == id }.kanji } + "。"
+
+    private fun pathJson(): String {
+        fun chapter(p: Page) = JSONObject().put("id", p.id).put("title", p.title).put("body", body(p)).put("translations", JSONArray(listOf(p.title)))
+        fun series(id: String, title: String, pages: List<Page>, after: List<String>) = JSONObject()
+            .put("id", id).put("title", title).put("after", JSONArray(after))
+            .put("chapters", JSONArray(pages.map(::chapter)))
+        val grammar = TOPICS.map { (id, title) ->
+            JSONObject().put("id", id).put("title", title).put("title_en", title).put("points", JSONArray(listOf(id)))
+                .put("summary", "$title in a line.").put("body", "$title。").put("translations", JSONArray(listOf(title)))
+        }
+        return JSONObject()
+            .put("series", JSONArray(listOf(series("alpha", "Alpha", ALPHA, emptyList()), series("beta", "Beta", BETA, listOf("alpha")))))
+            .put("grammar", JSONArray(grammar))
+            .toString()
+    }
+
+    private fun needsJson(): String = StoryPath.writeNeeds(
+        (ALPHA + BETA).associate { p ->
+            p.id to StepNeeds(
+                words = p.words.map { id -> StepWord(id, WORDS.single { it.id == id }.kanji) },
+                running = RUNNING,
+                grammar = p.grammar.toSet(),
+                teaches = emptySet(),
+                brings = listOfNotNull(p.brings),
+            )
+        },
+    )
+
+    private fun readJson(file: String): String? {
+        val pages = (ALPHA + BETA).filter { StoryText.file(it.id) == file }
+        if (pages.isEmpty()) return null
+        return StoryText.write(pages.associate { p -> p.id to listOf(p.words.map(::word) + period) }).getValue(file)
+    }
+
+    private fun word(id: Long): ReadingWord {
+        val w = WORDS.single { it.id == id }
+        return ReadingWord(w.kanji, w.kanji, w.kana, WordKind.WORD, w.id, emptyList(), listOf(Ruby(w.kanji, w.kana)))
+    }
+
+    private val period = ReadingWord("。", "。", "。", WordKind.PUNCTUATION, null, emptyList(), listOf(Ruby("。", null)))
+
+    companion object {
+        const val RUNNING = 20
+
+        val WORDS = listOf(
+            Entry(101, "猫", "ねこ", "cat"),
+            Entry(102, "犬", "いぬ", "dog"),
+            Entry(103, "見る", "みる", "to see"),
+            Entry(104, "本", "ほん", "book"),
+            Entry(105, "水", "みず", "water"),
+            Entry(106, "山", "やま", "mountain"),
+            Entry(107, "川", "かわ", "river"),
+            Entry(108, "空", "そら", "sky"),
+            Entry(109, "花", "はな", "flower"),
+            Entry(110, "雨", "あめ", "rain", jlpt = 4),
+        )
+
+        val ALPHA = listOf(
+            Page("alpha/one", "One", listOf(101, 102, 103)),
+            Page("alpha/two", "Two", listOf(101, 102, 104, 105, 106)),
+        )
+        val BETA = listOf(
+            Page("beta/one", "Until", listOf(107, 108, 109), listOf("made"), brings = "made"),
+            Page("beta/two", "Only", listOf(101), listOf("made", "shika"), brings = "shika"),
+            Page("beta/three", "Just", listOf(101), listOf("made", "dake"), brings = "dake"),
+        )
+
+        /** Grammar topics, each of one point with the same id: まで (N5), だけ (N5) and しか (N4, gated). */
+        val TOPICS = listOf("made" to "まで", "dake" to "だけ", "shika" to "しか")
+
+        /**
+         * The "most common N5 words" for the gate on N4 grammar, [StoryPath.GATE] of them: Alpha 1's three, and
+         * others no chapter has (nor the dictionary, which the count doesn't need) for a test to start.
+         */
+        val COMMON = listOf(101L, 102L, 103L) + (1L..StoryPath.GATE - 3L).map { 10_000 + it }
+    }
+}

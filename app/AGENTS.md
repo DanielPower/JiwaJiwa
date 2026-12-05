@@ -121,7 +121,13 @@ separate download to fail on a 429; update them with Robolectric's version or
 the sdk.
 `ProgressStoreTest` covers the
 DB layer including its migrations (3 → 4, 7 → 8, 8 → 9, 9 → 10, 10 → 11, 11 → 12, 12 → 13); add a migration test with
-any schema change. Run with `./gradlew :app:testDebugUnitTest` (CI only in
+any schema change. `RepositoryFixture` builds a `Repository` over a fresh progress DB, a
+ten-word dictionary and five small chapters in place of the generated
+`stories/` assets (which unit tests don't have), through the constructor's
+`asset` reader; `FinishChapterTest`, `StoryPathLocksTest`,
+`BackupRestoreTest` and `ReadLevelCatchUpTest` use it. Use it for anything
+that changes progress through the repository.
+Run with `./gradlew :app:testDebugUnitTest` (CI only in
 cloud containers).
 
 ## Debug builds
