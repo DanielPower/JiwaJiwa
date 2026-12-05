@@ -699,7 +699,7 @@ class ProgressStore(
 
     /** Study days with at least one answer, newest first. */
     fun studyDays(): List<Long> =
-        readableDatabase.rawQuery("SELECT DISTINCT day FROM review_log WHERE kind = 0 ORDER BY day DESC", null).use { c ->
+        readableDatabase.rawQuery(STUDY_DAYS, null).use { c ->
             buildList { while (c.moveToNext()) add(c.getLong(0)) }
         }
 
@@ -851,6 +851,20 @@ class ProgressStore(
             WHERE c.direction = ? AND l.id > ?
             ORDER BY l.id
             LIMIT ?
+            """
+
+        /**
+         * Jumps from one day to the next one down in the review_log_day index, so it costs
+         * about a lookup a study day. SELECT DISTINCT read every row of the log (#479).
+         */
+        internal const val STUDY_DAYS = """
+            WITH RECURSIVE study(day) AS (
+                SELECT MAX(day) FROM review_log WHERE kind = 0
+                UNION ALL
+                SELECT (SELECT MAX(day) FROM review_log WHERE kind = 0 AND day < study.day)
+                FROM study WHERE day IS NOT NULL
+            )
+            SELECT day FROM study WHERE day IS NOT NULL ORDER BY day DESC
             """
 
         /** Rows of [MASTERY_CHANGES] a page: well inside one cursor window (about 20,000 of these rows). */

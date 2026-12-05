@@ -474,6 +474,38 @@ class ProgressStoreTest {
     }
 
     @Test
+    fun studyDaysAreTheDaysWithAnAnswerNewestFirst() {
+        // The query skips from day to day (#479); this is the one it replaced, which read every row.
+        fun everyRow() = store.readableDatabase.rawQuery("SELECT DISTINCT day FROM review_log WHERE kind = 0 ORDER BY day DESC", null).use { c ->
+            buildList { while (c.moveToNext()) add(c.getLong(0)) }
+        }
+        fun add(day: Long, kind: LogKind) = store.transaction { store.insertLog(it, log(1, day, correct = true).copy(kind = kind)) }
+
+        assertEquals(emptyList<Long>(), store.studyDays())
+        // Only reads and known words: no study days.
+        add(3, LogKind.READ)
+        add(4, LogKind.KNOWN)
+        assertEquals(emptyList<Long>(), store.studyDays())
+        // Gaps, several rows a day, days with no answer between and at either end, and day 0.
+        for (day in listOf(0L, 5, 5, 5, 6, 20, 400, 401)) add(day, LogKind.ANSWER)
+        for (day in listOf(5L, 7, 100, 401, 500)) {
+            add(day, LogKind.READ)
+            add(day, LogKind.KNOWN)
+        }
+        add(20, LogKind.READ)
+        add(100, LogKind.READ)
+        assertEquals(listOf(401L, 400, 20, 6, 5, 0), store.studyDays())
+        assertEquals(everyRow(), store.studyDays())
+
+        val plan = store.readableDatabase.rawQuery("EXPLAIN QUERY PLAN ${ProgressStore.STUDY_DAYS}", null).use { c ->
+            buildList { while (c.moveToNext()) add(c.getString(c.getColumnIndexOrThrow("detail"))) }
+        }
+        val reads = plan.filter { "review_log" in it }
+        assertEquals("one read for the newest day, one for each step: $plan", 2, reads.size)
+        assertTrue("each step searches the day index: $plan", reads.all { it.startsWith("SEARCH") && "INDEX review_log_day" in it })
+    }
+
+    @Test
     fun onlyInsertLogWritesTheLogSoItsIdsStayInTimeOrder() {
         // Home reads the log in id order as time order (#314). A path that wrote older
         // rows after newer ones, like a history merge or backfill, would scramble the words graph.
