@@ -213,6 +213,26 @@ class HorizontalTextTest {
     }
 
     @Test
+    fun `starts a paragraph on a page with room for some of its lines and carries the rest on`() {
+        // Pages of four lines: after one line, room for three, so the four-line paragraph's first three stay.
+        val pages = pages(listOf(listOf("あいうえおか"), listOf("きくけこさし", "すせそたちつ", "てとなにぬね", "のはひふへほ")), 10f, 0f, 40f)
+        assertEquals(
+            listOf(
+                listOf(TextLine(0, 0..0), TextLine(1, 0..0), TextLine(1, 1..1), TextLine(1, 2..2)),
+                listOf(TextLine(1, 3..3)),
+            ).map { it.size },
+            pages.map { it.size },
+        )
+    }
+
+    @Test
+    fun `moves a paragraph on when what would carry over is too short`() {
+        // Room for one more line, but the paragraph's last line is under the tail minimum.
+        val pages = pages(listOf(listOf("あいうえおか", "きくけこさし"), listOf("すせそたちつ", "ね。」")), 10f, 0f, 30f)
+        assertEquals(listOf(2, 2), pages.map { it.size })
+    }
+
+    @Test
     fun `runs a paragraph taller than a page on to the next`() {
         val pages = pages(listOf(listOf("あいうえおか", "きくけこさし", "すせそたちつ")), 10f, 5f, 25f)
         assertEquals(listOf(listOf(TextLine(0, 0..0), TextLine(0, 1..1)), listOf(TextLine(0, 2..2))), pages)

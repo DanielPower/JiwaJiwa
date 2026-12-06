@@ -57,4 +57,23 @@ object Kinsoku {
         }
         return starts
     }
+
+    /** The fewest lines of a paragraph that start a page already holding other text. */
+    const val MIN_HEAD = 2
+
+    /**
+     * Where a paragraph of [lines] may break to start on a page with room for
+     * [room] more lines, or null when it can't: at least [MIN_HEAD] lines stay
+     * on that page, the rest carry on to the next. The same rules as
+     * [pageStarts] (never before closing punctuation, never after an empty
+     * line, a tail of at least [MIN_PAGE_TAIL] characters), preferring the
+     * latest break after 、 or 。 that fills at least half the room, else the latest.
+     */
+    fun headBreak(lines: List<String>, room: Int): Int? {
+        val size = lines.map { it.codePointCount(0, it.length) }
+        val ok = (minOf(room, lines.size - 1) downTo MIN_HEAD).filter { b ->
+            lines[b - 1].isNotEmpty() && mayBreak(lines[b - 1], lines[b]) && size.subList(b, lines.size).sum() >= MIN_PAGE_TAIL
+        }
+        return ok.firstOrNull { b -> b >= (room + 1) / 2 && lines[b - 1].takeLast(1) in PAUSES } ?: ok.firstOrNull()
+    }
 }

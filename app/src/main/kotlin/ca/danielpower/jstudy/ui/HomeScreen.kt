@@ -411,6 +411,8 @@ internal fun homeDate(day: LocalDate, locale: Locale): String {
  * "page 1 of 1" reads as not started yet.
  */
 internal fun continueTag(resumePage: Int, pages: Int): String = when {
+    // A page saved at another text size means nothing now (-1, #955).
+    resumePage < 0 -> "Continue"
     pages == 1 -> "Continue"
     pages > 1 -> "Continue · page ${resumePage + 1} of $pages"
     else -> "Continue · page ${resumePage + 1}"

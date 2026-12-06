@@ -2918,8 +2918,9 @@ class Repository internal constructor(
         entry,
         newWords = entry.gap.words.size,
         teachesGrammar = entry.newTopic != null,
-        resumePage = place?.takeIf { it.storyId == entry.story.id }?.page ?: 0,
-        pages = place?.takeIf { it.storyId == entry.story.id }?.pages ?: 0,
+        // A place saved under another text size or font has pages that no longer line up (#955): only the chapter is known.
+        resumePage = place?.takeIf { it.storyId == entry.story.id }?.let { if (pagesStillFit()) it.page else -1 } ?: 0,
+        pages = place?.takeIf { it.storyId == entry.story.id && pagesStillFit() }?.pages ?: 0,
         opened = place?.storyId == entry.story.id,
         added = entry.isNew,
     )
@@ -2947,8 +2948,14 @@ class Repository internal constructor(
 
     fun saveReaderPlace(place: ReaderPlace) {
         val at = place.at?.let { (p, i) -> ":$p:$i" } ?: ""
-        store.setValues(mapOf("reader_place" to "${place.storyId}:${place.page}:${place.pages}$at"))
+        store.setValues(mapOf("reader_place" to "${place.storyId}:${place.page}:${place.pages}$at", "reader_layout" to readerLayout()))
     }
+
+    /** What decides how a chapter divides into pages: the reader's size, font and direction, and the system's text scale (pages are counted at it, so a saved count only holds at the same one, #955). */
+    fun readerLayout(): String = readerStyle().let { "${it.size}/${it.font.name}/${it.vertical}/${appContext.resources.configuration.fontScale}" }
+
+    /** Whether the saved reader place was counted under the layout in use now; one saved before layouts were kept can't say, so it doesn't. */
+    private fun pagesStillFit(): Boolean = store.getValue("reader_layout") == readerLayout()
 
     fun clearReaderPlace() = store.deleteValue("reader_place")
 
