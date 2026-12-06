@@ -135,7 +135,7 @@ The real problem was never the roof: it's a son far away who's afraid for his fa
 | March 4 to 14 | Makoto thinks. He comes back (Spring Again 1 to 6). |
 | March 14 | Kimura-san decides (Spring Again 7), the day before the deadline. |
 | Late March | The house's year ends. Cherry blossoms. |
-| Early April | Hina arrives for her art college's entrance ceremony (Spring Again 10). Sora gives her his room and sleeps beside the table, as Alex did at New Year. |
+| Early April | Fuka arrives for her art college's entrance ceremony (Spring Again 10). Sora gives her his room and sleeps beside the table, as Alex did at New Year. |
 | Late April | Sora flies to Canada (Spring Again 12 and 13). |
 
 **Sora's start date.** Sora's exchange is a year at Université Laval in Quebec City, a few hours up the river from Alex's town. A year's exchange there starts in September, and its classes are in French, which Sora doesn't speak (his English is weak too, Sora's First Term). So the place he wins comes with the university's French course for exchange students, starting in early May, before the exchange year begins. That's why he leaves at the end of April. It also echoes Alex, who came to Japan to learn the language.
@@ -145,14 +145,14 @@ The real problem was never the roof: it's a son far away who's afraid for his fa
 - Miho is a visitor. She's at the house a lot and minds about it as much as anyone, but she lives elsewhere and works at the manga shop.
 - Rin was born in Shimokitazawa (Yuki's Song, New Strings). The tour's last show is her home show there.
 - **Alex stays in Canada for the whole series, and his promise is kept a different way.** New Year ended with Yuki's letter, 『お金は、来年、ここで返して。待ってる。』, Alex's 来年、行く, and Kimura-san's じゃあ、待ってるよ. "Next year" is the core's year, and the house he promised to come back to is the one being sold. On The Letter's late-night call he puts his ticket savings (Messages from Canada ends with him saving) into the house fund, and he says nothing about the trip he's given up for it. The coin stays owed. He's on calls and messages through every story, as in Spring Next Door 8, with Quebec 13 hours behind Tokyo (14 in winter). In the last chapter he's at the airport in Quebec City for Sora, with the house on Sora's phone. He's saved again, and he tells Yuki the date: he'll come in August, to the house, and pay back the coin. That's where Yuki and Alex stand at the end. It points to the next series without resolving it here.
-- The house has three rooms, which Yuki, Kenta and Sora hold (Alex slept beside the table at New Year). Hina takes Sora's room, which was Alex's.
+- The house has three rooms, which Yuki, Kenta and Sora hold (Alex slept beside the table at New Year). Fuka takes Sora's room, which was Alex's.
 - Kimura-san's son is new. Nothing written so far contradicts him: Kimura-san's "a life of just me and Maru" fits a son who lives far away.
 
 **New cast** (voices picked from `voices.json` when each is written, not ones heard on the walk recently):
 
 - **マコト** (Makoto), Kimura-san's son, about 45, works at a bank in Osaka. Careful and tired, and not the villain: he loves his father and doesn't know how to say so. Narration calls him 木村さんの息子 until he's met, then 息子さん or マコトさん as the scene allows. The label `マコト` is for the script only. The housemates call a 45-year-old banker they've just met 息子さん (or, awkwardly, 木村さん), never マコトさん. Only his father calls him マコト.
 - **カズキ** (Kazuki) and **ノゾミ** (Nozomi), Kenta's two new juniors at the game company. Kazuki is quiet and never asks. Nozomi is sure of herself and never listens. (Planned as ユウト and サキ, names other stories have; a name is one person across the stories. Each first kana also differs from everyone's on the core walk, so a beginner doesn't mix them up with ミホ or リン.)
-- **ヒナ** (Hina), 18, from Kagoshima, starting at an art college in Tokyo in April: the new housemate. **ヒナの母**, her mother, who comes to see her settled and gives orders all the way (ちゃんと食べなさい).
+- **フウカ** (Fuka), 18, from Kagoshima, starting at an art college in Tokyo in April: the new housemate (planned as ヒナ, one kana from Sora's sister ハナ, so renamed; no story uses フウカ, and no one on the core walk starts with フ). **フウカの母**, her mother, who comes to see her settled and gives orders all the way (ちゃんと食べなさい).
 - **Sora's family, on The Interview's call:** labels and voices as in Summer in Hokkaido, met anew in The Interview's `meets`, since that story isn't on the core's walk. His father is `お父さん` (健太 Kenta, `voice: man`, pitch 0.85, "Sora's father; loud and cheerful"), and his sister is `ハナ` (結衣 Yui, `voice: woman`, pitch 1.15, "Sora's younger sister; teases him"; she's 16 by now). The check fails a different voice for someone met again, so keep these exactly. Summer in Hokkaido never meets Sora's mother, so she stays off the call ("お母さんは、仕事"). One catch: 健太 is also Kenta's father in Kenta's Village, four stories back on the walk. Keep Sora's father to a few lines, and if the two sound too close when heard, say so in that chapter's PR.
 
 Returning: everyone on the foundation's walk. Alex, Miho, Daichi, Rin, the manager, Tanaka-san, Ishii-san and Maru all have parts. Kenta's family from Kenta's Village may cameo (his mother sends rice for the fundraiser, and his sister lives in Osaka). Keep out anyone met only in a library story.
@@ -228,13 +228,13 @@ The plan, with the March 15 date already on the table: Kenta's list becomes a sc
 
 #### 6. Spring Again (March and April)
 
-The answer. Makoto comes back, and father and son talk properly for the first time in the book. On March 14 Kimura-san decides, himself, not to sell, and gives Yuki the house's keys and ledger. The house's year ends under the cherry blossoms. In early April Hina arrives from Kagoshima with her mother and a suitcase, and Sora gives her his room and sleeps beside the table for his last weeks, as Alex did. Yuki shows Hina the house the way she showed Alex and Sora, and there's tea under the tree in Kimura-san's garden, in flower. At the end of April the house walks Sora to the station, and in the last chapter Alex is waiting at the airport in Quebec City. "One more year" begins.
+The answer. Makoto comes back, and father and son talk properly for the first time in the book. On March 14 Kimura-san decides, himself, not to sell, and gives Yuki the house's keys and ledger. The house's year ends under the cherry blossoms. In early April Fuka arrives from Kagoshima with her mother and a suitcase, and Sora gives her his room and sleeps beside the table for his last weeks, as Alex did. Yuki shows Fuka the house the way she showed Alex and Sora, and there's tea under the tree in Kimura-san's garden, in flower. At the end of April the house walks Sora to the station, and in the last chapter Alex is waiting at the airport in Quebec City. "One more year" begins.
 
 - **Kimura-san:** from letting things decide for him (ことになる) to deciding (ことにする).
 - **Yuki:** the house is hers to run now, and she's the one at the door. On the last call Alex tells her the date: August, and the coin.
 - **Sora:** leaves, the way Alex did, with the house walking him to the station.
 - **Kenta:** Kimura-san's yearly question ("got a girlfriend yet?") one more time, under the tree.
-- **Hina:** the new face. Her mother's orders and her own nerves echo Sora at the start of New Housemate, and Hina can lead a later series.
+- **Fuka:** the new face. Her mother's orders and her own nerves echo Sora at the start of New Housemate, and Fuka can lead a later series.
 - **Alex:** at the airport in Canada, with Sora walking out to meet him, and his promise from New Year kept late.
 
 ### The N4 grammar order
@@ -268,7 +268,7 @@ After Kenta's Village (～てくる / ～ていく and ～と), 26 N4 topics are
 | 23 | ほど (`hodo`, new) | hodo | Spring Again 1 | The first warm morning: 今年の冬は、去年ほど寒くなかった. |
 | 24 | ～ことがある (`koto-ga-aru`, new) | koto-ga-aru | Spring Again 4 | Father and son: 夜、寂しくなることがある. |
 | 25 | ～ことにする (`koto-ni-suru`) | koto-ni-suru | Spring Again 7 | Kimura-san: 売らないことにした. |
-| 26 | ～なさい / ～ろ (`imperative`, new) | nasai, imperative | Spring Again 10 | Hina's mother: ちゃんと挨拶しなさい. |
+| 26 | ～なさい / ～ろ (`imperative`, new) | nasai, imperative | Spring Again 10 | Fuka's mother: ちゃんと挨拶しなさい. |
 
 **Why this order.** It puts the most common patterns in casual speech first: なら, くらい / ごろ, the hearsay pair, つもり, はず, the passive and ばかり are all high on coverage.md's list. They're also the patterns writers keep having to dodge (#648's "keep out" list: 五時に, not 五時ごろ; no 着くはずだ; no passive on a う verb). Teaching them first frees every chapter after them to read naturally. The rest are placed where the story's register calls for them, rather than ranked by usefulness. Notes on the ones that aren't obvious:
 
@@ -281,7 +281,7 @@ After Kenta's Village (～てくる / ～ていく and ～と), 26 N4 topics are
 - **～たことがある (foundation) and ～ことがある are kept apart.** The "sometimes" form comes late, so the past one is firm first, and its lesson leads with the contrast.
 - **～なら comes after ～たら, ～ば and ～と,** all taught by the foundation's end, so its lesson's `more` can compare all four.
 - **～やすい / ～にくい and ～始める come after ～すぎる** (foundation): the same stem-plus-ending build, which their lessons can say.
-- **The commands come last.** ～ろ and ～なさい are rare among friends and mostly come from parents, coaches and manga. Hina's mother is the first time the story needs them.
+- **The commands come last.** ～ろ and ～なさい are rare among friends and mostly come from parents, coaches and manga. Fuka's mother is the first time the story needs them.
 - **～てくれませんか is the climax of Saving the House** because the polite request to Makoto is the title line. Casual くれない？ may read as ～てくれる before then; check it with the reader before writing, and if it doesn't, keep casual requests to ～て.
 
 **Keep out until the chapter.** A lesson opens where its point is first written (#534), so each untaught point stays out of the text until its chapter: no noun + でも (sentence-opening でも is a word), no ごろ or くらい, no ～ろ commands (止まれ, 座れ), no ～始める, and no ～ところ after a verb. The reader reads ～られる on a る verb as "can", so write the passive on う verbs and する (言われた, 呼ばれた, 頼まれた, 壊される), or reword. The N3 points in `Grammar.kt` (～うちに, ～として, ～にとって, ～によって, っけ, もん, さ) aren't in this plan: keep them out, or a library story can bring them in later.
@@ -324,7 +324,7 @@ Library stories start from these named points (`stories.json` aliases, #709). Th
 | `core-1` | The Letter's last | 718 | 62 | ～ことになる, ～そうだ / ～らしい, くらい / ごろ, ～なら |
 | `core-2` | Four Saturdays' last | 850 | 66 | adds ～つもり, ～はず, the passive, ばかり / ずつ |
 | `core-3` | Kenta's Team's last | 940 | 71 | adds ～までに, ～でも, ～ながら, ～てほしい, the causative |
-| `core-4` | The Interview's last | 1,030 | 76 | adds ～てある, ～ところ / ～たばかり, ～かどうか, ～について, ～ことができる |
+| `core-4` | The Interview's last | 846 (as written) | 76 | adds ～てある, ～ところ / ～たばかり, ～かどうか, ～について, ～ことができる |
 | `core-5` | Saving the House's last | 1,120 | 80 | adds ～やすい / ～にくい, ～始める / ～続ける / ～終わる, ～ため(に), ～てくれませんか |
 | `core-end` | Spring Again's last | 1,200 | 84 | adds ほど, ～ことがある, ～ことにする, ～なさい / ～ろ |
 
