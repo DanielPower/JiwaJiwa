@@ -364,7 +364,10 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
         val (upNext, rest) = path.partition { openOnPath(it) }
         // Waiting for more but not finished: still on your path. Finished ones go under the library's "Read".
         val (finishedPath, waiting) = rest.partition { it.finished }
-        if (lead != null || upNext.isNotEmpty() || waiting.isNotEmpty()) add(ReadRow.Label("Next on your path", gap = false))
+        // With every path story read, the bar says so, so what's next isn't "on your path" (#958).
+        val main = progressStories(state.path)
+        val pathDone = main.isNotEmpty() && main.all { it.finished }
+        if (lead != null || upNext.isNotEmpty() || waiting.isNotEmpty()) add(ReadRow.Label(if (pathDone) "Next to read" else "Next on your path", gap = false))
         if (lead != null) {
             val origin = if (lead.library) libraryLine(lead.series, state.genres, state.showLevel) else state.follows[lead.series.id]
             add(ReadRow.Story(lead, "lead", next = state.next, origin = origin, lead = true))

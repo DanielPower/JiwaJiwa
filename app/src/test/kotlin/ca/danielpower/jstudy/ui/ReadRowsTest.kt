@@ -123,6 +123,14 @@ class ReadRowsTest {
     }
 
     @Test
+    fun `with every path story read, what's next isn't called on your path (#958)`() {
+        val sora = series("sora", library = true)
+        val state = Screen.Stories(listOf(series("share", read = 2), sora), next = sora.chapters[0], genres = genres)
+        val labels = readRows(state, false, false).filterIsInstance<ReadRow.Label>().map { it.text }
+        assertEquals("Next to read", labels.first())
+    }
+
+    @Test
     fun `a library story leads when Home suggests it, its genres in place of where it branches off`() {
         val sora = series("sora", read = 1, library = true, genres = listOf("food", "mystery"))
         val state = Screen.Stories(listOf(share, sora), next = sora.chapters[1], genres = genres)
