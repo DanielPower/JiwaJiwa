@@ -207,6 +207,24 @@ class ScreenSemanticsTest {
         assertEquals(SetupPage.entries, pages)
     }
 
+    @Test
+    fun `setup's level page describes every level, and a picked level says its description once`() {
+        launch()
+        vm.editSetup { it.copy(kana = KanaKnown.BOTH, readLevel = 4, page = SetupPage.LEVEL) }
+        await<Screen.Setup> { it.page == SetupPage.LEVEL }
+        val text = nodes().map { it.said() }
+        for (level in 5 downTo 1) {
+            assertTrue("N$level has a description on the page", text.any { LEVEL_BLURBS.getValue(level) in it })
+            assertTrue("N$level has a name", text.any { LEVEL_NAMES.getValue(level) in it })
+        }
+        val chip = nodes().single { it.config.getOrNull(SemanticsProperties.Role) == Role.RadioButton && it.said() == "N4" }
+        val said = chip.config.getOrNull(SemanticsProperties.StateDescription)
+        assertEquals("Selected. Elementary. ${LEVEL_BLURBS.getValue(4)}", said)
+        // The others keep the plain "not selected", with no description to repeat.
+        val others = nodes().filter { it.config.getOrNull(SemanticsProperties.Role) == Role.RadioButton && it.said() in listOf("N5", "N3", "N2", "N1", "None") }
+        assertTrue(others.all { it.config.getOrNull(SemanticsProperties.StateDescription) == null })
+    }
+
     /** Setup with both kana and N5 picked, once it has worked out that N5 opens the shelf's library stories. */
     private fun launchToGenres() {
         launch(shelf = true)

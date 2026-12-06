@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -144,12 +145,16 @@ fun WashiIconButton(icon: ImageVector, description: String, onClick: () -> Unit,
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WashiChip(selected: Boolean, onClick: () -> Unit, label: String, enabled: Boolean = true, combines: Boolean = false) {
+fun WashiChip(selected: Boolean, onClick: () -> Unit, label: String, enabled: Boolean = true, combines: Boolean = false, stateDescription: String? = null) {
     FilterChip(
         selected = selected,
         onClick = onClick,
         label = { Text(label) },
-        modifier = if (combines) Modifier else Modifier.semantics { role = Role.RadioButton },
+        modifier = if (combines) Modifier else Modifier.semantics {
+            role = Role.RadioButton
+            // Said in place of "Selected", so picking it reads once.
+            if (stateDescription != null) this.stateDescription = stateDescription
+        },
         enabled = enabled,
         colors = FilterChipDefaults.filterChipColors(
             labelColor = MaterialTheme.colorScheme.onSurface,
