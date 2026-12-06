@@ -1,0 +1,22 @@
+{
+  "title": "The gate",
+  "plot": "Past the little station and over the bridge, a narrow road climbs to Kenta's village. At an old wooden gate at the top, his mother runs out to welcome them, talking fast. Shoes come off in the entryway, Kenta's as messy as when he was a boy, and his father is asleep in his room.",
+  "senses": {"いらっしゃい": 2},
+  "paragraphs": [
+    [["夕方、車は、小さい駅の前に来た。", "In the evening, the car came to a little station."], ["後ろで、ケンタが起きた。", "In the back, Kenta woke up."], ["ケンタ|「…あ。この駅、知ってる。電車が一日に二本の駅だよ。」", "\"…Oh. I know this station. It's the one with two trains a day.\""], ["ソラ|「本当に、小さい駅ですね。」", "\"It really is a little station.\""]],
+    [["駅の先に、川と古い橋があった。", "Past the station were a river and an old bridge."], ["ケンタ|「この橋の向こうが、村の入口。」", "\"The village starts on the other side of this bridge.\""], ["ユキは、ゆっくり橋を渡った。", "Yuki drove slowly over the bridge."]],
+    [["村の入口から、細い道が、山の上まである。", "From the edge of the village, a narrow road climbed all the way up the hill."], ["ユキ|「細い！それに、急！」", "\"It's so narrow! And steep!\""], ["ケンタ|「ゆっくりでいいよ。誰も、急いでないから。」", "\"Take your time. Nobody here's in a hurry.\""]],
+    [["古い家が、見えてきた。", "Old houses came into view."], ["どの家も、静かだ。", "Every one of them was quiet."], ["ソラは、窓を開けて、村の写真を撮った。", "Sora opened the window and took pictures of the village."]],
+    [["道は、古い木の門の前で、終わっていた。", "The road ended at an old wooden gate."], ["ケンタ|「…ここ。俺の家。」", "\"…This is it. My house.\""], ["ユキは、門の前に、車を止めた。", "Yuki stopped the car in front of the gate."]],
+    [["みんな、車を降りた。", "They all got out of the car."], ["ソラ|「大きい門ですね。」", "\"What a big gate.\""], ["ケンタ|「古いだけだよ。」", "\"It's just old.\""], ["ケンタは、門の前で、少し止まった。", "Kenta stopped for a moment at the gate."]],
+    [["そのとき、門の中から、女の人が走ってきた。", "Just then, a woman came running out through the gate."], ["ケンタの母|「ケンタ！おかえり！」", "\"Kenta! Welcome home!\""], ["ケンタ|「…ただいま。」", "\"…I'm home.\""]],
+    [["ケンタの母は、ユキとソラを見て、笑った。", "Kenta's mother looked at Yuki and Sora and smiled."], ["ケンタの母|「いらっしゃい！遠かったでしょう。」", "\"Welcome! What a long way you've come.\""], ["ユキ|「はじめまして。ユキです。」", "\"Nice to meet you. I'm Yuki.\""], ["ソラ|「はじめまして。ソラです。よろしくお願いします。」", "\"Nice to meet you. I'm Sora.\""]],
+    [["ケンタの母|「運転は、ユキさん？東京から、一人で？すごいね！」", "\"You drove, Yuki? All the way from Tokyo, by yourself? Amazing!\""], ["ケンタの母|「ソラさんは、写真の人ね。ケンタの写真で、見たことがあるよ。」", "\"And Sora, you're the one in the photos. I've seen you in Kenta's pictures.\""], ["ケンタの母|「ケンタは、電話は全然しないけど、写真は、ときどき送ってくれるの。」", "\"Kenta never calls, but he sends me a picture now and then.\""]],
+    [["ケンタ|「…話が、長いよ。」", "\"…Can we do this inside?\""], ["ケンタの母|「ごめん、ごめん。さあ、入って、入って！」", "\"Sorry, sorry. Come in, come in!\""]],
+    [["玄関は、広くて、少し暗い。", "The entryway was wide and a little dark."], ["古い靴が、たくさん並んでいる。", "Lots of old shoes stood in a row."], ["ケンタの母|「靴は、ここで脱いでね。」", "\"Take your shoes off here.\""]],
+    [["ソラは、靴を脱いで、きれいに並べた。", "Sora took off his shoes and lined them up neatly."], ["ユキも、ソラの横に並べた。", "Yuki put hers beside Sora's."], ["ケンタの靴は、玄関の下に、横になっている。", "Kenta's shoes lay on their sides on the entryway floor."]],
+    [["ケンタの母|「ケンタ！靴！子供のときと、同じ！」", "\"Kenta! Your shoes! Just like when you were little!\""], ["ケンタは、何も言わないで、靴を並べた。", "Kenta lined them up without a word."], ["ソラとユキは、笑わないようにした。", "Sora and Yuki tried not to laugh."]],
+    [["家の中から、テレビの音が聞こえる。", "They could hear a TV somewhere in the house."], ["ケンタの母|「お父さんは、部屋で寝てるよ。足が、まだ痛いみたい。」", "\"Your father's lying down in his room. His leg still hurts, it seems.\""], ["ケンタの母|「後で、会ってあげてね。」", "\"Go and see him later.\""]],
+    [["ケンタ|「…うん。後で。」", "\"…Yeah. Later.\""], ["ケンタは、家の中を、少しだけ見た。", "Kenta glanced down the hall."]], [["ユキは、駅で買った箱を出した。", "Yuki took out the box they'd bought at the station."], ["ユキ|「あの、これ、みなさんで食べてください。お菓子です。」", "\"Um, these are for all of you. Some sweets.\""], ["ケンタの母|「ありがとう！甘い物、大好き！」", "\"Thank you! I love sweets!\""], ["ケンタの母|「お腹すいたでしょう。すぐ、ご飯にするね。」", "\"You must be hungry. I'll get dinner on.\""]], [["ケンタの母は、家の中に、走っていった。", "Kenta's mother hurried off into the house."], ["ソラ|「ケンタさんのお母さん、元気ですね。」", "\"Your mom has so much energy.\""], ["ケンタ|「うん。昔から、ずっとあれ。」", "\"Yeah. She's always been like that.\""], ["ケンタ|「父は、全然話さない人だけど。」", "\"Dad hardly talks at all, though.\""]]
+  ]
+}
