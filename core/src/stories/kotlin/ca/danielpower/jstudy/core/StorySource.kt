@@ -191,6 +191,10 @@ object StorySource {
                 }
                 else -> null
             }
+            meta["setting"]?.jsonPrimitive?.content?.let { setting ->
+                require(kind == StoryKind.LIBRARY) { "$id: only a library story has \"setting\"" }
+                require(setting == "foundation") { "$id: \"setting\" is $setting; the only one is foundation" }
+            }
             val named = meta["genres"]?.jsonArray?.map { it.jsonPrimitive.content }
             if (named != null) {
                 require(kind == StoryKind.LIBRARY) { "$id: only a library story has \"genres\"" }
@@ -214,9 +218,25 @@ object StorySource {
         }
     }
 
+    /**
+     * The library stories set in the foundation's scenes with its cast (`"setting": "foundation"`, #684), by id:
+     * its cast speak in them without being met again.
+     */
+    fun foundationSet(root: File): Set<String> =
+        File(dir(root), "series").listFiles { f -> File(f, "story.json").exists() }.orEmpty()
+            .filter { read(File(it, "story.json")).jsonObject["setting"]?.jsonPrimitive?.content == "foundation" }.map { it.name }.toSet()
+
+    /** The named checkpoints in stories.json as written, each to a chapter or story id ([Shelf.points] resolves and checks them). */
+    fun points(root: File): Map<String, String> =
+        (read(File(dir(root), "stories.json")) as? JsonObject)?.get("points")?.jsonObject.orEmpty().mapValues { it.value.jsonPrimitive.content }
+
     /** The genre ids a story may name, in the order Read shows them. */
     private fun genres(dir: File): List<String> =
         File(dir, "genres.json").takeIf { it.exists() }?.let { f -> read(f).jsonArray.map { it.jsonObject.text("id") } }.orEmpty()
+
+    /** The genres in genres.json, each id with its English label, in the order Read shows them. */
+    fun genreLabels(root: File): List<Pair<String, String>> =
+        File(dir(root), "genres.json").takeIf { it.exists() }?.let { f -> read(f).jsonArray.map { it.jsonObject.text("id") to it.jsonObject.text("label") } }.orEmpty()
 
     private val LEVELS = listOf("N5", "N4", "N3", "N2", "N1")
 
@@ -340,7 +360,7 @@ object StorySource {
     }
 
     /** Keys holding ids, slugs or Japanese only. */
-    private val IDS = setOf("id", "after", "from", "kind", "genres", "level", "chapters", "topic", "points", "kana", "readings", "entries", "senses", "unmet", "voice", "narrator", "leads")
+    private val IDS = setOf("id", "after", "from", "kind", "setting", "genres", "level", "chapters", "topic", "points", "kana", "readings", "entries", "senses", "unmet", "voice", "narrator", "leads")
 
     /** A short list of the British spellings and usage that crept into glosses before; not every one there is. */
     private val BRITISH = Regex(

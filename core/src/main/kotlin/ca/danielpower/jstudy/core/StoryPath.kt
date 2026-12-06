@@ -74,7 +74,14 @@ data class PathStory(
  * Someone in a story, as the chapter that introduces them describes them, and how they sound;
  * their name in [english] when it isn't just its romaji (アレックス: Alex).
  */
-data class CastMember(val name: String, val about: String, val voice: CastVoice? = null, val english: String? = null)
+data class CastMember(
+    val name: String,
+    val about: String,
+    val voice: CastVoice? = null,
+    val english: String? = null,
+    /** Someone from the foundation met again in a library story, so it stands alone (#684); a learner who knows them isn't told they met them. */
+    val cameo: Boolean = false,
+)
 
 /** One chapter of a story: [number] counts from 1. */
 data class Chapter(
@@ -365,13 +372,16 @@ data class StoryCatalog(
     /**
      * The chapters read before [series], in order: the stories it follows
      * (`after`), or a story up to the chapter it names, and the ones they
-     * follow. [missing] hears of an `after` that names no story or chapter.
+     * follow. A library story is read after its `from` chapter instead, with
+     * everything before it (#684). [missing] hears of an `after` that names
+     * no story or chapter.
      */
-    fun before(series: PathSeries, missing: (String) -> Unit = {}): List<Chapter> = series.after.flatMap { id ->
-        bySeries[id]?.let { before(it, missing) + it.chapters }
-            ?: seriesOf[id]?.let { s -> before(s, missing) + s.chapters.takeWhile { it.story.id != id } + s.chapters.first { it.story.id == id } }
-            ?: emptyList<Chapter>().also { missing(id) }
-    }.distinct()
+    fun before(series: PathSeries, missing: (String) -> Unit = {}): List<Chapter> =
+        (series.from?.takeIf { series.kind == StoryKind.LIBRARY }?.let(::listOf) ?: series.after).flatMap { id ->
+            bySeries[id]?.let { before(it, missing) + it.chapters }
+                ?: seriesOf[id]?.let { s -> before(s, missing) + s.chapters.takeWhile { it.story.id != id } + s.chapters.first { it.story.id == id } }
+                ?: emptyList<Chapter>().also { missing(id) }
+        }.distinct()
 
     /** The topics a chapter with [needs] uses: those of its grammar points, and its word topic. */
     fun topicsIn(chapter: Chapter, needs: StepNeeds): List<String> =
@@ -654,7 +664,7 @@ object StoryPath {
                         meets = ch["meets"]?.jsonArray.orEmpty().map { m ->
                             val member = m.jsonObject
                             val voice = member["voice"]?.jsonPrimitive?.content?.let { CastVoice.parse(it, member["pitch"]?.jsonPrimitive?.floatOrNull) }
-                            CastMember(member.text("name"), member.text("about"), voice, member["english"]?.jsonPrimitive?.content)
+                            CastMember(member.text("name"), member.text("about"), voice, member["english"]?.jsonPrimitive?.content, member["cameo"]?.jsonPrimitive?.boolean ?: false)
                         },
                         plot = ch["plot"]?.jsonPrimitive?.content.orEmpty(),
                         kana = ch.texts("kana"),

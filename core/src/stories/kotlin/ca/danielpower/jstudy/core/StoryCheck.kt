@@ -64,6 +64,11 @@ class StoryCheck(private val tools: StoryTools) {
     /** Each page's sentences as written, to name one the reader splits differently. */
     private val writtenSentences by lazy { StorySource.sentences(tools.root) }
 
+    /** The library story each library chapter is in, by chapter id. */
+    private val libraryOf: Map<String, PathSeries> by lazy {
+        catalog.chapters.filter { it.first.kind == StoryKind.LIBRARY }.associate { (s, c) -> c.story.id to s }
+    }
+
     // The checks, a function a rule group, run in the order their problems are listed. A new rule goes in
     // the group it fits, or in a new function called from here.
     //   chapterProblems     each chapter's page (pageProblems), dictionary misses, named topic, readingPinProblems
@@ -78,6 +83,7 @@ class StoryCheck(private val tools: StoryTools) {
     //   prologueProblems    the kana prologue
     //   kanaPaceProblems    new kana a chapter
     //   kanaAheadProblems   kana listed ahead of their text
+    //   libraryProblems     library stories: where they start, the early tier, cameos, room under the allowance
     //   pathOrderProblems   the path read in order from each setup
     //   lessonWordProblems  lessons' words (after walkProblems, whose steps it reads)
     //   leadPointProblems   what a lesson shows of its lead lines
@@ -97,6 +103,7 @@ class StoryCheck(private val tools: StoryTools) {
         prologueProblems()
         kanaPaceProblems()
         kanaAheadProblems()
+        libraryProblems(cast)
 
         // Read as the app leads a learner, every chapter opens once the ones before it are read (#238).
         // The walks above read each story after its own `after`, which covers this while every `after` points back
@@ -266,7 +273,8 @@ class StoryCheck(private val tools: StoryTools) {
         // A side story opens with nothing new at all. The stories it follows are checked on their own turn.
         val starter = catalog.series.firstOrNull { !it.prologue }?.chapters?.take(STARTER).orEmpty().map { it.story.id }.toSet()
         for (series in catalog.series) {
-            val walked = tools.walk(series) { problem(series.id, "no story or chapter $it") }
+            tools.before(series) { problem(series.id, "no story or chapter $it") }
+            val walked = tools.walk(series)
             val met = HashSet<String>()
             pace(series, walked)
             gaps(series, walked)
@@ -369,6 +377,127 @@ class StoryCheck(private val tools: StoryTools) {
         }
     }
 
+    /**
+     * The library's rules (#684), each library story read from its `from` (its walk, [StoryTools.walk]):
+     * it starts from a foundation or core chapter, and no story follows one; an early-tier story
+     * ([StoryTools.earlyTier]) brings in no lesson; everyone who speaks in it is met in it, so it stands
+     * alone, someone met before it as a cameo (`"cameo": true` in `meets`), and only there, unless it's set in
+     * the foundation's scenes with its cast (`"setting": "foundation"`). Each chapter
+     * fits its allowance at its `from` already ([walkProblems]); one with little to spare is a warning
+     * ([LOW_HEADROOM]), since a learner who comes in by level and lacks a word it assumes counts that word
+     * as new. A story on [PENDING] that breaks a rule gets one warning for it in place of a problem, until it's
+     * moved or rewritten (#704).
+     */
+    private fun libraryProblems(cast: Set<String>) {
+        val kindOf = catalog.chapters.associate { (s, c) -> c.story.id to s.kind } + catalog.series.associate { it.id to it.kind }
+        for (s in catalog.series) {
+            if (s.kind == StoryKind.LIBRARY) {
+                val from = s.from
+                val kind = from?.let(kindOf::get)
+                if (from != null && kind != StoryKind.FOUNDATION && kind != StoryKind.CORE)
+                    problem(s.id, "starts from $from, ${kind?.let { "a ${it.id} chapter" } ?: "which is no chapter"}: a library story starts from a foundation or core chapter")
+            } else {
+                for (id in s.after.filter { kindOf[it] == StoryKind.LIBRARY }) problem(s.id, "follows $id, a library story's: a library story stands alone, so no story follows it")
+            }
+            for (c in s.chapters) for (m in c.meets.filter { it.cameo && s.kind != StoryKind.LIBRARY })
+                problem(c.story.id, "${m.name} is a cameo, but only a library story has cameos")
+        }
+        val foundationSet = StorySource.foundationSet(tools.root)
+        for (s in catalog.series.filter { it.kind == StoryKind.LIBRARY }) {
+            val walked = tools.walk(s)
+            val before = walked.filter { !it.own }.flatMap { step -> step.chapter.meets.map { it.name } }.toSet()
+            val early = tools.earlyTier(s)
+            val here = HashSet<String>()
+            // What breaks a rule on PENDING, by rule, said once for the story; and its chapters with little to spare.
+            val pending = LinkedHashMap<String, MutableList<String>>()
+            val tight = ArrayList<String>()
+            fun flag(rule: String, id: String, text: String) {
+                if (s.id in PENDING[rule].orEmpty()) pending.getOrPut(rule, ::ArrayList) += id else problem(id, text)
+            }
+            for (step in walked.filter { it.own }) {
+                val c = step.chapter
+                val id = c.story.id
+                if (early && step.topics.isNotEmpty())
+                    flag(EARLY, id, "brings in ${step.topics.joinToString()}, but an early-tier story brings in no lesson: use grammar met by ${s.from}, or start it from foundation-end")
+                for (m in c.meets) {
+                    if (m.cameo && m.name !in before) problem(id, "${m.name} is a cameo, but isn't met before ${s.from}: take out \"cameo\"")
+                    if (!m.cameo && m.name in before && m.name !in here) problem(id, "${m.name} is met before ${s.from}: mark them \"cameo\": true, so a reader who knows them isn't told they met them")
+                }
+                here += c.meets.map { it.name }
+                // Anyone met on the foundation speaks here only once this story meets them again; speaking before
+                // anyone meets them is walkProblems' to say.
+                val unmet = Speech.speakers(c.story.body).filterNotNull().filter { it in cast && it in before && it !in here }.distinct()
+                if (unmet.isNotEmpty() && s.id !in foundationSet) flag(
+                    SPEAKERS, id,
+                    "${unmet.joinToString()} ${if (unmet.size == 1) "speaks, but isn't" else "speak, but aren't"} met in this story: " +
+                        "add ${if (unmet.size == 1) "them" else "each"} to its \"meets\" with \"cameo\": true, so it stands alone",
+                )
+                val gap = step.gap
+                if (gap.allowance - gap.words.size < lowHeadroom(gap.allowance)) tight += "${c.number} (${gap.words.size} of ${gap.allowance})"
+            }
+            for ((rule, pages) in pending) warnings += Problem(s.id, "breaks the library's $rule rule in ${if (s.single) "its chapter" else "${pages.size} of ${s.chapters.size} chapters"}, a warning while it's on PENDING (#704)")
+            for (rule in PENDING.keys - LESSON_WORDS - pending.keys) if (s.id in PENDING.getValue(rule)) warnings += Problem(s.id, "keeps the library's $rule rule now: take it off PENDING's $rule")
+            // A learner missing a word the story assumes counts it as new (#684), so a chapter should have room for a few.
+            if (tight.isNotEmpty()) warnings += Problem(
+                s.id,
+                "little room under the allowance at ${s.from}, so a learner who lacks a word it assumes may not fit: " +
+                    "new words in chapter${if (tight.size == 1) "" else "s"} ${tight.joinToString()} (see core/build/reports/library.md)",
+            )
+        }
+    }
+
+    /**
+     * The library report (core/build/reports/library.md): each library story's start, what it assumes, its
+     * room under the allowance a chapter at its `from`, and whether a learner who's read nothing opens it
+     * from their reading level alone: every chapter fits the allowance with the words they're missing
+     * counted as new, and they know every lesson it assumes.
+     */
+    fun libraryMarkdown(): String = buildString {
+        val named = tools.points.entries.associate { (name, at) -> at to name }
+        val levels = (5 downTo 1).toList()
+        val jlpt = HashMap<Long, Int>()
+        fun level(id: Long) = jlpt.getOrPut(id) { lexicon.entry(id)?.jlpt ?: 0 }
+        appendLine("# The library")
+        appendLine()
+        appendLine("Written by `./gradlew -PcoreOnly=true :core:stories`. Each library story read from its `from`: the words and lessons it assumes (used, not brought in), and each chapter's new words there against its allowance (3% of its words, at least ${StoryPath.MIN_NEW}). A learner missing a word it assumes counts that word as new too, so room to spare lets learners who come in by their level fit. \"Opens at\" is a learner who has read nothing: every chapter fits with the words their level doesn't fill in counted as new, and their level covers every lesson it assumes. A guide; only the allowance at `from` is checked.")
+        for (s in catalog.series.filter { it.kind == StoryKind.LIBRARY }) {
+            val a = tools.assumes.getValue(s.id)
+            val own = tools.walk(s).filter { it.own }
+            val from = s.from ?: "nothing"
+            appendLine()
+            appendLine("## ${s.title} (`${s.id}`)")
+            appendLine()
+            appendLine("- From `$from`${named[from]?.let { " ($it)" }.orEmpty()}${if (tools.earlyTier(s)) ", early tier" else ""}; ${s.level ?: "no level"}${s.genres.takeIf { it.isNotEmpty() }?.let { "; ${it.joinToString()}" }.orEmpty()}.")
+            appendLine("- Assumes ${a.words.size} words and ${a.topics.size} lessons${a.topics.takeIf { it.isNotEmpty() }?.let { ": ${it.joinToString()}" }.orEmpty()}.")
+            val direct = levels.map { lv ->
+                val words = HashSet<Long>()
+                val grammar = catalog.grammar.filter { ReadLevel.knowsGrammar(lv, it.points) }.map { it.id }.toSet()
+                val news = own.map { step ->
+                    val n = StoryPath.newWords(step.needs.words) { it in words || ReadLevel.stabilityDays(lv, level(it)) != null }.size
+                    words += step.needs.words.mapNotNull { it.wordId }
+                    n
+                }
+                val lessons = a.topics.filter { it !in grammar && catalog.topic(it) != null }
+                Triple(lv, news, lessons)
+            }
+            val opens = direct.filter { (_, news, lessons) -> lessons.isEmpty() && news.indices.all { news[it] <= own[it].gap.allowance } }.map { it.first }
+            val n5 = direct.first()
+            val over = n5.second.withIndex().count { (i, n) -> n > own[i].gap.allowance }
+            val why = listOfNotNull(
+                "${if (over == 1) "1 chapter is" else "$over chapters are"} over the allowance".takeIf { over > 0 },
+                "it needs ${if (n5.third.size == 1) "a lesson" else "${n5.third.size} lessons"} N5 doesn't cover (${n5.third.joinToString()})".takeIf { n5.third.isNotEmpty() },
+            )
+            appendLine("- Opens at: ${if (opens.isEmpty()) "no reading level" else opens.joinToString(", ") { "N$it" }}${if (5 in opens) "" else "; at N5 ${why.joinToString(", and ")}"}.")
+            appendLine()
+            appendLine("| Chapter | Words | Allowed | New at `from` | To spare | New at N5 |")
+            appendLine("| --- | --- | --- | --- | --- | --- |")
+            for ((i, step) in own.withIndex()) {
+                val gap = step.gap
+                appendLine("| ${step.chapter.number}. ${step.chapter.story.title} | ${step.needs.running} | ${gap.allowance} | ${gap.words.size} | ${gap.allowance - gap.words.size} | ${n5.second[i]} |")
+            }
+        }
+    }
+
     /** The chapters the solver can't reach ([stuck]). */
     private fun solverProblems(): List<String> {
         // Every chapter is reached from knowing nothing, without the prologue, which only Neither learners see.
@@ -454,7 +583,8 @@ class StoryCheck(private val tools: StoryTools) {
      * whichever chapter first uses its topic, so it may use only the words
      * met by then on every story's walk that brings the topic in
      * ([StoryCatalog.introductions]): the words known after each such chapter
-     * on its own walk ([steps]), that chapter's own included, in common. A
+     * on its own walk ([steps]), that chapter's own included, in common; for
+     * a library story, the words known at its `from` ([lessonWords]). A
      * level only adds words. A forms cell or a run of Japanese in a note
      * listed in the topic's `unmet`, with its `unmet_why`, may use new words:
      * it's shown for its form (一本, a sound change; 行った, an irregular
@@ -470,8 +600,11 @@ class StoryCheck(private val tools: StoryTools) {
             for (t in catalog.grammar) {
                 val at = tools.introductions[t.id].orEmpty().filter { it in steps }
                 if (at.isEmpty()) continue
-                val known = at.map { steps.getValue(it).words }.reduce { a, b -> a intersect b }
-                val opens = if (at.size == 1) at.single() else "${at.joinToString()} (the words all of them have met)"
+                val known = at.map(::lessonWords).reduce { a, b -> a intersect b }
+                // What the rule allowed before library stories counted only the spine (#684), for PENDING.
+                val oldKnown = at.map { steps.getValue(it).words }.reduce { a, b -> a intersect b }
+                val opens = at.map { id -> libraryOf[id]?.let { "${it.from} (where ${it.id}, which brings it in, starts)" } ?: id }
+                    .let { if (it.size == 1) it.single() else "${it.joinToString()} (the words all of them have met)" }
                 val page = t.page.id
                 val blocks = Lessons.blocks(t)
                 val forms = blocks.filterIsInstance<LessonBlock.Forms>().flatMap { b -> b.rows.flatMap { it.cells } }
@@ -483,18 +616,29 @@ class StoryCheck(private val tools: StoryTools) {
                 val allowed = unmet[page]?.cells.orEmpty().toSet()
                 if (allowed.isNotEmpty() && unmet[page]?.why.isNullOrBlank()) add(Problem(page, "unmet: say why in \"unmet_why\""))
                 val used = HashSet<String>()
+                var pending = false
                 for ((i, shownRun) in shown.withIndex()) {
                     val (text, where, words) = shownRun
                     val new = StoryPath.words(listOf(words)).filter { it.wordId != null && it.wordId !in known }
                     if (new.isEmpty()) continue
                     if (i >= shown.size - exemptible.size && text in allowed) used += text
-                    else add(Problem(page, "$text$where uses " + new.joinToString { w -> w.lemma + (first[w.wordId]?.let { " (first in $it)" } ?: " (in no chapter)") } +
-                        ", not met by $opens, which it opens before: use words a reader has by then"))
+                    else (if (t.id in PENDING[LESSON_WORDS].orEmpty() && new.all { it.wordId in oldKnown }) warnings.also { pending = true } else this)
+                        .add(Problem(page, "$text$where uses " + new.joinToString { w -> w.lemma + (first[w.wordId]?.let { " (first in $it)" } ?: " (in no chapter)") } +
+                            ", not met by $opens, which it opens before: use words a reader has by then"))
                 }
                 for (text in allowed - used) add(Problem(page, "unmet: $text isn't a forms cell or note run with words a reader hasn't met; take it out"))
+                if (t.id in PENDING[LESSON_WORDS].orEmpty() && !pending) warnings += Problem(page, "keeps the library's $LESSON_WORDS rule now: take it off PENDING's $LESSON_WORDS")
             }
         }
     }
+
+    /**
+     * The words a lesson opening before chapter [id] may use: those met by then on its story's walk, or for a
+     * library story, met on the spine up to its `from` alone, so a new library story can't break a lesson
+     * an older one brings in (#684).
+     */
+    private fun lessonWords(id: String): Set<Long> =
+        libraryOf[id]?.let { s -> tools.walk(s).lastOrNull { !it.own }?.words.orEmpty() } ?: steps.getValue(id).words
 
     /**
      * Lead lines that use a point their lesson leaves to "More" (#575): a lesson opens before whichever
@@ -804,6 +948,39 @@ class StoryCheck(private val tools: StoryTools) {
 
     companion object {
         private const val NUMERALS = "0123456789０１２３４５６７８９一二三四五六七八九十百千万何"
+
+        /**
+         * Fewer new words to spare than this under a library chapter's [allowance] at its `from` is a warning:
+         * a third of it, at least one.
+         */
+        fun lowHeadroom(allowance: Int) = maxOf(1, allowance / 3)
+
+        private const val EARLY = "early-tier"
+        private const val SPEAKERS = "speakers"
+        private const val LESSON_WORDS = "lesson-words"
+
+        /**
+         * Stories (and for [LESSON_WORDS], topics) written before the library's rules (#684) that break one, by
+         * rule: a warning for now, not a problem, until the story headers move to the new format (#704) and
+         * the Lesson Planner moves or rewrites them. Each comes off once it keeps the rule. Add nothing here.
+         */
+        private val PENDING: Map<String, Set<String>> = mapOf(
+            // #684 moves these to foundation-end, where each brings in a lesson of its own.
+            EARLY to setOf("summer-in-hokkaido", "bakery-on-the-hill", "harus-first-apartment", "dads-first-race", "grandmas-eightieth"),
+            // Their speakers met on the foundation need a cameo in the story's own "meets".
+            SPEAKERS to setOf(
+            "soras-first-term", "summer-in-hokkaido", "rush-hour", "day-off", "all-nighter", "konbini-run",
+            "tanaka-sans-day-off", "late-practice", "after-the-festival", "celebration-ramen", "kentas-weekend",
+            "tanakas-lesson", "alexs-first-morning", "the-wait", "missing-manga", "hot-day", "ramen-for-kenta", "the-last-night",
+            "soras-coffee", "the-missing-eggs", "a-busy-night", "hokkaido-snow", "takao", "the-hot-day", "tanaka-sans-morning",
+            "kentas-lunch", "the-new-suit", "wheres-yuki", "drums-next-door", "last-summer", "sora-makes-coffee",
+            "daichis-words", "mountain-day", "daichis-bag", "the-other-entry", "rainy-day-at-the-shop", "moms-call",
+            "rainy-weekend", "mom-at-the-shop", "the-missing-ice-cream", "mihos-reader", "the-managers-memory", "past-my-stop",
+            "soras-secret", "all-of-it", "new-strings",
+            ),
+            // Lessons today's branch stories bring in, using the story's own words.
+            LESSON_WORDS to setOf("tsumori", "te-oku", "koto-ni-suru", "kata", "nagara", "kurai-goro", "chuu"),
+        )
 
         /** The first chapters of the first story, the starter: they may bring in a topic each, back to back. */
         private const val STARTER = 3

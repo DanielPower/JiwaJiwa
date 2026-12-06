@@ -317,6 +317,17 @@ class StoryPathTest {
     }
 
     @Test
+    fun `a library story is read after its from chapter, not its after`() {
+        fun chapter(id: String, n: Int) = Chapter(PathStory(id, id, "", emptyList()), n, null, emptyList())
+        val main = PathSeries("main", "Main", "", emptyList(), listOf(chapter("main/1", 1), chapter("main/2", 2)))
+        // Until the headers move (#704), an old "after" can stand beside "from"; the walk goes by "from".
+        val lib = PathSeries("lib", "Lib", "", listOf("main"), listOf(chapter("lib/1", 1)), kind = StoryKind.LIBRARY, from = "main/1")
+        val catalog = StoryCatalog(listOf(main, lib), emptyList())
+        assertEquals(listOf("main/1"), catalog.before(lib).map { it.story.id })
+        assertEquals(listOf("main/1", "main/2"), catalog.before(lib.copy(kind = StoryKind.FOUNDATION)).map { it.story.id })
+    }
+
+    @Test
     fun `a side story says the story or chapter it branches off`() {
         fun chapter(id: String, n: Int) = Chapter(PathStory(id, id, "", emptyList()), n, null, emptyList())
         val ramen = PathSeries("ramen", "Ramen night", "", emptyList(), listOf(chapter("ramen/a", 1), chapter("ramen/b", 2), chapter("ramen/c", 3)))
@@ -738,6 +749,96 @@ class StoryPathTest {
             // Unpinned chapter d still reads ベース as the pinned entry: a pin holds for its spelling everywhere.
             assertTrue(tools.text.getValue("trip/d").flatten().any { it.surface == "ベース" && it.wordId != 1119210L })
         }
+    }
+
+    /**
+     * A library story (#684) is walked from its `from`, carrying on from its foundation story's walk: it assumes
+     * the words and lessons it uses that are known there, and in the early tier (before `foundation-end`) it
+     * brings in no lesson. Skipped where the dictionary isn't built.
+     */
+    @Test
+    fun `a library story reads from its from, assumes what it uses known there, and brings in no lesson in the early tier`() {
+        val db = StoryTools.dictionary(File(".."))
+        assumeTrue(db.exists(), "dictionary not built")
+        val root = library(
+            """{"points": {"foundation-end": "trip"}, "stories": ["trip", "early", "late"]}""",
+            "trip" to "" to listOf("a" to """"paragraphs": [[["猫です。", "A cat."]]]""", "b" to """"paragraphs": [[["犬です。", "A dog."]]]"""),
+            "early" to """"kind": "library", "from": "trip/a",""" to listOf("x" to """"paragraphs": [[["猫は？", "The cat?"]]]"""),
+            "late" to """"kind": "library", "from": "foundation-end",""" to listOf("x" to """"paragraphs": [[["犬は？", "The dog?"]]]"""),
+        )
+        StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
+            fun series(id: String) = tools.catalog.series.first { it.id == id }
+            assertEquals(listOf("trip/a" to false, "early/x" to true), tools.walk(series("early")).map { it.chapter.story.id to it.own })
+            assertEquals(listOf("trip/a", "trip/b", "late/x"), tools.walk(series("late")).map { it.chapter.story.id })
+            assertTrue(tools.earlyTier(series("early")))
+            assertFalse(tools.earlyTier(series("late")), "foundation-end itself is past the early tier")
+            val cat = tools.needs.getValue("trip/a").words.single().wordId!!
+            val dog = tools.needs.getValue("trip/b").words.single().wordId!!
+            // It uses 猫, known at its from, and brings in は itself.
+            assertEquals(StoryTools.Assumes(listOf(cat), emptyList()), tools.assumes.getValue("early"))
+            assertEquals(StoryTools.Assumes(listOf(dog), emptyList()), tools.assumes.getValue("late"))
+            val problems = StoryCheck(tools).problems.map { it.toString() }.filter { "early-tier" in it }
+            assertEquals(listOf("early/x: brings in wa, but an early-tier story brings in no lesson: use grammar met by trip/a, or start it from foundation-end"), problems)
+            assertTrue("\"early\":{\"words\":[$cat]" in tools.assumesJson(), tools.assumesJson())
+        }
+    }
+
+    /**
+     * Everyone who speaks in a library story is met in it (#684), someone met before its `from` as a cameo and
+     * only them, and a chapter with little room under its allowance there is a warning. Skipped where the
+     * dictionary isn't built.
+     */
+    @Test
+    fun `a library story meets everyone who speaks in it, as cameos, and leaves room under its allowance`() {
+        val db = StoryTools.dictionary(File(".."))
+        assumeTrue(db.exists(), "dictionary not built")
+        val yuki = """{"name": "ユキ", "about": "a housemate", "voice": "woman"}"""
+        val root = library(
+            """{"points": {"foundation-end": "trip"}, "stories": ["trip", "quiet", "set", "cameo", "again", "full"]}""",
+            "trip" to "" to listOf("a" to """"meets": [$yuki], "paragraphs": [[["ユキ|「猫です。」", "It's a cat."]]]"""),
+            "quiet" to """"kind": "library", "from": "trip",""" to listOf("x" to """"paragraphs": [[["ユキ|「猫だ。」", "A cat."]]]"""),
+            // Set in the foundation's scenes, its cast speak without being met again.
+            "set" to """"kind": "library", "from": "trip", "setting": "foundation",""" to listOf("x" to """"paragraphs": [[["ユキ|「犬だ。」", "A dog."]]]"""),
+            "cameo" to """"kind": "library", "from": "trip",""" to listOf(
+                "x" to """"meets": [${yuki.replace("}", ", \"cameo\": true}")}, {"name": "ケンタ", "about": "a friend", "voice": "man", "cameo": true}], "paragraphs": [[["ユキ|「猫だ。」", "A cat."]]]""",
+            ),
+            "again" to """"kind": "library", "from": "trip",""" to listOf("x" to """"meets": [$yuki], "paragraphs": [[["ユキ|「猫だ。」", "A cat."]]]"""),
+            "full" to """"kind": "library", "from": "trip",""" to listOf("x" to """"paragraphs": [[["犬と魚と鳥。", "A dog, a fish and a bird."]]]"""),
+        )
+        StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
+            val check = StoryCheck(tools)
+            assertEquals(
+                listOf(
+                    "quiet/x: ユキ speaks, but isn't met in this story: add them to its \"meets\" with \"cameo\": true, so it stands alone",
+                    "cameo/x: ケンタ is a cameo, but isn't met before trip/a: take out \"cameo\"",
+                    "again/x: ユキ is met before trip/a: mark them \"cameo\": true, so a reader who knows them isn't told they met them",
+                ),
+                check.problems.map { it.toString() }.filter { "cameo" in it },
+            )
+            assertEquals(
+                listOf("full: little room under the allowance at trip/a, so a learner who lacks a word it assumes may not fit: new words in chapter 1 (3 of 3) (see core/build/reports/library.md)"),
+                check.warnings.map { it.toString() }.filter { "little room" in it },
+            )
+            assertTrue("## T (`full`)" in check.libraryMarkdown(), check.libraryMarkdown())
+        }
+    }
+
+    /** A story root in a temporary folder: stories.json as [listing], each story's id and story.json fields to its chapters' slugs and fields. */
+    private fun library(listing: String, vararg stories: Pair<Pair<String, String>, List<Pair<String, String>>>): File {
+        val root = Files.createTempDirectory("stories").toFile()
+        val series = File(root, "tools/stories/series").apply { mkdirs() }
+        File(root, "tools/stories/stories.json").writeText(listing)
+        File(root, "tools/stories/grammar.json").writeText(
+            """[{"id": "da", "title": "です", "title_en": "Is", "points": ["desu"], "summary": "S", "parts": [["猫です。", "A cat."]]},
+                {"id": "wa", "title": "は", "title_en": "Topic", "points": ["wa"], "summary": "S", "parts": [["猫は？", "The cat?"]]}]""",
+        )
+        for ((head, chapters) in stories) {
+            val (id, extra) = head
+            val dir = File(series, id).apply { mkdirs() }
+            File(dir, "story.json").writeText("""{"title": "T", "blurb": "B", $extra "chapters": [${chapters.joinToString { "\"${it.first}\"" }}]}""")
+            for ((slug, body) in chapters) File(dir, "$slug.json").writeText("""{"title": "T", "plot": "P", $body}""")
+        }
+        return root
     }
 
     /**

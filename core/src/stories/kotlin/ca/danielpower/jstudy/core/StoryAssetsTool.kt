@@ -10,7 +10,8 @@ import java.io.File
  * pages' notes), where each grammar topic is used (lines.json), and the
  * sense the stories teach for words whose first sense isn't it (senses.json),
  * the kana each chapter introduces, for its preview (kana.json), and the
- * most common N5 words, by id, whose count opens gated grammar (common.json).
+ * most common N5 words, by id, whose count opens gated grammar (common.json),
+ * and what each library story assumes (assumes.json, not read by the app yet: #706).
  */
 fun main(args: Array<String>) {
     val out = File(args[1])
@@ -24,5 +25,6 @@ fun main(args: Array<String>) {
         File(out, "senses.json").writeText(StorySenses.write(tools.senses))
         File(out, "kana.json").writeText(StoryKana.write(tools.kana))
         File(out, "common.json").writeText(tools.common.joinToString(",", "[", "]\n"))
+        File(out, "assumes.json").writeText(tools.assumesJson())
     }
 }
