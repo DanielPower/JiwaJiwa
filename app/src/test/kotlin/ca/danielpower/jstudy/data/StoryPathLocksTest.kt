@@ -3,6 +3,8 @@ package ca.danielpower.jstudy.data
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.Fsrs
 import ca.danielpower.jstudy.core.GrammarFirst
+import ca.danielpower.jstudy.core.NextUp
+import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.Reviewer
 import ca.danielpower.jstudy.core.WordProgress
 import org.junit.Assert.assertEquals
@@ -178,6 +180,41 @@ class StoryPathLocksTest {
         assertTrue(two.unstuck)
         assertTrue(two.ready)
         assertEquals("alpha/two", repo.storyPath().first { it.series.id == "alpha" }.next?.chapter?.story?.id)
+    }
+
+    @Test
+    fun `with every other story read, a foundation chapter over its word allowance opens and Home offers it`() {
+        // #867: the foundation's next chapter has more new words than its allowance (4 against 3 for that learner),
+        // and no chapter left to read teaches them. Here every other story is read without starting its words, so
+        // Alpha 2 has 5. Nothing could open it, so it opens anyway, and Home offers it rather than only "Read again".
+        val fixture = RepositoryFixture(library = true)
+        for (id in listOf("alpha/one", "beta/one", "beta/two", "beta/three", "gamma/one", "gamma/two")) {
+            fixture.store.markStoryRead(fixture.saved(id).id, now)
+        }
+        val two = fixture.entry("alpha/two")
+        assertFalse(two.gap.ready)
+        assertTrue(two.unstuck)
+        assertTrue(two.ready)
+        val home = fixture.repo.dashboard(now + day)
+        assertEquals("alpha/two", ((home.next as NextUp.Read).chapter.item).chapter.story.id)
+        assertNull(home.readAgain)
+        // The Read tab's Next on your path offers it too.
+        assertEquals("alpha/two", fixture.repo.storyPath().first { it.series.id == "alpha" }.next?.chapter?.story?.id)
+    }
+
+    @Test
+    fun `with every other story read, a stuck chapter that brings in a topic is offered on Home lessons first`() {
+        // #867's chapter opened with its own lesson (～んだ / ～の？, then Ch. 1). Here Beta 3, the last unread chapter,
+        // brings in だけ and misses まで, which no chapter left to read brings in: Home offers its lessons, then it.
+        val fixture = RepositoryFixture(library = true)
+        for (id in listOf("alpha/one", "alpha/two", "beta/one", "beta/two", "gamma/one", "gamma/two")) {
+            fixture.store.markStoryRead(fixture.saved(id).id, now)
+        }
+        assertTrue(fixture.entry("beta/three").unstuck)
+        val home = fixture.repo.dashboard(now + day).next as NextUp.Read
+        assertEquals("beta/three", home.chapter.item.chapter.story.id)
+        assertEquals(ReadKind.LESSON, home.kind)
+        assertEquals(listOf("dake", "made"), fixture.repo.lessonsBefore(fixture.saved("beta/three")).map { it.id })
     }
 
     @Test
