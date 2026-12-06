@@ -58,8 +58,8 @@
         "\"A tour. Gigs on Saturdays, in different towns!\""
       ],
       [
-        "ダイチ|「四つの町で、四つの土曜日！」",
-        "\"Four towns, four Saturdays!\""
+        "ダイチ|「四つの町で、四つのライブ！」",
+        "\"Four towns, four gigs!\""
       ]
     ],
     [
@@ -116,6 +116,18 @@
         "\"All the money from the gigs goes in this box!\""
       ],
       [
+        "ケンタ|「…全部？ダイチ、ご飯のお金は？」",
+        "\"…All of it? What about money for food, Daichi?\""
+      ],
+      [
+        "ダイチ|「おにぎりで、いい！」",
+        "\"Rice balls will do!\""
+      ],
+      [
+        "リン|「…私は、よくない。」",
+        "\"…They won't do for me.\""
+      ],
+      [
         "ミホ|「じゃあ、ツアーのポスターは、私が描く！」",
         "\"Then I'll draw the tour poster!\""
       ],
@@ -158,18 +170,6 @@
       [
         "ケンタ|「俺は、会社があるから、行けない。先生とマルと、家にいる。」",
         "\"I've got work, so I can't go. I'll stay home with Sensei and Maru.\""
-      ],
-      [
-        "ケンタ|「…全部？ダイチ、ご飯のお金は？」",
-        "\"…All of it? What about money for food, Daichi?\""
-      ],
-      [
-        "ダイチ|「おにぎりで、いい！」",
-        "\"Rice balls will do!\""
-      ],
-      [
-        "リン|「…私は、よくない。」",
-        "\"…They won't do for me.\""
       ]
     ],
     [

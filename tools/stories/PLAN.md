@@ -321,7 +321,7 @@ Library stories start from these named points (`stories.json` aliases, #709). Th
 | Checkpoint | Chapter | Words known (about) | Lessons | Core lessons by then |
 | --- | --- | --- | --- | --- |
 | `foundation-end` | Kenta's Village's last | 670 | 58 | none |
-| `core-1` | The Letter's last | 760 | 62 | ～ことになる, ～そうだ / ～らしい, くらい / ごろ, ～なら |
+| `core-1` | The Letter's last | 718 | 62 | ～ことになる, ～そうだ / ～らしい, くらい / ごろ, ～なら |
 | `core-2` | Four Saturdays' last | 850 | 66 | adds ～つもり, ～はず, the passive, ばかり / ずつ |
 | `core-3` | Kenta's Team's last | 940 | 71 | adds ～までに, ～でも, ～ながら, ～てほしい, the causative |
 | `core-4` | The Interview's last | 1,030 | 76 | adds ～てある, ～ところ / ～たばかり, ～かどうか, ～について, ～ことができる |
