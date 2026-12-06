@@ -1,5 +1,6 @@
 {
   "title": "A call from home",
+  "senses": {"元気": 2},
   "plot": "Alex's mom calls from Canada; he tells her about friends and work.",
   "meets": [{"name": "母", "about": "Alex's mom, back in Canada", "voice": "woman", "pitch": 0.9}],
   "paragraphs": [

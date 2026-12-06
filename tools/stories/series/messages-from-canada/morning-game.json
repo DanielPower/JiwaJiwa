@@ -1,5 +1,6 @@
 {
   "title": "Morning game",
+  "senses": {"起きる": 2},
   "plot": "Kenta asks Alex for a game: morning in Canada, night in Tokyo. Sora joins and loses, Yuki complains about the noise, and Kenta has news about his company's next game.",
   "paragraphs": [
     [["週末の朝、ケンタからメッセージが来た。", "One weekend morning, a message came from Kenta."]],

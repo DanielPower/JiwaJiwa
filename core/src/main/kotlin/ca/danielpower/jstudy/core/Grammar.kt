@@ -949,7 +949,7 @@ internal object Grammar {
         )
         point(
             "ato-de", "～た後で", 5, "after doing",
-            "After a past-form verb: once that's done.",
+            "After a past-form verb, or a noun with の (仕事の後で): once that is done.",
             "食べた後で散歩します。", "I'll take a walk after eating.",
             listOf(past, base("後", "あと"), particle("で", "に").optional()),
         )
