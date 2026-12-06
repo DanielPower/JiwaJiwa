@@ -1980,5 +1980,87 @@
       ],
       "～てもらえませんか is just as polite and as common: 待ってもらえませんか."
     ]
+  },
+  {
+    "id": "hodo",
+    "title": "ほど",
+    "title_en": "Not as … as",
+    "points": [
+      "hodo"
+    ],
+    "summary": "ほど after a noun, or after 思った, with a negative, says one thing isn't as … as another: 今日は、昨日ほど寒くない, today isn't as cold as yesterday.",
+    "parts": [
+      [
+        "今年の冬は、去年ほど寒くなかったね。",
+        "This winter wasn't as cold as last year's, was it."
+      ],
+      "Put ほど after what you're comparing with, and end with a negative: 去年ほど寒くない. To say colder than, use ～より: 去年より寒い.",
+      [
+        "試験は、思ったほど難しくなかった。",
+        "The exam wasn't as hard as I thought."
+      ],
+      "After 思った, ほど says something wasn't as … as you expected: 思ったほど高くない, not as expensive as I thought."
+    ],
+    "more": [
+      "After a number, ほど means about, like くらい but a little more formal: 十人ほど, about ten people."
+    ]
+  },
+  {
+    "id": "koto-ga-aru",
+    "title": "～ことがある",
+    "title_en": "Sometimes",
+    "points": [
+      "koto-ga-aru"
+    ],
+    "summary": "～ことがある after a plain present verb says something happens now and then: 遅れることがある, I'm sometimes late. After a past verb it's ～たことがある, something you've done before.",
+    "parts": [
+      [
+        "夜、寂しくなることがある。",
+        "At night, I get lonely sometimes."
+      ],
+      "Put ことがある after the verb as you'd say it plainly: 忘れることがある, 寂しくなることがある. Only the verb's tense tells the two apart: 忘れることがある, I sometimes forget; 忘れたことがある, I've forgotten before.",
+      [
+        "時々、電車に遅れることがある。",
+        "I'm sometimes late for the train."
+      ]
+    ],
+    "forms": {
+      "head": [
+        "Verb",
+        "Sometimes",
+        "Have done"
+      ],
+      "rows": [
+        [
+          "忘れる",
+          "忘れることがある",
+          "忘れたことがある",
+          "forget"
+        ],
+        [
+          "遅れる",
+          "遅れることがある",
+          "遅れたことがある",
+          "be late"
+        ],
+        [
+          "行く",
+          "行くことがある",
+          "行ったことがある",
+          "go"
+        ],
+        [
+          "休む",
+          "休むことがある",
+          "休んだことがある",
+          "take a day off"
+        ]
+      ]
+    },
+    "more": [
+      "Politely, it's ことがあります: 遅れることがあります.",
+      "With も, it's 'that happens too': 怖くなることもある, sometimes I get scared too.",
+      "After ない, it's sometimes not: 来ないことがある, sometimes they don't come."
+    ]
   }
 ]

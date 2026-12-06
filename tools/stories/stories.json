@@ -8,7 +8,8 @@
     "core-2": "four-saturdays",
     "core-3": "kentas-team",
     "core-4": "the-interview",
-    "core-5": "saving-the-house"
+    "core-5": "saving-the-house",
+    "core-end": "spring-again"
   },
   "stories": [
   "kana-prologue",
@@ -35,6 +36,7 @@
   "kentas-team",
   "the-interview",
   "saving-the-house",
+  "spring-again",
   "summer-in-hokkaido",
   "bakery-on-the-hill",
   "harus-first-apartment",
