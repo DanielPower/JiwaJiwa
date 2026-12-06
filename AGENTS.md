@@ -479,8 +479,11 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   `stories/needs.json` (Daniel, 2026-10-17), so the app never reads every
   chapter: at a few hundred chapters that would take seconds on a phone.
   The text is split into words at build time too (`stories/read/`, 2026-10-18),
-  so the app has no tokenizer and shows exactly what the checks passed. The
-  app build writes all three (`:core:storyAssets`); they aren't committed
+  so the app has no tokenizer and shows exactly what the checks passed.
+  `path.json` is only an index (#710): each chapter's text is in its
+  story's `stories/text/` file, read when a chapter opens
+  (`StoryPath.split`), so cold start doesn't grow with the text. The
+  app build writes them all (`:core:storyAssets`); they aren't committed
   (Daniel, 2026-10-18: agents can't always run the tools, and committed
   output drifts).
   All of it is our own writing for adults, casual speech first: Alex, on a
@@ -677,7 +680,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   listing its chapters and the people met so far. Titles are English, with
   Japanese where it fits. Chapters and grammar pages are saved in the
   `story` table by `path_id`, with when you read them; rows the app no
-  longer ships are removed when it syncs.
+  longer ships are removed when it syncs. Their text isn't saved: the
+  app reads it from its assets, and clears any an older version saved
+  (#710); an older version that restores such a backup writes its own
+  text back, so backups go both ways.
 - A chapter opens on its own once it's within reach (`StoryPath.gap`,
   `StepGap.ready`): new words at most 3% of its running words, and at
   least 3; and at most one grammar topic you haven't met, not a gated one

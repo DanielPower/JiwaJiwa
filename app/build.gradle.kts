@@ -122,7 +122,8 @@ baselineProfile {
     automaticGenerationDuringBuild = false
 }
 
-// The stories (assets' stories/: path.json, needs.json, read/, each
+// The stories (assets' stories/: path.json, an index without the chapters'
+// text, which is in text/ a story a file, read as a chapter opens; needs.json, read/, each
 // chapter split into words, lines.json, where each grammar topic is
 // used, senses.json, the sense the stories teach for some words, glosses.json, the gloss they pin
 // for a few, and readings.json, the reading they

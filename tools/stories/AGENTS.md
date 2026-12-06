@@ -1,7 +1,9 @@
 # tools/stories/AGENTS.md
 
 The stories that come with the app, as they're written. The app reads
-`stories/path.json` (the text), `needs.json` (each chapter's words and
+`stories/path.json` (an index of the stories and grammar, with each chapter's
+first paragraph) and `stories/text/` (each story's chapters' text, read when
+one opens), `needs.json` (each chapter's words and
 grammar, and the line each topic's lesson opens with before it), `stories/read/` (every chapter split into words, which the
 reader shows) and `lines.json` (where each grammar topic is used, for the
 lessons' "From your stories"),

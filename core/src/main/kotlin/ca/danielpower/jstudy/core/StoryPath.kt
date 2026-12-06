@@ -1,6 +1,8 @@
 package ca.danielpower.jstudy.core
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
@@ -75,6 +77,11 @@ data class PathStory(
     val entries: Map<String, Long> = emptyMap(),
     /** Names written in kana, the cast's and those a story's `names` lists, read as names even where the dictionary has a word spelled the same (リン, not 燐; マル, not 丸). */
     val names: Set<String> = emptySet(),
+    /**
+     * Its first paragraph, as written: a chapter's preview. The app's index (path.json) has only this
+     * of the text, and the rest comes with the chapter's story's file when it's read ([StoryPath.split]).
+     */
+    val first: String = paragraphs(body).firstOrNull().orEmpty(),
 )
 
 /**
@@ -593,14 +600,65 @@ sealed interface Waits<out T> {
 object StoryPath {
     const val MIN_NEW = 3
 
+    private fun JsonObject.text(key: String) = getValue(key).jsonPrimitive.content
+    private fun JsonObject.texts(key: String) = this[key]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty()
+    private fun JsonObject.notes() = this["notes"]?.jsonArray.orEmpty().map { n ->
+        val note = n.jsonObject
+        LessonNote(note.getValue("before").jsonPrimitive.int, note.text("text"), note["more"]?.jsonPrimitive?.boolean ?: false)
+    }
+
+    /** A chapter's fields that only reading it needs: kept out of the app's index, in its story's text file ([split]). */
+    private val TEXT = listOf("body", "translations", "notes", "readings", "senses", "entries", "plot")
+
+    /** [story] with the text in [o], a chapter as path.json or a text file has it; what [o] leaves out stays as it was. */
+    private fun text(story: PathStory, o: JsonObject): PathStory {
+        val body = o["body"]?.jsonPrimitive?.content
+        return story.copy(
+            body = body ?: story.body,
+            translations = if ("translations" in o) o.texts("translations") else story.translations,
+            notes = if ("notes" in o) o.notes() else story.notes,
+            readings = o["readings"]?.jsonObject?.mapValues { it.value.jsonPrimitive.content } ?: story.readings,
+            // A sense pin is a number; a gloss pin, text.
+            senses = o["senses"]?.jsonObject?.filterValues { !it.jsonPrimitive.isString }?.mapValues { it.value.jsonPrimitive.int } ?: story.senses,
+            glosses = o["senses"]?.jsonObject?.filterValues { it.jsonPrimitive.isString }?.mapValues { it.value.jsonPrimitive.content } ?: story.glosses,
+            entries = o["entries"]?.jsonObject?.mapValues { it.value.jsonPrimitive.long } ?: story.entries,
+            first = o["first"]?.jsonPrimitive?.content ?: body?.let { paragraphs(it).firstOrNull().orEmpty() } ?: story.first,
+        )
+    }
+
+    /**
+     * path.json as the story tools write it, split for the app (#710): an index of the stories and
+     * grammar, each chapter with its first paragraph but none of its other text, and the text of
+     * each story's chapters by file name (as stories/read groups them, [StoryText.file]). The app
+     * reads the index at start and a story's file only when one of its chapters is read, so starting
+     * it doesn't grow with the stories' text.
+     */
+    fun split(json: String): Pair<String, Map<String, String>> {
+        val root = Json.parseToJsonElement(json).jsonObject
+        val texts = LinkedHashMap<String, MutableMap<String, JsonElement>>()
+        val series = root.getValue("series").jsonArray.map { s ->
+            val o = s.jsonObject
+            val chapters = o.getValue("chapters").jsonArray.map { c ->
+                val ch = c.jsonObject
+                val id = ch.text("id")
+                texts.getOrPut(StoryText.file(id)) { LinkedHashMap() }[id] = JsonObject(ch.filterKeys { it in TEXT })
+                val first = paragraphs(ch["body"]?.jsonPrimitive?.content.orEmpty()).firstOrNull().orEmpty()
+                JsonObject(ch.filterKeys { it !in TEXT } + ("first" to JsonPrimitive(first)))
+            }
+            JsonObject(o + ("chapters" to JsonArray(chapters)))
+        }
+        val index = JsonObject(root + ("series" to JsonArray(series)))
+        return index.toString() to texts.mapValues { JsonObject(it.value).toString() }
+    }
+
+    /** The chapters in one text file [split] wrote, by id, each as [catalog] has it with its text filled in. */
+    fun parseText(json: String, catalog: StoryCatalog): Map<String, PathStory> =
+        Json.parseToJsonElement(json).jsonObject.mapNotNull { (id, o) ->
+            catalog.chapter(id)?.let { id to text(it.second.story, o.jsonObject) }
+        }.toMap()
+
     fun parse(json: String): StoryCatalog {
         val root = Json.parseToJsonElement(json).jsonObject
-        fun JsonObject.text(key: String) = getValue(key).jsonPrimitive.content
-        fun JsonObject.texts(key: String) = this[key]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty()
-        fun JsonObject.notes() = this["notes"]?.jsonArray.orEmpty().map { n ->
-            val note = n.jsonObject
-            LessonNote(note.getValue("before").jsonPrimitive.int, note.text("text"), note["more"]?.jsonPrimitive?.boolean ?: false)
-        }
         val glosses = root["names"]?.jsonObject.orEmpty().mapValues { it.value.jsonPrimitive.content }
         // Kana names are always names: the cast's, and those a story lists in its "names" (マル the dog, not 丸).
         // Not every kana key in names.json: that's a glossary, and バン there is a sound, not a van.
@@ -663,19 +721,16 @@ object StoryPath {
                     val ch = c.jsonObject
                     val topic = ch["topic"]?.jsonPrimitive?.content
                     Chapter(
-                        story = PathStory(
-                            id = ch.text("id"),
-                            title = ch.text("title"),
-                            body = ch.text("body"),
-                            translations = ch.texts("translations"),
-                            teaches = topic?.let { topics[it]?.points }.orEmpty(),
-                            notes = ch.notes(),
-                            readings = ch["readings"]?.jsonObject.orEmpty().mapValues { it.value.jsonPrimitive.content },
-                            // A sense pin is a number; a gloss pin, text.
-                            senses = ch["senses"]?.jsonObject.orEmpty().filterValues { !it.jsonPrimitive.isString }.mapValues { it.value.jsonPrimitive.int },
-                            glosses = ch["senses"]?.jsonObject.orEmpty().filterValues { it.jsonPrimitive.isString }.mapValues { it.value.jsonPrimitive.content },
-                            entries = ch["entries"]?.jsonObject.orEmpty().mapValues { it.value.jsonPrimitive.long },
-                            names = names,
+                        story = text(
+                            PathStory(
+                                id = ch.text("id"),
+                                title = ch.text("title"),
+                                body = "",
+                                translations = emptyList(),
+                                teaches = topic?.let { topics[it]?.points }.orEmpty(),
+                                names = names,
+                            ),
+                            ch,
                         ),
                         number = i + 1,
                         topic = topic,
@@ -711,38 +766,50 @@ object StoryPath {
     /**
      * Each chapter's needs, as the story tools write them to stories/needs.json
      * when the stories change, so the app doesn't read every chapter to find them.
-     * A word is its entry id and dictionary form, or just the form when it has no entry.
+     * A word is its entry id, whose dictionary form is in "lemmas" (the form a chapter first
+     * writes it with), or the id and its form where a chapter's differs, or just the form when it
+     * has no entry. Each form is written once, not in every chapter that has the word: the app reads
+     * the whole file as it starts, and it grows with every chapter (#710).
      */
-    fun writeNeeds(needs: Map<String, StepNeeds>): String =
-        needs.entries.joinToString(",\n", "{\n", "\n}\n") { (id, n) ->
+    fun writeNeeds(needs: Map<String, StepNeeds>): String {
+        val lemmas = LinkedHashMap<Long, String>()
+        for (n in needs.values) for (w in n.words) if (w.wordId != null) lemmas.putIfAbsent(w.wordId, w.lemma)
+        val chapters = needs.entries.map { (id, n) ->
             val entry = buildJsonObject {
                 put("running", n.running)
                 putJsonArray("grammar") { n.grammar.sorted().forEach { add(it) } }
                 if (n.brings.isNotEmpty()) putJsonArray("brings") { n.brings.forEach { add(it) } }
                 if (n.packedLeads.isNotEmpty()) put("leads", n.packedLeads)
                 putJsonArray("words") {
-                    for (w in n.words) addJsonArray { w.wordId?.let { add(it) }; add(w.lemma) }
+                    for (w in n.words) when {
+                        w.wordId == null -> add(w.lemma)
+                        lemmas[w.wordId] == w.lemma -> add(w.wordId)
+                        else -> addJsonArray { add(w.wordId); add(w.lemma) }
+                    }
                 }
             }
             // A chapter a line, so a change to one shows as a change to its line.
             " ${JsonPrimitive(id)}: $entry"
         }
+        val table = buildJsonObject { for ((id, lemma) in lemmas.toSortedMap()) put(id.toString(), lemma) }
+        return (listOf(" ${JsonPrimitive(LEMMAS)}: $table") + chapters).joinToString(",\n", "{\n", "\n}\n")
+    }
+
+    /** The key of needs.json's table of each word's dictionary form, by id ([writeNeeds]); no chapter id is a bare word. */
+    internal const val LEMMAS = "lemmas"
 
     /** The needs [writeNeeds] wrote, with what each chapter teaches from [catalog]. */
     fun parseNeeds(json: String, catalog: StoryCatalog): Map<String, StepNeeds> {
-        val root = Json.parseToJsonElement(json).jsonObject
+        val root = NeedsReader(json).read()
         return catalog.chapters.associate { (_, c) ->
-            val o = root[c.story.id]?.jsonObject ?: error("stories/needs.json has no ${c.story.id}")
+            val o = root[c.story.id] ?: error("stories/needs.json has no ${c.story.id}")
             c.story.id to StepNeeds(
-                words = o.getValue("words").jsonArray.map { w ->
-                    val parts = w.jsonArray.map { it.jsonPrimitive }
-                    StepWord(parts.first().longOrNull.takeIf { parts.size == 2 }, parts.last().content)
-                },
-                running = o.getValue("running").jsonPrimitive.int,
-                grammar = o.getValue("grammar").jsonArray.map { it.jsonPrimitive.content }.toSet(),
+                words = o.words,
+                running = o.running,
+                grammar = o.grammar.toSet(),
                 teaches = c.story.teaches.toSet(),
-                brings = o["brings"]?.jsonArray.orEmpty().map { it.jsonPrimitive.content },
-                packedLeads = o["leads"]?.jsonPrimitive?.content.orEmpty(),
+                brings = o.brings,
+                packedLeads = o.leads,
             )
         }
     }

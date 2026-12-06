@@ -114,6 +114,58 @@ class BackupRestoreTest {
         assertEquals(rows, fixture.dump())
     }
 
+    // Before #710 the app saved every chapter's text with its progress, and compared it at each start.
+    @Test
+    fun `a backup with every chapter's text, from before the text was left out, restores the same progress`() {
+        study()
+        val rows = fixture.dump()
+        val screens = shown()
+        val old = edited(backup()) { db ->
+            db.execSQL("UPDATE story SET body = title || '。', translations = 'Saved'")
+        }
+        repo.resetAll()
+
+        repo.importBackup(ByteArrayInputStream(old))
+        assertEquals(screens, shown())
+        // Opening the path cleared the text, so it's as it was.
+        assertEquals(rows, fixture.dump())
+        textFromTheApp()
+    }
+
+    /** A chapter opened after a restore reads its text from the app, not the text the backup saved. */
+    private fun textFromTheApp() {
+        val story = repo.readStory(fixture.saved("alpha/one").id)!!.story
+        assertEquals(fixture.bundledBody("alpha/one") to listOf("One"), story.body to story.translations)
+    }
+
+    @Test
+    fun `a backup without the chapters' text is one an older version opens, and comes back from it whole`() {
+        study()
+        val rows = fixture.dump()
+        val screens = shown()
+        val bytes = backup()
+        val db = edited(bytes) { db ->
+            // The same version, which an older app restores, with what it reads at each start.
+            assertEquals(ProgressStore.VERSION, db.version)
+            db.rawQuery("SELECT path_id, title, body, translations FROM story", null).use { c ->
+                assertTrue(c.count > 0)
+                while (c.moveToNext()) {
+                    assertTrue(c.getString(1).isNotEmpty())
+                    assertEquals("" to "", c.getString(2) to c.getString(3))
+                }
+            }
+            // An older version writes each chapter's text back, as it does when an update changes one, keeping when it was read.
+            // It can't run here, so this does what its sync would.
+            db.execSQL("UPDATE story SET body = title || '。', translations = 'Saved'")
+        }
+        repo.resetAll()
+
+        repo.importBackup(ByteArrayInputStream(db))
+        assertEquals(screens, shown())
+        assertEquals(rows, fixture.dump())
+        textFromTheApp()
+    }
+
     @Test
     fun `a backup from a newer version is refused and progress stays`() {
         study()

@@ -52,7 +52,7 @@ class FinishChapterTest {
         val started = repo.finishChapter(one, now, emptySet(), emptySet())
 
         assertEquals(listOf(101L, 102L, 103L), started)
-        assertEquals(now, store.story(one.id)!!.readAt)
+        assertEquals(now, store.row(one.id)!!.readAt)
         for (id in started) assertTrue(recognition(id)!!.state != CardState.NEW)
         // A word the chapter doesn't have isn't touched.
         assertNull(recognition(104))
@@ -90,7 +90,7 @@ class FinishChapterTest {
 
         assertEquals(emptyList<Long>(), repo.finishChapter(one, now + 3 * day, emptySet(), emptySet()))
         assertEquals(cards, store.count("SELECT COUNT(*) FROM card"))
-        assertEquals(now + 3 * day, store.story(one.id)!!.readAt)
+        assertEquals(now + 3 * day, store.row(one.id)!!.readAt)
     }
 
     @Test

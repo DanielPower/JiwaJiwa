@@ -563,6 +563,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             // Copied out of the app on a fresh install or a new dictionary: a first run has it ready by the time
             // setup is done; after an update Home uses the old one meanwhile (#535).
             repo.prepareDictionary()
+            repo.prepareStories()
             _speech.value = repo.speechSettings()
             DailyReminder.schedule(getApplication(), repo.reminder())
             repo.decideLibraryNote(fresh = repo.needsSetup())
