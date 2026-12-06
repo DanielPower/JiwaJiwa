@@ -403,7 +403,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     reviewAlt(next.orReview),
                     vm::startReview,
                 )
-                ReadKind.SIDE -> NextContent(
+                ReadKind.NOTHING_NEW -> NextContent(
                     "Nothing new to learn",
                     colors.onSurfaceVariant,
                     chapterName(e),

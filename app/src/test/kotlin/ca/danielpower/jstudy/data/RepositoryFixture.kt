@@ -30,8 +30,13 @@ import org.json.JSONObject
  * With [extras], also: two kana warm-ups (warm/one, warm/two) before Alpha, Alpha 1 and the first warm-up as ユキ's lines,
  * まで's lesson leading with a line of Beta 1, lines from Alpha 1, Beta 1 and Beta 2 for "From your
  * stories", 見る's る as kana, and the grammar pages' text. Off by default, so the other tests keep the stories above.
+ *
+ * With [library], also Gamma, a library story from Alpha 1 written as a side story was before #705 (`"side": true`
+ * beside its kind, which today's app ignores and an older one read):
+ * - Gamma 1 (gamma/one): 猫 犬 with まで and だけ, two topics, so it needs one met elsewhere before it opens.
+ * - Gamma 2 (gamma/two): 猫 犬 見る, nothing new once Alpha 1 is read.
  */
-class RepositoryFixture(private val extras: Boolean = false) {
+class RepositoryFixture(private val extras: Boolean = false, private val library: Boolean = false) {
     val context: Context = ApplicationProvider.getApplicationContext()
 
     init {
@@ -117,7 +122,8 @@ class RepositoryFixture(private val extras: Boolean = false) {
     private val alpha get() = if (extras) listOf(ALPHA[0].let { Page(it.id, it.title, it.words, speaker = "ユキ") }, ALPHA[1]) else ALPHA
     private val beta get() = if (extras) listOf(BETA[0].let { Page(it.id, it.title, it.words, it.grammar, it.brings, leads = "made:0:0:3") }) + BETA.drop(1) else BETA
     private val warmUps get() = if (extras) WARM_UPS else emptyList()
-    private val chapters get() = warmUps + alpha + beta
+    private val gamma get() = if (library) GAMMA else emptyList()
+    private val chapters get() = warmUps + alpha + beta + gamma
 
     private fun asset(name: String): java.io.InputStream {
         val text = when {
@@ -148,6 +154,7 @@ class RepositoryFixture(private val extras: Boolean = false) {
                 if (extras) series("warm", "Warm-ups", warmUps, emptyList(), prologue = true) else null,
                 series("alpha", "Alpha", alpha, emptyList()),
                 series("beta", "Beta", beta, listOf("alpha")),
+                if (library) series("gamma", "Gamma", gamma, listOf("alpha/one")).put("kind", "library").put("from", "alpha/one").put("side", true) else null,
             )))
             .put("grammar", JSONArray(grammar))
             .toString()
@@ -207,6 +214,12 @@ class RepositoryFixture(private val extras: Boolean = false) {
             Page("beta/one", "Until", listOf(107, 108, 109), listOf("made"), brings = "made"),
             Page("beta/two", "Only", listOf(101), listOf("made", "shika"), brings = "shika"),
             Page("beta/three", "Just", listOf(101), listOf("made", "dake"), brings = "dake"),
+        )
+
+        /** The library story [library] adds. */
+        val GAMMA = listOf(
+            Page("gamma/one", "Both", listOf(101, 102), listOf("made", "dake")),
+            Page("gamma/two", "Again", listOf(101, 102, 103)),
         )
 
         /** The kana warm-ups the extras add: ユキ saying 猫, then 犬. */

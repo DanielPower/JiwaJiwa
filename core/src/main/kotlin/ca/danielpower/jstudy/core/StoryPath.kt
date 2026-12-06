@@ -117,8 +117,6 @@ data class PathSeries(
     /** Story ids, or chapter ids for the chapters up to and including that one. */
     val after: List<String>,
     val chapters: List<Chapter>,
-    /** Uses only what [after] teaches, so it's something new to read with nothing new to learn. */
-    val side: Boolean = false,
     /** The Fish Audio voice its narration is recorded in, when it isn't the stories' usual one. */
     val narrator: String? = null,
     /**
@@ -133,8 +131,8 @@ data class PathSeries(
      * each one's id, and when the app that moved it came out, in epoch milliseconds ([StoryCatalog.movedPast]).
      */
     val moved: Map<String, Long> = emptyMap(),
-    /** Its place in the library (#684). Read, but nothing uses it yet. */
-    val kind: StoryKind = if (prologue) StoryKind.PROLOGUE else if (side) StoryKind.LIBRARY else StoryKind.FOUNDATION,
+    /** Its place in the library (#684): a library story is off the main line ([StoryCatalog.isBranch]). */
+    val kind: StoryKind = if (prologue) StoryKind.PROLOGUE else StoryKind.FOUNDATION,
     /** For a library story, the foundation or core chapter it starts from. */
     val from: String? = null,
     /** A library story's genres from tools/stories/genres.json, its primary first. */
@@ -300,10 +298,10 @@ data class StoryCatalog(
     }
 
     /**
-     * Whether [series] is off the main line: a side story, or one that follows a chapter rather than whole
+     * Whether [series] is off the main line: a library story, or one that follows a chapter rather than whole
      * stories, so it runs alongside that one. Open main-line stories are offered before these (#516).
      */
-    fun isBranch(series: PathSeries) = series.side || series.after.any { a -> this.series.none { it.id == a } }
+    fun isBranch(series: PathSeries) = series.kind == StoryKind.LIBRARY || series.after.any { a -> this.series.none { it.id == a } }
 
     /**
      * Whether [chapter] was moved into [series] ([PathSeries.moved]) after you'd passed it: before the
@@ -477,8 +475,6 @@ data class StepNeeds(
     val grammar: Set<String>,
     /** The grammar points it teaches whatever you know: a chapter's word topic ([PathStory.teaches]). */
     val teaches: Set<String>,
-    /** How many lessons may come before it: one, or none for a side story, which has nothing new to learn. */
-    val lessons: Int = 1,
     /** [leads] as stories/needs.json writes them ([StoryPath.packLeads]). */
     val packedLeads: String = "",
     /**
@@ -509,23 +505,21 @@ data class StepGap(
     /** The topics of [grammar], by id: each a lesson to take. */
     val topics: List<String> = grammar,
     val gated: List<String> = emptyList(),
-    /** How many of [topics] its lesson can bring in: one, or none for a side story ([StepNeeds.lessons]). */
-    val lessons: Int = 1,
 ) {
     /**
-     * Open to read: few enough new words, and at most one topic not met, whose lesson comes before it
-     * (none for a side story), and that one not gated.
+     * Open to read: few enough new words, and at most one topic not met, whose lesson comes before it,
+     * and that one not gated. Any chapter can bring in one (#705).
      */
-    val ready get() = words.size <= allowance && topics.size <= lessons && gated.isEmpty()
+    val ready get() = words.size <= allowance && topics.size <= 1 && gated.isEmpty()
 
     /** The topic whose lesson comes before it, when it's open and brings one in. */
     val lesson: String? get() = topics.singleOrNull()?.takeIf { ready }
 
     /**
-     * Whether grammar is what holds it back: more topics not met than its lessons can bring in, or a
-     * gated one. One topic it brings in itself never locks it; its words can.
+     * Whether grammar is what holds it back: more than one topic not met, or a gated one. One topic it
+     * brings in itself never locks it; its words can.
      */
-    val grammarLocked: Boolean get() = topics.size > lessons || gated.isNotEmpty()
+    val grammarLocked: Boolean get() = topics.size > 1 || gated.isNotEmpty()
 
     /**
      * The topics that lock it, for its row and lock sheet: none unless [grammarLocked], and never [own],
@@ -555,12 +549,10 @@ data class StepGap(
         if (!grammarLocked) return null
         if (gated.isNotEmpty()) return Waits.Gate
         if (locking.isEmpty()) return null
-        val needed = topics.size - lessons
+        val needed = topics.size - 1
         return when {
             needed == 1 && locking.size == 1 -> Waits.One(locking.single())
             needed == 1 && locking.size == 2 -> Waits.Either(locking[0], locking[1])
-            // A side story brings in none, so it waits on every one.
-            lessons == 0 -> Waits.All(locking)
             else -> Waits.Some(needed, topics.size)
         }
     }
@@ -579,9 +571,6 @@ sealed interface Waits<out T> {
 
     /** Either of two lessons: the other comes with it. */
     data class Either<T>(val a: T, val b: T) : Waits<T>
-
-    /** Every one of them: a side story brings in none itself. */
-    data class All<T>(val topics: List<T>) : Waits<T>
 
     /** [needed] of the [of] topics it misses, any of them. */
     data class Some<T>(val needed: Int, val of: Int) : Waits<T>
@@ -653,12 +642,11 @@ object StoryPath {
                 title = o.text("title"),
                 blurb = o["blurb"]?.jsonPrimitive?.content.orEmpty(),
                 after = o.texts("after"),
-                side = o["side"]?.jsonPrimitive?.boolean ?: false,
                 narrator = o["narrator"]?.jsonPrimitive?.content?.ifBlank { null },
                 prologue = o["prologue"]?.jsonPrimitive?.boolean ?: false,
                 moved = o["moved"]?.jsonObject.orEmpty().mapValues { Instant.parse(it.value.jsonPrimitive.content).toEpochMilli() },
                 kind = o["kind"]?.jsonPrimitive?.content?.let { StoryKind.parse(it) }
-                    ?: if (o["prologue"]?.jsonPrimitive?.boolean == true) StoryKind.PROLOGUE else if (o["side"]?.jsonPrimitive?.boolean == true) StoryKind.LIBRARY else StoryKind.FOUNDATION,
+                    ?: if (o["prologue"]?.jsonPrimitive?.boolean == true) StoryKind.PROLOGUE else StoryKind.FOUNDATION,
                 from = o["from"]?.jsonPrimitive?.content,
                 genres = o.texts("genres"),
                 level = o["level"]?.jsonPrimitive?.content,
@@ -734,7 +722,7 @@ object StoryPath {
     /** The needs [writeNeeds] wrote, with what each chapter teaches from [catalog]. */
     fun parseNeeds(json: String, catalog: StoryCatalog): Map<String, StepNeeds> {
         val root = Json.parseToJsonElement(json).jsonObject
-        return catalog.chapters.associate { (s, c) ->
+        return catalog.chapters.associate { (_, c) ->
             val o = root[c.story.id]?.jsonObject ?: error("stories/needs.json has no ${c.story.id}")
             c.story.id to StepNeeds(
                 words = o.getValue("words").jsonArray.map { w ->
@@ -744,7 +732,6 @@ object StoryPath {
                 running = o.getValue("running").jsonPrimitive.int,
                 grammar = o.getValue("grammar").jsonArray.map { it.jsonPrimitive.content }.toSet(),
                 teaches = c.story.teaches.toSet(),
-                lessons = if (s.side) 0 else 1,
                 brings = o["brings"]?.jsonArray.orEmpty().map { it.jsonPrimitive.content },
                 packedLeads = o["leads"]?.jsonPrimitive?.content.orEmpty(),
             )
@@ -836,7 +823,6 @@ object StoryPath {
             allowance = needs.allowance,
             topics = topics,
             gated = if (gateOpen) emptyList() else topics.filter { catalog?.topic(it)?.gated == true },
-            lessons = needs.lessons,
         )
     }
 
@@ -849,8 +835,7 @@ object StoryPath {
     /**
      * For each topic, the open chapters of [chapters] (in path order, each with its [gap]) whose only
      * missing topic it is, in that order: reading any of them brings it in, lesson first. Built once per
-     * path, for a locked chapter's sheet to point to and Next to stop at. A side chapter is never in it,
-     * since it brings in no lesson.
+     * path, for a locked chapter's sheet to point to and Next to stop at.
      */
     fun <T> lessonChapters(chapters: List<T>, gap: (T) -> StepGap): Map<String, List<T>> {
         val out = LinkedHashMap<String, MutableList<T>>()
@@ -875,7 +860,6 @@ object StoryPath {
                 is Waits.Gate -> "at $GATE common words"
                 is Waits.One -> "after the ${w.topic} lesson" + named.first().second?.let { " ($it)" }.orEmpty()
                 is Waits.Either -> "after the ${w.a} or ${w.b} lesson"
-                is Waits.All -> "after the ${andList(w.topics)} lessons"
                 is Waits.Some -> "after ${w.needed} of ${w.of} lessons"
                 null -> null
             }
@@ -928,7 +912,7 @@ object StoryPath {
      * Reads every step that's open, learning what it teaches, until none is
      * left, starting from no words and no grammar. A step is open as
      * [StepGap.ready] says: its words fit, and it's missing at most one topic
-     * of [catalog] (none for a side story), which its lesson brings in whole
+     * of [catalog], which its lesson brings in whole
      * first, and not a gated one until [gate] of [common] (the most common N5
      * words, by [StepWord.key]) are known. Returns the indexes read, in order;
      * any step missing can never be reached.

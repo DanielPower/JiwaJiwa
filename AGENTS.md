@@ -314,7 +314,7 @@ Other features (all shipped):
   first once due reviews reach the review nudge ("Catch up on reviews" only
   when some were due before today, else "Today's reviews", #325); else the chapter you left
   part way, or the next one in the story you read last, branch or not,
-  else an open main-line story before a branch (a side story, or one that
+  else an open main-line story before a branch (a library story, or one that
   follows a chapter; `StoryCatalog.isBranch`), as a chapter's end page
   does for "Next story:" (#516); a story with
   nothing new (no words, grammar or kana) in any chapter it has left is
@@ -331,7 +331,7 @@ Other features (all shipped):
   recorded then (`AddedChapters.appended`); with every word known, even
   at your level, it's "… continues · easy read" (#430). Chapters added to the end of a
   story you hadn't finished come in order and are never called new.
-  A side story's chapter listed inside another story never counts, as
+  A chapter of one story listed inside another never counts, as
   it's often skipped, unless it was moved there and the move is declared:
   `moved` in the story's `story.json`, with when it shipped, which whoever
   moves a chapter must add for it to be marked (#570). Someone who'd passed
@@ -522,8 +522,8 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   3,000, `StoryPath.GATE`), and a chapter that brings one in on its walk
   must be past 400 there. The 23 N4 topics taught before the gate are
   `"early": true` in `grammar.json` and not gated. Branches may bring in
-  topics, N4 included, under the same rules; side stories bring in none
-  ("Grammar pace" in `tools/stories/AGENTS.md`). Stories don't
+  topics, N4 included, under the same rules; an early-tier library story
+  brings in none ("Grammar pace" in `tools/stories/AGENTS.md`). Stories don't
   follow a kana order: kana are taught in chart order, and stories show
   romaji over the ones not practised yet.
 - Kana pace in the stories (#180, 2026-12-03): read in order from what the
@@ -574,9 +574,17 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   back out, and finish another chapter that uses the topic first, and it
   moves there (`GrammarFirst.moved`), so the indigo, the end page's "New
   grammar" line and the lesson's line are from a chapter you've read.
-- Side stories and one-shots (`side`) use only what the stories they
-  follow teach: no new words or grammar. They're there so you can
-  keep reading something new without learning anything new.
+- There are no side stories any more (#705): the `side` flag went, and
+  kinds (`foundation`, `core`, `library`, `prologue`) replace it. The
+  stories that were side stories are library stories, and like any
+  chapter theirs may bring in one lesson for a learner who reaches them
+  first. Something new to read with nothing new to learn is worked out
+  per learner, from every open story's next chapter
+  (`SeriesEntry.nothingNewNext`). Until the library's interface (#711),
+  Read still lists side stories apart, under "Side stories", and Home's
+  "or New story:" line never names one: a library story set in the
+  foundation (`"setting": "foundation"`) whose unread chapters have no new
+  words for you (app `sideStory`). With new words it's a branch.
 - Pace (`Pace` in `core/Session.kt`, `Repository.pace`): a soft daily limit on new words
   started (`newPerDay`, default 20, from the rollover hour), and a
   review nudge (`reviewNudge`, default 50 due, 0 for off). "I know this",
@@ -646,7 +654,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
 - A chapter opens on its own once it's within reach (`StoryPath.gap`,
   `StepGap.ready`): new words at most 3% of its running words, and at
   least 3; and at most one grammar topic you haven't met, not a gated one
-  (none for a side story). That topic's lesson comes before it
+  (in any story, since #705). That topic's lesson comes before it
   (`StepGap.lesson`), #534. A chapter you've opened stays open whatever
   its gap says (`ChapterEntry.keptOpen`): one you left part way, or whose
   lesson you've read; its lesson is `StepGap.keptOpenLesson`. Locked by
@@ -658,8 +666,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   the count, and lists up to three open chapters with the most of them not
   started, or says none has any; when the gate alone holds a story's next
   chapter, its Read card and the end page before it say "Ch. 2 opens at 400
-  common words · 143 so far" (#633). A side story waits on every topic it misses; past
-  three it says how many ("Waits on 19 lessons"), and its sheet says the
+  common words · 143 so far" (#633). Past three topics its sheet says the
   count, shows only the rows that open a chapter now (three at most, in path order) and
   folds the other lessons and the word list (#573). Tapping it shows the sheet: what it uses, then a
   row a topic to the nearest open chapter that brings it in on its own
@@ -696,11 +703,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   explanation.
 - `StoryPathTest` checks the stories against the built dictionary (skipped
   when it isn't): each story, read in order after the ones it follows,
-  opens chapter by chapter, so side stories are never required, and a
-  `side` story has nothing new at all; and
+  opens chapter by chapter, so library stories are never required; and
   `StoryPath.solve` reaches every chapter from knowing nothing, taking one
   lesson a step and holding gated topics to the N5 count. Read in
-  path order, each side story after the chapter it follows, every chapter
+  path order, each library story after the chapter it starts from, every chapter
   opens once the ones before it are read, from each setup: Neither, Both
   and each reading level from where its path starts (#238). Each
   lesson's lines, forms and notes use only words met by every chapter that

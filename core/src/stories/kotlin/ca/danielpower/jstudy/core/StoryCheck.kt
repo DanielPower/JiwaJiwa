@@ -270,7 +270,7 @@ class StoryCheck(private val tools: StoryTools) {
     /** Fills [steps] too. [cast] is everyone the stories introduce. */
     private fun walkProblems(cast: Set<String>) {
         // Each story read in order, after the ones it follows, opens one chapter at a time.
-        // A side story opens with nothing new at all. The stories it follows are checked on their own turn.
+        // The stories it follows are checked on their own turn.
         val starter = catalog.series.firstOrNull { !it.prologue }?.chapters?.take(STARTER).orEmpty().map { it.story.id }.toSet()
         for (series in catalog.series) {
             tools.before(series) { problem(series.id, "no story or chapter $it") }
@@ -301,8 +301,6 @@ class StoryCheck(private val tools: StoryTools) {
                 val previous = walked.getOrNull(i - 1)
                 if (step.topics.isNotEmpty() && previous != null && previous.topics.isNotEmpty() && !(id in starter && previous.chapter.story.id in starter))
                     problem(id, "brings in ${step.topics.joinToString()} right after ${previous.chapter.story.id} brings in ${previous.topics.joinToString()}: keep a chapter with no new grammar between them")
-                if (series.side && (gap.words.isNotEmpty() || step.topics.isNotEmpty()))
-                    problem(id, "side story has something new: ${gap.words.map { it.lemma }} ${step.topics.joinToString()}")
                 if (c.plot.isBlank()) problem(id, "no plot line")
                 // A word topic's own example, shown before reading, uses only words you have by then.
                 catalog.topic(c.topic)?.takeIf { it.id in step.topics }?.example?.let { (jp, _) ->
@@ -352,7 +350,7 @@ class StoryCheck(private val tools: StoryTools) {
                 val odd = step.chapter.kana.filter { KanaCourse.unit(it) == null }
                 if (odd.isNotEmpty()) problem(id, "kana: ${odd.joinToString(" ")} isn't a kana the course teaches")
                 if (step.late.isNotEmpty()) problem(id, "kana: ${step.late.joinToString(" ")} ${if (step.late.size == 1) "is" else "are"} in before this chapter (the prologue, or an earlier chapter's text or list)")
-                if (step.introduces.size > StoryKana.MAX_NEW && !series.side)
+                if (step.introduces.size > StoryKana.MAX_NEW)
                     problem(id, "introduces ${step.introduces.size} new kana (${step.introduces.joinToString(" ")}), ${StoryKana.MAX_NEW} at most: list some in an earlier chapter's \"kana\"")
                 // A mark's practice word uses only kana in by then (the preview's own too), so it tests the mark alone (#285).
                 for (mark in step.introduces.filter { KanaCourse.unit(it)?.mark == true }) {
@@ -503,13 +501,13 @@ class StoryCheck(private val tools: StoryTools) {
 
     /**
      * The chapters in the order the app leads you through them: the stories
-     * in path order, each side story right after the last chapter it follows,
+     * in path order, each library story right after the chapter it starts from,
      * since it opens there. Warm-ups are left out: their words aren't learned.
      */
     private fun pathOrder(): List<Pair<PathSeries, Chapter>> {
-        val main = tools.pathChapters.filter { !it.first.side }
+        val main = tools.pathChapters.filter { it.first.kind != StoryKind.LIBRARY }
         val at = main.withIndex().associate { (i, sc) -> sc.second.story.id to i }
-        val sides = tools.pathChapters.filter { it.first.side }
+        val sides = tools.pathChapters.filter { it.first.kind == StoryKind.LIBRARY }
             .groupBy { (s, _) -> tools.before(s).maxOfOrNull { at[it.story.id] ?: -1 } ?: -1 }
         return sides[-1].orEmpty() + main.flatMapIndexed { i, sc -> listOf(sc) + sides[i].orEmpty() }
     }
@@ -557,7 +555,7 @@ class StoryCheck(private val tools: StoryTools) {
                             else -> " (next in $other)"
                         }
                     })
-                    if (gap.topics.size > gap.lessons || gap.gated.isNotEmpty()) add("grammar not met: " + gap.topics.joinToString { t ->
+                    if (gap.grammarLocked) add("grammar not met: " + gap.topics.joinToString { t ->
                         val first = tools.introductions[t].orEmpty().minByOrNull { place[it] ?: Int.MAX_VALUE }
                         t + (first?.let { " (first in $it)" } ?: " (no chapter uses it)")
                     })
@@ -635,19 +633,19 @@ class StoryCheck(private val tools: StoryTools) {
     /**
      * Lead lines that use a point their lesson leaves to "More" (#575): a lesson opens before whichever
      * chapter first uses its topic, led by that chapter's line ([StepNeeds.leads]), so every point a lead
-     * line of a chapter that can bring the topic in uses (any chapter outside a side story or the
-     * prologue) shows above More, in an example or a run of Japanese in the summary, notes or forms
+     * line of a chapter that can bring the topic in uses (any chapter outside the prologue, side
+     * stories' too since #705) shows above More, in an example or a run of Japanese in the summary, notes or forms
      * ([upTop]). The part above More doesn't put anything off to it or to later, either.
      *
      * It sees a point appear up top, not that the English explains it: a word with the point and no word
      * on what it means passes, so a reviewer still reads the top part for the meaning a lead line needs.
      */
     private fun leadPointProblems(): List<Problem> = buildList {
-        val side = catalog.series.filter { it.side || it.prologue }.flatMap { s -> s.chapters.map { it.story.id } }.toSet()
+        val warmUps = catalog.series.filter { it.prologue }.flatMap { s -> s.chapters.map { it.story.id } }.toSet()
         val leads = HashMap<String, LinkedHashMap<String, MutableList<String>>>()
         for ((_, c) in catalog.chapters) {
             val id = c.story.id
-            if (id in side) continue
+            if (id in warmUps) continue
             val text = tools.text.getValue(id)
             for ((topicId, line) in tools.needs.getValue(id).leads) {
                 val topic = catalog.topic(topicId) ?: continue
@@ -763,11 +761,11 @@ class StoryCheck(private val tools: StoryTools) {
      * Guidance, not a rule (grammar pace rule 4 in tools/stories/AGENTS.md): each topic's longest run of chapters on [series]'s walk with no
      * use of it, past the chapter that brings it in, so a story can bring a point back on purpose. A run over
      * [GAP_WARN] chapters that a use in one of [series]'s chapters closes is a warning; every row goes in
-     * [gapReport]. Uses are sentences ([topicUses]); the walk counts every chapter, side stories listed in it too.
+     * [gapReport]. Uses are sentences ([topicUses]); the walk counts every chapter, library stories listed in it too.
      */
     private fun gaps(series: PathSeries, walked: List<StoryTools.Step>) {
-        // A side story brings nothing in, and its walk skips the chapters it doesn't follow.
-        if (series.prologue || series.side || walked.none { it.own }) return
+        // A library story's walk skips the chapters it doesn't start from.
+        if (series.prologue || walked.none { it.own }) return
         val rows = ArrayList<GapRow>()
         for (t in catalog.grammar) {
             val start = walked.indexOfFirst { t.id in it.topics || it.grammar.containsAll(t.points) }

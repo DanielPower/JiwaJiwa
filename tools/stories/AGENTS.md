@@ -13,10 +13,10 @@ has no tokenizer of its own: what the check passes is exactly what it shows.
 
 | Path | What's in it |
 | --- | --- |
-| `stories.json` | Every story's id, in the order the Stories tab lists them: the main stories, each following the one before, then side stories and one-shots. Add a new story here. A branch that leaves from inside another branch story needs that story placed in reading order here, after the stories it follows: Read ranks branches by where they leave from in this list. The list is `stories`, beside `points`: named checkpoints (`foundation-end`) for a library story's `from`, each a chapter id, or a story id for its last chapter. |
+| `stories.json` | Every story's id, in the order the Stories tab lists them: the main stories, each following the one before, then the library stories. Add a new story here. A branch that leaves from inside another branch story needs that story placed in reading order here, after the stories it follows: Read ranks branches by where they leave from in this list. The list is `stories`, beside `points`: named checkpoints (`foundation-end`) for a library story's `from`, each a chapter id, or a story id for its last chapter. |
 | `genres.json` | The closed list of genres a library story may name (`id`, English `label`), in the order Read shows them. The check fails a genre not listed here. |
 | `grammar.json` | The grammar topics (lessons), in Grammar-list order: `id`, `title` (the pattern), `title_en`, an optional `forms_en` (a meaning for each ` / ` form in the title, where they differ, so a chapter's hint gives only the meanings of the forms it uses), `points` (from core `Grammar.kt`), a `summary`, `parts` (Japanese lines with their English, `["来た。", "I'm here."]`, and notes in English, plain strings, between them), and optionally `forms`, `more` and `unmet`. See "Writing a grammar lesson". Chapters name topics by `id`. |
-| `series/<id>/story.json` | A story's `title`, `blurb`, `kind` (`foundation`, `core`, `library` or `prologue`), the stories it follows (`after`, not on a library story: story ids, or a chapter id such as `share-house/yukis-gig` to mean the story up to that chapter), `from` (a library story only: the checkpoint or chapter it starts from; a new story names a checkpoint), `genres` (a library story only: one or two from `genres.json`, primary first), `level` (`N5` to `N1`, shown only to learners who picked a level: `N4` for the core and for a library story from `foundation-end` on, else `N5`), `side` for a side story, `prologue` for the kana warm-ups (see below), `setting` (see "Library stories"), an optional `narrator` (a Fish Audio voice id, when its narration shouldn't be in the usual narrator's voice), and `chapters`: its chapters' slugs in reading order. A chapter moved in from a story of its own is listed by its id (`tokyo-mountains/tokyo-mountains`) and its file stays where it was, in a folder that no longer has a `story.json`, so saved progress keeps its id. Declare such a move in `moved`, the chapter's id to the time the release with it came out (`{"midnight-konbini/midnight-konbini": "2026-12-05T02:42:04Z"}`; before it's out, your best guess at that time): learners who'd passed the story by then see the chapter marked as new. An undeclared one is never marked. |
+| `series/<id>/story.json` | A story's `title`, `blurb`, `kind` (`foundation`, `core`, `library` or `prologue`), the stories it follows (`after`, not on a library story: story ids, or a chapter id such as `share-house/yukis-gig` to mean the story up to that chapter), `from` (a library story only: the checkpoint or chapter it starts from; a new story names a checkpoint), `genres` (a library story only: one or two from `genres.json`, primary first), `level` (`N5` to `N1`, shown only to learners who picked a level: `N4` for the core and for a library story from `foundation-end` on, else `N5`), `prologue` for the kana warm-ups (see below), `setting` (see "Library stories"), an optional `narrator` (a Fish Audio voice id, when its narration shouldn't be in the usual narrator's voice), and `chapters`: its chapters' slugs in reading order. A chapter moved in from a story of its own is listed by its id (`tokyo-mountains/tokyo-mountains`) and its file stays where it was, in a folder that no longer has a `story.json`, so saved progress keeps its id. Declare such a move in `moved`, the chapter's id to the time the release with it came out (`{"midnight-konbini/midnight-konbini": "2026-12-05T02:42:04Z"}`; before it's out, your best guess at that time): learners who'd passed the story by then see the chapter marked as new. An undeclared one is never marked. |
 | `names.json` | What each name in the stories is, in a line, shown when it's tapped: `{"成田": "Narita, Tokyo's main international airport"}`. Places, sounds written as names (ボン), titles after a name (さん) and so on; the cast say what they are by the `about` of the chapter that introduces them, capitalized. The check fails on a name with no line here (numbers in digits need none), and on a line for a name no story has. |
 | `voices.json` | The Fish Audio voices the stories are recorded in: `model`, the usual `narrator`, each of the `cast` by name, and `labels`, a voice for each kind (`woman`, `man`, `child`) for unnamed speakers. A blank id isn't recorded; the phone reads those lines. Someone new to the cast gets an entry here, and a row in `VOICES.md`, which says whether each voice is a Fish official or a community voice (community voices must be re-cast or get Fish's written OK before launch, DAN-50). Changing a voice records all of its lines again. |
 | `series/<id>/<slug>.json` | One chapter each, named by its slug (lowercase words joined by hyphens, usually from its title: `trash-day.json`): `title`, a one-line `plot`, optional `topic` (a word topic it teaches: counting or これ / それ only, see "Writing a grammar lesson"), optional `leads` (the line a lesson opens with before this chapter, `{"tara": "もし勝ったら、どうする？"}`, in place of the one the tools pick), `meets` (people it introduces, `{"name", "about", "voice", "pitch"}`: `voice` is `woman`, `man` or `child`, and the optional `pitch` (about 0.85 to 1.15) sets them apart from others of their kind, since phones have only a few Japanese voices; the same person keeps the same voice wherever they're met; in a library story, someone met before its `from` is met again with `"cameo": true`, see "Library stories"), `readings`, `entries` and `senses` (see below), an optional `kana` (see "Kana" below), and `paragraphs`, each a list of `[Japanese sentence, English]`, or a note (`{"note": "English…"}`) between two of them. Its id is the story's id and its slug (`share-house/trash-day`), which saved progress uses. To add or move a chapter, add its file and put its slug where it goes in `chapters`; never rename a slug or delete a chapter people may have read. |
@@ -143,8 +143,9 @@ chapters before it fails the check.
 A chapter's new words must fit its allowance (3% of its running words, and at
 least 3), it may bring in one grammar topic its story hasn't used yet
 (and should usually bring in none, see the grammar pace below), and every
-word should appear in at least two chapters. Side stories have nothing new
-at all.
+word should appear in at least two chapters. Every story's chapters may
+bring in a topic, the old side stories' too (#705), except an early-tier
+library story's.
 
 The allowance is a ceiling, not a target (#667). A chapter that comes in
 under it is fine, and no line should exist only to fit a word in.
@@ -187,7 +188,7 @@ First Job are main path, since the stories after them need them.
    check fails it otherwise. The 23 N4 topics taught before the gate are
    `"early": true` in `grammar.json` and aren't gated; a new topic never
    gets `early`. A branch may bring in topics, N4 included, under the same
-   rules. A side story brings in none.
+   rules. An early-tier library story brings in none.
 
 The solver proves no reading order gets stuck: it takes a chapter whose
 words fit and which is missing at most one topic (none gated), learns that
@@ -245,8 +246,8 @@ teaches ～たことがある doesn't use it for a single night remembered.
 Sentences split at 。, ！ and ？ only: a line ending in … alone runs into
 the next one, and so do several 『…』 lyric lines in one paragraph, which
 breaks the sentence and translation count. End it with 。 or give each line
-its own paragraph. A side story is held to the length rule too, counting
-the main chapters before the one it follows.
+its own paragraph. A library story is held to the length rule too, counting
+the chapters before the one it starts from.
 
 ### Library stories
 
@@ -350,13 +351,13 @@ text needs it, in the word coming up (アレックス), so that a chapter whose
 text needs more than 4 new kana can spread them out. The check fails a
 chapter over 4, and a kana listed after its first use, more than 2
 chapters before it (`StoryKana.MAX_AHEAD`, counting the path in the order
-the app leads you through it, side stories included), or listed twice.
+the app leads you through it, library stories included), or listed twice.
 List a kana as late as the 4 allow: practised days before its word, it's
 forgotten by then (#287).
 A mark (っ, ッ, ー) is practised in a word, and only in one whose other kana
 are in by then (`KanaSession.MARK_WORDS`): the check fails a chapter that
 introduces a mark none of its words can show yet.
-Side stories aren't held to the 4. Each story's summary says which
+Every story is held to the 4, the old side stories too (#705). Each story's summary says which
 kana each chapter introduces, and the app build writes them to
 `stories/kana.json` (chapter id to its kana, in order), which the preview reads.
 

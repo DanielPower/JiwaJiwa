@@ -38,7 +38,7 @@ enum class ReadKind {
     NEXT,
 
     /** Past today's limit: a chapter with nothing new instead. */
-    SIDE,
+    NOTHING_NEW,
 
     /** A chapter the stories added to what you'd passed ([Candidate.added]). */
     ADDED,
@@ -79,7 +79,7 @@ object Suggest {
     /**
      * Reviews first once they pile up past the nudge, then the chapter you're
      * on ([current]), unless it would take you past today's new-word limit:
-     * then a chapter with nothing new ([side]), then reviews, then nothing.
+     * then a chapter with nothing new for you ([nothingNew]), then reviews, then nothing.
      * [due] is what a review session would show now; [anyRead] is whether
      * any chapter has been read, for the very first suggestion. Back after
      * [AWAY_DAYS] or more ([daysAway]), reviews come first too: what's slipping
@@ -89,7 +89,7 @@ object Suggest {
         pace: Pace,
         due: Int,
         current: Candidate<T>?,
-        side: Candidate<T>?,
+        nothingNew: Candidate<T>?,
         anyRead: Boolean,
         daysAway: Int = 0,
         overdue: Boolean = false,
@@ -97,10 +97,10 @@ object Suggest {
         val fits = current?.takeIf { !pace.over(it.newWords) }
         val back = daysAway >= AWAY_DAYS
         if ((pace.backlog || back) && due > 0) {
-            return NextUp.Review(due, backlog = true, orRead = fits ?: side, welcomeBack = back, catchUp = overdue && !back)
+            return NextUp.Review(due, backlog = true, orRead = fits ?: nothingNew, welcomeBack = back, catchUp = overdue && !back)
         }
         if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due)
-        if (side != null) return NextUp.Read(side, ReadKind.SIDE, due)
+        if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due)
         if (due > 0) return NextUp.Review(due, backlog = false, orRead = null)
         return if (current == null) NextUp.AllRead else NextUp.Done(current)
     }
@@ -129,8 +129,7 @@ object Suggest {
      * something (#293). One with something new further on keeps its next
      * chapter, even one with nothing new: it's a quick read, and later stories
      * are written to follow it. A story's own chapters are never skipped
-     * (#282), and a side story you're reading, which never has anything new,
-     * carries on. A story you've started keeps its next chapter while at most
+     * (#282). A story you've started keeps its next chapter while at most
      * [CLOSING] are left, new or not: finishing it is the reward (#344). With
      * nothing new anywhere, it's the next chapter as before. A story never
      * skips a chapter its grammar locks ([waits]): it stops there, at the open
@@ -142,7 +141,6 @@ object Suggest {
         start: PathStart,
         open: (C) -> Boolean,
         read: (C) -> Boolean,
-        side: (Int) -> Boolean,
         last: Int?,
         resumed: C?,
         new: (C) -> Boolean = { true },
@@ -155,8 +153,8 @@ object Suggest {
         // A locked chapter is locked for what it brings, so [new] counts it.
         fun fresh(s: Int) = unread(s).let { left -> left.any(new) || left.size <= CLOSING && stories[s].any(read) }
         fun pick(all: Boolean): C? =
-            last?.takeIf { all || side(it) || fresh(it) }?.let(::next)
-                ?: mainLineFirst(stories.indices.filter { !side(it) && (all || fresh(it)) }, branch).firstNotNullOfOrNull(::next)
+            last?.takeIf { all || fresh(it) }?.let(::next)
+                ?: mainLineFirst(stories.indices.filter { all || fresh(it) }, branch).firstNotNullOfOrNull(::next)
         return resumed ?: pick(all = false) ?: pick(all = true)
     }
 
@@ -248,7 +246,7 @@ object BranchMention {
      * "Nothing new" one, and not while kana practice leads instead ([kanaLeads]). A chapter's "or review N
      * due" gives way to it, since the Review tab still has those; the other cards keep their own line.
      */
-    fun fits(next: NextUp<*>, kanaLeads: Boolean): Boolean = !kanaLeads && next is NextUp.Read && next.kind != ReadKind.SIDE
+    fun fits(next: NextUp<*>, kanaLeads: Boolean): Boolean = !kanaLeads && next is NextUp.Read && next.kind != ReadKind.NOTHING_NEW
 
     /**
      * Which of the [open] branches (ids of those you could start, the one to name first at the head) the

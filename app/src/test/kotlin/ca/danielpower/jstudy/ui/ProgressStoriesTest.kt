@@ -49,7 +49,7 @@ class ProgressStoriesTest {
     fun `you're in the story Home is on, a started branch included, not an unstarted main-line one`() {
         val path = listOf(series("housemate", 2, read = 2), series("sora", 8, read = 3), series("job", 10, read = 0))
         assertEquals(1, nowIn(path, next = "sora", offMain = setOf("sora")))
-        // Home on a side story, which isn't counted, or on a finished one read again: the main line.
+        // Home on a library story, which isn't counted, or on a finished one read again: the main line.
         assertEquals(2, nowIn(path, "stalls", setOf("sora", "stalls")))
         assertEquals(2, nowIn(path, "housemate", setOf("sora")))
     }

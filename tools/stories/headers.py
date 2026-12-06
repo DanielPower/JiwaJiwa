@@ -5,7 +5,8 @@
 
 Each story gets a "kind" and a "level". A library story's "after" becomes its
 "from", and it gets "genres", and "setting": "foundation" where it's set in the
-foundation's scenes with its cast. Only the header lines change; the rest of
+foundation's scenes with its cast. The old "side" flag goes: kinds replace it
+(#705). Only the header lines change; the rest of
 each file is kept as written. Running it again changes nothing, and a header
 already written is kept, so after a rebase, take main's story.json files and
 run it again rather than resolving conflicts by hand.
@@ -42,6 +43,9 @@ FOUNDATION_SET = {"soras-first-term", "summer-in-hokkaido"}
 
 # The header keys this writes. On a library story, "from" also replaces "after".
 WRITTEN = ("kind", "from", "genres", "level", "setting")
+
+# Keys no header keeps: "side" (#705), which kinds replace.
+DROPPED = ("side",)
 
 
 def genres_by_story():
@@ -97,7 +101,7 @@ def rewrite(text, fields):
     for _, block in entries:
         block[-1] = block[-1].rstrip().removesuffix(",")
     old = json.loads(text)
-    gone = WRITTEN + ("after",) if fields["kind"] == "library" else WRITTEN
+    gone = WRITTEN + DROPPED + (("after",) if fields["kind"] == "library" else ())
     kept = [(k, block) for k, block in entries if k not in gone]
     new = []
     for key, value in fields.items():

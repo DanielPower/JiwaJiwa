@@ -12,7 +12,7 @@ class HomeTest {
         Pace(newToday, limit, reviewsDue, nudge)
 
     private val ch5 = Candidate("ch5", newWords = 4, teachesGrammar = false)
-    private val side = Candidate("side", newWords = 0, teachesGrammar = false)
+    private val easy = Candidate("easy", newWords = 0, teachesGrammar = false)
 
     // ------------------------------------------------------------ newly opened branches
 
@@ -81,7 +81,7 @@ class HomeTest {
             assertTrue(BranchMention.fits(read(kind), kanaLeads = false))
         }
         assertFalse(BranchMention.fits(read(ReadKind.NEXT), kanaLeads = true))
-        assertFalse(BranchMention.fits(read(ReadKind.SIDE), kanaLeads = false))
+        assertFalse(BranchMention.fits(read(ReadKind.NOTHING_NEW), kanaLeads = false))
         // The reviews card keeps its own "or keep reading" line.
         assertFalse(BranchMention.fits(NextUp.Review(80, backlog = true, orRead = ch5), kanaLeads = false))
         assertFalse(BranchMention.fits(NextUp.Done(ch5), kanaLeads = false))
@@ -110,7 +110,6 @@ class HomeTest {
         read: Set<String> = emptySet(),
         last: Int? = null,
         new: (String) -> Boolean = { true },
-        side: (Int) -> Boolean = { false },
         sizes: List<Int> = needs.map { it.size },
         open: (String) -> Boolean = { true },
         branch: (Int) -> Boolean = { false },
@@ -121,7 +120,6 @@ class HomeTest {
             start,
             open = open,
             read = { it in read },
-            side = side,
             last = last,
             resumed = resumed,
             new = new,
@@ -236,9 +234,11 @@ class HomeTest {
     }
 
     @Test
-    fun `a side story you're reading carries on, though it has nothing new`() {
-        assertEquals("1/1", current(PathStart(0, 0), read = setOf("1/0"), last = 1, new = { false }, side = { it == 1 }))
-        assertEquals("1/1", current(PathStart(0, 0), read = setOf("1/0"), last = 1, new = { !it.startsWith("1/") }, side = { it == 1 }))
+    fun `a library story you're reading carries on to its end, though it has nothing new`() {
+        // A short story with nothing new (a side story before #705) is finished as any story is ([Suggest.CLOSING]).
+        val sizes = listOf(3, 2, 3)
+        assertEquals("1/1", current(PathStart(0, 0), read = setOf("1/0"), last = 1, new = { false }, sizes = sizes, branch = { it == 1 }))
+        assertEquals("1/1", current(PathStart(0, 0), read = setOf("1/0"), last = 1, new = { !it.startsWith("1/") }, sizes = sizes, branch = { it == 1 }))
     }
 
     // Three stories of two chapters: story 1 is a branch, listed before the main-line story 2.
@@ -335,7 +335,7 @@ class HomeTest {
     fun `Home stops at a chapter its grammar locks in the story you're reading`() {
         val stories = listOf(listOf("a/1", "a/2", "a/3"), listOf("b/1", "b/2"))
         fun pick(via: String?) = Suggest.current(
-            stories, PathStart(0, 0), open = { it != "a/2" }, read = { it == "a/1" }, side = { false }, last = 0, resumed = null,
+            stories, PathStart(0, 0), open = { it != "a/2" }, read = { it == "a/1" }, last = 0, resumed = null,
             waits = { it == "a/2" }, via = { via },
         )
         assertEquals("b/2", pick("b/2"))
@@ -353,42 +353,42 @@ class HomeTest {
     fun `back after days away, the overdue reviews come first with a welcome back`() {
         assertEquals(
             NextUp.Review(18, backlog = true, orRead = ch5, welcomeBack = true),
-            Suggest.next(pace(reviewsDue = 18), 18, ch5, side, anyRead = true, daysAway = 7),
+            Suggest.next(pace(reviewsDue = 18), 18, ch5, easy, anyRead = true, daysAway = 7),
         )
     }
 
     @Test
     fun `missing only one day keeps the chapter first`() {
-        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 18), Suggest.next(pace(reviewsDue = 18), 18, ch5, side, anyRead = true, daysAway = 2))
+        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 18), Suggest.next(pace(reviewsDue = 18), 18, ch5, easy, anyRead = true, daysAway = 2))
     }
 
     @Test
     fun `back after days away with nothing due, the chapter comes first`() {
-        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 0), Suggest.next(pace(), 0, ch5, side, anyRead = true, daysAway = 7))
+        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 0), Suggest.next(pace(), 0, ch5, easy, anyRead = true, daysAway = 7))
     }
 
     @Test
     fun `with kana due after a break, kana lead with a welcome back and the reviews are offered after them`() {
-        val next = Suggest.next(pace(reviewsDue = 73), 73, ch5, side, anyRead = true, daysAway = 4)
+        val next = Suggest.next(pace(reviewsDue = 73), 73, ch5, easy, anyRead = true, daysAway = 4)
         assertEquals(KanaFirst(welcomeBack = true, then = next), Suggest.kanaFirst(next, daysAway = 4))
         assertEquals(NextUp.Review(73, backlog = true, orRead = ch5, welcomeBack = true), next)
     }
 
     @Test
     fun `with kana due and reviews piled up but no break, kana lead without a welcome and the reviews come after`() {
-        val next = Suggest.next(pace(reviewsDue = 73), 73, ch5, side, anyRead = true, daysAway = 1)
+        val next = Suggest.next(pace(reviewsDue = 73), 73, ch5, easy, anyRead = true, daysAway = 1)
         assertEquals(KanaFirst(welcomeBack = false, then = NextUp.Review(73, backlog = true, orRead = ch5)), Suggest.kanaFirst(next, daysAway = 1))
     }
 
     @Test
     fun `with kana due and a few reviews on a normal day, the reviews follow the kana and the chapter is offered`() {
-        val next = Suggest.next(pace(reviewsDue = 12), 12, ch5, side, anyRead = true, daysAway = 1)
+        val next = Suggest.next(pace(reviewsDue = 12), 12, ch5, easy, anyRead = true, daysAway = 1)
         assertEquals(KanaFirst(welcomeBack = false, then = NextUp.Read(ch5, ReadKind.NEXT, 12), reviews = 12), Suggest.kanaFirst(next, daysAway = 1))
     }
 
     @Test
     fun `with kana due and no reviews, only the chapter is offered after them`() {
-        val next = Suggest.next(pace(), 0, ch5, side, anyRead = true, daysAway = 1)
+        val next = Suggest.next(pace(), 0, ch5, easy, anyRead = true, daysAway = 1)
         assertEquals(KanaFirst(welcomeBack = false, then = NextUp.Read(ch5, ReadKind.NEXT, 0), reviews = 0), Suggest.kanaFirst(next, daysAway = 1))
     }
 
@@ -407,21 +407,21 @@ class HomeTest {
 
     @Test
     fun `the next chapter comes first, with due reviews as the other option`() {
-        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 14), Suggest.next(pace(reviewsDue = 14), 14, ch5, side, anyRead = true))
+        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 14), Suggest.next(pace(reviewsDue = 14), 14, ch5, easy, anyRead = true))
     }
 
     @Test
     fun `reviews come first once they reach the nudge, with reading as the other option`() {
-        assertEquals(NextUp.Review(64, backlog = true, orRead = ch5), Suggest.next(pace(reviewsDue = 64), 64, ch5, side, anyRead = true))
+        assertEquals(NextUp.Review(64, backlog = true, orRead = ch5), Suggest.next(pace(reviewsDue = 64), 64, ch5, easy, anyRead = true))
     }
 
     @Test
     fun `many reviews due today come first without saying catch up, which waits for ones due before today`() {
-        val today = Suggest.next(pace(reviewsDue = 90), 90, ch5, side, anyRead = true)
+        val today = Suggest.next(pace(reviewsDue = 90), 90, ch5, easy, anyRead = true)
         assertEquals(false, (today as NextUp.Review).catchUp)
-        val behind = Suggest.next(pace(reviewsDue = 90), 90, ch5, side, anyRead = true, overdue = true)
+        val behind = Suggest.next(pace(reviewsDue = 90), 90, ch5, easy, anyRead = true, overdue = true)
         assertEquals(NextUp.Review(90, backlog = true, orRead = ch5, catchUp = true), behind)
-        val back = Suggest.next(pace(reviewsDue = 90), 90, ch5, side, anyRead = true, daysAway = 7, overdue = true)
+        val back = Suggest.next(pace(reviewsDue = 90), 90, ch5, easy, anyRead = true, daysAway = 7, overdue = true)
         assertEquals(false, (back as NextUp.Review).catchUp)
     }
 
@@ -432,7 +432,7 @@ class HomeTest {
 
     @Test
     fun `past today's limit, a chapter with nothing new comes first`() {
-        assertEquals(NextUp.Read(side, ReadKind.SIDE, 14), Suggest.next(pace(newToday = 18), 14, ch5, side, anyRead = true))
+        assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 14), Suggest.next(pace(newToday = 18), 14, ch5, easy, anyRead = true))
     }
 
     @Test
@@ -453,7 +453,7 @@ class HomeTest {
     @Test
     fun `a chapter with nothing new fits even past the limit`() {
         val quiet = Candidate("ch6", newWords = 0, teachesGrammar = false)
-        assertEquals(NextUp.Read(quiet, ReadKind.NEXT, 0), Suggest.next(pace(newToday = 25), 0, quiet, side, anyRead = true))
+        assertEquals(NextUp.Read(quiet, ReadKind.NEXT, 0), Suggest.next(pace(newToday = 25), 0, quiet, easy, anyRead = true))
     }
 
     @Test

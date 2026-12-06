@@ -105,7 +105,6 @@ object StorySource {
                     add(chapter(chapterId, read(File(series, "$chapterId.json")).jsonObject))
                 }
             }
-            if (meta["side"]?.jsonPrimitive?.boolean == true) put("side", true)
             if (meta["prologue"]?.jsonPrimitive?.boolean == true) put("prologue", true)
             meta["narrator"]?.let { put("narrator", it) }
             meta["names"]?.let { names ->
@@ -151,8 +150,8 @@ object StorySource {
      * Where each story sits in the library (#684): its kind, the chapter a
      * library story starts from, its genres and level. Each may be left out,
      * and is then worked out from the old fields: a prologue is a prologue, a
-     * side story or one that branches off a chapter (`after` names a chapter)
-     * is a library story starting from that chapter, and the rest are the
+     * story that branches off a chapter (`after` names a chapter) is a library
+     * story starting from that chapter, and the rest are the
      * foundation. A library story written with `from` has no `after`; the app
      * still reads one (until #706 and #707), so path.json's is made from `from`.
      * A library story written with `after` alone is read for one release more.
@@ -170,17 +169,17 @@ object StorySource {
         private fun chapter(at: String) = if ('/' in at) at.takeIf { it in order } else last[at]
 
         fun place(id: String, meta: JsonObject): Map<String, JsonElement> {
-            val side = meta["side"]?.jsonPrimitive?.boolean == true
+            // Kinds replaced it (#705): a story with nothing new to learn is worked out per learner.
+            require("side" !in meta) { "$id: \"side\" is gone; run tools/stories/headers.py to write its \"kind\" and \"from\"" }
             val prologue = meta["prologue"]?.jsonPrimitive?.boolean == true
             val after = meta["after"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty()
             val kind = meta["kind"]?.jsonPrimitive?.content?.let { k ->
                 StoryKind.parse(k) ?: throw IllegalArgumentException("$id: \"kind\" is $k, not one of ${StoryKind.entries.joinToString { it.id }}")
             } ?: when {
                 prologue -> StoryKind.PROLOGUE
-                side || after.any { '/' in it } -> StoryKind.LIBRARY
+                after.any { '/' in it } -> StoryKind.LIBRARY
                 else -> StoryKind.FOUNDATION
             }
-            require(!side || kind == StoryKind.LIBRARY) { "$id: a side story is a library story, not ${kind.id}" }
             require(prologue == (kind == StoryKind.PROLOGUE)) { "$id: a prologue has \"prologue\": true and \"kind\": \"prologue\", or neither" }
             val from = when {
                 "from" in meta -> {

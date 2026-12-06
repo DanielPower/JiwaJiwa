@@ -96,9 +96,6 @@ class StoryPathTest {
         assertEquals(Waits.Either("tara", "nakya"), StepGap(emptyList(), listOf("nakya", "tara"), 3).waits(listOf("tara", "nakya")))
         // Three: any two.
         assertEquals(Waits.Some(2, 3), StepGap(emptyList(), listOf("a", "b", "c"), 3).waits(listOf("a", "b", "c")))
-        // A side story brings in none: both.
-        assertEquals(Waits.All(listOf("a", "b")), StepGap(emptyList(), listOf("a", "b"), 3, lessons = 0).waits(listOf("a", "b")))
-        assertEquals(Waits.One("a"), StepGap(emptyList(), listOf("a"), 3, lessons = 0).waits(listOf("a")))
         // Gated: the count, whatever else.
         assertEquals(Waits.Gate, StepGap(emptyList(), listOf("ba"), 3, gated = listOf("ba")).waits(listOf("ba")))
         // Not locked by grammar: nothing.
@@ -149,9 +146,6 @@ class StoryPathTest {
         assertNull(met.lesson)
         // Too many new words: the lesson alone doesn't open it.
         assertFalse(StoryPath.gap(story, { false }, setOf("wa"), topics).copy(allowance = 1).ready)
-        // A side story brings in no lesson.
-        assertFalse(StoryPath.gap(story.copy(lessons = 0), { true }, setOf("wa"), topics).ready)
-        assertTrue(StoryPath.gap(story.copy(lessons = 0), { true }, setOf("wa", "desu"), topics).ready)
     }
 
     @Test
@@ -166,7 +160,6 @@ class StoryPathTest {
         assertTrue(two.grammarLocked)
         assertEquals("da", two.keptOpenLesson(own = null))
         assertEquals("wa", two.keptOpenLesson(own = "wa"))
-        assertTrue(StoryPath.gap(story.copy(lessons = 0), { true }, setOf("wa"), topics).grammarLocked)
     }
 
     @Test
@@ -185,7 +178,7 @@ class StoryPathTest {
         val gaps = listOf(
             "a" to StepGap(emptyList(), listOf("te"), 3),
             "b" to StepGap(emptyList(), listOf("te", "ni"), 3),
-            "c" to StepGap(emptyList(), listOf("ni"), 3, lessons = 0),
+            "c" to StepGap(emptyList(), listOf("ni", "te"), 3),
             "d" to StepGap(List(5) { StepWord(it.toLong(), "w") }, listOf("ni"), 3),
             "e" to StepGap(emptyList(), listOf("te"), 3),
             "f" to StepGap(emptyList(), emptyList(), 3),
@@ -243,8 +236,6 @@ class StoryPathTest {
         // A topic of two points comes in whole: the step that brings in だ has は met too.
         val both = StoryCatalog(emptyList(), listOf(topic("wa-desu", "wa", "desu"), topic("to", "to")))
         assertEquals(listOf(0, 1), StoryPath.solve(listOf(one, needs("猫は犬と好き。")), both))
-        // A side story brings in nothing.
-        assertEquals(emptyList(), StoryPath.solve(listOf(one.copy(lessons = 0)), topics))
     }
 
     @Test
@@ -328,10 +319,10 @@ class StoryPathTest {
     }
 
     @Test
-    fun `a side story says the story or chapter it branches off`() {
+    fun `a library story says the story or chapter it branches off`() {
         fun chapter(id: String, n: Int) = Chapter(PathStory(id, id, "", emptyList()), n, null, emptyList())
         val ramen = PathSeries("ramen", "Ramen night", "", emptyList(), listOf(chapter("ramen/a", 1), chapter("ramen/b", 2), chapter("ramen/c", 3)))
-        val konbini = PathSeries("konbini", "Midnight konbini", "", listOf("ramen"), listOf(chapter("konbini/a", 1)), side = true)
+        val konbini = PathSeries("konbini", "Midnight konbini", "", listOf("ramen"), listOf(chapter("konbini/a", 1)), kind = StoryKind.LIBRARY)
         val catalog = StoryCatalog(listOf(ramen, konbini), emptyList())
         assertEquals("Ramen night 3 · ramen/c", catalog.branchesFrom("ramen/c"))
         assertEquals("Ramen night", catalog.branchesFrom("ramen"))
@@ -412,7 +403,7 @@ class StoryPathTest {
         val song = story("song", "Yuki's Song", "job", "band")
         val year = story("year", "New Year", "song")
         val branch = story("branch", "Branch", "band/a")
-        val side = story("side", "Side", "band").copy(side = true)
+        val side = story("side", "Side", "band").copy(kind = StoryKind.LIBRARY)
         val catalog = StoryCatalog(listOf(band, job, song, year, branch, side), emptyList())
         fun read(vararg s: PathSeries) = s.flatMap { it.chapters }.mapTo(HashSet()) { it.story.id }
 
@@ -430,7 +421,7 @@ class StoryPathTest {
         // Both started: it gained a chapter since you passed it.
         assertNull(catalog.follows(year, setOf("song/a", "year/a")))
         assertEquals("Follows Yuki's Song · not read yet", catalog.follows(year, setOf("year/a")))
-        // Branches and side stories say their branch point instead, and the first story follows nothing.
+        // Branches and library stories say their branch point instead, and the first story follows nothing.
         assertNull(catalog.follows(branch, emptySet()))
         assertNull(catalog.follows(side, emptySet()))
         assertNull(catalog.follows(band, emptySet()))
@@ -441,7 +432,7 @@ class StoryPathTest {
         fun chapter(id: String, n: Int) = Chapter(PathStory(id, id, "", emptyList()), n, null, emptyList())
         val ramen = PathSeries("ramen", "Ramen night", "", emptyList(), listOf(chapter("ramen/a", 1), chapter("ramen/b", 2)))
         val house = PathSeries("house", "House", "", listOf("ramen"), listOf(chapter("house/a", 1), chapter("house/b", 2)))
-        val wait = PathSeries("wait", "The wait", "", listOf("ramen/a"), listOf(chapter("wait/a", 1)), side = true)
+        val wait = PathSeries("wait", "The wait", "", listOf("ramen/a"), listOf(chapter("wait/a", 1)), kind = StoryKind.LIBRARY)
         val both = PathSeries("both", "Both", "", listOf("ramen", "house/a"), listOf(chapter("both/a", 1)))
         val catalog = StoryCatalog(listOf(ramen, house, wait, both), emptyList())
         assertEquals(listOf(wait), catalog.branchesAt("ramen/a", emptySet()))
@@ -599,11 +590,11 @@ class StoryPathTest {
 
     /**
      * The check holds the stories to one lesson a chapter on each story's walk, a chapter with none between
-     * two that bring one in, no lesson in a side story, and a chapter `topic` only for a topic no text uses.
+     * two that bring one in, in a library story too (#705), and a chapter `topic` only for a topic no text uses.
      * Skipped where the dictionary isn't built.
      */
     @Test
-    fun `the check allows one lesson a chapter, spaced out, and none in a side story`() {
+    fun `the check allows one lesson a chapter, spaced out, in every story`() {
         val db = StoryTools.dictionary(File(".."))
         assumeTrue(db.exists(), "dictionary not built")
         val root = Files.createTempDirectory("stories").toFile()
@@ -624,16 +615,15 @@ class StoryPathTest {
             "a" to """"paragraphs": [[["猫です。", "A cat."]]]""",
             "b" to """"paragraphs": [[["猫は？", "The cat?"]]]""",
         )
-        story("side", """"after": ["trip/a"], "side": true,""", "s" to """"paragraphs": [[["猫は？", "The cat?"]]]""")
+        story("side", """"kind": "library", "from": "trip/a",""", "s" to """"paragraphs": [[["猫は？", "The cat?"]]]""")
         StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
-            val problems = StoryCheck(tools).problems.map { it.toString() }.filter { "topic" in it || "brings in" in it || "side story" in it }
+            val problems = StoryCheck(tools).problems.map { it.toString() }.filter { "topic" in it || "brings in" in it }
             assertEquals(
                 listOf(
                     "two/x: topic: wa is brought in by the first chapter that uses it; only a topic no text uses (counting, これ / それ) is named",
                     "two/x: brings in 2 grammar topics (da, wa), one at most: use one of them in an earlier chapter, or reword",
                     "trip/b: brings in wa right after trip/a brings in da: keep a chapter with no new grammar between them",
                     "side/s: brings in wa right after trip/a brings in da: keep a chapter with no new grammar between them",
-                    "side/s: side story has something new: [] wa",
                 ),
                 problems,
             )
@@ -642,8 +632,8 @@ class StoryPathTest {
 
     /**
      * A lesson can open before any chapter that uses its topic, led by that chapter's line (#575), so each
-     * point a lead line uses shows above More, and the part above More puts nothing off to it. Side
-     * stories bring in no lesson, so their lines don't count. Skipped where the dictionary isn't built.
+     * point a lead line uses shows above More, and the part above More puts nothing off to it. A library
+     * story's lines count too, as any chapter can bring in a lesson (#705). Skipped where the dictionary isn't built.
      */
     @Test
     fun `the check fails a lead line whose point its lesson leaves to More`() {
@@ -666,12 +656,12 @@ class StoryPathTest {
             "a" to """"paragraphs": [[["猫だよ。", "It's a cat."]], [["犬だ。", "A dog."]]]""",
             "b" to """"paragraphs": [[["犬だね。", "A dog, huh."]], [["猫だ。", "A cat."]]]""",
         )
-        story("side", """"after": ["trip/a"], "side": true,""", "s" to """"paragraphs": [[["猫だね。", "A cat, huh."]]]""")
+        story("side", """"kind": "library", "from": "trip/a",""", "s" to """"paragraphs": [[["猫だね。", "A cat, huh."]]]""")
         StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
             val problems = StoryCheck(tools).problems.map { it.toString() }.filter { "lead lines use" in it || "puts something off" in it }
             assertEquals(
                 listOf(
-                    "grammar/yo-ne: lead lines use ne in 1 chapter (trip/b, 犬だね。), but nothing above More shows it: add a line with it, " +
+                    "grammar/yo-ne: lead lines use ne in 2 chapters (trip/b, 犬だね。), but nothing above More shows it: add a line with it, " +
                         "or a word with it in the summary or a note (a lone kana or a ～ ending isn't read), or name another lead in \"leads\"",
                     "grammar/yo-ne: the part above More puts something off (\"under More\"); a lead line can use any point, so explain it up top",
                 ),

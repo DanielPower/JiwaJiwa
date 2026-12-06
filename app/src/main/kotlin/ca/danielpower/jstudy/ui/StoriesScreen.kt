@@ -143,6 +143,7 @@ import ca.danielpower.jstudy.core.RubyBox
 import ca.danielpower.jstudy.core.RubyFit
 import ca.danielpower.jstudy.core.RubyPiece
 import ca.danielpower.jstudy.core.Speech
+import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.StoryPath
 import ca.danielpower.jstudy.core.Waits
 import ca.danielpower.jstudy.core.Suggest
@@ -243,21 +244,31 @@ internal fun branchOrder(stories: List<SeriesEntry>, points: Map<String, BranchP
 /**
  * The branches off your path you could start, for Home to name one ([BranchMention]): unstarted, with their
  * first chapter open (past those at your level), so a "new story" never starts part way in, and branching
- * off a chapter you've read, the newest first as Read orders them.
+ * off a chapter you've read, the newest first as Read orders them. A side story ([sideStory]) is never named
+ * as a new story (#684, #705).
  */
 internal fun openBranches(path: List<SeriesEntry>, points: Map<String, BranchPoint>, place: ReaderPlace?): List<SeriesEntry> =
     branchOrder(
         path.filter { e ->
             val first = e.chapters.firstOrNull { !it.atLevel }
-            !e.series.side && !e.series.prologue && first?.ready == true && e.readCount == 0 && !holds(e, place) && points[e.series.id]?.read == true
+            !e.series.prologue && !sideStory(e) && first?.ready == true && e.readCount == 0 && !holds(e, place) && points[e.series.id]?.read == true
         },
         points,
         place,
     )
 
-/** A story on the main line, not a side story or branch, with a chapter open to read. */
+/**
+ * A side story, worked out for you now that the flag is gone (#705): a library story set in the foundation's
+ * scenes with its cast, whose chapters left to read have no new words for you. Read lists these apart from
+ * the branches, and Home never names one as a new story, until the library's own interface (#711).
+ */
+internal fun sideStory(entry: SeriesEntry): Boolean =
+    entry.series.kind == StoryKind.LIBRARY && entry.series.setInFoundation &&
+        entry.chapters.none { !it.read && !it.atLevel && it.gap.words.isNotEmpty() }
+
+/** A story on the main line, not a branch or library story, with a chapter open to read. */
 private fun openMainLine(entry: SeriesEntry, state: Screen.Stories) =
-    !entry.series.side && entry.series.id !in state.offMain && entry.next != null
+    entry.series.id !in state.offMain && entry.next != null
 
 /** The Read tab's rows for [state], with the folds open or not. */
 internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen: Boolean, branchesOpen: Boolean = false): List<ReadRow> = buildList {
@@ -297,7 +308,7 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
         atLevelFold(atLevel)
     } else {
         // Home's pick leads (#295), with the other open main-line stories right under it (#516), then the stories
-        // branching off, then the side stories, each saying where it branches off, then the rest of the path.
+        // branching off, then the side stories ([sideStory]), each saying where it branches off, then the rest of the path.
         val lead = state.next?.let { n -> state.path.firstOrNull { it.series.id == n.series.id } }
         if (lead != null) {
             add(ReadRow.Label("Next on your path", gap = false))
@@ -310,7 +321,7 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
         }
         // A story that branches off partway through another has its own group, ahead of the side stories:
         // it brings new words, so it's part of the path, not a break from it (#399).
-        val (side, others) = rest.partition { it.series.side }
+        val (side, others) = rest.partition(::sideStory)
         val (branching, main) = others.partition { it.series.id in state.branches }
         if (branching.isNotEmpty()) {
             add(ReadRow.Label("Branching off your path", gap = true))
@@ -553,9 +564,9 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, onClick: () -> Un
  * how far you've read and what's new in the chapter open next, with a
  * seal-red bar down the side. A chapter left part way at [place] fills as
  * far as its page. [next] is the chapter it offers, its first open one
- * unless Home suggests another. A side story, or one that follows a chapter,
+ * unless Home suggests another. A library story, or one that follows a chapter,
  * says where it [branch]es off, and a main-line one what it [follows] while
- * that's unread; a branch that isn't a side story says
+ * that's unread; a branch says
  * where to start and that it's an easy read when nothing open in it is new.
  * The [lead] one, Home's pick, has a heavier border, not a colour of its own.
  * A [quiet] one, for an optional story off the path, has no bar down the
@@ -691,12 +702,12 @@ private fun StoryOrigin(text: String) {
 }
 
 /**
- * "Ch. 4 · Easy read" for a story, not a side story, whose open chapters
+ * "Ch. 4 · Easy read" for a story whose open chapters
  * have nothing new, starting at [next]; "Easy read · nothing new" with one
  * chapter. Null when something open in it is new.
  */
 internal fun easyRead(entry: SeriesEntry, next: ChapterEntry?): String? {
-    if (entry.series.side || next?.nothingNew != true) return null
+    if (next?.nothingNew != true) return null
     if (entry.chapters.any { it.ready && !it.read && !it.atLevel && !it.nothingNew }) return null
     return if (entry.series.single) "Easy read · nothing new" else "Ch. ${next.chapter.number} · Easy read"
 }
@@ -718,7 +729,7 @@ private fun newLabel(entry: ChapterEntry): String {
 
 /**
  * How far along the main path you are: one segment per story, sized by its
- * chapters and filled as far as you've read it. Side stories aren't counted.
+ * chapters and filled as far as you've read it. Library stories aren't counted.
  */
 @Composable
 private fun PathProgress(path: List<SeriesEntry>, next: String?, offMain: Set<String>) {
@@ -788,13 +799,13 @@ internal fun nowIn(stories: List<SeriesEntry>, next: String?, offMain: Set<Strin
 }
 
 /**
- * The stories [PathProgress] counts: the main path, without side stories or chapters already at your
+ * The stories [PathProgress] counts: the main path, without library stories or chapters already at your
  * level, so they don't count as unread. The kana warm-ups count only while you're on them, before any
  * chapter of the stories is read; after that they're off your path, even the ones you read (#224).
  */
 internal fun progressStories(path: List<SeriesEntry>): List<SeriesEntry> {
     val onStories = path.any { e -> !e.series.prologue && e.chapters.any { it.read } }
-    return path.filter { !it.series.side && !it.atLevel && !(it.series.prologue && onStories) }
+    return path.filter { it.series.kind != StoryKind.LIBRARY && !it.atLevel && !(it.series.prologue && onStories) }
         .map { it.copy(chapters = it.chapters.filter { c -> !c.atLevel }) }
 }
 
@@ -1115,7 +1126,6 @@ internal fun lockReason(entry: ChapterEntry, story: List<ChapterEntry> = emptyLi
             Waits.Gate -> "Opens at ${StoryPath.GATE} common words · ${entry.common} so far"
             is Waits.One -> "Waits on the ${w.topic} lesson"
             is Waits.Either -> "Needs the ${w.a} or ${w.b} lesson first"
-            is Waits.All -> if (w.topics.size > NAMED_TOPICS) "Waits on ${w.topics.size} lessons" else "Waits on the ${StoryPath.andList(w.topics)} lessons"
             is Waits.Some -> "Needs ${w.needed} of ${w.of} lessons first"
             null -> "Needs grammar you haven't met yet"
         }
@@ -1198,14 +1208,11 @@ internal fun lockGrammar(entry: ChapterEntry, topics: List<LockTopic>, commonOf:
     val gatedToo = entry.gap.gated.isNotEmpty()
     fun atLeast(needed: Int) = "Meet at least ${count(needed)} of them in ${if (needed == 1) "another chapter" else "other chapters"} first."
     // Too many to name: how many, and what to do. The rows that can be tapped now follow (#573).
-    if (names.size > NAMED_TOPICS && (w is Waits.All || w is Waits.Some)) {
+    if (names.size > NAMED_TOPICS && w is Waits.Some) {
         val open = topics.count { !it.gated && it.open != null }
         val start = "It uses ${count(gap.topics.size)} grammar points you haven't met yet."
         add(
-            when (w) {
-                is Waits.Some -> if (gatedToo) "$start ${atLeast(w.needed)}" else "$start Once you've met ${count(w.needed)} of them, the last one's lesson opens with this one."
-                else -> "$start Keep reading your path and it will open."
-            } + when (open) {
+            (if (gatedToo) "$start ${atLeast(w.needed)}" else "$start Once you've met ${count(w.needed)} of them, the last one's lesson opens with this one.") + when (open) {
                 0 -> ""
                 1 -> " One chapter you can read now brings in one of them:"
                 else -> " Chapters you can read now bring in some of them:"
@@ -1217,7 +1224,6 @@ internal fun lockGrammar(entry: ChapterEntry, topics: List<LockTopic>, commonOf:
         is Waits.One -> "It uses ${w.topic}, which you haven't met yet."
         is Waits.Either -> "It uses two things you haven't met: ${w.a} and ${w.b}. " +
             if (gatedToo) atLeast(1) else "Meet either one in another chapter, and the other's lesson opens with this one."
-        is Waits.All -> "It uses ${count(names.size)} things you haven't met: ${StoryPath.andList(names)}. Meet ${if (names.size == 2) "both" else "them all"} in other chapters first."
         is Waits.Some -> {
             // The topic it brings in itself, when it's one of them, goes last: its lesson comes with this chapter.
             val all = if (names.size == w.of) names else names + (own?.let(::topicLabel) ?: "one more")
@@ -1259,8 +1265,8 @@ internal fun gateHeld(chapters: List<ChapterEntry>): String? {
 }
 
 /**
- * The most topics a lock names. A side story brings in none, so it can wait on 19; past this its row and
- * lock sheet say how many instead of naming them all (#573).
+ * The most topics a lock names. A chapter can wait on many (a side story's waited on 19 before #705); past
+ * this its lock sheet says how many instead of naming them all (#573).
  */
 internal const val NAMED_TOPICS = 3
 

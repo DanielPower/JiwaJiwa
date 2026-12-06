@@ -6,6 +6,7 @@ import ca.danielpower.jstudy.core.Chapter
 import ca.danielpower.jstudy.core.PathSeries
 import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.StepGap
+import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.data.ChapterEntry
 import ca.danielpower.jstudy.data.ReaderPlace
 import ca.danielpower.jstudy.data.StoryRow
@@ -16,11 +17,11 @@ import org.junit.Test
 class HomeBranchTest {
     /** A two-chapter story: its first [read] chapters read, those in [locked] locked, and its first [atLevel] at your level. */
     private fun series(
-        id: String, number: Int, read: Int = 0, locked: Set<Int> = emptySet(), side: Boolean = false,
+        id: String, number: Int, read: Int = 0, locked: Set<Int> = emptySet(), library: Boolean = false, setInFoundation: Boolean = false,
         prologue: Boolean = false, atLevel: Int = 0,
     ): SeriesEntry {
         val stories = (1..2).map { PathStory("$id/$it", "$id $it", "", emptyList()) }
-        val path = PathSeries(id, id, "", emptyList(), stories.mapIndexed { n, s -> Chapter(s, n + 1, null, emptyList()) }, side = side, prologue = prologue)
+        val path = PathSeries(id, id, "", emptyList(), stories.mapIndexed { n, s -> Chapter(s, n + 1, null, emptyList()) }, prologue = prologue, kind = if (library) StoryKind.LIBRARY else if (prologue) StoryKind.PROLOGUE else StoryKind.FOUNDATION, setInFoundation = setInFoundation)
         return SeriesEntry(path, path.chapters.mapIndexed { n, c ->
             ChapterEntry(
                 path, c, StoryRow(number * 10L + n, c.story.id, readAt = if (n < read) 1L else null),
@@ -35,16 +36,17 @@ class HomeBranchTest {
     fun `Home can name unstarted open branches off a chapter you've read, the newest first`() {
         val path = listOf(
             series("old", 1), series("new", 2), series("ahead", 3), series("locked", 4, locked = setOf(1, 2)),
-            series("started", 5, read = 1), series("opened", 6), series("side", 7, side = true), series("main", 8),
+            series("started", 5, read = 1), series("opened", 6), series("library", 7, library = true), series("side", 11, library = true, setInFoundation = true), series("main", 8),
             series("warm-ups", 9, prologue = true), series("level", 10, atLevel = 2),
         )
         val points = mapOf(
             "old" to point(1), "new" to point(5), "ahead" to point(9, read = false), "locked" to point(6),
-            "started" to point(7), "opened" to point(8), "side" to point(4), "warm-ups" to point(3), "level" to point(2),
+            "started" to point(7), "opened" to point(8), "library" to point(4), "side" to point(4), "warm-ups" to point(3), "level" to point(2),
         )
         // "opened" was left part way, so it's started.
         val place = ReaderPlace(60, 0, 2, null)
-        assertEquals(listOf("new", "old"), openBranches(path, points, place).map { it.series.id })
+        // A library story is named like any other branch (#705), but a side story never is.
+        assertEquals(listOf("new", "library", "old"), openBranches(path, points, place).map { it.series.id })
     }
 
     @Test
