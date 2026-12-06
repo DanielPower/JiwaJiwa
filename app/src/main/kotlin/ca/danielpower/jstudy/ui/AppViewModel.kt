@@ -297,7 +297,7 @@ sealed interface Screen {
         val place: ReaderPlace? = null,
         /** Why a story under Locked for now is locked, once you tap it. */
         val lock: LockInfo? = null,
-        /** The first lines not shown as written, in kana or with romaji under them ([Repository.firstLines]), by chapter id. */
+        /** Each listed chapter's first line: in kana or with romaji under it where it isn't shown as written, and as it's said ([Repository.firstLines]), by chapter id. */
         val lines: Map<String, LinePreview> = emptyMap(),
         /** The chapter Home suggests, whose story leads the list as "Next on your path". */
         val next: ChapterEntry? = null,

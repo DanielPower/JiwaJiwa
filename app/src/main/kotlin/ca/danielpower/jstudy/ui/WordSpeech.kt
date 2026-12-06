@@ -57,16 +57,13 @@ internal object WordSpeech {
     }
 
     /** A word's reading: its kana, the reading of its kanji, and a particle は or へ as わ or え, so a voice says it right. */
-    fun said(word: ReadingWord): String = buildString {
-        var at = 0
-        for (part in word.ruby) {
-            if (part.ruby != null) append(part.ruby)
-            else part.base.forEachIndexed { k, c ->
-                append(if (at + k in word.particles) PARTICLE_SOUNDS[c] ?: c else c)
-            }
-            at += part.base.length
-        }
-    }.ifEmpty { word.surface }
+    fun said(word: ReadingWord): String = word.said()
+
+    /**
+     * A speaker's label as a screen reader says it: each word by its reading, as the line's words are,
+     * so 店の人 is みせのひと beside a line read in kana, not its kanji (#858).
+     */
+    fun name(label: List<ReadingWord>): String = label.joinToString("") { said(it) }
 
     /** What's new about a word, as its colour shows: vermilion for a new word, indigo for the chapter's grammar. */
     fun state(newWord: Boolean, newGrammar: Boolean): String? = listOfNotNull(
@@ -104,7 +101,6 @@ internal object WordSpeech {
 
     /** Marks Japanese in a label so a screen reader can read it in a Japanese voice. */
     val JAPANESE = LocaleList("ja")
-    private val PARTICLE_SOUNDS = mapOf('は' to 'わ', 'へ' to 'え')
 }
 
 /**

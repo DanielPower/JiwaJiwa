@@ -1066,9 +1066,13 @@ private fun NothingNewRow(entry: ChapterEntry, line: LinePreview?, follows: Stri
 private fun FirstLine(entry: ChapterEntry, line: LinePreview?, style: TextStyle, color: Color = Color.Unspecified) {
     // Large text fits so little on a line that a second one saves the preview from ending mid-word.
     val text = line?.kana ?: Speech.firstLine(entry.chapter.story.first)
-    Text(if (largeText()) wholeWords(text) else text, style = style, fontFamily = Gothic, color = color, maxLines = if (largeText()) 2 else 1, overflow = TextOverflow.Ellipsis)
+    // Said in Japanese by its reading, as the reader says its words, kanji or not; the romaji under it isn't said again.
+    Text(
+        if (largeText()) wholeWords(text) else text, style = style, fontFamily = Gothic, color = color, maxLines = if (largeText()) 2 else 1, overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.japaneseSpeech(line?.said ?: text),
+    )
     line?.romaji?.let { romaji ->
-        Text(romaji, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(romaji, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics {})
     }
 }
 
@@ -3012,9 +3016,11 @@ private fun WordCard(
     PaneCard(large, top = 4.dp) {
         val heading: @Composable RowScope.() -> Unit = {
             val middle = Modifier.align(Alignment.CenterVertically)
-            Text(title, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = if (large) middle else Modifier.weight(1f, fill = false))
+            // Said once, in Japanese, by its reading (来た is きた), as the line it's from is (#858).
+            val said = if (grammarOnly) title else kana
+            Text(title, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = (if (large) middle else Modifier.weight(1f, fill = false)).japaneseSpeech(said))
             if (!grammarOnly && kana != title) {
-                Text(kana, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = middle)
+                Text(kana, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = middle.clearAndSetSemantics {})
             }
             head.alsoWritten?.takeIf { !grammarOnly && head.dictionary == null && !reading.warmUp }?.let {
                 Text("also $it", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = middle)
