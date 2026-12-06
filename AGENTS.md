@@ -121,6 +121,11 @@ Study and scheduling:
   reading-level pre-fill, or "I know this" on a story's end page. Each gets
   a review schedule to match, first due on a random day in that interval.
   The page keeps Suspend and Reset progress.
+- The due count (Home, the Review badge, Today, the Stats forecast's first day)
+  counts a learning card only when it's due now or within the 20-minute
+  learn-ahead window a sitting uses (`StudySession.LEARN_AHEAD_MILLIS`), so
+  "Review 41 due" never ends at the wait screen; learning cards further off
+  stay in tomorrow's forecast (#940).
 - "Study more" pulls every schedule one day earlier (a `daysAhead` counter)
   and adds another day's worth of production cards for today. On "Done for
   today" Home is the main button and Study more the quieter one, and its line

@@ -701,6 +701,8 @@ class Repository internal constructor(
         val reviewsDue: Int,
         val reviews: Int,
         val learning: Int,
+        /** The learning cards due now or within the learn-ahead window: the ones a sitting would show (#940). */
+        val learningNow: Int,
         /** Story words' English → Japanese cards waiting, and how many today's new-word limit takes. */
         val storyWaiting: Int,
         val story: Int,
@@ -711,7 +713,7 @@ class Repository internal constructor(
         /** The fill's first reviews still to come, due or not, which hold its English → Japanese cards back. */
         val fillLeft: Int,
     ) {
-        val queue get() = Queue(story + fill.production, learning, reviews + fill.reviews, reviewsDue + fill.reviews)
+        val queue get() = Queue(story + fill.production, learningNow, reviews + fill.reviews, reviewsDue + fill.reviews)
     }
 
     private fun plan(settings: StudySettings, clock: StudyClock, now: Long, ahead: StudyAhead = ahead()): Plan {
@@ -728,6 +730,12 @@ class Repository internal constructor(
             "SELECT COUNT(*) FROM card WHERE state IN (?, ?) AND suspended = 0",
             CardState.LEARNING.value,
             CardState.RELEARNING.value,
+        )
+        val learningNow = store.count(
+            "SELECT COUNT(*) FROM card WHERE state IN (?, ?) AND suspended = 0 AND due_at <= ?",
+            CardState.LEARNING.value,
+            CardState.RELEARNING.value,
+            now + StudySession.LEARN_AHEAD_MILLIS,
         )
         // New words come from the story path, so only unlocked production cards wait here.
         fun newWaiting(filled: Boolean) = store.count(
@@ -753,7 +761,7 @@ class Repository internal constructor(
             productionCap = ReviewBudget.productionCap(fillLeft, limits.filledNewCards + filledDone),
             reviewsLeft = limits.reviews - reviews,
         )
-        return Plan(limits, due, reviews, learning, storyWaiting, story, fillWaiting, fillNewWaiting, fill, fillLeft)
+        return Plan(limits, due, reviews, learning, learningNow, storyWaiting, story, fillWaiting, fillNewWaiting, fill, fillLeft)
     }
 
     fun session(now: Long): StudySession {
