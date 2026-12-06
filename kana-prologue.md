@@ -1,0 +1,53 @@
+# Kana warm-ups
+
+Written by `./gradlew -PcoreOnly=true :core:stories` from the chapter files in `tools/stories/series/kana-prologue`.
+
+Five tiny scenes, each with a new row of kana to read. Then Alex's story starts.
+
+- Id `kana-prologue`, 5 chapters.
+- A prologue for learners new to kana: chapter n teaches the kana course's nth set. Its words aren't learned, and no story depends on it.
+
+## Chapters
+
+### 1. A blue house (`kana-prologue/a-blue-house`)
+
+A blue house, and a nice one.
+
+- 4 words; 3 new of 3 allowed.
+- New: あおい (N5), いえ (N5), いい (N5).
+
+### 2. A red house (`kana-prologue/a-red-house`)
+
+A nice spot, and a red house.
+
+- 4 words; 2 new of 3 allowed.
+- New: ここ (N5), あかい (N5).
+
+### 3. Sushi (`kana-prologue/sushi`)
+
+Sushi, and it's delicious.
+
+- 3 words; 2 new of 3 allowed.
+- New: すし (not JLPT), おいしい (N5).
+
+### 4. Too hot (`kana-prologue/too-hot`)
+
+A hot day, and expensive sushi.
+
+- 4 words; 3 new of 3 allowed.
+- New: あつい (N5), あ (N5), たかい (N5).
+
+### 5. Cat or dog (`kana-prologue/cat-or-dog`)
+
+Summer, and something that turns out to be a cat.
+
+- 5 words; 4 new of 3 allowed.
+- New: なつ (N5), なに (N5), ねこ (N5), いぬ (N5).
+
+## Known at the end
+
+Read in order after the stories it follows, a reader knows these by the end of the last chapter.
+
+Grammar: .
+
+14 words: 青い 家 いい ここ 赤い すし おいしい 暑い あ 高い 夏 何 猫 犬

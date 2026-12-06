@@ -1,0 +1,36 @@
+# Water, please!
+
+Written by `./gradlew -PcoreOnly=true :core:stories` from the chapter files in `tools/stories/series/hot-day`.
+
+Summer at the ramen shop: hot bowls, a hot kitchen, and everyone wants water.
+
+- Id `hot-day`, 1 chapter.
+- Follows `share-house/summer`.
+
+## Cast
+
+Everyone met by the end, in the chapter that introduces them.
+
+- **アレックス** (`arrival/the-house`): from Canada, in Japan for a year
+- **ユキ** (`arrival/yuki`): lives in the share house, makes coffee, plays bass
+- **店長** (`ramen-night/the-manager`): runs the ramen shop, and hires Alex
+- **ケンタ** (`share-house/morning`): the room next door, games all night
+- **木村さん** (`share-house/trash-day`): Owns the share house and lives next door; in his seventies, a retired school teacher
+- **ミホ** (`share-house/the-manga-shop`): works at the manga shop, has recommendations
+- **母** (`share-house/a-call-from-home`): Alex's mom, back in Canada
+
+## Chapters
+
+### 1. Water, please! (`hot-day/hot-day`)
+
+A summer shift where every customer wants water; then Yuki and Kenta come in for ramen anyway.
+
+- 54 words; 0 new of 3 allowed.
+
+## Known at the end
+
+Read in order after the stories it follows, a reader knows these by the end of the last chapter.
+
+Grammar: だ / です (`da`), ～た (`ta`), が (`ga`), は (`wa`), ～ない (`nai`), よ / ね / な / でしょ (`yo-ne`), の (`no`), ～たい (`tai`), を (`wo`), も (`mo`), です / ます / か (`masu`), から / まで (`kara-made`), と (`to`), ～て / ～てください (`te-kudasai`), に (`ni`), ～てる / ～ている (`te-iru`), で (`de`).
+
+95 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 山 外 きれい あ ビル 高い ここ どこ わかる いい コンビニ いらっしゃいませ うん はじめまして 部屋 よろしく お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う 出す まだ お願い 卵 これ ビール 熱い ゆっくり ラーメン屋 店長 バイト やる 朝 おはよう 眠い ゲーム 好き 今夜 コーヒー 飲む ありがとう 今日 ゴミ 日 はい おいしい お願いします すみません ちょっと 待つ 負ける もう 一回 俺 休み マンガ 店 じゃあ おもしろい よろしくお願いします うるさい ベース ごめん 洗濯 雨 降る ライブ 行く 楽しみ 春 公園 桜 写真 撮る 友達 電話 母 元気 夏 暑い 水
