@@ -26,8 +26,12 @@ import org.json.JSONObject
  * - Beta 3 (beta/three): 猫 with まで and だけ, which it brings in; missing まで too, so locked.
  *
  * Each chapter has 20 running words, so at most 3 new ones ([StoryPath.MIN_NEW]).
+ *
+ * With [extras], also: two kana warm-ups (warm/one, warm/two) before Alpha, Alpha 1 and the first warm-up as ユキ's lines,
+ * まで's lesson leading with a line of Beta 1, lines from Alpha 1, Beta 1 and Beta 2 for "From your
+ * stories", 見る's る as kana, and the grammar pages' text. Off by default, so the other tests keep the stories above.
  */
-class RepositoryFixture {
+class RepositoryFixture(private val extras: Boolean = false) {
     val context: Context = ApplicationProvider.getApplicationContext()
 
     init {
@@ -100,58 +104,81 @@ class RepositoryFixture {
     // ------------------------------------------------------------ stories
 
     /** A chapter: its id, title, words (by id) and the grammar points its text uses, and the topic it brings in. */
-    class Page(val id: String, val title: String, val words: List<Long>, val grammar: List<String> = emptyList(), val brings: String? = null)
+    class Page(
+        val id: String,
+        val title: String,
+        val words: List<Long>,
+        val grammar: List<String> = emptyList(),
+        val brings: String? = null,
+        val speaker: String? = null,
+        val leads: String = "",
+    )
+
+    private val alpha get() = if (extras) listOf(ALPHA[0].let { Page(it.id, it.title, it.words, speaker = "ユキ") }, ALPHA[1]) else ALPHA
+    private val beta get() = if (extras) listOf(BETA[0].let { Page(it.id, it.title, it.words, it.grammar, it.brings, leads = "made:0:0:3") }) + BETA.drop(1) else BETA
+    private val warmUps get() = if (extras) WARM_UPS else emptyList()
+    private val chapters get() = warmUps + alpha + beta
 
     private fun asset(name: String): java.io.InputStream {
         val text = when {
             name == "stories/path.json" -> pathJson()
             name == "stories/needs.json" -> needsJson()
             name == "stories/common.json" -> COMMON.joinToString(",", "[", "]")
-            name == "stories/lines.json" -> "{}"
+            name == "stories/lines.json" -> if (extras) LINES else "{}"
             name.startsWith("stories/read/") -> readJson(name.removePrefix("stories/read/"))
             else -> null
         } ?: throw FileNotFoundException(name)
         return ByteArrayInputStream(text.toByteArray())
     }
 
-    private fun body(page: Page) = page.words.joinToString("") { id -> WORDS.single { it.id == id }.kanji } + "。"
+    private fun body(page: Page) = (page.words.joinToString("") { id -> WORDS.single { it.id == id }.kanji } + "。")
+        .let { if (page.speaker == null) it else "${page.speaker}|「$it」" }
 
     private fun pathJson(): String {
         fun chapter(p: Page) = JSONObject().put("id", p.id).put("title", p.title).put("body", body(p)).put("translations", JSONArray(listOf(p.title)))
-        fun series(id: String, title: String, pages: List<Page>, after: List<String>) = JSONObject()
-            .put("id", id).put("title", title).put("after", JSONArray(after))
+        fun series(id: String, title: String, pages: List<Page>, after: List<String>, prologue: Boolean = false) = JSONObject()
+            .put("id", id).put("title", title).put("after", JSONArray(after)).put("prologue", prologue)
             .put("chapters", JSONArray(pages.map(::chapter)))
         val grammar = TOPICS.map { (id, title) ->
             JSONObject().put("id", id).put("title", title).put("title_en", title).put("points", JSONArray(listOf(id)))
                 .put("summary", "$title in a line.").put("body", "$title。").put("translations", JSONArray(listOf(title)))
         }
         return JSONObject()
-            .put("series", JSONArray(listOf(series("alpha", "Alpha", ALPHA, emptyList()), series("beta", "Beta", BETA, listOf("alpha")))))
+            .put("series", JSONArray(listOfNotNull(
+                if (extras) series("warm", "Warm-ups", warmUps, emptyList(), prologue = true) else null,
+                series("alpha", "Alpha", alpha, emptyList()),
+                series("beta", "Beta", beta, listOf("alpha")),
+            )))
             .put("grammar", JSONArray(grammar))
             .toString()
     }
 
     private fun needsJson(): String = StoryPath.writeNeeds(
-        (ALPHA + BETA).associate { p ->
+        chapters.associate { p ->
             p.id to StepNeeds(
                 words = p.words.map { id -> StepWord(id, WORDS.single { it.id == id }.kanji) },
                 running = RUNNING,
                 grammar = p.grammar.toSet(),
                 teaches = emptySet(),
+                packedLeads = p.leads,
                 brings = listOfNotNull(p.brings),
             )
         },
     )
 
     private fun readJson(file: String): String? {
-        val pages = (ALPHA + BETA).filter { StoryText.file(it.id) == file }
-        if (pages.isEmpty()) return null
-        return StoryText.write(pages.associate { p -> p.id to listOf(p.words.map(::word) + period) }).getValue(file)
+        val pages = chapters.filter { StoryText.file(it.id) == file }.associate { p -> p.id to listOf(p.words.map(::word) + period) }
+        // まで's page, read as its own text: まで。
+        val grammar = if (extras && file == "grammar.json") TOPICS.associate { (id, title) -> "grammar/$id" to listOf(listOf(ReadingWord(title, title, title, WordKind.WORD, null, emptyList(), listOf(Ruby(title, null))), period)) } else emptyMap()
+        if (pages.isEmpty() && grammar.isEmpty()) return null
+        return StoryText.write(pages + grammar).getValue(file)
     }
 
     private fun word(id: Long): ReadingWord {
         val w = WORDS.single { it.id == id }
-        return ReadingWord(w.kanji, w.kanji, w.kana, WordKind.WORD, w.id, emptyList(), listOf(Ruby(w.kanji, w.kana)))
+        // With the extras, 見る's る is written as kana, for a kana preview to find.
+        val ruby = if (extras && w.kanji == "見る") listOf(Ruby("見", "み"), Ruby("る", null)) else listOf(Ruby(w.kanji, w.kana))
+        return ReadingWord(w.kanji, w.kanji, w.kana, WordKind.WORD, w.id, emptyList(), ruby)
     }
 
     private val period = ReadingWord("。", "。", "。", WordKind.PUNCTUATION, null, emptyList(), listOf(Ruby("。", null)))
@@ -181,6 +208,12 @@ class RepositoryFixture {
             Page("beta/two", "Only", listOf(101), listOf("made", "shika"), brings = "shika"),
             Page("beta/three", "Just", listOf(101), listOf("made", "dake"), brings = "dake"),
         )
+
+        /** The kana warm-ups the extras add: ユキ saying 猫, then 犬. */
+        val WARM_UPS = listOf(Page("warm/one", "Vowels", listOf(101), speaker = "ユキ"), Page("warm/two", "The k row", listOf(102)))
+
+        /** Lines using まで, for "From your stories" (core TopicLines). */
+        const val LINES = """{"made": [["alpha/one",0,0,3,4,[0]],["beta/one",0,0,3,4,[0]],["beta/two",0,0,1,2,[0]]]}"""
 
         /** Grammar topics, each of one point with the same id: まで (N5), だけ (N5) and しか (N4, gated). */
         val TOPICS = listOf("made" to "まで", "dake" to "だけ", "shika" to "しか")

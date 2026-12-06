@@ -5,6 +5,7 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.annotation.VisibleForTesting
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Direction
@@ -448,7 +449,8 @@ class ProgressStore(
         writing { writableDatabase.update("story", values, "id = ?", arrayOf(id.toString())) }
     }
 
-    /** The stories that come with the app, keyed by path id, with their text. */
+    /** The stories that come with the app, keyed by path id, with their text: for tests; the app reads [pathRows]. */
+    @VisibleForTesting
     fun pathStories(): Map<String, SavedStory> = storyRows(null, null).associateBy { it.pathId }
 
     /** The stories that come with the app, keyed by path id, without their text. */
@@ -460,13 +462,16 @@ class ProgressStore(
 
     private fun slimRows(where: String?, args: Array<String>?): Map<String, StoryRow> =
         readableDatabase.rawQuery("SELECT id, path_id, read_at FROM story" + (where?.let { " WHERE $it" } ?: ""), args).use { c ->
-            HashMap<String, StoryRow>(c.count * 2).apply {
+            LinkedHashMap<String, StoryRow>(c.count * 2).apply {
                 while (c.moveToNext()) {
                     val row = StoryRow(c.getLong(0), c.getString(1), if (c.isNull(2)) null else c.getLong(2))
                     put(row.pathId, row)
                 }
             }
         }
+
+    /** Saved story [id] without its text. */
+    fun row(id: Long): StoryRow? = slimRows("id = ?", arrayOf(id.toString())).values.firstOrNull()
 
     fun story(id: Long): SavedStory? = storyRows("id = ?", arrayOf(id.toString())).firstOrNull()
 

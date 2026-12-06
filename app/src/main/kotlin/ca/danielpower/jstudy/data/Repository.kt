@@ -1122,7 +1122,7 @@ class Repository internal constructor(
         // Before a chapter, only that chapter's row is needed: the page has no "From your stories" then.
         val saved = when {
             topic == null -> emptyMap()
-            before != null -> store.story(before)?.let { mapOf(it.pathId to StoryRow(it.id, it.pathId, it.readAt)) }.orEmpty()
+            before != null -> store.row(before)?.let { mapOf(it.pathId to it) }.orEmpty()
             else -> savedPath()
         }
         val lead = topic?.let { leadLine(it, before, saved) }

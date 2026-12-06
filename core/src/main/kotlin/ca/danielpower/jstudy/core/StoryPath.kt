@@ -344,7 +344,8 @@ data class StoryCatalog(
     /** Every chapter with its story, in path order. Kept, since much looks through it, once per story or more. */
     val chapters: List<Pair<PathSeries, Chapter>> by lazy { series.flatMap { s -> s.chapters.map { s to it } } }
 
-    private val byChapter by lazy { chapters.associateBy { it.second.story.id } }
+    // The first chapter with an id wins, as a scan through [chapters] would find it.
+    private val byChapter by lazy { HashMap<String, Pair<PathSeries, Chapter>>().apply { chapters.forEach { putIfAbsent(it.second.story.id, it) } } }
     private val byPage by lazy { grammar.associateBy { it.page.id } }
 
     /** Chapter [id] with its story, if it's one. */
