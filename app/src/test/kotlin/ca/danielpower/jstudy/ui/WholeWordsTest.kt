@@ -63,4 +63,18 @@ class WholeWordsTest {
     fun `no line breaks right after a tilde at any text size or width`() {
         assertEquals(emptyList<String>(), tildeEnds(::wholeWords))
     }
+
+    @Test
+    fun `a pattern name wraps only after its slash`() {
+        assertEquals("～\u2060よ\u2060う\u2060に\u2060な\u2060る\u00a0/ ～\u2060よ\u2060う\u2060に\u2060す\u2060る", patternName("～ようになる / ～ようにする"))
+        assertEquals("～\u2060に\u2060行\u2060く\u00a0/ ～\u2060に\u2060来\u2060る", patternName("～に行く / ～に来る"))
+        assertEquals("～\u2060た\u2060い", patternName("～たい"))
+    }
+
+    @Test
+    fun `a long pattern name gets the whole row, a short one keeps its caption beside it`() {
+        assertEquals(true, stackGrammarRow("～ようになる / ～ようにする", tight = false))
+        assertEquals(false, stackGrammarRow("～たい", tight = false))
+        assertEquals(true, stackGrammarRow("～たい", tight = true))
+    }
 }

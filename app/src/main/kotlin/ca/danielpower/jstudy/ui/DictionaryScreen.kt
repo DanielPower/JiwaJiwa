@@ -213,10 +213,10 @@ private fun ColumnScope.GrammarList(rows: List<GrammarRow>, vm: AppViewModel) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                val large = largeText()
+                val stacked = stackGrammarRow(row.topic.title, tightRows())
                 val pattern: @Composable (Modifier) -> Unit = { modifier ->
                     Text(
-                        wholeWords(row.topic.title),
+                        patternName(row.topic.title),
                         fontFamily = Gothic,
                         fontWeight = if (row.seen) FontWeight.Bold else FontWeight.Normal,
                         fontSize = 18.sp,
@@ -230,11 +230,11 @@ private fun ColumnScope.GrammarList(rows: List<GrammarRow>, vm: AppViewModel) {
                         listOfNotNull(where.takeIf { row.seen }, inSentence(row.topic.titleEn)).joinToString(" · "),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = if (large) TextAlign.Start else TextAlign.End,
+                        textAlign = if (stacked) TextAlign.Start else TextAlign.End,
                     )
                 }
-                // Beside each other, a long English squeezes the pattern to a character a line at large text.
-                if (large) Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                // Beside each other, a long English squeezes the pattern to a character a line at large text or on a narrow phone.
+                if (stacked) Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     pattern(Modifier)
                     about()
                 } else {

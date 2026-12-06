@@ -36,3 +36,22 @@ private fun isTilde(c: Char): Boolean = c == '～' || c == '〜'
 
 /** Core's Kana.isKana for one character, without making a string of it: this runs as list rows compose. */
 private fun isKana(c: Char): Boolean = c in 'ぁ'..'ゖ' || c in 'ァ'..'ヺ' || c == 'ー'
+
+/**
+ * A grammar pattern's name ("～ようになる / ～ようにする") for a line that may be
+ * narrow: each form is held whole, so nothing breaks between ～ and its word
+ * or inside the word, and the only place it wraps is after a "/" (the slash
+ * stays on the line it ends).
+ */
+internal fun patternName(title: String): String =
+    title.split(" / ").joinToString("\u00a0/ ") { form ->
+        buildString {
+            for ((i, c) in form.withIndex()) {
+                if (i > 0 && c != ' ' && form[i - 1] != ' ') append('\u2060')
+                append(c)
+            }
+        }
+    }
+
+/** Whether a Grammar row puts its English under the pattern: when the screen is tight, or the name is long enough that a caption beside it would wrap it. */
+internal fun stackGrammarRow(title: String, tight: Boolean): Boolean = tight || title.length > 10
