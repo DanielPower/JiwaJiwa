@@ -1,0 +1,20 @@
+{
+  "title": "Night School",
+  "blurb": "Goro, 41, drives a truck and left school at sixteen. The April his daughter starts high school, he starts too, at night, and tells her it's a new evening job.",
+  "kind": "library",
+  "from": "core-4",
+  "genres": [
+    "everyday"
+  ],
+  "level": "N4",
+  "chapters": [
+    "two-first-days",
+    "why-i-came",
+    "homework",
+    "sports-night",
+    "the-truck",
+    "the-same-table",
+    "one-more-chance",
+    "two-graduations"
+  ]
+}

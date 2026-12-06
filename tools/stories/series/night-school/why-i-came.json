@@ -1,0 +1,22 @@
+{
+  "title": "Why I came",
+  "plot": "At the first class, Hino-sensei asks each of them why they came. Sumie-san worked from childhood and raised two children; now it's her turn. Toma, nineteen, quit his last high school, and says his mother nagged him into coming. Joy came from the Philippines ten years ago and can't read her children's school letters. Goro says that as a parent, it's embarrassing not to have finished high school. In the kanji test after, he can write almost nothing but reads every word: they're all names of towns from years on the road.",
+  "leads": {"toshite": "親として、高校も出てないのは、恥ずかしいので。"},
+  "senses": {"通う": 2},
+  "meets": [
+    {"name": "日野先生", "about": "The night school's teacher, about thirty; bright, and hard to fool", "voice": "woman", "pitch": 1.05},
+    {"name": "トウマ", "about": "Nineteen; quit his last high school after a year, and sits at the back", "voice": "man", "pitch": 1.1},
+    {"name": "ジョイ", "about": "From the Philippines, in Japan ten years; speaks Japanese well and wants to read it", "voice": "woman", "pitch": 0.95}
+  ],
+  "paragraphs": [
+    [["次の日の夜、最初の授業があった。", "The next night, they had their first class."], ["先生は、日野先生。", "The teacher was Hino-sensei."], ["三十くらいの、明るい女の人だ。", "A cheerful woman of about thirty."]],
+    [["教室には、生徒が二十人くらいいる。", "There were about twenty students in the classroom."], ["スミエさんは、一番前の席だ。", "Sumie-san had the front seat."], ["ゴロウは、一番後ろの席に座った。", "Goro sat in the back row."], ["隣の若い男の人は、もう寝ているみたいだった。", "The young man next to him already looked asleep."]],
+    [["日野先生|「みなさん、今日から三年、ここに通います。」", "\"Everyone, from today you'll be coming here for three years.\""], ["日野先生|「だから、最初に、一人ずつ、どうしてここに来たか、話してください。」", "\"So first, I'd like each of you to tell us why you came.\""]],
+    [["最初は、スミエさんだった。", "Sumie-san went first."], ["スミエさん|「私は、子供の時から、働いていました。学校には、あまり行けませんでした。」", "\"I worked from the time I was a child. I hardly got to go to school.\""], ["スミエさん|「子供を二人、育てました。今は、もう大人です。」", "\"I raised two children. They're both grown up now.\""], ["スミエさん|「だから、今度は、私が勉強する時間です。」", "\"So now it's my time to study.\""], ["みんなが、拍手した。", "Everyone clapped."]],
+    [["日野先生|「次は、トウマさん。」", "\"Next, Toma-san.\""], ["ゴロウの隣の男の人が、顔を上げた。", "The young man next to Goro looked up."], ["トウマは、十九。", "Toma was nineteen."], ["前の高校を、一年でやめた。", "He'd quit his last high school after a year."], ["トウマ|「…母が、うるさいから。」", "\"…My mom wouldn't shut up about it.\""], ["みんなが、笑った。", "Everyone laughed."], ["日野先生|「じゃあ、お母さんに、ありがとうって言ってくださいね。」", "\"Then please say thank you to your mom.\""]],
+    [["ジョイは、フィリピンから来た。", "Joy came from the Philippines."], ["日本に来て、十年だ。", "She'd been in Japan ten years."], ["ジョイ|「話すのは、大丈夫です。でも、字が、あまり読めません。」", "\"Speaking is fine. But I can't read much.\""], ["ジョイ|「子供の学校の手紙が、読めないんです。」", "\"I can't read the letters from my kids' school.\""]],
+    [["日野先生|「ゴロウさんは？」", "\"Goro-san?\""], ["ゴロウは、立った。", "Goro stood up."], ["何を言えばいいか、わからない。", "He didn't know what to say."], ["みんなが、ゴロウを見ている。", "Everyone was looking at him."], ["ゴロウ|「…娘が、今年、高校に入りました。」", "\"…My daughter started high school this year.\""], ["ゴロウ|「親として、高校も出てないのは、恥ずかしいので。」", "\"And as a parent, it's embarrassing not to have finished high school.\""], ["みんな、静かになった。", "Everyone went quiet."], ["トウマ|「…俺も、出てないけど。」", "\"…I haven't finished it either, but okay.\""], ["今度は、ゴロウも笑った。", "This time Goro laughed too."], ["日野先生|「親として、ですか。いい理由ですね。」", "\"As a parent. That's a good reason.\""]],
+    [["授業の最後に、漢字の小さいテストがあった。", "At the end of class there was a short kanji test."], ["ゴロウは、ほとんど書けなかった。", "Goro could hardly write any of them."], ["でも、読む問題は、全部できた。", "But he got every reading question right."], ["スミエさん|「すごいじゃない。どうして？」", "\"Well, look at you. How?\""], ["ゴロウ|「…ずっと、高速を走ってきたから。」", "\"…I've been driving the highways forever.\""], ["ゴロウ|「俺が読める漢字は、全部、町の名前だ。」", "\"Every kanji I can read is the name of a town.\""], ["ジョイ|「じゃあ、町の名前から、教えてください。」", "\"Then teach me the towns first.\""], ["日野先生|「書くのは、少しずつ練習しましょう。」", "\"We'll practice the writing a little at a time.\""], ["ジョイは、すぐ、ノートを出した。", "Joy got her notebook out at once."]],
+    [["その夜、ゴロウは、テストをトラックの中に置いてきた。", "That night, Goro left the test in his truck."], ["家には、持って帰らなかった。", "He didn't bring it home."], ["トラックの中なら、シオリは見ない。", "Shiori would never look in the truck."]]
+  ]
+}
