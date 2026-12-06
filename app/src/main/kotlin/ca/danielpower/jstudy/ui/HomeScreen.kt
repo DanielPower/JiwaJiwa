@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -53,10 +55,16 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -80,6 +88,7 @@ import ca.danielpower.jstudy.data.RecentItem
 import ca.danielpower.jstudy.data.SeriesEntry
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle as DayNameStyle
 import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.log10
@@ -509,7 +518,7 @@ private fun DoneStamp() {
  * far as the first study day.
  */
 @Composable
-private fun StreakWeek(days: Set<Long>, streak: Int, today: Long) {
+internal fun StreakWeek(days: Set<Long>, streak: Int, today: Long) {
     val thisWeek = Streak.weekOf(today)
     val firstWeek = days.minOrNull()?.let(Streak::weekOf) ?: thisWeek
     var week by rememberSaveable(today) { mutableLongStateOf(thisWeek) }
@@ -537,7 +546,7 @@ private fun StreakWeek(days: Set<Long>, streak: Int, today: Long) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             for (i in 0..6) {
                 val day = week + i
-                DayDot(DAY_LETTERS[i], done = day in days, isToday = day == today, future = day > today)
+                DayDot(DAY_LETTERS[i], dayLabel(day, today, done = day in days), done = day in days, isToday = day == today, future = day > today)
             }
         }
     }
@@ -581,11 +590,26 @@ private fun WeekArrow(icon: ImageVector, description: String, enabled: Boolean, 
 
 private const val DAY_LETTERS = "MTWTFSS"
 
+/** What a screen reader says for a day of the streak week: "Saturday, today, done". */
+internal fun dayLabel(day: Long, today: Long, done: Boolean): String {
+    val name = LocalDate.ofEpochDay(day).dayOfWeek.getDisplayName(DayNameStyle.FULL, Locale.ENGLISH)
+    return when {
+        day > today -> "$name, still to come"
+        day == today -> if (done) "$name, today, done" else "$name, today, not done yet"
+        else -> if (done) "$name, done" else "$name, not done"
+    }
+}
+
 @Composable
-private fun DayDot(letter: Char, done: Boolean, isToday: Boolean, future: Boolean) {
+private fun DayDot(letter: Char, label: String, done: Boolean, isToday: Boolean, future: Boolean) {
     val seal = MaterialTheme.colorScheme.primary
     val line = MaterialTheme.colorScheme.outlineVariant
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    Column(
+        // One stop a day: its tick and letter would otherwise be read apart, as "check mark" and "capital M".
+        Modifier.clearAndSetSemantics { contentDescription = label },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
         // Grows with the tick in it, as far as seven still fit across.
         val side = with(LocalDensity.current) { 26.sp.toDp() }.coerceIn(26.dp, 40.dp)
         val dot = Modifier.size(side)
@@ -689,9 +713,9 @@ private fun WordsSection(words: List<WordDay>, waiting: String?) {
 private const val GRAPH_DAYS = 30
 
 @Composable
-private fun RangeToggle(all: Boolean, onChange: (Boolean) -> Unit) {
+internal fun RangeToggle(all: Boolean, onChange: (Boolean) -> Unit) {
     val ink = MaterialTheme.colorScheme.onSurface
-    Row(Modifier.border(1.dp, MaterialTheme.colorScheme.onSurfaceVariant, WashiShape)) {
+    Row(Modifier.selectableGroup().border(1.dp, MaterialTheme.colorScheme.onSurfaceVariant, WashiShape)) {
         for ((label, value) in listOf("30 days" to false, "All" to true)) {
             val on = all == value
             Text(
@@ -700,7 +724,7 @@ private fun RangeToggle(all: Boolean, onChange: (Boolean) -> Unit) {
                 color = if (on) MaterialTheme.colorScheme.surface else ink,
                 modifier = Modifier
                     .background(if (on) ink else Color.Transparent, WashiShape)
-                    .clickable { onChange(value) }
+                    .selectable(selected = on, role = Role.RadioButton) { onChange(value) }
                     .padding(horizontal = 10.dp, vertical = 3.dp),
             )
         }
@@ -889,17 +913,18 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (item in d.recent.take(shown)) when (item) {
-                        is RecentItem.NewWord -> Chip(item.title, seal, seal.copy(alpha = 0.4f)) { vm.openWord(item.word.id) }
+                        is RecentItem.NewWord -> Chip(item.title, "Word", seal, seal.copy(alpha = 0.4f)) { vm.openWord(item.word.id) }
                         is RecentItem.NewGrammar -> Chip(
                             item.topic.title,
+                            "Grammar",
                             indigo,
                             indigo.copy(alpha = 0.45f),
                             indigo.copy(alpha = 0.08f).compositeOver(MaterialTheme.colorScheme.surfaceContainerLow),
                         ) { vm.openGrammar(item.pageId) }
                     }
                     // Muted, like "Show less": what it hides may be words or grammar.
-                    if (shown < d.recent.size) Chip("+${d.recent.size - shown}", muted, MaterialTheme.colorScheme.outlineVariant) { expanded = true }
-                    if (expanded) Chip("Show less", muted, MaterialTheme.colorScheme.outlineVariant) { expanded = false }
+                    if (shown < d.recent.size) Chip("+${d.recent.size - shown}", null, muted, MaterialTheme.colorScheme.outlineVariant) { expanded = true }
+                    if (expanded) Chip("Show less", null, muted, MaterialTheme.colorScheme.outlineVariant) { expanded = false }
                 }
             }
         }
@@ -922,23 +947,27 @@ private fun KeySwatch(color: Color, label: String) {
     Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
+/** [kind] is what a screen reader is told a recent item is, as its colour shows. */
 @Composable
-private fun Chip(
+internal fun Chip(
     text: String,
+    kind: String?,
     color: Color,
     border: Color,
     background: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    fontFamily: FontFamily = Gothic,
     onClick: () -> Unit,
 ) {
     Text(
         text,
         style = MaterialTheme.typography.bodyMedium,
-        fontFamily = Gothic,
+        fontFamily = fontFamily,
         color = color,
         modifier = Modifier
             .background(background, WashiShape)
             .border(1.dp, border, WashiShape)
             .clickable(onClick = onClick)
+            .then(if (kind != null) Modifier.semantics { stateDescription = kind } else Modifier)
             .padding(horizontal = 8.dp, vertical = 3.dp),
     )
 }
