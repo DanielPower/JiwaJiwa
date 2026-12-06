@@ -228,7 +228,7 @@
         ["待つ", "待って", "wait"],
         ["食べる", "食べて", "eat"],
         ["飲む", "飲んで", "drink"],
-        ["買う", "買って", "buy"],
+        ["出す", "出して", "hand over"],
         ["わかる", "わかって", "understand"],
         ["来る", "来て", "come"]
       ]
@@ -287,29 +287,25 @@
   },
   {
     "id": "kosoado", "title": "これ / それ / あれ / どれ", "title_en": "This, that, which", "points": ["kosoado"],
-    "summary": "Pointing words come in sets: こ is near me, そ near you, あ over there, and ど asks which. これ, this one; あれ, that one over there.",
+    "summary": "Pointing words come in sets: こ is near me, そ near you, あ over there, and ど asks which. これ, this one; あれ, that one over there; どれ, which one?",
     "parts": [
       ["これ、うまい！", "This is great!"],
-      "Each set has a word for a thing and one for a place: a thing over there is あれ, and the place is あそこ.",
+      "Each set has a word for a thing and one for a place: a thing over there is あれ, and the place is あそこ. あっち, that way, is from the あ set too.",
       ["ビールは、あそこ。", "The beer's over there."]
     ],
     "forms": {
       "head": ["こ", "そ", "あ", "ど"],
       "rows": [
         ["これ", "それ", "あれ", "どれ", "thing"],
-        ["ここ", "そこ", "あそこ", "どこ", "place"],
-        ["この", "その", "あの", "どの", "+noun"],
-        ["こっち", "そっち", "あっち", "どっち", "way"],
-        ["こんな", "そんな", "あんな", "どんな", "kind"]
+        ["ここ", "そこ", "あそこ", "どこ", "place"]
       ]
     },
     "more": [
-      "Before a noun, the れ becomes の: that's the table's third row.",
-      "The fourth row points at a way or a side: あっち, over there.",
-      "The last row means \"this kind of\" and \"that kind of\": こんな is this kind of."
+      "Before a noun, れ becomes の: この, その, あの, どの. A way or a side ends in ～っち: こっち, そっち, あっち, どっち.",
+      "こんな, そんな, あんな and どんな mean \"this kind of\", \"that kind of\" and \"what kind of\"."
     ],
     "unmet": ["それ", "そこ", "この", "その", "あの", "どの", "こっち", "そっち", "どっち", "こんな", "そんな", "あんな", "どんな"],
-    "unmet_why": "The table itself: each column is one of the sets, こ, そ, あ and ど, shown whole before the stories bring all of them in; lessons make no cards."
+    "unmet_why": "The table and More show each set whole, そ too, before the stories bring all of it in; lessons make no cards."
   },
   {
     "id": "kara-because", "title": "から", "title_en": "Because, so", "points": ["kara-because"],

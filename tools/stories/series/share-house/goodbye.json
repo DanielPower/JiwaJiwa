@@ -15,7 +15,8 @@
     [["成田だ。", "Narita."], ["大きい空港だ。", "A big airport."], ["人、人、人。", "People, people, people."]],
     [["写真を見た。", "I looked at the photo."], ["ユキ、ケンタ、ミホさん。", "Yuki, Kenta, Miho."]],
     [["来年、来る。", "I'll be back next year."]],
-    [["夜。", "That night."], ["ユキの部屋。", "Yuki's room."]],
+    [["夜、下北沢。", "That night, back in Shimokitazawa."], ["ユキの部屋。", "Yuki's room."]],
+    {"note": "Alex is on his way home now: from here, the story stays with Yuki."},
     [["ボン、ボン。", "Boom, boom."]],
     [["ユキ|「新しい曲…歌いたいな。」", "\"The new song… I'd like to sing it.\""]],
     [["ユキ|「来年も、頑張る！」", "\"Next year, I'll keep at it!\""]]

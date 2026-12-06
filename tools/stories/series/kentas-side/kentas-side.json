@@ -2,7 +2,8 @@
   "title": "Kenta's side",
   "plot": "Kenta's view of his life and his first game night with Alex.",
   "paragraphs": [
-    [["ゲームは好き。", "I like games."]],
+    [["俺は、ケンタ。", "I'm Kenta."], ["ゲームは好き。", "I like games."]],
+    {"note": "This time Kenta tells the story: the lines without a name are his, not Alex's. 俺, I, is how many young men say it with friends."},
     [["朝は眠い。", "Mornings, I'm sleepy."], ["今日も眠い。", "Today too."]],
     [["ユキのコーヒーは好き。", "I like Yuki's coffee."]],
     [["部屋はゴミが多い。", "My room's full of trash."], ["でも、ゲームも多い。", "But it's full of games too."]],
@@ -12,8 +13,9 @@
     [["アレックスが負けた。", "Alex lost."], ["アレックス|「待って！もう一回！」", "\"Wait! Again!\""]],
     [["ケンタ|「…もう一回？」", "\"…Again?\""], ["アレックス|「もう一回！」", "\"Again!\""]],
     [["アレックスは、負けて、もう一回。", "He lost, and went again."], ["負けて、もう一回。", "Lost, and went again."]],
+    {"note": "負けて is 負ける's て form: る becomes て, as in 食べて. It means \"lost, and then…\"."},
     [["アレックスと、朝までゲームだった。", "We played until morning."]],
-    [["「おはよう…」", "\"Morning…\""]],
-    [["「眠い…」", "\"So sleepy…\""]]
+    [["アレックス|「おはよう…」", "\"Morning…\""]],
+    [["ケンタ|「眠い…」", "\"So sleepy…\""]]
   ]
 }

@@ -3,6 +3,7 @@
   "plot": "Kenta gamed until morning; he and Alex plan a game night.",
   "paragraphs": [
     [["アレックス|「眠い？」", "\"Sleepy?\""], ["ケンタ|「うん。朝までゲームだった。」", "\"Yeah. I was gaming until morning.\""], ["アレックス|「朝まで！？」", "\"Until morning?!\""]],
+    {"note": "だった is だ in the past: 朝までゲームだった, I was gaming until morning."},
     [["ケンタ|「アレックス、ゲーム好き？」", "\"Alex, do you like games?\""], ["アレックス|「好き！やりたい！」", "\"I do! I want to play!\""]],
     [["アレックス|「ユキは？」", "\"What about Yuki?\""], ["ケンタ|「ユキは朝が好き。」", "\"Yuki likes mornings.\""], ["ケンタ|「ゲームは、やらない。」", "\"She doesn't play games.\""]],
     [["ケンタ|「今夜、ゲームだ！」", "\"Games tonight, then!\""], ["アレックス|「今夜から朝まで？」", "\"From tonight until morning?\""], ["ケンタ|「うん！」", "\"Yep!\""]]
