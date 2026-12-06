@@ -30,13 +30,15 @@ internal object WordSpeech {
      */
     fun label(words: List<ReadingWord>, i: Int): AnnotatedString? {
         val word = words.getOrNull(i) ?: return null
-        val stops = words.indices.filter { isStop(words[it]) }
-        val owner = { k: Int -> stops.lastOrNull { it <= k } ?: stops.firstOrNull() ?: 0 }
-        if (owner(i) != i) return null
+        val first = words.indexOfFirst(::isStop)
+        // A stop takes the punctuation after it, and the line's first stop the punctuation before it too.
+        // A line with no stop is read whole by its first word.
+        val owns = if (first == -1) i == 0 else isStop(word)
+        if (!owns) return null
+        val start = if (first == -1 || i == first) 0 else i
+        val end = (i + 1 until words.size).firstOrNull { isStop(words[it]) } ?: words.size
         val text = buildString {
-            words.indices.filter { owner(it) == i }.forEach { k ->
-                append(if (isStop(words[k])) said(words[k]) else words[k].surface.trim())
-            }
+            for (k in start until end) append(if (isStop(words[k])) said(words[k]) else words[k].surface.trim())
         }
         return AnnotatedString(text.ifEmpty { word.surface }, SpanStyle(localeList = JAPANESE))
     }

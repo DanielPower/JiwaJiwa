@@ -103,6 +103,11 @@ class WordSpeechTest {
             .map { it.config[SemanticsProperties.Text].joinToString("") { t -> t.text } }
         // Not "にほん", "日本", "は", "多", "い", "。" a stop each.
         assertEquals(listOf("「にほん", "わ", "おおい。"), texts)
+        // Punctuation offers nothing to double tap or hold: every node with an action is one of the words.
+        val acting = compose.onAllNodes(SemanticsMatcher("has an action") { SemanticsActions.OnClick in it.config || SemanticsActions.OnLongClick in it.config })
+            .fetchSemanticsNodes()
+        assertEquals(3, acting.size)
+        assertTrue(acting.all { SemanticsProperties.Text in it.config })
 
         val nihonNode = compose.onNode(hasText("「にほん")).fetchSemanticsNode()
         assertEquals("New word", nihonNode.config[SemanticsProperties.StateDescription])

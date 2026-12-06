@@ -226,7 +226,7 @@ fun VerticalStory(
                                 val hold = { onHold(piece.p, piece.i) }
                                 Modifier
                                     .wordSpeech(
-                                        WordSpeech.label(reading.paragraphs[piece.p], piece.i).takeIf { k in heardAt },
+                                        if (k in heardAt) WordSpeech.label(reading.paragraphs[piece.p], piece.i) else null,
                                         WordSpeech.state(unknown, reading.newGrammar(piece.p, piece.i) != null),
                                         word.tappable(), tap, hold,
                                     )
