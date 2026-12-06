@@ -36,8 +36,8 @@
         "\"People in the neighborhood were talking.\""
       ],
       [
-        "ミホ|「会社が、この家を買うらしいって。マンションになるって。」",
-        "\"Apparently a company's buying the house. That it's going to be apartments.\""
+        "ミホ|「会社が、隣の家を買うらしいって。マンションになるって。」",
+        "\"Apparently a company's buying the house next door. That it's going to be apartments.\""
       ]
     ],
     [
@@ -88,12 +88,12 @@
         "The first photo was a young man and woman in front of an old house."
       ],
       [
-        "木村さん|「僕の両親だよ。この家ができた年。」",
-        "\"My parents. The year the house was built.\""
+        "木村さん|「僕の両親だよ。隣の家ができた年。」",
+        "\"My parents. The year the house next door was built.\""
       ],
       [
-        "ソラ|「この家ですか！窓も、ドアも、同じですね。」",
-        "\"This house? The windows and the door are the same!\""
+        "ソラ|「あの家ですか！窓も、ドアも、同じですね。」",
+        "\"That house? The windows and the door are the same!\""
       ]
     ],
     [
@@ -120,12 +120,8 @@
         "After that, a pretty woman in a kimono."
       ],
       [
-        "木村さん|「奥さんだよ。この家の庭で、初めて会ったんだ。」",
-        "\"My wife. We first met in the garden of this house.\""
-      ],
-      [
-        "木村さん|「同じ高校の、新しい先生だった。」",
-        "\"She was a new teacher at my high school.\""
+        "木村さん|「奥さんだよ。同じ高校の、新しい先生だった。」",
+        "\"My wife. She was a new teacher at my high school.\""
       ]
     ],
     [
@@ -172,12 +168,12 @@
     ],
     [
       [
-        "ソラ|「先生、この家の写真、撮ってもいいですか。」",
+        "ソラ|「先生、家の写真、撮ってもいいですか。」",
         "\"Sensei, can I take pictures of the house?\""
       ],
       [
-        "ソラ|「全部の部屋と、庭と、木を。」",
-        "\"Every room, and the garden, and the tree.\""
+        "ソラ|「全部の部屋と、先生の庭と、木を。」",
+        "\"Every room, and your garden, and the tree.\""
       ],
       [
         "木村さん|「いいよ。たくさん撮って。」",
