@@ -1,4 +1,0 @@
-# Words JMdict lacks that the stories say, as entries of our own (see AGENTS.md).
-# Ids start at 90000000 and are never reused. gloss: our own words, separated by ;
-id,kana,pos,gloss
-90000001,オープンマイク,n,open mic (night)
