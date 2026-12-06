@@ -15,6 +15,7 @@ object PartOfSpeech {
         "vs" to "noun that can act as a verb",
         "vs-i" to "する verb",
         "vs-s" to "する verb",
+        "vz" to "する verb",
         "vk" to "irregular verb",
         "vi" to "intransitive verb",
         "vt" to "transitive verb",
@@ -26,7 +27,7 @@ object PartOfSpeech {
 
     // Ichidan and Godan verbs, named as the lessons name them (る verb, う verb).
     private fun verbClass(code: String): String? = when {
-        code == "v1" || code == "v1-s" || code == "vz" -> "る verb"
+        code == "v1" || code == "v1-s" -> "る verb"
         code.startsWith("v5") -> "う verb"
         else -> null
     }
