@@ -134,7 +134,8 @@ object Suggest {
      * nothing new anywhere, it's the next chapter as before. A story never
      * skips a chapter its grammar locks ([waits]): it stops there, at the open
      * chapter that brings in what it waits on ([via]), or goes to another story
-     * when none does (#534).
+     * when none does (#534). Stories are tried in [order], indexes into [stories]: the library's as
+     * [Library.rank] puts them, so with nothing open on the main line it's the library's best for you (#707).
      */
     fun <C> current(
         stories: List<List<C>>,
@@ -147,6 +148,7 @@ object Suggest {
         branch: (Int) -> Boolean = { false },
         waits: (C) -> Boolean = { false },
         via: (C) -> C? = { null },
+        order: List<Int> = stories.indices.toList(),
     ): C? {
         fun unread(s: Int) = stories[s].withIndex().filter { (c, ch) -> !start.before(s, c) && !read(ch) }.map { it.value }
         fun next(s: Int) = firstOpen(unread(s), open, waits, via)
@@ -154,7 +156,7 @@ object Suggest {
         fun fresh(s: Int) = unread(s).let { left -> left.any(new) || left.size <= CLOSING && stories[s].any(read) }
         fun pick(all: Boolean): C? =
             last?.takeIf { all || fresh(it) }?.let(::next)
-                ?: mainLineFirst(stories.indices.filter { all || fresh(it) }, branch).firstNotNullOfOrNull(::next)
+                ?: mainLineFirst(order.filter { all || fresh(it) }, branch).firstNotNullOfOrNull(::next)
         return resumed ?: pick(all = false) ?: pick(all = true)
     }
 
@@ -283,6 +285,23 @@ data class LibraryStory(
     val lastRead: Long = 0,
 )
 
+/** A chapter with nothing new to learn, as [Library.nothingNew] ranks it. */
+data class NothingNewOption(
+    val id: String,
+    /** In the story you're reading: the one you left part way, else the one you read last. */
+    val reading: Boolean,
+    /** In a story with a chapter read. */
+    val started: Boolean,
+    /** In a library story, not on the main line. */
+    val library: Boolean,
+    /** Its story's genres: a library story's, none on the path. */
+    val genres: List<String>,
+    /** Its running words, for the shortest first. */
+    val running: Int,
+    /** Its story's place in the listing. */
+    val order: Int,
+)
+
 object Library {
     /** Library cards shown before the foundation's end, before the rest fold away. */
     const val FIRST = 3
@@ -325,6 +344,24 @@ object Library {
      */
     fun offers(ranked: List<LibraryStory>, pastFoundation: Boolean): List<LibraryStory> =
         ranked.filter { !it.started && !it.finished && !it.setInFoundation && (pastFoundation || it.earlyTier) }
+
+    /**
+     * The chapters with nothing new to learn, best first, as Home picks one and Read lists them (#707): the
+     * story you're reading, then others you've started, then the main line's in path order, so a later story
+     * never gives away what comes before it (#516), then the library's: a genre you [liked], then the shortest,
+     * then story order. Each is an open story's next unread chapter, never one part way into a story not started.
+     */
+    fun nothingNew(options: List<NothingNewOption>, liked: Set<String>): List<NothingNewOption> =
+        options.sortedWith(
+            compareBy<NothingNewOption>(
+                { if (it.reading) 0 else 1 },
+                { if (it.started) 0 else 1 },
+                { if (it.library) 1 else 0 },
+                { if (it.library && it.genres.any(liked::contains)) 0 else 1 },
+                { if (it.library) it.running else 0 },
+                { it.order },
+            ),
+        )
 
     /** The genres liked, as saved: comma-separated ids. */
     fun parseLiked(value: String?): Set<String> = value?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet().orEmpty()

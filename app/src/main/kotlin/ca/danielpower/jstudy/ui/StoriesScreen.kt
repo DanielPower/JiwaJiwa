@@ -169,9 +169,16 @@ import ca.danielpower.jstudy.data.ReaderStyle
 import ca.danielpower.jstudy.data.SeriesEntry
 import ca.danielpower.jstudy.data.SpeechSettings
 import ca.danielpower.jstudy.data.StoryReading
+import ca.danielpower.jstudy.data.finished
+import ca.danielpower.jstudy.data.holds
 import ca.danielpower.jstudy.data.TaughtEarlier
 import ca.danielpower.jstudy.data.Word
 import ca.danielpower.jstudy.data.levelLabel
+import ca.danielpower.jstudy.data.library
+import ca.danielpower.jstudy.data.libraryOrder
+import ca.danielpower.jstudy.data.libraryStory
+import ca.danielpower.jstudy.data.pastFoundation
+import ca.danielpower.jstudy.data.started
 import ca.danielpower.jstudy.data.taughtEarlier
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -250,43 +257,6 @@ internal data class LibraryView(
         const val FOR_YOU = "for-you"
         const val ALL = "all"
     }
-}
-
-/** Part way through: not finished, with a chapter read or one left part way at [place]. */
-private fun started(entry: SeriesEntry, place: ReaderPlace?) =
-    entry.readCount < entry.chapters.size && (entry.readCount > 0 || holds(entry, place))
-
-private fun holds(entry: SeriesEntry, place: ReaderPlace?) = place != null && entry.chapters.any { it.story.id == place.storyId }
-
-private val SeriesEntry.library get() = series.kind == StoryKind.LIBRARY
-
-private val SeriesEntry.finished get() = readCount == chapters.size
-
-/** Whether the foundation is behind you: each of its chapters read, or already at your level. */
-internal fun pastFoundation(path: List<SeriesEntry>): Boolean =
-    path.filter { it.series.kind == StoryKind.FOUNDATION }.let { f -> f.isNotEmpty() && f.all { e -> e.chapters.all { it.read || it.atLevel } } }
-
-/** [stories], library stories all, as [Library.rank] orders them for what you've [liked]. */
-internal fun libraryOrder(stories: List<SeriesEntry>, liked: Set<String>, past: Boolean, place: ReaderPlace?): List<SeriesEntry> {
-    val byId = stories.associateBy { it.series.id }
-    val ranked = Library.rank(stories.mapIndexed { i, e -> libraryStory(e, i, place) }, liked, past)
-    return ranked.map { byId.getValue(it.id) }
-}
-
-private fun libraryStory(e: SeriesEntry, order: Int, place: ReaderPlace?): LibraryStory {
-    val next = e.next
-    return LibraryStory(
-        id = e.series.id,
-        genres = e.series.genres,
-        earlyTier = e.series.earlyTier,
-        setInFoundation = e.series.setInFoundation,
-        started = started(e, place),
-        finished = e.finished,
-        nothingNew = next?.nothingNew == true,
-        newWords = next?.gap?.words?.size ?: Int.MAX_VALUE,
-        order = order,
-        lastRead = if (holds(e, place) && !e.finished) Long.MAX_VALUE else e.chapters.maxOfOrNull { it.story.readAt ?: 0L } ?: 0L,
-    )
 }
 
 /**
@@ -743,7 +713,9 @@ private fun AtLevelRow(entry: SeriesEntry, romaji: Map<String, String>, onClick:
  * With [invite], it adds that they're a quick read, since skipping them skips
  * meeting the cast.
  */
-internal fun startReason(start: PathStart, before: String? = null, invite: Boolean = false): String? {
+internal fun startReason(start: PathStart, before: String? = null, invite: Boolean = false, pathAtLevel: Boolean = false): String? {
+    // Starting in the library (Home's card only): there's no story whose start you'd be skipping, so no invitation (#707).
+    if (pathAtLevel) return "You already know every word on the path."
     val why = when {
         start.chapter == 1 -> "Chapter 1 uses only words you know."
         start.chapter > 1 -> "Chapters 1–${start.chapter} use only words you know."

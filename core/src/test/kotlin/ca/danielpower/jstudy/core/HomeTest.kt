@@ -102,7 +102,7 @@ class HomeTest {
     private val grammar = setOf("desu", "ta")
 
     private fun start(known: (Long) -> Boolean, met: Set<String> = grammar, newKana: (Int, Int) -> Boolean = { _, _ -> false }) =
-        StoryPath.start(needs, known, met, newKana)
+        StoryPath.start(needs, known, met, newKana = newKana)
 
     /** The chapter Home suggests, as "story/chapter" counted from 0, with every chapter open and [read] read. */
     private fun current(
@@ -114,6 +114,7 @@ class HomeTest {
         open: (String) -> Boolean = { true },
         branch: (Int) -> Boolean = { false },
         resumed: String? = null,
+        order: List<Int> = sizes.indices.toList(),
     ) =
         Suggest.current(
             sizes.indices.map { s -> (0 until sizes[s]).map { "$s/$it" } },
@@ -124,6 +125,7 @@ class HomeTest {
             resumed = resumed,
             new = new,
             branch = branch,
+            order = order,
         )
 
     @Test
@@ -166,6 +168,69 @@ class HomeTest {
     @Test
     fun `with nothing new anywhere, there's no later place to start, so nothing folds`() {
         assertEquals(PathStart(0, 0), start({ true }))
+    }
+
+    // Story 1 is a library story listed between the foundation's stories 0 and 2.
+    private fun libraryStart(known: (Long) -> Boolean, met: Set<String> = grammar) =
+        StoryPath.start(needs, known, met, library = { it == 1 }) { _, _ -> false }
+
+    @Test
+    fun `only the foundation and core set the start, so a library story listed before it never folds for that`() {
+        // Every word but 22 (library story 1's second chapter) and 25: the start skips the library story to story 2.
+        val start = libraryStart({ it != 22L && it != 25L })
+        assertEquals(PathStart(2, 2, setOf(1)), start)
+        assertTrue(start.before(0, 2))
+        assertTrue(start.before(2, 1))
+        assertFalse(start.before(2, 2))
+        assertFalse(start.before(1, 0))
+    }
+
+    @Test
+    fun `a library story never folds, so it opens at its first chapter even when you knew its opening`() {
+        // An N3 learner who knew library story 1's first chapter but not its second: it still starts at chapter 1.
+        val start = libraryStart({ it < 20 || it == 21L })
+        assertEquals(PathStart(0, 2, setOf(1)), start)
+        assertFalse(start.before(1, 0))
+        assertFalse(start.before(1, 1))
+    }
+
+    @Test
+    fun `a library story with nothing new folds nothing, so it stays a read with nothing new`() {
+        val start = libraryStart({ it != 25L })
+        assertEquals(PathStart(2, 2, setOf(1)), start)
+        assertFalse(start.before(1, 0))
+        assertFalse(start.before(1, 1))
+    }
+
+    @Test
+    fun `with nothing new on the foundation but something in the library, the foundation folds whole`() {
+        val start = libraryStart({ it != 22L })
+        assertEquals(PathStart(3, 0, setOf(1)), start)
+        assertTrue(start.before(2, 2))
+        assertTrue(start.before(0, 0))
+        assertFalse(start.before(1, 0))
+    }
+
+    @Test
+    fun `with nothing new anywhere, nothing folds, the library included`() {
+        val start = libraryStart({ true })
+        assertEquals(PathStart(0, 0, setOf(1)), start)
+        assertFalse(start.before(0, 0))
+        assertFalse(start.before(1, 0))
+    }
+
+    @Test
+    fun `Home goes past the foundation to the library in the order it's given, not as listed`() {
+        // Stories 1 and 2 are library stories; story 2 ranks first for this learner.
+        val read = setOf("0/0", "0/1", "0/2")
+        assertEquals("1/0", current(PathStart(0, 0), read = read, last = 0, branch = { it > 0 }))
+        assertEquals("2/0", current(PathStart(0, 0), read = read, last = 0, branch = { it > 0 }, order = listOf(0, 2, 1)))
+    }
+
+    @Test
+    fun `the story you read last carries on whatever order the library ranks in`() {
+        val read = setOf("0/0", "0/1", "0/2", "1/0")
+        assertEquals("1/1", current(PathStart(0, 0), read = read, last = 1, branch = { it > 0 }, order = listOf(0, 2, 1)))
     }
 
     @Test

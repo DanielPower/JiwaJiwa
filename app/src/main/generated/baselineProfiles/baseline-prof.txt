@@ -16229,7 +16229,7 @@ SPLca/danielpower/jstudy/core/PathSeries;->getSetInFoundation()Z
 SPLca/danielpower/jstudy/core/PathSeries;->getSingle()Z
 SPLca/danielpower/jstudy/core/PathSeries;->getTitle()Ljava/lang/String;
 Lca/danielpower/jstudy/core/PathStart;
-SPLca/danielpower/jstudy/core/PathStart;-><init>(II)V
+SPLca/danielpower/jstudy/core/PathStart;-><init>(IILjava/util/Set;)V
 SPLca/danielpower/jstudy/core/PathStart;->before(II)Z
 PLca/danielpower/jstudy/core/PathStart;->getChapter()I
 PLca/danielpower/jstudy/core/PathStart;->getStory()I
@@ -16530,7 +16530,7 @@ SPLca/danielpower/jstudy/core/StoryPath;->parseNeeds(Ljava/lang/String;Lca/danie
 PLca/danielpower/jstudy/core/StoryPath;->parseText(Ljava/lang/String;Lca/danielpower/jstudy/core/StoryCatalog;)Ljava/util/Map;
 PLca/danielpower/jstudy/core/StoryPath;->readsInOrder$lambda$81(Lkotlin/jvm/functions/Function1;Ljava/util/HashSet;J)Z
 SPLca/danielpower/jstudy/core/StoryPath;->readsInOrder(Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/util/Set;Lca/danielpower/jstudy/core/StoryCatalog;Z)Z
-SPLca/danielpower/jstudy/core/StoryPath;->start(Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/util/Set;Lkotlin/jvm/functions/Function2;)Lca/danielpower/jstudy/core/PathStart;
+SPLca/danielpower/jstudy/core/StoryPath;->start(Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/util/Set;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;)Lca/danielpower/jstudy/core/PathStart;
 PLca/danielpower/jstudy/core/StoryPath;->started(Lca/danielpower/jstudy/core/CardState;Z)Z
 HSPLca/danielpower/jstudy/core/StoryPath;->text(Lca/danielpower/jstudy/core/PathStory;Lkotlinx/serialization/json/JsonObject;)Lca/danielpower/jstudy/core/PathStory;
 SPLca/danielpower/jstudy/core/StoryPath;->text(Lkotlinx/serialization/json/JsonObject;Ljava/lang/String;)Ljava/lang/String;
@@ -16612,7 +16612,7 @@ SPLca/danielpower/jstudy/core/Suggest;->current$fresh(Ljava/util/List;Lca/daniel
 SPLca/danielpower/jstudy/core/Suggest;->current$next(Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/util/List;Lca/danielpower/jstudy/core/PathStart;Lkotlin/jvm/functions/Function1;I)Ljava/lang/Object;
 SPLca/danielpower/jstudy/core/Suggest;->current$pick(Ljava/lang/Integer;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lca/danielpower/jstudy/core/PathStart;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Z)Ljava/lang/Object;
 SPLca/danielpower/jstudy/core/Suggest;->current$unread(Ljava/util/List;Lca/danielpower/jstudy/core/PathStart;Lkotlin/jvm/functions/Function1;I)Ljava/util/List;
-SPLca/danielpower/jstudy/core/Suggest;->current(Ljava/util/List;Lca/danielpower/jstudy/core/PathStart;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/lang/Integer;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+SPLca/danielpower/jstudy/core/Suggest;->current(Ljava/util/List;Lca/danielpower/jstudy/core/PathStart;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/lang/Integer;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/util/List;)Ljava/lang/Object;
 SPLca/danielpower/jstudy/core/Suggest;->daysAway(Ljava/util/Set;J)I
 SPLca/danielpower/jstudy/core/Suggest;->firstOpen(Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
 SPLca/danielpower/jstudy/core/Suggest;->kind(Lca/danielpower/jstudy/core/Candidate;Z)Lca/danielpower/jstudy/core/ReadKind;
@@ -18928,8 +18928,8 @@ PLca/danielpower/jstudy/ui/StoriesScreenKt;->chapterItem(IIZ)I
 HPLca/danielpower/jstudy/ui/StoriesScreenKt;->drawsRuby(Lca/danielpower/jstudy/core/RubyPiece;Z)Z
 PLca/danielpower/jstudy/ui/StoriesScreenKt;->gateHeld(Ljava/util/List;)Ljava/lang/String;
 PLca/danielpower/jstudy/ui/StoriesScreenKt;->getFamily(Lca/danielpower/jstudy/data/ReaderFont;)Landroidx/compose/ui/text/font/FontFamily;
-PLca/danielpower/jstudy/ui/StoriesScreenKt;->getFinished(Lca/danielpower/jstudy/data/SeriesEntry;)Z
-HPLca/danielpower/jstudy/ui/StoriesScreenKt;->getLibrary(Lca/danielpower/jstudy/data/SeriesEntry;)Z
+PLca/danielpower/jstudy/data/LibraryOrderKt;->getFinished(Lca/danielpower/jstudy/data/SeriesEntry;)Z
+HPLca/danielpower/jstudy/data/LibraryOrderKt;->getLibrary(Lca/danielpower/jstudy/data/SeriesEntry;)Z
 PLca/danielpower/jstudy/ui/StoriesScreenKt;->getPAGE_PADDING()F
 PLca/danielpower/jstudy/ui/StoriesScreenKt;->getRUBY_LINE()J
 PLca/danielpower/jstudy/ui/StoriesScreenKt;->getTEXT_LINE()J
@@ -18939,7 +18939,7 @@ PLca/danielpower/jstudy/ui/StoriesScreenKt;->knownWordsLine(I)Ljava/lang/String;
 SPLca/danielpower/jstudy/ui/StoriesScreenKt;->library$fold(Ljava/util/List;Lca/danielpower/jstudy/ui/LibraryView;Lca/danielpower/jstudy/ui/Screen$Stories;Lca/danielpower/jstudy/ui/LibraryFold;Ljava/util/List;)V
 SPLca/danielpower/jstudy/ui/StoriesScreenKt;->library$inChip(Ljava/lang/String;Lca/danielpower/jstudy/data/SeriesEntry;)Z
 HPLca/danielpower/jstudy/ui/StoriesScreenKt;->library(Ljava/util/List;Lca/danielpower/jstudy/ui/Screen$Stories;Lca/danielpower/jstudy/ui/LibraryView;Ljava/util/List;Ljava/util/List;Z)V
-SPLca/danielpower/jstudy/ui/StoriesScreenKt;->libraryOrder(Ljava/util/List;Ljava/util/Set;ZLca/danielpower/jstudy/data/ReaderPlace;)Ljava/util/List;
+SPLca/danielpower/jstudy/data/LibraryOrderKt;->libraryOrder(Ljava/util/List;Ljava/util/Set;ZLca/danielpower/jstudy/data/ReaderPlace;)Ljava/util/List;
 HPLca/danielpower/jstudy/ui/StoriesScreenKt;->lockReason(Lca/danielpower/jstudy/data/ChapterEntry;Ljava/util/List;)Ljava/lang/String;
 SPLca/danielpower/jstudy/ui/StoriesScreenKt;->newLabel(Lca/danielpower/jstudy/data/ChapterEntry;)Ljava/lang/String;
 PLca/danielpower/jstudy/ui/StoriesScreenKt;->nowIn$lambda$169(Ljava/util/Set;Ljava/util/List;I)Z
@@ -18949,7 +18949,7 @@ PLca/danielpower/jstudy/ui/StoriesScreenKt;->openOnPath(Lca/danielpower/jstudy/d
 PLca/danielpower/jstudy/ui/StoriesScreenKt;->pageLabel(II)Ljava/lang/String;
 HPLca/danielpower/jstudy/ui/StoriesScreenKt;->pageLabelHeight(Landroidx/compose/runtime/Composer;I)F
 PLca/danielpower/jstudy/ui/StoriesScreenKt;->paneShown(ZZZ)Z
-HPLca/danielpower/jstudy/ui/StoriesScreenKt;->pastFoundation(Ljava/util/List;)Z
+HPLca/danielpower/jstudy/data/LibraryOrderKt;->pastFoundation(Ljava/util/List;)Z
 HPLca/danielpower/jstudy/ui/StoriesScreenKt;->pieces(Lca/danielpower/jstudy/data/StoryReading;Lca/danielpower/jstudy/core/ReadingWord;Lca/danielpower/jstudy/core/ReadingWord;)Ljava/util/List;
 HSPLca/danielpower/jstudy/ui/StoriesScreenKt;->progressStories(Ljava/util/List;)Ljava/util/List;
 HPLca/danielpower/jstudy/ui/StoriesScreenKt;->rateLabel(F)Ljava/lang/String;
@@ -18960,7 +18960,7 @@ PLca/danielpower/jstudy/ui/StoriesScreenKt;->scrollWithFade$lambda$554(Landroidx
 PLca/danielpower/jstudy/ui/StoriesScreenKt;->scrollWithFade(Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/ScrollState;)Landroidx/compose/ui/Modifier;
 HPLca/danielpower/jstudy/ui/StoriesScreenKt;->showsRuby(Lca/danielpower/jstudy/data/StoryReading;Lca/danielpower/jstudy/core/ReadingWord;)Z
 HPLca/danielpower/jstudy/ui/StoriesScreenKt;->speakerColor(Landroidx/compose/runtime/Composer;I)J
-PLca/danielpower/jstudy/ui/StoriesScreenKt;->startReason(Lca/danielpower/jstudy/core/PathStart;Ljava/lang/String;Z)Ljava/lang/String;
+PLca/danielpower/jstudy/ui/StoriesScreenKt;->startReason(Lca/danielpower/jstudy/core/PathStart;Ljava/lang/String;ZZ)Ljava/lang/String;
 HPLca/danielpower/jstudy/ui/StoriesScreenKt;->storyWordGestures(Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Landroidx/compose/ui/Modifier;
 HPLca/danielpower/jstudy/ui/StoriesScreenKt;->tappable(Lca/danielpower/jstudy/core/ReadingWord;)Z
 PLca/danielpower/jstudy/ui/StoriesScreenKt;->titleEms(Ljava/lang/String;)F
