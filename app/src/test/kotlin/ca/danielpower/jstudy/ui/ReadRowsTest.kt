@@ -15,7 +15,9 @@ import ca.danielpower.jstudy.data.StoryRow
 import ca.danielpower.jstudy.data.SeriesEntry
 import ca.danielpower.jstudy.data.followNotes
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ReadRowsTest {
@@ -26,10 +28,11 @@ class ReadRowsTest {
         open: Boolean = true,
         atLevel: Boolean = false,
         library: Boolean = false,
+        setInFoundation: Boolean = library,
         prologue: Boolean = false,
     ): SeriesEntry {
         val stories = (1..chapters).map { PathStory("$id/$it", "$id $it", "", emptyList()) }
-        val path = PathSeries(id, id, "", emptyList(), stories.mapIndexed { n, s -> Chapter(s, n + 1, null, emptyList()) }, prologue = prologue, kind = if (library) StoryKind.LIBRARY else if (prologue) StoryKind.PROLOGUE else StoryKind.FOUNDATION)
+        val path = PathSeries(id, id, "", emptyList(), stories.mapIndexed { n, s -> Chapter(s, n + 1, null, emptyList()) }, prologue = prologue, kind = if (library) StoryKind.LIBRARY else if (prologue) StoryKind.PROLOGUE else StoryKind.FOUNDATION, setInFoundation = setInFoundation)
         return SeriesEntry(path, path.chapters.mapIndexed { n, c ->
             ChapterEntry(
                 path, c, StoryRow(n.toLong(), c.story.id, readAt = if (n < read) 1L else null),
@@ -74,7 +77,7 @@ class ReadRowsTest {
             listOf(
                 "title", "progress",
                 "label:Next on your path", "lead:ramen", "main:share",
-                "label:Branching off your path", "branching:stalls",
+                "label:Side stories", "side:stalls",
                 "at-level",
                 "label:Optional", "optional-note", "optional:warm-ups",
                 "coming-up",
@@ -100,11 +103,11 @@ class ReadRowsTest {
     }
 
     @Test
-    fun `stories branching off the path have their own group, library stories among them`() {
+    fun `a story branching off the path has its own group, ahead of the side stories`() {
         val state = Screen.Stories(path, aside = warmUps, next = ramen.chapters[1], branches = mapOf("stalls" to "After Ramen night 1", "share" to "After Ramen night 2"))
         assertEquals(
-            listOf("label:Next on your path", "lead:ramen", "label:Branching off your path", "branching:share", "branching:stalls", "at-level"),
-            keys(state).drop(2).take(6),
+            listOf("label:Next on your path", "lead:ramen", "label:Branching off your path", "branching:share", "label:Side stories", "side:stalls", "at-level"),
+            keys(state).drop(2).take(7),
         )
     }
 
@@ -119,7 +122,8 @@ class ReadRowsTest {
         assertEquals(
             listOf(
                 "label:Next on your path", "lead:ramen", "main:share", "main:job",
-                "label:Branching off your path", "branching:sora", "branching:stalls",
+                "label:Branching off your path", "branching:sora",
+                "label:Side stories", "side:stalls",
                 "label:main", "main:done",
             ),
             keys(state).drop(2),
@@ -294,6 +298,18 @@ class ReadRowsTest {
     fun `a branch with nothing new says which chapter to start on, in one label`() {
         val sora = branch(series("sora", chapters = 8), locked = 3)
         assertEquals("Ch. 4 · Easy read", easyRead(sora, sora.chapters[3]))
+    }
+
+    @Test
+    fun `a side story is a library story set in the foundation with no new words left for you (#705)`() {
+        assertTrue(sideStory(stalls))
+        // New words for this learner: a branch like any other.
+        assertFalse(sideStory(withWords(stalls, 1)))
+        // Not set in the foundation, or not a library story: never.
+        assertFalse(sideStory(series("fox", chapters = 1, library = true, setInFoundation = false)))
+        assertFalse(sideStory(share))
+        val state = Screen.Stories(listOf(ramen, withWords(stalls, 1)), next = ramen.chapters[1], branches = mapOf("stalls" to "After 1"))
+        assertEquals(listOf("label:Branching off your path", "branching:stalls"), keys(state).drop(4))
     }
 
     @Test

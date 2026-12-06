@@ -242,17 +242,27 @@ internal fun branchOrder(stories: List<SeriesEntry>, points: Map<String, BranchP
 /**
  * The branches off your path you could start, for Home to name one ([BranchMention]): unstarted, with their
  * first chapter open (past those at your level), so a "new story" never starts part way in, and branching
- * off a chapter you've read, the newest first as Read orders them.
+ * off a chapter you've read, the newest first as Read orders them. A side story ([sideStory]) is never named
+ * as a new story (#684, #705).
  */
 internal fun openBranches(path: List<SeriesEntry>, points: Map<String, BranchPoint>, place: ReaderPlace?): List<SeriesEntry> =
     branchOrder(
         path.filter { e ->
             val first = e.chapters.firstOrNull { !it.atLevel }
-            !e.series.prologue && first?.ready == true && e.readCount == 0 && !holds(e, place) && points[e.series.id]?.read == true
+            !e.series.prologue && !sideStory(e) && first?.ready == true && e.readCount == 0 && !holds(e, place) && points[e.series.id]?.read == true
         },
         points,
         place,
     )
+
+/**
+ * A side story, worked out for you now that the flag is gone (#705): a library story set in the foundation's
+ * scenes with its cast, whose chapters left to read have no new words for you. Read lists these apart from
+ * the branches, and Home never names one as a new story, until the library's own interface (#711).
+ */
+internal fun sideStory(entry: SeriesEntry): Boolean =
+    entry.series.kind == StoryKind.LIBRARY && entry.series.setInFoundation &&
+        entry.chapters.none { !it.read && !it.atLevel && it.gap.words.isNotEmpty() }
 
 /** A story on the main line, not a branch or library story, with a chapter open to read. */
 private fun openMainLine(entry: SeriesEntry, state: Screen.Stories) =
@@ -296,7 +306,7 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
         atLevelFold(atLevel)
     } else {
         // Home's pick leads (#295), with the other open main-line stories right under it (#516), then the stories
-        // branching off, library stories among them (#705), each saying where it branches off, then the rest of the path.
+        // branching off, then the side stories ([sideStory]), each saying where it branches off, then the rest of the path.
         val lead = state.next?.let { n -> state.path.firstOrNull { it.series.id == n.series.id } }
         if (lead != null) {
             add(ReadRow.Label("Next on your path", gap = false))
@@ -307,9 +317,10 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
             if (lead == null) add(ReadRow.Label("Next on your path", gap = false))
             upNext.forEach { add(ReadRow.Story(it, "main")) }
         }
-        // A story that branches off partway through another has its own group: it's part of the path,
-        // not a break from it (#399). Side stories joined it when kinds replaced them (#705).
-        val (branching, main) = rest.partition { it.series.id in state.branches }
+        // A story that branches off partway through another has its own group, ahead of the side stories:
+        // it brings new words, so it's part of the path, not a break from it (#399).
+        val (side, others) = rest.partition(::sideStory)
+        val (branching, main) = others.partition { it.series.id in state.branches }
         if (branching.isNotEmpty()) {
             add(ReadRow.Label("Branching off your path", gap = true))
             // Only a few show, so there's an obvious one to pick however many are open.
@@ -324,9 +335,13 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
                 if (branchesOpen) more.forEach { add(ReadRow.Branch(it)) }
             }
         }
+        if (side.isNotEmpty()) {
+            add(ReadRow.Label("Side stories", gap = true))
+            side.forEach { add(ReadRow.Story(it, "side", branch = state.branches[it.series.id])) }
+        }
         if (main.isNotEmpty()) {
             // Main-line stories with no chapter open: the ones you've finished, or waiting for more.
-            val first = lead == null && upNext.isEmpty() && branching.isEmpty()
+            val first = lead == null && upNext.isEmpty() && side.isEmpty() && branching.isEmpty()
             add(ReadRow.Label(if (first) "Ready to read" else "Also open", gap = true, key = "label:main"))
             main.forEach { add(ReadRow.Story(it, "main", branch = state.branches[it.series.id])) }
         }

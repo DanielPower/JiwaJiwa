@@ -580,8 +580,11 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   chapter theirs may bring in one lesson for a learner who reaches them
   first. Something new to read with nothing new to learn is worked out
   per learner, from every open story's next chapter
-  (`SeriesEntry.nothingNewNext`). On the Read tab they're branches, in
-  "Branching off your path".
+  (`SeriesEntry.nothingNewNext`). Until the library's interface (#711),
+  Read still lists side stories apart, under "Side stories", and Home's
+  "or New story:" line never names one: a library story set in the
+  foundation (`"setting": "foundation"`) whose unread chapters have no new
+  words for you (app `sideStory`). With new words it's a branch.
 - Pace (`Pace` in `core/Session.kt`, `Repository.pace`): a soft daily limit on new words
   started (`newPerDay`, default 20, from the rollover hour), and a
   review nudge (`reviewNudge`, default 50 due, 0 for off). "I know this",
