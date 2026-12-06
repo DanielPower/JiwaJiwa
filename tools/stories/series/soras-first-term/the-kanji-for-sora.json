@@ -1,10 +1,11 @@
 {
   "title": "The kanji for Sora",
   "plot": "Over tea, Mei helps Sora with English and asks about kanji; she likes what his name means.",
-  "senses": {"あまり": 2},
+  "senses": {"あまり": "(not) much"},
   "paragraphs": [
     [["今日も、英語の授業だった。", "English class again today."]],
     [["山本先生の英語は、ゆっくりだ。", "Yamamoto-sensei speaks English slowly."], ["でも、僕は、あまりわからない。", "But I still don't understand much."]],
+    {"note": "あまり goes with a negative: あまりわからない, don't understand much; あまりおもしろくない, not very interesting."},
     [["メイと一緒に、お茶を飲んだ。", "Mei and I had tea together."]],
     [["メイ|「ソラさん、今日も、英語、やりますか？」", "\"Sora, shall we do some English again today?\""], ["ソラ|「…はい。お願いします。」", "\"…Yes. Please.\""]],
     [["メイの英語は、本当にわかる。", "Mei's English, I can actually understand."]],

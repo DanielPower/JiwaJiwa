@@ -4,6 +4,7 @@
   "meets": [{"name": "メイ", "about": "an exchange student from Thailand; speaks slow, careful, polite Japanese", "voice": "woman", "pitch": 1.08}],
   "paragraphs": [
     [["朝だ。", "Morning."], ["大学に来た。", "I got to the university."]],
+    {"note": "Sora tells this story: the lines without a name are his."},
     [["今日は、301に行く。", "Today I'm going to room 301."]],
     {"note": "Room numbers are often read a digit at a time: 301 is san-maru-ichi, with maru (a circle) for the zero."},
     [["大学は大きい。", "The university is big."], ["ビルも多い。", "And there are lots of buildings."]],
@@ -26,7 +27,7 @@
     [["右に行った。", "We went right."], ["大きいビルがある。", "There's a big building."]],
     [["ソラ|「あ！301、ここです！」", "\"Oh! Here's 301!\""]],
     [["ソラ|「すみません、左…」", "\"Sorry about the left…\""]],
-    [["メイ|「大丈夫です。公園、きれいでしたよ。」", "\"It's fine. The park was pretty.\""], ["ソラ|「…桜が、きれいでしたから。」", "\"…The cherry blossoms were pretty, that's why.\""]],
+    [["メイ|「大丈夫です。公園、きれいでしたよ。」", "\"It's fine. The park was pretty.\""], ["ソラ|「…桜が、きれいでしたから。」", "\"…I went left for the cherry blossoms, see.\""]],
     {"note": "でした is the polite だった: きれいでした, it was pretty."}
   ]
 }
