@@ -50,7 +50,7 @@ fun FuriganaText(
                     softWrap = false,
                     textAlign = TextAlign.Center,
                     fontFamily = Gothic,
-                    color = LocalContentColor.current.copy(alpha = 0.8f),
+                    color = LocalContentColor.current.softened(0.8f),
                     // Hidden furigana is still there for layout.
                     modifier = if (showFurigana && segment.ruby != null) Modifier else Modifier.alpha(0f),
                 )

@@ -2,6 +2,7 @@ package ca.danielpower.jstudy.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -11,8 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -40,7 +44,7 @@ private val Paper = Color(0xFFF6ECDA)
 private val PaperRaised = Color(0xFFFCF6EA)
 private val Ink = Color(0xFF2A1F17)
 
-private val Light = lightColorScheme(
+internal val Light = lightColorScheme(
     primary = Color(0xFFB5381C),
     onPrimary = PaperRaised,
     primaryContainer = Color(0xFFF5D8C8),
@@ -82,7 +86,7 @@ private val InkDark = Color(0xFF1E1711)
 private val InkRaised = Color(0xFF2A2119)
 private val PaperText = Color(0xFFF1E5CF)
 
-private val Dark = darkColorScheme(
+internal val Dark = darkColorScheme(
     primary = Color(0xFFE8704F),
     onPrimary = InkDark,
     primaryContainer = Color(0xFF52200F),
@@ -209,4 +213,41 @@ fun JStudyTheme(mode: ThemeMode, content: @Composable () -> Unit) {
             content = content,
         )
     }
+}
+
+/** The contrast text needs against its background, and a cue that isn't text (app/AGENTS.md). */
+internal const val TEXT_CONTRAST = 4.5f
+internal const val CUE_CONTRAST = 3f
+
+/** WCAG's contrast ratio between two opaque colours. */
+internal fun contrast(a: Color, b: Color): Float {
+    val la = a.luminance()
+    val lb = b.luminance()
+    return (maxOf(la, lb) + 0.05f) / (minOf(la, lb) + 0.05f)
+}
+
+/**
+ * The faintest of [alpha] and up that keeps [color] at [ratio]:1 on each of [backgrounds],
+ * or 1 when even full strength can't.
+ */
+internal fun legibleAlpha(color: Color, alpha: Float, ratio: Float, backgrounds: List<Color>): Float {
+    var a = alpha
+    while (a < 1f) {
+        if (backgrounds.all { contrast(color.copy(alpha = a).compositeOver(it), it) >= ratio }) return a
+        a += 0.01f
+    }
+    return 1f
+}
+
+/** The page and a card: what furigana, names and cues sit on. */
+internal fun ColorScheme.readingSurfaces(): List<Color> = listOf(surface, surfaceContainerLow)
+
+/**
+ * [this] faded to [alpha] to keep it quiet, but never below [ratio]:1 on the page or a card:
+ * faint ink keeps the whole fade, vermilion barely any.
+ */
+@Composable
+internal fun Color.softened(alpha: Float, ratio: Float = TEXT_CONTRAST): Color {
+    val scheme = MaterialTheme.colorScheme
+    return remember(this, alpha, ratio, scheme) { copy(alpha = legibleAlpha(this, alpha, ratio, scheme.readingSurfaces())) }
 }

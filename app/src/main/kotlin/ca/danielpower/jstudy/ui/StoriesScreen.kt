@@ -81,7 +81,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
@@ -382,12 +381,11 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                is ReadRow.Story -> Box(if (row.dimmed) Modifier.alpha(0.65f) else Modifier) {
-                    PathRow(
-                        row.entry, state.place, state.romaji, next = row.next, branch = row.branch, follows = state.follows[row.entry.series.id],
-                        lead = row.lead, quiet = row.quiet,
-                    ) { vm.openPathStory(row.entry) }
-                }
+                // Dimmed in grey, not faded, so its text still reads at 4.5:1 (#679).
+                is ReadRow.Story -> PathRow(
+                    row.entry, state.place, state.romaji, next = row.next, branch = row.branch, follows = state.follows[row.entry.series.id],
+                    lead = row.lead, quiet = row.quiet || row.dimmed, dimmed = row.dimmed,
+                ) { vm.openPathStory(row.entry) }
                 is ReadRow.BranchFold -> FoldRow(row.label, row.open) { branchesOpen = !branchesOpen }
                 is ReadRow.Branch -> BranchRow(row.entry, state.branchPoints[row.entry.series.id], state.romaji) { vm.openPathStory(row.entry) }
                 is ReadRow.AtLevelFold -> FoldRow("Already at your level · ${row.count}", row.open) { atLevelOpen = !atLevelOpen }
@@ -451,12 +449,12 @@ private fun BranchRow(entry: SeriesEntry, point: BranchPoint?, romaji: Map<Strin
             .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-            .alpha(if (done) 0.6f else 1f),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text(entry.series.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        FirstLine(shownChapter, romaji[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium)
+        // A finished one in grey, not faded, so it still reads at 4.5:1 (#679).
+        Text(entry.series.title, style = MaterialTheme.typography.titleMedium, color = if (done) muted else Color.Unspecified, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        FirstLine(shownChapter, romaji[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium, color = if (done) muted else Color.Unspecified)
         Text(
             buildAnnotatedString {
                 // A no-break space keeps each · at the end of its line rather than the start of the next.
@@ -560,6 +558,9 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, onClick: () -> Un
  * The [lead] one, Home's pick, has a heavier border, not a colour of its own.
  * A [quiet] one, for an optional story off the path, has no bar down the
  * side and says what's open in grey, so it never outranks the path's.
+ * A [dimmed] one, while ones with nothing new lead, and a finished one are
+ * all in grey with a faded progress bar: dimmed in colour, not faded as a
+ * whole, so the text still reads at 4.5:1 (#679).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -572,12 +573,15 @@ private fun PathRow(
     follows: String? = null,
     lead: Boolean = false,
     quiet: Boolean = false,
+    dimmed: Boolean = false,
     onClick: () -> Unit,
 ) {
     val seal = MaterialTheme.colorScheme.primary
     val single = entry.series.single
     val done = entry.readCount == entry.chapters.size
     val bar = !single && !quiet
+    val grey = dimmed || done
+    val text = if (grey) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified
     Box(
         Modifier
             .fillMaxWidth()
@@ -590,16 +594,17 @@ private fun PathRow(
             .clickable(onClick = onClick),
     ) {
         Column(
-            Modifier.padding(start = if (bar) 19.dp else 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp).alpha(if (done) 0.6f else 1f),
+            Modifier.padding(start = if (bar) 19.dp else 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(entry.series.title, style = MaterialTheme.typography.titleLarge)
+            Text(entry.series.title, style = MaterialTheme.typography.titleLarge, color = text)
             (branch ?: follows)?.let { StoryOrigin(it) }
             val shownChapter = next ?: entry.chapters.first()
-            FirstLine(shownChapter, romaji[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium)
+            FirstLine(shownChapter, romaji[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium, color = text)
             if (!single) {
                 val line = MaterialTheme.colorScheme.outlineVariant
-                Row(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(6.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                // Faded with the card: the line under it says the same in words.
+                Row(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(6.dp).alpha(if (grey) 0.6f else 1f), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     for (chapter in entry.chapters) {
                         val partWay = place?.takeIf { !chapter.read && it.storyId == chapter.story.id && it.pages > 0 }
                         Box(Modifier.weight(1f).fillMaxHeight().clip(WashiShape).background(line)) {
@@ -2409,8 +2414,11 @@ private const val TITLE_ROMAJI_SIZE = 18f
 /** About how many character widths [title] takes: kana, kanji and ～ one each, spaces and slashes less. */
 private fun titleEms(title: String): Float = title.sumOf { c -> if (c == ' ' || c == '/') 0.4 else 1.0 }.toFloat().coerceAtLeast(1f)
 
-/** How strong the faint line under a word in plain ink is. */
+/** How strong the faint line under a word in plain ink is, at most: [softened] keeps it at 3:1. */
 internal const val CUE = 0.3f
+
+/** How strong furigana is, at most: [softened] keeps it at 4.5:1. Its size already sets it apart. */
+internal const val RUBY_FADE = 0.75f
 
 /**
  * A story line's furigana and text, as heights of their own sizes. In em, not sp: from
@@ -2437,12 +2445,12 @@ internal const val NAME_RATIO = 0.7f
 /** The space after a run of dialogue's widest name, in characters of the text. */
 internal const val NAME_GAP = 0.25f
 
-/** Speakers' names: quieter than the text, and in light theme a little more than onSurfaceVariant. */
+/** Speakers' names: quieter than the text, and in light theme a little more than onSurfaceVariant, as far as 4.5:1 allows. */
 @Composable
 internal fun speakerColor(): Color {
     val scheme = MaterialTheme.colorScheme
     val light = scheme.surface.luminance() > 0.5f
-    return if (light) lerp(scheme.onSurfaceVariant, scheme.surface, 0.19f) else scheme.onSurfaceVariant
+    return if (light) scheme.onSurfaceVariant.softened(0.81f) else scheme.onSurfaceVariant
 }
 internal val PAGE_PADDING = 16.dp
 private val PAGE_PADDING_H = 24.dp
@@ -2507,6 +2515,7 @@ internal fun StoryWord(
 
     val seal = MaterialTheme.colorScheme.primary
     val ink = MaterialTheme.colorScheme.onSurface
+    val cueColor = color.softened(CUE, CUE_CONTRAST)
     var modifier: Modifier = Modifier
     if (selected || lit) modifier = modifier.background(seal.copy(alpha = HIGHLIGHT), WashiShape)
     else if (washed) modifier = modifier.background(seal.copy(alpha = WASH), WashiShape)
@@ -2517,7 +2526,7 @@ internal fun StoryWord(
     }
     else if (cue) modifier = modifier.drawBehind {
         val y = this.size.height - 1.dp.toPx()
-        drawLine(color.copy(alpha = CUE), Offset(0f, y), Offset(this.size.width, y), strokeWidth = 1.dp.toPx())
+        drawLine(cueColor, Offset(0f, y), Offset(this.size.width, y), strokeWidth = 1.dp.toPx())
     }
     modifier = modifier
         .wordSpeech(heard, WordSpeech.state(unknown, newGrammar != null), word.tappable(), onTap, onHold)
@@ -2544,7 +2553,7 @@ internal fun StoryWord(
                 maxLines = 1,
                 softWrap = false,
                 // Romaji is read, not glanced at like furigana, so it's full strength.
-                color = if (piece.romaji) rubyColor else rubyColor.copy(alpha = 0.75f),
+                color = if (piece.romaji) rubyColor else rubyColor.softened(RUBY_FADE),
                 modifier = if (piece.drawsRuby(showRuby)) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
             )
             Text(
@@ -2617,7 +2626,7 @@ private fun JoinedWords(
             fontFamily = family,
             maxLines = 1,
             softWrap = false,
-            color = color.copy(alpha = 0.75f),
+            color = color.softened(RUBY_FADE),
             modifier = if (shown) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
         )
         Row {
@@ -2815,7 +2824,7 @@ private fun NoteCard(notes: List<List<LessonPiece>>, reading: StoryReading, fami
                                             fontFamily = family,
                                             maxLines = 1,
                                             softWrap = false,
-                                            color = LocalContentColor.current.copy(alpha = if (p.romaji) 1f else 0.75f),
+                                            color = LocalContentColor.current.let { if (p.romaji) it else it.softened(RUBY_FADE) },
                                             modifier = if (p.romaji || (showRuby && p.ruby != null)) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
                                         )
                                         Text(p.base, fontSize = size, lineHeight = 22.sp, fontFamily = family, softWrap = false)

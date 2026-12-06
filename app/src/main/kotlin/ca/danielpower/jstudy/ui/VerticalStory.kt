@@ -339,6 +339,7 @@ private fun PieceView(
     gestures: Modifier,
 ) {
     var modifier = Modifier.background(background).then(gestures)
+    val rubyColor = color.softened(RUBY_FADE)
     if (spoken) {
         // The word being read aloud: a heavier ink line down its left side,
         // so it isn't taken for a new word's vermilion one.
@@ -371,7 +372,7 @@ private fun PieceView(
                     .requiredHeight(rubyCell * ruby.size),
             ) {
                 for (c in ruby) {
-                    Glyph(c, rubySize, family, rubyCell, color.copy(alpha = 0.75f))
+                    Glyph(c, rubySize, family, rubyCell, rubyColor)
                 }
             }
         }
