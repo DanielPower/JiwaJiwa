@@ -68,6 +68,12 @@ internal object WordSpeech {
         }
     }.ifEmpty { word.surface }
 
+    /**
+     * A speaker's label as a screen reader says it: each word by its reading, as the line's words are,
+     * so 店の人 is みせのひと beside a line read in kana, not its kanji (#858).
+     */
+    fun name(label: List<ReadingWord>): String = label.joinToString("") { said(it) }
+
     /** What's new about a word, as its colour shows: vermilion for a new word, indigo for the chapter's grammar. */
     fun state(newWord: Boolean, newGrammar: Boolean): String? = listOfNotNull(
         "New word".takeIf { newWord },

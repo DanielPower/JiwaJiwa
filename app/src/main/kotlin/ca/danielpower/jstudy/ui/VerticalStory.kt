@@ -269,7 +269,7 @@ fun VerticalStory(
                         )
                     }
                     names.forEach { k ->
-                        val name = reading.speakers[pieces[k].p].orEmpty()
+                        val name = reading.labels.getOrNull(pieces[k].p)?.let { WordSpeech.name(it) } ?: reading.speakers[pieces[k].p].orEmpty()
                         // One stop, just before the line's first word, not a stop a character.
                         val before = Modifier.semantics { traversalIndex = 2f * onPage.indexOf(k) }
                         Column(before.japaneseSpeech(name)) {
