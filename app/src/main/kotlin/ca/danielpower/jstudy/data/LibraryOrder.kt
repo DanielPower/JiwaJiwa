@@ -26,14 +26,20 @@ internal fun holds(entry: SeriesEntry, place: ReaderPlace?) = place != null && e
 internal fun pastFoundation(path: List<SeriesEntry>): Boolean =
     path.filter { it.series.kind == StoryKind.FOUNDATION }.let { f -> f.isNotEmpty() && f.all { e -> e.chapters.all { it.read || it.atLevel } } }
 
-/** [stories], library stories all, as [Library.rank] orders them for what you've [liked]. */
-internal fun libraryOrder(stories: List<SeriesEntry>, liked: Set<String>, past: Boolean, place: ReaderPlace?): List<SeriesEntry> {
+/**
+ * [stories], library stories all, as [Library.rank] orders them for what you've [liked]. Read passes when each
+ * [opened] and the time [now], so one that just opened comes near the top (#904); Home doesn't.
+ */
+internal fun libraryOrder(
+    stories: List<SeriesEntry>, liked: Set<String>, past: Boolean, place: ReaderPlace?,
+    opened: Map<String, Long> = emptyMap(), now: Long? = null,
+): List<SeriesEntry> {
     val byId = stories.associateBy { it.series.id }
-    val ranked = Library.rank(stories.mapIndexed { i, e -> libraryStory(e, i, place) }, liked, past)
+    val ranked = Library.rank(stories.mapIndexed { i, e -> libraryStory(e, i, place, opened[e.series.id]) }, liked, past, now)
     return ranked.map { byId.getValue(it.id) }
 }
 
-internal fun libraryStory(e: SeriesEntry, order: Int, place: ReaderPlace?): LibraryStory {
+internal fun libraryStory(e: SeriesEntry, order: Int, place: ReaderPlace?, openedAt: Long? = null): LibraryStory {
     val next = e.next
     return LibraryStory(
         id = e.series.id,
@@ -46,6 +52,7 @@ internal fun libraryStory(e: SeriesEntry, order: Int, place: ReaderPlace?): Libr
         newWords = next?.gap?.words?.size ?: Int.MAX_VALUE,
         order = order,
         lastRead = if (holds(e, place) && !e.finished) Long.MAX_VALUE else e.chapters.maxOfOrNull { it.story.readAt ?: 0L } ?: 0L,
+        openedAt = openedAt,
     )
 }
 

@@ -306,6 +306,8 @@ data class LibraryStory(
     val order: Int,
     /** When a chapter of it was last read, or left part way (the latest); 0 for never. */
     val lastRead: Long = 0,
+    /** When its first chapter opened for you, as [Library.justOpened] goes by; null when not known. */
+    val openedAt: Long? = null,
 )
 
 /** A chapter with nothing new to learn, as [Library.nothingNew] ranks it. */
@@ -335,17 +337,27 @@ object Library {
     /** Chips appear once more than this many library stories are open, past the foundation's end. */
     const val CHIPS_PAST = 6
 
+    /** How long a story that opened stays near the top of the library with its "New" mark (#904). */
+    const val JUST_OPENED_MS = 3L * 24 * 60 * 60 * 1000
+
+    /** Whether a story whose first chapter opened at [openedAt] did so in the last [JUST_OPENED_MS] before [now]. */
+    fun justOpened(openedAt: Long?, now: Long): Boolean =
+        openedAt != null && openedAt > 0 && now - openedAt in 0 until JUST_OPENED_MS
+
     /**
      * [stories] in the order Read lists them and Home's "or" line picks from: the ones you're reading, the
      * latest first; then the stories written for the library (before the foundation's end, the early tier
      * only), then those set in the foundation that bring something new, then the rest, which are mostly
      * short reads with nothing new. In each, a story in a genre you [liked] comes first, then one with
      * something new, then fewer new words, then the newest. Finished ones go last, the latest read first.
-     * Liking only ranks: nothing is left out (#684).
+     * Liking only ranks: nothing is left out (#684). Given [now], a fresh story that [justOpened] comes right after
+     * the ones you're reading, the latest opened first, so the end page's "Now open in your Library" finds it near
+     * the top for a few days (#904); Home's pick doesn't pass it, so what Home offers doesn't change.
      */
-    fun rank(stories: List<LibraryStory>, liked: Set<String>, pastFoundation: Boolean): List<LibraryStory> {
+    fun rank(stories: List<LibraryStory>, liked: Set<String>, pastFoundation: Boolean, now: Long? = null): List<LibraryStory> {
         val (finished, unfinished) = stories.partition { it.finished }
-        val (started, fresh) = unfinished.partition { it.started }
+        val (started, notStarted) = unfinished.partition { it.started }
+        val (opened, fresh) = notStarted.partition { now != null && justOpened(it.openedAt, now) }
         fun shelf(s: LibraryStory) = when {
             !s.setInFoundation && (pastFoundation || s.earlyTier) -> 0
             s.setInFoundation && !s.nothingNew -> 1
@@ -357,7 +369,7 @@ object Library {
             { if (it.nothingNew) 1 else 0 },
             { it.newWords },
         ).thenByDescending { it.order }
-        return started.sortedByDescending { it.lastRead } + fresh.sortedWith(order) + finished.sortedByDescending { it.lastRead }
+        return started.sortedByDescending { it.lastRead } + opened.sortedByDescending { it.openedAt } + fresh.sortedWith(order) + finished.sortedByDescending { it.lastRead }
     }
 
     /**

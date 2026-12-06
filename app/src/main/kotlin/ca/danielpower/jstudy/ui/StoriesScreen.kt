@@ -235,6 +235,8 @@ internal sealed interface ReadRow {
         val lead: Boolean = false,
         val quiet: Boolean = false,
         val dimmed: Boolean = false,
+        /** A library story that just opened ([Library.justOpened]), marked "New" (#904). */
+        val new: Boolean = false,
     ) : ReadRow { override val key = "$section:${entry.series.id}" }
     /** The library's genres you like, with the link to change them, under its label. */
     data class Picks(val liked: List<String>) : ReadRow { override val key = "picks" }
@@ -385,7 +387,8 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
 private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryView, open: List<SeriesEntry>, finishedPath: List<SeriesEntry>, dimmed: Boolean) {
     val past = pastFoundation(state.path)
     // A story set in the foundation waits, under "Opens as you learn", until you've read the scene it carries on from.
-    val ordered = libraryOrder(open.filter { it.series.id !in state.sceneWaits }, state.liked, past, state.place)
+    // One that just opened comes near the top for a few days, marked "New" (#904).
+    val ordered = libraryOrder(open.filter { it.series.id !in state.sceneWaits }, state.liked, past, state.place, state.opened, state.now)
     val (finished, unfinished) = ordered.partition { it.finished }
     val locked = state.path.filter { it.library && (!it.shown || it.series.id in state.sceneWaits) && !it.atLevel && it.chapters.isNotEmpty() }
     if (unfinished.isEmpty() && finished.isEmpty() && finishedPath.isEmpty() && locked.isEmpty()) return
@@ -395,7 +398,10 @@ private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryVie
     if (note) add(ReadRow.LibraryNote)
     else if (state.genres.isNotEmpty()) add(ReadRow.Picks(state.genres.filter { it.id in state.liked }.map { it.label }))
     fun origin(e: SeriesEntry) = libraryLine(e.series, state.genres, state.showLevel)
-    fun story(e: SeriesEntry) = ReadRow.Story(e, "library", origin = origin(e), dimmed = dimmed)
+    fun story(e: SeriesEntry) = ReadRow.Story(
+        e, "library", origin = origin(e), dimmed = dimmed,
+        new = !started(e, state.place) && !e.finished && Library.justOpened(state.opened[e.series.id], state.now),
+    )
     fun fold(kind: LibraryFold, stories: List<SeriesEntry>) {
         if (stories.isEmpty()) return
         add(ReadRow.Fold(kind, stories.size, kind in view.open))
@@ -466,7 +472,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                 // Dimmed in grey, not faded, so its text still reads at 4.5:1 (#679).
                 is ReadRow.Story -> PathRow(
                     row.entry, state.place, state.lines, next = row.next, origin = row.origin,
-                    lead = row.lead, quiet = row.quiet || row.dimmed, dimmed = row.dimmed,
+                    lead = row.lead, quiet = row.quiet || row.dimmed, dimmed = row.dimmed, new = row.new,
                 ) { vm.openPathStory(row.entry) }
                 is ReadRow.Picks -> PicksRow(row.liked, vm::pickGenres)
                 ReadRow.LibraryNote -> LibraryNoteCard(onPick = vm::pickGenres, onDone = vm::libraryNoteSeen)
@@ -758,7 +764,7 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, scene: String? = 
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PathRow(
+internal fun PathRow(
     entry: SeriesEntry,
     place: ReaderPlace?,
     lines: Map<String, LinePreview>,
@@ -767,6 +773,7 @@ private fun PathRow(
     lead: Boolean = false,
     quiet: Boolean = false,
     dimmed: Boolean = false,
+    new: Boolean = false,
     onClick: () -> Unit,
 ) {
     val seal = MaterialTheme.colorScheme.primary
@@ -790,7 +797,15 @@ private fun PathRow(
             Modifier.padding(start = if (bar) 19.dp else 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(entry.series.title, style = MaterialTheme.typography.titleLarge, color = text)
+            if (new) {
+                // Flowed, so at large text the mark goes under a long title rather than squeezing it.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(entry.series.title, style = MaterialTheme.typography.titleLarge, color = text)
+                    NewMark(Modifier.align(Alignment.CenterVertically))
+                }
+            } else {
+                Text(entry.series.title, style = MaterialTheme.typography.titleLarge, color = text)
+            }
             origin?.let { StoryOrigin(it) }
             val shownChapter = next ?: entry.chapters.first()
             FirstLine(shownChapter, lines[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium, color = text)
@@ -872,6 +887,20 @@ private fun PathRow(
             }
         }
     }
+}
+
+/** A small, quiet "New" beside a library story that just opened (#904): muted ink in a thin outline, no new colour. */
+@Composable
+internal fun NewMark(modifier: Modifier = Modifier) {
+    Text(
+        "New",
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
+            .padding(horizontal = 6.dp, vertical = 1.dp)
+            .semantics { contentDescription = "New" },
+    )
 }
 
 /** The line under a story's title: a library story's genres and length, or the unread story a path story follows. */
@@ -3395,6 +3424,11 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
         if (review != null && !reviewFirst) Review(main = false)
         // Any new story this one opened.
         for (link in listOfNotNull(nextStep?.branch)) {
+            val library = link.libraryStory
+            if (library != null) {
+                LibraryOpenedLink(link.label, Modifier.align(Alignment.CenterHorizontally)) { vm.openLibraryStory(library) }
+                continue
+            }
             TextButton(onClick = { vm.openStory(link.storyId) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                 Text(link.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             }
@@ -3403,6 +3437,33 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             Text("Read it again", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
         }
     }
+}
+
+/**
+ * The end page's "Now open in your Library: Sora's First Term" (#904), the story's name in link ink: a library
+ * story isn't Next, so this points to its page. The whole line is one button, so TalkBack reads it as one and
+ * a double tap opens it.
+ */
+@Composable
+internal fun LibraryOpenedLink(title: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val text = buildAnnotatedString {
+        append("Now open in your Library: ")
+        withStyle(SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)) {
+            append(title)
+        }
+    }
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = modifier
+            .clip(WashiShape)
+            .clickable(onClickLabel = "Open $title", role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp)
+            .wrapContentHeight(Alignment.CenterVertically)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    )
 }
 
 /** The end page's line when reading changed none of your words: every word was one you know, so say how many. */

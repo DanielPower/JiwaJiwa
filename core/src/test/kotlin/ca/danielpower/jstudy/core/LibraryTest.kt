@@ -15,7 +15,10 @@ class LibraryTest {
         nothingNew: Boolean = false,
         words: Int = 3,
         lastRead: Long = 0,
-    ) = LibraryStory(id, genres, early, set, started, finished, nothingNew, if (nothingNew) 0 else words, order, lastRead)
+        openedAt: Long? = null,
+    ) = LibraryStory(id, genres, early, set, started, finished, nothingNew, if (nothingNew) 0 else words, order, lastRead, openedAt)
+
+    private val day = 24 * 60 * 60 * 1000L
 
     private fun ids(stories: List<LibraryStory>) = stories.map { it.id }
 
@@ -119,5 +122,36 @@ class LibraryTest {
         assertEquals(emptySet(), Library.parseLiked(null))
         assertEquals(emptySet(), Library.parseLiked(""))
         assertEquals(setOf("food"), Library.parseLiked("food,,"))
+    }
+
+    @Test
+    fun `a story that just opened ranks right after the ones you're reading, the latest opened first`() {
+        val now = 100 * day
+        val stories = listOf(
+            story("reading", 1, early = true, started = true, lastRead = 5),
+            story("inn", 2, early = true),
+            story("sora", 3, set = true, openedAt = now - day),
+            story("side", 4, set = true, nothingNew = true, openedAt = now - 2 * day),
+        )
+        assertEquals(listOf("reading", "sora", "side", "inn"), ids(Library.rank(stories, emptySet(), pastFoundation = false, now = now)))
+    }
+
+    @Test
+    fun `after three days a story that opened ranks as any other, and without a clock nothing is lifted`() {
+        val now = 100 * day
+        val stories = listOf(story("inn", 1, early = true), story("sora", 2, set = true, openedAt = now - 3 * day))
+        assertEquals(listOf("inn", "sora"), ids(Library.rank(stories, emptySet(), pastFoundation = false, now = now)))
+        assertEquals(listOf("inn", "sora"), ids(Library.rank(stories.map { it.copy(openedAt = now) }, emptySet(), pastFoundation = false)))
+    }
+
+    @Test
+    fun `just opened lasts three days from the opening, and an unknown or baseline opening never counts`() {
+        val now = 100 * day
+        assertEquals(true, Library.justOpened(now, now))
+        assertEquals(true, Library.justOpened(now - 3 * day + 1, now))
+        assertEquals(false, Library.justOpened(now - 3 * day, now))
+        assertEquals(false, Library.justOpened(null, now))
+        assertEquals(false, Library.justOpened(0, now))
+        assertEquals(false, Library.justOpened(now + day, now))
     }
 }

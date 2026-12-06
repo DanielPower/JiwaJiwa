@@ -64,6 +64,7 @@ import ca.danielpower.jstudy.data.RenshuuException
 import ca.danielpower.jstudy.data.Repository
 import ca.danielpower.jstudy.core.SavedStory
 import ca.danielpower.jstudy.core.SeriesEntry
+import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.StepToLearn
 import ca.danielpower.jstudy.data.StoryReading
 import ca.danielpower.jstudy.data.StoryUse
@@ -321,6 +322,9 @@ sealed interface Screen {
         val libraryNote: Boolean = false,
         /** Whether a card says a story's JLPT level: only once a reading level is picked (#90). */
         val showLevel: Boolean = false,
+        /** When each library story first opened for you ([Repository.libraryOpened]), by id, and the time now, for the "New" mark (#904). */
+        val opened: Map<String, Long> = emptyMap(),
+        val now: Long = 0,
     ) : Screen
 
     /** A story with more than one chapter: its chapters, and why one is locked once you tap it. */
@@ -448,7 +452,11 @@ data class ReadImpact(
 /** The next chapter to read, and how to name it on the button. */
 /** A chapter to go to, and its button's label; [back] is a quieter link to pick up at your first unread chapter. */
 /** [branch] is a quieter link to a new story finishing the chapter opened. */
-data class NextStep(val storyId: Long, val label: String, val branch: NextStep? = null)
+/**
+ * A way on from a chapter's end page. A library story it opened ([libraryStory], by story id) is a link to that
+ * story's page under the line "Now open in your Library", with its [label] the story's name (#904).
+ */
+data class NextStep(val storyId: Long, val label: String, val branch: NextStep? = null, val libraryStory: String? = null)
 
 /** A chapter or grammar page ([id]) to reopen, and the chapter a grammar page leads into ([then]). */
 data class Reopen(val id: Long, val then: Long? = null)
@@ -1310,6 +1318,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val lines = path.filter { it.shown }.map { it.next ?: it.chapters.first() } + nothingNew + listOfNotNull(next, aside?.let { it.next ?: it.chapters.first() })
         // A chapter added behind you is pointed out once (#374), on its story's card; not one folded away at your level, unless it leads.
         repo.surfaceAdded(path.filter { !it.atLevel || it.series.id == next?.series?.id }.mapNotNull { s -> s.next?.takeIf { it.added } })
+        val at = now()
+        val opened = repo.libraryOpened(path, at)
         _screen.value = Screen.Stories(
             path = path,
             aside = aside,
@@ -1329,6 +1339,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             picking = !repo.genresAsked() && libraryDoorOpen(path),
             libraryNote = repo.libraryNote(),
             showLevel = repo.readLevel() != ReadLevel.NONE,
+            opened = opened,
+            now = at,
         )
     }
 
@@ -1374,6 +1386,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     fun openSeries(id: String) = launchIo { showSeries(id) }
+
+    /** A library story's page, from the end page's "Now open in your Library" (#904); a one-chapter story opens straight to it. */
+    fun openLibraryStory(id: String) = launchIo {
+        val entry = repo.storyPath().firstOrNull { it.series.id == id } ?: return@launchIo
+        if (entry.series.single) entry.chapters.firstOrNull()?.let { beginStory(it.story.id) } else showSeries(id)
+    }
 
     private fun showSeries(id: String) {
         val entry = repo.warmUpsAside()?.takeIf { it.series.id == id } ?: repo.storyPath().firstOrNull { it.series.id == id } ?: return showStories()
@@ -1459,7 +1477,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     // Opening a chapter asks several things of the story path, so it's worked out once for them.
-    private fun beginStory(id: Long, anyway: Boolean = false) = repo.onePath { startChapter(id, anyway) }
+    // What's open in the library is noted first, so the stories the chapter's end opens are the ones called new (#904).
+    private fun beginStory(id: Long, anyway: Boolean = false) = repo.onePath {
+        repo.libraryOpened(repo.storyPath(), now())
+        startChapter(id, anyway)
+    }
 
     private fun startChapter(id: Long, anyway: Boolean) {
         _limit.value = null
@@ -1642,7 +1664,13 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         }
         // A story that branches off here, as a quiet second way on (#295); Next stays the main one.
         val branch = repo.branchesOpenedBy(chapter).firstOrNull { it.next!!.story.id != step.storyId }
-        step.copy(branch = branch?.let { NextStep(it.next!!.story.id, "New story open: ${it.series.title}") })
+        // A library story isn't Next (#904): the end page points to its page in the library instead.
+        step.copy(
+            branch = branch?.let {
+                if (it.series.kind == StoryKind.LIBRARY) NextStep(it.next!!.story.id, it.series.title, libraryStory = it.series.id)
+                else NextStep(it.next!!.story.id, "New story open: ${it.series.title}")
+            },
+        )
     }
 
     /**
@@ -1679,6 +1707,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val pace = repo.pace(at)
         // One path for all three, worked out after finishing, so the gate's count has this chapter's words.
         val (steps, metBefore) = repo.onePath {
+            // The library stories this chapter opened are noted as opened now, for the library's "New" (#904).
+            repo.libraryOpened(repo.storyPath(), at)
             val next = state.chapter?.let(::nextStep)
             // With no next chapter, something with nothing new to read.
             val rest = if (next != null) null else nothingNew(repo.storyPath()).firstOrNull { it.story.id != story.id }?.let {
