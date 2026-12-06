@@ -29,7 +29,7 @@ class StoryPathSnapshotTest {
         appendLine("grammar ${repo.grammarRows()}")
         appendLine("met ${repo.wordsMet().sorted()}")
         val chapters = repo.storyPath().flatMap { it.chapters } + repo.warmUpsAside()?.chapters.orEmpty()
-        appendLine("romaji ${repo.firstLineRomaji(chapters)}")
+        appendLine("romaji ${repo.firstLines(chapters).mapNotNull { (id, line) -> line.romaji?.let { id to it } }.toMap()}")
         for (word in RepositoryFixture.WORDS) appendLine("word ${word.id} ${repo.wordDetail(word.id)?.stories}")
         for (row in repo.grammarRows()) {
             appendLine("page ${row.topic.id} ${repo.readStory(row.pageId)}")

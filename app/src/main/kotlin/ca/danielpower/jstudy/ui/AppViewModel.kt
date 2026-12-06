@@ -43,6 +43,7 @@ import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.data.BackupException
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.data.Dashboard
+import ca.danielpower.jstudy.data.LinePreview
 import ca.danielpower.jstudy.data.Entry
 import ca.danielpower.jstudy.data.GrammarRow
 import ca.danielpower.jstudy.data.KanaExample
@@ -296,8 +297,8 @@ sealed interface Screen {
         val place: ReaderPlace? = null,
         /** Why a story under Locked for now is locked, once you tap it. */
         val lock: LockInfo? = null,
-        /** The first lines shown in romaji while they have kana you haven't practised, by chapter id. */
-        val romaji: Map<String, String> = emptyMap(),
+        /** The first lines not shown as written, in kana or with romaji under them ([Repository.firstLines]), by chapter id. */
+        val lines: Map<String, LinePreview> = emptyMap(),
         /** The chapter Home suggests, whose story leads the list as "Next on your path". */
         val next: ChapterEntry? = null,
         /** What each open main-line story follows that you haven't read, by story id ([Repository.follows]). */
@@ -323,8 +324,8 @@ sealed interface Screen {
     ) : Screen
 
     /** A story with more than one chapter: its chapters, and why one is locked once you tap it. */
-    /** [romaji] as for [Stories]. */
-    data class Series(val entry: SeriesEntry, val lock: LockInfo? = null, val romaji: Map<String, String> = emptyMap()) : Screen
+    /** [lines] as for [Stories]. */
+    data class Series(val entry: SeriesEntry, val lock: LockInfo? = null, val lines: Map<String, LinePreview> = emptyMap()) : Screen
 
     data class StoryReader(
         val reading: StoryReading,
@@ -1315,7 +1316,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             pace = repo.pace(now()),
             nothingNew = nothingNew,
             place = repo.readerPlace(),
-            romaji = repo.firstLineRomaji(lines),
+            lines = repo.firstLines(lines),
             next = next,
             follows = repo.follows(path),
             sceneWaits = repo.sceneWaitNotes(path),
@@ -1376,7 +1377,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     private fun showSeries(id: String) {
         val entry = repo.warmUpsAside()?.takeIf { it.series.id == id } ?: repo.storyPath().firstOrNull { it.series.id == id } ?: return showStories()
-        _screen.value = Screen.Series(entry, romaji = repo.firstLineRomaji(entry.chapters.filter { it.ready || it.read }))
+        _screen.value = Screen.Series(entry, lines = repo.firstLines(entry.chapters.filter { it.ready || it.read }))
     }
 
     /** Home's Waiting card (#800): the story's page, or Read for a one-chapter story, with why [chapter] is locked. */

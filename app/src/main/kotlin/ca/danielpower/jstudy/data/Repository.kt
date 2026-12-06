@@ -89,9 +89,12 @@ import ca.danielpower.jstudy.core.StepWord
 import ca.danielpower.jstudy.core.StoryCatalog
 import ca.danielpower.jstudy.core.StoryPath
 import ca.danielpower.jstudy.core.romajiLine
+import ca.danielpower.jstudy.core.kanaLine
 import ca.danielpower.jstudy.core.sentenceRanges
 import kotlin.random.Random
 import ca.danielpower.jstudy.core.SavedStory
+import ca.danielpower.jstudy.core.Furigana
+import ca.danielpower.jstudy.core.StoryText
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.core.SeriesEntry
 import ca.danielpower.jstudy.core.StoryRef
@@ -257,6 +260,9 @@ data class Undo(
 /** A new `kana_notes` value [to], worked out from the value [from] (null when unset). */
 data class KanaNotesSave(val from: String?, val to: String)
 
+/** A chapter's first line as a list previews it: in [kana] where the reader would show furigana, and in [romaji] under it; null for as written. */
+data class LinePreview(val kana: String?, val romaji: String?)
+
 /** A saved story split into words, with what's needed to show each one. Its English title isn't read. */
 data class StoryReading(
     val story: SavedStory,
@@ -330,6 +336,10 @@ data class StoryReading(
 
     /** A word to learn that you haven't started: drawn in vermilion and underlined. A warm-up's words aren't to learn, so they're plain ink. */
     fun isUnknown(word: ReadingWord) = word.kind == WordKind.WORD && !warmUp && !isKnown(word.wordId)
+
+    /** Furigana follows each word's mastery, as on cards, and stays over a reading you haven't met yet ([Furigana.shows]). */
+    fun showsFurigana(word: ReadingWord): Boolean =
+        Furigana.shows(word, word.wordId?.let { statuses[it]?.mastery } ?: 0, isUnknown(word), readings)
 
     /** Whether any word of the text is one you haven't started, so the empty pane says what the red means. */
     val hasNewWords: Boolean by lazy { paragraphs.any { words -> words.any(::isUnknown) } }
@@ -1704,16 +1714,31 @@ class Repository internal constructor(
     }
 
     /**
-     * The first lines of [chapters] in romaji, by chapter id, for those that
-     * have a kana you haven't practised (core [romajiLine]). Only read while
-     * some kana are, so the lists don't open every chapter's text.
+     * The first lines of [chapters] as a list previews them, by chapter id, for
+     * those not shown as written: in kana where the reader would show furigana
+     * (core [kanaLine], #858), with romaji under them while they have a kana you
+     * haven't practised (core [romajiLine]). Read from the one small file the
+     * build keeps every chapter's first paragraph in ([StoryText.firstLines]).
      */
-    fun firstLineRomaji(chapters: List<ChapterEntry>): Map<String, String> {
+    fun firstLines(chapters: List<ChapterEntry>): Map<String, LinePreview> {
+        val lines = chapters.associate { c ->
+            val id = StoryText.firstId(c.chapter.story.id)
+            c.chapter.story.id to (text(id).firstOrNull().orEmpty() to labels(id, c.chapter.story.first).firstOrNull())
+        }
         val unread = kanaState().unread
-        if (unread.isEmpty()) return emptyMap()
-        return chapters.associate { c ->
-            c.chapter.story.id to romajiLine(paragraphs(c.story).firstOrNull().orEmpty(), unread, labels(c.chapter.story.id, c.chapter.story.first).firstOrNull())
-        }.filterValues { it != null }.mapValues { it.value!! }
+        val ids = lines.values.flatMap { (words, label) -> words + label.orEmpty() }.mapNotNullTo(HashSet()) { it.wordId }
+        // The reader's own furigana rule, over these lines' words.
+        val reading = StoryReading(
+            story = SavedStory(0, "", "", ""),
+            paragraphs = emptyList(),
+            words = dictionary.words(ids),
+            statuses = store.wordStatuses(),
+            metReadings = store.metReadings(ids),
+        )
+        return lines.mapValues { (_, line) ->
+            val (words, label) = line
+            LinePreview(kanaLine(words, reading::showsFurigana, label), romajiLine(words, unread, label))
+        }.filterValues { it.kana != null || it.romaji != null }
     }
 
     /** The story a saved chapter belongs to, and the chapter. */
