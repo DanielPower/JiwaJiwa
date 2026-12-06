@@ -197,7 +197,7 @@ internal fun KanaRow(text: String, label: String, lines: List<String>, onSay: ((
     ) {
         // A combined kana (しゃ) is two glyphs wide, too wide for this column at 44sp.
         val width = with(LocalDensity.current) { maxOf(76.dp, 34.sp.toDp() * 2 + 4.dp) }
-        Text(text, fontFamily = Gothic, fontSize = if (text.length > 1) 34.sp else 44.sp, lineHeight = 50.sp, modifier = Modifier.width(width), textAlign = TextAlign.Center)
+        Text(tightKana(text), fontFamily = Gothic, fontSize = if (text.length > 1) 34.sp else 44.sp, lineHeight = 50.sp, modifier = Modifier.width(width), textAlign = TextAlign.Center)
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             // An arrow stays with both its sounds, and a Japanese word stays whole.
@@ -231,7 +231,7 @@ internal fun LookAlike(notes: List<KanaLookNote>, onSay: (String) -> Unit) {
                             Modifier.width(with(LocalDensity.current) { maxOf(44.dp, 34.sp.toDp() + 4.dp) }).clip(WashiShape).clickable { onSay(text) },
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            Text(text, fontFamily = Gothic, fontSize = 34.sp, lineHeight = 42.sp)
+                            Text(tightKana(text), fontFamily = Gothic, fontSize = 34.sp, lineHeight = 42.sp)
                             Text(KanaCourse.unit(text)?.romaji.orEmpty(), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                         }
                     }
@@ -404,7 +404,7 @@ internal fun KanaQuestionPage(
                     }
                 } else {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(q.prompt, fontFamily = glyphs, fontSize = if (q.unit.mark) 56.sp else 112.sp, lineHeight = if (q.unit.mark) 64.sp else 124.sp, modifier = Modifier.clearAndSetSemantics {})
+                        Text(tightKana(q.prompt), fontFamily = glyphs, fontSize = if (q.unit.mark) 56.sp else 112.sp, lineHeight = if (q.unit.mark) 64.sp else 124.sp, modifier = Modifier.clearAndSetSemantics {})
                         if (q.unit.mark) Text("How is it said?", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
                     }
                 }
@@ -460,7 +460,7 @@ private fun Feedback(q: KanaQuestion, step: KanaStep.Ask, onSay: (String) -> Uni
     if (q.unit.mark) {
         // The card says all of this.
         Column(Modifier.clearAndSetSemantics {}, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(q.prompt, fontFamily = glyphs, fontSize = 48.sp, lineHeight = 56.sp)
+            Text(tightKana(q.prompt), fontFamily = glyphs, fontSize = 48.sp, lineHeight = 56.sp)
             Text(q.answer, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.washi.pine)
             Text(soundLabel(q.unit).replaceFirstChar { it.uppercase() } + ".", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -477,7 +477,7 @@ private fun Feedback(q: KanaQuestion, step: KanaStep.Ask, onSay: (String) -> Uni
 private fun FeedbackKana(unit: KanaUnit, mark: String, color: Color, glyphs: FontFamily, onSay: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         // The card says both kana; the speaker says whose it is.
-        Text(unit.text, fontFamily = glyphs, fontSize = 72.sp, lineHeight = 82.sp, modifier = Modifier.clearAndSetSemantics {})
+        Text(tightKana(unit.text), fontFamily = glyphs, fontSize = 72.sp, lineHeight = 82.sp, modifier = Modifier.clearAndSetSemantics {})
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("$mark ${unit.romaji}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = color, modifier = Modifier.clearAndSetSemantics {})
             SayButton(label = "Say ${unit.romaji}", onClick = onSay)
@@ -527,7 +527,7 @@ private fun Options(q: KanaQuestion, step: KanaStep.Ask, onAnswer: (String) -> U
                                     Text(mark, fontFamily = glyphs, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = content, modifier = Modifier.clearAndSetSemantics {})
                                 }
                                 Text(
-                                    option,
+                                    tightKana(option),
                                     fontFamily = if (q.listen) glyphs else null,
                                     fontSize = if (q.listen) 34.sp else 22.sp,
                                     lineHeight = if (q.listen) 40.sp else 28.sp,
@@ -535,7 +535,7 @@ private fun Options(q: KanaQuestion, step: KanaStep.Ask, onAnswer: (String) -> U
                                     color = content,
                                 )
                                 // Asked by sound, the right kana's sound in writing too, for anyone who couldn't hear it.
-                                if (answered && right && q.listen) Text(q.prompt, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = content)
+                                if (answered && right && q.listen) Text(tightKana(q.prompt), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = content)
                             }
                             // In words as well, as on the word cards' grade buttons: ○ alone reads as a letter O to many.
                             if (state != null) Text(state, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, color = content, modifier = Modifier.clearAndSetSemantics {})
@@ -751,7 +751,7 @@ private fun ChartCell(unit: KanaUnit, chart: KanaChart, onSay: (String) -> Unit)
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(unit.text, fontFamily = Gothic, fontSize = 24.sp, lineHeight = 28.sp, color = ink)
+        Text(tightKana(unit.text), fontFamily = Gothic, fontSize = 24.sp, lineHeight = 28.sp, color = ink)
         Text(
             if (unit.mark) "" else unit.romaji,
             style = MaterialTheme.typography.labelSmall,

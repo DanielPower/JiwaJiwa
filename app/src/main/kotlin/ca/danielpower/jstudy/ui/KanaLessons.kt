@@ -163,7 +163,7 @@ private fun Katakana(vm: AppViewModel, preview: Boolean) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Text("$hiragana$katakana", fontFamily = Gothic, fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = 2.sp)
+                        Text(tightKana("$hiragana$katakana"), fontFamily = Gothic, fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = 2.sp)
                         Text(KanaCourse.unit(hiragana)!!.romaji, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -231,9 +231,9 @@ private fun PairRow(plain: String, marked: String, label: String, line: String?,
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         ) {
-            Text(plain, fontFamily = Gothic, fontSize = 34.sp, lineHeight = 50.sp)
+            Text(tightKana(plain), fontFamily = Gothic, fontSize = 34.sp, lineHeight = 50.sp)
             Text("→", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(marked, fontFamily = Gothic, fontSize = 34.sp, lineHeight = 50.sp)
+            Text(tightKana(marked), fontFamily = Gothic, fontSize = 34.sp, lineHeight = 50.sp)
         }
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -262,7 +262,7 @@ private fun Words(words: List<Word>, vm: AppViewModel, top: Dp = 4.dp) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(word.text, fontFamily = Gothic, fontSize = 22.sp, lineHeight = 30.sp)
+                Text(tightKana(word.text), fontFamily = Gothic, fontSize = 22.sp, lineHeight = 30.sp)
                 Column(Modifier.weight(1f)) {
                     Text(word.romaji, style = MaterialTheme.typography.titleSmall)
                     Text(word.meaning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -302,7 +302,7 @@ private fun SoundChart() {
                 for (cell in cells) {
                     val odd = cell.startsWith("!")
                     Text(
-                        cell.removePrefix("!"),
+                        tightKana(cell.removePrefix("!")),
                         style = MaterialTheme.typography.bodyMedium,
                         fontSize = 15.sp,
                         fontWeight = if (odd || i == 0) FontWeight.Bold else null,
