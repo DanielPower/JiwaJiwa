@@ -3017,7 +3017,7 @@ internal fun NoteMarker(textSize: TextUnit, open: Boolean, onClick: () -> Unit, 
  * takes the card's place until you go back.
  */
 @Composable
-private fun WordCard(
+internal fun WordCard(
     word: ReadingWord,
     reading: StoryReading,
     forgotten: Set<Long>,
@@ -3074,9 +3074,10 @@ private fun WordCard(
                 }
             }
         }
+        // At large text the title row is only the word, its reading and speaker, so the first meaning
+        // follows it on screen; "Full entry" and the status wait under that meaning (#953).
         if (large) PaneRow(wraps = true, spacing = 12.dp) {
             heading()
-            fullEntry()
         } else Row(verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), content = heading)
             fullEntry()
@@ -3085,81 +3086,96 @@ private fun WordCard(
         // A name (さん, 成田) is never a word to learn, even with a dictionary entry: finishing doesn't start it.
         val name = word.kind == WordKind.NAME
         // A warm-up has no status line: its reader can't read the kanji it would give, and "New" suggests something to learn.
-        if (entry != null && !reading.warmUp && !(name && reading.statuses[entry.id] == null && !LocalShowLevels.current && head.dictionary == null)) {
-            val status = reading.statuses[entry.id]
-            // A conjugated word's dictionary form leads the line: the mastery and meanings are its.
-            val from = head.dictionary?.takeIf { !grammarOnly }?.let { base ->
-                listOfNotNull("from $base", head.dictionaryReading, head.alsoWritten?.let { "also $it" }).joinToString(" ") + "  ·  "
-            } ?: head.alsoRead?.takeIf { !grammarOnly }?.let { "also $it  ·  " }.orEmpty()
-            PaneRow(wraps = large) {
-                val level = from + if (LocalShowLevels.current) levelLabel(entry.jlpt) + "  ·  " else ""
-                val stageColor = masteryColor(status?.mastery ?: 0)
-                Text(
-                    when {
-                        // A story's words you haven't started join your reviews when you finish it; a grammar page has none.
-                        status == null && name -> AnnotatedString(level.removeSuffix("  ·  "))
-                        status == null -> AnnotatedString(level + "New" + if (reading.lesson == null) ", joins your reviews when you finish" else "")
-                        status.suspended -> AnnotatedString(level + "Suspended")
-                        status.state == CardState.NEW -> AnnotatedString(level + "New")
-                        // Named in its own color, so a word that isn't red says what it is instead.
-                        else -> buildAnnotatedString {
-                            append(level)
-                            withStyle(SpanStyle(color = stageColor, fontWeight = FontWeight.Bold)) {
-                                append(MasteryRules.stage(status.mastery).label)
+        val statusLine: @Composable () -> Unit = {
+            if (entry != null && !reading.warmUp && !(name && reading.statuses[entry.id] == null && !LocalShowLevels.current && head.dictionary == null)) {
+                val status = reading.statuses[entry.id]
+                // A conjugated word's dictionary form leads the line: the mastery and meanings are its.
+                val from = head.dictionary?.takeIf { !grammarOnly }?.let { base ->
+                    listOfNotNull("from $base", head.dictionaryReading, head.alsoWritten?.let { "also $it" }).joinToString(" ") + "  ·  "
+                } ?: head.alsoRead?.takeIf { !grammarOnly }?.let { "also $it  ·  " }.orEmpty()
+                PaneRow(wraps = large) {
+                    val level = from + if (LocalShowLevels.current) levelLabel(entry.jlpt) + "  ·  " else ""
+                    val stageColor = masteryColor(status?.mastery ?: 0)
+                    Text(
+                        when {
+                            // A story's words you haven't started join your reviews when you finish it; a grammar page has none.
+                            status == null && name -> AnnotatedString(level.removeSuffix("  ·  "))
+                            status == null -> AnnotatedString(level + "New" + if (reading.lesson == null) ", joins your reviews when you finish" else "")
+                            status.suspended -> AnnotatedString(level + "Suspended")
+                            status.state == CardState.NEW -> AnnotatedString(level + "New")
+                            // Named in its own color, so a word that isn't red says what it is instead.
+                            else -> buildAnnotatedString {
+                                append(level)
+                                withStyle(SpanStyle(color = stageColor, fontWeight = FontWeight.Bold)) {
+                                    append(MasteryRules.stage(status.mastery).label)
+                                }
+                                append(MasteryRules.stageDetail(status.mastery, readingHidden = reading.readingHidden(word)))
                             }
-                            append(MasteryRules.stageDetail(status.mastery, readingHidden = reading.readingHidden(word)))
-                        }
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = if (large) Modifier.align(Alignment.CenterVertically) else Modifier.weight(1f, fill = false),
-                )
-                // A word you're reviewing can be marked forgotten: one Wrong review when you finish, never just for tapping it.
-                if (status != null && status.state == CardState.REVIEW && !status.suspended && reading.lesson == null) {
-                    Spacer(Modifier.width(8.dp))
-                    if (entry.id in forgotten) {
-                        Text("✓ Forgot", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        PaneButton(onClick = { onForgot(entry.id) }) {
-                            Text("Undo", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
-                        }
-                    } else {
-                        PaneButton(onClick = { onForgot(entry.id) }) {
-                            Text("I forgot this", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = if (large) Modifier.align(Alignment.CenterVertically) else Modifier.weight(1f, fill = false),
+                    )
+                    // A word you're reviewing can be marked forgotten: one Wrong review when you finish, never just for tapping it.
+                    if (status != null && status.state == CardState.REVIEW && !status.suspended && reading.lesson == null) {
+                        Spacer(Modifier.width(8.dp))
+                        if (entry.id in forgotten) {
+                            Text("✓ Forgot", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            PaneButton(onClick = { onForgot(entry.id) }) {
+                                Text("Undo", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                            }
+                        } else {
+                            PaneButton(onClick = { onForgot(entry.id) }) {
+                                Text("I forgot this", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                            }
                         }
                     }
                 }
             }
         }
+        if (!large) statusLine()
         PaneBody(large, spacing = 4.dp) {
-            // While a kana in it isn't clear, its sounds: the answer to a kana you're learning, a tap away.
-            // A changed form's follow its dictionary form's (ku · ru → ki · ta), unless that needs a second line.
-            if (!grammarOnly) {
-                val single = Romaji.pane(kana, reading.unclearKana)
-                val both = head.dictionary?.let { Romaji.pane(kana, reading.unclearKana, from = head.dictionaryReading ?: it) }
-                var fits by remember(word) { mutableStateOf(true) }
-                (if (fits) both ?: single else single)?.let {
+            val detail: @Composable () -> Unit = {
+                // While a kana in it isn't clear, its sounds: the answer to a kana you're learning, a tap away.
+                // A changed form's follow its dictionary form's (ku · ru → ki · ta), unless that needs a second line.
+                if (!grammarOnly) {
+                    val single = Romaji.pane(kana, reading.unclearKana)
+                    val both = head.dictionary?.let { Romaji.pane(kana, reading.unclearKana, from = head.dictionaryReading ?: it) }
+                    var fits by remember(word) { mutableStateOf(true) }
+                    (if (fits) both ?: single else single)?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            onTextLayout = { layout -> if (layout.hasVisualOverflow) fits = false },
+                        )
+                    }
+                }
+                if (!grammarOnly && points.isNotEmpty()) {
+                    GrammarLinks(word, title, points, onOpen = onFollow)
+                } else if (word.conjugated) {
                     Text(
-                        it,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        onTextLayout = { layout -> if (layout.hasVisualOverflow) fits = false },
+                        (if (word.surface != title) "${word.surface}: " else "") + word.conjugation.joinToString(", "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.secondary,
                     )
                 }
             }
-            if (!grammarOnly && points.isNotEmpty()) {
-                GrammarLinks(word, title, points, onOpen = onFollow)
-            } else if (word.conjugated) {
-                Text(
-                    (if (word.surface != title) "${word.surface}: " else "") + word.conjugation.joinToString(", "),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.secondary,
-                )
+            // At large text what the first meaning pushes down: the entry link, the status, the sounds and grammar.
+            val late: @Composable () -> Unit = {
+                if (large) {
+                    PaneRow(wraps = true) { fullEntry() }
+                    statusLine()
+                }
+                detail()
             }
+            if (!large) detail()
             val gloss = reading.names[word.surface]?.takeIf { name }
             if (gloss != null) {
                 // A name says what it is (成田: Narita, Tokyo's main international airport), set as a meaning is.
                 MeaningLine(null, gloss, compact = true)
+                if (large) late()
             } else if (entry == null) {
                 if (!grammarOnly) Text(
                     when {
@@ -3171,14 +3187,17 @@ private fun WordCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (large) late()
             } else {
                 // The chapter's sense first, unnumbered; the rest keep the word page's numbers.
                 // An empty numeral keeps the lead's text in line with the numbered senses under it.
                 val shown = reading.paneSenses(entry, word)
-                shown.forEach { (i, glosses) ->
+                shown.forEachIndexed { n, (i, glosses) ->
                     val numeral = i?.let(::numeral) ?: "".takeIf { shown.size > 1 }
                     MeaningLine(numeral, glosses.joinToString("; "), compact = true)
+                    if (large && n == 0) late()
                 }
+                if (large && shown.isEmpty()) late()
             }
             if (hint != null) Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
