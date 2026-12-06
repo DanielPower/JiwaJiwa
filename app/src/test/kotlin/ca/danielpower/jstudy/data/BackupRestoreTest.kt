@@ -83,6 +83,18 @@ class BackupRestoreTest {
     }
 
     @Test
+    fun `a backup keeps that the first lesson with a tilde has explained it`() {
+        assertTrue(!repo.tildeNoteSeen())
+        repo.markTildeNoteSeen()
+        val bytes = backup()
+        repo.resetAll()
+        assertTrue(!repo.tildeNoteSeen())
+
+        repo.importBackup(ByteArrayInputStream(bytes))
+        assertTrue(repo.tildeNoteSeen())
+    }
+
+    @Test
     fun `restoring over other progress replaces it`() {
         study()
         val bytes = backup()

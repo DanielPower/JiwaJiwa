@@ -2230,6 +2230,12 @@ class Repository internal constructor(
 
     fun markVerticalSeen() = store.setValues(mapOf("vertical_seen" to "1"))
 
+    /** Whether a grammar page has shown what ～ means in its title (#832): the first one does, later ones fold it. */
+    fun tildeNoteSeen(): Boolean = store.getValue(TILDE_NOTE) != null
+
+    /** Written when the page shows it, never when it's built, so a page made off screen doesn't use it up. */
+    fun markTildeNoteSeen() = store.setValues(mapOf(TILDE_NOTE to "1"))
+
     /** A kana's recorded sound, if the app has one. */
     fun kanaClip(text: String): Recording? {
         val (key, voice) = Recordings.kana(text)
@@ -2848,6 +2854,7 @@ class Repository internal constructor(
         /** The library genres you like, as comma-separated ids; empty once asked and skipped (#684). */
         private const val GENRES_LIKED = "genres_liked"
         /** Whether Read's note about the library is still to show: [NOTE_SHOW] or [NOTE_SEEN]. */
+        private const val TILDE_NOTE = "tilde_note"
         private const val LIBRARY_NOTE = "library_note"
         /** Set once you've tapped a word in a story yourself ([showsTapIntro]). */
         internal const val WORD_TAPPED = "word_tapped"

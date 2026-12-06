@@ -1683,6 +1683,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                     onBlank = close,
                     onRead = vm::readAfterLesson,
                     onPlayLine = vm::playStoryLine,
+                    onTildeShown = vm::tildeNoteShown,
                     modifier = Modifier.weight(1f).fillMaxWidth().then(tapToClear),
                 )
             } else if (style.vertical && !reading.glossed) {
@@ -2067,9 +2068,15 @@ internal fun LessonPage(
     onRead: () -> Unit,
     onPlayLine: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    onTildeShown: () -> Unit = {},
 ) {
     val reading = state.reading
     val blocks = remember(topic) { Lessons.blocks(topic) }
+    // What ～ means opens the first page that has one (#832); after that it folds under a row at the foot.
+    val tilde = remember(topic) { Lessons.tildeNote(topic) }
+    val tildeFirst = !state.tildeSeen
+    var tildeOpen by remember(topic.id) { mutableStateOf(false) }
+    if (tilde != null && tildeFirst) LaunchedEffect(topic.id) { onTildeShown() }
     // Furigana and romaji at the reader's size, even over the smaller prose and tables: the
     // readings (the こ of 来ない) are what a lesson is there to show.
     val rubySize = (size * RUBY_RATIO).sp
@@ -2163,9 +2170,7 @@ internal fun LessonPage(
         ) {
             Tag("Grammar", MaterialTheme.colorScheme.secondary)
             val body = MaterialTheme.typography.bodyLarge
-            remember(topic) { Lessons.tildeNote(topic) }?.let {
-                Rich(it, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            if (tilde != null && tildeFirst) Rich(tilde, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
             for ((n, block) in blocks.withIndex()) {
                 // The first block folded under More: the row that opens it, then the rest only once it's open.
                 if (block.more && !blocks[n - 1].more) {
@@ -2219,6 +2224,10 @@ internal fun LessonPage(
                         }
                     }
                 }
+            }
+            if (tilde != null && !tildeFirst) {
+                MoreRow("～", tildeOpen, label = "What ～ means") { tildeOpen = !tildeOpen }
+                if (tildeOpen) Rich(tilde, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (then == null && reading.fromStories.isNotEmpty()) {
                 Column(Modifier.padding(top = 8.dp)) {
@@ -2295,7 +2304,7 @@ internal fun WrittenJapanese(
 
 /** The row that opens and closes what a grammar page folds under "More on [pattern]". */
 @Composable
-private fun MoreRow(pattern: String, open: Boolean, onClick: () -> Unit) {
+private fun MoreRow(pattern: String, open: Boolean, label: String = "More on $pattern", onClick: () -> Unit) {
     Column {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Row(
@@ -2306,7 +2315,7 @@ private fun MoreRow(pattern: String, open: Boolean, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                wholeWords("More on $pattern"),
+                wholeWords(label),
                 fontFamily = Gothic,
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
