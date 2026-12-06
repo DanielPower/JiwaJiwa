@@ -2719,11 +2719,20 @@ class Repository internal constructor(
      * Each open story's next chapter with nothing new to learn, best first ([rankNothingNew]): the story you're
      * reading (the one you left part way, else read last), then others started, then genres you like, then the shortest.
      */
-    fun nothingNew(path: List<SeriesEntry>, liked: Set<String> = likedGenres(), place: ReaderPlace? = readerPlace()): List<ChapterEntry> {
-        val chapters = path.flatMap { it.chapters }
-        val reading = chapters.firstOrNull { it.story.id == place?.storyId && !it.read }?.series?.id
-            ?: chapters.filter { it.read }.maxByOrNull { it.story.readAt ?: 0 }?.series?.id
+    fun nothingNew(
+        path: List<SeriesEntry>,
+        liked: Set<String> = likedGenres(),
+        place: ReaderPlace? = readerPlace(),
+        reading: String? = reading(path, place),
+    ): List<ChapterEntry> {
         return rankNothingNew(path, liked, reading) { needs.getValue(it.chapter.story.id).running }
+    }
+
+    /** The story you're reading, by id: the one you left part way, else the one you read last. */
+    fun reading(path: List<SeriesEntry>, place: ReaderPlace? = readerPlace()): String? {
+        val chapters = path.flatMap { it.chapters }
+        return chapters.firstOrNull { it.story.id == place?.storyId && !it.read }?.series?.id
+            ?: chapters.filter { it.read }.maxByOrNull { it.story.readAt ?: 0 }?.series?.id
     }
 
     /** Whether grammar locks [entry], so its story stops there rather than skip it ([Suggest.after]). */

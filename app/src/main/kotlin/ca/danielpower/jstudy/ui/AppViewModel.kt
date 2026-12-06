@@ -307,6 +307,8 @@ sealed interface Screen {
         val sceneWaits: Map<String, String> = emptyMap(),
         /** The ids of the stories off the main line ([Repository.isBranch]), as Home counts them. */
         val offMain: Set<String> = emptySet(),
+        /** The story you're reading, by id ([Repository.reading]): Read's headline stays on it while Home offers something else (#875). */
+        val reading: String? = null,
         /** Asked for from the limit sheet: the chapters with nothing new lead, as they do past the limit (#311). */
         val nothingNewFirst: Boolean = false,
         /** The library's genres, in the order its chips show them. */
@@ -1310,7 +1312,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     private fun showStories(nothingNewFirst: Boolean = false) = repo.onePath {
         val path = repo.storyPath()
-        val nothingNew = nothingNew(path)
+        // Worked out once: Nothing new ranks it first, and the path bar's line names it.
+        val reading = repo.reading(path)
+        val nothingNew = repo.nothingNew(path, reading = reading)
         val next = repo.suggestedChapter(now())
         // The chapters whose first line the Read tab shows: each story's next, and those with nothing new.
         val aside = repo.warmUpsAside()
@@ -1334,6 +1338,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             follows = repo.follows(path),
             sceneWaits = repo.sceneWaitNotes(path),
             offMain = path.filter { repo.isBranch(it.series) }.mapTo(HashSet()) { it.series.id },
+            reading = reading,
             nothingNewFirst = nothingNewFirst,
             genres = repo.genres(),
             liked = repo.likedGenres(),
