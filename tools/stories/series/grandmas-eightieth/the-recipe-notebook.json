@@ -1,6 +1,6 @@
 {
   "title": "The recipe notebook",
-  "plot": "Grandma brings out her old notebook of the family's recipes, the newest written only last month, with her own mother's handwriting in an envelope inside. They try the weekend's menu as tonight's dinner: soy sauce chicken, pork with vegetables, and Grandma never once looks at the book.",
+  "plot": "Grandma brings out her old notebook of the family's recipes, the newest written only this year, with her own mother's handwriting in an envelope inside. They try the weekend's menu as tonight's dinner: soy sauce chicken, pork with vegetables, and Grandma never once looks at the book.",
   "readings": {
     "鶏肉": "とりにく"
   },
@@ -45,8 +45,8 @@
     ],
     [
       [
-        "おばあちゃん|「それは、先月書いたの。」",
-        "\"I wrote that last month.\""
+        "おばあちゃん|「それは、今年書いたの。」",
+        "\"I wrote that this year.\""
       ]
     ],
     [
