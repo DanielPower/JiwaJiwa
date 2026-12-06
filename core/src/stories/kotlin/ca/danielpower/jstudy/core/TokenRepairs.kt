@@ -19,9 +19,22 @@ internal object TokenRepairs {
     /** Nouns ending in 方 read かた that aren't a verb's stem and ～方, though they look it. */
     private val NOT_HOW_TO = setOf("仕方")
 
+    /**
+     * Phrases the dictionary has whole whose last word conjugates (年を取った, 口が悪かった), so no fixed spelling
+     * finds them: the noun and particle as written, then any form of the verb or adjective, read as one word.
+     * Each is a repair of its own, which fires on its example.
+     */
+    private val ACROSS = listOf(
+        Across(setOf("年", "歳"), "を", setOf("取る", "とる"), "年を取った。"),
+        Across(setOf("口"), "が", setOf("悪い"), "口が悪かった。"),
+    )
+
     /** Tokens the tokenizer split wrong, as they should be, and how many of them that replaces. */
     val SPLIT_REPAIRS: List<Repair<Replacement>> = listOf(
         Repair("set phrases", "よろしくお願いします。") { phrase(tokens, i)?.let { listOf(it.first) replacing it.second } },
+    ) + ACROSS.map { p ->
+        Repair("${p.nouns.first()}${p.particle}${p.last.first()} across its particle", p.example) { p.read(this)?.let { listOf(it) replacing 3 } }
+    } + listOf(
         // 山の上, "on top of the hill", is 山, の and 上, not the surname the tokenizer knows it as.
         Repair("a name of two nouns and の", "山の上の、小さい村だよ。") { nounsOfName(t)?.let { it replacing 1 } },
         // どうやって, "how", is one word, not どう and やる's ～て, and a 行く or 来る after it is the verb of its
@@ -518,4 +531,25 @@ internal object TokenRepairs {
             }
         },
     )
+}
+
+/**
+ * A phrase of [nouns], [particle] and [last], a verb or adjective in any form, which the dictionary has as one
+ * word (年を取る); [example] uses it conjugated.
+ */
+internal class Across(val nouns: Set<String>, val particle: String, val last: Set<String>, val example: String) {
+    /** The phrase starting at [w]'s token as one token, conjugated as its last word is, or null when it isn't there. */
+    fun read(w: Window): Morpheme? {
+        val noun = w.t
+        val particle = w.next ?: return null
+        val last = w.after ?: return null
+        if (noun.pos != "名詞" || noun.surface !in nouns) return null
+        if (particle.pos != "助詞" || particle.surface != this.particle) return null
+        if (!last.isInflectingHead || last.base !in this.last) return null
+        val head = noun.surface + particle.surface
+        return Morpheme(
+            head + last.surface, last.pos, last.pos2, last.pos3, last.form, last.type, head + last.base,
+            noun.readingOrSurface + particle.readingOrSurface + last.readingOrSurface,
+        )
+    }
 }
