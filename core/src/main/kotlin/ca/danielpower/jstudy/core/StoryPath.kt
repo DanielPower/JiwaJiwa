@@ -126,9 +126,29 @@ data class PathSeries(
      * each one's id, and when the app that moved it came out, in epoch milliseconds ([StoryCatalog.movedPast]).
      */
     val moved: Map<String, Long> = emptyMap(),
+    /** Its place in the library (#684). Read, but nothing uses it yet. */
+    val kind: StoryKind = if (prologue) StoryKind.PROLOGUE else if (side) StoryKind.LIBRARY else StoryKind.FOUNDATION,
+    /** For a library story, the foundation or core chapter it starts from. */
+    val from: String? = null,
+    /** A library story's genres from tools/stories/genres.json, its primary first. */
+    val genres: List<String> = emptyList(),
+    /** The JLPT level it reads at ("N5"), shown only to learners who picked a level. */
+    val level: String? = null,
 ) {
     /** A one-chapter story opens straight to its chapter, with no chapter list. */
     val single get() = chapters.size == 1
+}
+
+/** Where a story sits: the shared foundation, the optional N4 core, the library by genre, or the kana warm-ups. */
+enum class StoryKind(val id: String) {
+    FOUNDATION("foundation"),
+    CORE("core"),
+    LIBRARY("library"),
+    PROLOGUE("prologue");
+
+    companion object {
+        fun parse(id: String) = entries.firstOrNull { it.id == id }
+    }
 }
 
 /**
@@ -608,6 +628,11 @@ object StoryPath {
                 narrator = o["narrator"]?.jsonPrimitive?.content?.ifBlank { null },
                 prologue = o["prologue"]?.jsonPrimitive?.boolean ?: false,
                 moved = o["moved"]?.jsonObject.orEmpty().mapValues { Instant.parse(it.value.jsonPrimitive.content).toEpochMilli() },
+                kind = o["kind"]?.jsonPrimitive?.content?.let { StoryKind.parse(it) }
+                    ?: if (o["prologue"]?.jsonPrimitive?.boolean == true) StoryKind.PROLOGUE else if (o["side"]?.jsonPrimitive?.boolean == true) StoryKind.LIBRARY else StoryKind.FOUNDATION,
+                from = o["from"]?.jsonPrimitive?.content,
+                genres = o.texts("genres"),
+                level = o["level"]?.jsonPrimitive?.content,
                 chapters = o.getValue("chapters").jsonArray.mapIndexed { i, c ->
                     val ch = c.jsonObject
                     val topic = ch["topic"]?.jsonPrimitive?.content

@@ -31,14 +31,19 @@ object StorySource {
     /** path.json as it should be for the stories in [root]'s tools/stories. */
     fun pathJson(root: File): String {
         val dir = dir(root)
-        val ids = read(File(dir, "stories.json")).jsonArray.map { it.jsonPrimitive.content }
+        val listing = read(File(dir, "stories.json"))
+        // A plain list of story ids, or that list as "stories" beside the named checkpoints ("points").
+        val ids = (if (listing is JsonObject) listing.getValue("stories") else listing).jsonArray.map { it.jsonPrimitive.content }
         val all = File(dir, "series").listFiles { f -> f.isDirectory }.orEmpty()
         // A folder with no story.json holds chapters moved into another story (see story()).
         val folders = all.filter { File(it, "story.json").exists() }.map { it.name }.toSet()
         require(folders == ids.toSet()) {
             "tools/stories/stories.json and series/ disagree: listed only ${ids - folders}, folders only ${folders - ids.toSet()}"
         }
-        val stories = ids.map { story(File(dir, "series/$it")) }
+        val metas = ids.associateWith { read(File(dir, "series/$it/story.json")).jsonObject }
+        val built = ids.map { story(File(dir, "series/$it")) }
+        val shelf = Shelf(built, (listing as? JsonObject)?.get("points")?.jsonObject.orEmpty(), genres(dir))
+        val stories = built.map { s -> JsonObject(s + shelf.place(s.text("id"), metas.getValue(s.text("id")))) }
         val listed = stories.flatMap { s -> s.getValue("chapters").jsonArray.map { it.jsonObject.text("id") } }
         require(listed.size == listed.toSet().size) { "a chapter is in two stories: ${listed.groupBy { it }.filter { it.value.size > 1 }.keys}" }
         val moved = all.filter { it.name !in folders }.flatMap { f ->
@@ -139,6 +144,81 @@ object StorySource {
             c["kana"]?.let { put("kana", it) }
         }
     }
+
+    /**
+     * Where each story sits in the library (#684): its kind, the chapter a
+     * library story starts from, its genres and level. Each may be left out,
+     * and is then worked out from the old fields: a prologue is a prologue, a
+     * side story or one that branches off a chapter (`after` names a chapter)
+     * is a library story starting from that chapter, and the rest are the
+     * foundation. Nothing reads these yet (#702).
+     */
+    private class Shelf(stories: List<JsonObject>, points: Map<String, JsonElement>, private val genres: List<String>) {
+        private val order = stories.flatMap { s -> s.getValue("chapters").jsonArray.map { it.jsonObject.text("id") } }
+        private val last = stories.associate { s -> s.text("id") to s.getValue("chapters").jsonArray.last().jsonObject.text("id") }
+
+        /** Named checkpoints, each to its chapter: a chapter id, or a story id for its last chapter. */
+        val points: Map<String, String> = points.mapValues { (name, at) ->
+            require(name.matches(SLUG)) { "stories.json: checkpoint \"$name\" should be lowercase words joined by hyphens" }
+            chapter(at.jsonPrimitive.content) ?: throw IllegalArgumentException("stories.json: checkpoint $name names ${at.jsonPrimitive.content}, which is no story or chapter")
+        }
+
+        private fun chapter(at: String) = if ('/' in at) at.takeIf { it in order } else last[at]
+
+        fun place(id: String, meta: JsonObject): Map<String, JsonElement> {
+            val side = meta["side"]?.jsonPrimitive?.boolean == true
+            val prologue = meta["prologue"]?.jsonPrimitive?.boolean == true
+            val after = meta["after"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty()
+            val kind = meta["kind"]?.jsonPrimitive?.content?.let { k ->
+                StoryKind.parse(k) ?: throw IllegalArgumentException("$id: \"kind\" is $k, not one of ${StoryKind.entries.joinToString { it.id }}")
+            } ?: when {
+                prologue -> StoryKind.PROLOGUE
+                side || after.any { '/' in it } -> StoryKind.LIBRARY
+                else -> StoryKind.FOUNDATION
+            }
+            require(!side || kind == StoryKind.LIBRARY) { "$id: a side story is a library story, not ${kind.id}" }
+            require(prologue == (kind == StoryKind.PROLOGUE)) { "$id: a prologue has \"prologue\": true and \"kind\": \"prologue\", or neither" }
+            val from = when {
+                "from" in meta -> {
+                    require(kind == StoryKind.LIBRARY) { "$id: only a library story has \"from\"; a ${kind.id} story follows its \"after\"" }
+                    val at = meta.text("from")
+                    points[at] ?: chapter(at) ?: throw IllegalArgumentException("$id: \"from\" is $at, which is no checkpoint, story or chapter")
+                }
+                kind == StoryKind.LIBRARY -> {
+                    // Until the headers are rewritten (#704), a library story starts from its one "after".
+                    require(after.size == 1) { "$id: a library story starts from one chapter: give it \"from\"" }
+                    chapter(after.single()) ?: throw IllegalArgumentException("$id: \"after\" names ${after.single()}, which is no story or chapter")
+                }
+                else -> null
+            }
+            val named = meta["genres"]?.jsonArray?.map { it.jsonPrimitive.content }
+            if (named != null) {
+                require(kind == StoryKind.LIBRARY) { "$id: only a library story has \"genres\"" }
+                require(named.size in 1..2 && named.toSet().size == named.size) { "$id: \"genres\" is one genre, then an optional second" }
+                for (g in named) require(g in genres) { "$id: genre \"$g\" isn't in tools/stories/genres.json (${genres.joinToString()})" }
+            }
+            val level = meta["level"]?.jsonPrimitive?.content?.also {
+                require(it in LEVELS) { "$id: \"level\" is $it, not one of ${LEVELS.joinToString()}" }
+            } ?: when (kind) {
+                StoryKind.CORE -> "N4"
+                // From the foundation's end on, a library story is N4 reading.
+                StoryKind.LIBRARY -> points["foundation-end"]?.let { end -> if (order.indexOf(from) >= order.indexOf(end)) "N4" else "N5" } ?: "N5"
+                else -> "N5"
+            }
+            return buildMap {
+                put("kind", JsonPrimitive(kind.id))
+                from?.let { put("from", JsonPrimitive(it)) }
+                if (!named.isNullOrEmpty()) put("genres", JsonArray(named.map(::JsonPrimitive)))
+                put("level", JsonPrimitive(level))
+            }
+        }
+    }
+
+    /** The genre ids a story may name, in the order Read shows them. */
+    private fun genres(dir: File): List<String> =
+        File(dir, "genres.json").takeIf { it.exists() }?.let { f -> read(f).jsonArray.map { it.jsonObject.text("id") } }.orEmpty()
+
+    private val LEVELS = listOf("N5", "N4", "N3", "N2", "N1")
 
     /** A paragraph's quotes marked with a speaker (ユキ|「…」) each go on a line of their own. */
     private fun lines(paragraphs: List<List<Pair<String, String>>>): List<List<Pair<String, String>>> = buildList {
@@ -260,7 +340,7 @@ object StorySource {
     }
 
     /** Keys holding ids, slugs or Japanese only. */
-    private val IDS = setOf("id", "after", "chapters", "topic", "points", "kana", "readings", "entries", "senses", "unmet", "voice", "narrator", "leads")
+    private val IDS = setOf("id", "after", "from", "kind", "genres", "level", "chapters", "topic", "points", "kana", "readings", "entries", "senses", "unmet", "voice", "narrator", "leads")
 
     /** A short list of the British spellings and usage that crept into glosses before; not every one there is. */
     private val BRITISH = Regex(

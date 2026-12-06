@@ -1,4 +1,11 @@
-[
+{
+  "points": {
+    "share-house-end": "share-house/goodbye",
+    "band-end": "the-band/summer-snow",
+    "yukis-song-end": "yukis-song/after-the-show",
+    "foundation-end": "white-car/to-the-sea"
+  },
+  "stories": [
   "kana-prologue",
   "arrival",
   "ramen-night",
@@ -63,4 +70,5 @@
   "soras-secret",
   "all-of-it",
   "new-strings"
-]
+  ]
+}
