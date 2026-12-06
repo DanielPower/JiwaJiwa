@@ -1318,7 +1318,7 @@
         "ここのはずなんだけど…。",
         "It's supposed to be here…"
       ],
-      "はず goes after a plain form just as it is: 着く, 着いた, 来ない, 高い. After a noun it takes の (ここのはず), and after a word like 暇 it takes な (暇なはず). End a sentence with だ: 着くはずだ.",
+      "はず goes after a plain form just as it is: 着く, 着いた, 来ない, 高い. After a noun it takes の (ここのはず), and after a word like 暇 it takes な (暇なはず). In speech it often ends on はず itself: 着くはず. Written, it's 着くはずだ.",
       [
         "電車は、もう着いたはずだ。",
         "The train should have arrived by now."
@@ -1364,8 +1364,9 @@
       ]
     },
     "more": [
-      "～と思う is a guess of your own. ～はず says it follows from the facts: 四時に着くと思う, I think we'll get there at four; 四時に着くはず, we should get there at four.",
-      "～はずがない says it can't be so: 嘘のはずがない, it can't be a lie.",
+      "English \"should\" also gives advice. はず never does: for advice, use ～ほうがいい: 休んだほうがいい, you should rest.",
+      "～と思う and ～でしょ are guesses of your own. ～はず says it follows from the facts: 四時に着くと思う, I think we'll get there at four; 四時に着くはず, we should get there at four.",
+      "～はずがない, or just はずない in speech, says it can't be so: そんなはずない, that can't be right.",
       "Politely: 着くはずです."
     ]
   }
