@@ -30,6 +30,7 @@ import androidx.test.core.app.ApplicationProvider
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.KanaKnown
+import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.data.FuriganaSegment
 import ca.danielpower.jstudy.data.Repository
 import ca.danielpower.jstudy.data.RepositoryFixture
@@ -213,13 +214,19 @@ class ScreenSemanticsTest {
         vm.editSetup { it.copy(kana = KanaKnown.BOTH, readLevel = 4, page = SetupPage.LEVEL) }
         await<Screen.Setup> { it.page == SetupPage.LEVEL }
         val text = nodes().map { it.said() }
-        for (level in 5 downTo 1) {
-            assertTrue("N$level has a description on the page", text.any { LEVEL_BLURBS.getValue(level) in it })
-            assertTrue("N$level has a name", text.any { LEVEL_NAMES.getValue(level) in it })
+        for (level in 5 downTo 0) {
+            assertTrue("level $level has a description on the page", text.any { LEVEL_BLURBS.getValue(level) in it })
+            assertTrue("level $level has a name", text.any { LEVEL_NAMES.getValue(level) in it })
         }
         val chip = nodes().single { it.config.getOrNull(SemanticsProperties.Role) == Role.RadioButton && it.said() == "N4" }
         val said = chip.config.getOrNull(SemanticsProperties.StateDescription)
         assertEquals("Selected. Elementary. ${LEVEL_BLURBS.getValue(4)}", said)
+        vm.editSetup { it.copy(readLevel = ReadLevel.NONE) }
+        await<Screen.Setup> { it.readLevel == ReadLevel.NONE }
+        val none = nodes().single { it.config.getOrNull(SemanticsProperties.Role) == Role.RadioButton && it.said() == "None" }
+        assertEquals("Selected. Just starting. ${LEVEL_BLURBS.getValue(ReadLevel.NONE)}", none.config.getOrNull(SemanticsProperties.StateDescription))
+        vm.editSetup { it.copy(readLevel = 4) }
+        await<Screen.Setup> { it.readLevel == 4 }
         // The others keep the plain "not selected", with no description to repeat.
         val others = nodes().filter { it.config.getOrNull(SemanticsProperties.Role) == Role.RadioButton && it.said() in listOf("N5", "N3", "N2", "N1", "None") }
         assertTrue(others.all { it.config.getOrNull(SemanticsProperties.StateDescription) == null })

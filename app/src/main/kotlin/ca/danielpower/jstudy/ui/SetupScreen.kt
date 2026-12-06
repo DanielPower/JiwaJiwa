@@ -225,6 +225,7 @@ private fun ColumnScope.LevelPage(state: Screen.Setup, vm: AppViewModel) {
         "Words are grouped by the levels of the JLPT, the Japanese-Language Proficiency Test. " +
             "N5 is the first level and N1 the last.",
     )
+    Example("None", LEVEL_NAMES.getValue(ReadLevel.NONE), LEVEL_BLURBS.getValue(ReadLevel.NONE))
     for (level in 5 downTo 1) Example("N$level", LEVEL_NAMES.getValue(level), LEVEL_BLURBS.getValue(level))
 
     SectionLabel("Which level can you already read?", Modifier.padding(top = 8.dp))
@@ -238,10 +239,11 @@ private fun ColumnScope.LevelPage(state: Screen.Setup, vm: AppViewModel) {
 }
 
 /** What each level's name means to a learner, shown on setup's level page and read out when its chip is picked. */
-internal val LEVEL_NAMES = mapOf(5 to "Beginner", 4 to "Elementary", 3 to "Intermediate", 2 to "Upper intermediate", 1 to "Advanced")
+internal val LEVEL_NAMES = mapOf(ReadLevel.NONE to "Just starting", 5 to "Beginner", 4 to "Elementary", 3 to "Intermediate", 2 to "Upper intermediate", 1 to "Advanced")
 internal val LEVEL_BLURBS = mapOf(
-    5 to "Everyday basics, like 水 (water) and 行く (to go).",
-    4 to "Simple daily talk and short texts, like 忙しい (busy) and 予定 (plan).",
+    ReadLevel.NONE to "New to Japanese, or still learning kana. Start from the first story.",
+    5 to "You read hiragana and katakana and know everyday basics, like 水 (water), 行く (to go) and ～ます sentences.",
+    4 to "You follow simple daily talk and short texts, with grammar like ～たら and ～ても.",
     3 to "Ordinary conversation and simple reading.",
     2 to "Articles and shows on familiar topics, with the odd lookup.",
     1 to "Nearly anything, from novels to the news.",
@@ -252,7 +254,7 @@ internal val LEVEL_BLURBS = mapOf(
 @Composable
 internal fun ReadLevelChips(selected: Int, onSelect: (Int) -> Unit) {
     FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        WashiChip(selected = selected == ReadLevel.NONE, onClick = { onSelect(ReadLevel.NONE) }, label = "None")
+        WashiChip(selected = selected == ReadLevel.NONE, onClick = { onSelect(ReadLevel.NONE) }, label = "None", stateDescription = "Selected. ${LEVEL_NAMES.getValue(ReadLevel.NONE)}. ${LEVEL_BLURBS.getValue(ReadLevel.NONE)}".takeIf { selected == ReadLevel.NONE })
         for (level in 5 downTo 1) {
             WashiChip(selected = selected == level, onClick = { onSelect(level) }, label = "N$level", stateDescription = "Selected. ${LEVEL_NAMES.getValue(level)}. ${LEVEL_BLURBS.getValue(level)}".takeIf { selected == level })
         }
