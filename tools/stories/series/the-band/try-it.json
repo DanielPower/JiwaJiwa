@@ -28,7 +28,7 @@
     [["ユキ|「…『一人の夜じゃない』？」", "\"…'It's Not a Lonely Night'?\""], ["ダイチ|「長い！」", "\"Too long!\""]],
     [["リン|「…『夏の夜』。」", "\"…'Summer Night'.\""]],
     [["ユキ|「夏の夜…」", "\"Summer Night…\""], ["ユキ|「うん。それがいい。」", "\"Yeah. That's the one.\""]],
-    [["ダイチ|「『雪』と、『桜』と、『夏の夜』！」", "\"'Snow', 'Cherry Blossoms', and 'Summer Night'!\""], ["ダイチ|「祭りの曲が、できた！」", "\"Our festival set is ready!\""]],
+    [["ダイチ|「『雪』と、『桜』と、『夏の夜』！」", "\"'Snow', 'Cherry Blossoms', and 'Summer Night'!\""], ["ダイチ|「祭りの曲が、できた！」", "\"Our festival set is ready!\"", {"senses": {"できる": "to be ready"}}]],
     [["リン|「…もう一回。」", "\"…Again.\""]],
     [["私は、笑った。", "I laughed."], ["もう一回、歌おう。", "Let's sing it one more time."]]
   ]
