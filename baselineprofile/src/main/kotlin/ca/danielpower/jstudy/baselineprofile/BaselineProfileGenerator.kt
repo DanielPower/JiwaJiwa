@@ -50,7 +50,7 @@ class BaselineProfileGenerator {
 
     private fun MacrobenchmarkScope.readAChapter() {
         click(By.text("Read"), 10_000) || error("No Read tab")
-        find(By.text(Pattern.compile("(?i)your path")), 10_000) ?: error("Read tab didn't open")
+        find(By.text(Pattern.compile("(?i)(next on )?your path")), 10_000) ?: error("Read tab didn't open")
         // The first story card: its "Ch. 8 · 3 new words" line, whatever section it's in.
         click(By.text(Pattern.compile("Ch\\. \\d+ · .*")), 5_000) || error("No open story")
         // A story with chapters lists them first: the first one open that isn't read.

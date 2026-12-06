@@ -55,6 +55,21 @@ blocked there), so CI is the build check. Keep logic in `core` where you can.
   the level catch-up) waits for the new one, since the stories' sense pins
   and word lists are built against it. The new identity is recorded only
   after the swap, so a process killed mid-unpack starts it again.
+- Taps' work goes through `AppViewModel.launchIo`: one at a time, in the
+  order they came, on an IO thread. Its lock keeps the view model's own
+  state to one at a time and is let go on the IO thread, so a tap never
+  waits for the main thread to finish drawing something else (#665).
+- Progress writes are one at a time whichever thread makes them:
+  `ProgressStore.writing` holds the store's writer lock, and every
+  `transaction` and `setValues` takes it. A change that reads what it's
+  about to write holds it across both (`Repository.answer`,
+  `learnGrammar`, the level fill and catch-up). Reads don't take it, and a
+  path build takes it only when it has a record to update, so the Read
+  tab doesn't wait on the writer lock (SQLite still holds a read back
+  while a transaction is open, the words graph's `snapshot` included).
+  That's what lets work run beside the taps:
+  an update's level catch-up, the reader's place. A restore or reset takes
+  `swapping` first, then the writer lock; never the other way round.
 
 ## Design: Washi
 
@@ -166,8 +181,8 @@ with it:
 
 - Setup: "Welcome", "Both", "Next", "Start".
 - Tabs: "Read", "Review".
-- Read tab: the "Your path" section label and a story card's
-  "Ch. 8 · 3 new words" line.
+- Read tab: the "Next on your path" section label (a fresh install has
+  no "Your path" bar, #605) and a story card's "Ch. 8 · 3 new words" line.
 - A story's chapter list: "Ready" or "3 new" (alone or followed by " · ").
 - Into the chapter: a lesson's "Read chapter 1: …" button, or "Read it
   anyway"; any "Read …" but "Read it again".
