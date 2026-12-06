@@ -102,7 +102,7 @@ Kenta's uncle drives them down to the village's Obon dance in his black car. The
 
 The last morning. Kenta's father rides beside Yuki down to town for his doctor's visit, checks the beginner's mark, and watches her drive; at the hospital he calls it good driving, and asks Kenta to see a movie with him next time. On the road back to Tokyo, Kenta finds the old photo in his pocket and falls asleep in the back seat.
 
-- 201 words; 6 new of 6 allowed.
+- 203 words; 6 new of 6 allowed.
 - New: 付ける (つける, N5), 誕生日 (たんじょうび, N5), いってきます (N5), 年 (とし, N5), ゼロ (N5), 良い (よい, N5).
 
 ## Known at the end
