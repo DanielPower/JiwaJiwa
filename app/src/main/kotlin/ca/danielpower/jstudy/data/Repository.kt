@@ -820,11 +820,13 @@ class Repository internal constructor(
     /**
      * What the day's budget leaves for the level's fill ([ReviewBudget.room]), from its [fixed] cards
      * when the day began: kept for the day, so answering cards doesn't bring more in. Only [save]
-     * keeps it, so a question about a Study more not yet taken doesn't.
+     * keeps it, so a question about a Study more not yet taken doesn't. Home and the badge read
+     * this while a write may be under way, so it's kept only if nothing is writing; the next look
+     * keeps it, and nothing can have been answered meanwhile.
      */
     private fun budgetRoom(today: Long, fixed: Int, save: Boolean): Int {
         store.getValue(BUDGET)?.split(':')?.takeIf { it.size == 2 && it[0].toLongOrNull() == today }?.get(1)?.toIntOrNull()?.let { return it }
-        return ReviewBudget.room(fixed).also { if (save) store.setValues(mapOf(BUDGET to "$today:$it")) }
+        return ReviewBudget.room(fixed).also { if (save) store.setValuesIfFree(mapOf(BUDGET to "$today:$it")) }
     }
 
     /**

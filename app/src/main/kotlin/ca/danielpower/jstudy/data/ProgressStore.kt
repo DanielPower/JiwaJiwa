@@ -77,6 +77,16 @@ class ProgressStore(
     /** [block], with no other thread writing meanwhile: for a change that reads what it's about to change. */
     inline fun <T> writing(block: () -> T): T = writer.withLock(block)
 
+    /** [setValues] if no other thread is writing, else nothing: for a read that keeps what it worked out, and must never wait. */
+    fun setValuesIfFree(values: Map<String, String>) {
+        if (!writer.tryLock()) return
+        try {
+            setValues(values)
+        } finally {
+            writer.unlock()
+        }
+    }
+
     override fun onOpen(db: SQLiteDatabase) {
         opened++
         // On every open, as a restored backup may be from before a move.
