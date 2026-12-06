@@ -38,6 +38,17 @@ internal object TokenRepairs {
     /** Counted nouns the tokenizer keeps whole, a number and its counter in one token: 一つ, ひとり. */
     private val COUNTED = setOf("一つ", "二つ", "三つ", "1つ", "１つ", "2つ", "２つ", "ひとつ", "ふたつ", "一人", "二人", "ひとり", "ふたり")
 
+    /**
+     * 来る's causative, which the tokenizer reads as [misread] (written [surface]) and せる: 来る's stem [come]
+     * and させる, as する's さ and せる read (勉強させる), so the reader sees 来る and the causative.
+     */
+    private fun comeCausative(t: Morpheme, next: Morpheme?, surface: String, misread: String, come: Morpheme) =
+        if (t.surface == surface && t.base == misread && next?.pos == "動詞" && next.pos2 == "接尾" && next.base == "せる") {
+            listOf(come, next.copy(surface = "さ" + next.surface, base = "させる", reading = "さ" + next.readingOrSurface)) replacing 2
+        } else {
+            null
+        }
+
     /** Whether [t] is できる, which the stories pin "to be able to do". */
     private fun dekiru(t: Morpheme) = t.pos == "動詞" && t.base in setOf("できる", "出来る")
 
@@ -354,6 +365,26 @@ internal object TokenRepairs {
             } else {
                 null
             }
+        },
+        // こられる in kana is 来る's "can come" (or passive) too, not the passive of こる, "to be stiff".
+        Repair("こられる in kana", "明日、こられる？") {
+            val next = next
+            if (t.surface == "こら" && t.base == "こる" && next?.pos == "動詞" && next.pos2 == "接尾" && next.base == "れる") {
+                listOf(
+                    Morpheme("こ", "動詞", "自立", "*", "未然形", "カ変・クル", "くる", "こ"),
+                    next.copy(surface = "ら" + next.surface, base = "られる", reading = "ら" + next.readingOrSurface),
+                ) replacing 2
+            } else {
+                null
+            }
+        },
+        // 来させる is 来る's causative, "make or let come", as する's is させる: not 来す, "to bring about", and せる.
+        Repair("来させる", "弟を来させた。") {
+            comeCausative(t, next, "来さ", "来す", Morpheme("来", "動詞", "自立", "*", "未然形", "カ変・来ル", "来る", "こ"))
+        },
+        // And in kana, こさせる, not こす, "to cross", and せる.
+        Repair("こさせる in kana", "弟をこさせた。") {
+            comeCausative(t, next, "こさ", "こす", Morpheme("こ", "動詞", "自立", "*", "未然形", "カ変・クル", "くる", "こ"))
         },
         // 作り方, 使い方 and the like, which the tokenizer knows as nouns of their own, are a verb's stem and ～方,
         // "how to": the verb is the word to learn, and 方 the grammar, as in 行き方, which it reads that way already.

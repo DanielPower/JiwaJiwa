@@ -253,6 +253,7 @@ entry (いらっしゃいませ) is read as that word instead. でも, けど, �
 The reader reads ～られる on a る verb (食べられる, 来られる) and spoken
 食べれる, 来れる as "can" (the `potential` point), and ～れる / ～られる on a
 う verb or する as the passive. For a passive on a る verb, reword.
+来させる and こさせる are 来る's causative (#873), in kanji or kana.
 
 Write naturally: the reader handles everyday speech the tokenizer gets wrong
 (the repairs in `TokenRepairs.kt`, each with its example sentence and a case in `ReaderTrapsTest`). If it
