@@ -711,11 +711,8 @@ class Reader(private val lexicon: Lexicon) {
         /** Nouns the tokenizer sometimes files as dependent (grammar) nouns, though they're words: 日 in 最後の日です. */
         private val TIME_NOUNS = setOf("日")
 
-        /**
-         * Spellings the tokenizer reads the rarer way, read the everyday way
-         * unless a chapter pins them otherwise (see [words]).
-         */
-        val DEFAULT_READINGS = mapOf("何時" to "なんじ", "描く" to "かく", "弦" to "げん", "弾く" to "ひく", "日本" to "にほん")
+        /** [StoryReadings.EVERYDAY]'s readings, read unless a chapter pins them otherwise (see [words]). */
+        val DEFAULT_READINGS = StoryReadings.EVERYDAY.mapValues { it.value.kana }
 
         /** Verbs of going or coming that a purpose (～に行く) goes with. */
         private val MOVING = setOf("行く", "来る", "帰る", "戻る", "出る", "出かける")

@@ -88,6 +88,31 @@ object StoryReadings {
     /** The reading a card for a bare number shows: the one said when counting (Lesson Planner, #652). */
     val COUNTING = mapOf("四" to "よん", "七" to "なな", "九" to "きゅう")
 
+    /** A spelling's everyday [kana], and the formal one the word pane names beside it ([also]), if any. */
+    data class Everyday(val kana: String, val also: String? = null)
+
+    /**
+     * Spellings the stories' tokenizer reads the formal or rarer way, read
+     * the everyday way unless a chapter pins them otherwise (#781): the
+     * reader's furigana, so the card, the end page and the word page too.
+     * [Everyday.also] is a formal reading of the same word, which the pane
+     * keeps as "also みょうごにち"; a reading that's another word (大勢
+     * たいせい, 米 べい) has none.
+     */
+    val EVERYDAY = mapOf(
+        "何時" to Everyday("なんじ"),
+        "描く" to Everyday("かく"),
+        "弦" to Everyday("げん"),
+        "弾く" to Everyday("ひく"),
+        "日本" to Everyday("にほん"),
+        "明後日" to Everyday("あさって", "みょうごにち"),
+        "一昨年" to Everyday("おととし", "いっさくねん"),
+        "昨夜" to Everyday("ゆうべ", "さくや"),
+        "鶏肉" to Everyday("とりにく", "けいにく"),
+        "大勢" to Everyday("おおぜい"),
+        "米" to Everyday("こめ"),
+    )
+
     fun write(readings: Map<Long, Reading>): String =
         if (readings.isEmpty()) "{}\n"
         else readings.entries.sortedBy { it.key }.joinToString(",\n", "{\n", "\n}\n") { (id, r) ->

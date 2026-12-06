@@ -150,7 +150,11 @@ Study and scheduling:
   the built `stories/readings.json`, #652): the reading first met in path
   order, not counting a word written in kana or a number before a counter
   (九 く in 九時); 四, 七 and 九 always show their counting reading, よん,
-  なな and きゅう (Lesson Planner, #652). No example sentences or pitch accent yet.
+  なな and きゅう (Lesson Planner, #652). Everyday words the tokenizer
+  reads the formal way are read the everyday way everywhere, from one
+  table (明後日 あさって, 鶏肉 とりにく; core `StoryReadings.EVERYDAY`,
+  #781), the pane keeping the formal reading as "also みょうごにち"; a
+  chapter pin that repeats it fails the check. No example sentences or pitch accent yet.
 
 Kana (back 2026-10-20, Daniel; first removed 2026-10-17, progress DB
 version 9 deleted the old kana cards):
