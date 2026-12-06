@@ -63,6 +63,27 @@ class GlossTest {
     }
 
     @Test
+    fun `a brief meaning keeps a note that makes it negative`() {
+        // あまり, 全然, なかなか (#882): without the note, "much" says the opposite.
+        assertEquals("(not) very; (not) much", Gloss.brief(listOf("(not) very", "(not) much")))
+        assertEquals("(not) at all; (not) a bit", Gloss.brief(listOf("(not) at all", "(not) a bit", "(not) in the least", "(not) in the slightest")))
+        assertEquals("(not even) a bit of", Gloss.plain("(not even) a bit of"))
+        assertEquals("(never) again", Gloss.plain("(never) again"))
+        assertEquals("not in the least (with neg. verb)", Gloss.plain("not in the least (with neg. verb)"))
+        assertEquals("(not) either (in a negative sentence)", Gloss.plain("(not) either (in a negative sentence)"))
+        assertEquals("(with neg) by no means", Gloss.plain("(with neg) by no means"))
+    }
+
+    @Test
+    fun `other notes about negatives still go`() {
+        assertEquals("whether", Gloss.plain("whether (or not)"))
+        assertEquals("to consume", Gloss.plain("to consume (with negative feelings)"))
+        assertEquals("light", Gloss.plain("light (i.e. not heavy)"))
+        // A kept note inside one that goes, goes with it.
+        assertEquals("go", Gloss.plain("go (but (not) far)"))
+    }
+
+    @Test
     fun `no glosses is an empty meaning`() {
         assertEquals("", Gloss.brief(emptyList()))
     }

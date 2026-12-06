@@ -45,12 +45,32 @@ object Gloss {
      * [gloss] without anything in brackets, nested ones too, so "dog (Canis
      * (lupus) familiaris)" is "dog"; one that's all brackets, "(something)",
      * stays as it is.
+     *
+     * A note that turns the gloss negative stays (#882): あまり's "(not) much"
+     * read "much" without it. That's [negations] and [negativeUse], and nothing
+     * else, since a wider rule changes too many meanings (#767).
      */
     fun plain(gloss: String): String {
-        var short = gloss
+        // Kept notes become placeholders the stripping can't see, unless a note around them goes.
+        val kept = mutableListOf<String>()
+        var short = innermost.replace(gloss) { m ->
+            if (!keeps(m.groupValues[1])) m.value else "\u0000${kept.size}\u0001".also { kept += m.value }
+        }
         // Innermost brackets first, until none are left.
         while (true) short = short.replace(innermost, "").takeIf { it != short } ?: break
+        short = placeholder.replace(short) { kept[it.groupValues[1].toInt()] }
         return short.trim().ifEmpty { gloss.trim() }
+    }
+
+    /** Notes that are part of a negative gloss: "(not) at all", "(not even) a bit of", "(never) again". */
+    private val negations = setOf("not", "not even", "never")
+
+    /** Notes that say the gloss goes with a negative: "not in the least (with neg. verb)", "(not) either (in a negative sentence)". */
+    private val negativeUse = Regex("""(with|in) (a )?neg(\.|ative)?( verb| sentence)?""")
+
+    private fun keeps(note: String): Boolean {
+        val n = note.trim().lowercase()
+        return n in negations || negativeUse.matches(n)
     }
 
     /**
@@ -61,5 +81,6 @@ object Gloss {
     fun pinned(glosses: List<String>, pin: String): Int? =
         glosses.indexOfFirst { it.trim() == pin || plain(it) == pin }.takeIf { it >= 0 }
 
-    private val innermost = Regex("""\s*\([^()]*\)""")
+    private val innermost = Regex("""\s*\(([^()]*)\)""")
+    private val placeholder = Regex("\u0000(\\d+)\u0001")
 }
