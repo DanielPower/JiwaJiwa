@@ -256,8 +256,9 @@ object StorySource {
 
     /**
      * A paragraph's quotes marked with a speaker (ユキ|「…」), [jp] says, each go on a line of their own, and so
-     * does a line written wholly in 『』 (a sign, a lyric): in with the narration, the sentence after it would
-     * run on from its closing 』 (#912).
+     * does a line written wholly in 『』 (a sign, a lyric) or 「」 (a quote with no speaker): in with the
+     * narration, the sentence after it would run on from its closing 』 (#912), and a quote would run on from
+     * the sentence before it (#1017).
      */
     private fun <T> lines(paragraphs: List<List<T>>, jp: (T) -> String): List<List<T>> = buildList {
         for (p in paragraphs) {
@@ -274,8 +275,11 @@ object StorySource {
         }
     }
 
-    /** Whether [jp] is written wholly in 『』: 『外の壁。』, but not 『チケット』って、書いてあった。 */
-    private fun written(jp: String) = jp.trim().let { it.startsWith('『') && it.endsWith('』') }
+    /**
+     * Whether [jp] is written wholly in 『』 or 「」: 『外の壁。』 or 「待ってるね。」, but not 『チケット』って、書いてあった。
+     * or 「帰る」と言った。
+     */
+    private fun written(jp: String) = jp.trim().let { (it.startsWith('『') && it.endsWith('』')) || (it.startsWith('「') && it.endsWith('」')) }
 
     /**
      * A grammar topic: its parts are Japanese lines with their English, and

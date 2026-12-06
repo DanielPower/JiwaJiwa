@@ -66,6 +66,9 @@ fun interface Lexicon {
 
     /** Each of entry [id]'s senses' glosses, in order, for a token repair's sense ([Morpheme.sense]). */
     fun senseGlosses(id: Long): List<List<String>> = emptyList()
+
+    /** Whether every sense of entry [id] is archaic (JMdict's arch): 二十年 read はたとせ. */
+    fun archaic(id: Long): Boolean = false
 }
 
 /**
@@ -638,7 +641,8 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
      * A number with its counter that's a word of its own: a dictionary word
      * whose reading isn't its pieces read in turn (一つ, 二人, 一回, 六本,
      * 二十歳). Others (三時, 三人, 五百円) are read a piece at a time, so you
-     * learn 三 and 時 rather than every pair. An hour is always read that
+     * learn 三 and 時 rather than every pair, and so is one whose only entry
+     * is archaic: 二十年 is にじゅうねん, not はたとせ (#1017). An hour is always read that
      * way, the number taking the sound it has before 時 (九時 is 九 read く
      * and 時), so 九 is learned rather than a word for each hour.
      */
@@ -661,7 +665,7 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
             val day = lexicon.find(text, if (month) "ついたち" else "いちにち") ?: return null
             return plain(group, WordKind.WORD, day.wordId).copy(reading = day.reading, ruby = ruby(text, day.reading)) to end
         }
-        val match = lexicon.find(text, null)?.takeIf { it.reading != pieces } ?: return null
+        val match = lexicon.find(text, null)?.takeIf { it.reading != pieces && !lexicon.archaic(it.wordId) } ?: return null
         if (group.size == 2 && group[1].surface == "時" && match.reading.endsWith("じ")) {
             val number = content(group[0])
             val said = match.reading.dropLast(1)

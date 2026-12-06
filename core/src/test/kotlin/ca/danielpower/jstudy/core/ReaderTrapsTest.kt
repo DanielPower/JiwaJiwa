@@ -669,6 +669,39 @@ class ReaderTrapsTest {
     }
 
     @Test
+    fun `a number and 年 are read a piece at a time, and 二十歳 and 二十日 stay words of their own`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        // Each number + 年 the stories use, and 二十年, whose only entry is the archaic はたとせ (#1017). 二十日 is はつか
+        // for the 20th and for twenty days alike (JMdict's two senses of one entry).
+        val cases = listOf(
+            "二十年、走った。" to "二/に 十/じゅう 年/ねん",
+            "二十年前のことだ。" to "二/に 十/じゅう 年/ねん",
+            "二十年も待った。" to "二/に 十/じゅう 年/ねん",
+            "この道を、もう三十年、走ってます。" to "三/さん 十/じゅう 年/ねん",
+            "十年、毎朝このバスです。" to "十/じゅう 年/ねん",
+            "警察で四十年、働いていた。" to "四/よん 十/じゅう 年/ねん",
+            "六十年前の物でしょ？" to "六/ろく 十/じゅう 年/ねん",
+            "もう、何年も前だ。" to "何/なん 年/ねん",
+            "あと一年、待ってくれ。" to "一/いち 年/ねん",
+            "五年くらいで。" to "五/ご 年/ねん",
+            "百年。" to "百/ひゃく 年/ねん",
+            "二十歳になった。" to "二十歳/はたち",
+            "十月二十日に走る。" to "十月/じゅうがつ 二十日/はつか",
+            "二十日までに、お願いします。" to "二十日/はつか",
+            "大会まで、あと二十日ぐらいだ。" to "二十日/はつか",
+        )
+        StoryTools.open(root).use { tools ->
+            val wrong = cases.mapNotNull { (text, want) ->
+                val got = tools.reader.words(text).filter { w -> w.surface.any { it in "一二三四五六七八九十百千何年" } }
+                    .joinToString(" ") { "${it.surface}/${it.reading}" }
+                if (got == want) null else "$text: $got, wanted $want"
+            }
+            assertEquals(emptyList(), wrong)
+        }
+    }
+
+    @Test
     fun `only the kana names a story lists are forced, not every kana word names json glosses`() {
         val root = File("..")
         assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")

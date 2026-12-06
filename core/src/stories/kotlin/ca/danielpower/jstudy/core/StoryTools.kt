@@ -139,6 +139,13 @@ class JdbcLexicon(private val conn: Connection) : Lexicon {
             Json.parseToJsonElement(getString(1)).jsonArray.map { it.jsonPrimitive.content }
         }
 
+    override fun archaic(id: Long): Boolean = archaicIds.getOrPut(id) {
+        query("SELECT misc FROM sense WHERE word_id = ?", id.toString()) { Json.parseToJsonElement(getString(1)).jsonArray.any { it.jsonPrimitive.content == "arch" } }
+            .let { it.isNotEmpty() && it.all { arch -> arch } }
+    }
+
+    private val archaicIds = HashMap<Long, Boolean>()
+
     /** How many senses an entry has. */
     fun senseCount(id: Long): Int =
         query("SELECT COUNT(*) FROM sense WHERE word_id = ?", id.toString()) { getInt(1) }.first()
