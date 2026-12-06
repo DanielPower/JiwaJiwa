@@ -7,10 +7,10 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import ca.danielpower.jstudy.core.BranchPoint
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.FuriganaMode
+import ca.danielpower.jstudy.core.Genre
 import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.HomeBuilt
@@ -35,6 +35,7 @@ import ca.danielpower.jstudy.core.PhoneVoice
 import ca.danielpower.jstudy.core.PreviewKana
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.Recording
+import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.StudyClock
 import ca.danielpower.jstudy.core.StudySession
 import ca.danielpower.jstudy.core.StudySettings
@@ -273,16 +274,24 @@ sealed interface Screen {
         val romaji: Map<String, String> = emptyMap(),
         /** The chapter Home suggests, whose story leads the list as "Next on your path". */
         val next: ChapterEntry? = null,
-        /** Where each library story, or a story that follows a chapter, branches off, by story id: "After Ramen night 3 · Which one?". */
-        val branches: Map<String, String> = emptyMap(),
-        /** The same branch points in full, by story id, for ordering the ones branching off your path. */
-        val branchPoints: Map<String, BranchPoint> = emptyMap(),
         /** What each open main-line story follows that you haven't read, by story id ([Repository.follows]). */
         val follows: Map<String, String> = emptyMap(),
         /** The ids of the stories off the main line ([Repository.isBranch]), as Home counts them. */
-        val offMain: Set<String> = branches.keys,
+        val offMain: Set<String> = emptySet(),
         /** Asked for from the limit sheet: the chapters with nothing new lead, as they do past the limit (#311). */
         val nothingNewFirst: Boolean = false,
+        /** The library's genres, in the order its chips show them. */
+        val genres: List<Genre> = emptyList(),
+        /** The genre ids you like ([Repository.likedGenres]): ranked first, nothing hidden. */
+        val liked: Set<String> = emptySet(),
+        /** Whether you've said what you like or skipped it, so the library door doesn't ask again. */
+        val genresAsked: Boolean = true,
+        /** "What do you like to read?" is open over the list. */
+        val picking: Boolean = false,
+        /** The one note telling someone who read before the library that it's new ([Repository.libraryNote]). */
+        val libraryNote: Boolean = false,
+        /** Whether a card says a story's JLPT level: only once a reading level is picked (#90). */
+        val showLevel: Boolean = false,
     ) : Screen
 
     /** A story with more than one chapter: its chapters, and why one is locked once you tap it. */
@@ -317,6 +326,8 @@ sealed interface Screen {
         val knewNew: Set<Long> = emptySet(),
         /** Vertical text just came back, with every kana clear: the reader's gear marks it until its menu is opened. */
         val verticalNew: Boolean = false,
+        /** Once read: the cast met in other chapters you'd read, so the end page's "New faces" leaves them out (#684). */
+        val metBefore: Set<String> = emptySet(),
     ) : Screen {
         /**
          * What to reopen after Android stops the app in the background (#462): the chapter being read, or the grammar
@@ -535,6 +546,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             repo.prepareDictionary()
             _speech.value = repo.speechSettings()
             DailyReminder.schedule(getApplication(), repo.reminder())
+            repo.decideLibraryNote(fresh = repo.needsSetup())
             if (repo.needsSetup()) {
                 _screen.value = Screen.Setup(repo.levelCounts(), reminderMinute = null)
             } else {
@@ -600,7 +612,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         trail.clear()
         session = null
         undo = null
-        val home = Screen.Home(repo.onePath { repo.dashboard(now()).let { it.copy(branch = homeBranch(it)) } })
+        val home = Screen.Home(repo.onePath { repo.dashboard(now()).let { d -> homeBranch(d).let { b -> d.copy(branch = b, branchGenre = b?.let(::primaryGenre)) } } })
         // A chapter added behind you is pointed out once (#374): this Home shows it, the next won't.
         (home.dashboard.next as? NextUp.Read)?.chapter?.takeIf { it.item.added }?.let { repo.surfaceAdded(listOf(it.item)) }
         homeBuilt = home to HomeBuilt(home.dashboard.today, now(), repo.progressStamp())
@@ -608,11 +620,15 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         viewModelScope.launch(Dispatchers.IO) { repo.saveWordGraph() }
     }
 
-    /** The newly opened branch [d]'s card names on its "or" line, recording that it has ([BranchMention]). */
+    /** The library story [d]'s card names on its "or" line, recording that it has ([BranchMention]): one you'd like, first. */
     private fun homeBranch(d: Dashboard): SeriesEntry? {
         val card = branchCard(d) ?: return null
-        return repo.mentionBranch(openBranches(repo.storyPath(), repo.branchPoints(), repo.readerPlace()), card.series.id, d.today)
+        return repo.mentionBranch(openLibrary(repo.storyPath(), repo.likedGenres(), repo.readerPlace()), card.series.id, d.today)
     }
+
+    /** [entry]'s first genre by its label, if it has one. */
+    private fun primaryGenre(entry: SeriesEntry): String? =
+        entry.series.genres.firstOrNull()?.let { id -> repo.genres().firstOrNull { it.id == id }?.label }
 
     /** Whether [screen] is the Home last built, moments ago, today, with nothing written since. */
     private fun homeCurrent(screen: Screen.Home): Boolean {
@@ -1229,7 +1245,6 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val lines = path.filter { it.shown }.map { it.next ?: it.chapters.first() } + nothingNew + listOfNotNull(next, aside?.let { it.next ?: it.chapters.first() })
         // A chapter added behind you is pointed out once (#374), on its story's card; not one folded away at your level, unless it leads.
         repo.surfaceAdded(path.filter { !it.atLevel || it.series.id == next?.series?.id }.mapNotNull { s -> s.next?.takeIf { it.added } })
-        val branchPoints = repo.branchPoints()
         _screen.value = Screen.Stories(
             path = path,
             aside = aside,
@@ -1238,12 +1253,43 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             place = repo.readerPlace(),
             romaji = repo.firstLineRomaji(lines),
             next = next,
-            branches = repo.branches(branchPoints),
-            branchPoints = branchPoints,
             follows = repo.follows(path),
             offMain = path.filter { repo.isBranch(it.series) }.mapTo(HashSet()) { it.series.id },
             nothingNewFirst = nothingNewFirst,
+            genres = repo.genres(),
+            liked = repo.likedGenres(),
+            genresAsked = repo.genresAsked(),
+            // Once library stories past the early tier are open, the library door asks what you like, once (#684).
+            picking = !repo.genresAsked() && libraryDoorOpen(path),
+            libraryNote = repo.libraryNote(),
+            showLevel = repo.readLevel() != ReadLevel.NONE,
         )
+    }
+
+    /**
+     * Whether the library's door has opened for you: a library story written for it, past the early tier, is
+     * open. That's when it first asks what you like to read (#684).
+     */
+    private fun libraryDoorOpen(path: List<SeriesEntry>) =
+        path.any { it.series.kind == StoryKind.LIBRARY && !it.series.earlyTier && !it.series.setInFoundation && it.shown && !it.atLevel }
+
+    /** Opens "What do you like to read?" over the Read tab. */
+    fun pickGenres() = _screen.update { if (it is Screen.Stories) it.copy(picking = true) else it }
+
+    /** Keeps the genres you like ([ids], none to skip) and closes the question, the list ranked by them. */
+    fun likeGenres(ids: List<String>) = launchIo {
+        repo.setLikedGenres(ids)
+        repo.libraryNoteSeen()
+        _screen.update { if (it is Screen.Stories) it.copy(picking = false, liked = ids.toSet(), genresAsked = true, libraryNote = false) else it }
+    }
+
+    /** Closes "What do you like to read?" unanswered; it asks again next time. */
+    fun closeGenres() = _screen.update { if (it is Screen.Stories) it.copy(picking = false) else it }
+
+    /** "Got it" on the library's note: it doesn't show again. */
+    fun libraryNoteSeen() = launchIo {
+        repo.libraryNoteSeen()
+        _screen.update { if (it is Screen.Stories) it.copy(libraryNote = false) else it }
     }
 
     /** Each story's next chapter when it has nothing new to learn ([SeriesEntry.nothingNewNext]), story order. */
@@ -1529,7 +1575,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         )
         val pace = repo.pace(at)
         // One path for all three, worked out after finishing, so the gate's count has this chapter's words.
-        val (next, rest, held) = repo.onePath {
+        val (steps, metBefore) = repo.onePath {
             val next = state.chapter?.let(::nextStep)
             // With no next chapter, something with nothing new to read.
             val rest = if (next != null) null else nothingNew(repo.storyPath()).firstOrNull { it.story.id != story.id }?.let {
@@ -1537,15 +1583,20 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 NextStep(it.story.id, "Next: $name · nothing new")
             }
             val held = state.chapter?.let { c -> repo.storyPath().firstOrNull { it.series.id == c.series.id } }?.chapters?.let(::gateHeld)
-            Triple(next, rest, held)
+            // A cameo in a library story is met again there so it stands alone; someone who knows them isn't told so.
+            val metBefore = repo.storyPath().flatMap { it.chapters }
+                .filter { it.read && it.story.id != story.id }
+                .flatMapTo(HashSet()) { c -> c.chapter.meets.map { it.name } }
+            Triple(next, rest, held) to metBefore
         }
+        val (next, rest, held) = steps
         viewModelScope.launch {
             delay(summaryAt - now())
             launchIo {
                 // Unless you've left it by now.
                 val open = _screen.value as? Screen.StoryReader
                 if (open == null || open.reading.story.id != story.id || open.impact != null) return@launchIo
-                _screen.value = open.copy(impact = impact, pace = pace, rest = rest, held = held)
+                _screen.value = open.copy(impact = impact, pace = pace, rest = rest, held = held, metBefore = metBefore)
                 refreshStory()
                 prefetchClips(open.next)
             }

@@ -261,6 +261,77 @@ object BranchMention {
     }
 }
 
+// ------------------------------------------------------------ the library
+
+/** A library story as Read and Home's "or" line rank it ([Library.rank], #684). */
+data class LibraryStory(
+    val id: String,
+    /** Its genre ids, the primary first. */
+    val genres: List<String>,
+    val earlyTier: Boolean,
+    val setInFoundation: Boolean,
+    /** Part way through: a chapter read or left part way, and not finished. */
+    val started: Boolean,
+    val finished: Boolean,
+    /** Its next open chapter has nothing new to learn. */
+    val nothingNew: Boolean,
+    /** New words in its next open chapter. */
+    val newWords: Int,
+    /** Its place in the stories' listing; a later one was added more recently. */
+    val order: Int,
+    /** When a chapter of it was last read, or left part way (the latest); 0 for never. */
+    val lastRead: Long = 0,
+)
+
+object Library {
+    /** Library cards shown before the foundation's end, before the rest fold away. */
+    const val FIRST = 3
+
+    /** Cards each genre chip shows before "More". */
+    const val SHOWN = 5
+
+    /** Chips appear once more than this many library stories are open, past the foundation's end. */
+    const val CHIPS_PAST = 6
+
+    /**
+     * [stories] in the order Read lists them and Home's "or" line picks from: the ones you're reading, the
+     * latest first; then the stories written for the library (before the foundation's end, the early tier
+     * only), then those set in the foundation that bring something new, then the rest, which are mostly
+     * short reads with nothing new. In each, a story in a genre you [liked] comes first, then one with
+     * something new, then fewer new words, then the newest. Finished ones go last, the latest read first.
+     * Liking only ranks: nothing is left out (#684).
+     */
+    fun rank(stories: List<LibraryStory>, liked: Set<String>, pastFoundation: Boolean): List<LibraryStory> {
+        val (finished, unfinished) = stories.partition { it.finished }
+        val (started, fresh) = unfinished.partition { it.started }
+        fun shelf(s: LibraryStory) = when {
+            !s.setInFoundation && (pastFoundation || s.earlyTier) -> 0
+            s.setInFoundation && !s.nothingNew -> 1
+            else -> 2
+        }
+        val order = compareBy<LibraryStory>(
+            { shelf(it) },
+            { if (it.genres.any(liked::contains)) 0 else 1 },
+            { if (it.nothingNew) 1 else 0 },
+            { it.newWords },
+        ).thenByDescending { it.order }
+        return started.sortedByDescending { it.lastRead } + fresh.sortedWith(order) + finished.sortedByDescending { it.lastRead }
+    }
+
+    /**
+     * Of the [ranked] stories, those Home's "or" line may name as a new story: not started, and written for
+     * the library, so never one set in the foundation's scenes; before the foundation's end, only the early
+     * tier (#684). The caller keeps only those whose first chapter is open.
+     */
+    fun offers(ranked: List<LibraryStory>, pastFoundation: Boolean): List<LibraryStory> =
+        ranked.filter { !it.started && !it.finished && !it.setInFoundation && (pastFoundation || it.earlyTier) }
+
+    /** The genres liked, as saved: comma-separated ids. */
+    fun parseLiked(value: String?): Set<String> = value?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet().orEmpty()
+
+    fun formatLiked(liked: Collection<String>): String = liked.joinToString(",")
+}
+
 // ------------------------------------------------------------ words over time
 
 /** How many words had been seen (started), known and mastered by the end of [day]. Each count includes the next. */

@@ -15,7 +15,9 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToKey
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -53,9 +55,9 @@ class ScreenSemanticsTest {
     // Cleared after each case, so the view model's jobs end with it.
     private val viewModels = ViewModelStore()
 
-    /** The app as it runs on a fresh install, on its first setup page; [extras] as for [RepositoryFixture]. */
-    private fun launch(extras: Boolean = false) {
-        fixture = RepositoryFixture(extras)
+    /** The app as it runs on a fresh install, on its first setup page; [extras] and [shelf] as for [RepositoryFixture]. */
+    private fun launch(extras: Boolean = false, shelf: Boolean = false) {
+        fixture = RepositoryFixture(extras, shelf = shelf)
         // The view model takes the app's repository from Repository.get: hand it the fixture's.
         Repository::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, fixture.repo)
         val factory = object : ViewModelProvider.Factory {
@@ -76,8 +78,8 @@ class ScreenSemanticsTest {
     }
 
     /** The app as it runs, after setup with [kana] read already and the stories [vertical] or not. */
-    private fun start(kana: KanaKnown = KanaKnown.BOTH, vertical: Boolean = false, extras: Boolean = false) {
-        launch(extras)
+    private fun start(kana: KanaKnown = KanaKnown.BOTH, vertical: Boolean = false, extras: Boolean = false, shelf: Boolean = false) {
+        launch(extras, shelf)
         vm.editSetup { it.copy(kana = kana, vertical = vertical) }
         vm.finishSetup()
         await<Screen.Home>()
@@ -215,6 +217,29 @@ class ScreenSemanticsTest {
         vm.openStories()
         await<Screen.Stories>()
         assertNoUnlabelledTaps("Read")
+    }
+
+    /** Past the foundation, with the fixture's eight library stories open: Alpha and Beta all read. */
+    private fun startPastFoundation() {
+        start(shelf = true)
+        for (id in listOf("alpha/one", "alpha/two", "beta/one", "beta/two", "beta/three")) {
+            fixture.repo.finishChapter(fixture.saved(id), System.currentTimeMillis(), emptySet(), emptySet())
+        }
+    }
+
+    @Test
+    fun `Read's library names everything tappable, its label a heading and its chips saying which is on`() {
+        startPastFoundation()
+        vm.likeGenres(listOf("food"))
+        vm.openStories()
+        await<Screen.Stories> { !it.picking && it.liked == setOf("food") }
+        // Below the path, so scrolled to: the list composes only what's on screen.
+        compose.onNode(hasScrollToKeyAction()).performScrollToKey("label:Library")
+        compose.waitForIdle()
+        assertNoUnlabelledTaps("Read, library")
+        assertTrue("Library is a heading", nodes().any { SemanticsProperties.Heading in it.config && it.said() == "LIBRARY" })
+        val chips = listOf("For you", "Food", "Mystery", "All").map { name -> nodes().single { it.said() == name && selected(it) != null } }
+        assertEquals(listOf(true, false, false, false), chips.map { selected(it) })
     }
 
     private fun openAlphaOne() {

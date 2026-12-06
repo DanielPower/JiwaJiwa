@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -42,9 +43,12 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -90,6 +94,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -117,9 +122,9 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import ca.danielpower.jstudy.core.BranchPoint
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.FlowWord
+import ca.danielpower.jstudy.core.Genre
 import ca.danielpower.jstudy.core.Gloss
 import ca.danielpower.jstudy.core.Furigana
 import ca.danielpower.jstudy.core.GrammarPoint
@@ -132,9 +137,12 @@ import ca.danielpower.jstudy.core.Kanjis
 import ca.danielpower.jstudy.core.LessonBlock
 import ca.danielpower.jstudy.core.LessonPiece
 import ca.danielpower.jstudy.core.Lessons
+import ca.danielpower.jstudy.core.Library
+import ca.danielpower.jstudy.core.LibraryStory
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.Narration
 import ca.danielpower.jstudy.core.Pace
+import ca.danielpower.jstudy.core.PathSeries
 import ca.danielpower.jstudy.core.PathStart
 import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.ReadingWord
@@ -188,90 +196,125 @@ internal sealed interface ReadRow {
     data class Label(val text: String, val gap: Boolean, override val key: String = "label:$text") : ReadRow
     data class NothingNew(val entry: ChapterEntry) : ReadRow { override val key = "nothing-new:${entry.chapter.story.id}" }
     data object NoneWithNothingNew : ReadRow { override val key = "none-with-nothing-new" }
-    /** A story on the path, under the section [section]; [dimmed] while ones with nothing new lead. */
+    /**
+     * A story, under the section [section]; [dimmed] while ones with nothing new lead. [origin] is the
+     * line under its title: a library story's genres and length, or what an unread path story follows.
+     */
     data class Story(
         val entry: SeriesEntry,
         val section: String,
         val next: ChapterEntry? = entry.next,
-        val branch: String? = null,
+        val origin: String? = null,
         val lead: Boolean = false,
         val quiet: Boolean = false,
         val dimmed: Boolean = false,
     ) : ReadRow { override val key = "$section:${entry.series.id}" }
-    /** The branches past the first few, folded away. */
-    data class BranchFold(val count: Int, val open: Boolean, val allRead: Boolean = false) : ReadRow {
-        override val key = "branch-fold"
-        // With every branch finished none shows above the fold, so there's nothing for these to be "more" than.
-        val label get() = if (allRead) "Branches you've read · $count" else "More branches · $count"
+    /** The library's genres you like, with the link to change them, under its label. */
+    data class Picks(val liked: List<String>) : ReadRow { override val key = "picks" }
+    /** Told once to someone who read before the library: side stories and branches are now one library. */
+    data object LibraryNote : ReadRow { override val key = "library-note" }
+    /** The library's chips: For you, each genre, All; [selected] is one of their ids ([LibraryView.chip]). */
+    data class Chips(val genres: List<Genre>, val selected: String) : ReadRow { override val key = "chips" }
+    /** A fold in the library: [kind] is which ([LibraryFold]), [count] the stories under it. */
+    data class Fold(val kind: LibraryFold, val count: Int, val open: Boolean) : ReadRow {
+        override val key = "fold:${kind.name}"
+        val label get() = when (kind) {
+            LibraryFold.ALL -> "All stories · $count"
+            LibraryFold.MORE -> "More · $count"
+            LibraryFold.READ -> "Read · $count"
+            LibraryFold.OPENS -> "Opens as you learn · $count"
+        }
     }
-    /** A branch under that fold, on a smaller card. */
-    data class Branch(val entry: SeriesEntry) : ReadRow { override val key = "branch:${entry.series.id}" }
+    /** A story under a library fold, on a smaller card; [origin] as for [Story]. */
+    data class Folded(val entry: SeriesEntry, val fold: LibraryFold, val origin: String?) : ReadRow {
+        override val key = "${fold.name}:${entry.series.id}"
+    }
     data class AtLevelFold(val count: Int, val open: Boolean) : ReadRow { override val key = "at-level" }
     data class AtLevel(val entry: SeriesEntry) : ReadRow { override val key = "at-level:${entry.series.id}" }
     data object OptionalNote : ReadRow { override val key = "optional-note" }
     data class ComingUpFold(val count: Int, val open: Boolean) : ReadRow { override val key = "coming-up" }
-    data class Locked(val entry: SeriesEntry, val first: ChapterEntry) : ReadRow { override val key = "coming-up:${entry.series.id}" }
+    data class Locked(val entry: SeriesEntry, val first: ChapterEntry, override val key: String = "coming-up:${entry.series.id}") : ReadRow
 }
 
-/** How many branching stories show before the rest fold away; every started one shows, however many. */
-const val BRANCHES_SHOWN = 3
+/** The library's folds: the rest before the foundation's end, the rest of a chip, the ones read, the ones not open yet. */
+internal enum class LibraryFold { ALL, MORE, READ, OPENS }
 
-/** A branching story you're partway through: not finished, with a chapter read or one left part way at [place]. */
+/** Which library chip is picked and which of its folds are open. */
+internal data class LibraryView(
+    val chip: String = FOR_YOU,
+    val open: Set<LibraryFold> = emptySet(),
+) {
+    fun toggled(fold: LibraryFold) = copy(open = if (fold in open) open - fold else open + fold)
+
+    companion object {
+        const val FOR_YOU = "for-you"
+        const val ALL = "all"
+    }
+}
+
+/** Part way through: not finished, with a chapter read or one left part way at [place]. */
 private fun started(entry: SeriesEntry, place: ReaderPlace?) =
     entry.readCount < entry.chapters.size && (entry.readCount > 0 || holds(entry, place))
 
 private fun holds(entry: SeriesEntry, place: ReaderPlace?) = place != null && entry.chapters.any { it.story.id == place.storyId }
 
-/**
- * The stories branching off your path, easiest to pick from first: the ones you've started (the one you
- * left part way, then the latest read), then new ones whose branch point you've read, the newest first,
- * then those you haven't reached, the nearest first, and finished ones last. Fewer new words breaks a tie.
- */
-internal fun branchOrder(stories: List<SeriesEntry>, points: Map<String, BranchPoint>, place: ReaderPlace?): List<SeriesEntry> {
-    fun at(e: SeriesEntry) = points[e.series.id]?.at ?: -1
-    val tie = compareBy<SeriesEntry>({ it.next?.gap?.words?.size ?: Int.MAX_VALUE }, { it.series.title })
-    val (finished, unfinished) = stories.partition { it.readCount == it.chapters.size }
-    val (going, new) = unfinished.partition { started(it, place) }
-    val (passed, ahead) = new.partition { points[it.series.id]?.read != false }
-    val latest = compareByDescending<SeriesEntry> { holds(it, place) }
-        .thenByDescending { e -> e.chapters.maxOfOrNull { it.story.readAt ?: 0L } ?: 0L }
-    return going.sortedWith(latest.then(tie)) +
-        passed.sortedWith(compareByDescending<SeriesEntry> { at(it) }.then(tie)) +
-        ahead.sortedWith(compareBy<SeriesEntry> { at(it) }.then(tie)) +
-        finished.sortedWith(compareByDescending<SeriesEntry> { at(it) }.then(tie))
+private val SeriesEntry.library get() = series.kind == StoryKind.LIBRARY
+
+private val SeriesEntry.finished get() = readCount == chapters.size
+
+/** Whether the foundation is behind you: each of its chapters read, or already at your level. */
+internal fun pastFoundation(path: List<SeriesEntry>): Boolean =
+    path.filter { it.series.kind == StoryKind.FOUNDATION }.let { f -> f.isNotEmpty() && f.all { e -> e.chapters.all { it.read || it.atLevel } } }
+
+/** [stories], library stories all, as [Library.rank] orders them for what you've [liked]. */
+internal fun libraryOrder(stories: List<SeriesEntry>, liked: Set<String>, past: Boolean, place: ReaderPlace?): List<SeriesEntry> {
+    val byId = stories.associateBy { it.series.id }
+    val ranked = Library.rank(stories.mapIndexed { i, e -> libraryStory(e, i, place) }, liked, past)
+    return ranked.map { byId.getValue(it.id) }
+}
+
+private fun libraryStory(e: SeriesEntry, order: Int, place: ReaderPlace?): LibraryStory {
+    val next = e.next
+    return LibraryStory(
+        id = e.series.id,
+        genres = e.series.genres,
+        earlyTier = e.series.earlyTier,
+        setInFoundation = e.series.setInFoundation,
+        started = started(e, place),
+        finished = e.finished,
+        nothingNew = next?.nothingNew == true,
+        newWords = next?.gap?.words?.size ?: Int.MAX_VALUE,
+        order = order,
+        lastRead = if (holds(e, place) && !e.finished) Long.MAX_VALUE else e.chapters.maxOfOrNull { it.story.readAt ?: 0L } ?: 0L,
+    )
 }
 
 /**
- * The branches off your path you could start, for Home to name one ([BranchMention]): unstarted, with their
- * first chapter open (past those at your level), so a "new story" never starts part way in, and branching
- * off a chapter you've read, the newest first as Read orders them. A side story ([sideStory]) is never named
- * as a new story (#684, #705).
+ * The library stories Home's "or" line may name as a new story ([Library.offers]): unstarted, with their
+ * first chapter open (past those at your level), so a new story never starts part way in, best first.
  */
-internal fun openBranches(path: List<SeriesEntry>, points: Map<String, BranchPoint>, place: ReaderPlace?): List<SeriesEntry> =
-    branchOrder(
-        path.filter { e ->
-            val first = e.chapters.firstOrNull { !it.atLevel }
-            !e.series.prologue && !sideStory(e) && first?.ready == true && e.readCount == 0 && !holds(e, place) && points[e.series.id]?.read == true
-        },
-        points,
-        place,
-    )
+internal fun openLibrary(path: List<SeriesEntry>, liked: Set<String>, place: ReaderPlace?): List<SeriesEntry> {
+    val past = pastFoundation(path)
+    val candidates = path.filter { e -> e.library && e.chapters.firstOrNull { !it.atLevel }?.ready == true && e.readCount == 0 && !holds(e, place) }
+    val byId = candidates.associateBy { it.series.id }
+    return Library.offers(Library.rank(candidates.mapIndexed { i, e -> libraryStory(e, i, place) }, liked, past), past).map { byId.getValue(it.id) }
+}
 
 /**
- * A side story, worked out for you now that the flag is gone (#705): a library story set in the foundation's
- * scenes with its cast, whose chapters left to read have no new words for you. Read lists these apart from
- * the branches, and Home never names one as a new story, until the library's own interface (#711).
+ * The line under a library story's title: its genres and length ("Food · Everyday · 5 chapters"), and
+ * its JLPT level once you've picked a reading level ([showLevel], #90). No starting point: what matters
+ * is whether it's open and what's new in it (#684).
  */
-internal fun sideStory(entry: SeriesEntry): Boolean =
-    entry.series.kind == StoryKind.LIBRARY && entry.series.setInFoundation &&
-        entry.chapters.none { !it.read && !it.atLevel && it.gap.words.isNotEmpty() }
+internal fun libraryLine(series: PathSeries, genres: List<Genre>, showLevel: Boolean): String =
+    (series.genres.mapNotNull { id -> genres.firstOrNull { it.id == id }?.label } +
+        (if (series.single) "1 chapter" else "${series.chapters.size} chapters") +
+        listOfNotNull(series.level?.takeIf { showLevel })).joinToString(" · ")
 
-/** A story on the main line, not a branch or library story, with a chapter open to read. */
-private fun openMainLine(entry: SeriesEntry, state: Screen.Stories) =
-    entry.series.id !in state.offMain && entry.next != null
+/** A story on the path, not the library, with a chapter open to read. */
+private fun openOnPath(entry: SeriesEntry) = !entry.library && entry.next != null
 
-/** The Read tab's rows for [state], with the folds open or not. */
-internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen: Boolean, branchesOpen: Boolean = false): List<ReadRow> = buildList {
+/** The Read tab's rows for [state], with the folds open or not and the library as [view] shows it. */
+internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen: Boolean, view: LibraryView = LibraryView()): List<ReadRow> = buildList {
     add(ReadRow.Title)
     // The stories that come with the app, shown once a chapter is within reach.
     // Those already at your level are folded away after them.
@@ -279,7 +322,7 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
     // Warm-ups you skipped come after the stories instead, with the ones you read (#224).
     val aside = state.aside
     // Finished stories go after the ones with something left to read (#311).
-    val shown = state.path.filter { it.shown && !it.atLevel && it.series.id != aside?.series?.id }.sortedBy { it.readCount == it.chapters.size }
+    val shown = state.path.filter { it.shown && !it.atLevel && it.series.id != aside?.series?.id }.sortedBy { it.finished }
     val pace = state.pace
     fun atLevelFold(stories: List<SeriesEntry>) {
         if (stories.isEmpty()) return
@@ -291,62 +334,41 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
     val begun = state.path.any { e -> e.chapters.any { it.read } }
     if (begun && progressStories(state.path).isNotEmpty()) add(ReadRow.Progress)
     if (begun && pace != null) add(ReadRow.PaceMeter(pace))
-    if (pace != null && (pace.nudge || state.nothingNewFirst)) {
+    val lead = state.next?.let { n -> state.path.firstOrNull { it.series.id == n.series.id } }
+    val nudged = pace != null && (pace.nudge || state.nothingNewFirst)
+    if (nudged) {
         // Past today's limit, behind on reviews, or asked for: what you can read with nothing new comes first.
         // Asked for under the limit, the list says enough on its own.
-        if (pace.nudge) add(ReadRow.Nudge(pace))
+        if (pace!!.nudge) add(ReadRow.Nudge(pace))
         if (state.nothingNew.isNotEmpty()) {
             add(ReadRow.Label("Nothing new to learn", gap = pace.nudge))
             state.nothingNew.forEach { add(ReadRow.NothingNew(it)) }
         } else {
             add(ReadRow.NoneWithNothingNew)
         }
-        add(ReadRow.Label("Your path", gap = true))
         val listed = state.nothingNew.filter { it.series.single }.map { it.series.id }.toSet()
-        // Main-line stories with a chapter open come first here too (#516).
-        shown.filter { it.series.id !in listed }.sortedByDescending { openMainLine(it, state) }.forEach { add(ReadRow.Story(it, "path", dimmed = true)) }
+        val onPath = shown.filter { !it.library && it.series.id !in listed }
+        if (onPath.isNotEmpty()) {
+            add(ReadRow.Label("Your path", gap = true))
+            // Stories with a chapter open come first here too (#516).
+            onPath.sortedByDescending { openOnPath(it) }.forEach { add(ReadRow.Story(it, "path", origin = state.follows[it.series.id], dimmed = true)) }
+        }
         atLevelFold(atLevel)
+        library(state, view, shown.filter { it.library && it.series.id !in listed }, emptyList(), dimmed = true)
     } else {
-        // Home's pick leads (#295), with the other open main-line stories right under it (#516), then the stories
-        // branching off, then the side stories ([sideStory]), each saying where it branches off, then the rest of the path.
-        val lead = state.next?.let { n -> state.path.firstOrNull { it.series.id == n.series.id } }
+        // Home's pick leads (#295), library story or not, with the path's other open stories right under it (#516),
+        // then the library.
+        val path = shown.filter { !it.library && it.series.id != lead?.series?.id }
+        val (upNext, rest) = path.partition { openOnPath(it) }
+        // Waiting for more but not finished: still on your path. Finished ones go under the library's "Read".
+        val (finishedPath, waiting) = rest.partition { it.finished }
+        if (lead != null || upNext.isNotEmpty() || waiting.isNotEmpty()) add(ReadRow.Label("Next on your path", gap = false))
         if (lead != null) {
-            add(ReadRow.Label("Next on your path", gap = false))
-            add(ReadRow.Story(lead, "lead", next = state.next, branch = state.branches[lead.series.id], lead = true))
+            val origin = if (lead.library) libraryLine(lead.series, state.genres, state.showLevel) else state.follows[lead.series.id]
+            add(ReadRow.Story(lead, "lead", next = state.next, origin = origin, lead = true))
         }
-        val (upNext, rest) = shown.filter { it.series.id != lead?.series?.id }.partition { openMainLine(it, state) }
-        if (upNext.isNotEmpty()) {
-            if (lead == null) add(ReadRow.Label("Next on your path", gap = false))
-            upNext.forEach { add(ReadRow.Story(it, "main")) }
-        }
-        // A story that branches off partway through another has its own group, ahead of the side stories:
-        // it brings new words, so it's part of the path, not a break from it (#399).
-        val (side, others) = rest.partition(::sideStory)
-        val (branching, main) = others.partition { it.series.id in state.branches }
-        if (branching.isNotEmpty()) {
-            add(ReadRow.Label("Branching off your path", gap = true))
-            // Only a few show, so there's an obvious one to pick however many are open.
-            val ordered = branchOrder(branching, state.branchPoints, state.place)
-            val going = ordered.count { started(it, state.place) }
-            val new = ordered.drop(going).count { it.readCount < it.chapters.size }
-            val top = going + minOf(new, maxOf(1, BRANCHES_SHOWN - going))
-            ordered.take(top).forEach { add(ReadRow.Story(it, "branching", branch = state.branches[it.series.id])) }
-            val more = ordered.drop(top)
-            if (more.isNotEmpty()) {
-                add(ReadRow.BranchFold(more.size, branchesOpen, allRead = top == 0))
-                if (branchesOpen) more.forEach { add(ReadRow.Branch(it)) }
-            }
-        }
-        if (side.isNotEmpty()) {
-            add(ReadRow.Label("Side stories", gap = true))
-            side.forEach { add(ReadRow.Story(it, "side", branch = state.branches[it.series.id])) }
-        }
-        if (main.isNotEmpty()) {
-            // Main-line stories with no chapter open: the ones you've finished, or waiting for more.
-            val first = lead == null && upNext.isEmpty() && side.isEmpty() && branching.isEmpty()
-            add(ReadRow.Label(if (first) "Ready to read" else "Also open", gap = true, key = "label:main"))
-            main.forEach { add(ReadRow.Story(it, "main", branch = state.branches[it.series.id])) }
-        }
+        (upNext + waiting).forEach { add(ReadRow.Story(it, "main", origin = state.follows[it.series.id])) }
+        library(state, view, shown.filter { it.library && it.series.id != lead?.series?.id }, finishedPath, dimmed = false)
         // After them, so the stories above are the ones to read next.
         atLevelFold(atLevel.filter { it.series.id != lead?.series?.id })
     }
@@ -355,11 +377,63 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
         add(ReadRow.OptionalNote)
         add(ReadRow.Story(aside, "optional", quiet = true))
     }
-    // The stories not open yet, folded away, each with why it's locked.
-    val waiting = state.path.filter { !it.shown && it.chapters.isNotEmpty() }
+    // The path's stories not open yet, folded away, each with why it's locked. The library's are in its own fold.
+    val waiting = state.path.filter { !it.shown && it.chapters.isNotEmpty() && !it.library }
     if (waiting.isNotEmpty()) {
         add(ReadRow.ComingUpFold(waiting.size, comingUpOpen))
         if (comingUpOpen) waiting.forEach { add(ReadRow.Locked(it, it.chapters.first())) }
+    }
+}
+
+/**
+ * The library (#684): stories by genre, best for you first ([Library.rank]). Before the foundation's end a
+ * few show and the rest fold under "All stories"; past it, with more than [Library.CHIPS_PAST] open, chips
+ * pick For you, a genre or All, each showing [Library.SHOWN] before "More". Then the ones read (with the
+ * path's [finishedPath]) and, under a genre or All, the ones not open yet.
+ */
+private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryView, open: List<SeriesEntry>, finishedPath: List<SeriesEntry>, dimmed: Boolean) {
+    val past = pastFoundation(state.path)
+    val ordered = libraryOrder(open, state.liked, past, state.place)
+    val (finished, unfinished) = ordered.partition { it.finished }
+    val locked = state.path.filter { it.library && !it.shown && !it.atLevel && it.chapters.isNotEmpty() }
+    if (unfinished.isEmpty() && finished.isEmpty() && finishedPath.isEmpty() && locked.isEmpty()) return
+    add(ReadRow.Label("Library", gap = true))
+    // The note has its own "Pick what you like", so the link waits until it's gone.
+    val note = state.libraryNote && !dimmed
+    if (note) add(ReadRow.LibraryNote)
+    else if (state.genres.isNotEmpty()) add(ReadRow.Picks(state.genres.filter { it.id in state.liked }.map { it.label }))
+    fun origin(e: SeriesEntry) = libraryLine(e.series, state.genres, state.showLevel)
+    fun story(e: SeriesEntry) = ReadRow.Story(e, "library", origin = origin(e), dimmed = dimmed)
+    fun fold(kind: LibraryFold, stories: List<SeriesEntry>) {
+        if (stories.isEmpty()) return
+        add(ReadRow.Fold(kind, stories.size, kind in view.open))
+        if (kind in view.open) stories.forEach { add(ReadRow.Folded(it, kind, if (it.library) origin(it) else state.follows[it.series.id])) }
+    }
+    val chips = past && unfinished.size > Library.CHIPS_PAST
+    val chip = view.chip.takeIf { c -> chips && (c == LibraryView.ALL || state.genres.any { it.id == c }) } ?: LibraryView.FOR_YOU
+    fun inChip(e: SeriesEntry) = chip == LibraryView.FOR_YOU || chip == LibraryView.ALL || chip in e.series.genres
+    if (chips) {
+        add(ReadRow.Chips(state.genres, chip))
+        val list = unfinished.filter(::inChip)
+        list.take(Library.SHOWN).forEach { add(story(it)) }
+        fold(LibraryFold.MORE, list.drop(Library.SHOWN))
+    } else if (past) {
+        unfinished.forEach { add(story(it)) }
+    } else {
+        // A few, so there's an obvious one to pick however many are open: every one you're reading, and at least one new.
+        val going = unfinished.count { started(it, state.place) }
+        val top = going + minOf(unfinished.size - going, maxOf(1, Library.FIRST - going))
+        unfinished.take(top).forEach { add(story(it)) }
+        fold(LibraryFold.ALL, unfinished.drop(top))
+    }
+    fold(LibraryFold.READ, (if (chip == LibraryView.FOR_YOU || chip == LibraryView.ALL) finishedPath else emptyList()) + finished.filter(::inChip))
+    // Not under For you: that's what you can read now.
+    if (chip != LibraryView.FOR_YOU || !chips) {
+        val opens = locked.filter(::inChip)
+        if (opens.isNotEmpty()) {
+            add(ReadRow.Fold(LibraryFold.OPENS, opens.size, LibraryFold.OPENS in view.open))
+            if (LibraryFold.OPENS in view.open) opens.forEach { add(ReadRow.Locked(it, it.chapters.first(), key = "opens:${it.series.id}")) }
+        }
     }
 }
 
@@ -371,8 +445,10 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
     LaunchedEffect(state.nothingNewFirst) { if (state.nothingNewFirst) list.scrollToItem(0) }
     var atLevelOpen by rememberSaveable { mutableStateOf(false) }
     var comingUpOpen by rememberSaveable { mutableStateOf(false) }
-    var branchesOpen by rememberSaveable { mutableStateOf(false) }
-    val rows = remember(state, atLevelOpen, comingUpOpen, branchesOpen) { readRows(state, atLevelOpen, comingUpOpen, branchesOpen) }
+    var chip by rememberSaveable { mutableStateOf(LibraryView.FOR_YOU) }
+    var folds by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val view = LibraryView(chip, folds.mapNotNull { f -> LibraryFold.entries.firstOrNull { it.name == f } }.toSet())
+    val rows = remember(state, atLevelOpen, comingUpOpen, view) { readRows(state, atLevelOpen, comingUpOpen, view) }
     LazyColumn(
         Modifier.fillMaxSize(),
         state = list,
@@ -385,7 +461,8 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                 ReadRow.Progress -> PathProgress(state.path, state.next?.series?.id, state.offMain)
                 is ReadRow.PaceMeter -> PaceMeter(row.pace)
                 is ReadRow.Nudge -> NudgeCard(row.pace, onReview = vm::startReview)
-                is ReadRow.Label -> SectionLabel(row.text, Modifier.padding(top = if (row.gap) 8.dp else 0.dp))
+                // Headings, so TalkBack can jump from the path to the library to what's locked.
+                is ReadRow.Label -> SectionLabel(row.text, Modifier.padding(top = if (row.gap) 8.dp else 0.dp).semantics { heading() })
                 is ReadRow.NothingNew -> NothingNewRow(row.entry, state.romaji[row.entry.chapter.story.id], state.follows[row.entry.series.id]) {
                     vm.openStory(row.entry.story.id)
                 }
@@ -396,11 +473,14 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                 )
                 // Dimmed in grey, not faded, so its text still reads at 4.5:1 (#679).
                 is ReadRow.Story -> PathRow(
-                    row.entry, state.place, state.romaji, next = row.next, branch = row.branch, follows = state.follows[row.entry.series.id],
+                    row.entry, state.place, state.romaji, next = row.next, origin = row.origin,
                     lead = row.lead, quiet = row.quiet || row.dimmed, dimmed = row.dimmed,
                 ) { vm.openPathStory(row.entry) }
-                is ReadRow.BranchFold -> FoldRow(row.label, row.open) { branchesOpen = !branchesOpen }
-                is ReadRow.Branch -> BranchRow(row.entry, state.branchPoints[row.entry.series.id], state.romaji) { vm.openPathStory(row.entry) }
+                is ReadRow.Picks -> PicksRow(row.liked, vm::pickGenres)
+                ReadRow.LibraryNote -> LibraryNoteCard(onPick = vm::pickGenres, onDone = vm::libraryNoteSeen)
+                is ReadRow.Chips -> LibraryChips(row.genres, row.selected) { chip = it; folds = emptyList() }
+                is ReadRow.Fold -> FoldRow(row.label, row.open) { folds = view.toggled(row.kind).open.map { it.name } }
+                is ReadRow.Folded -> BranchRow(row.entry, row.origin, state.romaji) { vm.openPathStory(row.entry) }
                 is ReadRow.AtLevelFold -> FoldRow("Already at your level · ${row.count}", row.open) { atLevelOpen = !atLevelOpen }
                 is ReadRow.AtLevel -> AtLevelRow(row.entry, state.romaji) { vm.openPathStory(row.entry) }
                 ReadRow.OptionalNote -> Text(
@@ -417,6 +497,132 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
         ModalBottomSheet(onDismissRequest = vm::closeLock, modifier = Modifier.statusBarsPadding(), containerColor = MaterialTheme.colorScheme.surface) {
             LockSheet(lock, vm)
         }
+    }
+    if (state.picking) {
+        ModalBottomSheet(onDismissRequest = vm::closeGenres, modifier = Modifier.statusBarsPadding(), containerColor = MaterialTheme.colorScheme.surface) {
+            GenreSheet(state.genres, state.liked, onDone = vm::likeGenres)
+        }
+    }
+}
+
+/**
+ * Under the Library's label: the genres you picked, and a link to change them, or one to pick some.
+ * It lives here, where it's used, not in Settings (#684).
+ */
+@Composable
+private fun PicksRow(liked: List<String>, onClick: () -> Unit) {
+    val text = if (liked.isEmpty()) "Pick what you like ›" else "Your picks: ${liked.joinToString(", ")} · Change ›"
+    Text(
+        wholeWords(text.replace(" · ", "\u00a0· ")),
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.secondary,
+        modifier = Modifier
+            .clip(WashiShape)
+            .clickable(onClickLabel = "Pick what you like to read", role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp)
+            .wrapContentHeight(Alignment.CenterVertically)
+            .padding(vertical = 4.dp),
+    )
+}
+
+/** Told once to someone who read before the library came: side stories and branches are one library now. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LibraryNoteCard(onPick: () -> Unit, onDone: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(WashiShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text("New: the library", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+        Text(
+            "Side stories and branching stories are now one library, sorted by kind of story. " +
+                "Pick the kinds you like and they come first. Nothing is hidden.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            PrimaryButton(onClick = onPick, modifier = Modifier.heightIn(min = 48.dp)) { Text("Pick what you like") }
+            SecondaryButton(onClick = onDone, modifier = Modifier.heightIn(min = 48.dp)) { Text("Got it") }
+        }
+    }
+}
+
+/**
+ * The library's chips: For you, then each genre, then All. Each is a filter TalkBack reads with its state
+ * ("Food, selected"). They wrap at large text rather than scroll off (#684).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LibraryChips(genres: List<Genre>, selected: String, onSelect: (String) -> Unit) {
+    val chips = listOf(LibraryView.FOR_YOU to "For you") + genres.map { it.id to it.label } + (LibraryView.ALL to "All")
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for ((id, label) in chips) WashiChip(selected = id == selected, onClick = { onSelect(id) }, label = label)
+    }
+}
+
+/** What each genre has in it, in a line, for "What do you like to read?". A genre not listed has none. */
+internal val GENRE_HINTS = mapOf(
+    "everyday" to "Daily life, work, friends and family.",
+    "food" to "Cooking, eating out and the people who feed you.",
+    "mystery" to "Small puzzles and things that go missing.",
+    "fantasy" to "Other worlds, spirits and a little magic.",
+    "travel" to "Trains, towns and people met on the way.",
+)
+
+/**
+ * "What do you like to read?": a checkbox a genre, then Done, or "Anything is fine" to skip. Picks only
+ * rank the library, so nothing is ever hidden by them (#684). [liked] are ticked to begin with.
+ */
+@Composable
+internal fun GenreSheet(genres: List<Genre>, liked: Set<String>, onDone: (List<String>) -> Unit) {
+    var picked by rememberSaveable { mutableStateOf(genres.map { it.id }.filter { it in liked }) }
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text("What do you like to read?", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+        Text(
+            "The library has stories of every kind. The kinds you pick come first, and you can still read any of them.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        for (genre in genres) {
+            val on = genre.id in picked
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(WashiShape)
+                    .toggleable(value = on, role = Role.Checkbox) { checked ->
+                        picked = if (checked) genres.map { it.id }.filter { it in picked || it == genre.id } else picked - genre.id
+                    }
+                    .heightIn(min = 48.dp)
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Checkbox(
+                    checked = on,
+                    onCheckedChange = null,
+                    colors = CheckboxDefaults.colors(
+                        checkedColor = MaterialTheme.colorScheme.primary,
+                        uncheckedColor = MaterialTheme.colorScheme.outline,
+                        checkmarkColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                )
+                Column(Modifier.weight(1f)) {
+                    Text(genre.label, style = MaterialTheme.typography.titleMedium)
+                    GENRE_HINTS[genre.id]?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
+            }
+        }
+        PrimaryButton(onClick = { onDone(picked) }, enabled = picked.isNotEmpty(), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Done") }
+        SecondaryButton(onClick = { onDone(emptyList()) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Anything is fine") }
     }
 }
 
@@ -440,11 +646,11 @@ private fun FoldRow(label: String, open: Boolean, onClick: () -> Unit) {
 }
 
 /**
- * A branching story under the fold, about half a path card's height: its title, first line, and where it
- * branches off with what's open in it.
+ * A story under one of the library's folds, about half a path card's height: its title, first line, and
+ * its genres and length ([origin]) with what's open in it.
  */
 @Composable
-private fun BranchRow(entry: SeriesEntry, point: BranchPoint?, romaji: Map<String, String>, onClick: () -> Unit) {
+private fun BranchRow(entry: SeriesEntry, origin: String?, romaji: Map<String, String>, onClick: () -> Unit) {
     val done = entry.readCount == entry.chapters.size
     val next = entry.next
     val shownChapter = next ?: entry.chapters.first()
@@ -471,7 +677,7 @@ private fun BranchRow(entry: SeriesEntry, point: BranchPoint?, romaji: Map<Strin
         Text(
             buildAnnotatedString {
                 // A no-break space keeps each · at the end of its line rather than the start of the next.
-                if (point != null) append("${point.short} · ".replace(" · ", "\u00a0· "))
+                if (origin != null) append("$origin · ".replace(" · ", "\u00a0· "))
                 withStyle(SpanStyle(color = color, fontWeight = FontWeight.Medium)) { append(wholeWords(status)) }
             },
             style = MaterialTheme.typography.labelMedium,
@@ -481,8 +687,8 @@ private fun BranchRow(entry: SeriesEntry, point: BranchPoint?, romaji: Map<Strin
 }
 
 /**
- * What's open in a folded branch, as its path card says it, in one line: what's new in the chapter open
- * next, numbered when that isn't the first.
+ * What's open in a folded story, as its card says it, in one line: what's new in the chapter open next,
+ * numbered when that isn't the first.
  */
 internal fun branchStatus(entry: SeriesEntry): String {
     val next = entry.next
@@ -564,10 +770,10 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, onClick: () -> Un
  * how far you've read and what's new in the chapter open next, with a
  * seal-red bar down the side. A chapter left part way at [place] fills as
  * far as its page. [next] is the chapter it offers, its first open one
- * unless Home suggests another. A library story, or one that follows a chapter,
- * says where it [branch]es off, and a main-line one what it [follows] while
- * that's unread; a branch says
- * where to start and that it's an easy read when nothing open in it is new.
+ * unless Home suggests another. Under its title, its [origin]: a library
+ * story's genres and length, or what a story on the path follows while
+ * that's unread. A library story says where to start and that it's an easy
+ * read when nothing open in it is new.
  * The [lead] one, Home's pick, has a heavier border, not a colour of its own.
  * A [quiet] one, for an optional story off the path, has no bar down the
  * side and says what's open in grey, so it never outranks the path's.
@@ -582,8 +788,7 @@ private fun PathRow(
     place: ReaderPlace?,
     romaji: Map<String, String>,
     next: ChapterEntry? = entry.next,
-    branch: String? = null,
-    follows: String? = null,
+    origin: String? = null,
     lead: Boolean = false,
     quiet: Boolean = false,
     dimmed: Boolean = false,
@@ -611,7 +816,7 @@ private fun PathRow(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(entry.series.title, style = MaterialTheme.typography.titleLarge, color = text)
-            (branch ?: follows)?.let { StoryOrigin(it) }
+            origin?.let { StoryOrigin(it) }
             val shownChapter = next ?: entry.chapters.first()
             FirstLine(shownChapter, romaji[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium, color = text)
             if (!single) {
@@ -635,10 +840,11 @@ private fun PathRow(
             }
             // Flowed, not a Row: a long "Ch." line goes under the progress instead of squeezing it to nothing (#444).
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                // A branch whose open chapters have nothing to learn says so plainly, as a break to pick (#399),
+                // A library story whose open chapters have nothing to learn says so plainly, as a break to pick (#399),
                 // and alone, so it's one line saying where to start (#425).
                 // So is a finished story carrying on with nothing new, still saying it carries on (#430).
-                val easy = remember(entry, branch, next) { if ((branch != null || next?.isNew == true) && !done) easyRead(entry, next) else null }
+                val library = entry.series.kind == StoryKind.LIBRARY
+                val easy = remember(entry, next) { if ((library || next?.isNew == true) && !done) easyRead(entry, next) else null }
                 val folded = entry.atLevelCount
                 // Earlier chapters still locked when a later one is open, so "Chapter 3 ready" doesn't leave you wondering about 1 and 2.
                 val waiting = next?.let { n -> entry.chapters.takeWhile { it !== n }.filter { !it.read && !it.atLevel && !it.ready } }.orEmpty()
@@ -694,7 +900,7 @@ private fun PathRow(
     }
 }
 
-/** Where a story comes from on the path, under its title: its branch point, or the unread story it follows. */
+/** The line under a story's title: a library story's genres and length, or the unread story a path story follows. */
 @Composable
 private fun StoryOrigin(text: String) {
     // Room to wrap, so large text or a narrow phone doesn't cut off "not read yet".
@@ -799,8 +1005,9 @@ internal fun nowIn(stories: List<SeriesEntry>, next: String?, offMain: Set<Strin
 }
 
 /**
- * The stories [PathProgress] counts: the main path, without library stories or chapters already at your
- * level, so they don't count as unread. The kana warm-ups count only while you're on them, before any
+ * The stories [PathProgress] counts: the path (the foundation, and the core series once it's written),
+ * without the library or chapters already at your level, so they don't count as unread. Library stories
+ * are read by choice, so one skipped isn't falling behind (#711). The kana warm-ups count only while you're on them, before any
  * chapter of the stories is read; after that they're off your path, even the ones you read (#224).
  */
 internal fun progressStories(path: List<SeriesEntry>): List<SeriesEntry> {
@@ -3317,7 +3524,8 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
         } else {
             state.impact?.let { WordImpact(it, state.reading.knownWords, state.reading.spellings, state.knewNew, state.pace, state.reading.unclearKana, vm::openWord, vm::toggleKnewNew) }
         }
-        val meets = chapter?.chapter?.meets.orEmpty()
+        // Only people new to you: someone met again in a library story, whom you know already, isn't (#684).
+        val meets = chapter?.chapter?.meets.orEmpty().filter { it.name !in state.metBefore }
         if (meets.isNotEmpty()) {
             SectionLabel(if (meets.size == 1) "New face" else "New faces", Modifier.padding(top = 8.dp))
             for (person in meets) {

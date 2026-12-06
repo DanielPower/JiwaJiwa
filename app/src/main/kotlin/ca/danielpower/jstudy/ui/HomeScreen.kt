@@ -219,19 +219,23 @@ private fun kanaLeading(d: Dashboard): KanaCounts? {
     return d.kana?.takeIf { it.due > 0 && !warmUp }
 }
 
-/** The chapter [d]'s card suggests, when its "or" line can name a new branch story ([BranchMention.fits]). */
+/** The chapter [d]'s card suggests, when its "or" line can name a new library story ([BranchMention.fits]). */
 internal fun branchCard(d: Dashboard): ChapterEntry? =
     (d.next as? NextUp.Read)?.chapter?.item?.takeIf { BranchMention.fits(d.next, kanaLeading(d) != null) }
 
-/** The card with [branch] named on its "or" line, in place of what was there, opening its first open chapter. */
-internal fun NextContent.naming(branch: SeriesEntry?, open: (Long) -> Unit): NextContent {
+/**
+ * The card with the library story [branch] named on its "or" line, with its [genre] ("New story: The bakery
+ * on the hill · Food"), in place of what was there, opening its first open chapter.
+ */
+internal fun NextContent.naming(branch: SeriesEntry?, genre: String? = null, open: (Long) -> Unit): NextContent {
     val chapter = branch?.next ?: return this
-    return NextContent(tag, tagColor, title, sub, onClick, "New story: ${branch.series.title}", { open(chapter.story.id) }, progress = progress)
+    val name = listOfNotNull(branch.series.title, genre).joinToString(" · ")
+    return NextContent(tag, tagColor, title, sub, onClick, "New story: $name", { open(chapter.story.id) }, progress = progress)
 }
 
 @Composable
 private fun NextCard(d: Dashboard, vm: AppViewModel) {
-    val story = nextContent(d.next, d, vm).naming(d.branch) { vm.openStory(it) }
+    val story = nextContent(d.next, d, vm).naming(d.branch, d.branchGenre) { vm.openStory(it) }
     val kana = kanaLeading(d)
     val c = if (kana == null) story else {
         val first = Suggest.kanaFirst(d.next, d.daysAway)
