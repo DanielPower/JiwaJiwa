@@ -2020,6 +2020,11 @@ class Repository internal constructor(
         }
     }
 
+    /** "Learn this word" on a word's page opened from a lock sheet: starts it as a story's finish would. */
+    fun startWord(wordId: Long, now: Long) {
+        if (dictionary.word(wordId) != null) start(wordId, now)
+    }
+
     private fun start(wordId: Long, now: Long) {
         store.writing {
             store.transaction { db -> if (recognitionCard(wordId) == null) store.insertNewCard(db, wordId, Direction.RECOGNITION, 0) }

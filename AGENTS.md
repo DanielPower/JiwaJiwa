@@ -816,7 +816,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   then the words and the open chapters with the most of them
   (only while the words are listed, #576). Each word's chip is a button
   that opens the word's page, with Back returning to the sheet; TalkBack
-  reads the word, reading and short meaning (`LockWord`, #886). Where it takes two or more
+  reads the word, reading and short meaning (`LockWord`, #886). That page, and only that one, offers "Learn this word" while the word isn't started (`Screen.WordPage.fromLock`, `Repository.startWord`, #938): it starts the word as a finished story would, and Back returns to the sheet worked out afresh, the word gone from its list, or the sheet gone once the chapter opens. Where it takes two or more
   lessons beside the chapter's own, it names them all and says to meet any
   of that many elsewhere and "this one teaches you the last" ("the first
   two" when its own is about words, which no other chapter teaches). A

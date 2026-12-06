@@ -1372,7 +1372,7 @@ private fun LockSheet(lock: LockInfo, vm: AppViewModel) {
                             .minimumInteractiveComponentSize()
                             .clip(WashiShape)
                             // Opens the word's page; Back returns to this sheet ([AppViewModel.openWord]).
-                            .clickable(role = Role.Button) { vm.openWord(id) }
+                            .clickable(role = Role.Button) { vm.openWord(id, fromLock = true) }
                             .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(word, reading, meaning).joinToString(", ") }
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
                             .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
