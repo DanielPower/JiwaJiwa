@@ -1107,8 +1107,8 @@
     "id": "passive", "title": "～れる / ～られる", "title_en": "Done to you", "points": ["passive"],
     "summary": "～れる / ～られる on a verb says it's done to you, not by you: 呼ばれた, I was called. Who did it takes に: 社長に怒られた, the boss told me off.",
     "parts": [
-      ["僕、ここに呼ばれたんですか？", "Was I called here?"],
-      "To make it, change a verb's last sound to the あ row and add ～れる: 呼ぶ, 呼ばれる; 書く, 書かれる. A final う becomes わ: 言う, 言われる. する becomes される. A る verb adds ～られる, so it looks just like \"can\": 食べられる.",
+      ["僕は、誰に呼ばれたんですか？", "Who called me here?"],
+      "To make it, change a verb's last sound to the あ row and add ～れる: 呼ぶ, 呼ばれる; 書く, 書かれる. A final う becomes わ: 言う, 言われる. する becomes される. A る verb adds ～られる, so it looks just like \"can\": 食べられる. A に of who did it usually means it's this one.",
       ["先生に、名前を呼ばれた。", "The teacher called my name."],
       "The new verb changes like a る verb: 呼ばれない, 呼ばれた. It often tells of something you didn't choose, or didn't like: 笑われた, they laughed at me."
     ],
