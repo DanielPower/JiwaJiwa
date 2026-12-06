@@ -321,11 +321,11 @@ class StoryPathTest {
     @Test
     fun `a library story says the story or chapter it branches off`() {
         fun chapter(id: String, n: Int) = Chapter(PathStory(id, id, "", emptyList()), n, null, emptyList())
-        val ramen = PathSeries("ramen", "Ramen night", "", emptyList(), listOf(chapter("ramen/a", 1), chapter("ramen/b", 2), chapter("ramen/c", 3)))
+        val ramen = PathSeries("ramen", "Ramen Night", "", emptyList(), listOf(chapter("ramen/a", 1), chapter("ramen/b", 2), chapter("ramen/c", 3)))
         val konbini = PathSeries("konbini", "Midnight konbini", "", listOf("ramen"), listOf(chapter("konbini/a", 1)), kind = StoryKind.LIBRARY)
         val catalog = StoryCatalog(listOf(ramen, konbini), emptyList())
-        assertEquals("Ramen night 3 · ramen/c", catalog.branchesFrom("ramen/c"))
-        assertEquals("Ramen night", catalog.branchesFrom("ramen"))
+        assertEquals("Ramen Night 3 · ramen/c", catalog.branchesFrom("ramen/c"))
+        assertEquals("Ramen Night", catalog.branchesFrom("ramen"))
         // A one-chapter story's only chapter goes by its title.
         assertEquals("Midnight konbini", catalog.branchesFrom("konbini/a"))
         assertNull(catalog.branchesFrom("gone"))
@@ -430,9 +430,9 @@ class StoryPathTest {
     @Test
     fun `finishing a chapter opens the stories that branch off it, once all they follow is read`() {
         fun chapter(id: String, n: Int) = Chapter(PathStory(id, id, "", emptyList()), n, null, emptyList())
-        val ramen = PathSeries("ramen", "Ramen night", "", emptyList(), listOf(chapter("ramen/a", 1), chapter("ramen/b", 2)))
+        val ramen = PathSeries("ramen", "Ramen Night", "", emptyList(), listOf(chapter("ramen/a", 1), chapter("ramen/b", 2)))
         val house = PathSeries("house", "House", "", listOf("ramen"), listOf(chapter("house/a", 1), chapter("house/b", 2)))
-        val wait = PathSeries("wait", "The wait", "", listOf("ramen/a"), listOf(chapter("wait/a", 1)), kind = StoryKind.LIBRARY)
+        val wait = PathSeries("wait", "The Wait", "", listOf("ramen/a"), listOf(chapter("wait/a", 1)), kind = StoryKind.LIBRARY)
         val both = PathSeries("both", "Both", "", listOf("ramen", "house/a"), listOf(chapter("both/a", 1)))
         val catalog = StoryCatalog(listOf(ramen, house, wait, both), emptyList())
         assertEquals(listOf(wait), catalog.branchesAt("ramen/a", emptySet()))

@@ -33,21 +33,21 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | ハナ | 結衣 Yui | Fish official | `88b4365cf39d46e980f07cce0dab0478` | Fish Official |
 | お父さん (Sora's father) | 健太 Kenta | Fish official | `7873f381e4c34277a6d64cf861fe809e` | Fish Official |
 | おばあさん (Sora's grandmother) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
-| アオイ (narrates The bakery on the hill) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
+| アオイ (narrates The Bakery on the Hill) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
 | シュン | 涼太 Ryota | Fish official | `cbe9a9a0dde34b279a9e1b5da6e766b5` | Fish Official |
 | リク | 颯太 Sota | Fish official | `c496c7d0e93640a59a0befd78b47f39e` | Fish Official |
 | お母さん (Aoi's mother) | 陽子 Yoko | Fish official | `d0c0671126c449a786160aeeae2ad737` | Fish Official |
 | 山田 | 浩明 Hiroaki | Fish official | `ad06a7fd39004c3486732e9a7ac43bdf` | Fish Official |
 | エミ | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
-| ハル (narrates Haru's first apartment) | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
+| ハル (narrates Haru's First Apartment) | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
 | 大家さん (Haru's landlady) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
 | ソウタ (Haru's neighbor, 9) | 陽菜 Hina | Fish official | `bf5634e34ee5489991fe687ad0d202c5` | Fish Official |
 | ハルの母 (Haru's mother) | 陽子 Yoko | Fish official | `d0c0671126c449a786160aeeae2ad737` | Fish Official |
-| ナツキ (narrates Dad's first race) | 結衣 Yui | Fish official | `88b4365cf39d46e980f07cce0dab0478` | Fish Official |
+| ナツキ (narrates Dad's First Race) | 結衣 Yui | Fish official | `88b4365cf39d46e980f07cce0dab0478` | Fish Official |
 | トオル (Natsuki's dad) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
 | ナツキの母 (Natsuki's mother) | きょうこ Kyoko | Fish official | `b2d9d8db057042688a5e318b8f405bc2` | Fish Official |
 | 井上さん (Natsuki's neighbor) | 陽子 Yoko | Fish official | `d0c0671126c449a786160aeeae2ad737` | Fish Official |
-| コウタ (narrates The inn in the mountains) | 陽翔 Haruto | Fish official | `8fb06bac5bff4f51936abd2a36df1535` | Fish Official |
+| コウタ (narrates The Inn in the Mountains) | 陽翔 Haruto | Fish official | `8fb06bac5bff4f51936abd2a36df1535` | Fish Official |
 | 森田さん (the inn's owner) | 浩明 Hiroaki | Fish official | `ad06a7fd39004c3486732e9a7ac43bdf` | Fish Official |
 | サエ (森田さん's daughter) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
 | ハヤト (サエ's son, 10) | 陽菜 Hina | Fish official | `bf5634e34ee5489991fe687ad0d202c5` | Fish Official |
@@ -131,7 +131,7 @@ Why the community voices stay:
 エミ shares メイ's voice: Fish has no official girl's voice, 七海 Nanami is
 the softest and youngest of its women, and the two are in unrelated stories.
 
-Haru's first apartment shares voices with stories it doesn't follow, since
+Haru's First Apartment shares voices with stories it doesn't follow, since
 every official Japanese woman's voice is cast already. ハル is 七海 Nanami,
 the one official voice described as in her early twenties, like Haru (メイ
 and エミ, who share it, have a handful of lines each). 大家さん, in her
@@ -140,10 +140,10 @@ official elderly woman, and reusing it adds nothing to the DAN-50 list.
 ハルの母, on the phone, shares 陽子 Yoko with Aoi's mother, the only other
 official voice of a woman her age not cast on Haru's own path.
 
-Dad's first race shares voices with stories it doesn't follow too. ナツキ,
+Dad's First Race shares voices with stories it doesn't follow too. ナツキ,
 14, is 結衣 Yui, young and brisk: Fish has no official girl's voice, and
 Yui plays ハナ, 15, in Summer in Hokkaido. 七海 Nanami narrates Haru's
-first apartment, which opens at the same point, so it isn't used here.
+First Apartment, which opens at the same point, so it isn't used here.
 トオル, 45, is 拓也 Takuya, an official voice "in his late forties" cast
 for no one else. ナツキの母 shares きょうこ Kyoko with 佐藤 in Kenta's
 First Job, the official voice nearest her age not already a mother on
@@ -151,17 +151,17 @@ this path. 井上さん, the neighbor in her sixties, is 陽子 Yoko, the oldest
 official woman's voice, shared with Aoi's and Haru's mothers in stories
 this one doesn't follow.
 
-The inn in the mountains is told by a man, コウタ, 26: 陽翔 Haruto, the one
+The Inn in the Mountains is told by a man, コウタ, 26: 陽翔 Haruto, the one
 official young man's voice cast for no one else (涼太 Ryota plays Shun,
 さとる Satoru plays Sora, and 颯太 Sota and 陽菜 Hina are boys' voices). 森田さん, the owner, 68,
 is 浩明 Hiroaki, the only official voice of an older man ("early seventies,
-calm guidance"), shared with 山田 in The bakery on the hill, which this
+calm guidance"), shared with 山田 in The Bakery on the Hill, which this
 story doesn't follow. サエ, 38, is 真央 Mao ("thirty-one, calm"), the
 official woman's voice nearest her age not cast on this line (アオイ narrates
-The bakery on the hill). ハヤト, 10, is 陽菜 Hina, the softer of the two
-official boys' voices, shared with ソウタ, 9, in Haru's first apartment.
+The Bakery on the Hill). ハヤト, 10, is 陽菜 Hina, the softer of the two
+official boys' voices, shared with ソウタ, 9, in Haru's First Apartment.
 原田さん, about 80, is 拓也 Takuya ("late forties; calm, warm, gentle"),
-which plays トオル in Dad's first race, off this line. Fish has no official
+which plays トオル in Dad's First Race, off this line. Fish has no official
 voice of a man his age: 浩明 Hiroaki, the only one over fifty, is 森田さん,
 and the two share every scene. Takuya is the gentlest of the rest. If a
 community voice of an old man sounds clearly better when heard, 原田さん
@@ -169,7 +169,7 @@ can be re-cast and added to the DAN-50 list.
 
 New Year at the House brings in 木村さん, the share house's owner, in his
 seventies: 浩明 Hiroaki, the only official voice of an older man, shared
-with 山田 (The bakery on the hill) and 森田さん (The inn in the mountains).
+with 山田 (The Bakery on the Hill) and 森田さん (The Inn in the Mountains).
 Neither is on the main line, so no reader of this story has heard that
 voice as anyone else.
 
@@ -181,8 +181,8 @@ main line, so no one on this walk shares it.
 Grandma's Eightieth, a branch after Spring Next Door, has its own family
 in Kanazawa, and every voice in it is one already cast in a story off its
 walk, so none is heard there as anyone else. ワタル, 25, who tells it, is
-陽翔 Haruto, the official young man's voice that plays コウタ in The inn in
-the mountains. His sister チエ, 31, is 真央 Mao ("thirty-one, calm"), as
+陽翔 Haruto, the official young man's voice that plays コウタ in The Inn in
+the Mountains. His sister チエ, 31, is 真央 Mao ("thirty-one, calm"), as
 アオイ and サエ are in other branches. Their grandmother, turning eighty, is
 the community おばあちゃん voice, as Sora's grandmother and Haru's landlady
 are: Fish still has no official elderly woman's voice, and reusing it adds
@@ -213,7 +213,7 @@ has only a few lines; he has fewer here. Their labels follow ハルの母 and
 ナツキの母, since `voices.json` keys voices by name and お父さん, お母さん and
 叔父さん are already other people's.
 
-The bakery on the hill, Haru's first apartment, Dad's first race, The inn in the mountains and Grandma's Eightieth each set their own
+The Bakery on the Hill, Haru's First Apartment, Dad's First Race, The Inn in the Mountains and Grandma's Eightieth each set their own
 `narrator`: アオイ, ハル, ナツキ, コウタ and ワタル tell them, so each one's voice reads the
 narration as well as their lines. The kana clips in
 `app/src/main/assets/audio` are in the usual narrator's voice, so they come under
@@ -243,8 +243,8 @@ office, so each of them shares a voice with the coworker whose face they
 have: the king and Koji's boss are both 浩明 Hiroaki, Sera and Mika are both
 結衣 Yui, and Luka and Yuto are both 颯太 Sota. Koji, 34, is 涼太 Ryota, and
 the dragon, old and tired, is 拓也 Takuya. The boss's label is コウジの社長,
-not 社長, since a cast name keys its voice everywhere and The inn in the
-mountains has an unnamed 社長. The dragon's is 山のドラゴン, since ドラゴン
+not 社長, since a cast name keys its voice everywhere and The Inn in the
+Mountains has an unnamed 社長. The dragon's is 山のドラゴン, since ドラゴン
 is a word the story teaches.
 
 The Lost Property Office, from the end of Kenta's Village, has its own cast,

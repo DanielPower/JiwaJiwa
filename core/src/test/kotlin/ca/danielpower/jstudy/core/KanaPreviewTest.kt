@@ -119,7 +119,7 @@ class KanaPreviewTest {
         val nakatta = ReadingWord("来なかった", "来る", "こなかった", WordKind.WORD, 2L, listOf("negative", "past"), listOf(Ruby("来", "こ"), Ruby("なかった", null)))
         assertFalse(KanaPreview.pick(listOf(listOf(nakatta, period)), state().unread, own = listOf("か")).single().negative)
 
-        // Ramen night 1: 食券を買った。 isn't what 食券を means; 食券 is "meal ticket".
+        // Ramen Night 1: 食券を買った。 isn't what 食券を means; 食券 is "meal ticket".
         val shokken = ReadingWord("食券", "食券", "しょっけん", WordKind.WORD, 3L, emptyList(), listOf(Ruby("食券", "しょっけん")))
         val katta = ReadingWord("買った", "買う", "かった", WordKind.WORD, 4L, listOf("past"), listOf(Ruby("買", "か"), Ruby("った", null)))
         val wo = KanaPreview.pick(listOf(listOf(shokken, particle("を"), katta, period)), state().unread, own = listOf("を")).single()

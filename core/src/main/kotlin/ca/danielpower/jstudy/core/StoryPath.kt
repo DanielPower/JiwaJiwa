@@ -279,7 +279,7 @@ data class StoryCatalog(
 
     /**
      * How a branch point names the `after` [id]: a story's title ("Arrival"), or a chapter in one, by number
-     * and title ("Ramen night 3 · Which one?"; a one-chapter story by its title alone).
+     * and title ("Ramen Night 3 · Which one?"; a one-chapter story by its title alone).
      */
     fun branchesFrom(id: String): String? {
         series.firstOrNull { it.id == id }?.let { return it.title }
