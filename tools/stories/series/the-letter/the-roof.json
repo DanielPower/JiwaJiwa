@@ -1,6 +1,6 @@
 {
   "title": "The roof",
-  "plot": "Kenta wants to know what's really wrong with the roof, so he and Yuki ask. Kimura-san shows them a roofer's paper from the spring: fixing it would cost about three million yen, and the old roof has a year or two left in it. He hasn't the money, and selling would put his son's mind at rest. Makoto calls every night at around nine. Back at the house, Sora works out how many hours at his part-time job that would be.",
+  "plot": "Kenta wants to know what's really wrong with the roof, so he and Yuki ask. Kimura-san shows them a roofer's paper from the spring: fixing it would cost about three million yen, and the old roof has a year or two left in it. He doesn't have the money, and selling would put his son's mind at rest. Makoto calls every night at around nine. Back at the house, Sora works out how many hours at his part-time job that would be.",
   "leads": {
     "kurai-goro": "屋根を直すのは、いくらぐらいですか？"
   },
@@ -15,8 +15,8 @@
         "Back from Maru's walk, Kenta looked up at the roof of Kimura-san's house."
       ],
       [
-        "それから、後ろの、みんなの家の屋根も見た。",
-        "Then at the roof of their own house behind it."
+        "それから、隣の、みんなの家の屋根も見た。",
+        "Then at the roof of their own house next door."
       ]
     ],
     [
@@ -89,8 +89,8 @@
         "\"They said this roof has a year or two left.\""
       ],
       [
-        "木村さん|「大きい雨が来たら、たぶん、だめだね。」",
-        "\"If a big storm comes, it probably won't hold.\""
+        "木村さん|「強い雨が降ったら、たぶん、だめだね。」",
+        "\"If we get a heavy rain, it probably won't hold.\""
       ]
     ],
     [
@@ -104,7 +104,7 @@
       ],
       [
         "木村さん|「家を売れば、マコトも、もう心配しない。」",
-        "\"If I sell the house, Makoto won't have to worry any more.\""
+        "\"If I sell the house, Makoto won't have to worry anymore.\""
       ]
     ],
     [
@@ -127,8 +127,8 @@
         "Kimura-san smiled a little."
       ],
       [
-        "でも、ユキは、その笑う顔を、前にも見たことがある。",
-        "But Yuki had seen that smile before."
+        "でも、ユキは、その顔を、前にも見たことがある。",
+        "But Yuki had seen that face before."
       ],
       [
         "病院から帰った、あの冬の朝と、同じ顔だ。",
