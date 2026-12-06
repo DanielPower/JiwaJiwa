@@ -344,4 +344,10 @@ class ReadingTest {
         // And the app reads them back.
         assertEquals(listOf(words), StoryText.parse(StoryText.write(mapOf("a/b" to listOf(words))).values.single()).getValue("a/b"))
     }
+
+    @Test
+    fun `a word's own sense reads back as written`() {
+        val words = listOf(ReadingWord("もう", "もう", "もう", WordKind.WORD, 1012480, emptyList(), listOf(Ruby("もう", null)), sense = 2))
+        assertEquals(listOf(words), StoryText.parse(StoryText.write(mapOf("a/b" to listOf(words))).values.single()).getValue("a/b"))
+    }
 }

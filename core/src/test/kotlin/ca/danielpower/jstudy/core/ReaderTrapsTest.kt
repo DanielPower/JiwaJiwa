@@ -341,6 +341,28 @@ class ReaderTrapsTest {
     }
 
     @Test
+    fun `もう before one more of something or a little is "more", and "already" elsewhere`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            fun mou(text: String) = tools.reader.words(text).first { it.surface.startsWith("もう") }
+            fun meaning(text: String): String {
+                val w = mou(text)
+                return tools.lexicon.senseGlosses(w.wordId ?: return "no entry for ${w.surface}")[w.sense ?: 0].joinToString("; ")
+            }
+            val more = listOf("もう一回！", "もう一つ食べた。", "もう1つください。", "もう一人いた。", "もう二人来た。", "…もう三本！", "もうちょっとだ。", "もう一日、休もう。")
+            val already = listOf("もう食べた。", "もう、いいよ。", "もう九時だよ。", "もう三日。", "もう八十か。", "僕は、もう一人じゃない。")
+            val wanted = more.associateWith { "further; more; again; another; the other" } + already.associateWith { "already; yet; by now; now; (not) any more; (not) any longer" }
+            assertEquals(wanted, wanted.mapValues { (text, _) -> meaning(text) })
+            // It stays もう, a word of its own: the sense changes, not the word.
+            for (text in more.filter { "ちょっと" !in it }) assertEquals("もう", mou(text).surface, text)
+            // もう少し is one word in the dictionary, "a bit more".
+            assertEquals("a bit more; a bit longer", meaning("もう少し待って。"))
+            assertEquals(null, mou("もう少し待って。").sense)
+        }
+    }
+
+    @Test
     fun `the reader reads everyday Japanese it once got wrong`() {
         val root = File("..")
         assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")

@@ -136,7 +136,10 @@ Study and scheduling:
   (いる's "to be (of animate objects)"; core `Gloss.brief`, #608), unless a
   chapter pins one gloss, shown as pinned both ways (浴びる "to dash over
   oneself (e.g. water)", `stories/glosses.json`, #768); the word's
-  page and the reader's pane keep it whole, the pinned gloss first. Every
+  page and the reader's pane keep it whole, the pinned gloss first. A use the reader's repairs
+  give another sense shows that one in the pane, and on the end page when
+  it's the chapter's first use: もう before one of something or ちょっと is
+  "more", though the pin is "already" (もう一回, `ReadingWord.sense`, #835). Every
   screen takes a word's meaning from core `StoryGloss` (#808), so none
   misses a pin. A noun the stories use as a verb with する keeps the
   dictionary's noun gloss and is headed 運転(する) ("driving"; JMdict has

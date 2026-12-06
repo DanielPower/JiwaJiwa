@@ -129,7 +129,7 @@ class JdbcLexicon(private val conn: Connection) : Lexicon {
         query("SELECT id FROM word WHERE jlpt = 5 AND freq_rank <= ? ORDER BY id", top.toString()) { getLong(1) }
 
     /** Each of an entry's senses' glosses, in order. */
-    fun senseGlosses(id: Long): List<List<String>> =
+    override fun senseGlosses(id: Long): List<List<String>> =
         query("SELECT gloss FROM sense WHERE word_id = ? ORDER BY ord", id.toString()) {
             Json.parseToJsonElement(getString(1)).jsonArray.map { it.jsonPrimitive.content }
         }
@@ -342,7 +342,11 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
      */
     val senses: Map<Long, Int> by lazy {
         // Chapters count senses from 1, as the word's page numbers them; the app indexes them from 0.
-        validPins.associate { (pin, number) -> pin.words.single() to number - 1 }
+        val pinned = validPins.associate { (pin, number) -> pin.words.single() to number - 1 }
+        // A word no chapter pins takes the sense of its first use in path order, where a token repair sets one
+        // ([StorySenses.firstUses]). A pin wins: it's the sense the stories mostly mean (もう, already).
+        val chapters = catalog.chapters.filter { !it.first.prologue }.flatMap { text.getValue(it.second.story.id) }
+        StorySenses.firstUses(chapters).filterKeys { it !in pinned } + pinned
     }
 
     /** The glosses the stories pin, by word id, as the app reads them (stories/glosses.json): each as the chapter writes it. */

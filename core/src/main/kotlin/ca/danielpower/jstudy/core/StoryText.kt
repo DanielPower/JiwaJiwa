@@ -67,6 +67,7 @@ object StoryText {
             JsonArray(listOf(JsonPrimitive(g.point.id)) + (listOf(g.first, g.last) + inside).map { JsonPrimitive(it) })
         })
         if (w.particles.isNotEmpty()) out["pa"] = JsonArray(w.particles.map(::JsonPrimitive))
+        if (w.sense != null) out["se"] = JsonPrimitive(w.sense)
         return JsonObject(out)
     }
 
@@ -95,6 +96,7 @@ object StoryText {
                 )
             }.orEmpty(),
             particles = o["pa"]?.jsonArray?.map { it.jsonPrimitive.int }.orEmpty(),
+            sense = o["se"]?.jsonPrimitive?.int,
         )
     }
 

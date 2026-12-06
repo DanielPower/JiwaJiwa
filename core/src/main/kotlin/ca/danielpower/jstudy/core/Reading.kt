@@ -34,6 +34,12 @@ data class ReadingWord(
     val grammar: List<GrammarUse> = emptyList(),
     /** Where in [surface] a は or へ is the particle, said "wa" or "e": 0 in は, 4 in こんばんは, 0 in はいけない. */
     val particles: List<Int> = emptyList(),
+    /**
+     * The sense this use means (an index into the word's senses, from 0), where a token repair says it
+     * isn't the one the stories pin: もう in もう一回 is "more", though the stories pin "already" (#835).
+     * Null for the word's usual sense.
+     */
+    val sense: Int? = null,
 ) {
     val conjugated get() = conjugation.isNotEmpty()
 
@@ -146,6 +152,8 @@ internal class Morpheme(
     val unknown: Boolean = false,
     /** How it's said, in katakana, where that's more than its reading: は the particle is ワ, こんばんは コンバンワ. */
     val pronunciation: String? = null,
+    /** A gloss of the sense this use means, where a repair says it isn't the word's usual one: "more" for もう in もう一回. */
+    val sense: String? = null,
 ) {
     private val reading: String? = reading?.let(Kana::toHiragana)
 
@@ -172,7 +180,8 @@ internal class Morpheme(
         type: String = this.type,
         base: String = this.base,
         reading: String? = this.reading,
-    ) = Morpheme(surface, pos, pos2, pos3, form, type, base, reading, unknown, pronunciation.takeIf { surface == this.surface })
+        sense: String? = this.sense,
+    ) = Morpheme(surface, pos, pos2, pos3, form, type, base, reading, unknown, pronunciation.takeIf { surface == this.surface }, sense)
 
     override fun toString() = "$surface($pos,$pos2,$pos3,$form,$type,$base,$readingOrSurface)"
 }

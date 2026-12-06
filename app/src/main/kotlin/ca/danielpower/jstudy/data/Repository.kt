@@ -310,9 +310,14 @@ data class StoryReading(
         ReadingsMet(metReadings, words.mapValues { (_, w) -> w.furigana?.map { Ruby(it.base, it.ruby) }.orEmpty() }.filterValues { it.isNotEmpty() })
     }
 
-    /** The senses the word pane lists for [entry] ([Word.paneSenses]); in a warm-up, only the one its line uses. */
-    fun paneSenses(entry: Word): List<Pair<Int?, List<String>>> =
-        if (warmUp) listOfNotNull(entry.meanings.sense).map { null to entry.meanings.glosses(it) } else entry.paneSenses()
+    /**
+     * The senses the word pane lists for [entry] ([Word.paneSenses]), tapped as [word], which may mean
+     * another sense than the stories pin (もう in もう一回, "more"); in a warm-up, only the one its line uses.
+     */
+    fun paneSenses(entry: Word, word: ReadingWord? = null): List<Pair<Int?, List<String>>> {
+        val meant = entry.meaning(word?.sense)
+        return if (warmUp) listOfNotNull(meant.meanings.sense).map { null to meant.meanings.glosses(it) } else meant.paneSenses()
+    }
 
     /** Whether word [id] is one you've started (or set aside), rather than new to you. */
     fun isKnown(id: Long?): Boolean {
@@ -328,6 +333,9 @@ data class StoryReading(
 
     /** How the text writes each word, for the end page to list it as you read it ([Headword]). */
     val spellings: Map<Long, String> by lazy { Headword.spellings(paragraphs) }
+
+    /** The sense the text first uses each word in, where that isn't the one the stories pin, for the end page to list it so ([StorySenses.firstUses]). */
+    val senses: Map<Long, Int> by lazy { StorySenses.firstUses(paragraphs) }
 
     /**
      * A chapter with nothing new for you: no words you haven't started and no

@@ -1542,7 +1542,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                 followed?.let(WordSpeech::grammarLink) ?: run {
                     val entry = word.wordId?.let { reading.words[it] }
                     val meaning = reading.names[word.surface]?.takeIf { word.kind == WordKind.NAME }
-                        ?: entry?.let { reading.paneSenses(it).firstOrNull()?.second?.joinToString("; ") }
+                        ?: entry?.let { reading.paneSenses(it, word).firstOrNull()?.second?.joinToString("; ") }
                     WordSpeech.opened(word, meaning)
                 }
             }
@@ -2973,7 +2973,7 @@ private fun WordCard(
             } else {
                 // The chapter's sense first, unnumbered; the rest keep the word page's numbers.
                 // An empty numeral keeps the lead's text in line with the numbered senses under it.
-                val shown = reading.paneSenses(entry)
+                val shown = reading.paneSenses(entry, word)
                 shown.forEach { (i, glosses) ->
                     val numeral = i?.let(::numeral) ?: "".takeIf { shown.size > 1 }
                     MeaningLine(numeral, glosses.joinToString("; "), compact = true)
@@ -3243,7 +3243,7 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            state.impact?.let { WordImpact(it, state.reading.knownWords, state.reading.spellings, state.knewNew, state.pace, state.reading.unclearKana, vm::openWord, vm::toggleKnewNew) }
+            state.impact?.let { WordImpact(it, state.reading.knownWords, state.reading.spellings, state.reading.senses, state.knewNew, state.pace, state.reading.unclearKana, vm::openWord, vm::toggleKnewNew) }
         }
         // Only people new to you: someone met again in a library story, whom you know already, isn't (#684).
         val meets = chapter?.chapter?.meets.orEmpty().filter { it.name !in state.metBefore }
@@ -3312,7 +3312,7 @@ internal fun knownWordsLine(count: Int) =
  * Last, quieter, the words you looked up, which reading didn't count.
  */
 @Composable
-private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long, String>, knewNew: Set<Long>, pace: Pace?, unclearKana: Set<String>, onWord: (Long) -> Unit, onKnewNew: (Long) -> Unit) {
+private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long, String>, senses: Map<Long, Int>, knewNew: Set<Long>, pace: Pace?, unclearKana: Set<String>, onWord: (Long) -> Unit, onKnewNew: (Long) -> Unit) {
     SectionLabel("Your words", Modifier.padding(top = 8.dp))
     val known = impact.seen.filter { it.id in knewNew } + impact.known
     val groups = listOf(
@@ -3340,7 +3340,8 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long,
             words.forEachIndexed { i, word ->
                 if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 ImpactWord(
-                    word = word,
+                    // In the sense the chapter first used it (もう in もう一回, "more"), where that isn't the pinned one.
+                    word = word.meaning(senses[word.id]),
                     written = spellings[word.id],
                     unclearKana = unclearKana,
                     onClick = { onWord(word.id) },

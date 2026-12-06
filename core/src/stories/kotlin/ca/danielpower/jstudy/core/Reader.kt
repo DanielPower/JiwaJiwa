@@ -63,6 +63,9 @@ fun interface Lexicon {
 
     /** The verbs spelled [text], for telling a potential form (話せる) from a verb of its own (売れる). See [verbEntries]. */
     fun verbs(text: String): List<VerbEntry> = emptyList()
+
+    /** Each of entry [id]'s senses' glosses, in order, for a token repair's sense ([Morpheme.sense]). */
+    fun senseGlosses(id: Long): List<List<String>> = emptyList()
 }
 
 /**
@@ -205,7 +208,20 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
         val pins = DEFAULT_READINGS + readings
         val said = out.mapIndexed { w, word -> if (saidNan(word, tokens.getOrNull(spans[w].last + 1), tokens.getOrNull(spans[w].last + 2))) word.copy(reading = "なん", ruby = ruby(word.surface, "なん")) else word }
         val read = said.map { w -> if (w.surface in names) w.copy(kind = WordKind.NAME, wordId = null) else pinned(w, pins) }
-        return stutters(joinGrammar(withGrammar(read, spans, tokens)))
+        val meant = read.mapIndexed { w, word -> spans[w].singleOrNull()?.let { tokens[it].sense }?.let { sense(word, it) } ?: word }
+        return stutters(joinGrammar(withGrammar(meant, spans, tokens)))
+    }
+
+    /**
+     * [word] meaning its sense with [gloss], as a token repair says it does (もう in もう一回 is "more").
+     * A repair names a gloss rather than a number so a dictionary update can't move it to another sense
+     * unnoticed: one no sense has, or more than one does, stops the build.
+     */
+    private fun sense(word: ReadingWord, gloss: String): ReadingWord {
+        val id = word.wordId ?: return word
+        val senses = lexicon.senseGlosses(id).withIndex().filter { Gloss.pinned(it.value, gloss) != null }
+        val sense = senses.singleOrNull() ?: error("${word.surface} ($id) has ${senses.size} senses with the gloss \"$gloss\", not one")
+        return word.copy(sense = sense.index)
     }
 
     /**
