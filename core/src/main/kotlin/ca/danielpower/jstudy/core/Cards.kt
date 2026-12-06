@@ -56,6 +56,43 @@ enum class StartSource(val value: Int) {
     }
 }
 
+/**
+ * Where a word the reading level filled in stands once it's left the fill (#793). Until then it's the
+ * fill's and has no English → Japanese card. Whatever its status, its first review, until it's
+ * answered, waits on the daily budget ([ReviewBudget]). Stored in the app's database: don't renumber.
+ */
+enum class FillStatus(val value: Int) {
+    /**
+     * Answered Right on its first review: confirmed known, as the level said, and out of reviews for
+     * good, so the fill brings no repeats. Reading still moves its mastery. It becomes [ORDINARY] if
+     * you look it up in a chapter or a chapter brings it in.
+     */
+    KNOWN(1),
+
+    /**
+     * An ordinary card, as a story word's: missed on its first review, looked up in a finished chapter,
+     * or brought in by one (the first chapter on the path to use it). Once its first review is answered
+     * it keeps its schedule and the budget never holds it back. It gets its English → Japanese card,
+     * which waits until the fill's first reviews are all in ([ReviewBudget.productionCap]).
+     */
+    ORDINARY(2),
+    ;
+
+    companion object {
+        fun of(value: Int) = entries.first { it.value == value }
+
+        /** After a filled word's first answer. */
+        fun answered(correct: Boolean) = if (correct) KNOWN else ORDINARY
+
+        /**
+         * After a finished chapter that uses a filled word whose status is [status] (null: still the
+         * fill's): ordinary if you [lookedUp] it or the chapter [bringsIn] it, else as it was.
+         */
+        fun read(status: FillStatus?, lookedUp: Boolean, bringsIn: Boolean): FillStatus? =
+            if (status != ORDINARY && (lookedUp || bringsIn)) ORDINARY else status
+    }
+}
+
 data class Card(
     val id: Long,
     val wordId: Long,
@@ -139,9 +176,9 @@ class Reviewer(
     fun productionDue(now: Long): Long = clock.startOf(clock.dayOf(now) + 1)
 
     /**
-     * A Wrong or Right answer. [filled] says the word was filled in by the reading level (its
-     * Japanese → English card began that way), which a production card doesn't record itself;
-     * for one, pass it only while that card was never missed.
+     * A Wrong or Right answer. [filled] says [card] is a word the reading level filled in, still the
+     * fill's: awaiting its first answer ([FillStatus]). Its card began that way, which the app knows
+     * from the fill's status; the default goes by how the card began.
      */
     fun answer(
         card: Card,
@@ -149,44 +186,36 @@ class Reviewer(
         correct: Boolean,
         now: Long,
         fuzz: Random? = null,
-        filled: Boolean = card.startSource == StartSource.LEVEL,
+        filled: Boolean = card.startSource == StartSource.LEVEL && card.direction == Direction.RECOGNITION,
     ): Answer {
-        val answer = grade(card, progress, if (correct) Rating.GOOD else Rating.AGAIN, now, fuzz)
-        return if (correct && provesKnown(card, filled)) known(answer, progress, now, fuzz) else answer
+        val answer = grade(card, progress, if (correct) Rating.GOOD else Rating.AGAIN, now, fuzz, unlocks = !filled)
+        return if (correct && provesKnown(card, filled)) known(answer, now, fuzz) else answer
     }
 
     /**
      * Whether a Right answer to [card] shows its filled-in word is known, as the level guessed (#539):
-     * any Right answer to its Japanese → English card while it's never been missed (so a word
-     * answered before this rule catches up on its next one), or the first answer to its English →
-     * Japanese card, which [filled] only allows while the other was never missed either. Such a word
-     * was going to climb the whole ladder again, a few days at a time, and made most of a new
-     * learner's reviews. A miss puts the word back on the usual schedule for good, and a word met
-     * in a story never counts here.
+     * its first answer, Right ([FillStatus.KNOWN]). Such a word was going to climb the whole ladder
+     * again, a few days at a time, and made most of a new learner's reviews. A miss puts the word on
+     * the usual schedule for good.
      */
-    private fun provesKnown(card: Card, filled: Boolean): Boolean = filled && when (card.direction) {
-        Direction.RECOGNITION -> card.state == CardState.REVIEW && card.lapses == 0
-        Direction.PRODUCTION -> card.state == CardState.NEW
-    }
+    private fun provesKnown(card: Card, filled: Boolean): Boolean =
+        filled && card.direction == Direction.RECOGNITION && card.state == CardState.REVIEW
 
     /**
-     * [answer] with its card's stability raised to at least [KNOWN_STABILITY], as a review, so it's next
-     * due a month or more away. Never lowers it: a word already further out keeps what FSRS gives.
-     * With [fuzz], it comes back on any day from one to two intervals out (29 to 58 days), not the
-     * usual few days either side (#545): the level's first reviews trickle in for weeks (N5 about eight),
-     * and the words that jumped in the first ones all came back a month on while the rest still did.
+     * [answer] with its card's stability raised to at least [KNOWN_STABILITY], so its mastery says known,
+     * never mastered. Never lowers it: a word already further out keeps what FSRS gives. It leaves reviews
+     * then ([FillStatus.KNOWN]); the due date it's given, one to two intervals out with [fuzz] (29 to 58
+     * days, #545), only counts if a story makes it an ordinary card again. It gets no English → Japanese card.
      */
-    private fun known(answer: Answer, progress: WordProgress, now: Long, fuzz: Random?): Answer {
+    private fun known(answer: Answer, now: Long, fuzz: Random?): Answer {
         val stability = maxOf(answer.card.stability!!, KNOWN_STABILITY)
         if (answer.card.state == CardState.REVIEW && stability == answer.card.stability) return answer
         val days = fsrs.nextInterval(stability).let { if (fuzz != null) fuzz.nextInt(it, KNOWN_SPREAD * it + 1) else it }
         val dueAt = clock.startOf(clock.dayOf(now) + days)
-        val mastery = if (answer.card.direction == Direction.RECOGNITION) MasteryRules.fromStability(stability) else progress.mastery
-        val unlock = answer.card.direction == Direction.RECOGNITION && !progress.productionUnlocked && mastery >= MasteryRules.PRODUCTION_AT
+        val mastery = MasteryRules.fromStability(stability)
         return answer.copy(
             card = answer.card.copy(state = CardState.REVIEW, step = null, stability = stability, dueAt = dueAt),
-            progress = answer.progress.copy(mastery = mastery, productionUnlocked = progress.productionUnlocked || unlock),
-            unlockedProduction = unlock,
+            progress = answer.progress.copy(mastery = mastery),
             log = answer.log.copy(stateAfter = CardState.REVIEW, stabilityAfter = stability, dueAt = dueAt, masteryAfter = mastery),
         )
     }
@@ -213,18 +242,21 @@ class Reviewer(
      * and leaves difficulty alone. A word still in learning goes to review,
      * from [READ_START_STABILITY] if no answer has given it one yet. Read
      * before it's due, its review never comes sooner than it would have:
-     * a level's words trickle in over months, and a read shouldn't undo that.
+     * a level's words trickle in over months, and a read shouldn't undo that. A [filled] word, one
+     * still the fill's or confirmed known ([FillStatus]), gets no English → Japanese card from it,
+     * and keeps its day: put back by reads, the first reviews of words the first chapters all use
+     * came due together two weeks on, past what the daily budget takes (#793).
      */
-    fun read(card: Card, progress: WordProgress, now: Long, fuzz: Random? = null): Answer {
+    fun read(card: Card, progress: WordProgress, now: Long, fuzz: Random? = null, filled: Boolean = false): Answer {
         require(card.state == CardState.REVIEW || card.state == CardState.LEARNING)
-        val read = grade(card, progress, Rating.GOOD, now, fuzz, read = true)
-        if (card.state != CardState.REVIEW || read.card.dueAt >= card.dueAt) return read
+        val read = grade(card, progress, Rating.GOOD, now, fuzz, read = true, unlocks = !filled)
+        if (card.state != CardState.REVIEW || read.card.dueAt >= card.dueAt && !filled) return read
         return read.copy(card = read.card.copy(dueAt = card.dueAt), log = read.log.copy(dueAt = card.dueAt))
     }
 
     private fun lastSeenDay(card: Card): Long? = card.lastReviewAt?.let { clock.dayOf(it) } ?: card.introducedDay
 
-    private fun grade(card: Card, progress: WordProgress, rating: Rating, now: Long, fuzz: Random?, read: Boolean = false): Answer {
+    private fun grade(card: Card, progress: WordProgress, rating: Rating, now: Long, fuzz: Random?, read: Boolean = false, unlocks: Boolean = true): Answer {
         require(card.wordId == progress.wordId)
         val correct = rating != Rating.AGAIN
         val today = clock.dayOf(now)
@@ -270,7 +302,7 @@ class Reviewer(
         } else {
             MasteryRules.fromStability(result.memory.stability)
         }
-        val unlock = card.direction == Direction.RECOGNITION &&
+        val unlock = unlocks && card.direction == Direction.RECOGNITION &&
             !progress.productionUnlocked &&
             newMastery >= MasteryRules.PRODUCTION_AT
 
@@ -372,15 +404,15 @@ class Reviewer(
     /**
      * Mark a word known with a stability of [days], as the reading level
      * does, first due [firstDue] days from today ([ReadLevel.firstDays]).
-     * Its English-to-Japanese card waits until the word is answered right
-     * or met in a story ([meet]): the level is only a guess (#325).
+     * Its English-to-Japanese card waits until the word becomes an ordinary
+     * card ([FillStatus.ORDINARY], [meet]): the level is only a guess (#325, #793).
      */
     fun markKnownFor(card: Card, progress: WordProgress, days: Int, firstDue: Int, now: Long): Known =
         known(card, progress, MasteryRules.fromStability(days.toDouble()), days.toDouble(), firstDue, now, StartSource.LEVEL, unlocks = false)
 
     /**
-     * Meeting [card]'s word in a finished chapter: the progress with its English-to-Japanese card
-     * unlocked, when the reading level held it back ([markKnownFor]), else null.
+     * A filled word becoming an ordinary card ([FillStatus.ORDINARY]): the progress with its
+     * English-to-Japanese card unlocked, when the reading level held it back ([markKnownFor]), else null.
      */
     fun meet(card: Card, progress: WordProgress): WordProgress? =
         progress.copy(productionUnlocked = true).takeIf {

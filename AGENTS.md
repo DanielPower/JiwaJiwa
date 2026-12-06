@@ -308,22 +308,37 @@ Other features (all shipped):
   pre-fills mastery (`ReadLevel`, Daniel 2026-10-17): the chosen level's
   words at mastery 50 (15-day stability), one level easier 70 (30 days),
   two easier 90 days, three or more 365 days. First reviews trickle in, as
-  setup's "now and then" promises (#325): at most about 15 a day, over at
-  least 30 days and never less than the longest stability (N5 about six
-  weeks, N1 about 17 months), evenly, your own level's words first, then
-  the easier levels, each most frequent first (`ReadLevel.firstDays`). A filled word's English →
-  Japanese card waits until it's answered Right or met in a finished
-  chapter (`Reviewer.meet`); once unlocked, at most 5 of those cards join
-  reviews as new a day (`ReadLevel.NEW_PRODUCTION_PER_DAY`, #400), a cap of
-  their own beside the story words' new-word limit. Both give way to a
-  daily budget of 25 cards (core `ReviewBudget`, #751): story words'
-  reviews, learning cards and story English → Japanese cards come first and
-  keep their schedule; the fill's first reviews, then its English →
-  Japanese cards, take only what they leave, worked out when the day begins
-  (the `review_budget` value) so answering doesn't bring more in. With
-  nothing left the fill waits for a lighter day, never overdue, so it runs
-  past its planned days as long as it needs; story words aren't capped, so
-  a heavy reader can still go over. Fills from before this were spread again once
+  setup's "now and then" promises (#325): at most about 10 a day (#793), over at
+  least 30 days and never less than the longest stability (N5 about ten
+  weeks, N1 about two years), evenly, your own level's words first, then
+  the easier levels, each most frequent first (`ReadLevel.firstDays`).
+  A filled word's first answer settles it (core `FillStatus`, the
+  `fill_status` table, #793): Right, it's confirmed known, its stability
+  goes to at least 29 days (mastery 69, still known; `Reviewer.provesKnown`,
+  #539) and it leaves reviews for good, with no English → Japanese card;
+  reading still moves its mastery. Wrong, it's an ordinary card, as a story
+  word's, from then on. A finished chapter makes a filled word ordinary
+  when you looked it up there or the chapter brings it in (the first
+  chapter in path order to use it, which would teach it to a learner with
+  no level); one only used there stays as it was (a read still counts,
+  #347, but keeps its first review's day). A word looked up there whose
+  review is further off has it tomorrow. A filled word's first review,
+  until it's answered, waits on a daily budget of 25 cards (core
+  `ReviewBudget`, #751) even once ordinary: story words' reviews, learning
+  cards, story English → Japanese cards and answered ordinary cards come
+  first and keep their schedule; the fill's first reviews take what they
+  leave plus a floor of 5 (#793), worked out when the day begins (the
+  `review_budget` value) so answering doesn't bring more in. A day with
+  fill waiting is about 30 cards, a heavy reader's more; what the fill
+  can't take waits for the next day, never overdue. Only an ordinary
+  filled word has an English → Japanese card (`Reviewer.meet`), and those
+  join reviews only once the fill's first reviews are all in, at most 5
+  new a day (`ReadLevel.NEW_PRODUCTION_PER_DAY`, #400) within the fill's
+  room (`ReviewBudget.productionCap`): each runs its own ladder for weeks,
+  and even one a day ran an N5 reader's fourth week past 30 (core
+  `FillLoadTest`, a seeded month at three chapters a day). Raising the
+  level never takes over a word a story started or an ordinary filled
+  word (#793). Fills from before this were spread again once
   (`ProgressStore.respreadLevelFill`, the `level_spread` value), only cards
   never answered or read since. Words already higher keep their
   progress. Raising the level in Settings asks first; lowering changes
@@ -332,15 +347,9 @@ Other features (all shipped):
   (`Repository.catchUpReadLevel`, #318, #362). Each is recorded once
   covered (`level_words`, `level_topics`), so one you reset later stays
   reset. Today grammar has no reset of its own; only erasing all data
-  clears it. No random mastery jitter. A filled word answered Right
-  without ever being missed counts as known: its stability goes to at
-  least 29 days (mastery 69, still known), and its English → Japanese
-  card answered Right the first time goes straight to a 29-day review, with no steps
-  (`Reviewer.provesKnown`, #539). Either comes back on a random day 29
-  to 58 days on, not 26 to 32, so the early ones don't all return while
-  the first reviews still trickle in (`Reviewer.KNOWN_SPREAD`, #545).
-  A miss in either direction puts the
-  word on the usual schedule for good; story words never jump.
+  clears it. No random mastery jitter. A known filled word that a chapter
+  makes ordinary again keeps the schedule its Right answer gave it, 29 to
+  58 days on (`Reviewer.KNOWN_SPREAD`, #545); story words never jump.
 - Reader word pane: "I forgot this" on words with a review card (not on
   grammar pages), shown as "✓ Forgot" with Undo once tapped; each gives one
   Wrong review when the story is finished. Tapping a word never counts as

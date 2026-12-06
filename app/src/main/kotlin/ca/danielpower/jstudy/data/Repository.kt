@@ -13,6 +13,7 @@ import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.DailyLimits
 import ca.danielpower.jstudy.core.Direction
+import ca.danielpower.jstudy.core.FillStatus
 import ca.danielpower.jstudy.core.Fsrs
 import ca.danielpower.jstudy.core.GrammarFirst
 import ca.danielpower.jstudy.core.ImportPlan
@@ -255,6 +256,9 @@ data class Undo(
     val progressBefore: WordProgress,
     val logId: Long,
     val productionCardId: Long?,
+    /** It was a filled word's first answer ([ProgressStore.answerFirst]), with the word's row before it. */
+    val firstFill: Boolean = false,
+    val fillBefore: ProgressStore.FillRow? = null,
 )
 
 /** A new `kana_notes` value [to], worked out from the value [from] (null when unset). */
@@ -654,7 +658,6 @@ class Repository internal constructor(
                 "SELECT COUNT(*) FROM card WHERE introduced_day = ? AND start_source = 0 AND NOT (direction = ? AND $FILLED)",
                 today,
                 Direction.PRODUCTION.value,
-                *FILLED_ARGS,
             ),
             reviewsDoneToday = store.count(
                 "SELECT COUNT(*) FROM review_log WHERE day = ? AND state_before = ? AND kind = 0",
@@ -670,21 +673,6 @@ class Repository internal constructor(
         "SELECT COUNT(*) FROM card WHERE introduced_day = ? AND direction = ? AND $FILLED",
         day,
         Direction.PRODUCTION.value,
-        *FILLED_ARGS,
-    )
-
-    /** Level-filled words' first reviews answered on [day] ([ProgressStore.FILL_FIRST] until then). */
-    private fun fillFirstAnswered(day: Long) = store.count(
-        """
-        SELECT COUNT(*) FROM review_log l JOIN card c ON c.id = l.card_id
-        WHERE l.day = ? AND l.kind = ? AND c.direction = ? AND c.start_source = ?
-            AND NOT EXISTS (SELECT 1 FROM review_log e WHERE e.card_id = l.card_id AND e.kind IN (?, ?) AND e.id < l.id)
-        """,
-        day,
-        LogKind.ANSWER.value,
-        *FILLED_ARGS,
-        LogKind.ANSWER.value,
-        LogKind.READ.value,
     )
 
     /**
@@ -713,28 +701,22 @@ class Repository internal constructor(
         val storyWaiting: Int,
         val story: Int,
         /** The fill's first reviews and English → Japanese cards waiting, and what the budget takes of each. */
-        val firstWaiting: Int,
+        val fillWaiting: Int,
         val fillNewWaiting: Int,
         val fill: ReviewBudget.Fill,
+        /** The fill's first reviews still to come, due or not, which hold its English → Japanese cards back. */
+        val fillLeft: Int,
     ) {
-        val queue get() = Queue(story + fill.production, learning, reviews + fill.firstReviews, reviewsDue + fill.firstReviews)
+        val queue get() = Queue(story + fill.production, learning, reviews + fill.reviews, reviewsDue + fill.reviews)
     }
 
     private fun plan(settings: StudySettings, clock: StudyClock, now: Long, ahead: StudyAhead = ahead()): Plan {
         val today = clock.dayOf(now)
         val limits = limits(settings, clock, now, ahead)
         fun reviewsDue(fill: Boolean) = store.count(
-            "SELECT COUNT(*) FROM card WHERE state = ? AND $REVIEW_DUE AND suspended = 0 AND ${if (fill) "" else "NOT "}${ProgressStore.FILL_FIRST}",
+            "SELECT COUNT(*) FROM card WHERE state = ? AND $REVIEW_DUE AND ${reviewsOf(fill)}",
             CardState.REVIEW.value,
             *reviewDueArgs(limits).toTypedArray(),
-        )
-        // New words come from the story path, so only unlocked production cards wait here.
-        fun newWaiting(filled: Boolean) = store.count(
-            "SELECT COUNT(*) FROM card WHERE state = ? AND direction = ? AND due_at < ? AND suspended = 0 AND ${if (filled) "" else "NOT "}$FILLED",
-            CardState.NEW.value,
-            Direction.PRODUCTION.value,
-            limits.newDueBefore,
-            *FILLED_ARGS,
         )
         val due = reviewsDue(false)
         val reviews = minOf(limits.reviews, due)
@@ -743,23 +725,31 @@ class Repository internal constructor(
             CardState.LEARNING.value,
             CardState.RELEARNING.value,
         )
+        // New words come from the story path, so only unlocked production cards wait here.
+        fun newWaiting(filled: Boolean) = store.count(
+            "SELECT COUNT(*) FROM card WHERE ${newProduction(filled)}",
+            CardState.NEW.value,
+            Direction.PRODUCTION.value,
+            limits.newDueBefore,
+        )
         val storyWaiting = newWaiting(false)
         val story = minOf(limits.newCards, storyWaiting)
-        val firstWaiting = reviewsDue(true)
+        val fillWaiting = reviewsDue(true)
         val fillNewWaiting = newWaiting(true)
+        val fillLeft = store.count("SELECT COUNT(*) FROM card WHERE ${reviewsOf(fill = true)}")
         // Each Study more today adds a day's budget, as it adds a day's new cards.
         val room = budgetRoom(today, reviews + learning + story, save = ahead == ahead()) + ReviewBudget.PER_DAY * ahead.extraOn(today)
         val filledDone = filledStarted(today)
         val fill = ReviewBudget.fill(
             room = room,
-            firstWaiting = firstWaiting,
-            firstDone = fillFirstAnswered(today),
+            reviewsWaiting = fillWaiting,
+            reviewsDone = store.fillAnswered(today),
             productionWaiting = fillNewWaiting,
             productionDone = filledDone,
-            productionCap = limits.filledNewCards + filledDone,
+            productionCap = ReviewBudget.productionCap(fillLeft, limits.filledNewCards + filledDone),
             reviewsLeft = limits.reviews - reviews,
         )
-        return Plan(limits, due, reviews, learning, storyWaiting, story, firstWaiting, fillNewWaiting, fill)
+        return Plan(limits, due, reviews, learning, storyWaiting, story, fillWaiting, fillNewWaiting, fill, fillLeft)
     }
 
     fun session(now: Long): StudySession {
@@ -772,19 +762,19 @@ class Repository internal constructor(
             arrayOf(CardState.LEARNING.value.toString(), CardState.RELEARNING.value.toString()),
             "due_at",
         )
-        // The level fill's first reviews only take what the day's budget leaves ([plan]).
+        // The level fill's first reviews only take what the day's budget gives it ([plan]).
         fun reviews(fill: Boolean, limit: Int) = store.cards(
-            "state = ? AND $REVIEW_DUE AND suspended = 0 AND ${if (fill) "" else "NOT "}${ProgressStore.FILL_FIRST}",
+            "state = ? AND $REVIEW_DUE AND ${reviewsOf(fill)}",
             arrayOf(CardState.REVIEW.value.toString(), *reviewDueArgs(limits).map(Long::toString).toTypedArray()),
             "due_at, id",
             limit,
         )
-        val reviews = reviews(false, plan.reviews) + reviews(true, plan.fill.firstReviews)
+        val reviews = reviews(false, plan.reviews) + reviews(true, plan.fill.reviews)
         // New words come from the story path, not reviews; only unlocked production cards are new here,
         // filled-in words' under their own cap and the budget.
         fun newWords(filled: Boolean, limit: Int) = store.cards(
-            "state = ? AND direction = ? AND due_at < ? AND suspended = 0 AND ${if (filled) "" else "NOT "}$FILLED",
-            arrayOf(CardState.NEW.value.toString(), Direction.PRODUCTION.value.toString(), limits.newDueBefore.toString(), *FILLED_ARGS.map(Any::toString).toTypedArray()),
+            newProduction(filled),
+            arrayOf(CardState.NEW.value.toString(), Direction.PRODUCTION.value.toString(), limits.newDueBefore.toString()),
             "sort_key, id",
             limit,
         )
@@ -826,24 +816,36 @@ class Repository internal constructor(
         val settings = settings()
         val reviewer = Reviewer(Fsrs(), clock(settings))
         val before = store.progress(card.wordId)
-        // An English → Japanese card counts as filled while its word's Japanese → English card, which began with the fill, was never missed.
-        val filled = card.startSource == StartSource.LEVEL ||
-            card.direction == Direction.PRODUCTION && store.count("SELECT COUNT(*) FROM card WHERE word_id = ? AND direction = ? AND start_source = ? AND lapses = 0", card.wordId, *FILLED_ARGS) > 0
-        save(card, before, reviewer.answer(card, before, correct, now, random, filled), reviewer, now)
+        // A filled word's first answer, while it's still the fill's, settles it: Right, it's known and leaves
+        // reviews; Wrong, an ordinary card (#793). One a chapter made ordinary first is answered as one.
+        val row = store.fillRow(card.wordId)
+        val first = card.direction == Direction.RECOGNITION && card.startSource == StartSource.LEVEL && row?.answered == null
+        val filled = first && row == null
+        save(card, before, reviewer.answer(card, before, correct, now, random, filled), reviewer, now, first, row)
     }
 
-    private fun save(card: Card, before: WordProgress, answer: Answer, reviewer: Reviewer, now: Long): Pair<Answer, Undo> =
+    /** Saves [answer]; [first] says it was a filled word's first answer ([ProgressStore.answerFirst]), its row [fillBefore]. */
+    private fun save(
+        card: Card,
+        before: WordProgress,
+        answer: Answer,
+        reviewer: Reviewer,
+        now: Long,
+        first: Boolean = false,
+        fillBefore: ProgressStore.FillRow? = null,
+    ): Pair<Answer, Undo> =
         store.transaction { db ->
             store.updateCard(db, answer.card)
             store.saveProgress(db, answer.progress)
             val logId = store.insertLog(db, answer.log)
+            if (first) store.answerFirst(db, card.wordId, FillStatus.answered(answer.log.correct), answer.log.day)
             val production = if (answer.unlockedProduction) {
                 store.insertNewCard(db, card.wordId, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
                     .takeIf { it > 0 }
             } else {
                 null
             }
-            answer to Undo(card, before, logId, production)
+            answer to Undo(card, before, logId, production, first, fillBefore)
         }
 
     /** First sight of a word you don't know yet: start learning it, ungraded. */
@@ -876,6 +878,7 @@ class Repository internal constructor(
             store.saveProgress(db, undo.progressBefore)
             store.deleteLog(db, undo.logId)
             undo.productionCardId?.let { store.deleteCard(db, it) }
+            if (undo.firstFill) store.unanswerFirst(db, undo.cardBefore.wordId, undo.fillBefore)
         }
     }
 
@@ -1882,20 +1885,46 @@ class Repository internal constructor(
      * Finishing a path story: each word due for review that you read without
      * looking it up counts as a lighter review than a Right answer ([Reviewer.read]),
      * as does one the reading level filled in before its first review ([Reviewer.readCounts]).
-     * Any other filled word unlocks its English-to-Japanese card ([Reviewer.meet]).
+     * A filled word you looked up, or one this chapter brings in ([bringsIn]), becomes an ordinary
+     * card ([FillStatus.ORDINARY], #793), with its English-to-Japanese card ([Reviewer.meet]), which
+     * waits until the fill's first reviews are in; one looked up whose review is further off has it
+     * tomorrow, though a first review still waits on the budget. Any other filled word stays as it was:
+     * still the fill's, or known and out of reviews. Any other word unlocks its English-to-Japanese
+     * card when it's due one ([Reviewer.meet]).
      */
     fun readWords(story: SavedStory, lookedUp: Set<Long>, now: Long) {
-        val reviewer = Reviewer(Fsrs(), clock())
+        val clock = clock()
+        val reviewer = Reviewer(Fsrs(), clock)
+        val today = clock.dayOf(now)
         val ids = StoryPath.words(paragraphs(story)).mapNotNull { it.wordId }
         // One commit for the chapter, not one a word: after a big fill a chapter can release hundreds.
         store.transaction { db ->
-            for (id in ids.distinct() - lookedUp) {
-                val card = recognitionCard(id) ?: continue
+            for (id in ids.distinct()) {
+                var card = recognitionCard(id) ?: continue
                 if (store.isSuspended(id)) continue
-                val before = store.progress(id)
+                val level = card.startSource == StartSource.LEVEL
+                val row = if (level) store.fillRow(id) else null
+                val after = if (level) FillStatus.read(row?.status, id in lookedUp, bringsIn(story.pathId, id)) else null
+                // Still the fill's, known, or awaiting its first review: no English-to-Japanese card from a read, and its day kept.
+                val filled = level && (after != FillStatus.ORDINARY || row?.answered == null)
+                var before = store.progress(id)
+                if (level && after != row?.status) {
+                    store.makeOrdinary(db, id, today)
+                    val tomorrow = clock.startOf(today + 1)
+                    if (id in lookedUp && card.state == CardState.REVIEW && card.dueAt > tomorrow) {
+                        card = card.copy(dueAt = tomorrow)
+                        store.updateCard(db, card)
+                    }
+                    reviewer.meet(card, before)?.let { met ->
+                        store.saveProgress(db, met)
+                        store.insertNewCard(db, id, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
+                        before = met
+                    }
+                }
+                if (id in lookedUp) continue
                 if (reviewer.readCounts(card, now)) {
-                    save(card, before, reviewer.read(card, before, now, random), reviewer, now)
-                } else {
+                    save(card, before, reviewer.read(card, before, now, random, filled), reviewer, now)
+                } else if (!filled) {
                     val met = reviewer.meet(card, before) ?: continue
                     store.saveProgress(db, met)
                     store.insertNewCard(db, id, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
@@ -1903,6 +1932,22 @@ class Repository internal constructor(
             }
         }
     }
+
+    /**
+     * Each word's first chapter in path order, the one that brings it in: it's new there to someone
+     * with no reading level. Warm-ups don't count; their words come back in the stories.
+     */
+    private val wordHomes: Map<Long, String> by lazy {
+        HashMap<Long, String>().apply {
+            for ((series, chapter) in catalog.chapters) {
+                if (series.kind == StoryKind.PROLOGUE) continue
+                for (w in needs[chapter.story.id]?.words.orEmpty()) w.wordId?.let { putIfAbsent(it, chapter.story.id) }
+            }
+        }
+    }
+
+    /** Whether chapter [pathId] brings in word [wordId] ([wordHomes]). */
+    private fun bringsIn(pathId: String, wordId: Long) = wordHomes[wordId] == pathId
 
     /** Finishing a story: each of [ids] you said you forgot gets a Wrong review. */
     fun forgetWords(ids: Set<Long>, now: Long) {
@@ -2015,11 +2060,14 @@ class Repository internal constructor(
     private fun fillReadLevel(level: Int, now: Long) {
         meetLevelGrammar(level, all = true)
         val statuses = store.wordStatuses()
+        val storyWords = store.startedWords().filter { it.source == StartSource.STORY }.mapTo(HashSet()) { it.wordId } +
+            store.filledWords(FillStatus.ORDINARY)
         val levels = dictionary.levels()
         val fill = levels.mapNotNull { (id, jlpt) ->
             val days = ReadLevel.stabilityDays(level, jlpt) ?: return@mapNotNull null
             val status = statuses[id]
-            val skip = status != null && (status.suspended || status.mastery >= MasteryRules.fromStability(days.toDouble()))
+            // A word a story started, or a filled word that's an ordinary card now, keeps its own schedule (#793).
+            val skip = status != null && (status.suspended || id in storyWords || status.mastery >= MasteryRules.fromStability(days.toDouble()))
             if (skip) null else id to days
         }
         fillWords(fill, now)
@@ -2751,7 +2799,7 @@ class Repository internal constructor(
         val clock = clock()
         return store.count(
             // The level fill's first reviews wait on the budget, so they're never overdue.
-            "SELECT EXISTS (SELECT 1 FROM card WHERE state = ? AND due_at < ? AND suspended = 0 AND NOT ${ProgressStore.FILL_FIRST})",
+            "SELECT EXISTS (SELECT 1 FROM card WHERE state = ? AND due_at < ? AND ${reviewsOf(fill = false)})",
             CardState.REVIEW.value,
             clock.startOf(clock.dayOf(now)),
         ) > 0
@@ -2834,14 +2882,14 @@ class Repository internal constructor(
         val plan = plan(settings, clock, now, ahead)
         val limits = plan.limits
         val reviews = IntArray(days)
-        val first = IntArray(days)
+        val fill = IntArray(days)
         val story = IntArray(days)
         val fillNew = IntArray(days)
         // Study more moves reviews' due days ([StudyAhead.daysAhead]) but not new cards'.
         for (c in store.upcoming(clock.startOf(today + days + ahead.daysAhead), clock.startOf(today + days))) {
             if (c.review) {
                 val day = if (limits.isDue(c.dueAt, c.lastReviewAt)) 0 else (clock.dayOf(c.dueAt) - ahead.daysAhead - today).toInt().coerceIn(1, days - 1)
-                (if (c.fill) first else reviews)[day]++
+                (if (c.fill) fill else reviews)[day]++
             } else {
                 val day = if (c.dueAt < limits.newDueBefore) 0 else (clock.dayOf(c.dueAt) - today).toInt().coerceIn(1, days - 1)
                 (if (c.fill) fillNew else story)[day]++
@@ -2854,11 +2902,11 @@ class Repository internal constructor(
                 reviews = reviews[d] + if (tomorrow) plan.reviewsDue - plan.reviews else 0,
                 learning = if (tomorrow) plan.learning else 0,
                 storyProduction = story[d] + if (tomorrow) plan.storyWaiting - plan.story else 0,
-                first = first[d] + if (tomorrow) plan.firstWaiting - plan.fill.firstReviews else 0,
+                fill = fill[d] + if (tomorrow) plan.fillWaiting - plan.fill.reviews else 0,
                 production = fillNew[d] + if (tomorrow) plan.fillNewWaiting - plan.fill.production else 0,
             )
         }
-        return listOf(plan.queue.total) + ReviewBudget.forecast(later, settings.newPerDay, settings.reviewCap)
+        return listOf(plan.queue.total) + ReviewBudget.forecast(later, settings.newPerDay, settings.reviewCap, ReviewBudget.productionCap(plan.fillLeft))
     }
 
     /** Cards and kana waiting now, as the Review tab's badge shows them. */
@@ -2904,9 +2952,22 @@ class Repository internal constructor(
         listOf(limits.endOfToday, limits.reviewDueBefore, limits.answeredSince)
 
     companion object {
+        /**
+         * Review cards not suspended that are the level fill's first reviews ([ProgressStore.FILL_FIRST]),
+         * else the rest that come up: never a word confirmed known ([ProgressStore.FILL_KNOWN]).
+         */
+        private fun reviewsOf(fill: Boolean) =
+            if (fill) "suspended = 0 AND ${ProgressStore.FILL_FIRST}" else "suspended = 0 AND NOT ${ProgressStore.FILL_FIRST} AND NOT ${ProgressStore.FILL_KNOWN}"
+
         /** A card whose word was filled in by reading level: its Japanese → English card began that way. */
-        private const val FILLED = "word_id IN (SELECT word_id FROM card WHERE direction = ? AND start_source = ?)"
-        private val FILLED_ARGS = arrayOf<Any>(Direction.RECOGNITION.value, StartSource.LEVEL.value)
+        private val FILLED = ProgressStore.FILLED_WORD
+
+        /**
+         * An unlocked English → Japanese card waiting, a [filled] word's or a story word's: args its
+         * state, direction and the instant it's due before.
+         */
+        private fun newProduction(filled: Boolean) =
+            "state = ? AND direction = ? AND due_at < ? AND suspended = 0 AND NOT ${ProgressStore.FILL_KNOWN} AND ${if (filled) "" else "NOT "}$FILLED"
 
         /** "day:room": what the day's review budget left for the level fill when the day began ([budgetRoom]). */
         private const val BUDGET = "review_budget"

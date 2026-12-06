@@ -2,21 +2,35 @@ package ca.danielpower.jstudy.core
 
 /**
  * A day's review budget (#751). Cards that keep their schedule come first: story words' reviews,
- * cards still learning, a filled word answered before, story words' English → Japanese cards. The
- * reading level's fill takes only what they leave of [PER_DAY]: its first reviews, then its English
- * → Japanese cards ([ReadLevel.NEW_PRODUCTION_PER_DAY] at most). With nothing left the fill waits
- * for a lighter day, so it runs on as long as it needs, but story words are never held back: a heavy
- * reader can still go over.
+ * cards still learning, story words' English → Japanese cards, and every card of a filled word that's
+ * an ordinary card now ([FillStatus.ORDINARY]) once it's been answered. The reading level's fill takes
+ * what they leave of [PER_DAY], plus [FLOOR] more: its words' first reviews, then new English →
+ * Japanese cards of filled words ([ReadLevel.NEW_PRODUCTION_PER_DAY] at most). Story words are never
+ * held back, so a day with a fill waiting is about 30 cards, and a heavy reader's more; what the fill
+ * can't take waits for the next day. A first review answered Right leaves reviews ([FillStatus.KNOWN]),
+ * so the fill brings no repeats: before, its repeats and English → Japanese cards came in outside the
+ * budget and ran days past 40 (#793).
  */
 object ReviewBudget {
     const val PER_DAY = 25
 
-    /** What [fixed] cards leave of a day's budget for the fill. */
-    fun room(fixed: Int): Int = (PER_DAY - fixed).coerceAtLeast(0)
+    /** The fill's cards a day on top of what the budget leaves, so its pile shrinks however much you read. */
+    const val FLOOR = 5
 
-    /** The fill's cards offered: first reviews and English → Japanese cards. */
-    data class Fill(val firstReviews: Int, val production: Int) {
-        val total get() = firstReviews + production
+    /** What [fixed] cards leave of a day's budget for the fill, with [FLOOR] on top. */
+    fun room(fixed: Int): Int = (PER_DAY - fixed).coerceAtLeast(0) + FLOOR
+
+    /**
+     * Filled words' new English → Japanese cards a day, [cap], or none while [firstLeft] of the fill's
+     * first reviews are still to come, due or not. Each one runs its own ladder for weeks, and taken from
+     * the room while first reviews still trickle in, even one a day ran an N5 learner's fourth week past
+     * 30 cards with the first reviews piling up behind (#793, `FillLoadTest`).
+     */
+    fun productionCap(firstLeft: Int, cap: Int = ReadLevel.NEW_PRODUCTION_PER_DAY): Int = if (firstLeft > 0) 0 else cap
+
+    /** The fill's cards offered: first reviews, and new English → Japanese cards. */
+    data class Fill(val reviews: Int, val production: Int) {
+        val total get() = reviews + production
     }
 
     /**
@@ -27,17 +41,17 @@ object ReviewBudget {
      */
     fun fill(
         room: Int,
-        firstWaiting: Int,
-        firstDone: Int,
+        reviewsWaiting: Int,
+        reviewsDone: Int,
         productionWaiting: Int,
         productionDone: Int,
         productionCap: Int,
         reviewsLeft: Int = Int.MAX_VALUE,
     ): Fill {
-        val first = minOf(firstWaiting, (room - firstDone).coerceAtLeast(0), reviewsLeft.coerceAtLeast(0))
-        val left = room - firstDone - first - productionDone
+        val reviews = minOf(reviewsWaiting, (room - reviewsDone).coerceAtLeast(0), reviewsLeft.coerceAtLeast(0))
+        val left = room - reviewsDone - reviews - productionDone
         val production = minOf(productionWaiting, left, productionCap - productionDone).coerceAtLeast(0)
-        return Fill(first, production)
+        return Fill(reviews, production)
     }
 
     /** One day of [forecast]: what's due that day and keeps its schedule, and what joins the waiting. */
@@ -49,7 +63,7 @@ object ReviewBudget {
         /** Story words' English → Japanese cards that come due. */
         val storyProduction: Int = 0,
         /** The fill's first reviews that come due. */
-        val first: Int = 0,
+        val fill: Int = 0,
         /** The fill's English → Japanese cards that come due. */
         val production: Int = 0,
     )
@@ -62,20 +76,20 @@ object ReviewBudget {
     fun forecast(days: List<Day>, newPerDay: Int, reviewCap: Int, productionCap: Int = ReadLevel.NEW_PRODUCTION_PER_DAY): List<Int> {
         var reviewsLeft = 0
         var storyLeft = 0
-        var firstLeft = 0
+        var fillLeft = 0
         var productionLeft = 0
         return days.map { day ->
             val reviewsWaiting = reviewsLeft + day.reviews
             val reviews = minOf(reviewsWaiting, reviewCap)
             val storyWaiting = storyLeft + day.storyProduction
             val story = minOf(storyWaiting, newPerDay)
-            val firstWaiting = firstLeft + day.first
+            val fillWaiting = fillLeft + day.fill
             val productionWaiting = productionLeft + day.production
             val fixed = reviews + day.learning + story
-            val fill = fill(room(fixed), firstWaiting, 0, productionWaiting, 0, productionCap, reviewCap - reviews)
+            val fill = fill(room(fixed), fillWaiting, 0, productionWaiting, 0, productionCap, reviewCap - reviews)
             reviewsLeft = reviewsWaiting - reviews
             storyLeft = storyWaiting - story
-            firstLeft = firstWaiting - fill.firstReviews
+            fillLeft = fillWaiting - fill.reviews
             productionLeft = productionWaiting - fill.production
             fixed + fill.total
         }
