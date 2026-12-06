@@ -295,4 +295,11 @@ class SessionTest {
         assertEquals(1, session.reviewRemaining)
         assertEquals(9, session.next(now)!!.id, "the restored card is due, so it comes first")
     }
+
+    @Test
+    fun `the meter reads as a guide and never shows a count past it as of the limit`() {
+        assertEquals("5 of about 20 words today", Pace(5, 20, 0, 50).todayLine)
+        assertEquals("20 of about 20 words today", Pace(20, 20, 0, 50).todayLine)
+        assertEquals("40 new words today", Pace(40, 20, 0, 50).todayLine)
+    }
 }

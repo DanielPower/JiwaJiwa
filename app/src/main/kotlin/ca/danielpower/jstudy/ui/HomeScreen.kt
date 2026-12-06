@@ -431,13 +431,13 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     vm::startReview,
                 )
                 ReadKind.NOTHING_NEW -> NextContent(
-                    "Nothing new to learn",
+                    "Next · no new words",
                     colors.onSurfaceVariant,
                     chapterName(e),
                     // Never a word count under "Nothing new": side by side they read as this chapter's (#374).
                     listOfNotNull(
                         if (e.movedIn) addedTo(e) else e.series.title.takeIf { !e.series.single },
-                        if (d.pace.atLimit) "you've met today's new words" else "the next chapter would go past today's limit",
+                        if (d.pace.atLimit) "a break from new words today" else "the next chapter has more new words than a day needs",
                     ).joinToString(" · ").replaceFirstChar { it.uppercase() },
                     open,
                     reviewAlt(next.orReview),

@@ -32,6 +32,12 @@ data class Pace(val newToday: Int, val limit: Int, val reviewsDue: Int, val revi
     /** On a chapter's end page, reviews lead over the next chapter only with a backlog, never for the new-word limit alone (#282). */
     val reviewsLead get() = backlog
 
+    /**
+     * The meter's count. The limit is a guide, so within it "5 of about 20 words today" and past it only
+     * what you've done, never "40 of 20" (#876).
+     */
+    val todayLine get() = if (newToday > limit) "$newToday new words today" else "$newToday of about $limit words today"
+
     /** Whether learning [adding] more new words now would take you past the limit. */
     fun over(adding: Int) = adding > 0 && newToday + adding > limit
 

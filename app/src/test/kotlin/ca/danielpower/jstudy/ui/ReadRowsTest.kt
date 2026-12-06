@@ -261,7 +261,7 @@ class ReadRowsTest {
         val state = Screen.Stories(path, pace = Pace(20, 20, 0, 50), nothingNew = listOf(share.chapters[0]))
         val rows = readRows(state, atLevelOpen = true, comingUpOpen = true)
         assertEquals(
-            listOf("title", "progress", "pace", "nudge", "label:Nothing new to learn", "nothing-new:share/1", "label:Your path"),
+            listOf("title", "progress", "pace", "nudge", "label:Chapters with no new words", "nothing-new:share/1", "label:Your path"),
             rows.take(7).map { it.key },
         )
         assert(rows.filterIsInstance<ReadRow.Story>().all { it.dimmed })
