@@ -1,0 +1,18 @@
+{
+  "title": "The dragon",
+  "plot": "At the top of the mountain, Koji puts down his sword and tells the dragon he read its letters. It has guarded the fire alone for years without a day off, and the king always says 'just a minute'. Koji offers to watch the fire for one night, and the dragon sleeps.",
+  "meets": [
+    {"name": "山のドラゴン", "about": "The great black dragon on the mountain, who guards the fire that keeps the villages warm", "voice": "man", "pitch": 0.85}
+  ],
+  "paragraphs": [
+    [["三人は、朝から山を登った。", "The three of them climbed the mountain from morning on."], ["道は、とても細くて、危ない。", "The path was very narrow and dangerous."], ["上に着いたのは、夕方だった。", "They reached the top in the evening."], ["そこに、大きな黒いドラゴンがいた。", "There was a great black dragon."], ["ドラゴンの前に、小さい火がある。", "In front of it was a small fire."]],
+    [["ドラゴンは、ゆっくり目を開けた。", "The dragon slowly opened its eyes."], ["山のドラゴン|「また、騎士か。戦うのか。」", "\"Knights again. Have you come to fight?\""], ["ルカは、すぐ剣を出した。", "Luka drew his sword at once."], ["でも、すぐ落としてしまった。", "But he dropped it straight away."], ["ルカ|「すみません！」", "\"Sorry!\""], ["コウジは、自分の剣を下に置いた。", "Koji put his own sword down on the ground."]],
+    [["コウジ|「戦いたくないです。手紙を読みました。」", "\"We don't want to fight. I read your letters.\""], ["ドラゴンは、驚いて、コウジを見た。", "The dragon looked at Koji in surprise."], ["山のドラゴン|「手紙を読んでくれた人間は、初めてだ。」", "\"No one has ever read my letters before.\""]],
+    [["山のドラゴン|「私は、ずっと一人で、この火を守ってきた。」", "\"I have guarded this fire alone for a long time.\""], ["山のドラゴン|「火が消えたら、村の冬は寒くなる。」", "\"If it goes out, the village's winters will turn cold.\""], ["山のドラゴン|「だから、一日も休んでいない。」", "\"So I have not rested a single day.\""], ["山のドラゴン|「眠くなると、大きな声で鳴いて、起きているんだ。」", "\"When I get sleepy, I cry out loud to stay awake.\""], ["山のドラゴン|「王様に手紙を書いても、いつも『ちょっと待って』と言われる。」", "\"When I write to the king, he always says, 'Just a minute.'\""]],
+    [["コウジは、笑ってしまった。", "Koji couldn't help laughing."], ["コウジ|「すみません。僕の会社と、同じなので。」", "\"Sorry. It's just like my company.\""], ["山のドラゴン|「会社？」", "\"Company?\""], ["コウジ|「僕も、休みがないんです。でも、断れない。」", "\"I don't get days off either. But I can't say no.\""], ["ドラゴンは、ずっとコウジを見ていた。", "The dragon kept looking at Koji."]],
+    [["コウジ|「今夜は、休んでください。僕とセラとルカで、火を見ています。」", "\"Rest tonight. We'll watch the fire.\""], ["山のドラゴン|「人間に、できるのか？」", "\"Can a human do that?\""], ["セラ|「私の魔法で、火を大きくできます。」", "\"With my magic, I can make the fire bigger.\""], ["ルカ|「すみません。僕も、手伝います！」", "\"Sorry. I'll help too!\""]],
+    [["ドラゴンは、何も言わないで、横になった。", "Without a word, the dragon lay down."], ["そして、すぐ寝てしまった。", "And it fell asleep straight away."]],
+    [["夜の間、三人は、ずっと火を見ていた。", "All through the night, the three of them watched the fire."], ["セラが魔法を使うと、火はだんだん大きくなった。", "When Sera used her magic, the fire slowly grew."], ["ルカは、山の木を持ってきた。", "Luka brought wood from the mountainside."], ["コウジは、火の前に座って、ドラゴンが寝ているのを見ていた。", "Koji sat by the fire and watched the dragon sleep."], ["寒くて、眠い。", "He was cold and sleepy."], ["でも、会社の夜より、ずっといい夜だった。", "But it was a much better night than the ones at the office."], ["空の二つの月も、明るかった。", "The two moons in the sky were bright too."]],
+    [["朝、山の上の光は、前より明るかった。", "In the morning, the light on the mountain was brighter than before."], ["下の村から、子供の声が聞こえる。", "They could hear children's voices from the village below."], ["ドラゴンが、目を開けた。", "The dragon opened its eyes."], ["山のドラゴン|「よく寝た。ありがとう、人間。」", "\"I slept well. Thank you, human.\""], ["山のドラゴン|「人間に救われたのは、初めてだ。」", "\"No human has ever saved me before.\""]]
+  ]
+}

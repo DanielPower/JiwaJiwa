@@ -1,0 +1,17 @@
+{
+  "title": "What the stone says",
+  "plot": "Sera, a wizard with the face of Koji's coworker Mika, shows him the old stone that called him and reads its words: when the world is in trouble, the one working hardest is called. Everyone takes that to mean the strongest, and the only way home is to stop the dragon on the black mountain.",
+  "meets": [
+    {"name": "セラ", "about": "The king's wizard, who reads the old stone; has the face and voice of Koji's coworker Mika", "voice": "woman", "pitch": 1.0}
+  ],
+  "paragraphs": [
+    [["次の朝、一人の女の人が、コウジの部屋に来た。", "The next morning, a woman came to Koji's room."], ["コウジは、驚いた。", "Koji was startled."], ["ミカと、同じ顔だ。", "She had Mika's face."]],
+    [["セラ|「おはようございます、勇者様。魔法使いのセラです。」", "\"Good morning, hero. I'm Sera, the wizard.\""], ["セラは、黒くて長い服を着ている。", "She wore a long black robe."], ["コウジ|「ミカさん？」", "\"Mika?\""], ["セラ|「ミカ？誰ですか？」", "\"Mika? Who's that?\""], ["コウジ|「いえ、すみません。知っている人と、同じ顔なので。」", "\"No, sorry. You have the same face as someone I know.\""], ["セラ|「そうですか。では、来てください。」", "\"I see. Well then, come with me.\""]],
+    [["コウジは、セラと、暗くて静かな部屋に行った。", "Koji went with Sera to a dark, quiet room."], ["部屋の中に、大きな石があった。", "In the room was a big stone."], ["石は、少し青く見える。", "It looked a little blue."], ["石には、古い字が書かれている。", "There was old writing carved on it."], ["コウジには、一つも読めない。", "Koji couldn't read a single word."]],
+    [["セラ|「勇者様は、この石に呼ばれました。」", "\"This stone is what called you, hero.\""], ["セラ|「とても古い字です。でも、私は読めます。」", "\"It's very old writing. But I can read it.\""], ["セラは、ゆっくり読んだ。", "Sera read it slowly."], ["セラ|「世界が困ったとき、一番頑張っている人が、ここに呼ばれる。」", "\"When the world is in trouble, the one working hardest will be called here.\""]],
+    [["コウジ|「一番、頑張っている人？」", "\"The one working hardest?\""], ["セラ|「はい。一番強い人です。みんな、そう言っています。」", "\"Yes. The strongest. That's what everyone says.\""], ["コウジ|「僕は、強くないです。走るのも、遅いです。」", "\"I'm not strong. I'm a slow runner too.\""], ["セラ|「でも、石は、違う人を呼びません。」", "\"But the stone doesn't call the wrong person.\""], ["コウジ|「前の勇者は、どんな人でしたか？」", "\"What was the last hero like?\""], ["セラ|「大きくて、強い人でした。」", "\"Big and strong.\""], ["セラ|「一人で、山を三つ登りました。」", "\"He climbed three mountains by himself.\""], ["コウジは、自分の細い手を見た。", "Koji looked at his thin arms."], ["コウジ|「僕は、駅の階段でも、疲れます。」", "\"I get tired even on the station stairs.\""]],
+    [["コウジ|「家に帰りたいです。明日も、仕事があるんです。」", "\"I want to go home. I've got work tomorrow.\""], ["セラ|「帰る道は、一つだけです。」", "\"There's only one way back.\""], ["セラは、窓から、黒い山を見た。", "Sera looked out the window at a black mountain."], ["セラ|「あの山に、大きなドラゴンがいます。」", "\"A great dragon lives on that mountain.\""], ["セラ|「ドラゴンを止めたら、石が、勇者様を家に送ります。」", "\"Stop the dragon, and the stone will send you home.\""]],
+    [["コウジ|「ドラゴンは、何をしたんですか？」", "\"What did the dragon do?\""], ["セラ|「毎晩、山の上で、大きな声を出します。」", "\"Every night, it roars on top of the mountain.\""], ["セラ|「その声で、町の人は、みんな寝られません。」", "\"Nobody in town can sleep for the noise.\""], ["コウジ|「声を出すだけですか？」", "\"It just makes noise?\""], ["セラ|「毎晩ですよ。大変なんです。」", "\"Every night. It's awful.\""]],
+    [["その夜、コウジは、窓の外の二つの月を見ていた。", "That night, Koji sat watching the two moons out the window."], ["黒い山から、低い声が聞こえる。", "A low voice came from the black mountain."], ["長くて、寂しい声だ。", "A long, lonely voice."], ["コウジは、石の言葉を思い出した。", "Koji remembered the words on the stone."], ["一番、頑張っている人。", "The one working hardest."], ["コウジ|「一番疲れている人だったら、僕だけど。」", "\"If it meant the most tired, that'd be me.\""]]
+  ]
+}
