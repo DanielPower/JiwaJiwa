@@ -1,7 +1,7 @@
 {
   "title": "Left, this time",
   "plot": "After the English test, a lost student asks Sora the way, and he knows it; on the train home, Yuki calls.",
-  "senses": {"ちゃんと": 2},
+  "senses": {"ちゃんと": "properly"},
   "paragraphs": [
     [["テストの日だ。", "Test day."]],
     [["英語…わかる！", "The English… I get it!"], ["図書館の勉強は、いい勉強だった。", "Studying in the library worked."]],
