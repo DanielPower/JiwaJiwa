@@ -796,7 +796,9 @@ private fun CardMeaning(word: Word, large: Boolean) {
     if (large) {
         Text(gloss, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     } else {
-        MeaningLine(null, gloss)
+        // A pronoun's note (#882) goes on the quiet line under the meaning, so "I; me" leads.
+        val note = word.meanings.shownNote
+        if (note != null) MeaningLine(null, note.shown, note.note) else MeaningLine(null, gloss)
     }
 }
 

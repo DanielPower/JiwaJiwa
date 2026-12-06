@@ -16,6 +16,8 @@ class StoryGloss(
     pinnedSense: Int? = null,
     /** The gloss a chapter pins in the story's sense, as it pins it; null for none. */
     val pin: String? = null,
+    /** Who says the word, for a pronoun ([SenseNotes]): 俺 is "I; me (male, casual)". */
+    val note: SenseNotes.Note? = null,
 ) {
     /** The sense the stories teach, from 0: the pinned one, else the first. Null only for a word with no senses. */
     val sense: Int? = pinnedSense?.takeIf { it in senses.indices } ?: 0.takeIf { senses.isNotEmpty() }
@@ -25,10 +27,14 @@ class StoryGloss(
 
     /**
      * What a card or a chapter's end page shows: the pinned gloss as pinned, else the story's
-     * sense cut short ([Gloss.brief]), with its notes as an English → Japanese card's question.
+     * sense cut short ([Gloss.brief]), with its notes as an English → Japanese card's question,
+     * or, for a pronoun's sense, its [note] in their place.
      */
     fun brief(keepNotes: Boolean = false): String =
-        pin ?: sense?.let { Gloss.brief(senses[it], keepNotes) }.orEmpty()
+        pin ?: shownNote?.text ?: sense?.let { Gloss.brief(senses[it], keepNotes) }.orEmpty()
+
+    /** A pronoun's [note] when [brief] shows it: a card's back puts it on a quiet line under the meaning. */
+    val shownNote: SenseNotes.Note? get() = note?.takeIf { pin == null && it.sense == sense }
 
     /** What [brief] cuts short: the pinned gloss alone, else the story's sense. A tighter place cuts it itself ([KanaPreview.meaning]). */
     fun toBrief(): List<String> = pin?.let(::listOf) ?: sense?.let(senses::get).orEmpty()
@@ -41,6 +47,17 @@ class StoryGloss(
         val all = senses.getOrNull(index).orEmpty()
         val at = pinAt?.takeIf { index == sense } ?: return all
         return listOf(all[at]) + all.filterIndexed { i, _ -> i != at }
+    }
+
+    /**
+     * Sense [index]'s glosses as the reader's pane lists them: as [glosses], with a pronoun's [note] in place of
+     * the glosses it stands for, "I; me (male, casual)", where the word's page has the sense's own note.
+     * A pinned gloss that leads in their place (a chapter pinning 私's "me") leaves the note out, as the card does.
+     */
+    fun paneGlosses(index: Int): List<String> {
+        val all = glosses(index)
+        val n = note?.takeIf { it.sense == index && all.take(it.glosses.size) == it.glosses } ?: return all
+        return listOf(n.text) + all.drop(n.glosses.size)
     }
 
     /**
