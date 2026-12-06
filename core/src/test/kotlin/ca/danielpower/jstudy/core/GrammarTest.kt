@@ -136,6 +136,20 @@ class GrammarTest {
     }
 
     @Test
+    fun `くる and いく after a て form are te-kuru and te-iku`() {
+        for (text in listOf("家に帰ってくる。", "ちょっと行ってくる。", "母が電話してくる。", "マルが走ってきた。")) {
+            assertTrue("te-kuru" in points(text), "$text: ${points(text)}")
+        }
+        for (text in listOf("カメラを持っていこう。", "カメラ、持っていく。", "飲み物を買っていこう。")) {
+            assertTrue("te-iku" in points(text), "$text: ${points(text)}")
+        }
+        // A change coming up to now, or going on from now: ～くなる, then the direction.
+        assertEquals(listOf("naru", "te-kuru"), points("暑くなってきた。").filter { it != "ta" })
+        assertEquals(listOf("ga", "naru", "te-kuru"), points("雨が弱くなってきた。").filter { it != "ta" })
+        assertEquals(listOf("naru", "te-iku"), points("暗くなっていく。"))
+    }
+
+    @Test
     fun `a conditional after another point keeps its own point`() {
         assertEquals(listOf("potential", "tara"), points("出られたら、うれしい。"))
         assertEquals(listOf("potential", "nakereba"), points("出られなきゃ。"))
