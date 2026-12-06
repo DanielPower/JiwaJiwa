@@ -257,6 +257,13 @@ uses one first spends a new word on it, even where the shorter word is
 known. Where a chapter has no room, the shorter word does the same job:
 すぐ寝た for すぐに寝た.
 
+A phrase the dictionary has whole whose last word conjugates across a
+particle can be written in any form and is read as one word with that
+entry's meaning: 年を取った, 年を取って, 口が悪かった. To add one, put an
+`Across` entry in `ACROSS` (`TokenRepairs.kt`): the noun and particle as
+written, the verb or adjective, and an example sentence. Like the phrases
+above, it's a new word of its own.
+
 より ("than") and など ("and so on") are grammar by design, the `yori` and
 `nado` points: like every particle, a lesson explains them and they're
 never counted as words.
