@@ -21,7 +21,7 @@ class FirstLinePreviewTest {
     fun `a learner who hasn't met a line's kanji sees it in kana`() {
         repo.setKanaKnown(KanaKnown.BOTH)
         // 猫犬見る。, every word new: the reader would show furigana over each.
-        assertEquals(LinePreview("ねこいぬみる。", null), lines()["alpha/one"])
+        assertEquals(LinePreview("ねこいぬみる。", null, "ねこいぬみる。"), lines()["alpha/one"])
     }
 
     @Test
@@ -29,12 +29,14 @@ class FirstLinePreviewTest {
         repo.setKanaKnown(KanaKnown.BOTH)
         // Every word known from the N5 level: the reader shows them with no furigana, and so does the list.
         repo.setReadLevel(5, now)
-        assertNull(lines()["alpha/one"])
+        assertNull(lines()["alpha/one"]?.kana)
+        // Still said by its reading, as the reader says its words, kanji or not.
+        assertEquals("ねこいぬみる。", lines()["alpha/one"]?.said)
     }
 
     @Test
     fun `kana you haven't practised still get romaji under the kana line`() {
         repo.setKanaKnown(KanaKnown.NONE)
-        assertEquals(LinePreview("ねこいぬみる。", "neko inu miru."), lines()["alpha/one"])
+        assertEquals(LinePreview("ねこいぬみる。", "neko inu miru.", "ねこいぬみる。"), lines()["alpha/one"])
     }
 }

@@ -15,6 +15,9 @@ enum class WordKind {
     PUNCTUATION,
 }
 
+/** The sound of a particle は or へ, for [ReadingWord.said]. */
+private val PARTICLE_SOUNDS = mapOf('は' to 'わ', 'へ' to 'え')
+
 /**
  * A word as it appears in a story: a dictionary word with any conjugation
  * attached, so 食べさせられた is one word whose dictionary form is 食べる.
@@ -51,6 +54,19 @@ data class ReadingWord(
 
     /** A verb or adjective stem on its own, waiting for what follows it: 見 in 見に行く, 暑く in 暑くなる. */
     val stem get() = conjugation.singleOrNull() in setOf("stem (continuing)", "stem", "adverb (-ly)")
+
+    /**
+     * How the word is said: its kana, the reading of its kanji, and a particle は or へ as わ or え,
+     * so a voice reads it right, whether or not its furigana shows.
+     */
+    fun said(): String = buildString {
+        var at = 0
+        for (part in ruby) {
+            if (part.ruby != null) append(part.ruby)
+            else part.base.forEachIndexed { k, c -> append(if (at + k in particles) PARTICLE_SOUNDS[c] ?: c else c) }
+            at += part.base.length
+        }
+    }.ifEmpty { surface }
 
     /**
      * The characters of this word, word [i] of its paragraph, that are part

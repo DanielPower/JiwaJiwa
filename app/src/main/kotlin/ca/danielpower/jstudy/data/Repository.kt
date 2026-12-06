@@ -261,7 +261,12 @@ data class Undo(
 data class KanaNotesSave(val from: String?, val to: String)
 
 /** A chapter's first line as a list previews it: in [kana] where the reader would show furigana, and in [romaji] under it; null for as written. */
-data class LinePreview(val kana: String?, val romaji: String?)
+data class LinePreview(
+    val kana: String?,
+    val romaji: String?,
+    /** What a screen reader says for it: the speaker and each word by its reading, as in the reader (#858). */
+    val said: String,
+)
 
 /** A saved story split into words, with what's needed to show each one. Its English title isn't read. */
 data class StoryReading(
@@ -1714,11 +1719,12 @@ class Repository internal constructor(
     }
 
     /**
-     * The first lines of [chapters] as a list previews them, by chapter id, for
-     * those not shown as written: in kana where the reader would show furigana
-     * (core [kanaLine], #858), with romaji under them while they have a kana you
-     * haven't practised (core [romajiLine]). Read from the one small file the
-     * build keeps every chapter's first paragraph in ([StoryText.firstLines]).
+     * The first lines of [chapters] as a list previews them, by chapter id: in
+     * kana where the reader would show furigana (core [kanaLine], #858), with
+     * romaji under them while they have a kana you haven't practised (core
+     * [romajiLine]), and said by their reading, as the reader says its words.
+     * Read from the one small file the build keeps every chapter's first
+     * paragraph in ([StoryText.firstLines]).
      */
     fun firstLines(chapters: List<ChapterEntry>): Map<String, LinePreview> {
         val lines = chapters.associate { c ->
@@ -1737,8 +1743,9 @@ class Repository internal constructor(
         )
         return lines.mapValues { (_, line) ->
             val (words, label) = line
-            LinePreview(kanaLine(words, reading::showsFurigana, label), romajiLine(words, unread, label))
-        }.filterValues { it.kana != null || it.romaji != null }
+            val said = (label.orEmpty() + words).joinToString("") { it.said() }
+            LinePreview(kanaLine(words, reading::showsFurigana, label), romajiLine(words, unread, label), said)
+        }.filterValues { it.said.isNotEmpty() }
     }
 
     /** The story a saved chapter belongs to, and the chapter. */
