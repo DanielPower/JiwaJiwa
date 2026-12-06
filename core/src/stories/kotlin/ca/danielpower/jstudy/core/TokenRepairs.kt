@@ -517,6 +517,21 @@ internal object TokenRepairs {
                 null
             }
         },
+        // こと after a word like 同じ, その or どんな, after an adjective (いいこと, 大事なこと) or after の (猫のこと) is the
+        // word 事, "thing", not grammar. After a verb (食べること, 見たこと) it's still the こと that makes a verb a noun.
+        Repair("事 the word thing", "同じことを言った。") {
+            val prev = prev
+            val namesThing = prev != null && (
+                prev.pos == "連体詞" || prev.pos == "形容詞" ||
+                    (prev.surface == "な" && prev.pos == "助動詞" && before?.pos2 == "形容動詞語幹") ||
+                    (prev.surface == "の" && prev.pos == "助詞" && prev.pos2 == "連体化")
+                )
+            if ((t.surface == "こと" || t.surface == "事") && t.pos == "名詞" && t.pos2 == "非自立" && namesThing) {
+                t.copy(pos2 = "一般", pos3 = "*")
+            } else {
+                null
+            }
+        },
         // たち after a noun (男の人たち, 学生たち) is the word ～達, more than one, not a name's suffix. Where the
         // dictionary has the whole (人たち, 子供たち), the reader still reads it whole.
         Repair("たち after a noun", "学生たちが来た。") {

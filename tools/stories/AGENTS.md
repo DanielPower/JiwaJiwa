@@ -264,6 +264,12 @@ entry's meaning: 年を取った, 年を取って, 口が悪かった. To add on
 written, the verb or adjective, and an example sentence. Like the phrases
 above, it's a new word of its own.
 
+こと after 同じ, その, どんな and the like, after an adjective (いいこと,
+大事なこと) or after の (ユキのこと, "about Yuki") is the word 事, "thing",
+counted as a word. After a verb (食べること, 見たこと) it's grammar, and
+only the ～ことがある, ～ことができる, ～ことにする and ～ことになる lessons
+explain it, so a bare 食べることが好き still fails the check.
+
 より ("than") and など ("and so on") are grammar by design, the `yori` and
 `nado` points: like every particle, a lesson explains them and they're
 never counted as words.
