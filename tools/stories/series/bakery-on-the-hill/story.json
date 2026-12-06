@@ -1,9 +1,10 @@
 {
   "title": "The bakery on the hill",
   "blurb": "A new town and a new family: Aoi, her big brother Shun and her little brother Riku keep their mom's bakery open while she's sick.",
-  "after": [
-    "the-band/the-festival"
-  ],
+  "kind": "library",
+  "from": "foundation-end",
+  "genres": ["food"],
+  "level": "N4",
   "narrator": "389a0d1633e94bdfb333f0415fec7186",
   "chapters": [
     "six-oclock",

@@ -1,7 +1,11 @@
 {
   "title": "A busy night",
   "blurb": "A full ramen shop, a manager on his own, and Sora with a jug of water.",
-  "after": ["new-housemate/the-notebook"],
+  "kind": "library",
+  "from": "new-housemate/the-notebook",
+  "genres": ["food"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["a-busy-night"]
 }

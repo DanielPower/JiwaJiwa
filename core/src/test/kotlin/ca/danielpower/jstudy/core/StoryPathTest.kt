@@ -759,10 +759,11 @@ class StoryPathTest {
         val db = StoryTools.dictionary(File(".."))
         assumeTrue(db.exists(), "dictionary not built")
         val root = library(
-            """{"points": {"foundation-end": "trip"}, "stories": ["trip", "early", "late"]}""",
+            """{"points": {"foundation-end": "trip"}, "stories": ["trip", "early", "late", "set"]}""",
             "trip" to "" to listOf("a" to """"paragraphs": [[["猫です。", "A cat."]]]""", "b" to """"paragraphs": [[["犬です。", "A dog."]]]"""),
             "early" to """"kind": "library", "from": "trip/a",""" to listOf("x" to """"paragraphs": [[["猫は？", "The cat?"]]]"""),
             "late" to """"kind": "library", "from": "foundation-end",""" to listOf("x" to """"paragraphs": [[["犬は？", "The dog?"]]]"""),
+            "set" to """"kind": "library", "from": "trip/a", "setting": "foundation",""" to listOf("x" to """"paragraphs": [[["猫。", "A cat."]]]"""),
         )
         StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
             fun series(id: String) = tools.catalog.series.first { it.id == id }
@@ -770,6 +771,8 @@ class StoryPathTest {
             assertEquals(listOf("trip/a", "trip/b", "late/x"), tools.walk(series("late")).map { it.chapter.story.id })
             assertTrue(tools.earlyTier(series("early")))
             assertFalse(tools.earlyTier(series("late")), "foundation-end itself is past the early tier")
+            assertFalse(tools.earlyTier(series("set")), "a story set in the foundation has no cast of its own")
+            assertTrue(tools.startsEarly(series("set")), "but it brings in no lesson there either")
             val cat = tools.needs.getValue("trip/a").words.single().wordId!!
             val dog = tools.needs.getValue("trip/b").words.single().wordId!!
             // It uses 猫, known at its from, and brings in は itself.

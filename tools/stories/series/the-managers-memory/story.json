@@ -1,7 +1,11 @@
 {
   "title": "The manager remembers",
   "blurb": "A bowl of ramen alone at the manager's shop, and his memories of Alex's first night.",
-  "after": ["yukis-song/the-words"],
+  "kind": "library",
+  "from": "yukis-song/the-words",
+  "genres": ["food", "everyday"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["the-managers-memory"]
 }

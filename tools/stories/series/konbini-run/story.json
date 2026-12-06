@@ -1,7 +1,11 @@
 {
   "title": "Konbini run",
   "blurb": "Midnight, two empty stomachs, and a konbini that never closes.",
-  "after": ["new-housemate/practice"],
+  "kind": "library",
+  "from": "new-housemate/practice",
+  "genres": ["food"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["konbini-run"]
 }

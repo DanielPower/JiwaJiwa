@@ -1,7 +1,11 @@
 {
   "title": "Sora's coffee",
   "blurb": "Yuki's coffee every morning, and a new housemate too polite to say no.",
-  "after": ["new-housemate/the-ramen-shop"],
+  "kind": "library",
+  "from": "new-housemate/the-ramen-shop",
+  "genres": ["everyday"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["soras-coffee"]
 }

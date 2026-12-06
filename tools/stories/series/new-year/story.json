@@ -1,6 +1,8 @@
 {
   "title": "New Year at the House",
   "blurb": "Alex stays two more weeks: the big year-end clean, the share house's owner from next door, New Year's Eve, a shrine before dawn and New Year's lunch, then the train to Narita again.",
+  "kind": "foundation",
+  "level": "N5",
   "after": [
     "yukis-song"
   ],

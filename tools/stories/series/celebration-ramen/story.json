@@ -1,7 +1,11 @@
 {
   "title": "Celebration ramen",
   "blurb": "Ramen at the manager's shop for Miho's honorable mention, and Kenta finds out who her next manga is about.",
-  "after": ["mihos-manga/honourable-mention"],
+  "kind": "library",
+  "from": "mihos-manga/honourable-mention",
+  "genres": ["food"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["celebration-ramen"]
 }

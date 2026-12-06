@@ -1,7 +1,11 @@
 {
   "title": "The missing eggs",
   "blurb": "Sora's eggs are gone by morning, and only one person came home late.",
-  "after": ["new-housemate/the-morning-after"],
+  "kind": "library",
+  "from": "new-housemate/the-morning-after",
+  "genres": ["mystery", "everyday"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["the-missing-eggs"]
 }

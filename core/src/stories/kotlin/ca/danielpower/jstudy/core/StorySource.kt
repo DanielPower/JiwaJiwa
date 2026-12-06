@@ -151,7 +151,9 @@ object StorySource {
      * and is then worked out from the old fields: a prologue is a prologue, a
      * side story or one that branches off a chapter (`after` names a chapter)
      * is a library story starting from that chapter, and the rest are the
-     * foundation. Nothing reads these yet (#702).
+     * foundation. A library story written with `from` has no `after`; the app
+     * still reads one (until #706 and #707), so path.json's is made from `from`.
+     * A library story written with `after` alone is read for one release more.
      */
     private class Shelf(stories: List<JsonObject>, points: Map<String, JsonElement>, private val genres: List<String>) {
         private val order = stories.flatMap { s -> s.getValue("chapters").jsonArray.map { it.jsonObject.text("id") } }
@@ -191,6 +193,8 @@ object StorySource {
                 }
                 else -> null
             }
+            // The app places a library story by its "after": its "from" as written, or a checkpoint's chapter.
+            val follows = meta["from"]?.jsonPrimitive?.content?.takeIf { "after" !in meta }?.let { at -> points[at] ?: at }
             meta["setting"]?.jsonPrimitive?.content?.let { setting ->
                 require(kind == StoryKind.LIBRARY) { "$id: only a library story has \"setting\"" }
                 require(setting == "foundation") { "$id: \"setting\" is $setting; the only one is foundation" }
@@ -212,6 +216,7 @@ object StorySource {
             return buildMap {
                 put("kind", JsonPrimitive(kind.id))
                 from?.let { put("from", JsonPrimitive(it)) }
+                follows?.let { put("after", JsonArray(listOf(JsonPrimitive(it)))) }
                 if (!named.isNullOrEmpty()) put("genres", JsonArray(named.map(::JsonPrimitive)))
                 put("level", JsonPrimitive(level))
             }

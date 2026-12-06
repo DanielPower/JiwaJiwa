@@ -1,7 +1,11 @@
 {
   "title": "Kenta's lunch",
   "blurb": "Tanaka-san has a huge lunch, so Kenta wants one too.",
-  "after": ["kentas-first-job/kentas-room"],
+  "kind": "library",
+  "from": "kentas-first-job/kentas-room",
+  "genres": ["food"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["kentas-lunch"]
 }

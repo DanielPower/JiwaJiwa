@@ -1,6 +1,8 @@
 {
   "title": "Kenta's First Job",
   "blurb": "A new game, a strict senior, and two ways of talking: one for the office, one for home.",
+  "kind": "foundation",
+  "level": "N5",
   "after": [
     "new-housemate"
   ],

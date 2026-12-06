@@ -1,6 +1,8 @@
 {
   "title": "Miho's Manga",
   "blurb": "A magazine contest, a heroine who looks a lot like Yuki, and a deadline on the last day of summer.",
+  "kind": "foundation",
+  "level": "N5",
   "after": ["the-band"],
   "chapters": [
     "the-contest",

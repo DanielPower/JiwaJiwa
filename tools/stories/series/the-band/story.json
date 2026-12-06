@@ -1,6 +1,8 @@
 {
   "title": "The Band",
   "blurb": "Summer, a loud drummer, a quiet guitarist, and a festival stage in the park.",
+  "kind": "foundation",
+  "level": "N5",
   "after": [
     "new-housemate"
   ],

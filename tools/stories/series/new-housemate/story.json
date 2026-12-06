@@ -1,6 +1,8 @@
 {
   "title": "New Housemate",
   "blurb": "Spring, a new face in Alex's old room, and a song coming through the wall.",
+  "kind": "foundation",
+  "level": "N5",
   "after": [
     "share-house"
   ],

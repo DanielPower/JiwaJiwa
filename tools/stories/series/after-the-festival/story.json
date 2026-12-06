@@ -1,7 +1,11 @@
 {
   "title": "After the festival",
   "blurb": "Ramen after the festival, Miho's drawing, and a call from Canada.",
-  "after": ["the-band/summer-snow"],
+  "kind": "library",
+  "from": "the-band/summer-snow",
+  "genres": ["everyday", "food"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["after-the-festival"]
 }

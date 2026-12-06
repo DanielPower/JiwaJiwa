@@ -320,6 +320,27 @@ class StorySourceTest {
     }
 
     @Test
+    fun `a library story written with from is placed after it for the app`() {
+        val listing = """{"points": {"foundation-end": "first"}, "stories": ["first", "branch", "aside", "old"]}"""
+        val s = shelf(
+            shelfRoot(
+                mapOf(
+                    "first" to "",
+                    "branch" to """"kind": "library", "from": "foundation-end",""",
+                    "aside" to """"kind": "library", "from": "first", "side": true,""",
+                    "old" to """"after": ["first/a"],""",
+                ),
+                listing,
+            ),
+        )
+        // A checkpoint is placed at its chapter, so the story stays a branch; anything else as written.
+        assertEquals(listOf("first/b"), s.getValue("branch").after)
+        assertEquals(listOf("first"), s.getValue("aside").after)
+        // The old header is still read for a release.
+        assertEquals(listOf("first/a") to "first/a", s.getValue("old").after to s.getValue("old").from)
+    }
+
+    @Test
     fun `a library story names its start by checkpoint, its genres and level`() {
         val listing = """{"points": {"band-end": "first/a", "foundation-end": "next"}, "stories": ["first", "next", "early", "later", "labelled"]}"""
         val s = shelf(

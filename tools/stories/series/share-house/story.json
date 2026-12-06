@@ -1,6 +1,8 @@
 {
   "title": "The Share House",
   "blurb": "Alex has a year in Tokyo, a room in a Shimokitazawa share house, and housemates with opinions.",
+  "kind": "foundation",
+  "level": "N5",
   "after": ["ramen-night"],
   "chapters": [
     "morning",

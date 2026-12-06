@@ -1,7 +1,11 @@
 {
   "title": "Hokkaido snow",
   "blurb": "A rainy day off, coffee with Yuki, and Sora remembers winter back home.",
-  "after": ["new-housemate/the-way-home"],
+  "kind": "library",
+  "from": "new-housemate/the-way-home",
+  "genres": ["everyday"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["hokkaido-snow"]
 }

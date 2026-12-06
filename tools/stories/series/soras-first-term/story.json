@@ -1,9 +1,11 @@
 {
   "title": "Sora's First Term",
   "blurb": "Spring at university: a campus too big to find your way around, a classmate from Thailand, and a teacher who talks like a textbook.",
-  "after": [
-    "new-housemate/first-day"
-  ],
+  "kind": "library",
+  "from": "new-housemate/first-day",
+  "genres": ["everyday"],
+  "level": "N5",
+  "setting": "foundation",
   "chapters": [
     "right-or-left",
     "english-class",
