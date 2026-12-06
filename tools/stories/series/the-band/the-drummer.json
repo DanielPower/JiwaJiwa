@@ -4,6 +4,7 @@
   "meets": [{"name": "ダイチ", "about": "drummer Yuki meets at the live house; loud and cheerful", "voice": "man", "pitch": 1.04}],
   "paragraphs": [
     [["夏の夜だ。", "A summer night."], ["今夜も、ライブハウスでベースを弾いた。", "I played bass at the live house again tonight."]],
+    {"note": "Yuki tells this story: the lines without a name are hers."},
     [["友達のバンドだ。", "A friend's band."], ["私のバンドじゃない。", "Not mine."]],
     [["ライブが終わった。", "The show ended."]],
     [["ダイチ|「ベースの人！最高だった！」", "\"Hey, bass player! You were amazing!\""]],
