@@ -1274,7 +1274,7 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
                 .clip(WashiShape)
                 .background(if (next) MaterialTheme.colorScheme.surfaceContainerLow else Color.Transparent)
                 .clickable(onClick = onClick)
-                // Read once as a whole, "Chapter 4, The gate. Locked. Read chapter 2 first.", not the lock icon again.
+                // Read once as a whole, "Chapter 4, Welcome home. Locked. Read chapter 2 first.", not the lock icon again.
                 .then(
                     if (!locked) Modifier
                     else Modifier.clearAndSetSemantics {
