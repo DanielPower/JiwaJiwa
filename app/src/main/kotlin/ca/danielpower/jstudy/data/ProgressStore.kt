@@ -10,6 +10,7 @@ import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.EntryMoves
+import ca.danielpower.jstudy.core.FillStatus
 import ca.danielpower.jstudy.core.KanaProgress
 import ca.danielpower.jstudy.core.KanaStage
 import ca.danielpower.jstudy.core.LogKind
@@ -122,6 +123,10 @@ class ProgressStore(
         db.delete("word_progress", "word_id = ?", arrayOf(from.toString()))
         db.execSQL("INSERT OR IGNORE INTO reading_met (word_id, reading) SELECT ?, reading FROM reading_met WHERE word_id = ?", arrayOf<Any>(to, from))
         db.delete("reading_met", "word_id = ?", arrayOf(from.toString()))
+        if (hasColumn(db, "fill_status", "word_id")) {
+            db.execSQL("INSERT OR IGNORE INTO fill_status (word_id, status, day, answered) SELECT ?, status, day, answered FROM fill_status WHERE word_id = ?", arrayOf<Any>(to, from))
+            db.delete("fill_status", "word_id = ?", arrayOf(from.toString()))
+        }
     }
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -184,6 +189,7 @@ class ProgressStore(
         createStories(db)
         createKana(db)
         createReadingMet(db)
+        createFillStatus(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -219,7 +225,59 @@ class ProgressStore(
             createReadingMet(db)
             if (hasColumn(db, "kv", "key")) db.execSQL("INSERT OR REPLACE INTO kv (key, value) VALUES ('$BACKFILL_READINGS', '1')")
         }
+        // Version 15: where each level-filled word stands once it's left the fill (#793).
+        if (oldVersion < 15) createFillStatus(db)
     }
+
+    /**
+     * Words the reading level filled in that have left the fill ([FillStatus]): the status, the day it
+     * left, and the day its first review was answered (null until then: the budget still holds it back,
+     * [FILL_FIRST], and counts it on that day, [fillAnswered]). A filled word with no row is the fill's.
+     */
+    private fun createFillStatus(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS fill_status (word_id INTEGER PRIMARY KEY, status INTEGER NOT NULL, day INTEGER NOT NULL, answered INTEGER)")
+    }
+
+    /** Where a filled word stands ([createFillStatus]). */
+    data class FillRow(val status: FillStatus, val answered: Long?)
+
+    /** Filled word [wordId]'s row: null while it's still the fill's, or not a filled word. */
+    fun fillRow(wordId: Long): FillRow? =
+        readableDatabase.rawQuery("SELECT status, answered FROM fill_status WHERE word_id = ?", arrayOf(wordId.toString()))
+            .use { if (it.moveToFirst()) FillRow(FillStatus.of(it.getInt(0)), if (it.isNull(1)) null else it.getLong(1)) else null }
+
+    fun fillStatus(wordId: Long): FillStatus? = fillRow(wordId)?.status
+
+    /** The filled words that are [status] now. */
+    fun filledWords(status: FillStatus): Set<Long> =
+        readableDatabase.rawQuery("SELECT word_id FROM fill_status WHERE status = ?", arrayOf(status.value.toString()))
+            .use { c -> buildSet { while (c.moveToNext()) add(c.getLong(0)) } }
+
+    /** Filled word [wordId] is an ordinary card from [day], made one by a chapter. */
+    fun makeOrdinary(db: SQLiteDatabase, wordId: Long, day: Long) {
+        db.execSQL("UPDATE fill_status SET status = ? WHERE word_id = ?", arrayOf<Any>(FillStatus.ORDINARY.value, wordId))
+        db.execSQL("INSERT OR IGNORE INTO fill_status (word_id, status, day) VALUES (?, ?, ?)", arrayOf<Any>(wordId, FillStatus.ORDINARY.value, day))
+    }
+
+    /** Filled word [wordId]'s first review answered on [day]; [status] for one that was still the fill's. */
+    fun answerFirst(db: SQLiteDatabase, wordId: Long, status: FillStatus, day: Long) {
+        db.execSQL("UPDATE fill_status SET answered = ? WHERE word_id = ?", arrayOf<Any>(day, wordId))
+        db.execSQL("INSERT OR IGNORE INTO fill_status (word_id, status, day, answered) VALUES (?, ?, ?, ?)", arrayOf<Any>(wordId, status.value, day, day))
+    }
+
+    /** Undo [answerFirst]: back to [before], the word's row before it. */
+    fun unanswerFirst(db: SQLiteDatabase, wordId: Long, before: FillRow?) {
+        if (before == null) {
+            db.delete("fill_status", "word_id = ?", arrayOf(wordId.toString()))
+        } else {
+            db.execSQL("UPDATE fill_status SET status = ?, answered = NULL WHERE word_id = ?", arrayOf<Any>(before.status.value, wordId))
+        }
+    }
+
+    /** First reviews of the fill answered on [day]: what the day's budget has spent ([ReviewBudget.fill]). */
+    fun fillAnswered(day: Long): Int =
+        readableDatabase.rawQuery("SELECT COUNT(*) FROM fill_status WHERE answered = ?", arrayOf(day.toString()))
+            .use { it.moveToFirst(); it.getInt(0) }
 
     /** Each reading of a word's kanji you've met in a story (core [MetReading]): 来:こ once you've read 来ない. */
     private fun createReadingMet(db: SQLiteDatabase) {
@@ -530,6 +588,7 @@ class ProgressStore(
         db.delete("review_log", "card_id IN (SELECT id FROM card WHERE word_id = ?)", id)
         db.delete("card", "word_id = ?", id)
         db.delete("word_progress", "word_id = ?", id)
+        db.delete("fill_status", "word_id = ?", id)
     }
 
     fun logs(wordId: Long): List<Pair<Direction, ReviewEntry>> =
@@ -640,8 +699,9 @@ class ProgressStore(
 
     /**
      * A card coming up: a review (else an unlocked English → Japanese card), when it's due, when it
-     * was last answered, and whether it's the reading level's fill (a first review, or a filled word's
-     * English → Japanese card), which the daily review budget holds back ([ReviewBudget]).
+     * was last answered, and whether it's the reading level's fill (a [FILL_FIRST], or a filled word's
+     * English → Japanese card), which the daily review budget holds back ([ReviewBudget]). A word
+     * confirmed known ([FILL_KNOWN]) has none.
      */
     data class Upcoming(val review: Boolean, val dueAt: Long, val lastReviewAt: Long?, val fill: Boolean)
 
@@ -652,7 +712,7 @@ class ProgressStore(
             SELECT state = ${CardState.REVIEW.value}, due_at, last_review_at,
                 CASE WHEN state = ${CardState.REVIEW.value} THEN $FILL_FIRST ELSE $FILLED_WORD END
             FROM card
-            WHERE suspended = 0 AND (
+            WHERE suspended = 0 AND NOT $FILL_KNOWN AND (
                 (state = ${CardState.REVIEW.value} AND due_at < ?) OR
                 (state = ${CardState.NEW.value} AND direction = ${Direction.PRODUCTION.value} AND due_at < ?)
             )
@@ -898,15 +958,21 @@ class ProgressStore(
 
     companion object {
         const val NAME = "progress.db"
-        const val VERSION = 14
+        const val VERSION = 15
 
-        /** A review card that's a level-filled word's first review, awaiting its first answer or read ([Reviewer.readCounts]). */
+        /**
+         * A level-filled word's Japanese → English card whose first review, which the daily budget holds
+         * back ([ReviewBudget]), is still to come ([createFillStatus]). A read in a story doesn't change that.
+         */
         val FILL_FIRST =
-            "(direction = ${Direction.RECOGNITION.value} AND start_source = ${StartSource.LEVEL.value} AND reps = 0)"
+            "(direction = ${Direction.RECOGNITION.value} AND start_source = ${StartSource.LEVEL.value} AND word_id NOT IN (SELECT word_id FROM fill_status WHERE answered IS NOT NULL))"
 
         /** A card whose word the reading level filled in: its Japanese → English card began that way. */
         val FILLED_WORD =
             "word_id IN (SELECT word_id FROM card WHERE direction = ${Direction.RECOGNITION.value} AND start_source = ${StartSource.LEVEL.value})"
+
+        /** A card of a filled word confirmed known ([FillStatus.KNOWN]): out of reviews. */
+        val FILL_KNOWN = "word_id IN (SELECT word_id FROM fill_status WHERE status = ${FillStatus.KNOWN.value})"
         private const val BACKFILL_READINGS = "backfill_readings"
 
         /**

@@ -24,11 +24,11 @@ class ReadLevelTest {
     }
 
     @Test
-    fun `an N5 fill trickles its first reviews in over six weeks, never more than 15 a day`() {
+    fun `an N5 fill trickles its first reviews in over ten weeks, never more than 10 a day`() {
         val days = ReadLevel.firstDays((1L..675L).associateWith { 15 })
         val perDay = days.values.groupingBy { it }.eachCount()
-        assertEquals(1..45, perDay.keys.min()..perDay.keys.max())
-        assertTrue(perDay.values.all { it in 14..15 })
+        assertEquals(1..68, perDay.keys.min()..perDay.keys.max())
+        assertTrue(perDay.values.all { it in 9..10 })
         assertEquals(days, ReadLevel.firstDays((675L downTo 1L).associateWith { 15 }))
     }
 
@@ -38,21 +38,21 @@ class ReadLevelTest {
     }
 
     @Test
-    fun `a big fill runs past two months rather than more than 15 a day`() {
+    fun `a big fill runs past two years rather than more than 10 a day`() {
         // About an N1 fill: N1 to N3 at their stabilities, N4 and N5 at a year.
         val days = (1L..7700L).associateWith { if (it <= 2800) 15 else if (it <= 4600) 30 else if (it <= 6400) 90 else 365 }
         val first = ReadLevel.firstDays(days)
         val perDay = first.values.groupingBy { it }.eachCount()
-        assertEquals(514, perDay.keys.max())
-        assertTrue(perDay.values.all { it <= 15 })
-        assertEquals(105, (1..7).sumOf { perDay[it] ?: 0 })
+        assertEquals(770, perDay.keys.max())
+        assertTrue(perDay.values.all { it <= 10 })
+        assertEquals(70, (1..7).sumOf { perDay[it] ?: 0 })
     }
 
     @Test
     fun `the window is never shorter than the longest stability`() {
         val first = ReadLevel.firstDays((1L..900L).associateWith { if (it <= 600) 15 else 365 })
         assertEquals(365, first.values.max())
-        assertTrue(first.values.groupingBy { it }.eachCount().values.all { it <= 15 })
+        assertTrue(first.values.groupingBy { it }.eachCount().values.all { it <= 10 })
     }
 
     @Test
