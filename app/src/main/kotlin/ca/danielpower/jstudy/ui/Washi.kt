@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -48,6 +49,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -271,7 +275,7 @@ fun WashiNavBar(current: Tab, badges: Map<Tab, Int> = emptyMap(), onSelect: (Tab
                         modifier = Modifier
                             .weight(1f)
                             .height(NAV_HEIGHT)
-                            .clickable(role = Role.Tab) { if (!selected) onSelect(tab) },
+                            .selectable(selected = selected, role = Role.Tab) { if (!selected) onSelect(tab) },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
                     ) {
@@ -281,8 +285,11 @@ fun WashiNavBar(current: Tab, badges: Map<Tab, Int> = emptyMap(), onSelect: (Tab
                             val count = badges[tab] ?: 0
                             if (count > 0) NavBadge(count, Modifier.align(Alignment.TopEnd))
                         }
+                        val due = badges[tab] ?: 0
                         Text(
                             tab.label,
+                            // The badge says nothing of its own: a screen reader hears the count after the tab's name.
+                            modifier = if (due > 0) Modifier.semantics { contentDescription = "${tab.label}, $due due" } else Modifier,
                             fontSize = labelSize,
                             lineHeight = lineHeight,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
@@ -312,6 +319,7 @@ private fun NavBadge(count: Int, modifier: Modifier) {
         maxLines = 1,
         softWrap = false,
         modifier = modifier
+            .clearAndSetSemantics {}
             .wrapContentSize(Alignment.TopEnd, unbounded = true)
             .offset(x = 10.dp, y = (-4).dp)
             .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp))

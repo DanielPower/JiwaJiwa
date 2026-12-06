@@ -1017,6 +1017,18 @@ private fun CastChip(name: String, dashed: Boolean = false) {
 /** A chapter row's "what's new" short enough to trail it even on a narrow phone: "Ready", "3 new". */
 private const val SHORT_NEWS = 12
 
+/** A read chapter's tick, read as "Read" rather than "check mark". */
+@Composable
+internal fun ReadTick() {
+    Text("✓", color = MaterialTheme.washi.pine, fontWeight = FontWeight.Bold, modifier = Modifier.clearAndSetSemantics { contentDescription = "Read" })
+}
+
+/** A locked chapter's lock. It's only [said] where the row gives a reason: otherwise its line already says "Locked". */
+@Composable
+internal fun RowLock(said: Boolean) {
+    Icon(WashiIcons.Lock, contentDescription = if (said) "Locked" else null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
 /** One chapter: its number and title, its first line or that it's locked (and [why]), and a check, what's new, or a lock. */
 @Composable
 private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boolean, why: Boolean, romaji: String?, onClick: () -> Unit) {
@@ -1062,10 +1074,10 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
                 if (stacked && news != null) Text(news, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             }
             when {
-                entry.read -> Text("✓", color = MaterialTheme.washi.pine, fontWeight = FontWeight.Bold)
+                entry.read -> ReadTick()
                 // Already at your level: nothing to call for, read or not.
                 entry.atLevel -> {}
-                locked -> Icon(WashiIcons.Lock, contentDescription = "Locked", modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                locked -> RowLock(said = why)
                 news != null && !stacked -> Text(
                     news,
                     style = MaterialTheme.typography.labelMedium,
