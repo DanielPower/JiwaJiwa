@@ -2,6 +2,7 @@ package ca.danielpower.jstudy.data
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteException
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
@@ -231,6 +232,9 @@ data class Undo(
     val productionCardId: Long?,
 )
 
+/** A new `kana_notes` value [to], worked out from the value [from] (null when unset). */
+data class KanaNotesSave(val from: String?, val to: String)
+
 /** A saved story split into words, with what's needed to show each one. Its English title isn't read. */
 data class StoryReading(
     val story: SavedStory,
@@ -249,6 +253,8 @@ data class StoryReading(
     val notes: Map<Int, List<List<LessonPiece>>> = emptyMap(),
     /** The Japanese in a chapter's notes, read ([Lessons.noteRuns]), so it shows furigana and romaji as the story does. */
     val noteRuns: List<List<ReadingWord>> = emptyList(),
+    /** The `kana_notes` change to save once this chapter is opened ([Repository.saveKanaNotes]), or null when it's current. */
+    val kanaNotes: KanaNotesSave? = null,
     /** The saved page of the grammar topic each grammar point belongs to, by point id. */
     val lessons: Map<String, Long> = emptyMap(),
     /** Each line of [narration]'s recording, or null for the phone to read it. */
@@ -1181,6 +1187,7 @@ class Repository internal constructor(
         val statuses = store.wordStatuses()
         val kana = kanaState()
         val warmUp = isWarmUp(story)
+        val notes = notes(story, paragraphs, kana)
         return StoryReading(
             story = story,
             paragraphs = paragraphs,
@@ -1189,7 +1196,8 @@ class Repository internal constructor(
             words = dictionary.words(ids).let { if (warmUp) warmUpWords(story, paragraphs, it) else it },
             statuses = statuses,
             lesson = topic,
-            notes = notes(story, paragraphs, kana),
+            notes = notes.first,
+            kanaNotes = notes.second,
             noteRuns = chapterOf(story)?.let { text(Lessons.notesId(it)) }.orEmpty(),
             lessons = lessons(),
             extra = extra,
@@ -1274,17 +1282,15 @@ class Repository internal constructor(
 
     /**
      * A chapter's notes, each shown from the end of the paragraph before it; two after one paragraph share its marker.
-     * Then its kana notes ([KanaNotes]), after the paragraph each kana first comes in, saved as shown here.
+     * Then its kana notes ([KanaNotes]), after the paragraph each kana first comes in, with the `kana_notes`
+     * value to save for them, or null when it's already right. A read: [saveKanaNotes] writes it when the chapter opens.
      */
-    private fun notes(story: StoryRef, paragraphs: List<List<ReadingWord>>, kana: KanaState): Map<Int, List<List<LessonPiece>>> =
-        notes(story, paragraphs, kana, locked = false) ?: store.writing { notes(story, paragraphs, kana, locked = true)!! }
-
-    /** [notes], or null when what's shown needs saving and the writer lock isn't held ([locked]). */
-    private fun notes(story: StoryRef, paragraphs: List<List<ReadingWord>>, kana: KanaState, locked: Boolean): Map<Int, List<List<LessonPiece>>>? {
-        val chapter = chapterOf(story) ?: return emptyMap()
+    private fun notes(story: StoryRef, paragraphs: List<List<ReadingWord>>, kana: KanaState): Pair<Map<Int, List<List<LessonPiece>>>, KanaNotesSave?> {
+        val chapter = chapterOf(story) ?: return emptyMap<Int, List<List<LessonPiece>>>() to null
         val own = chapter.notes.zip(Lessons.notes(chapter)).groupBy({ it.first.before - 1 }, { it.second })
+        val saved = store.getValue(KANA_NOTES)
         // Unset before kana notes came in: the chapters already read had their chance to show them.
-        val shown = store.getValue(KANA_NOTES)?.let(KanaNotes::parse) ?: run {
+        val shown = saved?.let(KanaNotes::parse) ?: run {
             val read = store.pathRows().values.filter { it.readAt != null }.sortedBy { it.readAt }
                 .asSequence().mapNotNull { s -> chapterOf(s)?.let { s to it } }
             val text = texts.once()
@@ -1292,12 +1298,17 @@ class Repository internal constructor(
             KanaNotes.shownBefore(read.map { (s, c) -> Triple(c.id, text(s.pathId), c.notes.map { n -> n.text }) }, kana.unclear)
         }
         val picked = KanaNotes.pick(paragraphs, kana.unclear, shown, chapter.id, chapter.notes.map { it.text })
-        if (store.getValue(KANA_NOTES) == null || picked.any { it.note.id !in shown }) {
-            if (!locked) return null
-            store.setValues(mapOf(KANA_NOTES to KanaNotes.format(shown + picked.associate { it.note.id to chapter.id })))
-        }
+        val toSave = if (saved == null || picked.any { it.note.id !in shown }) {
+            KanaNotesSave(from = saved, to = KanaNotes.format(shown + picked.associate { it.note.id to chapter.id }))
+        } else null
         val added = picked.filter { it.text != null }.groupBy({ it.p }, { listOf<LessonPiece>(LessonPiece.English(it.text!!)) })
-        return (own.keys + added.keys).associateWith { own[it].orEmpty() + added[it].orEmpty() }
+        return (own.keys + added.keys).associateWith { own[it].orEmpty() + added[it].orEmpty() } to toSave
+    }
+
+    /** Saves the kana notes [StoryReading.kanaNotes] says an opened chapter showed, so later chapters don't repeat them. */
+    fun saveKanaNotes(save: KanaNotesSave) {
+        // Only if the value is still the one the reading was worked out from, so a restore in between isn't overwritten.
+        store.writing { if (store.getValue(KANA_NOTES) == save.from) store.setValues(mapOf(KANA_NOTES to save.to)) }
     }
 
     private val texts = StoryTexts { file -> assetText("stories/read/$file") }
@@ -2276,8 +2287,13 @@ class Repository internal constructor(
             throw BackupException("That file isn't a Jiwa Jiwa backup.")
         }
         db.use {
-            val tables = it.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'", null).use { c ->
-                buildSet { while (c.moveToNext()) add(c.getString(0)) }
+            // SQLite reads the header at the first statement, so a file that isn't a database fails here, not at the open.
+            val tables: Set<String> = try {
+                it.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'", null).use { c ->
+                    buildSet<String> { while (c.moveToNext()) add(c.getString(0)) }
+                }
+            } catch (e: SQLiteException) {
+                throw BackupException("That file isn't a Jiwa Jiwa backup.")
             }
             if (!tables.containsAll(listOf("card", "word_progress", "review_log", "kv"))) {
                 throw BackupException("That file isn't a Jiwa Jiwa backup.")
