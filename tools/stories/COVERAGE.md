@@ -126,8 +126,6 @@ The grammar points the reader knows that the stories don't use yet, by JLPT leve
 - `nitsuite` ～について: about, concerning
 - `nara` ～なら: if (it's the case that)
 - `te-aru` ～てある: has been done (and stays so)
-- `te-kuru` ～てくる: come to; start to; go and come back
-- `te-iku` ～ていく: go on; do and go
 - `te-kuremasenka` ～てくれませんか: could you…?
 - `imperative` ～ろ / ～え: do it! (command)
 - `passive` ～れる / ～られる: is done (passive)
