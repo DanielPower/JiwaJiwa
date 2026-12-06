@@ -234,7 +234,7 @@ The reader reads ～られる on a る verb (食べられる, 来られる) and 
 う verb or する as the passive. For a passive on a る verb, reword.
 
 Write naturally: the reader handles everyday speech the tokenizer gets wrong
-(the repairs in `Tokens.kt`, each with a case in `ReaderTrapsTest`). If it
+(the repairs in `TokenRepairs.kt`, each with its example sentence and a case in `ReaderTrapsTest`). If it
 misreads something new, fix the reader and add the case rather than
 rewording around it. What's left, by design rather than misreading: ない on
 its own (ゴミがない, ことはない) is the word 無い; ありがとうございました,
