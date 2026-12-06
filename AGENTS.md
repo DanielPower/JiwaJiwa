@@ -140,8 +140,13 @@ Study and scheduling:
   it. The kana prologue doesn't count: it writes 高い as たかい
   only because its reader knows no kanji. The reader's pane and a
   chapter's end page head a word as that chapter wrote it; the word's
-  page keeps the dictionary's spelling. No example sentences or pitch
-  accent yet.
+  page keeps the dictionary's spelling. A word the stories read as
+  another of its entry's readings is read their way on cards, the end page
+  and the word page (描く かく, not the entry's えがく; core `StoryReadings`,
+  the built `stories/readings.json`, #652): the reading first met in path
+  order, not counting a word written in kana or a number before a counter
+  (九 く in 九時); 四, 七 and 九 always show their counting reading, よん,
+  なな and きゅう (Lesson Planner, #652). No example sentences or pitch accent yet.
 
 Kana (back 2026-10-20, Daniel; first removed 2026-10-17, progress DB
 version 9 deleted the old kana cards):

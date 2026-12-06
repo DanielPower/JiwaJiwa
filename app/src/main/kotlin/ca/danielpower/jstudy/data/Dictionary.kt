@@ -5,6 +5,7 @@ import android.content.res.AssetManager
 import android.database.sqlite.SQLiteDatabase
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.Kanji
+import ca.danielpower.jstudy.core.StoryReadings
 import ca.danielpower.jstudy.core.StorySenses
 import org.json.JSONArray
 import org.json.JSONObject
@@ -28,6 +29,7 @@ data class Sense(val partsOfSpeech: List<String>, val glosses: List<String>, val
 data class Word(
     val id: Long,
     val kanji: String?,
+    /** The reading the stories give the word (stories/readings.json), else the entry's own: 描く is かく, not えがく (#652). */
     val kana: String,
     val usuallyKana: Boolean,
     val furigana: List<FuriganaSegment>?,
@@ -107,6 +109,8 @@ class Dictionary internal constructor(
     private val assets: AssetManager,
     /** The stories' sense pins, for tests; null reads them from the assets. */
     private val pinnedSenses: Map<Long, Int>? = null,
+    /** The stories' readings, for tests; null reads them from the assets. */
+    private val pinnedReadings: Map<Long, StoryReadings.Reading>? = null,
 ) {
     /** Closes the database; only [DictionaryInstall] does, once nothing reads it. */
     internal fun close() = db.close()
@@ -116,6 +120,14 @@ class Dictionary internal constructor(
     /** The sense the stories teach for words whose first sense isn't it, by word id; empty if the build has none. */
     private val storySenses: Map<Long, Int> by lazy {
         pinnedSenses ?: runCatching { StorySenses.parse(assets.open("stories/senses.json").bufferedReader().use { it.readText() }) }.getOrDefault(emptyMap())
+    }
+
+    /**
+     * The reading the stories give words whose entry heads them with another of its readings (#652), by
+     * word id; empty if the build has none. Cards, the end page and the word page read a word as it was met.
+     */
+    private val storyReadings: Map<Long, StoryReadings.Reading> by lazy {
+        pinnedReadings ?: runCatching { StoryReadings.parse(assets.open("stories/readings.json").bufferedReader().use { it.readText() }) }.getOrDefault(emptyMap())
     }
 
     /** Several words with their senses, two queries for each 500; ids the dictionary doesn't have are left out. */
@@ -138,12 +150,14 @@ class Dictionary internal constructor(
             db.rawQuery("SELECT id, kanji, kana, usually_kana, furigana, jlpt FROM word WHERE id IN ($list)", null).use { c ->
                 while (c.moveToNext()) {
                     val id = c.getLong(0)
+                    val story = storyReadings[id]
                     found[id] = Word(
                         id = id,
                         kanji = if (c.isNull(1)) null else c.getString(1),
-                        kana = c.getString(2),
+                        kana = story?.kana ?: c.getString(2),
                         usuallyKana = c.getInt(3) != 0,
-                        furigana = if (c.isNull(4)) null else parseFurigana(c.getString(4)),
+                        // Only where the entry has furigana: a word the dictionary can't split stays in kana on cards.
+                        furigana = if (c.isNull(4)) null else parseFurigana(story?.furigana ?: c.getString(4)),
                         jlpt = c.getInt(5),
                         senses = senses[id].orEmpty(),
                         storySenseIndex = storySenses[id],
@@ -191,7 +205,7 @@ class Dictionary internal constructor(
             buildList {
                 while (c.moveToNext()) {
                     val kanji = if (c.isNull(1)) null else c.getString(1)
-                    val kana = c.getString(2)
+                    val kana = storyReadings[c.getLong(0)]?.kana ?: c.getString(2)
                     val showsKanji = kanji != null && c.getInt(3) == 0 && c.getInt(4) != 0
                     add(
                         Entry(
