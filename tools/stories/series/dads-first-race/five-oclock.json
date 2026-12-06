@@ -1,10 +1,8 @@
 {
   "title": "Five o'clock",
-  "plot": "The mornings don't work, so Dad runs after work instead: at about five on September 4, in his new clothes. He stops after about 500 m, walks and runs a hundred meters at a time, and is home with sore legs at half past five, happy.",
+  "plot": "The mornings don't work, so Dad runs after work instead: at about five, in his new clothes. He stops after about 500 m, walks and runs a hundred meters at a time, and is home with sore legs at half past five, happy.",
   "paragraphs": [
-    [["九月四日。", "September 4."]],
-    {"note": "四日, the 4th, is said yokka."},
-    [["二日の朝は、シャツがなかった。", "On the morning of the 2nd, he had no shirt."], ["三日の朝は、起きなかった。", "On the morning of the 3rd, he didn't get up."]],
+    [["最初の朝は、シャツがなかった。", "The first morning, he had no shirt."], ["次の朝は、起きなかった。", "The next morning, he didn't get up."]],
     [["ナツキ|「お父さん、朝だよ！走るんでしょ！」", "\"Dad, it's morning! You're running, aren't you?\""], ["トオル|「…うん。」", "\"…Mm.\""]],
     [["それだけだ。", "That was all."], ["部屋は、また静かになった。", "His room went quiet again."]],
     [["ナツキの母|「朝は、だめだね。」", "\"Mornings are hopeless, huh.\""], ["お母さんは、また笑った。", "Mom laughed again."]],
@@ -47,7 +45,7 @@
     [["夜、三人で、ご飯を食べた。", "That evening, the three of us had dinner."], ["お父さんは、たくさん食べた。", "Dad ate a lot."]],
     [["トオル|「走った日は、ご飯がおいしいね。」", "\"Food tastes great on a day you've run.\""], ["ナツキの母|「歩いた日、でしょ。」", "\"A day you've walked, you mean.\""]],
     [["夜、私は、紙に書いた。", "That night, I wrote it down on a piece of paper."]],
-    [["『九月四日、夕方五時ごろ。駅まで行って、帰った。走ったのは、一キロぐらい。』", "\"September 4, around five in the evening. To the station and back. About 1 km of it running.\""]],
+    [["『夕方五時ごろ。駅まで行って、帰った。走ったのは、一キロぐらい。』", "\"Around five in the evening. To the station and back. About 1 km of it running.\""]],
     [["その紙を、お父さんの机の上に置いた。", "I put it on Dad's desk."], ["九月一日の紙と、一緒に。", "Next to the one from September 1."]],
     [["お父さんは、もう寝ている。", "Dad was already asleep."]],
     [["お父さんが、初めて走った日。", "The day Dad ran for the first time."], ["十月二十日まで、まだ時間がある。", "There's still time before October 20."]]

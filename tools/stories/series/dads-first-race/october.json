@@ -1,11 +1,11 @@
 {
   "title": "October",
-  "plot": "On October 1, Dad's day off, a neighbor in a white hat, 井上さん, runs past, then comes back. She's sixty-seven and has run the town's race the last few years. Breathe in through your nose and out through your mouth, she says, and if your legs hurt, walk: half of it, if you must.",
+  "plot": "In October, on Dad's day off, a neighbor in a white hat, 井上さん, runs past, then comes back. She's sixty-seven and has run the town's race the last few years. Breathe in through your nose and out through your mouth, she says, and if your legs hurt, walk: half of it, if you must.",
+  "senses": {"大会": 2},
   "meets": [{"name": "井上さん", "about": "A neighbor in her sixties who runs every morning in a white hat", "voice": "woman", "pitch": 0.9}],
   "paragraphs": [
-    [["十月一日。", "October 1."]],
-    [["十月になった。", "It was October."], ["大会まで、あと二十日だ。", "Twenty days left until the race."]],
-    [["病院から、十日。", "Ten days since the clinic."], ["お父さんは、二日走って、一日休む。", "Dad runs two days, then rests one."], ["走る日は、軽く走る。", "On running days, he runs lightly."]],
+    [["十月になった。", "It was October."], ["大会まで、あと二十日ぐらいだ。", "About twenty days left until the race."]],
+    [["お父さんは、二日走って、一日休む。", "Dad runs two days, then rests one."], ["走る日は、軽く走る。", "On running days, he runs lightly."]],
     [["朝の六時。", "Six in the morning."], ["お父さんと私は、駅まで歩いた。", "Dad and I headed for the station."]],
     [["今日は、お父さんの仕事が、休みの日だ。", "Today was Dad's day off work."], ["だから、朝に走る。", "So he was running in the morning."]],
     [["お父さんは、ゆっくり走った。", "Dad ran slowly."], ["私は、後ろを歩いた。", "I walked behind him."]],
@@ -42,7 +42,7 @@
     [["ナツキの母|「六十七の人が、毎朝、走るの？」", "\"Someone who's sixty-seven runs every morning?\""], ["ナツキの母|「じゃあ、お父さんも、六十七まで走ってね。」", "\"Then you'd better keep running till you're sixty-seven too.\""]],
     [["お父さんは、うれしそうだった。", "Dad looked happy."], ["それから、鼻から吸って、口から出した。", "Then he breathed in through his nose and out through his mouth."]],
     [["夜、私は、紙に書いた。", "That night, I wrote it down."]],
-    [["『十月一日。井上さん、六十七。鼻から吸って、口から出す。足が痛かったら、半分歩いてもいい。帽子。』", "\"October 1. Inoue-san, sixty-seven. In through the nose, out through the mouth. If his legs hurt, he can walk half. A hat.\""]],
+    [["『井上さん、六十七。鼻から吸って、口から出す。足が痛かったら、半分歩いてもいい。帽子。』", "\"Inoue-san, sixty-seven. In through the nose, out through the mouth. If his legs hurt, he can walk half. A hat.\""]],
     [["その紙を、九月一日の紙の上に置いた。", "I put it on top of the paper from September 1."], ["お父さんは、その紙を、ずっと見ていた。", "Dad kept looking at that paper."]],
     [["トオル|「六十七か…。」", "\"Sixty-seven, huh…\""]]
   ]

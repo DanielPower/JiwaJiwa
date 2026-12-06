@@ -931,12 +931,12 @@
   },
   {
     "id": "kurai-goro", "title": "くらい / ごろ", "title_en": "About, around", "points": ["kurai", "goro"],
-    "summary": "～くらい after an amount means about that much: 三キロぐらい, about three kilometers. ～ごろ after a time means around then: 五時ごろ, around five.",
+    "summary": "～くらい after an amount means about that much: 三日ぐらい, about three days. ～ごろ after a time means around then: 五時ごろ, around five.",
     "parts": [
-      ["五百メートルぐらいで、お父さんは止まった。", "After about 500 meters, he stopped."],
-      "～くらい and ～ぐらい are the same; say whichever comes easier. It goes after an amount: a distance, a number of times, a length of time.",
       ["仕事から、五時ごろ帰るよ。", "I'll be home from work around five."],
-      "～ごろ goes after a point in time, a clock time or a date. For an amount of time it's ～くらい."
+      "～ごろ goes after a point in time, a clock time or a date: around then. For an amount, it's ～くらい.",
+      ["三日ぐらいで、終わるよ。", "You'll quit in about three days."],
+      "～くらい and ～ぐらい are the same; say whichever comes easier. It goes after an amount: a distance, a number of times, a length of time."
     ],
     "more": [
       "～くらい can also mean \"so much that\": 足が痛いくらい, so much that my legs hurt."

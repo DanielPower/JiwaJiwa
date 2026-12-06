@@ -964,7 +964,7 @@ class StoryCheck(private val tools: StoryTools) {
          * brings them in, which its `from` doesn't cover: a warning for now, not a problem, until the Lesson
          * Planner rewrites their lines. Each comes off once it keeps the rule. Add nothing here.
          */
-        private val PENDING_LESSONS = setOf("tsumori", "kurai-goro")
+        private val PENDING_LESSONS = setOf("tsumori")
 
         /** The first chapters of the first story, the starter: they may bring in a topic each, back to back. */
         private const val STARTER = 3
