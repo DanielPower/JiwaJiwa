@@ -796,16 +796,19 @@
   },
   {
     "id": "mae-ni", "title": "～前に / ～た後で / ～てから", "title_en": "Before, after", "forms_en": ["before", "after", "after"], "points": ["mae-ni", "ato-de", "te-kara"],
-    "summary": "前に after a plain verb says before: 寝る前に, before bed. 後で after a past verb or a noun with の says after: 終わった後で, 仕事の後で. ～てから says after, and then: 食べてから.",
+    "summary": "前に says before, and ～た後で and ～てから say after. Each comes after its own form of the verb.",
     "parts": [
       ["毎日、仕事に行く前に、描く。", "Every day, I draw before I go to work."],
-      "The verb before 前に is always plain present, even in a story told in the past: 寝る前に読んだ, I read before bed.",
-      ["仕事が終わった後で、ラーメンを食べる。", "After work's over, I have ramen."],
-      "～た後で goes the other way: after a verb it's always past. After a noun it takes の: 仕事の後で, after work. On its own, it means \"later\".",
-      ["食べてから、行こう。", "Let's eat first, then go."]
+      "Before 前に the verb stays in the present, even about the past: 寝る前に読んだ, I read before bed. ～た後で comes after the past, or after a noun and の: 仕事の後で, after work. ～てから comes after the ～て form: first this, then that.",
+      ["食べてから、描いて。", "Eat first, then draw."]
     ],
+    "forms": {"head": ["Verb", "Before, after"], "rows": [
+      ["寝る", "寝る前に", "before going to bed"],
+      ["終わった", "終わった後で", "after it was over"],
+      ["食べて", "食べてから", "after eating, then"]
+    ]},
     "more": [
-      "～てから puts two things in order: this one, and only then that one. It's the everyday way to say one thing has to come first."
+      "あと before a number is a word of its own, \"left\": あと三日, three days left."
     ]
   },
   {
