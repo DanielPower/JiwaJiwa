@@ -3290,10 +3290,6 @@ private fun PaneRow(wraps: Boolean, spacing: Dp = 0.dp, content: @Composable Row
 }
 
 /**
- * A word card's text button, as tall as its speaker rather than the 48dp
- * touch minimum, so a two-line first meaning still fits in the pane.
- */
-/**
  * Scrolls, fading out the last [fade] while there's more below, so a sense the pane cuts in half
  * reads as more to scroll to rather than as all there is (#302).
  */
@@ -3313,6 +3309,10 @@ private fun Modifier.scrollWithFade(state: ScrollState, fade: Dp = 28.dp): Modif
     }
     .verticalScroll(state)
 
+/**
+ * A word card's text button, as tall as its speaker rather than the 48dp
+ * touch minimum, so a two-line first meaning still fits in the pane.
+ */
 @Composable
 private fun PaneButton(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 36.dp) {
