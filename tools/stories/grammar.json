@@ -1529,5 +1529,129 @@
         "Sorry to keep you waiting."
       ]
     ]
+  },
+  {
+    "id": "te-aru",
+    "title": "～てある",
+    "title_en": "Done and left that way",
+    "points": [
+      "te-aru"
+    ],
+    "summary": "～てある after a verb's て form says someone did it, and it's still that way: 名前が書いてある, a name is written on it.",
+    "parts": [
+      [
+        "ソラの名前が、もう書いてある。",
+        "Sora's name is already written on it."
+      ],
+      "The thing takes が, and who did it isn't said: someone wrote it, put it there or opened it on purpose, and you can see the result now. 机に本が置いてある, there's a book on the desk (someone put it there).",
+      [
+        "窓が開けてある。",
+        "The window's been left open."
+      ],
+      "You know two ～て forms like it. 窓を開けておく is doing it ahead of time, for later. 窓を開けている is doing it right now. 窓が開けてある is the result: it was done, and it stays done."
+    ],
+    "forms": {
+      "head": [
+        "Verb",
+        "Done and left"
+      ],
+      "rows": [
+        [
+          "書く",
+          "書いてある",
+          "write"
+        ],
+        [
+          "置く",
+          "置いてある",
+          "put"
+        ],
+        [
+          "開ける",
+          "開けてある",
+          "open"
+        ],
+        [
+          "貼る",
+          "貼ってある",
+          "stick up"
+        ],
+        [
+          "準備する",
+          "準備してある",
+          "get ready"
+        ]
+      ]
+    },
+    "more": [
+      "In the past it's ～てあった: 机の上に置いてあった, it was (left) on the desk. Politely, ～てあります: 紙に書いてあります, it says so on the form.",
+      "Use it for things people do to things. For something that happened by itself, use ～ている: 雪が降っている, it's snowing."
+    ]
+  },
+  {
+    "id": "tokoro",
+    "title": "～ところ / ～たばかり",
+    "title_en": "Just now, in the middle, about to",
+    "points": [
+      "tokoro-just",
+      "tokoro-ing",
+      "tokoro-about",
+      "ta-bakari"
+    ],
+    "summary": "ところ after a verb says where you are in it: 帰ってきたところ, I just got back; 書いているところ, I'm in the middle of writing; 寝るところ, I'm about to go to bed.",
+    "parts": [
+      [
+        "今、仕事から帰ってきたところ。",
+        "I just got back from work."
+      ],
+      "ところ is a place, and here it's a place in time. The form before it says which: a ～た form, it's just done; ～ている, you're in the middle of it; the form in the dictionary, it's about to start.",
+      [
+        "今、出かけるところ。",
+        "I'm just about to go out."
+      ],
+      "～たばかり says it only just happened too, but it can be weeks ago if it still feels new to you: 日本に来たばかり, I've only just come to Japan. ～たところ is minutes ago."
+    ],
+    "forms": {
+      "head": [
+        "Verb",
+        "Just did",
+        "Doing now",
+        "About to"
+      ],
+      "rows": [
+        [
+          "帰る",
+          "帰ったところ",
+          "帰っているところ",
+          "帰るところ",
+          "go home"
+        ],
+        [
+          "食べる",
+          "食べたところ",
+          "食べているところ",
+          "食べるところ",
+          "eat"
+        ],
+        [
+          "書く",
+          "書いたところ",
+          "書いているところ",
+          "書くところ",
+          "write"
+        ],
+        [
+          "寝る",
+          "寝たところ",
+          "寝ているところ",
+          "寝るところ",
+          "go to bed"
+        ]
+      ]
+    },
+    "more": [
+      "Friends shorten ～ているところ to ～てるところ: 書いてるところ. Politely, add です: 着いたところです.",
+      "You know ～ばかり after a noun: おにぎりばかり, nothing but rice balls. After a ～た form it means only just: 来たばかり."
+    ]
   }
 ]

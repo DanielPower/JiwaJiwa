@@ -1,0 +1,19 @@
+{
+  "title": "The Interview",
+  "blurb": "January and February. Sora finds a poster for a year at a university in Quebec, a few hours from Alex's town, and fills in the form without telling anyone: leaving would empty a room in a house that needs every one.",
+  "kind": "core",
+  "level": "N4",
+  "names": [
+    "マル"
+  ],
+  "after": [
+    "kentas-team"
+  ],
+  "chapters": [
+    "the-poster",
+    "the-form",
+    "new-year-visit",
+    "telling-the-house",
+    "ten-at-night"
+  ]
+}
