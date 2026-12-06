@@ -111,6 +111,9 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | ノゾミ (Kenta's junior at the game company, 23) | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
 | フウカ (the share house's new housemate, 18) | 陽菜 Hina | Fish official | `bf5634e34ee5489991fe687ad0d202c5` | Fish Official |
 | フウカの母 (Fuka's mother) | 陽子 Yoko | Fish official | `d0c0671126c449a786160aeeae2ad737` | Fish Official |
+| エリカ (The Mirror at the Back, 29) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
+| 上田さん (Erika's neighbor, about eighty) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
+| 鏡の男の子 (the boy in the mirror, about ten) | 陽菜 Hina | Fish official | `bf5634e34ee5489991fe687ad0d202c5` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -303,3 +306,17 @@ junior's first kana differs from everyone's on the core walk, so a
 beginner reading kana doesn't mix them up with ミホ or リン. Their phone
 pitches sit apart from the cast they talk to: カズキ 0.97, between
 Kimura-san's 0.88 and Kenta's 1.08, and ノゾミ 1.2, above Miho's 1.1.
+
+The Mirror at the Back, from the end of The Letter (`core-1`), has its own
+cast of three, all in voices already cast in stories off its walk, and the
+usual narrator. エリカ, 29 and quiet, is 真央 Mao ("thirty-one, calm"), as
+サエ and アオイ are; the only one on her walk in that voice is Kenta's sister,
+who comes later (Four Saturdays). 上田さん, about eighty, shares おばあさん's
+voice for the reason given above: Fish has no official elderly woman, and
+reusing it adds nothing to the DAN-50 list. The boy in the mirror, about ten,
+is 陽菜 Hina, as ソウタ, ハヤト and カイ are; フウカ, the core's one character in
+that voice, is met only in Spring Again. His label is 鏡の男の子, not 男の子,
+since a cast name keys its voice everywhere and 男の子 is a word the stories
+use. エリカ is not サエ, as first planned: サエ is already 森田さん's daughter
+in The inn in the mountains, and シオリ, tried next, is split by the reader
+into シ and オリ.
