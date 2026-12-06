@@ -683,7 +683,7 @@
     "id": "tsumori", "title": "～つもり / ～ようと思う", "title_en": "Plans and intentions", "points": ["tsumori", "you-to-omou"], "early": true,
     "summary": "～つもり after a plain verb says what you mean to do: 帰るつもり, I plan to go home. ～ようと思う says you're thinking of doing it: 行こうと思う, I'm thinking of going.",
     "parts": [
-      ["夏休みは、北海道に帰るつもり。", "I'm planning to go home to Hokkaido for summer vacation."],
+      ["夏は、北海道に帰るつもり。", "I'm planning to go home to Hokkaido for the summer."],
       "～つもり goes straight after the verb as you'd say it plainly: 寝るつもり, I plan to sleep. After ない it's a plan not to: 行かないつもり.",
       ["俺も、行こうと思う。", "I'm thinking of going too."],
       "～ようと思う is the \"let's\" form you know, with と思う: a plan you've only just made, or are still thinking over. ～つもり sounds more settled."
