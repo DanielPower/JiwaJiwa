@@ -41,13 +41,15 @@ import org.json.JSONObject
  * - Delta 2 (delta/two): 雨 川 空 花, 4 new until Delta 1 is read, so locked by its own words, and 2 after.
  *
  * With [shelf], also eight one-chapter library stories (lib1/one to lib8/one) of Alpha 1's words, so open from
- * the start, alternately Food and Mystery, and the genres Food and Mystery.
+ * the start, alternately Food and Mystery, and the genres Food and Mystery; each with [shelfFlag] set, if any.
  */
 class RepositoryFixture(
     private val extras: Boolean = false,
     private val library: Boolean = false,
     private val assumes: Boolean = false,
     private val shelf: Boolean = false,
+    /** A flag set on each shelf story, such as `early_tier` or `set_in_foundation`, or none. */
+    private val shelfFlag: String? = null,
 ) {
     val context: Context = ApplicationProvider.getApplicationContext()
 
@@ -161,6 +163,7 @@ class RepositoryFixture(
             .put("chapters", JSONArray(pages.map(::chapter)))
         fun onShelf(i: Int, page: Page) = series("lib${i + 1}", "Shelf ${i + 1}", listOf(page), emptyList())
             .put("kind", "library").put("from", "alpha/one").put("genres", JSONArray(listOf(if (i % 2 == 0) "food" else "mystery"))).put("level", "N4")
+            .apply { if (shelfFlag != null) put(shelfFlag, true) }
         val grammar = TOPICS.map { (id, title) ->
             JSONObject().put("id", id).put("title", title).put("title_en", title).put("points", JSONArray(listOf(id)))
                 .put("summary", "$title in a line.").put("body", "$title。").put("translations", JSONArray(listOf(title)))

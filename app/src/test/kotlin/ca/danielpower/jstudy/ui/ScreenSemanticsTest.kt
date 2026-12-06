@@ -231,6 +231,12 @@ class ScreenSemanticsTest {
         await<Screen.Home>()
         assertTrue(fixture.repo.genresAsked())
         assertEquals(emptySet<String>(), fixture.repo.likedGenres())
+        // The door doesn't ask again, but its link to pick stays under Library.
+        vm.openStories()
+        await<Screen.Stories> { !it.picking }
+        compose.onNode(hasScrollToKeyAction()).performScrollToKey("label:Library")
+        compose.waitForIdle()
+        assertTrue("no link to pick", nodes().any { it.said() == "Pick what you like ›" && it.tappable() })
     }
 
     @Ignore("#682: each reading direction's name comes after its sample, read a character at a time")

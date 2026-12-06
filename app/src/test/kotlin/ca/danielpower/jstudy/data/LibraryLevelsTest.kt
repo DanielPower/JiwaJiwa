@@ -15,6 +15,13 @@ class LibraryLevelsTest {
     }
 
     @Test
+    fun `stories the ranking wouldn't reorder, early tier or set in the foundation, aren't asked about`() {
+        // Liking a genre changes nothing for them, so the question would only stand before reading.
+        assertEquals(emptySet<Int>(), RepositoryFixture(shelf = true, shelfFlag = "early_tier").repo.libraryLevels())
+        assertEquals(emptySet<Int>(), RepositoryFixture(shelf = true, shelfFlag = "set_in_foundation").repo.libraryLevels())
+    }
+
+    @Test
     fun `with no library story, no level is asked at setup`() {
         assertEquals(emptySet<Int>(), RepositoryFixture().repo.libraryLevels())
     }
