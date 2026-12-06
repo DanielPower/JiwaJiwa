@@ -171,6 +171,28 @@ class ReadingTest {
     }
 
     @Test
+    fun aSpeakersLabelIsReadAsTheTextIsWithAReadingForEachKanji() {
+        // As the story tools read a page's speakers (#735): each once, in the order they first speak.
+        val ids = mapOf("男" to 40L, "人" to 41L, "店長" to 42L, "母" to 43L)
+        val reader = Reader { text, reading -> ids[text]?.let { LexiconMatch(it, reading.orEmpty()) } }
+        val body = "男の人|「あの」\n店長|「はい」\n雨だ。\n母|「うん」\nユキ|「でしょ？」\n男の人|「どうも」"
+        assertEquals(listOf("男の人", "店長", "母", "ユキ"), Speech.names(body))
+        val runs = Speech.names(body).map { reader.read(it, names = setOf("ユキ")).flatten() }
+        val labels = Speech.labels(body, runs)
+        assertEquals(6, labels.size)
+        assertNull(labels[2])
+        fun ruby(p: Int) = labels[p]!!.flatMap { it.ruby }
+        assertEquals(listOf(Ruby("男", "おとこ"), Ruby("の", null), Ruby("人", "ひと")), ruby(0))
+        assertEquals(ruby(0), ruby(5))
+        assertEquals(listOf(Ruby("店長", "てんちょう")), ruby(1).let { r -> listOf(Ruby(r.joinToString("") { it.base }, r.joinToString("") { it.ruby.orEmpty() })) })
+        assertEquals(listOf(Ruby("母", "はは")), ruby(3))
+        assertEquals(listOf(Ruby("ユキ", null)), ruby(4))
+        // A speaker with no run is shown as written, never dropped.
+        assertEquals(Speech.plainLabel("ユキ"), Speech.labels("ユキ|「でしょ？」", emptyList()).single())
+        assertEquals("speakers", Speech.labelsId("arrival/narita").substringAfterLast('/'))
+    }
+
+    @Test
     fun aRunOfDialogueLinesUpOnItsWidestName() {
         val speakers = listOf("アレックス", "ユキ", null, "ユキ", "ケンタ", null)
         assertEquals(listOf(5f, 5f, null, 3f, 3f, null), Speech.columns(speakers) { it.length.toFloat() })

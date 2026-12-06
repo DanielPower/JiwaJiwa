@@ -148,6 +148,8 @@ import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.core.grammarPoint
 import ca.danielpower.jstudy.core.romajiPieces
+import ca.danielpower.jstudy.core.labelRomaji
+import ca.danielpower.jstudy.core.needsRomaji
 import ca.danielpower.jstudy.core.unexplainedConjugation
 import ca.danielpower.jstudy.data.ChapterEntry
 import ca.danielpower.jstudy.data.LockInfo
@@ -1922,12 +1924,11 @@ private fun HorizontalStory(
     val nameColumns = remember(reading, density, size, family) {
         val space = with(density) { (size * NAME_GAP).sp.toPx() }
         val rubyStyle = TextStyle(fontSize = rubySize.sp, fontFamily = family)
-        val columns = Speech.columns(reading.speakers) { measurer.measure(it, nameStyle, softWrap = false).size.width.toFloat() }
-        // A name with romaji over it is as wide as the wider of the two, and so is its run's column.
-        val romaji = reading.speakers.indices.mapNotNull { p ->
-            reading.speakerRomaji(p)?.let { measurer.measure(it, rubyStyle, softWrap = false).size.width.toFloat() }
-        }.maxOrNull() ?: 0f
-        columns.map { it?.let { w -> maxOf(w, romaji) + space } }
+        // A name with furigana or romaji over it is as wide as the wider of each piece and its reading.
+        val widths = reading.speakers.zip(reading.labels).mapNotNull { (name, label) ->
+            if (name == null || label == null) null else name to reading.labelWidth(label, measurer, nameStyle, rubyStyle)
+        }.toMap()
+        Speech.columns(reading.speakers) { widths[it] ?: 0f }.map { it?.let { w -> w + space } }
     }
     val charWidth = with(density) { size.sp.toPx() }
     val labelHeight = pageLabelHeight()
@@ -1968,12 +1969,10 @@ private fun HorizontalStory(
                         if (column != null) {
                             val start = line.words.first == 0
                             if (line.words.isEmpty() || (start && !above)) {
-                                Column(if (above) Modifier else Modifier.width(with(density) { column.toDp() })) {
-                                    reading.speakerRomaji(line.paragraph)?.let {
-                                        Text(it, fontSize = rubySize.sp, lineHeight = RUBY_LINE, fontFamily = family, softWrap = false, color = nameColor)
-                                    }
-                                    Text(reading.speakers[line.paragraph].orEmpty(), style = nameStyle, color = nameColor, softWrap = false)
-                                }
+                                SpeakerLabel(
+                                    reading.labels[line.paragraph].orEmpty(), reading, nameStyle, rubySize.sp, family, nameColor,
+                                    if (above) Modifier else Modifier.width(with(density) { column.toDp() }),
+                                )
                             } else if (!start) {
                                 // A wrapped line carries on a character further in than the quote's start.
                                 Spacer(Modifier.width(with(density) { ((if (above) 0f else column) + charWidth).toDp() }))
@@ -2154,6 +2153,7 @@ internal fun LessonPage(
                     is LessonBlock.Note -> Rich(block.pieces, body)
                     is LessonBlock.Line -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         val speaker = reading.speakers.getOrNull(block.p)
+                        val label = reading.labels.getOrNull(block.p)
                         val line = reading.paragraphs.getOrNull(block.p).orEmpty()
                         KinsokuFlow(
                             Modifier
@@ -2164,8 +2164,9 @@ internal fun LessonPage(
                             quoteSize = if (speaker != null) size.sp else TextUnit.Unspecified,
                         ) {
                             // A lead line from a chapter (#534) says who speaks it, as "From your stories" does.
-                            speaker?.let {
-                                Text(it, fontFamily = family, fontSize = (size * NAME_RATIO).sp, color = speakerColor(), modifier = Modifier.padding(end = (size * NAME_GAP).dp))
+                            label?.let {
+                                val name = TextStyle(fontSize = (size * NAME_RATIO).sp, fontFamily = family)
+                                SpeakerLabel(it, reading, name, rubySize, family, speakerColor(), Modifier.padding(end = (size * NAME_GAP).dp))
                             }
                             Words(block.p, line, size)
                         }
@@ -2217,8 +2218,9 @@ internal fun LessonPage(
                                     ),
                                     quoteSize = if (line.speaker != null) lineSize.sp else TextUnit.Unspecified,
                                 ) {
-                                    line.speaker?.let {
-                                        Text(it, fontFamily = family, fontSize = (lineSize * NAME_RATIO).sp, color = nameColor, modifier = Modifier.padding(end = (lineSize * NAME_GAP).dp))
+                                    line.label?.let {
+                                        val name = TextStyle(fontSize = (lineSize * NAME_RATIO).sp, fontFamily = family)
+                                        SpeakerLabel(it, reading, name, rubySize, family, nameColor, Modifier.padding(end = (lineSize * NAME_GAP).dp))
                                     }
                                     Words(place, line.words, lineSize)
                                 }
@@ -2391,10 +2393,6 @@ internal fun StoryReading.readingHidden(word: ReadingWord): Boolean {
  */
 internal fun StoryReading.pieces(word: ReadingWord, next: ReadingWord? = null): List<RubyPiece> =
     romajiPieces(word, unreadKana, next?.ruby?.firstOrNull()?.let { it.ruby ?: it.base }) ?: word.ruby.map { RubyPiece(it.base, it.ruby) }
-
-/** Paragraph [p]'s speaker's name in romaji, while it has a kana you haven't practised. */
-internal fun StoryReading.speakerRomaji(p: Int): String? =
-    speakers.getOrNull(p)?.takeIf { name -> KanaCourse.unitsIn(name).any { it.text in unreadKana } }?.let { Romaji.of(it) }
 
 internal fun ReadingWord.tappable() = kind == WordKind.WORD || kind == WordKind.NAME || grammar.isNotEmpty()
 
@@ -2633,7 +2631,7 @@ private fun JoinedWords(
 }
 
 /** Whether a piece's furigana or romaji shows, given whether its word's furigana does. */
-private fun RubyPiece.drawsRuby(showRuby: Boolean) = romaji || (showRuby && ruby != null)
+internal fun RubyPiece.drawsRuby(showRuby: Boolean) = romaji || (showRuby && ruby != null)
 
 /** A piece measured for [RubyFit]: a hidden reading takes no room. */
 internal fun RubyPiece.box(base: Int, ruby: Int, showRuby: Boolean) =
@@ -3300,8 +3298,8 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(person.name, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     // In romaji while it has a kana you haven't practised, as over a speaker's name in the text.
-                    person.name.takeIf { name -> KanaCourse.unitsIn(name).any { it.text in state.reading.unreadKana } }?.let {
-                        Text(Romaji.of(it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    state.reading.label(person.name).takeIf { needsRomaji(it, state.reading.unreadKana) }?.let {
+                        Text(labelRomaji(it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Text(person.about, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

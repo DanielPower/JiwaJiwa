@@ -84,6 +84,27 @@ data class Speech(val speaker: String?, val text: String) {
         /** Each paragraph's speaker, or null for narration. */
         fun speakers(text: String): List<String?> = paragraphs(text).map { of(it).speaker }
 
+        /** Each speaker in [text] once, in the order they first speak: what [labelsId]'s runs are, in order. */
+        fun names(text: String): List<String> = speakers(text).filterNotNull().distinct()
+
+        /** The id the story tools give page [pageId]'s speakers, read, beside it (arrival/narita/speakers). */
+        fun labelsId(pageId: String) = "$pageId/speakers"
+
+        /**
+         * Each paragraph's speaker as words, null for narration, from [runs]:
+         * [names] read by the story tools as the text is, so a label shows
+         * furigana or romaji as the story's words do (男の人 is three words
+         * with a reading each, #735). A name with no run is one plain name.
+         */
+        fun labels(text: String, runs: List<List<ReadingWord>>): List<List<ReadingWord>?> {
+            val read = names(text).zip(runs).toMap()
+            return speakers(text).map { name -> name?.let { read[it]?.takeIf { w -> w.isNotEmpty() } ?: plainLabel(it) } }
+        }
+
+        /** [name] as one word with no reading of its own, for a speaker the story tools didn't read. */
+        fun plainLabel(name: String): List<ReadingWord> =
+            listOf(ReadingWord(name, name, Kana.toHiragana(name), WordKind.NAME, null, emptyList(), listOf(Ruby(name, null))))
+
         /**
          * For each paragraph, the widest speaker name in its run of dialogue:
          * the paragraphs around it with speakers, unbroken by narration. A
