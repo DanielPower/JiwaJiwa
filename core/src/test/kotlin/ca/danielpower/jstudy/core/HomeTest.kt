@@ -133,7 +133,7 @@ class HomeTest {
 
     // ------------------------------------------------------------ where you start
 
-    // Arrival (three chapters), Ramen night (two), The Share House (three). Words 1 to 9 are N5, 10 to 19 N3, the rest harder.
+    // Arrival (three chapters), Ramen Night (two), The Share House (three). Words 1 to 9 are N5, 10 to 19 N3, the rest harder.
     private fun chapter(vararg words: Long, grammar: Set<String> = setOf("desu"), teaches: Set<String> = emptySet()) =
         StepNeeds(words.map { StepWord(it, "w$it") }, 100, grammar, teaches)
 
@@ -203,7 +203,7 @@ class HomeTest {
 
     @Test
     fun `grammar not met and kana not practised count as something new`() {
-        // Ramen night teaches ～た, which an N3 reader who hasn't met it would find new.
+        // Ramen Night teaches ～た, which an N3 reader who hasn't met it would find new.
         assertEquals(PathStart(1, 0), start({ it != 22L }, met = setOf("desu")))
         assertEquals(PathStart(0, 1), start({ it < 20 }, newKana = { s, c -> s == 0 && c == 1 }))
     }
@@ -307,7 +307,7 @@ class HomeTest {
 
     @Test
     fun `a started story's closing chapter is offered only once it's open`() {
-        // Arrival's last chapter is locked (a word or grammar not met yet): Ramen night's open chapter comes first.
+        // Arrival's last chapter is locked (a word or grammar not met yet): Ramen Night's open chapter comes first.
         val nothing = setOf("0/1", "0/2")
         assertEquals("1/0", current(PathStart(0, 0), read = setOf("0/0", "0/1"), last = 0, new = { it !in nothing }, open = { it != "0/2" }))
     }
@@ -323,7 +323,7 @@ class HomeTest {
 
     @Test
     fun `a story with something new further on keeps its next chapter, though that one has nothing new`() {
-        // Arrival's ch. 2 is at your level but ch. 3 has a new word: Home stays in Arrival rather than skipping to Ramen night, or past ch. 2 (#282).
+        // Arrival's ch. 2 is at your level but ch. 3 has a new word: Home stays in Arrival rather than skipping to Ramen Night, or past ch. 2 (#282).
         assertEquals("0/1", current(PathStart(0, 0), read = setOf("0/0"), last = 0, new = { it != "0/1" }))
         // The same for the first story on the path, with nothing read.
         assertEquals("0/0", current(PathStart(0, 0), new = { it == "0/2" }))

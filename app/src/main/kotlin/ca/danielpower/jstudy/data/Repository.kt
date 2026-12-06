@@ -179,7 +179,7 @@ data class Dashboard(
     val pathAtLevel: Boolean = false,
     /** A library story for the card's "or" line this study day ([BranchMention], [Library.offers]). */
     val branch: SeriesEntry? = null,
-    /** [branch]'s primary genre, as the line names it ("New story: The bakery on the hill · Food"). */
+    /** [branch]'s primary genre, as the line names it ("New story: The Bakery on the Hill · Food"). */
     val branchGenre: String? = null,
     /** The story on your path, when its next chapter waits on new words and Home offers another ([pathWaitsOnWords], #946). */
     val pathWaits: WordsWait? = null,

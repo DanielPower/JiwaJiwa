@@ -281,8 +281,8 @@ internal fun homeBranch(repo: Repository, d: Dashboard): SeriesEntry? {
 }
 
 /**
- * The card with the library story [branch] named on its "or" line, with its [genre] ("New story: The bakery
- * on the hill · Food"), in place of what was there, opening its first open chapter.
+ * The card with the library story [branch] named on its "or" line, with its [genre] ("New story: The Bakery
+ * on the Hill · Food"), in place of what was there, opening its first open chapter.
  */
 internal fun NextContent.naming(branch: SeriesEntry?, genre: String? = null, open: (Long) -> Unit): NextContent {
     val chapter = branch?.next ?: return this

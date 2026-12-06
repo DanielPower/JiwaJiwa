@@ -344,6 +344,6 @@ fun inSentence(title: String) =
 /** A grammar topic with its English, as a list names it: "～た (past)". */
 fun topicLabel(topic: GrammarTopic) = "${topic.title} (${inSentence(topic.titleEn)})"
 
-/** A chapter as the lock sheet names it: "Ramen night 3", or a one-chapter story's title. */
+/** A chapter as the lock sheet names it: "Ramen Night 3", or a one-chapter story's title. */
 fun chapterName(entry: ChapterEntry) =
     if (entry.series.single) entry.series.title else "${entry.series.title} ${entry.chapter.number}"

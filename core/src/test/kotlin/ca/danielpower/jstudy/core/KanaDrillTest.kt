@@ -246,7 +246,7 @@ class KanaDrillTest {
 
     @Test
     fun `an existing learner past the warm-ups' rows and into the stories gets none of them (#214)`() {
-        // Sets 1-9 learned, Arrival and Ramen night read: the issue's learner.
+        // Sets 1-9 learned, Arrival and Ramen Night read: the issue's learner.
         val learned = KanaCourse.sets.take(9).flatMap { it.kana }.associateWith { KanaProgress(it, KanaStage.CLEAR, introducedDay = day - 30) }
         val state = none().copy(progress = learned)
         for (n in 1..StoryKana.PROLOGUE_SETS) {
