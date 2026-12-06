@@ -4,7 +4,7 @@
   "senses": {"大会": 2},
   "meets": [{"name": "井上さん", "about": "A neighbor in her sixties who runs every morning in a white hat", "voice": "woman", "pitch": 0.9}],
   "paragraphs": [
-    [["十月になった。", "It was October."], ["大会まで、あと二十日だ。", "Twenty days left until the race."]],
+    [["十月になった。", "It was October."], ["大会まで、あと二十日ぐらいだ。", "About twenty days left until the race."]],
     [["お父さんは、二日走って、一日休む。", "Dad runs two days, then rests one."], ["走る日は、軽く走る。", "On running days, he runs lightly."]],
     [["朝の六時。", "Six in the morning."], ["お父さんと私は、駅まで歩いた。", "Dad and I headed for the station."]],
     [["今日は、お父さんの仕事が、休みの日だ。", "Today was Dad's day off work."], ["だから、朝に走る。", "So he was running in the morning."]],
