@@ -1199,44 +1199,54 @@
       [
         "店で働くことになりました。",
         "I'm going to be working at a shop."
+      ],
+      "In the present, ～ことになる says what's set to happen once things are settled:",
+      [
+        "来年、東京に住むことになる。",
+        "I'll be living in Tokyo next year."
       ]
     ],
     "forms": {
       "head": [
         "Verb",
+        "Set to",
         "It's been decided"
       ],
       "rows": [
         [
           "売る",
+          "売ることになる",
           "売ることになった",
           "sell"
         ],
         [
           "住む",
+          "住むことになる",
           "住むことになった",
           "live"
         ],
         [
           "行く",
+          "行くことになる",
           "行くことになった",
           "go"
         ],
         [
           "働く",
+          "働くことになる",
           "働くことになった",
           "work"
         ],
         [
           "行かない",
+          "行かないことになる",
           "行かないことになった",
           "not go"
         ]
       ]
     },
     "more": [
-      "Politely, it's ～ことになりました, as in the second line: a common way to tell news at work or in a letter.",
-      "In the present, ～ことになる says what will happen once things are settled: 来年、東京に住むことになる, I'll be living in Tokyo next year."
+      "Politely, it's ～ことになりました, as in the second line: a common way to tell news at work or in a letter."
     ]
   },
   {
@@ -1254,8 +1264,8 @@
       ],
       "～なら goes straight after a noun, a plain verb or an adjective, with no だ: 雨なら, 行くなら, 高いなら. It often answers what someone has just said: if that's the case, then this.",
       [
-        "明日なら、暇だよ。",
-        "If it's tomorrow, I'm free."
+        "ラーメンなら、あの店がいいよ。",
+        "If it's ramen you want, that shop's good."
       ],
       "With ～たら, the first thing happens, then the second. With ～なら, the second can come first: 東京に行くなら、電車がいい, if you're going to Tokyo, take the train, said before you go."
     ],
