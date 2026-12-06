@@ -311,6 +311,26 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(row, ("魔導士", "まどうし", 0, None))
 
 
+class AdditionsTest(unittest.TestCase):
+    def test_our_own_word_is_added_off_the_lists(self):
+        added = bd.own_entry(bd.OWN_IDS + 1, "オープンマイク", "n", "open mic (night)")
+        result = bd.build(BuildTest().source(), {}, [added])
+        word = next(w for w in result.others if w.id == bd.OWN_IDS + 1)
+        self.assertEqual((word.kanji, word.kana, word.usually_kana, word.jlpt), (None, "オープンマイク", True, 0))
+        self.assertEqual(word.forms, [("オープンマイク", True)])
+        self.assertEqual([g["text"] for g in word.senses[0]["gloss"]], ["open mic (night)"])
+
+    def test_a_word_jmdict_has_stops_the_build(self):
+        src = BuildTest().source()
+        spelled = src["jmdict"]["words"][0]["kana"][0]["text"]
+        with self.assertRaisesRegex(SystemExit, "JMdict now has"):
+            bd.build(src, {}, [bd.own_entry(bd.OWN_IDS + 1, spelled, "n", "ours")])
+
+    def test_an_id_in_jmdicts_range_stops_the_build(self):
+        with self.assertRaises(SystemExit):
+            bd.build(BuildTest().source(), {}, [bd.own_entry(2000001, "オープンマイク", "n", "open mic")])
+
+
 class OtherRankTest(unittest.TestCase):
     def test_a_kanji_word_isnt_ranked_by_its_kana_spelling(self):
         nai = entry(1000001, [kanji("亡い")], [kana("ない")], [sense("dead")])

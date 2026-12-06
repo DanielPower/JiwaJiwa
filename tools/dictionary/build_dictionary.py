@@ -9,7 +9,8 @@ The database holds every JMdict entry and kanji, about 66 MB, so it is built in 
 not committed. build_report.md records its content digest instead.
 
 Sources and their checksums are pinned in sources.json. Hand corrections go in
-overrides.csv. Only the Python standard library is used.
+overrides.csv, and words JMdict lacks in additions.csv. Only the Python standard
+library is used.
 """
 
 from __future__ import annotations
@@ -34,6 +35,9 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 SOURCES = HERE / "sources.json"
 OVERRIDES = HERE / "overrides.csv"
+ADDITIONS = HERE / "additions.csv"
+# Our own words' ids start here, far above JMdict's, so the two never meet.
+OWN_IDS = 90_000_000
 REPORT = HERE / "build_report.md"
 OUTPUT = REPO / "app" / "src" / "main" / "assets" / "databases" / "dictionary.db"
 # The database's identity, shipped beside it: the app copies the database out
@@ -269,6 +273,48 @@ def parse_overrides(path: Path) -> dict[str, dict[str, str]]:
         for r in csv.DictReader(line for line in f if not line.startswith("#")):
             out[r["jmdict_seq"].strip()][r["field"].strip()] = r["value"].strip()
     return out
+
+
+def parse_additions(path: Path) -> list[dict]:
+    """Our own entries for katakana words JMdict lacks, in the shape of a JMdict entry."""
+    if not path.exists():
+        return []
+    with open(path, encoding="utf-8") as f:
+        rows = csv.DictReader(line for line in f if not line.startswith("#"))
+        return [own_entry(int(r["id"]), r["kana"].strip(), r["pos"].strip(), r["gloss"].strip()) for r in rows]
+
+
+def own_entry(id: int, kana: str, pos: str, gloss: str) -> dict:
+    return {
+        "id": str(id),
+        "kanji": [],
+        "kana": [{"text": kana, "common": False, "tags": [], "appliesToKanji": ["*"]}],
+        "sense": [
+            {
+                "partOfSpeech": [pos],
+                "appliesToKanji": ["*"],
+                "appliesToKana": ["*"],
+                "misc": [],
+                "info": [],
+                "gloss": [{"text": g.strip()} for g in gloss.split(";")],
+            }
+        ],
+    }
+
+
+def check_additions(additions: list[dict], entries: list[dict]) -> None:
+    """Stops the build on an id that isn't ours, or a word JMdict has by now."""
+    ids = [int(a["id"]) for a in additions]
+    if any(i < OWN_IDS for i in ids) or len(set(ids)) != len(ids):
+        raise SystemExit(f"additions.csv: each id must be its own, {OWN_IDS} or more")
+    ours = {a["kana"][0]["text"]: a["id"] for a in additions}
+    for e in entries:
+        for form in e["kanji"] + e["kana"]:
+            if form["text"] in ours:
+                raise SystemExit(
+                    f"additions.csv: JMdict now has {form['text']} ({e['id']}). Remove our entry {ours[form['text']]}"
+                    " and add the move to core EntryMoves.ALL"
+                )
 
 
 # The main file for each character is named by its code point alone; the
@@ -891,7 +937,7 @@ def suspect_links(rows: list[JlptRow], entries: dict[str, dict], overrides: dict
     return out
 
 
-def build(src: dict, overrides: dict[str, dict[str, str]]) -> Build:
+def build(src: dict, overrides: dict[str, dict[str, str]], additions: list[dict] | None = None) -> Build:
     jmdict = src["jmdict"]
     entries = {e["id"]: e for e in jmdict["words"]}
     ranks = parse_frequency(src["frequency"])
@@ -944,9 +990,13 @@ def build(src: dict, overrides: dict[str, dict[str, str]]) -> Build:
 
     words.sort(key=lambda w: (-w.jlpt, w.freq_rank or UNRANKED, w.id))
 
+    additions = additions or []
+    check_additions(additions, jmdict["words"])
+    own = [select_other(a, ranks) for a in additions]
+
     listed = {w.id for w in words}
     others = sorted(
-        (select_other(e, ranks) for e in jmdict["words"] if int(e["id"]) not in listed),
+        [select_other(e, ranks) for e in jmdict["words"] if int(e["id"]) not in listed] + own,
         key=lambda w: w.id,
     )
 
@@ -1214,6 +1264,16 @@ def write_report(result: Build, digest: str, path: Path) -> None:
         for r, e in result.suspect
     ] or ["None"]
 
+    own = [w for w in others if w.id >= OWN_IDS]
+    lines += [
+        "",
+        f"## Our own words ({len(own)})",
+        "",
+        "Words JMdict lacks, from additions.csv. Counted among the other words above.",
+        "",
+    ]
+    lines += [f"- {w.id} {word_label(w)}: {'; '.join(g['text'] for g in w.senses[0]['gloss'])}" for w in own] or ["None"]
+
     noted = [w for w in words if w.notes]
     lines += [
         "",
@@ -1306,7 +1366,7 @@ def main() -> int:
     parser.add_argument("--cache", type=Path, default=CACHE, help="download cache directory")
     args = parser.parse_args()
 
-    result = build(load_sources(args.cache), parse_overrides(OVERRIDES))
+    result = build(load_sources(args.cache), parse_overrides(OVERRIDES), parse_additions(ADDITIONS))
 
     if args.check:
         with tempfile.TemporaryDirectory() as tmp:
