@@ -273,8 +273,15 @@ Other features (all shipped):
   Japanese card waits until it's answered Right or met in a finished
   chapter (`Reviewer.meet`); once unlocked, at most 5 of those cards join
   reviews as new a day (`ReadLevel.NEW_PRODUCTION_PER_DAY`, #400), a cap of
-  their own beside the story words' new-word limit, so a new learner's
-  first weeks stay near 25 cards a day. Fills from before this were spread again once
+  their own beside the story words' new-word limit. Both give way to a
+  daily budget of 25 cards (core `ReviewBudget`, #751): story words'
+  reviews, learning cards and story English → Japanese cards come first and
+  keep their schedule; the fill's first reviews, then its English →
+  Japanese cards, take only what they leave, worked out when the day begins
+  (the `review_budget` value) so answering doesn't bring more in. With
+  nothing left the fill waits for a lighter day, never overdue, so it runs
+  past its planned days as long as it needs; story words aren't capped, so
+  a heavy reader can still go over. Fills from before this were spread again once
   (`ProgressStore.respreadLevelFill`, the `level_spread` value), only cards
   never answered or read since. Words already higher keep their
   progress. Raising the level in Settings asks first; lowering changes
@@ -309,7 +316,10 @@ Other features (all shipped):
   Settings opens from a gear on Home; it's rarely needed. The Review tab
   has today's counts, the review heatmap, a link to the Stats page
   (recall, forecast, per-level progress) and Start studying, with the due
-  count as a badge on the tab. Before any word is started it says reviews
+  count as a badge on the tab. Its "Coming up" and the Stats forecast count
+  every card a day would open with, new English → Japanese cards and the
+  budget too, so "48 tomorrow" is tomorrow's queue once today's is done
+  (#752). Before any word is started it says reviews
   start after your first story, with "Read your first story" in place of
   Study more (2026-10-19). While kana wait too, the button says Practice
   kana, the line is "Word reviews start after your first story" in ordinary

@@ -68,17 +68,17 @@ fun StatsScreen(state: Screen.StatsPage, vm: AppViewModel) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            Heading("Reviews due, next 30 days")
+            Heading("Cards due, next 30 days")
             var dueDay by remember { mutableStateOf<Int?>(null) }
             Bars(
                 s.forecast.map { it to it },
                 MaterialTheme.washi.verdigris,
                 dueDay,
-                summary = barsSummary(s.forecast, "review", " due", s.today, firstOffset = 0),
+                summary = barsSummary(s.forecast, "card", " due", s.today, firstOffset = 0),
             ) { dueDay = if (dueDay == it) null else it }
             val dueIndex = dueDay ?: 0
             Caption(
-                count(s.forecast[dueIndex], "review") + " " + dayName(s.today, dueIndex) +
+                count(s.forecast[dueIndex], "card") + " " + dayName(s.today, dueIndex) +
                     if (dueDay == null) " · ${s.forecast.sum()} in all" else "",
             )
 

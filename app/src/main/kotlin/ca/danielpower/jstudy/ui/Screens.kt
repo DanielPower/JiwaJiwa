@@ -891,7 +891,7 @@ private fun DoneScreen(summary: Summary, moreProduction: Boolean, onStudyMore: (
     }
 }
 
-/** Reviews due on each of the next seven days, as bars under their weekdays. */
+/** Cards each of the next seven days opens with, new ones too (#752), as bars under their weekdays. */
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
 private fun ComingUp(days: List<Int>, today: Long) {

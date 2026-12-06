@@ -28,6 +28,7 @@ import ca.danielpower.jstudy.core.KanaResult
 import ca.danielpower.jstudy.core.KanaRules
 import ca.danielpower.jstudy.core.KanaSession
 import ca.danielpower.jstudy.core.KanaState
+import ca.danielpower.jstudy.core.LogKind
 import ca.danielpower.jstudy.core.PreviewKana
 import ca.danielpower.jstudy.core.Kanji
 import ca.danielpower.jstudy.core.Kanjis
@@ -39,6 +40,7 @@ import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.StoryKana
 import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.RenshuuTerm
+import ca.danielpower.jstudy.core.ReviewBudget
 import ca.danielpower.jstudy.core.Reviewer
 import ca.danielpower.jstudy.core.StartSource
 import ca.danielpower.jstudy.core.StudyAhead
@@ -104,7 +106,7 @@ data class Summary(
     val answersPerDay: Map<Long, Int>,
     /** Study days a chapter was finished on. */
     val readDays: Set<Long>,
-    /** Reviews due on each of the next week's days, tomorrow first. */
+    /** Cards each of the next week's days opens with, tomorrow first: reviews and new English → Japanese cards (#752). */
     val comingUp: List<Int>,
     /** Whether any word has been started, so there's ever been anything to review. */
     val started: Boolean = true,
@@ -617,7 +619,7 @@ data class StorySentence(val words: IntRange, val translation: String?)
 /** Numbers for the stats screen. */
 data class Stats(
     val today: Long,
-    /** Reviews due on each of the next 30 days; today includes anything overdue and still learning. */
+    /** Cards waiting on each of the next 30 days: today's queue now, then as each day would open (#752). */
     val forecast: List<Int>,
     /** Answers and right answers on each of the last 30 days, oldest first. */
     val answers: List<Pair<Int, Int>>,
@@ -789,39 +791,132 @@ class Repository internal constructor(
                 today,
                 CardState.REVIEW.value,
             ),
-            filledIntroducedToday = store.count(
-                "SELECT COUNT(*) FROM card WHERE introduced_day = ? AND direction = ? AND $FILLED",
-                today,
-                Direction.PRODUCTION.value,
-                *FILLED_ARGS,
-            ),
+            filledIntroducedToday = filledStarted(today),
         )
+    }
+
+    /** Filled-in words' English → Japanese cards first answered on [day]. */
+    private fun filledStarted(day: Long) = store.count(
+        "SELECT COUNT(*) FROM card WHERE introduced_day = ? AND direction = ? AND $FILLED",
+        day,
+        Direction.PRODUCTION.value,
+        *FILLED_ARGS,
+    )
+
+    /** Level-filled words' first reviews answered on [day] ([ProgressStore.FILL_FIRST] until then). */
+    private fun fillFirstAnswered(day: Long) = store.count(
+        """
+        SELECT COUNT(*) FROM review_log l JOIN card c ON c.id = l.card_id
+        WHERE l.day = ? AND l.kind = ? AND c.direction = ? AND c.start_source = ?
+            AND NOT EXISTS (SELECT 1 FROM review_log e WHERE e.card_id = l.card_id AND e.kind IN (?, ?) AND e.id < l.id)
+        """,
+        day,
+        LogKind.ANSWER.value,
+        *FILLED_ARGS,
+        LogKind.ANSWER.value,
+        LogKind.READ.value,
+    )
+
+    /**
+     * What the day's budget leaves for the level's fill ([ReviewBudget.room]), from its [fixed] cards
+     * when the day began: kept for the day, so answering cards doesn't bring more in. Only [save]
+     * keeps it, so a question about a Study more not yet taken doesn't.
+     */
+    private fun budgetRoom(today: Long, fixed: Int, save: Boolean): Int {
+        store.getValue(BUDGET)?.split(':')?.takeIf { it.size == 2 && it[0].toLongOrNull() == today }?.get(1)?.toIntOrNull()?.let { return it }
+        return ReviewBudget.room(fixed).also { if (save) store.setValues(mapOf(BUDGET to "$today:$it")) }
+    }
+
+    /**
+     * Today's queue: how many of each kind of card a session shows now ([DailyLimits]), with the
+     * reading level's fill held to what's left of the day's review budget ([ReviewBudget], #751).
+     */
+    private class Plan(
+        val limits: DailyLimits,
+        /** Reviews due that keep their schedule, and how many of them today's review limit takes. */
+        val reviewsDue: Int,
+        val reviews: Int,
+        val learning: Int,
+        /** Story words' English → Japanese cards waiting, and how many today's new-word limit takes. */
+        val storyWaiting: Int,
+        val story: Int,
+        /** The fill's first reviews and English → Japanese cards waiting, and what the budget takes of each. */
+        val firstWaiting: Int,
+        val fillNewWaiting: Int,
+        val fill: ReviewBudget.Fill,
+    ) {
+        val queue get() = Queue(story + fill.production, learning, reviews + fill.firstReviews, reviewsDue + fill.firstReviews)
+    }
+
+    private fun plan(settings: StudySettings, clock: StudyClock, now: Long, ahead: StudyAhead = ahead()): Plan {
+        val today = clock.dayOf(now)
+        val limits = limits(settings, clock, now, ahead)
+        fun reviewsDue(fill: Boolean) = store.count(
+            "SELECT COUNT(*) FROM card WHERE state = ? AND $REVIEW_DUE AND suspended = 0 AND ${if (fill) "" else "NOT "}${ProgressStore.FILL_FIRST}",
+            CardState.REVIEW.value,
+            *reviewDueArgs(limits).toTypedArray(),
+        )
+        // New words come from the story path, so only unlocked production cards wait here.
+        fun newWaiting(filled: Boolean) = store.count(
+            "SELECT COUNT(*) FROM card WHERE state = ? AND direction = ? AND due_at < ? AND suspended = 0 AND ${if (filled) "" else "NOT "}$FILLED",
+            CardState.NEW.value,
+            Direction.PRODUCTION.value,
+            limits.newDueBefore,
+            *FILLED_ARGS,
+        )
+        val due = reviewsDue(false)
+        val reviews = minOf(limits.reviews, due)
+        val learning = store.count(
+            "SELECT COUNT(*) FROM card WHERE state IN (?, ?) AND suspended = 0",
+            CardState.LEARNING.value,
+            CardState.RELEARNING.value,
+        )
+        val storyWaiting = newWaiting(false)
+        val story = minOf(limits.newCards, storyWaiting)
+        val firstWaiting = reviewsDue(true)
+        val fillNewWaiting = newWaiting(true)
+        // Each Study more today adds a day's budget, as it adds a day's new cards.
+        val room = budgetRoom(today, reviews + learning + story, save = ahead == ahead()) + ReviewBudget.PER_DAY * ahead.extraOn(today)
+        val filledDone = filledStarted(today)
+        val fill = ReviewBudget.fill(
+            room = room,
+            firstWaiting = firstWaiting,
+            firstDone = fillFirstAnswered(today),
+            productionWaiting = fillNewWaiting,
+            productionDone = filledDone,
+            productionCap = limits.filledNewCards + filledDone,
+            reviewsLeft = limits.reviews - reviews,
+        )
+        return Plan(limits, due, reviews, learning, storyWaiting, story, firstWaiting, fillNewWaiting, fill)
     }
 
     fun session(now: Long): StudySession {
         val settings = settings()
         val clock = clock(settings)
-        val limits = limits(settings, clock, now)
+        val plan = plan(settings, clock, now)
+        val limits = plan.limits
         val learning = store.cards(
             "state IN (?, ?) AND suspended = 0",
             arrayOf(CardState.LEARNING.value.toString(), CardState.RELEARNING.value.toString()),
             "due_at",
         )
-        val reviews = store.cards(
-            "state = ? AND $REVIEW_DUE AND suspended = 0",
+        // The level fill's first reviews only take what the day's budget leaves ([plan]).
+        fun reviews(fill: Boolean, limit: Int) = store.cards(
+            "state = ? AND $REVIEW_DUE AND suspended = 0 AND ${if (fill) "" else "NOT "}${ProgressStore.FILL_FIRST}",
             arrayOf(CardState.REVIEW.value.toString(), *reviewDueArgs(limits).map(Long::toString).toTypedArray()),
             "due_at, id",
-            limits.reviews,
+            limit,
         )
+        val reviews = reviews(false, plan.reviews) + reviews(true, plan.fill.firstReviews)
         // New words come from the story path, not reviews; only unlocked production cards are new here,
-        // filled-in words' under their own cap.
+        // filled-in words' under their own cap and the budget.
         fun newWords(filled: Boolean, limit: Int) = store.cards(
             "state = ? AND direction = ? AND due_at < ? AND suspended = 0 AND ${if (filled) "" else "NOT "}$FILLED",
             arrayOf(CardState.NEW.value.toString(), Direction.PRODUCTION.value.toString(), limits.newDueBefore.toString(), *FILLED_ARGS.map(Any::toString).toTypedArray()),
             "sort_key, id",
             limit,
         )
-        val newWords = newWords(false, limits.newCards) + newWords(true, limits.filledNewCards)
+        val newWords = newWords(false, plan.story) + newWords(true, plan.fill.production)
         return StudySession(reviews, newWords, learning, random = Random.Default)
     }
 
@@ -2343,7 +2438,7 @@ class Repository internal constructor(
         val settings = settings()
         val clock = clock(settings)
         val today = clock.dayOf(now)
-        val forecast = forecast(clock, today, FORECAST_DAYS)
+        val forecast = forecast(settings, clock, now, FORECAST_DAYS)
         val perDay = store.answersAndRightPerDay(today - (HISTORY_DAYS - 1))
         val answers = (0 until HISTORY_DAYS).map { perDay[today - (HISTORY_DAYS - 1) + it] ?: (0 to 0) }
 
@@ -2613,7 +2708,8 @@ class Repository internal constructor(
     private fun overdue(now: Long): Boolean {
         val clock = clock()
         return store.count(
-            "SELECT EXISTS (SELECT 1 FROM card WHERE state = ? AND due_at < ? AND suspended = 0)",
+            // The level fill's first reviews wait on the budget, so they're never overdue.
+            "SELECT EXISTS (SELECT 1 FROM card WHERE state = ? AND due_at < ? AND suspended = 0 AND NOT ${ProgressStore.FILL_FIRST})",
             CardState.REVIEW.value,
             clock.startOf(clock.dayOf(now)),
         ) > 0
@@ -2681,45 +2777,46 @@ class Repository internal constructor(
         val later get() = reviewsDue - reviews
     }
 
-    private fun queue(settings: StudySettings, clock: StudyClock, now: Long, ahead: StudyAhead = ahead()): Queue {
-        val limits = limits(settings, clock, now, ahead)
-        val reviewsDue = store.count(
-            "SELECT COUNT(*) FROM card WHERE state = ? AND $REVIEW_DUE AND suspended = 0",
-            CardState.REVIEW.value,
-            *reviewDueArgs(limits).toTypedArray(),
-        )
-        // New words come from the story path, so only unlocked production cards wait here.
-        fun newWaiting(filled: Boolean) = store.count(
-            "SELECT COUNT(*) FROM card WHERE state = ? AND direction = ? AND due_at < ? AND suspended = 0 AND ${if (filled) "" else "NOT "}$FILLED",
-            CardState.NEW.value,
-            Direction.PRODUCTION.value,
-            limits.newDueBefore,
-            *FILLED_ARGS,
-        )
-        return Queue(
-            newCards = minOf(limits.newCards, newWaiting(false)) + minOf(limits.filledNewCards, newWaiting(true)),
-            learning = store.count(
-                "SELECT COUNT(*) FROM card WHERE state IN (?, ?) AND suspended = 0",
-                CardState.LEARNING.value,
-                CardState.RELEARNING.value,
-            ),
-            reviews = minOf(limits.reviews, reviewsDue),
-            reviewsDue = reviewsDue,
-        )
-    }
+    private fun queue(settings: StudySettings, clock: StudyClock, now: Long, ahead: StudyAhead = ahead()): Queue =
+        plan(settings, clock, now, ahead).queue
 
-    /** Reviews due on each of the [days] days from today; today includes anything overdue and still learning. */
-    private fun forecast(clock: StudyClock, today: Long, days: Int): List<Int> {
-        val forecast = IntArray(days)
-        for (dueAt in store.reviewDueTimes(clock.startOf(today + days))) {
-            forecast[(clock.dayOf(dueAt) - today).toInt().coerceIn(0, days - 1)]++
+    /**
+     * Cards each of [days] days opens with, today's as its queue stands now (#752): the later ones as
+     * they'd open if every day's cards were done that day, by the queue's own rules, new English →
+     * Japanese cards and the level fill's budget too ([ReviewBudget.forecast]). Tomorrow's is exact:
+     * done today, it's tomorrow's queue, unless you read or answer something more.
+     */
+    private fun forecast(settings: StudySettings, clock: StudyClock, now: Long, days: Int): List<Int> {
+        val today = clock.dayOf(now)
+        val ahead = ahead()
+        val plan = plan(settings, clock, now, ahead)
+        val limits = plan.limits
+        val reviews = IntArray(days)
+        val first = IntArray(days)
+        val story = IntArray(days)
+        val fillNew = IntArray(days)
+        // Study more moves reviews' due days ([StudyAhead.daysAhead]) but not new cards'.
+        for (c in store.upcoming(clock.startOf(today + days + ahead.daysAhead), clock.startOf(today + days))) {
+            if (c.review) {
+                val day = if (limits.isDue(c.dueAt, c.lastReviewAt)) 0 else (clock.dayOf(c.dueAt) - ahead.daysAhead - today).toInt().coerceIn(1, days - 1)
+                (if (c.fill) first else reviews)[day]++
+            } else {
+                val day = if (c.dueAt < limits.newDueBefore) 0 else (clock.dayOf(c.dueAt) - today).toInt().coerceIn(1, days - 1)
+                (if (c.fill) fillNew else story)[day]++
+            }
         }
-        forecast[0] += store.count(
-            "SELECT COUNT(*) FROM card WHERE state IN (?, ?) AND suspended = 0",
-            CardState.LEARNING.value,
-            CardState.RELEARNING.value,
-        )
-        return forecast.toList()
+        // What today's limits and budget hold back waits for tomorrow; learning cards stay learning.
+        val later = (1 until days).map { d ->
+            val tomorrow = d == 1
+            ReviewBudget.Day(
+                reviews = reviews[d] + if (tomorrow) plan.reviewsDue - plan.reviews else 0,
+                learning = if (tomorrow) plan.learning else 0,
+                storyProduction = story[d] + if (tomorrow) plan.storyWaiting - plan.story else 0,
+                first = first[d] + if (tomorrow) plan.firstWaiting - plan.fill.firstReviews else 0,
+                production = fillNew[d] + if (tomorrow) plan.fillNewWaiting - plan.fill.production else 0,
+            )
+        }
+        return listOf(plan.queue.total) + ReviewBudget.forecast(later, settings.newPerDay, settings.reviewCap)
     }
 
     /** Cards and kana waiting now, as the Review tab's badge shows them. */
@@ -2751,7 +2848,7 @@ class Repository internal constructor(
             today = today,
             answersPerDay = store.answersPerDay(today - 370),
             readDays = store.storyReadTimes().map(clock::dayOf).toSet(),
-            comingUp = forecast(clock, today, 8).drop(1),
+            comingUp = forecast(settings, clock, now, 8).drop(1),
             started = started,
             kana = kanaCounts(now, kana),
             kanaLearned = if (kana.done) kana.toLearn.size else 0,
@@ -2768,6 +2865,9 @@ class Repository internal constructor(
         /** A card whose word was filled in by reading level: its Japanese → English card began that way. */
         private const val FILLED = "word_id IN (SELECT word_id FROM card WHERE direction = ? AND start_source = ?)"
         private val FILLED_ARGS = arrayOf<Any>(Direction.RECOGNITION.value, StartSource.LEVEL.value)
+
+        /** "day:room": what the day's review budget left for the level fill when the day began ([budgetRoom]). */
+        private const val BUDGET = "review_budget"
 
         /** The words the last level fill covered, so a later one fills only words new to the lists. */
         private const val LEVEL_WORDS = "level_words"

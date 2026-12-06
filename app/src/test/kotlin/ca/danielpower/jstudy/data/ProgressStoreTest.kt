@@ -184,14 +184,19 @@ class ProgressStoreTest {
     }
 
     @Test
-    fun reviewDueTimesSkipSuspendedAndLaterCards() {
+    fun upcomingCardsSkipSuspendedAndLaterCards() {
         store.transaction {
             for ((word, due) in listOf(1L to 100L, 2L to 200L, 3L to 300L)) {
                 val id = store.insertNewCard(it, word, Direction.RECOGNITION, word, suspended = word == 2L)
                 store.updateCard(it, store.card(id)!!.copy(state = CardState.REVIEW, dueAt = due))
             }
+            store.insertNewCard(it, 1L, Direction.PRODUCTION, 1L, dueAt = 150L)
+            store.insertNewCard(it, 3L, Direction.PRODUCTION, 3L, dueAt = 250L)
         }
-        assertEquals(listOf(100L), store.reviewDueTimes(250))
+        assertEquals(
+            listOf(ProgressStore.Upcoming(true, 100L, null, false), ProgressStore.Upcoming(false, 150L, null, false)),
+            store.upcoming(reviewsBefore = 250, newBefore = 200).sortedBy { it.dueAt },
+        )
     }
 
     @Test
