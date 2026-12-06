@@ -20,9 +20,9 @@ class WaitScreenTest {
     @Test
     fun `the wait line counts the cards waiting`() {
         assertEquals(
-            "41 cards are waiting for their next step. You've done every other card for now. This page carries on by itself when one is ready.",
+            "41 cards you just learned come back for another look then. Everything else is done for now.",
             waitLine(41),
         )
-        assertEquals(true, waitLine(1).startsWith("1 card is waiting for its next step."))
+        assertEquals(true, waitLine(1).startsWith("1 card you just learned comes back"))
     }
 }

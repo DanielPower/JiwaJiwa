@@ -894,7 +894,7 @@ internal fun waitTitle(millisLeft: Long): String {
 }
 
 internal fun waitLine(waiting: Int): String =
-    (if (waiting == 1) "1 card is waiting for its next step." else "$waiting cards are waiting for their next step.") + " You've done every other card for now. This page carries on by itself when one is ready."
+    (if (waiting == 1) "1 card you just learned comes back for another look then." else "$waiting cards you just learned come back for another look then.") + " Everything else is done for now."
 
 /** The speaker beside a card's word, with its gap: 8dp, then the 36dp button. */
 private val SpeakerRoom = 44.dp

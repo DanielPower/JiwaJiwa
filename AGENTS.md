@@ -129,7 +129,7 @@ Study and scheduling:
 - The review wait screen shows only when every card left is still in its
   learning steps (nothing new or due remains), so it has one job: "Next card
   in about 5 minutes" (hours past an hour, never 0), a line saying how many
-  cards wait for their next step and that the page carries on by itself, and
+  cards you just learned come back then and that everything else is done, and
   one main button, "Done for now" (Home). It scrolls at large text and never
   truncates (core-free `waitTitle`, `waitLine`; #878).
 - "Study more" pulls every schedule one day earlier (a `daysAhead` counter)
