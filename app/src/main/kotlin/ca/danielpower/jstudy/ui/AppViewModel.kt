@@ -1323,8 +1323,15 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         _screen.update { if (it is Screen.Stories) it.copy(picking = false, liked = ids.toSet(), genresAsked = true, libraryNote = false) else it }
     }
 
-    /** Closes "What do you like to read?" unanswered; it asks again next time. */
-    fun closeGenres() = _screen.update { if (it is Screen.Stories) it.copy(picking = false) else it }
+    /**
+     * Closes "What do you like to read?". Closing counts as an answer, all genres, so it asks once (#798); a
+     * sheet reopened from "Change" keeps the picks you had.
+     */
+    fun closeGenres() = launchIo {
+        if (!repo.genresAsked()) repo.setLikedGenres(emptyList())
+        repo.libraryNoteSeen()
+        _screen.update { if (it is Screen.Stories) it.copy(picking = false, genresAsked = true, libraryNote = false) else it }
+    }
 
     /** "Got it" on the library's note: it doesn't show again. */
     fun libraryNoteSeen() = launchIo {
