@@ -28,7 +28,7 @@
     [["井上さんと走った朝、お父さんは、一回も止まらなかった。", "The morning he ran with Inoue-san, Dad didn't stop once."]],
     [["井上さん|「大丈夫。明日は、楽しいですよ。」", "\"You'll be fine. Tomorrow will be fun.\""]],
     [["ナツキ|「井上さんの話は？」", "\"And what did Inoue-san tell you?\""]],
-    [["トオル|「鼻から吸って、口から出す。」", "\"In through the nose, out through the mouth.\""], ["トオル|「足が痛かったら、半分、歩いてもいい。」", "\"If my legs hurt, I can walk half of it.\""]],
+    [["トオル|「鼻から吸って、口から出す。」", "\"In through the nose, out through the mouth.\""], ["トオル|「足が痛かったら、半分、歩いてもいい。」", "\"If my legs hurt, I can walk half of it.\"", {"senses": {"足": 2}}]],
     [["ナツキ|「一時間ぐらいで、走れる？」", "\"Can you do it in about an hour?\""], ["トオル|「初めての人は、一時間ぐらいって。」", "\"She says first-timers take about an hour.\""], ["トオル|「お父さんは、一時間と少しかな。」", "\"For me, an hour and a bit, maybe.\""]],
     [["お母さんは、かばんに、水を入れた。", "Mom put water in her bag."], ["ナツキの母|「明日、私も、見に行くから。」", "\"I'm coming to watch tomorrow.\""]],
     [["トオル|「明日の晩も、ここで、三人で、ご飯だ。」", "\"Tomorrow evening, it's dinner here, the three of us, again.\""], ["ナツキ|「十月二十日の晩、だね。」", "\"The evening of October 20.\""]],
