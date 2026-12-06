@@ -360,7 +360,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
 
 /**
  * The quiet line over Home's card while the story on your path waits on new words (#946): "The White Car
- * waits for 1 more word: read a story below to meet it. Which words ›", the count its lock sheet gives.
+ * waits for 1 more word: keep reading, or learn it now. Which word ›", the count its lock sheet gives.
  * Tapping it opens that sheet, with the words to tap and where to meet them. Ink, its link indigo, as the
  * "or" line's; not a second card, since the card below is what to do.
  */
@@ -373,7 +373,7 @@ internal fun WaitsLine(wait: WordsWait, onClick: () -> Unit) {
             withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)) { append(title) }
             append(line.removePrefix(title))
             append(". ")
-            withStyle(SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)) { append("Which\u00a0words\u00a0›") }
+            withStyle(SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)) { append(if (wait.words == 1) "Which\u00a0word\u00a0›" else "Which\u00a0words\u00a0›") }
         },
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

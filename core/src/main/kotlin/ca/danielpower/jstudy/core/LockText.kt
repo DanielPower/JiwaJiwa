@@ -169,13 +169,17 @@ fun pathWaitsOnWords(path: List<SeriesEntry>, offMain: Set<String>, reading: Str
     return wordsWaitedFor(chapter, story.chapters)?.let { WordsWait(story, chapter, it) }
 }
 
-/** Home's line over the card it offers instead (#946): "The White Car waits for 1 more word: read a story below to meet it". */
-fun waitsLine(wait: WordsWait): String =
-    "${wait.story.series.title} waits for ${moreWords(wait.words)}: read a story below to meet ${if (wait.words == 1) "it" else "them"}"
+/**
+ * Home's line over the card it offers instead (#946): "The White Car waits for 1 more word: keep reading, or
+ * learn it now". Not "read the story below": that story may not teach any of them. Its lock sheet can.
+ */
+fun waitsLine(wait: WordsWait): String = "${wait.story.series.title} waits for ${moreWords(wait.words)}: ${whatToDo(wait.words)}"
 
 /** A locked story's row under Locked for now, when it's the one on your path ([pathWaitsOnWords]), saying what to do, as Home's line does. */
-fun waitsRow(wait: WordsWait): String =
-    "Waits for ${moreWords(wait.words)}: read a story above to meet ${if (wait.words == 1) "it" else "them"}"
+fun waitsRow(wait: WordsWait): String = "Waits for ${moreWords(wait.words)}: ${whatToDo(wait.words)}"
+
+/** Reading on meets new words, and the lock sheet has "Learn this word" (#942). */
+private fun whatToDo(n: Int) = "keep reading, or learn ${if (n == 1) "it" else "them"} now"
 
 private fun moreWords(n: Int) = if (n == 1) "1 more word" else "$n more words"
 

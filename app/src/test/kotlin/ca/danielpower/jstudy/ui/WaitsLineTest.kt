@@ -47,7 +47,7 @@ class WaitsLineTest {
         var opened = 0
         compose.setContent { MaterialTheme { Box(Modifier.width(360.dp)) { WaitsLine(wait(1)) { opened++ } } } }
         compose.onAllNodes(hasClickAction()).assertCountEquals(1)
-        val line = compose.onNodeWithContentDescription("The White Car waits for 1 more word: read a story below to meet it.")
+        val line = compose.onNodeWithContentDescription("The White Car waits for 1 more word: keep reading, or learn it now.")
         line.assert(SemanticsMatcher("says what tapping it does") { it.config.getOrNull(SemanticsActions.OnClick)?.label == "Show which words" })
         line.performClick()
         compose.runOnIdle { assertEquals(1, opened) }
@@ -57,7 +57,7 @@ class WaitsLineTest {
     @Config(fontScale = 2.0f)
     fun `at large text on a narrow phone it wraps whole`() {
         compose.setContent { MaterialTheme { Box(Modifier.width(312.dp)) { WaitsLine(wait(3)) {} } } }
-        compose.onNodeWithContentDescription("The White Car waits for 3 more words: read a story below to meet them.").assertExists()
+        compose.onNodeWithContentDescription("The White Car waits for 3 more words: keep reading, or learn them now.").assertExists()
     }
 
     @Test

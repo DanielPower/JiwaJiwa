@@ -53,8 +53,8 @@ class PathWaitsTest {
         // The same number the Read tab's row and the lock sheet give.
         assertEquals("${allowance + 2} new words · learn 2 to open", lockReason(car.chapters.first(), car.chapters))
         assertEquals("It has ${allowance + 2} words you haven't learned. Learn 2 more words and it opens.", lockWords(allowance + 2, allowance, null))
-        assertEquals("The White Car waits for 2 more words: read a story below to meet them", waitsLine(wait!!))
-        assertEquals("Waits for 2 more words: read a story above to meet them", waitsRow(wait))
+        assertEquals("The White Car waits for 2 more words: keep reading, or learn them now", waitsLine(wait!!))
+        assertEquals("Waits for 2 more words: keep reading, or learn them now", waitsRow(wait))
     }
 
     @Test
@@ -63,7 +63,7 @@ class PathWaitsTest {
         val (path, offMain) = path(tools, unknown = allowance + 1)
         val wait = pathWaitsOnWords(path, offMain, reading = null)!!
         assertEquals(1, wait.words)
-        assertEquals("The White Car waits for 1 more word: read a story below to meet it", waitsLine(wait))
+        assertEquals("The White Car waits for 1 more word: keep reading, or learn it now", waitsLine(wait))
     }
 
     @Test
