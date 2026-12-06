@@ -2223,7 +2223,7 @@ private fun MoreRow(pattern: String, open: Boolean, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "More on $pattern",
+                wholeWords("More on $pattern"),
                 fontFamily = Gothic,
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
@@ -3098,7 +3098,7 @@ internal fun GrammarLinks(word: ReadingWord, title: String, points: List<Grammar
             if (i > 0) append("  ·  ")
             val start = length
             withLink(LinkAnnotation.Clickable(point.id, link) { onOpen(point) }) {
-                append(point.pattern)
+                append(wholeWords(point.pattern))
                 withStyle(SpanStyle(fontWeight = FontWeight.Normal)) { append(" ${point.meaning} ›") }
             }
             parts += start until length to point
