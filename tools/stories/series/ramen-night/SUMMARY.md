@@ -13,7 +13,7 @@ Everyone met by the end, in the chapter that introduces them.
 
 - **アレックス** (`arrival/the-house`): from Canada, in Japan for a year
 - **ユキ** (`arrival/yuki`): lives in the share house, makes coffee, plays bass
-- **店長** (`ramen-night/the-manager`): runs the ramen shop, needs help
+- **店長** (`ramen-night/the-manager`): runs the ramen shop, and hires Alex
 
 ## Chapters
 

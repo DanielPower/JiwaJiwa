@@ -1,7 +1,6 @@
 {
   "title": "The owner",
   "plot": "Kimura-san, the old teacher who owns the house and lives next door, comes by during the clean: he shows Alex the trick to the old windows, asks Kenta his yearly question, and tells them why the house matters to him.",
-  "meets": [{"name": "木村さん", "about": "Owns the share house and lives next door; in his seventies, a retired school teacher", "voice": "man", "pitch": 0.88}],
   "paragraphs": [
     [["午後、隣の家から、木村さんが来た。", "In the afternoon, Kimura-san came over from next door."]],
     [["ユキ|「あ、木村さん！」", "\"Oh, Kimura-san!\""]],

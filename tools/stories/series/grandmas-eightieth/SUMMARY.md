@@ -13,8 +13,9 @@ Everyone met by the end, in the chapter that introduces them.
 
 - **アレックス** (`arrival/the-house`): from Canada, in Japan for a year
 - **ユキ** (`arrival/yuki`): lives in the share house, makes coffee, plays bass
-- **店長** (`ramen-night/the-manager`): runs the ramen shop where Alex works
+- **店長** (`ramen-night/the-manager`): runs the ramen shop, and hires Alex
 - **ケンタ** (`share-house/morning`): the room next door, games all night
+- **木村さん** (`share-house/trash-day`): Owns the share house and lives next door; in his seventies, a retired school teacher
 - **ミホ** (`share-house/the-manga-shop`): works at the manga shop, has recommendations
 - **母** (`share-house/a-call-from-home`): Alex's mom, back in Canada
 - **ソラ** (`new-housemate/the-new-guy`): takes Alex's old room; 19, from Hokkaido, starting university
@@ -22,7 +23,6 @@ Everyone met by the end, in the chapter that introduces them.
 - **リン** (`the-band/the-guitarist`): guitarist; cool, says little, kinder than she looks
 - **田中** (`kentas-first-job/tanaka-san`): Kenta's senior at the game company; strict, fair, always polite
 - **佐藤** (`mihos-manga/the-publisher`): works at the manga magazine's publisher; asked about Miho's manga
-- **木村さん** (`new-year/the-owner`): Owns the share house and lives next door; in his seventies, a retired school teacher
 - **石井さん** (`spring-next-door/a-visitor`): One of Kimura-san's old high school students, about fifty; now the president of a small company
 - **ワタル** (`grandmas-eightieth/a-call-from-kanazawa`): Narrates; 25, works for a company in Tokyo
 - **チエ** (`grandmas-eightieth/a-call-from-kanazawa`): Wataru's older sister; 31, lives in Kanazawa near their grandmother

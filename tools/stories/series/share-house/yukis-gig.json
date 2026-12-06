@@ -1,6 +1,6 @@
 {
   "title": "Yuki's gig",
-  "plot": "Everyone goes to Yuki's gig; even Kenta isn't sleepy.",
+  "plot": "Everyone goes to Yuki's gig, and even Kenta cheers.",
   "senses": {"ライブ": 2, "楽しみ": 2},
   "paragraphs": [
     [["ユキ|「今夜、ライブだよ。来る？」", "\"I've got a gig tonight. Coming?\""], ["アレックス|「ライブに行く！」", "\"I'll go to your gig!\""]],
@@ -11,6 +11,6 @@
     [["今夜、ケンタと、ライブに来た。", "That night, Kenta and I went to the gig."], ["人が多い！", "It's packed!"], ["人が、待ってる。", "Everyone's waiting."], ["ミホさんも来てる。", "Miho's here too."]],
     [["ボン、ボン、ボン。", "Boom, boom, boom."], ["ユキのベースだ。", "That's Yuki's bass."]],
     [["ケンタ|「うるさいね！」", "\"It's loud!\""], ["アレックス|「うるさい！でも、いい！」", "\"So loud! But it's great!\""]],
-    [["ケンタも眠くない。", "Even Kenta isn't sleepy."]]
+    [["ケンタ|「ユキ！ユキ！」", "\"Yuki! Yuki!\""]]
   ]
 }

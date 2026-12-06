@@ -13,8 +13,9 @@ Everyone met by the end, in the chapter that introduces them.
 
 - **アレックス** (`arrival/the-house`): from Canada, in Japan for a year
 - **ユキ** (`arrival/yuki`): lives in the share house, makes coffee, plays bass
-- **店長** (`ramen-night/the-manager`): runs the ramen shop where Alex works
+- **店長** (`ramen-night/the-manager`): runs the ramen shop, and hires Alex
 - **ケンタ** (`share-house/morning`): the room next door, games all night
+- **木村さん** (`share-house/trash-day`): Owns the share house and lives next door; in his seventies, a retired school teacher
 - **ミホ** (`share-house/the-manga-shop`): works at the manga shop, has recommendations
 - **母** (`share-house/a-call-from-home`): Alex's mom, back in Canada
 
@@ -54,16 +55,16 @@ Alex makes the morning coffee; it's hot, it's good, and Kenta wakes up.
 
 ### 5. Trash day (`share-house/trash-day`)
 
-Yuki teaches Alex trash day; Kenta's trash is all coffee.
+Yuki teaches Alex trash day, and Kimura-san from next door notices that Kenta's trash is all coffee.
 
-- 37 words; 3 new of 3 allowed.
+- 38 words; 3 new of 3 allowed.
 - Teaches と (`to`).
 - New: 今日 (きょう, N5), ゴミ (N4), 日 (ひ, N5).
 - New kana: ゴ ミ.
 
-### 6. The interview (`share-house/the-interview`)
+### 6. Day one (`share-house/the-interview`)
 
-Alex's interview with the big manager: he starts today.
+Alex turns up for his first day at the ramen shop, and the manager feeds him before the rush.
 
 - 26 words; 3 new of 3 allowed.
 - New: はい (N5), おいしい (N5), お願いします (おねがいします, N5).
@@ -125,17 +126,17 @@ Rain hits Alex's laundry and he rushes out, too loud for Kenta.
 
 ### 14. Yuki's gig (`share-house/yukis-gig`)
 
-Everyone goes to Yuki's gig; even Kenta isn't sleepy.
+Everyone goes to Yuki's gig, and even Kenta cheers.
 
-- 28 words; 3 new of 3 allowed.
+- 27 words; 3 new of 3 allowed.
 - New: ライブ (not JLPT), 行く (いく, N5), 楽しみ (たのしみ, N4).
 - New kana: ブ.
 
-### 15. Spring (`share-house/spring`)
+### 15. Cherry blossoms (`share-house/spring`)
 
-Spring: the housemates see the cherry blossoms in the park.
+The cherry blossoms are out, and the housemates go to see them in the park.
 
-- 33 words; 3 new of 3 allowed.
+- 34 words; 3 new of 3 allowed.
 - New: 春 (はる, N5), 公園 (こうえん, N5), 桜 (さくら, N5).
 
 ### 16. Hanami (`share-house/hanami`)
@@ -205,7 +206,7 @@ Kenta interviews at a game company and does his best.
 
 ### 25. Autumn (`share-house/autumn`)
 
-Autumn: Kenta gets the job; Alex tells his mom he's going home.
+Autumn: Kenta gets the job; Mom asks when Alex is coming home.
 
 - 29 words; 3 new of 3 allowed.
 - Teaches から (`kara-because`).

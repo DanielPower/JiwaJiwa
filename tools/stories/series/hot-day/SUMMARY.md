@@ -14,8 +14,9 @@ Everyone met by the end, in the chapter that introduces them.
 
 - **アレックス** (`arrival/the-house`): from Canada, in Japan for a year
 - **ユキ** (`arrival/yuki`): lives in the share house, makes coffee, plays bass
-- **店長** (`ramen-night/the-manager`): runs the ramen shop where Alex works
+- **店長** (`ramen-night/the-manager`): runs the ramen shop, and hires Alex
 - **ケンタ** (`share-house/morning`): the room next door, games all night
+- **木村さん** (`share-house/trash-day`): Owns the share house and lives next door; in his seventies, a retired school teacher
 - **ミホ** (`share-house/the-manga-shop`): works at the manga shop, has recommendations
 - **母** (`share-house/a-call-from-home`): Alex's mom, back in Canada
 

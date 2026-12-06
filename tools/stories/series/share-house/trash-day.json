@@ -1,6 +1,7 @@
 {
   "title": "Trash day",
-  "plot": "Yuki teaches Alex trash day; Kenta's trash is all coffee.",
+  "plot": "Yuki teaches Alex trash day, and Kimura-san from next door notices that Kenta's trash is all coffee.",
+  "meets": [{"name": "木村さん", "about": "Owns the share house and lives next door; in his seventies, a retired school teacher", "voice": "man", "pitch": 0.88}],
   "paragraphs": [
     [["朝、ユキが来た。", "In the morning, Yuki came by."]],
     [["ユキ|「アレックス、今日はゴミの日だよ。」", "\"Alex, it's trash day.\""], ["アレックス|「ゴミ？」", "\"Trash?\""]],
@@ -10,7 +11,8 @@
     [["アレックス|「ケンタのゴミは？」", "\"What about Kenta's trash?\""], ["ユキ|「…あっち。」", "\"…Over there.\""]],
     [["アレックス|「多い！」", "\"That's a lot!\""], ["ユキ|「コーヒーと、コーヒーと、コーヒー。」", "\"Coffee, coffee and coffee.\""], ["アレックス|「朝までゲームだね。」", "\"Gaming until morning, huh.\""]],
     [["ゴミを出した。", "We took the trash out."]],
-    [["男の人|「コーヒー、好きですか？」", "\"Do you like coffee?\""], ["アレックス|「…ケンタのゴミです。」", "\"…It's Kenta's trash.\""]],
+    [["ユキ|「木村さん、おはよう！」", "\"Morning, Kimura-san!\""]],
+    [["木村さん|「コーヒー、好きだね。」", "\"You like your coffee, huh.\""], ["アレックス|「…ケンタのゴミです。」", "\"…It's Kenta's trash.\""]],
     [["ユキと、コーヒーを飲んだ。", "I had coffee with Yuki."], ["これも、コーヒーのゴミ。", "And that's more coffee trash."]]
   ]
 }
