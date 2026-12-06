@@ -1,0 +1,15 @@
+{
+  "title": "The menu",
+  "plot": "Outside a university, students stand a long time in front of the menu. One of them, Mana, takes longest of all, then always orders the second one from the top. When Nao adds a curry at the top, Mana gets the wrong one and admits she can't read Nao's writing.",
+  "meets": [
+    {"name": "マナ", "about": "A university student of twenty; reads the menu longer than anyone, then orders the same thing", "voice": "woman", "pitch": 1.1}
+  ],
+  "paragraphs": [
+    [["次は、大学の前に行った。", "Next, she went to the front of a university."], ["学生は、お金が少ない。", "Students don't have much money."], ["だから、カレーを少し安くした。", "So she made the curry a little cheaper."], ["メニューも、新しくした。", "She made a new menu, too."], ["肉のカレー、野菜のカレー、魚のカレー。", "Meat curry, vegetable curry, fish curry."], ["ナオが、自分で書いたメニューだ。", "Nao wrote the menu herself."]],
+    [["学生は、たくさん来た。", "Lots of students came."], ["でも、みんなメニューの前に、長く立っている。", "But they all stood in front of the menu for a long time."], ["そして、「えーと、これ…かな。」と言う。", "Then they said, \"Um, this one... I guess.\""]],
+    [["毎日来る女の子が、一人いる。", "There was one girl who came every day."], ["マナという学生だ。", "A student called Mana."], ["マナは、いつも一番長くメニューを見る。", "Mana always looked at the menu longest of all."], ["そして、いつも同じだ。", "And it was always the same."], ["マナ|「上から二つ目、ください。」", "\"The second one from the top, please.\""], ["二つ目は、野菜のカレーだ。", "The second one was the vegetable curry."], ["「野菜が好きなのかな。」", "\"She must like vegetables.\""]],
+    [["次の月曜日、ナオはメニューの最初に、卵のカレーを書いた。", "The next Monday, Nao added an egg curry at the top of the menu."], ["マナは、また長く見て、言った。", "Mana looked for a long time again, and said it."], ["マナ|「上から二つ目、ください。」", "\"The second one from the top, please.\""], ["ナオは、肉のカレーを渡した。", "Nao handed her a meat curry."], ["マナ|「あ…野菜じゃない…。」", "\"Oh... it's not the vegetable...\""], ["ナオ|「二つ目は、今日から肉ですよ。」", "\"From today, the second one's meat.\""], ["マナの顔が、赤くなった。", "Mana's face went red."], ["マナ|「すみません。実は、メニューの字が、読みにくくて…。」", "\"I'm sorry. The thing is, the menu's hard to read...\""]],
+    [["ナオは、自分のメニューを見た。", "Nao looked at her menu."], ["字が小さくて、汚い。", "The writing was small and messy."], ["会社でも、みんな、ナオの字は読めないと言った。", "At the office too, everyone had said they couldn't read her writing."], ["ナオ|「ごめんね。読みにくいよね。」", "\"I'm sorry. It's hard to read, isn't it?\""], ["マナは、少し笑った。", "Mana smiled a little."]],
+    [["その夜、ナオは新しいメニューを書いた。", "That night, Nao wrote a new menu."], ["大きい字で、カレーの絵も描いた。", "In big letters, with pictures of the curry, too."], ["次の日、学生は、みんなすぐに頼んだ。", "The next day, the students all ordered straight away."], ["マナ|「これ、すごく読みやすいです。」", "\"This is so much easier to read.\""], ["マナ|「肉のカレー、ください。ずっと、食べてみたかったんです。」", "\"Meat curry, please. I've been wanting to try it the whole time.\""]]
+  ]
+}

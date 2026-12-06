@@ -1,0 +1,17 @@
+{
+  "title": "Small pieces",
+  "plot": "In a park by the river, an old man buys a curry every day at noon and leaves half of it. Nao wonders if it's no good. When she asks, he shows her why: the meat is too big for his few teeth. The next day she cuts it small.",
+  "meets": [
+    {"name": "山下さん", "about": "About eighty; eats lunch on the same bench by the river every day", "voice": "man", "pitch": 0.9}
+  ],
+  "paragraphs": [
+    [["次は、川の近くの公園にトラックを止めた。", "Next, Nao parked the truck at a park by the river."], ["公園には木がたくさんあって、静かだ。", "There were lots of trees in the park, and it was quiet."], ["昼は、近くの会社の人や、子供とお母さんが来る。", "At lunch, people from the offices nearby came, and mothers with children."]],
+    [["毎日十二時に来る、おじいさんがいる。", "There was an old man who came every day at twelve."], ["山下さんという人だ。", "His name was Yamashita."], ["山下さん|「カレー、一つ。」", "\"One curry.\""], ["山下さんは、いつも川の前の椅子に座って、ゆっくり食べる。", "He always sat on the bench facing the river and ate slowly."], ["でも、いつも半分残す。", "But he always left half."]],
+    [["「おいしくないのかな。」", "\"Doesn't he like it?\""]],
+    [["次の日、ナオはカレーを少し甘くした。", "The next day, Nao made the curry a little sweeter."], ["でも、山下さんは、また半分残した。", "But Yamashita left half again."], ["その次の日も、同じだった。", "The day after that, the same."]],
+    [["ナオは、山下さんの椅子まで行った。", "Nao went over to his bench."], ["ナオ|「すみません。カレー、おいしくないですか？」", "\"Excuse me. Is the curry no good?\""], ["山下さん|「おいしいよ。とても。」", "\"It's good. Very good.\""], ["山下さん|「でも、肉が大きくて、食べにくいんだ。」", "\"But the meat's big, and it's hard to eat.\""], ["山下さんは笑って、口を開けた。", "He smiled and opened his mouth."], ["歯が、少ない。", "He didn't have many teeth."], ["山下さん|「残して、ごめんね。」", "\"Sorry for leaving it.\""]],
+    [["次の日、ナオは、肉と野菜を小さく切った。", "The next day, Nao cut the meat and vegetables small."], ["山下さんは少し食べて、ナオを見た。", "Yamashita ate a little and looked at Nao."], ["山下さん|「これは、食べやすいね。」", "\"Now this is easy to eat.\""], ["その日、山下さんは全部食べた。", "That day, he ate it all."]],
+    [["山下さん|「昔は、家でよくカレーを食べたよ。」", "\"We used to have curry at home a lot.\""], ["山下さん|「肉の小さい、甘いカレーだった。」", "\"A sweet curry, with small pieces of meat.\""], ["山下さん|「作ってくれた人は、もういないけどね。」", "\"The one who made it isn't here anymore, though.\""], ["ナオは、山下さんの横に座った。", "Nao sat down beside him."], ["二人で、川を見た。", "The two of them looked at the river."]],
+    [["次の日から、山下さんのカレーは、いつも肉が小さい。", "From the next day on, Yamashita's curry always had small pieces of meat."]]
+  ]
+}

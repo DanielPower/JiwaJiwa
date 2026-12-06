@@ -1278,5 +1278,31 @@
       ],
       "Friends often say ～んなら or ～のなら after a verb: 行くんなら, if you're going. It's the same ～なら."
     ]
+  },
+  {
+    "id": "yasui", "title": "～やすい / ～にくい", "title_en": "Easy to, hard to", "forms_en": ["easy to", "hard to"], "points": ["yasui"],
+    "summary": "～やすい after a verb's stem says something is easy to do, and ～にくい says it's hard: 食べやすい, easy to eat; 食べにくい, hard to eat.",
+    "parts": [
+      ["肉が大きくて、食べにくいんだ。", "The meat's big, and it's hard to eat."],
+      "Take the verb as it is before ます and add ～やすい or ～にくい: 食べます, 食べやすい; 読みます, 読みにくい; します, しやすい. The new word changes like an adjective: 食べやすくない, 読みにくかった.",
+      ["この字は、小さくて読みにくい。", "This writing is small and hard to read."],
+      "It says how easy something is to do, not whether you can: 読みにくい writing can be read, with some work. For can't, use 読めない."
+    ],
+    "forms": {
+      "head": ["Verb", "Easy to", "Hard to"],
+      "rows": [
+        ["食べる", "食べやすい", "食べにくい", "eat"],
+        ["読む", "読みやすい", "読みにくい", "read"],
+        ["歩く", "歩きやすい", "歩きにくい", "walk"],
+        ["使う", "使いやすい", "使いにくい", "use"],
+        ["する", "しやすい", "しにくい", "do"],
+        ["来る", "来やすい", "来にくい", "come"]
+      ]
+    },
+    "more": [
+      "The やすい here isn't 安い, cheap, though it sounds the same: 安い is a word of its own, and ～やすい only comes after a verb's stem.",
+      ["この靴は、歩きやすい。", "These shoes are easy to walk in."],
+      "Politely, add です: 食べやすいです. On some verbs, ～やすい means something happens easily: 忘れやすい, easy to forget."
+    ]
   }
 ]

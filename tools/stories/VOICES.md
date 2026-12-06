@@ -86,6 +86,13 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | 岡田さん (Mai's senior, late fifties) | 健太 Kenta | Fish official | `7873f381e4c34277a6d64cf861fe809e` | Fish Official |
 | ユウタ (a station worker, Mai's age) | 颯太 Sota | Fish official | `c496c7d0e93640a59a0befd78b47f39e` | Fish Official |
 | 山口さん (about eighty) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
+| ナオ (The Curry Truck, 31) | 美咲 Misaki | Fish official | `35c8e5ae5239435f8d9c26c86802b86d` | Fish Official |
+| 山下さん (Nao's regular, about eighty) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
+| マナ (Nao's regular, a student of twenty) | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
+| サキ (Nao's regular, a nurse of about forty) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
+| 後藤さん (Nao's regular, a building crew's boss) | じん Jin | Fish official | `d738c70d206149e69f8e3b6fc8af9d96` | Fish Official |
+| 西田さん (Nao's regular, the man in the black suit) | 陽翔 Haruto | Fish official | `8fb06bac5bff4f51936abd2a36df1535` | Fish Official |
+| 竹内さん (Saki's father, a diner cook) | 健太 Kenta | Fish official | `7873f381e4c34277a6d64cf861fe809e` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -229,3 +236,11 @@ station worker, is 颯太 Sota, as ショウ and リク are. 山口さん, about
 share their scenes, and Takuya and Kenta are far enough apart to tell by ear.
 The protagonist is マイ, not メイ as first planned: メイ is already Sora's
 classmate in Sora's First Term, and a name is one person across the stories.
+
+The Curry Truck, from the end of Kenta's Village, has its own cast, all in
+Fish official voices already cast elsewhere, and the usual narrator. ナオ, 31,
+is 美咲 Misaki, as 田中 is: they never share a story. Her regulars are each a
+different age, so they're easy to tell apart: 山下さん, about eighty, is 拓也
+Takuya; マナ, twenty, is 七海 Nanami; サキ, about forty, is 真央 Mao; 後藤さん,
+the loud crew boss, is じん Jin, as 店長 is; 西田さん, a quiet office worker, is
+陽翔 Haruto; and サキ's father 竹内さん is 健太 Kenta.

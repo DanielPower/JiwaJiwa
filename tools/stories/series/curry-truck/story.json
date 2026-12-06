@@ -1,0 +1,18 @@
+{
+  "title": "The Curry Truck",
+  "blurb": "Nao, 31, quits her office job to sell curry from a small old truck. Every spot in Tokyo brings a regular she can't work out, and then, one rainy morning, the truck stops.",
+  "kind": "library",
+  "from": "foundation-end",
+  "genres": ["food"],
+  "level": "N4",
+  "chapters": [
+    "the-last-lunch",
+    "small-pieces",
+    "the-menu",
+    "three-oclock",
+    "too-sweet",
+    "broken-down",
+    "the-diner",
+    "regulars"
+  ]
+}

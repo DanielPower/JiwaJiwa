@@ -1,0 +1,17 @@
+{
+  "title": "Broken down",
+  "plot": "On a rainy morning, on her way back to the office building, the truck makes a strange noise and stops near the station. The garage can't fix it until next week. At lunchtime, the man in the black suit comes running through the rain to find her. His name is Nishida, and he used to fix cars.",
+  "meets": [
+    {"name": "西田さん", "about": "The quiet man in the black suit who eats at the truck every day; used to fix cars", "voice": "man", "pitch": 1.05}
+  ],
+  "paragraphs": [
+    [["雨の朝だった。", "It was a rainy morning."], ["その日は、また大きな会社のビルに行く日だ。", "That day, Nao was going back to the big office building."], ["最初の日に行った、あのビルだ。", "The one from her first day."], ["黒いスーツの男の人が、毎日来る所だ。", "Where the man in the black suit came every day."], ["あの人は、まだ「おいしい」と言わない。", "He still hadn't said it was good."]],
+    [["でも、駅の近くで、トラックから変な音がした。", "But near the station, the truck made a strange noise."], ["そして、止まってしまった。", "And then it stopped."], ["動かない。", "It wouldn't move."], ["「ちょっと、待って…。」", "\"No, wait...\""]],
+    [["ナオは、車の店に電話した。", "Nao called a garage."], ["店の人|「古いトラックですね。今日は、無理です。」", "\"It's an old truck, isn't it? Not today, I'm afraid.\""], ["店の人|「直すのは、来週になりますね。」", "\"It'll be next week before we can fix it.\""]],
+    [["ナオは、雨の中、トラックの横に立っていた。", "Nao stood by the truck in the rain."], ["昼になった。", "Lunchtime came."], ["カレーは、たくさんある。", "She had plenty of curry."], ["でも、売る所がない。", "But nowhere to sell it."]],
+    [["そのとき、男の人が雨の中を走ってきた。", "Just then, a man came running through the rain."], ["黒いスーツの、あの人だ。", "The man in the black suit."], ["西田さん|「…いつもの所に、いなかったから。」", "\"...You weren't in the usual place.\""], ["男の人は、トラックの前を開けて、中を見た。", "He opened the front of the truck and looked inside."], ["西田さん|「これは、壊れていますね。」", "\"This is broken.\""]],
+    [["ナオ|「わかるんですか？」", "\"You can tell?\""], ["西田さん|「西田です。昔、車を直す仕事をしていたんです。」", "\"I'm Nishida. I used to fix cars.\""], ["西田さん|「好きな仕事でした。でも、お金が少なくて、今の会社に入りました。」", "\"I loved that job. But the money was bad, so I joined the company I'm at now.\""], ["西田さん|「今は、毎日、机の前です。」", "\"Now I'm at a desk every day.\""]],
+    [["ナオ|「私も、会社を辞めて、これを始めたんです。」", "\"I quit my office job and started this.\""], ["西田さん|「そうだと思いました。」", "\"I thought so.\""], ["西田さん|「最初の日、コンビニに入っていく人を、ずっと見ていたから。」", "\"On the first day, you kept watching the people going into the konbini.\""]],
+    [["西田さん|「このトラックは、古くて、直しにくいです。でも、直せます。」", "\"This truck's old, and hard to fix. But it can be fixed.\""], ["二人は、トラックの中で、カレーを食べた。", "The two of them ate curry in the truck."], ["西田さん|「来週まで、どこで昼に食べればいいんですか。」", "\"Where am I supposed to eat lunch until next week?\""], ["ナオは、初めて、西田さんの笑った顔を見た。", "For the first time, Nao saw Nishida smile."]]
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "title": "The last lunch",
+  "plot": "Nao eats the same konbini roll at her desk every day and loves nothing more than making curry for her friends. She quits, buys a small old truck and parks it outside a big office building. Only nine people buy her curry. The last of them, a man in a black suit who says nothing, comes back the next day.",
+  "meets": [
+    {"name": "ナオ", "about": "Thirty-one; quits her office job to sell curry from a small truck", "voice": "woman", "pitch": 1.0}
+  ],
+  "paragraphs": [
+    [["月曜日の昼、ナオは会社の机でパンを食べている。", "Monday lunch, and Nao was eating a roll at her desk."], ["コンビニの、いつもの安いパンだ。", "The usual cheap one from the konbini."], ["昨日も、その前の日も、同じパンだった。", "Yesterday, and the day before, it had been the same roll."], ["窓の外は、よく晴れている。", "Outside the window, it was a beautiful day."], ["でも、ナオは午後も、夜まで、この机の前にいる。", "But Nao would be at this desk all afternoon, and into the night."]],
+    [["ナオは、料理をするのが好きだ。", "Nao loved to cook."], ["一番好きな料理は、カレーだ。", "Her favorite thing to make was curry."], ["週末は、いつもカレーを作って、友達に食べてもらう。", "On weekends she always made curry and had her friends over to eat it."], ["肉や野菜を切って、ゆっくり作る。", "She cut the meat and vegetables and made it slowly."], ["友達は、みんな言う。", "Every one of them said the same thing."], ["友達|「おいしい！店、出せばいいのに。」", "\"So good! You should open a shop.\""]],
+    [["その日の午後、ナオは社長の部屋に行った。", "That afternoon, Nao went to the boss's office."], ["ナオ|「すみません。私、会社を辞めます。」", "\"Excuse me. I'm quitting.\""], ["社長は、とても驚いた。", "The boss was very surprised."], ["ナオも、少し驚いた。", "So was Nao, a little."]],
+    [["春、ナオは古いトラックを買った。", "In spring, Nao bought an old truck."], ["小さくて、白いトラックだ。", "A small white one."], ["中で、料理ができる。", "You could cook inside it."], ["ナオは、横に赤い字で「ナオのカレー」と書いた。", "On its side, she wrote \"Nao's Curry\" in red."]],
+    [["最初の日は、大きな会社のビルの前に行った。", "On the first day, she went to the front of a big office building."], ["朝から、カレーをたくさん作った。", "She made lots of curry, starting first thing."], ["昼になると、ビルから人がたくさん出てきた。", "At noon, lots of people came out of the building."], ["でも、みんなトラックを見ないで、コンビニに入っていく。", "But they all went into the konbini without a look at the truck."], ["「前の私と、同じだ。」", "\"That's me, before.\""]],
+    [["最後に、黒いスーツの男の人が来た。", "Last of all, a man in a black suit came."], ["男の人は、カレーを一つ買った。", "He bought one curry."], ["そして、話さないで、トラックの横に立って食べた。", "Then, without a word, he ate it standing beside the truck."], ["すぐに、全部食べた。", "He finished it in no time."], ["でも、「おいしい」とは言わない。", "But he didn't say it was good."], ["そして、ビルに戻っていった。", "Then he went back into the building."]],
+    [["その日、カレーを買った人は、九人だけだった。", "That day, only nine people bought curry."], ["夜、ナオは一人で、カレーを食べた。", "That night, Nao ate curry alone."], ["「おいしいのに。」", "\"And it's good, too.\""]],
+    [["次の日の昼、あの男の人が、また来た。", "At lunch the next day, the same man came again."]]
+  ]
+}
