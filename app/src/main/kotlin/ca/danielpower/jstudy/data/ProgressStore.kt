@@ -748,8 +748,15 @@ class ProgressStore(
 
     // ------------------------------------------------------------ kana
 
-    fun kanaProgress(): Map<String, KanaProgress> =
-        readableDatabase.rawQuery(
+    fun kanaProgress(): Map<String, KanaProgress> {
+        // How long each kana's last answer took, a miss as the slowest: which kana a full day checks first (#842).
+        val last = readableDatabase.rawQuery(
+            "SELECT text, correct, millis FROM kana_log WHERE id IN (SELECT MAX(id) FROM kana_log GROUP BY text)",
+            null,
+        ).use { c ->
+            buildMap { while (c.moveToNext()) put(c.getString(0), if (c.getInt(1) == 0) KanaProgress.MISSED else c.getLong(2)) }
+        }
+        return readableDatabase.rawQuery(
             "SELECT text, stage, introduced_day, pass_days, last_day, late_check_at, check_due, checks, confusions FROM kana",
             null,
         ).use { c ->
@@ -769,11 +776,13 @@ class ProgressStore(
                             checkDue = long(6),
                             checks = c.getInt(7),
                             confusions = c.getString(8).split(' ').filter { it.isNotEmpty() },
+                            lastMillis = last[text],
                         ),
                     )
                 }
             }
         }
+    }
 
     /** Save [progress] and log the answer that led to it. */
     fun saveKana(progress: KanaProgress, answeredAt: Long, day: Long, correct: Boolean, millis: Long) = transaction { db ->

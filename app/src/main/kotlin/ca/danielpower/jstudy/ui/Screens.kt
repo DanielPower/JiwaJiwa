@@ -364,6 +364,15 @@ internal fun beforeFirstLine(unfinished: String?, kanaWaiting: Boolean): String 
     else -> "Reviews start after your first story"
 }
 
+/**
+ * The Kana section's line on the Review tab: today's counts, in the order a sitting asks them ("24 to
+ * check, 5 new"). Home's card gives only the sitting's time, so the counts are here (#842).
+ */
+internal fun kanaTodayLine(kana: KanaCounts): String = listOfNotNull(
+    kana.check.takeIf { it > 0 }?.let { "$it to check" },
+    kana.new.takeIf { it > 0 }?.let { "$it new" },
+).joinToString(", ").ifEmpty { if (kana.later > 0) "A quick check later today" else "Nothing to practice today" }
+
 /** The button that runs the waiting kana, and any cards after them. */
 internal fun kanaButton(kanaBeforeWords: Boolean): String = if (kanaBeforeWords) "Practice kana" else "Start studying"
 
@@ -395,10 +404,7 @@ private fun KanaSection(summary: Summary, vm: AppViewModel) {
         }
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
-                listOfNotNull(
-                    kana.check.takeIf { it > 0 }?.let { "$it to check" },
-                    kana.new.takeIf { it > 0 }?.let { "$it new" },
-                ).joinToString(", ").ifEmpty { if (kana.later > 0) "A quick check later today" else "Nothing to practice today" },
+                kanaTodayLine(kana),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),

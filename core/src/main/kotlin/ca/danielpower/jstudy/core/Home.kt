@@ -77,7 +77,7 @@ sealed interface NextUp<out T> {
 
 /**
  * Kana practice leading Home's card: [welcomeBack] after a break, and [then] the reviews or chapter to offer
- * after it, if any. With a chapter offered, [reviews] are the cards due, which the kana go on to (#297).
+ * after it, if any. [reviews] are the cards due, which the kana go on to in the same sitting (#297, #842).
  */
 data class KanaFirst<out T>(val welcomeBack: Boolean, val then: NextUp<T>?, val reviews: Int = 0)
 
@@ -124,8 +124,23 @@ object Suggest {
         KanaFirst(
             welcomeBack = daysAway >= AWAY_DAYS,
             then = next.takeIf { it is NextUp.Review || it is NextUp.Read },
-            reviews = (next as? NextUp.Read)?.orReview ?: 0,
+            reviews = when (next) {
+                is NextUp.Read -> next.orReview
+                // Reviews leading go on after the kana in the same sitting (#842).
+                is NextUp.Review -> next.due
+                else -> 0
+            },
         )
+
+    /** About how long a card takes to answer, for a sitting's time. */
+    const val CARD_SECONDS = 6
+
+    /**
+     * About how long a sitting of [kana] and then [cards] review cards takes, in whole minutes: the time
+     * Home's card gives for the one tap that runs both (#842).
+     */
+    fun sittingMinutes(kana: KanaCounts, cards: Int): Int =
+        maxOf(1, (kana.seconds + cards * CARD_SECONDS + 59) / 60)
 
     /**
      * The chapter you're on: the one you left part way ([resumed]), else the

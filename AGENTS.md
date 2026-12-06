@@ -177,7 +177,16 @@ version 9 deleted the old kana cards):
   on), then once a day until quick (under 3 s) and right on 3 days. Then Clear, with a weekly check
   for a month; a missed check costs one day (draft, 2026-10-20): back to
   Learning, one quick day from Clear again, and the checks it passed still
-  count.
+  count. A day checks at most 40 kana last answered slowly or missed
+  (`KanaRules.DAILY_CHECKS`, #842), counting every check done or due that
+  day: the longest waiting first, then the slowest, and the rest wait for a
+  later day, so a slow reader's count can't grow without end. Kana last
+  answered quickly aren't held back (a quick reader's schedule is as
+  before), and the 3 s rule stays. While more than 10 are slow
+  (`KanaRules.SLOW_POOL`), practice's new set waits until the day's checks
+  are done (`KanaState.setOpens`); chapter previews still bring in what
+  they need, so reading never waits (Lesson Planner, #842: 40 is the lowest cap at which a reader answering
+  half quickly clears about as many kana by day 21 as with no cap, 95).
 - Multiple choice, four answers, mostly kana → sound, one in four sound →
   kana. Wrong answers come from past mix-ups, lookalikes (`KanaLooks`),
   voicing pairs and similar sounds, never one that sounds the same.
@@ -244,7 +253,13 @@ version 9 deleted the old kana cards):
   them (the solver runs without them).
 - Kana practice lives on the Review tab: a Kana section above Today, and
   Start studying runs due kana first, then the cards. Home's Next card
-  offers it first while kana are due. Within a sitting, kana due for a check
+  offers it first while kana are due, as one sitting with one time and no
+  counts (#842): "Today's practice · Kana, then 34 words · About 5 minutes",
+  the time counting the cards the tap goes on to (core
+  `Suggest.sittingMinutes`), or just "Kana" under "Kana practice" with no
+  cards; its "or" line names the chapter to read instead with its story
+  ("or read Arrival 9 first"). The counts are the Review tab's Kana
+  section and Today. Within a sitting, kana due for a check
   always come before a new set and its lesson (2026-12-03, #92: a comeback
   after days off warms up on what's slipping first). The Dictionary has a Kana chart tab.
 - Each kana has a Fish clip, recorded once in the narrator's voice and

@@ -78,6 +78,7 @@ import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.lessonsThen
 import ca.danielpower.jstudy.core.lockReason
+import ca.danielpower.jstudy.core.KanaFirst
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.Recent
@@ -207,8 +208,6 @@ internal class NextContent(
     val onClick: (() -> Unit)?,
     val alt: String? = null,
     val onAlt: () -> Unit = {},
-    /** What comes first, before the "or" line's alternative: "then 6 reviews". */
-    val then: String? = null,
     /** How far through a chapter you left part way, from 0 to 1, shown as a bar along the card's foot. */
     val progress: Float? = null,
     /** What TalkBack says tapping the card does, when "Double tap to activate" wouldn't say enough. */
@@ -223,6 +222,44 @@ internal class NextContent(
 private fun kanaLeading(d: Dashboard): KanaCounts? {
     val warmUp = (d.next as? NextUp.Read)?.chapter?.item?.warmUp == true
     return d.kana?.takeIf { it.due > 0 && !warmUp }
+}
+
+/** Home's card while kana lead (#842): one sitting, the kana then [cards] review cards, and a chapter to [read] instead. */
+internal class KanaCard(val tag: String, val title: String, val sub: String, val cards: Int, val read: ChapterEntry?, val alt: String?)
+
+/**
+ * Home's card while [kana] lead (#842): one sitting with one time, the kana and then the reviews the tap
+ * runs ("Kana, then 34 words · About 11 minutes"), with no counts to read; they're on the Review tab. The
+ * "or" line names the chapter to read first instead, with its story ("or read Arrival 9 first").
+ */
+internal fun kanaCard(kana: KanaCounts, first: KanaFirst<ChapterEntry>): KanaCard {
+    val cards = first.reviews
+    val minutes = Suggest.sittingMinutes(kana, cards)
+    val read = when (val then = first.then) {
+        is NextUp.Read -> then.chapter
+        is NextUp.Review -> then.orRead
+        else -> null
+    }
+    val verb = if ((first.then as? NextUp.Read)?.kind == ReadKind.CONTINUE) "finish" else "read"
+    return KanaCard(
+        when {
+            first.welcomeBack -> "Welcome back"
+            cards > 0 -> "Today's practice"
+            else -> "Kana practice"
+        },
+        if (cards > 0) "Kana, then $cards " + (if (cards == 1) "word" else "words") else "Kana",
+        "About $minutes minute" + if (minutes == 1) "" else "s",
+        cards,
+        read?.item,
+        read?.item?.let { "$verb ${storyChapter(it)} first" },
+    )
+}
+
+/** A chapter with its story, for a line that names it out of context: "Arrival 9", or a one-chapter story's title. */
+internal fun storyChapter(e: ChapterEntry) = when {
+    e.warmUp -> "Warm-up ${e.chapter.number}"
+    e.series.single -> e.series.title
+    else -> "${e.series.title} ${e.chapter.number}"
 }
 
 /** The chapter [d]'s card suggests, when its "or" line can name a new library story ([BranchMention.fits]). */
@@ -244,36 +281,17 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
     val story = nextContent(d.next, d, vm).naming(d.branch, d.branchGenre) { vm.openStory(it) }
     val kana = kanaLeading(d)
     val c = if (kana == null) story else {
-        val first = Suggest.kanaFirst(d.next, d.daysAway)
-        val counts = listOfNotNull(
-            // In the order the sitting asks them.
-            kana.check.takeIf { it > 0 }?.let { "$it to check" },
-            kana.new.takeIf { it > 0 }?.let { "$it new kana" },
-        ).joinToString(", ")
-        val minutes = "About ${kana.minutes} minute" + if (kana.minutes == 1) "" else "s"
-        val then = first.then
+        val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway))
         NextContent(
-            if (first.welcomeBack) "Welcome back" else "Kana practice",
+            card.tag,
             // Ochre, the colour of what you're still learning, like the learning count.
             MaterialTheme.colorScheme.tertiary,
-            if (first.welcomeBack) "Start with kana practice" else counts,
-            if (first.welcomeBack) "$counts · ${minutes.lowercase()}" else minutes,
-            // On to the cards after the kana when the "or" line says so, as Start studying does.
-            { vm.startKana(thenCards = first.reviews > 0) },
-            when (then) {
-                // "words", since the Review badge counts these and the kana together.
-                is NextUp.Review -> "review ${then.due} " + if (then.due == 1) "word" else "words"
-                is NextUp.Read -> (if (then.kind == ReadKind.CONTINUE) "finish " else "read ") + shortName(then.chapter.item)
-                else -> null
-            },
-            {
-                when (then) {
-                    is NextUp.Review -> vm.startReview()
-                    is NextUp.Read -> vm.openStory(then.chapter.item.story.id)
-                    else -> {}
-                }
-            },
-            then = first.reviews.takeIf { it > 0 }?.let { "then $it " + if (it == 1) "review" else "reviews" },
+            card.title,
+            card.sub,
+            // One sitting: the kana, then the cards the title names (#842).
+            { vm.startKana(thenCards = card.cards > 0) },
+            card.alt,
+            { card.read?.let { vm.openStory(it.story.id) } },
         )
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -323,7 +341,6 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
         if (c.alt != null) {
             Text(
                 buildAnnotatedString {
-                    c.then?.let { append("$it · ") }
                     append("or ")
                     withStyle(SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)) { append(c.alt) }
                 },

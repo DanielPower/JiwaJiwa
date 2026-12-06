@@ -2094,14 +2094,14 @@ class Repository internal constructor(
 
     /**
      * A sitting of kana practice: today's checks, and today's new set if none
-     * has been started on yet today ([kanaSetStarted]). With [more], the next set whatever the day;
+     * has been started on yet today ([kanaSetStarted]) and it isn't waiting on the checks ([KanaState.setOpens]). With [more], the next set whatever the day;
      * without [withSet], only the checks.
      */
     fun kanaSession(now: Long, more: Boolean = false, withSet: Boolean = true, set: List<String>? = null): KanaSession {
         val state = kanaState()
         val clock = clock()
         val today = clock.dayOf(now)
-        val set = set ?: if (more || (withSet && state.lastSetDay != today)) state.nextSet().orEmpty() else emptyList()
+        val set = set ?: if (more || (withSet && state.setOpens(today, now))) state.nextSet().orEmpty() else emptyList()
         return KanaSession(
             state,
             today,

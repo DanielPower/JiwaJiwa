@@ -492,16 +492,26 @@ class HomeTest {
     }
 
     @Test
-    fun `with kana due after a break, kana lead with a welcome back and the reviews are offered after them`() {
+    fun `with kana due after a break, kana lead with a welcome back and the reviews follow in the same sitting`() {
         val next = Suggest.next(pace(reviewsDue = 73), 73, ch5, easy, anyRead = true, daysAway = 4)
-        assertEquals(KanaFirst(welcomeBack = true, then = next), Suggest.kanaFirst(next, daysAway = 4))
+        assertEquals(KanaFirst(welcomeBack = true, then = next, reviews = 73), Suggest.kanaFirst(next, daysAway = 4))
         assertEquals(NextUp.Review(73, backlog = true, orRead = ch5, welcomeBack = true), next)
     }
 
     @Test
     fun `with kana due and reviews piled up but no break, kana lead without a welcome and the reviews come after`() {
         val next = Suggest.next(pace(reviewsDue = 73), 73, ch5, easy, anyRead = true, daysAway = 1)
-        assertEquals(KanaFirst(welcomeBack = false, then = NextUp.Review(73, backlog = true, orRead = ch5)), Suggest.kanaFirst(next, daysAway = 1))
+        assertEquals(KanaFirst(welcomeBack = false, then = NextUp.Review(73, backlog = true, orRead = ch5), reviews = 73), Suggest.kanaFirst(next, daysAway = 1))
+    }
+
+    @Test
+    fun `a sitting's time counts the reviews the kana go on to, not just the kana (#842)`() {
+        val kana = KanaCounts(new = 0, check = 20, clear = 0, total = 105)
+        assertEquals(2, kana.minutes)
+        // 20 checks at 4 s, then 34 cards at 6 s: 284 s.
+        assertEquals(5, Suggest.sittingMinutes(kana, 34))
+        assertEquals(kana.minutes, Suggest.sittingMinutes(kana, 0))
+        assertEquals(1, Suggest.sittingMinutes(KanaCounts(new = 0, check = 1, clear = 0, total = 105), 0))
     }
 
     @Test
