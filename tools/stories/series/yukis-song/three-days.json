@@ -42,7 +42,7 @@
     [["ノートを持った。", "I picked up my notebook."]],
     [["声は、まだ出さない。", "I'm not using my voice yet."], ["でも、言葉が来た。", "But the words came."]],
     [["歌えないのに、言葉が来た。", "I can't sing, and the words came."], ["なぜだろう。", "I wonder why."]],
-    {"note": "だろう after a question word wonders: なぜだろう, I wonder why."},
+    {"note": "With a question word, だろう wonders: なぜだろう, I wonder why."},
     [["『また、来年』", "'Again, next year.'"]],
     [["『ここで、待ってる』", "'I'll be waiting here.'"]],
     [["最後の言葉。", "The last words."], ["やっと、できた。", "Finally, done."]],
