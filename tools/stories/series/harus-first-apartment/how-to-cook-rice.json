@@ -40,7 +40,7 @@
     [["ソウタも、知っている。", "Even Sota knows how."], ["私だけ、知らなかった。", "I was the only one who didn't."]],
     [["その時、炊飯器が、歌った。", "Just then, the rice cooker sang."]],
     {"note": "Many Japanese rice cookers play a little tune when the rice is done."},
-    [["ソウタ|「できた！」", "\"It's done!\""], ["ソウタ|「僕の家の炊飯器も、歌うよ。」", "\"Our rice cooker sings too.\""]],
+    [["ソウタ|「できた！」", "\"It's done!\"", {"senses": {"できる": "to be ready"}}], ["ソウタ|「僕の家の炊飯器も、歌うよ。」", "\"Our rice cooker sings too.\""]],
     [["炊飯器の中を見た。", "I looked inside the rice cooker."]],
     [["白いご飯。", "White rice."], ["熱い。", "Hot."], ["本当に、私のご飯ができた。", "I really did make my own rice."]],
     [["ご飯に、卵と、塩。", "Rice, with an egg and some salt."], ["一人で、食べた。", "I ate it on my own."]],

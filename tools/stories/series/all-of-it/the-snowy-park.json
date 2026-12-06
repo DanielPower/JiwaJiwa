@@ -24,7 +24,7 @@
     [["アレックス|「カナダのほうが、多い！」", "\"Canada gets more!\""], ["ソラ|「北海道！」", "\"Hokkaido!\""], ["アレックス|「カナダ！」", "\"Canada!\""]],
     [["ケンタ|「…どっちも、寒い。」", "\"…They're both cold.\""]],
     [["ソラが、雪で、何か作っている。", "Sora was making something out of snow."]],
-    [["ソラ|「できた！ユキさん！」", "\"Done! It's Yuki!\""]],
+    [["ソラ|「できた！ユキさん！」", "\"Done! It's Yuki!\"", {"senses": {"できる": "to be finished"}}]],
     [["小さい雪の顔。", "A little face made of snow."], ["ちょっと、怒っている顔だ。", "A slightly angry face."]],
     [["ユキ|「…私の顔、違う。」", "\"…That's not my face.\""]],
     [["ケンタ|「同じだよ。」", "\"It's the same.\""], ["アレックス|「同じ。」", "\"The same.\""]],

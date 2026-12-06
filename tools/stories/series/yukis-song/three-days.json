@@ -45,7 +45,7 @@
     {"note": "With a question word, だろう wonders: なぜだろう, I wonder why."},
     [["『また、来年』", "'Again, next year.'"]],
     [["『ここで、待ってる』", "'I'll be waiting here.'"]],
-    [["最後の言葉。", "The last words."], ["やっと、できた。", "Finally, done."]],
+    [["最後の言葉。", "The last words."], ["やっと、できた。", "Finally, done.", {"senses": {"できる": "to be finished"}}]],
     [["曲の名前も、決まった。", "The song's name was decided too."], ["『来年』。", "'Next Year'."]],
     [["ソラ|「ユキさん、何？うれしそう。」", "\"Yuki, what is it? You look happy.\""]],
     [["ユキ|「…秘密。」", "\"…It's a secret.\""], ["ソラ|「…この家は、秘密が多いね。」", "\"…This house has a lot of secrets.\""]]
