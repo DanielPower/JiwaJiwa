@@ -442,7 +442,7 @@ class ScreenSemanticsTest {
         vm.openSettings()
         await<Screen.Settings>()
         assertTrue("a message before any backup", nodes().none { it.said().contains("backup", true) && SemanticsProperties.LiveRegion in it.config })
-        vm.exportBackup(android.net.Uri.parse("file:///tmp/jwj-790-backup.jstudy"))
+        vm.exportBackup(android.net.Uri.fromFile(java.io.File.createTempFile("backup", ".jstudy").apply { deleteOnExit() }))
         await<Screen.Settings> { it.backupMessage != null }
         compose.waitForIdle()
         val message = nodes().first { it.said() == "Backup saved." }
