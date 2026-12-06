@@ -107,7 +107,7 @@ Alex stays two more weeks after the show, until the first Monday of the new year
 
 ### Spring Next Door (late winter into spring, #553)
 
-A few weeks after Alex flies home, 木村さん slips on the snowy steps of his house next door and hurts his foot; the doctor says he's to stay home until spring. The share house takes turns walking his late wife's dog マル, doing his shopping and keeping him company. His old photos show his thirty years as a high school teacher, and one of his students, 石井さん (now a company president; voiced by 拓也 Takuya), comes to visit. By spring the tree in his garden is in flower, he's walking again, and they have tea in his garden. It takes the main walk past 400 of the 522 common N5 words, with no new grammar topic: it reuses what the walk has taught. Told in the third person by the usual narrator.
+A few weeks after Alex flies home, 木村さん slips on the snowy steps of his house next door and hurts his foot; the doctor says he's to stay home until spring. The share house takes turns walking his late wife's dog マル, doing his shopping and keeping him company. His old photos show his forty years as a high school teacher, and one of his students, 石井さん (now a company president; voiced by 拓也 Takuya), comes to visit. By spring the tree in his garden is in flower, he's walking again, and they have tea in his garden. It takes the main walk past 400 of the 522 common N5 words, with no new grammar topic: it reuses what the walk has taught. Told in the third person by the usual narrator.
 
 ## Core series: One More Year
 
