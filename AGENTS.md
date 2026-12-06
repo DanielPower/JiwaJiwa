@@ -614,7 +614,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   are `genres.json`'s labels. The library's door asks "What do you like
   to read?" once a story written for it opens (`genres_liked`; "Anything
   is fine" skips, and "Pick what you like" under the label asks again);
-  liking only ranks, nothing is hidden. Learners from before it see a
+  liking only ranks, nothing is hidden. Setup asks it too, after Reading
+  direction, when the picked level already opens such a story (today N4
+  and up; `Repository.libraryLevels`), with nothing ticked and Next saying
+  Skip; skipped there counts as asked (#776). Learners from before it see a
   one-time note in its place (`library_note`). The path bar counts no
   library story. A chapter's end page lists in "You met" only people new
   to you, not ones met in another chapter you've read.

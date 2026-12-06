@@ -49,7 +49,7 @@ import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.ReadLevel
 
-/** First run, a page at a time: welcome, kana, your level, reading direction, reminder. */
+/** First run, a page at a time: welcome, kana, your level, reading direction, what you like to read, reminder. */
 @Composable
 fun SetupScreen(state: Screen.Setup, vm: AppViewModel) {
     val pages = state.pages
@@ -72,6 +72,7 @@ fun SetupScreen(state: Screen.Setup, vm: AppViewModel) {
                 SetupPage.KANA -> KanaPage(state, vm)
                 SetupPage.LEVEL -> LevelPage(state, vm)
                 SetupPage.DIRECTION -> DirectionPage(state, vm)
+                SetupPage.GENRES -> GenresPage(state, vm)
                 SetupPage.REMINDER -> ReminderPage(state, vm)
             }
         }
@@ -89,7 +90,9 @@ fun SetupScreen(state: Screen.Setup, vm: AppViewModel) {
                 enabled = state.canGoOn,
                 modifier = Modifier.weight(1f).heightIn(min = 58.dp),
             ) {
-                Text(if (last) "Start" else "Next", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                // Nothing ticked on the optional page says so on the button: it never waits for a pick.
+                val skips = state.page == SetupPage.GENRES && state.liked.isEmpty()
+                Text(if (last) "Start" else if (skips) "Skip" else "Next", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -443,6 +446,15 @@ private fun SampleGlyph(text: String, size: TextUnit, modifier: Modifier, ruby: 
             overflow = TextOverflow.Visible,
         )
     }
+}
+
+/** The library door's question, asked here when your level opens the library already (#684). Optional: nothing is ticked to begin with. */
+@Composable
+private fun ColumnScope.GenresPage(state: Screen.Setup, vm: AppViewModel) {
+    Title(GENRES_QUESTION)
+    Help(GENRES_HELP)
+    GenreChecklist(state.genres, state.liked) { liked -> vm.editSetup { it.copy(liked = liked) } }
+    Help("Your level opens some of them already. This is optional: skip it and no kind comes first. You can change it any time on the Read tab, under Library.")
 }
 
 @Composable
