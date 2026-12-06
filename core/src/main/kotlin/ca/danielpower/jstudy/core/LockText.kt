@@ -61,12 +61,14 @@ fun newLabel(entry: ChapterEntry): String {
 
 /**
  * Which of [PathProgress]'s [stories] you're in: the one Home suggests ([next], by id), branch or not,
- * while it's counted and unfinished; else the first unfinished one, main line before [offMain] (#516);
- * or -1 once all are read.
+ * while it's counted and unfinished; else the one you're [reading] (left part way, else read last), so
+ * Home offering a library chapter or reviews doesn't move you to another path story (#875); else the
+ * first unfinished one, main line before [offMain] (#516); or -1 once all are read.
  */
-fun nowIn(stories: List<SeriesEntry>, next: String?, offMain: Set<String>): Int {
+fun nowIn(stories: List<SeriesEntry>, next: String?, offMain: Set<String>, reading: String? = null): Int {
     val unfinished = stories.indices.filter { stories[it].readCount < stories[it].chapters.size }
     return unfinished.firstOrNull { stories[it].series.id == next }
+        ?: unfinished.firstOrNull { stories[it].series.id == reading }
         ?: Suggest.mainLineFirst(unfinished) { stories[it].series.id in offMain }.firstOrNull()
         ?: -1
 }

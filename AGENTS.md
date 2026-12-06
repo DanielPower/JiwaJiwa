@@ -400,7 +400,10 @@ Other features (all shipped):
   tab, until it's read. While it's all that's unread in its story, the line
   under the Read tab's path bar says "A chapter was added to Arrival", not
   "Now in Arrival · story 2 of 10" (#581). It changes nothing about what's
-  offered, and the end page's Next keeps its label.
+  offered, and the end page's Next keeps its label. That line names the
+  story Home's card is on, else the one you're reading (left part way,
+  else read last), so a "Nothing new" library chapter or reviews on Home
+  don't move it to the first unfinished story on the path (#875).
   Past today's
   new-word limit, an open chapter with nothing new; then reviews alone;
   then "Done for today" with a grained 済 stamp and no button ("Done for

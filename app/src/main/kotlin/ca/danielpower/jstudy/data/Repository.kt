@@ -2706,10 +2706,14 @@ class Repository internal constructor(
      * reading (the one you left part way, else read last), then others started, then genres you like, then the shortest.
      */
     fun nothingNew(path: List<SeriesEntry>, liked: Set<String> = likedGenres(), place: ReaderPlace? = readerPlace()): List<ChapterEntry> {
+        return rankNothingNew(path, liked, reading(path, place)) { needs.getValue(it.chapter.story.id).running }
+    }
+
+    /** The story you're reading, by id: the one you left part way, else the one you read last. */
+    fun reading(path: List<SeriesEntry>, place: ReaderPlace? = readerPlace()): String? {
         val chapters = path.flatMap { it.chapters }
-        val reading = chapters.firstOrNull { it.story.id == place?.storyId && !it.read }?.series?.id
+        return chapters.firstOrNull { it.story.id == place?.storyId && !it.read }?.series?.id
             ?: chapters.filter { it.read }.maxByOrNull { it.story.readAt ?: 0 }?.series?.id
-        return rankNothingNew(path, liked, reading) { needs.getValue(it.chapter.story.id).running }
     }
 
     /** [path]'s stories in the order Home tries them ([suggestOrder]): a chapter's end page goes on to the first open one. */
