@@ -116,7 +116,6 @@ The grammar points the reader knows that the stories don't use yet, by JLPT leve
 
 ### N4
 
-- `to-if` ～と: when, whenever, if
 - `madeni` ～までに: by (a deadline)
 - `demo` ～でも: or something; even
 - `hodo` ほど: about; (not) as … as

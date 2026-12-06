@@ -150,6 +150,17 @@ class GrammarTest {
     }
 
     @Test
+    fun `と after a plain verb is when or if, after a noun or a quote it isn't`() {
+        for (text in listOf("この橋を渡ると、村です。", "山に登ると、村が見える。", "夏になると、川で泳いだ。", "ボタンを押すと、ベッドが動く。", "暗くなると、危ない。")) {
+            assertTrue("to-if" in points(text), "$text: ${points(text)}")
+        }
+        assertTrue("to-if" !in points("友だちと話した。"))
+        assertTrue("to" in points("友だちと話した。"))
+        assertTrue("to-if" !in points("「行く」と思う。"))
+        assertTrue("to-omou" in points("「行く」と思う。"))
+    }
+
+    @Test
     fun `a conditional after another point keeps its own point`() {
         assertEquals(listOf("potential", "tara"), points("出られたら、うれしい。"))
         assertEquals(listOf("potential", "nakereba"), points("出られなきゃ。"))

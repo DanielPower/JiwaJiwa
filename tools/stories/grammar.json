@@ -1062,5 +1062,31 @@
       "After a て form, くる and いく are usually written in kana, as here.",
       "Politely, they're 帰ってきます and 持っていきます. In a request: 持っていってください, please take it."
     ]
+  },
+  {
+    "id": "to-if", "title": "～と", "title_en": "When, whenever", "points": ["to-if"],
+    "summary": "と after a verb says what always or naturally follows: 登ると、見える, climb up and you can see it. In the past, it's what happened each time, or what you found: 着くと、見えた.",
+    "parts": [
+      ["家の後ろの山に登ると、村が全部見えるんだ。", "If you climb the hill behind the house, you can see the whole village."],
+      "と goes after a verb's plain form, the one ending in う, or after ない: 登ると, 暗くなると, 来ないと. What comes after it always follows, so it's never a request or a plan. For those, use ～たら.",
+      ["子供の頃、夏になると、兄弟で毎日、あの川で泳いだんだ。", "When we were kids, every summer the two of us swam in that river every day."]
+    ],
+    "forms": {
+      "head": ["Verb", "When, whenever"],
+      "rows": [
+        ["行く", "行くと", "go"],
+        ["登る", "登ると", "climb"],
+        ["なる", "なると", "become"],
+        ["来る", "来ると", "come"],
+        ["ない", "ないと", "not"]
+      ]
+    },
+    "more": [
+      "～と, ～ば and ～たら can all say \"if\" or \"when\". ～と is for what always follows, ～ば for what something leads to, often as advice, and ～たら for one time in particular, and for requests and plans:",
+      ["春になると、暖かくなる。", "When spring comes, it gets warm."],
+      ["安ければ、買う。", "If it's cheap, I'll buy it."],
+      ["家に着いたら、電話してね。", "Call me when you get home."],
+      "The と between two nouns (ユキとソラ) and after a quote (と思う) is another と, the one you know."
+    ]
   }
 ]
