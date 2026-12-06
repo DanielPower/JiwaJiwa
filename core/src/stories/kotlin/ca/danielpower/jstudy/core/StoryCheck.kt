@@ -198,18 +198,32 @@ class StoryCheck(private val tools: StoryTools) {
                 problem(null, "entries: $text is pinned to different entries: " + pins.joinToString { "${it.id} in ${it.page}" })
         }
         // A sense pin names one word in its chapter and a sense it has, and each word is pinned one way.
+        // A gloss pin names one of a sense's glosses, as the dictionary writes it or without its notes,
+        // so a card never says what the dictionary doesn't; a warm-up pins its senses by number.
+        val warmUps = tools.sensePins.toSet() - tools.storyPins.toSet()
         for (pin in tools.sensePins) {
             val id = pin.words.singleOrNull()
+            val number = pin.number
             when {
                 pin.words.isEmpty() -> problem(pin.page, "senses: no word written ${pin.text}")
                 id == null -> problem(pin.page, "senses: ${pin.text} is more than one word here: ${pin.words.joinToString { lexicon.describe(it) }}")
-                pin.number !in 1..lexicon.senseCount(id) ->
-                    problem(pin.page, "senses: ${lexicon.describe(id)} has no sense ${pin.number} (it has ${lexicon.senseCount(id)}, counting from 1)")
+                pin.gloss != null && pin in warmUps -> problem(pin.page, "senses: a warm-up pins ${pin.text}'s sense by its number, not a gloss")
+                pin.gloss != null -> {
+                    val found = tools.pinnedSenses(pin)
+                    if (found.isEmpty()) {
+                        val senses = lexicon.senseGlosses(id).withIndex().joinToString(" ") { (i, g) -> "${i + 1}. ${g.joinToString("; ")}" }
+                        problem(pin.page, "senses: ${lexicon.describe(id)} has no gloss ${pin.label}; pin one of a sense's glosses, with its notes or without them: $senses")
+                    } else if (found.size > 1) {
+                        problem(pin.page, "senses: ${lexicon.describe(id)} has the gloss ${pin.label} in senses ${found.joinToString(" and ")}; pin the sense's number")
+                    }
+                }
+                number == null || number !in 1..lexicon.senseCount(id) ->
+                    problem(pin.page, "senses: ${lexicon.describe(id)} has no sense $number (it has ${lexicon.senseCount(id)}, counting from 1)")
             }
         }
-        for ((id, pins) in tools.storyPins.filter { it.words.size == 1 && it.number in 1..lexicon.senseCount(it.words.single()) }.groupBy { it.words.single() }) {
-            if (pins.map { it.number }.distinct().size > 1)
-                problem(null, "senses: ${lexicon.describe(id)} is pinned to different senses: " + pins.joinToString { "${it.number} in ${it.page}" })
+        for ((id, pins) in tools.storyPins.filter { tools.pinnedSenses(it).size == 1 }.groupBy { it.words.single() }) {
+            if (pins.map { it.label }.distinct().size > 1)
+                problem(null, "senses: ${lexicon.describe(id)} is pinned to different senses: " + pins.joinToString { "${it.label} in ${it.page}" })
         }
     }
 

@@ -3,6 +3,7 @@ package ca.danielpower.jstudy.data
 import android.content.Context
 import android.content.res.AssetManager
 import android.database.sqlite.SQLiteDatabase
+import ca.danielpower.jstudy.core.Gloss
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.Kanji
 import ca.danielpower.jstudy.core.StoryReadings
@@ -38,6 +39,12 @@ data class Word(
     val senses: List<Sense>,
     /** Which of [senses] the stories teach, when they pin one (stories/senses.json); null for the first. */
     val storySenseIndex: Int? = null,
+    /**
+     * The one gloss of [storySense] a chapter pins, where the sense's brief would mislead
+     * (stories/glosses.json, #768): 浴びる is "to dash over oneself (e.g. water)", not
+     * "to dash over oneself; to take; to bask in". Cards and the end page show it as pinned.
+     */
+    val storyGloss: String? = null,
 ) {
     /**
      * The sense the stories teach: the one a chapter pins (うまい, delicious,
@@ -67,6 +74,23 @@ data class Word(
         return sensesStoryFirst.take(limit).map { (i, sense) ->
             (if (senses.size < 2 || i == lead) null else i) to sense
         }
+    }
+
+    /**
+     * The meaning a card or a chapter's end page shows: the pinned [storyGloss], else
+     * [storySense]'s brief ([Gloss.brief]), with its notes as an English → Japanese card's question.
+     */
+    fun briefGloss(keepNotes: Boolean = false): String =
+        storyGloss ?: storySense?.glosses?.let { Gloss.brief(it, keepNotes) }.orEmpty()
+
+    /**
+     * [sense]'s glosses as the word's page lists them: the pinned [storyGloss] first in
+     * its own sense, written as the dictionary writes it, so the page leads where the card does.
+     */
+    fun pageGlosses(index: Int, sense: Sense): List<String> {
+        val pin = storyGloss?.takeIf { index == (storySenseIndex ?: 0) } ?: return sense.glosses
+        val at = Gloss.pinned(sense.glosses, pin) ?: return sense.glosses
+        return listOf(sense.glosses[at]) + sense.glosses.filterIndexed { i, _ -> i != at }
     }
 
     /** Shown in kanji, with furigana available. */
@@ -109,6 +133,8 @@ class Dictionary internal constructor(
     private val assets: AssetManager,
     /** The stories' sense pins, for tests; null reads them from the assets. */
     private val pinnedSenses: Map<Long, Int>? = null,
+    /** The stories' gloss pins, for tests; null reads them from the assets. */
+    private val pinnedGlosses: Map<Long, String>? = null,
     /** The stories' readings, for tests; null reads them from the assets. */
     private val pinnedReadings: Map<Long, StoryReadings.Reading>? = null,
 ) {
@@ -120,6 +146,11 @@ class Dictionary internal constructor(
     /** The sense the stories teach for words whose first sense isn't it, by word id; empty if the build has none. */
     private val storySenses: Map<Long, Int> by lazy {
         pinnedSenses ?: runCatching { StorySenses.parse(assets.open("stories/senses.json").bufferedReader().use { it.readText() }) }.getOrDefault(emptyMap())
+    }
+
+    /** The gloss the stories pin for a few words (#768), by word id; empty if the build has none. */
+    private val storyGlosses: Map<Long, String> by lazy {
+        pinnedGlosses ?: runCatching { StorySenses.parseGlosses(assets.open("stories/glosses.json").bufferedReader().use { it.readText() }) }.getOrDefault(emptyMap())
     }
 
     /**
@@ -161,6 +192,7 @@ class Dictionary internal constructor(
                         jlpt = c.getInt(5),
                         senses = senses[id].orEmpty(),
                         storySenseIndex = storySenses[id],
+                        storyGloss = storyGlosses[id],
                     )
                 }
             }

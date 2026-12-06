@@ -7,8 +7,8 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class CardGlossTest {
-    private fun word(vararg senses: List<String>, pinned: Int? = null) =
-        Word(1, "来る", "くる", false, null, 5, senses.map { Sense(emptyList(), it, null) }, storySenseIndex = pinned)
+    private fun word(vararg senses: List<String>, pinned: Int? = null, gloss: String? = null) =
+        Word(1, "来る", "くる", false, null, 5, senses.map { Sense(emptyList(), it, null) }, storySenseIndex = pinned, storyGloss = gloss)
 
     @Test
     fun `a card shows the sense a story pins, not the first`() {
@@ -35,6 +35,13 @@ class CardGlossTest {
         val iru = word(listOf("to be (of animate objects)", "to exist"))
         assertEquals("to be (of animate objects); to exist", cardGloss(iru, question = true))
         assertEquals("to be; to exist", cardGloss(iru))
+    }
+
+    @Test
+    fun `a pinned gloss shows as pinned on both sides of the card`() {
+        val abiru = word(listOf("to dash over oneself (e.g. water)", "to take (e.g. shower)", "to bask in (e.g. the sun)"), gloss = "to take (e.g. shower)")
+        assertEquals("to take (e.g. shower)", cardGloss(abiru))
+        assertEquals("to take (e.g. shower)", cardGloss(abiru, question = true))
     }
 
     @Test

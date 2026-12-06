@@ -95,6 +95,17 @@ only reports).
   if it's more than one word, or if the entry has no such sense. A kana
   warm-up's word pane shows only the sense its line uses, so pin that where
   it isn't the first; a warm-up's pin holds there alone, not for cards.
+  Where even the right sense reads wrong on a card (cards cut a sense to
+  its first few glosses without their notes, so 浴びる's reads "to dash
+  over oneself; to take", #768), pin one of its glosses in place of the
+  number: `"senses": {"浴びる": "to dash over oneself (e.g. water)"}`. The
+  text must be one of the sense's glosses exactly as the dictionary writes
+  it, with its notes or with them all left out ("to take (e.g. shower)" or
+  "to take"), never reworded; the check fails otherwise, and when the
+  gloss is in more than one sense (pin the number then). It pins that
+  sense too. Cards and a chapter's end page show the gloss as pinned, and
+  the word's page lists it first in its sense. A warm-up pins by number
+  only.
 - Notes are rare: an aid for the odd spot where the reader needs cultural
   context the dialogue doesn't make clear, or an exception in the language
   explained. Most chapters have none. A note goes after the paragraph it's

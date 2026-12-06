@@ -146,6 +146,15 @@ class StorySourceTest {
         val chapter = """{"title": "T", "plot": "P", "senses": {"うまい": 2}, "paragraphs": [[["うまい。", "Delicious."]]]}"""
         val story = StoryPath.parse(StorySource.pathJson(root(listOf("a"), chapter = chapter))).chapters.single().second.story
         assertEquals(mapOf("うまい" to 2), story.senses)
+        assertEquals(emptyMap(), story.glosses)
+    }
+
+    @Test
+    fun `a sense pinned by a gloss reaches the app as that gloss`() {
+        val chapter = """{"title": "T", "plot": "P", "senses": {"うまい": 2, "浴びる": "to take (e.g. shower)"}, "paragraphs": [[["うまい。", "Delicious."]]]}"""
+        val story = StoryPath.parse(StorySource.pathJson(root(listOf("a"), chapter = chapter))).chapters.single().second.story
+        assertEquals(mapOf("うまい" to 2), story.senses)
+        assertEquals(mapOf("浴びる" to "to take (e.g. shower)"), story.glosses)
     }
 
     @Test
@@ -168,6 +177,13 @@ class StorySourceTest {
         val senses = mapOf(1310460L to 1, 1586265L to 1)
         assertEquals(senses, StorySenses.parse(StorySenses.write(senses)))
         assertEquals(emptyMap(), StorySenses.parse(StorySenses.write(emptyMap())))
+    }
+
+    @Test
+    fun `gloss pins read back as written`() {
+        val glosses = mapOf(1547450L to "to dash over oneself (e.g. water)", 1L to "say \"hi\"")
+        assertEquals(glosses, StorySenses.parseGlosses(StorySenses.writeGlosses(glosses)))
+        assertEquals(emptyMap(), StorySenses.parseGlosses(StorySenses.writeGlosses(emptyMap())))
     }
 
     @Test

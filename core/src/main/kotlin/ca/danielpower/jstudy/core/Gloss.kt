@@ -53,5 +53,13 @@ object Gloss {
         return short.trim().ifEmpty { gloss.trim() }
     }
 
+    /**
+     * Which of [glosses] (one sense's) a chapter's gloss pin names ([StorySenses]): the one
+     * that is [pin] as the dictionary writes it, notes and all, or without its notes
+     * ([plain]). Null when none is: a pin can't reword the dictionary.
+     */
+    fun pinned(glosses: List<String>, pin: String): Int? =
+        glosses.indexOfFirst { it.trim() == pin || plain(it) == pin }.takeIf { it >= 0 }
+
     private val innermost = Regex("""\s*\([^()]*\)""")
 }

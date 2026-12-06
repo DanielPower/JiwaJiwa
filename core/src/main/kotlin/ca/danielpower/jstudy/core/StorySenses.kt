@@ -11,7 +11,11 @@ import kotlinx.serialization.json.jsonPrimitive
  * isn't the one they mean (うまい is "skillful" first; the stories mean
  * "delicious"). Chapters pin them in `senses` ([PathStory.senses]); the
  * story tools resolve each to its word and write them to the app's
- * stories/senses.json, so cards can show the sense the reader met. A kana
+ * stories/senses.json, so cards can show the sense the reader met. Where
+ * even that sense's brief would mislead (浴びる's "to dash over oneself; to
+ * take; to bask in", where "to take" means a shower), a chapter pins one of
+ * its glosses instead, as text, and cards show that gloss alone
+ * (stories/glosses.json, #768). A kana
  * warm-up's pins stay its own ([inWarmUp]): its lines use words before the
  * stories teach them, maybe in another sense (たかい, expensive).
  */
@@ -36,4 +40,12 @@ object StorySenses {
 
     fun parse(json: String): Map<Long, Int> =
         Json.parseToJsonElement(json).jsonObject.entries.associate { (id, ord) -> id.toLong() to ord.jsonPrimitive.int }
+
+    /** Word id to the gloss a chapter pins, as it pins it (stories/glosses.json). */
+    fun writeGlosses(glosses: Map<Long, String>): String =
+        if (glosses.isEmpty()) "{}\n"
+        else glosses.entries.sortedBy { it.key }.joinToString(",\n", "{\n", "\n}\n") { (id, gloss) -> " ${JsonPrimitive(id.toString())}: ${JsonPrimitive(gloss)}" }
+
+    fun parseGlosses(json: String): Map<Long, String> =
+        Json.parseToJsonElement(json).jsonObject.entries.associate { (id, gloss) -> id.toLong() to gloss.jsonPrimitive.content }
 }
