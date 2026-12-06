@@ -1435,5 +1435,34 @@
       "Politely, a deadline often ends in お願いします: 十時までにお願いします, by ten, please. With 待つ, which goes on the whole time, it's always ～まで: 二時まで待った, I waited until two.",
       ["夜までに大阪に着けばいい。", "As long as I get to Osaka by night, that's fine."]
     ]
+  },
+  {
+    "id": "demo",
+    "title": "～でも",
+    "title_en": "Or something, any",
+    "points": [
+      "demo"
+    ],
+    "summary": "でも after a noun softens a suggestion: お茶でも飲む？, how about some tea or something? After 誰, it's anyone at all: 誰でもできる, anyone can do it.",
+    "parts": [
+      [
+        "お茶でも飲みませんか。",
+        "How about a cup of tea or something?"
+      ],
+      "でも goes after the noun in place of を or が. It doesn't change what you're offering: it leaves room for something else, so the invitation is easy to turn down. Friends say it too: コーヒーでも飲む？",
+      [
+        "この仕事は、誰でもできる仕事です。",
+        "It's the kind of work anyone can do."
+      ],
+      "After 誰, でも means any person at all: 誰でも, anyone. Opening a sentence, でも is still \"but\"."
+    ],
+    "more": [
+      "After other nouns, でも can mean even: 子供でもわかる, even a kid gets it.",
+      [
+        "雨でも、行くよ。",
+        "I'm going, even if it rains."
+      ],
+      "Don't mix it up with ～ても after a verb's て form: 雨が降っても, even if it rains. 読んでも is ～ても too, with its て softened to で."
+    ]
   }
 ]

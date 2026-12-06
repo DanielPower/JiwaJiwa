@@ -1,0 +1,19 @@
+{
+  "title": "Kenta's Team",
+  "blurb": "December, and Kenta is put in charge for the first time: two new hires, a winter update to the game, and a deadline before the holidays. Then a storm comes, and the old roof gives way.",
+  "kind": "core",
+  "level": "N4",
+  "names": [
+    "マル"
+  ],
+  "after": [
+    "four-saturdays"
+  ],
+  "chapters": [
+    "by-the-twentieth",
+    "kazuki-and-nozomi",
+    "the-ladder",
+    "tea",
+    "morning-at-the-desk"
+  ]
+}
