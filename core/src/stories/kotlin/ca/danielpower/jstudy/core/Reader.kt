@@ -441,7 +441,9 @@ class Reader(private val lexicon: Lexicon) {
                 word.kind == WordKind.GRAMMAR && word.surface.any(::isKanji) &&
                     (tokens[spans[w].first].pos3 == "副詞可能" || word.lemma in TIME_NOUNS) ->
                     lexicon.find(word.lemma, word.reading)?.let { word.copy(kind = WordKind.WORD, wordId = it.wordId) } ?: word
-                // 方 after の that isn't comparing (駅の方に, 山の方を見た) is ほう, "direction, side", a word.
+                // 方 that no point explains is ほう, "direction, side", a word: after の (駅の方に, 山の方を見た) and after
+                // an adjective or verb (大きい方を取った, the bigger one) alike. Comparing (～のほうが, ～たほうがいい) has a point,
+                // and 方 read かた (あの方, 作り方) isn't grammar here.
                 word.kind == WordKind.GRAMMAR && word.surface in setOf("方", "ほう") ->
                     lexicon.find("方", "ほう")?.let { word.copy(kind = WordKind.WORD, wordId = it.wordId, reading = it.reading, ruby = ruby(word.surface, it.reading)) } ?: word
                 // ころ in kana (子供のころ, "when I was a kid") is the word 頃, as it is in kanji.
