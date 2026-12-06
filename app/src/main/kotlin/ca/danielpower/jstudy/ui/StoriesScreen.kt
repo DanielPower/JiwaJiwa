@@ -576,6 +576,12 @@ internal val GENRE_HINTS = mapOf(
     "travel" to "Trains, towns and people met on the way.",
 )
 
+/** The question the library's door and setup both ask (#684). */
+internal const val GENRES_QUESTION = "What do you like to read?"
+
+/** What picking does, under [GENRES_QUESTION]. */
+internal const val GENRES_HELP = "The library has stories of every kind. The kinds you pick come first, and you can still read any of them."
+
 /**
  * "What do you like to read?": a checkbox a genre, then Done, or "Anything is fine" to skip. Picks only
  * rank the library, so nothing is ever hidden by them (#684). [liked] are ticked to begin with.
@@ -587,12 +593,21 @@ internal fun GenreSheet(genres: List<Genre>, liked: Set<String>, onDone: (List<S
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("What do you like to read?", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-        Text(
-            "The library has stories of every kind. The kinds you pick come first, and you can still read any of them.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Text(GENRES_QUESTION, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+        Text(GENRES_HELP, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        GenreChecklist(genres, picked) { picked = it }
+        PrimaryButton(onClick = { onDone(picked) }, enabled = picked.isNotEmpty(), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Done") }
+        SecondaryButton(onClick = { onDone(emptyList()) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Anything is fine") }
+    }
+}
+
+/**
+ * A checkbox a genre, with a line on what's in it: the library door's and setup's (#684). [picked] are
+ * ticked; [onChange] gets the new picks in the library's order.
+ */
+@Composable
+internal fun GenreChecklist(genres: List<Genre>, picked: List<String>, onChange: (List<String>) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (genre in genres) {
             val on = genre.id in picked
             Row(
@@ -600,7 +615,7 @@ internal fun GenreSheet(genres: List<Genre>, liked: Set<String>, onDone: (List<S
                     .fillMaxWidth()
                     .clip(WashiShape)
                     .toggleable(value = on, role = Role.Checkbox) { checked ->
-                        picked = if (checked) genres.map { it.id }.filter { it in picked || it == genre.id } else picked - genre.id
+                        onChange(if (checked) genres.map { it.id }.filter { it in picked || it == genre.id } else picked - genre.id)
                     }
                     .heightIn(min = 48.dp)
                     .padding(vertical = 8.dp),
@@ -622,8 +637,6 @@ internal fun GenreSheet(genres: List<Genre>, liked: Set<String>, onDone: (List<S
                 }
             }
         }
-        PrimaryButton(onClick = { onDone(picked) }, enabled = picked.isNotEmpty(), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Done") }
-        SecondaryButton(onClick = { onDone(emptyList()) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Anything is fine") }
     }
 }
 

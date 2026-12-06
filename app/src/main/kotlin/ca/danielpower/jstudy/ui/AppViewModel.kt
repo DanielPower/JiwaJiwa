@@ -35,7 +35,6 @@ import ca.danielpower.jstudy.core.PhoneVoice
 import ca.danielpower.jstudy.core.PreviewKana
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.Recording
-import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.StudyClock
 import ca.danielpower.jstudy.core.StudySession
 import ca.danielpower.jstudy.core.StudySettings
@@ -204,13 +203,30 @@ sealed interface Screen {
         /** The daily reminder's time, if you chose one. */
         val reminderMinute: Int?,
         val page: SetupPage = SetupPage.WELCOME,
+        /** The library's genres, for "What do you like to read?"; none until they're read in the background. */
+        val genres: List<Genre> = emptyList(),
+        /** The reading levels that open the library's door ([Repository.libraryLevels]); none until worked out. */
+        val libraryLevels: Set<Int> = emptySet(),
+        /** The genres ticked, in the library's order: none to begin with, as on the Kana page (#656). */
+        val liked: List<String> = emptyList(),
     ) : Screen {
         /**
          * The pages this setup shows. Your level and the reading direction
          * only for someone who reads both kana: anyone still learning kana
          * starts from the first story, and vertical text waits until they're done.
+         * What you like to read only when your level opens the library already;
+         * anyone else is asked at its door (#684).
          */
-        val pages: List<SetupPage> get() = SetupPage.entries.filter { (it != SetupPage.LEVEL && it != SetupPage.DIRECTION) || kana == KanaKnown.BOTH }
+        val pages: List<SetupPage> get() = SetupPage.entries.filter {
+            when (it) {
+                SetupPage.LEVEL, SetupPage.DIRECTION -> kana == KanaKnown.BOTH
+                SetupPage.GENRES -> asksGenres
+                else -> true
+            }
+        }
+
+        /** Whether setup asks what you like to read: your level has the library's door open (#684). */
+        val asksGenres: Boolean get() = startLevel in libraryLevels && genres.isNotEmpty()
 
         /**
          * The counter over each page: "Step 3 of 5". The kana answer decides how many pages
@@ -425,7 +441,7 @@ data class Reopen(val id: Long, val then: Long? = null)
 
 
 
-enum class SetupPage { WELCOME, KANA, LEVEL, DIRECTION, REMINDER }
+enum class SetupPage { WELCOME, KANA, LEVEL, DIRECTION, GENRES, REMINDER }
 
 sealed interface ImportStep {
     data class EnterKey(val error: String? = null) : ImportStep
@@ -552,6 +568,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             repo.decideLibraryNote(fresh = repo.needsSetup())
             if (repo.needsSetup()) {
                 _screen.value = Screen.Setup(repo.levelCounts(), reminderMinute = null)
+                findLibraryLevels()
             } else {
                 // The level catch-up's words need the new dictionary's levels: while it unpacks, Home shows first and
                 // they follow it. Its grammar doesn't, so Home never offers a lesson for a topic at your level.
@@ -883,6 +900,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             DailyReminder.schedule(getApplication(), repo.reminder())
             refreshBadge()
             _screen.value = Screen.Setup(repo.levelCounts(), reminderMinute = null)
+            findLibraryLevels()
         }
     }
 
@@ -894,10 +912,27 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     fun setupBack() = editSetup { s -> s.pages.getOrNull(s.pages.indexOf(s.page) - 1)?.let { s.copy(page = it) } ?: s }
 
+    /**
+     * Works out, behind setup's first pages, which reading levels open the library (it waits for the
+     * dictionary's copy), so picking one of them adds "What do you like to read?". Not done by the
+     * time you pass the reading direction, setup goes on without it, and the library's door asks.
+     */
+    private fun findLibraryLevels() = launchIo {
+        val genres = repo.genres()
+        val levels = repo.libraryLevels()
+        editSetup { s ->
+            val found = s.copy(genres = genres, libraryLevels = levels)
+            // Never a page behind you.
+            if (found.asksGenres && s.page > SetupPage.DIRECTION) s else found
+        }
+    }
+
     fun finishSetup() = launchIo {
         val setup = _screen.value as? Screen.Setup ?: return@launchIo
         _screen.value = Screen.Loading
         repo.finishSetup(setup.startLevel, setup.kana ?: KanaKnown.NONE, setup.vertical, setup.reminderMinute, now())
+        // Asked once: nothing ticked is skipped, as "Anything is fine" at the library's door, which then doesn't ask again.
+        if (setup.asksGenres) repo.setLikedGenres(setup.liked)
         DailyReminder.schedule(getApplication(), repo.reminder())
         showHome()
     }
@@ -1275,7 +1310,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
      * open. That's when it first asks what you like to read (#684).
      */
     private fun libraryDoorOpen(path: List<SeriesEntry>) =
-        path.any { it.series.kind == StoryKind.LIBRARY && !it.series.earlyTier && !it.series.setInFoundation && it.shown && !it.atLevel }
+        path.any { repo.atLibraryDoor(it.series) && it.shown && !it.atLevel }
 
     /** Opens "What do you like to read?" over the Read tab. */
     fun pickGenres() = _screen.update { if (it is Screen.Stories) it.copy(picking = true) else it }

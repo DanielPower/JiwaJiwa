@@ -2446,6 +2446,34 @@ class Repository internal constructor(
 
     fun setLikedGenres(ids: Collection<String>) = store.setValues(mapOf(GENRES_LIKED to Library.formatLiked(ids)))
 
+    /** Whether [series] is at the library's door: written for the library, past the early tier. The first to open asks what you like (#684). */
+    fun atLibraryDoor(series: PathSeries) = series.kind == StoryKind.LIBRARY && !series.earlyTier && !series.setInFoundation
+
+    /**
+     * The reading levels at which a learner fresh from setup, with both kana, finds the library's door
+     * open: a story [atLibraryDoor] open and not all at their level, as Read would show it. Setup asks
+     * them what they like to read; anyone else is asked at the door (#684). Worked out as [path] would
+     * after the level's fill, from the dictionary's levels, so it waits for its copy: setup asks it in the background.
+     */
+    fun libraryLevels(): Set<Int> {
+        val levels = dictionary.levels()
+        val listed = catalog.series.filter { !it.prologue }
+        val steps = listed.map { s -> s.chapters.map { needs.getValue(it.story.id) } }
+        return (5 downTo 1).filterTo(HashSet()) { level ->
+            val words = ReadLevel.covered(level, levels)
+            val known = { id: Long -> id in words }
+            val met = catalog.grammar.filter { ReadLevel.knowsGrammar(level, it.points) }.flatMap { it.points }.toSet()
+            val gateOpen = grammarGateOpen(catalog.grammar, met) { commonWords.count { it in words } }
+            val start = StoryPath.start(steps, known, met) { _, _ -> false }
+            listed.indices.any { i ->
+                if (!atLibraryDoor(listed[i]) || steps[i].indices.all { start.before(i, it) }) return@any false
+                val gaps = steps[i].map { StoryPath.gap(it, known, met, catalog, gateOpen) }
+                // Open as a chapter's own gap would, or whole once it reads in order (#706), as [path] has it.
+                gaps.any { it.ready } || gaps.any { it.gated.isEmpty() } && StoryPath.readsInOrder(steps[i], known, met, catalog, gateOpen)
+            }
+        }
+    }
+
     /**
      * Decides once, at launch, whether Read tells you side stories and branches became the library: only
      * someone who'd read a chapter before this app. A [fresh] install has nothing to be told.

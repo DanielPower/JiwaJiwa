@@ -10,8 +10,10 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
@@ -174,8 +176,8 @@ class ScreenSemanticsTest {
 
     @Test
     fun `each setup page names everything tappable, and its choices have a selected state`() {
-        launch()
-        vm.editSetup { it.copy(kana = KanaKnown.BOTH) }
+        // The shelf's library stories open at N5, so setup asks what you like to read.
+        launchToGenres()
         val pages = (vm.screen.value as Screen.Setup).pages
         for (page in pages) {
             vm.editSetup { it.copy(page = page) }
@@ -186,8 +188,55 @@ class ScreenSemanticsTest {
                 assertTrue("Setup, $page: no choices with a selected state", choices.size >= 2)
                 assertEquals("Setup, $page: picked", 1, choices.count { selected(it) == true })
             }
+            if (page == SetupPage.GENRES) {
+                // Checkboxes, each said with its genre and whether it's ticked: none to begin with (#656).
+                val boxes = nodes().filter { it.config.getOrNull(SemanticsProperties.Role) == Role.Checkbox }
+                assertEquals("Setup, genres", listOf("Food", "Mystery"), boxes.map { it.said().substringBefore(" ") })
+                assertEquals("Setup, genres: ticked", listOf(ToggleableState.Off, ToggleableState.Off), boxes.map { it.config.getOrNull(SemanticsProperties.ToggleableState) })
+                // Optional: the button says Skip, and isn't held.
+                compose.onNodeWithText("Skip").assertIsEnabled()
+            }
         }
         assertEquals(SetupPage.entries, pages)
+    }
+
+    /** Setup with both kana and N5 picked, once it has worked out that N5 opens the shelf's library stories. */
+    private fun launchToGenres() {
+        launch(shelf = true)
+        await<Screen.Setup> { 5 in it.libraryLevels }
+        vm.editSetup { it.copy(kana = KanaKnown.BOTH, readLevel = 5) }
+        await<Screen.Setup> { SetupPage.GENRES in it.pages }
+    }
+
+    @Test
+    fun `a pick made in setup is ticked at the library's door, which doesn't ask again`() {
+        launchToGenres()
+        vm.editSetup { it.copy(page = SetupPage.GENRES) }
+        await<Screen.Setup> { it.page == SetupPage.GENRES }
+        compose.onNodeWithText("Mystery").performClick()
+        await<Screen.Setup> { it.liked == listOf("mystery") }
+        compose.onNodeWithText("Next").assertIsEnabled()
+        vm.finishSetup()
+        await<Screen.Home>()
+        assertEquals(setOf("mystery"), fixture.repo.likedGenres())
+        vm.openStories()
+        // The door's sheet ticks what's liked (GenreSheetTest); the Library's link names it.
+        await<Screen.Stories> { it.liked == setOf("mystery") && !it.picking }
+    }
+
+    @Test
+    fun `skipping in setup counts as asked, as Anything is fine does`() {
+        launchToGenres()
+        vm.finishSetup()
+        await<Screen.Home>()
+        assertTrue(fixture.repo.genresAsked())
+        assertEquals(emptySet<String>(), fixture.repo.likedGenres())
+        // The door doesn't ask again, but its link to pick stays under Library.
+        vm.openStories()
+        await<Screen.Stories> { !it.picking }
+        compose.onNode(hasScrollToKeyAction()).performScrollToKey("label:Library")
+        compose.waitForIdle()
+        assertTrue("no link to pick", nodes().any { it.said() == "Pick what you like ›" && it.tappable() })
     }
 
     @Ignore("#682: each reading direction's name comes after its sample, read a character at a time")
