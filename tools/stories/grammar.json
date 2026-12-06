@@ -97,15 +97,16 @@
   },
   {
     "id": "yo-ne", "title": "よ / ね / な / でしょ", "title_en": "You know / right? / huh", "forms_en": ["you know", "isn't it?", "huh", "right?"], "points": ["yo", "ne", "na-final", "deshou"],
-    "summary": "Small words that end a sentence. よ tells someone something new. ね looks for agreement, like \"isn't it?\", and な is like ね, but said half to yourself, like \"huh\". でしょ？ expects a yes: \"right?\"",
+    "summary": "Small words on the end of a sentence say how you mean it. よ tells someone something new.",
     "parts": [
       ["うん、アレックスだよ！", "Yeah, I'm Alex!"],
-      "よ fills the listener in; ね asks for a nod.",
-      ["ここ、きれいだね。", "It's nice here, isn't it?"],
-      ["大きいな。", "It's big, huh."]
+      "な is said half to yourself, like \"huh\".",
+      ["大きいな。", "It's big, huh."],
+      "Friends also say ね, asking for a nod, \"isn't it?\" (大きいね), and でしょ？, expecting a yes, \"right?\" (大きいでしょ？)."
     ],
     "more": [
-      "ね assumes the listener sees it the same way. でしょ goes further: you knew it, and you're checking they see it too.",
+      "ね assumes the listener sees it the same way; な is ね said to yourself. でしょ goes further: you knew it, and you're checking they see it too.",
+      ["ここ、きれいだね。", "It's nice here, isn't it?"],
       ["大きいでしょ？", "Big, right?"],
       "Said flat, でしょう is a polite guess, \"probably\", and だろう is the plain one, often said to yourself. With a question word it's \"I wonder\": どこだろう, I wonder where.",
       "よね checks something you're fairly sure of: 人が多いよね。"

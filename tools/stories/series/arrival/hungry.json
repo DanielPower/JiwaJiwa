@@ -4,6 +4,7 @@
   "senses": {"すく": 2},
   "paragraphs": [
     [["ユキ|「お腹、すいた？」", "\"Hungry?\""], ["アレックス|「すいた！」", "\"Starving!\""]],
+    {"note": "すいた is すく, to get empty, in the past: a final く becomes ～いた. お腹がすいた, my stomach's empty, is how you say you're hungry."},
     [["アレックス|「ユキは？」", "\"You?\""], ["ユキ|「すいたよ。」", "\"I am.\""]],
     [["アレックス|「コンビニ？」", "\"The konbini?\""], ["ユキ|「コンビニ、いいよ。」", "\"The konbini's fine.\""], ["ユキ|「でも…」", "\"But…\""]]
   ]
