@@ -1,0 +1,225 @@
+{
+  "title": "Rumors",
+  "plot": "Sora and Miho go to the ramen shop to cheer themselves up, and hear the customers behind them talking about the old house by the river: it's going to be apartments. The manager, one of Kimura-san's old students, has heard it three times today. A company from the city is buying it, they say, and only Kimura-san knows what's true.",
+  "leads": {
+    "souda-rashii": "東京の大きい会社が、あの家を買うそうだ。"
+  },
+  "paragraphs": [
+    [
+      [
+        "週末の夜。",
+        "Saturday night."
+      ],
+      [
+        "ソラとミホは、店長のラーメン屋に行った。",
+        "Sora and Miho went to the manager's ramen shop."
+      ]
+    ],
+    [
+      [
+        "ミホ|「今夜は、ラーメンで、元気を出そう！」",
+        "\"Tonight, ramen to cheer us up!\""
+      ],
+      [
+        "ソラ|「はい。…でも、僕、あまりお腹がすいていません。」",
+        "\"Okay. …I'm not very hungry, though.\""
+      ],
+      [
+        "ミホ|「店長のラーメンを見たら、お腹がすくよ。」",
+        "\"One look at the manager's ramen and you will be.\""
+      ]
+    ],
+    [
+      [
+        "店長|「いらっしゃい！ソラ、ミホ！」",
+        "\"Welcome! Sora, Miho!\""
+      ],
+      [
+        "店の中は、今夜も、お客さんが多い。",
+        "The shop was busy tonight, as always."
+      ],
+      [
+        "二人は、窓の横の席に座った。",
+        "The two of them sat by the window."
+      ]
+    ],
+    [
+      [
+        "後ろの席で、男の人と女の人が、話している。",
+        "At the seats behind them, a man and a woman were talking."
+      ],
+      [
+        "女の人|「聞いた？川の近くの、あの古い家。」",
+        "\"Did you hear? That old house near the river.\""
+      ],
+      [
+        "男の人|「木村先生の家？」",
+        "\"Mr. Kimura's place?\""
+      ],
+      [
+        "女の人|「うん。マンションになるらしいよ。」",
+        "\"Mm. Apparently it's going to be apartments.\""
+      ]
+    ],
+    [
+      [
+        "ソラとミホは、顔を見た。",
+        "Sora and Miho looked at each other."
+      ],
+      [
+        "男の人|「本当？庭の、あの大きい木も？」",
+        "\"Really? That big tree in the garden too?\""
+      ],
+      [
+        "女の人|「さあ。でも、もう、決まったらしい。」",
+        "\"Who knows. But it's already settled, apparently.\""
+      ]
+    ],
+    [
+      [
+        "ミホは、食べるのを止めた。",
+        "Miho stopped eating."
+      ],
+      [
+        "ミホ|「…マンション？」",
+        "\"…Apartments?\""
+      ],
+      [
+        "ソラは、何も言わない。",
+        "Sora said nothing."
+      ]
+    ],
+    [
+      [
+        "お客さんが帰ってから、店長が、二人の席に来た。",
+        "After the customers had left, the manager came over to their seats."
+      ],
+      [
+        "店長|「…二人も、聞いたんだね。」",
+        "\"…So you heard it too.\""
+      ],
+      [
+        "店長|「近所の噂だよ。今日、三人のお客さんから、同じ話を聞いた。」",
+        "\"It's a rumor going round the neighborhood. Three customers told me the same thing today.\""
+      ]
+    ],
+    [
+      [
+        "店長|「東京の大きい会社が、あの家を買うそうだ。」",
+        "\"They say a big company from the city is buying the house.\""
+      ],
+      [
+        "店長|「新しいマンションになるらしい。」",
+        "\"It's going to be new apartments, apparently.\""
+      ]
+    ],
+    [
+      [
+        "ミホ|「先生は、そんな話、全然してなかった！」",
+        "\"Sensei never said anything like that!\""
+      ],
+      [
+        "店長|「噂だからね。本当の話は、先生しか知らないよ。」",
+        "\"It's a rumor. Only Sensei knows what's true.\""
+      ],
+      [
+        "ミホ|「明日、先生に聞く！」",
+        "\"I'm asking Sensei tomorrow!\""
+      ],
+      [
+        "店長|「…優しく聞いてね。先生も、たぶん、困ってるから。」",
+        "\"…Ask gently. He's probably at a loss too.\""
+      ]
+    ],
+    [
+      [
+        "店長は、窓の外を見た。",
+        "The manager looked out the window."
+      ],
+      [
+        "店長|「高校のとき、先生の家で、よくご飯を食べたんだ。」",
+        "\"When I was in high school, I often ate at Sensei's house.\""
+      ],
+      [
+        "店長|「店の仕事で、いつも、お腹がすいていたから。」",
+        "\"I was always hungry, from working at the shop.\""
+      ],
+      [
+        "店長|「先生の家が、マンションになるのは、寂しいね。」",
+        "\"It'd be sad to see Sensei's house turned into apartments.\""
+      ]
+    ],
+    [
+      [
+        "ソラは、ラーメンを、ゆっくり食べた。",
+        "Sora ate his ramen slowly."
+      ],
+      [
+        "店長のラーメンは、いつもと同じで、おいしい。",
+        "The manager's ramen was as good as always."
+      ],
+      [
+        "店長|「ソラ、食べないの？」",
+        "\"Not eating, Sora?\""
+      ],
+      [
+        "ソラ|「…食べます。」",
+        "\"…I am.\""
+      ],
+      [
+        "でも、今夜は、全部は食べられなかった。",
+        "But tonight, he couldn't finish it."
+      ]
+    ],
+    [
+      [
+        "帰る道で、二人は、家の前に止まった。",
+        "On the way home, they stopped in front of the house."
+      ],
+      [
+        "窓が明るくて、中から、ユキのベースの音が聞こえる。",
+        "The windows were lit, and they could hear Yuki's bass from inside."
+      ]
+    ],
+    [
+      [
+        "窓から、ユキが顔を出した。",
+        "Yuki leaned out of a window."
+      ],
+      [
+        "ユキ|「おかえり！ラーメン、おいしかった？」",
+        "\"Welcome back! Was the ramen good?\""
+      ],
+      [
+        "ミホは、すぐには答えられなかった。",
+        "Miho couldn't answer right away."
+      ],
+      [
+        "ミホ|「…うん。すごく、おいしかった。」",
+        "\"…Yeah. Really good.\""
+      ],
+      [
+        "ユキは、笑って、窓を閉めた。",
+        "Yuki smiled and shut the window."
+      ],
+      [
+        "また、ベースの音が始まった。",
+        "The bass started up again."
+      ]
+    ],
+    [
+      [
+        "ミホは、小さい声で言った。",
+        "Miho spoke quietly."
+      ],
+      [
+        "ミホ|「…マンションは、嫌だ。」",
+        "\"…I don't want apartments.\""
+      ],
+      [
+        "ソラは、何も言わないで、カメラで、家の写真を撮った。",
+        "Sora said nothing, and took a picture of the house with his camera."
+      ]
+    ]
+  ]
+}
