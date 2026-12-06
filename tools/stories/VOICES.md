@@ -96,6 +96,17 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | マコト (Kimura-san's son, about forty-five) | まこと Makoto | Fish official | `59a78821a8924989b70d2a63d588e8eb` | Fish Official |
 | ケンタの姉 (Kenta's older sister, in her thirties) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
 | リンの父 (Rin's father, in his sixties) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
+| リョウ (Local Trains South, 30) | 涼太 Ryota | Fish official | `cbe9a9a0dde34b279a9e1b5da6e766b5` | Fish Official |
+| 松田さん (Ryo's first stop, about seventy) | 浩明 Hiroaki | Fish official | `ad06a7fd39004c3486732e9a7ac43bdf` | Fish Official |
+| ナナ (Ryo's sister, 27) | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
+| カイ (a boy of five on the train to Nagoya) | 陽菜 Hina | Fish official | `bf5634e34ee5489991fe687ad0d202c5` | Fish Official |
+| カイの母 (Kai's mother, thirties) | 結衣 Yui | Fish official | `88b4365cf39d46e980f07cce0dab0478` | Fish Official |
+| 野村さん (a widow of seventy, traveling alone) | 陽子 Yoko | Fish official | `d0c0671126c449a786160aeeae2ad737` | Fish Official |
+| 前田さん (an okonomiyaki cook in Hiroshima, 45) | 健太 Kenta | Fish official | `7873f381e4c34277a6d64cf861fe809e` | Fish Official |
+| ジュン (a high school student, 17) | 颯太 Sota | Fish official | `c496c7d0e93640a59a0befd78b47f39e` | Fish Official |
+| キヨさん (runs an inn in Saiki, about eighty) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
+| キヨさんの夫 (her husband) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
+| ダイスケ (Nana's husband-to-be) | 陽翔 Haruto | Fish official | `8fb06bac5bff4f51936abd2a36df1535` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -269,3 +280,11 @@ and Kenta's uncle in Kenta's Village, both on this walk but stories back and
 with few lines; the other official voices near his age are Kimura-san
 (浩明 Hiroaki), who is in the same scene, and 健太 Kenta, Kenta's father,
 a quiet, gruff father like this one, which would blur the two.
+
+Local Trains South, from the end of Kenta's Village, has its own cast and the
+usual narrator. Everyone but キヨさん is in a Fish official voice already cast
+elsewhere. リョウ is 涼太 Ryota, as コウジ and ヒカル are; they never
+share a story. キヨさん, about eighty, is the おばあちゃん community voice that
+Sora's and Wataru's grandmothers already use, since no Fish official voice is
+that old; it adds no new voice to the DAN-50 list. Her husband, who has one
+line beside her, is 拓也 Takuya, far from her by ear.

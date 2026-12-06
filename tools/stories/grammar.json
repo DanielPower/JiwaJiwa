@@ -1404,5 +1404,29 @@
       "After a ～た form, ばかり means it only just happened: 来たばかり, just got here.",
       "ずつ with 一つ or 一人 goes through them one by one: 一人ずつ, one person at a time."
     ]
+  },
+  {
+    "id": "madeni", "title": "～までに", "title_en": "By (a time)", "points": ["madeni"],
+    "summary": "までに says by when something happens: 二時までに, by two. It sets a deadline. ～まで alone says until: 二時まで, all the time up to two.",
+    "parts": [
+      ["二時までに、名古屋に着かなきゃ。", "We have to be in Nagoya by two."],
+      "Put までに after a time or a day (週末までに), or after a verb as it is in the dictionary: 着くまでに, by the time we get there. Every verb works the same way: 来るまでに, するまでに, 暗くなるまでに.",
+      ["暗くなるまでに、帰ろう。", "Let's get home before dark."],
+      "Ask what happens. If it goes on the whole time, use ～まで: 十時まで寝た, I slept until ten. If it happens once, before that time, use までに: 十時までに起きた, I was up by ten."
+    ],
+    "forms": {
+      "head": ["Until", "By"],
+      "rows": [
+        ["十時まで", "十時までに", "until ten, by ten"],
+        ["週末まで", "週末までに", "until, by the weekend"],
+        ["夜まで", "夜までに", "until night, by night"],
+        ["着くまで", "着くまでに", "until, by the time we arrive"],
+        ["来るまで", "来るまでに", "until, by the time it comes"]
+      ]
+    },
+    "more": [
+      "Politely, a deadline often ends in お願いします: 十時までにお願いします, by ten, please. With 待つ, which goes on the whole time, it's always ～まで: 二時まで待った, I waited until two.",
+      ["夜までに大阪に着けばいい。", "As long as I get to Osaka by night, that's fine."]
+    ]
   }
 ]

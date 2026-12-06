@@ -1,0 +1,16 @@
+{
+  "title": "Not alone",
+  "plot": "The long day to Hiroshima, on four trains. Maeda-san, a man with a big box of vegetables, tells Ryo how his company closed, how he couldn't tell his wife, and what she said when she found out. That night at their okonomiyaki shop, Ryo writes it down, and still can't bring himself to tell Nana.",
+  "meets": [
+    {"name": "前田さん", "about": "Forty-five; his company in Osaka closed, and now he runs an okonomiyaki shop in Hiroshima with his wife", "voice": "man", "pitch": 0.98}
+  ],
+  "paragraphs": [
+    [["次の日は、長い日だ。", "The next day was a long one."], ["大阪から広島まで、姫路と岡山と三原で乗り換える。", "From Osaka to Hiroshima, he'd change at Himeji, Okayama and Mihara."], ["暗くなるまでに着けるかな、とリョウは思った。", "Ryo wondered if he'd get there before dark."]],
+    [["岡山で乗り換えた電車で、男の人が隣に座った。", "On the train he changed to at Okayama, a man sat down beside him."], ["大きい箱を持っている。", "He had a big box."], ["中に、野菜がたくさん入っている。", "It was full of vegetables."], ["前田さん|「すごいでしょ。広島の店で使うんだ。」", "\"Pretty great, huh? They're for my shop in Hiroshima.\""], ["前田さん|「お好み焼き、知ってる？」", "\"You know okonomiyaki?\""], ["リョウ|「はい。好きです。」", "\"Yes. I love it.\""], ["前田さん|「じゃあ、今夜、食べに来てよ。」", "\"Then come and eat tonight.\""]],
+    [["前田さんは、昔、大阪の会社で働いていた。", "Maeda-san used to work for a company in Osaka."], ["前田さん|「その会社は、もうないんだ。」", "\"That company's gone now.\""], ["リョウは、前田さんの顔を見た。", "Ryo looked at Maeda-san."], ["前田さん|「でも、妻に言えなかった。」", "\"But I couldn't tell my wife.\""], ["前田さん|「毎日、朝、スーツを着て、家を出た。」", "\"Every morning, I put on my suit and left the house.\""], ["前田さん|「それから、夜まで、ずっと公園にいた。」", "\"Then I sat in the park until night.\""], ["リョウ|「…それから、どうしたんですか？」", "\"...And then what?\""]],
+    [["前田さん|「そして、妻が公園に来た。」", "\"And then my wife came to the park.\""], ["前田さん|「全部、知ってたんだ。」", "\"She'd known all along.\""], ["前田さん|「妻は、怒らなかった。」", "\"She didn't get angry.\""], ["前田さん|「隣に座って、言った。」", "\"She sat down next to me, and she said:\""], ["前田さん|「『一人で考えないで。一緒に考えよう。』って。」", "\"'Don't think it through alone. Let's think about it together.'\""], ["前田さん|「だから、二人で、妻の町に帰って、店を始めたんだ。」", "\"So the two of us went back to her town, and opened the shop.\""]],
+    [["広島に着いたのは、夕方だった。", "It was evening when he got to Hiroshima."], ["その夜、リョウは前田さんの店に行った。", "That night, Ryo went to Maeda-san's shop."], ["前田さんの店は、小さくて、明るい。", "Maeda-san's shop was small and bright."], ["前田さんの奥さんが、お好み焼きを作ってくれた。", "Maeda-san's wife made him okonomiyaki."], ["野菜がたくさん入っていて、とてもおいしい。", "It was full of vegetables, and very good."], ["前田さんと奥さんは、よく笑う。", "Maeda-san and his wife laughed a lot."]],
+    [["ホテルに帰って、リョウはノートに書いた。", "Back at the hotel, Ryo wrote in his notebook."], ["『困った時は、一人で考えない。』", "\"When things go wrong, don't think it through alone.\""]],
+    [["それから、スマホを見た。", "Then he looked at his phone."], ["ナナから、メッセージが来ている。", "There was a message from Nana."], ["ナナ|「結婚式の話、もう考えた？」", "\"Have you thought about what you'll say yet?\""], ["リョウは、「大丈夫」と書いた。", "Ryo wrote, \"It's fine.\""], ["ほかには、何も書けなかった。", "He couldn't write anything else."]]
+  ]
+}
