@@ -21,6 +21,16 @@ class SpelledAlikeTest {
         }
     }
 
+    /** What the pane and the end page show for [surface] in [text]: the sense's index and gloss a repair gives it, if any. */
+    private fun meaning(text: String, surface: String): String {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        return StoryTools.open(root).use { tools ->
+            val w = tools.reader.words(text, emptyMap()).first { it.surface == surface }
+            "${w.sense} ${w.gloss}"
+        }
+    }
+
     private val vacant = "1586270"
     private val hungry = "1586265"
     private val sweet = "1213400"
@@ -33,6 +43,15 @@ class SpelledAlikeTest {
         assertEquals("あいたら $vacant", read("あの部屋が空いたら、ここは", "空いたら"))
         assertEquals("あいた $vacant", read("風呂、空いたよ。", "空いた"))
         assertEquals("あいている $vacant", read("でも、椅子が一つ、空いている。", "空いている"))
+    }
+
+    @Test
+    fun `空く read あく means to be vacant, not 開く's to open, which shares its entry`() {
+        assertEquals("3 to be vacant", meaning("家の部屋が一つ、空く。", "空く"))
+        assertEquals("3 to be vacant", meaning("僕が行ったら、部屋が一つ空きます。", "空きます"))
+        assertEquals("3 to be vacant", meaning("風呂、空いたよ。", "空いた"))
+        assertEquals("null null", meaning("ドアが、ゆっくり開いた。", "開いた"))
+        assertEquals("null null", meaning("お腹が空いた。", "空いた"))
     }
 
     @Test
