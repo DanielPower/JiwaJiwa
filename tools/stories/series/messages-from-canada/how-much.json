@@ -5,6 +5,7 @@
     [["夜、仕事の後で、スマホでチケットを見た。", "That night, after work, I looked at tickets on my phone."]],
     [["東京まで。", "To Tokyo."], ["日本の会社のチケットだから、お金は円だ。", "It's a Japanese company, so the prices are in yen."]],
     [["冬のチケット。", "A winter ticket."], ["十三万円。", "130,000 yen."]],
+    {"note": "万 is ten thousand, and it's built on like 十: 三万 is 30,000, 十万 is 100,000, and 十三万 is 130,000."},
     [["十三万円…高い？", "130,000 yen… is that a lot?"], ["安い？", "Or not much?"], ["円は、まだわからない。", "I still don't get yen."]],
     [["ケンタに、メッセージを送った。", "I messaged Kenta."]],
     [["アレックス|「ケンタ、日本で、ラーメンはいくら？」", "\"Kenta, how much is ramen in Japan?\""]],
