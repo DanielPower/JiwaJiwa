@@ -2,7 +2,6 @@
   "title": "How to cook rice",
   "plot": "After her first day at work, Haru wants rice but has never made it. She calls Mom, who talks her through how to wash it and how to use the rice cooker, and the rice cooker sings when it's done.",
   "meets": [{"name": "ハルの母", "about": "Haru's mom, back home in the mountains", "voice": "woman", "pitch": 0.95}],
-  "readings": {"米": "こめ"},
   "paragraphs": [
     [["初めての仕事の日だった。", "It was my first day at work."], ["会社は、人が多い。", "There are lots of people at the office."], ["名前を、たくさん覚えた。", "I learned lots of names."], ["とても、疲れた。", "I was really tired."]],
     [["夜、部屋に帰った。", "I got back to my room that night."], ["お腹が、すいた。", "I was hungry."]],

@@ -229,7 +229,9 @@ data class Headword(val title: String, val alsoWritten: String?) {
             if (!word.conjugated || word.surface == base) {
                 // Read as the text reads it (九 く in 九時, 何 なん in 何だ), and the dictionary's reading beside it, as also きゅう.
                 val read = word.reading.takeIf { word.surface == base && !Kana.isKana(base) && Kana.isKana(it) }
+                // Read the everyday way (明後日 あさって), the formal reading beside it, as also みょうごにち.
                 val other = baseKana?.takeIf { read != null && Kana.toHiragana(it) != read }
+                    ?: StoryReadings.EVERYDAY[base]?.takeIf { read != null && it.kana == read }?.also
                 return WordHead(base, if (other != null) read!! else baseKana ?: word.reading, also, null, null, other)
             }
             return WordHead(word.surface, word.reading, also, base, baseKana?.takeIf { it != base })
@@ -283,6 +285,6 @@ data class WordHead(
     val alsoWritten: String?,
     val dictionary: String?,
     val dictionaryReading: String?,
-    /** The dictionary's reading when the text reads the word another way: きゅう for 九 read く. */
+    /** The dictionary's reading when the text reads the word another way (きゅう for 九 read く), or a formal reading of a word read the everyday way (みょうごにち for 明後日, [StoryReadings.EVERYDAY]). */
     val alsoRead: String? = null,
 )

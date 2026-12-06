@@ -1,7 +1,7 @@
 {
   "title": "Home",
   "plot": "A month on, Haru knows the way to work and the way to the supermarket. On payday she keeps her promise to Sota and buys his birthday cake, and when she gets home, her door opens on the first try.",
-  "readings": {"米": "こめ", "開く": "あく", "角": "かど"},
+  "readings": {"開く": "あく", "角": "かど"},
   "paragraphs": [
     [["このアパートに引っ越して、もう慣れた。", "I've settled into this building now."]],
     [["朝は、アパートの前の道を、まっすぐ。", "In the morning, it's straight down the road in front of the building."], ["角を曲がって、橋の上を歩く。", "Around the corner, then over the bridge."], ["ソウタの近道だ。", "Sota's shortcut."], ["もう、迷わない。", "I don't get lost anymore."]],

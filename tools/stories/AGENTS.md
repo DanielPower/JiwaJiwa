@@ -70,8 +70,11 @@ only reports).
   the word as the text writes it, and its reading (`"readings": {"方":
   "ほう"}`). A pinned dictionary form pins its conjugations too. Few
   chapters need one: the reader already reads 何時 なんじ, 描く かく, 弦
-  げん, 弾く ひく and 日本 にほん everywhere (`DEFAULT_READINGS` in the
-  reader), あの方 as かた, 方 after a noun as ほう, "direction", where it
+  げん, 弾く ひく, 日本 にほん, 明後日 あさって, 一昨年 おととし, 昨夜
+  ゆうべ, 鶏肉 とりにく, 大勢 おおぜい and 米 こめ everywhere (core
+  `StoryReadings.EVERYDAY`, one table: add an everyday word the reader
+  reads the formal way there, not as a pin; the pane keeps the formal
+  reading as "also みょうごにち", #781), あの方 as かた, 方 after a noun as ほう, "direction", where it
   isn't comparing (駅の方に; 猫のほうが stays ～のほうが), 間 after の as
   あいだ, and 何 as なん before だ, です, の and って
   (何ですか; still the word 何). Check the new words the chapter check lists:

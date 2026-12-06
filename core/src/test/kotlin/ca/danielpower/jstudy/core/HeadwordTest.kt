@@ -90,6 +90,15 @@ class HeadwordTest {
     }
 
     @Test
+    fun `an everyday word read the everyday way keeps its formal reading as also`() {
+        assertEquals(WordHead("明後日", "あさって", null, null, null, "みょうごにち"), Headword.card(read("明後日", "あさって"), "明後日", "あさって"))
+        // Read formally, by a chapter's pin, it's only the dictionary's reading that's also.
+        assertEquals(WordHead("明後日", "みょうごにち", null, null, null, "あさって"), Headword.card(read("明後日", "みょうごにち"), "明後日", "あさって"))
+        // Another word's reading (大勢 たいせい, "general trend") isn't offered.
+        assertEquals(WordHead("大勢", "おおぜい", null, null, null), Headword.card(read("大勢", "おおぜい"), "大勢", "おおぜい"))
+    }
+
+    @Test
     fun `a word read as the dictionary reads it has no other reading`() {
         assertEquals(WordHead("九", "きゅう", null, null, null), Headword.card(read("九", "きゅう"), "九", "きゅう"))
         // Only the script differs: not another reading.
