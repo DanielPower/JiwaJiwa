@@ -1,14 +1,15 @@
 {
   "title": "The konbini",
-  "plot": "Out of the station, Alex finds his first konbini and loves it.",
+  "plot": "Alex makes it to Shimokitazawa and finds his first konbini.",
   "kana": ["ま", "ア", "レ", "ク"],
   "paragraphs": [
-    [["あ、外だ！", "Oh, I'm outside!"], ["駅、大きかった。", "That station was huge."]],
+    [["下北沢だ！", "Shimokitazawa!"], ["ついに来た！", "Made it at last!"]],
+    [["人は、多くない。", "It's not so crowded here."], ["いい！", "Nice!"]],
     [["あ、コンビニだ！", "Oh, a konbini!"]],
     [["「いらっしゃいませ！」", "\"Welcome!\""]],
     {"note": "Staff call いらっしゃいませ, welcome, to everyone who comes in; a nod is plenty. しゃ is し and a small ゃ: one sound, sha. A small っ doubles the next sound: i-ra-ssha-i-ma-se."},
-    [["きれいだ。", "It's clean."], ["大きくない。", "It's small."], ["人は多くない。", "It's not crowded."]],
-    [["ここ、いい。", "I like this place."], ["高くない。", "It's not expensive."], ["コンビニ、いい！", "Konbini are great!"]],
-    {"note": "高い means expensive as well as tall."}
+    [["きれいだ。", "It's clean."], ["高くない。", "And it's not expensive."]],
+    {"note": "高い means expensive as well as tall."},
+    [["コンビニ、いい！", "Konbini are great!"], ["下北沢、いい！", "I like Shimokitazawa!"]]
   ]
 }

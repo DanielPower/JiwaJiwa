@@ -1,16 +1,14 @@
 {
-  "title": "Tokyo mountains",
-  "plot": "Outside the station, Alex spots a tall mountain, and it turns out to be a building.",
+  "title": "That way",
+  "plot": "In the big station, Alex asks the way to Shimokitazawa, and two people point opposite ways.",
   "kana": ["コ", "ン", "ニ"],
   "paragraphs": [
-    [["駅だ。", "The station."], ["人が多い。", "So many people."]],
-    [["あ、あっちは山だ！", "Oh, there's a mountain over there!"]],
-    [["大きい山だ。", "A big mountain."], ["高い山だ。", "A tall one."]],
-    [["きれいだ…", "Beautiful…"]],
-    [["あ、ビルだ！", "Oh, it's a building!"], ["山…ビルだった！", "The mountain… was a building!"]],
-    {"note": "だった is だ in the past."},
-    [["高いビルだ。", "A tall building."], ["ビル、ビル、ビル。", "Buildings, buildings, buildings."]],
-    [["東京は、ビルが山だ。", "In Tokyo, the buildings are the mountains."]],
-    [["山は…外だ。", "The real mountains are… out there."]]
+    [["大きい駅だ。", "It's a huge station."], ["人が多い。", "Crowded, too."]],
+    [["下北沢は、あっち？", "Is Shimokitazawa that way?"]],
+    [["「下北沢？あっち、あっち。」", "\"Shimokitazawa? That way, that way.\" A man points one way."]],
+    [["「下北沢は…あっち。」", "\"Shimokitazawa is… that way.\" A woman points the other way."]],
+    [["あっち？", "That way?"], ["あっち？", "Or that way?"]],
+    [["あっちが、多い！", "Too many \"that ways\"!"]],
+    [["あっちだ！", "That way it is!"]]
   ]
 }

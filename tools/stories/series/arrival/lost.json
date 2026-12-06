@@ -1,11 +1,11 @@
 {
   "title": "Lost",
-  "plot": "Alex gets lost in a huge, crowded station.",
+  "plot": "Alex gets lost in the huge station, until he spots the sign for Shimokitazawa.",
   "kana": ["ら", "わ", "ど", "しゃ"],
   "paragraphs": [
-    [["駅が大きい。", "The station is huge."], ["人が多い。", "There are so many people."]],
-    [["ここ、どこ？", "Where am I?"], ["あっち？", "That way?"], ["あっちは、来た。", "I came that way."], ["わからない。", "No idea."]],
-    [["外は、どこ？", "Where's the way out?"], ["わからない！", "I have no idea!"]],
-    [["あっちは人が多い。", "That way's packed."], ["ここ、来た？", "Was I here before?"], ["ここは…わからない。", "I don't know this place."]]
+    [["ここ、どこ？", "Where am I?"], ["下北沢は、どこ？", "Where's Shimokitazawa?"]],
+    [["わからない。", "No idea."], ["あっちは？", "What about that way?"], ["あっちは、人が多い。", "That way's packed."]],
+    [["東京、わからない！", "I don't get Tokyo!"]],
+    [["あ、下北沢は、あっちだ！", "Oh, a sign: Shimokitazawa's that way!"]]
   ]
 }

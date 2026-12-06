@@ -1,14 +1,15 @@
 {
   "title": "Which way?",
-  "plot": "Alex pushes through the airport crowds looking for the station.",
+  "plot": "The share house is in Shimokitazawa, across Tokyo. First, Alex has to find the station.",
   "kana": ["が", "っ"],
   "paragraphs": [
-    [["人が多い！", "So many people!"], ["空港が大きい！", "The airport is huge!"]],
-    [["人、人、人。", "People, people, people."]],
-    [["駅…あっち？", "The station… that way?"], ["あっちだ。", "It's that way."]],
+    [["人が多い！", "So many people!"]],
+    [["下北沢。", "Shimokitazawa."]],
+    {"note": "下北沢, Shimokitazawa, is the part of Tokyo where Alex's share house is. Names aren't new words: tap one to see who or what it is."},
+    [["駅…あっち？", "So the station's… that way?"], ["あっちだ。", "That way."]],
     {"note": "A small っ doubles the sound after it: あっち is said acchi, with a short pause before the ch."},
     [["駅だ！", "The station!"], ["来た！", "Made it!"]],
-    [["人が多かった。", "There were so many people."], ["空港が大きかった。", "And the airport was huge."]],
+    [["空港、大きかった。", "That airport was huge."], ["人が多かった！", "And so many people!"]],
     {"note": "多い, many, and 大きい, big, both start with おお, but they're different words with different kanji. In the past they're 多かった and 大きかった: an i-adjective swaps its い for かった."}
   ]
 }

@@ -1,12 +1,12 @@
 {
   "title": "Tokyo",
-  "plot": "Tokyo: tall buildings, crowds, and the mountains far off.",
+  "plot": "Tokyo: tall buildings, with the mountains far behind. Shimokitazawa is still a train ride away.",
   "kana": ["は"],
   "paragraphs": [
-    [["東京だ！", "Tokyo!"], ["ついに来た！", "I made it at last!"]],
-    [["人が多い。", "There are so many people."], ["ビルが高い。", "The buildings are tall."], ["ビル、ビル、ビル。", "Buildings, buildings, buildings."]],
-    [["山は？", "And the mountains?"], ["あ、山はあっちだ。", "Oh, the mountains are that way."]],
-    [["山は、大きかった。", "The mountains were big."], ["東京は、ビルが高い。", "In Tokyo, it's the buildings that are tall."]],
-    [["高いビルが、きれいだ。", "The tall buildings are beautiful."]]
+    [["東京だ！", "Tokyo!"]],
+    [["あ、ビルだ。", "Oh, buildings."], ["高い！", "So tall!"], ["ビル、ビル、ビル！", "Buildings everywhere!"]],
+    [["山は？", "And the mountains?"], ["山は、あっちだ。", "The mountains are way back there."]],
+    [["東京は、ビルが高い。", "In Tokyo, it's the buildings that are tall."]],
+    [["下北沢は？", "And Shimokitazawa?"], ["下北沢は…あっち？", "Shimokitazawa is… that way?"]]
   ]
 }
