@@ -23,13 +23,15 @@ internal object TokenRepairs {
     private val NOT_HOW_TO = setOf("仕方")
 
     /**
-     * Phrases the dictionary has whole whose last word conjugates (年を取った, 口が悪かった), so no fixed spelling
-     * finds them: the noun and particle as written, then any form of the verb or adjective, read as one word.
+     * Phrases the dictionary has whole whose last word conjugates (年を取った, 口が悪かった, 気になった), so no fixed
+     * spelling finds them: the noun and particle as written, then any form of the verb or adjective, read as one word.
      * Each is a repair of its own, which fires on its example.
      */
     private val ACROSS = listOf(
         Across(setOf("年", "歳"), "を", setOf("取る", "とる"), "年を取った。"),
         Across(setOf("口"), "が", setOf("悪い"), "口が悪かった。"),
+        Across(setOf("気"), "に", setOf("なる"), "気になるんだよ。"),
+        Across(setOf("気"), "を", setOf("つける", "付ける"), "『気をつけて』って。"),
     )
 
     /**
