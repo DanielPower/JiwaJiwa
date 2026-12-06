@@ -2,9 +2,9 @@
   "title": "Which one?",
   "plot": "While they wait, Alex spots an egg on someone's ramen, and they go back to the machine for egg and beer tickets.",
   "paragraphs": [
-    [["あっちの人のラーメンが来た。", "Down the counter, someone's ramen arrives."], ["卵だ！", "It has an egg on it!"]],
-    [["アレックス|「卵、食べたい！」", "\"I want an egg!\""], ["ユキ|「食券、買う？」", "\"Get a ticket, then?\""]],
-    [["アレックス|「卵は…これ？」", "\"Egg is… this one?\""], ["ユキ|「うん、これ。」", "\"Yeah, that one.\""]],
+    [["あっちの人のラーメンが来た。", "Down the counter, someone's ramen came."], ["卵だ！", "An egg!"]],
+    [["アレックス|「卵、食べたい！」", "\"I want an egg!\""], ["ユキ|「食券、買う？」", "\"Want to get a ticket?\""]],
+    [["アレックス|「卵は…これ？」", "\"Is the egg… this one?\""], ["ユキ|「うん、これ。」", "\"Yeah, that one.\""]],
     [["アレックス|「ユキは？」", "\"What about you?\""], ["ユキ|「卵、食べたい。」", "\"I want an egg too.\""]],
     [["アレックス|「ビールも？」", "\"A beer too?\""], ["ユキ|「うん、ビールも！」", "\"Yeah, beer too!\""]],
     [["卵の食券を買った。", "We bought tickets for the eggs."], ["ビールの食券も買った。", "And for the beer."], ["食券を出した。", "We handed them over."]]
