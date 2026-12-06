@@ -127,6 +127,12 @@ class JdbcLexicon(private val conn: Connection) : Lexicon {
     fun commonN5(top: Int): List<Long> =
         query("SELECT id FROM word WHERE jlpt = 5 AND freq_rank <= ? ORDER BY id", top.toString()) { getLong(1) }
 
+    /** Each of an entry's senses' glosses, in order. */
+    fun senseGlosses(id: Long): List<List<String>> =
+        query("SELECT gloss FROM sense WHERE word_id = ? ORDER BY ord", id.toString()) {
+            Json.parseToJsonElement(getString(1)).jsonArray.map { it.jsonPrimitive.content }
+        }
+
     /** How many senses an entry has. */
     fun senseCount(id: Long): Int =
         query("SELECT COUNT(*) FROM sense WHERE word_id = ?", id.toString()) { getInt(1) }.first()
@@ -274,16 +280,22 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     /** [common] as the solver counts words, by [StepWord.key]. */
     val commonKeys: Set<String> by lazy { common.map { StepWord(it, "").key }.toSet() }
 
-    /** A chapter's pin of the sense it teaches for a word: [number] counts from 1, [words] are the entries written [text] in it. */
-    data class SensePin(val page: String, val text: String, val number: Int, val words: Set<Long>)
+    /**
+     * A chapter's pin of the sense it teaches for a word: [number] counts from 1, [words] are the entries
+     * written [text] in it. A gloss pin gives one of a sense's glosses, [gloss], in place of its number.
+     */
+    data class SensePin(val page: String, val text: String, val number: Int?, val words: Set<Long>, val gloss: String? = null) {
+        /** The pin as the chapter writes it: the sense's number, or its gloss quoted. */
+        val label: String get() = gloss?.let { "\"$it\"" } ?: number.toString()
+    }
 
     /** Every chapter's sense pins, with the words each names. StoryCheck says what's wrong with them. */
     val sensePins: List<SensePin> by lazy {
         catalog.chapters.flatMap { (_, c) ->
             val words = text.getValue(c.story.id).flatten().filter { it.kind == WordKind.WORD }
-            c.story.senses.map { (written, number) ->
-                SensePin(c.story.id, written, number, words.filter { it.surface == written || it.lemma == written }.mapNotNull { it.wordId }.toSet())
-            }
+            fun named(written: String) = words.filter { it.surface == written || it.lemma == written }.mapNotNull { it.wordId }.toSet()
+            c.story.senses.map { (written, number) -> SensePin(c.story.id, written, number, named(written)) } +
+                c.story.glosses.map { (written, gloss) -> SensePin(c.story.id, written, null, named(written), gloss) }
         }
     }
 
@@ -293,16 +305,32 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         sensePins.filter { it.page !in warmUps }
     }
 
+    /** The senses, counting from 1, that have [pin]'s gloss ([Gloss.pinned]); for a number pin, that sense if the word has it. */
+    fun pinnedSenses(pin: SensePin): List<Int> {
+        val id = pin.words.singleOrNull() ?: return emptyList()
+        val gloss = pin.gloss ?: return listOfNotNull(pin.number?.takeIf { it in 1..lexicon.senseCount(id) })
+        return lexicon.senseGlosses(id).withIndex().filter { Gloss.pinned(it.value, gloss) != null }.map { it.index + 1 }
+    }
+
+    /** The stories' pins that name one word and one sense it has, with that sense. */
+    private val validPins: List<Pair<SensePin, Int>> by lazy {
+        storyPins.mapNotNull { pin -> pinnedSenses(pin).singleOrNull()?.let { pin to it } }
+    }
+
     /**
      * The senses the stories teach, by word id, as the app reads them
      * (stories/senses.json): the index of each pinned sense, for pins
-     * naming one word and a sense it has. The warm-ups' pins aren't among
-     * them ([StorySenses.inWarmUp]).
+     * naming one word and a sense it has, a gloss pin's sense too. The
+     * warm-ups' pins aren't among them ([StorySenses.inWarmUp]).
      */
     val senses: Map<Long, Int> by lazy {
-        storyPins.filter { it.words.size == 1 && it.number in 1..lexicon.senseCount(it.words.single()) }
-            // Chapters count senses from 1, as the word's page numbers them; the app indexes them from 0.
-            .associate { it.words.single() to it.number - 1 }
+        // Chapters count senses from 1, as the word's page numbers them; the app indexes them from 0.
+        validPins.associate { (pin, number) -> pin.words.single() to number - 1 }
+    }
+
+    /** The glosses the stories pin, by word id, as the app reads them (stories/glosses.json): each as the chapter writes it. */
+    val glosses: Map<Long, String> by lazy {
+        validPins.mapNotNull { (pin, _) -> pin.gloss?.let { pin.words.single() to it } }.toMap()
     }
 
     /**

@@ -516,6 +516,7 @@ class StoryPathTest {
             for ((file, text) in StoryText.write(tools.text)) assertEquals(tools.text.filterKeys { StoryText.file(it) == file }, StoryText.parse(text), "$file reads back as written")
             assertEquals(tools.needs, StoryPath.parseNeeds(StoryPath.writeNeeds(tools.needs), tools.catalog), "the index reads back as written")
             assertEquals(tools.senses, StorySenses.parse(StorySenses.write(tools.senses)), "the sense pins read back as written")
+            assertEquals(tools.glosses, StorySenses.parseGlosses(StorySenses.writeGlosses(tools.glosses)), "the gloss pins read back as written")
             assertEquals(tools.lines, TopicLines.parse(TopicLines.write(tools.lines)), "the lines read back as written")
             // With Arrival 1 read, Arrival 3 waits on ～た (Narita's), not on its own が.
             val which = tools.needs.getValue("arrival/which-way")
@@ -563,6 +564,52 @@ class StoryPathTest {
                 ),
                 problems,
             )
+        }
+    }
+
+    /**
+     * A gloss pin is checked against the real dictionary (#768): its text is one of a sense's glosses, with
+     * its notes or without them, never reworded, and the word is pinned one way everywhere. A valid pin
+     * pins its sense too. Skipped where the dictionary isn't built.
+     */
+    @Test
+    fun `a gloss pin must be one of a sense's glosses, with or without its notes`() {
+        val db = StoryTools.dictionary(File(".."))
+        assumeTrue(db.exists(), "dictionary not built")
+        val root = Files.createTempDirectory("stories").toFile()
+        val series = File(root, "tools/stories/series").apply { mkdirs() }
+        File(root, "tools/stories/stories.json").writeText("""["warm", "trip", "bath"]""")
+        File(root, "tools/stories/grammar.json").writeText("[]")
+        fun story(id: String, extra: String, vararg pins: String) {
+            val dir = File(series, id).apply { mkdirs() }
+            File(dir, "story.json").writeText("""{"title": "T", "blurb": "B", $extra "chapters": [${pins.indices.joinToString { "\"c$it\"" }}]}""")
+            for ((i, pin) in pins.withIndex()) {
+                File(dir, "c$i.json").writeText("""{"title": "T", "plot": "P", "senses": {"浴びる": $pin}, "paragraphs": [[["水を浴びた。", "He poured water over himself."]]]}""")
+            }
+        }
+        story("warm", """"prologue": true,""", "\"to take\"")
+        story("trip", "", "\"to take (a shower)\"", "\"to take\"", "\"to take (e.g. shower)\"")
+        story("bath", "", "\"to dash over oneself (e.g. water)\"")
+        StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
+            val abiru = tools.sensePins.first().words.single()
+            val word = tools.lexicon.describe(abiru)
+            val problems = StoryCheck(tools).problems.map { it.toString() }.filter { "senses:" in it }
+            assertEquals(3, problems.size, problems.joinToString("\n"))
+            assertEquals("warm/c0: senses: a warm-up pins 浴びる's sense by its number, not a gloss", problems[0])
+            assertTrue(problems[1].startsWith("trip/c0: senses: $word has no gloss \"to take (a shower)\"; pin one of a sense's glosses, with its notes or without them: 1. to dash over oneself (e.g. water); to take (e.g. shower);"), problems[1])
+            assertEquals(
+                "senses: $word is pinned to different senses: \"to take\" in trip/c1, \"to take (e.g. shower)\" in trip/c2, \"to dash over oneself (e.g. water)\" in bath/c0",
+                problems[2],
+            )
+        }
+        // Pinned one way, it's the word's sense and its gloss, as the app reads them.
+        File(root, "tools/stories/stories.json").writeText("""["bath"]""")
+        for (id in listOf("warm", "trip")) File(series, id).deleteRecursively()
+        StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
+            val abiru = tools.sensePins.single().words.single()
+            assertEquals(emptyList(), StoryCheck(tools).problems.map { it.toString() }.filter { "senses:" in it })
+            assertEquals(mapOf(abiru to 0), tools.senses)
+            assertEquals(mapOf(abiru to "to dash over oneself (e.g. water)"), tools.glosses)
         }
     }
 

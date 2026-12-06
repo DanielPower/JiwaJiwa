@@ -60,6 +60,13 @@ data class PathStory(
      */
     val senses: Map<String, Int> = emptyMap(),
     /**
+     * The gloss it teaches for a word, where the sense's brief would mislead:
+     * the word as written (or its dictionary form) to one of a sense's
+     * glosses, with or without its notes (浴びる: "to dash over oneself (e.g.
+     * water)", #768). Written in `senses` in place of a number. See [StorySenses].
+     */
+    val glosses: Map<String, String> = emptyMap(),
+    /**
      * The dictionary entry it means for a word the reader matches to the
      * wrong one: the word as written (or its dictionary form) to the entry's
      * id (ベース: 2845313, the bass guitar, not "base"). It holds for that
@@ -664,7 +671,9 @@ object StoryPath {
                             teaches = topic?.let { topics[it]?.points }.orEmpty(),
                             notes = ch.notes(),
                             readings = ch["readings"]?.jsonObject.orEmpty().mapValues { it.value.jsonPrimitive.content },
-                            senses = ch["senses"]?.jsonObject.orEmpty().mapValues { it.value.jsonPrimitive.int },
+                            // A sense pin is a number; a gloss pin, text.
+                            senses = ch["senses"]?.jsonObject.orEmpty().filterValues { !it.jsonPrimitive.isString }.mapValues { it.value.jsonPrimitive.int },
+                            glosses = ch["senses"]?.jsonObject.orEmpty().filterValues { it.jsonPrimitive.isString }.mapValues { it.value.jsonPrimitive.content },
                             entries = ch["entries"]?.jsonObject.orEmpty().mapValues { it.value.jsonPrimitive.long },
                             names = names,
                         ),

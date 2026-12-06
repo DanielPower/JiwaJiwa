@@ -1237,7 +1237,7 @@ class Repository internal constructor(
     /** A warm-up's [words], each with the sense its lines use where the chapter pins one ([StorySenses.inWarmUp]). */
     private fun warmUpWords(story: StoryRef, paragraphs: List<List<ReadingWord>>, words: Map<Long, Word>): Map<Long, Word> {
         val pins = StorySenses.inWarmUp(chapterOf(story)?.senses.orEmpty(), paragraphs)
-        return words.mapValues { (id, word) -> pins[id]?.let { word.copy(storySenseIndex = it) } ?: word }
+        return words.mapValues { (id, word) -> pins[id]?.let { word.copy(storySenseIndex = it, storyGloss = null) } ?: word }
     }
 
     /**
@@ -2099,7 +2099,7 @@ class Repository internal constructor(
         val word = p.wordId?.let { dictionary.word(it) }
         val name = catalog.englishName(p.word)
         val line = if (name == null) p.sentence?.let { story.translations.getOrNull(it) }?.let(KanaPreview::lineMeaning) else null
-        val gloss = word?.storySense?.glosses?.let { KanaPreview.meaning(p, it) }?.ifEmpty { null }
+        val gloss = (word?.storyGloss?.let(::listOf) ?: word?.storySense?.glosses)?.let { KanaPreview.meaning(p, it) }?.ifEmpty { null }
         // A negative says what it means: わからない is "don't understand".
         val meaning = name ?: line ?: gloss ?: p.grammar
         // A dictionary form in kanji (来る) gives its reading: the learner may not know the kanji.

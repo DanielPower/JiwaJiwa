@@ -133,7 +133,9 @@ Study and scheduling:
   one sense. Cards and a chapter's end page cut it to its first glosses,
   up to three and about 40 characters, without bracketed notes except on an
   English → Japanese card's front, where a note tells close words apart
-  (いる's "to be (of animate objects)"; core `Gloss.brief`, #608); the word's
+  (いる's "to be (of animate objects)"; core `Gloss.brief`, #608), unless a
+  chapter pins one gloss, shown as pinned both ways (浴びる "to dash over
+  oneself (e.g. water)", `stories/glosses.json`, #768); the word's
   page and the reader's pane keep it whole. Outside the reader (cards, Home's Recent, a locked chapter's
   words) a word is headed by one rule, `Headword.shown`: the stories'
   spelling when the first chapter to use it writes it in kana only

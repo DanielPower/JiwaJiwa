@@ -124,7 +124,8 @@ baselineProfile {
 
 // The stories (assets' stories/: path.json, needs.json, read/, each
 // chapter split into words, lines.json, where each grammar topic is
-// used, senses.json, the sense the stories teach for some words, and readings.json, the reading they
+// used, senses.json, the sense the stories teach for some words, glosses.json, the gloss they pin
+// for a few, and readings.json, the reading they
 // give some) are written from tools/stories by
 // :core:storyAssets on each build, not committed. Like the app itself, that
 // needs the dictionary built.

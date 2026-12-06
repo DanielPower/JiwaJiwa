@@ -2,6 +2,7 @@ package ca.danielpower.jstudy.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class GlossTest {
     @Test
@@ -74,5 +75,16 @@ class GlossTest {
         // A short first gloss leads as before: ちゃんと, 見る.
         assertEquals("perfectly; properly; exactly", Gloss.brief(listOf("perfectly", "properly", "exactly", "orderly")))
         assertEquals("to see; to look; to watch", Gloss.brief(listOf("to see", "to look", "to watch", "to view")))
+    }
+
+    @Test
+    fun `a gloss pin names a gloss as the dictionary writes it, or without its notes`() {
+        val abiru = listOf("to dash over oneself (e.g. water)", "to take (e.g. shower)", "to bask in (e.g. the sun)")
+        assertEquals(1, Gloss.pinned(abiru, "to take (e.g. shower)"))
+        assertEquals(1, Gloss.pinned(abiru, "to take"))
+        assertEquals(0, Gloss.pinned(abiru, "to dash over oneself (e.g. water)"))
+        // Reworded, it's no gloss of the dictionary's.
+        assertNull(Gloss.pinned(abiru, "to take (a shower)"))
+        assertNull(Gloss.pinned(abiru, "to take a shower"))
     }
 }
