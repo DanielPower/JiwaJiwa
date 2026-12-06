@@ -679,11 +679,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         viewModelScope.launch(Dispatchers.IO) { repo.saveWordGraph() }
     }
 
-    /** The library story [d]'s card names on its "or" line, recording that it has ([BranchMention]): one you'd like, first. */
-    private fun homeBranch(d: Dashboard): SeriesEntry? {
-        val card = branchCard(d) ?: return null
-        return repo.mentionBranch(openLibrary(repo.storyPath(), repo.likedGenres(), repo.readerPlace()), card.series.id, d.today)
-    }
+    private fun homeBranch(d: Dashboard): SeriesEntry? = homeBranch(repo, d)
 
     /** [entry]'s first genre by its label, if it has one. */
     private fun primaryGenre(entry: SeriesEntry): String? =

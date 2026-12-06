@@ -17,47 +17,88 @@ class HomeTest {
     // ------------------------------------------------------------ newly opened branches
 
     @Test
-    fun `a new branch is named for the rest of that day, then never again`() {
+    fun `a library story is named for the rest of that day, and again only once every other has had a day`() {
         val first = BranchMention.of(listOf("sora"), card = "share", today = 10, record = null)
         assertEquals("sora", first.shown)
         assertEquals("sora", BranchMention.of(listOf("sora"), "share", 10, first.record).shown)
-        assertNull(BranchMention.of(listOf("sora"), "share", 11, first.record).shown)
-        assertNull(BranchMention.of(listOf("sora"), "share", 40, first.record).shown)
+        // The only one open: a new round each day.
+        assertEquals("sora", BranchMention.of(listOf("sora"), "share", 11, first.record).shown)
     }
 
     @Test
-    fun `a branch you've started is no longer named`() {
-        val first = BranchMention.of(listOf("sora"), "share", 10, null)
-        // Started, it's no longer one of the open ones.
-        assertNull(BranchMention.of(emptyList(), "share", 10, first.record).shown)
-    }
-
-    @Test
-    fun `only the newest of several branches is named, and the rest never take a day of their own`() {
+    fun `a story you've started is no longer named, and nothing takes its place that day`() {
         val first = BranchMention.of(listOf("job", "sora"), "share", 10, null)
-        assertEquals("job", first.shown)
-        assertNull(BranchMention.of(listOf("job", "sora"), "share", 11, first.record).shown)
-        // Nor when the one named has been started.
         assertNull(BranchMention.of(listOf("sora"), "share", 10, first.record).shown)
-        // One that opens later does.
-        val later = BranchMention.of(listOf("race", "job", "sora"), "share", 12, first.record)
-        assertEquals("race", later.shown)
-        assertNull(BranchMention.of(listOf("race", "job", "sora"), "share", 13, later.record).shown)
+        assertEquals("sora", BranchMention.of(listOf("sora"), "share", 11, first.record).shown)
     }
 
     @Test
-    fun `a branch that opens during the day waits while today's is still named`() {
-        val first = BranchMention.of(listOf("sora"), "share", 10, null)
+    fun `each day names the best story not named yet, and only that one is recorded`() {
+        val open = listOf("job", "sora", "race")
+        val one = BranchMention.of(open, "share", 10, null)
+        assertEquals("job", one.shown)
+        assertEquals(setOf("job"), one.record!!.covered)
+        val two = BranchMention.of(open, "share", 11, one.record)
+        assertEquals("sora", two.shown)
+        val three = BranchMention.of(open, "share", 12, two.record)
+        assertEquals("race", three.shown)
+        assertEquals(setOf("job", "sora", "race"), three.record!!.covered)
+        // All named: the round starts again from the top.
+        val four = BranchMention.of(open, "share", 13, three.record)
+        assertEquals("job", four.shown)
+        assertEquals(setOf("job"), four.record!!.covered)
+    }
+
+    @Test
+    fun `the day's story stays all day, even when the ranking changes`() {
+        val first = BranchMention.of(listOf("sora", "job"), "share", 10, null)
         assertEquals("sora", BranchMention.of(listOf("job", "sora"), "share", 10, first.record).shown)
         assertEquals("job", BranchMention.of(listOf("job", "sora"), "share", 11, first.record).shown)
     }
 
     @Test
-    fun `a branch not yet named waits however long for a card that can name it`() {
-        // Days when kana or reviews lead record nothing, so it's still new when a reading card comes back.
+    fun `a story opened later is named before the round starts again`() {
+        val one = BranchMention.of(listOf("job"), "share", 10, null)
+        assertEquals("race", BranchMention.of(listOf("job", "race"), "share", 11, one.record).shown)
+    }
+
+    @Test
+    fun `a story not yet named waits however long for a card that can name it`() {
+        // Days when kana or reviews lead record nothing, so it's still unnamed when a reading card comes back.
         val earlier = BranchMention.of(listOf("sora"), "share", 8, null)
         assertEquals("job", BranchMention.of(listOf("job", "sora"), "share", 12, earlier.record).shown)
         assertEquals("sora", BranchMention.of(listOf("sora"), "share", 12, null).shown)
+    }
+
+    @Test
+    fun `a new round doesn't name the story named the day before, unless it's the only one`() {
+        // Race opened and ranks first; named last, it would top the next round too.
+        val one = BranchMention.of(listOf("job", "sora"), "share", 10, null)
+        val two = BranchMention.of(listOf("job", "sora"), "share", 11, one.record)
+        val three = BranchMention.of(listOf("race", "job", "sora"), "share", 12, two.record)
+        assertEquals("race", three.shown)
+        val four = BranchMention.of(listOf("race", "job", "sora"), "share", 13, three.record)
+        assertEquals("job", four.shown)
+        assertEquals(setOf("job"), four.record!!.covered)
+        // The only one open: named again.
+        assertEquals("race", BranchMention.of(listOf("race"), "share", 13, three.record).shown)
+    }
+
+    @Test
+    fun `a single open story is named every day the line is free`() {
+        var record: BranchMention.Record? = null
+        for (day in 10L..14L) {
+            val result = BranchMention.of(listOf("sora"), "share", day, record)
+            assertEquals("sora", result.shown)
+            record = result.record
+        }
+    }
+
+    @Test
+    fun `an old record that covered every open story starts a new round rather than staying quiet`() {
+        val old = BranchMention.Record(9, "job", setOf("job", "sora", "race"))
+        // From the top, past the one it named last.
+        assertEquals("sora", BranchMention.of(listOf("job", "sora", "race"), "share", 10, old).shown)
     }
 
     @Test
@@ -76,10 +117,12 @@ class HomeTest {
 
     @Test
     fun `only a card suggesting a chapter to read on can name a branch`() {
-        fun read(kind: ReadKind) = NextUp.Read(ch5, kind, orReview = 6)
+        fun read(kind: ReadKind) = NextUp.Read(ch5, kind, orReview = 0)
         for (kind in listOf(ReadKind.START, ReadKind.CONTINUE, ReadKind.LESSON, ReadKind.NEXT, ReadKind.ADDED)) {
             assertTrue(BranchMention.fits(read(kind), kanaLeads = false))
         }
+        // While reviews are due, the card keeps "or review N due" (#937).
+        assertFalse(BranchMention.fits(NextUp.Read(ch5, ReadKind.NEXT, orReview = 6), kanaLeads = false))
         assertFalse(BranchMention.fits(read(ReadKind.NEXT), kanaLeads = true))
         assertFalse(BranchMention.fits(read(ReadKind.NOTHING_NEW), kanaLeads = false))
         // The reviews card keeps its own "or keep reading" line.
