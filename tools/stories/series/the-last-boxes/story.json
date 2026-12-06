@@ -1,16 +1,16 @@
 {
   "title": "The Last Boxes",
-  "blurb": "Nanami, 27, has one week to clear out her great-aunt's apartment. Every box has someone's name on it, in her aunt's hand. She delivers them one by one, and each one tells her something about a woman she barely knew.",
+  "blurb": "Honoka, 27, has one week to clear out her great-aunt's apartment. Every box has someone's name on it, in her aunt's hand. She delivers them one by one, and each one tells her something about a woman she barely knew.",
   "kind": "library",
   "from": "yukis-song-end",
   "genres": ["mystery", "everyday"],
   "level": "N5",
-  "names": ["チヨ"],
+  "names": ["ヨネ"],
   "chapters": [
     "the-apartment",
     "umes-umbrella",
-    "rens-manga",
-    "hinas-books",
+    "yoshikis-manga",
+    "suzus-books",
     "the-last-box"
   ]
 }

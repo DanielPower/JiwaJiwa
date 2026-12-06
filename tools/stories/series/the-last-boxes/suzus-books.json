@@ -1,0 +1,26 @@
+{
+  "title": "Suzu's books",
+  "plot": "The third box goes to Suzu, eight, by the park. Yone borrowed one of her books every day and brought it back the next. Suzu tells Honoka Yone's secret: borrow something, and you have to go back. Then Suzu lends Honoka a book, and that night Honoka wonders what Yone ever borrowed from her.",
+  "meets": [
+    {"name": "スズ", "about": "Eight; lives by the park, and lent Yone her picture books", "voice": "child", "pitch": 1.1}
+  ],
+  "paragraphs": [
+    [["スズちゃんの家は、公園の隣にあった。", "Suzu-chan's house was next to the park."]],
+    [["家の前で、子供が一人で遊んでいた。", "A child was playing by herself in front of it."]],
+    [["ホノカ|「あのー、スズちゃん？」", "\"Um, are you Suzu-chan?\""], ["スズ|「うん。誰？」", "\"Yeah. Who are you?\""], ["ホノカ|「ホノカ。ヨネさんの家族だよ。」", "\"I'm Honoka. Yone-san's family.\""], ["スズ|「ヨネさんの？」", "\"Yone-san's?\""]],
+    [["ホノカは、箱を渡した。", "Honoka handed her the box."], ["スズちゃんは、すぐに開けた。", "Suzu-chan opened it right away."], ["中に、子供の本と、手紙があった。", "Inside were a children's book and a letter."], ["絵がたくさんある本だ。", "A book with lots of pictures."]],
+    [["スズ|「あ、私の本！」", "\"Hey, that's my book!\""], ["スズ|「ヨネさん、いつも私の本を借りたよ。」", "\"Yone-san always borrowed my books.\""], ["スズ|「読んで、次の日に返して、また次の本を借りた。」", "\"She'd read one, bring it back the next day, and borrow the next one.\""], ["スズ|「だから、毎日ここに来たよ。」", "\"So she came here every day.\""]],
+    [["ホノカ|「毎日？」", "\"Every day?\""], ["スズ|「うん。公園で、一緒に本を読んだ。」", "\"Yeah. We read them together in the park.\""]],
+    [["スズちゃんは、手紙をホノカに見せた。", "Suzu-chan showed Honoka the letter."], ["スズ|「読んで。」", "\"Read it to me.\""]],
+    [["『スズちゃん、この本、とてもおもしろかった。ありがとう。また、公園で一緒に読みましょう。』", "\"Suzu-chan, this book was so good. Thank you. Let's read together in the park again.\""]],
+    [["スズ|「この本を借りて、それから、ヨネさんは来なくなった。」", "\"She borrowed this one, and then she stopped coming.\""], ["スズ|「寂しかった。」", "\"I missed her.\""]],
+    [["二人は、公園に行って、座った。", "The two of them went to the park and sat down."], ["ホノカは、スズちゃんと、その本をゆっくり読んだ。", "Honoka read the book with Suzu-chan, slowly."]],
+    [["本を読んで、スズちゃんは、ホノカを見た。", "When they'd read it, Suzu-chan looked at Honoka."]],
+    [["スズ|「ヨネさんの秘密、知ってる？」", "\"Do you know Yone-san's secret?\""], ["ホノカ|「秘密？」", "\"Secret?\""], ["スズ|「何か借りる。返しに行く。だから、また会う。」", "\"You borrow something. You go to give it back. So you see each other again.\""], ["スズ|「ヨネさん、いつもそう言ったよ。」", "\"Yone-san always said that.\""]],
+    [["ホノカ|「……なるほど。」", "\"…I see.\""]],
+    [["ウメさんの傘。", "Ume-san's umbrella."], ["ヨシキくんのマンガ。", "Yoshiki-kun's manga."], ["スズちゃんの本。", "Suzu-chan's book."], ["ヨネさんは、みんなに、また会いたかった。", "Yone-san had wanted to see each of them again."]],
+    [["スズ|「ホノカちゃん、また来る？」", "\"Honoka, will you come again?\""], ["ホノカ|「うん。また来るね。」", "\"Yes. I'll come again.\""], ["スズ|「ホノカちゃんも、本、好き？」", "\"Do you like books too, Honoka?\""], ["ホノカ|「うん。子供のとき、毎日読んだよ。」", "\"Yes. When I was little, I read every day.\""], ["スズ|「じゃあ、この本、ホノカちゃんに貸すね！」", "\"Then I'll lend you this one!\""]],
+    [["ホノカは、本を持って、笑った。", "Honoka took the book, and laughed."], ["ヨネさんの秘密だ。", "Yone-san's secret, again."]],
+    [["その夜、ホノカは、自分の箱の前に座った。", "That night, Honoka sat in front of her own box."], ["ヨネさんは、ホノカに、何を借りた？", "What had Yone-san ever borrowed from her?"], ["ホノカは、覚えていない。", "Honoka couldn't remember."]]
+  ]
+}

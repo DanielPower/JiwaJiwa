@@ -1,0 +1,26 @@
+{
+  "title": "Yoshiki's manga",
+  "plot": "The second box goes to Yoshiki, who works nights at the konbini near Yone's apartment. Inside is his favorite manga, which he lent her, and a note. She came in every night to talk. He lends the manga to Honoka.",
+  "meets": [
+    {"name": "ヨシキ", "about": "About twenty; works nights at the konbini near Yone's apartment", "voice": "man", "pitch": 1.05}
+  ],
+  "paragraphs": [
+    [["次の日の夜、ホノカは、ヨネさんの部屋の近くのコンビニに行った。", "The next evening, Honoka went to the konbini near Yone-san's apartment."], ["ヨネさんの絵で、ヨシキくんの名前は、このコンビニにあった。", "In Yone-san's drawing, Yoshiki-kun's name was on this konbini."], ["ヨシキくんの箱は、小さい。", "Yoshiki-kun's box was a small one."]],
+    [["店の人は、一人だけだった。", "There was just one person working."]],
+    [["ホノカ|「すみません。ヨシキくんは、いますか。」", "\"Excuse me. Is Yoshiki-kun here?\""], ["ヨシキ|「はい、僕です。」", "\"Yes, that's me.\""], ["ホノカ|「ヨネさんを、知っていますか。」", "\"Did you know Yone-san?\""], ["ヨシキ|「ヨネさん！はい、毎晩ここに来ました。」", "\"Yone-san! Yes, she came in every night.\""]],
+    [["ヨシキ|「いつもコーヒーを一つ買って、ここで僕と話しました。」", "\"She always bought one coffee and stood here talking with me.\""], ["ヨシキ|「僕の大学の話も、マンガの話も、よく聞いて、よく笑いました。」", "\"She'd listen to me go on about college, and manga, and laugh a lot.\""], ["ヨシキ|「僕が疲れている夜は、僕にもコーヒーを買いました。」", "\"On nights I was tired, she bought me a coffee too.\""]],
+    [["ホノカは、ヨシキくんに箱を渡した。", "Honoka handed Yoshiki-kun the box."], ["中には、マンガと、小さい手紙があった。", "Inside were a manga and a little letter."]],
+    [["ヨシキ|「あ、僕のマンガ！」", "\"Oh, my manga!\""], ["ヨシキ|「ヨネさんに貸した、僕の一番好きなマンガです。」", "\"It's my favorite. I lent it to Yone-san.\""]],
+    [["ヨシキくんは、手紙を読んだ。", "Yoshiki-kun read the letter."]],
+    [["『ヨシキくん、マンガ、ありがとう。とてもおもしろかった。また、大学の話をしてね。』", "\"Yoshiki-kun, thank you for the manga. It was so good. Tell me more about college sometime.\""]],
+    [["ヨシキくんは、少し静かになった。", "Yoshiki-kun went quiet for a moment."]],
+    [["ヨシキ|「ヨネさんは、もう来ません。わかっています。」", "\"Yone-san isn't coming anymore. I know that.\""], ["ヨシキ|「でも、夜、たまに、店の前を見ます。」", "\"But at night, now and then, I still look out front.\""]],
+    [["ホノカは、ウメさんの傘の話をした。", "Honoka told him about Ume-san's umbrella."]],
+    [["ヨシキ|「傘？マンガ？」", "\"An umbrella? A manga?\""], ["ヨシキ|「ヨネさん、たくさん借りる人ですね。」", "\"Yone-san sure borrowed a lot.\""]],
+    [["二人は、少し笑った。", "The two of them laughed a little."]],
+    [["ホノカは、マンガを見て、考えた。", "Honoka looked at the manga and thought."], ["傘も、マンガも、ヨネさんが借りた物だ。", "The umbrella, the manga: both were things Yone-san had borrowed."], ["でも、ヨネさんは、返さなかった。", "And she hadn't given either of them back."], ["どうして？", "Why?"]],
+    [["ヨシキ|「そのマンガ、ホノカさんに貸しますよ。」", "\"I'll lend you that manga.\""], ["ホノカ|「私に？」", "\"Me?\""], ["ヨシキ|「おもしろいですよ。読んで、また返しに来てください。」", "\"It's good. Read it, then come back and return it.\""], ["ヨシキ|「たまに、来てくださいね。」", "\"Come by now and then, okay?\""], ["ヨシキ|「ヨネさんの話、また、たくさんしましょう。」", "\"We can talk more about Yone-san.\""]],
+    [["ホノカは、マンガを持って、店を出た。", "Honoka left the shop with the manga."], ["ウメさんの傘と、ヨシキくんのマンガ。", "Ume-san's umbrella, and Yoshiki-kun's manga."], ["今度は、ホノカが借りる人だ。", "Now Honoka was the one borrowing."]],
+    [["その夜、ホノカは、ヨネさんの部屋で、そのマンガを読んだ。", "That night, Honoka read the manga in Yone-san's apartment."], ["とても、おもしろかった。", "It was really good."]]
+  ]
+}
