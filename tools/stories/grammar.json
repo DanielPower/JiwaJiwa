@@ -1053,21 +1053,21 @@
   },
   {
     "id": "te-kuru", "title": "～てくる / ～ていく", "title_en": "Come and go", "forms_en": ["come", "go"], "points": ["te-kuru", "te-iku"],
-    "summary": "くる or いく after a て form points it toward you or away: 帰ってくる, come home; 持っていく, take along; 行ってくる, go and come back. With a change: up to now, or from now on.",
+    "summary": "くる or いく after a て form points it toward you or away: 帰ってくる, come home; 持っていく, take along; 行ってくる, go and come back. ～てくる can also say something starts or comes into view.",
     "parts": [
       ["本当に、帰ってくるの？", "Are you really coming home?"],
       "～てくる is toward you, or toward here and now: 走ってきた, came running. It can also mean going to do something and coming back: ちょっと、行ってくる, I'll be right back. ～ていく is away from you, or on from now: 持っていく, take it along. It can mean doing something before you go: 買っていこう, let's buy some on the way.",
       ["カメラ、持っていきます！", "I'm bringing my camera!"],
-      "With a change, ～てくる says it has been happening up to now: 暑くなってきた, it's been getting hot."
+      "～てくる can also say something starts, or reaches you: 雨が降ってきた, it started raining; 見えてきた, it came into view. With a change, it's been happening up to now: 暑くなってきた, it's been getting hot."
     ],
     "forms": {
       "head": ["Verb", "With くる or いく"],
       "rows": [
         ["帰る", "帰ってくる", "come home"],
         ["行く", "行ってくる", "go and come back"],
-        ["走る", "走ってくる", "come running"],
         ["持つ", "持っていく", "take along"],
-        ["買う", "買っていく", "buy on the way"],
+        ["降る", "降ってきた", "started falling"],
+        ["見える", "見えてきた", "came into view"],
         ["なる", "なってきた", "has been getting"]
       ]
     },
@@ -1081,7 +1081,7 @@
     "summary": "と after a verb says what always or naturally follows: 登ると、見える, climb up and you can see it. In the past, it's what happened each time, or what you found: 着くと、見えた.",
     "parts": [
       ["家の後ろの山に登ると、村が全部見えるんだ。", "If you climb the hill behind the house, you can see the whole village."],
-      "と goes after a verb's plain form, the one ending in う, or after ない: 登ると, 暗くなると, 来ないと. What comes after it always follows, so it's never a request or a plan. For those, use ～たら.",
+      "と goes after a verb's dictionary form, whatever its last sound: 行くと, 登ると, 来ると. What comes after it always follows, so it's never a request or a plan. For those, use ～たら.",
       ["子供の頃、夏になると、兄弟で毎日、あの川で泳いだんだ。", "When we were kids, every summer the two of us swam in that river every day."]
     ],
     "forms": {
@@ -1090,8 +1090,7 @@
         ["行く", "行くと", "go"],
         ["登る", "登ると", "climb"],
         ["なる", "なると", "become"],
-        ["来る", "来ると", "come"],
-        ["ない", "ないと", "not"]
+        ["来る", "来ると", "come"]
       ]
     },
     "more": [
@@ -1099,6 +1098,7 @@
       ["春になると、暖かくなる。", "When spring comes, it gets warm."],
       ["安ければ、買う。", "If it's cheap, I'll buy it."],
       ["家に着いたら、電話してね。", "Call me when you get home."],
+      "After a ない form, it's \"if not\": 行かないと、見えない, if you don't go, you can't see it. A ないと ending a sentence is short for ～ないといけない, have to.",
       "The と between two nouns (ユキとソラ) and after a quote (と思う) is another と, the one you know."
     ]
   }
