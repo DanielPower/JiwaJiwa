@@ -542,6 +542,38 @@ class StoryPathTest {
     }
 
     /**
+     * A lesson's button marks all its topic's points seen, and nothing else does, so reading a story in order
+     * meets each lesson once: ～てくれる's before Yuki's Song 1, not again before ch. 8's first ～てあげる (#897).
+     * Skipped where the dictionary isn't built.
+     */
+    @Test
+    fun `reading a story in order opens each topic's lesson once, with all its points`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            for (s in tools.catalog.series.filter { !it.prologue }) {
+                // Seen as the app keeps it: only the points of the lessons read, whole topics at a time.
+                val seen = HashSet<String>()
+                val opened = LinkedHashMap<String, String>()
+                for (step in tools.walk(s)) {
+                    val id = step.chapter.story.id
+                    val gap = StoryPath.gap(step.needs, { true }, seen, tools.catalog)
+                    for (topic in gap.topics) {
+                        val first = opened.putIfAbsent(topic, id)
+                        assertEquals(null, first, "${s.id}: $topic's lesson opens again before $id, after $first")
+                        seen += tools.catalog.topic(topic)?.points ?: listOf(topic)
+                    }
+                    seen += step.needs.teaches.flatMap { tools.catalog.topic(it)?.points.orEmpty() }
+                }
+                if (s.id == "yukis-song") {
+                    assertEquals("yukis-song/the-live-house", opened["te-kureru"], "Yuki's Song's ～てくれる lesson")
+                    assertTrue(setOf("te-kureru", "te-ageru", "te-morau").all { it in seen }, "all three points are met with it")
+                }
+            }
+        }
+    }
+
+    /**
      * A sense pin is checked against the real dictionary: it names one word
      * in its chapter and a sense that word has, and a word is pinned one way
      * in every story. Skipped where the dictionary isn't built.
