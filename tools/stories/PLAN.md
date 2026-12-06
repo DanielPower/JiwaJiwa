@@ -326,7 +326,7 @@ Library stories start from these named points (`stories.json` aliases, #709). Th
 | `core-3` | Kenta's Team's last | 940 | 71 | adds ～までに, ～でも, ～ながら, ～てほしい, the causative |
 | `core-4` | The Interview's last | 846 (as written) | 76 | adds ～てある, ～ところ / ～たばかり, ～かどうか, ～について, ～ことができる |
 | `core-5` | Saving the House's last | 884 (as written) | 80 | adds ～やすい / ～にくい, ～始める / ～続ける / ～終わる, ～ため(に), ～てくれませんか |
-| `core-end` | Spring Again's last | 1,200 | 84 | adds ほど, ～ことがある, ～ことにする, ～なさい / ～ろ |
+| `core-end` | Spring Again's last | 927 (as written) | 84 | adds ほど, ～ことがある, ～ことにする, ～なさい / ～ろ |
 
 As #684 says, most library stories start at `foundation-end`. A story starts at a core checkpoint only when it needs that grammar to read naturally (a mystery full of ～はず and the passive might start at `core-2`), and then it assumes only the core lessons it uses. Nothing in a library story depends on the core's plot.
 

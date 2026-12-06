@@ -2062,5 +2062,75 @@
       "With も, it's 'that happens too': 怖くなることもある, sometimes I get scared too.",
       "After ない, it's sometimes not: 来ないことがある, sometimes they don't come."
     ]
+  },
+  {
+    "id": "imperative",
+    "title": "～なさい / ～ろ",
+    "title_en": "Orders",
+    "points": [
+      "nasai",
+      "imperative"
+    ],
+    "summary": "～なさい gives a firm order, the way parents and teachers do: 寝なさい, go to bed. The plain command, 起きろ or 待て, is blunter still.",
+    "parts": [
+      [
+        "ちゃんと挨拶しなさい。",
+        "Say hello properly."
+      ],
+      "Take the verb's ます form and put ～なさい in place of ます: 寝ます, 寝なさい; します, しなさい. Parents say it to children, teachers to students; never say it to someone older.",
+      [
+        "早く寝なさい。",
+        "Go to bed now."
+      ],
+      "The plain command is blunter. A る verb swaps る for ろ: 起きる, 起きろ. Other verbs end on the え sound: 待つ, 待て; 行く, 行け. する is しろ, and 来る is 来い. Men say it to close friends, softened with よ: 食べろよ. To anyone else it's rude; ask with ～てください."
+    ],
+    "forms": {
+      "head": [
+        "Verb",
+        "Firm",
+        "Blunt"
+      ],
+      "rows": [
+        [
+          "食べる",
+          "食べなさい",
+          "食べろ",
+          "eat"
+        ],
+        [
+          "寝る",
+          "寝なさい",
+          "寝ろ",
+          "sleep"
+        ],
+        [
+          "待つ",
+          "待ちなさい",
+          "待て",
+          "wait"
+        ],
+        [
+          "行く",
+          "行きなさい",
+          "行け",
+          "go"
+        ],
+        [
+          "する",
+          "しなさい",
+          "しろ",
+          "do"
+        ],
+        [
+          "来る",
+          "来なさい",
+          "来い",
+          "come"
+        ]
+      ]
+    },
+    "more": [
+      "Fans shout it at a game, 行け, and it's what you say to a dog: 待て, stay."
+    ]
   }
 ]
