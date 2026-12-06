@@ -29,12 +29,12 @@ class LessonReadButtonTest {
         paragraphs = emptyList(), speakers = emptyList(), words = emptyMap(), statuses = emptyMap(), lesson = topic,
     )
 
-    private fun show(then: NextStep?, paneHeight: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp(0f)) = compose.setContent {
+    private fun show(then: NextStep?) = compose.setContent {
         MaterialTheme { WithDefaultFonts {
             LessonPage(
                 state = Screen.StoryReader(reading, ReaderStyle(), then = then), topic = topic, size = 26f, family = FontFamily.Default,
                 selected = null, lit = emptySet(), washed = emptySet(), spoken = null,
-                onTap = {}, onHold = {}, onBlank = {}, onRead = {}, onPlayLine = {}, paneHeight = paneHeight,
+                onTap = {}, onHold = {}, onBlank = {}, onRead = {}, onPlayLine = {},
             )
         } }
     }

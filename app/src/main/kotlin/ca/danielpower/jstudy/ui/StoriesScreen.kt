@@ -68,7 +68,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -1673,20 +1672,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         // Always there over the story's text or a grammar page, so it never covers them and nothing moves when it fills.
         // Away from the text it would only sit empty, so it shows there just while something's open.
         val pane = paneShown(anyOpen, finished = state.impact != null, onStamp = onStamp)
-        // Large text gets a taller pane, though not as much taller, so the story keeps most of the screen.
-        // A grammar page keeps the usual one: it scrolls as one long page, and needs the room more (#577).
-        // A lesson's pane starts as a slim strip with its one line, so the explanation comes first, and
-        // opens to full height when a word is tapped; the page scrolls by as much, so nothing moves (#895).
-        val fontScale = LocalDensity.current.fontScale
-        val slim = reading.lesson != null && !anyOpen
-        val paneHeight by animateDpAsState(
-            when {
-                slim -> PANE_SLIM_HEIGHT * fontScale.coerceIn(1f, 2f)
-                reading.lesson != null -> PANE_HEIGHT
-                else -> PANE_HEIGHT * fontScale.coerceIn(1f, 1.4f)
-            },
-            tween(150), label = "pane height",
-        )
+        val paneHeight = paneHeight(lesson = reading.lesson != null, LocalDensity.current.fontScale)
         // A grammar point followed from the open word's card, which takes the card's place until you go back.
         // Kept per word, so one followed in one word's card doesn't carry over to the next.
         var followed by remember(open) { mutableStateOf<GrammarPoint?>(null) }
@@ -1802,7 +1788,6 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                     onRead = vm::readAfterLesson,
                     onPlayLine = vm::playStoryLine,
                     onTildeShown = vm::tildeNoteShown,
-                    paneHeight = paneHeight,
                     modifier = Modifier.weight(1f).fillMaxWidth().then(tapToClear),
                 )
             } else if (style.vertical && !reading.glossed) {
@@ -2188,7 +2173,6 @@ internal fun LessonPage(
     onPlayLine: (Int) -> Unit,
     modifier: Modifier = Modifier,
     onTildeShown: () -> Unit = {},
-    paneHeight: Dp = 0.dp,
 ) {
     val reading = state.reading
     val blocks = remember(topic) { Lessons.blocks(topic) }
@@ -2282,15 +2266,7 @@ internal fun LessonPage(
             Text(label, textAlign = TextAlign.Center)
         }
     }
-    // The pane above grows when a word opens in it; the page scrolls by as much, so the text stays where it was (#234).
     val scroll = rememberScrollState()
-    val density = LocalDensity.current
-    var seenPane by remember { mutableStateOf(paneHeight) }
-    LaunchedEffect(paneHeight) {
-        val grew = with(density) { (paneHeight - seenPane).toPx() }
-        seenPane = paneHeight
-        if (grew != 0f) scroll.scrollBy(grew)
-    }
     Column(modifier) {
         // Faded at the foot while there's more below, so a note under the fold reads as more to come (#995).
         Column(
@@ -2535,6 +2511,15 @@ internal fun pageLabel(current: Int, count: Int): String? =
  * or wherever something is [open] in it. The stamp's page and the summary
  * have nothing to look up, so there it would only sit empty.
  */
+/**
+ * The word pane's height, the same whether it's empty or has a word open, so nothing under it ever moves.
+ * Large text gets a taller pane, though not as much taller, so the story keeps most of the screen. A grammar
+ * page keeps the usual one: it scrolls as one long page, and needs the room more (#577). It used to start as
+ * a slim strip on a lesson and grow when a word opened, which pushed the lesson down and back (#895, #1016).
+ */
+internal fun paneHeight(lesson: Boolean, fontScale: Float): Dp =
+    if (lesson) PANE_HEIGHT else PANE_HEIGHT * fontScale.coerceIn(1f, 1.4f)
+
 internal fun paneShown(open: Boolean, finished: Boolean, onStamp: Boolean): Boolean =
     open || !(finished || onStamp)
 
@@ -2621,7 +2606,6 @@ internal fun pageLabelHeight(): Dp {
 private val PARAGRAPH_GAP = 16.dp
 /** Tall enough for a word's first meaning or two and its buttons; the rest scrolls. */
 private val PANE_HEIGHT = 160.dp
-private val PANE_SLIM_HEIGHT = 44.dp
 
 /** Under the word warm-up 1 opens on its own (#843). */
 internal const val TAP_INTRO = "Tap any word to see what it means."
