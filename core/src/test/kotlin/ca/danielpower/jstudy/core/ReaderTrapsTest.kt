@@ -165,6 +165,17 @@ class ReaderTrapsTest {
         Case("急ぎすぎです。", "急ぎ", "急ぐ", "いそぎ", "いそぐ", "sugiru"),
         Case("急ぎすぎ。", "すぎ", "すぎる", "すぎ", null, "sugiru"),
         Case("部屋に入っちゃだめだよ。", "ちゃ", "ちゃ", "ちゃ", null, "te-wa-ikenai"),
+        // The polite ～ちゃう and ～じゃう, which the tokenizer sometimes cuts into ちゃ, い and ます (#917), are ～てしまう like the plain ones.
+        Case("宿題を忘れちゃいました。", "忘れちゃいました", "忘れる", "わすれちゃいました", "わすれる", "te-shimau"),
+        Case("忘れちゃいます。", "忘れちゃいます", "忘れる", "わすれちゃいます", "わすれる", "te-shimau"),
+        Case("忘れちゃいません。", "忘れちゃいません", "忘れる", "わすれちゃいません", "わすれる", "te-shimau"),
+        Case("本を読んじゃいました。", "読んじゃいました", "読む", "よんじゃいました", "よむ", "te-shimau"),
+        Case("読んじゃいます。", "読んじゃいます", "読む", "よんじゃいます", "よむ", "te-shimau"),
+        Case("読んじゃいません。", "読んじゃいません", "読む", "よんじゃいません", "よむ", "te-shimau"),
+        Case("帰っちゃいました。", "帰っちゃいました", "帰る", "かえっちゃいました", "かえる", "te-shimau"),
+        Case("忘れてしまいました。", "忘れてしまいました", "忘れる", "わすれてしまいました", "わすれる", "te-shimau"),
+        Case("忘れてしまいます。", "忘れてしまいます", "忘れる", "わすれてしまいます", "わすれる", "te-shimau"),
+        Case("忘れてしまいません。", "忘れてしまいません", "忘れる", "わすれてしまいません", "わすれる", "te-shimau"),
         Case("静かに歩いた。", "に", "に", "に", null, "ku-adverb"),
         Case("楽しそうに歌った。", "に", "に", "に", null, "ku-adverb"),
         Case("ソラの笑う声。", "の", "の", "の", null, "no"),
@@ -518,6 +529,18 @@ class ReaderTrapsTest {
             val wanted = listOf("僕の字だ。", "ソラの字で！", "木村さんの字だ。", "生徒の字だ。", "彼の字だ。", "母の字だ。", "子供の字だ。").associateWith { "handwriting" } +
                 listOf("メニューの字が、読みにくい。", "大阪の字の前で止まった。", "古い字だ。", "日本の字は難しい。").associateWith { "character (esp. kanji)" }
             assertEquals(wanted, wanted.mapValues { (text, _) -> meaning(text) })
+        }
+    }
+
+    @Test
+    fun `a じゃ and い after a noun are not the polite ちゃいます`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            for (text in listOf("今日は先生じゃいます。", "犬じゃいません。", "ここにいちゃだめ。", "見ちゃいけません。")) {
+                val shimau = tools.reader.words(text).filter { w -> w.grammar.any { it.point.id == "te-shimau" } }
+                assertEquals(emptyList(), shimau.map { it.surface }, text)
+            }
         }
     }
 

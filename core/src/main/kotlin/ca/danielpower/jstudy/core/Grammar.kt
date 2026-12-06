@@ -646,6 +646,8 @@ internal object Grammar {
             listOf(te, dependentVerb("しまう")),
             // The tokenizer sometimes takes ちゃう for a verb of its own (帰っちゃう).
             listOf(Step(false) { it.pos == "動詞" && it.base in setOf("ちゃう", "じゃう", "ちまう") }),
+            // Before ます it cuts ちゃ and い apart (忘れちゃいます, 読んじゃいました).
+            listOf(particle("ちゃ", "じゃ", pos2 = "接続助詞"), dependentVerb("いる")),
         )
         point(
             "te-miru", "～てみる", 4, "try doing",

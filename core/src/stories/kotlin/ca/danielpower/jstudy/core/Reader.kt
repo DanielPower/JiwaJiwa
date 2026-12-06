@@ -661,9 +661,12 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
                 t.pos == "動詞" && t.pos2 == "接尾" -> true
                 t.pos == "助詞" && t.pos2 == "接続助詞" && t.base in CONNECTIVES -> true
                 t.pos == "助詞" && t.pos2 == "並立助詞" && t.base == "たり" -> true
+                // 忘れちゃいます: the tokenizer cuts ちゃ and い off, where 忘れちゃいました it keeps whole.
+                t.isShrunkTe && prev.pos == "動詞" && tokens.getOrNull(i + 1)?.let { it.pos == "動詞" && it.pos2 == "非自立" && it.base == "いる" } == true &&
+                    tokens.getOrNull(i + 2)?.let { it.pos == "助動詞" && it.base == "ます" } == true -> true
                 comesWithout(tokens, i) -> false
                 t.pos == "動詞" && t.pos2 == "非自立" ->
-                    prev.base in setOf("て", "で", "ば") || t.base in CONTRACTIONS
+                    prev.base in setOf("て", "で", "ば") || t.base in CONTRACTIONS || (t.base == "いる" && prev.isShrunkTe)
                 // The tokenizer sometimes takes ちゃう for a verb of its own (帰っちゃう).
                 t.pos == "動詞" && t.base in CONTRACTIONS -> prev.form == "連用タ接続"
                 t.pos == "形容詞" && t.pos2 == "非自立" -> true
@@ -892,12 +895,14 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
                             next.pos == "助動詞" && next.type == "特殊・タ" -> out += "ongoing or resulting state"
                         }
                         "ば" -> out += "conditional (if)"
+                        "ちゃ", "じゃ" -> if (next?.base == "いる") out += "completely or regrettably"
                         "ながら" -> out += "while"
                         "つつ" -> out += "while"
                         "たり" -> out += "things like"
                     }
                     t.pos == "動詞" && (t.pos2 == "非自立" || t.base in CONTRACTIONS) -> {
-                        val meaning = AUXILIARY_VERBS[t.base]
+                        // The い of ちゃいます is the ちゃ's, not ～ている.
+                        val meaning = if (t.base == "いる" && (if (i == 0) head else rest[i - 1]).isShrunkTe) null else AUXILIARY_VERBS[t.base]
                         if (meaning != null) out += meaning
                         if (t.form.startsWith("命令") && t.base != "くださる") out += "imperative"
                     }
@@ -1005,6 +1010,9 @@ internal fun Token.morpheme(): Morpheme {
         pronunciation = pronunciation.takeIf { it != "*" },
     )
 }
+
+/** The ちゃ or じゃ of ～ちゃう and ～じゃう, which the tokenizer cuts off before い in ～ちゃいます. */
+internal val Morpheme.isShrunkTe: Boolean get() = pos == "助詞" && pos2 == "接続助詞" && base in setOf("ちゃ", "じゃ")
 
 /** The 方 of ～方 ("how to"), as the tokenizer gives it after a verb's stem (行き方) and [Tokens] splits it off (作り方). */
 internal val Morpheme.isHowTo: Boolean get() = pos == "名詞" && pos2 == "接尾" && base == "方" && Kana.toHiragana(readingOrSurface) == "かた"
