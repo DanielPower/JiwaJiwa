@@ -808,7 +808,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   which marks its points seen (the `grammar_seen` value, no cards) and
   the day the topic was learned (`grammar_days`, `id:day` pairs; topics
   learned before it existed have no day). It's
-  also on the Grammar list on the Dictionary tab, and a grammar point's note in
+  also on the Grammar list on the Dictionary tab (a topic not met yet stays closed there, greyed, saying where it opens: "Opens before The White Car, ch. 2", from the same first open chapter `StoryPath.lessonChapters` gives the lock sheets, else "Opens when a story needs it"; core `GrammarOpens`, #893), and a grammar point's note in
   the reader links to its topic's page; Back returns to the same page of
   the story. A few topics are about words, not endings (counting:
   三本, 一回): their point has no pattern (`inText = false`), so nothing

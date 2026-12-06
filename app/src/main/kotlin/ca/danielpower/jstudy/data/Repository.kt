@@ -452,7 +452,7 @@ data class StoryLine(
 )
 
 /** A grammar topic for the Dictionary tab's Grammar list: whether you've met it, where it's taught, and its page. */
-data class GrammarRow(val topic: GrammarTopic, val seen: Boolean, val taughtIn: ChapterEntry?, val pageId: Long)
+data class GrammarRow(val topic: GrammarTopic, val seen: Boolean, val taughtIn: ChapterEntry?, val pageId: Long, val opensIn: ChapterEntry? = null)
 
 /** The story reader's typefaces: two sans serifs and a serif, all bundled under the OFL. */
 enum class ReaderFont { SANS, SERIF, ROUNDED }
@@ -1808,10 +1808,13 @@ class Repository internal constructor(
         val saved = savedPath()
         val seen = seenGrammar()
         val chapters = storyPath().flatMap { it.chapters }
+        // Where an unmet topic's lesson opens: the first open chapter that brings it in, as the lock sheets and Next have it.
+        val bringing = lessonChapters(chapters)
         val rows = catalog.grammar.mapNotNull { topic ->
             val page = saved[topic.page.id] ?: return@mapNotNull null
             val taughtIn = introducing(topic.id, chapters).let { c -> c.firstOrNull { it.read } ?: c.firstOrNull() }
-            GrammarRow(topic, seen.containsAll(topic.points), taughtIn, page.id)
+            val met = seen.containsAll(topic.points)
+            GrammarRow(topic, met, taughtIn, page.id, opensIn = if (met) null else bringing[topic.id]?.firstOrNull())
         }
         val (met, unmet) = rows.partition { it.seen }
         return met.reversed() + unmet
