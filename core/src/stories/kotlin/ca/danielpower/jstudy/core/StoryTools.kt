@@ -105,6 +105,12 @@ class JdbcLexicon(private val conn: Connection) : Lexicon {
     fun entry(id: Long): Entry? =
         query("SELECT kana, jlpt FROM word WHERE id = ?", id.toString()) { Entry(getString(1), getInt(2)) }.firstOrNull()
 
+    /** What [StoryReadings.of] needs of an entry: its kanji spelling, its kana and every kana spelling. */
+    fun readingEntry(id: Long): StoryReadings.Entry? =
+        query("SELECT kanji, kana FROM word WHERE id = ?", id.toString()) { getString(1) to getString(2) }.firstOrNull()?.let { (kanji, kana) ->
+            StoryReadings.Entry(kanji, kana, spellings(id).filter { it.second }.map { it.first })
+        }
+
     /** An entry's spellings, kanji and kana, each with whether it's kana; empty for no such entry. */
     fun spellings(id: Long): List<Pair<String, Boolean>> =
         query("SELECT text, is_kana FROM form WHERE word_id = ? ORDER BY ord", id.toString()) { getString(1) to (getInt(2) == 1) }
@@ -285,6 +291,16 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         storyPins.filter { it.words.size == 1 && it.number in 1..lexicon.senseCount(it.words.single()) }
             // Chapters count senses from 1, as the word's page numbers them; the app indexes them from 0.
             .associate { it.words.single() to it.number - 1 }
+    }
+
+    /**
+     * The reading the stories give each word whose entry heads it with another
+     * of its readings, as the app reads them (stories/readings.json): the first
+     * met, in path order. The kana prologue is left out, as for [Headword.storySpellings].
+     */
+    val readings: Map<Long, StoryReadings.Reading> by lazy {
+        val chapters = catalog.chapters.filter { !it.first.prologue }.map { text.getValue(it.second.story.id) }
+        StoryReadings.of(chapters, lexicon::readingEntry) { kanji, kana -> Reader.ruby(kanji, kana) }
     }
 
     private val bySeries = catalog.series.associateBy { it.id }

@@ -9,6 +9,7 @@ import java.io.File
  * chapter and grammar page as read (read/, with the Japanese in grammar
  * pages' notes), where each grammar topic is used (lines.json), and the
  * sense the stories teach for words whose first sense isn't it (senses.json),
+ * the reading they give words whose entry heads them with another (readings.json),
  * the kana each chapter introduces, for its preview (kana.json), and the
  * most common N5 words, by id, whose count opens gated grammar (common.json),
  * and what each library story assumes (assumes.json, not read by the app yet: #706).
@@ -23,6 +24,7 @@ fun main(args: Array<String>) {
         for ((file, text) in StoryText.write(tools.text + tools.runs)) File(out, "read/$file").writeText(text)
         File(out, "lines.json").writeText(TopicLines.write(tools.lines))
         File(out, "senses.json").writeText(StorySenses.write(tools.senses))
+        File(out, "readings.json").writeText(StoryReadings.write(tools.readings))
         File(out, "kana.json").writeText(StoryKana.write(tools.kana))
         File(out, "common.json").writeText(tools.common.joinToString(",", "[", "]\n"))
         File(out, "assumes.json").writeText(tools.assumesJson())
