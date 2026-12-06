@@ -844,7 +844,7 @@ internal object Grammar {
         )
         point(
             "nasai", "～なさい", 4, "do (an order)",
-            "A firm instruction, as from a parent or teacher, or in test questions.",
+            "A firm instruction, as from a parent or teacher, or in test questions. The plain command, ～ろ (起きろ), is blunter.",
             "早く寝なさい。", "Go to bed now.",
             listOf(dependentVerb("なさる")),
         )
