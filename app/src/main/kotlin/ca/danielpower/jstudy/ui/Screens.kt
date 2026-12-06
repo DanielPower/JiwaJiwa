@@ -49,6 +49,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -89,11 +90,28 @@ import java.time.format.FormatStyle
 import java.util.Locale
 import kotlinx.coroutines.delay
 
+/** The key Read's or a story page's saveable state is kept under in [App]: one per visit ([Screen.Stories.visit]), none for other screens. */
+internal fun readKey(screen: Screen): String? = when (screen) {
+    is Screen.Stories -> "stories:${screen.visit}"
+    is Screen.Series -> "series:${screen.visit}"
+    else -> null
+}
+
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun App(vm: AppViewModel, screen: Screen) {
     // Kept here so the list keeps its place while a word is open.
     val dictionaryList = rememberLazyListState()
+    // Read and a story's page keep their scroll, folds and lock sheet while a word opened from them is showing,
+    // for as long as that visit lasts (#973).
+    val readState = rememberSaveableStateHolder()
+    val readKey = readKey(screen)
+    val lastReadKey = remember { arrayOfNulls<String>(1) }
+    LaunchedEffect(readKey) {
+        if (readKey == null || readKey == lastReadKey[0]) return@LaunchedEffect
+        lastReadKey[0]?.let(readState::removeState)
+        lastReadKey[0] = readKey
+    }
     val theme by vm.theme.collectAsStateWithLifecycle()
     val tab = when (screen) {
         is Screen.Home -> Tab.HOME
@@ -139,8 +157,8 @@ fun App(vm: AppViewModel, screen: Screen) {
                     is Screen.WordPage -> WordScreen(screen, vm)
                     is Screen.KanjiPage -> KanjiScreen(screen, vm)
                     is Screen.RenshuuImport -> RenshuuImportScreen(screen.step, vm)
-                    is Screen.Stories -> StoriesScreen(screen, vm)
-                    is Screen.Series -> SeriesScreen(screen, vm)
+                    is Screen.Stories -> readState.SaveableStateProvider(readKey!!) { StoriesScreen(screen, vm) }
+                    is Screen.Series -> readState.SaveableStateProvider(readKey!!) { SeriesScreen(screen, vm) }
                     is Screen.StoryReader -> StoryReaderScreen(screen, vm)
                 }
             }
