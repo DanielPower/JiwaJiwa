@@ -470,7 +470,18 @@ data class ReadImpact(
  * A way on from a chapter's end page. A library story it opened ([libraryStory], by story id) is a link to that
  * story's page under the line "Now open in your Library", with its [label] the story's name (#904).
  */
-data class NextStep(val storyId: Long, val label: String, val branch: NextStep? = null, val libraryStory: String? = null)
+/**
+ * A way on from a chapter's end page. [overLimit] when reading it goes past today's new-word limit, with [nothingNew],
+ * Home's pick then, as a quiet second way on (#994).
+ */
+data class NextStep(
+    val storyId: Long,
+    val label: String,
+    val branch: NextStep? = null,
+    val libraryStory: String? = null,
+    val overLimit: Boolean = false,
+    val nothingNew: NextStep? = null,
+)
 
 /** A chapter or grammar page ([id]) to reopen, and the chapter a grammar page leads into ([then]). */
 data class Reopen(val id: Long, val then: Long? = null)
@@ -1686,12 +1697,13 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     /**
-     * After [chapter]: the chapter Home's card offers ([Repository.nextAfter]), so the two never disagree (#828). It's
+     * After [chapter]: the chapter Home's card offers ([Repository.endNext]), so the two never disagree (#828). It's
      * its story's next chapter you haven't read unless Home sends you elsewhere, as past a grammar lock or a story
-     * with nothing new.
+     * with nothing new. Past today's limit it's still the path's next, with Home's nothing-new pick under it (#994).
      */
     private fun nextStep(chapter: ChapterEntry): NextStep? = repo.onePath {
-        val next = repo.nextAfter(now()) ?: return@onePath null
+        val end = repo.endNext(now())
+        val next = end.chapter ?: return@onePath null
         // It's the next in order whatever the daily limit (#282); past it, the label says how many new words it adds.
         val pace = repo.pace(now())
         fun adds(c: ChapterEntry) = if (repo.isWarmUp(c.story)) 0 else c.gap.newWords
@@ -1701,7 +1713,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             next.series.kind == StoryKind.LIBRARY -> "Library: ${next.series.title}"
             else -> "Next story: ${next.series.title}"
         }
-        val step = NextStep(next.story.id, pace.withNew(label, adds(next)))
+        val nothingNew = end.nothingNew?.let {
+            val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
+            NextStep(it.story.id, "or read $name · nothing new")
+        }
+        val step = NextStep(next.story.id, pace.withNew(label, adds(next)), overLimit = end.overLimit, nothingNew = nothingNew)
         // A story that branches off here, as a quiet second way on (#295); Next stays the main one.
         val branch = repo.branchesOpenedBy(chapter).firstOrNull { it.next!!.story.id != step.storyId }
         // A library story isn't Next (#904): the end page points to its page in the library instead.

@@ -2619,21 +2619,39 @@ class Repository internal constructor(
      * The chapter Home suggests reading, which Read leads with as "Next on your path": the same pick
      * ([nextUp]), so the two never disagree. Days away only decide whether reviews come first, not the chapter.
      */
-    fun suggestedChapter(now: Long): ChapterEntry? = onePath {
-        when (val next = nextUp(now, daysAway = 0)) {
-            is NextUp.Read -> next.chapter.item
-            is NextUp.Review -> next.orRead?.item
-            is NextUp.Done -> next.tomorrow?.item
-            is NextUp.Waiting, NextUp.AllRead -> null
-        }
+    fun suggestedChapter(now: Long): ChapterEntry? = onePath { pickedChapter(nextUp(now, daysAway = 0)) }
+
+    private fun pickedChapter(next: NextUp<ChapterEntry>): ChapterEntry? = when (next) {
+        is NextUp.Read -> next.chapter.item
+        is NextUp.Review -> next.orRead?.item
+        is NextUp.Done -> next.tomorrow?.item
+        is NextUp.Waiting, NextUp.AllRead -> null
     }
 
     /**
      * Where a chapter's end page goes on to: the chapter Home's card offers ([suggestedChapter]), so the end page's Next
      * and Home always name the same one (#828). Home takes its story's next chapter first, passes over stories with
      * nothing new, and stops at a grammar lock for the lesson's chapter, so the end page does too.
+     *
+     * Past today's new-word limit Home offers something with nothing new instead, but the end page keeps to the
+     * chapter Home would lead with within it, the path's next (#282, #994), and says the limit is reached; Home's
+     * pick is then [EndNext.nothingNew].
      */
-    fun nextAfter(now: Long): ChapterEntry? = suggestedChapter(now)
+    fun nextAfter(now: Long): ChapterEntry? = endNext(now).chapter
+
+    /** The end page's Next ([nextAfter]) and, when it's past today's limit, Home's pick with nothing new. */
+    fun endNext(now: Long): EndNext = onePath {
+        val (up, current) = homePicks(now, daysAway = 0)
+        val home = pickedChapter(up)
+        if (current != null && pace(now).over(current.newWords)) {
+            EndNext(current.item, overLimit = true, nothingNew = home?.takeIf { it.story.id != current.item.story.id })
+        } else {
+            EndNext(home, overLimit = false, nothingNew = null)
+        }
+    }
+
+    /** Where a chapter's end page goes ([endNext]): [chapter], past today's limit when [overLimit], or [nothingNew] instead. */
+    data class EndNext(val chapter: ChapterEntry?, val overLimit: Boolean, val nothingNew: ChapterEntry?)
 
     /** What each open main-line story in [path] says it follows, by story id, while that's unread ([followNotes]). */
     fun follows(path: List<SeriesEntry>): Map<String, String> = catalog.followNotes(path)
@@ -2752,7 +2770,10 @@ class Repository internal constructor(
     fun libraryNoteSeen() = store.setValues(mapOf(LIBRARY_NOTE to NOTE_SEEN))
 
     /** What Home suggests: see [Suggest.next]. */
-    private fun nextUp(now: Long, daysAway: Int): NextUp<ChapterEntry> {
+    private fun nextUp(now: Long, daysAway: Int): NextUp<ChapterEntry> = homePicks(now, daysAway).first
+
+    /** Home's card ([nextUp]) and the chapter it would lead with within today's limit ([Suggest.current]). */
+    private fun homePicks(now: Long, daysAway: Int): Pair<NextUp<ChapterEntry>, Candidate<ChapterEntry>?> {
         val path = storyPath()
         val chapters = path.flatMap { it.chapters }
         val place = readerPlace()
@@ -2810,10 +2831,11 @@ class Repository internal constructor(
             )
         }
         val pace = pace(now)
+        val currentCandidate = current?.let { candidate(it, place) }
         return Suggest.next(
             pace,
             due = pace.reviewsDue,
-            current = current?.let { candidate(it, place) },
+            current = currentCandidate,
             nothingNew = nothingNew?.let { candidate(it, place) },
             anyRead = chapters.any { it.read },
             daysAway = daysAway,
@@ -2825,7 +2847,7 @@ class Repository internal constructor(
                     ?.first?.takeIf { c -> !c.ready && !c.warmUp }
             },
             alongside = alongside?.let { candidate(it, place) },
-        )
+        ) to currentCandidate
     }
 
     /**
