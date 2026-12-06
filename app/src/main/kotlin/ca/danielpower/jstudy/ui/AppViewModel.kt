@@ -332,11 +332,16 @@ sealed interface Screen {
         /** When each library story first opened for you ([Repository.libraryOpened]), by id, and the time now, for the "New" mark (#904). */
         val opened: Map<String, Long> = emptyMap(),
         val now: Long = 0,
+        /**
+         * Which time you came to Read: the list's scroll, folds and view last as long as this does, and so do the
+         * lock sheet's, per chapter ([rememberLockFolds]; #973).
+         */
+        val visit: Long = 0,
     ) : Screen
 
     /** A story with more than one chapter: its chapters, and why one is locked once you tap it. */
-    /** [lines] as for [Stories]. */
-    data class Series(val entry: SeriesEntry, val lock: LockInfo? = null, val lines: Map<String, LinePreview> = emptyMap()) : Screen
+    /** [lines] and [visit] as for [Stories]. */
+    data class Series(val entry: SeriesEntry, val lock: LockInfo? = null, val lines: Map<String, LinePreview> = emptyMap(), val visit: Long = 0) : Screen
 
     data class StoryReader(
         val reading: StoryReading,
@@ -538,6 +543,14 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     /** Where Back goes from kanji pages and the words opened from them, most recent last. */
     private val trail = ArrayDeque<Screen>()
+    /**
+     * Counts the times Read or a story's page was come to afresh, so Back to one keeps its place and a new visit
+     * starts at the top. Saved, as [App]'s holder keeps each visit's state across process death: counting from
+     * 0 again would hand a new visit an old one's scroll and folds.
+     */
+    private var visits: Long
+        get() = saved.get<Long>(VISITS) ?: 0L
+        set(value) { saved[VISITS] = value }
     private var searchJob: Job? = null
     private var importJob: Job? = null
 
@@ -1333,7 +1346,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         showStories()
     }
 
-    private fun showStories(nothingNewFirst: Boolean = false) = repo.onePath {
+    /**
+     * [visit] and [lock] are the Read tab's Back returns to, set with the rest at once so the sheet never closes
+     * in between (#973); else a refresh keeps the visit showing, and coming from elsewhere starts one.
+     */
+    private fun showStories(nothingNewFirst: Boolean = false, visit: Long? = null, lock: LockInfo? = null) = repo.onePath {
         val path = repo.storyPath()
         // Worked out once: Nothing new ranks it first, and the path bar's line names it.
         val reading = repo.reading(path)
@@ -1372,6 +1389,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             showLevel = repo.readLevel() != ReadLevel.NONE,
             opened = opened,
             now = at,
+            visit = visit ?: (_screen.value as? Screen.Stories)?.visit ?: ++visits,
+            lock = lock,
         )
     }
 
@@ -1424,9 +1443,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         if (entry.series.single) entry.chapters.firstOrNull()?.let { beginStory(it.story.id) } else showSeries(id)
     }
 
-    private fun showSeries(id: String) {
+    private fun showSeries(id: String, visit: Long? = null, lock: LockInfo? = null) {
         val entry = repo.warmUpsAside()?.takeIf { it.series.id == id } ?: repo.storyPath().firstOrNull { it.series.id == id } ?: return showStories()
-        _screen.value = Screen.Series(entry, lines = repo.firstLines(entry.chapters.filter { it.ready || it.read }))
+        val kept = visit ?: (_screen.value as? Screen.Series)?.takeIf { it.entry.series.id == id }?.visit ?: ++visits
+        _screen.value = Screen.Series(entry, lines = repo.firstLines(entry.chapters.filter { it.ready || it.read }), visit = kept, lock = lock)
     }
 
     /** Home's Waiting card (#800): the story's page, or Read for a one-chapter story, with why [chapter] is locked. */
@@ -2016,13 +2036,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             null, is Screen.Home -> showHome()
             is Screen.WordPage -> showWord(screen.detail.word.id, screen.fromLock)
             // A lock sheet comes back as the words you've learned since leave it; once the chapter opens it goes (#938).
-            is Screen.Stories -> if (screen.lock == null) _screen.value = screen else {
-                showStories()
-                reopenLock(screen.lock.entry.chapter.story.id)
+            is Screen.Stories -> if (screen.lock == null) _screen.value = screen else repo.onePath {
+                showStories(visit = screen.visit, lock = lockStill(screen.lock.entry.chapter.story.id))
             }
-            is Screen.Series -> if (screen.lock == null) _screen.value = screen else {
-                showSeries(screen.entry.series.id)
-                reopenLock(screen.lock.entry.chapter.story.id)
+            is Screen.Series -> if (screen.lock == null) _screen.value = screen else repo.onePath {
+                showSeries(screen.entry.series.id, visit = screen.visit, lock = lockStill(screen.lock.entry.chapter.story.id))
             }
             is Screen.KanjiPage -> repo.kanjiDetail(screen.detail.kanji.literal)?.let { _screen.value = Screen.KanjiPage(it) }
             is Screen.StatsPage -> _screen.value = Screen.StatsPage(repo.stats(now()))
@@ -2043,16 +2061,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         advance()
     }
 
-    private fun reopenLock(chapterId: String) {
-        val lock = repo.lockInfo(chapterId)?.takeUnless { it.entry.ready } ?: return
-        _screen.update {
-            when (it) {
-                is Screen.Series -> it.copy(lock = lock)
-                is Screen.Stories -> it.copy(lock = lock)
-                else -> it
-            }
-        }
-    }
+    /** The lock sheet [chapterId] had, as the words you've learned since leave it; none once the chapter opens. */
+    private fun lockStill(chapterId: String): LockInfo? = repo.lockInfo(chapterId)?.takeUnless { it.entry.ready }
 
     /** "Learn this word" on a word page opened from a lock sheet. */
     fun learnWord() = wordAction { repo.startWord(it, now()) }
@@ -2065,6 +2075,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         private const val READER = "reader"
         private const val READER_AT = "reader_at"
         private const val READER_THEN = "reader_then"
+        private const val VISITS = "visits"
 
         /** Search hits beyond the JLPT words to list, best first. */
         private const val MAX_OTHER_HITS = 200

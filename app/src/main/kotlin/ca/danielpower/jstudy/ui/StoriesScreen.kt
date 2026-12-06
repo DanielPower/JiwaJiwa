@@ -65,6 +65,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -503,9 +505,10 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
             }
         }
     }
+    val lockFolds = rememberLockFolds(state.lock)
     state.lock?.let { lock ->
         ModalBottomSheet(onDismissRequest = vm::closeLock, modifier = Modifier.statusBarsPadding(), sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surface) {
-            LockSheet(lock, vm)
+            LockSheet(lock, vm, lockFolds)
         }
     }
     if (state.picking) {
@@ -1177,9 +1180,10 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
             )
         }
     }
+    val lockFolds = rememberLockFolds(state.lock)
     state.lock?.let { lock ->
         ModalBottomSheet(onDismissRequest = vm::closeLock, modifier = Modifier.statusBarsPadding(), sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surface) {
-            LockSheet(lock, vm)
+            LockSheet(lock, vm, lockFolds)
         }
     }
 }
@@ -1325,14 +1329,35 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
     }
 }
 
+/**
+ * A lock sheet's folds and scroll, kept by the screen under it: the sheet's window has a saved-state registry of
+ * its own, so state remembered inside it is lost when a word opened from it covers the screen (#973). [words]
+ * is null until you open or close the word fold, which starts open unless the lessons fold.
+ */
+@Stable
+internal class LockFolds(later: MutableState<Boolean>, words: MutableState<Boolean?>, val scroll: ScrollState) {
+    var later by later
+    var words by words
+}
+
+/** [LockFolds] for [lock]'s chapter, saveable, so they last while its screen's visit does. */
+@Composable
+internal fun rememberLockFolds(lock: LockInfo?): LockFolds {
+    val chapter = lock?.entry?.chapter?.story?.id
+    val later = rememberSaveable(chapter) { mutableStateOf(false) }
+    val words = rememberSaveable(chapter) { mutableStateOf<Boolean?>(null) }
+    val scroll = rememberSaveable(chapter, saver = ScrollState.Saver) { ScrollState(0) }
+    return remember(later, words, scroll) { LockFolds(later, words, scroll) }
+}
+
 /** What a locked chapter is missing, and the open chapters that have the most of it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LockSheet(lock: LockInfo, vm: AppViewModel) {
+internal fun LockSheet(lock: LockInfo, vm: AppViewModel, folds: LockFolds) {
     val entry = lock.entry
     val gap = entry.gap
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
+        Modifier.fillMaxWidth().verticalScroll(folds.scroll).padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         SectionLabel(if (entry.series.single) "Locked" else "Chapter ${entry.chapter.number} · locked")
@@ -1359,7 +1384,7 @@ private fun LockSheet(lock: LockInfo, vm: AppViewModel) {
         // A row a topic, to the nearest open chapter that brings it in, lesson first. No row for a gated one.
         // Past a few, only those you can tap now, with the rest folded ([lockTopicRows]).
         val (shownRows, foldedRows) = lockTopicRows(lock.grammar)
-        var laterOpen by remember(lock) { mutableStateOf(false) }
+        val laterOpen = folds.later
         val rows = if (laterOpen) shownRows + foldedRows else shownRows
         if (rows.isNotEmpty()) Column {
             for (t in rows) {
@@ -1381,7 +1406,7 @@ private fun LockSheet(lock: LockInfo, vm: AppViewModel) {
         }
         if (foldedRows.isNotEmpty()) {
             val label = if (shownRows.isEmpty()) "Lessons it waits on" else "Other lessons"
-            FoldRow("$label · ${foldedRows.size}", laterOpen) { laterOpen = !laterOpen }
+            FoldRow("$label · ${foldedRows.size}", laterOpen) { folds.later = !laterOpen }
         }
         // Gated: the chapters that would raise its count, as only the common words do (#633).
         if (lock.commonOf != null) {
@@ -1391,13 +1416,13 @@ private fun LockSheet(lock: LockInfo, vm: AppViewModel) {
             }
         }
         // With many lessons to go, its words are a long list it won't open on anyway: fold them too.
-        var wordsOpen by remember(lock) { mutableStateOf(foldedRows.isEmpty()) }
+        val wordsOpen = folds.words ?: foldedRows.isEmpty()
         if (gap.words.size > gap.allowance) {
             Text(
                 lockWords(gap.words.size, gap.allowance, lock.earlier),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            if (foldedRows.isNotEmpty()) FoldRow("Its new words · ${lock.words.size}", wordsOpen) { wordsOpen = !wordsOpen }
+            if (foldedRows.isNotEmpty()) FoldRow("Its new words · ${lock.words.size}", wordsOpen) { folds.words = !wordsOpen }
             if (wordsOpen) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 // Words not met yet, so a kanji one has its reading beside it, as on a chapter's end page.
                 for ((id, word, reading, meaning) in lock.words) {
