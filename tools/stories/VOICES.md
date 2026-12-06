@@ -263,7 +263,8 @@ else.
 stories back. Her label follows ケンタの母 and ケンタの父.
 
 Its last Saturday brings in リンの父, Rin's father, in his sixties, with two
-lines: 拓也 Takuya, at a lower pitch. Takuya is 石井さん in Spring Next Door
+lines: 拓也 Takuya. The lower `pitch` in his `meets` only changes the phone's
+voice; his recorded clips are Takuya as he is. Takuya is 石井さん in Spring Next Door
 and Kenta's uncle in Kenta's Village, both on this walk but stories back and
 with few lines; the other official voices near his age are Kimura-san
 (浩明 Hiroaki), who is in the same scene, and 健太 Kenta, Kenta's father,
