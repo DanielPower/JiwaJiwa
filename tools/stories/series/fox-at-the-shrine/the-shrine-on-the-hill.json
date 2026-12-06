@@ -1,0 +1,34 @@
+{
+  "title": "The shrine on the hill",
+  "plot": "Momo lives below the mountain with her grandmother and her mother, and visits the little shrine nobody comes to anymore. One snowy afternoon a small fox is there, and she runs home for rice.",
+  "meets": [
+    {"name": "モモ", "about": "A girl of nine who lives in a small house below the mountain", "voice": "child", "pitch": 1.1},
+    {"name": "モモのばあちゃん", "about": "Momo's grandmother; lives with Momo and her mother below the mountain", "voice": "woman", "pitch": 0.9}
+  ],
+  "paragraphs": [
+    [["冬の山は、静かだ。", "The mountain is quiet in winter."]],
+    [["山の下に、小さい家がある。", "Below the mountain is a small house."], ["モモの家だ。", "It's Momo's house."], ["モモは、ばあちゃんとお母さんと、この家にいる。", "Momo lives here with her grandma and her mom."], ["お母さんは、毎日、遠い会社で仕事をしている。", "Every day, her mom works at a company far away."]],
+    [["家の後ろの山の上に、小さい神社がある。", "On the mountain behind the house is a small shrine."], ["前は、たくさんの人が来た。", "Once, lots of people came."], ["でも、今は誰も来ない。", "But now nobody comes."]],
+    [["モモは、毎日、午後に神社に行く。", "Every afternoon, Momo goes to the shrine."], ["神社は静かで、モモは好きだ。", "The shrine is quiet, and Momo likes it."]],
+    [["その日は、朝から雪だった。", "That day, it had been snowing since morning."], ["神社も、白い雪の中だった。", "The shrine was white with snow too."]],
+    [["神社の前に、きつねがいた。", "In front of the shrine was a fox."], ["とても小さいきつねだ。", "A very small one."], ["きつねは、静かにモモを見ている。", "It watched Momo, quiet and still."]],
+    [["モモ|「きつねさん、寒い？」", "\"Are you cold, fox?\""], ["モモ|「ご飯、食べた？」", "\"Have you eaten?\""]],
+    [["きつねは、何も言わない。", "The fox didn't say anything."], ["でも、ずっとモモを見ている。", "But it kept watching Momo."]],
+    [["モモは、自分の手を見た。", "Momo looked at her hands."], ["何も持っていない。", "She had nothing with her."], ["モモは、家まで走った。", "She ran all the way home."]],
+    [["モモのばあちゃん|「モモ、どうした？雪の中で、走らないで。」", "\"Momo, what is it? Don't run in the snow.\""], ["モモ|「ばあちゃん、ご飯、ある？」", "\"Grandma, is there any rice?\""], ["モモのばあちゃん|「ご飯？今？」", "\"Rice? Now?\""], ["モモ|「うん。今！」", "\"Yes. Now!\""]],
+    [["ばあちゃんは、何も聞かないで、ご飯と卵を出した。", "Without asking anything, Grandma got out some rice and an egg."], ["モモのばあちゃん|「はい。寒いから、早く帰ってね。」", "\"Here. It's cold, so come back soon.\""]],
+    [["モモは、また神社まで走った。", "Momo ran back up to the shrine."], ["きつねは、まだいた。", "The fox was still there."]],
+    [["モモ|「はい、どうぞ。」", "\"Here you go.\""], ["モモは、ご飯を雪の上に置いた。", "Momo put the rice down on the snow."], ["それから、少し後ろに立った。", "Then she stepped back a little."]],
+    [["きつねは、モモを見て、ご飯を見た。", "The fox looked at Momo, then at the rice."], ["それから、ゆっくり食べた。", "Then it ate, slowly."], ["全部、食べた。", "It ate all of it."]],
+    [["モモ|「おいしい？」", "\"Is it good?\""]],
+    [["きつねは、また何も言わない。", "Again the fox said nothing."], ["でも、少しモモの近くに来た。", "But it came a little closer to Momo."]],
+    [["モモ|「明日も来るね。」", "\"I'll come tomorrow too.\""], ["モモ|「明日も、ご飯があるよ。」", "\"There'll be rice tomorrow too.\""]],
+    [["きつねは、山の中に帰った。", "The fox went back into the mountain."]],
+    [["夜、モモはばあちゃんに話した。", "That night, Momo told Grandma."]],
+    [["モモ|「ばあちゃん、神社に、きつねがいたよ。」", "\"Grandma, there was a fox at the shrine.\""], ["モモ|「とても小さいきつね。」", "\"A really small one.\""], ["モモ|「ご飯、全部食べたよ。」", "\"It ate all the rice.\""]],
+    [["モモのばあちゃん|「神社に、きつね？」", "\"A fox, at the shrine?\""]],
+    [["ばあちゃんは、少し静かになった。", "Grandma went a little quiet."], ["それから、窓から山を見た。", "Then she looked out the window at the mountain."]],
+    [["モモのばあちゃん|「モモ、明日も行く？」", "\"Momo, are you going again tomorrow?\""], ["モモ|「うん。毎日行く！」", "\"Yes. Every day!\""], ["モモのばあちゃん|「じゃあ、ご飯は、ばあちゃんが作るね。」", "\"Then I'll make the rice.\""]],
+    [["外は、また雪が降っている。", "Outside, it was snowing again."]]
+  ]
+}

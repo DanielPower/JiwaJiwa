@@ -70,6 +70,10 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | アヤ (Mina's coworker) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
 | ショウ (Mina's coworker) | 颯太 Sota | Fish official | `c496c7d0e93640a59a0befd78b47f39e` | Fish Official |
 | 大野さん (Mina's coworker, about sixty) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
+| モモ (The Fox at the Shrine, 9) | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
+| モモのばあちゃん (Momo's grandmother) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
+| モモの母 (Momo's mother) | 陽子 Yoko | Fish official | `d0c0671126c449a786160aeeae2ad737` | Fish Official |
+| 神社のきつね (the fox at the shrine) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -180,3 +184,15 @@ official voices no one on its walk has. ミナ, 22, narrates in 七海 Nanami,
 the early-twenties voice ハル and メイ share in stories off this walk. アヤ is
 真央 Mao and ショウ is 颯太 Sota. 大野さん, about sixty, is 拓也 Takuya, not
 浩明 Hiroaki, who is 木村さん in The Share House on this walk.
+
+The Fox at the Shrine, from the end of Yuki's Song, has its own cast, and
+every voice in it is one already cast in a story off its walk. The usual
+narrator tells it, as a folk tale is told. モモ, 9, is 七海 Nanami: Fish has
+no official girl's voice, and Nanami is the softest and youngest of its
+women, as for エミ. Her grandmother is the community おばあちゃん voice, as
+Sora's grandmother, Haru's landlady and Wataru's grandmother are: Fish still
+has no official elderly woman's voice, and reusing it adds nothing to the
+DAN-50 list. Her mother is 陽子 Yoko and the fox is 真央 Mao, calm and a
+little older than it looks. The labels name whose they are (モモのばあちゃん,
+神社のきつね), since a cast name is read as a name wherever it's written, and
+ばあちゃん and きつね are words the story teaches.

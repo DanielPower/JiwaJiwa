@@ -1,0 +1,14 @@
+{
+  "title": "The Fox at the Shrine",
+  "blurb": "In a small house below the mountain, Momo finds a hungry fox at the old shrine nobody visits anymore, and brings it rice every day. Then one snowy evening, the fox speaks.",
+  "kind": "library",
+  "from": "yukis-song-end",
+  "genres": ["fantasy"],
+  "level": "N5",
+  "chapters": [
+    "the-shrine-on-the-hill",
+    "the-fox-speaks",
+    "lost-in-the-snow",
+    "grandmas-secret"
+  ]
+}
