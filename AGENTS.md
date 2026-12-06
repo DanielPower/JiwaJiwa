@@ -618,7 +618,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   The word pane is there from the start, as in the reader, so a lookup
   never moves the page; empty, it is a slim one-line strip saying "Tap a word
   to look it up" so the explanation comes first, and opening a word grows it
-  while the page scrolls by as much, so the text stays put (#234, #895). The
+  while the page scrolls by as much, so the text stays put when it can scroll (#234, #895). The
   "Read chapter" button is at the end of the lesson's main part, above "More
   on …", never pinned at the foot, so it can't be tapped before the notes
   (#895); a lesson opened from the Grammar list has none.

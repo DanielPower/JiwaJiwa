@@ -2206,7 +2206,7 @@ internal fun LessonPage(
     @Composable
     fun ReadButton(label: String, modifier: Modifier) {
         PrimaryButton(onClick = onRead, modifier = modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-            Text(label, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            Text(label, textAlign = TextAlign.Center)
         }
     }
     // The pane above grows when a word opens in it; the page scrolls by as much, so the text stays where it was (#234).
