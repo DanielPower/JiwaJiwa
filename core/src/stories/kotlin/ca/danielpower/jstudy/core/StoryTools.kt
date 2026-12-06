@@ -74,6 +74,7 @@ fun main(args: Array<String>) {
                 println("Each lesson's lead line, to look over: ${leads.relativeTo(File(args[0]))}")
                 println("Where each topic goes quiet: ${gaps.relativeTo(File(args[0]))}")
                 println("Each library story's start and room to spare: ${library.relativeTo(File(args[0]))}")
+                println("Tightest main-line chapters, read with no side or library story:\n" + check.tightestMainLine().joinToString("\n") { "  $it" })
                 if (check.problems.isEmpty()) println("No problems.")
                 else println("Problems:\n" + check.problems.distinct().joinToString("\n"))
             }

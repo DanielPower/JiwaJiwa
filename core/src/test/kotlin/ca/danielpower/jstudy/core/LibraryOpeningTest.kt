@@ -1,6 +1,7 @@
 package ca.danielpower.jstudy.core
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -53,5 +54,30 @@ class LibraryOpeningTest {
         val gated = listOf(chapter(1..3, grammar = setOf("tara")))
         assertFalse(StoryPath.readsInOrder(gated, knows(3), emptySet(), catalog, gateOpen = false))
         assertTrue(StoryPath.readsInOrder(gated, knows(3), emptySet(), catalog, gateOpen = true))
+    }
+}
+
+/** The main line must fit its allowance for a reader who never opens a side or library story (#946). */
+class MainLineAllowanceTest {
+    private fun chapter(words: IntRange, running: Int = 20) =
+        StepNeeds(words.map { StepWord(it.toLong(), "w$it") }, running, emptySet(), emptySet())
+
+    // The second chapter has 6 new words: 4 to 6 are met in a side story first, which the main line alone never reads.
+    private val first = "a" to chapter(1..3)
+    private val second = "b" to chapter(1..9)
+    private val side = "s" to chapter(4..6)
+
+    @Test
+    fun `a main-line chapter that fits only after a side story fails when it is left out`() {
+        assertTrue(mainLineMargins(listOf(first, side, second)).all { it.fits })
+        val margins = mainLineMargins(listOf(first, second))
+        val b = margins.single { !it.fits }
+        assertEquals(listOf("b", 6, 3), listOf(b.id, b.count, b.allowance))
+        assertEquals(listOf("w4", "w5", "w6", "w7", "w8", "w9"), b.words)
+    }
+
+    @Test
+    fun `a chapter at exactly its allowance fits`() {
+        assertTrue(mainLineMargins(listOf("a" to chapter(1..3))).single().fits)
     }
 }
