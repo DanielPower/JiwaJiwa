@@ -1542,7 +1542,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                 followed?.let(WordSpeech::grammarLink) ?: run {
                     val entry = word.wordId?.let { reading.words[it] }
                     val meaning = reading.names[word.surface]?.takeIf { word.kind == WordKind.NAME }
-                        ?: entry?.let { reading.paneSenses(it).firstOrNull()?.second?.glosses?.joinToString("; ") }
+                        ?: entry?.let { reading.paneSenses(it).firstOrNull()?.second?.joinToString("; ") }
                     WordSpeech.opened(word, meaning)
                 }
             }
@@ -2974,9 +2974,9 @@ private fun WordCard(
                 // The chapter's sense first, unnumbered; the rest keep the word page's numbers.
                 // An empty numeral keeps the lead's text in line with the numbered senses under it.
                 val shown = reading.paneSenses(entry)
-                shown.forEach { (i, sense) ->
+                shown.forEach { (i, glosses) ->
                     val numeral = i?.let(::numeral) ?: "".takeIf { shown.size > 1 }
-                    MeaningLine(numeral, sense.glosses.joinToString("; "), compact = true)
+                    MeaningLine(numeral, glosses.joinToString("; "), compact = true)
                 }
             }
         }

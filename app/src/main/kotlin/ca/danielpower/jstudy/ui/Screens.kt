@@ -466,7 +466,8 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
     val revealed = state.revealed
     val noRipple = remember { MutableInteractionSource() }
     // The answer side says the word. A short one has room for the speaker beside it.
-    val speakerBeside = revealed && face.display.length <= 3
+    // A (する) takes about two characters' room, so 運転(する) has its speaker under it, as a longer word does.
+    val speakerBeside = revealed && face.display.length + (if (state.current.asVerb) 2 else 0) <= 3
     val say = { actions.say(word.kana) }
 
     Column(Modifier.fillMaxSize()) {
@@ -554,7 +555,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                                 if (speakerBeside) Spacer(Modifier.width(SpeakerRoom))
                                 val tappable = face.showsKanji && state.current.furigana != FuriganaMode.OFF
                                 if (revealed) {
-                                    AnswerWord(state.current.card.id) { WordFace(face, showFurigana = true) }
+                                    AnswerWord(state.current.card.id) { WordFace(face, showFurigana = true, asVerb = state.current.asVerb) }
                                 } else {
                                     Box(
                                         modifier = if (!tappable) Modifier else Modifier.clickable(
@@ -565,7 +566,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                                             onClick = actions.toggleFurigana,
                                         ),
                                     ) {
-                                        WordFace(face, showFurigana = state.furiganaVisible)
+                                        WordFace(face, showFurigana = state.furiganaVisible, asVerb = state.current.asVerb)
                                     }
                                 }
                                 if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), onClick = say)
@@ -586,7 +587,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                     if (production) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Bottom) {
                             if (speakerBeside) Spacer(Modifier.width(SpeakerRoom))
-                            AnswerWord(state.current.card.id) { WordFace(face, showFurigana = true) }
+                            AnswerWord(state.current.card.id) { WordFace(face, showFurigana = true, asVerb = state.current.asVerb) }
                             if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), onClick = say)
                         }
                         CardRomaji(state.current, revealed = true)
@@ -737,8 +738,12 @@ private fun QueueCount(label: String, value: Int, color: Color) {
     Text("$value $label", color = color, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, softWrap = false)
 }
 
+/** A card's word, with furigana; [asVerb] adds a quieter (する) after a noun you've met as a verb ([WordSuffix.SURU], #808). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun WordFace(word: Word, showFurigana: Boolean) {
+internal fun WordFace(word: Word, showFurigana: Boolean, asVerb: Boolean = false) {
+    val suffix = WordSuffix.SURU.takeIf { asVerb }
+    // The (する) is left out: it's smaller, and the word keeps its size.
     val length = word.display.length
     val size = when {
         length <= 4 -> 60.sp
@@ -748,13 +753,17 @@ internal fun WordFace(word: Word, showFurigana: Boolean) {
     }
     val segments = word.furigana
     if (word.showsKanji && segments != null) {
-        FuriganaText(segments, showFurigana, fontSize = size)
+        FuriganaText(segments, showFurigana, fontSize = size, suffix = suffix)
     } else {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             // Keep the same height as a word with a reading row.
             val ruby = size * RUBY_SCALE
             Text(" ", fontSize = ruby, lineHeight = ruby * 1.15f, modifier = Modifier.clearAndSetSemantics {})
-            Text(word.kana, fontSize = size, lineHeight = size * 1.2f, fontFamily = Gothic, fontWeight = FontWeight.Bold, modifier = Modifier.japaneseSpeech(word.kana))
+            // Flowed, so a (する) that doesn't fit goes under the word, not inside it.
+            FlowRow(Modifier.japaneseSpeech(word.kana + suffix?.spoken.orEmpty()), horizontalArrangement = Arrangement.Center) {
+                Text(word.kana, fontSize = size, lineHeight = size * 1.2f, fontFamily = Gothic, fontWeight = FontWeight.Bold, softWrap = false, modifier = Modifier.alignByBaseline())
+                if (suffix != null) SuffixText(suffix, size, Modifier.alignByBaseline())
+            }
             if (word.usuallyKana && word.kanji != null) {
                 // Usually written in kana, but the kanji spelling turns up too.
                 Text(

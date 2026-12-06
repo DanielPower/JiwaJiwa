@@ -136,7 +136,15 @@ Study and scheduling:
   (いる's "to be (of animate objects)"; core `Gloss.brief`, #608), unless a
   chapter pins one gloss, shown as pinned both ways (浴びる "to dash over
   oneself (e.g. water)", `stories/glosses.json`, #768); the word's
-  page and the reader's pane keep it whole. Outside the reader (cards, Home's Recent, a locked chapter's
+  page and the reader's pane keep it whole, the pinned gloss first. Every
+  screen takes a word's meaning from core `StoryGloss` (#808), so none
+  misses a pin. A noun the stories use as a verb with する keeps the
+  dictionary's noun gloss and is headed 運転(する) ("driving"; JMdict has
+  no "to drive"; Lesson Planner, #808): in the pane and on the end page
+  where the chapter writes it so (失敗した, from 失敗(する)), and on cards
+  and Home's Recent once a chapter you've read has used it as a verb
+  (core `SuruVerbs`, the built `stories/verbs.json`); met only as a noun
+  (電話), it's plain. Outside the reader (cards, Home's Recent, a locked chapter's
   words) a word is headed by one rule, `Headword.shown`: the stories'
   spelling when the first chapter to use it writes it in kana only
   (ついに, not 遂に), else the dictionary's, which the card's furigana is

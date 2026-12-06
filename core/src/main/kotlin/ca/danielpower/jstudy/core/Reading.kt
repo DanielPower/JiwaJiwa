@@ -188,15 +188,25 @@ data class Headword(val title: String, val alsoWritten: String?) {
     companion object {
         /** [written] is how the story wrote the word (its dictionary form), [display] the dictionary's spelling. */
         fun of(written: String?, display: String): Headword {
-            val title = written?.takeIf { it.isNotBlank() && it != "*" } ?: display
+            val title = (written?.takeIf { it.isNotBlank() && it != "*" } ?: display)
+                .let { if (suruOf(it, display)) asVerb(display) else it }
             // Only a kanji spelling is the same word written another way; あちら beside あっち is a different, politer word.
-            // Nor is 緊張 beside 緊張する: it's the same spelling, with the する.
+            // Nor is 緊張 beside 緊張(する): it's the same spelling, with the する.
             return Headword(title, display.takeIf { it != title && !Kana.isKana(it) && !suruOf(title, it) })
         }
 
         /**
+         * A noun the dictionary lists with する, as a heading where the learner met it as a verb (#808):
+         * 運転(する), so its gloss, the noun's "driving", reads as the verb too. The dictionary has
+         * no "to drive" to show, and the (する) teaches the pattern: a noun with する is a verb.
+         */
+        fun asVerb(display: String): String = display + SURU
+
+        private const val SURU = "(する)"
+
+        /**
          * The reading of [title], how the story wrote a word whose dictionary spelling is [display], read
-         * [kana]: a する verb the dictionary has as its noun (緊張する, 緊張) is read with the する too
+         * [kana]: a する verb the dictionary has as its noun (緊張(する), 緊張) is read with the する too
          * (きんちょうする). A kana title is its own reading.
          */
         fun reading(title: String, display: String, kana: String): String = when {
@@ -206,11 +216,11 @@ data class Headword(val title: String, val alsoWritten: String?) {
         }
 
         /**
-         * Whether [title] is [display] with する after it: 緊張する written for the dictionary's 緊張. Only
-         * する: another tail (話す for 話) is a different word, not the noun's verb.
+         * Whether [title] is [display] with する after it: 緊張する written for the dictionary's 緊張, or
+         * headed 緊張(する). Only する: another tail (話す for 話) is a different word, not the noun's verb.
          */
         private fun suruOf(title: String, display: String): Boolean =
-            display.isNotEmpty() && title == display + "する"
+            display.isNotEmpty() && (title == display + "する" || title == asVerb(display))
 
         /**
          * A tapped word's card heading. A conjugated word is headed as the page
@@ -259,14 +269,24 @@ data class Headword(val title: String, val alsoWritten: String?) {
         fun onCard(written: String?, display: String): String? =
             of(written, display).title.takeIf { it != display && Kana.isKana(it) }
 
-        /** What a word is headed with outside the reader (cards, Home's Recent, a locked chapter's words): [onCard], else [display]. */
-        fun shown(written: String?, display: String): String = onCard(written, display) ?: display
+        /**
+         * What a word is headed with outside the reader (cards, Home's Recent, a locked chapter's words): [onCard],
+         * else [display], with (する) after it once the learner has met it as a verb in a chapter they've read
+         * ([metAsVerb], [SuruVerbs]; #808).
+         */
+        fun shown(written: String?, display: String, metAsVerb: Boolean = false): String =
+            (onCard(written, display) ?: display).let { if (metAsVerb) asVerb(it) else it }
 
-        /** How [paragraphs] first write each word, by its dictionary entry. */
+        /**
+         * How [paragraphs] first write each word, by its dictionary entry; a noun they also use as a verb
+         * with する (運転, then 運転する) as the verb, so the end page heads it 運転(する) (#808).
+         */
         fun spellings(paragraphs: List<List<ReadingWord>>): Map<Long, String> {
             val out = mutableMapOf<Long, String>()
             for (p in paragraphs) for (w in p) {
-                if (w.kind == WordKind.WORD && w.wordId != null) out.putIfAbsent(w.wordId, w.lemma)
+                if (w.kind != WordKind.WORD || w.wordId == null) continue
+                val first = out.putIfAbsent(w.wordId, w.lemma)
+                if (first != null && w.lemma == first + "する") out[w.wordId] = w.lemma
             }
             return out
         }

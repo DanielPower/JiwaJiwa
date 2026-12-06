@@ -53,8 +53,8 @@ class StoryReadingTest {
 
     @Test
     fun `a warm-up's pane lists only the sense its line uses, with no number`() {
-        assertEquals(listOf(null to takai.senses[1]), reading(emptyMap()).copy(warmUp = true).paneSenses(takai))
-        assertEquals(listOf(null to takai.senses[0]), reading(emptyMap()).copy(warmUp = true).paneSenses(takai.copy(storySenseIndex = null)))
+        assertEquals(listOf(null to takai.senses[1].glosses), reading(emptyMap()).copy(warmUp = true).paneSenses(takai))
+        assertEquals(listOf(null to takai.senses[0].glosses), reading(emptyMap()).copy(warmUp = true).paneSenses(takai.copy(storySenseIndex = null)))
     }
 
     @Test

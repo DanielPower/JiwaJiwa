@@ -35,8 +35,8 @@ class ReviewSemanticsTest {
         listOf(Sense(emptyList(), listOf("airport"), null)),
     )
 
-    private fun show(direction: Direction = Direction.RECOGNITION, mastery: Int = 10) {
-        val card = reviewCard(Card(1, airport.id, direction), airport, mastery, null, null)
+    private fun show(direction: Direction = Direction.RECOGNITION, mastery: Int = 10, word: Word = airport, asVerb: Boolean = false) {
+        val card = reviewCard(Card(1, word.id, direction), word, mastery, null, null, asVerb = asVerb)
         var state by mutableStateOf(
             Screen.Review(card, revealed = false, furiganaVisible = mastery < 40, counts = ReviewCounts(1, 0, 0), canUndo = false),
         )
@@ -50,6 +50,20 @@ class ReviewSemanticsTest {
 
     private val inJapanese = SemanticsMatcher("is marked as Japanese") { node ->
         node.config.getOrNull(SemanticsProperties.Text)?.single()?.spanStyles?.single()?.item?.localeList == WordSpeech.JAPANESE
+    }
+
+    @Test
+    fun `a noun met as a verb is said with its suru, never its brackets`() {
+        val shippai = Word(2, "失敗", "しっぱい", false, listOf(FuriganaSegment("失", "しっ"), FuriganaSegment("敗", "ぱい")), 4, listOf(Sense(emptyList(), listOf("failure"), null)))
+        show(word = shippai, asVerb = true)
+        compose.onNodeWithText("しっぱいする").assert(inJapanese)
+    }
+
+    @Test
+    fun `in kana too a noun met as a verb is said with its suru`() {
+        val shippai = Word(2, "失敗", "しっぱい", false, null, 4, listOf(Sense(emptyList(), listOf("failure"), null)))
+        compose.setContent { WithDefaultFonts { JStudyTheme(ThemeMode.LIGHT) { WordFace(shippai, showFurigana = true, asVerb = true) } } }
+        compose.onNodeWithText("しっぱいする").assert(inJapanese)
     }
 
     @Test

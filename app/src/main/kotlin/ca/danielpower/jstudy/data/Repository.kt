@@ -45,6 +45,7 @@ import ca.danielpower.jstudy.core.Reviewer
 import ca.danielpower.jstudy.core.StartSource
 import ca.danielpower.jstudy.core.StudyAhead
 import ca.danielpower.jstudy.core.StorySenses
+import ca.danielpower.jstudy.core.SuruVerbs
 import ca.danielpower.jstudy.core.StudyClock
 import ca.danielpower.jstudy.core.StudySession
 import ca.danielpower.jstudy.core.StudySettings
@@ -236,8 +237,11 @@ data class KanjiDetail(
     val readingsMet: Set<String>,
 )
 
-/** One of your words on a kanji's page, with the kanji's reading in it (its dictionary form when it has one). */
-data class KanjiWordRow(val entry: Entry, val mastery: Int, val reading: String?)
+/**
+ * One of your words on a kanji's page, with the kanji's reading in it (its dictionary form when it has one);
+ * [met] when a chapter you've read has it, so its row leads with the stories' sense, as the Dictionary's does.
+ */
+data class KanjiWordRow(val entry: Entry, val mastery: Int, val reading: String?, val met: Boolean = false)
 
 /** Everything needed to take back the last answer. */
 data class Undo(
@@ -307,8 +311,8 @@ data class StoryReading(
     }
 
     /** The senses the word pane lists for [entry] ([Word.paneSenses]); in a warm-up, only the one its line uses. */
-    fun paneSenses(entry: Word): List<Pair<Int?, Sense>> =
-        if (warmUp) listOfNotNull(entry.storySense).map { null to it } else entry.paneSenses()
+    fun paneSenses(entry: Word): List<Pair<Int?, List<String>>> =
+        if (warmUp) listOfNotNull(entry.meanings.sense).map { null to entry.meanings.glosses(it) } else entry.paneSenses()
 
     /** Whether word [id] is one you've started (or set aside), rather than new to you. */
     fun isKnown(id: Long?): Boolean {
@@ -974,10 +978,11 @@ class Repository internal constructor(
             Kanjis.inWord(segments).firstOrNull { it.kanji == literal }?.let { id to it }
         }
         val entries = dictionary.entries(mine.map { it.first }).associateBy { it.id }
+        val met = wordsMet()
         val yourWords = mine.mapNotNull { (id, use) ->
             val entry = entries[id] ?: return@mapNotNull null
             val reading = use.reading?.let { Kanjis.dictionaryReading(kanji, it, use.after) ?: it }
-            KanjiWordRow(entry, started.getValue(id).mastery, reading)
+            KanjiWordRow(entry, started.getValue(id).mastery, reading, met = id in met)
         }.sortedByDescending { it.mastery }
         val yours = yourWords.mapTo(HashSet()) { it.entry.id }
         return KanjiDetail(
@@ -1338,8 +1343,23 @@ class Repository internal constructor(
 
     fun storySpelling(wordId: Long): String? = storySpellings[wordId]
 
-    /** What heads [word] outside the reader: ついに as the stories write it, not the dictionary's 遂に. */
-    fun headword(word: Word): String = Headword.shown(storySpelling(word.id), word.display)
+    /**
+     * What heads [word] outside the reader: ついに as the stories write it, not the dictionary's 遂に, and
+     * 運転(する) once you've met it as a verb ([metAsVerb], from [wordsMetAsVerb]; #808).
+     */
+    fun headword(word: Word, metAsVerb: Set<Long> = emptySet()): String =
+        Headword.shown(storySpelling(word.id), word.display, metAsVerb = word.id in metAsVerb)
+
+    /** The nouns each chapter uses as a verb with する (stories/verbs.json, [SuruVerbs]); none if the build has no list. */
+    private val suruVerbs: Map<String, Set<Long>> by lazy {
+        runCatching { assetText("stories/verbs.json") }.getOrNull()?.let(SuruVerbs::parse).orEmpty()
+    }
+
+    /** Nouns you've met as a verb with する in a chapter you've read (運転する), so cards head them 運転(する). */
+    fun wordsMetAsVerb(): Set<Long> {
+        val read = savedPath().filterValues { it.readAt != null }.keys
+        return read.flatMapTo(HashSet()) { suruVerbs[it].orEmpty() }
+    }
 
     // The saved chapters and the path, kept while [onePath] runs on this thread.
     private class PathOnce {
@@ -2068,7 +2088,7 @@ class Repository internal constructor(
         val word = p.wordId?.let { dictionary.word(it) }
         val name = catalog.englishName(p.word)
         val line = if (name == null) p.sentence?.let { story.translations.getOrNull(it) }?.let(KanaPreview::lineMeaning) else null
-        val gloss = (word?.storyGloss?.let(::listOf) ?: word?.storySense?.glosses)?.let { KanaPreview.meaning(p, it) }?.ifEmpty { null }
+        val gloss = word?.meanings?.toBrief()?.let { KanaPreview.meaning(p, it) }?.ifEmpty { null }
         // A negative says what it means: わからない is "don't understand".
         val meaning = name ?: line ?: gloss ?: p.grammar
         // A dictionary form in kanji (来る) gives its reading: the learner may not know the kanji.
@@ -2128,7 +2148,8 @@ class Repository internal constructor(
         // The plain kana and a few others have hand-picked words; the rest come from the stories or the dictionary.
         for (t in texts) KanaCourse.examples[t]?.let { (word, meaning) -> out[t] = KanaExample(word, word, meaning) }
         val left = texts.filterTo(HashSet()) { it !in out && !KanaCourse.handPicked(it) }
-        fun gloss(id: Long) = dictionary.word(id)?.senses?.firstOrNull()?.glosses?.firstOrNull()
+        // Before the learner has met the word: its core meaning, not a story's pin (#808).
+        fun gloss(id: Long) = dictionary.word(id)?.meanings?.unmet()
         for ((_, chapter) in catalog.chapters.take(KANA_EXAMPLE_CHAPTERS)) {
             if (left.isEmpty()) break
             for (word in text(chapter.story.id).flatten()) {
@@ -2316,7 +2337,8 @@ class Repository internal constructor(
         val recentWords = ownWords.filter { it.introducedDay!! >= recentFrom }.sortedByDescending { it.introducedDay }
         // Words you've started, for their spelling: the dictionary before an update's has them (#535).
         val entries = dictionaries.serving { it.words(recentWords.map { w -> w.wordId }) }
-        val newWords = recentWords.mapNotNull { w -> entries[w.wordId]?.let { RecentItem.NewWord(it, headword(it)) to w.introducedDay!! } }
+        val asVerbs = wordsMetAsVerb()
+        val newWords = recentWords.mapNotNull { w -> entries[w.wordId]?.let { RecentItem.NewWord(it, headword(it, asVerbs)) to w.introducedDay!! } }
         val newGrammar = seenTopics.filter { it.second >= recentFrom }.map { (row, day) -> RecentItem.NewGrammar(row.topic, row.pageId) to day }
         val recent = Recent.pick<RecentItem>(newWords, newGrammar, Int.MAX_VALUE).first
         val away = Suggest.daysAway(active, today)

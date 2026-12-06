@@ -3,9 +3,9 @@ package ca.danielpower.jstudy.data
 import android.content.Context
 import android.content.res.AssetManager
 import android.database.sqlite.SQLiteDatabase
-import ca.danielpower.jstudy.core.Gloss
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.Kanji
+import ca.danielpower.jstudy.core.StoryGloss
 import ca.danielpower.jstudy.core.StoryReadings
 import ca.danielpower.jstudy.core.StorySenses
 import org.json.JSONArray
@@ -47,51 +47,32 @@ data class Word(
     val storyGloss: String? = null,
 ) {
     /**
+     * Every meaning a screen shows for the word, with the stories' pins ([StoryGloss], #808):
+     * cards, the end page, the word's page, the pane, rows and kana examples all go through it.
+     */
+    val meanings: StoryGloss by lazy { StoryGloss(senses.map { it.glosses }, storySenseIndex, storyGloss) }
+
+    /**
      * The sense the stories teach: the one a chapter pins (うまい, delicious,
      * not skillful), else the first. Null only for a word with no senses.
      */
-    val storySense: Sense? get() = storySenseIndex?.let(senses::getOrNull) ?: senses.firstOrNull()
+    val storySense: Sense? get() = meanings.sense?.let(senses::get)
 
     /**
-     * Every sense with its place on the word page (from 0), the story's first:
-     * the reader leads with the meaning the chapter uses, numbered as the
-     * word page numbers it, so the two never disagree.
+     * The reader pane's senses, at most [limit], each with its word-page number (from 0) or null for
+     * none, and its glosses, a pinned one first ([StoryGloss.pane], [StoryGloss.glosses]).
      */
-    val sensesStoryFirst: List<IndexedValue<Sense>> get() {
-        val all = senses.withIndex().toList()
-        val pinned = storySenseIndex?.takeIf { it in senses.indices } ?: return all
-        return listOf(all[pinned]) + all.filterIndexed { i, _ -> i != pinned }
-    }
-
-    /**
-     * The reader pane's senses, at most [limit], each with its word-page
-     * number (from 0) or null for none. A story sense that isn't the first
-     * leads with no number, since a leading "2." reads as a missing 1; the
-     * rest keep the word page's numbers. A single sense has no number.
-     */
-    fun paneSenses(limit: Int = 3): List<Pair<Int?, Sense>> {
-        val lead = storySenseIndex?.takeIf { it in senses.indices && it != 0 }
-        return sensesStoryFirst.take(limit).map { (i, sense) ->
-            (if (senses.size < 2 || i == lead) null else i) to sense
-        }
-    }
+    fun paneSenses(limit: Int = 3): List<Pair<Int?, List<String>>> =
+        meanings.pane(limit).map { (number, i) -> number to meanings.glosses(i) }
 
     /**
      * The meaning a card or a chapter's end page shows: the pinned [storyGloss], else
-     * [storySense]'s brief ([Gloss.brief]), with its notes as an English → Japanese card's question.
+     * [storySense]'s brief, with its notes as an English → Japanese card's question ([StoryGloss.brief]).
      */
-    fun briefGloss(keepNotes: Boolean = false): String =
-        storyGloss ?: storySense?.glosses?.let { Gloss.brief(it, keepNotes) }.orEmpty()
+    fun briefGloss(keepNotes: Boolean = false): String = meanings.brief(keepNotes)
 
-    /**
-     * [sense]'s glosses as the word's page lists them: the pinned [storyGloss] first in
-     * its own sense, written as the dictionary writes it, so the page leads where the card does.
-     */
-    fun pageGlosses(index: Int, sense: Sense): List<String> {
-        val pin = storyGloss?.takeIf { index == (storySenseIndex ?: 0) } ?: return sense.glosses
-        val at = Gloss.pinned(sense.glosses, pin) ?: return sense.glosses
-        return listOf(sense.glosses[at]) + sense.glosses.filterIndexed { i, _ -> i != at }
-    }
+    /** Sense [index]'s glosses as the word's page lists them, the pinned [storyGloss] first ([StoryGloss.glosses]). */
+    fun pageGlosses(index: Int): List<String> = meanings.glosses(index)
 
     /** Shown in kanji, with furigana available. */
     val showsKanji get() = kanji != null && !usuallyKana && furigana != null
@@ -107,11 +88,12 @@ data class Entry(
     val display: String,
     /** The reading for a kanji spelling, or the occasional kanji for a kana word. */
     val secondary: String?,
-    /** The first sense. */
-    val gloss: String,
     val jlpt: Int,
-    /** The sense the stories teach, when a chapter pins one other than the first. */
-    val storyGloss: String? = null,
+    /**
+     * Its meanings, with the stories' pins ([StoryGloss.row]): every sense for a word a chapter pins,
+     * else only the first, which is all a row shows.
+     */
+    val meanings: StoryGloss,
 )
 
 /** "N5" to "N1", or "Other" for a word that isn't on the JLPT lists. */
@@ -244,27 +226,27 @@ class Dictionary internal constructor(
                             id = c.getLong(0),
                             display = if (showsKanji) kanji!! else kana,
                             secondary = if (showsKanji) kana else kanji,
-                            gloss = c.getString(6)?.let { strings(it).joinToString("; ") }.orEmpty(),
                             jlpt = c.getInt(5),
+                            meanings = StoryGloss(listOfNotNull(c.getString(6)?.let(::strings))),
                         ),
                     )
                 }
             }
         }.let(::withStoryGlosses)
 
-    /** Each row's [Entry.storyGloss], for words a chapter pins to a sense other than the first (#363). */
+    /** Each row's [Entry.meanings] with every sense and the pins, for words a chapter pins a sense or gloss of (#363, #808). */
     private fun withStoryGlosses(rows: List<Entry>): List<Entry> {
-        val pinned = rows.mapNotNull { row -> storySenses[row.id]?.takeIf { it > 0 }?.let { row.id to it } }.toMap()
+        val pinned = rows.mapNotNullTo(HashSet()) { row -> row.id.takeIf { storySenses.getOrDefault(it, 0) > 0 || it in storyGlosses } }
         if (pinned.isEmpty()) return rows
-        val glosses = HashMap<Long, String>()
-        for (chunk in pinned.keys.chunked(500)) {
-            db.rawQuery("SELECT word_id, ord, gloss FROM sense WHERE word_id IN (${chunk.joinToString(",")})", null).use { c ->
-                while (c.moveToNext()) {
-                    if (pinned[c.getLong(0)] == c.getInt(1)) glosses[c.getLong(0)] = strings(c.getString(2)).joinToString("; ")
-                }
+        val senses = HashMap<Long, MutableList<List<String>>>()
+        for (chunk in pinned.chunked(500)) {
+            db.rawQuery("SELECT word_id, gloss FROM sense WHERE word_id IN (${chunk.joinToString(",")}) ORDER BY word_id, ord", null).use { c ->
+                while (c.moveToNext()) senses.getOrPut(c.getLong(0)) { ArrayList() }.add(strings(c.getString(1)))
             }
         }
-        return rows.map { row -> glosses[row.id]?.let { row.copy(storyGloss = it) } ?: row }
+        return rows.map { row ->
+            senses[row.id]?.let { row.copy(meanings = StoryGloss(it, storySenses[row.id], storyGlosses[row.id])) } ?: row
+        }
     }
 
     /**
