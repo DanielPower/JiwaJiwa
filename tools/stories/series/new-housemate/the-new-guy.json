@@ -4,7 +4,7 @@
   "meets": [{"name": "ソラ", "about": "takes Alex's old room; 19, from Hokkaido, starting university", "voice": "man", "pitch": 1.12}],
   "paragraphs": [
     [["春の朝だ。", "A spring morning."]],
-    [["外に、人がいる。", "There's someone outside."], ["大きい荷物だ。", "With a big bag."]],
+    [["外で、人が待っている。", "Someone's waiting outside."], ["大きい荷物だ。", "With a big bag."]],
     [["ユキ|「あ！新しい人？」", "\"Oh! Are you the new guy?\""]],
     [["ソラ|「はい。ソラです。よろしくお願いします。」", "\"Yes. I'm Sora. Nice to meet you.\""], ["ユキ|「ユキです。よろしく！」", "\"I'm Yuki. Nice to meet you!\""]],
     [["ユキ|「どこから来たの？」", "\"Where are you from?\""], ["ソラ|「北海道から来ました。」", "\"I came from Hokkaido.\""]],
