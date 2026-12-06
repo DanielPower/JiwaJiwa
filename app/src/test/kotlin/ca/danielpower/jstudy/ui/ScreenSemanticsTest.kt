@@ -1,11 +1,13 @@
 package ca.danielpower.jstudy.ui
 
 import android.app.Application
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -19,9 +21,11 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToKey
+import androidx.compose.ui.unit.Density
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -63,7 +67,7 @@ class ScreenSemanticsTest {
     private var composed: Screen? = null
 
     /** The app as it runs on a fresh install, on its first setup page; [extras] and [shelf] as for [RepositoryFixture]. */
-    private fun launch(extras: Boolean = false, shelf: Boolean = false) {
+    private fun launch(extras: Boolean = false, shelf: Boolean = false, fontScale: Float = 1f) {
         fixture = RepositoryFixture(extras, shelf = shelf)
         // The view model takes the app's repository from Repository.get: hand it the fixture's.
         Repository::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, fixture.repo)
@@ -75,10 +79,12 @@ class ScreenSemanticsTest {
         vm = ViewModelProvider(viewModels, factory)[AppViewModel::class.java]
         compose.setContent {
             WithDefaultFonts {
-                JStudyTheme(ThemeMode.LIGHT) {
-                    val screen by vm.screen.collectAsState()
-                    App(vm, screen)
-                    SideEffect { composed = screen }
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                    JStudyTheme(ThemeMode.LIGHT) {
+                        val screen by vm.screen.collectAsState()
+                        App(vm, screen)
+                        SideEffect { composed = screen }
+                    }
                 }
             }
         }
@@ -86,8 +92,8 @@ class ScreenSemanticsTest {
     }
 
     /** The app as it runs, after setup with [kana] read already and the stories [vertical] or not. */
-    private fun start(kana: KanaKnown = KanaKnown.BOTH, vertical: Boolean = false, extras: Boolean = false, shelf: Boolean = false) {
-        launch(extras, shelf)
+    private fun start(kana: KanaKnown = KanaKnown.BOTH, vertical: Boolean = false, extras: Boolean = false, shelf: Boolean = false, fontScale: Float = 1f) {
+        launch(extras, shelf, fontScale)
         vm.editSetup { it.copy(kana = kana, vertical = vertical) }
         vm.finishSetup()
         await<Screen.Home>()
@@ -498,6 +504,31 @@ class ScreenSemanticsTest {
         val states = nodes().mapNotNull { it.config.getOrNull(SemanticsProperties.StateDescription) }
         assertTrue("the answers' states: $states", states.any { "Right" in it } && states.any { "Wrong" in it })
     }
+
+    /** Home's kana card (#842): one stop, said once, with its one action, and the counts on the Review tab. */
+    private fun assertKanaCard(fontScale: Float) {
+        start(kana = KanaKnown.NONE, fontScale = fontScale)
+        val all = nodes()
+        val card = all.filter { it.tappable() && "About" in it.said() && "minute" in it.said() }
+        assertEquals("Home's kana card: ${all.map { it.said() }}", 1, card.size)
+        val said = card.single().said()
+        assertTrue(said, said.startsWith("KANA PRACTICE Kana About"))
+        // Nothing else says it again, and Home gives no count.
+        assertEquals(1, all.count { "minute" in it.said() })
+        assertTrue(all.none { "to check" in it.said() || "new kana" in it.said() })
+        // It fits across the screen, however large the text.
+        val width = compose.onRoot().fetchSemanticsNode().boundsInRoot.width
+        assertTrue("${card.single().boundsInRoot} in $width", card.single().boundsInRoot.right <= width)
+        vm.openReviewTab()
+        await<Screen.ReviewTab>()
+        assertTrue(nodes().map { it.said() }.toString(), nodes().any { "5 new" in it.said() })
+    }
+
+    @Test
+    fun `Home's kana card is one stop with one action, its counts on the Review tab`() = assertKanaCard(1f)
+
+    @Test
+    fun `Home's kana card holds up at text size 2`() = assertKanaCard(2f)
 
     @Test
     fun `the Review tab names everything tappable`() {

@@ -1,0 +1,98 @@
+package ca.danielpower.jstudy.ui
+
+import ca.danielpower.jstudy.core.Candidate
+import ca.danielpower.jstudy.core.Chapter
+import ca.danielpower.jstudy.core.ChapterEntry
+import ca.danielpower.jstudy.core.KanaCounts
+import ca.danielpower.jstudy.core.NextUp
+import ca.danielpower.jstudy.core.PathSeries
+import ca.danielpower.jstudy.core.PathStory
+import ca.danielpower.jstudy.core.ReadKind
+import ca.danielpower.jstudy.core.StepGap
+import ca.danielpower.jstudy.core.StoryKind
+import ca.danielpower.jstudy.core.StoryRow
+import ca.danielpower.jstudy.core.Suggest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+/** Home's card while kana lead (#842): one sitting, one time, and the chapter named with its story. */
+class KanaCardTest {
+    private fun chapter(series: String, number: Int, chapters: Int = 12): Candidate<ChapterEntry> {
+        val stories = (1..chapters).map { PathStory("$series/$it", "Part $it", "", emptyList()) }
+        val path = PathSeries(series, series, "", emptyList(), stories.mapIndexed { n, s -> Chapter(s, n + 1, null, emptyList()) }, kind = StoryKind.FOUNDATION)
+        val c = path.chapters[number - 1]
+        return Candidate(ChapterEntry(path, c, StoryRow(number.toLong(), c.story.id), StepGap(emptyList(), emptyList(), 0), null), 3, false)
+    }
+
+    private val arrival9 = chapter("Arrival", 9)
+    private val checks = KanaCounts(new = 0, check = 20, clear = 31, total = 105, learning = 40)
+
+    private fun card(next: NextUp<ChapterEntry>, daysAway: Int = 1, kana: KanaCounts = checks) =
+        kanaCard(kana, Suggest.kanaFirst(next, daysAway))
+
+    @Test
+    fun `with reviews due, the card is one sitting of kana then the words, and the time counts both`() {
+        val c = card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34))
+        assertEquals("Today's practice", c.tag)
+        assertEquals("Kana, then 34 words", c.title)
+        // 20 checks at 4 s and 34 cards at 6 s: 284 s, about 5 minutes, where the kana alone were 2.
+        assertEquals("About 5 minutes", c.sub)
+        assertEquals(34, c.cards)
+        assertEquals("read Arrival 9 first", c.alt)
+        assertEquals(arrival9.item, c.read)
+    }
+
+    @Test
+    fun `no count to read on the card, those are on the Review tab`() {
+        val c = card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), kana = checks.copy(new = 5))
+        for (line in listOf(c.tag, c.title, c.sub)) {
+            assertFalse(line, "to check" in line || "new kana" in line)
+        }
+        assertEquals("20 to check, 5 new", kanaTodayLine(checks.copy(new = 5)))
+    }
+
+    @Test
+    fun `with only kana due, the title is Kana and the tag stays Kana practice`() {
+        val c = card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0))
+        assertEquals("Kana practice", c.tag)
+        assertEquals("Kana", c.title)
+        assertEquals("About 2 minutes", c.sub)
+        assertEquals(0, c.cards)
+        assertEquals("read Arrival 9 first", c.alt)
+        // Nothing at all after the kana: no "or" line.
+        val done = card(NextUp.Done(arrival9))
+        assertEquals("Kana", done.title)
+        assertNull(done.alt)
+        assertNull(card(NextUp.AllRead).alt)
+    }
+
+    @Test
+    fun `one word is a word`() {
+        assertEquals("Kana, then 1 word", card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 1)).title)
+        assertEquals("About 1 minute", card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 1), kana = checks.copy(check = 3)).sub)
+    }
+
+    @Test
+    fun `reviews piled up go in the sitting, and the or line names the chapter to read instead`() {
+        val c = card(NextUp.Review(73, backlog = true, orRead = arrival9))
+        assertEquals("Kana, then 73 words", c.title)
+        assertEquals(73, c.cards)
+        assertEquals("read Arrival 9 first", c.alt)
+        assertNull(card(NextUp.Review(73, backlog = false, orRead = null)).alt)
+    }
+
+    @Test
+    fun `back after a break it says welcome back, with the same title`() {
+        val c = card(NextUp.Review(41, backlog = true, orRead = arrival9, welcomeBack = true), daysAway = 4)
+        assertEquals("Welcome back", c.tag)
+        assertEquals("Kana, then 41 words", c.title)
+    }
+
+    @Test
+    fun `a chapter left part way is one to finish, and a one-chapter story goes by its title`() {
+        assertEquals("finish Arrival 9 first", card(NextUp.Read(arrival9, ReadKind.CONTINUE, 0)).alt)
+        assertEquals("read Ramen Night first", card(NextUp.Read(chapter("Ramen Night", 1, chapters = 1), ReadKind.NEXT, 0)).alt)
+    }
+}

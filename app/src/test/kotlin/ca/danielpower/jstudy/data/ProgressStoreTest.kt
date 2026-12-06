@@ -544,7 +544,10 @@ class ProgressStoreTest {
         assertTrue(store.kanaProgress().isEmpty())
         val p = KanaProgress("か", KanaStage.LEARNING, introducedDay = 5, lastDay = 5, lateCheckAt = 1000, confusions = listOf("が", "さ"))
         store.saveKana(p, answeredAt = 900, day = 5, correct = false, millis = 2400)
-        assertEquals(mapOf("か" to p), store.kanaProgress())
+        // Its last answer's time comes from the log, a miss as the slowest (#842).
+        assertEquals(mapOf("か" to p.copy(lastMillis = KanaProgress.MISSED)), store.kanaProgress())
+        store.saveKana(p, answeredAt = 950, day = 5, correct = true, millis = 3600)
+        assertEquals(3600L, store.kanaProgress().getValue("か").lastMillis)
         assertEquals(listOf(5L), store.kanaDays())
     }
 

@@ -41,7 +41,18 @@ data class KanaProgress(
     val checks: Int = 0,
     /** Kana it's been taken for, most recent first. */
     val confusions: List<String> = emptyList(),
-)
+    /**
+     * How long its last answer took, [MISSED] for a miss, or null before any. Last answered slowly or
+     * missed, it waits its turn under [KanaRules.DAILY_CHECKS]. Not saved with the rest; the app reads it
+     * from the answer log.
+     */
+    val lastMillis: Long? = null,
+) {
+    companion object {
+        /** [lastMillis] for a miss: slower than any answer. */
+        const val MISSED = Long.MAX_VALUE
+    }
+}
 
 object KanaRules {
     /** Right answers in the sitting a kana is introduced, spread out. */
@@ -62,6 +73,21 @@ object KanaRules {
     /** Clear kana are checked every week, this many times. */
     const val CHECK_DAYS = 7
     const val CHECKS = 4
+
+    /**
+     * Kana last answered slowly or missed are checked at most this many a day, counting every check done
+     * or due that day (#842); the rest wait for a later day. Kana last answered quickly aren't held back,
+     * so a quick reader keeps the old schedule, while a slow reader's count stays put rather than growing
+     * by each day's new kana. The 3-second rule for clear stays as it was.
+     */
+    const val DAILY_CHECKS = 40
+
+    /**
+     * With more than this many kana last answered slowly or missed, a day's new set waits until that day's
+     * checks are done (#842): new kana come no faster than the old ones settle. Chapters' previews still
+     * bring in the kana they need, so reading never waits.
+     */
+    const val SLOW_POOL = 10
 
     /** Questions between two asks of the same kana. */
     const val GAP = 3
@@ -100,8 +126,11 @@ data class KanaCounts(
 ) {
     val due get() = new + check
 
-    /** Roughly how long practising them takes: a new kana is asked three times, a few seconds each. */
-    val minutes get() = maxOf(1, ((new * KanaRules.FIRST_RIGHTS + check) * 4 + 59) / 60)
+    /** Roughly how long practising them takes, in seconds: a new kana is asked three times, a few seconds each. */
+    val seconds get() = (new * KanaRules.FIRST_RIGHTS + check) * 4
+
+    /** [seconds] in whole minutes, at least one. */
+    val minutes get() = maxOf(1, (seconds + 59) / 60)
 
     companion object {
         /**
@@ -253,11 +282,49 @@ data class KanaState(
         }
     }
 
-    fun due(today: Long, now: Long): List<String> = toLearn.filter { isDue(it, today, now) }
+    /**
+     * The kana to check now, in course order (#842). Every second look at kana met [today], and every kana
+     * whose last answer was quick and right: those are on their way to clear, so they keep the schedule.
+     * The rest, last answered slowly or missed, wait in a pool that fills only what's left of
+     * [KanaRules.DAILY_CHECKS] after those and the checks done today, the longest waiting first, then the
+     * slowest ([KanaProgress.lastMillis]). So a slow reader checks at most that many a day, however many
+     * are learning, and each gets its turn.
+     */
+    fun due(today: Long, now: Long): List<String> {
+        val all = toLearn.filter { isDue(it, today, now) }
+        val pool = all.filter { t ->
+            val p = progress.getValue(t)
+            p.introducedDay != today && p.lastMillis != null && p.lastMillis >= KanaRules.QUICK_MILLIS
+        }
+        val room = (KanaRules.DAILY_CHECKS - checkedOn(today) - (all.size - pool.size)).coerceAtLeast(0)
+        if (pool.size <= room) return all
+        val picked = pool
+            .sortedWith(compareBy<String> { progress.getValue(it).lastDay ?: Long.MIN_VALUE }.thenByDescending { progress.getValue(it).lastMillis })
+            .take(room)
+            .toSet()
+        return all.filter { it !in pool || it in picked }
+    }
+
+    /** Kana given a day's check on [today]: asked today, but met before it. */
+    private fun checkedOn(today: Long): Int = toLearn.count { t ->
+        progress[t]?.let { it.lastDay == today && (it.introducedDay ?: today) < today } == true
+    }
 
     /** What a session would ask now, [tomorrow] being when the next study day starts. */
+    /** Kana learning whose last answer was slow or missed. */
+    val slowPool: Int get() = toLearn.count { t ->
+        progress[t]?.let { it.stage == KanaStage.LEARNING && (it.lastMillis ?: 0) >= KanaRules.QUICK_MILLIS } == true
+    }
+
+    /**
+     * Whether practice brings in a new set now: one a day, and while more than [KanaRules.SLOW_POOL] are
+     * slow, only once the day's checks are done (#842).
+     */
+    fun setOpens(today: Long, now: Long): Boolean =
+        lastSetDay != today && !(slowPool > KanaRules.SLOW_POOL && due(today, now).isNotEmpty())
+
     fun counts(today: Long, now: Long, tomorrow: Long = Long.MAX_VALUE): KanaCounts = KanaCounts(
-        new = if (lastSetDay == today) 0 else nextSet()?.size ?: 0,
+        new = if (!setOpens(today, now)) 0 else nextSet()?.size ?: 0,
         check = due(today, now).size,
         clear = toLearn.count { stage(it) == KanaStage.CLEAR },
         total = toLearn.size,
@@ -439,7 +506,7 @@ class KanaSession(
         val correct = choice == question.answer
         val quick = correct && millis < KanaRules.QUICK_MILLIS
         val picked = if (correct) null else question.optionUnits.getOrNull(question.options.indexOf(choice))
-        var p = progress(text)
+        var p = progress(text).copy(lastMillis = if (correct) millis else KanaProgress.MISSED)
         if (picked != null) p = p.copy(confusions = (listOf(picked) + p.confusions.filter { it != picked }).take(KanaRules.CONFUSIONS))
         if (question.opensSet) {
             opener = null
