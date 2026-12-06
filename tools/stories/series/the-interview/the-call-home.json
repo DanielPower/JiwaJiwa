@@ -1,0 +1,16 @@
+{
+  "title": "The call home",
+  "plot": "The next night, Sora video-calls home to Hokkaido. His father is back from the sea and loud as ever, his sister Hana is sixteen now and teases him, and his mother is at work. When Sora tells them about Quebec, his father goes quiet for the first time anyone can remember, and asks why he didn't say sooner. Sora says he didn't know whether he'd get through. His father says he'd have wanted to hear even if he hadn't. Then he's loud again: a Hokkaido boy is strong in the cold. Hana asks if he can even speak French. On Friday, his father says, the whole family will be thinking of him.",
+  "meets": [{"name": "お父さん", "about": "Sora's father; loud and cheerful", "voice": "man", "pitch": 0.85}, {"name": "ハナ", "about": "Sora's younger sister, 16; teases him", "voice": "woman", "pitch": 1.15}],
+  "paragraphs": [
+    [["次の日の夜、ソラは、部屋から、北海道に電話した。", "The next night, Sora called home to Hokkaido from his room."], ["画面に、お父さんの大きい顔が出た。", "His father's big face filled the screen."], ["お父さん|「ソラ！元気か！」", "\"Sora! How are you!\""], ["後ろから、ハナの顔も出てきた。", "Hana's face popped up behind him."], ["ハナ|「お兄ちゃん、何？お兄ちゃんから電話は、珍しいね。」", "\"What is it? You never call.\""]],
+    [["ソラ|「お母さんは？」", "\"Where's Mom?\""], ["お父さん|「お母さんは、仕事。俺は、今日は、海に出なかった。風が強くて。」", "\"Mom's at work. I didn't go out to sea today. Too windy.\""]],
+    [["ソラは、少し静かになって、それから、全部話した。", "Sora was quiet for a moment, then told them everything."], ["ケベックの大学。", "The university in Quebec."], ["一年の留学。", "A year abroad."], ["紙と作文の、最初の合格。", "Getting through the first round, on the form and the essay."], ["金曜日の面接。", "The interview on Friday."]],
+    [["お父さんは、何も言わなかった。", "His father didn't say anything."], ["ハナが、驚いて、お父さんの顔を見た。", "Hana looked at their father in surprise."], ["ハナ|「…お父さんが、静かになった。初めて見た。」", "\"…Dad's gone quiet. I've never seen that.\""]],
+    [["お父さん|「…どうして、もっと早く言わなかった？」", "\"…Why didn't you tell us sooner?\""], ["ソラ|「合格するかどうか、わからなかったから。」", "\"Because I didn't know whether I'd get through.\""], ["お父さん|「落ちても、聞きたかったよ。」", "\"I'd have wanted to hear, even if you didn't.\""], ["お父さん|「家族だからな。」", "\"We're family.\""], ["ソラ|「…ごめん。」", "\"…Sorry.\""]],
+    [["それから、お父さんは、急に、いつもの大きい声に戻った。", "Then all at once, his father was back to his usual loud voice."], ["お父さん|「カナダか！寒いよ！」", "\"Canada! It's cold there!\""], ["お父さん|「でも、北海道の人は、寒くても大丈夫！」", "\"But us Hokkaido folks are fine in the cold!\""], ["ハナ|「お兄ちゃん、フランス語、話せるの？」", "\"Can you even speak French?\""], ["ソラ|「…まだ、全然。」", "\"…Not at all yet.\""], ["ハナ|「だめじゃん。」", "\"Hopeless.\""]],
+    [["ソラ|「でも、アレックスさんが、教えてくれるって。」", "\"But Alex says he'll teach me.\""], ["ハナ|「あの、カナダの人？いいな、私も行きたい。」", "\"The guy from Canada? Lucky. I want to go too.\""], ["お父さん|「金曜日は、みんなで、ソラのことを考えてるよ。」", "\"On Friday, we'll all be thinking about you.\""], ["お父さん|「面接は、落ち着いて、ゆっくりな。」", "\"At the interview, stay calm and take it slow.\""], ["お父さん|「お母さんにも、今夜、言っておく。」", "\"I'll tell your mom tonight.\""]],
+    [["電話が切れても、ソラは、ずっと画面を見ていた。", "After the call ended, Sora kept looking at the screen."], ["『お父さんは、ソラから聞きたいと思うよ。』", "\"I think your dad would want to hear it from you.\""]],
+    [["ユキの言葉は、本当だった。", "Yuki had been right."]]
+  ]
+}

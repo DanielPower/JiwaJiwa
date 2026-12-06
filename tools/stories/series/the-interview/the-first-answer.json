@@ -1,0 +1,15 @@
+{
+  "title": "The first answer",
+  "plot": "The day the first answer is due, on the form and the essay alone. Sora checks his phone all day, and the house checks on him. That evening Yuki asks if he's told his parents in Hokkaido. He hasn't: he doesn't even know whether he's through, and he hasn't decided whether to tell them at all. If he fails, they'll never have to know. Yuki thinks they'd want to hear it from him either way. At nine, Kimura-san's phone rings next door as it does every night, and a moment later Sora's buzzes: he's through, and the interview is on Friday. The house cheers, and Sora says he'll call his father tomorrow.",
+  "leads": {"ka-douka": "合格したかどうか、今日わかるんです。"},
+  "paragraphs": [
+    [["月曜日の朝。", "Monday morning."], ["ソラは、起きてすぐ、スマホを見た。", "As soon as he got up, Sora looked at his phone."], ["大学からのメールは、まだない。", "No email from the university yet."]],
+    [["ケンタ|「ソラ、今日だよね？」", "\"Sora, it's today, right?\""], ["ソラ|「はい。合格したかどうか、今日わかるんです。」", "\"Yes. I find out today whether I got through.\""], ["ケンタ|「夜まで、スマホばかり見ちゃだめだよ。」", "\"Don't spend all day staring at your phone.\""], ["でも、ソラは、昼も、午後も、ずっとスマホを見ていた。", "But Sora kept looking at his phone, at noon and all afternoon."]],
+    [["夕方、ユキとソラは、二人で、木村さんのご飯を作った。", "In the evening, Yuki and Sora made Kimura-san's dinner together."], ["ユキ|「ソラ、お父さんとお母さんには、もう言った？」", "\"Sora, have you told your mom and dad yet?\""], ["ソラ|「…まだです。」", "\"…Not yet.\""], ["ソラ|「合格するかどうか、わからないから。」", "\"I don't know whether I'll get through.\""], ["ソラ|「落ちたら、言わなくてもいいし。」", "\"If I fail, I won't need to tell them.\""]],
+    [["ユキ|「でも、合格したら？」", "\"But what if you get through?\""], ["ソラ|「…そのときも、言うかどうか、まだ決めていません。」", "\"…Even then, I haven't decided whether to tell them.\""], ["ソラ|「父は、すごく心配すると思います。」", "\"I think my dad will worry a lot.\""], ["ソラ|「東京に来たときも、毎日、電話が来ましたから。」", "\"When I came to Tokyo, he called every day.\""]],
+    [["ユキは、少し考えてから、言った。", "Yuki thought for a moment, then said:"], ["ユキ|「合格しても、落ちても、お父さんは、ソラから聞きたいと思うよ。」", "\"Whether you get through or not, I think your dad would want to hear it from you.\""], ["ユキ|「ほかの人からじゃなくて。」", "\"Not from someone else.\""], ["ソラは、何も言わないで、野菜を切った。", "Sora said nothing, and went on cutting vegetables."]],
+    [["九時。", "Nine o'clock."], ["隣の家で、木村さんのスマホが鳴った。", "Next door, Kimura-san's phone rang."], ["いつもの、息子さんの電話だ。", "His son's call, as always."], ["すぐに、机の上で、ソラのスマホも鳴った。", "Right after that, Sora's phone went off on the table too."]],
+    [["みんなが、ソラを見た。", "Everyone looked at Sora."], ["ソラは、メールを開けて、ゆっくり読んだ。", "Sora opened the email and read it slowly."], ["ソラ|「…合格です。」", "\"…I got through.\""], ["ソラ|「面接は、金曜日です。」", "\"The interview's on Friday.\""]],
+    [["ケンタ|「やった！」", "\"Yes!\""], ["ユキは、何も言わないで、ソラの手を取った。", "Yuki said nothing, and took Sora's hand."], ["ソラ|「…明日、父に電話します。」", "\"…I'll call my dad tomorrow.\""]]
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Practice",
+  "plot": "Wednesday evening, two days before the interview. Kimura-san has set up his living room like an exam room, with two chairs and a table, and he's wearing a tie. He'll be the interviewer. His first question is the one from the essay, and Sora, who wrote the answer himself, freezes. Kimura-san gives him a teacher's three rules: look at the person, speak slowly, and it's fine to ask for a moment to think. The second time is better. Kenta and Yuki watch from the door, and Kenta says Kimura-san is like a real teacher. He was one for thirty years, says Kimura-san, and tomorrow they'll go again at seven.",
+  "senses": {"相手": 2},
+  "paragraphs": [
+    [["水曜日の夜、ソラが木村さんの家に行くと、部屋の中が、いつもの部屋じゃなかった。", "When Sora went over to Kimura-san's on Wednesday night, the room wasn't the room he knew."], ["机が一つと、椅子が二つ。", "One table and two chairs."], ["机の向こうに、木村さんが座っている。", "Kimura-san was sitting on the far side of the table."], ["今夜は、ネクタイをしている。", "Tonight, he was wearing a tie."]],
+    [["木村さん|「面接は、金曜日でしょう。今夜は、練習だよ。」", "\"The interview's on Friday, isn't it? Tonight, we practice.\""], ["木村さん|「僕が、大学の人。ソラさんは、ソラさん。」", "\"I'm the person from the university. You're you.\""], ["ソラ|「…はい。」", "\"…Okay.\""]],
+    [["ソラは、椅子に座った。", "Sora sat down on the chair."], ["木村さんの声が、急に、違う人の声になった。", "All at once, Kimura-san's voice became someone else's."], ["木村さん|「では、始めます。」", "\"Let's begin.\""], ["木村さん|「どうして、留学したいですか。」", "\"Why do you want to study abroad?\""]],
+    [["ソラは、口を開けた。", "Sora opened his mouth."], ["でも、声が出ない。", "But nothing came out."], ["自分で書いた答えなのに、一つも思い出せない。", "He'd written the answer himself, and he couldn't remember a word of it."], ["ソラ|「…すみません。」", "\"…I'm sorry.\""]],
+    [["木村さんは、いつもの声に戻った。", "Kimura-san went back to his usual voice."], ["木村さん|「大丈夫。最初は、みんなそうだよ。」", "\"It's all right. Everyone's like that the first time.\""], ["木村さん|「三つだけ、覚えて。」", "\"Just remember three things.\""], ["木村さん|「一つ。相手の顔を見る。」", "\"One: look at the person's face.\""], ["木村さん|「二つ。ゆっくり話す。」", "\"Two: speak slowly.\""], ["木村さん|「三つ。わからないときは、『少し、考えてもいいですか』って言う。それは、だめなことじゃない。」", "\"Three: when you don't know, say 'May I think for a moment?' That's not a bad thing.\""]],
+    [["もう一回やると、少し良くなった。", "When they went again, it was a little better."], ["ソラは、木村さんの顔を見て、ゆっくり話した。", "Sora looked at Kimura-san's face and spoke slowly."], ["北海道の話。", "About Hokkaido."], ["この家の話。", "About this house."], ["それから、カナダの話。", "And about Canada."]],
+    [["ドアの所で、ケンタとユキが見ていた。", "Kenta and Yuki were watching from the door."], ["ケンタ|「先生、本当の先生みたい。」", "\"Sensei, you're like a real teacher.\""], ["木村さん|「本当の先生だったよ。三十年。」", "\"I was a real teacher. For thirty years.\""], ["ユキは、何も言わないで、笑った。", "Yuki smiled and said nothing."], ["木村さんは、いつもより、背が高く見えた。", "Kimura-san looked taller than usual."]],
+    [["木村さん|「明日も、七時にね。」", "\"Tomorrow, seven o'clock again.\""], ["ソラ|「はい、先生。」", "\"Yes, Sensei.\""]]
+  ]
+}

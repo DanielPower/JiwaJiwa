@@ -1653,5 +1653,63 @@
       "Friends shorten ～ているところ to ～てるところ: 書いてるところ. Politely, add です: 着いたところです.",
       "You know ～ばかり after a noun: おにぎりばかり, nothing but rice balls. After a ～た form it means only just: 来たばかり."
     ]
+  },
+  {
+    "id": "ka-douka",
+    "title": "～かどうか",
+    "title_en": "Whether or not",
+    "points": [
+      "ka-douka"
+    ],
+    "summary": "～かどうか after a plain form puts a yes-or-no question inside a sentence: 行くかどうか、わからない, I don't know whether I'll go.",
+    "parts": [
+      [
+        "合格したかどうか、今日わかるんです。",
+        "I find out today whether I got through."
+      ],
+      "Take a yes-or-no question (行く？, will you go?), say it plainly, and add ～かどうか: 行くかどうか, whether you'll go. A word like わからない, 聞く or 決める usually comes after it.",
+      [
+        "明日、行くかどうか、わからない。",
+        "I don't know whether I'll go tomorrow."
+      ],
+      "After a noun, ～かどうか goes straight on: 本当かどうか, whether it's true. When the question has a word like 何 or いつ in it, use か alone: いつ来るか、わからない, I don't know when he's coming."
+    ],
+    "forms": {
+      "head": [
+        "Question",
+        "Whether"
+      ],
+      "rows": [
+        [
+          "行く？",
+          "行くかどうか",
+          "go"
+        ],
+        [
+          "来る？",
+          "来るかどうか",
+          "come"
+        ],
+        [
+          "合格した？",
+          "合格したかどうか",
+          "got through"
+        ],
+        [
+          "間に合う？",
+          "間に合うかどうか",
+          "make it in time"
+        ],
+        [
+          "本当？",
+          "本当かどうか",
+          "true"
+        ]
+      ]
+    },
+    "more": [
+      "Politely, the end of the sentence changes, not ～かどうか: 行くかどうか、わかりません.",
+      "In speech, people often say just か: 来るか、わからない, I don't know if he'll come."
+    ]
   }
 ]
