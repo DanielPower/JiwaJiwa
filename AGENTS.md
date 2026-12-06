@@ -66,6 +66,8 @@ python3 tools/dictionary/build_dictionary.py   # needed before assembling an APK
 | `check.yml` (Check pull request) | every PR, or by hand on any branch | builds the dictionary, runs the core tests with it (so `StoryPathTest` checks the stories, which it skips in Tests), and builds the release + debug APKs; attaches the debug APK (app id `com.crispyumbrella.jiwajiwa.debug`, installs next to the real app as "Jiwa Jiwa Debug") and comments on the PR with a link to it (a run started by hand updates its branch's PR comment too) |
 | `audio.yml` (Record story audio) | pushes to main that change `tools/stories/` or `Recordings.kt`, or by hand | records the clips the audio bucket lacks with Fish Audio and uploads them (stops over $5 unless run by hand with a higher limit); runs alongside the release, so a new line plays in the phone's voice until its clip is up |
 | `release.yml` | pushes to main that change more than `.md` files, or by hand on main | tests and builds, sends the signed bundle to Google Play internal testing (with `PLAY_SERVICE_ACCOUNT_JSON` and the signing secrets; `PLAY_RELEASE_STATUS` variable, "What's new" is the PR title), then publishes a GitHub release `v0.1.<run number>` (versionCode is ten times that, plus the attempt) |
+| `story-docs.yml` (Publish story reports) | pushes to main that change the stories, core or the dictionary, or by hand | writes the story summaries and coverage report and force-pushes them, alone, to the `generated-docs` branch |
+| `story-report.yml` (Report story changes) | PRs that change the stories, core or the dictionary | comments each chapter's changes in new words, lessons and kana against main; only reports, so it always passes and isn't a required check |
 | `dictionary.yml` | pushes touching `tools/dictionary/` | rebuilds and checks the digest |
 | `update-dictionary.yml` | monthly, or by hand | pins the newest JMdict, KANJIDIC2 and JmdictFurigana and opens a PR (close and reopen it to run its checks) |
 
@@ -700,11 +702,11 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   brings its topic in on its own story's walk (#284, #534), and each such
   chapter's lead line is at most 20 words (over 12 is a warning).
   Readiness only grows as you learn, so no reading order can get
-  stuck. It also checks the summaries and
-  `tools/stories/COVERAGE.md` are up to date. After editing a story, run
-  `./gradlew -PcoreOnly=true :core:stories :core:test`; when those files
-  conflict in a merge or rebase, rerun `:core:stories` rather than resolving
-  them by hand.
+  stuck. After editing a story, run
+  `./gradlew -PcoreOnly=true :core:stories :core:test`. The story summaries
+  and coverage report it writes (`core/build/reports/stories/`) aren't
+  committed (#742); main's are on the `generated-docs` branch ("Generated
+  reports" in `tools/stories/AGENTS.md`).
 - Words: **seen** (has a card, mastery below 40), **known** (40, where
   furigana hides), **mastered** (70).
 - Opening a chapter shows its new grammar's page, then the chapter. New words aren't listed up front:
