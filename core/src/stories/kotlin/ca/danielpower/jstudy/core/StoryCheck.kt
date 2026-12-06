@@ -483,9 +483,9 @@ class StoryCheck(private val tools: StoryTools) {
             val over = n5.second.withIndex().count { (i, n) -> n > own[i].gap.allowance }
             val why = listOfNotNull(
                 "${if (over == 1) "1 chapter is" else "$over chapters are"} over the allowance".takeIf { over > 0 },
-                "it needs ${n5.third.size} lessons N5 doesn't cover (${n5.third.joinToString()})".takeIf { n5.third.isNotEmpty() },
+                "it needs ${if (n5.third.size == 1) "a lesson" else "${n5.third.size} lessons"} N5 doesn't cover (${n5.third.joinToString()})".takeIf { n5.third.isNotEmpty() },
             )
-            appendLine("- Opens at: ${if (opens.isEmpty()) "no level" else opens.joinToString(", ") { "N$it" }}${if (5 in opens) "" else "; at N5 ${why.joinToString(", and ")}"}.")
+            appendLine("- Opens at: ${if (opens.isEmpty()) "no reading level" else opens.joinToString(", ") { "N$it" }}${if (5 in opens) "" else "; at N5 ${why.joinToString(", and ")}"}.")
             appendLine()
             appendLine("| Chapter | Words | Allowed | New at `from` | To spare | New at N5 |")
             appendLine("| --- | --- | --- | --- | --- | --- |")
