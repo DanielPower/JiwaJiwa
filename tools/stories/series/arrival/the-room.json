@@ -4,6 +4,7 @@
   "paragraphs": [
     [["ユキ|「ここ、アレックスの部屋。」", "\"This is your room, Alex.\""], ["アレックス|「いい部屋だね！」", "\"It's a nice room!\""], ["ユキ|「大きくないよ。」", "\"It's not big.\""]],
     [["ユキ|「外、きれいだね。」", "\"Nice view, huh.\""], ["アレックス|「うん。ビルが高い。」", "\"Yeah. The buildings are tall.\""], ["ユキ|「でしょ？」", "\"Right?\""]],
-    [["アレックス|「ユキの部屋は？」", "\"Where's your room?\""], ["ユキ|「あっちだよ。」", "\"Over there.\""]]
+    [["アレックス|「ユキの部屋は？」", "\"Where's your room?\""], ["ユキ|「あっちだよ。よろしくね。」", "\"Over there. Glad you're here.\""]],
+    {"note": "よろしく has no neat English match. Said on meeting someone, it asks them to treat you well from here on, like \"nice to meet you\" and \"I'm counting on you\" at once. It's also said when asking a favor."}
   ]
 }

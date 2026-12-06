@@ -185,6 +185,11 @@ class ReaderTrapsTest {
         // And so is あの before an adjective, even after a comma.
         Case("また、あの黒いかばん。", "あの", "あの", "あの", "あの"),
         Case("あの大きな店。", "あの", "あの", "あの", "あの"),
+        // But before a pause it's the filler, "um".
+        Case("あの、すみません。", "あの", "あの", "あの", null, "filler"),
+        Case("あの、大きいね。", "あの", "あの", "あの", null, "filler"),
+        Case("あ、あの…それは。", "あの", "あの", "あの", null, "filler"),
+        Case("あの？", "あの", "あの", "あの", null, "filler"),
         // カレー before a comma is the food, not a name.
         Case("ここのカレー、うまいよ。", "カレー", "カレー", "かれー", "カレー"),
         Case("…カレー、食べたい。", "カレー", "カレー", "かれー", "カレー"),
