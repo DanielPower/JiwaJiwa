@@ -242,6 +242,7 @@ sealed interface Screen {
             if (page == SetupPage.WELCOME) return null
             val counted = pages.filter { it != SetupPage.WELCOME }
             val step = counted.indexOf(page) + 1
+            if (step == 0) return null
             return if (kana == null) "Step $step" else "Step $step of ${counted.size}"
         }
 
