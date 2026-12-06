@@ -1,6 +1,6 @@
 {
   "title": "Not as cold",
-  "plot": "Monday, March 8, and the first warm morning. Kimura-san comes along on Maru's walk to the river, and tells Kenta this winter wasn't as cold as last year's. He doesn't mean the weather: last winter he was alone. Makoto called last night: he's coming back on Friday, to talk, and that's all he said. At the house Sora is learning French for May, and it isn't as hard as he thought, he says, which is a lie. There's nothing left to get ready: this time it's between a father and his son. Kenta writes Friday on the calendar, and out in the garden the tree's white flowers are falling.",
+  "plot": "Monday, March 8, and the first warm morning. Kimura-san comes along on Maru's walk to the river, and tells Kenta this winter wasn't as cold as last year's. He doesn't mean the weather: this winter they all fought for his house. Makoto called last night: he's coming back on Friday, to talk, and that's all he said. At the house Sora is learning French for May, and it isn't as hard as he thought, he says, which is a lie. There's nothing left to get ready: this time it's between a father and his son. Kenta marks Friday on the calendar, and out in the garden the tree's white flowers are falling.",
   "leads": {
     "hodo": "今年の冬は、去年ほど寒くなかったね。"
   },
@@ -57,8 +57,8 @@
         "\"I don't mean the weather.\""
       ],
       [
-        "木村さん|「去年の冬は、一人だったから。」",
-        "\"Last winter, I was on my own.\""
+        "木村さん|「今年の冬は、みんなが、この家のために、頑張ってくれたから。」",
+        "\"This winter, you all fought for this house.\""
       ],
       [
         "ケンタは、少し考えて、笑った。",
@@ -162,7 +162,7 @@
       ],
       [
         "ユキ|「すぐだよ。」",
-        "\"It'll come round fast.\""
+        "\"It'll be here before you know it.\""
       ]
     ],
     [
@@ -196,7 +196,7 @@
       ],
       [
         "ケンタは、カレンダーの金曜日に、書いた。",
-        "Kenta wrote on Friday on the calendar."
+        "On the calendar, under Friday, Kenta wrote:"
       ],
       [
         "『息子さん、来る。』",

@@ -1988,13 +1988,13 @@
     "points": [
       "hodo"
     ],
-    "summary": "ほど after a noun, with a negative, says one thing isn't as … as another: 今日は、昨日ほど寒くない, today isn't as cold as yesterday.",
+    "summary": "ほど after a noun, or after 思った, with a negative, says one thing isn't as … as another: 今日は、昨日ほど寒くない, today isn't as cold as yesterday.",
     "parts": [
       [
         "今年の冬は、去年ほど寒くなかったね。",
         "This winter wasn't as cold as last year's, was it."
       ],
-      "Put ほど after what you're comparing with, and end with a negative: 去年ほど寒くない. The other way round, it's 去年より寒い, colder than last year.",
+      "Put ほど after what you're comparing with, and end with a negative: 去年ほど寒くない. To say colder than, use ～より: 去年より寒い.",
       [
         "試験は、思ったほど難しくなかった。",
         "The exam wasn't as hard as I thought."
@@ -2028,7 +2028,7 @@
       "head": [
         "Verb",
         "Sometimes",
-        "Have before"
+        "Have done"
       ],
       "rows": [
         [
@@ -2050,15 +2050,16 @@
           "go"
         ],
         [
-          "寝る",
-          "寝ることがある",
-          "寝たことがある",
-          "sleep"
+          "休む",
+          "休むことがある",
+          "休んだことがある",
+          "take a day off"
         ]
       ]
     },
     "more": [
       "Politely, it's ことがあります: 遅れることがあります.",
+      "With も, it's that happens too: 怖くなることもある, sometimes I get scared too.",
       "After ない, it's sometimes not: 来ないことがある, sometimes they don't come."
     ]
   }
