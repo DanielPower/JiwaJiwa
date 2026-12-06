@@ -73,6 +73,15 @@ class ReadLevelTest {
     }
 
     @Test
+    fun `an N5 reader knows the N5 topics that used to share a lesson with harder points`() {
+        assertTrue(ReadLevel.knowsGrammar(5, listOf("yo", "ne", "na-final", "deshou")))
+        assertTrue(ReadLevel.knowsGrammar(5, listOf("janai")))
+        assertTrue(ReadLevel.knowsGrammar(5, listOf("dake")))
+        assertFalse(ReadLevel.knowsGrammar(5, listOf("jan")))
+        assertFalse(ReadLevel.knowsGrammar(5, listOf("shika")))
+    }
+
+    @Test
     fun `catching up meets the level's topics and keeps everything already met`() {
         val topics = mapOf("desu" to listOf("desu"), "ta" to listOf("ta", "to-quote"), "odd" to listOf("no-such-point"))
         assertEquals(ReadLevel.GrammarFill(setOf("desu", "kara"), setOf("desu")), ReadLevel.grammarMet(5, topics, setOf("kara"), null))
