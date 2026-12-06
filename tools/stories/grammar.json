@@ -495,8 +495,8 @@
     ]
   },
   {
-    "id": "naide", "title": "～ないで / ～ないでください", "title_en": "Without, please don't", "forms_en": ["without", "please don't"], "points": ["naide", "naide-kudasai"],
-    "summary": "～ないでください after a verb's ～ない form asks \"please don't\": 撮らないでください. In the middle of a sentence, ～ないで means \"without\": 食べないで来た, came without eating.",
+    "id": "naide", "title": "～ないでください / ～ないで", "title_en": "Please don't, without", "forms_en": ["please don't", "without"], "points": ["naide", "naide-kudasai"],
+    "summary": "A verb's ～ない form plus でください asks \"please don't\": 撮らないでください. In the middle of a sentence, ～ないで means \"without\": 食べないで来た, came without eating.",
     "parts": [
       ["ゲームの写真を、撮らないでください。", "Please don't take pictures of the game."],
       "It's the negative of ～てください: 撮ってください, please take one; 撮らないでください, please don't. Friends stop at ～ないで: 撮らないで！, don't!",
