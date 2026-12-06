@@ -489,6 +489,19 @@ internal object TokenRepairs {
                 null
             }
         },
+        // あの家はね、 and 私はね、 are は and the particle ね, not the verb はねる, "to splash": a noun then はね with a
+        // pause or the end after it. が, も, で, に and と before ね it already reads right; 水がはねた and はねて
+        // have a verb ending after them, so they stay.
+        Repair("はね after a noun as は and ね", "あの家はね、いい家だよ。") {
+            if (t.surface == "はね" && t.pos == "動詞" && prev?.pos == "名詞" && next.let { it == null || it.pos == "記号" }) {
+                listOf(
+                    Morpheme("は", "助詞", "係助詞", "*", "*", "*", "は", "は", pronunciation = "ワ"),
+                    Morpheme("ね", "助詞", "終助詞", "*", "*", "*", "ね", "ね"),
+                ) replacing 1
+            } else {
+                null
+            }
+        },
     )
 
     /** A token read as the wrong word, given the tokens around it. */
