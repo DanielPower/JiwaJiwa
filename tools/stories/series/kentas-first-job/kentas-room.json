@@ -1,6 +1,7 @@
 {
   "title": "Kenta's room",
   "plot": "Kenta keeps slipping into office talk at home, and a night of games in his room turns up his work suit in the trash.",
+  "senses": {"だめ": "no good"},
   "paragraphs": [
     [["夜だ。", "Night."], ["ケンタ|「ただいま。」", "\"I'm home.\""], ["ユキ|「おかえり。」", "\"Welcome back.\""]],
     [["ソラ|「ケンタさん、明日は休み？」", "\"Kenta, are you off tomorrow?\""], ["ケンタ|「うん、休み！」", "\"Yep, day off!\""]],
@@ -8,6 +9,7 @@
     [["ソラ|「…ケンタさん、敬語！」", "\"…Kenta, that was polite!\""], ["ケンタ|「あ…ゲーム、しよう！」", "\"Oh… let's play!\""], ["ソラ|「しよう！」", "\"Let's!\""]],
     [["ソラ|「ケンタさんの部屋に、入ってもいい？」", "\"Can I come into your room?\""], ["ケンタ|「いいよ。」", "\"Sure.\""]],
     [["ユキ|「ソラ、ケンタの部屋には、入っちゃだめだよ。」", "\"Sora, you mustn't go into Kenta's room.\""]],
+    {"note": "Friends shorten ～ては to ～ちゃ, so 入っちゃだめ is 入ってはだめ: if you go in, it's no good. ～ちゃだめ is the casual way to say \"you mustn't\"."},
     [["ソラ|「…まだ、ゴミ？」", "\"…Still trash?\""], ["ユキ|「ゴミ。」", "\"Trash.\""]],
     [["ケンタの部屋だ。", "Kenta's room."], ["ゴミ、マンガ、ゲーム、ゴミ。", "Trash, manga, games, trash."]],
     [["ソラ|「…本当に、ゴミが多いね。」", "\"…There really is a lot of trash.\""], ["ケンタ|「…うん。」", "\"…Yeah.\""]],
