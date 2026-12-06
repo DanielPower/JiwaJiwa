@@ -24,7 +24,7 @@
     [["玄関から、声がした。", "Voices came from the entrance."], ["ソウタと、大家さんだ。", "Sota and the landlady."]],
     [["ソウタ|「ハル、ケーキ、ある？」", "\"Haru, is there cake?\""], ["ハル|「ある。大きいの。」", "\"There is. A big one.\""], ["ソウタ|「やった！」", "\"Yes!\""]],
     [["みんなで、狭い部屋に座った。", "We all sat in my cramped room."], ["ソウタは、椅子。", "Sota got the chair."], ["大家さんと私は、ベッド。", "The landlady and I sat on the bed."]],
-    [["ケーキに、ろうそくがたくさん。", "Lots of candles on the cake."], ["大家さんと私が、歌った。", "The landlady and I sang."], ["ソウタが、ろうそくを消した。", "Sota blew out the candles."]],
+    [["ケーキに、ろうそくがたくさん。", "Lots of candles on the cake."], ["大家さんと私が、歌った。", "The landlady and I sang."], ["ソウタが、ろうそくを消した。", "Sota blew out the candles.", {"senses": {"消す": 3}}]],
     [["私が、ケーキを切った。", "I cut the cake."], ["ソウタのは、一番大きいの。", "Sota got the biggest piece."]],
     [["炊飯器が、歌った。", "The rice cooker sang its tune."], ["ソウタ|「ご飯も、食べたい。」", "\"I want rice too.\""], ["大家さん|「ケーキとご飯？」", "\"Cake and rice?\""]],
     [["大家さん|「ハルさん、一人暮らしは、どう？」", "\"How's living on your own, Haru?\""], ["ハル|「もう、慣れました。簡単です。」", "\"I'm used to it now. It's easy.\""]],
