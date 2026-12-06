@@ -93,7 +93,7 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | 後藤さん (Nao's regular, a building crew's boss) | じん Jin | Fish official | `d738c70d206149e69f8e3b6fc8af9d96` | Fish Official |
 | 西田さん (Nao's regular, the man in the black suit) | 陽翔 Haruto | Fish official | `8fb06bac5bff4f51936abd2a36df1535` | Fish Official |
 | 竹内さん (Saki's father, a diner cook) | 健太 Kenta | Fish official | `7873f381e4c34277a6d64cf861fe809e` | Fish Official |
-| マコト (Kimura-san's son, about forty-five) | 涼太 Ryota | Fish official | `cbe9a9a0dde34b279a9e1b5da6e766b5` | Fish Official |
+| マコト (Kimura-san's son, about forty-five) | まこと Makoto | Fish official | `59a78821a8924989b70d2a63d588e8eb` | Fish Official |
 | ケンタの姉 (Kenta's older sister, in her thirties) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
@@ -247,12 +247,16 @@ Takuya; マナ, twenty, is 七海 Nanami; サキ, about forty, is 真央 Mao; �
 the loud crew boss, is じん Jin, as 店長 is; 西田さん, a quiet office worker, is
 陽翔 Haruto; and サキ's father 竹内さん is 健太 Kenta.
 
-Four Saturdays, the second core story, brings in two of the cast in Osaka,
-both in official voices no one on the core's walk has. マコト, Kimura-san's
-son, about forty-five, a tired and careful banker, is 涼太 Ryota, the voice
-of tired office worker コウジ in Chosen by Mistake, a branch off this walk.
-まこと Makoto (山本, Sora's English teacher) was the other choice, but Sora's
-First Term is set among this same cast, so its readers would hear Sora's
-teacher in him. ケンタの姉, Kenta's older sister in Osaka, is 真央 Mao ("thirty-one, calm"), as アオイ, サエ, チエ and
+Four Saturdays, the second core story, brings in two of the cast in Osaka.
+マコト, Kimura-san's son, about forty-five, a tired and careful banker, is
+まこと Makoto, as 山本, Sora's English teacher, is. Every official man's voice
+near his age is taken: 浩明 Hiroaki is his own father, in the same scenes; 健太
+Kenta and 拓也 Takuya are the older fathers and uncles; じん Jin is 店長; 陽翔
+Haruto is Kenta's brother テツ; and 涼太 Ryota is コウジ, who leads Chosen by
+Mistake with 38 lines, the same tired office worker type, in a story most
+core readers pass through. 山本 has 11 lines in Sora's First Term, in another
+role, so Makoto is the voice least likely to be heard as someone
+else.
+ケンタの姉, Kenta's older sister in Osaka, is 真央 Mao ("thirty-one, calm"), as アオイ, サエ, チエ and
 アヤ are in branches off this walk; her mother, きょうこ Kyoko, is a few
 stories back. Her label follows ケンタの母 and ケンタの父.
