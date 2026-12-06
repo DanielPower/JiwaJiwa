@@ -50,6 +50,39 @@ internal object TokenRepairs {
         return number.surface in setOf("一", "1", "１") || counter.surface !in TIME_COUNTERS
     }
 
+    /** What ends a statement: a question word and か before it is asked (これは何か。, "what is it?"), not "something". */
+    private val STATEMENT_END = setOf("。", "．")
+
+    /**
+     * Whether [w]'s token and the か after it, a question word and か (何か, どこか), are the word "some-": not
+     * before かな or かしら, "I wonder what" (何かな), nor a question asked inside a sentence before 分からない
+     * (何か分からない, "I don't know what"), nor a question ending a statement (これは何か。).
+     */
+    private fun some(w: Window, words: Set<String>): Boolean {
+        val t = w.t
+        val ka = w.next ?: return false
+        if (t.surface !in words || t.pos != "名詞" || t.pos2 != "代名詞" || ka.surface != "か" || ka.pos != "助詞") return false
+        val after = w.after ?: return false
+        return after.surface !in setOf("な", "なあ", "なぁ", "しら") && after.surface !in STATEMENT_END &&
+            !(after.base in setOf("分かる", "わかる") && after.form == "未然形")
+    }
+
+    /** Whether a から comes before [w]'s token in its clause: 朝から今まで is from the morning until now, a から…まで pair. */
+    private fun fromEarlier(w: Window): Boolean {
+        for (j in w.i - 1 downTo 0) {
+            val t = w.tokens[j]
+            if (t.pos == "記号") return false
+            if (t.surface == "から" && t.pos == "助詞") return true
+        }
+        return false
+    }
+
+    /** [w]'s token and the next as the one word they spell, read [reading]: 何 and か as 何か. */
+    private fun joined(w: Window, reading: String, pos: String, pos2: String = "一般"): Replacement {
+        val text = w.t.surface + w.next!!.surface
+        return listOf(Morpheme(text, pos, pos2, "*", "*", "*", text, reading)) replacing 2
+    }
+
     /** Whether [counted] and the [rest] after it are 一人じゃない: もう一人じゃない is "not alone any more". */
     private fun alone(counted: String, rest: Morpheme?) = counted in setOf("一人", "ひとり") && rest?.surface in setOf("じゃ", "では")
 
@@ -320,6 +353,51 @@ internal object TokenRepairs {
                     Morpheme("た", "助動詞", "*", "*", "基本形", "特殊・タ", "た", "た"),
                     Morpheme("って", "助詞", "格助詞", "連語", "*", "*", "って", "って"),
                 ) replacing 1
+            } else {
+                null
+            }
+        },
+        // Words the dictionary has whole that the tokenizer splits into pieces a learner already knows, so they'd
+        // never be met (#855): 何か is "something", not 何 and か. Each is a word apart from the ones inside it.
+        Repair("何か is one word", "何か、飲む？") {
+            if (some(this, setOf("何", "なに"))) joined(this, "なにか", "名詞", "代名詞") else null
+        },
+        Repair("どこか is one word", "どこかで、鳥の声がする。") {
+            if (some(this, setOf("どこ"))) joined(this, "どこか", "名詞", "代名詞") else null
+        },
+        // 今まで, "until now", but not where a から earlier in the clause pairs with its まで (朝から今まで).
+        Repair("今まで is one word", "今まで、ありがとう。") {
+            if (t.surface == "今" && t.pos == "名詞" && next?.surface == "まで" && next?.pos == "助詞" && !fromEarlier(this)) {
+                joined(this, "いままで", "名詞", "副詞可能")
+            } else {
+                null
+            }
+        },
+        Repair("今から is one word", "今から、作ります。") {
+            if (t.surface == "今" && t.pos == "名詞" && next?.surface == "から" && next?.pos == "助詞") joined(this, "いまから", "副詞") else null
+        },
+        // 急に, "suddenly", and 確かに, "certainly", but not before なる: 急になる is 急 turning steep or sudden.
+        Repair("急に is one word", "前の車が、急に止まった。") {
+            if (t.surface == "急" && t.pos2 == "形容動詞語幹" && next?.surface == "に" && after?.base != "なる") joined(this, "きゅうに", "副詞") else null
+        },
+        Repair("確かに is one word", "確かに、そうだね。") {
+            if (t.surface == "確か" && t.pos2 == "形容動詞語幹" && next?.surface == "に" && after?.base != "なる") joined(this, "たしかに", "副詞") else null
+        },
+        // たまに, "now and then", which the tokenizer reads as 玉, "ball", and に.
+        Repair("たまに is one word", "たまに行く。") {
+            if (t.surface == "たま" && t.pos == "名詞" && next?.surface == "に" && next?.pos == "助詞") joined(this, "たまに", "副詞") else null
+        },
+        // 何でも, "anything, whatever", not 何 and でも, "even", whether the tokenizer has でも (何でもいい) or で and も
+        // (何でもある).
+        Repair("何でも is one word", "ここは、何でもある。") {
+            val next = next
+            val after = after
+            if (t.surface != "何" || t.pos != "名詞" || t.pos2 != "代名詞" || next?.pos != "助詞") {
+                null
+            } else if (next.surface == "でも") {
+                joined(this, "なんでも", "副詞")
+            } else if (next.surface == "で" && after?.surface == "も" && after.pos == "助詞") {
+                listOf(Morpheme("何でも", "副詞", "一般", "*", "*", "*", "何でも", "なんでも")) replacing 3
             } else {
                 null
             }
