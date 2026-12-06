@@ -1,0 +1,19 @@
+{
+  "title": "The Letter",
+  "blurb": "September, and Kimura-san comes over with a letter from his son in Osaka: the house is to be sold, and handed over at the end of March. The housemates have until spring.",
+  "kind": "core",
+  "level": "N4",
+  "names": [
+    "マル"
+  ],
+  "after": [
+    "kentas-village"
+  ],
+  "chapters": [
+    "the-letter",
+    "two-in-the-morning",
+    "marus-walk",
+    "rumors",
+    "the-group-chat"
+  ]
+}

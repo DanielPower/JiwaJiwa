@@ -1154,5 +1154,62 @@
       "In casual talk, ～って often does the same job: 来るって, he says he's coming.",
       "After a noun, らしい can also mean \"just like one should be\": 春らしい, very spring-like."
     ]
+  },
+  {
+    "id": "koto-ni-naru",
+    "title": "～ことになる",
+    "title_en": "It's been decided",
+    "points": [
+      "koto-ni-naru"
+    ],
+    "summary": "～ことになる after a plain verb says something has been decided for you, by someone else or by how things turned out: 売ることになった, it's going to be sold.",
+    "parts": [
+      [
+        "この家を、売ることになった。",
+        "This house is going to be sold."
+      ],
+      "Put ～ことになった straight after the verb as you'd say it plainly: 住むことになった, 行くことになった. It's news you pass on, not a choice of your own. With ない, it's been decided not to: 行かないことになった, it's off.",
+      [
+        "店で働くことになりました。",
+        "I'm going to be working at a shop."
+      ]
+    ],
+    "forms": {
+      "head": [
+        "Verb",
+        "It's been decided"
+      ],
+      "rows": [
+        [
+          "売る",
+          "売ることになった",
+          "sell"
+        ],
+        [
+          "住む",
+          "住むことになった",
+          "live"
+        ],
+        [
+          "行く",
+          "行くことになった",
+          "go"
+        ],
+        [
+          "働く",
+          "働くことになった",
+          "work"
+        ],
+        [
+          "行かない",
+          "行かないことになった",
+          "not go"
+        ]
+      ]
+    },
+    "more": [
+      "Politely, it's ～ことになりました, as in the second line: a common way to tell news at work or in a letter.",
+      "In the present, ～ことになる says what will happen once things are settled: 来年、東京に住むことになる, I'll be living in Tokyo next year."
+    ]
   }
 ]
