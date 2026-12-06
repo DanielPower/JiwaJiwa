@@ -205,18 +205,18 @@ class ProgressStoreTest {
 
     @Test
     fun finishingAStoryMarksItRead() {
-        store.syncPathStories(listOf(SavedStory(0, "path-01", "Cat", "猫だ。", listOf("A cat."))))
-        val id = store.pathStories().getValue("path-01").id
-        assertNull(store.story(id)!!.readAt)
+        store.syncPathStories(mapOf("path-01" to "Cat"))
+        val id = store.pathRows().getValue("path-01").id
+        assertNull(store.row(id)!!.readAt)
         store.markStoryRead(id, 500)
-        assertEquals(500L, store.story(id)!!.readAt)
+        assertEquals(500L, store.row(id)!!.readAt)
     }
 
     // Home is kept on a resume only while this stays put (#315), so every way progress moves must move it.
     @Test
     fun changesMoveWithReviewsReadsAndKanaButNotWithLooking() {
-        store.syncPathStories(listOf(SavedStory(0, "path-01", "Cat", "猫だ。", listOf("A cat."))))
-        val story = store.pathStories().getValue("path-01").id
+        store.syncPathStories(mapOf("path-01" to "Cat"))
+        val story = store.pathRows().getValue("path-01").id
         val card = store.transaction { store.insertNewCard(it, wordId = 7, direction = Direction.RECOGNITION, sortKey = 1) }
 
         var last = store.changes()
@@ -241,25 +241,29 @@ class ProgressStoreTest {
     }
 
     @Test
-    fun pathStoriesAreSavedOnceAndUpdatedInPlace() {
-        fun path(body: String) = SavedStory(0, "path-01", "猫", body, listOf("A cat."))
-        store.syncPathStories(listOf(path("猫です。")))
-        val saved = store.pathStories().getValue("path-01")
+    fun pathStoriesAreSavedOnceWithoutTheirText() {
+        store.syncPathStories(mapOf("path-01" to "猫"))
+        val saved = store.pathRows().getValue("path-01")
         store.markStoryRead(saved.id, 500)
-        store.syncPathStories(listOf(path("これは猫です。")))
-        val updated = store.pathStories().getValue("path-01")
-        assertEquals(saved.id, updated.id)
-        assertEquals("これは猫です。", updated.body)
-        assertEquals(listOf("A cat."), updated.translations)
-        assertEquals(500L, updated.readAt)
+        store.syncPathStories(mapOf("path-01" to "猫"))
+        assertEquals(StoryRow(saved.id, "path-01", 500L), store.pathRows().getValue("path-01"))
+        assertEquals("" to "", store.savedText().getValue("path-01"))
+    }
+
+    // An older version saved every chapter's text (#710): it's cleared, and when you read it stays.
+    @Test
+    fun textAnOlderVersionSavedIsCleared() {
+        store.writableDatabase.execSQL("INSERT INTO story (path_id, title, body, translations, read_at) VALUES ('path-01', 'Cat', '猫だ。', 'A cat.', 500)")
+        store.syncPathStories(mapOf("path-01" to "Cat", "path-02" to "Dog"))
+        assertEquals(500L, store.pathRows().getValue("path-01").readAt)
+        assertEquals(mapOf("path-01" to ("" to ""), "path-02" to ("" to "")), store.savedText())
     }
 
     @Test
     fun pathStoriesTheAppNoLongerHasAreRemoved() {
-        fun path(id: String) = SavedStory(0, id, "Cat", "猫だ。", listOf("A cat."))
-        store.syncPathStories(listOf(path("old-01"), path("new-01")))
-        store.syncPathStories(listOf(path("new-01")))
-        assertEquals(setOf("new-01"), store.pathStories().keys)
+        store.syncPathStories(mapOf("old-01" to "Cat", "new-01" to "Cat"))
+        store.syncPathStories(mapOf("new-01" to "Cat"))
+        assertEquals(setOf("new-01"), store.pathRows().keys)
     }
 
     @Test
@@ -282,8 +286,9 @@ class ProgressStoreTest {
             db.version = 7
         }
         store = ProgressStore(context)
-        val story = store.pathStories().values.single()
-        assertEquals(SavedStory(story.id, "path-01", "Cat", "猫だ。", listOf("A cat."), readAt = 2), story)
+        val story = store.pathRows().values.single()
+        assertEquals(StoryRow(story.id, "path-01", readAt = 2), story)
+        assertEquals("猫だ。" to "A cat.", store.savedText().getValue("path-01"))
     }
 
     @Test
@@ -599,9 +604,9 @@ class ProgressStoreTest {
         store.backfillReadings { story -> asRead += story.pathId; ReadingsMet.meetIn(line) }
         assertEquals(listOf("ramen-night/the-manager"), asRead)
 
-        val manager = store.pathStories().getValue("ramen-night/the-manager")
+        val manager = store.pathRows().getValue("ramen-night/the-manager")
         val reading = StoryReading(
-            story = manager,
+            story = SavedStory(manager.id, manager.pathId, "The manager", "店長が来た。", readAt = manager.readAt),
             paragraphs = listOf(line),
             words = mapOf(kuru.id to kuru),
             statuses = mapOf(kuru.id to WordStatus(CardState.REVIEW, suspended = false, mastery = 50)),

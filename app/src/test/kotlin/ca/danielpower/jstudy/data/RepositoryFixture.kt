@@ -50,6 +50,10 @@ class RepositoryFixture(
     private val shelf: Boolean = false,
     /** A flag set on each shelf story, such as `early_tier` or `set_in_foundation`, or none. */
     private val shelfFlag: String? = null,
+    /** Story text files served in place of the built ones (a broken one, say), by file name. */
+    private val texts: Map<String, String> = emptyMap(),
+    /** Story text files that can't be read, by file name. */
+    private val unreadable: Set<String> = emptySet(),
 ) {
     val context: Context = ApplicationProvider.getApplicationContext()
 
@@ -65,10 +69,13 @@ class RepositoryFixture(
     /** The repository's progress database, for checking what was saved. */
     val store = repo.store
 
-    /** The saved chapter or grammar page [pathId], as the path saved it. */
-    fun saved(pathId: String): SavedStory = store.pathStories()[pathId] ?: run {
-        repo.storyPath()
-        store.pathStories().getValue(pathId)
+    /** The saved chapter or grammar page [pathId], as the path saved it, with its text. */
+    fun saved(pathId: String): SavedStory {
+        val row = store.pathRows()[pathId] ?: run {
+            repo.storyPath()
+            store.pathRows().getValue(pathId)
+        }
+        return repo.story(row.id)!!
     }
 
     fun entry(pathId: String): ChapterEntry = repo.storyPath().flatMap { it.chapters }.single { it.chapter.story.id == pathId }
@@ -142,8 +149,11 @@ class RepositoryFixture(
     private val chapters get() = warmUps + alpha + beta + gamma + delta + shelved
 
     private fun asset(name: String): java.io.InputStream {
+        if (name.removePrefix("stories/text/") in unreadable) throw java.io.IOException("Can't read $name")
         val text = when {
-            name == "stories/path.json" -> pathJson()
+            // As the app bundles them: an index, and each story's text in a file of its own (#710).
+            name == "stories/path.json" -> StoryPath.split(pathJson()).first
+            name.startsWith("stories/text/") -> name.removePrefix("stories/text/").let { texts[it] ?: StoryPath.split(pathJson()).second[it] }
             name == "stories/needs.json" -> needsJson()
             name == "stories/common.json" -> COMMON.joinToString(",", "[", "]")
             name == "stories/lines.json" -> if (extras) LINES else "{}"
@@ -152,6 +162,9 @@ class RepositoryFixture(
         } ?: throw FileNotFoundException(name)
         return ByteArrayInputStream(text.toByteArray())
     }
+
+    /** The text the app bundles for chapter [pathId]. */
+    fun bundledBody(pathId: String): String = body(chapters.single { it.id == pathId })
 
     private fun body(page: Page) = (page.words.joinToString("") { id -> WORDS.single { it.id == id }.kanji } + "。")
         .let { if (page.speaker == null) it else "${page.speaker}|「$it」" }

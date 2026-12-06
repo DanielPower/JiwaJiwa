@@ -50,14 +50,14 @@ class ConcurrentWritesTest {
         repo.dashboard(now)
         Thread.sleep(200)
         assertFalse(finished.get())
-        assertNull(fixture.store.story(one.id)!!.readAt)
+        assertNull(fixture.store.row(one.id)!!.readAt)
 
         release.countDown()
         finisher.join(5_000)
         holder.join(5_000)
         failure.get()?.let { throw it }
         assertTrue(finished.get())
-        assertEquals(now, fixture.store.story(one.id)!!.readAt)
+        assertEquals(now, fixture.store.row(one.id)!!.readAt)
         assertTrue(fixture.entry("alpha/one").read)
     }
 
@@ -124,7 +124,7 @@ class ConcurrentWritesTest {
             threads.forEach { it.join(10_000) }
             failure.get()?.let { throw it }
 
-            assertEquals(now, store.story(beta.id)!!.readAt)
+            assertEquals(now, store.row(beta.id)!!.readAt)
             assertTrue(fixture.entry("beta/one").read)
             // 花 is started once, whichever came first: by the chapter or by the catch-up.
             for (id in listOf(107L, 108L, 109L)) {

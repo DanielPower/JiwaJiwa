@@ -31,7 +31,8 @@ import java.sql.ResultSet
 //
 // What the app bundles isn't committed: the app build writes it
 // (:core:storyAssets, StoryAssetsTool.kt). That's the path (path.json, put
-// together by StorySource), the index of each chapter's words and grammar
+// together by StorySource, as an index, with each story's chapters' text in
+// text/, which the app reads only when one opens: StoryPath.split), the index of each chapter's words and grammar
 // (needs.json, which the app reads in place of reading every chapter) and
 // every chapter and grammar page split into words (read/, which the app shows),
 // with each grammar page's Japanese outside its examples, where each

@@ -31,9 +31,9 @@ class StoryPathLocksTest {
         assertEquals(listOf("alpha/one", "alpha/two"), path[0].chapters.map { it.chapter.story.id })
         assertEquals(listOf("beta/one", "beta/two", "beta/three"), path[1].chapters.map { it.chapter.story.id })
         // The chapters and grammar pages, saved on first use; asking again saves nothing more.
-        assertEquals(8, store.pathStories().size)
+        assertEquals(8, store.pathRows().size)
         repo.storyPath()
-        assertEquals(8, store.pathStories().size)
+        assertEquals(8, store.pathRows().size)
         assertTrue(path.flatMap { it.chapters }.none { it.atLevel || it.read })
     }
 

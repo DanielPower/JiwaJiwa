@@ -679,6 +679,21 @@ class Repository internal constructor(
         thread(name = "dictionary") { runCatching { dictionaries.current() } }
     }
 
+    private val storiesStarted = AtomicBoolean()
+
+    /**
+     * Reads the stories' index and each chapter's needs on a thread of their own, as the app starts, so
+     * Home's first path finds them read while it was busy with your progress (#710). Whoever asks for
+     * them first reads them; the other waits for it.
+     */
+    fun prepareStories() {
+        if (storiesStarted.getAndSet(true)) return
+        thread(name = "stories") { runCatching { needs } }
+    }
+
+    /** A text file in the app's assets, decoded in one go, which is quicker than through a reader for the stories' larger files. */
+    private fun assetText(name: String): String = asset(name).use { it.readBytes().decodeToString() }
+
     /** Whether an update's new dictionary is still unpacking; [dictionary] waits for it, Home doesn't. */
     fun dictionaryUpdating(): Boolean = dictionaries.updating()
     /** Your progress; internal so tests can check what was saved. */
@@ -937,11 +952,12 @@ class Repository internal constructor(
             .mapNotNull { (series, chapter) ->
                 val story = saved[chapter.story.id]?.takeIf { it.readAt != null } ?: return@mapNotNull null
                 val has = needs[chapter.story.id]?.words?.any { it.wordId == wordId } == true
-                if (has) Triple(series, chapter, withText(story, chapter.story)) else null
+                if (has) Triple(series, chapter, story) else null
             }
             .sortedByDescending { it.third.readAt }
             .asSequence()
-            .mapNotNull { (series, chapter, story) -> storyUse(series, chapter, story, wordId) }
+            // A chapter's text is read only for the few shown.
+            .mapNotNull { (series, chapter, row) -> withText(row)?.let { storyUse(series, chapter, it, wordId) } }
             .take(limit)
             .toList()
     }
@@ -1110,7 +1126,8 @@ class Repository internal constructor(
     /** The stories' cast with their voices, in the order the stories meet them, so each keeps theirs as stories are added. */
     fun castVoices(): List<Pair<String, CastVoice>> = catalog.cast.mapNotNull { m -> m.voice?.let { m.name to it } }
 
-    fun story(id: Long): SavedStory? = store.story(id)
+    /** Saved chapter or grammar page [id], with its text from the bundled stories. */
+    fun story(id: Long): SavedStory? = store.row(id)?.let(::withText)
 
     /** Words you've started, or suspended to leave alone, count as known while reading. */
     private fun known(statuses: Map<Long, WordStatus>): (Long) -> Boolean = { id ->
@@ -1123,7 +1140,7 @@ class Repository internal constructor(
      */
     fun markStoryRead(id: Long, now: Long) {
         store.writing {
-            val story = store.story(id)
+            val story = store.row(id)
             val first = grammarFirst()
             val uses = story?.let { needs[it.pathId] }
             if (story != null && uses != null && first.isNotEmpty()) {
@@ -1142,7 +1159,7 @@ class Repository internal constructor(
      * story id) leads with that chapter's line for its topic in place of its own first ([leadLine]).
      */
     fun readStory(id: Long, before: Long? = null): StoryReading? {
-        val page = store.story(id) ?: return null
+        val page = story(id) ?: return null
         val topic = topicOfPage(page)
         // Before a chapter, only that chapter's row is needed: the page has no "From your stories" then.
         val saved = when {
@@ -1228,11 +1245,24 @@ class Repository internal constructor(
         }
     }
 
-    /** The bundled chapter [story] was saved from, if it's one. */
-    private fun chapterOf(story: StoryRef): PathStory? = catalog.chapter(story.pathId)?.second?.story
+    /** The bundled chapter [story] was saved from, with its text, if it's one. */
+    private fun chapterOf(story: StoryRef): PathStory? = chapterTexts[story.pathId]
 
-    /** [row] with the text of [chapter], the bundled story it was saved from, which its saved text matches once synced. */
-    private fun withText(row: StoryRow, chapter: PathStory) = SavedStory(row.id, row.pathId, chapter.title, chapter.body, chapter.translations, row.readAt)
+    /** The bundled chapters' text, read a story at a time as they're wanted (#710). */
+    private val chapterTexts = ChapterTexts({ catalog }) { file ->
+        try {
+            assetText("stories/text/$file")
+        } catch (_: java.io.FileNotFoundException) {
+            null
+        }
+    }
+
+    /** The bundled chapter or grammar page [id], with its text. */
+    private fun bundled(id: String): PathStory? = catalog.topicOfPage(id)?.page ?: chapterTexts[id]
+
+    /** [row] with the text of the bundled chapter or grammar page it was saved for; null for one the app no longer has. */
+    private fun withText(row: StoryRow): SavedStory? =
+        bundled(row.pathId)?.let { SavedStory(row.id, row.pathId, it.title, it.body, it.translations, row.readAt) }
 
     /** A warm-up's [words], each with the sense its lines use where the chapter pins one ([StorySenses.inWarmUp]). */
     private fun warmUpWords(story: StoryRef, paragraphs: List<List<ReadingWord>>, words: Map<Long, Word>): Map<Long, Word> {
@@ -1268,7 +1298,7 @@ class Repository internal constructor(
         return (own.keys + added.keys).associateWith { own[it].orEmpty() + added[it].orEmpty() }
     }
 
-    private val texts = StoryTexts { file -> asset("stories/read/$file").bufferedReader().use { it.readText() } }
+    private val texts = StoryTexts { file -> assetText("stories/read/$file") }
 
     /** [story]'s paragraphs of words. */
     private fun paragraphs(story: StoryRef): List<List<ReadingWord>> = text(story.pathId)
@@ -1281,7 +1311,7 @@ class Repository internal constructor(
 
     /** Where each grammar topic is used in the chapters, worked out by the story tools (core [TopicLines]). */
     private val topicLines by lazy {
-        TopicLines.parse(asset("stories/lines.json").bufferedReader().use { it.readText() })
+        TopicLines.parse(assetText("stories/lines.json"))
     }
 
     /**
@@ -1301,7 +1331,7 @@ class Repository internal constructor(
     private fun storyLine(saved: Map<String, StoryRow>, chapterId: String, p: Int, range: IntRange): StoryLine? {
         val row = saved[chapterId] ?: return null
         val chapter = catalog.chapter(chapterId) ?: return null
-        val story = withText(row, chapter.second.story)
+        val story = withText(row) ?: return null
         val paragraphs = paragraphs(story)
         val words = paragraphs.getOrNull(p) ?: return null
         val narration = Narration.lines(paragraphs, Speech.speakers(story.body)).firstOrNull { it.p == p && it.words == range } ?: return null
@@ -1335,7 +1365,7 @@ class Repository internal constructor(
 
     /** The stories and grammar topics that come with the app. */
     private val catalog by lazy {
-        StoryPath.parse(asset("stories/path.json").bufferedReader().use { it.readText() })
+        StoryPath.parse(assetText("stories/path.json"))
     }
 
     /**
@@ -1343,7 +1373,7 @@ class Repository internal constructor(
      * when the stories change (core StoryTools), so the app doesn't read every chapter.
      */
     private val needs: Map<String, StepNeeds> by lazy {
-        StoryPath.parseNeeds(asset("stories/needs.json").bufferedReader().use { it.readText() }, catalog)
+        StoryPath.parseNeeds(assetText("stories/needs.json"), catalog)
     }
     @Volatile private var pathSynced = false
 
@@ -1405,7 +1435,7 @@ class Repository internal constructor(
         if (!pathSynced) store.writing {
             if (pathSynced) return@writing
             val stories = catalog.chapters.map { it.second.story } + catalog.grammar.map { it.page }
-            store.syncPathStories(stories.map { p -> SavedStory(0, p.id, p.title, p.body, p.translations) })
+            store.syncPathStories(stories.associate { it.id to it.title })
             store.backfillReadings(::readingsIn)
             clock().let { c -> store.respreadLevelFill(c.dayOf(System.currentTimeMillis()), c::startOf) { dictionary.freqRanks() } }
             pathSynced = true
@@ -1429,7 +1459,7 @@ class Repository internal constructor(
 
     /** The most common N5 words, by id: read only once the count of them is wanted. */
     private val commonWords: LongArray by lazy {
-        parseCommonWords(asset("stories/common.json").bufferedReader().use { it.readText() })
+        parseCommonWords(assetText("stories/common.json"))
     }
 
     private fun countGate(statuses: Map<Long, WordStatus>): Int =
@@ -1587,9 +1617,12 @@ class Repository internal constructor(
      * can fade with the word (#200). None for a grammar page or a warm-up, whose words aren't learned there.
      */
     private fun readingsIn(story: StoryRef): Set<MetReading> =
-        if (chapterOf(story) == null || isWarmUp(story)) emptySet() else ReadingsMet.meetIn(paragraphs(story).flatten())
+        if (catalog.chapter(story.pathId) == null || isWarmUp(story)) emptySet() else ReadingsMet.meetIn(paragraphs(story).flatten())
 
     fun isWarmUp(story: StoryRef): Boolean = catalog.chapter(story.pathId)?.first?.prologue == true
+
+    /** Whether chapter [id]'s text has any of [kana]: read only for the chapters asked about, which have nothing else new. */
+    private fun hasKana(id: String, kana: Collection<String>): Boolean = chapterTexts[id]?.body?.let { body -> kana.any { it in body } } == true
 
     /**
      * The row of kana a warm-up teaches before its lines, as practice brings in a new set: its kana you
@@ -1618,7 +1651,7 @@ class Repository internal constructor(
             series.map { s -> s.chapters.map { needs.getValue(it.story.id) } },
             { it in known },
             met,
-            newKana = { s, c -> unread.isNotEmpty() && series[s].chapters[c].story.body.let { body -> unread.any { it in body } } },
+            newKana = { s, c -> unread.isNotEmpty() && hasKana(series[s].chapters[c].story.id, unread) },
         )
     }
 
@@ -1631,7 +1664,7 @@ class Repository internal constructor(
         val unread = kanaState().unread
         if (unread.isEmpty()) return emptyMap()
         return chapters.associate { c ->
-            c.chapter.story.id to romajiLine(paragraphs(c.story).firstOrNull().orEmpty(), unread, labels(c.chapter.story.id, c.chapter.story.body).firstOrNull())
+            c.chapter.story.id to romajiLine(paragraphs(c.story).firstOrNull().orEmpty(), unread, labels(c.chapter.story.id, c.chapter.story.first).firstOrNull())
         }.filterValues { it != null }.mapValues { it.value!! }
     }
 
@@ -1730,7 +1763,7 @@ class Repository internal constructor(
         store.writing {
             val days = grammarDays().toMutableMap()
             days.putIfAbsent(topic.id, clock().dayOf(now))
-            val chapter = store.story(before)?.pathId
+            val chapter = store.row(before)?.pathId
             store.setValues(
                 listOfNotNull(
                     "grammar_seen" to (seenGrammar() + topic.points).sorted().joinToString(","),
@@ -2074,7 +2107,7 @@ class Repository internal constructor(
 
     /** The kana each chapter introduces, as the story tools schedule them (stories/kana.json, [StoryKana]). */
     private val kanaSchedule: Map<String, List<String>>? by lazy {
-        runCatching { asset("stories/kana.json").bufferedReader().use { it.readText() } }.getOrNull()?.let(StoryKana::parse)
+        runCatching { assetText("stories/kana.json") }.getOrNull()?.let(StoryKana::parse)
     }
 
     /** A chapter's preview as a sitting: one quick check of each of [kana], and nothing else. */
@@ -2511,7 +2544,7 @@ class Repository internal constructor(
             last = path.indexOfFirst { it.series.id == lastSeries }.takeIf { it >= 0 },
             // A chapter added behind you comes next once, so it isn't missed (#374).
             resumed = resumed ?: chapters.firstOrNull { it.warmUp && !it.read } ?: chapters.firstOrNull { it.added },
-            new = { !it.nothingNew || unread.isNotEmpty() && unread.any { k -> k in it.chapter.story.body } },
+            new = { !it.nothingNew || unread.isNotEmpty() && hasKana(it.chapter.story.id, unread) },
             branch = { isBranch(path[it].series) },
             waits = ::waitsOnGrammar,
             via = { lessonFor(it, chapters) },

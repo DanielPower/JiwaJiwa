@@ -263,9 +263,9 @@ class ProgressStore(
      * Once, after the upgrade to version 14: the readings of every chapter you'd already read, as
      * finishing it would have met them. [readings] gives a read story's (none for a grammar page or a warm-up).
      */
-    fun backfillReadings(readings: (SavedStory) -> Set<MetReading>) {
+    fun backfillReadings(readings: (StoryRow) -> Set<MetReading>) {
         if (getValue(BACKFILL_READINGS) == null) return
-        val met = storyRows("read_at IS NOT NULL", null).flatMap(readings)
+        val met = slimRows("read_at IS NOT NULL", null).values.flatMap(readings)
         transaction {
             meetReadings(met)
             deleteValue(BACKFILL_READINGS)
@@ -410,38 +410,29 @@ class ProgressStore(
 
     // ------------------------------------------------------------ stories
 
-    private fun insertStory(db: SQLiteDatabase, story: SavedStory): Long {
-        val values = ContentValues().apply {
-            put("path_id", story.pathId)
-            put("title", story.title)
-            put("body", story.body)
-            put("translations", story.translations.joinToString("\n"))
-        }
-        return db.insert("story", null, values)
-    }
-
     /**
-     * Add the stories that come with the app, or update their text when an
-     * update changes it, keeping whether you've read them. Ones the app no
-     * longer has are removed.
+     * Add the stories that come with the app ([titles], by path id), keeping whether you've read them,
+     * and remove those it no longer has. Their text isn't saved (#710): the app reads it from the
+     * stories it comes with, so starting it doesn't read or compare every chapter's. Text an older
+     * version saved is cleared, which shrinks backups; an older version that restores one
+     * writes its own text back, as it does whenever a story's text changes.
+     * A row's title is the one it was first saved with: the app reads titles from the catalog.
      */
-    fun syncPathStories(stories: List<SavedStory>) = transaction { db ->
-        val saved = storyRows(null, null).associateBy { it.pathId }
-        val ids = stories.mapTo(HashSet()) { it.pathId }
-        for (old in saved.values) if (old.pathId !in ids) db.delete("story", "id = ?", arrayOf(old.id.toString()))
-        for (story in stories) {
-            val old = saved[story.pathId]
-            if (old == null) {
-                insertStory(db, story)
-            } else if (old.title != story.title || old.body != story.body || old.translations != story.translations) {
-                val values = ContentValues().apply {
-                    put("title", story.title)
-                    put("body", story.body)
-                    put("translations", story.translations.joinToString("\n"))
-                }
-                db.update("story", values, "id = ?", arrayOf(old.id.toString()))
+    fun syncPathStories(titles: Map<String, String>) = transaction { db ->
+        val saved = slimRows(null, null)
+        for (old in saved.values) if (old.pathId !in titles) db.delete("story", "id = ?", arrayOf(old.id.toString()))
+        for ((id, title) in titles) {
+            if (id in saved) continue
+            val values = ContentValues().apply {
+                put("path_id", id)
+                put("title", title)
+                put("body", "")
+                put("translations", "")
             }
+            db.insert("story", null, values)
         }
+        // Only the first launch after the update, or a restore of an older backup, finds any.
+        db.execSQL("UPDATE story SET body = '', translations = '' WHERE body != '' OR translations != ''")
     }
 
     fun markStoryRead(id: Long, at: Long) {
@@ -449,9 +440,12 @@ class ProgressStore(
         writing { writableDatabase.update("story", values, "id = ?", arrayOf(id.toString())) }
     }
 
-    /** The stories that come with the app, keyed by path id, with their text: for tests; the app reads [pathRows]. */
+    /** Each saved story's text, by path id: for tests, as the app saves none ([syncPathStories]). */
     @VisibleForTesting
-    fun pathStories(): Map<String, SavedStory> = storyRows(null, null).associateBy { it.pathId }
+    fun savedText(): Map<String, Pair<String, String>> =
+        readableDatabase.rawQuery("SELECT path_id, body, translations FROM story", null).use { c ->
+            buildMap { while (c.moveToNext()) put(c.getString(0), c.getString(1) to c.getString(2)) }
+        }
 
     /** The stories that come with the app, keyed by path id, without their text. */
     fun pathRows(): Map<String, StoryRow> = slimRows(null, null)
@@ -473,21 +467,6 @@ class ProgressStore(
     /** Saved story [id] without its text. */
     fun row(id: Long): StoryRow? = slimRows("id = ?", arrayOf(id.toString())).values.firstOrNull()
 
-    fun story(id: Long): SavedStory? = storyRows("id = ?", arrayOf(id.toString())).firstOrNull()
-
-    private fun storyRows(where: String?, args: Array<String>?): List<SavedStory> =
-        readableDatabase.rawQuery(
-            "SELECT id, path_id, title, body, translations, read_at FROM story" + (where?.let { " WHERE $it" } ?: ""),
-            args,
-        ).use { c ->
-            buildList {
-                while (c.moveToNext()) {
-                    val translations = c.getString(4).takeIf { it.isNotEmpty() }?.split('\n').orEmpty()
-                    val readAt = if (c.isNull(5)) null else c.getLong(5)
-                    add(SavedStory(c.getLong(0), c.getString(1), c.getString(2), c.getString(3), translations, readAt))
-                }
-            }
-        }
 
     // ------------------------------------------------------------ cards
 

@@ -5,7 +5,8 @@ import java.io.File
 /**
  * Writes the stories the app bundles (its assets' stories/) for the
  * repository at the first argument into the directory at the second: the
- * path (path.json), each chapter's words and grammar (needs.json), and every
+ * path (path.json, an index without the chapters' text, which is in text/ a
+ * story a file: [StoryPath.split]), each chapter's words and grammar (needs.json), and every
  * chapter and grammar page as read (read/, with the Japanese in grammar
  * pages' notes and each page's speakers), where each grammar topic is used (lines.json), and the
  * sense the stories teach for words whose first sense isn't it (senses.json),
@@ -20,8 +21,11 @@ fun main(args: Array<String>) {
     val out = File(args[1])
     out.deleteRecursively()
     File(out, "read").mkdirs()
+    File(out, "text").mkdirs()
     StoryTools.open(File(args[0])).use { tools ->
-        File(out, "path.json").writeText(tools.pathJson)
+        val (index, texts) = StoryPath.split(tools.pathJson)
+        File(out, "path.json").writeText(index)
+        for ((file, text) in texts) File(out, "text/$file").writeText(text)
         File(out, "needs.json").writeText(StoryPath.writeNeeds(tools.needs))
         for ((file, text) in StoryText.write(tools.text + tools.runs + tools.labels)) File(out, "read/$file").writeText(text)
         File(out, "lines.json").writeText(TopicLines.write(tools.lines))

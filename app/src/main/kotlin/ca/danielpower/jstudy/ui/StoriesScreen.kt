@@ -1122,7 +1122,7 @@ private fun NothingNewRow(entry: ChapterEntry, romaji: String?, follows: String?
 @Composable
 private fun FirstLine(entry: ChapterEntry, romaji: String?, style: TextStyle, color: Color = Color.Unspecified) {
     // Large text fits so little on a line that a second one saves the preview from ending mid-word.
-    val line = Speech.firstLine(entry.chapter.story.body)
+    val line = Speech.firstLine(entry.chapter.story.first)
     Text(if (largeText()) wholeWords(line) else line, style = style, fontFamily = Gothic, color = color, maxLines = if (largeText()) 2 else 1, overflow = TextOverflow.Ellipsis)
     if (romaji != null) {
         Text(romaji, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
