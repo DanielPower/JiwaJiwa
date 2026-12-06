@@ -874,7 +874,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   recall, the heatmap and the daily review cap. The end page shows how many words were
   seen, moved to known and moved to mastered, the grammar topic, anyone
   you met, and the next chapter: the first in its story you haven't read,
-  never one you have (#374), when it's open, else the next story (#800).
+  never one you have (#374), when it's open, else the story Home would offer next, the same pick as Home's card, so a story with nothing new that Home passes over isn't Next (#800, #828).
   A library story the chapter opened isn't Next: under it, "Now open in
   your Library: Rush hour", the name a link to the story's page (#904).
 

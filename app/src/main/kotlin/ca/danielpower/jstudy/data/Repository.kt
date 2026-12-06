@@ -2533,6 +2533,13 @@ class Repository internal constructor(
         }
     }
 
+    /**
+     * Where a chapter's end page goes on to: the chapter Home's card offers ([suggestedChapter]), so the end page's Next
+     * and Home always name the same one (#828). Home takes its story's next chapter first, passes over stories with
+     * nothing new, and stops at a grammar lock for the lesson's chapter, so the end page does too.
+     */
+    fun nextAfter(now: Long): ChapterEntry? = suggestedChapter(now)
+
     /** What each open main-line story in [path] says it follows, by story id, while that's unread ([followNotes]). */
     fun follows(path: List<SeriesEntry>): Map<String, String> = catalog.followNotes(path)
 
@@ -2711,9 +2718,6 @@ class Repository internal constructor(
             ?: chapters.filter { it.read }.maxByOrNull { it.story.readAt ?: 0 }?.series?.id
         return rankNothingNew(path, liked, reading) { needs.getValue(it.chapter.story.id).running }
     }
-
-    /** [path]'s stories in the order Home tries them ([suggestOrder]): a chapter's end page goes on to the first open one. */
-    fun storyOrder(path: List<SeriesEntry>): List<SeriesEntry> = suggestOrder(path, likedGenres(), readerPlace()).map { path[it] }
 
     /** Whether grammar locks [entry], so its story stops there rather than skip it ([Suggest.after]). */
     fun waitsOnGrammar(entry: ChapterEntry) = !entry.ready && !entry.read && entry.waitsFor == 0 && entry.gap.grammarLocked
