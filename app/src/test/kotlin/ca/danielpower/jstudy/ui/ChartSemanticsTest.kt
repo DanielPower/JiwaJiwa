@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
@@ -37,7 +38,7 @@ class ChartSemanticsTest {
     private val today = LocalDate.of(2026, 12, 5).toEpochDay() // a Saturday, so the last week is full
 
     private fun show(content: @Composable () -> Unit) =
-        compose.setContent { WithDefaultFonts { JStudyTheme(ThemeMode.LIGHT) { content() } } }
+        compose.setContent { MaterialTheme { content() } } // not JStudyTheme, whose fonts unit tests lack
 
     @Test
     fun `the study days are one item with no buttons`() {
@@ -64,7 +65,7 @@ class ChartSemanticsTest {
         var picked: Int? = null
         show {
             Box(Modifier.width(300.dp)) {
-                Bars(List(30) { it to it }, MaterialTheme.washi.verdigris, picked, "the bars") { picked = it }
+                Bars(List(30) { it to it }, Color.Black, picked, "the bars") { picked = it }
             }
         }
         // Above a short bar counts as that bar.
