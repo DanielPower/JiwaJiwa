@@ -1,6 +1,7 @@
 {
   "title": "The heat",
   "plot": "The studio's air conditioner is out on the hottest day yet; Rin turns up with ice cream for everyone, and Yuki sings the first few lines of her words.",
+  "senses": {"アイス": 2},
   "paragraphs": [
     [["毎日、暑い。", "Hot, every single day."], ["今日は、一番暑い日みたい。", "Today seems to be the hottest yet."]],
     [["三人で、スタジオに来た。", "The three of us came to the studio."]],
