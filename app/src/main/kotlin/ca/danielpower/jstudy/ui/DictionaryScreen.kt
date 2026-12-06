@@ -355,7 +355,7 @@ fun WordScreen(state: Screen.WordPage, vm: AppViewModel) {
                             modifier = Modifier.padding(top = if (i == 0) 0.dp else 6.dp),
                         )
                     }
-                    MeaningLine(if (word.senses.size > 1) numeral(i) else null, word.pageGlosses(i, sense).joinToString("; "), sense.info)
+                    MeaningLine(if (word.senses.size > 1) numeral(i) else null, word.pageGlosses(i).joinToString("; "), sense.info)
                 }
             }
 

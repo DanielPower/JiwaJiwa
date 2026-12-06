@@ -1,0 +1,75 @@
+package ca.danielpower.jstudy.core
+
+/**
+ * Every meaning a screen shows for a word, worked out in one place (#808) from its
+ * senses' glosses and the stories' two pins: the sense a chapter means
+ * ([pinnedSense], stories/senses.json; うまい is "delicious", not "skillful") and,
+ * where that sense's brief would mislead, the one gloss a chapter pins in it
+ * ([pin], stories/glosses.json, #768). Cards and a chapter's end page show [brief];
+ * the word's page and the reader's pane list senses with [glosses]; the Dictionary's
+ * and a kanji page's rows show [row]; a kana lesson's example, for a word not met yet, shows [unmet].
+ * A screen that showed a meaning any other way could miss a pin.
+ */
+class StoryGloss(
+    /** Each sense's glosses, in the dictionary's order. */
+    val senses: List<List<String>>,
+    pinnedSense: Int? = null,
+    /** The gloss a chapter pins in the story's sense, as it pins it; null for none. */
+    val pin: String? = null,
+) {
+    /** The sense the stories teach, from 0: the pinned one, else the first. Null only for a word with no senses. */
+    val sense: Int? = pinnedSense?.takeIf { it in senses.indices } ?: 0.takeIf { senses.isNotEmpty() }
+
+    /** Where [pin] is in the story's sense; null without one, or for a pin the sense doesn't have. */
+    private val pinAt: Int? = pin?.let { p -> sense?.let { Gloss.pinned(senses[it], p) } }
+
+    /**
+     * What a card or a chapter's end page shows: the pinned gloss as pinned, else the story's
+     * sense cut short ([Gloss.brief]), with its notes as an English → Japanese card's question.
+     */
+    fun brief(keepNotes: Boolean = false): String =
+        pin ?: sense?.let { Gloss.brief(senses[it], keepNotes) }.orEmpty()
+
+    /** What [brief] cuts short: the pinned gloss alone, else the story's sense. A tighter place cuts it itself ([KanaPreview.meaning]). */
+    fun toBrief(): List<String> = pin?.let(::listOf) ?: sense?.let(senses::get).orEmpty()
+
+    /**
+     * Sense [index]'s glosses as the word's page and the reader's pane list them: whole, with the
+     * pinned gloss first in its own sense, as the dictionary writes it, so they lead where the card does.
+     */
+    fun glosses(index: Int): List<String> {
+        val all = senses.getOrNull(index).orEmpty()
+        val at = pinAt?.takeIf { index == sense } ?: return all
+        return listOf(all[at]) + all.filterIndexed { i, _ -> i != at }
+    }
+
+    /**
+     * The reader pane's senses, at most [limit], the story's first: each with its number on the word's
+     * page (from 0), or null for none, and its index. A story sense that isn't the first leads with no
+     * number, since a leading "2." reads as a missing 1; a single sense has no number.
+     */
+    fun pane(limit: Int = 3): List<Pair<Int?, Int>> {
+        val lead = sense?.takeIf { it != 0 }
+        val order = listOfNotNull(lead) + senses.indices.filter { it != lead }
+        return order.take(limit).map { i -> (if (senses.size < 2 || i == lead) null else i) to i }
+    }
+
+    /**
+     * A row in the Dictionary or on a kanji page: the meaning it leads with, and the first sense after it,
+     * quieter, when that's another one (#363). Before a chapter you've read has the word ([met] false), the
+     * dictionary's first sense as it is; after, the story's sense, its pinned gloss first.
+     */
+    fun row(met: Boolean): Pair<String, String?> {
+        val first = senses.firstOrNull().orEmpty().joinToString("; ")
+        val story = sense ?: return first to null
+        if (!met || (story == 0 && (pinAt ?: 0) == 0)) return first to null
+        return glosses(story).joinToString("; ") to first.takeIf { story != 0 }
+    }
+
+    /**
+     * The word's core meaning, for a learner who hasn't met it yet: the dictionary's first gloss, not the
+     * stories' pins, which say what one line needed (そんな is "such", not "no way!"). A kana lesson's
+     * example word says it, without notes (Lesson Planner, #808).
+     */
+    fun unmet(): String? = senses.firstOrNull()?.firstOrNull()
+}

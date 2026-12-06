@@ -103,13 +103,15 @@ data class ReviewCard(
     val romaji: String? = null,
     /** And on the front too, while a kana in it hasn't been practised at all. */
     val romajiOnFront: Boolean = false,
+    /** A noun you've met as a verb with する in a story: headed 運転(する), so its gloss reads as the verb too (#808). */
+    val asVerb: Boolean = false,
 )
 
 /**
- * A review card for [word], headed as the stories write it ([Headword.onCard]). Its romaji reads the
- * kana the card shows: あっち is acchi, not the dictionary's あちら.
+ * A review card for [word], headed as the stories write it ([Headword.onCard]), with (する) once you've
+ * met it [asVerb]. Its romaji reads the kana the card shows: あっち is acchi, not the dictionary's あちら.
  */
-internal fun reviewCard(card: Card, word: Word, mastery: Int, storySpelling: String?, kanaState: KanaState?): ReviewCard {
+internal fun reviewCard(card: Card, word: Word, mastery: Int, storySpelling: String?, kanaState: KanaState?, asVerb: Boolean = false): ReviewCard {
     val written = Headword.onCard(storySpelling, word.display)
     val reading = written ?: word.kana
     val kana = KanaCourse.unitsIn(reading).map { it.text }
@@ -119,6 +121,7 @@ internal fun reviewCard(card: Card, word: Word, mastery: Int, storySpelling: Str
         written = written,
         romaji = Romaji.of(reading).takeIf { kana.any { it in unclear } },
         romajiOnFront = kanaState?.unread.orEmpty().let { unread -> kana.any { it in unread } },
+        asVerb = asVerb,
     )
 }
 
@@ -146,7 +149,7 @@ enum class StatusFilter(val label: String) {
 /** A dictionary list row; [met] when a chapter you've read has the word, so it leads with the stories' sense. */
 data class DictionaryRow(val entry: Entry, val status: WordStatus?, val met: Boolean = false) {
     /** The meaning the row leads with, and the first sense after it when that's another one (#363). */
-    val glosses: Pair<String, String?> get() = entry.storyGloss?.takeIf { met }?.let { it to entry.gloss } ?: (entry.gloss to null)
+    val glosses: Pair<String, String?> get() = entry.meanings.row(met)
 }
 
 sealed interface Screen {
@@ -542,6 +545,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     private var kanaPreviewFor: Pair<SavedStory, StepToLearn?>? = null
     // The kana not clear yet as the review session began, for its cards' romaji.
     private var reviewKana: KanaState? = null
+    // The nouns met as a verb with する as the session began, so its cards head them 運転(する) (#808).
+    private var reviewVerbs: Set<Long> = emptySet()
 
     init {
         // The chapter open when Android stopped the app in the background, and its page's first word (#462). Saved
@@ -722,6 +727,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         reviewFrom = (_screen.value as? Screen.StoryReader)?.takeIf { it.impact != null }
         session = repo.session(now())
         reviewKana = repo.kanaState()
+        reviewVerbs = repo.wordsMetAsVerb()
         undo = null
         advance()
     }
@@ -730,6 +736,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         repo.studyMore(now())
         session = repo.session(now())
         reviewKana = repo.kanaState()
+        reviewVerbs = repo.wordsMetAsVerb()
         undo = null
         advance()
     }
@@ -751,7 +758,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             s.drop(card.id)
             return advance()
         }
-        val current = reviewCard(card, word, repo.progress(card.wordId).mastery, repo.storySpelling(word.id), reviewKana)
+        val current = reviewCard(card, word, repo.progress(card.wordId).mastery, repo.storySpelling(word.id), reviewKana, asVerb = word.id in reviewVerbs)
         _screen.value = Screen.Review(
             current = current,
             revealed = false,
@@ -880,6 +887,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         kanaFromReviewTab = false
         kanaPreviewFor = null
         reviewKana = null
+        reviewVerbs = emptySet()
         _speech.value = repo.speechSettings()
         _showLevels.value = repo.readLevel() != ReadLevel.NONE
     }

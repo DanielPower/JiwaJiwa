@@ -30,17 +30,25 @@ class DictionaryEntriesTest {
     @After
     fun close() = db.close()
 
+    private fun dictionary(senses: Map<Long, Int>, glosses: Map<Long, String> = emptyMap()) =
+        Dictionary(db, "test", context.assets, pinnedSenses = senses, pinnedGlosses = glosses, pinnedReadings = emptyMap())
+
     @Test
-    fun `a row keeps the first sense, with the sense the stories pin beside it`() {
-        val dictionary = Dictionary(db, "test", context.assets, pinnedSenses = mapOf(1612680L to 2))
-        val rows = dictionary.entries()
-        assertEquals(listOf("holiday; day off; absence", "good night"), rows.map { it.gloss })
-        assertEquals(listOf("good night", null), rows.map { it.storyGloss })
+    fun `a row leads with the sense the stories pin once met, the first sense beside it`() {
+        val rows = dictionary(mapOf(1612680L to 2)).entries()
+        assertEquals(listOf("holiday; day off; absence" to null, "good night" to null), rows.map { it.meanings.row(met = false) })
+        assertEquals(listOf("good night" to "holiday; day off; absence", "good night" to null), rows.map { it.meanings.row(met = true) })
     }
 
     @Test
     fun `a pin on the first sense, or none, adds nothing`() {
-        val dictionary = Dictionary(db, "test", context.assets, pinnedSenses = mapOf(1001780L to 0))
-        assertEquals(listOf(null, null), dictionary.entries(listOf(1612680L, 1001780L)).map { it.storyGloss })
+        val rows = dictionary(mapOf(1001780L to 0)).entries(listOf(1612680L, 1001780L))
+        assertEquals(listOf("holiday; day off; absence" to null, "good night" to null), rows.map { it.meanings.row(met = true) })
+    }
+
+    @Test
+    fun `a gloss pinned past the first leads its sense in the row`() {
+        val rows = dictionary(emptyMap(), mapOf(1612680L to "day off")).entries(listOf(1612680L))
+        assertEquals("day off; holiday; absence" to null, rows.single().meanings.row(met = true))
     }
 }

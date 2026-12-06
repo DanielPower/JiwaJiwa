@@ -1,19 +1,24 @@
 package ca.danielpower.jstudy.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
@@ -34,38 +39,107 @@ fun FuriganaText(
     showFurigana: Boolean,
     modifier: Modifier = Modifier,
     fontSize: TextUnit = 44.sp,
+    /**
+     * A quieter ending after the word: a card's (する) ([WordSuffix]). Beside the word's last segment, on its
+     * baseline, while the two fit the line; else under the whole word, so the word never splits for it.
+     */
+    suffix: WordSuffix? = null,
 ) {
     val rubySize = fontSize * RUBY_SCALE
-    val spoken = segments.joinToString("") { if (showFurigana) it.ruby ?: it.base else it.base }
-    // Flowed, so a word too long for its line at large text carries on below instead of being cut off.
-    FlowRow(modifier = modifier.japaneseSpeech(spoken), horizontalArrangement = Arrangement.Center) {
-        for (segment in segments) {
-            Column(Modifier.align(Alignment.Bottom), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = segment.ruby ?: " ",
-                    fontSize = rubySize,
-                    // In em: from Android 14 a large sp line height ends up shorter than its text.
-                    lineHeight = 1.15.em,
-                    maxLines = 1,
-                    softWrap = false,
-                    textAlign = TextAlign.Center,
-                    fontFamily = Gothic,
-                    color = LocalContentColor.current.softened(0.8f),
-                    // Hidden furigana is still there for layout.
-                    modifier = if (showFurigana && segment.ruby != null) Modifier else Modifier.alpha(0f),
-                )
-                Text(
-                    text = segment.base,
-                    fontSize = fontSize,
-                    fontFamily = Gothic,
-                    fontWeight = FontWeight.Bold,
-                    lineHeight = 1.2.em,
-                    softWrap = false,
-                )
-            }
+    val spoken = furiganaSpoken(segments, showFurigana, suffix)
+    if (suffix == null) {
+        FuriganaWord(segments, showFurigana, fontSize, null, modifier.japaneseSpeech(spoken))
+        return
+    }
+    // Measured only for a word with an ending: whether the two fit the line decides where the ending goes.
+    BoxWithConstraints(modifier.japaneseSpeech(spoken), contentAlignment = Alignment.Center) {
+        val measurer = rememberTextMeasurer()
+        val bold = TextStyle(fontSize = fontSize, fontFamily = Gothic, fontWeight = FontWeight.Bold)
+        val ruby = TextStyle(fontSize = rubySize, fontFamily = Gothic)
+        // Each segment is as wide as its kanji or its furigana, whichever is wider.
+        val word = segments.sumOf { seg ->
+            maxOf(measurer.measure(seg.base, bold).size.width, seg.ruby?.let { measurer.measure(it, ruby).size.width } ?: 0)
+        }
+        val tail = measurer.measure(suffix.shown, TextStyle(fontSize = fontSize * WordSuffix.SCALE, fontFamily = Gothic)).size.width
+        if (word + tail <= constraints.maxWidth) {
+            FuriganaWord(segments, showFurigana, fontSize, suffix)
+        } else Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            FuriganaWord(segments, showFurigana, fontSize, null)
+            SuffixText(suffix, fontSize)
         }
     }
 }
+
+/** The word's segments, each with its furigana above; [suffix] beside the last one, on its baseline. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FuriganaWord(segments: List<FuriganaSegment>, showFurigana: Boolean, fontSize: TextUnit, suffix: WordSuffix?, modifier: Modifier = Modifier) {
+    val rubySize = fontSize * RUBY_SCALE
+    // Flowed, so a word too long for its line at large text carries on below instead of being cut off.
+    FlowRow(modifier = modifier, horizontalArrangement = Arrangement.Center) {
+        for ((i, segment) in segments.withIndex()) {
+            val column: @Composable (Modifier) -> Unit = { m ->
+                Column(m, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = segment.ruby ?: " ",
+                        fontSize = rubySize,
+                        // In em: from Android 14 a large sp line height ends up shorter than its text.
+                        lineHeight = 1.15.em,
+                        maxLines = 1,
+                        softWrap = false,
+                        textAlign = TextAlign.Center,
+                        fontFamily = Gothic,
+                        color = LocalContentColor.current.softened(0.8f),
+                        // Hidden furigana is still there for layout.
+                        modifier = if (showFurigana && segment.ruby != null) Modifier else Modifier.alpha(0f),
+                    )
+                    Text(
+                        text = segment.base,
+                        fontSize = fontSize,
+                        fontFamily = Gothic,
+                        fontWeight = FontWeight.Bold,
+                        lineHeight = 1.2.em,
+                        softWrap = false,
+                    )
+                }
+            }
+            // The ending sits on the kanji's baseline, outside the column, so the furigana stays centred over the kanji.
+            if (suffix != null && i == segments.lastIndex) Row(Modifier.align(Alignment.Bottom)) {
+                column(Modifier.alignBy(LastBaseline))
+                SuffixText(suffix, fontSize, Modifier.alignBy(LastBaseline))
+            } else column(Modifier.align(Alignment.Bottom))
+        }
+    }
+}
+
+/**
+ * An ending drawn after a word, quieter than it: a card's (する) after a noun met as a verb (#808).
+ * [shown] is drawn; a screen reader says [spoken], without the brackets.
+ */
+data class WordSuffix(val shown: String, val spoken: String) {
+    companion object {
+        /** About 0.6 of the word: clearly its own ending, not a reading (furigana is 0.36). */
+        const val SCALE = 0.6f
+        val SURU = WordSuffix("(する)", "する")
+    }
+}
+
+/** The ending, at [WordSuffix.SCALE] of the word's [fontSize], in normal weight and softened ink. */
+@Composable
+internal fun SuffixText(suffix: WordSuffix, fontSize: TextUnit, modifier: Modifier = Modifier) {
+    Text(
+        text = suffix.shown,
+        fontSize = fontSize * WordSuffix.SCALE,
+        fontFamily = Gothic,
+        color = LocalContentColor.current.softened(0.7f),
+        softWrap = false,
+        modifier = modifier,
+    )
+}
+
+/** What a screen reader says for a furigana word: its reading while furigana shows, else its spelling, then the ending's spoken form. */
+internal fun furiganaSpoken(segments: List<FuriganaSegment>, showFurigana: Boolean, suffix: WordSuffix? = null): String =
+    segments.joinToString("") { if (showFurigana) it.ruby ?: it.base else it.base } + suffix?.spoken.orEmpty()
 
 /** Has a screen reader say [spoken] in a Japanese voice, in place of whatever's drawn inside. */
 internal fun Modifier.japaneseSpeech(spoken: String): Modifier =

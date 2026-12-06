@@ -1,5 +1,9 @@
 package ca.danielpower.jstudy.ui
 
+import ca.danielpower.jstudy.core.StoryGloss
+import ca.danielpower.jstudy.data.Entry
+import ca.danielpower.jstudy.data.FuriganaSegment
+import ca.danielpower.jstudy.data.KanjiWordRow
 import ca.danielpower.jstudy.data.Sense
 import ca.danielpower.jstudy.data.Word
 import org.junit.Assert.assertEquals
@@ -42,6 +46,31 @@ class CardGlossTest {
         val abiru = word(listOf("to dash over oneself (e.g. water)", "to take (e.g. shower)", "to bask in (e.g. the sun)"), gloss = "to take (e.g. shower)")
         assertEquals("to take (e.g. shower)", cardGloss(abiru))
         assertEquals("to take (e.g. shower)", cardGloss(abiru, question = true))
+    }
+
+    @Test
+    fun `the end page's row is the card's meaning`() {
+        val unten = word(listOf("operation (of a machine)", "running", "working"), listOf("driving (a vehicle)"), pinned = 1)
+        assertEquals("driving", unten.briefGloss())
+        assertEquals(cardGloss(unten), unten.briefGloss())
+    }
+
+    @Test
+    fun `a Dictionary row and a kanji page row lead with the stories' sense once met`() {
+        val meanings = StoryGloss(listOf(listOf("operation (of a machine)", "running", "working"), listOf("driving (a vehicle)")), pinnedSense = 1)
+        val entry = Entry(1172830, "運転", "うんてん", 3, meanings)
+        assertEquals("driving (a vehicle)" to "operation (of a machine); running; working", DictionaryRow(entry, null, met = true).glosses)
+        assertEquals("operation (of a machine); running; working" to null, DictionaryRow(entry, null, met = false).glosses)
+        assertEquals("driving (a vehicle)", kanjiWordGloss(entry, KanjiWordRow(entry, 50, "うん", met = true)))
+        assertEquals("operation (of a machine); running; working", kanjiWordGloss(entry, null))
+    }
+
+    @Test
+    fun `a card's (suru) is spoken without its brackets, after the reading or the spelling`() {
+        val segments = listOf(FuriganaSegment("運", "うん"), FuriganaSegment("転", "てん"))
+        assertEquals("うんてんする", furiganaSpoken(segments, showFurigana = true, WordSuffix.SURU))
+        assertEquals("運転する", furiganaSpoken(segments, showFurigana = false, WordSuffix.SURU))
+        assertEquals("うんてん", furiganaSpoken(segments, showFurigana = true))
     }
 
     @Test

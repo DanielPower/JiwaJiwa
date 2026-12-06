@@ -67,10 +67,19 @@ class StoryGlossDictionaryTest {
         assertEquals("to take", cardGloss(pinned))
         assertEquals(
             listOf("to take (e.g. shower)", "to dash over oneself (e.g. water)", "to bask in (e.g. the sun)", "to bathe in"),
-            pinned.pageGlosses(0, pinned.senses[0]),
+            pinned.pageGlosses(0),
         )
-        assertEquals(pinned.senses[1].glosses, pinned.pageGlosses(1, pinned.senses[1]))
+        assertEquals(pinned.senses[1].glosses, pinned.pageGlosses(1))
         val plain = dictionary(emptyMap()).word(abiru)!!
-        assertEquals(plain.senses[0].glosses, plain.pageGlosses(0, plain.senses[0]))
+        assertEquals(plain.senses[0].glosses, plain.pageGlosses(0))
+    }
+
+    @Test
+    fun `the reader's pane leads the pinned sense with its gloss too, and says it first`() {
+        val pinned = dictionary(mapOf(abiru to "to take")).word(abiru)!!
+        assertEquals(
+            listOf(0 to listOf("to take (e.g. shower)", "to dash over oneself (e.g. water)", "to bask in (e.g. the sun)", "to bathe in"), 1 to pinned.senses[1].glosses),
+            pinned.paneSenses(),
+        )
     }
 }

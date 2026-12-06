@@ -29,35 +29,28 @@ class StorySenseTest {
     }
 
     @Test
-    fun `the reader lists the story's sense first, keeping each sense's number`() {
-        val tasty = Sense(emptyList(), listOf("tasty"), null)
-        val umai = umai(1, listOf(skillful, delicious, tasty))
-        assertEquals(listOf(1 to delicious, 0 to skillful, 2 to tasty), umai.sensesStoryFirst.map { it.index to it.value })
-    }
-
-    @Test
     fun `with no pin the reader keeps the word page's order`() {
-        assertEquals(listOf(0 to skillful, 1 to delicious), umai(null).sensesStoryFirst.map { it.index to it.value })
-        assertEquals(listOf(0 to skillful, 1 to delicious), umai(5).sensesStoryFirst.map { it.index to it.value })
+        assertEquals(listOf(0 to skillful.glosses, 1 to delicious.glosses), umai(null).paneSenses())
+        assertEquals(listOf(0 to skillful.glosses, 1 to delicious.glosses), umai(5).paneSenses())
     }
 
     @Test
     fun `the pane leaves the story's sense unnumbered when it isn't the first`() {
         val tasty = Sense(emptyList(), listOf("tasty"), null)
         val umai = umai(1, listOf(skillful, delicious, tasty))
-        assertEquals(listOf(null to delicious, 0 to skillful, 2 to tasty), umai.paneSenses())
+        assertEquals(listOf(null to delicious.glosses, 0 to skillful.glosses, 2 to tasty.glosses), umai.paneSenses())
     }
 
     @Test
     fun `the pane numbers every sense when the story's is the first`() {
-        assertEquals(listOf(0 to skillful, 1 to delicious), umai(0).paneSenses())
-        assertEquals(listOf(0 to skillful, 1 to delicious), umai(null).paneSenses())
+        assertEquals(listOf(0 to skillful.glosses, 1 to delicious.glosses), umai(0).paneSenses())
+        assertEquals(listOf(0 to skillful.glosses, 1 to delicious.glosses), umai(null).paneSenses())
     }
 
     @Test
     fun `the pane shows at most three senses and no number for a single one`() {
         val more = listOf(skillful, delicious, Sense(emptyList(), listOf("tasty"), null), Sense(emptyList(), listOf("good"), null))
         assertEquals(listOf(null, 0, 2), umai(1, more).paneSenses().map { it.first })
-        assertEquals(listOf(null to skillful), umai(null, listOf(skillful)).paneSenses())
+        assertEquals(listOf(null to skillful.glosses), umai(null, listOf(skillful)).paneSenses())
     }
 }

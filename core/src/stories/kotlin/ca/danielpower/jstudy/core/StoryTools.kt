@@ -360,6 +360,13 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         StoryReadings.of(chapters, lexicon::readingEntry) { kanji, kana -> Reader.ruby(kanji, kana) }
     }
 
+    /** The nouns each chapter uses as a verb with する, by chapter id ([SuruVerbs], stories/verbs.json). */
+    val suruVerbs: Map<String, Set<Long>> by lazy {
+        catalog.chapters.associate { (_, c) ->
+            c.story.id to SuruVerbs.of(text.getValue(c.story.id)) { id -> lexicon.spellings(id).map { it.first } }
+        }
+    }
+
     private val bySeries = catalog.series.associateBy { it.id }
 
     /** The chapters read before [series], in order ([StoryCatalog.before]): for a library story, those up to its `from`. */

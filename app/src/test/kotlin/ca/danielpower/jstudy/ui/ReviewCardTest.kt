@@ -28,6 +28,21 @@ class ReviewCardTest {
     }
 
     @Test
+    fun `a noun met as a verb with suru says so on its card, with its pinned sense`() {
+        val unten = Word(
+            1172830, "運転", "うんてん", false, null, 3,
+            listOf(Sense(emptyList(), listOf("operation (of a machine)", "running", "working"), null), Sense(emptyList(), listOf("driving (a vehicle)"), null)),
+            storySenseIndex = 1,
+        )
+        val shown = reviewCard(Card(2, unten.id, Direction.RECOGNITION), unten, 0, "運転", learningKana, asVerb = true)
+        assertEquals(true, shown.asVerb)
+        // Headed as the dictionary spells it, not as kana: the (する) follows the furigana word.
+        assertNull(shown.written)
+        assertEquals("driving", cardGloss(unten))
+        assertEquals(false, reviewCard(Card(2, unten.id, Direction.RECOGNITION), unten, 0, "運転", learningKana).asVerb)
+    }
+
+    @Test
     fun `no romaji once every kana is clear`() {
         assertNull(reviewCard(card, achira, 0, "あっち", KanaState(KanaKnown.BOTH, emptyMap())).romaji)
     }

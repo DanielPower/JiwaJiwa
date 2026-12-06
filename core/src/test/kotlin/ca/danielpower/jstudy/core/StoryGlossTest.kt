@@ -1,0 +1,81 @@
+package ca.danielpower.jstudy.core
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+/**
+ * Every screen's meaning for a word comes from [StoryGloss] (#808), so each family of screens
+ * shows the sense a chapter pins and the gloss it pins: 運転 is "driving", not "operation".
+ */
+class StoryGlossTest {
+    // 運転, sense 2 pinned (index 1).
+    private val unten = listOf(
+        listOf("operation (of a machine)", "running", "working"),
+        listOf("driving (a vehicle)"),
+        listOf("use (of capital, funds, etc.)", "management", "investment"),
+    )
+
+    // 浴びる, its first sense's first gloss pinned with its notes; then one pinned past the first gloss.
+    private val abiru = listOf(
+        listOf("to dash over oneself (e.g. water)", "to take (e.g. shower)", "to bask in (e.g. the sun)"),
+        listOf("to suffer (e.g. an attack)", "to be showered with"),
+    )
+
+    @Test
+    fun `cards and the end page show the pinned sense's brief`() {
+        assertEquals("driving", StoryGloss(unten, pinnedSense = 1).brief())
+        assertEquals("driving (a vehicle)", StoryGloss(unten, pinnedSense = 1).brief(keepNotes = true))
+        assertEquals("operation; running; working", StoryGloss(unten).brief())
+    }
+
+    @Test
+    fun `cards and the end page show a pinned gloss as pinned, both ways`() {
+        val pinned = StoryGloss(abiru, pinnedSense = 0, pin = "to take (e.g. shower)")
+        assertEquals("to take (e.g. shower)", pinned.brief())
+        assertEquals("to take (e.g. shower)", pinned.brief(keepNotes = true))
+    }
+
+    @Test
+    fun `the word's page and the pane lead the pinned sense with its pinned gloss`() {
+        val pinned = StoryGloss(abiru, pinnedSense = 0, pin = "to take")
+        assertEquals(listOf("to take (e.g. shower)", "to dash over oneself (e.g. water)", "to bask in (e.g. the sun)"), pinned.glosses(0))
+        assertEquals(abiru[1], pinned.glosses(1))
+        assertEquals(abiru[0], StoryGloss(abiru).glosses(0))
+    }
+
+    @Test
+    fun `the pane leads with the story's sense, unnumbered, and keeps the page's numbers`() {
+        assertEquals(listOf(null to 1, 0 to 0, 2 to 2), StoryGloss(unten, pinnedSense = 1).pane())
+        assertEquals(listOf(0 to 0, 1 to 1, 2 to 2), StoryGloss(unten).pane())
+        assertEquals(listOf(null to 1, 0 to 0), StoryGloss(unten, pinnedSense = 1).pane(limit = 2))
+        assertEquals(listOf(null to 0), StoryGloss(listOf(listOf("to eat"))).pane())
+    }
+
+    @Test
+    fun `a Dictionary or kanji page row leads with the story's sense once a chapter you've read has the word`() {
+        val first = "operation (of a machine); running; working"
+        assertEquals("driving (a vehicle)" to first, StoryGloss(unten, pinnedSense = 1).row(met = true))
+        assertEquals(first to null, StoryGloss(unten, pinnedSense = 1).row(met = false))
+        assertEquals(first to null, StoryGloss(unten).row(met = true))
+        // A gloss pinned past the first leads its sense, with no "also" for the same sense.
+        assertEquals(
+            "to take (e.g. shower); to dash over oneself (e.g. water); to bask in (e.g. the sun)" to null,
+            StoryGloss(abiru, pinnedSense = 0, pin = "to take (e.g. shower)").row(met = true),
+        )
+    }
+
+    @Test
+    fun `a kana lesson's example word, not met yet, says its core meaning, not a pin`() {
+        assertEquals("operation (of a machine)", StoryGloss(unten, pinnedSense = 1).unmet())
+        assertEquals("to dash over oneself (e.g. water)", StoryGloss(abiru, pinnedSense = 0, pin = "to take").unmet())
+    }
+
+    @Test
+    fun `a pin past the senses falls back to the first, and a word with no senses shows nothing`() {
+        assertEquals(0, StoryGloss(unten, pinnedSense = 7).sense)
+        assertEquals("", StoryGloss(emptyList()).brief())
+        assertNull(StoryGloss(emptyList()).unmet())
+        assertEquals(emptyList(), StoryGloss(emptyList()).pane())
+    }
+}

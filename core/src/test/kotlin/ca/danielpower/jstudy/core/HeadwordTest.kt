@@ -106,12 +106,33 @@ class HeadwordTest {
     }
 
     @Test
-    fun `a suru verb's card is read with the suru, with no also for its noun`() {
-        assertEquals(Headword("緊張する", null), Headword.of("緊張する", "緊張"))
+    fun `a suru verb's card is headed with the suru in brackets, read with it, with no also for its noun`() {
+        assertEquals(Headword("緊張(する)", null), Headword.of("緊張する", "緊張"))
+        assertEquals("きんちょうする", Headword.reading("緊張(する)", "緊張", "きんちょう"))
+        // Not conjugated: 運転する heads its card as 運転(する), read うんてんする.
+        assertEquals(WordHead("運転(する)", "うんてんする", null, null, null), Headword.card(read("運転する", "うんてんする"), "運転", "うんてん"))
+        // Conjugated: 失敗した, from 失敗(する).
         assertEquals(
-            WordHead("緊張して", "きんちょうして", null, "緊張する", "きんちょうする"),
-            Headword.card(conjugated("緊張して", "緊張する", "きんちょうして"), "緊張", "きんちょう"),
+            WordHead("失敗した", "しっぱいした", null, "失敗(する)", "しっぱいする"),
+            Headword.card(conjugated("失敗した", "失敗する", "しっぱいした"), "失敗", "しっぱい"),
         )
+        // Met only as a noun, it's the noun.
+        assertEquals(WordHead("電話", "でんわ", null, null, null), Headword.card(read("電話", "でんわ"), "電話", "でんわ"))
+    }
+
+    @Test
+    fun `the end page heads a noun the chapter also used as a verb with its suru`() {
+        val paragraphs = listOf(listOf(word("運転", "運転", 1), word("電話", "電話", 2)), listOf(word("運転した", "運転する", 1), word("話す", "話す", 2)))
+        assertEquals(mapOf(1L to "運転する", 2L to "電話"), Headword.spellings(paragraphs))
+        assertEquals("運転(する)", Headword.of(Headword.spellings(paragraphs)[1L], "運転").title)
+    }
+
+    @Test
+    fun `outside the reader a suru noun gets its (suru) only once met as a verb`() {
+        assertEquals("運転(する)", Headword.shown("運転する", "運転", metAsVerb = true))
+        assertEquals("運転", Headword.shown("運転する", "運転"))
+        // The stories' kana spelling, with it: ゆっくり(する).
+        assertEquals("ゆっくり(する)", Headword.shown("ゆっくり", "緩り", metAsVerb = true))
     }
 
     @Test

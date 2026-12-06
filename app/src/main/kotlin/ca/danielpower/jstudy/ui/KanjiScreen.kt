@@ -184,6 +184,9 @@ private fun ReadingLine(label: String, readings: List<String>, met: Set<String>)
     }
 }
 
+/** A kanji page row's meaning, as a Dictionary row's lead ([StoryGloss.row]): the stories' sense once you've met the word in one. */
+internal fun kanjiWordGloss(entry: Entry, mine: KanjiWordRow?): String = entry.meanings.row(met = mine?.met == true).first
+
 /** A word on a kanji's page, with the kanji in red, and its reading and mastery when it's one of yours. */
 @Composable
 private fun KanjiWordItem(entry: Entry, kanji: String, mine: KanjiWordRow?, onClick: () -> Unit) {
@@ -216,7 +219,7 @@ private fun KanjiWordItem(entry: Entry, kanji: String, mine: KanjiWordRow?, onCl
                 if (entry.secondary != null) Spacer(Modifier.width(8.dp))
                 reading()
             }
-            Text(entry.gloss, style = MaterialTheme.typography.bodyMedium, maxLines = if (tightRows()) 2 else 1, overflow = TextOverflow.Ellipsis)
+            Text(kanjiWordGloss(entry, mine), style = MaterialTheme.typography.bodyMedium, maxLines = if (tightRows()) 2 else 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(12.dp))
         Column(horizontalAlignment = Alignment.End) {
