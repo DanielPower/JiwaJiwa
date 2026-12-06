@@ -1102,5 +1102,31 @@
       "After a ない form, it's \"if not\": 行かないと、見えない, if you don't go, you can't see it. A ないと ending a sentence is short for ～ないといけない, have to.",
       "The と between two nouns (ユキとソラ) and after a quote (と思う) is another と, the one you know."
     ]
+  },
+  {
+    "id": "passive", "title": "～れる / ～られる", "title_en": "Done to you", "points": ["passive"],
+    "summary": "～れる / ～られる on a verb says it's done to you, not by you: 呼ばれた, I was called. Who did it takes に: 社長に怒られた, the boss told me off.",
+    "parts": [
+      ["僕、ここに呼ばれたんですか？", "Was I called here?"],
+      "To make it, change a verb's last sound to the あ row and add ～れる: 呼ぶ, 呼ばれる; 書く, 書かれる. A final う becomes わ: 言う, 言われる. する becomes される. A る verb adds ～られる, so it looks just like \"can\": 食べられる.",
+      ["先生に、名前を呼ばれた。", "The teacher called my name."],
+      "The new verb changes like a る verb: 呼ばれない, 呼ばれた. It often tells of something you didn't choose, or didn't like: 笑われた, they laughed at me."
+    ],
+    "forms": {
+      "head": ["Verb", "Done to you"],
+      "rows": [
+        ["呼ぶ", "呼ばれる", "call"],
+        ["書く", "書かれる", "write"],
+        ["言う", "言われる", "say"],
+        ["怒る", "怒られる", "get angry"],
+        ["する", "される", "do"],
+        ["来る", "来られる", "come"]
+      ]
+    },
+    "more": [
+      "Politely, it's 呼ばれました. On a る verb and on 来る it's the same as \"can\", so the sentence tells you which: 来られる can mean \"can come\" or \"someone comes, and it's hard on me\".",
+      ["雨に降られた。", "I got caught in the rain."],
+      "The rain did it to you: this form can say something happened that you had no say in."
+    ]
   }
 ]

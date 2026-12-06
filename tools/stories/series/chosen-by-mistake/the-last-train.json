@@ -1,0 +1,25 @@
+{
+  "title": "The last train",
+  "plot": "Eleven at night, and Koji is still at his desk, because he can't say no to his boss. He catches the last train home, falls asleep, and wakes under two moons, to a crowd and a man with his boss's face.",
+  "meets": [
+    {"name": "コウジ", "about": "A tired office worker of thirty-four who can't say no", "voice": "man", "pitch": 1.0},
+    {"name": "コウジの社長", "about": "The head of Koji's small company; always has one more job", "voice": "man", "pitch": 0.9},
+    {"name": "ミカ", "about": "Koji's coworker at the next desk; a few years older, and kind", "voice": "woman", "pitch": 1.0},
+    {"name": "ユウト", "about": "The new hire at Koji's company; says sorry for everything", "voice": "man", "pitch": 1.1},
+    {"name": "王様", "about": "A king in a land with two moons; has the face and voice of Koji's boss", "voice": "man", "pitch": 0.9}
+  ],
+  "paragraphs": [
+    [["夜の十一時。", "Eleven at night."], ["会社は、まだ明るい。", "The office lights are still on."], ["コウジは、自分の机の前に座っている。", "Koji is sitting at his desk."], ["今日も、残業だ。", "Overtime again today."], ["昨日も、その前の日も、残業だった。", "Yesterday too, and the day before."]],
+    [["コウジの社長|「コウジくん、ちょっと、いい？」", "\"Koji, got a minute?\""], ["コウジ|「はい。」", "\"Yes.\""], ["社長は、たくさんの紙を机に置いた。", "The boss put a pile of papers on his desk."], ["コウジの社長|「これも、明日の朝、使うから。お願いね。」", "\"I need these tomorrow morning too. Thanks.\""], ["コウジ|「はい。」", "\"Yes.\""], ["社長は、笑って帰っていった。", "The boss smiled and went home."], ["社長は、いつも早く帰る。", "The boss always goes home early."], ["でも、仕事は、いつも遅く来る。", "But the work always comes late."]],
+    [["コウジは、いつも「はい」と言う。", "Koji always says yes."], ["ほかの言葉は、言えない。", "He can't say anything else."], ["社長も、それを知っている。", "And the boss knows it."]],
+    [["隣の机のミカが、こっちを見た。", "Mika, at the next desk, looked over."], ["ミカ|「また？コウジさん、もう帰ったほうがいいよ。」", "\"Again? You should go home, Koji.\""], ["コウジ|「大丈夫です。すぐ終わります。」", "\"I'm fine. It won't take long.\""], ["ミカ|「最後に休んだのは、いつ？」", "\"When did you last take a day off?\""], ["コウジ|「えーと。覚えていないです。」", "\"Um. I don't remember.\""], ["ミカ|「やっぱり。顔が、すごく疲れてるよ。」", "\"I thought so. You look really tired.\""]],
+    [["今年入ったユウトも、まだいる。", "Yuto, who joined this year, is still here too."], ["ユウト|「すみません！僕も、何かやりましょうか？」", "\"Sorry! Can I do something too?\""], ["コウジ|「いいよ。ユウトくんは、もう帰って。」", "\"It's fine. You go home, Yuto.\""], ["ユウト|「すみません。じゃあ、また明日。」", "\"Sorry. See you tomorrow, then.\""], ["ミカも、少し後で帰った。", "Mika left a little later too."]],
+    [["夜の十二時、コウジは会社を出た。", "At midnight, Koji left the office."], ["駅まで走って、最後の電車に乗った。", "He ran to the station and caught the last train."], ["電車の中は、静かだった。", "It was quiet on the train."], ["コウジのほかには、男の人が一人しかいない。", "Apart from Koji, there was only one other man."], ["その人も、寝ている。", "He was asleep too."], ["窓に、自分の顔が見える。", "He could see his face in the window."], ["ミカの言葉は、本当だった。", "Mika was right."], ["とても疲れた顔だ。", "It was a very tired face."], ["コウジは座って、すぐ寝てしまった。", "Koji sat down and fell asleep straight away."]],
+    [["「起きてください。」", "\"Please wake up.\""]],
+    [["誰かの声が聞こえる。", "He could hear someone's voice."], ["コウジは、目を開けた。", "Koji opened his eyes."]],
+    [["電車は、止まっていた。", "The train had stopped."], ["でも、窓の外は、東京じゃない。", "But outside the window wasn't Tokyo."], ["大きな白い建物と、青い山が見える。", "He could see a big white building and blue mountains."], ["空には、月が二つあった。", "And in the sky were two moons."], ["風の音が聞こえる。", "He could hear the wind."], ["あの男の人は、もういない。", "The other passenger was gone."]],
+    [["電車の外に、たくさんの人が立っている。", "A crowd of people stood outside the train."], ["みんな、古い服を着て、コウジを見ている。", "They all wore old-fashioned clothes, and they were all looking at Koji."], ["泣いている人もいる。", "Some of them were crying."], ["そして、みんなが「勇者様！」と言った。", "Then they all said, \"The hero!\""]],
+    [["一人の男の人が、前に出た。", "One man stepped forward."], ["コウジは、その顔を知っていた。", "Koji knew that face."], ["社長の顔だった。", "It was his boss's."]],
+    [["王様|「待っていたよ、勇者くん。」", "\"We've been waiting for you, hero.\""], ["コウジ|「勇者？僕が？」", "\"Hero? Me?\""], ["王様|「そうだよ。みんな、ずっと待っていたんだ。」", "\"That's right. We've all been waiting for so long.\""], ["コウジ|「すみません。僕、違う電車に乗ったみたいです。」", "\"I'm sorry. I think I got on the wrong train.\""]]
+  ]
+}

@@ -74,6 +74,14 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | モモのばあちゃん (Momo's grandmother) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
 | モモの母 (Momo's mother) | 陽子 Yoko | Fish official | `d0c0671126c449a786160aeeae2ad737` | Fish Official |
 | 神社のきつね (the fox at the shrine) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
+| コウジ (Chosen by Mistake, 34) | 涼太 Ryota | Fish official | `cbe9a9a0dde34b279a9e1b5da6e766b5` | Fish Official |
+| コウジの社長 (Koji's boss) | 浩明 Hiroaki | Fish official | `ad06a7fd39004c3486732e9a7ac43bdf` | Fish Official |
+| ミカ (Koji's coworker) | 結衣 Yui | Fish official | `88b4365cf39d46e980f07cce0dab0478` | Fish Official |
+| ユウト (Koji's company's new hire) | 颯太 Sota | Fish official | `c496c7d0e93640a59a0befd78b47f39e` | Fish Official |
+| 王様 (the king, with the boss's face) | 浩明 Hiroaki | Fish official | `ad06a7fd39004c3486732e9a7ac43bdf` | Fish Official |
+| セラ (the wizard, with Mika's face) | 結衣 Yui | Fish official | `88b4365cf39d46e980f07cce0dab0478` | Fish Official |
+| ルカ (the knight, with Yuto's face) | 颯太 Sota | Fish official | `c496c7d0e93640a59a0befd78b47f39e` | Fish Official |
+| 山のドラゴン (the dragon on the mountain) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -196,3 +204,13 @@ DAN-50 list. Her mother is 陽子 Yoko and the fox is 真央 Mao, calm and a
 little older than it looks. The labels name whose they are (モモのばあちゃん,
 神社のきつね), since a cast name is read as a name wherever it's written, and
 ばあちゃん and きつね are words the story teaches.
+
+Chosen by Mistake, from the end of Kenta's Village, has its own cast, all in
+Fish official voices. The story turns on the other world talking like Koji's
+office, so each of them shares a voice with the coworker whose face they
+have: the king and Koji's boss are both 浩明 Hiroaki, Sera and Mika are both
+結衣 Yui, and Luka and Yuto are both 颯太 Sota. Koji, 34, is 涼太 Ryota, and
+the dragon, old and tired, is 拓也 Takuya. The boss's label is コウジの社長,
+not 社長, since a cast name keys its voice everywhere and The inn in the
+mountains has an unnamed 社長. The dragon's is 山のドラゴン, since ドラゴン
+is a word the story teaches.
