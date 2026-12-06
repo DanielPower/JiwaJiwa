@@ -1,0 +1,19 @@
+{
+  "title": "Saving the House",
+  "blurb": "Late February. The buyer wants an answer by March 15, and Makoto is coming on the third. The house has two weeks to show him the roof can be paid for, and that his father isn't alone.",
+  "kind": "core",
+  "level": "N4",
+  "names": [
+    "マル"
+  ],
+  "after": [
+    "the-interview"
+  ],
+  "chapters": [
+    "until-the-fifteenth",
+    "the-numbers",
+    "hard-to-paint",
+    "the-ticket-box",
+    "asleep-in-the-back-row"
+  ]
+}
