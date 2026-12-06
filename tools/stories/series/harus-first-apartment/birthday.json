@@ -28,7 +28,7 @@
     [["ソウタは、椅子に座った。", "Sota sat on the chair."], ["大家さんは、ベッドに座った。", "The landlady sat on the bed."], ["椅子は、一つだけ。", "There was only one chair."]],
     [["テーブルに、ケーキを置いた。", "We put the cake on the table."], ["ケーキに、ろうそくがたくさん。", "There were lots of candles on the cake."]],
     [["二人が、歌を歌った。", "The two of them sang."], ["大家さんの声は、大きい。", "The landlady's voice was loud."], ["ソウタの声は、小さい。", "Sota's was quiet."]],
-    [["私は、ろうそくを消した。", "I blew out the candles."]],
+    [["私は、ろうそくを消した。", "I blew out the candles.", {"senses": {"消す": 3}}]],
     [["ケーキを、切った。", "I cut the cake."], ["ソウタのは、一番大きいの。", "Sota got the biggest piece."]],
     [["ソウタ|「おいしい！」", "\"It's good!\""], ["大家さん|「駅の前の店のケーキ。おいしいでしょう？」", "\"It's from the shop in front of the station. Good, isn't it?\""]],
     [["ソウタ|「ケーキ、もっと食べたい。」", "\"I want more cake.\""], ["大家さん|「もう、だめ。」", "\"That's enough.\""]],

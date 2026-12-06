@@ -27,7 +27,7 @@
     {"note": "子供のころ is \"when (I was) a kid\": ころ on its own is a time, a period of your life. After a clock time it's ごろ, \"around\" (五時ごろ)."},
     [["トオル|「うん。みんなより、速かった。」", "\"Yep. Faster than everyone.\""]],
     [["ナツキ|「でも、最初の日は、五百メートルで止まったよ。」", "\"But the first day, you stopped after 500 meters.\""]],
-    [["トオル|「あれは…足が、子供のころを、忘れていた。」", "\"That was… my legs had forgotten being a kid.\""]],
+    [["トオル|「あれは…足が、子供のころを、忘れていた。」", "\"That was… my legs had forgotten being a kid.\"", {"senses": {"足": 2}}]],
     [["私は、笑った。", "I laughed."]],
     [["家に帰った。", "We came home."], ["お母さんが、ご飯を作っていた。", "Mom was making breakfast."]],
     [["ナツキの母|「どこまで行ったの？」", "\"How far did you go?\""], ["トオル|「駅まで。一回も、止まらなかった。」", "\"To the station. I didn't stop once.\""]],
