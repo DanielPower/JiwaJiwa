@@ -38,6 +38,18 @@ internal object TokenRepairs {
      */
     private val TIME_COUNTERS = setOf("時", "時間", "分", "秒", "日", "週", "週間", "月", "ヶ月", "か月", "カ月", "年", "歳", "才", "年生")
 
+    /** Grandparents a ひい before makes great-grandparents, one word each (ひいおじいちゃん), not ひく's ひい and the grandparent. */
+    private val GRANDPARENTS = setOf("おじいちゃん", "おばあちゃん", "おじいさん", "おばあさん")
+
+    /**
+     * Counters a note names on their own, as the run of Japanese it explains (「万 is ten thousand」), read as the
+     * counter: the tokenizer, with nothing around them, takes 万 for ばん, "completely", and 時 for とき, "time".
+     */
+    private val NAMED_ALONE = mapOf(
+        "万" to Morpheme("万", "名詞", "数", "*", "*", "*", "万", "まん"),
+        "時" to Morpheme("時", "名詞", "接尾", "助数詞", "*", "*", "時", "じ"),
+    )
+
     /** Counted nouns the tokenizer keeps whole, a number and its counter in one token: 一つ, ひとり. */
     private val COUNTED = setOf("一つ", "二つ", "三つ", "1つ", "１つ", "2つ", "２つ", "ひとつ", "ふたつ", "一人", "二人", "ひとり", "ふたり")
 
@@ -291,6 +303,17 @@ internal object TokenRepairs {
                     Morpheme("の", "助詞", "連体化", "*", "*", "*", "の", "の"),
                     Morpheme("下", "名詞", "一般", "*", "*", "*", "下", "した"),
                 ) replacing 1
+            } else {
+                null
+            }
+        },
+        // ひいおじいちゃん, "great-grandpa", is one word, not ひく's ひい and おじいちゃん; おばあちゃん may come as お and ばあちゃん.
+        Repair("ひい before a grandparent", "ひいおじいちゃんの店。") {
+            if (t.surface == "ひい" && t.pos == "動詞") {
+                (1..2).firstNotNullOfOrNull { k ->
+                    val text = (1..k).joinToString("") { at(it)?.surface.orEmpty() }
+                    if (text in GRANDPARENTS && at(k) != null) listOf(Morpheme("ひい$text", "名詞", "一般", "*", "*", "*", "ひい$text", "ひい$text")) replacing k + 1 else null
+                }
             } else {
                 null
             }
@@ -815,6 +838,17 @@ internal object TokenRepairs {
             val past = next?.pos == "助動詞" && (next?.base == "た" || (next?.base == "ます" && after?.base == "た"))
             val of = saidOf(this)?.base
             if (dekiru(t) && past && of in MADE) t.copy(sense = if (of in READY) "to be ready" else "to be made") else null
+        },
+        // 下 and 上 after 一番 (階段の一番下, 一番上の箱) are the nouns した and うえ, "the very bottom, the very top", not
+        // the suffixes か and じょう the tokenizer files them as (which then read as a name).
+        Repair("下 or 上 after 一番", "階段の一番下の木。") {
+            val said = mapOf("下" to "した", "上" to "うえ")[t.surface]
+            if (said != null && t.pos == "名詞" && t.pos2 == "接尾" && prev?.surface == "一番") t.copy(pos2 = "一般", pos3 = "*", reading = said) else null
+        },
+        // A counter a note names on its own (万 is ten thousand; 時 is the hour), the whole of its run of Japanese. A
+        // note about 時 the word, とき, can't name it alone: line pins don't reach a note, so it says it in a phrase (その時).
+        Repair("a counter named on its own", "万") {
+            if (tokens.all { it === t || it.pos == "記号" }) NAMED_ALONE[t.surface] else null
         },
         // ます quoted with です (「です、ます」) is the ending, not 鱒, a trout.
         Repair("ます quoted with です", "「です、ます」は大事。") {

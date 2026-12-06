@@ -2,3 +2,5 @@
 # Ids start at 90000000 and are never reused. gloss: our own words, separated by ;
 id,kana,pos,gloss
 90000001,オープンマイク,n,open mic (night)
+90000002,ひいおじいちゃん,n,great-grandpa
+90000003,ひいおばあちゃん,n,great-grandma
