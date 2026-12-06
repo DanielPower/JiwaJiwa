@@ -412,8 +412,17 @@ Other features (all shipped):
   quiet blue "or ..." line under it (`core/Home.kt` `Suggest`): reviews
   first once due reviews reach the review nudge ("Catch up on reviews" only
   when some were due before today, else "Today's reviews", #325); else the chapter you left
-  part way, or the next one in the story you read last, branch or not,
-  else an open main-line story before a branch (a library story, or one that
+  part way, or the next one in the story you read last, branch or not.
+  A library chapter opened and left before any chapter of its story is
+  read is a look, not a start: it doesn't lead, isn't the story you read
+  last, and is tried after every other library story (#952). The main line
+  is always one of the card's two picks (core `Suggest.alongside`,
+  `carriesOn`): under a library story, the "or" line names the main line's
+  next ("or read Spring Again 11"); under the main line, the library
+  story you looked into ("or finish The Umbrella Thief 1"), else the one
+  you read last while it has more, in place of "or review N due" and any
+  "New story". With no chapter
+  left part way or story read last to go on with, it's an open main-line story before a branch (a library story, or one that
   follows a chapter; `StoryCatalog.isBranch`), library stories in the
   library's order for you after any core story (`Library.rank`, #707), as a chapter's end page
   does for "Next story:" (#516); a story with
@@ -461,7 +470,8 @@ Other features (all shipped):
   in the foundation), and before the foundation's end only the early
   tier. Only a
   reading card names it (not "Nothing new", reviews, done or kana
-  practice), in place of "or review N due", for the rest of that study
+  practice) and only when the "or" line names no other story's chapter,
+  in place of "or review N due", for the rest of that study
   day or until it's started. Only the top pick is named, and the rest
   never are; later ones get their own day (the `branch_mention` value). Under the card: a
   Mon–Sun streak (a day counts with a review answered or a chapter

@@ -59,8 +59,11 @@ sealed interface NextUp<out T> {
         val catchUp: Boolean = false,
     ) : NextUp<T>
 
-    /** Read [chapter]; [orReview] is how many reviews could be done instead. */
-    data class Read<T>(val chapter: Candidate<T>, val kind: ReadKind, val orReview: Int) : NextUp<T>
+    /**
+     * Read [chapter]; [orReview] is how many reviews could be done instead. [orRead] is another story's chapter
+     * for the "or" line, which then names it rather than the reviews ([Suggest.alongside], #952).
+     */
+    data class Read<T>(val chapter: Candidate<T>, val kind: ReadKind, val orReview: Int, val orRead: Candidate<T>? = null) : NextUp<T>
 
     /** Today's new words are in and nothing is due; [tomorrow] is the chapter waiting. */
     data class Done<T>(val tomorrow: Candidate<T>?) : NextUp<T>
@@ -91,6 +94,7 @@ object Suggest {
      * [AWAY_DAYS] or more ([daysAway]), reviews come first too: what's slipping
      * before anything new, as kana checks do. [overdue] is whether any review was due before today.
      * [waiting] is a story's locked next chapter, for when there's nothing else ([NextUp.Waiting]).
+     * [alongside] is the chapter the "or" line names under [current] ([Suggest.alongside]).
      */
     fun <T> next(
         pace: Pace,
@@ -101,13 +105,14 @@ object Suggest {
         daysAway: Int = 0,
         overdue: Boolean = false,
         waiting: T? = null,
+        alongside: Candidate<T>? = null,
     ): NextUp<T> {
         val fits = current?.takeIf { !pace.over(it.newWords) }
         val back = daysAway >= AWAY_DAYS
         if ((pace.backlog || back) && due > 0) {
             return NextUp.Review(due, backlog = true, orRead = fits ?: nothingNew, welcomeBack = back, catchUp = overdue && !back)
         }
-        if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due)
+        if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due, alongside?.takeIf { it.item != fits.item })
         if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due)
         if (due > 0) return NextUp.Review(due, backlog = false, orRead = null)
         if (current != null) return NextUp.Done(current)
@@ -183,6 +188,25 @@ object Suggest {
                 ?: mainLineFirst(order.filter { all || fresh(it) }, branch).firstNotNullOfOrNull(::next)
         return resumed ?: pick(all = false) ?: pick(all = true)
     }
+
+    /**
+     * The chapter Home's "or" line names under its [lead] (#952), so the main line is always one of the two:
+     * under a library story, the main line's next ([mainLine], worked out only then); under the main line, the
+     * library story you've set [aside] (one you opened and left without reading a chapter, or the one you read
+     * last), so dropping it never hides where you were, and reading on never hides it.
+     */
+    fun <C> alongside(lead: C?, library: (C) -> Boolean, aside: C?, mainLine: () -> C?): C? = when {
+        lead == null -> null
+        library(lead) -> mainLine()
+        else -> aside?.takeIf { it != lead }
+    }
+
+    /**
+     * Whether Home carries on with [resumed], a chapter left part way (#952): always on the main line, but in a
+     * [library] story only once it's [started] (a chapter of it read). One merely opened and left is a look, not
+     * a choice: it waits on the "or" line ([alongside]) while the story you were reading leads.
+     */
+    fun <C> carriesOn(resumed: C, library: (C) -> Boolean, started: (C) -> Boolean): Boolean = !library(resumed) || started(resumed)
 
     /** [stories] with the main line ahead of the branches off it, each in the order they came (#516). */
     fun <T> mainLineFirst(stories: List<T>, branch: (T) -> Boolean): List<T> =
@@ -280,9 +304,11 @@ object BranchMention {
     /**
      * Whether Home's card for [next] can carry the line: only one suggesting a chapter to read on, not a
      * "Nothing new" one, and not while kana practice leads instead ([kanaLeads]). A chapter's "or review N
-     * due" gives way to it, since the Review tab still has those; the other cards keep their own line.
+     * due" gives way to it, since the Review tab still has those; the other cards keep their own line, as does
+     * one naming another story's chapter ([NextUp.Read.orRead], #952): the main line, or a story you set aside.
      */
-    fun fits(next: NextUp<*>, kanaLeads: Boolean): Boolean = !kanaLeads && next is NextUp.Read && next.kind != ReadKind.NOTHING_NEW
+    fun fits(next: NextUp<*>, kanaLeads: Boolean): Boolean =
+        !kanaLeads && next is NextUp.Read && next.kind != ReadKind.NOTHING_NEW && next.orRead == null
 
     /**
      * Which of the [open] branches (ids of those you could start, the one to name first at the head) the

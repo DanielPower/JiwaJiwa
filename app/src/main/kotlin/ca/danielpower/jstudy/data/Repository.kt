@@ -2759,7 +2759,11 @@ class Repository internal constructor(
         // A story waiting on the scene it carries on from is never suggested ([sceneWaits]).
         val waits = sceneWaits(path)
         fun ready(c: ChapterEntry) = c.ready && c.series.id !in waits
-        val resumed = resumed(chapters, place)
+        val left = resumed(chapters, place)
+        val bySeries = path.associateBy { it.series.id }
+        fun library(c: ChapterEntry) = c.series.kind == StoryKind.LIBRARY
+        // A library chapter opened and left, its story not started, is a look: the story you were reading leads (#952).
+        val resumed = left?.takeIf { Suggest.carriesOn(it, ::library) { c -> bySeries.getValue(c.series.id).readCount > 0 } }
         val lastSeries = chapters.filter { it.read }.maxByOrNull { it.story.readAt ?: 0 }?.series?.id
         // Kana you haven't practised count as something new, as they do for where the path starts.
         val unread = kanaState().unread
@@ -2785,6 +2789,26 @@ class Repository internal constructor(
             ?: chapters.firstOrNull { ready(it) && !it.read }
         // Any story's next chapter with nothing new for you, worked out from what you know (#705), best first (#707).
         val nothingNew = nothingNew(path, liked, place).firstOrNull { it.story.id != current?.story?.id }
+        // The "or" line (#952): under a library story, the main line's next; under the main line, the library story
+        // you looked into and left, else the one you read last while it has more to read.
+        val lastLibrary = path.filter { it.library && it.readCount > 0 && !it.finished }
+            .maxByOrNull { e -> e.chapters.maxOf { it.story.readAt ?: 0 } }?.next?.takeIf(::ready)
+        val alongside = Suggest.alongside(current, ::library, aside = left?.takeIf { it !== resumed } ?: lastLibrary) {
+            Suggest.current(
+                path.map { it.chapters },
+                start = startOf(path),
+                open = ::ready,
+                read = { it.read },
+                last = path.indexOfFirst { it.series.id == lastSeries && !it.library }.takeIf { it >= 0 },
+                resumed = null,
+                new = { !it.nothingNew || unread.isNotEmpty() && hasKana(it.chapter.story.id, unread) },
+                branch = { isBranch(path[it].series) },
+                waits = ::waitsOnGrammar,
+                via = { lessonFor(it, chapters)?.takeIf { c -> !library(c) } },
+                order = order.filter { !path[it].library },
+                passed = { it.passed },
+            )
+        }
         val pace = pace(now)
         return Suggest.next(
             pace,
@@ -2800,6 +2824,7 @@ class Repository internal constructor(
                 path[i].takeIf { s -> s.series.kind == StoryKind.FOUNDATION || s.series.kind == StoryKind.CORE || s.chapters.any { it.read || it.keptOpen } }
                     ?.first?.takeIf { c -> !c.ready && !c.warmUp }
             },
+            alongside = alongside?.let { candidate(it, place) },
         )
     }
 
@@ -2819,7 +2844,9 @@ class Repository internal constructor(
     /** The story you're reading, by id: the one you left part way, else the one you read last. */
     fun reading(path: List<SeriesEntry>, place: ReaderPlace? = readerPlace()): String? {
         val chapters = path.flatMap { it.chapters }
+        // A library story only looked into isn't the one you're reading (#952).
         return chapters.firstOrNull { it.story.id == place?.storyId && !it.read }?.series?.id
+            ?.takeIf { id -> path.first { it.series.id == id }.let { !it.library || it.readCount > 0 } }
             ?: chapters.filter { it.read }.maxByOrNull { it.story.readAt ?: 0 }?.series?.id
     }
 

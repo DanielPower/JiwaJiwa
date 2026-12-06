@@ -59,15 +59,20 @@ internal fun libraryStory(e: SeriesEntry, order: Int, place: ReaderPlace?, opene
 /**
  * The order Home tries [path]'s stories in ([Suggest.current]): the warm-ups and foundation as listed, then the
  * core, the default past the foundation, then the library as [Library.rank] puts it for what you've [liked] (#707).
- * A story waiting on the scene it carries on from ([sceneWaits]) is left out.
+ * A story waiting on the scene it carries on from ([sceneWaits]) is left out. A library story you only looked into
+ * (opened and left, no chapter read) comes last: Home names it on its "or" line instead (#952).
  */
 internal fun suggestOrder(path: List<SeriesEntry>, liked: Set<String>, place: ReaderPlace?): List<Int> {
     val waits = sceneWaits(path)
     val (library, spine) = path.indices.filter { path[it].series.id !in waits }.partition { path[it].library }
     val (core, foundation) = spine.partition { path[it].series.kind == StoryKind.CORE }
     val at = path.withIndex().associate { it.value.series.id to it.index }
-    return foundation + core + libraryOrder(library.map { path[it] }, liked, pastFoundation(path), place).map { at.getValue(it.series.id) }
+    val (looked, rest) = libraryOrder(library.map { path[it] }, liked, pastFoundation(path), place).partition { lookedInto(it, place) }
+    return foundation + core + (rest + looked).map { at.getValue(it.series.id) }
 }
+
+/** A library story opened and left at [place] without a chapter of it read: a look, not a start (#952). */
+internal fun lookedInto(entry: SeriesEntry, place: ReaderPlace?) = entry.library && entry.readCount == 0 && holds(entry, place)
 
 /**
  * Each open story's next chapter when it has nothing new to learn ([SeriesEntry.nothingNewNext]), best first
