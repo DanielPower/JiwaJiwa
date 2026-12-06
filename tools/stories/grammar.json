@@ -1913,5 +1913,72 @@
       "Before another noun, it's のための: 家のためのライブ, a show for the house.",
       "In notices and the news, ため after a noun with の, or after a past verb, gives a cause instead of a goal: 雨のため, because of the rain. It's the written, formal way to say why."
     ]
+  },
+  {
+    "id": "te-kuremasenka",
+    "title": "～てくれませんか",
+    "title_en": "Could you…? (polite request)",
+    "points": [
+      "te-kuremasenka"
+    ],
+    "summary": "～てくれませんか after a verb's て form asks someone politely to do something for you: 待ってくれませんか, could you wait? It's softer than ～てください.",
+    "parts": [
+      [
+        "あと一年、待ってくれませんか。",
+        "Could you wait one more year?"
+      ],
+      "Take the verb's て form and add くれませんか: 待って, 待ってくれませんか; 見せて, 見せてくれませんか; 来て, 来てくれませんか. Use it with someone you'd be polite to: someone older, a stranger, someone at work.",
+      [
+        "写真を、撮ってくれませんか。",
+        "Could you take a photo for us?"
+      ],
+      "Among friends, ask with ～てくれる？ or just ～て: 写真、撮ってくれる？"
+    ],
+    "forms": {
+      "head": [
+        "Verb",
+        "Please",
+        "Could you…?"
+      ],
+      "rows": [
+        [
+          "待つ",
+          "待ってください",
+          "待ってくれませんか",
+          "wait"
+        ],
+        [
+          "見せる",
+          "見せてください",
+          "見せてくれませんか",
+          "show"
+        ],
+        [
+          "話す",
+          "話してください",
+          "話してくれませんか",
+          "talk"
+        ],
+        [
+          "来る",
+          "来てください",
+          "来てくれませんか",
+          "come"
+        ],
+        [
+          "教える",
+          "教えてください",
+          "教えてくれませんか",
+          "teach"
+        ]
+      ]
+    },
+    "more": [
+      [
+        "少し、ゆっくり話してくれませんか。",
+        "Could you speak a little more slowly?"
+      ],
+      "～てもらえませんか is just as polite and as common: 待ってもらえませんか."
+    ]
   }
 ]
