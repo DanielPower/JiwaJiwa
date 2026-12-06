@@ -255,13 +255,11 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
 
     /**
      * Each chapter's needs, from how it reads, with each topic's lead line there ([StoryPath.leads]).
-     * A side story's chapters may bring in no lesson.
      */
     val needs: Map<String, StepNeeds> by lazy {
-        val read = catalog.chapters.associate { (s, c) ->
+        val read = catalog.chapters.associate { (_, c) ->
             val paragraphs = text.getValue(c.story.id)
             c.story.id to StoryPath.needs(c.story, paragraphs).copy(
-                lessons = if (s.side) 0 else 1,
                 packedLeads = StoryPath.packLeads(StoryPath.leads(catalog, paragraphs, leads[c.story.id].orEmpty())),
             )
         }
@@ -503,7 +501,6 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         if (series.after.isNotEmpty()) {
             appendLine("- Follows ${series.after.joinToString { id -> bySeries[id]?.let { "${it.title} (`$id`)" } ?: "`$id`" }}.")
         }
-        if (series.side) appendLine("- A side story: it has nothing new to learn, no new words and no grammar topic.")
         if (series.prologue) appendLine("- A prologue for learners new to kana: chapter n teaches the kana course's nth set. Its words aren't learned, and no story depends on it.")
         // Someone introduced again later keeps their first chapter and takes the later description.
         val met = (before(series) + series.chapters).flatMap { c -> c.meets.map { c to it } }

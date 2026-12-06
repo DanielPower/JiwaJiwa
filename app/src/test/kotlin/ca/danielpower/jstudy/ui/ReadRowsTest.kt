@@ -8,6 +8,7 @@ import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.StepGap
 import ca.danielpower.jstudy.core.StepWord
 import ca.danielpower.jstudy.core.StoryCatalog
+import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.data.ChapterEntry
 import ca.danielpower.jstudy.data.ReaderPlace
 import ca.danielpower.jstudy.data.StoryRow
@@ -24,11 +25,11 @@ class ReadRowsTest {
         read: Int = 0,
         open: Boolean = true,
         atLevel: Boolean = false,
-        side: Boolean = false,
+        library: Boolean = false,
         prologue: Boolean = false,
     ): SeriesEntry {
         val stories = (1..chapters).map { PathStory("$id/$it", "$id $it", "", emptyList()) }
-        val path = PathSeries(id, id, "", emptyList(), stories.mapIndexed { n, s -> Chapter(s, n + 1, null, emptyList()) }, side = side, prologue = prologue)
+        val path = PathSeries(id, id, "", emptyList(), stories.mapIndexed { n, s -> Chapter(s, n + 1, null, emptyList()) }, prologue = prologue, kind = if (library) StoryKind.LIBRARY else if (prologue) StoryKind.PROLOGUE else StoryKind.FOUNDATION)
         return SeriesEntry(path, path.chapters.mapIndexed { n, c ->
             ChapterEntry(
                 path, c, StoryRow(n.toLong(), c.story.id, readAt = if (n < read) 1L else null),
@@ -40,7 +41,7 @@ class ReadRowsTest {
     private val arrival = series("arrival", atLevel = true)
     private val ramen = series("ramen", read = 1)
     private val share = series("share")
-    private val stalls = series("stalls", chapters = 1, side = true)
+    private val stalls = series("stalls", chapters = 1, library = true)
     private val band = series("band", open = false)
     private val later = series("later", open = false)
     private val warmUps = series("warm-ups", prologue = true)
@@ -73,7 +74,7 @@ class ReadRowsTest {
             listOf(
                 "title", "progress",
                 "label:Next on your path", "lead:ramen", "main:share",
-                "label:Side stories", "side:stalls",
+                "label:Branching off your path", "branching:stalls",
                 "at-level",
                 "label:Optional", "optional-note", "optional:warm-ups",
                 "coming-up",
@@ -99,11 +100,11 @@ class ReadRowsTest {
     }
 
     @Test
-    fun `a story branching off the path has its own group, ahead of the side stories`() {
+    fun `stories branching off the path have their own group, library stories among them`() {
         val state = Screen.Stories(path, aside = warmUps, next = ramen.chapters[1], branches = mapOf("stalls" to "After Ramen night 1", "share" to "After Ramen night 2"))
         assertEquals(
-            listOf("label:Next on your path", "lead:ramen", "label:Branching off your path", "branching:share", "label:Side stories", "side:stalls", "at-level"),
-            keys(state).drop(2).take(7),
+            listOf("label:Next on your path", "lead:ramen", "label:Branching off your path", "branching:share", "branching:stalls", "at-level"),
+            keys(state).drop(2).take(6),
         )
     }
 
@@ -118,8 +119,7 @@ class ReadRowsTest {
         assertEquals(
             listOf(
                 "label:Next on your path", "lead:ramen", "main:share", "main:job",
-                "label:Branching off your path", "branching:sora",
-                "label:Side stories", "side:stalls",
+                "label:Branching off your path", "branching:sora", "branching:stalls",
                 "label:main", "main:done",
             ),
             keys(state).drop(2),
@@ -303,10 +303,11 @@ class ReadRowsTest {
     }
 
     @Test
-    fun `a branch isn't an easy read when an open chapter has something new, or it's a side story`() {
+    fun `a branch isn't an easy read when an open chapter has something new`() {
         val sora = branch(series("sora", chapters = 8), locked = 3, newWord = 6)
         assertNull(easyRead(sora, sora.chapters[3]))
-        assertNull(easyRead(stalls, stalls.chapters[0]))
+        // A library story is one like any other, as side stories weren't before #705.
+        assertEquals("Easy read · nothing new", easyRead(stalls, stalls.chapters[0]))
         val locked = branch(series("later", chapters = 2), locked = 2)
         assertNull(easyRead(locked, null))
     }

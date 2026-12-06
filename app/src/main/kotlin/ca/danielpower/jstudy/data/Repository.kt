@@ -1514,7 +1514,7 @@ class Repository internal constructor(
     /** [addedChapters], or null when the record needs writing and the writer lock isn't held ([locked]), so a path that writes nothing never waits for a write. */
     private fun addedChapters(path: List<SeriesEntry>, locked: Boolean): Map<String, Int>? {
         val chapters = path.filter { !it.series.prologue }.map { it.chapters }
-        // A side story's chapter listed in another story (alexs-coffee/… in The Share House) is often skipped on purpose.
+        // A chapter of one story listed in another (alexs-coffee/… in The Share House) is often skipped on purpose.
         fun own(c: ChapterEntry) = c.story.pathId.startsWith(c.series.id + "/")
         val behind = chapters.flatMap { c -> AddedChapters.behind(c) { it.read } }.filter(::own)
         val listed = store.getValue(CHAPTERS_LISTED)?.split(',')?.filter { it.isNotEmpty() }?.toSet()
@@ -2366,7 +2366,7 @@ class Repository internal constructor(
     }
 
     /**
-     * Where each side story branches off, by story id ([StoryCatalog.branchPoint]). Another story has a
+     * Where each library story, or one that follows a chapter, branches off, by story id ([StoryCatalog.branchPoint]). Another story has a
      * branch point too when it follows a chapter, not a whole story, so it runs alongside that one.
      */
     fun branchPoints(): Map<String, BranchPoint> {
@@ -2390,7 +2390,7 @@ class Repository internal constructor(
         val read = path.flatMap { it.chapters }.filter { it.read }.mapTo(HashSet()) { it.chapter.story.id }
         if (chapter.chapter.story.id !in read) return emptyList()
         val ids = catalog.branchesAt(chapter.chapter.story.id, read).mapTo(HashSet()) { it.id }
-        return path.filter { it.series.id in ids && it.next != null && it.readCount == 0 }.sortedBy { it.series.side }
+        return path.filter { it.series.id in ids && it.next != null && it.readCount == 0 }.sortedBy { isBranch(it.series) }
     }
 
     /** Of the [open] branches, the one Home names under the [card] story today ([BranchMention]), keeping the record of it. */
@@ -2424,7 +2424,6 @@ class Repository internal constructor(
             start = startOf(path),
             open = { it.ready },
             read = { it.read },
-            side = { path[it].series.side },
             last = path.indexOfFirst { it.series.id == lastSeries }.takeIf { it >= 0 },
             // A chapter added behind you comes next once, so it isn't missed (#374).
             resumed = resumed ?: chapters.firstOrNull { it.warmUp && !it.read } ?: chapters.firstOrNull { it.added },
@@ -2433,13 +2432,14 @@ class Repository internal constructor(
             waits = ::waitsOnGrammar,
             via = { lessonFor(it, chapters) },
         ) ?: open.firstOrNull()
-        val side = path.mapNotNull { it.nothingNewNext }.firstOrNull { it.story.id != current?.story?.id }
+        // Any story's next chapter with nothing new for you, worked out from what you know (#705).
+        val nothingNew = path.mapNotNull { it.nothingNewNext }.firstOrNull { it.story.id != current?.story?.id }
         val pace = pace(now)
         return Suggest.next(
             pace,
             due = pace.reviewsDue,
             current = current?.let { candidate(it, place) },
-            side = side?.let { candidate(it, place) },
+            nothingNew = nothingNew?.let { candidate(it, place) },
             anyRead = chapters.any { it.read },
             daysAway = daysAway,
             overdue = pace.backlog && overdue(now),

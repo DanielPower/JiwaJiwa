@@ -296,7 +296,7 @@ class StorySourceTest {
     private fun shelf(root: File) = StoryPath.parse(StorySource.pathJson(root)).series.associateBy { it.id }
 
     @Test
-    fun `stories without the library fields get them from after, side and prologue`() {
+    fun `stories without the library fields get them from after and prologue`() {
         val s = shelf(
             shelfRoot(
                 mapOf(
@@ -304,7 +304,6 @@ class StorySourceTest {
                     "first" to "",
                     "next" to """"after": ["first"],""",
                     "branch" to """"after": ["next/a"],""",
-                    "aside" to """"after": ["first"], "side": true,""",
                 ),
             ),
         )
@@ -312,11 +311,10 @@ class StorySourceTest {
         assertEquals(StoryKind.FOUNDATION, s.getValue("first").kind)
         assertEquals(StoryKind.FOUNDATION, s.getValue("next").kind)
         assertEquals(null, s.getValue("next").from)
-        // A branch off a chapter starts there; a side story after a whole story starts at its last chapter.
+        // A branch off a chapter starts there.
         assertEquals(StoryKind.LIBRARY to "next/a", s.getValue("branch").kind to s.getValue("branch").from)
-        assertEquals(StoryKind.LIBRARY to "first/b", s.getValue("aside").kind to s.getValue("aside").from)
         assertEquals(listOf("N5"), s.values.map { it.level }.distinct())
-        assertEquals(emptyList(), s.getValue("aside").genres)
+        assertEquals(emptyList(), s.getValue("branch").genres)
     }
 
     @Test
@@ -327,7 +325,7 @@ class StorySourceTest {
                 mapOf(
                     "first" to "",
                     "branch" to """"kind": "library", "from": "foundation-end",""",
-                    "aside" to """"kind": "library", "from": "first", "side": true,""",
+                    "aside" to """"kind": "library", "from": "first",""",
                     "old" to """"after": ["first/a"],""",
                 ),
                 listing,
@@ -396,7 +394,8 @@ class StorySourceTest {
         assertTrue("\"level\" is N6" in fails(""""kind": "library", "from": "first/a", "level": "N6","""))
         assertTrue("no checkpoint" in fails(""""kind": "library", "from": "nowhere","""))
         assertTrue("only a library story" in fails(""""after": ["first"], "from": "first/a","""))
-        assertTrue("a side story is a library story" in fails(""""kind": "foundation", "after": ["first/a"], "side": true,"""))
+        // Kinds replaced "side" (#705); headers.py takes it out.
+        assertTrue("\"side\" is gone" in fails(""""kind": "library", "from": "first/a", "side": true,"""))
         assertTrue("checkpoint end" in fails("", """{"end": "first/z"}"""))
     }
 }
