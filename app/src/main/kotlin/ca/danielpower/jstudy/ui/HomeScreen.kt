@@ -76,6 +76,8 @@ import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.BranchMention
 import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.KanaCounts
+import ca.danielpower.jstudy.core.lessonsThen
+import ca.danielpower.jstudy.core.lockReason
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.Recent
@@ -209,6 +211,8 @@ internal class NextContent(
     val then: String? = null,
     /** How far through a chapter you left part way, from 0 to 1, shown as a bar along the card's foot. */
     val progress: Float? = null,
+    /** What TalkBack says tapping the card does, when "Double tap to activate" wouldn't say enough. */
+    val clickLabel: String? = null,
 )
 
 /**
@@ -232,7 +236,7 @@ internal fun branchCard(d: Dashboard): ChapterEntry? =
 internal fun NextContent.naming(branch: SeriesEntry?, genre: String? = null, open: (Long) -> Unit): NextContent {
     val chapter = branch?.next ?: return this
     val name = listOfNotNull(branch.series.title, genre).joinToString(" · ")
-    return NextContent(tag, tagColor, title, sub, onClick, "New story: $name", { open(chapter.story.id) }, progress = progress)
+    return NextContent(tag, tagColor, title, sub, onClick, "New story: $name", { open(chapter.story.id) }, progress = progress, clickLabel = clickLabel)
 }
 
 @Composable
@@ -279,7 +283,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
-                .let { if (c.onClick != null) it.clickable(onClick = c.onClick) else it }
+                .let { if (c.onClick != null) it.clickable(onClickLabel = c.clickLabel, onClick = c.onClick) else it }
                 .drawBehind {
                     c.progress?.let { done ->
                         val bar = 3.dp.toPx()
@@ -385,7 +389,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                 ReadKind.LESSON -> NextContent(
                     "Next · grammar lesson",
                     colors.secondary,
-                    "${e.newTopic?.title ?: ""}, then ${shortName(e)}",
+                    lessonsThen(e.lessons.map { it.title }, shortName(e)),
                     seriesLine(e, c, lesson = true),
                     open,
                     reviewAlt(next.orReview),
@@ -448,6 +452,19 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             kanaCheckLine(d.kana) ?: "${newWords(newToday)}, every review done",
             null,
         )
+        // Nothing open, and a story waits on its next chapter: say why, and open its lock sheet (#800).
+        is NextUp.Waiting -> {
+            val e = next.chapter
+            NextContent(
+                "Waiting",
+                colors.onSurfaceVariant,
+                if (e.series.single) e.series.title else "${e.series.title} · Ch. ${e.chapter.number}",
+                // What to do, then why: a waiting story opens once other reading teaches what it's missing.
+                "Read another story first: " + lockReason(e).replaceFirstChar { it.lowercase() },
+                { vm.showWaiting(e) },
+                clickLabel = "Show why",
+            )
+        }
         NextUp.AllRead -> d.readAgain?.let { again ->
             val e = again.entry
             NextContent(

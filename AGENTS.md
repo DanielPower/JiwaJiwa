@@ -682,8 +682,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   card say why ("You already know every word in Arrival. It's a quick read
   if you want the story from the start.", since skipping it skips meeting
   the cast; JWJ Lesson Planner, 2026-12-03).
-  A story card whose next open chapter comes after locked ones says so
-  ("Chapters 1–2 open as you learn").
+  A story card whose next chapter is locked names only that one ("Chapter
+  2 opens after the だ / です lesson") and offers none of the later ones
+  (#800).
 - On a fresh install, with no chapter read, the Read tab has no "Your path"
   bar or new-vocabulary meter; any chapter read, a kana warm-up too, brings
   both back (#605; hiding them longer, or the end page's meter below half
@@ -693,7 +694,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   nudge (#516).
 - A folded library row says what its card would in a line: the lesson
   that opens its first chapters, and "Ch. N ·" when the open one isn't the
-  first. A story page's first locked chapter doesn't
+  first, which now happens only past chapters at your level (#800). Since
+  #800 the rest of this item shows only when the unread chapters before a
+  locked one were added behind you; any other chapter after an unread one
+  just says "Read chapter 2 first". A story page's first locked chapter doesn't
   count words the unread chapters before it teach ("Opens after Ch. 2",
   naming the last of them that shares a word), and its lock sheet splits the
   count the same way, naming only those chapters ("Chapters 1 and 3"). It
@@ -741,10 +745,36 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   (only while the words are listed, #576). Where it takes two or more
   lessons beside the chapter's own, it names them all and says to meet any
   of that many elsewhere and "this one teaches you the last" ("the first
-  two" when its own is about words, which no other chapter teaches). Within the
-  story you're reading, Home and a chapter's Next don't skip a chapter
-  grammar locks: they go to that sheet's first open chapter, else to
-  another story (`Suggest.after`, `Suggest.current`). (#382's "Opens after
+  two" when its own is about words, which no other chapter teaches). A
+  story's chapters are offered in order (#800): Home, a chapter's Next,
+  Nothing new and the Read cards offer only a story's first unread chapter
+  (`Suggest.after`, `Suggest.current`, `SeriesEntry.next`). When words or
+  grammar lock it, the story waits there and another is offered, never a
+  later chapter of it; for a grammar lock, that sheet's first open chapter
+  when it's in another story and is that story's first unread chapter.
+  A story is never stuck for good: when nothing you could reach, reading
+  every other story in order as far as it goes, would open its first
+  unread chapter (what it's missing is taught only later in its own
+  story, or nowhere), that chapter opens anyway, every lesson it misses
+  first, its new words counting against the day's limit (core
+  `neverOpen`, `ChapterEntry.unstuck`). A lock sheet never says a topic
+  "comes later in" the chapter's own story. On the Read tab a chapter after an unread
+  one is locked, "Read chapter 2 first", and its sheet links that chapter;
+  read chapters can always be read again, but nothing skips ahead
+  (`inOrder`, `ChapterEntry.waitsFor`). A chapter added behind one you'd
+  read never holds its story up, open or locked, before or after it's
+  pointed out (`ChapterEntry.addedBehind`, `passed`; the `chapters_passed`
+  value keeps those pointed out). The story card
+  names only that first chapter ("Chapter 2 opens after the だ / です
+  lesson"). When nothing is open but a story waits, Home says so ("Waiting
+  · Arrival · Ch. 2 · Read another story first: waits on …", opening its
+  lock sheet, `NextUp.Waiting`) rather than "All read" or "Read again";
+  only a foundation or core story, or one you've started. It's a fallback:
+  with no story Home could offer open, the first that would wait opens
+  instead (core `lastResort`), since `neverOpen` reads scenes Home won't
+  offer yet. An unstuck chapter's card names its lessons ("～た and だ /
+  です, then Ch. 2"), and each lesson's button goes on to the next ("Next:
+  the だ / です lesson"), the last into the chapter (`Repository.lessonsBefore`). (#382's "Opens after
   the が lesson" and #439's "Take the が lesson … to start at Ch. 1" are
   gone: such a chapter is now simply open.) The Read tab ends with a folded
   "Locked for now · N" list of the stories not open yet, each with why its first
@@ -801,7 +831,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   so it moves mastery and the words graph but stays out of answer counts,
   recall, the heatmap and the daily review cap. The end page shows how many words were
   seen, moved to known and moved to mastered, the grammar topic, anyone
-  you met, and the next chapter: the first open one in its story you
-  haven't read, never one you have (#374), else the next story.
+  you met, and the next chapter: the first in its story you haven't read,
+  never one you have (#374), when it's open, else the next story (#800).
 
 Not decided or not built yet: example sentences.

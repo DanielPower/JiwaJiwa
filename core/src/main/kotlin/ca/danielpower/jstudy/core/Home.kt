@@ -65,6 +65,12 @@ sealed interface NextUp<out T> {
     /** Today's new words are in and nothing is due; [tomorrow] is the chapter waiting. */
     data class Done<T>(val tomorrow: Candidate<T>?) : NextUp<T>
 
+    /**
+     * Nothing open to read and nothing due, but a story still has [chapter] to read: it's locked, so the
+     * story waits there (#800). Home says what it waits on, never "All read".
+     */
+    data class Waiting<T>(val chapter: T) : NextUp<T>
+
     /** Every chapter has been read and nothing is due. */
     data object AllRead : NextUp<Nothing>
 }
@@ -84,6 +90,7 @@ object Suggest {
      * any chapter has been read, for the very first suggestion. Back after
      * [AWAY_DAYS] or more ([daysAway]), reviews come first too: what's slipping
      * before anything new, as kana checks do. [overdue] is whether any review was due before today.
+     * [waiting] is a story's locked next chapter, for when there's nothing else ([NextUp.Waiting]).
      */
     fun <T> next(
         pace: Pace,
@@ -93,6 +100,7 @@ object Suggest {
         anyRead: Boolean,
         daysAway: Int = 0,
         overdue: Boolean = false,
+        waiting: T? = null,
     ): NextUp<T> {
         val fits = current?.takeIf { !pace.over(it.newWords) }
         val back = daysAway >= AWAY_DAYS
@@ -102,7 +110,8 @@ object Suggest {
         if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due)
         if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due)
         if (due > 0) return NextUp.Review(due, backlog = false, orRead = null)
-        return if (current == null) NextUp.AllRead else NextUp.Done(current)
+        if (current != null) return NextUp.Done(current)
+        return if (waiting != null) NextUp.Waiting(waiting) else NextUp.AllRead
     }
 
     /**
@@ -131,10 +140,11 @@ object Suggest {
      * are written to follow it. A story's own chapters are never skipped
      * (#282). A story you've started keeps its next chapter while at most
      * [CLOSING] are left, new or not: finishing it is the reward (#344). With
-     * nothing new anywhere, it's the next chapter as before. A story never
-     * skips a chapter its grammar locks ([waits]): it stops there, at the open
-     * chapter that brings in what it waits on ([via]), or goes to another story
-     * when none does (#534). Stories are tried in [order], indexes into [stories]: the library's as
+     * nothing new anywhere, it's the next chapter as before. A story's chapters
+     * come in order (#800): it offers only its first unread chapter, and when
+     * that one is locked the story waits and another is tried. For a grammar
+     * lock ([waits]) that's the open chapter that brings in what it waits on
+     * ([via]), when it's in another story and that story's first unread (#534). Stories are tried in [order], indexes into [stories]: the library's as
      * [Library.rank] puts them, so with nothing open on the main line it's the library's best for you (#707).
      */
     fun <C> current(
@@ -149,9 +159,12 @@ object Suggest {
         waits: (C) -> Boolean = { false },
         via: (C) -> C? = { null },
         order: List<Int> = stories.indices.toList(),
+        passed: (C) -> Boolean = { false },
     ): C? {
         fun unread(s: Int) = stories[s].withIndex().filter { (c, ch) -> !start.before(s, c) && !read(ch) }.map { it.value }
-        fun next(s: Int) = firstOpen(unread(s), open, waits, via)
+        // A chapter a grammar lock points to only when its own story would offer it: its first unread (#800).
+        fun leads(c: C) = stories.indices.any { s -> unread(s).firstOrNull { open(it) || !passed(it) } == c }
+        fun next(s: Int) = firstOpen(unread(s), stories[s], open, waits, passed) { c -> via(c)?.takeIf(::leads) }
         // A locked chapter is locked for what it brings, so [new] counts it.
         fun fresh(s: Int) = unread(s).let { left -> left.any(new) || left.size <= CLOSING && stories[s].any(read) }
         fun pick(all: Boolean): C? =
@@ -185,26 +198,36 @@ object Suggest {
     fun <T> unfinished(chapter: Candidate<T>?): Candidate<T>? = chapter?.takeIf { it.opened || it.resumePage > 0 }
 
     /**
-     * Where a chapter's end page goes next in its story: the first open chapter after [at] you haven't
-     * read, wrapping round, or null. Never one you've read (#374): after re-reading an earlier chapter,
-     * or reading one added behind you, it's where you'd got to, not a step back. A chapter its grammar
-     * locks ([waits]) isn't skipped (#534): Next is the open chapter that brings in what it waits on
-     * ([via], the lock sheet's first), or null, for another story, when none does.
+     * Where a chapter's end page goes next in its story: the story's first chapter you haven't [read],
+     * when it's open, or null. Never one you've read (#374): after re-reading an earlier chapter, or
+     * reading one added behind you, it's where you'd got to, not a step back. Whatever chapter was just
+     * read, so Next and Home agree even with chapters read out of order, as after a restore (#800). A
+     * locked one is never skipped for a later one: the story waits, and Next is another story. For a
+     * grammar lock ([waits]) that's the open chapter that brings in what it waits on ([via], the lock
+     * sheet's first) when it's in another story (#534), else null, for the caller's next story. [via]
+     * gives only a chapter its story would offer itself, its first unread. One added behind you ([passed])
+     * is offered when open and passed over when locked.
      */
     fun <T> after(
         chapters: List<T>,
-        at: Int,
         open: (T) -> Boolean,
         read: (T) -> Boolean,
         waits: (T) -> Boolean = { false },
         via: (T) -> T? = { null },
-    ): T? = firstOpen((chapters.drop(at + 1) + chapters.take(at)).filter { !read(it) }, open, waits, via)
+        passed: (T) -> Boolean = { false },
+    ): T? = firstOpen(chapters.filter { !read(it) }, chapters, open, waits, passed, via)
 
-    /** The first of [chapters] that's [open], unless one before it [waits] on grammar: then what [via] gives for it. */
-    private fun <T> firstOpen(chapters: List<T>, open: (T) -> Boolean, waits: (T) -> Boolean, via: (T) -> T?): T? {
-        for (c in chapters) {
+    /**
+     * The first of [unread], a story's chapters in reading order, when it's [open]. Locked, the story
+     * waits: a later chapter would tell it out of order and open lessons in the wrong place (#800). When
+     * grammar locks it ([waits]), what [via] gives for it, unless that's in the same [story]. A locked
+     * one added behind you ([passed]) is passed over.
+     */
+    private fun <T> firstOpen(unread: List<T>, story: List<T>, open: (T) -> Boolean, waits: (T) -> Boolean, passed: (T) -> Boolean, via: (T) -> T?): T? {
+        for (c in unread) {
             if (open(c)) return c
-            if (waits(c)) return via(c)
+            if (passed(c)) continue
+            return if (waits(c)) via(c)?.takeIf { it !in story } else null
         }
         return null
     }
