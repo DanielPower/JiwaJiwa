@@ -56,6 +56,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -492,12 +493,13 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
         }
     }
     state.lock?.let { lock ->
-        ModalBottomSheet(onDismissRequest = vm::closeLock, modifier = Modifier.statusBarsPadding(), containerColor = MaterialTheme.colorScheme.surface) {
+        ModalBottomSheet(onDismissRequest = vm::closeLock, modifier = Modifier.statusBarsPadding(), sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surface) {
             LockSheet(lock, vm)
         }
     }
     if (state.picking) {
-        ModalBottomSheet(onDismissRequest = vm::closeGenres, modifier = Modifier.statusBarsPadding(), containerColor = MaterialTheme.colorScheme.surface) {
+        // Whole at once, so a swipe-dismissed sheet never reopens at half height with its buttons below the screen (#829).
+        ModalBottomSheet(onDismissRequest = vm::closeGenres, modifier = Modifier.statusBarsPadding(), sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surface) {
             GenreSheet(state.genres, state.liked, onDone = vm::likeGenres)
         }
     }
@@ -1171,7 +1173,7 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
         }
     }
     state.lock?.let { lock ->
-        ModalBottomSheet(onDismissRequest = vm::closeLock, modifier = Modifier.statusBarsPadding(), containerColor = MaterialTheme.colorScheme.surface) {
+        ModalBottomSheet(onDismissRequest = vm::closeLock, modifier = Modifier.statusBarsPadding(), sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surface) {
             LockSheet(lock, vm)
         }
     }
