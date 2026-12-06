@@ -1,7 +1,11 @@
 {
   "title": "Day off",
   "blurb": "No shift, no plans, and Yuki has coffee on.",
-  "after": ["share-house/yukis-gig"],
+  "kind": "library",
+  "from": "share-house/yukis-gig",
+  "genres": ["everyday"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["day-off"]
 }

@@ -1,7 +1,11 @@
 {
   "title": "Drums next door",
   "blurb": "Late at night, Sora hears drums coming from Kenta's room. Kenta doesn't have any drums.",
-  "after": ["the-band/if-i-can-go"],
+  "kind": "library",
+  "from": "the-band/if-i-can-go",
+  "genres": ["mystery", "everyday"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["drums-next-door"]
 }

@@ -1,7 +1,11 @@
 {
   "title": "Miho's reader",
   "blurb": "A kid at the manga shop loves the manga in Miho's magazine, and has no idea who drew it.",
-  "after": ["yukis-song/the-flyers"],
+  "kind": "library",
+  "from": "yukis-song/the-flyers",
+  "genres": ["everyday"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["mihos-reader"]
 }

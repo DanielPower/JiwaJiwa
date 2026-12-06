@@ -1,7 +1,11 @@
 {
   "title": "Last summer",
   "blurb": "The band is in, Kenta is home late, and over a beer he tells Sora about last year's festival.",
-  "after": ["the-band/were-in"],
+  "kind": "library",
+  "from": "the-band/were-in",
+  "genres": ["everyday"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["last-summer"]
 }

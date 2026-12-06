@@ -1,6 +1,8 @@
 {
   "title": "Ramen night",
   "blurb": "Yuki knows a ramen shop. Alex is very hungry.",
+  "kind": "foundation",
+  "level": "N5",
   "after": ["arrival"],
   "chapters": [
     "the-ticket-machine",

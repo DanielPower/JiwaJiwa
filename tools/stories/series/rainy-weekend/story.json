@@ -1,7 +1,11 @@
 {
   "title": "Rainy weekend",
   "blurb": "No mountains today: rain, Yuki's coffee, and losing to Kenta again.",
-  "after": ["messages-from-canada/morning-game"],
+  "kind": "library",
+  "from": "messages-from-canada/morning-game",
+  "genres": ["everyday"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["rainy-weekend"]
 }

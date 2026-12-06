@@ -1,7 +1,11 @@
 {
   "title": "Where's Yuki?",
   "blurb": "The morning after the first practice, Yuki's room is silent, and Sora starts to worry.",
-  "after": ["the-band/the-studio"],
+  "kind": "library",
+  "from": "the-band/the-studio",
+  "genres": ["mystery", "everyday"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["wheres-yuki"]
 }

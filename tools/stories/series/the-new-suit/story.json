@@ -1,7 +1,11 @@
 {
   "title": "The new suit",
   "blurb": "Kenta's one suit has lived with his trash long enough.",
-  "after": ["kentas-first-job/secrets"],
+  "kind": "library",
+  "from": "kentas-first-job/secrets",
+  "genres": ["everyday"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["the-new-suit"]
 }

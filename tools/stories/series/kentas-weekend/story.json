@@ -1,7 +1,11 @@
 {
   "title": "Kenta's weekend",
   "blurb": "Sleeping, gaming, sleeping, and ramen with the house, from Kenta's side.",
-  "after": ["messages-from-canada/the-weekend"],
+  "kind": "library",
+  "from": "messages-from-canada/the-weekend",
+  "genres": ["everyday"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["kentas-weekend"]
 }

@@ -1,7 +1,11 @@
 {
   "title": "Hot ramen, hot day",
   "blurb": "Summer at the ramen shop: hot bowls, a hot kitchen, and everyone wants water.",
-  "after": ["share-house/summer"],
+  "kind": "library",
+  "from": "share-house/summer",
+  "genres": ["food"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["hot-day"]
 }

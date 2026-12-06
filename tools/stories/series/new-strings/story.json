@@ -1,7 +1,11 @@
 {
   "title": "New strings",
   "blurb": "The weekend after the show, Rin goes to buy guitar strings on her own, and keeps running into people who were there.",
-  "after": ["yukis-song/after-the-show"],
+  "kind": "library",
+  "from": "yukis-song/after-the-show",
+  "genres": ["everyday"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["new-strings"]
 }

@@ -1,7 +1,11 @@
 {
   "title": "The other entry",
   "blurb": "Every day, a young man comes into the manga shop, reads the contest, and leaves without buying the magazine. Miho wants to know why.",
-  "after": ["mihos-manga/the-publisher"],
+  "kind": "library",
+  "from": "mihos-manga/the-publisher",
+  "genres": ["mystery", "everyday"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["the-other-entry"]
 }

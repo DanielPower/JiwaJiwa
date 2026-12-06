@@ -1,7 +1,11 @@
 {
   "title": "Daichi's bag",
   "blurb": "The night before the festival, Daichi packs for every possible disaster.",
-  "after": ["the-band/the-night-before"],
+  "kind": "library",
+  "from": "the-band/the-night-before",
+  "genres": ["everyday"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["daichis-bag"]
 }

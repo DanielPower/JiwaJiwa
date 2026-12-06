@@ -1,7 +1,11 @@
 {
   "title": "Sora makes coffee",
   "blurb": "Yuki always makes the coffee. This morning, Sora tries.",
-  "after": ["the-band/a-call-from-alex"],
+  "kind": "library",
+  "from": "the-band/a-call-from-alex",
+  "genres": ["everyday"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["sora-makes-coffee"]
 }

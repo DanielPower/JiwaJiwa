@@ -1,7 +1,11 @@
 {
   "title": "All-nighter",
   "blurb": "Kenta finally has a night off, and Sora finds out what that means.",
-  "after": ["new-housemate/first-day"],
+  "kind": "library",
+  "from": "new-housemate/first-day",
+  "genres": ["everyday"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["all-nighter"]
 }

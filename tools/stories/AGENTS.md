@@ -16,7 +16,7 @@ has no tokenizer of its own: what the check passes is exactly what it shows.
 | `stories.json` | Every story's id, in the order the Stories tab lists them: the main stories, each following the one before, then side stories and one-shots. Add a new story here. A branch that leaves from inside another branch story needs that story placed in reading order here, after the stories it follows: Read ranks branches by where they leave from in this list. The list is `stories`, beside `points`: named checkpoints (`foundation-end`) for a library story's `from`, each a chapter id, or a story id for its last chapter. |
 | `genres.json` | The closed list of genres a library story may name (`id`, English `label`), in the order Read shows them. The check fails a genre not listed here. |
 | `grammar.json` | The grammar topics (lessons), in Grammar-list order: `id`, `title` (the pattern), `title_en`, an optional `forms_en` (a meaning for each ` / ` form in the title, where they differ, so a chapter's hint gives only the meanings of the forms it uses), `points` (from core `Grammar.kt`), a `summary`, `parts` (Japanese lines with their English, `["来た。", "I'm here."]`, and notes in English, plain strings, between them), and optionally `forms`, `more` and `unmet`. See "Writing a grammar lesson". Chapters name topics by `id`. |
-| `series/<id>/story.json` | A story's `title`, `blurb`, the stories it follows (`after`: story ids, or a chapter id such as `share-house/yukis-gig` to mean the story up to that chapter), `side` for a side story, `prologue` for the kana warm-ups (see below), the library fields from #684, each optional while the old ones stand in for them (#702): `kind` (`foundation`, `core`, `library` or `prologue`; left out, a prologue is a prologue, a side story or one whose `after` names a chapter is `library`, and the rest are `foundation`), `from` (a library story only: the checkpoint or chapter it starts from; left out, its one `after`), `genres` (a library story only: one or two from `genres.json`, primary first) and `level` (`N5` to `N1`, shown only to learners who picked a level; left out, `N4` for the core and for a library story from `foundation-end` on, else `N5`), an optional `narrator` (a Fish Audio voice id, when its narration shouldn't be in the usual narrator's voice), and `chapters`: its chapters' slugs in reading order. A chapter moved in from a story of its own is listed by its id (`tokyo-mountains/tokyo-mountains`) and its file stays where it was, in a folder that no longer has a `story.json`, so saved progress keeps its id. Declare such a move in `moved`, the chapter's id to the time the release with it came out (`{"midnight-konbini/midnight-konbini": "2026-12-05T02:42:04Z"}`; before it's out, your best guess at that time): learners who'd passed the story by then see the chapter marked as new. An undeclared one is never marked. |
+| `series/<id>/story.json` | A story's `title`, `blurb`, `kind` (`foundation`, `core`, `library` or `prologue`), the stories it follows (`after`, not on a library story: story ids, or a chapter id such as `share-house/yukis-gig` to mean the story up to that chapter), `from` (a library story only: the checkpoint or chapter it starts from; a new story names a checkpoint), `genres` (a library story only: one or two from `genres.json`, primary first), `level` (`N5` to `N1`, shown only to learners who picked a level: `N4` for the core and for a library story from `foundation-end` on, else `N5`), `side` for a side story, `prologue` for the kana warm-ups (see below), `setting` (see "Library stories"), an optional `narrator` (a Fish Audio voice id, when its narration shouldn't be in the usual narrator's voice), and `chapters`: its chapters' slugs in reading order. A chapter moved in from a story of its own is listed by its id (`tokyo-mountains/tokyo-mountains`) and its file stays where it was, in a folder that no longer has a `story.json`, so saved progress keeps its id. Declare such a move in `moved`, the chapter's id to the time the release with it came out (`{"midnight-konbini/midnight-konbini": "2026-12-05T02:42:04Z"}`; before it's out, your best guess at that time): learners who'd passed the story by then see the chapter marked as new. An undeclared one is never marked. |
 | `names.json` | What each name in the stories is, in a line, shown when it's tapped: `{"成田": "Narita, Tokyo's main international airport"}`. Places, sounds written as names (ボン), titles after a name (さん) and so on; the cast say what they are by the `about` of the chapter that introduces them, capitalized. The check fails on a name with no line here (numbers in digits need none), and on a line for a name no story has. |
 | `voices.json` | The Fish Audio voices the stories are recorded in: `model`, the usual `narrator`, each of the `cast` by name, and `labels`, a voice for each kind (`woman`, `man`, `child`) for unnamed speakers. A blank id isn't recorded; the phone reads those lines. Someone new to the cast gets an entry here, and a row in `VOICES.md`, which says whether each voice is a Fish official or a community voice (community voices must be re-cast or get Fish's written OK before launch, DAN-50). Changing a voice records all of its lines again. |
 | `series/<id>/<slug>.json` | One chapter each, named by its slug (lowercase words joined by hyphens, usually from its title: `trash-day.json`): `title`, a one-line `plot`, optional `topic` (a word topic it teaches: counting or これ / それ only, see "Writing a grammar lesson"), optional `leads` (the line a lesson opens with before this chapter, `{"tara": "もし勝ったら、どうする？"}`, in place of the one the tools pick), `meets` (people it introduces, `{"name", "about", "voice", "pitch"}`: `voice` is `woman`, `man` or `child`, and the optional `pitch` (about 0.85 to 1.15) sets them apart from others of their kind, since phones have only a few Japanese voices; the same person keeps the same voice wherever they're met; in a library story, someone met before its `from` is met again with `"cameo": true`, see "Library stories"), `readings`, `entries` and `senses` (see below), an optional `kana` (see "Kana" below), and `paragraphs`, each a list of `[Japanese sentence, English]`, or a note (`{"note": "English…"}`) between two of them. Its id is the story's id and its slug (`share-house/trash-day`), which saved progress uses. To add or move a chapter, add its file and put its slug where it goes in `chapters`; never rename a slug or delete a chapter people may have read. |
@@ -256,7 +256,8 @@ holds on that walk, and:
 
 - `from` names a foundation or core chapter (or a checkpoint in
   `stories.json`), and no story follows a library story.
-- The early tier (a `from` before `foundation-end`) brings in no lesson.
+- A story with a `from` before `foundation-end` brings in no lesson. Those
+  with a cast of their own (not `"setting": "foundation"`) are the early tier.
 - Everyone who speaks in it is met in it, so it stands alone: someone met
   before its `from` gets a `meets` entry again in the story's own chapter,
   with `"cameo": true`, an `about` that doesn't lean on the foundation's
@@ -273,14 +274,20 @@ holds on that walk, and:
   to its `from` (or wherever else it's brought in, if earlier), so a new
   story never breaks an older lesson.
 
+`python3 tools/stories/headers.py` writes any of `kind`, `from`, `genres`,
+`level` and `setting` a `story.json` leaves out, and turns a library story's
+`after` into `from` (an `after` alone is still read as `from` for one release,
+#704). The app still places a library story by an `after`, which the build
+makes from `from`.
+
 `:core:stories` writes `core/build/reports/library.md`: each library
 story's start, what it assumes, its new words against the allowance a
 chapter, and the reading levels that open it with nothing read. The
 "Everyday words" table in `coverage.md` shows how many of the most common
 words a learner meets reading the foundation, then one genre. Both are
-guides, with no quotas. Stories written before these rules that break one
-are listed in `PENDING` in `StoryCheck.kt` and get a warning in place of a
-problem until #704 moves them; add nothing to it.
+guides, with no quotas. Lessons written before these rules that use their
+story's own words are listed in `PENDING_LESSONS` in `StoryCheck.kt` and get
+a warning in place of a problem until they're rewritten; add nothing to it.
 
 Then check it, with the dictionary built (`python3 tools/dictionary/build_dictionary.py`):
 

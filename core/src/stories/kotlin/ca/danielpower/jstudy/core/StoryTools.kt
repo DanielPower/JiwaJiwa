@@ -397,10 +397,16 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     }
 
     /**
-     * Whether [series] is in the library's early tier: a library story starting from a chapter before the
-     * foundation's end, which brings in no lesson (#684).
+     * Whether [series] is in the library's early tier: a library story from before the foundation's end with
+     * a cast of its own, so not one set in the foundation's scenes ([StorySource.foundationSet], #684).
      */
-    fun earlyTier(series: PathSeries): Boolean {
+    fun earlyTier(series: PathSeries) = startsEarly(series) && series.id !in foundationSet
+
+    /** The library stories set in the foundation, by id. */
+    val foundationSet: Set<String> by lazy { StorySource.foundationSet(root) }
+
+    /** Whether [series] is a library story starting from a chapter before the foundation's end, which brings in no lesson (#684). */
+    fun startsEarly(series: PathSeries): Boolean {
         val from = series.from?.takeIf { series.kind == StoryKind.LIBRARY } ?: return false
         val end = foundationEnd ?: return false
         return from != end && from in upTo(end)

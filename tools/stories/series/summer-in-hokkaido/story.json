@@ -1,9 +1,11 @@
 {
   "title": "Summer in Hokkaido",
   "blurb": "Sora goes home to his family by the sea for a week, and Yuki and Kenta come too.",
-  "after": [
-    "the-band/summer-snow"
-  ],
+  "kind": "library",
+  "from": "foundation-end",
+  "genres": ["everyday", "travel"],
+  "level": "N4",
+  "setting": "foundation",
   "chapters": [
     "the-plan",
     "going-north",

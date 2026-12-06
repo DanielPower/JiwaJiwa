@@ -1,7 +1,11 @@
 {
   "title": "The wait",
   "blurb": "The beer comes first. The ramen takes its time.",
-  "after": ["ramen-night/which-one"],
+  "kind": "library",
+  "from": "ramen-night/which-one",
+  "genres": ["food"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["the-wait"]
 }

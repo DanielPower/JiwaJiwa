@@ -1,7 +1,11 @@
 {
   "title": "Mom at the shop",
   "blurb": "Alex's mom comes to try his ramen, and a customer from Japan comes back for more.",
-  "after": ["messages-from-canada/saving-up"],
+  "kind": "library",
+  "from": "messages-from-canada/saving-up",
+  "genres": ["food", "everyday"],
+  "level": "N5",
+  "setting": "foundation",
   "side": true,
   "chapters": ["mom-at-the-shop"]
 }
