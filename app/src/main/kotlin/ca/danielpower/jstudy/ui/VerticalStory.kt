@@ -22,6 +22,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
@@ -183,10 +186,14 @@ fun VerticalStory(
             val names = onPage.filter { pieces[it].paragraphStart && reading.speakers.getOrNull(pieces[it].p) != null }
             // A word set a character at a time is one stop for a screen reader, on its first piece on the page.
             val heardAt = onPage.distinctBy { pieces[it].p to pieces[it].i }.toSet()
+            // A screen reader would go by position, top row first, hopping
+            // between columns from the left: it's given the reading order
+            // instead, each speaker's name just before their line.
+            val order = { n: Int -> Modifier.semantics { traversalIndex = 2f * n + 1 } }
             Layout(
-                modifier = Modifier.fillMaxSize().padding(PAGE_PADDING),
+                modifier = Modifier.fillMaxSize().padding(PAGE_PADDING).semantics { isTraversalGroup = true },
                 content = {
-                    onPage.forEach { k ->
+                    onPage.forEachIndexed { n, k ->
                         val piece = pieces[k]
                         if (piece.note) {
                             // In the text's cell, with the furigana's room beside it.
@@ -195,10 +202,10 @@ fun VerticalStory(
                                     textSize = size.sp,
                                     open = openNote == piece.p,
                                     onClick = { onNote(piece.p) },
-                                    modifier = Modifier.size(cellDp),
+                                    modifier = order(n).size(cellDp),
                                 )
                             }
-                            return@forEach
+                            return@forEachIndexed
                         }
                         val word = reading.paragraphs[piece.p][piece.i]
                         val isSelected = selected == (piece.p to piece.i)
@@ -224,7 +231,8 @@ fun VerticalStory(
                             gestures = run {
                                 val tap = { if (word.tappable()) onTap(piece.p, piece.i) else onBlank() }
                                 val hold = { onHold(piece.p, piece.i) }
-                                Modifier
+                                // Before wordSpeech, which would clear it.
+                                order(n)
                                     .wordSpeech(
                                         if (k in heardAt) WordSpeech.label(reading.paragraphs[piece.p], piece.i) else null,
                                         WordSpeech.state(unknown, reading.newGrammar(piece.p, piece.i) != null),
@@ -235,8 +243,11 @@ fun VerticalStory(
                         )
                     }
                     names.forEach { k ->
-                        Column {
-                            for (c in reading.speakers[pieces[k].p].orEmpty().characters()) {
+                        val name = reading.speakers[pieces[k].p].orEmpty()
+                        // One stop, just before the line's first word, not a stop a character.
+                        val before = Modifier.semantics { traversalIndex = 2f * onPage.indexOf(k) }
+                        Column(before.japaneseSpeech(name)) {
+                            for (c in name.characters()) {
                                 Glyph(c, (size * NAME_RATIO).sp, family, nameCellDp, nameColor)
                             }
                         }
