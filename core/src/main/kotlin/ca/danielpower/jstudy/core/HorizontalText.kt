@@ -104,8 +104,9 @@ object HorizontalText {
      * quote starts beside the name and wrapped lines carry on a character
      * further in. When that leaves a wrapped line under [MIN_QUOTE]
      * characters (large text on a narrow phone), or breaks badly (a line
-     * ending in 「, a word past the margin, or a note's marker alone on a
-     * line, #656) where the full width wouldn't, the name goes on a line of
+     * ending in 「, a word past the margin, a note's marker alone on a
+     * line, #656, or one starting with 」 when 」 can't hang after a hanging
+     * ！, #972) where the full width wouldn't, the name goes on a line of
      * its own above the quote instead: the first line is then empty, and the
      * quote starts at the margin. Narration (a [column] of 0) is simply
      * [scriptLines].
@@ -121,7 +122,8 @@ object HorizontalText {
 
     /**
      * Whether [lines] end one with an opening bracket, run a word past the margin (beyond what
-     * closing punctuation may [hang]), or start one with a glued word (a note's marker on its own).
+     * closing punctuation may [hang]), or start one with a glued word (a note's marker on its own)
+     * or with closing punctuation.
      */
     private fun breaksBadly(words: List<FlowWord>, lines: List<IntRange>, maxWidth: Float, indent: Float, wrapIndent: Float, hang: Float): Boolean =
         lines.withIndex().any { (n, line) ->
@@ -129,7 +131,7 @@ object HorizontalText {
             val width = line.sumOf { words[it].width.toDouble() }.toFloat() + last.overhang
             val room = maxWidth - (if (n == 0) indent else wrapIndent) + if (Kinsoku.mayHang(last.text)) hang else 0f
             (n < lines.size - 1 && last.text.takeLast(1) in Kinsoku.OPENING) || width > room + 0.5f ||
-                (n > 0 && words[line.first].glued)
+                (n > 0 && (words[line.first].glued || !Kinsoku.mayBreak("", words[line.first].text)))
         }
 
     /**

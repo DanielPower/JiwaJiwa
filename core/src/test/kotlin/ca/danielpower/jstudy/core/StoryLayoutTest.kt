@@ -1,0 +1,142 @@
+package ca.danielpower.jstudy.core
+
+import org.junit.jupiter.api.Assumptions.assumeTrue
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertTrue
+
+/**
+ * Sets every chapter of the bundled stories as the reader does, horizontally
+ * and vertically, at each text size with the system's text at 1.0 and 2.0,
+ * with furigana and without, and checks that no line, column or page starts
+ * with closing punctuation, a small kana or ー (#972). Widths are estimated
+ * (a full-width character one em, others half, furigana at the reader's
+ * ratio), so it catches what the rules allow, not a font's exact fit.
+ * Skipped where the dictionary isn't built.
+ */
+class StoryLayoutTest {
+    private val sizes = listOf(22, 26, 30, 34)
+    private val scales = listOf(1.0f, 2.0f)
+
+    /**
+     * How tall [sp] is drawn, in dp, with the system's text at [scale]: Android 14
+     * and later grow large text less than small (its table for 2.0), so 34 is about 41.
+     */
+    private fun dp(sp: Float, scale: Float): Float {
+        if (scale == 1.0f) return sp
+        val from = floatArrayOf(8f, 10f, 12f, 14f, 18f, 20f, 24f, 30f, 100f)
+        val to = floatArrayOf(16f, 20f, 24f, 26f, 30f, 34f, 36f, 38f, 100f)
+        val i = from.indexOfLast { it <= sp }.coerceIn(0, from.size - 2)
+        return to[i] + (sp - from[i]) / (from[i + 1] - from[i]) * (to[i + 1] - to[i])
+    }
+
+    /** A phone's reading area in dp: 411 wide less the page's padding, and the page's height. */
+    private val width = 411f - 2 * 24f - 2f
+    private val height = 640f
+
+    private val rubyRatio = 10f / 22f
+
+    private fun charWidth(c: Int, em: Float) = if (c < 0x2000 || c in 0xff61..0xff9f) em * 0.55f else em
+
+    private fun textWidth(text: String, em: Float) = text.codePoints().toArray().sumOf { charWidth(it, em).toDouble() }.toFloat()
+
+    private fun starts(text: String) = text.isNotEmpty() && !Kinsoku.mayBreak("", text)
+
+    @Test
+    fun `no line, column or page of a chapter starts with closing punctuation`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        val problems = mutableListOf<String>()
+        StoryTools.open(root).use { tools ->
+            val chapters = tools.catalog.series.flatMap { it.chapters }.map { it.story }
+            for (story in chapters) {
+                val paragraphs = tools.text[story.id] ?: continue
+                val speakers = Speech.speakers(story.body)
+                for (size in sizes) for (scale in scales) for (ruby in listOf(true, false)) {
+                    val em = dp(size.toFloat(), scale)
+                    val where = "${story.id} at $size × $scale${if (ruby) " with furigana" else ""}"
+                    horizontal(paragraphs, speakers, em, ruby)?.let { problems += "$where, horizontal: $it" }
+                    vertical(paragraphs, speakers, em, ruby)?.let { problems += "$where, vertical: $it" }
+                }
+            }
+        }
+        assertTrue(problems.isEmpty(), "${problems.size} breaks:\n" + problems.take(40).joinToString("\n"))
+    }
+
+    /** The first line or page that starts with closing punctuation, as the horizontal reader sets it. */
+    private fun horizontal(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, em: Float, ruby: Boolean): String? {
+        val flows = paragraphs.map { words ->
+            words.mapIndexed { i, word ->
+                val boxes = boxes(word, em, ruby)
+                val after = words.getOrNull(i + 1)?.let { boxes(it, em, ruby).firstOrNull() }?.takeIf { it.bare }?.base ?: 0f
+                FlowWord(word.surface, RubyFit.places(boxes, em, after).sumOf { it.width.toDouble() }.toFloat(), overhang = RubyFit.overhang(boxes, em, after))
+            }
+        }
+        val columns = Speech.columns(speakers.take(paragraphs.size)) { textWidth(it, em * 0.7f) }.map { it?.let { w -> w + em * 0.25f } }
+        val lines = flows.mapIndexed { p, flow -> HorizontalText.spoken(flow, width, columns.getOrNull(p) ?: 0f, em) }
+        for ((p, paragraph) in lines.withIndex()) for ((n, line) in paragraph.withIndex()) {
+            if (n == 0 || line.isEmpty() || !starts(flows[p][line.first].text) || nothingToCarry(flows[p], paragraph[n - 1])) continue
+            return "a line starts with ${text(flows[p], line)}: " + paragraph.joinToString(" / ") { text(flows[p], it) }
+        }
+        val lineHeight = em * rubyRatio * 1.2f + em * 1.5f
+        HorizontalText.pages(flows, lines, lineHeight, 16f, height).forEachIndexed { k, page ->
+            val first = page.firstOrNull { !it.words.isEmpty() } ?: return@forEachIndexed
+            // A paragraph may open with …; only a page breaking one may not.
+            val opens = lines[first.paragraph].first { !it.isEmpty() } == first.words
+            if (k > 0 && !opens && starts(flows[first.paragraph][first.words.first].text)) return "page ${k + 1} starts with ${text(flows[first.paragraph], first.words)}"
+        }
+        return null
+    }
+
+    private fun text(flow: List<FlowWord>, line: IntRange) = line.joinToString("") { flow[it].text }
+
+    /**
+     * Whether the rules leave no break in [line] (before its closing marks)
+     * to carry words down from: one long word, or 「 and one. Only breaking
+     * inside the word would keep the next line from starting with a mark
+     * then (「いらっしゃいませ！」 at the largest text), and words don't break.
+     */
+    private fun nothingToCarry(flow: List<FlowWord>, line: IntRange): Boolean {
+        if (line.isEmpty()) return false
+        var end = line.last
+        while (end > line.first && Kinsoku.mayHang(flow[end].text)) end--
+        return (line.first + 1..end).none { Kinsoku.mayBreak(flow[it - 1].text, flow[it].text) }
+    }
+
+    private fun boxes(word: ReadingWord, em: Float, ruby: Boolean) = word.ruby.map { part ->
+        val reading = part.ruby?.takeIf { ruby }
+        RubyBox(textWidth(part.base, em), reading?.let { it.codePointCount(0, it.length) * em * rubyRatio } ?: 0f, bare = part.ruby == null)
+    }
+
+    /** The first column or page that starts with closing punctuation, as the vertical reader sets it. */
+    private fun vertical(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, em: Float, ruby: Boolean): String? {
+        val cell = em * 1.15f
+        val rubyCell = em * rubyRatio * 1.15f
+        val gap = cell * 0.45f
+        val rows = ((height / cell).toInt() - 1).coerceAtLeast(4)
+        val perPage = ((width + 2 * 24f - 2 * 16f + gap) / (cell + rubyCell + gap)).toInt().coerceAtLeast(1)
+        val names = Speech.columns(speakers.take(paragraphs.size)) { it.length * 0.7f }.map { it?.let { r -> kotlin.math.ceil(r + 0.25f).toInt() } }
+        val runs = paragraphs.flatMapIndexed { p, words ->
+            var start = true
+            words.flatMap { word ->
+                word.ruby.flatMap { part ->
+                    val chars = part.base.codePoints().toArray().map { String(Character.toChars(it)) }.filter { it.isNotBlank() }
+                    val pieces = if (ruby && part.ruby != null) listOf(chars) else chars.map { listOf(it) }
+                    pieces.filter { it.isNotEmpty() }.map { piece ->
+                        val n = names.getOrNull(p)
+                        (if (n == null) VerticalRun(piece, start) else VerticalRun(piece, start, indent = n, wrapIndent = n + 1)).also { start = false }
+                    }
+                }
+            }
+        }
+        val spots = VerticalText.paginate(runs, VerticalText.place(runs, rows), perPage)
+        val firstInColumn = spots.indices.groupBy { spots[it].col }.mapValues { (_, ks) -> ks.minBy { spots[it].row } }
+        for ((col, k) in firstInColumn) {
+            if (!runs[k].paragraphStart && starts(runs[k].chars.first())) {
+                val page = col / perPage
+                return (if (col % perPage == 0) "page ${page + 1}" else "a column") + " starts with ${runs[k].chars.joinToString("")}"
+            }
+        }
+        return null
+    }
+}
