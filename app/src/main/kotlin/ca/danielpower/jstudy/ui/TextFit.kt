@@ -16,20 +16,23 @@ internal fun tightRows(): Boolean = largeText() || LocalConfiguration.current.sc
 
 /**
  * [text] with its Japanese words held together: a line may otherwise break between
- * any two kana, which at large text splits です in two. Spaces still break.
+ * any two kana, which at large text splits です in two, and between a ～ and the
+ * word it stands for. Spaces still break.
  */
 internal fun wholeWords(text: String): String {
-    if (text.none(::isKana)) return text
+    if (text.none { isKana(it) || isTilde(it) }) return text
     return buildString {
-        var afterKana = false
+        var prev = ' '
         for (c in text) {
-            val kana = isKana(c)
-            if (kana && afterKana) append('\u2060')
+            val joins = (isKana(prev) || isTilde(prev)) && (isKana(c) || isTilde(c)) || isTilde(prev) && !c.isWhitespace()
+            if (joins) append('\u2060')
             append(c)
-            afterKana = kana
+            prev = c
         }
     }
 }
+
+private fun isTilde(c: Char): Boolean = c == '～' || c == '〜'
 
 /** Core's Kana.isKana for one character, without making a string of it: this runs as list rows compose. */
 private fun isKana(c: Char): Boolean = c in 'ぁ'..'ゖ' || c in 'ァ'..'ヺ' || c == 'ー'

@@ -938,7 +938,7 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
                     for (item in d.recent.take(shown)) when (item) {
                         is RecentItem.NewWord -> Chip(item.title, "Word", seal, seal.copy(alpha = 0.4f)) { vm.openWord(item.word.id) }
                         is RecentItem.NewGrammar -> Chip(
-                            item.topic.title,
+                            wholeWords(item.topic.title),
                             "Grammar",
                             indigo,
                             indigo.copy(alpha = 0.45f),
