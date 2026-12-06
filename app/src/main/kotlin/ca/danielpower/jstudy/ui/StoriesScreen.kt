@@ -3110,9 +3110,9 @@ private fun PaneButton(onClick: () -> Unit, content: @Composable RowScope.() -> 
 
 /** A speaker that says a word's reading. */
 @Composable
-internal fun SayButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun SayButton(modifier: Modifier = Modifier, label: String = "Say it", onClick: () -> Unit) {
     Box(modifier.size(36.dp).clip(WashiShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-        Icon(WashiIcons.Sound, contentDescription = "Say it", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+        Icon(WashiIcons.Sound, contentDescription = label, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
     }
 }
 
