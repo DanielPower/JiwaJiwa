@@ -122,6 +122,12 @@ only reports).
   means the other sense, in the pane, and on the end page of a chapter
   whose first use of the word it is. A card keeps the pin; only a word with
   no pin takes the sense of its first use on the path, as a reading does.
+  The gloss the repair names is the one that use shows, as a gloss pin is
+  (#861): もう一回 is "more", 友達ができた "to make (a friend)", not the
+  start of the sense ("to come into existence; to form"). To name the
+  sense by one gloss and show another of it, set `gloss` too. Either must
+  be one of the sense's glosses, with its notes or without, or the build
+  stops and lists them.
 - Notes are rare: an aid for the odd spot where the reader needs cultural
   context the dialogue doesn't make clear, or an exception in the language
   explained. Most chapters have none. A note goes after the paragraph it's

@@ -40,6 +40,12 @@ data class ReadingWord(
      * Null for the word's usual sense.
      */
     val sense: Int? = null,
+    /**
+     * The one gloss of [sense] this use shows, as the repair names it (#861): できる in 友達ができた is
+     * "to make (a friend)", not its sense's "to come into existence; to form". Screens take it as they
+     * take a chapter's gloss pin ([StoryGloss.pin]). Null with [sense].
+     */
+    val gloss: String? = null,
 ) {
     val conjugated get() = conjugation.isNotEmpty()
 
@@ -154,6 +160,11 @@ internal class Morpheme(
     val pronunciation: String? = null,
     /** A gloss of the sense this use means, where a repair says it isn't the word's usual one: "more" for もう in もう一回. */
     val sense: String? = null,
+    /**
+     * The gloss of that sense this use shows, where it isn't [sense] itself, which names the sense and
+     * is shown otherwise (#861). Like a chapter's gloss pin, one of the sense's glosses, with its notes or without.
+     */
+    val gloss: String? = null,
 ) {
     private val reading: String? = reading?.let(Kana::toHiragana)
 
@@ -181,7 +192,8 @@ internal class Morpheme(
         base: String = this.base,
         reading: String? = this.reading,
         sense: String? = this.sense,
-    ) = Morpheme(surface, pos, pos2, pos3, form, type, base, reading, unknown, pronunciation.takeIf { surface == this.surface }, sense)
+        gloss: String? = this.gloss,
+    ) = Morpheme(surface, pos, pos2, pos3, form, type, base, reading, unknown, pronunciation.takeIf { surface == this.surface }, sense, gloss)
 
     override fun toString() = "$surface($pos,$pos2,$pos3,$form,$type,$base,$readingOrSurface)"
 }

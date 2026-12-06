@@ -5,6 +5,7 @@ import java.io.File
 import java.sql.DriverManager
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlin.test.fail
 
@@ -387,11 +388,37 @@ class ReaderTrapsTest {
             val already = listOf("もう食べた。", "もう、いいよ。", "もう九時だよ。", "もう三日。", "もう八十か。", "僕は、もう一人じゃない。")
             val wanted = more.associateWith { "further; more; again; another; the other" } + already.associateWith { "already; yet; by now; now; (not) any more; (not) any longer" }
             assertEquals(wanted, wanted.mapValues { (text, _) -> meaning(text) })
+            // A "more" use shows that gloss alone, as a chapter's gloss pin would (#861); the rest show none of their own.
+            assertEquals(more.associateWith { "more" } + already.associateWith { null }, wanted.mapValues { (text, _) -> mou(text).gloss })
             // It stays もう, a word of its own: the sense changes, not the word.
             for (text in more.filter { "ちょっと" !in it }) assertEquals("もう", mou(text).surface, text)
             // もう少し is one word in the dictionary, "a bit more".
             assertEquals("a bit more; a bit longer", meaning("もう少し待って。"))
             assertEquals(null, mou("もう少し待って。").sense)
+        }
+    }
+
+    @Test
+    fun `a repair's gloss is one of its sense's glosses, with its notes or without, and it shows`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            val dekita = tools.reader.words("友達ができた。").first { it.lemma == "出来る" || it.lemma == "できる" }
+            val senses = tools.lexicon.senseGlosses(dekita.wordId!!)
+            val friend = senses.indexOfFirst { "to make (a friend)" in it }
+            // Named by the gloss it shows (#861): 友達ができた is "to make (a friend)", not its sense's first glosses.
+            val made = tools.reader.sense(dekita, "to make (a friend)", null)
+            assertEquals(friend to "to make (a friend)", made.sense to made.gloss)
+            // Or named by one gloss and shown by another of the same sense, without its notes.
+            val other = tools.reader.sense(dekita, "to come into existence", "to make")
+            assertEquals(friend to "to make", other.sense to other.gloss)
+            // Reworded, or from another sense, it stops the build and lists the glosses to choose from.
+            for (shown in listOf("to make friends", senses[0][0])) {
+                val e = assertFailsWith<IllegalStateException> { tools.reader.sense(dekita, "to make (a friend)", shown) }
+                assertTrue("isn't a gloss of its sense ${friend + 1}" in e.message!!, e.message)
+                assertTrue("to make (a friend)" in e.message!!, e.message)
+            }
+            assertFailsWith<IllegalStateException> { tools.reader.sense(dekita, "to make a friend", null) }
         }
     }
 
