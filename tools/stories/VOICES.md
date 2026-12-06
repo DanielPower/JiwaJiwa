@@ -60,6 +60,10 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | おばあちゃん (Wataru and Chie's grandmother, turning eighty) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
 | 叔父さん (Wataru and Chie's uncle, about fifty) | 健太 Kenta | Fish official | `7873f381e4c34277a6d64cf861fe809e` | Fish Official |
 | 伯母さん (Wataru and Chie's aunt, about 58) | 陽子 Yoko | Fish official | `d0c0671126c449a786160aeeae2ad737` | Fish Official |
+| ケンタの母 (Kenta's mother, late fifties) | きょうこ Kyoko | Fish official | `b2d9d8db057042688a5e318b8f405bc2` | Fish Official |
+| ケンタの父 (Kenta's father, about sixty) | 健太 Kenta | Fish official | `7873f381e4c34277a6d64cf861fe809e` | Fish Official |
+| テツ (Kenta's older brother, 33) | 陽翔 Haruto | Fish official | `8fb06bac5bff4f51936abd2a36df1535` | Fish Official |
+| ケンタの叔父さん (Kenta's uncle, about fifty) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -141,6 +145,23 @@ this same point, so many readers will have just heard 陽子 Yoko as 小林さ�
 That overlap is chosen, not missed. The only other official woman's voice
 old enough for the aunt is きょうこ Kyoko, who is 佐藤 on this story's own
 walk, and the rest are young women, so Yoko stays.
+
+Kenta's Village, after The White Car, takes the reader to Kenta's family,
+and every voice in it is an official one already cast, mostly in branches
+off its walk. ケンタの父, about sixty, a quiet taxi driver, is never named in
+the text; he speaks with the Fish voice called 健太 Kenta (the voice's name,
+not his), the voice of Sora's father in Summer in Hokkaido and the uncle in
+Grandma's Eightieth, both branches, so no one on this walk shares it; 拓也 Takuya, the other man's voice
+near his age, is 石井さん on this walk. ケンタの母, in her late fifties, is
+きょうこ Kyoko. Every official woman's voice near her age is heard on this
+walk already: Kyoko is 佐藤 in Kenta's First Job, several stories back, while
+陽子 Yoko is 小林さん in The White Car, just before this story, which is too
+close. テツ, Kenta's brother, 33, is 陽翔 Haruto, the brisk young man's voice
+that plays コウタ and ワタル in two branches. ケンタの叔父さん, about fifty, is
+拓也 Takuya, 石井さん's voice in Spring Next Door, two stories back, where he
+has only a few lines; he has fewer here. Their labels follow ハルの母 and
+ナツキの母, since `voices.json` keys voices by name and お父さん, お母さん and
+叔父さん are already other people's.
 
 The bakery on the hill, Haru's first apartment, Dad's first race, The inn in the mountains and Grandma's Eightieth each set their own
 `narrator`: アオイ, ハル, ナツキ, コウタ and ワタル tell them, so each one's voice reads the
