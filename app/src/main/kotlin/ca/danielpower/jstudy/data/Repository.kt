@@ -2571,6 +2571,30 @@ class Repository internal constructor(
         return if (done) shown else store.writing { mention(locked = true).first }
     }
 
+    /**
+     * When each library story's first chapter opened for you, by story id (#904), noting any open now that
+     * isn't on the record yet as opened at [now]. The first time there's no record, everything already open is
+     * noted as opened long ago (0), so an update or a fresh setup doesn't call the whole library new.
+     */
+    fun libraryOpened(path: List<SeriesEntry>, now: Long): Map<String, Long> {
+        fun read(value: String?) = value.orEmpty().split(',').mapNotNull { p ->
+            val (id, at) = p.split(':').takeIf { it.size == 2 } ?: return@mapNotNull null
+            at.toLongOrNull()?.let { id to it }
+        }.toMap()
+        val waits = sceneWaits(path)
+        val open = path.filter { it.library && it.shown && !it.atLevel && it.series.id !in waits }.map { it.series.id }
+        val saved = store.getValue(LIBRARY_OPENED)
+        val known = read(saved)
+        if (saved != null && open.all { it in known }) return known
+        return store.writing {
+            val value = store.getValue(LIBRARY_OPENED)
+            val had = read(value)
+            val all = had + open.filter { it !in had }.associateWith { if (value == null) 0L else now }
+            store.setValues(mapOf(LIBRARY_OPENED to all.entries.joinToString(",") { "${it.key}:${it.value}" }))
+            all
+        }
+    }
+
     /** The library's genres, in the order Read shows them (#684). */
     fun genres(): List<Genre> = catalog.genres
 
@@ -2881,6 +2905,8 @@ class Repository internal constructor(
         private const val BRANCH_MENTION = "branch_mention"
         /** The library genres you like, as comma-separated ids; empty once asked and skipped (#684). */
         private const val GENRES_LIKED = "genres_liked"
+        /** When each library story first opened for you, `id:millis` pairs ([libraryOpened], #904). */
+        private const val LIBRARY_OPENED = "library_opened"
         /** Whether Read's note about the library is still to show: [NOTE_SHOW] or [NOTE_SEEN]. */
         private const val TILDE_NOTE = "tilde_note"
         private const val LIBRARY_NOTE = "library_note"

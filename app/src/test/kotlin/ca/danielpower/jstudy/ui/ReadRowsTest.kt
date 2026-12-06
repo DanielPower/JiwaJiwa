@@ -156,6 +156,21 @@ class ReadRowsTest {
     }
 
     @Test
+    fun `a library story that just opened comes near the top marked New, for three days (#904)`() {
+        val day = 24 * 60 * 60 * 1000L
+        val now = 100 * day
+        val state = shelf(16, started = 1).copy(opened = mapOf("l05" to now - day, "l01" to now - day, "l09" to 0L), now = now)
+        val shown = readRows(state, false, false).filterIsInstance<ReadRow.Story>().filter { it.section == "library" }
+        // The one you're reading first, then the one that opened, then the rest as before.
+        assertEquals(listOf("l01", "l05", "l16"), shown.map { it.entry.series.id })
+        // Marked only while it's fresh: not one you've started, nor one opened before the record began.
+        assertEquals(listOf(false, true, false), shown.map { it.new })
+        val later = readRows(state.copy(now = now + 3 * day), false, false).filterIsInstance<ReadRow.Story>().filter { it.section == "library" }
+        assertEquals(listOf("l01", "l16", "l15"), later.map { it.entry.series.id })
+        assertTrue(later.none { it.new })
+    }
+
+    @Test
     fun `past the foundation, up to six show in full, and more bring chips`() {
         assertEquals(6, keys(shelf(6, past = true)).count { it.startsWith("library:") })
         assert("chips" !in keys(shelf(6, past = true)))

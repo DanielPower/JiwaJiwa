@@ -648,7 +648,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   Fresh ones go by shelf (written for the library, from the foundation's
   end or in the early tier before it; then set in the foundation with
   something new; then the rest), then a liked genre, something new before
-  nothing new, fewer new words, newest. Before the foundation's end it
+  nothing new, fewer new words, newest. A fresh one whose first chapter
+  opened in the last 3 days comes right after the ones you're reading,
+  with a quiet "New" mark (`Library.justOpened`, the `library_opened`
+  value; #904); Home's pick doesn't use it. Before the foundation's end it
   shows 3 and folds the rest under "All stories · N"; past it, everything,
   with genre chips (For you, each genre, All) once more than 6 are
   unfinished. Finished stories, path ones too, fold under "Read · N", and
@@ -852,5 +855,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   seen, moved to known and moved to mastered, the grammar topic, anyone
   you met, and the next chapter: the first in its story you haven't read,
   never one you have (#374), when it's open, else the next story (#800).
+  A library story the chapter opened isn't Next: under it, "Now open in
+  your Library: Rush hour", the name a link to the story's page (#904).
 
 Not decided or not built yet: example sentences.
