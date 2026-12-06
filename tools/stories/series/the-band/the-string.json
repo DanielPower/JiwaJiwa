@@ -26,6 +26,7 @@
     [["私は、何も言えなかった。", "I couldn't say anything."], ["ちょっと、うれしかった。", "I was a little happy."]],
     [["ダイチ|「弦、買った！」", "\"Got the strings!\""], ["ダイチが来た。", "Daichi was back."], ["汗がすごい。", "Dripping with sweat."]],
     [["ダイチの手に、弦が三本。", "In his hand, three strings."]],
+    {"note": "三本, three strings, is said sanbon. This counter is for long, thin things like strings and bottles, and its sound changes with the number: ippon, nihon, sanbon."},
     [["リン|「…三本も？」", "\"…Three?\""], ["ダイチ|「また切れたら、どうする！」", "\"What if another one snaps!\""]],
     [["リンが、笑った。", "Rin laughed."], ["大きい声で、笑った。", "A big laugh."]],
     [["ダイチ|「リンが笑った！」", "\"Rin laughed!\""], ["リン|「…うるさい。」", "\"…You're loud.\""]]
