@@ -1,0 +1,18 @@
+{
+  "title": "Too sweet",
+  "plot": "At a building site, Goto, who runs the crew, eats two curries every day and calls each one too sweet. Nao makes him a really spicy one. He sweats through three bottles of water, finishes it, and admits he can't take spice: hers is the one curry he can eat, and \"too sweet\" is how he says so without his crew finding out.",
+  "readings": {"辛い": "からい"},
+  "meets": [
+    {"name": "後藤さん", "about": "In his fifties; in charge of a building crew; eats two curries a day and calls every one too sweet", "voice": "man", "pitch": 0.85}
+  ],
+  "paragraphs": [
+    [["次は、新しいビルを作っている所に行った。", "Next, she went to where they were putting up a new building."], ["朝から、大きな音がする。", "It was loud from the morning on."], ["昼になると、ここで働く人が、たくさん来た。", "At noon, lots of the workers came."], ["みんな、よく食べる。", "They all ate a lot."]],
+    [["一番よく食べるのは、後藤さんだ。", "The one who ate most was Goto."], ["ここで働くみんなの、上の人だ。", "He was the boss of everyone who worked there."], ["毎日、カレーを二つ食べる。", "Every day, he ate two curries."], ["そして、毎日、同じ言葉を言う。", "And every day, he said the same thing."], ["後藤さん|「甘い！」", "\"Too sweet!\""]],
+    [["「甘い…？」", "\"Sweet...?\""]],
+    [["ナオのカレーは、甘くない。", "Nao's curry wasn't sweet."], ["少し辛い。", "It was a little spicy."], ["でも、後藤さんは次の日も来て、また「甘い！」と言う。", "But the next day Goto came back and said \"Too sweet!\" again."]],
+    [["次の月曜日、ナオは後藤さんに、とても辛いカレーを一つ作った。", "The next Monday, Nao made Goto a very spicy curry."], ["ナオ|「後藤さん、今日のは、すごく辛いですよ。」", "\"Goto-san, today's is really spicy.\""], ["後藤さんは、少し食べた。", "Goto took a little."], ["顔が赤くなった。", "His face went red."], ["汗が出てきた。", "He started to sweat."], ["水を三本飲んだ。", "He drank three bottles of water."], ["でも、全部食べた。", "But he ate it all."]],
+    [["ナオ|「後藤さん、本当は、辛いの、だめなんですか？」", "\"Goto-san, you can't actually take spicy food, can you?\""], ["後藤さん|「…だめだ。」", "\"...No.\""], ["ナオ|「じゃあ、なんで毎日『甘い』って言うんですか？」", "\"Then why do you say 'too sweet' every day?\""], ["後藤さんは、少し考えてから、小さい声で言った。", "Goto thought for a moment, then answered quietly."], ["後藤さん|「辛いのがだめだって、みんなには言えない。」", "\"I can't tell the guys I can't do spicy.\""], ["後藤さん|「このカレーは、少し辛い。でも、俺には食べやすい。」", "\"Your curry's a little spicy. But it's easy for me to eat.\""], ["後藤さん|「だから、『甘い』は、うまいって意味だ。」", "\"So 'sweet' means it's good.\""]],
+    [["次の日、後藤さんは、またカレーを二つ食べて、言った。", "The next day, Goto ate two curries again, and said it."], ["後藤さん|「甘い！」", "\"Too sweet!\""], ["ナオ|「ありがとうございます！」", "\"Thank you!\""], ["ここで働く人は、みんな笑った。", "All the workers laughed."]],
+    [["帰るとき、トラックから、変な音がした。", "On the way home, the truck made a strange noise."], ["前にも、時々あった。", "It had happened before, now and then."], ["「古いからね。」", "\"It's just old.\""]]
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "title": "The diner",
+  "plot": "Without the truck, Nao sits at home and wonders if it was a mistake. Messages come from her regulars, and then a call: Saki's father, out of the hospital, lends her his old diner's kitchen. He watches her cook, says the meat is too small, and calls her curry not bad. All her regulars come.",
+  "readings": {"開く": "あく"},
+  "meets": [
+    {"name": "竹内さん", "about": "Saki's father; cooked at his own small diner all his life, and calls anything good not bad", "voice": "man", "pitch": 0.9}
+  ],
+  "paragraphs": [
+    [["トラックのない毎日は、長かった。", "The days without the truck were long."], ["ナオは、家でずっと考えた。", "Nao stayed home and thought, the whole time."], ["「やっぱり、私には無理だったのかな。」", "\"Maybe it was never going to work for me.\""]],
+    [["夜、スマホにメッセージが来た。", "One night, a message came on her phone."], ["マナからだ。", "From Mana."], ["「ナオさん、大丈夫ですか？みんな、待っています。」", "\"Nao, are you OK? Everyone's waiting.\""]],
+    [["後藤さんからも、来た。", "One came from Goto, too."], ["「甘いのがないと、仕事にならない！」", "\"Without something sweet, I can't get any work done!\""]],
+    [["山下さんからは、来ない。", "Nothing from Yamashita."], ["スマホを持っていないからだ。", "He didn't have a phone."]],
+    [["次の日、サキから電話が来た。", "The next day, Saki called."], ["サキ|「ナオさん、父が、話したいって。」", "\"Nao, my father wants to talk to you.\""], ["男の人の、低い声が聞こえた。", "She heard a man's low voice."], ["竹内さん|「竹内です。カレーの人だな。」", "\"Takeuchi here. You're the curry one.\""], ["竹内さん|「俺の食堂、使ったらいい。」", "\"Use my diner.\""], ["竹内さん|「店は、もうやっていない。でも、台所は、まだ使える。」", "\"The place is closed now. But the kitchen still works.\""]],
+    [["竹内さんの食堂は、駅の近くにあった。", "Takeuchi's diner was near the station."], ["古くて、少し暗い。", "It was old and a little dark."], ["でも、台所はとてもきれいだ。", "But the kitchen was spotless."], ["竹内さんは、ナオの横に立って、ずっと見ていた。", "Takeuchi stood beside Nao and watched her the whole time."]],
+    [["竹内さん|「肉が、小さい。」", "\"The meat's small.\""], ["ナオ|「これは、山下さんのです。歯が、少ないんです。」", "\"That's Yamashita's. He hasn't got many teeth.\""], ["竹内さん|「…そうか。じゃあ、いい。」", "\"...I see. Then that's fine.\""]],
+    [["次の日、マナが書いた大きな紙を、食堂の前に貼った。", "The next day, they put a big sign Mana had made on the front of the diner."], ["「ナオのカレー、ここにいます！」", "\"Nao's Curry is here!\""]],
+    [["昼になると、みんなが来た。", "At noon, everyone came."], ["山下さんも、マナも、後藤さんも来た。", "Yamashita, Mana and Goto all came."], ["サキも、看護師の仕事の後で来た。", "Saki came too, after her shift at the hospital."], ["竹内さんは、一番後ろの席で、カレーを食べた。", "Takeuchi ate curry at the table at the very back."], ["竹内さん|「…味は、悪くない。」", "\"...The taste is not bad.\""], ["サキが、ナオを見て笑った。", "Saki looked at Nao and smiled."]],
+    [["そのとき、ドアが開いた。", "Just then, the door opened."], ["西田さんだった。", "It was Nishida."], ["西田さん|「トラック、もう大丈夫です。」", "\"The truck's fine now.\""], ["西田さん|「週末に、店の人と一緒に直したんです。」", "\"I fixed it with the garage people over the weekend.\""], ["ナオ|「西田さんが？」", "\"You did?\""], ["西田さん|「久しぶりに、楽しかったです。」", "\"It's the most fun I've had in ages.\""]]
+  ]
+}
