@@ -730,14 +730,6 @@ internal object TokenRepairs {
             val of = saidOf(this)?.base
             if (dekiru(t) && past && of in MADE) t.copy(sense = if (of in READY) "to be ready" else "to be made") else null
         },
-        // 違う said on its own, as a reply (違う。, …違うと思う, 違うね), is "no, that's wrong", not "to differ": what
-        // differs is said before it (ちょっと違う, 違う曲). Only at the start of a sentence, before no noun.
-        Repair("違う as a reply", "…違うと思う。") {
-            val prev = prev
-            val next = next
-            val opens = prev == null || (prev.pos == "記号" && prev.pos2 != "読点")
-            if (t.pos == "動詞" && t.base == "違う" && opens && next?.pos != "名詞") t.copy(sense = "to be wrong") else null
-        },
         // ます quoted with です (「です、ます」) is the ending, not 鱒, a trout.
         Repair("ます quoted with です", "「です、ます」は大事。") {
             if (t.surface == "ます" && t.pos == "名詞" && prev?.pos == "記号" && before?.base == "です") {

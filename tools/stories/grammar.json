@@ -617,7 +617,7 @@
     "id": "mitai", "title": "～みたい / ～そう", "title_en": "Seems, looks", "forms_en": ["seems", "looks"], "points": ["you", "sou-looks"], "early": true,
     "unmet": ["よさそう"],
     "unmet_why": "An irregular form, いい to よさそう.",
-    "summary": "みたい after a noun or a plain verb says it seems so: 雨みたい, sounds like rain. ～そう on a stem says how it looks: 怖そう, she looks scary; なりそう, it looks like it'll be.",
+    "summary": "みたい after a noun or a plain verb says it seems so: 雨みたい, sounds like rain. ～そう on an adjective's or a verb's stem says how it looks: 怖そう, she looks scary.",
     "parts": [
       ["雨みたい。", "Sounds like rain."],
       "みたい is a guess from what you see or hear. It goes straight after a noun, or after the plain form of a verb or adjective: 怒ってるみたい, she seems angry.",
