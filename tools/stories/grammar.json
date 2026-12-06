@@ -1369,5 +1369,39 @@
       "～はずがない, or just はずない in speech, says it can't be so: そんなはずない, that can't be right.",
       "Politely: 着くはずです."
     ]
+  },
+  {
+    "id": "bakari",
+    "title": "ばかり / ずつ",
+    "title_en": "Nothing but, each",
+    "forms_en": [
+      "nothing but",
+      "each"
+    ],
+    "points": [
+      "bakari",
+      "zutsu"
+    ],
+    "summary": "ばかり after a word says it's all there is: おにぎりばかり, nothing but rice balls. ずつ after an amount says it's that much each, or at a time: 二つずつ, two each.",
+    "parts": [
+      [
+        "このツアー、おにぎりばかり食べてる。",
+        "This whole tour, I've eaten nothing but rice balls."
+      ],
+      "ばかり goes straight after a noun, in place of を or が: ゲームばかりする, play nothing but games. It often sounds like a complaint: too much of one thing.",
+      [
+        "一人二つずつ取って。",
+        "Take two each."
+      ],
+      "ずつ goes after an amount, a number with its counter or a word like 少し: 一人二つずつ, two for each person; 少しずつ, a little at a time."
+    ],
+    "more": [
+      [
+        "ケンタは、ゲームばかりしている。",
+        "Kenta does nothing but play games."
+      ],
+      "After a ～て form, ばかり says someone keeps doing it: 寝てばかり, always sleeping.",
+      "ずつ with 一つ or 一人 goes through them one by one: 一人ずつ, one person at a time."
+    ]
   }
 ]
