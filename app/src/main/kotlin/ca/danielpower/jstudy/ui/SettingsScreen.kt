@@ -37,9 +37,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -186,6 +188,8 @@ fun SettingsScreen(
                     "Notifications are off for Jiwa Jiwa, so the reminder can't show.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface,
+                    // It appears when the switch goes on with notifications off.
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
                 Text(
                     "Open notification settings ›",
@@ -243,6 +247,8 @@ fun SettingsScreen(
                     it,
                     style = MaterialTheme.typography.labelMedium,
                     color = if (state.backupFailed) MaterialTheme.colorScheme.error else MaterialTheme.washi.pine,
+                    // Said when it appears: the result of a save or restore is otherwise silent to TalkBack.
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
             if (restoring) {
