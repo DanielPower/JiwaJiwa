@@ -1,0 +1,26 @@
+{
+  "title": "The 4:50",
+  "plot": "Yayoi, a nurse, comes off another night shift and waits in the dark for the first bus of the day. On it are the same quiet driver and the same tall man in the back, whose coat is always a little white and who smells of something warm. She falls asleep, and as he gets off at the station he wakes her: her stop is next.",
+  "meets": [
+    {"name": "ヤヨイ", "about": "Thirty-two; a nurse at a hospital by the river, coming off night shifts", "voice": "woman", "pitch": 1.05},
+    {"name": "運転手さん", "about": "Drives the first bus of the day; about sixty, with white hair, and says little", "voice": "man", "pitch": 0.86},
+    {"name": "トモヤ", "about": "Thirty-four; a baker at a small shop by the station, rides the first bus every morning and sits at the back", "voice": "man", "pitch": 1.0}
+  ],
+  "paragraphs": [
+    [["冬の朝、ヤヨイは、病院の外に出た。", "One winter morning, Yayoi stepped out of the hospital."], ["夜の仕事は、夜の十二時に終わる。", "Her night shift ended at midnight."], ["でも、その時間は、もうバスも電車もない。", "But by then, there were no buses or trains."], ["だから、残った仕事をして、少し休んで、一番のバスで帰る。", "So she finished what was left of the work, rested a little, and went home on the first bus."], ["病院の中は、夜でも明るくて、少しうるさい。", "Inside the hospital, it was bright even at night, and never quite quiet."], ["でも、外に出ると、誰もいない。", "But outside, there was no one."], ["もうすぐ五時だ。", "It was nearly five."], ["空も、道も、まだ暗い。", "The sky and the street were still dark."], ["最近、ずっと夜の仕事だ。", "She'd been working nights for a while now."], ["夜に働いて、朝に帰って、昼に寝る。", "Work at night, go home in the morning, sleep through the day."], ["起きると、もう夕方だ。", "By the time she woke, it was evening."], ["体が重い。", "Her body felt heavy."]],
+    [["病院の前で、バスを待つ。", "She waited for the bus in front of the hospital."], ["五時前の、一番のバスだ。", "The first bus of the day, before five."], ["風が冷たくて、手が冷える。", "The wind was cold, and her hands were freezing."], ["ヤヨイは、「寒い。」と、小さい声で言った。", "\"Cold,\" she said quietly."], ["ヤヨイは、コートのポケットに手を入れた。", "She put her hands in her coat pockets."]],
+    [["バスが来た。", "The bus came."], ["中は、明るくて、暖かい。", "Inside, it was bright and warm."], ["ポケットの中の手が、少しずつ暖かくなった。", "Her hands in her pockets slowly warmed up."]],
+    [["運転手さん|「おはようございます。」", "\"Good morning.\""], ["ヤヨイ|「おはようございます。」", "\"Good morning.\""]],
+    [["いつもの人だ。", "The usual driver."], ["白い髪の、静かな人だ。", "A quiet man with white hair."], ["毎朝、同じ声で、同じことを言う。", "Every morning, he said the same thing in the same voice."]],
+    [["後ろの席に、男の人が一人、座っている。", "A man sat alone in the back."], ["ヤヨイより先に乗って、毎朝、同じ席にいる。", "He was always on before her, in the same seat every morning."], ["これも、いつもと同じだ。", "That was the same as always too."], ["背の高い、黒いコートの人。", "Tall, in a black coat."], ["そのコートは、いつも少し白い。", "The coat was always a little white."], ["そして、何か、いいにおいがする。", "And there was always a nice smell."], ["パンみたいなにおいだ。", "Something like bread."]],
+    [["ヤヨイは、前の席に座った。", "Yayoi sat at the front."], ["バスが動く。", "The bus pulled away."], ["川の横の道を、ゆっくり走る。", "It ran slowly along the road by the river."], ["橋を渡ると、小さい店が並んでいる。", "Over the bridge was a row of small shops."], ["昼は、人が多い道だ。", "By day, the street was busy."], ["でも今は、誰も歩いていない。", "But now, no one was walking there."], ["店も家も、全部暗い。", "The shops and houses were all dark."], ["起きているのは、このバスだけみたいだ。", "It was as if only the bus were awake."], ["暖かくて、静かで、ヤヨイは、すぐに眠くなった。", "It was warm and quiet, and she soon got sleepy."]],
+    [["バスが止まった。", "The bus stopped."], ["駅だ。", "The station."], ["後ろの席の男の人が、前に来た。", "The man from the back came up the aisle."]],
+    [["トモヤ|「あの、すみません。」", "\"Um, excuse me.\""]],
+    [["ヤヨイは、目を開けた。", "Yayoi opened her eyes."], ["男の人が、横に立っていた。", "The man was standing beside her."]],
+    [["トモヤ|「次、降りますよね。」", "\"You get off at the next one, don't you?\""], ["ヤヨイ|「あ、はい。ありがとうございます。」", "\"Oh, yes. Thank you.\""]],
+    [["男の人は、少し笑って、バスを降りた。", "He gave a small smile and got off the bus."]],
+    [["どうして、知っているんだろう。", "How did he know?"], ["でも、毎朝同じバスで、毎朝同じ所で降りる。", "But it was the same bus every morning, and she got off at the same place every morning."], ["知っていても、変じゃない。", "It wasn't strange that he knew."]],
+    [["次で、ヤヨイも降りた。", "Yayoi got off at the next stop."], ["バスは、暗い道を、ゆっくり行った。", "The bus went slowly off down the dark street."]],
+    [["家まで歩くと、空が少し明るくなってきた。", "As she walked home, the sky began to grow light."], ["あのコートの白は、何だろう。", "What was the white on that coat?"], ["ヤヨイは、そう考えながら、すぐに寝た。", "Wondering about it, she fell straight asleep."]]
+  ]
+}

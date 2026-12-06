@@ -1,0 +1,20 @@
+{
+  "title": "The First Bus",
+  "blurb": "Yayoi, 32, a nurse coming off night shifts, and Tomoya, 34, a baker on his way in, ride the 4:50 bus through one winter. Short talks in the dark, and then a harder question: can they meet at a normal hour?",
+  "kind": "library",
+  "from": "core-3",
+  "genres": [
+    "everyday"
+  ],
+  "level": "N4",
+  "chapters": [
+    "the-four-fifty",
+    "the-white-coat",
+    "her-back",
+    "snow",
+    "the-empty-stop",
+    "day-shift",
+    "saturday",
+    "a-normal-hour"
+  ]
+}
