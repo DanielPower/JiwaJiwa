@@ -56,6 +56,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -265,13 +266,7 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         SectionLabel("Study days", Modifier.weight(1f))
-                        Text(
-                            "Stats ›",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.clickable(onClick = vm::openStats).padding(horizontal = 8.dp, vertical = 4.dp),
-                        )
+                        StatsLink(vm::openStats)
                     }
                     StudyHeatmap(summary.answersPerDay, summary.readDays, summary.today)
                 }
@@ -326,6 +321,31 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
             }
         }
     }
+}
+
+/** The link to Stats: 48 dp tall to touch, while the row stays the height of its text. */
+@Composable
+internal fun StatsLink(onClick: () -> Unit) {
+    Box(Modifier.reachTo(48.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        Text(
+            "Stats ›",
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        )
+    }
+}
+
+/**
+ * At least [height] tall, taking only its content's height in the layout: the
+ * rest reaches evenly above and below, into the space around it.
+ */
+private fun Modifier.reachTo(height: Dp): Modifier = layout { measurable, constraints ->
+    val natural = measurable.minIntrinsicHeight(constraints.maxWidth)
+    val tall = maxOf(natural, height.roundToPx())
+    val placeable = measurable.measure(constraints.copy(minHeight = tall, maxHeight = tall))
+    layout(placeable.width, natural) { placeable.place(0, (natural - tall) / 2) }
 }
 
 /** Before any word's been started there are no word reviews to speak of yet. */
