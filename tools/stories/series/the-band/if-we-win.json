@@ -7,6 +7,7 @@
     [["ユキ|「バンドの友達。ダイチと、リン。」", "\"Friends from my band. Daichi and Rin.\""]],
     [["ダイチ|「こんばんは！ドラムです！」", "\"Evening! I'm the drummer!\""], ["リン|「…ギター。」", "\"…Guitar.\""]],
     [["店長|「バンドか！いいね！」", "\"A band, huh! Nice!\""]],
+    {"note": "か said flat after something just heard means \"oh, so it's…\": バンドか！, a band, huh."},
     [["ダイチ|「夏の祭りに、出たいんです！」", "\"We want to play the summer festival!\""], ["店長|「公園の祭り？花火の夜の？」", "\"The one in the park? Fireworks night?\""], ["ダイチ|「はい！」", "\"Yes!\""]],
     [["ダイチ|「祭りの最後に、一番のバンドがわかるんです！」", "\"At the end of the festival, we find out who's best!\""]],
     [["ダイチ|「もし勝ったら、どうする？」", "\"So what do we do if we win?\""]],
