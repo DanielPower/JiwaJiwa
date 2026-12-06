@@ -170,6 +170,10 @@ internal object Tokens {
             t.copy(pos2 = "一般", pos3 = "*", reading = "した")
         t.surface == "で" && t.pos == "助動詞" && prev?.surface == "下" && prev.pos2 == "非自立" && before?.surface == "の" ->
             Morpheme("で", "助詞", "格助詞", "一般", "*", "*", "で", "で")
+        // で after a count (二人で、, 三日で終わる, 一回では) is the particle, "as, in, with", not だ's ～て: a count is
+        // how something is done, not what something is.
+        t.surface == "で" && t.pos == "助動詞" && prev?.isCounter == true && before?.isNumber == true ->
+            Morpheme("で", "助詞", "格助詞", "一般", "*", "*", "で", "で")
         // 方 after あの, この, その or どの is a person (あの方), not ～のほう.
         t.surface == "方" && prev?.pos == "連体詞" && prev.base in setOf("あの", "この", "その", "どの") ->
             t.copy(pos2 = "一般", pos3 = "*", reading = "かた")
@@ -201,9 +205,17 @@ internal object Tokens {
         t.surface == "あれ" && t.pos == "動詞" && t.base == "ある" && t.form.startsWith("命令") &&
             next?.surface !in setOf("？", "！", "?", "!") ->
             Morpheme("あれ", "名詞", "代名詞", "一般", "*", "*", "あれ", "あれ")
-        // あの on its own, with nothing before or after it (a table's あの), is "that", not the "um" of a pause.
-        t.surface == "あの" && t.pos == "フィラー" && prev == null && next == null ->
+        // あの on its own, with nothing before or after it (a table's あの), is "that", not the "um" of a pause, and so is
+        // あの before an adjective (あの黒いかばん, あの大きな店): a pause comes before what's said, not inside it.
+        t.surface == "あの" && t.pos == "フィラー" && ((prev == null && next == null) || next?.pos in setOf("形容詞", "連体詞")) ->
             Morpheme("あの", "連体詞", "*", "*", "*", "*", "あの", "あの")
+        // そう with nothing it could attach to before it (…そう。, いつもそう) is the adverb, "so, like that", not ～そう's
+        // "looks like", and after a plain form (高いそうです, 来るそうな) it's what you heard, ～そうだ: "looks like" takes a
+        // stem (高そう, 来そう).
+        t.surface == "そう" && t.pos == "名詞" && t.pos2 == "接尾" && (prev == null || prev.pos in setOf("記号", "副詞")) ->
+            Morpheme("そう", "副詞", "助詞類接続", "*", "*", "*", "そう", "そう")
+        t.surface == "そう" && t.pos == "名詞" && t.pos2 == "接尾" && prev?.form == "基本形" && prev.pos in setOf("形容詞", "動詞", "助動詞") ->
+            t.copy(pos2 = "特殊")
         // 半 after a counter (一時間半, 五時半) is the word "half", which the tokenizer sometimes files as a suffix.
         t.surface == "半" && t.pos == "名詞" && t.pos2 == "接尾" && prev?.isCounter == true -> t.copy(pos2 = "一般", pos3 = "*")
         // 中 after a counted stretch of time (一日中, 一年中) is じゅう, "all through it", not ちゅう.

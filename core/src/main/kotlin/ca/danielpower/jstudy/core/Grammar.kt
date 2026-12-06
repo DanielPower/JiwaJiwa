@@ -61,8 +61,10 @@ internal object Grammar {
                 if (rule.after != null && !rule.after.invoke(tokens.getOrNull(end))) continue
                 val core = end - start
                 // Take in the endings that follow (いけ + ない, つもり + です) so the whole phrase lights up,
-                // but not a conditional (たら, なきゃ), which is a point of its own.
-                while (rule.endings && end < tokens.size && tokens[end].pos == "助動詞" && tokens[end].base in ENDINGS && !tokens[end].form.startsWith("仮定")) end++
+                // but not a conditional (たら, なきゃ), which is a point of its own, nor after a case particle: に
+                // doesn't conjugate, so the です of 誰にですか is "is", said of the whole.
+                val particle = tokens[end - 1].pos == "助詞" && tokens[end - 1].pos2 == "格助詞"
+                while (rule.endings && !particle && end < tokens.size && tokens[end].pos == "助動詞" && tokens[end].base in ENDINGS && !tokens[end].form.startsWith("仮定")) end++
                 found += Match(rule.point, start, end, core)
             }
         }

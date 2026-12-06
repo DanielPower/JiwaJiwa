@@ -182,6 +182,9 @@ class ReaderTrapsTest {
         Case("木の下で、待った。", "で", "で", "で", null, "de"),
         // A table's lone あの is "that", not the "um" of a pause.
         Case("あの", "あの", "あの", "あの", "あの"),
+        // And so is あの before an adjective, even after a comma.
+        Case("また、あの黒いかばん。", "あの", "あの", "あの", "あの"),
+        Case("あの大きな店。", "あの", "あの", "あの", "あの"),
         // カレー before a comma is the food, not a name.
         Case("ここのカレー、うまいよ。", "カレー", "カレー", "かれー", "カレー"),
         Case("…カレー、食べたい。", "カレー", "カレー", "かれー", "カレー"),
@@ -229,6 +232,13 @@ class ReaderTrapsTest {
         Case("十一人で行った。", "人", "人", "にん", "にん"),
         Case("十一人で行った。", "で", "で", "で", null, "de"),
         Case("二十一人で来た。", "十", "十", "じゅう", "じゅう"),
+        // で after a count is the particle, before a comma too, not だ's ～て.
+        Case("二人で、電車を見た。", "で", "で", "で", null, "de"),
+        Case("三人で決めよう。", "で", "で", "で", null, "de"),
+        Case("三日で、終わる。", "で", "で", "で", null, "de"),
+        // です after a particle is "is", not part of the particle.
+        Case("誰にですか？", "に", "に", "に", null, "ni"),
+        Case("誰にですか？", "です", "です", "です", null, "desu"),
         // 誰か is "someone", but 誰かな is 誰 and かな, "I wonder who", and 誰か分からない is 誰 and the か of a question, "I
         // don't know who". Before 分かる it's still "someone" (誰か分かる人, someone who knows).
         Case("誰か来た。", "誰か", "誰か", "だれか", "だれか"),
@@ -292,6 +302,19 @@ class ReaderTrapsTest {
                 val w = tools.reader.words(text).first { it.surface == "もの" }
                 assertTrue(w.kind != WordKind.WORD, "$text: もの read as the word ${w.lemma}")
             }
+        }
+    }
+
+    @Test
+    fun `そう with nothing before it is "so", after a plain form it's what you heard, and after a stem it's "looks like"`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            fun points(text: String) = tools.reader.words(text).flatMap { w -> w.grammar.map { it.point.id } }.filter { it.startsWith("sou-") }.toSet()
+            val wanted = listOf("…そう。", "いつもそう。", "そう。").associateWith { emptySet<String>() } +
+                listOf("高いそうです。", "高いそうだ。", "来るそうです。").associateWith { setOf("sou-hearsay") } +
+                listOf("高そうです。", "元気そうです。", "おいしそうですね。", "雨が降りそうだ。").associateWith { setOf("sou-looks") }
+            assertEquals(wanted, wanted.mapValues { (text, _) -> points(text) })
         }
     }
 
