@@ -8,7 +8,7 @@ import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.StepGap
 import ca.danielpower.jstudy.data.ChapterEntry
 import ca.danielpower.jstudy.data.ReaderPlace
-import ca.danielpower.jstudy.data.SavedStory
+import ca.danielpower.jstudy.data.StoryRow
 import ca.danielpower.jstudy.data.SeriesEntry
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -23,7 +23,7 @@ class HomeBranchTest {
         val path = PathSeries(id, id, "", emptyList(), stories.mapIndexed { n, s -> Chapter(s, n + 1, null, emptyList()) }, side = side, prologue = prologue)
         return SeriesEntry(path, path.chapters.mapIndexed { n, c ->
             ChapterEntry(
-                path, c, SavedStory(number * 10L + n, c.story.id, c.story.title, "", readAt = if (n < read) 1L else null),
+                path, c, StoryRow(number * 10L + n, c.story.id, readAt = if (n < read) 1L else null),
                 StepGap(emptyList(), if (n + 1 in locked) listOf("te", "ni") else emptyList(), 0), null, atLevel = n < atLevel,
             )
         })

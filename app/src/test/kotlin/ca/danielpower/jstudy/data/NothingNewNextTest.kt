@@ -22,7 +22,7 @@ class NothingNewNextTest {
                 'l' -> StepGap(listOf(StepWord(1, "語")), emptyList(), 0)
                 else -> StepGap(emptyList(), emptyList(), 3)
             }
-            ChapterEntry(path, c, SavedStory(i.toLong(), c.story.id, c.story.title, "", readAt = if (chapters[i] == 'r') 1L else null), gap, null, atLevel = chapters[i] in "fa", added = chapters[i] == 'a')
+            ChapterEntry(path, c, StoryRow(i.toLong(), c.story.id, readAt = if (chapters[i] == 'r') 1L else null), gap, null, atLevel = chapters[i] in "fa", added = chapters[i] == 'a')
         })
     }
 

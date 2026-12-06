@@ -383,7 +383,7 @@ data class StepToLearn(val newWords: Int, val topic: GrammarTopic?)
 data class ChapterEntry(
     val series: PathSeries,
     val chapter: Chapter,
-    val story: SavedStory,
+    val story: StoryRow,
     val gap: StepGap,
     /**
      * The grammar topic whose lesson comes before it: its word topic, or the one topic it's missing
@@ -912,7 +912,7 @@ class Repository internal constructor(
             .mapNotNull { (series, chapter) ->
                 val story = saved[chapter.story.id]?.takeIf { it.readAt != null } ?: return@mapNotNull null
                 val has = needs[chapter.story.id]?.words?.any { it.wordId == wordId } == true
-                if (has) Triple(series, chapter, story) else null
+                if (has) Triple(series, chapter, withText(story, chapter.story)) else null
             }
             .sortedByDescending { it.third.readAt }
             .asSequence()
@@ -1104,7 +1104,7 @@ class Repository internal constructor(
             if (story != null && uses != null && first.isNotEmpty()) {
                 val topics = uses.grammar.mapNotNull { catalog.topicOf(it)?.id }.toSet()
                 // Only the chapters those topics were met before can matter.
-                val read = store.pathStories(topics.mapNotNull { first[it] }.toSet()).filterValues { it.readAt != null }.keys
+                val read = store.pathRows(topics.mapNotNull { first[it] }.toSet()).filterValues { it.readAt != null }.keys
                 val moved = GrammarFirst.moved(first, story.pathId, topics, read)
                 if (moved != first) store.setValues(mapOf(GRAMMAR_FIRST to GrammarFirst.format(moved)))
             }
@@ -1122,7 +1122,7 @@ class Repository internal constructor(
         // Before a chapter, only that chapter's row is needed: the page has no "From your stories" then.
         val saved = when {
             topic == null -> emptyMap()
-            before != null -> store.story(before)?.let { mapOf(it.pathId to it) }.orEmpty()
+            before != null -> store.row(before)?.let { mapOf(it.pathId to it) }.orEmpty()
             else -> savedPath()
         }
         val lead = topic?.let { leadLine(it, before, saved) }
@@ -1162,11 +1162,11 @@ class Repository internal constructor(
     }
 
     /** The grammar topic chapter [story] shows as new on a first reading ([GrammarFirst.shownIn]). */
-    private fun shownIn(story: SavedStory): GrammarTopic? {
+    private fun shownIn(story: StoryRef): GrammarTopic? {
         val first = grammarFirst()
         val uses = needs[story.pathId] ?: return null
-        val topics = uses.grammar.mapNotNull { catalog.topicOf(it)?.id }.distinct() + listOfNotNull(catalog.chapters.firstOrNull { it.second.story.id == story.pathId }?.second?.topic)
-        val read = store.pathStories(topics.mapNotNull { first[it] }.toSet()).filterValues { it.readAt != null }.keys
+        val topics = uses.grammar.mapNotNull { catalog.topicOf(it)?.id }.distinct() + listOfNotNull(catalog.chapter(story.pathId)?.second?.topic)
+        val read = store.pathRows(topics.mapNotNull { first[it] }.toSet()).filterValues { it.readAt != null }.keys
         return catalog.teaches(story.pathId, emptySet(), grammarKnewBefore(), GrammarFirst.shownIn(first, story.pathId, topics, read))
     }
 
@@ -1179,7 +1179,7 @@ class Repository internal constructor(
      * ([GrammarFirst]). Null for the page's own: from the Grammar list before you've met it, for a
      * topic met by your level, or for a word topic, which no line uses.
      */
-    private fun leadLine(topic: GrammarTopic, before: Long?, saved: Map<String, SavedStory>): Lead? {
+    private fun leadLine(topic: GrammarTopic, before: Long?, saved: Map<String, StoryRow>): Lead? {
         val chapter = if (before != null) saved.values.firstOrNull()?.pathId else grammarFirst()[topic.id]
         val at = chapter?.let { needs[it]?.leads?.get(topic.id) } ?: return null
         return storyLine(saved, chapter, at.p, at.words)?.let { Lead(chapter, at.p, at.words, it) }
@@ -1194,8 +1194,8 @@ class Repository internal constructor(
      * voice's gain. It's downloaded when wanted, and a line not recorded yet
      * is read by the phone.
      */
-    private fun clips(story: SavedStory, lines: List<NarrationLine>): List<Recording?> {
-        val narrator = catalog.series.firstOrNull { s -> s.chapters.any { it.story.id == story.pathId } }?.narrator
+    private fun clips(story: StoryRef, lines: List<NarrationLine>): List<Recording?> {
+        val narrator = catalog.chapter(story.pathId)?.first?.narrator
         val voices = catalog.voices
         return Recordings.clips(lines, voices, catalog.cast.associateBy { it.name }, narrator).map { clip ->
             clip?.let { (key, voice) -> Recording(Recordings.file(key), voices.gains[voice]?.toFloat() ?: 0f) }
@@ -1203,11 +1203,13 @@ class Repository internal constructor(
     }
 
     /** The bundled chapter [story] was saved from, if it's one. */
-    private fun chapterOf(story: SavedStory): PathStory? =
-        catalog.chapters.firstOrNull { it.second.story.id == story.pathId }?.second?.story
+    private fun chapterOf(story: StoryRef): PathStory? = catalog.chapter(story.pathId)?.second?.story
+
+    /** [row] with the text of [chapter], the bundled story it was saved from, which its saved text matches once synced. */
+    private fun withText(row: StoryRow, chapter: PathStory) = SavedStory(row.id, row.pathId, chapter.title, chapter.body, chapter.translations, row.readAt)
 
     /** A warm-up's [words], each with the sense its lines use where the chapter pins one ([StorySenses.inWarmUp]). */
-    private fun warmUpWords(story: SavedStory, paragraphs: List<List<ReadingWord>>, words: Map<Long, Word>): Map<Long, Word> {
+    private fun warmUpWords(story: StoryRef, paragraphs: List<List<ReadingWord>>, words: Map<Long, Word>): Map<Long, Word> {
         val pins = StorySenses.inWarmUp(chapterOf(story)?.senses.orEmpty(), paragraphs)
         return words.mapValues { (id, word) -> pins[id]?.let { word.copy(storySenseIndex = it) } ?: word }
     }
@@ -1216,16 +1218,16 @@ class Repository internal constructor(
      * A chapter's notes, each shown from the end of the paragraph before it; two after one paragraph share its marker.
      * Then its kana notes ([KanaNotes]), after the paragraph each kana first comes in, saved as shown here.
      */
-    private fun notes(story: SavedStory, paragraphs: List<List<ReadingWord>>, kana: KanaState): Map<Int, List<List<LessonPiece>>> =
+    private fun notes(story: StoryRef, paragraphs: List<List<ReadingWord>>, kana: KanaState): Map<Int, List<List<LessonPiece>>> =
         notes(story, paragraphs, kana, locked = false) ?: store.writing { notes(story, paragraphs, kana, locked = true)!! }
 
     /** [notes], or null when what's shown needs saving and the writer lock isn't held ([locked]). */
-    private fun notes(story: SavedStory, paragraphs: List<List<ReadingWord>>, kana: KanaState, locked: Boolean): Map<Int, List<List<LessonPiece>>>? {
+    private fun notes(story: StoryRef, paragraphs: List<List<ReadingWord>>, kana: KanaState, locked: Boolean): Map<Int, List<List<LessonPiece>>>? {
         val chapter = chapterOf(story) ?: return emptyMap()
         val own = chapter.notes.zip(Lessons.notes(chapter)).groupBy({ it.first.before - 1 }, { it.second })
         // Unset before kana notes came in: the chapters already read had their chance to show them.
         val shown = store.getValue(KANA_NOTES)?.let(KanaNotes::parse) ?: run {
-            val read = store.pathStories().values.filter { it.readAt != null }.sortedBy { it.readAt }
+            val read = store.pathRows().values.filter { it.readAt != null }.sortedBy { it.readAt }
                 .asSequence().mapNotNull { s -> chapterOf(s)?.let { s to it } }
             val text = texts.once()
             // A sequence: the pass stops as soon as it can, and only the chapters it reaches are parsed.
@@ -1243,7 +1245,7 @@ class Repository internal constructor(
     private val texts = StoryTexts { file -> asset("stories/read/$file").bufferedReader().use { it.readText() } }
 
     /** [story]'s paragraphs of words. */
-    private fun paragraphs(story: SavedStory): List<List<ReadingWord>> = text(story.pathId)
+    private fun paragraphs(story: StoryRef): List<List<ReadingWord>> = text(story.pathId)
 
     /** The paragraphs of words the story tools read for [id]: a page, or a grammar page's runs. */
     private fun text(id: String): List<List<ReadingWord>> = texts[id]
@@ -1257,7 +1259,7 @@ class Repository internal constructor(
      * A few lines using [topic] in the chapters you've read, the chapter read last first, as core
      * [TopicLines.pick] picks them, [leaving] out the line its lesson leads with.
      */
-    private fun storyLines(topic: GrammarTopic, leaving: Lead?, saved: Map<String, SavedStory>): List<StoryLine> {
+    private fun storyLines(topic: GrammarTopic, leaving: Lead?, saved: Map<String, StoryRow>): List<StoryLine> {
         val readAt = saved.mapNotNull { (id, story) -> story.readAt?.let { id to it } }.toMap()
         val lines = topicLines[topic.id].orEmpty().filterNot { leaving != null && it.chapter == leaving.chapter && it.p == leaving.p && it.words == leaving.words }
         return TopicLines.pick(lines, readAt, topic.points.size).mapNotNull { storyLine(saved, it.chapter, it.p, it.words) }
@@ -1267,17 +1269,18 @@ class Repository internal constructor(
      * Words [range] of paragraph [p] of chapter [chapterId], one sentence, as a lesson shows it: its grammar
      * spans counted from its first word, its speaker, English and clip. Null when the chapter isn't in [saved].
      */
-    private fun storyLine(saved: Map<String, SavedStory>, chapterId: String, p: Int, range: IntRange): StoryLine? {
-        val story = saved[chapterId] ?: return null
+    private fun storyLine(saved: Map<String, StoryRow>, chapterId: String, p: Int, range: IntRange): StoryLine? {
+        val row = saved[chapterId] ?: return null
+        val chapter = catalog.chapter(chapterId) ?: return null
+        val story = withText(row, chapter.second.story)
         val paragraphs = paragraphs(story)
         val words = paragraphs.getOrNull(p) ?: return null
         val narration = Narration.lines(paragraphs, Speech.speakers(story.body)).firstOrNull { it.p == p && it.words == range } ?: return null
         val sentence = paragraphs.take(p).sumOf { sentenceRanges(it).size } + sentenceRanges(words).indexOf(range)
         val start = range.first
         val end = range.last - start
-        val chapter = catalog.chapters.firstOrNull { it.second.story.id == story.pathId }
         return StoryLine(
-            chapter = chapter?.let { (series, c) -> "${series.title} ${c.number} · ${c.story.title}" } ?: story.title,
+            chapter = chapter.let { (series, c) -> "${series.title} ${c.number} · ${c.story.title}" },
             speaker = narration.speaker,
             words = range.map { i ->
                 val w = words[i]
@@ -1291,12 +1294,12 @@ class Repository internal constructor(
 
     /** Each grammar point's topic page, saved when the path was. */
     private fun lessons(): Map<String, Long> {
-        val saved = store.pathStories().mapValues { it.value.id }
-        return catalog.grammar.flatMap { t -> saved[t.page.id]?.let { id -> t.points.map { it to id } }.orEmpty() }.toMap()
+        val saved = store.pathRows()
+        return catalog.grammar.flatMap { t -> saved[t.page.id]?.id?.let { id -> t.points.map { it to id } }.orEmpty() }.toMap()
     }
 
     /** The grammar topic whose page [story] is, if it's one. */
-    fun topicOfPage(story: SavedStory): GrammarTopic? = catalog.grammar.firstOrNull { it.page.id == story.pathId }
+    fun topicOfPage(story: StoryRef): GrammarTopic? = catalog.topicOfPage(story.pathId)
 
     // ------------------------------------------------------------ story path
 
@@ -1345,7 +1348,7 @@ class Repository internal constructor(
 
     // The saved chapters and the path, kept while [onePath] runs on this thread.
     private class PathOnce {
-        var saved: Map<String, SavedStory>? = null
+        var saved: Map<String, StoryRow>? = null
         var path: List<SeriesEntry>? = null
         var gateCount: Int? = null
     }
@@ -1366,7 +1369,7 @@ class Repository internal constructor(
     }
 
     /** Saves the chapters and grammar pages on first use, so they can be opened like any story. */
-    private fun savedPath(): Map<String, SavedStory> {
+    private fun savedPath(): Map<String, StoryRow> {
         val once: PathOnce? = pathOnce.get()
         once?.saved?.let { return it }
         if (!pathSynced) store.writing {
@@ -1377,7 +1380,7 @@ class Repository internal constructor(
             clock().let { c -> store.respreadLevelFill(c.dayOf(System.currentTimeMillis()), c::startOf) { dictionary.freqRanks() } }
             pathSynced = true
         }
-        return store.pathStories().also { once?.saved = it }
+        return store.pathRows().also { once?.saved = it }
     }
 
     /** What's left of a step to learn: words you haven't started, and grammar you haven't seen. */
@@ -1538,17 +1541,17 @@ class Repository internal constructor(
      * The readings finishing chapter [story] meets: each word's kanji as written there, so its furigana
      * can fade with the word (#200). None for a grammar page or a warm-up, whose words aren't learned there.
      */
-    private fun readingsIn(story: SavedStory): Set<MetReading> =
+    private fun readingsIn(story: StoryRef): Set<MetReading> =
         if (chapterOf(story) == null || isWarmUp(story)) emptySet() else ReadingsMet.meetIn(paragraphs(story).flatten())
 
-    fun isWarmUp(story: SavedStory): Boolean = catalog.series.any { s -> s.prologue && s.chapters.any { it.story.id == story.pathId } }
+    fun isWarmUp(story: StoryRef): Boolean = catalog.chapter(story.pathId)?.first?.prologue == true
 
     /**
      * The row of kana a warm-up teaches before its lines, as practice brings in a new set: its kana you
      * haven't practised, with its lesson while none of them has been. Null once they all have been.
      */
-    fun warmUpKana(story: SavedStory): Pair<List<String>, KanaLesson?>? {
-        val chapter = catalog.chapters.firstOrNull { (s, c) -> s.prologue && c.story.id == story.pathId }?.second ?: return null
+    fun warmUpKana(story: StoryRef): Pair<List<String>, KanaLesson?>? {
+        val chapter = catalog.chapter(story.pathId)?.takeIf { it.first.prologue }?.second ?: return null
         val state = kanaState()
         val set = state.warmUpSet(chapter.number) ?: return null
         return state.newIn(set).takeIf { it.isNotEmpty() }?.let { it to state.lessonFor(set) }
@@ -1583,17 +1586,17 @@ class Repository internal constructor(
         val unread = kanaState().unread
         if (unread.isEmpty()) return emptyMap()
         return chapters.associate { c ->
-            c.chapter.story.id to romajiLine(paragraphs(c.story).firstOrNull().orEmpty(), unread, Speech.speakers(c.story.body).firstOrNull())
+            c.chapter.story.id to romajiLine(paragraphs(c.story).firstOrNull().orEmpty(), unread, Speech.speakers(c.chapter.story.body).firstOrNull())
         }.filterValues { it != null }.mapValues { it.value!! }
     }
 
     /** The story a saved chapter belongs to, and the chapter. */
-    fun chapterEntry(story: SavedStory): ChapterEntry? =
+    fun chapterEntry(story: StoryRef): ChapterEntry? =
         storyPath().flatMap { it.chapters }.firstOrNull { it.chapter.story.id == story.pathId }
             ?: if (isWarmUp(story)) warmUpsAside()?.chapters?.firstOrNull { it.chapter.story.id == story.pathId } else null
 
     /** How many words in a chapter you haven't learned yet, and its new grammar, or null off the path. */
-    fun stepToLearn(story: SavedStory): StepToLearn? {
+    fun stepToLearn(story: StoryRef): StepToLearn? {
         val entry = chapterEntry(story) ?: return null
         return StepToLearn(entry.gap.newWords, entry.newTopic)
     }
@@ -2005,12 +2008,12 @@ class Repository internal constructor(
      * The kana you haven't practised to preview before [story], each in a word
      * from the stories ([KanaPreview]); empty for a grammar page, or once you've practised them all.
      */
-    fun kanaPreview(story: SavedStory): List<PreviewKana> {
+    fun kanaPreview(story: StoryRef): List<PreviewKana> {
         val unread = kanaState().unread
         if (unread.isEmpty()) return emptyList()
         val order = catalog.chapters.map { it.second.story.id }
         val at = order.indexOf(story.pathId).takeIf { it >= 0 } ?: return emptyList()
-        val finished = store.pathStories().filterValues { it.readAt != null }.keys
+        val finished = store.pathRows().filterValues { it.readAt != null }.keys
         // A kana listed ahead of the text that needs it is shown in the first word to use it after, the word it's for (アレックス).
         val after = order.asSequence().drop(at + 1)
         return KanaPreview.pick(
@@ -2412,7 +2415,7 @@ class Repository internal constructor(
             last = path.indexOfFirst { it.series.id == lastSeries }.takeIf { it >= 0 },
             // A chapter added behind you comes next once, so it isn't missed (#374).
             resumed = resumed ?: chapters.firstOrNull { it.warmUp && !it.read } ?: chapters.firstOrNull { it.added },
-            new = { !it.nothingNew || unread.isNotEmpty() && unread.any { k -> k in it.story.body } },
+            new = { !it.nothingNew || unread.isNotEmpty() && unread.any { k -> k in it.chapter.story.body } },
             branch = { isBranch(path[it].series) },
             waits = ::waitsOnGrammar,
             via = { lessonFor(it, chapters) },

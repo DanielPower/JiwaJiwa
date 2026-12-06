@@ -10,7 +10,7 @@ import ca.danielpower.jstudy.core.StepWord
 import ca.danielpower.jstudy.core.StoryCatalog
 import ca.danielpower.jstudy.data.ChapterEntry
 import ca.danielpower.jstudy.data.ReaderPlace
-import ca.danielpower.jstudy.data.SavedStory
+import ca.danielpower.jstudy.data.StoryRow
 import ca.danielpower.jstudy.data.SeriesEntry
 import ca.danielpower.jstudy.data.followNotes
 import org.junit.Assert.assertEquals
@@ -31,7 +31,7 @@ class ReadRowsTest {
         val path = PathSeries(id, id, "", emptyList(), stories.mapIndexed { n, s -> Chapter(s, n + 1, null, emptyList()) }, side = side, prologue = prologue)
         return SeriesEntry(path, path.chapters.mapIndexed { n, c ->
             ChapterEntry(
-                path, c, SavedStory(n.toLong(), c.story.id, c.story.title, "", readAt = if (n < read) 1L else null),
+                path, c, StoryRow(n.toLong(), c.story.id, readAt = if (n < read) 1L else null),
                 StepGap(emptyList(), if (open) emptyList() else listOf("te", "ni"), 0), null, atLevel = atLevel,
             )
         })

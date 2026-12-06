@@ -5,6 +5,7 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import androidx.annotation.VisibleForTesting
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Direction
@@ -28,18 +29,32 @@ data class WordStatus(val state: CardState, val suspended: Boolean, val mastery:
 data class ReviewEntry(val at: Long, val correct: Boolean, val masteryAfter: Int)
 
 /** A word with a started recognition card: its first day, mastery now, and mastery before its first review, if it's had one. */
+/** A saved story's row, with or without its text. */
+sealed interface StoryRef {
+    val id: Long
+    /** Its id in the bundled stories file. */
+    val pathId: String
+    /** When you last reached its end. */
+    val readAt: Long?
+}
+
 /** A story that comes with the app (a chapter or a grammar topic's page), as saved with whether you've read it. */
 data class SavedStory(
-    val id: Long,
-    /** Its id in the bundled stories file. */
-    val pathId: String,
+    override val id: Long,
+    override val pathId: String,
     val title: String,
     val body: String,
     /** English for each sentence of the body, in order. */
     val translations: List<String> = emptyList(),
-    /** When you last reached its end. */
-    val readAt: Long? = null,
-)
+    override val readAt: Long? = null,
+) : StoryRef
+
+/** A saved story without its text: all the story path needs, so building it doesn't read every chapter (#660). */
+data class StoryRow(
+    override val id: Long,
+    override val pathId: String,
+    override val readAt: Long? = null,
+) : StoryRef
 
 /** Your cards, mastery and review history. This is what a backup saves. */
 class ProgressStore(
@@ -434,13 +449,29 @@ class ProgressStore(
         writing { writableDatabase.update("story", values, "id = ?", arrayOf(id.toString())) }
     }
 
-    /** The stories that come with the app, keyed by path id. */
+    /** The stories that come with the app, keyed by path id, with their text: for tests; the app reads [pathRows]. */
+    @VisibleForTesting
     fun pathStories(): Map<String, SavedStory> = storyRows(null, null).associateBy { it.pathId }
 
+    /** The stories that come with the app, keyed by path id, without their text. */
+    fun pathRows(): Map<String, StoryRow> = slimRows(null, null)
+
     /** The saved path stories among [ids], by path id: a few rows, not the whole table. */
-    fun pathStories(ids: Collection<String>): Map<String, SavedStory> =
-        if (ids.isEmpty()) emptyMap()
-        else storyRows("path_id IN (${ids.joinToString(",") { "?" }})", ids.toTypedArray()).associateBy { it.pathId }
+    fun pathRows(ids: Collection<String>): Map<String, StoryRow> =
+        if (ids.isEmpty()) emptyMap() else slimRows("path_id IN (${ids.joinToString(",") { "?" }})", ids.toTypedArray())
+
+    private fun slimRows(where: String?, args: Array<String>?): Map<String, StoryRow> =
+        readableDatabase.rawQuery("SELECT id, path_id, read_at FROM story" + (where?.let { " WHERE $it" } ?: ""), args).use { c ->
+            LinkedHashMap<String, StoryRow>(c.count * 2).apply {
+                while (c.moveToNext()) {
+                    val row = StoryRow(c.getLong(0), c.getString(1), if (c.isNull(2)) null else c.getLong(2))
+                    put(row.pathId, row)
+                }
+            }
+        }
+
+    /** Saved story [id] without its text. */
+    fun row(id: Long): StoryRow? = slimRows("id = ?", arrayOf(id.toString())).values.firstOrNull()
 
     fun story(id: Long): SavedStory? = storyRows("id = ?", arrayOf(id.toString())).firstOrNull()
 
