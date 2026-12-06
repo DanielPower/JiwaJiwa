@@ -1,13 +1,13 @@
 {
-  "title": "The interview",
-  "plot": "Alex's interview with the big manager: he starts today.",
-  "meets": [{"name": "店長", "about": "runs the ramen shop where Alex works", "voice": "man", "pitch": 0.88}],
+  "title": "Day one",
+  "plot": "Alex turns up for his first day at the ramen shop, and the manager feeds him before the rush.",
   "paragraphs": [
-    [["ここだ。", "Here it is."], ["駅からここまで、人が多い。", "It's crowded all the way from the station."], ["…ラーメン、食べたい。", "…I want ramen."]],
-    [["店長が来た。", "The manager came over."], ["大きい人だ。", "He's a big guy."]],
-    [["店長|「アレックスさん？」", "\"Alex?\""], ["アレックス|「はい！」", "\"Yes!\""]],
-    [["店長|「ラーメンとビール、好きですか？」", "\"You like ramen and beer?\""], ["アレックス|「はい、好きです！おいしいです！」", "\"Yes, I love them! They're delicious!\""]],
-    [["店長|「ここ、わかりましたか？」", "\"Did you find the place all right?\""], ["アレックス|「はい、わかりました！」", "\"Yes, I did!\""]],
-    [["店長|「今日から、お願いします。」", "\"You start today, then.\""], ["アレックス|「…今日から？はい！」", "\"…Today? Yes!\""]]
+    [["今日から、バイトだ。", "Today I start at the ramen shop."], ["朝のラーメン屋は、人が多くない。", "In the morning, the shop is quiet."]],
+    [["店長|「アレックスさん、おはよう！」", "\"Morning, Alex!\""], ["アレックス|「おはよう！」", "\"Morning!\""]],
+    [["店長|「朝、食べましたか？」", "\"Had breakfast?\""], ["アレックス|「…まだです。」", "\"…Not yet.\""]],
+    [["店長|「ラーメン、食べますか？」", "\"Want some ramen?\""], ["アレックス|「はい！」", "\"Yes, please!\""]],
+    [["アレックス|「…おいしいです！」", "\"…It's delicious!\""], ["朝のラーメンも、うまい。", "Ramen's good in the morning too."]],
+    [["店長|「今日は、人が多いですよ。」", "\"It'll be busy today.\""], ["店長|「食券は、ここです。」", "\"Tickets go here.\""], ["アレックス|「はい！」", "\"Got it!\""]],
+    [["店長|「アレックスさん、今日から、お願いします。」", "\"Glad to have you, Alex.\""], ["アレックス|「はい！お願いします！」", "\"Thanks! I'll do my best!\""]]
   ]
 }
