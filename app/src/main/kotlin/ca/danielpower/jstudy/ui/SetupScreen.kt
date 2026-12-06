@@ -118,18 +118,22 @@ private fun Help(text: String) {
 private fun Example(japanese: String, name: String, description: String) {
     // Room for two characters, however large they're set.
     val japaneseWidth = with(LocalDensity.current) { maxOf(76.dp, 26.sp.toDp() * 2 + 8.dp) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            japanese,
-            fontFamily = Gothic,
-            fontWeight = FontWeight.Bold,
-            fontSize = 26.sp,
-            modifier = Modifier.width(japaneseWidth),
-        )
-        Column(Modifier.weight(1f)) {
+    val label: @Composable (Modifier) -> Unit = { modifier ->
+        Text(japanese, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 26.sp, modifier = modifier)
+    }
+    val words: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier) {
             Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Help(description)
         }
+    }
+    // Large text leaves the words a sliver beside the label, breaking "Intermediate" mid-word, so they stack.
+    if (largeText()) Column(Modifier.padding(vertical = 4.dp)) {
+        label(Modifier)
+        words(Modifier)
+    } else Row(verticalAlignment = Alignment.CenterVertically) {
+        label(Modifier.width(japaneseWidth))
+        words(Modifier.weight(1f))
     }
 }
 
@@ -221,8 +225,8 @@ private fun ColumnScope.LevelPage(state: Screen.Setup, vm: AppViewModel) {
         "Words are grouped by the levels of the JLPT, the Japanese-Language Proficiency Test. " +
             "N5 is the first level and N1 the last.",
     )
-    Example("N5", "Beginner", "Everyday basics, like 水 (water) and 行く (to go).")
-    Example("N3", "Intermediate", "Ordinary conversation and simple reading.")
+    Example("None", LEVEL_NAMES.getValue(ReadLevel.NONE), LEVEL_BLURBS.getValue(ReadLevel.NONE))
+    for (level in 5 downTo 1) Example("N$level", LEVEL_NAMES.getValue(level), LEVEL_BLURBS.getValue(level))
 
     SectionLabel("Which level can you already read?", Modifier.padding(top = 8.dp))
     ReadLevelChips(state.readLevel) { level -> vm.editSetup { it.copy(readLevel = level) } }
@@ -234,14 +238,25 @@ private fun ColumnScope.LevelPage(state: Screen.Setup, vm: AppViewModel) {
     }
 }
 
-/** None, then N5 to N1. */
+/** What each level's name means to a learner, shown on setup's level page and read out when its chip is picked. */
+internal val LEVEL_NAMES = mapOf(ReadLevel.NONE to "Just starting", 5 to "Beginner", 4 to "Elementary", 3 to "Intermediate", 2 to "Upper intermediate", 1 to "Advanced")
+internal val LEVEL_BLURBS = mapOf(
+    ReadLevel.NONE to "New to Japanese, or still learning kana. Start from the first story.",
+    5 to "You read hiragana and katakana and know everyday basics, like 水 (water), 行く (to go) and ～ます sentences.",
+    4 to "You follow simple daily talk and short texts, with grammar like ～たら and ～ても.",
+    3 to "Ordinary conversation and simple reading.",
+    2 to "Articles and shows on familiar topics, with the odd lookup.",
+    1 to "Nearly anything, from novels to the news.",
+)
+
+/** None, then N5 to N1. Picking a level says its name and what it means, once. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ReadLevelChips(selected: Int, onSelect: (Int) -> Unit) {
     FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        WashiChip(selected = selected == ReadLevel.NONE, onClick = { onSelect(ReadLevel.NONE) }, label = "None")
+        WashiChip(selected = selected == ReadLevel.NONE, onClick = { onSelect(ReadLevel.NONE) }, label = "None", stateDescription = "Selected. ${LEVEL_NAMES.getValue(ReadLevel.NONE)}. ${LEVEL_BLURBS.getValue(ReadLevel.NONE)}".takeIf { selected == ReadLevel.NONE })
         for (level in 5 downTo 1) {
-            WashiChip(selected = selected == level, onClick = { onSelect(level) }, label = "N$level")
+            WashiChip(selected = selected == level, onClick = { onSelect(level) }, label = "N$level", stateDescription = "Selected. ${LEVEL_NAMES.getValue(level)}. ${LEVEL_BLURBS.getValue(level)}".takeIf { selected == level })
         }
     }
 }
