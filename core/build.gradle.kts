@@ -14,7 +14,7 @@ kotlin {
 }
 
 // The story tools (src/stories): they read the bundled stories with the built
-// dictionary and write what's worked out from them next to the stories. Not
+// dictionary and write what's worked out from them. Not
 // part of the app. See tools/stories/AGENTS.md.
 val stories: SourceSet by sourceSets.creating {
     compileClasspath += sourceSets.main.get().output
@@ -43,7 +43,7 @@ dependencies {
 
 tasks.register<JavaExec>("stories") {
     group = "stories"
-    description = "Writes each story's SUMMARY.md and tools/stories/COVERAGE.md, and says what's wrong with them (-Pchapter=story/slug for one chapter). Needs the dictionary built."
+    description = "Writes each story's summary and the coverage report to core/build/reports/stories, and says what's wrong with them (-Pchapter=story/slug for one chapter). Needs the dictionary built."
     classpath = stories.runtimeClasspath
     mainClass.set("ca.danielpower.jstudy.core.StoryToolsKt")
     // -Pchapter=story/slug (or the chapter's file) says all about that chapter.
@@ -89,7 +89,7 @@ tasks.register<JavaExec>("storyAudio") {
 
 tasks.test {
     useJUnitPlatform()
-    // StoryPathTest reads the stories, their summaries and, when it's been built, the dictionary.
+    // StoryPathTest reads the stories and, when it's been built, the dictionary.
     inputs.files(fileTree("../tools/stories")).withPropertyName("storySources")
     inputs.files(fileTree("../app/src/main/assets/databases") { include("dictionary.db") }).withPropertyName("dictionary")
     // FontSubsetTest reads the story fonts, their character list and the sources it lists.

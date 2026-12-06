@@ -16,15 +16,15 @@ import java.sql.DriverManager
 import java.sql.ResultSet
 
 // The story tools: the app's stories put together from tools/stories, and
-// what's worked out from them with the real dictionary, written next to them
-// so neither the app nor anyone writing a story has to read every chapter.
-// Not part of the app.
+// what's worked out from them with the real dictionary, so neither the app
+// nor anyone writing a story has to read every chapter. Not part of the app.
 //
 //   ./gradlew -PcoreOnly=true :core:stories
 //
-// writes each story's SUMMARY.md and what's left of the most common words
-// and grammar (tools/stories/COVERAGE.md), and prints what's wrong with the
-// stories (StoryCheck). StoryPathTest checks they're up to date. Needs the
+// writes each story's summary and what's left of the most common words and
+// grammar (core/build/reports/stories/<story>.md and coverage.md), and prints
+// what's wrong with the stories (StoryCheck). The reports aren't committed
+// (#742); CI publishes main's to the generated-docs branch. Needs the
 // dictionary built first. To check the chapter you're writing:
 //
 //   ./gradlew -PcoreOnly=true :core:stories -Pchapter=new-housemate/through-the-wall
@@ -46,8 +46,12 @@ import java.sql.ResultSet
 fun main(args: Array<String>) {
     System.setOut(PrintStream(FileOutputStream(FileDescriptor.out), true, "UTF-8"))
     StoryTools.open(File(args[0])).use { tools ->
+        val reports = StoryTools.reports(File(args[0]))
+        // Emptied first, so a story that's gone leaves no summary behind.
+        reports.deleteRecursively()
+        reports.mkdirs()
         for ((file, text) in tools.outputs()) file.writeText(text)
-        println("Read ${tools.catalog.chapters.size} chapters; wrote ${tools.catalog.series.size} summaries and the coverage report")
+        println("Read ${tools.catalog.chapters.size} chapters; wrote ${tools.catalog.series.size} summaries and the coverage report to ${reports.relativeTo(File(args[0]))}")
         val started = System.nanoTime()
         val check = StoryCheck(tools)
         println("Checked them in %.1f s".format((System.nanoTime() - started) / 1e9))
@@ -466,7 +470,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         out
     }
 
-    /** What a story's SUMMARY.md says: enough to write its next chapter without reading the rest. */
+    /** What a story's summary says: enough to write its next chapter without reading the rest. */
     fun summary(series: PathSeries): String = buildString {
         fun word(w: StepWord) = w.wordId?.let(lexicon::entry)?.let { e ->
             if (Kana.isKana(w.lemma)) "${w.lemma} (${level(e.jlpt)})" else "${w.lemma} (${e.kana}, ${level(e.jlpt)})"
@@ -475,7 +479,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         val own = steps.filter { it.own }
         appendLine("# ${series.title}")
         appendLine()
-        appendLine("Written by `./gradlew -PcoreOnly=true :core:stories` from the chapter files here. Don't edit it by hand.")
+        appendLine("Written by `./gradlew -PcoreOnly=true :core:stories` from the chapter files in `tools/stories/series/${series.id}`.")
         appendLine()
         appendLine(series.blurb)
         appendLine()
@@ -524,7 +528,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     }
 
     /**
-     * COVERAGE.md: how much of the most common Japanese the stories cover,
+     * coverage.md: how much of the most common Japanese the stories cover,
      * and what's left, to pick new words and grammar from. A word counts once
      * a chapter uses it, and a grammar point once a chapter uses it or teaches
      * its topic. Words go by how common they are; JLPT levels are only a hint.
@@ -538,7 +542,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         val left = common.filter { it.id !in used }
         appendLine("# What's left to cover")
         appendLine()
-        appendLine("Written by `./gradlew -PcoreOnly=true :core:stories` from the stories. Don't edit it by hand.")
+        appendLine("Written by `./gradlew -PcoreOnly=true :core:stories` from the stories.")
         appendLine()
         appendLine("What the stories cover so far, and what's left to bring in: pick most of a chapter's new words, and its grammar, from here. A less common word that isn't listed is fine now and then when the scene needs it. A word counts once any chapter uses it, and a grammar point once a chapter uses it or teaches its topic.")
         appendLine()
@@ -581,7 +585,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     }
 
     /**
-     * COVERAGE.md's everyday words (#684): how many of the most common words [common] (most common first) a
+     * coverage.md's everyday words (#684): how many of the most common words [common] (most common first) a
      * learner meets who reads the foundation, then the core, or one genre of the library. A guide with no
      * quotas: a genre teaches what its scenes need, so this only shows where a real gap opens.
      */
@@ -651,12 +655,15 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
 
     /** Every file the tools write, with what goes in it. */
     fun outputs(): Map<File, String> =
-        mapOf(File(root, "tools/stories/COVERAGE.md") to coverage()) +
-            catalog.series.associate { File(root, "tools/stories/series/${it.id}/SUMMARY.md") to summary(it) }
+        mapOf(File(reports(root), "coverage.md") to coverage()) +
+            catalog.series.associate { File(reports(root), "${it.id}.md") to summary(it) }
 
     override fun close() = conn.close()
 
     companion object {
+        /** Where the summaries and the coverage report go. */
+        fun reports(root: File) = File(root, "core/build/reports/stories")
+
         fun dictionary(root: File) = File(root, "app/src/main/assets/databases/dictionary.db")
 
         fun open(root: File): StoryTools {

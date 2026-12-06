@@ -31,3 +31,8 @@ tools/stories/levels.json
 
 # The full story fonts, downloaded by tools/fonts/subset.py
 tools/fonts/.cache/
+
+# Story summaries and the coverage report are written to core/build/reports/stories now (#742);
+# this keeps copies left over in older checkouts and branches from being committed again
+tools/stories/**/SUMMARY.md
+tools/stories/COVERAGE.md

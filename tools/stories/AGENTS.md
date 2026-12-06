@@ -20,9 +20,32 @@ has no tokenizer of its own: what the check passes is exactly what it shows.
 | `names.json` | What each name in the stories is, in a line, shown when it's tapped: `{"成田": "Narita, Tokyo's main international airport"}`. Places, sounds written as names (ボン), titles after a name (さん) and so on; the cast say what they are by the `about` of the chapter that introduces them, capitalized. The check fails on a name with no line here (numbers in digits need none), and on a line for a name no story has. |
 | `voices.json` | The Fish Audio voices the stories are recorded in: `model`, the usual `narrator`, each of the `cast` by name, and `labels`, a voice for each kind (`woman`, `man`, `child`) for unnamed speakers. A blank id isn't recorded; the phone reads those lines. Someone new to the cast gets an entry here, and a row in `VOICES.md`, which says whether each voice is a Fish official or a community voice (community voices must be re-cast or get Fish's written OK before launch, DAN-50). Changing a voice records all of its lines again. |
 | `series/<id>/<slug>.json` | One chapter each, named by its slug (lowercase words joined by hyphens, usually from its title: `trash-day.json`): `title`, a one-line `plot`, optional `topic` (a word topic it teaches: counting or これ / それ only, see "Writing a grammar lesson"), optional `leads` (the line a lesson opens with before this chapter, `{"tara": "もし勝ったら、どうする？"}`, in place of the one the tools pick), `meets` (people it introduces, `{"name", "about", "voice", "pitch"}`: `voice` is `woman`, `man` or `child`, and the optional `pitch` (about 0.85 to 1.15) sets them apart from others of their kind, since phones have only a few Japanese voices; the same person keeps the same voice wherever they're met; in a library story, someone met before its `from` is met again with `"cameo": true`, see "Library stories"), `readings`, `entries` and `senses` (see below), an optional `kana` (see "Kana" below), and `paragraphs`, each a list of `[Japanese sentence, English]`, or a note (`{"note": "English…"}`) between two of them. Its id is the story's id and its slug (`share-house/trash-day`), which saved progress uses. To add or move a chapter, add its file and put its slug where it goes in `chapters`; never rename a slug or delete a chapter people may have read. |
-| `series/<id>/SUMMARY.md` | Written by the tools, never by hand: the cast so far, each chapter's plot, words and new words, and every word and grammar topic known by the end. |
 | `PLAN.md` | The approved plan for the stories being written next: grammar topics in order, and each story's cast and outline. |
-| `COVERAGE.md` | Written by the tools: how many of the most common words the stories use, the words left (most common first), and the grammar points left. |
+
+## Generated reports
+
+The tools write two kinds of report into `core/build/reports/stories/`.
+Neither is committed (#742: committed copies went stale on main when story
+pull requests merged close together).
+
+| Report | What's in it |
+| --- | --- |
+| `<story>.md` | A story's summary, by its id: the cast so far, each chapter's plot, words, new words, lessons and kana, and every word and grammar topic known by the end. |
+| `coverage.md` | How many of the most common words the stories use, the words left (most common first), and the grammar points left. |
+
+To read main's without building anything, take them from the
+`generated-docs` branch, which CI rewrites after each push to main that
+changes the stories or what reads them (`story-docs.yml`; a few minutes
+behind):
+
+    gh api -H "Accept: application/vnd.github.raw+json" "repos/DanielPower/JiwaJiwa/contents/arrival.md?ref=generated-docs"
+    gh api -H "Accept: application/vnd.github.raw+json" "repos/DanielPower/JiwaJiwa/contents/coverage.md?ref=generated-docs"
+
+For your own branch's, run `:core:stories` (below). A pull request that
+changes the stories also gets a comment listing what moved against main, a
+chapter at a time: new words, lessons and kana, added (`+`) and removed
+(`−`), and any chapter it leaves over its allowance (`story-report.yml`; it
+only reports).
 
 ## Conventions
 
@@ -100,16 +123,17 @@ are still to be brought into line.
 
 ## Writing a chapter
 
-To continue a story you don't need the others: read its `SUMMARY.md`, its
-last chapter or two, and the conventions above. The summary's "Known at
-the end" is what a reader has by then. Use those words freely and bring
-back ones met only once or twice. Pick most new words from `COVERAGE.md`,
-most common first: the stories teach the words used most in casual
-Japanese, whatever their JLPT level. A less common word (a higher JLPT
-level, on no JLPT list, or far down the frequency list or off it) is fine
-now and then when the scene needs it: one at a time, clear from the scene,
-and worth a review card, since finishing the chapter makes it one. It
-counts against the chapter's allowance like any new word, and nothing more.
+To continue a story you don't need the others: read its summary (see
+"Generated reports"), its last chapter or two, and the conventions above.
+The summary's "Known at the end" is what a reader has by then. Use those
+words freely and bring back ones met only once or twice. Pick most new
+words from `coverage.md`, most common first: the stories teach the words
+used most in casual Japanese, whatever their JLPT level. A less common word
+(a higher JLPT level, on no JLPT list, or far down the frequency list or
+off it) is fine now and then when the scene needs it: one at a time, clear
+from the scene, and worth a review card, since finishing the chapter makes
+it one. It counts against the chapter's allowance like any new word, and
+nothing more.
 
 Chapters grow as the reader's words do: the allowance grows with length,
 and the next few hundred common words need chapters of 150 to 300 words.
@@ -252,7 +276,7 @@ holds on that walk, and:
 `:core:stories` writes `core/build/reports/library.md`: each library
 story's start, what it assumes, its new words against the allowance a
 chapter, and the reading levels that open it with nothing read. The
-"Everyday words" table in `COVERAGE.md` shows how many of the most common
+"Everyday words" table in `coverage.md` shows how many of the most common
 words a learner meets reading the foundation, then one genre. Both are
 guides, with no quotas. Stories written before these rules that break one
 are listed in `PENDING` in `StoryCheck.kt` and get a warning in place of a
@@ -262,8 +286,7 @@ Then check it, with the dictionary built (`python3 tools/dictionary/build_dictio
 
     ./gradlew -PcoreOnly=true :core:stories -Pchapter=new-housemate/through-the-wall
 
-That takes a few seconds: it reads every chapter, writes each `SUMMARY.md`
-and `COVERAGE.md`,
+That takes a few seconds: it reads every chapter, writes the reports,
 and prints what you need for the chapter you name (by id or by its file):
 its new words with their readings against the allowance, grammar not
 taught yet, anything the checks below find, naming the sentence when a
@@ -283,14 +306,8 @@ dictionary, run `python3 tools/fonts/subset.py` and commit the fonts,
 `tools/fonts/chars.txt` and `fonts.sha256`; never merge those two files by
 hand, rerun it.
 
-`StoryPathTest` fails on any problem and on files out of date; its report
+`StoryPathTest` fails on any problem; its report
 (`core/build/reports/story-path.txt`) lists each chapter's new words.
-Commit all of the written files with the chapter.
-
-Those files are worked out from every story, so two branches that each
-change a story both change them, and conflict when the second is merged or
-rebased. Never resolve them by hand: take either side, rerun
-`:core:stories`, and commit what it writes.
 
 ## The kana prologue
 
@@ -302,7 +319,7 @@ practice would bring the set in, then its lines are the row's first read.
 The check holds a prologue chapter to the kana of its set and the sets
 before, and to no cast, grammar topic or grammar at all. Its words aren't
 learned: finishing one starts no cards, so they aren't held to an
-allowance, and they're left out of the solver, `COVERAGE.md` and the other
+allowance, and they're left out of the solver, `coverage.md` and the other
 summaries. No story may follow it (`after`), so the path stands without it.
 
 A word in kana the tokenizer takes for a name (なつ as Natsu) can be pinned
@@ -332,7 +349,7 @@ forgotten by then (#287).
 A mark (っ, ッ, ー) is practised in a word, and only in one whose other kana
 are in by then (`KanaSession.MARK_WORDS`): the check fails a chapter that
 introduces a mark none of its words can show yet.
-Side stories aren't held to the 4. Each story's `SUMMARY.md` says which
+Side stories aren't held to the 4. Each story's summary says which
 kana each chapter introduces, and the app build writes them to
 `stories/kana.json` (chapter id to its kana, in order), which the preview reads.
 
