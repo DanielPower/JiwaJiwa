@@ -1320,6 +1320,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         repo.surfaceAdded(path.filter { !it.atLevel || it.series.id == next?.series?.id }.mapNotNull { s -> s.next?.takeIf { it.added } })
         val at = now()
         val opened = repo.libraryOpened(path, at)
+        val asked = repo.genresAsked()
+        val asking = !asked && libraryDoorOpen(path)
+        // Showing the question is asking it (#874): leaving without answering, by tab or swipe, never brings it back; all genres until picked.
+        if (asking) repo.setLikedGenres(emptyList())
         _screen.value = Screen.Stories(
             path = path,
             aside = aside,
@@ -1334,9 +1338,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             nothingNewFirst = nothingNewFirst,
             genres = repo.genres(),
             liked = repo.likedGenres(),
-            genresAsked = repo.genresAsked(),
+            genresAsked = asked,
             // Once library stories past the early tier are open, the library door asks what you like, once (#684).
-            picking = !repo.genresAsked() && libraryDoorOpen(path),
+            picking = asking,
             libraryNote = repo.libraryNote(),
             showLevel = repo.readLevel() != ReadLevel.NONE,
             opened = opened,

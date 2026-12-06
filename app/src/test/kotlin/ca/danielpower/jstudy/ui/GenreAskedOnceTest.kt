@@ -78,4 +78,15 @@ class GenreAskedOnceTest {
         stories { !it.picking }
         assertEquals(setOf("food"), fixture.repo.likedGenres())
     }
+
+    @Test
+    fun `leaving Read with the sheet open never asks again`() {
+        pastFoundation()
+        vm.openStories()
+        stories { it.picking }
+        assertTrue(fixture.repo.genresAsked())
+        vm.openStories()
+        stories { it.genresAsked }
+        assertFalse((vm.screen.value as Screen.Stories).picking)
+    }
 }
