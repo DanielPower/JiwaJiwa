@@ -586,7 +586,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 }
                 if (reopen != null && repo.story(reopen.id) != null) {
                     refreshBadge()
-                    val then = reopen.then?.let { repo.story(it) }?.let { NextStep(it.id, readLabel(it)) }
+                    val then = reopen.then?.let { repo.story(it) }?.let { afterLesson(it, repo.story(reopen.id)?.let(repo::topicOfPage)) }
                     showStory(reopen.id, then = then, resume = reopenAt)
                 } else {
                     showHome()
@@ -1362,6 +1362,19 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         _screen.value = Screen.Series(entry, romaji = repo.firstLineRomaji(entry.chapters.filter { it.ready || it.read }))
     }
 
+    /** Home's Waiting card (#800): the story's page, or Read for a one-chapter story, with why [chapter] is locked. */
+    fun showWaiting(chapter: ChapterEntry) = launchIo {
+        if (chapter.series.single) showStories() else showSeries(chapter.series.id)
+        val lock = repo.lockInfo(chapter.chapter.story.id) ?: return@launchIo
+        _screen.update {
+            when (it) {
+                is Screen.Series -> it.copy(lock = lock)
+                is Screen.Stories -> it.copy(lock = lock)
+                else -> it
+            }
+        }
+    }
+
     /** Tapping a locked chapter, or a story under Locked for now: what it's missing, and where to find it. */
     fun showLock(chapterId: String) = launchIo {
         val lock = repo.lockInfo(chapterId) ?: return@launchIo
@@ -1459,7 +1472,16 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         if (preview && !repo.isWarmUp(story)) repo.kanaPreview(story).takeIf { it.isNotEmpty() }?.let { return beginKanaPreview(story, learn, it) }
         val page = learn?.topic?.let { repo.grammarPageId(it) } ?: return showStory(story.id)
         beforeGrammar = null
-        showStory(page, then = NextStep(story.id, readLabel(story)))
+        showStory(page, then = afterLesson(story, learn.topic))
+    }
+
+    /**
+     * Where the button at the end of [lesson]'s page before [story] goes, and what it says: on to the next lesson
+     * the chapter takes first ("Next: the だ / です lesson"), else into the chapter.
+     */
+    private fun afterLesson(story: SavedStory, lesson: GrammarTopic?): NextStep {
+        val next = repo.lessonsBefore(story).firstOrNull { it.id != lesson?.id }
+        return NextStep(story.id, next?.let { "Next: the ${it.title} lesson" } ?: readLabel(story))
     }
 
     /** The button at the end of a grammar page before [story]. */
@@ -1473,7 +1495,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val state = _screen.value as? Screen.StoryReader ?: return@launchIo
         val then = state.then ?: return@launchIo
         repo.topicOfPage(state.reading.story)?.let { repo.learnGrammar(it, now(), then.storyId) }
-        showStory(then.storyId)
+        // A chapter open because nothing else would open it takes every lesson it's missing first, in turn (#800).
+        val story = repo.story(then.storyId) ?: return@launchIo
+        val next = repo.lessonsBefore(story).firstOrNull()
+        val page = next?.let(repo::grammarPageId)
+        if (page != null) showStory(page, then = afterLesson(story, next)) else showStory(then.storyId)
     }
 
     /** Past today's limit, before a chapter: the stories with nothing new, or reviews if none are open. */
@@ -1574,9 +1600,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val path = repo.storyPath()
         val here = path.firstOrNull { it.series.id == chapter.series.id }
         val chapters = path.flatMap { it.chapters }
-        // A chapter grammar locks stops the story: Next is the open chapter that brings it in, in any story (#534).
+        // The story's first unread chapter, never a later one (#800). One grammar locks stops the story: Next is the
+        // open chapter that brings it in, in another story (#534).
         val after = here?.chapters?.let { c ->
-            Suggest.after(c, c.indexOfFirst { it.story.id == chapter.story.id }, { it.ready }, { it.read }, repo::waitsOnGrammar) { repo.lessonFor(it, chapters) }
+            Suggest.after(c, { it.ready }, { it.read || it.atLevel && !it.added }, repo::waitsOnGrammar, { repo.lessonFor(it, chapters) }) { it.passed }
         }
         // It's the next in order whatever the daily limit (#282); past it, the label says how many new words it adds.
         val pace = repo.pace(now())

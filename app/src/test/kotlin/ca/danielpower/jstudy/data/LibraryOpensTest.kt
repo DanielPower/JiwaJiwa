@@ -33,9 +33,14 @@ class LibraryOpensTest {
         val open = open()
         // Open with this progress on main before #705 (c8da165d), when Gamma was a side story: this test run there.
         val before = setOf("alpha/one", "alpha/two", "beta/one", "beta/three", "gamma/two")
-        assertTrue("closed: ${before - open}", open.containsAll(before))
-        // Gamma 1 opens sooner: it misses only だけ now, and brings that in itself, its lesson first.
-        assertEquals(before + "gamma/one", open)
+        // Except a chapter waiting for an earlier one in its story: they come in order now (#800).
+        val inOrder = repo.storyPath().flatMap { it.chapters }.filter { it.waitsFor != 0 }.map { it.chapter.story.id }.toSet()
+        assertEquals(setOf("beta/three", "gamma/two"), inOrder)
+        assertTrue("closed: ${before - open - inOrder}", open.containsAll(before - inOrder))
+        // Gamma 1 opens sooner: it misses only だけ now, and brings that in itself, its lesson first. Beta 2 waits on
+        // しか's gate, which nothing here could reach, so it opens anyway rather than leave Beta stuck (#800).
+        assertEquals(before - inOrder + "gamma/one" + "beta/two", open)
+        assertTrue(fixture.entry("beta/two").unstuck)
         assertEquals("dake", fixture.entry("gamma/one").gap.lesson)
     }
 

@@ -91,6 +91,8 @@ fun progressStories(path: List<SeriesEntry>): List<SeriesEntry> {
  * lock sheet does ([lockWords]).
  */
 fun lockReason(entry: ChapterEntry, story: List<ChapterEntry> = emptyList()): String {
+    // A story's chapters come in order: until the one before it is read, nothing else about it matters (#800).
+    if (entry.waitsFor != 0) return "Read chapter ${entry.waitsFor} first"
     val gap = entry.gap
     if (gap.grammarLocked) {
         return when (val w = gap.waits(entry.missingTopics.map { it.first.title })) {

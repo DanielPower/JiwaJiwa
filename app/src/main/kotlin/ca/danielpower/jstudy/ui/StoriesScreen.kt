@@ -818,8 +818,8 @@ private fun PathRow(
                 val library = entry.series.kind == StoryKind.LIBRARY
                 val easy = remember(entry, next) { if ((library || next?.isNew == true) && !done) easyRead(entry, next) else null }
                 val folded = entry.atLevelCount
-                // Earlier chapters still locked when a later one is open, so "Chapter 3 ready" doesn't leave you wondering about 1 and 2.
-                val waiting = next?.let { n -> entry.chapters.takeWhile { it !== n }.filter { !it.read && !it.atLevel && !it.ready } }.orEmpty()
+                // The locked chapter the story waits on: the ones after it wait for it, so only it says why (#800).
+                val waiting = listOfNotNull(entry.first?.takeIf { !it.ready })
                 if (!single && !done && (easy == null || next?.isNew == true)) {
                     Text(
                         // Chapters already at your level aren't counted as unread: say why they're passed instead.
@@ -830,9 +830,8 @@ private fun PathRow(
                             next?.added == true -> "Chapter ${next.chapter.number} was just added"
                             folded > 0 -> startReason(PathStart(0, folded))!!
                             waiting.isNotEmpty() -> {
-                                // What opens them: the first one's lessons, else how many more words ("Chapters 1–2 open after 4 more of their words").
-                                // Only the first run locked the same way, so a chapter its words lock isn't promised a lesson (#655).
-                                val run = waiting.take(StoryPath.lockRun(waiting.map { it.gap }))
+                                // What opens it: its lessons, else how many more words ("Chapter 2 opens after 4 more of its words").
+                                val run = waiting
                                 val after = StoryPath.opensAfter(run.map { it.gap }) { i ->
                                     // Each its own: a later chapter's lesson may be one the first brings in itself.
                                     run[i].missingTopics.map { (topic, taught) ->
@@ -840,8 +839,7 @@ private fun PathRow(
                                         topic.title to taught?.let { (s, c) -> if (s.single) s.title else "${s.title} ${c.number}" }
                                     }
                                 } ?: "as you learn"
-                                if (run.size == 1) "Chapter ${run.first().chapter.number} opens $after"
-                                else "Chapters ${run.first().chapter.number}–${run.last().chapter.number} open $after"
+                                "Chapter ${run.first().chapter.number} opens $after"
                             }
                             else -> "${entry.readCount} of ${entry.chapters.size} chapters read"
                         },
@@ -849,7 +847,8 @@ private fun PathRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Text(
+                // The line above already says what it waits on.
+                if (single || done || easy != null || next != null || waiting.isEmpty()) Text(
                     wholeWords(when {
                         // Rereading is how furigana fade, so a finished story still invites it.
                         done -> "Read again"
@@ -1191,6 +1190,8 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
         )
     }
     val stacked = largeText() || (tightRows() && (news?.length ?: 0) > SHORT_NEWS)
+    // A chapter waiting for an earlier one always says which (#800); other locks say why on the first only.
+    val reason = if (locked && (why || entry.waitsFor != 0)) lockReason(entry, story) else null
     Column {
         Row(
             Modifier
@@ -1198,6 +1199,14 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
                 .clip(WashiShape)
                 .background(if (next) MaterialTheme.colorScheme.surfaceContainerLow else Color.Transparent)
                 .clickable(onClick = onClick)
+                // Read once as a whole, "Chapter 4, The gate. Locked. Read chapter 2 first.", not the lock icon again.
+                .then(
+                    if (!locked) Modifier
+                    else Modifier.clearAndSetSemantics {
+                        contentDescription = listOfNotNull("Chapter ${entry.chapter.number}, ${sentence(entry.chapter.story.title)}", "Locked.", reason?.let(::sentence)).joinToString(" ")
+                        onClick(label = "Show why") { onClick(); true }
+                    },
+                )
                 .padding(horizontal = 8.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -1216,7 +1225,7 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
                     color = if (locked) MaterialTheme.colorScheme.onSurfaceVariant else LocalContentColor.current,
                 )
                 if (locked) {
-                    Text(if (why) wholeWords(lockReason(entry, story)) else "Locked", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(reason?.let(::wholeWords) ?: "Locked", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     FirstLine(entry, romaji, MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -1253,6 +1262,24 @@ private fun LockSheet(lock: LockInfo, vm: AppViewModel) {
     ) {
         SectionLabel(if (entry.series.single) "Locked" else "Chapter ${entry.chapter.number} · locked")
         Text(entry.chapter.story.title, style = MaterialTheme.typography.titleLarge)
+        // Waiting for an earlier chapter (#800): only that, since its words and lessons change once that's read.
+        lock.first?.let { first ->
+            Text("Read chapter ${first.chapter.number} first. The story's chapters come in order.", style = MaterialTheme.typography.bodyMedium)
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(WashiShape)
+                    .clickable { if (first.ready) { vm.closeLock(); vm.openStory(first.story.id) } else vm.showLock(first.chapter.story.id) }
+                    .padding(vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text("Ch. ${first.chapter.number} · ${first.chapter.story.title}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Text("›", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            return@Column
+        }
         for (line in lockGrammar(entry, lock.grammar, lock.commonOf, lock.own)) Text(line, style = MaterialTheme.typography.bodyMedium)
         // A row a topic, to the nearest open chapter that brings it in, lesson first. No row for a gated one.
         // Past a few, only those you can tap now, with the rest folded ([lockTopicRows]).
@@ -3395,3 +3422,6 @@ private fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, o
         }
     }
 }
+
+/** [text] ending as a sentence: a full stop unless it already ends in punctuation ("Which way?"). */
+private fun sentence(text: String) = if (text.lastOrNull()?.let { it in ".?!…。？！" } == true) text else "$text."

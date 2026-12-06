@@ -29,9 +29,10 @@ class LibraryOpeningTest {
         read("alpha/one", "alpha/two")
         // Delta 2 alone has 4 new words, one over its allowance, but read after Delta 1 it has 2.
         assertEquals(4, fixture.entry("delta/two").gap.words.size)
-        assertTrue(fixture.entry("delta/two").ready)
-        // Open before #706: Delta 1 by its own words. Delta 2 is the one this opens.
-        assertEquals(setOf("beta/one", "delta/one", "delta/two"), open())
+        // Open before #706: Delta 1 by its own words. Delta 2 is the one this opens, once Delta 1 is read (#800).
+        assertTrue(fixture.entry("delta/two").keptOpen)
+        assertEquals(1, fixture.entry("delta/two").waitsFor)
+        assertEquals(setOf("beta/one", "delta/one"), open())
         assertTrue(delta().shown)
         assertEquals("delta/one", delta().next?.chapter?.story?.id)
     }
@@ -60,7 +61,9 @@ class LibraryOpeningTest {
     fun `a story you left part way opens whole`() {
         read("alpha/one")
         repo.saveReaderPlace(ReaderPlace(fixture.saved("delta/one").id, 0, 1, null))
-        assertEquals(setOf("alpha/two", "beta/one", "delta/one", "delta/two"), open())
+        // Delta 2 is open too, after Delta 1 (#800).
+        assertEquals(setOf("alpha/two", "beta/one", "delta/one"), open())
+        assertTrue(fixture.entry("delta/two").keptOpen)
     }
 
     @Test
@@ -76,8 +79,11 @@ class LibraryOpeningTest {
         for ((saved, before) in states) {
             val f = RepositoryFixture(assumes = true)
             saved.forEachIndexed { i, id -> f.repo.finishChapter(f.saved(id), now + i, emptySet(), emptySet()) }
-            val open = f.repo.storyPath().flatMap { it.chapters }.filter { it.ready && !it.read }.map { it.chapter.story.id }.toSet()
-            assertTrue("$saved closed: ${before - open}", open.containsAll(before))
+            val chapters = f.repo.storyPath().flatMap { it.chapters }
+            val open = chapters.filter { it.ready && !it.read }.map { it.chapter.story.id }.toSet()
+            // Except a chapter waiting for an earlier one in its story: they come in order now (#800).
+            val inOrder = chapters.filter { it.waitsFor != 0 }.map { it.chapter.story.id }.toSet()
+            assertTrue("$saved closed: ${before - open - inOrder}", open.containsAll(before - inOrder))
         }
     }
 }

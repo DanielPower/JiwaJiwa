@@ -56,8 +56,10 @@ class StoryPathLocksTest {
 
         val entry = fixture.entry("alpha/two")
         assertTrue(entry.keptOpen)
-        assertTrue(entry.ready)
         assertFalse(entry.gap.ready)
+        // Kept open, but a story's chapters come in order: it waits for Alpha 1 all the same (#800).
+        assertEquals(1, entry.waitsFor)
+        assertFalse(entry.ready)
     }
 
     @Test
@@ -125,6 +127,9 @@ class StoryPathLocksTest {
         assertEquals("beta/one", lock.grammar.single().open?.chapter?.story?.id)
 
         repo.learnGrammar(fixture.topic("made"), now, before = fixture.saved("beta/one").id)
+        // Beta 2 waits for Beta 1 too, as a story's chapters come in order (#800).
+        assertEquals(1, fixture.entry("beta/two").waitsFor)
+        repo.finishChapter(fixture.saved("beta/one"), now + 1, emptySet(), emptySet())
         val opened = fixture.entry("beta/two")
         assertTrue(opened.ready)
         assertEquals("shika", opened.gap.lesson)
@@ -137,9 +142,12 @@ class StoryPathLocksTest {
 
         assertTrue("made" in repo.seenGrammar())
         assertEquals(mapOf("made" to "beta/one"), grammarFirst())
+        // Beta 3 now misses only だけ, which it brings in itself, but waits for Beta 1 and 2 to be read (#800).
         val three = fixture.entry("beta/three")
-        assertTrue(three.ready)
+        assertTrue(three.gap.ready)
         assertEquals("dake", three.gap.lesson)
+        assertEquals(1, three.waitsFor)
+        assertFalse(three.ready)
         // Beta 1, whose lesson you've read, stays open with nothing left to learn there but its words.
         assertTrue(fixture.entry("beta/one").ready)
     }
@@ -158,5 +166,53 @@ class StoryPathLocksTest {
         repo.finishChapter(one, now, emptySet(), emptySet())
         assertEquals("beta/one", grammarFirst()["made"])
         assertTrue(fixture.entry("beta/one").read)
+    }
+
+    @Test
+    fun `a first unread chapter nothing you can reach would open opens anyway`() {
+        // Alpha 1 read without its words (restored, say): Alpha 2 needs 猫 犬 本 水 山. Beta teaches 猫 at most, so
+        // nothing reachable brings it within three new words, and its story would wait for good (#800).
+        store.markStoryRead(fixture.saved("alpha/one").id, now)
+        val two = fixture.entry("alpha/two")
+        assertFalse(two.gap.ready)
+        assertTrue(two.unstuck)
+        assertTrue(two.ready)
+        assertEquals("alpha/two", repo.storyPath().first { it.series.id == "alpha" }.next?.chapter?.story?.id)
+    }
+
+    @Test
+    fun `a chapter added behind you never holds up its story, even once pointed out`() {
+        repo.storyPath()
+        // Beta 2 was added after you'd read Beta 1 and 3: it's not on the record of chapters you'd passed.
+        store.setValues(mapOf("chapters_listed" to "alpha/one,alpha/two,beta/one,beta/three"))
+        store.markStoryRead(fixture.saved("beta/one").id, now)
+        store.markStoryRead(fixture.saved("beta/three").id, now)
+        val two = fixture.entry("beta/two")
+        assertFalse(two.gap.ready)
+        assertTrue(two.addedBehind)
+        assertTrue(two.passed)
+        assertNull(repo.storyPath().first { it.series.id == "beta" }.first)
+        // Pointed out, it joins the record, and it's still passed.
+        store.setValues(mapOf("chapters_listed" to "alpha/one,alpha/two,beta/one,beta/two,beta/three", "chapters_passed" to "beta/two"))
+        assertTrue(fixture.entry("beta/two").passed)
+        // Skipped, not added (on the record all along), the story waits on it: in order, it's next.
+        store.setValues(mapOf("chapters_passed" to ""))
+        assertFalse(fixture.entry("beta/two").passed)
+        assertEquals("beta/two", repo.storyPath().first { it.series.id == "beta" }.first?.chapter?.story?.id)
+    }
+
+    @Test
+    fun `a chapter opened because it was stuck takes each lesson it misses in turn, its own first`() {
+        // Beta 1 and 2 read without their lessons: Beta 3 misses まで and だけ, and nothing else brings in まで.
+        store.markStoryRead(fixture.saved("beta/one").id, now)
+        store.markStoryRead(fixture.saved("beta/two").id, now)
+        val three = fixture.saved("beta/three")
+        assertTrue(fixture.entry("beta/three").unstuck)
+        assertEquals(listOf("dake", "made"), repo.lessonsBefore(three).map { it.id })
+        // Each lesson's button goes on to the next, until none are left and it opens the chapter.
+        repo.learnGrammar(fixture.topic("dake"), now, three.id)
+        assertEquals(listOf("made"), repo.lessonsBefore(three).map { it.id })
+        repo.learnGrammar(fixture.topic("made"), now, three.id)
+        assertEquals(emptyList<String>(), repo.lessonsBefore(three).map { it.id })
     }
 }

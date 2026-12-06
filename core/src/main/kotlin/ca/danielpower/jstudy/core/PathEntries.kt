@@ -62,8 +62,33 @@ data class ChapterEntry(
     val keptOpen: Boolean = false,
     /** For a chapter a gated topic locks ([StepGap.gated]): how many of the most common words you've started. */
     val common: Int = 0,
+    /**
+     * The number of the earlier chapter of its story to read first, or 0: a story's chapters come in order,
+     * so it stays locked while that one is unread, whatever its own gap says (#800). Set by [inOrder].
+     */
+    val waitsFor: Int = 0,
+    /**
+     * [isNew] and behind a chapter you've read: it leads once where it's offered, but a later chapter
+     * never waits for it, and a story with it locked carries on past it (#374, #570). Set by [inOrder].
+     */
+    val passed: Boolean = false,
+    /**
+     * Added behind a chapter you'd read: [added] when first found, but kept once it's been pointed out,
+     * so it never holds its story up whether or not it's open (#800).
+     */
+    val addedBehind: Boolean = false,
+    /**
+     * Its story's first unread chapter, and nothing you can reach would ever open it ([neverOpen]): open
+     * anyway, its lessons first, so a story is never stuck for good (#800).
+     */
+    val unstuck: Boolean = false,
+    /** For one [unstuck]: the other lessons it takes before it, after [newTopic], in turn. */
+    val moreLessons: List<GrammarTopic> = emptyList(),
 ) {
-    val ready get() = gap.ready || keptOpen && !read
+    /** The lessons that come before it, in order: [newTopic], then for one [unstuck], [moreLessons]. */
+    val lessons get() = listOfNotNull(newTopic) + moreLessons
+
+    val ready get() = (gap.ready || keptOpen && !read || unstuck) && waitsFor == 0
     val read get() = story.readAt != null
 
     /** Shown as a new chapter: added behind you ([added]) or moved in after you'd passed ([movedIn]). */
@@ -80,14 +105,23 @@ data class ChapterEntry(
 data class SeriesEntry(val series: PathSeries, val chapters: List<ChapterEntry>) {
     val readCount get() = chapters.count { it.read }
 
-    /** The first chapter that's open and unread, past those already at your level unless just [ChapterEntry.added]. */
-    val next get() = chapters.firstOrNull { it.ready && !it.read && (!it.atLevel || it.added) }
+    /**
+     * The first chapter you haven't read, past those already at your level unless just [ChapterEntry.added],
+     * when it's open. Locked, the story waits there: a later chapter is never offered first (#800).
+     */
+    val next get() = first?.takeIf { it.ready }
+
+    /**
+     * Where the story is: its first chapter you haven't read, past those at your level unless just
+     * [ChapterEntry.added], and past a locked one added behind you ([ChapterEntry.passed]); open or not.
+     */
+    val first get() = chapters.firstOrNull { !it.read && (!it.atLevel || it.added) && !(it.passed && !it.ready) }
 
     /**
      * The chapter to read next, when it's open with nothing new: the first you haven't read, past those
      * already at your level, so something with nothing new never starts a story part way through.
      */
-    val nothingNewNext get() = chapters.firstOrNull { !it.read && !it.atLevel }?.takeIf { it.nothingNew }
+    val nothingNewNext get() = chapters.firstOrNull { !it.read && !it.atLevel && !(it.passed && !it.ready) }?.takeIf { it.nothingNew }
 
     /** Every chapter is already at your level, so the story is folded away. */
     val atLevel get() = chapters.isNotEmpty() && chapters.all { it.atLevel }
@@ -103,6 +137,82 @@ data class SeriesEntry(val series: PathSeries, val chapters: List<ChapterEntry>)
 
     /** Whether chapters you haven't read introduce anyone else. */
     val moreCast get() = chapters.any { !it.read && it.chapter.meets.isNotEmpty() }
+}
+
+/**
+ * A story's [chapters] with each unread one after the story's first unread chapter marked to wait for it
+ * ([ChapterEntry.waitsFor]): its chapters come in order (#800). Chapters at your level don't count, nor one
+ * [ChapterEntry.isNew] behind a chapter you've read, which is marked [ChapterEntry.passed] instead.
+ */
+fun inOrder(chapters: List<ChapterEntry>): List<ChapterEntry> {
+    val lastRead = chapters.indexOfLast { it.read }
+    var first: Int? = null
+    return chapters.mapIndexed { i, c ->
+        if (c.read) return@mapIndexed c
+        val passed = (c.isNew || c.addedBehind) && i < lastRead
+        val waits = first ?: 0
+        if (first == null && !passed && !(c.atLevel && !c.added)) first = c.chapter.number
+        if (waits == 0 && !passed) c else c.copy(waitsFor = waits, passed = passed)
+    }
+}
+
+/**
+ * The first of each story's [stories] that nothing you can reach would ever open (#800). [stories] are each story's
+ * unread chapters in the order it offers them (past those at your level, or added behind you); [open] is whether
+ * one is open now, whatever its order says. Reading on as far as you could, every story in order, each chapter
+ * once it's [open] or its [gap] fits what the chapters before it taught, a story whose first chapter is still
+ * locked at the end is stuck: what it's missing is taught only by its own later chapters, or nowhere. Gated
+ * topics open once the [common] words you'd have started, [started] now, reach [StoryPath.GATE].
+ */
+fun <C> neverOpen(stories: List<List<C>>, gap: (C) -> StepGap, open: (C) -> Boolean, common: Set<Long>, started: Int): Set<C> {
+    if (stories.all { s -> s.firstOrNull()?.let(open) != false }) return emptySet()
+    val learned = HashSet<Long>()
+    val met = HashSet<String>()
+    var count = started
+    fun left(c: C): StepGap {
+        val g = gap(c)
+        val topics = g.topics - met
+        return g.copy(
+            words = g.words.filter { it.wordId == null || it.wordId !in learned },
+            topics = topics,
+            gated = if (StoryPath.gateOpen(count)) emptyList() else g.gated.filter { it in topics },
+        )
+    }
+    val at = IntArray(stories.size)
+    var moved = true
+    while (moved) {
+        moved = false
+        stories.forEachIndexed { s, story ->
+            while (at[s] < story.size) {
+                val c = story[at[s]]
+                val g = left(c)
+                if (!open(c) && !g.ready) break
+                g.words.forEach { w -> w.wordId?.let { if (learned.add(it) && it in common) count++ } }
+                // Its lesson: the one topic it brings in, or for one open anyway, the first it can.
+                g.topics.firstOrNull { it !in g.gated }?.let(met::add)
+                at[s]++
+                moved = true
+            }
+        }
+    }
+    return stories.indices.filter { at[it] == 0 && stories[it].isNotEmpty() && !open(stories[it][0]) }.mapTo(HashSet()) { stories[it][0] }
+}
+
+/**
+ * The chapter to open when no story Home could offer has its next chapter open: the first of [firsts] (each
+ * offerable story's first unread chapter, in path order) that [mayWait], so Home never shows a card with no way
+ * forward (#800). [neverOpen] reads stories Home won't offer yet (a scene that waits on its chapter, [sceneWaits]),
+ * so it can find a way on that Home can't take. Null when something is open, or none may wait.
+ */
+fun <C> lastResort(firsts: List<C>, open: (C) -> Boolean, mayWait: (C) -> Boolean): C? =
+    if (firsts.any(open)) null else firsts.firstOrNull(mayWait)
+
+/** What a lesson card leads with: "～た, then Ch. 2", "～た and だ / です, then Ch. 2", or "3 lessons, then Ch. 2". */
+fun lessonsThen(titles: List<String>, chapter: String): String = when (titles.size) {
+    0 -> chapter
+    1 -> "${titles[0]}, then $chapter"
+    2 -> "${titles[0]} and ${titles[1]}, then $chapter"
+    else -> "${titles.size} lessons, then $chapter"
 }
 
 /**
@@ -146,6 +256,8 @@ data class LockInfo(
     val own: GrammarTopic? = null,
     /** For a gated chapter: open, unread chapters with common words you haven't started ([commonSources]), most first. */
     val commonSources: List<Pair<ChapterEntry, Int>> = emptyList(),
+    /** The chapter of its story to read first ([ChapterEntry.waitsFor]): the sheet says only that (#800). */
+    val first: ChapterEntry? = null,
 )
 
 /**

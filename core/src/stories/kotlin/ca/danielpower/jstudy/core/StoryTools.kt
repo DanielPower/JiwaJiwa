@@ -128,6 +128,10 @@ class JdbcLexicon(private val conn: Connection) : Lexicon {
     fun commonN5(top: Int): List<Long> =
         query("SELECT id FROM word WHERE jlpt = 5 AND freq_rank <= ? ORDER BY id", top.toString()) { getLong(1) }
 
+    /** Every word of JLPT [level] (5 for N5), by id: what a reading level fills in. */
+    fun levelWords(level: Int): List<Long> =
+        query("SELECT id FROM word WHERE jlpt = ? ORDER BY id", level.toString()) { getLong(1) }
+
     /** Each of an entry's senses' glosses, in order. */
     fun senseGlosses(id: Long): List<List<String>> =
         query("SELECT gloss FROM sense WHERE word_id = ? ORDER BY ord", id.toString()) {

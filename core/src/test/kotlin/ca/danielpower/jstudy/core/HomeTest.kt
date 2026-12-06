@@ -351,7 +351,8 @@ class HomeTest {
 
     // Chapters 1 to 10: read up to 9, 10 open, and with [locked] closed.
     private fun path(read: Int = 9, locked: Set<Int> = emptySet()) = (1..10).toList().let { c ->
-        { at: Int -> Suggest.after(c, at - 1, open = { it !in locked }, read = { it <= read }) }
+        // Next is the same whichever chapter was just read ([at]): the story's first unread.
+        { _: Int -> Suggest.after(c, open = { it !in locked }, read = { it <= read }) }
     }
 
     @Test
@@ -366,52 +367,110 @@ class HomeTest {
     }
 
     @Test
-    fun `after a chapter added behind you, next carries on past the ones you've read`() {
+    fun `a chapter added behind you leads while it's open, and is passed over when it's locked`() {
         // 7 came out after you'd read 8 and 9.
         val chapters = (1..10).toList()
-        assertEquals(10, Suggest.after(chapters, 6, open = { true }, read = { it <= 9 && it != 7 }))
+        assertEquals(10, Suggest.after(chapters, open = { true }, read = { it <= 9 }))
+        assertEquals(7, Suggest.after(chapters, open = { true }, read = { it <= 9 && it != 7 }, passed = { it == 7 }))
+        assertEquals(10, Suggest.after(chapters, open = { it != 7 }, read = { it <= 9 && it != 7 }, passed = { it == 7 }))
     }
 
     @Test
     fun `with 23 read and 21 inserted behind it, Next after 21 is 24`() {
         val chapters = (19..26).toList()
         val read = setOf(19, 20, 21, 22, 23)
-        assertEquals(24, Suggest.after(chapters, chapters.indexOf(21), open = { true }, read = { it in read }))
+        assertEquals(24, Suggest.after(chapters, open = { true }, read = { it in read }))
     }
 
     @Test
-    fun `a locked chapter is passed over for the next open one, wrapping round`() {
-        assertEquals(8, path(read = 3, locked = setOf(7))(6))
-        assertEquals(4, path(read = 3, locked = (7..10).toSet())(6))
+    fun `a locked chapter is never passed over for a later one, the story waits`() {
+        // Chapter 7 is locked by its words: Next is another story, not 8 (#800).
+        assertNull(path(read = 6, locked = setOf(7))(6))
+        assertNull(path(read = 6, locked = setOf(7, 8))(6))
+        assertEquals(7, path(read = 6)(6))
+    }
+
+    @Test
+    fun `Next is the story's first unread chapter whatever was just read, as after a restore`() {
+        val chapters = (1..10).toList()
+        assertEquals(4, Suggest.after(chapters, open = { true }, read = { it <= 3 || it >= 7 }))
+        assertNull(Suggest.after(chapters, open = { it != 4 }, read = { it <= 3 || it >= 7 }))
+        // Chapters 1 and 3 read, 2 locked by its words: not 4, and Home agrees (#800 review).
+        assertNull(Suggest.after(chapters, open = { it != 2 }, read = { it == 1 || it == 3 }))
+        assertNull(Suggest.current(listOf(chapters), PathStart(0, 0), open = { it != 2 }, read = { it == 1 || it == 3 }, last = 0, resumed = null))
+    }
+
+    @Test
+    fun `Kenta's Village and The White Car come in order when a chapter is word-locked`() {
+        // #800: with ch 2 locked by its words after ch 1, Next went to 3; with 4 locked after 2, to 6.
+        val village = (1..10).toList()
+        assertNull(Suggest.after(village, open = { it != 2 }, read = { it == 1 }))
+        assertEquals(2, Suggest.after(village, open = { true }, read = { it == 1 }))
+        assertNull(Suggest.after(village, open = { it != 4 }, read = { it <= 3 }))
+        // The White Car after ch 5, with 6 and 7 locked: not 8.
+        val car = (1..10).toList()
+        assertNull(Suggest.after(car, open = { it !in setOf(6, 7) }, read = { it <= 5 }))
+        assertNull(Suggest.after(car, open = { it !in setOf(6, 7) }, read = { it <= 5 }, waits = { it == 6 }, via = { 8 }))
     }
 
     @Test
     fun `a chapter its grammar locks isn't skipped, next is the open chapter that brings in what it waits on`() {
         val chapters = (1..10).toList()
         // 7 waits on a lesson chapter 20, in another story, brings in; 8 is open.
-        assertEquals(20, Suggest.after(chapters, 5, open = { it != 7 }, read = { it <= 6 }, waits = { it == 7 }, via = { 20 }))
+        assertEquals(20, Suggest.after(chapters, open = { it != 7 }, read = { it <= 6 }, waits = { it == 7 }, via = { 20 }))
         // With no open chapter bringing it in, the story has no next: another story's comes instead.
-        assertNull(Suggest.after(chapters, 5, open = { it != 7 }, read = { it <= 6 }, waits = { it == 7 }, via = { null }))
-        // Locked by its words alone, it's passed over as before.
-        assertEquals(8, Suggest.after(chapters, 5, open = { it != 7 }, read = { it <= 6 }))
+        assertNull(Suggest.after(chapters, open = { it != 7 }, read = { it <= 6 }, waits = { it == 7 }, via = { null }))
+        // Locked by its words alone, the story waits too (#800).
+        assertNull(Suggest.after(chapters, open = { it != 7 }, read = { it <= 6 }))
+        // A later chapter of its own story that brings the lesson in isn't offered ahead of it.
+        assertNull(Suggest.after(chapters, open = { it != 7 }, read = { it <= 6 }, waits = { it == 7 }, via = { 9 }))
     }
 
     @Test
     fun `Home stops at a chapter its grammar locks in the story you're reading`() {
         val stories = listOf(listOf("a/1", "a/2", "a/3"), listOf("b/1", "b/2"))
-        fun pick(via: String?) = Suggest.current(
-            stories, PathStart(0, 0), open = { it != "a/2" }, read = { it == "a/1" }, last = 0, resumed = null,
+        fun pick(via: String?, read: Set<String> = setOf("a/1")) = Suggest.current(
+            stories, PathStart(0, 0), open = { it != "a/2" }, read = { it in read }, last = 0, resumed = null,
             waits = { it == "a/2" }, via = { via },
         )
-        assertEquals("b/2", pick("b/2"))
+        assertEquals("b/2", pick("b/2", read = setOf("a/1", "b/1")))
+        // b/2 is a later chapter of b while b/1 is unread: b/1 instead (#800).
+        assertEquals("b/1", pick("b/2"))
         // Nothing open brings it in: on to another story, not a/3.
         assertEquals("b/1", pick(null))
+        // Nor when a/3 is what brings it in: the story's chapters come in order (#800).
+        assertEquals("b/1", pick("a/3"))
+        // Nor a later chapter of another story: with only a tried, b/2 isn't offered while b/1 is unread.
+        assertNull(Suggest.current(
+            stories, PathStart(0, 0), open = { it != "a/2" }, read = { it == "a/1" }, last = 0, resumed = null,
+            waits = { it == "a/2" }, via = { "b/2" }, order = listOf(0),
+        ))
+    }
+
+    @Test
+    fun `Home waits on a chapter its words lock and goes to another story, not a later chapter`() {
+        val stories = listOf(listOf("a/1", "a/2", "a/3"), listOf("b/1", "b/2"))
+        fun pick(open: (String) -> Boolean, last: Int?) =
+            Suggest.current(stories, PathStart(0, 0), open = open, read = { it == "a/1" }, last = last, resumed = null)
+        assertEquals("b/1", pick({ it != "a/2" }, last = 0))
+        assertEquals("b/1", pick({ it != "a/2" }, last = null))
+        assertEquals("a/2", pick({ true }, last = 0))
+        // Every story waiting, there's nothing to offer, never a later chapter.
+        assertNull(pick({ it != "a/2" && it != "b/1" }, last = 0))
     }
 
     @Test
     fun `with every chapter of the story read, there's no next in it`() {
         assertEquals(null, path(read = 10)(6))
         assertEquals(null, path(read = 10)(10))
+    }
+
+    @Test
+    fun `with nothing open and nothing due, a waiting story is said, not All read`() {
+        assertEquals(NextUp.Waiting("arrival/2"), Suggest.next(pace(), 0, null, null, anyRead = true, waiting = "arrival/2"))
+        assertEquals(NextUp.AllRead, Suggest.next<String>(pace(), 0, null, null, anyRead = true))
+        // Reviews still come first.
+        assertEquals(NextUp.Review<String>(3, backlog = false, orRead = null), Suggest.next(pace(), 3, null, null, anyRead = true, waiting = "arrival/2"))
     }
 
     @Test

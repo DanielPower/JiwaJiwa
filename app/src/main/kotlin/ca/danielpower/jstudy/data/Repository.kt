@@ -104,6 +104,9 @@ import ca.danielpower.jstudy.core.commonSources
 import ca.danielpower.jstudy.core.taughtEarlier
 import ca.danielpower.jstudy.core.toLearnFirst
 import ca.danielpower.jstudy.core.followNotes
+import ca.danielpower.jstudy.core.inOrder
+import ca.danielpower.jstudy.core.lastResort
+import ca.danielpower.jstudy.core.neverOpen
 
 data class Summary(
     val newCards: Int,
@@ -1330,7 +1333,7 @@ class Repository internal constructor(
      * ([StoryPath.lessonChapters]): reading one brings it in, lesson first.
      */
     private fun lessonChapters(chapters: List<ChapterEntry>): Map<String, List<ChapterEntry>> =
-        StoryPath.lessonChapters(chapters.filter { !it.read && !it.warmUp }) { it.gap }
+        StoryPath.lessonChapters(chapters.filter { !it.read && !it.warmUp && it.waitsFor == 0 }) { it.gap }
 
     /** The chapters that bring in [topic] on their own story's walk, in path order. */
     private fun introducing(topic: String, chapters: List<ChapterEntry>): List<ChapterEntry> {
@@ -1417,6 +1420,8 @@ class Repository internal constructor(
         parseCommonWords(assetText("stories/common.json"))
     }
 
+    private val commonSet: Set<Long> by lazy { commonWords.toHashSet() }
+
     private fun countGate(statuses: Map<Long, WordStatus>): Int =
         startedCommon(commonWords, statuses).also { pathOnce.get()?.gateCount = it }
 
@@ -1482,15 +1487,45 @@ class Repository internal constructor(
             })
         }.filter { !it.series.prologue || it.chapters.isNotEmpty() }
         val added = addedChapters(entries)
-        val bringing = lessonChapters(entries.flatMap { it.chapters })
+        val behind = addedBehind(entries)
+        // A story's chapters come in order (#800): each waits for the first unread one before it, so only that
+        // one can open, and a lesson is only ever pointed to at a chapter its story would offer.
+        val ordered = entries.map { s ->
+            s.copy(chapters = inOrder(s.chapters.map { c ->
+                val marked = if (c.story.pathId in behind) c.copy(addedBehind = true) else c
+                added[c.story.pathId]?.let { marked.copy(added = true, continues = it) } ?: marked
+            }))
+        }
         val common by lazy { gateCount() }
-        return entries.map { s ->
+        // A story whose first unread chapter nothing you can reach would open isn't stuck for good: it opens, lessons first.
+        // Kept open by a lesson read before it doesn't count, so one opened this way stays so through its lessons.
+        fun firstUnread(s: SeriesEntry) = s.chapters.filter { !it.read && (!it.atLevel || it.added) && !it.passed }
+        val stuck = neverOpen(
+            ordered.filter { !it.series.prologue }.map(::firstUnread),
+            { it.gap }, { it.gap.ready || it.keptOpen && it.chapter.story.id !in lessonRead }, commonSet, common,
+        ).toMutableSet()
+        // Home never offers a scene that waits on its chapter, which neverOpen reads: with nothing else open, the first
+        // story Home could offer that may wait (as its Waiting card would have named) opens too.
+        val scenes = sceneWaits(ordered)
+        lastResort(
+            ordered.filter { !it.series.prologue && it.series.id !in scenes }.mapNotNull { firstUnread(it).firstOrNull() },
+            { it.gap.ready || it.keptOpen || it in stuck },
+            { c -> c.series.kind == StoryKind.FOUNDATION || c.series.kind == StoryKind.CORE || ordered.any { s -> s.series.id == c.series.id && s.chapters.any { it.read || it.keptOpen } } },
+        )?.let(stuck::add)
+        val opened = if (stuck.isEmpty()) ordered else ordered.map { s ->
             s.copy(chapters = s.chapters.map { c ->
-                val more = added[c.story.pathId]
+                if (c !in stuck) c else {
+                    val first = c.newTopic ?: c.gap.keptOpenLesson(introduces[c.story.pathId])?.let(catalog::topic)
+                    val more = c.gap.topics.filter { it !in c.gap.gated && it != first?.id }.mapNotNull(catalog::topic)
+                    c.copy(unstuck = true, newTopic = first, moreLessons = more)
+                }
+            })
+        }
+        val bringing = lessonChapters(opened.flatMap { it.chapters })
+        return opened.map { s ->
+            s.copy(chapters = s.chapters.map { c ->
                 val missing = lockingTopics(c).map { t -> t to bringing[t.id]?.firstOrNull()?.let { it.series to it.chapter } }
-                if (more != null || missing.isNotEmpty()) {
-                    c.copy(added = more != null, continues = more ?: 0, missingTopics = missing, common = if (c.gap.gated.isEmpty()) 0 else common)
-                } else c
+                if (missing.isNotEmpty()) c.copy(missingTopics = missing, common = if (c.gap.gated.isEmpty()) 0 else common) else c
             })
         }
     }
@@ -1528,6 +1563,21 @@ class Repository internal constructor(
     private fun addedChapters(path: List<SeriesEntry>): Map<String, Int> =
         addedChapters(path, locked = false) ?: store.writing { addedChapters(path, locked = true)!! }
 
+    /**
+     * The chapters, by path id, added behind where you'd read to ([AddedChapters.behind]): not on the record of
+     * chapters you'd passed ([CHAPTERS_LISTED]), or pointed out as added ([CHAPTERS_PASSED]). Unlike
+     * [addedChapters], it counts locked ones and keeps those pointed out, as none of them holds its story up.
+     */
+    private fun addedBehind(path: List<SeriesEntry>): Set<String> {
+        val listed = store.getValue(CHAPTERS_LISTED)?.split(',')?.toHashSet().orEmpty()
+        val passed = store.getValue(CHAPTERS_PASSED)?.split(',')?.toHashSet().orEmpty()
+        return path.filter { !it.series.prologue }
+            .flatMap { s -> AddedChapters.behind(s.chapters) { it.read } }
+            .map { it.story.pathId }
+            .filter { it !in listed || it in passed }
+            .toHashSet()
+    }
+
     /** [addedChapters], or null when the record needs writing and the writer lock isn't held ([locked]), so a path that writes nothing never waits for a write. */
     private fun addedChapters(path: List<SeriesEntry>, locked: Boolean): Map<String, Int>? {
         val chapters = path.filter { !it.series.prologue }.map { it.chapters }
@@ -1562,7 +1612,12 @@ class Repository internal constructor(
             if (chapters.isEmpty()) return
             val listed = store.getValue(CHAPTERS_LISTED)?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty()
             val ids = chapters.flatMap { c -> if (c.continues > 0) c.series.chapters.map { it.story.id } else listOf(c.story.pathId) }
-            store.setValues(mapOf(CHAPTERS_LISTED to AddedChapters.surfaced(listed, ids).sorted().joinToString(",")))
+            val passed = store.getValue(CHAPTERS_PASSED)?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty()
+            val behind = chapters.filter { it.addedBehind }.map { it.story.pathId }
+            store.setValues(
+                mapOf(CHAPTERS_LISTED to AddedChapters.surfaced(listed, ids).sorted().joinToString(",")) +
+                    (if (behind.isEmpty()) emptyMap() else mapOf(CHAPTERS_PASSED to (passed + behind).sorted().joinToString(","))),
+            )
         }
     }
 
@@ -1635,6 +1690,15 @@ class Repository internal constructor(
         return StepToLearn(entry.gap.newWords, entry.newTopic)
     }
 
+    /**
+     * The lessons still to read before [story], in order: an open chapter's one, or every one an [ChapterEntry.unstuck]
+     * chapter takes. None for a chapter kept open, which takes one lesson and reads the rest unmet (#534).
+     */
+    fun lessonsBefore(story: StoryRef): List<GrammarTopic> {
+        val entry = chapterEntry(story) ?: return emptyList()
+        return if (entry.unstuck || entry.gap.ready) entry.lessons else emptyList()
+    }
+
     /** Why [chapterId] is locked: what it's missing, and where to pick that up. */
     fun lockInfo(chapterId: String): LockInfo? {
         val path = storyPath()
@@ -1646,7 +1710,8 @@ class Repository internal constructor(
         val grammar = entry.missingTopics.map { (topic, bringing) ->
             val gated = topic.id in entry.gap.gated
             val open = bringing?.takeUnless { gated }?.let { (_, c) -> chapters.firstOrNull { it.chapter.story.id == c.story.id } }
-            val later = introducing(topic.id, chapters).firstOrNull { it !== entry }?.series?.title
+            // Never its own story: its later chapters wait for this one.
+            val later = introducing(topic.id, chapters).firstOrNull { it !== entry && it.series.id != entry.series.id }?.series?.title
             LockTopic(topic, gated, open, later, open?.let(chapters::indexOf) ?: 0)
         }
         val sources = chapters
@@ -1672,6 +1737,7 @@ class Repository internal constructor(
             commonOf = if (entry.gap.gated.isEmpty()) null else entry.common to commonTotal(),
             own = introduces[entry.chapter.story.id]?.takeIf { it in entry.gap.topics }?.let(catalog::topic),
             commonSources = if (entry.gap.gated.isEmpty()) emptyList() else commonSources(entry, chapters, commonWords.toHashSet()),
+            first = story.firstOrNull { it.chapter.number == entry.waitsFor }.takeIf { entry.waitsFor != 0 },
         )
     }
 
@@ -2392,7 +2458,7 @@ class Repository internal constructor(
             is NextUp.Read -> next.chapter.item
             is NextUp.Review -> next.orRead?.item
             is NextUp.Done -> next.tomorrow?.item
-            NextUp.AllRead -> null
+            is NextUp.Waiting, NextUp.AllRead -> null
         }
     }
 
@@ -2496,12 +2562,12 @@ class Repository internal constructor(
         // A story waiting on the scene it carries on from is never suggested ([sceneWaits]).
         val waits = sceneWaits(path)
         fun ready(c: ChapterEntry) = c.ready && c.series.id !in waits
-        val open = chapters.filter { ready(it) && !it.read }
         val resumed = resumed(chapters, place)
         val lastSeries = chapters.filter { it.read }.maxByOrNull { it.story.readAt ?: 0 }?.series?.id
         // Kana you haven't practised count as something new, as they do for where the path starts.
         val unread = kanaState().unread
         val liked = likedGenres()
+        val order = suggestOrder(path, liked, place)
         // The chapter you left part way, else the next kana warm-up while there is one, else as Suggest.current picks.
         val current = Suggest.current(
             path.map { it.chapters },
@@ -2516,8 +2582,10 @@ class Repository internal constructor(
             waits = ::waitsOnGrammar,
             via = { lessonFor(it, chapters) },
             // Past the foundation and core, the library's best for you (#707).
-            order = suggestOrder(path, liked, place),
-        ) ?: open.firstOrNull()
+            order = order,
+            passed = { it.passed },
+        ) // Else a chapter at your level, read for the story: any open one is its story's first unread (#800).
+            ?: chapters.firstOrNull { ready(it) && !it.read }
         // Any story's next chapter with nothing new for you, worked out from what you know (#705), best first (#707).
         val nothingNew = nothingNew(path, liked, place).firstOrNull { it.story.id != current?.story?.id }
         val pace = pace(now)
@@ -2529,6 +2597,12 @@ class Repository internal constructor(
             anyRead = chapters.any { it.read },
             daysAway = daysAway,
             overdue = pace.backlog && overdue(now),
+            // With nothing to offer, the story that waits, in the order Home tries them, so Home says why (#800): one of
+            // the foundation or core, or one you've started; a library story you haven't is left to "Opens as you learn".
+            waiting = if (current != null) null else order.firstNotNullOfOrNull { i ->
+                path[i].takeIf { s -> s.series.kind == StoryKind.FOUNDATION || s.series.kind == StoryKind.CORE || s.chapters.any { it.read || it.keptOpen } }
+                    ?.first?.takeIf { c -> !c.ready && !c.warmUp }
+            },
         )
     }
 
@@ -2547,11 +2621,15 @@ class Repository internal constructor(
     fun storyOrder(path: List<SeriesEntry>): List<SeriesEntry> = suggestOrder(path, likedGenres(), readerPlace()).map { path[it] }
 
     /** Whether grammar locks [entry], so its story stops there rather than skip it ([Suggest.after]). */
-    fun waitsOnGrammar(entry: ChapterEntry) = !entry.ready && !entry.read && entry.gap.grammarLocked
+    fun waitsOnGrammar(entry: ChapterEntry) = !entry.ready && !entry.read && entry.waitsFor == 0 && entry.gap.grammarLocked
 
-    /** The open chapter of [chapters] that brings in what [entry] waits on, as its lock sheet leads with ([LockInfo.grammar]). */
+    /**
+     * The open chapter of [chapters] that brings in what [entry] waits on, as its lock sheet leads with ([LockInfo.grammar]),
+     * when it's the first of its story you haven't read: Next never offers a later one first (#800).
+     */
     fun lessonFor(entry: ChapterEntry, chapters: List<ChapterEntry>): ChapterEntry? =
         entry.missingTopics.firstNotNullOfOrNull { it.second }?.let { (_, c) -> chapters.firstOrNull { it.chapter.story.id == c.story.id } }
+            ?.takeIf { c -> chapters.firstOrNull { it.series.id == c.series.id && !it.read && (!it.atLevel || it.added) && !(it.passed && !it.ready) } === c }
 
     /** Whether a review was due before today, so it slipped past a study day. */
     private fun overdue(now: Long): Boolean {
@@ -2726,6 +2804,8 @@ class Repository internal constructor(
         private const val LEVEL_FILL = "level_fill"
         /** The chapters, by path id, that aren't new to you: every one not behind you, and those pointed out ([AddedChapters]). */
         private const val CHAPTERS_LISTED = "chapters_listed"
+        /** The chapters, by path id, pointed out as added behind you: they stay [ChapterEntry.addedBehind] once [CHAPTERS_LISTED] has them. */
+        private const val CHAPTERS_PASSED = "chapters_passed"
         /** The branch story Home last named, its day, and those it won't name again ([BranchMention.Record]). */
         private const val BRANCH_MENTION = "branch_mention"
         /** The library genres you like, as comma-separated ids; empty once asked and skipped (#684). */

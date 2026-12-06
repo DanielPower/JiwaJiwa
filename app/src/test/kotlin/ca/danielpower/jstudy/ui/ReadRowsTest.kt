@@ -221,7 +221,9 @@ class ReadRowsTest {
     @Test
     fun `a folded story numbers the chapter open next when it isn't the first`() {
         assertEquals("Easy read", branchStatus(series("sora", chapters = 8)))
-        assertEquals("Ch. 4 · Easy read", branchStatus(branch(series("sora", chapters = 8), locked = 3)))
+        // Chapters 1 to 3 locked: the story waits on them, never offering 4 first (#800).
+        assertEquals("More opens up as you learn", branchStatus(branch(series("sora", chapters = 8), locked = 3)))
+        assertEquals("Ch. 4 · Easy read", branchStatus(branch(series("sora", chapters = 8, read = 3))))
         assertEquals("1 new word", branchStatus(branch(series("sora", chapters = 8), newWord = 1)))
         assertEquals("Ch. 2 · 1 new word", branchStatus(branch(series("sora", chapters = 8, read = 1), newWord = 2)))
         // Something new further on, so the open one isn't called an easy read.
