@@ -3,7 +3,7 @@
   "plot": "Summer turns to autumn and Miho waits for the results without drawing, until Kenta tells her to start the next one; then the woman from the publisher calls: she's an editor, and she's read it.",
   "paragraphs": [
     [["マンガを送ってから、毎日が静かだ。", "Since I sent off the manga, every day has been quiet."]],
-    [["朝、仕事に行く。", "In the morning, I go to work."], ["夜、帰る。", "At night, I come home."], ["描かない。", "I don't draw."]],
+    [["朝、仕事に行く。", "In the morning, I go to work."], ["夜、帰る。", "At night, I come home."], ["描かない。", "I don't draw."], ["仕事と、家だけ。", "Just work and home."]],
     [["ノートを見るとき、マンガの主人公を思い出す。", "Whenever I look at my notebook, I think of my heroine."], ["主人公は、今、どこで歌っている？", "Where is she singing now?"]],
     [["夏が終わって、秋になった。", "Summer ended, and it turned to autumn."], ["朝と夜は、ちょっと寒い。", "Mornings and nights are a little cold."]],
     [["コンテストの結果は、秋の雑誌に出る。", "The contest results come out in an autumn issue of the magazine."], ["結果まで、あと少し。", "Not long now till the results."]],
@@ -22,7 +22,7 @@
     [["ダイチ|「俺の汗も、かっこよかった！」", "\"And my sweat looked cool!\""]],
     [["三人の音を聞いて、ちょっと元気になった。", "Listening to the three of them, I cheered up a little."]],
     [["夜、ユキの部屋で、コーヒーを飲んでいた。", "That night, I was having coffee in Yuki's room."]],
-    [["ケンタさんが、仕事から帰った。", "Kenta got back from work."], ["眠い顔だ。", "He looked sleepy."]],
+    [["ケンタさんが、仕事から帰った。", "Kenta got back from work."], ["眠そうな顔だ。", "He looked sleepy."]],
     [["ケンタ|「…描いてる？」", "\"…Are you drawing?\""], ["ミホ|「…描いてない。」", "\"…No.\""]],
     [["ケンタ|「描かなきゃ。次のマンガ。」", "\"You have to. The next one.\""], ["ケンタ|「結果より、次が大事。」", "\"The next one matters more than the results.\""]],
     [["ケンタ|「ゲームも、一つ終わったら、次のゲーム。」", "\"Same with games. Once one's done, it's the next one.\""], ["ケンタ|「終わった後で、待つ時間は、ない。」", "\"There's no time to sit and wait after.\""]],
@@ -39,7 +39,7 @@
     [["ミホ|「…はい！行けます！」", "\"…Yes! I can!\""]],
     [["佐藤|「明日、待っています。」", "\"I'll see you tomorrow.\""]],
     [["電話が終わった後で、ユキに電話した。", "When the call was over, I called Yuki."]],
-    [["ユキ|「結果は？」", "\"What's the result?\""], ["ミホ|「わからない！でも、明日、出版社に行く！」", "\"I don't know! But I'm going to the publisher tomorrow!\""]],
+    [["ユキ|「結果は？」", "\"What's the result?\""], ["ミホ|「わからないけど、明日、出版社に行く！」", "\"I don't know, but I'm going to the publisher tomorrow!\""]],
     [["ユキ|「…私も、行く。」", "\"…I'm coming too.\""]]
   ]
 }
