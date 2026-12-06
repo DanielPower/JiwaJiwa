@@ -1,0 +1,18 @@
+{
+  "title": "The mirror",
+  "plot": "Erika takes over her late grandfather's secondhand shop. In the back room stands a tall old mirror with a note in his handwriting: not for sale. In it, the room is a little different, the street outside is old, and she isn't there. A boy is.",
+  "meets": [
+    {"name": "エリカ", "about": "Twenty-nine; takes over her late grandfather's secondhand shop", "voice": "woman", "pitch": 0.97}
+  ],
+  "paragraphs": [
+    [["朝、エリカは、古い店の前に立っていた。", "One morning, Erika stood in front of an old shop."], ["おじいちゃんの店だ。", "It was her grandfather's shop."], ["おじいちゃんは、冬に死んだ。", "He had died in the winter."], ["家族で話して、店の鍵は、エリカが持つことになった。", "The family talked it over, and Erika was to keep the keys."], ["今日から、ここはエリカの店だ。", "From today, it was hers."], ["まだ少し寒い、春の朝だった。", "It was a spring morning, still a little cold."]],
+    [["エリカは、鍵を開けて、中に入った。", "She unlocked the door and went in."], ["店の中は、暗くて、少し寒い。", "Inside, it was dark and a little cold."], ["古い椅子、古い時計、古いカメラ、古い本。", "Old chairs, old clocks, old cameras, old books."], ["全部、おじいちゃんが集めた物だ。", "All things her grandfather had collected."], ["おじいちゃんは、ここで古い物を売っていた。", "He had sold old things here."], ["でも、お客さんは、あまり来なかった。", "But customers didn't come often."]],
+    [["エリカは、子供のころ、よくここに来た。", "As a child, Erika had often come here."], ["おじいちゃんは、エリカの話を聞くのが好きだった。", "Her grandfather had loved hearing her talk."], ["学校の話、友達の話、近所の猫の話。", "About school, about friends, about the cats in the neighborhood."], ["おじいちゃんは、いつも、ゆっくり聞いてくれた。", "He always listened, and took his time."], ["そして、最後に、いつも同じ言葉を言った。", "And at the end, he always said the same words."], ["「なるほど、なるほど。」", "\"I see, I see.\""], ["エリカが何を話しても、おじいちゃんは、そう言って笑った。", "Whatever Erika told him, he'd say that and smile."], ["エリカは、その言葉が好きだった。", "Erika had loved that."]],
+    [["エリカは、店の中を見た。", "Erika looked around the shop."], ["物が多すぎる。", "There was far too much stuff."], ["エリカ|「この店、どうしよう。」", "\"What do I do with this shop?\""], ["売る？", "Sell it?"], ["自分でやる？", "Run it herself?"], ["まだ、決めていない。", "She hadn't decided yet."], ["エリカ|「古い紙から、捨てよう。」", "\"I'll start by throwing out the old papers.\""]],
+    [["店の後ろに、小さい部屋がある。", "Behind the shop was a small room."], ["そこに、大きな鏡が一つあった。", "In it stood one big mirror."], ["エリカの背より高い、古い鏡だ。", "An old mirror, taller than she was."], ["鏡の前に、紙があった。", "There was a piece of paper in front of it."], ["おじいちゃんの字だ。", "In her grandfather's handwriting:"]],
+    [["『この鏡は、売らない。』", "\"This mirror is not for sale.\""]],
+    [["エリカ|「売らない？どうして？」", "\"Not for sale? Why not?\""]],
+    [["エリカは、鏡の前に立った。", "Erika stood in front of the mirror."], ["鏡の中にも、同じ部屋がある。", "In the mirror was the same room."], ["でも、何か違う。", "But something was different."], ["壁の色が、少し明るい。", "The walls were a little brighter."], ["机の上に、白い花がある。", "There were white flowers on the desk."], ["そして、鏡の中に、エリカがいない。", "And Erika wasn't in the mirror."], ["エリカは、自分の手を見た。", "She looked at her own hands."], ["手は、ちゃんとここにある。", "They were right there."], ["エリカは、鏡に手を置いた。", "She put a hand on the mirror."], ["冷たい。", "It was cold."], ["もう一度、鏡を見る。", "She looked at the mirror again."], ["鏡の中の窓から、外の道が見えた。", "Through the window in the mirror, she could see the street outside."], ["車がない。コンビニもない。", "No cars. No convenience store."], ["着物の女の人が、ゆっくり歩いている。", "A woman in a kimono was walking slowly by."]],
+    [["その時、鏡の中の部屋に、男の子が入ってきた。", "Just then, a boy came into the room in the mirror."], ["まだ小さい男の子だ。", "He was still small."], ["男の子は、鏡の前で止まった。", "He stopped in front of the mirror."], ["そして、エリカを見た。", "And looked at Erika."], ["エリカは、声が出なかった。", "Erika couldn't make a sound."]]
+  ]
+}
