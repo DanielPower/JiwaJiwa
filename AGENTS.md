@@ -133,7 +133,13 @@ Study and scheduling:
   one sense. Cards and a chapter's end page cut it to its first glosses,
   up to three and about 40 characters, without bracketed notes except on an
   English → Japanese card's front, where a note tells close words apart
-  (いる's "to be (of animate objects)"; core `Gloss.brief`, #608), unless a
+  (いる's "to be (of animate objects)"; core `Gloss.brief`, #608); a note
+  that makes it negative always stays: "(not)", "(not even)", "(never)" and
+  "(with neg. verb)" and the like (全然 "(not) at all", `Gloss.plain`,
+  #882). Pronouns that differ only by who says them have a short note of
+  their own, on both sides of the card, the end page and the pane's first
+  line, from an explicit list (俺 "I; me (male, casual)", 私 "I; me (polite;
+  casual for women)"; core `SenseNotes`, Lesson Planner, #882), unless a
   chapter pins one gloss, shown as pinned both ways (浴びる "to dash over
   oneself (e.g. water)", `stories/glosses.json`, #768); the word's
   page and the reader's pane keep it whole, the pinned gloss first. A use the reader's repairs

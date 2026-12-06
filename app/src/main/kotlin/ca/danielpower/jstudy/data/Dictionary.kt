@@ -5,6 +5,7 @@ import android.content.res.AssetManager
 import android.database.sqlite.SQLiteDatabase
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.Kanji
+import ca.danielpower.jstudy.core.SenseNotes
 import ca.danielpower.jstudy.core.StoryGloss
 import ca.danielpower.jstudy.core.StoryReadings
 import ca.danielpower.jstudy.core.StorySenses
@@ -50,7 +51,7 @@ data class Word(
      * Every meaning a screen shows for the word, with the stories' pins ([StoryGloss], #808):
      * cards, the end page, the word's page, the pane, rows and kana examples all go through it.
      */
-    val meanings: StoryGloss by lazy { StoryGloss(senses.map { it.glosses }, storySenseIndex, storyGloss) }
+    val meanings: StoryGloss by lazy { StoryGloss(senses.map { it.glosses }, storySenseIndex, storyGloss, SenseNotes.byWord[id]) }
 
     /**
      * The sense the stories teach: the one a chapter pins (うまい, delicious,
@@ -63,7 +64,7 @@ data class Word(
      * none, and its glosses, a pinned one first ([StoryGloss.pane], [StoryGloss.glosses]).
      */
     fun paneSenses(limit: Int = 3): List<Pair<Int?, List<String>>> =
-        meanings.pane(limit).map { (number, i) -> number to meanings.glosses(i) }
+        meanings.pane(limit).map { (number, i) -> number to meanings.paneGlosses(i) }
 
     /**
      * The meaning a card or a chapter's end page shows: the pinned [storyGloss], else

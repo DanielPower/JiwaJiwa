@@ -325,7 +325,7 @@ data class StoryReading(
      */
     fun paneSenses(entry: Word, word: ReadingWord? = null): List<Pair<Int?, List<String>>> {
         val meant = entry.meaning(word?.sense, word?.gloss)
-        return if (warmUp) listOfNotNull(meant.meanings.sense).map { null to meant.meanings.glosses(it) } else meant.paneSenses()
+        return if (warmUp) listOfNotNull(meant.meanings.sense).map { null to meant.meanings.paneGlosses(it) } else meant.paneSenses()
     }
 
     /** Whether word [id] is one you've started (or set aside), rather than new to you. */
