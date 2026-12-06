@@ -9,6 +9,7 @@
     [["木村さんは、アレックスを見た。", "Kimura-san saw Alex."], ["木村さん|「アレックスさん！久しぶりだね。」", "\"Alex! It's been a while.\""]],
     [["アレックス|「久しぶりです！先生、元気ですか？」", "\"It's been a while! How are you, Sensei?\""], ["木村さん|「元気だよ。」", "\"I'm well.\""], ["木村さん|「ケンタさんのゴミは、今も、コーヒーだけどね。」", "\"Kenta's trash is still all coffee, mind you.\""]],
     [["木村さん|「アレックスさんの話、ユキちゃんから、よく聞いたよ。」", "\"Yuki's told me a lot about you.\""]],
+    {"note": "ユキちゃん: ちゃん is a friendly, familiar さん, used for children and close friends, and by older people for younger ones."},
     [["ユキの顔が、また赤い。", "Yuki's face was red again."]],
     [["木村さん|「ホテルじゃなくて、ここにいるの？」", "\"You're staying here, not at a hotel?\""], ["アレックス|「はい。机の横に。」", "\"Yes. Beside the table.\""]],
     [["木村さん|「机の横！？」", "\"Beside the table?!\""], ["ミホ|「狭いけど、いいの！」", "\"It's cramped, but it's fine!\""]],
