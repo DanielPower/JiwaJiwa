@@ -73,7 +73,7 @@ Kenta's tall older brother Tetsu gets home from work and walks them up the hill 
 
 Kenta goes in to see his father, who is in a hospital bed with buttons, the TV on. Neither knows what to say. His father calls how he hurt his leg a stupid story, has given up cigarettes and doesn't know what to do with his hands, and says animals come down from the hill at night. Then they talk about the news, and his father asks who drove.
 
-- 200 words; 6 new of 6 allowed.
+- 202 words; 6 new of 6 allowed.
 - New: ベッド (N5), ボタン (N5), つまらない (N5), たばこ (N5), 吸う (すう, N5), 動物 (どうぶつ, N5).
 
 ## Known at the end
