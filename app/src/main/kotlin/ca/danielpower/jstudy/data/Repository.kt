@@ -10,6 +10,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 import ca.danielpower.jstudy.core.Answer
 import ca.danielpower.jstudy.core.Card
+import ca.danielpower.jstudy.core.PartOfSpeech
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.DailyLimits
 import ca.danielpower.jstudy.core.Direction
@@ -923,7 +924,7 @@ class Repository internal constructor(
         return WordDetail(
             word = word,
             forms = dictionary.forms(wordId),
-            partsOfSpeech = word.senses.map { sense -> sense.partsOfSpeech.joinToString(", ") { names[it] ?: it } },
+            partsOfSpeech = word.senses.map { sense -> sense.partsOfSpeech.joinToString(", ") { PartOfSpeech.plain(it, names[it]) } },
             cards = store.cards("word_id = ?", arrayOf(wordId.toString()), "direction"),
             mastery = store.progress(wordId).mastery,
             suspended = store.isSuspended(wordId),
