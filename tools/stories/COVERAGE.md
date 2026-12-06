@@ -12,13 +12,13 @@ How many of the most common words a learner meets who reads the foundation, and 
 
 | Reading | Words | Of the 1,000 most common | Of the 3,000 |
 | --- | --- | --- | --- |
-| The foundation (to `white-car/to-the-sea`) | 621 | 365 | 531 |
-| The foundation and everyday stories (none yet) | 621 | 365 | 531 |
-| The foundation and food stories (none yet) | 621 | 365 | 531 |
-| The foundation and mystery stories (none yet) | 621 | 365 | 531 |
-| The foundation and fantasy stories (none yet) | 621 | 365 | 531 |
-| The foundation and travel stories (none yet) | 621 | 365 | 531 |
-| The foundation and every library story | 850 | 381 | 603 |
+| The foundation (to `kentas-village/the-back-seat`) | 682 | 375 | 589 |
+| The foundation and everyday stories (none yet) | 682 | 375 | 589 |
+| The foundation and food stories (none yet) | 682 | 375 | 589 |
+| The foundation and mystery stories (none yet) | 682 | 375 | 589 |
+| The foundation and fantasy stories (none yet) | 682 | 375 | 589 |
+| The foundation and travel stories (none yet) | 682 | 375 | 589 |
+| The foundation and every library story | 864 | 388 | 614 |
 
 ## Kana read as one word
 
