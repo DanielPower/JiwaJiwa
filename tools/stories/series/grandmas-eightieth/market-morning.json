@@ -1,6 +1,6 @@
 {
   "title": "Market morning",
-  "plot": "Wataru goes shopping with Grandma along the old shopping street east of the station. Everyone knows her, and everyone is kind: the greengrocer gives her an apple, and she bites into it to show off her teeth. Beef for the aunt, chicken for Dad, a fish for Mike, and more bags than Wataru can carry.",
+  "plot": "Wataru goes shopping with Grandma along the old shopping street east of the station. Everyone knows her, and everyone is kind: the greengrocer gives her an apple, and she bites into it to show off her teeth. Beef for their aunt, Dad's quiet older sister, who was only ever loud about beef as a girl; chicken for Dad, a fish for Mike, and more bags than Wataru can carry.",
   "paragraphs": [
     [
       [
@@ -130,6 +130,14 @@
       [
         "鶏肉と豚肉を、たくさん買った。",
         "We bought lots of chicken and pork."
+      ],
+      [
+        "店の人|「今日は、たくさんだね！」",
+        "\"That's a lot today!\""
+      ],
+      [
+        "おばあちゃん|「週末は、二十人だからね。」",
+        "\"There'll be twenty of us this weekend.\""
       ]
     ],
     [
@@ -164,8 +172,32 @@
     ],
     [
       [
-        "ワタル|「伯母さん、牛肉が好きなんだ。知らなかった。」",
-        "\"Our aunt likes beef? I didn't know that.\""
+        "ワタル|「伯母さん、牛肉が好きなんだ。」",
+        "\"Our aunt likes beef?\""
+      ]
+    ],
+    [
+      [
+        "伯母さんは、東京の、お父さんのお姉さんだ。",
+        "Our aunt is Dad's older sister, the one in Tokyo."
+      ]
+    ],
+    [
+      [
+        "おばあちゃん|「伯母さんは、子供のときから、静かだったの。」",
+        "\"Your aunt was a quiet one, even as a little girl.\""
+      ],
+      [
+        "おばあちゃん|「でも、牛肉の日だけは、声が大きかったの。今は、静かに食べるけどね。」",
+        "\"Except on beef days. Then she got loud. These days she eats it quietly, mind you.\""
+      ],
+      [
+        "ワタル|「伯母さんの、そんな話、初めて聞いた。」",
+        "\"I've never heard that about her.\""
+      ],
+      [
+        "僕は、少し笑ってしまった。",
+        "I couldn't help laughing a little."
       ]
     ],
     [
@@ -188,8 +220,8 @@
     ],
     [
       [
-        "おばあちゃん|「これは、ミケの。動物も、家族だからね。」",
-        "\"This one's for Mike. Animals are family too.\""
+        "おばあちゃん|「これは、ミケの。猫も、家族だからね。」",
+        "\"This one's for Mike. Cats are family too.\""
       ]
     ],
     [
@@ -276,6 +308,10 @@
       [
         "魚が、わかるみたいだ。",
         "She seemed to know about the fish."
+      ],
+      [
+        "ミケは、魚の前に座って、ずっと僕を見ていた。",
+        "Mike sat down by the fish and kept her eyes on me."
       ],
       [
         "果物は、テーブルの上に置いた。",
