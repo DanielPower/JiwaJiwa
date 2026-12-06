@@ -51,6 +51,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -136,14 +137,19 @@ fun WashiIconButton(icon: ImageVector, description: String, onClick: () -> Unit,
     }
 }
 
-/** A filter: ink when on, an ink outline when off. */
+/**
+ * A filter: ink when on, an ink outline when off. A screen reader hears a
+ * radio button, or with [combines], for filters you can pick several of, a
+ * check box.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WashiChip(selected: Boolean, onClick: () -> Unit, label: String, enabled: Boolean = true) {
+fun WashiChip(selected: Boolean, onClick: () -> Unit, label: String, enabled: Boolean = true, combines: Boolean = false) {
     FilterChip(
         selected = selected,
         onClick = onClick,
         label = { Text(label) },
+        modifier = if (combines) Modifier else Modifier.semantics { role = Role.RadioButton },
         enabled = enabled,
         colors = FilterChipDefaults.filterChipColors(
             labelColor = MaterialTheme.colorScheme.onSurface,

@@ -128,6 +128,11 @@ a "Look up …" action a word, its Japanese said by the pinned readings
 (`WordSpeech.said`), and a line's new words named in its state. New text drawn word by word there needs
 `readAsOne` too.
 
+Name what only shows a symbol (the − and + steppers, あ at each text size,
+1.0×) and hide decoration like the grade buttons' ○ and ×. `WashiChip` is a
+radio button; put `selectableGroup()` on a pick-one row, and pass `combines`
+for filters you can pick several of.
+
 ## UI text
 
 UI text is plain English strings. Design marks such as the 済/読了
