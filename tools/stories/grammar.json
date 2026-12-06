@@ -2178,5 +2178,72 @@
     "more": [
       "To someone you're polite with, it's でしたっけ: 名前、何でしたっけ？ What was your name again?"
     ]
+  },
+  {
+    "id": "uchi-ni",
+    "title": "～うちに",
+    "title_en": "While (still)",
+    "points": [
+      "uchi-ni"
+    ],
+    "summary": "～うちに says to do something while a state lasts, before it changes: 暗いうちに, while it's still dark.",
+    "parts": [
+      [
+        "パンは、暗いうちに作るんです。",
+        "Bread gets made while it's still dark."
+      ],
+      "Put うちに after an i-adjective (暗いうちに), a na-adjective with な (静かなうちに), a noun with の (冬のうちに), or a verb as you'd say it plainly, often with ～ている or ～ない: 寝ているうちに, 忘れないうちに. What comes before it is something that won't last.",
+      [
+        "熱いうちに、食べて。",
+        "Eat it while it's hot."
+      ],
+      "～前に looks at the change itself, and ～うちに at the time before it: 暗くなる前に, before it gets dark; 明るいうちに, while it's still light."
+    ],
+    "forms": {
+      "head": [
+        "Word",
+        "While …"
+      ],
+      "rows": [
+        [
+          "暗い",
+          "暗いうちに",
+          "while it's dark"
+        ],
+        [
+          "若い",
+          "若いうちに",
+          "while you're young"
+        ],
+        [
+          "静か",
+          "静かなうちに",
+          "while it's quiet"
+        ],
+        [
+          "冬",
+          "冬のうちに",
+          "while it's winter"
+        ],
+        [
+          "寝ている",
+          "寝ているうちに",
+          "while someone's asleep"
+        ],
+        [
+          "忘れない",
+          "忘れないうちに",
+          "before you forget"
+        ]
+      ]
+    },
+    "more": [
+      [
+        "若いうちに、色々やったほうがいいですよ。",
+        "You should try all sorts of things while you're young."
+      ],
+      "With ない, it says do it before something happens: 忘れないうちに, before I forget.",
+      "知らないうちに means without noticing: 知らないうちに、寝ていた, I fell asleep without knowing it."
+    ]
   }
 ]

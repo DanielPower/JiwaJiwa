@@ -114,6 +114,9 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | エリカ (The Mirror at the Back, 29) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
 | 上田さん (Erika's neighbor, in her seventies) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
 | 鏡の男の子 (the boy in the mirror, about ten) | 陽菜 Hina | Fish official | `bf5634e34ee5489991fe687ad0d202c5` | Fish Official |
+| ヤヨイ (The First Bus, 32) | 結衣 Yui | Fish official | `88b4365cf39d46e980f07cce0dab0478` | Fish Official |
+| トモヤ (The First Bus, 34) | 涼太 Ryota | Fish official | `cbe9a9a0dde34b279a9e1b5da6e766b5` | Fish Official |
+| 運転手さん (drives the first bus, about sixty) | 健太 Kenta | Fish official | `7873f381e4c34277a6d64cf861fe809e` | Fish Official |
 | ホノカ (The Last Boxes, 27) | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
 | ホノカの母 (Honoka's mother, on the phone) | 陽子 Yoko | Fish official | `d0c0671126c449a786160aeeae2ad737` | Fish Official |
 | ウメ (Yone's old friend, about eighty) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
@@ -351,3 +354,16 @@ just heard. ナギサ, 13, is 結衣 Yui, as ナツキ, 14, is: Fish has no offi
 girl's voice, and Yui's only part on the core is ハナ in The Interview,
 after this story's start. ツバサ, 11, is 陽菜 Hina, the softer boy's voice, as
 ハヤト and ソウタ are; on the core it's フウカ, who comes later.
+
+The First Bus, from the end of Kenta's Team (`core-3`), has its own cast of
+three, all in Fish official voices no one on its walk speaks in, and the
+usual narrator. ヤヨイ, a 32-year-old nurse, is 結衣 Yui, as ナツキ and ミカ
+are. トモヤ, a 34-year-old baker, is 涼太 Ryota, as コウジ (also 34) is. The
+driver, about sixty, is 健太 Kenta, as 岡田さん is; on the walk that voice
+is only Kenta's father, who stays in Kenta's Village, while the other older
+men's voices (拓也, 浩明, じん) speak in the stories just before it. Their
+phone pitches sit apart from each other: ヤヨイ 1.05, トモヤ 1.0, the driver
+0.86. They were first planned as チカ and トモ, but チカ is one kana from
+チエ and ミカ, and トモ from モモ.
+ヤヨイ and トモヤ are each at least two kana from every name in the
+stories; チヒロ, tried next, was one from ヒロ.
