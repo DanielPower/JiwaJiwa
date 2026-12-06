@@ -3,10 +3,12 @@
   "plot": "Back in Canada, Alex wakes to the first snow and sends a photo to the share house's group chat; Sora says Hokkaido has more, Kenta says autumn is better, and Alex heads off to his new job.",
   "paragraphs": [
     [["朝、外を見た。", "In the morning, I looked outside."], ["雪だ。", "Snow."]],
+    {"note": "Alex tells this story, from home in Canada: the lines without a name are his."},
     [["カナダの冬は、早い。", "Winter comes early in Canada."], ["東京は、まだ秋だ。", "In Tokyo it's still autumn."]],
     [["去年の今は、東京にいた。", "This time last year, I was in Tokyo."], ["店長のラーメン屋で、バイトをしていた。", "Working at the manager's ramen shop."]],
     [["雪の写真を撮って、みんなに送った。", "I took a photo of the snow and sent it to everyone."]],
     [["東京は、もう夜だろう。", "It'll be night in Tokyo by now."], ["でも、メッセージが来た。", "But the messages came in."]],
+    {"note": "だろう is a guess, like でしょ said to yourself: もう夜だろう, it'll be night by now."},
     [["ソラ|「雪！？もう！？」", "\"Snow?! Already?!\""]],
     [["アレックス|「もう雪！カナダの冬は、早いよ。」", "\"Snow already! Winter comes early in Canada.\""]],
     [["ソラ|「北海道も、もう雪かな。」", "\"I bet it's snowing in Hokkaido too.\""]],

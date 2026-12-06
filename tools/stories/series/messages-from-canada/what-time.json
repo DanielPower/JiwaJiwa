@@ -8,6 +8,7 @@
     [["アレックス|「朝の九時。」", "\"Nine in the morning.\""]],
     [["ミホ|「東京は、夜の十時だよ。」", "\"It's ten at night in Tokyo.\""]],
     [["ケンタ|「日本のほうが、十三時間早い。」", "\"Japan's thirteen hours ahead.\""]],
+    {"note": "Numbers past ten are built from parts: 十三 is 十 and 三, ten and three, so thirteen, and 十一 is eleven. A number before 十 multiplies it: 三十 is thirty."},
     [["アレックス|「だから、俺の朝は、みんなの夜。」", "\"So my morning is your night.\""]],
     [["ソラ|「アレックスさんが寝る時間に、僕は大学！」", "\"When you go to bed, I'm at university!\""]],
     [["ユキ|「アレックス、今、起きたの？」", "\"Alex, did you just get up?\""]],
