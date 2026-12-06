@@ -95,6 +95,7 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | 竹内さん (Saki's father, a diner cook) | 健太 Kenta | Fish official | `7873f381e4c34277a6d64cf861fe809e` | Fish Official |
 | マコト (Kimura-san's son, about forty-five) | まこと Makoto | Fish official | `59a78821a8924989b70d2a63d588e8eb` | Fish Official |
 | ケンタの姉 (Kenta's older sister, in her thirties) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
+| リンの父 (Rin's father, in his sixties) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -260,3 +261,11 @@ else.
 ケンタの姉, Kenta's older sister in Osaka, is 真央 Mao ("thirty-one, calm"), as アオイ, サエ, チエ and
 アヤ are in branches off this walk; her mother, きょうこ Kyoko, is a few
 stories back. Her label follows ケンタの母 and ケンタの父.
+
+Its last Saturday brings in リンの父, Rin's father, in his sixties, with two
+lines: 拓也 Takuya. The lower `pitch` in his `meets` only changes the phone's
+voice; his recorded clips are Takuya as he is. Takuya is 石井さん in Spring Next Door
+and Kenta's uncle in Kenta's Village, both on this walk but stories back and
+with few lines; the other official voices near his age are Kimura-san
+(浩明 Hiroaki), who is in the same scene, and 健太 Kenta, Kenta's father,
+a quiet, gruff father like this one, which would blur the two.
