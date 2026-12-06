@@ -8,6 +8,7 @@
     [["ユキ|「うるさかった？ごめん。」", "\"Was I loud? Sorry.\""], ["ソラ|「うるさくないです！いい歌です！」", "\"Not at all! It's a great song!\""]],
     [["ユキ|「新しい曲だよ。誰も知らない。」", "\"It's a new song. Nobody knows it.\""]],
     [["ソラ|「ユキさん、ライブで歌うんですか？」", "\"Yuki, do you sing at your gigs?\""], ["ユキ|「私は、ベース。」", "\"I play bass.\""]],
+    {"note": "私, I, is what most women say, and anyone speaking politely. 僕 and 俺 are men's words."},
     [["ユキ|「友達のバンドで、ベースをやってるの。」", "\"I play bass in friends' bands.\""], ["ユキ|「私のバンドじゃないよ。」", "\"Not my own band.\""]],
     [["ソラ|「友達のバンドは、ライブ、ありますか？」", "\"Does your friends' band have gigs?\""], ["ユキ|「あるよ。来る？」", "\"Yeah. Want to come?\""], ["ソラ|「行きます！」", "\"I'll be there!\""]],
     [["ソラ|「でも、歌、うまいじゃないですか。」", "\"But you're a good singer.\""]],

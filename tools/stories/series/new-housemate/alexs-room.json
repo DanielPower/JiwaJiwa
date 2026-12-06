@@ -13,6 +13,7 @@
     [["ユキ|「アレックスがいない。寂しいよ。」", "\"Alex is gone. I miss him.\""]],
     [["ユキ|「でも、今はソラがいるね。」", "\"But now you're here.\""], ["ソラ|「はい！」", "\"Yes!\""]],
     [["夜。", "Night."], ["僕の新しい部屋。", "My new room."]],
+    {"note": "From here Sora tells the story: the lines without a name are his. 僕, I, is how many boys and young men say it; it's softer than 俺."},
     [["ボン、ボン。", "Boom, boom."]],
     [["ソラ|「…ベース？」", "\"…A bass?\""], ["ユキさんの部屋から、ベースだ。", "A bass, from Yuki's room."]],
     [["ソラ|「うるさい…」", "\"So loud…\""]]
