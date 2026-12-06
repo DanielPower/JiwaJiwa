@@ -148,9 +148,10 @@ walk, and the rest are young women, so Yoko stays.
 
 Kenta's Village, after The White Car, takes the reader to Kenta's family,
 and every voice in it is an official one already cast, mostly in branches
-off its walk. ケンタの父, about sixty, a quiet taxi driver, is 健太 Kenta, Sora's
-father in Summer in Hokkaido and the uncle in Grandma's Eightieth, both
-branches, so no one on this walk shares it; 拓也 Takuya, the other man's voice
+off its walk. ケンタの父, about sixty, a quiet taxi driver, is never named in
+the text; he speaks with the Fish voice called 健太 Kenta (the voice's name,
+not his), the voice of Sora's father in Summer in Hokkaido and the uncle in
+Grandma's Eightieth, both branches, so no one on this walk shares it; 拓也 Takuya, the other man's voice
 near his age, is 石井さん on this walk. ケンタの母, in her late fifties, is
 きょうこ Kyoko. Every official woman's voice near her age is heard on this
 walk already: Kyoko is 佐藤 in Kenta's First Job, several stories back, while
