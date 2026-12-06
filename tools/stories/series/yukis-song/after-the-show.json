@@ -20,6 +20,7 @@
     [["アレックス|「でも、飛行機が遅れて、空港から電車で来たら、電車も止まった。」", "\"But my plane was late, and then when I took the train from the airport, the trains stopped too.\""]],
     [["アレックス|「ソラは、朝から、駅で待ってくれた。」", "\"Sora waited at the station for me from the morning.\""]],
     [["ソラ|「駅で、ケンタさんと田中さんに会って、みんなで走った！」", "\"At the station we ran into Kenta and Tanaka-san, and we all ran!\""], ["ソラ|「僕、あまり走ったことはないよ！」", "\"I hardly ever run!\""]],
+    {"note": "あまり goes with a negative: あまり走ったことはない, hardly ever ran."},
     [["アレックス|「急いだけど、最初の曲に、間に合わなかった。」", "\"We hurried, but we didn't make it for the first song.\""], ["アレックス|「順番が変わったって、ソラから聞いた。」", "\"Sora told me the order changed.\""]],
     [["ユキ|「…最後の曲には、間に合ったよ。」", "\"…You made it for the last one.\""]],
     [["田中|「アレックスさんですね。田中です。」", "\"You must be Alex. I'm Tanaka.\""]],

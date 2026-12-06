@@ -6,6 +6,7 @@
     [["英語の授業だ。", "English class."], ["タクミも、メイも一緒だ。", "Takumi and Mei are here too."]],
     [["山本|「今日は、宿題があります。」", "\"There's homework today.\""]],
     [["タクミ|「宿題か…。」", "\"Homework, huh…\""]],
+    {"note": "か said flat after something just heard means \"oh, so it's…\": 宿題か…, homework, huh."},
     [["山本|「質問はありますか？」", "\"Do you have any questions?\""]],
     [["みんな、先生を見ている。", "Everyone just looks at the teacher."]],
     [["メイ|「先生、質問があります。」", "\"Sensei, I have a question.\""], ["メイ|「宿題は、明日までですか？」", "\"Is the homework for tomorrow?\""]],
