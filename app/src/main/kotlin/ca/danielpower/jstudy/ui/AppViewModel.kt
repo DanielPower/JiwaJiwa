@@ -1513,6 +1513,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /** Open a story, or a grammar page; a grammar page leaves the story it was opened from as it was. */
     private fun showStory(id: Long, then: NextStep? = null, startAt: Pair<Int, Int>? = null, resume: Pair<Int, Int>? = null) {
         val reading = repo.readStory(id, before = then?.storyId) ?: return showStories()
+        reading.kanaNotes?.let(repo::saveKanaNotes)
         val style = repo.readerStyle()
         var startPage = 0
         var resumeAt: Pair<Int, Int>? = null

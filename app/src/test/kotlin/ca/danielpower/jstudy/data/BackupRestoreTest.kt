@@ -9,7 +9,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -193,7 +192,6 @@ class BackupRestoreTest {
         assertEquals(rows, fixture.dump())
     }
 
-    @Ignore("https://github.com/DanielPower/JiwaJiwa/issues/668: refused with a raw SQLite error, not the friendly message")
     @Test
     fun `a file that isn't a backup says so`() {
         assertBackupException(refused("not a database".toByteArray()))
@@ -201,11 +199,10 @@ class BackupRestoreTest {
 
     @Test
     fun `a backup cut short is refused and progress stays`() {
-        // Probably refused with the same raw SQLite error as #668; once that's fixed, expect a BackupException here too.
         study()
         val rows = fixture.dump()
         val bytes = backup()
-        refused(bytes.copyOf(bytes.size / 2))
+        assertBackupException(refused(bytes.copyOf(bytes.size / 2)))
         assertEquals(rows, fixture.dump())
     }
 }
