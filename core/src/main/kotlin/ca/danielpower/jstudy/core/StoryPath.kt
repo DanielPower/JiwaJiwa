@@ -826,6 +826,27 @@ object StoryPath {
         )
     }
 
+    /**
+     * Whether a library story opens for you (#684, #706): reading [steps], its unread chapters, in order, each
+     * would be open ([StepGap.ready]) when you reach it, knowing what you know ([isKnown], [seenGrammar],
+     * [gateOpen]) and what the chapters before it taught. A word it assumes that you don't know counts as new
+     * in the first chapter that uses it, as any new word does, so this is the story's assumes set checked
+     * against what you know, chapter by chapter.
+     */
+    fun readsInOrder(steps: List<StepNeeds>, isKnown: (Long) -> Boolean, seenGrammar: Set<String>, catalog: StoryCatalog? = null, gateOpen: Boolean = true): Boolean {
+        val learned = HashSet<Long>()
+        val grammar = HashSet(seenGrammar)
+        for (s in steps) {
+            val gap = gap(s, { isKnown(it) || it in learned }, grammar, catalog, gateOpen)
+            if (!gap.ready) return false
+            s.words.mapNotNullTo(learned) { it.wordId }
+            gap.lesson?.let { t -> grammar += catalog?.topic(t)?.points ?: listOf(t) }
+            grammar += s.grammar
+            grammar += s.teaches
+        }
+        return true
+    }
+
     /** How many of the most common N5 words you need to have started before a gated topic opens ([GrammarTopic.gated]). */
     const val GATE = 400
 

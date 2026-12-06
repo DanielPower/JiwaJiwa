@@ -37,6 +37,7 @@ import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.RenshuuImport
 import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.StoryKana
+import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.RenshuuTerm
 import ca.danielpower.jstudy.core.Reviewer
 import ca.danielpower.jstudy.core.StartSource
@@ -1396,13 +1397,18 @@ class Repository internal constructor(
         return store.pathRows().also { once?.saved = it }
     }
 
-    /** What's left of a step to learn: words you haven't started, and grammar you haven't seen. */
-    private fun gaps(): (StepNeeds) -> StepGap {
-        val statuses = store.wordStatuses()
-        val isKnown = known(statuses)
-        val grammar = seenGrammar()
-        val gateOpen = grammarGateOpen(catalog.grammar, grammar) { countGate(statuses) }
-        return { needs -> StoryPath.gap(needs, isKnown, grammar, catalog, gateOpen) }
+    /** What you know, for working out what's left of a step to learn ([gap]) and whether a library story opens ([readsInOrder]). */
+    private inner class Learner {
+        private val statuses = store.wordStatuses()
+        private val isKnown = known(statuses)
+        private val grammar = seenGrammar()
+        private val gateOpen = grammarGateOpen(catalog.grammar, grammar) { countGate(statuses) }
+
+        /** What's left of a step to learn: words you haven't started, and grammar you haven't seen. */
+        fun gap(needs: StepNeeds): StepGap = StoryPath.gap(needs, isKnown, grammar, catalog, gateOpen)
+
+        /** Whether [steps] read in order each open as you reach them ([StoryPath.readsInOrder]). */
+        fun readsInOrder(steps: List<StepNeeds>): Boolean = StoryPath.readsInOrder(steps, isKnown, grammar, catalog, gateOpen)
     }
 
     /** The most common N5 words, by id: read only once the count of them is wanted. */
@@ -1438,7 +1444,7 @@ class Repository internal constructor(
     /** The path, with the warm-ups a learner skipped ([KanaState.warmUpAside]) in place of the rest, when [aside]. */
     private fun path(aside: Boolean): List<SeriesEntry> {
         val saved = savedPath()
-        val gap = gaps()
+        val learner = Learner()
         val seen = seenGrammar()
         val warmUps = kanaKnown() == KanaKnown.NONE
         val kana = if (warmUps) kanaState() else null
@@ -1449,14 +1455,24 @@ class Repository internal constructor(
         val placed = readerPlace()?.storyId
         val lessonRead = grammarFirst().values.toHashSet()
         val entries = listed.mapIndexed { i, series ->
+            val gaps = series.chapters.map { c ->
+                val n = needs.getValue(c.story.id)
+                if (series.prologue) StepGap(emptyList(), emptyList(), n.allowance) else learner.gap(n)
+            }
+            val opened = series.chapters.map { c -> saved[c.story.id]?.let { it.readAt != null || it.id == placed } == true || c.story.id in lessonRead }
+            // A library story opens whole once you've opened it, or once you could read it all in order (#706).
+            val storyOpen = series.kind == StoryKind.LIBRARY && (opened.any { it } || series.chapters.indices.let { all ->
+                val unread = all.filter { saved[series.chapters[it].story.id]?.readAt == null }
+                unread.any { !gaps[it].ready } && learner.readsInOrder(unread.map { needs.getValue(series.chapters[it].story.id) })
+            })
             SeriesEntry(series, series.chapters.mapIndexedNotNull { j, c ->
                 val story = saved[c.story.id] ?: return@mapIndexedNotNull null
                 val read = story.readAt != null
                 val keep = if (aside) kana?.warmUpAside(c.number, read, mainRead) == true || read else kana?.warmUpShown(c.number, read, mainRead) == true
                 if (series.prologue && !keep) return@mapIndexedNotNull null
-                val needs = needs.getValue(c.story.id)
-                val left = if (series.prologue) StepGap(emptyList(), emptyList(), needs.allowance) else gap(needs)
-                val kept = !read && !series.prologue && !left.ready && (story.id == placed || c.story.id in lessonRead)
+                val left = gaps[j]
+                // An open library story's chapters stay open, but a gated topic still waits for its count.
+                val kept = !read && !series.prologue && !left.ready && (opened[j] || storyOpen && left.gated.isEmpty())
                 // A word topic it names, or else the one topic it's missing, whose lesson comes before it.
                 val lesson = if (kept) left.keptOpenLesson(introduces[c.story.id]) else left.lesson
                 val topic = catalog.topic(c.topic)?.takeIf { !seen.containsAll(it.points) } ?: lesson?.let(catalog::topic)

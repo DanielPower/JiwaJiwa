@@ -12,7 +12,8 @@ import java.io.File
  * the reading they give words whose entry heads them with another (readings.json),
  * the kana each chapter introduces, for its preview (kana.json), and the
  * most common N5 words, by id, whose count opens gated grammar (common.json),
- * and what each library story assumes (assumes.json, not read by the app yet: #706).
+ * and what each library story assumes (assumes.json; the app finds the same from needs.json, reading
+ * a story's chapters in order, so it doesn't parse it: #706).
  */
 fun main(args: Array<String>) {
     val out = File(args[1])
