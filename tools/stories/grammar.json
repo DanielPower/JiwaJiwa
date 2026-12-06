@@ -796,10 +796,10 @@
   },
   {
     "id": "mae-ni", "title": "～前に / ～た後で / ～てから", "title_en": "Before, after", "forms_en": ["before", "after", "after"], "points": ["mae-ni", "ato-de", "te-kara"],
-    "summary": "前に says before; ～た後で and ～てから say after: 寝る前に, before bed; 終わった後で, after it's over; 食べてから, once I've eaten.",
+    "summary": "前に says before, and ～た後で and ～てから say after. Each comes after its own form of the verb.",
     "parts": [
       ["毎日、仕事に行く前に、描く。", "Every day, I draw before I go to work."],
-      "前に takes the verb as it is, even in a story told in the past. ～た後で takes the past, or a noun with の: 仕事の後で, after work. ～てから puts the first thing strictly first.",
+      "Before 前に the verb stays in the present, even about the past: 寝る前に読んだ, I read before bed. ～た後で comes after the past, or after a noun and の: 仕事の後で, after work. ～てから comes after the ～て form: first this, then that.",
       ["食べてから、描いて。", "Eat first, then draw."]
     ],
     "forms": {"head": ["Verb", "Before, after"], "rows": [
