@@ -255,6 +255,10 @@ keep it after the quote. な before a noun (きれいな部屋) and before ん /
 Some everyday phrases are words of their own in the dictionary, and the
 reader reads them whole (`PHRASES` in `Tokens.kt`): お願いします,
 よろしくお願いします, 一緒に, すぐに, 誰か (not 誰かな, "I wonder who"),
+何か and どこか (not before かな or 分からない, nor 何か。 ending a statement,
+"what is it?"), 今まで (not after a から in its clause: 朝から今まで), 今から,
+急に and 確かに (not before なる), たまに, 何でも (the repairs in
+`TokenRepairs.kt`, #855),
 一人で, "alone" (not before 十分: 一人で十分 is one person and で), よかったら
 opening a sentence or after もし (after a noun, 天気が良かったら, it's 良い
 and ～たら), どうやって (and the 行く or 来る after it is the verb), 男の人 and 女の人 (as a
