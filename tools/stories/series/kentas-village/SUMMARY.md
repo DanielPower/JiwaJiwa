@@ -86,7 +86,7 @@ Night in the old house. The bath is down a long, dark hallway, and they take tur
 
 ### 8. The grave on the hill (`kentas-village/the-grave-on-the-hill`)
 
-Obon morning: Kenta's uncle comes home, Yuki meets Kenta's father, and the family climbs to the family grave with flowers, Kenta's father holding his arm. In his father's pocket is an old photo of the two of them outside the movie theater in town. Lunch after is home cooking, and the uncle smokes outside while Kenta's father looks on.
+Obon morning: Kenta's uncle comes home, Yuki meets Kenta's father, and the family climbs to the family grave with flowers, Kenta's father holding his hand. In his father's pocket is an old photo of the two of them outside the movie theater in town. Lunch after is home cooking, and the uncle smokes outside while Kenta's father looks on.
 
 - 200 words; 6 new of 6 allowed.
 - New: 墓 (はか, N3), 叔父さん (おじさん, N5), ポケット (N5), なにか (N5), 映画 (えいが, N5), 家庭 (かてい, N5).
