@@ -8,6 +8,7 @@
     [["ダイチ|「『ダイチ・バンド』！」", "\"'The Daichi Band'!\""], ["リン|「違う。」", "\"No.\""], ["ユキ|「違うね。」", "\"Definitely not.\""]],
     [["ダイチ|「じゃあ、『最高』！」", "\"Then, 'Awesome'!\""], ["リン|「…違う。」", "\"…No.\""]],
     [["ダイチ|「『一番』！『勝つ』！」", "\"'Number One'! 'Win'!\""], ["ユキ|「…違うと思う。」", "\"…I don't think so.\""]],
+    {"note": "違う means \"to be different\". Said on its own, it's how you tell someone they've got it wrong: 違う。, no, that's not it."},
     [["ダイチ|「じゃあ、リンは？」", "\"Then you, Rin?\""]],
     [["リンは、ちょっと考えた。", "Rin thought for a moment."]],
     [["リン|「…『夏の雪』。」", "\"…'Summer Snow'.\""]],
