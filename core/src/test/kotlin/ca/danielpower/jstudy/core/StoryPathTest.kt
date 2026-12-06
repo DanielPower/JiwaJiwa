@@ -772,6 +772,8 @@ class StoryPathTest {
             assertTrue(tools.earlyTier(series("early")))
             assertFalse(tools.earlyTier(series("late")), "foundation-end itself is past the early tier")
             assertFalse(tools.earlyTier(series("set")), "a story set in the foundation has no cast of its own")
+            assertEquals(listOf(true, false, false, false), listOf("early", "late", "set", "trip").map { tools.catalog.series.first { s -> s.id == it }.earlyTier }, "the app model agrees with earlyTier")
+            assertTrue(tools.catalog.series.first { it.id == "set" }.setInFoundation)
             assertTrue(tools.startsEarly(series("set")), "but it brings in no lesson there either")
             val cat = tools.needs.getValue("trip/a").words.single().wordId!!
             val dog = tools.needs.getValue("trip/b").words.single().wordId!!
