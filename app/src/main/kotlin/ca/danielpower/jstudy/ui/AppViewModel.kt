@@ -64,6 +64,7 @@ import ca.danielpower.jstudy.data.Repository
 import ca.danielpower.jstudy.core.SavedStory
 import ca.danielpower.jstudy.core.SeriesEntry
 import ca.danielpower.jstudy.core.StoryKind
+import ca.danielpower.jstudy.core.Finished
 import ca.danielpower.jstudy.core.StepToLearn
 import ca.danielpower.jstudy.data.StoryReading
 import ca.danielpower.jstudy.data.StoryUse
@@ -351,6 +352,8 @@ sealed interface Screen {
         val rest: NextStep? = null,
         /** For a chapter, once read: why its story's next chapter isn't open, when the gate on N4 grammar holds it ([gateHeld]). */
         val held: String? = null,
+        /** For a chapter read for the first time: the story it finished, or the whole path with it (#951). */
+        val finished: Finished? = null,
         /** For a grammar page opened before a chapter: that chapter, to read once it's done. */
         val then: NextStep? = null,
         /** The page to open on, when coming back from a grammar page. */
@@ -1676,8 +1679,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         // It's the next in order whatever the daily limit (#282); past it, the label says how many new words it adds.
         val pace = repo.pace(now())
         fun adds(c: ChapterEntry) = if (repo.isWarmUp(c.story)) 0 else c.gap.newWords
-        val label = if (next.series.id == chapter.series.id) "Next: ${next.chapter.number}. ${next.chapter.story.title}"
-        else "Next story: ${next.series.title}"
+        // A library story is named as one, so it isn't taken for the path's next story (#951).
+        val label = when {
+            next.series.id == chapter.series.id -> "Next: ${next.chapter.number}. ${next.chapter.story.title}"
+            next.series.kind == StoryKind.LIBRARY -> "Library: ${next.series.title}"
+            else -> "Next story: ${next.series.title}"
+        }
         val step = NextStep(next.story.id, pace.withNew(label, adds(next)))
         // A story that branches off here, as a quiet second way on (#295); Next stays the main one.
         val branch = repo.branchesOpenedBy(chapter).firstOrNull { it.next!!.story.id != step.storyId }
@@ -1737,16 +1744,18 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             val metBefore = repo.storyPath().flatMap { it.chapters }
                 .filter { it.read && it.story.id != story.id }
                 .flatMapTo(HashSet()) { c -> c.chapter.meets.map { it.name } }
-            Triple(next, rest, held) to metBefore
+            val finished = state.chapter?.let { c -> Finished.of(repo.storyPath(), c.chapter.story.id, firstRead = !c.read) }
+            Triple(next, rest, held to finished) to metBefore
         }
-        val (next, rest, held) = steps
+        val (next, rest, heldFinished) = steps
+        val (held, finished) = heldFinished
         viewModelScope.launch {
             delay(summaryAt - now())
             launchIo {
                 // Unless you've left it by now.
                 val open = _screen.value as? Screen.StoryReader
                 if (open == null || open.reading.story.id != story.id || open.impact != null) return@launchIo
-                _screen.value = open.copy(impact = impact, pace = pace, rest = rest, held = held, metBefore = metBefore)
+                _screen.value = open.copy(impact = impact, pace = pace, rest = rest, held = held, finished = finished, metBefore = metBefore)
                 refreshStory()
                 prefetchClips(open.next)
             }
