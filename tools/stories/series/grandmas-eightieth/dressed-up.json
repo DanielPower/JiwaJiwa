@@ -47,7 +47,8 @@
     [
       [
         "おばあちゃん|「まあ、背広。ワタルも、大人ね。」",
-        "\"My, a suit. You're a grown-up now, Wataru.\""
+        "\"My, a suit. You're a grown-up now, Wataru.\"",
+        {"senses": {"まあ": 4}}
       ]
     ],
     [

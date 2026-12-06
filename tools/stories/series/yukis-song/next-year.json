@@ -1,7 +1,7 @@
 {
   "title": "Next Year",
   "plot": "Behind Sora is Alex, back from Canada with his bag still in his hand; Sora's secret is out, and Yuki sings 'Next Year' to the person it was written for.",
-  "senses": {"嘘": 1, "まあ": 4},
+  "senses": {"嘘": 1, "まあ": "well ..."},
   "paragraphs": [
     [["もう一人。", "One more."]],
     [["大きい荷物を、持っている。", "Carrying a big bag."], ["冬なのに、汗がすごい。", "Dripping with sweat, in winter."]],
@@ -21,7 +21,7 @@
     [["この家は、本当に、秘密が多い。", "This house really does have a lot of secrets."]],
     [["ミホ|「アレックスさん！？本当に！？」", "\"Alex?! Seriously?!\""], ["佐藤|「…どなたですか？」", "\"…And who might this be?\""]],
     [["ミホ|「マンガの…えーと、主人公の、一番大事な人です！」", "\"He's the manga's… um, the heroine's most important person!\""]],
-    [["佐藤|「まあ。」", "\"Oh my.\""]],
+    [["佐藤|「まあ。」", "\"Oh my.\"", {"senses": {"まあ": 4}}]],
     [["リンが、私を見た。", "Rin looked at me."], ["リン|「…ユキ。歌って。」", "\"…Yuki. Sing.\""]],
     [["私は、前を見た。", "I looked out front."], ["もう、恥ずかしくない。", "I wasn't embarrassed any more."]],
     [["ユキ|「…最後の曲です。」", "\"…This is our last song.\""]],
