@@ -277,4 +277,84 @@ class StorySourceTest {
             Lessons.split("Add ら: 勝ったら, if we win; ～ましょう."),
         )
     }
+
+    /** Stories with chapters a and b, each with [headers]' extra story.json fields, listed by [listing] (null: a plain list). */
+    private fun shelfRoot(headers: Map<String, String>, listing: String? = null): File {
+        val root = Files.createTempDirectory("stories").toFile()
+        val dir = File(root, "tools/stories").apply { mkdirs() }
+        for ((id, extra) in headers) {
+            File(dir, "series/$id").mkdirs()
+            File(dir, "series/$id/story.json").writeText("""{"title": "T", "blurb": "B", $extra "chapters": ["a", "b"]}""")
+            for (c in listOf("a", "b")) File(dir, "series/$id/$c.json").writeText("""{"title": "T", "plot": "P", "paragraphs": [[["来た。", "I'm here."]]]}""")
+        }
+        File(dir, "stories.json").writeText(listing ?: headers.keys.joinToString(prefix = "[", postfix = "]") { "\"$it\"" })
+        File(dir, "grammar.json").writeText("[]")
+        File(dir, "genres.json").writeText("""[{"id": "everyday", "label": "Everyday"}, {"id": "food", "label": "Food"}]""")
+        return root
+    }
+
+    private fun shelf(root: File) = StoryPath.parse(StorySource.pathJson(root)).series.associateBy { it.id }
+
+    @Test
+    fun `stories without the library fields get them from after, side and prologue`() {
+        val s = shelf(
+            shelfRoot(
+                mapOf(
+                    "warm" to """"prologue": true,""",
+                    "first" to "",
+                    "next" to """"after": ["first"],""",
+                    "branch" to """"after": ["next/a"],""",
+                    "aside" to """"after": ["first"], "side": true,""",
+                ),
+            ),
+        )
+        assertEquals(StoryKind.PROLOGUE, s.getValue("warm").kind)
+        assertEquals(StoryKind.FOUNDATION, s.getValue("first").kind)
+        assertEquals(StoryKind.FOUNDATION, s.getValue("next").kind)
+        assertEquals(null, s.getValue("next").from)
+        // A branch off a chapter starts there; a side story after a whole story starts at its last chapter.
+        assertEquals(StoryKind.LIBRARY to "next/a", s.getValue("branch").kind to s.getValue("branch").from)
+        assertEquals(StoryKind.LIBRARY to "first/b", s.getValue("aside").kind to s.getValue("aside").from)
+        assertEquals(listOf("N5"), s.values.map { it.level }.distinct())
+        assertEquals(emptyList(), s.getValue("aside").genres)
+    }
+
+    @Test
+    fun `a library story names its start by checkpoint, its genres and level`() {
+        val listing = """{"points": {"band-end": "first/a", "foundation-end": "next"}, "stories": ["first", "next", "early", "later", "labelled"]}"""
+        val s = shelf(
+            shelfRoot(
+                mapOf(
+                    "first" to "",
+                    "next" to """"after": ["first"],""",
+                    "early" to """"kind": "library", "from": "band-end", "genres": ["food", "everyday"],""",
+                    "later" to """"kind": "library", "from": "foundation-end", "genres": ["everyday"],""",
+                    "labelled" to """"kind": "library", "from": "next/a", "level": "N3",""",
+                ),
+                listing,
+            ),
+        )
+        assertEquals("first/a", s.getValue("early").from)
+        assertEquals(listOf("food", "everyday"), s.getValue("early").genres)
+        // The level follows the start: N5 before the foundation's end, N4 from it on, unless the story says.
+        assertEquals("N5", s.getValue("early").level)
+        assertEquals("next/b" to "N4", s.getValue("later").from to s.getValue("later").level)
+        assertEquals("N3", s.getValue("labelled").level)
+        assertEquals(listOf("first", "next", "early", "later", "labelled"), s.keys.toList())
+    }
+
+    @Test
+    fun `an unknown kind, genre, level, start or checkpoint fails with its story named`() {
+        fun fails(extra: String, points: String = "{}"): String {
+            val root = shelfRoot(mapOf("first" to "", "lib" to extra), """{"points": $points, "stories": ["first", "lib"]}""")
+            return assertFailsWith<IllegalArgumentException> { StorySource.pathJson(root) }.message.orEmpty()
+        }
+        assertTrue("lib: \"kind\" is spinoff" in fails(""""kind": "spinoff","""))
+        assertTrue("genre \"horror\"" in fails(""""kind": "library", "from": "first/a", "genres": ["horror"],"""))
+        assertTrue("\"level\" is N6" in fails(""""kind": "library", "from": "first/a", "level": "N6","""))
+        assertTrue("no checkpoint" in fails(""""kind": "library", "from": "nowhere","""))
+        assertTrue("only a library story" in fails(""""after": ["first"], "from": "first/a","""))
+        assertTrue("a side story is a library story" in fails(""""kind": "foundation", "after": ["first/a"], "side": true,"""))
+        assertTrue("checkpoint end" in fails("", """{"end": "first/z"}"""))
+    }
 }

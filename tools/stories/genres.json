@@ -1,0 +1,8 @@
+[
+  {"id": "everyday", "label": "Everyday"},
+  {"id": "food", "label": "Food"},
+  {"id": "mystery", "label": "Mystery"},
+  {"id": "fantasy", "label": "Fantasy"},
+  {"id": "travel", "label": "Travel"},
+  {"id": "work", "label": "Work"}
+]

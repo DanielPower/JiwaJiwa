@@ -3,7 +3,6 @@ package ca.danielpower.jstudy.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,16 +51,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.isTraversalGroup
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -73,9 +66,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.danielpower.jstudy.core.CardCount
 import ca.danielpower.jstudy.core.Direction
+import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.FuriganaMode
 import ca.danielpower.jstudy.core.Gloss
-import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.data.Summary
 import ca.danielpower.jstudy.data.Word
 import ca.danielpower.jstudy.data.levelLabel
@@ -116,10 +109,7 @@ fun App(vm: AppViewModel, screen: Screen) {
                     }
                     is Screen.Home -> HomeScreen(screen.dashboard, vm)
                     is Screen.ReviewTab -> ReviewTabScreen(screen.summary, vm)
-                    is Screen.Review -> ReviewScreen(
-                        screen,
-                        ReviewActions(vm::reveal, vm::toggleFurigana, vm::answer, vm::sayWord, vm::openWord, vm::closeReview, vm::undoLast),
-                    )
+                    is Screen.Review -> ReviewScreen(screen, vm)
                     is Screen.Waiting -> WaitingScreen(screen, vm)
                     is Screen.Done -> DoneScreen(screen.summary, screen.moreProduction, vm::studyMore, vm::goHome)
                     is Screen.Settings -> SettingsScreen(
@@ -426,20 +416,9 @@ private fun Count(label: String, value: Int, color: Color, modifier: Modifier) {
 
 // ------------------------------------------------------------------ review
 
-/** What a review card's controls do. */
-internal class ReviewActions(
-    val reveal: () -> Unit,
-    val toggleFurigana: () -> Unit,
-    val answer: (Boolean) -> Unit,
-    val say: (String) -> Unit,
-    val openWord: (Long) -> Unit,
-    val close: () -> Unit,
-    val undo: () -> Unit,
-)
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
+private fun ReviewScreen(state: Screen.Review, vm: AppViewModel) {
     val word = state.current.word
     // Headed as the stories write it (ついに, not 遂に); the full entry keeps the dictionary's spelling.
     val face = state.current.written?.let { word.copy(kanji = null, kana = it, furigana = null, usuallyKana = false) } ?: word
@@ -448,14 +427,14 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
     val noRipple = remember { MutableInteractionSource() }
     // The answer side says the word. A short one has room for the speaker beside it.
     val speakerBeside = revealed && face.display.length <= 3
-    val say = { actions.say(word.kana) }
+    val say = { vm.sayWord(word.kana) }
 
     Column(Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            WashiIconButton(WashiIcons.Close, "Close", actions.close)
+            WashiIconButton(WashiIcons.Close, "Close", vm::closeReview)
             // At large text sizes a count that doesn't fit goes to the next line whole, not a letter a line (#378).
             FlowRow(
                 Modifier.weight(1f),
@@ -470,7 +449,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                     QueueCount(label, n, countColor(kind))
                 }
             }
-            WashiIconButton(WashiIcons.Undo, "Undo", actions.undo, enabled = state.canUndo)
+            WashiIconButton(WashiIcons.Undo, "Undo", vm::undoLast, enabled = state.canUndo)
         }
         if (state.comesBackHint) {
             Text(
@@ -488,14 +467,14 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
         val buttons: @Composable (Modifier, Modifier) -> Unit = { each, showAnswer ->
             // At least 72dp, taller when the phone's text size needs it, so "Wrong" and "Right" always show (#378).
             if (state.revealed) {
-                GradeButton(right = false, onClick = { actions.answer(false) }, modifier = each) {
+                GradeButton(right = false, onClick = { vm.answer(false) }, modifier = each) {
                     GradeLabel("×", "Wrong")
                 }
-                GradeButton(right = true, onClick = { actions.answer(true) }, modifier = each) {
+                GradeButton(right = true, onClick = { vm.answer(true) }, modifier = each) {
                     GradeLabel("○", "Right")
                 }
             } else {
-                SecondaryButton(onClick = actions.reveal, modifier = showAnswer) {
+                SecondaryButton(onClick = vm::reveal, modifier = showAnswer) {
                     Text("Show answer", fontSize = 18.sp, textAlign = TextAlign.Center)
                 }
             }
@@ -511,11 +490,9 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                     .clip(cardShape)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .border(1.dp, MaterialTheme.colorScheme.outlineVariant, cardShape)
-                    // Only until the answer shows: a clickable card is read as one lump, its word after the rest.
-                    .then(
-                        if (revealed) Modifier
-                        else Modifier.clickable(interactionSource = noRipple, indication = null, onClickLabel = "Show answer", onClick = actions.reveal),
-                    ),
+                    .clickable(interactionSource = noRipple, indication = null) {
+                        if (!revealed) vm.reveal()
+                    },
             ) {
                 CardTopper(if (production) "English → Japanese" else "Japanese → English", production)
                 // The side you're asked about: the word, or for English → Japanese its meaning.
@@ -533,21 +510,14 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                             Row(verticalAlignment = Alignment.Bottom) {
                                 // The same room on the left as the speaker takes on the right, so the word stays where the front had it.
                                 if (speakerBeside) Spacer(Modifier.width(SpeakerRoom))
-                                val tappable = face.showsKanji && state.current.furigana != FuriganaMode.OFF
-                                if (revealed) {
-                                    AnswerWord(state.current.card.id) { WordFace(face, showFurigana = true) }
-                                } else {
-                                    Box(
-                                        modifier = if (!tappable) Modifier else Modifier.clickable(
-                                            interactionSource = noRipple,
-                                            indication = null,
-                                            onClickLabel = if (state.furiganaVisible) "Hide reading" else "Show reading",
-                                            role = Role.Button,
-                                            onClick = actions.toggleFurigana,
-                                        ),
-                                    ) {
-                                        WordFace(face, showFurigana = state.furiganaVisible)
-                                    }
+                                Box(
+                                    modifier = Modifier.clickable(
+                                        interactionSource = noRipple,
+                                        indication = null,
+                                        enabled = face.showsKanji && state.current.furigana != FuriganaMode.OFF,
+                                    ) { vm.toggleFurigana() },
+                                ) {
+                                    WordFace(face, showFurigana = revealed || state.furiganaVisible)
                                 }
                                 if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), onClick = say)
                             }
@@ -567,7 +537,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                     if (production) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Bottom) {
                             if (speakerBeside) Spacer(Modifier.width(SpeakerRoom))
-                            AnswerWord(state.current.card.id) { WordFace(face, showFurigana = true) }
+                            WordFace(face, showFurigana = true)
                             if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), onClick = say)
                         }
                         CardRomaji(state.current, revealed = true)
@@ -576,7 +546,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                     }
                     // Mastery 0 says nothing yet; the bar shows once the word has some.
                     if (state.current.mastery > 0) Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 24.dp).semantics(mergeDescendants = true) {},
+                        modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
@@ -585,7 +555,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                         Text("${state.current.mastery}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                     }
                     // The word's page; Back comes back to this card.
-                    TextButton(onClick = { actions.openWord(word.id) }, modifier = Modifier.align(Alignment.End)) {
+                    TextButton(onClick = { vm.openWord(word.id) }, modifier = Modifier.align(Alignment.End)) {
                         Text("Full entry →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
                     }
                 }
@@ -599,12 +569,10 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                             Modifier.verticalScroll(rememberScrollState()).heightIn(min = tall).padding(horizontal = 24.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            // Each side is read through before the next, or the meaning, sitting higher, comes before the word (#673).
-                            Box(Modifier.weight(1f).semantics { isTraversalGroup = true }) { question(0.dp) }
+                            Box(Modifier.weight(1f)) { question(0.dp) }
                             Column(
                                 Modifier
                                     .weight(1f)
-                                    .semantics { isTraversalGroup = true }
                                     .padding(start = 24.dp)
                                     .drawBehind { if (revealed) drawLine(rule, Offset.Zero, Offset(0f, size.height), 1.dp.toPx()) }
                                     .padding(start = 24.dp),
@@ -651,19 +619,6 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
             buttons(Modifier.weight(1f).heightIn(min = 72.dp), Modifier.weight(1f).heightIn(min = 72.dp))
         }
     }
-}
-
-/**
- * The word on the answer side, which takes focus as the answer shows. Show answer gives way to Wrong
- * where it was, and a screen reader would be left to land there or at the top, with the answer unread
- * (#673). The effect lives here, beside its node, since the card's contents are composed later than the
- * screen (BoxWithConstraints), and asking for focus before the node is there throws.
- */
-@Composable
-private fun AnswerWord(cardId: Long, content: @Composable () -> Unit) {
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(cardId) { focus.requestFocus() }
-    Box(Modifier.focusRequester(focus).focusable().semantics(mergeDescendants = true) {}) { content() }
 }
 
 /**
@@ -733,8 +688,8 @@ internal fun WordFace(word: Word, showFurigana: Boolean) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             // Keep the same height as a word with a reading row.
             val ruby = size * RUBY_SCALE
-            Text(" ", fontSize = ruby, lineHeight = ruby * 1.15f, modifier = Modifier.clearAndSetSemantics {})
-            Text(word.kana, fontSize = size, lineHeight = size * 1.2f, fontFamily = Gothic, fontWeight = FontWeight.Bold, modifier = Modifier.japaneseSpeech(word.kana))
+            Text(" ", fontSize = ruby, lineHeight = ruby * 1.15f)
+            Text(word.kana, fontSize = size, lineHeight = size * 1.2f, fontFamily = Gothic, fontWeight = FontWeight.Bold)
             if (word.usuallyKana && word.kanji != null) {
                 // Usually written in kana, but the kanji spelling turns up too.
                 Text(
