@@ -9,6 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import ca.danielpower.jstudy.core.SavedStory
 
 class StoryReadingTest {
     private fun word(id: Long?, kind: WordKind = WordKind.WORD) = ReadingWord("語", "語", "ご", kind, id, emptyList(), emptyList())

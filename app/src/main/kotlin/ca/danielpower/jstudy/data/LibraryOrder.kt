@@ -4,6 +4,9 @@ import ca.danielpower.jstudy.core.Library
 import ca.danielpower.jstudy.core.LibraryStory
 import ca.danielpower.jstudy.core.NothingNewOption
 import ca.danielpower.jstudy.core.StoryKind
+import ca.danielpower.jstudy.core.ChapterEntry
+import ca.danielpower.jstudy.core.SeriesEntry
+import ca.danielpower.jstudy.core.sceneWaits
 
 // How the library's stories rank for a learner (#684, #707): Read's Library section, Home's pick and its "or" line.
 

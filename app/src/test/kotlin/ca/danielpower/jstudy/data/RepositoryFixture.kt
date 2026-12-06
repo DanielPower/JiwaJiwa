@@ -14,6 +14,8 @@ import java.io.ByteArrayInputStream
 import java.io.FileNotFoundException
 import org.json.JSONArray
 import org.json.JSONObject
+import ca.danielpower.jstudy.core.SavedStory
+import ca.danielpower.jstudy.core.ChapterEntry
 
 /**
  * A [Repository] over a fresh progress database, a dictionary of ten words and a small set of

@@ -82,10 +82,10 @@ import ca.danielpower.jstudy.core.Recent
 import ca.danielpower.jstudy.core.Streak
 import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordDay
-import ca.danielpower.jstudy.data.ChapterEntry
+import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.data.Dashboard
 import ca.danielpower.jstudy.data.RecentItem
-import ca.danielpower.jstudy.data.SeriesEntry
+import ca.danielpower.jstudy.core.SeriesEntry
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle as DayNameStyle
@@ -94,6 +94,8 @@ import kotlin.math.ceil
 import kotlin.math.log10
 import kotlin.math.pow
 import kotlin.math.roundToInt
+import ca.danielpower.jstudy.core.startReason
+import ca.danielpower.jstudy.core.warmUpKana
 
 /**
  * Home: what to do next, then how far you've come. The next step is one

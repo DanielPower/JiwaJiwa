@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Ruby
 import ca.danielpower.jstudy.core.WordKind
-import ca.danielpower.jstudy.data.SavedStory
+import ca.danielpower.jstudy.core.SavedStory
 import ca.danielpower.jstudy.data.StoryReading
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

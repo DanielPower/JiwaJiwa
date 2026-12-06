@@ -1,0 +1,285 @@
+package ca.danielpower.jstudy.core
+
+/**
+ * What's open in a folded story, as its card says it, in one line: what's new in the chapter open next,
+ * numbered when that isn't the first.
+ */
+fun branchStatus(entry: SeriesEntry): String {
+    val next = entry.next
+    if (entry.readCount == entry.chapters.size) return "Read again"
+    if (next == null) return gateHeld(entry.chapters) ?: "More opens up as you learn"
+    val chapter = if (next.chapter.number > 1) "Ch. ${next.chapter.number} · " else ""
+    return chapter + if (easyRead(entry, next) != null) "Easy read" else newLabel(next)
+}
+
+/**
+ * Why the path starts past what's already at your level, in a sentence, or
+ * null when it starts at the very beginning: "Chapters 1–7 use only words
+ * you know". [before] names the one story folded whole, when there's one.
+ * With [invite], it adds that they're a quick read, since skipping them skips
+ * meeting the cast.
+ */
+fun startReason(start: PathStart, before: String? = null, invite: Boolean = false, pathAtLevel: Boolean = false): String? {
+    // Starting in the library (Home's card only): there's no story whose start you'd be skipping, so no invitation (#707).
+    if (pathAtLevel) return "You already know every word on the path."
+    val why = when {
+        start.chapter == 1 -> "Chapter 1 uses only words you know."
+        start.chapter > 1 -> "Chapters 1–${start.chapter} use only words you know."
+        start.story == 1 && before != null -> "You already know every word in $before."
+        start.story > 0 -> "You already know every word in the stories before it."
+        else -> return null
+    }
+    val quick = if (start.chapter == 1 || (start.chapter == 0 && start.story == 1 && before != null)) "It's" else "They're"
+    return if (invite) "$why $quick a quick read if you want the story from the start." else why.removeSuffix(".")
+}
+
+/**
+ * "Ch. 4 · Easy read" for a story whose open chapters
+ * have nothing new, starting at [next]; "Easy read · nothing new" with one
+ * chapter. Null when something open in it is new.
+ */
+fun easyRead(entry: SeriesEntry, next: ChapterEntry?): String? {
+    if (next?.nothingNew != true) return null
+    if (entry.chapters.any { it.ready && !it.read && !it.atLevel && !it.nothingNew }) return null
+    return if (entry.series.single) "Easy read · nothing new" else "Ch. ${next.chapter.number} · Easy read"
+}
+
+/** The row of kana a warm-up teaches, before its lines: あ い う え お for the first. */
+fun warmUpKana(entry: ChapterEntry): List<String> =
+    if (entry.warmUp) KanaCourse.sets.getOrNull(entry.chapter.number - 1)?.kana.orEmpty() else emptyList()
+
+/** What's new in a chapter: "3 new words" and its grammar topic, or that nothing is. A warm-up's is its kana. */
+fun newLabel(entry: ChapterEntry): String {
+    if (entry.warmUp) return "New kana: " + warmUpKana(entry).joinToString(" ")
+    val words = entry.gap.words.size
+    if (words == 0 && entry.newTopic == null) return "Nothing new"
+    return listOfNotNull(
+        words.takeIf { it > 0 }?.let { if (it == 1) "1 new word" else "$it new words" },
+        entry.newTopic?.let(::topicLabel),
+    ).joinToString(" · ")
+}
+
+/**
+ * Which of [PathProgress]'s [stories] you're in: the one Home suggests ([next], by id), branch or not,
+ * while it's counted and unfinished; else the first unfinished one, main line before [offMain] (#516);
+ * or -1 once all are read.
+ */
+fun nowIn(stories: List<SeriesEntry>, next: String?, offMain: Set<String>): Int {
+    val unfinished = stories.indices.filter { stories[it].readCount < stories[it].chapters.size }
+    return unfinished.firstOrNull { stories[it].series.id == next }
+        ?: Suggest.mainLineFirst(unfinished) { stories[it].series.id in offMain }.firstOrNull()
+        ?: -1
+}
+
+/**
+ * The stories [PathProgress] counts: the path (the foundation, and the core series once it's written),
+ * without the library or chapters already at your level, so they don't count as unread. Library stories
+ * are read by choice, so one skipped isn't falling behind (#711). The kana warm-ups count only while you're on them, before any
+ * chapter of the stories is read; after that they're off your path, even the ones you read (#224).
+ */
+fun progressStories(path: List<SeriesEntry>): List<SeriesEntry> {
+    val onStories = path.any { e -> !e.series.prologue && e.chapters.any { it.read } }
+    return path.filter { it.series.kind != StoryKind.LIBRARY && !it.atLevel && !(it.series.prologue && onStories) }
+        .map { it.copy(chapters = it.chapters.filter { c -> !c.atLevel }) }
+}
+
+/**
+ * What would open a chapter, in a few words: the lessons it waits on ([StepGap.waits]: one of two is
+ * enough, "Needs the ～たら or ～なきゃ lesson first"; past [NAMED_TOPICS], just how many), or the common words a gated one opens at, else how
+ * few new words it opens at. Words the unread chapters before it in its [story] will teach ([taughtEarlier])
+ * aren't counted against it. It only says the chapter opens after them when reading them would, as the
+ * lock sheet does ([lockWords]).
+ */
+fun lockReason(entry: ChapterEntry, story: List<ChapterEntry> = emptyList()): String {
+    val gap = entry.gap
+    if (gap.grammarLocked) {
+        return when (val w = gap.waits(entry.missingTopics.map { it.first.title })) {
+            Waits.Gate -> "Opens at ${StoryPath.GATE} common words · ${entry.common} so far"
+            is Waits.One -> "Waits on the ${w.topic} lesson"
+            is Waits.Either -> "Needs the ${w.a} or ${w.b} lesson first"
+            is Waits.Some -> "Needs ${w.needed} of ${w.of} lessons first"
+            null -> "Needs grammar you haven't met yet"
+        }
+    }
+    val earlier = taughtEarlier(entry, story) ?: return wordsToOpen(gap.words.size, gap.allowance)
+    val left = gap.words.size - earlier.words
+    return when {
+        left > gap.allowance || earlier.opens -> wordsToOpen(left, gap.allowance, after = earlier.to)
+        earlier.allOpen -> "Opens after the chapters before it"
+        // Few enough words would be left, but those chapters can't all be opened by reading.
+        else -> wordsToOpen(gap.words.size, gap.allowance)
+    }
+}
+
+/**
+ * "12 new words · learn 4 to open": a chapter with more new words than it opens at ([allowance]),
+ * with how many to learn first, so the learner needn't work it out. Without one to learn, just the count.
+ * [after] is the chapter the count assumes you've read up to, whose reading may be all it takes.
+ */
+internal fun wordsToOpen(words: Int, allowance: Int, after: Int? = null): String {
+    val count = if (words == 1) "1 new word" else "$words new words"
+    val learn = words - allowance
+    return when {
+        after == null -> if (learn > 0) "$count · learn $learn to open" else count
+        learn > 0 -> "$count after Ch. $after · learn $learn to open"
+        else -> "Opens after Ch. $after"
+    }
+}
+
+/**
+ * The lock sheet's count of a chapter's new [words] against the [allowance] it opens at, saying how many of
+ * them the chapters before it teach, as its row does ([lockReason]), and whether reading those opens it.
+ */
+fun lockWords(words: Int, allowance: Int, earlier: TaughtEarlier?): String {
+    val count = "It has $words words you haven't learned"
+    val opens = "a chapter this long opens at $allowance."
+    if (earlier == null) return "$count; $opens"
+    val one = earlier.chapters.size == 1
+    val teach = if (one) "Chapter ${earlier.to} teaches" else "Chapters ${chapterNumbers(earlier.chapters)} teach"
+    val of = if (earlier.words == words) "all" else "${earlier.words}"
+    val read = when {
+        earlier.opens -> " Read ${if (one) "it" else "them"} and this chapter opens."
+        earlier.allOpen -> " Read the chapters before it and this chapter opens."
+        else -> ""
+    }
+    return "$count. $teach $of of them, and $opens$read"
+}
+
+/** Rising chapter [numbers], runs joined by a dash: "1–3", "1 and 3", "1–2, 4 and 6". */
+internal fun chapterNumbers(numbers: List<Int>): String {
+    val runs = mutableListOf<IntRange>()
+    for (n in numbers) {
+        val last = runs.lastOrNull()
+        if (last != null && n == last.last + 1) runs[runs.lastIndex] = last.first..n else runs.add(n..n)
+    }
+    val names = runs.map { if (it.first == it.last) "${it.first}" else "${it.first}–${it.last}" }
+    return if (names.size == 1) names.single() else names.dropLast(1).joinToString(", ") + " and " + names.last()
+}
+
+/**
+ * What a lock sheet says of the grammar that locks [entry] ([LockInfo.grammar]): a gated topic first, with
+ * how many common words you've started ([commonOf]: so far, of how many), then the rest, saying how many
+ * of them it takes ([StepGap.waits]). Its rows ([lockRow]) say where to meet each.
+ */
+fun lockGrammar(entry: ChapterEntry, topics: List<LockTopic>, commonOf: Pair<Int, Int>?, own: GrammarTopic? = null): List<String> = buildList {
+    for (t in topics.filter { it.gated }) {
+        val (so, of) = commonOf ?: (entry.common to null)
+        val most = if (of != null) "$of most common beginner words" else "most common beginner words"
+        add(
+            // Only those words move the count, so not every new word does (#633).
+            "It uses ${t.topic.title}, which opens once you've started ${StoryPath.GATE} of the $most. You're at $so. " +
+                "Only new words from that list count, along with words from your level or an import.",
+        )
+    }
+    val names = topics.filter { !it.gated }.map { topicLabel(it.topic) }
+    if (names.isEmpty()) return@buildList
+    val gap = entry.gap.let { it.copy(topics = it.topics - it.gated.toSet(), gated = emptyList()) }
+    val w = gap.waits(names)
+    // With a gated topic missing too, meeting the others isn't enough on its own, so no line promises it (#598).
+    val gatedToo = entry.gap.gated.isNotEmpty()
+    fun atLeast(needed: Int) = "Meet at least ${count(needed)} of them in ${if (needed == 1) "another chapter" else "other chapters"} first."
+    // Too many to name: how many, and what to do. The rows that can be tapped now follow (#573).
+    if (names.size > NAMED_TOPICS && w is Waits.Some) {
+        val open = topics.count { !it.gated && it.open != null }
+        val start = "It uses ${count(gap.topics.size)} grammar points you haven't met yet."
+        add(
+            (if (gatedToo) "$start ${atLeast(w.needed)}" else "$start Once you've met ${count(w.needed)} of them, the last one's lesson opens with this one.") + when (open) {
+                0 -> ""
+                1 -> " One chapter you can read now brings in one of them:"
+                else -> " Chapters you can read now bring in some of them:"
+            },
+        )
+        return@buildList
+    }
+    val line = when (w) {
+        is Waits.One -> "It uses ${w.topic}, which you haven't met yet."
+        is Waits.Either -> "It uses two things you haven't met: ${w.a} and ${w.b}. " +
+            if (gatedToo) atLeast(1) else "Meet either one in another chapter, and the other's lesson opens with this one."
+        is Waits.Some -> {
+            // The topic it brings in itself, when it's one of them, goes last: its lesson comes with this chapter.
+            val all = if (names.size == w.of) names else names + (own?.let(::topicLabel) ?: "one more")
+            val needed = count(w.needed)
+            val then = when {
+                gatedToo -> atLeast(w.needed)
+                names.size == w.of -> "Meet $needed of them in other chapters, and the last one's lesson opens with this one."
+                // A topic about words, like counting, is only taught by the chapter that names it.
+                own?.points?.all { grammarPoint(it)?.inText == false } == true -> "Meet the first $needed in other chapters, and this one teaches you the last."
+                else -> "Meet any $needed of them in other chapters, and this one teaches you the last."
+            }
+            "It uses ${count(w.of)} things you haven't met: ${StoryPath.andList(all)}. $then"
+        }
+        else -> null
+    }
+    line?.let(::add)
+}
+
+/**
+ * What a gated chapter's lock sheet says before the chapters that would raise its count ([LockInfo.commonSources]),
+ * or that none you can read now would. It never names one that wouldn't (#633).
+ */
+fun commonSourcesLine(sources: Int): String =
+    if (sources == 0) "No chapter you can read now has common words you haven't started."
+    else "${if (sources == 1) "A chapter" else "Chapters"} you can read now with common words you haven't started:"
+
+/**
+ * Why a story's next chapter isn't open, when the gate on N4 grammar ([StoryPath.GATE]) is all that holds it:
+ * "Ch. 2 opens at 400 common words · 143 so far". Null otherwise, as other locks say more on the story's page.
+ */
+fun gateHeld(chapters: List<ChapterEntry>): String? {
+    val held = chapters.firstOrNull { !it.read && !it.atLevel } ?: return null
+    val gap = held.gap
+    if (held.ready || gap.gated.isEmpty()) return null
+    // Only when the count is all it waits on, so "opens at 400" is true.
+    if (!gap.copy(topics = gap.topics - gap.gated.toSet(), gated = emptyList()).ready) return null
+    val opens = if (held.series.single) "Opens" else "Ch. ${held.chapter.number} opens"
+    return "$opens at ${StoryPath.GATE} common words · ${held.common} so far"
+}
+
+/**
+ * The most topics a lock names. A chapter can wait on many (a side story's waited on 19 before #705); past
+ * this its lock sheet says how many instead of naming them all (#573).
+ */
+internal const val NAMED_TOPICS = 3
+
+/**
+ * A lock sheet's topic rows ([lockRow]), not gated, split into the ones it shows and the ones it folds.
+ * Up to [NAMED_TOPICS] it shows them all, as #534 wrote it. Past that it shows only rows you can act on
+ * now, a chapter open that brings the topic in, the first [NAMED_TOPICS] of them on the path, and folds the rest.
+ */
+fun lockTopicRows(topics: List<LockTopic>): Pair<List<LockTopic>, List<LockTopic>> {
+    val rows = topics.filter { !it.gated }
+    if (rows.size <= NAMED_TOPICS) return rows to emptyList()
+    val shown = rows.filter { it.open != null }.sortedBy { it.openAt }.take(NAMED_TOPICS)
+    return shown to rows.filter { it !in shown }
+}
+
+/** A number in a sentence: "two", "three", up to ten, then digits. */
+private fun count(n: Int) = listOf("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten").getOrNull(n) ?: "$n"
+
+/** A lock sheet's row for a topic: "～たら · The Band 4 · If we win", or "～なきゃ · comes later in The Band". */
+fun lockRow(t: LockTopic): String {
+    val open = t.open
+    return t.topic.title + " · " + when {
+        open != null -> if (open.series.single) open.series.title else "${chapterName(open)} · ${open.chapter.story.title}"
+        t.later != null -> "comes later in ${t.later}"
+        else -> "comes later"
+    }
+}
+
+/**
+ * The chapters a lock sheet offers under "Pick them up faster": none unless it's listing the new words
+ * they're about, so never for grammar alone, nor while the words are folded (#576).
+ */
+fun lockSources(lock: LockInfo, wordsOpen: Boolean): List<Pair<ChapterEntry, Int>> =
+    if (wordsOpen && lock.entry.gap.words.size > lock.entry.gap.allowance) lock.sources else emptyList()
+
+/** A grammar topic's English title inside a sentence: "past", but "I think, said" keeps its I. */
+fun inSentence(title: String) =
+    if (title.startsWith("I ") || title.startsWith("I,")) title else title.replaceFirstChar { it.lowercase() }
+
+/** A grammar topic with its English, as a list names it: "～た (past)". */
+fun topicLabel(topic: GrammarTopic) = "${topic.title} (${inSentence(topic.titleEn)})"
+
+/** A chapter as the lock sheet names it: "Ramen night 3", or a one-chapter story's title. */
+fun chapterName(entry: ChapterEntry) =
+    if (entry.series.single) entry.series.title else "${entry.series.title} ${entry.chapter.number}"

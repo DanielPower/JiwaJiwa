@@ -8,6 +8,9 @@ import ca.danielpower.jstudy.core.StepWord
 import ca.danielpower.jstudy.core.StoryKind
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import ca.danielpower.jstudy.core.StoryRow
+import ca.danielpower.jstudy.core.ChapterEntry
+import ca.danielpower.jstudy.core.SeriesEntry
 
 /** Home's order over the stories and the ranked "Nothing new" list, from the path as the app builds it (#707). */
 class LibraryOrderTest {

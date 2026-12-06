@@ -5,7 +5,7 @@ import ca.danielpower.jstudy.core.MetReading
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Ruby
 import ca.danielpower.jstudy.core.WordKind
-import ca.danielpower.jstudy.data.SavedStory
+import ca.danielpower.jstudy.core.SavedStory
 import ca.danielpower.jstudy.data.StoryReading
 import ca.danielpower.jstudy.data.FuriganaSegment
 import ca.danielpower.jstudy.data.Word

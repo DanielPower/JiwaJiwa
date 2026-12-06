@@ -1,7 +1,7 @@
 package ca.danielpower.jstudy.ui
 
 import ca.danielpower.jstudy.data.ReaderStyle
-import ca.danielpower.jstudy.data.SavedStory
+import ca.danielpower.jstudy.core.SavedStory
 import ca.danielpower.jstudy.data.StoryReading
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
