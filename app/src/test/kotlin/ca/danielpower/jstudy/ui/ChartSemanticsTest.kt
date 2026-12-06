@@ -1,12 +1,15 @@
 package ca.danielpower.jstudy.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
@@ -19,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import java.time.LocalDate
@@ -72,6 +76,26 @@ class ChartSemanticsTest {
         compose.onNodeWithContentDescription("the bars").performTouchInput { click(Offset(width * 2.5f / 30, 1f)) }
         compose.runOnIdle { assertEquals(2, picked) }
         compose.onAllNodes(hasClickAction()).assertCountEquals(0)
+    }
+
+    @Test
+    fun `right to left, a tap picks the bar and day drawn under it`() {
+        var picked: Int? = null
+        show {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Column(Modifier.width(317.dp)) {
+                    Bars(List(30) { it to it }, Color.Black, picked, "the bars") { picked = it }
+                    StudyHeatmap(mapOf(today - 7 to 3), emptySet(), today)
+                }
+            }
+        }
+        // The first bar and the oldest week are on the right.
+        compose.onNodeWithContentDescription("the bars").performTouchInput { click(Offset(width - 2f, 1f)) }
+        compose.runOnIdle { assertEquals(0, picked) }
+        compose.onNodeWithContentDescription("Chart: 1 study day in the last 20 weeks").performTouchInput {
+            click(Offset(width - (18 * 16 + 6).dp.toPx(), (6 * 16 + 6).dp.toPx()))
+        }
+        compose.onNodeWithText("3 cards on", substring = true).assertExists()
     }
 
     @Test
