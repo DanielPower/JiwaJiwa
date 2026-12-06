@@ -26,7 +26,8 @@ class PartOfSpeechTest {
     fun `other tags lose bracketed romaji but keep other brackets`() {
         assertEquals("adverb taking the 'to' particle", PartOfSpeech.plain("adv-to", "adverb taking the 'to' particle"))
         assertEquals("honorific or respectful language", PartOfSpeech.plain("hon", "honorific or respectful (sonkeigo) language"))
-        assertEquals("Godan verb with 'ru' ending (irregular verb)", PartOfSpeech.plain("v5r-i", "Godan verb with 'ru' ending (irregular verb)"))
+        assertEquals("irregular nu verb", PartOfSpeech.plain("vn", "irregular nu verb"))
+        assertEquals("archaic form (two words)", PartOfSpeech.plain("zz", "archaic form (two words) (zzzz)"))
     }
 
     @Test
