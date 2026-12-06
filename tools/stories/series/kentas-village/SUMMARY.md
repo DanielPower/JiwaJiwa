@@ -95,7 +95,7 @@ Obon morning: Kenta's uncle comes home, Yuki meets Kenta's father, and the famil
 
 Kenta's uncle drives them down to the village's Obon dance in his black car. The man running it asks the guest from Tokyo to sing, and Yuki sings her own song. Then everyone dances round and round, Sora gets it wrong again and again, and his nose is red from the sun.
 
-- 200 words; 6 new of 6 allowed.
+- 201 words; 6 new of 6 allowed.
 - New: 黒 (くろ, N5), 踊る (おどる, N4), それでは (N5), 方 (かた, N5), 何 (なん, N5), 鼻 (はな, N5).
 
 ## Known at the end
