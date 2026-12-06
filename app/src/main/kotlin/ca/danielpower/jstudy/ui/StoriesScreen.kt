@@ -40,6 +40,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -1119,25 +1120,15 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
     }
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                    WashiIconButton(WashiIcons.Back, "Back", vm::storyBackPressed)
-                }
-                Text(entry.series.title, style = MaterialTheme.typography.headlineMedium)
-                if (entry.series.blurb.isNotEmpty()) {
-                    Text(entry.series.blurb, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                if (entry.cast.isNotEmpty()) {
-                    SectionLabel("People so far")
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        for (person in entry.cast) CastChip(person.name)
-                        if (entry.moreCast) CastChip("？", dashed = true)
-                    }
-                }
-                HorizontalDivider(Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurface)
-                // A story all at your level has no count, so it doesn't look unread.
-                SectionLabel(if (entry.atLevel) "Chapters" else "Chapters · ${chapters.count { it.read }} of ${chapters.size} read")
-            }
+            // A story all at your level has no count, so it doesn't look unread.
+            SeriesHeader(
+                entry.series.title,
+                entry.series.blurb,
+                entry.cast.map { it.name },
+                entry.moreCast,
+                if (entry.atLevel) "Chapters" else "Chapters · ${chapters.count { it.read }} of ${chapters.size} read",
+                vm::storyBackPressed,
+            )
         }
         if (folded.isNotEmpty()) {
             item(key = "at-level") {
@@ -1188,6 +1179,41 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
 /** The list item [chapter] (of those not folded away) is on, after the header and the fold's row and rows. */
 internal fun chapterItem(chapter: Int, folded: Int, foldOpen: Boolean) =
     1 + (if (folded == 0) 0 else 1 + if (foldOpen) folded else 0) + chapter
+
+/**
+ * A story page's header, kept short so the chapters start high on a phone (#869): Back beside the
+ * title, then what it's about, then the people met on one line that slides sideways (wrapping
+ * at large text, where sliding is hard to use). It scrolls away with the list.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun SeriesHeader(title: String, blurb: String, cast: List<String>, moreCast: Boolean, chaptersLabel: String, onBack: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 4.dp)) {
+            WashiIconButton(WashiIcons.Back, "Back", onBack)
+            Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
+        }
+        if (blurb.isNotEmpty()) {
+            Text(blurb, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (cast.isNotEmpty()) {
+            val chips: @Composable () -> Unit = {
+                for (name in cast) CastChip(name)
+                if (moreCast) CastChip("？", dashed = true)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SectionLabel("People so far")
+                if (largeText()) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { chips() }
+                } else {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { chips() }
+                }
+            }
+        }
+        HorizontalDivider(Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.onSurface)
+        SectionLabel(chaptersLabel)
+    }
+}
 
 @Composable
 private fun CastChip(name: String, dashed: Boolean = false) {
