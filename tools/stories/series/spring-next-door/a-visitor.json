@@ -2,7 +2,7 @@
   "title": "A visitor",
   "plot": "Saturday noon, a man in a good coat brings Kimura-san a box of sweets: Ishii-san, now the president of a small company, once the smallest boy in the class, with long hair and odd questions, who Kimura-san still calls Hiroshi.",
   "meets": [{"name": "石井さん", "about": "One of Kimura-san's old high school students, about fifty; now the president of a small company", "voice": "man", "pitch": 0.95}],
-  "senses": {"結構": 4},
+  "senses": {"結構": 4, "社長": "company president"},
   "paragraphs": [
     [["次の土曜日。", "The next Saturday."], ["今日は、ユキの順番だ。", "It was Yuki's turn today."]],
     [["ユキは、木村さんの家で、お昼ご飯を作っていた。", "Yuki was making lunch at Kimura-san's."], ["お昼に、男の人が来た。", "At noon, a man came to the house."]],
