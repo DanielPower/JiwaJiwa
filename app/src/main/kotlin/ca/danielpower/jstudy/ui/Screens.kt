@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -61,6 +62,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -852,19 +854,47 @@ private fun WaitingScreen(state: Screen.Waiting, vm: AppViewModel) {
         delay((state.dueAt - System.currentTimeMillis()).coerceAtLeast(0) + 500)
         vm.refresh()
     }
-    val minutes = ((state.dueAt - System.currentTimeMillis()) / 60_000 + 1).coerceAtLeast(1)
+    WaitContent(state.dueAt, state.counts.learning, vm::goHome)
+}
+
+@Composable
+internal fun WaitContent(dueAt: Long, waiting: Int, onDone: () -> Unit) {
+    val title = waitTitle(dueAt - System.currentTimeMillis())
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.Center,
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("Just a moment", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
+        Text(
+            waitLine(waiting),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
         Spacer(Modifier.height(8.dp))
-        Text("The next card is due in $minutes min", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(24.dp))
-        SecondaryButton(onClick = vm::goHome) { Text("Home") }
+        PrimaryButton(onClick = onDone, modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth().heightIn(min = 56.dp)) { Text("Done for now", fontSize = 18.sp) }
     }
 }
+
+/**
+ * What the wait screen shows when only cards still in their learning steps are left (#878):
+ * how long until the first comes back, rounded up so it never says 0.
+ */
+internal fun waitTitle(millisLeft: Long): String {
+    val minutes = (millisLeft / 60_000 + 1).coerceAtLeast(1)
+    return when {
+        minutes == 1L -> "Next card in about 1 minute"
+        minutes < 60 -> "Next card in about $minutes minutes"
+        else -> {
+            val hours = (minutes + 30) / 60
+            if (hours == 1L) "Next card in about 1 hour" else "Next card in about $hours hours"
+        }
+    }
+}
+
+internal fun waitLine(waiting: Int): String =
+    (if (waiting == 1) "1 card you just learned comes back for another look then." else "$waiting cards you just learned come back for another look then.") + " Everything else is done for now."
 
 /** The speaker beside a card's word, with its gap: 8dp, then the 36dp button. */
 private val SpeakerRoom = 44.dp

@@ -126,6 +126,12 @@ Study and scheduling:
   learn-ahead window a sitting uses (`StudySession.LEARN_AHEAD_MILLIS`), so
   "Review 41 due" never ends at the wait screen; learning cards further off
   stay in tomorrow's forecast (#940).
+- The review wait screen shows only when every card left is still in its
+  learning steps (nothing new or due remains), so it has one job: "Next card
+  in about 5 minutes" (hours past an hour, never 0), a line saying how many
+  cards you just learned come back then and that everything else is done, and
+  one main button, "Done for now" (Home). It scrolls at large text and never
+  truncates (core-free `waitTitle`, `waitLine`; #878).
 - "Study more" pulls every schedule one day earlier (a `daysAhead` counter)
   and adds another day's worth of production cards for today. On "Done for
   today" Home is the main button and Study more the quieter one, and its line
