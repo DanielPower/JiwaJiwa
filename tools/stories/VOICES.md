@@ -129,7 +129,7 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | シオリ (Goro's daughter, 15) | 陽菜 Hina | Fish official | `bf5634e34ee5489991fe687ad0d202c5` | Fish Official |
 | スミエさん (Goro's classmate, 73) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
 | 日野先生 (the night school's teacher, about thirty) | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
-| レオ (Goro's classmate, 19) | 涼太 Ryota | Fish official | `cbe9a9a0dde34b279a9e1b5da6e766b5` | Fish Official |
+| トウマ (Goro's classmate, 19) | 涼太 Ryota | Fish official | `cbe9a9a0dde34b279a9e1b5da6e766b5` | Fish Official |
 | ジョイ (Goro's classmate, from the Philippines) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
@@ -384,4 +384,4 @@ part on the core is フウカ, after this story's start. スミエさん, 73, is
 community おばあちゃん voice, already cast for every old woman in the stories,
 so she adds nothing to the DAN-50 list. 日野先生 is 七海 Nanami and ジョイ is
 真央 Mao, each heard on the core walk only in a cameo (ノゾミ, ケンタの姉).
-レオ, 19, is 涼太 Ryota, a young man's voice not heard on the core walk.
+トウマ, 19, is 涼太 Ryota, a young man's voice not heard on the core walk.
