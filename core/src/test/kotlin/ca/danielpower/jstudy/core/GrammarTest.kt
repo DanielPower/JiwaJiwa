@@ -1,5 +1,10 @@
 package ca.danielpower.jstudy.core
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -24,6 +29,17 @@ class GrammarTest {
             assertTrue(p.level in 1..5, p.id)
             assertTrue(listOf(p.pattern, p.meaning, p.note, p.example, p.exampleMeaning).none { it.isBlank() }, p.id)
         }
+    }
+
+    @Test
+    fun `no grammar topic mixes JLPT levels`() {
+        // A reading level counts a topic only when every point in it is at that level or easier, so a
+        // topic mixing N5 with N4 points gave an N5 reader no credit for the N5 ones (#732).
+        val topics = Json.parseToJsonElement(File("../tools/stories/grammar.json").readText()).jsonArray.map { it.jsonObject }
+        val mixed = topics.associate { t ->
+            t.getValue("id").jsonPrimitive.content to t.getValue("points").jsonArray.map { grammarPoint(it.jsonPrimitive.content)?.level }.toSet()
+        }.filterValues { it.size > 1 }
+        assertEquals(emptyMap(), mixed)
     }
 
     @Test

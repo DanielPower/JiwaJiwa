@@ -185,9 +185,12 @@ First Job are main path, since the stories after them need them.
    learner only once they've started 400 of the 522 N5 words among
    Jiten's 3,000 most common (`StoryPath.GATE`, the app's `common.json`).
    A chapter that brings one in must be at or past 400 on its walk; the
-   check fails it otherwise. The 23 N4 topics taught before the gate are
-   `"early": true` in `grammar.json` and aren't gated; a new topic never
-   gets `early`. A branch may bring in topics, N4 included, under the same
+   check fails it otherwise. The 22 N4 (and harder) topics taught before
+   the gate are `"early": true` in `grammar.json` and aren't gated; a new
+   topic never gets `early` (じゃん and しか kept it when #732 split them
+   off topics taught before the gate). Keep each topic's points at one
+   JLPT level (`GrammarTest` checks): a reading level counts a topic only
+   when all its points are at or below it. A branch may bring in topics, N4 included, under the same
    rules. An early-tier library story brings in none.
 
 The solver proves no reading order gets stuck: it takes a chapter whose

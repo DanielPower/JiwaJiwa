@@ -293,7 +293,7 @@ internal object Grammar {
         )
         // Casual sentence endings.
         point(
-            "na-final", "な / なあ", 4, "…huh (to yourself)",
+            "na-final", "な / なあ", 5, "…huh (to yourself)",
             "At the end of a sentence, な or a drawn-out なあ is half said to yourself: a feeling or a passing thought (大きいな, it's big, huh). Casual. After a plain verb, a sharp な means \"don't\" (行くな！).",
             "今日は暑いなあ。", "It's hot today, huh.",
             listOf(particle("な", "なあ", pos2 = "終助詞")),
@@ -378,7 +378,7 @@ internal object Grammar {
             listOf(particle("しか")),
         )
         point(
-            "kurai", "くらい / ぐらい", 4, "about, around; to the point of",
+            "kurai", "くらい / ぐらい", 5, "about, around; to the point of",
             "After a number it means \"about\". After a phrase it shows extent: 泣きたいくらい, so much I want to cry.",
             "一時間ぐらいかかります。", "It takes about an hour.",
             listOf(particle("くらい", "ぐらい")),
@@ -414,7 +414,7 @@ internal object Grammar {
             listOf(particle("ばかり")),
         )
         point(
-            "keredo", "～けど / けれど", 4, "but, although",
+            "keredo", "～けど / けれど", 5, "but, although",
             "Joins two clauses with \"but\". At the end of a sentence it softens it, leaving something unsaid.",
             "寒いけど、行きます。", "It's cold, but I'll go.",
             listOf(particle("けど", "けれど", "けれども", pos2 = "接続助詞")),
@@ -445,7 +445,7 @@ internal object Grammar {
             listOf(particle("ながら")),
         )
         point(
-            "tari", "～たり～たりする", 4, "things like A and B",
+            "tari", "～たり～たりする", 5, "things like A and B",
             "Gives a few example actions, not a full list or an order. The last たり is followed by する.",
             "週末は本を読んだり、散歩したりします。", "On weekends I do things like read and go for walks.",
             listOf(particle("たり", "だり")),
@@ -770,7 +770,7 @@ internal object Grammar {
             listOf(Step(false) { it.base == "ない" && it.form == "連用テ接続" }, te, particle("も"), good),
         )
         point(
-            "naide", "～ないで", 4, "without doing",
+            "naide", "～ないで", 5, "without doing",
             "Do the next thing without doing this one, or instead of it.",
             "朝ご飯を食べないで出かけました。", "I went out without eating breakfast.",
             listOf(aux("ない"), Step(false) { it.pos == "助詞" && it.base == "で" && it.pos2 == "接続助詞" }),

@@ -343,22 +343,29 @@
     ]
   },
   {
-    "id": "janai", "title": "～じゃない / じゃん", "title_en": "Isn't, right?", "points": ["janai", "jan"],
-    "summary": "～じゃない after a noun or na-adjective is the plain \"isn't\": ベースじゃない, it's not the bass. Said with a rise, it asks \"isn't it?\". じゃん says it as a fact: いいじゃん, it's good, see?",
+    "id": "janai", "title": "～じゃない", "title_en": "Isn't", "points": ["janai"],
+    "summary": "～じゃない after a noun or na-adjective is the plain \"isn't\": 仕事じゃない, it's not work. Said with a rise, it asks \"isn't it?\".",
     "parts": [
-      ["ケンタさんじゃない。", "It's not Kenta."],
+      ["ゲームは、まだ仕事じゃないね。", "Games aren't work yet, huh."],
       "～じゃない is the negative of だ, the way ～ない is the negative of a verb. With です it's ～じゃないです.",
-      ["ユキさんの声じゃない？", "Isn't that Yuki's voice?"],
-      "With a rise, ～じゃない？ asks the listener to agree, and then it goes after anything: いい歌じゃない？, うまいじゃない？"
+      ["コンビニじゃない？", "Isn't that a konbini?"],
+      "With a rise, ～じゃない？ asks the listener to agree."
     ],
     "more": [
-      "じゃん is short for ～じゃない, said flat, like \"see?\" or \"you know\".",
-      ["いい歌じゃん。", "That's a good song, you know."],
-      "An i-adjective's \"not\" is ～くない, not ～じゃない: 高くない."
+      "An i-adjective's \"not\" is ～くない, not ～じゃない: 寒くない."
     ]
   },
   {
-    "id": "keredo", "title": "～けど / ～が", "title_en": "But", "points": ["keredo", "ga-but"], "early": true,
+    "id": "jan", "title": "じゃん", "title_en": "See? You know", "points": ["jan"], "early": true,
+    "summary": "じゃん at the end of a sentence says something as a fact the listener can see too: いいじゃん, it's good, see?",
+    "parts": [
+      ["ユキさん、歌、うまいじゃん…", "Hey, Yuki can really sing…"],
+      "じゃん is short for ～じゃない, said flat, not asked. Friends use it, and it goes after anything: いいじゃん, うまいじゃん.",
+      ["いい歌じゃん。", "That's a good song, you know."]
+    ]
+  },
+  {
+    "id": "keredo", "title": "～けど / ～が", "title_en": "But", "points": ["keredo", "ga-but"],
     "summary": "～けど after a full sentence means \"but\": 大きいけど, it's big, but…. At the end of a sentence it leaves the rest unsaid.",
     "parts": [
       ["行きたくないけど、行きます。", "I don't want to go, but I'm going."],
@@ -490,7 +497,7 @@
     ]
   },
   {
-    "id": "naide", "title": "～ないで / ～ないでください", "title_en": "Without, please don't", "forms_en": ["without", "please don't"], "points": ["naide", "naide-kudasai"], "early": true,
+    "id": "naide", "title": "～ないで / ～ないでください", "title_en": "Without, please don't", "forms_en": ["without", "please don't"], "points": ["naide", "naide-kudasai"],
     "summary": "A verb's ～ない form plus で means \"without\": 食べないで来た, came without eating. At the end of a sentence, friends use it to ask \"don't\": 撮らないで！",
     "parts": [
       ["朝も、食べないで会社に来ました。", "I came to work without eating breakfast, too."],
@@ -650,17 +657,25 @@
     ]
   },
   {
-    "id": "dake", "title": "だけ / しか", "title_en": "Only", "points": ["dake", "shika"],
-    "summary": "だけ after a word means only that: 三曲だけ, just three songs. しか with a negative verb means the same, with a feeling of not enough: 三曲しかない, we've only got three songs.",
+    "id": "dake", "title": "だけ", "title_en": "Only, just", "points": ["dake"],
+    "summary": "だけ after a word means only that: 一回だけ, just once.",
+    "parts": [
+      ["部屋だけの歌だった。", "It was a song only her room knew."],
+      "だけ goes right after the word it's about, and says that's all there is: 一回だけ (only once), 僕だけ (only me). Add の to use it before a noun: 部屋だけの歌, a song just for her room."
+    ]
+  },
+  {
+    "id": "shika", "title": "しか", "title_en": "Only, no more than", "points": ["shika"], "early": true,
+    "summary": "しか with a negative verb means \"only\", with a feeling of not enough: 三曲しかない, we've only got three songs.",
     "parts": [
       ["三曲しかない。", "We've only got three songs."],
       "しか always comes with a negative: しかない (there's only), しか知らない (only know). It says there should be more.",
       ["三曲だけ。", "Just three songs."],
-      "だけ just says that's all there is, with no complaint, and works with any verb: 一回だけ (only once), 俺だけ (only me).",
+      "～だけ says the same with no complaint: that's just all there is.",
       ["ステージは、一回だけ。", "We only get one go on the stage."]
     ],
     "more": [
-      "After それ, it means \"that's all\", and ends what you have to say."
+      "After それ, ～だけ means \"that's all\", and ends what you have to say."
     ]
   },
   {
@@ -787,8 +802,8 @@
     ]
   },
   {
-    "id": "ya", "title": "や / ～たり / など", "title_en": "Things like", "points": ["ya", "tari", "nado"],
-    "summary": "や lists a few nouns out of more: ラーメンや卵, ramen, eggs and so on. ～たり does the same for things you do: 読んだり、書いたり. など after a list says it goes on.",
+    "id": "ya", "title": "や / ～たり", "title_en": "Things like", "points": ["ya", "tari"],
+    "summary": "や lists a few nouns out of more: ラーメンや卵, ramen, eggs and so on. ～たり does the same for things you do: 読んだり、書いたり.",
     "parts": [
       ["山で、歌ったり、写真を撮ったりした！", "We sang, took photos, that kind of thing!"],
       "Take a verb's past form (歌った, 撮った) and add り: 歌ったり, 撮ったり. Give two or so, then する in whatever form the sentence needs: したりする, したりした. In casual talk the last する often drops: 読んだり、書いたり。",
@@ -796,8 +811,6 @@
       "や joins nouns like と does, but と gives the whole list, and や only a few of them. ビールと水 is just those two; ビールや水 is those and more."
     ],
     "more": [
-      ["マンガやゲームなどが好き。", "I like manga, games, that sort of thing."],
-      "など after the last one says there's more where that came from. It often closes a list made with や, and can follow just one: ラーメンなど, ramen and the like.",
       "Friends often say とか for both: ラーメンとか、卵とか."
     ]
   },
@@ -916,7 +929,7 @@
     ]
   },
   {
-    "id": "kurai-goro", "title": "くらい / ごろ", "title_en": "About, around", "points": ["kurai", "goro"], "early": true,
+    "id": "kurai-goro", "title": "くらい / ごろ", "title_en": "About, around", "points": ["kurai", "goro"],
     "summary": "～くらい after an amount means about that much: 三キロぐらい, about three kilometers. ～ごろ after a time means around then: 五時ごろ, around five.",
     "parts": [
       ["五百メートルぐらいで、お父さんは止まった。", "After about 500 meters, he stopped."],

@@ -520,8 +520,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   (`core/build/reports/grammar-gaps.md`). A new N4 (or harder) topic is gated: it opens for a learner only
   once they've started 400 of the 522 most common N5 words (Jiten's top
   3,000, `StoryPath.GATE`), and a chapter that brings one in on its walk
-  must be past 400 there. The 23 N4 topics taught before the gate are
-  `"early": true` in `grammar.json` and not gated. Branches may bring in
+  must be past 400 there. The 22 N4 (and harder) topics taught before the gate are
+  `"early": true` in `grammar.json` and not gated. No topic mixes JLPT
+  levels, so a reading level gets credit for every topic at or below it
+  (#732: じゃん and しか split off their N5 lessons, keeping `early`). Branches may bring in
   topics, N4 included, under the same rules; an early-tier library story
   brings in none ("Grammar pace" in `tools/stories/AGENTS.md`). Stories don't
   follow a kana order: kana are taught in chart order, and stories show
