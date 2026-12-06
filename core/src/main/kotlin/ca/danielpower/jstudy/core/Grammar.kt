@@ -308,7 +308,7 @@ internal object Grammar {
         )
         point(
             "no-question", "～の？", 4, "(casual question)",
-            "At the end of a sentence, の said with a rise asks a casual question, often wanting an explanation (どこ行くの？, where are you going?). Said flat, it explains.",
+            "At the end of a sentence, の said with a rise asks a casual question, often wanting an explanation (どこ行くの？, where are you going?). Said falling, it explains.",
             "どこに行くの？", "Where are you going?",
             listOf(particle("の", pos2 = "終助詞")),
         )

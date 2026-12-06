@@ -1,6 +1,6 @@
 {
   "title": "The neighborhood",
-  "plot": "Yuki shows Sora around Shimokitazawa, and he says えーと a lot.",
+  "plot": "Yuki shows Sora around Shimokitazawa, ending at the ramen shop where Alex worked.",
   "paragraphs": [
     [["ユキ|「ソラ、今日は何するの？」", "\"Sora, what are you doing today?\""], ["ソラ|「えーと…わからないです。」", "\"Um… I don't know.\""]],
     [["ユキ|「じゃあ、一緒に外に行く？」", "\"Then do you want to go out with me?\""], ["ソラ|「はい！」", "\"Yes!\""]],
@@ -8,10 +8,8 @@
     [["ユキ|「ここ、コンビニ。」", "\"Here's the konbini.\""], ["ソラ|「あのー、コンビニは北海道にもあります。」", "\"Um, we have konbini in Hokkaido too.\""]],
     [["ユキ|「あっちが駅。」", "\"The station's over there.\""], ["ソラ|「えーと…どこですか？」", "\"Er… where?\""], ["ユキ|「あそこ！」", "\"Right over there!\""]],
     [["ユキ|「駅の向こうは、公園。春は、桜がきれいだよ。」", "\"Past the station there's a park. The cherry blossoms are beautiful in spring.\""], ["ソラ|「桜、見たいです！」", "\"I'd love to see them!\""]],
-    [["ユキ|「ここはラーメン屋。」", "\"This is a ramen shop.\""], ["ユキ|「アレックスがバイトをしていたんだ。」", "\"Alex worked here.\""]],
+    [["ユキ|「ここはラーメン屋。」", "\"This is a ramen shop.\""], ["ユキ|「アレックスがバイトをしていたんだ。」", "\"Alex worked here.\""], ["ユキ|「…また、アレックスと食べたい。」", "\"…I'd like to eat here with Alex again.\""]],
     [["ソラ|「あのー、ラーメン、食べたいです。」", "\"Um, I'd like to eat ramen.\""], ["ユキ|「お腹すいた？」", "\"Hungry?\""], ["ソラ|「…はい。」", "\"…Yes.\""]],
-    [["ユキ|「じゃあ、今夜、ケンタも一緒に食べる？」", "\"Then shall we eat here tonight, with Kenta?\""], ["ソラ|「はい！」", "\"Yes!\""]],
-    [["ユキ|「ソラは、『えーと』が多いね。」", "\"You say 'um' a lot, Sora.\""], ["ソラ|「あのー…すみません。」", "\"Um… sorry.\""]],
-    [["ユキ|「また！」", "\"Again!\""]]
+    [["ユキ|「じゃあ、今夜、ケンタも一緒に食べる？」", "\"Then shall we eat here tonight, with Kenta?\""], ["ソラ|「はい！」", "\"Yes!\""]]
   ]
 }
