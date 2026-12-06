@@ -301,4 +301,36 @@ class HorizontalTextTest {
         assertEquals(listOf(1f), widths(listOf(RubyBox(1f, 0f, bare = false)), after = 1f))
         assertEquals(0f, RubyFit.overhang(listOf(RubyBox(1f, 0f, bare = false)), em = 1f, after = 1f))
     }
+
+    @Test
+    fun `starts each sentence on a line of its own, for English under each`() {
+        // なに？ねこ？いぬ？ fits one line 9 wide, but each sentence gets its own; a note's marker ends the last.
+        val words = "なに？ねこ？いぬ？注".map { FlowWord(it.toString(), 1f, glued = it == '注') }
+        val sentences = listOf(0..2, 3..5, 6..8)
+        assertEquals(
+            listOf(listOf(0..2), listOf(3..5), listOf(6..9)),
+            HorizontalText.sentenceLines(words, sentences, 12f, column = 0f, em = 1f),
+        )
+    }
+
+    @Test
+    fun `a quote's later sentences start where its wrapped lines do`() {
+        val words = "ねこ？いぬ？".map { FlowWord(it.toString(), 1f) }
+        // Beside a name 3 wide, the quote's first sentence starts at 3 and the second at 4, a character further in.
+        val lines = HorizontalText.sentenceLines(words, listOf(0..2, 3..5), 10f, column = 3f, em = 1f)
+        assertEquals(listOf(listOf(0..2), listOf(3..5)), lines)
+        // Too narrow beside the name: it goes above, the first line empty, and the later sentence starts a character in.
+        val above = HorizontalText.sentenceLines(words, listOf(0..2, 3..5), 7f, column = 3f, em = 1f)
+        assertEquals(listOf(listOf(0 until 0, 0..2), listOf(3..5)), above)
+    }
+
+    @Test
+    fun `breaks pages only between sentences, keeping each with its English`() {
+        // Two paragraphs: sentences 3 and 4 tall, then one 5 tall, with a gap of 1 between paragraphs.
+        val heights = listOf(listOf(3f, 4f), listOf(5f))
+        assertEquals(listOf(listOf(0 to 0, 0 to 1), listOf(1 to 0)), HorizontalText.blockPages(heights, gap = 1f, pageHeight = 10f))
+        assertEquals(listOf(listOf(0 to 0, 0 to 1, 1 to 0)), HorizontalText.blockPages(heights, gap = 1f, pageHeight = 13f))
+        // A block taller than a page still has one of its own.
+        assertEquals(listOf(listOf(0 to 0), listOf(0 to 1), listOf(1 to 0)), HorizontalText.blockPages(heights, gap = 1f, pageHeight = 3f))
+    }
 }

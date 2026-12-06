@@ -356,6 +356,8 @@ sealed interface Screen {
         val verticalNew: Boolean = false,
         /** Once read: the cast met in other chapters you'd read, so the end page's "New faces" leaves them out (#684). */
         val metBefore: Set<String> = emptySet(),
+        /** On warm-up 1, until you've tapped a word yourself: its first word, whose pane opens on its own (#843). */
+        val tapIntro: Pair<Int, Int>? = null,
     ) : Screen {
         /**
          * What to reopen after Android stops the app in the background (#462): the chapter being read, or the grammar
@@ -1582,6 +1584,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         _screen.value = Screen.StoryReader(
             reading, style, chapter = chapter, next = chapter?.let(::nextStep), then = then, startPage = startPage, startAt = startAt,
             resumeAt = resumeAt, verticalNew = repo.verticalNew(),
+            tapIntro = if (reading.lesson == null && startAt == null && repo.showsTapIntro(reading.story)) firstWord(reading) else null,
         )
         getClips(reading)
     }
@@ -1723,6 +1726,14 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /** A word tapped in the open story: you looked it up, so reading it doesn't count as recalling it. */
     fun lookedUp(wordId: Long) {
         lookedUpWords += wordId
+    }
+
+    /** A word in a story tapped by you, not opened on its own: warm-up 1 stops opening one for you (#843). */
+    fun wordTapped() = launchIo { repo.wordTapped() }
+
+    /** The text's first word to tap, by paragraph and index. */
+    private fun firstWord(reading: StoryReading): Pair<Int, Int>? = reading.paragraphs.withIndex().firstNotNullOfOrNull { (p, words) ->
+        words.indexOfFirst { it.tappable() }.takeIf { it >= 0 }?.let { p to it }
     }
 
     // ------------------------------------------------------------ reading aloud

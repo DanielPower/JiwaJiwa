@@ -130,6 +130,7 @@ import ca.danielpower.jstudy.core.GrammarPoint
 import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.HorizontalText
+import ca.danielpower.jstudy.core.TextLine
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.Kanjis
@@ -1405,7 +1406,11 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     var menu by remember { mutableStateOf(false) }
     var directionNew by remember { mutableStateOf(false) }
     // What the pane shows: a word, or the sentence around it. From a word's page, that word's sentence.
-    var open by remember(reading.story.id) { mutableStateOf(state.startAt?.let { Opened(it.first, it.second, sentence = true) }) }
+    // On warm-up 1, until you've tapped a word yourself, its first word opens on its own, to show what a tap does (#843).
+    var intro by remember(reading.story.id) { mutableStateOf(state.tapIntro != null && state.startAt == null) }
+    var open by remember(reading.story.id) {
+        mutableStateOf(state.startAt?.let { Opened(it.first, it.second, sentence = true) } ?: state.tapIntro?.takeIf { intro }?.let { Opened(it.first, it.second, sentence = false) })
+    }
     // Or a chapter's note, by the paragraph whose marker opened it.
     var note by remember(reading.story.id) { mutableStateOf<Int?>(null) }
     // Or the reading-aloud speed, from the playback bar.
@@ -1446,8 +1451,12 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         note = null
         menu = false
         audio = false
+        intro = false
     }
     val tap = { key: Pair<Int, Int> ->
+        // Tapped yourself: no word opens on its own again.
+        intro = false
+        vm.wordTapped()
         menu = false
         note = null
         audio = false
@@ -1459,6 +1468,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         if (id != null) vm.lookedUp(id)
     }
     val hold = { key: Pair<Int, Int> ->
+        intro = false
         menu = false
         note = null
         audio = false
@@ -1491,10 +1501,11 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     val pageShown = { page: Int, pages: Int, first: Pair<Int, Int>? ->
         vm.readerAt(page, pages, first)
         pageFirst = first
-        // A word or sentence belongs to the page it was on.
-        if (pageNow != null && pageNow != page) {
+        // A word or sentence belongs to the page it was on. The first word opened on its own is page 1's only.
+        if ((pageNow != null && pageNow != page) || (intro && page != 0)) {
             open = null
             note = null
+            intro = false
         }
         pageNow = page
         onStamp = page == pages - 1
@@ -1582,7 +1593,8 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
             val o = open
             val n = note?.let { reading.notes[it] }
             when {
-                menu -> ReaderMenu(style, vm::setReaderStyle, direction = reading.verticalAllowed, directionNew = directionNew)
+                // A warm-up is always horizontal, for the English under each sentence.
+                menu -> ReaderMenu(style, vm::setReaderStyle, direction = reading.verticalAllowed && !reading.glossed, directionNew = directionNew)
                 audio -> AudioMenu(speech, voice.missing && reading.clips.all { it == null }, vm::setSpeechRate)
                 n != null -> NoteCard(n, reading, style.font.family)
                 o == null -> Text(
@@ -1644,6 +1656,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                         onSay = vm::sayWord,
                         followed = followed,
                         onFollow = { followed = it },
+                        hint = if (intro) TAP_INTRO else null,
                     )
                 }
             }
@@ -1672,7 +1685,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                     onPlayLine = vm::playStoryLine,
                     modifier = Modifier.weight(1f).fillMaxWidth().then(tapToClear),
                 )
-            } else if (style.vertical) {
+            } else if (style.vertical && !reading.glossed) {
                 VerticalStory(
                     reading = reading,
                     size = style.size.toFloat(),
@@ -1907,14 +1920,48 @@ private fun HorizontalStory(
         // A pixel or two spare, so rounding never pushes a word past the edge.
         val width = constraints.maxWidth - with(density) { (PAGE_PADDING_H * 2 + 2.dp).toPx() }
         val height = constraints.maxHeight - with(density) { (PAGE_PADDING * 2 + labelHeight).toPx() }
+        // A warm-up's sentences each start a line, with their English under them (#843): each sentence's lines.
+        val sentences = remember(reading) { if (reading.glossed) reading.paragraphs.indices.map(reading::sentencesOf) else null }
+        val blocks = remember(flows, nameColumns, width, charWidth, sentences) {
+            sentences?.let { all ->
+                flows.mapIndexed { p, flow -> HorizontalText.sentenceLines(flow, all[p].map { it.words }, width, nameColumns[p] ?: 0f, em = charWidth) }
+            }
+        }
         // A quote too narrow beside its name (large text, a narrow phone) has the name on a line above it, an empty line here.
-        val lines = remember(flows, nameColumns, width, charWidth) {
-            flows.mapIndexed { p, flow ->
+        val lines = remember(flows, nameColumns, width, charWidth, blocks) {
+            blocks?.map { it.flatten() } ?: flows.mapIndexed { p, flow ->
                 // Closing punctuation with nowhere to break before it hangs into the page's margin.
                 HorizontalText.spoken(flow, width, nameColumns[p] ?: 0f, em = charWidth)
             }
         }
-        val pages = remember(lines, lineHeight, gap, height) { HorizontalText.pages(flows, lines, lineHeight, gap, height) }
+        // The English starts where its sentence does: past a speaker's name set beside the quote.
+        val glossStart = { p: Int -> nameColumns[p]?.takeIf { lines[p].firstOrNull()?.isEmpty() != true } ?: 0f }
+        val glossStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = (size * GLOSS_RATIO).sp, lineHeight = (size * GLOSS_RATIO * 1.4f).sp)
+        val glossGap = with(density) { GLOSS_GAP.toPx() }
+        // Each sentence's English, by its paragraph and last word, with how tall it's drawn.
+        val glosses = remember(sentences, blocks, width, glossStyle) {
+            if (sentences == null || blocks == null) return@remember emptyMap()
+            buildMap {
+                sentences.forEachIndexed { p, all ->
+                    all.forEachIndexed { k, sentence ->
+                        val english = sentence.translation ?: return@forEachIndexed
+                        val last = blocks[p][k].lastOrNull()?.takeIf { !it.isEmpty() }?.last ?: return@forEachIndexed
+                        val room = (width - glossStart(p)).roundToInt().coerceAtLeast(1)
+                        val tall = measurer.measure(english, glossStyle, constraints = Constraints(maxWidth = room)).size.height + glossGap
+                        put(p to last, english to tall)
+                    }
+                }
+            }
+        }
+        val pages = remember(lines, lineHeight, gap, height, glosses) {
+            if (blocks == null) HorizontalText.pages(flows, lines, lineHeight, gap, height)
+            else {
+                val heights = blocks.mapIndexed { p, sentenceLines ->
+                    sentenceLines.map { block -> block.size * lineHeight + (block.lastOrNull()?.let { glosses[p to it.last]?.second } ?: 0f) }
+                }
+                HorizontalText.blockPages(heights, gap, height).map { page -> page.flatMap { (p, k) -> blocks[p][k].map { TextLine(p, it) } } }
+            }
+        }
         val nameColor = speakerColor()
         val lineDp = with(density) { lineHeight.toDp() }
         // The finish stamp has the last page to itself.
@@ -1978,6 +2025,15 @@ private fun HorizontalStory(
                                 after = afters[p].getOrElse(i + 1) { 0f },
                             )
                         }
+                    }
+                    // A warm-up sentence's English, read after its words, in the quiet colour.
+                    line.words.takeIf { !it.isEmpty() }?.let { glosses[line.paragraph to it.last] }?.let { (english, _) ->
+                        Text(
+                            english,
+                            style = glossStyle,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = with(density) { glossStart(line.paragraph).toDp() }, bottom = GLOSS_GAP),
+                        )
                     }
                 }
             }
@@ -2430,6 +2486,13 @@ private val PARAGRAPH_GAP = 16.dp
 /** Tall enough for a word's first meaning or two and its buttons; the rest scrolls. */
 private val PANE_HEIGHT = 160.dp
 
+/** Under the word warm-up 1 opens on its own (#843). */
+internal const val TAP_INTRO = "Tap any word to see what it means."
+
+/** A warm-up sentence's English under it: a little over half the text's size, and the room after it (#843). */
+private const val GLOSS_RATIO = 0.6f
+private val GLOSS_GAP = 8.dp
+
 /** What the reader's pane shows: word [i] of paragraph [p], or with [sentence], the sentence around it. */
 private data class Opened(val p: Int, val i: Int, val sentence: Boolean) {
     val key get() = p to i
@@ -2857,6 +2920,8 @@ private fun WordCard(
     onSay: (String) -> Unit,
     followed: GrammarPoint?,
     onFollow: (GrammarPoint?) -> Unit,
+    /** A line at the foot of the card, saying what it's for: on a word opened on its own ([TAP_INTRO]). */
+    hint: String? = null,
 ) {
     val entry = word.wordId?.let { reading.words[it] }
     // A particle or ending on its own: the card explains its grammar and has no dictionary entry.
@@ -3006,6 +3071,7 @@ private fun WordCard(
                     MeaningLine(numeral, glosses.joinToString("; "), compact = true)
                 }
             }
+            if (hint != null) Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

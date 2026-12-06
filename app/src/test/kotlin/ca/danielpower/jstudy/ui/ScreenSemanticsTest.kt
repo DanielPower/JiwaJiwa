@@ -341,6 +341,70 @@ class ScreenSemanticsTest {
         assertOneStopPerWord("Reader")
     }
 
+    private fun openWarmUp(id: String) {
+        vm.openStory(fixture.saved(id).id)
+        await<Screen.StoryReader> { it.reading.story.pathId == id }
+    }
+
+    private fun shows(text: String) = compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
+
+    @Test
+    fun `warm-up 1 opens its first word on its own with the prompt, until you tap a word yourself`() {
+        start(extras = true)
+        openWarmUp("warm/one")
+        // Its one word, 猫, open in the pane, the prompt under it, and nothing else tappable left unnamed.
+        compose.waitUntil(5_000) { shows(TAP_INTRO) }
+        assertTrue("the pane shows the word", shows("cat"))
+        assertNoUnlabelledTaps("Warm-up 1, its word opened")
+        // Said politely, never moving TalkBack's focus off the story (#675).
+        assertTrue("no node takes focus", nodes().none { it.config.getOrNull(SemanticsProperties.Focused) == true })
+
+        compose.onAllNodes(SemanticsMatcher("ねこ to look up") {
+            it.config.getOrNull(SemanticsActions.OnClick)?.label == WordSpeech.LOOK_UP && "ねこ" in it.said()
+        }).onFirst().performClick()
+        compose.waitUntil(5_000) { !shows(TAP_INTRO) }
+        compose.waitUntil(5_000) { !fixture.repo.showsTapIntro(fixture.saved("warm/one")) }
+
+        // Back again, it waits for a tap.
+        vm.storyBackPressed()
+        await<Screen> { it !is Screen.StoryReader }
+        openWarmUp("warm/one")
+        assertTrue("no prompt", !shows(TAP_INTRO))
+        assertTrue("no word open", !shows("cat"))
+    }
+
+    @Test
+    fun `no other chapter opens a word on its own`() {
+        start(extras = true)
+        for (id in listOf("warm/two", "alpha/one")) {
+            openWarmUp(id)
+            assertTrue("$id: no prompt", !shows(TAP_INTRO))
+            assertEquals("$id: no word open", null, (vm.screen.value as Screen.StoryReader).tapIntro)
+            vm.storyBackPressed()
+            await<Screen> { it !is Screen.StoryReader }
+        }
+    }
+
+    /** The node said [english] that comes after the story's word [reading], as TalkBack moves through the page. */
+    private fun englishAfter(reading: String, english: String): List<SemanticsNode> {
+        val all = nodes()
+        val word = all.indexOfFirst { it.config.getOrNull(SemanticsActions.OnClick)?.label == WordSpeech.LOOK_UP && reading in it.said() }
+        assertTrue("no word $reading", word >= 0)
+        return all.drop(word + 1).filter { english in it.said() }
+    }
+
+    @Test
+    fun `a warm-up's English is read once, after its sentence, and a story from Arrival on has none`() {
+        start(extras = true)
+        openWarmUp("warm/two")
+        // Warm-up 2 is 犬。, its English the chapter's title, which also heads the page above the pane.
+        assertEquals(1, englishAfter("いぬ", "The k row").size)
+        vm.storyBackPressed()
+        await<Screen> { it !is Screen.StoryReader }
+        openWarmUp("alpha/one")
+        assertEquals(0, englishAfter("ねこ", "One").size)
+    }
+
     @Test
     fun `the vertical reader names everything tappable, a word a stop`() {
         start(vertical = true)
