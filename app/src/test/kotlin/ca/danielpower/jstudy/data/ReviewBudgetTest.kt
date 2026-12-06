@@ -7,6 +7,7 @@ import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.ReviewBudget
 import ca.danielpower.jstudy.core.Reviewer
 import ca.danielpower.jstudy.core.WordProgress
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,7 +20,10 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class ReviewBudgetTest {
-    private val fixture = RepositoryFixture()
+    // Seeded: the month's simulation shuffles sittings and fuzzes intervals, and about one run in 30 of an
+    // unseeded one ended its fourth week over the bound below, failing on no change at all. Seed 5's month
+    // is a typical one (its fourth week averages 26, the median over seeds 0 to 29), a card a day inside it.
+    private val fixture = RepositoryFixture(random = Random(5))
     private val repo = fixture.repo
     private val store = fixture.store
     private val clock get() = repo.clock()
