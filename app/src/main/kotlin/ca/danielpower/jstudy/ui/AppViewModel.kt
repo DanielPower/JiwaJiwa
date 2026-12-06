@@ -278,7 +278,12 @@ sealed interface Screen {
         val kana: KanaChart? = null,
     ) : Screen
 
-    data class WordPage(val detail: WordDetail, val clock: StudyClock) : Screen
+    data class WordPage(
+        val detail: WordDetail,
+        val clock: StudyClock,
+        /** Opened from a locked chapter's sheet, so the page offers "Learn this word" (#938). */
+        val fromLock: Boolean = false,
+    ) : Screen
 
     data class KanjiPage(val detail: KanjiDetail) : Screen
 
@@ -1953,7 +1958,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     fun setStatusFilter(status: StatusFilter) = filterDictionary(0) { it.copy(status = status) }
 
-    fun openWord(wordId: Long) = launchIo {
+    fun openWord(wordId: Long, fromLock: Boolean = false) = launchIo {
         when (val current = _screen.value) {
             is Screen.Dictionary -> lastDictionary = current
             // A story comes back on the page you were reading.
@@ -1961,14 +1966,14 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             // Anywhere else (Home's Recent words, a kanji page) is where Back returns.
             else -> trail.addLast(current)
         }
-        showWord(wordId)
+        showWord(wordId, fromLock)
     }
 
-    private fun showWord(wordId: Long) {
+    private fun showWord(wordId: Long, fromLock: Boolean = false) {
         refreshBadge()
         val detail = repo.wordDetail(wordId) ?: return
         val settings = repo.settings()
-        _screen.value = Screen.WordPage(detail, repo.clock(settings))
+        _screen.value = Screen.WordPage(detail, repo.clock(settings), fromLock)
     }
 
     fun closeWord() = launchIo {
@@ -1986,7 +1991,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val page = _screen.value as? Screen.WordPage ?: return@launchIo
         val wordId = page.detail.word.id
         action(wordId)
-        showWord(wordId)
+        showWord(wordId, page.fromLock)
     }
 
     // ------------------------------------------------------------ kanji
@@ -2004,7 +2009,16 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     private fun returnTo(screen: Screen?) {
         when (screen) {
             null, is Screen.Home -> showHome()
-            is Screen.WordPage -> showWord(screen.detail.word.id)
+            is Screen.WordPage -> showWord(screen.detail.word.id, screen.fromLock)
+            // A lock sheet comes back as the words you've learned since leave it; once the chapter opens it goes (#938).
+            is Screen.Stories -> if (screen.lock == null) _screen.value = screen else {
+                showStories()
+                reopenLock(screen.lock.entry.chapter.story.id)
+            }
+            is Screen.Series -> if (screen.lock == null) _screen.value = screen else {
+                showSeries(screen.entry.series.id)
+                reopenLock(screen.lock.entry.chapter.story.id)
+            }
             is Screen.KanjiPage -> repo.kanjiDetail(screen.detail.kanji.literal)?.let { _screen.value = Screen.KanjiPage(it) }
             is Screen.StatsPage -> _screen.value = Screen.StatsPage(repo.stats(now()))
             is Screen.Review -> resumeReview(screen)
@@ -2023,6 +2037,20 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         undo = null
         advance()
     }
+
+    private fun reopenLock(chapterId: String) {
+        val lock = repo.lockInfo(chapterId)?.takeUnless { it.entry.ready } ?: return
+        _screen.update {
+            when (it) {
+                is Screen.Series -> it.copy(lock = lock)
+                is Screen.Stories -> it.copy(lock = lock)
+                else -> it
+            }
+        }
+    }
+
+    /** "Learn this word" on a word page opened from a lock sheet. */
+    fun learnWord() = wordAction { repo.startWord(it, now()) }
 
     fun resetWord() = wordAction { repo.reset(it) }
 

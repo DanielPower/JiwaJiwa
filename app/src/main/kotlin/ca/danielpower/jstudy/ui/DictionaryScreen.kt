@@ -441,6 +441,15 @@ fun WordScreen(state: Screen.WordPage, vm: AppViewModel) {
 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionLabel("Actions")
+                // Only from a lock sheet's word chips: starting it is how that chapter opens (#938).
+                if (state.fromLock && !started && !detail.suspended) {
+                    PrimaryButton(onClick = vm::learnWord, modifier = Modifier.fillMaxWidth()) { Text("Learn this word") }
+                    Text(
+                        "Starts the word, so the chapter that waits on it can open. Back returns to what it still needs.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
                     TextButton(onClick = { vm.setSuspended(!detail.suspended) }) {
                         Text(if (detail.suspended) "Unsuspend" else "Suspend", color = MaterialTheme.colorScheme.onSurface)

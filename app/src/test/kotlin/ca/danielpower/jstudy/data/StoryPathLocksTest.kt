@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.data
 
+import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.Fsrs
 import ca.danielpower.jstudy.core.GrammarFirst
@@ -51,6 +52,23 @@ class StoryPathLocksTest {
         assertTrue(lock.grammar.isEmpty())
         // Alpha 1 is open and has two of them.
         assertEquals(listOf("alpha/one" to 2), lock.sources.map { (c, n) -> c.chapter.story.id to n })
+    }
+
+    @Test
+    fun `learning the words a lock sheet lists starts them and opens the chapter`() {
+        val lock = repo.lockInfo("alpha/two")!!
+        assertEquals(5, lock.words.size)
+        repo.startWord(lock.words.first().id, now)
+        val after = repo.lockInfo("alpha/two")!!
+        assertEquals(4, after.words.size)
+        assertTrue(lock.words.first().id !in after.words.map { it.id })
+        assertTrue(repo.wordDetail(lock.words.first().id)!!.cards.any { it.state != CardState.NEW })
+        // Starting it again changes nothing, and a word that isn't in the dictionary is ignored.
+        repo.startWord(lock.words.first().id, now)
+        repo.startWord(-1L, now)
+        assertEquals(4, repo.lockInfo("alpha/two")!!.words.size)
+        for (w in after.words) repo.startWord(w.id, now)
+        assertTrue(fixture.entry("alpha/two").gap.ready)
     }
 
     @Test
