@@ -827,16 +827,15 @@
   },
   {
     "id": "nado", "title": "など", "title_en": "And so on", "points": ["nado"],
-    "summary": "など after one example or a few says there are more, like や but at the end: コートや本など, coat, books and so on; 駅の近くなど, near the station or somewhere like that.",
+    "summary": "など after one example or a few says there are more: コートや本など, coats, books and so on. や lists examples; など at the end says the list isn't complete.",
     "parts": [
-      ["ソラ、コートや本など、持った？", "Sora, have you got your coat, your books and so on?"],
-      "など goes after the last thing you name, and it means \"and so on\": there's more than you said. It often follows や, but a list isn't needed.",
+      ["コートや、本など。", "Coats, books and so on."],
+      "や lists examples, and など at the end says that's not all: there's more than you named. It often follows や, but one example is enough.",
       ["コンビニで、ビールや水などを買った。", "I bought beer, water and so on at the konbini."],
-      ["駅の近くなど、どう？", "How about somewhere like near the station?"],
-      "After a single example, など means \"something like that\", a polite way of not being too definite. Particles such as を and に come after it: 水などを, 駅の近くなどに."
+      "After a single example, など means \"something like that\", a softer way of not being too definite: 駅の近くなどは、どうですか, how about somewhere like near the station? Particles come after it: 水などを, 駅の近くなどに."
     ],
     "more": [
-      "Friends often say とか instead: ビールとか、水とか. など is a little more careful."
+      "～たり often ends with など too: 読んだり、書いたりなど. Friends often say とか instead: ビールとか、水とか."
     ]
   },
   {
