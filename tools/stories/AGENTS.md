@@ -118,7 +118,14 @@ only reports).
   pattern gets a token repair instead (`TokenRepairs.kt`), which names the
   other sense by one of its glosses: もう is pinned "already", but before
   one of something (もう一回, もう一つ, もう三本) or ちょっと it's "more"
-  (#835). The word stays one word, so nothing new is counted; only that use
+  (#835). できる is pinned "to be able to do"; said of a friend (友達、できた)
+  it's "to make (a friend)", of a girlfriend or money "to get", of a meal
+  or a bath (ご飯ができた) "to be ready", of something else from a short
+  list of things that get made (曲ができた) "to be made", and as できている
+  "to be finished" (not after で: 木でできている). Any other noun keeps
+  "can" (日本語ができた). Someone's 字 (僕の字, ユキの字) is "handwriting",
+  though 字 is pinned "character" for cards.
+  The word stays one word, so nothing new is counted; only that use
   means the other sense, in the pane, and on the end page of a chapter
   whose first use of the word it is. A card keeps the pin; only a word with
   no pin takes the sense of its first use on the path, as a reading does.

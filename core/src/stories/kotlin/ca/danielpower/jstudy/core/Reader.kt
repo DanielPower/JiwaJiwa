@@ -208,7 +208,11 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
         val pins = DEFAULT_READINGS + readings
         val said = out.mapIndexed { w, word -> if (saidNan(word, tokens.getOrNull(spans[w].last + 1), tokens.getOrNull(spans[w].last + 2))) word.copy(reading = "なん", ruby = ruby(word.surface, "なん")) else word }
         val read = said.map { w -> if (w.surface in names) w.copy(kind = WordKind.NAME, wordId = null) else pinned(w, pins) }
-        val meant = read.mapIndexed { w, word -> spans[w].singleOrNull()?.let(tokens::get)?.let { t -> t.sense?.let { sense(word, it, t.gloss) } } ?: word }
+        // A repair marks the token it reads: a changed verb's (できた) is its first.
+        val meant = read.mapIndexed { w, word ->
+            val marked = spans[w].singleOrNull() ?: spans[w].firstOrNull()?.takeIf { tokens[it].isInflectingHead }
+            marked?.let(tokens::get)?.let { t -> t.sense?.let { sense(word, it, t.gloss) } } ?: handwriting(read, w)?.let { sense(word, it, null) } ?: word
+        }
         return stutters(joinGrammar(withGrammar(meant, spans, tokens)))
     }
 
@@ -233,9 +237,18 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
     }
 
     /**
-     * A stuttered start (ご、ごめん) is the word to come, not a word of its
-     * own: it's left as plain text, neither counted nor explained.
+     * Someone's 字 (僕の字, ユキの字, 木村さんの字) is their handwriting, not a
+     * character or letter. It's read here, not as a token repair, since only
+     * the reader knows the cast's names (ソラ is 空 to the tokenizer).
      */
+    private fun handwriting(words: List<ReadingWord>, w: Int): String? {
+        val whose = words.getOrNull(w - 2) ?: return null
+        if (words[w].lemma != "字" || words[w - 1].surface != "の") return null
+        // The cast are named in kana and anyone else with さん: 大阪の字 is a place's name written out.
+        val person = whose.kind == WordKind.NAME && (Kana.isKana(whose.surface) || whose.surface == "さん")
+        return "handwriting".takeIf { person || whose.lemma in WRITERS }
+    }
+
     /**
      * Grammar pieces side by side in the same grammar points are one tap:
      * でした, not でし and た, both explaining です / だ. Pieces of different
@@ -268,9 +281,15 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
         }
     }
 
+    /**
+     * A stuttered start (ご、ごめん) is the word to come, not a word of its
+     * own: it's left as plain text, neither counted nor explained. It starts
+     * a sentence or follows a pause, so the も of 手も、もう is still a particle.
+     */
     private fun stutters(words: List<ReadingWord>): List<ReadingWord> = words.mapIndexed { k, w ->
         val next = words.getOrNull(k + 2)
-        if (w.kind != WordKind.PUNCTUATION && w.surface.length <= 2 && Kana.isKana(w.surface) && words.getOrNull(k + 1)?.surface == "、" &&
+        val starts = k == 0 || words[k - 1].kind == WordKind.PUNCTUATION
+        if (starts && w.kind != WordKind.PUNCTUATION && w.surface.length <= 2 && Kana.isKana(w.surface) && words.getOrNull(k + 1)?.surface == "、" &&
             next != null && next.surface.length > w.surface.length && next.surface.startsWith(w.surface)
         ) {
             ReadingWord(w.surface, w.surface, w.reading, WordKind.PUNCTUATION, null, emptyList(), listOf(Ruby(w.surface, null)))
@@ -770,6 +789,9 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
         private const val MAX_COMPOUND = 4
         private val CONNECTIVES = setOf("て", "で", "ば", "ながら", "つつ")
         private val CONJUNCTIONS = setOf("でも", "けど", "だけど", "だって")
+
+        /** Whose 字 is their handwriting, beside the cast and anyone named: see [handwriting]. */
+        private val WRITERS = setOf("僕", "私", "俺", "彼", "彼女", "母", "父", "お母さん", "お父さん", "子供", "生徒", "先生", "友達")
         /**
          * Nouns the tokenizer sometimes files as dependent (grammar) nouns, though they're words: 日 in 最後の日です,
          * 物 in 大事な物. Kanji only: kana もの with no point (寝るものだ) stays grammar.

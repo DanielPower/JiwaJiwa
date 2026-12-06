@@ -255,7 +255,7 @@
     "id": "te-iru", "title": "～てる / ～ている", "title_en": "Is doing", "points": ["te-iru"],
     "unmet": ["知ってる", "知らない", "知ってない"],
     "unmet_why": "An irregular negative, 知らない, shown before the stories bring it in.",
-    "summary": "A verb's て form plus いる says something is going on now. Friends say 降ってる for 降っている.",
+    "summary": "A verb's て form plus いる says something is going on now. Friends say 降ってる for 降っている, and 降ってた, was raining, for 降っていた.",
     "parts": [
       ["雨、降ってるよ！", "It's raining!"],
       "With a verb of change, it's the state it left: 来てる, is here (has come); わかってる, I know (I've got it)."
@@ -349,6 +349,13 @@
       ["コンビニじゃない？", "Isn't that a konbini?"],
       "With a rise, ～じゃない？ asks the listener to agree."
     ],
+    "forms": {
+      "head": ["Is", "Isn't", "Wasn't"],
+      "rows": [
+        ["仕事だ", "仕事じゃない", "仕事じゃなかった", "work"],
+        ["コンビニだ", "コンビニじゃない", "コンビニじゃなかった", "a konbini"]
+      ]
+    },
     "more": [
       "An i-adjective's \"not\" is ～くない, not ～じゃない: 寒くない."
     ]
@@ -397,13 +404,13 @@
   },
   {
     "id": "to-omou", "title": "～と思う / ～と", "title_en": "I think, said", "forms_en": ["I think", "said"], "points": ["to-omou", "to-quote"], "early": true,
-    "summary": "と思う after a plain sentence says what you think: 歌うと思う, I think I'll sing. The same と quotes what someone said: 「来年は歌う」と言った.",
+    "summary": "と思う after a plain sentence says what you think: 歌うと思う, I think I'll sing. The same と quotes what someone said: 「次は歌う」と言った.",
     "parts": [
       ["次は歌うと思う。", "I think I'll sing next time."],
       "What you think comes first, in the plain form, then と思う. With strangers it's と思います.",
       ["ユキの歌は、いいと思う。", "I think Yuki's songs are good."],
       "と also marks the words of a quote, before 言う and verbs like it. The quote can be the exact words, in 「」, or put in your own.",
-      ["ユキは「来年は歌う」と言った。", "Yuki said, \"I'll sing next year.\""]
+      ["ユキは「次は歌う」と言った。", "Yuki said, \"I'll sing next time.\""]
     ],
     "more": [
       "A noun or na-adjective keeps its だ before と思う: 雨だと思う, I think it's rain."
@@ -658,8 +665,8 @@
     "id": "dake", "title": "だけ", "title_en": "Only, just", "points": ["dake"],
     "summary": "だけ after a word means only that: 一回だけ, just once.",
     "parts": [
-      ["部屋だけの歌だった。", "It was a song only her room knew."],
-      "だけ goes right after the word it's about, and says that's all there is: 一回だけ (only once), 僕だけ (only me). Add の to use it before a noun: 部屋だけの歌, a song just for her room."
+      ["ベースと、声だけだ。", "Just the bass and her voice."],
+      "だけ goes right after the word it's about, and says that's all there is: 一回だけ (only once), 僕だけ (only me). Add の to use it before a noun: 僕だけの歌, a song just for me."
     ]
   },
   {
