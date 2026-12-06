@@ -46,6 +46,8 @@ class StoryPathLocksTest {
         assertFalse(two.gap.grammarLocked)
         val lock = repo.lockInfo("alpha/two")!!
         assertEquals(5, lock.words.size)
+        // Each chip can open its word's page, and has a meaning to say beside the word (#886).
+        assertTrue(lock.words.all { it.id > 0 && it.title.isNotEmpty() && it.meaning.isNotEmpty() })
         assertTrue(lock.grammar.isEmpty())
         // Alpha 1 is open and has two of them.
         assertEquals(listOf("alpha/one" to 2), lock.sources.map { (c, n) -> c.chapter.story.id to n })
