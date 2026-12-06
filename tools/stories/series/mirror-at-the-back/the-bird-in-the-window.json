@@ -1,15 +1,11 @@
 {
   "title": "The bird in the window",
-  "plot": "Erika decides to keep the shop. The bottom step moves again, and under it is a different box, wrapped the same way and addressed to her in her grandfather's old hand: the wooden bird, his father's letter and a note. She puts the bird in the window and opens the door.",
+  "plot": "Erika decides to keep the shop. She cleans the mirror and tells it so. For a moment it shows the old room once more: the boy, a little older, puts his father's wooden bird in the window, turns, and smiles. Then the mirror goes quiet for good, and Erika opens the door.",
   "paragraphs": [
-    [["日曜日の朝、エリカは決めた。", "On Sunday morning, Erika made up her mind."], ["店は、売らない。", "She wouldn't sell the shop."], ["エリカは、棚をきれいにした。", "She cleaned the shelves."], ["それから、階段を掃除していると、下の木が、また動いた。", "Then, as she was cleaning the stairs, the bottom step moved again."], ["木を上げると、箱があった。", "When she lifted the wood, there was a box."], ["古い紙で包んだ箱だ。", "A box wrapped in old paper."], ["でも、前の箱と違う。", "But it wasn't the one from before."], ["紙の上の字は、おじいちゃんの字だった。", "The writing on the paper was her grandfather's."]],
-    [["『エリカへ』", "\"For Erika\""]],
-    [["中には、あの木の鳥と、手紙が二つあった。", "Inside were the wooden bird and two letters."], ["一つは、古い手紙だ。", "One was old."], ["トシオのお父さんの手紙だった。", "It was Toshio's father's letter."], ["そして、もう一つは、おじいちゃんの手紙だった。", "The other was from her grandfather."], ["短い手紙だった。", "It was a short one."]],
-    [["『あの日は、助けてくれて、ありがとう。』", "\"Thank you for helping me, that day.\""]],
-    [["『店を、よろしく。鳥は、窓に飾ってね。』", "\"Look after the shop. Put the bird in the window.\""]],
-    [["『いい名前だろう。』", "\"It's a good name, isn't it?\""]],
-    [["エリカは、笑った。", "Erika laughed."], ["それから、少し泣いた。", "Then she cried a little."], ["エリカ|「うん。いい名前、もらったよ。」", "\"Yes. It's a good name you gave me.\""]],
-    [["エリカは、木の鳥を、店の窓に飾った。", "Erika put the wooden bird in the shop window."], ["窓の外は、明るかった。", "Outside, it was bright."], ["エリカは、店のドアを開けた。", "She opened the shop door."], ["しばらくして、女の人が一人、入ってきた。", "After a while, a woman came in."], ["女の人|「すみません。窓の鳥、売っていますか？」", "\"Excuse me. Is the bird in the window for sale?\""], ["エリカ|「すみません。あの鳥は、売らないんです。」", "\"I'm sorry. That bird isn't for sale.\""], ["エリカ|「でも、どうぞ、ゆっくり見ていってください。」", "\"But please, take your time and look around.\""]],
-    [["後ろの部屋で、鏡が、一回だけ光った。", "In the back room, the mirror shone, just once."]]
+    [["日曜日の朝、エリカは決めた。", "On Sunday morning, Erika made up her mind."], ["店は、売らない。", "She wouldn't sell the shop."], ["エリカは、棚をきれいにして、古い時計を並べた。", "She cleaned the shelves and set out the old clocks."], ["それから、後ろの部屋に行って、鏡を掃除した。", "Then she went to the back room and cleaned the mirror."], ["鏡の中には、今のエリカと、今の部屋しかない。", "In the mirror there was only Erika and the room as it was now."]],
+    [["エリカ|「トシオくん。」", "\"Toshio.\""], ["エリカ|「店は、売らないよ。今度は、私が守る。」", "\"I'm not selling the shop. Now it's my turn to look after it.\""], ["エリカ|「それから、名前、もらったよ。ありがとう。」", "\"And I got the name. Thank you.\""]],
+    [["その時、鏡が、少し揺れた。", "Just then, the mirror rippled a little."], ["そして、光った。", "And then it shone."], ["鏡の中に、あの古い部屋があった。", "The old room was in the mirror."], ["夕方だ。", "It was evening."], ["窓の前に、男の子が立っている。", "The boy was standing at the window."], ["前より、少し背が高い。", "He was a little taller than before."], ["男の子は、木の鳥を、窓に飾っていた。", "He was putting the wooden bird in the window."], ["それから、こっちを見て、笑った。", "Then he looked this way and smiled."], ["声は、聞こえない。", "She couldn't hear him."], ["でも、口が動いた。", "But his lips moved."], ["「なるほど。」", "\"I see.\""]],
+    [["鏡が、もう一度揺れた。", "The mirror rippled once more."], ["そこには、エリカの顔があった。", "And there was Erika's face."], ["それから、鏡は、もう揺れなかった。", "After that, the mirror never rippled again."]],
+    [["エリカは、店のドアを開けた。", "Erika opened the shop door."], ["窓の外は、明るかった。", "Outside, it was bright."], ["しばらくして、女の人が一人、入ってきた。", "After a while, a woman came in."], ["女の人|「すみません。後ろの鏡、売っていますか？」", "\"Excuse me. Is the mirror in the back for sale?\""], ["エリカ|「すみません。あの鏡は、売らないんです。」", "\"I'm sorry. That mirror isn't for sale.\""], ["エリカ|「でも、どうぞ、ゆっくり見ていってください。」", "\"But please, take your time and look around.\""]]
   ]
 }
