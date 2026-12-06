@@ -31,7 +31,10 @@ class StoryGloss(
      * or, for a pronoun's sense, its [note] in their place.
      */
     fun brief(keepNotes: Boolean = false): String =
-        pin ?: note?.takeIf { it.sense == sense }?.text ?: sense?.let { Gloss.brief(senses[it], keepNotes) }.orEmpty()
+        pin ?: shownNote?.text ?: sense?.let { Gloss.brief(senses[it], keepNotes) }.orEmpty()
+
+    /** A pronoun's [note] when [brief] shows it: a card's back puts it on a quiet line under the meaning. */
+    val shownNote: SenseNotes.Note? get() = note?.takeIf { pin == null && it.sense == sense }
 
     /** What [brief] cuts short: the pinned gloss alone, else the story's sense. A tighter place cuts it itself ([KanaPreview.meaning]). */
     fun toBrief(): List<String> = pin?.let(::listOf) ?: sense?.let(senses::get).orEmpty()
@@ -47,13 +50,14 @@ class StoryGloss(
     }
 
     /**
-     * Sense [index]'s glosses as the reader's pane lists them: as [glosses], with a pronoun's [note]
-     * after the glosses it leads with, "I; me (male, casual)", where the word's page has the sense's own note.
+     * Sense [index]'s glosses as the reader's pane lists them: as [glosses], with a pronoun's [note] in place of
+     * the glosses it stands for, "I; me (male, casual)", where the word's page has the sense's own note.
+     * A pinned gloss that leads in their place (a chapter pinning 私's "me") leaves the note out, as the card does.
      */
     fun paneGlosses(index: Int): List<String> {
         val all = glosses(index)
-        val n = note?.takeIf { it.sense == index && all.take(it.lead.size) == it.lead } ?: return all
-        return all.mapIndexed { i, g -> if (i == n.lead.size - 1) "$g (${n.note})" else g }
+        val n = note?.takeIf { it.sense == index && all.take(it.glosses.size) == it.glosses } ?: return all
+        return listOf(n.text) + all.drop(n.glosses.size)
     }
 
     /**

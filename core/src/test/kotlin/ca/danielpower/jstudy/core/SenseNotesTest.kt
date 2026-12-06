@@ -33,12 +33,24 @@ class SenseNotesTest {
         val s = StoryGloss(kimi, note = SenseNotes.byWord[1247250])
         assertEquals(listOf("you (to an equal or junior)", "buddy", "pal"), s.paneGlosses(0))
         assertEquals(kimi[0], s.glosses(0))
-        assertEquals(listOf("I", "me (male, casual)"), StoryGloss(ore, note = SenseNotes.byWord[1576870]).paneGlosses(0))
+        assertEquals(listOf("I; me (male, casual)"), StoryGloss(ore, note = SenseNotes.byWord[1576870]).paneGlosses(0))
+        // お前ら's "you (plural)" is shown "you all".
+        assertEquals(listOf("you all (rough, or between close friends)"), StoryGloss(listOf(listOf("you (plural)")), note = SenseNotes.byWord[2831677]).paneGlosses(0))
     }
 
     @Test
     fun `a gloss pin still wins`() {
-        assertEquals("pal", StoryGloss(kimi, pin = "pal", note = SenseNotes.byWord[1247250]).brief())
+        val pinned = StoryGloss(kimi, pin = "pal", note = SenseNotes.byWord[1247250])
+        assertEquals("pal", pinned.brief())
+        assertEquals(null, pinned.shownNote)
+    }
+
+    @Test
+    fun `a card's back gets the note on its own`() {
+        val note = StoryGloss(ore, note = SenseNotes.byWord[1576870]).shownNote
+        assertEquals("I; me", note?.shown)
+        assertEquals("male, casual", note?.note)
+        assertEquals(null, StoryGloss(boku, pinnedSense = 1, note = SenseNotes.byWord[1521400]).shownNote)
     }
 
     @Test
@@ -49,7 +61,7 @@ class SenseNotesTest {
         StoryTools.open(root).use { tools ->
             for ((id, note) in SenseNotes.byWord) {
                 val glosses = tools.lexicon.senseGlosses(id).getOrNull(note.sense).orEmpty()
-                assertEquals(note.lead, glosses.take(note.lead.size), "word $id sense ${note.sense + 1}: $glosses")
+                assertEquals(note.glosses, glosses.take(note.glosses.size), "word $id sense ${note.sense + 1}: $glosses")
             }
         }
     }

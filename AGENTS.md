@@ -137,8 +137,9 @@ Study and scheduling:
   that makes it negative always stays: "(not)", "(not even)", "(never)" and
   "(with neg. verb)" and the like (全然 "(not) at all", `Gloss.plain`,
   #882). Pronouns that differ only by who says them have a short note of
-  their own, on both sides of the card, the end page and the pane's first
-  line, from an explicit list (俺 "I; me (male, casual)", 私 "I; me (polite;
+  their own, inline on an English → Japanese card's front, the end page and
+  the pane's first line, and on the quiet line under the meaning on a card's
+  back, from an explicit list (俺 "I; me (male, casual)", 私 "I; me (polite;
   casual for women)"; core `SenseNotes`, Lesson Planner, #882), unless a
   chapter pins one gloss, shown as pinned both ways (浴びる "to dash over
   oneself (e.g. water)", `stories/glosses.json`, #768); the word's
