@@ -1,11 +1,5 @@
 {
   "title": "First frost",
-  "readings": {
-    "大勢": "おおぜい"
-  },
-  "senses": {
-    "付ける": 13
-  },
   "plot": "The first frost turns the village white. The last guests of the season leave, Hayato's essay comes back marked as the best in his class, and Harada-san calls to say he'll come again next autumn. Morita-san tells Kota the autumn work is over, and Kota asks if he can stay for the winter.",
   "paragraphs": [
     [
@@ -56,21 +50,21 @@
         "The sky was beautiful."
       ],
       [
-        "西の山まで、よく見える。",
-        "You could see all the way to the mountains in the west."
+        "向こうの山まで、よく見える。",
+        "You could see all the way to the far mountains."
       ],
       [
-        "大きい木で、鳥が鳴いている。",
-        "A bird was calling in the big tree."
+        "大きい木に、鳥がいる。",
+        "There was a bird in the big tree."
       ]
     ],
     [
       [
-        "秋の季節が、終わる。",
-        "The autumn season was ending."
+        "秋が、終わる。",
+        "Autumn was ending."
       ],
       [
-        "秋は、大勢のお客さんが来た。",
+        "秋は、たくさんのお客さんが来た。",
         "So many guests had come that autumn."
       ]
     ],
@@ -126,8 +120,8 @@
     ],
     [
       [
-        "タクシーは、細い道を、ゆっくり帰った。",
-        "The taxi went slowly back down the narrow road."
+        "タクシーは、村の道を、ゆっくり帰った。",
+        "The taxi went slowly back down the village road."
       ],
       [
         "旅館の入口は、とても静かになった。",
@@ -158,8 +152,8 @@
     ],
     [
       [
-        "ハヤト|「来年も、作文を書いて、クラスに貼る！」",
-        "\"Next year I'm writing another essay and putting it up in class!\""
+        "ハヤト|「来年も、作文を書く！」",
+        "\"I'm writing another essay next year!\""
       ]
     ],
     [
@@ -212,8 +206,8 @@
     ],
     [
       [
-        "僕は、すぐには答えられなかった。",
-        "I couldn't answer right away."
+        "僕は、何も言えなかった。",
+        "I couldn't say anything."
       ]
     ],
     [
@@ -276,7 +270,7 @@
     ],
     [
       [
-        "夕飯は、みんなで食べた。",
+        "夜のご飯は、みんなで食べた。",
         "We all had dinner together."
       ],
       [
@@ -300,20 +294,20 @@
       [
         "その夜、外は、暗くて、とても寒かった。",
         "That night, it was dark and very cold outside."
-      ],
-      [
-        "僕は、部屋のエアコンを付けた。",
-        "I turned on the heater in my room."
-      ],
-      [
-        "部屋は、すぐに暖かくなった。",
-        "The room warmed up right away."
       ]
     ],
     [
       [
-        "窓も、ちゃんと閉まっている。",
-        "The window was properly shut, too."
+        "窓を、ちゃんと閉めた。",
+        "I shut the window properly."
+      ],
+      [
+        "部屋は、静かで、少し寒い。",
+        "The room was quiet, and a little cold."
+      ],
+      [
+        "でも、大丈夫だ。",
+        "But it's fine."
       ]
     ],
     [

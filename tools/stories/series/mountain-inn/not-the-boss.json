@@ -14,10 +14,10 @@
     [["森田さん|「ここは、小さい旅館です。社長はいません。森田でいいです。」", "\"This is a small inn. There's no boss. Just Morita is fine.\""]],
     [["そして、また廊下を磨いた。", "And he went back to polishing the corridor."]],
     [["東京の会社には、社長がいた。", "My company in Tokyo had a president."], ["大きい部屋の、大きい机。", "A big desk in a big room."], ["僕は、社長と話したことがない。", "I'd never once talked to the president."]],
-    [["僕は、たくさんの会社員の一人だった。", "I was one of a lot of office workers."], ["毎日、同じ電車、同じ机、同じ仕事。", "Every day the same train, the same desk, the same work."]],
+    [["僕は、会社の、たくさんの人の一人だった。", "I was one of a lot of people at that company."], ["毎日、同じ電車、同じ机、同じ仕事。", "Every day the same train, the same desk, the same work."]],
     [["会社の朝は、いつも同じだった。", "Mornings at the company were always the same."], ["みんな、「おはようございます」と言う。", "Everyone said \"Good morning.\""], ["でも、誰も、顔を見ない。", "But nobody looked at anyone."]],
-    [["森田さん|「コウタさんは、会社員でしたね。」", "\"You were an office worker, weren't you?\""], ["コウタ|「はい、会社員でした。」", "\"Yes, I was.\""]],
-    [["森田さん|「会社員は、朝が早いでしょう。」", "\"Office workers get up early, don't they?\""], ["コウタ|「はい。でも、ここの朝のほうが早いです。」", "\"Yes. But mornings here are earlier.\""]],
+    [["森田さん|「コウタさんは、東京の会社にいましたね。」", "\"You were at a company in Tokyo, weren't you?\""], ["コウタ|「はい、いました。」", "\"Yes, I was.\""]],
+    [["森田さん|「会社の朝は、早いでしょう。」", "\"Mornings at a company start early, don't they?\""], ["コウタ|「はい。でも、ここの朝のほうが早いです。」", "\"Yes. But mornings here are earlier.\""]],
     [["森田さんは、少し笑った。", "Morita-san smiled a little."]],
     [["森田さん|「毎日、朝早く、ここを磨きます。」", "\"I polish this every day, early in the morning.\""], ["コウタ|「毎日ですか？」", "\"Every day?\""], ["森田さん|「毎日です。」", "\"Every day.\""]],
     [["森田さん|「やってみますか？」", "\"Want to try?\""], ["コウタ|「はい。」", "\"Sure.\""]],
@@ -29,7 +29,7 @@
     [["後ろから、声がした。", "There was a voice behind me."]],
     [["サエ|「また廊下？」", "\"The corridor again?\""]],
     [["森田さんの子供の、サエさんだ。", "It was Sae, Morita-san's daughter."], ["森田さんと同じ、静かな顔だ。", "The same calm face as Morita-san."]],
-    [["サエ|「コウタさん？サエです。ここで、ご飯を作ってる。」", "\"Kota? I'm Sae. I do the cooking here.\""], ["コウタ|「はじめまして。よろしくお願いします。」", "\"Nice to meet you. Thanks for having me.\""]],
+    [["サエ|「コウタさん？サエです。ここで、ご飯を作ってる。」", "\"Kota? I'm Sae. I do the cooking here.\""], ["コウタ|「コウタです。よろしくお願いします。」", "\"I'm Kota. Thanks for having me.\""]],
     [["サエ|「毎日これ。昔から、ずっと。」", "\"Every day, this. He always has.\""]],
     [["サエ|「社長って呼んだの？」", "\"Did you call him boss?\""], ["コウタ|「はい…」", "\"Yes…\""]],
     [["サエ|「社長じゃないよ。廊下の人。」", "\"He's not the boss. He's the corridor guy.\""]],
@@ -47,7 +47,7 @@
     [["お兄さん。", "Mister."], ["東京では、誰も、僕をそう呼ばなかった。", "Nobody in Tokyo ever called me that."]],
     [["森田さんは、もう廊下の最後の所を磨いている。", "Morita-san was already polishing the last bit of the corridor."]],
     [["森田さん|「明日から、廊下は、コウタさんも一緒に。」", "\"From tomorrow, you'll do the corridor with me.\""], ["コウタ|「はい、社長。」", "\"Yes, boss.\""], ["森田さん|「…森田です。」", "\"…Morita.\""]],
-    [["古い旅館の、古い廊下。", "An old corridor in an old inn."], ["今朝の廊下は、とてもきれいだった。", "This morning, the corridor looked beautiful."]],
+    [["古い旅館の、古い廊下。", "An old corridor in an old inn."], ["今日の朝の廊下は、とてもきれいだった。", "This morning, the corridor looked beautiful."]],
     [["廊下を磨くのは、難しい。", "Polishing a corridor is hard."], ["でも、明日も、やってみたい。", "But I want to try again tomorrow."]]
   ]
 }
