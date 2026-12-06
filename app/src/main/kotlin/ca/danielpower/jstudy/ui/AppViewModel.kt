@@ -50,7 +50,6 @@ import ca.danielpower.jstudy.data.KanjiDetail
 import ca.danielpower.jstudy.data.LockInfo
 import ca.danielpower.jstudy.data.ReaderPlace
 import ca.danielpower.jstudy.data.ReaderStyle
-import ca.danielpower.jstudy.data.sceneWaits
 import ca.danielpower.jstudy.data.SpeechSettings
 import ca.danielpower.jstudy.audio.Clips
 import ca.danielpower.jstudy.audio.SpokenLine
@@ -1332,11 +1331,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         _screen.update { if (it is Screen.Stories) it.copy(libraryNote = false) else it }
     }
 
-    /** Each story's next chapter when it has nothing new to learn ([SeriesEntry.nothingNewNext]), story order. */
-    private fun nothingNew(path: List<SeriesEntry>): List<ChapterEntry> {
-        val waits = sceneWaits(path)
-        return path.filter { it.series.id !in waits }.mapNotNull { it.nothingNewNext }
-    }
+    /** Each story's next chapter when it has nothing new to learn, best first ([Repository.nothingNew]). */
+    private fun nothingNew(path: List<SeriesEntry>): List<ChapterEntry> = repo.nothingNew(path)
 
     /** A story from the path: one chapter opens straight away, more show their chapters. */
     fun openPathStory(entry: SeriesEntry) {
@@ -1576,7 +1572,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             }
             NextStep(after.story.id, pace.withNew("Next: ${name(after)}", adds(after)))
         } else {
-            val other = Suggest.otherStory(path, here = { it.series.id == chapter.series.id }, open = { it.next != null }) { repo.isBranch(it.series) }
+            val other = Suggest.otherStory(repo.storyOrder(path), here = { it.series.id == chapter.series.id }, open = { it.next != null }) { repo.isBranch(it.series) }
                 ?: return@onePath null
             NextStep(other.next!!.story.id, pace.withNew("Next story: ${other.series.title}", adds(other.next!!)))
         }

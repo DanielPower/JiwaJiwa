@@ -462,9 +462,15 @@ data class StoryCatalog(
  * already at your level: the first [story] stories whole, and that many
  * chapters of the next.
  */
-data class PathStart(val story: Int, val chapter: Int) {
+data class PathStart(
+    val story: Int,
+    val chapter: Int,
+    /** The library stories, by index: the start over the foundation and core never folds one (#707). */
+    val library: Set<Int> = emptySet(),
+) {
     /** Whether chapter [chapter] of story [story] comes before the start. */
-    fun before(story: Int, chapter: Int) = story < this.story || (story == this.story && chapter < this.chapter)
+    fun before(story: Int, chapter: Int) =
+        story !in library && (story < this.story || (story == this.story && chapter < this.chapter))
 }
 
 /** A word a step counts: its dictionary entry, or only its dictionary form when it has none. */
@@ -994,15 +1000,28 @@ object StoryPath {
      * later place to begin. [isKnown] and [met] should be what you knew
      * before reading (your level, an import, words marked known), so reading
      * never moves the start.
+     *
+     * Only the foundation and core set it, and a [library] story never folds: it's read for its story, so
+     * it opens at its first chapter, and one with nothing new stays a read with nothing new. With nothing
+     * new on the foundation and core but something in the library, they fold whole, as the library is where
+     * you'd start (#707).
      */
-    fun start(stories: List<List<StepNeeds>>, isKnown: (Long) -> Boolean, met: Set<String>, newKana: (Int, Int) -> Boolean): PathStart {
-        for ((s, chapters) in stories.withIndex()) {
-            for ((c, n) in chapters.withIndex()) {
-                val new = newWords(n.words, isKnown).any { it.wordId != null } || !met.containsAll(n.grammar + n.teaches) || newKana(s, c)
-                if (new) return PathStart(s, c)
-            }
+    fun start(
+        stories: List<List<StepNeeds>>,
+        isKnown: (Long) -> Boolean,
+        met: Set<String>,
+        library: (Int) -> Boolean = { false },
+        newKana: (Int, Int) -> Boolean,
+    ): PathStart {
+        fun new(s: Int, c: Int, n: StepNeeds) =
+            newWords(n.words, isKnown).any { it.wordId != null } || !met.containsAll(n.grammar + n.teaches) || newKana(s, c)
+        val (shelf, spine) = stories.indices.partition(library)
+        val books = shelf.toSet()
+        for (s in spine) {
+            for ((c, n) in stories[s].withIndex()) if (new(s, c, n)) return PathStart(s, c, books)
         }
-        return PathStart(0, 0)
+        val inLibrary = shelf.any { s -> stories[s].withIndex().any { (c, n) -> new(s, c, n) } }
+        return PathStart(if (inLibrary && spine.isNotEmpty()) stories.size else 0, 0, books)
     }
 
     /**

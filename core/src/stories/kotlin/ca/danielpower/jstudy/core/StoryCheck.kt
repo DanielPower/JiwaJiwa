@@ -552,7 +552,7 @@ class StoryCheck(private val tools: StoryTools) {
             val words = jlpt.filterValues { ReadLevel.stabilityDays(level, it) != null }.keys.toHashSet()
             val grammar = catalog.grammar.filter { ReadLevel.knowsGrammar(level, it.points) }.flatMap { it.points }.toHashSet()
             // What you knew before reading, as the app's start counts it; levels come only with both kana read.
-            val start = StoryPath.start(listed.map { s -> s.chapters.map { tools.needs.getValue(it.story.id) } }, { it in words }, grammar) { _, _ -> false }
+            val start = StoryPath.start(listed.map { s -> s.chapters.map { tools.needs.getValue(it.story.id) } }, { it in words }, grammar, library = { listed[it].kind == StoryKind.LIBRARY }) { _, _ -> false }
             val atLevel = listed.withIndex().flatMap { (i, s) -> s.chapters.withIndex().filter { (j, _) -> start.before(i, j) }.map { it.value.story.id } }.toSet()
             val problems = ArrayList<Problem>()
             val common = tools.common.toHashSet()

@@ -145,6 +145,8 @@ data class Dashboard(
     val start: PathStart = PathStart(0, 0),
     /** The title of the story before [start], when it's the one story folded whole. */
     val startAfter: String? = null,
+    /** Every foundation and core story is at your level, so you start in the library ([StoryPath.start]). */
+    val pathAtLevel: Boolean = false,
     /** A library story for the card's "or" line this study day ([BranchMention], [Library.offers]). */
     val branch: SeriesEntry? = null,
     /** [branch]'s primary genre, as the line names it ("New story: The bakery on the hill · Food"). */
@@ -1652,6 +1654,7 @@ class Repository internal constructor(
             { it in known },
             met,
             newKana = { s, c -> unread.isNotEmpty() && hasKana(series[s].chapters[c].story.id, unread) },
+            library = { series[it].kind == StoryKind.LIBRARY },
         )
     }
 
@@ -2381,6 +2384,8 @@ class Repository internal constructor(
         val away = Suggest.daysAway(active, today)
         val next = nextUp(now, away)
         val settings = settings()
+        val path = storyPath()
+        val start = startOf(path)
         return Dashboard(
             today = today,
             next = next,
@@ -2394,8 +2399,9 @@ class Repository internal constructor(
             readAgain = if (next is NextUp.AllRead) readAgain(now) else null,
             kana = kanaCounts(now),
             daysAway = away,
-            start = startOf(storyPath()),
-            startAfter = storyPath().filter { it.atLevel }.singleOrNull()?.series?.title,
+            start = start,
+            startAfter = path.filter { it.atLevel }.singleOrNull()?.series?.title,
+            pathAtLevel = path.isNotEmpty() && start.story >= path.size,
         )
     }
 
@@ -2497,7 +2503,7 @@ class Repository internal constructor(
             val known = { id: Long -> id in words }
             val met = catalog.grammar.filter { ReadLevel.knowsGrammar(level, it.points) }.flatMap { it.points }.toSet()
             val gateOpen = grammarGateOpen(catalog.grammar, met) { commonWords.count { it in words } }
-            val start = StoryPath.start(steps, known, met) { _, _ -> false }
+            val start = StoryPath.start(steps, known, met, library = { listed[it].kind == StoryKind.LIBRARY }) { _, _ -> false }
             listed.indices.any { i ->
                 if (!atLibraryDoor(listed[i]) || steps[i].indices.all { start.before(i, it) }) return@any false
                 val gaps = steps[i].map { StoryPath.gap(it, known, met, catalog, gateOpen) }
@@ -2535,6 +2541,7 @@ class Repository internal constructor(
         val lastSeries = chapters.filter { it.read }.maxByOrNull { it.story.readAt ?: 0 }?.series?.id
         // Kana you haven't practised count as something new, as they do for where the path starts.
         val unread = kanaState().unread
+        val liked = likedGenres()
         // The chapter you left part way, else the next kana warm-up while there is one, else as Suggest.current picks.
         val current = Suggest.current(
             path.map { it.chapters },
@@ -2548,9 +2555,11 @@ class Repository internal constructor(
             branch = { isBranch(path[it].series) },
             waits = ::waitsOnGrammar,
             via = { lessonFor(it, chapters) },
+            // Past the foundation and core, the library's best for you (#707).
+            order = suggestOrder(path, liked, place),
         ) ?: open.firstOrNull()
-        // Any story's next chapter with nothing new for you, worked out from what you know (#705).
-        val nothingNew = path.filter { it.series.id !in waits }.mapNotNull { it.nothingNewNext }.firstOrNull { it.story.id != current?.story?.id }
+        // Any story's next chapter with nothing new for you, worked out from what you know (#705), best first (#707).
+        val nothingNew = nothingNew(path, liked, place).firstOrNull { it.story.id != current?.story?.id }
         val pace = pace(now)
         return Suggest.next(
             pace,
@@ -2562,6 +2571,20 @@ class Repository internal constructor(
             overdue = pace.backlog && overdue(now),
         )
     }
+
+    /**
+     * Each open story's next chapter with nothing new to learn, best first ([rankNothingNew]): the story you're
+     * reading (the one you left part way, else read last), then others started, then genres you like, then the shortest.
+     */
+    fun nothingNew(path: List<SeriesEntry>, liked: Set<String> = likedGenres(), place: ReaderPlace? = readerPlace()): List<ChapterEntry> {
+        val chapters = path.flatMap { it.chapters }
+        val reading = chapters.firstOrNull { it.story.id == place?.storyId && !it.read }?.series?.id
+            ?: chapters.filter { it.read }.maxByOrNull { it.story.readAt ?: 0 }?.series?.id
+        return rankNothingNew(path, liked, reading) { needs.getValue(it.chapter.story.id).running }
+    }
+
+    /** [path]'s stories in the order Home tries them ([suggestOrder]): a chapter's end page goes on to the first open one. */
+    fun storyOrder(path: List<SeriesEntry>): List<SeriesEntry> = suggestOrder(path, likedGenres(), readerPlace()).map { path[it] }
 
     /** Whether grammar locks [entry], so its story stops there rather than skip it ([Suggest.after]). */
     fun waitsOnGrammar(entry: ChapterEntry) = !entry.ready && !entry.read && entry.gap.grammarLocked
@@ -2582,8 +2605,12 @@ class Repository internal constructor(
 
     /** Where [path] starts: past its stories and chapters already at your level. */
     private fun startOf(path: List<SeriesEntry>): PathStart {
-        val stories = path.indexOfFirst { !it.atLevel }.takeIf { it >= 0 } ?: return PathStart(0, 0)
-        return PathStart(stories, path[stories].atLevelCount)
+        // The foundation and core set the start; a library story never folds ([StoryPath.start]).
+        val library = path.indices.filterTo(HashSet()) { path[it].library }
+        val spine = path.indices.filter { it !in library }
+        // All of them at your level, the library is where you start.
+        val stories = spine.firstOrNull { !path[it].atLevel } ?: return PathStart(if (spine.isEmpty()) 0 else path.size, 0, library)
+        return PathStart(stories, path[stories].atLevelCount, library)
     }
 
     /** The open chapter [place] was left on, if it's still unread. */

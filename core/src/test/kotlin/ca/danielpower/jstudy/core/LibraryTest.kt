@@ -79,6 +79,40 @@ class LibraryTest {
         assertEquals(listOf("grandma", "curry"), ids(Library.offers(past, pastFoundation = true)))
     }
 
+    private fun option(id: String, order: Int, reading: Boolean = false, started: Boolean = false, library: Boolean = true, genres: List<String> = emptyList(), running: Int = 300) =
+        NothingNewOption(id, reading, started, library, genres, running, order)
+
+    @Test
+    fun `nothing new puts the story you're reading first, then others started, then liked genres, then the shortest`() {
+        val options = listOf(
+            option("short", 0, running = 100),
+            option("food", 1, genres = listOf("food"), running = 900),
+            option("started", 2, started = true, running = 900),
+            option("reading", 3, reading = true, started = true, running = 900),
+            option("long", 4, running = 500),
+        )
+        assertEquals(listOf("reading", "started", "food", "short", "long"), Library.nothingNew(options, setOf("food")).map { it.id })
+        // With no genre liked, the shortest leads the rest.
+        assertEquals(listOf("reading", "started", "short", "long", "food"), Library.nothingNew(options, emptySet()).map { it.id })
+    }
+
+    @Test
+    fun `nothing new takes the main line's unstarted stories in path order, before the library, whatever their length`() {
+        val options = listOf(
+            option("share-house", 0, library = false, running = 900),
+            option("short-library", 1, running = 50),
+            option("kentas-village", 2, library = false, running = 100),
+            option("reading", 3, reading = true, started = true, running = 900),
+        )
+        assertEquals(listOf("reading", "share-house", "kentas-village", "short-library"), Library.nothingNew(options, emptySet()).map { it.id })
+    }
+
+    @Test
+    fun `nothing new keeps story order between chapters alike`() {
+        val options = listOf(option("b", 1), option("a", 0))
+        assertEquals(listOf("a", "b"), Library.nothingNew(options, emptySet()).map { it.id })
+    }
+
     @Test
     fun `liked genres are saved as comma-separated ids and read back, blanks dropped`() {
         assertEquals(setOf("food", "travel"), Library.parseLiked(Library.formatLiked(listOf("food", "travel"))))

@@ -321,7 +321,8 @@ Other features (all shipped):
   when some were due before today, else "Today's reviews", #325); else the chapter you left
   part way, or the next one in the story you read last, branch or not,
   else an open main-line story before a branch (a library story, or one that
-  follows a chapter; `StoryCatalog.isBranch`), as a chapter's end page
+  follows a chapter; `StoryCatalog.isBranch`), library stories in the
+  library's order for you after any core story (`Library.rank`, #707), as a chapter's end page
   does for "Next story:" (#516); a story with
   nothing new (no words, grammar or kana) in any chapter it has left is
   passed over for the first on the path with something; one with something
@@ -598,7 +599,11 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   chapters are then open (`ChapterEntry.keptOpen`), but a gated topic still
   waits for its count. This only adds to what each chapter's own gap opens. Something new to read with nothing new to learn is worked out
   per learner, from every open story's next chapter
-  (`SeriesEntry.nothingNewNext`).
+  (`SeriesEntry.nothingNewNext`), best first (core `Library.nothingNew`,
+  #707): the story you're reading, then others you've started, then the
+  main line's in path order (a later one would give the plot away), then
+  library stories by liked genre, then the shortest chapter. Home, Read's "Nothing new to
+  learn" and a chapter's end page go by it.
 - The library (#711, per #684): Read has "Next on your path" (Home's
   pick, library or not, then the path's open and waiting stories), then
   "Library", every library story in one list, best first (core
@@ -647,7 +652,12 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
 - The path starts at the first chapter with something new to you: a word
   to learn, grammar not met or kana you didn't read at setup (core
   `StoryPath.start`, #183, 2026-12-03). It counts only what you knew before
-  reading (level, import, marked known), so reading never moves it. Stories
+  reading (level, import, marked known), so reading never moves it. Only
+  the foundation and core set it, and a library story never folds (#707):
+  it's read for its story, so it opens at its first chapter, and one with
+  nothing new stays a read with nothing new. With nothing new on the
+  foundation and core but some in the library, they fold whole, and Home's
+  "Start here" says "You already know every word on the path." Stories
   before it fold into "Already at your level" on the Read tab, and earlier
   chapters of its story fold the same way on the story's page; one tap
   shows them, fully readable, with no counts or locks. Home and the story's
