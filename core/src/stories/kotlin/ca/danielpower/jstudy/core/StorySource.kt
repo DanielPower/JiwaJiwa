@@ -115,10 +115,13 @@ object StorySource {
         }
     }
 
-    /** A chapter: its paragraphs are lists of sentences with their English, and notes (`{"note": …}`) between them. */
+    /**
+     * A chapter: its paragraphs are lists of sentences with their English, and notes (`{"note": …}`) between them.
+     * A sentence's own pins ([Line.pins]) stay in tools/stories: the story tools apply them ([linePins]).
+     */
     private fun chapter(id: String, c: JsonObject): JsonObject {
         require(c["plot"]?.jsonPrimitive?.content.orEmpty().isNotBlank()) { "$id: give it a one-line \"plot\"" }
-        val paragraphs = ArrayList<List<Pair<String, String>>>()
+        val paragraphs = ArrayList<List<Line>>()
         val notes = buildJsonArray {
             for (block in c.getValue("paragraphs").jsonArray) {
                 if (block is JsonObject) {
@@ -126,7 +129,7 @@ object StorySource {
                     require(paragraphs.isNotEmpty()) { "$id: a note goes after the paragraph it's about, not first" }
                     addJsonObject { put("before", paragraphs.size); put("text", block.text("note")) }
                 } else {
-                    paragraphs += lines(listOf(block.jsonArray.map { pair(it) }))
+                    paragraphs += lines(listOf(block.jsonArray.map { line(id, it) })) { it.jp }
                 }
             }
         }
@@ -134,8 +137,8 @@ object StorySource {
             put("id", id)
             put("title", c.text("title"))
             put("plot", c.text("plot"))
-            put("body", paragraphs.joinToString("\n\n") { p -> p.joinToString("") { it.first } })
-            putJsonArray("translations") { for (p in paragraphs) for ((_, en) in p) add(en) }
+            put("body", paragraphs.joinToString("\n\n") { p -> p.joinToString("") { it.jp } })
+            putJsonArray("translations") { for (p in paragraphs) for (l in p) add(l.en) }
             if (notes.isNotEmpty()) put("notes", notes)
             c["readings"]?.let { put("readings", it) }
             c["senses"]?.let { put("senses", it) }
@@ -251,12 +254,12 @@ object StorySource {
 
     private val LEVELS = listOf("N5", "N4", "N3", "N2", "N1")
 
-    /** A paragraph's quotes marked with a speaker (ユキ|「…」) each go on a line of their own. */
-    private fun lines(paragraphs: List<List<Pair<String, String>>>): List<List<Pair<String, String>>> = buildList {
+    /** A paragraph's quotes marked with a speaker (ユキ|「…」), [jp] says, each go on a line of their own. */
+    private fun <T> lines(paragraphs: List<List<T>>, jp: (T) -> String): List<List<T>> = buildList {
         for (p in paragraphs) {
-            var run = ArrayList<Pair<String, String>>()
+            var run = ArrayList<T>()
             for (s in p) {
-                if ('|' in s.first) {
+                if ('|' in jp(s)) {
                     if (run.isNotEmpty()) add(run).also { run = ArrayList() }
                     add(listOf(s))
                 } else {
@@ -332,7 +335,7 @@ object StorySource {
         for (folder in File(dir, "series").listFiles { f -> f.isDirectory }.orEmpty()) {
             for (file in folder.listFiles { f -> f.name.endsWith(".json") && f.name != "story.json" }.orEmpty()) {
                 out["${folder.name}/${file.name.removeSuffix(".json")}"] = read(file).jsonObject.getValue("paragraphs").jsonArray
-                    .filterIsInstance<JsonArray>().flatMap { p -> p.map { pair(it).first } }
+                    .filterIsInstance<JsonArray>().flatMap { p -> p.map { line(file.path, it).jp } }
             }
         }
         for (t in read(File(dir, "grammar.json")).jsonArray) {
@@ -410,6 +413,54 @@ object StorySource {
             }
         }
         return out
+    }
+
+    /**
+     * A chapter's sentence: `[Japanese, English]`, then optionally the sentence's own pins, `{"senses": {…}}`
+     * shaped as a chapter's (#888): a word on the line to a sense's number or one of its glosses.
+     */
+    private class Line(val jp: String, val en: String, val pins: Map<String, JsonPrimitive>)
+
+    private fun line(page: String, e: JsonElement): Line {
+        val parts = e.jsonArray
+        require(parts.size in 2..3) { "$page: expected [Japanese, English] or [Japanese, English, {\"senses\": …}]: $e" }
+        val (jp, en) = pair(JsonArray(parts.take(2)))
+        val own = parts.getOrNull(2) ?: return Line(jp, en, emptyMap())
+        require(own is JsonObject && own.keys == setOf("senses")) { "$page: a line's third part is {\"senses\": {word: sense}}: $e" }
+        val senses = own.getValue("senses") as? JsonObject
+        require(senses != null && senses.isNotEmpty() && senses.values.all { it is JsonPrimitive && (it.isString || it.content.toIntOrNull() != null) }) {
+            "$page: a line's \"senses\" pins a word on it to a sense's number or one of its glosses, as a chapter's do: $e"
+        }
+        return Line(jp, en, senses.mapValues { it.value as JsonPrimitive })
+    }
+
+    /**
+     * A line's pin of the sense one word on it means (#888), as a chapter's `senses` pin is written: the word
+     * as written or its dictionary form, to a sense's [number] (from 1) or one of its glosses, [gloss]. The
+     * line is [sentence], without its speaker, [at] characters into the chapter's read paragraph [paragraph].
+     */
+    data class LinePin(val chapter: String, val paragraph: Int, val at: Int, val sentence: String, val text: String, val number: Int?, val gloss: String?)
+
+    /** Every chapter's line pins, in reading order. */
+    fun linePins(root: File): List<LinePin> = buildList {
+        for (folder in File(dir(root), "series").listFiles { f -> f.isDirectory }.orEmpty().sortedBy { it.name }) {
+            for (file in folder.listFiles { f -> f.name.endsWith(".json") && f.name != "story.json" }.orEmpty().sortedBy { it.name }) {
+                val id = "${folder.name}/${file.name.removeSuffix(".json")}"
+                val blocks = read(file).jsonObject.getValue("paragraphs").jsonArray.filterIsInstance<JsonArray>()
+                lines(blocks.map { p -> p.map { line(id, it) } }) { it.jp }.forEachIndexed { paragraph, run ->
+                    var at = 0
+                    // The reader reads each paragraph trimmed, and a quote without its speaker.
+                    val lead = run.joinToString("") { it.jp }.let { it.length - it.trimStart().length }
+                    for (l in run) {
+                        val sentence = Speech.of(l.jp).text
+                        for ((written, pin) in l.pins) {
+                            add(LinePin(id, paragraph, maxOf(0, at - lead), sentence.trim(), written, pin.takeUnless { it.isString }?.content?.toInt(), pin.takeIf { it.isString }?.content))
+                        }
+                        at += l.jp.length
+                    }
+                }
+            }
+        }
     }
 
     private fun pair(e: JsonElement): Pair<String, String> {
