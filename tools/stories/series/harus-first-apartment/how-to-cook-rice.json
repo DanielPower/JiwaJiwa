@@ -12,7 +12,7 @@
     [["炊飯器を見た。", "I looked at the rice cooker."], ["字が、たくさん。", "Lots of writing."], ["わからない。", "No idea."]],
     [["母に、電話した。", "I called Mom."]],
     [["ハルの母|「もしもし、ハル？どうしたの？」", "\"Hello, Haru? What's up?\""]],
-    {"note": "ハルの母 means \"Haru's mother\": it's the name shown before her lines. Haru calls her お母さん."},
+    {"note": "ハルの母 means \"Haru's mother\". It's the label on her lines. Haru calls her お母さん."},
     [["ハルの母|「炊飯器、届いた？」", "\"Did the rice cooker arrive?\""], ["ハル|「うん。でも、使い方がわからない。」", "\"Yeah. But I don't know how to use it.\""]],
     [["ハル|「お母さん、ご飯の炊き方、教えて。」", "\"Mom, teach me how to cook rice.\""]],
     [["ハルの母|「ご飯？簡単よ。」", "\"Rice? It's easy.\""], ["ハルの母|「最初は、米の洗い方ね。」", "\"First, how to wash the rice.\""]],
