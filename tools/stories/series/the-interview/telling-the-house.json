@@ -1,7 +1,7 @@
 {
   "title": "Telling the house",
   "plot": "Saturday dinner, with Miho, Kimura-san and Maru over. Yuki gives Sora a look, and he tells them all: the form, Quebec, a year, and the room. Miho is thrilled, Kimura-san warns him Quebec is colder than Hokkaido, and nobody says he shouldn't go. Kenta, quiet till then, says the room is his job: he'll find someone for it. He means it, and he adds it to the list on the wall. Sora decides to send the form. Only one thing is left: the essay, why he wants to go, and he still doesn't know.",
-  "senses": {"十日": 2},
+  "senses": {"十日": 2, "反対する": "objection"},
   "paragraphs": [
     [["土曜日の夜。", "Saturday night."], ["ミホと、木村さんとマルも来て、みんなで、鍋を食べた。", "Miho, Kimura-san and Maru came over, and they all had hot pot together."], ["ユキが、ソラを見た。", "Yuki looked at Sora."], ["ユキの目が、「今」と言っている。", "Her eyes said \"now\"."]],
     [["ソラ|「あのー…みんなに、相談があります。」", "\"Um… I have something to talk over with you all.\""], ["ソラは、部屋から、あの紙を持ってきた。", "Sora brought the form from his room."], ["ソラ|「カナダの大学に、一年、留学したいです。」", "\"I want to study abroad at a university in Canada for a year.\""], ["ソラ|「ケベックの大学です。」", "\"A university in Quebec.\""]],
