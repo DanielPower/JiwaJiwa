@@ -1,0 +1,241 @@
+{
+  "title": "Someone at the door",
+  "plot": "April 3, a spring morning, and someone is waiting outside with a big bag, as Sora once did. It's Fuka, from Kagoshima, half hidden behind her suitcase, and her mother, who tells her to say hello properly. Maru runs out barking, Kimura-san stops him with one word, and tells the mother to ask Yuki about anything: it's their house now. Fuka's mother checks the kitchen, the shoes and the room, Alex's and then Sora's, with its white walls and the tree outside the window. Sora will sleep beside the table until he leaves; it's Yuki's bass that's loud, says Kenta. Fuka asks Sora what he's going to Canada for, and he tells her he's scared every day. Fuka's mother knows him already: the one who gets up properly every morning. Then Sora gives Fuka his manga, the ones he brought from Hokkaido, and she smiles for the first time. That night Kenta crosses \"Find someone for Sora's room\" off the list on the wall.",
+  "leads": {
+    "imperative": "フウカ、ちゃんと挨拶しなさい。"
+  },
+  "meets": [
+    {
+      "name": "フウカ",
+      "about": "The share house's new housemate, 18, from Kagoshima; starting at an art college in Tokyo, and shy",
+      "voice": "woman",
+      "pitch": 1.25
+    },
+    {
+      "name": "フウカの母",
+      "about": "Fuka's mother; brisk, and gives orders all the way",
+      "voice": "woman",
+      "pitch": 0.8
+    }
+  ],
+  "paragraphs": [
+    [
+      [
+        "四月三日、土曜日。",
+        "Saturday, April 3."
+      ],
+      [
+        "春の朝だ。",
+        "A spring morning."
+      ],
+      [
+        "外で、人が待っている。",
+        "Someone was waiting outside."
+      ],
+      [
+        "大きい荷物だ。",
+        "With a big bag."
+      ],
+      [
+        "ユキが、ドアを開けた。",
+        "Yuki opened the door."
+      ],
+      [
+        "ユキ|「あ！新しい人？」",
+        "\"Oh! Are you the new girl?\""
+      ],
+      [
+        "女の子は、大きい荷物の後ろで、小さくなっていた。",
+        "The girl had shrunk down behind her big bag."
+      ],
+      [
+        "横に、女の人が立っている。",
+        "A woman was standing beside her."
+      ],
+      [
+        "フウカの母|「フウカ、ちゃんと挨拶しなさい。」",
+        "\"Fuka, say hello properly.\""
+      ],
+      [
+        "フウカ|「あ、あのー…フウカです。よろしくお願いします。」",
+        "\"Oh, um… I'm Fuka. Nice to meet you.\""
+      ],
+      [
+        "ユキ|「ユキです。よろしく！」",
+        "\"I'm Yuki. Nice to meet you!\""
+      ],
+      [
+        "フウカの母|「フウカの母です。娘を、よろしくお願いします。」",
+        "\"I'm Fuka's mother. Please look after my daughter.\""
+      ]
+    ],
+    [
+      [
+        "そのとき、隣の庭から、マルが走ってきた。",
+        "Just then, Maru came running from the garden next door."
+      ],
+      [
+        "大きな声を出している。",
+        "He was barking loudly."
+      ],
+      [
+        "フウカは、母の後ろに、隠れた。",
+        "Fuka hid behind her mother."
+      ],
+      [
+        "木村さん|「マル、待て！」",
+        "\"Maru, stay!\""
+      ],
+      [
+        "マルは、すぐに、座った。",
+        "Maru sat down at once."
+      ],
+      [
+        "木村さん|「ごめんね。この犬は、新しい人が、好きなんだ。」",
+        "\"Sorry about that. This dog loves new people.\""
+      ],
+      [
+        "フウカの母|「…いい犬ですね。」",
+        "\"…What a good dog.\""
+      ],
+      [
+        "木村さん|「隣に住んでいる、木村です。これから、よろしくね。」",
+        "\"I'm Kimura. I live next door. I hope we'll get along.\""
+      ],
+      [
+        "木村さん|「この家のことは、ユキさんに、聞いてください。今は、みんなの家だから。」",
+        "\"Anything about this house, ask Yuki. It's their house now.\""
+      ]
+    ],
+    [
+      [
+        "フウカの母は、家の中を、全部見た。",
+        "Fuka's mother looked over the whole house."
+      ],
+      [
+        "フウカの母|「台所は、ここですね。きれいですね。」",
+        "\"So this is the kitchen. It's clean.\""
+      ],
+      [
+        "フウカの母|「フウカ、毎日、ちゃんと、自分で料理しなさい。」",
+        "\"Fuka, cook for yourself properly, every day.\""
+      ],
+      [
+        "フウカ|「…お母さん、もう、わかったから。」",
+        "\"…Mom, I know already.\""
+      ],
+      [
+        "フウカの母|「フウカ、靴は、ちゃんと並べなさい。」",
+        "\"Fuka, line your shoes up properly.\""
+      ],
+      [
+        "それから、ケンタの顔を見た。",
+        "Then she looked at Kenta."
+      ],
+      [
+        "フウカの母|「あなたが、ケンタさんですね。毎朝、ちゃんと起きる人。」",
+        "\"You must be Kenta. The one who gets up properly every morning.\""
+      ],
+      [
+        "ケンタ|「…はい。今朝も、起きました。」",
+        "\"…Yes. I got up this morning too.\""
+      ],
+      [
+        "ユキは、下を見て、笑うのを我慢した。",
+        "Yuki looked down and held in a laugh."
+      ]
+    ],
+    [
+      [
+        "ソラが、自分の部屋のドアを開けた。",
+        "Sora opened the door to his room."
+      ],
+      [
+        "ソラ|「ここです。前は、アレックスさんの部屋で、それから、僕の部屋でした。」",
+        "\"It's here. It used to be Alex's room, and then mine.\""
+      ],
+      [
+        "ソラ|「壁は、みんなで、塗りました。」",
+        "\"We painted the walls ourselves.\""
+      ],
+      [
+        "フウカ|「…きれい。窓から、木が見える。」",
+        "\"…It's lovely. You can see a tree from the window.\""
+      ],
+      [
+        "フウカの母|「ソラさんは、どこで寝るんですか。」",
+        "\"And where will you sleep, Sora?\""
+      ],
+      [
+        "ソラ|「あそこです。机の横です。カナダに行くまで。」",
+        "\"Over there. Next to the table. Until I leave for Canada.\""
+      ],
+      [
+        "ケンタ|「大丈夫です。ソラは、静かですから。うるさいのは、ユキのベースです。」",
+        "\"Don't worry. Sora's quiet. It's Yuki's bass that's loud.\""
+      ],
+      [
+        "ユキ|「ケンタ！」",
+        "\"Kenta!\""
+      ]
+    ],
+    [
+      [
+        "フウカが、小さい声で、ソラに聞いた。",
+        "In a small voice, Fuka asked Sora,"
+      ],
+      [
+        "フウカ|「あの…カナダに、何をしに行くんですか。」",
+        "\"Um… what are you going to Canada for?\""
+      ],
+      [
+        "ソラ|「勉強です。フランス語と、大学の勉強。」",
+        "\"To study. French, and university.\""
+      ],
+      [
+        "フウカ|「…すごい。」",
+        "\"…Wow.\""
+      ],
+      [
+        "ソラ|「すごくないです。毎日、怖いです。」",
+        "\"It's not wow. I'm scared every day.\""
+      ],
+      [
+        "フウカは、少し驚いた顔で、ソラを見た。",
+        "Fuka looked at Sora, a little surprised."
+      ]
+    ],
+    [
+      [
+        "部屋の中に、マンガが、たくさん並んでいた。",
+        "Rows of manga lined the room."
+      ],
+      [
+        "ソラ|「北海道から持ってきたマンガです。全部、置いていきます。」",
+        "\"That's the manga I brought from Hokkaido. I'm leaving it all here.\""
+      ],
+      [
+        "ソラ|「読んでください。」",
+        "\"Please read it.\""
+      ],
+      [
+        "フウカは、マンガを一つ取って、初めて笑った。",
+        "Fuka took one down, and smiled for the first time."
+      ],
+      [
+        "フウカ|「…これ、私も、大好きです。」",
+        "\"…I love this one too.\""
+      ]
+    ],
+    [
+      [
+        "その夜、ケンタは、壁の紙の前に行った。",
+        "That night, Kenta went over to the list on the wall."
+      ],
+      [
+        "『ソラの部屋の、次の人を探す。』に、線を引いた。",
+        "He drew a line through \"Find someone for Sora's room.\""
+      ]
+    ]
+  ]
+}
