@@ -77,6 +77,16 @@ class ProgressStore(
     /** [block], with no other thread writing meanwhile: for a change that reads what it's about to change. */
     inline fun <T> writing(block: () -> T): T = writer.withLock(block)
 
+    /** [setValues] if no other thread is writing, else nothing: for a read that keeps what it worked out, and must never wait. */
+    fun setValuesIfFree(values: Map<String, String>) {
+        if (!writer.tryLock()) return
+        try {
+            setValues(values)
+        } finally {
+            writer.unlock()
+        }
+    }
+
     override fun onOpen(db: SQLiteDatabase) {
         opened++
         // On every open, as a restored backup may be from before a move.
@@ -654,12 +664,31 @@ class ProgressStore(
             c.getInt(0) to c.getInt(1)
         }
 
-    /** When each review card not suspended is due, for those due before [before]. */
-    fun reviewDueTimes(before: Long): List<Long> =
+    /**
+     * A card coming up: a review (else an unlocked English → Japanese card), when it's due, when it
+     * was last answered, and whether it's the reading level's fill (a first review, or a filled word's
+     * English → Japanese card), which the daily review budget holds back ([ReviewBudget]).
+     */
+    data class Upcoming(val review: Boolean, val dueAt: Long, val lastReviewAt: Long?, val fill: Boolean)
+
+    /** Cards not suspended coming up: reviews due before [reviewsBefore], English → Japanese cards before [newBefore]. */
+    fun upcoming(reviewsBefore: Long, newBefore: Long): List<Upcoming> =
         readableDatabase.rawQuery(
-            "SELECT due_at FROM card WHERE state = ? AND suspended = 0 AND due_at < ?",
-            arrayOf(CardState.REVIEW.value.toString(), before.toString()),
-        ).use { c -> buildList { while (c.moveToNext()) add(c.getLong(0)) } }
+            """
+            SELECT state = ${CardState.REVIEW.value}, due_at, last_review_at,
+                CASE WHEN state = ${CardState.REVIEW.value} THEN $FILL_FIRST ELSE $FILLED_WORD END
+            FROM card
+            WHERE suspended = 0 AND (
+                (state = ${CardState.REVIEW.value} AND due_at < ?) OR
+                (state = ${CardState.NEW.value} AND direction = ${Direction.PRODUCTION.value} AND due_at < ?)
+            )
+            """,
+            arrayOf(reviewsBefore.toString(), newBefore.toString()),
+        ).use { c ->
+            buildList {
+                while (c.moveToNext()) add(Upcoming(c.getInt(0) == 1, c.getLong(1), if (c.isNull(2)) null else c.getLong(2), c.getInt(3) == 1))
+            }
+        }
 
     // ------------------------------------------------------------ backup
 
@@ -887,6 +916,14 @@ class ProgressStore(
     companion object {
         const val NAME = "progress.db"
         const val VERSION = 14
+
+        /** A review card that's a level-filled word's first review, awaiting its first answer or read ([Reviewer.readCounts]). */
+        val FILL_FIRST =
+            "(direction = ${Direction.RECOGNITION.value} AND start_source = ${StartSource.LEVEL.value} AND reps = 0)"
+
+        /** A card whose word the reading level filled in: its Japanese → English card began that way. */
+        val FILLED_WORD =
+            "word_id IN (SELECT word_id FROM card WHERE direction = ${Direction.RECOGNITION.value} AND start_source = ${StartSource.LEVEL.value})"
         private const val BACKFILL_READINGS = "backfill_readings"
 
         /**
