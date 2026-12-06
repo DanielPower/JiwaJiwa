@@ -1,8 +1,8 @@
 {
   "title": "Rumors",
-  "plot": "Sora and Miho go to the ramen shop to cheer themselves up, and hear the customers behind them talking about the old house by the river: it's going to be apartments. The manager, one of Kimura-san's old students, has heard it three times today. A company from the city is buying it, they say, and only Kimura-san knows what's true.",
+  "plot": "Sora and Miho go to the ramen shop to cheer themselves up, and hear the customers behind them talking about the old house by the river: it's going to be apartments. The manager, one of Kimura-san's old students, has heard it three times today. A big company is buying it, they say, and only Kimura-san knows what's true.",
   "leads": {
-    "souda-rashii": "東京の大きい会社が、あの家を買うそうだ。"
+    "souda-rashii": "大きい会社が、あの家を買うそうだ。"
   },
   "paragraphs": [
     [
@@ -77,8 +77,8 @@
     ],
     [
       [
-        "ミホは、食べるのを止めた。",
-        "Miho stopped eating."
+        "ミホの手が、止まった。",
+        "Miho's hands went still."
       ],
       [
         "ミホ|「…マンション？」",
@@ -100,13 +100,13 @@
       ],
       [
         "店長|「近所の噂だよ。今日、三人のお客さんから、同じ話を聞いた。」",
-        "\"It's a rumor going round the neighborhood. Three customers told me the same thing today.\""
+        "\"It's a rumor going around the neighborhood. Three customers told me the same thing today.\""
       ]
     ],
     [
       [
-        "店長|「東京の大きい会社が、あの家を買うそうだ。」",
-        "\"They say a big company from the city is buying the house.\""
+        "店長|「大きい会社が、あの家を買うそうだ。」",
+        "\"They say a big company is buying the house.\""
       ],
       [
         "店長|「新しいマンションになるらしい。」",
