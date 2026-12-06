@@ -23,6 +23,8 @@ class EverydayReadingsTest {
         Case("鶏肉を買った。", "鶏肉", "とりにく", "鶏肉|とりにく", "けいにく"),
         Case("大勢の人が来た。", "大勢", "おおぜい", "大勢|おおぜい", null),
         Case("米を洗った。", "米", "こめ", "米|こめ", null),
+        Case("この間、会った。", "この間", "このあいだ", "この;間|あいだ", "このかん"),
+        Case("その間に寝た。", "その間", "そのあいだ", "その;間|あいだ", "そのかん"),
         // The ones the tokenizer already reads the everyday way stay so, with no also.
         Case("明日、行く。", "明日", "あした", "明日|あした", null),
         Case("今日は、休み。", "今日", "きょう", "今日|きょう", null),

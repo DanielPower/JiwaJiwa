@@ -549,6 +549,17 @@ internal object TokenRepairs {
                 null
             }
         },
+        // もの after a count (何年もの間, 三時間もの) is も and の, "as many as", not the suffix もの the tokenizer takes it for.
+        Repair("もの after a count as も and の", "何年もの間、住んだ。") {
+            if (t.surface == "もの" && t.pos == "名詞" && t.pos2 == "接尾" && prev?.isCounter == true) {
+                listOf(
+                    Morpheme("も", "助詞", "係助詞", "*", "*", "*", "も", "も"),
+                    Morpheme("の", "助詞", "連体化", "*", "*", "*", "の", "の"),
+                ) replacing 1
+            } else {
+                null
+            }
+        },
     )
 
     /** A token read as the wrong word, given the tokens around it. */
@@ -577,6 +588,28 @@ internal object TokenRepairs {
             val prev = prev
             if (t.surface == "間" && t.pos == "名詞" && t.pos2 == "一般" && t.readingOrSurface == "ま" && prev?.surface == "の" && prev.pos == "助詞") {
                 t.copy(reading = "あいだ")
+            } else {
+                null
+            }
+        },
+        // 間 after a word that describes it (長い間, 待っている間, いない間) is あいだ, "a while, while", not ま, "room,
+        // pause", which the tokenizer reads after anything but の. Not before も (寝る間もない, "no time to sleep"), nor in
+        // あっと言う間, "in an instant", both ま.
+        Repair("間 after a word that describes it", "長い間、待った。") {
+            val prev = prev
+            val describes = prev != null && prev.form == "基本形" && prev.pos in setOf("形容詞", "動詞", "助動詞")
+            val instant = prev?.base in setOf("言う", "いう") && before?.surface == "と"
+            if (t.surface == "間" && t.pos == "名詞" && t.pos2 == "一般" && t.readingOrSurface == "ま" && describes && !instant && next?.surface != "も") {
+                t.copy(reading = "あいだ")
+            } else {
+                null
+            }
+        },
+        // And after a count's もの (何年もの間), which the tokenizer reads as the suffix 間, かん, "for (a stretch)".
+        Repair("間 after a count's もの", "何年もの間、住んだ。") {
+            val prev = prev
+            if (t.surface == "間" && t.pos2 == "接尾" && prev?.surface == "もの" && prev.pos2 == "接尾" && before?.isCounter == true) {
+                t.copy(pos2 = "一般", pos3 = "*", reading = "あいだ")
             } else {
                 null
             }
@@ -869,7 +902,45 @@ internal object TokenRepairs {
             val wanted = (if (hungry) "す" else "あ") + said.drop(1)
             if (t.base == "空く" && t.pos == "動詞" && said.first() in "あす" && said != wanted) t.copy(reading = wanted) else null
         },
+        // ある is the verb, "to be, to have", not 或る, "a certain", when something makes it a predicate: a subject or
+        // place right before it (駅にある自転車, 理由がある時), or no noun after it for 或る to name, as before はず,
+        // こと or よう (あるはずだ, あることはある), or ending the clause. The tokenizer reads it 或る whenever a noun
+        // follows and nothing before it in the sentence says otherwise. ある日 and ある時 after a topic (私は、ある日)
+        // stay 或る.
+        Repair("ある the verb, not 或る", "あるはずだ。") {
+            if (t.surface == "ある" && t.pos == "連体詞" && aruIsVerb(this)) ARU else null
+        },
+        // And 或る, not the verb, before a time after a topic: 彼はある日 is "one day", not "the day he has".
+        Repair("ある日 after a topic is 或る", "彼はある日、来た。") {
+            if (t.surface == "ある" && t.pos == "動詞" && t.form == "基本形" && prev?.surface == "は" && prev?.pos == "助詞" && next?.let(::isTime) == true) {
+                Morpheme("ある", "連体詞", "*", "*", "*", "*", "ある", "ある")
+            } else {
+                null
+            }
+        },
     )
+
+    /** ある the verb, in its plain form. */
+    private val ARU = Morpheme("ある", "動詞", "自立", "*", "基本形", "五段・ラ行アル", "ある", "ある")
+
+    /** Particles that, right before ある, make it the verb: its subject or its place (理由が, 駅に, お金も). */
+    private val ARU_SUBJECT = setOf("が", "は", "も", "に", "で", "には", "にも", "でも")
+
+    /** Words before which ある is the verb ending a clause, not 或る naming a noun: あるはず, あること, あるよう. */
+    private val ARU_ENDINGS = setOf("はず", "の", "こと", "よう", "わけ", "ため", "みたい", "らしい")
+
+    /** Whether [m] is a time ある before is 或る after a topic: 日, 時, 朝, the nouns the tokenizer files as adverbial. */
+    private fun isTime(m: Morpheme) = m.pos == "名詞" && (m.pos2 == "副詞可能" || m.pos3 == "副詞可能")
+
+    /** Whether the 連体詞 ある at [w] is the verb ([Repair] "ある the verb, not 或る"). */
+    private fun aruIsVerb(w: Window): Boolean {
+        val next = w.next
+        if (next == null || next.pos != "名詞" || next.surface in ARU_ENDINGS) return true
+        val prev = w.prev ?: return false
+        if (prev.pos != "助詞" || prev.surface !in ARU_SUBJECT) return false
+        // A topic before a time (私はある日) is the sentence's, and ある日 "one day".
+        return !(prev.surface == "は" && isTime(next))
+    }
 
     /** Words for a stomach, whose 空く is "to be hungry", すく. */
     private val STOMACH = setOf("お腹", "腹", "おなか")

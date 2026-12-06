@@ -111,6 +111,9 @@ object StoryReadings {
         "鶏肉" to Everyday("とりにく", "けいにく"),
         "大勢" to Everyday("おおぜい"),
         "米" to Everyday("こめ"),
+        // この間, "the other day", and その間, "meanwhile", which the tokenizer reads the written way (#1013).
+        "この間" to Everyday("このあいだ", "このかん"),
+        "その間" to Everyday("そのあいだ", "そのかん"),
         // The tokenizer reads 甘かっ(た) as うまかった, an old spelling of うまい; every other form あまい (#969).
         "甘い" to Everyday("あまい"),
     )

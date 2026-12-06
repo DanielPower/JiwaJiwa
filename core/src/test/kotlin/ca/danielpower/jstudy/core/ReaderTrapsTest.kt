@@ -465,6 +465,69 @@ class ReaderTrapsTest {
         Case("おじいちゃんの店。", "おじいちゃん", "おじいちゃん", "おじいちゃん", "おじいちゃん"),
     )
 
+    /**
+     * ある is the verb, "to be, to have", wherever something makes it a predicate, and 或る, "a certain", only
+     * naming a noun with nothing before it that would (#1013). Both are read ある, so it's the entry that tells.
+     */
+    @Test
+    fun `ある with a subject, a place or no noun after it is the verb, and 或る only naming a noun`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        val verb = 1296400L
+        val certain = 1586840L
+        StoryTools.open(root).use { tools ->
+            fun id(text: String) = tools.reader.words(text).first { it.surface == "ある" }.wordId
+            val verbs = listOf(
+                "駅にある自転車。", "駅の横にある自転車を見た。", "理由があるはずだ。", "きっと、理由があるはずだ。",
+                "あるはずだ。", "理由は、あるはずだ。", "でも、あるはずだ。", "ここにあるのは本だ。", "あることはある。",
+                "あるようだ。", "駅にあることを知った。", "お金があるから、大丈夫。", "時間があるので、行く。",
+                "あるから、大丈夫。", "ある。", "うん、ある。", "自転車も、ある。", "お金もある人。", "お金がある時、払う。",
+            )
+            val certains = listOf("ある日、雨が降った。", "ある人が来た。", "ある時、雨が降った。", "ある所に、猫がいた。", "ある日の朝。", "彼はある日、来た。", "私は、ある日、彼に会った。", "駅で、ある人に会った。")
+            val wanted = verbs.associateWith { verb } + certains.associateWith { certain }
+            assertEquals(wanted, wanted.mapValues { (text, _) -> id(text) })
+        }
+    }
+
+    /**
+     * 間 after a word that describes it, after の or after a count's もの is あいだ, "a while, between", and この間
+     * and その間 are このあいだ and そのあいだ (#1013); 間に合う, あっという間, 寝る間 and the words with 間 in them
+     * keep their own.
+     */
+    @Test
+    fun `間 for a stretch of time is あいだ, and words with 間 in them keep their reading`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            fun read(text: String, surface: String) = tools.reader.words(text).first { it.surface == surface }.let { "${it.reading} ${it.wordId}" }
+            val aida = "あいだ 1215230"
+            val wanted = mapOf(
+                ("長い間、待った。" to "間") to aida,
+                ("長い間待った。" to "間") to aida,
+                ("短い間。" to "間") to aida,
+                ("待っている間に、寝た。" to "間") to aida,
+                ("いない間に。" to "間") to aida,
+                ("何年もの間、住んだ。" to "間") to aida,
+                ("三時間もの間。" to "間") to aida,
+                ("二人の間に座った。" to "間") to aida,
+                ("この間、会った。" to "この間") to "このあいだ 1004690",
+                ("その間に寝た。" to "その間") to "そのあいだ 2712120",
+                ("寝る間もない。" to "間") to "ま 1215240",
+                ("あっと言う間。" to "間") to "ま 1215240",
+                ("あっという間に終わった。" to "あっという間に") to "あっというまに 1000390",
+                ("間に合った。" to "間に合った") to "まにあった 1215260",
+                ("時間がない。" to "時間") to "じかん 1315920",
+                ("人間だ。" to "人間") to "にんげん 1366770",
+                ("間違いだ。" to "間違い") to "まちがい 1215320",
+                ("その間違い。" to "間違い") to "まちがい 1215320",
+                ("一週間、休んだ。" to "一週間") to "いっしゅうかん 1163270",
+            )
+            assertEquals(wanted, wanted.mapValues { (k, _) -> read(k.first, k.second) })
+            // 何年も is still 何, 年 and も.
+            assertEquals(listOf("何", "年", "も", "の", "間"), tools.reader.words("何年もの間。").map { it.surface }.take(5))
+        }
+    }
+
     @Test
     fun `もの ending a sentence with だ or です is ～ものだ, not the word 物`() {
         val root = File("..")
