@@ -111,6 +111,8 @@ object StoryReadings {
         "鶏肉" to Everyday("とりにく", "けいにく"),
         "大勢" to Everyday("おおぜい"),
         "米" to Everyday("こめ"),
+        // The tokenizer reads 甘かっ(た) as うまかった, an old spelling of うまい; every other form あまい (#969).
+        "甘い" to Everyday("あまい"),
     )
 
     fun write(readings: Map<Long, Reading>): String =
