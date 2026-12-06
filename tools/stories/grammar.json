@@ -540,7 +540,7 @@
   },
   {
     "id": "tara", "title": "～たら", "title_en": "If, when", "points": ["tara"], "early": true,
-    "summary": "ら on a verb's past form says \"if\" or \"when\": 勝ったら, if we win. It's the everyday way to say \"if\".",
+    "summary": "～たら, a verb's past form with ら added, says \"if\" or \"when\": 勝ったら, if we win. It's the everyday way to say \"if\".",
     "parts": [
       ["もし勝ったら、どうする？", "What do we do if we win?"],
       "Take the plain past and add ら, then say what happens. もし (if) in front is optional; it flags early that an \"if\" is coming.",
@@ -560,7 +560,8 @@
     "more": [
       "For something sure to happen, たら means \"when\" or \"once\": 終わったら, when it's over.",
       ["練習が終わったら、ラーメン食べよう。", "Let's have ramen once practice is over."],
-      "With a past ending, it tells what you found: 帰ったら、ソラがいた, when I got home, Sora was there."
+      "With a past ending, it tells what you found: 帰ったら、ソラがいた, when I got home, Sora was there.",
+      "With いいな after it, it's a wish: 勝ったらいいな, I hope we win."
     ]
   },
   {
@@ -571,7 +572,7 @@
       "Take the ～ない form and swap ～ない for ～なくちゃ or ～なきゃ: 撮らない, 撮らなくちゃ, 撮らなきゃ. Every verb works this way. They're short for ～なくては and ～なければ, \"if I don't\". The \"it won't do\" is usually left unsaid; when it's said, it's いけない, as in 送らなきゃいけない.",
       ["動画を送らなきゃいけない。", "We have to send a video."],
       ["新しい曲じゃなくてもいい。", "It doesn't have to be a new song."],
-      "～なくてもいい is the other way around: even not doing it is fine. After a noun it's ～じゃなくてもいい."
+      "～なくてもいい is the other way around: even not doing it is fine. After a noun, or a word like 有名, it's ～じゃなくてもいい."
     ],
     "forms": {
       "head": ["ない form", "Must, don't have to"],
@@ -579,7 +580,8 @@
         ["練習しない", "練習しなくちゃ", "have to practice"],
         ["送らない", "送らなきゃ", "have to send"],
         ["食べない", "食べなきゃ", "have to eat"],
-        ["行かない", "行かなくてもいい", "don't have to go"]
+        ["行かない", "行かなくてもいい", "don't have to go"],
+        ["有名じゃない", "有名じゃなくてもいい", "don't have to be famous"]
       ]
     },
     "more": [
@@ -615,13 +617,13 @@
     "id": "mitai", "title": "～みたい / ～そう", "title_en": "Seems, looks", "forms_en": ["seems", "looks"], "points": ["you", "sou-looks"], "early": true,
     "unmet": ["よさそう"],
     "unmet_why": "An irregular form, いい to よさそう.",
-    "summary": "みたい after a noun or a plain verb says it seems so: 雨みたい, sounds like rain. ～そう on an adjective's stem says how it looks: 怖そう, she looks scary.",
+    "summary": "みたい after a noun or a plain verb says it seems so: 雨みたい, sounds like rain. ～そう on a stem says how it looks: 怖そう, she looks scary; なりそう, it looks like it'll be.",
     "parts": [
       ["雨みたい。", "Sounds like rain."],
       "みたい is a guess from what you see or hear. It goes straight after a noun, or after the plain form of a verb or adjective: 怒ってるみたい, she seems angry.",
       ["リン、怒ってるみたい。", "Rin seems angry."],
       ["リンさん、ちょっと怖そう。", "Rin looks a bit scary."],
-      "～そう goes on an adjective with its い dropped (怖い, 怖そう; 楽しい, 楽しそう) or on a verb's stem. It's how something looks to you, before you know. いい becomes よさそう."
+      "～そう goes on an adjective with its い dropped (怖い, 怖そう; 楽しい, 楽しそう), or on a verb's stem, for what looks about to happen: いい曲になりそう, it looks like it'll be a good song. いい becomes よさそう."
     ],
     "more": [
       "Before a noun it's みたいな: 雨みたいな曲, a song like rain. In writing and formal talk it's ～ようだ.",

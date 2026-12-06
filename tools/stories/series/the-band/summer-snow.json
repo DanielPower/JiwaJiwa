@@ -1,6 +1,6 @@
 {
   "title": "Summer Snow",
-  "plot": "On the festival stage in the park, Summer Snow plays its three songs: spring, winter, and a summer night, as the fireworks begin.",
+  "plot": "On the festival stage in the park, Summer Snow plays its three songs as the fireworks begin; another band comes first, and it doesn't matter as much as they thought.",
   "paragraphs": [
     [["ステージの上は、すごく暑い。", "It's so hot up on the stage."]],
     [["前を見た。", "I looked out front."], ["人が、本当に多い。", "So many people."]],
@@ -47,12 +47,17 @@
     [["大きい花火だ。", "Big fireworks."], ["去年と、同じ花火。", "The same fireworks as last year."]],
     [["でも、今年の私は、ステージの上にいる。", "But this year, I'm up on the stage."]],
     [["ダイチ|「…花火！最高！」", "\"…Fireworks! Amazing!\""], ["ダイチ|「俺たち、勝ったかな？」", "\"Do you think we won?\""]],
-    [["リン|「…勝たなくてもいい。」", "\"…We don't have to win.\""], ["リン|「…今、楽しい。それだけ。」", "\"…I'm having fun. That's all.\""]],
+    [["花火が終わった。", "The fireworks ended."], ["みんなが、ステージの前を見た。", "Everyone looked to the stage."]],
+    [["男の人|「今年の一番は…」", "\"And this year's winner is…\""]],
+    [["一番は、あの上手なバンドだった。", "It was that really good band."], ["私たちじゃなかった。", "Not us."]],
+    [["ダイチが、静かになった。", "Daichi went quiet."]],
+    [["ダイチ|「…負けた。」", "\"…We lost.\""], ["ダイチ|「でも、また来年がある！」", "\"But there's always next year!\""]],
+    [["リン|「…勝たなくてもいい。」", "\"…We didn't have to win.\""], ["リン|「…楽しかった。それだけ。」", "\"…It was fun. That's all.\""]],
     [["ダイチ|「俺のドラムは？」", "\"What about my drumming?\""], ["リン|「…悪くなかった。」", "\"…Not bad.\""]],
-    [["ダイチ|「来年も、ここでやってみよう！」", "\"Let's try it here again next year!\""], ["リンが、笑った。", "Rin laughed."], ["大きい声で、笑った。", "A big laugh."]],
+    [["ダイチ|「来年も、ここでやろう！」", "\"Let's play here again next year!\""], ["リンが、笑った。", "Rin laughed."], ["大きい声で、笑った。", "A big laugh."]],
     [["私も、笑った。", "I laughed too."]],
-    [["ノートの、最後の曲は、まだできていない。", "The last song in my notebook still isn't finished."]],
-    [["でも、今は、三人の夏だ。", "But right now, it's a summer for three."]],
+    [["一番じゃなかった。", "We didn't come first."], ["ノートの、最後の曲も、まだできていない。", "The last song in my notebook isn't finished either."]],
+    [["でも、今夜、私の声は出た。", "But tonight, my voice came."], ["今は、三人の夏だ。", "And right now, it's a summer for three."]],
     [["一人の夜じゃない。", "It's not a lonely night."]]
   ]
 }

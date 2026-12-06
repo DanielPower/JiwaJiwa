@@ -1,6 +1,7 @@
 {
   "title": "The name",
   "plot": "The festival wants a band name: Daichi's ideas are all wrong, and quiet Rin comes up with 'Summer Snow'.",
+  "senses": {"違う": 1},
   "paragraphs": [
     [["スタジオで、また練習した。", "We practiced at the studio again."], ["今日も暑い。", "Hot again today."]],
     [["練習が終わって、ダイチが言った。", "When practice was over, Daichi said:"]],

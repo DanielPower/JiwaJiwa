@@ -448,6 +448,21 @@ class ReaderTrapsTest {
     }
 
     @Test
+    fun `違う said as a reply is "wrong", and "different" when something is said to differ`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            fun meaning(text: String): String {
+                val w = tools.reader.words(text).first { it.lemma == "違う" }
+                return w.gloss ?: tools.lexicon.senseGlosses(w.wordId ?: return "no entry")[w.sense ?: 0].first()
+            }
+            val wanted = listOf("違う。", "…違うと思う。", "違うね。", "違うよ。怒っている声じゃない。").associateWith { "to be wrong" } +
+                listOf("今日は、ちょっと違う。", "私は、違う曲を読んだ。", "なんで？違う鍵？", "これも、違う。").associateWith { "to differ (from)" }
+            assertEquals(wanted, wanted.mapValues { (text, _) -> meaning(text) })
+        }
+    }
+
+    @Test
     fun `someone's 字 is their handwriting, and other 字 a character`() {
         val root = File("..")
         assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")

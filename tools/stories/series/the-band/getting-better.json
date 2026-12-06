@@ -14,6 +14,7 @@
     [["リン|「…静かになった。」", "\"…Quieter.\""], ["ダイチ|「それ、上手？」", "\"Is that better?\""], ["リン|「…上手。」", "\"…Better.\""]],
     [["ダイチが、大きい声で笑った。", "Daichi laughed out loud."], ["ダイチの声は、まだうるさい。", "His voice is still loud."]],
     [["ユキ|「ダイチの声も、静かになったらいいな。」", "\"I wish your voice would get quieter too.\""]],
+    {"note": "～たらいいな says what you wish for: 静かになったらいいな, it'd be nice if it got quieter."},
     [["ダイチ|「それは、無理！」", "\"No way!\""]],
     [["ダイチ|「明日も、練習！みんな、楽しくやろう！」", "\"Practice again tomorrow! Let's have fun with it, everyone!\""]],
     [["リン|「…明日は、ダイチ、来る？」", "\"…Will you actually turn up tomorrow, Daichi?\""], ["ダイチ|「来る！明日は、一番に来る！」", "\"I will! Tomorrow I'll be here first!\""], ["リン|「…来なくてもいい。」", "\"…You don't have to.\""]],
