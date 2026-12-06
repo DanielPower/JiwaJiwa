@@ -1,6 +1,6 @@
 {
   "title": "The rent book",
-  "plot": "Sunday evening, and the house sees Makoto off at the station again. He asks Yuki to look after his father; if Sensei doesn't tell the truth at nine, says Kenta, they'll tell Makoto themselves. He'll be back when the cherry trees are out, he tells his father, and he'll make okonomiyaki. He has tea at the house, which is his too. That night Yuki opens the rent book at the table. Kimura-san's handwriting goes back years: students, names she doesn't know, then her own, the day she came. Then Alex's, \"one year\", and Kenta's, and Sora's. Under Sora's there's nothing yet. Kenta wonders whether Fuka will still come; he'll call first thing. Yuki writes in small letters under Sora's name: \"Fuka. From April.\"",
+  "plot": "Sunday evening, and the house sees Makoto off at the station again. He asks Yuki to look after his father; if Sensei doesn't tell the truth at nine, says Kenta, they'll tell Makoto themselves. He'll be back when the cherry trees are out, he tells his father, and he'll make okonomiyaki. He has tea at the house, which is his too. That night Yuki opens the rent book at the table. Kimura-san's handwriting goes back years: students, names she doesn't know, then her own, the day she came, and Kenta's. Then Alex's, \"one year\", and Sora's. Under Sora's there's nothing yet. Kenta wonders whether Fuka will still come; he'll call first thing. Yuki writes in small letters under Sora's name: \"Fuka. From April.\"",
   "paragraphs": [
     [
       [
@@ -30,6 +30,10 @@
         "\"Yuki. Please look after my father.\""
       ],
       [
+        "マコト|「皆さんには、本当に、感謝しています。」",
+        "\"I'm truly grateful to you all.\""
+      ],
+      [
         "ユキ|「はい。」",
         "\"We will.\""
       ],
@@ -39,7 +43,7 @@
       ],
       [
         "木村さん|「ケンタさん、それは、困るよ。」",
-        "\"Kenta, that's going to be a problem.\""
+        "\"Kenta, that would be a problem.\""
       ],
       [
         "マコト|「…それは、助かります。」",
@@ -130,6 +134,10 @@
       [
         "ユキが、初めて、この家に来た日だ。",
         "The day she'd first come to this house."
+      ],
+      [
+        "それから、ケンタ。",
+        "Then Kenta."
       ]
     ],
     [
@@ -146,10 +154,6 @@
       [
         "ユキは、その字を、指で、優しく触った。",
         "Yuki touched the writing gently with her finger."
-      ],
-      [
-        "それから、ケンタ。",
-        "Then Kenta."
       ],
       [
         "それから、ソラ。",

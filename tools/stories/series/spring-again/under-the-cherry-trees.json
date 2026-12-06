@@ -1,6 +1,6 @@
 {
   "title": "Under the cherry trees",
-  "plot": "The last Saturday in March. The roof was fixed last week, the blue sheet is gone, and Kimura-san only looks at it from below. The cherry trees by the river are out, and everyone comes to sit under them: the band, the manager, Ishii-san, and Makoto, up from Osaka as he promised, with his okonomiyaki things. Fuka's mother has called back: she and Fuka arrive on April 3. Kimura-san tells Sora next year's cherry blossoms will be in Canada. Makoto says his father tells the truth at nine now: last night it was that he wants to climb on the roof. Yuki remembers Alex, his first spring, taking nothing but photos of the cherry trees in the park, and Sora gets out his camera and lines everyone up, Maru too. On March 31 she writes the last line of the house's year in the rent book, and Kenta says tomorrow starts another.",
+  "plot": "The last Saturday in March. The roof was fixed this week, the blue sheet is gone, and Kimura-san only looks at it from below. The cherry trees by the river are out, and everyone comes to sit under them: the band, the manager, Ishii-san, and Makoto, up from Osaka as he promised, with his okonomiyaki things. Fuka's mother has called back: she and Fuka arrive on April 3. Kimura-san tells Sora next year's cherry blossoms will be in Canada. Makoto says his father tells the truth at nine now: last night it was that he wants to climb on the roof. Yuki remembers Alex, his first spring, taking nothing but photos of the cherry trees in the park, and Sora gets out his camera and lines everyone up, Maru too. On March 31 she writes the last line of the house's year in the rent book, and Kenta says tomorrow starts another.",
   "paragraphs": [
     [
       [
@@ -8,8 +8,8 @@
         "The last Saturday in March."
       ],
       [
-        "屋根は、先週、直った。",
-        "The roof had been fixed the week before."
+        "屋根は、今週、直った。",
+        "The roof had been fixed that week."
       ],
       [
         "屋根の上の青いシートは、もう、ない。",
@@ -69,7 +69,7 @@
       ],
       [
         "店長も、おにぎりを、たくさん持ってきた。",
-        "The manager had brought heaps of rice balls."
+        "The manager had brought lots of rice balls."
       ],
       [
         "店長|「大阪の味には、負けないよ。」",
@@ -81,7 +81,7 @@
       ],
       [
         "木村さん|「うん。気分がいいね。」",
-        "\"Yes. It's a good feeling.\""
+        "\"Yes. It puts me in a good mood.\""
       ],
       [
         "ケンタは、電話を見て、言った。",
@@ -166,12 +166,24 @@
         "The night of March 31."
       ],
       [
-        "ユキは、家賃のノートに、最後の線を書いた。",
+        "ユキは、家賃のノートに、最後の線を引いた。",
         "Yuki drew the last line in the rent book."
       ],
       [
         "この家の、一年が、終わった。",
         "The house's year was over."
+      ],
+      [
+        "ユキは、ノートを閉じた。",
+        "Yuki closed the book."
+      ],
+      [
+        "ユキ|「一年、家の責任、ちゃんとできたかな。」",
+        "\"I wonder if I took care of the house properly this year.\""
+      ],
+      [
+        "ケンタ|「お疲れ様。」",
+        "\"Good work.\""
       ],
       [
         "ケンタ|「明日から、また、一年だな。」",

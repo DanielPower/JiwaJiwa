@@ -1,6 +1,6 @@
 {
   "title": "Deciding",
-  "plot": "Sunday, March 14, the day before the deadline. Nobody slept, and Miho is there before breakfast. At nine Kimura-san comes over with Makoto and Maru and sits at the table. In September, he says, he told them the house was to be sold, as if the letter had decided it. Yesterday his son told him to decide for himself, and at his age it may be the first time. He's decided not to sell. Makoto won't argue, on two conditions: the truth on the nine o'clock call, and never climbing on the roof. Then Kimura-san gives Yuki the house's old keys and the rent book: from today, the house is theirs to run. Makoto will call the buyer in the morning. Yuki messages Alex, where it's still Saturday night, and he's awake: he couldn't sleep either.",
+  "plot": "Sunday, March 14, the day before the deadline. Nobody slept, and Miho is there before breakfast. At nine Kimura-san comes over with Makoto and Maru and sits at the table. In September, he says, he told them the house was to be sold, as if the letter had decided it. Yesterday his son told him to decide for himself, and at his age it may be the first time. He's decided not to sell. Makoto won't argue, on two conditions: the truth on the nine o'clock call, and never climbing on the roof. Then Kimura-san gives Yuki the house's old keys and the rent book: from today, the house is theirs to run. Makoto will call the buyer in the morning. Yuki messages Alex, where it's still Saturday night, and he's been staring at his phone all evening, waiting.",
   "leads": {
     "koto-ni-suru": "この家は、売らないことにした。"
   },
@@ -100,7 +100,7 @@
       ],
       [
         "ミホ|「ケンタも！」",
-        "\"So had you!\""
+        "\"You too!\""
       ],
       [
         "ミホ|「今日のこと、一生、忘れない。」",
@@ -144,7 +144,7 @@
       ],
       [
         "木村さん|「今日から、この家は、君たちに頼むことにした。」",
-        "\"From today, I've decided to leave this house to all of you.\""
+        "\"From today, I'm putting this house in your hands.\""
       ],
       [
         "ユキ|「…私に、ですか。」",
@@ -201,8 +201,8 @@
         "\"It's still Saturday night here.\""
       ],
       [
-        "アレックス|「眠れなくて、待ってた。」",
-        "\"I couldn't sleep. I was waiting.\""
+        "アレックス|「ずっと、スマホを見て、待ってた。」",
+        "\"I've been staring at my phone all evening.\""
       ]
     ]
   ]
