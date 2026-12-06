@@ -564,7 +564,7 @@
     "summary": "～なきゃいけない or ～なくちゃ on a verb's ～ない stem says you have to: 練習しなくちゃ, I have to practice. ～なくてもいい says you don't: 緊張しなくてもいい, no need to be nervous.",
     "parts": [
       ["今夜、撮らなくちゃ。", "We have to film it tonight."],
-      "Take the ～ない form and swap ～ない for ～なくちゃ: 撮らない, 撮らなくちゃ. It's short for ～なくてはいけない: \"if I don't, it won't do\".",
+      "Take the ～ない form and swap ～ない for ～なくちゃ or ～なきゃ: 撮らない, 撮らなくちゃ, 撮らなきゃ. Every verb works this way. They're short for ～なくては and ～なければ, \"if I don't\", with \"it won't do\" left unsaid.",
       ["動画を送らなきゃいけない。", "We have to send a video."],
       ["新しい曲じゃなくてもいい。", "It doesn't have to be a new song."],
       "～なくてもいい is the other way around: even not doing it is fine. After a noun it's ～じゃなくてもいい."
@@ -574,11 +574,12 @@
       "rows": [
         ["練習しない", "練習しなくちゃ", "have to practice"],
         ["送らない", "送らなきゃ", "have to send"],
+        ["食べない", "食べなきゃ", "have to eat"],
         ["行かない", "行かなくてもいい", "don't have to go"]
       ]
     },
     "more": [
-      "～なきゃ is short for ～なければ, \"if not\", and does the same job. Friends often drop the ～いけない. In writing and formal talk it's the whole ～なければならない, and politely ～なければなりません."
+      "Friends often drop the ～いけない. In writing and formal talk it's the whole ～なければならない, and politely ～なければなりません."
     ]
   },
   {
