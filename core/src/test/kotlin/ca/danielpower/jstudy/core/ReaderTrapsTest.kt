@@ -70,6 +70,19 @@ class ReaderTrapsTest {
         Case("ゲームだけじゃない。", "じゃない", "じゃ", "じゃない", null, "janai"),
         Case("ゲームだけじゃありません。", "じゃありません", "じゃ", "じゃありません", null, "janai"),
         Case("ゲームだけじゃありません。", "だけ", "だけ", "だけ", null, "dake"),
+        // じゃ and では after から or だけ before ない or ある are the negative of だ too, a comma between or not (#912);
+        // before anything else, だけでは stays as it was, not "isn't".
+        Case("好きだからじゃありません。", "じゃありません", "じゃ", "じゃありません", null, "janai"),
+        Case("強いからじゃないです。", "じゃないです", "じゃ", "じゃないです", null, "janai"),
+        Case("ほかの人からじゃなくて。", "じゃなく", "じゃ", "じゃなく", null, "janai"),
+        Case("好きだからではない。", "ではない", "で", "ではない", null, "janai"),
+        Case("好きだからではない。", "から", "から", "から", null, "kara-because"),
+        Case("先生のためだけでは、ありませんよ。", "だけ", "だけ", "だけ", null, "dake"),
+        Case("先生のためだけでは、ありませんよ。", "では", "で", "では", null, "janai"),
+        Case("先生のためだけでは、ありませんよ。", "ありません", "ある", "ありません", "ある", "janai"),
+        Case("お金だけじゃ、ない。", "じゃ", "じゃ", "じゃ", null, "janai"),
+        Case("話だけでは、届かない。", "だけで", "だけ", "だけで", null, "dake"),
+        Case("バンドでは、ないです。", "ないです", "ない", "ないです", "ない", "janai"),
         Case("会社に行ってたんだって。", "ん", "ん", "ん", null, "n-desu"),
         // One tap, the whole of ～かもしれない.
         Case("雨かもしれません。", "かもしれません", "かも", "かもしれません", null, "kamoshirenai"),
@@ -384,6 +397,21 @@ class ReaderTrapsTest {
         Case("泳ぐことができる。", "ことが", "こと", "ことが", null, "koto-ga-dekiru"),
         Case("見たことがある。", "ことが", "こと", "ことが", null, "ta-koto-ga-aru"),
         Case("行かないことにした。", "ことに", "こと", "ことに", null, "koto-ni-suru"),
+        // With no pattern after it, こと after a verb is ～こと, "doing", as の is (#912).
+        Case("行くことが好き。", "こと", "こと", "こと", null, "koto-nominal"),
+        Case("私の夢は、歌うこと。", "こと", "こと", "こと", null, "koto-nominal"),
+        Case("歌うことです。", "です", "です", "です", null, "desu"),
+        Case("言ったことを、忘れた。", "こと", "こと", "こと", null, "koto-nominal"),
+        // 足りる in every form, polite negative too, not the older 足る (#912).
+        Case("お金が足りません。", "足りません", "足りる", "たりません", "たりる", "masu"),
+        Case("全然、足りませんね。", "足りません", "足りる", "たりません", "たりる", "masu"),
+        Case("お金が足りない。", "足りない", "足りる", "たりない", "たりる", "nai"),
+        Case("足りました。", "足りました", "足りる", "たりました", "たりる", "masu"),
+        // 人たち is a word of the dictionary's (人達), as 私たち and 僕たち are; 自分たち isn't, so it's 自分 and ～達 (#912).
+        Case("町の人たちが来た。", "人たち", "人たち", "ひとたち", "ひとたち"),
+        Case("私たちの家。", "私たち", "私たち", "わたしたち", "わたしたち"),
+        Case("自分たちで、直す。", "自分", "自分", "じぶん", "じぶん"),
+        Case("自分たちで、直す。", "たち", "達", "たち", "たち"),
     )
 
     @Test

@@ -99,6 +99,26 @@ class StorySourceTest {
     }
 
     @Test
+    fun `a line written wholly in 『』 goes on a line of its own, as a speaker's quote does`() {
+        val paragraph = listOf(
+            "ケンタは、カレンダーに書いた。" to "Kenta wrote on the calendar:",
+            "『外の壁。』" to "Outside walls.",
+            "月曜日には、もう、『屋根のライブ』と書いてある。" to "Monday already said Roof show.",
+            "ユキ|「よし。」" to "Right.",
+            "『ただいま。』" to "I'm home.",
+            "『ここで、待ってる。』" to "I'm waiting here.",
+        ).joinToString(prefix = "[", postfix = "]") { (jp, en) -> "[\"$jp\", \"$en\"]" }
+        val root = root(listOf("a"), chapter = """{"title": "T", "plot": "P", "meets": [{"name": "ユキ", "about": "a housemate"}], "paragraphs": [$paragraph]}""")
+        val story = StoryPath.parse(StorySource.pathJson(root)).chapters.single().second.story
+        // 『屋根のライブ』 inside a sentence stays in it.
+        assertEquals(
+            listOf("ケンタは、カレンダーに書いた。", "『外の壁。』", "月曜日には、もう、『屋根のライブ』と書いてある。", "ユキ|「よし。」", "『ただいま。』", "『ここで、待ってる。』"),
+            story.body.split("\n\n"),
+        )
+        assertEquals(6, story.translations.size)
+    }
+
+    @Test
     fun `names say what they are, from names json or the cast's about`() {
         val root = root(listOf("a"), chapter = """{"title": "T", "plot": "P", "meets": [{"name": "ユキ", "about": "a housemate", "voice": "woman"}], "paragraphs": [[["ユキ|「成田だ。」", "\"Narita.\""]]]}""")
         File(root, "tools/stories/names.json").writeText("""{"成田": "Narita, Tokyo's main international airport"}""")

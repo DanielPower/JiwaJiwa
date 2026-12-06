@@ -96,6 +96,7 @@ internal object Grammar {
     private fun dependentVerb(vararg bases: String) = Step(false) { it.pos == "動詞" && it.pos2 == "非自立" && it.base in bases }
     private fun Step.optional() = Step(true, test)
 
+    private val comma = Step(false) { it.pos == "記号" && it.pos2 == "読点" }
     private val te = Step(false) { it.pos == "助詞" && it.pos2 == "接続助詞" && it.base in setOf("て", "で") }
     private val past = Step(false) { it.pos == "助動詞" && it.type == "特殊・タ" && it.form == "基本形" }
     private val good = Step(false) { it.pos == "形容詞" && it.base in setOf("いい", "よい", "良い") }
@@ -523,8 +524,9 @@ internal object Grammar {
             "janai", "～じゃない / ではない", 5, "is not",
             "The negative of だ and です after a noun or na-adjective. ではない and ではありません are more formal than じゃない. After an adjective or verb, or with a rise, じゃない(ですか) asks for agreement instead: うまいじゃないですか, you're good, aren't you!",
             "私は先生じゃないです。", "I'm not a teacher.",
-            listOf(particle("じゃ", pos2 = "副助詞"), Step(false) { it.base == "ない" || it.base == "ある" }),
-            listOf(base("で"), particle("は"), Step(false) { it.base == "ない" || it.base == "ある" }),
+            // A comma can come before the ない or ある: 先生のためだけでは、ありません.
+            listOf(particle("じゃ", pos2 = "副助詞"), comma.optional(), Step(false) { it.base == "ない" || it.base == "ある" }),
+            listOf(base("で"), particle("は"), comma.optional(), Step(false) { it.base == "ない" || it.base == "ある" }),
         )
         point(
             "nai", "～ない", 5, "not (plain)",
@@ -851,6 +853,15 @@ internal object Grammar {
             "Talks about experience: something has happened at least once. ～たことがない means never.",
             "日本に行ったことがあります。", "I've been to Japan.",
             listOf(past, dependentNoun("こと"), particle("が", "は", "も").optional(), Step(false) { it.base == "ある" || (it.pos == "形容詞" && it.base == "ない") }),
+        )
+        // こと after a verb with no pattern after it (歌うことが好き); after an adjective, the reader reads こと as the word 事.
+        point(
+            "koto-nominal", "～こと", 5, "doing, the act of",
+            "After a plain verb, こと makes it something you can talk about like a noun, as の does: 歌うことが好き, I like singing. It sounds a little more careful than の.",
+            "私の夢は、歌うことです。", "My dream is to sing.",
+            listOf(dependentNoun("こと")),
+            before = { it.pos == "動詞" || it.pos == "助動詞" },
+            endings = false,
         )
         point(
             "koto-ga-aru", "～ことがある", 4, "sometimes",

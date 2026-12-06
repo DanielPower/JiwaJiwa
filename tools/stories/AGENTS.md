@@ -305,9 +305,15 @@ above, it's a new word of its own.
 
 こと after 同じ, その, どんな and the like, after an adjective (いいこと,
 大事なこと) or after の (ユキのこと, "about Yuki") is the word 事, "thing",
-counted as a word. After a verb (食べること, 見たこと) it's grammar, and
-only the ～ことがある, ～ことができる, ～ことにする and ～ことになる lessons
-explain it, so a bare 食べることが好き still fails the check.
+counted as a word. After a verb (食べること, 見たこと) it's grammar: the
+～ことがある, ～ことができる, ～ことにする and ～ことになる lessons where it's
+one of those, else ～こと (`koto-nominal`, #912), which the ～の / ～こと
+lesson teaches with ～の: 食べることが好き.
+
+じゃ or では after から or だけ before ない or ある, a comma between or not
+(好きだからじゃない, 先生のためだけでは、ありません), is the negative of だ,
+the じゃない lesson; before anything else it stays as it was
+(話だけでは、届かない).
 
 より ("than") and など ("and so on") are grammar by design, the `yori` and
 `nado` points: like every particle, a lesson explains them and they're
@@ -318,9 +324,10 @@ a chapter that teaches ので still has friends say から, and one that
 teaches ～たことがある doesn't use it for a single night remembered.
 
 Sentences split at 。, ！ and ？ only: a line ending in … alone runs into
-the next one, and so do several 『…』 lyric lines in one paragraph, which
-breaks the sentence and translation count. End it with 。 or give each line
-its own paragraph. A library story is held to the length rule too, counting
+the next one, which breaks the sentence and translation count. End it with
+。 or give it its own paragraph. A line written wholly in 『』 (a sign, a
+lyric, what's written on a calendar) goes on a line of its own, as a
+speaker's quote does, so it never runs into the narration after it (#912). A library story is held to the length rule too, counting
 the chapters before the one it starts from.
 
 ### Library stories

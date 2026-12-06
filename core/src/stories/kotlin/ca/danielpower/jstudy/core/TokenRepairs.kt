@@ -13,6 +13,9 @@ import ca.danielpower.jstudy.core.Tokens.stem
  * another: the first that fits wins.
  */
 internal object TokenRepairs {
+    /** Particles after which じゃ or では before ない or ある is the negative of だ: 好きだからじゃない, お金だけではない. */
+    private val AFTER_ONLY = setOf("から", "だけ")
+
     /** Verbs a quote goes with. */
     private val SAYING = setOf("言う", "聞く", "思う", "話す", "書く")
 
@@ -354,6 +357,25 @@ internal object TokenRepairs {
                 null
             }
         },
+        // じゃ after から or だけ before ない or ある (好きだからじゃありません, お金だけじゃ、ない) is the じゃ of じゃない, "it
+        // isn't", not the じゃ that opens a sentence, "well then", nor the じゃ of 飲んじゃ (飲んでは), which the tokenizer
+        // takes it for before ありません or a comma.
+        Repair("じゃ after から or だけ", "好きだからじゃありません。") {
+            val prev = prev
+            val next = next
+            val then = if (next?.pos == "記号" && next.pos2 == "読点") after else next
+            if (t.surface == "じゃ" && (t.pos == "接続詞" || t.pos2 == "接続助詞") && prev?.pos == "助詞" && prev.base in AFTER_ONLY && then != null && then.base in setOf("ない", "ある")) {
+                val ja = t.copy(pos = "助詞", pos2 = "副助詞")
+                // Straight after it, ある goes with it as in じゃありません, one tap.
+                if (then === next && next.base == "ある" && next.pos == "動詞") {
+                    listOf(ja, next.copy(pos = "助動詞", pos2 = "*", type = "五段・ラ行アル")) replacing 2
+                } else {
+                    listOf(ja) replacing 1
+                }
+            } else {
+                null
+            }
+        },
         // 来られる is 来る's "can come" (or passive), not a form of 来る read きたる, "coming".
         Repair("来られる", "明日、来られますか？") {
             val next = next
@@ -590,10 +612,12 @@ internal object TokenRepairs {
             }
         },
         // ない straight after は, も or が (ことはない, お金もない) is the adjective "there isn't", not the negative
-        // ending, but ではない and じゃない are "isn't".
+        // ending, but ではない and じゃない are "isn't", after から or だけ too (好きだからではない).
         Repair("ない after は, も or が", "行ったことはない。") {
             val prev = prev
-            if (t.pos == "助動詞" && t.base == "ない" && prev?.pos == "助詞" && prev.surface in setOf("は", "も", "が") && before?.base != "で") {
+            if (t.pos == "助動詞" && t.base == "ない" && prev?.pos == "助詞" && prev.surface in setOf("は", "も", "が") && before?.base != "で" &&
+                !(before?.surface == "で" && at(-3)?.base in AFTER_ONLY)
+            ) {
                 t.copy(pos = "形容詞", pos2 = "自立", type = "形容詞・アウオ段")
             } else {
                 null
@@ -733,6 +757,24 @@ internal object TokenRepairs {
             } else {
                 null
             }
+        },
+        // では after から or だけ before ない or ある (好きだからではない, 先生のためだけでは、ありません) is the では of ではない,
+        // "it isn't", as じゃ is: the tokenizer takes its で for だ's ～て, which だけ or から then takes in. Before anything
+        // else (話だけでは、届かない, "talk alone won't reach") it's で, "with", and stays.
+        Repair("では after から or だけ", "好きだからではない。") {
+            val prev = prev
+            val then = at(2)?.let { if (it.pos == "記号" && it.pos2 == "読点") at(3) else it }
+            if (t.surface == "で" && t.pos == "助動詞" && t.base == "だ" && prev?.pos == "助詞" && prev.base in AFTER_ONLY &&
+                next?.surface == "は" && next?.pos == "助詞" && then != null && then.base in setOf("ない", "ある")
+            ) {
+                Morpheme("で", "助詞", "格助詞", "一般", "*", "*", "で", "デ")
+            } else {
+                null
+            }
+        },
+        // 足り before ません (お金が足りません) is 足りる, "to be enough", as 足りない and 足ります read, not the older 足る.
+        Repair("足りる, not 足る", "お金が足りません。") {
+            if (t.surface == "足り" && t.pos == "動詞" && t.base == "足る") t.copy(type = "一段", base = "足りる", reading = "タリ") else null
         },
         // たち after a noun (男の人たち, 学生たち) is the word ～達, more than one, not a name's suffix. Where the
         // dictionary has the whole (人たち, 子供たち), the reader still reads it whole.

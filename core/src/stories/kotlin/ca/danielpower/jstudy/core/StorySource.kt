@@ -254,12 +254,16 @@ object StorySource {
 
     private val LEVELS = listOf("N5", "N4", "N3", "N2", "N1")
 
-    /** A paragraph's quotes marked with a speaker (ユキ|「…」), [jp] says, each go on a line of their own. */
+    /**
+     * A paragraph's quotes marked with a speaker (ユキ|「…」), [jp] says, each go on a line of their own, and so
+     * does a line written wholly in 『』 (a sign, a lyric): in with the narration, the sentence after it would
+     * run on from its closing 』 (#912).
+     */
     private fun <T> lines(paragraphs: List<List<T>>, jp: (T) -> String): List<List<T>> = buildList {
         for (p in paragraphs) {
             var run = ArrayList<T>()
             for (s in p) {
-                if ('|' in jp(s)) {
+                if ('|' in jp(s) || written(jp(s))) {
                     if (run.isNotEmpty()) add(run).also { run = ArrayList() }
                     add(listOf(s))
                 } else {
@@ -269,6 +273,9 @@ object StorySource {
             if (run.isNotEmpty()) add(run)
         }
     }
+
+    /** Whether [jp] is written wholly in 『』: 『外の壁。』, but not 『チケット』って、書いてあった。 */
+    private fun written(jp: String) = jp.trim().let { it.startsWith('『') && it.endsWith('』') }
 
     /**
      * A grammar topic: its parts are Japanese lines with their English, and

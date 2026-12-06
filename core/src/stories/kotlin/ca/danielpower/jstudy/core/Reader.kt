@@ -513,6 +513,8 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
         return words.mapIndexed { w, word ->
             val mine = uses.filter { w in it.first..it.last }
             when {
+                // A comma inside a point (だけでは、ありません) isn't part of it.
+                word.kind == WordKind.PUNCTUATION -> word
                 // しれない in ～かもしれない is part of the point, not a word to learn.
                 mine.any { it.point.id == "kamoshirenai" } && word.lemma in setOf("しれる", "知れる") ->
                     word.copy(kind = WordKind.GRAMMAR, wordId = null, grammar = mine)
