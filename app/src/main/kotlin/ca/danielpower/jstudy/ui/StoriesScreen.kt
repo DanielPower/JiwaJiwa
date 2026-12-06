@@ -3530,6 +3530,8 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
         if (state.finished == Finished.PATH) Text(PATH_DONE, style = MaterialTheme.typography.bodyLarge)
         // The story's next chapter waits on the gate, so Next goes elsewhere: say why (#633).
         state.held?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        // Past today's limit Next is still the path's next, so say why its label counts new words (#994).
+        if (nextStep?.overLimit == true) Text(LIMIT_REACHED, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (reviewFirst) Review(main = true)
         if (go != null) {
             val open = { vm.openStory(go.storyId, anyway = pace != null) }
@@ -3540,8 +3542,8 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             }
         }
         if (review != null && !reviewFirst) Review(main = false)
-        // Any new story this one opened.
-        for (link in listOfNotNull(nextStep?.branch)) {
+        // Home's pick past the limit, something with nothing new, and any new story this one opened.
+        for (link in listOfNotNull(nextStep?.nothingNew, nextStep?.branch)) {
             val library = link.libraryStory
             if (library != null) {
                 LibraryOpenedLink(link.label, Modifier.align(Alignment.CenterHorizontally)) { vm.openLibraryStory(library) }
@@ -3589,6 +3591,9 @@ internal fun endLabel(story: String) = "$story · finished"
 
 /** The end page's line once every story on the path is read (#951). */
 internal const val PATH_DONE = "That's every story on the path. From here, read what you like from the Library."
+
+/** The end page's line over Next when reading it goes past today's new-word limit (#994). */
+internal const val LIMIT_REACHED = "That's today's new words. Reading on adds more."
 
 /** The end page's line when reading changed none of your words: every word was one you know, so say how many. */
 internal fun knownWordsLine(count: Int) =

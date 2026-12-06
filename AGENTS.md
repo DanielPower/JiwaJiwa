@@ -769,7 +769,12 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   order, its label counting the new words past the limit ("Next: 10.
   Title · 3 new words"), with reviews under it; past the review nudge,
   reviews lead and Next goes under them (#282: offering a chapter with
-  nothing new there skipped ahead in the story). Nothing is ever locked
+  nothing new there skipped ahead in the story). Within the limit Next is
+  Home's card (#828); past it, Next is the chapter Home would lead with
+  within it (the path's next, main line first), under a quiet "That's
+  today's new words. Reading on adds more.", and Home's nothing-new pick is
+  a quiet second link, "or read The wait · nothing new" (`Repository.endNext`,
+  #994); Home itself still offers the nothing-new pick. Nothing is ever locked
   by it. The meter reads "5 of about 20 words today" within the guide and "40 new words today" past it, never "40 of 20" (`Pace.todayLine`); the Read tab's heading for chapters with nothing new is "Chapters with no new words" and Home's card "Next · no new words", so neither contradicts "That's 21 new today" above it.
   Unlocked production cards in reviews fill what's left of the limit.
 - The path starts at the first chapter with something new to you: a word
@@ -960,7 +965,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   recall, the heatmap and the daily review cap. The end page shows how many words were
   seen, moved to known and moved to mastered, the grammar topic, anyone
   you met, and the next chapter: the first in its story you haven't read,
-  never one you have (#374), when it's open, else the story Home would offer next, the same pick as Home's card, so a story with nothing new that Home passes over isn't Next (#800, #828).
+  never one you have (#374), when it's open, else the story Home would offer next, the same pick as Home's card, so a story with nothing new that Home passes over isn't Next (#800, #828), except past the day's new-word limit (Pace, #994).
   A library story the chapter opened isn't Next: under it, "Now open in
   your Library: Rush hour", the name a link to the story's page (#904).
   Read for the first time, a story's last chapter heads its end page
