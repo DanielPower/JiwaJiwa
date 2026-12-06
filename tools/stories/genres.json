@@ -3,6 +3,5 @@
   {"id": "food", "label": "Food"},
   {"id": "mystery", "label": "Mystery"},
   {"id": "fantasy", "label": "Fantasy"},
-  {"id": "travel", "label": "Travel"},
-  {"id": "work", "label": "Work"}
+  {"id": "travel", "label": "Travel"}
 ]
