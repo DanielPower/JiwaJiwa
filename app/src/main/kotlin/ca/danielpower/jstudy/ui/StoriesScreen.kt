@@ -196,9 +196,9 @@ import ca.danielpower.jstudy.core.nowIn
 import ca.danielpower.jstudy.core.progressStories
 import ca.danielpower.jstudy.core.lockReason
 import ca.danielpower.jstudy.core.lockWords
+import ca.danielpower.jstudy.core.stillLocked
 import ca.danielpower.jstudy.core.lockGrammar
 import ca.danielpower.jstudy.core.commonSourcesLine
-import ca.danielpower.jstudy.core.gateHeld
 import ca.danielpower.jstudy.core.lockTopicRows
 import ca.danielpower.jstudy.core.lockRow
 import ca.danielpower.jstudy.core.lockSources
@@ -850,7 +850,7 @@ internal fun PathRow(
                             next?.added == true -> "Chapter ${next.chapter.number} was just added"
                             folded > 0 -> startReason(PathStart(0, folded))!!
                             waiting.isNotEmpty() -> {
-                                // What opens it: its lessons, else how many more words ("Chapter 2 opens after 4 more of its words").
+                                // What opens it: its lessons, else how many more words ("Chapter 2 opens when you've learned 4 more of its words").
                                 val run = waiting
                                 val after = StoryPath.opensAfter(run.map { it.gap }) { i ->
                                     // Each its own: a later chapter's lesson may be one the first brings in itself.
@@ -873,7 +873,7 @@ internal fun PathRow(
                         // Rereading is how furigana fade, so a finished story still invites it.
                         done -> "Read again"
                         easy != null -> easy
-                        next == null -> gateHeld(entry.chapters) ?: "More opens up as you learn"
+                        next == null -> stillLocked(entry)
                         // What's new in it, as a one-chapter story says, so stories can be compared (#295).
                         !single -> "Ch. ${next.chapter.number} · ${newLabel(next)}"
                         else -> newLabel(next)

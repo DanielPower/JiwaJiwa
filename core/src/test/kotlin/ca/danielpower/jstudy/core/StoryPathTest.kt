@@ -51,16 +51,16 @@ class StoryPathTest {
     fun `locked chapters say what opens them, grammar first, else the most words any needs`() {
         fun gap(words: Int, grammar: List<String> = emptyList()) = StepGap(List(words) { StepWord(it.toLong(), "w$it") }, grammar, 3)
         val none = { _: Int -> emptyList<Pair<String, String?>>() }
-        assertEquals("after 4 more of their words", StoryPath.opensAfter(listOf(gap(5), gap(7)), none))
-        assertEquals("after 1 more of its words", StoryPath.opensAfter(listOf(gap(4)), none))
+        assertEquals("when you\'ve learned 4 more of their words", StoryPath.opensAfter(listOf(gap(5), gap(7)), none))
+        assertEquals("when you\'ve learned 1 more of its words", StoryPath.opensAfter(listOf(gap(4)), none))
         // The lesson the first grammar-locked chapter waits on, with the open chapter that brings it in when there's one.
         val te = { i: Int -> if (i == 1) listOf("～て" to "Arrival 7") else emptyList() }
         assertEquals("after the ～て lesson (Arrival 7)", StoryPath.opensAfter(listOf(gap(9), gap(2, listOf("te", "own"))), te))
         assertEquals("after the よ lesson", StoryPath.opensAfter(listOf(gap(2, listOf("yo", "own"))), { listOf("よ" to null) }))
         // One topic it brings in itself doesn't lock it: its words do.
-        assertEquals("after 6 more of its words", StoryPath.opensAfter(listOf(gap(9, listOf("te"))), none))
+        assertEquals("when you\'ve learned 6 more of its words", StoryPath.opensAfter(listOf(gap(9, listOf("te"))), none))
         // A point with no lesson to name falls back to the words.
-        assertEquals("after 6 more of its words", StoryPath.opensAfter(listOf(gap(9, listOf("odd", "other"))), none))
+        assertEquals("when you\'ve learned 6 more of its words", StoryPath.opensAfter(listOf(gap(9, listOf("odd", "other"))), none))
         assertNull(StoryPath.opensAfter(listOf(gap(1, listOf("odd", "other"))), none))
     }
 
@@ -80,7 +80,7 @@ class StoryPathTest {
         // Yuki's Song: chapter 1 waits on words, chapter 2 on lessons; the line is about chapter 1 alone (#655).
         val yuki = listOf(words(6), grammar(2))
         assertEquals(1, StoryPath.lockRun(yuki))
-        assertEquals("after 3 more of its words", StoryPath.opensAfter(yuki.take(StoryPath.lockRun(yuki))) { emptyList() })
+        assertEquals("when you\'ve learned 3 more of its words", StoryPath.opensAfter(yuki.take(StoryPath.lockRun(yuki))) { emptyList() })
         // And the other way round: a lesson's chapter isn't followed by one only words lock.
         assertEquals(1, StoryPath.lockRun(listOf(grammar(0), words(5))))
         assertEquals(2, StoryPath.lockRun(listOf(words(5), words(7), grammar(0))))

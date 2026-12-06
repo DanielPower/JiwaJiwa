@@ -972,8 +972,8 @@ object StoryPath {
         val whose = if (gaps.size == 1) "its" else "their"
         return when {
             words <= 0 -> null
-            words == 1 -> "after 1 more of $whose words"
-            else -> "after $words more of $whose words"
+            words == 1 -> "when you've learned 1 more of $whose words"
+            else -> "when you've learned $words more of $whose words"
         }
     }
 

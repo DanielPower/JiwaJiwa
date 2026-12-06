@@ -794,6 +794,15 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   grammar lock it, the story waits there and another is offered, never a
   later chapter of it; for a grammar lock, that sheet's first open chapter
   when it's in another story and is that story's first unread chapter.
+  A words lock says one number in plain words everywhere (`wordsToLearn`,
+  #859): the row "4 new words · learn 1 to open", the sheet "Learn 1 more
+  word and it opens", the story card "Chapter 2 opens when you've learned 1
+  more of its words" (or its lesson), and a one-chapter story's or folded
+  row's line the same as the Read row, never "More opens up as you learn"
+  while something names what it waits on (core `stillLocked`). The sheet
+  never states the allowance itself. Where a lesson comes with the chapter
+  it says "Meet either one in another chapter first, and this chapter opens
+  with the other's lesson."
   A story is never stuck for good: when nothing you could reach, reading
   every other story in order as far as it goes, would open its first
   unread chapter (what it's missing is taught only later in its own

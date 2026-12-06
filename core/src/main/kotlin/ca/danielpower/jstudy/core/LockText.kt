@@ -7,10 +7,14 @@ package ca.danielpower.jstudy.core
 fun branchStatus(entry: SeriesEntry): String {
     val next = entry.next
     if (entry.readCount == entry.chapters.size) return "Read again"
-    if (next == null) return gateHeld(entry.chapters) ?: "More opens up as you learn"
+    if (next == null) return stillLocked(entry)
     val chapter = if (next.chapter.number > 1) "Ch. ${next.chapter.number} · " else ""
     return chapter + if (easyRead(entry, next) != null) "Easy read" else newLabel(next)
 }
+
+/** Why a story with nothing open waits, in the row's words: the gate's count, else what its first unread chapter needs. */
+fun stillLocked(entry: SeriesEntry): String =
+    gateHeld(entry.chapters) ?: entry.first?.takeIf { !it.ready }?.let { lockReason(it, entry.chapters) } ?: "More opens up as you learn"
 
 /**
  * Why the path starts past what's already at your level, in a sentence, or
@@ -120,7 +124,7 @@ fun lockReason(entry: ChapterEntry, story: List<ChapterEntry> = emptyList()): St
  */
 internal fun wordsToOpen(words: Int, allowance: Int, after: Int? = null): String {
     val count = if (words == 1) "1 new word" else "$words new words"
-    val learn = words - allowance
+    val learn = wordsToLearn(words, allowance)
     return when {
         after == null -> if (learn > 0) "$count · learn $learn to open" else count
         learn > 0 -> "$count after Ch. $after · learn $learn to open"
@@ -128,23 +132,30 @@ internal fun wordsToOpen(words: Int, allowance: Int, after: Int? = null): String
     }
 }
 
+/** How many new words you'd have to learn for a chapter with [words] to open at [allowance]: the one number its row and sheet both say. */
+internal fun wordsToLearn(words: Int, allowance: Int): Int = (words - allowance).coerceAtLeast(0)
+
+private fun learnMore(n: Int) = if (n == 1) "Learn 1 more word" else "Learn $n more words"
+
 /**
- * The lock sheet's count of a chapter's new [words] against the [allowance] it opens at, saying how many of
- * them the chapters before it teach, as its row does ([lockReason]), and whether reading those opens it.
+ * The lock sheet's count of a chapter's new [words], saying how many of them the chapters before it teach and
+ * what's left to learn, with the same number its row ([lockReason]) gives ([wordsToLearn]).
  */
 fun lockWords(words: Int, allowance: Int, earlier: TaughtEarlier?): String {
     val count = "It has $words words you haven't learned"
-    val opens = "a chapter this long opens at $allowance."
-    if (earlier == null) return "$count; $opens"
+    fun plain() = "$count. ${learnMore(wordsToLearn(words, allowance))} and it opens."
+    if (earlier == null) return plain()
     val one = earlier.chapters.size == 1
     val teach = if (one) "Chapter ${earlier.to} teaches" else "Chapters ${chapterNumbers(earlier.chapters)} teach"
     val of = if (earlier.words == words) "all" else "${earlier.words}"
-    val read = when {
-        earlier.opens -> " Read ${if (one) "it" else "them"} and this chapter opens."
-        earlier.allOpen -> " Read the chapters before it and this chapter opens."
-        else -> ""
+    val need = wordsToLearn(words - earlier.words, allowance)
+    return when {
+        need > 0 -> "$count. $teach $of of them. After you've read ${if (one) "it" else "them"}, ${learnMore(need).replaceFirstChar { it.lowercase() }} and this chapter opens."
+        earlier.opens -> "$count. $teach $of of them. Read ${if (one) "it" else "them"} and this chapter opens."
+        earlier.allOpen -> "$count. $teach $of of them. Read the chapters before it and this chapter opens."
+        // Those chapters can't all be opened by reading, so the row counts every word (as lockReason does).
+        else -> plain()
     }
-    return "$count. $teach $of of them, and $opens$read"
 }
 
 /** Rising chapter [numbers], runs joined by a dash: "1–3", "1 and 3", "1–2, 4 and 6". */
@@ -185,7 +196,7 @@ fun lockGrammar(entry: ChapterEntry, topics: List<LockTopic>, commonOf: Pair<Int
         val open = topics.count { !it.gated && it.open != null }
         val start = "It uses ${count(gap.topics.size)} grammar points you haven't met yet."
         add(
-            (if (gatedToo) "$start ${atLeast(w.needed)}" else "$start Once you've met ${count(w.needed)} of them, the last one's lesson opens with this one.") + when (open) {
+            (if (gatedToo) "$start ${atLeast(w.needed)}" else "$start Once you've met ${count(w.needed)} of them, this chapter opens with the last one's lesson.") + when (open) {
                 0 -> ""
                 1 -> " One chapter you can read now brings in one of them:"
                 else -> " Chapters you can read now bring in some of them:"
@@ -196,14 +207,14 @@ fun lockGrammar(entry: ChapterEntry, topics: List<LockTopic>, commonOf: Pair<Int
     val line = when (w) {
         is Waits.One -> "It uses ${w.topic}, which you haven't met yet."
         is Waits.Either -> "It uses two things you haven't met: ${w.a} and ${w.b}. " +
-            if (gatedToo) atLeast(1) else "Meet either one in another chapter, and the other's lesson opens with this one."
+            if (gatedToo) atLeast(1) else "Meet either one in another chapter first, and this chapter opens with the other's lesson."
         is Waits.Some -> {
             // The topic it brings in itself, when it's one of them, goes last: its lesson comes with this chapter.
             val all = if (names.size == w.of) names else names + (own?.let(::topicLabel) ?: "one more")
             val needed = count(w.needed)
             val then = when {
                 gatedToo -> atLeast(w.needed)
-                names.size == w.of -> "Meet $needed of them in other chapters, and the last one's lesson opens with this one."
+                names.size == w.of -> "Meet $needed of them in other chapters first, and this chapter opens with the last one's lesson."
                 // A topic about words, like counting, is only taught by the chapter that names it.
                 own?.points?.all { grammarPoint(it)?.inText == false } == true -> "Meet the first $needed in other chapters, and this one teaches you the last."
                 else -> "Meet any $needed of them in other chapters, and this one teaches you the last."
