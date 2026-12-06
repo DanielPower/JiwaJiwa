@@ -92,6 +92,7 @@ import ca.danielpower.jstudy.core.WordDay
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.data.Dashboard
 import ca.danielpower.jstudy.data.RecentItem
+import ca.danielpower.jstudy.data.Repository
 import ca.danielpower.jstudy.core.SeriesEntry
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -269,6 +270,15 @@ internal fun storyChapter(e: ChapterEntry) = when {
 /** The chapter [d]'s card suggests, when its "or" line can name a new library story ([BranchMention.fits]). */
 internal fun branchCard(d: Dashboard): ChapterEntry? =
     (d.next as? NextUp.Read)?.chapter?.item?.takeIf { BranchMention.fits(d.next, kanaLeading(d) != null) }
+
+/**
+ * The library story [d]'s card names on its "or" line, recording that it has ([BranchMention]): only when the
+ * card can carry the line, so nothing Home doesn't show is ever recorded as named (#937).
+ */
+internal fun homeBranch(repo: Repository, d: Dashboard): SeriesEntry? {
+    val card = branchCard(d) ?: return null
+    return repo.mentionBranch(openLibrary(repo.storyPath(), repo.likedGenres(), repo.readerPlace()), card.series.id, d.today)
+}
 
 /**
  * The card with the library story [branch] named on its "or" line, with its [genre] ("New story: The bakery

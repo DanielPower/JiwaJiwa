@@ -463,17 +463,23 @@ Other features (all shipped):
   with the most words reading would review, else the one read longest ago
   (2026-10-19). The reviews card's line says today's reviews and how many
   wait past the review limit ("200 today · 512 more after that").
-  A library story is named once there (core `BranchMention`, #493, #711),
+  A library story is named there (core `BranchMention`, #493, #711, #937),
   "or New story: Grandma's Eightieth · Everyday", with its first genre:
-  the library's top pick (`openLibrary`, core `Library.offers`), with its
+  the library's best pick it hasn't named this round (`openLibrary`, core `Library.offers`), with its
   first chapter open and none started, written for the library (not set
   in the foundation), and before the foundation's end only the early
   tier. Only a
   reading card names it (not "Nothing new", reviews, done or kana
-  practice) and only when the "or" line names no other story's chapter,
-  in place of "or review N due", for the rest of that study
-  day or until it's started. Only the top pick is named, and the rest
-  never are; later ones get their own day (the `branch_mention` value). Under the card: a
+  practice) and only when the "or" line names no other story's chapter
+  and no review is due: while any is, the line stays "or review N due",
+  and the story comes once they're done (Orchestrator, #937). It's the
+  same story for the rest of that study
+  day or until it's started (nothing takes its place that day, and a
+  shift in the ranking doesn't change it). Each day names the next one not
+  named this round, and once every open one has had a day the round
+  starts again from the top pick, but never with the story it named last
+  while another is open; `branch_mention` records only stories Home named
+  (#937). Under the card: a
   Mon–Sun streak (a day counts with a review answered or a chapter
   finished; arrows go back a week at a time), the words graph (seen, known
   and mastered as nested bands, 30 days or all, replayed from the review
