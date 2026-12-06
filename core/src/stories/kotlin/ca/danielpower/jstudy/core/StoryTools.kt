@@ -189,11 +189,20 @@ class JdbcLexicon(private val conn: Connection) : Lexicon {
 
 class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     val lexicon = JdbcLexicon(conn)
-    val reader = Reader(lexicon)
 
     /** path.json as tools/stories says it should be. Everything here is worked out from this, not the file. */
     val pathJson = StorySource.pathJson(root)
     val catalog = StoryPath.parse(pathJson)
+
+    /** Each pinned entry's spellings: a pin holds for the word written in kana too, in any form. */
+    private val pinnedSpellings: Map<Long, List<Pair<String, Boolean>>> by lazy {
+        catalog.chapters.flatMap { it.second.story.entries.values }.distinct().associateWith { lexicon.spellings(it) }
+    }
+
+    private fun pinnedKana(id: Long) = pinnedSpellings[id].orEmpty().filter { it.second }.map { Kana.toHiragana(it.first) }
+
+    // The reader keeps a pinned word in kana whole where the tokenizer splits it (なく・なった).
+    val reader by lazy { Reader(lexicon, pinnedSpellings.keys.flatMap(::pinnedKana).toSet()) }
 
     /** Every chapter and grammar page as the reader reads it, before the chapters' entry pins. */
     private val unpinned: Map<String, List<List<ReadingWord>>> by lazy {
@@ -211,7 +220,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         catalog.chapters.flatMap { (_, c) ->
             val words = unpinned.getValue(c.story.id).flatten()
             c.story.entries.map { (written, id) ->
-                val pinned = words.filter { pinnable(it, written) }
+                val pinned = words.filter { pinnable(it, written, id) }
                 EntryPin(c.story.id, written, id, pinned.filter { it.kind == WordKind.WORD }.mapNotNull { it.wordId }.toSet(), pinned.isNotEmpty())
             }
         }
@@ -220,14 +229,21 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     // A pin holds for its spelling in every story, so a word reads the same wherever it's met.
     private val entries: Map<String, Long> by lazy { entryPins.associate { it.text to it.id } }
 
-    // A word in kana the tokenizer takes for a name (なつ as Natsu) can be pinned to the word it is.
-    private fun pinnable(w: ReadingWord, written: String) =
-        (w.kind == WordKind.WORD && (w.surface == written || w.lemma == written)) || (w.kind == WordKind.NAME && Kana.isKana(written) && w.surface == written)
+    /**
+     * Whether a pin of entry [id] written [written] holds for [w]: the word written that way, or its
+     * dictionary form is; or, when [id] is spelled [written], the word written in kana in any form
+     * (なくなった for a pin of 無くなる). A word in kana the tokenizer takes for a name (なつ as Natsu)
+     * can be pinned to the word it is.
+     */
+    fun pinnable(w: ReadingWord, written: String, id: Long) =
+        (w.kind == WordKind.WORD && (w.surface == written || w.lemma == written)) ||
+            (w.kind == WordKind.WORD && Kana.isKana(w.surface) && pinnedSpellings[id].orEmpty().any { it.first == written } && Kana.toHiragana(w.lemma) in pinnedKana(id)) ||
+            (w.kind == WordKind.NAME && Kana.isKana(written) && w.surface == written)
 
     /** [paragraphs] with each word a chapter pins an entry for matched to that entry. */
     fun pinEntries(paragraphs: List<List<ReadingWord>>): List<List<ReadingWord>> =
         if (entries.isEmpty()) paragraphs
-        else paragraphs.map { p -> p.map { w -> entries.entries.firstOrNull { pinnable(w, it.key) }?.let { w.copy(wordId = it.value, kind = WordKind.WORD) } ?: w } }
+        else paragraphs.map { p -> p.map { w -> entries.entries.firstOrNull { pinnable(w, it.key, it.value) }?.let { w.copy(wordId = it.value, kind = WordKind.WORD) } ?: w } }
 
     /** Every chapter and grammar page, read: what the app shows (stories/read), by id. */
     val text: Map<String, List<List<ReadingWord>>> by lazy { unpinned.mapValues { pinEntries(it.value) } }

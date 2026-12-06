@@ -123,7 +123,12 @@ fun bestHomograph(homographs: List<Homograph>, reading: String?, wordClass: Word
 }
 
 /** Splits Japanese text into words with Kuromoji (IPADIC) and matches them to the dictionary. */
-class Reader(private val lexicon: Lexicon) {
+/**
+ * [whole] are kana verbs and adjectives, in their dictionary form, that a chapter pins an entry for
+ * (StoryTools' entry pins): read as one word where the tokenizer splits them, see [keepWhole].
+ */
+class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
+    constructor(lexicon: Lexicon) : this(lexicon, emptySet())
 
     /**
      * Paragraphs of words. Blank lines and single line breaks both start a new paragraph.
@@ -141,7 +146,7 @@ class Reader(private val lexicon: Lexicon) {
      * [names] are always names, never words: リン the guitarist, not 燐.
      */
     fun words(paragraph: String, readings: Map<String, String> = emptyMap(), names: Set<String> = emptySet()): List<ReadingWord> {
-        val tokens = purposeStems(kanaNouns(loanwords(Tokens.repair(tokenizer.tokenize(paragraph).map { it.morpheme() }), names)))
+        val tokens = purposeStems(kanaNouns(loanwords(keepWhole(Tokens.repair(tokenizer.tokenize(paragraph).map { it.morpheme() })), names)))
         val out = ArrayList<ReadingWord>()
         // The tokens each word was made from, for placing grammar points.
         val spans = ArrayList<IntRange>()
@@ -303,6 +308,37 @@ class Reader(private val lexicon: Lexicon) {
      * come from a piece that isn't a particle or an ending: じゃ in じゃない and the ょ of でしょう or
      * ～ましょう are the commonest ones, and a run they make isn't a noun. Each join is kept in [joins].
      */
+    /**
+     * A pinned kana word in [whole] the tokenizer splits, as the one verb or adjective it is: なくなった after
+     * a noun comes as なく (ない) and なった (なる). It ends in a piece that inflects, whose dictionary form
+     * ends the word, and starts on a word of its own, not an ending: the なく of いなくなった is ない "not".
+     */
+    private fun keepWhole(tokens: List<Morpheme>): List<Morpheme> {
+        if (whole.isEmpty()) return tokens
+        fun starts(t: Morpheme) = t.pos !in setOf("助詞", "助動詞", "記号") && t.pos2 != "非自立" && t.pos2 != "接尾" && Kana.isKana(t.surface)
+        val out = ArrayList<Morpheme>(tokens.size)
+        var i = 0
+        while (i < tokens.size) {
+            val end = if (!starts(tokens[i])) null else (i + 1 until minOf(tokens.size, i + 4)).firstOrNull { j ->
+                val last = tokens[j]
+                last.isInflectingHead && Kana.isKana(last.surface) &&
+                    tokens.subList(i, j).joinToString("") { it.surface } + last.base in whole
+            }
+            if (end == null) {
+                out += tokens[i++]
+                continue
+            }
+            val last = tokens[end]
+            val pieces = tokens.subList(i, end + 1)
+            out += Morpheme(
+                pieces.joinToString("") { it.surface }, last.pos, last.pos2, last.pos3, last.form, last.type,
+                tokens.subList(i, end).joinToString("") { it.surface } + last.base, pieces.joinToString("") { it.readingOrSurface },
+            )
+            i = end + 1
+        }
+        return out
+    }
+
     /** Every run of kana [kanaNouns] has made one word, with the pieces the tokenizer gave: としょかん to と・しょ・かん. */
     val joins = sortedMapOf<String, String>()
 
