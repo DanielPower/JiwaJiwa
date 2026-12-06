@@ -2705,8 +2705,13 @@ class Repository internal constructor(
      * Each open story's next chapter with nothing new to learn, best first ([rankNothingNew]): the story you're
      * reading (the one you left part way, else read last), then others started, then genres you like, then the shortest.
      */
-    fun nothingNew(path: List<SeriesEntry>, liked: Set<String> = likedGenres(), place: ReaderPlace? = readerPlace()): List<ChapterEntry> {
-        return rankNothingNew(path, liked, reading(path, place)) { needs.getValue(it.chapter.story.id).running }
+    fun nothingNew(
+        path: List<SeriesEntry>,
+        liked: Set<String> = likedGenres(),
+        place: ReaderPlace? = readerPlace(),
+        reading: String? = reading(path, place),
+    ): List<ChapterEntry> {
+        return rankNothingNew(path, liked, reading) { needs.getValue(it.chapter.story.id).running }
     }
 
     /** The story you're reading, by id: the one you left part way, else the one you read last. */
