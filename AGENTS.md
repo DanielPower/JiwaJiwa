@@ -865,7 +865,16 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   lesson"). When nothing is open but a story waits, Home says so ("Waiting
   · Arrival · Ch. 2 · Read another story first: waits on …", opening its
   lock sheet, `NextUp.Waiting`) rather than "All read" or "Read again";
-  only a foundation or core story, or one you've started. It's a fallback:
+  only a foundation or core story, or one you've started; waiting on words,
+  its line is "Waits for 1 more word · tap to see which" (#946). When the
+  story on your path (the one the Read tab's path bar names with nothing
+  offered, `nowIn`) waits on new words alone and Home's card offers another
+  story, a quiet line over the card says so: "The White Car waits for 1
+  more word: read a story below to meet it. Which words ›", the number its
+  row and lock sheet give (core `pathWaitsOnWords`, `wordsWaitedFor`), and
+  tapping it opens that sheet; the card and its "or" line are unchanged.
+  Its row under Locked for now says the same: "Waits for 1 more word: read
+  a story above to meet it". It's a fallback:
   with no story Home could offer open, the first that would wait opens
   instead (core `lastResort`), since `neverOpen` reads scenes Home won't
   offer yet. An unstuck chapter's card names its lessons ("～た and だ /

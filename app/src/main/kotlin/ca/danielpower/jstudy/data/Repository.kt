@@ -82,6 +82,8 @@ import ca.danielpower.jstudy.core.Streak
 import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordDay
 import ca.danielpower.jstudy.core.WordHistory
+import ca.danielpower.jstudy.core.WordsWait
+import ca.danielpower.jstudy.core.pathWaitsOnWords
 import ca.danielpower.jstudy.core.PathSeries
 import ca.danielpower.jstudy.core.PathStart
 import ca.danielpower.jstudy.core.PathStory
@@ -179,6 +181,8 @@ data class Dashboard(
     val branch: SeriesEntry? = null,
     /** [branch]'s primary genre, as the line names it ("New story: The bakery on the hill · Food"). */
     val branchGenre: String? = null,
+    /** The story on your path, when its next chapter waits on new words and Home offers another ([pathWaitsOnWords], #946). */
+    val pathWaits: WordsWait? = null,
 )
 
 /** A word showing a kana: as written, as read (the kana may be in a kanji's reading), and what it means. */
@@ -2578,7 +2582,19 @@ class Repository internal constructor(
             start = start,
             startAfter = path.filter { it.atLevel }.singleOrNull()?.series?.title,
             pathAtLevel = path.isNotEmpty() && start.story >= path.size,
+            pathWaits = pathWaits(path, next),
         )
+    }
+
+    /** The path story waiting on words while Home's card [next] offers another story to read ([pathWaitsOnWords], #946). */
+    private fun pathWaits(path: List<SeriesEntry>, next: NextUp<ChapterEntry>): WordsWait? {
+        val offered = when (next) {
+            is NextUp.Read -> next.chapter.item
+            is NextUp.Review -> next.orRead?.item
+            else -> null
+        } ?: return null
+        val offMain = path.filter { isBranch(it.series) }.mapTo(HashSet()) { it.series.id }
+        return pathWaitsOnWords(path, offMain, reading(path), offered.series.id)
     }
 
     /** The chapter you've read with the most words reading it would review, else the one read longest ago. */

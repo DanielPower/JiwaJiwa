@@ -78,6 +78,9 @@ import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.lessonsThen
 import ca.danielpower.jstudy.core.lockReason
+import ca.danielpower.jstudy.core.WordsWait
+import ca.danielpower.jstudy.core.waitsLine
+import ca.danielpower.jstudy.core.wordsWaitedFor
 import ca.danielpower.jstudy.core.KanaFirst
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.ReadKind
@@ -296,6 +299,8 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
         )
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Over the card, so the story it offers reads as the way on, not as leaving the path behind (#946).
+        d.pathWaits?.let { w -> WaitsLine(w) { vm.showWaiting(w.chapter) } }
         val seal = MaterialTheme.colorScheme.primary
         Row(
             Modifier
@@ -351,6 +356,34 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
             )
         }
     }
+}
+
+/**
+ * The quiet line over Home's card while the story on your path waits on new words (#946): "The White Car
+ * waits for 1 more word: read a story below to meet it. Which words ›", the count its lock sheet gives.
+ * Tapping it opens that sheet, with the words to tap and where to meet them. Ink, its link indigo, as the
+ * "or" line's; not a second card, since the card below is what to do.
+ */
+@Composable
+internal fun WaitsLine(wait: WordsWait, onClick: () -> Unit) {
+    val title = wait.story.series.title
+    val line = waitsLine(wait)
+    Text(
+        buildAnnotatedString {
+            withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)) { append(title) }
+            append(line.removePrefix(title))
+            append(". ")
+            withStyle(SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)) { append("Which\u00a0words\u00a0›") }
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClickLabel = "Show which words", onClick = onClick)
+            // Read as a sentence, without the arrow.
+            .semantics { contentDescription = "$line." }
+            .padding(horizontal = 2.dp, vertical = 4.dp),
+    )
 }
 
 /**
@@ -473,14 +506,17 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
         // Nothing open, and a story waits on its next chapter: say why, and open its lock sheet (#800).
         is NextUp.Waiting -> {
             val e = next.chapter
+            // Waiting on words with nothing else open, there's no story to read first: its sheet lists them to learn (#946).
+            val words = wordsWaitedFor(e)
             NextContent(
                 "Waiting",
                 colors.onSurfaceVariant,
                 if (e.series.single) e.series.title else "${e.series.title} · Ch. ${e.chapter.number}",
                 // What to do, then why: a waiting story opens once other reading teaches what it's missing.
-                "Read another story first: " + lockReason(e).replaceFirstChar { it.lowercase() },
+                if (words != null) waitingCardLine(words)
+                else "Read another story first: " + lockReason(e).replaceFirstChar { it.lowercase() },
                 { vm.showWaiting(e) },
-                clickLabel = "Show why",
+                clickLabel = if (words != null) "Show which words" else "Show why",
             )
         }
         NextUp.AllRead -> d.readAgain?.let { again ->
@@ -502,6 +538,9 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
         } ?: NextContent("All read", pine, "You've read every story", "More stories are on the way", null)
     }
 }
+
+/** Home's Waiting card under a story that waits on [words] more words, with nothing else to read: "Waits for 1 more word · tap to see which". */
+internal fun waitingCardLine(words: Int) = "Waits for ${if (words == 1) "1 more word" else "$words more words"} · tap to see which"
 
 private fun addedTo(e: ChapterEntry) = "Added to ${e.series.title}"
 

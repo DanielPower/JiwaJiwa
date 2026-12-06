@@ -134,6 +134,51 @@ internal fun wordsToOpen(words: Int, allowance: Int, after: Int? = null): String
     }
 }
 
+/**
+ * How many more words [entry] waits for when new words alone lock it: the number its row ([lockReason]) and
+ * lock sheet ([lockWords]) say, so Home's line agrees with them (#946). Null when it's open, waits on grammar
+ * or an earlier chapter, or reading the chapters before it is all it takes.
+ */
+fun wordsWaitedFor(entry: ChapterEntry, story: List<ChapterEntry> = emptyList()): Int? {
+    if (entry.ready || entry.waitsFor != 0 || entry.gap.grammarLocked) return null
+    val gap = entry.gap
+    val earlier = taughtEarlier(entry, story)
+    val words = when {
+        earlier == null -> gap.words.size
+        gap.words.size - earlier.words > gap.allowance || earlier.opens -> gap.words.size - earlier.words
+        earlier.allOpen -> return null
+        else -> gap.words.size
+    }
+    return wordsToLearn(words, gap.allowance).takeIf { it > 0 }
+}
+
+/** The path story you're on, waiting on [words] more of [chapter]'s new words before it opens ([pathWaitsOnWords]). */
+data class WordsWait(val story: SeriesEntry, val chapter: ChapterEntry, val words: Int)
+
+/**
+ * The story on your path ([nowIn], as the Read tab's path bar names it with nothing offered) when its next
+ * chapter waits on new words alone, so Home has to offer another story (#946). Null when Home's card offers
+ * a chapter of it ([offered], a story id), or it's open or waits on something else.
+ */
+fun pathWaitsOnWords(path: List<SeriesEntry>, offMain: Set<String>, reading: String?, offered: String? = null): WordsWait? {
+    val main = progressStories(path)
+    val id = main.getOrNull(nowIn(main, null, offMain, reading))?.series?.id ?: return null
+    if (id == offered) return null
+    val story = path.firstOrNull { it.series.id == id } ?: return null
+    val chapter = story.first?.takeIf { !it.warmUp } ?: return null
+    return wordsWaitedFor(chapter, story.chapters)?.let { WordsWait(story, chapter, it) }
+}
+
+/** Home's line over the card it offers instead (#946): "The White Car waits for 1 more word: read a story below to meet it". */
+fun waitsLine(wait: WordsWait): String =
+    "${wait.story.series.title} waits for ${moreWords(wait.words)}: read a story below to meet ${if (wait.words == 1) "it" else "them"}"
+
+/** A locked story's row under Locked for now, when it's the one on your path ([pathWaitsOnWords]), saying what to do, as Home's line does. */
+fun waitsRow(wait: WordsWait): String =
+    "Waits for ${moreWords(wait.words)}: read a story above to meet ${if (wait.words == 1) "it" else "them"}"
+
+private fun moreWords(n: Int) = if (n == 1) "1 more word" else "$n more words"
+
 /** How many new words you'd have to learn for a chapter with [words] to open at [allowance]: the one number its row and sheet both say. */
 internal fun wordsToLearn(words: Int, allowance: Int): Int = (words - allowance).coerceAtLeast(0)
 
