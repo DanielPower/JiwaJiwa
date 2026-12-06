@@ -1,0 +1,21 @@
+{
+  "title": "The Crossing Guard",
+  "blurb": "Yokoyama-san, almost seventy, was a police detective for forty years; now he helps children cross by the station. Every Friday the same old green bike goes missing, and every Monday it's back. Chika, thirteen, wants to catch the culprit.",
+  "kind": "library",
+  "from": "core-2",
+  "genres": [
+    "mystery",
+    "everyday"
+  ],
+  "level": "N4",
+  "chapters": [
+    "fridays",
+    "the-same-place",
+    "the-police-box",
+    "a-blue-cap",
+    "mondays",
+    "four-oclock",
+    "hiro",
+    "the-yellow-paper"
+  ]
+}

@@ -119,6 +119,9 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | ウメ (Yone's old friend, about eighty) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
 | ヨシキ (works nights at a konbini, about twenty) | 涼太 Ryota | Fish official | `cbe9a9a0dde34b279a9e1b5da6e766b5` | Fish Official |
 | スズ (a girl of eight) | 陽菜 Hina | Fish official | `bf5634e34ee5489991fe687ad0d202c5` | Fish Official |
+| 横山さん (The Crossing Guard, almost seventy) | 健太 Kenta | Fish official | `7873f381e4c34277a6d64cf861fe809e` | Fish Official |
+| チカ (crosses at his lights, 13) | 結衣 Yui | Fish official | `88b4365cf39d46e980f07cce0dab0478` | Fish Official |
+| ヒロ (a boy of eleven) | 陽菜 Hina | Fish official | `bf5634e34ee5489991fe687ad0d202c5` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -336,3 +339,15 @@ no official elderly woman, and reusing it adds nothing to the DAN-50 list.
 ヨシキ, about twenty, is 涼太 Ryota, a young man's voice cast only in stories
 off its walk. スズ, eight, is 陽菜 Hina, the softer official
 child's voice, as Haru's young neighbor ソウタ is.
+
+The Crossing Guard, a library story from Four Saturdays, has its own cast.
+横山さん, a retired detective of almost seventy, is 健太 Kenta. Fish's three
+official voices for older men are all heard on this story's walk: 浩明
+Hiroaki is 木村さん, the core's own retired old man, in nearly every
+chapter; 拓也 Takuya is 石井さん and, in the story just before, リンの父. 健太
+Kenta is heard on the walk only as ケンタの父, a few lines in Kenta's Village
+several stories back, so it's the one least tied to anyone the reader has
+just heard. チカ, 13, is 結衣 Yui, as ナツキ, 14, is: Fish has no official
+girl's voice, and Yui's only part on the core is ハナ in The Interview,
+after this story's start. ヒロ, 11, is 陽菜 Hina, the softer boy's voice, as
+ハヤト and ソウタ are; on the core it's フウカ, who comes later.

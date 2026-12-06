@@ -1,0 +1,17 @@
+{
+  "title": "Mondays",
+  "plot": "Yokoyama-san's notebook shows one boy, Hiro, eleven, who on Mondays comes to the lights early, sleepy, and from the station side, not from home. Chika used to live in his building, and his father once carried her on the green bike's back seat too; she hasn't seen him since spring. On Friday morning Hiro crosses with a big bag.",
+  "meets": [
+    {"name": "ヒロ", "about": "Eleven; crosses at Yokoyama-san's lights every school day, quiet, and always sleepy on Mondays", "voice": "child", "pitch": 1.0}
+  ],
+  "senses": {"乗せる": 2},
+  "paragraphs": [
+    [["その夜、横山さんは、ノートを全部読んだ。", "That night, Yokoyama-san read through his whole notebook."], ["自転車の話だけじゃない。", "Not only the bits about the bike."], ["朝、信号を渡る子供の話も読んだ。", "He read about the children who crossed at his lights every morning, too."], ["誰が、何時に、どっちから来るか。", "Who came at what time, and from which side."], ["横山さんは、それも全部書いていた。", "He'd written all of that down too."]],
+    [["ノートの中に、よく出てくる名前があった。", "One name kept coming up in the notebook."], ["ヒロ、十一。", "Hiro, eleven."], ["ヒロの家は、川の近くだ。", "Hiro's home was near the river."], ["だから、ヒロは、いつも川の方から来る。", "So Hiro always came from the river side."], ["でも、月曜日だけは違う。", "But not on Mondays."], ["月曜日の朝、ヒロは、駅の方から来る。", "On Monday mornings, Hiro came from the station side."], ["そして、いつも早い。", "And he was always early."]],
+    [["次の朝、チカに話すと、チカはすぐにわかった。", "The next morning, when he told Chika, she knew who he meant right away."], ["チカ|「ヒロくん、知ってます。」", "\"I know Hiro.\""], ["チカ|「前、同じマンションに住んでいたんです。」", "\"We used to live in the same building.\""], ["横山さん|「お父さんは、どんな人だ？」", "\"What's his father like?\""], ["チカ|「優しい人です。」", "\"He's kind.\""], ["チカ|「昔、朝はいつも、ヒロくんを自転車に乗せて、学校に行っていました。」", "\"He used to take Hiro to school on his bike every morning.\""], ["チカ|「たまに、私も乗せてくれました。後ろの小さい椅子に。」", "\"Now and then he gave me a ride too. On the little seat on the back.\""]],
+    [["横山さんは、駅の横の自転車を見た。", "Yokoyama-san looked at the bike beside the station."], ["緑の自転車で、後ろに小さい椅子がある。", "A green bike, with a little seat on the back."], ["横山さん|「あの自転車の後ろに、男の子がよく乗っていたっけ。」", "\"There used to be a little boy on the back of that bike, didn't there?\""], ["横山さん|「もう、何年も前だ。」", "\"That was years ago now.\""]],
+    [["チカ|「でも、ヒロくんのお父さん、春から見ないんです。」", "\"But I haven't seen Hiro's dad since spring.\""], ["チカ|「この間、ヒロくんのお母さんに会いました。」", "\"The other day, I ran into Hiro's mom.\""], ["チカ|「とても疲れているみたいでした。」", "\"She looked really tired.\""], ["横山さんは、何も言わないで、ノートに書いた。", "Yokoyama-san said nothing, and wrote in his notebook."], ["横山さんは、あの男の人の顔を思い出した。", "Yokoyama-san remembered the man's face."], ["背が高くて、よく笑う人だった。", "A tall man, who laughed a lot."], ["毎日、信号の前で、横山さんに「おはようございます」と言った。", "Every day at the lights, he'd said good morning to Yokoyama-san."], ["後ろの小さい男の子も、「おはようございます」と言った。", "And the little boy on the back would say good morning too."]],
+    [["信号が青になった。", "The light turned green."], ["小さい男の子が、走ってきた。", "A small boy came running up."], ["大きな荷物を持っている。", "He had a big bag with him."], ["ヒロだ。", "It was Hiro."], ["ヒロ|「おはようございます。」", "\"Good morning.\""], ["横山さん|「おはよう。今日は、荷物が多いな。」", "\"Morning. Lots to carry today.\""], ["ヒロ|「はい。週末、おばあちゃんの家に行くんです。」", "\"Yes. I'm going to my grandma's for the weekend.\""], ["ヒロは、急いで渡っていった。", "Hiro hurried across."]],
+    [["今日は、金曜日だ。", "Today was Friday."]]
+  ]
+}

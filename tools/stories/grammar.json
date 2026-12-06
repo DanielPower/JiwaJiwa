@@ -2155,5 +2155,28 @@
     "more": [
       "Fans shout it at a game, 行け, and it's what you say to a dog: 待て, stay."
     ]
+  },
+  {
+    "id": "kke",
+    "title": "～っけ",
+    "title_en": "…again? (trying to remember)",
+    "points": [
+      "kke"
+    ],
+    "summary": "っけ at the end of a sentence asks about something you knew once but can't quite bring back, often to yourself: 何だっけ, what was it again?",
+    "parts": [
+      [
+        "何をしてたっけ。",
+        "What did I do, now?"
+      ],
+      "Put っけ after a past form: 行った, 行ったっけ; 食べた, 食べたっけ; した, したっけ. After a noun, it's だっけ or だったっけ: 土曜日だっけ, was it Saturday? It's casual, said to friends or to yourself.",
+      [
+        "明日、ライブだっけ？",
+        "The show's tomorrow, right?"
+      ]
+    ],
+    "more": [
+      "To someone you're polite with, it's でしたっけ: 名前、何でしたっけ？ What was your name again?"
+    ]
   }
 ]
