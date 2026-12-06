@@ -148,7 +148,7 @@ class StudySession(
     reviews: List<Card>,
     newCards: List<Card>,
     learning: List<Card>,
-    private val learnAheadMillis: Long = 20 * 60_000L,
+    private val learnAheadMillis: Long = LEARN_AHEAD_MILLIS,
     private val random: Random? = null,
 ) {
     private val main = ArrayDeque(
@@ -235,6 +235,9 @@ class StudySession(
     }
 
     companion object {
+        /** A learning card due within this long is shown now; the counts use the same window (#940). */
+        const val LEARN_AHEAD_MILLIS = 20 * 60_000L
+
         /** Spread [b] evenly through [a], keeping each list's order. */
         fun <T> interleave(a: List<T>, b: List<T>): List<T> {
             val out = ArrayList<T>(a.size + b.size)
