@@ -1,0 +1,17 @@
+{
+  "title": "By two",
+  "plot": "Ryo leaves his hotel by ten and heads for Nagoya, changing trains on the way. At Toyohashi he helps a mother and her little boy, Kai, who have to reach Grandma's birthday by two. When the train stops between stations, Kai asks what a wedding is, and works out the answer for himself.",
+  "meets": [
+    {"name": "カイ", "about": "Five; on his way to his grandma's birthday in Nagoya with his mother", "voice": "child", "pitch": 1.08},
+    {"name": "カイの母", "about": "Kai's mother, in her thirties", "voice": "woman", "pitch": 1.0}
+  ],
+  "paragraphs": [
+    [["次の朝。", "The next morning."], ["ホテルの人|「十時までに、部屋を出てくださいね。」", "\"Please be out of your room by ten.\""], ["リョウは、九時にホテルを出た。", "Ryo left the hotel at nine."], ["今日は、名古屋までだ。", "Today, he was going as far as Nagoya."], ["浜松と豊橋で、電車を乗り換える。", "He'd change trains at Hamamatsu and Toyohashi."]],
+    [["豊橋で、次の電車を待った。", "At Toyohashi, he waited for the next train."], ["隣に、女の人と小さい男の子がいる。", "A woman and a little boy were next to him."], ["女の人は、大きい荷物を二つ持っている。", "The woman had two big bags."], ["男の子は、電車の絵の本を持っている。", "The boy had a picture book about trains."], ["電車が来た。", "The train came."], ["リョウ|「一つ、持ちますよ。」", "\"I'll take one.\""], ["カイの母|「あ、すみません！ありがとうございます。」", "\"Oh, thank you so much!\""]],
+    [["三人は、同じ所に座った。", "The three of them sat together."], ["男の子の名前は、カイだ。", "The boy's name was Kai."], ["今日は、名古屋のおばあちゃんの誕生日だ。", "Today was his grandma's birthday, in Nagoya."], ["カイの母|「二時までに、名古屋に着かなきゃ。」", "\"We have to be in Nagoya by two.\""], ["カイの母|「二時から、みんなでケーキを食べるの。」", "\"At two, everyone's having cake.\""], ["カイ|「ケーキ！」", "\"Cake!\""]],
+    [["電車が、駅と駅の間で止まった。", "The train stopped between two stations."], ["女の人の声|「前の電車が遅れています。少し待ってください。」", "\"The train ahead is running late. Please wait a moment.\""], ["電車は、長い時間、動かない。", "For a long time, the train didn't move."], ["カイの母は、ずっと時計を見ている。", "Kai's mother kept looking at her watch."], ["カイは、窓の外を見ている。", "Kai was looking out of the window."]],
+    [["カイ|「おじさん、どこ行くの？」", "\"Where are you going?\""], ["リョウ|「鹿児島。妹の結婚式に行くんだ。」", "\"Kagoshima. I'm going to my sister's wedding.\""], ["カイ|「けっこんしき、って何？」", "\"What's a wedding?\""], ["リョウは、少し考えた。", "Ryo thought for a moment."], ["よくわからない。", "He wasn't really sure."], ["リョウ|「えーと…好きな人と、家族になる日、かな。」", "\"Um... the day you and someone you love become a family, I guess.\""], ["カイ|「家族になったら、毎日一緒にご飯を食べるの？」", "\"When you're a family, do you eat together every day?\""], ["リョウ|「…そうだね。」", "\"...I guess you do.\""], ["カイ|「ぼくも、お母さんと毎日食べるよ！」", "\"Me and Mom eat together every day!\""], ["カイ|「だから、ぼくとお母さんは、家族！」", "\"So me and Mom are a family!\""], ["カイの母は、笑った。", "Kai's mother laughed."], ["リョウも笑った。", "So did Ryo."]],
+    [["電車が、やっと動いた。", "At last, the train moved."], ["名古屋に着いたのは、二時の少し前だった。", "They got to Nagoya just before two."], ["カイの母|「間に合った！本当に、ありがとうございます。」", "\"We made it! Thank you, really.\""], ["カイ|「おじさん、またね！」", "\"Bye! See you!\""], ["カイは、ずっと「またね！」と言っていた。", "Kai kept on saying it, all the way down the platform."]],
+    [["その夜、リョウはノートに、次の言葉を書いた。", "That night, Ryo wrote the next line in his notebook."], ["『毎日、一緒にご飯を食べる。』", "\"Eat together, every day.\""]]
+  ]
+}

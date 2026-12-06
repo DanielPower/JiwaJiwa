@@ -1,0 +1,23 @@
+{
+  "title": "The first train",
+  "plot": "Ryo's company is gone, his little sister Nana is getting married in Kagoshima on the weekend, and she's asked him to say a few words. With a cheap ticket for local trains and no idea what to say, he leaves Tokyo at five on Monday morning. On the way to Shizuoka, Matsuda-san, who rode this line to work every day for most of his life, shows him Mount Fuji and gives him a bottle of tea, and that night Ryo writes his first line.",
+  "meets": [
+    {"name": "リョウ", "about": "Thirty; his company is gone, and he's going to his sister's wedding in Kagoshima by local trains", "voice": "man", "pitch": 1.0},
+    {"name": "ナナ", "about": "Ryo's little sister, 27; getting married in Kagoshima on the weekend", "voice": "woman", "pitch": 1.05},
+    {"name": "松田さん", "about": "About seventy; rode the train along this coast to work in Shizuoka every day for most of his life", "voice": "man", "pitch": 0.92}
+  ],
+  "paragraphs": [
+    [["月曜日の朝、五時。", "Monday morning, five o'clock."], ["東京の駅の外は、まだ暗い。", "Outside the station in Tokyo, it was still dark."], ["リョウは、駅で安い切符を買った。", "Ryo bought a cheap ticket at the station."], ["普通の電車だけ、乗れる切符だ。", "It was good on local trains only."]],
+    [["リョウの会社は、この春から、もうない。", "Since the spring, Ryo's company was no more."], ["今は、仕事がない。", "He had no job now."], ["お金も、あまりない。", "Not much money, either."], ["でも、時間はある。", "But he did have time."]],
+    [["週末に、妹のナナが結婚する。", "On the weekend, his little sister Nana was getting married."], ["結婚式は、鹿児島だ。", "The wedding was in Kagoshima."], ["ナナの彼、ダイスケさんの家族が、鹿児島に住んでいる。", "The family of Nana's boyfriend, Daisuke, lived there."]],
+    [["少し前に、ナナから電話が来た。", "A little while ago, Nana had called."], ["ナナ|「お兄ちゃん、結婚式で、少し話してくれない？」", "\"Will you say a few words at the wedding?\""], ["ナナ|「お父さんがいたら、お父さんに頼んだけど…。」", "\"If Dad were here, I'd have asked him, but...\""], ["リョウ|「…わかった。」", "\"...All right.\""], ["二人のお父さんは、ナナが小さい時に死んだ。", "Their father had died when Nana was little."]],
+    [["でも、何を話せばいいか、全然わからない。", "But he had no idea what to say."], ["飛行機で行けば、二時間で着く。", "By plane, he'd be there in two hours."], ["でも、リョウは普通の電車で行く。", "But Ryo was going by local trains."], ["鹿児島は、東京からとても遠い。", "Kagoshima was a very long way from Tokyo."], ["電車だけで行く人は、少ない。", "Not many people went all that way by train."], ["結婚式まで、毎日、電車に乗る。", "Every day until the wedding, he'd be on a train."], ["電車の中で、何を話すか、ゆっくり考えられる。", "On the trains, he could take his time and think about what to say."]],
+    [["電車は、東京を出て、海の近くを走った。", "The train left Tokyo and ran along near the sea."], ["二時間乗って、熱海で次の電車に乗った。", "After two hours, he got on the next train at Atami."], ["隣の席に、男の人が座った。", "A man sat down in the seat next to him."], ["白い髪の、優しい顔の人だ。", "He had white hair and a kind face."], ["手に、お茶を二つ持っている。", "He was holding two bottles of tea."]],
+    [["松田さん|「どこまで？」", "\"How far are you going?\""], ["リョウ|「鹿児島です。」", "\"Kagoshima.\""], ["松田さん|「鹿児島！この電車で？」", "\"Kagoshima! On this train?\""], ["リョウ|「はい。普通の電車だけで行きます。」", "\"Yes. Only on local trains.\""], ["松田さんは、大きな声で笑った。", "Matsuda-san laughed out loud."], ["松田さん|「いいね。」", "\"Good for you.\""], ["松田さん|「僕も、若い時に行きたかったな。」", "\"I wish I'd gone when I was young.\""]],
+    [["松田さんは、若い時から、毎日この電車で静岡の会社に行っていた。", "From when he was young, Matsuda-san had taken this train to his company in Shizuoka every day."], ["今は、もう働いていない。", "He didn't work anymore."], ["でも、時々、この電車に乗る。", "But now and then, he still rode it."], ["リョウ|「どうしてですか？」", "\"Why's that?\""], ["松田さん|「あれを見に。」", "\"To see that.\""]],
+    [["窓の外に、富士山が見えた。", "Out of the window, Mount Fuji came into view."], ["青い空の中に、白い山が大きく立っている。", "A great white mountain stood against the blue sky."], ["リョウ|「すごい…。」", "\"Wow...\""], ["松田さん|「毎日、朝、この窓から見たんだ。」", "\"Every morning, I looked at it from this window.\""], ["松田さん|「でも、同じ富士山は、一回もなかった。」", "\"But it was never the same Fuji twice.\""], ["松田さん|「雪が多い日も、少ない日もある。」", "\"Some days there's a lot of snow, some days not much.\""], ["松田さん|「朝の色も、毎日違う。」", "\"The morning color's different every day too.\""], ["松田さん|「毎日見ると、それがわかるんだ。」", "\"When you look every day, you see that.\""]],
+    [["松田さんは、静岡の少し前の駅で降りた。", "Matsuda-san got off a few stops before Shizuoka."], ["降りる前に、お茶を一つ、リョウに渡した。", "Before he did, he handed Ryo a bottle of tea."], ["松田さん|「静岡のお茶だ。うまいよ。」", "\"Shizuoka tea. It's good.\""]],
+    [["その夜、リョウは静岡の安いホテルに入った。", "That night, Ryo checked into a cheap hotel in Shizuoka."], ["お茶を飲んで、ノートを開けた。", "He drank the tea and opened his notebook."], ["最初のページに、書いた。", "On the first page, he wrote:"], ["『毎日、少し違うから、毎日見る。』", "\"It's a little different every day, so look every day.\""]],
+    [["まだ、これだけだ。", "That was all, so far."], ["でも、始まった。", "But it was a start."]]
+  ]
+}

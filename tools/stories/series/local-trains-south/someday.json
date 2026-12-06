@@ -1,0 +1,16 @@
+{
+  "title": "Someday",
+  "plot": "On the way to Osaka, Ryo meets Nomura-san, who has the same cheap ticket. She and her husband always said they'd take this trip someday, and he died last year before they did. At Kyoto she asks Ryo to take her picture, holding her husband's photo. That night Ryo writes down what she said about someday, and thinks of what he still hasn't told Nana.",
+  "meets": [
+    {"name": "野村さん", "about": "About seventy; traveling alone on the same cheap ticket, the trip she and her late husband always meant to take", "voice": "woman", "pitch": 0.95}
+  ],
+  "paragraphs": [
+    [["次の日は、名古屋から大阪まで行く。", "The next day, he was going from Nagoya to Osaka."], ["大垣と米原で、乗り換える。", "He'd change at Ogaki and Maibara."], ["急がなくてもいい。", "There was no need to hurry."], ["夜までに大阪に着けばいい。", "As long as he got to Osaka by night, that was fine."]],
+    [["大垣の駅で、女の人が、リョウの切符を見た。", "At Ogaki Station, a woman saw Ryo's ticket."], ["野村さん|「あ、同じ切符！」", "\"Oh, the same ticket!\""], ["白い髪の、小さい女の人だ。", "She was a small woman with white hair."], ["小さい荷物を一つだけ持って、一人で旅行している。", "She was traveling alone, with just one small bag."], ["野村さん|「どこから？」", "\"Where did you start?\""], ["リョウ|「東京です。鹿児島まで行きます。」", "\"Tokyo. I'm going all the way to Kagoshima.\""], ["野村さん|「いいね。私は、京都まで。」", "\"How nice. I'm going as far as Kyoto.\""]],
+    [["米原で乗り換えて、二人は並んで座った。", "They changed at Maibara and sat side by side."], ["野村さんは、写真を出した。", "Nomura-san took out a photo."], ["笑っている男の人の写真だ。", "A photo of a smiling man."], ["野村さん|「夫よ。」", "\"My husband.\""], ["野村さん|「去年、死んだの。」", "\"He died last year.\""], ["リョウ|「…そうですか。」", "\"...I'm sorry.\""]],
+    [["野村さん|「夫は、電車が大好きだったの。」", "\"He loved trains.\""], ["野村さん|「いつも、『いつか、二人でこの切符で旅行しよう』って言ってた。」", "\"He always used to say, 'Someday, let's go traveling on this ticket, the two of us.'\""], ["野村さん|「でも、仕事が忙しくて、いつも『来年』。」", "\"But work kept him busy, and it was always 'next year.'\""], ["野村さん|「その『来年』は、来なかったの。」", "\"And that 'next year' never came.\""], ["野村さんは、窓の外を見た。", "Nomura-san looked out of the window."], ["野村さん|「だから、今、行くの。」", "\"So I'm going now.\""], ["野村さん|「この人と一緒に。」", "\"With him.\""]],
+    [["京都に着いた。", "They got to Kyoto."], ["野村さん|「写真、撮ってくれる？」", "\"Would you take my picture?\""], ["野村さんは、夫の写真を持って、駅の前に立った。", "Nomura-san stood in front of the station, holding her husband's photo."], ["リョウは、野村さんのカメラで、写真を撮った。", "Ryo took the picture with her camera."], ["野村さんは、とてもうれしそうに笑っていた。", "She was smiling, very happy."], ["野村さん|「ありがとう。」", "\"Thank you.\""], ["野村さん|「若い人も、『いつか』って言わないでね。」", "\"And you young people, don't go saying 'someday' either.\""]],
+    [["その夜、大阪のホテルで、リョウはノートを開けた。", "That night, in a hotel in Osaka, Ryo opened his notebook."], ["『「いつか」じゃなくて、「今」。』", "\"Not 'someday.' 'Now.'\""]],
+    [["それから、スマホでナナの写真を見た。", "Then he looked at a photo of Nana on his phone."], ["会社の話は、まだナナにしていない。", "He still hadn't told her about his company."]]
+  ]
+}
