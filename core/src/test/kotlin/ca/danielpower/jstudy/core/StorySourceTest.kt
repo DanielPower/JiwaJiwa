@@ -119,6 +119,26 @@ class StorySourceTest {
     }
 
     @Test
+    fun `a quote with no speaker goes on a line of its own, not on from the sentence before it`() {
+        // As written in The First Bus and Kenta's Village (#1017): a message read out, then the narration again.
+        val paragraph = listOf(
+            "すぐ、母から、メッセージが来た。" to "A message came back from his mother at once.",
+            "「本当？うれしい。待ってるね。」" to "Really? I'm so glad. I'll be waiting.",
+            "ケンタは、少しだけ笑った。" to "Kenta smiled a little.",
+            "「帰る」と書いて、送った。" to "He wrote I'm coming home and sent it.",
+            "「十年。」「十年？」" to "Ten years. Ten years?",
+        ).joinToString(prefix = "[", postfix = "]") { (jp, en) -> "[\"$jp\", \"$en\"]" }
+        val root = root(listOf("a"), chapter = """{"title": "T", "plot": "P", "paragraphs": [$paragraph]}""")
+        val story = StoryPath.parse(StorySource.pathJson(root)).chapters.single().second.story
+        // 「帰る」 inside a sentence stays in it.
+        assertEquals(
+            listOf("すぐ、母から、メッセージが来た。", "「本当？うれしい。待ってるね。」", "ケンタは、少しだけ笑った。「帰る」と書いて、送った。", "「十年。」「十年？」"),
+            story.body.split("\n\n"),
+        )
+        assertEquals(5, story.translations.size)
+    }
+
+    @Test
     fun `names say what they are, from names json or the cast's about`() {
         val root = root(listOf("a"), chapter = """{"title": "T", "plot": "P", "meets": [{"name": "ユキ", "about": "a housemate", "voice": "woman"}], "paragraphs": [[["ユキ|「成田だ。」", "\"Narita.\""]]]}""")
         File(root, "tools/stories/names.json").writeText("""{"成田": "Narita, Tokyo's main international airport"}""")

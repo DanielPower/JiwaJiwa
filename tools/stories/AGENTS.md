@@ -333,7 +333,9 @@ Sentences split at 。, ！ and ？ only: a line ending in … alone runs into
 the next one, which breaks the sentence and translation count. End it with
 。 or give it its own paragraph. A line written wholly in 『』 (a sign, a
 lyric, what's written on a calendar) goes on a line of its own, as a
-speaker's quote does, so it never runs into the narration after it (#912). A library story is held to the length rule too, counting
+speaker's quote does, so it never runs into the narration after it (#912),
+and so does a line wholly in 「」 with no speaker (a message read out,
+someone unseen), so it never runs on from the sentence before it (#1017). A library story is held to the length rule too, counting
 the chapters before the one it starts from.
 
 ### Library stories
