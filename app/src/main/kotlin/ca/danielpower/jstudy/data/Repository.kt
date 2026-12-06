@@ -2534,20 +2534,11 @@ class Repository internal constructor(
     }
 
     /**
-     * Where [chapter]'s end page goes on to: its story's next chapter you haven't read ([Suggest.after], first of the
-     * pair), else the chapter Home itself suggests from another story ([suggestedChapter], second), so the end page's
-     * Next and Home's card always name the same chapter (#828). One grammar lock stops the story: Next is the open
-     * chapter that brings it in, in another story (#534).
+     * Where a chapter's end page goes on to: the chapter Home's card offers ([suggestedChapter]), so the end page's Next
+     * and Home always name the same one (#828). Home takes its story's next chapter first, passes over stories with
+     * nothing new, and stops at a grammar lock for the lesson's chapter, so the end page does too.
      */
-    fun nextAfter(chapter: ChapterEntry, now: Long): Pair<ChapterEntry?, ChapterEntry?> = onePath {
-        val path = storyPath()
-        val chapters = path.flatMap { it.chapters }
-        val here = path.firstOrNull { it.series.id == chapter.series.id }
-        val after = here?.chapters?.let { c ->
-            Suggest.after(c, { it.ready }, { it.read || it.atLevel && !it.added }, ::waitsOnGrammar, { lessonFor(it, chapters) }) { it.passed }
-        }
-        after to if (after != null) null else suggestedChapter(now)?.takeIf { it.series.id != chapter.series.id }
-    }
+    fun nextAfter(now: Long): ChapterEntry? = suggestedChapter(now)
 
     /** What each open main-line story in [path] says it follows, by story id, while that's unread ([followNotes]). */
     fun follows(path: List<SeriesEntry>): Map<String, String> = catalog.followNotes(path)

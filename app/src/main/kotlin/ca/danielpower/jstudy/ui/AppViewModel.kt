@@ -39,7 +39,6 @@ import ca.danielpower.jstudy.core.StudyClock
 import ca.danielpower.jstudy.core.StudySession
 import ca.danielpower.jstudy.core.StudySettings
 import ca.danielpower.jstudy.core.NextUp
-import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.data.BackupException
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.data.Dashboard
@@ -1635,25 +1634,18 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     /**
-     * After [chapter]: its story's next chapter you haven't read ([Suggest.after]), or else the first story on the
-     * path that has one, main line before branches.
+     * After [chapter]: the chapter Home's card offers ([Repository.nextAfter]), so the two never disagree (#828). It's
+     * its story's next chapter you haven't read unless Home sends you elsewhere, as past a grammar lock or a story
+     * with nothing new.
      */
     private fun nextStep(chapter: ChapterEntry): NextStep? = repo.onePath {
-        val (after, other) = repo.nextAfter(chapter, now())
+        val next = repo.nextAfter(now()) ?: return@onePath null
         // It's the next in order whatever the daily limit (#282); past it, the label says how many new words it adds.
         val pace = repo.pace(now())
         fun adds(c: ChapterEntry) = if (repo.isWarmUp(c.story)) 0 else c.gap.newWords
-        val step = if (after != null) {
-            fun name(c: ChapterEntry) = when {
-                c.series.id == chapter.series.id -> "${c.chapter.number}. ${c.chapter.story.title}"
-                c.series.single -> c.series.title
-                else -> "${c.series.title} ${c.chapter.number} · ${c.chapter.story.title}"
-            }
-            NextStep(after.story.id, pace.withNew("Next: ${name(after)}", adds(after)))
-        } else {
-            other ?: return@onePath null
-            NextStep(other.story.id, pace.withNew("Next story: ${other.series.title}", adds(other)))
-        }
+        val label = if (next.series.id == chapter.series.id) "Next: ${next.chapter.number}. ${next.chapter.story.title}"
+        else "Next story: ${next.series.title}"
+        val step = NextStep(next.story.id, pace.withNew(label, adds(next)))
         // A story that branches off here, as a quiet second way on (#295); Next stays the main one.
         val branch = repo.branchesOpenedBy(chapter).firstOrNull { it.next!!.story.id != step.storyId }
         // A library story isn't Next (#904): the end page points to its page in the library instead.
