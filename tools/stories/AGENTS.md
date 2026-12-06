@@ -43,8 +43,9 @@ behind):
 
 For your own branch's, run `:core:stories` (below). A pull request that
 changes the stories also gets a comment listing what moved against main, a
-chapter at a time: new words, lessons and kana (`story-report.yml`; it only
-reports).
+chapter at a time: new words, lessons and kana, added (`+`) and removed
+(`−`), and any chapter it leaves over its allowance (`story-report.yml`; it
+only reports).
 
 ## Conventions
 
