@@ -199,6 +199,8 @@ import ca.danielpower.jstudy.core.progressStories
 import ca.danielpower.jstudy.core.lockReason
 import ca.danielpower.jstudy.core.lockWords
 import ca.danielpower.jstudy.core.stillLocked
+import ca.danielpower.jstudy.core.pathWaitsOnWords
+import ca.danielpower.jstudy.core.waitsRow
 import ca.danielpower.jstudy.core.lockGrammar
 import ca.danielpower.jstudy.core.commonSourcesLine
 import ca.danielpower.jstudy.core.lockTopicRows
@@ -451,6 +453,8 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
     var folds by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val view = LibraryView(chip, folds.mapNotNull { f -> LibraryFold.entries.firstOrNull { it.name == f } }.toSet())
     val rows = remember(state, atLevelOpen, comingUpOpen, view) { readRows(state, atLevelOpen, comingUpOpen, view) }
+    // The story on your path when it waits on words: its row under Locked for now says what to do, as Home's line does (#946).
+    val pathWaits = remember(state) { pathWaitsOnWords(state.path, state.offMain, state.reading, state.next?.series?.id) }
     LazyColumn(
         Modifier.fillMaxSize(),
         state = list,
@@ -491,7 +495,10 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 is ReadRow.ComingUpFold -> FoldRow("Locked for now · ${row.count}", row.open) { comingUpOpen = !comingUpOpen }
-                is ReadRow.Locked -> LockedRow(row.entry, row.first, row.scene) { vm.showLock(row.first.chapter.story.id) }
+                is ReadRow.Locked -> LockedRow(
+                    row.entry, row.first, row.scene,
+                    waits = pathWaits?.takeIf { it.story.series.id == row.entry.series.id && it.chapter == row.first }?.let(::waitsRow),
+                ) { vm.showLock(row.first.chapter.story.id) }
             }
         }
     }
@@ -728,7 +735,7 @@ private fun AtLevelRow(entry: SeriesEntry, lines: Map<String, LinePreview>, onCl
 
 /** A story under Locked for now: its title, why its first chapter is locked, and a lock. Tap for what would open it. */
 @Composable
-private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, scene: String? = null, onClick: () -> Unit) {
+private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, scene: String? = null, waits: String? = null, onClick: () -> Unit) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         Modifier
@@ -744,7 +751,7 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, scene: String? = 
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(entry.series.title, style = MaterialTheme.typography.titleLarge, color = muted)
-            Text(wholeWords(scene ?: lockReason(first)), style = MaterialTheme.typography.labelMedium, color = muted)
+            Text(wholeWords(scene ?: waits ?: lockReason(first)), style = MaterialTheme.typography.labelMedium, color = muted)
         }
         Icon(WashiIcons.Lock, contentDescription = "Locked", modifier = Modifier.size(18.dp), tint = muted)
     }
