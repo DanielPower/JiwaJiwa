@@ -322,6 +322,38 @@ class HomeTest {
     }
 
     @Test
+    fun `a library chapter only looked into doesn't carry on, but one in a story you've started does`() {
+        fun carries(resumed: String, started: Boolean) = Suggest.carriesOn(resumed, library = { it.startsWith("lib") }) { started }
+        // The Umbrella Thief opened and left on page 3: the story you were reading leads (#952).
+        assertFalse(carries("lib/0", started = false))
+        assertTrue(carries("lib/1", started = true))
+        // The main line left part way always leads.
+        assertTrue(carries("spring/12", started = false))
+    }
+
+    @Test
+    fun `under a library story the or line is the main line, and under the main line the library story set aside`() {
+        fun library(c: String) = c.startsWith("lib")
+        assertEquals("spring/12", Suggest.alongside("lib/0", ::library, aside = null) { "spring/12" })
+        assertEquals("lib/0", Suggest.alongside("spring/12", ::library, aside = "lib/0") { error("not asked") })
+        // Nothing set aside, nothing on the main line, or nothing leading: no line.
+        assertNull(Suggest.alongside("spring/12", ::library, aside = null) { "spring/12" })
+        assertNull(Suggest.alongside("lib/0", ::library, aside = "lib/1") { null })
+        assertNull(Suggest.alongside(null, ::library, aside = "lib/0") { "spring/12" })
+    }
+
+    @Test
+    fun `a chapter card names the story alongside it in place of the reviews, and no new story then`() {
+        val other = Candidate("lib/0", newWords = 2, teachesGrammar = false, resumePage = 2, opened = true)
+        val next = Suggest.next(pace(reviewsDue = 6), 6, ch5, easy, anyRead = true, alongside = other)
+        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 6, other), next)
+        assertFalse(BranchMention.fits(next, kanaLeads = false))
+        // The same chapter isn't named twice, and past the day's limit the chapter with nothing new has no such line.
+        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 6), Suggest.next(pace(reviewsDue = 6), 6, ch5, easy, anyRead = true, alongside = ch5))
+        assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 6), Suggest.next(pace(newToday = 20, reviewsDue = 6), 6, ch5, easy, anyRead = true, alongside = other))
+    }
+
+    @Test
     fun `a branch is offered once the main line has nothing left`() {
         assertEquals("1/0", branched(read = setOf("0/0", "0/1", "2/0", "2/1"), last = 2))
     }

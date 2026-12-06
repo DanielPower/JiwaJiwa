@@ -420,8 +420,12 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             val c = next.chapter
             val e = c.item
             val open: () -> Unit = { vm.openStory(e.story.id) }
+            // Another story's chapter in place of the reviews: the main line under a library story, or the library story set aside (#952).
+            val other = next.orRead?.item
+            val alt = next.orRead?.let(::orReadLine) ?: reviewAlt(next.orReview)
+            val altClick: () -> Unit = if (other != null) ({ vm.openStory(other.story.id) }) else vm::startReview
             when (next.kind) {
-                ReadKind.START -> NextContent("Start here", colors.primary, chapterName(e), startReason(d.start, d.startAfter, invite = true, pathAtLevel = d.pathAtLevel) ?: seriesLine(e, c), open, reviewAlt(next.orReview), vm::startReview)
+                ReadKind.START -> NextContent("Start here", colors.primary, chapterName(e), startReason(d.start, d.startAfter, invite = true, pathAtLevel = d.pathAtLevel) ?: seriesLine(e, c), open, alt, altClick)
                 ReadKind.CONTINUE -> NextContent(
                     continueTag(c.resumePage, c.pages),
                     colors.primary,
@@ -433,8 +437,8 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                         else -> "Then its ${c.newWords} new words join your reviews"
                     },
                     open,
-                    reviewAlt(next.orReview),
-                    vm::startReview,
+                    alt,
+                    altClick,
                     progress = if (c.pages > 1) (c.resumePage + 1f) / c.pages else null,
                 )
                 ReadKind.LESSON -> NextContent(
@@ -443,10 +447,10 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     lessonsThen(e.lessons.map { it.title }, shortName(e)),
                     seriesLine(e, c, lesson = true),
                     open,
-                    reviewAlt(next.orReview),
-                    vm::startReview,
+                    alt,
+                    altClick,
                 )
-                ReadKind.NEXT -> NextContent("Next", colors.primary, chapterName(e), seriesLine(e, c), open, reviewAlt(next.orReview), vm::startReview)
+                ReadKind.NEXT -> NextContent("Next", colors.primary, chapterName(e), seriesLine(e, c), open, alt, altClick)
                 // Added behind where you'd read to (#374): new, not a step back.
                 // A story you'd finished that carries on: "New chapters · Sora's First Term continues".
                 // One moved into a story you'd passed stays marked until read, so isn't "just" added (#570).
@@ -461,8 +465,8 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     } +
                         if (c.teachesGrammar) ", with a grammar lesson" else if (e.nothingNew) " · easy read" else "",
                     open,
-                    reviewAlt(next.orReview),
-                    vm::startReview,
+                    alt,
+                    altClick,
                 )
                 ReadKind.NOTHING_NEW -> NextContent(
                     "Next · no new words",
@@ -474,8 +478,8 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                         if (d.pace.atLimit) "a break from new words today" else "the next chapter has more new words than a day needs",
                     ).joinToString(" · ").replaceFirstChar { it.uppercase() },
                     open,
-                    reviewAlt(next.orReview),
-                    vm::startReview,
+                    alt,
+                    altClick,
                 )
             }
         }
@@ -541,6 +545,9 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
 
 /** Home's Waiting card under a story that waits on [words] more words, with nothing else to read: "Waits for 1 more word · tap to see which". */
 internal fun waitingCardLine(words: Int) = "Waits for ${if (words == 1) "1 more word" else "$words more words"} · tap to see which"
+
+/** The "or" line naming another story's chapter (#952): "finish The Umbrella Thief 1" if you left it part way, else "read Spring Again 13". */
+internal fun orReadLine(c: Candidate<ChapterEntry>) = (if (Suggest.unfinished(c) != null) "finish " else "read ") + storyChapter(c.item)
 
 private fun addedTo(e: ChapterEntry) = "Added to ${e.series.title}"
 
