@@ -105,8 +105,9 @@ object HorizontalText {
      * further in. When that leaves a wrapped line under [MIN_QUOTE]
      * characters (large text on a narrow phone), or breaks badly (a line
      * ending in 「, a word past the margin, a note's marker alone on a
-     * line, #656, or one starting with 」 when 」 can't hang after a hanging
-     * ！, #972) where the full width wouldn't, the name goes on a line of
+     * line, #656, or a wrapped line starting with closing punctuation, a small
+     * kana or ー, as 」 does when it can't hang after a hanging ！, #972)
+     * where the full width wouldn't, the name goes on a line of
      * its own above the quote instead: the first line is then empty, and the
      * quote starts at the margin. Narration (a [column] of 0) is simply
      * [scriptLines].

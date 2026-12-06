@@ -15,12 +15,17 @@ import kotlin.test.assertTrue
  * Skipped where the dictionary isn't built.
  */
 class StoryLayoutTest {
+    // The reader's numbers, copied from the app (ui/StoriesScreen.kt and ui/VerticalStory.kt
+    // unless said otherwise): change them here when they change there.
+
+    /** ReaderStyle.SIZES (data/Repository.kt). */
     private val sizes = listOf(22, 26, 30, 34)
     private val scales = listOf(1.0f, 2.0f)
 
     /**
      * How tall [sp] is drawn, in dp, with the system's text at [scale]: Android 14
-     * and later grow large text less than small (its table for 2.0), so 34 is about 41.
+     * and later grow large text less than small, so 34 is about 41. The table is
+     * Android's FontScaleConverterFactory's for 2.0.
      */
     private fun dp(sp: Float, scale: Float): Float {
         if (scale == 1.0f) return sp
@@ -30,11 +35,23 @@ class StoryLayoutTest {
         return to[i] + (sp - from[i]) / (from[i + 1] - from[i]) * (to[i + 1] - to[i])
     }
 
-    /** A phone's reading area in dp: 411 wide less the page's padding, and the page's height. */
+    /**
+     * A phone's reading area in dp: the emulator's 411 wide less PAGE_PADDING_H on each
+     * side and the 2dp spare, as StoryPages takes it, and about the height of its page.
+     */
     private val width = 411f - 2 * 24f - 2f
     private val height = 640f
 
+    /** RUBY_RATIO. */
     private val rubyRatio = 10f / 22f
+
+    /** NAME_RATIO and NAME_GAP: a speaker's name, and the space after it, in ems. */
+    private val nameRatio = 0.7f
+    private val nameGap = 0.25f
+
+    /** PAGE_PADDING (vertical pages, and above and below horizontal ones) and PARAGRAPH_GAP. */
+    private val pagePadding = 16f
+    private val paragraphGap = 16f
 
     private fun charWidth(c: Int, em: Float) = if (c < 0x2000 || c in 0xff61..0xff9f) em * 0.55f else em
 
@@ -72,14 +89,15 @@ class StoryLayoutTest {
                 FlowWord(word.surface, RubyFit.places(boxes, em, after).sumOf { it.width.toDouble() }.toFloat(), overhang = RubyFit.overhang(boxes, em, after))
             }
         }
-        val columns = Speech.columns(speakers.take(paragraphs.size)) { textWidth(it, em * 0.7f) }.map { it?.let { w -> w + em * 0.25f } }
+        val columns = Speech.columns(speakers.take(paragraphs.size)) { textWidth(it, em * nameRatio) }.map { it?.let { w -> w + em * nameGap } }
         val lines = flows.mapIndexed { p, flow -> HorizontalText.spoken(flow, width, columns.getOrNull(p) ?: 0f, em) }
         for ((p, paragraph) in lines.withIndex()) for ((n, line) in paragraph.withIndex()) {
             if (n == 0 || line.isEmpty() || !starts(flows[p][line.first].text) || nothingToCarry(flows[p], paragraph[n - 1])) continue
             return "a line starts with ${text(flows[p], line)}: " + paragraph.joinToString(" / ") { text(flows[p], it) }
         }
+        // RUBY_LINE and TEXT_LINE.
         val lineHeight = em * rubyRatio * 1.2f + em * 1.5f
-        HorizontalText.pages(flows, lines, lineHeight, 16f, height).forEachIndexed { k, page ->
+        HorizontalText.pages(flows, lines, lineHeight, paragraphGap, height).forEachIndexed { k, page ->
             val first = page.firstOrNull { !it.words.isEmpty() } ?: return@forEachIndexed
             // A paragraph may open with …; only a page breaking one may not.
             val opens = lines[first.paragraph].first { !it.isEmpty() } == first.words
@@ -110,12 +128,13 @@ class StoryLayoutTest {
 
     /** The first column or page that starts with closing punctuation, as the vertical reader sets it. */
     private fun vertical(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, em: Float, ruby: Boolean): String? {
+        // VerticalStory's cells: 1.15 of the text and of its furigana, and 0.45 of a cell between columns.
         val cell = em * 1.15f
         val rubyCell = em * rubyRatio * 1.15f
         val gap = cell * 0.45f
         val rows = ((height / cell).toInt() - 1).coerceAtLeast(4)
-        val perPage = ((width + 2 * 24f - 2 * 16f + gap) / (cell + rubyCell + gap)).toInt().coerceAtLeast(1)
-        val names = Speech.columns(speakers.take(paragraphs.size)) { it.length * 0.7f }.map { it?.let { r -> kotlin.math.ceil(r + 0.25f).toInt() } }
+        val perPage = ((width + 2 * 24f + 2f - 2 * pagePadding + gap) / (cell + rubyCell + gap)).toInt().coerceAtLeast(1)
+        val names = Speech.columns(speakers.take(paragraphs.size)) { it.length * nameRatio }.map { it?.let { r -> kotlin.math.ceil(r + nameGap).toInt() } }
         val runs = paragraphs.flatMapIndexed { p, words ->
             var start = true
             words.flatMap { word ->
