@@ -381,7 +381,8 @@ class StoryCheck(private val tools: StoryTools) {
      * The library's rules (#684), each library story read from its `from` (its walk, [StoryTools.walk]):
      * it starts from a foundation or core chapter, and no story follows one; an early-tier story
      * ([StoryTools.earlyTier]) brings in no lesson; everyone who speaks in it is met in it, so it stands
-     * alone, someone met before it as a cameo (`"cameo": true` in `meets`), and only there. Each chapter
+     * alone, someone met before it as a cameo (`"cameo": true` in `meets`), and only there, unless it's set in
+     * the foundation's scenes with its cast (`"setting": "foundation"`). Each chapter
      * fits its allowance at its `from` already ([walkProblems]); one with little to spare is a warning
      * ([LOW_HEADROOM]), since a learner who comes in by level and lacks a word it assumes counts that word
      * as new. A story on [PENDING] that breaks a rule gets one warning for it in place of a problem, until it's
@@ -401,6 +402,7 @@ class StoryCheck(private val tools: StoryTools) {
             for (c in s.chapters) for (m in c.meets.filter { it.cameo && s.kind != StoryKind.LIBRARY })
                 problem(c.story.id, "${m.name} is a cameo, but only a library story has cameos")
         }
+        val foundationSet = StorySource.foundationSet(tools.root)
         for (s in catalog.series.filter { it.kind == StoryKind.LIBRARY }) {
             val walked = tools.walk(s)
             val before = walked.filter { !it.own }.flatMap { step -> step.chapter.meets.map { it.name } }.toSet()
@@ -425,7 +427,7 @@ class StoryCheck(private val tools: StoryTools) {
                 // Anyone met on the foundation speaks here only once this story meets them again; speaking before
                 // anyone meets them is walkProblems' to say.
                 val unmet = Speech.speakers(c.story.body).filterNotNull().filter { it in cast && it in before && it !in here }.distinct()
-                if (unmet.isNotEmpty()) flag(
+                if (unmet.isNotEmpty() && s.id !in foundationSet) flag(
                     SPEAKERS, id,
                     "${unmet.joinToString()} ${if (unmet.size == 1) "speaks, but isn't" else "speak, but aren't"} met in this story: " +
                         "add ${if (unmet.size == 1) "them" else "each"} to its \"meets\" with \"cameo\": true, so it stands alone",

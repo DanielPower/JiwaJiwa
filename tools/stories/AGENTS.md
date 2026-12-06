@@ -236,7 +236,10 @@ holds on that walk, and:
 - Everyone who speaks in it is met in it, so it stands alone: someone met
   before its `from` gets a `meets` entry again in the story's own chapter,
   with `"cameo": true`, an `about` that doesn't lean on the foundation's
-  plot and the voice they already have. Only they are cameos.
+  plot and the voice they already have. Only they are cameos. A story set
+  in the foundation's scenes with its cast (Sora's First Term, the old side
+  stories) says `"setting": "foundation"` in its `story.json` instead, and
+  the foundation's cast speak in it without being met again.
 - What it assumes, the words and lessons it uses that are known at its
   `from`, is worked out when the stories are built (`assumes.json`, for the
   app in #706). A learner missing some of those words counts them as new,

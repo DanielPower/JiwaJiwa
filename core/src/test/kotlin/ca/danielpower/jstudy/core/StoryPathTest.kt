@@ -794,9 +794,11 @@ class StoryPathTest {
         assumeTrue(db.exists(), "dictionary not built")
         val yuki = """{"name": "ユキ", "about": "a housemate", "voice": "woman"}"""
         val root = library(
-            """{"points": {"foundation-end": "trip"}, "stories": ["trip", "quiet", "cameo", "again", "full"]}""",
+            """{"points": {"foundation-end": "trip"}, "stories": ["trip", "quiet", "set", "cameo", "again", "full"]}""",
             "trip" to "" to listOf("a" to """"meets": [$yuki], "paragraphs": [[["ユキ|「猫です。」", "It's a cat."]]]"""),
             "quiet" to """"kind": "library", "from": "trip",""" to listOf("x" to """"paragraphs": [[["ユキ|「猫だ。」", "A cat."]]]"""),
+            // Set in the foundation's scenes, its cast speak without being met again.
+            "set" to """"kind": "library", "from": "trip", "setting": "foundation",""" to listOf("x" to """"paragraphs": [[["ユキ|「犬だ。」", "A dog."]]]"""),
             "cameo" to """"kind": "library", "from": "trip",""" to listOf(
                 "x" to """"meets": [${yuki.replace("}", ", \"cameo\": true}")}, {"name": "ケンタ", "about": "a friend", "voice": "man", "cameo": true}], "paragraphs": [[["ユキ|「猫だ。」", "A cat."]]]""",
             ),
