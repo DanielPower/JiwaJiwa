@@ -550,7 +550,7 @@
         ["降った", "降ったら", "rain"],
         ["負けなかった", "負けなかったら", "not lose"],
         ["暑かった", "暑かったら", "be hot"],
-        ["雨だった", "雨だったら", "be rain"]
+        ["一人だった", "一人だったら", "be alone"]
       ]
     },
     "more": [
@@ -700,7 +700,7 @@
     },
     "more": [
       "To make the \"let's\" form: る verbs swap る for ～よう (寝る, 寝よう); other verbs move their last sound to the お row and add う (行く, 行こう; 帰る, 帰ろう). する is しよう, and 来る is 来よう.",
-      "Don't mix it up with ～と思う after a plain verb, which just says what you think: 行くと思う, I think he'll go. 行こうと思う is your own plan, still taking shape: I'm thinking of going. It's a softer step than ～つもり, which is settled.",
+      "Don't mix it up with ～と思う after a plain verb, which just says what you think: ユキも行くと思う, I think Yuki's going too. 行こうと思う is your own plan, still taking shape: I'm thinking of going.",
       "Politely: 帰るつもりです, 行こうと思います."
     ]
   },
@@ -790,7 +790,7 @@
   },
   {
     "id": "mae-ni", "title": "～前に / ～た後で / ～てから", "title_en": "Before, after", "forms_en": ["before", "after", "after"], "points": ["mae-ni", "ato-de", "te-kara"],
-    "summary": "前に after a plain verb says before: 寝る前に, before bed. 後で after a past verb says after: 終わった後で, after it's over. ～てから says after, and then: 食べてから, after eating.",
+    "summary": "前に after a plain verb says before: 寝る前に, before bed. 後で after a past verb or a noun with の says after: 終わった後で, 仕事の後で. ～てから says after, and then: 食べてから.",
     "parts": [
       ["毎日、仕事に行く前に、描く。", "Every day, I draw before I go to work."],
       "The verb before 前に is always plain present, even in a story told in the past: 寝る前に読んだ, I read before bed.",
