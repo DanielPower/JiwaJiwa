@@ -113,6 +113,21 @@ internal object Tokens {
         return verb.takeIf { tokens.getOrNull(1)?.base == "ます" }?.copy(reading = t.readingOrSurface)
     }
 
+    /**
+     * [t], a name of two nouns joined by の (山の上, a surname), as the two nouns and the の they are in
+     * everyday speech, "on top of the hill". Null unless each side is one ordinary noun on its own.
+     */
+    private fun nounsOfName(t: Morpheme): List<Morpheme>? {
+        if (t.pos2 != "固有名詞") return null
+        val at = t.surface.indexOf('の')
+        if (at < 1 || at == t.surface.length - 1) return null
+        fun noun(text: String) = Reader.tokenizer.tokenize(text).map { it.morpheme() }.singleOrNull()
+            ?.takeIf { it.pos == "名詞" && it.pos2 == "一般" && it.surface == text }
+        val head = noun(t.surface.substring(0, at)) ?: return null
+        val tail = noun(t.surface.substring(at + 1)) ?: return null
+        return listOf(head, Morpheme("の", "助詞", "連体化", "*", "*", "*", "の", "の"), tail)
+    }
+
     /** Whether the tokenizer's dictionary reads [word] whole as an adjective (赤い, 黄色い). */
     private fun isAdjective(word: String): Boolean =
         Reader.tokenizer.tokenize(word).map { it.morpheme() }.singleOrNull()?.let { it.pos == "形容詞" && it.base == word } == true
@@ -225,7 +240,10 @@ internal object Tokens {
         // ～すぎる cut short, as 飲みすぎ is. Worked out once: stem runs the tokenizer.
         val verbStem = if (t.pos == "名詞" && next?.surface == "すぎ" && next.pos == "名詞") stem(t) else null
         phrase(tokens, i)?.let { return listOf(it.first) to it.second }
+        val nouns = nounsOfName(t)
         return when {
+            // 山の上, "on top of the hill", is 山, の and 上, not the surname the tokenizer knows it as.
+            nouns != null -> nouns to 1
             // どうやって, "how", is one word, not どう and やる's ～て, and a 行く or 来る after it is the verb of its
             // own, not ～ていく's "go on doing".
             t.surface == "どう" && next?.surface == "やっ" && next.base == "やる" && after?.surface == "て" && after.pos == "助詞" -> {
