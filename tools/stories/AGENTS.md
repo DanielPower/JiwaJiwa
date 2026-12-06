@@ -88,6 +88,9 @@ only reports).
   id in the dictionary's `word` and `form` tables. Pin it in the chapter
   that first uses the word; the pin holds for that spelling in every
   story and grammar page, and a spelling can be pinned to only one entry.
+  A pin of a spelling the entry has also holds for the word written in
+  kana, in any form: `"無くなる": 1529550` reads なくなる and なくなった as
+  "to go missing", not 亡くなる "to die", wherever they're written (#780).
   The check fails if no word is written that way, if the entry isn't
   written or read that way, or if the reader already picks it.
 - When a new word's first dictionary sense isn't the one the chapter

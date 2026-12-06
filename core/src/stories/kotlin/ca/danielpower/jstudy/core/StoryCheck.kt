@@ -183,12 +183,15 @@ class StoryCheck(private val tools: StoryTools) {
         // other than the one the reader already picks, and each spelling is pinned one way.
         for (pin in tools.entryPins) {
             val spellings = lexicon.spellings(pin.id)
-            val readings = tools.text.getValue(pin.page).flatten().filter { it.kind == WordKind.WORD && it.wordId == pin.id && (it.surface == pin.text || it.lemma == pin.text) }.map { it.reading }.toSet()
+            // A conjugated word is read as the entry up to its ending: なくなった as なくなる.
+            val words = tools.text.getValue(pin.page).flatten().filter { it.kind == WordKind.WORD && it.wordId == pin.id && tools.pinnable(it, pin.text, pin.id) }
+            fun readAs(w: ReadingWord, kana: String) = if (w.lemma == w.surface) kana == Kana.toHiragana(w.reading) else Kana.toHiragana(w.reading).startsWith(kana.dropLast(1))
+            val readings = words.filter { w -> spellings.none { it.second && readAs(w, Kana.toHiragana(it.first)) } }.map { it.reading }.toSet()
             when {
                 !pin.written -> problem(pin.page, "entries: no word written ${pin.text}")
                 spellings.isEmpty() -> problem(pin.page, "entries: the dictionary has no entry ${pin.id}")
                 spellings.none { it.first == pin.text } -> problem(pin.page, "entries: ${lexicon.describe(pin.id)} isn't written ${pin.text}")
-                readings.any { r -> spellings.none { it.second && Kana.toHiragana(it.first) == Kana.toHiragana(r) } } ->
+                readings.isNotEmpty() ->
                     problem(pin.page, "entries: ${lexicon.describe(pin.id)} isn't read ${readings.joinToString(" or ")}")
                 pin.found == setOf(pin.id) -> problem(pin.page, "entries: ${pin.text} is already ${lexicon.describe(pin.id)}")
             }

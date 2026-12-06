@@ -787,6 +787,47 @@ class StoryPathTest {
     }
 
     /**
+     * An entry pin holds for its word written in kana too, in any form, as the reader deinflects it (#780):
+     * a pin of 無くなる "to go missing" reads なくなる and なくなった as that word, not 亡くなる "to die",
+     * though the tokenizer splits なくなった after a noun into なく and なった. The word in kanji reads as before.
+     * The ない of 楽しくなくなった is left alone. A pin still fails on a chapter without the word, or on a word that isn't the entry in any form (なって).
+     */
+    @Test
+    fun `an entry pin holds for its word written in kana, conjugated or not`() {
+        val db = StoryTools.dictionary(File(".."))
+        assumeTrue(db.exists(), "dictionary not built")
+        val root = Files.createTempDirectory("stories").toFile()
+        val dir = File(root, "tools/stories/series/lost").apply { mkdirs() }
+        File(root, "tools/stories/stories.json").writeText("""["lost"]""")
+        File(root, "tools/stories/grammar.json").writeText("[]")
+        File(dir, "story.json").writeText("""{"title": "Lost", "blurb": "B", "chapters": ["a", "b", "c", "d", "e"]}""")
+        fun chapter(slug: String, entries: String, line: String) =
+            File(dir, "$slug.json").writeText("""{"title": "T", "plot": "P", "entries": {$entries}, "paragraphs": [[["$line", "E"]]]}""")
+        chapter("a", "\"無くなる\": 1529550", "傘が一つなくなった。なくなる？")
+        chapter("b", "", "傘が無くなった。")
+        chapter("c", "\"無くなる\": 1529550", "猫だ。")
+        chapter("d", "\"なって\": 1529550", "傘が一つなくなって、困った。")
+        // An adjective's or a verb's negative before なる is ない and なる, never the pinned word.
+        chapter("e", "", "楽しくなくなった。高くなくなる。いなくなった。")
+        StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
+            fun read(page: String) = tools.text.getValue(page).flatten().filter { "なく" in it.surface || "無く" in it.surface }.map { it.surface to it.wordId }
+            assertEquals(listOf("なくなった" to 1529550L, "なくなる" to 1529550L), read("lost/a"))
+            assertEquals(listOf("無くなった" to 1529550L), read("lost/b"))
+            assertEquals(listOf("なくなって" to 1529550L), read("lost/d"))
+            val negatives = tools.text.getValue("lost/e").flatten()
+            assertTrue(negatives.none { it.wordId == 1529550L || it.lemma == "なくなる" }, negatives.joinToString { "${it.surface} ${it.lemma} ${it.wordId}" })
+            val problems = StoryCheck(tools).problems.map { it.toString() }.filter { "entries:" in it }
+            assertEquals(
+                listOf(
+                    "lost/c: entries: no word written 無くなる",
+                    "lost/d: entries: no word written なって",
+                ),
+                problems,
+            )
+        }
+    }
+
+    /**
      * A library story (#684) is walked from its `from`, carrying on from its foundation story's walk: it assumes
      * the words and lessons it uses that are known there, and in the early tier (before `foundation-end`) it
      * brings in no lesson. Skipped where the dictionary isn't built.
