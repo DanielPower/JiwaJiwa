@@ -2117,7 +2117,7 @@ internal fun LessonPage(
                         KinsokuFlow(
                             Modifier
                                 .fillMaxWidth()
-                                .readAsOne(spokenLine(speaker, line), lookUps(block.p, line), lookUp)
+                                .readAsOne(spokenLine(speaker, line), lookUps(block.p, line), lookUp, newWords(line.filter(reading::isUnknown)))
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
                                 .padding(horizontal = 16.dp, vertical = 10.dp),
                             quoteSize = if (speaker != null) size.sp else TextUnit.Unspecified,
@@ -2170,7 +2170,10 @@ internal fun LessonPage(
                                 val lineSize = STORY_LINE_SIZE
                                 val place = reading.storyLineAt(n)
                                 KinsokuFlow(
-                                    Modifier.readAsOne(spokenLine(line.speaker, line.words), lookUps(place, line.words), lookUp, onSentence = { onHold(place to 0) }),
+                                    Modifier.readAsOne(
+                                        spokenLine(line.speaker, line.words), lookUps(place, line.words), lookUp,
+                                        newWords(line.words.filter(reading::isUnknown)), onSentence = { onHold(place to 0) },
+                                    ),
                                     quoteSize = if (line.speaker != null) lineSize.sp else TextUnit.Unspecified,
                                 ) {
                                     line.speaker?.let {

@@ -4,6 +4,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -42,21 +43,30 @@ internal fun spokenLine(speaker: String?, words: List<ReadingWord>): AnnotatedSt
     append(spokenWords(words))
 }
 
+/** The state of a line with new words in it, naming them, since the line is one stop and its words aren't: "New word: くうこう". */
+internal fun newWords(words: List<ReadingWord>): String? {
+    val new = words.map { WordSpeech.said(it) }.distinct()
+    return if (new.isEmpty()) null else "New ${if (new.size == 1) "word" else "words"}: ${new.joinToString("、")}"
+}
+
 private fun japanese(text: String) = AnnotatedString(text, SpanStyle(localeList = WordSpeech.JAPANESE))
 
 /**
  * Reads everything under this as the one sentence [said], with an action to
- * look up each of [words], once for a word written there twice. [onSentence]
+ * look up each of [words], once for a word written and read the same twice.
+ * [state] says which are new ([newWords]), as their colour shows. [onSentence]
  * is what holding a word does, where the English isn't already on the page.
  */
 internal fun Modifier.readAsOne(
     said: AnnotatedString,
     words: List<LookUp>,
     onLookUp: (Pair<Int, Int>) -> Unit,
+    state: String? = null,
     onSentence: (() -> Unit)? = null,
 ): Modifier = clearAndSetSemantics {
     text = said
-    val actions = words.distinctBy { it.surface }.map { word ->
+    state?.let { stateDescription = it }
+    val actions = words.distinctBy { it.surface to it.said }.map { word ->
         CustomAccessibilityAction("${WordSpeech.LOOK_UP} ${word.said}") { onLookUp(word.key); true }
     } + listOfNotNull(onSentence?.let { show -> CustomAccessibilityAction(WordSpeech.SHOW_ENGLISH) { show(); true } })
     if (actions.isNotEmpty()) customActions = actions

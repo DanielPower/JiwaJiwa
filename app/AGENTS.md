@@ -110,7 +110,7 @@ rest on colour alone: they carry ○ and ×, or their names.
 A grammar lesson lays words out one `Text` each, so each paragraph, example
 line and forms cell is one stop (`ui/LessonSpeech.kt`, #676): its text, with
 a "Look up …" action a word, its Japanese said by the pinned readings
-(`WordSpeech.said`). New text drawn word by word there needs
+(`WordSpeech.said`), and a line's new words named in its state. New text drawn word by word there needs
 `readAsOne` too.
 
 ## UI text

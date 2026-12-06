@@ -1,6 +1,9 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -9,6 +12,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
 import ca.danielpower.jstudy.core.FormRow
 import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.LessonForms
@@ -116,6 +120,26 @@ class LessonSpeechTest {
         show()
         compose.onNodeWithText("ユキ: にほんだ。").assert(oneText)
         assertEquals(listOf("Look up にほん", "Look up だ"), actions("ユキ: にほんだ。").map { it.label })
+    }
+
+    @Test
+    fun `an example line says which of its words are new`() {
+        show()
+        val line = compose.onNodeWithText("ユキ: にほんだ。").fetchSemanticsNode()
+        // Both are the one word here (id 1), not started; the full stop is no word.
+        assertEquals("New words: にほん、だ", line.config[SemanticsProperties.StateDescription])
+    }
+
+    @Test
+    fun `a word written once and read two ways keeps both look-ups`() {
+        val words = listOf(
+            ReadingWord("方", "方", "かた", WordKind.WORD, 1, emptyList(), listOf(Ruby("方", "かた"))),
+            ReadingWord("方", "方", "ほう", WordKind.WORD, 2, emptyList(), listOf(Ruby("方", "ほう"))),
+        )
+        compose.setContent {
+            Box(Modifier.size(10.dp).readAsOne(spokenWords(words), lookUps(0, words), {}))
+        }
+        assertEquals(listOf("Look up かた", "Look up ほう"), actions("かたほう").map { it.label })
     }
 
     @Test
