@@ -197,6 +197,10 @@ internal object Tokens {
         t.surface == "あれ" && t.pos == "動詞" && t.base == "ある" && t.form.startsWith("命令") &&
             next?.surface in setOf("？", "！", "?", "!") ->
             Morpheme("あれ", "感動詞", "*", "*", "*", "*", "あれ", "あれ")
+        // あれ ending a statement (昔から、ずっとあれ。) is "that", not ある's old command "be!", which casual speech never uses.
+        t.surface == "あれ" && t.pos == "動詞" && t.base == "ある" && t.form.startsWith("命令") &&
+            next?.surface !in setOf("？", "！", "?", "!") ->
+            Morpheme("あれ", "名詞", "代名詞", "一般", "*", "*", "あれ", "あれ")
         // あの on its own, with nothing before or after it (a table's あの), is "that", not the "um" of a pause.
         t.surface == "あの" && t.pos == "フィラー" && prev == null && next == null ->
             Morpheme("あの", "連体詞", "*", "*", "*", "*", "あの", "あの")
