@@ -43,6 +43,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.SpanStyle
@@ -59,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Direction
+import ca.danielpower.jstudy.core.GrammarOpens
 import ca.danielpower.jstudy.core.Kanjis
 import ca.danielpower.jstudy.core.StudyClock
 import ca.danielpower.jstudy.data.GrammarRow
@@ -205,44 +208,63 @@ private fun ColumnScope.GrammarList(rows: List<GrammarRow>, vm: AppViewModel) {
             if (!row.seen && rows.indexOf(row) == met) {
                 SectionLabel("Not yet", Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 4.dp))
             }
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clickable(enabled = row.seen) { vm.openGrammar(row.pageId) }
-                    .padding(horizontal = 24.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                val stacked = stackGrammarRow(row.topic.title, tightRows())
-                val pattern: @Composable (Modifier) -> Unit = { modifier ->
-                    Text(
-                        patternName(row.topic.title),
-                        fontFamily = Gothic,
-                        fontWeight = if (row.seen) FontWeight.Bold else FontWeight.Normal,
-                        fontSize = 18.sp,
-                        color = if (row.seen) LocalContentColor.current else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = modifier,
-                    )
-                }
-                val where = row.taughtIn?.let { c -> if (c.series.single) c.series.title else "${c.series.title} ${c.chapter.number}" }
-                val about: @Composable () -> Unit = {
-                    Text(
-                        listOfNotNull(where.takeIf { row.seen }, inSentence(row.topic.titleEn)).joinToString(" · "),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = if (stacked) TextAlign.Start else TextAlign.End,
-                    )
-                }
-                // Beside each other, a long English squeezes the pattern to a character a line at large text or on a narrow phone.
-                if (stacked) Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    pattern(Modifier)
-                    about()
-                } else {
-                    pattern(Modifier.weight(1f))
-                    about()
-                }
-            }
+            val where = row.taughtIn?.let { c -> if (c.series.single) c.series.title else "${c.series.title} ${c.chapter.number}" }
+            GrammarListRow(
+                row.topic.title, row.topic.titleEn, row.seen,
+                taught = where.takeIf { row.seen },
+                opens = if (row.seen) null else GrammarOpens.line(row.opensIn?.let { GrammarOpens.Where(it.series.title, it.chapter.number, it.series.single) }),
+                tight = tightRows(),
+                onOpen = { vm.openGrammar(row.pageId) },
+            )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(horizontal = 24.dp))
+        }
+    }
+}
+
+/**
+ * A met topic opens its page. One not met yet is no button, and says where its lesson opens (#893); a screen
+ * reader gets the same sentence.
+ */
+@Composable
+internal fun GrammarListRow(title: String, titleEn: String, seen: Boolean, taught: String?, opens: String?, tight: Boolean, onOpen: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .then(
+                if (seen) Modifier.clickable(onClick = onOpen)
+                else Modifier.semantics(mergeDescendants = true) { contentDescription = GrammarOpens.spoken(patternName(title), inSentence(titleEn), opens.orEmpty()) },
+            )
+            .padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        val stacked = stackGrammarRow(title, tight)
+        val pattern: @Composable (Modifier) -> Unit = { modifier ->
+            Text(
+                patternName(title),
+                fontFamily = Gothic,
+                fontWeight = if (seen) FontWeight.Bold else FontWeight.Normal,
+                fontSize = 18.sp,
+                color = if (seen) LocalContentColor.current else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = modifier,
+            )
+        }
+        val about: @Composable () -> Unit = {
+            Text(
+                listOfNotNull(taught, inSentence(titleEn)).joinToString(" · "),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = if (stacked || opens != null) TextAlign.Start else TextAlign.End,
+            )
+        }
+        // Beside each other, a long English squeezes the pattern to a character a line at large text or on a narrow phone.
+        if (stacked || opens != null) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            pattern(Modifier)
+            about()
+            if (opens != null) Text(opens, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            pattern(Modifier.weight(1f))
+            about()
         }
     }
 }
