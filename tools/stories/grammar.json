@@ -1804,5 +1804,114 @@
       "Could is ～ことができた, and couldn't is ～ことができなかった: 泳ぐことができなかった, I couldn't swim.",
       "After a noun for something you do, it's just ができる: ギターができる, can play the guitar."
     ]
+  },
+  {
+    "id": "hajimeru",
+    "title": "～始める / ～続ける / ～終わる",
+    "title_en": "Start, keep on, finish",
+    "forms_en": [
+      "start to",
+      "keep on",
+      "finish"
+    ],
+    "points": [
+      "hajimeru",
+      "tsuzukeru",
+      "owaru"
+    ],
+    "summary": "Add ～始める to a verb as it is before ます to say something starts, ～続ける that it keeps going, and ～終わる that it's done: 読み始める, start reading; 読み終わる, finish reading.",
+    "parts": [
+      [
+        "雨が、降り始めた。",
+        "It started to rain."
+      ],
+      "Take the verb as it is before ます and add ～始める, ～続ける or ～終わる: 降ります, 降り始める; 食べます, 食べ終わる; します, し続ける. The new verb changes like the one on the end: 降り始めた, 食べ終わった.",
+      [
+        "その本、もう読み終わった？",
+        "Have you finished that book yet?"
+      ],
+      "～終わる is for finishing something you were doing. For a thing that ends by itself, like a class, use 終わる on its own: 授業が終わった."
+    ],
+    "forms": {
+      "head": [
+        "Verb",
+        "Start",
+        "Keep on",
+        "Finish"
+      ],
+      "rows": [
+        [
+          "読む",
+          "読み始める",
+          "読み続ける",
+          "読み終わる",
+          "read"
+        ],
+        [
+          "書く",
+          "書き始める",
+          "書き続ける",
+          "書き終わる",
+          "write"
+        ],
+        [
+          "食べる",
+          "食べ始める",
+          "食べ続ける",
+          "食べ終わる",
+          "eat"
+        ],
+        [
+          "飲む",
+          "飲み始める",
+          "飲み続ける",
+          "飲み終わる",
+          "drink"
+        ],
+        [
+          "する",
+          "し始める",
+          "し続ける",
+          "し終わる",
+          "do"
+        ]
+      ]
+    },
+    "more": [
+      [
+        "三時間、歩き続けた。",
+        "We kept walking for three hours."
+      ],
+      "Politely, only the last verb changes: 読み始めます, 読み終わりました."
+    ]
+  },
+  {
+    "id": "tame",
+    "title": "～ため(に)",
+    "title_en": "For, in order to",
+    "points": [
+      "tame"
+    ],
+    "summary": "～ために says who or what something is for: 家族のために, for my family. After a verb, it says what you do it for: 会うために, in order to meet.",
+    "parts": [
+      [
+        "私たちの家のために、歌います。",
+        "I'll sing it for our house."
+      ],
+      "After a noun, put の first: 家族のために, 友達のために. After a verb, use the verb as it is in the dictionary: 会うために, 勉強するために. The に can be left off: 家族のため.",
+      [
+        "試験のために、毎日勉強している。",
+        "I'm studying every day for the exam."
+      ],
+      "～ために looks ahead, to what you want to happen. ～から looks back, to why: 試験のために勉強する, to pass the exam; 試験があるから勉強する, because there's an exam."
+    ],
+    "more": [
+      [
+        "家族のために、働いている。",
+        "I work for my family."
+      ],
+      "Before another noun, it's のための: 家のためのライブ, a show for the house.",
+      "In notices and the news, ため after a noun with の, or after a past verb, gives a cause instead of a goal: 雨のため, because of the rain. It's the written, formal way to say why."
+    ]
   }
 ]
