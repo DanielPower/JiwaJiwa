@@ -157,6 +157,15 @@ class HorizontalTextTest {
     }
 
     @Test
+    fun `puts the name above rather than start a line with a closing bracket`() {
+        // Kenta's Team 10 beside ノゾミ (#972): 言ってほしかったです fills a wrapped line, its ！ hangs,
+        // and the 」 after it can neither hang too nor carry anything down, so it would wrap alone.
+        val words = quote("「", "…", "最初", "から", "、", "そう", "言ってほしかったです", "！", "」")
+        assertEquals(listOf(0..5, 6..7, 8..8), HorizontalText.scriptLines(words, 14.5f, 3f, em = 1f))
+        assertEquals(listOf(0 until 0, 0..5, 6..8), HorizontalText.spoken(words, 14.5f, 3f, em = 1f))
+    }
+
+    @Test
     fun `keeps the name beside a word too wide for any line`() {
         val words = quote("「", "いらっしゃいませえええ", "」")
         assertEquals(HorizontalText.lines(words, 9f, 3f, 4f, 1f), HorizontalText.spoken(words, 9f, 3f, em = 1f))
