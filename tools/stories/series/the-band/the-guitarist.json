@@ -31,6 +31,6 @@
     [["リン|「…いいよ。やる。」", "\"…Okay. I'm in.\""], ["ダイチ|「やった！」", "\"Yes!\""]],
     [["ダイチ|「ユキさんも、やるよね？」", "\"You're in too, right, Yuki?\""]],
     [["ユキ|「…うん。やる。」", "\"…Yeah. I'm in.\""]],
-    [["夏の夜の公園で、三人のバンドができた。", "On a summer night in the park, a band of three was born."]]
+    [["夏の夜の公園で、三人のバンドができた。", "On a summer night in the park, a band of three was born.", {"senses": {"できる": "to be formed"}}]]
   ]
 }

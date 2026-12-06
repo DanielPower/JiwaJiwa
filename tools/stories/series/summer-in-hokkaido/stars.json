@@ -30,7 +30,7 @@
     [["ユキさんは、星の写真を撮った。", "Yuki took a picture of the stars."], ["でも、写真の中の星は、ちょっとだけ。", "But only a few stars came out in the photo."]],
     [["ユキ|「写真は、無理だね。」", "\"Photos can't do it.\""], ["ユキ|「今夜は、写真じゃなくて、ちゃんと見ておく。」", "\"Tonight, no photos. I'll take a good look, so I remember it.\""]],
     [["ユキ|「この空の曲、作りたいな。」", "\"I want to write a song about this sky.\""], ["ソラ|「新しい曲？」", "\"A new song?\""], ["ユキ|「うん。北海道の夏の曲。」", "\"Yeah. A Hokkaido summer song.\""]],
-    [["ケンタ|「…できたら、俺も聞きたい。」", "\"…When it's done, I want to hear it.\""]],
+    [["ケンタ|「…できたら、俺も聞きたい。」", "\"…When it's done, I want to hear it.\"", {"senses": {"できる": "to be finished"}}]],
     [["父が、ケンタさんの近くで、空を見ている。", "Dad's looking at the sky beside Kenta."]],
     [["お父さん|「漁師は、星を見て、明日の海を考えるんだよ。」", "\"A fisherman looks at the stars and thinks about tomorrow's sea.\""]],
     [["ケンタ|「…明日の海は？」", "\"…And tomorrow's sea?\""], ["お父さん|「いい海だ！」", "\"A good one!\""], ["ケンタ|「…船は、無理です。」", "\"…Still no boats for me.\""]],
