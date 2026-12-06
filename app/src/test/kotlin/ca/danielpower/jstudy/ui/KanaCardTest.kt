@@ -8,6 +8,7 @@ import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.PathSeries
 import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.ReadKind
+import ca.danielpower.jstudy.core.SittingPace
 import ca.danielpower.jstudy.core.StepGap
 import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.StoryRow
@@ -37,11 +38,21 @@ class KanaCardTest {
         val c = card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34))
         assertEquals("Today's practice", c.tag)
         assertEquals("Kana, then 34 words", c.title)
-        // 20 checks at 4 s and 34 cards at 6 s: 284 s, about 5 minutes, where the kana alone were 2.
-        assertEquals("About 5 minutes", c.sub)
+        // 20 checks at 4 s and 34 cards answered 1.6 times at 7 s (#927): 461 s, about 8 minutes, where the kana alone were 2.
+        assertEquals("About 8 minutes", c.sub)
         assertEquals(34, c.cards)
         assertEquals("read Arrival 9 first", c.alt)
         assertEquals(arrival9.item, c.read)
+        // At your own measured pace: quicker cards, fewer repeats.
+        assertEquals("About 6 minutes", kanaCard(checks, Suggest.kanaFirst(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), 1), SittingPace(3.0, 6.0, 1.2)).sub)
+    }
+
+    @Test
+    fun `a set held back for the checks still counts in the time, and the Review tab says it comes after them`() {
+        val held = checks.copy(held = 5)
+        // 20 checks and 5 new kana asked 3 times at 4 s, plus the set's pages: 170 s.
+        assertEquals("About 3 minutes", card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0), kana = held).sub)
+        assertEquals("20 to check, then 5 new", kanaTodayLine(held))
     }
 
     @Test

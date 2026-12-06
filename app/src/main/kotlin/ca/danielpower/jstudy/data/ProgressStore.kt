@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.annotation.VisibleForTesting
 import ca.danielpower.jstudy.core.Card
+import ca.danielpower.jstudy.core.CardAnswer
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.EntryMoves
@@ -807,6 +808,21 @@ class ProgressStore(
         }
 
     // ------------------------------------------------------------ kana
+
+    /** When each kana question was answered from [sinceDay] on, in order, for [SittingPace.measure]. */
+    fun kanaAnswerTimes(sinceDay: Long): List<Long> =
+        readableDatabase.rawQuery("SELECT answered_at FROM kana_log WHERE day >= ? ORDER BY answered_at", arrayOf(sinceDay.toString())).use { c ->
+            buildList { while (c.moveToNext()) add(c.getLong(0)) }
+        }
+
+    /** Each card answered (not read or marked known) from [sinceDay] on, in order, for [SittingPace.measure]. */
+    fun cardAnswers(sinceDay: Long): List<CardAnswer> =
+        readableDatabase.rawQuery(
+            "SELECT reviewed_at, card_id, day FROM review_log WHERE kind = ? AND day >= ? ORDER BY reviewed_at",
+            arrayOf(LogKind.ANSWER.value.toString(), sinceDay.toString()),
+        ).use { c ->
+            buildList { while (c.moveToNext()) add(CardAnswer(c.getLong(0), c.getLong(1), c.getLong(2))) }
+        }
 
     fun kanaProgress(): Map<String, KanaProgress> {
         // How long each kana's last answer took, a miss as the slowest: which kana a full day checks first (#842).

@@ -177,7 +177,7 @@ class ScreenSemanticsTest {
     @Ignore("#680: the bottom tabs don't say which is selected")
     @Test
     fun `the bottom tabs say which is open`() {
-        compose.setContent { WithDefaultFonts { JStudyTheme(ThemeMode.LIGHT) { WashiNavBar(Tab.STORIES, mapOf(Tab.REVIEW to 5)) {} } } }
+        compose.setContent { WithDefaultFonts { JStudyTheme(ThemeMode.LIGHT) { WashiNavBar(Tab.STORIES, mapOf(Tab.REVIEW to TabBadge(5))) {} } } }
         assertNoUnlabelledTaps("Tabs")
         assertTabSelected("Read")
     }

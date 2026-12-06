@@ -490,8 +490,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     val limit: StateFlow<LimitPrompt?> = _limit.asStateFlow()
 
     /** Cards a review session would show now, for the Review tab's badge. */
-    private val _due = MutableStateFlow(0)
-    val due: StateFlow<Int> = _due.asStateFlow()
+    private val _due = MutableStateFlow(TabBadge(0))
+    val due: StateFlow<TabBadge> = _due.asStateFlow()
 
     /** Whether JLPT levels are shown: once you've said which you can read ([LocalShowLevels]). */
     private val _showLevels = MutableStateFlow(false)
@@ -557,6 +557,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     // A kana warm-up's chapter, opened once its row's practice is done.
     private var kanaThenStory: Long? = null
     private var kanaFromReviewTab = false
+    // Today's set waited for the sitting's checks (#842): it goes on to it once they're done (#927).
+    private var kanaSetHeld = false
+    // Kana checked earlier in the sitting, before it went on to a held set, for the done page's count.
+    private var kanaCheckedBefore = 0
     // How far the sitting's progress line has got: it never goes back when a miss adds a question.
     private var kanaProgressShown = 0f
     // The study day a new set's intro was closed on: Start studying leaves that set out then, so it still reaches the cards.
@@ -647,7 +651,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     /** Recount the Review tab's badge. Most screens do this on the way in. */
     private fun refreshBadge() {
-        _due.value = repo.dueCount(now())
+        val at = now()
+        _due.value = TabBadge(repo.cardsDue(at), (repo.kanaCounts(at)?.due ?: 0) > 0)
         _showLevels.value = repo.readLevel() != ReadLevel.NONE
     }
 
@@ -993,12 +998,17 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
      * lesson before them, if any), and its chapter opens when the sitting's done.
      */
     private fun beginKana(thenCards: Boolean, more: Boolean = false, withSet: Boolean = true, warmUp: Pair<List<String>, KanaLesson?>? = null) {
-        if (!more) kanaFromReviewTab = _screen.value is Screen.ReviewTab
+        if (!more) {
+            kanaFromReviewTab = _screen.value is Screen.ReviewTab
+            kanaCheckedBefore = 0
+        }
         if (warmUp == null) kanaThenStory = null
         kanaThenCards = thenCards
         startKanaSitting()
-        val s = repo.kanaSession(now(), more, withSet, warmUp?.first)
+        val at = now()
+        val s = repo.kanaSession(at, more, withSet, warmUp?.first)
         kanaSession = s
+        kanaSetHeld = withSet && !more && warmUp == null && repo.kanaState().setHeld(repo.clock().dayOf(at), at)
         kanaIntro = null
         kanaLessonsAfter = emptyList()
         if (s.newSet.isEmpty()) return askKana()
@@ -1154,10 +1164,19 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val counts = state.counts(today, at, clock.startOf(today + 1))
         val brought = s.newSet.map { it.text }.toSet()
         val practised = s.practised
+        // The checks are done, so the set they held opens: on to it in the same sitting, as Home's card promised (#927).
+        if (kanaSetHeld && state.setOpens(today, at) && !state.nextSet().isNullOrEmpty()) {
+            kanaSetHeld = false
+            kanaCheckedBefore = practised.size
+            return beginKana(thenCards = kanaThenCards, more = true)
+        }
+        kanaSetHeld = false
+        val before = kanaCheckedBefore
+        kanaCheckedBefore = 0
         _screen.value = Screen.Kana(
             KanaStep.Done(
                 learned = practised.count { it in brought },
-                checked = practised.count { it !in brought },
+                checked = before + practised.count { it !in brought },
                 chart = KanaChart(state, today),
                 later = counts.later,
                 more = state.nextSet()?.size ?: 0,

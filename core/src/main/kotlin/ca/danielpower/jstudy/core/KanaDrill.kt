@@ -5,7 +5,8 @@ import kotlin.random.Random
 /**
  * Where a kana is. New: not practised yet, so stories show its romaji.
  * Learning: practised, checked once a day until it's quick and right on
- * [KanaRules.CLEAR_DAYS] different days. Clear: learned, and kept fresh by
+ * [KanaRules.CLEAR_DAYS] different days; a right but slow answer spaces its
+ * checks out ([KanaRules.slowGap]). Clear: learned, and kept fresh by
  * reading, with a weekly check for the first month; a missed check costs
  * it one day, back in Learning.
  */
@@ -36,7 +37,10 @@ data class KanaProgress(
      * Null once it's had it.
      */
     val lateCheckAt: Long? = null,
-    /** Once clear, the study day of its next weekly check, or null once the checks are over. */
+    /**
+     * Once clear, the study day of its next weekly check, or null once the checks are over. While learning,
+     * the day of its next check after a right but slow answer ([KanaRules.slowGap]), or null for daily.
+     */
     val checkDue: Long? = null,
     val checks: Int = 0,
     /** Kana it's been taken for, most recent first. */
@@ -89,6 +93,21 @@ object KanaRules {
      */
     const val SLOW_POOL = 10
 
+    /** The longest a right but slow answer puts off a learning kana's next check, in days. */
+    const val SLOW_GAP_MAX = 8
+
+    /**
+     * Days until a learning kana's next check after a right but slow answer (#927): 1, then 2, 4 and
+     * [SLOW_GAP_MAX], doubling the gap it had ([checkDue] after its last check on [lastDay]). Slow doesn't
+     * count towards clear, which stays quick and right on [CLEAR_DAYS] days, but a slow reader then sees
+     * each kana now and then rather than daily, so their day's checks fall. A quick answer or a miss
+     * brings it back to daily.
+     */
+    fun slowGap(checkDue: Long?, lastDay: Long?): Int {
+        val last = if (checkDue != null && lastDay != null) (checkDue - lastDay).toInt() else 0
+        return if (last <= 0) 1 else minOf(SLOW_GAP_MAX, last * 2)
+    }
+
     /** Questions between two asks of the same kana. */
     const val GAP = 3
 
@@ -123,14 +142,19 @@ data class KanaCounts(
     val learning: Int = 0,
     /** When the first of the [later] checks comes due, or null with none. */
     val laterAt: Long? = null,
+    /**
+     * Kana of today's set held back until today's checks are done ([KanaState.setOpens], #842): the
+     * sitting goes on to them after the checks, so they're waiting, not gone (#927).
+     */
+    val held: Int = 0,
 ) {
     val due get() = new + check
 
-    /** Roughly how long practising them takes, in seconds: a new kana is asked three times, a few seconds each. */
-    val seconds get() = (new * KanaRules.FIRST_RIGHTS + check) * 4
+    /** About how many questions a sitting asks: a new kana is asked [KanaRules.FIRST_RIGHTS] times, a check once. */
+    val asks get() = (new + held) * KanaRules.FIRST_RIGHTS + check
 
-    /** [seconds] in whole minutes, at least one. */
-    val minutes get() = maxOf(1, (seconds + 59) / 60)
+    /** Whether a sitting brings in a set, with its lesson and intro to read. */
+    val bringsSet get() = new + held > 0
 
     companion object {
         /**
@@ -276,7 +300,8 @@ data class KanaState(
             KanaStage.LEARNING -> if (p.introducedDay == today) {
                 p.lateCheckAt != null && p.lateCheckAt <= now
             } else {
-                (p.lastDay ?: Long.MIN_VALUE) < today && (p.lateCheckAt == null || p.lateCheckAt <= now)
+                (p.lastDay ?: Long.MIN_VALUE) < today && (p.lateCheckAt == null || p.lateCheckAt <= now) &&
+                    (p.checkDue == null || p.checkDue <= today)
             }
             KanaStage.CLEAR -> p.checkDue != null && p.checkDue <= today
         }
@@ -320,11 +345,15 @@ data class KanaState(
      * Whether practice brings in a new set now: one a day, and while more than [KanaRules.SLOW_POOL] are
      * slow, only once the day's checks are done (#842).
      */
-    fun setOpens(today: Long, now: Long): Boolean =
-        lastSetDay != today && !(slowPool > KanaRules.SLOW_POOL && due(today, now).isNotEmpty())
+    fun setOpens(today: Long, now: Long): Boolean = lastSetDay != today && !setHeld(today, now)
+
+    /** Whether today's set waits only for today's checks: it opens in the same sitting once they're done. */
+    fun setHeld(today: Long, now: Long): Boolean =
+        lastSetDay != today && slowPool > KanaRules.SLOW_POOL && due(today, now).isNotEmpty() && !nextSet().isNullOrEmpty()
 
     fun counts(today: Long, now: Long, tomorrow: Long = Long.MAX_VALUE): KanaCounts = KanaCounts(
         new = if (!setOpens(today, now)) 0 else nextSet()?.size ?: 0,
+        held = if (setHeld(today, now)) nextSet()?.size ?: 0 else 0,
         check = due(today, now).size,
         clear = toLearn.count { stage(it) == KanaStage.CLEAR },
         total = toLearn.size,
@@ -556,11 +585,12 @@ class KanaSession(
                             if (days >= KanaRules.CLEAR_DAYS) {
                                 p.copy(stage = KanaStage.CLEAR, passDays = days, checkDue = today + KanaRules.CHECK_DAYS)
                             } else {
-                                p.copy(passDays = days)
+                                p.copy(passDays = days, checkDue = null)
                             }
                         }
-                        correct -> p
-                        else -> p.copy(passDays = 0)
+                        // Right but slow: no step towards clear, but its next check is further off (#927).
+                        correct -> p.copy(checkDue = today + KanaRules.slowGap(p.checkDue, p.lastDay))
+                        else -> p.copy(passDays = 0, checkDue = null)
                     }.copy(lastDay = today, lateCheckAt = null)
                 }
                 item.needed = if (correct) item.needed - 1 else maxOf(item.needed, 1)

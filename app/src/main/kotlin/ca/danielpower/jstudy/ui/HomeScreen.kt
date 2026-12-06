@@ -82,6 +82,7 @@ import ca.danielpower.jstudy.core.KanaFirst
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.Recent
+import ca.danielpower.jstudy.core.SittingPace
 import ca.danielpower.jstudy.core.Streak
 import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordDay
@@ -229,12 +230,12 @@ internal class KanaCard(val tag: String, val title: String, val sub: String, val
 
 /**
  * Home's card while [kana] lead (#842): one sitting with one time, the kana and then the reviews the tap
- * runs ("Kana, then 34 words · About 11 minutes"), with no counts to read; they're on the Review tab. The
+ * runs ("Kana, then 34 words · About 11 minutes", at your own [pace], #927), with no counts to read; they're on the Review tab. The
  * "or" line names the chapter to read first instead, with its story ("or read Arrival 9 first").
  */
-internal fun kanaCard(kana: KanaCounts, first: KanaFirst<ChapterEntry>): KanaCard {
+internal fun kanaCard(kana: KanaCounts, first: KanaFirst<ChapterEntry>, pace: SittingPace = SittingPace.DEFAULT): KanaCard {
     val cards = first.reviews
-    val minutes = Suggest.sittingMinutes(kana, cards)
+    val minutes = Suggest.sittingMinutes(kana, cards, pace)
     val read = when (val then = first.then) {
         is NextUp.Read -> then.chapter
         is NextUp.Review -> then.orRead
@@ -281,7 +282,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
     val story = nextContent(d.next, d, vm).naming(d.branch, d.branchGenre) { vm.openStory(it) }
     val kana = kanaLeading(d)
     val c = if (kana == null) story else {
-        val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway))
+        val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway), d.sittingPace)
         NextContent(
             card.tag,
             // Ochre, the colour of what you're still learning, like the learning count.

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -254,8 +255,21 @@ enum class Tab(val label: String, val icon: ImageVector) {
     DICTIONARY("Dictionary", WashiIcons.Search),
 }
 
+/**
+ * What waits behind a tab (#927): the word [cards] due as its number, and whether [kana] wait, a dot
+ * while there are no cards. The two are never added: a kana check and a card aren't the same size.
+ */
+data class TabBadge(val cards: Int, val kana: Boolean = false) {
+    /** What a screen reader says after the tab's name, or null with nothing waiting. */
+    val said: String?
+        get() = listOfNotNull(
+            cards.takeIf { it > 0 }?.let { if (it == 1) "1 card due" else "$it cards due" },
+            "kana to practice".takeIf { kana },
+        ).joinToString(", ").ifEmpty { null }
+}
+
 @Composable
-fun WashiNavBar(current: Tab, badges: Map<Tab, Int> = emptyMap(), onSelect: (Tab) -> Unit) {
+fun WashiNavBar(current: Tab, badges: Map<Tab, TabBadge> = emptyMap(), onSelect: (Tab) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         BoxWithConstraints(
@@ -293,14 +307,18 @@ fun WashiNavBar(current: Tab, badges: Map<Tab, Int> = emptyMap(), onSelect: (Tab
                         // The icon's size alone, so a count over its corner never moves the label.
                         Box(Modifier.size(22.dp)) {
                             Icon(tab.icon, contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
-                            val count = badges[tab] ?: 0
-                            if (count > 0) NavBadge(count, Modifier.align(Alignment.TopEnd))
+                            val badge = badges[tab]
+                            if (badge != null && badge.cards > 0) {
+                                NavBadge(badge.cards, Modifier.align(Alignment.TopEnd))
+                            } else if (badge?.kana == true) {
+                                NavDot(Modifier.align(Alignment.TopEnd))
+                            }
                         }
-                        val due = badges[tab] ?: 0
+                        val said = badges[tab]?.said
                         Text(
                             tab.label,
-                            // The badge says nothing of its own: a screen reader hears the count after the tab's name.
-                            modifier = if (due > 0) Modifier.semantics { contentDescription = "${tab.label}, $due due" } else Modifier,
+                            // The badge says nothing of its own: a screen reader hears what waits after the tab's name.
+                            modifier = if (said != null) Modifier.semantics { contentDescription = "${tab.label}, $said" } else Modifier,
                             fontSize = labelSize,
                             lineHeight = lineHeight,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
@@ -335,6 +353,19 @@ private fun NavBadge(count: Int, modifier: Modifier) {
             .offset(x = 10.dp, y = (-4).dp)
             .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp))
             .padding(horizontal = 4.dp),
+    )
+}
+
+/** Kana waiting and no cards: a dot, since a count of kana checks would read as cards. */
+@Composable
+private fun NavDot(modifier: Modifier) {
+    Box(
+        modifier
+            .clearAndSetSemantics {}
+            .wrapContentSize(Alignment.TopEnd, unbounded = true)
+            .offset(x = 4.dp, y = (-2).dp)
+            .size(8.dp)
+            .background(MaterialTheme.colorScheme.primary, CircleShape),
     )
 }
 

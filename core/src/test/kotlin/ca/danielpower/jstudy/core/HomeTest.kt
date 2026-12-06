@@ -507,10 +507,9 @@ class HomeTest {
     @Test
     fun `a sitting's time counts the reviews the kana go on to, not just the kana (#842)`() {
         val kana = KanaCounts(new = 0, check = 20, clear = 0, total = 105)
-        assertEquals(2, kana.minutes)
-        // 20 checks at 4 s, then 34 cards at 6 s: 284 s.
-        assertEquals(5, Suggest.sittingMinutes(kana, 34))
-        assertEquals(kana.minutes, Suggest.sittingMinutes(kana, 0))
+        // 20 checks at 4 s, then 34 cards answered 1.6 times each at 7 s (#927): 461 s.
+        assertEquals(8, Suggest.sittingMinutes(kana, 34))
+        assertEquals(2, Suggest.sittingMinutes(kana, 0))
         assertEquals(1, Suggest.sittingMinutes(KanaCounts(new = 0, check = 1, clear = 0, total = 105), 0))
     }
 
