@@ -104,6 +104,8 @@ class ReaderTrapsTest {
         Case("毎日、聞いてる。", "毎日", "毎日", "まいにち", "まいにち"),
         Case("「です、ます」は大事。", "ます", "ます", "ます", null, "masu"),
         Case("ご、ごめん。", "ご", "ご", "ご", null),
+        // も after a word and before もう is the particle, not a stutter.
+        Case("手も、もう大丈夫だ。", "も", "も", "も", null, "mo"),
         Case("スマホを見た。", "スマホ", "スマホ", "すまほ", "スマホ"),
         Case("スマホで、写真を撮った。", "スマホ", "スマホ", "すまほ", "スマホ"),
         Case("スマホで、写真を撮った。", "で", "で", "で", null, "de"),
@@ -419,6 +421,40 @@ class ReaderTrapsTest {
                 assertTrue("to make (a friend)" in e.message!!, e.message)
             }
             assertFailsWith<IllegalStateException> { tools.reader.sense(dekita, "to make a friend", null) }
+        }
+    }
+
+    @Test
+    fun `できる is made of a friend or a thing, done as できている, and "can" elsewhere`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            fun meaning(text: String): String {
+                val w = tools.reader.words(text).first { it.lemma == "できる" }
+                return w.gloss ?: tools.lexicon.senseGlosses(w.wordId ?: return "no entry")[w.sense ?: 0].first()
+            }
+            val wanted = listOf("友達、できたよ。", "うん、友達、できたよ！", "友達は、ちゃんとできた。").associateWith { "to make (a friend)" } +
+                listOf("彼女は、できた？", "やっと、お金ができた。").associateWith { "to get (a girlfriend, free time, etc.)" } +
+                listOf("まだ、できていないの。", "まだ、できてない。", "もう、できてる。").associateWith { "to be finished" } +
+                listOf("お菓子も、もうできた。", "最後の言葉、できた。", "ツアーの動画、できました。").associateWith { "to be made" } +
+                listOf("ご飯ができた。", "ご飯、できたら呼ぶね。", "お風呂、できたよ！", "お風呂、できてるよ。").associateWith { "to be ready" } +
+                listOf("次は、できるよ。", "僕も、できた！", "料理ができる。", "みんなができた。", "日本語ができた。", "ピアノができた。", "宿題ができた？", "この箱は、木でできている。").associateWith { "to be able to do" }
+            assertEquals(wanted, wanted.mapValues { (text, _) -> meaning(text) })
+        }
+    }
+
+    @Test
+    fun `someone's 字 is their handwriting, and other 字 a character`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            fun meaning(text: String): String {
+                val w = tools.reader.words(text, names = setOf("ソラ")).first { it.lemma == "字" }
+                return w.gloss ?: tools.lexicon.senseGlosses(w.wordId ?: return "no entry")[w.sense ?: 0].first()
+            }
+            val wanted = listOf("僕の字だ。", "ソラの字で！", "木村さんの字だ。", "生徒の字だ。", "彼の字だ。", "母の字だ。", "子供の字だ。").associateWith { "handwriting" } +
+                listOf("メニューの字が、読みにくい。", "大阪の字の前で止まった。", "古い字だ。", "日本の字は難しい。").associateWith { "character (esp. kanji)" }
+            assertEquals(wanted, wanted.mapValues { (text, _) -> meaning(text) })
         }
     }
 

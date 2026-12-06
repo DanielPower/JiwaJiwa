@@ -38,6 +38,34 @@ internal object TokenRepairs {
     /** Counted nouns the tokenizer keeps whole, a number and its counter in one token: 一つ, ひとり. */
     private val COUNTED = setOf("一つ", "二つ", "三つ", "1つ", "１つ", "2つ", "２つ", "ひとつ", "ふたつ", "一人", "二人", "ひとり", "ふたり")
 
+    /** Whether [t] is できる, which the stories pin "to be able to do". */
+    private fun dekiru(t: Morpheme) = t.pos == "動詞" && t.base in setOf("できる", "出来る")
+
+    /** Who or what the word at [w] is said of: the noun before it, past a が, は or も, a comma and an adverb (お菓子も、もうできた). */
+    private fun saidOf(w: Window): Morpheme? {
+        for (k in 1..4) {
+            val t = w.at(-k) ?: return null
+            val skipped = (t.pos == "助詞" && t.base in setOf("が", "は", "も")) || (t.pos == "記号" && t.pos2 == "読点") || t.pos == "副詞"
+            if (!skipped) return t
+        }
+        return null
+    }
+
+    /** What you come to have, which makes できる "to make (a friend)" or "to get": 友達ができた, 彼女はできた？, お金ができた. */
+    private val GOTTEN = setOf("友達", "友だち", "彼女", "彼氏", "恋人", "家族", "子供", "赤ちゃん", "お金", "時間")
+
+    /** Things that get ready rather than finished: ご飯ができた, お風呂、できてるよ, it's ready. */
+    private val READY = setOf("ご飯", "料理", "弁当", "準備", "お風呂", "風呂")
+
+    /**
+     * Things that get made or get ready, so できた said of one is "to be made" (曲ができた) or ready. Any other noun
+     * keeps "can": 日本語ができた is "could speak Japanese", not "Japanese was made".
+     */
+    private val MADE = READY + setOf(
+        "お菓子", "ケーキ", "カレー", "パン", "曲", "歌", "言葉", "店", "家", "建物", "部屋", "バンド", "動画", "写真",
+        "ポスター", "プレゼント", "絵", "地図",
+    )
+
     /** Whether [w]'s next tokens count something more: a number and a counter (一回, 三本, 1つ), or one token of both (一つ). */
     private fun moreOf(w: Window): Boolean {
         val number = w.next ?: return false
@@ -648,6 +676,31 @@ internal object TokenRepairs {
         // So is もう before ちょっと or すこし, "a little more" (もうちょっとだ). The tokenizer keeps もう少し whole, a word of its own.
         Repair("もう before a little", "もうちょっと頑張ろう。") {
             if (t.surface == "もう" && t.pos == "副詞" && next?.surface in setOf("ちょっと", "すこし", "少し")) t.copy(sense = "more") else null
+        },
+        // できる is pinned "to be able to do", what most of the stories mean by it. What it's said of gives its other
+        // everyday senses: a friend (友達、できたよ) is made, something made (ご飯ができた, 曲ができた) is made or ready, and
+        // できている is done (まだ、できていない, not finished yet).
+        Repair("できる of a friend", "友達、できたよ。") {
+            val of = saidOf(this)?.base
+            when {
+                !dekiru(t) || of !in GOTTEN -> null
+                of in setOf("友達", "友だち") -> t.copy(sense = "to make (a friend)")
+                else -> t.copy(sense = "to get (a girlfriend, free time, etc.)")
+            }
+        },
+        Repair("できている, done", "まだ、できていない。") {
+            val next = next
+            val done = (next?.surface == "て" && next.pos == "助詞" && after?.base == "いる") ||
+                (next?.pos == "動詞" && next.pos2 == "非自立" && next.base == "てる")
+            // 木でできている is what it's made of, not done.
+            val madeOf = prev?.surface == "で" && prev?.pos == "助詞"
+            if (dekiru(t) && done && !madeOf) t.copy(sense = if (saidOf(this)?.base in READY) "to be ready" else "to be finished") else null
+        },
+        Repair("できた of a thing", "ご飯ができた。") {
+            // Past, plain or polite: できた, できました.
+            val past = next?.pos == "助動詞" && (next?.base == "た" || (next?.base == "ます" && after?.base == "た"))
+            val of = saidOf(this)?.base
+            if (dekiru(t) && past && of in MADE) t.copy(sense = if (of in READY) "to be ready" else "to be made") else null
         },
         // ます quoted with です (「です、ます」) is the ending, not 鱒, a trout.
         Repair("ます quoted with です", "「です、ます」は大事。") {
