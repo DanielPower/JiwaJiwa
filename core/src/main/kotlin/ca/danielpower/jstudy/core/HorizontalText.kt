@@ -142,6 +142,63 @@ object HorizontalText {
         lines(words, maxWidth, indent = column, wrapIndent = if (column > 0f) column + em else 0f, hang = em)
 
     /**
+     * [spoken], with each of the paragraph's [sentences] (ranges of [words])
+     * starting a line of its own, for a page with its English under each
+     * sentence (#843). A word past the sentences (a note's marker) ends the
+     * last one. The first sentence is set as [spoken] sets it; the rest
+     * start where its wrapped lines do, so a quote's later sentences stay in
+     * line after its speaker's name. Each sentence's lines, by word index
+     * in [words].
+     */
+    fun sentenceLines(words: List<FlowWord>, sentences: List<IntRange>, maxWidth: Float, column: Float, em: Float): List<List<IntRange>> {
+        if (sentences.isEmpty()) return listOf(spoken(words, maxWidth, column, em))
+        val ranges = sentences.mapIndexed { k, s -> if (k == sentences.size - 1) s.first until words.size else s }
+        var indent = 0f
+        return ranges.mapIndexed { k, range ->
+            val part = words.subList(range.first, range.last + 1)
+            val lines = if (k == 0) {
+                spoken(part, maxWidth, column, em).also { first ->
+                    val above = first.firstOrNull()?.isEmpty() == true
+                    indent = if (column <= 0f) 0f else (if (above) 0f else column) + em
+                }
+            } else {
+                lines(part, maxWidth, indent = indent, wrapIndent = indent, hang = em)
+            }
+            lines.map { r -> if (r.isEmpty()) r else (r.first + range.first)..(r.last + range.first) }
+        }
+    }
+
+    /**
+     * Fills pages [pageHeight] tall with blocks: each paragraph's sentences,
+     * each [heights] tall (its lines and the English under it), with [gap]
+     * between paragraphs on the same page. Pages break only between blocks,
+     * so a sentence never leaves its English behind; a block taller than a
+     * page has a page of its own. Each page lists its blocks as (paragraph,
+     * sentence).
+     */
+    fun blockPages(heights: List<List<Float>>, gap: Float, pageHeight: Float): List<List<Pair<Int, Int>>> {
+        val pages = ArrayList<List<Pair<Int, Int>>>()
+        var page = ArrayList<Pair<Int, Int>>()
+        var y = 0f
+        heights.forEachIndexed { p, blocks ->
+            blocks.forEachIndexed { s, h ->
+                val space = if (page.isEmpty()) 0f else if (s == 0) gap else 0f
+                if (page.isNotEmpty() && y + space + h > pageHeight) {
+                    pages += page
+                    page = ArrayList()
+                    y = 0f
+                } else {
+                    y += space
+                }
+                page += p to s
+                y += h
+            }
+        }
+        if (page.isNotEmpty()) pages += page
+        return pages
+    }
+
+    /**
      * Fills pages [pageHeight] tall with the [paragraphs]' lines, each
      * [lineHeight] tall, with [gap] between paragraphs on the same page.
      * Pages break between paragraphs: one that doesn't fit what's left of a

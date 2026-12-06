@@ -238,7 +238,11 @@ version 9 deleted the old kana cards):
   stories bring them back. Their word pane is cut down (#604): the word,
   its romaji, the speaker, the one sense its line uses (a warm-up's own
   `senses` pin, たかい "expensive") and "Full entry →"; no "also …", no
-  "New" or other status line, no other senses. Home leads with the next unread warm-up, ahead
+  "New" or other status line, no other senses. Each sentence has its English on a
+  quiet line under it, so they're always set horizontally; from Arrival on
+  it's a hold away, as before. Warm-up 1 opens its first word's pane on its
+  own, with "Tap any word to see what it means.", until you've tapped a word
+  yourself (the `word_tapped` value; JWJ Lesson Planner, #843). Home leads with the next unread warm-up, ahead
   of kana practice, until all five are read; any can be left for another
   day. Everyone else never sees them, and the main path doesn't depend on
   them (the solver runs without them).

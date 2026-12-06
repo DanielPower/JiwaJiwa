@@ -400,6 +400,21 @@ data class StoryReading(
     /** Each paragraph's sentences; the translations follow this order. */
     private val sentences = paragraphs.map(::sentenceRanges)
 
+    /**
+     * Whether each sentence has its English on a line under it (#843): a kana warm-up's, read
+     * before Arrival by someone who knows no Japanese yet. From Arrival on, a sentence's
+     * English is a hold away. Warm-ups are always set horizontally, so the line sits under its sentence.
+     */
+    val glossed: Boolean get() = warmUp && lesson == null
+
+    /** Paragraph [p]'s sentences, each with its English, where the text has it. */
+    fun sentencesOf(p: Int): List<StorySentence> {
+        val ranges = sentences.getOrNull(p) ?: return emptyList()
+        val translations = story.translations.takeIf { it.size == sentences.sumOf { s -> s.size } }
+        val before = sentences.take(p).sumOf { it.size }
+        return ranges.mapIndexed { j, r -> StorySentence(r, translations?.get(before + j)?.takeIf { it.isNotBlank() }) }
+    }
+
     /** The sentence holding word [i] of paragraph [p]; a line of [fromStories] is one sentence. */
     fun sentence(p: Int, i: Int): StorySentence? {
         val n = p - storyLineAt(0)
@@ -1639,6 +1654,20 @@ class Repository internal constructor(
 
     fun isWarmUp(story: StoryRef): Boolean = catalog.chapter(story.pathId)?.first?.prologue == true
 
+    /**
+     * Whether chapter [story] is the first kana warm-up and you've never tapped a word: its
+     * first word's pane then opens on its own, to show what a tap does (#843).
+     */
+    fun showsTapIntro(story: StoryRef): Boolean {
+        val (series, chapter) = catalog.chapter(story.pathId) ?: return false
+        return series.prologue && chapter.number == 1 && store.getValue(WORD_TAPPED) == null
+    }
+
+    /** You've tapped a word in a story yourself, so no pane opens on its own again. */
+    fun wordTapped() {
+        if (store.getValue(WORD_TAPPED) == null) store.setValues(mapOf(WORD_TAPPED to "1"))
+    }
+
     /** Whether chapter [id]'s text has any of [kana]: read only for the chapters asked about, which have nothing else new. */
     private fun hasKana(id: String, kana: Collection<String>): Boolean = chapterTexts[id]?.body?.let { body -> kana.any { it in body } } == true
 
@@ -2820,6 +2849,8 @@ class Repository internal constructor(
         private const val GENRES_LIKED = "genres_liked"
         /** Whether Read's note about the library is still to show: [NOTE_SHOW] or [NOTE_SEEN]. */
         private const val LIBRARY_NOTE = "library_note"
+        /** Set once you've tapped a word in a story yourself ([showsTapIntro]). */
+        internal const val WORD_TAPPED = "word_tapped"
         private const val NOTE_SHOW = "show"
         private const val NOTE_SEEN = "seen"
         /** The kana notes shown, each with the chapter it's shown in ([KanaNotes.format]). */
