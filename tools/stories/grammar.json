@@ -1465,5 +1465,67 @@
       ],
       "Don't mix it up with ～ても after a verb's て form: 雨が降っても, even if it rains. 読んでも is ～ても too, with its て softened to で."
     ]
+  },
+  {
+    "id": "causative",
+    "title": "～せる / ～させる",
+    "title_en": "Make or let someone do",
+    "points": [
+      "causative"
+    ],
+    "summary": "～せる / ～させる on a verb says someone makes or lets another person do it: やらせる, let someone do it. やらせてください asks to be let: let me do it.",
+    "parts": [
+      [
+        "私にやらせてください。",
+        "Let me do it."
+      ],
+      "To make it, change a verb's last sound to the あ row and add ～せる: やる, やらせる; 待つ, 待たせる. A final う becomes わ: 歌う, 歌わせる. A る verb swaps る for ～させる: 食べる, 食べさせる. する is させる, and 来る is irregular: kosaseru.",
+      [
+        "母は、妹に野菜を食べさせた。",
+        "Mom made my little sister eat her vegetables."
+      ],
+      "Who does it takes に when the verb already has a を: 妹に野菜を食べさせた. Otherwise it's often を: 友達を待たせた, I kept my friend waiting. Made or let comes from the scene: a mother and vegetables is made; ～させてください, asked for, is let."
+    ],
+    "forms": {
+      "head": [
+        "Verb",
+        "Make or let"
+      ],
+      "rows": [
+        [
+          "やる",
+          "やらせる",
+          "do"
+        ],
+        [
+          "待つ",
+          "待たせる",
+          "wait"
+        ],
+        [
+          "歌う",
+          "歌わせる",
+          "sing"
+        ],
+        [
+          "食べる",
+          "食べさせる",
+          "eat"
+        ],
+        [
+          "する",
+          "させる",
+          "do"
+        ]
+      ]
+    },
+    "more": [
+      "The new verb changes like a る verb: やらせない, やらせた, やらせて.",
+      "Don't mix it up with ～れる / ～られる, which says something was done to you: 妹に食べられた, my sister ate it (and I minded); 妹に食べさせた, I made my sister eat it.",
+      [
+        "待たせて、ごめん。",
+        "Sorry to keep you waiting."
+      ]
+    ]
   }
 ]
