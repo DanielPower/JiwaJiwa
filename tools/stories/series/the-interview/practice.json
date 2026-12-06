@@ -1,7 +1,7 @@
 {
   "title": "Practice",
   "plot": "Wednesday evening, two days before the interview. Kimura-san has set up his living room like an exam room, with two chairs and a table, and he's wearing a tie. He'll be the interviewer. His first question is the one from the essay, and Sora, who wrote the answer himself, freezes. Kimura-san gives him a teacher's three rules: look at the person, speak slowly, and it's fine to ask for a moment to think. The second time is better. Kenta and Yuki watch from the door, and Kenta says Kimura-san is like a real teacher. He was one for thirty years, says Kimura-san, and tomorrow they'll go again at seven.",
-  "senses": {"相手": 2},
+  "senses": {"相手": "other party"},
   "paragraphs": [
     [["水曜日の夜、ソラが木村さんの家に行くと、部屋の中が、いつもの部屋じゃなかった。", "When Sora went over to Kimura-san's on Wednesday night, the room wasn't the room he knew."], ["机が一つと、椅子が二つ。", "One table and two chairs."], ["机の向こうに、木村さんが座っている。", "Kimura-san was sitting on the far side of the table."], ["今夜は、ネクタイをしている。", "Tonight, he was wearing a tie."]],
     [["木村さん|「面接は、金曜日でしょう。今夜は、練習だよ。」", "\"The interview's on Friday, isn't it? Tonight, we practice.\""], ["木村さん|「僕が、大学の人。ソラさんは、ソラさん。」", "\"I'm the person from the university. You're you.\""], ["ソラ|「…はい。」", "\"…Okay.\""]],
