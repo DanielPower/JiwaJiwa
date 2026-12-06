@@ -860,7 +860,19 @@ internal object TokenRepairs {
                 null
             }
         },
+        // 空く is あく, "to become free" (a room, a seat), unless a stomach is what's empty (お腹が空いた), which is
+        // すく. The tokenizer reads it by its form, not its sense: the plain 空く is always すく to it, and 空き or
+        // 空い always あ (#969). Uncrowded (電車が空いてる) is すいてる too, which needs a line's pin.
+        Repair("空く is あく unless it's a stomach", "家の部屋が一つ、空く。") {
+            val said = t.readingOrSurface
+            val hungry = (1..3).any { at(-it)?.base in STOMACH }
+            val wanted = (if (hungry) "す" else "あ") + said.drop(1)
+            if (t.base == "空く" && t.pos == "動詞" && said.first() in "あす" && said != wanted) t.copy(reading = wanted) else null
+        },
     )
+
+    /** Words for a stomach, whose 空く is "to be hungry", すく. */
+    private val STOMACH = setOf("お腹", "腹", "おなか")
 }
 
 /**
