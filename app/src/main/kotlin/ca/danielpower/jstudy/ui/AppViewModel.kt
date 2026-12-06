@@ -1275,11 +1275,6 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         _theme.value = mode
     }
 
-    /** The system's text scale, which changes how many pages a chapter takes (#955). */
-    fun setFontScale(scale: Float) {
-        repo.fontScale = scale
-    }
-
     fun setReaderStyle(style: ReaderStyle) {
         // Turned the other way, the text opens again on the page with the word you were at.
         val first = readerFirst

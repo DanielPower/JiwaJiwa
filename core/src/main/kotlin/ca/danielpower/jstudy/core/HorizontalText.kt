@@ -95,6 +95,9 @@ object HorizontalText {
         return starts.mapIndexed { i, s -> s until (starts.getOrNull(i + 1) ?: words.size) }
     }
 
+    /** Pages of this many lines or fewer are large text's, where a page's leftover room is worth filling (#955); normal pages break between paragraphs only. */
+    const val LARGE_TEXT_LINES = 8
+
     /** The fewest characters a wrapped line of a quote holds beside its speaker's name, else the name goes above it. */
     const val MIN_QUOTE = 5
 
@@ -206,7 +209,7 @@ object HorizontalText {
      * [lineHeight] tall, with [gap] between paragraphs on the same page.
      * Pages break between paragraphs: one that doesn't fit what's left of a
      * page starts the next, unless at least [Kinsoku.MIN_HEAD] of its lines
-     * fit there and what carries over isn't a stub, when it runs on (#955: at large text a page holds few
+     * fit there, on a page of at most [LARGE_TEXT_LINES] lines, and what carries over isn't a stub, when it runs on (#955: at large text a page holds few
      * lines, and leaving the rest empty doubled the page turns). A paragraph
      * taller than a page runs on too, and breaks where [Kinsoku.pageStarts]
      * says, from the lines' text in [words]. Every page holds at least one line. A paragraph's empty first
@@ -233,7 +236,7 @@ object HorizontalText {
                     // What's left of the page takes the paragraph's first lines when enough fit (large text, #955),
                     // else it starts the next page.
                     val room = ((pageHeight - y - gap) / lineHeight).toInt()
-                    val head = if (room >= Kinsoku.MIN_HEAD) Kinsoku.headBreak(texts(), room) else null
+                    val head = if (perPage <= LARGE_TEXT_LINES && room >= Kinsoku.MIN_HEAD) Kinsoku.headBreak(texts(), room) else null
                     if (head != null) {
                         y += gap
                         starts = listOf(0, head) + (if (lines.size - head <= perPage) emptyList() else Kinsoku.pageStarts(texts().drop(head), perPage).drop(1).map { it + head })

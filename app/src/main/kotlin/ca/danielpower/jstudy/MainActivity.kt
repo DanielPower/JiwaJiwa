@@ -6,8 +6,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.platform.LocalDensity
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
@@ -29,8 +27,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val fontScale = LocalDensity.current.fontScale
-            SideEffect { vm.setFontScale(fontScale) }
             val theme by vm.theme.collectAsStateWithLifecycle()
             val dark = theme.isDark()
             // Status and navigation bar icons follow the app's theme, not just the system's.

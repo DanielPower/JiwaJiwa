@@ -59,7 +59,7 @@ object Kinsoku {
     }
 
     /** The fewest lines of a paragraph that start a page already holding other text. */
-    const val MIN_HEAD = 1
+    const val MIN_HEAD = 2
 
     /**
      * Where a paragraph of [lines] may break to start on a page with room for
