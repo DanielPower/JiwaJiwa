@@ -244,7 +244,7 @@ After Kenta's Village (～てくる / ～ていく and ～と), 26 N4 topics are
 | # | Topic (id) | Points | Story · chapter | The scene that brings it in |
 | --- | --- | --- | --- | --- |
 | 1 | ～ことになる (`koto-ni-naru`, new) | koto-ni-naru | The Letter 1 | The letter: この家を売ることになりました。 |
-| 2 | ～そうだ / ～らしい (`sou-hearsay`, new) | sou-hearsay, rashii | The Letter 4 | Rumors: マンションになるらしい. The manager: 会社が買うそうだ. |
+| 2 | ～そうだ / ～らしい (`souda-rashii`, from The Lost Property Office) | sou-hearsay, rashii | The Letter 4 | Rumors: マンションになるらしい. The manager: 会社が買うそうだ. |
 | 3 | くらい / ごろ (`kurai-goro`) | kurai, goro | The Letter 7 | The roof's price (どのくらい？) and Makoto's call around nine (九時ごろ). |
 | 4 | ～なら (`nara`, new) | nara | The Letter 10 | The plan's first night: お金なら… 自分たちで直すなら… And Kimura-san: 君たちなら. |
 | 5 | ～つもり / ～ようと思う (`tsumori`) | tsumori, you-to-omou | Four Saturdays 1 | Planning the tour: 家に、全部、渡すつもり. |
@@ -321,7 +321,7 @@ Library stories start from these named points (`stories.json` aliases, #709). Th
 | Checkpoint | Chapter | Words known (about) | Lessons | Core lessons by then |
 | --- | --- | --- | --- | --- |
 | `foundation-end` | Kenta's Village's last | 670 | 58 | none |
-| `core-1` | The Letter's last | 760 | 62 | ～ことになる, ～そうだ / ～らしい, くらい / ごろ, ～なら |
+| `core-1` | The Letter's last | 718 | 62 | ～ことになる, ～そうだ / ～らしい, くらい / ごろ, ～なら |
 | `core-2` | Four Saturdays' last | 850 | 66 | adds ～つもり, ～はず, the passive, ばかり / ずつ |
 | `core-3` | Kenta's Team's last | 940 | 71 | adds ～までに, ～でも, ～ながら, ～てほしい, the causative |
 | `core-4` | The Interview's last | 1,030 | 76 | adds ～てある, ～ところ / ～たばかり, ～かどうか, ～について, ～ことができる |
