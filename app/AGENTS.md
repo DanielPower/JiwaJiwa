@@ -155,6 +155,11 @@ Semantics tests (what TalkBack is given) use `composeRuleWithActivity()`
 merge the app's resources, as that would need the built dictionary, so leave
 `isIncludeAndroidResources` off. A screen that draws in `Gothic` itself goes
 inside `WithDefaultFonts`. `WordSpeechTest` is an example.
+`ScreenSemanticsTest` is the per-screen smoke test (#739): it drives the
+real `AppViewModel` over `RepositoryFixture` and checks each main screen has
+no unlabelled tappable node, a story word is one stop, and choices carry a
+selected or on/off state. Add a screen there when you add one; a case that
+finds a known bug is `@Ignore`d with its issue until the fix un-ignores it.
 Run with `./gradlew :app:testDebugUnitTest` (CI only in
 cloud containers).
 

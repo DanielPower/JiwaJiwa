@@ -1,0 +1,364 @@
+package ca.danielpower.jstudy.ui
+
+import android.app.Application
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeTimeoutException
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.test.core.app.ApplicationProvider
+import ca.danielpower.jstudy.core.Card
+import ca.danielpower.jstudy.core.Direction
+import ca.danielpower.jstudy.core.KanaKnown
+import ca.danielpower.jstudy.data.FuriganaSegment
+import ca.danielpower.jstudy.data.Repository
+import ca.danielpower.jstudy.data.RepositoryFixture
+import ca.danielpower.jstudy.data.Sense
+import ca.danielpower.jstudy.data.Word
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Ignore
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/**
+ * A smoke test of what TalkBack is given on each main screen (#739): every tappable thing has a
+ * name, a story word is one stop, and choices say which is picked. It drives the real view model
+ * over [RepositoryFixture]'s stories and checks properties, not whole trees, so a screen's layout
+ * can change freely. Screen-specific behaviour has its own tests (ReviewSemanticsTest, WordSpeechTest).
+ */
+@RunWith(RobolectricTestRunner::class)
+class ScreenSemanticsTest {
+    @get:Rule val compose = composeRuleWithActivity()
+
+    private lateinit var fixture: RepositoryFixture
+    private lateinit var vm: AppViewModel
+    // Cleared after each case, so the view model's jobs end with it.
+    private val viewModels = ViewModelStore()
+
+    /** The app as it runs on a fresh install, on its first setup page; [extras] as for [RepositoryFixture]. */
+    private fun launch(extras: Boolean = false) {
+        fixture = RepositoryFixture(extras)
+        // The view model takes the app's repository from Repository.get: hand it the fixture's.
+        Repository::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, fixture.repo)
+        val factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                AppViewModel(ApplicationProvider.getApplicationContext<Application>(), SavedStateHandle()) as T
+        }
+        vm = ViewModelProvider(viewModels, factory)[AppViewModel::class.java]
+        compose.setContent {
+            WithDefaultFonts {
+                JStudyTheme(ThemeMode.LIGHT) {
+                    val screen by vm.screen.collectAsState()
+                    App(vm, screen)
+                }
+            }
+        }
+        await<Screen.Setup>()
+    }
+
+    /** The app as it runs, after setup with [kana] read already and the stories [vertical] or not. */
+    private fun start(kana: KanaKnown = KanaKnown.BOTH, vertical: Boolean = false, extras: Boolean = false) {
+        launch(extras)
+        vm.editSetup { it.copy(kana = kana, vertical = vertical) }
+        vm.finishSetup()
+        await<Screen.Home>()
+    }
+
+    @After
+    fun forgetRepository() {
+        viewModels.clear()
+        Repository::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, null)
+    }
+
+    private inline fun <reified T : Screen> await(crossinline also: (T) -> Boolean = { true }): T {
+        try {
+            compose.waitUntil(5_000) { (vm.screen.value as? T)?.let(also) == true }
+        } catch (e: ComposeTimeoutException) {
+            throw AssertionError("Waited for a ${T::class.simpleName}, still on ${vm.screen.value}", e)
+        }
+        compose.waitForIdle()
+        return vm.screen.value as T
+    }
+
+    // ------------------------------------------------------------------ what's checked
+
+    private fun nodes(): List<SemanticsNode> =
+        compose.onAllNodes(SemanticsMatcher("any node") { true }).fetchSemanticsNodes(atLeastOneRootRequired = false)
+
+    private fun SemanticsNode.said(): String = listOfNotNull(
+        config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" "),
+        config.getOrNull(SemanticsProperties.Text)?.joinToString(" "),
+        config.getOrNull(SemanticsProperties.EditableText)?.text,
+    ).joinToString(" ").trim()
+
+    private fun SemanticsNode.tappable() = SemanticsActions.OnClick in config &&
+        SemanticsProperties.InvisibleToUser !in config
+
+    /** Every tappable node has something to say: TalkBack reads a nameless one as "Unlabelled" (#678, #681). */
+    private fun assertNoUnlabelledTaps(screen: String) {
+        // A screen that drew nothing would pass otherwise.
+        assertTrue("$screen: nothing tappable", nodes().any { it.tappable() })
+        val unnamed = nodes().filter { it.tappable() && it.said().isEmpty() }
+        assertTrue(
+            "$screen: ${unnamed.size} tappable node(s) with no name: " +
+                unnamed.take(5).joinToString { "${it.config.getOrNull(SemanticsProperties.Role) ?: "no role"} at ${it.boundsInRoot}" },
+            unnamed.isEmpty(),
+        )
+    }
+
+    /** Each story word is one stop, said by its reading, with nothing else saying it again (#674). */
+    private fun assertOneStopPerWord(screen: String) {
+        val all = nodes()
+        val words = all.filter { it.config.getOrNull(SemanticsActions.OnClick)?.label == WordSpeech.LOOK_UP }
+        assertTrue("$screen: no story words to look up", words.isNotEmpty())
+        // Alpha 1 is 猫犬見る。, a word apiece.
+        for (reading in listOf("ねこ", "いぬ", "みる")) {
+            val saying = all.filter { reading in it.said() }
+            assertEquals("$screen: stops saying $reading: ${saying.map { it.said() }}", 1, saying.size)
+            assertTrue("$screen: $reading isn't the word's own stop", saying.single() in words)
+        }
+        for (kanji in listOf("猫", "犬")) {
+            assertTrue("$screen: $kanji is a stop of its own beside its reading", all.none { it.said() == kanji })
+        }
+    }
+
+    private fun selected(node: SemanticsNode): Boolean? = node.config.getOrNull(SemanticsProperties.Selected)
+
+    /** The bottom tabs say which is open (#680). */
+    private fun assertTabSelected(open: String) {
+        val tabs = nodes().filter { it.config.getOrNull(SemanticsProperties.Role) == Role.Tab }
+        assertEquals("tabs", 4, tabs.size)
+        for (tab in tabs) {
+            val name = tab.said()
+            assertEquals("$name tab's selected state", open in name, selected(tab))
+        }
+    }
+
+    // ------------------------------------------------------------------ screens
+
+    // The app hides the bar while the keyboard's up, and under Robolectric it counts as up, so the bar is drawn alone.
+    @Ignore("#680: the bottom tabs don't say which is selected")
+    @Test
+    fun `the bottom tabs say which is open`() {
+        compose.setContent { WithDefaultFonts { JStudyTheme(ThemeMode.LIGHT) { WashiNavBar(Tab.STORIES, mapOf(Tab.REVIEW to 5)) {} } } }
+        assertNoUnlabelledTaps("Tabs")
+        assertTabSelected("Read")
+    }
+
+    @Test
+    fun `Home names everything tappable`() {
+        start()
+        assertNoUnlabelledTaps("Home")
+    }
+
+    @Test
+    fun `each setup page names everything tappable, and its choices have a selected state`() {
+        launch()
+        vm.editSetup { it.copy(kana = KanaKnown.BOTH) }
+        val pages = (vm.screen.value as Screen.Setup).pages
+        for (page in pages) {
+            vm.editSetup { it.copy(page = page) }
+            await<Screen.Setup> { it.page == page }
+            assertNoUnlabelledTaps("Setup, $page")
+            val choices = nodes().filter { SemanticsProperties.Selected in it.config }
+            if (page in listOf(SetupPage.KANA, SetupPage.LEVEL, SetupPage.DIRECTION)) {
+                assertTrue("Setup, $page: no choices with a selected state", choices.size >= 2)
+                assertEquals("Setup, $page: picked", 1, choices.count { selected(it) == true })
+            }
+        }
+        assertEquals(SetupPage.entries, pages)
+    }
+
+    @Ignore("#682: each reading direction's name comes after its sample, read a character at a time")
+    @Test
+    fun `setup's reading directions are read by name first`() {
+        launch()
+        vm.editSetup { it.copy(kana = KanaKnown.BOTH, page = SetupPage.DIRECTION) }
+        await<Screen.Setup> { it.page == SetupPage.DIRECTION }
+        val names = nodes().filter { it.config.getOrNull(SemanticsProperties.Role) == Role.RadioButton }.map { it.said() }
+        assertEquals("directions: $names", 2, names.size)
+        assertTrue("directions: $names", names[0].startsWith("Horizontal") && names[1].startsWith("Vertical"))
+    }
+
+    @Ignore("#680: 30 days and All don't say which is on")
+    @Test
+    fun `Home's chart says which range is on`() {
+        start()
+        for (range in listOf("30 days", "All")) {
+            val node = compose.onNodeWithText(range).fetchSemanticsNode()
+            assertTrue("$range has no selected state", selected(node) != null)
+        }
+    }
+
+    @Test
+    fun `Read names everything tappable`() {
+        start()
+        vm.openStories()
+        await<Screen.Stories>()
+        assertNoUnlabelledTaps("Read")
+    }
+
+    private fun openAlphaOne() {
+        vm.openStory(fixture.saved("alpha/one").id)
+        await<Screen.StoryReader>()
+    }
+
+    @Test
+    fun `the reader names everything tappable, a word a stop`() {
+        start()
+        openAlphaOne()
+        assertNoUnlabelledTaps("Reader")
+        assertOneStopPerWord("Reader")
+    }
+
+    @Test
+    fun `the vertical reader names everything tappable, a word a stop`() {
+        start(vertical = true)
+        openAlphaOne()
+        assertTrue((vm.screen.value as Screen.StoryReader).style.vertical)
+        assertNoUnlabelledTaps("Vertical reader")
+        assertOneStopPerWord("Vertical reader")
+    }
+
+    @Test
+    fun `the word pane names everything tappable, and its word stays one stop`() {
+        start()
+        openAlphaOne()
+        compose.onAllNodes(SemanticsMatcher("ねこ to look up") {
+            it.config.getOrNull(SemanticsActions.OnClick)?.label == WordSpeech.LOOK_UP && "ねこ" in it.said()
+        }).onFirst().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("cat", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        assertNoUnlabelledTaps("Word pane")
+        // The story's word is still one stop to look up; the pane says it apart from the story.
+        val inStory = nodes().filter { it.config.getOrNull(SemanticsActions.OnClick)?.label == WordSpeech.LOOK_UP && "ねこ" in it.said() }
+        assertEquals("ねこ's stops in the story", 1, inStory.size)
+    }
+
+    @Test
+    fun `the reader's settings say which are picked`() {
+        start()
+        openAlphaOne()
+        compose.onNode(SemanticsMatcher("reader settings") { "Reader settings" in it.said() }).performClick()
+        compose.waitForIdle()
+        assertNoUnlabelledTaps("Reader settings")
+        val choices = nodes().filter { it.config.getOrNull(SemanticsProperties.Role) == Role.RadioButton }
+        assertTrue("no radio buttons in the reader's settings", choices.isNotEmpty())
+        assertTrue("a radio button without a selected state", choices.all { selected(it) != null })
+        assertTrue("no choice is picked", choices.any { selected(it) == true })
+    }
+
+    @Test
+    fun `a grammar lesson names everything tappable`() {
+        // The extras give the grammar pages their text.
+        start(extras = true)
+        vm.openGrammar(fixture.saved("grammar/made").id)
+        await<Screen.StoryReader> { it.reading.lesson != null }
+        assertNoUnlabelledTaps("Grammar lesson")
+    }
+
+    @Test
+    fun `a review card names everything tappable, front and back`() {
+        val airport = Word(
+            1, "空港", "くうこう", false, listOf(FuriganaSegment("空", "くう"), FuriganaSegment("港", "こう")), 5,
+            listOf(Sense(emptyList(), listOf("airport"), null)),
+        )
+        var state by mutableStateOf(
+            Screen.Review(
+                reviewCard(Card(1, airport.id, Direction.RECOGNITION), airport, 50, null, null),
+                revealed = false, furiganaVisible = false, counts = ReviewCounts(1, 0, 0), canUndo = true,
+            ),
+        )
+        val actions = ReviewActions(
+            reveal = { state = state.copy(revealed = true) },
+            toggleFurigana = { state = state.copy(furiganaVisible = !state.furiganaVisible) },
+            answer = {}, say = {}, openWord = {}, close = {}, undo = {},
+        )
+        compose.setContent { WithDefaultFonts { JStudyTheme(ThemeMode.LIGHT) { ReviewScreen(state, actions) } } }
+        assertNoUnlabelledTaps("Review card front")
+        compose.onNodeWithText("Show answer").performClick()
+        compose.waitForIdle()
+        assertNoUnlabelledTaps("Review card back")
+    }
+
+    @Test
+    fun `the kana drill names everything tappable, and an answered question says how it went`() {
+        start(kana = KanaKnown.NONE)
+        vm.startKana(thenCards = false)
+        // A lesson page and the set's intro come first; the questions follow.
+        await<Screen.Kana>()
+        if ((vm.screen.value as Screen.Kana).step is KanaStep.Lesson) {
+            assertNoUnlabelledTaps("Kana lesson")
+            vm.kanaLessonDone()
+            await<Screen.Kana> { it.step !is KanaStep.Lesson }
+        }
+        assertNoUnlabelledTaps("Kana intro")
+        vm.practiseKana()
+        val ask = await<Screen.Kana> { it.step is KanaStep.Ask }.step as KanaStep.Ask
+        assertNoUnlabelledTaps("Kana question")
+        // A tap within 400 ms of the question showing is taken as a slip and ignored. A wrong answer
+        // stays on screen until tapped, where a right one moves on by itself.
+        Thread.sleep(450)
+        vm.answerKana(ask.question.options.first { it != ask.question.answer })
+        await<Screen.Kana> { (it.step as? KanaStep.Ask)?.result != null }
+        assertNoUnlabelledTaps("Kana answered")
+        val states = nodes().mapNotNull { it.config.getOrNull(SemanticsProperties.StateDescription) }
+        assertTrue("the answers' states: $states", states.any { "Right" in it } && states.any { "Wrong" in it })
+    }
+
+    @Test
+    fun `the Review tab names everything tappable`() {
+        start()
+        vm.openReviewTab()
+        await<Screen.ReviewTab>()
+        assertNoUnlabelledTaps("Review tab")
+    }
+
+    @Test
+    fun `Stats names everything tappable`() {
+        start()
+        vm.openStats()
+        await<Screen.StatsPage>()
+        assertNoUnlabelledTaps("Stats")
+    }
+
+    @Ignore("#681: the reminder switch has no name")
+    @Test
+    fun `Settings names everything tappable`() {
+        start()
+        vm.openSettings()
+        await<Screen.Settings>()
+        assertNoUnlabelledTaps("Settings")
+    }
+
+    @Test
+    fun `Settings' switches and choices have a state`() {
+        start()
+        vm.openSettings()
+        await<Screen.Settings>()
+        val all = nodes()
+        val switches = all.filter { it.config.getOrNull(SemanticsProperties.Role) == Role.Switch }
+        assertTrue("no switches in Settings", switches.isNotEmpty())
+        assertTrue("a switch without on or off", switches.all { SemanticsProperties.ToggleableState in it.config })
+        // Theme, kana and level are each one choice of several, and each has its pick: Auto, Both and None.
+        assertEquals("picked", listOf("Auto", "Both", "None"), all.filter { selected(it) == true }.map { it.said() }.sorted())
+    }
+}
