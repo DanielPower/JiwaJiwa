@@ -1,0 +1,22 @@
+{
+  "title": "When summer comes",
+  "plot": "Kenta's tall older brother Tetsu gets home from work and walks them up the hill behind the house, where you can see the whole village. When summer came, the two brothers swam in the river every day. Their father never talks about Kenta, Tetsu says, but when a picture of him comes, he looks at it for a long time.",
+  "meets": [
+    {"name": "テツ", "about": "Kenta's older brother, 33; tall and practical, stayed in the village and works in the town below", "voice": "man", "pitch": 0.95}
+  ],
+  "senses": {"背": 3},
+  "paragraphs": [
+    [["ご飯の前に、玄関から、大きい声が聞こえた。", "Before dinner, a loud voice came from the entryway."], ["テツ|「ただいま。…ケンタ？本当に、帰ってきたのか。」", "\"I'm home. …Kenta? You really came back.\""]],
+    [["玄関に、背の高い男の人が、立っていた。", "A tall man was standing in the entryway."], ["ケンタの兄の、テツだ。", "It was Kenta's older brother, Tetsu."], ["ソラ|「背が、高いですね！」", "\"You're so tall!\""], ["テツ|「ケンタが、小さいんだよ。」", "\"Kenta's just short.\""], ["ケンタ|「…うるさい。」", "\"…Shut up.\""]],
+    [["テツ|「弟は、東京で、ちゃんとやってる？」", "\"Is my little brother doing all right in Tokyo?\""], ["ユキ|「…毎日、寝てます。」", "\"…He sleeps every day.\""], ["テツ|「だろうな。」", "\"Figures.\""]], [["テツ|「門の前の白い車、誰の？」", "\"Whose is the white car by the gate?\""], ["ユキ|「先生の車です。私が、運転してきました。」", "\"It's my teacher's. I drove it here.\""], ["テツ|「若葉マークで、東京から？すごいな。」", "\"From Tokyo, with a beginner's mark? Impressive.\""]],
+    [["テツ|「ご飯まで、少し時間があるな。上に、行こうか。」", "\"There's a bit of time before dinner. Want to go up?\""], ["テツ|「家の後ろの山に登ると、村が全部見えるんだ。」", "\"If you climb the hill behind the house, you can see the whole village.\""]],
+    [["家の後ろの細い道を、みんなで登った。", "They all climbed the narrow path behind the house."], ["ケンタは、すぐに疲れた。", "Kenta was tired in no time."], ["ソラ|「ケンタさん、大丈夫ですか？」", "\"Are you okay, Kenta?\""], ["ケンタ|「…大丈夫じゃない。」", "\"…No.\""], ["テツ|「東京で、全然歩いてないな。」", "\"You don't walk at all in Tokyo, do you?\""], ["ケンタ|「…歩いてる。駅まで。」", "\"…I do. To the station.\""]],
+    [["上に着くと、下に、村が全部見えた。", "When they reached the top, the whole village lay below them."], ["小さい家と、細い道と、長い川。", "Little houses, narrow roads and a long river."], ["ユキ|「あ、白い車も見える！」", "\"Oh, I can see the white car!\""], ["夕方の空が、赤くなってきた。", "The evening sky was turning red."], ["ソラは、カメラで、写真をたくさん撮った。", "Sora took lots of pictures."], ["山の上は、風が少し冷たい。", "Up on the hill, the wind was a little cool."]], [["テツ|「あれが、俺たちの学校。今は、子供がいないから、もう使ってない。」", "\"That's our old school. There are no kids now, so it isn't used anymore.\""], ["ユキ|「テツさんは、どんな仕事ですか？」", "\"What do you do, Tetsu?\""], ["テツ|「下の町の会社。毎日、車で、あの橋を渡っていく。」", "\"I work for a company in the town below. I drive over that bridge every day.\""]],
+    [["ソラ|「きれいですね。ここから見る村は、本当に小さいです。」", "\"It's beautiful. From up here, the village looks really small.\""], ["テツ|「子供の頃、夏になると、兄弟で毎日、あの川で泳いだんだ。」", "\"When we were kids, every summer the two of us swam in that river every day.\""], ["ユキ|「ケンタも、泳いだの？」", "\"Kenta swam too?\""], ["テツ|「泳げなかったけどな。いつも、泣いてた。」", "\"He couldn't swim, though. He was always crying.\""], ["ケンタ|「…昔の話。」", "\"…That was ages ago.\""]],
+    [["ソラ|「僕には、兄弟がいません。ケンタさんのお兄さん、優しいですね。」", "\"I don't have any brothers or sisters. Your brother's nice, Kenta.\""], ["テツ|「優しくないよ。弟には。」", "\"Not to my little brother.\""], ["ケンタ|「本当に、優しくない。」", "\"He really isn't.\""]],
+    [["ケンタは、下の家を見た。", "Kenta looked down at the house."], ["一つの窓だけ、明るい。", "Only one window was lit."], ["ケンタ|「…父の部屋。」", "\"…Dad's room.\""], ["ケンタ|「父の足、どう？」", "\"How's Dad's leg?\""], ["テツ|「歩けるけど、運転は、まだだめだって。だから、毎日、怒ってる。」", "\"He can walk, but he's not allowed to drive yet. So he's in a mood every day.\""]],
+    [["テツ|「父は、ケンタの話は、全然しない。」", "\"Dad never talks about you.\""], ["テツ|「でも、ケンタの写真が来ると、ずっと見てるよ。」", "\"But when a picture of you comes, he looks at it for ages.\""], ["ケンタは、何も言わなかった。", "Kenta didn't say anything."], ["テツ|「母も、毎日、ケンタの話をしてたよ。電話、もっとしてあげて。」", "\"Mom talked about you every day, too. Call her more.\""], ["ケンタ|「…うん。」", "\"…Yeah.\""]],
+    [["下から、ケンタの母の声が聞こえた。", "From below came Kenta's mother's voice."], ["ケンタの母|「ご飯よ！」", "\"Dinner!\""], ["テツ|「もうすぐ暗くなる。道が危ないから、帰ろう。」", "\"It'll be dark soon. The path gets dangerous, so let's head back.\""], ["テツ|「明日は、父の部屋にも、行ってあげて。」", "\"And go see Dad tomorrow.\""], ["ケンタ|「…わかってる。」", "\"…I know.\""]],
+    [["ケンタは、最後に、もう一回、村を見た。", "Kenta took one last look at the village."], ["それから、兄の後ろを、ゆっくり歩いていった。", "Then he walked slowly down behind his brother."]]
+  ]
+}
