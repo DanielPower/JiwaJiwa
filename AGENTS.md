@@ -351,15 +351,16 @@ Other features (all shipped):
   with the most words reading would review, else the one read longest ago
   (2026-10-19). The reviews card's line says today's reviews and how many
   wait past the review limit ("200 today · 512 more after that").
-  A story that has branched off your path (core `BranchMention`, #493)
-  is named once there, "or New story: Sora's First Term": a branch off a
-  chapter you've read (so never one off a chapter folded at your level),
-  with its first chapter open and none started. Only a
+  A library story is named once there (core `BranchMention`, #493, #711),
+  "or New story: Grandma's Eightieth · Everyday", with its first genre:
+  the library's top pick (`openLibrary`, core `Library.offers`), with its
+  first chapter open and none started, written for the library (not set
+  in the foundation), and before the foundation's end only the early
+  tier. Only a
   reading card names it (not "Nothing new", reviews, done or kana
   practice), in place of "or review N due", for the rest of that study
-  day or until it's started. With several open, only the newest (Read's
-  order) is named, and the rest never are; later ones get their own day
-  (the `branch_mention` value). Under the card: a
+  day or until it's started. Only the top pick is named, and the rest
+  never are; later ones get their own day (the `branch_mention` value). Under the card: a
   Mon–Sun streak (a day counts with a review answered or a chapter
   finished; arrows go back a week at a time), the words graph (seen, known
   and mastered as nested bands, 30 days or all, replayed from the review
@@ -588,11 +589,33 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   chapters are then open (`ChapterEntry.keptOpen`), but a gated topic still
   waits for its count. This only adds to what each chapter's own gap opens. Something new to read with nothing new to learn is worked out
   per learner, from every open story's next chapter
-  (`SeriesEntry.nothingNewNext`). Until the library's interface (#711),
-  Read still lists side stories apart, under "Side stories", and Home's
-  "or New story:" line never names one: a library story set in the
-  foundation (`"setting": "foundation"`) whose unread chapters have no new
-  words for you (app `sideStory`). With new words it's a branch.
+  (`SeriesEntry.nothingNewNext`).
+- The library (#711, per #684): Read has "Next on your path" (Home's
+  pick, library or not, then the path's open and waiting stories), then
+  "Library", every library story in one list, best first (core
+  `Library.rank`): stories you're reading, then fresh ones, then finished.
+  Fresh ones go by shelf (written for the library, from the foundation's
+  end or in the early tier before it; then set in the foundation with
+  something new; then the rest), then a liked genre, something new before
+  nothing new, fewer new words, newest. Before the foundation's end it
+  shows 3 and folds the rest under "All stories · N"; past it, everything,
+  with genre chips (For you, each genre, All) once more than 6 are
+  unfinished. Finished stories, path ones too, fold under "Read · N", and
+  locked library stories under "Opens as you learn · N". A story set in
+  the foundation waits there too, off the library, Nothing new and Home,
+  until you've read (or have at your level) the chapter it carries on
+  from: it continues that scene with its cast and introduces no one
+  ("Opens after New Housemate 1 · First day", app `sceneWaits`; Lesson
+  Planner, #711). Started, it never waits. "Locked for now"
+  keeps the rest. A card's line is its genres, length and, once a reading
+  level is picked, JLPT level ("Food · Everyday · 5 chapters · N4"). Genres
+  are `genres.json`'s labels. The library's door asks "What do you like
+  to read?" once a story written for it opens (`genres_liked`; "Anything
+  is fine" skips, and "Pick what you like" under the label asks again);
+  liking only ranks, nothing is hidden. Learners from before it see a
+  one-time note in its place (`library_note`). The path bar counts no
+  library story. A chapter's end page lists in "You met" only people new
+  to you, not ones met in another chapter you've read.
 - Pace (`Pace` in `core/Session.kt`, `Repository.pace`): a soft daily limit on new words
   started (`newPerDay`, default 20, from the rollover hour), and a
   review nudge (`reviewNudge`, default 50 due, 0 for off). "I know this",
@@ -626,20 +649,11 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   both back (#605; hiding them longer, or the end page's meter below half
   the limit, was turned down: both are always shown on purpose, #49).
 - Read lists the other open main-line stories right under "Next on your
-  path", above the branches, and first under "Your path" past the pace
-  nudge; main-line stories with no chapter open (finished ones) stay in
-  "Also open" at the end (#516, which changes #399's order).
-- Read's "Branching off your path" shows a few and folds the rest under
-  "More branches · N" (#485; `branchOrder` in app `StoriesScreen.kt`):
-  stories you've started first (all of them show), then new ones by where
-  they branch off, newest passed first, then branch points not read yet,
-  nearest first, then finished ones; fewer new words only breaks ties. At
-  least one new one shows, three in all when fewer are started; with every
-  branch finished the fold is "Branches you've read · N" (#495). A folded row
-  says what its card would in a line: the lesson that opens its first
-  chapters, and "Ch. N ·" when the open one isn't the first. A card says
-  "After X" only once X is read, else "Set after X … · not read yet" (core
-  `StoryCatalog.branchPoint`). A story page's first locked chapter doesn't
+  path", above the library, and first under "Your path" past the pace
+  nudge (#516).
+- A folded library row says what its card would in a line: the lesson
+  that opens its first chapters, and "Ch. N ·" when the open one isn't the
+  first. A story page's first locked chapter doesn't
   count words the unread chapters before it teach ("Opens after Ch. 2",
   naming the last of them that shares a word), and its lock sheet splits the
   count the same way, naming only those chapters ("Chapters 1 and 3"). It

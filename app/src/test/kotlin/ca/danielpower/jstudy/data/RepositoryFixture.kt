@@ -39,8 +39,16 @@ import org.json.JSONObject
  * With [assumes], also Delta, a library story from Alpha 2 that assumes Alpha's words (#706):
  * - Delta 1 (delta/one): 猫 犬 本 水 山 雨 川, bringing in 雨 and 川: 2 new once Alpha is read, 5 more without Alpha 2.
  * - Delta 2 (delta/two): 雨 川 空 花, 4 new until Delta 1 is read, so locked by its own words, and 2 after.
+ *
+ * With [shelf], also eight one-chapter library stories (lib1/one to lib8/one) of Alpha 1's words, so open from
+ * the start, alternately Food and Mystery, and the genres Food and Mystery.
  */
-class RepositoryFixture(private val extras: Boolean = false, private val library: Boolean = false, private val assumes: Boolean = false) {
+class RepositoryFixture(
+    private val extras: Boolean = false,
+    private val library: Boolean = false,
+    private val assumes: Boolean = false,
+    private val shelf: Boolean = false,
+) {
     val context: Context = ApplicationProvider.getApplicationContext()
 
     init {
@@ -128,7 +136,8 @@ class RepositoryFixture(private val extras: Boolean = false, private val library
     private val warmUps get() = if (extras) WARM_UPS else emptyList()
     private val gamma get() = if (library) GAMMA else emptyList()
     private val delta get() = if (assumes) DELTA else emptyList()
-    private val chapters get() = warmUps + alpha + beta + gamma + delta
+    private val shelved get() = if (shelf) (1..8).map { Page("lib$it/one", "Shelf $it", listOf(101, 102, 103)) } else emptyList()
+    private val chapters get() = warmUps + alpha + beta + gamma + delta + shelved
 
     private fun asset(name: String): java.io.InputStream {
         val text = when {
@@ -150,6 +159,8 @@ class RepositoryFixture(private val extras: Boolean = false, private val library
         fun series(id: String, title: String, pages: List<Page>, after: List<String>, prologue: Boolean = false) = JSONObject()
             .put("id", id).put("title", title).put("after", JSONArray(after)).put("prologue", prologue)
             .put("chapters", JSONArray(pages.map(::chapter)))
+        fun onShelf(i: Int, page: Page) = series("lib${i + 1}", "Shelf ${i + 1}", listOf(page), emptyList())
+            .put("kind", "library").put("from", "alpha/one").put("genres", JSONArray(listOf(if (i % 2 == 0) "food" else "mystery"))).put("level", "N4")
         val grammar = TOPICS.map { (id, title) ->
             JSONObject().put("id", id).put("title", title).put("title_en", title).put("points", JSONArray(listOf(id)))
                 .put("summary", "$title in a line.").put("body", "$title。").put("translations", JSONArray(listOf(title)))
@@ -161,7 +172,8 @@ class RepositoryFixture(private val extras: Boolean = false, private val library
                 series("beta", "Beta", beta, listOf("alpha")),
                 if (library) series("gamma", "Gamma", gamma, listOf("alpha/one")).put("kind", "library").put("from", "alpha/one").put("side", true) else null,
                 if (assumes) series("delta", "Delta", delta, emptyList()).put("kind", "library").put("from", "alpha/two") else null,
-            )))
+            ) + shelved.mapIndexed(::onShelf)))
+            .put("genres", JSONArray(if (shelf) listOf(JSONObject().put("id", "food").put("label", "Food"), JSONObject().put("id", "mystery").put("label", "Mystery")) else emptyList()))
             .put("grammar", JSONArray(grammar))
             .toString()
     }

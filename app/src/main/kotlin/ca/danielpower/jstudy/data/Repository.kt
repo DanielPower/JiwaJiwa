@@ -8,7 +8,6 @@ import java.io.OutputStream
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 import ca.danielpower.jstudy.core.Answer
-import ca.danielpower.jstudy.core.BranchPoint
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.DailyLimits
@@ -66,6 +65,8 @@ import ca.danielpower.jstudy.core.Lessons
 import ca.danielpower.jstudy.core.TopicLines
 import ca.danielpower.jstudy.core.AddedChapters
 import ca.danielpower.jstudy.core.BranchMention
+import ca.danielpower.jstudy.core.Genre
+import ca.danielpower.jstudy.core.Library
 import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.Pace
@@ -144,8 +145,10 @@ data class Dashboard(
     val start: PathStart = PathStart(0, 0),
     /** The title of the story before [start], when it's the one story folded whole. */
     val startAfter: String? = null,
-    /** A story that has branched off your path, for the card's "or" line this study day ([BranchMention]). */
+    /** A library story for the card's "or" line this study day ([BranchMention], [Library.offers]). */
     val branch: SeriesEntry? = null,
+    /** [branch]'s primary genre, as the line names it ("New story: The bakery on the hill · Food"). */
+    val branchGenre: String? = null,
 )
 
 /** A word showing a kana: as written, as read (the kana may be in a kanji's reading), and what it means. */
@@ -461,6 +464,19 @@ data class SeriesEntry(val series: PathSeries, val chapters: List<ChapterEntry>)
 
     /** Whether chapters you haven't read introduce anyone else. */
     val moreCast get() = chapters.any { !it.read && it.chapter.meets.isNotEmpty() }
+}
+
+/**
+ * The stories set in the foundation's scenes that wait on the chapter they carry on from (`from`): not read yet,
+ * nor at your level, and the story not started. They continue that scene with its cast, introducing no one, so
+ * until then they stay off the library and Nothing new however well your words cover them (Lesson Planner, #711).
+ */
+internal fun sceneWaits(path: List<SeriesEntry>): Set<String> {
+    val passed = path.flatMap { it.chapters }.filter { it.read || it.atLevel }.mapTo(HashSet()) { it.chapter.story.id }
+    return path.filter { e ->
+        e.series.kind == StoryKind.LIBRARY && e.series.setInFoundation && e.series.from?.let { it !in passed } == true &&
+            e.chapters.none { it.read || it.keptOpen }
+    }.mapTo(HashSet()) { it.series.id }
 }
 
 /** [StoryCatalog.follows] for each story in [path] with a chapter open to read, by story id; chapters at your level or new behind you are passed. */
@@ -2381,24 +2397,19 @@ class Repository internal constructor(
         }
     }
 
-    /**
-     * Where each library story, or one that follows a chapter, branches off, by story id ([StoryCatalog.branchPoint]). Another story has a
-     * branch point too when it follows a chapter, not a whole story, so it runs alongside that one.
-     */
-    fun branchPoints(): Map<String, BranchPoint> {
-        val read = storyPath().flatMap { it.chapters }.filter { it.read }.mapTo(HashSet()) { it.chapter.story.id }
-        return catalog.series.filter(::isBranch)
-            .mapNotNull { s -> catalog.branchPoint(s, read)?.let { s.id to it } }.toMap()
-    }
-
     /** What each open main-line story in [path] says it follows, by story id, while that's unread ([followNotes]). */
     fun follows(path: List<SeriesEntry>): Map<String, String> = catalog.followNotes(path)
 
+    /** Each story in [path] waiting on its scene ([sceneWaits]), by id, with the chapter it waits on: "Opens after New Housemate 1 · First day". */
+    fun sceneWaitNotes(path: List<SeriesEntry>): Map<String, String> {
+        val waits = sceneWaits(path)
+        return path.filter { it.series.id in waits }.associate { e ->
+            e.series.id to (e.series.from?.let(catalog::branchesFrom)?.let { "Opens after $it" } ?: "Opens later on your path")
+        }
+    }
+
     /** Whether [series] is off the main line ([StoryCatalog.isBranch]). */
     fun isBranch(series: PathSeries) = catalog.isBranch(series)
-
-    /** Each branch point as a card says it: "After Ramen night 3 · Which one?". */
-    fun branches(points: Map<String, BranchPoint> = branchPoints()): Map<String, String> = points.mapValues { it.value.label }
 
     /** The new stories finishing [chapter] opened ([StoryCatalog.branchesAt]): open, none of them read yet, main stories first. */
     fun branchesOpenedBy(chapter: ChapterEntry): List<SeriesEntry> {
@@ -2424,12 +2435,41 @@ class Repository internal constructor(
         return if (done) shown else store.writing { mention(locked = true).first }
     }
 
+    /** The library's genres, in the order Read shows them (#684). */
+    fun genres(): List<Genre> = catalog.genres
+
+    /** The genres you said you like ([Library.parseLiked]): they come first, and nothing is hidden. Empty when skipped or not asked yet. */
+    fun likedGenres(): Set<String> = Library.parseLiked(store.getValue(GENRES_LIKED))
+
+    /** Whether you've been asked what you like to read, and answered or skipped. */
+    fun genresAsked(): Boolean = store.getValue(GENRES_LIKED) != null
+
+    fun setLikedGenres(ids: Collection<String>) = store.setValues(mapOf(GENRES_LIKED to Library.formatLiked(ids)))
+
+    /**
+     * Decides once, at launch, whether Read tells you side stories and branches became the library: only
+     * someone who'd read a chapter before this app. A [fresh] install has nothing to be told.
+     */
+    fun decideLibraryNote(fresh: Boolean) {
+        if (store.getValue(LIBRARY_NOTE) != null) return
+        val show = !fresh && store.storyReadTimes().isNotEmpty()
+        store.setValues(mapOf(LIBRARY_NOTE to if (show) NOTE_SHOW else NOTE_SEEN))
+    }
+
+    /** Whether Read's one note about the library is still to show ([decideLibraryNote]). */
+    fun libraryNote(): Boolean = store.getValue(LIBRARY_NOTE) == NOTE_SHOW
+
+    fun libraryNoteSeen() = store.setValues(mapOf(LIBRARY_NOTE to NOTE_SEEN))
+
     /** What Home suggests: see [Suggest.next]. */
     private fun nextUp(now: Long, daysAway: Int): NextUp<ChapterEntry> {
         val path = storyPath()
         val chapters = path.flatMap { it.chapters }
         val place = readerPlace()
-        val open = chapters.filter { it.ready && !it.read }
+        // A story waiting on the scene it carries on from is never suggested ([sceneWaits]).
+        val waits = sceneWaits(path)
+        fun ready(c: ChapterEntry) = c.ready && c.series.id !in waits
+        val open = chapters.filter { ready(it) && !it.read }
         val resumed = resumed(chapters, place)
         val lastSeries = chapters.filter { it.read }.maxByOrNull { it.story.readAt ?: 0 }?.series?.id
         // Kana you haven't practised count as something new, as they do for where the path starts.
@@ -2438,7 +2478,7 @@ class Repository internal constructor(
         val current = Suggest.current(
             path.map { it.chapters },
             start = startOf(path),
-            open = { it.ready },
+            open = ::ready,
             read = { it.read },
             last = path.indexOfFirst { it.series.id == lastSeries }.takeIf { it >= 0 },
             // A chapter added behind you comes next once, so it isn't missed (#374).
@@ -2449,7 +2489,7 @@ class Repository internal constructor(
             via = { lessonFor(it, chapters) },
         ) ?: open.firstOrNull()
         // Any story's next chapter with nothing new for you, worked out from what you know (#705).
-        val nothingNew = path.mapNotNull { it.nothingNewNext }.firstOrNull { it.story.id != current?.story?.id }
+        val nothingNew = path.filter { it.series.id !in waits }.mapNotNull { it.nothingNewNext }.firstOrNull { it.story.id != current?.story?.id }
         val pace = pace(now)
         return Suggest.next(
             pace,
@@ -2635,6 +2675,12 @@ class Repository internal constructor(
         private const val CHAPTERS_LISTED = "chapters_listed"
         /** The branch story Home last named, its day, and those it won't name again ([BranchMention.Record]). */
         private const val BRANCH_MENTION = "branch_mention"
+        /** The library genres you like, as comma-separated ids; empty once asked and skipped (#684). */
+        private const val GENRES_LIKED = "genres_liked"
+        /** Whether Read's note about the library is still to show: [NOTE_SHOW] or [NOTE_SEEN]. */
+        private const val LIBRARY_NOTE = "library_note"
+        private const val NOTE_SHOW = "show"
+        private const val NOTE_SEEN = "seen"
         /** The kana notes shown, each with the chapter it's shown in ([KanaNotes.format]). */
         private const val KANA_NOTES = "kana_notes"
         /** Where you met each grammar topic: the chapter its lesson came before ([GrammarFirst]). */
