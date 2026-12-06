@@ -231,6 +231,10 @@ class ReaderTrapsTest {
         Case("ひとりで行った。", "ひとりで", "ひとりで", "ひとりで", "ひとりで"),
         Case("一人で十分。", "一人", "一人", "ひとり", "ひとり"),
         Case("一人で十分。", "で", "で", "で", null, "de"),
+        // でも after a noun softens a suggestion (お茶でも, tea or something), but 家でも is "at home too".
+        Case("お茶でも飲みませんか。", "でも", "でも", "でも", null, "demo"),
+        Case("ラーメンでも食べに行こう。", "でも", "でも", "でも", null, "demo"),
+        Case("家でも、飲む。", "で", "で", "で", null, "de"),
         // After a number, 一人で is part of the count (十一人で, eleven people), and 二十 isn't はたち, twenty years old.
         Case("十一人で行った。", "一", "一", "いち", "いち"),
         Case("十一人で行った。", "人", "人", "にん", "にん"),

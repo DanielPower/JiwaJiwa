@@ -1,0 +1,25 @@
+{
+  "title": "By the twentieth",
+  "plot": "A Monday in December. Tanaka-san gives Kenta his first job in charge: a winter town and one new character for the game, to be done by the twentieth, before the New Year holidays. He'll have two new hires, quiet Ren and Mio, who's read everything already. At home, Kenta tells the house he's in charge now. Nobody quite believes it, and Kimura-san asks his usual question.",
+  "meets": [
+    {"name": "レン", "about": "Kenta's new junior at the game company, 22; quiet, and never asks", "voice": "man", "pitch": 1.1},
+    {"name": "ミオ", "about": "Kenta's other new junior, 23; sure of herself, and doesn't always listen", "voice": "woman", "pitch": 1.1}
+  ],
+  "leads": {"madeni": "二十日までに、お願いします。"},
+  "paragraphs": [
+    [["冬の、月曜日の朝。", "A Monday morning in winter."], ["会社の窓の外は、寒そうだ。", "It looked cold outside the office window."], ["ケンタは、机で、温かいコーヒーを飲んでいる。", "Kenta was at his desk with a hot coffee."]],
+    [["田中さんが、来た。", "Tanaka-san came over."], ["田中|「ケンタさん、ちょっと、いいですか。」", "\"Kenta-san, do you have a moment?\""], ["ケンタ|「はい！」", "\"Yes!\""]],
+    [["田中|「冬の休みの前に、ゲームに、新しい町を作ることになりました。」", "\"We're adding a new town to the game before the winter holidays.\""], ["田中|「雪の町と、新しいキャラが一人です。」", "\"A town in the snow, and one new character.\""], ["田中|「この仕事を、ケンタさんに、任せたいです。」", "\"I'd like to put you in charge of it.\""]],
+    [["ケンタ|「…僕に、ですか？」", "\"…Me?\""], ["田中|「はい。ケンタさんのチームです。」", "\"Yes. It's your team.\""], ["ケンタ|「チーム…。」", "\"A team…\""], ["田中|「二十日の夜に、ゲームに出します。」", "\"It goes into the game on the night of the twentieth.\""], ["田中|「二十日までに、お願いします。」", "\"I need it by the twentieth.\""], ["ケンタ|「二十日…。」", "\"The twentieth…\""]],
+    [["田中さんの後ろに、若い男の人と女の人が、立っていた。", "Behind Tanaka-san stood a young man and a young woman."], ["田中|「新しく入った二人です。」", "\"These two have just joined us.\""]],
+    [["レン|「…レンです。よろしくお願いします。」", "\"…I'm Ren. Pleased to meet you.\""], ["声が、すごく小さい。", "His voice was very quiet."], ["ミオ|「ミオです！このゲーム、大好きです！」", "\"I'm Mio! I love this game!\""], ["ミオ|「新しい町の話は、もう、全部読みました！」", "\"I've already read everything about the new town!\""], ["ケンタ|「…ケンタです。よろしく、お願いします。」", "\"…I'm Kenta. Pleased to meet you.\""]],
+    [["田中|「チームの仕事は、一人の仕事とは、違いますよ。」", "\"Working as a team isn't the same as working alone.\""], ["田中|「困ったら、言ってくださいね。」", "\"If you get stuck, tell me.\""], ["ケンタ|「はい！大丈夫です！」", "\"Yes! I'll be fine!\""], ["田中さんは、何も言わないで、少しだけ笑った。", "Tanaka-san said nothing, and smiled just a little."]],
+    [["ケンタは、自分の机に戻って、新しい町を見た。", "Kenta went back to his desk and looked at the new town."], ["白い雪の町だ。", "A white town in the snow."], ["小さい店と、駅と、大きい木がある。", "There were little shops, a station and a big tree."], ["新しいキャラは、赤いコートの女の子だ。", "The new character was a girl in a red coat."], ["まだ、問題が多そうだ。", "It looked like it still had plenty of problems."]],
+    [["その夜、家の机の前で、ケンタが言った。", "That night, at the table at home, Kenta made an announcement."], ["ケンタ|「俺、チームを持つことになった。」", "\"I've been given a team.\""], ["ミホ|「ケンタが！？」", "\"You?!\""], ["ソラ|「ケンタさんの、チーム…。」", "\"Kenta-san's team…\""], ["ユキ|「すごいじゃん。何人？」", "\"That's great. How many people?\""], ["ケンタ|「二人。でも、チームだよ。」", "\"Two. But it's a team.\""]],
+    [["ミホ|「チームの人にも、敬語？」", "\"Do you use polite speech with your team too?\""], ["ケンタ|「…俺のほうが、上だから、敬語じゃない。」", "\"…I'm above them, so no.\""], ["ケンタ|「…と思う。」", "\"…I think.\""], ["ユキ|「わからないんだ。」", "\"You don't know.\""]],
+    [["ケンタ|「二十日までに、雪の町を作るんだ。」", "\"We have to make a snow town by the twentieth.\""], ["ユキ|「じゃあ、毎晩、九時までに、帰ってきてね。」", "\"Then be home by nine every night.\""], ["ユキ|「ご飯、作っておくから。」", "\"I'll make dinner.\""], ["ケンタ|「九時？うん、大丈夫。」", "\"Nine? Sure, no problem.\""], ["ソラ|「ケンタさん、朝、起きられますか？」", "\"Kenta-san, can you get up in the mornings?\""], ["ケンタ|「起きる！明日から、早く起きるつもり。」", "\"I will! Starting tomorrow, I'm getting up early.\""]],
+    [["ソラ|「ケンタさん、自信は、ありますか？」", "\"Are you confident, Kenta-san?\""], ["ケンタ|「…あまり、ない。」", "\"…Not really.\""], ["ケンタ|「俺、人に何か教えるのは、下手だから。」", "\"I'm no good at teaching people things.\""], ["ユキ|「大丈夫。ゲームなら、ケンタが一番でしょ。」", "\"You'll be fine. When it comes to games, nobody beats you.\""]],
+    [["窓の外に、木村さんとマルがいた。", "Kimura-san and Maru were outside the window."], ["木村さん|「ケンタさん、うれしそうだね。」", "\"You look happy, Kenta-san.\""], ["ケンタ|「先生！俺、チームを持つことになりました！」", "\"Sensei! I've been given a team!\""], ["木村さん|「すごいね。じゃあ、彼女は、できた？」", "\"Well done. So, have you got a girlfriend yet?\""], ["ケンタ|「…それは、まだです。」", "\"…Not yet.\""], ["みんな、笑った。", "Everyone laughed."]],
+    [["寝る前に、ケンタは、紙に、大きく『二十日』と書いた。", "Before bed, Kenta wrote \"The twentieth\" on a sheet of paper in big letters."], ["それから、その紙を、部屋の机の前に、貼った。", "Then he stuck it up over the desk in his room."]]
+  ]
+}

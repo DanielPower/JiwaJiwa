@@ -151,7 +151,7 @@ The real problem was never the roof: it's a son far away who's afraid for his fa
 **New cast** (voices picked from `voices.json` when each is written, not ones heard on the walk recently):
 
 - **マコト** (Makoto), Kimura-san's son, about 45, works at a bank in Osaka. Careful and tired, and not the villain: he loves his father and doesn't know how to say so. Narration calls him 木村さんの息子 until he's met, then 息子さん or マコトさん as the scene allows. The label `マコト` is for the script only. The housemates call a 45-year-old banker they've just met 息子さん (or, awkwardly, 木村さん), never マコトさん. Only his father calls him マコト.
-- **ユウト** (Yuto) and **サキ** (Saki), Kenta's two new juniors at the game company. Yuto is quiet and never asks. Saki is sure of herself and never listens.
+- **レン** (Ren) and **ミオ** (Mio), Kenta's two new juniors at the game company. Ren is quiet and never asks. Mio is sure of herself and never listens. (Planned as ユウト and サキ; renamed because a name is one person across the stories, and Chosen by Mistake already has a ユウト and The Curry Truck a サキ.)
 - **ヒナ** (Hina), 18, from Kagoshima, starting at an art college in Tokyo in April: the new housemate. **ヒナの母**, her mother, who comes to see her settled and gives orders all the way (ちゃんと食べなさい).
 - **Sora's family, on The Interview's call:** labels and voices as in Summer in Hokkaido, met anew in The Interview's `meets`, since that story isn't on the core's walk. His father is `お父さん` (健太 Kenta, `voice: man`, pitch 0.85, "Sora's father; loud and cheerful"), and his sister is `ハナ` (結衣 Yui, `voice: woman`, pitch 1.15, "Sora's younger sister; teases him"; she's 16 by now). The check fails a different voice for someone met again, so keep these exactly. Summer in Hokkaido never meets Sora's mother, so she stays off the call ("お母さんは、仕事"). One catch: 健太 is also Kenta's father in Kenta's Village, four stories back on the walk. Keep Sora's father to a few lines, and if the two sound too close when heard, say so in that chapter's PR.
 
@@ -196,11 +196,11 @@ The band's first small tour: four Saturdays, four towns, in Kimura-san's white c
 
 #### 3. Kenta's Team (December)
 
-Tanaka-san puts Kenta in charge of a small update to the game, due before the year-end holidays, with two new hires: Yuto, who never asks, and Saki, who never listens. Kenta does everything himself, sleeps at his desk, and nearly misses the deadline, until he learns to ask for help and to let them do the work. It ships, with Saki presenting it. Mid-story, a winter storm puts water through the roof into Sora's room in the middle of the night, and the house spends the night with buckets and Kimura-san's old ladder, with Kenta, just back from the office, taking charge. In the last chapter he writes the house's first list of jobs and who does each, the way he learned to at work.
+Tanaka-san puts Kenta in charge of a small update to the game, due before the year-end holidays, with two new hires: Ren, who never asks, and Mio, who never listens. Kenta does everything himself, sleeps at his desk, and nearly misses the deadline, until he learns to ask for help and to let them do the work. It ships, with Mio presenting it. Mid-story, a winter storm puts water through the roof into Sora's room in the middle of the night, and the house spends the night with buckets and Kimura-san's old ladder, with Kenta, just back from the office, taking charge. In the last chapter he writes the house's first list of jobs and who does each, the way he learned to at work.
 
 - **Kenta:** the gamer who never got up becomes someone people follow. It's a funny story, and his best one.
 - **Tanaka-san:** strict and fair as always. Twice she shows Kenta she was once where he is.
-- **Yuto and Saki:** each wrong about the other, each good at what Kenta isn't.
+- **Ren and Mio:** each wrong about the other, each good at what Kenta isn't.
 - **Yuki and Sora:** at home, keeping his dinner warm and keeping the house going while he's gone. Sora sleeps beside the table while his room dries.
 - **Kimura-san:** a second winter alone next door. He wants to climb up and look at the roof himself, and the house won't let him. The roof's price is no longer just a number.
 
@@ -251,11 +251,11 @@ After Kenta's Village (～てくる / ～ていく and ～と), 26 N4 topics are
 | 6 | ～はず (`hazu`, new) | hazu | Four Saturdays 4 | Lost on the way to Nagoya: ここのはずなんだけど. |
 | 7 | ～れる / ～られる, passive (`passive`, new) | passive | Four Saturdays 7 | Osaka: 父に頼まれた. Makoto: 家は、壊されるかもしれない. |
 | 8 | ばかり / ずつ (`bakari`, new) | bakari, zutsu | Four Saturdays 10 | The drive home: おにぎりばかり, and the money, 一人いくらずつ. |
-| 9 | ～までに (`madeni`, new) | madeni | Kenta's Team 1 | Tanaka-san: 二十日までに. The deadline the whole story runs on. |
+| 9 | ～までに (`madeni`, from Local Trains South) | madeni | Kenta's Team 1 | Tanaka-san: 二十日までに. The deadline the whole story runs on. |
 | 10 | ～でも (`demo`, new) | demo | Kenta's Team 4 | Tanaka-san: お茶でも飲みませんか, and Kenta's 誰でもできる. |
 | 11 | ～ながら (`nagara`) | nagara | Kenta's Team 7 | Eating at his desk while he works (食べながら), testing while talking. |
-| 12 | ～てほしい (`te-hoshii`) | te-hoshii | Kenta's Team 10 | Learning to ask: ユウトに、これをやってほしい. |
-| 13 | ～せる / ～させる, causative (`causative`, new) | causative | Kenta's Team 13 | Saki: 私にやらせてください. Kenta lets her present. |
+| 12 | ～てほしい (`te-hoshii`) | te-hoshii | Kenta's Team 10 | Learning to ask: レンに、これをやってほしい. |
+| 13 | ～せる / ～させる, causative (`causative`, new) | causative | Kenta's Team 13 | Mio: 私にやらせてください. Kenta lets her present. |
 | 14 | ～てある (`te-aru`, new) | te-aru | The Interview 2 | Yuki finds the form: 机に置いてある. What it says: ここに書いてある. |
 | 15 | ～ところ / ～たばかり (`tokoro`, new) | tokoro-ing, tokoro-just, tokoro-about, ta-bakari | The Interview 5 | A call with Alex, home from work (帰ってきたところ), while Sora is in the middle of the essay. |
 | 16 | ～かどうか (`ka-douka`, new) | ka-douka | The Interview 8 | Waiting to hear whether he's through, and whether to tell his parents. |
@@ -275,7 +275,7 @@ After Kenta's Village (～てくる / ～ていく and ～と), 26 N4 topics are
 - **～ことになる first, ～ことにする last.** The premise and the ending are one pair: decided for him, then deciding for himself. ～ことにする is common, and a reader of the bakery (a library story) meets it far sooner. On the core, it's worth holding for the line it was made for.
 - **The formal patterns cluster in The Interview.** ～ことができる, ～について and ～かどうか belong to essays, forms and interviews. In a story about those, Sora says them where a native speaker would, and friends keep using the potential and って.
 - **～までに opens Kenta's Team,** because the deadline runs through every chapter. Writers can't avoid it in a deadline story.
-- **The passive comes before the causative** (Four Saturdays, then Kenta's Team 13), so the causative's lesson can tell them apart. Saki's ～させてください is the causative's most common use.
+- **The passive comes before the causative** (Four Saturdays, then Kenta's Team 13), so the causative's lesson can tell them apart. Mio's ～させてください is the causative's most common use.
 - **ばかり comes before ～たばかり** (8, then 15), so the later lesson can point back to it.
 - **～ておく (foundation) comes before ～てある,** and both before the interview's paperwork, so ～てある's lesson can set the three side by side: ～ている, ～ておく and ～てある.
 - **～たことがある (foundation) and ～ことがある are kept apart.** The "sometimes" form comes late, so the past one is firm first, and its lesson leads with the contrast.

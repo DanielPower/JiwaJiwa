@@ -107,6 +107,8 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | キヨさん (runs an inn in Saiki, about eighty) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
 | キヨさんの夫 (her husband) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
 | ダイスケ (Nana's husband-to-be) | 陽翔 Haruto | Fish official | `8fb06bac5bff4f51936abd2a36df1535` | Fish Official |
+| レン (Kenta's junior at the game company, 22) | 颯太 Sota | Fish official | `c496c7d0e93640a59a0befd78b47f39e` | Fish Official |
+| ミオ (Kenta's junior at the game company, 23) | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -288,3 +290,10 @@ share a story. キヨさん, about eighty, is the おばあちゃん community v
 Sora's and Wataru's grandmothers already use, since no Fish official voice is
 that old; it adds no new voice to the DAN-50 list. Her husband, who has one
 line beside her, is 拓也 Takuya, far from her by ear.
+
+Kenta's Team, the third core story, brings in Kenta's two juniors at the
+game company. レン, 22, quiet and slow to speak, is 颯太 Sota, the young
+man's voice ユウト has in Chosen by Mistake and リク in The bakery on the hill; he
+was planned as ユウト, but a name is one person across the stories. ミオ,
+23, bright and sure of herself, is 七海 Nanami, the early-twenties voice;
+she was planned as サキ, which The Curry Truck already has.

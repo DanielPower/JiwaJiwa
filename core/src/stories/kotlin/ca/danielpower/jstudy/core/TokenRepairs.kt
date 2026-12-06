@@ -86,6 +86,24 @@ internal object TokenRepairs {
     /** Whether [counted] and the [rest] after it are 一人じゃない: もう一人じゃない is "not alone any more". */
     private fun alone(counted: String, rest: Morpheme?) = counted in setOf("一人", "ひとり") && rest?.surface in setOf("じゃ", "では")
 
+    /** Whether [w]'s でも (its next two tokens, で and も) comes before a verb that invites: 飲みませんか, 行こう, 飲まない？ */
+    private fun suggests(w: Window): Boolean {
+        if (w.at(3)?.pos != "動詞") return false
+        var tail = ""
+        var k = 4
+        var invites = false
+        while (true) {
+            val m = w.at(k++) ?: break
+            if (m.pos == "記号") {
+                if (m.surface in setOf("？", "?") && (tail.endsWith("ない") || tail.endsWith("ないか"))) invites = true
+                break
+            }
+            if (m.pos == "助動詞" && (m.base in setOf("う", "よう") || m.surface == "ましょ")) invites = true
+            tail += m.surface
+        }
+        return invites || tail.endsWith("ませんか")
+    }
+
     /** Tokens the tokenizer split wrong, as they should be, and how many of them that replaces. */
     val SPLIT_REPAIRS: List<Repair<Replacement>> = listOf(
         Repair("set phrases", "よろしくお願いします。") { phrase(tokens, i)?.let { listOf(it.first) replacing it.second } },
@@ -398,6 +416,16 @@ internal object TokenRepairs {
                 joined(this, "なんでも", "副詞")
             } else if (next.surface == "で" && after?.surface == "も" && after.pos == "助詞") {
                 listOf(Morpheme("何でも", "副詞", "一般", "*", "*", "*", "何でも", "なんでも")) replacing 3
+            } else {
+                null
+            }
+        },
+        // お茶でも飲みませんか, "tea or something?", is お茶 and でも softening a suggestion, not で and も ("with tea
+        // too"), which the tokenizer reads before ～ませんか, ～ましょう, the "let's" form or a ない question. 誰でも and
+        // コーヒーでも飲む？ it already reads right.
+        Repair("でも softening a suggestion", "お茶でも飲みませんか。") {
+            if (t.pos == "名詞" && next?.surface == "で" && next?.pos2 == "格助詞" && after?.surface == "も" && after?.pos2 == "係助詞" && suggests(this)) {
+                listOf(t, Morpheme("でも", "助詞", "副助詞", "*", "*", "*", "でも", "でも")) replacing 3
             } else {
                 null
             }
