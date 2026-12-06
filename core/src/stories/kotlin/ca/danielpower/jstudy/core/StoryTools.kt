@@ -341,21 +341,24 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     /**
      * The senses the stories teach, by word id, as the app reads them
      * (stories/senses.json): the index of each pinned sense, for pins
-     * naming one word and a sense it has, a gloss pin's sense too. The
+     * naming one word and a sense it has, a gloss pin's sense too, and for
+     * a word no chapter pins, its first use's where a repair sets one. The
      * warm-ups' pins aren't among them ([StorySenses.inWarmUp]).
      */
-    val senses: Map<Long, Int> by lazy {
-        // Chapters count senses from 1, as the word's page numbers them; the app indexes them from 0.
-        val pinned = validPins.associate { (pin, number) -> pin.words.single() to number - 1 }
-        // A word no chapter pins takes the sense of its first use in path order, where a token repair sets one
-        // ([StorySenses.firstUses]). A pin wins: it's the sense the stories mostly mean (もう, already).
-        val chapters = catalog.chapters.filter { !it.first.prologue }.flatMap { text.getValue(it.second.story.id) }
-        StorySenses.firstUses(chapters).filterKeys { it !in pinned } + pinned
-    }
+    val senses: Map<Long, Int> by lazy { cards.mapValues { it.value.sense } }
 
-    /** The glosses the stories pin, by word id, as the app reads them (stories/glosses.json): each as the chapter writes it. */
-    val glosses: Map<Long, String> by lazy {
-        validPins.mapNotNull { (pin, _) -> pin.gloss?.let { pin.words.single() to it } }.toMap()
+    /**
+     * The glosses the stories pin, by word id, as the app reads them (stories/glosses.json): each as the chapter
+     * writes it, and for a word no chapter pins, the one its first use's repair shows with its sense (#861).
+     */
+    val glosses: Map<Long, String> by lazy { cards.mapNotNull { (id, use) -> use.gloss?.let { id to it } }.toMap() }
+
+    /** The sense and gloss each word's card shows, where the stories set them ([StorySenses.forCards]). */
+    private val cards: Map<Long, StorySenses.Use> by lazy {
+        // Chapters count senses from 1, as the word's page numbers them; the app indexes them from 0.
+        val pins = validPins.associate { (pin, number) -> pin.words.single() to StorySenses.Use(number - 1, pin.gloss) }
+        val chapters = catalog.chapters.filter { !it.first.prologue }.flatMap { text.getValue(it.second.story.id) }
+        StorySenses.forCards(pins, StorySenses.firstUses(chapters))
     }
 
     /**

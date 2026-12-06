@@ -139,7 +139,10 @@ Study and scheduling:
   page and the reader's pane keep it whole, the pinned gloss first. A use the reader's repairs
   give another sense shows that one in the pane, and on the end page when
   it's the chapter's first use: もう before one of something or ちょっと is
-  "more", though the pin is "already" (もう一回, `ReadingWord.sense`, #835). Every
+  "more", though the pin is "already" (もう一回, `ReadingWord.sense`, #835),
+  in the gloss the repair names, as a pin's would be (友達ができた "to make
+  (a friend)", `ReadingWord.gloss`, #861); so does the card of a word no
+  chapter pins whose first use on the path is such a use. Every
   screen takes a word's meaning from core `StoryGloss` (#808), so none
   misses a pin. A noun the stories use as a verb with する keeps the
   dictionary's noun gloss and is headed 運転(する) ("driving"; JMdict has

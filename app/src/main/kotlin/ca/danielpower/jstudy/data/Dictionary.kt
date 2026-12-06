@@ -76,10 +76,16 @@ data class Word(
 
     /**
      * This word meaning its sense [index] (from 0) in place of the one the stories pin, as one use of it
-     * does ([ReadingWord.sense]): もう in もう一回 is "more", not "already" (#835). Itself for null.
+     * does ([ReadingWord.sense]): もう in もう一回 is "more", not "already" (#835). The use's [gloss] is
+     * that sense's pinned gloss, as a chapter's would be (#861): できる in 友達ができた is "to make (a friend)".
+     * Itself for null.
      */
-    fun meaning(index: Int?): Word =
-        index?.takeIf { it in senses.indices && it != storySenseIndex }?.let { copy(storySenseIndex = it, storyGloss = null) } ?: this
+    fun meaning(index: Int?, gloss: String? = null): Word {
+        val sense = index?.takeIf { it in senses.indices } ?: return this
+        if (gloss == null && sense == storySenseIndex) return this
+        return copy(storySenseIndex = sense, storyGloss = gloss)
+    }
+
 
     /** Shown in kanji, with furigana available. */
     val showsKanji get() = kanji != null && !usuallyKana && furigana != null

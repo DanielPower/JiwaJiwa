@@ -153,6 +153,7 @@ import ca.danielpower.jstudy.core.RubyPiece
 import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.StoryPath
+import ca.danielpower.jstudy.core.StorySenses
 import ca.danielpower.jstudy.core.Waits
 import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordKind
@@ -3405,7 +3406,7 @@ internal fun knownWordsLine(count: Int) =
  * Last, quieter, the words you looked up, which reading didn't count.
  */
 @Composable
-private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long, String>, senses: Map<Long, Int>, knewNew: Set<Long>, pace: Pace?, unclearKana: Set<String>, onWord: (Long) -> Unit, onKnewNew: (Long) -> Unit) {
+private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long, String>, senses: Map<Long, StorySenses.Use>, knewNew: Set<Long>, pace: Pace?, unclearKana: Set<String>, onWord: (Long) -> Unit, onKnewNew: (Long) -> Unit) {
     SectionLabel("Your words", Modifier.padding(top = 8.dp))
     val known = impact.seen.filter { it.id in knewNew } + impact.known
     val groups = listOf(
@@ -3433,8 +3434,8 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long,
             words.forEachIndexed { i, word ->
                 if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 ImpactWord(
-                    // In the sense the chapter first used it (もう in もう一回, "more"), where that isn't the pinned one.
-                    word = word.meaning(senses[word.id]),
+                    // In the sense the chapter first used it, with its gloss (もう in もう一回, "more"), where a repair sets one.
+                    word = senses[word.id].let { word.meaning(it?.sense, it?.gloss) },
                     written = spellings[word.id],
                     unclearKana = unclearKana,
                     onClick = { onWord(word.id) },

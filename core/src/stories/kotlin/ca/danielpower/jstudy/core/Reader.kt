@@ -208,20 +208,28 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
         val pins = DEFAULT_READINGS + readings
         val said = out.mapIndexed { w, word -> if (saidNan(word, tokens.getOrNull(spans[w].last + 1), tokens.getOrNull(spans[w].last + 2))) word.copy(reading = "なん", ruby = ruby(word.surface, "なん")) else word }
         val read = said.map { w -> if (w.surface in names) w.copy(kind = WordKind.NAME, wordId = null) else pinned(w, pins) }
-        val meant = read.mapIndexed { w, word -> spans[w].singleOrNull()?.let { tokens[it].sense }?.let { sense(word, it) } ?: word }
+        val meant = read.mapIndexed { w, word -> spans[w].singleOrNull()?.let(tokens::get)?.let { t -> t.sense?.let { sense(word, it, t.gloss) } } ?: word }
         return stutters(joinGrammar(withGrammar(meant, spans, tokens)))
     }
 
     /**
-     * [word] meaning its sense with [gloss], as a token repair says it does (もう in もう一回 is "more").
+     * [word] meaning its sense with the gloss [named], as a token repair says it does (もう in もう一回 is "more").
      * A repair names a gloss rather than a number so a dictionary update can't move it to another sense
-     * unnoticed: one no sense has, or more than one does, stops the build.
+     * unnoticed: one no sense has, or more than one does, stops the build. The use shows [shown], another
+     * gloss of that sense, else [named] (#861): 友達ができた is "to make (a friend)". Either must be one of
+     * the sense's glosses as the dictionary writes it, or without its notes, as a chapter's gloss pin is (#775).
      */
-    private fun sense(word: ReadingWord, gloss: String): ReadingWord {
+    internal fun sense(word: ReadingWord, named: String, shown: String?): ReadingWord {
         val id = word.wordId ?: return word
-        val senses = lexicon.senseGlosses(id).withIndex().filter { Gloss.pinned(it.value, gloss) != null }
-        val sense = senses.singleOrNull() ?: error("${word.surface} ($id) has ${senses.size} senses with the gloss \"$gloss\", not one")
-        return word.copy(sense = sense.index)
+        val glosses = lexicon.senseGlosses(id)
+        fun choices() = glosses.withIndex().joinToString(" ") { (i, g) -> "${i + 1}. ${g.joinToString("; ")}" }
+        val senses = glosses.withIndex().filter { Gloss.pinned(it.value, named) != null }
+        val sense = senses.singleOrNull()
+            ?: error("A token repair gives ${word.surface} ($id) the gloss \"$named\", which ${senses.size} of its senses have, not one; name one of a sense's glosses, with its notes or without them: ${choices()}")
+        val gloss = shown ?: named
+        if (Gloss.pinned(sense.value, gloss) == null)
+            error("A token repair shows ${word.surface} ($id) as \"$gloss\", which isn't a gloss of its sense ${sense.index + 1}; show one of its glosses, with its notes or without them: ${choices()}")
+        return word.copy(sense = sense.index, gloss = gloss)
     }
 
     /**

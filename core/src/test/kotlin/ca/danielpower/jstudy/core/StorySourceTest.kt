@@ -173,11 +173,24 @@ class StorySourceTest {
     }
 
     @Test
-    fun `a word's first use gives the sense a token repair sets, and a plain first use gives none`() {
-        fun mou(sense: Int?) = ReadingWord("もう", "もう", "もう", WordKind.WORD, 1012480, emptyList(), emptyList(), sense = sense)
+    fun `a word's first use gives the sense and gloss a token repair sets, and a plain first use gives none`() {
+        fun mou(sense: Int?) = ReadingWord("もう", "もう", "もう", WordKind.WORD, 1012480, emptyList(), emptyList(), sense = sense, gloss = sense?.let { "more" })
         val one = ReadingWord("一", "一", "いち", WordKind.WORD, 1160790, emptyList(), emptyList())
-        assertEquals(mapOf(1012480L to 2), StorySenses.firstUses(listOf(listOf(mou(2), one), listOf(mou(null)))))
+        assertEquals(mapOf(1012480L to StorySenses.Use(2, "more")), StorySenses.firstUses(listOf(listOf(mou(2), one), listOf(mou(null)))))
         assertEquals(emptyMap(), StorySenses.firstUses(listOf(listOf(mou(null)), listOf(mou(2), one))))
+    }
+
+    @Test
+    fun `a card takes a word's first use's sense and gloss unless a chapter pins the word`() {
+        val dekiru = 1340450L
+        val friend = StorySenses.Use(2, "to make (a friend)")
+        // 友達ができた first, and no pin: the card says "to make (a friend)" (#861).
+        assertEquals(mapOf(dekiru to friend), StorySenses.forCards(emptyMap(), mapOf(dekiru to friend)))
+        // A pin by number wins, with no gloss of the first use's; a gloss pin brings its own.
+        assertEquals(mapOf(dekiru to StorySenses.Use(0, null)), StorySenses.forCards(mapOf(dekiru to StorySenses.Use(0, null)), mapOf(dekiru to friend)))
+        assertEquals(mapOf(dekiru to StorySenses.Use(0, "to be able to do")), StorySenses.forCards(mapOf(dekiru to StorySenses.Use(0, "to be able to do")), mapOf(dekiru to friend)))
+        // A word whose first use has no repair keeps only its pin.
+        assertEquals(mapOf(1547450L to StorySenses.Use(0, "to dash over oneself (e.g. water)")), StorySenses.forCards(mapOf(1547450L to StorySenses.Use(0, "to dash over oneself (e.g. water)")), emptyMap()))
     }
 
     @Test

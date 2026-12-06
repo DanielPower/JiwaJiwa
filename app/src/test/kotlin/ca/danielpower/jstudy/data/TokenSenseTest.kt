@@ -1,8 +1,10 @@
 package ca.danielpower.jstudy.data
 
+import ca.danielpower.jstudy.core.Gloss
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Ruby
 import ca.danielpower.jstudy.core.SavedStory
+import ca.danielpower.jstudy.core.StorySenses
 import ca.danielpower.jstudy.core.WordKind
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -10,7 +12,8 @@ import org.junit.Test
 /**
  * A use of a word that means another sense than the stories pin (#835): もう in もう一回 is "more", though the
  * stories pin "already". Its pane leads with "more", and a chapter's end page lists もう as the chapter first
- * used it. A plain もう keeps the pin.
+ * used it. A plain もう keeps the pin. The repair's gloss goes with its sense (#861): 友達ができた is
+ * "to make (a friend)", not its sense's "to come into existence; to form".
  */
 class TokenSenseTest {
     private val already = Sense(emptyList(), listOf("already", "yet", "by now", "now", "(not) any more", "(not) any longer"), null)
@@ -18,15 +21,29 @@ class TokenSenseTest {
     private val more = Sense(emptyList(), listOf("further", "more", "again", "another", "the other"), null)
     private val mou = Word(1012480, null, "もう", true, null, 5, listOf(already, soon, more), storySenseIndex = 0)
 
-    private fun use(sense: Int?) = ReadingWord("もう", "もう", "もう", WordKind.WORD, mou.id, emptyList(), listOf(Ruby("もう", null)), sense = sense)
+    private fun use(sense: Int?, gloss: String? = null) = ReadingWord("もう", "もう", "もう", WordKind.WORD, mou.id, emptyList(), listOf(Ruby("もう", null)), sense = sense, gloss = gloss)
     private val ikkai = ReadingWord("一回", "一回", "いっかい", WordKind.WORD, 1160850, emptyList(), listOf(Ruby("一回", "いっかい")))
+
+    // できる, pinned "to be able to do" as the stories mostly mean it; 友達ができた means sense 3's "to make (a friend)" (#861).
+    private val able = Sense(emptyList(), listOf("to be able to do", "to be possible", "to be permitted (to do)"), null)
+    private val good = Sense(emptyList(), listOf("to be good at", "to do well", "to be proficient (in)", "to be capable"), null)
+    private val form = Sense(emptyList(), listOf("to come into existence", "to form", "to appear", "to come up (of a matter)", "to be born", "to make (a friend)", "to get (a girlfriend, free time, etc.)"), null)
+    private val dekiru = Word(1340450, "出来る", "できる", true, null, 5, listOf(able, good, form), storySenseIndex = 0)
+    private val tomodachi = ReadingWord("友達", "友達", "ともだち", WordKind.WORD, 1667940, emptyList(), listOf(Ruby("友達", "ともだち")))
+    private fun dekita(friend: Boolean) = ReadingWord(
+        "できた", "できる", "できた", WordKind.WORD, dekiru.id, listOf("past"), listOf(Ruby("できた", null)),
+        sense = if (friend) 2 else null, gloss = if (friend) "to make (a friend)" else null,
+    )
 
     private fun reading(vararg paragraphs: List<ReadingWord>) = StoryReading(
         story = SavedStory(1, "ch1", "Again", "もう一回"),
         paragraphs = paragraphs.toList(),
-        words = mapOf(mou.id to mou),
+        words = mapOf(mou.id to mou, dekiru.id to dekiru),
         statuses = emptyMap(),
     )
+
+    /** The word as a chapter's end page lists it, from its first use's sense and gloss. */
+    private fun Word.atFirstUse(use: StorySenses.Use?) = meaning(use?.sense, use?.gloss)
 
     @Test
     fun `もう一回's pane leads with "more", unnumbered`() {
@@ -43,8 +60,41 @@ class TokenSenseTest {
 
     @Test
     fun `the end page lists もう in the sense the chapter first used it`() {
-        assertEquals("further; more; again", mou.meaning(reading(listOf(use(2), ikkai), listOf(use(null))).senses[mou.id]).briefGloss())
-        assertEquals("already; yet; by now", mou.meaning(reading(listOf(use(null)), listOf(use(2), ikkai)).senses[mou.id]).briefGloss())
+        assertEquals("further; more; again", mou.atFirstUse(reading(listOf(use(2), ikkai), listOf(use(null))).senses[mou.id]).briefGloss())
+        assertEquals("already; yet; by now", mou.atFirstUse(reading(listOf(use(null)), listOf(use(2), ikkai)).senses[mou.id]).briefGloss())
+    }
+
+    @Test
+    fun `もう一回 shows "more", the gloss its repair names, on the end page and first in the pane`() {
+        val r = reading(listOf(use(2, "more"), ikkai), listOf(use(null)))
+        assertEquals("more", mou.atFirstUse(r.senses[mou.id]).briefGloss())
+        assertEquals("more", mou.atFirstUse(r.senses[mou.id]).briefGloss(keepNotes = true))
+        assertEquals(listOf(null to listOf("more", "further", "again", "another", "the other"), 0 to already.glosses, 1 to soon.glosses), r.paneSenses(mou, use(2, "more")))
+    }
+
+    @Test
+    fun `友達ができた shows "to make (a friend)" on the end page, in the pane and on its card`() {
+        val r = reading(listOf(tomodachi, dekita(friend = true)), listOf(dekita(friend = false)))
+        // The end page: the chapter's first できる is 友達ができた.
+        assertEquals("to make (a friend)", dekiru.atFirstUse(r.senses[dekiru.id]).briefGloss())
+        // The pane leads with that sense, its gloss first, unnumbered.
+        val lead = listOf("to make (a friend)", "to come into existence", "to form", "to appear", "to come up (of a matter)", "to be born", "to get (a girlfriend, free time, etc.)")
+        assertEquals(listOf(null to lead, 0 to able.glosses, 1 to good.glosses), r.paneSenses(dekiru, dekita(friend = true)))
+        // The card, where 友達ができた is the word's first use on the path and no chapter pins it: the story tools write
+        // its sense and gloss to senses.json and glosses.json (StorySenses.forCards), and the card and word page read them.
+        val card = dekiru.copy(storySenseIndex = 2, storyGloss = "to make (a friend)")
+        assertEquals("to make (a friend)", card.briefGloss())
+        assertEquals("to make (a friend)", card.briefGloss(keepNotes = true))
+        assertEquals(lead, card.pageGlosses(2))
+    }
+
+    @Test
+    fun `a word with no repaired use is shown as before`() {
+        val r = reading(listOf(dekita(friend = false)), listOf(tomodachi, dekita(friend = true)))
+        assertEquals(null, r.senses[dekiru.id])
+        assertEquals(Gloss.brief(able.glosses), dekiru.atFirstUse(r.senses[dekiru.id]).briefGloss())
+        assertEquals(listOf(0 to able.glosses, 1 to good.glosses, 2 to form.glosses), r.paneSenses(dekiru, dekita(friend = false)))
+        assertEquals(form.glosses, dekiru.pageGlosses(2))
     }
 
     @Test
