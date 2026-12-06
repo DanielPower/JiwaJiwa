@@ -1040,10 +1040,10 @@
   },
   {
     "id": "te-kuru", "title": "～てくる / ～ていく", "title_en": "Come and go", "forms_en": ["come", "go"], "points": ["te-kuru", "te-iku"],
-    "summary": "くる or いく after a verb's て form gives it a direction: 帰ってくる, come home; 持っていく, take along. With a change, くる means up to now and いく from now on.",
+    "summary": "くる or いく after a て form points it toward you or away: 帰ってくる, come home; 持っていく, take along; 行ってくる, go and come back. With a change: up to now, or from now on.",
     "parts": [
       ["本当に、帰ってくるの？", "Are you really coming home?"],
-      "～てくる is toward you, or toward here and now: 走ってきた, came running. ～ていく is away from you, or on from now: 持っていく, take it along. Either can mean doing something on the way, as in 買っていこう.",
+      "～てくる is toward you, or toward here and now: 走ってきた, came running. It can also mean going to do something and coming back: ちょっと、行ってくる, I'll be right back. ～ていく is away from you, or on from now: 持っていく, take it along. It can mean doing something before you go: 買っていこう, let's buy some on the way.",
       ["カメラ、持っていきます！", "I'm bringing my camera!"],
       "With a change, ～てくる says it has been happening up to now: 暑くなってきた, it's been getting hot."
     ],
@@ -1051,6 +1051,7 @@
       "head": ["Verb", "With くる or いく"],
       "rows": [
         ["帰る", "帰ってくる", "come home"],
+        ["行く", "行ってくる", "go and come back"],
         ["走る", "走ってくる", "come running"],
         ["持つ", "持っていく", "take along"],
         ["買う", "買っていく", "buy on the way"],
