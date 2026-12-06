@@ -1,9 +1,6 @@
 {
   "title": "Dressed up",
   "plot": "Saturday, the day of the party. Wataru puts on his suit and a black tie, and Chie makes him take it off: black is for funerals. He wears Dad's old red one instead. Their uncle arrives first, at noon, loud as ever; their aunt at two, with sweets; and by three the house is full.",
-  "senses": {
-    "締める": 2
-  },
   "meets": [
     {
       "name": "叔父さん",
@@ -39,7 +36,7 @@
         "The one I always wear to work."
       ],
       [
-        "それから、ネクタイを締めた。",
+        "それから、ネクタイをした。",
         "Then I put on a tie."
       ],
       [
@@ -73,7 +70,7 @@
     ],
     [
       [
-        "ワタル|「どうして？もう締めてしまったよ。」",
+        "ワタル|「どうして？もう、してしまったよ。」",
         "\"Why? I've already got it on.\""
       ]
     ],
@@ -116,7 +113,7 @@
     ],
     [
       [
-        "僕は、黒いネクタイを取って、赤いのを締めた。",
+        "僕は、黒いネクタイを取って、赤いのにした。",
         "I took off the black tie and put on the red one."
       ],
       [
@@ -126,20 +123,20 @@
     ],
     [
       [
-        "チエのスカートは、黄色い。",
-        "Chie's skirt was yellow."
+        "チエのスカートは、赤い。",
+        "Chie's skirt was red."
       ]
     ],
     [
       [
-        "ワタル|「チエも、黄色いの？」",
-        "\"You're in yellow too?\""
+        "ワタル|「チエも、赤いの？」",
+        "\"You're in red too?\""
       ]
     ],
     [
       [
-        "チエ|「そう。セーターと同じ色。」",
-        "\"Yep. Same color as the sweater.\""
+        "チエ|「そう。セーターの花と同じ色。」",
+        "\"Yep. Same color as the flowers on the sweater.\""
       ]
     ],
     [

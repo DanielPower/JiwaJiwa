@@ -1,6 +1,6 @@
 {
   "title": "Twenty",
-  "plot": "With the lights off, Chie carries in a round cake and everyone sings. The sweater with yellow flowers goes on at once, though Grandma has never worn yellow. Mom and Dad call from abroad. Then Grandma tells them she came to Kanazawa at twenty, knowing no one, and has been here ever since.",
+  "plot": "With the lights off, Chie carries in a round cake and everyone sings. The sweater with red flowers goes on at once, though Grandma has never worn red. Mom and Dad call from abroad. Then Grandma tells them she came to Kanazawa at twenty, knowing no one, and has been here ever since.",
   "senses": {
     "電気": 2,
     "つまらない": 2
@@ -94,8 +94,8 @@
     ],
     [
       [
-        "叔父さん|「このケーキ、バターがいいね！」",
-        "\"The butter in this cake is great!\""
+        "叔父さん|「このケーキ、本当にうまい！」",
+        "\"This cake is really good!\""
       ]
     ],
     [
@@ -153,14 +153,14 @@
         "A brown sweater."
       ],
       [
-        "前に、小さい黄色い花。",
-        "Little yellow flowers on the front."
+        "前に、小さい赤い花。",
+        "Little red flowers on the front."
       ]
     ],
     [
       [
-        "おばあちゃん|「黄色い服は、一回も着たことがないの。」",
-        "\"I've never once worn yellow.\""
+        "おばあちゃん|「赤い服は、一回も着たことがないの。」",
+        "\"I've never once worn red.\""
       ]
     ],
     [
@@ -195,7 +195,7 @@
     ],
     [
       [
-        "お父さんは、もう背広を着て、ネクタイを締めていた。",
+        "お父さんは、もう背広を着て、ネクタイをしていた。",
         "Dad already had his suit and tie on."
       ],
       [
@@ -205,8 +205,8 @@
     ],
     [
       [
-        "お母さんは、「その黄色い花、かわいい！」と言った。",
-        "Mom said, \"Those yellow flowers are so cute!\""
+        "お母さんは、「その赤い花、かわいい！」と言った。",
+        "Mom said, \"Those red flowers are so cute!\""
       ]
     ],
     [
@@ -243,16 +243,16 @@
     ],
     [
       [
-        "パーティーの最後に、みんなで紅茶を飲んだ。",
+        "パーティーの最後に、みんなでお茶を飲んだ。",
         "At the end of the party, we all had tea."
       ],
       [
-        "おばあちゃんは、黄色いカップで。",
-        "Grandma from her yellow cup."
+        "おばあちゃんは、赤いカップで。",
+        "Grandma from her red cup."
       ],
       [
-        "僕は、スプーンで、ケーキの最後を食べた。",
-        "I ate the last of the cake with a spoon."
+        "僕は、ケーキの最後を食べた。",
+        "I ate the last of the cake."
       ]
     ],
     [

@@ -1,6 +1,6 @@
 {
   "title": "The department store",
-  "plot": "Chie and Wataru take the elevator up through the department store by the east exit to find Grandma a sweater, since she always says she's cold at night. Wataru wants brown, the color she always wears; Chie wants yellow for exactly that reason. They find one that's both.",
+  "plot": "Chie and Wataru take the elevator up through the department store by the east exit to find Grandma a sweater, since she always says she's cold at night. Wataru wants brown, the color she always wears; Chie wants red for exactly that reason. They find one that's both.",
   "senses": {
     "ボタン": 2
   },
@@ -133,14 +133,14 @@
     ],
     [
       [
-        "店員|「このセーターは、軽くて、とても暖かいですよ。先月から売っている、新しいセーターです。」",
-        "\"This sweater is light and very warm. It's a new one; we've had it since last month.\""
+        "店員|「このセーターは、軽くて、とても暖かいですよ。今年の、新しいセーターです。」",
+        "\"This sweater is light and very warm. It's new this year.\""
       ]
     ],
     [
       [
-        "セーターは、茶色のと、黄色いのがあった。",
-        "The sweater came in brown and in yellow."
+        "セーターは、茶色のと、赤いのがあった。",
+        "The sweater came in brown and in red."
       ]
     ],
     [
@@ -151,20 +151,20 @@
     ],
     [
       [
-        "チエ|「だから、黄色いのがいいの。いつも茶色なんだから。」",
-        "\"That's why yellow is better. She's always in brown.\""
+        "チエ|「だから、赤いのがいいの。いつも茶色なんだから。」",
+        "\"That's why red is better. She's always in brown.\""
       ]
     ],
     [
       [
-        "ワタル|「黄色い？ちょっと、明るすぎない？」",
-        "\"Yellow? Isn't that a bit too bright?\""
+        "ワタル|「赤い？ちょっと、明るすぎない？」",
+        "\"Red? Isn't that a bit too bright?\""
       ]
     ],
     [
       [
-        "チエ|「黄色いセーターのおばあちゃん、見てみたくない？」",
-        "\"Don't you want to see Grandma in a yellow sweater?\""
+        "チエ|「赤いセーターのおばあちゃん、見てみたくない？」",
+        "\"Don't you want to see Grandma in a red sweater?\""
       ]
     ],
     [
@@ -187,8 +187,8 @@
     ],
     [
       [
-        "僕は、黄色いセーターを着てみた。",
-        "I tried on the yellow sweater."
+        "僕は、赤いセーターを着てみた。",
+        "I tried on the red sweater."
       ],
       [
         "チエは、大きい声で笑った。",
@@ -217,8 +217,8 @@
         "A brown sweater."
       ],
       [
-        "でも、前に、小さい黄色い花の絵がある。",
-        "But on the front were little yellow flowers."
+        "でも、前に、小さい赤い花の絵がある。",
+        "But on the front were little red flowers."
       ]
     ],
     [
@@ -263,7 +263,7 @@
     ],
     [
       [
-        "店の人は、とても親切だった。",
+        "店の人は、とても優しかった。",
         "The clerk was very kind."
       ],
       [
@@ -299,8 +299,8 @@
     ],
     [
       [
-        "ワタル|「黄色い花が、少しあるだけだから、大丈夫だよ。」",
-        "\"It's only a few yellow flowers, so it'll be fine.\""
+        "ワタル|「赤い花が、少しあるだけだから、大丈夫だよ。」",
+        "\"It's only a few red flowers, so it'll be fine.\""
       ]
     ],
     [
