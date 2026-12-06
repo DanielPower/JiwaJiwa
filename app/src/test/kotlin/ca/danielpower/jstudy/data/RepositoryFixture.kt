@@ -12,6 +12,7 @@ import ca.danielpower.jstudy.core.StoryText
 import ca.danielpower.jstudy.core.WordKind
 import java.io.ByteArrayInputStream
 import java.io.FileNotFoundException
+import kotlin.random.Random
 import org.json.JSONArray
 import org.json.JSONObject
 import ca.danielpower.jstudy.core.SavedStory
@@ -59,6 +60,8 @@ class RepositoryFixture(
     private val texts: Map<String, String> = emptyMap(),
     /** Story text files that can't be read, by file name. */
     private val unreadable: Set<String> = emptySet(),
+    /** The repository's shuffle and interval fuzz: seeded for a simulation that must run the same each time. */
+    random: Random = Random.Default,
 ) {
     val context: Context = ApplicationProvider.getApplicationContext()
 
@@ -69,7 +72,7 @@ class RepositoryFixture(
         writeDictionary()
     }
 
-    val repo = Repository(context, ::asset)
+    val repo = Repository(context, ::asset, random)
 
     /** The repository's progress database, for checking what was saved. */
     val store = repo.store

@@ -1,6 +1,7 @@
 package ca.danielpower.jstudy.ui
 
 import android.app.Application
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,6 +58,8 @@ class ScreenSemanticsTest {
     private lateinit var vm: AppViewModel
     // Cleared after each case, so the view model's jobs end with it.
     private val viewModels = ViewModelStore()
+    // The screen last composed. The view model sets its screen on an IO thread, so the UI can lag it by a frame.
+    private var composed: Screen? = null
 
     /** The app as it runs on a fresh install, on its first setup page; [extras] and [shelf] as for [RepositoryFixture]. */
     private fun launch(extras: Boolean = false, shelf: Boolean = false) {
@@ -74,6 +77,7 @@ class ScreenSemanticsTest {
                 JStudyTheme(ThemeMode.LIGHT) {
                     val screen by vm.screen.collectAsState()
                     App(vm, screen)
+                    SideEffect { composed = screen }
                 }
             }
         }
@@ -96,7 +100,9 @@ class ScreenSemanticsTest {
 
     private inline fun <reified T : Screen> await(crossinline also: (T) -> Boolean = { true }): T {
         try {
-            compose.waitUntil(5_000) { (vm.screen.value as? T)?.let(also) == true }
+            // Until it's on screen too: waitForIdle alone can return before the new screen's frame is even
+            // queued, leaving the last screen's nodes to check (as Home's for the Read tab's list).
+            compose.waitUntil(5_000) { vm.screen.value.let { s -> (s as? T)?.let(also) == true && composed === s } }
         } catch (e: ComposeTimeoutException) {
             throw AssertionError("Waited for a ${T::class.simpleName}, still on ${vm.screen.value}", e)
         }

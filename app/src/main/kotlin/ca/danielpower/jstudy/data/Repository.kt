@@ -488,6 +488,8 @@ class Repository internal constructor(
     context: Context,
     /** Opens a file in the app's assets; tests hand it a small set of stories in their place. */
     private val asset: (String) -> InputStream = context.applicationContext.assets::open,
+    /** Shuffles a sitting and fuzzes intervals; tests seed it so a simulated month runs the same each time. */
+    private val random: Random = Random.Default,
 ) {
     private val appContext = context.applicationContext
     // Opened (and after an update, copied out of the app) when first asked for, so the reminder's
@@ -742,7 +744,7 @@ class Repository internal constructor(
             limit,
         )
         val newWords = newWords(false, plan.story) + newWords(true, plan.fill.production)
-        return StudySession(reviews, newWords, learning, random = Random.Default)
+        return StudySession(reviews, newWords, learning, random = random)
     }
 
     /**
@@ -782,7 +784,7 @@ class Repository internal constructor(
         // An English → Japanese card counts as filled while its word's Japanese → English card, which began with the fill, was never missed.
         val filled = card.startSource == StartSource.LEVEL ||
             card.direction == Direction.PRODUCTION && store.count("SELECT COUNT(*) FROM card WHERE word_id = ? AND direction = ? AND start_source = ? AND lapses = 0", card.wordId, *FILLED_ARGS) > 0
-        save(card, before, reviewer.answer(card, before, correct, now, Random.Default, filled), reviewer, now)
+        save(card, before, reviewer.answer(card, before, correct, now, random, filled), reviewer, now)
     }
 
     private fun save(card: Card, before: WordProgress, answer: Answer, reviewer: Reviewer, now: Long): Pair<Answer, Undo> =
@@ -811,7 +813,7 @@ class Repository internal constructor(
             val settings = settings()
             val reviewer = Reviewer(Fsrs(), clock(settings))
             val before = store.progress(card.wordId)
-            val known = reviewer.markKnown(card, before, mastery, now, Random.Default)
+            val known = reviewer.markKnown(card, before, mastery, now, random)
             store.transaction { db ->
                 store.updateCard(db, known.card)
                 store.saveProgress(db, known.progress)
@@ -1007,7 +1009,7 @@ class Repository internal constructor(
                     store.insertNewCard(db, wordId, Direction.RECOGNITION, 0)
                 }
                 val card = recognitionCard(wordId) ?: continue
-                val known = reviewer.markKnown(card, store.progress(wordId), mastery, now, Random.Default, StartSource.IMPORT)
+                val known = reviewer.markKnown(card, store.progress(wordId), mastery, now, random, StartSource.IMPORT)
                 store.updateCard(db, known.card)
                 store.saveProgress(db, known.progress)
                 store.insertLog(db, known.log)
@@ -1734,7 +1736,7 @@ class Repository internal constructor(
                 if (store.isSuspended(id)) continue
                 val before = store.progress(id)
                 if (reviewer.readCounts(card, now)) {
-                    save(card, before, reviewer.read(card, before, now, Random.Default), reviewer, now)
+                    save(card, before, reviewer.read(card, before, now, random), reviewer, now)
                 } else {
                     val met = reviewer.meet(card, before) ?: continue
                     store.saveProgress(db, met)

@@ -296,6 +296,23 @@ class ReaderTrapsTest {
         // 山の上 is the hill and the top of it, not a surname.
         Case("山の上の、小さい村だよ。", "山", "山", "やま", "やま"),
         Case("山の上の、小さい村だよ。", "上", "上", "うえ", "うえ"),
+        // A phrase the dictionary has whole is one word conjugated across its particle (#809), but only that phrase.
+        Case("父は年を取った。", "年を取った", "年を取る", "としをとった", "としをとる", "ta"),
+        Case("年を取って、弱くなった。", "年を取って", "年を取る", "としをとって", "としをとる", "te"),
+        Case("あの人は口が悪かった。", "口が悪かった", "口が悪い", "くちがわるかった", "くちがわるい", "ta"),
+        Case("年を数える。", "年", "年", "とし", "とし"),
+        Case("年を数える。", "数える", "数える", "かぞえる", "かぞえる"),
+        // こと after 同じ, その or どんな, an adjective or の is the word 事, "thing"; after a verb it's still grammar.
+        Case("同じことを言った。", "こと", "こと", "こと", "こと"),
+        Case("そのこと、知ってる。", "こと", "こと", "こと", "こと"),
+        Case("どんなことが好き？", "こと", "こと", "こと", "こと"),
+        Case("大事なことだ。", "こと", "こと", "こと", "こと"),
+        Case("いいことがあった。", "こと", "こと", "こと", "こと"),
+        Case("楽しいことをしよう。", "こと", "こと", "こと", "こと"),
+        Case("猫のことが好き。", "こと", "こと", "こと", "こと"),
+        Case("泳ぐことができる。", "ことが", "こと", "ことが", null, "koto-ga-dekiru"),
+        Case("見たことがある。", "ことが", "こと", "ことが", null, "ta-koto-ga-aru"),
+        Case("行かないことにした。", "ことに", "こと", "ことに", null, "koto-ni-suru"),
     )
 
     @Test
