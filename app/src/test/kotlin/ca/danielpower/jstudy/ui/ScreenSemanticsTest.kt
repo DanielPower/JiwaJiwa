@@ -5,6 +5,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -433,5 +434,18 @@ class ScreenSemanticsTest {
         assertTrue("a switch without on or off", switches.all { SemanticsProperties.ToggleableState in it.config })
         // Theme, kana and level are each one choice of several, and each has its pick: Auto, Both and None.
         assertEquals("picked", listOf("Auto", "Both", "None"), all.filter { selected(it) == true }.map { it.said() }.sorted())
+    }
+
+    @Test
+    fun `Settings' backup result is announced when it appears`() {
+        start()
+        vm.openSettings()
+        await<Screen.Settings>()
+        assertTrue("a message before any backup", nodes().none { it.said().contains("backup", true) && SemanticsProperties.LiveRegion in it.config })
+        vm.exportBackup(android.net.Uri.fromFile(java.io.File.createTempFile("backup", ".jstudy").apply { deleteOnExit() }))
+        await<Screen.Settings> { it.backupMessage != null }
+        compose.waitForIdle()
+        val message = nodes().first { it.said() == "Backup saved." }
+        assertEquals(LiveRegionMode.Polite, message.config.getOrNull(SemanticsProperties.LiveRegion))
     }
 }
