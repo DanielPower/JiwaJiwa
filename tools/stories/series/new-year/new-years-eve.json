@@ -1,6 +1,6 @@
 {
   "title": "New Year's Eve",
-  "plot": "The last night of the year: Yuki and Miho get tomorrow's food ready, the house eats the manager's year-end ramen, Sora's little sister sends snow from home, and at midnight a small sound from far off rings the year out.",
+  "plot": "The last night of the year: Yuki and Miho get tomorrow's food ready, the house eats the manager's year-end ramen, Sora's little sister sends snow from home, and at midnight a temple bell from far off rings the year out.",
   "readings": {"家": "うち"},
   "paragraphs": [
     [["今年の、最後の日。", "The last day of the year."]],
@@ -37,8 +37,9 @@
     [["ユキ|「日本は、静か。」", "\"It's quiet in Japan.\""], ["アレックス|「うん。静かで、いいね。」", "\"Yeah. Quiet is nice.\""]],
     [["今年も、あと少しだ。", "The year was nearly over."]],
     [["アレックスが、窓を開けた。", "Alex opened the window."], ["外は、すごく寒い。", "It was freezing outside."]],
-    [["外から、小さな音が聞こえた。", "A small sound came from outside."], ["遠い所の、大きな音だ。", "A big sound, from far away."]],
-    {"note": "At midnight on New Year's Eve, temple bells ring out across Japan: 108 times, one for each worldly desire, so the new year starts clean."},
+    [["外から、小さい音が聞こえた。", "A small sound came from outside."], ["遠い所の、大きな音だ。", "A big sound, from far away."]],
+    [["アレックス|「…何の音？」", "\"…What's that sound?\""], ["ユキ|「お寺の音だよ。今年の、最後の音。」", "\"It's the temple. The last sound of the year.\""]],
+    {"note": "That's 除夜の鐘, the year-end bell: at midnight on New Year's Eve, temples across Japan ring their big bells 108 times, one for each worldly desire, so the new year starts clean."},
     [["音が、ゆっくり消えた。", "The sound slowly faded."]],
     [["ユキ|「…今年が、終わった。」", "\"…The year's over.\""]],
     [["アレックス|「…今年？」", "\"…This year?\""]],
