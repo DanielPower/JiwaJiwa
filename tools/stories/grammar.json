@@ -960,7 +960,7 @@
     "summary": "ば on a verb or adjective says \"if\": 頑張れば, if I work at it. With いい after it, it says what to do: どうすればいい？ what should I do?",
     "parts": [
       ["免許って、どうすればいい？", "So what do I do to get a license?"],
-      "To make it, change a verb's last sound to the え row and add ば: 行く, 行けば; 頑張る, 頑張れば. する becomes すれば. An adjective swaps い for ～ければ: 安い, 安ければ. いい is the odd one: it changes as よい, its older form, so よければ.",
+      "To make it, change a verb's last sound to the え row and add ば: 行く, 行けば; 待つ, 待てば. する becomes すれば. An adjective, or a ～たい form, swaps its い for ～ければ: 休みたい, want a rest, 休みたければ, if you want a rest.",
       ["教習所に行けばいいです。", "You just go to a driving school."],
       "～ばいい says what to do, or that it's all you need: もっとバイトすればいい, just work more shifts.",
       ["毎日、練習すれば、できるよ。", "If you practice every day, you can do it."]
@@ -969,17 +969,17 @@
       "head": ["Word", "If"],
       "rows": [
         ["行く", "行けば", "go"],
-        ["頑張る", "頑張れば", "work at it"],
+        ["待つ", "待てば", "wait"],
         ["する", "すれば", "do"],
-        ["安い", "安ければ", "be cheap"],
-        ["いい", "よければ", "be good"]
+        ["ある", "あれば", "be there, have"],
+        ["休みたい", "休みたければ", "want a rest"]
       ]
     },
     "more": [
       "～ば and ～たら both say \"if\". ～ば states a condition and what follows from it, and is common in advice: ～ばいい, \"you just need to…\" ～たら is for one particular \"if\" or \"when\" happening. Side by side:",
-      ["安ければ、買う。", "If it's cheap, I buy it."],
+      ["車があれば、海に行ける。", "If we have a car, we can get to the sea."],
       ["家に帰ったら、電話するね。", "When I get home, I'll call you."],
-      "The ～なきゃ of 行かなきゃ is short for 行かなければ, the ば form of 行かない: if I don't go, that's no good."
+      "いい is the odd one: it changes as よい, its older form, so よければ, if it's all right. The ～なきゃ of 行かなきゃ is short for 行かなければ, the ば form of 行かない: if I don't go, that's no good."
     ]
   },
   {
@@ -990,7 +990,7 @@
     "parts": [
       ["失敗しても、大丈夫です。", "Even if you make mistakes, it's all right."],
       "Take the て form and add も: 行って, 行っても; 読んで, 読んでも. An adjective swaps い for ～くても: 高い, 高くても. いい is the odd one again: it changes as よい, so よくても.",
-      ["もう一回やっても、同じだ。", "Even if I try again, it'll be the same."],
+      ["遅くなっても、大丈夫。", "It's fine even if we're late."],
       "You've met it already, in ～てもいい: 行ってもいい is \"even if you go, it's fine\", so you may go."
     ],
     "forms": {
