@@ -84,12 +84,15 @@ fun DictionaryScreen(state: Screen.Dictionary, vm: AppViewModel, listState: Lazy
     val keyboard = LocalSoftwareKeyboardController.current
     // Show new results from the top, but keep the place when coming back from a word.
     var shownRows by remember { mutableStateOf(state.rows) }
+    var shownQuery by remember { mutableStateOf(state.query) }
     // At large text with the keyboard up, the filters (the list's first item) would
-    // fill the room the results need, so new results start below them (#954).
+    // fill the room the results need, so new results start below them (#954), but
+    // only when typing: a filter tap stays on the filters so its chip doesn't vanish (#974).
     val skipFilters = largeText() && WindowInsets.isImeVisible
     LaunchedEffect(state.rows) {
-        if (state.rows !== shownRows) listState.scrollToItem(if (skipFilters && state.rows.isNotEmpty()) 1 else 0)
+        if (state.rows !== shownRows) listState.scrollToItem(if (skipFilters && state.query != shownQuery && state.rows.isNotEmpty()) 1 else 0)
         shownRows = state.rows
+        shownQuery = state.query
     }
 
     Column(Modifier.fillMaxSize()) {
