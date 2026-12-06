@@ -428,6 +428,16 @@ internal object TokenRepairs {
                 null
             }
         },
+        // あの before a pause (あの、すみません。, あの…それは…, あの？, あの。) or at the end of a line is the filler, "um", not
+        // "that": nothing follows it to point at. An opening bracket isn't a pause (あの「…」 points at what's quoted).
+        Repair("あの before a pause", "あの、すみません。") {
+            val next = next
+            if (t.surface == "あの" && t.pos == "連体詞" && (next == null || (next.pos == "記号" && next.pos2 != "括弧開"))) {
+                Morpheme("あの", "フィラー", "*", "*", "*", "*", "あの", "あの")
+            } else {
+                null
+            }
+        },
         // そう with nothing it could attach to before it (…そう。, いつもそう) is the adverb, "so, like that", not ～そう's
         // "looks like", and after a plain form (高いそうです, 来るそうな) it's what you heard, ～そうだ: "looks like" takes a
         // stem (高そう, 来そう).
