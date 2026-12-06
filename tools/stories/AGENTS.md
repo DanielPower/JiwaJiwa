@@ -200,6 +200,12 @@ word should appear in at least two chapters. Every story's chapters may
 bring in a topic, the old side stories' too (#705), except an early-tier
 library story's.
 
+The main line must fit it on its own (#946): read from nothing, the foundation
+and core chapters in path order, with no side or library story, each fits its
+allowance, so a learner who follows only the path never finds one over it. The
+check names the chapter, its count and the words, and prints the three tightest
+chapters.
+
 The allowance is a ceiling, not a target (#667). A chapter that comes in
 under it is fine, and no line should exist only to fit a word in.
 

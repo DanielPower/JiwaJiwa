@@ -841,7 +841,7 @@ class StoryPathTest {
             assertTrue(tools.lexicon.common(3000).none { it.id in rare }, "past the 3,000 most common")
             // Reading in path order and the solver repeat an over-full chapter; its own step says it once.
             val check = StoryCheck(tools)
-            val problems = check.problems.filter { it.page?.startsWith("trip/") == true && "read in path order" !in it.text }
+            val problems = check.problems.filter { it.page?.startsWith("trip/") == true && "read in path order" !in it.text && "main line alone" !in it.text }
             assertEquals(listOf("trip/b: 4 new words, 3 allowed"), problems.map { it.toString() })
             assertEquals(emptyList(), check.warnings.filter { it.page?.startsWith("trip/") == true })
         }

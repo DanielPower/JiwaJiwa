@@ -58,6 +58,14 @@ class StoryCheck(private val tools: StoryTools) {
     /** Words the reader may have looked up wrong, by page: entries off the JLPT lists where one on them is written the same. */
     val readings = LinkedHashMap<String, List<String>>()
 
+    /**
+     * The foundation and core chapters in path order read by someone who knows nothing, has read no side or
+     * library story and learns each chapter's words as they go ([mainLineMargins]).
+     */
+    val mainLine: List<MainLineMargin> by lazy {
+        mainLineMargins(tools.pathChapters.filter { it.first.kind != StoryKind.LIBRARY }.map { (_, c) -> c.story.id to tools.needs.getValue(c.story.id) })
+    }
+
     /** What the solver can't reach. */
     val stuck: List<String>
 
@@ -85,6 +93,7 @@ class StoryCheck(private val tools: StoryTools) {
     //   kanaAheadProblems   kana listed ahead of their text
     //   libraryProblems     library stories: where they start, the early tier, cameos, room under the allowance
     //   pathOrderProblems   the path read in order from each setup
+    //   mainLineProblems    the main line alone, from nothing, each chapter within its allowance (#946)
     //   lessonWordProblems  lessons' words (after walkProblems, whose steps it reads)
     //   leadPointProblems   what a lesson shows of its lead lines
     //   solverProblems      every chapter reached from knowing nothing
@@ -110,6 +119,9 @@ class StoryCheck(private val tools: StoryTools) {
         // along the path; this also checks the path's order and each setup, from where its path starts.
         for ((setup, problems) in pathOrderProblems()) for (p in problems) problem(p.page, "read in path order ($setup): ${p.text}")
 
+        // A reader who follows only the main line meets no side or library word, so no chapter may lean on one (#946).
+        for (m in mainLine.filter { !it.fits }) problem(m.id, "read on the main line alone, ${m.id} has ${m.count} new words, ${m.allowance} allowed: ${m.words.joinToString()}")
+
         // A lesson opens just before the chapter that teaches it, so its lines are words met by then (#284).
         problems += lessonWordProblems()
 
@@ -119,6 +131,10 @@ class StoryCheck(private val tools: StoryTools) {
 
         stuck = solverProblems()
     }
+
+    /** The [n] main-line chapters with the least room under their allowance, tightest first, as a line each. */
+    fun tightestMainLine(n: Int = 3): List<String> = mainLine.sortedWith(compareBy({ it.allowance - it.count }, { it.id })).take(n)
+        .map { "${it.id}: ${it.count} new of ${it.allowance} allowed" }
 
     private fun problem(page: String?, text: String) { problems += Problem(page, text) }
 
@@ -1035,3 +1051,18 @@ class StoryCheck(private val tools: StoryTools) {
         fun pageId(arg: String): String = File(arg).path.replace('\\', '/').substringAfter("tools/stories/series/").removeSuffix(".json")
     }
 }
+
+/** A chapter's new words for a reader who has read only the chapters before it on a list, against its allowance. */
+data class MainLineMargin(val id: String, val count: Int, val allowance: Int, val words: List<String>) {
+    val fits get() = count <= allowance
+}
+
+/**
+ * Each of [chapters] (id and needs, in reading order) read by someone who knows nothing but what the ones before
+ * it taught: its new words against its allowance, counted as [StoryPath.readsInOrder] counts them. Only words
+ * are compared; the path-order check covers grammar.
+ */
+fun mainLineMargins(chapters: List<Pair<String, StepNeeds>>): List<MainLineMargin> =
+    StoryPath.gapsInOrder(chapters.map { it.second }, { false }, emptySet()).toList().mapIndexed { i, g ->
+        MainLineMargin(chapters[i].first, g.words.size, g.allowance, g.words.map { it.lemma })
+    }

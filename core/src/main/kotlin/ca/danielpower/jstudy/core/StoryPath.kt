@@ -915,18 +915,25 @@ object StoryPath {
      * in the first chapter that uses it, as any new word does, so this is the story's assumes set checked
      * against what you know, chapter by chapter.
      */
-    fun readsInOrder(steps: List<StepNeeds>, isKnown: (Long) -> Boolean, seenGrammar: Set<String>, catalog: StoryCatalog? = null, gateOpen: Boolean = true): Boolean {
+    fun readsInOrder(steps: List<StepNeeds>, isKnown: (Long) -> Boolean, seenGrammar: Set<String>, catalog: StoryCatalog? = null, gateOpen: Boolean = true): Boolean =
+        gapsInOrder(steps, isKnown, seenGrammar, catalog, gateOpen).all { it.ready }
+
+    /**
+     * Each of [steps] read in order, as [readsInOrder] counts them: its gap when you reach it, knowing what you
+     * know and what the chapters before it taught, whether or not they fit. Lazy, so a caller that stops at
+     * the first chapter that doesn't fit never works out the rest.
+     */
+    fun gapsInOrder(steps: List<StepNeeds>, isKnown: (Long) -> Boolean, seenGrammar: Set<String>, catalog: StoryCatalog? = null, gateOpen: Boolean = true): Sequence<StepGap> = sequence {
         val learned = HashSet<Long>()
         val grammar = HashSet(seenGrammar)
         for (s in steps) {
             val gap = gap(s, { isKnown(it) || it in learned }, grammar, catalog, gateOpen)
-            if (!gap.ready) return false
+            yield(gap)
             s.words.mapNotNullTo(learned) { it.wordId }
             gap.lesson?.let { t -> grammar += catalog?.topic(t)?.points ?: listOf(t) }
             grammar += s.grammar
             grammar += s.teaches
         }
-        return true
     }
 
     /** How many of the most common N5 words you need to have started before a gated topic opens ([GrammarTopic.gated]). */
