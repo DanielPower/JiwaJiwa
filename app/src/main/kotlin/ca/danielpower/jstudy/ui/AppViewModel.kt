@@ -1312,7 +1312,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     private fun showStories(nothingNewFirst: Boolean = false) = repo.onePath {
         val path = repo.storyPath()
-        val nothingNew = nothingNew(path)
+        // Worked out once: Nothing new ranks it first, and the path bar's line names it.
+        val reading = repo.reading(path)
+        val nothingNew = repo.nothingNew(path, reading = reading)
         val next = repo.suggestedChapter(now())
         // The chapters whose first line the Read tab shows: each story's next, and those with nothing new.
         val aside = repo.warmUpsAside()
@@ -1336,7 +1338,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             follows = repo.follows(path),
             sceneWaits = repo.sceneWaitNotes(path),
             offMain = path.filter { repo.isBranch(it.series) }.mapTo(HashSet()) { it.series.id },
-            reading = repo.reading(path),
+            reading = reading,
             nothingNewFirst = nothingNewFirst,
             genres = repo.genres(),
             liked = repo.likedGenres(),
