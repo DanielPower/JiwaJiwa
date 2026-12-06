@@ -340,7 +340,6 @@ class ScreenSemanticsTest {
         assertNoUnlabelledTaps("Stats")
     }
 
-    @Ignore("#681: the reminder switch has no name")
     @Test
     fun `Settings names everything tappable`() {
         start()

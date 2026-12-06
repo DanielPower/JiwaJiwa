@@ -41,6 +41,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -91,6 +92,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -1776,7 +1778,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
  * themselves; tapping one moves there.
  */
 @Composable
-private fun PlaybackBar(playing: Boolean, rate: Float, open: Boolean, onPlay: () -> Unit, onMenu: () -> Unit) {
+internal fun PlaybackBar(playing: Boolean, rate: Float, open: Boolean, onPlay: () -> Unit, onMenu: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val tint = if (open) scheme.primary else scheme.onSurface
     HorizontalDivider(color = scheme.outlineVariant)
@@ -1789,10 +1791,11 @@ private fun PlaybackBar(playing: Boolean, rate: Float, open: Boolean, onPlay: ()
                 Modifier
                     .clip(WashiShape)
                     .border(1.dp, if (open) scheme.primary else scheme.outlineVariant, WashiShape)
-                    .clickable(onClick = onMenu)
+                    .clickable(role = Role.Button, onClick = onMenu)
+                    .semantics { contentDescription = "Reading speed, ${rateLabel(rate)}" }
                     .padding(horizontal = 8.dp, vertical = 3.dp),
             ) {
-                Text(rateLabel(rate), style = MaterialTheme.typography.labelLarge, color = tint)
+                Text(rateLabel(rate), style = MaterialTheme.typography.labelLarge, color = tint, modifier = Modifier.clearAndSetSemantics {})
             }
         }
         Box(
@@ -1800,7 +1803,7 @@ private fun PlaybackBar(playing: Boolean, rate: Float, open: Boolean, onPlay: ()
                 .size(32.dp)
                 .clip(WashiShape)
                 .background(scheme.primary)
-                .clickable(onClick = onPlay),
+                .clickable(role = Role.Button, onClick = onPlay),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -2660,9 +2663,12 @@ private val ReaderFont.label: String
         ReaderFont.ROUNDED -> "Rounded"
     }
 
+/** What a screen reader calls each of [ReaderStyle.SIZES], which all show あ. */
+private val SIZE_NAMES = listOf("Small", "Medium", "Large", "Largest")
+
 /** The reader's settings, laid out to fit the pane without scrolling. Changes apply as you tap. */
 @Composable
-private fun ReaderMenu(style: ReaderStyle, onChange: (ReaderStyle) -> Unit, direction: Boolean, directionNew: Boolean) {
+internal fun ReaderMenu(style: ReaderStyle, onChange: (ReaderStyle) -> Unit, direction: Boolean, directionNew: Boolean) {
     val scroll = if (largeText()) Modifier.scrollWithFade(rememberScrollState()) else Modifier
     Column(
         Modifier.fillMaxSize().then(scroll).padding(horizontal = 20.dp, vertical = 12.dp),
@@ -2672,7 +2678,12 @@ private fun ReaderMenu(style: ReaderStyle, onChange: (ReaderStyle) -> Unit, dire
             ReaderStyle.SIZES.forEachIndexed { i, size ->
                 MenuOption(style.size == size, { onChange(style.copy(size = size)) }) {
                     // Each step a little bigger, as a sample; the real sizes wouldn't fit the buttons.
-                    Text("あ", fontFamily = style.font.family, fontSize = (13 + 3 * i).sp)
+                    Text(
+                        "あ",
+                        fontFamily = style.font.family,
+                        fontSize = (13 + 3 * i).sp,
+                        modifier = Modifier.clearAndSetSemantics { contentDescription = SIZE_NAMES[i] },
+                    )
                 }
             }
         }
@@ -2708,10 +2719,10 @@ private fun MenuRow(label: String, new: Boolean = false, options: @Composable Ro
         if (new) Text("New", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
     }
     // At large text the options wrap after the label rather than cut their words short.
-    if (largeText()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    if (largeText()) FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Column(Modifier.align(Alignment.CenterVertically).padding(end = 4.dp)) { name() }
         options()
-    } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    } else Row(Modifier.selectableGroup(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Column(Modifier.width(72.dp)) { name() }
         options()
     }

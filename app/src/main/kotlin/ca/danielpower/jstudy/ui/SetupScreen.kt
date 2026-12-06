@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
@@ -164,7 +165,7 @@ private fun ColumnScope.KanaPage(state: Screen.Setup, vm: AppViewModel) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun KanaKnownChips(selected: KanaKnown?, onSelect: (KanaKnown) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (known in KanaKnown.entries) WashiChip(selected = selected == known, onClick = { onSelect(known) }, label = known.label)
     }
 }
@@ -233,7 +234,7 @@ private fun ColumnScope.LevelPage(state: Screen.Setup, vm: AppViewModel) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ReadLevelChips(selected: Int, onSelect: (Int) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         WashiChip(selected = selected == ReadLevel.NONE, onClick = { onSelect(ReadLevel.NONE) }, label = "None")
         for (level in 5 downTo 1) {
             WashiChip(selected = selected == level, onClick = { onSelect(level) }, label = "N$level")

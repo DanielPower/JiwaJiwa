@@ -712,7 +712,8 @@ private fun CardRomaji(card: ReviewCard, revealed: Boolean) {
 @Composable
 private fun GradeLabel(mark: String, label: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(mark, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 28.sp)
+        // For the eyes only: a screen reader would say "multiplication sign" before "Wrong".
+        Text(mark, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 28.sp, modifier = Modifier.clearAndSetSemantics {})
         Text(label, fontSize = 14.sp, fontWeight = FontWeight.Bold)
     }
 }

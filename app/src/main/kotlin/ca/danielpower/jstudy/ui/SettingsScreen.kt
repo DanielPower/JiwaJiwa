@@ -15,10 +15,13 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -34,6 +37,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -80,7 +88,7 @@ fun SettingsScreen(
             // The chips go under the label when they don't fit beside it.
             FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Theme", modifier = Modifier.align(Alignment.CenterVertically).padding(end = 12.dp), style = MaterialTheme.typography.bodyLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (mode in ThemeMode.entries) {
                         WashiChip(selected = theme == mode, onClick = { onTheme(mode) }, label = mode.label)
                     }
@@ -121,7 +129,7 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Stepper("New words per day", "${s.newPerDay}") { d ->
+            Stepper("New words per day", "${s.newPerDay}", "Fewer new words per day", "More new words per day") { d ->
                 update { s.copy(newPerDay = (s.newPerDay + d * 5).coerceIn(5, 100)) }
             }
             Text(
@@ -129,7 +137,12 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Stepper("Suggest catching up at", if (s.reviewNudge == 0) "Off" else "${s.reviewNudge} due") { d ->
+            Stepper(
+                "Suggest catching up at",
+                if (s.reviewNudge == 0) "Off" else "${s.reviewNudge} due",
+                "Suggest catching up at fewer reviews",
+                "Suggest catching up at more reviews",
+            ) { d ->
                 update { s.copy(reviewNudge = (s.reviewNudge + d * 10).coerceIn(0, 500)) }
             }
             Text(
@@ -137,7 +150,7 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Stepper("Review limit per day", "${s.reviewCap}") { d ->
+            Stepper("Review limit per day", "${s.reviewCap}", "Fewer reviews per day", "More reviews per day") { d ->
                 update { s.copy(reviewCap = (s.reviewCap + d * 50).coerceIn(50, 2000)) }
             }
             Text(
@@ -145,7 +158,12 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Stepper("New day starts at", String.format(Locale.ROOT, "%02d:00", s.rolloverHour)) { d ->
+            Stepper(
+                "New day starts at",
+                String.format(Locale.ROOT, "%02d:00", s.rolloverHour),
+                "Start the new day earlier",
+                "Start the new day later",
+            ) { d ->
                 update { s.copy(rolloverHour = (s.rolloverHour + d + 24) % 24) }
             }
 
@@ -156,20 +174,7 @@ fun SettingsScreen(
             var notificationsOn by remember { mutableStateOf(DailyReminder.notificationsOn(context)) }
             LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { notificationsOn = DailyReminder.notificationsOn(context) }
             val pickReminder = rememberReminderPicker { vm.setReminder(Reminder(enabled = true, minuteOfDay = it)) }
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Daily reminder", style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        "A notification when cards are waiting. Nothing if you're done for the day.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = r.enabled,
-                    onCheckedChange = { on -> if (on) pickReminder(r.minuteOfDay) else vm.setReminder(r.copy(enabled = false)) },
-                )
-            }
+            ReminderSwitch(r.enabled) { on -> if (on) pickReminder(r.minuteOfDay) else vm.setReminder(r.copy(enabled = false)) }
             if (r.enabled && r.minuteOfDay != null) {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("Remind me at", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
@@ -329,26 +334,43 @@ private fun Section(title: String) {
     SectionLabel(title, Modifier.padding(top = 4.dp, bottom = 4.dp))
 }
 
+/** The whole row is the switch, so a screen reader names it. */
+@Composable
+internal fun ReminderSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        // At least as tall as the switch's own touch target was, where the description fits on one line.
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("Daily reminder", style = MaterialTheme.typography.bodyLarge)
+            Text(
+                "A notification when cards are waiting. Nothing if you're done for the day.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+/** [less] and [more] name the − and + buttons for a screen reader, which hears the value with them. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Stepper(label: String, value: String, onStep: (Int) -> Unit) {
+internal fun Stepper(label: String, value: String, less: String, more: String, onStep: (Int) -> Unit) {
     val tight = tightRows()
     val buttons: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SecondaryButton(onClick = { onStep(-1) }, modifier = Modifier.size(44.dp), contentPadding = PaddingValues(0.dp)) {
-                Text("−", fontSize = 18.sp)
-            }
+            StepButton("−", less, value) { onStep(-1) }
             Text(
                 value,
-                modifier = Modifier.widthIn(min = 64.dp).padding(horizontal = if (tight) 8.dp else 0.dp),
+                modifier = Modifier.widthIn(min = 64.dp).padding(horizontal = if (tight) 8.dp else 0.dp).clearAndSetSemantics {},
                 textAlign = TextAlign.Center,
                 fontFamily = Gothic,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
             )
-            SecondaryButton(onClick = { onStep(1) }, modifier = Modifier.size(44.dp), contentPadding = PaddingValues(0.dp)) {
-                Text("+", fontSize = 18.sp)
-            }
+            StepButton("+", more, value) { onStep(1) }
         }
     }
     // With little room beside it, a long label takes its own line and the buttons go under it.
@@ -358,5 +380,19 @@ private fun Stepper(label: String, value: String, onStep: (Int) -> Unit) {
     } else Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         buttons()
+    }
+}
+
+@Composable
+private fun StepButton(sign: String, name: String, value: String, onClick: () -> Unit) {
+    SecondaryButton(
+        onClick = onClick,
+        modifier = Modifier.size(44.dp).semantics {
+            contentDescription = name
+            stateDescription = value
+        },
+        contentPadding = PaddingValues(0.dp),
+    ) {
+        Text(sign, fontSize = 18.sp, modifier = Modifier.clearAndSetSemantics {})
     }
 }
