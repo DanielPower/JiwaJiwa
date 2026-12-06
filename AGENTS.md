@@ -580,7 +580,13 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   kinds (`foundation`, `core`, `library`, `prologue`) replace it. The
   stories that were side stories are library stories, and like any
   chapter theirs may bring in one lesson for a learner who reaches them
-  first. Something new to read with nothing new to learn is worked out
+  first. A library story opens whole (#706, Daniel's rule on #684) when,
+  read in order, every chapter would fit your allowance as you reach it,
+  any word it assumes that you don't know counted as new
+  (`StoryPath.readsInOrder`); once you've started it (a chapter read, left
+  part way or its lesson read) it stays open whatever its words say. Its
+  chapters are then open (`ChapterEntry.keptOpen`), but a gated topic still
+  waits for its count. This only adds to what each chapter's own gap opens. Something new to read with nothing new to learn is worked out
   per learner, from every open story's next chapter
   (`SeriesEntry.nothingNewNext`). Until the library's interface (#711),
   Read still lists side stories apart, under "Side stories", and Home's

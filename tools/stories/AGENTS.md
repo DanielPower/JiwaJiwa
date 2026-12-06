@@ -270,10 +270,11 @@ holds on that walk, and:
   stories) says `"setting": "foundation"` in its `story.json` instead, and
   the foundation's cast speak in it without being met again.
 - What it assumes, the words and lessons it uses that are known at its
-  `from`, is worked out when the stories are built (`assumes.json`, for the
-  app in #706). A learner missing some of those words counts them as new,
-  so leave room under each chapter's allowance: under a third of it to
-  spare (at least one) is a warning.
+  `from`, is worked out when the stories are built (`assumes.json`). A
+  learner missing some of those words counts them as new: the story opens
+  for them only if, read in order, every chapter still fits its allowance
+  (#706). So leave room under each chapter's allowance: under a third of it
+  to spare (at least one) is a warning.
 - A lesson a library story brings in uses only words met on the spine up
   to its `from` (or wherever else it's brought in, if earlier), so a new
   story never breaks an older lesson.

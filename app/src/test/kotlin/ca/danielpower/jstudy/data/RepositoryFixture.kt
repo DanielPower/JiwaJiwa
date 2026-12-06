@@ -35,8 +35,12 @@ import org.json.JSONObject
  * beside its kind, which today's app ignores and an older one read):
  * - Gamma 1 (gamma/one): 猫 犬 with まで and だけ, two topics, so it needs one met elsewhere before it opens.
  * - Gamma 2 (gamma/two): 猫 犬 見る, nothing new once Alpha 1 is read.
+ *
+ * With [assumes], also Delta, a library story from Alpha 2 that assumes Alpha's words (#706):
+ * - Delta 1 (delta/one): 猫 犬 本 水 山 雨 川, bringing in 雨 and 川: 2 new once Alpha is read, 5 more without Alpha 2.
+ * - Delta 2 (delta/two): 雨 川 空 花, 4 new until Delta 1 is read, so locked by its own words, and 2 after.
  */
-class RepositoryFixture(private val extras: Boolean = false, private val library: Boolean = false) {
+class RepositoryFixture(private val extras: Boolean = false, private val library: Boolean = false, private val assumes: Boolean = false) {
     val context: Context = ApplicationProvider.getApplicationContext()
 
     init {
@@ -123,7 +127,8 @@ class RepositoryFixture(private val extras: Boolean = false, private val library
     private val beta get() = if (extras) listOf(BETA[0].let { Page(it.id, it.title, it.words, it.grammar, it.brings, leads = "made:0:0:3") }) + BETA.drop(1) else BETA
     private val warmUps get() = if (extras) WARM_UPS else emptyList()
     private val gamma get() = if (library) GAMMA else emptyList()
-    private val chapters get() = warmUps + alpha + beta + gamma
+    private val delta get() = if (assumes) DELTA else emptyList()
+    private val chapters get() = warmUps + alpha + beta + gamma + delta
 
     private fun asset(name: String): java.io.InputStream {
         val text = when {
@@ -155,6 +160,7 @@ class RepositoryFixture(private val extras: Boolean = false, private val library
                 series("alpha", "Alpha", alpha, emptyList()),
                 series("beta", "Beta", beta, listOf("alpha")),
                 if (library) series("gamma", "Gamma", gamma, listOf("alpha/one")).put("kind", "library").put("from", "alpha/one").put("side", true) else null,
+                if (assumes) series("delta", "Delta", delta, emptyList()).put("kind", "library").put("from", "alpha/two") else null,
             )))
             .put("grammar", JSONArray(grammar))
             .toString()
@@ -220,6 +226,12 @@ class RepositoryFixture(private val extras: Boolean = false, private val library
         val GAMMA = listOf(
             Page("gamma/one", "Both", listOf(101, 102), listOf("made", "dake")),
             Page("gamma/two", "Again", listOf(101, 102, 103)),
+        )
+
+        /** The library story [assumes] adds. */
+        val DELTA = listOf(
+            Page("delta/one", "Rain", listOf(101, 102, 104, 105, 106, 110, 107)),
+            Page("delta/two", "Sky", listOf(110, 107, 108, 109)),
         )
 
         /** The kana warm-ups the extras add: ユキ saying 猫, then 犬. */

@@ -444,7 +444,10 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         }
     }
 
-    /** [assumes] as the app build writes it (stories/assumes.json), for the app to read in #706: by story id, its word ids and topic ids. */
+    /**
+     * [assumes] as the app build writes it (stories/assumes.json): by story id, its word ids and topic ids. The app
+     * doesn't parse it: reading a story's chapters' needs in order counts the same missing words ([StoryPath.readsInOrder]).
+     */
     fun assumesJson(): String = buildJsonObject {
         for ((id, a) in assumes) putJsonObject(id) {
             putJsonArray("words") { a.words.forEach { add(it) } }
