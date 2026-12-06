@@ -130,7 +130,8 @@ that changes progress through the repository.
 Semantics tests (what TalkBack is given) use `composeRuleWithActivity()`
 (`ui/ComposeRule.kt`) and draw with `FontFamily.Default`: unit tests don't
 merge the app's resources, as that would need the built dictionary, so leave
-`isIncludeAndroidResources` off. `WordSpeechTest` is an example.
+`isIncludeAndroidResources` off. A screen that draws in `Gothic` itself goes
+inside `WithDefaultFonts`. `WordSpeechTest` is an example.
 Run with `./gradlew :app:testDebugUnitTest` (CI only in
 cloud containers).
 
