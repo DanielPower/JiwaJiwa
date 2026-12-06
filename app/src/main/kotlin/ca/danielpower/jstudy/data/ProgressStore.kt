@@ -20,6 +20,8 @@ import ca.danielpower.jstudy.core.ReviewLog
 import ca.danielpower.jstudy.core.StartSource
 import ca.danielpower.jstudy.core.StartedWord
 import ca.danielpower.jstudy.core.WordProgress
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 data class WordStatus(val state: CardState, val suspended: Boolean, val mastery: Int)
 
@@ -49,6 +51,16 @@ class ProgressStore(
     /** How many times the database has been opened: a restore or reset closes and reopens it. */
     @Volatile var opened = 0
         private set
+
+    /**
+     * Held by every write, so progress is written by one thread at a time (#665): taps, and the work
+     * the app does beside them, such as an update's level catch-up. A change that reads before it
+     * writes holds it across both ([writing]), so nothing else writes in between. Reads don't take it.
+     */
+    @PublishedApi internal val writer = ReentrantLock()
+
+    /** [block], with no other thread writing meanwhile: for a change that reads what it's about to change. */
+    inline fun <T> writing(block: () -> T): T = writer.withLock(block)
 
     override fun onOpen(db: SQLiteDatabase) {
         opened++
@@ -419,7 +431,7 @@ class ProgressStore(
 
     fun markStoryRead(id: Long, at: Long) {
         val values = ContentValues().apply { put("read_at", at) }
-        writableDatabase.update("story", values, "id = ?", arrayOf(id.toString()))
+        writing { writableDatabase.update("story", values, "id = ?", arrayOf(id.toString())) }
     }
 
     /** The stories that come with the app, keyed by path id. */
@@ -643,7 +655,7 @@ class ProgressStore(
 
     /** Fold any write-ahead log into the main file, so the file alone is a complete copy. */
     fun checkpoint() {
-        writableDatabase.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { it.moveToFirst() }
+        writing { writableDatabase.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { it.moveToFirst() } }
     }
 
     /** When each story you've finished was finished. */
@@ -791,10 +803,10 @@ class ProgressStore(
         }
 
     fun deleteValue(key: String) {
-        writableDatabase.delete("kv", "key = ?", arrayOf(key))
+        writing { writableDatabase.delete("kv", "key = ?", arrayOf(key)) }
     }
 
-    fun setValues(values: Map<String, String>) {
+    fun setValues(values: Map<String, String>): Unit = writing {
         val db = writableDatabase
         db.beginTransaction()
         try {
@@ -815,7 +827,14 @@ class ProgressStore(
         }
     }
 
-    fun <T> transaction(block: (SQLiteDatabase) -> T): T {
+    /** [block] in one transaction, as the only writer ([writing]). */
+    fun <T> transaction(block: (SQLiteDatabase) -> T): T = writing { snapshot(block) }
+
+    /**
+     * [block] in one transaction without the writer lock: for reads that must see one moment, such as the
+     * words graph's stamp and rows, which writers needn't wait for (and which must not wait for them).
+     */
+    fun <T> snapshot(block: (SQLiteDatabase) -> T): T {
         val db = writableDatabase
         db.beginTransaction()
         try {

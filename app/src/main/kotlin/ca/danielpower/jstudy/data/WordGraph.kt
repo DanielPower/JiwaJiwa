@@ -34,8 +34,9 @@ internal class WordGraph(private val store: ProgressStore, private val file: Fil
     /** The graph up to [today] for the [started] words, with [active] the days you studied. */
     @Synchronized
     fun of(started: List<StartedWord>, active: Set<Long>, today: Long): Graph {
-        // The stamp and the rows in one transaction, so no row is logged between them.
-        val (key, replay) = store.transaction {
+        // The stamp and the rows in one transaction, so no row is logged between them. Not as a writer: a
+        // replay can take most of a second, and writes needn't wait for it (#665).
+        val (key, replay) = store.snapshot {
             val key = Key(store.opened, store.logStamp(), today, active.minOrNull(), started)
             key to if (kept?.key == key) null else replayTo(started, key.log)
         }

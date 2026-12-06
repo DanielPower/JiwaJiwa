@@ -83,8 +83,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.yield
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -560,16 +562,26 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         viewModelScope.launch(Dispatchers.IO) {
             // Waits outside [lock], so nothing else waits on it; a failure is the next to ask's to report.
             if (runCatching { repo.dictionary }.isFailure) return@launch
-            launchIo {
-                repo.catchUpReadLevel(now())
-                (_screen.value as? Screen.Home)?.let { if (!homeCurrent(it)) showHome() }
-            }
+            // Beside the taps, not in their queue: the store lets one write at a time (#665).
+            repo.catchUpReadLevel(now())
+            launchIo { (_screen.value as? Screen.Home)?.let { if (!homeCurrent(it)) showHome() } }
         }
     }
 
+    /**
+     * Runs [block] on an IO thread after every one started before it, holding [lock], which keeps the
+     * view model's own state to one at a time and taps in order. It's taken in call order, on the
+     * caller's thread, and let go on the IO thread as soon as [block] ends, so the next never waits for
+     * the main thread to come free (#665: a tap right after launch queued behind Home's first frame).
+     * Progress writes keep to one at a time in the store ([ProgressStore.writing]).
+     */
     private fun launchIo(block: suspend () -> Unit) {
-        viewModelScope.launch {
-            lock.withLock { withContext(Dispatchers.IO) { block() } }
+        viewModelScope.launch(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
+            lock.withLock {
+                // Taken without waiting, it's still on the caller's thread: on to an IO thread.
+                yield()
+                block()
+            }
         }
     }
 

@@ -689,15 +689,17 @@ class Repository internal constructor(
     }
 
     fun saveSettings(s: StudySettings) {
-        store.setValues(
-            mapOf(
-                "daily_new" to s.newPerDay.toString(),
-                "review_nudge" to s.reviewNudge.toString(),
-                "review_cap" to s.reviewCap.toString(),
-                "rollover_hour" to s.rolloverHour.toString(),
-            ),
-        )
-        settingsSaves++
+        store.writing {
+            store.setValues(
+                mapOf(
+                    "daily_new" to s.newPerDay.toString(),
+                    "review_nudge" to s.reviewNudge.toString(),
+                    "review_cap" to s.reviewCap.toString(),
+                    "rollover_hour" to s.rolloverHour.toString(),
+                ),
+            )
+            settingsSaves++
+        }
     }
 
     private fun ahead(): StudyAhead = StudyAhead(
@@ -805,14 +807,14 @@ class Repository internal constructor(
 
     fun progress(wordId: Long): WordProgress = store.progress(wordId)
 
-    fun answer(card: Card, correct: Boolean, now: Long): Pair<Answer, Undo> {
+    fun answer(card: Card, correct: Boolean, now: Long): Pair<Answer, Undo> = store.writing {
         val settings = settings()
         val reviewer = Reviewer(Fsrs(), clock(settings))
         val before = store.progress(card.wordId)
         // An English → Japanese card counts as filled while its word's Japanese → English card, which began with the fill, was never missed.
         val filled = card.startSource == StartSource.LEVEL ||
             card.direction == Direction.PRODUCTION && store.count("SELECT COUNT(*) FROM card WHERE word_id = ? AND direction = ? AND start_source = ? AND lapses = 0", card.wordId, *FILLED_ARGS) > 0
-        return save(card, before, reviewer.answer(card, before, correct, now, Random.Default, filled), reviewer, now)
+        save(card, before, reviewer.answer(card, before, correct, now, Random.Default, filled), reviewer, now)
     }
 
     private fun save(card: Card, before: WordProgress, answer: Answer, reviewer: Reviewer, now: Long): Pair<Answer, Undo> =
@@ -837,16 +839,18 @@ class Repository internal constructor(
 
     /** Mark a word you already know at [mastery]. */
     private fun markKnown(card: Card, mastery: Int, now: Long) {
-        val settings = settings()
-        val reviewer = Reviewer(Fsrs(), clock(settings))
-        val before = store.progress(card.wordId)
-        val known = reviewer.markKnown(card, before, mastery, now, Random.Default)
-        store.transaction { db ->
-            store.updateCard(db, known.card)
-            store.saveProgress(db, known.progress)
-            store.insertLog(db, known.log)
-            if (known.unlockedProduction) {
-                store.insertNewCard(db, card.wordId, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
+        store.writing {
+            val settings = settings()
+            val reviewer = Reviewer(Fsrs(), clock(settings))
+            val before = store.progress(card.wordId)
+            val known = reviewer.markKnown(card, before, mastery, now, Random.Default)
+            store.transaction { db ->
+                store.updateCard(db, known.card)
+                store.saveProgress(db, known.progress)
+                store.insertLog(db, known.log)
+                if (known.unlockedProduction) {
+                    store.insertNewCard(db, card.wordId, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
+                }
             }
         }
     }
@@ -861,8 +865,10 @@ class Repository internal constructor(
     }
 
     fun studyMore(now: Long) {
-        val clock = clock()
-        saveAhead(ahead().studyMore(clock.dayOf(now)))
+        store.writing {
+            val clock = clock()
+            saveAhead(ahead().studyMore(clock.dayOf(now)))
+        }
     }
 
     /** Whether one more "Study more" would leave any English → Japanese cards to review. */
@@ -949,13 +955,15 @@ class Repository internal constructor(
 
     /** Mark a word as known at [mastery], starting it if needed. */
     private fun markKnown(wordId: Long, mastery: Int, now: Long) {
-        store.transaction { db ->
-            store.setSuspended(db, wordId, false)
-            if (recognitionCard(wordId) == null) {
-                store.insertNewCard(db, wordId, Direction.RECOGNITION, 0)
+        store.writing {
+            store.transaction { db ->
+                store.setSuspended(db, wordId, false)
+                if (recognitionCard(wordId) == null) {
+                    store.insertNewCard(db, wordId, Direction.RECOGNITION, 0)
+                }
             }
+            markKnown(recognitionCard(wordId) ?: return, mastery, now)
         }
-        markKnown(recognitionCard(wordId) ?: return, mastery, now)
     }
 
     /** Whether [card] is still as stored and its word isn't suspended, e.g. after a look at the word's page mid-review. */
@@ -1089,17 +1097,19 @@ class Repository internal constructor(
      * met here first, is now met here ([GrammarFirst.moved]).
      */
     fun markStoryRead(id: Long, now: Long) {
-        val story = store.story(id)
-        val first = grammarFirst()
-        val uses = story?.let { needs[it.pathId] }
-        if (story != null && uses != null && first.isNotEmpty()) {
-            val topics = uses.grammar.mapNotNull { catalog.topicOf(it)?.id }.toSet()
-            // Only the chapters those topics were met before can matter.
-            val read = store.pathStories(topics.mapNotNull { first[it] }.toSet()).filterValues { it.readAt != null }.keys
-            val moved = GrammarFirst.moved(first, story.pathId, topics, read)
-            if (moved != first) store.setValues(mapOf(GRAMMAR_FIRST to GrammarFirst.format(moved)))
+        store.writing {
+            val story = store.story(id)
+            val first = grammarFirst()
+            val uses = story?.let { needs[it.pathId] }
+            if (story != null && uses != null && first.isNotEmpty()) {
+                val topics = uses.grammar.mapNotNull { catalog.topicOf(it)?.id }.toSet()
+                // Only the chapters those topics were met before can matter.
+                val read = store.pathStories(topics.mapNotNull { first[it] }.toSet()).filterValues { it.readAt != null }.keys
+                val moved = GrammarFirst.moved(first, story.pathId, topics, read)
+                if (moved != first) store.setValues(mapOf(GRAMMAR_FIRST to GrammarFirst.format(moved)))
+            }
+            store.markStoryRead(id, now)
         }
-        store.markStoryRead(id, now)
     }
 
     /**
@@ -1206,7 +1216,11 @@ class Repository internal constructor(
      * A chapter's notes, each shown from the end of the paragraph before it; two after one paragraph share its marker.
      * Then its kana notes ([KanaNotes]), after the paragraph each kana first comes in, saved as shown here.
      */
-    private fun notes(story: SavedStory, paragraphs: List<List<ReadingWord>>, kana: KanaState): Map<Int, List<List<LessonPiece>>> {
+    private fun notes(story: SavedStory, paragraphs: List<List<ReadingWord>>, kana: KanaState): Map<Int, List<List<LessonPiece>>> =
+        notes(story, paragraphs, kana, locked = false) ?: store.writing { notes(story, paragraphs, kana, locked = true)!! }
+
+    /** [notes], or null when what's shown needs saving and the writer lock isn't held ([locked]). */
+    private fun notes(story: SavedStory, paragraphs: List<List<ReadingWord>>, kana: KanaState, locked: Boolean): Map<Int, List<List<LessonPiece>>>? {
         val chapter = chapterOf(story) ?: return emptyMap()
         val own = chapter.notes.zip(Lessons.notes(chapter)).groupBy({ it.first.before - 1 }, { it.second })
         // Unset before kana notes came in: the chapters already read had their chance to show them.
@@ -1219,6 +1233,7 @@ class Repository internal constructor(
         }
         val picked = KanaNotes.pick(paragraphs, kana.unclear, shown, chapter.id, chapter.notes.map { it.text })
         if (store.getValue(KANA_NOTES) == null || picked.any { it.note.id !in shown }) {
+            if (!locked) return null
             store.setValues(mapOf(KANA_NOTES to KanaNotes.format(shown + picked.associate { it.note.id to chapter.id })))
         }
         val added = picked.filter { it.text != null }.groupBy({ it.p }, { listOf<LessonPiece>(LessonPiece.English(it.text!!)) })
@@ -1297,7 +1312,7 @@ class Repository internal constructor(
     private val needs: Map<String, StepNeeds> by lazy {
         StoryPath.parseNeeds(asset("stories/needs.json").bufferedReader().use { it.readText() }, catalog)
     }
-    private var pathSynced = false
+    @Volatile private var pathSynced = false
 
     /** Where each topic is first met, by topic id: the chapters that bring it in on their own story's walk, in path order. */
     private val introductions: Map<String, List<String>> by lazy { catalog.introductions(needs) }
@@ -1354,7 +1369,8 @@ class Repository internal constructor(
     private fun savedPath(): Map<String, SavedStory> {
         val once: PathOnce? = pathOnce.get()
         once?.saved?.let { return it }
-        if (!pathSynced) {
+        if (!pathSynced) store.writing {
+            if (pathSynced) return@writing
             val stories = catalog.chapters.map { it.second.story } + catalog.grammar.map { it.page }
             store.syncPathStories(stories.map { p -> SavedStory(0, p.id, p.title, p.body, p.translations) })
             store.backfillReadings(::readingsIn)
@@ -1476,7 +1492,11 @@ class Repository internal constructor(
      * only when the stories gain a chapter, so it costs one stored value most of the time. Each maps to
      * [ChapterEntry.continues]: a story you'd finished that gained chapters has only its first open one.
      */
-    private fun addedChapters(path: List<SeriesEntry>): Map<String, Int> {
+    private fun addedChapters(path: List<SeriesEntry>): Map<String, Int> =
+        addedChapters(path, locked = false) ?: store.writing { addedChapters(path, locked = true)!! }
+
+    /** [addedChapters], or null when the record needs writing and the writer lock isn't held ([locked]), so a path that writes nothing never waits for a write. */
+    private fun addedChapters(path: List<SeriesEntry>, locked: Boolean): Map<String, Int>? {
         val chapters = path.filter { !it.series.prologue }.map { it.chapters }
         // A side story's chapter listed in another story (alexs-coffee/… in The Share House) is often skipped on purpose.
         fun own(c: ChapterEntry) = c.story.pathId.startsWith(c.series.id + "/")
@@ -1492,7 +1512,10 @@ class Repository internal constructor(
             listed,
             appended.flatten().map { it.story.pathId }.toSet(),
         )
-        if (result.listed != listed) store.setValues(mapOf(CHAPTERS_LISTED to result.listed.sorted().joinToString(",")))
+        if (result.listed != listed) {
+            if (!locked) return null
+            store.setValues(mapOf(CHAPTERS_LISTED to result.listed.sorted().joinToString(",")))
+        }
         val continues = appended.mapNotNull { a -> a.firstOrNull { it.ready }?.let { it.story.pathId to a.size } }.toMap()
         return result.added.filter { id -> appended.none { a -> a.any { it.story.pathId == id } } }.associateWith { 0 } + continues
     }
@@ -1502,10 +1525,12 @@ class Repository internal constructor(
      * for a story that carries on, all its chapters, so the rest of the new ones aren't pointed out one by one.
      */
     fun surfaceAdded(chapters: Collection<ChapterEntry>) {
-        if (chapters.isEmpty()) return
-        val listed = store.getValue(CHAPTERS_LISTED)?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty()
-        val ids = chapters.flatMap { c -> if (c.continues > 0) c.series.chapters.map { it.story.id } else listOf(c.story.pathId) }
-        store.setValues(mapOf(CHAPTERS_LISTED to AddedChapters.surfaced(listed, ids).sorted().joinToString(",")))
+        store.writing {
+            if (chapters.isEmpty()) return
+            val listed = store.getValue(CHAPTERS_LISTED)?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty()
+            val ids = chapters.flatMap { c -> if (c.continues > 0) c.series.chapters.map { it.story.id } else listOf(c.story.pathId) }
+            store.setValues(mapOf(CHAPTERS_LISTED to AddedChapters.surfaced(listed, ids).sorted().joinToString(",")))
+        }
     }
 
     /** Whether [story] is a kana warm-up. */
@@ -1654,16 +1679,18 @@ class Repository internal constructor(
      * lesson came before chapter [before] (a saved story id), where it's met ([GrammarFirst]).
      */
     fun learnGrammar(topic: GrammarTopic, now: Long, before: Long) {
-        val days = grammarDays().toMutableMap()
-        days.putIfAbsent(topic.id, clock().dayOf(now))
-        val chapter = store.story(before)?.pathId
-        store.setValues(
-            listOfNotNull(
-                "grammar_seen" to (seenGrammar() + topic.points).sorted().joinToString(","),
-                "grammar_days" to days.entries.sortedBy { it.key }.joinToString(",") { "${it.key}:${it.value}" },
-                chapter?.let { GRAMMAR_FIRST to GrammarFirst.format(grammarFirst() + (topic.id to it)) },
-            ).toMap(),
-        )
+        store.writing {
+            val days = grammarDays().toMutableMap()
+            days.putIfAbsent(topic.id, clock().dayOf(now))
+            val chapter = store.story(before)?.pathId
+            store.setValues(
+                listOfNotNull(
+                    "grammar_seen" to (seenGrammar() + topic.points).sorted().joinToString(","),
+                    "grammar_days" to days.entries.sortedBy { it.key }.joinToString(",") { "${it.key}:${it.value}" },
+                    chapter?.let { GRAMMAR_FIRST to GrammarFirst.format(grammarFirst() + (topic.id to it)) },
+                ).toMap(),
+            )
+        }
     }
 
     /**
@@ -1704,10 +1731,12 @@ class Repository internal constructor(
 
     /** Finishing a story: each of [ids] you said you forgot gets a Wrong review. */
     fun forgetWords(ids: Set<Long>, now: Long) {
-        for (id in ids) {
-            val card = recognitionCard(id) ?: continue
-            if (card.state != CardState.REVIEW || store.isSuspended(id)) continue
-            answer(card, false, now)
+        store.writing {
+            for (id in ids) {
+                val card = recognitionCard(id) ?: continue
+                if (card.state != CardState.REVIEW || store.isSuspended(id)) continue
+                answer(card, false, now)
+            }
         }
     }
 
@@ -1735,13 +1764,13 @@ class Repository internal constructor(
      * Finishing a story: its words you haven't started, or said you know,
      * start as cards, as though just shown. Returns their ids.
      */
-    fun startStoryWords(story: SavedStory, now: Long): List<Long> {
+    fun startStoryWords(story: SavedStory, now: Long): List<Long> = store.writing {
         val isKnown = known(store.wordStatuses())
         val unknown = StoryPath.words(paragraphs(story)).mapNotNull { it.wordId }.distinct().filter { !isKnown(it) }
         val found = dictionary.words(unknown)
         val ids = unknown.filter { it in found }
         for (id in ids) start(id, now)
-        return ids
+        ids
     }
 
     /**
@@ -1752,13 +1781,17 @@ class Repository internal constructor(
 
     /** Undo [knowStartedWord]: new again, as the story started it. */
     fun unknowStartedWord(wordId: Long, now: Long) {
-        reset(wordId)
-        start(wordId, now)
+        store.writing {
+            reset(wordId)
+            start(wordId, now)
+        }
     }
 
     private fun start(wordId: Long, now: Long) {
-        store.transaction { db -> if (recognitionCard(wordId) == null) store.insertNewCard(db, wordId, Direction.RECOGNITION, 0) }
-        recognitionCard(wordId)?.takeIf { it.state == CardState.NEW }?.let { introduce(it, now) }
+        store.writing {
+            store.transaction { db -> if (recognitionCard(wordId) == null) store.insertNewCard(db, wordId, Direction.RECOGNITION, 0) }
+            recognitionCard(wordId)?.takeIf { it.state == CardState.NEW }?.let { introduce(it, now) }
+        }
     }
 
     /** Mastery of each of [ids] you've started. */
@@ -1777,6 +1810,12 @@ class Repository internal constructor(
      * easier level's ([ReadLevel]); lowering it changes nothing else.
      */
     fun setReadLevel(level: Int, now: Long) {
+        // The fill needs the dictionary: waited for before writing, so other writes don't wait on its unpacking.
+        if (level != ReadLevel.NONE) dictionary
+        store.writing { setReadLevelNow(level, now) }
+    }
+
+    private fun setReadLevelNow(level: Int, now: Long) {
         val before = readLevel()
         store.setValues(mapOf("read_level" to level.toString()))
         val raised = level != ReadLevel.NONE && (before == ReadLevel.NONE || level < before)
@@ -1808,8 +1847,10 @@ class Repository internal constructor(
      * they're met before Home even while an update's dictionary unpacks (#535).
      */
     fun catchUpLevelGrammar() {
-        val level = readLevel()
-        if (level != ReadLevel.NONE) meetLevelGrammar(level)
+        store.writing {
+            val level = readLevel()
+            if (level != ReadLevel.NONE) meetLevelGrammar(level)
+        }
     }
 
     /**
@@ -1822,6 +1863,13 @@ class Repository internal constructor(
      * stored values and the topics already in memory, and a write only when the stories add one.
      */
     fun catchUpReadLevel(now: Long) {
+        if (readLevel() == ReadLevel.NONE) return
+        // Waited for before writing, so other writes don't wait on an update's unpacking.
+        dictionary
+        store.writing { catchUpNow(now) }
+    }
+
+    private fun catchUpNow(now: Long) {
         val level = readLevel()
         if (level == ReadLevel.NONE) return
         meetLevelGrammar(level)
@@ -1895,11 +1943,13 @@ class Repository internal constructor(
         // Wait for the dictionary's copy (#468) before storing anything: closed during that wait, setup
         // runs again in full, rather than with the level saved and its words never filled in.
         dictionary
-        if (reminderMinute != null) saveReminder(Reminder(enabled = true, minuteOfDay = reminderMinute))
-        setKanaKnown(kana)
-        setReaderStyle(readerStyle().copy(vertical = vertical && kana == KanaKnown.BOTH))
-        setReadLevel(readLevel, now)
-        store.setValues(mapOf("setup_done" to "1"))
+        store.writing {
+            if (reminderMinute != null) saveReminder(Reminder(enabled = true, minuteOfDay = reminderMinute))
+            setKanaKnown(kana)
+            setReaderStyle(readerStyle().copy(vertical = vertical && kana == KanaKnown.BOTH))
+            setReadLevelNow(readLevel, now)
+            store.setValues(mapOf("setup_done" to "1"))
+        }
     }
 
     // ------------------------------------------------------------ kana
@@ -2009,10 +2059,12 @@ class Repository internal constructor(
     @Volatile var hasJapaneseVoice = true
 
     fun saveKana(result: KanaResult, now: Long, millis: Long) {
-        val wasDone = kanaState().done
-        val day = clock().dayOf(now)
-        store.saveKana(result.progress, now, day, result.correct, millis)
-        if (!wasDone && kanaState().done) store.setValues(mapOf("kana_clear_day" to day.toString()))
+        store.writing {
+            val wasDone = kanaState().done
+            val day = clock().dayOf(now)
+            store.saveKana(result.progress, now, day, result.correct, millis)
+            if (!wasDone && kanaState().done) store.setValues(mapOf("kana_clear_day" to day.toString()))
+        }
     }
 
     /**
@@ -2079,9 +2131,11 @@ class Repository internal constructor(
 
     /** Write a copy of all your progress, settings and stories. */
     fun exportBackup(out: OutputStream, now: Long) {
-        store.checkpoint()
-        appContext.getDatabasePath(ProgressStore.NAME).inputStream().use { it.copyTo(out) }
-        backups.edit().putLong("last_saved", now).apply()
+        store.writing {
+            store.checkpoint()
+            appContext.getDatabasePath(ProgressStore.NAME).inputStream().use { it.copyTo(out) }
+            backups.edit().putLong("last_saved", now).apply()
+        }
     }
 
     // Outside the progress database, so restoring an older backup doesn't turn the date back.
@@ -2091,7 +2145,8 @@ class Repository internal constructor(
     fun lastBackup(): Long? = backups.getLong("last_saved", 0).takeIf { it > 0 }
 
     // Held while a restore or reset swaps the progress database, and by the reminder's receivers,
-    // which don't go through the app's own lock, so they never read it closed or half-copied.
+    // which don't go through the app's own lock, so they never read it closed or half-copied. Taken
+    // before the store's writer lock ([ProgressStore.writing]), never after.
     private val swapping = Any()
 
     /** [block], once no restore or reset is swapping the progress database: for the reminder's receivers. */
@@ -2103,7 +2158,7 @@ class Repository internal constructor(
         try {
             incoming.outputStream().use { input.copyTo(it) }
             checkBackup(incoming)
-            synchronized(swapping) {
+            synchronized(swapping) { store.writing {
                 store.close()
                 wordGraph.forget()
                 val target = appContext.getDatabasePath(ProgressStore.NAME)
@@ -2113,7 +2168,7 @@ class Repository internal constructor(
                 pathSynced = false
                 // The next query reopens the database, upgrading an older backup's schema.
                 store.count("SELECT COUNT(*) FROM card")
-            }
+            } }
         } finally {
             incoming.delete()
         }
@@ -2146,14 +2201,14 @@ class Repository internal constructor(
      * app starts again at first-run setup.
      */
     fun resetAll() {
-        synchronized(swapping) {
+        synchronized(swapping) { store.writing {
             store.close()
             wordGraph.forget()
             val target = appContext.getDatabasePath(ProgressStore.NAME)
             SQLiteDatabase.deleteDatabase(target)
             pathSynced = false
             store.count("SELECT COUNT(*) FROM card")
-        }
+        } }
     }
 
     // ------------------------------------------------------------ reminder
@@ -2313,10 +2368,17 @@ class Repository internal constructor(
 
     /** Of the [open] branches, the one Home names under the [card] story today ([BranchMention]), keeping the record of it. */
     fun mentionBranch(open: List<SeriesEntry>, card: String, today: Long): SeriesEntry? {
-        val record = BranchMention.Record.parse(store.getValue(BRANCH_MENTION))
-        val result = BranchMention.of(open.map { it.series.id }, card, today, record)
-        if (result.record != record) result.record?.let { store.setValues(mapOf(BRANCH_MENTION to it.format())) }
-        return open.firstOrNull { it.series.id == result.shown }
+        // Worked out again as the writer only when the record changes, so most Homes don't wait for a write.
+        fun mention(locked: Boolean): Pair<SeriesEntry?, Boolean> {
+            val record = BranchMention.Record.parse(store.getValue(BRANCH_MENTION))
+            val result = BranchMention.of(open.map { it.series.id }, card, today, record)
+            val changed = result.record != null && result.record != record
+            if (changed && !locked) return null to false
+            if (changed) store.setValues(mapOf(BRANCH_MENTION to result.record!!.format()))
+            return open.firstOrNull { it.series.id == result.shown } to true
+        }
+        val (shown, done) = mention(locked = false)
+        return if (done) shown else store.writing { mention(locked = true).first }
     }
 
     /** What Home suggests: see [Suggest.next]. */
