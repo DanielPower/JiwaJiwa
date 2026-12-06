@@ -51,6 +51,7 @@ import ca.danielpower.jstudy.data.KanjiDetail
 import ca.danielpower.jstudy.data.LockInfo
 import ca.danielpower.jstudy.data.ReaderPlace
 import ca.danielpower.jstudy.data.ReaderStyle
+import ca.danielpower.jstudy.data.sceneWaits
 import ca.danielpower.jstudy.data.SpeechSettings
 import ca.danielpower.jstudy.audio.Clips
 import ca.danielpower.jstudy.audio.SpokenLine
@@ -276,6 +277,8 @@ sealed interface Screen {
         val next: ChapterEntry? = null,
         /** What each open main-line story follows that you haven't read, by story id ([Repository.follows]). */
         val follows: Map<String, String> = emptyMap(),
+        /** Stories set in the foundation waiting on the chapter they carry on from, by id, with that chapter: "Opens after …". */
+        val sceneWaits: Map<String, String> = emptyMap(),
         /** The ids of the stories off the main line ([Repository.isBranch]), as Home counts them. */
         val offMain: Set<String> = emptySet(),
         /** Asked for from the limit sheet: the chapters with nothing new lead, as they do past the limit (#311). */
@@ -1254,6 +1257,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             romaji = repo.firstLineRomaji(lines),
             next = next,
             follows = repo.follows(path),
+            sceneWaits = repo.sceneWaitNotes(path),
             offMain = path.filter { repo.isBranch(it.series) }.mapTo(HashSet()) { it.series.id },
             nothingNewFirst = nothingNewFirst,
             genres = repo.genres(),
@@ -1293,7 +1297,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     /** Each story's next chapter when it has nothing new to learn ([SeriesEntry.nothingNewNext]), story order. */
-    private fun nothingNew(path: List<SeriesEntry>) = path.mapNotNull { it.nothingNewNext }
+    private fun nothingNew(path: List<SeriesEntry>): List<ChapterEntry> {
+        val waits = sceneWaits(path)
+        return path.filter { it.series.id !in waits }.mapNotNull { it.nothingNewNext }
+    }
 
     /** A story from the path: one chapter opens straight away, more show their chapters. */
     fun openPathStory(entry: SeriesEntry) {

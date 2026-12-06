@@ -601,7 +601,12 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   shows 3 and folds the rest under "All stories · N"; past it, everything,
   with genre chips (For you, each genre, All) once more than 6 are
   unfinished. Finished stories, path ones too, fold under "Read · N", and
-  locked library stories under "Opens as you learn · N"; "Locked for now"
+  locked library stories under "Opens as you learn · N". A story set in
+  the foundation waits there too, off the library, Nothing new and Home,
+  until you've read (or have at your level) the chapter it carries on
+  from: it continues that scene with its cast and introduces no one
+  ("Opens after New Housemate 1 · First day", app `sceneWaits`; Lesson
+  Planner, #711). Started, it never waits. "Locked for now"
   keeps the rest. A card's line is its genres, length and, once a reading
   level is picked, JLPT level ("Food · Everyday · 5 chapters · N4"). Genres
   are `genres.json`'s labels. The library's door asks "What do you like

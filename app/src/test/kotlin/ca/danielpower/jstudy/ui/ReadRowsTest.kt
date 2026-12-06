@@ -13,8 +13,11 @@ import ca.danielpower.jstudy.data.ChapterEntry
 import ca.danielpower.jstudy.data.StoryRow
 import ca.danielpower.jstudy.data.SeriesEntry
 import ca.danielpower.jstudy.data.followNotes
+import ca.danielpower.jstudy.data.sceneWaits
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class ReadRowsTest {
@@ -29,12 +32,13 @@ class ReadRowsTest {
         prologue: Boolean = false,
         genres: List<String> = if (library) listOf("food") else emptyList(),
         early: Boolean = false,
+        from: String? = null,
     ): SeriesEntry {
         val stories = (1..chapters).map { PathStory("$id/$it", "$id $it", "", emptyList()) }
         val path = PathSeries(
             id, id, "", emptyList(), stories.mapIndexed { n, s -> Chapter(s, n + 1, null, emptyList()) }, prologue = prologue,
             kind = if (library) StoryKind.LIBRARY else if (prologue) StoryKind.PROLOGUE else StoryKind.FOUNDATION,
-            genres = genres, level = "N4", earlyTier = early, setInFoundation = setInFoundation,
+            from = from, genres = genres, level = "N4", earlyTier = early, setInFoundation = setInFoundation,
         )
         return SeriesEntry(path, path.chapters.mapIndexed { n, c ->
             ChapterEntry(
@@ -307,5 +311,26 @@ class ReadRowsTest {
         assertEquals("Easy read · nothing new", easyRead(stalls, stalls.chapters[0]))
         val locked = branch(series("later", chapters = 2), locked = 2)
         assertNull(easyRead(locked, null))
+    }
+
+    @Test
+    fun `a story set in the foundation waits under Opens as you learn until you've read the chapter it carries on from`() {
+        val house = series("house")
+        val sora = series("sora", library = true, from = "house/1")
+        val curry = series("curry", library = true, setInFoundation = false, from = "house/1")
+        // Open by its words, but it carries on a scene you haven't read, with people you haven't met.
+        assertEquals(setOf("sora"), sceneWaits(listOf(house, sora, curry)))
+        val state = Screen.Stories(listOf(house, sora, curry), genres = genres, sceneWaits = mapOf("sora" to "Opens after house 1"))
+        val view = LibraryView(open = setOf(LibraryFold.OPENS, LibraryFold.ALL))
+        val k = keys(state, view = view)
+        assertFalse("library:sora" in k)
+        assertTrue("library:curry" in k)
+        assertTrue("opens:sora" in k)
+        val row = readRows(state, false, false, view).filterIsInstance<ReadRow.Locked>().single { it.entry.series.id == "sora" }
+        assertEquals("Opens after house 1", row.scene)
+        // Read that chapter, or have it at your level, and it's in the library; started, it never waits.
+        assertEquals(emptySet<String>(), sceneWaits(listOf(series("house", read = 1), sora, curry)))
+        assertEquals(emptySet<String>(), sceneWaits(listOf(series("house", atLevel = true), sora, curry)))
+        assertEquals(emptySet<String>(), sceneWaits(listOf(house, series("sora", read = 1, library = true, from = "house/1"), curry)))
     }
 }

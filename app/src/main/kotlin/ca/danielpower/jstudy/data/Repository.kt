@@ -466,6 +466,19 @@ data class SeriesEntry(val series: PathSeries, val chapters: List<ChapterEntry>)
     val moreCast get() = chapters.any { !it.read && it.chapter.meets.isNotEmpty() }
 }
 
+/**
+ * The stories set in the foundation's scenes that wait on the chapter they carry on from (`from`): not read yet,
+ * nor at your level, and the story not started. They continue that scene with its cast, introducing no one, so
+ * until then they stay off the library and Nothing new however well your words cover them (Lesson Planner, #711).
+ */
+internal fun sceneWaits(path: List<SeriesEntry>): Set<String> {
+    val passed = path.flatMap { it.chapters }.filter { it.read || it.atLevel }.mapTo(HashSet()) { it.chapter.story.id }
+    return path.filter { e ->
+        e.series.kind == StoryKind.LIBRARY && e.series.setInFoundation && e.series.from?.let { it !in passed } == true &&
+            e.chapters.none { it.read || it.keptOpen }
+    }.mapTo(HashSet()) { it.series.id }
+}
+
 /** [StoryCatalog.follows] for each story in [path] with a chapter open to read, by story id; chapters at your level or new behind you are passed. */
 internal fun StoryCatalog.followNotes(path: List<SeriesEntry>): Map<String, String> {
     val chapters = path.flatMap { it.chapters }
@@ -2387,6 +2400,14 @@ class Repository internal constructor(
     /** What each open main-line story in [path] says it follows, by story id, while that's unread ([followNotes]). */
     fun follows(path: List<SeriesEntry>): Map<String, String> = catalog.followNotes(path)
 
+    /** Each story in [path] waiting on its scene ([sceneWaits]), by id, with the chapter it waits on: "Opens after New Housemate 1 · First day". */
+    fun sceneWaitNotes(path: List<SeriesEntry>): Map<String, String> {
+        val waits = sceneWaits(path)
+        return path.filter { it.series.id in waits }.associate { e ->
+            e.series.id to (e.series.from?.let(catalog::branchesFrom)?.let { "Opens after $it" } ?: "Opens later on your path")
+        }
+    }
+
     /** Whether [series] is off the main line ([StoryCatalog.isBranch]). */
     fun isBranch(series: PathSeries) = catalog.isBranch(series)
 
@@ -2445,7 +2466,10 @@ class Repository internal constructor(
         val path = storyPath()
         val chapters = path.flatMap { it.chapters }
         val place = readerPlace()
-        val open = chapters.filter { it.ready && !it.read }
+        // A story waiting on the scene it carries on from is never suggested ([sceneWaits]).
+        val waits = sceneWaits(path)
+        fun ready(c: ChapterEntry) = c.ready && c.series.id !in waits
+        val open = chapters.filter { ready(it) && !it.read }
         val resumed = resumed(chapters, place)
         val lastSeries = chapters.filter { it.read }.maxByOrNull { it.story.readAt ?: 0 }?.series?.id
         // Kana you haven't practised count as something new, as they do for where the path starts.
@@ -2454,7 +2478,7 @@ class Repository internal constructor(
         val current = Suggest.current(
             path.map { it.chapters },
             start = startOf(path),
-            open = { it.ready },
+            open = ::ready,
             read = { it.read },
             last = path.indexOfFirst { it.series.id == lastSeries }.takeIf { it >= 0 },
             // A chapter added behind you comes next once, so it isn't missed (#374).
@@ -2465,7 +2489,7 @@ class Repository internal constructor(
             via = { lessonFor(it, chapters) },
         ) ?: open.firstOrNull()
         // Any story's next chapter with nothing new for you, worked out from what you know (#705).
-        val nothingNew = path.mapNotNull { it.nothingNewNext }.firstOrNull { it.story.id != current?.story?.id }
+        val nothingNew = path.filter { it.series.id !in waits }.mapNotNull { it.nothingNewNext }.firstOrNull { it.story.id != current?.story?.id }
         val pace = pace(now)
         return Suggest.next(
             pace,

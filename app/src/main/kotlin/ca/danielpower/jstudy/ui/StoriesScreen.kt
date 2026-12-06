@@ -233,7 +233,8 @@ internal sealed interface ReadRow {
     data class AtLevel(val entry: SeriesEntry) : ReadRow { override val key = "at-level:${entry.series.id}" }
     data object OptionalNote : ReadRow { override val key = "optional-note" }
     data class ComingUpFold(val count: Int, val open: Boolean) : ReadRow { override val key = "coming-up" }
-    data class Locked(val entry: SeriesEntry, val first: ChapterEntry, override val key: String = "coming-up:${entry.series.id}") : ReadRow
+    /** A locked story; with a [scene], one waiting on the chapter it carries on from, which says so and opens no sheet. */
+    data class Locked(val entry: SeriesEntry, val first: ChapterEntry, override val key: String = "coming-up:${entry.series.id}", val scene: String? = null) : ReadRow
 }
 
 /** The library's folds: the rest before the foundation's end, the rest of a chip, the ones read, the ones not open yet. */
@@ -393,9 +394,10 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
  */
 private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryView, open: List<SeriesEntry>, finishedPath: List<SeriesEntry>, dimmed: Boolean) {
     val past = pastFoundation(state.path)
-    val ordered = libraryOrder(open, state.liked, past, state.place)
+    // A story set in the foundation waits, under "Opens as you learn", until you've read the scene it carries on from.
+    val ordered = libraryOrder(open.filter { it.series.id !in state.sceneWaits }, state.liked, past, state.place)
     val (finished, unfinished) = ordered.partition { it.finished }
-    val locked = state.path.filter { it.library && !it.shown && !it.atLevel && it.chapters.isNotEmpty() }
+    val locked = state.path.filter { it.library && (!it.shown || it.series.id in state.sceneWaits) && !it.atLevel && it.chapters.isNotEmpty() }
     if (unfinished.isEmpty() && finished.isEmpty() && finishedPath.isEmpty() && locked.isEmpty()) return
     add(ReadRow.Label("Library", gap = true))
     // The note has its own "Pick what you like", so the link waits until it's gone.
@@ -432,7 +434,7 @@ private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryVie
         val opens = locked.filter(::inChip)
         if (opens.isNotEmpty()) {
             add(ReadRow.Fold(LibraryFold.OPENS, opens.size, LibraryFold.OPENS in view.open))
-            if (LibraryFold.OPENS in view.open) opens.forEach { add(ReadRow.Locked(it, it.chapters.first(), key = "opens:${it.series.id}")) }
+            if (LibraryFold.OPENS in view.open) opens.forEach { add(ReadRow.Locked(it, it.chapters.first(), key = "opens:${it.series.id}", scene = state.sceneWaits[it.series.id])) }
         }
     }
 }
@@ -489,7 +491,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 is ReadRow.ComingUpFold -> FoldRow("Locked for now · ${row.count}", row.open) { comingUpOpen = !comingUpOpen }
-                is ReadRow.Locked -> LockedRow(row.entry, row.first) { vm.showLock(row.first.chapter.story.id) }
+                is ReadRow.Locked -> LockedRow(row.entry, row.first, row.scene) { vm.showLock(row.first.chapter.story.id) }
             }
         }
     }
@@ -743,7 +745,7 @@ internal fun startReason(start: PathStart, before: String? = null, invite: Boole
 
 /** A story under Locked for now: its title, why its first chapter is locked, and a lock. Tap for what would open it. */
 @Composable
-private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, onClick: () -> Unit) {
+private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, scene: String? = null, onClick: () -> Unit) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         Modifier
@@ -751,14 +753,15 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, onClick: () -> Un
             .clip(WashiShape)
             .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
-            .clickable(onClick = onClick)
+            // Waiting on its scene, there's nothing to learn that would open it: no sheet.
+            .then(if (scene == null) Modifier.clickable(onClick = onClick) else Modifier.semantics(mergeDescendants = true) {})
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(entry.series.title, style = MaterialTheme.typography.titleLarge, color = muted)
-            Text(wholeWords(lockReason(first)), style = MaterialTheme.typography.labelMedium, color = muted)
+            Text(wholeWords(scene ?: lockReason(first)), style = MaterialTheme.typography.labelMedium, color = muted)
         }
         Icon(WashiIcons.Lock, contentDescription = "Locked", modifier = Modifier.size(18.dp), tint = muted)
     }
