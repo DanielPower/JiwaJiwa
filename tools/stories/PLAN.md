@@ -41,7 +41,7 @@ Each topic gets an entry in `grammar.json` (in this order, after the ones there)
 | 21 | `yori` | より / ～のほうが | yori, hou-ga | Miho's Manga |
 | 22 | `toki` | ～とき | toki | Miho's Manga |
 | 23 | `mae-ni` | ～前に / ～た後で / ～てから | mae-ni, ato-de, te-kara | Miho's Manga |
-| 24 | `ya` | や / ～たり / など | ya, tari, nado | Messages from Canada |
+| 24 | `ya` | や / ～たり | ya, tari | Messages from Canada |
 | 25 | `no-nominal` | ～の (the one, doing) | no-nominal | Messages from Canada |
 | 26 | `te-kureru` | ～てくれる / ～てあげる / ～てもらう | te-kureru, te-ageru, te-morau | Yuki's Song |
 | 27 | `node` | ～ので / ～し | node, shi | Yuki's Song |

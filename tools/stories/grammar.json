@@ -826,6 +826,20 @@
     ]
   },
   {
+    "id": "nado", "title": "など", "title_en": "And so on", "points": ["nado"],
+    "summary": "など after one example or a few says there are more, like や but at the end: コートや本など, coat, books and so on; 駅の近くなど, near the station or somewhere like that.",
+    "parts": [
+      ["ソラ、コートや本など、持った？", "Sora, have you got your coat, your books and so on?"],
+      "など goes after the last thing you name, and it means \"and so on\": there's more than you said. It often follows や, but a list isn't needed.",
+      ["コンビニで、ビールや水などを買った。", "I bought beer, water and so on at the konbini."],
+      ["駅の近くなど、どう？", "How about somewhere like near the station?"],
+      "After a single example, など means \"something like that\", a polite way of not being too definite. Particles such as を and に come after it: 水などを, 駅の近くなどに."
+    ],
+    "more": [
+      "Friends often say とか instead: ビールとか、水とか. など is a little more careful."
+    ]
+  },
+  {
     "id": "no-nominal", "title": "～の / ～こと", "title_en": "Doing; the one", "points": ["no-nominal", "koto-nominal"],
     "summary": "の after a verb or adjective makes it something you can talk about like a noun: 歌うのが好き, I like singing; 大きいのを買った, I bought the big one.",
     "parts": [
