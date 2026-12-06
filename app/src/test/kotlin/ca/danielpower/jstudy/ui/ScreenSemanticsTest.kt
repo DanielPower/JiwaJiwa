@@ -190,6 +190,11 @@ class ScreenSemanticsTest {
             vm.editSetup { it.copy(page = page) }
             await<Screen.Setup> { it.page == page }
             assertNoUnlabelledTaps("Setup, $page")
+            // The step and its total are one text, so TalkBack says them once (#841).
+            val counted = pages.filter { it != SetupPage.WELCOME }
+            val said = nodes().map { it.said() }.filter { it.startsWith("Step ") }
+            val want = if (page == SetupPage.WELCOME) emptyList() else listOf("Step ${counted.indexOf(page) + 1} of ${counted.size}")
+            assertEquals("Setup, $page: step", want, said)
             val choices = nodes().filter { SemanticsProperties.Selected in it.config }
             if (page in listOf(SetupPage.KANA, SetupPage.LEVEL, SetupPage.DIRECTION)) {
                 assertTrue("Setup, $page: no choices with a selected state", choices.size >= 2)

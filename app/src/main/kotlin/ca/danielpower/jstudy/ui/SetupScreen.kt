@@ -62,11 +62,13 @@ fun SetupScreen(state: Screen.Setup, vm: AppViewModel) {
             modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(key(state.page) { rememberScrollState() }).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(
-                state.stepLabel,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            state.stepLabel?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             when (state.page) {
                 SetupPage.WELCOME -> WelcomePage()
                 SetupPage.KANA -> KanaPage(state, vm)

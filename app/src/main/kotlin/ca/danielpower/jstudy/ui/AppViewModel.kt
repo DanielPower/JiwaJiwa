@@ -232,12 +232,17 @@ sealed interface Screen {
         val asksGenres: Boolean get() = startLevel in libraryLevels && genres.isNotEmpty()
 
         /**
-         * The counter over each page: "Step 3 of 5". The kana answer decides how many pages
-         * follow, so up to and including its page there's no total, or it would change (#335).
+         * The counter over each page: "Step 2 of 5". The welcome page is a greeting, so it has
+         * none and the kana page is step 1. Which pages follow depends on the kana answer and the
+         * level, so the total is only worked out once kana is answered; before that the
+         * page says just "Step 1", and never a total that could turn out wrong (#335, #841).
+         * The level can still change the total (the genre page), live, on the page you pick it.
          */
-        val stepLabel: String get() {
-            val step = pages.indexOf(page) + 1
-            return if (page.ordinal > SetupPage.KANA.ordinal) "Step $step of ${pages.size}" else "Step $step"
+        val stepLabel: String? get() {
+            if (page == SetupPage.WELCOME) return null
+            val counted = pages.filter { it != SetupPage.WELCOME }
+            val step = counted.indexOf(page) + 1
+            return if (kana == null) "Step $step" else "Step $step of ${counted.size}"
         }
 
         /** Whether Next can leave this page: not the kana page until one is picked. */
