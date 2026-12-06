@@ -127,6 +127,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.CardState
+import ca.danielpower.jstudy.core.Finished
 import ca.danielpower.jstudy.core.FlowWord
 import ca.danielpower.jstudy.core.Genre
 import ca.danielpower.jstudy.core.Furigana
@@ -3445,7 +3446,9 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     ) {
         val chapter = state.chapter
         // A warm-up is named as Home names it, so it isn't taken for the stories' own Chapter 1.
-        if (chapter != null && !chapter.series.single) SectionLabel("${if (chapter.warmUp) "Warm-up" else "Chapter"} ${chapter.chapter.number} done")
+        // The story's last chapter says the story is finished, not just the chapter (#951).
+        if (chapter != null && state.finished != null) SectionLabel(endLabel(chapter.series.title))
+        else if (chapter != null && !chapter.series.single) SectionLabel("${if (chapter.warmUp) "Warm-up" else "Chapter"} ${chapter.chapter.number} done")
         Text(if (chapter != null && !chapter.series.single) chapter.chapter.story.title else "The end", style = MaterialTheme.typography.headlineSmall)
         state.impact?.topic?.let { topic ->
             SectionLabel("Grammar", Modifier.padding(top = 8.dp))
@@ -3498,6 +3501,8 @@ private fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             if (main) PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(label) }
             else SecondaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth()) { Text(label) }
         }
+        // The path's last story read: what's left is the library, which Next now goes to (#951).
+        if (state.finished == Finished.PATH) Text(PATH_DONE, style = MaterialTheme.typography.bodyLarge)
         // The story's next chapter waits on the gate, so Next goes elsewhere: say why (#633).
         state.held?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         if (reviewFirst) Review(main = true)
@@ -3553,6 +3558,12 @@ internal fun LibraryOpenedLink(title: String, modifier: Modifier = Modifier, onC
             .padding(horizontal = 12.dp, vertical = 8.dp),
     )
 }
+
+/** The end page's heading when a chapter finished its story: "Saving the House · finished" (#951). */
+internal fun endLabel(story: String) = "$story · finished"
+
+/** The end page's line once every story on the path is read (#951). */
+internal const val PATH_DONE = "That's every story on the path. From here, read what you like from the Library."
 
 /** The end page's line when reading changed none of your words: every word was one you know, so say how many. */
 internal fun knownWordsLine(count: Int) =

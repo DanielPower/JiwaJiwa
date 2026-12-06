@@ -605,3 +605,34 @@ object AddedChapters {
     /** The record once [ids] have been surfaced. */
     fun surfaced(listed: Set<String>, ids: Collection<String>): Set<String> = listed + ids
 }
+
+// ------------------------------------------------------------ what a chapter finished
+
+/** What reading a chapter for the first time finished, for its end page to say so (#951). */
+enum class Finished {
+    /** Its story: every chapter of it now read. */
+    STORY,
+
+    /** Its story, and with it every story on the path (the foundation and core): the library is where reading goes on. */
+    PATH;
+
+    companion object {
+        /**
+         * What finishing [storyId] for the first time ([firstRead]) finished, from [path] as it is after: null for a
+         * chapter that leaves its story with more to read, a one-chapter story (its page already says "The end"), or
+         * a chapter read again. Chapters at your level you haven't read don't hold the path open, as they don't Home.
+         */
+        fun of(path: List<SeriesEntry>, storyId: String, firstRead: Boolean): Finished? {
+            if (!firstRead) return null
+            val here = path.firstOrNull { s -> s.chapters.any { it.chapter.story.id == storyId } } ?: return null
+            if (here.chapters.any { !it.read }) return null
+            fun main(s: SeriesEntry) = s.series.kind == StoryKind.FOUNDATION || s.series.kind == StoryKind.CORE
+            val pathDone = main(here) && path.filter(::main).all { s -> s.chapters.all { it.read || it.atLevel && !it.added } }
+            return when {
+                pathDone -> PATH
+                here.series.single -> null
+                else -> STORY
+            }
+        }
+    }
+}

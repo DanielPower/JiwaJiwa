@@ -947,5 +947,12 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   never one you have (#374), when it's open, else the story Home would offer next, the same pick as Home's card, so a story with nothing new that Home passes over isn't Next (#800, #828).
   A library story the chapter opened isn't Next: under it, "Now open in
   your Library: Rush hour", the name a link to the story's page (#904).
+  Read for the first time, a story's last chapter heads its end page
+  "Saving the House · finished" in place of "Chapter 14 done"; when it
+  leaves every foundation and core chapter read (or at your level), the
+  page also says "That's every story on the path. From here, read what
+  you like from the Library." (core `Finished`, #951). Next naming a
+  library story says so: "Library: The bakery on the hill", not "Next
+  story:".
 
 Not decided or not built yet: example sentences.
