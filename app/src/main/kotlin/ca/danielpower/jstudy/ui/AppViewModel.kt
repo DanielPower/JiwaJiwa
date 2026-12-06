@@ -41,13 +41,13 @@ import ca.danielpower.jstudy.core.StudySettings
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.data.BackupException
-import ca.danielpower.jstudy.data.ChapterEntry
+import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.data.Dashboard
 import ca.danielpower.jstudy.data.Entry
 import ca.danielpower.jstudy.data.GrammarRow
 import ca.danielpower.jstudy.data.KanaExample
 import ca.danielpower.jstudy.data.KanjiDetail
-import ca.danielpower.jstudy.data.LockInfo
+import ca.danielpower.jstudy.core.LockInfo
 import ca.danielpower.jstudy.data.ReaderPlace
 import ca.danielpower.jstudy.data.ReaderStyle
 import ca.danielpower.jstudy.data.SpeechSettings
@@ -61,9 +61,9 @@ import ca.danielpower.jstudy.reminder.DailyReminder
 import ca.danielpower.jstudy.data.RenshuuClient
 import ca.danielpower.jstudy.data.RenshuuException
 import ca.danielpower.jstudy.data.Repository
-import ca.danielpower.jstudy.data.SavedStory
-import ca.danielpower.jstudy.data.SeriesEntry
-import ca.danielpower.jstudy.data.StepToLearn
+import ca.danielpower.jstudy.core.SavedStory
+import ca.danielpower.jstudy.core.SeriesEntry
+import ca.danielpower.jstudy.core.StepToLearn
 import ca.danielpower.jstudy.data.StoryReading
 import ca.danielpower.jstudy.data.StoryUse
 import ca.danielpower.jstudy.data.Summary
@@ -89,6 +89,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.yield
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import ca.danielpower.jstudy.core.gateHeld
 
 data class ReviewCard(
     val card: Card,

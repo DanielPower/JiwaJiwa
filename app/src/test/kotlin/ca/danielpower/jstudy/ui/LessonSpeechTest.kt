@@ -21,7 +21,7 @@ import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Ruby
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.data.ReaderStyle
-import ca.danielpower.jstudy.data.SavedStory
+import ca.danielpower.jstudy.core.SavedStory
 import ca.danielpower.jstudy.data.StoryLine
 import ca.danielpower.jstudy.data.StoryReading
 import org.junit.Assert.assertEquals

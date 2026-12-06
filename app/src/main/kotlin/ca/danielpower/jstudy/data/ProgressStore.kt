@@ -23,39 +23,13 @@ import ca.danielpower.jstudy.core.StartedWord
 import ca.danielpower.jstudy.core.WordProgress
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
+import ca.danielpower.jstudy.core.StoryRow
 
 data class WordStatus(val state: CardState, val suspended: Boolean, val mastery: Int)
 
 data class ReviewEntry(val at: Long, val correct: Boolean, val masteryAfter: Int)
 
 /** A word with a started recognition card: its first day, mastery now, and mastery before its first review, if it's had one. */
-/** A saved story's row, with or without its text. */
-sealed interface StoryRef {
-    val id: Long
-    /** Its id in the bundled stories file. */
-    val pathId: String
-    /** When you last reached its end. */
-    val readAt: Long?
-}
-
-/** A story that comes with the app (a chapter or a grammar topic's page), as saved with whether you've read it. */
-data class SavedStory(
-    override val id: Long,
-    override val pathId: String,
-    val title: String,
-    val body: String,
-    /** English for each sentence of the body, in order. */
-    val translations: List<String> = emptyList(),
-    override val readAt: Long? = null,
-) : StoryRef
-
-/** A saved story without its text: all the story path needs, so building it doesn't read every chapter (#660). */
-data class StoryRow(
-    override val id: Long,
-    override val pathId: String,
-    override val readAt: Long? = null,
-) : StoryRef
-
 /** Your cards, mastery and review history. This is what a backup saves. */
 class ProgressStore(
     context: Context,

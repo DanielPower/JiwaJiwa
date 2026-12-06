@@ -1,13 +1,8 @@
-package ca.danielpower.jstudy.data
+package ca.danielpower.jstudy.core
 
-import ca.danielpower.jstudy.core.Chapter
-import ca.danielpower.jstudy.core.PathSeries
-import ca.danielpower.jstudy.core.PathStory
-import ca.danielpower.jstudy.core.StepGap
-import ca.danielpower.jstudy.core.StepWord
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.Test
 
 class NothingNewNextTest {
     /**

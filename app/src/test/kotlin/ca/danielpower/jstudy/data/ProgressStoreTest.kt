@@ -29,6 +29,8 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import ca.danielpower.jstudy.core.SavedStory
+import ca.danielpower.jstudy.core.StoryRow
 
 @RunWith(RobolectricTestRunner::class)
 class ProgressStoreTest {

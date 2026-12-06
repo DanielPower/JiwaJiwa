@@ -1,8 +1,7 @@
-package ca.danielpower.jstudy.ui
+package ca.danielpower.jstudy.core
 
-import ca.danielpower.jstudy.core.PathStart
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.Test
 
 /** Home's "Start here" line for where the path starts ([startReason]). */
 class StartReasonTest {

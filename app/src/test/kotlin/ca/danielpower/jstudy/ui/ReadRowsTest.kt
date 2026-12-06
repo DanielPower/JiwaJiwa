@@ -9,16 +9,19 @@ import ca.danielpower.jstudy.core.StepGap
 import ca.danielpower.jstudy.core.StepWord
 import ca.danielpower.jstudy.core.StoryCatalog
 import ca.danielpower.jstudy.core.StoryKind
-import ca.danielpower.jstudy.data.ChapterEntry
-import ca.danielpower.jstudy.data.StoryRow
-import ca.danielpower.jstudy.data.SeriesEntry
-import ca.danielpower.jstudy.data.followNotes
-import ca.danielpower.jstudy.data.sceneWaits
+import ca.danielpower.jstudy.core.ChapterEntry
+import ca.danielpower.jstudy.core.StoryRow
+import ca.danielpower.jstudy.core.SeriesEntry
+import ca.danielpower.jstudy.core.followNotes
+import ca.danielpower.jstudy.core.sceneWaits
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertFalse
 import org.junit.Test
+import ca.danielpower.jstudy.core.branchStatus
+import ca.danielpower.jstudy.core.easyRead
+import ca.danielpower.jstudy.core.progressStories
 
 class ReadRowsTest {
     private fun series(

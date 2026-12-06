@@ -6,6 +6,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import ca.danielpower.jstudy.core.SavedStory
+import ca.danielpower.jstudy.core.StoryRow
 
 /**
  * The story path, Home, the Grammar list and the lock sheets, for a fixed progress database, as the

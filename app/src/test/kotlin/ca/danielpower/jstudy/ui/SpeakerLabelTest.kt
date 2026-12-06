@@ -16,7 +16,7 @@ import ca.danielpower.jstudy.core.Ruby
 import ca.danielpower.jstudy.core.RubyPiece
 import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.WordKind
-import ca.danielpower.jstudy.data.SavedStory
+import ca.danielpower.jstudy.core.SavedStory
 import ca.danielpower.jstudy.data.StoryReading
 import ca.danielpower.jstudy.data.WordStatus
 import org.junit.Assert.assertEquals

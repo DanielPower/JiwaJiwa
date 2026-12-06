@@ -6,10 +6,10 @@ import ca.danielpower.jstudy.core.PathSeries
 import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.StepGap
 import ca.danielpower.jstudy.core.StoryKind
-import ca.danielpower.jstudy.data.ChapterEntry
+import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.data.ReaderPlace
-import ca.danielpower.jstudy.data.StoryRow
-import ca.danielpower.jstudy.data.SeriesEntry
+import ca.danielpower.jstudy.core.StoryRow
+import ca.danielpower.jstudy.core.SeriesEntry
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
