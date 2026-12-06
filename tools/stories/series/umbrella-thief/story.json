@@ -1,6 +1,6 @@
 {
   "title": "The Umbrella Thief",
-  "blurb": "Mina, 22, has just started her first job at a small office in Tokyo. Every rainy day, one of the office's white umbrellas goes missing, and she wants to know who's taking them, and why.",
+  "blurb": "Mina, 22, is new at her first job at a small office in Tokyo. Every rainy day, one of the office's white umbrellas goes missing, and she wants to know who's taking them, and why.",
   "kind": "library",
   "from": "band-end",
   "genres": [
@@ -11,7 +11,7 @@
   "narrator": "49605213c91443e7bf6fddbf54e38890",
   "chapters": [
     "white-umbrellas",
-    "watching-the-door",
+    "watching-the-umbrellas",
     "thank-you",
     "the-culprit"
   ]
