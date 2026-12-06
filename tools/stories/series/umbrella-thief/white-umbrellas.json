@@ -2,6 +2,7 @@
   "title": "White umbrellas",
   "plot": "On a rainy morning at her new office, Mina learns about the three umbrellas kept for anyone who forgets theirs, and that one goes missing every rainy day. By evening, another one is gone.",
   "entries": {"無くなる": 1529550},
+  "senses": {"なくなる": "to disappear"},
   "meets": [
     {"name": "ミナ", "about": "Narrates; 22, in her first job, at a small office in Tokyo since the spring", "voice": "woman", "pitch": 1.05},
     {"name": "アヤ", "about": "Mina's coworker, two years ahead of her; cheerful and talkative", "voice": "woman", "pitch": 0.97},

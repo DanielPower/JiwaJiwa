@@ -2,6 +2,7 @@
   "title": "The second row",
   "plot": "The last Saturday, at the live house in Shimokitazawa, and there's a line outside. The whole house has come, the manager too, and Kimura-san is at a live house for the first time. Kenta says work's supposed to get busy this winter. Halfway through the first song, Rin's guitar stops for a beat: her father is in the second row, hands clasped. Then it starts again, louder. After the last song, Rin's own, he tells her it was loud, and then that it sounded good, and puts a ten-thousand-yen note in Miho's box by the door.",
   "entries": {"よし": 2607690},
+  "senses": {"どんどん": 2},
   "meets": [
     {"name": "リンの父", "about": "Rin's father, in his sixties; lives near the live house in Shimokitazawa, and wanted her to get a proper job", "voice": "man", "pitch": 0.85}
   ],
