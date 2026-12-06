@@ -10,7 +10,7 @@
     [["二人は、箱を持った。", "The two of them took hold of the box."]],
     [["アレックス|「…軽い。」", "\"…It's light.\""], ["ケンタ|「…うん。軽いね。」", "\"…Yeah. It is light.\""]],
     [["アレックス|「重いって、言ったでしょ。」", "\"You said it was heavy.\""], ["アレックス|「すごく重いって。」", "\"Really heavy, you said.\""], ["ケンタ|「大きいから、重いと思った。」", "\"It's big, so I thought it was heavy.\""]],
-    [["アレックスが、箱を開けた。", "Alex opened the box."], ["中は、古いゲームの箱だけだ。", "Inside were only old game boxes."], ["たくさんある。", "Lots of them."], ["ゲームは、入っていない。", "No games in them."]],
+    [["アレックス|「開けてもいい？」", "\"OK if I open it?\""], ["ケンタ|「…いいよ。」", "\"…Sure.\""], ["アレックスが、箱を開けた。", "Alex opened the box."], ["中は、古いゲームの箱だけだ。", "Inside were only old game boxes."], ["たくさんある。", "Lots of them."], ["ゲームは、入っていない。", "No games in them."]],
     [["アレックス|「箱の中に、ゲームの箱…」", "\"Game boxes, in a box…\""], ["ケンタ|「箱、好きなんだ。」", "\"I like boxes.\""]],
     [["箱の下に、写真があった。", "Under the boxes were some photos."], ["学校の写真だ。", "School photos."]],
     [["アレックス|「これ、ケンタ？」", "\"Is this you, Kenta?\""], ["ケンタ|「うん。学校の祭りの写真。」", "\"Yeah. From the school festival.\""]],

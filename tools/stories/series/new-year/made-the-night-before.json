@@ -1,6 +1,6 @@
 {
   "title": "Made the day before",
-  "plot": "New Year's lunch: the food was made the day before and Kenta claims the meat, Kimura-san and the manager bring sake that Sora, at 19, is still too young to drink, the manager turns out to be Kimura-san's old student, and then Kimura-san asks when Alex and Yuki are getting married.",
+  "plot": "New Year's lunch: the food was made the day before and Kenta claims the meat, Kimura-san and the manager bring sake that Sora, at 19, is still too young to drink, the manager won't say why he calls Kimura-san Sensei, and then Kimura-san asks when Alex and Yuki are getting married.",
   "senses": {"彼": 2},
   "paragraphs": [
     [["今年の、最初のお昼。", "The first lunch of the year."], ["机の上に、料理がたくさんある。", "The table was covered in food."]],
@@ -22,8 +22,8 @@
     [["木村さん|「若い人と食べるご飯は、おいしいね。」", "\"Food tastes better with young people around.\""], ["木村さん|「この家のお昼は、いつも楽しみだよ。」", "\"I always look forward to lunch at this house.\""]],
     [["ケンタ|「肉、もう一つ、食べてもいい？」", "\"Can I have another piece of meat?\""], ["ミホ|「だめ！みんなの肉！」", "\"No! That's everyone's meat!\""]],
     [["店長|「先生、今年も、店に来てくださいね。」", "\"Sensei, come by the shop again this year.\""], ["ケンタ|「…店長も、先生って呼ぶの？」", "\"…You call him Sensei too, boss?\""]],
-    [["店長|「先生は、昔、僕の学校の先生だったんだ。」", "\"He was my teacher at school, long ago.\""], ["木村さん|「よく、怒ったね。」", "\"I scolded him a lot.\""]],
-    [["みんなが、笑った。", "Everyone laughed."]],
+    [["店長|「…まあ、昔の話だよ。」", "\"…Well, that's an old story.\""], ["木村さん|「よく、寝ていたね。」", "\"You did a lot of sleeping.\""]],
+    [["店長は、何も言わないで、お酒を飲んだ。", "The manager drank his sake and said nothing."]],
     [["店長|「この家は、みんな、本当によく食べるね。」", "\"Everyone in this house really can eat.\""]],
     [["店長|「アレックス、月曜日に、帰るんだね。」", "\"Alex, you're heading back on Monday, then.\""], ["アレックス|「はい。」", "\"Yes.\""], ["店長|「また、店に来てね。」", "\"Come by the shop again.\""]],
     [["ソラは、料理の写真を撮った。", "Sora took a photo of the food."], ["ソラ|「妹と、お父さんに送ります。」", "\"I'll send it to my sister and my dad.\""]],
