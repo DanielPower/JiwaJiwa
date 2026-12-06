@@ -237,6 +237,16 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
             }
     }
 
+    /**
+     * Each page's speakers ([Speech.names]), read as its text is, with its
+     * pinned readings and names, by [Speech.labelsId]: a run a speaker.
+     */
+    val labels: Map<String, List<List<ReadingWord>>> by lazy {
+        (catalog.chapters.map { it.second.story } + catalog.grammar.map { it.page })
+            .associate { s -> Speech.labelsId(s.id) to Speech.names(s.body).map { pinEntries(reader.read(it, s.readings, s.names)).flatten() } }
+            .filterValues { it.isNotEmpty() }
+    }
+
     /** The lines chapters name to open a topic's lesson with, by chapter id and topic id (`leads`). */
     val leads: Map<String, Map<String, String>> by lazy { StorySource.leads(root) }
 

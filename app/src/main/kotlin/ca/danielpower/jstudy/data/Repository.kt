@@ -269,6 +269,8 @@ data class StoryReading(
     val names: Map<String, String> = emptyMap(),
     /** Readings of your words you've met in stories, beyond their dictionary forms ([ReadingsMet]). */
     val metReadings: Set<MetReading> = emptySet(),
+    /** Each of [speakers] as words, read as the text is ([Speech.labels]), so a label shows furigana or romaji as the text does. */
+    val labels: List<List<ReadingWord>?> = speakers.map { it?.let(Speech::plainLabel) },
 ) {
     private val newPoints = teaches?.points.orEmpty().toSet()
 
@@ -340,6 +342,10 @@ data class StoryReading(
     /** The English for [teachesForms], so the pane gives no meaning for a form it didn't name. */
     val teachesMeaning: String by lazy { teaches?.let { Lessons.meaningUsed(it, teachingSpans) }.orEmpty() }
 
+    /** [name] as words, as it's labelled where it first speaks here, else as a plain name. */
+    fun label(name: String): List<ReadingWord> =
+        speakers.indexOf(name).takeIf { it >= 0 }?.let { labels.getOrNull(it) } ?: Speech.plainLabel(name)
+
     /** The text as sentences to read aloud. */
     val narration: List<NarrationLine> by lazy { Narration.lines(paragraphs, speakers) }
 
@@ -374,6 +380,8 @@ data class StoryLine(
     val english: String?,
     val text: String,
     val clip: Recording?,
+    /** [speaker] as words, read as the chapter's text is ([Speech.labels]). */
+    val label: List<ReadingWord>? = speaker?.let(Speech::plainLabel),
 )
 
 /** What a chapter brings that you haven't learned: how many new words, and the grammar topic it brings in. */
@@ -1141,6 +1149,7 @@ class Repository internal constructor(
             story = story,
             paragraphs = paragraphs,
             speakers = Speech.speakers(story.body).let { if (lead == null) it else listOf(lead.line.speaker) + it.drop(1) },
+            labels = labels(page.pathId, page.body).let { if (lead == null) it else listOf(lead.line.label) + it.drop(1) },
             words = dictionary.words(ids).let { if (warmUp) warmUpWords(story, paragraphs, it) else it },
             statuses = statuses,
             lesson = topic,
@@ -1247,6 +1256,9 @@ class Repository internal constructor(
     /** [story]'s paragraphs of words. */
     private fun paragraphs(story: StoryRef): List<List<ReadingWord>> = text(story.pathId)
 
+    /** Page [pathId]'s speakers in its [body] as words, a paragraph each ([Speech.labels]). */
+    private fun labels(pathId: String, body: String): List<List<ReadingWord>?> = Speech.labels(body, text(Speech.labelsId(pathId)))
+
     /** The paragraphs of words the story tools read for [id]: a page, or a grammar page's runs. */
     private fun text(id: String): List<List<ReadingWord>> = texts[id]
 
@@ -1282,6 +1294,7 @@ class Repository internal constructor(
         return StoryLine(
             chapter = chapter.let { (series, c) -> "${series.title} ${c.number} · ${c.story.title}" },
             speaker = narration.speaker,
+            label = labels(story.pathId, story.body).getOrNull(p),
             words = range.map { i ->
                 val w = words[i]
                 w.copy(grammar = w.grammar.map { it.copy(first = (it.first - start).coerceIn(0, end), last = (it.last - start).coerceIn(0, end)) })
@@ -1586,7 +1599,7 @@ class Repository internal constructor(
         val unread = kanaState().unread
         if (unread.isEmpty()) return emptyMap()
         return chapters.associate { c ->
-            c.chapter.story.id to romajiLine(paragraphs(c.story).firstOrNull().orEmpty(), unread, Speech.speakers(c.chapter.story.body).firstOrNull())
+            c.chapter.story.id to romajiLine(paragraphs(c.story).firstOrNull().orEmpty(), unread, labels(c.chapter.story.id, c.chapter.story.body).firstOrNull())
         }.filterValues { it != null }.mapValues { it.value!! }
     }
 

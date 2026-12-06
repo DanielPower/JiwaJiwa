@@ -7,7 +7,7 @@ import java.io.File
  * repository at the first argument into the directory at the second: the
  * path (path.json), each chapter's words and grammar (needs.json), and every
  * chapter and grammar page as read (read/, with the Japanese in grammar
- * pages' notes), where each grammar topic is used (lines.json), and the
+ * pages' notes and each page's speakers), where each grammar topic is used (lines.json), and the
  * sense the stories teach for words whose first sense isn't it (senses.json),
  * the reading they give words whose entry heads them with another (readings.json),
  * the kana each chapter introduces, for its preview (kana.json), and the
@@ -21,7 +21,7 @@ fun main(args: Array<String>) {
     StoryTools.open(File(args[0])).use { tools ->
         File(out, "path.json").writeText(tools.pathJson)
         File(out, "needs.json").writeText(StoryPath.writeNeeds(tools.needs))
-        for ((file, text) in StoryText.write(tools.text + tools.runs)) File(out, "read/$file").writeText(text)
+        for ((file, text) in StoryText.write(tools.text + tools.runs + tools.labels)) File(out, "read/$file").writeText(text)
         File(out, "lines.json").writeText(TopicLines.write(tools.lines))
         File(out, "senses.json").writeText(StorySenses.write(tools.senses))
         File(out, "readings.json").writeText(StoryReadings.write(tools.readings))

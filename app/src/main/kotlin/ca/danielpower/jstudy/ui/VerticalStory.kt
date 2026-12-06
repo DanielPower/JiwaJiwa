@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.VerticalRun
 import ca.danielpower.jstudy.core.VerticalSpot
@@ -97,6 +99,26 @@ private fun pieces(reading: StoryReading): List<Piece> = buildList {
 }
 
 /**
+ * A piece of a speaker's name set vertically: a kanji run with the furigana
+ * it shows, which goes to its right as the text's does (#735), or one character.
+ */
+private class NamePart(val chars: List<String>, val ruby: List<String>?) {
+    /** How far down the column it runs, in the text's cells: its characters, or its furigana where that's longer. */
+    val length: Float get() = maxOf(chars.size * NAME_RATIO, (ruby?.size ?: 0) * RUBY_RATIO)
+}
+
+/** A speaker's [label] in [NamePart]s, with furigana wherever the text would show its words' ([showsRuby]). */
+private fun StoryReading.nameParts(label: List<ReadingWord>): List<NamePart> = label.flatMap { word ->
+    val showRuby = showsRuby(word)
+    word.ruby.flatMap { part ->
+        val chars = part.base.characters().filter { it.isNotBlank() }
+        val furigana = part.ruby
+        if (showRuby && furigana != null && chars.isNotEmpty()) listOf(NamePart(chars, furigana.characters()))
+        else chars.map { NamePart(listOf(it), null) }
+    }
+}
+
+/**
  * The story set vertically, a page at a time. The first page is at the right,
  * where reading starts, and the next page comes in from the left, as in a
  * Japanese book. Each page's columns are centred across it.
@@ -141,7 +163,11 @@ fun VerticalStory(
         // Script style: a line of dialogue starts with its speaker's name at the
         // top of the column, and the quotes in a run of dialogue all start level,
         // below its longest name. A quote that runs on carries on a cell lower.
-        val nameLengths = remember(reading) { Speech.columns(reading.speakers) { it.characters().size * NAME_RATIO } }
+        val nameParts = remember(reading) { reading.labels.map { it?.let(reading::nameParts) } }
+        val nameLengths = remember(nameParts) {
+            val lengths = reading.speakers.zip(nameParts).mapNotNull { (name, parts) -> if (name == null || parts == null) null else name to parts.sumOf { it.length.toDouble() }.toFloat() }.toMap()
+            Speech.columns(reading.speakers) { lengths[it] ?: 0f }
+        }
         val nameRows = remember(nameLengths) { nameLengths.map { it?.let { r -> ceil(r + NAME_GAP).toInt() } } }
         val spots = remember(pieces, rows, perPage) {
             val runs = pieces.map { piece ->
@@ -247,8 +273,18 @@ fun VerticalStory(
                         // One stop, just before the line's first word, not a stop a character.
                         val before = Modifier.semantics { traversalIndex = 2f * onPage.indexOf(k) }
                         Column(before.japaneseSpeech(name)) {
-                            for (c in name.characters()) {
-                                Glyph(c, (size * NAME_RATIO).sp, family, nameCellDp, nameColor)
+                            for (part in nameParts[pieces[k].p].orEmpty()) {
+                                // Its characters centred in the text's cell, its furigana beside them, both centred down its length.
+                                Box(Modifier.width(cellDp + rubyDp).height(cellDp * part.length)) {
+                                    Column(Modifier.width(cellDp).align(Alignment.CenterStart), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        for (c in part.chars) Glyph(c, (size * NAME_RATIO).sp, family, nameCellDp, nameColor)
+                                    }
+                                    part.ruby?.let { ruby ->
+                                        Column(Modifier.width(rubyDp).align(Alignment.CenterEnd)) {
+                                            for (c in ruby) Glyph(c, rubySize.sp, family, rubyDp, nameColor)
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -273,12 +309,12 @@ fun VerticalStory(
                         val spot = spots[onPage[n]]
                         placeable.place(left(spot).roundToInt(), top(spot.row))
                     }
-                    // Each name at the top of its line's first column, centred on the text's cells.
+                    // Each name at the top of its line's first column, its characters centred on the text's cells.
                     // The quotes start on a whole cell, so the run's names drop by what's
                     // left over, keeping the gap after the longest one at NAME_GAP.
                     nameables.forEachIndexed { n, placeable ->
                         val line = pieces[names[n]].p
-                        val x = left(spots[names[n]]) + (cell - nameCell) / 2
+                        val x = left(spots[names[n]])
                         val drop = (nameRows[line]!! - nameLengths[line]!! - NAME_GAP) * cell
                         placeable.place(x.roundToInt(), drop.roundToInt())
                     }

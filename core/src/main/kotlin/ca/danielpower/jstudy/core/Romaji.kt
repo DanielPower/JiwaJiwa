@@ -189,19 +189,15 @@ fun romajiPieces(word: ReadingWord, unread: Set<String>, next: String? = null): 
  * A verb keeps its endings (the tokenizer reads 行った as one word, itta), and
  * a word the tokenizer cut after a small っ or before a contracted ちゃ joins
  * what follows: 言っちゃだめ is iccha dame, 行かなくちゃ ikanakucha. Particles
- * stay apart: watashi wa. [speaker] goes first, as a script prints it. Null
- * unless something in it has a kana in [unread], so it drops away as the
- * reader's romaji does.
+ * stay apart: watashi wa. [speaker] (its words, [Speech.labels]) goes
+ * first, as a script prints it: otoko no hito: for 男の人. Null unless
+ * something in it has a kana in [unread], so it drops away as the reader's
+ * romaji does.
  */
-fun romajiLine(words: List<ReadingWord>, unread: Set<String>, speaker: String? = null): String? {
-    fun unreadIn(text: String) = KanaCourse.unitsIn(text).any { it.text in unread }
-    val needs = (speaker != null && unreadIn(speaker)) || words.any { w -> w.ruby.any { unreadIn(it.ruby ?: it.base) } }
-    if (!needs) return null
-    // Each word as said: a kanji's reading, its kana as written (so は can be the particle).
-    val said = words.map { w ->
-        if (w.ruby.all { it.ruby == null }) w.surface to w.particles else w.ruby.joinToString("") { it.ruby ?: it.base } to emptyList()
-    }
-    val out = StringBuilder(speaker?.let { Romaji.of(it) + ": " }.orEmpty())
+fun romajiLine(words: List<ReadingWord>, unread: Set<String>, speaker: List<ReadingWord>? = null): String? {
+    if (!needsRomaji(speaker.orEmpty(), unread) && !needsRomaji(words, unread)) return null
+    val said = words.map(::said)
+    val out = StringBuilder(speaker?.let { labelRomaji(it) + ": " }.orEmpty())
     // Words take a space before them, except straight after an opening quote or as part of the word before.
     var opened = false
     said.forEachIndexed { i, (text, particles) ->
@@ -217,6 +213,22 @@ fun romajiLine(words: List<ReadingWord>, unread: Set<String>, speaker: String? =
     }
     return out.toString().trim()
 }
+
+/** Whether any of [words] has a kana in [unread], in its text or its kanji's reading, so it's shown in romaji. */
+fun needsRomaji(words: List<ReadingWord>, unread: Set<String>): Boolean =
+    words.any { w -> w.ruby.any { piece -> KanaCourse.unitsIn(piece.ruby ?: piece.base).any { it.text in unread } } }
+
+/**
+ * A speaker's label ([Speech.labels]) in romaji, said as written, a space
+ * between words: 男の人 is "otoko no hito", 木村さん "kimura san", never
+ * 男no人 with its kanji left in (#735).
+ */
+fun labelRomaji(label: List<ReadingWord>): String =
+    label.map(::said).joinToString(" ") { (text, particles) -> Romaji.of(text, particles) }
+
+// A word as said: a kanji's reading, its kana as written (so は can be the particle).
+private fun said(w: ReadingWord): Pair<String, List<Int>> =
+    if (w.ruby.all { it.ruby == null }) w.surface to w.particles else w.ruby.joinToString("") { it.ruby ?: it.base } to emptyList()
 
 /** Whether [word] is said as one with [before]: after a small っ, or a contracted ちゃ / じゃ on a conjugated word (なくちゃ). */
 private fun joinsBefore(before: ReadingWord, word: ReadingWord): Boolean =

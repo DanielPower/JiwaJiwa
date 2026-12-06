@@ -896,7 +896,7 @@ class KanaDrillTest {
             word("「" to null, kind = WordKind.PUNCTUATION), word("私" to "わたし"), word("は" to null, kind = WordKind.GRAMMAR, particles = listOf(0)),
             verb("行" to "い", "った", "past"), word("」" to null, kind = WordKind.PUNCTUATION),
         )
-        assertEquals("yuki: \"watashi wa itta\"", romajiLine(line, setOf("ユ"), speaker = "ユキ"))
+        assertEquals("yuki: \"watashi wa itta\"", romajiLine(line, setOf("ユ"), speaker = Speech.plainLabel("ユキ")))
         assertNull(romajiLine(line, setOf("ユ")))
         val endings = listOf(
             verb("食" to "た", "べた", "past"),
@@ -904,6 +904,61 @@ class KanaDrillTest {
             verb("行" to "い", "きたい", "want to"),
         )
         assertEquals("tabeta wakaranai ikitai", romajiLine(endings, setOf("た")))
+    }
+
+    // Speaker labels as the story tools read them (#735): 男の人 is three words, each with its reading.
+    private val man = listOf(word("男" to "おとこ"), word("の" to null, kind = WordKind.GRAMMAR), word("人" to "ひと"))
+    private val manager = listOf(word("店" to "てん", "長" to "ちょう"))
+    private val mother = listOf(word("母" to "はは"))
+    private val yuki = listOf(word("ユキ" to null, kind = WordKind.NAME))
+
+    /** The kana a learner hasn't practised yet, just after setup's Kana page. */
+    private fun unread(known: KanaKnown) = KanaCourse.units.filter { !known.covers(it.script) }.map { it.text }.toSet()
+
+    private fun labelPieces(label: List<ReadingWord>, unread: Set<String>) =
+        label.mapIndexed { i, w -> romajiPieces(w, unread, label.getOrNull(i + 1)?.ruby?.firstOrNull()?.let { it.ruby ?: it.base }) }
+
+    @Test
+    fun `a speaker label reading no kana has romaji over each kanji and kana, never glued into the kanji`() {
+        val none = unread(KanaKnown.NONE)
+        assertEquals(
+            listOf(listOf(RubyPiece("男", "otoko", true)), listOf(RubyPiece("の", "no", true)), listOf(RubyPiece("人", "hito", true))),
+            labelPieces(man, none),
+        )
+        assertEquals(listOf(listOf(RubyPiece("店", "ten", true), RubyPiece("長", "chou", true))), labelPieces(manager, none))
+        assertEquals(listOf(listOf(RubyPiece("母", "haha", true))), labelPieces(mother, none))
+        assertEquals(listOf(listOf(RubyPiece("ユ", "yu", true), RubyPiece("キ", "ki", true))), labelPieces(yuki, none))
+        assertEquals(listOf("otoko no hito", "tenchou", "haha", "yuki"), listOf(man, manager, mother, yuki).map(::labelRomaji))
+        assertTrue(listOf(man, manager, mother, yuki).all { needsRomaji(it, none) })
+    }
+
+    @Test
+    fun `a speaker label reading hiragana only keeps furigana over kanji and has romaji over katakana`() {
+        val hiragana = unread(KanaKnown.HIRAGANA)
+        // No romaji: the reader shows the kanji's furigana, as over the text's words.
+        assertEquals(listOf(null, null, null), labelPieces(man, hiragana))
+        assertEquals(listOf(null), labelPieces(manager, hiragana))
+        assertEquals(listOf(null), labelPieces(mother, hiragana))
+        assertEquals(listOf(listOf(RubyPiece("ユ", "yu", true), RubyPiece("キ", "ki", true))), labelPieces(yuki, hiragana))
+        assertEquals(listOf(false, false, false, true), listOf(man, manager, mother, yuki).map { needsRomaji(it, hiragana) })
+    }
+
+    @Test
+    fun `a speaker label reading both kana has no romaji at all`() {
+        val both = unread(KanaKnown.BOTH)
+        for (label in listOf(man, manager, mother, yuki)) {
+            assertEquals(label.map { null }, labelPieces(label, both))
+            assertFalse(needsRomaji(label, both))
+        }
+    }
+
+    @Test
+    fun `a preview line says a kanji speaker's reading in romaji`() {
+        val line = listOf(word("「" to null, kind = WordKind.PUNCTUATION), word("いらっしゃい" to null), word("」" to null, kind = WordKind.PUNCTUATION))
+        // Kanji in the label alone need romaji when their reading has a kana you haven't practised.
+        assertEquals("tenchou: \"irasshai\"", romajiLine(line, setOf("ちょ"), speaker = manager))
+        assertEquals("otoko no hito: \"irasshai\"", romajiLine(line, unread(KanaKnown.NONE), speaker = man))
+        assertNull(romajiLine(line, unread(KanaKnown.HIRAGANA), speaker = man))
     }
 
     @Test
