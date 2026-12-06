@@ -65,7 +65,9 @@ blocked there), so CI is the build check. Keep logic in `core` where you can.
   about to write holds it across both (`Repository.answer`,
   `learnGrammar`, the level fill and catch-up). Reads don't take it, and a
   path build takes it only when it has a record to update, so the Read
-  tab never waits on a write. That's what lets work run beside the taps:
+  tab doesn't wait on the writer lock (SQLite still holds a read back
+  while a transaction is open, the words graph's `snapshot` included).
+  That's what lets work run beside the taps:
   an update's level catch-up, the reader's place. A restore or reset takes
   `swapping` first, then the writer lock; never the other way round.
 

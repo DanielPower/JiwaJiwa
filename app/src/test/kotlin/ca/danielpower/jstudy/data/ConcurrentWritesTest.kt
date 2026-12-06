@@ -62,6 +62,38 @@ class ConcurrentWritesTest {
     }
 
     @Test
+    fun `the level catch-up doesn't open the store while a restore has it closed`() {
+        val repo = fixture.repo
+        val store = fixture.store
+        repo.setReadLevel(5, now)
+        store.setValues(mapOf("level_fill" to "5:an older dictionary"))
+        val holding = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val opened = AtomicReference<Int>()
+        // As a restore does: the writer lock held, the database closed while its file is replaced.
+        val restore = thread {
+            store.writing {
+                store.close()
+                opened.set(store.opened)
+                holding.countDown()
+                release.await()
+            }
+        }
+        assertTrue(holding.await(5, TimeUnit.SECONDS))
+        val failure = AtomicReference<Throwable>()
+        val catchUp = thread { runCatching { repo.catchUpReadLevel(now) }.onFailure(failure::set) }
+        Thread.sleep(200)
+        assertEquals(opened.get(), store.opened)
+
+        release.countDown()
+        catchUp.join(5_000)
+        restore.join(5_000)
+        failure.get()?.let { throw it }
+        assertTrue(store.opened > opened.get())
+        assertTrue(store.getValue("level_fill") != "5:an older dictionary")
+    }
+
+    @Test
     fun `finishing a chapter, the level catch-up, a path rebuild and saving settings at once keep every change`() {
         val settings = StudySettings(newPerDay = 7, reviewNudge = 30)
         val style = ReaderStyle(font = ReaderFont.entries.last())

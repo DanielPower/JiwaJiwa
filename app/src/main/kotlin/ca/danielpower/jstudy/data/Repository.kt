@@ -1764,13 +1764,19 @@ class Repository internal constructor(
      * Finishing a story: its words you haven't started, or said you know,
      * start as cards, as though just shown. Returns their ids.
      */
-    fun startStoryWords(story: SavedStory, now: Long): List<Long> = store.writing {
+    fun startStoryWords(story: SavedStory, now: Long): List<Long> {
+        // Waited for before writing, so other writes don't wait on an update's unpacking.
+        dictionary
+        return store.writing { startStoryWordsNow(story, now) }
+    }
+
+    private fun startStoryWordsNow(story: SavedStory, now: Long): List<Long> {
         val isKnown = known(store.wordStatuses())
         val unknown = StoryPath.words(paragraphs(story)).mapNotNull { it.wordId }.distinct().filter { !isKnown(it) }
         val found = dictionary.words(unknown)
         val ids = unknown.filter { it in found }
         for (id in ids) start(id, now)
-        ids
+        return ids
     }
 
     /**
@@ -1863,10 +1869,12 @@ class Repository internal constructor(
      * stored values and the topics already in memory, and a write only when the stories add one.
      */
     fun catchUpReadLevel(now: Long) {
-        if (readLevel() == ReadLevel.NONE) return
+        // Read as the writer: run beside the taps, this could otherwise read the store while a restore swaps it.
+        if (store.writing { readLevel() } == ReadLevel.NONE) return
         // Waited for before writing, so other writes don't wait on an update's unpacking.
         dictionary
-        store.writing { catchUpNow(now) }
+        // One transaction, so a path built meanwhile never sees the level's grammar met but its words not filled.
+        store.transaction { catchUpNow(now) }
     }
 
     private fun catchUpNow(now: Long) {

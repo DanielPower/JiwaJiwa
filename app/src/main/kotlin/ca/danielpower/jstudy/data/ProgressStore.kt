@@ -832,7 +832,9 @@ class ProgressStore(
 
     /**
      * [block] in one transaction without the writer lock: for reads that must see one moment, such as the
-     * words graph's stamp and rows, which writers needn't wait for (and which must not wait for them).
+     * words graph's stamp and rows. It still holds the database's connection until it ends, so writes (and
+     * reads, where the pool has one connection) wait for it there; it only keeps clear of the writer lock's
+     * order, as the words graph takes its own lock first.
      */
     fun <T> snapshot(block: (SQLiteDatabase) -> T): T {
         val db = writableDatabase
