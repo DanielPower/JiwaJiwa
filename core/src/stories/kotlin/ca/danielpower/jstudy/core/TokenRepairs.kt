@@ -29,6 +29,30 @@ internal object TokenRepairs {
         Across(setOf("口"), "が", setOf("悪い"), "口が悪かった。"),
     )
 
+    /**
+     * Counters of time and age: もう before one is "already" (もう九時だよ, もう三日), unless the number is one
+     * (もう一日, one more day).
+     */
+    private val TIME_COUNTERS = setOf("時", "時間", "分", "秒", "日", "週", "週間", "月", "ヶ月", "か月", "カ月", "年", "歳", "才", "年生")
+
+    /** Counted nouns the tokenizer keeps whole, a number and its counter in one token: 一つ, ひとり. */
+    private val COUNTED = setOf("一つ", "二つ", "三つ", "1つ", "１つ", "2つ", "２つ", "ひとつ", "ふたつ", "一人", "二人", "ひとり", "ふたり")
+
+    /** Whether [w]'s next tokens count something more: a number and a counter (一回, 三本, 1つ), or one token of both (一つ). */
+    private fun moreOf(w: Window): Boolean {
+        val number = w.next ?: return false
+        if (number.surface in COUNTED) return !alone(number.surface, w.after)
+        if (!number.isNumber) return false
+        val counter = w.after ?: return false
+        // The tokenizer takes the つ of 1つ for an ending.
+        if (!counter.isCounter && counter.surface != "つ") return false
+        if (alone(number.surface + counter.surface, w.at(3))) return false
+        return number.surface in setOf("一", "1", "１") || counter.surface !in TIME_COUNTERS
+    }
+
+    /** Whether [counted] and the [rest] after it are 一人じゃない: もう一人じゃない is "not alone any more". */
+    private fun alone(counted: String, rest: Morpheme?) = counted in setOf("一人", "ひとり") && rest?.surface in setOf("じゃ", "では")
+
     /** Tokens the tokenizer split wrong, as they should be, and how many of them that replaces. */
     val SPLIT_REPAIRS: List<Repair<Replacement>> = listOf(
         Repair("set phrases", "よろしくお願いします。") { phrase(tokens, i)?.let { listOf(it.first) replacing it.second } },
@@ -536,6 +560,16 @@ internal object TokenRepairs {
         // dictionary has the whole (人たち, 子供たち), the reader still reads it whole.
         Repair("たち after a noun", "学生たちが来た。") {
             if (t.surface == "たち" && t.pos == "名詞" && t.pos2 == "接尾" && prev?.pos == "名詞") t.copy(pos2 = "一般", pos3 = "*", base = "達", reading = "タチ") else null
+        },
+        // もう before a number and a counter (もう一回, もう一つ, もう三本) means "more, another", not the "already" the
+        // stories pin it to (#835). It stays もう, a word you know, and only its sense changes: read whole, もう一回
+        // would be a new word. Before a time or an age it's "already" (もう九時だよ), unless the number is one.
+        Repair("もう before a number and a counter", "もう一回！") {
+            if (t.surface == "もう" && t.pos == "副詞" && moreOf(this)) t.copy(sense = "more") else null
+        },
+        // So is もう before ちょっと or すこし, "a little more" (もうちょっとだ). The tokenizer keeps もう少し whole, a word of its own.
+        Repair("もう before a little", "もうちょっと頑張ろう。") {
+            if (t.surface == "もう" && t.pos == "副詞" && next?.surface in setOf("ちょっと", "すこし", "少し")) t.copy(sense = "more") else null
         },
         // ます quoted with です (「です、ます」) is the ending, not 鱒, a trout.
         Repair("ます quoted with です", "「です、ます」は大事。") {

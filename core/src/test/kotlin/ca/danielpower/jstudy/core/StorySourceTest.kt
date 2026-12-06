@@ -173,6 +173,14 @@ class StorySourceTest {
     }
 
     @Test
+    fun `a word's first use gives the sense a token repair sets, and a plain first use gives none`() {
+        fun mou(sense: Int?) = ReadingWord("もう", "もう", "もう", WordKind.WORD, 1012480, emptyList(), emptyList(), sense = sense)
+        val one = ReadingWord("一", "一", "いち", WordKind.WORD, 1160790, emptyList(), emptyList())
+        assertEquals(mapOf(1012480L to 2), StorySenses.firstUses(listOf(listOf(mou(2), one), listOf(mou(null)))))
+        assertEquals(emptyMap(), StorySenses.firstUses(listOf(listOf(mou(null)), listOf(mou(2), one))))
+    }
+
+    @Test
     fun `sense pins read back as written`() {
         val senses = mapOf(1310460L to 1, 1586265L to 1)
         assertEquals(senses, StorySenses.parse(StorySenses.write(senses)))

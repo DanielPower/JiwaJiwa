@@ -114,6 +114,14 @@ only reports).
   sense too. Cards and a chapter's end page show the gloss as pinned, and
   the word's page lists it first in its sense. A warm-up pins by number
   only.
+- A pin is one sense everywhere, so a word that means another in a fixed
+  pattern gets a token repair instead (`TokenRepairs.kt`), which names the
+  other sense by one of its glosses: もう is pinned "already", but before
+  one of something (もう一回, もう一つ, もう三本) or ちょっと it's "more"
+  (#835). The word stays one word, so nothing new is counted; only that use
+  means the other sense, in the pane, and on the end page of a chapter
+  whose first use of the word it is. A card keeps the pin; only a word with
+  no pin takes the sense of its first use on the path, as a reading does.
 - Notes are rare: an aid for the odd spot where the reader needs cultural
   context the dialogue doesn't make clear, or an exception in the language
   explained. Most chapters have none. A note goes after the paragraph it's

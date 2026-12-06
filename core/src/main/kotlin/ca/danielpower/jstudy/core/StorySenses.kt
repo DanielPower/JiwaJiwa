@@ -33,6 +33,22 @@ object StorySenses {
         }
     }
 
+    /**
+     * The sense each word's first use in [paragraphs] means, by word id, for the words whose first use
+     * has one a token repair sets ([ReadingWord.sense]): もう in a chapter that first has it in
+     * もう一回 is "more" (#835). A chapter's end page lists a word with it, and a card takes it from
+     * the word's first use on the path when no chapter pins the word, as a reading is taken (#753).
+     */
+    fun firstUses(paragraphs: List<List<ReadingWord>>): Map<Long, Int> {
+        val seen = HashSet<Long>()
+        return buildMap {
+            for (p in paragraphs) for (w in p) {
+                if (w.kind != WordKind.WORD || w.wordId == null || !seen.add(w.wordId)) continue
+                if (w.sense != null) put(w.wordId, w.sense)
+            }
+        }
+    }
+
     /** Word id to the sense's index in the word's senses (its `ord`, from 0). */
     fun write(senses: Map<Long, Int>): String =
         senses.entries.sortedBy { it.key }.joinToString(",\n", "{\n", "\n}\n") { (id, ord) -> " ${JsonPrimitive(id.toString())}: $ord" }
