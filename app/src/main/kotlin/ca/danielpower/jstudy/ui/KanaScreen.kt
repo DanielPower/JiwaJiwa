@@ -4,7 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,7 +31,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,15 +43,25 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -300,7 +309,6 @@ private fun soundLabel(unit: KanaUnit) = when (unit.text) {
 private fun KanaAsk(state: Screen.Kana, step: KanaStep.Ask, vm: AppViewModel) {
     val q = step.question
     val result = step.result
-    val noRipple = remember { MutableInteractionSource() }
     // A right answer moves on by itself once its sound has had time to play out; a wrong one waits for a tap.
     LaunchedEffect(step) {
         if (result?.correct == true) {
@@ -309,13 +317,33 @@ private fun KanaAsk(state: Screen.Kana, step: KanaStep.Ask, vm: AppViewModel) {
             vm.nextKana()
         }
     }
+    KanaQuestionPage(state, step, vm::closeKana, vm::answerKana, vm::nextKana, vm::sayKana, vm::cantListen)
+}
+
+/** The question card, its four answers under it, and once answered, how it went. */
+@Composable
+internal fun KanaQuestionPage(
+    state: Screen.Kana,
+    step: KanaStep.Ask,
+    onClose: () -> Unit,
+    onAnswer: (String) -> Unit,
+    onGoOn: () -> Unit,
+    onSay: (String) -> Unit,
+    onCantListen: () -> Unit,
+    // The kana's font. A test has no font resources, so it passes the default.
+    glyphs: FontFamily = Gothic,
+) {
+    val q = step.question
+    val result = step.result
     val wrong = result != null && !result.correct
     // Once answered, a tap anywhere goes on, the answers included: that's where the thumb is.
-    Column(
-        Modifier.fillMaxSize().clickable(interactionSource = noRipple, indication = null, enabled = result != null, onClickLabel = "Go on", role = if (wrong) Role.Button else null) { vm.nextKana() },
-    ) {
+    // Only a gesture: a clickable here would read the whole page as one disabled node, the question
+    // last (#672). For TalkBack the answers and a missed question's card go on.
+    val tapToGoOn = if (result == null) Modifier else Modifier.pointerInput(onGoOn) { detectTapGestures { onGoOn() } }
+    // A traversal group, so the card's place ahead of the rest holds for this page.
+    Column(Modifier.fillMaxSize().semantics { isTraversalGroup = true }.then(tapToGoOn)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            WashiIconButton(WashiIcons.Close, "Close", vm::closeKana)
+            WashiIconButton(WashiIcons.Close, "Close", onClose)
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally)) {
                 Text("${state.newLeft} new", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                 Text("${state.checkLeft} to check", color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
@@ -327,8 +355,21 @@ private fun KanaAsk(state: Screen.Kana, step: KanaStep.Ask, vm: AppViewModel) {
 
         val cardShape = MaterialTheme.shapes.large
         val colors = MaterialTheme.colorScheme
+        val said = inJapanese(kanaCardSays(q, step.picked.takeIf { wrong }, answered = result != null))
         Column(
             Modifier
+                // TalkBack reads the card first, and again whenever what it says changes: the next
+                // question, or how an answer went.
+                .semantics(mergeDescendants = true) {
+                    isTraversalGroup = true
+                    traversalIndex = -1f
+                    liveRegion = LiveRegionMode.Polite
+                    text = said
+                    if (wrong) {
+                        role = Role.Button
+                        onClick("Go on") { onGoOn(); true }
+                    }
+                }
                 .weight(1f)
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp, vertical = 12.dp)
@@ -341,29 +382,29 @@ private fun KanaAsk(state: Screen.Kana, step: KanaStep.Ask, vm: AppViewModel) {
                 if (q.listen) "Sound → kana" else if (q.unit.mark) "Word → sound" else "Kana → sound",
                 style = MaterialTheme.typography.labelLarge,
                 color = if (q.listen) colors.onPrimary else colors.onSecondary,
-                modifier = Modifier.fillMaxWidth().background(if (q.listen) colors.primary else colors.secondary).padding(horizontal = 24.dp, vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth().background(if (q.listen) colors.primary else colors.secondary).padding(horizontal = 24.dp, vertical = 8.dp).clearAndSetSemantics {},
             )
             Box(Modifier.weight(1f).fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
                 if (wrong) {
-                    Feedback(q, step, vm)
+                    Feedback(q, step, onSay, glyphs)
                 } else if (q.listen) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(
-                            Modifier.size(96.dp).clip(WashiShape).clickable { vm.sayKana(q.unit.text) },
+                            Modifier.size(96.dp).clip(WashiShape).clickable { onSay(q.unit.text) },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(WashiIcons.Sound, contentDescription = "Play it again", tint = colors.primary, modifier = Modifier.size(64.dp))
                         }
-                        Text("Pick the kana you hear", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                        Text("Pick the kana you hear", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
                         // Muted on the bus: the same kana by sight instead, with no miss.
-                        TextButton(onClick = vm::cantListen) {
+                        TextButton(onClick = onCantListen) {
                             Text("Can't listen now", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
                         }
                     }
                 } else {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(q.prompt, fontFamily = Gothic, fontSize = if (q.unit.mark) 56.sp else 112.sp, lineHeight = if (q.unit.mark) 64.sp else 124.sp)
-                        if (q.unit.mark) Text("How is it said?", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                        Text(q.prompt, fontFamily = glyphs, fontSize = if (q.unit.mark) 56.sp else 112.sp, lineHeight = if (q.unit.mark) 64.sp else 124.sp, modifier = Modifier.clearAndSetSemantics {})
+                        if (q.unit.mark) Text("How is it said?", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
                     }
                 }
             }
@@ -373,48 +414,79 @@ private fun KanaAsk(state: Screen.Kana, step: KanaStep.Ask, vm: AppViewModel) {
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.onSurfaceVariant,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).clearAndSetSemantics {},
                 )
             }
         }
 
-        Options(q, step, vm, Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 4.dp))
+        Options(q, step, onAnswer, onGoOn, glyphs, Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 4.dp))
     }
+}
+
+/** [said] with its kana marked as Japanese, so a screen reader can say them in a Japanese voice. */
+private fun inJapanese(said: String) = buildAnnotatedString {
+    append(said)
+    for (kana in KANA_RUN.findAll(said)) addStyle(SpanStyle(localeList = WordSpeech.JAPANESE), kana.range.first, kana.range.last + 1)
+}
+
+private val KANA_RUN = Regex("[\u3041-\u30ff]+")
+
+/**
+ * What TalkBack reads for the question card: the question, or once answered, what was right,
+ * with your pick after a miss ([wrongPick], the answer you tapped).
+ */
+internal fun kanaCardSays(q: KanaQuestion, wrongPick: String?, answered: Boolean): String {
+    if (!answered) {
+        return when {
+            q.listen -> "Sound → kana. Pick the kana you hear"
+            q.unit.mark -> "Word → sound. ${q.prompt}. How is it said?"
+            else -> "Kana → sound. ${q.prompt}"
+        }
+    }
+    val right = if (q.unit.mark) "${q.prompt} is ${q.answer}" else "${q.unit.text} is ${q.unit.romaji}"
+    if (wrongPick == null) return "Right. $right"
+    if (q.unit.mark) return "Wrong. $right. ${q.unit.text} ${soundLabel(q.unit)}. You picked $wrongPick"
+    // The pick as it was on its button, then what that stands for.
+    val unit = q.optionUnits.getOrNull(q.options.indexOf(wrongPick))?.let { KanaCourse.unit(it) }
+    val other = unit?.let { if (q.listen) it.romaji else it.text }
+    return "Wrong. $right. You picked " + listOfNotNull(wrongPick, other).joinToString(", ")
 }
 
 /** A wrong answer: the right kana beside the one you picked, each with its sound. */
 @Composable
-private fun Feedback(q: KanaQuestion, step: KanaStep.Ask, vm: AppViewModel) {
+private fun Feedback(q: KanaQuestion, step: KanaStep.Ask, onSay: (String) -> Unit, glyphs: FontFamily) {
     val picked = step.result?.picked?.let { KanaCourse.unit(it) }
     if (q.unit.mark) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(q.prompt, fontFamily = Gothic, fontSize = 48.sp, lineHeight = 56.sp)
+        // The card says all of this.
+        Column(Modifier.clearAndSetSemantics {}, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(q.prompt, fontFamily = glyphs, fontSize = 48.sp, lineHeight = 56.sp)
             Text(q.answer, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.washi.pine)
             Text(soundLabel(q.unit).replaceFirstChar { it.uppercase() } + ".", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         return
     }
     Row(horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.Top) {
-        FeedbackKana(q.unit, "○", MaterialTheme.washi.pine) { vm.sayKana(q.unit.text) }
-        if (picked != null) FeedbackKana(picked, "×", MaterialTheme.colorScheme.error) { vm.sayKana(picked.text) }
+        FeedbackKana(q.unit, "○", MaterialTheme.washi.pine, glyphs) { onSay(q.unit.text) }
+        if (picked != null) FeedbackKana(picked, "×", MaterialTheme.colorScheme.error, glyphs) { onSay(picked.text) }
     }
 }
 
 /** A kana and its sound, marked ○ for the right one or × for your pick, so colour isn't the only cue. */
 @Composable
-private fun FeedbackKana(unit: KanaUnit, mark: String, color: Color, onSay: () -> Unit) {
+private fun FeedbackKana(unit: KanaUnit, mark: String, color: Color, glyphs: FontFamily, onSay: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(unit.text, fontFamily = Gothic, fontSize = 72.sp, lineHeight = 82.sp)
+        // The card says both kana; the speaker says whose it is.
+        Text(unit.text, fontFamily = glyphs, fontSize = 72.sp, lineHeight = 82.sp, modifier = Modifier.clearAndSetSemantics {})
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("$mark ${unit.romaji}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = color)
-            SayButton(onClick = onSay)
+            Text("$mark ${unit.romaji}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = color, modifier = Modifier.clearAndSetSemantics {})
+            SayButton(label = "Say ${unit.romaji}", onClick = onSay)
         }
     }
 }
 
 /** The four answers, two by two. Once answered, the right one goes pine with ○ Right and a wrong pick crimson with × Wrong. */
 @Composable
-private fun Options(q: KanaQuestion, step: KanaStep.Ask, vm: AppViewModel, modifier: Modifier) {
+private fun Options(q: KanaQuestion, step: KanaStep.Ask, onAnswer: (String) -> Unit, onGoOn: () -> Unit, glyphs: FontFamily, modifier: Modifier) {
     val answered = step.result != null
     // One height for all four, with room under the answer for "Right" or "Wrong" at any text size.
     val height = with(LocalDensity.current) { maxOf(72.dp, ((if (q.listen) 34.sp else 22.sp).toDp() + 13.sp.toDp()) * 1.5f + 4.dp) }
@@ -444,18 +516,18 @@ private fun Options(q: KanaQuestion, step: KanaStep.Ask, vm: AppViewModel, modif
                             .border(1.dp, if (answered) container else colors.outline, WashiShape)
                             .semantics { if (state != null) stateDescription = state }
                             .clickable(role = Role.Button, onClickLabel = if (answered) "Go on" else null) {
-                                if (answered) vm.nextKana() else vm.answerKana(option)
+                                if (answered) onGoOn() else onAnswer(option)
                             },
                         contentAlignment = Alignment.Center,
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 if (mark != null) {
-                                    Text(mark, fontFamily = Gothic, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = content, modifier = Modifier.clearAndSetSemantics {})
+                                    Text(mark, fontFamily = glyphs, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = content, modifier = Modifier.clearAndSetSemantics {})
                                 }
                                 Text(
                                     option,
-                                    fontFamily = if (q.listen) Gothic else null,
+                                    fontFamily = if (q.listen) glyphs else null,
                                     fontSize = if (q.listen) 34.sp else 22.sp,
                                     lineHeight = if (q.listen) 40.sp else 28.sp,
                                     fontWeight = if (q.listen) null else FontWeight.Bold,
