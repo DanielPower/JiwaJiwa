@@ -959,7 +959,7 @@
     "summary": "ば on a verb or adjective says \"if\": 頑張れば, if I work at it. With いい after it, it says what to do: どうすればいい？ what should I do?",
     "parts": [
       ["免許って、どうすればいい？", "So what do I do to get a license?"],
-      "To make it, change a verb's last sound to the え row and add ば: 行く, 行けば; 待つ, 待てば. する becomes すれば. A word ending in い swaps it for ～ければ: 行きたい, want to go, 行きたければ, if you want to go.",
+      "To make it, change a verb's last sound to the え row and add ば: 行く, 行けば; 待つ, 待てば. する becomes すれば. An adjective, or a ～たい form, swaps its い for ～ければ: 休みたい, want a rest, 休みたければ, if you want a rest.",
       ["教習所に行けばいいです。", "You just go to a driving school."],
       "～ばいい says what to do, or that it's all you need: もっとバイトすればいい, just work more shifts.",
       ["毎日、練習すれば、できるよ。", "If you practice every day, you can do it."]
@@ -971,7 +971,7 @@
         ["待つ", "待てば", "wait"],
         ["する", "すれば", "do"],
         ["ある", "あれば", "be there, have"],
-        ["行きたい", "行きたければ", "want to go"]
+        ["休みたい", "休みたければ", "want a rest"]
       ]
     },
     "more": [
