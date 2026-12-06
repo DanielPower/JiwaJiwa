@@ -1576,16 +1576,27 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         // Large text gets a taller pane, though not as much taller, so the story keeps most of the screen.
         // A grammar page keeps the usual one: it scrolls as one long page, and needs the room more (#577).
         val paneHeight = if (reading.lesson != null) PANE_HEIGHT else PANE_HEIGHT * LocalDensity.current.fontScale.coerceIn(1f, 1.4f)
-        // A word opened in the pane is said, as a polite live region: the pane is above the story, away from a screen reader's focus (#675).
-        val opened = openWord?.takeIf { open?.sentence == false && !menu && !audio && note == null }?.let { word ->
-            val entry = word.wordId?.let { reading.words[it] }
-            val meaning = reading.names[word.surface]?.takeIf { word.kind == WordKind.NAME }
-                ?: entry?.let { reading.paneSenses(it).firstOrNull()?.second?.glosses?.joinToString("; ") }
-            WordSpeech.opened(word, meaning)
+        // A grammar point followed from the open word's card, which takes the card's place until you go back.
+        // Kept per word, so one followed in one word's card doesn't carry over to the next.
+        var followed by remember(open) { mutableStateOf<GrammarPoint?>(null) }
+        // A word opened in the pane, or a point followed from it, is said, as a polite live region:
+        // the pane is above the story, away from a screen reader's focus (#675).
+        val speaks = openWord?.takeIf { open?.sentence == false && !menu && !audio && note == null }
+        val opened = remember(speaks, followed, reading) {
+            speaks?.let { word ->
+                followed?.let(WordSpeech::grammarLink) ?: run {
+                    val entry = word.wordId?.let { reading.words[it] }
+                    val meaning = reading.names[word.surface]?.takeIf { word.kind == WordKind.NAME }
+                        ?: entry?.let { reading.paneSenses(it).firstOrNull()?.second?.glosses?.joinToString("; ") }
+                    WordSpeech.opened(word, meaning)
+                }
+            }
         }
+        // By place, not text: the next of 人、人、人 is said again too.
+        val said = announced(speaks?.let { Triple(open?.p, open?.i, followed?.id) }, opened)
         if (pane) Box(Modifier.fillMaxWidth().height(paneHeight).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
             // Under the card, not around it, so only this is said and not every button on the card after it.
-            Box(Modifier.matchParentSize().paneSpeech(opened))
+            Box(Modifier.matchParentSize().paneSpeech(said))
             val o = open
             val n = note?.let { reading.notes[it] }
             when {
@@ -1639,7 +1650,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                         .takeIf { it >= 0 && !(voice.missing && reading.clips.getOrNull(it) == null) }
                     SentenceCard(openSentence?.translation, onPlay = sentenceLine?.let { l -> { vm.playLine(l) } })
                 }
-                // Keyed by place, so a grammar point followed in one word's card doesn't carry over to the next word.
+                // Keyed by place, so a card's own state doesn't carry over to the next word.
                 openWord != null -> key(o.p, o.i) {
                     WordCard(
                         word = openWord,
@@ -1649,6 +1660,8 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                         onLesson = vm::openGrammar,
                         onEntry = vm::openWord,
                         onSay = vm::sayWord,
+                        followed = followed,
+                        onFollow = { followed = it },
                     )
                 }
             }
@@ -2851,6 +2864,8 @@ private fun WordCard(
     onLesson: (Long) -> Unit,
     onEntry: (Long) -> Unit,
     onSay: (String) -> Unit,
+    followed: GrammarPoint?,
+    onFollow: (GrammarPoint?) -> Unit,
 ) {
     val entry = word.wordId?.let { reading.words[it] }
     // A particle or ending on its own: the card explains its grammar and has no dictionary entry.
@@ -2858,14 +2873,13 @@ private fun WordCard(
     val points = word.grammar.map { it.point }.distinctBy { it.id }
     // The topic's page, unless that's the page you're on.
     fun lessonFor(point: GrammarPoint): (() -> Unit)? = reading.lessons[point.id]?.takeIf { it != reading.story.id }?.let { id -> { onLesson(id) } }
-    var followed by remember { mutableStateOf<GrammarPoint?>(null) }
     // Headed as the story wrote it: 来た read きた, from 来る くる; ついに, also 遂に.
     val head = Headword.card(word, entry?.display, entry?.kana)
     val title = if (grammarOnly) word.surface else head.title
     val kana = head.reading
     followed?.let { point ->
-        BackHandler { followed = null }
-        GrammarCard(point, reading, back = title, onBack = { followed = null }, onLesson = lessonFor(point))
+        BackHandler { onFollow(null) }
+        GrammarCard(point, reading, back = title, onBack = { onFollow(null) }, onLesson = lessonFor(point))
         return
     }
     if (grammarOnly && points.isNotEmpty()) {
@@ -2969,7 +2983,7 @@ private fun WordCard(
                 }
             }
             if (!grammarOnly && points.isNotEmpty()) {
-                GrammarLinks(word, title, points, onOpen = { followed = it })
+                GrammarLinks(word, title, points, onOpen = onFollow)
             } else if (word.conjugated) {
                 Text(
                     (if (word.surface != title) "${word.surface}: " else "") + word.conjugation.joinToString(", "),
@@ -3146,7 +3160,10 @@ internal fun GrammarLinks(word: ReadingWord, title: String, points: List<Grammar
         )
         val shown = layout ?: return@Box
         for ((range, point) in parts) {
-            val bounds = shown.getPathForRange(range.first, range.last + 1).getBounds()
+            // On its first line only: a link that wraps would otherwise cover both lines in full, over the text before it.
+            val line = shown.getLineForOffset(range.first)
+            val end = minOf(range.last + 1, shown.getLineEnd(line, visibleEnd = true))
+            val bounds = shown.getPathForRange(range.first, maxOf(end, range.first + 1)).getBounds()
             Box(
                 Modifier
                     .offset { IntOffset(bounds.left.toInt(), bounds.top.toInt()) }

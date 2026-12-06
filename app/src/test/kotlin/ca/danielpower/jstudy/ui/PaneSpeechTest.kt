@@ -1,6 +1,10 @@
 package ca.danielpower.jstudy.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -65,6 +69,23 @@ class PaneSpeechTest {
         compose.setContent { Box(Modifier.paneSpeech(null)) }
         val live = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)).fetchSemanticsNodes()
         assertEquals(0, live.size)
+    }
+
+    @Test
+    fun `the same reading opened again is said again`() {
+        // 人、人、人: three words with one text, each opened in turn.
+        var place by mutableStateOf(0)
+        val said = WordSpeech.opened(kita, "to come")
+        compose.mainClock.autoAdvance = false
+        compose.setContent { Box(Modifier.paneSpeech(announced(place, said))) }
+        compose.mainClock.advanceTimeBy(ANNOUNCE_GAP_MS + 50)
+        assertEquals(listOf("きた, to come"), texts())
+        compose.runOnUiThread { place = 1; Snapshot.sendApplyNotifications() }
+        compose.mainClock.advanceTimeBy(50)
+        // Cleared for a moment, so the same text is a change the live region speaks.
+        assertEquals(emptyList<String>(), texts())
+        compose.mainClock.advanceTimeBy(ANNOUNCE_GAP_MS)
+        assertEquals(listOf("きた, to come"), texts())
     }
 
     @Test

@@ -1,5 +1,11 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -17,6 +23,7 @@ import androidx.compose.ui.text.intl.LocaleList
 import ca.danielpower.jstudy.core.GrammarPoint
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.WordKind
+import kotlinx.coroutines.delay
 
 /**
  * What a screen reader says for a story's words (#674): one stop a word, said
@@ -128,3 +135,24 @@ internal fun Modifier.paneSpeech(opened: AnnotatedString?): Modifier = semantics
         text = opened
     }
 }
+
+/**
+ * [opened] for [paneSpeech], cleared for a moment whenever [token] (what's
+ * open, by place) changes, so a screen reader hears each one: a live region
+ * only speaks when its text changes, and the next of 人、人、人 reads the same.
+ */
+@Composable
+internal fun announced(token: Any?, opened: AnnotatedString?): AnnotatedString? {
+    var shown by remember { mutableStateOf<AnnotatedString?>(null) }
+    LaunchedEffect(token, opened) {
+        shown = null
+        if (opened != null) {
+            // Longer than Compose takes to pass a change on to accessibility (100 ms), so the gap is seen.
+            delay(ANNOUNCE_GAP_MS)
+            shown = opened
+        }
+    }
+    return shown
+}
+
+internal const val ANNOUNCE_GAP_MS = 200L
