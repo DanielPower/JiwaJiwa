@@ -126,6 +126,24 @@ class ReaderTrapsTest {
         Case("店が変わったって聞いた。", "変わった", "変わる", "かわった", "かわる", "ta"),
         Case("店が変わったって聞いた。", "って", "って", "って", null, "tte"),
         Case("天気がよさそう。", "よさそう", "よい", "よさそう", "よい", "sou-looks"),
+        // The そう of hearsay after a plain form is grammar, not the word そう; 来たそう is 来る's past, not 来たす.
+        Case("去年から来るそうだよ。", "そうだ", "そう", "そうだ", null, "sou-hearsay"),
+        Case("雨だそうだ。", "そうだ", "そう", "そうだ", null, "sou-hearsay"),
+        Case("来たそうだ。", "来た", "来る", "きた", "くる"),
+        Case("来たそうだ。", "そうだ", "そう", "そうだ", null, "sou-hearsay"),
+        // But not the そう of looks like, after a stem or a word like 元気, nor the word そう, nor 来たす itself.
+        Case("雨が降りそうだ。", "降りそうだ", "降りる", "おりそうだ", "おりる", "sou-looks"),
+        Case("おいしそうだね。", "おいしそうだ", "おいしい", "おいしそうだ", "おいしい", "sou-looks"),
+        Case("元気そうだね。", "元気", "元気", "げんき", "げんき"),
+        Case("元気そうだね。", "だ", "だ", "だ", null, "sou-looks"),
+        Case("そうだね。", "そう", "そう", "そう", "そう"),
+        Case("そうか。", "そう", "そう", "そう", "そう"),
+        Case("そう思う。", "そう", "そう", "そう", "そう"),
+        Case("支障を来たす。", "来たす", "来たす", "きたす", "きたす"),
+        // 物 that no point explains is the word "thing", not grammar.
+        Case("中の物を聞く。", "物", "物", "もの", "もの"),
+        Case("誰かの大事な物だ。", "物", "物", "もの", "もの"),
+        Case("食べ物が好きだ。", "食べ物", "食べ物", "たべもの", "たべもの"),
         Case("ビール、飲んじゃう。", "飲んじゃう", "飲む", "のんじゃう", "のむ", "te-shimau"),
         // えっと is "um", alone or before a comma, not えっ and the quoting と.
         Case("えっと…", "えっと", "えっと", "えっと", "えっと"),
@@ -270,7 +288,7 @@ class ReaderTrapsTest {
         val root = File("..")
         assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
         StoryTools.open(root).use { tools ->
-            for (text in listOf("早く寝るものだ。", "子供は早く寝るものです。", "早く寝るものだよ。")) {
+            for (text in listOf("早く寝るものだ。", "子供は早く寝るものです。", "早く寝るものだよ。", "大事なものだ。")) {
                 val w = tools.reader.words(text).first { it.surface == "もの" }
                 assertTrue(w.kind != WordKind.WORD, "$text: もの read as the word ${w.lemma}")
             }

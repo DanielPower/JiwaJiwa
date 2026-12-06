@@ -1128,5 +1128,31 @@
       ["雨に降られた。", "I got caught in the rain."],
       "The rain did it to you: this form can say something happened that you had no say in."
     ]
+  },
+  {
+    "id": "souda-rashii", "title": "～そうだ / ～らしい", "title_en": "I hear, apparently", "forms_en": ["I hear", "apparently"], "points": ["sou-hearsay", "rashii"],
+    "summary": "そうだ after a plain form passes on what you heard: 来るそうだ, I hear it's coming. らしい does the same, a little less sure: 雨らしい, apparently it's raining.",
+    "parts": [
+      ["去年から来ているそうだよ。", "Apparently it's been coming in since last year."],
+      "Put そうだ after any plain form, just as it is: 来る, 来た, 来ない, 高い, or a noun with だ (雨だ). Nothing in the verb changes, whatever its ending. What comes before it is news from someone else: a friend, the TV, a sign.",
+      ["明日は、雨らしい。", "It's supposed to rain tomorrow."],
+      "らしい goes after the same forms, but a noun, or a word like 静か, takes it without だ: 雨らしい. It's what you've heard or worked out. Don't mix up そうだ with ～そう on a stem, as in 降りそう, it looks like rain: that's what you see yourself."
+    ],
+    "forms": {
+      "head": ["Plain form", "I hear", "Apparently"],
+      "rows": [
+        ["来る", "来るそうだ", "来るらしい", "comes"],
+        ["来た", "来たそうだ", "来たらしい", "came"],
+        ["来ない", "来ないそうだ", "来ないらしい", "isn't coming"],
+        ["高い", "高いそうだ", "高いらしい", "is expensive"],
+        ["雨だ", "雨だそうだ", "雨らしい", "it's raining"]
+      ]
+    },
+    "more": [
+      "Politely, they're そうです and らしいです: 来るそうです.",
+      "～みたい is your own guess from what you see: 洗ったみたいだ, it looks washed. らしい leans on what you've heard.",
+      "In casual talk, ～って often does the same job: 来るって, he says he's coming.",
+      "After a noun, らしい can also mean \"just like one should be\": 春らしい, very spring-like."
+    ]
   }
 ]

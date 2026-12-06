@@ -287,6 +287,14 @@ internal object Tokens {
             // えっと on its own (えっと…, えっと、コーヒー) is "um", not えっ and the quoting と.
             t.surface == "えっ" && next?.surface == "と" && (after == null || after.pos == "記号") ->
                 listOf(Morpheme("えっと", "感動詞", "*", "*", "*", "*", "えっと", "えっと")) to 2
+            // 来たそうだ, "I hear they came", is 来る's past and the そう of hearsay, not 来たす, "to bring about", which
+            // the tokenizer prefers before う.
+            t.surface == "来たそ" && t.base == "来たす" && next?.surface == "う" && next.pos == "助動詞" ->
+                listOf(
+                    Morpheme("来", "動詞", "自立", "*", "連用形", "カ変・来ル", "来る", "き"),
+                    Morpheme("た", "助動詞", "*", "*", "基本形", "特殊・タ", "た", "た"),
+                    Morpheme("そう", "名詞", "特殊", "助動詞語幹", "*", "*", "そう", "そう"),
+                ) to 2
             // だし after a noun, ending the clause (近くだし。, 雨だし、), is だ and the listing し, not 出汁, soup stock.
             t.surface == "だし" && t.pos == "名詞" && tokens.getOrNull(i - 1)?.pos == "名詞" &&
                 (next == null || next.pos == "記号" || next.pos2 == "終助詞") ->

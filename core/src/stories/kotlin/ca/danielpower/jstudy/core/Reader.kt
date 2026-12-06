@@ -188,8 +188,10 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
                     out += content(t)
                     i++
                 }
+                // The そう of hearsay after a plain form (来るそうだ, 雨だそうだ) is grammar, not the word そう.
                 t.pos == "助詞" || t.pos == "助動詞" || (t.pos == "動詞" && t.pos2 == "非自立") ||
-                    (t.pos == "名詞" && t.pos2 == "非自立") || t.pos == "フィラー" || t.isAround || t.isDuring -> {
+                    (t.pos == "名詞" && t.pos2 == "非自立") || (t.pos == "名詞" && t.pos2 == "特殊" && t.pos3 == "助動詞語幹") ||
+                    t.pos == "フィラー" || t.isAround || t.isDuring -> {
                     out += plain(listOf(t), WordKind.GRAMMAR, null)
                     i++
                 }
@@ -473,9 +475,9 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
                     word.copy(kind = WordKind.GRAMMAR, wordId = null, grammar = mine)
                 mine.isNotEmpty() -> word.copy(grammar = mine)
                 word.conjugated && !word.stem -> phrase(word)
-                // A time noun the tokenizer files with grammar but no point explains is a word: 日 in 休みの日, 最後の日です.
+                // A noun the tokenizer files with grammar but no point explains is a word: 日 in 休みの日, 物 in 中の物.
                 word.kind == WordKind.GRAMMAR && word.surface.any(::isKanji) &&
-                    (tokens[spans[w].first].pos3 == "副詞可能" || word.lemma in TIME_NOUNS) ->
+                    (tokens[spans[w].first].pos3 == "副詞可能" || word.lemma in WORD_NOUNS) ->
                     lexicon.find(word.lemma, word.reading)?.let { word.copy(kind = WordKind.WORD, wordId = it.wordId) } ?: word
                 // 方 that no point explains is ほう, "direction, side", a word: after の (駅の方に, 山の方を見た) and after
                 // an adjective or verb (大きい方を取った, the bigger one) alike. Comparing (～のほうが, ～たほうがいい) has a point,
@@ -744,8 +746,11 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
         private const val MAX_COMPOUND = 4
         private val CONNECTIVES = setOf("て", "で", "ば", "ながら", "つつ")
         private val CONJUNCTIONS = setOf("でも", "けど", "だけど", "だって")
-        /** Nouns the tokenizer sometimes files as dependent (grammar) nouns, though they're words: 日 in 最後の日です. */
-        private val TIME_NOUNS = setOf("日")
+        /**
+         * Nouns the tokenizer sometimes files as dependent (grammar) nouns, though they're words: 日 in 最後の日です,
+         * 物 in 大事な物. Kanji only: kana もの with no point (寝るものだ) stays grammar.
+         */
+        private val WORD_NOUNS = setOf("日", "物")
 
         /** [StoryReadings.EVERYDAY]'s readings, read unless a chapter pins them otherwise (see [words]). */
         val DEFAULT_READINGS = StoryReadings.EVERYDAY.mapValues { it.value.kana }

@@ -82,6 +82,10 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | セラ (the wizard, with Mika's face) | 結衣 Yui | Fish official | `88b4365cf39d46e980f07cce0dab0478` | Fish Official |
 | ルカ (the knight, with Yuto's face) | 颯太 Sota | Fish official | `c496c7d0e93640a59a0befd78b47f39e` | Fish Official |
 | 山のドラゴン (the dragon on the mountain) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
+| マイ (narrates The Lost Property Office) | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
+| 岡田さん (Mai's senior, late fifties) | 健太 Kenta | Fish official | `7873f381e4c34277a6d64cf861fe809e` | Fish Official |
+| ユウタ (a station worker, Mai's age) | 颯太 Sota | Fish official | `c496c7d0e93640a59a0befd78b47f39e` | Fish Official |
+| 山口さん (about eighty) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -214,3 +218,14 @@ the dragon, old and tired, is 拓也 Takuya. The boss's label is コウジの社
 not 社長, since a cast name keys its voice everywhere and The inn in the
 mountains has an unnamed 社長. The dragon's is 山のドラゴン, since ドラゴン
 is a word the story teaches.
+
+The Lost Property Office, from the end of Kenta's Village, has its own cast,
+and every voice in it is one already cast in a story off its walk. マイ
+narrates, so she is 七海 Nanami, the early-twenties voice Haru and Mina
+narrate in, and the story's `narrator` is set to it. 岡田さん, in his late
+fifties, is 健太 Kenta, as Sora's and Kenta's fathers are. ユウタ, a young
+station worker, is 颯太 Sota, as ショウ and リク are. 山口さん, about eighty, is
+拓也 Takuya, as 原田さん, the inn's guest of about eighty, is: he and 岡田さん
+share their scenes, and Takuya and Kenta are far enough apart to tell by ear.
+The protagonist is マイ, not メイ as first planned: メイ is already Sora's
+classmate in Sora's First Term, and a name is one person across the stories.
