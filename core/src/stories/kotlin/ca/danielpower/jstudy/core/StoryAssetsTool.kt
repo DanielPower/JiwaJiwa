@@ -8,7 +8,8 @@ import java.io.File
  * path (path.json, an index without the chapters' text, which is in text/ a
  * story a file: [StoryPath.split]), each chapter's words and grammar (needs.json), and every
  * chapter and grammar page as read (read/, with the Japanese in grammar
- * pages' notes and each page's speakers), where each grammar topic is used (lines.json), and the
+ * pages' notes, each page's speakers, and each chapter's first paragraph again in
+ * _first.json for the chapter lists' previews), where each grammar topic is used (lines.json), and the
  * sense the stories teach for words whose first sense isn't it (senses.json),
  * the gloss they pin where that sense's brief would mislead (glosses.json),
  * the reading they give words whose entry heads them with another (readings.json),
@@ -28,7 +29,8 @@ fun main(args: Array<String>) {
         File(out, "path.json").writeText(index)
         for ((file, text) in texts) File(out, "text/$file").writeText(text)
         File(out, "needs.json").writeText(StoryPath.writeNeeds(tools.needs))
-        for ((file, text) in StoryText.write(tools.text + tools.runs + tools.labels)) File(out, "read/$file").writeText(text)
+        val firsts = StoryText.firstLines(tools.catalog.chapters.map { it.second.story.id }, tools.text, tools.labels)
+        for ((file, text) in StoryText.write(tools.text + tools.runs + tools.labels + firsts)) File(out, "read/$file").writeText(text)
         File(out, "lines.json").writeText(TopicLines.write(tools.lines))
         File(out, "senses.json").writeText(StorySenses.write(tools.senses))
         File(out, "glosses.json").writeText(StorySenses.writeGlosses(tools.glosses))

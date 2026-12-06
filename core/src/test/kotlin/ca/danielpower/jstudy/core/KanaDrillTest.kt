@@ -962,6 +962,30 @@ class KanaDrillTest {
     }
 
     @Test
+    fun `a preview line writes in kana the words whose furigana the reader would show`() {
+        val spring = word("春" to "はる")
+        val morning = word("朝" to "あさ")
+        val line = listOf(spring, word("の" to null, kind = WordKind.GRAMMAR), morning, word("だ" to null, kind = WordKind.GRAMMAR), word("。" to null, kind = WordKind.PUNCTUATION))
+        assertEquals("はるのあさだ。", kanaLine(line, { true }))
+        // Only the words the rule says: 春 read, 朝 not yet.
+        assertEquals("春のあさだ。", kanaLine(line, { it != spring }))
+        // A verb keeps its kana ending, and a katakana reading turns hiragana as the reader shows it.
+        assertEquals("のんでいる", kanaLine(listOf(word("飲" to "ノ", "んで" to null), word("いる" to null)), { true }))
+        // Every word read as written: the line as the story writes it.
+        assertNull(kanaLine(line, { false }))
+        // Kana alone has nothing to change, whatever the rule says.
+        assertNull(kanaLine(listOf(word("いらっしゃい" to null)), { true }))
+    }
+
+    @Test
+    fun `a preview line's kanji speaker goes in kana by the same rule, before the line`() {
+        val line = listOf(word("「" to null, kind = WordKind.PUNCTUATION), word("さいこう" to null), word("！" to null, kind = WordKind.PUNCTUATION), word("」" to null, kind = WordKind.PUNCTUATION))
+        assertEquals("おとこのひと「さいこう！」", kanaLine(line, { true }, speaker = man))
+        assertEquals("てんちょう「さいこう！」", kanaLine(line, { true }, speaker = manager))
+        assertNull(kanaLine(line, { false }, speaker = man))
+    }
+
+    @Test
     fun `a preview line joins a word cut after a small tsu or before a contracted cha`() {
         // As the stories' tokens come: 言っ|ちゃ|だめ and だっ|たら.
         val said = listOf(

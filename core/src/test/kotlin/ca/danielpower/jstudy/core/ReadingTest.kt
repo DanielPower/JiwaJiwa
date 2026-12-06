@@ -346,6 +346,26 @@ class ReadingTest {
     }
 
     @Test
+    fun `each chapter's first paragraph and its speaker are kept again in one small file`() {
+        val narration = listOf(ReadingWord("春", "春", "はる", WordKind.WORD, 1, emptyList(), listOf(Ruby("春", "はる"))))
+        val quote = listOf(ReadingWord("「", "「", "「", WordKind.PUNCTUATION, null, emptyList(), listOf(Ruby("「", null))))
+        val man = listOf(ReadingWord("男", "男", "おとこ", WordKind.WORD, 2, emptyList(), listOf(Ruby("男", "おとこ"))))
+        val pages = mapOf("a/one" to listOf(narration, quote), "b/two" to listOf(quote, narration), "grammar/wa" to listOf(narration))
+        val labels = mapOf(Speech.labelsId("b/two") to listOf(man, narration))
+        val firsts = StoryText.firstLines(listOf("a/one", "b/two"), pages, labels)
+        // One file, whatever story each chapter is in, and no grammar page.
+        val files = StoryText.write(firsts)
+        assertEquals(setOf(StoryText.file(StoryText.firstId("a/one"))), files.keys)
+        assertEquals(StoryText.file(StoryText.firstId("a/one")), StoryText.file(StoryText.firstId("b/two")))
+        val read = StoryText.parse(files.values.single())
+        assertEquals(listOf(narration), read.getValue(StoryText.firstId("a/one")))
+        assertEquals(listOf(quote), read.getValue(StoryText.firstId("b/two")))
+        // The first speaker's run only, read as Speech.labels reads a page's.
+        assertEquals(listOf(man), read.getValue(Speech.labelsId(StoryText.firstId("b/two"))))
+        assertNull(read[Speech.labelsId(StoryText.firstId("a/one"))])
+    }
+
+    @Test
     fun `a word's own sense and gloss read back as written`() {
         val words = listOf(ReadingWord("もう", "もう", "もう", WordKind.WORD, 1012480, emptyList(), listOf(Ruby("もう", null)), sense = 2, gloss = "more"))
         assertEquals(listOf(words), StoryText.parse(StoryText.write(mapOf("a/b" to listOf(words))).values.single()).getValue("a/b"))

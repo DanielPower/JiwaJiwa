@@ -214,6 +214,25 @@ fun romajiLine(words: List<ReadingWord>, unread: Set<String>, speaker: List<Read
     return out.toString().trim()
 }
 
+/**
+ * A line of [words] after its [speaker]'s (a chapter's first paragraph, as a
+ * list previews it) with each word whose furigana the reader would show
+ * ([shows]: the reader's own rule, [Furigana.shows]) written in its reading
+ * instead, since a one-line preview is too small for furigana over it:
+ * 春の朝だ。 is はるのあさだ。 before you've met 春 or 朝 (#858). Null when
+ * every word shows as written, so the line stays as the story writes it.
+ */
+fun kanaLine(words: List<ReadingWord>, shows: (ReadingWord) -> Boolean, speaker: List<ReadingWord>? = null): String? {
+    var changed = false
+    fun written(w: ReadingWord): String {
+        if (w.ruby.all { it.ruby == null } || !shows(w)) return w.surface
+        changed = true
+        return w.ruby.joinToString("") { piece -> piece.ruby?.let(Kana::toHiragana) ?: piece.base }
+    }
+    val line = speaker.orEmpty().joinToString("", transform = ::written) + words.joinToString("", transform = ::written)
+    return line.takeIf { changed }
+}
+
 /** Whether any of [words] has a kana in [unread], in its text or its kanji's reading, so it's shown in romaji. */
 fun needsRomaji(words: List<ReadingWord>, unread: Set<String>): Boolean =
     words.any { w -> w.ruby.any { piece -> KanaCourse.unitsIn(piece.ruby ?: piece.base).any { it.text in unread } } }

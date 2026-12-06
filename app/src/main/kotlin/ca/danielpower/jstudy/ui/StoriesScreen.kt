@@ -165,6 +165,7 @@ import ca.danielpower.jstudy.core.unexplainedConjugation
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.core.LockInfo
 import ca.danielpower.jstudy.core.LockTopic
+import ca.danielpower.jstudy.data.LinePreview
 import ca.danielpower.jstudy.data.ReaderFont
 import ca.danielpower.jstudy.data.ReaderPlace
 import ca.danielpower.jstudy.data.ReaderStyle
@@ -454,7 +455,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                 is ReadRow.Nudge -> NudgeCard(row.pace, onReview = vm::startReview)
                 // Headings, so TalkBack can jump from the path to the library to what's locked.
                 is ReadRow.Label -> SectionLabel(row.text, Modifier.padding(top = if (row.gap) 8.dp else 0.dp).semantics { heading() })
-                is ReadRow.NothingNew -> NothingNewRow(row.entry, state.romaji[row.entry.chapter.story.id], state.follows[row.entry.series.id]) {
+                is ReadRow.NothingNew -> NothingNewRow(row.entry, state.lines[row.entry.chapter.story.id], state.follows[row.entry.series.id]) {
                     vm.openStory(row.entry.story.id)
                 }
                 ReadRow.NoneWithNothingNew -> Text(
@@ -464,16 +465,16 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                 )
                 // Dimmed in grey, not faded, so its text still reads at 4.5:1 (#679).
                 is ReadRow.Story -> PathRow(
-                    row.entry, state.place, state.romaji, next = row.next, origin = row.origin,
+                    row.entry, state.place, state.lines, next = row.next, origin = row.origin,
                     lead = row.lead, quiet = row.quiet || row.dimmed, dimmed = row.dimmed,
                 ) { vm.openPathStory(row.entry) }
                 is ReadRow.Picks -> PicksRow(row.liked, vm::pickGenres)
                 ReadRow.LibraryNote -> LibraryNoteCard(onPick = vm::pickGenres, onDone = vm::libraryNoteSeen)
                 is ReadRow.Chips -> LibraryChips(row.genres, row.selected) { chip = it; folds = emptyList() }
                 is ReadRow.Fold -> FoldRow(row.label, row.open) { folds = view.toggled(row.kind).open.map { it.name } }
-                is ReadRow.Folded -> BranchRow(row.entry, row.origin, state.romaji) { vm.openPathStory(row.entry) }
+                is ReadRow.Folded -> BranchRow(row.entry, row.origin, state.lines) { vm.openPathStory(row.entry) }
                 is ReadRow.AtLevelFold -> FoldRow("Already at your level · ${row.count}", row.open) { atLevelOpen = !atLevelOpen }
-                is ReadRow.AtLevel -> AtLevelRow(row.entry, state.romaji) { vm.openPathStory(row.entry) }
+                is ReadRow.AtLevel -> AtLevelRow(row.entry, state.lines) { vm.openPathStory(row.entry) }
                 ReadRow.OptionalNote -> Text(
                     "Easy reads for the kana rows you're learning.",
                     style = MaterialTheme.typography.bodySmall,
@@ -654,7 +655,7 @@ private fun FoldRow(label: String, open: Boolean, onClick: () -> Unit) {
  * its genres and length ([origin]) with what's open in it.
  */
 @Composable
-private fun BranchRow(entry: SeriesEntry, origin: String?, romaji: Map<String, String>, onClick: () -> Unit) {
+private fun BranchRow(entry: SeriesEntry, origin: String?, lines: Map<String, LinePreview>, onClick: () -> Unit) {
     val done = entry.readCount == entry.chapters.size
     val next = entry.next
     val shownChapter = next ?: entry.chapters.first()
@@ -677,7 +678,7 @@ private fun BranchRow(entry: SeriesEntry, origin: String?, romaji: Map<String, S
     ) {
         // A finished one in grey, not faded, so it still reads at 4.5:1 (#679).
         Text(entry.series.title, style = MaterialTheme.typography.titleMedium, color = if (done) muted else Color.Unspecified, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        FirstLine(shownChapter, romaji[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium, color = if (done) muted else Color.Unspecified)
+        FirstLine(shownChapter, lines[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium, color = if (done) muted else Color.Unspecified)
         Text(
             buildAnnotatedString {
                 // A no-break space keeps each · at the end of its line rather than the start of the next.
@@ -692,7 +693,7 @@ private fun BranchRow(entry: SeriesEntry, origin: String?, romaji: Map<String, S
 
 /** A story already at your level: its title and first line, with nothing to say read or not, since it's yours to read or skip. */
 @Composable
-private fun AtLevelRow(entry: SeriesEntry, romaji: Map<String, String>, onClick: () -> Unit) {
+private fun AtLevelRow(entry: SeriesEntry, lines: Map<String, LinePreview>, onClick: () -> Unit) {
     val first = entry.chapters.first()
     Column(
         Modifier
@@ -705,7 +706,7 @@ private fun AtLevelRow(entry: SeriesEntry, romaji: Map<String, String>, onClick:
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(entry.series.title, style = MaterialTheme.typography.titleLarge)
-        FirstLine(first, romaji[first.chapter.story.id], MaterialTheme.typography.bodyMedium)
+        FirstLine(first, lines[first.chapter.story.id], MaterialTheme.typography.bodyMedium)
         Text(
             if (entry.series.single) "Nothing new" else "${entry.chapters.size} chapters · nothing new",
             style = MaterialTheme.typography.labelMedium,
@@ -760,7 +761,7 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, scene: String? = 
 private fun PathRow(
     entry: SeriesEntry,
     place: ReaderPlace?,
-    romaji: Map<String, String>,
+    lines: Map<String, LinePreview>,
     next: ChapterEntry? = entry.next,
     origin: String? = null,
     lead: Boolean = false,
@@ -792,7 +793,7 @@ private fun PathRow(
             Text(entry.series.title, style = MaterialTheme.typography.titleLarge, color = text)
             origin?.let { StoryOrigin(it) }
             val shownChapter = next ?: entry.chapters.first()
-            FirstLine(shownChapter, romaji[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium, color = text)
+            FirstLine(shownChapter, lines[shownChapter.chapter.story.id], MaterialTheme.typography.bodyMedium, color = text)
             if (!single) {
                 val line = MaterialTheme.colorScheme.outlineVariant
                 // Faded with the card: the line under it says the same in words.
@@ -1000,7 +1001,7 @@ private fun NudgeCard(pace: Pace, onReview: () -> Unit) {
 
 /** An open chapter with nothing new to learn: its story, title and first line. */
 @Composable
-private fun NothingNewRow(entry: ChapterEntry, romaji: String?, follows: String?, onClick: () -> Unit) {
+private fun NothingNewRow(entry: ChapterEntry, line: LinePreview?, follows: String?, onClick: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -1013,7 +1014,7 @@ private fun NothingNewRow(entry: ChapterEntry, romaji: String?, follows: String?
         if (!entry.series.single) Tag("${entry.series.title} · chapter ${entry.chapter.number}", MaterialTheme.colorScheme.primary)
         Text(entry.chapter.story.title, style = MaterialTheme.typography.titleLarge)
         follows?.let { StoryOrigin(it) }
-        FirstLine(entry, romaji, MaterialTheme.typography.bodyMedium)
+        FirstLine(entry, line, MaterialTheme.typography.bodyMedium)
         Text(
             "Nothing new",
             style = MaterialTheme.typography.labelMedium,
@@ -1024,15 +1025,16 @@ private fun NothingNewRow(entry: ChapterEntry, romaji: String?, follows: String?
 }
 
 /**
- * A chapter's first line, as a preview, with [romaji] under it while it has a
- * kana you haven't practised: the reader would show romaji over those too.
+ * A chapter's first line, as a preview: as written, or in kana where the
+ * reader would show furigana ([LinePreview.kana]), with romaji under it while
+ * it has a kana you haven't practised, as the reader would show romaji over those.
  */
 @Composable
-private fun FirstLine(entry: ChapterEntry, romaji: String?, style: TextStyle, color: Color = Color.Unspecified) {
+private fun FirstLine(entry: ChapterEntry, line: LinePreview?, style: TextStyle, color: Color = Color.Unspecified) {
     // Large text fits so little on a line that a second one saves the preview from ending mid-word.
-    val line = Speech.firstLine(entry.chapter.story.first)
-    Text(if (largeText()) wholeWords(line) else line, style = style, fontFamily = Gothic, color = color, maxLines = if (largeText()) 2 else 1, overflow = TextOverflow.Ellipsis)
-    if (romaji != null) {
+    val text = line?.kana ?: Speech.firstLine(entry.chapter.story.first)
+    Text(if (largeText()) wholeWords(text) else text, style = style, fontFamily = Gothic, color = color, maxLines = if (largeText()) 2 else 1, overflow = TextOverflow.Ellipsis)
+    line?.romaji?.let { romaji ->
         Text(romaji, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -1122,7 +1124,7 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
             }
             if (foldOpen) {
                 items(folded, key = { it.story.id }) { chapter ->
-                    ChapterRow(chapter, entry.chapters, next = false, why = false, romaji = state.romaji[chapter.chapter.story.id], onClick = { vm.openStory(chapter.story.id) })
+                    ChapterRow(chapter, entry.chapters, next = false, why = false, line = state.lines[chapter.chapter.story.id], onClick = { vm.openStory(chapter.story.id) })
                 }
             }
         }
@@ -1134,7 +1136,7 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
                 entry.chapters,
                 next = chapter === entry.next,
                 why = chapter === firstLocked,
-                romaji = state.romaji[chapter.chapter.story.id],
+                line = state.lines[chapter.chapter.story.id],
                 onClick = { if (chapter.ready || chapter.read) vm.openStory(chapter.story.id) else vm.showLock(chapter.chapter.story.id) },
             )
         }
@@ -1181,7 +1183,7 @@ internal fun RowLock(said: Boolean) {
 
 /** One chapter: its number and title, its first line or that it's locked (and [why]), and a check, what's new, or a lock. */
 @Composable
-private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boolean, why: Boolean, romaji: String?, onClick: () -> Unit) {
+private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boolean, why: Boolean, line: LinePreview?, onClick: () -> Unit) {
     val locked = !entry.ready && !entry.read
     // What's new in an open chapter. It trails the row; large text, or a long label on a narrow phone, puts it under the title's lines instead.
     val news = if (entry.read || entry.atLevel || locked) null else {
@@ -1229,7 +1231,7 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
                 if (locked) {
                     Text(reason?.let(::wholeWords) ?: "Locked", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
-                    FirstLine(entry, romaji, MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
+                    FirstLine(entry, line, MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (stacked && news != null) Text(news, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             }
@@ -2411,9 +2413,8 @@ internal fun pageLabel(current: Int, count: Int): String? =
 internal fun paneShown(open: Boolean, finished: Boolean, onStamp: Boolean): Boolean =
     open || !(finished || onStamp)
 
-/** Furigana follows each word's mastery, as on cards, and stays over a reading you haven't met yet ([Furigana.shows]). */
-internal fun StoryReading.showsRuby(word: ReadingWord): Boolean =
-    Furigana.shows(word, word.wordId?.let { statuses[it]?.mastery } ?: 0, isUnknown(word), readings)
+/** Whether [word] shows its furigana ([StoryReading.showsFurigana]). */
+internal fun StoryReading.showsRuby(word: ReadingWord): Boolean = showsFurigana(word)
 
 /** Its kanji have a reading the story isn't showing: furigana hidden by mastery, with no romaji in its place. */
 internal fun StoryReading.readingHidden(word: ReadingWord): Boolean {

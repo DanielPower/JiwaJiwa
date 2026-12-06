@@ -218,7 +218,10 @@ class RepositoryFixture(
     )
 
     private fun readJson(file: String): String? {
-        val pages = chapters.filter { StoryText.file(it.id) == file }.associate { p -> p.id to listOf(p.words.map(::word) + period) }
+        val all = chapters.associate { p -> p.id to listOf(p.words.map(::word) + period) }
+        // Every chapter's first paragraph, kept again for the lists' previews.
+        if (file == StoryText.file(StoryText.firstId(""))) return StoryText.write(StoryText.firstLines(all.keys, all, emptyMap())).getValue(file)
+        val pages = all.filterKeys { StoryText.file(it) == file }
         // まで's page, read as its own text: まで。
         val grammar = if (extras && file == "grammar.json") TOPICS.associate { (id, title) -> "grammar/$id" to listOf(listOf(ReadingWord(title, title, title, WordKind.WORD, null, emptyList(), listOf(Ruby(title, null))), period)) } else emptyMap()
         if (pages.isEmpty() && grammar.isEmpty()) return null

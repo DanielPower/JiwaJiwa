@@ -22,6 +22,27 @@ object StoryText {
     /** The file, under stories/read, that has page [id] (arrival/narita, or grammar/wa). */
     fun file(id: String) = id.substringBefore('/') + ".json"
 
+    /**
+     * Where chapter [id]'s first paragraph is kept as well ([firstLines]): all
+     * of them in one small file, so a list of previews doesn't parse every story's.
+     */
+    fun firstId(id: String) = "$FIRST/$id"
+
+    private const val FIRST = "_first"
+
+    /**
+     * Each of [chapters]' first paragraph from [pages], and its speakers' runs
+     * from [labels] ([Speech.labelsId]), under [firstId]: what a chapter list
+     * previews (#858).
+     */
+    fun firstLines(chapters: Collection<String>, pages: Map<String, List<List<ReadingWord>>>, labels: Map<String, List<List<ReadingWord>>>): Map<String, List<List<ReadingWord>>> =
+        chapters.flatMap { id ->
+            listOfNotNull(
+                pages[id]?.take(1)?.let { firstId(id) to it },
+                labels[Speech.labelsId(id)]?.take(1)?.let { Speech.labelsId(firstId(id)) to it },
+            )
+        }.toMap()
+
     /** Each file's text, for [pages] by id, in the order given. */
     fun write(pages: Map<String, List<List<ReadingWord>>>): Map<String, String> =
         pages.entries.groupBy { file(it.key) }.mapValues { (_, entries) ->
