@@ -1,6 +1,6 @@
 {
   "title": "Twenty",
-  "plot": "With the lights off, Chie carries in a round cake and everyone sings. The sweater with red flowers goes on at once, though Grandma has never worn red. Mom and Dad call from abroad. Then Grandma tells them she came to Kanazawa at twenty, knowing no one, and has been here ever since.",
+  "plot": "With the lights off, Chie carries in a round cake and everyone sings. The sweater with yellow flowers goes on at once, though Grandma has never worn yellow. Mom and Dad call from abroad. Then Grandma tells them she came to Kanazawa at twenty, knowing no one, and has been here ever since.",
   "senses": {
     "電気": 2,
     "つまらない": 2
@@ -153,14 +153,14 @@
         "A brown sweater."
       ],
       [
-        "前に、小さい赤い花。",
-        "Little red flowers on the front."
+        "前に、小さい黄色の花。",
+        "Little yellow flowers on the front."
       ]
     ],
     [
       [
-        "おばあちゃん|「赤い服は、一回も着たことがないの。」",
-        "\"I've never once worn red.\""
+        "おばあちゃん|「黄色の服は、一回も着たことがないの。」",
+        "\"I've never once worn yellow.\""
       ]
     ],
     [
@@ -205,8 +205,8 @@
     ],
     [
       [
-        "お母さんは、「その赤い花、かわいい！」と言った。",
-        "Mom said, \"Those red flowers are so cute!\""
+        "お母さんは、「その黄色の花、かわいい！」と言った。",
+        "Mom said, \"Those yellow flowers are so cute!\""
       ]
     ],
     [
@@ -247,8 +247,8 @@
         "At the end of the party, we all had tea."
       ],
       [
-        "おばあちゃんは、赤いカップで。",
-        "Grandma from her red cup."
+        "おばあちゃんは、黄色のカップで。",
+        "Grandma from her yellow cup."
       ],
       [
         "僕は、ケーキの最後を食べた。",
