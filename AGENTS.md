@@ -142,7 +142,9 @@ Study and scheduling:
   "more", though the pin is "already" (もう一回, `ReadingWord.sense`, #835),
   in the gloss the repair names, as a pin's would be (友達ができた "to make
   (a friend)", `ReadingWord.gloss`, #861); so does the card of a word no
-  chapter pins whose first use on the path is such a use. Every
+  chapter pins whose first use on the path is such a use. A line can pin
+  one of its words the same way, for where only the scene tells the sense
+  (a bare 違う。 is "to be wrong" in The name; #888); cards don't take it. Every
   screen takes a word's meaning from core `StoryGloss` (#808), so none
   misses a pin. A noun the stories use as a verb with する keeps the
   dictionary's noun gloss and is headed 運転(する) ("driving"; JMdict has

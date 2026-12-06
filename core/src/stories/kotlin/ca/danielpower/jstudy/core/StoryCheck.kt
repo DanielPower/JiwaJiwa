@@ -72,7 +72,7 @@ class StoryCheck(private val tools: StoryTools) {
     // The checks, a function a rule group, run in the order their problems are listed. A new rule goes in
     // the group it fits, or in a new function called from here.
     //   chapterProblems     each chapter's page (pageProblems), dictionary misses, named topic, readingPinProblems
-    //   pinProblems         entry and sense pins
+    //   pinProblems         entry and sense pins, a chapter's and a line's
     //   lessonPageProblems  each grammar topic's page (pageProblems), points, lesson layout, notes
     //   noteProblems        chapters' notes
     //   spellingProblems    American English
@@ -227,6 +227,34 @@ class StoryCheck(private val tools: StoryTools) {
         for ((id, pins) in tools.storyPins.filter { tools.pinnedSenses(it).size == 1 }.groupBy { it.words.single() }) {
             if (pins.map { it.label }.distinct().size > 1)
                 problem(null, "senses: ${lexicon.describe(id)} is pinned to different senses: " + pins.joinToString { "${it.label} in ${it.page}" })
+        }
+        // A line's pin (#888) names one word on that line and a sense it has, as a chapter's does, and changes
+        // what that use shows: one that repeats the stories' pin, or the sense a repair gives it, is noise.
+        for (pin in tools.linePins) {
+            val where = "senses on 「${pin.line}」"
+            val id = pin.words.singleOrNull()
+            val found = tools.pinnedSenses(pin.asSense)
+            val glosses = { id: Long -> lexicon.senseGlosses(id).withIndex().joinToString(" ") { (i, g) -> "${i + 1}. ${g.joinToString("; ")}" } }
+            when {
+                pin.page in tools.warmUps -> problem(pin.page, "$where: a warm-up pins its senses for the chapter, not a line")
+                !pin.placed -> problem(pin.page, "$where: can't find the line in the chapter as the reader reads it")
+                pin.words.isEmpty() -> problem(pin.page, "$where: no word on the line is written ${pin.text}")
+                id == null -> problem(pin.page, "$where: ${pin.text} is more than one word on the line: ${pin.words.joinToString { lexicon.describe(it) }}")
+                pin.gloss != null && found.isEmpty() ->
+                    problem(pin.page, "$where: ${lexicon.describe(id)} has no gloss ${pin.asSense.label}; pin one of a sense's glosses, with its notes or without them: ${glosses(id)}")
+                pin.gloss != null && found.size > 1 ->
+                    problem(pin.page, "$where: ${lexicon.describe(id)} has the gloss ${pin.asSense.label} in senses ${found.joinToString(" and ")}; pin the sense's number")
+                pin.gloss == null && found.isEmpty() ->
+                    problem(pin.page, "$where: ${lexicon.describe(id)} has no sense ${pin.number} (it has ${lexicon.senseCount(id)}, counting from 1)")
+                else -> {
+                    // What the use shows without the line's pin: a repair's sense, else the stories' pin, else the first sense.
+                    val was = pin.was!!
+                    val shown = was.sense?.let { StorySenses.Use(it, was.gloss) } ?: tools.cardPins[id] ?: StorySenses.Use(0, null)
+                    val why = if (was.sense != null) "a token repair gives it" else if (id in tools.cardPins) "the stories pin" else "its first sense"
+                    if (found.single() - 1 == shown.sense && (pin.gloss == null || pin.gloss == shown.gloss))
+                        problem(pin.page, "$where: ${pin.text} already shows ${if (pin.gloss != null) pin.asSense.label else "sense ${pin.number}"} there ($why); drop the line's pin")
+                }
+            }
         }
     }
 

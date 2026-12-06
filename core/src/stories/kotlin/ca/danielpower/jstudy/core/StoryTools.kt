@@ -249,8 +249,70 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         if (entries.isEmpty()) paragraphs
         else paragraphs.map { p -> p.map { w -> entries.entries.firstOrNull { pinnable(w, it.key, it.value) }?.let { w.copy(wordId = it.value, kind = WordKind.WORD) } ?: w } }
 
-    /** Every chapter and grammar page, read: what the app shows (stories/read), by id. */
-    val text: Map<String, List<List<ReadingWord>>> by lazy { unpinned.mapValues { pinEntries(it.value) } }
+    /** Every chapter and grammar page, read, before the lines' sense pins. */
+    private val entryPinned: Map<String, List<List<ReadingWord>>> by lazy { unpinned.mapValues { pinEntries(it.value) } }
+
+    /**
+     * A line's pin of the sense one word on it means (#888, [StorySource.LinePin]), placed: [paragraph] and
+     * [word] are where the word's first use on the line is in its chapter's read text ([text]), null when no
+     * word on the line is written [text] (or the line can't be found, which the check reports), and
+     * [words] the entries written so there. [was] is that use before the pin.
+     */
+    data class LinePin(
+        val page: String,
+        val line: String,
+        val text: String,
+        val number: Int?,
+        val gloss: String?,
+        val words: Set<Long>,
+        val placed: Boolean,
+        val paragraph: Int? = null,
+        val word: Int? = null,
+        val was: ReadingWord? = null,
+    ) {
+        /** The pin as a chapter's would be, to check it the same way. */
+        val asSense get() = SensePin(page, text, number, words, gloss)
+    }
+
+    /** Every line pin, placed in its chapter. StoryCheck says what's wrong with them. */
+    val linePins: List<LinePin> by lazy {
+        StorySource.linePins(root).map { pin ->
+            val base = LinePin(pin.chapter, pin.sentence, pin.text, pin.number, pin.gloss, emptySet(), false)
+            val paragraph = entryPinned[pin.chapter]?.getOrNull(pin.paragraph) ?: return@map base
+            val starts = paragraph.runningFold(0) { at, w -> at + w.surface.length }
+            val joined = paragraph.joinToString("") { it.surface }
+            // Where the line starts in its paragraph's words: at its place, or the one place it's found.
+            val from = when {
+                joined.startsWith(pin.sentence, pin.at) -> pin.at
+                else -> joined.indexOf(pin.sentence).takeIf { it >= 0 && joined.indexOf(pin.sentence, it + 1) < 0 }
+            } ?: return@map base
+            val on = paragraph.indices.filter { starts[it] >= from && starts[it] < from + pin.sentence.length }
+                .filter { paragraph[it].kind == WordKind.WORD && (paragraph[it].surface == pin.text || paragraph[it].lemma == pin.text) }
+            val first = on.firstOrNull() ?: return@map base.copy(placed = true)
+            base.copy(words = on.mapNotNull { paragraph[it].wordId }.toSet(), placed = true, paragraph = pin.paragraph, word = first, was = paragraph[first])
+        }
+    }
+
+    /**
+     * Every chapter and grammar page, read: what the app shows (stories/read), by id. A line's pin sets
+     * the sense and gloss of its word's first use on the line, as a token repair does ([Reader.sense]).
+     */
+    val text: Map<String, List<List<ReadingWord>>> by lazy {
+        val pinned = linePins.mapNotNull { pin ->
+            val sense = pinnedSenses(pin.asSense).singleOrNull() ?: return@mapNotNull null
+            if (pin.word == null || pin.page in warmUps) return@mapNotNull null
+            Triple(pin.page to pin.paragraph!!, pin.word, sense - 1 to pin.gloss)
+        }.groupBy({ it.first }, { it.second to it.third })
+        entryPinned.mapValues { (page, paragraphs) ->
+            paragraphs.mapIndexed { p, words ->
+                val here = pinned[page to p]?.toMap() ?: return@mapIndexed words
+                words.mapIndexed { w, word -> here[w]?.let { (sense, gloss) -> word.copy(sense = sense, gloss = gloss) } ?: word }
+            }
+        }
+    }
+
+    /** The kana warm-ups' chapter ids: their pins are their own, and their lines take none. */
+    val warmUps: Set<String> by lazy { catalog.series.filter { it.prologue }.flatMap { s -> s.chapters.map { it.story.id } }.toSet() }
 
     /**
      * The Japanese in each grammar page's summary, notes and forms table, read
@@ -313,7 +375,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     /** Every chapter's sense pins, with the words each names. StoryCheck says what's wrong with them. */
     val sensePins: List<SensePin> by lazy {
         catalog.chapters.flatMap { (_, c) ->
-            val words = text.getValue(c.story.id).flatten().filter { it.kind == WordKind.WORD }
+            val words = entryPinned.getValue(c.story.id).flatten().filter { it.kind == WordKind.WORD }
             fun named(written: String) = words.filter { it.surface == written || it.lemma == written }.mapNotNull { it.wordId }.toSet()
             c.story.senses.map { (written, number) -> SensePin(c.story.id, written, number, named(written)) } +
                 c.story.glosses.map { (written, gloss) -> SensePin(c.story.id, written, null, named(written), gloss) }
@@ -321,16 +383,19 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     }
 
     /** The pins of the stories proper, which hold for a word wherever its card shows. */
-    val storyPins: List<SensePin> by lazy {
-        val warmUps = catalog.series.filter { it.prologue }.flatMap { s -> s.chapters.map { it.story.id } }.toSet()
-        sensePins.filter { it.page !in warmUps }
-    }
+    val storyPins: List<SensePin> by lazy { sensePins.filter { it.page !in warmUps } }
 
     /** The senses, counting from 1, that have [pin]'s gloss ([Gloss.pinned]); for a number pin, that sense if the word has it. */
     fun pinnedSenses(pin: SensePin): List<Int> {
         val id = pin.words.singleOrNull() ?: return emptyList()
         val gloss = pin.gloss ?: return listOfNotNull(pin.number?.takeIf { it in 1..lexicon.senseCount(id) })
         return lexicon.senseGlosses(id).withIndex().filter { Gloss.pinned(it.value, gloss) != null }.map { it.index + 1 }
+    }
+
+    /** The sense and gloss each pinned word's card shows, from the stories' pins, by word id. */
+    val cardPins: Map<Long, StorySenses.Use> by lazy {
+        // Chapters count senses from 1, as the word's page numbers them; the app indexes them from 0.
+        validPins.associate { (pin, number) -> pin.words.single() to StorySenses.Use(number - 1, pin.gloss) }
     }
 
     /** The stories' pins that name one word and one sense it has, with that sense. */
@@ -355,10 +420,9 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
 
     /** The sense and gloss each word's card shows, where the stories set them ([StorySenses.forCards]). */
     private val cards: Map<Long, StorySenses.Use> by lazy {
-        // Chapters count senses from 1, as the word's page numbers them; the app indexes them from 0.
-        val pins = validPins.associate { (pin, number) -> pin.words.single() to StorySenses.Use(number - 1, pin.gloss) }
-        val chapters = catalog.chapters.filter { !it.first.prologue }.flatMap { text.getValue(it.second.story.id) }
-        StorySenses.forCards(pins, StorySenses.firstUses(chapters))
+        // A line's pin is its line's alone (#888): 違う said as "no" in The name leaves its card "to differ".
+        val chapters = catalog.chapters.filter { !it.first.prologue }.flatMap { entryPinned.getValue(it.second.story.id) }
+        StorySenses.forCards(cardPins, StorySenses.firstUses(chapters))
     }
 
     /**

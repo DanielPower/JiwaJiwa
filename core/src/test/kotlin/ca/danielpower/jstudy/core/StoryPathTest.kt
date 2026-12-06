@@ -518,6 +518,14 @@ class StoryPathTest {
             assertEquals(tools.senses, StorySenses.parse(StorySenses.write(tools.senses)), "the sense pins read back as written")
             assertEquals(tools.glosses, StorySenses.parseGlosses(StorySenses.writeGlosses(tools.glosses)), "the gloss pins read back as written")
             assertEquals(tools.lines, TopicLines.parse(TopicLines.write(tools.lines)), "the lines read back as written")
+            // A bare 違う in The name is "no, that's wrong", a line's pin (#888); in Drums Next Door it keeps the
+            // dictionary's "to differ", and 違う's card keeps it too.
+            fun chigau(page: String, line: String) = tools.text.getValue(page).single { p -> p.joinToString("") { it.surface } == line }.first { it.lemma == "違う" }
+            val wrong = chigau("the-band/the-name", "「違う。」")
+            assertEquals(1 to "to be wrong", wrong.sense to wrong.gloss, "The name's 違う")
+            val different = chigau("drums-next-door/drums-next-door", "「…違う。」")
+            assertEquals(null to null, different.sense to different.gloss, "Drums Next Door's 違う")
+            assertTrue(wrong.wordId!! !in tools.senses && wrong.wordId !in tools.glosses, "違う's card keeps its first sense")
             // With Arrival 1 read, Arrival 3 waits on ～た (Narita's), not on its own が.
             val which = tools.needs.getValue("arrival/which-way")
             val gap = StoryPath.gap(which, { true }, tools.needs.getValue("arrival/im-here").grammar.toSet(), tools.catalog)
@@ -610,6 +618,65 @@ class StoryPathTest {
             assertEquals(emptyList(), StoryCheck(tools).problems.map { it.toString() }.filter { "senses:" in it })
             assertEquals(mapOf(abiru to 0), tools.senses)
             assertEquals(mapOf(abiru to "to dash over oneself (e.g. water)"), tools.glosses)
+        }
+    }
+
+    /**
+     * A line can pin the sense of a word on it (#888), written as a chapter's pin is, and checked the same
+     * way: the word must be on that line, the sense or gloss one the word has, and the pin must change what
+     * that use shows. It sets that use's sense and gloss only, not the chapter's other uses or the card.
+     */
+    @Test
+    fun `a line's sense pin holds for its line alone and is checked like a chapter's`() {
+        val db = StoryTools.dictionary(File(".."))
+        assumeTrue(db.exists(), "dictionary not built")
+        val root = Files.createTempDirectory("stories").toFile()
+        val series = File(root, "tools/stories/series").apply { mkdirs() }
+        File(root, "tools/stories/stories.json").writeText("""["warm", "trip"]""")
+        File(root, "tools/stories/grammar.json").writeText("[]")
+        fun story(id: String, extra: String, vararg chapters: String) {
+            val dir = File(series, id).apply { mkdirs() }
+            File(dir, "story.json").writeText("""{"title": "T", "blurb": "B", $extra "chapters": [${chapters.indices.joinToString { "\"c$it\"" }}]}""")
+            for ((i, c) in chapters.withIndex()) File(dir, "c$i.json").writeText("""{"title": "T", "plot": "P", $c}""")
+        }
+        val water = """["水を浴びた。", "He poured water over himself."]"""
+        fun pinned(line: String, pin: String) = """["$line", "E.", {"senses": {"浴びる": $pin}}]"""
+        story("warm", """"prologue": true,""", """"paragraphs": [[${pinned("水を浴びた。", "1")}]]""")
+        story(
+            "trip", "",
+            // Valid: the shower line shows another gloss of the pinned sense, and only its first 浴びる.
+            """"senses": {"浴びる": "to dash over oneself (e.g. water)"}, "paragraphs": [[$water, ${pinned("シャワーを浴びて、浴びた。", "\"to take (e.g. shower)\"")}], [$water]]""",
+            """"paragraphs": [[${pinned("水だ。", "1")}], [${pinned("水を浴びた。", "\"to take (a shower)\"")}], [${pinned("水を浴びた。", "9")}], [${pinned("水を浴びた。", "\"to dash over oneself (e.g. water)\"")}], [${pinned("水を浴びた。", "1")}]]""",
+        )
+        StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
+            val abiru = tools.sensePins.single().words.single()
+            val word = tools.lexicon.describe(abiru)
+            val problems = StoryCheck(tools).problems.map { it.toString() }.filter { "senses" in it }
+            assertEquals(6, problems.size, problems.joinToString("\n"))
+            assertEquals("trip/c1: senses on 「水だ。」: no word on the line is written 浴びる", problems[0])
+            assertTrue(problems[1].startsWith("trip/c1: senses on 「水を浴びた。」: $word has no gloss \"to take (a shower)\"; pin one of a sense's glosses"), problems[1])
+            assertEquals("trip/c1: senses on 「水を浴びた。」: $word has no sense 9 (it has ${tools.lexicon.senseCount(abiru)}, counting from 1)", problems[2])
+            assertEquals("trip/c1: senses on 「水を浴びた。」: 浴びる already shows \"to dash over oneself (e.g. water)\" there (the stories pin); drop the line's pin", problems[3])
+            assertEquals("trip/c1: senses on 「水を浴びた。」: 浴びる already shows sense 1 there (the stories pin); drop the line's pin", problems[4])
+            assertEquals("warm/c0: senses on 「水を浴びた。」: a warm-up pins its senses for the chapter, not a line", problems[5])
+            // The pinned line's first 浴びる shows the shower gloss; its second, and the chapter's other lines, don't.
+            val uses = tools.text.getValue("trip/c0").map { p -> p.filter { it.wordId == abiru }.map { it.sense to it.gloss } }
+            assertEquals(listOf(listOf(null to null, 0 to "to take (e.g. shower)", null to null), listOf(null to null)), uses)
+            // The card keeps the chapter's pin.
+            assertEquals(mapOf(abiru to "to dash over oneself (e.g. water)"), tools.glosses)
+        }
+    }
+
+    @Test
+    fun `a line's third part must be its senses pin`() {
+        for (line in listOf("""["来た。", "E.", {"sense": {"来る": 1}}]""", """["来た。", "E.", {"senses": {}}]""", """["来た。", "E.", {"senses": {"来る": [1]}}]""", """["来た。", "E.", 1]""")) {
+            val root = Files.createTempDirectory("stories").toFile()
+            val dir = File(root, "tools/stories/series/trip").apply { mkdirs() }
+            File(root, "tools/stories/stories.json").writeText("""["trip"]""")
+            File(root, "tools/stories/grammar.json").writeText("[]")
+            File(dir, "story.json").writeText("""{"title": "Trip", "blurb": "B", "chapters": ["a"]}""")
+            File(dir, "a.json").writeText("""{"title": "T", "plot": "P", "paragraphs": [[$line]]}""")
+            assertFailsWith<IllegalArgumentException>(line) { StorySource.pathJson(root) }
         }
     }
 
