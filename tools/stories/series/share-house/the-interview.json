@@ -2,11 +2,11 @@
   "title": "Day one",
   "plot": "Alex turns up for his first day at the ramen shop, and the manager feeds him before the rush.",
   "paragraphs": [
-    [["今日から、バイトだ。", "Today I start at the ramen shop."], ["朝のラーメン屋は、人が多くない。", "In the morning, the shop is quiet."]],
-    [["店長|「アレックスさん、おはよう！」", "\"Morning, Alex!\""], ["アレックス|「おはよう！」", "\"Morning!\""]],
+    [["今日から、バイトだ。", "Today I start at the ramen shop."], ["まだ、人が多くない。", "It isn't busy yet."]],
+    [["店長|「アレックスさん、おはよう！」", "\"Morning, Alex!\""]],
     [["店長|「朝、食べましたか？」", "\"Had breakfast?\""], ["アレックス|「…まだです。」", "\"…Not yet.\""]],
     [["店長|「ラーメン、食べますか？」", "\"Want some ramen?\""], ["アレックス|「はい！」", "\"Yes, please!\""]],
-    [["アレックス|「…おいしいです！」", "\"…It's delicious!\""], ["朝のラーメンも、うまい。", "Ramen's good in the morning too."]],
+    [["アレックス|「おいしいです！」", "\"It's delicious!\""], ["朝のラーメンも、うまい。", "Ramen's good in the morning too."]],
     [["店長|「今日は、人が多いですよ。」", "\"It'll be busy today.\""], ["店長|「食券は、ここです。」", "\"Tickets go here.\""], ["アレックス|「はい！」", "\"Got it!\""]],
     [["店長|「アレックスさん、今日から、お願いします。」", "\"Glad to have you, Alex.\""], ["アレックス|「はい！お願いします！」", "\"Thanks! I'll do my best!\""]]
   ]

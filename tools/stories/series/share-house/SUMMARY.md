@@ -66,7 +66,7 @@ Yuki teaches Alex trash day, and Kimura-san from next door notices that Kenta's 
 
 Alex turns up for his first day at the ramen shop, and the manager feeds him before the rush.
 
-- 28 words; 3 new of 3 allowed.
+- 26 words; 3 new of 3 allowed.
 - New: はい (N5), おいしい (N5), お願いします (おねがいします, N5).
 
 ### 7. First shift (`share-house/first-shift`)
