@@ -64,6 +64,8 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | ケンタの父 (Kenta's father, about sixty) | 健太 Kenta | Fish official | `7873f381e4c34277a6d64cf861fe809e` | Fish Official |
 | テツ (Kenta's older brother, 33) | 陽翔 Haruto | Fish official | `8fb06bac5bff4f51936abd2a36df1535` | Fish Official |
 | ケンタの叔父さん (Kenta's uncle, about fifty) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
+| ヒカル (narrates Curry for One) | 涼太 Ryota | Fish official | `cbe9a9a0dde34b279a9e1b5da6e766b5` | Fish Official |
+| ヒカルの母 (Hikaru's mother) | きょうこ Kyoko | Fish official | `b2d9d8db057042688a5e318b8f405bc2` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |

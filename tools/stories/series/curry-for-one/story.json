@@ -1,0 +1,15 @@
+{
+  "title": "Curry for One",
+  "blurb": "A new job, a new room in Tokyo, and dinner from the konbini every night. Hikaru, 24, wants his mom's curry, and she tells him to make it himself.",
+  "kind": "library",
+  "from": "share-house-end",
+  "genres": ["food"],
+  "level": "N5",
+  "narrator": "cbe9a9a0dde34b279a9e1b5da6e766b5",
+  "chapters": [
+    "konbini-again",
+    "the-first-pot",
+    "a-little-coffee",
+    "the-next-day"
+  ]
+}
