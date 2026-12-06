@@ -310,6 +310,7 @@ version 9 deleted the old kana cards):
 
 Other features (all shipped):
 
+- Dictionary search keeps its field fixed and the level and status filters are the results list's first item, so at large text they scroll away; with the keyboard up at large text, new results start below them (#954).
 - Dictionary search and word pages; non-JLPT words show as "Other". Once a
   chapter you've read has a word, its search row leads with the sense the
   stories pin, then the first in a quieter colour ("good night · also
