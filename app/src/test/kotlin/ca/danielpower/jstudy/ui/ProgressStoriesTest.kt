@@ -6,7 +6,7 @@ import ca.danielpower.jstudy.core.PathSeries
 import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.StepGap
 import ca.danielpower.jstudy.data.ChapterEntry
-import ca.danielpower.jstudy.data.SavedStory
+import ca.danielpower.jstudy.data.StoryRow
 import ca.danielpower.jstudy.data.SeriesEntry
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -16,7 +16,7 @@ class ProgressStoriesTest {
         val stories = (1..chapters).map { PathStory("$id/$it", "$id $it", "", emptyList()) }
         val path = PathSeries(id, id, "", emptyList(), stories.mapIndexed { n, s -> Chapter(s, n + 1, null, emptyList()) }, prologue = prologue)
         return SeriesEntry(path, path.chapters.mapIndexed { n, c ->
-            ChapterEntry(path, c, SavedStory(n.toLong(), c.story.id, c.story.title, "", readAt = if (n < read) 1L else null), StepGap(emptyList(), emptyList(), 0), null)
+            ChapterEntry(path, c, StoryRow(n.toLong(), c.story.id, readAt = if (n < read) 1L else null), StepGap(emptyList(), emptyList(), 0), null)
         })
     }
 

@@ -344,6 +344,15 @@ data class StoryCatalog(
     /** Every chapter with its story, in path order. Kept, since much looks through it, once per story or more. */
     val chapters: List<Pair<PathSeries, Chapter>> by lazy { series.flatMap { s -> s.chapters.map { s to it } } }
 
+    private val byChapter by lazy { chapters.associateBy { it.second.story.id } }
+    private val byPage by lazy { grammar.associateBy { it.page.id } }
+
+    /** Chapter [id] with its story, if it's one. */
+    fun chapter(id: String): Pair<PathSeries, Chapter>? = byChapter[id]
+
+    /** The grammar topic whose page is story [id], if it's one. */
+    fun topicOfPage(id: String): GrammarTopic? = byPage[id]
+
     private val topics by lazy { grammar.associateBy { it.id } }
     private val byPoint by lazy { grammar.flatMap { t -> t.points.map { it to t } }.toMap() }
 
@@ -367,7 +376,7 @@ data class StoryCatalog(
     }
 
     private val bySeries by lazy { series.associateBy { it.id } }
-    private val seriesOf by lazy { series.flatMap { s -> s.chapters.map { it.story.id to s } }.toMap() }
+    private fun seriesOf(id: String) = byChapter[id]?.first
 
     /**
      * The chapters read before [series], in order: the stories it follows
@@ -379,7 +388,7 @@ data class StoryCatalog(
     fun before(series: PathSeries, missing: (String) -> Unit = {}): List<Chapter> =
         (series.from?.takeIf { series.kind == StoryKind.LIBRARY }?.let(::listOf) ?: series.after).flatMap { id ->
             bySeries[id]?.let { before(it, missing) + it.chapters }
-                ?: seriesOf[id]?.let { s -> before(s, missing) + s.chapters.takeWhile { it.story.id != id } + s.chapters.first { it.story.id == id } }
+                ?: seriesOf(id)?.let { s -> before(s, missing) + s.chapters.takeWhile { it.story.id != id } + s.chapters.first { it.story.id == id } }
                 ?: emptyList<Chapter>().also { missing(id) }
         }.distinct()
 
