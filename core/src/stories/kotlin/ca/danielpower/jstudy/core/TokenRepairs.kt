@@ -896,11 +896,15 @@ internal object TokenRepairs {
         // 空く is あく, "to become free" (a room, a seat), unless a stomach is what's empty (お腹が空いた), which is
         // すく. The tokenizer reads it by its form, not its sense: the plain 空く is always すく to it, and 空き or
         // 空い always あ (#969). Uncrowded (電車が空いてる) is すいてる too, which needs a line's pin.
+        // あく's entry is 開く's too, and JMdict ties none of its senses to a spelling, so its first, "to open (e.g.
+        // doors)", would lead for a room that comes free: written 空く, it's "to be vacant" (#1021).
         Repair("空く is あく unless it's a stomach", "家の部屋が一つ、空く。") {
             val said = t.readingOrSurface
             val hungry = (1..3).any { at(-it)?.base in STOMACH }
             val wanted = (if (hungry) "す" else "あ") + said.drop(1)
-            if (t.base == "空く" && t.pos == "動詞" && said.first() in "あす" && said != wanted) t.copy(reading = wanted) else null
+            if (t.base != "空く" || t.pos != "動詞" || said.first() !in "あす") null
+            else if (hungry) t.copy(reading = wanted).takeIf { said != wanted }
+            else t.copy(reading = wanted, sense = VACANT)
         },
         // ある is the verb, "to be, to have", not 或る, "a certain", when something makes it a predicate: a subject or
         // place right before it (駅にある自転車, 理由がある時), or no noun after it for 或る to name, as before はず,
@@ -941,6 +945,9 @@ internal object TokenRepairs {
         // A topic before a time (私はある日) is the sentence's, and ある日 "one day".
         return !(prev.surface == "は" && isTime(next))
     }
+
+    /** 空く's sense when it's あく: a room, a seat or the bath comes free. */
+    private const val VACANT = "to be vacant"
 
     /** Words for a stomach, whose 空く is "to be hungry", すく. */
     private val STOMACH = setOf("お腹", "腹", "おなか")
