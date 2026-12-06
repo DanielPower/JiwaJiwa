@@ -1,6 +1,7 @@
 {
   "title": "The back of the room",
   "plot": "The Osaka show. Sora props his phone by the stage so Alex can watch from Canada, where it's five in the morning and his hair is a mess. Kenta's sister turns up, loud and warm, and tells the band they're staying at her place. Two songs in, a man in a suit slips in and stands at the back by the door. Yuki sings the song she wrote in the house. When the lights come up, he's gone, and a message from the number she called last night is waiting on her phone.",
+  "senses": {"応援する": 2},
   "meets": [
     {"name": "ケンタの姉", "about": "Kenta's older sister, in her thirties; lives in Osaka, talks fast and laughs loudly, like their mother", "voice": "woman", "pitch": 1.0}
   ],
