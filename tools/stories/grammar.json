@@ -1711,5 +1711,94 @@
       "Politely, the end of the sentence changes, not ～かどうか: 行くかどうか、わかりません.",
       "In speech, people often say just か: 来るか、わからない, I don't know if he'll come."
     ]
+  },
+  {
+    "id": "nitsuite",
+    "title": "～について",
+    "title_en": "About (a topic)",
+    "points": [
+      "nitsuite"
+    ],
+    "summary": "について after a noun says what you talk, write or think about: 家族について話す, talk about your family.",
+    "parts": [
+      [
+        "家族について、話してください。",
+        "Please tell us about your family."
+      ],
+      "It goes straight after the noun, and the verb after it is one of words or thoughts: 話す, 書く, 聞く, 考える, 教える. It sounds a little formal, the way a teacher or an interviewer asks.",
+      [
+        "夢について、書いた。",
+        "I wrote about my dreams."
+      ],
+      "Among friends, ～のこと or ～の話 does the same job: 家族のことを話して, tell me about your family. Use について for a question, a lesson or something written."
+    ],
+    "more": [
+      "Politely, the verb changes, not について: 仕事について話します, I'll talk about my work.",
+      "Before a noun, it's についての: 音楽についての本, a book about music."
+    ]
+  },
+  {
+    "id": "koto-ga-dekiru",
+    "title": "～ことができる",
+    "title_en": "Can (formal)",
+    "points": [
+      "koto-ga-dekiru"
+    ],
+    "summary": "～ことができる after a verb as it is in the dictionary says someone can do it: 読むことができる, can read. It's more formal than 読める.",
+    "parts": [
+      [
+        "一年、ケベックの大学に、留学することができます。",
+        "You may study abroad at the university in Quebec for one year."
+      ],
+      "Put ことができる after the verb as it is in the dictionary, any verb at all: 読むことができる, 来ることができる, 話すことができる. It means the same as the ～える / ～られる form, can, or may.",
+      [
+        "この字を、読むことができますか。",
+        "Can you read this character?"
+      ],
+      "It sounds formal: letters, rules, forms and interviews use it. Among friends, the short form is much more common: この字、読める？"
+    ],
+    "forms": {
+      "head": [
+        "Verb",
+        "Can",
+        "Can (formal)"
+      ],
+      "rows": [
+        [
+          "読む",
+          "読める",
+          "読むことができる",
+          "read"
+        ],
+        [
+          "話す",
+          "話せる",
+          "話すことができる",
+          "talk"
+        ],
+        [
+          "泳ぐ",
+          "泳げる",
+          "泳ぐことができる",
+          "swim"
+        ],
+        [
+          "来る",
+          "来られる",
+          "来ることができる",
+          "come"
+        ],
+        [
+          "する",
+          "できる",
+          "することができる",
+          "do"
+        ]
+      ]
+    },
+    "more": [
+      "Not able is ～ことができない, and could is ～ことができた: 泳ぐことができなかった, I couldn't swim.",
+      "After a noun for something you do, it's just ができる: ギターができる, can play the guitar."
+    ]
   }
 ]

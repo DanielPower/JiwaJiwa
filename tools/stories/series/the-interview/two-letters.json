@@ -1,0 +1,17 @@
+{
+  "title": "Two letters",
+  "plot": "A few days later, Yuki brings in the post: one letter for Sora from the university, one for Kimura-san from Makoto. Everyone, Kimura-san and Maru included, sits down at the table. Sora opens his first: he can go, with French classes from May. Kenta cheers, and Kimura-san congratulates him before he opens his own. Makoto's letter is short: the buyer wants an answer by March 15, for the handover at the end of March. Nobody says anything. Yuki asks Kimura-san what he wants, and he says he doesn't know, and asks for time to think. Kenta gets up and writes the date in big letters at the top of the list on the wall: until March 15, everyone.",
+  "leads": {"koto-ga-dekiru": "一年、ケベックの大学に、留学することができます。"},
+  "senses": {"おかげ": 2, "日": "nth day (of the month)"},
+  "paragraphs": [
+    [["夕方、ユキが、ポストから、手紙を二つ持ってきた。", "In the evening, Yuki brought two letters in from the mailbox."], ["一つは、ソラに。", "One was for Sora."], ["大学からだ。", "From the university."], ["もう一つは、木村さんに。", "The other was for Kimura-san."], ["大阪の、息子さんからだ。", "From his son in Osaka."]],
+    [["ユキは、すぐに、隣に行った。", "Yuki went straight next door."], ["木村さんとマルも来て、みんなが、机の前に座った。", "Kimura-san and Maru came over, and everyone sat at the table."], ["ソラの手が、少し震えている。", "Sora's hands were shaking a little."], ["木村さん|「ソラさんから、どうぞ。」", "\"You first, Sora-san.\""]],
+    [["ソラは、ゆっくり、声を出して読んだ。", "Sora read it out loud, slowly."], ["ソラ|「一年、ケベックの大学に、留学することができます。」", "\"You may study abroad at the university in Quebec for one year.\""], ["ソラ|「五月から、フランス語の授業があります。」", "\"French classes begin in May.\""]],
+    [["ソラ|「…行けます。」", "\"…I can go.\""], ["ケンタ|「やった！！ソラ、すごい！」", "\"Yes!! Sora, that's amazing!\""], ["ユキは、何も言わないで、ソラの頭に手を置いた。", "Yuki said nothing, and put her hand on Sora's head."], ["マルが、ソラの足の横で、大きな声を出した。", "Maru barked loudly beside Sora's feet."]],
+    [["木村さん|「おめでとう、ソラさん。」", "\"Congratulations, Sora-san.\""], ["木村さん|「赤い花の作文が、合格したね。」", "\"The red-flower essay got through.\""], ["ソラ|「先生のおかげです。」", "\"It's thanks to you, Sensei.\""]],
+    [["それから、木村さんは、自分の手紙を開けた。", "Then Kimura-san opened his own letter."], ["短い手紙だった。", "It was a short letter."], ["木村さんは、声を出して読んだ。", "Kimura-san read it out loud."], ["『お父さんへ。家を買う人が、三月十五日までに、返事が欲しいそうです。』", "\"Dad. The buyer says he wants an answer by March 15.\""], ["『三月の終わりに、家を渡しますから。』", "\"Because the house is to be handed over at the end of March.\""], ["『よく考えて、決めてください。マコト』", "\"Think it over carefully, and decide. Makoto\""]],
+    [["誰も、何も言わなかった。", "Nobody said anything."], ["マルも、静かになった。", "Even Maru went quiet."], ["木村さんは、手紙を、ゆっくり机に置いた。", "Kimura-san slowly put the letter down on the table."], ["木村さん|「…三月十五日、か。」", "\"…March the fifteenth.\""], ["ユキ|「先生は、どうしたいですか。」", "\"Sensei, what do you want to do?\""], ["木村さん|「…わからない。少し、考えさせて。」", "\"…I don't know. Let me think for a while.\""]],
+    [["ケンタが、立って、壁の紙の前に行った。", "Kenta got up and went over to the list on the wall."], ["ペンで、紙の上に、大きく書いた。", "With a pen, he wrote in big letters at the top:"], ["『三月十五日まで。みんな。』", "\"Until March 15: everyone.\""]],
+    [["ソラは、机の上の、二つの手紙を見た。", "Sora looked at the two letters on the table."], ["一つは、行く手紙。", "One was a letter for going."], ["もう一つは、家の手紙。", "The other was a letter about the house."], ["窓の外の木には、まだ、何もない。", "The tree outside the window was still bare."], ["でも、春は、もうすぐだ。", "But spring was nearly here."]]
+  ]
+}
