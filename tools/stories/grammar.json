@@ -1065,7 +1065,7 @@
   },
   {
     "id": "to-if", "title": "～と", "title_en": "When, whenever", "points": ["to-if"],
-    "summary": "と after a verb says what always or naturally follows: 登ると、見える, climb up and you can see it. Told in the past, it's what you found: 着くと、見えた, when we got there, we saw it.",
+    "summary": "と after a verb says what always or naturally follows: 登ると、見える, climb up and you can see it. In the past, it's what happened each time, or what you found: 着くと、見えた.",
     "parts": [
       ["家の後ろの山に登ると、村が全部見えるんだ。", "If you climb the hill behind the house, you can see the whole village."],
       "と goes after a verb's plain form, the one ending in う, or after ない: 登ると, 暗くなると, 来ないと. What comes after it always follows, so it's never a request or a plan. For those, use ～たら.",
