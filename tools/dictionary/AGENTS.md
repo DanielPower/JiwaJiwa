@@ -28,10 +28,12 @@ python3 -m unittest discover tools/dictionary
 - Hand corrections go in `overrides.csv`, not in code. A `link` override (a
   list word linked to the wrong entry) moves learners' cards too: add the pair
   to core `EntryMoves.ALL`, which `EntryMovesTest` checks.
-- A katakana word JMdict lacks (オープンマイク) gets an entry of our own in
-  `additions.csv`: an id from 90000000 up, never reused, its kana, a JMdict
-  part-of-speech code and the glosses, separated by `;`, in our own words.
-  The reader then reads its pieces as the one word. If a JMdict update brings
+- A word JMdict lacks (オープンマイク, ひいおじいちゃん) gets an entry of our
+  own in `additions.csv`: an id from 90000000 up, never reused, its kana
+  (there's no kanji spelling), a JMdict part-of-speech code and the glosses,
+  separated by `;`, in our own words. The reader reads a katakana word's
+  pieces as the one word; a hiragana one the tokenizer splits needs a token
+  repair (core `TokenRepairs.kt`: ひい before a grandparent). If a JMdict update brings
   the word in, the build stops: remove our entry and add the pair to core
   `EntryMoves.ALL`.
 - Glosses, notes and kanji meanings are made American (`american`, a short

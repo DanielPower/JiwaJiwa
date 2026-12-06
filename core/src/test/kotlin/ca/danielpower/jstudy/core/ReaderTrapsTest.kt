@@ -423,6 +423,31 @@ class ReaderTrapsTest {
         Case("私たちの家。", "私たち", "私たち", "わたしたち", "わたしたち"),
         Case("自分たちで、直す。", "自分", "自分", "じぶん", "じぶん"),
         Case("自分たちで、直す。", "たち", "達", "たち", "たち"),
+        // 万 after a number or before a counter is ten thousand, and so is a 万 a note names on its own, the whole of
+        // its run (#968); 時 named on its own is the hour, but とき in a sentence. 万一 stays "if by any chance".
+        Case("万", "万", "万", "まん", "まん"),
+        Case("時", "時", "時", "じ", "じ"),
+        Case("十三万円。", "万", "万", "まん", "まん"),
+        Case("万円。", "万", "万", "まん", "まん"),
+        Case("何万もいる。", "万", "万", "まん", "まん"),
+        Case("時は、時間の時じゃない。", "時", "時", "とき", "とき"),
+        Case("その時、雨が降った。", "時", "時", "とき", null),
+        Case("時々、行く。", "時々", "時々", "ときどき", "ときどき"),
+        Case("万一、雨なら。", "万一", "万一", "まんいち", "まんいち"),
+        // 一番下 and 一番上 are 一番 and the nouns した and うえ, not the suffixes か (read as a name) and じょう, nor the
+        // entry 一番上; 一番上手 and 一番下手 keep 上手 and 下手.
+        Case("階段の一番下の木。", "下", "下", "した", "した"),
+        Case("一番下だよ。", "下", "下", "した", "した"),
+        Case("一番上の箱。", "一番", "一番", "いちばん", "いちばん"),
+        Case("一番上の箱。", "上", "上", "うえ", "うえ"),
+        Case("一番上手だ。", "上手", "上手", "じょうず", "じょうず"),
+        Case("一番下手だ。", "下手", "下手", "へた", "へた"),
+        // ひいおじいちゃん and ひいおばあちゃん are one word each, our own entries (JMdict has only the さん forms), not
+        // 引く's ひい and the grandparent; おじいちゃん alone is still おじいちゃん.
+        Case("ひいおじいちゃんの店。", "ひいおじいちゃん", "ひいおじいちゃん", "ひいおじいちゃん", "ひいおじいちゃん"),
+        Case("ひいおばあちゃんが来た。", "ひいおばあちゃん", "ひいおばあちゃん", "ひいおばあちゃん", "ひいおばあちゃん"),
+        Case("ひいおじいさんの店。", "ひいおじいさん", "ひいおじいさん", "ひいおじいさん", "ひいおじいさん"),
+        Case("おじいちゃんの店。", "おじいちゃん", "おじいちゃん", "おじいちゃん", "おじいちゃん"),
     )
 
     @Test

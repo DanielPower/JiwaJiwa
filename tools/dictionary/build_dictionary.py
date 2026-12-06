@@ -276,7 +276,7 @@ def parse_overrides(path: Path) -> dict[str, dict[str, str]]:
 
 
 def parse_additions(path: Path) -> list[dict]:
-    """Our own entries for katakana words JMdict lacks, in the shape of a JMdict entry."""
+    """Our own entries for kana words JMdict lacks, in the shape of a JMdict entry."""
     if not path.exists():
         return []
     with open(path, encoding="utf-8") as f:

@@ -593,7 +593,9 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
             (tokens[end].pos == "名詞" || (end == start && tokens[end].pos == "接頭詞")) &&
             tokens[end].pos2 != "数" && tokens[end].pos2 != "非自立" &&
             // ～中 and ごろ are grammar after a noun (仕事中, not the entry 仕事中), and 半 after an hour is half past (五時半).
-            !tokens[end].isDuring && !tokens[end].isAround && !(tokens[end].surface == "半" && tokens.getOrNull(end - 1)?.isCounter == true)
+            !tokens[end].isDuring && !tokens[end].isAround && !(tokens[end].surface == "半" && tokens.getOrNull(end - 1)?.isCounter == true) &&
+            // 一番上 is 一番 and 上, as 一番下 is (#968): two words already learned, not the entry 一番上.
+            !(end > start && tokens[end].surface in setOf("上", "下") && tokens[end - 1].surface == "一番")
         ) {
             end++
         }
