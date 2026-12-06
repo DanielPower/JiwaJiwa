@@ -1,0 +1,15 @@
+{
+  "title": "The wrong way",
+  "plot": "Nagoya, the next Saturday. Daichi is sure the local roads will get them there by four, and sure they're on the right road, until Sora notices the afternoon sun is behind them: they've spent an hour driving back toward Tokyo. They take the expressway after all, Daichi pays, and Rin does the directions. The live house should be right here, but there's only a dark old building, until Sora finds the stairs going down.",
+  "leads": {"hazu": "ここのはずなんだけど…。"},
+  "paragraphs": [
+    [["次の土曜日は、名古屋だった。", "The next Saturday was Nagoya."], ["ライブは、夜の七時から。", "The show was at seven in the evening."], ["朝の九時に、白い車は、家を出た。", "At nine in the morning, the white car left the house."], ["ダイチ|「下の道でも、四時には、着くはず！」", "\"Even on the local roads, we should get there by four!\""], ["リン|「…はず？」", "\"…Should?\""], ["ダイチ|「着く！」", "\"We will!\""]],
+    [["昼の後も、車は、ずっと走っている。", "After lunch, the car kept on going."], ["窓の外は、山と、小さい町だけだ。", "Out the window there were only mountains and little towns."], ["ユキ|「ダイチ、この道で、本当に大丈夫？」", "\"Daichi, are you sure this is the right road?\""], ["ダイチ|「大丈夫！…なはず。」", "\"It's fine! …It should be.\""]],
+    [["ソラが、後ろの窓を見た。", "Sora looked out the back window."], ["ソラ|「あのー…。」", "\"Um…\""], ["ソラ|「午後の太陽は、前にあるはずですよね。」", "\"The afternoon sun should be in front of us, shouldn't it?\""], ["ソラ|「でも、太陽が、ずっと後ろにあります。」", "\"But the sun's been behind us the whole time.\""], ["車の中が、静かになった。", "The car went quiet."]],
+    [["リンが、ダイチのスマホを取った。", "Rin took Daichi's phone."], ["リン|「…ダイチ。」", "\"…Daichi.\""], ["リン|「一時間、東京に戻ってる。」", "\"We've spent the last hour heading back to Tokyo.\""], ["ダイチ|「…嘘。」", "\"…No way.\""], ["ユキは、車を止めて、時計を見た。", "Yuki pulled over and looked at the clock."], ["もう、四時だ。", "It was already four."]],
+    [["ユキ|「…高速で、行こう。」", "\"…Let's take the expressway.\""], ["ダイチ|「高速は、高いよ！」", "\"The expressway's expensive!\""], ["リン|「…ダイチが払う。」", "\"…You're paying.\""], ["ダイチ|「…はい。」", "\"…Okay.\""], ["リン|「道は、私が見る。」", "\"And I'm doing the directions.\""]],
+    [["高速は、速い。", "The expressway was fast."], ["ダイチ|「…ごめん。」", "\"…Sorry.\""], ["ユキ|「いいよ。私も、太陽は、見てなかった。」", "\"It's fine. I wasn't watching the sun either.\""], ["ソラ|「今の話、全部、カメラで撮りました。」", "\"I got all of that on camera.\""], ["ダイチ|「消して！」", "\"Delete it!\""], ["ソラ|「もう、アレックスさんに送りました。」", "\"I already sent it to Alex.\""], ["少しして、返事が来た。", "A little later, a reply came."], ["アレックス|「ダイチらしい！」", "\"So Daichi!\""]],
+    [["七時の少し前に、車は、名古屋の町に入った。", "A little before seven, the car drove into Nagoya."], ["リン|「…次の信号を、左。」", "\"…Left at the next light.\""], ["リン|「そこに、ライブハウスがあるはず。」", "\"The live house should be there.\""]],
+    [["でも、そこには、古いビルが一つだけ。", "But there was just one old building there."], ["ビルの中は、暗い。", "It was dark inside."], ["ダイチ|「ここのはずなんだけど…。」", "\"It's supposed to be here…\""], ["ソラ|「あ！あそこに、階段があります！」", "\"Oh! There are some stairs over there!\""], ["ビルの横に、細い階段がある。", "Beside the building was a narrow staircase going down."], ["階段の下のドアに、ミホのポスターがあった。", "On the door at the bottom was Miho's poster."], ["ユキ|「…間に合った。」", "\"…We made it.\""]]
+  ]
+}
