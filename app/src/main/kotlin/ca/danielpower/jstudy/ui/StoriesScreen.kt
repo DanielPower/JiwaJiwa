@@ -2289,8 +2289,9 @@ internal fun LessonPage(
         if (grew != 0f) scroll.scrollBy(grew)
     }
     Column(modifier) {
+        // Faded at the foot while there's more below, so a note under the fold reads as more to come (#995).
         Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(horizontal = 24.dp, vertical = 20.dp),
+            Modifier.weight(1f).fillMaxWidth().scrollWithFade(scroll, fade = 48.dp).padding(horizontal = 24.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Tag("Grammar", MaterialTheme.colorScheme.secondary)
@@ -3293,15 +3294,15 @@ private fun PaneRow(wraps: Boolean, spacing: Dp = 0.dp, content: @Composable Row
  * touch minimum, so a two-line first meaning still fits in the pane.
  */
 /**
- * Scrolls, fading out the last few lines while there's more below, so a sense the pane cuts in half
+ * Scrolls, fading out the last [fade] while there's more below, so a sense the pane cuts in half
  * reads as more to scroll to rather than as all there is (#302).
  */
-private fun Modifier.scrollWithFade(state: ScrollState): Modifier = this
+private fun Modifier.scrollWithFade(state: ScrollState, fade: Dp = 28.dp): Modifier = this
     .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
     .drawWithContent {
         drawContent()
         if (state.canScrollForward) {
-            val fade = 28.dp.toPx().coerceAtMost(size.height / 2)
+            val fade = fade.toPx().coerceAtMost(size.height / 2)
             drawRect(
                 Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - fade, endY = size.height),
                 topLeft = Offset(0f, size.height - fade),
