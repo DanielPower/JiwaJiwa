@@ -358,6 +358,8 @@ sealed interface Screen {
         val metBefore: Set<String> = emptySet(),
         /** On warm-up 1, until you've tapped a word yourself: its first word, whose pane opens on its own (#843). */
         val tapIntro: Pair<Int, Int>? = null,
+        /** Whether a grammar page has already explained ～ (#832): later pages fold it under a row instead of opening with it. */
+        val tildeSeen: Boolean = false,
     ) : Screen {
         /**
          * What to reopen after Android stops the app in the background (#462): the chapter being read, or the grammar
@@ -1229,6 +1231,13 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         launchIo { repo.setReaderStyle(style) }
     }
 
+    /** A grammar page showed what ～ means: the next one folds it. The page in view keeps it open. */
+    fun tildeNoteShown() {
+        val state = _screen.value as? Screen.StoryReader ?: return
+        if (state.tildeSeen) return
+        launchIo { repo.markTildeNoteSeen() }
+    }
+
     /** The reader's settings menu opened: vertical text is no longer new. */
     fun readerMenuOpened() {
         val state = _screen.value as? Screen.StoryReader ?: return
@@ -1585,6 +1594,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             reading, style, chapter = chapter, next = chapter?.let(::nextStep), then = then, startPage = startPage, startAt = startAt,
             resumeAt = resumeAt, verticalNew = repo.verticalNew(),
             tapIntro = if (reading.lesson == null && startAt == null && repo.showsTapIntro(reading.story)) firstWord(reading) else null,
+            tildeSeen = reading.lesson != null && repo.tildeNoteSeen(),
         )
         getClips(reading)
     }
