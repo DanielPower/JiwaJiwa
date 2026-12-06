@@ -1829,7 +1829,11 @@ class Repository internal constructor(
         )
     }
 
-    /** Every grammar topic, newest you've met first, then the ones you haven't, in the order they come. */
+    /**
+     * Every grammar topic, the ones you've met first by the day you learned them, newest first (#956; a day's topics and
+     * those with no day, from a level's fill or before days were kept, in reverse catalog order, undated last), then the
+     * ones you haven't, in the order they come.
+     */
     fun grammarRows(): List<GrammarRow> {
         val saved = savedPath()
         val seen = seenGrammar()
@@ -1843,7 +1847,8 @@ class Repository internal constructor(
             GrammarRow(topic, met, taughtIn, page.id, opensIn = if (met) null else bringing[topic.id]?.firstOrNull())
         }
         val (met, unmet) = rows.partition { it.seen }
-        return met.reversed() + unmet
+        val days = grammarDays()
+        return met.reversed().sortedByDescending { days[it.topic.id] ?: Long.MIN_VALUE } + unmet
     }
 
     /** The saved story holding [topic]'s page. */
