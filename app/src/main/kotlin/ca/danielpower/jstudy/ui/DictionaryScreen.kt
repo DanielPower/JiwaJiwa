@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
@@ -82,8 +84,11 @@ fun DictionaryScreen(state: Screen.Dictionary, vm: AppViewModel, listState: Lazy
     val keyboard = LocalSoftwareKeyboardController.current
     // Show new results from the top, but keep the place when coming back from a word.
     var shownRows by remember { mutableStateOf(state.rows) }
+    // At large text with the keyboard up, the filters (the list's first item) would
+    // fill the room the results need, so new results start below them (#954).
+    val skipFilters = largeText() && WindowInsets.isImeVisible
     LaunchedEffect(state.rows) {
-        if (state.rows !== shownRows) listState.scrollToItem(0)
+        if (state.rows !== shownRows) listState.scrollToItem(if (skipFilters && state.rows.isNotEmpty()) 1 else 0)
         shownRows = state.rows
     }
 
@@ -124,63 +129,69 @@ fun DictionaryScreen(state: Screen.Dictionary, vm: AppViewModel, listState: Lazy
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
             )
-            // The chips wrap rather than run off the edge at large text.
-            FlowRow(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                // 0 is "Other": words off the JLPT lists, shown once searched for or started.
-                for (level in listOf(5, 4, 3, 2, 1, 0)) {
-                    WashiChip(
-                        selected = level in state.levels,
-                        onClick = { vm.toggleLevel(level) },
-                        label = levelLabel(level),
-                        combines = true,
-                    )
-                }
-            }
-            FlowRow(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                for (filter in StatusFilter.entries) {
-                    WashiChip(
-                        selected = state.status == filter,
-                        onClick = { vm.setStatusFilter(filter) },
-                        label = filter.label,
-                    )
-                }
-            }
-            val kanji = Kanjis.inText(state.query)
-            if (kanji.isNotEmpty()) {
-                // Searching with kanji: their own pages, ahead of the words.
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("Kanji", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    for (k in kanji) {
-                        Box(
-                            Modifier.defaultMinSize(40.dp, 40.dp).border(1.dp, MaterialTheme.colorScheme.outline, WashiShape).clickable {
-                                keyboard?.hide()
-                                vm.openKanji(k)
-                            },
-                            contentAlignment = Alignment.Center,
+            // The filters, kanji and count are the list's first item, so at large
+            // text they scroll away and leave the results room above the keyboard.
+            LazyColumn(state = listState, modifier = Modifier.weight(1f)) {
+                item {
+                    Column {
+                        // The chips wrap rather than run off the edge at large text.
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Text(k, fontFamily = Gothic, fontSize = 22.sp, lineHeight = if (largeText()) 1.4.em else 26.sp)
+                            // 0 is "Other": words off the JLPT lists, shown once searched for or started.
+                            for (level in listOf(5, 4, 3, 2, 1, 0)) {
+                                WashiChip(
+                                    selected = level in state.levels,
+                                    onClick = { vm.toggleLevel(level) },
+                                    label = levelLabel(level),
+                                    combines = true,
+                                )
+                            }
                         }
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).selectableGroup(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            for (filter in StatusFilter.entries) {
+                                WashiChip(
+                                    selected = state.status == filter,
+                                    onClick = { vm.setStatusFilter(filter) },
+                                    label = filter.label,
+                                )
+                            }
+                        }
+                        val kanji = Kanjis.inText(state.query)
+                        if (kanji.isNotEmpty()) {
+                            // Searching with kanji: their own pages, ahead of the words.
+                            Row(
+                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text("Kanji", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                for (k in kanji) {
+                                    Box(
+                                        Modifier.defaultMinSize(40.dp, 40.dp).border(1.dp, MaterialTheme.colorScheme.outline, WashiShape).clickable {
+                                            keyboard?.hide()
+                                            vm.openKanji(k)
+                                        },
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text(k, fontFamily = Gothic, fontSize = 22.sp, lineHeight = if (largeText()) 1.4.em else 26.sp)
+                                    }
+                                }
+                            }
+                        }
+                        Text(
+                            if (state.rows.size == 1) "1 word" else "${state.rows.size} words",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
+                        )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 24.dp))
                     }
                 }
-            }
-            Text(
-                if (state.rows.size == 1) "1 word" else "${state.rows.size} words",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
-            )
-            HorizontalDivider(color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 24.dp))
-            LazyColumn(state = listState, modifier = Modifier.weight(1f)) {
                 items(state.rows, key = { it.entry.id }) { row ->
                     DictionaryRowItem(row) {
                         keyboard?.hide()
