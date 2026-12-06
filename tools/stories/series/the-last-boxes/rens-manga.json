@@ -1,0 +1,26 @@
+{
+  "title": "Ren's manga",
+  "plot": "The second box goes to Ren, who works nights at the konbini near Chiyo's apartment. Inside is his favorite manga, which he lent her, and a note. She came in every night to talk. He lends the manga to Nanami.",
+  "meets": [
+    {"name": "レン", "about": "About twenty; works nights at the konbini near Chiyo's apartment", "voice": "man", "pitch": 1.05}
+  ],
+  "paragraphs": [
+    [["次の日の夜、ナナミは、チヨさんの部屋の近くのコンビニに行った。", "The next evening, Nanami went to the konbini near Chiyo-san's apartment."], ["チヨさんの絵で、レンくんの名前は、このコンビニにあった。", "In Chiyo-san's drawing, Ren-kun's name was on this konbini."], ["レンくんの箱は、小さい。", "Ren-kun's box was a small one."]],
+    [["店の人は、一人だけだった。", "There was just one person working."]],
+    [["ナナミ|「すみません。レンくんは、いますか。」", "\"Excuse me. Is Ren-kun here?\""], ["レン|「はい、僕です。」", "\"Yes, that's me.\""], ["ナナミ|「チヨさんを、知っていますか。」", "\"Did you know Chiyo-san?\""], ["レン|「チヨさん！はい、毎晩ここに来ました。」", "\"Chiyo-san! Yes, she came in every night.\""]],
+    [["レン|「いつもコーヒーを一つ買って、ここで僕と話しました。」", "\"She always bought one coffee and stood here talking with me.\""], ["レン|「僕の大学の話も、マンガの話も、よく聞いて、よく笑いました。」", "\"She'd listen to me go on about college, and manga, and laugh a lot.\""], ["レン|「僕が疲れている夜は、僕にもコーヒーを買いました。」", "\"On nights I was tired, she bought me a coffee too.\""]],
+    [["ナナミは、レンくんに箱を渡した。", "Nanami handed Ren-kun the box."], ["中には、マンガと、小さい手紙があった。", "Inside were a manga and a little letter."]],
+    [["レン|「あ、僕のマンガ！」", "\"Oh, my manga!\""], ["レン|「チヨさんに貸した、僕の一番好きなマンガです。」", "\"It's my favorite. I lent it to Chiyo-san.\""]],
+    [["レンくんは、手紙を読んだ。", "Ren-kun read the letter."]],
+    [["『レンくん、マンガ、ありがとう。とてもおもしろかった。また、大学の話をしてね。』", "\"Ren-kun, thank you for the manga. It was so good. Tell me more about college sometime.\""]],
+    [["レンくんは、少し静かになった。", "Ren-kun went quiet for a moment."]],
+    [["レン|「チヨさんは、もう来ません。わかっています。」", "\"Chiyo-san isn't coming anymore. I know that.\""], ["レン|「でも、夜、たまに、店の前を見ます。」", "\"But at night, now and then, I still look out front.\""]],
+    [["ナナミは、ウメさんの傘の話をした。", "Nanami told him about Ume-san's umbrella."]],
+    [["レン|「傘？マンガ？」", "\"An umbrella? A manga?\""], ["レン|「チヨさん、たくさん借りる人ですね。」", "\"Chiyo-san sure borrowed a lot.\""]],
+    [["二人は、少し笑った。", "The two of them laughed a little."]],
+    [["ナナミは、マンガを見て、考えた。", "Nanami looked at the manga and thought."], ["傘も、マンガも、チヨさんが借りた物だ。", "The umbrella, the manga: both were things Chiyo-san had borrowed."], ["でも、チヨさんは、返さなかった。", "And she hadn't given either of them back."], ["どうして？", "Why?"]],
+    [["レン|「そのマンガ、ナナミさんに貸しますよ。」", "\"I'll lend you that manga.\""], ["ナナミ|「私に？」", "\"Me?\""], ["レン|「おもしろいですよ。読んで、また返しに来てください。」", "\"It's good. Read it, then come back and return it.\""], ["レン|「たまに、来てくださいね。」", "\"Come by now and then, okay?\""], ["レン|「チヨさんの話、また、たくさんしましょう。」", "\"We can talk more about Chiyo-san.\""]],
+    [["ナナミは、マンガを持って、店を出た。", "Nanami left the shop with the manga."], ["ウメさんの傘と、レンくんのマンガ。", "Ume-san's umbrella, and Ren-kun's manga."], ["今度は、ナナミが借りる人だ。", "Now Nanami was the one borrowing."]],
+    [["その夜、ナナミは、チヨさんの部屋で、そのマンガを読んだ。", "That night, Nanami read the manga in Chiyo-san's apartment."], ["とても、おもしろかった。", "It was really good."]]
+  ]
+}

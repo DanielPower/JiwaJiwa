@@ -1,0 +1,30 @@
+{
+  "title": "Ume's umbrella",
+  "plot": "The first box goes to Ume, an old woman near the station. Inside is the umbrella she lent Chiyo on a rainy day long ago, when Chiyo was new in Tokyo, and never got back. When Nanami leaves, it's raining, and Ume lends it to her.",
+  "meets": [
+    {"name": "ウメ", "about": "About eighty; lives near the station, and was Chiyo's friend from when they were young", "voice": "woman", "pitch": 0.88}
+  ],
+  "paragraphs": [
+    [["ウメちゃんの家は、駅の近くにあった。", "Ume-chan's house was near the station."], ["小さくて、静かな家だ。", "A small, quiet house."]],
+    [["ナナミは、長い箱を持って、家の前に立った。", "Nanami stood in front of it with the long box."]],
+    [["ナナミ|「すみません！」", "\"Excuse me!\""], ["ウメ|「はい、どなた？」", "\"Yes? Who is it?\""], ["小さい人が、窓から顔を出した。", "A small woman looked out of the window."]],
+    [["ナナミ|「あのー、ウメさんですか。」", "\"Um, are you Ume-san?\""], ["ウメ|「はい、ウメです。」", "\"Yes, I'm Ume.\""], ["ナナミ|「ナナミです。チヨさんの家族です。」", "\"I'm Nanami. Chiyo-san's family.\""], ["ウメ|「チヨちゃんの！入って、入って。」", "\"Chiyo-chan's! Come in, come in.\""]],
+    [["ウメさんの家には、写真がたくさんあった。", "Ume-san's house was full of photos."], ["その中に、チヨさんの写真もあった。", "Chiyo-san was in some of them."]],
+    [["ナナミ|「チヨさんの部屋に、ウメさんの箱がありました。」", "\"There was a box for you in Chiyo-san's apartment.\""], ["ウメ|「私の箱？」", "\"A box for me?\""]],
+    [["ウメさんは、箱を開けた。", "Ume-san opened the box."], ["中に、黒い傘があった。", "Inside was a black umbrella."]],
+    [["ウメ|「あ！これ、私の傘よ！」", "\"Oh! That's my umbrella!\""]],
+    [["ウメさんは、傘を手に持って、ゆっくり話した。", "Ume-san held the umbrella and told her about it, slowly."]],
+    [["ウメ|「ずっと前、私たちは、同じ店で働いていたよ。」", "\"A long time ago, we worked in the same shop.\""], ["ウメ|「チヨちゃんは、一人で東京に来て、友達もいなかった。」", "\"Chiyo-chan had come to Tokyo on her own. She had no friends.\""], ["ウメ|「雨の日、チヨちゃんは傘がなかった。だから、私の傘を貸した。」", "\"One rainy day, she had no umbrella. So I lent her mine.\""]],
+    [["ウメ|「次の日、チヨちゃんは傘を忘れた。」", "\"The next day, she forgot to bring it.\""], ["ウメ|「その次の日も、また忘れた。」", "\"The day after that, she forgot again.\""], ["ウメ|「でも、毎日、私の所に来て、たくさん話したよ。」", "\"But she came to see me every day, and we talked and talked.\""], ["ウメ|「店の話、家族の話、好きな人の話。」", "\"About the shop, our families, the men we liked.\""], ["ウメ|「傘は、ずっと返さなかった。」", "\"She never did give the umbrella back.\""]],
+    [["ウメさんは、少し泣いて、それから笑った。", "Ume-san cried a little, then laughed."]],
+    [["ウメ|「返すのが遅いよ、チヨちゃん。」", "\"You took your time giving it back, Chiyo-chan.\""]],
+    [["そして、写真を一つ、ナナミに見せた。", "Then she showed Nanami one of the photos."], ["ウメ|「これ、私たち。」", "\"This is us.\""], ["写真の中で、二人は、黒い傘の下で笑っている。", "In the photo, the two of them were laughing under the black umbrella."], ["ナナミ|「いい写真ですね。」", "\"What a lovely photo.\""]],
+    [["ナナミ|「チヨさんは、どうして、この傘を返しませんでしたか。」", "\"Why didn't Chiyo-san ever give it back?\""], ["ウメ|「わからない。チヨちゃんは、ちょっとおもしろい人だったからね。」", "\"Who knows? Chiyo-chan was a bit of a character.\""]],
+    [["それから、二人はコーヒーを飲んで、チヨさんの話をした。", "Then the two of them had coffee and talked about Chiyo-san."], ["ナナミの知らないチヨさんの話だ。", "A Chiyo-san Nanami had never known."], ["ウメさんは、たくさん笑って、たくさん話した。", "Ume-san laughed a lot, and talked a lot."]],
+    [["帰るとき、外は雨だった。", "When it was time to go, it was raining."]],
+    [["ウメ|「傘、ある？」", "\"Do you have an umbrella?\""], ["ナナミ|「ありません。」", "\"No.\""], ["ウメ|「じゃあ、これを使って。」", "\"Then use this one.\""]],
+    [["ウメさんは、黒い傘をナナミに渡した。", "Ume-san handed Nanami the black umbrella."]],
+    [["ナナミ|「でも、これは、ウメさんの傘……」", "\"But it's your umbrella…\""], ["ウメ|「いいよ。また来て、返してね。」", "\"It's fine. Come again and give it back.\""]],
+    [["ナナミは、黒い傘で、雨の中を歩いた。", "Nanami walked through the rain under the black umbrella."], ["ずっと前、チヨさんも、この傘で歩いた。", "Long ago, Chiyo-san had walked under it too."]]
+  ]
+}

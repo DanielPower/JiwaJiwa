@@ -620,6 +620,19 @@ class ReaderTrapsTest {
     }
 
     @Test
+    fun `a kana name the tokenizer splits is one name`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            val names = setOf("ナナミ")
+            for (text in listOf("ナナミは、驚いた。", "名前は、ナナミちゃん。", "ナナミの箱だ。")) {
+                val words = tools.reader.words(text, names = names)
+                assertEquals(WordKind.NAME, words.firstOrNull { it.surface == "ナナミ" }?.kind, "$text: ${words.map { it.surface }}")
+            }
+        }
+    }
+
+    @Test
     fun `あれ is "that one" unless it's asked on its own`() {
         val root = File("..")
         assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
