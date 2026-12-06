@@ -64,6 +64,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -1600,7 +1602,18 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         val pane = paneShown(anyOpen, finished = state.impact != null, onStamp = onStamp)
         // Large text gets a taller pane, though not as much taller, so the story keeps most of the screen.
         // A grammar page keeps the usual one: it scrolls as one long page, and needs the room more (#577).
-        val paneHeight = if (reading.lesson != null) PANE_HEIGHT else PANE_HEIGHT * LocalDensity.current.fontScale.coerceIn(1f, 1.4f)
+        // A lesson's pane starts as a slim strip with its one line, so the explanation comes first, and
+        // opens to full height when a word is tapped; the page scrolls by as much, so nothing moves (#895).
+        val fontScale = LocalDensity.current.fontScale
+        val slim = reading.lesson != null && !anyOpen
+        val paneHeight by animateDpAsState(
+            when {
+                slim -> PANE_SLIM_HEIGHT * fontScale.coerceIn(1f, 2f)
+                reading.lesson != null -> PANE_HEIGHT
+                else -> PANE_HEIGHT * fontScale.coerceIn(1f, 1.4f)
+            },
+            tween(150), label = "pane height",
+        )
         // A grammar point followed from the open word's card, which takes the card's place until you go back.
         // Kept per word, so one followed in one word's card doesn't carry over to the next.
         var followed by remember(open) { mutableStateOf<GrammarPoint?>(null) }
@@ -1716,6 +1729,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                     onRead = vm::readAfterLesson,
                     onPlayLine = vm::playStoryLine,
                     onTildeShown = vm::tildeNoteShown,
+                    paneHeight = paneHeight,
                     modifier = Modifier.weight(1f).fillMaxWidth().then(tapToClear),
                 )
             } else if (style.vertical && !reading.glossed) {
@@ -2101,6 +2115,7 @@ internal fun LessonPage(
     onPlayLine: (Int) -> Unit,
     modifier: Modifier = Modifier,
     onTildeShown: () -> Unit = {},
+    paneHeight: Dp = 0.dp,
 ) {
     val reading = state.reading
     val blocks = remember(topic) { Lessons.blocks(topic) }
@@ -2184,20 +2199,28 @@ internal fun LessonPage(
     }
 
     val then = state.then
-    // Opened before a chapter, the button on into it stays at the foot, above the read-aloud bar,
-    // rather than at the end of the scroll, where it first showed half under the bar (#302). With
-    // large text or a narrow phone a pinned one leaves the lesson too little room, so there it scrolls, at the
-    // end of the main part: above "More on …", so opening that never puts it further off (#577).
-    val pinned = !tightRows()
+    // Opened before a chapter, the button on into it comes at the end of the main part, above "More on …",
+    // so opening that never puts it further off (#577). It used to stay pinned at the foot, which let a
+    // learner leave before reading the notes below the fold (#895). The scroll ends above the
+    // read-aloud bar, so it never shows half under it (#302).
     @Composable
     fun ReadButton(label: String, modifier: Modifier) {
         PrimaryButton(onClick = onRead, modifier = modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-            Text(label, maxLines = if (pinned) 2 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            Text(label, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }
+    }
+    // The pane above grows when a word opens in it; the page scrolls by as much, so the text stays where it was (#234).
+    val scroll = rememberScrollState()
+    val density = LocalDensity.current
+    var seenPane by remember { mutableStateOf(paneHeight) }
+    LaunchedEffect(paneHeight) {
+        val grew = with(density) { (paneHeight - seenPane).toPx() }
+        seenPane = paneHeight
+        if (grew != 0f) scroll.scrollBy(grew)
     }
     Column(modifier) {
         Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 20.dp),
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(horizontal = 24.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Tag("Grammar", MaterialTheme.colorScheme.secondary)
@@ -2206,7 +2229,7 @@ internal fun LessonPage(
             for ((n, block) in blocks.withIndex()) {
                 // The first block folded under More: the row that opens it, then the rest only once it's open.
                 if (block.more && !blocks[n - 1].more) {
-                    if (!pinned) then?.let { ReadButton(it.label, Modifier) }
+                    then?.let { ReadButton(it.label, Modifier) }
                     MoreRow(topic.page.title, more) { more = !more }
                 }
                 if (block.more && !more) continue
@@ -2297,9 +2320,8 @@ internal fun LessonPage(
                     }
                 }
             }
-            if (!pinned && blocks.none { it.more }) then?.let { ReadButton(it.label, Modifier) }
+            if (blocks.none { it.more }) then?.let { ReadButton(it.label, Modifier) }
         }
-        if (pinned) then?.let { ReadButton(it.label, Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) }
     }
 }
 
@@ -2525,6 +2547,7 @@ internal fun pageLabelHeight(): Dp {
 private val PARAGRAPH_GAP = 16.dp
 /** Tall enough for a word's first meaning or two and its buttons; the rest scrolls. */
 private val PANE_HEIGHT = 160.dp
+private val PANE_SLIM_HEIGHT = 44.dp
 
 /** Under the word warm-up 1 opens on its own (#843). */
 internal const val TAP_INTRO = "Tap any word to see what it means."

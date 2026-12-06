@@ -616,7 +616,12 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   only words met on every story walk that brings the topic in. The notes grow with the reader. Japanese
   in the English is tappable (read at build time as the topic's "runs").
   The word pane is there from the start, as in the reader, so a lookup
-  never moves the page; empty, it says "Tap a word to look it up" (#234).
+  never moves the page; empty, it is a slim one-line strip saying "Tap a word
+  to look it up" so the explanation comes first, and opening a word grows it
+  while the page scrolls by as much, so the text stays put (#234, #895). The
+  "Read chapter" button is at the end of the lesson's main part, above "More
+  on …", never pinned at the foot, so it can't be tapped before the notes
+  (#895); a lesson opened from the Grammar list has none.
   Opened any other time than just before its chapter, a lesson ends with "From your
   stories": up to six lines using it from chapters you've read, two at
   most from a chapter, short ones and each of its parts first, never its
