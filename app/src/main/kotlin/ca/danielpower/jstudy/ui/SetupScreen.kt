@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -280,17 +281,27 @@ private fun ColumnScope.DirectionPage(state: Screen.Setup, vm: AppViewModel) {
         },
         style = MaterialTheme.typography.bodyLarge,
     )
+    DirectionChoices(state.vertical) { vertical -> vm.editSetup { it.copy(vertical = vertical) } }
+    Help(
+        "Both are ordinary Japanese, so pick whichever is easier to start with. Vertical is good practice " +
+            "for real books. You can switch any time from the reader's settings.",
+    )
+}
+
+/** The two directions to pick from, each with its sample. */
+@Composable
+internal fun DirectionChoices(vertical: Boolean, onSelect: (Boolean) -> Unit) {
     val options: @Composable (Modifier) -> Unit = { modifier ->
         DirectionOption(
-            selected = !state.vertical,
-            onClick = { vm.editSetup { it.copy(vertical = false) } },
+            selected = !vertical,
+            onClick = { onSelect(false) },
             label = "Horizontal",
             description = "Left to right",
             modifier = modifier,
         ) { HorizontalSample() }
         DirectionOption(
-            selected = state.vertical,
-            onClick = { vm.editSetup { it.copy(vertical = true) } },
+            selected = vertical,
+            onClick = { onSelect(true) },
             label = "Vertical",
             description = "Columns right to left",
             modifier = modifier,
@@ -302,10 +313,6 @@ private fun ColumnScope.DirectionPage(state: Screen.Setup, vm: AppViewModel) {
     } else Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         options(Modifier.weight(1f))
     }
-    Help(
-        "Both are ordinary Japanese, so pick whichever is easier to start with. Vertical is good practice " +
-            "for real books. You can switch any time from the reader's settings.",
-    )
 }
 
 /** A tappable card holding a small page set one way, with its name under it. */
@@ -339,7 +346,9 @@ private fun DirectionOption(
                 .clip(page)
                 .background(colors.surfaceContainerLowest)
                 .border(1.dp, colors.outlineVariant, page)
-                .padding(10.dp),
+                .padding(10.dp)
+                // A picture of the layout: a screen reader would spell it out a character at a time.
+                .clearAndSetSemantics {},
             content = sample,
         )
         Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
