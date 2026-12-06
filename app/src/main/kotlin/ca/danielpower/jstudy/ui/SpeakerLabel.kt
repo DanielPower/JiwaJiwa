@@ -60,8 +60,9 @@ internal fun StoryReading.labelWidth(label: List<ReadingWord>, measurer: TextMea
  * A speaker's name over its line, in [color], each piece's furigana or romaji
  * over it ([labelPieces]), placed by [labelPlaces]. The pieces sit on one
  * baseline, so a label with no reading showing is just its name, where it
- * always was. A screen reader hears the name once, in Japanese, not its
- * pieces and their romaji.
+ * always was. A screen reader hears the name once, in Japanese, by its
+ * reading as the line's words are ([WordSpeech.name]), not its pieces and
+ * their romaji.
  */
 @Composable
 internal fun SpeakerLabel(
@@ -84,7 +85,7 @@ internal fun SpeakerLabel(
             )
             Text(piece.base, style = nameStyle, color = color, softWrap = false)
         }
-    }, modifier.japaneseSpeech(label.joinToString("") { it.surface })) { measurables, constraints ->
+    }, modifier.japaneseSpeech(WordSpeech.name(label))) { measurables, constraints ->
         val placed = measurables.map { it.measure(Constraints()) }
         val rubies = placed.filterIndexed { k, _ -> k % 2 == 0 }
         val bases = placed.filterIndexed { k, _ -> k % 2 == 1 }

@@ -109,12 +109,34 @@ class SpeakerLabelTest {
     }
 
     @Test
-    fun `a label is one stop, its name said in Japanese, not its pieces and romaji`() {
+    fun `a label is one stop, its name said in Japanese by its reading, not its pieces and romaji`() {
         val r = reading(KanaKnown.NONE)
         compose.setContent { SpeakerLabel(man, r, TextStyle(fontSize = 15.sp), 10.sp, FontFamily.Default, Color.Black) }
         val said = compose.onAllNodes(SemanticsMatcher("has text") { it.config.getOrNull(SemanticsProperties.Text) != null })
             .fetchSemanticsNodes().map { it.config[SemanticsProperties.Text].single() }
-        assertEquals(listOf("男の人"), said.map { it.text })
+        // By its reading, as the line's words are (#858): おとこのひと, not the kanji a newcomer can't read.
+        assertEquals(listOf("おとこのひと"), said.map { it.text })
         assertEquals(LocaleList("ja"), said.single().spanStyles.single().item.localeList)
+    }
+
+    @Test
+    fun `a label whose kanji you read is drawn bare but still said by its reading, as the line's words are`() {
+        val known = WordStatus(CardState.REVIEW, suspended = false, mastery = 80)
+        val r = reading(KanaKnown.BOTH, mapOf(1L to known, 2L to known))
+        assertEquals(listOf("男" to null, "の" to null, "人" to null), r.drawn(man))
+        compose.setContent { SpeakerLabel(man, r, TextStyle(fontSize = 15.sp), 10.sp, FontFamily.Default, Color.Black) }
+        val said = compose.onAllNodes(SemanticsMatcher("has text") { it.config.getOrNull(SemanticsProperties.Text) != null })
+            .fetchSemanticsNodes().map { it.config[SemanticsProperties.Text].single().text }
+        assertEquals(listOf("おとこのひと"), said)
+    }
+
+    @Test
+    fun `a label with a kanji word you haven't met is said by its reading, with furigana over it`() {
+        // 店の人 for a newcomer reading both kana: furigana over 店 and 人, said みせのひと.
+        val shop = listOf(word("店" to "みせ", id = 5), word("の" to null, kind = WordKind.GRAMMAR), word("人" to "ひと", id = 2))
+        val r = reading(KanaKnown.BOTH)
+        assertEquals(listOf("店" to "みせ", "の" to null, "人" to "ひと"), r.drawn(shop))
+        assertEquals("みせのひと", WordSpeech.name(shop))
+        assertEquals("ユキ", WordSpeech.name(yuki))
     }
 }

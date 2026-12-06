@@ -9,11 +9,13 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Ruby
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.core.SavedStory
 import ca.danielpower.jstudy.data.StoryReading
+import ca.danielpower.jstudy.data.WordStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -66,5 +68,30 @@ class VerticalStoryTest {
         // They share the page's traversal group, so the order holds among them.
         val groups = nodes.map { node -> generateSequence(node.parent) { it.parent }.first { it.config.getOrNull(SemanticsProperties.IsTraversalGroup) == true }.id }
         assertEquals(1, groups.distinct().size)
+    }
+
+    @Test
+    fun `a kanji speaker's name is said by its reading, as the line's words are, even with its kanji known`() {
+        val man = listOf(
+            ReadingWord("男", "男", "おとこ", WordKind.WORD, 1, emptyList(), listOf(Ruby("男", "おとこ"))),
+            ReadingWord("の", "の", "の", WordKind.GRAMMAR, null, emptyList(), listOf(Ruby("の", null))),
+            ReadingWord("人", "人", "ひと", WordKind.WORD, 2, emptyList(), listOf(Ruby("人", "ひと"))),
+        )
+        // Both words mastered: no furigana over the name, but it's still said おとこのひと, not 男の人.
+        val known = WordStatus(CardState.REVIEW, suspended = false, mastery = 80)
+        val labelled = reading.copy(speakers = listOf(null, "男の人"), labels = listOf(null, man), statuses = mapOf(1L to known, 2L to known))
+        compose.setContent {
+            Box(Modifier.size(320.dp, 360.dp)) {
+                VerticalStory(
+                    reading = labelled, size = 22f, family = FontFamily.Default,
+                    selected = null, lit = emptySet(), washed = emptySet(), spoken = null, follow = null,
+                    onTap = { _, _ -> }, onHold = { _, _ -> }, openNote = null, onNote = {}, onBlank = {}, onFinish = {},
+                    startPage = 0, onPageShown = { _, _, _ -> },
+                )
+            }
+        }
+        val said = compose.onAllNodes(hasAnyText).fetchSemanticsNodes().map { it.said }
+        assertTrue("おとこのひと" in said)
+        assertTrue("男の人" !in said)
     }
 }
