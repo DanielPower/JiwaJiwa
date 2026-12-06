@@ -237,7 +237,7 @@ class ReadRowsTest {
     fun `a folded story numbers the chapter open next when it isn't the first`() {
         assertEquals("Easy read", branchStatus(series("sora", chapters = 8)))
         // Chapters 1 to 3 locked: the story waits on them, never offering 4 first (#800).
-        assertEquals("More opens up as you learn", branchStatus(branch(series("sora", chapters = 8), locked = 3)))
+        assertEquals("Needs grammar you haven't met yet", branchStatus(branch(series("sora", chapters = 8), locked = 3)))
         assertEquals("Ch. 4 · Easy read", branchStatus(branch(series("sora", chapters = 8, read = 3))))
         assertEquals("1 new word", branchStatus(branch(series("sora", chapters = 8), newWord = 1)))
         assertEquals("Ch. 2 · 1 new word", branchStatus(branch(series("sora", chapters = 8, read = 1), newWord = 2)))
@@ -245,7 +245,7 @@ class ReadRowsTest {
         assertEquals("Nothing new", branchStatus(branch(series("sora", chapters = 8), newWord = 3)))
         assertEquals("Easy read", branchStatus(series("short", chapters = 1)))
         assertEquals("Read again", branchStatus(series("done", read = 2)))
-        assertEquals("More opens up as you learn", branchStatus(branch(series("later"), locked = 2)))
+        assertEquals("Needs grammar you haven't met yet", branchStatus(branch(series("later"), locked = 2)))
     }
 
     @Test
