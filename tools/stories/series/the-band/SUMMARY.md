@@ -28,7 +28,7 @@ Everyone met by the end, in the chapter that introduces them.
 
 Early summer: after playing bass in a friend's band, Yuki meets Daichi, a loud drummer who saw her sing, and he wants to start a band with her.
 
-- 101 words; 3 new of 3 allowed.
+- 100 words; 3 new of 3 allowed.
 - Teaches ～える / ～られる (`potential`).
 - New: 弾く (ひく, N5), ドラム (not JLPT), 音 (おと, N5).
 - New kana: チ.
@@ -113,7 +113,7 @@ Alex calls from Canada and is thrilled about the band; afterwards Yuki looks at 
 
 Miho comes to watch practice, sketches the band as they play, and decides she wants to draw a manga about them.
 
-- 98 words; 3 new of 3 allowed.
+- 97 words; 3 new of 3 allowed.
 - New: 絵 (え, N5), 描く (えがく, N3), かっこいい (N5).
 
 ### 13. Rin's song (`the-band/rins-song`)
@@ -143,7 +143,7 @@ The studio's air conditioner is out on the hottest day yet; Rin turns up with ic
 
 A week before the festival, a string on Rin's guitar snaps; while Daichi runs out for a new one, Rin admits stages scare her too.
 
-- 100 words; 3 new of 3 allowed.
+- 99 words; 3 new of 3 allowed.
 - Teaches ～ちゃう / ～てしまう (`te-shimau`).
 - New: 切れる (きれる, N3), 弦 (げん, not JLPT), 三本 (さんぼん, not JLPT).
 
@@ -158,7 +158,7 @@ Yuki falls asleep over her notebook still missing the last words; Kenta, on his 
 
 Over late-night ramen, loud Daichi tells Yuki quietly about the band he lost last year, and why he asked her that night at the live house.
 
-- 111 words; 3 new of 3 allowed.
+- 110 words; 3 new of 3 allowed.
 - New: 三つ (みっつ, N5), 前 (まえ, N5), ずっと (N5).
 - New kana: ず.
 
@@ -203,7 +203,7 @@ Evening at the festival in the park: everyone turns up, Kenta included, the othe
 
 On the festival stage in the park, Summer Snow plays its three songs: spring, winter, and a summer night, as the fireworks begin.
 
-- 223 words; 6 new of 6 allowed.
+- 222 words; 6 new of 6 allowed.
 - New: 中 (なか, N5), 強い (つよい, N5), 下 (した, N5), 近く (ちかく, N5), かわいい (N5), 悪い (わるい, N5).
 
 ## Known at the end
@@ -212,4 +212,4 @@ Read in order after the stories it follows, a reader knows these by the end of t
 
 Grammar: だ / です (`da`), ～た (`ta`), が (`ga`), は (`wa`), ～ない (`nai`), よ / ね / な / でしょ (`yo-ne`), の (`no`), ～たい (`tai`), を (`wo`), も (`mo`), です / ます / か (`masu`), から / まで (`kara-made`), と (`to`), ～て / ～てください (`te-kudasai`), に (`ni`), ～てる / ～ている (`te-iru`), で (`de`), これ / それ / あれ / どれ (`kosoado`), から (`kara-because`), ～んだ / ～の？ (`n-desu`), あのー / えーと (`filler`), ～じゃない / じゃん (`janai`), ～けど / ～が (`keredo`), ～よう / ～おう (`volitional`), ～と思う / ～と (`to-omou`), ～って / ～という (`tte`), かな / かも (`kana`), ～える / ～られる (`potential`), ～たら (`tara`), ～なきゃ / ～なくてもいい (`nakereba`), ～くなる / ～になる / ～く (`naru`), ～みたい / ～そう (`mitai`), ～ちゃう / ～てしまう (`te-shimau`), ～てみる (`te-miru`), だけ / しか (`dake`).
 
-268 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 山 外 きれい あ ビル 高い ここ どこ わかる いい コンビニ いらっしゃいませ うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う 出す まだ お願い 卵 これ ビール 熱い ゆっくり ラーメン屋 店長 バイト やる 朝 おはよう 眠い ゲーム 好き 今夜 コーヒー 飲む ありがとう 今日 ゴミ 日 はい おいしい お願いします すみません ちょっと 待つ 負ける もう 一回 休み マンガ 店 じゃあ おもしろい よろしくお願いします うるさい ベース ごめん 洗濯 雨 降る ライブ 行く 楽しみ 春 公園 桜 写真 撮る 友達 電話 母 元気 夏 暑い 水 祭り 花火 見る あれ あそこ どれ 夜 空 一緒に 一緒 会社 仕事 頑張る 秋 寒い 帰る 新しい 曲 歌う 冬 雪 来年 最後 寂しい 本当に いる 荷物 大学 この 今 僕 スーツ 俺 する 何 ある また こんばんは いつも みんな 誰 読む そう 歌 声 知る 聞く 私 バンド 明日 疲れる こんな 一人 どう 大丈夫 敬語 ほら 同じ ノート たくさん 作る オープン マイク 言う ライブハウス こっち ギター 楽しい 次 無理 最高 思う たぶん できる 忙しい 去年 毎日 練習 考える 名前 書く 字 なんで 怒る バカ 久しぶり 動画 送る 出る 忘れる 緊張する 手 ステージ 笑う 一人で 終わる 静か そんな そこ 持つ 弾く ドラム 音 上手 三 人 スタジオ 借りる 聞こえる 一番 もし 勝つ 違う 決める 有名 話す 全然 絶対 いつ ちゃんと 自分 優しい 汗 すぐ 三日 あの うれしい なる 一つ それ ない すごい 時々 絵 描く かっこいい 顔 怖い 言葉 それから 難しい 会う エアコン 死ぬ アイス 切れる 弦 三本 寝る 上 最初 三つ 前 ずっと 泣く もっと 長い あまり 子供 拍手する いくつ 冷たい おやすみ 私たち ほか 俺たち 始まる 今年 呼ぶ 中 強い 下 近く かわいい 悪い
+268 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 山 外 きれい あ ビル 高い ここ どこ わかる いい コンビニ いらっしゃいませ うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う 出す まだ お願い 卵 これ ビール 熱い ゆっくり ラーメン屋 店長 バイト やる 朝 おはよう 眠い ゲーム 好き 今夜 コーヒー 飲む ありがとう 今日 ゴミ 日 はい おいしい お願いします すみません ちょっと 待つ 負ける もう 一回 休み マンガ 店 じゃあ おもしろい よろしくお願いします うるさい ベース ごめん 洗濯 雨 降る ライブ 行く 楽しみ 春 公園 桜 写真 撮る 友達 電話 母 元気 夏 暑い 水 祭り 花火 見る あれ あそこ どれ 夜 空 一緒に 一緒 会社 仕事 頑張る 秋 寒い 帰る 新しい 曲 歌う 冬 雪 来年 最後 寂しい 本当に いる 荷物 大学 この 今 僕 スーツ 俺 する 何 ある また こんばんは いつも みんな 誰 読む そう 歌 声 知る 聞く 私 バンド 明日 疲れる こんな 一人 どう 大丈夫 敬語 ほら 同じ ノート たくさん 作る オープンマイク マイク 言う ライブハウス こっち ギター 楽しい 次 無理 最高 思う たぶん できる 忙しい 去年 毎日 練習 考える 名前 書く 字 なんで 怒る バカ 久しぶり 動画 送る 出る 忘れる 緊張する 手 ステージ 笑う 一人で 終わる 静か そんな そこ 持つ 弾く ドラム 音 上手 三 人 スタジオ 借りる 聞こえる 一番 もし 勝つ 違う 決める 有名 話す 全然 絶対 いつ ちゃんと 自分 優しい 汗 すぐ 三日 あの うれしい なる 一つ それ ない すごい 時々 絵 描く かっこいい 顔 怖い 言葉 それから 難しい 会う エアコン 死ぬ アイス 切れる 弦 三本 寝る 上 最初 三つ 前 ずっと 泣く もっと 長い あまり 子供 拍手する いくつ 冷たい おやすみ 私たち ほか 俺たち 始まる 今年 呼ぶ 中 強い 下 近く かわいい 悪い
