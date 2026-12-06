@@ -168,16 +168,17 @@
     "summary": "Staff, strangers and bosses speak politely: verbs end in ます, and \"is\" is です. か on the end makes it a question: やりますか, will you?",
     "parts": [
       ["バイト、やりますか？", "Would you like the job?"],
-      "ます goes on a verb's stem, as ～たい does: 食べます, 買います. Its past is ～ました: やりました, did.",
-      "か on a polite sentence makes it a question. With friends, a rising voice is enough: やる？",
-      ["ラーメン、うまいですか？", "Is the ramen good?"]
+      "ます goes on a verb's stem, as ～たい does: やります, 食べます. With friends, a rising voice makes the question: やる？",
+      ["ラーメン、うまいですか？", "Is the ramen good?"],
+      "Unlike だ, です can follow an i-adjective: うまいです. The past of ます is ～ました: 食べました, ate."
     ],
     "forms": {
       "head": ["Plain", "Polite"],
       "rows": [
         ["やる", "やります", "do"],
         ["食べる", "食べます", "eat"],
-        ["やった", "やりました", "did"]
+        ["うまい", "うまいです", "is good"],
+        ["食べた", "食べました", "ate"]
       ]
     },
     "more": [

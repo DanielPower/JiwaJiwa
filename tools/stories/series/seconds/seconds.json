@@ -1,15 +1,16 @@
 {
   "title": "Seconds",
-  "plot": "Still hungry, Alex orders seconds, and the manager asks about the job.",
+  "plot": "Still hungry, Alex has a second bowl, and tells the manager he's in.",
   "paragraphs": [
-    [["ラーメンを食べた。", "I ate my ramen."], ["うまかった。", "It was great."]],
+    [["ラーメンを食べた。", "I ate my ramen."], ["うまかった！", "It was great!"]],
+    {"note": "食べた is 食べる in the past. 食べる just drops る for た; わかる is another kind of verb, and becomes わかった."},
     [["ユキ|「アレックス、お腹は？」", "\"How's your stomach, Alex?\""], ["アレックス|「…すいた。」", "\"…Still hungry.\""]],
-    [["ユキ|「卵、食べたい？」", "\"Want an egg?\""], ["アレックス|「食べたい！」", "\"Yes!\""]],
-    [["ユキ|「ラーメンも？」", "\"More ramen too?\""], ["アレックス|「…うん、ラーメンも！」", "\"…Yeah, ramen too!\""]],
-    [["食券を買った。", "I bought another ticket."]],
+    [["ユキ|「ラーメン、まだ食べたい？」", "\"Still want more ramen?\""], ["アレックス|「…うん、食べたい！」", "\"…Yeah, I do!\""]],
+    [["ラーメンの食券を買った。", "I bought a ticket for another bowl."], ["ラーメンが来た。", "The ramen came."]],
     [["店長が来た。", "The manager came over."]],
-    [["店長|「うまいですか？」", "\"Good?\""], ["アレックス|「うまい！熱い！」", "\"Great! Hot!\""], ["ユキ|「ゆっくりね。」", "\"Take it slow.\""]],
-    [["店長|「アレックスさん、バイトは？」", "\"So, Alex, about the job?\""], ["アレックス|「…まだ、食べたい。」", "\"…I still want to eat.\""]],
-    [["ユキ|「お腹、大きいね。」", "\"Your belly's huge.\""], ["アレックス|「…うん。」", "\"…Yeah.\""]]
+    [["店長|「アレックスさん、バイトは、やりますか？」", "\"So, Alex, will you take the job?\""]],
+    [["アレックス|「うん！…あ、やります！」", "\"Yeah! …I mean, yes, I will!\""]],
+    [["ユキ|「お腹、大きいね。」", "\"Your belly's huge.\""], ["アレックス|「…うん。」", "\"…Yeah.\""]],
+    [["うまいラーメン。", "Great ramen."], ["いいバイト。", "A good job."], ["日本、いい！", "Japan's great!"]]
   ]
 }
