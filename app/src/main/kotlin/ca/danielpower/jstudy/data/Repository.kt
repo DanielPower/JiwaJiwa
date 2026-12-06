@@ -1745,8 +1745,10 @@ class Repository internal constructor(
      * and forgotten, and start its new words. Returns the words started. Done
      * apart, a failure part way left a chapter read whose words never started.
      */
-    fun finishChapter(story: SavedStory, now: Long, lookedUp: Set<Long>, forgotten: Set<Long>): List<Long> =
-        store.transaction {
+    fun finishChapter(story: SavedStory, now: Long, lookedUp: Set<Long>, forgotten: Set<Long>): List<Long> {
+        // Waited for before writing, so other writes don't wait on an update's unpacking.
+        if (!isWarmUp(story)) dictionary
+        return store.transaction {
             markStoryRead(story.id, now)
             if (readerPlace()?.storyId == story.id) clearReaderPlace()
             // A warm-up's words aren't learned there: they come back when the stories meet them.
@@ -1759,6 +1761,7 @@ class Repository internal constructor(
                 startStoryWords(story, now)
             }
         }
+    }
 
     /**
      * Finishing a story: its words you haven't started, or said you know,
