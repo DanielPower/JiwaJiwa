@@ -131,11 +131,11 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Stepper("New words per day", "${s.newPerDay}", "Fewer new words per day", "More new words per day") { d ->
+            Stepper("About how many new words a day", "${s.newPerDay}", "Fewer new words per day", "More new words per day") { d ->
                 update { s.copy(newPerDay = (s.newPerDay + d * 5).coerceIn(5, 100)) }
             }
             Text(
-                "A suggestion, never a lock. Past it, stories with nothing new come first, and you can always learn more.",
+                "A guide, never a lock. Past it, stories with nothing new come first, and you can always learn more.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

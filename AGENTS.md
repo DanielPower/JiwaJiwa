@@ -699,7 +699,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   one-time note in its place (`library_note`). The path bar counts no
   library story. A chapter's end page lists in "You met" only people new
   to you, not ones met in another chapter you've read.
-- Pace (`Pace` in `core/Session.kt`, `Repository.pace`): a soft daily limit on new words
+- Pace (`Pace` in `core/Session.kt`, `Repository.pace`): a soft daily limit, a guide ("about 20 new words a day", never a cap; #876) on new words
   started (`newPerDay`, default 20, from the rollover hour), and a
   review nudge (`reviewNudge`, default 50 due, 0 for off). "I know this",
   Renshuu imports and reading-level pre-fill (Daniel,
@@ -713,7 +713,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   Title · 3 new words"), with reviews under it; past the review nudge,
   reviews lead and Next goes under them (#282: offering a chapter with
   nothing new there skipped ahead in the story). Nothing is ever locked
-  by it.
+  by it. The meter reads "5 of about 20 words today" within the guide and "40 new words today" past it, never "40 of 20" (`Pace.todayLine`); the Read tab's heading for chapters with nothing new is "Chapters with no new words" and Home's card "Next · no new words", so neither contradicts "That's 21 new today" above it.
   Unlocked production cards in reviews fill what's left of the limit.
 - The path starts at the first chapter with something new to you: a word
   to learn, grammar not met or kana you didn't read at setup (core

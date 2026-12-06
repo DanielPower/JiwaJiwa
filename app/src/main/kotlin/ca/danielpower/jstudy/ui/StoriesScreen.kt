@@ -337,7 +337,7 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
         // Asked for under the limit, the list says enough on its own.
         if (pace!!.nudge) add(ReadRow.Nudge(pace))
         if (state.nothingNew.isNotEmpty()) {
-            add(ReadRow.Label("Nothing new to learn", gap = pace.nudge))
+            add(ReadRow.Label("Chapters with no new words", gap = pace.nudge))
             state.nothingNew.forEach { add(ReadRow.NothingNew(it)) }
         } else {
             add(ReadRow.NoneWithNothingNew)
@@ -983,7 +983,7 @@ private fun PaceMeter(pace: Pace) {
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             SectionLabel("New vocabulary", Modifier.align(Alignment.CenterVertically))
             Text(
-                "${pace.newToday} of ${pace.limit} words today",
+                pace.todayLine,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.CenterVertically),
@@ -1418,10 +1418,10 @@ fun LimitSheet(prompt: LimitPrompt, vm: AppViewModel) {
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        SectionLabel(listOfNotNull(prompt.chapter, "Over today's limit").joinToString(" · "))
+        SectionLabel(listOfNotNull(prompt.chapter, "A lot for one day").joinToString(" · "))
         Text(prompt.title, style = MaterialTheme.typography.titleLarge)
         Text(
-            "You've started ${prompt.newToday} new words today. This adds ${prompt.adding} more.",
+            "You've started ${prompt.newToday} new words today, more than a day usually needs. This adds ${prompt.adding} more.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
