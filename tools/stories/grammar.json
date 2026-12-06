@@ -346,7 +346,7 @@
     "id": "janai", "title": "～じゃない", "title_en": "Isn't", "points": ["janai"],
     "summary": "～じゃない after a noun or na-adjective is the plain \"isn't\": 仕事じゃない, it's not work. Said with a rise, it asks \"isn't it?\".",
     "parts": [
-      ["ゲームは、仕事じゃないよ。", "Games aren't work, you know."],
+      ["ゲームは、まだ仕事じゃないね。", "Games aren't work yet, huh."],
       "～じゃない is the negative of だ, the way ～ない is the negative of a verb. With です it's ～じゃないです.",
       ["コンビニじゃない？", "Isn't that a konbini?"],
       "With a rise, ～じゃない？ asks the listener to agree."
@@ -359,7 +359,7 @@
     "id": "jan", "title": "じゃん", "title_en": "See? You know", "points": ["jan"], "early": true,
     "summary": "じゃん at the end of a sentence says something as a fact the listener can see too: いいじゃん, it's good, see?",
     "parts": [
-      ["ユキさん、歌、うまいじゃん…", "Yuki's a really good singer…"],
+      ["ユキさん、歌、うまいじゃん…", "Hey, Yuki can really sing…"],
       "じゃん is short for ～じゃない, said flat, not asked. Friends use it, and it goes after anything: いいじゃん, うまいじゃん.",
       ["いい歌じゃん。", "That's a good song, you know."]
     ]
@@ -661,7 +661,7 @@
     "summary": "だけ after a word means only that: 一回だけ, just once.",
     "parts": [
       ["部屋だけの歌だった。", "It was a song only her room knew."],
-      "だけ goes right after the word it's about, and says that's all there is: 一回だけ (only once), 僕だけ (only me)."
+      "だけ goes right after the word it's about, and says that's all there is: 一回だけ (only once), 僕だけ (only me). Add の to use it before a noun: 部屋だけの歌, a song just for her room."
     ]
   },
   {
