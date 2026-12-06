@@ -45,4 +45,16 @@ class ProgressStoriesTest {
         assertEquals(2, nowIn(path, "stalls", setOf("sora", "stalls")))
         assertEquals(2, nowIn(path, "housemate", setOf("sora")))
     }
+
+    @Test
+    fun `while Home offers something off the path you stay in the story you're reading, not the first on the main line (#875)`() {
+        // New Housemate read, Kenta's First Job not started, The Band part way: past the day's limit Home offers a library chapter.
+        val path = listOf(series("housemate", 2, read = 2), series("job", 10, read = 0), series("band", 24, read = 7))
+        assertEquals(2, nowIn(path, next = "rush-hour", offMain = emptySet(), reading = "band"))
+        assertEquals(2, nowIn(path, next = null, offMain = emptySet(), reading = "band"))
+        // Home's pick still comes first, and a finished or uncounted story you read last falls back to the main line.
+        assertEquals(1, nowIn(path, next = "job", offMain = emptySet(), reading = "band"))
+        assertEquals(1, nowIn(path, next = null, offMain = emptySet(), reading = "housemate"))
+        assertEquals(1, nowIn(path, next = null, offMain = emptySet(), reading = "rush-hour"))
+    }
 }

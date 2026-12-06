@@ -456,7 +456,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
         items(rows, key = { it.key }, contentType = { it::class }) { row ->
             when (row) {
                 ReadRow.Title -> Text("Read", style = MaterialTheme.typography.headlineMedium)
-                ReadRow.Progress -> PathProgress(state.path, state.next?.series?.id, state.offMain)
+                ReadRow.Progress -> PathProgress(state.path, state.next?.series?.id, state.offMain, state.reading)
                 is ReadRow.PaceMeter -> PaceMeter(row.pace)
                 is ReadRow.Nudge -> NudgeCard(row.pace, onReview = vm::startReview)
                 // Headings, so TalkBack can jump from the path to the library to what's locked.
@@ -915,7 +915,7 @@ private fun StoryOrigin(text: String) {
  * chapters and filled as far as you've read it. Library stories aren't counted.
  */
 @Composable
-private fun PathProgress(path: List<SeriesEntry>, next: String?, offMain: Set<String>) {
+private fun PathProgress(path: List<SeriesEntry>, next: String?, offMain: Set<String>, reading: String?) {
     val main = progressStories(path)
     if (main.isEmpty()) return
     val seal = MaterialTheme.colorScheme.primary
@@ -938,7 +938,7 @@ private fun PathProgress(path: List<SeriesEntry>, next: String?, offMain: Set<St
             }
         }
         Text(
-            whereLine(main, nowIn(main, next, offMain), SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)),
+            whereLine(main, nowIn(main, next, offMain, reading), SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)),
             style = MaterialTheme.typography.labelMedium,
             color = muted,
         )
