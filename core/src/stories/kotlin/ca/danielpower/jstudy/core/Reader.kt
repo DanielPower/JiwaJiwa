@@ -149,7 +149,7 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
      * [names] are always names, never words: リン the guitarist, not 燐.
      */
     fun words(paragraph: String, readings: Map<String, String> = emptyMap(), names: Set<String> = emptySet()): List<ReadingWord> {
-        val tokens = purposeStems(kanaNouns(loanwords(keepWhole(Tokens.repair(tokenizer.tokenize(paragraph).map { it.morpheme() })), names)))
+        val tokens = purposeStems(kanaNouns(loanwords(joinNames(keepWhole(Tokens.repair(tokenizer.tokenize(paragraph).map { it.morpheme() })), names), names)))
         val out = ArrayList<ReadingWord>()
         // The tokens each word was made from, for placing grammar points.
         val spans = ArrayList<IntRange>()
@@ -406,6 +406,29 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
             val text = tokens.subList(i, stop).joinToString("") { it.surface }
             joins[text] = tokens.subList(i, stop).joinToString("・") { it.surface }
             out += Morpheme(text, "名詞", "一般", "*", "*", "*", text, text)
+            i = stop
+        }
+        return out
+    }
+
+    /**
+     * A katakana name the tokenizer splits into pieces it knows (ナナミ as
+     * ナ・ナミ): one token again, so it's read as the name it is.
+     */
+    private fun joinNames(tokens: List<Morpheme>, names: Set<String>): List<Morpheme> {
+        fun katakana(t: Morpheme) = t.surface.isNotEmpty() && t.surface.all { it in 'ァ'..'ヺ' || it == 'ー' }
+        val out = ArrayList<Morpheme>(tokens.size)
+        var i = 0
+        while (i < tokens.size) {
+            var end = i
+            while (end < tokens.size && katakana(tokens[end])) end++
+            val stop = (end downTo i + 2).firstOrNull { stop -> tokens.subList(i, stop).joinToString("") { it.surface } in names }
+            if (stop == null) {
+                out += tokens[i++]
+                continue
+            }
+            val text = tokens.subList(i, stop).joinToString("") { it.surface }
+            out += Morpheme(text, "名詞", "固有名詞", "人名", "*", "*", text, text)
             i = stop
         }
         return out

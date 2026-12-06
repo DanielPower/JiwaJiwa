@@ -114,6 +114,11 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | エリカ (The Mirror at the Back, 29) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
 | 上田さん (Erika's neighbor, in her seventies) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
 | 鏡の男の子 (the boy in the mirror, about ten) | 陽菜 Hina | Fish official | `bf5634e34ee5489991fe687ad0d202c5` | Fish Official |
+| ホノカ (The Last Boxes, 27) | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
+| ホノカの母 (Honoka's mother, on the phone) | 陽子 Yoko | Fish official | `d0c0671126c449a786160aeeae2ad737` | Fish Official |
+| ウメ (Yone's old friend, about eighty) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
+| ヨシキ (works nights at a konbini, about twenty) | 涼太 Ryota | Fish official | `cbe9a9a0dde34b279a9e1b5da6e766b5` | Fish Official |
+| スズ (a girl of eight) | 陽菜 Hina | Fish official | `bf5634e34ee5489991fe687ad0d202c5` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -320,3 +325,14 @@ since a cast name keys its voice everywhere and 男の子 is a word the stories
 use. エリカ is not サエ, as first planned: サエ is already 森田さん's daughter
 in The inn in the mountains, and シオリ, tried next, is split by the reader
 into シ and オリ.
+
+The Last Boxes, a library story from Yuki's Song's end, has a cast of its
+own, all in voices already cast off its walk, so no reader of it has heard
+them as anyone else. ホノカ, 27, is 七海 Nanami, the soft young woman's
+voice that plays Mai and Mina in other library stories. Her mother, heard
+only on the phone, is 陽子 Yoko, as the other library stories' mothers
+are. ウメ, about eighty, is the community おばあちゃん voice: Fish still has
+no official elderly woman, and reusing it adds nothing to the DAN-50 list.
+ヨシキ, about twenty, is 涼太 Ryota, a young man's voice cast only in stories
+off its walk. スズ, eight, is 陽菜 Hina, the softer official
+child's voice, as Haru's young neighbor ソウタ is.

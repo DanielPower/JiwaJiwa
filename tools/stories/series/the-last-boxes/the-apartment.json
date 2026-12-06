@@ -1,0 +1,29 @@
+{
+  "title": "The apartment",
+  "plot": "Honoka takes a week off work to clear out her great-aunt Yone's small Tokyo apartment, and finds it full of boxes, each with someone's name on it. One has her own name, and a note to open it last.",
+  "meets": [
+    {"name": "ホノカ", "about": "Twenty-seven; clearing out her great-aunt's apartment", "voice": "woman"},
+    {"name": "ホノカの母", "about": "Honoka's mother; Yone was her aunt", "voice": "woman", "pitch": 0.92}
+  ],
+  "paragraphs": [
+    [["東京の駅の近くに、小さい部屋がある。", "Near a station in Tokyo was a small apartment."], ["ヨネさんの部屋だ。", "It was Yone-san's."]],
+    [["ヨネさんは、ホノカのお母さんのおばさんだ。", "Yone-san was Honoka's mother's aunt."], ["ずっと、ここに一人でいた。", "She had lived here alone for years."], ["でも、ヨネさんは、もういない。", "But Yone-san was gone now."]],
+    [["ホノカは、子供のときに、ヨネさんに会っただけだ。", "Honoka had only met Yone-san once, as a child."], ["顔も、あまり覚えていない。", "She hardly remembered her face."]],
+    [["ホノカは、仕事を休んで、ここに来た。", "Honoka had taken time off work to come here."], ["土曜日まで、毎日、部屋を片付ける。", "Every day until Saturday, she would work on clearing out the apartment."]],
+    [["ホノカは、部屋に入って、中を見た。", "Honoka went into the apartment and looked around."], ["部屋の中に、箱がたくさんある。", "The room was full of boxes."], ["机の上にも、窓の前にも、箱がある。", "There were boxes on the desk, and boxes in front of the window."]],
+    [["箱には、全部、黒い字で名前がある。", "Every box had a name on it, in black."], ["ヨネさんの字だ。", "Yone-san's handwriting."]],
+    [["『ウメちゃん』", "\"Ume-chan.\""], ["『ヨシキくん』", "\"Yoshiki-kun.\""], ["『スズちゃん』", "\"Suzu-chan.\""]],
+    [["ホノカは、誰も知らない。", "Honoka didn't know any of them."]],
+    [["最後の箱の前で、ホノカは止まった。", "At the last box, Honoka stopped."], ["その箱の名前は、ホノカちゃん。", "The name on it was Honoka-chan."], ["自分の名前だ。", "Her own name."], ["その下に、赤い字で、もう一つ。", "And under it, in red, one more thing."]],
+    [["『最後に開けてね』", "\"Open this one last.\""]],
+    [["ホノカは、箱の前に座って、お母さんに電話した。", "Honoka sat down by the box and called her mother."]],
+    [["ホノカ|「お母さん、ヨネさんの部屋、箱がたくさんあるよ。」", "\"Mom, Yone-san's place is full of boxes.\""], ["ホノカ|「全部に、名前がある。ウメちゃん、ヨシキくん、スズちゃん。知ってる？」", "\"Every one has a name on it. Ume-chan, Yoshiki-kun, Suzu-chan. Do you know them?\""], ["ホノカの母|「知らない。ヨネさんは、ちょっとおもしろい人だったから。」", "\"No. Yone-san was a bit of a character, you know.\""], ["ホノカの母|「でも、いい人だったよ。」", "\"But she was a good person.\""], ["ホノカの母|「私も、ここには、あまり来なかった。東京は遠いから。」", "\"I hardly ever came here either. Tokyo's so far.\""]],
+    [["ホノカ|「私の箱も、あるよ。」", "\"There's a box for me too.\""], ["ホノカの母|「ホノカの？どうして？」", "\"For you? Why?\""], ["ホノカ|「わからない。でも、まだ開けない。」", "\"No idea. But I'm not opening it yet.\""], ["ホノカの母|「うん。大変だね。毎日、電話してね。」", "\"Okay. That's a lot. Call me every day.\""]],
+    [["それから、ホノカは窓を開けて、部屋を片付けた。", "Then Honoka opened the window and set to work on the apartment."], ["本は、ここ。", "Books, here."], ["写真は、そこ。", "Photos, there."], ["ヨネさんの物は、少ない。", "Yone-san didn't have much."], ["小さい机と、小さい窓と、本が少し。", "A small desk, a small window, a few books."], ["でも、箱だけは、たくさんある。", "But there were plenty of boxes."]],
+    [["ホノカは、写真を少し見た。", "Honoka looked through a few of the photos."], ["写真の中のヨネさんは、いつも笑っている。", "In every one, Yone-san was laughing."], ["いつも、誰かと一緒だ。", "And always with someone."], ["ホノカの知らない人と、知らない店で。", "People Honoka didn't know, in places she didn't know."]],
+    [["夜、ホノカは机の上のノートを見た。", "That night, Honoka looked at the notebook on the desk."], ["中に、絵がある。", "There was a drawing inside."], ["駅と、道と、家。", "A station, streets and houses."], ["絵の中に、名前が三つある。", "There were three names in it."], ["ウメちゃん、ヨシキくん、スズちゃん。", "Ume-chan, Yoshiki-kun, Suzu-chan."]],
+    [["ホノカは、ウメちゃんの箱を持った。", "Honoka picked up Ume-chan's box."], ["長い箱だ。", "It was a long box."]],
+    [["ホノカ|「明日、これを渡しに行くね、ヨネさん。」", "\"I'll take this over tomorrow, Yone-san.\""]],
+    [["自分の箱は、まだ開けない。", "She left her own box closed for now."]]
+  ]
+}
