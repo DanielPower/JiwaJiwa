@@ -14,13 +14,19 @@ object ReadLevel {
     /** No level: every word starts new. Levels are 5 (N5) to 1 (N1). */
     const val NONE = 0
 
-    /** First reviews from filling in a level come at most about this many a day, over at least [SPREAD_MIN] days. */
-    const val FIRST_REVIEWS_PER_DAY = 15
+    /**
+     * First reviews from filling in a level come at most about this many a day, over at least [SPREAD_MIN]
+     * days. 10, not 15 (#793): with a reader's story cards, 15 a day came due faster than the daily
+     * review budget ([ReviewBudget]) could take them, and the rest piled up behind it.
+     */
+    const val FIRST_REVIEWS_PER_DAY = 10
     const val SPREAD_MIN = 30
 
     /**
      * New English → Japanese cards a day for filled-in words, a cap of their own (#400): at the
      * general new-word rate they doubled a new learner's first weeks, which setup says come "now and then".
+     * Only a filled word that's an ordinary card has one ([FillStatus.ORDINARY]), and it waits on the
+     * daily budget too ([ReviewBudget]): three chapters a day bring in about six (#793).
      */
     const val NEW_PRODUCTION_PER_DAY = 5
 
@@ -87,7 +93,7 @@ object ReadLevel {
      * The day, counted from the fill, of each filled-in word's first review, from its stability
      * in [days] by word id: a light trickle, as setup promises (#325). The batch spreads evenly
      * at most [FIRST_REVIEWS_PER_DAY] a day, over at least [SPREAD_MIN] days and never less than
-     * the longest stability, so an N1 fill takes about 17 months (N5 about six weeks). Words of the
+     * the longest stability, so an N1 fill takes about two years (N5 about ten weeks). Words of the
      * level you read at come first, as the shortest stability, then the easier levels, each by
      * [ranks] (frequency, most used first; unranked last), then by id, so it's the same every time.
      */

@@ -213,19 +213,35 @@ class CardsTest {
     }
 
     @Test
-    fun `a word filled in by level holds its English to Japanese card until it's answered right`() {
+    fun `a word filled in by level gets no English to Japanese card from its first answer or a read`() {
         val now = at("2026-10-10T20:00")
         val known = reviewer.markKnownFor(Card(id = 1, wordId = 7, direction = Direction.RECOGNITION), WordProgress(7), 15, 40, now)
         assertFalse(known.unlockedProduction)
         assertFalse(known.progress.productionUnlocked)
         val right = reviewer.answer(known.card, known.progress, correct = true, now = known.card.dueAt)
-        assertTrue(right.unlockedProduction)
+        assertFalse(right.unlockedProduction)
+        assertFalse(right.progress.productionUnlocked)
         val wrong = reviewer.answer(known.card, known.progress, correct = false, now = known.card.dueAt)
         assertFalse(wrong.unlockedProduction)
+        assertFalse(reviewer.read(known.card, known.progress, now + 2 * 86_400_000, filled = true).progress.productionUnlocked)
+        // An ordinary card, as a story word's, unlocks it the usual way.
+        assertTrue(reviewer.answer(known.card, known.progress, correct = true, now = known.card.dueAt, filled = false).unlockedProduction)
     }
 
     @Test
-    fun `meeting a word filled in by level in a story releases its English to Japanese card, once`() {
+    fun `a filled word's first answer settles it, and a chapter that brings it in or a look-up makes it ordinary`() {
+        assertEquals(FillStatus.KNOWN, FillStatus.answered(correct = true))
+        assertEquals(FillStatus.ORDINARY, FillStatus.answered(correct = false))
+        assertEquals(FillStatus.KNOWN, FillStatus.read(FillStatus.KNOWN, lookedUp = false, bringsIn = false))
+        assertNull(FillStatus.read(null, lookedUp = false, bringsIn = false))
+        assertEquals(FillStatus.ORDINARY, FillStatus.read(FillStatus.KNOWN, lookedUp = true, bringsIn = false))
+        assertEquals(FillStatus.ORDINARY, FillStatus.read(null, lookedUp = false, bringsIn = true))
+        assertEquals(FillStatus.ORDINARY, FillStatus.read(FillStatus.ORDINARY, lookedUp = false, bringsIn = false))
+        for (s in FillStatus.entries) assertEquals(s, FillStatus.of(s.value))
+    }
+
+    @Test
+    fun `a word filled in by level becoming ordinary releases its English to Japanese card, once`() {
         val now = at("2026-10-10T20:00")
         val known = reviewer.markKnownFor(Card(id = 1, wordId = 7, direction = Direction.RECOGNITION), WordProgress(7), 15, 40, now)
         val met = reviewer.meet(known.card, known.progress)
@@ -247,7 +263,6 @@ class CardsTest {
         assertEquals(1, read.card.reps)
         assertTrue(read.card.stability!! > 15.0)
         assertTrue(read.card.dueAt > known.card.dueAt, "its first review moves back")
-        assertTrue(read.progress.productionUnlocked)
         assertFalse(reviewer.readCounts(read.card, now + 86_400_000), "after that, only once it's due")
     }
 
@@ -300,7 +315,7 @@ class CardsTest {
         assertEquals(Reviewer.KNOWN_STABILITY, right.card.stability)
         assertEquals(clock.startOf(day + 29), right.card.dueAt)
         assertEquals(MasteryRules.OFF_AT - 1, right.progress.mastery)
-        assertTrue(right.unlockedProduction)
+        assertFalse(right.unlockedProduction)
         assertEquals(LogKind.ANSWER, right.log.kind)
         assertEquals(Reviewer.KNOWN_STABILITY to right.card.dueAt, right.log.stabilityAfter to right.log.dueAt)
         assertEquals(50 to 69, right.log.masteryBefore to right.log.masteryAfter)
@@ -330,12 +345,6 @@ class CardsTest {
         assertTrue(answers.all { it.card.stability == Reviewer.KNOWN_STABILITY && it.progress.mastery == MasteryRules.OFF_AT - 1 })
         assertTrue(answers.all { it.log.dueAt == it.card.dueAt })
 
-        // A filled word's English → Japanese card too.
-        val production = Card(id = 2, wordId = 7, direction = Direction.PRODUCTION)
-        val unlocked = WordProgress(7, mastery = 69, productionUnlocked = true)
-        val firstAnswers = (1..200).map { reviewer.answer(production, unlocked, correct = true, now = reviewAt, fuzz = fuzz, filled = true) }
-        assertEquals(29L..58L, firstAnswers.minOf { clock.dayOf(it.card.dueAt) - day }..firstAnswers.maxOf { clock.dayOf(it.card.dueAt) - day })
-
         // A word that isn't filled in keeps FSRS's own fuzz, a few days either side.
         val story = reviewer.answer(answers.first().card.copy(startSource = StartSource.STORY, dueAt = reviewAt), known.progress, correct = true, now = reviewAt, fuzz = fuzz)
         val plain = reviewer.answer(answers.first().card.copy(startSource = StartSource.STORY, dueAt = reviewAt), known.progress, correct = true, now = reviewAt)
@@ -362,24 +371,16 @@ class CardsTest {
     }
 
     @Test
-    fun `a filled-in word's English to Japanese card answered right the first time is known for about a month`() {
+    fun `an English to Japanese card goes through its steps, whoever filled in its word`() {
         val now = at("2026-10-12T20:00")
-        val today = clock.dayOf(now)
         val card = Card(id = 2, wordId = 7, direction = Direction.PRODUCTION)
         val progress = WordProgress(7, mastery = 70, productionUnlocked = true)
-        val right = reviewer.answer(card, progress, correct = true, now = now, filled = true)
-        assertEquals(CardState.REVIEW, right.card.state)
-        assertNull(right.card.step)
-        assertEquals(Reviewer.KNOWN_STABILITY, right.card.stability)
-        assertEquals(clock.startOf(today + 29), right.card.dueAt)
-        // Started today, under the filled-in words' own cap; production leaves mastery alone.
-        assertEquals(today, right.card.introducedDay)
-        assertEquals(progress, right.progress)
-        assertFalse(right.unlockedProduction)
-
-        // A story word's card goes through its steps, as always.
-        val story = reviewer.answer(card, progress, correct = true, now = now)
-        assertEquals(CardState.LEARNING, story.card.state)
+        // Only an ordinary card has one (#793), so it never jumps to a month as the first review does.
+        for (filled in listOf(true, false)) {
+            val right = reviewer.answer(card, progress, correct = true, now = now, filled = filled)
+            assertEquals(CardState.LEARNING, right.card.state)
+            assertEquals(progress, right.progress)
+        }
     }
 
     @Test
@@ -391,8 +392,8 @@ class CardsTest {
         val relearned = reviewer.answer(missed.card, missed.progress, correct = true, now = missed.card.dueAt)
         assertEquals(CardState.REVIEW, relearned.card.state)
         assertTrue(relearned.card.stability!! < 7, "relearning gave ${relearned.card.stability}")
-        // Its later Right answers climb the usual way too.
-        val later = reviewer.answer(relearned.card, relearned.progress, correct = true, now = relearned.card.dueAt)
+        // An ordinary card now ([FillStatus.ORDINARY]): its later Right answers climb the usual way too.
+        val later = reviewer.answer(relearned.card, relearned.progress, correct = true, now = relearned.card.dueAt, filled = false)
         val usual = reviewer.answer(relearned.card.copy(startSource = StartSource.STORY), relearned.progress, correct = true, now = relearned.card.dueAt)
         assertEquals(usual.card.stability, later.card.stability)
 

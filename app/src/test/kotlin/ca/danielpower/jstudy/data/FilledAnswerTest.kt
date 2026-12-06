@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Direction
+import ca.danielpower.jstudy.core.FillStatus
 import ca.danielpower.jstudy.core.Fsrs
 import ca.danielpower.jstudy.core.Reviewer
 import ca.danielpower.jstudy.core.StartSource
@@ -57,10 +58,13 @@ class FilledAnswerTest {
         val (right, undo) = repo.answer(before, correct = true, now = now)
         assertEquals(Reviewer.KNOWN_STABILITY, card(id).stability)
         assertTrue(daysOut(card(id)) in 29L..58L)
-        assertTrue(right.unlockedProduction)
+        // Known: out of reviews, with no English → Japanese card (#793).
+        assertTrue(!right.unlockedProduction)
+        assertEquals(FillStatus.KNOWN, store.fillStatus(7))
 
         repo.undo(undo)
         assertEquals(before, card(id))
+        assertNull(store.fillStatus(7))
         assertEquals(50, repo.progress(7).mastery)
         assertEquals(0, store.count("SELECT COUNT(*) FROM card WHERE word_id = 7 AND direction = ?", Direction.PRODUCTION.value))
 
@@ -71,17 +75,16 @@ class FilledAnswerTest {
     }
 
     @Test
-    fun aFilledWordsEnglishToJapaneseCardAnsweredRightFirstIsKnownForAboutAMonth() {
+    fun aFilledWordsEnglishToJapaneseCardClimbsTheUsualWay() {
+        // Only an ordinary card has one (#793), so it never jumps to a month.
         filled(7)
         val (right, _) = repo.answer(production(7), correct = true, now = now)
-        assertEquals(CardState.REVIEW, right.card.state)
-        assertEquals(Reviewer.KNOWN_STABILITY, right.card.stability)
-        assertTrue(daysOut(right.card) in 29L..58L)
+        assertEquals(CardState.LEARNING, right.card.state)
         assertEquals(StartSource.STORY, right.card.startSource)
     }
 
     @Test
-    fun undoingTheEnglishToJapaneseJumpPutsTheCardBackAsNew() {
+    fun undoingAnEnglishToJapaneseAnswerPutsTheCardBackAsNew() {
         filled(7)
         val before = production(7)
         val (_, undo) = repo.answer(before, correct = true, now = now)
