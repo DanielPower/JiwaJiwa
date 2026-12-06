@@ -2,7 +2,7 @@
 
 Written by `./gradlew -PcoreOnly=true :core:stories` from the chapter files here. Don't edit it by hand.
 
-Alex has a year in Japan on a working holiday visa. First, he has to get there, all the way to a share house in Shimokitazawa.
+Alex has a year in Japan on a working holiday visa. First he has to get there, then across Tokyo to a share house in Shimokitazawa.
 
 - Id `arrival`, 15 chapters.
 
@@ -62,7 +62,7 @@ Tokyo: tall buildings, with the mountains far behind. Shimokitazawa is still a t
 
 In the big station, Alex asks the way to Shimokitazawa, and two people point opposite ways.
 
-- 11 words; 0 new of 3 allowed.
+- 13 words; 0 new of 3 allowed.
 - New kana: コ ン ニ.
 
 ### 7. Lost (`arrival/lost`)
@@ -135,7 +135,7 @@ Yuki suggests the big-bowl ramen shop past the station.
 
 On the way to the ramen shop, Alex spots a konbini, and Yuki steers him past it.
 
-- 20 words; 0 new of 3 allowed.
+- 18 words; 0 new of 3 allowed.
 
 ## Known at the end
 

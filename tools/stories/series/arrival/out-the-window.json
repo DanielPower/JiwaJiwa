@@ -4,9 +4,9 @@
   "kana": ["れ"],
   "paragraphs": [
     [["山だ！", "Mountains!"], ["大きい山だ。", "Big ones."]],
-    [["外が、きれいだ。", "It's beautiful out there."], ["山が多い。", "So many mountains."]],
+    [["外、きれいだ。", "It's beautiful out there."], ["山が多い。", "So many mountains."]],
     {"note": "きれい, pretty, ends in い, but it isn't like 大きい, big: it takes だ, as in きれいだ, and 大きい never does. Say 大きい, not 大きいだ."},
-    [["下北沢、山が多い？", "Are there mountains in Shimokitazawa?"]],
+    [["下北沢、山が多い？", "Lots of mountains in Shimokitazawa?"]],
     [["日本、きれいだ！", "Japan's beautiful!"]]
   ]
 }

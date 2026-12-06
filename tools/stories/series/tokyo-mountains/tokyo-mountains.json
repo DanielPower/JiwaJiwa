@@ -5,9 +5,10 @@
   "paragraphs": [
     [["大きい駅だ。", "It's a huge station."], ["人が多い。", "Crowded, too."]],
     [["下北沢は、あっち？", "Is Shimokitazawa that way?"]],
-    [["男の人|「下北沢？あっち、あっち。」", "\"Shimokitazawa? That way, that way.\""]],
-    [["女の人|「下北沢は…あっち。」", "\"Shimokitazawa is… that way.\""]],
+    [["「下北沢？あっち、あっち。」", "\"Shimokitazawa? That way, that way.\" A man points one way."]],
+    [["「下北沢は…あっち。」", "\"Shimokitazawa is… that way.\" A woman points the other way."]],
     [["あっち？", "That way?"], ["あっち？", "Or that way?"]],
+    [["あっちが、多い！", "Too many \"that ways\"!"]],
     [["あっちだ！", "That way it is!"]]
   ]
 }

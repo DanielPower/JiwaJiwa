@@ -4,7 +4,9 @@
   "kana": ["が", "っ"],
   "paragraphs": [
     [["人が多い！", "So many people!"]],
-    [["下北沢。", "Shimokitazawa."], ["駅…あっち？", "So the station's… that way?"], ["あっちだ。", "That way."]],
+    [["下北沢。", "Shimokitazawa."]],
+    {"note": "下北沢, Shimokitazawa, is the part of Tokyo where Alex's share house is. Names aren't new words: tap one to see who or what it is."},
+    [["駅…あっち？", "So the station's… that way?"], ["あっちだ。", "That way."]],
     {"note": "A small っ doubles the sound after it: あっち is said acchi, with a short pause before the ch."},
     [["駅だ！", "The station!"], ["来た！", "Made it!"]],
     [["空港、大きかった。", "That airport was huge."], ["人が多かった！", "And so many people!"]],
