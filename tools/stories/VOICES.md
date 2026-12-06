@@ -66,6 +66,10 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | ケンタの叔父さん (Kenta's uncle, about fifty) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
 | ヒカル (narrates Curry for One) | 涼太 Ryota | Fish official | `cbe9a9a0dde34b279a9e1b5da6e766b5` | Fish Official |
 | ヒカルの母 (Hikaru's mother) | きょうこ Kyoko | Fish official | `b2d9d8db057042688a5e318b8f405bc2` | Fish Official |
+| ミナ (narrates The Umbrella Thief) | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
+| アヤ (Mina's coworker) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
+| ショウ (Mina's coworker) | 颯太 Sota | Fish official | `c496c7d0e93640a59a0befd78b47f39e` | Fish Official |
+| 大野さん (Mina's coworker, about sixty) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -170,3 +174,9 @@ The bakery on the hill, Haru's first apartment, Dad's first race, The inn in the
 narration as well as their lines. The kana clips in
 `app/src/main/assets/audio` are in the usual narrator's voice, so they come under
 DAN-50 too.
+
+The Umbrella Thief, from the end of The Band, has its own cast, all Fish
+official voices no one on its walk has. ミナ, 22, narrates in 七海 Nanami,
+the early-twenties voice ハル and メイ share in stories off this walk. アヤ is
+真央 Mao and ショウ is 颯太 Sota. 大野さん, about sixty, is 拓也 Takuya, not
+浩明 Hiroaki, who is 木村さん in The Share House on this walk.
