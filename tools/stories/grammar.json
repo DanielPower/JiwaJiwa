@@ -1304,5 +1304,70 @@
       ["この靴は、歩きやすい。", "These shoes are easy to walk in."],
       "Politely, add です: 食べやすいです. On some verbs, ～やすい means something happens easily: 忘れやすい, easy to forget."
     ]
+  },
+  {
+    "id": "hazu",
+    "title": "～はず",
+    "title_en": "Should be, supposed to",
+    "points": [
+      "hazu"
+    ],
+    "summary": "～はず says what ought to be true, from what you know: 着くはず, it should get there. It's your reasoning, not a promise.",
+    "parts": [
+      [
+        "ここのはずなんだけど…。",
+        "It's supposed to be here…"
+      ],
+      "はず goes after a plain form just as it is: 着く, 着いた, 来ない, 高い. After a noun it takes の (ここのはず), and after a word like 暇 it takes な (暇なはず). In speech it often ends on はず itself: 着くはず. Written, it's 着くはずだ.",
+      [
+        "電車は、もう着いたはずだ。",
+        "The train should have arrived by now."
+      ],
+      "It leans on facts you have: a map, a clock, what someone told you. With ～けど after it, things aren't turning out the way they should."
+    ],
+    "forms": {
+      "head": [
+        "Word",
+        "Should be"
+      ],
+      "rows": [
+        [
+          "着く",
+          "着くはず",
+          "arrive"
+        ],
+        [
+          "着いた",
+          "着いたはず",
+          "arrived"
+        ],
+        [
+          "来ない",
+          "来ないはず",
+          "not come"
+        ],
+        [
+          "高い",
+          "高いはず",
+          "expensive"
+        ],
+        [
+          "暇",
+          "暇なはず",
+          "free"
+        ],
+        [
+          "ここ",
+          "ここのはず",
+          "here"
+        ]
+      ]
+    },
+    "more": [
+      "English \"should\" also gives advice. はず never does: for advice, use ～ほうがいい: 休んだほうがいい, you should rest.",
+      "～と思う and ～でしょ are guesses of your own. ～はず says it follows from the facts: 四時に着くと思う, I think we'll get there at four; 四時に着くはず, we should get there at four.",
+      "～はずがない, or just はずない in speech, says it can't be so: そんなはずない, that can't be right.",
+      "Politely: 着くはずです."
+    ]
   }
 ]
