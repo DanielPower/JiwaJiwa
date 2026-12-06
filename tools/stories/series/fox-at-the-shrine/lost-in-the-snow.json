@@ -1,0 +1,35 @@
+{
+  "title": "Lost in the snow",
+  "plot": "In a heavy snow, Momo goes up to the shrine anyway, but the fox isn't there. She waits until dark, can't find the way home, and sits down in the snow to cry, until a small light comes toward her.",
+  "meets": [
+    {"name": "モモの母", "about": "Momo's mother; works far from home, and worries about Momo", "voice": "woman", "pitch": 1.0}
+  ],
+  "paragraphs": [
+    [["その日は、朝から雪がたくさん降っていた。", "That day, it had been snowing hard since morning."]],
+    [["モモの母|「モモ、今日は外に出ないで。雪がすごいから。」", "\"Momo, don't go out today. The snow's terrible.\""], ["モモ|「でも、きつねのご飯……。」", "\"But the fox's rice...\""], ["モモ|「すぐ帰るから！」", "\"I'll be right back!\""]],
+    [["午後、モモはご飯を持って、神社に行った。", "In the afternoon, Momo took the rice up to the shrine."]],
+    [["でも、神社に、きつねはいない。", "But the fox wasn't at the shrine."]],
+    [["モモ|「きつねさん？」", "\"Fox?\""], ["モモ|「ご飯、あるよ。」", "\"I've got your rice.\""]],
+    [["静かだ。", "It was quiet."], ["雪の音だけ。", "Only the sound of the snow."]],
+    [["モモは待った。", "Momo waited."], ["ずっと待った。", "She waited and waited."], ["でも、きつねは来ない。", "But the fox didn't come."]],
+    [["雪が、もっと強くなった。", "The snow came down harder."], ["空も、暗くなった。", "The sky grew dark too."]],
+    [["モモ|「……帰る。」", "\"...I'm going home.\""]],
+    [["でも、道がわからない。", "But she couldn't find the path."], ["前も後ろも、白い。", "Everything in front and behind was white."], ["モモは歩いた。", "Momo walked."], ["でも、家は、どこ？", "But where was the house?"]],
+    [["モモ|「ここ、どこ？」", "\"Where am I?\""]],
+    [["モモは、雪の中に座った。", "Momo sat down in the snow."], ["寒い。", "She was cold."], ["手も顔も、冷たい。", "Her hands and face were freezing."], ["モモは泣いた。", "Momo cried."]],
+    [["そして、向こうに、小さい光があった。", "And then, over there, there was a small light."]],
+    [["光は、ゆっくりモモの近くに来た。", "The light came slowly toward her."], ["光の中に、きつねがいた。", "In the light was the fox."]],
+    [["神社のきつね|「モモ、泣かないで。」", "\"Don't cry, Momo.\""], ["神社のきつね|「こっち。来て。」", "\"This way. Come.\""]],
+    [["きつねは、ゆっくり歩いた。", "The fox walked slowly."], ["モモは、きつねの後ろを歩いた。", "Momo walked behind it."], ["光は、ずっとモモの前にあった。", "The light stayed in front of her the whole way."]],
+    [["長い道だった。", "It was a long way."], ["でも、モモはもう怖くない。", "But Momo wasn't scared anymore."]],
+    [["そして、前に、家があった。", "And then, ahead, there was the house."]],
+    [["家の前に、お母さんとばあちゃんが立っていた。", "Her mom and her grandma were standing in front of the house."]],
+    [["モモの母|「モモ！」", "\"Momo!\""]],
+    [["お母さんは走って、モモの手を取った。", "Her mom ran to her and took her hands."], ["モモの母|「大丈夫？手が、とても冷たい……。」", "\"Are you OK? Your hands are freezing...\""], ["モモの母|「みんなで、ずっとモモを呼んでいたよ！」", "\"We've all been calling for you!\""]],
+    [["モモ|「ごめんなさい……。でも、きつねが……。」", "\"I'm sorry... But the fox...\""]],
+    [["モモは、後ろを見た。", "Momo looked back."], ["後ろには、白い雪だけ。", "Behind her there was only white snow."], ["光も、きつねも、もういない。", "The light and the fox were gone."]],
+    [["ばあちゃんは、山の上を見ていた。", "Grandma was looking up at the mountain."]],
+    [["モモのばあちゃん|「ありがとう。」", "\"Thank you.\""]],
+    [["とても小さい声だった。", "She said it very quietly."]]
+  ]
+}

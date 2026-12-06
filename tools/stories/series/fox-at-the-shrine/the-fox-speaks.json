@@ -1,0 +1,35 @@
+{
+  "title": "The fox speaks",
+  "plot": "Momo brings the fox rice every afternoon, and one cold day it thanks her. It has been alone at the shrine since people stopped coming, and it asks her to keep it a secret.",
+  "senses": {"不思議": "mysterious"},
+  "meets": [
+    {"name": "神社のきつね", "about": "A small fox that lives at the shrine on the mountain; older than it looks", "voice": "woman", "pitch": 0.9}
+  ],
+  "paragraphs": [
+    [["次の日も、その次の日も、モモはご飯を持って、神社に行った。", "The next day, and the day after that, Momo took rice up to the shrine."]],
+    [["きつねは、いつも神社の前で待っている。", "The fox was always waiting in front of the shrine."], ["そして、毎日、少しモモの近くに来る。", "And every day, it came a little closer to Momo."]],
+    [["その日は、とても寒かった。", "That day was very cold."], ["モモの手も、顔も、赤い。", "Momo's hands and face were red."]],
+    [["モモ|「今日のご飯は、卵もあるよ。」", "\"There's egg with the rice today.\""], ["モモは、ご飯を雪の上に置いた。", "Momo put the rice on the snow."]],
+    [["きつねは、ゆっくり食べた。", "The fox ate slowly."], ["それから、モモの顔を見た。", "Then it looked up at Momo."]],
+    [["神社のきつね|「ありがとう。」", "\"Thank you.\""]],
+    [["モモは、雪の中に座った。", "Momo sat down in the snow."], ["声が出ない。", "She couldn't make a sound."]],
+    [["モモ|「……今、話した？」", "\"...Did you just talk?\""], ["神社のきつね|「うん。話したよ。」", "\"Yes. I did.\""], ["神社のきつね|「怖い？」", "\"Are you scared?\""]],
+    [["モモ|「少し……。でも、大丈夫。」", "\"A little... But I'm OK.\""]],
+    [["神社のきつね|「ここは、私の神社。」", "\"This is my shrine.\""], ["神社のきつね|「私は、ずっとここにいる。」", "\"I've always been here.\""]],
+    [["モモ|「ずっと？」", "\"Always?\""], ["神社のきつね|「うん、ずっと。ばあちゃんも、知っているよ。」", "\"Yes, always. Your grandma knows me too.\""], ["神社のきつね|「ばあちゃんも、前は小さかった。」", "\"She was small once too.\""]],
+    [["小さいばあちゃん？", "A small Grandma?"], ["モモには、少しおもしろい。", "Momo found that a little funny."]],
+    [["神社のきつね|「前は、たくさんの人が来た。」", "\"Once, lots of people came.\""], ["神社のきつね|「夏には、祭りもあった。」", "\"There was even a festival in summer.\""], ["神社のきつね|「でも、今は誰も来ない。」", "\"But now nobody comes.\""], ["神社のきつね|「冬は、食べる物も少ない。」", "\"And in winter there's little to eat.\""]],
+    [["きつねは、山を見た。", "The fox looked at the mountain."]],
+    [["神社のきつね|「ずっと、一人だった。」", "\"I've been alone a long time.\""], ["神社のきつね|「寂しかった。」", "\"It was lonely.\""]],
+    [["モモ|「じゃあ、私が来る。」", "\"Then I'll come.\""], ["モモ|「毎日、来る！」", "\"I'll come every day!\""]],
+    [["神社のきつね|「ありがとう、モモ。」", "\"Thank you, Momo.\""], ["神社のきつね|「でも、これは秘密だよ。」", "\"But this is a secret.\""], ["神社のきつね|「私とモモの秘密。」", "\"Yours and mine.\""]],
+    [["モモ|「うん。秘密ね。」", "\"OK. Our secret.\""]],
+    [["空が、少し暗くなった。", "The sky had grown a little dark."], ["神社のきつね|「もう帰って。ばあちゃんが待っているから。」", "\"Go home now. Your grandma's waiting.\""]],
+    [["帰る道で、モモは時々後ろを見た。", "On the way home, Momo looked back now and then."], ["きつねは、ずっと神社の前にいた。", "The fox stayed in front of the shrine the whole time."]],
+    [["夜、ばあちゃんがモモに聞いた。", "That night, Grandma asked Momo something."]],
+    [["モモのばあちゃん|「今日も、きつねに会った？」", "\"Did you see the fox again today?\""], ["モモ|「うん。でも……秘密。」", "\"Yes. But... it's a secret.\""]],
+    [["ばあちゃんは、何も聞かない。", "Grandma didn't ask anything more."]],
+    [["モモは、窓から山を見た。", "Momo looked out the window at the mountain."], ["山の上は、もう暗い。", "The top of the mountain was already dark."], ["でも、あそこに、きつねがいる。", "But the fox was up there."]],
+    [["不思議な日だった。", "It had been a mysterious day."]]
+  ]
+}
