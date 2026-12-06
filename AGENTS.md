@@ -380,6 +380,11 @@ Other features (all shipped):
   Wrong review when the story is finished. Tapping a word never counts as
   wrong (Daniel: checking conjugations and accidental taps shouldn't
   punish). No burning of words; FSRS long intervals handle mature words.
+  At large text (system scale 1.3 and up) the pane's height is the same, so
+  its order changes: the word, reading and speaker on one row, the first
+  meaning right under it, then "Full entry →", the status line (with "I
+  forgot this"), sounds, grammar and the other meanings, which scroll (#953).
+  At normal size the order is as before.
 - Daily reminder has **no default time**; the user picks one. Don't request
   notification permission until they turn it on. With the reminder on and
   notifications off, Settings says so and links to the app's notification
