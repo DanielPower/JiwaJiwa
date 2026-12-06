@@ -1,0 +1,87 @@
+package ca.danielpower.jstudy.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.text.intl.LocaleList
+import ca.danielpower.jstudy.core.GrammarPoint
+import ca.danielpower.jstudy.core.GrammarUse
+import ca.danielpower.jstudy.core.ReadingWord
+import ca.danielpower.jstudy.core.Ruby
+import ca.danielpower.jstudy.core.WordKind
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/** What a screen reader hears from the reader's word pane (#675). */
+@RunWith(RobolectricTestRunner::class)
+class PaneSpeechTest {
+    @get:Rule val compose = composeRuleWithActivity()
+
+    private val ta = GrammarPoint("ta", "～た", 5, "did (plain past)", "", "", "")
+    private val teshimau = GrammarPoint("teshimau", "～てしまう", 4, "end up doing", "", "", "")
+    private val kita = ReadingWord(
+        "来た", "来る", "きた", WordKind.WORD, 1, listOf("past"), listOf(Ruby("来", "き"), Ruby("た", null)),
+        grammar = listOf(GrammarUse(ta, 0, 0, 1)),
+    )
+    private val da = ReadingWord("だ", "だ", "だ", WordKind.GRAMMAR, null, emptyList(), listOf(Ruby("だ", null)),
+        grammar = listOf(GrammarUse(GrammarPoint("desu", "です / だ", 5, "is", "", "", ""), 0, 0)))
+
+    private val hasAnyText = SemanticsMatcher("has text") { it.config.getOrNull(SemanticsProperties.Text) != null }
+    private fun texts() = compose.onAllNodes(hasAnyText).fetchSemanticsNodes()
+        .map { it.config[SemanticsProperties.Text].joinToString("") { t -> t.text } }
+
+    @Test
+    fun `an opened word is said by its reading and the meaning the pane shows first`() {
+        val said = WordSpeech.opened(kita, "to come; to approach")
+        assertEquals("きた, to come; to approach", said.text)
+        // The reading in a Japanese voice, the English in the phone's own.
+        assertEquals(LocaleList("ja"), said.spanStyles.single().item.localeList)
+        assertEquals("きた", said.text.substring(said.spanStyles.single().start, said.spanStyles.single().end))
+    }
+
+    @Test
+    fun `an opened particle or ending is said as its grammar point`() {
+        assertEquals("です / だ, is", WordSpeech.opened(da, null).text)
+    }
+
+    @Test
+    fun `the pane is a polite live region while a word is open, and silent otherwise`() {
+        compose.setContent { Box(Modifier.paneSpeech(WordSpeech.opened(kita, "to come"))) }
+        val node = compose.onNode(hasAnyText).fetchSemanticsNode()
+        assertEquals(LiveRegionMode.Polite, node.config[SemanticsProperties.LiveRegion])
+        assertEquals(listOf("きた, to come"), texts())
+    }
+
+    @Test
+    fun `an empty pane has no live region`() {
+        compose.setContent { Box(Modifier.paneSpeech(null)) }
+        val live = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)).fetchSemanticsNodes()
+        assertEquals(0, live.size)
+    }
+
+    @Test
+    fun `each grammar point in a word's line is a button that opens it`() {
+        val kicchatta = kita.copy(surface = "切れちゃった", grammar = listOf(GrammarUse(teshimau, 0, 0), GrammarUse(ta, 0, 0)), conjugation = listOf("past"))
+        val opened = mutableListOf<String>()
+        compose.setContent { GrammarLinks(kicchatta, title = "切れる", points = listOf(teshimau, ta), onOpen = { opened += it.id }) }
+        compose.waitForIdle()
+        // One stop a part, in reading order: not one line of text with its links unread.
+        assertEquals(listOf("切れちゃった:", "てしまう, end up doing", "た, did (plain past)"), texts())
+        val buttons = compose.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)).fetchSemanticsNodes()
+        assertEquals(2, buttons.size)
+        for (button in buttons) {
+            assertEquals(WordSpeech.OPEN_GRAMMAR, button.config[SemanticsActions.OnClick].label)
+            assertEquals(LocaleList("ja"), button.config[SemanticsProperties.Text].single().spanStyles.first().item.localeList)
+            button.config[SemanticsActions.OnClick].action!!()
+        }
+        assertEquals(listOf("teshimau", "ta"), opened)
+    }
+}

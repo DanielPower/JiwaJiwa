@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -89,9 +90,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -105,6 +110,8 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -1569,7 +1576,16 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         // Large text gets a taller pane, though not as much taller, so the story keeps most of the screen.
         // A grammar page keeps the usual one: it scrolls as one long page, and needs the room more (#577).
         val paneHeight = if (reading.lesson != null) PANE_HEIGHT else PANE_HEIGHT * LocalDensity.current.fontScale.coerceIn(1f, 1.4f)
+        // A word opened in the pane is said, as a polite live region: the pane is above the story, away from a screen reader's focus (#675).
+        val opened = openWord?.takeIf { open?.sentence == false && !menu && !audio && note == null }?.let { word ->
+            val entry = word.wordId?.let { reading.words[it] }
+            val meaning = reading.names[word.surface]?.takeIf { word.kind == WordKind.NAME }
+                ?: entry?.let { reading.paneSenses(it).firstOrNull()?.second?.glosses?.joinToString("; ") }
+            WordSpeech.opened(word, meaning)
+        }
         if (pane) Box(Modifier.fillMaxWidth().height(paneHeight).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+            // Under the card, not around it, so only this is said and not every button on the card after it.
+            Box(Modifier.matchParentSize().paneSpeech(opened))
             val o = open
             val n = note?.let { reading.notes[it] }
             when {
@@ -3093,24 +3109,59 @@ internal fun SayButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
  * 切れちゃった: ～てしまう … › · past.
  */
 @Composable
-private fun GrammarLinks(word: ReadingWord, title: String, points: List<GrammarPoint>, onOpen: (GrammarPoint) -> Unit) {
+internal fun GrammarLinks(word: ReadingWord, title: String, points: List<GrammarPoint>, onOpen: (GrammarPoint) -> Unit) {
     val link = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold))
-    Text(
-        buildAnnotatedString {
-            if (word.surface != title) append("${word.surface}: ")
-            points.forEachIndexed { i, point ->
-                if (i > 0) append("  ·  ")
-                withLink(LinkAnnotation.Clickable(point.id, link) { onOpen(point) }) {
-                    append(point.pattern)
-                    withStyle(SpanStyle(fontWeight = FontWeight.Normal)) { append(" ${point.meaning} ›") }
-                }
+    // Where each part of the line is, so a screen reader can have it as a stop of its own.
+    val parts = mutableListOf<Pair<IntRange, GrammarPoint?>>()
+    val text = buildAnnotatedString {
+        if (word.surface != title) append("${word.surface}: ")
+        if (length > 0) parts += 0 until length to null
+        points.forEachIndexed { i, point ->
+            if (i > 0) append("  ·  ")
+            val start = length
+            withLink(LinkAnnotation.Clickable(point.id, link) { onOpen(point) }) {
+                append(point.pattern)
+                withStyle(SpanStyle(fontWeight = FontWeight.Normal)) { append(" ${point.meaning} ›") }
             }
-            val rest = word.unexplainedConjugation()
-            if (rest.isNotEmpty()) append("  ·  " + rest.joinToString(", "))
-        },
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.secondary,
-    )
+            parts += start until length to point
+        }
+        val rest = word.unexplainedConjugation()
+        if (rest.isNotEmpty()) {
+            append("  ·  ")
+            val start = length
+            append(rest.joinToString(", "))
+            parts += start until length to null
+        }
+    }
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    Box {
+        // TalkBack reads a text's links as plain text, and double-tapping one does nothing (#675),
+        // so each point is a button of its own laid over its link, and the rest plain text over theirs.
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.secondary,
+            onTextLayout = { layout = it },
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+        val shown = layout ?: return@Box
+        for ((range, point) in parts) {
+            val bounds = shown.getPathForRange(range.first, range.last + 1).getBounds()
+            Box(
+                Modifier
+                    .offset { IntOffset(bounds.left.toInt(), bounds.top.toInt()) }
+                    .size(with(LocalDensity.current) { DpSize(bounds.width.toDp(), bounds.height.toDp()) })
+                    .clearAndSetSemantics {
+                        if (point == null) this.text = AnnotatedString(text.text.substring(range).trim())
+                        else {
+                            this.text = WordSpeech.grammarLink(point)
+                            role = Role.Button
+                            onClick(WordSpeech.OPEN_GRAMMAR) { onOpen(point); true }
+                        }
+                    },
+            )
+        }
+    }
 }
 
 /** A grammar point followed from a word's conjugation line, with ‹ [back] to the word. */
