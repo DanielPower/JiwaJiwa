@@ -181,6 +181,8 @@ fun VerticalStory(
             val onPage = pages.getOrNull(page).orEmpty()
             // Speakers whose lines start on this page, by the piece their line starts with.
             val names = onPage.filter { pieces[it].paragraphStart && reading.speakers.getOrNull(pieces[it].p) != null }
+            // A word set a character at a time is one stop for a screen reader, on its first piece on the page.
+            val heardAt = onPage.distinctBy { pieces[it].p to pieces[it].i }.toSet()
             Layout(
                 modifier = Modifier.fillMaxSize().padding(PAGE_PADDING),
                 content = {
@@ -219,10 +221,17 @@ fun VerticalStory(
                                 (piece.p to piece.i) in washed -> wash
                                 else -> Color.Transparent
                             },
-                            gestures = Modifier.storyWordGestures(
-                                onTap = { if (word.tappable()) onTap(piece.p, piece.i) else onBlank() },
-                                onHold = { onHold(piece.p, piece.i) },
-                            ),
+                            gestures = run {
+                                val tap = { if (word.tappable()) onTap(piece.p, piece.i) else onBlank() }
+                                val hold = { onHold(piece.p, piece.i) }
+                                Modifier
+                                    .wordSpeech(
+                                        if (k in heardAt) WordSpeech.label(reading.paragraphs[piece.p], piece.i) else null,
+                                        WordSpeech.state(unknown, reading.newGrammar(piece.p, piece.i) != null),
+                                        word.tappable(), tap, hold,
+                                    )
+                                    .storyWordGestures(onTap = tap, onHold = hold)
+                            },
                         )
                     }
                     names.forEach { k ->

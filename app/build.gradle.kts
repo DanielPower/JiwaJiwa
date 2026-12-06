@@ -218,4 +218,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:$robolectricVersion")
     testImplementation("androidx.test:core-ktx:1.6.1")
+    // Semantics tests: what a screen reader is given (#674).
+    testImplementation(composeBom)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
 }

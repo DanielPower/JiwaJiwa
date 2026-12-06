@@ -88,6 +88,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -1953,6 +1954,7 @@ private fun HorizontalStory(
                             StoryWord(
                                 word = word,
                                 next = reading.paragraphs[p].getOrNull(i + 1),
+                                heard = WordSpeech.label(reading.paragraphs[p], i),
                                 reading = reading,
                                 selected = selected == (p to i),
                                 lit = (p to i) in lit,
@@ -2016,6 +2018,7 @@ private fun LessonPage(
                 StoryWord(
                     word = word,
                     next = words.getOrNull(i + 1),
+                    heard = WordSpeech.label(words, i),
                     reading = reading,
                     selected = selected == (p to i),
                     lit = (p to i) in lit,
@@ -2409,10 +2412,12 @@ internal fun Modifier.storyWordGestures(onTap: () -> Unit, onHold: () -> Unit): 
     combinedClickable(interactionSource = null, indication = null, onLongClick = onHold, onClick = onTap)
 
 @Composable
-private fun StoryWord(
+internal fun StoryWord(
     word: ReadingWord,
     /** The word after it, for romaji over a small っ at its end. */
     next: ReadingWord?,
+    /** What a screen reader says for it ([WordSpeech.label]), or null where it's said with the word beside it. */
+    heard: AnnotatedString?,
     reading: StoryReading,
     selected: Boolean,
     lit: Boolean,
@@ -2452,7 +2457,9 @@ private fun StoryWord(
         val y = this.size.height - 1.dp.toPx()
         drawLine(color.copy(alpha = CUE), Offset(0f, y), Offset(this.size.width, y), strokeWidth = 1.dp.toPx())
     }
-    modifier = modifier.storyWordGestures(onTap, onHold)
+    modifier = modifier
+        .wordSpeech(heard, WordSpeech.state(unknown, newGrammar != null), word.tappable(), onTap, onHold)
+        .storyWordGestures(onTap, onHold)
     val pieces = reading.pieces(word, next)
     Layout({
         var at = 0
@@ -2769,7 +2776,7 @@ private fun NoteCard(notes: List<List<LessonPiece>>, reading: StoryReading, fami
  * which is all tappable, and is shaded while its note is open.
  */
 @Composable
-internal fun NoteMarker(textSize: TextUnit, open: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun NoteMarker(textSize: TextUnit, open: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, family: FontFamily = Gothic) {
     val plum = MaterialTheme.washi.plum
     val shape = RoundedCornerShape(3.dp)
     Box(modifier.clickable(interactionSource = null, indication = null, onClickLabel = "Show note", onClick = onClick), contentAlignment = Alignment.Center) {
@@ -2777,11 +2784,13 @@ internal fun NoteMarker(textSize: TextUnit, open: Boolean, onClick: () -> Unit, 
             "注",
             fontSize = textSize * MARKER_RATIO,
             lineHeight = textSize * MARKER_RATIO * 1.25f,
-            fontFamily = Gothic,
+            fontFamily = family,
             fontWeight = FontWeight.Bold,
             color = plum,
             softWrap = false,
             modifier = Modifier
+                // Said as what it is: on its own, 注 is only a character.
+                .clearAndSetSemantics { contentDescription = "Note" }
                 .background(if (open) plum.copy(alpha = 0.18f) else Color.Transparent, shape)
                 .border(MARKER_BORDER, plum, shape)
                 .padding(horizontal = MARKER_PADDING),
