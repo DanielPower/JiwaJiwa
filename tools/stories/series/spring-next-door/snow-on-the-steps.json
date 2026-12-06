@@ -1,10 +1,11 @@
 {
   "title": "Snow on the steps",
   "plot": "A winter morning, still dark: Kimura-san's dog won't stop barking next door, Yuki finds him sitting on his snowy front steps with a hurt foot, and she and Kenta walk him to the doctor, who tells him to stay home until spring.",
+  "senses": {"足": "foot"},
   "paragraphs": [
     [["冬の朝。", "A winter morning."], ["外は、まだ暗い。", "It was still dark outside."]],
     [["アレックスは、もうカナダにいる。", "Alex was back in Canada now."], ["家は、ちょっと静かになった。", "The house had gone a little quiet."]],
-    [["ユキは、隣の家の声で起きた。", "Yuki woke to a noise from next door."], ["木村さんの家の、マルだ。", "It was Maru, from Kimura-san's house."], ["マルの声が、止まらない。", "Maru wouldn't stop barking."], ["いつもは、静かなのに。", "And she was usually so quiet."]],
+    [["ユキは、隣の家の声で起きた。", "Yuki woke to a noise from next door."], ["木村さんの犬の、マルだ。", "It was Maru, Kimura-san's dog."], ["マルの声が、止まらない。", "Maru wouldn't stop barking."], ["いつもは、静かなのに。", "And she was usually so quiet."]],
     [["ユキ|「…マル？どうしたの？」", "\"…Maru? What's wrong?\""]],
     [["ユキは、コートを着て、外に出た。", "Yuki put on her coat and went outside."], ["今朝は、すごく寒い。", "It was freezing this morning."], ["道も、庭も、雪で白い。", "The street and the garden were white with snow."]],
     [["木村さんの家の前に、階段がある。", "There were steps in front of Kimura-san's house."], ["その階段に、木村さんが座っている。", "Kimura-san was sitting on them."], ["マルは、木村さんの横にいる。", "Maru was beside him."]],
@@ -23,7 +24,7 @@
     [["医者|「ここは、痛いですか？」", "\"Does this hurt?\""], ["木村さん|「痛い！痛いです！」", "\"Ow! Yes, it does!\""]],
     [["医者|「大きい問題は、ありません。」", "\"It's nothing serious.\""], ["医者|「でも、春まで、たくさん歩いてはいけません。」", "\"But you shouldn't walk much until spring.\""]],
     [["木村さん|「春まで！？」", "\"Until spring?!\""]],
-    [["医者|「階段は、危ないので、外には、あまり出ないほうがいいですね。」", "\"Stairs are dangerous, so you'd better not go out much.\""]],
+    [["医者|「雪が多いので、外には、あまり出ないほうがいいですね。」", "\"There's a lot of snow, so you'd better not go out much.\""]],
     [["木村さん|「でも、マルの散歩が…」", "\"But Maru's walks…\""], ["医者|「無理しないでください。」", "\"Please don't push yourself.\""]],
     [["医者|「薬を出しましょう。痛い時に、飲んでください。」", "\"I'll give you some medicine. Take it when it hurts.\""]],
     [["病院から帰る時、空は、もう白かった。", "By the time they left the hospital, the sky had gone pale."]],
