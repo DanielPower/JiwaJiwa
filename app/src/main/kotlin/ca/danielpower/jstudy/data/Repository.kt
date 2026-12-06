@@ -105,6 +105,7 @@ import ca.danielpower.jstudy.core.LockInfo
 import ca.danielpower.jstudy.core.LockTopic
 import ca.danielpower.jstudy.core.sceneWaits
 import ca.danielpower.jstudy.core.commonSources
+import ca.danielpower.jstudy.core.LockWord
 import ca.danielpower.jstudy.core.taughtEarlier
 import ca.danielpower.jstudy.core.toLearnFirst
 import ca.danielpower.jstudy.core.followNotes
@@ -1800,7 +1801,7 @@ class Repository internal constructor(
             words = toLearnFirst(entry.gap.words, earlier).mapNotNull { w ->
                 w.wordId?.let { found[it] }?.let { word ->
                     val title = Headword.shown(w.lemma, word.display)
-                    title to word.kana.takeUnless { Kana.isKana(title) }
+                    LockWord(word.id, title, word.kana.takeUnless { Kana.isKana(title) }, word.briefGloss())
                 }
             },
             grammar = grammar,

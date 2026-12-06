@@ -799,7 +799,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   ("～たら · The Band 4 · If we win ›", lesson first), or "～なきゃ · comes
   later in The Band"; a gated topic first, with the count and no row;
   then the words and the open chapters with the most of them
-  (only while the words are listed, #576). Where it takes two or more
+  (only while the words are listed, #576). Each word's chip is a button
+  that opens the word's page, with Back returning to the sheet; TalkBack
+  reads the word, reading and short meaning (`LockWord`, #886). Where it takes two or more
   lessons beside the chapter's own, it names them all and says to meet any
   of that many elsewhere and "this one teaches you the last" ("the first
   two" when its own is about words, which no other chapter teaches). A

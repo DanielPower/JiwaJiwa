@@ -236,6 +236,9 @@ fun StoryCatalog.followNotes(path: List<SeriesEntry>): Map<String, String> {
     return path.filter { it.next != null }.mapNotNull { s -> follows(s.series, read, passed)?.let { s.series.id to it } }.toMap()
 }
 
+/** One new word on a lock sheet: its [id] opens the word's page, [meaning] is its short English for TalkBack. */
+data class LockWord(val id: Long, val title: String, val reading: String?, val meaning: String)
+
 /** Why a chapter is locked, and what would open it. */
 data class LockInfo(
     val entry: ChapterEntry,
@@ -243,7 +246,7 @@ data class LockInfo(
      * New words with dictionary entries, headed as the chapter writes them ([Headword.shown]), each with its reading
      * unless that's kana; those earlier chapters teach come last ([toLearnFirst]).
      */
-    val words: List<Pair<String, String?>>,
+    val words: List<LockWord>,
     /** The grammar that locks it ([StepGap.locking]), gated topics first, each with where to meet it. */
     val grammar: List<LockTopic>,
     /** Open, unread chapters that have some of the new words, most first, with how many. */

@@ -1366,9 +1366,14 @@ private fun LockSheet(lock: LockInfo, vm: AppViewModel) {
             if (foldedRows.isNotEmpty()) FoldRow("Its new words · ${lock.words.size}", wordsOpen) { wordsOpen = !wordsOpen }
             if (wordsOpen) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 // Words not met yet, so a kanji one has its reading beside it, as on a chapter's end page.
-                for ((word, reading) in lock.words) {
+                for ((id, word, reading, meaning) in lock.words) {
                     Row(
                         Modifier
+                            .minimumInteractiveComponentSize()
+                            .clip(WashiShape)
+                            // Opens the word's page; Back returns to this sheet ([AppViewModel.openWord]).
+                            .clickable(role = Role.Button) { vm.openWord(id) }
+                            .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(word, reading, meaning).joinToString(", ") }
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
                             .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
                             .padding(horizontal = 8.dp, vertical = 3.dp),
