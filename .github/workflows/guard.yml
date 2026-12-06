@@ -1,0 +1,68 @@
+name: Guard pull request
+
+# Cheap checks on a pull request's file list, no checkout. #717 deleted two
+# app tests along with the fixes they covered, and CI stayed green because a
+# deleted test can't fail. Runs again when the description is edited, so
+# adding a "Deletes tests:" line clears it.
+on:
+  pull_request:
+    types: [opened, synchronize, edited, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: guard-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    name: No deleted tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      BODY: ${{ github.event.pull_request.body }}
+    steps:
+      - name: Fetch the changed files
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate \
+            --jq '.[] | [.status, .filename, (.previous_filename // "")] | @tsv' > files.tsv
+          n=$(wc -l < files.tsv); echo "$n files"
+          # The API lists at most 3000 files; past that the check can't see every deletion.
+          if [ "$n" -ge 3000 ]; then
+            echo "::error::This pull request changes 3000 or more files, more than the API lists, so deleted tests can't be checked. Split it up."
+            exit 1
+          fi
+
+      # A test moved out of a test directory counts as deleted too. Python
+      # tests are test_*.py or *_test.py anywhere (tools/dictionary's).
+      - name: Fail on deleted tests without a reason
+        run: |
+          test_dir='/src/(test|androidTest)/|(^|/)(test_[^/]*|[^/]*_test)\\.py$'
+          deleted=$(awk -F'\t' -v d="$test_dir" '
+            $1 == "removed" && $2 ~ d { print $2 }
+            $1 == "renamed" && $3 ~ d && $2 !~ d { print $3 }' files.tsv)
+          [ -z "$deleted" ] && { echo "No test files deleted."; exit 0; }
+          echo "This pull request deletes test files:"
+          echo "$deleted" | sed 's/^/  /'
+          if printf '%s\n' "$BODY" | tr -d '\r' | grep -qE '^\s*Deletes tests:\s*\S'; then
+            echo "The description explains it (Deletes tests: ...)."
+            exit 0
+          fi
+          echo "$deleted" | while read -r f; do echo "::error file=$f::Deleted test file"; done
+          echo "::error::Restore them, or add a line starting 'Deletes tests:' to the description saying why."
+          exit 1
+
+      # Warning only: app UI files the change touches that its description
+      # never names, the way #717 touched KanaScreen.kt and Screens.kt.
+      - name: Warn on UI files the description doesn't mention
+        if: ${{ !cancelled() }}
+        run: |
+          [ -f files.tsv ] || exit 0
+          awk -F'\t' '$2 ~ /^app\/src\/main\/kotlin\/.*\/ui\// { print $2 }' files.tsv | while read -r f; do
+            name=$(basename "$f" .kt)
+            printf '%s\n' "$BODY" | grep -qF "$name" || echo "::warning file=$f::$name isn't mentioned in the description; check it's meant to change."
+          done
