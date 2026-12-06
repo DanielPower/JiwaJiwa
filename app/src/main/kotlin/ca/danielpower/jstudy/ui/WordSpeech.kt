@@ -1,16 +1,29 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.intl.LocaleList
+import ca.danielpower.jstudy.core.GrammarPoint
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.WordKind
+import kotlinx.coroutines.delay
 
 /**
  * What a screen reader says for a story's words (#674): one stop a word, said
@@ -61,8 +74,33 @@ internal object WordSpeech {
         (if (newWord) "new grammar" else "New grammar").takeIf { newGrammar },
     ).joinToString(", ").ifEmpty { null }
 
+    /**
+     * A grammar point's button in the word pane: its pattern in Japanese, without
+     * the ～ a voice would read out as a symbol, and its English (#675).
+     */
+    fun grammarLink(point: GrammarPoint): AnnotatedString = buildAnnotatedString {
+        withStyle(SpanStyle(localeList = JAPANESE)) { append(point.pattern.replace("～", "")) }
+        append(", ${point.meaning}")
+    }
+
+    /**
+     * What the pane says when a word opens in it, since it's above the story,
+     * away from a screen reader's focus (#675): the word's reading, then the
+     * meaning the pane shows first, or a grammar point's pattern and English
+     * for a particle or ending.
+     */
+    fun opened(word: ReadingWord, meaning: String?): AnnotatedString {
+        val point = word.grammar.firstOrNull()?.point?.takeIf { word.kind == WordKind.GRAMMAR }
+        if (point != null) return grammarLink(point)
+        return buildAnnotatedString {
+            withStyle(SpanStyle(localeList = JAPANESE)) { append(said(word)) }
+            meaning?.let { append(", $it") }
+        }
+    }
+
     const val LOOK_UP = "Look up"
     const val SHOW_ENGLISH = "Show English"
+    const val OPEN_GRAMMAR = "Open explanation"
 
     /** Marks Japanese in a label so a screen reader can read it in a Japanese voice. */
     val JAPANESE = LocaleList("ja")
@@ -84,3 +122,37 @@ internal fun Modifier.wordSpeech(label: AnnotatedString?, state: String?, tappab
         if (tappable) onClick(WordSpeech.LOOK_UP) { onTap(); true }
         onLongClick(WordSpeech.SHOW_ENGLISH) { onHold(); true }
     }
+
+/**
+ * What the reader's pane says as it changes (#675): [opened], from
+ * [WordSpeech.opened], as a polite live region, so a screen reader whose focus
+ * is down in the story hears what a double tap opened. Nothing while the pane
+ * shows anything else.
+ */
+internal fun Modifier.paneSpeech(opened: AnnotatedString?): Modifier = semantics {
+    if (opened != null) {
+        liveRegion = LiveRegionMode.Polite
+        text = opened
+    }
+}
+
+/**
+ * [opened] for [paneSpeech], cleared for a moment whenever [token] (what's
+ * open, by place) changes, so a screen reader hears each one: a live region
+ * only speaks when its text changes, and the next of 人、人、人 reads the same.
+ */
+@Composable
+internal fun announced(token: Any?, opened: AnnotatedString?): AnnotatedString? {
+    var shown by remember { mutableStateOf<AnnotatedString?>(null) }
+    LaunchedEffect(token, opened) {
+        shown = null
+        if (opened != null) {
+            // Longer than Compose takes to pass a change on to accessibility (100 ms), so the gap is seen.
+            delay(ANNOUNCE_GAP_MS)
+            shown = opened
+        }
+    }
+    return shown
+}
+
+internal const val ANNOUNCE_GAP_MS = 200L
