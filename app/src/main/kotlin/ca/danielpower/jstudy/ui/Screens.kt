@@ -366,11 +366,13 @@ internal fun beforeFirstLine(unfinished: String?, kanaWaiting: Boolean): String 
 
 /**
  * The Kana section's line on the Review tab: today's counts, in the order a sitting asks them ("24 to
- * check, 5 new"). Home's card gives only the sitting's time, so the counts are here (#842).
+ * check, 5 new"). Home's card gives only the sitting's time, so the counts are here (#842). A set held
+ * back until the checks are done says so, "40 to check, then 5 new", so it isn't missing (#927).
  */
 internal fun kanaTodayLine(kana: KanaCounts): String = listOfNotNull(
     kana.check.takeIf { it > 0 }?.let { "$it to check" },
     kana.new.takeIf { it > 0 }?.let { "$it new" },
+    kana.held.takeIf { it > 0 }?.let { "then $it new" },
 ).joinToString(", ").ifEmpty { if (kana.later > 0) "A quick check later today" else "Nothing to practice today" }
 
 /** The button that runs the waiting kana, and any cards after them. */
@@ -402,14 +404,23 @@ private fun KanaSection(summary: Summary, vm: AppViewModel) {
             }
             return@Column
         }
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(
-                kanaTodayLine(kana),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
-            )
+        val today: @Composable (Modifier) -> Unit = { modifier ->
+            Text(kanaTodayLine(kana), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = modifier)
+        }
+        val progress: @Composable () -> Unit = {
             Text(KanaCounts.progress(kana.learning, kana.clear), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+        }
+        // Squeezed beside the progress, "40 to check, then 5 new" would break inside its words.
+        if (tightRows()) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                today(Modifier)
+                progress()
+            }
+        } else {
+            Row(verticalAlignment = Alignment.Bottom) {
+                today(Modifier.weight(1f))
+                progress()
+            }
         }
         // Clear in ink, learning in gold, the rest not started.
         Row(Modifier.fillMaxWidth().height(4.dp).background(colors.surfaceVariant)) {

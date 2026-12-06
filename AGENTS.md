@@ -186,7 +186,12 @@ version 9 deleted the old kana cards):
   a day (a row of the chart), each right 3 times in the first sitting (a
   miss means 2 more), a quick check 3 hours later (when that would be
   after midnight, the next day's check instead, and never under 3 hours
-  on), then once a day until quick (under 3 s) and right on 3 days. Then Clear, with a weekly check
+  on), then once a day until quick (under 3 s) and right on 3 days. A
+  right but slow answer doesn't count towards that, but puts the kana's
+  next check off 1, 2, 4, then 8 days (`KanaRules.slowGap`, the learning
+  kana's `check_due`); a quick answer or a miss brings it back to daily
+  (JWJ Orchestrator, #927: the 3 s rule stays, and a slow reader's day of
+  checks falls instead of sitting at the cap). Then Clear, with a weekly check
   for a month; a missed check costs one day (draft, 2026-10-20): back to
   Learning, one quick day from Clear again, and the checks it passed still
   count. A day checks at most 40 kana last answered slowly or missed
@@ -196,7 +201,9 @@ version 9 deleted the old kana cards):
   answered quickly aren't held back (a quick reader's schedule is as
   before), and the 3 s rule stays. While more than 10 are slow
   (`KanaRules.SLOW_POOL`), practice's new set waits until the day's checks
-  are done (`KanaState.setOpens`); chapter previews still bring in what
+  are done (`KanaState.setOpens`), and the sitting goes straight on to it
+  then; the Review tab's line says so ("40 to check, then 5 new",
+  `KanaCounts.held`, #927); chapter previews still bring in what
   they need, so reading never waits (Lesson Planner, #842: 40 is the lowest cap at which a reader answering
   half quickly clears about as many kana by day 21 as with no cap, 95).
 - Multiple choice, four answers, mostly kana → sound, one in four sound →
@@ -272,12 +279,19 @@ version 9 deleted the old kana cards):
   offers it first while kana are due, as one sitting with one time and no
   counts (#842): "Today's practice · Kana, then 34 words · About 5 minutes",
   the time counting the cards the tap goes on to (core
-  `Suggest.sittingMinutes`), or just "Kana" under "Kana practice" with no
+  `Suggest.sittingMinutes`) at your own pace: the median gap between your
+  answers in the last 14 days and how many answers a card due took, a
+  wrong or learning card coming back (core `SittingPace`, #927; until 20
+  answers, 4 s a kana question, 7 s a card answer and 1.6 answers a card),
+  or just "Kana" under "Kana practice" with no
   cards; its "or" line names the chapter to read instead with its story
   ("or read Arrival 9 first"). The counts are the Review tab's Kana
   section and Today. Within a sitting, kana due for a check
   always come before a new set and its lesson (2026-12-03, #92: a comeback
-  after days off warms up on what's slipping first). The Dictionary has a Kana chart tab.
+  after days off warms up on what's slipping first). Its done page has
+  one button, "Now 34 cards" when the sitting goes on to cards, else
+  "Done", and at most one quiet link, "Learn 5 more kana" for the next set;
+  the close button leaves early (#927). The Dictionary has a Kana chart tab.
 - Each kana has a Fish clip, recorded once in the narrator's voice and
   committed in `app/src/main/assets/audio` (`Recordings.kana`), so kana
   practice works offline from the first launch. They aren't recorded again,
@@ -366,8 +380,9 @@ Other features (all shipped):
 - Tabs (Daniel, 2026-10-17): Home, Read (the stories), Review, Dictionary.
   Settings opens from a gear on Home; it's rarely needed. The Review tab
   has today's counts, the review heatmap, a link to the Stats page
-  (recall, forecast, per-level progress) and Start studying, with the due
-  count as a badge on the tab. Its "Coming up" and the Stats forecast count
+  (recall, forecast, per-level progress) and Start studying, with the word
+  cards due as a badge on the tab; kana are never added in, and while
+  only kana wait it's a dot (app `TabBadge`, #927). Its "Coming up" and the Stats forecast count
   every card a day would open with, new English → Japanese cards and the
   budget too, so "48 tomorrow" is tomorrow's queue once today's is done
   (#752). Before any word is started it says reviews

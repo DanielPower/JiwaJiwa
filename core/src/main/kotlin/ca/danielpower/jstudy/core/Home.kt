@@ -132,15 +132,11 @@ object Suggest {
             },
         )
 
-    /** About how long a card takes to answer, for a sitting's time. */
-    const val CARD_SECONDS = 6
-
     /**
      * About how long a sitting of [kana] and then [cards] review cards takes, in whole minutes: the time
-     * Home's card gives for the one tap that runs both (#842).
+     * Home's card gives for the one tap that runs both (#842), at your own [pace] (#927).
      */
-    fun sittingMinutes(kana: KanaCounts, cards: Int): Int =
-        maxOf(1, (kana.seconds + cards * CARD_SECONDS + 59) / 60)
+    fun sittingMinutes(kana: KanaCounts, cards: Int, pace: SittingPace = SittingPace.DEFAULT): Int = pace.minutes(kana, cards)
 
     /**
      * The chapter you're on: the one you left part way ([resumed]), else the

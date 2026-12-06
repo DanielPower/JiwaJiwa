@@ -37,6 +37,7 @@ import ca.danielpower.jstudy.core.LocalWord
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.RenshuuImport
+import ca.danielpower.jstudy.core.SittingPace
 import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.StoryKana
 import ca.danielpower.jstudy.core.StoryKind
@@ -164,6 +165,8 @@ data class Dashboard(
     val readAgain: ReadAgain? = null,
     /** Kana practice, while any kana isn't clear. */
     val kana: KanaCounts? = null,
+    /** How long your sittings take, for the kana card's time ([SittingPace.measure]). */
+    val sittingPace: SittingPace = SittingPace.DEFAULT,
     /** Days since you last studied before today ([Suggest.daysAway]). */
     val daysAway: Int = 0,
     /** Where the path starts, past what's already at your level. */
@@ -2198,6 +2201,12 @@ class Repository internal constructor(
         KanaState(kanaKnown(), store.kanaProgress(), store.getValue("kana_set_day")?.toLongOrNull())
 
     /** What kana practice would ask now, or null once every kana is clear. */
+    /** Your pace over the last [SittingPace.DAYS] days of answers (#927). */
+    fun sittingPace(now: Long): SittingPace {
+        val since = clock().dayOf(now) - SittingPace.DAYS
+        return SittingPace.measure(store.kanaAnswerTimes(since), store.cardAnswers(since))
+    }
+
     fun kanaCounts(now: Long, state: KanaState = kanaState()): KanaCounts? {
         if (state.done) return null
         val clock = clock()
@@ -2551,6 +2560,7 @@ class Repository internal constructor(
             reviewsLater = queue(settings, clock(settings), now).later,
             readAgain = if (next is NextUp.AllRead) readAgain(now) else null,
             kana = kanaCounts(now),
+            sittingPace = sittingPace(now),
             daysAway = away,
             start = start,
             startAfter = path.filter { it.atLevel }.singleOrNull()?.series?.title,
@@ -2909,9 +2919,6 @@ class Repository internal constructor(
         }
         return listOf(plan.queue.total) + ReviewBudget.forecast(later, settings.newPerDay, settings.reviewCap, ReviewBudget.productionCap(plan.fillLeft))
     }
-
-    /** Cards and kana waiting now, as the Review tab's badge shows them. */
-    fun dueCount(now: Long): Int = cardsDue(now) + (kanaCounts(now)?.due ?: 0)
 
     /** Word cards waiting now. */
     fun cardsDue(now: Long): Int {

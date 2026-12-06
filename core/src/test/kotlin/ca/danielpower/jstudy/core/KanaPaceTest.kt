@@ -5,6 +5,7 @@ import java.time.ZoneId
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -79,13 +80,9 @@ class KanaPaceTest {
             assertTrue(d.morning.check <= KanaRules.DAILY_CHECKS, "day ${i + 1}: ${d.morning.check} to check")
             assertTrue(d.checked <= KanaRules.DAILY_CHECKS, "day ${i + 1}: ${d.checked} checked")
         }
-        // Before, it was 25, 37, 55, 65, 73 and on up by each day's new kana: 137 on day 14.
-        assertEquals(KanaRules.DAILY_CHECKS, days.last().morning.check)
-        // Every day past the first has its full share, or every kana learning, so the kana take turns and none waits for ever.
-        assertTrue(
-            days.drop(1).all { it.checked == minOf(KanaRules.DAILY_CHECKS, it.morning.learning) },
-            days.map { "${it.checked}/${it.morning.learning}" }.toString(),
-        )
+        // Before, it was 25, 37, 55, 65, 73 and on up by each day's new kana: 137 on day 14. Since #927 slow
+        // kana space out, so the cap is a ceiling the day rarely reaches.
+        assertTrue(days.drop(1).all { it.checked > 0 }, days.map { it.checked }.toString())
     }
 
     @Test
@@ -187,5 +184,76 @@ class KanaPaceTest {
         val q2 = s.next()!!
         s.answer(q2, q2.options.first { it != q2.answer }, 900, at(first, 8))
         assertEquals(KanaProgress.MISSED, s.progress(q2.unit.text).lastMillis)
+    }
+
+    @Test
+    fun `a right but slow answer puts the next check off 1, 2, 4, then 8 days`() {
+        val text = "あ"
+        var p = KanaProgress(text, KanaStage.LEARNING, introducedDay = first, lastDay = first, lastMillis = 4500)
+        var day = first + 1
+        val gaps = ArrayList<Int>()
+        repeat(6) {
+            val state = KanaState(KanaKnown.NONE, mapOf(text to p))
+            assertEquals(listOf(text), state.due(day, at(day, 8)), "due on ${day - first}")
+            // Not the day before it's due.
+            if (gaps.isNotEmpty()) assertTrue(state.copy().due(day - 1, at(day - 1, 8)).isEmpty())
+            val s = KanaSession(state, day, at(day, 8), emptyList(), random = Random(1))
+            val q = s.next()!!
+            s.answer(q, q.answer, 4500, at(day, 8))
+            p = s.progress(text)
+            assertEquals(KanaStage.LEARNING, p.stage)
+            assertEquals(0, p.passDays)
+            gaps += (p.checkDue!! - day).toInt()
+            day = p.checkDue!!
+        }
+        assertEquals(listOf(1, 2, 4, 8, 8, 8), gaps)
+    }
+
+    @Test
+    fun `after a slow stretch, a quick day still counts towards clear and a miss, either way, brings it back to daily`() {
+        val text = "あ"
+        val spaced = KanaProgress(text, KanaStage.LEARNING, introducedDay = first, passDays = 1, lastDay = first + 5, checkDue = first + 9, lastMillis = 4500)
+        val day = first + 9
+        fun answer(millis: Long, right: Boolean): KanaProgress {
+            val s = KanaSession(KanaState(KanaKnown.NONE, mapOf(text to spaced)), day, at(day, 8), emptyList(), random = Random(1))
+            val q = s.next()!!
+            s.answer(q, if (right) q.answer else q.options.first { it != q.answer }, millis, at(day, 8))
+            return s.progress(text)
+        }
+        val quick = answer(1500, right = true)
+        assertEquals(2, quick.passDays)
+        assertNull(quick.checkDue)
+        assertEquals(listOf(text), KanaState(KanaKnown.NONE, mapOf(text to quick)).due(day + 1, at(day + 1, 8)))
+        val missed = answer(1500, right = false)
+        assertEquals(0, missed.passDays)
+        assertNull(missed.checkDue)
+    }
+
+    @Test
+    fun `a slow reader's day of checks falls as their kana space out`() {
+        val days = simulate(21) { _, _ -> false }
+        val checked = days.map { it.checked }
+        // Before #927 every day from the second week checked the cap's 40; now a day where spaced checks
+        // fall together may still reach it, but the weeks average well under.
+        assertTrue(checked.drop(7).average() < 30, checked.toString())
+        assertTrue(checked.drop(14).average() < 30, checked.toString())
+        // Still never clear: that takes quick answers.
+        assertEquals(0, days.last().clear)
+    }
+
+    @Test
+    fun `a set held back for the checks is counted as waiting, not dropped`() {
+        val day = first + 5
+        val texts = KanaState(KanaKnown.NONE, emptyMap()).toLearn.take(KanaRules.SLOW_POOL + 1)
+        val state = KanaState(
+            KanaKnown.NONE,
+            texts.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = first, lastDay = day - 1, lastMillis = 4500) },
+        )
+        val counts = state.counts(day, at(day, 8))
+        assertEquals(0, counts.new)
+        assertEquals(state.nextSet()!!.size, counts.held)
+        assertTrue(state.setHeld(day, at(day, 8)))
+        // A set already brought in today isn't held: the next comes tomorrow.
+        assertEquals(0, state.copy(lastSetDay = day).counts(day, at(day, 8)).held)
     }
 }

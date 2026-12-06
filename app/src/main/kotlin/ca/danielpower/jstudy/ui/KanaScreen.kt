@@ -609,28 +609,32 @@ private fun KanaDone(step: KanaStep.Done, vm: AppViewModel) {
         }
         Column(
             Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            if (step.cardsNext > 0) {
-                PrimaryButton(onClick = vm::kanaThenReview, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
-                    Text(if (step.cardsNext == 1) "Now 1 card" else "Now ${step.cardsNext} cards", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                }
+            // One next step and at most one quiet link (#927): the cards the sitting goes on to, else Done.
+            // Leaving before the cards is the close button's job.
+            val (main, onMain) = kanaDoneMain(step.cardsNext).let { it to if (step.cardsNext > 0) vm::kanaThenReview else vm::closeKana }
+            PrimaryButton(onClick = onMain, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
+                Text(main, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (step.more > 0) {
-                    SecondaryButton(onClick = vm::moreKana, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) { Text("${step.more} new kana", fontSize = 16.sp) }
-                }
-                if (step.cardsNext > 0) {
-                    SecondaryButton(onClick = vm::closeKana, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) { Text("Done", fontSize = 16.sp) }
-                } else {
-                    PrimaryButton(onClick = vm::closeKana, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
-                        Text("Done", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    }
+            kanaDoneMore(step.more)?.let { more ->
+                TextButton(onClick = vm::moreKana, modifier = Modifier.padding(top = 4.dp).heightIn(min = 48.dp)) {
+                    Text(more, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
     }
 }
+
+/** The done page's button: on to the [cards] the sitting goes on to, else Done. */
+internal fun kanaDoneMain(cards: Int): String = when (cards) {
+    0 -> "Done"
+    1 -> "Now 1 card"
+    else -> "Now $cards cards"
+}
+
+/** The done page's quiet link to the next set, which is extra: today's came in the sitting already. */
+internal fun kanaDoneMore(more: Int): String? = more.takeIf { it > 0 }?.let { "Learn $it more kana" }
 
 // ------------------------------------------------------------------ chart
 
