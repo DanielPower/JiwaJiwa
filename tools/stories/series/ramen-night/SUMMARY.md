@@ -35,11 +35,11 @@ Alex and Yuki hand over their meal tickets and wait for their ramen.
 
 ### 3. Which one? (`ramen-night/which-one`)
 
-At the counter, Alex and Yuki add eggs and beer.
+While they wait, Alex spots an egg on someone's ramen, and they go back to the machine for egg and beer tickets.
 
-- 18 words; 3 new of 3 allowed.
+- 26 words; 3 new of 3 allowed.
 - Teaches も (`mo`).
-- New: これ (N5), 卵 (たまご, N5), ビール (N5).
+- New: 卵 (たまご, N5), これ (N5), ビール (N5).
 
 ### 4. Slurp (`ramen-night/slurp`)
 
@@ -60,7 +60,7 @@ The manager offers Alex a part-time job, and he jumps at it.
 
 ### 6. Seconds (`seconds/seconds`)
 
-Still hungry, Alex orders seconds, and the manager mentions the job.
+Still hungry, Alex orders seconds, and the manager asks about the job.
 
 - 25 words; 0 new of 3 allowed.
 
@@ -70,4 +70,4 @@ Read in order after the stories it follows, a reader knows these by the end of t
 
 Grammar: だ / です (`da`), ～た (`ta`), が (`ga`), は (`wa`), ～ない (`nai`), よ / ね / な / でしょ (`yo-ne`), の (`no`), ～たい (`tai`), を (`wo`), も (`mo`), です / ます / か (`masu`).
 
-45 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 山 外 きれい あ ビル 高い ここ どこ わかる いい コンビニ いらっしゃいませ うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う 出す まだ お願い これ 卵 ビール 熱い ゆっくり ラーメン屋 店長 バイト やる
+45 words: 日本 ついに 空港 来る 大きい 人 多い 駅 あっち 山 外 きれい あ ビル 高い ここ どこ わかる いい コンビニ いらっしゃいませ うん よろしく 部屋 お腹 すく でも ラーメン 食べる 向こう うまい 食券 買う 出す まだ お願い 卵 これ ビール 熱い ゆっくり ラーメン屋 店長 バイト やる
