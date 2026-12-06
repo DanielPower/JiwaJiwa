@@ -15,7 +15,7 @@
     [["アレックスは、負けて、もう一回。", "He lost, and went again."], ["負けて、もう一回。", "Lost, and went again."]],
     {"note": "負けて is 負ける's て form: る becomes て, as in 食べて. It means \"lost, and then…\"."},
     [["アレックスと、朝までゲームだった。", "We played until morning."]],
-    [["「おはよう…」", "\"Morning…\""]],
-    [["「眠い…」", "\"So sleepy…\""]]
+    [["アレックス|「おはよう…」", "\"Morning…\""]],
+    [["ケンタ|「眠い…」", "\"So sleepy…\""]]
   ]
 }

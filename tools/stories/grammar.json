@@ -285,26 +285,25 @@
   },
   {
     "id": "kosoado", "title": "これ / それ / あれ / どれ", "title_en": "This, that, which", "points": ["kosoado"],
-    "summary": "Pointing words come in sets: こ is near me, あ over there, and ど asks which. これ, this one; あれ, that one over there; どれ, which one?",
+    "summary": "Pointing words come in sets: こ is near me, そ near you, あ over there, and ど asks which. これ, this one; あれ, that one over there; どれ, which one?",
     "parts": [
       ["これ、うまい！", "This is great!"],
       "Each set has a word for a thing and one for a place: a thing over there is あれ, and the place is あそこ. あっち, that way, is from the あ set too.",
       ["ビールは、あそこ。", "The beer's over there."]
     ],
     "forms": {
-      "head": ["こ", "あ", "ど"],
+      "head": ["こ", "そ", "あ", "ど"],
       "rows": [
-        ["これ", "あれ", "どれ", "thing"],
-        ["ここ", "あそこ", "どこ", "place"]
+        ["これ", "それ", "あれ", "どれ", "thing"],
+        ["ここ", "そこ", "あそこ", "どこ", "place"]
       ]
     },
     "more": [
-      "A fourth set, そ, points near the person you're talking to: それ, that one by you; そこ, there by you.",
       "Before a noun, れ becomes の: この, その, あの, どの. A way or a side ends in ～っち: こっち, そっち, あっち, どっち.",
       "こんな, そんな, あんな and どんな mean \"this kind of\", \"that kind of\" and \"what kind of\"."
     ],
     "unmet": ["それ", "そこ", "この", "その", "あの", "どの", "こっち", "そっち", "どっち", "こんな", "そんな", "あんな", "どんな"],
-    "unmet_why": "The rest of each set, named under More before the stories bring them in; lessons make no cards."
+    "unmet_why": "The table and More show each set whole, そ too, before the stories bring all of it in; lessons make no cards."
   },
   {
     "id": "kara-because", "title": "から", "title_en": "Because, so", "points": ["kara-because"],
