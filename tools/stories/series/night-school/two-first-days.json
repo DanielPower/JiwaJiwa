@@ -1,0 +1,23 @@
+{
+  "title": "Two first days",
+  "plot": "Goro, 41, drives a truck; he quit high school after a year and has worked ever since. One spring morning he watches his daughter Shiori's high school entrance ceremony from the back row, in a suit he hasn't worn in years. That evening he puts the suit on again and tells her he's started a night job. He hasn't: he's going to his own entrance ceremony, at a night high school across from the station, where the desks are too small for him and Sumie-san, 73, sits down beside him. At home there's a note from Shiori, thanking him for coming and wishing him luck at the job.",
+  "meets": [
+    {"name": "ゴロウ", "about": "Forty-one; a truck driver who quit high school after a year, and has brought up his daughter on his own", "voice": "man", "pitch": 0.85},
+    {"name": "シオリ", "about": "Goro's daughter, fifteen; just starting high school", "voice": "woman", "pitch": 1.15},
+    {"name": "スミエさん", "about": "Seventy-three; starting night high school, with her children grown up", "voice": "woman", "pitch": 0.85}
+  ],
+  "paragraphs": [
+    [["春の朝。", "A spring morning."], ["ゴロウは、ネクタイを、また直した。", "Goro fixed his tie yet again."], ["スーツは、もう何年も着ていない。", "He hadn't worn a suit in years."]],
+    [["ゴロウは、四十一。", "Goro was forty-one."], ["トラックを運転している。", "He drove a truck."], ["高校は、一年でやめた。", "He'd quit high school after a year."], ["それから、ずっと働いてきた。", "He'd been working ever since."]],
+    [["今日は、娘のシオリの、高校の入学式だ。", "Today was his daughter Shiori's high school entrance ceremony."]],
+    [["シオリ|「お父さん、ネクタイ、変だよ。」", "\"Dad, your tie's all wrong.\""], ["ゴロウ|「…うるさい。」", "\"…Quiet, you.\""], ["シオリは笑って、ゴロウのネクタイを直した。", "Shiori laughed and fixed his tie for him."]],
+    [["入学式で、ゴロウは、一番後ろの席に座った。", "At the ceremony, Goro sat in the very back row."], ["前に、新しい生徒がたくさん並んでいる。", "Up front sat rows and rows of new students."], ["その中に、シオリの頭が見えた。", "Among them he could see the back of Shiori's head."], ["ゴロウは、ずっと、その頭を見ていた。", "He watched it the whole time."]],
+    [["夜。", "Evening."], ["ゴロウは、また、スーツを着た。", "Goro put the suit on again."], ["シオリ|「また出かけるの？」", "\"You're going out again?\""], ["ゴロウ|「…仕事だ。今日から、夜の仕事も始めた。」", "\"…Work. I'm starting a night job today.\""], ["シオリ|「スーツで？」", "\"In a suit?\""], ["ゴロウ|「…新しい会社だからな。」", "\"…It's a new company.\""], ["シオリ|「そう。頑張って。」", "\"Okay. Good luck.\""]],
+    [["仕事じゃない。", "It wasn't work."], ["駅の向こうに、古い高校がある。", "Across from the station there was an old high school."], ["昼は、普通の高校だ。", "In the daytime it was an ordinary high school."], ["でも、夜も、教室の電気が明るい。", "But at night, too, its classroom lights were on."], ["働いている人が、仕事の後で、勉強に来るのだ。", "People who worked came to study there after their jobs."], ["三年、ここで勉強すれば、高校を出ることができる。", "Study here for three years, and you could finish high school."]],
+    [["その夜は、夜の高校の、入学式だった。", "That night was the night school's entrance ceremony."], ["新しい生徒は、二十人くらい。", "There were about twenty new students."], ["若い男の子も、髪の白いおばあさんもいる。", "Young guys, and old women with white hair, too."], ["ゴロウは、また、一番後ろに座った。", "Goro sat at the very back again."], ["教室の机は、ゴロウには小さかった。", "The classroom desks were too small for him."]],
+    [["隣に、髪の白いおばあさんが座った。", "An old woman with white hair sat down next to him."], ["スミエさん|「お兄さんも、新しい生徒？」", "\"Are you a new student too, young man?\"", {"senses": {"お兄さん": "young man"}}], ["ゴロウ|「…うん。」", "\"…Yeah.\""], ["スミエさん|「よかった。大人は、私だけかと思った。」", "\"Oh, good. I thought I was the only grown-up.\""], ["スミエさん|「私、スミエ。七十三。お兄さんは？」", "\"I'm Sumie. Seventy-three. And you?\"", {"senses": {"お兄さん": "young man"}}], ["ゴロウ|「…ゴロウ。四十一。」", "\"…Goro. Forty-one.\""], ["スミエさん|「まだ若いじゃない。」", "\"Why, you're still young!\""], ["ゴロウは、何も言わないで、前を見た。", "Goro said nothing, and looked to the front."], ["自分の高校の入学式は、もう、よく覚えていない。", "He hardly remembered his own high school entrance ceremony anymore."]],
+    [["家に帰ると、シオリは、もう寝ていた。", "When he got home, Shiori was already asleep."], ["机の上に、小さい紙があった。", "There was a little note on the table."]],
+    [["『お父さん、今日は、来てくれてありがとう。夜の仕事、頑張ってね。』", "\"Dad, thanks for coming today. Good luck at the night job.\""]],
+    [["ゴロウは、その紙を、しばらく見ていた。", "Goro looked at the note for a long while."], ["娘には、まだ言えない。", "He couldn't tell his daughter. Not yet."]]
+  ]
+}
