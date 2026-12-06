@@ -214,9 +214,17 @@ object StorySource {
         }
     }
 
+    /** The named checkpoints in stories.json as written, each to a chapter or story id ([Shelf.points] resolves and checks them). */
+    fun points(root: File): Map<String, String> =
+        (read(File(dir(root), "stories.json")) as? JsonObject)?.get("points")?.jsonObject.orEmpty().mapValues { it.value.jsonPrimitive.content }
+
     /** The genre ids a story may name, in the order Read shows them. */
     private fun genres(dir: File): List<String> =
         File(dir, "genres.json").takeIf { it.exists() }?.let { f -> read(f).jsonArray.map { it.jsonObject.text("id") } }.orEmpty()
+
+    /** The genres in genres.json, each id with its English label, in the order Read shows them. */
+    fun genreLabels(root: File): List<Pair<String, String>> =
+        File(dir(root), "genres.json").takeIf { it.exists() }?.let { f -> read(f).jsonArray.map { it.jsonObject.text("id") to it.jsonObject.text("label") } }.orEmpty()
 
     private val LEVELS = listOf("N5", "N4", "N3", "N2", "N1")
 

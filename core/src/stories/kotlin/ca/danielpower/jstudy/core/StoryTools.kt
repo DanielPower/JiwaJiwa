@@ -1,8 +1,12 @@
 package ca.danielpower.jstudy.core
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
 import java.io.File
 import java.io.FileDescriptor
 import java.io.FileOutputStream
@@ -44,7 +48,9 @@ fun main(args: Array<String>) {
     StoryTools.open(File(args[0])).use { tools ->
         for ((file, text) in tools.outputs()) file.writeText(text)
         println("Read ${tools.catalog.chapters.size} chapters; wrote ${tools.catalog.series.size} summaries and the coverage report")
+        val started = System.nanoTime()
         val check = StoryCheck(tools)
+        println("Checked them in %.1f s".format((System.nanoTime() - started) / 1e9))
         val chapter = args.getOrNull(1)?.takeIf { it.isNotBlank() }
         // The line each lesson opens with, for a once-over: the shortest line can give its chapter away.
         val leads = File(args[0], "core/build/reports/lead-lines.md")
@@ -53,12 +59,16 @@ fun main(args: Array<String>) {
         // Where each topic goes quiet, so a story can bring it back on purpose.
         val gaps = File(args[0], "core/build/reports/grammar-gaps.md")
         gaps.writeText(check.gapMarkdown())
+        // Each library story's start, what it assumes and its room under the allowance (#684).
+        val library = File(args[0], "core/build/reports/library.md")
+        library.writeText(check.libraryMarkdown())
         when {
             chapter != null -> print(check.chapter(StoryCheck.pageId(chapter)))
             else -> {
                 if (check.warnings.isNotEmpty()) println("Warnings:\n" + check.warnings.distinct().joinToString("\n"))
                 println("Each lesson's lead line, to look over: ${leads.relativeTo(File(args[0]))}")
                 println("Where each topic goes quiet: ${gaps.relativeTo(File(args[0]))}")
+                println("Each library story's start and room to spare: ${library.relativeTo(File(args[0]))}")
                 if (check.problems.isEmpty()) println("No problems.")
                 else println("Problems:\n" + check.problems.distinct().joinToString("\n"))
             }
@@ -279,7 +289,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
 
     private val bySeries = catalog.series.associateBy { it.id }
 
-    /** The chapters read before [series], in order ([StoryCatalog.before]). */
+    /** The chapters read before [series], in order ([StoryCatalog.before]): for a library story, those up to its `from`. */
     fun before(series: PathSeries, missing: (String) -> Unit = {}): List<Chapter> = catalog.before(series, missing)
 
     /**
@@ -299,25 +309,114 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     )
 
     /**
-     * [series] read in order, after the stories it follows: each chapter, what
-     * it has that's new by then, and the words and grammar known after it.
-     * Each topic it brings in is met whole, as its lesson teaches it.
+     * [series] read in order, after the stories it follows ([before]): each
+     * chapter, what it has that's new by then, and the words and grammar known
+     * after it. Each topic it brings in is met whole, as its lesson teaches it.
+     * A walk is kept once worked out, and one that starts where another story's
+     * walk reaches (a library story's `from`, or a story's one `after`) carries
+     * on from that walk, so many stories off the same chapters don't each walk
+     * them again.
      */
-    fun walk(series: PathSeries, missing: (String) -> Unit = {}): List<Step> {
-        val words = LinkedHashSet<Long>()
-        val grammar = LinkedHashSet<String>()
+    fun walk(series: PathSeries): List<Step> = walks[series.id] ?: run {
+        val prefix = prefix(series)
+        val steps = walkOn(prefix ?: emptyList(), (if (prefix == null) before(series) else emptyList()) + series.chapters) { it in series.chapters }
+        walks[series.id] = steps
+        steps
+    }
+
+    private val walks = HashMap<String, List<Step>>()
+    private val seriesOf = catalog.series.flatMap { s -> s.chapters.map { it.story.id to s } }.toMap()
+
+    /**
+     * The steps another story's walk has already taken up to where [series] starts, not [series]'s own:
+     * through a library story's `from`, or a story's one `after` (a chapter, or a whole story). Null
+     * when it starts elsewhere (several `after`s, or none), to walk from nothing.
+     */
+    private fun prefix(series: PathSeries): List<Step>? {
+        val at = (series.from?.takeIf { series.kind == StoryKind.LIBRARY } ?: series.after.singleOrNull()) ?: return null
+        val (story, last) = catalog.series.firstOrNull { it.id == at }?.let { it to it.chapters.last().story.id }
+            ?: seriesOf[at]?.let { it to at } ?: return null
+        if (story.id == series.id) return null
+        val walked = walk(story)
+        return walked.take(walked.indexOfFirst { it.chapter.story.id == last } + 1).map { it.copy(own = false) }
+    }
+
+    /** [chapters] read in order after [prefix], each its own when [own] says so. */
+    private fun walkOn(prefix: List<Step>, chapters: List<Chapter>, own: (Chapter) -> Boolean): List<Step> {
+        val words = LinkedHashSet(prefix.lastOrNull()?.words.orEmpty())
+        val grammar = LinkedHashSet(prefix.lastOrNull()?.grammar.orEmpty())
         val counted = common.toHashSet()
-        var met = 0
-        return (before(series, missing) + series.chapters).map { c ->
+        var met = words.count { it in counted }
+        return prefix + chapters.map { c ->
             val n = needs.getValue(c.story.id)
             val gap = StoryPath.gap(n, { it in words }, grammar, catalog)
             val topics = (gap.topics + listOfNotNull(c.topic?.takeUnless { catalog.topic(it)?.points?.let(grammar::containsAll) == true })).distinct()
             val before = met
             for (id in n.words.mapNotNull { it.wordId }) if (words.add(id) && id in counted) met++
             grammar += n.grammar + n.teaches + topics.flatMap { catalog.topic(it)?.points.orEmpty() }
-            Step(c, c in series.chapters, n, gap, words.toSet(), grammar.toSet(), topics, before)
+            Step(c, own(c), n, gap, words.toSet(), grammar.toSet(), topics, before)
         }
     }
+
+    /**
+     * The named checkpoints in stories.json (`foundation-end`), each to its chapter: a chapter id as
+     * written, or a story's last chapter. [StorySource] fails one that names neither.
+     */
+    val points: Map<String, String> by lazy {
+        StorySource.points(root).mapValues { (_, at) -> catalog.series.firstOrNull { it.id == at }?.chapters?.last()?.story?.id ?: at }
+    }
+
+    /** The foundation's last chapter (the `foundation-end` checkpoint), if stories.json names it. */
+    val foundationEnd: String? get() = points["foundation-end"]
+
+    /** The chapters read up to [chapter], that one included, by id: the walk of its story that far. */
+    fun upTo(chapter: String): List<String> {
+        val story = seriesOf[chapter] ?: return emptyList()
+        val ids = walk(story).map { it.chapter.story.id }
+        return ids.take(ids.indexOf(chapter) + 1)
+    }
+
+    /**
+     * Whether [series] is in the library's early tier: a library story starting from a chapter before the
+     * foundation's end, which brings in no lesson (#684).
+     */
+    fun earlyTier(series: PathSeries): Boolean {
+        val from = series.from?.takeIf { series.kind == StoryKind.LIBRARY } ?: return false
+        val end = foundationEnd ?: return false
+        return from != end && from in upTo(end)
+    }
+
+    /**
+     * What a library story takes for granted ([assumes]): the [words] and grammar [topics] its chapters use that
+     * it doesn't bring in itself, read from its `from`. A learner who knows them reads it as the check does.
+     */
+    data class Assumes(val words: List<Long>, val topics: List<String>)
+
+    /**
+     * Each library story's [Assumes], by story id: of the words and grammar its own chapters use, those known
+     * at its start on its walk. The rest each chapter brings in, its new words and its lesson.
+     */
+    val assumes: Map<String, Assumes> by lazy {
+        catalog.series.filter { it.kind == StoryKind.LIBRARY }.associate { s ->
+            val walked = walk(s)
+            val start = walked.lastOrNull { !it.own }
+            val words = start?.words.orEmpty()
+            val grammar = start?.grammar.orEmpty()
+            val own = walked.filter { it.own }.map { it.needs }
+            s.id to Assumes(
+                words = own.flatMap { n -> n.words.mapNotNull { it.wordId } }.filter { it in words }.distinct().sorted(),
+                topics = own.flatMap { it.grammar + it.teaches }.filter { it in grammar }.map { p -> catalog.topicOf(p)?.id ?: p }.distinct(),
+            )
+        }
+    }
+
+    /** [assumes] as the app build writes it (stories/assumes.json), for the app to read in #706: by story id, its word ids and topic ids. */
+    fun assumesJson(): String = buildJsonObject {
+        for ((id, a) in assumes) putJsonObject(id) {
+            putJsonArray("words") { a.words.forEach { add(it) } }
+            putJsonArray("topics") { a.topics.forEach { add(it) } }
+        }
+    }.toString() + "\n"
 
     /** The chapters of the stories proper: the path, without the kana prologue, whose words aren't learned. */
     val pathChapters: List<Pair<PathSeries, Chapter>> by lazy { catalog.chapters.filter { !it.first.prologue } }
@@ -429,6 +528,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         appendLine()
         appendLine("The stories use ${used.size} words, ${common.size - left.size} of them among the ${"%,d".format(COMMON)} most common (Jiten's frequency list, from anime, drama, novels, manga and games).")
         appendLine()
+        everyday(common.map { it.id })
         appendLine("## Kana read as one word")
         appendLine()
         appendLine("Runs of hiragana the tokenizer splits that the reader reads as one noun (see `Reader.kanaNouns`), with the pieces it split them into and the pages that use them. Check a new one here is the word the text means.")
@@ -462,6 +562,40 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
                 appendLine("- `${p.id}` ${p.pattern}: ${p.meaning}$topic")
             }
         }
+    }
+
+    /**
+     * COVERAGE.md's everyday words (#684): how many of the most common words [common] (most common first) a
+     * learner meets who reads the foundation, then the core, or one genre of the library. A guide with no
+     * quotas: a genre teaches what its scenes need, so this only shows where a real gap opens.
+     */
+    private fun StringBuilder.everyday(common: List<Long>) {
+        val end = foundationEnd
+        val foundation = end?.let(::upTo) ?: catalog.chapters.filter { it.first.kind == StoryKind.FOUNDATION }.map { it.second.story.id }
+        fun ids(kind: StoryKind, genre: String? = null) =
+            catalog.series.filter { it.kind == kind && (genre == null || genre in it.genres) }.flatMap { s -> s.chapters.map { it.story.id } }
+        fun words(chapters: List<String>) = chapters.flatMap { id -> needs.getValue(id).words.mapNotNull { it.wordId } }.toSet()
+        val core = ids(StoryKind.CORE)
+        val routes = buildList {
+            add("The foundation${end?.let { " (to `$it`)" }.orEmpty()}" to foundation)
+            if (core.isNotEmpty()) add("The foundation and the core" to foundation + core)
+            for ((genre, label) in StorySource.genreLabels(root)) add("The foundation and ${label.lowercase()} stories" to foundation + ids(StoryKind.LIBRARY, genre))
+            add("The foundation and every library story" to foundation + ids(StoryKind.LIBRARY))
+        }
+        val top = common.take(EVERYDAY)
+        appendLine("## Everyday words")
+        appendLine()
+        appendLine("How many of the most common words a learner meets who reads the foundation, and then the core or one genre of the library. A guide, with no quotas: a genre story teaches whatever its scenes need, so this is here to show a real gap, not to set a target.")
+        appendLine()
+        appendLine("| Reading | Words | Of the ${"%,d".format(EVERYDAY)} most common | Of the ${"%,d".format(COMMON)} |")
+        appendLine("| --- | --- | --- | --- |")
+        for ((label, chapters) in routes) {
+            val met = words(chapters)
+            val stories = chapters.size - foundation.size
+            val named = if (label.endsWith(" stories") && stories == 0) "$label (none yet)" else label
+            appendLine("| $named | ${met.size} | ${top.count { it in met }} | ${common.count { it in met }} |")
+        }
+        appendLine()
     }
 
     /**
@@ -516,6 +650,9 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         }
 
         private fun level(jlpt: Int) = if (jlpt == 0) "not JLPT" else "N$jlpt"
+
+        /** The most common words the everyday-word table counts first. */
+        private const val EVERYDAY = 1000
 
         /** How far down the frequency list the coverage report looks. */
         private const val COMMON = 3000

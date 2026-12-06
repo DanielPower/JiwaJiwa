@@ -6,6 +6,20 @@ What the stories cover so far, and what's left to bring in: pick most of a chapt
 
 The stories use 852 words, 605 of them among the 3,000 most common (Jiten's frequency list, from anime, drama, novels, manga and games).
 
+## Everyday words
+
+How many of the most common words a learner meets who reads the foundation, and then the core or one genre of the library. A guide, with no quotas: a genre story teaches whatever its scenes need, so this is here to show a real gap, not to set a target.
+
+| Reading | Words | Of the 1,000 most common | Of the 3,000 |
+| --- | --- | --- | --- |
+| The foundation (to `white-car/to-the-sea`) | 621 | 365 | 531 |
+| The foundation and everyday stories (none yet) | 621 | 365 | 531 |
+| The foundation and food stories (none yet) | 621 | 365 | 531 |
+| The foundation and mystery stories (none yet) | 621 | 365 | 531 |
+| The foundation and fantasy stories (none yet) | 621 | 365 | 531 |
+| The foundation and travel stories (none yet) | 621 | 365 | 531 |
+| The foundation and every library story | 850 | 381 | 603 |
+
 ## Kana read as one word
 
 Runs of hiragana the tokenizer splits that the reader reads as one noun (see `Reader.kanaNouns`), with the pieces it split them into and the pages that use them. Check a new one here is the word the text means.
