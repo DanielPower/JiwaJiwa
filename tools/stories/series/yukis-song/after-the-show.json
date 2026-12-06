@@ -26,7 +26,7 @@
     [["田中|「アレックスさんですね。田中です。」", "\"You must be Alex. I'm Tanaka.\""]],
     [["アレックス|「あ、ケンタの会社の！よろしくお願いします。」", "\"Oh, from Kenta's company! Nice to meet you.\""]],
     [["田中|「大きい荷物なのに、一番早く走っていました。」", "\"He had that huge bag, and he still ran fastest of all.\""], ["田中|「明日は、体が痛いでしょう。」", "\"He'll be sore tomorrow, I expect.\""], ["アレックス|「体より、靴が心配です。」", "\"I'm more worried about my shoes.\""]],
-    [["佐藤|「まあ。主人公の、大事な人ですね。」", "\"Oh my. The heroine's important person, then.\""], ["ユキ|「…主人公じゃないです。」", "\"…I'm not the heroine.\""]],
+    [["佐藤|「まあ。主人公の、大事な人ですね。」", "\"Oh my. The heroine's important person, then.\"", {"senses": {"まあ": 4}}], ["ユキ|「…主人公じゃないです。」", "\"…I'm not the heroine.\""]],
     [["ダイチ|「アレックスさん！ダイチです！ドラム！」", "\"Alex! I'm Daichi! Drums!\""], ["ダイチ|「祭りの動画、見てくれた？」", "\"Did you watch the festival video?\""]],
     [["アレックス|「見た！母と、たくさん見た！」", "\"I did! Lots, with my mom!\""]],
     [["リン|「…リン。ギター。」", "\"…Rin. Guitar.\""], ["リン|「『来年』は、アレックスさんの曲。」", "\"'Next Year' is your song.\""]],
