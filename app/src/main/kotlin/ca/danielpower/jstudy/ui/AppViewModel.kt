@@ -1639,14 +1639,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
      * path that has one, main line before branches.
      */
     private fun nextStep(chapter: ChapterEntry): NextStep? = repo.onePath {
-        val path = repo.storyPath()
-        val here = path.firstOrNull { it.series.id == chapter.series.id }
-        val chapters = path.flatMap { it.chapters }
-        // The story's first unread chapter, never a later one (#800). One grammar locks stops the story: Next is the
-        // open chapter that brings it in, in another story (#534).
-        val after = here?.chapters?.let { c ->
-            Suggest.after(c, { it.ready }, { it.read || it.atLevel && !it.added }, repo::waitsOnGrammar, { repo.lessonFor(it, chapters) }) { it.passed }
-        }
+        val (after, other) = repo.nextAfter(chapter, now())
         // It's the next in order whatever the daily limit (#282); past it, the label says how many new words it adds.
         val pace = repo.pace(now())
         fun adds(c: ChapterEntry) = if (repo.isWarmUp(c.story)) 0 else c.gap.newWords
@@ -1658,9 +1651,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             }
             NextStep(after.story.id, pace.withNew("Next: ${name(after)}", adds(after)))
         } else {
-            val other = Suggest.otherStory(repo.storyOrder(path), here = { it.series.id == chapter.series.id }, open = { it.next != null }) { repo.isBranch(it.series) }
-                ?: return@onePath null
-            NextStep(other.next!!.story.id, pace.withNew("Next story: ${other.series.title}", adds(other.next!!)))
+            other ?: return@onePath null
+            NextStep(other.story.id, pace.withNew("Next story: ${other.series.title}", adds(other)))
         }
         // A story that branches off here, as a quiet second way on (#295); Next stays the main one.
         val branch = repo.branchesOpenedBy(chapter).firstOrNull { it.next!!.story.id != step.storyId }

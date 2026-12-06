@@ -2533,6 +2533,22 @@ class Repository internal constructor(
         }
     }
 
+    /**
+     * Where [chapter]'s end page goes on to: its story's next chapter you haven't read ([Suggest.after], first of the
+     * pair), else the chapter Home itself suggests from another story ([suggestedChapter], second), so the end page's
+     * Next and Home's card always name the same chapter (#828). One grammar lock stops the story: Next is the open
+     * chapter that brings it in, in another story (#534).
+     */
+    fun nextAfter(chapter: ChapterEntry, now: Long): Pair<ChapterEntry?, ChapterEntry?> = onePath {
+        val path = storyPath()
+        val chapters = path.flatMap { it.chapters }
+        val here = path.firstOrNull { it.series.id == chapter.series.id }
+        val after = here?.chapters?.let { c ->
+            Suggest.after(c, { it.ready }, { it.read || it.atLevel && !it.added }, ::waitsOnGrammar, { lessonFor(it, chapters) }) { it.passed }
+        }
+        after to if (after != null) null else suggestedChapter(now)?.takeIf { it.series.id != chapter.series.id }
+    }
+
     /** What each open main-line story in [path] says it follows, by story id, while that's unread ([followNotes]). */
     fun follows(path: List<SeriesEntry>): Map<String, String> = catalog.followNotes(path)
 
@@ -2711,9 +2727,6 @@ class Repository internal constructor(
             ?: chapters.filter { it.read }.maxByOrNull { it.story.readAt ?: 0 }?.series?.id
         return rankNothingNew(path, liked, reading) { needs.getValue(it.chapter.story.id).running }
     }
-
-    /** [path]'s stories in the order Home tries them ([suggestOrder]): a chapter's end page goes on to the first open one. */
-    fun storyOrder(path: List<SeriesEntry>): List<SeriesEntry> = suggestOrder(path, likedGenres(), readerPlace()).map { path[it] }
 
     /** Whether grammar locks [entry], so its story stops there rather than skip it ([Suggest.after]). */
     fun waitsOnGrammar(entry: ChapterEntry) = !entry.ready && !entry.read && entry.waitsFor == 0 && entry.gap.grammarLocked
