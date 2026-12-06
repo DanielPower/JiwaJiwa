@@ -141,6 +141,10 @@ data class PathSeries(
     val genres: List<String> = emptyList(),
     /** The JLPT level it reads at ("N5"), shown only to learners who picked a level. */
     val level: String? = null,
+    /** A library story from before the foundation's end with a cast of its own (StoryTools.earlyTier, #684). */
+    val earlyTier: Boolean = false,
+    /** A library story set in the foundation's scenes with its cast (`"setting": "foundation"`). */
+    val setInFoundation: Boolean = false,
 ) {
     /** A one-chapter story opens straight to its chapter, with no chapter list. */
     val single get() = chapters.size == 1
@@ -207,6 +211,9 @@ data class GrammarTopic(
 data class BranchPoint(val at: Int, val read: Boolean, val label: String, val short: String)
 
 /** Every story and grammar topic that comes with the app. */
+/** A library genre: its id as stories name it, and its English label. */
+data class Genre(val id: String, val label: String)
+
 data class StoryCatalog(
     val series: List<PathSeries>,
     val grammar: List<GrammarTopic>,
@@ -214,6 +221,8 @@ data class StoryCatalog(
     val voices: RecordedVoices = RecordedVoices(),
     /** What each name in the stories that isn't one of the cast is, in a line (成田: Narita, Tokyo's main international airport), from tools/stories/names.json. */
     val names: Map<String, String> = emptyMap(),
+    /** The library's genres in the order Read shows them (tools/stories/genres.json); a library story's `genres` ids are among them. */
+    val genres: List<Genre> = emptyList(),
 ) {
     /**
      * What the name [name] is, for the word pane: its line in [names], or the
@@ -653,6 +662,8 @@ object StoryPath {
                 from = o["from"]?.jsonPrimitive?.content,
                 genres = o.texts("genres"),
                 level = o["level"]?.jsonPrimitive?.content,
+                earlyTier = o["early_tier"]?.jsonPrimitive?.boolean ?: false,
+                setInFoundation = o["set_in_foundation"]?.jsonPrimitive?.boolean ?: false,
                 chapters = o.getValue("chapters").jsonArray.mapIndexed { i, c ->
                     val ch = c.jsonObject
                     val topic = ch["topic"]?.jsonPrimitive?.content
@@ -696,7 +707,8 @@ object StoryPath {
                 }.toMap(),
             )
         } ?: RecordedVoices()
-        return StoryCatalog(series, grammar, voices, glosses)
+        val genres = root["genres"]?.jsonArray.orEmpty().map { Genre(it.jsonObject.text("id"), it.jsonObject.text("label")) }
+        return StoryCatalog(series, grammar, voices, glosses, genres)
     }
 
     /**

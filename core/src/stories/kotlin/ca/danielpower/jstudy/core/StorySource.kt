@@ -57,6 +57,8 @@ object StorySource {
             File(dir, "voices.json").takeIf { it.exists() }?.let { put("voices", read(it)) }
             // What each name that isn't one of the cast is, for the word pane.
             File(dir, "names.json").takeIf { it.exists() }?.let { put("names", read(it)) }
+            // The library's genres, in the order Read shows them.
+            File(dir, "genres.json").takeIf { it.exists() }?.let { put("genres", read(it)) }
             // How much to turn each voice up or down, measured when it was first recorded.
             File(dir, "levels.json").takeIf { it.exists() }?.let { put("levels", read(it)) }
         }
@@ -195,6 +197,7 @@ object StorySource {
             }
             // The app places a library story by its "after": its "from" as written, or a checkpoint's chapter.
             val follows = meta["from"]?.jsonPrimitive?.content?.takeIf { "after" !in meta }?.let { at -> points[at] ?: at }
+            val setInFoundation = meta["setting"]?.jsonPrimitive?.content == "foundation"
             meta["setting"]?.jsonPrimitive?.content?.let { setting ->
                 require(kind == StoryKind.LIBRARY) { "$id: only a library story has \"setting\"" }
                 require(setting == "foundation") { "$id: \"setting\" is $setting; the only one is foundation" }
@@ -219,6 +222,10 @@ object StorySource {
                 follows?.let { put("after", JsonArray(listOf(JsonPrimitive(it)))) }
                 if (!named.isNullOrEmpty()) put("genres", JsonArray(named.map(::JsonPrimitive)))
                 put("level", JsonPrimitive(level))
+                // StoryTools.earlyTier's meaning: from before the foundation's end, with a cast of its own.
+                val end = points["foundation-end"]
+                if (kind == StoryKind.LIBRARY && !setInFoundation && end != null && from != end && order.indexOf(from) in 0 until order.indexOf(end)) put("early_tier", JsonPrimitive(true))
+                if (setInFoundation) put("set_in_foundation", JsonPrimitive(true))
             }
         }
     }

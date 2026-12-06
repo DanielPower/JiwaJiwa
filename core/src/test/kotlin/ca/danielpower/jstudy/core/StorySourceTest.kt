@@ -341,6 +341,27 @@ class StorySourceTest {
     }
 
     @Test
+    fun `the app model carries the genres in order and each story's tier`() {
+        val listing = """{"points": {"foundation-end": "next"}, "stories": ["first", "next", "early", "set", "later"]}"""
+        val root = shelfRoot(
+            mapOf(
+                "first" to "",
+                "next" to """"after": ["first"],""",
+                "early" to """"kind": "library", "from": "first/a", "genres": ["food"],""",
+                "set" to """"kind": "library", "from": "first/a", "setting": "foundation", "genres": ["everyday"],""",
+                "later" to """"kind": "library", "from": "foundation-end",""",
+            ),
+            listing,
+        )
+        val catalog = StoryPath.parse(StorySource.pathJson(root))
+        assertEquals(listOf(Genre("everyday", "Everyday"), Genre("food", "Food")), catalog.genres)
+        val s = catalog.series.associateBy { it.id }
+        assertEquals(listOf(true, false, false, false), listOf("early", "set", "later", "first").map { s.getValue(it).earlyTier })
+        assertEquals(listOf(false, true, false), listOf("early", "set", "later").map { s.getValue(it).setInFoundation })
+        assertTrue(s.getValue("early").genres.all { id -> catalog.genres.any { it.id == id } })
+    }
+
+    @Test
     fun `a library story names its start by checkpoint, its genres and level`() {
         val listing = """{"points": {"band-end": "first/a", "foundation-end": "next"}, "stories": ["first", "next", "early", "later", "labelled"]}"""
         val s = shelf(
