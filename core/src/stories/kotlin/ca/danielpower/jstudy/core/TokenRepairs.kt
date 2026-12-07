@@ -943,6 +943,22 @@ internal object TokenRepairs {
                 null
             }
         },
+        // さ ending a sentence or a phrase after a noun (猫さ、昨日さ、) is the casual particle, "you know", not the
+        // suffix of 寒さ, "-ness", which the tokenizer files it as and the reader then finds a name for (#1064). After
+        // a na-adjective too (大丈夫さ、), but not after の or この: there, and before a particle (便利さが), it's -ness (この静かさ、).
+        Repair("さ after a noun", "猫さ、かわいいよ。") {
+            val prev = prev
+            val next = next
+            val ends = next == null || next.pos == "記号"
+            val adjective = prev?.pos2 == "形容動詞語幹"
+            if (t.surface == "さ" && t.pos == "名詞" && t.pos2 == "接尾" && t.pos3 == "特殊" && ends && prev?.pos == "名詞" &&
+                (!adjective || (before?.surface != "の" && before?.pos != "連体詞"))
+            ) {
+                t.copy(pos = "助詞", pos2 = "終助詞", pos3 = "*")
+            } else {
+                null
+            }
+        },
     )
 
     /** ある the verb, in its plain form. */
