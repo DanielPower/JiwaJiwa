@@ -6,6 +6,7 @@ import ca.danielpower.jstudy.core.Tokens.isAdjective
 import ca.danielpower.jstudy.core.Tokens.nounsOfName
 import ca.danielpower.jstudy.core.Tokens.phrase
 import ca.danielpower.jstudy.core.Tokens.stem
+import ca.danielpower.jstudy.core.Tokens.teForm
 
 /**
  * The tokenizer's mistakes the reader repairs ([Tokens.repair]), each a named rule with a sentence it fires
@@ -160,6 +161,9 @@ internal object TokenRepairs {
         return invites || tail.endsWith("ませんか")
     }
 
+    /** Verbs' ～て the tokenizer reads as adverbs of the same spelling, which everyday writing spells otherwise. */
+    private val TE_NOT_ADVERB = setOf("並べて", "始めて", "締めて")
+
     /** Tokens the tokenizer split wrong, as they should be, and how many of them that replaces. */
     val SPLIT_REPAIRS: List<Repair<Replacement>> = listOf(
         Repair("set phrases", "よろしくお願いします。") { phrase(tokens, i)?.let { listOf(it.first) replacing it.second } },
@@ -218,6 +222,12 @@ internal object TokenRepairs {
             } else {
                 null
             }
+        },
+        // 並べて, 始めて and 締めて are the verb's ～て (並べてね, "line them up"; 始めてから, "after starting"), not the
+        // adverbs なべて, はじめて and しめて ("generally", "for the first time", "in all") the tokenizer reads before ね
+        // or から (#523). The stories write "for the first time" 初めて and "in all" in kana.
+        Repair("～て read as an adverb", "全部、並べてね。") {
+            if (t.pos == "副詞" && t.surface in TE_NOT_ADVERB) teForm(t)?.let { it replacing 1 } else null
         },
         // 赤い服 and 黄色い服 are an adjective and 服, not 赤 or 黄色 and い服, an old spelling of 衣服 the
         // tokenizer sometimes prefers (after 「). Only where the noun and い is an adjective: 犬い isn't.
