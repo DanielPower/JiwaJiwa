@@ -307,7 +307,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                         }
                         if (reading.nothingNew) {
                             // With no red or blue at all, say why, so the plain text doesn't look broken.
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("Nothing new here:") }
+                            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("Easy read:") }
                             append(" every word in this chapter is one you've met. Tap any to see it again, or hold one for its sentence in English.")
                             return@buildAnnotatedString
                         }

@@ -211,7 +211,7 @@ fun LimitSheet(prompt: LimitPrompt, vm: AppViewModel) {
         )
         // A suggestion, not a lock: the alternative leads, and reading anyway is one tap.
         PrimaryButton(onClick = vm::readNothingNew, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-            Text(if (prompt.nothingNewOpen) "Read something with nothing new" else "Review instead")
+            Text(if (prompt.nothingNewOpen) "Pick an easy read" else "Review instead")
         }
         SecondaryButton(onClick = { vm.openStory(prompt.storyId, anyway = true) }, modifier = Modifier.fillMaxWidth()) {
             Text("Read it anyway")

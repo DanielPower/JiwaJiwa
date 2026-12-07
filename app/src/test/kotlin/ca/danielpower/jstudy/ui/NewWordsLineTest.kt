@@ -5,12 +5,12 @@ import org.junit.Test
 
 class NewWordsLineTest {
     @Test
-    fun `a chapter with no new words is nothing new`() {
-        assertEquals("Arrival · nothing new", newWordsLine("Arrival", 0, lesson = false))
+    fun `a chapter with no new words is an easy read`() {
+        assertEquals("Arrival · Easy read", newWordsLine("Arrival", 0, lesson = false))
     }
 
     @Test
-    fun `under a grammar lesson it never says nothing new`() {
+    fun `under a grammar lesson it says no new words, not easy read`() {
         assertEquals("Arrival · no new words", newWordsLine("Arrival", 0, lesson = true))
         assertEquals("no new words", newWordsLine(null, 0, lesson = true))
     }

@@ -135,7 +135,7 @@ fun SettingsScreen(
                 update { s.copy(newPerDay = (s.newPerDay + d * 5).coerceIn(5, 100)) }
             }
             Text(
-                "A guide, never a lock. Past it, stories with nothing new come first, and you can always learn more.",
+                "A guide, never a lock. Past it, easy reads come first, and you can always learn more.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
