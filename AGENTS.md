@@ -106,7 +106,12 @@ Study and scheduling:
   or one a finished chapter showed you: 来ない (こ) keeps its furigana
   once 来る (く) has lost it (core `Furigana.shows`, `ReadingsMet`). The
   update that brought it in filled the readings of chapters already read
-  once (`ProgressStore.backfillReadings`).
+  once (`ProgressStore.backfillReadings`). The card leads (#1117): past 40
+  a story hides a word's reading only once its card has shown it bare (no
+  furigana or romaji on the front) and you answered Right, or you said you
+  know it (marked known, imported, level fill); a bare Wrong takes that
+  back (`Card.barePassed`, the card's `bare_passed`, progress DB version
+  17, which filled it from Right answers given at 40 and up).
 - Recognition (Japanese → English) comes first. The production card
   (English → Japanese) unlocks when mastery reaches 40. Production reviews
   schedule their own card but don't change mastery.

@@ -29,7 +29,8 @@ import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 import ca.danielpower.jstudy.core.StoryRow
 
-data class WordStatus(val state: CardState, val suspended: Boolean, val mastery: Int)
+/** [barePassed]: its card has tested the reading bare, so a story may hide it ([Card.barePassed], #1117). */
+data class WordStatus(val state: CardState, val suspended: Boolean, val mastery: Int, val barePassed: Boolean = true)
 
 /** Every word's recognition card ([ProgressStore.wordCards]): its status, and the started ones in card order. */
 data class WordCards(val statuses: Map<Long, WordStatus>, val started: List<StartedWord>)
@@ -157,6 +158,7 @@ class ProgressStore(
                 met_spelling TEXT,
                 met_sense INTEGER,
                 met_gloss TEXT,
+                bare_passed INTEGER NOT NULL DEFAULT 0,
                 UNIQUE (word_id, direction)
             )
             """,
@@ -243,6 +245,33 @@ class ProgressStore(
             db.execSQL("ALTER TABLE card ADD COLUMN met_sense INTEGER")
             db.execSQL("ALTER TABLE card ADD COLUMN met_gloss TEXT")
         }
+        // Version 17: whether a card has tested its word's reading bare, which a story waits for before
+        // hiding it (#1117). Filled in from what came before, so no one sees more furigana for it ([backfillBare]).
+        if (oldVersion < 17 && hasColumn(db, "card", "id") && !hasColumn(db, "card", "bare_passed")) {
+            db.execSQL("ALTER TABLE card ADD COLUMN bare_passed INTEGER NOT NULL DEFAULT 0")
+            backfillBare(db)
+        }
+    }
+
+    /**
+     * A card has passed bare if its word was marked known, imported or filled in by reading level (that
+     * says you can read it), or it was answered Right while its mastery hid the reading (40 and up).
+     * Only reviews of the recognition card count: it's the one that shows the kanji.
+     */
+    private fun backfillBare(db: SQLiteDatabase) {
+        val hasKind = hasColumn(db, "review_log", "kind")
+        val known = if (hasKind) "l.kind = ${LogKind.KNOWN.value} OR " else ""
+        val answer = if (hasKind) "l.kind = ${LogKind.ANSWER.value} AND " else ""
+        val source = if (hasColumn(db, "card", "start_source")) "start_source != ${StartSource.STORY.value} OR " else ""
+        db.execSQL(
+            """
+            UPDATE card SET bare_passed = 1
+            WHERE direction = ${Direction.RECOGNITION.value} AND ($source EXISTS (
+                SELECT 1 FROM review_log l WHERE l.card_id = card.id AND
+                    ($known ($answer l.correct = 1 AND l.mastery_before >= ${MasteryRules.HIDE_AT}))
+            ))
+            """,
+        )
     }
 
     /**
@@ -571,6 +600,7 @@ class ProgressStore(
             put("lapses", card.lapses)
             putNullable("introduced_day", card.introducedDay)
             put("start_source", card.startSource.value)
+            put("bare_passed", if (card.barePassed) 1 else 0)
         }
         db.update("card", values, "id = ?", arrayOf(card.id.toString()))
     }
@@ -628,7 +658,7 @@ class ProgressStore(
     fun wordCards(): WordCards =
         readableDatabase.rawQuery(
             """
-            SELECT c.word_id, c.state, c.suspended, COALESCE(p.mastery, 0), c.introduced_day, c.start_source
+            SELECT c.word_id, c.state, c.suspended, COALESCE(p.mastery, 0), c.introduced_day, c.start_source, c.bare_passed
             FROM card c LEFT JOIN word_progress p ON p.word_id = c.word_id
             WHERE c.direction = ?
             ORDER BY c.id
@@ -641,7 +671,7 @@ class ProgressStore(
                 val id = c.getLong(0)
                 val state = CardState.of(c.getInt(1))
                 val mastery = c.getInt(3)
-                statuses[id] = WordStatus(state, c.getInt(2) != 0, mastery)
+                statuses[id] = WordStatus(state, c.getInt(2) != 0, mastery, c.getInt(6) != 0)
                 if (state != CardState.NEW) started += StartedWord(id, if (c.isNull(4)) null else c.getLong(4), mastery, StartSource.of(c.getInt(5)))
             }
             WordCards(statuses, started)
@@ -1010,6 +1040,7 @@ class ProgressStore(
         lapses = c.getInt(10),
         introducedDay = if (c.isNull(11)) null else c.getLong(11),
         startSource = StartSource.of(c.getInt(12)),
+        barePassed = c.getInt(13) != 0,
     )
 
     private fun ContentValues.putNullable(key: String, value: Any?) {
@@ -1024,7 +1055,7 @@ class ProgressStore(
 
     companion object {
         const val NAME = "progress.db"
-        const val VERSION = 16
+        const val VERSION = 17
 
         /**
          * A level-filled word's Japanese → English card whose first review, which the daily budget holds
@@ -1070,6 +1101,6 @@ class ProgressStore(
         /** Rows of [MASTERY_CHANGES] a page: well inside one cursor window (about 20,000 of these rows). */
         private const val MASTERY_PAGE = 10_000
         private const val CARD_COLUMNS =
-            "id, word_id, direction, state, step, stability, difficulty, due_at, last_review_at, reps, lapses, introduced_day, start_source"
+            "id, word_id, direction, state, step, stability, difficulty, due_at, last_review_at, reps, lapses, introduced_day, start_source, bare_passed"
     }
 }

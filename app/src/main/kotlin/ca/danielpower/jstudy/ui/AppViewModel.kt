@@ -412,7 +412,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         )
     }
 
-    fun reveal() = _screen.update { if (it is Screen.Review && !it.revealed) it.copy(revealed = true, revealedAt = now()) else it }
+    fun reveal() = _screen.update {
+        if (it is Screen.Review && !it.revealed) it.copy(revealed = true, revealedAt = now(), shownBare = it.frontBare) else it
+    }
 
     fun toggleFurigana() = _screen.update {
         if (it is Screen.Review && it.current.furigana != FuriganaMode.OFF && it.current.word.showsKanji) {
@@ -427,7 +429,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val now = now()
         if (!gradeTapCounts(state.revealedAt, now)) return@launchIo
         val s = session ?: return@launchIo
-        val (answer, u) = repo.answer(state.current.card, correct, now)
+        val (answer, u) = repo.answer(state.current.card, correct, now, bare = state.shownBare)
         s.answered(answer.card, repo.endOfToday(now))
         sitting.answer()
         undo = u

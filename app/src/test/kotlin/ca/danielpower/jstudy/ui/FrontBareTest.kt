@@ -1,0 +1,37 @@
+package ca.danielpower.jstudy.ui
+
+import ca.danielpower.jstudy.core.Card
+import ca.danielpower.jstudy.core.Direction
+import ca.danielpower.jstudy.data.FuriganaSegment
+import ca.danielpower.jstudy.data.Word
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Which answers count as a card's bare test of a reading (#1117): only a front with nothing over the word to read it by. */
+class FrontBareTest {
+    private val eki = Word(1, "駅", "えき", false, listOf(FuriganaSegment("駅", "えき")), 5, emptyList())
+
+    private fun review(mastery: Int, romajiOnFront: Boolean = false): Screen.Review {
+        val current = reviewCard(Card(1, 1, Direction.RECOGNITION), eki, mastery, null, null).copy(romajiOnFront = romajiOnFront)
+        return Screen.Review(current, revealed = false, furiganaVisible = current.furigana == ca.danielpower.jstudy.core.FuriganaMode.SHOWN, counts = ReviewCounts(0, 0, 1), canUndo = false)
+    }
+
+    @Test
+    fun `past known the front is bare until you tap for the reading`() {
+        assertTrue(review(50).frontBare)
+        assertTrue(review(80).frontBare)
+        assertFalse(review(50).copy(furiganaVisible = true).frontBare)
+    }
+
+    @Test
+    fun `below known the reading shows, unless you hide it`() {
+        assertFalse(review(30).frontBare)
+        assertTrue(review(30).copy(furiganaVisible = false).frontBare)
+    }
+
+    @Test
+    fun `romaji on the front reads the word for you`() {
+        assertFalse(review(50, romajiOnFront = true).frontBare)
+    }
+}

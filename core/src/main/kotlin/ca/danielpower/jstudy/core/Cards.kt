@@ -109,6 +109,12 @@ data class Card(
     /** Study day the word was started, whichever way ([startSource]). */
     val introducedDay: Long? = null,
     val startSource: StartSource = StartSource.STORY,
+    /**
+     * Whether this card has shown its word bare (no furigana or romaji over its kanji) and been answered
+     * Right since its last bare miss, or the word was marked known: until then a story keeps its reading
+     * even past [MasteryRules.HIDE_AT], so a card is always the first to test it (#1117).
+     */
+    val barePassed: Boolean = false,
 )
 
 data class WordProgress(
@@ -178,7 +184,8 @@ class Reviewer(
     /**
      * A Wrong or Right answer. [filled] says [card] is a word the reading level filled in, still the
      * fill's: awaiting its first answer ([FillStatus]). Its card began that way, which the app knows
-     * from the fill's status; the default goes by how the card began.
+     * from the fill's status; the default goes by how the card began. [bare] says the front showed the
+     * word with no reading over its kanji: Right, it's [Card.barePassed]; Wrong, it isn't any more.
      */
     fun answer(
         card: Card,
@@ -187,8 +194,10 @@ class Reviewer(
         now: Long,
         fuzz: Random? = null,
         filled: Boolean = card.startSource == StartSource.LEVEL && card.direction == Direction.RECOGNITION,
+        bare: Boolean = false,
     ): Answer {
-        val answer = grade(card, progress, if (correct) Rating.GOOD else Rating.AGAIN, now, fuzz, unlocks = !filled)
+        val graded = grade(card, progress, if (correct) Rating.GOOD else Rating.AGAIN, now, fuzz, unlocks = !filled)
+        val answer = if (bare && card.direction == Direction.RECOGNITION) graded.copy(card = graded.card.copy(barePassed = correct)) else graded
         return if (correct && provesKnown(card, filled)) known(answer, now, fuzz) else answer
     }
 
@@ -437,6 +446,8 @@ class Reviewer(
             lastReviewAt = now,
             introducedDay = if (startsToday) today else card.introducedDay,
             startSource = if (startsToday) source else card.startSource,
+            // You've said you can read it (or your level, or Renshuu, has), so a story needn't wait for a card.
+            barePassed = true,
         )
         return Known(
             card = updated,

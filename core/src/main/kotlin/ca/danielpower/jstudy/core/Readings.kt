@@ -78,10 +78,13 @@ object Furigana {
     /**
      * Whether a story shows [word]'s furigana: always on a word new to you
      * ([isNew]) and on names, and on a word below [MasteryRules.HIDE_AT]
-     * ([mastery]); past that, only while its reading as written here is one
-     * you haven't met ([readings]). The reader's furigana and the word
-     * pane's "reading hidden" both come from here, so they never disagree.
+     * ([mastery]); past that, while its card hasn't yet tested it bare
+     * ([barePassed], #1117: the card leads, so a story is never the first
+     * to hide a reading), or while its reading as written here is one you
+     * haven't met ([readings]). The reader's furigana and the word pane's
+     * "reading hidden" both come from here, so they never disagree.
      */
-    fun shows(word: ReadingWord, mastery: Int, isNew: Boolean, readings: ReadingsMet): Boolean =
-        isNew || word.kind == WordKind.NAME || MasteryRules.furigana(mastery) == FuriganaMode.SHOWN || !readings.has(word)
+    fun shows(word: ReadingWord, mastery: Int, isNew: Boolean, readings: ReadingsMet, barePassed: Boolean = true): Boolean =
+        isNew || word.kind == WordKind.NAME || MasteryRules.furigana(mastery) == FuriganaMode.SHOWN ||
+            (!barePassed && KanjiReading.of(word.ruby) != null) || !readings.has(word)
 }
