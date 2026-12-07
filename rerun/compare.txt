@@ -1,0 +1,2 @@
+x: DIFFER, rows 1055-2202 (102 rows)
+y: DIFFER, rows 1857-1923 (62 rows)
