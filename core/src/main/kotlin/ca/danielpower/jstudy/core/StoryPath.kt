@@ -688,10 +688,30 @@ object StoryPath {
         val glosses = root["names"]?.jsonObject.orEmpty().mapValues { it.value.jsonPrimitive.content }
         // Kana names are always names: the cast's, and those a story lists in its "names" (マル the dog, not 丸).
         // Not every kana key in names.json: that's a glossary, and バン there is a sound, not a van.
-        val names = root.getValue("series").jsonArray.flatMap { e ->
-            e.jsonObject.getValue("chapters").jsonArray.flatMap { c -> c.jsonObject["meets"]?.jsonArray.orEmpty() }
-                .map { it.jsonObject.text("name") } + e.jsonObject.texts("names")
-        }.filter { Kana.isKana(it) }.toSet()
+        val seriesJson = root.getValue("series").jsonArray.map { it.jsonObject }
+        val listed = seriesJson.flatMap { it.texts("names") }.filter { Kana.isKana(it) }.toSet()
+        val castNames = seriesJson.associate { s ->
+            s.text("id") to s.getValue("chapters").jsonArray.map { c ->
+                c.jsonObject.text("id") to c.jsonObject["meets"]?.jsonArray.orEmpty().map { it.jsonObject.text("name") }.filter { Kana.isKana(it) }
+            }
+        }
+        val afterOf = seriesJson.associate { it.text("id") to it.texts("after") }
+        // A cast member's name is a name in their own story and in the stories read after the chapter that
+        // introduces them (ユキ everywhere past Arrival), not in every story: in another, おばあちゃん is "grandma" (#1094).
+        fun walkCast(series: String, seen: MutableSet<String> = HashSet()): Set<String> = buildSet {
+            if (!seen.add(series)) return@buildSet
+            for (id in afterOf[series].orEmpty()) {
+                val (s, chapters) = castNames[id]?.let { id to it }
+                    ?: castNames.entries.firstNotNullOfOrNull { (s, cs) ->
+                        cs.indexOfFirst { it.first == id }.takeIf { it >= 0 }?.let { s to cs.take(it + 1) }
+                    } ?: continue
+                chapters.forEach { addAll(it.second) }
+                addAll(walkCast(s, seen))
+            }
+        }
+        val seriesNames = castNames.mapValues { (id, chapters) -> chapters.flatMap { it.second }.toSet() + walkCast(id) + listed }
+        // A lesson isn't in one story, so it reads every story's names, as before.
+        val names = seriesNames.values.flatten().toSet()
         val grammar = root["grammar"]?.jsonArray.orEmpty().map { e ->
             val o = e.jsonObject
             val id = o.text("id")
@@ -754,7 +774,7 @@ object StoryPath {
                                 body = "",
                                 translations = emptyList(),
                                 teaches = topic?.let { topics[it]?.points }.orEmpty(),
-                                names = names,
+                                names = seriesNames.getValue(o.text("id")),
                             ),
                             ch,
                         ),

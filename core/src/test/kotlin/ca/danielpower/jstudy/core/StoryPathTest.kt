@@ -490,10 +490,15 @@ class StoryPathTest {
             assertTrue(note.before in 1..paragraphs(c.story.body).size, "${c.story.id}: note before paragraph ${note.before}")
         }
         assertTrue(catalog.chapters.any { it.second.story.notes.isNotEmpty() }, "chapter notes are read")
-        // Kana names are always names: a cast member's, and one a story lists (マル the dog, not 丸),
-        // but not every kana key in names.json, which is a glossary (バン is a sound there).
+        // Kana names are names: a cast member's from where they're met on (リン, after The Band), and one a story
+        // lists everywhere (マル the dog, not 丸), but not every kana key in names.json, which is a glossary (バン is a sound there).
+        fun names(series: String) = catalog.series.first { it.id == series }.chapters.first().story.names
         val story = catalog.chapters.first().second.story
-        assertTrue("リン" in story.names && "マル" in story.names, "kana names are read as names")
+        assertTrue("マル" in story.names && "リン" !in story.names, "a story's listed names are names everywhere, the cast's once met")
+        assertTrue("リン" in names("white-car") && "マル" in names("white-car"), "kana names are read as names")
+        // A cast name is a name only in its own story and those read after it: おばあちゃん is "grandma" elsewhere (#1094).
+        assertTrue("おばあちゃん" in names("grandmas-eightieth") && "おばあちゃん" !in names("crossing-guard"), "a cast name stays in its story")
+        assertTrue("おばあさん" in names("summer-in-hokkaido") && "おばあさん" !in names("night-school"), "a cast name stays in its story")
         for (word in listOf("さん", "ちゃん", "タイ", "バン", "ボン", "ドン")) assertTrue(word !in story.names, "$word is in names.json, not forced as a name")
     }
 
