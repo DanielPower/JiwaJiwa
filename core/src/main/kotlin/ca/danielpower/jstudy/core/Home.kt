@@ -393,8 +393,9 @@ object Library {
      * short reads with nothing new. In each, a story in a genre you [liked] comes first, then one with
      * something new, then fewer new words, then the newest. Finished ones go last, the latest read first.
      * Liking only ranks: nothing is left out (#684). Given [now], a fresh story that [justOpened] comes right after
-     * the ones you're reading, the latest opened first, so the end page's "Now open in your Library" finds it near
-     * the top for a few days (#904); Home's pick doesn't pass it, so what Home offers doesn't change.
+     * the ones you're reading, the latest opened first and those that opened together as the rest rank (#1057), so the
+     * end page's "Now open in your Library" finds it near the top for a few days (#904); Home's pick doesn't pass it,
+     * so what Home offers doesn't change.
      */
     fun rank(stories: List<LibraryStory>, liked: Set<String>, pastFoundation: Boolean, now: Long? = null): List<LibraryStory> {
         val (finished, unfinished) = stories.partition { it.finished }
@@ -411,7 +412,10 @@ object Library {
             { if (it.nothingNew) 1 else 0 },
             { it.newWords },
         ).thenByDescending { it.order }
-        return started.sortedByDescending { it.lastRead } + opened.sortedByDescending { it.openedAt } + fresh.sortedWith(order) + finished.sortedByDescending { it.lastRead }
+        // Stories that opened together (the end of the foundation opens many at once) go by fit among themselves,
+        // so the genres you like still lead (#1057).
+        val latest = compareByDescending<LibraryStory> { it.openedAt }.then(order)
+        return started.sortedByDescending { it.lastRead } + opened.sortedWith(latest) + fresh.sortedWith(order) + finished.sortedByDescending { it.lastRead }
     }
 
     /**

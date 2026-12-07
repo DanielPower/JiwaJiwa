@@ -761,7 +761,13 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   nothing new, fewer new words, newest. A fresh one whose first chapter
   opened in the last 3 days comes right after the ones you're reading,
   with a quiet "New" mark (`Library.justOpened`, the `library_opened`
-  value; #904); Home's pick doesn't use it. Before the foundation's end it
+  value; #904), the latest opened first; stories that opened together
+  (finishing the core opens many) rank among themselves as the rest do,
+  liked genres first (#1057). Home's pick doesn't use it: Home's card
+  carries on with the story you read last, library or not, so after a
+  chapter of Islands in Order it leads Read's "Next to read" whatever its
+  genre, and a new library story reaches Home only on the "or New story"
+  line, one a day by rank. Before the foundation's end it
   shows 3 and folds the rest under "All stories · N"; past it, everything,
   with genre chips (For you, each genre, All) once more than 6 are
   unfinished, each chip showing 5 before "More", or every story you've

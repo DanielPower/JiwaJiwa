@@ -137,6 +137,21 @@ class LibraryTest {
     }
 
     @Test
+    fun `stories that opened together rank by the genres you like, as the rest do`() {
+        val now = 100 * day
+        // Reaching the end of the core opens many library stories in one go (#1057).
+        val stories = listOf(
+            story("curry", 1, genres = listOf("food"), openedAt = now),
+            story("fox", 2, genres = listOf("fantasy"), openedAt = now),
+            story("islands", 3, genres = listOf("travel", "food"), openedAt = now),
+            story("swimming", 4, genres = listOf("everyday"), openedAt = now),
+            story("bus", 5, genres = listOf("everyday"), openedAt = now - day),
+        )
+        assertEquals(listOf("swimming", "islands", "fox", "curry", "bus"), ids(Library.rank(stories, setOf("everyday"), pastFoundation = true, now = now)))
+        assertEquals(listOf("islands", "curry", "swimming", "fox", "bus"), ids(Library.rank(stories, setOf("food"), pastFoundation = true, now = now)))
+    }
+
+    @Test
     fun `after three days a story that opened ranks as any other, and without a clock nothing is lifted`() {
         val now = 100 * day
         val stories = listOf(story("inn", 1, early = true), story("sora", 2, set = true, openedAt = now - 3 * day))
