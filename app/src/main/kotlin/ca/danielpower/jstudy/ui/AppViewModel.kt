@@ -16,6 +16,7 @@ import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.KanaState
 import ca.danielpower.jstudy.core.Romaji
 import ca.danielpower.jstudy.core.MasteryRules
+import ca.danielpower.jstudy.core.MetWord
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.StudySession
 import ca.danielpower.jstudy.core.StudySettings
@@ -147,6 +148,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     private var entryIds: Set<Long> = emptySet()
     private var statuses: Map<Long, WordStatus> = emptyMap()
     private var met: Set<Long> = emptySet()
+    /** How each word was first met, for the Dictionary's rows to head it as its card does (#1076). */
+    private var metWords: Map<Long, MetWord> = emptyMap()
     private var lastDictionary: Screen.Dictionary? = null
 
     /** Where Back goes from kanji pages and the words opened from them, most recent last. */
@@ -959,6 +962,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         }
         statuses = repo.wordStatuses()
         met = repo.wordsMet()
+        metWords = repo.metWords()
         val state = Screen.Dictionary("", emptySet(), status, emptyList(), if (grammar) repo.grammarRows() else null, if (kana) kanaChart() else null)
         _screen.value = state.copy(rows = rows(state))
     }
@@ -982,7 +986,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         }
         // Entries are in study order, and the sort is stable.
         val sorted = if (ranks == null) matching else matching.sortedBy { ranks.getValue(it.id) }
-        return sorted.map { DictionaryRow(it, statuses[it.id], it.id in met) }
+        // Your words headed and meant as you first met them, as their cards are (#1076).
+        return repo.dictionary.asMet(sorted, metWords).map { DictionaryRow(it, statuses[it.id], it.id in met || it.id in metWords) }
     }
 
     private fun filterDictionary(debounce: Long, change: (Screen.Dictionary) -> Screen.Dictionary) {
@@ -1048,6 +1053,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             return@launchIo
         }
         statuses = repo.wordStatuses()
+        metWords = repo.metWords()
         _screen.value = state.copy(rows = rows(state))
     }
 

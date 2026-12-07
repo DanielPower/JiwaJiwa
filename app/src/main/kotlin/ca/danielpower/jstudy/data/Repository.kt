@@ -505,17 +505,22 @@ class Repository internal constructor(
     fun wordStatuses(): Map<Long, WordStatus> = store.wordStatuses()
 
     fun wordDetail(wordId: Long): WordDetail? {
-        val word = dictionary.word(wordId) ?: return null
+        val entry = dictionary.word(wordId) ?: return null
+        // Headed as first met in a story, as its card is (#1076): ご飯, with 御飯 under "Also written", and わかる,
+        // with 分かる there. The dictionary's reading isn't another spelling: あちら is a politer word than あっち.
+        val met = store.metWord(wordId)
+        val word = entry.shownAsMet(met)
         val names = dictionary.partOfSpeechNames()
         return WordDetail(
             word = word,
-            forms = dictionary.forms(wordId),
+            forms = dictionary.forms(wordId).filter { it != entry.kana || it == word.kana },
             partsOfSpeech = word.senses.map { sense -> sense.partsOfSpeech.joinToString(", ") { PartOfSpeech.plain(it, names[it]) } },
             cards = store.cards("word_id = ?", arrayOf(wordId.toString()), "direction"),
             mastery = store.progress(wordId).mastery,
             suspended = store.isSuspended(wordId),
             history = store.logs(wordId),
-            kanji = kanjiIn(word),
+            // A word met in kana keeps its kanji's links.
+            kanji = kanjiIn(entry.asMet(met)),
             stories = storyUses(wordId),
         )
     }
@@ -624,7 +629,10 @@ class Repository internal constructor(
         val mine = dictionary.kanjiSpellings(started.keys).mapNotNull { (id, segments) ->
             Kanjis.inWord(segments).firstOrNull { it.kanji == literal }?.let { id to it }
         }
-        val entries = dictionary.entries(mine.map { it.first }).associateBy { it.id }
+        // Your words headed as you met them (#1076), where that spelling has this kanji: ご飯 on 飯's page, but 空く
+        // met for 開く stays 開く on 開's.
+        val metHere = store.metWords(mine.map { it.first }).filterValues { literal in it.spelling }
+        val entries = dictionary.asMet(dictionary.entries(mine.map { it.first }), metHere).associateBy { it.id }
         val met = wordsMet()
         val yourWords = mine.mapNotNull { (id, use) ->
             val entry = entries[id] ?: return@mapNotNull null
@@ -999,11 +1007,15 @@ class Repository internal constructor(
     fun storySpelling(wordId: Long): String? = storySpellings[wordId]
 
     /**
-     * What heads [word] outside the reader: ついに as the stories write it, not the dictionary's 遂に, and
+     * What heads [word] outside the reader: the spelling you first met it in ([met], [MetWord.heading]; ご飯,
+     * not the dictionary's 御飯, #1076), else ついに as the stories write it, not the dictionary's 遂に, and
      * 運転(する) once you've met it as a verb ([metAsVerb], from [wordsMetAsVerb]; #808).
      */
-    fun headword(word: Word, metAsVerb: Set<Long> = emptySet()): String =
-        Headword.shown(storySpelling(word.id), word.display, metAsVerb = word.id in metAsVerb)
+    fun headword(word: Word, metAsVerb: Set<Long> = emptySet(), met: MetWord? = null): String =
+        MetWord.heading(met, storySpelling(word.id), word.display, word.kana, metAsVerb = word.id in metAsVerb)
+
+    /** How each of [ids] was first met in a story ([ProgressStore.metWords]), in one query; every word met for null. */
+    fun metWords(ids: Collection<Long>? = null): Map<Long, MetWord> = store.metWords(ids)
 
     /** The nouns each chapter uses as a verb with する (stories/verbs.json, [SuruVerbs]); none if the build has no list. */
     private val suruVerbs: Map<String, Set<Long>> by lazy {
@@ -2186,7 +2198,11 @@ class Repository internal constructor(
         // Words you've started, for their spelling: the dictionary before an update's has them (#535).
         val entries = dictionaries.serving { it.words(recentWords.map { w -> w.wordId }) }
         val asVerbs = wordsMetAsVerb()
-        val newWords = recentWords.mapNotNull { w -> entries[w.wordId]?.let { RecentItem.NewWord(it, headword(it, asVerbs)) to w.introducedDay!! } }
+        // One query for the week's words, as Home is on the cold start's path.
+        val met = store.metWords(recentWords.map { it.wordId })
+        val newWords = recentWords.mapNotNull { w ->
+            entries[w.wordId]?.let { RecentItem.NewWord(it, headword(it, asVerbs, met[w.wordId])) to w.introducedDay!! }
+        }
         val newGrammar = seenTopics.filter { it.second >= recentFrom }.map { (row, day) -> RecentItem.NewGrammar(row.topic, row.pageId) to day }
         val recent = Recent.pick<RecentItem>(newWords, newGrammar, Int.MAX_VALUE).first
         val away = Suggest.daysAway(active, today)

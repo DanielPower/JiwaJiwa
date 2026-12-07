@@ -185,7 +185,8 @@ Study and scheduling:
   it. The kana prologue doesn't count: it writes 高い as たかい
   only because its reader knows no kanji. The reader's pane and a
   chapter's end page head a word as that chapter wrote it; the word's
-  page keeps the dictionary's spelling. A word the stories read as
+  page keeps the dictionary's spelling until a chapter is met (#1035
+  below). A word the stories read as
   another of its entry's readings is read their way on cards, the end page
   and the word page (描く かく, not the entry's えがく; core `StoryReadings`,
   the built `stories/readings.json`, #652): the reading first met in path
@@ -216,6 +217,15 @@ Study and scheduling:
   next chapter fills it in. The reader's pane heads the sense a use
   means, when it isn't the first, "Here:" (core `StoryGloss.paneMark`),
   over the numbered senses.
+  Everywhere else a learner sees one of their own words, it's headed and
+  meant the same way (#1076): Home's Recent, the Dictionary's rows (its
+  list, filters and search), the word's page (in kana where it was met in
+  kana, as its card is: わかる; the dictionary's spelling under "Also
+  written", its kanji still linked, every sense in order) and a kanji page's "your
+  words" where the spelling met has that kanji (ご飯 on 飯's page, not
+  御飯; 空く stays 開く on 開's). One rule, core `MetWord.heading`, read in
+  bulk (`ProgressStore.metWords`, `Dictionary.asMet`). The reader's pane,
+  the end page and a lock sheet still head a word as their chapter wrote it.
 
 Kana (back 2026-10-20, Daniel; first removed 2026-10-17, progress DB
 version 9 deleted the old kana cards):

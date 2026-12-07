@@ -58,7 +58,7 @@ class CardGlossTest {
     @Test
     fun `a Dictionary row and a kanji page row lead with the stories' sense once met`() {
         val meanings = StoryGloss(listOf(listOf("operation (of a machine)", "running", "working"), listOf("driving (a vehicle)")), pinnedSense = 1)
-        val entry = Entry(1172830, "運転", "うんてん", 3, meanings)
+        val entry = Entry(1172830, "運転", "うんてん", "うんてん", 3, meanings)
         assertEquals("driving (a vehicle)" to "operation (of a machine); running; working", DictionaryRow(entry, null, met = true).glosses)
         assertEquals("operation (of a machine); running; working" to null, DictionaryRow(entry, null, met = false).glosses)
         assertEquals("driving (a vehicle)", kanjiWordGloss(entry, KanjiWordRow(entry, 50, "うん", met = true)))
