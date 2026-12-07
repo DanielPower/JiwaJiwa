@@ -383,6 +383,17 @@ object Library {
     /** Chips appear once more than this many library stories are open, past the foundation's end. */
     const val CHIPS_PAST = 6
 
+    /** The most chapters a short read has ([shortRead]). */
+    const val SHORT_READ = 3
+
+    /**
+     * A short read (#1128): a library story set in the foundation's scenes, of at most [SHORT_READ] chapters
+     * (most have one). Read folds them away under their own "Short reads" so they don't bury the longer
+     * stories; a serial written for the library is never one, however short.
+     */
+    fun shortRead(series: PathSeries): Boolean =
+        series.kind == StoryKind.LIBRARY && series.setInFoundation && series.chapters.size <= SHORT_READ
+
     /** How long a story that opened stays near the top of the library with its "New" mark (#904). */
     const val JUST_OPENED_MS = 3L * 24 * 60 * 60 * 1000
 

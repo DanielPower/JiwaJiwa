@@ -2,6 +2,8 @@ package ca.danielpower.jstudy.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class LibraryTest {
     private fun story(
@@ -196,5 +198,20 @@ class LibraryTest {
         assertEquals(false, Library.justOpened(null, now))
         assertEquals(false, Library.justOpened(0, now))
         assertEquals(false, Library.justOpened(now + day, now))
+    }
+
+    @Test
+    fun `a short read is a library story set in the foundation's scenes, of at most three chapters (#1128)`() {
+        fun series(chapters: Int, kind: StoryKind = StoryKind.LIBRARY, set: Boolean = true) = PathSeries(
+            "s", "S", "", emptyList(),
+            (1..chapters).map { Chapter(PathStory("s/$it", "S $it", "", emptyList()), it, null, emptyList()) },
+            kind = kind, setInFoundation = set,
+        )
+        assertTrue(Library.shortRead(series(1)))
+        assertTrue(Library.shortRead(series(3)))
+        assertFalse(Library.shortRead(series(4)))
+        // A serial written for the library is never one, however short; nor is a path story.
+        assertFalse(Library.shortRead(series(2, set = false)))
+        assertFalse(Library.shortRead(series(1, kind = StoryKind.CORE, set = false)))
     }
 }

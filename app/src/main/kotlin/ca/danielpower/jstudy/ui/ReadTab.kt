@@ -149,6 +149,7 @@ internal sealed interface ReadRow {
         val label get() = when (kind) {
             LibraryFold.ALL -> "All stories · $count"
             LibraryFold.MORE -> "More · $count"
+            LibraryFold.SHORT -> "Short reads · $count"
             LibraryFold.READ -> "Read · $count"
             LibraryFold.OPENS -> "Opens as you learn · $count"
         }
@@ -180,8 +181,11 @@ internal fun latestLine(latest: List<String>, count: Int): String {
 /** When a story was last read: its latest chapter's time. */
 private fun lastRead(e: SeriesEntry) = e.chapters.maxOfOrNull { it.story.readAt ?: 0L } ?: 0L
 
-/** The library's folds: the rest before the foundation's end, the rest of a chip, the ones read, the ones not open yet. */
-internal enum class LibraryFold { ALL, MORE, READ, OPENS }
+/**
+ * The library's folds: the rest before the foundation's end, the rest of a chip, the short reads left over
+ * from either ([Library.shortRead]), the ones read, the ones not open yet.
+ */
+internal enum class LibraryFold { ALL, MORE, SHORT, READ, OPENS }
 
 /** Which library chip is picked and which of its folds are open. */
 internal data class LibraryView(
@@ -299,8 +303,10 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
 /**
  * The library (#684): stories by genre, best for you first ([Library.rank]). Before the foundation's end a
  * few show and the rest fold under "All stories"; past it, with more than [Library.CHIPS_PAST] open, chips
- * pick For you, a genre or All, each showing [Library.SHOWN], or every one you've started and one more, before "More". Then the ones read (with the
- * path's [finishedPath]) and, under a genre or All, the ones not open yet.
+ * pick For you, a genre or All, each showing [Library.SHOWN], or every one you've started and one more, before "More". Short reads
+ * left over go under "Short reads" after either fold, so the longer stories aren't lost among them (#1128); before the
+ * foundation's end the longer ones are then "More", not "All stories". Then the ones read (with the path's [finishedPath])
+ * and, under a genre or All, the ones not open yet.
  */
 private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryView, open: List<SeriesEntry>, finishedPath: List<SeriesEntry>, dimmed: Boolean) {
     val past = pastFoundation(state.path)
@@ -325,6 +331,12 @@ private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryVie
         add(ReadRow.Fold(kind, stories.size, kind in view.open))
         if (kind in view.open) stories.forEach { add(ReadRow.Folded(it, kind, if (it.library) origin(it) else state.follows[it.series.id])) }
     }
+    // What's left after the cards: the longer stories under [rest], the short reads under their own fold, each in rank order.
+    fun folds(rest: LibraryFold, stories: List<SeriesEntry>) {
+        val (short, longer) = stories.partition { Library.shortRead(it.series) }
+        fold(if (short.isNotEmpty()) LibraryFold.MORE else rest, longer)
+        fold(LibraryFold.SHORT, short)
+    }
     val chips = past && unfinished.size > Library.CHIPS_PAST
     val chip = view.chip.takeIf { c -> chips && (c == LibraryView.ALL || state.genres.any { it.id == c }) } ?: LibraryView.FOR_YOU
     fun inChip(e: SeriesEntry) = chip == LibraryView.FOR_YOU || chip == LibraryView.ALL || chip in e.series.genres
@@ -336,7 +348,7 @@ private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryVie
         val going = list.count { started(it, state.place) }
         val top = maxOf(Library.SHOWN, going + minOf(1, list.size - going))
         list.take(top).forEach { add(story(it)) }
-        fold(LibraryFold.MORE, list.drop(top))
+        folds(LibraryFold.MORE, list.drop(top))
     } else if (past) {
         unfinished.forEach { add(story(it)) }
     } else {
@@ -344,7 +356,7 @@ private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryVie
         val going = unfinished.count { started(it, state.place) }
         val top = going + minOf(unfinished.size - going, maxOf(1, Library.FIRST - going))
         unfinished.take(top).forEach { add(story(it)) }
-        fold(LibraryFold.ALL, unfinished.drop(top))
+        folds(LibraryFold.ALL, unfinished.drop(top))
     }
     // The latest read first, path and library alike, so a story you just finished is at the top, not under
     // the path's twenty (#1088); the closed fold names the first two.

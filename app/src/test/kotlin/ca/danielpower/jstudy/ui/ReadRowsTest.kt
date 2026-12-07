@@ -2,6 +2,7 @@ package ca.danielpower.jstudy.ui
 
 import ca.danielpower.jstudy.core.Chapter
 import ca.danielpower.jstudy.core.Genre
+import ca.danielpower.jstudy.core.Library
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.PathSeries
 import ca.danielpower.jstudy.core.PathStory
@@ -14,6 +15,8 @@ import ca.danielpower.jstudy.core.StoryRow
 import ca.danielpower.jstudy.core.SeriesEntry
 import ca.danielpower.jstudy.core.followNotes
 import ca.danielpower.jstudy.core.sceneWaits
+import ca.danielpower.jstudy.data.libraryOrder
+import ca.danielpower.jstudy.data.passedChapters
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -65,9 +68,14 @@ class ReadRowsTest {
     private fun keys(state: Screen.Stories, atLevel: Boolean = false, comingUp: Boolean = false, view: LibraryView = LibraryView()) =
         readRows(state, atLevel, comingUp, view).map { it.key }
 
-    /** [count] library stories, l01 up, the first [started] with a chapter read; with the path behind you when [past]. */
-    private fun shelf(count: Int, started: Int = 0, past: Boolean = false, genre: (Int) -> String = { "food" }): Screen.Stories {
-        val stories = (1..count).map { series("l%02d".format(it), read = if (it <= started) 1 else 0, library = true, genres = listOf(genre(it))) }
+    /**
+     * [count] library stories, l01 up, the first [started] with a chapter read; with the path behind you when [past].
+     * Each has four chapters, so none is a short read, unless [short] says it is (two chapters).
+     */
+    private fun shelf(count: Int, started: Int = 0, past: Boolean = false, short: (Int) -> Boolean = { false }, genre: (Int) -> String = { "food" }): Screen.Stories {
+        val stories = (1..count).map {
+            series("l%02d".format(it), chapters = if (short(it)) 2 else 4, read = if (it <= started) 1 else 0, library = true, genres = listOf(genre(it)))
+        }
         return Screen.Stories(listOf(series("share", read = if (past) 2 else 0)) + stories, genres = genres)
     }
 
@@ -204,6 +212,53 @@ class ReadRowsTest {
         assertEquals("More · 4", rows.filterIsInstance<ReadRow.Fold>().single { it.kind == LibraryFold.MORE }.label)
         // With few started, still five.
         assertEquals(5, readRows(shelf(12, started = 2, past = true), false, false).count { it is ReadRow.Story && it.section == "library" })
+    }
+
+    @Test
+    fun `short reads left over fold under their own Short reads below More, which keeps only the longer stories (#1128)`() {
+        val many = shelf(14, past = true, short = { it % 2 == 0 })
+        val shortIds = many.path.filter { it.series.kind == StoryKind.LIBRARY && it.series.chapters.size == 2 }.map { it.series.id }.toSet()
+        val rows = readRows(many, false, false, LibraryView(open = setOf(LibraryFold.MORE, LibraryFold.SHORT)))
+        val shown = rows.filterIsInstance<ReadRow.Story>().filter { it.section == "library" }.map { it.entry.series.id }
+        val more = rows.filterIsInstance<ReadRow.Folded>().filter { it.fold == LibraryFold.MORE }.map { it.entry.series.id }
+        val short = rows.filterIsInstance<ReadRow.Folded>().filter { it.fold == LibraryFold.SHORT }.map { it.entry.series.id }
+        assertEquals(5, shown.size)
+        assertTrue(more.none { it in shortIds })
+        assertTrue(short.all { it in shortIds })
+        // Nothing lost or listed twice, and each group keeps the library's order.
+        val ranked = libraryOrder(many.path.filter { it.series.kind == StoryKind.LIBRARY }, emptySet(), true, null, passedChapters(many.path)).map { it.series.id }
+        assertEquals((shown + more + short).sorted(), ranked.sorted())
+        assertEquals(ranked.filter { it in more }, more)
+        assertEquals(ranked.filter { it in short }, short)
+        // Closed by default, More first, both counted.
+        val closed = readRows(many, false, false).filterIsInstance<ReadRow.Fold>().filter { it.kind != LibraryFold.READ }
+        assertEquals(listOf("More · ${more.size}", "Short reads · ${short.size}"), closed.map { it.label })
+        assertTrue(closed.none { it.open })
+    }
+
+    @Test
+    fun `a started short read still shows above the folds, and a chip filters both folds with no empty one (#1128)`() {
+        // l01 is a short read you've started; it shows, however low it would rank.
+        val many = shelf(14, started = 1, past = true, short = { it == 1 || it > 9 }) { if (it % 2 == 0) "mystery" else "food" }
+        assertTrue("library:l01" in keys(many))
+        assertTrue("SHORT:l01" !in keys(many, view = LibraryView(open = setOf(LibraryFold.SHORT))))
+        // Mystery has l02..l14 evens: 7, five shown, and the two left (l04 and l02) aren't short, so no Short reads fold.
+        val mystery = readRows(many, false, false, LibraryView("mystery")).filterIsInstance<ReadRow.Fold>().filter { it.kind != LibraryFold.READ }
+        assertEquals(listOf("More · 2"), mystery.map { it.label })
+        // Under All, every short read left is counted once.
+        val all = readRows(many, false, false, LibraryView(LibraryView.ALL)).filterIsInstance<ReadRow.Fold>()
+        val left = 14 - 5
+        assertEquals(left, all.filter { it.kind == LibraryFold.MORE || it.kind == LibraryFold.SHORT }.sumOf { it.count })
+    }
+
+    @Test
+    fun `before the foundation's end, short reads fold apart too, and the longer rest is More, not All stories (#1128)`() {
+        val state = shelf(8, short = { it <= 4 })
+        val folds = readRows(state, false, false).filterIsInstance<ReadRow.Fold>()
+        assertEquals(listOf(LibraryFold.MORE, LibraryFold.SHORT), folds.map { it.kind })
+        assertEquals(8 - Library.FIRST, folds.sumOf { it.count })
+        // With no short reads it's All stories, as before.
+        assertEquals(listOf(LibraryFold.ALL), readRows(shelf(8), false, false).filterIsInstance<ReadRow.Fold>().map { it.kind })
     }
 
     @Test
