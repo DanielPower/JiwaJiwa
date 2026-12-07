@@ -44,6 +44,14 @@ behind):
     gh api -H "Accept: application/vnd.github.raw+json" "repos/DanielPower/JiwaJiwa/contents/arrival.md?ref=generated-docs"
     gh api -H "Accept: application/vnd.github.raw+json" "repos/DanielPower/JiwaJiwa/contents/coverage.md?ref=generated-docs"
 
+The coverage chart is there too, at `coverage/index.html` with its numbers
+in `coverage/history.csv`, a row a run (https://raw.githack.com/DanielPower/JiwaJiwa/generated-docs/coverage/index.html;
+`coverage.yml`). It counts as `:core:coverage` does: words met by JLPT
+level, the common ones (Jiten's top 3,000), words with no level and grammar
+points (used, or in a lesson a chapter brings in), for the foundation, the core, the library, the foundation and core
+together, and every story, with the kana prologue left out. Run
+`./gradlew -PcoreOnly=true :core:coverage` for your branch's.
+
 For your own branch's, run `:core:stories` (below). A pull request that
 changes the stories also gets a comment listing what moved against main, a
 chapter at a time: new words, lessons and kana, added (`+`) and removed

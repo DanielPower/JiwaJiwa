@@ -129,6 +129,13 @@ class JdbcLexicon(private val conn: Connection) : Lexicon {
     fun commonN5(top: Int): List<Long> =
         query("SELECT id FROM word WHERE jlpt = 5 AND freq_rank <= ? ORDER BY id", top.toString()) { getLong(1) }
 
+    /** An entry as the coverage chart counts it ([Coverage]): its JLPT level (0 for none) and whether it's ranked [Coverage.COMMON] or better. */
+    data class Counted(val id: Long, val jlpt: Int, val common: Boolean)
+
+    /** Every entry, as [Counted]. */
+    fun coverageWords(): List<Counted> =
+        query("SELECT id, jlpt, freq_rank IS NOT NULL AND freq_rank <= ? FROM word", Coverage.COMMON.toString()) { Counted(getLong(1), getInt(2), getInt(3) == 1) }
+
     /** Every word of JLPT [level] (5 for N5), by id: what a reading level fills in. */
     fun levelWords(level: Int): List<Long> =
         query("SELECT id FROM word WHERE jlpt = ? ORDER BY id", level.toString()) { getLong(1) }
