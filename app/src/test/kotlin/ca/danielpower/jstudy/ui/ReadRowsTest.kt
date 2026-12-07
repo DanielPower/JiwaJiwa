@@ -36,6 +36,7 @@ class ReadRowsTest {
         genres: List<String> = if (library) listOf("food") else emptyList(),
         early: Boolean = false,
         from: String? = null,
+        readAt: Long = 1L,
     ): SeriesEntry {
         val stories = (1..chapters).map { PathStory("$id/$it", "$id $it", "", emptyList()) }
         val path = PathSeries(
@@ -45,7 +46,7 @@ class ReadRowsTest {
         )
         return SeriesEntry(path, path.chapters.mapIndexed { n, c ->
             ChapterEntry(
-                path, c, StoryRow(n.toLong(), c.story.id, readAt = if (n < read) 1L else null),
+                path, c, StoryRow(n.toLong(), c.story.id, readAt = if (n < read) readAt else null),
                 StepGap(emptyList(), if (open) emptyList() else listOf("te", "ni"), 0), null, atLevel = atLevel,
             )
         })
@@ -229,6 +230,35 @@ class ReadRowsTest {
         val state = Screen.Stories(done, genres = genres)
         assertEquals(listOf("fold:READ", "READ:d1", "READ:d2"), keys(state, view = LibraryView(open = setOf(LibraryFold.READ))).takeLast(3))
         assertEquals("Read · 2", readRows(state, false, false).filterIsInstance<ReadRow.Fold>().single().label)
+    }
+
+    @Test
+    fun `Read lists the latest read first, path stories and library alike, so one just finished is on top (#1088)`() {
+        val path = (1..3).map { series("p$it", read = 2, readAt = it.toLong()) }
+        val swim = series("swim", read = 2, library = true, readAt = 100L)
+        val curry = series("curry", read = 2, library = true, readAt = 50L)
+        val state = Screen.Stories(path + curry + swim, genres = genres)
+        val open = keys(state, view = LibraryView(open = setOf(LibraryFold.READ))).dropWhile { it != "fold:READ" }
+        assertEquals(listOf("fold:READ", "READ:swim", "READ:curry", "READ:p3", "READ:p2", "READ:p1"), open)
+    }
+
+    @Test
+    fun `a closed Read names the two read last and how many more, and says nothing extra once open (#1088)`() {
+        val path = (1..3).map { series("p$it", read = 2, readAt = it.toLong()) }
+        val swim = series("swim", read = 2, library = true, readAt = 100L)
+        val state = Screen.Stories(path + swim, genres = genres)
+        val closed = readRows(state, false, false).filterIsInstance<ReadRow.Fold>().single()
+        assertEquals("Read · 4", closed.label)
+        assertEquals("swim, p3 and 2 more", closed.detail)
+        val opened = readRows(state, false, false, LibraryView(open = setOf(LibraryFold.READ))).filterIsInstance<ReadRow.Fold>().single()
+        assertNull(opened.detail)
+    }
+
+    @Test
+    fun `the latest line lists one, two, or two and the rest`() {
+        assertEquals("Rush Hour", latestLine(listOf("Rush Hour"), 1))
+        assertEquals("Rush Hour and The Wait", latestLine(listOf("Rush Hour", "The Wait"), 2))
+        assertEquals("Rush Hour, The Wait and 29 more", latestLine(listOf("Rush Hour", "The Wait"), 31))
     }
 
     @Test
