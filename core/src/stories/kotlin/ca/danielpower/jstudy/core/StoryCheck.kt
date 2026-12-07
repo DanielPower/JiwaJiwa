@@ -2,8 +2,11 @@ package ca.danielpower.jstudy.core
 
 import java.io.File
 
-/** Something wrong with the stories, on a page (a chapter or grammar page id) or the path as a whole. */
-data class Problem(val page: String?, val text: String) {
+/**
+ * Something wrong with the stories, on a page (a chapter or grammar page id) or the path as a whole. [rule] names the
+ * rule that found it ("cast-no-voice"), for tests to match on rather than its wording; it isn't printed.
+ */
+data class Problem(val rule: String, val page: String?, val text: String) {
     override fun toString() = page?.let { "$it: $text" } ?: text
 }
 
@@ -18,7 +21,53 @@ data class Problem(val page: String?, val text: String) {
  * nothing. `:core:stories` prints what it finds, StoryPathTest fails on it,
  * and [chapter] is what a writer reads about the chapter they're writing.
  */
-class StoryCheck(private val tools: StoryTools) {
+class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? = null) {
+    /**
+     * The rule groups, in the order they run, each with its rules' ids. [groups] runs only some, for a test of one
+     * group: [LESSON_WORDS] reads the steps [WALK] fills, so it needs both. A group that finds something under an id it
+     * doesn't list fails the check, so every rule is in the full check under its group.
+     */
+    enum class Group(vararg rules: String) {
+        CHAPTER(
+            "page-sentences", "page-unexplained", "chapter-no-entry", "chapter-no-topic", "chapter-named-topic",
+            "reading-unwritten", "reading-no-reading", "reading-needless",
+        ),
+        PIN(
+            "entry-unwritten", "entry-no-entry", "entry-spelling", "entry-reading", "entry-needless", "entry-differs",
+            "sense-unwritten", "sense-ambiguous", "sense-warm-up-gloss", "sense-no-gloss", "sense-gloss-ambiguous",
+            "sense-no-sense", "sense-differs", "line-warm-up", "line-unplaced", "line-unwritten", "line-ambiguous",
+            "line-no-gloss", "line-gloss-ambiguous", "line-no-sense", "line-needless",
+        ),
+        PAIR("pair-ambiguous", "pair-twice", "pair-empty", "pair-gloss-pinned", "pair-sense", "pair-alike"),
+        LESSON_PAGE(
+            "page-sentences", "page-unexplained", "lesson-no-point", "lesson-unused", "lesson-layout",
+            "lesson-note-no-entry", "lesson-misread", "lesson-skip-line",
+        ),
+        NOTE("note-no-entry", "note-reading"),
+        SPELLING("spelling"),
+        NAME("name-unglossed", "name-unused"),
+        CAST("cast-no-voice", "cast-voice-differs", "cast-unknown-voice"),
+        WALK(
+            "walk-after", "walk-speaks-early", "walk-short", "walk-allowance", "walk-topics", "walk-gate",
+            "walk-topics-adjacent", "walk-plot", "walk-example-words", "walk-lead", "grammar-pace", "grammar-gap",
+        ),
+        NAMED_LEAD("named-lead"),
+        PROLOGUE("prologue-follows", "prologue-chapter", "prologue-followed", "prologue-sets"),
+        KANA_PACE("kana-pace"),
+        LIBRARY(
+            "library-from", "library-followed", "library-cameo-outside", "library-early-lesson", "library-cameo-unmet",
+            "library-cameo-unmarked", "library-speaks-unmet", "library-headroom",
+        ),
+        PATH_ORDER("path-order"),
+        MAIN_LINE("main-line"),
+        LESSON_WORDS("lesson-words-why", "lesson-words", "lesson-words-unused", "lesson-words-pending"),
+        LEAD_POINT("lead-point", "lead-point-put-off"),
+        SOLVER("solver");
+
+        /** The ids of the rules the group checks, which its problems and warnings name. */
+        val rules: Set<String> = rules.toSet()
+    }
+
     private val catalog = tools.catalog
     private val reader = tools.reader
     private val lexicon = tools.lexicon
@@ -29,6 +78,9 @@ class StoryCheck(private val tools: StoryTools) {
     /** Each chapter's own step: read in order in its story, after the stories it follows. */
     val steps = LinkedHashMap<String, StoryTools.Step>()
     val problems = ArrayList<Problem>()
+
+    /** The groups that ran, in order: every one unless [groups] picked some. */
+    val ran = ArrayList<Group>()
 
     /** What a writer should look at but the check lets pass: a long lead line, a fast grammar pace (#513 rule 3), a topic gone quiet. */
     val warnings = ArrayList<Problem>()
@@ -77,8 +129,8 @@ class StoryCheck(private val tools: StoryTools) {
         catalog.chapters.filter { it.first.kind == StoryKind.LIBRARY }.associate { (s, c) -> c.story.id to s }
     }
 
-    // The checks, a function a rule group, run in the order their problems are listed. A new rule goes in
-    // the group it fits, or in a new function called from here.
+    // The checks, a function a rule group ([Group]), run in the order their problems are listed. A new rule goes in
+    // the group it fits, or in a new function called from here, and its problems name it by a rule id of its own.
     //   chapterProblems     each chapter's page (pageProblems), dictionary misses, named topic, readingPinProblems
     //   pinProblems         entry and sense pins, a chapter's and a line's
     //   pairProblems        pairs.json: transitive and intransitive verbs' card English
@@ -98,45 +150,56 @@ class StoryCheck(private val tools: StoryTools) {
     //   leadPointProblems   what a lesson shows of its lead lines
     //   solverProblems      every chapter reached from knowing nothing
     init {
-        chapterProblems()
-        pinProblems()
-        pairProblems()
-        lessonPageProblems()
-        noteProblems()
-        spellingProblems()
-        nameProblems()
+        group(Group.CHAPTER) { chapterProblems() }
+        group(Group.PIN) { pinProblems() }
+        group(Group.PAIR) { pairProblems() }
+        group(Group.LESSON_PAGE) { lessonPageProblems() }
+        group(Group.NOTE) { noteProblems() }
+        group(Group.SPELLING) { spellingProblems() }
+        group(Group.NAME) { nameProblems() }
         // Anyone in a story's cast. Any other speaker is a description (店員, 男の人), fine anywhere.
         val cast = catalog.chapters.flatMap { it.second.meets.map { m -> m.name } }.toSet()
-        castProblems(cast)
-        walkProblems(cast)
-        namedLeadProblems()
-        prologueProblems()
-        kanaPaceProblems()
-        libraryProblems(cast)
+        group(Group.CAST) { castProblems(cast) }
+        group(Group.WALK) { walkProblems(cast) }
+        group(Group.NAMED_LEAD) { namedLeadProblems() }
+        group(Group.PROLOGUE) { prologueProblems() }
+        group(Group.KANA_PACE) { kanaPaceProblems() }
+        group(Group.LIBRARY) { libraryProblems(cast) }
 
         // Read as the app leads a learner, every chapter opens once the ones before it are read (#238).
         // The walks above read each story after its own `after`, which covers this while every `after` points back
         // along the path; this also checks the path's order and each setup, from where its path starts.
-        for ((setup, problems) in pathOrderProblems()) for (p in problems) problem(p.page, "read in path order ($setup): ${p.text}")
+        group(Group.PATH_ORDER) { for ((setup, problems) in pathOrderProblems()) for (p in problems) problem("path-order", p.page, "read in path order ($setup): ${p.text}") }
 
         // A reader who follows only the main line meets no side or library word, so no chapter may lean on one (#946).
-        for (m in mainLine.filter { !it.fits }) problem(m.id, "read on the main line alone, ${m.id} has ${m.count} new words, ${m.allowance} allowed: ${m.words.joinToString()}")
+        group(Group.MAIN_LINE) { for (m in mainLine.filter { !it.fits }) problem("main-line", m.id, "read on the main line alone, ${m.id} has ${m.count} new words, ${m.allowance} allowed: ${m.words.joinToString()}") }
 
         // A lesson opens just before the chapter that teaches it, so its lines are words met by then (#284).
-        problems += lessonWordProblems()
+        group(Group.LESSON_WORDS) { problems += lessonWordProblems() }
 
         // A lesson can open before any chapter that uses its topic, led by that chapter's line (#575), so the
         // part above More explains every point a lead line uses, and promises nothing for later.
-        problems += leadPointProblems()
+        group(Group.LEAD_POINT) { problems += leadPointProblems() }
 
-        stuck = solverProblems()
+        stuck = group(Group.SOLVER) { solverProblems() } ?: emptyList()
     }
 
     /** The [n] main-line chapters with the least room under their allowance, tightest first, as a line each. */
     fun tightestMainLine(n: Int = 3): List<String> = mainLine.sortedWith(compareBy({ it.allowance - it.count }, { it.id })).take(n)
         .map { "${it.id}: ${it.count} new of ${it.allowance} allowed" }
 
-    private fun problem(page: String?, text: String) { problems += Problem(page, text) }
+    private fun problem(rule: String, page: String?, text: String) { problems += Problem(rule, page, text) }
+
+    /** Runs [group]'s rules with [block], unless [groups] leaves it out, and holds what it finds to the rules it lists. */
+    private fun <T> group(group: Group, block: () -> T): T? {
+        if (groups != null && group !in groups) return null
+        val (p, w) = problems.size to warnings.size
+        val result = block()
+        val strays = (problems.drop(p) + warnings.drop(w)).map { it.rule }.filter { it !in group.rules }.distinct()
+        check(strays.isEmpty()) { "$group found ${strays.joinToString()}, which it doesn't list in StoryCheck.Group" }
+        ran += group
+        return result
+    }
 
     /** A chapter or grammar page's sentences against its English, grammar nothing explains, and words perhaps looked up wrong ([readings]). */
     private fun pageProblems(s: PathStory) {
@@ -145,14 +208,14 @@ class StoryCheck(private val tools: StoryTools) {
         if (count != s.translations.size) {
             // Name the sentence the reader splits differently from how it's written.
             val split = writtenSentences[s.id].orEmpty().map { it to reader.read(it).sumOf { p -> sentenceRanges(p).size } }.firstOrNull { it.second != 1 }
-            problem(s.id, split?.let { (jp, n) -> "「$jp」 reads as $n sentences, with one translation: split it, or rejoin it with its neighbour" }
+            problem("page-sentences", s.id, split?.let { (jp, n) -> "「$jp」 reads as $n sentences, with one translation: split it, or rejoin it with its neighbour" }
                 ?: "$count sentences, ${s.translations.size} translations")
         }
         // Grammar the reader can't explain would go untaught and unchecked: a particle or ending
         // with no grammar point, or a form of a word that no point covers and the dictionary
         // doesn't have whole (いらっしゃいませ is a word; いいじゃん needs じゃん).
         val unexplained = text.flatten().filter { it.grammar.isEmpty() && (it.kind == WordKind.GRAMMAR || it.conjugated) }
-        if (unexplained.isNotEmpty()) problem(s.id, "no grammar point explains " + unexplained.joinToString { it.surface } + " (add one to Grammar.kt)")
+        if (unexplained.isNotEmpty()) problem("page-unexplained", s.id, "no grammar point explains " + unexplained.joinToString { it.surface } + " (add one to Grammar.kt)")
         // A counter after a number (三人) is read as a counter, rightly.
         val doubtful = text.flatMap { p -> p.filterIndexed { i, w -> p.getOrNull(i - 1)?.surface?.all { it in NUMERALS } != true && w.kind == WordKind.WORD } }
             .filter { it.wordId != null && it.surface.any(Kanjis::isKanji) }
@@ -170,13 +233,13 @@ class StoryCheck(private val tools: StoryTools) {
         for ((_, c) in catalog.chapters) {
             val s = c.story
             pageProblems(s)
-            for (w in tools.needs.getValue(s.id).words.filter { it.wordId == null }) problem(s.id, "${w.lemma} isn't in the dictionary")
+            for (w in tools.needs.getValue(s.id).words.filter { it.wordId == null }) problem("chapter-no-entry", s.id, "${w.lemma} isn't in the dictionary")
             if (c.topic != null) {
                 val topic = catalog.topic(c.topic)
                 // A lesson opens before the chapter whose text first uses its topic; only a topic no text can use is named.
-                if (topic == null) problem(s.id, "no grammar topic ${c.topic}")
+                if (topic == null) problem("chapter-no-topic", s.id, "no grammar topic ${c.topic}")
                 else if (topic.points.any { grammarPoint(it)?.inText != false })
-                    problem(s.id, "topic: ${c.topic} is brought in by the first chapter that uses it; only a topic no text uses (counting, これ / それ) is named")
+                    problem("chapter-named-topic", s.id, "topic: ${c.topic} is brought in by the first chapter that uses it; only a topic no text uses (counting, これ / それ) is named")
             }
             readingPinProblems(s)
         }
@@ -188,9 +251,9 @@ class StoryCheck(private val tools: StoryTools) {
             // A dictionary form pins its conjugations too (描く pins 描いた).
             fun read(pins: Map<String, String>) = reader.read(s.body, pins, s.names).flatten().filter { it.surface == text || (it.kind == WordKind.WORD && it.lemma == text) }
             val pinned = read(s.readings)
-            if (pinned.isEmpty()) problem(s.id, "readings: no word written $text")
-            else if (pinned.any { (it.surface == text && it.reading != reading) || it.wordId == null }) problem(s.id, "readings: the dictionary has no $text read $reading")
-            else if (read(emptyMap()) == pinned) problem(s.id, "readings: $text is already read $reading")
+            if (pinned.isEmpty()) problem("reading-unwritten", s.id, "readings: no word written $text")
+            else if (pinned.any { (it.surface == text && it.reading != reading) || it.wordId == null }) problem("reading-no-reading", s.id, "readings: the dictionary has no $text read $reading")
+            else if (read(emptyMap()) == pinned) problem("reading-needless", s.id, "readings: $text is already read $reading")
         }
     }
 
@@ -206,21 +269,21 @@ class StoryCheck(private val tools: StoryTools) {
                 val id = ids.singleOrNull()
                 val card = v.card
                 when {
-                    ids.size > 1 -> problem("pairs.json", "${v.key} is more than one word in the stories: ${ids.joinToString { lexicon.describe(it) }}; give its reading, as 開く (あく)")
+                    ids.size > 1 -> problem("pair-ambiguous", "pairs.json", "${v.key} is more than one word in the stories: ${ids.joinToString { lexicon.describe(it) }}; give its reading, as 開く (あく)")
                     id == null -> {}
-                    seen[id]?.let { it.card != card } == true -> problem("pairs.json", "${v.key} is in two pairs with different card English")
+                    seen[id]?.let { it.card != card } == true -> problem("pair-twice", "pairs.json", "${v.key} is in two pairs with different card English")
                     card == null -> {}
-                    card.en.isBlank() -> problem("pairs.json", "${v.key}: its card English is empty")
-                    tools.cardPins[id]?.gloss != null -> problem("pairs.json", "${v.key}: a chapter pins its gloss too; give its card English in one place")
+                    card.en.isBlank() -> problem("pair-empty", "pairs.json", "${v.key}: its card English is empty")
+                    tools.cardPins[id]?.gloss != null -> problem("pair-gloss-pinned", "pairs.json", "${v.key}: a chapter pins its gloss too; give its card English in one place")
                     card.sense - 1 != tools.cardSense(id) ->
-                        problem("pairs.json", "${v.key}: its card English rewords sense ${card.sense}, but its cards show sense ${tools.cardSense(id) + 1} (${lexicon.senseGlosses(id)[tools.cardSense(id)].joinToString("; ")})")
+                        problem("pair-sense", "pairs.json", "${v.key}: its card English rewords sense ${card.sense}, but its cards show sense ${tools.cardSense(id) + 1} (${lexicon.senseGlosses(id)[tools.cardSense(id)].joinToString("; ")})")
                 }
                 if (id != null) seen.putIfAbsent(id, v)
             }
             val met = pair.mapNotNull { (_, ids) -> ids.singleOrNull() }
             if (met.size == 2) {
                 val (a, b) = met.map(tools::cardQuestion)
-                if (VerbPairs.alike(a, b)) warnings += Problem("pairs.json", "${pair[0].first.key} \"$a\" and ${pair[1].first.key} \"$b\": an English → Japanese card takes either; give one or both card English that tells them apart")
+                if (VerbPairs.alike(a, b)) warnings += Problem("pair-alike", "pairs.json", "${pair[0].first.key} \"$a\" and ${pair[1].first.key} \"$b\": an English → Japanese card takes either; give one or both card English that tells them apart")
             }
         }
     }
@@ -235,17 +298,17 @@ class StoryCheck(private val tools: StoryTools) {
             fun readAs(w: ReadingWord, kana: String) = if (w.lemma == w.surface) kana == Kana.toHiragana(w.reading) else Kana.toHiragana(w.reading).startsWith(kana.dropLast(1))
             val readings = words.filter { w -> spellings.none { it.second && readAs(w, Kana.toHiragana(it.first)) } }.map { it.reading }.toSet()
             when {
-                !pin.written -> problem(pin.page, "entries: no word written ${pin.text}")
-                spellings.isEmpty() -> problem(pin.page, "entries: the dictionary has no entry ${pin.id}")
-                spellings.none { it.first == pin.text } -> problem(pin.page, "entries: ${lexicon.describe(pin.id)} isn't written ${pin.text}")
+                !pin.written -> problem("entry-unwritten", pin.page, "entries: no word written ${pin.text}")
+                spellings.isEmpty() -> problem("entry-no-entry", pin.page, "entries: the dictionary has no entry ${pin.id}")
+                spellings.none { it.first == pin.text } -> problem("entry-spelling", pin.page, "entries: ${lexicon.describe(pin.id)} isn't written ${pin.text}")
                 readings.isNotEmpty() ->
-                    problem(pin.page, "entries: ${lexicon.describe(pin.id)} isn't read ${readings.joinToString(" or ")}")
-                pin.found == setOf(pin.id) -> problem(pin.page, "entries: ${pin.text} is already ${lexicon.describe(pin.id)}")
+                    problem("entry-reading", pin.page, "entries: ${lexicon.describe(pin.id)} isn't read ${readings.joinToString(" or ")}")
+                pin.found == setOf(pin.id) -> problem("entry-needless", pin.page, "entries: ${pin.text} is already ${lexicon.describe(pin.id)}")
             }
         }
         for ((text, pins) in tools.entryPins.groupBy { it.text }) {
             if (pins.map { it.id }.distinct().size > 1)
-                problem(null, "entries: $text is pinned to different entries: " + pins.joinToString { "${it.id} in ${it.page}" })
+                problem("entry-differs", null, "entries: $text is pinned to different entries: " + pins.joinToString { "${it.id} in ${it.page}" })
         }
         // A sense pin names one word in its chapter and a sense it has, and each word is pinned one way.
         // A gloss pin names one of a sense's glosses, as the dictionary writes it or without its notes,
@@ -255,25 +318,25 @@ class StoryCheck(private val tools: StoryTools) {
             val id = pin.words.singleOrNull()
             val number = pin.number
             when {
-                pin.words.isEmpty() -> problem(pin.page, "senses: no word written ${pin.text}")
-                id == null -> problem(pin.page, "senses: ${pin.text} is more than one word here: ${pin.words.joinToString { lexicon.describe(it) }}")
-                pin.gloss != null && pin in warmUps -> problem(pin.page, "senses: a warm-up pins ${pin.text}'s sense by its number, not a gloss")
+                pin.words.isEmpty() -> problem("sense-unwritten", pin.page, "senses: no word written ${pin.text}")
+                id == null -> problem("sense-ambiguous", pin.page, "senses: ${pin.text} is more than one word here: ${pin.words.joinToString { lexicon.describe(it) }}")
+                pin.gloss != null && pin in warmUps -> problem("sense-warm-up-gloss", pin.page, "senses: a warm-up pins ${pin.text}'s sense by its number, not a gloss")
                 pin.gloss != null -> {
                     val found = tools.pinnedSenses(pin)
                     if (found.isEmpty()) {
                         val senses = lexicon.senseGlosses(id).withIndex().joinToString(" ") { (i, g) -> "${i + 1}. ${g.joinToString("; ")}" }
-                        problem(pin.page, "senses: ${lexicon.describe(id)} has no gloss ${pin.label}; pin one of a sense's glosses, with its notes or without them: $senses")
+                        problem("sense-no-gloss", pin.page, "senses: ${lexicon.describe(id)} has no gloss ${pin.label}; pin one of a sense's glosses, with its notes or without them: $senses")
                     } else if (found.size > 1) {
-                        problem(pin.page, "senses: ${lexicon.describe(id)} has the gloss ${pin.label} in senses ${found.joinToString(" and ")}; pin the sense's number")
+                        problem("sense-gloss-ambiguous", pin.page, "senses: ${lexicon.describe(id)} has the gloss ${pin.label} in senses ${found.joinToString(" and ")}; pin the sense's number")
                     }
                 }
                 number == null || number !in 1..lexicon.senseCount(id) ->
-                    problem(pin.page, "senses: ${lexicon.describe(id)} has no sense $number (it has ${lexicon.senseCount(id)}, counting from 1)")
+                    problem("sense-no-sense", pin.page, "senses: ${lexicon.describe(id)} has no sense $number (it has ${lexicon.senseCount(id)}, counting from 1)")
             }
         }
         for ((id, pins) in tools.storyPins.filter { tools.pinnedSenses(it).size == 1 }.groupBy { it.words.single() }) {
             if (pins.map { it.label }.distinct().size > 1)
-                problem(null, "senses: ${lexicon.describe(id)} is pinned to different senses: " + pins.joinToString { "${it.label} in ${it.page}" })
+                problem("sense-differs", null, "senses: ${lexicon.describe(id)} is pinned to different senses: " + pins.joinToString { "${it.label} in ${it.page}" })
         }
         // A line's pin (#888) names one word on that line and a sense it has, as a chapter's does, and changes
         // what that use shows: one that repeats the stories' pin, or the sense a repair gives it, is noise.
@@ -283,23 +346,23 @@ class StoryCheck(private val tools: StoryTools) {
             val found = tools.pinnedSenses(pin.asSense)
             val glosses = { id: Long -> lexicon.senseGlosses(id).withIndex().joinToString(" ") { (i, g) -> "${i + 1}. ${g.joinToString("; ")}" } }
             when {
-                pin.page in tools.warmUps -> problem(pin.page, "$where: a warm-up pins its senses for the chapter, not a line")
-                !pin.placed -> problem(pin.page, "$where: can't find the line in the chapter as the reader reads it")
-                pin.words.isEmpty() -> problem(pin.page, "$where: no word on the line is written ${pin.text}")
-                id == null -> problem(pin.page, "$where: ${pin.text} is more than one word on the line: ${pin.words.joinToString { lexicon.describe(it) }}")
+                pin.page in tools.warmUps -> problem("line-warm-up", pin.page, "$where: a warm-up pins its senses for the chapter, not a line")
+                !pin.placed -> problem("line-unplaced", pin.page, "$where: can't find the line in the chapter as the reader reads it")
+                pin.words.isEmpty() -> problem("line-unwritten", pin.page, "$where: no word on the line is written ${pin.text}")
+                id == null -> problem("line-ambiguous", pin.page, "$where: ${pin.text} is more than one word on the line: ${pin.words.joinToString { lexicon.describe(it) }}")
                 pin.gloss != null && found.isEmpty() ->
-                    problem(pin.page, "$where: ${lexicon.describe(id)} has no gloss ${pin.asSense.label}; pin one of a sense's glosses, with its notes or without them: ${glosses(id)}")
+                    problem("line-no-gloss", pin.page, "$where: ${lexicon.describe(id)} has no gloss ${pin.asSense.label}; pin one of a sense's glosses, with its notes or without them: ${glosses(id)}")
                 pin.gloss != null && found.size > 1 ->
-                    problem(pin.page, "$where: ${lexicon.describe(id)} has the gloss ${pin.asSense.label} in senses ${found.joinToString(" and ")}; pin the sense's number")
+                    problem("line-gloss-ambiguous", pin.page, "$where: ${lexicon.describe(id)} has the gloss ${pin.asSense.label} in senses ${found.joinToString(" and ")}; pin the sense's number")
                 pin.gloss == null && found.isEmpty() ->
-                    problem(pin.page, "$where: ${lexicon.describe(id)} has no sense ${pin.number} (it has ${lexicon.senseCount(id)}, counting from 1)")
+                    problem("line-no-sense", pin.page, "$where: ${lexicon.describe(id)} has no sense ${pin.number} (it has ${lexicon.senseCount(id)}, counting from 1)")
                 else -> {
                     // What the use shows without the line's pin: a repair's sense, else the stories' pin, else the first sense.
                     val was = pin.was!!
                     val shown = was.sense?.let { StorySenses.Use(it, was.gloss) } ?: tools.cardPins[id] ?: StorySenses.Use(0, null)
                     val why = if (was.sense != null) "a token repair gives it" else if (id in tools.cardPins) "the stories pin" else "its first sense"
                     if (found.single() - 1 == shown.sense && (pin.gloss == null || pin.gloss == shown.gloss))
-                        problem(pin.page, "$where: ${pin.text} already shows ${if (pin.gloss != null) pin.asSense.label else "sense ${pin.number}"} there ($why); drop the line's pin")
+                        problem("line-needless", pin.page, "$where: ${pin.text} already shows ${if (pin.gloss != null) pin.asSense.label else "sense ${pin.number}"} there ($why); drop the line's pin")
                 }
             }
         }
@@ -309,12 +372,12 @@ class StoryCheck(private val tools: StoryTools) {
         val unmet = StorySource.unmet(tools.root)
         for (t in catalog.grammar) {
             pageProblems(t.page)
-            for (id in t.points.filter { grammarPoint(it) == null }) problem(t.page.id, "no grammar point $id")
-            if (tools.introductions[t.id].isNullOrEmpty()) problem(t.page.id, "no chapter uses it")
-            lesson(t)?.let { problem(t.page.id, it) }
+            for (id in t.points.filter { grammarPoint(it) == null }) problem("lesson-no-point", t.page.id, "no grammar point $id")
+            if (tools.introductions[t.id].isNullOrEmpty()) problem("lesson-unused", t.page.id, "no chapter uses it")
+            lesson(t)?.let { problem("lesson-layout", t.page.id, it) }
             for (run in tools.runs.getValue(Lessons.runsId(t))) {
-                for (w in run.filter { it.kind == WordKind.WORD && it.wordId == null }) problem(t.page.id, "${w.lemma} in its notes isn't in the dictionary")
-                misread(t, run, unmet[t.page.id]?.cells.orEmpty())?.let { problem(t.page.id, it) }
+                for (w in run.filter { it.kind == WordKind.WORD && it.wordId == null }) problem("lesson-note-no-entry", t.page.id, "${w.lemma} in its notes isn't in the dictionary")
+                misread(t, run, unmet[t.page.id]?.cells.orEmpty())?.let { problem("lesson-misread", t.page.id, it) }
             }
         }
         // A line a page leaves out of its lines from the stories has to be one of them.
@@ -322,7 +385,7 @@ class StoryCheck(private val tools: StoryTools) {
         for ((id, lines) in tools.skipLines) {
             val sentences = unskipped[id].orEmpty().map { l -> tools.text.getValue(l.chapter)[l.p].slice(l.words).joinToString("") { it.surface } }
             for (line in lines.filter { line -> sentences.none { Lessons.sameLine(line, it) } }) {
-                problem("grammar/$id", "skip_lines: no chapter line using it is $line")
+                problem("lesson-skip-line", "grammar/$id", "skip_lines: no chapter line using it is $line")
             }
         }
     }
@@ -332,17 +395,17 @@ class StoryCheck(private val tools: StoryTools) {
         // has, with no reading written after it: the app shows that, and 母 (はは) would read はは as particles.
         for ((_, c) in catalog.chapters) {
             for (run in tools.runs[Lessons.notesId(c.story)].orEmpty()) {
-                for (w in run.filter { it.kind == WordKind.WORD && it.wordId == null }) problem(c.story.id, "${w.lemma} in its notes isn't in the dictionary")
+                for (w in run.filter { it.kind == WordKind.WORD && it.wordId == null }) problem("note-no-entry", c.story.id, "${w.lemma} in its notes isn't in the dictionary")
             }
             for (note in c.story.notes) for (reading in Lessons.writtenReadings(note.text)) {
-                problem(c.story.id, "($reading) in its notes is a reading the app shows itself: leave it out")
+                problem("note-reading", c.story.id, "($reading) in its notes is a reading the app shows itself: leave it out")
             }
         }
     }
 
     private fun spellingProblems() {
         // The app's English is American, the stories' glosses too (#395).
-        for ((page, words) in StorySource.britishSpellings(tools.root)) problem(page, "British spelling in its English: ${words.joinToString()} (the app's English is American)")
+        for ((page, words) in StorySource.britishSpellings(tools.root)) problem("spelling", page, "British spelling in its English: ${words.joinToString()} (the app's English is American)")
     }
 
     private fun nameProblems() {
@@ -352,19 +415,19 @@ class StoryCheck(private val tools: StoryTools) {
         for ((page, paragraphs) in tools.text + tools.runs) for (w in paragraphs.flatten()) {
             if (w.kind == WordKind.NAME && !w.surface.all(Char::isDigit)) named.putIfAbsent(w.surface, page)
         }
-        for ((name, page) in named) if (catalog.nameGloss(name) == null) problem(page, "$name is a name with no line saying what it is: add it to tools/stories/names.json")
-        for (name in catalog.names.keys - named.keys) problem(null, "names.json: no story has the name $name")
+        for ((name, page) in named) if (catalog.nameGloss(name) == null) problem("name-unglossed", page, "$name is a name with no line saying what it is: add it to tools/stories/names.json")
+        for (name in catalog.names.keys - named.keys) problem("name-unused", null, "names.json: no story has the name $name")
     }
 
     private fun castProblems(cast: Set<String>) {
         // Each of the cast has a voice to read their lines in, the same wherever they're met.
         for ((_, c) in catalog.chapters) for (m in c.meets) {
-            if (m.voice == null) problem(c.story.id, "${m.name}: give them a \"voice\" (woman, man or child)")
+            if (m.voice == null) problem("cast-no-voice", c.story.id, "${m.name}: give them a \"voice\" (woman, man or child)")
         }
         for ((name, met) in catalog.chapters.flatMap { it.second.meets }.groupBy { it.name }) {
-            if (met.mapNotNull { it.voice }.distinct().size > 1) problem(null, "$name has a different voice where they're met again")
+            if (met.mapNotNull { it.voice }.distinct().size > 1) problem("cast-voice-differs", null, "$name has a different voice where they're met again")
         }
-        for (name in catalog.voices.cast.keys - cast) problem(null, "voices.json: $name isn't in any story's cast")
+        for (name in catalog.voices.cast.keys - cast) problem("cast-unknown-voice", null, "voices.json: $name isn't in any story's cast")
     }
 
     /** Fills [steps] too. [cast] is everyone the stories introduce. */
@@ -373,7 +436,7 @@ class StoryCheck(private val tools: StoryTools) {
         // The stories it follows are checked on their own turn.
         val starter = catalog.series.firstOrNull { !it.prologue }?.chapters?.take(STARTER).orEmpty().map { it.story.id }.toSet()
         for (series in catalog.series) {
-            tools.before(series) { problem(series.id, "no story or chapter $it") }
+            tools.before(series) { problem("walk-after", series.id, "no story or chapter $it") }
             val walked = tools.walk(series)
             val met = HashSet<String>()
             pace(series, walked)
@@ -386,29 +449,29 @@ class StoryCheck(private val tools: StoryTools) {
                 val id = c.story.id
                 steps[id] = step
                 val early = Speech.speakers(c.story.body).filterNotNull().filter { it in cast && it !in met }.distinct()
-                if (early.isNotEmpty()) problem(id, "${early.joinToString()} ${if (early.size == 1) "speaks" else "speak"} before they're introduced")
+                if (early.isNotEmpty()) problem("walk-speaks-early", id, "${early.joinToString()} ${if (early.size == 1) "speaks" else "speak"} before they're introduced")
                 // Chapters grow as the words do; a short one now and then is fine, but not half the length of what came before.
                 val recent = walked.subList(maxOf(0, i - 5), i).map { it.needs.running }.sorted()
                 if (recent.isNotEmpty() && step.needs.running * 2 < recent[recent.size / 2])
-                    problem(id, "${step.needs.running} words, under half the ${recent[recent.size / 2]} of the chapters before it")
+                    problem("walk-short", id, "${step.needs.running} words, under half the ${recent[recent.size / 2]} of the chapters before it")
                 // A warm-up's words aren't learned there, so they're not held to an allowance.
-                if (gap.words.size > gap.allowance && !series.prologue) problem(id, "${gap.words.size} new words, ${gap.allowance} allowed")
+                if (gap.words.size > gap.allowance && !series.prologue) problem("walk-allowance", id, "${gap.words.size} new words, ${gap.allowance} allowed")
                 // One lesson at most before a chapter (#534): it brings in one topic its story hasn't used by then.
-                if (step.topics.size > 1) problem(id, "brings in ${step.topics.size} grammar topics (${step.topics.joinToString()}), one at most: use one of them in an earlier chapter, or reword")
+                if (step.topics.size > 1) problem("walk-topics", id, "brings in ${step.topics.size} grammar topics (${step.topics.joinToString()}), one at most: use one of them in an earlier chapter, or reword")
                 for (t in step.topics.mapNotNull(catalog::topic).filter { it.gated && step.common < StoryPath.GATE })
-                    problem(id, "brings in ${t.id}, which opens at ${StoryPath.GATE} of the most common N5 words; its story has met ${step.common} by then")
+                    problem("walk-gate", id, "brings in ${t.id}, which opens at ${StoryPath.GATE} of the most common N5 words; its story has met ${step.common} by then")
                 // A lesson-free chapter between two that bring in a topic (#513 rule 1), past the starter.
                 val previous = walked.getOrNull(i - 1)
                 if (step.topics.isNotEmpty() && previous != null && previous.topics.isNotEmpty() && !(id in starter && previous.chapter.story.id in starter))
-                    problem(id, "brings in ${step.topics.joinToString()} right after ${previous.chapter.story.id} brings in ${previous.topics.joinToString()}: keep a chapter with no new grammar between them")
-                if (c.plot.isBlank()) problem(id, "no plot line")
+                    problem("walk-topics-adjacent", id, "brings in ${step.topics.joinToString()} right after ${previous.chapter.story.id} brings in ${previous.topics.joinToString()}: keep a chapter with no new grammar between them")
+                if (c.plot.isBlank()) problem("walk-plot", id, "no plot line")
                 // A word topic's own example, shown before reading, uses only words you have by then.
                 catalog.topic(c.topic)?.takeIf { it.id in step.topics }?.example?.let { (jp, _) ->
                     val unknown = StoryPath.words(tools.pinEntries(reader.read(jp, emptyMap(), c.story.names))).filter { it.wordId !in step.words }
-                    if (unknown.isNotEmpty()) problem(id, "${c.topic} example has new words ${unknown.map { it.lemma }}")
+                    if (unknown.isNotEmpty()) problem("walk-example-words", id, "${c.topic} example has new words ${unknown.map { it.lemma }}")
                 }
                 // Any other lesson opens with this chapter's lead line: short, and a sentence with its own English.
-                for (t in step.topics.filter { it != c.topic }) leadProblem(id, t)?.let { (text, fails) -> if (fails) problem(id, text) else warnings += Problem(id, text) }
+                for (t in step.topics.filter { it != c.topic }) leadProblem(id, t)?.let { (text, fails) -> if (fails) problem("walk-lead", id, text) else warnings += Problem("walk-lead", id, text) }
             }
         }
     }
@@ -417,7 +480,7 @@ class StoryCheck(private val tools: StoryTools) {
         // A chapter's named lead is one of its lines using that topic.
         for ((id, leads) in tools.leads) for ((topic, line) in leads) {
             val lead = tools.needs[id]?.leads?.get(topic)
-            if (lead == null || !Lessons.sameLine(line, sentence(id, lead))) problem(id, "leads: $line isn't a line of it that uses $topic")
+            if (lead == null || !Lessons.sameLine(line, sentence(id, lead))) problem("named-lead", id, "leads: $line isn't a line of it that uses $topic")
         }
     }
 
@@ -427,17 +490,17 @@ class StoryCheck(private val tools: StoryTools) {
         val prologue = catalog.series.filter { it.prologue }.map { it.id }.toSet()
         for (series in catalog.series) {
             if (series.prologue) {
-                if (series.after.isNotEmpty()) problem(series.id, "a prologue follows no story")
-                for (c in series.chapters) prologueChapterProblems(c).forEach { problem(c.story.id, it) }
+                if (series.after.isNotEmpty()) problem("prologue-follows", series.id, "a prologue follows no story")
+                for (c in series.chapters) prologueChapterProblems(c).forEach { problem("prologue-chapter", c.story.id, it) }
             } else {
                 val follows = series.after.filter { id -> id in prologue || catalog.series.any { s -> s.prologue && s.chapters.any { it.story.id == id } } }
-                if (follows.isNotEmpty()) problem(series.id, "follows the kana prologue (${follows.joinToString()}); the stories must stand without it")
+                if (follows.isNotEmpty()) problem("prologue-followed", series.id, "follows the kana prologue (${follows.joinToString()}); the stories must stand without it")
             }
         }
 
         // The kana the stories start from are the prologue's, one set a warm-up.
         catalog.series.filter { it.prologue }.forEach { s ->
-            if (s.chapters.size != KanaCourse.PROLOGUE_SETS) problem(s.id, "${s.chapters.size} warm-ups, but the stories start from KanaCourse.PROLOGUE_SETS = ${KanaCourse.PROLOGUE_SETS} sets")
+            if (s.chapters.size != KanaCourse.PROLOGUE_SETS) problem("prologue-sets", s.id, "${s.chapters.size} warm-ups, but the stories start from KanaCourse.PROLOGUE_SETS = ${KanaCourse.PROLOGUE_SETS} sets")
         }
     }
 
@@ -448,7 +511,7 @@ class StoryCheck(private val tools: StoryTools) {
             for ((id, new) in tools.newKana(series)) {
                 val most = KANA_EXCEPTIONS[id] ?: MAX_NEW_KANA
                 if (new.size > most)
-                    problem(id, "introduces ${new.size} new kana (${new.joinToString(" ")}), $most at most: reword, or use some in an earlier chapter")
+                    problem("kana-pace", id, "introduces ${new.size} new kana (${new.joinToString(" ")}), $most at most: reword, or use some in an earlier chapter")
             }
         }
     }
@@ -470,12 +533,12 @@ class StoryCheck(private val tools: StoryTools) {
                 val from = s.from
                 val kind = from?.let(kindOf::get)
                 if (from != null && kind != StoryKind.FOUNDATION && kind != StoryKind.CORE)
-                    problem(s.id, "starts from $from, ${kind?.let { "a ${it.id} chapter" } ?: "which is no chapter"}: a library story starts from a foundation or core chapter")
+                    problem("library-from", s.id, "starts from $from, ${kind?.let { "a ${it.id} chapter" } ?: "which is no chapter"}: a library story starts from a foundation or core chapter")
             } else {
-                for (id in s.after.filter { kindOf[it] == StoryKind.LIBRARY }) problem(s.id, "follows $id, a library story's: a library story stands alone, so no story follows it")
+                for (id in s.after.filter { kindOf[it] == StoryKind.LIBRARY }) problem("library-followed", s.id, "follows $id, a library story's: a library story stands alone, so no story follows it")
             }
             for (c in s.chapters) for (m in c.meets.filter { it.cameo && s.kind != StoryKind.LIBRARY })
-                problem(c.story.id, "${m.name} is a cameo, but only a library story has cameos")
+                problem("library-cameo-outside", c.story.id, "${m.name} is a cameo, but only a library story has cameos")
         }
         for (s in catalog.series.filter { it.kind == StoryKind.LIBRARY }) {
             val walked = tools.walk(s)
@@ -488,16 +551,17 @@ class StoryCheck(private val tools: StoryTools) {
                 val c = step.chapter
                 val id = c.story.id
                 if (early && step.topics.isNotEmpty())
-                    problem(id, "brings in ${step.topics.joinToString()}, but an early-tier story brings in no lesson: use grammar met by ${s.from}, or start it from foundation-end")
+                    problem("library-early-lesson", id, "brings in ${step.topics.joinToString()}, but an early-tier story brings in no lesson: use grammar met by ${s.from}, or start it from foundation-end")
                 for (m in c.meets) {
-                    if (m.cameo && m.name !in before) problem(id, "${m.name} is a cameo, but isn't met before ${s.from}: take out \"cameo\"")
-                    if (!m.cameo && m.name in before && m.name !in here) problem(id, "${m.name} is met before ${s.from}: mark them \"cameo\": true, so a reader who knows them isn't told they met them")
+                    if (m.cameo && m.name !in before) problem("library-cameo-unmet", id, "${m.name} is a cameo, but isn't met before ${s.from}: take out \"cameo\"")
+                    if (!m.cameo && m.name in before && m.name !in here) problem("library-cameo-unmarked", id, "${m.name} is met before ${s.from}: mark them \"cameo\": true, so a reader who knows them isn't told they met them")
                 }
                 here += c.meets.map { it.name }
                 // Anyone met on the foundation speaks here only once this story meets them again; speaking before
                 // anyone meets them is walkProblems' to say.
                 val unmet = Speech.speakers(c.story.body).filterNotNull().filter { it in cast && it in before && it !in here }.distinct()
                 if (unmet.isNotEmpty() && s.id !in tools.foundationSet) problem(
+                    "library-speaks-unmet",
                     id,
                     "${unmet.joinToString()} ${if (unmet.size == 1) "speaks, but isn't" else "speak, but aren't"} met in this story: " +
                         "add ${if (unmet.size == 1) "them" else "each"} to its \"meets\" with \"cameo\": true, so it stands alone",
@@ -507,6 +571,7 @@ class StoryCheck(private val tools: StoryTools) {
             }
             // A learner missing a word the story assumes counts it as new (#684), so a chapter should have room for a few.
             if (tight.isNotEmpty()) warnings += Problem(
+                "library-headroom",
                 s.id,
                 "little room under the allowance at ${s.from}, so a learner who lacks a word it assumes may not fit: " +
                     "new words in chapter${if (tight.size == 1) "" else "s"} ${tight.joinToString()} (see core/build/reports/library.md)",
@@ -573,7 +638,7 @@ class StoryCheck(private val tools: StoryTools) {
         val all = path.map { tools.needs.getValue(it.second.story.id) }
         val order = StoryPath.solve(all, catalog, tools.commonKeys).toSet()
         val stuck = all.indices.filter { it !in order }.map { path[it].second.story.id }
-        if (stuck.isNotEmpty()) problem(null, "the solver can't reach ${stuck.joinToString()}")
+        if (stuck.isNotEmpty()) problem("solver", null, "the solver can't reach ${stuck.joinToString()}")
         return stuck
     }
 
@@ -623,7 +688,7 @@ class StoryCheck(private val tools: StoryTools) {
                 if (id in atLevel) continue
                 val n = tools.needs.getValue(id)
                 val gap = StoryPath.gap(n, { it in words }, grammar, catalog, StoryPath.gateOpen(words.count { it in common }))
-                if (!gap.ready) problems += Problem(id, buildList {
+                if (!gap.ready) problems += Problem("path-order", id, buildList {
                     if (gap.words.size > gap.allowance) add("${gap.words.size} new words, ${gap.allowance} allowed: " + gap.words.joinToString { w ->
                         val other = w.wordId?.let { uses.getValue(it).firstOrNull { o -> o != id } }
                         w.lemma + when {
@@ -682,7 +747,7 @@ class StoryCheck(private val tools: StoryTools) {
                 val exemptible = forms.map { Triple(it.text, "", runs[it.run]) } + notes.map { Triple(it.text, " in a note", runs[it.run]) }
                 val shown = tools.text.getValue(page).map { p -> Triple(p.joinToString("") { it.surface }, "", p) } + exemptible
                 val allowed = unmet[page]?.cells.orEmpty().toSet()
-                if (allowed.isNotEmpty() && unmet[page]?.why.isNullOrBlank()) add(Problem(page, "unmet: say why in \"unmet_why\""))
+                if (allowed.isNotEmpty() && unmet[page]?.why.isNullOrBlank()) add(Problem("lesson-words-why", page, "unmet: say why in \"unmet_why\""))
                 val used = HashSet<String>()
                 var pending = false
                 for ((i, shownRun) in shown.withIndex()) {
@@ -691,11 +756,11 @@ class StoryCheck(private val tools: StoryTools) {
                     if (new.isEmpty()) continue
                     if (i >= shown.size - exemptible.size && text in allowed) used += text
                     else (if (t.id in PENDING_LESSONS && new.all { it.wordId in oldKnown }) warnings.also { pending = true } else this)
-                        .add(Problem(page, "$text$where uses " + new.joinToString { w -> w.lemma + (first[w.wordId]?.let { " (first in $it)" } ?: " (in no chapter)") } +
+                        .add(Problem("lesson-words", page, "$text$where uses " + new.joinToString { w -> w.lemma + (first[w.wordId]?.let { " (first in $it)" } ?: " (in no chapter)") } +
                             ", not met by $opens, which it opens before: use words a reader has by then"))
                 }
-                for (text in allowed - used) add(Problem(page, "unmet: $text isn't a forms cell or note run with words a reader hasn't met; take it out"))
-                if (t.id in PENDING_LESSONS && !pending) warnings += Problem(page, "keeps the library's lesson-words rule now: take it off PENDING_LESSONS")
+                for (text in allowed - used) add(Problem("lesson-words-unused", page, "unmet: $text isn't a forms cell or note run with words a reader hasn't met; take it out"))
+                if (t.id in PENDING_LESSONS && !pending) warnings += Problem("lesson-words-pending", page, "keeps the library's lesson-words rule now: take it off PENDING_LESSONS")
             }
         }
     }
@@ -735,7 +800,7 @@ class StoryCheck(private val tools: StoryTools) {
             val shown = upTop(t)
             for ((point, chapters) in leads[t.id].orEmpty().filterKeys { it !in shown }) {
                 val example = chapters.first().let { "$it, ${sentence(it, tools.needs.getValue(it).leads.getValue(t.id))}" }
-                add(Problem(t.page.id, "lead lines use $point in ${chapters.size} chapter${if (chapters.size == 1) "" else "s"} ($example), but nothing above More shows it: add a line with it, or a word with it in the summary or a note (a lone kana or a ～ ending isn't read), or name another lead in \"leads\""))
+                add(Problem("lead-point", t.page.id, "lead lines use $point in ${chapters.size} chapter${if (chapters.size == 1) "" else "s"} ($example), but nothing above More shows it: add a line with it, or a word with it in the summary or a note (a lone kana or a ～ ending isn't read), or name another lead in \"leads\""))
             }
             val put = Lessons.blocks(t).filter { !it.more }.flatMap { b ->
                 when (b) {
@@ -744,7 +809,7 @@ class StoryCheck(private val tools: StoryTools) {
                     else -> emptyList()
                 }
             }.filterIsInstance<LessonPiece.English>().joinToString("") { it.text }
-            if (PUT_OFF.containsMatchIn(put)) add(Problem(t.page.id, "the part above More puts something off (\"${PUT_OFF.find(put)!!.value}\"); a lead line can use any point, so explain it up top"))
+            if (PUT_OFF.containsMatchIn(put)) add(Problem("lead-point-put-off", t.page.id, "the part above More puts something off (\"${PUT_OFF.find(put)!!.value}\"); a lead line can use any point, so explain it up top"))
         }
     }
 
@@ -816,7 +881,7 @@ class StoryCheck(private val tools: StoryTools) {
         val (end, topics, words) = worst ?: return
         val from = walked[end - PACE_CHAPTERS + 1].chapter.story.id
         val rate = if (words == 0) "no new words" else "%.1f per 100 new words".format(topics * 100.0 / words)
-        warnings += Problem(series.id, "grammar pace: $over run${if (over == 1) "" else "s"} of $PACE_CHAPTERS chapters over $PACE_TOPICS topics per 100 new words; the most, $from to ${walked[end].chapter.story.id}: $topics topics, $words new words ($rate)")
+        warnings += Problem("grammar-pace", series.id, "grammar pace: $over run${if (over == 1) "" else "s"} of $PACE_CHAPTERS chapters over $PACE_TOPICS topics per 100 new words; the most, $from to ${walked[end].chapter.story.id}: $topics topics, $words new words ($rate)")
     }
 
     /**
@@ -863,7 +928,7 @@ class StoryCheck(private val tools: StoryTools) {
             if (lesson == null && best == null && open == 0) continue
             val (gap, from, to) = best ?: Triple(0, -1, -1)
             rows += GapRow(t.id, lesson, soon, gap, walked.getOrNull(from)?.chapter?.story?.id, walked.getOrNull(to)?.chapter?.story?.id, open)
-            if (gap > GAP_WARN) warnings += Problem(series.id, "grammar gap: ${t.id} unused for $gap chapters, ${walked[from].chapter.story.id} to ${walked[to].chapter.story.id}; bring it back where it reads naturally")
+            if (gap > GAP_WARN) warnings += Problem("grammar-gap", series.id, "grammar gap: ${t.id} unused for $gap chapters, ${walked[from].chapter.story.id} to ${walked[to].chapter.story.id}; bring it back where it reads naturally")
         }
         gapReport[series.id] = rows
     }
