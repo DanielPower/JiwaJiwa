@@ -1,0 +1,32 @@
+{
+  "title": "Fragile",
+  "plot": "Tsugumi went to ten companies this spring, and every one said no. For the summer she takes a part-time job at a small moving company, until a real job turns up: a white-haired boss who barely speaks, and Genki, who talks through every box. On her first move, one box rattles.",
+  "meets": [
+    {"name": "ツグミ", "about": "Twenty-two; no company took her this spring, so she's working the summer at a moving company. Says less than she thinks", "voice": "woman", "pitch": 0.95},
+    {"name": "ツグミの社長", "about": "Runs the small moving company; white-haired, and uses as few words as he can", "voice": "man", "pitch": 0.88},
+    {"name": "ゲンキ", "about": "Twenty-five; has worked at the moving company for years, and talks through every lift", "voice": "man", "pitch": 1.08}
+  ],
+  "paragraphs": [
+    [["この春、私は、十の会社に行った。", "This spring, I went to ten companies."], ["全部、だめだった。", "Every one said no."], ["母は、いつも「次は大丈夫」と言った。", "Each time, my mother said, \"Next time it'll be fine.\""], ["でも、だんだん、何も言わなくなった。", "But little by little, she stopped saying anything."]],
+    [["だから、夏は、引っ越しの会社でバイトをする。", "So for the summer, I'm working part-time at a moving company."], ["本当の仕事が見つかるまで。", "Until a real job turns up."], ["駅の近くの、小さい会社だ。", "It's a small company near the station."], ["社長と、大きい車と、あと一人だけ。", "A boss, a big truck, and one other person. That's it."]],
+    [["社長は、白い髪の男の人で、あまり話さない。", "The boss is a man with white hair, and he doesn't talk much."]],
+    [["ツグミの社長|「ツグミさん？」", "\"Tsugumi?\""], ["ツグミ|「はい。よろしくお願いします。」", "\"Yes. I'm glad to be here.\""], ["ツグミの社長|「よろしく。」", "\"Likewise.\""]],
+    [["それだけだった。", "That was all."]],
+    [["その時、後ろから、大きい声がした。", "Just then, a loud voice came from behind me."]],
+    [["ゲンキ|「おはよう！新しい人？俺、ゲンキ。よろしくね！」", "\"Morning! You're the new one? I'm Genki. Nice to meet you!\""]],
+    [["名前はゲンキさん。", "His name was Genki, which means \"lively.\""], ["本当に元気だ。", "He really was."]],
+    [["最初の仕事は、女の人の引っ越しだった。", "The first job was a woman's move."], ["古いマンションで、階段しかない。", "An old apartment building, with only stairs."], ["ゲンキさんは、箱を持つと、すぐ話す。", "The moment Genki picks up a box, he starts talking."]],
+    [["ゲンキ|「重い箱は下、軽い箱は上ね。これ、大事。」", "\"Heavy boxes on the bottom, light ones on top. That's important.\""], ["ゲンキ|「すごく重い箱は、二人で持ったほうがいいよ。疲れたら、言ってね。」", "\"Really heavy ones, we'd better carry together. Tell me if you get tired.\""], ["ゲンキ|「これ、軽いね。服かな。」", "\"This one's light. Clothes, maybe.\""], ["ゲンキ|「あ、これは重い。本だ。これも本。」", "\"Oh, this one's heavy. Books. These are books too.\""], ["ゲンキ|「本、多いですね！全部読むんですか。」", "\"So many books! Do you read them all?\""]],
+    [["女の人は、笑っていた。", "The woman was laughing."], ["私は、何も言わないで、運んだ。", "I said nothing and carried."]],
+    [["ゲンキ|「ツグミさんは、学生？」", "\"Are you a student, Tsugumi?\""], ["ツグミ|「この春まで。」", "\"Until this spring.\""], ["ゲンキ|「じゃあ、今、仕事は？」", "\"So what do you do now?\""], ["ツグミ|「これです。」", "\"This.\""], ["ゲンキ|「そうなんだ！好きな食べ物は？」", "\"Oh, right! What's your favorite food?\""], ["ツグミ|「ラーメン。」", "\"Ramen.\""], ["ゲンキ|「俺も！駅の前の店、知ってる？今度、一緒に行こう！」", "\"Me too! Do you know the place in front of the station? Let's go sometime!\""]],
+    [["階段を登って、降りて、また登った。", "Up the stairs, down, and up again."], ["ゲンキさんは、まだ話していた。", "Genki was still talking."], ["私は、もう話せなかった。", "I couldn't talk anymore."]],
+    [["一つ、変な箱があった。", "There was one strange box."], ["持つと、中で音がする。", "When you picked it up, something inside rattled."], ["ゲンキさんは、その箱を、ゆっくり下に置いた。", "Genki set it down slowly."]],
+    [["ゲンキ|「あのさ、この箱、何が入ってるの？」", "\"Hey, what's in this box?\""], ["ツグミ|「私に聞かないで。」", "\"Don't ask me.\""], ["ゲンキ|「すみません、この箱、何が入ってますか。」", "\"Excuse me, what's in this box?\""], ["女の人|「あ、それ、お皿です。」", "\"Oh, that's plates.\""], ["ゲンキ|「お皿って、こんな音、しますか。」", "\"Do plates make that sound?\""], ["女の人|「前の引っ越しで、もう割れちゃったんです。」", "\"They broke in my last move.\""], ["ゲンキ|「じゃあ、どうして持っていくんですか。」", "\"So why are you taking them?\""], ["女の人|「でも、大事なお皿なので。」", "\"They're still special plates.\""]],
+    [["ゲンキさんは、その箱を、一番大事に運んだ。", "Genki carried that box more carefully than anything else."]],
+    [["夕方、車の中で、ゲンキさんは、ずっと話していた。", "In the truck that evening, Genki talked the whole way."], ["私は、ずっと窓の外を見ていた。", "I looked out the window the whole way."]],
+    [["ゲンキ|「ツグミさん、明日も来る？」", "\"Tsugumi, are you coming tomorrow too?\""], ["ツグミ|「はい。」", "\"Yes.\""], ["ゲンキ|「よかった！前の人、一日で来なくなったから。」", "\"Great! The last one stopped coming after a day.\""]],
+    [["会社に戻ると、社長が待っていた。", "Back at the company, the boss was waiting."]],
+    [["ツグミの社長|「どうだった？」", "\"How was it?\""], ["ツグミ|「重かったです。」", "\"Heavy.\""], ["ツグミの社長|「そうか。」", "\"I see.\""]],
+    [["本当の仕事が見つかるまで。", "Until a real job turns up."], ["私は、もう一度、そう思った。", "I thought it one more time."]]
+  ]
+}

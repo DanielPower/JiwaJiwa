@@ -148,6 +148,9 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | 遠藤さん (runs Shino's lab, 31) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
 | ロクゴウ (Model Six, a household robot) | 涼太 Ryota | Fish official | `cbe9a9a0dde34b279a9e1b5da6e766b5` | Fish Official |
 | ナナゴウ (Model Seven, a household robot) | 颯太 Sota | Fish official | `c496c7d0e93640a59a0befd78b47f39e` | Fish Official |
+| ツグミ (narrates Handle with Care, 22) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
+| ゲンキ (Tsugumi's coworker at the moving company, 25) | 颯太 Sota | Fish official | `c496c7d0e93640a59a0befd78b47f39e` | Fish Official |
+| ツグミの社長 (runs the moving company, about sixty) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -456,3 +459,17 @@ on the core walk (トウマ is in Night School, off it); its plain です / ま�
 does the rest. ナナゴウ, Model Seven, has one line, in 颯太 Sota, a younger
 man's voice that sits apart from Ryota. The men from the company are 男の人,
 the unnamed men's voice.
+
+Handle with Care (#1051), a library story from The Letter (`core-1`), has
+its own cast, all in Fish official voices already cast elsewhere. ツグミ, 22,
+narrates, so her voice reads the narration too (`narrator` in its
+`story.json`): 真央 Mao, calm and dry, as she is. On the walk to The Letter
+Mao is heard only in library cameos, and its core part (Kenta's sister) comes
+after. ゲンキ, 25, loud and never quiet, is 颯太 Sota, a young man's voice
+apart from ダイチ's community 元気な男性, the main cast's loud one. The boss,
+about sixty and nearly silent, is 拓也 Takuya, the stories' older men's voice;
+on the walk it's 石井さん in Spring Next Door, while 浩明 Hiroaki is 木村さん all
+through The Letter. His label is ツグミの社長, as コウジの社長 is in Chosen by
+Mistake: a plain 社長 already speaks, unmet, in The Inn in the Mountains. The
+names are each at least two kana from every name in the stories, and neither
+ツ nor ゲ starts the name of anyone in the foundation or core cast.

@@ -1,0 +1,29 @@
+{
+  "title": "The chair",
+  "plot": "A young man moves out after breaking up with his girlfriend, and can't decide what's his. The same chair goes out to the truck and back in again, and Genki, who knows about break-ups, has a story about his own empty room.",
+  "senses": {"別れる": "to break up"},
+  "paragraphs": [
+    [["次のお客さんは、若い男の人だった。", "The next client was a young man."], ["彼女と別れて、二人の部屋を出る。", "He'd broken up with his girlfriend and was moving out of their place."], ["彼女は、今日はいない。", "She wasn't there today."]],
+    [["男の人|「この部屋の物、半分は俺のです。」", "\"Half the stuff in this apartment is mine.\""], ["ゲンキ|「どれですか。」", "\"Which half?\""], ["男の人|「テレビと、机と、その椅子と。」", "\"The TV, the desk, that chair.\""]],
+    [["部屋には、二人の写真が、まだたくさんあった。", "There were still lots of photos of the two of them around the room."]],
+    [["男の人|「写真は、どうしよう。」", "\"What do I do with the photos?\""], ["ゲンキ|「箱に入れておきますか。」", "\"Shall we put them in a box?\""], ["男の人|「はい。でも、どっちの箱に？」", "\"Yes. But whose box?\""]],
+    [["ゲンキさんも、何も言えなかった。", "Even Genki had nothing to say."]],
+    [["私は、椅子を持って、トラックに運んだ。", "I picked up the chair and carried it to the truck."], ["戻ると、男の人が、テレビの前に立っていた。", "When I came back, he was standing in front of the TV."]],
+    [["男の人|「テレビは、やっぱり彼女のです。」", "\"Actually, the TV's hers.\""], ["男の人|「あ、椅子も。」", "\"Oh, and the chair.\""]],
+    [["私は、椅子を部屋に運んだ。", "I carried the chair back into the apartment."]],
+    [["ゲンキさんは、机を持って、話していた。", "Genki had hold of the desk, and was talking."]],
+    [["ゲンキ|「分かりますよ。俺も、去年、彼女と別れたんです。」", "\"I get it. I broke up with my girlfriend last year.\""], ["ゲンキ|「ゲームも、ベッドも、テレビも、全部あげちゃったんです。」", "\"I gave her everything. My games, the bed, the TV.\""], ["ゲンキ|「だから、今、俺の部屋、何もないんです！」", "\"So now there's nothing in my room!\""], ["ゲンキ|「でも、掃除は簡単ですよ！」", "\"But it's easy to clean!\""]],
+    [["男の人は、少し笑った。", "The man laughed a little."], ["そして、椅子を見た。", "Then he looked at the chair."]],
+    [["男の人|「やっぱり、椅子は俺のです。」", "\"No, the chair's mine after all.\""]],
+    [["私は、椅子をトラックに運んだ。", "I carried the chair out to the truck."]],
+    [["ゲンキ|「あのさ、その椅子、さっきも持ってなかった？」", "\"Hey, weren't you carrying that chair a minute ago?\""], ["ツグミ|「さっきも、その前も。」", "\"A minute ago, and before that.\""]],
+    [["昼、男の人は、外で電話をしていた。", "At noon, the man was outside on the phone."], ["長い電話だった。", "It was a long call."]],
+    [["男の人|「すみません。テレビと机は、置いていきます。」", "\"Sorry. I'll leave the TV and the desk.\""], ["ゲンキ|「椅子は、どうしますか。」", "\"And the chair?\""], ["男の人|「椅子は、持っていっていいって。」", "\"She says I can take the chair.\""], ["男の人|「彼女、優しいんです。」", "\"She's kind like that.\""]],
+    [["新しい部屋は、小さくて、明るかった。", "The new place was small and bright."], ["私たちは、服の箱を二つと、椅子を一つ運んだ。", "We carried in two boxes of clothes and one chair."], ["それが、全部だった。", "That was everything."]],
+    [["男の人は、窓の横に椅子を置いて、座った。", "The man set the chair by the window and sat down."]],
+    [["ゲンキ|「いい椅子ですね！」", "\"That's a good chair!\""]],
+    [["私は、その椅子を、もうよく知っていた。", "I knew that chair well by now."]],
+    [["トラックで、ゲンキさんが言った。", "In the truck, Genki spoke up."]],
+    [["ゲンキ|「あの人、大丈夫かな。」", "\"Think he'll be OK?\""], ["ツグミ|「椅子があるから。」", "\"He's got the chair.\""]]
+  ]
+}
