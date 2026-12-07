@@ -18,6 +18,7 @@ import ca.danielpower.jstudy.core.Romaji
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.MetWord
 import ca.danielpower.jstudy.core.ReadLevel
+import ca.danielpower.jstudy.core.SittingProgress
 import ca.danielpower.jstudy.core.StudySession
 import ca.danielpower.jstudy.core.StudySettings
 import ca.danielpower.jstudy.core.NextUp
@@ -98,7 +99,10 @@ internal interface FlowHost {
     fun showHome()
     fun showReviewTab()
     fun showStories()
-    fun beginReview()
+    /** The word cards; [goingOn] when they follow kana practice in the same sitting, so its progress carries on. */
+    fun beginReview(goingOn: Boolean = false)
+    /** How far through the sitting, kana and word cards alike (#1118). */
+    val sitting: SittingProgress
 }
 
 class AppViewModel(app: Application, private val saved: SavedStateHandle) : AndroidViewModel(app) {
@@ -138,6 +142,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     private lateinit var repo: Repository
     private var session: StudySession? = null
+    // One progress cue for a sitting, its kana and the word cards after them.
+    private val sitting = SittingProgress()
     private var undo: Undo? = null
     private val lock = Mutex()
     // The Home on screen and what it was built from, so a resume moments later keeps it (#315).
@@ -191,7 +197,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         override fun showHome(): Unit = this@AppViewModel.showHome()
         override fun showReviewTab(): Unit = this@AppViewModel.showReviewTab()
         override fun showStories(): Unit = this@AppViewModel.showStories()
-        override fun beginReview(): Unit = this@AppViewModel.beginReview()
+        override fun beginReview(goingOn: Boolean): Unit = this@AppViewModel.beginReview(goingOn)
+        override val sitting: SittingProgress get() = this@AppViewModel.sitting
     }
     private val kanaPractice: KanaPractice = KanaPractice(host)
     // Made before anything is shown: it reads the chapter to reopen from [saved] before it's cleared.
@@ -353,9 +360,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     fun startReview() = launchIo { beginReview() }
 
-    private fun beginReview() {
+    private fun beginReview(goingOn: Boolean = false) {
         // From a chapter's end page, closing the review comes back to it.
         reviewFrom = (_screen.value as? Screen.StoryReader)?.takeIf { it.impact != null }
+        if (!goingOn) sitting.start()
         session = repo.session(now())
         reviewKana = repo.kanaState()
         reviewVerbs = repo.wordsMetAsVerb()
@@ -365,6 +373,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     fun studyMore() = launchIo {
         repo.studyMore(now())
+        sitting.start()
         session = repo.session(now())
         reviewKana = repo.kanaState()
         reviewVerbs = repo.wordsMetAsVerb()
@@ -399,6 +408,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             counts = counts,
             canUndo = undo != null,
             comesBackHint = s.comesBackHint,
+            progress = sitting.at(s.asksLeft),
         )
     }
 
@@ -419,6 +429,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val s = session ?: return@launchIo
         val (answer, u) = repo.answer(state.current.card, correct, now)
         s.answered(answer.card, repo.endOfToday(now))
+        sitting.answer()
         undo = u
         advance()
     }
@@ -427,6 +438,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val u = undo ?: return@launchIo
         repo.undo(u)
         session?.restore(u.cardBefore)
+        sitting.unanswer()
         undo = null
         advance()
     }

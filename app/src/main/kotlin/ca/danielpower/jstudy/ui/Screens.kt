@@ -542,6 +542,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
             }
             WashiIconButton(WashiIcons.Undo, "Undo", actions.undo, enabled = state.canUndo)
         }
+        SittingBar(state.progress, Modifier.padding(horizontal = 20.dp))
         if (state.comesBackHint) {
             Text(
                 "New words come back once more before they're done for today.",

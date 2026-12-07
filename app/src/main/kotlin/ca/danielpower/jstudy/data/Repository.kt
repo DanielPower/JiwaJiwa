@@ -1089,6 +1089,7 @@ class Repository internal constructor(
     fun kanaPreviewSession(now: Long, kana: List<PreviewKana>): KanaSession = kanaStore.kanaPreviewSession(now, kana)
     fun previewExamples(story: SavedStory, kana: List<PreviewKana>): Map<String, KanaExample> = kanaStore.previewExamples(story, kana)
     fun kanaSetStarted(now: Long) = kanaStore.kanaSetStarted(now)
+    fun kanaLessonSeen(lesson: KanaLesson) = kanaStore.kanaLessonSeen(lesson)
     /** Whether the phone has a Japanese voice to say a kana that has no recording; the view model says. */
     var hasJapaneseVoice: Boolean
         get() = kanaStore.hasJapaneseVoice

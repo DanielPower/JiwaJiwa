@@ -177,6 +177,8 @@ data class KanaState(
     val progress: Map<String, KanaProgress>,
     /** The study day a new set was last brought in by itself; "5 more" brings in more. */
     val lastSetDay: Long? = null,
+    /** Lessons gone on from already, in a set's sitting or a chapter's preview: each shows once (#1118). */
+    val lessonsSeen: Set<KanaLesson> = emptySet(),
 ) {
     /** The course's sets for the kana you didn't read already. */
     val sets: List<KanaSet> by lazy { KanaCourse.sets.filter { !known.covers(it.script) } }
@@ -245,14 +247,16 @@ data class KanaState(
 
     /** [set]'s lesson, while none of its kana has been practised in a set's sitting, as [nextLesson] for the next set. */
     fun lessonFor(set: KanaSet): KanaLesson? = set.lesson?.takeIf {
-        set.kana.none { stage(it) != KanaStage.NEW && progress[it]?.introducedDay.let { day -> day == null || day == lastSetDay } }
+        it !in lessonsSeen && set.kana.none { stage(it) != KanaStage.NEW && progress[it]?.introducedDay.let { day -> day == null || day == lastSetDay } }
     }
 
     /**
      * The lesson before the next set, while none of its kana has been
-     * practised in a set's sitting: closed before practice, it shows again
-     * next time. A kana started in a chapter's preview, on a day no set was
-     * started, doesn't count, so ア met in アレックス doesn't skip katakana's lesson.
+     * practised in a set's sitting: closed on the lesson itself, it shows
+     * again next time. A kana started in a chapter's preview, on a day no set
+     * was started, doesn't count, so ア met in アレックス doesn't skip katakana's
+     * lesson; but a lesson the preview showed and you went on from has been
+     * seen, and doesn't show again ([lessonsSeen]).
      */
     fun nextLesson(): KanaLesson? = next()?.let(::lessonFor)
 
@@ -270,14 +274,14 @@ data class KanaState(
      * first time a voiced kana comes up, and katakana's, the first time one
      * does, as a set's lesson shows when practice brings it in. Each shows
      * until a kana it's about has been practised, in either script, so a
-     * learner who reads a script already never sees it.
+     * learner who reads a script already never sees it, and never once seen.
      */
     fun previewLessons(kana: List<String>): List<KanaLesson> = buildList {
         fun firstOf(kind: (String) -> Boolean) =
             kana.any(kind) && KanaCourse.units.none { kind(it.text) && stage(it.text) != KanaStage.NEW }
         if (firstOf(KanaCourse::voiced)) add(KanaLesson.DAKUTEN)
         if (firstOf { KanaCourse.unit(it)?.script == Script.KATAKANA }) add(KanaLesson.KATAKANA)
-    }
+    }.filter { it !in lessonsSeen }
 
     /** "like あ" for a katakana whose hiragana you've met (#299): the same sound, in a shape you know. */
     fun likeLine(text: String): String? {

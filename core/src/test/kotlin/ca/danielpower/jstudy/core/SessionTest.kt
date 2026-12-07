@@ -45,6 +45,15 @@ class SessionTest {
         stability = 5.0, difficulty = 5.0, lastReviewAt = at("2026-10-05T09:00"),
     )
 
+    @Test
+    fun `a sitting's answers left count each learning step a card still has`() {
+        val learning = newCard(3).copy(state = CardState.LEARNING, step = 1, dueAt = at("2026-10-05T09:00"))
+        val relearning = review(4).copy(state = CardState.RELEARNING, step = 0, dueAt = at("2026-10-05T09:00"))
+        val s = StudySession(listOf(review(1)), listOf(newCard(2)), listOf(learning, relearning))
+        // A review 1, a new card its two steps, the learning card its last step, the relearning card its one.
+        assertEquals(5, s.asksLeft)
+    }
+
     // ------------------------------------------------------------ clock
 
     @Test
