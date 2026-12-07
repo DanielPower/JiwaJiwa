@@ -18,9 +18,9 @@ class HeldLineTest {
 
     @Test
     fun aChapterNumberStaysWithTheTitleAndADotWithTheTextBeforeIt() {
-        assertEquals("or read The Umbrella Thief 3", heldLine("or read The Umbrella Thief 3"))
-        assertEquals("or read Arrival 9 first", heldLine("or read Arrival 9 first"))
-        assertEquals("Arrival · 4 new words", heldLine("Arrival · 4 new words"))
+        assertEquals("or read The Umbrella Thief\u00a03", heldLine("or read The Umbrella Thief 3"))
+        assertEquals("or read Arrival\u00a09 first", heldLine("or read Arrival 9 first"))
+        assertEquals("Arrival\u00a0· 4 new words", heldLine("Arrival · 4 new words"))
         assertEquals("or review 41 due", heldLine("or review 41 due"))
     }
 
