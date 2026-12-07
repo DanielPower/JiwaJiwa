@@ -2180,6 +2180,30 @@
     ]
   },
   {
+    "id": "sa",
+    "title": "さ",
+    "title_en": "you know (a casual pause)",
+    "points": [
+      "sa"
+    ],
+    "summary": "さ is a light pause in casual talk, like \"you know\": after a word, これさ, this one, you know; or after あの, to get a friend's attention: あのさ、これ何？ Hey, what's this?",
+    "parts": [
+      [
+        "あのさ、この箱、何が入ってるの？",
+        "Hey, what's in this box?"
+      ],
+      "Put さ after a word or a few words, where you'd stop for a breath: これさ, 俺もさ, 本ってさ. It adds nothing to the meaning; it just keeps the talk easy. At the start of a sentence, あの with さ works the way \"hey\" or \"so\" does.",
+      [
+        "これさ、絶対、本だよ。",
+        "This one, I'm telling you, is books."
+      ],
+      "It's casual. Friends, family and coworkers your own age say it, men a little more than women. To a boss, a teacher or someone you don't know, it sounds rude: start with あの、すみません instead, and leave さ out."
+    ],
+    "more": [
+      "At the very end of a sentence, さ sounds sure and a little offhand, like \"no big deal.\" You'll hear it that way more in manga than in real talk."
+    ]
+  },
+  {
     "id": "uchi-ni",
     "title": "～うちに",
     "title_en": "While (still)",
