@@ -294,3 +294,6 @@ jmdict_seq,field,value
 # JMdict glosses 緊張 as a noun only, though it's also 緊張する. New Housemate's
 # The day before pins this sense, so its card says what the verb means (#337).
 1241880,verb_sense,to get nervous; to be tense
+# カタカナ is met in Arrival 12, on Alex's door (#960). JMdict rates it N2, which
+# would start an N3 reader's path there; every learner has met it by then.
+1511600,jlpt,5
