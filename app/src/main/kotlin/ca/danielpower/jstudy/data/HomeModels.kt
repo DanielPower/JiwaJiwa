@@ -2,6 +2,7 @@ package ca.danielpower.jstudy.data
 
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Kana
+import ca.danielpower.jstudy.core.CardsDue
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.NotReviewed
@@ -85,6 +86,8 @@ data class Dashboard(
     val kana: KanaCounts? = null,
     /** How long your sittings take, for the kana card's time ([SittingPace.measure]). */
     val sittingPace: SittingPace = SittingPace.DEFAULT,
+    /** The cards a sitting would open with now, by learning step, for how many answers they take (#1114). */
+    val cardsDue: CardsDue = CardsDue(),
     /** Days since you last studied before today ([Suggest.daysAway]). */
     val daysAway: Int = 0,
     /** Where the path starts, past what's already at your level. */

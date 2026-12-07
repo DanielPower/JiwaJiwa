@@ -139,9 +139,11 @@ object Suggest {
 
     /**
      * About how long a sitting of [kana] and then [cards] review cards takes, in whole minutes: the time
-     * Home's card gives for the one tap that runs both (#842), at your own [pace] (#927).
+     * Home's card gives for the one tap that runs both (#842), at your own [pace] (#927), with each card
+     * answered as often as its learning steps and your misses make it, from [due] (#1114).
      */
-    fun sittingMinutes(kana: KanaCounts, cards: Int, pace: SittingPace = SittingPace.DEFAULT): Int = pace.minutes(kana, cards)
+    fun sittingMinutes(kana: KanaCounts, cards: Int, pace: SittingPace = SittingPace.DEFAULT, due: CardsDue = CardsDue()): Int =
+        pace.minutes(kana, cards, due)
 
     /**
      * The chapter you're on: the one you left part way ([resumed]), else the

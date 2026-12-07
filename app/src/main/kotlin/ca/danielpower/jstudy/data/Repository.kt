@@ -10,6 +10,7 @@ import ca.danielpower.jstudy.core.Answer
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.PartOfSpeech
 import ca.danielpower.jstudy.core.CardState
+import ca.danielpower.jstudy.core.CardsDue
 import ca.danielpower.jstudy.core.DailyLimits
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.FillStatus
@@ -1064,6 +1065,23 @@ class Repository internal constructor(
     fun setKanaKnown(known: KanaKnown) = kanaStore.setKanaKnown(known)
     fun kanaState(): KanaState = kanaStore.kanaState()
     fun sittingPace(now: Long): SittingPace = kanaStore.sittingPace(now)
+
+    /**
+     * The cards a sitting would open with now, by learning step ([CardsDue]): yesterday's new words are
+     * answered at each step, so they take more answers than a review (#1114).
+     */
+    fun cardSteps(now: Long): CardsDue {
+        val settings = settings()
+        val queue = queue(settings, clock(settings), now)
+        fun learning(state: CardState, steps: String) = store.count(
+            "SELECT COUNT(*) FROM card WHERE state = ? AND $steps AND suspended = 0 AND due_at <= ?",
+            state.value,
+            now + StudySession.LEARN_AHEAD_MILLIS,
+        )
+        val stepped = learning(CardState.LEARNING, "step >= 1")
+        val relearning = learning(CardState.RELEARNING, "1")
+        return CardsDue(fresh = queue.newCards + queue.learning - stepped - relearning, stepped = stepped, settled = queue.reviews + relearning)
+    }
     fun kanaCounts(now: Long, state: KanaState = kanaState()): KanaCounts? = kanaStore.kanaCounts(now, state)
     fun kanaSession(now: Long, more: Boolean = false, withSet: Boolean = true, set: List<String>? = null): KanaSession =
         kanaStore.kanaSession(now, more, withSet, set)
@@ -1198,6 +1216,7 @@ class Repository internal constructor(
             readAgain = if (next is NextUp.AllRead) readAgain(now) else null,
             kana = kanaCounts(now),
             sittingPace = sittingPace(now),
+            cardsDue = cardSteps(now),
             daysAway = away,
             start = start,
             startAfter = path.filter { it.atLevel }.singleOrNull()?.series?.title,
