@@ -138,8 +138,11 @@ data class StoryReading(
     val metReadings: Set<MetReading> = emptySet(),
     /** Each of [speakers] as words, read as the text is ([Speech.labels]), so a label shows furigana or romaji as the text does. */
     val labels: List<List<ReadingWord>?> = speakers.map { it?.let(Speech::plainLabel) },
-    /** Grammar points you knew before reading (your level's), whose 時 (とき) and 中 (ちゅう) hide their reading ([Furigana.shows], #1215). */
-    val grammarFromLevel: Set<String> = emptySet(),
+    /**
+     * Grammar points whose 時 (とき) and 中 (ちゅう) you read without furigana ([Furigana.shows]): your
+     * level's (#1215), and those met in ten chapters since their lesson (#1240).
+     */
+    val grammarReadable: Set<String> = emptySet(),
 ) {
     private val newPoints = teaches?.points.orEmpty().toSet()
 
@@ -178,7 +181,7 @@ data class StoryReading(
     fun showsFurigana(word: ReadingWord): Boolean {
         // A grammar token (時 in その時) goes by its kanji's word ([GrammarReadings]).
         val status = (word.wordId ?: GrammarReadings.wordOf(word))?.let { statuses[it] }
-        return Furigana.shows(word, status?.mastery ?: 0, isUnknown(word), readings, status?.readingHeld ?: false, grammarFromLevel)
+        return Furigana.shows(word, status?.mastery ?: 0, isUnknown(word), readings, status?.readingHeld ?: false, grammarReadable)
     }
 
     /** Whether any word of the text is one you haven't started, so the empty pane says what the red means. */

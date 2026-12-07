@@ -39,6 +39,7 @@ class SavedKeysTest {
         "GRAMMAR_SEEN" to "grammar_seen",
         "GRAMMAR_DAYS" to "grammar_days",
         "GRAMMAR_FIRST" to "grammar_first",
+        "GRAMMAR_READS" to "grammar_reads",
         "CHAPTERS_LISTED" to "chapters_listed",
         "CHAPTERS_PASSED" to "chapters_passed",
         "BRANCH_MENTION" to "branch_mention",

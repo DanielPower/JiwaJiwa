@@ -112,7 +112,7 @@ internal class ChapterReader(
             names = (paragraphs + extra).flatten().filter { it.kind == WordKind.NAME }.map { it.surface }.distinct()
                 .mapNotNull { name -> catalog.nameGloss(name)?.let { name to it } }.toMap(),
             metReadings = store.metReadings(ids),
-            grammarFromLevel = knewBefore,
+            grammarReadable = knewBefore + paths.grammarReadEnough(),
         ).let { r -> r.copy(clips = clips(story, r.narration).mapIndexed { i, clip -> if (lead != null && r.narration[i].p == 0) lead.line.clip else clip }) }
     }
 
@@ -330,7 +330,7 @@ internal class ChapterReader(
             words = dictionary.words(ids),
             statuses = store.wordStatuses(),
             metReadings = store.metReadings(ids),
-            grammarFromLevel = paths.grammarKnewBefore(),
+            grammarReadable = paths.grammarKnewBefore() + paths.grammarReadEnough(),
         )
         return lines.mapValues { (_, line) ->
             val (words, label) = line

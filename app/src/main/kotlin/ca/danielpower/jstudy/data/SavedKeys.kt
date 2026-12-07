@@ -50,6 +50,8 @@ internal object SavedKeys {
     const val GRAMMAR_DAYS = "grammar_days"
     /** Where you met each grammar topic: the chapter its lesson came before. */
     const val GRAMMAR_FIRST = "grammar_first"
+    /** How many chapters you've finished using 時 (とき) or 中 (ちゅう) in each grammar point since its lesson (#1240). */
+    const val GRAMMAR_READS = "grammar_reads"
 
     // The path, Home and the library.
     /** The chapters, by path id, that aren't new to you: every one not behind you, and those pointed out (`AddedChapters`). */

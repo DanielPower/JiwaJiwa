@@ -9,6 +9,7 @@ import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.WordKind
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -19,7 +20,8 @@ import org.robolectric.RobolectricTestRunner
 /**
  * The bundled stories' grammar tokens with a reading, 時 (とき) in その時 and 後 (あと) in 雨の後 (#1215): their
  * furigana follows their kanji's word. Hidden for an N4 entrant (後 a level word, ～とき a level point), shown for a
- * reader who knows neither, and kept after the ～とき lesson alone. Skipped where the dictionary isn't built.
+ * reader who knows neither, kept after the ～とき lesson alone until ten chapters using 時 since it (#1240).
+ * Skipped where the dictionary isn't built.
  */
 @RunWith(RobolectricTestRunner::class)
 class GrammarFuriganaBundledTest {
@@ -94,6 +96,35 @@ class GrammarFuriganaBundledTest {
         val after = tokens(repo, withToki.toSet()).filter { it.second == "時" }
         assertTrue(after.isNotEmpty())
         assertTrue(after.all { it.third })
+    }
+
+    @Test
+    fun `a beginner reads 時 bare after ten chapters using it since the lesson, not nine`() {
+        val repo = repo(KanaKnown.BOTH, null)
+        val withToki = tokens(repo).filter { it.second == "時" }.map { it.first }.distinct()
+        val rows = repo.store.pathRows()
+        fun finish(id: String) = repo.finishChapter(repo.story(rows.getValue(id).id)!!, now, emptySet(), emptySet())
+        fun shows(id: String) = tokens(repo, setOf(id)).filter { it.second == "時" }.also { assertTrue(it.isNotEmpty()) }.all { it.third }
+        // Read before the lesson, a chapter doesn't count: counting starts at the lesson.
+        finish(withToki[0])
+        val topic = repo.topicOfPage(repo.story(rows.getValue("grammar/toki").id)!!)!!
+        repo.learnGrammar(topic, now, rows.getValue(withToki[1]).id)
+        withToki.subList(1, 10).forEach(::finish)
+        // Nine chapters, and reading one of them again doesn't make ten.
+        finish(withToki[1])
+        assertTrue(shows(withToki[10]))
+        finish(withToki[10])
+        assertFalse(shows(withToki[11]))
+        assertFalse(shows(withToki[0]))
+    }
+
+    @Test
+    fun `a level reader's 時 stays bare whatever they read`() {
+        val repo = repo(KanaKnown.BOTH, 4)
+        val withToki = tokens(repo).filter { it.second == "時" }.map { it.first }.distinct()
+        val rows = repo.store.pathRows()
+        withToki.take(3).forEach { repo.finishChapter(repo.story(rows.getValue(it).id)!!, now, emptySet(), emptySet()) }
+        assertTrue(tokens(repo, withToki.toSet()).none { it.third })
     }
 
     @Test

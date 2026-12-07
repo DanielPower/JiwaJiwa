@@ -119,8 +119,8 @@ class ReadingsTest {
     private val toki = grammarToken("時", "とき", "toki")
     private val atoGrammar = grammarToken("後", "あと", "ato-de")
 
-    private fun grammarShows(word: ReadingWord, mastery: Int = 0, held: Boolean = false, fromLevel: Set<String> = emptySet()) =
-        Furigana.shows(word, mastery, isNew = false, readings = ReadingsMet(emptySet(), dictionary), held = held, levelPoints = fromLevel)
+    private fun grammarShows(word: ReadingWord, mastery: Int = 0, held: Boolean = false, readable: Set<String> = emptySet()) =
+        Furigana.shows(word, mastery, isNew = false, readings = ReadingsMet(emptySet(), dictionary), held = held, readablePoints = readable)
 
     @Test
     fun `a grammar token's kanji are read as their own word`() {
@@ -145,14 +145,26 @@ class ReadingsTest {
 
     @Test
     fun `時 hides its reading when your level knew ～とき, as no story teaches it as a word`() {
-        assertFalse(grammarShows(toki, fromLevel = setOf("toki")))
+        assertFalse(grammarShows(toki, readable = setOf("toki")))
         // Not 後, which stories do teach as a word: it goes by its word alone.
-        assertTrue(grammarShows(atoGrammar, fromLevel = setOf("ato-de")))
+        assertTrue(grammarShows(atoGrammar, readable = setOf("ato-de")))
     }
 
     @Test
     fun `grammar no point explains keeps its reading`() {
         val bare = ReadingWord("時", "時", "とき", WordKind.GRAMMAR, null, emptyList(), listOf(Ruby("時", "とき")))
-        assertTrue(grammarShows(bare, fromLevel = setOf("toki")))
+        assertTrue(grammarShows(bare, readable = setOf("toki")))
+    }
+
+    @Test
+    fun `a chapter counts towards the points it uses 時 in, not 後`() {
+        assertEquals(setOf("toki"), GrammarReadings.readIn(listOf(listOf(toki, atoGrammar, atoDe))))
+        assertEquals(emptySet(), GrammarReadings.readIn(listOf(listOf(atoGrammar))))
+    }
+
+    @Test
+    fun `時 is readable after ten chapters, not nine`() {
+        assertEquals(emptySet(), GrammarReadings.readEnough(mapOf("toki" to 9)))
+        assertEquals(setOf("toki"), GrammarReadings.readEnough(mapOf("toki" to 10, "chuu" to 2)))
     }
 }
