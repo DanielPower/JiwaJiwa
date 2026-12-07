@@ -48,9 +48,6 @@ internal object TokenRepairs {
     /** A number written in kanji, read [reading]. */
     private fun numeral(surface: String, reading: String) = Morpheme(surface, "名詞", "数", "*", "*", "*", surface, reading)
 
-    /** Counters whose sound changes after 何, with that sound. */
-    private val AFTER_WHAT = mapOf("本" to "ボン")
-
     /** Minutes the tokenizer keeps whole as nouns of parts (二分 にぶん, 九分 くぶ), and their numbers. */
     private val PARTS = mapOf("二分" to numeral("二", "ニ"), "九分" to numeral("九", "キュウ"))
 
@@ -552,12 +549,6 @@ internal object TokenRepairs {
             } else {
                 null
             }
-        },
-        // 本 after 何 changes its sound, as after 三 (何本 なんぼん), not the tokenizer's ほん: the counter is still
-        // read on its own, so it's learned once.
-        Repair("counters after 何", "糸が何本も出ている。") {
-            val said = AFTER_WHAT[t.surface]
-            if (said != null && t.isCounter && prev?.surface == "何") listOf(t.copy(reading = said)) replacing 1 else null
         },
         // 二分 and 九分 are two and nine minutes, not the tokenizer's words にぶん, "halving", and くぶ, "nine parts in
         // ten", unless a verb (二分する, to halve), の and a number (二分の一), 九厘 or 通り follows.
