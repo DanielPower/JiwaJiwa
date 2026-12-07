@@ -636,11 +636,6 @@ internal fun HorizontalStory(
     }
     // The width of the bare kana each word starts with (0 for a kanji or romaji), which a reading before it may overhang.
     val afters = remember(boxes) { boxes.map { words -> words.map { w -> RubyFit.after(w.firstOrNull()) } } }
-    // What a reading after each word may overhang of it (#1170). Lines are broken without it, so it moves no line or page.
-    val befores = remember(boxes, density, size) {
-        val em = with(density) { size.sp.toPx() }
-        boxes.map { words -> words.map { w -> RubyFit.before(w.lastOrNull(), em) } }
-    }
     val flows = remember(boxes, markerWidth) {
         val em = with(density) { size.sp.toPx() }
         reading.paragraphs.mapIndexed { p, words ->
@@ -748,6 +743,21 @@ internal fun HorizontalStory(
                                 Spacer(Modifier.width(with(density) { ((if (above) 0f else column) + charWidth).toDp() }))
                             }
                         }
+                        // How each word is drawn beside its neighbours on the line (#1170, #1217). Lines are broken without it, so it moves no line or page.
+                        val sides = remember(boxes, flows, line, column, above, width) {
+                            val p = line.paragraph
+                            val words = line.words.filter { it < boxes[p].size }
+                            // A name set above its quote has a line of its own, with no words.
+                            if (words.isEmpty()) return@remember emptyList()
+                            // The room left past the line's last word, where its reading may move (never past a note's marker).
+                            val start = when {
+                                column == null -> 0f
+                                line.words.first == 0 -> if (above) 0f else column
+                                else -> (if (above) 0f else column) + charWidth
+                            }
+                            val room = if (words.last() < line.words.last) 0f else width - start - line.words.sumOf { flows[p][it].width.toDouble() }.toFloat() - flows[p][line.words.last].overhang
+                            RubyFit.line(words.map { boxes[p][it] }, charWidth, words.lastOrNull()?.let { afters[p].getOrElse(it + 1) { 0f } } ?: 0f, room)
+                        }
                         for (i in line.words) {
                             val p = line.paragraph
                             val word = reading.paragraphs[p].getOrNull(i)
@@ -776,9 +786,10 @@ internal fun HorizontalStory(
                                 rubySize = rubySize.sp,
                                 family = family,
                                 newGrammar = reading.newGrammar(p, i),
-                                after = afters[p].getOrElse(i + 1) { 0f },
-                                // Not at a line's start, where the word before it is on the line above.
-                                before = if (i == line.words.first) 0f else befores[p].getOrElse(i - 1) { 0f },
+                                after = sides[i - line.words.first].after,
+                                before = sides[i - line.words.first].before,
+                                push = sides[i - line.words.first].push,
+                                pull = sides[i - line.words.first].pull,
                             )
                         }
                     }

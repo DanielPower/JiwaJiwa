@@ -10,10 +10,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalFontFamilyResolver
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -36,7 +38,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** A reading wider than its kanji doesn't push the text beside it away (#1170), measured in the app's own font. */
+/** A reading wider than its kanji doesn't push the text beside it away (#1170, #1217), measured in the app's own font. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w360dp-h740dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -156,5 +158,93 @@ class RubyGapTest {
         // where half a character over 日 would make it 49 and none 60 (each a sp or so more, as a text's box is).
         assertTrue("長 is ${long.width / sp} sp", long.width / sp in 53f..59f)
         assertEquals(day.right, long.left, 0.5f)
+    }
+
+    private fun story(paragraph: List<ReadingWord>, known: Set<Long>, speaker: List<ReadingWord>? = null) {
+        val status = WordStatus(CardState.REVIEW, suspended = false, mastery = 90)
+        val name = speaker?.joinToString("") { it.surface }
+        val reading = StoryReading(
+            story = SavedStory(1, "c", "C", ""), paragraphs = listOf(paragraph),
+            speakers = listOf(name), words = emptyMap(), statuses = known.associateWith { status },
+            labels = listOf(speaker),
+        )
+        compose.setContent {
+            Gothic {
+                Box(Modifier.size(360.dp, 500.dp)) {
+                    HorizontalStory(
+                        reading = reading, size = 22f, family = FontFamily.Default,
+                        selected = null, lit = emptySet(), washed = emptySet(), spoken = null, follow = null,
+                        onTap = { _, _ -> }, onHold = { _, _ -> }, openNote = null, onNote = {}, onBlank = {}, onFinish = {},
+                        startPage = 0, onPageShown = { _, _, _ -> },
+                    )
+                }
+            }
+        }
+    }
+
+    private fun said(start: String) = compose.onAllNodes(hasAnyText).fetchSemanticsNodes().let { nodes ->
+        nodes.singleOrNull { start in it.said } ?: error("No word said $start in ${nodes.map { it.said }}")
+    }.boundsInRoot
+
+    /** A reading as drawn, not the word said by it. */
+    private fun ruby(text: String) = compose.onAllNodesWithText(text, useUnmergedTree = true).fetchSemanticsNodes()
+        .single { it.config.getOrNull(SemanticsActions.OnClick) == null }.boundsInRoot
+
+    @Test
+    fun `じゅっ over 十 runs on into ぷん over 分 rather than push 分 away`() {
+        // The First Bus 1: 五十分の, read a piece at a time, 五 known (no furigana), 十 read じゅっ and 分 ぷん.
+        story(
+            listOf(
+                word(1, WordKind.WORD, "五" to "ご"),
+                word(2, WordKind.WORD, "十" to "じゅっ"),
+                word(3, WordKind.WORD, "分" to "ぷん"),
+                word(null, WordKind.GRAMMAR, "の" to null),
+            ),
+            known = setOf(1L),
+        )
+        val five = said("ご")
+        val ten = said("じゅっ")
+        val minute = said("ぷん")
+        // 十 is as wide as 五, with 分 right after it; it used to take 4 sp more, all of it before 分.
+        assertTrue("十 is ${ten.width / sp} sp, 五 ${five.width / sp}", ten.width <= five.width + 0.5f * sp)
+        assertEquals(ten.right, minute.left, 0.5f)
+        // ぷん moves right to make room, and the two readings don't overlap.
+        val ju = ruby("じゅっ")
+        val pun = ruby("ぷん")
+        assertTrue("ぷん starts ${(pun.left - minute.left) / sp} sp into 分", pun.left > minute.left + sp)
+        // A text's box is a sp or so wider than its letters (the theme's letter spacing), so the boxes may touch.
+        assertTrue("じゅっ ends ${(ju.right - pun.left) / sp} sp past ぷん's start", ju.right <= pun.left + sp)
+    }
+
+    @Test
+    fun `じゅうがつ over 十月 runs over the room はつか leaves over 二十日`() {
+        // Dad's First Race 1: 『十月二十日。』, both words new.
+        story(
+            listOf(
+                word(null, WordKind.PUNCTUATION, "『" to null),
+                word(1, WordKind.WORD, "十月" to "じゅうがつ"),
+                word(2, WordKind.WORD, "二十日" to "はつか"),
+                word(null, WordKind.PUNCTUATION, "。" to null),
+            ),
+            known = emptySet(),
+        )
+        val month = said("じゅうがつ")
+        val twentieth = said("はつか")
+        // 十月 takes its two characters' width, as 二十日 takes three; it used to leave 3 sp before 二.
+        assertTrue("十月 is ${month.width / sp} sp, 二十日 ${twentieth.width / sp}", month.width <= twentieth.width * 2 / 3 + 0.5f * sp)
+        assertEquals(month.right, twentieth.left, 0.5f)
+        // はつか stays centred over 二十日.
+        assertEquals((twentieth.left + twentieth.right) / 2, ruby("はつか").let { (it.left + it.right) / 2 }, 1.5f)
+    }
+
+    @Test
+    fun `a name set above its quote, on a line of its own, is drawn with the quote under it`() {
+        // A name over three eighths of the line has its quote under it (#1184): its line has no words.
+        val name = listOf(word(null, WordKind.NAME, "モモのおばあちゃんのともだち" to null))
+        story(listOf(word(null, WordKind.PUNCTUATION, "「" to null), word(1, WordKind.WORD, "十月" to "じゅうがつ"), word(null, WordKind.PUNCTUATION, "」" to null)), emptySet(), name)
+        val label = compose.onAllNodesWithText("モモのおばあちゃんのともだち", useUnmergedTree = true).fetchSemanticsNodes().first().boundsInRoot
+        val month = said("じゅうがつ")
+        // On the line under the name (its reading reaching up beside it).
+        assertTrue("十月 at ${month.top}, its name at ${label.top}", month.top > label.top + 2 * sp)
     }
 }
