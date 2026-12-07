@@ -947,7 +947,15 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   itself (`StepGap.locking`, `StepGap.waits`): "Waits on the ～た lesson",
   "Needs the ～たら or ～なきゃ lesson first" (meeting either opens it),
   "Needs 2 of 3 lessons first", and for a gated topic "Opens at 400 common
-  words · 312 so far". A gated chapter's sheet says only words from the 521 move
+  words · 312 so far". It needs its lessons and few enough new words both,
+  so one locked by both says both, in one place (#1130): the row "Needs 2
+  of 3 lessons and 12 more words", the story card "Chapter 2 opens after 2
+  of 3 lessons and 12 more of its words", the sheet "It opens once you've
+  met two of them in other chapters and learned 12 more of its words. The
+  last one's lesson comes with it.", its words line then only "Any of its
+  new words below will do." A topic's English in a label loses brackets of
+  its own: "～までに (by a time)", "～っけ (…again? trying to remember)"
+  (`unbracketed`). A gated chapter's sheet says only words from the 521 move
   the count, and lists up to three open chapters with the most of them not
   started, or says none has any; when the gate alone holds a story's next
   chapter, its Read card and the end page before it say "Ch. 2 opens at 400

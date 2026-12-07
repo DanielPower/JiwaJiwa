@@ -100,7 +100,7 @@ internal fun LockSheet(lock: LockInfo, vm: AppViewModel, folds: LockFolds) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             return@Column
         }
-        for (line in lockGrammar(entry, lock.grammar, lock.commonOf, lock.own)) Text(line, style = MaterialTheme.typography.bodyMedium)
+        for (line in lockGrammar(entry, lock.grammar, lock.commonOf, lock.own, lock.earlier)) Text(line, style = MaterialTheme.typography.bodyMedium)
         // A row a topic, to the nearest open chapter that brings it in, lesson first. No row for a gated one.
         // Past a few, only those you can tap now, with the rest folded ([lockTopicRows]).
         val (shownRows, foldedRows) = lockTopicRows(lock.grammar)
@@ -139,7 +139,7 @@ internal fun LockSheet(lock: LockInfo, vm: AppViewModel, folds: LockFolds) {
         val wordsOpen = folds.words ?: foldedRows.isEmpty()
         if (gap.words.size > gap.allowance) {
             Text(
-                lockWords(gap.words.size, gap.allowance, lock.earlier),
+                lockWords(gap.words.size, gap.allowance, lock.earlier, grammarToo = gap.grammarLocked),
                 style = MaterialTheme.typography.bodyMedium,
             )
             if (foldedRows.isNotEmpty()) FoldRow("Its new words · ${lock.words.size}", wordsOpen) { folds.words = !wordsOpen }
