@@ -1267,8 +1267,8 @@ class Repository internal constructor(
         val kana = kanaState()
         val newKana = kana.newOn(today)
         val warmUp = Suggest.warmUpsDone(next, { it.warmUp }, readToday, pastAllowance = newKana >= kana.allowance(today)) ?: return null
-        // One more warm-up is an offer of its row's new kana, with the same caution and stop as "Learn 5 more" (#1198).
-        return WarmUpsDone(warmUp, newKana, kana.offer(today, warmUpKana(warmUp.story)?.first?.size ?: 0))
+        // One more warm-up is an offer of its row's new kana, with "Learn 5 more"'s stop (#1198), cautioning only past the allowance.
+        return WarmUpsDone(warmUp, newKana, kana.stopOffer(today, warmUpKana(warmUp.story)?.first?.size ?: 0))
     }
 
     /** The path story waiting on words while Home's card [next] offers another story to read ([pathWaitsOnWords], #946). */

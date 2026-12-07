@@ -25,5 +25,14 @@ class WarmUpStopLineTest {
     }
 
     @Test
+    fun theEndPageDoesNotSayTwiceThatChecksComeOverTheNextFewDays() {
+        assertEquals(
+            "Kana practice checks them again over the next few days, until they're clear. The words come back in the stories, to learn there.",
+            warmUpKanaNote(KanaOffer.Kind.OPEN),
+        )
+        assertEquals("The words come back in the stories, to learn there.", warmUpKanaNote(KanaOffer.Kind.CAUTION))
+    }
+
+    @Test
     fun saysNothingWhenTodayBroughtNoNewKana() = assertNull(warmUpStopLine(0))
 }
