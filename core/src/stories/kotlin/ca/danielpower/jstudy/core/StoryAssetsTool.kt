@@ -13,8 +13,7 @@ import java.io.File
  * sense the stories teach for words whose first sense isn't it (senses.json),
  * the gloss they pin where that sense's brief would mislead, or a verb pair's card English (glosses.json),
  * the reading they give words whose entry heads them with another (readings.json),
- * the nouns each chapter uses as a verb with する (verbs.json, [SuruVerbs]),
- * the kana each chapter introduces, for its preview (kana.json), and the
+ * the nouns each chapter uses as a verb with する (verbs.json, [SuruVerbs]), and the
  * most common N5 words, by id, whose count opens gated grammar (common.json),
  * and what each library story assumes (assumes.json; the app finds the same from needs.bin, reading
  * a story's chapters in order, so it doesn't parse it: #706).
@@ -36,7 +35,6 @@ fun main(args: Array<String>) {
         File(out, "glosses.json").writeText(StorySenses.writeGlosses(tools.glosses))
         File(out, "readings.json").writeText(StoryReadings.write(tools.readings))
         File(out, "verbs.json").writeText(SuruVerbs.write(tools.suruVerbs))
-        File(out, "kana.json").writeText(StoryKana.write(tools.kana))
         File(out, "common.json").writeText(tools.common.joinToString(",", "[", "]\n"))
         File(out, "assumes.json").writeText(tools.assumesJson())
     }

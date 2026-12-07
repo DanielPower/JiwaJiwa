@@ -635,26 +635,22 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     val pathChapters: List<Pair<PathSeries, Chapter>> by lazy { catalog.chapters.filter { !it.first.prologue } }
 
     /**
-     * A chapter read in order with the kana it introduces ([StoryKana]); [late] are kana it lists that are in by then,
-     * and [known] every kana in once it's read.
+     * The kana each chapter of [series] introduces, by chapter id: read in order after the stories it
+     * follows, those its text is the first to use, beyond the ones the kana prologue teaches
+     * ([KanaCourse.prologue]).
      */
-    data class KanaStep(val chapter: Chapter, val own: Boolean, val introduces: List<String>, val late: List<String>, val known: Set<String>)
-
-    /** [series] read in order after the stories it follows, from the kana prologue's kana, with what each chapter introduces. */
-    fun kanaWalk(series: PathSeries): List<KanaStep> {
-        val known = HashSet(StoryKana.prologue)
+    fun newKana(series: PathSeries): Map<String, List<String>> {
+        val known = HashSet(KanaCourse.prologue)
+        val own = series.chapters.map { it.story.id }.toSet()
         return (before(series) + series.chapters).map { c ->
-            val late = c.kana.filter { it in known }
-            val introduces = (c.kana + StoryKana.inText(c.story.body)).distinct().filter { it !in known }
+            val introduces = KanaCourse.inText(c.story.body).filter { it !in known }
             known += introduces
-            KanaStep(c, c in series.chapters, introduces, late, known.toSet())
-        }
+            c.story.id to introduces
+        }.filter { it.first in own }.toMap()
     }
 
-    /** The kana each chapter introduces, read in its own story (stories/kana.json). */
-    val kana: Map<String, List<String>> by lazy {
-        catalog.series.flatMap { s -> kanaWalk(s).filter { it.own }.map { it.chapter.story.id to it.introduces } }.toMap()
-    }
+    /** [newKana] for every chapter, each read in its own story. */
+    private val kana: Map<String, List<String>> by lazy { buildMap { catalog.series.forEach { putAll(newKana(it)) } } }
 
     /** Each word, as the stories first write it in its dictionary form: the prologue's kana only where no story has it. */
     private val lemmas: Map<Long, String> by lazy {

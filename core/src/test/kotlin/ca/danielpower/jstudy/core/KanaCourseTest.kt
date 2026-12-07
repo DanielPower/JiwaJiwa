@@ -20,9 +20,22 @@ class KanaCourseTest {
     }
 
     @Test
+    fun `a text's kana are the course's units, each once, with no kanji or punctuation`() {
+        assertEquals(listOf("だ", "つ", "い", "に"), KanaCourse.inText("日本だ。ついに、日本だ！"))
+        assertEquals(listOf("ア", "レ", "ッ", "ク", "ス", "しゃ", "い", "ま", "せ"), KanaCourse.inText("アレックス|「しゃいませ」"))
+    }
+
+    @Test
+    fun `the prologue gives the vowels and the か, さ, た and な rows`() {
+        val prologue = KanaCourse.prologue
+        assertEquals(25, prologue.size)
+        assertTrue("に" in prologue && "の" in prologue && "だ" !in prologue && "は" !in prologue)
+    }
+
+    @Test
     fun `a word in kanji gives its reading and romaji`() {
         assertEquals("in 駅 (えき, eki), “station”", KanaCourse.exampleLine("え", "駅", "えき", "station"))
-        // A name in a chapter's preview has no meaning.
+        // A name has no meaning.
         assertEquals("in アレックス (arekkusu)", KanaCourse.exampleLine("ア", "アレックス", "アレックス", ""))
     }
 

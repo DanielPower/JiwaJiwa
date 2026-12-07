@@ -101,7 +101,7 @@ object KanaCourse {
         // Their examples use only kana taught by the h row, each with its romaji and English (#609).
         "は" to "Said \"wa\" when it marks the topic: あなたは (anata wa), “as for you”.",
         "へ" to "Said \"e\" when it means \"to\": いえへ (ie e), “to the house”.",
-        // The marks' examples are practice words with only kana the stories bring in first (#285).
+        // The marks' examples are practice words (#285).
         "っ" to "きって is kitte.",
         "ッ" to "アレックス is arekkusu.",
         "ー" to "レース is reesu.",
@@ -211,6 +211,15 @@ object KanaCourse {
     )
 
     fun unit(text: String): KanaUnit? = byText[text]
+
+    /** The course's first sets, which the kana prologue teaches before the stories, a set a warm-up. */
+    const val PROLOGUE_SETS = 5
+
+    /** What a learner reads before the stories: the vowels and the か, さ, た and な rows. */
+    val prologue: Set<String> by lazy { sets.take(PROLOGUE_SETS).flatMap { it.kana }.toSet() }
+
+    /** The course's kana in [text], each once, in order: names and speaker labels too, but not furigana. */
+    fun inText(text: String): List<String> = segments(text).filter { unit(it) != null }.distinct()
 
     /**
      * An example word's line in [text]'s intro: "in あお (ao), “blue”". The

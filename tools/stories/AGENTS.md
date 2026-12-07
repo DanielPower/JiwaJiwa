@@ -7,7 +7,7 @@ one opens), `needs.bin` (each chapter's words and
 grammar, and the line each topic's lesson opens with before it), `stories/read/` (every chapter split into words, which the
 reader shows) and `lines.json` (where each grammar topic is used, for the
 lessons' "From your stories"),
-`common.json` (the most common N5 words, whose count opens gated grammar), `kana.json` (the kana each chapter introduces, for its preview), all put together from here by the story tools (core
+`common.json` (the most common N5 words, whose count opens gated grammar), all put together from here by the story tools (core
 `src/stories`) when the app is built; none of them is committed. The app
 has no tokenizer of its own: what the check passes is exactly what it shows.
 
@@ -22,7 +22,7 @@ has no tokenizer of its own: what the check passes is exactly what it shows.
 | `names.json` | What each name in the stories is, in a line, shown when it's tapped: `{"成田": "Narita, Tokyo's main international airport"}`. Places, sounds written as names (ボン), titles after a name (さん) and so on; the cast say what they are by the `about` of the chapter that introduces them, capitalized. The check fails on a name with no line here (numbers in digits need none), and on a line for a name no story has. |
 | `voices.json` | The Fish Audio voices the stories are recorded in: `model`, the usual `narrator`, each of the `cast` by name, and `labels`, a voice for each kind (`woman`, `man`, `child`) for unnamed speakers. A blank id isn't recorded; the phone reads those lines. Someone new to the cast gets an entry here, and a row in `VOICES.md`, which says whether each voice is a Fish official or a community voice (community voices must be re-cast or get Fish's written OK before launch, DAN-50). Changing a voice records all of its lines again. |
 | `pairs.json` | Transitive and intransitive verbs the dictionary glosses alike, so an English → Japanese card would take either (#544): 起こす is "to wake; to wake up", 起きる "to wake up". Each pair is two verbs, as the dictionary writes them (with the reading in brackets where the stories have two words written so: `開く (あく)`), each `null` or the English its cards show in place of the dictionary's, with the sense it rewords, counting from 1: `{"起こす": {"sense": 2, "en": "to wake (someone) up"}, "起きる": null}`. See "Conventions" below. |
-| `series/<id>/<slug>.json` | One chapter each, named by its slug (lowercase words joined by hyphens, usually from its title: `trash-day.json`): `title`, a one-line `plot`, optional `topic` (a word topic it teaches: counting or これ / それ only, see "Writing a grammar lesson"), optional `leads` (the line a lesson opens with before this chapter, `{"tara": "もし勝ったら、どうする？"}`, in place of the one the tools pick), `meets` (people it introduces, `{"name", "about", "voice", "pitch"}`: `voice` is `woman`, `man` or `child`, and the optional `pitch` (about 0.85 to 1.15) sets them apart from others of their kind, since phones have only a few Japanese voices; the same person keeps the same voice wherever they're met; in a library story, someone met before its `from` is met again with `"cameo": true`, see "Library stories"), `readings`, `entries` and `senses` (see below), an optional `kana` (see "Kana" below), and `paragraphs`, each a list of `[Japanese sentence, English]` (optionally with a third part, the line's own `{"senses": …}`, see below), or a note (`{"note": "English…"}`) between two of them. Its id is the story's id and its slug (`share-house/trash-day`), which saved progress uses. To add or move a chapter, add its file and put its slug where it goes in `chapters`; never rename a slug or delete a chapter people may have read. |
+| `series/<id>/<slug>.json` | One chapter each, named by its slug (lowercase words joined by hyphens, usually from its title: `trash-day.json`): `title`, a one-line `plot`, optional `topic` (a word topic it teaches: counting or これ / それ only, see "Writing a grammar lesson"), optional `leads` (the line a lesson opens with before this chapter, `{"tara": "もし勝ったら、どうする？"}`, in place of the one the tools pick), `meets` (people it introduces, `{"name", "about", "voice", "pitch"}`: `voice` is `woman`, `man` or `child`, and the optional `pitch` (about 0.85 to 1.15) sets them apart from others of their kind, since phones have only a few Japanese voices; the same person keeps the same voice wherever they're met; in a library story, someone met before its `from` is met again with `"cameo": true`, see "Library stories"), `readings`, `entries` and `senses` (see below), and `paragraphs`, each a list of `[Japanese sentence, English]` (optionally with a third part, the line's own `{"senses": …}`, see below), or a note (`{"note": "English…"}`) between two of them. Its id is the story's id and its slug (`share-house/trash-day`), which saved progress uses. To add or move a chapter, add its file and put its slug where it goes in `chapters`; never rename a slug or delete a chapter people may have read. |
 | `PLAN.md` | The approved plan for the stories being written next: grammar topics in order, and each story's cast and outline. |
 
 ## Generated reports
@@ -135,8 +135,8 @@ only reports).
   songs (UX, #1032). Where the English already differs (入れる "to put
   in", 入る "to enter") leave it, or add only what removes the doubt (出す
   "to take out", since "to get out" is 出る's too; 止める "to stop
-  (something moving)", apart from やめる's "to quit"). Keep it short. Cards,
-  a chapter's end page and kana previews show it, both ways; the word's
+  (something moving)", apart from やめる's "to quit"). Keep it short. Cards
+  and a chapter's end page show it, both ways; the word's
   page and the reader's pane keep the dictionary's senses. It rewords the
   sense the cards show, which the entry names: the check fails it when
   that isn't the card's sense (a chapter pinned another since), or when a
@@ -460,31 +460,23 @@ to its entry in `entries` like any other.
 
 ## Kana
 
-The stories are read by learners still learning kana, so they bring kana
-in a few at a time. The check reads each story in order, after the stories
-it follows, from what the kana prologue teaches (the vowels and the か, さ,
-た and な rows; `StoryKana.PROLOGUE_SETS`, which the check holds to the
-prologue's five warm-ups). Every kana a chapter's text uses (names and
-speaker labels too, but not furigana) is one of those or is introduced by
-that chapter or an earlier one, and a chapter introduces at most 4,
-hiragana and katakana together.
+The stories are read by learners still learning kana: a kana they haven't
+reached in practice has romaji over it. So a chapter adds only a few. The
+check reads each story in order, after the stories it follows, from what the
+kana prologue teaches (the chart's first sets in `KanaCourse.sets`: the
+vowels and the か, さ, た and な rows; `KanaCourse.PROLOGUE_SETS`, which the
+check holds to the prologue's five warm-ups). A chapter's new kana are the
+ones its text (names and speaker labels too, but not furigana) is the first
+there to use, and it may have at most 4, hiragana and katakana together.
+Chapters teach no kana and list none; practice brings them in chart order.
 
-A kana is introduced by the first chapter whose text uses it, unless an
-earlier chapter lists it in `kana`: `"kana": ["ア", "レ", "ク", "ス"]`. That's
-for the chapter preview, which shows a kana a chapter or two before the
-text needs it, in the word coming up (アレックス), so that a chapter whose
-text needs more than 4 new kana can spread them out. The check fails a
-chapter over 4, and a kana listed after its first use, more than 2
-chapters before it (`StoryKana.MAX_AHEAD`, counting the path in the order
-the app leads you through it, library stories included), or listed twice.
-List a kana as late as the 4 allow: practised days before its word, it's
-forgotten by then (#287).
-A mark (っ, ッ, ー) is practised in a word, and only in one whose other kana
-are in by then (`KanaSession.MARK_WORDS`): the check fails a chapter that
-introduces a mark none of its words can show yet.
-Every story is held to the 4, the old side stories too (#705). Each story's summary says which
-kana each chapter introduces, and the app build writes them to
-`stories/kana.json` (chapter id to its kana, in order), which the preview reads.
+Two foundation chapters are over, pinned at their counts in the check
+(`StoryCheck.KANA_EXCEPTIONS`): `arrival/the-konbini` (5) and
+`arrival/the-house` (7). Their text is frozen during Daniel's review. Don't
+add to the list.
+
+Every story is held to this, the old side stories too (#705). Each story's
+summary says which kana each chapter introduces.
 
 ## Writing a grammar lesson
 

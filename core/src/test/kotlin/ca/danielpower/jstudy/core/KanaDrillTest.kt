@@ -240,7 +240,7 @@ class KanaDrillTest {
 
     @Test
     fun `a fresh learner who read neither kana gets every warm-up`() {
-        for (n in 1..StoryKana.PROLOGUE_SETS) assertTrue(none().warmUpShown(n, read = false, mainRead = false), "warm-up $n")
+        for (n in 1..KanaCourse.PROLOGUE_SETS) assertTrue(none().warmUpShown(n, read = false, mainRead = false), "warm-up $n")
         // Partway through warm-up 1: its row practised, nothing later yet, so it stays to read.
         val vowels = KanaCourse.sets[0].kana.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day) }
         assertTrue(none().copy(progress = vowels).warmUpShown(1, read = false, mainRead = false))
@@ -251,7 +251,7 @@ class KanaDrillTest {
         // Sets 1-9 learned, Arrival and Ramen Night read: the issue's learner.
         val learned = KanaCourse.sets.take(9).flatMap { it.kana }.associateWith { KanaProgress(it, KanaStage.CLEAR, introducedDay = day - 30) }
         val state = none().copy(progress = learned)
-        for (n in 1..StoryKana.PROLOGUE_SETS) {
+        for (n in 1..KanaCourse.PROLOGUE_SETS) {
             assertFalse(state.warmUpShown(n, read = false, mainRead = true), "warm-up $n")
             // A chapter of the stories read is enough on its own.
             assertFalse(none().warmUpShown(n, read = false, mainRead = true), "warm-up $n, no kana")
@@ -272,7 +272,7 @@ class KanaDrillTest {
         // An older version's chapter preview (#212) brought in ア and か by themselves; the vowels and the k row aren't all practised.
         val previewed = listOf("ア", "か").associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day) }
         val state = none().copy(progress = previewed)
-        for (n in 1..StoryKana.PROLOGUE_SETS) assertTrue(state.warmUpShown(n, read = false, mainRead = false), "warm-up $n")
+        for (n in 1..KanaCourse.PROLOGUE_SETS) assertTrue(state.warmUpShown(n, read = false, mainRead = false), "warm-up $n")
     }
 
     @Test
@@ -286,7 +286,7 @@ class KanaDrillTest {
         // Aside for Read: 3-5, the rows still to practise; not the two read.
         assertEquals(listOf(false, false, true, true, true), (1..5).map { state.warmUpAside(it, read[it - 1], mainRead = true) })
         // With nothing practised at all, every unread one is aside.
-        for (n in 1..StoryKana.PROLOGUE_SETS) assertTrue(none().warmUpAside(n, read = false, mainRead = true), "warm-up $n")
+        for (n in 1..KanaCourse.PROLOGUE_SETS) assertTrue(none().warmUpAside(n, read = false, mainRead = true), "warm-up $n")
         // Begun the s row: the k row's warm-up is past, so not aside either.
         val moved = state.copy(progress = practised + ("さ" to KanaProgress("さ", KanaStage.LEARNING, introducedDay = day)))
         assertEquals(listOf(false, false, true, true, true), (1..5).map { moved.warmUpAside(it, read = false, mainRead = true) })
@@ -294,10 +294,10 @@ class KanaDrillTest {
 
     @Test
     fun `nothing is aside before a chapter is read, or for a learner past every warm-up's row`() {
-        for (n in 1..StoryKana.PROLOGUE_SETS) assertFalse(none().warmUpAside(n, read = false, mainRead = false), "warm-up $n")
+        for (n in 1..KanaCourse.PROLOGUE_SETS) assertFalse(none().warmUpAside(n, read = false, mainRead = false), "warm-up $n")
         // The #214 learner: sets 1-9 learned, stories read.
         val learned = KanaCourse.sets.take(9).flatMap { it.kana }.associateWith { KanaProgress(it, KanaStage.CLEAR, introducedDay = day - 30) }
-        for (n in 1..StoryKana.PROLOGUE_SETS) assertFalse(none().copy(progress = learned).warmUpAside(n, read = false, mainRead = true), "warm-up $n")
+        for (n in 1..KanaCourse.PROLOGUE_SETS) assertFalse(none().copy(progress = learned).warmUpAside(n, read = false, mainRead = true), "warm-up $n")
         // Someone who reads hiragana has none.
         assertFalse(KanaState(KanaKnown.HIRAGANA, emptyMap()).warmUpAside(1, read = false, mainRead = true))
     }
@@ -938,7 +938,7 @@ class KanaDrillTest {
     @Test
     fun `a mark is asked only in words whose other kana you've met`() {
         // Before Arrival 3 a learner has the prologue's rows and ア レ ク ス, so no ネット or ケーキ (#285).
-        val met = StoryKana.prologue + listOf("ア", "レ", "ク", "ス")
+        val met = KanaCourse.prologue + listOf("ア", "レ", "ク", "ス")
         val progress = met.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day - 1) }
         val marks = listOf("っ", "ッ", "ー").map { KanaCourse.unit(it)!! }
         val prompts = HashSet<String>()

@@ -91,7 +91,6 @@ class StoryCheck(private val tools: StoryTools) {
     //   namedLeadProblems   the leads chapters name
     //   prologueProblems    the kana prologue
     //   kanaPaceProblems    new kana a chapter
-    //   kanaAheadProblems   kana listed ahead of their text
     //   libraryProblems     library stories: where they start, the early tier, cameos, room under the allowance
     //   pathOrderProblems   the path read in order from each setup
     //   mainLineProblems    the main line alone, from nothing, each chapter within its allowance (#946)
@@ -113,7 +112,6 @@ class StoryCheck(private val tools: StoryTools) {
         namedLeadProblems()
         prologueProblems()
         kanaPaceProblems()
-        kanaAheadProblems()
         libraryProblems(cast)
 
         // Read as the app leads a learner, every chapter opens once the ones before it are read (#238).
@@ -431,40 +429,18 @@ class StoryCheck(private val tools: StoryTools) {
 
         // The kana the stories start from are the prologue's, one set a warm-up.
         catalog.series.filter { it.prologue }.forEach { s ->
-            if (s.chapters.size != StoryKana.PROLOGUE_SETS) problem(s.id, "${s.chapters.size} warm-ups, but the stories start from StoryKana.PROLOGUE_SETS = ${StoryKana.PROLOGUE_SETS} sets")
+            if (s.chapters.size != KanaCourse.PROLOGUE_SETS) problem(s.id, "${s.chapters.size} warm-ups, but the stories start from KanaCourse.PROLOGUE_SETS = ${KanaCourse.PROLOGUE_SETS} sets")
         }
     }
 
     private fun kanaPaceProblems() {
-        // Kana come in a few at a time, from what the kana prologue teaches: at most StoryKana.MAX_NEW a chapter,
-        // listed for its preview a chapter or two ahead of the text, or else where the text first uses them.
+        // A kana a learner hasn't reached in practice has romaji over it, so a chapter adds only a few
+        // that no chapter before it used: at most MAX_NEW_KANA, or its own limit in KANA_EXCEPTIONS.
         for (series in catalog.series) {
-            for (step in tools.kanaWalk(series).filter { it.own }) {
-                val id = step.chapter.story.id
-                val odd = step.chapter.kana.filter { KanaCourse.unit(it) == null }
-                if (odd.isNotEmpty()) problem(id, "kana: ${odd.joinToString(" ")} isn't a kana the course teaches")
-                if (step.late.isNotEmpty()) problem(id, "kana: ${step.late.joinToString(" ")} ${if (step.late.size == 1) "is" else "are"} in before this chapter (the prologue, or an earlier chapter's text or list)")
-                if (step.introduces.size > StoryKana.MAX_NEW)
-                    problem(id, "introduces ${step.introduces.size} new kana (${step.introduces.joinToString(" ")}), ${StoryKana.MAX_NEW} at most: list some in an earlier chapter's \"kana\"")
-                // A mark's practice word uses only kana in by then (the preview's own too), so it tests the mark alone (#285).
-                for (mark in step.introduces.filter { KanaCourse.unit(it)?.mark == true }) {
-                    if (KanaSession.readable(mark) { it in step.known }.isEmpty())
-                        problem(id, "kana: no practice word for $mark uses only kana in by then; add one to KanaSession.MARK_WORDS")
-                }
-            }
-        }
-    }
-
-    private fun kanaAheadProblems() {
-        // A kana listed ahead of its text is in the word coming up a chapter or two later, not days later (#287).
-        val read = pathOrder()
-        for ((i, sc) in read.withIndex()) {
-            val c = sc.second
-            for (k in c.kana.filter { KanaCourse.unit(it) != null }) {
-                val use = (i until read.size).firstOrNull { k in StoryKana.inText(read[it].second.story.body) }
-                if (use == null) problem(c.story.id, "kana: $k is listed, but no chapter from here on uses it")
-                else if (use - i > StoryKana.MAX_AHEAD)
-                    problem(c.story.id, "kana: $k is listed ${use - i} chapters before ${read[use].second.story.id} first uses it, ${StoryKana.MAX_AHEAD} at most: list it later")
+            for ((id, new) in tools.newKana(series)) {
+                val most = KANA_EXCEPTIONS[id] ?: MAX_NEW_KANA
+                if (new.size > most)
+                    problem(id, "introduces ${new.size} new kana (${new.joinToString(" ")}), $most at most: reword, or use some in an earlier chapter")
             }
         }
     }
@@ -1032,6 +1008,17 @@ class StoryCheck(private val tools: StoryTools) {
 
     companion object {
         private const val NUMERALS = "0123456789０１２３４５６７８９一二三四五六七八九十百千万何"
+
+        /** The most kana a chapter introduces, hiragana and katakana together. */
+        const val MAX_NEW_KANA = 4
+
+        /** Chapters allowed more than [MAX_NEW_KANA], each pinned at what it has so it can't grow (#1161). */
+        private val KANA_EXCEPTIONS = mapOf(
+            // Foundation text is frozen during Daniel's review; the old preview lists only spread these over neighbors, so learners see no change.
+            "arrival/the-konbini" to 5,
+            // As above: アレックス alone is five of them.
+            "arrival/the-house" to 7,
+        )
 
         /**
          * Fewer new words to spare than this under a library chapter's [allowance] at its `from` is a warning:

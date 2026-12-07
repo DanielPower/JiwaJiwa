@@ -18,7 +18,7 @@ import java.io.File
  * stories have two words written so (開く (あく)).
  *
  * The story tools write each change to stories/glosses.json, as a gloss pin is ([StoryTools.glosses]), so one
- * word's card English is set in one place and every card, the end page and a kana preview show it; the word's
+ * word's card English is set in one place and every card and the end page show it; the word's
  * page and the reader's pane keep the dictionary's senses. The check fails a change whose sense isn't the one
  * the card shows, and warns when both verbs of a pair are met and their cards still share a meaning.
  */
