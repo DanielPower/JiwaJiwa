@@ -50,6 +50,21 @@ class ReviewTabTest {
     }
 
     @Test
+    fun `with warm-ups, the lines name the chapter after them, as they add no words`() {
+        assertEquals("Word reviews start after Arrival 1", beforeFirstLine(null, kanaWaiting = true, "Arrival 1"))
+        assertEquals("Reviews start after Arrival 1", beforeFirstLine(null, kanaWaiting = false, "Arrival 1"))
+        assertEquals("Read Arrival 1", beforeFirstButton(null, "Arrival 1"))
+        assertEquals("Your words will show here once you've read Arrival 1.", noWordsLine("Arrival 1"))
+    }
+
+    @Test
+    fun `without warm-ups, they speak of your first story`() {
+        assertEquals("Read your first story", beforeFirstButton(null, null))
+        assertEquals("Finish Ch. 1", beforeFirstButton("Ch. 1", "Arrival 1"))
+        assertEquals("Your words will show here once you've read your first story.", noWordsLine(null))
+    }
+
+    @Test
     fun `with no kana waiting, reviews still start after your first story`() {
         for (kana in listOf(null, waiting.copy(new = 0, later = 5))) {
             val summary = dayOne.copy(kana = kana)

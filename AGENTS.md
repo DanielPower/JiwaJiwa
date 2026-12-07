@@ -444,7 +444,10 @@ Other features (all shipped):
   Study more (2026-10-19). While kana wait too, the button says Practice
   kana, the line is "Word reviews start after your first story" in ordinary
   text, and Coming up is left out, as are Study days and Stats until a day
-  has a mark, such as a warm-up read (#603).
+  has a mark, such as a warm-up read (#603). Warm-ups add no words, so for
+  a learner with them these lines and Home's empty Words box name the
+  chapter after them ("Reviews start after Arrival 1"), and once all five
+  are read the button is "Read Arrival 1" and opens it (#1112).
 - Home (Daniel, 2026-10-17, layout "Journal"): one next-step card with a
   quiet blue "or ..." line under it (`core/Home.kt` `Suggest`): reviews
   first once due reviews reach the review nudge ("Catch up on reviews" only

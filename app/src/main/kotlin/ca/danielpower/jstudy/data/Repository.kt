@@ -1191,6 +1191,7 @@ class Repository internal constructor(
             streak = Streak.current(active, today),
             words = words,
             waiting = waiting,
+            afterWarmUps = afterWarmUps(path),
             recent = recent,
             reviewsLater = queue(settings, clock(settings), now).later,
             readAgain = if (next is NextUp.AllRead) readAgain(now) else null,
@@ -1454,6 +1455,12 @@ class Repository internal constructor(
         return Suggest.unfinished(resumed(storyPath().flatMap { it.chapters }, place)?.takeIf { !it.warmUp }?.let { candidate(it, place) })
     }
 
+    private fun afterWarmUps(path: List<SeriesEntry>): AfterWarmUps? {
+        val warmUps = path.firstOrNull { it.series.prologue } ?: return null
+        val chapter = path.firstOrNull { !it.series.prologue }?.chapters?.firstOrNull() ?: return null
+        return AfterWarmUps(chapter, warmUps.chapters.all { it.read })
+    }
+
     fun readerPlace(): ReaderPlace? = reader.readerPlace()
     fun saveReaderPlace(place: ReaderPlace) = reader.saveReaderPlace(place)
     fun readerLayout(): String = reader.readerLayout()
@@ -1544,6 +1551,8 @@ class Repository internal constructor(
             kanaLearned = if (kana.done) kana.toLearn.size else 0,
             kanaClearToday = kana.done && store.getValue(SavedKeys.KANA_CLEAR_DAY)?.toLongOrNull() == today,
             unfinished = unfinished(),
+            // Only asked before the first word, so the path isn't worked out for it after that.
+            afterWarmUps = if (started) null else afterWarmUps(storyPath()),
         )
     }
 

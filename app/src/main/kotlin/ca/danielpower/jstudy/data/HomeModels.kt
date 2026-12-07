@@ -48,8 +48,16 @@ data class Summary(
     val kanaClearToday: Boolean = false,
     /** A chapter you opened and left before finishing: its new words join reviews when you do. */
     val unfinished: Candidate<ChapterEntry>? = null,
+    /** For a learner with kana warm-ups, the chapter after them; null without. */
+    val afterWarmUps: AfterWarmUps? = null,
 ) {
     val anythingDue get() = newCards + learning + reviews > 0
+}
+
+/** The first [chapter] after the kana warm-ups: the first to add words, as warm-ups add none (#1112). */
+data class AfterWarmUps(val chapter: ChapterEntry, val warmUpsRead: Boolean) {
+    // The chapter by id alone: it's in the path already.
+    override fun toString() = "AfterWarmUps(${chapter.story.pathId}, warmUpsRead=$warmUpsRead)"
 }
 
 /** Everything Home shows: what to do next, and how far you've come. */
@@ -64,6 +72,8 @@ data class Dashboard(
     val words: List<WordDay>,
     /** "Plus 667 from your N5 level": level-filled and imported words [words] leaves out until you meet them; null with none. */
     val waiting: String? = null,
+    /** As [Summary.afterWarmUps]. */
+    val afterWarmUps: AfterWarmUps? = null,
     /** Words started and grammar learned in the week up to the last day anything was ([Recent.from]), newest first ([Recent.pick]). */
     val recent: List<RecentItem>,
     /** Reviews due past today's review limit, which wait for the days after. */

@@ -125,7 +125,7 @@ fun HomeScreen(d: Dashboard, vm: AppViewModel) {
             HomeHeader(d.today, vm::openSettings)
             NextCard(d, vm)
             StreakWeek(d.activeDays, d.streak, d.today)
-            WordsSection(d.words, d.waiting)
+            WordsSection(d.words, d.waiting, d.afterWarmUps?.let { storyChapter(it.chapter) })
             // The version keeps close to Recent rather than taking a gap of its own.
             Column {
                 RecentSection(d, vm)
@@ -756,9 +756,13 @@ private fun Modifier.dashedOutline(color: Color, radius: Dp, dash: Float = 4f): 
 
 // ------------------------------------------------------------------ words graph
 
+/** Home's line before any word shows; [afterWarmUps] names the chapter to read, as the warm-ups add no words. */
+internal fun noWordsLine(afterWarmUps: String?): String =
+    "Your words will show here once you've read ${afterWarmUps ?: "your first story"}."
+
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-private fun WordsSection(words: List<WordDay>, waiting: String?) {
+private fun WordsSection(words: List<WordDay>, waiting: String?, afterWarmUps: String?) {
     var all by rememberSaveable { mutableStateOf(false) }
     // Level-filled and imported words aren't in the counts until you meet them, so the level you picked doesn't look ignored.
     @Composable
@@ -781,7 +785,7 @@ private fun WordsSection(words: List<WordDay>, waiting: String?) {
         val last = words.lastOrNull()
         if (last == null || last.seen == 0) {
             Text(
-                "Your words will show here once you've read your first story.",
+                noWordsLine(afterWarmUps),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
