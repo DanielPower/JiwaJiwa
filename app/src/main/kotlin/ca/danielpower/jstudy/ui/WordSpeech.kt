@@ -21,6 +21,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.intl.LocaleList
 import ca.danielpower.jstudy.core.GrammarPoint
+import ca.danielpower.jstudy.core.LessonPiece
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.WordKind
 import kotlinx.coroutines.delay
@@ -98,6 +99,15 @@ internal object WordSpeech {
         }
     }
 
+    /** What the pane says when a note's marker opens it: all of it, so it needn't be found first (#1150). */
+    fun note(notes: List<List<LessonPiece>>, runs: List<List<ReadingWord>>): AnnotatedString = buildAnnotatedString {
+        append("Note: ")
+        notes.forEachIndexed { i, pieces ->
+            if (i > 0) append(" ")
+            append(spokenNote(pieces, runs))
+        }
+    }
+
     const val LOOK_UP = "Look up"
     const val SHOW_ENGLISH = "Show English"
     const val OPEN_GRAMMAR = "Open explanation"
@@ -123,10 +133,10 @@ internal fun Modifier.wordSpeech(label: AnnotatedString?, state: String?, tappab
     }
 
 /**
- * What the reader's pane says as it changes (#675): [opened], from
- * [WordSpeech.opened], as a polite live region, so a screen reader whose focus
- * is down in the story hears what a double tap opened. Nothing while the pane
- * shows anything else.
+ * What the reader's pane says as it changes (#675, #1150): [opened], such as
+ * [WordSpeech.opened] or [WordSpeech.note], as a polite live region, so a screen
+ * reader whose focus is down in the story hears what a double tap opened.
+ * Nothing while the pane has nothing open.
  */
 internal fun Modifier.paneSpeech(opened: AnnotatedString?): Modifier = semantics {
     if (opened != null) {
@@ -139,6 +149,8 @@ internal fun Modifier.paneSpeech(opened: AnnotatedString?): Modifier = semantics
  * [opened] for [paneSpeech], cleared for a moment whenever [token] (what's
  * open, by place) changes, so a screen reader hears each one: a live region
  * only speaks when its text changes, and the next of 人、人、人 reads the same.
+ * Cleared again once it's had time to be heard, so it isn't left as a stop
+ * that repeats the card or the whole note (#1150).
  */
 @Composable
 internal fun announced(token: Any?, opened: AnnotatedString?): AnnotatedString? {
@@ -149,9 +161,12 @@ internal fun announced(token: Any?, opened: AnnotatedString?): AnnotatedString? 
             // Longer than Compose takes to pass a change on to accessibility (100 ms), so the gap is seen.
             delay(ANNOUNCE_GAP_MS)
             shown = opened
+            delay(ANNOUNCE_HOLD_MS)
+            shown = null
         }
     }
     return shown
 }
 
 internal const val ANNOUNCE_GAP_MS = 200L
+internal const val ANNOUNCE_HOLD_MS = 1000L

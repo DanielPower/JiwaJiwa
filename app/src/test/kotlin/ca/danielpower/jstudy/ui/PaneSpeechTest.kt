@@ -13,9 +13,12 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.intl.LocaleList
 import ca.danielpower.jstudy.core.GrammarPoint
 import ca.danielpower.jstudy.core.GrammarUse
+import ca.danielpower.jstudy.core.LessonPiece
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Ruby
 import ca.danielpower.jstudy.core.SavedStory
@@ -65,6 +68,8 @@ class PaneSpeechTest {
         val node = compose.onNode(hasAnyText).fetchSemanticsNode()
         assertEquals(LiveRegionMode.Polite, node.config[SemanticsProperties.LiveRegion])
         assertEquals(listOf("きた, to come"), texts())
+        // It sits on top of the card, so there's nothing a double tap on it could do.
+        assertEquals(null, node.config.getOrNull(SemanticsActions.OnClick))
     }
 
     @Test
@@ -89,6 +94,42 @@ class PaneSpeechTest {
         assertEquals(emptyList<String>(), texts())
         compose.mainClock.advanceTimeBy(ANNOUNCE_GAP_MS)
         assertEquals(listOf("きた, to come"), texts())
+    }
+
+    @Test
+    fun `what's said is cleared once heard, so it isn't left as a stop`() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent { Box(Modifier.paneSpeech(announced("note", AnnotatedString("Note: hello")))) }
+        compose.mainClock.advanceTimeBy(ANNOUNCE_GAP_MS + 50)
+        assertEquals(listOf("Note: hello"), texts())
+        compose.mainClock.advanceTimeBy(ANNOUNCE_HOLD_MS)
+        assertEquals(emptyList<String>(), texts())
+    }
+
+    private val period = ReadingWord("。", "。", "。", WordKind.PUNCTUATION, null, emptyList(), listOf(Ruby("。", null)))
+    private val kitaRun = listOf(kita, period)
+    private val notes = listOf(
+        listOf(LessonPiece.Japanese("来た。", 0), LessonPiece.English(" means "), LessonPiece.English("here.")),
+        listOf(LessonPiece.English("A second paragraph.")),
+    )
+
+    @Test
+    fun `an opened note is said whole, its Japanese by its readings`() {
+        val said = WordSpeech.note(notes, listOf(kitaRun))
+        assertEquals("Note: きた。 means here. A second paragraph.", said.text)
+        val japanese = said.spanStyles.single()
+        assertEquals(LocaleList("ja"), japanese.item.localeList)
+        assertEquals("きた。", said.text.substring(japanese.start, japanese.end))
+    }
+
+    @Test
+    fun `a note is read a paragraph at a time, not a word or mark at a time`() {
+        val reading = StoryReading(
+            story = SavedStory(1, "s", "S", "", emptyList()),
+            paragraphs = emptyList(), words = emptyMap(), statuses = emptyMap(), noteRuns = listOf(kitaRun),
+        )
+        compose.setContent { WithDefaultFonts { NoteCard(notes, reading, FontFamily.Default) } }
+        assertEquals(listOf("注 · NOTE", "きた。 means here.", "A second paragraph."), texts())
     }
 
     @Test

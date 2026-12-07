@@ -8,6 +8,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -28,6 +29,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToKey
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.Density
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -466,6 +468,34 @@ class ScreenSemanticsTest {
         assertTrue("no radio buttons in the reader's settings", choices.isNotEmpty())
         assertTrue("a radio button without a selected state", choices.all { selected(it) != null })
         assertTrue("no choice is picked", choices.any { selected(it) == true })
+    }
+
+    /** What the reader's pane says once [open] has run (#1150). */
+    private fun announcedBy(open: () -> Unit): List<String> {
+        compose.mainClock.autoAdvance = false
+        open()
+        compose.runOnUiThread { Snapshot.sendApplyNotifications() }
+        compose.mainClock.advanceTimeBy(ANNOUNCE_GAP_MS + 100)
+        val said = nodes().filter { it.config.getOrNull(SemanticsProperties.LiveRegion) == LiveRegionMode.Polite }.map { it.said() }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        return said
+    }
+
+    @Test
+    fun `the reader says what opens in its pane`() {
+        start()
+        openAlphaOne()
+        fun tap(label: String) = compose.onNode(SemanticsMatcher(label) { label in it.said() }).performClick()
+        assertTrue("settings", "Reader settings" in announcedBy { tap("Reader settings") })
+        assertTrue("speed", "Reading speed" in announcedBy { tap("Reading speed, ") })
+        // The fixture gives a chapter its title as its sentence's English.
+        val english = (vm.screen.value as Screen.StoryReader).reading.story.title
+        val said = announcedBy {
+            compose.onAllNodes(SemanticsMatcher("ねこ to hold") { SemanticsActions.OnLongClick in it.config && "ねこ" in it.said() })
+                .onFirst().performSemanticsAction(SemanticsActions.OnLongClick)
+        }
+        assertTrue("the sentence's English, not $said", english in said)
     }
 
     @Test
