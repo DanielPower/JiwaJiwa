@@ -85,6 +85,18 @@ class KanaSittingTest {
     }
 
     @Test
+    fun `the day's stop cautions only once today's new kana are past the allowance (#1228)`() {
+        // The first day's three warm-ups are its allowance, 15: nothing about checks yet.
+        val three = state(learning(row("あ") + row("か") + row("さ"), introduced = day, last = day))
+        assertEquals(KanaOffer(15, KanaOffer.Kind.OPEN), three.stopOffer(day, row("た").size))
+        // A fourth is past it.
+        val four = state(learning(row("あ") + row("か") + row("さ") + row("た"), introduced = day, last = day))
+        assertEquals(KanaOffer(20, KanaOffer.Kind.CAUTION), four.stopOffer(day, row("な").size))
+        // Twice the allowance stops as any offer does.
+        assertEquals(KanaOffer(20, KanaOffer.Kind.STOPPED), four.stopOffer(day, 11))
+    }
+
+    @Test
     fun `the extra set's own end offers no more`() {
         val dayDone = state(quick.progress + learning(row("ま") + row("や"), introduced = day, last = day))
         assertTrue(dayDone.todaysSets(day).isEmpty())

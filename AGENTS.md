@@ -378,11 +378,13 @@ version 9 deleted the old kana cards):
   its button and "One more warm-up" as a quiet link (core
   `Suggest.warmUpsDone`). Both give a reason to stop, with the new kana
   today really brought: "15 new kana is enough for one day. They'll stick
-  better after a night's sleep." (#1175). Today's new kana past the day's
-  allowance (below) make it "Good for today" too, after however few
-  warm-ups, and the line adds "Each new kana adds checks over the next few
-  days."; at twice it, there's no one more warm-up and it ends "More come
-  tomorrow." (#1198). Nothing is blocked, and a check due that evening
+  better after a night's sleep." (#1175). Today's new kana at the day's
+  allowance (below) or past it make it "Good for today" too, after however
+  few warm-ups (#1198). Only past it, not at it as day one's three warm-ups
+  are, does the line add "Each new kana adds checks over the next few
+  days.", and the end page then drops its own "checks them again" sentence
+  (#1228, `KanaState.stopOffer`); at twice it, there's no one more warm-up
+  and the line ends "More come tomorrow.". Nothing is blocked, and a check due that evening
   leads the card. Day 2 is warm-ups 4 and 5, then Arrival 1. Everyone else never sees them, and the main path doesn't depend on
   them (the solver runs without them).
 - Kana practice lives on the Review tab: a Kana section above Today, and
@@ -417,7 +419,8 @@ version 9 deleted the old kana cards):
   more (that link, one more warm-up) says how many new kana you've learned
   today and that each one adds checks over the next few days; one that would
   take the day past twice it (30, 24, 16) isn't made, and a line says more
-  come tomorrow (`KanaState.offer`). No ceiling on the Read tab: a warm-up
+  come tomorrow (`KanaState.offer`; the warm-up stop says nothing of checks
+  until today's are past the allowance, above). No ceiling on the Read tab: a warm-up
   can still be opened there. The sitting has one progress cue,
   a thin line and "12 of about 50" under the counts, through its kana and
   on through the word cards after them (core `SittingProgress`, #1118): the

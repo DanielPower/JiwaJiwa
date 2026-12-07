@@ -93,7 +93,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             SectionLabel("Your kana", Modifier.padding(top = 8.dp))
             Text(warmUpKana(chapter).joinToString("  "), fontFamily = Gothic, fontSize = 26.sp, color = MaterialTheme.colorScheme.tertiary)
             Text(
-                "Kana practice checks them again over the next few days, until they're clear. The words come back in the stories, to learn there.",
+                warmUpKanaNote((state.next ?: state.rest)?.warmUpsDone?.offer?.kind),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -208,7 +208,8 @@ internal const val GOOD_FOR_TODAY = "Good for today"
 
 /**
  * Why the day's warm-ups are a good place to stop (#1175), with the [newKana] today really brought; nothing if none.
- * Past the day's allowance one more warm-up adds checks, and past twice it isn't offered: more come tomorrow ([offer], #1198).
+ * Past the day's allowance, not just at it, one more warm-up adds checks, and past twice it isn't offered: more come
+ * tomorrow ([offer], [KanaState.stopOffer][ca.danielpower.jstudy.core.KanaState.stopOffer], #1198, #1228).
  */
 internal fun warmUpStopLine(newKana: Int, offer: KanaOffer.Kind = KanaOffer.Kind.OPEN): String? {
     if (newKana <= 0) return null
@@ -218,6 +219,15 @@ internal fun warmUpStopLine(newKana: Int, offer: KanaOffer.Kind = KanaOffer.Kind
         KanaOffer.Kind.CAUTION -> "$stop Each new kana adds checks over the next few days."
         KanaOffer.Kind.STOPPED -> "$stop More come tomorrow."
     }
+}
+
+/**
+ * What a warm-up's end page says under its kana. Not that practice checks them again when the stop line below
+ * already says each new kana adds checks over the next few days ([offer], #1228).
+ */
+internal fun warmUpKanaNote(offer: KanaOffer.Kind? = null): String {
+    val words = "The words come back in the stories, to learn there."
+    return if (offer == KanaOffer.Kind.CAUTION) words else "Kana practice checks them again over the next few days, until they're clear. $words"
 }
 
 /** The quieter way on past it: the next warm-up, now. */
