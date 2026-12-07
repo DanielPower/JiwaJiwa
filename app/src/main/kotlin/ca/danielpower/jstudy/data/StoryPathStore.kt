@@ -224,7 +224,8 @@ internal class StoryPathStore(
                 if (series.prologue) StepGap(emptyList(), emptyList(), n.allowance) else learner.gap(n)
             }
             val opened = series.chapters.map { c -> saved[c.story.id]?.let { it.readAt != null || it.id == placed } == true || c.story.id in lessonRead }
-            // A library story opens whole once you've opened it, or once you could read it all in order (#706).
+            // A library story opens whole once you've started it (SeriesEntry.started, worked out here before the entry
+            // exists: opened counts its read chapters), or once you could read it all in order (#706).
             val storyOpen = series.kind == StoryKind.LIBRARY && (opened.any { it } || series.chapters.indices.let { all ->
                 val unread = all.filter { saved[series.chapters[it].story.id]?.readAt == null }
                 unread.any { !gaps[it].ready } && learner.readsInOrder(unread.map { needs.getValue(series.chapters[it].story.id) })
@@ -268,6 +269,10 @@ internal class StoryPathStore(
         lastResort(
             ordered.filter { !it.series.prologue && it.series.id !in scenes }.mapNotNull { firstUnread(it).firstOrNull() },
             { it.gap.ready || it.keptOpen || it in stuck },
+            // keptOpen, not SeriesEntry.started, but they agree wherever this asks: a chapter kept open only because its
+            // library story reads whole by its words (#706) means every unread chapter fits in order, gated topics
+            // included, so the story's first unread chapter is open and lastResort never gets here (pinned by
+            // StartedStoryTest).
             { c -> c.series.kind == StoryKind.FOUNDATION || c.series.kind == StoryKind.CORE || ordered.any { s -> s.series.id == c.series.id && s.chapters.any { it.read || it.keptOpen } } },
         )?.let(stuck::add)
         val opened = if (stuck.isEmpty()) ordered else ordered.map { s ->

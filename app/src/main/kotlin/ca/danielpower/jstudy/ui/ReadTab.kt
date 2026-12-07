@@ -89,7 +89,7 @@ import ca.danielpower.jstudy.data.ahead
 import ca.danielpower.jstudy.data.libraryStory
 import ca.danielpower.jstudy.data.passedChapters
 import ca.danielpower.jstudy.data.pastFoundation
-import ca.danielpower.jstudy.data.started
+import ca.danielpower.jstudy.data.partWay
 import ca.danielpower.jstudy.core.branchStatus
 import ca.danielpower.jstudy.core.startReason
 import ca.danielpower.jstudy.core.easyRead
@@ -326,7 +326,7 @@ private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryVie
     val passed = passedChapters(state.path)
     fun story(e: SeriesEntry) = ReadRow.Story(
         e, "library", origin = origin(e), dimmed = dimmed,
-        new = !started(e, state.place) && !e.finished && Library.isNew(state.opened[e.series.id], state.now, ahead(e.series, passed)),
+        new = !partWay(e, state.place) && !e.finished && Library.isNew(state.opened[e.series.id], state.now, ahead(e.series, passed)),
     )
     fun fold(kind: LibraryFold, stories: List<SeriesEntry>) {
         if (stories.isEmpty()) return
@@ -346,8 +346,8 @@ private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryVie
         add(ReadRow.Chips(state.genres, chip))
         val list = unfinished.filter(::inChip)
         // Every one you're reading shows, however many, so a started story is never folded under More (#1027).
-        // This relies on Library.rank putting the stories started() counts first.
-        val going = list.count { started(it, state.place) }
+        // This relies on Library.rank putting the stories partWay() counts first.
+        val going = list.count { partWay(it, state.place) }
         val top = maxOf(Library.SHOWN, going + minOf(1, list.size - going))
         list.take(top).forEach { add(story(it)) }
         folds(LibraryFold.MORE, list.drop(top))
@@ -355,7 +355,7 @@ private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryVie
         unfinished.forEach { add(story(it)) }
     } else {
         // A few, so there's an obvious one to pick however many are open: every one you're reading, and at least one new.
-        val going = unfinished.count { started(it, state.place) }
+        val going = unfinished.count { partWay(it, state.place) }
         val top = going + minOf(unfinished.size - going, maxOf(1, Library.FIRST - going))
         unfinished.take(top).forEach { add(story(it)) }
         folds(LibraryFold.ALL, unfinished.drop(top))

@@ -97,7 +97,6 @@ import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.core.unexplainedConjugation
 import ca.danielpower.jstudy.data.StoryReading
 import ca.danielpower.jstudy.data.levelLabel
-import ca.danielpower.jstudy.data.started
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 

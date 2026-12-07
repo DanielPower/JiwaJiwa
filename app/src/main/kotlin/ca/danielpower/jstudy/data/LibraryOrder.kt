@@ -17,8 +17,8 @@ internal val SeriesEntry.library get() = series.kind == StoryKind.LIBRARY
 /** Every chapter read. */
 internal val SeriesEntry.finished get() = readCount == chapters.size
 
-/** Part way through: not finished, with a chapter read or one left part way at [place]. */
-internal fun started(entry: SeriesEntry, place: ReaderPlace?) =
+/** Part way through: not finished, with a chapter read or one left part way at [place]. For rank and "New"; not [SeriesEntry.started]. */
+internal fun partWay(entry: SeriesEntry, place: ReaderPlace?) =
     entry.readCount < entry.chapters.size && (entry.readCount > 0 || holds(entry, place))
 
 internal fun holds(entry: SeriesEntry, place: ReaderPlace?) = place != null && entry.chapters.any { it.story.id == place.storyId }
@@ -55,7 +55,7 @@ internal fun libraryStory(e: SeriesEntry, order: Int, place: ReaderPlace?, passe
         genres = e.series.genres,
         earlyTier = e.series.earlyTier,
         setInFoundation = e.series.setInFoundation,
-        started = started(e, place),
+        started = partWay(e, place),
         finished = e.finished,
         nothingNew = next?.nothingNew == true,
         newWords = next?.gap?.words?.size ?: Int.MAX_VALUE,

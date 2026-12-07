@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.Lessons
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.core.LockInfo
-import ca.danielpower.jstudy.data.started
 import ca.danielpower.jstudy.core.lockWords
 import ca.danielpower.jstudy.core.lockGrammar
 import ca.danielpower.jstudy.core.commonSourcesLine

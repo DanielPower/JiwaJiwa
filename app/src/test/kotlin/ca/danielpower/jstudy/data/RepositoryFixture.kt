@@ -45,6 +45,10 @@ import ca.danielpower.jstudy.core.ChapterEntry
  * - Delta 1 (delta/one): 猫 犬 本 水 山 雨 川, bringing in 雨 and 川: 2 new once Alpha is read, 5 more without Alpha 2.
  * - Delta 2 (delta/two): 雨 川 空 花, 4 new until Delta 1 is read, so locked by its own words, and 2 after.
  *
+ * With [gatedLibrary], also Epsilon, a library story from Alpha 1 whose first chapter waits on しか's gate:
+ * - Epsilon 1 (epsilon/one): 猫 雨 with しか, which it brings in, so it waits for the gate.
+ * - Epsilon 2 (epsilon/two): 雨 川 空 花, 4 new until Epsilon 1 is read, so locked by its own words, and 3 after.
+ *
  * With [shelf], also eight one-chapter library stories (lib1/one to lib8/one) of Alpha 1's words, so open from
  * the start, alternately Food and Mystery, and the genres Food and Mystery; each with [shelfFlag] set, if any.
  */
@@ -55,6 +59,9 @@ class RepositoryFixture(
     private val libraryBetween: Boolean = false,
     private val assumes: Boolean = false,
     private val shelf: Boolean = false,
+    private val gatedLibrary: Boolean = false,
+    /** Epsilon set in the foundation's scenes, so it waits for Alpha 1 ([ca.danielpower.jstudy.core.sceneWaits]). */
+    private val epsilonInFoundation: Boolean = false,
     /** A flag set on each shelf story, such as `early_tier` or `set_in_foundation`, or none. */
     private val shelfFlag: String? = null,
     /** Story text files served in place of the built ones (a broken one, say), by file name. */
@@ -156,8 +163,9 @@ class RepositoryFixture(
     private val warmUps get() = if (extras) WARM_UPS else emptyList()
     private val gamma get() = if (library) GAMMA else emptyList()
     private val delta get() = if (assumes) DELTA else emptyList()
+    private val epsilon get() = if (gatedLibrary) EPSILON else emptyList()
     private val shelved get() = if (shelf) (1..8).map { Page("lib$it/one", "Shelf $it", listOf(101, 102, 103)) } else emptyList()
-    private val chapters get() = warmUps + alpha + beta + gamma + delta + shelved
+    private val chapters get() = warmUps + alpha + beta + gamma + delta + epsilon + shelved
 
     private fun asset(name: String): java.io.InputStream {
         if (name.removePrefix("stories/text/") in unreadable) throw java.io.IOException("Can't read $name")
@@ -201,6 +209,8 @@ class RepositoryFixture(
                 series("beta", "Beta", beta, listOf("alpha")),
                 if (library && !libraryBetween) gammaSeries() else null,
                 if (assumes) series("delta", "Delta", delta, emptyList()).put("kind", "library").put("from", "alpha/two") else null,
+                if (gatedLibrary) series("epsilon", "Epsilon", epsilon, listOf("alpha/one")).put("kind", "library").put("from", "alpha/one")
+                    .apply { if (epsilonInFoundation) put("set_in_foundation", true) } else null,
             ) + shelved.mapIndexed(::onShelf)))
             .put("genres", JSONArray(if (shelf) listOf(JSONObject().put("id", "food").put("label", "Food"), JSONObject().put("id", "mystery").put("label", "Mystery")) else emptyList()))
             .put("grammar", JSONArray(grammar))
@@ -279,6 +289,12 @@ class RepositoryFixture(
         val DELTA = listOf(
             Page("delta/one", "Rain", listOf(101, 102, 104, 105, 106, 110, 107)),
             Page("delta/two", "Sky", listOf(110, 107, 108, 109)),
+        )
+
+        /** The library story [gatedLibrary] adds. */
+        val EPSILON = listOf(
+            Page("epsilon/one", "Gate", listOf(101, 110), listOf("shika"), brings = "shika"),
+            Page("epsilon/two", "After", listOf(110, 107, 108, 109)),
         )
 
         /** The kana warm-ups the extras add: ユキ saying 猫, then 犬. */

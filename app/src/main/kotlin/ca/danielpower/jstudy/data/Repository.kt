@@ -1437,6 +1437,8 @@ class Repository internal constructor(
             overdue = pace.backlog && overdue(now),
             // With nothing to offer, the story that waits, in the order Home tries them, so Home says why (#800): one of
             // the foundation or core, or one you've started; a library story you haven't is left to "Opens as you learn".
+            // keptOpen, not SeriesEntry.started, agrees here: a story kept open only by its words (#706) fits in order,
+            // gated topics included, so its first unread chapter is ready and never waits (pinned by StartedStoryTest).
             waiting = if (current != null) null else order.firstNotNullOfOrNull { i ->
                 path[i].takeIf { s -> s.series.kind == StoryKind.FOUNDATION || s.series.kind == StoryKind.CORE || s.chapters.any { it.read || it.keptOpen } }
                     ?.first?.takeIf { c -> !c.ready && !c.warmUp }

@@ -111,6 +111,12 @@ data class SeriesEntry(val series: PathSeries, val chapters: List<ChapterEntry>)
     val readCount get() = chapters.count { it.read }
 
     /**
+     * You've started it: a chapter read, left part way or its lesson read ([ChapterEntry.opened]). A library story
+     * that opens whole by its words (#706) isn't started by that, though its chapters are [ChapterEntry.keptOpen] (#1183).
+     */
+    val started get() = chapters.any { it.read || it.opened }
+
+    /**
      * The first chapter you haven't read, past those already at your level unless just [ChapterEntry.added],
      * when it's open. Locked, the story waits there: a later chapter is never offered first (#800).
      */
@@ -224,13 +230,12 @@ fun lessonsThen(titles: List<String>, chapter: String): String = when (titles.si
  * The stories set in the foundation's scenes that wait on the chapter they carry on from (`from`): not read yet,
  * nor at your level, and the story not started. They continue that scene with its cast, introducing no one, so
  * until then they stay off the library and Nothing new however well your words cover them (Lesson Planner, #711).
- * Opening whole by its words (#706) isn't starting it: only a chapter you've [ChapterEntry.opened] is (#1183).
+ * Opening whole by its words (#706) isn't starting it ([SeriesEntry.started], #1183).
  */
 fun sceneWaits(path: List<SeriesEntry>): Set<String> {
     val passed = path.flatMap { it.chapters }.filter { it.read || it.atLevel }.mapTo(HashSet()) { it.chapter.story.id }
     return path.filter { e ->
-        e.series.kind == StoryKind.LIBRARY && e.series.setInFoundation && e.series.from?.let { it !in passed } == true &&
-            e.chapters.none { it.read || it.opened }
+        e.series.kind == StoryKind.LIBRARY && e.series.setInFoundation && e.series.from?.let { it !in passed } == true && !e.started
     }.mapTo(HashSet()) { it.series.id }
 }
 
