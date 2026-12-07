@@ -512,6 +512,7 @@ class StoryPathTest {
     fun `every chapter of the bundled stories can be reached from knowing nothing`() {
         BundledStories.tools().let { tools ->
             val check = StoryCheck(tools)
+            assertEquals(StoryCheck.Group.entries.toList(), check.ran, "the full check runs every group")
             val problems = check.problems.map { it.toString() }.toMutableList()
             // Writers read the summaries in place of every chapter, so they must all still write.
             tools.outputs()
@@ -595,7 +596,7 @@ class StoryPathTest {
         chapter("c", "\"うまい\": 9")
         chapter("d", "")
         StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
-            val problems = StoryCheck(tools).problems.map { it.toString() }.filter { "senses:" in it }
+            val problems = StoryCheck(tools, setOf(StoryCheck.Group.PIN)).problems.filter { it.rule.startsWith("sense-") }.map { it.toString() }
             val umai = tools.sensePins.first().words.single()
             assertEquals(
                 listOf(
@@ -634,7 +635,7 @@ class StoryPathTest {
         StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
             val abiru = tools.sensePins.first().words.single()
             val word = tools.lexicon.describe(abiru)
-            val problems = StoryCheck(tools).problems.map { it.toString() }.filter { "senses:" in it }
+            val problems = StoryCheck(tools, setOf(StoryCheck.Group.PIN)).problems.filter { it.rule.startsWith("sense-") }.map { it.toString() }
             assertEquals(3, problems.size, problems.joinToString("\n"))
             assertEquals("warm/c0: senses: a warm-up pins 浴びる's sense by its number, not a gloss", problems[0])
             assertTrue(problems[1].startsWith("trip/c0: senses: $word has no gloss \"to take (a shower)\"; pin one of a sense's glosses, with its notes or without them: 1. to dash over oneself (e.g. water); to take (e.g. shower);"), problems[1])
@@ -648,7 +649,7 @@ class StoryPathTest {
         for (id in listOf("warm", "trip")) File(series, id).deleteRecursively()
         StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
             val abiru = tools.sensePins.single().words.single()
-            assertEquals(emptyList(), StoryCheck(tools).problems.map { it.toString() }.filter { "senses:" in it })
+            assertEquals(emptyList(), StoryCheck(tools, setOf(StoryCheck.Group.PIN)).problems.filter { it.rule.startsWith("sense-") }.map { it.toString() })
             assertEquals(mapOf(abiru to 0), tools.senses)
             assertEquals(mapOf(abiru to "to dash over oneself (e.g. water)"), tools.glosses)
         }
@@ -684,7 +685,7 @@ class StoryPathTest {
         StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
             val abiru = tools.sensePins.single().words.single()
             val word = tools.lexicon.describe(abiru)
-            val problems = StoryCheck(tools).problems.map { it.toString() }.filter { "senses" in it }
+            val problems = StoryCheck(tools, setOf(StoryCheck.Group.PIN)).problems.filter { it.rule.startsWith("sense-") || it.rule.startsWith("line-") }.map { it.toString() }
             assertEquals(6, problems.size, problems.joinToString("\n"))
             assertEquals("trip/c1: senses on 「水だ。」: no word on the line is written 浴びる", problems[0])
             assertTrue(problems[1].startsWith("trip/c1: senses on 「水を浴びた。」: $word has no gloss \"to take (a shower)\"; pin one of a sense's glosses"), problems[1])
@@ -731,7 +732,7 @@ class StoryPathTest {
         StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
             val umai = tools.sensePins.first().words.single()
             assertEquals(mapOf(umai to 2), tools.senses)
-            assertEquals(emptyList(), StoryCheck(tools).problems.map { it.toString() }.filter { "senses:" in it })
+            assertEquals(emptyList(), StoryCheck(tools, setOf(StoryCheck.Group.PIN)).problems.filter { it.rule.startsWith("sense-") }.map { it.toString() })
         }
     }
 
@@ -764,7 +765,8 @@ class StoryPathTest {
         )
         story("side", """"kind": "library", "from": "trip/a",""", "s" to """"paragraphs": [[["猫は？", "The cat?"]]]""")
         StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
-            val problems = StoryCheck(tools).problems.map { it.toString() }.filter { "topic" in it || "brings in" in it }
+            val problems = StoryCheck(tools, setOf(StoryCheck.Group.CHAPTER, StoryCheck.Group.WALK)).problems
+                .filter { it.rule in setOf("chapter-named-topic", "walk-topics", "walk-topics-adjacent") }.map { it.toString() }
             assertEquals(
                 listOf(
                     "two/x: topic: wa is brought in by the first chapter that uses it; only a topic no text uses (counting, これ / それ) is named",
@@ -805,7 +807,7 @@ class StoryPathTest {
         )
         story("side", """"kind": "library", "from": "trip/a",""", "s" to """"paragraphs": [[["猫だね。", "A cat, huh."]]]""")
         StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
-            val problems = StoryCheck(tools).problems.map { it.toString() }.filter { "lead lines use" in it || "puts something off" in it }
+            val problems = StoryCheck(tools, setOf(StoryCheck.Group.LEAD_POINT)).problems.map { it.toString() }
             assertEquals(
                 listOf(
                     "grammar/yo-ne: lead lines use ne in 2 chapters (trip/b, 犬だね。), but nothing above More shows it: add a line with it, " +
@@ -840,7 +842,7 @@ class StoryPathTest {
         // Neither exception may grow past its pin.
         story("arrival", "the-konbini" to "はひふへほま", "the-house" to "みむめもやゆよら")
         StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
-            val problems = StoryCheck(tools).problems.map { it.toString() }.filter { "new kana" in it }
+            val problems = StoryCheck(tools, setOf(StoryCheck.Group.KANA_PACE)).problems.map { it.toString() }
             assertEquals(
                 listOf(
                     "trip/five: introduces 5 new kana (ま み む め も), 4 at most: reword, or use some in an earlier chapter",
@@ -877,7 +879,7 @@ class StoryPathTest {
             assertTrue(tools.lexicon.common(3000).none { it.id in rare }, "past the 3,000 most common")
             // Reading in path order and the solver repeat an over-full chapter; its own step says it once.
             val check = StoryCheck(tools)
-            val problems = check.problems.filter { it.page?.startsWith("trip/") == true && "read in path order" !in it.text && "main line alone" !in it.text }
+            val problems = check.problems.filter { it.page?.startsWith("trip/") == true && it.rule != "path-order" && it.rule != "main-line" }
             assertEquals(listOf("trip/b: 4 new words, 3 allowed"), problems.map { it.toString() })
             assertEquals(emptyList(), check.warnings.filter { it.page?.startsWith("trip/") == true })
         }
@@ -905,7 +907,7 @@ class StoryPathTest {
         chapter("d", "")
         chapter("e", "\"ベース\": 99999999")
         StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
-            val problems = StoryCheck(tools).problems.map { it.toString() }.filter { "entries:" in it }
+            val problems = StoryCheck(tools, setOf(StoryCheck.Group.PIN)).problems.filter { it.rule.startsWith("entry-") }.map { it.toString() }
             assertEquals(
                 listOf(
                     "trip/b: entries: ${tools.lexicon.describe(1310460)} isn't written ベース",
@@ -951,7 +953,7 @@ class StoryPathTest {
             assertEquals(listOf("なくなって" to 1529550L), read("lost/d"))
             val negatives = tools.text.getValue("lost/e").flatten()
             assertTrue(negatives.none { it.wordId == 1529550L || it.lemma == "なくなる" }, negatives.joinToString { "${it.surface} ${it.lemma} ${it.wordId}" })
-            val problems = StoryCheck(tools).problems.map { it.toString() }.filter { "entries:" in it }
+            val problems = StoryCheck(tools, setOf(StoryCheck.Group.PIN)).problems.filter { it.rule.startsWith("entry-") }.map { it.toString() }
             assertEquals(
                 listOf(
                     "lost/c: entries: no word written 無くなる",
@@ -993,7 +995,7 @@ class StoryPathTest {
             // It uses 猫, known at its from, and brings in は itself.
             assertEquals(StoryTools.Assumes(listOf(cat), emptyList()), tools.assumes.getValue("early"))
             assertEquals(StoryTools.Assumes(listOf(dog), emptyList()), tools.assumes.getValue("late"))
-            val problems = StoryCheck(tools).problems.map { it.toString() }.filter { "early-tier" in it }
+            val problems = StoryCheck(tools, setOf(StoryCheck.Group.LIBRARY)).problems.filter { it.rule == "library-early-lesson" }.map { it.toString() }
             assertEquals(listOf("early/x: brings in wa, but an early-tier story brings in no lesson: use grammar met by trip/a, or start it from foundation-end"), problems)
             assertTrue("\"early\":{\"words\":[$cat]" in tools.assumesJson(), tools.assumesJson())
         }
@@ -1022,18 +1024,18 @@ class StoryPathTest {
             "full" to """"kind": "library", "from": "trip",""" to listOf("x" to """"paragraphs": [[["犬と魚と鳥。", "A dog, a fish and a bird."]]]"""),
         )
         StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
-            val check = StoryCheck(tools)
+            val check = StoryCheck(tools, setOf(StoryCheck.Group.LIBRARY))
             assertEquals(
                 listOf(
                     "quiet/x: ユキ speaks, but isn't met in this story: add them to its \"meets\" with \"cameo\": true, so it stands alone",
                     "cameo/x: ケンタ is a cameo, but isn't met before trip/a: take out \"cameo\"",
                     "again/x: ユキ is met before trip/a: mark them \"cameo\": true, so a reader who knows them isn't told they met them",
                 ),
-                check.problems.map { it.toString() }.filter { "cameo" in it },
+                check.problems.filter { it.rule in setOf("library-speaks-unmet", "library-cameo-unmet", "library-cameo-unmarked") }.map { it.toString() },
             )
             assertEquals(
                 listOf("full: little room under the allowance at trip/a, so a learner who lacks a word it assumes may not fit: new words in chapter 1 (3 of 3) (see core/build/reports/library.md)"),
-                check.warnings.map { it.toString() }.filter { "little room" in it },
+                check.warnings.filter { it.rule == "library-headroom" }.map { it.toString() },
             )
             assertTrue("## T (`full`)" in check.libraryMarkdown(), check.libraryMarkdown())
         }
