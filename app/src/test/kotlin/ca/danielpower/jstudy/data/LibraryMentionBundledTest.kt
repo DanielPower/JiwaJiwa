@@ -10,7 +10,6 @@ import ca.danielpower.jstudy.ui.openLibrary
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -28,9 +27,8 @@ class LibraryMentionBundledTest {
 
     @Test
     fun `past the foundation, Home names a library story every day it can, and records only those it named`() {
-        assumeTrue("dictionary not built", File("../app/src/main/assets/databases/dictionary.db").exists())
+        BundledAssets.assume()
         val built = File("../core/build/generated/storyAssets")
-        assumeTrue("stories not built", built.exists())
         val context: Context = ApplicationProvider.getApplicationContext()
         context.deleteDatabase(ProgressStore.NAME)
         context.deleteDatabase(Dictionary.NAME)
