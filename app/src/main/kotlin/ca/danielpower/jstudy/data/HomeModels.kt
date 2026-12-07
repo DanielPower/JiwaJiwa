@@ -106,6 +106,8 @@ data class Dashboard(
     val lessonKana: Set<String> = emptySet(),
     /** Set when today's warm-ups are done ([Suggest.warmUpsDone]): the card says "Good for today" instead (#1147). */
     val warmUpsDone: WarmUpsDone? = null,
+    /** Opening the warm-up [next] offers runs kana practice first, any checks due then its row (#1171). */
+    val warmUpPractice: Boolean = false,
 )
 
 /** Today's warm-ups are done (#1147): the one that could come [next], and how many new kana today brought in (#1175). */

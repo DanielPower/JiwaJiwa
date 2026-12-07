@@ -229,13 +229,30 @@ internal class NextContent(
 
 /**
  * The kana practice leading the card, if any: while kana are due, practising them comes first, with the
- * reviews or story on the "or" line. Not before a warm-up: it opens with its own row of kana, after any
- * checks that are due. But once the day's warm-ups are done, an evening's check leads (#1147).
+ * reviews or story on the "or" line. Not before a warm-up that opens with its own practice ([warmUpPractice]):
+ * that sitting asks the checks due first, then its row, so the card names both in that order instead
+ * ([checksThenWarmUp], #1171). A warm-up whose row is practised already, or one left part way, opens straight
+ * on its lines, so checks due lead as before a chapter (#842), though new kana alone don't. Once the day's
+ * warm-ups are done, an evening's check leads (#1147).
  */
-private fun kanaLeading(d: Dashboard): KanaCounts? {
-    val warmUp = (d.next as? NextUp.Read)?.chapter?.item?.warmUp == true && d.warmUpsDone == null
-    return d.kana?.takeIf { it.due > 0 && !warmUp }
+internal fun kanaLeading(next: NextUp<ChapterEntry>, kana: KanaCounts?, warmUpsDone: Boolean, warmUpPractice: Boolean): KanaCounts? {
+    val due = kana?.takeIf { it.due > 0 } ?: return null
+    val warmUp = (next as? NextUp.Read)?.chapter?.item?.warmUp == true && !warmUpsDone
+    return when {
+        !warmUp -> due
+        warmUpPractice -> null
+        else -> due.takeIf { it.check > 0 }
+    }
 }
+
+private fun kanaLeading(d: Dashboard): KanaCounts? = kanaLeading(d.next, d.kana, d.warmUpsDone != null, d.warmUpPractice)
+
+/**
+ * The card's title for a warm-up whose sitting asks [kana]'s checks before its row: "Kana check, then Warm-up 4",
+ * one step in the order it runs, so yesterday's kana are checked before the new ones (#1171). Null otherwise.
+ */
+internal fun checksThenWarmUp(e: ChapterEntry, kana: KanaCounts?, warmUpPractice: Boolean): String? =
+    "Kana check, then ${shortName(e)}".takeIf { e.warmUp && warmUpPractice && (kana?.check ?: 0) > 0 }
 
 /**
  * Home's card once the day's warm-ups are done (#1147): "Good for today", with a 済 and no button, the next
@@ -499,6 +516,11 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             val other = next.orRead?.item
             val alt = next.orRead?.let(::orReadLine) ?: reviewAlt(next.orReview)
             val altClick: () -> Unit = if (other != null) ({ vm.openStory(other.story.id) }) else vm::startReview
+            val checksFirst = checksThenWarmUp(e, d.kana, d.warmUpPractice)
+            if (checksFirst != null && next.kind != ReadKind.CONTINUE) {
+                // Ochre, as kana practice leading the card is: the checks come first.
+                return NextContent("Today's practice", colors.tertiary, checksFirst, seriesLine(e, c), open, alt, altClick)
+            }
             when (next.kind) {
                 ReadKind.START -> NextContent("Start here", colors.primary, chapterName(e), startReason(d.start, d.startAfter, invite = true, pathAtLevel = d.pathAtLevel) ?: seriesLine(e, c), open, alt, altClick)
                 ReadKind.CONTINUE -> NextContent(
