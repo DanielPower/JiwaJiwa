@@ -141,6 +141,19 @@ class KanaDrillTest {
     }
 
     @Test
+    fun `a particle named on its own in a title reads as it's said`() {
+        val all = setOf("は", "へ", "を", "が", "ず", "い")
+        fun said(text: String) = romajiPieces(text, all)!!.mapNotNull { it.ruby }
+        assertEquals(listOf("wa"), said("は"))
+        assertEquals(listOf("e"), said("へ"))
+        assertEquals(listOf("o"), said("を"))
+        assertEquals(listOf("wa", "ga"), said("～は／～が"))
+        assertEquals(listOf("wa", "e"), said("は / へ"))
+        assertEquals(listOf("ha", "i"), said("はい"))
+        assertEquals(listOf("ha", "zu"), said("～はず"))
+    }
+
+    @Test
     fun `the particle は is said wa wherever it is in a word, and only there`() {
         val ha = setOf("は")
         assertEquals(

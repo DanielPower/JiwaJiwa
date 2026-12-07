@@ -341,7 +341,9 @@ version 9 deleted the old kana cards):
   point's pattern has romaji over it (#244). So has the Japanese in
   Home's lesson card title, as the lesson's header does (#1113), and so
   have the reader's line naming the chapter's grammar and Home's Recent
-  chips, words and grammar; kanji there stay bare (#1174). The first chapter you open that uses し, ち, つ,
+  chips, words and grammar; kanji there stay bare (#1174). A は or へ
+  those titles name on its own reads wa or e, as the particle is said.
+  The first chapter you open that uses し, ち, つ,
   を, a small っ, or は or へ as a particle, while that kana isn't Clear,
   adds a one-line 注 note after the paragraph it's first in ("は is ha; as
   a particle it's said wa."), unless the chapter's own note says it
