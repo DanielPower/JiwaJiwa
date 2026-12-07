@@ -283,6 +283,10 @@ jmdict_seq,field,value
 1412560,jlpt,5
 # 無い
 1529520,jlpt,5
+# 時 (とき) "when" (#1215): the JLPT lists rate it N3, but beginners meet it in
+# the N5 half of the courses with ～とき (Minna no Nihongo I L23), and the
+# stories only use it as that grammar, so a level entrant should read it.
+1315840,jlpt,5
 # Waller writes まつり 祭, and the curated list gives 祭 and 祭り at the same
 # level, so the list's spelling won. Jiten ranks 祭り well ahead (4498 to 8895),
 # and the stories write 祭り, so a card shows the spelling read there (#337).
