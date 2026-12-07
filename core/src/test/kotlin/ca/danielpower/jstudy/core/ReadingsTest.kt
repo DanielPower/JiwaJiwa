@@ -69,27 +69,27 @@ class ReadingsTest {
         assertTrue(Furigana.shows(name, 0, isNew = false, readings = met))
     }
 
-    private fun bare(word: ReadingWord, barePassed: Boolean, mastery: Int = 50) =
-        Furigana.shows(word, mastery, isNew = false, readings = ReadingsMet(emptySet(), dictionary), barePassed = barePassed)
+    private fun bare(word: ReadingWord, held: Boolean, mastery: Int = 50) =
+        Furigana.shows(word, mastery, isNew = false, readings = ReadingsMet(emptySet(), dictionary), held = held)
 
     @Test
-    fun `a word past known keeps its furigana until a card has tested it bare`() {
-        assertTrue(bare(kuruPlain, barePassed = false))
-        assertTrue(bare(atoDe, barePassed = false, mastery = 80))
-        assertFalse(bare(kuruPlain, barePassed = true))
-        assertFalse(bare(atoDe, barePassed = true, mastery = 80))
+    fun `a word past known keeps its furigana while its card holds it for a bare test`() {
+        assertTrue(bare(kuruPlain, held = true))
+        assertTrue(bare(atoDe, held = true, mastery = 80))
+        assertFalse(bare(kuruPlain, held = false))
+        assertFalse(bare(atoDe, held = false, mastery = 80))
     }
 
     @Test
-    fun `passing bare doesn't hide furigana below known or over a reading not met`() {
-        assertTrue(bare(kuruPlain, barePassed = true, mastery = 39))
-        assertTrue(bare(konai, barePassed = true))
+    fun `no hold doesn't hide furigana below known or over a reading not met`() {
+        assertTrue(bare(kuruPlain, held = false, mastery = 39))
+        assertTrue(bare(konai, held = false))
     }
 
     @Test
     fun `a word written in kana has no reading to wait for`() {
         val kana = ReadingWord("くる", "来る", "くる", WordKind.WORD, kuru, emptyList(), listOf(Ruby("くる", null)))
-        assertEquals(bare(kana, barePassed = true), bare(kana, barePassed = false))
+        assertEquals(bare(kana, held = true), bare(kana, held = false))
     }
 
     @Test

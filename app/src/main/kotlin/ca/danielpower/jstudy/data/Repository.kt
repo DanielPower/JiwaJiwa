@@ -383,7 +383,7 @@ class Repository internal constructor(
 
     fun progress(wordId: Long): WordProgress = store.progress(wordId)
 
-    /** [bare]: the card's front showed no reading over the word ([Card.barePassed]). */
+    /** [bare]: the card's front showed no reading over the word ([Card.readingHeld]). */
     fun answer(card: Card, correct: Boolean, now: Long, bare: Boolean = false): Pair<Answer, Undo> = store.writing {
         val settings = settings()
         val reviewer = Reviewer(Fsrs(), clock(settings))

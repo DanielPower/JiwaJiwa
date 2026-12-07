@@ -146,36 +146,40 @@ class BackupRestoreTest {
         assertEquals(MetWord("猫"), repo.metWord(101))
     }
 
-    private fun barePassed(word: Long) = store.wordStatuses().getValue(word).barePassed
+    private fun held(word: Long) = store.wordStatuses().getValue(word).readingHeld
 
     @Test
-    fun `a backup keeps which cards have passed bare`() {
+    fun `a backup keeps which cards hold their reading`() {
         study()
         val card = store.cards("word_id = 102 AND direction = ?", arrayOf(Direction.RECOGNITION.value.toString()), "id").single()
-        repo.answer(card, correct = true, now = now + 120_000, bare = true)
+        repo.answer(card, correct = false, now = now + 120_000, bare = true)
+        assertTrue(held(102))
+        val rows = fixture.dump()
         val bytes = backup()
         repo.resetAll()
 
         repo.importBackup(ByteArrayInputStream(bytes))
-        assertTrue(barePassed(102))
-        assertTrue(!barePassed(101))
+        assertEquals(rows, fixture.dump())
+        assertTrue(held(102))
+        assertTrue(!held(101))
     }
 
     @Test
-    fun `a version 16 backup restores with a card passed where a right answer came past known, or the word was known`() {
+    fun `a version 16 backup restores, holding only a card that hadn't passed bare and an answer took past known`() {
         study()
         fun cardOf(word: Long) = store.cards("word_id = $word AND direction = ?", arrayOf(Direction.RECOGNITION.value.toString()), "id").single().id
         val (cat, dog, see) = listOf(cardOf(101), cardOf(102), cardOf(103))
         // Version 16's card table, before bare passes (#1117).
         val old = edited(backup()) { db ->
-            fun log(card: Long, correct: Int, before: Int, kind: Int = 0) = db.execSQL(
+            fun log(card: Long, correct: Int, before: Int, after: Int = before, kind: Int = 0) = db.execSQL(
                 "INSERT INTO review_log (card_id, reviewed_at, day, correct, state_before, state_after, stability, difficulty, due_at, mastery_before, mastery_after, kind) " +
-                    "VALUES ($card, $now, 20000, $correct, 2, 2, 10.0, 5.0, $now, $before, $before, $kind)",
+                    "VALUES ($card, $now, 20000, $correct, 2, 2, 10.0, 5.0, $now, $before, $after, $kind)",
             )
+            // A Right past known: passed bare, so not held.
             log(cat, correct = 1, before = MasteryRules.HIDE_AT)
-            log(dog, correct = 0, before = 60)
-            log(dog, correct = 1, before = MasteryRules.HIDE_AT - 1)
-            // Read past known in a story: a read isn't a card's test.
+            // A Right with the reading shown took it past known, and nothing bare since: held.
+            log(dog, correct = 1, before = MasteryRules.HIDE_AT - 1, after = MasteryRules.HIDE_AT + 2)
+            // Read past known in a story: a read isn't a card's test, but doesn't cross either.
             log(dog, correct = 1, before = 50, kind = LogKind.READ.value)
             db.execSQL("UPDATE card SET start_source = ${StartSource.LEVEL.value} WHERE id = $see")
             db.execSQL("CREATE TABLE card16 AS SELECT id, word_id, direction, state, step, stability, difficulty, due_at, last_review_at, reps, lapses, introduced_day, start_source, sort_key, suspended, met_spelling, met_sense, met_gloss FROM card")
@@ -187,9 +191,99 @@ class BackupRestoreTest {
 
         repo.importBackup(ByteArrayInputStream(old))
         assertEquals(ProgressStore.VERSION, store.readableDatabase.version)
-        assertTrue(barePassed(101))
-        assertTrue(!barePassed(102))
-        assertTrue(barePassed(103))
+        assertTrue(!held(101))
+        assertTrue(held(102))
+        assertTrue(!held(103))
+    }
+
+    /**
+     * A version 17 learner's every word, each a history #1117's bare_passed and #1142's reading_held tell apart:
+     * its mastery, whether it had passed bare, its log as (correct, mastery before, after, kind), and whether
+     * version 18 holds it.
+     */
+    private class History(val word: Long, val mastery: Int, val passed: Boolean, val log: List<List<Int>>, val held: Boolean)
+
+    private val histories = listOf(
+        // Passed bare: never held.
+        History(101, 50, passed = true, log = listOf(listOf(1, 35, 45, 0), listOf(1, 45, 50, 0)), held = false),
+        // Read past known, never tested bare: free at last.
+        History(102, 50, passed = false, log = listOf(listOf(1, 38, 41, 1), listOf(1, 41, 50, 1)), held = false),
+        // A Right with the reading shown took it past known: held, as before.
+        History(103, 50, passed = false, log = listOf(listOf(1, 35, 45, 0)), held = true),
+        // The same, then read on: still held, reading didn't cross.
+        History(104, 50, passed = false, log = listOf(listOf(1, 35, 45, 0), listOf(1, 45, 50, 1)), held = true),
+        // Crossed by an answer, missed, then read back across: free.
+        History(105, 42, passed = false, log = listOf(listOf(1, 35, 45, 0), listOf(0, 45, 20, 0), listOf(1, 38, 42, 1)), held = false),
+        // Read across, then missed past known: held, as a bare miss holds it.
+        History(106, 60, passed = false, log = listOf(listOf(1, 38, 41, 1), listOf(1, 41, 60, 1), listOf(0, 60, 60, 0)), held = true),
+        // Under known: shown either way.
+        History(107, 30, passed = false, log = listOf(listOf(1, 20, 30, 0)), held = false),
+        // Filled in by level.
+        History(108, 50, passed = true, log = listOf(listOf(1, 0, 50, 2)), held = false),
+        // Marked known without a pass (it can't happen, but a known word is never held).
+        History(109, 70, passed = false, log = listOf(listOf(1, 0, 70, 2)), held = false),
+        // Past known with no log left: free.
+        History(110, 45, passed = false, log = emptyList(), held = false),
+    )
+
+    /** [study], then a version 17 backup with every fixture word's card made as [histories] says. */
+    private fun version17(): ByteArray {
+        study()
+        return edited(backup()) { db ->
+            for (h in histories) {
+                db.execSQL("INSERT OR IGNORE INTO card (word_id, direction, state, due_at, reps, lapses, sort_key) VALUES (${h.word}, 0, 2, $now, 1, 0, ${h.word})")
+                db.execSQL("UPDATE card SET state = 2, stability = 10.0, difficulty = 5.0, bare_passed = ${if (h.passed) 1 else 0}, start_source = 0 WHERE word_id = ${h.word} AND direction = 0")
+                db.execSQL("INSERT OR REPLACE INTO word_progress (word_id, mastery, production_unlocked) VALUES (${h.word}, ${h.mastery}, 0)")
+                db.execSQL("DELETE FROM review_log WHERE card_id = (SELECT id FROM card WHERE word_id = ${h.word} AND direction = 0)")
+                for ((i, l) in h.log.withIndex()) {
+                    db.execSQL(
+                        "INSERT INTO review_log (card_id, reviewed_at, day, correct, state_before, state_after, stability, difficulty, due_at, mastery_before, mastery_after, kind) " +
+                            "SELECT id, ${now + i}, 20000, ${l[0]}, 2, 2, 10.0, 5.0, $now, ${l[1]}, ${l[2]}, ${l[3]} FROM card WHERE word_id = ${h.word} AND direction = 0",
+                    )
+                }
+            }
+            // Version 17's card table, before reading_held (#1142).
+            db.execSQL("CREATE TABLE card17 AS SELECT id, word_id, direction, state, step, stability, difficulty, due_at, last_review_at, reps, lapses, introduced_day, start_source, sort_key, suspended, met_spelling, met_sense, met_gloss, bare_passed FROM card")
+            db.execSQL("DROP TABLE card")
+            db.execSQL("ALTER TABLE card17 RENAME TO card")
+            db.version = 17
+        }
+    }
+
+    @Test
+    fun `a version 17 backup restores holding only words bare_passed held whose last crossing was an answer`() {
+        val old = version17()
+        repo.resetAll()
+
+        repo.importBackup(ByteArrayInputStream(old))
+        assertEquals(ProgressStore.VERSION, store.readableDatabase.version)
+        assertEquals(histories.associate { it.word to it.held }, histories.associate { it.word to held(it.word) })
+    }
+
+    @Test
+    fun `after the version 18 upgrade no word of any chapter shows more furigana than before it`() {
+        val old = version17()
+        repo.resetAll()
+        repo.importBackup(ByteArrayInputStream(old))
+
+        // Before: the same store read by #1117's rule, a story waiting for a bare pass past known.
+        val passed = histories.associate { it.word to it.passed }
+        var compared = 0
+        var hidden = 0
+        for (entry in repo.storyPath().flatMap { it.chapters }) {
+            val after = repo.readStory(fixture.saved(entry.chapter.story.id).id) ?: continue
+            val before = after.copy(statuses = after.statuses.mapValues { (id, s) -> s.copy(readingHeld = passed[id] == false) })
+            for (word in after.paragraphs.flatten().filter { it.wordId != null }) {
+                val was = before.showsFurigana(word)
+                val now = after.showsFurigana(word)
+                assertTrue("${word.surface} in ${entry.chapter.story.id} shows furigana it didn't", was || !now)
+                compared++
+                if (was && !now) hidden++
+            }
+        }
+        assertTrue(compared > 0)
+        // 102 (read across), 105 and 110 now hide wherever they're met.
+        assertTrue(hidden > 0)
     }
 
     @Test

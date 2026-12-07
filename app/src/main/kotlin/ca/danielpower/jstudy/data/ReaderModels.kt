@@ -170,11 +170,11 @@ data class StoryReading(
 
     /**
      * Furigana follows each word's mastery, as on cards, and stays over a reading you haven't met yet, or one
-     * no card has tested bare yet ([Furigana.shows]).
+     * a card holds for a bare test ([Furigana.shows]).
      */
     fun showsFurigana(word: ReadingWord): Boolean {
         val status = word.wordId?.let { statuses[it] }
-        return Furigana.shows(word, status?.mastery ?: 0, isUnknown(word), readings, status?.barePassed ?: true)
+        return Furigana.shows(word, status?.mastery ?: 0, isUnknown(word), readings, status?.readingHeld ?: false)
     }
 
     /** Whether any word of the text is one you haven't started, so the empty pane says what the red means. */

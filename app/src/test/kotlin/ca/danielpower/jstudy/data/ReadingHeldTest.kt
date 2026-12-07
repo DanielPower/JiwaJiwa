@@ -1,0 +1,175 @@
+package ca.danielpower.jstudy.data
+
+import ca.danielpower.jstudy.core.Card
+import ca.danielpower.jstudy.core.CardState
+import ca.danielpower.jstudy.core.Direction
+import ca.danielpower.jstudy.core.MasteryRules
+import ca.danielpower.jstudy.core.ReadingWord
+import ca.danielpower.jstudy.ui.readingHidden
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/**
+ * Past known a story hides a word's reading, unless a card answered Right with the reading shown took it there:
+ * then the card tests it bare first (#1117). Reading alone hides it at 40 (#1142).
+ */
+@RunWith(RobolectricTestRunner::class)
+class ReadingHeldTest {
+    private val fixture = RepositoryFixture()
+    private val repo = fixture.repo
+    private val store = fixture.store
+    private val day = 86_400_000L
+    private val now = 20_000 * day + 15 * 3_600_000L
+    private val cat = 101L
+
+    private fun card(): Card = store.cards("word_id = $cat AND direction = ?", arrayOf(Direction.RECOGNITION.value.toString()), "id").single()
+
+    private fun mastery() = store.wordStatuses().getValue(cat).mastery
+
+    private fun held() = store.wordStatuses().getValue(cat).readingHeld
+
+    private fun catInStory(): Pair<StoryReading, ReadingWord> {
+        val reading = repo.readStory(fixture.saved("alpha/one").id)!!
+        return reading to reading.paragraphs.flatten().first { it.wordId == cat }
+    }
+
+    private fun storyShowsCat(): Boolean = catInStory().let { (reading, word) -> reading.showsFurigana(word) }
+
+    /** Alpha 1 read, then 猫 a review card at [stability], last answered [daysAgo] days before [now] and due then. */
+    private fun reviewCard(stability: Double, daysAgo: Int) {
+        repo.finishChapter(fixture.saved("alpha/one"), now - daysAgo * day, emptySet(), emptySet())
+        store.writableDatabase.execSQL("UPDATE card SET state = 2, step = NULL, stability = $stability, difficulty = 5.0, last_review_at = ${now - daysAgo * day}, due_at = $now WHERE word_id = $cat AND direction = 0")
+        store.writableDatabase.execSQL("INSERT OR REPLACE INTO word_progress (word_id, mastery, production_unlocked) VALUES ($cat, ${MasteryRules.fromStability(stability)}, 0)")
+        assertTrue(mastery() == MasteryRules.fromStability(stability))
+    }
+
+    /** A Right with the reading shown that takes 猫 from under known to known or past, as on #1117's day 5. */
+    private fun shownRightAcross() {
+        reviewCard(5.0, daysAgo = 5)
+        assertTrue(mastery() < MasteryRules.HIDE_AT)
+        repo.answer(card(), correct = true, now = now)
+        assertTrue(mastery() >= MasteryRules.HIDE_AT)
+    }
+
+    @Test
+    fun `a learner who only reads loses the reading at known`() {
+        var at = now
+        repo.finishChapter(fixture.saved("alpha/one"), at, emptySet(), emptySet())
+        var reads = 0
+        while (mastery() < MasteryRules.HIDE_AT) {
+            assertTrue(storyShowsCat())
+            at = maxOf(at + day, card().dueAt)
+            repo.finishChapter(fixture.saved("alpha/one"), at, emptySet(), emptySet())
+            assertTrue("still under known after $reads reads", ++reads < 30)
+        }
+        assertFalse(held())
+        assertFalse(storyShowsCat())
+        assertTrue(catInStory().let { (reading, word) -> reading.readingHidden(word) })
+    }
+
+    @Test
+    fun `a right with the reading shown that takes a word past known keeps it in the next story`() {
+        shownRightAcross()
+        assertTrue(held())
+        assertTrue(storyShowsCat())
+        assertFalse(catInStory().let { (reading, word) -> reading.readingHidden(word) })
+    }
+
+    @Test
+    fun `a bare right then lets the story hide it, and undoing it holds it again`() {
+        shownRightAcross()
+        val (_, undo) = repo.answer(card(), correct = true, now = now + 10 * day, bare = true)
+        assertFalse(held())
+        assertFalse(storyShowsCat())
+
+        repo.undo(undo)
+        assertTrue(held())
+        assertTrue(storyShowsCat())
+    }
+
+    @Test
+    fun `undoing the right that held it takes the hold back`() {
+        reviewCard(5.0, daysAgo = 5)
+        val (_, undo) = repo.answer(card(), correct = true, now = now)
+        assertTrue(held())
+        repo.undo(undo)
+        assertFalse(held())
+    }
+
+    @Test
+    fun `a bare wrong holds the reading until a bare right, as #1117 decided`() {
+        reviewCard(60.0, daysAgo = 1)
+        assertFalse(held())
+        assertFalse(storyShowsCat())
+        repo.answer(card(), correct = false, now = now, bare = true)
+        assertTrue(held())
+        assertTrue(storyShowsCat())
+        // A Right with the reading shown doesn't free it; a bare one does.
+        repo.answer(card(), correct = true, now = now + 60_000)
+        assertTrue(held())
+        repo.answer(card(), correct = true, now = now + 120_000, bare = true)
+        assertFalse(held())
+    }
+
+    @Test
+    fun `after a bare wrong, reading the word back across known lets the story hide it again`() {
+        reviewCard(60.0, daysAgo = 1)
+        repo.answer(card(), correct = false, now = now, bare = true)
+        assertTrue(held())
+        // Relearning ends with an answer; reads only count once it's a review card again.
+        var at = now
+        while (card().state != CardState.REVIEW) {
+            at = maxOf(at + 60_000, card().dueAt)
+            repo.answer(card(), correct = true, now = at)
+        }
+        assertTrue(held())
+        assertTrue(mastery() < MasteryRules.HIDE_AT)
+        var reads = 0
+        while (mastery() < MasteryRules.HIDE_AT) {
+            assertTrue(held())
+            at = maxOf(at + day, card().dueAt)
+            repo.finishChapter(fixture.saved("alpha/one"), at, emptySet(), emptySet())
+            assertTrue("still under known after $reads reads", ++reads < 40)
+        }
+        assertFalse(held())
+        assertFalse(storyShowsCat())
+    }
+
+    @Test
+    fun `a right with the reading shown past known changes nothing`() {
+        reviewCard(60.0, daysAgo = 1)
+        repo.answer(card(), correct = true, now = now)
+        assertFalse(held())
+        assertFalse(storyShowsCat())
+    }
+
+    @Test
+    fun `a word you say you know isn't held`() {
+        shownRightAcross()
+        repo.knowStartedWord(cat, now + day)
+        assertFalse(held())
+        assertFalse(storyShowsCat())
+    }
+
+    @Test
+    fun `an imported word isn't held`() {
+        repo.finishChapter(fixture.saved("alpha/one"), now, emptySet(), emptySet())
+        store.writableDatabase.execSQL("UPDATE card SET reading_held = 1 WHERE word_id = $cat")
+        repo.importMastery(mapOf(cat to 50), now + day)
+        assertFalse(held())
+        assertFalse(storyShowsCat())
+    }
+
+    @Test
+    fun `a word the reading level fills in isn't held`() {
+        repo.setReadLevel(5, now)
+        assertFalse(held())
+        assertTrue(mastery() >= MasteryRules.HIDE_AT)
+        repo.finishChapter(fixture.saved("alpha/one"), now, emptySet(), emptySet())
+        assertFalse(held())
+        assertFalse(storyShowsCat())
+    }
+}

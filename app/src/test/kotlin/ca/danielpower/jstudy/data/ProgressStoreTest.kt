@@ -133,7 +133,7 @@ class ProgressStoreTest {
             store.saveProgress(it, WordProgress(7, mastery = 55, productionUnlocked = true))
         }
         assertEquals(
-            mapOf(7L to WordStatus(CardState.NEW, false, 55, barePassed = false), 8L to WordStatus(CardState.NEW, true, 0, barePassed = false)),
+            mapOf(7L to WordStatus(CardState.NEW, false, 55), 8L to WordStatus(CardState.NEW, true, 0)),
             store.wordStatuses(),
         )
         assertTrue(store.isSuspended(8))
@@ -730,7 +730,7 @@ class ProgressStoreTest {
         assertEquals(WordProgress(1224890), store.progress(1224890))
         assertEquals(setOf(MetReading(2846370, "よろしく")), store.metReadings(listOf(1224890, 2846370)))
         // The chapter lock counts the stories' よろしく as learned.
-        assertEquals(WordStatus(CardState.REVIEW, false, 55, barePassed = false), store.wordStatuses()[2846370])
+        assertEquals(WordStatus(CardState.REVIEW, false, 55), store.wordStatuses()[2846370])
     }
 
     @Test
