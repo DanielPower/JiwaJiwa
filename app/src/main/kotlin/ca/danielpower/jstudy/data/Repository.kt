@@ -1265,7 +1265,11 @@ class Repository internal constructor(
     private fun warmUpsDone(next: NextUp<ChapterEntry>, path: List<SeriesEntry>, today: Long): WarmUpsDone? {
         val clock = clock()
         val readToday = path.sumOf { s -> s.chapters.count { it.warmUp && it.story.readAt?.let(clock::dayOf) == today } }
-        return Suggest.warmUpsDone(next, { it.warmUp }, readToday)?.let { WarmUpsDone(it, kanaState().newOn(today)) }
+        val kana = kanaState()
+        val newKana = kana.newOn(today)
+        val warmUp = Suggest.warmUpsDone(next, { it.warmUp }, readToday, pastAllowance = newKana >= kana.allowance(today)) ?: return null
+        // One more warm-up is an offer of its row's new kana, with the same caution and stop as "Learn 5 more" (#1198).
+        return WarmUpsDone(warmUp, newKana, kana.offer(today, warmUpKana(warmUp.story)?.first?.size ?: 0))
     }
 
     /** The path story waiting on words while Home's card [next] offers another story to read ([pathWaitsOnWords], #946). */

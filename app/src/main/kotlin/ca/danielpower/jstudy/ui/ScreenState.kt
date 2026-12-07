@@ -10,6 +10,7 @@ import ca.danielpower.jstudy.core.ImportPlan
 import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.KanaLesson
 import ca.danielpower.jstudy.core.KanaLookNote
+import ca.danielpower.jstudy.core.KanaOffer
 import ca.danielpower.jstudy.core.KanaQuestion
 import ca.danielpower.jstudy.core.KanaResult
 import ca.danielpower.jstudy.core.KanaState
@@ -374,7 +375,11 @@ sealed interface KanaStep {
      * [more] would bring in (none unless this sitting finished the day's new kana), and the word cards
      * waiting next when Start studying began it.
      */
-    data class Done(val learned: Int, val checked: Int, val chart: KanaChart, val later: Int, val more: Int, val cardsNext: Int) : KanaStep
+    /**
+     * How the sitting went, and [more] kana "Learn more" would bring in, with what that [offer] says past the day's
+     * allowance (#1198); none offered is 0 and no offer.
+     */
+    data class Done(val learned: Int, val checked: Int, val chart: KanaChart, val later: Int, val more: Int, val cardsNext: Int, val offer: KanaOffer? = null) : KanaStep
 }
 
 /** The kana chart: every kana's stage, and today, to pick out the ones met today. */

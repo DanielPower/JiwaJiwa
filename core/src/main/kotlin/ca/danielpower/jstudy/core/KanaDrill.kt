@@ -100,6 +100,20 @@ object KanaRules {
      */
     const val NEW_PER_DAY = 8
 
+    /**
+     * New kana a day can take before each offer of more cautions (#1198): 15 on a learner's first day of kana
+     * (three warm-ups' rows), 12 on the second, then [NEW_PER_DAY]. [day] counts earlier days that brought
+     * any in. Offers stop for the day at [OFFER_CEILING] times it.
+     */
+    fun allowance(day: Int): Int = when (day) {
+        0 -> 15
+        1 -> 12
+        else -> NEW_PER_DAY
+    }
+
+    /** How many allowances a day's offers of more new kana go up to (#1198): past it, more come tomorrow. */
+    const val OFFER_CEILING = 2
+
     /** The longest a right but slow answer puts off a learning kana's next check, in days. */
     const val SLOW_GAP_MAX = 8
 
@@ -136,6 +150,23 @@ object KanaRules {
 }
 
 /** How many kana a session would ask, for Home, the Review tab and the badge. */
+/**
+ * An offer of more new kana than the day's own (#1198), with the [learned] today it's made on: [Kind.OPEN]
+ * as it was, [Kind.CAUTION] past the day's allowance, [Kind.STOPPED] when it isn't made.
+ */
+data class KanaOffer(val learned: Int, val kind: Kind) {
+    enum class Kind { OPEN, CAUTION, STOPPED }
+
+    val made: Boolean get() = kind != Kind.STOPPED
+
+    /** The line beside the offer, or in its place: nothing while it's [Kind.OPEN]. */
+    val line: String? get() = when (kind) {
+        Kind.OPEN -> null
+        Kind.CAUTION -> "You've learned $learned new kana today. Each one adds checks over the next few days."
+        Kind.STOPPED -> "You've learned $learned new kana today. More come tomorrow."
+    }
+}
+
 data class KanaCounts(
     /** Kana today's sets would bring in now ([KanaState.todaysSets]). */
     val new: Int,
@@ -372,6 +403,29 @@ data class KanaState(
             count += n
         }
         return out
+    }
+
+    /** Earlier study days that brought in new kana: 0 on a learner's first day of kana. */
+    fun kanaDay(today: Long): Int = toLearn.mapNotNull { progress[it]?.introducedDay }.filter { it < today }.distinct().size
+
+    /** New kana today can take before offers of more caution ([KanaRules.allowance], #1198). */
+    fun allowance(today: Long): Int = KanaRules.allowance(kanaDay(today))
+
+    /**
+     * What an offer of [adding] more new kana on [today] says (#1198): "Learn 5 more kana" or one more
+     * warm-up. Past the day's [allowance] it says how many came today and that each adds checks; one that
+     * would take the day past [KanaRules.OFFER_CEILING] allowances isn't made, and more come tomorrow.
+     */
+    fun offer(today: Long, adding: Int): KanaOffer {
+        val learned = newOn(today)
+        val allowance = allowance(today)
+        val kind = when {
+            adding <= 0 -> KanaOffer.Kind.OPEN
+            learned + adding > allowance * KanaRules.OFFER_CEILING -> KanaOffer.Kind.STOPPED
+            learned >= allowance -> KanaOffer.Kind.CAUTION
+            else -> KanaOffer.Kind.OPEN
+        }
+        return KanaOffer(learned, kind)
     }
 
     /**

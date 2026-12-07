@@ -588,6 +588,16 @@ private fun KanaDone(step: KanaStep.Done, vm: AppViewModel) {
             PrimaryButton(onClick = onMain, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
                 Text(main, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
+            // Past the day's allowance, what more costs, or that more come tomorrow in the link's place (#1198).
+            step.offer?.line?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+            }
             kanaDoneMore(step.more)?.let { more -> MoreKanaLink(more, Modifier.padding(top = 4.dp), vm::moreKana) }
         }
     }
