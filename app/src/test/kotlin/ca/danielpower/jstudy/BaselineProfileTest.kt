@@ -30,6 +30,8 @@ class BaselineProfileTest {
             "ui/FinishStampKt",
             "ui/ScreensKt",
             "data/Repository",
+            // The story path, which Home, Read and the end page all ask for through Repository (#664).
+            "data/StoryPathStore",
             "core/StudySession",
         )) {
             // Method rules start with their flags (HSP) and the class: HSPLca/…/Repository;->dashboard(J)…
