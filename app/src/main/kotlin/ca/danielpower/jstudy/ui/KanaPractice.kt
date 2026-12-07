@@ -263,6 +263,8 @@ internal class KanaPractice(private val host: FlowHost) {
             return beginKana(thenCards = kanaThenCards, more = true, goingOn = true)
         }
         kanaSetHeld = false
+        // Only the sitting that brought in the day's kana offers more: not a later check, nor the extra set's own end (#1173).
+        val more = if (kanaTodaysSet) state.extraNew(today) else 0
         kanaTodaysSet = false
         val before = kanaCheckedBefore
         val learnedBefore = kanaLearnedBefore
@@ -274,7 +276,7 @@ internal class KanaPractice(private val host: FlowHost) {
                 checked = before + practised.count { it !in brought },
                 chart = KanaChart(state, today),
                 later = counts.later,
-                more = state.nextSet()?.size ?: 0,
+                more = more,
                 cardsNext = if (kanaThenCards) repo.cardsDue(at) else 0,
             ),
         )

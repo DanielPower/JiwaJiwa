@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.InlineTextContent
@@ -66,6 +67,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -586,13 +588,30 @@ private fun KanaDone(step: KanaStep.Done, vm: AppViewModel) {
             PrimaryButton(onClick = onMain, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
                 Text(main, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
-            kanaDoneMore(step.more)?.let { more ->
-                TextButton(onClick = vm::moreKana, modifier = Modifier.padding(top = 4.dp).heightIn(min = 48.dp)) {
-                    Text(more, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            kanaDoneMore(step.more)?.let { more -> MoreKanaLink(more, Modifier.padding(top = 4.dp), vm::moreKana) }
         }
     }
+}
+
+/**
+ * "Learn 5 more kana" as a quiet text link (#1173): the day's new kana are met, so it mustn't read as the thing
+ * to do next, as a button's bold label did. Still 48 dp tall to touch.
+ */
+@Composable
+private fun MoreKanaLink(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Text(
+        label,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textDecoration = TextDecoration.Underline,
+        textAlign = TextAlign.Center,
+        modifier = modifier
+            .clip(WashiShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp)
+            .wrapContentHeight(Alignment.CenterVertically)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    )
 }
 
 /** The done page's button: on to the [cards] the sitting goes on to, else Done. */
@@ -602,7 +621,7 @@ internal fun kanaDoneMain(cards: Int): String = when (cards) {
     else -> "Now $cards cards"
 }
 
-/** The done page's quiet link to the next set, which is extra: today's came in the sitting already. */
+/** The words of the done page's link to the next set, which is extra: today's came in the sitting already. */
 internal fun kanaDoneMore(more: Int): String? = more.takeIf { it > 0 }?.let { "Learn $it more kana" }
 
 // ------------------------------------------------------------------ chart

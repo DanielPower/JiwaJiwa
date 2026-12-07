@@ -405,6 +405,14 @@ class KanaDrillTest {
     }
 
     @Test
+    fun `more kana are offered only once the day's are all in`() {
+        // Nothing new yet today: the next set is today's own, not an extra.
+        assertEquals(0, through(3, on = day - 1).extraNew(day))
+        // The s row would take today's ten past eight, so it's extra now.
+        assertEquals(KanaCourse.sets[3].kana.size, through(3, on = day).extraNew(day))
+    }
+
+    @Test
     fun `a day never splits a set, and counts every kana brought in that day`() {
         // The vowels and the k row brought in today, by warm-ups: the s row would make 15, so nothing more today.
         val warmUps = through(3, on = day)

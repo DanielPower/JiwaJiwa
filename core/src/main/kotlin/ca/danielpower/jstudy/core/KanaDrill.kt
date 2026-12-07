@@ -374,6 +374,12 @@ data class KanaState(
         return out
     }
 
+    /**
+     * The kana "Learn more" would bring in past today's (#1173): the next set, once the day's new kana are
+     * all in ([todaysSets] is empty). None while the day still has a set, which isn't extra.
+     */
+    fun extraNew(today: Long): Int = if (todaysSets(today).isEmpty()) nextSet()?.size ?: 0 else 0
+
     /** Today's sets' kana not practised yet, all of them. */
     private fun todaysNew(today: Long): Int = todaysSets(today).sumOf { newIn(it).size }
 

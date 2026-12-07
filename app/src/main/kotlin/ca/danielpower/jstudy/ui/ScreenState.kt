@@ -364,7 +364,7 @@ sealed interface KanaStep {
     /**
      * The end: how many kana were new and how many checked, the chart, how
      * many of today's new kana have their second look later, how many kana
-     * the next set has ([more], none once they're all in), and the word cards
+     * [more] would bring in (none unless this sitting finished the day's new kana), and the word cards
      * waiting next when Start studying began it.
      */
     data class Done(val learned: Int, val checked: Int, val chart: KanaChart, val later: Int, val more: Int, val cardsNext: Int) : KanaStep

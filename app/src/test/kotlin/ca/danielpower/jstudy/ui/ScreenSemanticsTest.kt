@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsEnabled
@@ -576,6 +577,38 @@ class ScreenSemanticsTest {
         assertNoUnlabelledTaps("Kana answered")
         val states = nodes().mapNotNull { it.config.getOrNull(SemanticsProperties.StateDescription) }
         assertTrue("the answers' states: $states", states.any { "Right" in it } && states.any { "Wrong" in it })
+    }
+
+    @Test
+    fun `more kana are offered after the day's practice, not after the extra set`() {
+        start(kana = KanaKnown.NONE)
+        vm.startKana(thenCards = false)
+        assertTrue(practiseToTheEnd().more > 0)
+        compose.onNodeWithText("Learn 5 more kana").assertHasClickAction()
+        vm.moreKana()
+        assertEquals(0, practiseToTheEnd().more)
+    }
+
+    /** Answers every question of a kana sitting right, to its done page. */
+    private fun practiseToTheEnd(): KanaStep.Done {
+        var step = await<Screen.Kana> { it.step !is KanaStep.Done }.step
+        while (step !is KanaStep.Done) {
+            when (val now = step) {
+                is KanaStep.Lesson -> vm.kanaLessonDone()
+                is KanaStep.Intro -> vm.practiseKana()
+                is KanaStep.Ask -> {
+                    // Taps within 400 ms of the question or the answer showing are ignored as slips.
+                    Thread.sleep(450)
+                    vm.answerKana(now.question.answer)
+                    await<Screen.Kana> { (it.step as? KanaStep.Ask)?.result != null }
+                    Thread.sleep(450)
+                    vm.nextKana()
+                }
+                is KanaStep.Done -> Unit
+            }
+            step = await<Screen.Kana> { it.step !== step && (it.step as? KanaStep.Ask)?.result == null }.step
+        }
+        return step
     }
 
     private fun assertKanaLessonsReread(fontScale: Float) {
