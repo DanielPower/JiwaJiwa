@@ -26,16 +26,22 @@ data class RubyPlace(val width: Float, val baseAt: Float)
  * word's own okurigana on either side, or on the right the kana starting the
  * next word, so たまご over 卵が never reads as a reading for が. Whatever is
  * left over becomes space beside the kanji. A hidden reading takes no room.
+ * On the left it may also overhang the word before it, by [before] (#1170):
+ * じゅう over 中 in 一日中 sits partly over 日, whose reading is hidden,
+ * rather than push 中 away from it.
  */
 object RubyFit {
-    /** Each piece's place, with text [em] wide a character; [after] is the bare kana starting the next word. */
-    fun places(pieces: List<RubyBox>, em: Float, after: Float = 0f): List<RubyPlace> = pieces.mapIndexed { n, piece ->
+    /**
+     * Each piece's place, with text [em] wide a character; [after] is the bare kana starting the next word,
+     * and [before] the end of the word before that draws no reading (kana, or a kanji whose reading is hidden).
+     */
+    fun places(pieces: List<RubyBox>, em: Float, after: Float = 0f, before: Float = 0f): List<RubyPlace> = pieces.mapIndexed { n, piece ->
         val extra = piece.ruby - piece.base
         if (piece.romaji || extra <= 0f) {
             val width = maxOf(piece.base, piece.ruby)
             RubyPlace(width, (width - piece.base) / 2)
         } else {
-            val prev = pieces.getOrNull(n - 1)?.takeIf { it.bare }?.base ?: 0f
+            val prev = if (n == 0) before else pieces[n - 1].takeIf { it.bare }?.base ?: 0f
             val next = pieces.getOrNull(n + 1)?.let { if (it.bare) it.base else 0f } ?: after
             val left = minOf(extra / 2, em / 2, prev / 2)
             val right = minOf(extra / 2, em / 2, next / 2)

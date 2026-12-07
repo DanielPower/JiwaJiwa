@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -74,6 +75,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
@@ -89,12 +91,15 @@ import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.NotReviewed
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Romaji
+import ca.danielpower.jstudy.core.RubyFit
+import ca.danielpower.jstudy.core.RubyPiece
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.core.unexplainedConjugation
 import ca.danielpower.jstudy.data.StoryReading
 import ca.danielpower.jstudy.data.levelLabel
 import ca.danielpower.jstudy.data.started
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /**
  * A sentence's English, or why there isn't any. Centred in the pane when it
@@ -181,24 +186,12 @@ internal fun NoteCard(notes: List<List<LessonPiece>>, reading: StoryReading, fam
                         // Punctuation right after the Japanese stays on its line ("おお, but").
                         val tail = (pieces.getOrNull(k + 1) as? LessonPiece.English)?.text?.let { Regex("^\\S*\\s?").find(it)?.value }.orEmpty()
                         Row(Modifier.align(Alignment.Bottom), verticalAlignment = Alignment.Bottom) {
-                            words.forEachIndexed { i, word ->
-                                val showRuby = reading.showsRuby(word)
-                                for (p in reading.pieces(word, words.getOrNull(i + 1))) {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(
-                                            p.ruby ?: " ",
-                                            fontSize = rubySize,
-                                            lineHeight = RUBY_LINE,
-                                            fontFamily = family,
-                                            maxLines = 1,
-                                            softWrap = false,
-                                            color = LocalContentColor.current.let { if (p.romaji) it else it.softened(RUBY_FADE) },
-                                            modifier = if (p.romaji || (showRuby && p.ruby != null)) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
-                                        )
-                                        Text(p.base, fontSize = size, lineHeight = 22.sp, fontFamily = family, softWrap = false)
-                                    }
-                                }
-                            }
+                            NoteJapanese(
+                                words.flatMapIndexed { i, word -> reading.pieces(word, words.getOrNull(i + 1)).map { it to reading.showsRuby(word) } },
+                                size, rubySize, family,
+                                // English on either side: a wide reading may overhang it, as it would a kana (#1170).
+                                before = k > 0, after = tail.isNotEmpty(),
+                            )
                             if (tail.isNotEmpty()) Text(tail, fontSize = size, lineHeight = 22.sp)
                         }
                         drop = tail.length
@@ -211,6 +204,51 @@ internal fun NoteCard(notes: List<List<LessonPiece>>, reading: StoryReading, fam
         if (more) {
             val scope = rememberCoroutineScope()
             MoreCue(Modifier.align(Alignment.BottomEnd)) { scope.launch { scroll.animateScrollBy(page * 0.7f) } }
+        }
+    }
+}
+
+/**
+ * A note's Japanese, each piece with its reading over it if it shows ([RubyPiece.drawsRuby]), placed as
+ * [RubyFit] places a story word's: a reading wider than its text overhangs the kana beside it, and the
+ * English [before] and [after] it, rather than pushing the text apart ("お客様, a guest", #1170).
+ */
+@Composable
+private fun NoteJapanese(pieces: List<Pair<RubyPiece, Boolean>>, size: TextUnit, rubySize: TextUnit, family: FontFamily, before: Boolean, after: Boolean) {
+    val color = LocalContentColor.current
+    Layout({
+        for ((p, showRuby) in pieces) {
+            Text(
+                p.ruby ?: " ",
+                fontSize = rubySize,
+                lineHeight = RUBY_LINE,
+                fontFamily = family,
+                maxLines = 1,
+                softWrap = false,
+                color = if (p.romaji) color else color.softened(RUBY_FADE),
+                modifier = if (p.drawsRuby(showRuby)) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
+            )
+            Text(p.base, fontSize = size, lineHeight = 22.sp, fontFamily = family, softWrap = false)
+        }
+    }) { measurables, _ ->
+        val placed = measurables.map { it.measure(Constraints()) }
+        val rubies = placed.filterIndexed { k, _ -> k % 2 == 0 }
+        val bases = placed.filterIndexed { k, _ -> k % 2 == 1 }
+        // English has nothing above it, so a reading may run a whole character over it; a kana still
+        // takes only half of its own width ([RubyFit]).
+        val reach = size.toPx() * 2
+        val boxes = pieces.mapIndexed { n, (p, showRuby) -> p.box(bases[n].width, rubies[n].width, showRuby) }
+        val places = RubyFit.places(boxes, reach, after = if (after) reach else 0f, before = if (before) reach else 0f)
+        val widths = places.map { it.width.roundToInt() }
+        val rubyHeight = rubies.maxOfOrNull { it.height } ?: 0
+        layout(widths.sum(), rubyHeight + (bases.maxOfOrNull { it.height } ?: 0)) {
+            var x = 0
+            pieces.indices.forEach { n ->
+                val baseX = x + places[n].baseAt.roundToInt()
+                rubies[n].placeRelative(baseX + (bases[n].width - rubies[n].width) / 2, 0)
+                bases[n].placeRelative(baseX, rubyHeight)
+                x += widths[n]
+            }
         }
     }
 }

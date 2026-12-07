@@ -338,6 +338,11 @@ internal fun StoryWord(
     cue: Boolean = false,
     /** The width of the bare kana starting the next word, which this word's last reading may overhang. */
     after: Float = 0f,
+    /**
+     * The width of the end of the word before it on its line, when that draws no reading, which this word's first
+     * reading may overhang (一日中, #1170). Only drawn: lines are broken without it, so it never moves a line or page.
+     */
+    before: Float = 0f,
 ) {
     val unknown = !plain && reading.isUnknown(word)
     val indigo = MaterialTheme.colorScheme.secondary
@@ -404,7 +409,7 @@ internal fun StoryWord(
         val rubies = placed.filterIndexed { k, _ -> k % 2 == 0 }
         val bases = placed.filterIndexed { k, _ -> k % 2 == 1 }
         val boxes = pieces.mapIndexed { n, piece -> piece.box(bases[n].width, rubies[n].width, showRuby) }
-        val places = RubyFit.places(boxes, size.toPx(), after)
+        val places = RubyFit.places(boxes, size.toPx(), after, before)
         val widths = places.map { it.width.roundToInt() }
         val rubyHeight = rubies.maxOfOrNull { it.height } ?: 0
         layout(widths.sum(), rubyHeight + (bases.maxOfOrNull { it.height } ?: 0)) {
