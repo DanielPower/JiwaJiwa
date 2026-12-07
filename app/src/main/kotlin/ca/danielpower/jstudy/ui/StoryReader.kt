@@ -333,6 +333,9 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                 audio -> AudioMenu(speech, noVoice, vm::setSpeechRate)
                 openNote != null -> NoteCard(openNote, reading, style.font.family)
                 o == null -> {
+                    // The grammar it names gets romaji over kana not practised yet, as the lesson's header does (#1174).
+                    val names = reading.lesson == null && !reading.warmUp && !reading.nothingNew && reading.marksGrammar
+                    val romaji = names && romajiPieces(reading.teachesForms, reading.unreadKana) != null
                     // Says what the red and the blue mean, in their colours, since a newcomer could take them for mistakes or links.
                     val line = buildAnnotatedString {
                         val red = SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
@@ -362,7 +365,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                         if (topic != null) {
                             withStyle(blue) { append("Blue") }
                             append(" is this chapter's grammar, ")
-                            withStyle(blue) { append(reading.teachesForms) }
+                            withStyle(blue) { append(hintForms(reading.teachesForms, romaji)) }
                             append(" (${inSentence(reading.teachesMeaning)}). ")
                         }
                         // Every chapter says how the pane works, the first ones (which all teach grammar) too.
@@ -371,9 +374,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                     val style = MaterialTheme.typography.bodyMedium
                     val color = MaterialTheme.colorScheme.onSurfaceVariant
                     val modifier = Modifier.align(Alignment.Center).verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 4.dp)
-                    // The grammar it names gets romaji over kana not practised yet, as the lesson's header does (#1174).
-                    val names = reading.lesson == null && !reading.warmUp && !reading.nothingNew && reading.marksGrammar
-                    if (names && romajiPieces(reading.teachesForms, reading.unreadKana) != null) {
+                    if (romaji) {
                         RomajiText(line, reading.unreadKana, style.copy(color = color), modifier.fillMaxWidth(), Alignment.CenterHorizontally)
                     } else {
                         Text(line, style = style, color = color, textAlign = TextAlign.Center, modifier = modifier)
