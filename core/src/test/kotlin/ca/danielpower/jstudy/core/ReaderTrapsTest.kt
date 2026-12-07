@@ -768,10 +768,14 @@ class ReaderTrapsTest {
         val root = File("..")
         assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
         StoryTools.open(root).use { tools ->
-            val names = setOf("マイ", "セラ", "マナ", "ユキ", "ソラ", "リン", "ミカ", "マル", "ショウ")
-            val wrong = listOf("マイク", "マイカー", "セラー", "マナー", "ユキダルマ", "ソラマメ", "リンゴ", "ミカン", "マルチ", "ショウガ").mapNotNull { word ->
-                val first = tools.reader.words("${word}だ。", names = names).first()
-                if (first.surface == word && first.kind == WordKind.WORD) null else "$word: ${first.surface}/${first.kind}"
+            val names = setOf("マイ", "セラ", "マナ", "ユキ", "ソラ", "リン", "ミカ", "マル", "ショウ", "ケンタ")
+            // ケンタッキー too: the ッ that draws ケンタ out is only taken in when no longer word starts there.
+            // It's read whole, as the place the tokenizer files it as, the same as with no cast names at all.
+            val wrong = listOf("マイク", "マイカー", "セラー", "マナー", "ユキダルマ", "ソラマメ", "リンゴ", "ミカン", "マルチ", "ショウガ", "ケンタッキー").mapNotNull { word ->
+                val first = tools.reader.words("${word}に行った。", names = names).first()
+                val alone = tools.reader.words("${word}に行った。").first()
+                val want = if (word == "ケンタッキー") WordKind.NAME else WordKind.WORD
+                if (first.surface == word && first.kind == want && first.wordId == alone.wordId) null else "$word: ${first.surface}/${first.kind}"
             }
             assertEquals(emptyList(), wrong)
         }
