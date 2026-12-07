@@ -28,6 +28,7 @@ import ca.danielpower.jstudy.core.Kanji
 import ca.danielpower.jstudy.core.Kanjis
 import ca.danielpower.jstudy.core.LocalWord
 import ca.danielpower.jstudy.core.MasteryRules
+import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.RenshuuImport
 import ca.danielpower.jstudy.core.SittingPace
@@ -1202,6 +1203,7 @@ class Repository internal constructor(
             startAfter = path.filter { it.atLevel }.singleOrNull()?.series?.title,
             pathAtLevel = path.isNotEmpty() && start.story >= path.size,
             pathWaits = pathWaits(path, next),
+            lessonKana = if (next is NextUp.Read && next.kind == ReadKind.LESSON) kanaState().unread else emptySet(),
         )
     }
 

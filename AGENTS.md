@@ -293,7 +293,8 @@ version 9 deleted the old kana cards):
   its kana is unread. The word pane and the review card show romaji while
   a kana isn't Clear; in the pane a changed form's follows its dictionary
   form's, "ku · ru → ki · ta" (one line or just "ki · ta"), and a grammar
-  point's pattern has romaji over it (#244). The first chapter you open that uses し, ち, つ,
+  point's pattern has romaji over it (#244). So has the Japanese in
+  Home's lesson card title, as the lesson's header does (#1113). The first chapter you open that uses し, ち, つ,
   を, a small っ, or は or へ as a particle, while that kana isn't Clear,
   adds a one-line 注 note after the paragraph it's first in ("は is ha; as
   a particle it's said wa."), unless the chapter's own note says it

@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,6 +61,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -78,6 +81,7 @@ import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.lessonsThen
 import ca.danielpower.jstudy.core.lockReason
+import ca.danielpower.jstudy.core.romajiPieces
 import ca.danielpower.jstudy.core.WordsWait
 import ca.danielpower.jstudy.core.waitsLine
 import ca.danielpower.jstudy.core.wordsWaitedFor
@@ -217,6 +221,8 @@ internal class NextContent(
     val progress: Float? = null,
     /** What TalkBack says tapping the card does, when "Double tap to activate" wouldn't say enough. */
     val clickLabel: String? = null,
+    /** Kana to put romaji over in [title], for a title that names Japanese. */
+    val unreadKana: Set<String> = emptySet(),
 )
 
 /**
@@ -287,7 +293,7 @@ internal fun homeBranch(repo: Repository, d: Dashboard): SeriesEntry? {
 internal fun NextContent.naming(branch: SeriesEntry?, genre: String? = null, open: (Long) -> Unit): NextContent {
     val chapter = branch?.next ?: return this
     val name = listOfNotNull(branch.series.title, genre).joinToString(" · ")
-    return NextContent(tag, tagColor, title, sub, onClick, "New story: $name", { open(chapter.story.id) }, progress = progress, clickLabel = clickLabel)
+    return NextContent(tag, tagColor, title, sub, onClick, "New story: $name", { open(chapter.story.id) }, progress = progress, clickLabel = clickLabel, unreadKana = unreadKana)
 }
 
 @Composable
@@ -338,7 +344,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
                     letterSpacing = 1.sp,
                     color = c.tagColor,
                 )
-                Text(c.title, style = MaterialTheme.typography.titleMedium)
+                CardTitle(c.title, c.unreadKana)
                 if (c.sub.isNotEmpty()) {
                     Text(c.sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -364,6 +370,33 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.clickable(onClick = c.onAlt).padding(horizontal = 2.dp, vertical = 4.dp),
             )
+        }
+    }
+}
+
+/**
+ * The next-step card's title. A lesson's names its grammar in Japanese ("だ / です, then Ch. 1"), so it gets romaji
+ * over the kana in [unread] as the lesson's own header does (#1113), a word at a time so it still wraps. TalkBack
+ * hears the title as written.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun CardTitle(title: String, unread: Set<String>) {
+    val style = MaterialTheme.typography.titleMedium
+    if (romajiPieces(title, unread) == null) {
+        Text(title, style = style)
+        return
+    }
+    ProvideTextStyle(style) {
+        FlowRow(
+            Modifier.clearAndSetSemantics { text = AnnotatedString(title) },
+            horizontalArrangement = Arrangement.spacedBy(with(LocalDensity.current) { (style.fontSize * 0.25f).toDp() }),
+        ) {
+            // A slash stays with the form before it, so no line starts with one.
+            for (word in title.replace(" /", "\u00a0/").split(' ')) {
+                // Romaji larger than a story's ratio would give at this size, as in the pane's notes.
+                WrittenJapanese(word, unread, style.fontSize, Gothic, Modifier.align(Alignment.Bottom), weight = style.fontWeight, rubySize = 10.sp)
+            }
         }
     }
 }
@@ -461,6 +494,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     open,
                     alt,
                     altClick,
+                    unreadKana = d.lessonKana,
                 )
                 ReadKind.NEXT -> NextContent("Next", colors.primary, chapterName(e), seriesLine(e, c), open, alt, altClick)
                 // Added behind where you'd read to (#374): new, not a step back.

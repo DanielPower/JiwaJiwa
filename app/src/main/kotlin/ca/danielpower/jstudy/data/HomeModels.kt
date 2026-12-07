@@ -98,6 +98,8 @@ data class Dashboard(
     val branchGenre: String? = null,
     /** The story on your path, when its next chapter waits on new words and Home offers another ([pathWaitsOnWords], #946). */
     val pathWaits: WordsWait? = null,
+    /** While the card leads with a lesson, the kana not practised yet, for romaji over its title (#1113). */
+    val lessonKana: Set<String> = emptySet(),
 )
 
 /** A chapter you've read to read again, and how many of its words reading it would review. */
