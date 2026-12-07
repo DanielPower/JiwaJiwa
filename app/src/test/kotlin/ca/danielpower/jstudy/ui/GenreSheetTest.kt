@@ -1,15 +1,22 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import ca.danielpower.jstudy.core.Genre
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -58,5 +65,16 @@ class GenreSheetTest {
         assertEquals(emptyList<String>(), done)
         compose.onNodeWithText("Food").performClick()
         compose.onNodeWithText("Done").assertIsEnabled()
+    }
+
+    @Test
+    fun `the buttons stay on screen below a list too long to fit`() {
+        val many = (1..30).map { Genre("g$it", "Genre $it") }
+        compose.setContent { MaterialTheme { Box(Modifier.height(300.dp)) { GenreSheet(many, liked = emptySet()) {} } } }
+        compose.onNodeWithText("Done").assertIsDisplayed()
+        compose.onNodeWithText("Anything is fine").assertIsDisplayed()
+        compose.onNodeWithText("Genre 30").assertIsNotDisplayed()
+        compose.onNodeWithText("Genre 30").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Done").assertIsDisplayed()
     }
 }

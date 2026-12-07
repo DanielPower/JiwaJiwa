@@ -525,15 +525,23 @@ internal const val GENRES_HELP = "The library has stories of every kind. The kin
 @Composable
 internal fun GenreSheet(genres: List<Genre>, liked: Set<String>, onDone: (List<String>) -> Unit) {
     var picked by rememberSaveable { mutableStateOf(genres.map { it.id }.filter { it in liked }) }
-    Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(GENRES_QUESTION, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-        Text(GENRES_HELP, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        GenreChecklist(genres, picked) { picked = it }
-        PrimaryButton(onClick = { onDone(picked) }, enabled = picked.isNotEmpty(), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Done") }
-        SecondaryButton(onClick = { onDone(emptyList()) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Anything is fine") }
+    Column(Modifier.fillMaxWidth()) {
+        // The question and list scroll, fading out while there's more, so the buttons are on screen from the start (#1129).
+        Column(
+            Modifier.weight(1f, fill = false).fillMaxWidth().scrollWithFade(rememberScrollState(), fade = 48.dp).padding(horizontal = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(GENRES_QUESTION, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            Text(GENRES_HELP, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            GenreChecklist(genres, picked) { picked = it }
+        }
+        Column(
+            Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            PrimaryButton(onClick = { onDone(picked) }, enabled = picked.isNotEmpty(), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Done") }
+            SecondaryButton(onClick = { onDone(emptyList()) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Anything is fine") }
+        }
     }
 }
 
