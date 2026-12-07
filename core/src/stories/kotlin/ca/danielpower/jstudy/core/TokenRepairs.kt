@@ -656,10 +656,13 @@ internal object TokenRepairs {
 
     /** A token read as the wrong word, given the tokens around it. */
     val WORD_REPAIRS: List<Repair<Morpheme>> = listOf(
-        // おる after て (しております, 伺っております) is the humble いる, the word the 敬語 lesson teaches, read as a word of
-        // its own rather than as the ～ている ending of the verb before it (#1159).
-        Repair("おる after て is a word", "支配人を、しております。") {
-            if (t.pos == "動詞" && t.pos2 == "非自立" && t.base == "おる" && prev?.let { it.pos == "助詞" && it.base in setOf("て", "で") } == true) {
+        // おります after て (しております, 伺っております) is the humble いる, the word the 敬語 lesson teaches, read as a
+        // word of its own rather than as the ～ている ending of the verb before it (#1159). Only before
+        // ます: a plain 住んでおる isn't speaking up to anyone.
+        Repair("おります after て is a word", "支配人を、しております。") {
+            if (t.pos == "動詞" && t.pos2 == "非自立" && t.base == "おる" && prev?.let { it.pos == "助詞" && it.base in setOf("て", "で") } == true &&
+                next?.let { it.pos == "助動詞" && it.base == "ます" } == true
+            ) {
                 t.copy(pos2 = "自立")
             } else {
                 null

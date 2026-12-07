@@ -57,6 +57,8 @@ class ReaderTrapsTest {
         // おる after て is the humble いる, a word of its own (#1159), which the 敬語 lesson teaches.
         Case("支配人を、しております。", "おります", "おる", "おります", "おる", "keigo"),
         Case("支配人を、しております。", "して", "する", "して", "する"),
+        // But a plain ～ておる speaks up to no one: it stays the verb's ～ている.
+        Case("ここに住んでおる。", "住んでおる", "住む", "すんでおる", "すむ", "te-iru"),
         Case("ありがとうって言った。", "ありがとう", "ありがとう", "ありがとう", "ありがとう"),
         Case("よし、行こう！", "よし", "よし", "よし", "よし"),
         Case("いつか、行きたい。", "いつか", "いつか", "いつか", "いつか"),
