@@ -2446,11 +2446,11 @@
   {
     "id": "nitotte",
     "title": "～にとって",
-    "title_en": "for, to (someone)",
+    "title_en": "to (someone), from someone's point of view",
     "points": [
       "nitotte"
     ],
-    "summary": "Anyone says ～にとって, in casual talk or in writing, to say whose point of view something is from: 私にとって, for me.",
+    "summary": "Anyone says ～にとって, in casual talk or in writing, to say whose point of view something is from: 私にとって, to me.",
     "parts": [
       [
         "あの人にとって、ジンベエは家族なんだ。",
@@ -2460,10 +2460,11 @@
       [
         "私にとっては、仕事ですけど。",
         "To me, it's a job."
-      ]
+      ],
+      "It isn't the \"for\" of doing something for someone. That's ～のために: 家族のために働く, I work for my family."
     ],
     "more": [
-      "It's for what something is or how it seems to someone: 子供にとって難しい, hard for a child. To say you do something for someone, it's ～のために: 家族のために働く, I work for my family."
+      "It's for what something is or how it seems to someone: 子供にとって難しい, hard for a child."
     ]
   }
 ]

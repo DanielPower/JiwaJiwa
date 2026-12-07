@@ -147,7 +147,8 @@ Study and scheduling:
   today" Home is the main button and Study more the quieter one, and its line
   names English → Japanese cards only when it would bring some in (#606).
 - Interjections of one kana (あ, え, お, む; core `NotReviewed`, a list
-  of JMdict ids, #1116, Lesson Planner) never become cards: they stay
+  of JMdict ids, #1116, Lesson Planner), and laughter (ははは, #1211),
+  never become cards: they stay
   tappable in the reader with their gloss, in plain ink, but a chapter
   doesn't count them as new words (its allowance, Home's and the lock
   sheets' counts), finishing it doesn't start them, the end page leaves

@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** One-kana interjections stay tappable but never become cards (#1116). */
+/** One-kana interjections and laughter stay tappable but never become cards (#1116, #1211). */
 class NotReviewedTest {
     private val ah = 2394370L
     private val yeah = 1001090L
@@ -43,17 +43,17 @@ class NotReviewedTest {
     }
 
     @Test
-    fun `each word left out is an interjection of one kana in the dictionary`() {
+    fun `each word left out is an interjection of one kana, or a laugh, in the dictionary`() {
         val db = StoryTools.dictionary(File(".."))
         assumeTrue(db.exists(), "dictionary not built")
         DriverManager.getConnection("jdbc:sqlite:${db.path}").use { sql ->
             for (id in NotReviewed.IDS) {
-                sql.prepareStatement("SELECT w.kanji, w.kana, s.pos FROM word w JOIN sense s ON s.word_id = w.id WHERE w.id = ? ORDER BY s.ord LIMIT 1").use { q ->
+                sql.prepareStatement("SELECT w.kanji, w.kana, s.pos, s.gloss FROM word w JOIN sense s ON s.word_id = w.id WHERE w.id = ? ORDER BY s.ord LIMIT 1").use { q ->
                     q.setLong(1, id)
                     val r = q.executeQuery()
                     assertTrue(r.next(), "$id isn't in the dictionary")
                     assertEquals(null, r.getString(1), "$id has kanji")
-                    assertEquals(1, r.getString(2).length, "$id is longer than one kana")
+                    assertTrue(r.getString(2).length == 1 || "laugh" in r.getString(4), "$id is longer than one kana and isn't a laugh")
                     assertTrue("\"int\"" in r.getString(3), "$id isn't an interjection")
                 }
             }
@@ -67,6 +67,9 @@ class NotReviewedTest {
         StoryTools.open(root).use { tools ->
             val words = tools.reader.words("あ、そうか。", emptyMap())
             assertEquals(ah, words.first { it.surface == "あ" }.wordId)
+            val laugh = tools.reader.words("「ははは。それでいいよ。」", emptyMap()).first { it.surface == "ははは" }
+            assertEquals(2826615L, laugh.wordId)
+            assertFalse(laugh.counts)
         }
     }
 }
