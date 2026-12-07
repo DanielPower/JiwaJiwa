@@ -18,7 +18,8 @@ class WordReplay private constructor() {
         var since: Long? = null
 
         /**
-         * Whether a row of [kind] is your own use of it. Reading a word your level filled in isn't: a story
+         * Whether a row of [kind] is your own use of it. Counting it differently means bumping [RULES].
+         * Reading a word your level filled in isn't: a story
          * shows hundreds of them in a few days, which looked like that many learned (#1187).
          */
         fun used(kind: LogKind) = if (filled) kind == LogKind.ANSWER else kind != LogKind.KNOWN
@@ -123,6 +124,7 @@ class WordReplay private constructor() {
         }
     }
 
+    /** The replay to save and carry on later with [fromBytes]. Saving it another way means bumping [RULES]. */
     fun toBytes(): ByteArray {
         val b = ByteBuffer.allocate(12 + words.size * 45 + (known.size + mastered.size) * 12)
         b.putInt(words.size)
@@ -141,6 +143,12 @@ class WordReplay private constructor() {
 
     companion object {
         private const val NONE = -1
+
+        /**
+         * The version of how a replay counts ([Track.used], [Track]) and saves ([toBytes]). Bump it with any
+         * change to them, so a replay saved by an older version is replayed afresh, not carried on (#1193).
+         */
+        const val RULES = 2
 
         /** The replay of the whole log, [changes] oldest first, for the [started] words. */
         fun of(started: List<StartedWord>, changes: List<MasteryChange>): WordReplay = WordReplay().apply {

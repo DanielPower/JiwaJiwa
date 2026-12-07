@@ -102,9 +102,10 @@ internal class WordGraph(private val store: ProgressStore, private val file: Fil
     companion object {
         /** The words graph covers at least this many days, so a new start isn't a single point. */
         const val MIN_DAYS = 7
-        /** Bump it when [WordReplay] counts differently or saves another way, so older saves are replayed afresh. */
-        private const val VERSION = 2
-        /** The save's format, with the mastery that counts as known and mastered, which its steps are built on. */
-        private val FORMAT = listOf(VERSION, MasteryRules.HIDE_AT, MasteryRules.OFF_AT).hashCode()
+        /**
+         * The save's format: [WordReplay.RULES], which changes when the replay counts or saves another way, and the
+         * mastery that counts as known and mastered, which its steps are built on. Another means a full replay.
+         */
+        internal val FORMAT = listOf(WordReplay.RULES, MasteryRules.HIDE_AT, MasteryRules.OFF_AT).hashCode()
     }
 }

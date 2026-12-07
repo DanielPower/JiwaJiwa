@@ -240,6 +240,26 @@ class WordGraphTest {
     }
 
     @Test
+    fun `a save in another format is replayed in full`() {
+        history()
+        shown(110)
+        graph.save()
+        // A save from before the replay's rules or the mastery thresholds changed: the same rows under another header.
+        val bytes = file.readBytes()
+        java.nio.ByteBuffer.wrap(bytes).putInt(0, WordGraph.FORMAT + 1)
+        file.writeBytes(bytes)
+        val cold = WordGraph(store, file)
+        val started = store.startedWords()
+        assertEquals(cold.replay(started, active.minOrNull(), 110), cold.of(started, active, 110))
+        assertEquals(1, cold.fullReplays)
+        // Saved again in its own format, the next cold start carries on.
+        cold.save()
+        val again = WordGraph(store, file)
+        again.of(started, active, 110)
+        assertEquals(0, again.fullReplays)
+    }
+
+    @Test
     fun `a cold start after a row is deleted from the middle of the log replays the whole log`() {
         history()
         val middle = log(1, day = 105, before = 45, after = 60)
