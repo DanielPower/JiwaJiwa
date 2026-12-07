@@ -408,7 +408,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             counts = counts,
             canUndo = undo != null,
             comesBackHint = s.comesBackHint,
-            progress = sitting.at(s.asksLeft),
+            progress = sitting.at(s.asksLeft(now())),
         )
     }
 

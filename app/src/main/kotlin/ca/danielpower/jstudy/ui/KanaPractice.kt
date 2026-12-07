@@ -105,7 +105,7 @@ internal class KanaPractice(private val host: FlowHost) {
             kanaFromReviewTab = _screen.value is Screen.ReviewTab
             kanaCheckedBefore = 0
             sitting.start()
-            cardsAfter = if (thenCards) repo.session(at).asksLeft else 0
+            cardsAfter = if (thenCards) repo.session(at).asksLeft(at) else 0
         }
         if (warmUp == null) kanaThenStory = null
         kanaThenCards = thenCards
