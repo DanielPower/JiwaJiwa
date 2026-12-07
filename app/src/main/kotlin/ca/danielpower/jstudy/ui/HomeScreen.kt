@@ -246,7 +246,7 @@ internal fun kanaLeading(next: NextUp<ChapterEntry>, kana: KanaCounts?, warmUpsD
     }
 }
 
-private fun kanaLeading(d: Dashboard): KanaCounts? = kanaLeading(d.next, d.kana, d.warmUpsDone != null, d.warmUpPractice)
+private fun kanaLeading(d: Dashboard): KanaCounts? = kanaLeading(d.next, d.kana, d.warmUpsDone != null, d.warmUpRow > 0)
 
 /**
  * The card's title for a warm-up whose sitting asks [kana]'s checks before its row: "Kana check, then Warm-up 4",
@@ -254,6 +254,20 @@ private fun kanaLeading(d: Dashboard): KanaCounts? = kanaLeading(d.next, d.kana,
  */
 internal fun checksThenWarmUp(e: ChapterEntry, kana: KanaCounts?, warmUpPractice: Boolean): String? =
     "Kana check, then ${shortName(e)}".takeIf { e.warmUp && warmUpPractice && (kana?.check ?: 0) > 0 }
+
+/**
+ * Under [checksThenWarmUp]'s title: the kana its sitting asks and how long they take, as on the other kana
+ * cards (#1226): "15 kana to check, 5 new · About 4 minutes". The new ones are the warm-up's own [row], which
+ * is all the sitting brings in. It takes the story's line's place, so the card is no taller at large text.
+ */
+internal fun checksThenWarmUpLine(kana: KanaCounts, row: Int, pace: SittingPace = SittingPace.DEFAULT): String =
+    kanaTimeLine(kana.copy(new = row, held = 0, sets = 1), pace)
+
+/** The kana a sitting asks, then about how long it takes with any [cards] after them, at your own [pace]. */
+private fun kanaTimeLine(kana: KanaCounts, pace: SittingPace, cards: Int = 0, due: CardsDue = CardsDue()): String {
+    val minutes = Suggest.sittingMinutes(kana, cards, pace, due)
+    return listOfNotNull(kanaCardCount(kana), "About $minutes minute" + if (minutes == 1) "" else "s").joinToString(" · ")
+}
 
 /**
  * Home's card once the day's warm-ups are done (#1147): "Good for today", with a 済 and no button, the next
@@ -277,11 +291,18 @@ internal class KanaCard(val tag: String, val title: String, val sub: String, val
  * Home's card while [kana] lead (#842): one sitting with one time, the kana and then the reviews the tap
  * runs ("Kana, then 34 words" over "40 kana to check · About 11 minutes", at your own [pace], #927), the kana counted ([kanaCardCount], #1198). The
  * time counts every answer the words take ([due]: a word started yesterday comes back at each learning step, #1114). The
- * "or" line names the chapter to read first instead, with its story ("or read Arrival 9 first").
+ * "or" line names the chapter to read first instead, with its story ("or read Arrival 9 first"). Once the day's
+ * warm-ups are [done], the next one isn't something to read first (#1225): the line is the stop card's "or one
+ * more warm-up", with the same caution past the day's allowance and the same ceiling ([KanaOffer], #1198).
  */
-internal fun kanaCard(kana: KanaCounts, first: KanaFirst<ChapterEntry>, pace: SittingPace = SittingPace.DEFAULT, due: CardsDue = CardsDue()): KanaCard {
+internal fun kanaCard(
+    kana: KanaCounts,
+    first: KanaFirst<ChapterEntry>,
+    pace: SittingPace = SittingPace.DEFAULT,
+    due: CardsDue = CardsDue(),
+    done: WarmUpsDone? = null,
+): KanaCard {
     val cards = first.reviews
-    val minutes = Suggest.sittingMinutes(kana, cards, pace, due)
     val read = when (val then = first.then) {
         is NextUp.Read -> then.chapter
         is NextUp.Review -> then.orRead
@@ -295,10 +316,11 @@ internal fun kanaCard(kana: KanaCounts, first: KanaFirst<ChapterEntry>, pace: Si
             else -> "Kana practice"
         },
         if (cards > 0) "Kana, then $cards " + (if (cards == 1) "word" else "words") else "Kana",
-        listOfNotNull(kanaCardCount(kana), "About $minutes minute" + if (minutes == 1) "" else "s").joinToString(" · "),
+        listOfNotNull(kanaTimeLine(kana, pace, cards, due), done?.offer?.line).joinToString("\n"),
         cards,
         read?.item,
-        read?.item?.let { "$verb ${storyChapter(it)} first" },
+        if (done != null) ONE_MORE_WARM_UP.lowercase().takeIf { done.offer.made }
+        else read?.item?.let { "$verb ${storyChapter(it)} first" },
     )
 }
 
@@ -351,7 +373,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
         ?: nextContent(d.next, d, vm).naming(d.branch, d.branchGenre) { vm.openStory(it) }
     val kana = kanaLeading(d)
     val c = if (kana == null) story else {
-        val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway), d.sittingPace, d.cardsDue)
+        val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway), d.sittingPace, d.cardsDue, d.warmUpsDone)
         NextContent(
             card.tag,
             // Ochre, the colour of what you're still learning, like the learning count.
@@ -517,10 +539,10 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             val other = next.orRead?.item
             val alt = next.orRead?.let(::orReadLine) ?: reviewAlt(next.orReview)
             val altClick: () -> Unit = if (other != null) ({ vm.openStory(other.story.id) }) else vm::startReview
-            val checksFirst = checksThenWarmUp(e, d.kana, d.warmUpPractice)
+            val checksFirst = checksThenWarmUp(e, d.kana, d.warmUpRow > 0)
             if (checksFirst != null && next.kind != ReadKind.CONTINUE) {
                 // Ochre, as kana practice leading the card is: the checks come first.
-                return NextContent("Today's practice", colors.tertiary, checksFirst, seriesLine(e, c), open, alt, altClick)
+                return NextContent("Today's practice", colors.tertiary, checksFirst, checksThenWarmUpLine(d.kana!!, d.warmUpRow, d.sittingPace), open, alt, altClick)
             }
             when (next.kind) {
                 ReadKind.START -> NextContent("Start here", colors.primary, chapterName(e), startReason(d.start, d.startAfter, invite = true, pathAtLevel = d.pathAtLevel) ?: seriesLine(e, c), open, alt, altClick)

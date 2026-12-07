@@ -376,7 +376,9 @@ version 9 deleted the old kana cards):
   tomorrow" with a 済 and the quick check's time, and "or one more
   warm-up" under it; a warm-up's end page has "Good for today" (Home) as
   its button and "One more warm-up" as a quiet link (core
-  `Suggest.warmUpsDone`). Both give a reason to stop, with the new kana
+  `Suggest.warmUpsDone`). While that holds and a check leads the card, its
+  "or" line is "or one more warm-up" too, not "or read Warm-up 4 first",
+  with the stop's own warning past the allowance and ceiling (#1225). Both give a reason to stop, with the new kana
   today really brought: "15 new kana is enough for one day. They'll stick
   better after a night's sleep." (#1175). Today's new kana at the day's
   allowance (below) or past it make it "Good for today" too, after however
@@ -385,7 +387,10 @@ version 9 deleted the old kana cards):
   days.", and the end page then drops its own "checks them again" sentence
   (#1228, `KanaState.stopOffer`); at twice it, there's no one more warm-up
   and the line ends "More come tomorrow.". Nothing is blocked, and a check due that evening
-  leads the card. Day 2 is warm-ups 4 and 5, then Arrival 1. Everyone else never sees them, and the main path doesn't depend on
+  leads the card. Day 2 is warm-ups 4 and 5, then Arrival 1; while checks
+  are due, its card is "Kana check, then Warm-up 4" over the kana and time
+  as the other kana cards give them ("15 kana to check, 5 new · About 4
+  minutes", in place of the story's line, #1226). Everyone else never sees them, and the main path doesn't depend on
   them (the solver runs without them).
 - Kana practice lives on the Review tab: a Kana section above Today, and
   Start studying runs due kana first, then the cards. Home's Next card

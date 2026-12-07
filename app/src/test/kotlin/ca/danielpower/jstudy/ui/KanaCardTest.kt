@@ -5,6 +5,7 @@ import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.Chapter
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.core.KanaCounts
+import ca.danielpower.jstudy.core.KanaOffer
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.PathSeries
 import ca.danielpower.jstudy.core.PathStory
@@ -13,6 +14,7 @@ import ca.danielpower.jstudy.core.SittingPace
 import ca.danielpower.jstudy.core.StepGap
 import ca.danielpower.jstudy.core.StoryRow
 import ca.danielpower.jstudy.core.Suggest
+import ca.danielpower.jstudy.data.WarmUpsDone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -133,6 +135,37 @@ class KanaCardTest {
         assertNull(kanaLeading(next, yesterday.copy(check = 0), warmUpsDone = false, warmUpPractice = true))
         // A chapter is never titled so.
         assertNull(checksThenWarmUp(arrival9.item, yesterday, warmUpPractice = true))
+    }
+
+    @Test
+    fun `the checks-then-warm-up card counts the kana and the time as the other kana cards do (#1226)`() {
+        val yesterday = KanaCounts(new = 5, check = 15, clear = 0, total = 105, learning = 15, sets = 1)
+        assertEquals("15 kana to check, 5\u00A0new · About 4 minutes", checksThenWarmUpLine(yesterday, row = 5))
+        assertEquals(card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0), kana = yesterday).sub, checksThenWarmUpLine(yesterday, row = 5))
+        // The sitting brings in the warm-up's own row and no other: not today's other sets, held or not.
+        assertEquals(checksThenWarmUpLine(yesterday, row = 5), checksThenWarmUpLine(yesterday.copy(new = 0, held = 8, sets = 2), row = 5))
+    }
+
+    @Test
+    fun `once today's warm-ups are done, the check card offers one more, not the next one first (#1225)`() {
+        val warm4 = chapter("Kana Prologue", 4, chapters = 5, prologue = true)
+        val next = NextUp.Read(warm4, ReadKind.NEXT, orReview = 0)
+        val evening = KanaCounts(new = 0, check = 15, clear = 0, total = 105, learning = 15)
+        fun card(kind: KanaOffer.Kind, learned: Int = 15) =
+            kanaCard(evening, Suggest.kanaFirst(next, 0), done = WarmUpsDone(warm4.item, learned, KanaOffer(learned, kind)))
+
+        val open = card(KanaOffer.Kind.OPEN)
+        assertEquals("or one more warm-up", "or ${open.alt}")
+        assertEquals(warm4.item, open.read)
+        assertEquals(kanaCard(evening, Suggest.kanaFirst(next, 0)).sub, open.sub)
+        // Past the day's allowance it carries the extra-checks line, as "Learn 5 more" does (#1198).
+        val caution = card(KanaOffer.Kind.CAUTION)
+        assertEquals("one more warm-up", caution.alt)
+        assertEquals("You've learned 15 new kana today. Each one adds checks over the next few days.", caution.sub.substringAfter('\n'))
+        // Past twice it, nothing more is offered, and the card says when more come.
+        val stopped = card(KanaOffer.Kind.STOPPED, learned = 30)
+        assertNull(stopped.alt)
+        assertEquals("You've learned 30 new kana today. More come tomorrow.", stopped.sub.substringAfter('\n'))
     }
 
     @Test
