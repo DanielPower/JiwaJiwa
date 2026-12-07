@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -28,7 +31,13 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -221,6 +230,7 @@ private fun RomajiGlyph(kana: String, sound: String?) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ColumnScope.LevelPage(state: Screen.Setup, vm: AppViewModel) {
     Title("Your level")
@@ -228,17 +238,33 @@ private fun ColumnScope.LevelPage(state: Screen.Setup, vm: AppViewModel) {
         "Words are grouped by the levels of the JLPT, the Japanese-Language Proficiency Test. " +
             "N5 is the first level and N1 the last.",
     )
+
+    // The choice and what it does come first, so a tap's effect isn't below the Back and Next bar (#1185).
+    SectionLabel("Which level can you already read?", Modifier.padding(top = 8.dp))
+    var picked by remember { mutableStateOf(false) }
+    val effect = remember { BringIntoViewRequester() }
+    ReadLevelChips(state.readLevel) { level ->
+        picked = true
+        vm.editSetup { it.copy(readLevel = level) }
+    }
+    Column(Modifier.bringIntoViewRequester(effect), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (state.readLevel == ReadLevel.NONE) {
+            Help("You start from the first story, and every word is new.")
+        } else {
+            ReadLevelSummary(state.readLevel, state.levelCounts)
+            Help("They come back for review now and then, spread out. Stories start where you are.")
+        }
+    }
+    // At large text it can still be further down than the screen, so a pick scrolls to it.
+    LaunchedEffect(state.readLevel, picked) {
+        if (!picked) return@LaunchedEffect
+        withFrameNanos {}
+        effect.bringIntoView()
+    }
+
+    SectionLabel("What the levels mean", Modifier.padding(top = 8.dp))
     Example("None", LEVEL_NAMES.getValue(ReadLevel.NONE), LEVEL_BLURBS.getValue(ReadLevel.NONE))
     for (level in 5 downTo 1) Example("N$level", LEVEL_NAMES.getValue(level), LEVEL_BLURBS.getValue(level))
-
-    SectionLabel("Which level can you already read?", Modifier.padding(top = 8.dp))
-    ReadLevelChips(state.readLevel) { level -> vm.editSetup { it.copy(readLevel = level) } }
-    if (state.readLevel == ReadLevel.NONE) {
-        Help("You start from the first story, and every word is new.")
-    } else {
-        ReadLevelSummary(state.readLevel, state.levelCounts)
-        Help("They come back for review now and then, spread out. Stories start where you are.")
-    }
 }
 
 /** What each level's name means to a learner, shown on setup's level page and read out when its chip is picked. */

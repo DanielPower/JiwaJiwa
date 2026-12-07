@@ -1619,6 +1619,7 @@ class Repository internal constructor(
             unfinished = unfinished(),
             // Only asked before the first word, so the path isn't worked out for it after that.
             afterWarmUps = if (started) null else afterWarmUps(storyPath()),
+            kanaToday = store.count("SELECT COUNT(*) FROM kana_log WHERE day = ?", today) > 0,
         )
     }
 

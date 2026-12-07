@@ -37,6 +37,15 @@ class ReviewTabTest {
     }
 
     @Test
+    fun `done for today waits until something has been answered`() {
+        val quiet = dayOne.copy(started = true, kana = null)
+        assertEquals("Nothing due yet", reviewDoneTitle(quiet))
+        assertEquals("Done for today", reviewDoneTitle(quiet.copy(reviewedToday = 3)))
+        assertEquals("Done for today", reviewDoneTitle(quiet.copy(kanaToday = true)))
+        assertEquals("Done for now", reviewDoneTitle(quiet.copy(kana = waiting.copy(new = 0, later = 5), kanaToday = true)))
+    }
+
+    @Test
     fun `a chapter left part way is still named`() {
         assertEquals("Finish Ch. 1 to start reviewing its words", beforeFirstLine("Ch. 1", kanaWaiting = true))
     }

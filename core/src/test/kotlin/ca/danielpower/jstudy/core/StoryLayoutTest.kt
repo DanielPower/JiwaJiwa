@@ -89,7 +89,7 @@ class StoryLayoutTest {
                 FlowWord(word.surface, RubyFit.places(boxes, em, after).sumOf { it.width.toDouble() }.toFloat(), overhang = RubyFit.overhang(boxes, em, after))
             }
         }
-        val columns = Speech.columns(speakers.take(paragraphs.size)) { textWidth(it, em * nameRatio) }.map { it?.let { w -> w + em * nameGap } }
+        val columns = Speech.columns(speakers.take(paragraphs.size), width * Speech.MAX_NAME) { textWidth(it, em * nameRatio) + em * nameGap }
         val lines = flows.mapIndexed { p, flow -> HorizontalText.spoken(flow, width, columns.getOrNull(p) ?: 0f, em) }
         for ((p, paragraph) in lines.withIndex()) for ((n, line) in paragraph.withIndex()) {
             if (n == 0 || line.isEmpty() || !starts(flows[p][line.first].text) || nothingToCarry(flows[p], paragraph[n - 1])) continue
@@ -134,7 +134,8 @@ class StoryLayoutTest {
         val gap = cell * 0.45f
         val rows = ((height / cell).toInt() - 1).coerceAtLeast(4)
         val perPage = ((width + 2 * 24f + 2f - 2 * pagePadding + gap) / (cell + rubyCell + gap)).toInt().coerceAtLeast(1)
-        val names = Speech.columns(speakers.take(paragraphs.size)) { it.length * nameRatio }.map { it?.let { r -> kotlin.math.ceil(r + nameGap).toInt() } }
+        val longest = rows * Speech.MAX_NAME - nameGap
+        val names = Speech.columns(speakers.take(paragraphs.size), longest) { it.length * nameRatio }
         val runs = paragraphs.flatMapIndexed { p, words ->
             var start = true
             words.flatMap { word ->
@@ -143,7 +144,8 @@ class StoryLayoutTest {
                     val pieces = if (ruby && part.ruby != null) listOf(chars) else chars.map { listOf(it) }
                     pieces.filter { it.isNotEmpty() }.map { piece ->
                         val n = names.getOrNull(p)
-                        (if (n == null) VerticalRun(piece, start) else VerticalRun(piece, start, indent = n, wrapIndent = n + 1)).also { start = false }
+                        val indent = n?.let { r -> kotlin.math.ceil(r + nameGap).toInt() }
+                        (if (indent == null) VerticalRun(piece, start) else VerticalRun(piece, start, indent = indent, wrapIndent = if (n > longest) 1 else indent + 1)).also { start = false }
                     }
                 }
             }

@@ -142,12 +142,21 @@ data class Speech(val speaker: String?, val text: String) {
             listOf(ReadingWord(name, name, Kana.toHiragana(name), WordKind.NAME, null, emptyList(), listOf(Ruby(name, null))))
 
         /**
+         * The most of a line, or of a vertical column, a speaker's name takes
+         * beside its quote, with the gap after it: モモのばあちゃん left her
+         * words half the page (#1184).
+         */
+        const val MAX_NAME = 0.375f
+
+        /**
          * For each paragraph, the widest speaker name in its run of dialogue:
          * the paragraphs around it with speakers, unbroken by narration. A
          * run's quotes all start in line, and a long name only widens its own
-         * run. Null for narration.
+         * run. Null for narration. A name wider than [max] ([MAX_NAME] of the
+         * line) widens nothing: its paragraph gets its own width, so a page
+         * knows to set it apart, and the others line up without it (#1184).
          */
-        fun columns(speakers: List<String?>, width: (String) -> Float): List<Float?> {
+        fun columns(speakers: List<String?>, max: Float = Float.MAX_VALUE, width: (String) -> Float): List<Float?> {
             val out = MutableList<Float?>(speakers.size) { null }
             var start = 0
             while (start < speakers.size) {
@@ -157,8 +166,9 @@ data class Speech(val speaker: String?, val text: String) {
                 }
                 var end = start
                 while (end < speakers.size && speakers[end] != null) end++
-                val widest = (start until end).maxOf { width(speakers[it]!!) }
-                for (i in start until end) out[i] = widest
+                val widths = (start until end).map { width(speakers[it]!!) }
+                val widest = widths.filter { it <= max }.maxOrNull()
+                for (i in start until end) out[i] = widths[i - start].let { if (it > max) it else widest }
                 start = end
             }
             return out

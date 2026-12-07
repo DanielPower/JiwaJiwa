@@ -646,18 +646,10 @@ private fun HorizontalStory(
     }
     // Script style: a line of dialogue starts with its speaker's name, and the
     // quotes in a run of dialogue all start in line, after its widest name.
-    // A quote that wraps carries on a character further in.
+    // A quote that wraps carries on a character further in. A long name goes
+    // above its quote instead (#1184).
     // The name keeps the text's line height, so it sits on about the same baseline.
     val nameStyle = TextStyle(fontSize = (size * NAME_RATIO).sp, lineHeight = NAME_LINE, fontFamily = family)
-    val nameColumns = remember(reading, density, size, family) {
-        val space = with(density) { (size * NAME_GAP).sp.toPx() }
-        val rubyStyle = TextStyle(fontSize = rubySize.sp, fontFamily = family)
-        // A name with furigana or romaji over it is as wide as the wider of each piece and its reading.
-        val widths = reading.speakers.zip(reading.labels).mapNotNull { (name, label) ->
-            if (name == null || label == null) null else name to reading.labelWidth(label, measurer, nameStyle, rubyStyle)
-        }.toMap()
-        Speech.columns(reading.speakers) { widths[it] ?: 0f }.map { it?.let { w -> w + space } }
-    }
     val charWidth = with(density) { size.sp.toPx() }
     val labelHeight = pageLabelHeight()
     BoxWithConstraints(modifier) {
@@ -666,6 +658,15 @@ private fun HorizontalStory(
         // A pixel or two spare, so rounding never pushes a word past the edge.
         val width = constraints.maxWidth - with(density) { (PAGE_PADDING_H * 2 + 2.dp).toPx() }
         val height = constraints.maxHeight - with(density) { (PAGE_PADDING * 2 + labelHeight).toPx() }
+        val nameColumns = remember(reading, density, size, family, width) {
+            val space = with(density) { (size * NAME_GAP).sp.toPx() }
+            val rubyStyle = TextStyle(fontSize = rubySize.sp, fontFamily = family)
+            // A name with furigana or romaji over it is as wide as the wider of each piece and its reading.
+            val widths = reading.speakers.zip(reading.labels).mapNotNull { (name, label) ->
+                if (name == null || label == null) null else name to reading.labelWidth(label, measurer, nameStyle, rubyStyle)
+            }.toMap()
+            Speech.columns(reading.speakers, width * Speech.MAX_NAME) { (widths[it] ?: 0f) + space }
+        }
         // A warm-up's sentences each start a line, with their English under them (#843): each sentence's lines.
         val sentences = remember(reading) { if (reading.glossed) reading.paragraphs.indices.map(reading::sentencesOf) else null }
         val blocks = remember(flows, nameColumns, width, charWidth, sentences) {

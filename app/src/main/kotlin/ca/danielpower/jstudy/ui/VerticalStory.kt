@@ -162,18 +162,23 @@ fun VerticalStory(
         val perPage = ((width + gap) / (colWidth + gap)).toInt().coerceAtLeast(1)
         // Script style: a line of dialogue starts with its speaker's name at the
         // top of the column, and the quotes in a run of dialogue all start level,
-        // below its longest name. A quote that runs on carries on a cell lower.
+        // below its longest name. A quote that runs on carries on a cell lower,
+        // or near the top after a name too long to set the run by (#1184).
         val nameParts = remember(reading) { reading.labels.map { it?.let(reading::nameParts) } }
-        val nameLengths = remember(nameParts) {
+        val longestName = rows * Speech.MAX_NAME - NAME_GAP
+        val nameLengths = remember(nameParts, longestName) {
             val lengths = reading.speakers.zip(nameParts).mapNotNull { (name, parts) -> if (name == null || parts == null) null else name to parts.sumOf { it.length.toDouble() }.toFloat() }.toMap()
-            Speech.columns(reading.speakers) { lengths[it] ?: 0f }
+            Speech.columns(reading.speakers, longestName) { lengths[it] ?: 0f }
         }
         val nameRows = remember(nameLengths) { nameLengths.map { it?.let { r -> ceil(r + NAME_GAP).toInt() } } }
         val spots = remember(pieces, rows, perPage) {
             val runs = pieces.map { piece ->
                 val names = nameRows[piece.p]
                 if (names == null) VerticalRun(piece.chars, piece.paragraphStart, glued = piece.note)
-                else VerticalRun(piece.chars, piece.paragraphStart, indent = names, wrapIndent = names + 1, glued = piece.note)
+                else {
+                    val wrap = if (nameLengths[piece.p]!! > longestName) 1 else names + 1
+                    VerticalRun(piece.chars, piece.paragraphStart, indent = names, wrapIndent = wrap, glued = piece.note)
+                }
             }
             VerticalText.paginate(runs, VerticalText.place(runs, rows), perPage)
         }
