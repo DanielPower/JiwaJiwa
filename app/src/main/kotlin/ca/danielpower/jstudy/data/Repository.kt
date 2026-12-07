@@ -18,15 +18,11 @@ import ca.danielpower.jstudy.core.FillStatus
 import ca.danielpower.jstudy.core.Fsrs
 import ca.danielpower.jstudy.core.GrammarFirst
 import ca.danielpower.jstudy.core.ImportPlan
-import ca.danielpower.jstudy.core.Gloss
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.KanaCounts
-import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.KanaLesson
-import ca.danielpower.jstudy.core.KanaPreview
 import ca.danielpower.jstudy.core.KanaResult
-import ca.danielpower.jstudy.core.KanaRules
 import ca.danielpower.jstudy.core.KanaSession
 import ca.danielpower.jstudy.core.KanaState
 import ca.danielpower.jstudy.core.PreviewKana
@@ -38,7 +34,6 @@ import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.RenshuuImport
 import ca.danielpower.jstudy.core.SittingPace
 import ca.danielpower.jstudy.core.Speech
-import ca.danielpower.jstudy.core.StoryKana
 import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.RenshuuTerm
 import ca.danielpower.jstudy.core.ReviewBudget
@@ -49,7 +44,6 @@ import ca.danielpower.jstudy.core.SuruVerbs
 import ca.danielpower.jstudy.core.StudyClock
 import ca.danielpower.jstudy.core.StudySession
 import ca.danielpower.jstudy.core.StudySettings
-import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.core.WordProgress
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.MetReading
@@ -58,7 +52,6 @@ import ca.danielpower.jstudy.core.CastVoice
 import ca.danielpower.jstudy.core.Narration
 import ca.danielpower.jstudy.core.NarrationLine
 import ca.danielpower.jstudy.core.Recording
-import ca.danielpower.jstudy.core.Recordings
 import ca.danielpower.jstudy.core.Chapter
 import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.Headword
@@ -718,8 +711,6 @@ class Repository internal constructor(
     private fun withText(row: StoryRow): SavedStory? = reader.withText(row)
     private fun clips(story: StoryRef, lines: List<NarrationLine>): List<Recording?> = reader.clips(story, lines)
     private fun paragraphs(story: StoryRef): List<List<ReadingWord>> = reader.paragraphs(story)
-    private fun text(id: String): List<List<ReadingWord>> = reader.text(id)
-    private val bundledClips: Set<String> get() = reader.bundledClips
 
     // ------------------------------------------------------------ story path
 
@@ -835,17 +826,7 @@ class Repository internal constructor(
     fun showsTapIntro(story: StoryRef): Boolean = reader.showsTapIntro(story)
     fun wordTapped() = reader.wordTapped()
     private fun hasKana(id: String, kana: Collection<String>): Boolean = reader.hasKana(id, kana)
-
-    /**
-     * The row of kana a warm-up teaches before its lines, as practice brings in a new set: its kana you
-     * haven't practised, with its lesson while none of them has been. Null once they all have been.
-     */
-    fun warmUpKana(story: StoryRef): Pair<List<String>, KanaLesson?>? {
-        val chapter = catalog.chapter(story.pathId)?.takeIf { it.first.prologue }?.second ?: return null
-        val state = kanaState()
-        val set = state.warmUpSet(chapter.number) ?: return null
-        return state.newIn(set).takeIf { it.isNotEmpty() }?.let { it to state.lessonFor(set) }
-    }
+    fun warmUpKana(story: StoryRef): Pair<List<String>, KanaLesson?>? = kanaStore.warmUpKana(story)
 
     fun firstLines(chapters: List<ChapterEntry>): Map<String, LinePreview> = reader.firstLines(chapters)
 
@@ -1018,131 +999,23 @@ class Repository internal constructor(
 
     // ------------------------------------------------------------ first run
 
-    /** The JLPT level you can already read: 5 for N5 down to 1 for N1, or [ReadLevel.NONE]. */
-    fun readLevel(): Int = store.getValue(SavedKeys.READ_LEVEL)?.toIntOrNull()?.takeIf { it in 1..5 } ?: ReadLevel.NONE
-
     /**
-     * Read at [level] from now on. Raising it fills in its words and every
-     * easier level's ([ReadLevel]); lowering it changes nothing else.
+     * The reading level, its fill and the catch-up after an update ([LevelFill], #664). The functions below
+     * hand through to it unchanged.
      */
-    fun setReadLevel(level: Int, now: Long) {
-        // The fill needs the dictionary: waited for before writing, so other writes don't wait on its unpacking.
-        if (level != ReadLevel.NONE) dictionary
-        store.writing { setReadLevelNow(level, now) }
-    }
-
-    private fun setReadLevelNow(level: Int, now: Long) {
-        val before = readLevel()
-        store.setValues(mapOf(SavedKeys.READ_LEVEL to level.toString()))
-        val raised = level != ReadLevel.NONE && (before == ReadLevel.NONE || level < before)
-        if (raised) fillReadLevel(level, now)
-    }
-
-    /**
-     * Start the words of [level] and easier as known, each at its
-     * [ReadLevel] stability, and count the grammar topics of [level] and
-     * easier as met (with no day learned, so they stay out of Recent). Words you've studied keep their progress where
-     * it's higher, and suspended words are left alone ([fillWords]).
-     */
-    private fun fillReadLevel(level: Int, now: Long) {
-        meetLevelGrammar(level, all = true)
-        val statuses = store.wordStatuses()
-        val storyWords = store.startedWords().filter { it.source == StartSource.STORY }.mapTo(HashSet()) { it.wordId } +
-            store.filledWords(FillStatus.ORDINARY)
-        val levels = dictionary.levels()
-        val fill = levels.mapNotNull { (id, jlpt) ->
-            val days = ReadLevel.stabilityDays(level, jlpt) ?: return@mapNotNull null
-            val status = statuses[id]
-            // A word a story started, or a filled word that's an ordinary card now, keeps its own schedule (#793).
-            val skip = status != null && (status.suspended || id in storyWords || status.mastery >= MasteryRules.fromStability(days.toDouble()))
-            if (skip) null else id to days
-        }
-        fillWords(fill, now)
-        recordFill(level, levels)
-    }
-
-    /**
-     * [catchUpReadLevel]'s grammar alone: topics come with the app's code, not the dictionary, so
-     * they're met before Home even while an update's dictionary unpacks (#535).
-     */
-    fun catchUpLevelGrammar() {
-        store.writing {
-            val level = readLevel()
-            if (level != ReadLevel.NONE) meetLevelGrammar(level)
-        }
-    }
-
-    /**
-     * Fill in the words that joined your level's lists since it was filled (#318: greetings moved to
-     * N5 stayed new to N5 readers), as the fill does, leaving every word you have a card for as it is,
-     * and meet the grammar topics of your level the stories added since (#362: a new N5 topic sent
-     * N5 readers to its lesson). Words are checked once per dictionary update: with nothing changed
-     * they cost one look at [SavedKeys.LEVEL_FILL]. Grammar comes with the app's code, not the dictionary, so it's
-     * checked on every start against the topics a fill has covered ([SavedKeys.LEVEL_TOPICS]): two looks at
-     * stored values and the topics already in memory, and a write only when the stories add one.
-     */
-    fun catchUpReadLevel(now: Long) {
-        // Read as the writer: run beside the taps, this could otherwise read the store while a restore swaps it.
-        if (store.writing { readLevel() } == ReadLevel.NONE) return
-        // Waited for before writing, so other writes don't wait on an update's unpacking.
-        dictionary
-        // One transaction, so a path built meanwhile never sees the level's grammar met but its words not filled.
-        store.transaction { catchUpNow(now) }
-    }
-
-    private fun catchUpNow(now: Long) {
-        val level = readLevel()
-        if (level == ReadLevel.NONE) return
-        meetLevelGrammar(level)
-        if (store.getValue(SavedKeys.LEVEL_FILL) == fillKey(level)) return
-        val levels = dictionary.levels()
-        val recorded = store.getValue(SavedKeys.LEVEL_WORDS)?.split(',')?.mapNotNull { it.toLongOrNull() }?.toSet()
-        fillWords(ReadLevel.added(level, levels, recorded, store.wordStatuses().keys).toList(), now)
-        recordFill(level, levels)
-    }
-
-    /**
-     * Count the grammar topics of [level] and easier as met, with no day learned, so they stay out of
-     * Recent: [all] of them for a fill, else only those no fill has covered yet ([ReadLevel.grammarMet]).
-     */
-    private fun meetLevelGrammar(level: Int, all: Boolean = false) {
-        val seen = seenGrammar()
-        val covered = store.getValue(SavedKeys.LEVEL_TOPICS)?.split(',')?.filter { it.isNotEmpty() }?.toSet()
-        val fill = ReadLevel.grammarMet(level, catalog.grammar.associate { it.id to it.points }, seen, covered.takeIf { !all })
-        val changes = buildMap {
-            if (fill.seen != seen) put(SavedKeys.GRAMMAR_SEEN, fill.seen.sorted().joinToString(","))
-            if (fill.covered != covered) put(SavedKeys.LEVEL_TOPICS, fill.covered.sorted().joinToString(","))
-        }
-        if (changes.isNotEmpty()) store.setValues(changes)
-    }
-
-    private fun fillKey(level: Int) = fillKey(level, dictionary.version)
-
-    private fun recordFill(level: Int, levels: Map<Long, Int>) = store.setValues(
-        mapOf(SavedKeys.LEVEL_WORDS to ReadLevel.covered(level, levels).sorted().joinToString(","), SavedKeys.LEVEL_FILL to fillKey(level)),
+    private val levelFill = LevelFill(
+        store,
+        catalogOf = { catalog },
+        dictionaryOf = { dictionary },
+        paths = paths,
+        clock = { clock() },
+        recognitionCard = ::recognitionCard,
     )
 
-    /**
-     * Start each of [fill] as known at its stability in days. First reviews trickle in, your own
-     * level's words first ([ReadLevel.firstDays]), and English-to-Japanese cards wait until each
-     * word is answered right or met in a story ([Reviewer.markKnownFor]), so the batch doesn't
-     * crowd reviews (#325).
-     */
-    private fun fillWords(fill: List<Pair<Long, Int>>, now: Long) {
-        if (fill.isEmpty()) return
-        val reviewer = Reviewer(Fsrs(), clock())
-        val firstDays = ReadLevel.firstDays(fill.toMap(), dictionary.freqRanks())
-        store.transaction { db ->
-            for ((id, days) in fill) {
-                if (recognitionCard(id) == null) store.insertNewCard(db, id, Direction.RECOGNITION, 0)
-                val card = recognitionCard(id) ?: continue
-                val known = reviewer.markKnownFor(card, store.progress(id), days, firstDays.getValue(id), now)
-                store.updateCard(db, known.card)
-                store.saveProgress(db, known.progress)
-                store.insertLog(db, known.log)
-            }
-        }
-    }
+    fun readLevel(): Int = levelFill.readLevel()
+    fun setReadLevel(level: Int, now: Long) = levelFill.setReadLevel(level, now)
+    fun catchUpLevelGrammar() = levelFill.catchUpLevelGrammar()
+    fun catchUpReadLevel(now: Long) = levelFill.catchUpReadLevel(now)
 
     /** True on a fresh install, before you've been through setup. Existing progress counts as set up. */
     fun needsSetup(): Boolean {
@@ -1168,198 +1041,53 @@ class Repository internal constructor(
             if (reminderMinute != null) saveReminder(Reminder(enabled = true, minuteOfDay = reminderMinute))
             setKanaKnown(kana)
             setReaderStyle(readerStyle().copy(vertical = vertical && kana == KanaKnown.BOTH))
-            setReadLevelNow(readLevel, now)
+            levelFill.setReadLevelNow(readLevel, now)
             store.setValues(mapOf(SavedKeys.SETUP_DONE to "1"))
         }
     }
 
     // ------------------------------------------------------------ kana
 
-    /** Which kana you read already (setup's Kana page, or Settings). Unset is both, as for installs from before kana practice. */
-    fun kanaKnown(): KanaKnown = KanaKnown.of(store.getValue(SavedKeys.KANA_KNOWN))
-
-    fun setKanaKnown(known: KanaKnown) = store.setValues(mapOf(SavedKeys.KANA_KNOWN to known.value))
-
-    fun kanaState(): KanaState =
-        KanaState(kanaKnown(), store.kanaProgress(), store.getValue(SavedKeys.KANA_SET_DAY)?.toLongOrNull())
-
-    /** What kana practice would ask now, or null once every kana is clear. */
-    /** Your pace over the last [SittingPace.DAYS] days of answers (#927). */
-    fun sittingPace(now: Long): SittingPace {
-        val since = clock().dayOf(now) - SittingPace.DAYS
-        return SittingPace.measure(store.kanaAnswerTimes(since), store.cardAnswers(since))
-    }
-
-    fun kanaCounts(now: Long, state: KanaState = kanaState()): KanaCounts? {
-        if (state.done) return null
-        val clock = clock()
-        val today = clock.dayOf(now)
-        return state.counts(today, now, clock.startOf(today + 1))
-    }
-
     /**
-     * A sitting of kana practice: today's checks, and today's new set if none
-     * has been started on yet today ([kanaSetStarted]) and it isn't waiting on the checks ([KanaState.setOpens]). With [more], the next set whatever the day;
-     * without [withSet], only the checks.
+     * Kana progress, practice, previews, examples and clips, and the clear day vertical text waits on
+     * ([KanaStore], #664). The functions below hand through to it unchanged.
      */
-    fun kanaSession(now: Long, more: Boolean = false, withSet: Boolean = true, set: List<String>? = null): KanaSession {
-        val state = kanaState()
-        val clock = clock()
-        val today = clock.dayOf(now)
-        val set = set ?: if (more || (withSet && state.setOpens(today, now))) state.nextSet().orEmpty() else emptyList()
-        return KanaSession(
-            state,
-            today,
-            now,
-            set.mapNotNull { KanaCourse.unit(it) },
-            canListen = { kanaClip(it) != null || hasJapaneseVoice },
-            lateCheck = { KanaRules.lateCheckAt(it, clock) },
-        )
-    }
+    private val kanaStore = KanaStore(
+        store,
+        catalogOf = { catalog },
+        dictionaryOf = { dictionary },
+        reader = reader,
+        assetText = ::assetText,
+        clock = { clock() },
+    )
 
-    /**
-     * The kana you haven't practised to preview before [story], each in a word
-     * from the stories ([KanaPreview]); empty for a grammar page, or once you've practised them all.
-     */
-    fun kanaPreview(story: StoryRef): List<PreviewKana> {
-        val unread = kanaState().unread
-        if (unread.isEmpty()) return emptyList()
-        val order = catalog.chapters.map { it.second.story.id }
-        val at = order.indexOf(story.pathId).takeIf { it >= 0 } ?: return emptyList()
-        val finished = store.pathRows().filterValues { it.readAt != null }.keys
-        // A kana listed ahead of the text that needs it is shown in the first word to use it after, the word it's for (アレックス).
-        val after = order.asSequence().drop(at + 1)
-        return KanaPreview.pick(
-            paragraphs(story),
-            unread,
-            own = kanaSchedule?.let { it[story.pathId].orEmpty() },
-            reread = story.pathId in finished,
-            seen = if (story.pathId in finished) emptySet() else finished.flatMapTo(HashSet()) { KanaPreview.kanaIn(text(it)) },
-            // JMdict's "exp", for the sense the stories teach: よろしく, すみません.
-            setPhrase = { w -> w.wordId?.let { dictionary.word(it)?.storySense }?.partsOfSpeech?.contains("exp") == true },
-        ) { kana -> after.withIndex().firstNotNullOfOrNull { (i, id) -> KanaPreview.wordWith(kana, text(id))?.let { it to i + 1 } } }
-    }
-
-    /** The kana each chapter introduces, as the story tools schedule them (stories/kana.json, [StoryKana]). */
-    private val kanaSchedule: Map<String, List<String>>? by lazy {
-        runCatching { assetText("stories/kana.json") }.getOrNull()?.let(StoryKana::parse)
-    }
-
-    /** A chapter's preview as a sitting: one quick check of each of [kana], and nothing else. */
-    fun kanaPreviewSession(now: Long, kana: List<PreviewKana>): KanaSession {
-        val clock = clock()
-        return KanaSession(
-            kanaState(),
-            clock.dayOf(now),
-            now,
-            kana.mapNotNull { KanaCourse.unit(it.kana) },
-            canListen = { kanaClip(it) != null || hasJapaneseVoice },
-            lateCheck = { KanaRules.lateCheckAt(it, clock) },
-            preview = true,
-        )
-    }
-
-    /** [story]'s preview's words with their meanings, by kana, for its rows: "in 日本 (にほん, nihon), “Japan”"; none for a kana shown by itself. */
-    fun previewExamples(story: SavedStory, kana: List<PreviewKana>): Map<String, KanaExample> = kana.filter { it.reading != it.kana }.associate { p ->
-        // A phrase that's its whole sentence (日本だ), or a set expression said alone (よろしく！), means what the sentence does; else the gloss of its word,
-        // the sense the stories teach, said to be the dictionary form's or the word beside the particle's (#609).
-        // A name says who or what it is in English (アレックス: Alex), not a gloss of a word spelled the same.
-        val word = p.wordId?.let { dictionary.word(it) }
-        val name = catalog.englishName(p.word)
-        val line = if (name == null) p.sentence?.let { story.translations.getOrNull(it) }?.let(KanaPreview::lineMeaning) else null
-        val gloss = word?.meanings?.toBrief()?.let { KanaPreview.meaning(p, it) }?.ifEmpty { null }
-        // A negative says what it means: わからない is "don't understand".
-        val meaning = name ?: line ?: gloss ?: p.grammar
-        // A dictionary form in kanji (来る) gives its reading: the learner may not know the kanji.
-        val glossed = when {
-            name != null || line != null || gloss == null -> p.copy(base = null)
-            p.changed && word != null && p.base?.let(Kana::isKana) == false -> p.copy(baseReading = word.kana)
-            else -> p
-        }
-        p.kana to KanaExample(p.word, p.reading, meaning.orEmpty(), p.sound, KanaPreview.saidLine(p), glossed.meaningOf, glossed.meaningFrom)
-    }
-
-    /** Today's new set has been started on, so another comes in by itself only tomorrow. */
-    fun kanaSetStarted(now: Long) = store.setValues(mapOf(SavedKeys.KANA_SET_DAY to clock().dayOf(now).toString()))
-
+    fun kanaKnown(): KanaKnown = kanaStore.kanaKnown()
+    fun setKanaKnown(known: KanaKnown) = kanaStore.setKanaKnown(known)
+    fun kanaState(): KanaState = kanaStore.kanaState()
+    fun sittingPace(now: Long): SittingPace = kanaStore.sittingPace(now)
+    fun kanaCounts(now: Long, state: KanaState = kanaState()): KanaCounts? = kanaStore.kanaCounts(now, state)
+    fun kanaSession(now: Long, more: Boolean = false, withSet: Boolean = true, set: List<String>? = null): KanaSession =
+        kanaStore.kanaSession(now, more, withSet, set)
+    fun kanaPreview(story: StoryRef): List<PreviewKana> = kanaStore.kanaPreview(story)
+    fun kanaPreviewSession(now: Long, kana: List<PreviewKana>): KanaSession = kanaStore.kanaPreviewSession(now, kana)
+    fun previewExamples(story: SavedStory, kana: List<PreviewKana>): Map<String, KanaExample> = kanaStore.previewExamples(story, kana)
+    fun kanaSetStarted(now: Long) = kanaStore.kanaSetStarted(now)
     /** Whether the phone has a Japanese voice to say a kana that has no recording; the view model says. */
-    @Volatile var hasJapaneseVoice = true
-
-    fun saveKana(result: KanaResult, now: Long, millis: Long) {
-        store.writing {
-            val wasDone = kanaState().done
-            val day = clock().dayOf(now)
-            store.saveKana(result.progress, now, day, result.correct, millis)
-            if (!wasDone && kanaState().done) store.setValues(mapOf(SavedKeys.KANA_CLEAR_DAY to day.toString()))
-        }
-    }
-
-    /**
-     * Vertical text waits until every kana you learn is clear, since romaji
-     * doesn't sit well beside a column. Once they've all been clear it stays,
-     * whatever a later check does.
-     */
-    fun verticalAllowed(kana: KanaState = kanaState()): Boolean = kana.done || store.getValue(SavedKeys.KANA_CLEAR_DAY) != null
-
-    /** Whether the reader's gear should mark vertical text as new: it came back when the last kana you learned came clear. */
-    fun verticalNew(): Boolean = store.getValue(SavedKeys.KANA_CLEAR_DAY) != null && store.getValue(SavedKeys.VERTICAL_SEEN) == null
-
-    fun markVerticalSeen() = store.setValues(mapOf(SavedKeys.VERTICAL_SEEN to "1"))
+    var hasJapaneseVoice: Boolean
+        get() = kanaStore.hasJapaneseVoice
+        set(value) { kanaStore.hasJapaneseVoice = value }
+    fun saveKana(result: KanaResult, now: Long, millis: Long) = kanaStore.saveKana(result, now, millis)
+    fun verticalAllowed(kana: KanaState = kanaState()): Boolean = kanaStore.verticalAllowed(kana)
+    fun verticalNew(): Boolean = kanaStore.verticalNew()
+    fun markVerticalSeen() = kanaStore.markVerticalSeen()
+    fun kanaClip(text: String): Recording? = kanaStore.kanaClip(text)
+    fun kanaExamples(texts: Collection<String>): Map<String, KanaExample> = kanaStore.kanaExamples(texts)
 
     /** Whether a grammar page has shown what ～ means in its title (#832): the first one does, later ones fold it. */
     fun tildeNoteSeen(): Boolean = store.getValue(SavedKeys.TILDE_NOTE) != null
 
     /** Written when the page shows it, never when it's built, so a page made off screen doesn't use it up. */
     fun markTildeNoteSeen() = store.setValues(mapOf(SavedKeys.TILDE_NOTE to "1"))
-
-    /** A kana's recorded sound, if the app has one. */
-    fun kanaClip(text: String): Recording? {
-        val (key, voice) = Recordings.kana(text)
-        if ("$key.${Recordings.EXTENSION}" !in bundledClips) return null
-        return Recording(Recordings.file(key), catalog.voices.gains[voice]?.toFloat() ?: 0f, bundled = true)
-    }
-
-    /**
-     * A word with each kana in it, and what it means, for introducing a new
-     * set: "い in いえ, house". The plain kana have hand-picked words, or
-     * none ([KanaCourse.handPicked]); for the rest, only a word a learner
-     * can read with this set and the kana they've practised, and never one
-     * of [KanaCourse.notExamples]: from the first stories if one is, else a
-     * common word from the dictionary, else none.
-     */
-    fun kanaExamples(texts: Collection<String>): Map<String, KanaExample> {
-        val kana = kanaState()
-        val out = HashMap<String, KanaExample>()
-        // The plain kana and a few others have hand-picked words; the rest come from the stories or the dictionary.
-        for (t in texts) KanaCourse.examples[t]?.let { (word, meaning) -> out[t] = KanaExample(word, word, meaning) }
-        val left = texts.filterTo(HashSet()) { it !in out && !KanaCourse.handPicked(it) }
-        // Before the learner has met the word: its core meaning, not a story's pin (#808).
-        fun gloss(id: Long) = dictionary.word(id)?.meanings?.unmet()
-        for ((_, chapter) in catalog.chapters.take(KANA_EXAMPLE_CHAPTERS)) {
-            if (left.isEmpty()) break
-            for (word in text(chapter.story.id).flatten()) {
-                val id = word.wordId ?: continue
-                // A conjugated word's meaning is its dictionary form's, and a は said "wa" would teach the wrong sound.
-                if (word.kind != WordKind.WORD || word.conjugated || word.lemma != word.surface || word.particles.isNotEmpty()) continue
-                if (!kana.canRead(word.surface, texts) || word.surface in KanaCourse.notExamples) continue
-                val found = KanaCourse.unitsIn(word.surface).map { it.text }.filter { it in left }
-                if (found.isEmpty()) continue
-                val gloss = gloss(id) ?: continue
-                for (t in found) {
-                    out[t] = KanaExample(word.surface, word.surface, Gloss.plain(gloss))
-                    left.remove(t)
-                }
-            }
-        }
-        for (t in left) {
-            // A long first meaning ("sillago (any fish of genus Sillago, …)") is a word too rare to help.
-            out[t] = dictionary.kanaWords(t, KANA_EXAMPLE_WORDS).firstNotNullOfOrNull { (id, spelled) ->
-                if (!kana.canRead(spelled, texts) || spelled in KanaCourse.notExamples) return@firstNotNullOfOrNull null
-                gloss(id)?.takeIf { it.length <= KANA_EXAMPLE_GLOSS }?.let { KanaExample(spelled, spelled, Gloss.plain(it)) }
-            } ?: continue
-        }
-        return out
-    }
 
     // ------------------------------------------------------------ backup
 
@@ -1928,13 +1656,8 @@ class Repository internal constructor(
         private const val NOTE_SHOW = "show"
         private const val NOTE_SEEN = "seen"
 
-        /**
-         * The level and dictionary ([Dictionary.version]) the words of [SavedKeys.LEVEL_WORDS] were last
-         * checked for: an app update that keeps the dictionary keeps it, so the catch-up is skipped.
-         * It covers the dictionary's words only; grammar topics come from the app's code, not the
-         * dictionary, so a change to them needs its own check.
-         */
-        internal fun fillKey(level: Int, dictionary: String) = "$level:$dictionary"
+        /** [LevelFill.fillKey], where tests ask for it. */
+        internal fun fillKey(level: Int, dictionary: String) = LevelFill.fillKey(level, dictionary)
 
         /** DailyLimits.isDue in SQL. */
         private const val REVIEW_DUE =
@@ -1948,11 +1671,6 @@ class Repository internal constructor(
 
         /** Words you haven't started to list on a kanji's page. */
         private const val MORE_WORDS = 12
-
-        /** How far into the stories to look for a word to show a new kana in. */
-        private const val KANA_EXAMPLE_CHAPTERS = 120
-        private const val KANA_EXAMPLE_WORDS = 200
-        private const val KANA_EXAMPLE_GLOSS = 25
 
         @Volatile private var instance: Repository? = null
 
