@@ -1,6 +1,5 @@
 package ca.danielpower.jstudy.core
 
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -75,9 +74,7 @@ class SenseNotesTest {
     @Test
     fun `each note leads with its sense's glosses in the dictionary`() {
         // Skipped without the built dictionary, as StoryPathTest is.
-        val root = File("..").canonicalFile
-        assumeTrue(File(root, "app/src/main/assets/databases/dictionary.db").exists())
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             for ((id, note) in SenseNotes.byWord) {
                 val glosses = tools.lexicon.senseGlosses(id).getOrNull(note.sense).orEmpty()
                 assertEquals(note.glosses, glosses.take(note.glosses.size), "word $id sense ${note.sense + 1}: $glosses")

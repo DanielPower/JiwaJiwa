@@ -1,6 +1,5 @@
 package ca.danielpower.jstudy.core
 
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -13,9 +12,7 @@ import kotlin.test.assertEquals
  */
 class SpelledAlikeTest {
     private fun read(text: String, surface: String, readings: Map<String, String> = emptyMap()): String {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        return StoryTools.open(root).use { tools ->
+        return BundledStories.tools().let { tools ->
             val w = tools.reader.words(text, readings).first { it.surface == surface }
             "${w.reading} ${w.wordId}"
         }
@@ -23,9 +20,7 @@ class SpelledAlikeTest {
 
     /** What the pane and the end page show for [surface] in [text]: the sense's index and gloss a repair gives it, if any. */
     private fun meaning(text: String, surface: String): String {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        return StoryTools.open(root).use { tools ->
+        return BundledStories.tools().let { tools ->
             val w = tools.reader.words(text, emptyMap()).first { it.surface == surface }
             "${w.sense} ${w.gloss}"
         }
@@ -168,8 +163,6 @@ class SpelledAlikeTest {
     }
 
     private fun words(text: String): List<String> {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        return StoryTools.open(root).use { tools -> tools.reader.words(text, emptyMap()).map { it.surface } }
+        return BundledStories.tools().let { tools -> tools.reader.words(text, emptyMap()).map { it.surface } }
     }
 }

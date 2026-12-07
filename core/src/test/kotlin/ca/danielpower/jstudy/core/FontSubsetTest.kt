@@ -5,7 +5,6 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File
 import java.security.MessageDigest
 import kotlin.test.Test
@@ -48,9 +47,8 @@ class FontSubsetTest {
     @Test
     fun `the story fonts have every character the reader shows`() {
         // What's read with the dictionary: furigana, romaji over names, kana notes. Skipped without it, as StoryPathTest is.
-        assumeTrue(File(root, "app/src/main/assets/databases/dictionary.db").exists())
         val missing = LinkedHashMap<Int, String>()
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             val unread = KanaCourse.sets.flatMap { it.kana }.toSet()
             for ((id, paragraphs) in tools.text + tools.runs) {
                 for (words in paragraphs) {

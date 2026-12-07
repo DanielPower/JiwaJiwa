@@ -510,9 +510,7 @@ class StoryPathTest {
      */
     @Test
     fun `every chapter of the bundled stories can be reached from knowing nothing`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             val check = StoryCheck(tools)
             val problems = check.problems.map { it.toString() }.toMutableList()
             // Writers read the summaries in place of every chapter, so they must all still write.
@@ -553,9 +551,7 @@ class StoryPathTest {
      */
     @Test
     fun `reading a story in order opens each topic's lesson once, with all its points`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             for (s in tools.catalog.series.filter { !it.prologue }) {
                 // Seen as the app keeps it: only the points of the lessons read, whole topics at a time.
                 val seen = HashSet<String>()
@@ -1069,9 +1065,7 @@ class StoryPathTest {
      */
     @Test
     fun `The White Car 2 waits on the gate below 400 common words and opens with the ～ば lesson at 400`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             val walk = tools.walk(tools.catalog.series.first { it.id == "white-car" })
             val at = walk.indexOfFirst { it.chapter.story.id == "white-car/how-do-i-get-one" }
             val before = walk[at - 1]
@@ -1104,7 +1098,7 @@ class StoryPathTest {
     fun `the common N5 words are N5 by the app's own levels`() {
         val db = StoryTools.dictionary(File(".."))
         assumeTrue(db.exists(), "dictionary not built")
-        StoryTools.open(File("..")).use { tools ->
+        BundledStories.tools().let { tools ->
             DriverManager.getConnection("jdbc:sqlite:${db.path}").use { conn ->
                 fun query(sql: String) = conn.createStatement().use { st -> st.executeQuery(sql).use { rs -> buildMap { while (rs.next()) put(rs.getLong(1), rs.getInt(2)) } } }
                 val levels = query("SELECT id, jlpt FROM word WHERE jlpt > 0")

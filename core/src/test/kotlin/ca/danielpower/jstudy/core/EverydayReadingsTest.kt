@@ -1,6 +1,5 @@
 package ca.danielpower.jstudy.core
 
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -42,9 +41,7 @@ class EverydayReadingsTest {
 
     @Test
     fun `everyday words read the everyday way on the page, on the card and in the pane`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             val wrong = ArrayList<String>()
             for (c in cases) {
                 val words = tools.reader.words(c.text)
@@ -67,9 +64,7 @@ class EverydayReadingsTest {
 
     @Test
     fun `a compound with a table word in it is still read whole from the dictionary`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             for ((text, compound, kana) in listOf(Triple("米国に行った。", "米国", "べいこく"), Triple("日米の話だ。", "日米", "にちべい"), Triple("お米を買った。", "お米", "おこめ"))) {
                 val w = tools.reader.words(text).firstOrNull { it.surface == compound }
                 assertEquals(kana, w?.reading, "$text: ${tools.reader.words(text).map { it.surface + "/" + it.reading }}")
@@ -79,9 +74,7 @@ class EverydayReadingsTest {
 
     @Test
     fun `every everyday reading is one the dictionary has for its spelling`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             for ((spelling, everyday) in StoryReadings.EVERYDAY) {
                 val match = tools.lexicon.find(spelling, everyday.kana)
                 assertEquals(everyday.kana, match?.reading, "$spelling read ${everyday.kana}")

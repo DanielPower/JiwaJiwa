@@ -62,9 +62,7 @@ class NotReviewedTest {
 
     @Test
     fun `the stories read あ as the entry left out`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             val words = tools.reader.words("あ、そうか。", emptyMap())
             assertEquals(ah, words.first { it.surface == "あ" }.wordId)
             val laugh = tools.reader.words("「ははは。それでいいよ。」", emptyMap()).first { it.surface == "ははは" }

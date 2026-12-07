@@ -533,9 +533,7 @@ class ReaderTrapsTest {
      */
     @Test
     fun `a word of 敬語 is the point whole, so a new おります isn't split into its stem and the rest`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             for ((text, surface) in listOf("支配人を、しております。" to "おります", "平田と申します。" to "申します")) {
                 val use = tools.reader.words(text).first { it.surface == surface }.grammar.single { it.point.id == "keigo" }
                 assertEquals(0, use.from, "$text: $surface")
@@ -546,11 +544,9 @@ class ReaderTrapsTest {
 
     @Test
     fun `ある with a subject, a place or no noun after it is the verb, and 或る only naming a noun`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
         val verb = 1296400L
         val certain = 1586840L
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             fun id(text: String) = tools.reader.words(text).first { it.surface == "ある" }.wordId
             val verbs = listOf(
                 "駅にある自転車。", "駅の横にある自転車を見た。", "理由があるはずだ。", "きっと、理由があるはずだ。",
@@ -571,9 +567,7 @@ class ReaderTrapsTest {
      */
     @Test
     fun `間 for a stretch of time is あいだ, and words with 間 in them keep their reading`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             fun read(text: String, surface: String) = tools.reader.words(text).first { it.surface == surface }.let { "${it.reading} ${it.wordId}" }
             val aida = "あいだ 1215230"
             val wanted = mapOf(
@@ -605,9 +599,7 @@ class ReaderTrapsTest {
 
     @Test
     fun `もの ending a sentence with だ or です is ～ものだ, not the word 物`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             for (text in listOf("早く寝るものだ。", "子供は早く寝るものです。", "早く寝るものだよ。", "大事なものだ。")) {
                 val w = tools.reader.words(text).first { it.surface == "もの" }
                 assertTrue(w.kind != WordKind.WORD, "$text: もの read as the word ${w.lemma}")
@@ -617,9 +609,7 @@ class ReaderTrapsTest {
 
     @Test
     fun `そう with nothing before it is "so", after a plain form it's what you heard, and after a stem it's "looks like"`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             fun points(text: String) = tools.reader.words(text).flatMap { w -> w.grammar.map { it.point.id } }.filter { it.startsWith("sou-") }.toSet()
             val wanted = listOf("…そう。", "いつもそう。", "そう。").associateWith { emptySet<String>() } +
                 listOf("高いそうです。", "高いそうだ。", "来るそうです。").associateWith { setOf("sou-hearsay") } +
@@ -630,9 +620,7 @@ class ReaderTrapsTest {
 
     @Test
     fun `もう before one more of something or a little is "more", and "already" elsewhere`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             fun mou(text: String) = tools.reader.words(text).first { it.surface.startsWith("もう") }
             fun meaning(text: String): String {
                 val w = mou(text)
@@ -654,9 +642,7 @@ class ReaderTrapsTest {
 
     @Test
     fun `a repair's gloss is one of its sense's glosses, with its notes or without, and it shows`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             val dekita = tools.reader.words("友達ができた。").first { it.lemma == "出来る" || it.lemma == "できる" }
             val senses = tools.lexicon.senseGlosses(dekita.wordId!!)
             val friend = senses.indexOfFirst { "to make (a friend)" in it }
@@ -678,9 +664,7 @@ class ReaderTrapsTest {
 
     @Test
     fun `できる is made of a friend or a thing, done as できている, and "can" elsewhere`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             fun meaning(text: String): String {
                 val w = tools.reader.words(text).first { it.lemma == "できる" }
                 return w.gloss ?: tools.lexicon.senseGlosses(w.wordId ?: return "no entry")[w.sense ?: 0].first()
@@ -697,9 +681,7 @@ class ReaderTrapsTest {
 
     @Test
     fun `someone's 字 is their handwriting, and other 字 a character`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             fun meaning(text: String): String {
                 val w = tools.reader.words(text, names = setOf("ソラ")).first { it.lemma == "字" }
                 return w.gloss ?: tools.lexicon.senseGlosses(w.wordId ?: return "no entry")[w.sense ?: 0].first()
@@ -712,9 +694,7 @@ class ReaderTrapsTest {
 
     @Test
     fun `a じゃ and い after a noun are not the polite ちゃいます`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             for (text in listOf("今日は先生じゃいます。", "犬じゃいません。", "ここにいちゃだめ。", "見ちゃいけません。")) {
                 val shimau = tools.reader.words(text).filter { w -> w.grammar.any { it.point.id == "te-shimau" } }
                 assertEquals(emptyList(), shimau.map { it.surface }, text)
@@ -724,9 +704,7 @@ class ReaderTrapsTest {
 
     @Test
     fun `the reader reads everyday Japanese it once got wrong`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             val wrong = ArrayList<String>()
             for (c in cases) {
                 val words = tools.reader.words(c.text)
@@ -745,8 +723,6 @@ class ReaderTrapsTest {
 
     @Test
     fun `a number and 年 are read a piece at a time, and 二十歳 and 二十日 stay words of their own`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
         // Each number + 年 the stories use, and 二十年, whose only entry is the archaic はたとせ (#1017). 二十日 is はつか
         // for the 20th and for twenty days alike (JMdict's two senses of one entry); SpelledAlikeTest has which sense each shows.
         val cases = listOf(
@@ -767,7 +743,7 @@ class ReaderTrapsTest {
             "大会まで、あと二十日ぐらいだ。" to "二十日/はつか",
             "二十日もかかった。" to "二十日/はつか",
         )
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             val wrong = cases.mapNotNull { (text, want) ->
                 val got = tools.reader.words(text).filter { w -> w.surface.any { it in "一二三四五六七八九十百千何年" } }
                     .joinToString(" ") { "${it.surface}/${it.reading}" }
@@ -779,8 +755,6 @@ class ReaderTrapsTest {
 
     @Test
     fun `a number and 分 are minutes, the number said as it is before 分, and 分の before a number is the fraction`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
         // Minutes are read a piece at a time, as an hour is (#1096): 分 is the word "minute" (ふん), read ふん or
         // ぷん, and the number before it takes its sound there. Before の, too: only before a number is 分の the fraction.
         val cases = listOf(
@@ -812,7 +786,7 @@ class ReaderTrapsTest {
             "何分の一？" to "何/なん 分の/ぶんの:ぶんの 一/いち",
             "二分の一。" to "二/に 分の/ぶんの:ぶんの 一/いち",
         )
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             val wrong = cases.mapNotNull { (text, want) ->
                 val got = tools.reader.words(text).filter { w -> w.surface.any { it in "一二三四五六七八九十百何時間分" } }
                     .joinToString(" ") { w -> if (w.surface.startsWith("分")) "${w.surface}/${w.wordId?.let { tools.lexicon.entry(it)?.kana }}:${w.reading}" else "${w.surface}/${w.reading}" }
@@ -824,9 +798,7 @@ class ReaderTrapsTest {
 
     @Test
     fun `さ ending a phrase is the particle after a noun as after anything else, and names and さん keep theirs`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             fun read(text: String, surface: String) =
                 tools.reader.words(text, names = setOf("サヤカ", "ツバサ")).filter { it.surface == surface }
                     .joinToString(" ") { "${it.kind} ${it.grammar.map { g -> g.point.id }}" }
@@ -851,9 +823,7 @@ class ReaderTrapsTest {
 
     @Test
     fun `the -ness さ is a word, never a name`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             fun read(text: String, surface: String) =
                 tools.reader.words(text).first { it.surface == surface }.let { "${it.kind} ${it.wordId}" }
             // Where the dictionary has no word for the whole (静かさ, 大切さ, 楽しさ), さ is the suffix "-ness", not 差 (#1068).
@@ -871,9 +841,7 @@ class ReaderTrapsTest {
 
     @Test
     fun `a name's suffix is the suffix after a name and named on its own, and words ending in one keep their own entries`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             fun entry(text: String) = tools.lexicon.find(text, null)!!.wordId
             fun read(text: String, surface: String, names: Set<String> = emptySet()) =
                 tools.reader.words(text, names = names).first { it.surface == surface }.let { "${it.kind} ${it.wordId}" }
@@ -903,9 +871,7 @@ class ReaderTrapsTest {
 
     @Test
     fun `only the kana names a story lists are forced, not every kana word names json glosses`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             val names = tools.catalog.chapters.first().second.story.names
             fun kind(text: String, surface: String) = tools.reader.words(text, names = names).first { it.surface == surface }.kind
             assertEquals(WordKind.NAME, kind("マルと散歩に行った。", "マル"), "マル is the dog")
@@ -917,9 +883,7 @@ class ReaderTrapsTest {
 
     @Test
     fun `a cast name is a name in its own story and the stories after it, and a word in any other`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             fun names(chapter: String) = tools.catalog.chapter(chapter)!!.second.story.names
             fun kind(text: String, surface: String, chapter: String) =
                 tools.reader.words(text, names = names(chapter)).first { it.surface == surface }.kind
@@ -941,9 +905,7 @@ class ReaderTrapsTest {
 
     @Test
     fun `a kana name the tokenizer splits is one name`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             val names = setOf("ナナミ")
             for (text in listOf("ナナミは、驚いた。", "名前は、ナナミちゃん。", "ナナミの箱だ。")) {
                 val words = tools.reader.words(text, names = names)
@@ -954,9 +916,7 @@ class ReaderTrapsTest {
 
     @Test
     fun `a kana name that starts with a shorter one stays whole`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             val names = setOf("ナナ", "ナナゴウ")
             for (text in listOf("来月、ナナゴウができるの。", "ナナゴウさん。", "ナナゴウに、教えてほしいの。")) {
                 val words = tools.reader.words(text, names = names)
@@ -970,9 +930,7 @@ class ReaderTrapsTest {
 
     @Test
     fun `a kana name straight before more katakana is the name, then the word after it`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             // Every kana name of the cast, before a katakana word, and drawn out by ー or cut short by ッ.
             val names = tools.catalog.chapters.flatMap { it.second.story.names }.filter { n -> n.all { it in 'ァ'..'ヺ' || it == 'ー' } }.toSet() + "ナナミ"
             val wrong = names.flatMap { name ->
@@ -994,9 +952,7 @@ class ReaderTrapsTest {
 
     @Test
     fun `a word that only starts like a kana name stays the word`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             val names = setOf("マイ", "セラ", "マナ", "ユキ", "ソラ", "リン", "ミカ", "マル", "ショウ", "ケンタ")
             // ケンタッキー too: the ッ that draws ケンタ out is only taken in when no longer word starts there.
             // It's read whole, as the place the tokenizer files it as, the same as with no cast names at all.
@@ -1012,9 +968,7 @@ class ReaderTrapsTest {
 
     @Test
     fun `あれ is "that one" unless it's asked on its own`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             fun entry(text: String) = tools.reader.words(text).first { it.surface == "あれ" }.wordId
             val that = entry("あれは、ビール。")
             assertEquals(that, entry("あれ、ビール？"))
@@ -1036,7 +990,7 @@ class ReaderTrapsTest {
         val db = StoryTools.dictionary(root)
         assumeTrue(db.exists(), "dictionary not built")
         DriverManager.getConnection("jdbc:sqlite:${db.path}").use { sql ->
-            StoryTools.open(root).use { tools ->
+            BundledStories.tools().let { tools ->
                 fun taught(id: Long): String = sql.prepareStatement("SELECT gloss FROM sense WHERE word_id = ? AND ord = ?").use { q ->
                     q.setLong(1, id)
                     q.setInt(2, tools.senses[id] ?: 0)
@@ -1059,9 +1013,7 @@ class ReaderTrapsTest {
 
     @Test
     fun `the recorded voice says 何 the way the reader reads it`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             fun said(text: String) = Narration.lines(listOf(tools.reader.words(text)), listOf(null)).single().text
             assertEquals("これはなんですか？", said("これは何ですか？"))
             assertEquals("なにを食べる？", said("何を食べる？"))

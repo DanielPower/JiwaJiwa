@@ -1,6 +1,5 @@
 package ca.danielpower.jstudy.core
 
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -61,10 +60,8 @@ class StoryLayoutTest {
 
     @Test
     fun `no line, column or page of a chapter starts with closing punctuation`() {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
         val problems = mutableListOf<String>()
-        StoryTools.open(root).use { tools ->
+        BundledStories.tools().let { tools ->
             val chapters = tools.catalog.series.flatMap { it.chapters }.map { it.story }
             for (story in chapters) {
                 val paragraphs = tools.text[story.id] ?: continue
