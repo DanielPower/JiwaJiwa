@@ -19,6 +19,7 @@ import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.StudyClock
 import ca.danielpower.jstudy.core.StudySettings
 import ca.danielpower.jstudy.core.ChapterEntry
+import ca.danielpower.jstudy.data.WarmUpsDone
 import ca.danielpower.jstudy.data.Dashboard
 import ca.danielpower.jstudy.data.LinePreview
 import ca.danielpower.jstudy.data.Entry
@@ -418,7 +419,7 @@ data class NextStep(
     val libraryStory: String? = null,
     val overLimit: Boolean = false,
     val nothingNew: NextStep? = null,
-    val warmUpsDone: Boolean = false,
+    val warmUpsDone: WarmUpsDone? = null,
 )
 
 /** A chapter or grammar page ([id]) to reopen, and the chapter a grammar page leads into ([then]). */
