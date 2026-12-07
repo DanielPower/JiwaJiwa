@@ -57,7 +57,7 @@ data class ChapterEntry(
     /**
      * Open whatever its gap says, as you've opened it already: you left it part way (its reader place),
      * or read its lesson before it. Otherwise an unsuspended word or a content update could lock it and
-     * drop it from Continue with no word why (#534).
+     * drop it from Continue with no word why (#534). Worked out with [opened] by [ChapterOpening].
      */
     val keptOpen: Boolean = false,
     /**
