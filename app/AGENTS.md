@@ -164,6 +164,10 @@ a "Look up …" action a word, its Japanese said by the pinned readings
 (`WordSpeech.said`), and a line's new words named in its state. New text drawn word by word there needs
 `readAsOne` too.
 
+Romaji makes `WrittenJapanese` a text a kana, so a grammar title (lesson
+header, grammar pane, end page) is one stop, `Modifier.readAsTitle`: the
+pattern, then its English (#1152).
+
 Where new content takes the place of what was focused (a review card, a setup
 page, the finish stamp, a chapter's end page), it takes focus
 (`Modifier.takesFocus`, #1151), or TalkBack stays put or lands on Close or Back.

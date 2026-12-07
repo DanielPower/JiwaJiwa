@@ -1,6 +1,7 @@
 package ca.danielpower.jstudy.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -17,7 +18,9 @@ import ca.danielpower.jstudy.core.GrammarPoint
 import ca.danielpower.jstudy.core.GrammarUse
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Ruby
+import ca.danielpower.jstudy.core.SavedStory
 import ca.danielpower.jstudy.core.WordKind
+import ca.danielpower.jstudy.data.StoryReading
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -104,5 +107,17 @@ class PaneSpeechTest {
             button.config[SemanticsActions.OnClick].action!!()
         }
         assertEquals(listOf("teshimau", "ta"), opened)
+    }
+
+    @Test
+    fun `a grammar card's title is one stop with its English, however much romaji is over it`() {
+        val reading = StoryReading(
+            story = SavedStory(1, "s", "S", "", emptyList()), paragraphs = listOf(listOf(da)),
+            words = emptyMap(), statuses = emptyMap(), unclearKana = setOf("で", "す", "だ"),
+        )
+        compose.setContent { MaterialTheme { WithDefaultFonts { WordCard(da, reading, emptySet(), {}, {}, {}, {}, null, {}) } } }
+        // No romaji, no pattern a piece at a time, and the English only in the title's stop.
+        assertEquals(listOf("です / だ, is", "Grammar  ·  N5"), texts().take(2))
+        assertEquals(emptyList<String>(), texts().filter { it in listOf("de", "su", "da", " ", "is") })
     }
 }

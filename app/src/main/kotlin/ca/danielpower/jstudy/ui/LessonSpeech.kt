@@ -52,6 +52,14 @@ internal fun newWords(words: List<ReadingWord>): String? {
 private fun japanese(text: String) = AnnotatedString(text, SpanStyle(localeList = WordSpeech.JAPANESE))
 
 /**
+ * Reads a grammar title as one stop, its Japanese then its English. Romaji
+ * over it splits the title into a text a kana, which a screen reader would
+ * stop on one at a time and out of order (#1152).
+ */
+internal fun Modifier.readAsTitle(pattern: String, meaning: String): Modifier =
+    clearAndSetSemantics { text = WordSpeech.grammarName(pattern, meaning) }
+
+/**
  * Reads everything under this as the one sentence [said], with an action to
  * look up each of [words], once for a word written and read the same twice.
  * [state] says which are new ([newWords]), as their colour shows. [onSentence]

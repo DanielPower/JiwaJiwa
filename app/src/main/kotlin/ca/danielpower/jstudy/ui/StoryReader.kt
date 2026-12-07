@@ -252,7 +252,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                 val lesson = reading.lesson
                 val style = MaterialTheme.typography.headlineSmall
                 if (lesson == null) ChapterTitle(reading.story.title)
-                else Column {
+                else Column(Modifier.readAsTitle(lesson.title, lesson.titleEn)) {
                     // The English under the pattern. A long pattern shrinks to its one line rather than wrap,
                     // and romaji over it takes a smaller size, so the two lines always fit.
                     BoxWithConstraints {
