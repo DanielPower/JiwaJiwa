@@ -6,7 +6,7 @@
     [["机の上に、あの本と、新しい白いボールがあった。", "On the desk were the book and some new white balls."]],
     [["星野先生|「一人に一つずつです。名前を書きました。」", "\"One each. I wrote your names on them.\""]],
     [["僕は、数えた。", "I counted."], ["九人に、一つずつ。", "One each for nine."], ["僕のボールにも、僕の名前があった。", "My ball had my name on it too."], ["先生の字は、とてもきれいだった。", "His writing was very neat."]],
-    [["星野先生|「えーと、明日の試合のルールを読みます。」", "\"Um, I'm going to read the rules for tomorrow's game.\""], ["星野先生|「『五回で十点負けていると、試合は早く終わります。』」", "\"'If a team is ten runs behind after the fifth inning, the game ends early.'\""], ["ゴウスケ|「先生、それは、読まなくてもいいです。」", "\"Sensei, you don't need to read that one.\""], ["星野先生|「大事なルールですよ。」", "\"It's an important rule.\""]],
+    [["星野先生|「えーと、明日の試合のルールを読みます。」", "\"Um, I'm going to read the rules for tomorrow's game.\""], ["星野先生|「『五回で十点負けていると、試合は早く終わります。』」", "\"'If a team is ten runs behind after the fifth inning, the game ends early.'\"", {"senses": {"回": 3}}], ["ゴウスケ|「先生、それは、読まなくてもいいです。」", "\"Sensei, you don't need to read that one.\""], ["星野先生|「大事なルールですよ。」", "\"It's an important rule.\""]],
     [["その時、誰かが、ドアを開けた。", "Just then, someone opened the door."], ["階段から落ちた一年だった。", "It was the first-year who'd fallen down the stairs."]],
     [["一年の男の子|「明日、みんなで応援します。」", "\"Tomorrow, we're all coming to cheer.\""], ["ゴウスケ|「みんなって、誰だ。」", "\"Who's 'all'?\""], ["一年の男の子|「学校の、みんなです。」", "\"The whole school.\""]],
     [["誰も、何も言わなかった。", "Nobody said anything."], ["学校のみんなが、ゼロを見に来る。", "The whole school was coming to watch us score zero."]],
