@@ -1,0 +1,18 @@
+{
+  "title": "Swimming at Sixty",
+  "blurb": "Kumiko, 60, has never once put her face in the water. Then her granddaughter, 7, starts swimming lessons and wants Grandma at the beach this summer.",
+  "kind": "library",
+  "from": "core-end",
+  "genres": ["everyday"],
+  "level": "N4",
+  "chapters": [
+    "grandma-cant-swim",
+    "the-first-saturday",
+    "face-in-the-water",
+    "ten-seconds",
+    "floating",
+    "reasons",
+    "twenty-five-meters",
+    "the-beach"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "title": "Grandma can't swim",
+  "plot": "Kumiko, 60, gets a call from her granddaughter Himari, 7, who has started swimming lessons and wants Grandma to swim with her at the beach this summer. Kumiko has to admit she can't swim, and has been scared of water on her face since she was a girl. Himari is unimpressed: then learn. The next day Kumiko sees a poster at the neighborhood pool, for adult lessons on Saturday mornings, and signs up. The teacher, she hears, is twenty-nine.",
+  "meets": [
+    {"name": "クミコ", "about": "Sixty; lives on her own in Tokyo, talks a lot, and has never learned to swim", "voice": "woman", "pitch": 0.92},
+    {"name": "ヒマリ", "about": "Kumiko's granddaughter, seven; lives by the sea with her parents, and says what she thinks", "voice": "child", "pitch": 1.15}
+  ],
+  "paragraphs": [
+    [["五月の夜。", "A night in May."], ["クミコは、一人で、テレビのニュースを見ていた。", "Kumiko was watching the news on TV, on her own."], ["スマホが鳴った。", "Her phone rang."], ["孫のヒマリからだった。", "It was her granddaughter, Himari."], ["ヒマリは、海の近くの町に住んでいる。", "Himari lived in a town by the sea."]],
+    [["ヒマリ|「おばあちゃん！ヒマリね、プールの教室に入ったの！」", "\"Grandma! Guess what, I joined a swimming class!\""], ["クミコ|「すごいじゃない。楽しい？」", "\"Well, look at you. Is it fun?\""], ["ヒマリ|「うん。でも、水が冷たい。」", "\"Yeah. But the water's cold.\""], ["ヒマリ|「先生がね、夏までに泳げるようになるって。」", "\"My teacher says I'll be able to swim by summer.\""], ["ヒマリ|「だから、夏に、おばあちゃんも海に来て。一緒に泳ごう！」", "\"So come to the beach this summer, Grandma. Let's swim together!\""]],
+    [["クミコは、少し黙った。", "Kumiko went quiet for a moment."], ["クミコ|「…おばあちゃんはね、泳げないの。」", "\"…Grandma can't swim, sweetie.\""], ["ヒマリ|「なんで？大人なのに？」", "\"Why not? You're a grown-up!\""], ["クミコ|「子供のとき、やらなかったのよ。」", "\"I never did it when I was little.\""], ["ヒマリ|「じゃあ、今やればいいじゃん。」", "\"So do it now.\""], ["クミコ|「おばあちゃん、もう六十よ。」", "\"Grandma's sixty, you know.\""], ["ヒマリ|「六十でも泳げるよ。テレビで、九十のおじいさんが泳いでた。」", "\"You can swim at sixty. I saw a ninety-year-old man swimming on TV.\""]],
+    [["ヒマリ|「ヒマリは、もう顔を水に入れられるよ。おばあちゃんは？」", "\"I can already put my face in the water. Can you?\""], ["クミコ|「…できない。」", "\"…No.\""], ["ヒマリ|「えー！ヒマリのほうが、上手じゃん！」", "\"Whaaat! I'm better than you!\""], ["ヒマリは、うれしそうに笑った。", "Himari laughed, delighted."], ["クミコ|「…海のことは、考えておくね。」", "\"…I'll think about the beach.\""], ["ヒマリ|「考えないで、来て！」", "\"Don't think. Just come!\""]],
+    [["電話の後、クミコはお風呂に入った。", "After the call, Kumiko got in the bath."], ["顔を、水のすぐ上まで下げてみた。", "She tried lowering her face to just above the water."], ["…やっぱり、怖い。", "…Nope. Still scary."], ["クミコ|「…無理。こんなの、無理よ。」", "\"…No. No way.\""], ["子供のとき、プールで鼻に水が入って、大きな声で泣いた。", "As a little girl she'd got water up her nose at a pool and cried at the top of her lungs."], ["それから、顔を水に入れたことは、一回もない。", "She hadn't put her face in the water once since."]],
+    [["次の日、近所のプールの入口に、ポスターが貼ってあった。", "The next day, there was a poster up at the entrance to the neighborhood pool."]],
+    [["『大人のプール教室。泳げない人も大丈夫！毎週土曜日の朝。』", "\"Swimming class for adults. Non-swimmers welcome! Saturday mornings.\""]],
+    [["クミコは、ポスターの前に、しばらく立っていた。", "Kumiko stood in front of the poster for a good while."], ["それから、中に入って、申し込みの紙に名前を書いた。", "Then she went in and wrote her name on the sign-up form."], ["クミコ|「六十です。泳げません。顔も、水に入れられません。」", "\"I'm sixty. I can't swim. I can't put my face in the water either.\""], ["受付の女の人|「…大丈夫ですよ。そんな人、多いですから。」", "\"…That's fine. Lots of people are like that.\""], ["クミコ|「本当に？」", "\"Really?\""], ["受付の女の人|「本当です。」", "\"Really.\""]],
+    [["受付の女の人|「先生は、若い男の人です。厳しいけど、教えるのが上手ですよ。」", "\"Your teacher's a young man. He's strict, but he's good at teaching.\""], ["クミコ|「若いって、いくつ？」", "\"Young? How young?\""], ["受付の女の人|「二十九です。」", "\"Twenty-nine.\""], ["クミコ|「…私の娘より若いじゃない。」", "\"…He's younger than my daughter!\""]],
+    [["その夜、クミコはヒマリにメッセージを送った。", "That night, Kumiko sent Himari a message."]],
+    [["『おばあちゃんも、プール、始めるよ。』", "\"Grandma's starting swimming too.\""]],
+    [["返事は、すぐに来た。", "The reply came right away."]],
+    [["『約束だよ！夏に、海ね！』", "\"Promise! The beach, this summer!\""]],
+    [["クミコは、スマホを見て、少し笑った。", "Kumiko looked at her phone and smiled a little."], ["それから、カレンダーの土曜日に、大きく『プール』と書いた。", "Then she wrote POOL on Saturday in her calendar, in big letters."]]
+  ]
+}

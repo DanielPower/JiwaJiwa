@@ -33,6 +33,7 @@ internal object TokenRepairs {
         Across(setOf("口"), "が", setOf("悪い"), "口が悪かった。"),
         Across(setOf("気"), "に", setOf("なる"), "気になるんだよ。"),
         Across(setOf("気"), "を", setOf("つける", "付ける"), "『気をつけて』って。"),
+        Across(setOf("力"), "を", setOf("抜く"), "体の力を抜いてください。"),
     )
 
     /**
