@@ -130,7 +130,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
         // The story's next chapter waits on the gate, so Next goes elsewhere: say why (#633).
         state.held?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         // Past today's limit Next is still the path's next, so say why its label counts new words (#994).
-        if (nextStep?.overLimit == true) Text(LIMIT_REACHED, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (nextStep?.overLimit == true) Text(limitLine(taughtNew = !state.impact?.seen.isNullOrEmpty()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (reviewFirst) Review(main = true)
         if (go != null) {
             val open = { vm.openStory(go.storyId, anyway = pace != null) }
@@ -191,8 +191,14 @@ internal fun endLabel(story: String) = "$story · finished"
 /** The end page's line once every story on the path is read (#951). */
 internal const val PATH_DONE = "That's every story on the path. From here, read what you like from the Library."
 
-/** The end page's line over Next when reading it goes past today's new-word limit (#994). */
-internal const val LIMIT_REACHED = "That's today's new words. Reading on adds more."
+/**
+ * The end page's line over Next when reading it goes past today's new-word limit (#994). "That's today's new
+ * words" only fits a chapter that taught some; one that taught none (the page says you knew every word) names the
+ * limit as already reached, so the two lines never disagree (#1061).
+ */
+internal fun limitLine(taughtNew: Boolean) =
+    if (taughtNew) "That's today's new words. Reading on adds more."
+    else "You've reached today's new words. The next chapter adds more."
 
 /** The end page's line when reading changed none of your words: every word was one you know, so say how many. */
 internal fun knownWordsLine(count: Int) =
