@@ -822,6 +822,41 @@ class StoryPathTest {
     }
 
     /**
+     * A chapter's new kana are those no chapter before it on its story's walk used, beyond the chart sets the
+     * warm-ups teach ([KanaCourse.prologue]); a chapter's own list changes nothing (#1161). Skipped where the
+     * dictionary isn't built.
+     */
+    @Test
+    fun `the check allows a chapter four new kana, not five, and pins the two exceptions`() {
+        val db = StoryTools.dictionary(File(".."))
+        assumeTrue(db.exists(), "dictionary not built")
+        val root = Files.createTempDirectory("stories").toFile()
+        val series = File(root, "tools/stories/series").apply { mkdirs() }
+        File(root, "tools/stories/stories.json").writeText("""["trip", "arrival"]""")
+        File(root, "tools/stories/grammar.json").writeText("[]")
+        fun story(id: String, vararg chapters: Pair<String, String>) {
+            val dir = File(series, id).apply { mkdirs() }
+            File(dir, "story.json").writeText("""{"title": "T", "blurb": "B", "chapters": [${chapters.joinToString { "\"${it.first}\"" }}]}""")
+            for ((slug, text) in chapters) File(dir, "$slug.json").writeText("""{"title": "T", "plot": "P", "paragraphs": [[["$text。", "Sounds."]]]}""")
+        }
+        // The vowels and the か row are the warm-ups', so they don't count; は's and ま's rows do.
+        story("trip", "four" to "あかはひふへ", "five" to "はまみむめも")
+        // Neither exception may grow past its pin.
+        story("arrival", "the-konbini" to "はひふへほま", "the-house" to "みむめもやゆよら")
+        StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
+            val problems = StoryCheck(tools).problems.map { it.toString() }.filter { "new kana" in it }
+            assertEquals(
+                listOf(
+                    "trip/five: introduces 5 new kana (ま み む め も), 4 at most: reword, or use some in an earlier chapter",
+                    "arrival/the-konbini: introduces 6 new kana (は ひ ふ へ ほ ま), 5 at most: reword, or use some in an earlier chapter",
+                    "arrival/the-house: introduces 8 new kana (み む め も や ゆ よ ら), 7 at most: reword, or use some in an earlier chapter",
+                ),
+                problems,
+            )
+        }
+    }
+
+    /**
      * A scene may use a less common word (#650): one on no JLPT list and past the 3,000 most common counts
      * against the allowance as one new word, and the check says nothing else about it, as a problem or a
      * warning. Skipped where the dictionary isn't built.

@@ -145,7 +145,6 @@ object StorySource {
             c["entries"]?.let { put("entries", it) }
             c["topic"]?.let { put("topic", it) }
             c["meets"]?.let { put("meets", it) }
-            c["kana"]?.let { put("kana", it) }
         }
     }
 
@@ -386,7 +385,7 @@ object StorySource {
     }
 
     /** Keys holding ids, slugs or Japanese only. */
-    private val IDS = setOf("id", "after", "from", "kind", "setting", "genres", "level", "chapters", "topic", "points", "kana", "readings", "entries", "senses", "unmet", "voice", "narrator", "leads")
+    private val IDS = setOf("id", "after", "from", "kind", "setting", "genres", "level", "chapters", "topic", "points", "readings", "entries", "senses", "unmet", "voice", "narrator", "leads")
 
     /** A short list of the British spellings and usage that crept into glosses before; not every one there is. */
     private val BRITISH = Regex(

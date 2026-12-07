@@ -61,11 +61,11 @@ tasks.register<JavaExec>("coverage") {
 }
 
 // The stories the app bundles (its assets' stories/: path.json and text/, needs.bin,
-// read/, lines.json, senses.json, glosses.json, readings.json, verbs.json, kana.json and common.json), written for each app build (app/build.gradle.kts)
+// read/, lines.json, senses.json, glosses.json, readings.json, verbs.json and common.json), written for each app build (app/build.gradle.kts)
 // rather than committed. Needs the dictionary built.
 tasks.register<JavaExec>("storyAssets") {
     group = "stories"
-    description = "Writes the stories as the app bundles them (path.json, text/, needs.bin, read/, lines.json, senses.json, glosses.json, readings.json, verbs.json, kana.json, common.json). Needs the dictionary built."
+    description = "Writes the stories as the app bundles them (path.json, text/, needs.bin, read/, lines.json, senses.json, glosses.json, readings.json, verbs.json, common.json). Needs the dictionary built."
     classpath = stories.runtimeClasspath
     mainClass.set("ca.danielpower.jstudy.core.StoryAssetsToolKt")
     val out = layout.buildDirectory.dir("generated/storyAssets")

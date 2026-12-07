@@ -723,8 +723,8 @@ class KanaSession(
         /**
          * [mark]'s words whose other kana are all [met], so the question tests
          * the mark and nothing else: a learner who has met ア レ ク ス but not ネ
-         * or ト isn't asked ネット (#285). The story check holds every mark a
-         * chapter introduces to having one.
+         * or ト isn't asked ネット (#285). A test holds every mark to having one
+         * where the course brings it in.
          */
         fun readable(mark: String, met: (String) -> Boolean): List<Pair<String, List<String>>> =
             MARK_WORDS.getValue(mark).filter { (word, _) -> KanaCourse.segments(word).all { it == mark || met(it) } }

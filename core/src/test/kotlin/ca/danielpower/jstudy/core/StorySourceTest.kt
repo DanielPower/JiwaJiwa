@@ -162,7 +162,7 @@ class StorySourceTest {
         assertEquals("Alex", catalog.englishName("アレックス"))
         assertEquals("Narita", catalog.englishName("成田"))
         assertEquals("Mr. or Ms.", catalog.englishName("さん"))
-        // A sound written as a name is the sound in a kana preview, not the dictionary's ボン, "good" (#354).
+        // A sound written as a name is the sound, not the dictionary's ボン, "good" (#354).
         assertEquals("Boom", catalog.englishName("ボン"))
         // A Japanese name is its romaji already.
         assertEquals(null, catalog.englishName("ユキ"))

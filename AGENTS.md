@@ -755,10 +755,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   romaji over the ones not practised yet.
 - Kana pace in the stories (#180, 2026-12-03): read in order from what the
   kana prologue teaches (vowels, か さ た な rows), each chapter introduces
-  at most 4 new kana, hiragana and katakana together, which now limits how
-  much new romaji a chapter adds. The check enforces it. The chapter kana
-  previews it was for are gone (#1147); a chapter's `kana` list, the
-  build's `stories/kana.json` and `StoryKana.MAX_AHEAD` go in a follow-up.
+  at most 4 new kana, hiragana and katakana together, which limits how much
+  new romaji a chapter adds. The check enforces it, with two foundation
+  chapters pinned over it (`arrival/the-konbini` 5, `arrival/the-house` 7;
+  "Kana" in `tools/stories/AGENTS.md`).
 - Grammar lessons (Daniel, 2026-10-19; #534, 2026-12-05): a lesson opens
   before whichever chapter, in any story, first uses its topic, the way new
   words do; nothing ties it to one chapter. Every topic's page has one
