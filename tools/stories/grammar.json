@@ -2369,8 +2369,8 @@
     "forms": {
       "head": [
         "Plain",
-        "Raising them",
-        "Lowering me"
+        "Raise them",
+        "Lower me"
       ],
       "rows": [
         [
@@ -2407,7 +2407,7 @@
           "聞く",
           "—",
           "伺う",
-          "ask"
+          "ask, hear"
         ]
       ]
     },

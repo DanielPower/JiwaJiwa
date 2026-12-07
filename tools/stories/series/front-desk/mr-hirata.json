@@ -19,6 +19,7 @@
     [["堀田さん|「おはよう。この子の朝ご飯、何かある？」", "\"Morning. Is there anything for this one's breakfast?\""]],
     [["平田さんは、全然驚かなかった。", "Hirata-san wasn't the least bit surprised."]],
     [["平田さん|「おはようございます、堀田様。」", "\"Good morning, Mr. Hotta.\""], ["平田さん|「鳥様は、いつも、何を召し上がりますか。」", "\"What does the bird usually like to eat?\""]],
+    {"note": "様 after a name is a more formal さん. Hotel staff use it for every guest: 堀田様, Mr. Hotta. It's in お客様, a guest, too."},
     [["鳥様。", "Mr. Bird."], ["鳥に、敬語。", "Honorifics, for a bird."], ["私は、笑うのを我慢した。", "I tried hard not to laugh."]],
     [["堀田さん|「パンが好きでね。」", "\"It likes bread.\""], ["平田さん|「では、すぐに、パンを用意いたします。」", "\"Then I'll get some bread ready right away.\""], ["平田さんは、台所へ行った。", "Hirata-san went to the kitchen."]],
     [["フロントには、私と、堀田さんと、鳥が残った。", "That left me, Hotta-san and the bird at the desk."], ["鳥は、頭を少し横にして、私を見ている。", "The bird tilted its head a little and looked at me."]],
