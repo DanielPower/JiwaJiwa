@@ -657,17 +657,17 @@ class ScreenSemanticsTest {
     @Test
     fun `kana lessons read again hold up at text size 2`() = assertKanaLessonsReread(2f)
 
-    /** Home's kana card (#842): one stop, said once, with its one action, and the counts on the Review tab. */
+    /** Home's kana card (#842): one stop, said once, with its one action, the kana it asks beside the time (#1198). */
     private fun assertKanaCard(fontScale: Float) {
         start(kana = KanaKnown.NONE, fontScale = fontScale)
         val all = nodes()
         val card = all.filter { it.tappable() && "About" in it.said() && "minute" in it.said() }
         assertEquals("Home's kana card: ${all.map { it.said() }}", 1, card.size)
         val said = card.single().said()
-        assertTrue(said, said.startsWith("KANA PRACTICE Kana About"))
-        // Nothing else says it again, and Home gives no count.
+        assertTrue(said, said.startsWith("KANA PRACTICE Kana 5 new · About"))
+        // Nothing else says it again.
         assertEquals(1, all.count { "minute" in it.said() })
-        assertTrue(all.none { "to check" in it.said() || "new kana" in it.said() })
+        assertEquals(1, all.count { "5 new" in it.said() })
         // It fits across the screen, however large the text.
         val width = compose.onRoot().fetchSemanticsNode().boundsInRoot.width
         assertTrue("${card.single().boundsInRoot} in $width", card.single().boundsInRoot.right <= width)
@@ -677,7 +677,7 @@ class ScreenSemanticsTest {
     }
 
     @Test
-    fun `Home's kana card is one stop with one action, its counts on the Review tab`() = assertKanaCard(1f)
+    fun `Home's kana card is one stop with one action, counting its kana beside the time`() = assertKanaCard(1f)
 
     @Test
     fun `Home's kana card holds up at text size 2`() = assertKanaCard(2f)

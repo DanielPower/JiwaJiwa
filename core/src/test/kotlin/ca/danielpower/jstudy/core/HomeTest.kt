@@ -585,6 +585,16 @@ class HomeTest {
     }
 
     @Test
+    fun `today's new kana past the day's allowance make it good for today however few warm-ups that took (#1198)`() {
+        val warm4 = Candidate("warm4", newWords = 0, teachesGrammar = false)
+        val next: NextUp<String> = NextUp.Read(warm4, ReadKind.NEXT, orReview = 0)
+        val warmUp = { c: String -> c.startsWith("warm") }
+        assertEquals("warm4", Suggest.warmUpsDone(next, warmUp, readToday = 1, pastAllowance = true))
+        assertNull(Suggest.warmUpsDone(next, warmUp, readToday = 1, pastAllowance = false))
+        assertNull(Suggest.warmUpsDone(NextUp.Read(warm4, ReadKind.CONTINUE, orReview = 0), warmUp, readToday = 1, pastAllowance = true))
+    }
+
+    @Test
     fun `with kana due after a break, kana lead with a welcome back and the reviews follow in the same sitting`() {
         val next = Suggest.next(pace(reviewsDue = 73), 73, ch5, easy, anyRead = true, daysAway = 4)
         assertEquals(KanaFirst(welcomeBack = true, then = next, reviews = 73), Suggest.kanaFirst(next, daysAway = 4))

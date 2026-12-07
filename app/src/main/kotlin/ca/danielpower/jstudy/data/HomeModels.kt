@@ -4,6 +4,7 @@ import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.CardsDue
 import ca.danielpower.jstudy.core.KanaCounts
+import ca.danielpower.jstudy.core.KanaOffer
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.NotReviewed
 import ca.danielpower.jstudy.core.SittingPace
@@ -115,7 +116,7 @@ data class Dashboard(
 )
 
 /** Today's warm-ups are done (#1147): the one that could come [next], and how many new kana today brought in (#1175). */
-data class WarmUpsDone(val next: ChapterEntry, val newKana: Int)
+data class WarmUpsDone(val next: ChapterEntry, val newKana: Int, val offer: KanaOffer = KanaOffer(newKana, KanaOffer.Kind.OPEN))
 
 /** A chapter you've read to read again, and how many of its words reading it would review. */
 data class ReadAgain(val entry: ChapterEntry, val due: Int)

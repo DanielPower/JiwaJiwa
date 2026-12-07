@@ -264,7 +264,10 @@ internal class KanaPractice(private val host: FlowHost) {
         }
         kanaSetHeld = false
         // Only the sitting that brought in the day's kana offers more: not a later check, nor the extra set's own end (#1173).
-        val more = if (kanaTodaysSet) state.extraNew(today) else 0
+        val extra = if (kanaTodaysSet) state.extraNew(today) else 0
+        // Past the day's allowance the offer says so, and past twice it isn't made (#1198).
+        val offer = extra.takeIf { it > 0 }?.let { state.offer(today, it) }
+        val more = if (offer?.made == true) extra else 0
         kanaTodaysSet = false
         val before = kanaCheckedBefore
         val learnedBefore = kanaLearnedBefore
@@ -278,6 +281,7 @@ internal class KanaPractice(private val host: FlowHost) {
                 later = counts.later,
                 more = more,
                 cardsNext = if (kanaThenCards) repo.cardsDue(at) else 0,
+                offer = offer,
             ),
         )
     }

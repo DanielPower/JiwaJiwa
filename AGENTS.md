@@ -377,13 +377,19 @@ version 9 deleted the old kana cards):
   its button and "One more warm-up" as a quiet link (core
   `Suggest.warmUpsDone`). Both give a reason to stop, with the new kana
   today really brought: "15 new kana is enough for one day. They'll stick
-  better after a night's sleep." (#1175). Nothing is blocked, and a check due that evening
+  better after a night's sleep." (#1175). Today's new kana past the day's
+  allowance (below) make it "Good for today" too, after however few
+  warm-ups, and the line adds "Each new kana adds checks over the next few
+  days."; at twice it, there's no one more warm-up and it ends "More come
+  tomorrow." (#1198). Nothing is blocked, and a check due that evening
   leads the card. Day 2 is warm-ups 4 and 5, then Arrival 1. Everyone else never sees them, and the main path doesn't depend on
   them (the solver runs without them).
 - Kana practice lives on the Review tab: a Kana section above Today, and
   Start studying runs due kana first, then the cards. Home's Next card
-  offers it first while kana are due, as one sitting with one time and no
-  counts (#842): "Today's practice · Kana, then 34 words · About 5 minutes",
+  offers it first while kana are due, as one sitting with one time (#842)
+  and the kana it asks (#1198): "Today's practice · Kana, then 34 words ·
+  20 to check · About 5 minutes", so a day of checks after a big day of new
+  kana isn't a surprise;
   the time counting the cards the tap goes on to (core
   `Suggest.sittingMinutes`) at your own pace: the median gap between your
   answers in the last 14 days and the share you missed (core `SittingPace`,
@@ -394,8 +400,8 @@ version 9 deleted the old kana cards):
   card still says words, so "12 words" is about 29 answers' time,
   or just "Kana" under "Kana practice" with no
   cards; its "or" line names the chapter to read instead with its story
-  ("or read Arrival 9 first"). The counts are the Review tab's Kana
-  section and Today. Within a sitting, kana due for a check
+  ("or read Arrival 9 first"). The Review tab's Kana section and Today
+  have the counts too. Within a sitting, kana due for a check
   always come before a new set and its lesson (2026-12-03, #92: a comeback
   after days off warms up on what's slipping first). Its done page has
   one button, "Now 34 cards" when the sitting goes on to cards, else
@@ -404,7 +410,14 @@ version 9 deleted the old kana cards):
   of the sitting that brought in the day's new kana, once no more of
   today's sets are left, drawn as small underlined text, not a button;
   a later check's done page and the extra set's own don't offer it (#1173,
-  Lesson Planner; core `KanaState.extraNew`). The sitting has one progress cue,
+  Lesson Planner; core `KanaState.extraNew`). A day's allowance of new kana
+  is 15 on a learner's first day of kana, 12 on the second, then 8
+  (`KanaRules.allowance`, JWJ Orchestrator, #1198): past it, every offer of
+  more (that link, one more warm-up) says how many new kana you've learned
+  today and that each one adds checks over the next few days; one that would
+  take the day past twice it (30, 24, 16) isn't made, and a line says more
+  come tomorrow (`KanaState.offer`). No ceiling on the Read tab: a warm-up
+  can still be opened there. The sitting has one progress cue,
   a thin line and "12 of about 50" under the counts, through its kana and
   on through the word cards after them (core `SittingProgress`, #1118): the
   answers given of those plus the fewest still to give

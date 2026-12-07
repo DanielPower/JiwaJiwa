@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.Finished
 import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.Kana
+import ca.danielpower.jstudy.core.KanaOffer
 import ca.danielpower.jstudy.core.Library
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.Pace
@@ -143,10 +144,13 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             val done = go.warmUpsDone
             if (done != null) {
                 // Day one's warm-ups are done (#1147): Home leads, as its card does, and the next warm-up is there if wanted.
-                warmUpStopLine(done.newKana)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                warmUpStopLine(done.newKana, done.offer.kind)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 PrimaryButton(onClick = vm::goHome, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(GOOD_FOR_TODAY) }
-                TextButton(onClick = open, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                    Text(ONE_MORE_WARM_UP, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // Past twice the day's allowance the next warm-up isn't offered (#1198); the Read tab still has it.
+                if (done.offer.made) {
+                    TextButton(onClick = open, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                        Text(ONE_MORE_WARM_UP, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             } else if (reviewFirst) {
                 SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
@@ -202,9 +206,19 @@ internal fun LibraryOpenedLink(title: String, modifier: Modifier = Modifier, onC
 /** The end page's main button once the day's warm-ups are done, as Home's card says (#1147). */
 internal const val GOOD_FOR_TODAY = "Good for today"
 
-/** Why the day's warm-ups are a good place to stop (#1175), with the [newKana] today really brought; nothing if none. */
-internal fun warmUpStopLine(newKana: Int): String? =
-    if (newKana > 0) "$newKana new kana is enough for one day. They'll stick better after a night's sleep." else null
+/**
+ * Why the day's warm-ups are a good place to stop (#1175), with the [newKana] today really brought; nothing if none.
+ * Past the day's allowance one more warm-up adds checks, and past twice it isn't offered: more come tomorrow ([offer], #1198).
+ */
+internal fun warmUpStopLine(newKana: Int, offer: KanaOffer.Kind = KanaOffer.Kind.OPEN): String? {
+    if (newKana <= 0) return null
+    val stop = "$newKana new kana is enough for one day. They'll stick better after a night's sleep."
+    return when (offer) {
+        KanaOffer.Kind.OPEN -> stop
+        KanaOffer.Kind.CAUTION -> "$stop Each new kana adds checks over the next few days."
+        KanaOffer.Kind.STOPPED -> "$stop More come tomorrow."
+    }
+}
 
 /** The quieter way on past it: the next warm-up, now. */
 internal const val ONE_MORE_WARM_UP = "One more warm-up"

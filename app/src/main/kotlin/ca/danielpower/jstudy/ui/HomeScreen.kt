@@ -256,16 +256,16 @@ internal fun checksThenWarmUp(e: ChapterEntry, kana: KanaCounts?, warmUpPractice
 
 /**
  * Home's card once the day's warm-ups are done (#1147): "Good for today", with a 済 and no button, the next
- * warm-up tomorrow, why today's enough ([warmUpStopLine]), and "or one more warm-up" for anyone who wants it;
- * nothing waits.
+ * warm-up tomorrow, why today's enough ([warmUpStopLine]), and "or one more warm-up" for anyone who wants it,
+ * until today's new kana reach twice the day's allowance (#1198); nothing waits.
  */
 internal fun warmUpsDoneContent(done: WarmUpsDone, kana: KanaCounts?, pine: Color, open: () -> Unit): NextContent = NextContent(
     GOOD_FOR_TODAY,
     pine,
     "${shortName(done.next)} tomorrow",
-    listOfNotNull(warmUpStopLine(done.newKana), kanaCheckLine(kana) ?: "Today's kana come back tomorrow for a quick check").joinToString("\n"),
+    listOfNotNull(warmUpStopLine(done.newKana, done.offer.kind), kanaCheckLine(kana) ?: "Today's kana come back tomorrow for a quick check").joinToString("\n"),
     null,
-    ONE_MORE_WARM_UP.lowercase(),
+    ONE_MORE_WARM_UP.lowercase().takeIf { done.offer.made },
     open,
 )
 
@@ -274,7 +274,7 @@ internal class KanaCard(val tag: String, val title: String, val sub: String, val
 
 /**
  * Home's card while [kana] lead (#842): one sitting with one time, the kana and then the reviews the tap
- * runs ("Kana, then 34 words · About 11 minutes", at your own [pace], #927), with no counts to read; they're on the Review tab. The
+ * runs ("Kana, then 34 words" over "40 to check · About 11 minutes", at your own [pace], #927), the kana counted ([kanaCardCount], #1198). The
  * time counts every answer the words take ([due]: a word started yesterday comes back at each learning step, #1114). The
  * "or" line names the chapter to read first instead, with its story ("or read Arrival 9 first").
  */
@@ -294,12 +294,22 @@ internal fun kanaCard(kana: KanaCounts, first: KanaFirst<ChapterEntry>, pace: Si
             else -> "Kana practice"
         },
         if (cards > 0) "Kana, then $cards " + (if (cards == 1) "word" else "words") else "Kana",
-        "About $minutes minute" + if (minutes == 1) "" else "s",
+        listOfNotNull(kanaCardCount(kana), "About $minutes minute" + if (minutes == 1) "" else "s").joinToString(" · "),
         cards,
         read?.item,
         read?.item?.let { "$verb ${storyChapter(it)} first" },
     )
 }
+
+/**
+ * The kana a sitting asks, beside its time on Home's card (#1198): "217 to check", "5 new", "40 to check, then 5 new",
+ * so a big day of checks after a big day of new kana isn't a surprise. Null with none, as for a quick check later.
+ */
+internal fun kanaCardCount(kana: KanaCounts): String? = listOfNotNull(
+    kana.check.takeIf { it > 0 }?.let { "$it to check" },
+    kana.new.takeIf { it > 0 }?.let { "$it new" },
+    kana.held.takeIf { it > 0 }?.let { "then $it new" },
+).joinToString(", ").ifEmpty { null }
 
 /** A chapter with its story, for a line that names it out of context: "Arrival 9", or a one-chapter story's title. */
 internal fun storyChapter(e: ChapterEntry) = when {

@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.ui
 
+import ca.danielpower.jstudy.core.KanaOffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -9,6 +10,18 @@ class WarmUpStopLineTest {
     fun saysHowManyNewKanaTodayBrought() {
         assertEquals("15 new kana is enough for one day. They'll stick better after a night's sleep.", warmUpStopLine(15))
         assertEquals("10 new kana is enough for one day. They'll stick better after a night's sleep.", warmUpStopLine(10))
+    }
+
+    @Test
+    fun pastTheAllowanceSaysWhatOneMoreCostsAndPastTwiceThatMoreComeTomorrow() {
+        assertEquals(
+            "15 new kana is enough for one day. They'll stick better after a night's sleep. Each new kana adds checks over the next few days.",
+            warmUpStopLine(15, KanaOffer.Kind.CAUTION),
+        )
+        assertEquals(
+            "30 new kana is enough for one day. They'll stick better after a night's sleep. More come tomorrow.",
+            warmUpStopLine(30, KanaOffer.Kind.STOPPED),
+        )
     }
 
     @Test

@@ -466,6 +466,69 @@ class KanaDrillTest {
         assertEquals(KanaCourse.sets[3].kana.size, through(3, on = day).extraNew(day))
     }
 
+    /** The first [count] kana in course order, brought in [perDay] a day over the days ending on [last]. */
+    private fun learnedOver(count: Int, perDay: List<Int>, last: Long = day): KanaState {
+        val kana = KanaCourse.sets.flatMap { it.kana }.take(count)
+        var i = 0
+        val progress = HashMap<String, KanaProgress>()
+        perDay.forEachIndexed { n, k ->
+            val on = last - (perDay.size - 1 - n)
+            repeat(k) { kana.getOrNull(i++)?.let { progress[it] = KanaProgress(it, KanaStage.LEARNING, introducedDay = on, lastDay = on) } }
+        }
+        return none().copy(progress = progress)
+    }
+
+    @Test
+    fun `the day's allowance is 15 on a learner's first day of kana, 12 on the second, then 8 (#1198)`() {
+        assertEquals(15, none().allowance(day))
+        assertEquals(15, learnedOver(10, listOf(10)).allowance(day))
+        assertEquals(12, learnedOver(20, listOf(15, 5)).allowance(day))
+        assertEquals(8, learnedOver(30, listOf(15, 10, 5)).allowance(day))
+        // Days with no new kana between don't count: it's the learner's days of kana.
+        assertEquals(12, learnedOver(15, listOf(15, 0, 0)).allowance(day))
+    }
+
+    @Test
+    fun `offers of more kana caution past the allowance and stop at twice it (#1198)`() {
+        // Day 1: 10 new so far, 5 more is still within 15.
+        assertEquals(KanaOffer(10, KanaOffer.Kind.OPEN), learnedOver(10, listOf(10)).offer(day, 5))
+        // At 15 each offer says how many and what they cost.
+        val at15 = learnedOver(15, listOf(15)).offer(day, 5)
+        assertEquals(KanaOffer.Kind.CAUTION, at15.kind)
+        assertEquals("You've learned 15 new kana today. Each one adds checks over the next few days.", at15.line)
+        assertTrue(at15.made)
+        // Up to 30 it's made; one that would go past it isn't, and more come tomorrow.
+        assertEquals(KanaOffer.Kind.CAUTION, learnedOver(25, listOf(25)).offer(day, 5).kind)
+        val past = learnedOver(30, listOf(30)).offer(day, 5)
+        assertFalse(past.made)
+        assertEquals("You've learned 30 new kana today. More come tomorrow.", past.line)
+        assertFalse(learnedOver(27, listOf(27)).offer(day, 6).made)
+        // Day 3 on, 8 and 16.
+        assertEquals(KanaOffer.Kind.CAUTION, learnedOver(48, listOf(20, 20, 8)).offer(day, 5).kind)
+        assertEquals(KanaOffer.Kind.STOPPED, learnedOver(52, listOf(20, 20, 12)).offer(day, 5).kind)
+        // An offer of nothing new (a warm-up whose row is learned) is no offer of kana.
+        assertEquals(KanaOffer.Kind.OPEN, learnedOver(30, listOf(30)).offer(day, 0).kind)
+        assertNull(learnedOver(10, listOf(10)).offer(day, 5).line)
+    }
+
+    @Test
+    fun `a keen first day takes the extra sets up to 30 and no further (#1198)`() {
+        // Day 1, no warm-ups: today's set, then "Learn more" while it's offered.
+        var state = none()
+        var offers = 0
+        while (true) {
+            val more = state.todaysSets(day).sumOf { state.newIn(it).size }.takeIf { it > 0 } ?: state.extraNew(day)
+            if (state.newOn(day) > 0 && state.todaysSets(day).isEmpty()) {
+                if (!state.offer(day, more).made) break
+                offers++
+            }
+            val set = state.nextSet() ?: break
+            state = state.copy(progress = state.progress + set.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day, lastDay = day) })
+        }
+        assertTrue(state.newOn(day) in 25..30, "${state.newOn(day)}")
+        assertTrue(offers > 0)
+    }
+
     @Test
     fun `a day never splits a set, and counts every kana brought in that day`() {
         // The vowels and the k row brought in today, by warm-ups: the s row would make 15, so nothing more today.

@@ -227,11 +227,12 @@ object Suggest {
     /**
      * The warm-up Home's card would offer as [next], when [readToday] warm-ups are read today already: the
      * card says "Good for today" instead, with the warm-up as its quieter second choice, so nothing waits.
-     * Not one you opened and left: carrying on with it is finishing, not more.
+     * Not one you opened and left: carrying on with it is finishing, not more. Today's new kana past the day's
+     * allowance ([pastAllowance], [KanaState.allowance]) say so too, however few warm-ups that took (#1198).
      */
-    fun <T> warmUpsDone(next: NextUp<T>, warmUp: (T) -> Boolean, readToday: Int): T? {
+    fun <T> warmUpsDone(next: NextUp<T>, warmUp: (T) -> Boolean, readToday: Int, pastAllowance: Boolean = false): T? {
         val read = next as? NextUp.Read ?: return null
-        if (readToday < WARM_UPS_A_DAY || read.kind == ReadKind.CONTINUE) return null
+        if (readToday < WARM_UPS_A_DAY && !pastAllowance || read.kind == ReadKind.CONTINUE) return null
         return read.chapter.item.takeIf(warmUp)
     }
 
