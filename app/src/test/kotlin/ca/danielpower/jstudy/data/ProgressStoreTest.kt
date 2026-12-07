@@ -11,6 +11,7 @@ import ca.danielpower.jstudy.core.KanaProgress
 import ca.danielpower.jstudy.core.KanaStage
 import ca.danielpower.jstudy.core.LogKind
 import ca.danielpower.jstudy.core.MetReading
+import ca.danielpower.jstudy.core.MetWord
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.ReadingsMet
 import ca.danielpower.jstudy.core.Ruby
@@ -588,6 +589,65 @@ class ProgressStoreTest {
         assertTrue(store.metReadings(listOf(3L)).isEmpty())
         store.meetReadings(listOf(MetReading(3, "来:こ"), MetReading(3, "来:こ"), MetReading(4, "後:あと")))
         assertEquals(setOf(MetReading(3, "来:こ")), store.metReadings(listOf(3L)))
+    }
+
+    @Test
+    fun upgradingToVersion16KeepsEveryCardAndMeetsNoWordYet() {
+        store.close()
+        context.deleteDatabase(ProgressStore.NAME)
+        val path = context.getDatabasePath(ProgressStore.NAME).apply { parentFile!!.mkdirs() }
+        SQLiteDatabase.openOrCreateDatabase(path, null).use { db ->
+            ProgressStore(context).onCreate(db)
+            // A version 15 database: the card table as it was then, with a learner's 開く card on it.
+            db.execSQL("DROP TABLE card")
+            db.execSQL(
+                """
+                CREATE TABLE card (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT, word_id INTEGER NOT NULL, direction INTEGER NOT NULL,
+                    state INTEGER NOT NULL, step INTEGER, stability REAL, difficulty REAL, due_at INTEGER NOT NULL,
+                    last_review_at INTEGER, reps INTEGER NOT NULL, lapses INTEGER NOT NULL, introduced_day INTEGER,
+                    start_source INTEGER NOT NULL DEFAULT 0, sort_key INTEGER NOT NULL, suspended INTEGER NOT NULL DEFAULT 0,
+                    UNIQUE (word_id, direction)
+                )
+                """,
+            )
+            db.execSQL(
+                "INSERT INTO card (word_id, direction, state, stability, difficulty, due_at, last_review_at, reps, lapses, introduced_day, start_source, sort_key) " +
+                    "VALUES (1586270, 0, 2, 12.5, 5.0, 500, 400, 3, 0, 20000, 0, 0)",
+            )
+            db.execSQL("INSERT INTO word_progress (word_id, mastery, production_unlocked) VALUES (1586270, 45, 1)")
+            db.version = 15
+        }
+
+        store = ProgressStore(context)
+        val card = store.cards("word_id = 1586270", emptyArray(), "id").single()
+        assertEquals(Card(card.id, 1586270, Direction.RECOGNITION, CardState.REVIEW, null, 12.5, 5.0, 500, 400, 3, 0, 20_000, StartSource.STORY), card)
+        assertEquals(45, store.progress(1586270).mastery)
+        // No meeting yet: the card shows as it did, until a chapter meets the word.
+        assertNull(store.metWord(1586270))
+        store.transaction { store.meetWords(it, mapOf(1586270L to MetWord("空く", 3, "to be vacant"))) }
+        assertEquals(MetWord("空く", 3, "to be vacant"), store.metWord(1586270))
+        assertEquals(card, store.card(card.id))
+    }
+
+    @Test
+    fun aWordKeepsTheSpellingAndSenseItWasFirstMetIn() {
+        store.transaction {
+            store.insertNewCard(it, 1586270, Direction.RECOGNITION, 1)
+            store.insertNewCard(it, 1586270, Direction.PRODUCTION, 2)
+        }
+        // A word with no card isn't met: it has nothing to show it on.
+        store.transaction { store.meetWords(it, mapOf(1586270L to MetWord("空く", 3, "to be vacant"), 9L to MetWord("猫"))) }
+        assertNull(store.metWord(9))
+        // Met first as 空く, then as 開く: the card keeps 空く.
+        store.transaction { store.meetWords(it, mapOf(1586270L to MetWord("開く"))) }
+        assertEquals(MetWord("空く", 3, "to be vacant"), store.metWord(1586270))
+        // Answering and resetting: an answer keeps it, a reset forgets it with the card.
+        val card = store.cards("word_id = 1586270 AND direction = 0", emptyArray(), "id").single()
+        store.transaction { store.updateCard(it, card.copy(state = CardState.REVIEW, reps = 1)) }
+        assertEquals(MetWord("空く", 3, "to be vacant"), store.metWord(1586270))
+        store.transaction { store.deleteWord(it, 1586270) }
+        assertNull(store.metWord(1586270))
     }
 
     @Test

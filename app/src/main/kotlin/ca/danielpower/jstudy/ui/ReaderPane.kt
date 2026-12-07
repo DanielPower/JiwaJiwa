@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ca.danielpower.jstudy.core.StoryGloss
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.GrammarPoint
 import ca.danielpower.jstudy.core.Headword
@@ -400,12 +401,14 @@ internal fun WordCard(
                 )
                 if (large) late()
             } else {
-                // The chapter's sense first, unnumbered; the rest keep the word page's numbers.
+                // The chapter's sense first, unnumbered, as "Here:" (#1035); the rest keep the word page's numbers.
                 // An empty numeral keeps the lead's text in line with the numbered senses under it.
                 val shown = reading.paneSenses(entry, word)
                 shown.forEachIndexed { n, (i, glosses) ->
-                    val numeral = i?.let(::numeral) ?: "".takeIf { shown.size > 1 }
-                    MeaningLine(numeral, glosses.joinToString("; "), compact = true)
+                    val mark = StoryGloss.paneMark(i, shown.size)
+                    val numeral = (mark as? StoryGloss.PaneMark.Number)?.number?.let(::numeral) ?: "".takeIf { mark == StoryGloss.PaneMark.Here }
+                    val label = "Here:".takeIf { mark == StoryGloss.PaneMark.Here }
+                    MeaningLine(numeral, glosses.joinToString("; "), compact = true, label = label)
                     if (large && n == 0) late()
                 }
                 if (large && shown.isEmpty()) late()

@@ -2,11 +2,13 @@ package ca.danielpower.jstudy.data
 
 import android.database.sqlite.SQLiteDatabase
 import ca.danielpower.jstudy.core.Direction
+import ca.danielpower.jstudy.core.MetWord
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -64,6 +66,19 @@ class BackupRestoreTest {
     )
 
     @Test
+    fun `a backup keeps how each word was first met, which its card shows`() {
+        study()
+        store.writableDatabase.execSQL("UPDATE card SET met_spelling = '空く', met_sense = 3, met_gloss = 'to be vacant' WHERE word_id = 102")
+        val bytes = backup()
+        repo.resetAll()
+        assertNull(repo.metWord(101))
+
+        repo.importBackup(ByteArrayInputStream(bytes))
+        assertEquals(MetWord("猫"), repo.metWord(101))
+        assertEquals(MetWord("空く", 3, "to be vacant"), repo.metWord(102))
+    }
+
+    @Test
     fun `a backup restored after erasing everything brings back the same progress`() {
         study()
         val rows = fixture.dump()
@@ -104,6 +119,28 @@ class BackupRestoreTest {
         repo.importBackup(ByteArrayInputStream(bytes))
         assertEquals(rows, fixture.dump())
         assertTrue(!fixture.entry("alpha/two").read)
+    }
+
+    @Test
+    fun `a version 15 backup restores into version 16 with every card, and no meeting yet`() {
+        study()
+        val cards = store.cards("1 = 1", emptyArray(), "id")
+        // Version 15's card table, before the meeting columns (#1035).
+        val old = edited(backup()) { db ->
+            db.execSQL("CREATE TABLE card15 AS SELECT id, word_id, direction, state, step, stability, difficulty, due_at, last_review_at, reps, lapses, introduced_day, start_source, sort_key, suspended FROM card")
+            db.execSQL("DROP TABLE card")
+            db.execSQL("ALTER TABLE card15 RENAME TO card")
+            db.version = 15
+        }
+        repo.resetAll()
+
+        repo.importBackup(ByteArrayInputStream(old))
+        assertEquals(ProgressStore.VERSION, store.readableDatabase.version)
+        assertEquals(cards, store.cards("1 = 1", emptyArray(), "id"))
+        assertNull(repo.metWord(101))
+        // The next chapter read fills it in.
+        repo.finishChapter(fixture.saved("alpha/two"), now + 86_400_000L, emptySet(), emptySet())
+        assertEquals(MetWord("猫"), repo.metWord(101))
     }
 
     @Test

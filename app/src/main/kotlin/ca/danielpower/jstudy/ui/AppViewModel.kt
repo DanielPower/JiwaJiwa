@@ -414,7 +414,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             s.drop(card.id)
             return advance()
         }
-        val current = reviewCard(card, word, repo.progress(card.wordId).mastery, repo.storySpelling(word.id), reviewKana, asVerb = word.id in reviewVerbs)
+        // As first met in a story (#1035): 空く "to be vacant", where the entry's own heading is 開く "to open".
+        val met = repo.metWord(word.id)
+        val current = reviewCard(card, word.asMet(met), repo.progress(card.wordId).mastery, met?.spelling ?: repo.storySpelling(word.id), reviewKana, asVerb = word.id in reviewVerbs)
         _screen.value = Screen.Review(
             current = current,
             revealed = false,

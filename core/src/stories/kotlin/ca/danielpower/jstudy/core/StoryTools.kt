@@ -314,7 +314,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         entryPinned.mapValues { (page, paragraphs) ->
             paragraphs.mapIndexed { p, words ->
                 val here = pinned[page to p]?.toMap() ?: return@mapIndexed words
-                words.mapIndexed { w, word -> here[w]?.let { (sense, gloss) -> word.copy(sense = sense, gloss = gloss) } ?: word }
+                words.mapIndexed { w, word -> here[w]?.let { (sense, gloss) -> word.copy(sense = sense, gloss = gloss, linePin = true) } ?: word }
             }
         }
     }

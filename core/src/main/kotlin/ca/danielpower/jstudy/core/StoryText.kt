@@ -90,6 +90,7 @@ object StoryText {
         if (w.particles.isNotEmpty()) out["pa"] = JsonArray(w.particles.map(::JsonPrimitive))
         if (w.sense != null) out["se"] = JsonPrimitive(w.sense)
         if (w.gloss != null) out["gl"] = JsonPrimitive(w.gloss)
+        if (w.linePin) out["lp"] = JsonPrimitive(1)
         return JsonObject(out)
     }
 
@@ -120,6 +121,7 @@ object StoryText {
             particles = o["pa"]?.jsonArray?.map { it.jsonPrimitive.int }.orEmpty(),
             sense = o["se"]?.jsonPrimitive?.int,
             gloss = o["gl"]?.jsonPrimitive?.content,
+            linePin = o["lp"] != null,
         )
     }
 

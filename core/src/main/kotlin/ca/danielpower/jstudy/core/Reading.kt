@@ -49,6 +49,11 @@ data class ReadingWord(
      * take a chapter's gloss pin ([StoryGloss.pin]). Null with [sense].
      */
     val gloss: String? = null,
+    /**
+     * Whether [sense] comes from a pin on this one line (#888), not a token repair: it says what one line
+     * means, so a card never takes it from a first meeting ([MetWord.firstIn], #1035).
+     */
+    val linePin: Boolean = false,
 ) {
     val conjugated get() = conjugation.isNotEmpty()
 

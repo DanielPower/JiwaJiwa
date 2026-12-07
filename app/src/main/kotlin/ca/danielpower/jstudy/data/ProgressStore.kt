@@ -18,6 +18,7 @@ import ca.danielpower.jstudy.core.LogKind
 import ca.danielpower.jstudy.core.MasteryChange
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.MetReading
+import ca.danielpower.jstudy.core.MetWord
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.ReviewLog
 import ca.danielpower.jstudy.core.StartSource
@@ -152,6 +153,9 @@ class ProgressStore(
                 start_source INTEGER NOT NULL DEFAULT 0,
                 sort_key INTEGER NOT NULL,
                 suspended INTEGER NOT NULL DEFAULT 0,
+                met_spelling TEXT,
+                met_sense INTEGER,
+                met_gloss TEXT,
                 UNIQUE (word_id, direction)
             )
             """,
@@ -231,6 +235,13 @@ class ProgressStore(
         }
         // Version 15: where each level-filled word stands once it's left the fill (#793).
         if (oldVersion < 15) createFillStatus(db)
+        // Version 16: how each word was first met in a story, which its card shows (#1035). Left empty:
+        // a card shows as it did until a chapter you finish meets its word ([meetWords]).
+        if (oldVersion < 16 && hasColumn(db, "card", "id") && !hasColumn(db, "card", "met_spelling")) {
+            db.execSQL("ALTER TABLE card ADD COLUMN met_spelling TEXT")
+            db.execSQL("ALTER TABLE card ADD COLUMN met_sense INTEGER")
+            db.execSQL("ALTER TABLE card ADD COLUMN met_gloss TEXT")
+        }
     }
 
     /**
@@ -570,6 +581,29 @@ class ProgressStore(
 
     fun isSuspended(wordId: Long): Boolean =
         count("SELECT COUNT(*) FROM card WHERE word_id = ? AND suspended = 1", wordId) > 0
+
+    /**
+     * Words [met] in a chapter just finished: each word's Japanese → English card keeps its first
+     * meeting ([MetWord]) and never takes a later one, so a word met as 空く and then as 開く stays 空く.
+     */
+    fun meetWords(db: SQLiteDatabase, met: Map<Long, MetWord>) {
+        for ((id, word) in met) {
+            db.execSQL(
+                "UPDATE card SET met_spelling = ?, met_sense = ?, met_gloss = ? WHERE word_id = ? AND direction = ? AND met_spelling IS NULL",
+                arrayOf<Any?>(word.spelling, word.sense, word.gloss, id, Direction.RECOGNITION.value),
+            )
+        }
+    }
+
+    /** How word [wordId] was first met in a story, which its cards show; null before a chapter you finished met it. */
+    fun metWord(wordId: Long): MetWord? =
+        readableDatabase.rawQuery(
+            "SELECT met_spelling, met_sense, met_gloss FROM card WHERE word_id = ? AND direction = ? AND met_spelling IS NOT NULL",
+            arrayOf(wordId.toString(), Direction.RECOGNITION.value.toString()),
+        ).use { c ->
+            if (!c.moveToFirst()) null
+            else MetWord(c.getString(0), if (c.isNull(1)) null else c.getInt(1), if (c.isNull(2)) null else c.getString(2))
+        }
 
     /** Recognition state, suspension and mastery for every word with a card. */
     fun wordStatuses(): Map<Long, WordStatus> = wordCards().statuses
@@ -977,7 +1011,7 @@ class ProgressStore(
 
     companion object {
         const val NAME = "progress.db"
-        const val VERSION = 15
+        const val VERSION = 16
 
         /**
          * A level-filled word's Japanese → English card whose first review, which the daily budget holds

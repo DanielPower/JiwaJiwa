@@ -3,8 +3,10 @@ package ca.danielpower.jstudy.data
 import android.content.Context
 import android.content.res.AssetManager
 import android.database.sqlite.SQLiteDatabase
+import ca.danielpower.jstudy.core.Gloss
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.Kanji
+import ca.danielpower.jstudy.core.MetWord
 import ca.danielpower.jstudy.core.SenseNotes
 import ca.danielpower.jstudy.core.StoryGloss
 import ca.danielpower.jstudy.core.StoryReadings
@@ -89,6 +91,33 @@ data class Word(
         return copy(storySenseIndex = sense, storyGloss = gloss)
     }
 
+
+    /**
+     * This word as its card shows it to a learner who first met it as [met] ([MetWord], #1035): headed with
+     * the spelling it was written in when that's another kanji spelling of the entry (空く, read あく, not
+     * 開く), and in the sense that use meant ("to be vacant", not "to open"). The stories' card pin
+     * ([storySenseIndex], [storyGloss]) is for the entry's own spelling and wins there: もう first met in
+     * もう一回 stays "already" (Lesson Planner, #1035). A kana spelling is the review card's own to head
+     * ([Headword.onCard]). Itself for null, as before any meeting.
+     */
+    fun asMet(met: MetWord?): Word {
+        if (met == null) return this
+        val pinned = storySenseIndex != null || storyGloss != null
+        val sense = metSense(met)?.takeIf { !pinned || met.spelling != display }
+        val meant = if (sense == null) this else meaning(sense, met.gloss)
+        val ruby = MetWord.kanjiOnCard(met.spelling, display, kana) ?: return meant
+        return meant.copy(kanji = met.spelling, usuallyKana = false, furigana = ruby.map { FuriganaSegment(it.base, it.ruby) })
+    }
+
+    /**
+     * The sense [met] meant here, found by its gloss: a dictionary update can reorder the senses, so the
+     * kept index is only tried first. Null when no sense has the gloss any more, and the card shows as before.
+     */
+    private fun metSense(met: MetWord): Int? {
+        val gloss = met.gloss ?: return met.sense?.takeIf { it in senses.indices }
+        fun has(i: Int) = Gloss.pinned(senses[i].glosses, gloss) != null
+        return met.sense?.takeIf { it in senses.indices && has(it) } ?: senses.indices.firstOrNull(::has)
+    }
 
     /** Shown in kanji, with furigana available. */
     val showsKanji get() = kanji != null && !usuallyKana && furigana != null
