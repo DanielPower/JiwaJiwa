@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -15,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,12 +28,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -318,6 +323,52 @@ internal fun WrittenJapanese(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(piece.ruby ?: " ", fontSize = rubySize, lineHeight = RUBY_LINE, fontFamily = family, color = color, maxLines = 1, softWrap = false)
                 Text(piece.base, fontSize = size, fontFamily = family, fontWeight = weight, color = color, softWrap = false)
+            }
+        }
+    }
+}
+
+/**
+ * A line of English that names some Japanese (Home's lesson card, the reader's note on a chapter's grammar), with
+ * romaji over the kana in [unread] ([WrittenJapanese]), set a word at a time so it still wraps. TalkBack hears
+ * [said], the line as written.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun RomajiText(
+    text: AnnotatedString,
+    unread: Set<String>,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    alignment: Alignment.Horizontal = Alignment.Start,
+    said: String = text.text,
+) {
+    val color = style.color.takeOrElse { LocalContentColor.current }
+    val gap = with(LocalDensity.current) { (style.fontSize * 0.25f).toDp() }
+    ProvideTextStyle(style) {
+        FlowRow(
+            modifier.clearAndSetSemantics { this.text = AnnotatedString(said) },
+            horizontalArrangement = Arrangement.spacedBy(gap, alignment),
+        ) {
+            var at = 0
+            // A slash stays with the form before it, so no line starts with one.
+            for (word in text.text.replace(" /", "\u00a0/").split(' ')) {
+                val part = text.subSequence(at, at + word.length)
+                at += word.length + 1
+                if (word.isEmpty()) continue
+                val bottom = Modifier.align(Alignment.Bottom)
+                if (romajiPieces(word, unread) == null) {
+                    Text(AnnotatedString(word, part.spanStyles), color = color, modifier = bottom)
+                } else {
+                    val span = part.spanStyles.firstOrNull()?.item
+                    // Romaji larger than a story's ratio would give at this size, as in the pane's notes.
+                    WrittenJapanese(
+                        word, unread, style.fontSize, Gothic, bottom,
+                        color = span?.color?.takeOrElse { color } ?: color,
+                        weight = span?.fontWeight ?: style.fontWeight,
+                        rubySize = 10.sp,
+                    )
+                }
             }
         }
     }
