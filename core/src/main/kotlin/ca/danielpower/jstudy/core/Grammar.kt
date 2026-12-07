@@ -100,6 +100,8 @@ internal object Grammar {
     private val te = Step(false) { it.pos == "助詞" && it.pos2 == "接続助詞" && it.base in setOf("て", "で") }
     private val past = Step(false) { it.pos == "助動詞" && it.type == "特殊・タ" && it.form == "基本形" }
     private val good = Step(false) { it.pos == "形容詞" && it.base in setOf("いい", "よい", "良い") }
+    // Permission asked politely takes よろしい: 伺ってもよろしいでしょうか is ～てもいい, not ～ても "even if" (#1168).
+    private val allowed = Step(false) { it.pos == "形容詞" && it.base in setOf("いい", "よい", "良い", "よろしい", "宜しい") }
     private val yoo = Step(false) { it.pos == "名詞" && it.pos3 == "助動詞語幹" && it.base == "よう" }
     private val plainVerb: (Morpheme) -> Boolean = { it.pos == "動詞" && it.form == "基本形" }
 
@@ -633,7 +635,7 @@ internal object Grammar {
             "te-mo-ii", "～てもいい", 5, "may, it's okay to",
             "Gives or asks for permission. As a question (～てもいいですか) it asks \"may I?\".",
             "ここに座ってもいいですか。", "May I sit here?",
-            listOf(te, particle("も"), good),
+            listOf(te, particle("も"), allowed),
         )
         point(
             "te-wa-ikenai", "～てはいけない", 5, "must not",
@@ -784,7 +786,7 @@ internal object Grammar {
             "nakute-mo-ii", "～なくてもいい", 4, "don't have to",
             "Says something isn't necessary.",
             "明日は来なくてもいいです。", "You don't have to come tomorrow.",
-            listOf(Step(false) { it.base == "ない" && it.form == "連用テ接続" }, te, particle("も"), good),
+            listOf(Step(false) { it.base == "ない" && it.form == "連用テ接続" }, te, particle("も"), allowed),
         )
         point(
             "naide", "～ないで", 5, "without doing",

@@ -215,6 +215,9 @@ class GrammarTest {
         assertEquals(listOf("te-mo", "nai"), points("読んでも、わからない。"))
         assertEquals(listOf("te-mo-ii"), points("行ってもいい？"))
         assertEquals(listOf("nakute-mo-ii"), points("行かなくてもいい。"))
+        // The polite よろしい asks permission too, not "even if" (#1168).
+        val polite = points("お名前を、伺ってもよろしいでしょうか。")
+        assertTrue("te-mo-ii" in polite && "te-mo" !in polite, polite.toString())
     }
 
     @Test
