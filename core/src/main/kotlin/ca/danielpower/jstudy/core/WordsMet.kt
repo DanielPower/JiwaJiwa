@@ -21,7 +21,32 @@ data class MetWord(
      */
     val gloss: String? = null,
 ) {
+    /**
+     * The sense of [senses] (each sense's glosses, in the dictionary's order) this meeting meant, found by its
+     * [gloss]: a dictionary update can reorder the senses, so [sense] is only tried first. Null when no sense
+     * has the gloss any more, or for a [pinned] entry met in its own spelling [display]: the stories' card pin
+     * is for that spelling and wins there (もう first met in もう一回 stays "already"; Lesson Planner, #1035).
+     */
+    fun senseIn(senses: List<List<String>>, pinned: Boolean, display: String): Int? {
+        if (pinned && spelling == display) return null
+        val gloss = gloss ?: return sense?.takeIf { it in senses.indices }
+        fun has(i: Int) = Gloss.pinned(senses[i], gloss) != null
+        return sense?.takeIf { it in senses.indices && has(it) } ?: senses.indices.firstOrNull(::has)
+    }
+
     companion object {
+        /**
+         * What heads a learner's word anywhere outside the reader (#1076): Home's Recent, the Dictionary's rows,
+         * the word's page, a kanji page's own words, as the card does. Another kanji spelling of the entry they
+         * met it in ([kanjiOnCard]: ご飯, not the dictionary's 御飯), else [Headword.shown] from the spelling met,
+         * or [written] (how the stories first write it) before a chapter has kept one, else [display].
+         */
+        fun heading(met: MetWord?, written: String?, display: String, kana: String, metAsVerb: Boolean = false): String {
+            val kanji = met?.spelling?.takeIf { kanjiOnCard(it, display, kana) != null }
+                ?: return Headword.shown(met?.spelling ?: written, display, metAsVerb)
+            return if (metAsVerb) Headword.asVerb(kanji) else kanji
+        }
+
         /** Each word's first use in [paragraphs], by word id: a chapter's meetings. */
         fun firstIn(paragraphs: List<List<ReadingWord>>): Map<Long, MetWord> {
             val out = LinkedHashMap<Long, MetWord>()

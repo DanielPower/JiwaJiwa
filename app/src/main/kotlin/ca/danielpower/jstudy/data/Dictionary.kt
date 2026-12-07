@@ -3,7 +3,7 @@ package ca.danielpower.jstudy.data
 import android.content.Context
 import android.content.res.AssetManager
 import android.database.sqlite.SQLiteDatabase
-import ca.danielpower.jstudy.core.Gloss
+import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.Kanji
 import ca.danielpower.jstudy.core.MetWord
@@ -102,21 +102,20 @@ data class Word(
      */
     fun asMet(met: MetWord?): Word {
         if (met == null) return this
-        val pinned = storySenseIndex != null || storyGloss != null
-        val sense = metSense(met)?.takeIf { !pinned || met.spelling != display }
+        val sense = met.senseIn(senses.map { it.glosses }, pinned = storySenseIndex != null || storyGloss != null, display)
         val meant = if (sense == null) this else meaning(sense, met.gloss)
         val ruby = MetWord.kanjiOnCard(met.spelling, display, kana) ?: return meant
         return meant.copy(kanji = met.spelling, usuallyKana = false, furigana = ruby.map { FuriganaSegment(it.base, it.ruby) })
     }
 
     /**
-     * The sense [met] meant here, found by its gloss: a dictionary update can reorder the senses, so the
-     * kept index is only tried first. Null when no sense has the gloss any more, and the card shows as before.
+     * As [asMet], and headed in kana where it was met in kana ([Headword.onCard]: わかる, not 分かる), as the
+     * review card's face is: what the word's page heads it with (#1076).
      */
-    private fun metSense(met: MetWord): Int? {
-        val gloss = met.gloss ?: return met.sense?.takeIf { it in senses.indices }
-        fun has(i: Int) = Gloss.pinned(senses[i].glosses, gloss) != null
-        return met.sense?.takeIf { it in senses.indices && has(it) } ?: senses.indices.firstOrNull(::has)
+    fun shownAsMet(met: MetWord?): Word {
+        val word = asMet(met)
+        val kana = Headword.onCard(met?.spelling, word.display) ?: return word
+        return word.copy(kanji = null, kana = kana, furigana = null, usuallyKana = false)
     }
 
     /** Shown in kanji, with furigana available. */
@@ -133,6 +132,8 @@ data class Entry(
     val display: String,
     /** The reading for a kanji spelling, or the occasional kanji for a kana word. */
     val secondary: String?,
+    /** The word's reading, as [Word.kana]. */
+    val kana: String,
     val jlpt: Int,
     /**
      * Its meanings, with the stories' pins ([StoryGloss.row]): every sense for a word a chapter pins,
@@ -271,6 +272,7 @@ class Dictionary internal constructor(
                             id = c.getLong(0),
                             display = if (showsKanji) kanji!! else kana,
                             secondary = if (showsKanji) kana else kanji,
+                            kana = kana,
                             jlpt = c.getInt(5),
                             meanings = StoryGloss(listOfNotNull(c.getString(6)?.let(::strings))),
                         ),
@@ -291,6 +293,37 @@ class Dictionary internal constructor(
         }
         return rows.map { row ->
             senses[row.id]?.let { row.copy(meanings = StoryGloss(it, storySenses[row.id], storyGlosses[row.id])) } ?: row
+        }
+    }
+
+    /**
+     * [rows] as a learner who first met some of them in a story ([met]) sees them, as [Word.asMet] shows a card
+     * (#1076): headed with the spelling met (ご飯, not the dictionary's 御飯; [MetWord.heading]), its reading
+     * beside it, and leading with the sense met. Rows with no meeting are as they were. One query for each 500
+     * rows met in a sense of their own, none otherwise.
+     */
+    fun asMet(rows: List<Entry>, met: Map<Long, MetWord>): List<Entry> {
+        if (met.isEmpty()) return rows
+        val withSense = rows.mapNotNull { row -> row.id.takeIf { met[it]?.let { m -> m.sense != null || m.gloss != null } == true } }
+        val senses = HashMap<Long, MutableList<List<String>>>()
+        for (chunk in withSense.chunked(500)) {
+            db.rawQuery("SELECT word_id, gloss FROM sense WHERE word_id IN (${chunk.joinToString(",")}) ORDER BY word_id, ord", null).use { c ->
+                while (c.moveToNext()) senses.getOrPut(c.getLong(0)) { ArrayList() }.add(strings(c.getString(1)))
+            }
+        }
+        return rows.map { row ->
+            val m = met[row.id] ?: return@map row
+            val title = MetWord.heading(m, null, row.display, row.kana)
+            val secondary = when {
+                title == row.display -> row.secondary
+                Kana.isKana(title) -> row.display.takeUnless { Kana.isKana(it) }
+                else -> row.kana
+            }
+            val all = senses[row.id]
+            val pinned = storySenses.getOrDefault(row.id, 0) > 0 || row.id in storyGlosses
+            val sense = all?.let { m.senseIn(it, pinned, row.display) }
+            val meanings = if (sense == null) row.meanings else StoryGloss(all, sense, m.gloss)
+            row.copy(display = title, secondary = secondary, meanings = meanings)
         }
     }
 

@@ -596,14 +596,26 @@ class ProgressStore(
     }
 
     /** How word [wordId] was first met in a story, which its cards show; null before a chapter you finished met it. */
-    fun metWord(wordId: Long): MetWord? =
-        readableDatabase.rawQuery(
-            "SELECT met_spelling, met_sense, met_gloss FROM card WHERE word_id = ? AND direction = ? AND met_spelling IS NOT NULL",
-            arrayOf(wordId.toString(), Direction.RECOGNITION.value.toString()),
+    fun metWord(wordId: Long): MetWord? = metWords(listOf(wordId))[wordId]
+
+    /**
+     * How each of [ids] was first met, in one query (every word met, for null), for a list to head them as
+     * their cards do (#1076); words no chapter you finished has met are left out.
+     */
+    fun metWords(ids: Collection<Long>? = null): Map<Long, MetWord> {
+        if (ids != null && ids.isEmpty()) return emptyMap()
+        val only = ids?.let { " AND word_id IN (${it.joinToString(",")})" }.orEmpty()
+        return readableDatabase.rawQuery(
+            "SELECT word_id, met_spelling, met_sense, met_gloss FROM card WHERE direction = ? AND met_spelling IS NOT NULL$only",
+            arrayOf(Direction.RECOGNITION.value.toString()),
         ).use { c ->
-            if (!c.moveToFirst()) null
-            else MetWord(c.getString(0), if (c.isNull(1)) null else c.getInt(1), if (c.isNull(2)) null else c.getString(2))
+            buildMap {
+                while (c.moveToNext()) {
+                    put(c.getLong(0), MetWord(c.getString(1), if (c.isNull(2)) null else c.getInt(2), if (c.isNull(3)) null else c.getString(3)))
+                }
+            }
         }
+    }
 
     /** Recognition state, suspension and mastery for every word with a card. */
     fun wordStatuses(): Map<Long, WordStatus> = wordCards().statuses
