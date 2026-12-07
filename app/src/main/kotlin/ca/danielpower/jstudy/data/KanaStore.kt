@@ -54,7 +54,7 @@ internal class KanaStore(
     /** Your pace over the last [SittingPace.DAYS] days of answers (#927). */
     fun sittingPace(now: Long): SittingPace {
         val since = clock().dayOf(now) - SittingPace.DAYS
-        return SittingPace.measure(store.kanaAnswerTimes(since), store.cardAnswers(since))
+        return SittingPace.measure(store.kanaAnswers(since), store.cardAnswers(since))
     }
 
     fun kanaCounts(now: Long, state: KanaState = kanaState()): KanaCounts? {

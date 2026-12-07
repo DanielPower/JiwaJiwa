@@ -12,6 +12,7 @@ import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.EntryMoves
 import ca.danielpower.jstudy.core.FillStatus
+import ca.danielpower.jstudy.core.KanaAnswer
 import ca.danielpower.jstudy.core.KanaProgress
 import ca.danielpower.jstudy.core.KanaStage
 import ca.danielpower.jstudy.core.LogKind
@@ -858,19 +859,19 @@ class ProgressStore(
 
     // ------------------------------------------------------------ kana
 
-    /** When each kana question was answered from [sinceDay] on, in order, for [SittingPace.measure]. */
-    fun kanaAnswerTimes(sinceDay: Long): List<Long> =
-        readableDatabase.rawQuery("SELECT answered_at FROM kana_log WHERE day >= ? ORDER BY answered_at", arrayOf(sinceDay.toString())).use { c ->
-            buildList { while (c.moveToNext()) add(c.getLong(0)) }
+    /** Each kana question answered from [sinceDay] on, in order, for [SittingPace.measure]. */
+    fun kanaAnswers(sinceDay: Long): List<KanaAnswer> =
+        readableDatabase.rawQuery("SELECT answered_at, correct FROM kana_log WHERE day >= ? ORDER BY answered_at", arrayOf(sinceDay.toString())).use { c ->
+            buildList { while (c.moveToNext()) add(KanaAnswer(c.getLong(0), c.getInt(1) != 0)) }
         }
 
     /** Each card answered (not read or marked known) from [sinceDay] on, in order, for [SittingPace.measure]. */
     fun cardAnswers(sinceDay: Long): List<CardAnswer> =
         readableDatabase.rawQuery(
-            "SELECT reviewed_at, card_id, day FROM review_log WHERE kind = ? AND day >= ? ORDER BY reviewed_at",
+            "SELECT reviewed_at, correct FROM review_log WHERE kind = ? AND day >= ? ORDER BY reviewed_at",
             arrayOf(LogKind.ANSWER.value.toString(), sinceDay.toString()),
         ).use { c ->
-            buildList { while (c.moveToNext()) add(CardAnswer(c.getLong(0), c.getLong(1), c.getLong(2))) }
+            buildList { while (c.moveToNext()) add(CardAnswer(c.getLong(0), c.getInt(1) != 0)) }
         }
 
     fun kanaProgress(): Map<String, KanaProgress> {

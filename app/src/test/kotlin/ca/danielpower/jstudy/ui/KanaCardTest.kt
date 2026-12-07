@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.ui
 
+import ca.danielpower.jstudy.core.CardsDue
 import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.Chapter
 import ca.danielpower.jstudy.core.ChapterEntry
@@ -38,20 +39,25 @@ class KanaCardTest {
         val c = card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34))
         assertEquals("Today's practice", c.tag)
         assertEquals("Kana, then 34 words", c.title)
-        // 20 checks at 4 s and 34 cards answered 1.6 times at 7 s (#927): 461 s, about 8 minutes, where the kana alone were 2.
-        assertEquals("About 8 minutes", c.sub)
+        // 20 checks at 4 s and 34 reviews at 7 s, 1 in 8 of each missed and asked again (#1114): 378 s, about 7
+        // minutes, where the kana alone were 2.
+        assertEquals("About 7 minutes", c.sub)
         assertEquals(34, c.cards)
         assertEquals("read Arrival 9 first", c.alt)
         assertEquals(arrival9.item, c.read)
-        // At your own measured pace: quicker cards, fewer repeats.
-        assertEquals("About 6 minutes", kanaCard(checks, Suggest.kanaFirst(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), 1), SittingPace(3.0, 6.0, 1.2)).sub)
+        // At your own measured pace: quicker answers, fewer misses.
+        assertEquals("About 5 minutes", kanaCard(checks, Suggest.kanaFirst(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), 1), SittingPace(3.0, 6.0, 0.05, 0.05)).sub)
+        // Words started yesterday come back at each learning step, so 34 of them take longer (#1114).
+        val fresh = kanaCard(checks, Suggest.kanaFirst(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), 1), due = CardsDue(fresh = 34))
+        assertEquals("Kana, then 34 words", fresh.title)
+        assertEquals("About 12 minutes", fresh.sub)
     }
 
     @Test
     fun `a set held back for the checks still counts in the time, and the Review tab says it comes after them`() {
         val held = checks.copy(held = 5)
-        // 20 checks and 5 new kana asked 3 times at 4 s, plus the set's pages: 170 s.
-        assertEquals("About 3 minutes", card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0), kana = held).sub)
+        // 20 checks and 5 new kana asked 3 times at 4 s, with 1 in 8 missed and asked again, plus the set's pages: 219 s.
+        assertEquals("About 4 minutes", card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0), kana = held).sub)
         assertEquals("20 to check, then 5 new", kanaTodayLine(held))
     }
 
