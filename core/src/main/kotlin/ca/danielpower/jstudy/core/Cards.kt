@@ -110,11 +110,13 @@ data class Card(
     val introducedDay: Long? = null,
     val startSource: StartSource = StartSource.STORY,
     /**
-     * Whether this card has shown its word bare (no furigana or romaji over its kanji) and been answered
-     * Right since its last bare miss, or the word was marked known: until then a story keeps its reading
-     * even past [MasteryRules.HIDE_AT], so a card is always the first to test it (#1117).
+     * Whether a story keeps this word's reading past [MasteryRules.HIDE_AT] until the card tests it bare
+     * (no furigana or romaji over its kanji). Set when a Right with the reading shown takes the word
+     * across [MasteryRules.HIDE_AT], so the card, not a story, is the first to hide it (#1117), and by a
+     * bare miss; cleared by a bare Right, by reading taking the word across, or by marking it known.
+     * Growth from reading alone never sets it, so a reader who doesn't review loses furigana at 40 (#1142).
      */
-    val barePassed: Boolean = false,
+    val readingHeld: Boolean = false,
 )
 
 data class WordProgress(
@@ -185,7 +187,9 @@ class Reviewer(
      * A Wrong or Right answer. [filled] says [card] is a word the reading level filled in, still the
      * fill's: awaiting its first answer ([FillStatus]). Its card began that way, which the app knows
      * from the fill's status; the default goes by how the card began. [bare] says the front showed the
-     * word with no reading over its kanji: Right, it's [Card.barePassed]; Wrong, it isn't any more.
+     * word with no reading over its kanji: Right, a story may hide it ([Card.readingHeld] clears); Wrong,
+     * a story waits for the next bare Right. A Right with the reading shown that takes the word across
+     * [MasteryRules.HIDE_AT] holds it too: a story mustn't be the first to test it.
      */
     fun answer(
         card: Card,
@@ -197,9 +201,19 @@ class Reviewer(
         bare: Boolean = false,
     ): Answer {
         val graded = grade(card, progress, if (correct) Rating.GOOD else Rating.AGAIN, now, fuzz, unlocks = !filled)
-        val answer = if (bare && card.direction == Direction.RECOGNITION) graded.copy(card = graded.card.copy(barePassed = correct)) else graded
-        return if (correct && provesKnown(card, filled)) known(answer, now, fuzz) else answer
+        val answer = if (correct && provesKnown(card, filled)) known(graded, now, fuzz) else graded
+        if (card.direction != Direction.RECOGNITION) return answer
+        val held = when {
+            bare -> !correct
+            correct && crosses(progress, answer) -> true
+            else -> card.readingHeld
+        }
+        return answer.copy(card = answer.card.copy(readingHeld = held))
     }
+
+    /** Whether [answer] takes the word from under [MasteryRules.HIDE_AT] to it or past. */
+    private fun crosses(before: WordProgress, answer: Answer) =
+        before.mastery < MasteryRules.HIDE_AT && answer.progress.mastery >= MasteryRules.HIDE_AT
 
     /**
      * Whether a Right answer to [card] shows its filled-in word is known, as the level guessed (#539):
@@ -258,7 +272,9 @@ class Reviewer(
      */
     fun read(card: Card, progress: WordProgress, now: Long, fuzz: Random? = null, filled: Boolean = false): Answer {
         require(card.state == CardState.REVIEW || card.state == CardState.LEARNING)
-        val read = grade(card, progress, Rating.GOOD, now, fuzz, read = true, unlocks = !filled)
+        val graded = grade(card, progress, Rating.GOOD, now, fuzz, read = true, unlocks = !filled)
+        // Reading that takes the word across the line is reason enough to hide its reading (#1142).
+        val read = if (crosses(progress, graded)) graded.copy(card = graded.card.copy(readingHeld = false)) else graded
         if (card.state != CardState.REVIEW || read.card.dueAt >= card.dueAt && !filled) return read
         return read.copy(card = read.card.copy(dueAt = card.dueAt), log = read.log.copy(dueAt = card.dueAt))
     }
@@ -447,7 +463,7 @@ class Reviewer(
             introducedDay = if (startsToday) today else card.introducedDay,
             startSource = if (startsToday) source else card.startSource,
             // You've said you can read it (or your level, or Renshuu, has), so a story needn't wait for a card.
-            barePassed = true,
+            readingHeld = false,
         )
         return Known(
             card = updated,

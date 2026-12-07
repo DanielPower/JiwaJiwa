@@ -29,8 +29,8 @@ import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 import ca.danielpower.jstudy.core.StoryRow
 
-/** [barePassed]: its card has tested the reading bare, so a story may hide it ([Card.barePassed], #1117). */
-data class WordStatus(val state: CardState, val suspended: Boolean, val mastery: Int, val barePassed: Boolean = true)
+/** [readingHeld]: a story keeps the reading past 40 until the card tests it bare ([Card.readingHeld], #1117, #1142). */
+data class WordStatus(val state: CardState, val suspended: Boolean, val mastery: Int, val readingHeld: Boolean = false)
 
 /** Every word's recognition card ([ProgressStore.wordCards]): its status, and the started ones in card order. */
 data class WordCards(val statuses: Map<Long, WordStatus>, val started: List<StartedWord>)
@@ -159,6 +159,7 @@ class ProgressStore(
                 met_sense INTEGER,
                 met_gloss TEXT,
                 bare_passed INTEGER NOT NULL DEFAULT 0,
+                reading_held INTEGER NOT NULL DEFAULT 0,
                 UNIQUE (word_id, direction)
             )
             """,
@@ -251,6 +252,38 @@ class ProgressStore(
             db.execSQL("ALTER TABLE card ADD COLUMN bare_passed INTEGER NOT NULL DEFAULT 0")
             backfillBare(db)
         }
+        // Version 18: bare_passed turned round into reading_held (#1142), so reading alone can hide a reading
+        // at 40 again. bare_passed is left unused, in new databases too, so every one has the same columns:
+        // SQLite can't drop a column before API 34.
+        if (oldVersion < 18 && hasColumn(db, "card", "id") && !hasColumn(db, "card", "reading_held")) {
+            db.execSQL("ALTER TABLE card ADD COLUMN reading_held INTEGER NOT NULL DEFAULT 0")
+            backfillHeld(db)
+        }
+    }
+
+    /**
+     * Holds a card's reading where #1117's rule held it and the steady rule still would: it hadn't passed bare,
+     * and the last thing to take it across [MasteryRules.HIDE_AT] was an answer (a Right with the reading
+     * shown, as every front under 40 has it), or it was missed since at 40 or more. A word grown across by
+     * reading, or marked known, isn't held. Only ever holds a card bare_passed held, so no word shows more
+     * furigana than before (#1142).
+     */
+    private fun backfillHeld(db: SQLiteDatabase) {
+        if (!hasColumn(db, "review_log", "kind")) return
+        val passed = if (hasColumn(db, "card", "bare_passed")) "bare_passed = 0 AND " else ""
+        val hide = MasteryRules.HIDE_AT
+        db.execSQL(
+            """
+            UPDATE card SET reading_held = 1
+            WHERE direction = ${Direction.RECOGNITION.value} AND $passed (
+                SELECT l.kind FROM review_log l WHERE l.card_id = card.id AND (
+                    (l.mastery_before < $hide AND l.mastery_after >= $hide) OR
+                    (l.kind = ${LogKind.ANSWER.value} AND l.correct = 0 AND l.mastery_before >= $hide)
+                )
+                ORDER BY l.id DESC LIMIT 1
+            ) = ${LogKind.ANSWER.value}
+            """,
+        )
     }
 
     /**
@@ -600,7 +633,7 @@ class ProgressStore(
             put("lapses", card.lapses)
             putNullable("introduced_day", card.introducedDay)
             put("start_source", card.startSource.value)
-            put("bare_passed", if (card.barePassed) 1 else 0)
+            put("reading_held", if (card.readingHeld) 1 else 0)
         }
         db.update("card", values, "id = ?", arrayOf(card.id.toString()))
     }
@@ -658,7 +691,7 @@ class ProgressStore(
     fun wordCards(): WordCards =
         readableDatabase.rawQuery(
             """
-            SELECT c.word_id, c.state, c.suspended, COALESCE(p.mastery, 0), c.introduced_day, c.start_source, c.bare_passed
+            SELECT c.word_id, c.state, c.suspended, COALESCE(p.mastery, 0), c.introduced_day, c.start_source, c.reading_held
             FROM card c LEFT JOIN word_progress p ON p.word_id = c.word_id
             WHERE c.direction = ?
             ORDER BY c.id
@@ -1040,7 +1073,7 @@ class ProgressStore(
         lapses = c.getInt(10),
         introducedDay = if (c.isNull(11)) null else c.getLong(11),
         startSource = StartSource.of(c.getInt(12)),
-        barePassed = c.getInt(13) != 0,
+        readingHeld = c.getInt(13) != 0,
     )
 
     private fun ContentValues.putNullable(key: String, value: Any?) {
@@ -1055,7 +1088,7 @@ class ProgressStore(
 
     companion object {
         const val NAME = "progress.db"
-        const val VERSION = 17
+        const val VERSION = 18
 
         /**
          * A level-filled word's Japanese → English card whose first review, which the daily budget holds
@@ -1101,6 +1134,6 @@ class ProgressStore(
         /** Rows of [MASTERY_CHANGES] a page: well inside one cursor window (about 20,000 of these rows). */
         private const val MASTERY_PAGE = 10_000
         private const val CARD_COLUMNS =
-            "id, word_id, direction, state, step, stability, difficulty, due_at, last_review_at, reps, lapses, introduced_day, start_source, bare_passed"
+            "id, word_id, direction, state, step, stability, difficulty, due_at, last_review_at, reps, lapses, introduced_day, start_source, reading_held"
     }
 }

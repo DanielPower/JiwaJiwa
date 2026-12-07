@@ -31,27 +31,27 @@ class ReadingHiddenTest {
         assertTrue(reading(40).readingHidden(nihon))
     }
 
-    private fun untested(mastery: Int) = StoryReading(
+    private fun held(mastery: Int) = StoryReading(
         story = SavedStory(1, "ch1", "I'm here", "日本"),
         paragraphs = listOf(listOf(nihon, tsuini)),
         words = emptyMap(),
         statuses = mapOf(
-            1L to WordStatus(CardState.REVIEW, suspended = false, mastery = mastery, barePassed = false),
-            2L to WordStatus(CardState.REVIEW, suspended = false, mastery = mastery, barePassed = false),
+            1L to WordStatus(CardState.REVIEW, suspended = false, mastery = mastery, readingHeld = true),
+            2L to WordStatus(CardState.REVIEW, suspended = false, mastery = mastery, readingHeld = true),
         ),
     )
 
     @Test
-    fun `a known word no card has tested bare keeps its furigana, and the pane doesn't say it's hidden`() {
-        assertTrue(untested(50).showsRuby(nihon))
-        assertFalse(untested(50).readingHidden(nihon))
+    fun `a known word its card holds keeps its furigana, and the pane doesn't say it's hidden`() {
+        assertTrue(held(50).showsRuby(nihon))
+        assertFalse(held(50).readingHidden(nihon))
         assertFalse(reading(50).showsRuby(nihon))
     }
 
     @Test
     fun `a word in kana, or one with no card, is as before`() {
-        assertFalse(untested(50).readingHidden(tsuini))
-        assertFalse(untested(50).showsRuby(tsuini))
+        assertFalse(held(50).readingHidden(tsuini))
+        assertFalse(held(50).showsRuby(tsuini))
         val noCard = reading(50).copy(statuses = emptyMap())
         assertTrue(noCard.showsRuby(nihon))
     }

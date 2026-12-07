@@ -78,27 +78,58 @@ class CardsTest {
     }
 
     @Test
-    fun `a bare right passes a card, a bare wrong takes it back, and a card with its reading shown changes nothing`() {
+    fun `a bare right lets a story hide the reading, a bare wrong holds it, and a right with it shown changes nothing past known`() {
         val now = at("2026-10-14T12:00")
         val card = Card(id = 1, wordId = 7, direction = Direction.RECOGNITION, state = CardState.REVIEW, stability = 8.0, difficulty = 5.0, lastReviewAt = at("2026-10-06T12:00"))
         val progress = WordProgress(7, mastery = MasteryRules.fromStability(8.0))
-        val right = reviewer.answer(card, progress, correct = true, now = now, bare = true).card
-        assertTrue(right.barePassed)
-        assertFalse(reviewer.answer(card, progress, correct = false, now = now, bare = true).card.barePassed)
-        assertFalse(reviewer.answer(card, progress, correct = true, now = now).card.barePassed)
-        assertFalse(reviewer.answer(right, progress, correct = false, now = now, bare = true).card.barePassed)
-        assertTrue(reviewer.answer(right, progress, correct = false, now = now).card.barePassed)
+        assertTrue(progress.mastery >= MasteryRules.HIDE_AT)
+        val held = card.copy(readingHeld = true)
+        assertFalse(reviewer.answer(held, progress, correct = true, now = now, bare = true).card.readingHeld)
+        assertTrue(reviewer.answer(card, progress, correct = false, now = now, bare = true).card.readingHeld)
+        assertFalse(reviewer.answer(card, progress, correct = true, now = now).card.readingHeld)
+        assertTrue(reviewer.answer(held, progress, correct = true, now = now).card.readingHeld)
+        assertFalse(reviewer.answer(card, progress, correct = false, now = now).card.readingHeld)
         // An English → Japanese card never shows the word's reading to test.
-        assertFalse(reviewer.answer(card.copy(direction = Direction.PRODUCTION), progress, correct = true, now = now, bare = true).card.barePassed)
+        assertTrue(reviewer.answer(held.copy(direction = Direction.PRODUCTION), progress, correct = true, now = now, bare = true).card.readingHeld)
     }
 
     @Test
-    fun `a word marked known, imported or filled in by level counts as passed bare`() {
+    fun `a right with the reading shown that takes a word past known holds it for a bare test`() {
+        val now = at("2026-10-14T12:00")
+        val card = Card(id = 1, wordId = 7, direction = Direction.RECOGNITION, state = CardState.REVIEW, stability = 5.0, difficulty = 5.0, lastReviewAt = at("2026-10-09T12:00"))
+        val progress = WordProgress(7, mastery = MasteryRules.fromStability(5.0))
+        assertTrue(progress.mastery < MasteryRules.HIDE_AT)
+        val right = reviewer.answer(card, progress, correct = true, now = now)
+        assertTrue(right.progress.mastery >= MasteryRules.HIDE_AT)
+        assertTrue(right.card.readingHeld)
+        // A bare Right across the line holds nothing: the card tested it bare.
+        assertFalse(reviewer.answer(card, progress, correct = true, now = now, bare = true).card.readingHeld)
+    }
+
+    @Test
+    fun `reading a word past known never holds its reading, and clears a hold when it crosses`() {
+        var card = Card(1, 7, Direction.RECOGNITION, CardState.REVIEW, stability = 1.0, difficulty = 5.0, readingHeld = true)
+        var progress = WordProgress(7, MasteryRules.fromStability(1.0))
+        var now = at("2026-10-14T12:00")
+        while (progress.mastery < MasteryRules.HIDE_AT) {
+            val wasUnder = progress.mastery
+            val read = reviewer.read(card, progress, now)
+            card = read.card
+            progress = read.progress
+            assertEquals(progress.mastery < MasteryRules.HIDE_AT, card.readingHeld, "read from $wasUnder")
+            now = card.dueAt + 1
+        }
+        val past = reviewer.read(card.copy(readingHeld = true), progress, now)
+        assertTrue(past.card.readingHeld, "a read already past known doesn't cross")
+    }
+
+    @Test
+    fun `a word marked known, imported or filled in by level isn't held`() {
         val now = at("2026-10-10T20:00")
-        val card = Card(id = 1, wordId = 7, direction = Direction.RECOGNITION)
-        assertTrue(reviewer.markKnown(card, WordProgress(7), 50, now, Random(1)).card.barePassed)
-        assertTrue(reviewer.markKnown(card, WordProgress(7), 50, now, Random(1), StartSource.IMPORT).card.barePassed)
-        assertTrue(reviewer.markKnownFor(card, WordProgress(7), 15, 3, now).card.barePassed)
+        val card = Card(id = 1, wordId = 7, direction = Direction.RECOGNITION, readingHeld = true)
+        assertFalse(reviewer.markKnown(card, WordProgress(7), 50, now, Random(1)).card.readingHeld)
+        assertFalse(reviewer.markKnown(card, WordProgress(7), 50, now, Random(1), StartSource.IMPORT).card.readingHeld)
+        assertFalse(reviewer.markKnownFor(card, WordProgress(7), 15, 3, now).card.readingHeld)
     }
 
     @Test
