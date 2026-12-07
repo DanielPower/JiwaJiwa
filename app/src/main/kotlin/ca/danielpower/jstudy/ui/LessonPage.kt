@@ -30,6 +30,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.text
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -81,9 +83,13 @@ internal fun LessonPage(
     val tildeFirst = !state.tildeSeen
     var tildeOpen by remember(topic.id) { mutableStateOf(false) }
     if (tilde != null && tildeFirst) LaunchedEffect(topic.id) { onTildeShown() }
+    // At large text the Japanese stops growing at 1.3 times while the English goes on, so a 2.0 reader
+    // still meets the summary and the start of the lead on the first screen (#1100). 1 up to 1.3.
+    val cap = japaneseCap(LocalDensity.current.fontScale)
+    val jaSize = size * cap
     // Furigana and romaji at the reader's size, even over the smaller prose and tables: the
     // readings (the こ of 来ない) are what a lesson is there to show.
-    val rubySize = (size * RUBY_RATIO).sp
+    val rubySize = (jaSize * RUBY_RATIO).sp
     var more by remember(topic.id) { mutableStateOf(false) }
 
     // The words at place [p] (a paragraph, or one of the reading's extras), as they'd show in a story.
@@ -134,7 +140,7 @@ internal fun LessonPage(
                 if (run != null && run.isNotEmpty()) {
                     // In plain ink, as the forms table is: a note's Japanese shows forms to read, not words to learn,
                     // and its examples may come before the stories bring them in. Furigana still shows.
-                    Words(reading.paragraphs.size + (piece as LessonPiece.Japanese).run, run, style.fontSize.value + 2, plain = true, cue = true)
+                    Words(reading.paragraphs.size + (piece as LessonPiece.Japanese).run, run, (style.fontSize.value + 2) * cap, plain = true, cue = true)
                 } else {
                     val text = (piece as? LessonPiece.English)?.text ?: (piece as LessonPiece.Japanese).text
                     // A word at a time, so the line breaks between words as text would.
@@ -145,7 +151,7 @@ internal fun LessonPage(
                             Text(w.value, style = style, color = color, modifier = Modifier.flowText(w.value))
                         } else Row(Modifier.flowText(w.value), verticalAlignment = Alignment.Bottom) {
                             for ((japanese, part) in parts) {
-                                if (japanese) WrittenJapanese(part, reading.unreadKana, (style.fontSize.value + 2).sp, family, color = color, rubySize = rubySize)
+                                if (japanese) WrittenJapanese(part, reading.unreadKana, ((style.fontSize.value + 2) * cap).sp, family, color = color, rubySize = rubySize)
                                 else Text(part, style = style, color = color)
                             }
                         }
@@ -167,13 +173,15 @@ internal fun LessonPage(
         }
     }
     val scroll = rememberScrollState()
+    // At large text the page drops its Grammar tag and sits closer, for room above the fold (#1100).
+    val large = largeText()
     Column(modifier) {
         // Faded at the foot while there's more below, so a note under the fold reads as more to come (#995).
         Column(
-            Modifier.weight(1f).fillMaxWidth().scrollWithFade(scroll, fade = 48.dp).padding(horizontal = 24.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            Modifier.weight(1f).fillMaxWidth().scrollWithFade(scroll, fade = 48.dp).padding(horizontal = 24.dp, vertical = if (large) 12.dp else 20.dp),
+            verticalArrangement = Arrangement.spacedBy(if (large) 10.dp else 14.dp),
         ) {
-            Tag("Grammar", MaterialTheme.colorScheme.secondary)
+            if (!large) Tag("Grammar", MaterialTheme.colorScheme.secondary)
             val body = MaterialTheme.typography.bodyLarge
             if (tilde != null && tildeFirst) Rich(tilde, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
             for ((n, block) in blocks.withIndex()) {
@@ -184,9 +192,9 @@ internal fun LessonPage(
                 }
                 if (block.more && !more) continue
                 when (block) {
-                    is LessonBlock.Summary -> Rich(block.pieces, body)
+                    is LessonBlock.Summary -> Box(Modifier.testTag(LESSON_SUMMARY)) { Rich(block.pieces, body) }
                     is LessonBlock.Note -> Rich(block.pieces, body)
-                    is LessonBlock.Line -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    is LessonBlock.Line -> Column(Modifier.then(if (block.p == 0) Modifier.testTag(LESSON_LEAD) else Modifier), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         val speaker = reading.speakers.getOrNull(block.p)
                         val label = reading.labels.getOrNull(block.p)
                         val line = reading.paragraphs.getOrNull(block.p).orEmpty()
@@ -196,14 +204,14 @@ internal fun LessonPage(
                                 .readAsOne(spokenLine(speaker, line), lookUps(block.p, line), lookUp, newWords(line.filter(reading::isUnknown)))
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
                                 .padding(horizontal = 16.dp, vertical = 10.dp),
-                            quoteSize = if (speaker != null) size.sp else TextUnit.Unspecified,
+                            quoteSize = if (speaker != null) jaSize.sp else TextUnit.Unspecified,
                         ) {
                             // A lead line from a chapter (#534) says who speaks it, as "From your stories" does.
                             label?.let {
-                                val name = TextStyle(fontSize = (size * NAME_RATIO).sp, fontFamily = family)
-                                SpeakerLabel(it, reading, name, rubySize, family, speakerColor(), Modifier.padding(end = (size * NAME_GAP).dp))
+                                val name = TextStyle(fontSize = (jaSize * NAME_RATIO).sp, fontFamily = family)
+                                SpeakerLabel(it, reading, name, rubySize, family, speakerColor(), Modifier.padding(end = (jaSize * NAME_GAP).dp))
                             }
-                            Words(block.p, line, size)
+                            Words(block.p, line, jaSize)
                         }
                         // A lesson's lines are a sentence each, in the order of their English.
                         reading.story.translations.getOrNull(block.p)?.let {
@@ -248,7 +256,7 @@ internal fun LessonPage(
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.Top) {
                             Column(Modifier.weight(1f)) {
-                                val lineSize = STORY_LINE_SIZE
+                                val lineSize = STORY_LINE_SIZE * cap
                                 val place = reading.storyLineAt(n)
                                 KinsokuFlow(
                                     Modifier.readAsOne(
@@ -274,6 +282,15 @@ internal fun LessonPage(
         }
     }
 }
+
+/** How much of [fontScale] a lesson's Japanese takes: all of it up to [JAPANESE_SCALE_MOST], then no more (#1100). */
+internal fun japaneseCap(fontScale: Float): Float = if (fontScale <= JAPANESE_SCALE_MOST) 1f else JAPANESE_SCALE_MOST / fontScale
+
+internal const val JAPANESE_SCALE_MOST = 1.3f
+
+/** Test tags for the lesson's summary and the line it leads with, which large text must keep on the first screen (#1100). */
+internal const val LESSON_SUMMARY = "lesson summary"
+internal const val LESSON_LEAD = "lesson lead"
 
 /**
  * Japanese written out rather than read as words (a lesson's る, a topic's
