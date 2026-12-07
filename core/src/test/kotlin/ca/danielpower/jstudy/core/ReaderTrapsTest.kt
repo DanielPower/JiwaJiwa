@@ -719,6 +719,33 @@ class ReaderTrapsTest {
     }
 
     @Test
+    fun `さ ending a phrase is the particle after a noun as after anything else, and names and さん keep theirs`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            fun read(text: String, surface: String) =
+                tools.reader.words(text, names = setOf("サヤカ", "ツバサ")).filter { it.surface == surface }
+                    .joinToString(" ") { "${it.kind} ${it.grammar.map { g -> g.point.id }}" }
+            val particle = "GRAMMAR [sa]"
+            // After a noun the tokenizer files さ as 寒さ's "-ness" (#1064); after a pronoun, a particle or a plain form, it never did.
+            val wanted = listOf(
+                "猫さ、かわいいよ。", "昨日さ、雨だった。", "大丈夫さ。", "大丈夫さ、心配しないで。", "それでさ、行ったの。", "これさ、絶対、本だよ。",
+                "俺もさ、行く。", "本ってさ、重い。", "あのさ、これ何？", "行くさ。", "サヤカさんさ、来るの？",
+            ).associateWith { particle }
+            assertEquals(wanted, wanted.mapValues { (text, _) -> read(text, "さ") })
+            // さん and a name ending in サ stay as they were.
+            assertEquals("NAME []", read("サヤカさん、おはよう。", "さん"))
+            assertEquals("NAME []", read("ツバサ、おはよう。", "ツバサ"))
+            assertEquals("NAME []", read("ツバサさ、来る？", "ツバサ"))
+            assertEquals(particle, read("ツバサさ、来る？", "さ"))
+            // 寒さ's さ after a na-adjective stays: この静かさ、, その大切さ。, 便利さが.
+            assertTrue(read("便利さがわかった。", "さ") != particle)
+            assertTrue(read("この静かさ、いいね。", "さ") != particle)
+            assertTrue(read("その大切さ。", "さ") != particle)
+        }
+    }
+
+    @Test
     fun `a name's suffix is the suffix after a name and named on its own, and words ending in one keep their own entries`() {
         val root = File("..")
         assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
