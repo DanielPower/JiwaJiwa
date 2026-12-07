@@ -2,6 +2,7 @@ package ca.danielpower.jstudy.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class KanaCourseTest {
@@ -30,6 +31,50 @@ class KanaCourseTest {
         val prologue = KanaCourse.prologue
         assertEquals(25, prologue.size)
         assertTrue("に" in prologue && "の" in prologue && "だ" !in prologue && "は" !in prologue)
+    }
+
+    @Test
+    fun `the course teaches its sets in the order AGENTS md gives`() {
+        // Each set by its first kana, and its lesson where it has one: hiragana's rows, small っ, the ゛ and ゜ rows,
+        // the combinations two rows a set; then katakana's rows, ゛ and ゜ rows and combinations, ッ and ー, and
+        // borrowed sounds.
+        val hiragana = listOf(
+            "あ VOWELS", "か", "さ", "た", "な", "は", "ま", "や", "ら", "わ",
+            "っ SMALL_TSU",
+            "が DAKUTEN", "ざ", "だ", "ば", "ぱ HANDAKUTEN",
+            "きゃ SMALL_YA", "ちゃ", "ひゃ", "りゃ", "じゃ", "ぴゃ",
+        )
+        val katakana = listOf(
+            "ア KATAKANA", "カ", "サ", "タ", "ナ", "ハ", "マ", "ヤ", "ラ", "ワ",
+            "ガ", "ザ", "ダ", "バ", "パ",
+            "キャ", "チャ", "ヒャ", "リャ", "ジャ", "ピャ",
+            "ッ LONG_VOWEL",
+            "ファ BORROWED", "ティ", "シェ",
+        )
+        assertEquals(hiragana + katakana, KanaCourse.sets.map { set -> listOfNotNull(set.kana.first(), set.lesson?.name).joinToString(" ") })
+    }
+
+    @Test
+    fun `the prologue is the warm-ups' sets, one each`() {
+        assertEquals((1..KanaCourse.PROLOGUE_SETS).flatMap { KanaCourse.warmUpSet(it)!!.kana }.toSet(), KanaCourse.prologue)
+        assertEquals(listOf("あ", "か", "さ", "た", "な"), (1..KanaCourse.PROLOGUE_SETS).map { KanaCourse.warmUpSet(it)!!.kana.first() })
+        assertNull(KanaCourse.warmUpSet(0))
+        assertNull(KanaCourse.warmUpSet(KanaCourse.PROLOGUE_SETS + 1))
+    }
+
+    @Test
+    fun `a warm-up's lock text names the kana its practice teaches`() {
+        val series = PathSeries(
+            "kana-prologue", "Warm-ups", "", emptyList(),
+            (1..KanaCourse.PROLOGUE_SETS).map { Chapter(PathStory("kana-prologue/$it", "Warm-up $it", "", emptyList()), it, null, emptyList()) },
+            prologue = true,
+        )
+        val fresh = KanaState(KanaKnown.NONE, emptyMap())
+        for (c in series.chapters) {
+            val entry = ChapterEntry(series, c, StoryRow(c.number.toLong(), c.story.id, readAt = null), StepGap(emptyList(), emptyList(), 0), null)
+            assertEquals(fresh.warmUpSet(c.number)!!.kana, warmUpKana(entry), "warm-up ${c.number}")
+            assertEquals("New kana: " + fresh.warmUpSet(c.number)!!.kana.joinToString(" "), newLabel(entry))
+        }
     }
 
     @Test

@@ -50,7 +50,7 @@ fun easyRead(entry: SeriesEntry, next: ChapterEntry?): String? {
 
 /** The row of kana a warm-up teaches, before its lines: あ い う え お for the first. */
 fun warmUpKana(entry: ChapterEntry): List<String> =
-    if (entry.warmUp) KanaCourse.sets.getOrNull(entry.chapter.number - 1)?.kana.orEmpty() else emptyList()
+    if (entry.warmUp) KanaCourse.warmUpSet(entry.chapter.number)?.kana.orEmpty() else emptyList()
 
 /** What's new in a chapter: "3 new words" and its grammar topic, or "Easy read" when nothing is. A warm-up's is its kana. */
 fun newLabel(entry: ChapterEntry): String {

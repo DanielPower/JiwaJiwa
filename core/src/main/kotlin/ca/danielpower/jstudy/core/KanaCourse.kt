@@ -215,8 +215,14 @@ object KanaCourse {
     /** The course's first sets, which the kana prologue teaches before the stories, a set a warm-up. */
     const val PROLOGUE_SETS = 5
 
+    /**
+     * The set kana warm-up [n] teaches: warm-up n (counting from 1) teaches the course's nth set, the
+     * vowels then a row at a time. Null past the prologue's [PROLOGUE_SETS].
+     */
+    fun warmUpSet(n: Int): KanaSet? = sets.getOrNull(n - 1)?.takeIf { n <= PROLOGUE_SETS }
+
     /** What a learner reads before the stories: the vowels and the か, さ, た and な rows. */
-    val prologue: Set<String> by lazy { sets.take(PROLOGUE_SETS).flatMap { it.kana }.toSet() }
+    val prologue: Set<String> by lazy { (1..PROLOGUE_SETS).flatMap { warmUpSet(it)!!.kana }.toSet() }
 
     /** The course's kana in [text], each once, in order: names and speaker labels too, but not furigana. */
     fun inText(text: String): List<String> = segments(text).filter { unit(it) != null }.distinct()
