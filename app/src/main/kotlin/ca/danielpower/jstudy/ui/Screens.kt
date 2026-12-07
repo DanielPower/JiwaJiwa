@@ -407,15 +407,12 @@ internal fun beforeFirstButton(unfinished: String?, next: String?): String =
     unfinished?.let { "Finish $it" } ?: "Read ${next ?: "your first story"}"
 
 /**
- * The Kana section's line on the Review tab: today's counts, in the order a sitting asks them ("24 to
- * check, 5 new"). Home's card gives only the sitting's time, so the counts are here (#842). A set held
- * back until the checks are done says so, "40 to check, then 5 new", so it isn't missing (#927).
+ * The Kana section's line on the Review tab: today's counts, in the order a sitting asks them and in Home's
+ * words ([kanaCardCount]: "24 kana to check, 5 new"). A set held back until the checks are done says so,
+ * "40 kana to check, then 5 new", so it isn't missing (#927).
  */
-internal fun kanaTodayLine(kana: KanaCounts): String = listOfNotNull(
-    kana.check.takeIf { it > 0 }?.let { "$it to check" },
-    kana.new.takeIf { it > 0 }?.let { "$it new" },
-    kana.held.takeIf { it > 0 }?.let { "then $it new" },
-).joinToString(", ").ifEmpty { if (kana.later > 0) "A quick check later today" else "Nothing to practice today" }
+internal fun kanaTodayLine(kana: KanaCounts): String =
+    kanaCardCount(kana) ?: if (kana.later > 0) "A quick check later today" else "Nothing to practice today"
 
 /** The button that runs the waiting kana, and any cards after them. */
 internal fun kanaButton(kanaBeforeWords: Boolean): String = if (kanaBeforeWords) "Practice kana" else "Start studying"
@@ -452,7 +449,7 @@ private fun KanaSection(summary: Summary, vm: AppViewModel) {
         val progress: @Composable () -> Unit = {
             Text(KanaCounts.progress(kana.learning, kana.clear), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
         }
-        // Squeezed beside the progress, "40 to check, then 5 new" would break inside its words.
+        // Squeezed beside the progress, "40 kana to check, then 5 new" would break inside its words.
         if (tightRows()) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 today(Modifier)
