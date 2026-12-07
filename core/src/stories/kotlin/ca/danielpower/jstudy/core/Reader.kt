@@ -216,7 +216,7 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
         val meant = read.mapIndexed { w, word ->
             val marked = spans[w].singleOrNull() ?: spans[w].firstOrNull()?.takeIf { tokens[it].isInflectingHead }
             marked?.let(tokens::get)?.let { t -> t.sense?.let { sense(word, it, t.gloss) } } ?: handwriting(read, w)?.let { sense(word, it, null) }
-                ?: dayCount(read, w, tokens.getOrNull(spans[w].last + 1))?.let { sense(word, it, null) } ?: word
+                ?: dayWord(read, w, tokens.getOrNull(spans[w].last + 1))?.let { sense(word, it, null) } ?: word
         }
         return stutters(joinGrammar(withGrammar(meant, spans, tokens)))
     }
@@ -287,15 +287,16 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
     }
 
     /**
-     * A day word (二十日, 三日) counting days rather than naming a date: あと二十日 is "20 days" left, not the
-     * 20th, though the dictionary gives the date first (#1023). After a month (十月二十日) it's always the date;
-     * else it counts after あと or もう, before ぐらい, ほど, も, だけ, 前 or 後, or straight before a verb
-     * (二日走って, 三日かかる), which a date wouldn't be without に.
+     * The gloss of the sense a day word (二十日, 三日) means: a count of days or a date. あと二十日 is "20 days"
+     * left, not the 20th, though the dictionary gives the date first (#1023). After a month (三月三日, 十月二十日)
+     * it's always the date, which a chapter's pin to the count would otherwise show (#1040); else it counts
+     * after あと or もう, before ぐらい, ほど, も, だけ, 前 or 後, or straight before a verb (二日走って, 三日かかる),
+     * which a date wouldn't be without に. Null where nothing says which: the dictionary's or the chapter's.
      */
-    private fun dayCount(words: List<ReadingWord>, w: Int, next: Morpheme?): String? {
-        val count = DAY_COUNTS[words[w].surface]?.takeIf { words[w].wordId != null } ?: return null
+    private fun dayWord(words: List<ReadingWord>, w: Int, next: Morpheme?): String? {
+        val (count, date) = DAY_WORDS[words[w].surface]?.takeIf { words[w].wordId != null } ?: return null
         val before = words.getOrNull(w - 1)
-        if (before?.surface?.endsWith("月") == true) return null
+        if (before?.surface?.endsWith("月") == true) return date
         val counts = before?.lemma in setOf("あと", "もう") || next?.base in AFTER_COUNT ||
             (next?.pos == "動詞" && next.pos2 == "自立")
         return count.takeIf { counts }
@@ -924,10 +925,13 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
 
         val DEFAULT_READINGS = StoryReadings.EVERYDAY.mapValues { it.value.kana }
 
-        /** Day words, each with the gloss of its sense that counts days ([dayCount]). */
-        private val DAY_COUNTS = mapOf(
-            "二日" to "two days", "三日" to "three days", "四日" to "four days", "五日" to "five days", "六日" to "six days",
-            "七日" to "seven days", "八日" to "eight days", "九日" to "nine days", "十日" to "ten days", "二十日" to "20 days",
+        /** Day words, each with the glosses of its senses that count days and name a date ([dayWord]). */
+        private val DAY_WORDS = mapOf(
+            "二日" to ("two days" to "2nd day of the month"), "三日" to ("three days" to "3rd day of the month"),
+            "四日" to ("four days" to "4th day of the month"), "五日" to ("five days" to "5th day of the month"),
+            "六日" to ("six days" to "6th day of the month"), "七日" to ("seven days" to "7th day of the month"),
+            "八日" to ("eight days" to "8th day of the month"), "九日" to ("nine days" to "9th day of the month"),
+            "十日" to ("ten days" to "10th day of the month"), "二十日" to ("20 days" to "20th day of the month"),
         )
 
         /** What after a day word makes it a count of days: 二十日ぐらい, 三日も, 十日前. */

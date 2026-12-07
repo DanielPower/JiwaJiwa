@@ -74,10 +74,29 @@ class StoryGloss(
     }
 
     /**
+     * The reader pane's lines, at most [limit]: each with its number on the word's page (from 0), or null
+     * for none, and the glosses it shows ([pane], [paneGlosses]). A line's own pin ([alone]: a sentence
+     * pinning its word to one gloss, the cat's 足 "paw") leads with that gloss alone, unnumbered, as the
+     * meaning in this sentence ([PaneMark.Here], #1025), not its whole sense ("paw; foot; arm (of an
+     * octopus, squid, etc.)"). Its sense follows whole with its number, then the others, so the pin is
+     * always seen in its sense (できる's "to be finished" over 5, not 1 and 2); a word's only sense isn't
+     * numbered. Without a gloss pinned in the sense, or not [alone] (a chapter's pin, a repair's), it's [pane].
+     */
+    fun paneLines(limit: Int = 3, alone: Boolean = false): List<Pair<Int?, List<String>>> {
+        val story = sense ?: return emptyList()
+        val own = pinAt?.takeIf { alone }?.let { senses[story][it] }
+            ?: return pane(limit).map { (number, i) -> number to paneGlosses(i) }
+        val plain = StoryGloss(senses, note = note)
+        val order = listOf(story) + senses.indices.filter { it != story }
+        return listOf(null to listOf(own)) + order.take(limit - 1).map { i -> i.takeIf { senses.size > 1 } to plain.paneGlosses(i) }
+    }
+
+    /**
      * What the pane puts before one of its sense lines ([pane]), given the line's [number] there and how
      * many [lines] it shows: the word page's number; [PaneMark.Here] for the sense this use means when
      * it isn't the first (a chapter's pin, a repair's or a line's), so it reads as the meaning in this
-     * sentence, not a heading over a list that starts at 1 (#1035); or nothing for a word's only sense.
+     * sentence, not a heading over a list that starts at 1 (#1035); or nothing for a word's only sense,
+     * and for any unnumbered line but the [first] (a one-sense word's sense under a line's "Here: paw").
      */
     sealed interface PaneMark {
         data class Number(val number: Int) : PaneMark
@@ -86,9 +105,9 @@ class StoryGloss(
     }
 
     companion object {
-        fun paneMark(number: Int?, lines: Int): PaneMark = when {
+        fun paneMark(number: Int?, lines: Int, first: Boolean = true): PaneMark = when {
             number != null -> PaneMark.Number(number)
-            lines > 1 -> PaneMark.Here
+            lines > 1 && first -> PaneMark.Here
             else -> PaneMark.None
         }
     }

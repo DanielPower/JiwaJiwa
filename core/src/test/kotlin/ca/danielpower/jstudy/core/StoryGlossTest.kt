@@ -63,6 +63,42 @@ class StoryGlossTest {
         assertEquals(listOf(null to 0), StoryGloss(listOf(listOf("to eat"))).pane())
     }
 
+    // 足: a line's pin to "paw" (Lost Property Office, The cat; #1025).
+    private val ashi = listOf(listOf("foot", "paw", "arm (of an octopus, squid, etc.)"), listOf("leg"), listOf("gait"))
+
+    @Test
+    fun `a line pinned to one gloss shows that gloss alone as Here, then the senses whole`() {
+        val paw = StoryGloss(ashi, pinnedSense = 0, pin = "paw")
+        assertEquals(listOf(null to listOf("paw"), 0 to ashi[0], 1 to ashi[1]), paw.paneLines(alone = true))
+        assertEquals(listOf(StoryGloss.PaneMark.Here, StoryGloss.PaneMark.Number(0), StoryGloss.PaneMark.Number(1)),
+            paw.paneLines(alone = true).let { lines -> lines.map { (n, _) -> StoryGloss.paneMark(n, lines.size) } })
+        // A sense past the first: its sense follows the Here line, numbered, then the rest (#1025 review).
+        assertEquals(listOf(null to listOf("to be showered with"), 1 to abiru[1], 0 to abiru[0]),
+            StoryGloss(abiru, pinnedSense = 1, pin = "to be showered with").paneLines(alone = true))
+        val dekiru = listOf(listOf("to be able to do"), listOf("to be good at"), listOf("to come into existence"), listOf("to be made", "to be formed"), listOf("to be finished", "to be ready"))
+        val ready = StoryGloss(dekiru, pinnedSense = 4, pin = "to be ready").paneLines(alone = true)
+        assertEquals(listOf(null to listOf("to be ready"), 4 to dekiru[4], 0 to dekiru[0]), ready)
+        assertEquals(listOf(StoryGloss.PaneMark.Here, StoryGloss.PaneMark.Number(4), StoryGloss.PaneMark.Number(0)),
+            ready.mapIndexed { n, (i, _) -> StoryGloss.paneMark(i, ready.size, first = n == 0) })
+        // A word with one sense: the gloss alone, then its sense whole and unnumbered, with no second Here.
+        val one = StoryGloss(listOf(listOf("foot", "paw")), pinnedSense = 0, pin = "paw").paneLines(alone = true)
+        assertEquals(listOf(null to listOf("paw"), null to listOf("foot", "paw")), one)
+        assertEquals(listOf(StoryGloss.PaneMark.Here, StoryGloss.PaneMark.None), one.mapIndexed { n, (i, _) -> StoryGloss.paneMark(i, one.size, first = n == 0) })
+        // The word's page and the card keep the whole sense, the pinned gloss first.
+        assertEquals(listOf("paw", "foot", "arm (of an octopus, squid, etc.)"), paw.glosses(0))
+        assertEquals("paw", paw.brief())
+    }
+
+    @Test
+    fun `a sense pin with no gloss of its own, or a chapter's or a repair's pin, shows its sense whole`() {
+        // A line's pin to a sense's number: nothing pinned within it, so the whole sense, as before.
+        assertEquals(listOf(null to unten[1], 0 to unten[0], 2 to unten[2]), StoryGloss(unten, pinnedSense = 1).paneLines(alone = true))
+        assertEquals(listOf(0 to ashi[0], 1 to ashi[1], 2 to ashi[2]), StoryGloss(ashi, pinnedSense = 0).paneLines(alone = true))
+        // Not a line's own: the pinned gloss leads its whole sense.
+        assertEquals(listOf(0 to listOf("paw", "foot", "arm (of an octopus, squid, etc.)"), 1 to ashi[1], 2 to ashi[2]),
+            StoryGloss(ashi, pinnedSense = 0, pin = "paw").paneLines())
+    }
+
     @Test
     fun `a Dictionary or kanji page row leads with the story's sense once a chapter you've read has the word`() {
         val first = "operation (of a machine); running; working"

@@ -88,6 +88,32 @@ class TokenSenseTest {
         assertEquals(lead, card.pageGlosses(2))
     }
 
+    // 足, which The cat's lines pin to "paw" (#1025).
+    private val foot = Sense(emptyList(), listOf("foot", "paw", "arm (of an octopus, squid, etc.)"), null)
+    private val leg = Sense(emptyList(), listOf("leg"), null)
+    private val gait = Sense(emptyList(), listOf("gait"), null)
+    private val ashi = Word(1404630, "足", "あし", false, null, 5, listOf(foot, leg, gait))
+    private fun ashiUse(sense: Int?, gloss: String?, linePin: Boolean) =
+        ReadingWord("足", "足", "あし", WordKind.WORD, ashi.id, emptyList(), listOf(Ruby("足", "あし")), sense = sense, gloss = gloss, linePin = linePin)
+
+    @Test
+    fun `a line's pin to one gloss shows only that gloss in the pane, and the card and word page keep the sense`() {
+        val r = reading().copy(words = mapOf(ashi.id to ashi))
+        assertEquals(listOf(null to listOf("paw"), 0 to foot.glosses, 1 to leg.glosses), r.paneSenses(ashi, ashiUse(0, "paw", linePin = true)))
+        // A repair's gloss (not a line's) still leads its whole sense.
+        assertEquals(listOf(0 to listOf("paw", "foot", "arm (of an octopus, squid, etc.)"), 1 to leg.glosses, 2 to gait.glosses), r.paneSenses(ashi, ashiUse(0, "paw", linePin = false)))
+        // A line's pin to a sense's number, with no gloss of its own: the whole sense.
+        assertEquals(listOf(null to leg.glosses, 0 to foot.glosses, 2 to gait.glosses), r.paneSenses(ashi, ashiUse(1, null, linePin = true)))
+        // A pin past the first two senses: its sense right under the Here line, numbered (できた "to be finished").
+        val finished = Sense(emptyList(), listOf("to be finished", "to be completed", "to be done", "to be ready"), null)
+        val dekiru5 = dekiru.copy(senses = listOf(able, good, form, form, finished))
+        val use = dekita(friend = false).copy(sense = 4, gloss = "to be finished", linePin = true)
+        assertEquals(listOf(null to listOf("to be finished"), 4 to finished.glosses, 0 to able.glosses), r.paneSenses(dekiru5, use))
+        // The word page and the card: the dictionary's sense whole, as no line pin reaches them.
+        assertEquals(foot.glosses, ashi.pageGlosses(0))
+        assertEquals(Gloss.brief(foot.glosses), ashi.briefGloss())
+    }
+
     @Test
     fun `a word with no repaired use is shown as before`() {
         val r = reading(listOf(dekita(friend = false)), listOf(tomodachi, dekita(friend = true)))
