@@ -338,17 +338,20 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    // "of 15" stays together when large text wraps the tag.
-                    c.tag.uppercase().replace("PAGE ", "PAGE\u00a0").replace(" OF ", " OF\u00a0"),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp,
-                    color = c.tagColor,
-                )
+                // "of 15" stays together when large text wraps the tag.
+                val tag = c.tag.uppercase().replace("PAGE ", "PAGE\u00a0").replace(" OF ", " OF\u00a0")
+                HeldLine(tag) { shown, _ ->
+                    Text(
+                        shown,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp,
+                        color = c.tagColor,
+                    )
+                }
                 CardTitle(c.title, c.unreadKana)
                 if (c.sub.isNotEmpty()) {
-                    Text(c.sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    HeldLine(c.sub) { shown, _ -> Text(shown, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
             if (c.onClick != null) {
@@ -362,17 +365,24 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
                 DoneStamp()
             }
         }
-        if (c.alt != null) {
-            Text(
-                buildAnnotatedString {
-                    append("or ")
-                    withStyle(SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)) { append(c.alt) }
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.clickable(onClick = c.onAlt).padding(horizontal = 2.dp, vertical = 4.dp),
-            )
-        }
+        if (c.alt != null) OrLine(c.alt, c.onAlt)
+    }
+}
+
+/** The quiet "or …" line under the next-step card, its link indigo. */
+@Composable
+internal fun OrLine(alt: String, onClick: () -> Unit) {
+    val link = SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
+    HeldLine("or $alt", Modifier.clickable(onClick = onClick).padding(horizontal = 2.dp, vertical = 4.dp)) { line, modifier ->
+        Text(
+            buildAnnotatedString {
+                append(line)
+                addStyle(link, "or ".length, line.length)
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = modifier,
+        )
     }
 }
 
@@ -386,16 +396,17 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
 internal fun CardTitle(title: String, unread: Set<String>) {
     val style = MaterialTheme.typography.titleMedium
     if (romajiPieces(title, unread) == null) {
-        Text(title, style = style)
+        HeldLine(title) { shown, _ -> Text(shown, style = style) }
         return
     }
+    val shown = if (largeText()) heldLine(title) else title
     ProvideTextStyle(style) {
         FlowRow(
             Modifier.clearAndSetSemantics { text = AnnotatedString(title) },
             horizontalArrangement = Arrangement.spacedBy(with(LocalDensity.current) { (style.fontSize * 0.25f).toDp() }),
         ) {
             // A slash stays with the form before it, so no line starts with one.
-            for (word in title.replace(" /", "\u00a0/").split(' ')) {
+            for (word in shown.replace(" /", "\u00a0/").split(' ')) {
                 // Romaji larger than a story's ratio would give at this size, as in the pane's notes.
                 WrittenJapanese(word, unread, style.fontSize, Gothic, Modifier.align(Alignment.Bottom), weight = style.fontWeight, rubySize = 10.sp)
             }
