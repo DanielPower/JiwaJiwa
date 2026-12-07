@@ -194,11 +194,11 @@ private fun learnMore(n: Int) = if (n == 1) "Learn 1 more word" else "Learn $n m
  */
 fun lockWords(words: Int, allowance: Int, earlier: TaughtEarlier?): String {
     // One number to act on: how many to learn, not also how many it has (#1026).
-    fun plain() = "${learnMore(wordsToLearn(words, allowance))} and it opens. Any of the words below count."
+    fun plain() = "${learnMore(wordsToLearn(words, allowance))} and it opens. Any of the words below will do."
     if (earlier == null) return plain()
     val one = earlier.chapters.size == 1
     val teach = if (one) "Chapter ${earlier.to} teaches" else "Chapters ${chapterNumbers(earlier.chapters)} teach"
-    val of = if (earlier.words == words) "all of its new words" else "${earlier.words} of its new words"
+    val of = if (earlier.words == words) "all of this chapter's new words" else "${earlier.words} of this chapter's new words"
     val need = wordsToLearn(words - earlier.words, allowance)
     return when {
         need > 0 -> "$teach $of. After you've read ${if (one) "it" else "them"}, ${learnMore(need).replaceFirstChar { it.lowercase() }} and this chapter opens."
