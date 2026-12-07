@@ -142,6 +142,14 @@ internal object Tokens {
         return verb.takeIf { tokens.getOrNull(1)?.base == "ます" }?.copy(reading = t.readingOrSurface)
     }
 
+    /** [t], a ～て the tokenizer reads as an adverb (並べて), as the verb's stem and て, as it reads them before よ. */
+    internal fun teForm(t: Morpheme): List<Morpheme>? {
+        val tokens = Reader.tokenizer.tokenize(t.surface + "よ").map { it.morpheme() }
+        val verb = tokens.firstOrNull()?.takeIf { it.pos == "動詞" && it.form == "連用形" } ?: return null
+        val te = tokens.getOrNull(1)?.takeIf { it.base == "て" && it.pos == "助詞" && verb.surface + it.surface == t.surface } ?: return null
+        return listOf(verb, te)
+    }
+
     /**
      * [t], a name of two nouns joined by の (山の上, a surname), as the two nouns and the の they are in
      * everyday speech, "on top of the hill". Null unless each side is one ordinary noun on its own.
