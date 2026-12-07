@@ -1,0 +1,136 @@
+package ca.danielpower.jstudy.data
+
+import ca.danielpower.jstudy.core.CardState
+import ca.danielpower.jstudy.core.Kana
+import ca.danielpower.jstudy.core.KanaCounts
+import ca.danielpower.jstudy.core.MasteryRules
+import ca.danielpower.jstudy.core.SittingPace
+import ca.danielpower.jstudy.core.GrammarTopic
+import ca.danielpower.jstudy.core.BranchMention
+import ca.danielpower.jstudy.core.Library
+import ca.danielpower.jstudy.core.Candidate
+import ca.danielpower.jstudy.core.NextUp
+import ca.danielpower.jstudy.core.Pace
+import ca.danielpower.jstudy.core.Recent
+import ca.danielpower.jstudy.core.Suggest
+import ca.danielpower.jstudy.core.WordDay
+import ca.danielpower.jstudy.core.WordsWait
+import ca.danielpower.jstudy.core.pathWaitsOnWords
+import ca.danielpower.jstudy.core.PathStart
+import ca.danielpower.jstudy.core.StoryPath
+import ca.danielpower.jstudy.core.ChapterEntry
+import ca.danielpower.jstudy.core.SeriesEntry
+
+data class Summary(
+    val newCards: Int,
+    val learning: Int,
+    val reviews: Int,
+    val streak: Int,
+    /** Whether today already counts towards the streak: a review answered, a chapter finished or kana practised. */
+    val activeToday: Boolean,
+    val daysAhead: Int,
+    val reviewedToday: Int,
+    val correctToday: Int,
+    val today: Long,
+    /** Cards answered per study day over the last year. */
+    val answersPerDay: Map<Long, Int>,
+    /** Study days a chapter was finished on. */
+    val readDays: Set<Long>,
+    /** Cards each of the next week's days opens with, tomorrow first: reviews and new English → Japanese cards (#752). */
+    val comingUp: List<Int>,
+    /** Whether any word has been started, so there's ever been anything to review. */
+    val started: Boolean = true,
+    /** Kana practice, while any kana isn't clear; null once they all are. */
+    val kana: KanaCounts? = null,
+    /** Once all are clear, how many kana you learned here (none if you read them all already). */
+    val kanaLearned: Int = 0,
+    /** Whether the last of them came clear today. */
+    val kanaClearToday: Boolean = false,
+    /** A chapter you opened and left before finishing: its new words join reviews when you do. */
+    val unfinished: Candidate<ChapterEntry>? = null,
+) {
+    val anythingDue get() = newCards + learning + reviews > 0
+}
+
+/** Everything Home shows: what to do next, and how far you've come. */
+data class Dashboard(
+    val today: Long,
+    val next: NextUp<ChapterEntry>,
+    val pace: Pace,
+    /** Study days with a review answered or a chapter finished. */
+    val activeDays: Set<Long>,
+    val streak: Int,
+    /** Words seen, known and mastered at the end of each day, up to today. */
+    val words: List<WordDay>,
+    /** "Plus 667 from your N5 level": level-filled and imported words [words] leaves out until you meet them; null with none. */
+    val waiting: String? = null,
+    /** Words started and grammar learned in the week up to the last day anything was ([Recent.from]), newest first ([Recent.pick]). */
+    val recent: List<RecentItem>,
+    /** Reviews due past today's review limit, which wait for the days after. */
+    val reviewsLater: Int = 0,
+    /** Once every chapter's read and nothing is due, one to read again. */
+    val readAgain: ReadAgain? = null,
+    /** Kana practice, while any kana isn't clear. */
+    val kana: KanaCounts? = null,
+    /** How long your sittings take, for the kana card's time ([SittingPace.measure]). */
+    val sittingPace: SittingPace = SittingPace.DEFAULT,
+    /** Days since you last studied before today ([Suggest.daysAway]). */
+    val daysAway: Int = 0,
+    /** Where the path starts, past what's already at your level. */
+    val start: PathStart = PathStart(0, 0),
+    /** The title of the story before [start], when it's the one story folded whole. */
+    val startAfter: String? = null,
+    /** Every foundation and core story is at your level, so you start in the library ([StoryPath.start]). */
+    val pathAtLevel: Boolean = false,
+    /** A library story for the card's "or" line this study day ([BranchMention], [Library.offers]). */
+    val branch: SeriesEntry? = null,
+    /** [branch]'s primary genre, as the line names it ("New story: The Bakery on the Hill · Food"). */
+    val branchGenre: String? = null,
+    /** The story on your path, when its next chapter waits on new words and Home offers another ([pathWaitsOnWords], #946). */
+    val pathWaits: WordsWait? = null,
+)
+
+/** A chapter you've read to read again, and how many of its words reading it would review. */
+data class ReadAgain(val entry: ChapterEntry, val due: Int)
+
+/** A word or grammar topic on Home's Recent row. */
+sealed interface RecentItem {
+    data class NewWord(val word: Word, val title: String) : RecentItem
+    data class NewGrammar(val topic: GrammarTopic, val pageId: Long) : RecentItem
+}
+
+/** A grammar topic for the Dictionary tab's Grammar list: whether you've met it, where it's taught, and its page. */
+data class GrammarRow(val topic: GrammarTopic, val seen: Boolean, val taughtIn: ChapterEntry?, val pageId: Long, val opensIn: ChapterEntry? = null)
+
+/** Numbers for the stats screen. */
+data class Stats(
+    val today: Long,
+    /** Cards waiting on each of the next 30 days: today's queue now, then as each day would open (#752). */
+    val forecast: List<Int>,
+    /** Answers and right answers on each of the last 30 days, oldest first. */
+    val answers: List<Pair<Int, Int>>,
+    /** Right and total answers on cards in review, over the last 30 days and ever. */
+    val recall30: Pair<Int, Int>,
+    val recallAll: Pair<Int, Int>,
+    /** N5 to N1, or none until a reading level is picked. */
+    val levels: List<LevelStats>,
+    val wordsStarted: Int,
+    val totalAnswers: Int,
+    val studyDays: Int,
+)
+
+/** Words of one JLPT level by how far along they are. Each count includes the ones after it. */
+data class LevelStats(val label: String, val total: Int, val started: Int, val known: Int, val mastered: Int)
+
+/** N5 to N1: of each level's [counts] words, how many of your [statuses] have started, are known and are mastered. */
+internal fun levelStats(levelOf: Map<Long, Int>, counts: Map<Int, Int>, statuses: Map<Long, WordStatus>): List<LevelStats> =
+    (5 downTo 1).map { level ->
+        val mine = statuses.filter { (id, st) -> levelOf[id] == level && st.state != CardState.NEW && !st.suspended }.values
+        LevelStats(
+            label = "N$level",
+            total = counts[level] ?: 0,
+            started = mine.size,
+            known = mine.count { it.mastery >= MasteryRules.HIDE_AT },
+            mastered = mine.count { it.mastery >= MasteryRules.OFF_AT },
+        )
+    }
