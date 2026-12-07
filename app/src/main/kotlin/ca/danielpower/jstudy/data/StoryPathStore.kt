@@ -16,6 +16,7 @@ import ca.danielpower.jstudy.core.StudyAhead
 import ca.danielpower.jstudy.core.StudyClock
 import ca.danielpower.jstudy.core.StudySettings
 import ca.danielpower.jstudy.core.MetReading
+import ca.danielpower.jstudy.core.GrammarReadings
 import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.AddedChapters
@@ -524,6 +525,28 @@ internal class StoryPathStore(
         return catalog.grammar.filter { t ->
             ReadLevel.knowsGrammar(level, t.points) || (t.id !in days && seen.containsAll(t.points))
         }.flatMap { it.points }.toSet()
+    }
+
+    /** How many chapters using 時 or 中 you've finished in each grammar point since its lesson ([GrammarReadings.readIn], #1240). */
+    fun grammarReads(): Map<String, Int> =
+        store.getValue(SavedKeys.GRAMMAR_READS)?.split(',').orEmpty().mapNotNull { entry ->
+            val (id, n) = entry.split(':').takeIf { it.size == 2 } ?: return@mapNotNull null
+            n.toIntOrNull()?.let { id to it }
+        }.toMap()
+
+    /** The grammar points whose 時 and 中 you've met in enough chapters to read bare ([GrammarReadings.readEnough]). */
+    fun grammarReadEnough(): Set<String> = GrammarReadings.readEnough(grammarReads())
+
+    /**
+     * A chapter finished for the first time counts once for each point of [points] it uses 時 or 中 in
+     * that you've learned: counting starts at the lesson, and reading it again doesn't count.
+     */
+    fun readGrammar(points: Set<String>) {
+        val learned = points.intersect(seenGrammar())
+        if (learned.isEmpty()) return
+        val reads = grammarReads().toMutableMap()
+        for (p in learned) reads[p] = (reads[p] ?: 0) + 1
+        store.setValues(mapOf(SavedKeys.GRAMMAR_READS to reads.entries.sortedBy { it.key }.joinToString(",") { "${it.key}:${it.value}" }))
     }
 
     /** Grammar points you've been taught, or said you knew. */

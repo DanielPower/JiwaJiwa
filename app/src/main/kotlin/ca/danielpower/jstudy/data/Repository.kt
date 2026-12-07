@@ -53,6 +53,7 @@ import ca.danielpower.jstudy.core.Narration
 import ca.danielpower.jstudy.core.NarrationLine
 import ca.danielpower.jstudy.core.Recording
 import ca.danielpower.jstudy.core.Chapter
+import ca.danielpower.jstudy.core.GrammarReadings
 import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.Genre
@@ -944,6 +945,8 @@ class Repository internal constructor(
         return store.transaction {
             markStoryRead(story.id, now)
             if (readerPlace()?.storyId == story.id) clearReaderPlace()
+            // Counted at the finish so a chapter's opening reads only the total (#1240).
+            if (story.readAt == null) paths.readGrammar(GrammarReadings.readIn(paragraphs(story)))
             // A warm-up's words aren't learned there: they come back when the stories meet them.
             if (isWarmUp(story)) {
                 emptyList()

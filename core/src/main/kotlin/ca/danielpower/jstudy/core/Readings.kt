@@ -87,10 +87,11 @@ object Furigana {
      *
      * A grammar token (時 in その時, 後 in 雨の後) goes by its kanji's own word ([GrammarReadings]): the
      * caller passes that word's [mastery] and [held]. 時 (とき) and 中 (ちゅう), which the stories only
-     * use as grammar, also hide when your level gave you a point they're part of ([levelPoints], #1215).
+     * use as grammar, also hide once you can read a point they're part of ([readablePoints]: your
+     * level's, #1215, or one met in [GrammarReadings.READS] chapters since its lesson, #1240).
      */
-    fun shows(word: ReadingWord, mastery: Int, isNew: Boolean, readings: ReadingsMet, held: Boolean = false, levelPoints: Set<String> = emptySet()): Boolean {
-        if (GrammarReadings.knownFromLevel(word, levelPoints)) return false
+    fun shows(word: ReadingWord, mastery: Int, isNew: Boolean, readings: ReadingsMet, held: Boolean = false, readablePoints: Set<String> = emptySet()): Boolean {
+        if (GrammarReadings.readable(word, readablePoints)) return false
         return isNew || word.kind == WordKind.NAME || MasteryRules.furigana(mastery) == FuriganaMode.SHOWN ||
             (held && KanjiReading.of(word.ruby) != null) || !readings.has(word)
     }
@@ -128,9 +129,20 @@ object GrammarReadings {
     val ids: Map<String, Long> get() = WORDS
 
     /**
-     * Whether [word] is 時 (とき) or 中 (ちゅう) in a point of [levelPoints] (the grammar your level knew):
-     * a level that knows ～とき reads 時 as とき, and no story would ever teach it as a word.
+     * Whether [word] is 時 (とき) or 中 (ちゅう) in a point of [points]: one your level knew (a level that
+     * knows ～とき reads 時 as とき), or one you've met in [READS] chapters since its lesson. No story
+     * teaches them as words, so their reading can't wait on a card.
      */
-    fun knownFromLevel(word: ReadingWord, levelPoints: Set<String>): Boolean =
-        wordOf(word) in GRAMMAR_ONLY && word.grammar.any { it.point.id in levelPoints }
+    fun readable(word: ReadingWord, points: Set<String>): Boolean =
+        wordOf(word) in GRAMMAR_ONLY && word.grammar.any { it.point.id in points }
+
+    /** How many chapters using 時 or 中 in a point, finished since its lesson, until their reading hides (#1240). */
+    const val READS = 10
+
+    /** The points chapter [paragraphs] uses 時 (とき) or 中 (ちゅう) in, for counting towards [READS]. */
+    fun readIn(paragraphs: List<List<ReadingWord>>): Set<String> =
+        paragraphs.flatten().filter { wordOf(it) in GRAMMAR_ONLY }.flatMap { w -> w.grammar.map { it.point.id } }.toSet()
+
+    /** The points of [reads] (chapters read by point) met in enough chapters to read 時 and 中 there. */
+    fun readEnough(reads: Map<String, Int>): Set<String> = reads.filterValues { it >= READS }.keys
 }
