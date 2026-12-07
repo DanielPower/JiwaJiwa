@@ -740,6 +740,48 @@ class ReaderTrapsTest {
     }
 
     @Test
+    fun `a kana name straight before more katakana is the name, then the word after it`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            // Every kana name of the cast, before a katakana word, and drawn out by ー or cut short by ッ.
+            val names = tools.catalog.chapters.flatMap { it.second.story.names }.filter { n -> n.all { it in 'ァ'..'ヺ' || it == 'ー' } }.toSet() + "ナナミ"
+            val wrong = names.flatMap { name ->
+                listOf("カフェ", "ノート", "ケーキ").mapNotNull { after ->
+                    val words = tools.reader.words("${name}${after}に行った。", names = names)
+                    val got = words.take(2).map { it.surface to it.kind }
+                    if (got == listOf(name to WordKind.NAME, after to WordKind.WORD)) null else "$name$after: ${words.map { "${it.surface}/${it.kind}" }}"
+                } + listOf("ー", "ッ").mapNotNull { mark ->
+                    // Unless it's a word of its own: セラー (a cellar), マナー (manners), モチッ (chewy).
+                    val alone = tools.reader.words("$name$mark！").first()
+                    if (alone.surface == "$name$mark" && alone.kind == WordKind.WORD) return@mapNotNull null
+                    val first = tools.reader.words("$name$mark！", names = names).first()
+                    if (first.surface == "$name$mark" && first.kind == WordKind.NAME) null else "$name$mark: ${first.surface}/${first.kind}"
+                }
+            }
+            assertEquals(emptyList(), wrong)
+        }
+    }
+
+    @Test
+    fun `a word that only starts like a kana name stays the word`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            val names = setOf("マイ", "セラ", "マナ", "ユキ", "ソラ", "リン", "ミカ", "マル", "ショウ", "ケンタ")
+            // ケンタッキー too: the ッ that draws ケンタ out is only taken in when no longer word starts there.
+            // It's read whole, as the place the tokenizer files it as, the same as with no cast names at all.
+            val wrong = listOf("マイク", "マイカー", "セラー", "マナー", "ユキダルマ", "ソラマメ", "リンゴ", "ミカン", "マルチ", "ショウガ", "ケンタッキー").mapNotNull { word ->
+                val first = tools.reader.words("${word}に行った。", names = names).first()
+                val alone = tools.reader.words("${word}に行った。").first()
+                val want = if (word == "ケンタッキー") WordKind.NAME else WordKind.WORD
+                if (first.surface == word && first.kind == want && first.wordId == alone.wordId) null else "$word: ${first.surface}/${first.kind}"
+            }
+            assertEquals(emptyList(), wrong)
+        }
+    }
+
+    @Test
     fun `あれ is "that one" unless it's asked on its own`() {
         val root = File("..")
         assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")

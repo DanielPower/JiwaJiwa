@@ -416,23 +416,43 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
 
     /**
      * A katakana name the tokenizer splits into pieces it knows (ナナミ as
-     * ナ・ナミ): one token again, so it's read as the name it is.
+     * ナ・ナミ): one token again, so it's read as the name it is. A name
+     * straight before more katakana (ケンタカフェ, read as one unknown word,
+     * or カズキー as カズ・キー) is cut at the name's end and the rest read
+     * on its own; a ー or ッ drawing the name out (ケンター！) stays with it.
+     * A name that starts a longer word the dictionary has (マイク, セラー,
+     * ハナビ) is left alone.
      */
     private fun joinNames(tokens: List<Morpheme>, names: Set<String>): List<Morpheme> {
         fun katakana(t: Morpheme) = t.surface.isNotEmpty() && t.surface.all { it in 'ァ'..'ヺ' || it == 'ー' }
+        // As written or in hiragana: ハナビ is 花火, which the dictionary spells only はなび.
+        fun isWord(text: String) = Kana.toHiragana(text).let { lexicon.find(text, it)?.reading == it || lexicon.find(it, it)?.reading == it }
         val out = ArrayList<Morpheme>(tokens.size)
         var i = 0
         while (i < tokens.size) {
             var end = i
             while (end < tokens.size && katakana(tokens[end])) end++
-            val stop = (end downTo i + 2).firstOrNull { stop -> tokens.subList(i, stop).joinToString("") { it.surface } in names }
-            if (stop == null) {
+            val run = tokens.subList(i, end).joinToString("") { it.surface }
+            val name = names.filter { it.length < run.length || (it == run && end - i > 1) }
+                .filter { run.startsWith(it) }.maxByOrNull { it.length }
+            // The token the name ends in, and how far the run reaches by its end.
+            var last = i
+            var reach = tokens[i].surface.length
+            while (name != null && reach < name.length) reach += tokens[++last].surface.length
+            val longer = name != null && (last + 1..end).any { stop ->
+                val text = tokens.subList(i, stop).joinToString("") { it.surface }
+                text != name && isWord(text)
+            }
+            if (name == null || longer || (reach == name.length && last == i)) {
                 out += tokens[i++]
                 continue
             }
-            val text = tokens.subList(i, stop).joinToString("") { it.surface }
+            val tail = tokens[last].surface.takeLast(reach - name.length)
+            val drawn = tail.isNotEmpty() && tail.all { it == 'ー' || it == 'ッ' }
+            val text = if (drawn) name + tail else name
             out += Morpheme(text, "名詞", "固有名詞", "人名", "*", "*", text, text)
-            i = stop
+            if (tail.isNotEmpty() && !drawn) out += Tokens.repair(tokenizer.tokenize(tail).map { it.morpheme() })
+            i = last + 1
         }
         return out
     }
