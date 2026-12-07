@@ -392,7 +392,7 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
 /**
  * The library (#684): stories by genre, best for you first ([Library.rank]). Before the foundation's end a
  * few show and the rest fold under "All stories"; past it, with more than [Library.CHIPS_PAST] open, chips
- * pick For you, a genre or All, each showing [Library.SHOWN] before "More". Then the ones read (with the
+ * pick For you, a genre or All, each showing [Library.SHOWN], or every one you've started and one more, before "More". Then the ones read (with the
  * path's [finishedPath]) and, under a genre or All, the ones not open yet.
  */
 private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryView, open: List<SeriesEntry>, finishedPath: List<SeriesEntry>, dimmed: Boolean) {
@@ -424,8 +424,12 @@ private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryVie
     if (chips) {
         add(ReadRow.Chips(state.genres, chip))
         val list = unfinished.filter(::inChip)
-        list.take(Library.SHOWN).forEach { add(story(it)) }
-        fold(LibraryFold.MORE, list.drop(Library.SHOWN))
+        // Every one you're reading shows, however many, so a started story is never folded under More (#1027).
+        // This relies on Library.rank putting the stories started() counts first.
+        val going = list.count { started(it, state.place) }
+        val top = maxOf(Library.SHOWN, going + minOf(1, list.size - going))
+        list.take(top).forEach { add(story(it)) }
+        fold(LibraryFold.MORE, list.drop(top))
     } else if (past) {
         unfinished.forEach { add(story(it)) }
     } else {
