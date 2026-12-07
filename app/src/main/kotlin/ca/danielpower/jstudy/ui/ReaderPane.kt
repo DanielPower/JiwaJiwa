@@ -5,6 +5,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -36,9 +37,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +62,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -89,6 +93,7 @@ import ca.danielpower.jstudy.core.unexplainedConjugation
 import ca.danielpower.jstudy.data.StoryReading
 import ca.danielpower.jstudy.data.levelLabel
 import ca.danielpower.jstudy.data.started
+import kotlinx.coroutines.launch
 
 /**
  * A sentence's English, or why there isn't any. Centred in the pane when it
@@ -134,7 +139,9 @@ internal fun SentenceCard(translation: String?, onPlay: (() -> Unit)?) {
  * A chapter's note, opened from its marker: English the reader might want
  * beside the story. Its Japanese has furigana and romaji as the story's
  * words do, so a beginner can read what it explains; it's in plain ink and
- * isn't tapped, since the note has the pane a word would open in.
+ * isn't tapped, since the note has the pane a word would open in. A note
+ * longer than the pane scrolls, and says so ([MoreCue]): cut off at a line's
+ * end it reads as all there is (#1111).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -142,9 +149,15 @@ internal fun NoteCard(notes: List<List<LessonPiece>>, reading: StoryReading, fam
     val size = 16.sp
     // Larger than a story's ratio would give at this size, so romaji stays readable.
     val rubySize = 10.sp
+    // Each note opens at its top, not wherever the last one was left.
+    val scroll = remember(notes) { ScrollState(0) }
+    // Less than the padding under the note still to scroll hides none of it.
+    val padding = 10.dp
+    val slack = with(LocalDensity.current) { padding.roundToPx() }
     BoxWithConstraints(Modifier.fillMaxSize()) {
+        val page = with(LocalDensity.current) { maxHeight.toPx() }
         Column(
-            Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(horizontal = 20.dp, vertical = 10.dp),
+            Modifier.scrollWithFade(scroll, fade = 48.dp, slack = padding).heightIn(min = maxHeight).padding(horizontal = 20.dp, vertical = padding),
             verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
         ) {
             Tag("注 · Note", MaterialTheme.washi.plum)
@@ -192,8 +205,38 @@ internal fun NoteCard(notes: List<List<LessonPiece>>, reading: StoryReading, fam
                 }
             }
         }
+        // Not before it's measured, when the furthest it scrolls is still unknown.
+        val more by remember(scroll) { derivedStateOf { scroll.maxValue != Int.MAX_VALUE && scroll.maxValue - scroll.value > slack } }
+        if (more) {
+            val scope = rememberCoroutineScope()
+            MoreCue(Modifier.align(Alignment.BottomEnd)) { scope.launch { scroll.animateScrollBy(page * 0.7f) } }
+        }
     }
 }
+
+/**
+ * "More ↓" at the foot of a pane with more below, over its faded text, so nothing moves to make room.
+ * A tap scrolls on. It's only for the eye: a screen reader is given the whole note already.
+ */
+@Composable
+private fun MoreCue(modifier: Modifier, onClick: () -> Unit) {
+    val plum = MaterialTheme.washi.plum
+    Text(
+        "More ↓",
+        style = MaterialTheme.typography.labelLarge,
+        color = plum,
+        modifier = modifier
+            .clearAndSetSemantics { testTag = MORE_CUE }
+            .padding(end = 8.dp, bottom = 4.dp)
+            .clip(WashiShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .border(1.dp, plum, WashiShape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+    )
+}
+
+internal const val MORE_CUE = "more-cue"
 
 /**
  * A note's 注 marker, at the end of the paragraph before the note, in
@@ -478,13 +521,14 @@ private fun PaneRow(wraps: Boolean, spacing: Dp = 0.dp, content: @Composable Row
 
 /**
  * Scrolls, fading out the last [fade] while there's more below, so a sense the pane cuts in half
- * reads as more to scroll to rather than as all there is (#302).
+ * reads as more to scroll to rather than as all there is (#302). [slack] is how much can be
+ * left to scroll without any of it being text.
  */
-internal fun Modifier.scrollWithFade(state: ScrollState, fade: Dp = 28.dp): Modifier = this
+internal fun Modifier.scrollWithFade(state: ScrollState, fade: Dp = 28.dp, slack: Dp = 0.dp): Modifier = this
     .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
     .drawWithContent {
         drawContent()
-        if (state.canScrollForward) {
+        if (state.maxValue - state.value > slack.roundToPx()) {
             val fade = fade.toPx().coerceAtMost(size.height / 2)
             drawRect(
                 Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - fade, endY = size.height),
