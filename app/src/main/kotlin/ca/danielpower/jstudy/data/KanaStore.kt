@@ -77,9 +77,9 @@ internal class KanaStore(
     }
 
     /**
-     * A sitting of kana practice: today's checks, and today's new set if none
-     * has been started on yet today ([kanaSetStarted]) and it isn't waiting on the checks ([KanaState.setOpens]). With [more], the next set whatever the day;
-     * without [withSet], only the checks.
+     * A sitting of kana practice: today's checks, and the first of today's sets while the day has room
+     * for it and it isn't waiting on the checks ([KanaState.setOpens]); the sitting goes on to the next
+     * one itself. With [more], the next set whatever the day; without [withSet], only the checks.
      */
     fun kanaSession(now: Long, more: Boolean = false, withSet: Boolean = true, set: List<String>? = null): KanaSession {
         val state = kanaState()

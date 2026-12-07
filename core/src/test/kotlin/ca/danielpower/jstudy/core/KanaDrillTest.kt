@@ -157,8 +157,9 @@ class KanaDrillTest {
         assertEquals(listOf("あ", "い", "う", "え", "お"), sets[0].kana)
         assertEquals(listOf("か", "き", "く", "け", "こ"), sets[1].kana)
         assertEquals(listOf("わ", "を", "ん"), sets[9].kana)
-        assertEquals(listOf("が", "ぎ", "ぐ", "げ", "ご"), sets[10].kana)
-        assertEquals(listOf("きゃ", "きゅ", "きょ", "しゃ", "しゅ", "しょ"), sets[15].kana)
+        assertEquals(listOf("っ"), sets[10].kana)
+        assertEquals(listOf("が", "ぎ", "ぐ", "げ", "ご"), sets[11].kana)
+        assertEquals(listOf("きゃ", "きゅ", "きょ", "しゃ", "しゅ", "しょ"), sets[16].kana)
         assertEquals(listOf("ア", "イ", "ウ", "エ", "オ"), sets[22].kana)
         // A voiced or combined kana comes in a set after the one it's built on.
         val setOf = sets.withIndex().flatMap { (i, set) -> set.kana.map { it to i } }.toMap()
@@ -169,7 +170,8 @@ class KanaDrillTest {
         // Each new idea comes after its lesson, once.
         assertEquals(KanaLesson.entries.toList(), sets.mapNotNull { it.lesson })
         assertEquals(KanaLesson.VOWELS, sets[0].lesson)
-        assertEquals(KanaLesson.DAKUTEN, sets[10].lesson)
+        assertEquals(KanaLesson.SMALL_TSU, sets[10].lesson)
+        assertEquals(KanaLesson.DAKUTEN, sets[11].lesson)
         assertEquals(KanaLesson.KATAKANA, sets[22].lesson)
         assertNull(sets[32].lesson)
     }
@@ -194,13 +196,13 @@ class KanaDrillTest {
         assertEquals("The t row: t + each vowel, except ち, said chi, and つ, said tsu. Tap one to hear it.", lines[3])
         assertEquals("The y row: y + a, u and o. Tap one to hear it.", lines[7])
         assertEquals("The w row, which keeps only わ and を, then ん. Tap one to hear it.", lines[9])
-        assertEquals("The k row with ゛: k becomes g. Tap one to hear it.", lines[10])
-        assertEquals("The t row with ゛: t becomes d, except ぢ, said ji, and づ, said zu. Tap one to hear it.", lines[12])
-        assertEquals("The h row with ゛: h becomes b. Tap one to hear it.", lines[13])
-        assertEquals("The h row with ゜: h becomes p. Tap one to hear it.", lines[14])
-        assertEquals("き and し with small ゃ ゅ ょ. Tap one to hear it.", lines[15])
-        assertEquals("ぴ with small ゃ ゅ ょ. Tap one to hear it.", lines[20])
-        assertEquals("Small っ.", lines[21])
+        assertEquals("The k row with ゛: k becomes g. Tap one to hear it.", lines[11])
+        assertEquals("The t row with ゛: t becomes d, except ぢ, said ji, and づ, said zu. Tap one to hear it.", lines[13])
+        assertEquals("The h row with ゛: h becomes b. Tap one to hear it.", lines[14])
+        assertEquals("The h row with ゜: h becomes p. Tap one to hear it.", lines[15])
+        assertEquals("き and し with small ゃ ゅ ょ. Tap one to hear it.", lines[16])
+        assertEquals("ぴ with small ゃ ゅ ょ. Tap one to hear it.", lines[21])
+        assertEquals("Small っ.", lines[10])
         assertEquals("The h row: h + each vowel, except フ, said fu. Tap one to hear it.", lines[27])
         assertEquals("Small ッ and the dash ー.", lines[43])
         assertEquals("Sounds from other languages. Tap one to hear it.", lines[44])
@@ -368,6 +370,135 @@ class KanaDrillTest {
     }
 
     private fun none() = KanaState(KanaKnown.NONE, emptyMap())
+
+    /** A Neither learner who brought in the course's first [sets] sets on [on], learning still. */
+    private fun through(sets: Int, on: Long = day - 3) =
+        none().copy(progress = KanaCourse.sets.take(sets).flatMap { it.kana }.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = on, lastDay = on) })
+
+    private fun KanaState.today(on: Long = day) = todaysSets(on).map { it.kana }
+
+    @Test
+    fun `a day brings the next set and the one after when both fit in eight`() {
+        fun row(k: String) = KanaCourse.sets.first { k in it.kana }.kana
+        val h = row("は")
+        val ma = row("ま")
+        val ya = row("や")
+        val ra = row("ら")
+        val wa = row("わ")
+        val tsu = row("っ")
+        val ga = row("が")
+        val za = row("ざ")
+        // After the five warm-up rows: the h row alone, since the m row would make 10.
+        assertEquals(listOf(h), through(5).today())
+        // ま and や are 8 together, as are ら and わ.
+        assertEquals(listOf(ma, ya), through(6).today())
+        assertEquals(listOf(ra, wa), through(8).today())
+        // Small っ is a set of its own right after the わ row, so it pairs with the が row: 6.
+        assertEquals(listOf(tsu, ga), through(10).today())
+        // Voiced rows come one a day, and the combinations, 6 each, too.
+        assertEquals(listOf(za), through(12).today())
+        val combos = KanaCourse.sets.indexOfFirst { it.lesson == KanaLesson.SMALL_YA }
+        assertEquals(listOf(KanaCourse.sets[combos].kana), through(combos).today())
+    }
+
+    @Test
+    fun `a day never splits a set, and counts every kana brought in that day`() {
+        // The vowels and the k row brought in today, by warm-ups: the s row would make 15, so nothing more today.
+        val warmUps = through(3, on = day)
+        assertEquals(emptyList(), warmUps.today())
+        assertEquals(0, warmUps.counts(day, noon).new)
+        assertFalse(warmUps.setOpens(day, noon))
+        // Tomorrow, the day starts over: the t row alone, since the n row would make 10.
+        assertEquals(listOf(KanaCourse.sets[3].kana), warmUps.today(day + 1))
+        // "Learn 5 more" counts too: the h row learned today leaves no room for the m row, which comes whole tomorrow.
+        val more = through(5).let { s -> s.copy(progress = s.progress + KanaCourse.sets[5].kana.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day) }) }
+        assertEquals(emptyList(), more.today())
+        assertEquals(5, more.newOn(day))
+        // 3 today leave room for a set of 5, never for part of one more.
+        val three = through(7).let { s -> s.copy(progress = s.progress + KanaCourse.sets[7].kana.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day) }) }
+        assertEquals(listOf(KanaCourse.sets[8].kana), three.today())
+        assertEquals(5, three.counts(day, noon).new)
+        // A set part started counts only what's left of it, and still comes before the next.
+        val part = through(5).let { s -> s.copy(progress = s.progress + ("は" to KanaProgress("は", KanaStage.LEARNING, introducedDay = day - 1))) }
+        assertEquals(listOf(KanaCourse.sets[5].kana), part.today())
+        assertEquals(4, part.counts(day, noon).new)
+        // Kana checked as known, clear straight away, aren't new to learn and don't count.
+        val known = none().copy(progress = KanaCourse.sets.take(4).flatMap { it.kana }.associateWith { KanaProgress(it, KanaStage.CLEAR, introducedDay = day, checkDue = day + 7) })
+        assertEquals(0, known.newOn(day))
+        assertEquals(listOf(KanaCourse.sets[4].kana), known.today())
+    }
+
+    @Test
+    fun `small tsu comes right after the wa row, and a learner past it gets it next`() {
+        val wa = KanaCourse.sets.indexOfFirst { "わ" in it.kana }
+        assertEquals(listOf("っ"), KanaCourse.sets[wa + 1].kana)
+        assertEquals(KanaLesson.SMALL_TSU, KanaCourse.sets[wa + 1].lesson)
+        // Katakana keeps ッ with ー after its combinations: their lesson's words have ゛.
+        val tsu = KanaCourse.sets.indexOfFirst { "ッ" in it.kana }
+        assertEquals(listOf("ッ", "ー"), KanaCourse.sets[tsu].kana)
+        assertTrue(KanaCourse.sets[tsu - 1].kana.first().length == 2)
+        // Updated mid-course, past the わ row and into the voiced rows: っ is next, and nothing's lost.
+        val started = KanaCourse.sets.take(wa + 1).flatMap { it.kana } + listOf("が", "ぎ", "ぐ", "げ", "ご")
+        val learner = none().copy(progress = started.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day - 1, lastDay = day - 1) })
+        assertEquals(listOf("っ"), learner.nextSet())
+        assertEquals(listOf(listOf("っ"), listOf("ざ", "じ", "ず", "ぜ", "ぞ")), learner.today())
+        assertEquals(KanaLesson.SMALL_TSU, learner.nextLesson())
+        // Short of the わ row, the order is as it was.
+        assertEquals(listOf("ら", "り", "る", "れ", "ろ"), through(8).nextSet())
+        // っ has a word to be asked in once the plain rows are met.
+        val met = KanaCourse.sets.take(wa + 1).flatMap { it.kana }.toSet()
+        assertTrue(KanaSession.readable("っ") { it in met }.isNotEmpty())
+    }
+
+    @Test
+    fun `a beginner's first two weeks bring whole sets in chart order, at most eight a day from day 3`() {
+        // A Neither learner: warm-ups 1 to 3 on day 1 and 4 and 5 on day 2, each its row, then practice
+        // every morning (today's sets, one after another) and the second look in the afternoon. All quick and right.
+        var state = none()
+        val order = ArrayList<String>()
+        val perDay = ArrayList<Int>()
+        fun sit(on: Long, at: Long, set: List<String>) {
+            val s = KanaSession(state, on, at, set.map { KanaCourse.unit(it)!! }, random = Random(on))
+            while (true) {
+                val q = s.next() ?: break
+                s.answer(q, q.answer, 1000, at)
+            }
+            state = state.copy(progress = state.progress + s.practised.associateWith { s.progress(it) })
+            order += set
+        }
+        for (n in 1..14) {
+            val on = day + n
+            val morning = on * 86_400_000L + 8 * 3_600_000L
+            val warmUps = when (n) {
+                1 -> 1..3
+                2 -> 4..5
+                else -> IntRange.EMPTY
+            }
+            for (w in warmUps) sit(on, morning, state.newIn(state.warmUpSet(w)!!))
+            // Then practice: the checks, and today's sets, each whole, while the day has room.
+            sit(on, morning, emptyList())
+            while (state.setOpens(on, morning)) {
+                val next = state.nextSet()!!
+                assertEquals(state.todaysSets(on).first().kana, next, "day $n")
+                sit(on, morning, next)
+            }
+            sit(on, morning + KanaRules.LATE_CHECK_MILLIS, emptyList())
+            perDay += state.newOn(on)
+        }
+        assertEquals(listOf(15, 10, 5, 8, 8, 6, 5, 5, 5, 5, 6, 6, 6, 6), perDay)
+        assertTrue(perDay.drop(2).all { it <= KanaRules.NEW_PER_DAY }, perDay.toString())
+        // Day 2 finishes the prologue's five rows.
+        assertEquals(KanaCourse.sets.take(5).sumOf { it.kana.size }, perDay.take(2).sum())
+        // Every kana in chart order, and each day's a run of whole sets.
+        assertEquals(state.toLearn.take(order.size), order)
+        var at = 0
+        for ((n, count) in perDay.withIndex()) {
+            at += count
+            assertTrue(at == 0 || KanaCourse.sets.runningFold(0) { sum, set -> sum + set.kana.size }.contains(at), "day ${n + 1} ends mid-set")
+        }
+        // Practice on day 1 after the warm-ups brings nothing more: the day is full.
+        assertEquals(0, through(3, on = day + 1).counts(day + 1, (day + 1) * 86_400_000L + 9 * 3_600_000L).new)
+    }
 
     @Test
     fun `no two kana of a set share a hand-picked example`() {

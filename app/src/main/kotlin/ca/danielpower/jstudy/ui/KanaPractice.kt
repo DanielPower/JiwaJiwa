@@ -56,11 +56,14 @@ internal class KanaPractice(private val host: FlowHost) {
     private var kanaFromReviewTab = false
     // Today's set waited for the sitting's checks (#842): it goes on to it once they're done (#927).
     private var kanaSetHeld = false
-    // Kana checked earlier in the sitting, before it went on to a held set, for the done page's count.
+    // Kana checked and learned earlier in the sitting, before it went on to another set, for the done page's counts.
     private var kanaCheckedBefore = 0
+    private var kanaLearnedBefore = 0
     // The word cards' answers this sitting goes on to, at the fewest, counted as it starts so the cue covers them (#1118).
     private var cardsAfter = 0
-    // The held set's answers, at the fewest, while it waits for the checks.
+    // This sitting brought in one of today's sets: it goes on to the next of them, if the day has room (#1146).
+    private var kanaTodaysSet = false
+    // The answers of today's sets still to come in the sitting, at the fewest: held for the checks, or after the open one.
     private var heldAsks = 0
     // The study day a new set's intro was closed on: Start studying leaves that set out then, so it still reaches the cards.
     private var kanaSetPutOff: Long? = null
@@ -98,13 +101,15 @@ internal class KanaPractice(private val host: FlowHost) {
 
     /**
      * A sitting of kana practice. A kana warm-up passes its row ([warmUp]: the kana to bring in, and the
-     * lesson before them, if any), and its chapter opens when the sitting's done.
+     * lesson before them, if any), and its chapter opens when the sitting's done. [goingOn]: the same
+     * sitting going on to the next of today's sets ([KanaState.todaysSets]).
      */
-    fun beginKana(thenCards: Boolean, more: Boolean = false, withSet: Boolean = true, warmUp: Pair<List<String>, KanaLesson?>? = null) {
+    fun beginKana(thenCards: Boolean, more: Boolean = false, withSet: Boolean = true, warmUp: Pair<List<String>, KanaLesson?>? = null, goingOn: Boolean = false) {
         val at = now()
         if (!more) {
             kanaFromReviewTab = _screen.value is Screen.ReviewTab
             kanaCheckedBefore = 0
+            kanaLearnedBefore = 0
             sitting.start()
             cardsAfter = if (thenCards) repo.session(at).asksLeft(at) else 0
         }
@@ -113,8 +118,17 @@ internal class KanaPractice(private val host: FlowHost) {
         startKanaSitting()
         val s = repo.kanaSession(at, more, withSet, warmUp?.first)
         kanaSession = s
-        kanaSetHeld = withSet && !more && warmUp == null && repo.kanaState().setHeld(repo.clock().dayOf(at), at)
-        heldAsks = if (kanaSetHeld) (repo.kanaState().nextSet()?.size ?: 0) * KanaRules.FIRST_RIGHTS else 0
+        val today = repo.clock().dayOf(at)
+        val before = repo.kanaState()
+        kanaSetHeld = withSet && !more && warmUp == null && before.setHeld(today, at)
+        kanaTodaysSet = warmUp == null && s.newSet.isNotEmpty() && (goingOn || (withSet && !more))
+        // Today's sets as the sitting starts include the one it opens on, whose answers the session counts.
+        val after = when {
+            kanaSetHeld -> before.todaysSets(today)
+            kanaTodaysSet -> before.todaysSets(today).drop(1)
+            else -> emptyList()
+        }
+        heldAsks = after.sumOf { before.newIn(it).size } * KanaRules.FIRST_RIGHTS
         kanaIntro = null
         kanaLessonsAfter = emptyList()
         if (s.newSet.isEmpty()) return askKana()
@@ -291,17 +305,22 @@ internal class KanaPractice(private val host: FlowHost) {
         val brought = s.newSet.map { it.text }.toSet()
         val practised = s.practised
         // The checks are done, so the set they held opens: on to it in the same sitting, as Home's card promised (#927).
-        if (kanaSetHeld && state.setOpens(today, at) && !state.nextSet().isNullOrEmpty()) {
+        // Or a set's done and the day has room for the next, a short row (や after ま, #1146): on to it too.
+        if ((kanaSetHeld || kanaTodaysSet) && state.setOpens(today, at) && !state.nextSet().isNullOrEmpty()) {
             kanaSetHeld = false
-            kanaCheckedBefore = practised.size
-            return beginKana(thenCards = kanaThenCards, more = true)
+            kanaCheckedBefore += practised.count { it !in brought }
+            kanaLearnedBefore += practised.count { it in brought }
+            return beginKana(thenCards = kanaThenCards, more = true, goingOn = true)
         }
         kanaSetHeld = false
+        kanaTodaysSet = false
         val before = kanaCheckedBefore
+        val learnedBefore = kanaLearnedBefore
         kanaCheckedBefore = 0
+        kanaLearnedBefore = 0
         _screen.value = Screen.Kana(
             KanaStep.Done(
-                learned = practised.count { it in brought },
+                learned = learnedBefore + practised.count { it in brought },
                 checked = before + practised.count { it !in brought },
                 chart = KanaChart(state, today),
                 later = counts.later,

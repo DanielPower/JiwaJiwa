@@ -253,7 +253,8 @@ class KanaPaceTest {
         assertEquals(0, counts.new)
         assertEquals(state.nextSet()!!.size, counts.held)
         assertTrue(state.setHeld(day, at(day, 8)))
-        // A set already brought in today isn't held: the next comes tomorrow.
-        assertEquals(0, state.copy(lastSetDay = day).counts(day, at(day, 8)).held)
+        // With today's new kana all in already, nothing is held: the next set comes tomorrow.
+        val full = state.copy(progress = state.progress + state.todaysSets(day).flatMap { state.newIn(it) }.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day, lastDay = day) })
+        assertEquals(0, full.counts(day, at(day, 8)).held)
     }
 }

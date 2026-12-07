@@ -87,11 +87,18 @@ object KanaRules {
     const val DAILY_CHECKS = 40
 
     /**
-     * With more than this many kana last answered slowly or missed, a day's new set waits until that day's
+     * With more than this many kana last answered slowly or missed, a day's new sets wait until that day's
      * checks are done (#842): new kana come no faster than the old ones settle. Chapters' previews still
      * bring in the kana they need, so reading never waits.
      */
     const val SLOW_POOL = 10
+
+    /**
+     * The most new kana a day brings in (#1146): whole sets in chart order while the day's new kana stay
+     * at this many or fewer, so a row is never split and the short rows pair up (ま and や, ら and わ).
+     * Kana a warm-up or "Learn 5 more" brings in count towards it, but those still come in whole.
+     */
+    const val NEW_PER_DAY = 8
 
     /** The longest a right but slow answer puts off a learning kana's next check, in days. */
     const val SLOW_GAP_MAX = 8
@@ -130,7 +137,7 @@ object KanaRules {
 
 /** How many kana a session would ask, for Home, the Review tab and the badge. */
 data class KanaCounts(
-    /** Kana a new set would bring in now. */
+    /** Kana today's sets would bring in now ([KanaState.todaysSets]). */
     val new: Int,
     /** Kana to check today. */
     val check: Int,
@@ -143,7 +150,7 @@ data class KanaCounts(
     /** When the first of the [later] checks comes due, or null with none. */
     val laterAt: Long? = null,
     /**
-     * Kana of today's set held back until today's checks are done ([KanaState.setOpens], #842): the
+     * Kana of today's sets held back until today's checks are done ([KanaState.setOpens], #842): the
      * sitting goes on to them after the checks, so they're waiting, not gone (#927).
      */
     val held: Int = 0,
@@ -153,7 +160,7 @@ data class KanaCounts(
     /** About how many questions a sitting asks: a new kana is asked [KanaRules.FIRST_RIGHTS] times, a check once. */
     val asks get() = (new + held) * KanaRules.FIRST_RIGHTS + check
 
-    /** Whether a sitting brings in a set, with its lesson and intro to read. */
+    /** Whether a sitting brings in a set or two, each with its lesson and intro to read. */
     val bringsSet get() = new + held > 0
 
     companion object {
@@ -175,7 +182,11 @@ data class KanaCounts(
 data class KanaState(
     val known: KanaKnown,
     val progress: Map<String, KanaProgress>,
-    /** The study day a new set was last brought in by itself; "5 more" brings in more. */
+    /**
+     * The study day a set's sitting last began, so a kana a chapter's preview started on another day
+     * doesn't count as its set's ([lessonFor]). How many new kana a day brings in goes by the kana
+     * introduced that day ([newOn]), not by this.
+     */
     val lastSetDay: Long? = null,
     /** Lessons gone on from already, in a set's sitting or a chapter's preview: each shows once (#1118). */
     val lessonsSeen: Set<KanaLesson> = emptySet(),
@@ -346,18 +357,49 @@ data class KanaState(
     }
 
     /**
-     * Whether practice brings in a new set now: one a day, and while more than [KanaRules.SLOW_POOL] are
-     * slow, only once the day's checks are done (#842).
+     * New kana brought in on [today], however they came: a set's sitting, a warm-up, "Learn 5 more" or a
+     * chapter's preview. Not ones checked as known and clear straight away, which are nothing to learn.
      */
-    fun setOpens(today: Long, now: Long): Boolean = lastSetDay != today && !setHeld(today, now)
+    fun newOn(today: Long): Int = toLearn.count { t ->
+        progress[t]?.let { it.introducedDay == today && it.stage != KanaStage.CLEAR } == true
+    }
 
-    /** Whether today's set waits only for today's checks: it opens in the same sitting once they're done. */
+    /**
+     * The sets practice still brings in on [today] (#1146): the next sets in chart order, each whole, while
+     * the day's new kana ([newOn]) stay at [KanaRules.NEW_PER_DAY] or fewer. So a day brings the h row
+     * alone, ま and や together, and a day whose warm-ups brought in three rows brings nothing more. A day
+     * with nothing new yet always gets at least the next set. A set part started counts only what's left of it.
+     */
+    fun todaysSets(today: Long): List<KanaSet> {
+        var count = newOn(today)
+        val out = ArrayList<KanaSet>()
+        for (set in sets.dropWhile { newIn(it).isEmpty() }) {
+            val n = newIn(set).size
+            if (n == 0) continue
+            if (count + n > KanaRules.NEW_PER_DAY && (out.isNotEmpty() || count > 0)) break
+            out += set
+            count += n
+        }
+        return out
+    }
+
+    /** Today's sets' kana not practised yet, all of them. */
+    private fun todaysNew(today: Long): Int = todaysSets(today).sumOf { newIn(it).size }
+
+    /**
+     * Whether practice brings in a new set now: while today has room for one ([todaysSets]), and while more
+     * than [KanaRules.SLOW_POOL] are slow, only once the day's checks are done (#842). Today's sets come one
+     * after another, each with its own lesson and intro, the next always the course's [nextSet].
+     */
+    fun setOpens(today: Long, now: Long): Boolean = todaysSets(today).isNotEmpty() && !setHeld(today, now)
+
+    /** Whether today's sets wait only for today's checks: they open in the same sitting once they're done. */
     fun setHeld(today: Long, now: Long): Boolean =
-        lastSetDay != today && slowPool > KanaRules.SLOW_POOL && due(today, now).isNotEmpty() && !nextSet().isNullOrEmpty()
+        slowPool > KanaRules.SLOW_POOL && due(today, now).isNotEmpty() && todaysSets(today).isNotEmpty()
 
     fun counts(today: Long, now: Long, tomorrow: Long = Long.MAX_VALUE): KanaCounts = KanaCounts(
-        new = if (!setOpens(today, now)) 0 else nextSet()?.size ?: 0,
-        held = if (setHeld(today, now)) nextSet()?.size ?: 0 else 0,
+        new = if (!setOpens(today, now)) 0 else todaysNew(today),
+        held = if (setHeld(today, now)) todaysNew(today) else 0,
         check = due(today, now).size,
         clear = toLearn.count { stage(it) == KanaStage.CLEAR },
         total = toLearn.size,
