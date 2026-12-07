@@ -194,6 +194,18 @@ class ReadRowsTest {
     }
 
     @Test
+    fun `under chips, every library story you've started shows above More, with one new one (#1027)`() {
+        val many = shelf(12, started = 7, past = true)
+        val rows = readRows(many, false, false)
+        val shown = rows.filterIsInstance<ReadRow.Story>().filter { it.section == "library" }.map { it.entry.series.id }
+        assertEquals((1..7).map { "l%02d".format(it) }.toSet(), shown.take(7).toSet())
+        assertEquals(8, shown.size)
+        assertEquals("More · 4", rows.filterIsInstance<ReadRow.Fold>().single { it.kind == LibraryFold.MORE }.label)
+        // With few started, still five.
+        assertEquals(5, readRows(shelf(12, started = 2, past = true), false, false).count { it is ReadRow.Story && it.section == "library" })
+    }
+
+    @Test
     fun `liked genres come first, and nothing is hidden`() {
         val state = shelf(4) { if (it == 1) "mystery" else "food" }.copy(liked = setOf("mystery"))
         val shown = keys(state, view = LibraryView(open = setOf(LibraryFold.ALL))).filter { it.startsWith("library:") || it.startsWith("ALL:") }

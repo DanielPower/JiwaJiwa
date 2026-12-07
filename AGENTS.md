@@ -735,7 +735,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   value; #904); Home's pick doesn't use it. Before the foundation's end it
   shows 3 and folds the rest under "All stories · N"; past it, everything,
   with genre chips (For you, each genre, All) once more than 6 are
-  unfinished. Finished stories, path ones too, fold under "Read · N", and
+  unfinished, each chip showing 5 before "More", or every story you've
+  started there and one fresh one, so a started story is never folded
+  away (#1027). Finished stories, path ones too, fold under "Read · N", and
   locked library stories under "Opens as you learn · N". A story set in
   the foundation waits there too, off the library, Nothing new and Home,
   until you've read (or have at your level) the chapter it carries on
