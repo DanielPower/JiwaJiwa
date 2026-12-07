@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -139,8 +140,11 @@ internal sealed interface ReadRow {
     data object LibraryNote : ReadRow { override val key = "library-note" }
     /** The library's chips: For you, each genre, All; [selected] is one of their ids ([LibraryView.chip]). */
     data class Chips(val genres: List<Genre>, val selected: String) : ReadRow { override val key = "chips" }
-    /** A fold in the library: [kind] is which ([LibraryFold]), [count] the stories under it. */
-    data class Fold(val kind: LibraryFold, val count: Int, val open: Boolean) : ReadRow {
+    /**
+     * A fold in the library: [kind] is which ([LibraryFold]), [count] the stories under it. For Read, [latest]
+     * names the stories read last, so a closed fold still shows the one you just finished is in it (#1088).
+     */
+    data class Fold(val kind: LibraryFold, val count: Int, val open: Boolean, val latest: List<String> = emptyList()) : ReadRow {
         override val key = "fold:${kind.name}"
         val label get() = when (kind) {
             LibraryFold.ALL -> "All stories · $count"
@@ -148,6 +152,8 @@ internal sealed interface ReadRow {
             LibraryFold.READ -> "Read · $count"
             LibraryFold.OPENS -> "Opens as you learn · $count"
         }
+        /** Under a closed Read: "Rush Hour, The Wait and 29 more". */
+        val detail get() = if (open || latest.isEmpty()) null else latestLine(latest, count)
     }
     /** A story under a library fold, on a smaller card; [origin] as for [Story]. */
     data class Folded(val entry: SeriesEntry, val fold: LibraryFold, val origin: String?) : ReadRow {
@@ -160,6 +166,19 @@ internal sealed interface ReadRow {
     /** A locked story; with a [scene], one waiting on the chapter it carries on from, which says so and opens no sheet. */
     data class Locked(val entry: SeriesEntry, val first: ChapterEntry, override val key: String = "coming-up:${entry.series.id}", val scene: String? = null) : ReadRow
 }
+
+/** [latest], the first of [count] stories, named in a line: "Rush Hour", "Rush Hour and The Wait", "Rush Hour, The Wait and 29 more". */
+internal fun latestLine(latest: List<String>, count: Int): String {
+    val more = count - latest.size
+    return when {
+        more > 0 -> latest.joinToString(", ") + " and $more more"
+        latest.size == 1 -> latest.single()
+        else -> latest.dropLast(1).joinToString(", ") + " and " + latest.last()
+    }
+}
+
+/** When a story was last read: its latest chapter's time. */
+private fun lastRead(e: SeriesEntry) = e.chapters.maxOfOrNull { it.story.readAt ?: 0L } ?: 0L
 
 /** The library's folds: the rest before the foundation's end, the rest of a chip, the ones read, the ones not open yet. */
 internal enum class LibraryFold { ALL, MORE, READ, OPENS }
@@ -327,7 +346,15 @@ private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryVie
         unfinished.take(top).forEach { add(story(it)) }
         fold(LibraryFold.ALL, unfinished.drop(top))
     }
-    fold(LibraryFold.READ, (if (chip == LibraryView.FOR_YOU || chip == LibraryView.ALL) finishedPath else emptyList()) + finished.filter(::inChip))
+    // The latest read first, path and library alike, so a story you just finished is at the top, not under
+    // the path's twenty (#1088); the closed fold names the first two.
+    val read = ((if (chip == LibraryView.FOR_YOU || chip == LibraryView.ALL) finishedPath else emptyList()) + finished.filter(::inChip))
+        .sortedByDescending(::lastRead)
+    if (read.isNotEmpty()) {
+        val open = LibraryFold.READ in view.open
+        add(ReadRow.Fold(LibraryFold.READ, read.size, open, latest = read.take(2).map { it.series.title }))
+        if (open) read.forEach { add(ReadRow.Folded(it, LibraryFold.READ, if (it.library) origin(it) else state.follows[it.series.id])) }
+    }
     // Not under For you: that's what you can read now.
     if (chip != LibraryView.FOR_YOU || !chips) {
         val opens = locked.filter(::inChip)
@@ -382,7 +409,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                 is ReadRow.Picks -> PicksRow(row.liked, vm::pickGenres)
                 ReadRow.LibraryNote -> LibraryNoteCard(onPick = vm::pickGenres, onDone = vm::libraryNoteSeen)
                 is ReadRow.Chips -> LibraryChips(row.genres, row.selected) { chip = it; folds = emptyList() }
-                is ReadRow.Fold -> FoldRow(row.label, row.open) { folds = view.toggled(row.kind).open.map { it.name } }
+                is ReadRow.Fold -> FoldRow(row.label, row.open, row.detail) { folds = view.toggled(row.kind).open.map { it.name } }
                 is ReadRow.Folded -> BranchRow(row.entry, row.origin, state.lines) { vm.openPathStory(row.entry) }
                 is ReadRow.AtLevelFold -> FoldRow("Already at your level · ${row.count}", row.open) { atLevelOpen = !atLevelOpen }
                 is ReadRow.AtLevel -> AtLevelRow(row.entry, state.lines) { vm.openPathStory(row.entry) }
@@ -549,21 +576,39 @@ internal fun GenreChecklist(genres: List<Genre>, picked: List<String>, onChange:
     }
 }
 
-/** A folded section's label, with an arrow: one tap shows its stories. */
+/**
+ * A folded section's label, with an arrow: one tap shows its stories. A [detail] line under it says what's in
+ * it while it's closed. TalkBack hears one heading button: "Read, 31. Rush Hour, …, collapsed" (#1088).
+ */
 @Composable
-internal fun FoldRow(label: String, open: Boolean, onClick: () -> Unit) {
-    Row(
-        Modifier.padding(top = 8.dp).clip(WashiShape).clickable(onClick = onClick).padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+internal fun FoldRow(label: String, open: Boolean, detail: String? = null, onClick: () -> Unit) {
+    Column(
+        Modifier.padding(top = 8.dp).clip(WashiShape)
+            .clickable(onClick = onClick, role = Role.Button)
+            .semantics(mergeDescendants = true) {
+                heading()
+                stateDescription = if (open) "Expanded" else "Collapsed"
+            }
+            .padding(vertical = 6.dp),
     ) {
-        // The label gives way, so large text that wraps it doesn't push the arrow off.
-        SectionLabel(label.replace(" · ", "\u00a0·\u00a0"), Modifier.weight(1f, fill = false))
-        Icon(
-            if (open) WashiIcons.Up else WashiIcons.Down,
-            contentDescription = if (open) "Hide" else "Show",
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(16.dp),
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // The label gives way, so large text that wraps it doesn't push the arrow off. Read as "Read, 31", not "READ dot 31".
+            SectionLabel(
+                label.replace(" · ", "\u00a0·\u00a0"),
+                Modifier.weight(1f, fill = false).semantics { contentDescription = label.replace(" · ", ", ") },
+            )
+            Icon(
+                if (open) WashiIcons.Up else WashiIcons.Down,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(16.dp),
+            )
+        }
+        if (detail != null) Text(
+            detail,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 2.dp),
         )
     }
 }
