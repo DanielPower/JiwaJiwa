@@ -71,6 +71,22 @@ class WordsMetTest {
     }
 
     @Test
+    fun `a kanji page reads a word by the spelling met, the dictionary's when none was kept`() {
+        val hiraku = listOf("開" to "あ", "く" to null)
+        // 空く met for 開く's entry: its kanji is 空, not 開 (#1110).
+        assertEquals(listOf("空" to "あ", "く" to null), MetWord.kanjiSpelling(MetWord("空く", 2, "to be vacant"), hiraku, "開く", "あく"))
+        // Met as the dictionary writes it, as a verb, or not met at all: the dictionary's.
+        assertEquals(hiraku, MetWord.kanjiSpelling(MetWord("開く"), hiraku, "開く", "あく"))
+        assertEquals(listOf("運転" to "うんてん"), MetWord.kanjiSpelling(MetWord("運転する"), listOf("運転" to "うんてん"), "運転", "うんてん"))
+        assertEquals(hiraku, MetWord.kanjiSpelling(null, hiraku, "開く", "あく"))
+        // Met in kana: under no kanji. ご飯 keeps only its 飯.
+        assertNull(MetWord.kanjiSpelling(MetWord("わかる"), listOf("分" to "わ", "かる" to null), "分かる", "わかる"))
+        assertEquals(listOf("ご" to null, "飯" to "はん"), MetWord.kanjiSpelling(MetWord("ご飯"), listOf("御" to "ご", "飯" to "はん"), "御飯", "ごはん"))
+        // A spelling the reading doesn't fit still has its kanji.
+        assertEquals(listOf("明ける" to null), MetWord.kanjiSpelling(MetWord("明ける"), hiraku, "開く", "あく"))
+    }
+
+    @Test
     fun `the pane marks the sense meant here, numbers the rest, and leaves a lone sense bare`() {
         assertEquals(StoryGloss.PaneMark.Here, StoryGloss.paneMark(null, 3))
         assertEquals(StoryGloss.PaneMark.Number(0), StoryGloss.paneMark(0, 3))

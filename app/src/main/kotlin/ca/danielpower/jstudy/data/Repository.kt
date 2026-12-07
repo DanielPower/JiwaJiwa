@@ -595,24 +595,36 @@ class Repository internal constructor(
         val kanji = dictionary.kanji(literal) ?: return null
         // Words you've started and not set aside that are written with it.
         val started = store.wordStatuses().filter { (_, st) -> st.state != CardState.NEW && !st.suspended }
-        val mine = dictionary.kanjiSpellings(started.keys).mapNotNull { (id, segments) ->
+        // Each under the kanji of the spelling you met it in (#1110): 空く, met for 開く's entry, is on 空's page
+        // and not 開's; a word met in kana is on none. A word with no meeting kept goes by the dictionary's.
+        val metAll = store.metWords()
+        val dictionarySpellings = dictionary.kanjiSpellings(started.keys)
+        val candidates = started.keys.filter { id ->
+            metAll[id]?.spelling?.contains(literal) ?: dictionarySpellings[id]?.any { literal in it.first } ?: false
+        }
+        val raw = dictionary.entries(candidates).associateBy { it.id }
+        val mine = candidates.mapNotNull { id ->
+            val entry = raw[id] ?: return@mapNotNull null
+            val segments = MetWord.kanjiSpelling(metAll[id], dictionarySpellings[id], entry.display, entry.kana) ?: return@mapNotNull null
             Kanjis.inWord(segments).firstOrNull { it.kanji == literal }?.let { id to it }
         }
-        // Your words headed as you met them (#1076), where that spelling has this kanji: ご飯 on 飯's page, but 空く
-        // met for 開く stays 開く on 開's.
-        val metHere = store.metWords(mine.map { it.first }).filterValues { literal in it.spelling }
-        val entries = dictionary.asMet(dictionary.entries(mine.map { it.first }), metHere).associateBy { it.id }
+        // Headed and meant as you met them (#1076): ご飯 on 飯's page, 空く "to be vacant" on 空's.
+        val entries = dictionary.asMet(mine.mapNotNull { raw[it.first] }, metAll).associateBy { it.id }
         val met = wordsMet()
         val yourWords = mine.mapNotNull { (id, use) ->
             val entry = entries[id] ?: return@mapNotNull null
             val reading = use.reading?.let { Kanjis.dictionaryReading(kanji, it, use.after) ?: it }
-            KanjiWordRow(entry, started.getValue(id).mastery, reading, met = id in met)
+            // Met as the Dictionary counts it, in a chapter read or with a meeting kept, so the row leads with the sense met.
+            KanjiWordRow(entry, started.getValue(id).mastery, reading, met = id in met || id in metAll)
         }.sortedByDescending { it.mastery }
         val yours = yourWords.mapTo(HashSet()) { it.entry.id }
+        val spelledHere = dictionarySpellings.filterValues { segments -> segments.any { literal in it.first } }.keys
         return KanjiDetail(
             kanji = kanji,
             yourWords = yourWords,
-            moreWords = dictionary.wordsWithKanji(literal, MORE_WORDS + yours.size).filter { it.id !in yours }.take(MORE_WORDS),
+            // Not a word you've started under another spelling: 開く's entry, met as 空く, isn't one to learn on 開's.
+            moreWords = dictionary.wordsWithKanji(literal, MORE_WORDS + yours.size + spelledHere.size)
+                .filter { it.id !in yours && it.id !in spelledHere }.take(MORE_WORDS),
             readingsMet = yourWords.mapNotNullTo(HashSet()) { it.reading },
         )
     }
