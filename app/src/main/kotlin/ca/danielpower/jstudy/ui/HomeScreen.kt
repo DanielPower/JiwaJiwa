@@ -275,7 +275,7 @@ internal class KanaCard(val tag: String, val title: String, val sub: String, val
 
 /**
  * Home's card while [kana] lead (#842): one sitting with one time, the kana and then the reviews the tap
- * runs ("Kana, then 34 words" over "40 to check · About 11 minutes", at your own [pace], #927), the kana counted ([kanaCardCount], #1198). The
+ * runs ("Kana, then 34 words" over "40 kana to check · About 11 minutes", at your own [pace], #927), the kana counted ([kanaCardCount], #1198). The
  * time counts every answer the words take ([due]: a word started yesterday comes back at each learning step, #1114). The
  * "or" line names the chapter to read first instead, with its story ("or read Arrival 9 first").
  */
@@ -303,13 +303,16 @@ internal fun kanaCard(kana: KanaCounts, first: KanaFirst<ChapterEntry>, pace: Si
 }
 
 /**
- * The kana a sitting asks, beside its time on Home's card (#1198): "217 to check", "5 new", "40 to check, then 5 new",
- * so a big day of checks after a big day of new kana isn't a surprise. Null with none, as for a quick check later.
+ * The kana a sitting asks, beside its time on Home's card (#1198) and on the Review tab: "217 kana to check",
+ * "5 new kana", "40 kana to check, then 5 new", so a big day of checks after a big day of new kana isn't a surprise.
+ * The first count says "kana", as under "Kana, then 17 words" a bare number reads as words (#1219). Null with
+ * none, as for a quick check later. A no-break space keeps a later count with its "new" where large text wraps.
  */
 internal fun kanaCardCount(kana: KanaCounts): String? = listOfNotNull(
-    kana.check.takeIf { it > 0 }?.let { "$it to check" },
-    kana.new.takeIf { it > 0 }?.let { "$it new" },
-    kana.held.takeIf { it > 0 }?.let { "then $it new" },
+    kana.check.takeIf { it > 0 }?.let { "$it kana to check" },
+    kana.new.takeIf { it > 0 }?.let { if (kana.check > 0) "$it\u00A0new" else "$it new kana" },
+    // Sets are only held back behind checks, so "kana" has been said.
+    kana.held.takeIf { it > 0 }?.let { "then $it\u00A0new" },
 ).joinToString(", ").ifEmpty { null }
 
 /** A chapter with its story, for a line that names it out of context: "Arrival 9", or a one-chapter story's title. */

@@ -282,7 +282,7 @@ version 9 deleted the old kana cards):
   before), and the 3 s rule stays. While more than 10 are slow
   (`KanaRules.SLOW_POOL`), practice's new sets wait until the day's checks
   are done (`KanaState.setOpens`), and the sitting goes straight on to it
-  then; the Review tab's line says so ("40 to check, then 5 new",
+  then; the Review tab's line says so ("40 kana to check, then 5 new",
   `KanaCounts.held`, #927); reading never waits, as kana not practised
   yet have romaji over them (Lesson Planner, #842: 40 is the lowest cap at which a reader answering
   half quickly clears about as many kana by day 21 as with no cap, 95).
@@ -389,7 +389,7 @@ version 9 deleted the old kana cards):
   Start studying runs due kana first, then the cards. Home's Next card
   offers it first while kana are due, as one sitting with one time (#842)
   and the kana it asks (#1198): "Today's practice · Kana, then 34 words ·
-  20 to check · About 5 minutes", so a day of checks after a big day of new
+  20 kana to check · About 5 minutes", so a day of checks after a big day of new
   kana isn't a surprise;
   the time counting the cards the tap goes on to (core
   `Suggest.sittingMinutes`) at your own pace: the median gap between your
