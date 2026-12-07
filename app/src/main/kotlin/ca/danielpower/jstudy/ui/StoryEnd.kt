@@ -21,7 +21,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -32,6 +34,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -69,11 +73,14 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         val chapter = state.chapter
-        // A warm-up is named as Home names it, so it isn't taken for the stories' own Chapter 1.
-        // The story's last chapter says the story is finished, not just the chapter (#951).
-        if (chapter != null && state.finished != null) SectionLabel(endLabel(chapter.series.title))
-        else if (chapter != null && !chapter.series.single) SectionLabel("${if (chapter.warmUp) "Warm-up" else "Chapter"} ${chapter.chapter.number} done")
-        Text(if (chapter != null && !chapter.series.single) chapter.chapter.story.title else "The end", style = MaterialTheme.typography.headlineSmall)
+        // Read as it takes the stamp's place, or the stamping says nothing (#1151).
+        Column(Modifier.takesFocus(after = END_SETTLE_MS).semantics { heading() }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // A warm-up is named as Home names it, so it isn't taken for the stories' own Chapter 1.
+            // The story's last chapter says the story is finished, not just the chapter (#951).
+            if (chapter != null && state.finished != null) SectionLabel(endLabel(chapter.series.title))
+            else if (chapter != null && !chapter.series.single) SectionLabel("${if (chapter.warmUp) "Warm-up" else "Chapter"} ${chapter.chapter.number} done")
+            Text(if (chapter != null && !chapter.series.single) chapter.chapter.story.title else "The end", style = MaterialTheme.typography.headlineSmall)
+        }
         state.impact?.topic?.let { topic ->
             SectionLabel("Grammar", Modifier.padding(top = 8.dp))
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -197,6 +204,9 @@ internal const val GOOD_FOR_TODAY = "Good for today"
 /** The quieter way on past it: the next warm-up, now. */
 internal const val ONE_MORE_WARM_UP = "One more warm-up"
 
+/** How long TalkBack takes to give up on the stamp it was on, once the end page has taken its place. */
+internal const val END_SETTLE_MS = 500L
+
 /** The end page's heading when a chapter finished its story: "Saving the House · finished" (#951). */
 internal fun endLabel(story: String) = "$story · finished"
 
@@ -301,11 +311,25 @@ private fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, o
         }
         if (knew == true) Text("✓ Known", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (knew != null) {
-            TextButton(onClick = onKnew) {
+            // A tap here only changes the button's own words, so its state says what happened too (#1151).
+            // Set from what's saved, not the tap, or it would say "not marked" while the mark is being saved.
+            var wasKnown by remember { mutableStateOf(false) }
+            SideEffect { if (knew) wasKnown = true }
+            TextButton(
+                onClick = onKnew,
+                modifier = Modifier.semantics { knewSaid(knew, wasKnown)?.let { stateDescription = it } },
+            ) {
                 Text(if (knew) "Undo" else "I know this", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
             }
         }
     }
+}
+
+/** What "I know this" or its Undo says it did; nothing on a word you haven't marked. */
+internal fun knewSaid(knew: Boolean, wasKnown: Boolean): String? = when {
+    knew -> "Marked as known"
+    wasKnown -> "Not marked as known"
+    else -> null
 }
 
 /** [text] ending as a sentence: a full stop unless it already ends in punctuation ("Which way?"). */

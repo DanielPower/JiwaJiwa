@@ -3,7 +3,6 @@ package ca.danielpower.jstudy.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,6 +47,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
@@ -55,8 +55,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
@@ -66,6 +64,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -596,45 +595,51 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                 CardTopper(if (production) "English → Japanese" else "Japanese → English", production)
                 // The side you're asked about: the word, or for English → Japanese its meaning.
                 val question: @Composable (Dp) -> Unit = { minHeight ->
-                    if (production) {
-                        Box(Modifier.fillMaxWidth().heightIn(min = minHeight), contentAlignment = Alignment.Center) {
-                            CardMeaning(word, large = true)
-                        }
-                    } else {
-                        Column(
-                            Modifier.fillMaxWidth().heightIn(min = minHeight),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            Row(verticalAlignment = Alignment.Bottom) {
-                                // The same room on the left as the speaker takes on the right, so the word stays where the front had it.
-                                if (speakerBeside) Spacer(Modifier.width(SpeakerRoom))
-                                val tappable = face.showsKanji && state.current.furigana != FuriganaMode.OFF
-                                if (revealed) {
-                                    AnswerWord(state.current.card.id) { WordFace(face, showFurigana = true, asVerb = state.current.asVerb) }
-                                } else {
-                                    Box(
-                                        modifier = if (!tappable) Modifier else Modifier.clickable(
-                                            interactionSource = noRipple,
-                                            indication = null,
-                                            onClickLabel = if (state.furiganaVisible) "Hide reading" else "Show reading",
-                                            role = Role.Button,
-                                            onClick = actions.toggleFurigana,
-                                        ),
-                                    ) {
-                                        WordFace(face, showFurigana = state.furiganaVisible, asVerb = state.current.asVerb, otherSpelling = false)
-                                    }
-                                }
-                                if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), onClick = say)
+                    // A node of its own for each card, so the next one takes focus even where this one still has it (Undo).
+                    key(state.current.card.id) {
+                        if (production) {
+                            Box(
+                                Modifier.fillMaxWidth().heightIn(min = minHeight).then(if (revealed) Modifier else Modifier.asked(state.current.card.id, actions.reveal)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                CardMeaning(word, large = true)
                             }
-                            CardRomaji(state.current, revealed)
-                            if (!revealed && face.showsKanji && state.current.furigana == FuriganaMode.HIDDEN) {
-                                Text(
-                                    "Tap the word for its reading",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(top = 8.dp),
-                                )
+                        } else {
+                            Column(
+                                Modifier.fillMaxWidth().heightIn(min = minHeight),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center,
+                            ) {
+                                Row(verticalAlignment = Alignment.Bottom) {
+                                    // The same room on the left as the speaker takes on the right, so the word stays where the front had it.
+                                    if (speakerBeside) Spacer(Modifier.width(SpeakerRoom))
+                                    val tappable = face.showsKanji && state.current.furigana != FuriganaMode.OFF
+                                    if (revealed) {
+                                        AnswerWord(state.current.card.id) { WordFace(face, showFurigana = true, asVerb = state.current.asVerb) }
+                                    } else {
+                                        Box(
+                                            modifier = if (!tappable) Modifier.asked(state.current.card.id, actions.reveal) else Modifier.takesFocus(state.current.card.id).clickable(
+                                                interactionSource = noRipple,
+                                                indication = null,
+                                                onClickLabel = if (state.furiganaVisible) "Hide reading" else "Show reading",
+                                                role = Role.Button,
+                                                onClick = actions.toggleFurigana,
+                                            ),
+                                        ) {
+                                            WordFace(face, showFurigana = state.furiganaVisible, asVerb = state.current.asVerb, otherSpelling = false)
+                                        }
+                                    }
+                                    if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), onClick = say)
+                                }
+                                CardRomaji(state.current, revealed)
+                                if (!revealed && face.showsKanji && state.current.furigana == FuriganaMode.HIDDEN) {
+                                    Text(
+                                        "Tap the word for its reading",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(top = 8.dp),
+                                    )
+                                }
                             }
                         }
                     }
@@ -732,15 +737,21 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
 /**
  * The word on the answer side, which takes focus as the answer shows. Show answer gives way to Wrong
  * where it was, and a screen reader would be left to land there or at the top, with the answer unread
- * (#673). The effect lives here, beside its node, since the card's contents are composed later than the
- * screen (BoxWithConstraints), and asking for focus before the node is there throws.
+ * (#673). The focus is asked for here, beside its node, since the card's contents are composed later
+ * than the screen (BoxWithConstraints).
  */
 @Composable
 private fun AnswerWord(cardId: Long, content: @Composable () -> Unit) {
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(cardId) { focus.requestFocus() }
-    Box(Modifier.focusRequester(focus).focusable().semantics(mergeDescendants = true) {}) { content() }
+    Box(Modifier.takesFocus(cardId)) { content() }
 }
+
+/**
+ * The question on a card's front, which takes focus as the card comes up, so it's read first and not
+ * Close (#1151). It stands apart from the card around it, so it keeps the card's double tap.
+ */
+@Composable
+private fun Modifier.asked(cardId: Long, reveal: () -> Unit): Modifier =
+    takesFocus(cardId).semantics { onClick("Show answer") { reveal(); true } }
 
 /**
  * Whether a grade tap at [at] counts, on a card whose answer showed at [revealedAt]: not before the

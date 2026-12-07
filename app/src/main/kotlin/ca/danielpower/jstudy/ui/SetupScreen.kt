@@ -102,7 +102,8 @@ fun SetupScreen(state: Screen.Setup, vm: AppViewModel) {
 
 @Composable
 private fun Title(text: String) {
-    Text(text, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 40.sp)
+    // Read as each page comes: focus would otherwise stay on Next, which on the last page is Start (#1151).
+    Text(text, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 40.sp, modifier = Modifier.takesFocus())
 }
 
 @Composable
