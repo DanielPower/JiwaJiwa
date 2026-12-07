@@ -1078,7 +1078,7 @@ class Repository internal constructor(
     // ------------------------------------------------------------ kana
 
     /**
-     * Kana progress, practice, previews, examples and clips, and the clear day vertical text waits on
+     * Kana progress, practice and clips, and the clear day vertical text waits on
      * ([KanaStore], #664). The functions below hand through to it unchanged.
      */
     private val kanaStore = KanaStore(
