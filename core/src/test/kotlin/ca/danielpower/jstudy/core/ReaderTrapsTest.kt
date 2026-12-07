@@ -479,6 +479,23 @@ class ReaderTrapsTest {
         Case("初めてね。", "初めて", "初めて", "はじめて", "はじめて"),
         // 重ねて and 努めて in kanji are the tokenizer's verb before ね already; only かさねて and つとめて in kana are adverbs.
         Case("お皿を重ねてね。", "重ねて", "重ねる", "かさねて", "かさねる", "te"),
+        // 所 after an adjective, a na-adjective's な or この is ところ, "a place", and いい before it is "good" (#1089):
+        // the tokenizer read どこでもいい所 as 言う's stem and the suffix 所 しょ, which the reader took for a name.
+        Case("どこでもいい所。", "所", "所", "ところ", "ところ"),
+        Case("どこでもいい所に行きたい。", "いい", "いい", "いい", "いい"),
+        Case("何でもいい所だ。", "所", "所", "ところ", "ところ"),
+        Case("静かな所だ。", "所", "所", "ところ", "ところ"),
+        Case("広い所に住みたい。", "所", "所", "ところ", "ところ"),
+        Case("高い所が好き。", "所", "所", "ところ", "ところ"),
+        Case("この所、忙しい。", "所", "所", "ところ", "ところ"),
+        // An adjective and the -ness さ are the noun the dictionary has for them (#1068), as 便利さ already was.
+        Case("高さは？", "高さ", "高さ", "たかさ", "たかさ"),
+        Case("寒さが好き。", "寒さ", "寒さ", "さむさ", "さむさ"),
+        Case("大きさが違う。", "大きさ", "大きさ", "おおきさ", "おおきさ"),
+        Case("便利さがわかった。", "便利さ", "便利さ", "べんりさ", "べんりさ"),
+        // But さそう is still "looks": not 良さ and 無さ.
+        Case("天気がよさそう。", "よさそう", "よい", "よさそう", "よい", "sou-looks"),
+        Case("時間がなさそう。", "なさそう", "ない", "なさそう", "ない", "sou-looks"),
     )
 
     /**
@@ -742,6 +759,26 @@ class ReaderTrapsTest {
             assertTrue(read("便利さがわかった。", "さ") != particle)
             assertTrue(read("この静かさ、いいね。", "さ") != particle)
             assertTrue(read("その大切さ。", "さ") != particle)
+        }
+    }
+
+    @Test
+    fun `the -ness さ is a word, never a name`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            fun read(text: String, surface: String) =
+                tools.reader.words(text).first { it.surface == surface }.let { "${it.kind} ${it.wordId}" }
+            // Where the dictionary has no word for the whole (静かさ, 大切さ, 楽しさ), さ is the suffix "-ness", not 差 (#1068).
+            val ness = "WORD ${tools.lexicon.find("さ", "さ", WordClass.SUFFIX)!!.wordId}"
+            assertEquals(listOf("-ness"), tools.lexicon.senseGlosses(ness.substringAfter(' ').toLong()).first())
+            assertEquals(ness, read("この静かさ、いいね。", "さ"))
+            assertEquals(ness, read("静かさが好き。", "さ"))
+            assertEquals(ness, read("その大切さ。", "さ"))
+            assertEquals(ness, read("楽しさがわかった。", "さ"))
+            assertEquals("WORD ${tools.lexicon.find("楽しい", "たのしい")!!.wordId}", read("楽しさがわかった。", "楽し"))
+            // 号 in 六号 stays the name names.json says it is.
+            assertEquals("NAME", read("六号だから、ロクゴウか。", "号").substringBefore(' '))
         }
     }
 

@@ -20,6 +20,7 @@ enum class WordClass(vararg val codes: String) {
     INTERJECTION("int"),
     PRENOUN("adj-pn"),
     CONJUNCTION("conj"),
+    SUFFIX("suf"),
     ;
 
     companion object {
@@ -160,7 +161,7 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
         while (i < tokens.size) {
             val from = i
             val t = tokens[i]
-            val compound = compound(tokens, i) ?: counted(tokens, i) ?: greeting(tokens, i) ?: setPhrase(tokens, i)
+            val compound = compound(tokens, i) ?: counted(tokens, i) ?: greeting(tokens, i) ?: setPhrase(tokens, i) ?: ness(tokens, i)
             when {
                 compound != null -> {
                     out += compound.first
@@ -679,6 +680,22 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
     }
 
     /**
+     * An adjective's stem and the suffix さ, "-ness", as the noun the dictionary has for them: 高さ "height",
+     * 寒さ "coldness" (#1068). Null where it has none (楽しさ): the stem is then the adjective, and さ the
+     * suffix (see [content]). よさそう and なさそう are the "looks" point's, not -ness.
+     */
+    private fun ness(tokens: List<Morpheme>, start: Int): Pair<ReadingWord, Int>? {
+        val stem = tokens[start]
+        val sa = tokens.getOrNull(start + 1) ?: return null
+        if (stem.pos != "形容詞" || stem.form != "ガル接続" || !sa.isNess) return null
+        if (tokens.getOrNull(start + 2)?.let { it.pos2 == "接尾" && it.base == "そう" } == true) return null
+        val text = stem.surface + sa.surface
+        val reading = stem.readingOrSurface + sa.readingOrSurface
+        val match = lexicon.find(text, reading, WordClass.NOUN)?.takeIf { it.reading == reading } ?: return null
+        return plain(tokens.subList(start, start + 2), WordKind.WORD, match.wordId).copy(ruby = ruby(text, reading)) to start + 2
+    }
+
+    /**
      * A number with its counter that's a word of its own: a dictionary word
      * whose reading isn't its pieces read in turn (一つ, 二人, 一回, 六本,
      * 二十歳). Others (三時, 三人, 五百円) are read a piece at a time, so you
@@ -816,11 +833,13 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
         // Katakana the tokenizer doesn't know is a name, unless the dictionary has it: a loanword newer than
         // the tokenizer (スマホ). Cast names are read as names before this. A suffix (さん) is part of a name,
         // but not a na-adjective the tokenizer takes for one: 好き in ゲーム好き？, "like games?", is the word.
-        // Nor is the そう of いつもそう, nor a verb's すぎ standing alone.
+        // Nor is the そう of いつもそう, nor a verb's すぎ standing alone, nor the -ness of 静かさ: that さ is the
+        // suffix's own entry, not 差 "difference" (#1068).
         val newWord = t.unknown && Kana.isKana(t.surface) && lexicon.find(t.surface, t.surface) != null
         val name = t.pos2 == "固有名詞" && !newWord || (t.isNumber && t.surface.any(Char::isDigit)) ||
-            (t.pos == "名詞" && t.pos2 == "接尾" && !t.isCounter && t.pos3 !in setOf("形容動詞語幹", "助動詞語幹")) || (t.unknown && Kana.isKana(t.surface) && !newWord)
-        val match = if (t.unknown && name) null else lexicon.find(t.base, t.readingOrSurface, WordClass.of(t))
+            (t.pos == "名詞" && t.pos2 == "接尾" && !t.isCounter && !t.isNess && t.pos3 !in setOf("形容動詞語幹", "助動詞語幹")) ||
+            (t.unknown && Kana.isKana(t.surface) && !newWord)
+        val match = if (t.unknown && name) null else lexicon.find(t.base, t.readingOrSurface, if (t.isNess) WordClass.SUFFIX else WordClass.of(t))
         // The tokenizer files some everyday words as names (毎日 the newspaper, 日本 the country, カレー a place before a comma):
         // a word on the JLPT lists is a word. In katakana that holds for places only, so a cast name stays a name.
         val word = t.pos2 == "固有名詞" && (t.surface.any(::isKanji) || (t.pos3 == "地域" && Kana.isKana(t.surface))) && (match?.jlpt ?: 0) > 0
@@ -1092,6 +1111,9 @@ internal fun Token.morpheme(): Morpheme {
 
 /** The ちゃ or じゃ of ～ちゃう and ～じゃう, which the tokenizer cuts off before い in ～ちゃいます. */
 internal val Morpheme.isShrunkTe: Boolean get() = pos == "助詞" && pos2 == "接続助詞" && base in setOf("ちゃ", "じゃ")
+
+/** The suffix さ of 寒さ, "-ness", as the tokenizer gives it. */
+internal val Morpheme.isNess: Boolean get() = surface == "さ" && pos == "名詞" && pos2 == "接尾" && pos3 == "特殊"
 
 /** The 方 of ～方 ("how to"), as the tokenizer gives it after a verb's stem (行き方) and [Tokens] splits it off (作り方). */
 internal val Morpheme.isHowTo: Boolean get() = pos == "名詞" && pos2 == "接尾" && base == "方" && Kana.toHiragana(readingOrSurface) == "かた"
