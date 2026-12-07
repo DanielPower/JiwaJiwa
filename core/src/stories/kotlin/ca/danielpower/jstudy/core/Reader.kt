@@ -161,7 +161,7 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
         while (i < tokens.size) {
             val from = i
             val t = tokens[i]
-            val compound = compound(tokens, i) ?: counted(tokens, i) ?: greeting(tokens, i) ?: setPhrase(tokens, i) ?: ness(tokens, i)
+            val compound = compound(tokens, i) ?: minutes(tokens, i) ?: counted(tokens, i) ?: greeting(tokens, i) ?: setPhrase(tokens, i) ?: ness(tokens, i)
             when {
                 compound != null -> {
                     out += compound.first
@@ -709,7 +709,7 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
         var end = start
         while (end < tokens.size && tokens[end].isNumber) end++
         if (tokens.getOrNull(end)?.isCounter == true) end++
-        if (end == start + 1) return null
+        if (end == start + 1 || tokens[end - 1].isMinute) return null
         val group = tokens.subList(start, end)
         val text = group.joinToString("") { it.surface }
         if (text.any(Char::isDigit)) return null
@@ -731,6 +731,29 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
         }
         return plain(group, WordKind.WORD, match.wordId).copy(reading = match.reading, ruby = ruby(text, match.reading)) to end
     }
+
+    /**
+     * Minutes, read a piece at a time as an hour is (#1096): the number takes the sound it has before 分
+     * (六分 is 六 read ろっ), and 分 is the word "minute", read ふん or ぷん after it (五十分 is 五, 十 read
+     * じゅっ and 分 read ぷん). So 分 is learned once, not a word for each minute, and 一分 isn't いちぶ,
+     * "one tenth". The tokenizer's 分の before a number, the fraction (三分の一), is a different token.
+     */
+    private fun minutes(tokens: List<Morpheme>, i: Int): Pair<ReadingWord, Int>? {
+        val t = tokens[i]
+        if (t.isNumber && tokens.getOrNull(i + 1)?.isMinute == true) {
+            val said = BEFORE_MINUTES[t.surface] ?: return null
+            return content(t).copy(reading = said, ruby = ruby(t.surface, said)) to i + 1
+        }
+        if (t.isMinute) {
+            val number = tokens.getOrNull(i - 1)?.takeIf { it.isNumber } ?: return null
+            val said = if (BEFORE_MINUTES[number.surface]?.last() in setOf('っ', 'ん')) "ぷん" else "ふん"
+            return content(t).copy(reading = said, ruby = ruby(t.surface, said)) to i + 1
+        }
+        return null
+    }
+
+    /** 分 counting minutes after a number written in kanji. */
+    private val Morpheme.isMinute get() = surface == "分" && isCounter && readingOrSurface in setOf("ふん", "ぷん")
 
     /** 来る after ～ないで, "come without doing": a verb of its own, though the tokenizer takes it for ～てくる's. */
     private fun comesWithout(tokens: List<Morpheme>, i: Int): Boolean =
@@ -893,6 +916,12 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
         private val WORD_NOUNS = setOf("日", "物")
 
         /** [StoryReadings.EVERYDAY]'s readings, read unless a chapter pins them otherwise (see [words]). */
+        /** How a number written in kanji is said before 分, minutes: 一 いっ, 六 ろっ, 十 じゅっ (いっぷん, ろっぷん, じゅっぷん). */
+        private val BEFORE_MINUTES = mapOf(
+            "一" to "いっ", "二" to "に", "三" to "さん", "四" to "よん", "五" to "ご", "六" to "ろっ", "七" to "なな",
+            "八" to "はっ", "九" to "きゅう", "十" to "じゅっ", "百" to "ひゃっ", "千" to "せん", "何" to "なん",
+        )
+
         val DEFAULT_READINGS = StoryReadings.EVERYDAY.mapValues { it.value.kana }
 
         /** Day words, each with the gloss of its sense that counts days ([dayCount]). */

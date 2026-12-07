@@ -105,6 +105,51 @@ class SpelledAlikeTest {
         assertEquals("null null", meaning("七日で八十だよ。", "七日"))
     }
 
+    private val minute = "1502840"
+    private val enough = "1335080"
+    private val fraction = "2145670"
+
+    @Test
+    fun `分 after a number is the minute, before の too, and 分の the fraction only before a number`() {
+        // #1096: 四時五十分の was 分の, "-th". Each minute is 分 the word, read ふん or ぷん.
+        assertEquals("ぷん $minute", read("四時五十分の、一番のバスだ。", "分"))
+        assertEquals("ふん $minute", read("五分の電車。", "分"))
+        assertEquals("ぷん $minute", read("一分待って。", "分"))
+        assertEquals("ふん $minute", read("二分。", "分"))
+        assertEquals("ふん $minute", read("九分。", "分"))
+        assertEquals("ぷん $minute", read("何分かかる？", "分"))
+        assertEquals("ぶんの $fraction", read("三分の一を食べた。", "分の"))
+        assertEquals("ぶんの $fraction", read("四分の三。", "分の"))
+    }
+
+    @Test
+    fun `十分 after an hour or before a stretch's word is ten minutes, and "enough" elsewhere`() {
+        assertEquals("ぷん $minute", read("一時間十分くらいだった。", "分"))
+        assertEquals("ぷん $minute", read("四時十分に出る。", "分"))
+        assertEquals("ぷん $minute", read("十分ぐらい待った。", "分"))
+        assertEquals("ぷん $minute", read("あと十分で着く。", "分"))
+        assertEquals("ぷん $minute", read("あと十分。", "分"))
+        assertEquals("ぷん $minute", read("十分かかる。", "分"))
+        assertEquals("ぷん $minute", read("駅まで十分かかった。", "分"))
+        assertEquals("ぷん $minute", read("十分で終わる。", "分"))
+        assertEquals("ぷん $minute", read("歩いて十分で駅だ。", "分"))
+        assertEquals("じゅうぶん $enough", read("一人で十分。", "十分"))
+        assertEquals("じゅうぶん $enough", read("もう十分だ。", "十分"))
+        assertEquals("じゅうぶんです $enough", read("もう十分です。", "十分です"))
+        assertEquals("じゅうぶんでした $enough", read("それで十分でした。", "十分でした"))
+        assertEquals("じゅうぶん $enough", read("十分では足りない。", "十分"))
+        assertEquals("じゅうぶん $enough", read("十分だ。", "十分"))
+        assertEquals("じゅうぶん $enough", read("十分な時間がある。", "十分"))
+        assertEquals("じゅうぶん $enough", read("もう十分すぎる。", "十分"))
+    }
+
+    @Test
+    fun `自分, 半分 and 気分 keep their own words`() {
+        assertEquals("じぶん", read("自分の部屋。", "自分").substringBefore(' '))
+        assertEquals("はんぶん", read("半分くらい。", "半分").substringBefore(' '))
+        assertEquals("きぶん", read("気分がいい。", "気分").substringBefore(' '))
+    }
+
     private fun words(text: String): List<String> {
         val root = File("..")
         assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
