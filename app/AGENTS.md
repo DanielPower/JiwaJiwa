@@ -25,13 +25,14 @@ blocked there), so CI is the build check. Keep logic in `core` where you can.
 | `ui/Washi.kt`, `ui/Theme.kt` | The Washi design system (see below). |
 | `ui/KanjiScreen.kt` | The kanji page, stroke order drawn from KanjiVG paths, and the kanji links used on word pages and cards. |
 | `ui/VerticalStory.kt` | Custom vertical (tategaki) layout; Compose has no vertical writing mode. Line breaking lives in core `VerticalText`. |
-| `data/Repository.kt` | Everything the UI asks for. Owns settings, sessions, undo, backup, reset, stories, stats. |
+| `data/Repository.kt` | Everything the UI asks for, and the only class it talks to. Owns settings, sessions, undo, backup, reset, reading a chapter, stats and Home; hands the path's functions through to `StoryPathStore`. |
+| `data/StoryPathStore.kt` | The story path (#664): `storyPath`, each chapter's gap and lock (`lockInfo`), the grammar list, added chapters, branches and the library's door, the saved chapters and their first sync, and `onePath`'s per-thread cache. Owned by `Repository`, sharing its `ProgressStore`, catalog and dictionary. |
 | `data/ReaderModels.kt` | The types `Repository` returns for reading: `StoryReading`, `StoryLine`, `ReaderPlace`, reader style and speech settings, word and kanji pages. |
 | `data/HomeModels.kt` | The types for Home, Review and Stats: `Summary`, `Dashboard`, `Stats`, `LevelStats`, `ReadAgain`, `RecentItem`, `GrammarRow`. |
 | `data/KanaModels.kt` | `KanaExample` and `KanaNotesSave`. |
 | `data/StudyModels.kt` | `Undo`, `Reminder` and `BackupException`. |
 | `data/SavedKeys.kt` | Every key in the progress DB's `kv` table. |
-| `data/GrammarGate.kt` | The gate on N4 grammar: reading stories/common.json (the 522 most common N5 words), counting the ones started (`Repository.gateCount`), and counting them only while a gated topic waits. |
+| `data/GrammarGate.kt` | The gate on N4 grammar: reading stories/common.json (the 522 most common N5 words), counting the ones started (`StoryPathStore.gateCount`), and counting them only while a gated topic waits. |
 | `data/ProgressStore.kt` | The user's SQLite DB (`progress.db`): cards, word progress, review log, a `kv` settings table, stories. |
 | `data/Dictionary.kt` | The read-only dictionary DB, copied from assets on install and when the bundled `dictionary.version` changes. |
 | `data/RenshuuClient.kt` | Renshuu API client (`/list/all/vocab`, 50 per page). |
@@ -72,7 +73,10 @@ blocked there), so CI is the build check. Keep logic in `core` where you can.
   their own, side by side (#980). One Home build (badge, `home`, the path)
   runs inside `onePath`, which keeps the card × progress read (`wordCards`)
   and the review queue (`plan`) for its length, so each is worked out once
-  however many parts ask. Anything that grows with the stories or with
+  however many parts ask. The path lives in `StoryPathStore`, which keeps
+  that one cache a thread (`PathOnce`); `Repository.onePath` and
+  `Repository.plan` use the store's, so a onePath nested through either
+  shares it (`OnePathTest`). Anything that grows with the stories or with
   progress on that route is a cold start cost; #710 keeps it from growing
   with the stories.
 - After an update that changes `dictionary.version`, the old dictionary
