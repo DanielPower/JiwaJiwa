@@ -78,6 +78,7 @@ import ca.danielpower.jstudy.core.RubyFit
 import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.SpokenLines
 import ca.danielpower.jstudy.core.WordKind
+import ca.danielpower.jstudy.core.box
 import ca.danielpower.jstudy.core.romajiPieces
 import ca.danielpower.jstudy.data.SpeechSettings
 import ca.danielpower.jstudy.data.StoryReading
@@ -634,22 +635,19 @@ internal fun HorizontalStory(
         }
     }
     // The width of the bare kana each word starts with (0 for a kanji or romaji), which a reading before it may overhang.
-    val afters = remember(boxes) { boxes.map { words -> words.map { w -> w.firstOrNull()?.takeIf { it.bare }?.base ?: 0f } } }
-    // The width of what each word ends with when it draws no reading, which a reading after it may overhang by
-    // half (#1170): kana or punctuation whole, a kanji whose reading is hidden as half a character, so a reading
-    // runs at most a quarter over it and never looks like that kanji's. Lines are broken without it, so it moves no line or page.
+    val afters = remember(boxes) { boxes.map { words -> words.map { w -> RubyFit.after(w.firstOrNull()) } } }
+    // What a reading after each word may overhang of it (#1170). Lines are broken without it, so it moves no line or page.
     val befores = remember(boxes, density, size) {
         val em = with(density) { size.sp.toPx() }
-        boxes.map { words -> words.map { w -> w.lastOrNull()?.takeIf { it.ruby == 0f }?.let { if (it.bare) it.base else minOf(it.base, em / 2) } ?: 0f } }
+        boxes.map { words -> words.map { w -> RubyFit.before(w.lastOrNull(), em) } }
     }
     val flows = remember(boxes, markerWidth) {
         val em = with(density) { size.sp.toPx() }
         reading.paragraphs.mapIndexed { p, words ->
             words.mapIndexed { i, word ->
-                val after = afters[p].getOrElse(i + 1) { 0f }
-                // Rounded a piece at a time, as StoryWord places them.
-                val width = RubyFit.places(boxes[p][i], em, after).sumOf { it.width.roundToInt() }
-                FlowWord(word.surface, width.toFloat(), overhang = RubyFit.overhang(boxes[p][i], em, after))
+                // As wide as StoryWord draws it.
+                val fit = RubyFit.word(boxes[p][i], em, afters[p].getOrElse(i + 1) { 0f })
+                FlowWord(word.surface, fit.width.toFloat(), overhang = fit.overhang)
             } + listOfNotNull(FlowWord("注", markerWidth, glued = true).takeIf { p in reading.notes })
         }
     }

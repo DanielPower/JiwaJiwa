@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.core
 
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -394,6 +395,69 @@ class HorizontalTextTest {
     fun `gives a hidden reading no room`() {
         assertEquals(listOf(1f), widths(listOf(RubyBox(1f, 0f, bare = false)), after = 1f))
         assertEquals(0f, RubyFit.overhang(listOf(RubyBox(1f, 0f, bare = false)), em = 1f, after = 1f))
+    }
+
+    @Test
+    fun `rounds a word's width a piece at a time, as it's drawn`() {
+        // Two kana 10.5 pixels wide each draw 11 wide: the word is 22, not a rounded 21.
+        val kana = RubyFit.word(listOf(RubyBox(10.5f, 0f, bare = true), RubyBox(10.5f, 0f, bare = true)), em = 21f)
+        assertEquals(listOf(11, 11), kana.widths)
+        assertEquals(22, kana.width)
+        // たまご (31.5) over 卵 (21), then が: 26.25 wide, drawn 26, with its reading 5.25 over が.
+        val egg = RubyFit.word(listOf(RubyBox(21f, 31.5f, bare = false)), em = 21f, after = 21f)
+        assertEquals(egg.places.sumOf { it.width.roundToInt() }, egg.width)
+        assertEquals(26, egg.width)
+        assertEquals(RubyFit.overhang(listOf(RubyBox(21f, 31.5f, bare = false)), em = 21f, after = 21f), egg.overhang)
+        assertEquals(5.25f, egg.overhang)
+        // A word drawn with room before it is placed as places() says.
+        val middle = listOf(RubyBox(21f, 31.5f, bare = false))
+        assertEquals(RubyFit.places(middle, em = 21f, after = 21f, before = 21f), RubyFit.word(middle, em = 21f, after = 21f, before = 21f).places)
+        assertEquals(WordFit(emptyList(), 0f), RubyFit.word(emptyList(), em = 21f))
+    }
+
+    @Test
+    fun `a reading may overhang the bare kana a word starts with, and nothing else`() {
+        assertEquals(0.5f, RubyFit.after(RubyBox(0.5f, 0f, bare = true)))
+        // A kanji, its reading shown or hidden, or romaji.
+        assertEquals(0f, RubyFit.after(RubyBox(1f, 1.5f, bare = false)))
+        assertEquals(0f, RubyFit.after(RubyBox(1f, 0f, bare = false)))
+        assertEquals(0f, RubyFit.after(RubyBox(1f, 1.5f, bare = false, romaji = true)))
+        assertEquals(0f, RubyFit.after(null))
+    }
+
+    @Test
+    fun `a reading may overhang a bare kana before it whole, and a hidden kanji by at most half a character`() {
+        assertEquals(0.75f, RubyFit.before(RubyBox(0.75f, 0f, bare = true), em = 1f))
+        // 日 with its reading hidden counts as half a character, so じゅう runs at most a quarter over it (#1170).
+        assertEquals(0.5f, RubyFit.before(RubyBox(1f, 0f, bare = false), em = 1f))
+        assertEquals(0.25f, RubyFit.before(RubyBox(0.25f, 0f, bare = false), em = 1f))
+        // A kanji showing its reading, or romaji, is never overhung.
+        assertEquals(0f, RubyFit.before(RubyBox(1f, 1.5f, bare = false), em = 1f))
+        assertEquals(0f, RubyFit.before(RubyBox(1f, 1.5f, bare = false, romaji = true), em = 1f))
+        assertEquals(0f, RubyFit.before(null, em = 1f))
+    }
+
+    @Test
+    fun `sets a label as a word, its first reading hanging into the margin`() {
+        // 女の人, each character 10 wide: おんな (24) runs half the の over it, and ひと (16) a little from the other side.
+        val woman = RubyFit.label(listOf(RubyBox(10f, 24f, bare = false), RubyBox(10f, 0f, bare = true), RubyBox(10f, 16f, bare = false)), em = 10f)
+        assertEquals(listOf(19f, 10f, 13f), woman.places.map { it.width })
+        assertEquals(7, woman.lead)
+        assertEquals(19 + 10 + 13 - 7, woman.width)
+        // 店長 under てんちょう: the reading hangs both ways, the lead taken off.
+        assertEquals(LabelFit(listOf(RubyPlace(30f, 5f)), 5, 25), RubyFit.label(listOf(RubyBox(20f, 30f, bare = false)), em = 10f))
+    }
+
+    @Test
+    fun `measures a piece with its reading only when it shows`() {
+        assertTrue(RubyPiece("猫", "ねこ").drawsRuby(showRuby = true))
+        assertFalse(RubyPiece("猫", "ねこ").drawsRuby(showRuby = false))
+        assertFalse(RubyPiece("の", null).drawsRuby(showRuby = true))
+        assertTrue(RubyPiece("ね", "ne", romaji = true).drawsRuby(showRuby = false))
+        assertEquals(RubyBox(10f, 0f, bare = false), RubyPiece("猫", "ねこ").box(10, 20, showRuby = false))
+        assertEquals(RubyBox(10f, 20f, bare = false), RubyPiece("猫", "ねこ").box(10, 20, showRuby = true))
+        assertEquals(RubyBox(10f, 0f, bare = true), RubyPiece("の", null).box(10, 5, showRuby = true))
+        assertEquals(RubyBox(10f, 12f, bare = false, romaji = true), RubyPiece("ね", "ne", romaji = true).box(10, 12, showRuby = false))
     }
 
     @Test
