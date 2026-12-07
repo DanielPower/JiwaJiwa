@@ -218,7 +218,7 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
             if (beforeFirst) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        beforeFirstLine(summary.unfinished?.let { shortName(it.item) }, kanaFirst),
+                        beforeFirstLine(summary.unfinished?.let { shortName(it.item) }, kanaFirst, summary.afterWarmUps?.let { storyChapter(it.chapter) }),
                         style = if (kanaFirst) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.headlineSmall,
                         fontWeight = if (kanaFirst) FontWeight.Normal else FontWeight.Bold,
                         textAlign = TextAlign.Center,
@@ -307,11 +307,16 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
             }
         } else if (beforeFirst) {
             val unfinished = summary.unfinished
+            // With the warm-ups all read, the button goes to the chapter the line names.
+            val next = summary.afterWarmUps?.takeIf { it.warmUpsRead }?.chapter
             PrimaryButton(
-                onClick = { if (unfinished != null) vm.openStory(unfinished.item.story.id) else vm.openStories() },
+                onClick = {
+                    val story = unfinished?.item?.story ?: next?.story
+                    if (story != null) vm.openStory(story.id) else vm.openStories()
+                },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp),
             ) {
-                Text(unfinished?.let { "Finish ${shortName(it.item)}" } ?: "Read your first story", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(beforeFirstButton(unfinished?.let { shortName(it.item) }, next?.let(::storyChapter)), fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         } else if (due > 0) {
             PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
@@ -377,13 +382,19 @@ internal val Summary.kanaBeforeWords: Boolean get() = beforeFirstWord && (kana?.
 /** The study days and their Stats link, left out while only kana wait and no day has a mark yet; a chapter read gives one. */
 internal val Summary.studyDaysShown: Boolean get() = !kanaBeforeWords || answersPerDay.isNotEmpty() || readDays.isNotEmpty()
 
-/** The Review tab's line before any word's been started; [unfinished] names a chapter left part way. */
-internal fun beforeFirstLine(unfinished: String?, kanaWaiting: Boolean): String = when {
-    unfinished != null -> "Finish $unfinished to start reviewing its words"
+/**
+ * The Review tab's line before any word's been started; [unfinished] names a chapter left part way, and
+ * [afterWarmUps] the chapter to read after the kana warm-ups, which add no words (#1112).
+ */
+internal fun beforeFirstLine(unfinished: String?, kanaWaiting: Boolean, afterWarmUps: String? = null): String {
+    if (unfinished != null) return "Finish $unfinished to start reviewing its words"
     // With kana to practice above it, only the word reviews are waiting.
-    kanaWaiting -> "Word reviews start after your first story"
-    else -> "Reviews start after your first story"
+    return "${if (kanaWaiting) "Word reviews" else "Reviews"} start after ${afterWarmUps ?: "your first story"}"
 }
+
+/** The button under it; [next] names the chapter after the warm-ups, once they're all read. */
+internal fun beforeFirstButton(unfinished: String?, next: String?): String =
+    unfinished?.let { "Finish $it" } ?: "Read ${next ?: "your first story"}"
 
 /**
  * The Kana section's line on the Review tab: today's counts, in the order a sitting asks them ("24 to
