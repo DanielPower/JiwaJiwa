@@ -39,13 +39,15 @@ class VerbPairsTest {
 
     @Test
     fun `notes that don't say which verb it is don't tell two cards apart`() {
-        assertTrue(VerbPairs.alike("to open (a door, etc.)", "to open (e.g. doors)"))
+        assertTrue(VerbPairs.alike("to open (e.g. doors)", "to open (e.g. business, etc.)"))
         assertTrue(VerbPairs.alike("to stop; to turn off", "to stop (moving); to come to a stop"))
     }
 
     @Test
-    fun `a note naming the object, or that there's none, tells them apart`() {
-        assertFalse(VerbPairs.alike("to open (something)", "to open (by itself)"))
+    fun `a note naming the object or the subject tells them apart`() {
+        assertFalse(VerbPairs.alike("to open (something)", "to open; to be open"))
+        assertFalse(VerbPairs.alike("to close (a door, window, etc.)", "to close; to be closed"))
+        assertFalse(VerbPairs.alike("to start (something)", "to begin (of an event)"))
         assertFalse(VerbPairs.alike("to wake (someone) up", "to wake up; to be awake"))
         assertFalse(VerbPairs.alike("to hide (something); to conceal", "to hide (oneself)"))
         assertFalse(VerbPairs.alike("to put in; to let in", "to enter; to go in"))

@@ -13,7 +13,7 @@ import java.io.File
  * Transitive and intransitive verbs that the dictionary glosses alike (#544): 起こす is "to wake; to wake up" and
  * 起きる "to wake up", so an English → Japanese card asking "to wake up" takes either. tools/stories/pairs.json
  * lists the pairs, and for each verb whose card English must change, the English its cards show instead, with
- * the sense it rewords: `{"起こす": {"sense": 2, "en": "to wake (someone)"}, "起きる": null}`. Null keeps the
+ * the sense it rewords: `{"起こす": {"sense": 2, "en": "to wake (someone) up"}, "起きる": null}`. Null keeps the
  * card's own English. A verb is written as the dictionary writes it, with its reading in brackets where the
  * stories have two words written so (開く (あく)).
  *
@@ -62,8 +62,9 @@ object VerbPairs {
     /**
      * Whether two cards' English could be answered with either verb: a meaning in both, gloss by gloss ("to
      * wake; to wake up" and "to wake up" share one), or the same but for notes that don't say which verb it is
-     * ("to open (a door, etc.)" and "to open (e.g. doors)"). A note naming the object, or its lack, tells them
-     * apart: "to open (something)" and "to open (by itself)" share none.
+     * ("to stop" and "to stop (moving)"). A note naming the object or the subject tells them apart: "to close (a
+     * door, window, etc.)" and "to close; to be closed" share none, nor do "to start (something)" and "to begin
+     * (of an event)". An example ("(e.g. doors)") names neither.
      */
     fun alike(a: String, b: String): Boolean {
         fun meanings(s: String) = s.split(";").map { it.trim().lowercase() }.filter { it.isNotEmpty() }
@@ -73,6 +74,6 @@ object VerbPairs {
         return unmarked(ma).intersect(unmarked(mb)).isNotEmpty()
     }
 
-    /** Notes that say whether a verb takes an object. */
-    private val MARKS = listOf("(someone", "(something", "itself", "themselves", "oneself")
+    /** Notes that say whether a verb takes an object: they name the object, or the subject, "(of an event)". */
+    private val MARKS = listOf("(someone", "(something", "(a ", "(an ", "(the ", "(of ", "oneself")
 }

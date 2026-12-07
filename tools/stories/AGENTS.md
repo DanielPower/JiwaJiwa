@@ -119,11 +119,15 @@ only reports).
   (開ける and 開く are both "to open"), so an English → Japanese card takes
   either. Their card English goes in `pairs.json`, the one place for it,
   in your own words (#544): mark the transitive side with its object,
-  "(something)" or "(someone)", and where the English verb is the same,
-  the intransitive side too, briefly: 開ける "to open (something)", 開く
-  "to open (by itself)". Where the English already differs (入れる "to put
+  "(something)", "(someone)" or what it's done to ("to close (a door,
+  window, etc.)", which also rules out 閉じる's eyes and books), and give
+  the intransitive side an English that can't take an object: 開く "to
+  open; to be open", 始まる "to begin (of an event)", 動く "to move; to
+  budge". Not "(by itself)": the stories use 動く of people and 始まる of
+  songs (UX, #1032). Where the English already differs (入れる "to put
   in", 入る "to enter") leave it, or add only what removes the doubt (出す
-  "to take out", since "to get out" is 出る's too). Keep it short. Cards,
+  "to take out", since "to get out" is 出る's too; 止める "to stop
+  (something moving)", apart from やめる's "to quit"). Keep it short. Cards,
   a chapter's end page and kana previews show it, both ways; the word's
   page and the reader's pane keep the dictionary's senses. It rewords the
   sense the cards show, which the entry names: the check fails it when

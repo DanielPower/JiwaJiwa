@@ -166,8 +166,8 @@ Study and scheduling:
   A transitive verb and its intransitive partner that the dictionary
   glosses alike have card English of their own, in one place
   (`tools/stories/pairs.json`, #544): 起こす "to wake (someone) up", not
-  起きる's "to wake up"; 開ける "to open (something)", 開く "to open (by
-  itself)". Cards, the end page and kana previews show it; the word's page
+  起きる's "to wake up"; 開ける "to open (something)", 開く "to open; to
+  be open". Cards, the end page and kana previews show it; the word's page
   and the pane keep the dictionary's senses. Every
   screen takes a word's meaning from core `StoryGloss` (#808), so none
   misses a pin. A noun the stories use as a verb with する keeps the
