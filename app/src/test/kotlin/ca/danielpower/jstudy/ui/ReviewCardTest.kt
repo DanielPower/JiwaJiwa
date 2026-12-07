@@ -3,7 +3,10 @@ package ca.danielpower.jstudy.ui
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.KanaKnown
+import ca.danielpower.jstudy.core.KanaProgress
+import ca.danielpower.jstudy.core.KanaStage
 import ca.danielpower.jstudy.core.KanaState
+import ca.danielpower.jstudy.data.FuriganaSegment
 import ca.danielpower.jstudy.data.Sense
 import ca.danielpower.jstudy.data.Word
 import org.junit.Assert.assertEquals
@@ -45,5 +48,17 @@ class ReviewCardTest {
     @Test
     fun `no romaji once every kana is clear`() {
         assertNull(reviewCard(card, achira, 0, "あっち", KanaState(KanaKnown.BOTH, emptyMap())).romaji)
+    }
+
+    @Test
+    fun `a card's front has romaji over only the kana not practised yet`() {
+        // Every kana practised but れ: きれい is き·re·い, never "kirei" (#1172).
+        val kirei = Word(1, null, "きれい", false, null, 5, listOf(Sense(emptyList(), listOf("pretty"), null)))
+        val practised = KanaState(KanaKnown.NONE, listOf("き", "い").associateWith { KanaProgress(it, KanaStage.LEARNING) })
+        val shown = reviewCard(Card(3, kirei.id, Direction.RECOGNITION), kirei, 0, null, practised)
+        assertEquals(listOf(FuriganaSegment("き", null) to null, FuriganaSegment("れ", null) to "re", FuriganaSegment("い", null) to null), shown.face)
+        // The answer still has the whole reading.
+        assertEquals("kirei", shown.romaji)
+        assertNull(reviewCard(Card(3, kirei.id, Direction.RECOGNITION), kirei, 0, null, KanaState(KanaKnown.BOTH, emptyMap())).face)
     }
 }

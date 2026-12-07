@@ -44,11 +44,17 @@ fun FuriganaText(
      * baseline, while the two fit the line; else under the whole word, so the word never splits for it.
      */
     suffix: WordSuffix? = null,
+    /**
+     * Romaji drawn over each of [segments] in its reading's place, or null for none: a card's front, over
+     * the kana not practised yet (#1172). The segments keep their kana reading, for a screen reader and
+     * for a kanji's reading hidden behind a tap.
+     */
+    romaji: List<String?>? = null,
 ) {
     val rubySize = fontSize * RUBY_SCALE
     val spoken = furiganaSpoken(segments, showFurigana, suffix)
     if (suffix == null) {
-        FuriganaWord(segments, showFurigana, fontSize, null, modifier.japaneseSpeech(spoken))
+        FuriganaWord(segments, romaji, showFurigana, fontSize, null, modifier.japaneseSpeech(spoken))
         return
     }
     // Measured only for a word with an ending: whether the two fit the line decides where the ending goes.
@@ -57,14 +63,14 @@ fun FuriganaText(
         val bold = TextStyle(fontSize = fontSize, fontFamily = Gothic, fontWeight = FontWeight.Bold)
         val ruby = TextStyle(fontSize = rubySize, fontFamily = Gothic)
         // Each segment is as wide as its kanji or its furigana, whichever is wider.
-        val word = segments.sumOf { seg ->
-            maxOf(measurer.measure(seg.base, bold).size.width, seg.ruby?.let { measurer.measure(it, ruby).size.width } ?: 0)
+        val word = segments.withIndex().sumOf { (i, seg) ->
+            maxOf(measurer.measure(seg.base, bold).size.width, (romaji?.getOrNull(i) ?: seg.ruby)?.let { measurer.measure(it, ruby).size.width } ?: 0)
         }
         val tail = measurer.measure(suffix.shown, TextStyle(fontSize = fontSize * WordSuffix.SCALE, fontFamily = Gothic)).size.width
         if (word + tail <= constraints.maxWidth) {
-            FuriganaWord(segments, showFurigana, fontSize, suffix)
+            FuriganaWord(segments, romaji, showFurigana, fontSize, suffix)
         } else Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            FuriganaWord(segments, showFurigana, fontSize, null)
+            FuriganaWord(segments, romaji, showFurigana, fontSize, null)
             SuffixText(suffix, fontSize)
         }
     }
@@ -73,15 +79,19 @@ fun FuriganaText(
 /** The word's segments, each with its furigana above; [suffix] beside the last one, on its baseline. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FuriganaWord(segments: List<FuriganaSegment>, showFurigana: Boolean, fontSize: TextUnit, suffix: WordSuffix?, modifier: Modifier = Modifier) {
+private fun FuriganaWord(segments: List<FuriganaSegment>, romaji: List<String?>?, showFurigana: Boolean, fontSize: TextUnit, suffix: WordSuffix?, modifier: Modifier = Modifier) {
     val rubySize = fontSize * RUBY_SCALE
     // Flowed, so a word too long for its line at large text carries on below instead of being cut off.
     FlowRow(modifier = modifier, horizontalArrangement = Arrangement.Center) {
         for ((i, segment) in segments.withIndex()) {
+            // Romaji over kana you haven't practised always shows; over a kanji it's its reading, shown or hidden with it.
+            val sound = romaji?.getOrNull(i)
+            val over = sound ?: segment.ruby
+            val shows = over != null && (showFurigana || (sound != null && segment.ruby == null))
             val column: @Composable (Modifier) -> Unit = { m ->
                 Column(m, horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = segment.ruby ?: " ",
+                        text = over ?: " ",
                         fontSize = rubySize,
                         // In em: from Android 14 a large sp line height ends up shorter than its text.
                         lineHeight = 1.15.em,
@@ -89,9 +99,10 @@ private fun FuriganaWord(segments: List<FuriganaSegment>, showFurigana: Boolean,
                         softWrap = false,
                         textAlign = TextAlign.Center,
                         fontFamily = Gothic,
-                        color = LocalContentColor.current.softened(0.8f),
+                        // Romaji is read, not glanced at like furigana, so it's full strength, as in the reader.
+                        color = if (sound != null) LocalContentColor.current else LocalContentColor.current.softened(0.8f),
                         // Hidden furigana is still there for layout.
-                        modifier = if (showFurigana && segment.ruby != null) Modifier else Modifier.alpha(0f),
+                        modifier = if (shows) Modifier else Modifier.alpha(0f),
                     )
                     Text(
                         text = segment.base,

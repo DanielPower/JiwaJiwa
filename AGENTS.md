@@ -328,8 +328,15 @@ version 9 deleted the old kana cards):
   pronunciation, `ReadingWord.particles`; in its word's colour, indigo
   over new grammar) over kana not practised yet; it goes after a kana's
   first drill. Furigana over a kanji turns to romaji as a whole if any of
-  its kana is unread. The word pane and the review card show romaji while
-  a kana isn't Clear; in the pane a changed form's follows its dictionary
+  its kana is unread; kana written out get romaji only over the ones not
+  practised, never the kana beside them (#1172, #1176). An unread small っ
+  shares its romaji with the kana after it only when that one is unread too
+  ("cchi" over っち); before a kana you can read it has its doubling alone,
+  "c" over っ. A combination (きゃ) is one sound, all romaji or none. A
+  review card's front follows the same rule over the word itself, its
+  kanji's romaji shown or hidden with their furigana, and the whole reading
+  ("kirei") is only on the answer side. The word pane and the review card's
+  answer show romaji while a kana isn't Clear; in the pane a changed form's follows its dictionary
   form's, "ku · ru → ki · ta" (one line or just "ki · ta"), and a grammar
   point's pattern has romaji over it (#244). So has the Japanese in
   Home's lesson card title, as the lesson's header does (#1113). The first chapter you open that uses し, ち, つ,
