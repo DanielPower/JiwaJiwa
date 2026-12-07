@@ -88,6 +88,7 @@ internal class ChapterReader(
         val kana = kanaState()
         val warmUp = paths.isWarmUp(story)
         val notes = notes(story, paragraphs, kana)
+        val knewBefore = paths.grammarKnewBefore()
         return StoryReading(
             story = story,
             paragraphs = paragraphs,
@@ -102,7 +103,7 @@ internal class ChapterReader(
             lessons = lessons(),
             extra = extra,
             fromStories = fromStories,
-            teaches = if (story.readAt != null) null else shownIn(story),
+            teaches = if (story.readAt != null) null else shownIn(story, knewBefore),
             warmUp = warmUp,
             // A warm-up is the first read of kana met minutes before, so it keeps romaji over every one.
             unreadKana = if (warmUp) KanaCourse.units.map { it.text }.toSet() else kana.unread,
@@ -111,16 +112,17 @@ internal class ChapterReader(
             names = (paragraphs + extra).flatten().filter { it.kind == WordKind.NAME }.map { it.surface }.distinct()
                 .mapNotNull { name -> catalog.nameGloss(name)?.let { name to it } }.toMap(),
             metReadings = store.metReadings(ids),
+            grammarFromLevel = knewBefore,
         ).let { r -> r.copy(clips = clips(story, r.narration).mapIndexed { i, clip -> if (lead != null && r.narration[i].p == 0) lead.line.clip else clip }) }
     }
 
     /** The grammar topic chapter [story] shows as new on a first reading ([GrammarFirst.shownIn]). */
-    private fun shownIn(story: StoryRef): GrammarTopic? {
+    private fun shownIn(story: StoryRef, knewBefore: Set<String>): GrammarTopic? {
         val first = paths.grammarFirst()
         val uses = needs[story.pathId] ?: return null
         val topics = uses.grammar.mapNotNull { catalog.topicOf(it)?.id }.distinct() + listOfNotNull(catalog.chapter(story.pathId)?.second?.topic)
         val read = store.pathRows(topics.mapNotNull { first[it] }.toSet()).filterValues { it.readAt != null }.keys
-        return catalog.teaches(story.pathId, emptySet(), paths.grammarKnewBefore(), GrammarFirst.shownIn(first, story.pathId, topics, read))
+        return catalog.teaches(story.pathId, emptySet(), knewBefore, GrammarFirst.shownIn(first, story.pathId, topics, read))
     }
 
     /** A line a lesson leads with: where it's from, and the line as "From your stories" shows one. */
@@ -328,6 +330,7 @@ internal class ChapterReader(
             words = dictionary.words(ids),
             statuses = store.wordStatuses(),
             metReadings = store.metReadings(ids),
+            grammarFromLevel = paths.grammarKnewBefore(),
         )
         return lines.mapValues { (_, line) ->
             val (words, label) = line

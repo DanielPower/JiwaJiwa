@@ -84,8 +84,53 @@ object Furigana {
      * never holds it, #1142), or while its reading as written here is one
      * you haven't met ([readings]). The reader's furigana and the word pane's
      * "reading hidden" both come from here, so they never disagree.
+     *
+     * A grammar token (時 in その時, 後 in 雨の後) goes by its kanji's own word ([GrammarReadings]): the
+     * caller passes that word's [mastery] and [held]. 時 (とき) and 中 (ちゅう), which the stories only
+     * use as grammar, also hide when your level gave you a point they're part of ([levelPoints], #1215).
      */
-    fun shows(word: ReadingWord, mastery: Int, isNew: Boolean, readings: ReadingsMet, held: Boolean = false): Boolean =
-        isNew || word.kind == WordKind.NAME || MasteryRules.furigana(mastery) == FuriganaMode.SHOWN ||
+    fun shows(word: ReadingWord, mastery: Int, isNew: Boolean, readings: ReadingsMet, held: Boolean = false, levelPoints: Set<String> = emptySet()): Boolean {
+        if (GrammarReadings.knownFromLevel(word, levelPoints)) return false
+        return isNew || word.kind == WordKind.NAME || MasteryRules.furigana(mastery) == FuriganaMode.SHOWN ||
             (held && KanjiReading.of(word.ruby) != null) || !readings.has(word)
+    }
+}
+
+/**
+ * The word a grammar token's kanji are read as (#1215): 時 in 返す時 is the word 時 (とき), 後 in
+ * 仕事の後で is 後 (あと), 始め in 食べ始めた is 始める. The tokens carry no word id, so their furigana
+ * follows that word's, as a word's own does. Only these readings are grammar tokens in the stories.
+ */
+object GrammarReadings {
+    private const val TOKI = 1315840L
+    private const val CHUU = 1620400L
+
+    // JMdict ids by the token's kanji reading ([KanjiReading.of]).
+    private val WORDS = mapOf(
+        "時:とき" to TOKI,
+        "中:ちゅう" to CHUU,
+        "後:あと" to 1269320L,
+        "始:はじ" to 1307550L,
+        "続:つづ" to 1405800L,
+        "終:お" to 1589600L,
+        "方:ほう" to 1516930L,
+        "出:だ" to 1338180L,
+    )
+
+    /** Words no story uses as a word, only as grammar (～とき, 勉強中), so reading can never teach them. */
+    private val GRAMMAR_ONLY = setOf(TOKI, CHUU)
+
+    /** The word grammar token [word]'s kanji are read as, or null for a word or another token. */
+    fun wordOf(word: ReadingWord): Long? =
+        if (word.kind == WordKind.GRAMMAR) KanjiReading.of(word.ruby)?.let(WORDS::get) else null
+
+    /** All the ids, for checking them against the dictionary. */
+    val ids: Map<String, Long> get() = WORDS
+
+    /**
+     * Whether [word] is 時 (とき) or 中 (ちゅう) in a point of [levelPoints] (the grammar your level knew):
+     * a level that knows ～とき reads 時 as とき, and no story would ever teach it as a word.
+     */
+    fun knownFromLevel(word: ReadingWord, levelPoints: Set<String>): Boolean =
+        wordOf(word) in GRAMMAR_ONLY && word.grammar.any { it.point.id in levelPoints }
 }
