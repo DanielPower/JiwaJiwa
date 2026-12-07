@@ -287,6 +287,21 @@ class ReaderTrapsTest {
         Case("一人で行った。", "一人で", "一人で", "ひとりで", "ひとりで"),
         Case("ひとりで行った。", "ひとりで", "ひとりで", "ひとりで", "ひとりで"),
         Case("一人で十分。", "一人", "一人", "ひとり", "ひとり"),
+        // 十分 is still "enough" where it isn't a time (#1096), and 自分, 半分 and 気分 are words of their own.
+        Case("一人で十分。", "十分", "十分", "じゅうぶん", "じゅうぶん"),
+        Case("十分だ。", "十分", "十分", "じゅうぶん", "じゅうぶん"),
+        Case("もう十分だ。", "十分", "十分", "じゅうぶん", "じゅうぶん"),
+        Case("十分では足りない。", "十分", "十分", "じゅうぶん", "じゅうぶん"),
+        Case("十分な時間がある。", "十分", "十分", "じゅうぶん", "じゅうぶん"),
+        Case("自分の部屋。", "自分", "自分", "じぶん", "じぶん"),
+        Case("半分くらい。", "半分", "半分", "はんぶん", "はんぶん"),
+        Case("気分がいい。", "気分", "気分", "きぶん", "きぶん"),
+        // A number and 分 are minutes, 分 the word ふん however it's said; 分の before a number is the fraction.
+        Case("四時五十分の、一番のバスだ。", "分", "分", "ぷん", "ふん"),
+        Case("四時五十分の、一番のバスだ。", "の", "の", "の", null, "no"),
+        Case("毎朝の十五分だけだ。", "分", "分", "ふん", "ふん"),
+        Case("一分待って。", "一", "一", "いっ", "いち"),
+        Case("三分の一を食べた。", "分の", "分の", "ぶんの", "ぶんの"),
         Case("一人で十分。", "で", "で", "で", null, "de"),
         // でも after a noun softens a suggestion (お茶でも, tea or something), but 家でも is "at home too".
         Case("お茶でも飲みませんか。", "でも", "でも", "でも", null, "demo"),
@@ -729,6 +744,51 @@ class ReaderTrapsTest {
             val wrong = cases.mapNotNull { (text, want) ->
                 val got = tools.reader.words(text).filter { w -> w.surface.any { it in "一二三四五六七八九十百千何年" } }
                     .joinToString(" ") { "${it.surface}/${it.reading}" }
+                if (got == want) null else "$text: $got, wanted $want"
+            }
+            assertEquals(emptyList(), wrong)
+        }
+    }
+
+    @Test
+    fun `a number and 分 are minutes, the number said as it is before 分, and 分の before a number is the fraction`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        // Minutes are read a piece at a time, as an hour is (#1096): 分 is the word "minute" (ふん), read ふん or
+        // ぷん, and the number before it takes its sound there. Before の, too: only before a number is 分の the fraction.
+        val cases = listOf(
+            "四時五十分の、一番のバスだ。" to "四/よ 時/じ 五/ご 十/じゅっ 分/ふん:ぷん 一番/いちばん",
+            "四時五十分。" to "四/よ 時/じ 五/ご 十/じゅっ 分/ふん:ぷん",
+            "毎朝の十五分だけだ。" to "十/じゅう 五/ご 分/ふん:ふん",
+            "一時間十分くらいだった。" to "一/いち 時間/じかん 十/じゅっ 分/ふん:ぷん",
+            "四時十分に出る。" to "四/よ 時/じ 十/じゅっ 分/ふん:ぷん",
+            "十分ぐらい待った。" to "十/じゅっ 分/ふん:ぷん",
+            "あと十分で着く。" to "十/じゅっ 分/ふん:ぷん",
+            "十分かかる。" to "十/じゅっ 分/ふん:ぷん",
+            "十分で終わる。" to "十/じゅっ 分/ふん:ぷん",
+            "一分待って。" to "一/いっ 分/ふん:ぷん",
+            "二分。" to "二/に 分/ふん:ふん",
+            "三分、待った。" to "三/さん 分/ふん:ぷん",
+            "四分。" to "四/よん 分/ふん:ぷん",
+            "五分の電車。" to "五/ご 分/ふん:ふん",
+            "六分。" to "六/ろっ 分/ふん:ぷん",
+            "七分。" to "七/なな 分/ふん:ふん",
+            "八分かかる。" to "八/はっ 分/ふん:ぷん",
+            "九時九分。" to "九/く 時/じ 九/きゅう 分/ふん:ふん",
+            "二十一分。" to "二/に 十/じゅう 一/いっ 分/ふん:ぷん",
+            "四十分。" to "四/よん 十/じゅっ 分/ふん:ぷん",
+            "二十分の道。" to "二/に 十/じゅっ 分/ふん:ぷん",
+            "何分？" to "何/なん 分/ふん:ぷん",
+            "何分かかる？" to "何/なん 分/ふん:ぷん",
+            "三分の一を食べた。" to "三/さん 分の/ぶんの:ぶんの 一/いち",
+            "四分の三。" to "四/よん 分の/ぶんの:ぶんの 三/さん",
+            "何分の一？" to "何/なん 分の/ぶんの:ぶんの 一/いち",
+            "二分の一。" to "二/に 分の/ぶんの:ぶんの 一/いち",
+        )
+        StoryTools.open(root).use { tools ->
+            val wrong = cases.mapNotNull { (text, want) ->
+                val got = tools.reader.words(text).filter { w -> w.surface.any { it in "一二三四五六七八九十百何時間分" } }
+                    .joinToString(" ") { w -> if (w.surface.startsWith("分")) "${w.surface}/${w.wordId?.let { tools.lexicon.entry(it)?.kana }}:${w.reading}" else "${w.surface}/${w.reading}" }
                 if (got == want) null else "$text: $got, wanted $want"
             }
             assertEquals(emptyList(), wrong)

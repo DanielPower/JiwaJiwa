@@ -42,6 +42,21 @@ internal object TokenRepairs {
      */
     private val TIME_COUNTERS = setOf("時", "時間", "分", "秒", "日", "週", "週間", "月", "ヶ月", "か月", "カ月", "年", "歳", "才", "年生")
 
+    /** 分 the counter of minutes, as the tokenizer reads it after a number. */
+    private val MINUTE = Morpheme("分", "名詞", "接尾", "助数詞", "*", "*", "分", "フン")
+
+    /** A number written in kanji, read [reading]. */
+    private fun numeral(surface: String, reading: String) = Morpheme(surface, "名詞", "数", "*", "*", "*", surface, reading)
+
+    /** Minutes the tokenizer keeps whole as nouns of parts (二分 にぶん, 九分 くぶ), and their numbers. */
+    private val PARTS = mapOf("二分" to numeral("二", "ニ"), "九分" to numeral("九", "キュウ"))
+
+    /** Counters of the hour, after which 十分 is ten minutes past it (四時十分, 一時間十分). */
+    private val HOURS = setOf("時", "時間")
+
+    /** What follows a stretch of time, before which 十分 is ten minutes (十分後, 十分くらい), not "enough". */
+    private val AFTER_MINUTES = setOf("後", "前", "間", "以内", "おき", "ごと", "くらい", "ぐらい", "ほど", "ごろ", "頃")
+
     /** Grandparents a ひい before makes great-grandparents, one word each (ひいおじいちゃん), not ひく's ひい and the grandparent. */
     private val GRANDPARENTS = setOf("おじいちゃん", "おばあちゃん", "おじいさん", "おばあさん")
 
@@ -491,6 +506,38 @@ internal object TokenRepairs {
                     Morpheme("時", "名詞", "接尾", "助数詞", "*", "*", "時", "じ"),
                     Morpheme("半", "名詞", "一般", "*", "*", "*", "半", "はん"),
                 ) replacing 1
+            } else {
+                null
+            }
+        },
+        // 分の after a number is minutes and の (四時五十分の、一番のバス), not the fraction 分の, "-th", which the tokenizer
+        // keeps whole: that's only before another number (三分の一, a third) (#1096).
+        Repair("分の after a number is minutes", "四時五十分の、一番のバスだ。") {
+            if (t.surface == "分の" && t.isCounter && prev?.isNumber == true && next?.isNumber != true) {
+                listOf(MINUTE, Morpheme("の", "助詞", "連体化", "*", "*", "*", "の", "の")) replacing 1
+            } else {
+                null
+            }
+        },
+        // 何分 is なんぷん, "how many minutes", not the formal なにぶん ("anyhow") the tokenizer reads, except in 何分にも.
+        Repair("何分 asking the minutes", "何分かかる？") {
+            if (t.surface == "何分" && t.pos == "副詞" && next?.surface != "にも") listOf(numeral("何", "ナン"), MINUTE) replacing 1 else null
+        },
+        // 二分 and 九分 are two and nine minutes, not the tokenizer's words にぶん, "halving", and くぶ, "nine parts in
+        // ten", unless a verb (二分する, to halve), の and a number (二分の一), 九厘 or 通り follows.
+        Repair("二分 and 九分 are minutes", "二分。") {
+            val number = PARTS[t.surface]
+            val parts = next?.pos == "動詞" || next?.surface in setOf("九厘", "通り") || (next?.surface == "の" && after?.isNumber == true)
+            if (number != null && t.pos == "名詞" && t.pos2 != "接尾" && !parts) listOf(number, MINUTE) replacing 1 else null
+        },
+        // 十分 is "enough" (一人で十分, もう十分だ) to the tokenizer, but after an hour (四時十分) or あと, before what
+        // follows a stretch of time (十分後, 十分くらい) or かかる, or before で of how long (十分で着く, not 十分では)
+        // it's ten minutes, じゅっぷん.
+        Repair("十分 of a time is ten minutes", "十分後に来る。") {
+            val taking = next?.base in setOf("かかる", "掛かる") || (next?.surface == "で" && after?.surface !in setOf("は", "も"))
+            val time = prev?.isCounter == true && prev?.surface in HOURS || prev?.surface == "あと" || next?.surface in AFTER_MINUTES || taking
+            if (t.surface == "十分" && t.pos == "名詞" && time) {
+                listOf(numeral("十", "ジュウ"), MINUTE) replacing 1
             } else {
                 null
             }
