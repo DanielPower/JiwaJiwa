@@ -479,6 +479,7 @@ internal val GENRE_HINTS = mapOf(
     "mystery" to "Small puzzles and things that go missing.",
     "fantasy" to "Other worlds, spirits and a little magic.",
     "travel" to "Trains, towns and people met on the way.",
+    "comedy" to "Mix-ups, bad luck and things that go wrong.",
 )
 
 /** The question the library's door and setup both ask (#684). */
