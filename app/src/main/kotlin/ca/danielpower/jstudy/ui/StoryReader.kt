@@ -76,6 +76,7 @@ import ca.danielpower.jstudy.core.TextLine
 import ca.danielpower.jstudy.core.Narration
 import ca.danielpower.jstudy.core.RubyFit
 import ca.danielpower.jstudy.core.Speech
+import ca.danielpower.jstudy.core.SpokenLines
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.core.romajiPieces
 import ca.danielpower.jstudy.data.SpeechSettings
@@ -673,7 +674,7 @@ internal fun HorizontalStory(
             val widths = reading.speakers.zip(reading.labels).mapNotNull { (name, label) ->
                 if (name == null || label == null) null else name to reading.labelWidth(label, measurer, nameStyle, rubyStyle)
             }.toMap()
-            Speech.columns(reading.speakers, width * Speech.MAX_NAME) { (widths[it] ?: 0f) + space }
+            Speech.columns(reading.speakers, Speech.longestName(width)) { (widths[it] ?: 0f) + space }
         }
         // A warm-up's sentences each start a line, with their English under them (#843): each sentence's lines.
         val sentences = remember(reading) { if (reading.glossed) reading.paragraphs.indices.map(reading::sentencesOf) else null }
@@ -682,15 +683,15 @@ internal fun HorizontalStory(
                 flows.mapIndexed { p, flow -> HorizontalText.sentenceLines(flow, all[p].map { it.words }, width, nameColumns[p] ?: 0f, em = charWidth) }
             }
         }
-        // A quote too narrow beside its name (large text, a narrow phone) has the name on a line above it, an empty line here.
-        val lines = remember(flows, nameColumns, width, charWidth, blocks) {
-            blocks?.map { it.flatten() } ?: flows.mapIndexed { p, flow ->
+        // A quote too narrow beside its name (large text, a narrow phone) has the name on a line above it.
+        val spoken = remember(flows, nameColumns, width, charWidth, blocks) {
+            blocks?.map { SpokenLines(it.sentences.flatten(), it.above) } ?: flows.mapIndexed { p, flow ->
                 // Closing punctuation with nowhere to break before it hangs into the page's margin.
                 HorizontalText.spoken(flow, width, nameColumns[p] ?: 0f, em = charWidth)
             }
         }
         // The English starts where its sentence does: past a speaker's name set beside the quote.
-        val glossStart = { p: Int -> nameColumns[p]?.takeIf { lines[p].firstOrNull()?.isEmpty() != true } ?: 0f }
+        val glossStart = { p: Int -> nameColumns[p]?.takeIf { !spoken[p].above } ?: 0f }
         val glossStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = (size * GLOSS_RATIO).sp, lineHeight = (size * GLOSS_RATIO * 1.4f).sp)
         val glossGap = with(density) { GLOSS_GAP.toPx() }
         // Each sentence's English, by its paragraph and last word, with how tall it's drawn.
@@ -700,7 +701,7 @@ internal fun HorizontalStory(
                 sentences.forEachIndexed { p, all ->
                     all.forEachIndexed { k, sentence ->
                         val english = sentence.translation ?: return@forEachIndexed
-                        val last = blocks[p][k].lastOrNull()?.takeIf { !it.isEmpty() }?.last ?: return@forEachIndexed
+                        val last = blocks[p].sentences[k].lastOrNull()?.takeIf { !it.isEmpty() }?.last ?: return@forEachIndexed
                         val room = (width - glossStart(p)).roundToInt().coerceAtLeast(1)
                         val tall = measurer.measure(english, glossStyle, constraints = Constraints(maxWidth = room)).size.height + glossGap
                         put(p to last, english to tall)
@@ -708,13 +709,13 @@ internal fun HorizontalStory(
                 }
             }
         }
-        val pages = remember(lines, lineHeight, gap, height, glosses) {
-            if (blocks == null) HorizontalText.pages(flows, lines, lineHeight, gap, height)
+        val pages = remember(spoken, lineHeight, gap, height, glosses) {
+            if (blocks == null) HorizontalText.pages(flows, spoken.map { it.lines }, lineHeight, gap, height)
             else {
                 val heights = blocks.mapIndexed { p, sentenceLines ->
-                    sentenceLines.map { block -> block.size * lineHeight + (block.lastOrNull()?.let { glosses[p to it.last]?.second } ?: 0f) }
+                    sentenceLines.sentences.map { block -> block.size * lineHeight + (block.lastOrNull()?.let { glosses[p to it.last]?.second } ?: 0f) }
                 }
-                HorizontalText.blockPages(heights, gap, height).map { page -> page.flatMap { (p, k) -> blocks[p][k].map { TextLine(p, it) } } }
+                HorizontalText.blockPages(heights, gap, height).map { page -> page.flatMap { (p, k) -> blocks[p].sentences[k].map { TextLine(p, it) } } }
             }
         }
         val nameColor = speakerColor()
@@ -736,7 +737,7 @@ internal fun HorizontalStory(
                     Row(Modifier.height(lineDp).wrapContentWidth(Alignment.Start, unbounded = true), verticalAlignment = Alignment.Bottom) {
                         val column = nameColumns[line.paragraph]
                         // Set above its quote, the name has a line of its own, and the quote starts at the margin.
-                        val above = lines[line.paragraph].firstOrNull()?.isEmpty() == true
+                        val above = spoken[line.paragraph].above
                         if (column != null) {
                             val start = line.words.first == 0
                             if (line.words.isEmpty() || (start && !above)) {
