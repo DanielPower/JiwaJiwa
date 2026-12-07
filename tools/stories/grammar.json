@@ -2442,5 +2442,28 @@
       "シンゴさんは、何を召し上がりますか。",
       "チサトさん、ご存知ですか。仕事は、もう終わりましたよ。"
     ]
+  },
+  {
+    "id": "nitotte",
+    "title": "～にとって",
+    "title_en": "for, to (someone)",
+    "points": [
+      "nitotte"
+    ],
+    "summary": "Anyone says ～にとって, in casual talk or in writing, to say whose point of view something is from: 私にとって, for me.",
+    "parts": [
+      [
+        "あの人にとって、ジンベエは家族なんだ。",
+        "To her, Jinbee is family."
+      ],
+      "Put にとって after a person, then say what something is to them, or how it seems to them. With は after it, it sets one view beside another: 私にとっては, as for me.",
+      [
+        "私にとっては、仕事ですけど。",
+        "To me, it's a job."
+      ]
+    ],
+    "more": [
+      "It's for what something is or how it seems to someone: 子供にとって難しい, hard for a child. To say you do something for someone, it's ～のために: 家族のために働く, I work for my family."
+    ]
   }
 ]
