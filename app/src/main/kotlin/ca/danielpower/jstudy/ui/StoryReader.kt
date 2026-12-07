@@ -210,7 +210,13 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
             // One height for every title, so the pane under it never moves between pages (#239).
             val titleLine = MaterialTheme.typography.headlineSmall.lineHeight
             val titleHeight = with(LocalDensity.current) { maxOf(TITLE_HEIGHT, (titleLine.toDp() * 2)) }
-            val titleRoom = if (reading.lesson == null) Modifier.height(titleHeight) else Modifier.heightIn(min = titleHeight)
+            // A lesson at large text shows only its pattern, its English left to the summary, for room above the fold (#1100).
+            val lessonLarge = reading.lesson != null && largeText()
+            val titleRoom = when {
+                reading.lesson == null -> Modifier.height(titleHeight)
+                lessonLarge -> Modifier.heightIn(min = TITLE_HEIGHT)
+                else -> Modifier.heightIn(min = titleHeight)
+            }
             Box(Modifier.weight(1f).then(titleRoom), contentAlignment = Alignment.CenterStart) {
                 // A chapter's English title, or a grammar page's pattern and its English, isn't read like the story.
                 val lesson = reading.lesson
@@ -227,7 +233,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                         val size = minOf(style.fontSize.value, fits.value, if (romaji) TITLE_ROMAJI_SIZE else Float.MAX_VALUE).sp
                         WrittenJapanese(lesson.title, reading.unreadKana, size, Gothic, weight = style.fontWeight)
                     }
-                    Text(lesson.titleEn, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (largeText()) 2 else 1, overflow = TextOverflow.Ellipsis)
+                    if (!lessonLarge) Text(lesson.titleEn, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             CompositionLocalProvider(LocalContentColor provides if (menu) MaterialTheme.colorScheme.primary else LocalContentColor.current) {
