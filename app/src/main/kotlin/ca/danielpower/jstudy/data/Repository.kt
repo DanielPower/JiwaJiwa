@@ -78,7 +78,6 @@ import ca.danielpower.jstudy.core.StoryRef
 import ca.danielpower.jstudy.core.StoryRow
 import ca.danielpower.jstudy.core.StepToLearn
 import ca.danielpower.jstudy.core.LockInfo
-import ca.danielpower.jstudy.core.sceneWaits
 
 /**
  * Your progress and the dictionary. There's one per process ([get]), so the
@@ -1376,11 +1375,10 @@ class Repository internal constructor(
         val path = storyPath()
         val chapters = path.flatMap { it.chapters }
         val place = readerPlace()
-        // A story waiting on the scene it carries on from is never suggested ([sceneWaits]).
-        val waits = sceneWaits(path)
-        fun ready(c: ChapterEntry) = c.ready && c.series.id !in waits
-        val left = resumed(chapters, place)
         val bySeries = path.associateBy { it.series.id }
+        // A story waiting on the scene it carries on from is never suggested ([SeriesEntry.waitsOnScene]).
+        fun ready(c: ChapterEntry) = c.ready && bySeries[c.series.id]?.waitsOnScene != true
+        val left = resumed(chapters, place)
         fun library(c: ChapterEntry) = c.series.kind == StoryKind.LIBRARY
         // A library chapter opened and left, its story not started, is a look: the story you were reading leads (#952).
         val resumed = left?.takeIf { Suggest.carriesOn(it, ::library) { c -> bySeries.getValue(c.series.id).readCount > 0 } }

@@ -258,7 +258,7 @@ sealed interface Screen {
         val next: ChapterEntry? = null,
         /** What each open main-line story follows that you haven't read, by story id ([Repository.follows]). */
         val follows: Map<String, String> = emptyMap(),
-        /** Stories set in the foundation waiting on the chapter they carry on from, by id, with that chapter: "Opens after …". */
+        /** The note under "Opens as you learn" for each story [SeriesEntry.waitsOnScene], by id: "Opens after …". */
         val sceneWaits: Map<String, String> = emptyMap(),
         /** The ids of the stories off the main line ([Repository.isBranch]), as Home counts them. */
         val offMain: Set<String> = emptySet(),

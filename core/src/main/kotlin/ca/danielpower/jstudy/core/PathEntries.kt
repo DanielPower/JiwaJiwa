@@ -108,6 +108,17 @@ data class ChapterEntry(
 
 /** A story that comes with the app, with each of its chapters. */
 data class SeriesEntry(val series: PathSeries, val chapters: List<ChapterEntry>) {
+    /**
+     * While it waits on the scene it carries on from ([sceneWaits]), the chapter it waits on (its `from`), else null.
+     * Set once per path by [markSceneWaits], so a caller reads it rather than work the rule out again. Kept out of
+     * the constructor, so a [copy] doesn't keep it: mark a path once it's built.
+     */
+    var sceneWait: String? = null
+        internal set
+
+    /** Off the library, Home and Nothing new until the chapter it carries on from is read ([sceneWait], #711, #1183). */
+    val waitsOnScene get() = sceneWait != null
+
     val readCount get() = chapters.count { it.read }
 
     /**
@@ -237,6 +248,12 @@ fun sceneWaits(path: List<SeriesEntry>): Set<String> {
     return path.filter { e ->
         e.series.kind == StoryKind.LIBRARY && e.series.setInFoundation && e.series.from?.let { it !in passed } == true && !e.started
     }.mapTo(HashSet()) { it.series.id }
+}
+
+/** [path], each story [sceneWaits] holds marked with the chapter it waits on ([SeriesEntry.sceneWait]); [waits] if already worked out. */
+fun markSceneWaits(path: List<SeriesEntry>, waits: Set<String> = sceneWaits(path)): List<SeriesEntry> {
+    for (e in path) e.sceneWait = if (e.series.id in waits) e.series.from else null
+    return path
 }
 
 /** [StoryCatalog.follows] for each story in [path] with a chapter open to read, by story id; chapters at your level or new behind you are passed. */

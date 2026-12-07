@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.data
 
+import ca.danielpower.jstudy.core.markSceneWaits
 import ca.danielpower.jstudy.core.Chapter
 import ca.danielpower.jstudy.core.PathSeries
 import ca.danielpower.jstudy.core.PathStory
@@ -45,10 +46,11 @@ class LibraryOrderTest {
 
     @Test
     fun `Home never tries a story waiting on the scene it carries on from`() {
-        val path = listOf(series("arrival", 1, library = false, fresh = true), series("scene", 2, set = true, from = "arrival/2"), series("curry", 3))
+        // Marked as StoryPathStore marks the path it builds.
+        val path = markSceneWaits(listOf(series("arrival", 1, library = false, fresh = true), series("scene", 2, set = true, from = "arrival/2"), series("curry", 3)))
         assertEquals(listOf("arrival", "curry"), suggestOrder(path, emptySet(), null).map { path[it].series.id })
         // Once its scene is read, it's tried like any other.
-        val read = listOf(series("arrival", 1, library = false, read = 2), path[1], path[2])
+        val read = markSceneWaits(listOf(series("arrival", 1, library = false, read = 2), path[1], path[2]))
         assertEquals(setOf("arrival", "scene", "curry"), suggestOrder(read, emptySet(), null).map { read[it].series.id }.toSet())
     }
 
@@ -69,7 +71,7 @@ class LibraryOrderTest {
 
     @Test
     fun `a story waiting on the scene it carries on from is never offered as nothing new`() {
-        val path = listOf(series("arrival", 1, library = false, fresh = true), series("scene", 2, set = true, from = "arrival/2"))
+        val path = markSceneWaits(listOf(series("arrival", 1, library = false, fresh = true), series("scene", 2, set = true, from = "arrival/2")))
         assertEquals(emptyList<String>(), rankNothingNew(path, emptySet(), null) { 100 }.map { it.chapter.story.id })
     }
 }

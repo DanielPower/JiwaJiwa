@@ -7,7 +7,6 @@ import ca.danielpower.jstudy.core.NothingNewOption
 import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.core.SeriesEntry
-import ca.danielpower.jstudy.core.sceneWaits
 
 // How the library's stories rank for a learner (#684, #707): Read's Library section, Home's pick and its "or" line.
 
@@ -69,12 +68,11 @@ internal fun libraryStory(e: SeriesEntry, order: Int, place: ReaderPlace?, passe
 /**
  * The order Home tries [path]'s stories in ([Suggest.current]): the warm-ups and foundation as listed, then the
  * core, the default past the foundation, then the library as [Library.rank] puts it for what you've [liked] (#707).
- * A story waiting on the scene it carries on from ([sceneWaits]) is left out. A library story you only looked into
+ * A story waiting on the scene it carries on from ([SeriesEntry.waitsOnScene]) is left out. A library story you only looked into
  * (opened and left, no chapter read) comes last: Home names it on its "or" line instead (#952).
  */
 internal fun suggestOrder(path: List<SeriesEntry>, liked: Set<String>, place: ReaderPlace?): List<Int> {
-    val waits = sceneWaits(path)
-    val (library, spine) = path.indices.filter { path[it].series.id !in waits }.partition { path[it].library }
+    val (library, spine) = path.indices.filter { !path[it].waitsOnScene }.partition { path[it].library }
     val (core, foundation) = spine.partition { path[it].series.kind == StoryKind.CORE }
     val at = path.withIndex().associate { it.value.series.id to it.index }
     val (looked, rest) = libraryOrder(library.map { path[it] }, liked, pastFoundation(path), place, passedChapters(path)).partition { lookedInto(it, place) }
@@ -87,11 +85,10 @@ internal fun lookedInto(entry: SeriesEntry, place: ReaderPlace?) = entry.library
 /**
  * Each open story's next chapter when it has nothing new to learn ([SeriesEntry.nothingNewNext]), best first
  * ([Library.nothingNew]): the story you're [reading], then those you've started, then the main line's in path
- * order, then the library's by liked genres and the shortest by [running] words. Stories waiting on their scene ([sceneWaits]) are left out.
+ * order, then the library's by liked genres and the shortest by [running] words. Stories waiting on their scene ([SeriesEntry.waitsOnScene]) are left out.
  */
 internal fun rankNothingNew(path: List<SeriesEntry>, liked: Set<String>, reading: String?, running: (ChapterEntry) -> Int): List<ChapterEntry> {
-    val waits = sceneWaits(path)
-    val options = path.withIndex().filter { it.value.series.id !in waits }.mapNotNull { (i, e) ->
+    val options = path.withIndex().filter { !it.value.waitsOnScene }.mapNotNull { (i, e) ->
         val c = e.nothingNewNext ?: return@mapNotNull null
         c to NothingNewOption(c.chapter.story.id, e.series.id == reading, e.readCount > 0, e.library, e.series.genres, running(c), i)
     }
