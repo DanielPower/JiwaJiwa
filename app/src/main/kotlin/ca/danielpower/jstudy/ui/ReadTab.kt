@@ -899,14 +899,7 @@ private fun PathProgress(path: List<SeriesEntry>, next: String?, offMain: Set<St
     val line = MaterialTheme.colorScheme.outlineVariant
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("Your path", Modifier.weight(1f))
-            Text(
-                "${main.sumOf { it.readCount }} of ${main.sumOf { it.chapters.size }} chapters",
-                style = MaterialTheme.typography.labelMedium,
-                color = muted,
-            )
-        }
+        PathHeading(main.sumOf { it.readCount }, main.sumOf { it.chapters.size })
         Row(Modifier.fillMaxWidth().height(6.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             for (entry in main) {
                 Box(Modifier.weight(entry.chapters.size.toFloat()).fillMaxHeight().clip(WashiShape).background(line)) {
@@ -918,6 +911,22 @@ private fun PathProgress(path: List<SeriesEntry>, next: String?, offMain: Set<St
             whereLine(main, nowIn(main, next, offMain, reading), SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)),
             style = MaterialTheme.typography.labelMedium,
             color = muted,
+        )
+    }
+}
+
+/** "Your path" and how many of its chapters you've read. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun PathHeading(read: Int, chapters: Int) {
+    // As PaceMeter does: large text puts the count under the label, rather than breaking the label (#1132).
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        SectionLabel("Your path", Modifier.align(Alignment.CenterVertically).padding(end = 8.dp))
+        Text(
+            "$read of $chapters chapters",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.align(Alignment.CenterVertically),
         )
     }
 }

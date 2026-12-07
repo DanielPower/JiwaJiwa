@@ -1,8 +1,13 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 
 // How screens keep text whole at a large font size or on a narrow phone.
 
@@ -55,3 +60,25 @@ internal fun patternName(title: String): String =
 
 /** Whether a Grammar row puts its English under the pattern: when the screen is tight, or the name is long enough that a caption beside it would wrap it. */
 internal fun stackGrammarRow(title: String, tight: Boolean): Boolean = tight || title.length > 10
+
+/**
+ * A short line ("or read The Umbrella Thief 3", "Arrival · 4 new words") for large text: a "·" stays with what's
+ * before it, and a number at the end, or before "first", with the word before it (#1132).
+ */
+internal fun heldLine(text: String): String = text.replace(" · ", "\u00a0· ").replace(LAST_NUMBER, "\u00a0")
+
+private val LAST_NUMBER = Regex(" (?=\\d+(?: first)?$)")
+
+/**
+ * [content] draws [line], held together ([heldLine]) at large text, while TalkBack still reads it as written.
+ * It puts the modifier it's given on its text; where the line is held, [modifier] goes round it instead.
+ */
+@Composable
+internal fun HeldLine(line: String, modifier: Modifier = Modifier, content: @Composable (String, Modifier) -> Unit) {
+    val shown = if (largeText()) heldLine(line) else line
+    if (shown == line) {
+        content(line, modifier)
+    } else {
+        Box(modifier) { Box(Modifier.clearAndSetSemantics { text = AnnotatedString(line) }) { content(shown, Modifier) } }
+    }
+}
