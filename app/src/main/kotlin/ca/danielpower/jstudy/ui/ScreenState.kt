@@ -53,8 +53,6 @@ data class ReviewCard(
     val written: String? = null,
     /** The reading in romaji, while a kana in it isn't clear yet: on the answer side. */
     val romaji: String? = null,
-    /** And on the front too, while a kana in it hasn't been practised at all. */
-    val romajiOnFront: Boolean = false,
     /**
      * The word as the card draws it, with romaji over only the kana not practised yet (きれい is
      * き·re·い, never "kirei" on the front, #1172), else null: [ReviewCard.written]'s or the word's spelling.
@@ -62,7 +60,10 @@ data class ReviewCard(
     val face: List<Pair<FuriganaSegment, String?>>? = null,
     /** A noun you've met as a verb with する in a story: headed 運転(する), so its gloss reads as the verb too (#808). */
     val asVerb: Boolean = false,
-)
+) {
+    /** Romaji on the front too, while a kana in it hasn't been practised at all: whenever [face] has some. */
+    val romajiOnFront: Boolean get() = face != null
+}
 
 data class ReviewCounts(val new: Int, val learning: Int, val review: Int)
 

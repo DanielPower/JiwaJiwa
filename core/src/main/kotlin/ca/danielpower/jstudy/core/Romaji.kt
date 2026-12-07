@@ -81,9 +81,15 @@ object Romaji {
      */
     fun pane(reading: String, unclear: Set<String>, from: String? = null): String? {
         val forms = listOfNotNull(from?.takeIf { Kana.toHiragana(it) != Kana.toHiragana(reading) }, reading)
-        if (forms.none { f -> KanaCourse.unitsIn(f).any { it.text in unclear } }) return null
+        if (forms.none { KanaCourse.anyIn(it, unclear) }) return null
         return forms.joinToString(" → ") { sounds(it).joinToString(" · ") }
     }
+
+    /**
+     * The whole of [reading] in romaji ("kirei"), while a kana in it is in [unclear], else null: a
+     * review card's answer and a chapter's end page.
+     */
+    fun whole(reading: String, unclear: Set<String>): String? = of(reading).takeIf { KanaCourse.anyIn(reading, unclear) }
 
     internal fun isSmallTsu(piece: String) = piece == "っ" || piece == "ッ"
 
@@ -147,7 +153,7 @@ private val NAMED_PARTICLE = Regex("(?<![ぁ-ゖァ-ヺー])[はへ](?![ぁ-ゖ�
  */
 fun romajiPieces(word: ReadingWord, unread: Set<String>, next: String? = null): List<RubyPiece>? {
     if (unread.isEmpty()) return null
-    val needs = word.ruby.any { piece -> KanaCourse.unitsIn(piece.ruby ?: piece.base).any { it.text in unread } }
+    val needs = word.ruby.any { piece -> KanaCourse.anyIn(piece.ruby ?: piece.base, unread) }
     if (!needs) return null
     // The word a kana at a time with its sound; a kanji piece is drawn as [kanji] says.
     val parts = ArrayList<Pair<String, String?>>()
@@ -163,7 +169,7 @@ fun romajiPieces(word: ReadingWord, unread: Set<String>, next: String? = null): 
         val after = rest ?: next
         val reading = piece.ruby
         if (reading != null) {
-            kanji[parts.size] = if (KanaCourse.unitsIn(reading).any { it.text in unread }) RubyPiece(piece.base, Romaji.of(reading, emptyList(), after, sameWord = rest != null), romaji = true) else RubyPiece(piece.base, reading)
+            kanji[parts.size] = if (KanaCourse.anyIn(reading, unread)) RubyPiece(piece.base, Romaji.of(reading, emptyList(), after, sameWord = rest != null), romaji = true) else RubyPiece(piece.base, reading)
             parts += piece.base to null
             return@forEachIndexed
         }
@@ -269,7 +275,7 @@ fun kanaLine(words: List<ReadingWord>, shows: (ReadingWord) -> Boolean, speaker:
 
 /** Whether any of [words] has a kana in [unread], in its text or its kanji's reading, so it's shown in romaji. */
 fun needsRomaji(words: List<ReadingWord>, unread: Set<String>): Boolean =
-    words.any { w -> w.ruby.any { piece -> KanaCourse.unitsIn(piece.ruby ?: piece.base).any { it.text in unread } } }
+    words.any { w -> w.ruby.any { piece -> KanaCourse.anyIn(piece.ruby ?: piece.base, unread) } }
 
 /**
  * A speaker's label ([Speech.labels]) in romaji, said as written, a space

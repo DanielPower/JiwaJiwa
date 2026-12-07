@@ -11,7 +11,6 @@ import ca.danielpower.jstudy.core.FuriganaMode
 import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.HomeBuilt
 import ca.danielpower.jstudy.core.HomeRefresh
-import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.KanaLesson
 import ca.danielpower.jstudy.core.KanaState
@@ -70,15 +69,12 @@ import kotlinx.coroutines.withContext
 internal fun reviewCard(card: Card, word: Word, mastery: Int, storySpelling: String?, kanaState: KanaState?, asVerb: Boolean = false): ReviewCard {
     val written = Headword.onCard(storySpelling, word.display)
     val reading = written ?: word.kana
-    val kana = KanaCourse.unitsIn(reading).map { it.text }
-    val unclear = kanaState?.unclear.orEmpty()
     val spelling = if (written == null && word.showsKanji) word.furigana!!.map { Ruby(it.base, it.ruby) } else listOf(Ruby(reading, null))
     val face = cardRomaji(spelling, kanaState?.unread.orEmpty())?.map { (piece, romaji) -> FuriganaSegment(piece.base, piece.ruby) to romaji }
     return ReviewCard(
         card, word, MasteryRules.furigana(mastery), mastery,
         written = written,
-        romaji = Romaji.of(reading).takeIf { kana.any { it in unclear } },
-        romajiOnFront = kanaState?.unread.orEmpty().let { unread -> kana.any { it in unread } },
+        romaji = Romaji.whole(reading, kanaState?.unclear.orEmpty()),
         face = face,
         asVerb = asVerb,
     )

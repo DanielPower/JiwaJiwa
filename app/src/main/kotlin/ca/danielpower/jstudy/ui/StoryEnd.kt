@@ -49,7 +49,6 @@ import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.Finished
 import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.Kana
-import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.Library
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.Pace
@@ -301,7 +300,7 @@ private fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, o
             // and a する verb on its noun's entry read with the する (きんちょうする).
             val kana = Headword.reading(title, word.display, word.kana)
             if (!Kana.isKana(title)) Text(kana, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded), modifier = Modifier.alignByBaseline())
-            val romaji = Romaji.of(kana).takeIf { KanaCourse.unitsIn(kana).any { it.text in unclearKana } }
+            val romaji = Romaji.whole(kana, unclearKana)
             if (romaji != null) Text(romaji, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded), modifier = Modifier.alignByBaseline())
             if (knew != true) {
                 Text(
