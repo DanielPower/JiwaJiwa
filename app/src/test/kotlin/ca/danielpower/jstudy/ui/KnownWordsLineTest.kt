@@ -18,6 +18,6 @@ class KnownWordsLineTest {
     @Test
     fun `the limit line doesn't call a chapter that taught nothing today's new words`() {
         assertEquals("That's today's new words. Reading on adds more.", limitLine(taughtNew = true))
-        assertEquals("You've reached today's new words. The next chapter adds more.", limitLine(taughtNew = false))
+        assertEquals("You've already met today's new words. The next chapter adds more.", limitLine(taughtNew = false))
     }
 }

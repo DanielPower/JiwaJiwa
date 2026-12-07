@@ -812,7 +812,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   Home's card (#828); past it, Next is the chapter Home would lead with
   within it (the path's next, main line first), under a quiet "That's
   today's new words. Reading on adds more." (when the chapter taught words;
-  when it taught none and the page says you knew every word, "You've reached
+  when it taught none and the page says you knew every word, "You've already met
   today's new words. The next chapter adds more.", so the two lines agree,
   `limitLine`, #1061), and Home's nothing-new pick is
   a quiet second link, "or read The wait · nothing new" (`Repository.endNext`,

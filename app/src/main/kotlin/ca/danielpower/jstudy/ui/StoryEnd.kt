@@ -198,7 +198,7 @@ internal const val PATH_DONE = "That's every story on the path. From here, read 
  */
 internal fun limitLine(taughtNew: Boolean) =
     if (taughtNew) "That's today's new words. Reading on adds more."
-    else "You've reached today's new words. The next chapter adds more."
+    else "You've already met today's new words. The next chapter adds more."
 
 /** The end page's line when reading changed none of your words: every word was one you know, so say how many. */
 internal fun knownWordsLine(count: Int) =
