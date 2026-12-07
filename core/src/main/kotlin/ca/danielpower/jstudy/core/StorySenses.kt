@@ -15,7 +15,9 @@ import kotlinx.serialization.json.jsonPrimitive
  * even that sense's brief would mislead (浴びる's "to dash over oneself; to
  * take; to bask in", where "to take" means a shower), a chapter pins one of
  * its glosses instead, as text, and cards show that gloss alone
- * (stories/glosses.json, #768). A kana
+ * (stories/glosses.json, #768). That file also carries the English a
+ * transitive or intransitive verb's cards show in place of the dictionary's
+ * (tools/stories/pairs.json, [VerbPairs], #544). A kana
  * warm-up's pins stay its own ([inWarmUp]): its lines use words before the
  * stories teach them, maybe in another sense (たかい, expensive).
  */

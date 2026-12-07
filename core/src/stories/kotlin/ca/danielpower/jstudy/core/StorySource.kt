@@ -372,6 +372,7 @@ object StorySource {
         }
         for (t in read(File(dir, "grammar.json")).jsonArray) add("grammar/${t.jsonObject.text("id")}", t)
         File(dir, "names.json").takeIf { it.exists() }?.let { add("names.json", read(it)) }
+        File(dir, "pairs.json").takeIf { it.exists() }?.let { add("pairs.json", read(it)) }
         return out
     }
 

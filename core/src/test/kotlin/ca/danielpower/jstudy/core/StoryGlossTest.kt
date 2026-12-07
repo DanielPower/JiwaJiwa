@@ -45,6 +45,17 @@ class StoryGlossTest {
     }
 
     @Test
+    fun `a pair's card English shows on cards, while the page and the pane keep the dictionary's senses`() {
+        // 起こす, sense 2: "to wake; to wake up", which 起きる answers too (#544).
+        val okosu = listOf(listOf("to raise", "to raise up"), listOf("to wake", "to wake up", "to waken"))
+        val card = StoryGloss(okosu, pinnedSense = 1, pin = "to wake (someone) up")
+        assertEquals("to wake (someone) up", card.brief(keepNotes = true))
+        assertEquals("to wake (someone) up", card.brief())
+        assertEquals(okosu[1], card.glosses(1))
+        assertEquals(okosu[1], card.paneGlosses(1))
+    }
+
+    @Test
     fun `the pane leads with the story's sense, unnumbered, and keeps the page's numbers`() {
         assertEquals(listOf(null to 1, 0 to 0, 2 to 2), StoryGloss(unten, pinnedSense = 1).pane())
         assertEquals(listOf(0 to 0, 1 to 1, 2 to 2), StoryGloss(unten).pane())
