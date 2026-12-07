@@ -58,7 +58,7 @@ class Coverage(val totals: Map<String, Int>, val met: Map<String, Map<String, In
         val MEASURES: List<String> =
             LEVELS.map { "n$it" } + "non_jlpt" + LEVELS.map { "common_n$it" } + "common_non_jlpt" + LEVELS.map { "grammar_n$it" }
 
-        /** How far down the frequency list a word is common: Jiten's top 3,000, the cut behind the N5 gate's 522. */
+        /** How far down the frequency list a word is common: Jiten's top 3,000, the cut behind the N5 gate's 521. */
         const val COMMON = 3000
 
         fun of(tools: StoryTools): Coverage {

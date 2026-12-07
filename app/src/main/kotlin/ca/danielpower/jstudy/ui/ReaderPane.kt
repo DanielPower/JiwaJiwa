@@ -86,6 +86,7 @@ import ca.danielpower.jstudy.core.GrammarPoint
 import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.LessonPiece
 import ca.danielpower.jstudy.core.MasteryRules
+import ca.danielpower.jstudy.core.NotReviewed
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Romaji
 import ca.danielpower.jstudy.core.WordKind
@@ -346,9 +347,11 @@ internal fun WordCard(
         // Under the title, not at the foot of the meanings, so a long entry never cuts it off.
         // A name (さん, 成田) is never a word to learn, even with a dictionary entry: finishing doesn't start it.
         val name = word.kind == WordKind.NAME
+        // Nor is あ (#1116), so no "New, joins your reviews" either; it keeps its meanings, as any word does.
+        val notLearned = name || NotReviewed.has(word.wordId)
         // A warm-up has no status line: its reader can't read the kanji it would give, and "New" suggests something to learn.
         val statusLine: @Composable () -> Unit = {
-            if (entry != null && !reading.warmUp && !(name && reading.statuses[entry.id] == null && !LocalShowLevels.current && head.dictionary == null)) {
+            if (entry != null && !reading.warmUp && !(notLearned && reading.statuses[entry.id] == null && !LocalShowLevels.current && head.dictionary == null)) {
                 val status = reading.statuses[entry.id]
                 // A conjugated word's dictionary form leads the line: the mastery and meanings are its.
                 val from = head.dictionary?.takeIf { !grammarOnly }?.let { base ->
@@ -360,7 +363,7 @@ internal fun WordCard(
                     Text(
                         when {
                             // A story's words you haven't started join your reviews when you finish it; a grammar page has none.
-                            status == null && name -> AnnotatedString(level.removeSuffix("  ·  "))
+                            status == null && notLearned -> AnnotatedString(level.removeSuffix("  ·  "))
                             status == null -> AnnotatedString(level + "New" + if (reading.lesson == null) ", joins your reviews when you finish" else "")
                             status.suspended -> AnnotatedString(level + "Suspended")
                             status.state == CardState.NEW -> AnnotatedString(level + "New")

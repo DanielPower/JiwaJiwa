@@ -334,7 +334,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
             mastered = crossed(MasteryRules.OFF_AT).mapNotNull { words[it] },
             // Worked out from what's saved, so leaving the chapter and coming back keeps it.
             topic = state.reading.teaches?.takeIf { story.readAt == null && repo.seenGrammar().containsAll(it.points) },
-            lookedUp = state.reading.paragraphs.flatten().mapNotNull { it.wordId }.distinct()
+            lookedUp = state.reading.paragraphs.flatten().filter { it.counts }.mapNotNull { it.wordId }.distinct()
                 .filter { it in lookedUp && it !in started }.mapNotNull { words[it] },
         )
         val pace = repo.pace(at)

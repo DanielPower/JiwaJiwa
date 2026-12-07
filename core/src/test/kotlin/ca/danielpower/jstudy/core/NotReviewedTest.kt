@@ -1,0 +1,72 @@
+package ca.danielpower.jstudy.core
+
+import org.junit.jupiter.api.Assumptions.assumeTrue
+import java.io.File
+import java.sql.DriverManager
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/** One-kana interjections stay tappable but never become cards (#1116). */
+class NotReviewedTest {
+    private val ah = 2394370L
+    private val yeah = 1001090L
+
+    private fun word(surface: String, id: Long?, kind: WordKind = WordKind.WORD) =
+        ReadingWord(surface, surface, surface, kind, id, emptyList(), listOf(Ruby(surface, null)))
+
+    // あ、うん。あ、店。
+    private val text = listOf(
+        listOf(word("あ", ah), word("、", null, WordKind.PUNCTUATION), word("うん", yeah), word("。", null, WordKind.PUNCTUATION)),
+        listOf(word("あ", ah), word("、", null, WordKind.PUNCTUATION), word("店", 1582120), word("。", null, WordKind.PUNCTUATION)),
+    )
+
+    @Test
+    fun `あ isn't a word to learn, but うん is`() {
+        assertFalse(word("あ", ah).counts)
+        assertTrue(word("うん", yeah).counts)
+        assertFalse(word("ユキ", null, WordKind.NAME).counts)
+    }
+
+    @Test
+    fun `a chapter's words leave あ out, so finishing it doesn't start it`() {
+        assertEquals(listOf("うん", "店"), StoryPath.words(text).map { it.surface })
+    }
+
+    @Test
+    fun `a chapter doesn't count あ as new, though it's still read`() {
+        val needs = StoryPath.needs(PathStory("a", "A", "", emptyList()), text)
+        assertEquals(listOf(yeah, 1582120L), needs.words.map { it.wordId })
+        assertEquals(4, needs.running)
+        assertEquals(2, StoryPath.gap(needs, { false }, emptySet()).words.size)
+    }
+
+    @Test
+    fun `each word left out is an interjection of one kana in the dictionary`() {
+        val db = StoryTools.dictionary(File(".."))
+        assumeTrue(db.exists(), "dictionary not built")
+        DriverManager.getConnection("jdbc:sqlite:${db.path}").use { sql ->
+            for (id in NotReviewed.IDS) {
+                sql.prepareStatement("SELECT w.kanji, w.kana, s.pos FROM word w JOIN sense s ON s.word_id = w.id WHERE w.id = ? ORDER BY s.ord LIMIT 1").use { q ->
+                    q.setLong(1, id)
+                    val r = q.executeQuery()
+                    assertTrue(r.next(), "$id isn't in the dictionary")
+                    assertEquals(null, r.getString(1), "$id has kanji")
+                    assertEquals(1, r.getString(2).length, "$id is longer than one kana")
+                    assertTrue("\"int\"" in r.getString(3), "$id isn't an interjection")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `the stories read あ as the entry left out`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            val words = tools.reader.words("あ、そうか。", emptyMap())
+            assertEquals(ah, words.first { it.surface == "あ" }.wordId)
+        }
+    }
+}

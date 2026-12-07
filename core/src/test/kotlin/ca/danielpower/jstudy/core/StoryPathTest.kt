@@ -1062,7 +1062,8 @@ class StoryPathTest {
 
     /**
      * The most common N5 words, whose count opens gated grammar, are the app's: N5 by the levels the app
-     * reads (its dictionary's `levels()`), ranked in the top 3,000 by its `freqRanks()`.
+     * reads (its dictionary's `levels()`), ranked in the top 3,000 by its `freqRanks()`, but not あ, which no
+     * one ever starts ([NotReviewed], #1116).
      */
     @Test
     fun `the common N5 words are N5 by the app's own levels`() {
@@ -1073,7 +1074,7 @@ class StoryPathTest {
                 fun query(sql: String) = conn.createStatement().use { st -> st.executeQuery(sql).use { rs -> buildMap { while (rs.next()) put(rs.getLong(1), rs.getInt(2)) } } }
                 val levels = query("SELECT id, jlpt FROM word WHERE jlpt > 0")
                 val ranks = query("SELECT id, freq_rank FROM word WHERE jlpt > 0 AND freq_rank IS NOT NULL")
-                assertEquals(levels.filter { (id, level) -> level == 5 && (ranks[id] ?: Int.MAX_VALUE) <= 3000 }.keys.sorted(), tools.common)
+                assertEquals(levels.filter { (id, level) -> level == 5 && (ranks[id] ?: Int.MAX_VALUE) <= 3000 && !NotReviewed.has(id) }.keys.sorted(), tools.common)
             }
             assertTrue(tools.common.size > StoryPath.GATE)
         }

@@ -3,6 +3,7 @@ package ca.danielpower.jstudy.data
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import ca.danielpower.jstudy.core.CardState
+import ca.danielpower.jstudy.core.NotReviewed
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -32,5 +33,13 @@ class StatsLevelsTest {
         assertEquals(listOf("N5", "N4", "N3", "N2", "N1"), levels.map { it.label })
         assertEquals(LevelStats("N5", total = 800, started = 3, known = 2, mastered = 1), levels.first())
         assertEquals(LevelStats("N1", total = 3000, started = 0, known = 0, mastered = 0), levels.last())
+    }
+
+    @Test
+    fun wordsNeverReviewedAreLeftOutOfTheirLevel() {
+        val ah = NotReviewed.IDS.first()
+        val statuses = mapOf(1L to WordStatus(CardState.REVIEW, suspended = false, mastery = 50), ah to WordStatus(CardState.REVIEW, suspended = false, mastery = 50))
+        val n5 = levelStats(mapOf(1L to 5, ah to 5), mapOf(5 to 800), statuses).first()
+        assertEquals(LevelStats("N5", total = 799, started = 1, known = 1, mastered = 0), n5)
     }
 }

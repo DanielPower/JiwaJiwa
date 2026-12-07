@@ -137,6 +137,18 @@ Study and scheduling:
   and adds another day's worth of production cards for today. On "Done for
   today" Home is the main button and Study more the quieter one, and its line
   names English → Japanese cards only when it would bring some in (#606).
+- Interjections of one kana (あ, え, お, む; core `NotReviewed`, a list
+  of JMdict ids, #1116, Lesson Planner) never become cards: they stay
+  tappable in the reader with their gloss, in plain ink, but a chapter
+  doesn't count them as new words (its allowance, Home's and the lock
+  sheets' counts), finishing it doesn't start them, the end page leaves
+  them out, the reading level doesn't fill them, and neither the N5 gate
+  nor Stats' "Words by level" counts them (`ReadingWord.counts`). Interjections that mean something
+  (うん, ええ, いいえ, まあ, えーと, ん) stay cards.
+- A word usually written in kana shows "sometimes 何処" on its card's
+  back and its word page, not on the card's front, where in week one it
+  read as one more thing to learn (#1116); the line's room is kept so the
+  word doesn't move when the answer shows.
 - The card back is minimal: word, reading, one English sense (the one the
   stories teach, `Word.storySense`, else the first), a speaker and "Full
   entry →" to the word's page (2026-10-19), plus the mastery bar once
@@ -685,7 +697,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   is a warning `:core:stories` prints. Reuse is guidance, with no count to
   reach; a topic unused for over 8 chapters on a walk is a warning too
   (`core/build/reports/grammar-gaps.md`). A new N4 (or harder) topic is gated: it opens for a learner only
-  once they've started 400 of the 522 most common N5 words (Jiten's top
+  once they've started 400 of the 521 most common N5 words (Jiten's top
   3,000, `StoryPath.GATE`), and a chapter that brings one in on its walk
   must be past 400 there. The 22 N4 (and harder) topics taught before the gate are
   `"early": true` in `grammar.json` and not gated. No topic mixes JLPT
@@ -913,7 +925,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   itself (`StepGap.locking`, `StepGap.waits`): "Waits on the ～た lesson",
   "Needs the ～たら or ～なきゃ lesson first" (meeting either opens it),
   "Needs 2 of 3 lessons first", and for a gated topic "Opens at 400 common
-  words · 312 so far". A gated chapter's sheet says only words from the 522 move
+  words · 312 so far". A gated chapter's sheet says only words from the 521 move
   the count, and lists up to three open chapters with the most of them not
   started, or says none has any; when the gate alone holds a story's next
   chapter, its Read card and the end page before it say "Ch. 2 opens at 400

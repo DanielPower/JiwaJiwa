@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.data
 
+import ca.danielpower.jstudy.core.NotReviewed
 import ca.danielpower.jstudy.core.StartSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -47,6 +48,20 @@ class ReadLevelCatchUpTest {
         val rows = fixture.dump()
         repo.catchUpReadLevel(now + 2 * day)
         assertEquals(rows, fixture.dump())
+    }
+
+    @Test
+    fun `the fill and its catch-up leave out あ, which is never reviewed`() {
+        val fixture = RepositoryFixture(ah = true)
+        val repo = fixture.repo
+        val store = fixture.store
+        val ah = NotReviewed.IDS.first()
+        repo.setReadLevel(5, now)
+        assertEquals((101L..109L).toList(), store.startedWords().map { it.wordId }.sorted())
+        assertNull(store.cards("word_id = $ah", emptyArray(), "id").firstOrNull())
+        store.setValues(mapOf("level_fill" to "5:an older dictionary"))
+        repo.catchUpReadLevel(now + day)
+        assertNull(store.cards("word_id = $ah", emptyArray(), "id").firstOrNull())
     }
 
     @Test
