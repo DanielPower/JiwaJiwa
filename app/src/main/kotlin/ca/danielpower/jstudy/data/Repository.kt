@@ -1474,7 +1474,9 @@ class Repository internal constructor(
             val stories = catalog.chapters.map { it.second.story } + catalog.grammar.map { it.page }
             store.syncPathStories(stories.associate { it.id to it.title })
             store.backfillReadings(::readingsIn)
-            clock().let { c -> store.respreadLevelFill(c.dayOf(System.currentTimeMillis()), c::startOf) { dictionary.freqRanks() } }
+            val respread = clock().let { c -> store.respreadLevelFill(c.dayOf(System.currentTimeMillis()), c::startOf) { dictionary.freqRanks() } }
+            // Cards read and queues worked out before the spread moved them would be from before it.
+            if (respread) once?.apply { cards = null; plans = null }
             pathSynced = true
         }
         return store.pathRows().also { once?.saved = it }

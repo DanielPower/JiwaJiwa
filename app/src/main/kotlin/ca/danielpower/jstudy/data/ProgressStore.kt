@@ -323,9 +323,10 @@ class ProgressStore(
      * from [today] as a fill now spreads them ([ReadLevel.firstDays]). Only cards the fill started
      * that you haven't answered or read since are moved; their history stays. [startOf] gives a
      * study day's start, and [ranks] each word's frequency rank, asked for only when it runs.
+     * Whether it moved any card.
      */
-    fun respreadLevelFill(today: Long, startOf: (Long) -> Long, ranks: () -> Map<Long, Int>) {
-        if (getValue(LEVEL_SPREAD) != null) return
+    fun respreadLevelFill(today: Long, startOf: (Long) -> Long, ranks: () -> Map<Long, Int>): Boolean {
+        if (getValue(LEVEL_SPREAD) != null) return false
         val days = readableDatabase.rawQuery(
             "SELECT word_id, stability FROM card WHERE direction = ? AND state = ? AND start_source = ? AND reps = 0 AND stability IS NOT NULL",
             arrayOf(Direction.RECOGNITION.value.toString(), CardState.REVIEW.value.toString(), StartSource.LEVEL.value.toString()),
@@ -341,6 +342,7 @@ class ProgressStore(
             }
             db.execSQL("INSERT OR REPLACE INTO kv (key, value) VALUES (?, '1')", arrayOf(LEVEL_SPREAD))
         }
+        return firstDays.isNotEmpty()
     }
 
     fun meetReadings(readings: Collection<MetReading>) = transaction { db ->
