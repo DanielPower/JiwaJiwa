@@ -176,6 +176,19 @@ internal object TokenRepairs {
     } + listOf(
         // 山の上, "on top of the hill", is 山, の and 上, not the surname the tokenizer knows it as.
         Repair("a name of two nouns and の", "山の上の、小さい村だよ。") { nounsOfName(t)?.let { it replacing 1 } },
+        // いい before 所 is "good" and 所 ところ, "a place" (どこでもいい所, anywhere's fine), not 言う's stem and the
+        // suffix 所 しょ of 研究所, which the reader then took for a name (#1089).
+        Repair("いい所, a good place", "どこでもいい所。") {
+            val next = next
+            if (t.surface == "いい" && t.base == "いう" && next?.surface == "所" && next.pos2 == "接尾") {
+                listOf(
+                    Morpheme("いい", "形容詞", "自立", "*", "基本形", "形容詞・イイ", "いい", "いい"),
+                    Morpheme("所", "名詞", "非自立", "副詞可能", "*", "*", "所", "ところ"),
+                ) replacing 2
+            } else {
+                null
+            }
+        },
         // どうやって, "how", is one word, not どう and やる's ～て, and a 行く or 来る after it is the verb of its
         // own, not ～ていく's "go on doing".
         Repair("どうやって is one word", "どうやって行くの？") {
