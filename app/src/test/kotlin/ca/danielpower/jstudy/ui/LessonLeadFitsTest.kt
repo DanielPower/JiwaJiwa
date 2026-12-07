@@ -30,6 +30,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.StoryPath
+import ca.danielpower.jstudy.data.BundledAssets
 import ca.danielpower.jstudy.data.Dictionary
 import ca.danielpower.jstudy.data.DictionaryInstall
 import ca.danielpower.jstudy.data.ProgressStore
@@ -39,7 +40,6 @@ import java.lang.reflect.Proxy
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -94,8 +94,7 @@ class LessonLeadFitsTest {
     private fun measure(scale: Float): List<Place> {
         val built = File("../core/build/generated/storyAssets")
         val dictionary = File("../app/src/main/assets/databases/dictionary.db")
-        assumeTrue("stories not built", built.exists())
-        assumeTrue("dictionary not built", dictionary.exists())
+        BundledAssets.assume()
         val context: Context = ApplicationProvider.getApplicationContext()
         context.deleteDatabase(ProgressStore.NAME)
         // The unit-test assets carry no xz parts, so the built dictionary is installed as the app would have.

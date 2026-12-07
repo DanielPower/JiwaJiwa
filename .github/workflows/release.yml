@@ -80,12 +80,13 @@ jobs:
             || { rm -f tools/stories/levels.json; echo "::warning::Couldn't get levels.json from the audio bucket; voices play without their gains."; }
 
       # The tests also run in test.yml; running them here keeps a failing
-      # build from being published.
+      # build from being published. -Pbundled=required runs the app's
+      # bundled-stories tests against the built stories rather than skipping them.
       - name: Test and build
         env:
           SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
-        run: ./gradlew :core:test :app:testReleaseUnitTest :app:assembleRelease :app:bundleRelease
+        run: ./gradlew -Pbundled=required :core:test :app:testReleaseUnitTest :app:assembleRelease :app:bundleRelease
 
       # What's new is the change's one-line summary. A merge commit's subject is
       # "Merge pull request #… from …", with the pull request's title under it.

@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
 import org.junit.Assert.assertEquals
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -21,7 +20,7 @@ class EndPageNextBundledTest {
 
     @Test
     fun `an N5 learner's end page goes on to the chapter Home offers, all the way through the path`() {
-        assumeTrue("dictionary not built", File("../app/src/main/assets/databases/dictionary.db").exists())
+        BundledAssets.assume()
         val context: Context = ApplicationProvider.getApplicationContext()
         context.deleteDatabase(ProgressStore.NAME)
         // The unit-test assets carry no xz parts, so the built dictionary is installed as the app would have.
@@ -34,7 +33,6 @@ class EndPageNextBundledTest {
         context.getSharedPreferences("dictionary", Context.MODE_PRIVATE).edit().putString(DictionaryInstall.COPIED, identity).commit()
         // The built stories (:core:storyAssets), which the app packs under assets' stories/.
         val built = File("../core/build/generated/storyAssets")
-        assumeTrue("stories not built", built.exists())
         val repo = Repository(context, { name -> if (name.startsWith("stories/")) File(built, name.removePrefix("stories/")).inputStream() else context.assets.open(name) })
         repo.setReadLevel(5, now)
 

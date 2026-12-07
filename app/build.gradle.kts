@@ -197,6 +197,16 @@ tasks.withType<Test>().configureEach {
     jvmArgumentProviders.add(RobolectricOffline(files(robolectricJars)))
 }
 
+// The bundled-stories tests (*BundledTest, LessonLeadFitsTest) read the built dictionary and :core:storyAssets, and
+// skip without them. -Pbundled=required (Check pull request, release) builds the stories first and makes a missing
+// one fail them (BundledAssets), so they can't pass unrun. It needs the dictionary built.
+if (findProperty("bundled") == "required") {
+    tasks.withType<Test>().configureEach {
+        dependsOn(":core:storyAssets")
+        systemProperty("jstudy.bundled", "required")
+    }
+}
+
 dependencies {
     implementation(project(":core"))
 

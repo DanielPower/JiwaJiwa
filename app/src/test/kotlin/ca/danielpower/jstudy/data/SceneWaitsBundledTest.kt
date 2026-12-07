@@ -10,7 +10,6 @@ import ca.danielpower.jstudy.core.sceneWaits
 import ca.danielpower.jstudy.ui.homeBranch
 import java.io.File
 import org.junit.Assert.assertEquals
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -35,9 +34,7 @@ class SceneWaitsBundledTest {
 
     @Test
     fun `no story set in the foundation opens before the chapter it carries on from, from any setup`() {
-        assumeTrue("dictionary not built", File("../app/src/main/assets/databases/dictionary.db").exists())
-        val built = File("../core/build/generated/storyAssets")
-        assumeTrue("stories not built", built.exists())
+        BundledAssets.assume()
         val problems = setups.flatMap(::leaks)
         assertEquals(problems.joinToString("\n"), emptyList<String>(), problems)
     }

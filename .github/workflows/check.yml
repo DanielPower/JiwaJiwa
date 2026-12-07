@@ -62,6 +62,11 @@ jobs:
       - name: Check the stories
         run: ./gradlew :core:test
 
+      # The app's tests that read the built stories (*BundledTest, LessonLeadFitsTest) skip in test.yml, which builds
+      # no dictionary. -Pbundled=required builds the stories first and fails them if anything is missing.
+      - name: Check gating against the bundled stories
+        run: ./gradlew -Pbundled=required :app:testDebugUnitTest --tests '*BundledTest' --tests '*LessonLeadFitsTest'
+
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
@@ -69,6 +74,7 @@ jobs:
           path: |
             core/build/reports/tests/test
             core/build/reports/story-path.txt
+            app/build/reports/tests/testDebugUnitTest
           retention-days: 14
 
       # The release build runs the same checks as a real release. The debug
