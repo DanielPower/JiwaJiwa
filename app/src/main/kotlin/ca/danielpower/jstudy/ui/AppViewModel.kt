@@ -286,7 +286,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         (home.dashboard.next as? NextUp.Read)?.chapter?.takeIf { it.item.added }?.let { repo.surfaceAdded(listOf(it.item)) }
         homeBuilt = home to HomeBuilt(home.dashboard.today, now(), repo.progressStamp())
         _screen.value = home
-        viewModelScope.launch(Dispatchers.IO) { repo.saveWordGraph() }
+        viewModelScope.launch(Dispatchers.IO) {
+            repo.saveWordGraph()
+            repo.fillSpellingsMet()
+        }
     }
 
     private fun homeBranch(d: Dashboard): SeriesEntry? = homeBranch(repo, d)

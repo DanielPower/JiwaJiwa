@@ -87,6 +87,37 @@ class WordsMetTest {
     }
 
     @Test
+    fun `a chapter meets each spelling of a word once, in the order it uses them`() {
+        // わかる first, then 分かった and 分かる again: two spellings met, the first as the card keeps it.
+        val wakaru = word("わかる", "わかる", "わかる", 1606560)
+        val wakatta = word("分かった", "分かる", "わかった", 1606560)
+        val again = word("分かる", "分かる", "わかる", 1606560)
+        val aku = word("空いて", "空く", "あいて", 1586270, sense = 3, gloss = "to be vacant")
+        val met = MetWord.spellingsIn(listOf(listOf(wakaru, period, aku), listOf(wakatta, again, period)))
+        assertEquals(mapOf(1606560L to listOf(MetWord("わかる"), MetWord("分かる")), 1586270L to listOf(MetWord("空く", 3, "to be vacant"))), met)
+        assertEquals(MetWord.firstIn(listOf(listOf(wakaru, period, aku), listOf(wakatta))), met.mapValues { it.value.first() })
+    }
+
+    @Test
+    fun `a kanji page lists a word by the first spelling met with that kanji`() {
+        val wakaru = listOf("分" to "わ", "かる" to null)
+        // わかる met first, then 分かる (#1141): on 分's page as 分かる.
+        val met = listOf(MetWord("わかる"), MetWord("分かる"))
+        assertEquals(MetWord("分かる") to wakaru, MetWord.onKanji(met, "分", wakaru, "分かる", "わかる"))
+        // Only ever met in kana: on no kanji page, as before.
+        assertNull(MetWord.onKanji(listOf(MetWord("わかる")), "分", wakaru, "分かる", "わかる"))
+        // 空く, then 開く, one entry: on both, each with its own spelling and sense.
+        val hiraku = listOf("開" to "あ", "く" to null)
+        val both = listOf(MetWord("空く", 3, "to be vacant"), MetWord("開く"))
+        assertEquals(MetWord("空く", 3, "to be vacant") to listOf("空" to "あ", "く" to null), MetWord.onKanji(both, "空", hiraku, "開く", "あく"))
+        assertEquals(MetWord("開く") to hiraku, MetWord.onKanji(both, "開", hiraku, "開く", "あく"))
+        assertNull(MetWord.onKanji(both, "明", hiraku, "開く", "あく"))
+        // Nothing met (marked known, imported, filled by level): the dictionary's spelling, as before.
+        assertEquals(null to hiraku, MetWord.onKanji(emptyList(), "開", hiraku, "開く", "あく"))
+        assertNull(MetWord.onKanji(emptyList(), "空", hiraku, "開く", "あく"))
+    }
+
+    @Test
     fun `the pane marks the sense meant here, numbers the rest, and leaves a lone sense bare`() {
         assertEquals(StoryGloss.PaneMark.Here, StoryGloss.paneMark(null, 3))
         assertEquals(StoryGloss.PaneMark.Number(0), StoryGloss.paneMark(0, 3))

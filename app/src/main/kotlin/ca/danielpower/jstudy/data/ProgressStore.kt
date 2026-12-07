@@ -130,6 +130,10 @@ class ProgressStore(
         db.delete("word_progress", "word_id = ?", arrayOf(from.toString()))
         db.execSQL("INSERT OR IGNORE INTO reading_met (word_id, reading) SELECT ?, reading FROM reading_met WHERE word_id = ?", arrayOf<Any>(to, from))
         db.delete("reading_met", "word_id = ?", arrayOf(from.toString()))
+        if (hasColumn(db, "spelling_met", "word_id")) {
+            db.execSQL("INSERT OR IGNORE INTO spelling_met (word_id, spelling, sense, gloss, met_at) SELECT ?, spelling, sense, gloss, met_at FROM spelling_met WHERE word_id = ?", arrayOf<Any>(to, from))
+            db.delete("spelling_met", "word_id = ?", arrayOf(from.toString()))
+        }
         if (hasColumn(db, "fill_status", "word_id")) {
             db.execSQL("INSERT OR IGNORE INTO fill_status (word_id, status, day, answered) SELECT ?, status, day, answered FROM fill_status WHERE word_id = ?", arrayOf<Any>(to, from))
             db.delete("fill_status", "word_id = ?", arrayOf(from.toString()))
@@ -202,6 +206,7 @@ class ProgressStore(
         createKana(db)
         createReadingMet(db)
         createFillStatus(db)
+        createSpellingMet(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -258,6 +263,12 @@ class ProgressStore(
         if (oldVersion < 18 && hasColumn(db, "card", "id") && !hasColumn(db, "card", "reading_held")) {
             db.execSQL("ALTER TABLE card ADD COLUMN reading_held INTEGER NOT NULL DEFAULT 0")
             backfillHeld(db)
+        }
+        // Version 19: every spelling a word was met in, which kanji pages go by (#1141). The chapters already read
+        // fill it once Home is showing, and each card's first meeting with them ([backfillSpellings]).
+        if (oldVersion < 19) {
+            createSpellingMet(db)
+            if (hasColumn(db, "kv", "key")) db.execSQL("INSERT OR REPLACE INTO kv (key, value) VALUES ('${SavedKeys.BACKFILL_SPELLINGS}', '1')")
         }
     }
 
@@ -368,6 +379,88 @@ class ProgressStore(
             )
             """,
         )
+    }
+
+    /**
+     * Each spelling a word was met in a story (core [MetWord.spellingsIn]), with the sense that first use of it
+     * meant and when (#1141): わかる and later 分かる. Kept by word, as [createReadingMet] is, so resetting a word
+     * keeps where you met it, and read only by a kanji page, which lists the word under the kanji of each; the
+     * card keeps only the first ([meetWords]).
+     */
+    private fun createSpellingMet(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS spelling_met (
+                word_id INTEGER NOT NULL,
+                spelling TEXT NOT NULL,
+                sense INTEGER,
+                gloss TEXT,
+                met_at INTEGER NOT NULL,
+                PRIMARY KEY (word_id, spelling)
+            )
+            """,
+        )
+    }
+
+    /**
+     * The spellings [met] in a chapter finished at [at], each word's in the order met. A spelling already met keeps
+     * its meeting, unless this one is earlier: the backfill reads chapters after later ones may have been finished.
+     */
+    fun meetSpellings(db: SQLiteDatabase, met: Map<Long, List<MetWord>>, at: Long) {
+        val insert = db.compileStatement("INSERT OR IGNORE INTO spelling_met (word_id, spelling, sense, gloss, met_at) VALUES (?, ?, ?, ?, ?)")
+        val earlier = db.compileStatement("UPDATE spelling_met SET sense = ?, gloss = ?, met_at = ? WHERE word_id = ? AND spelling = ? AND met_at > ?")
+        fun bindMeaning(s: android.database.sqlite.SQLiteStatement, from: Int, word: MetWord) {
+            word.sense?.let { s.bindLong(from, it.toLong()) } ?: s.bindNull(from)
+            word.gloss?.let { s.bindString(from + 1, it) } ?: s.bindNull(from + 1)
+        }
+        for ((id, words) in met) for (word in words) {
+            insert.bindLong(1, id)
+            insert.bindString(2, word.spelling)
+            bindMeaning(insert, 3, word)
+            insert.bindLong(5, at)
+            if (insert.executeInsert() != -1L) continue
+            bindMeaning(earlier, 1, word)
+            earlier.bindLong(3, at)
+            earlier.bindLong(4, id)
+            earlier.bindString(5, word.spelling)
+            earlier.bindLong(6, at)
+            earlier.executeUpdateDelete()
+        }
+    }
+
+    /** Every spelling each word was met in ([meetSpellings]), the first met first; every word for null [ids]. */
+    fun spellingsMet(ids: Collection<Long>? = null): Map<Long, List<MetWord>> {
+        if (ids != null && ids.isEmpty()) return emptyMap()
+        val only = ids?.let { " WHERE word_id IN (${it.joinToString(",")})" }.orEmpty()
+        return readableDatabase.rawQuery("SELECT word_id, spelling, sense, gloss FROM spelling_met$only ORDER BY met_at, rowid", null).use { c ->
+            val out = LinkedHashMap<Long, MutableList<MetWord>>()
+            while (c.moveToNext()) {
+                out.getOrPut(c.getLong(0)) { ArrayList(1) }
+                    .add(MetWord(c.getString(1), if (c.isNull(2)) null else c.getInt(2), if (c.isNull(3)) null else c.getString(3)))
+            }
+            out
+        }
+    }
+
+    /**
+     * Once, after the upgrade to version 19: the spellings of every chapter already read, as finishing it would have
+     * met them, at when it was read. [spellings] gives a read story's (none for a grammar page or a warm-up). Then
+     * each card's first meeting ([meetWords]) where no chapter gave it (a chapter's text changed since), as the
+     * first met, so every word with one has at least that.
+     */
+    fun backfillSpellings(spellings: (StoryRow) -> Map<Long, List<MetWord>>) {
+        if (getValue(SavedKeys.BACKFILL_SPELLINGS) == null) return
+        val read = slimRows("read_at IS NOT NULL", null).values.sortedBy { it.readAt }
+        val met = read.map { it to spellings(it) }
+        transaction { db ->
+            for ((row, words) in met) meetSpellings(db, words, row.readAt ?: 0)
+            db.execSQL(
+                "INSERT OR IGNORE INTO spelling_met (word_id, spelling, sense, gloss, met_at) " +
+                    "SELECT word_id, met_spelling, met_sense, met_gloss, 0 FROM card WHERE direction = ? AND met_spelling IS NOT NULL",
+                arrayOf<Any>(Direction.RECOGNITION.value),
+            )
+            db.delete("kv", "key = ?", arrayOf(SavedKeys.BACKFILL_SPELLINGS))
+        }
     }
 
     /** The readings you've met of words [ids]. */
@@ -1088,7 +1181,7 @@ class ProgressStore(
 
     companion object {
         const val NAME = "progress.db"
-        const val VERSION = 18
+        const val VERSION = 19
 
         /**
          * A level-filled word's Japanese → English card whose first review, which the daily budget holds

@@ -11,6 +11,7 @@ import ca.danielpower.jstudy.core.KanaState
 import ca.danielpower.jstudy.core.LessonPiece
 import ca.danielpower.jstudy.core.Lessons
 import ca.danielpower.jstudy.core.MetReading
+import ca.danielpower.jstudy.core.MetWord
 import ca.danielpower.jstudy.core.Narration
 import ca.danielpower.jstudy.core.NarrationLine
 import ca.danielpower.jstudy.core.PathStory
@@ -280,6 +281,13 @@ internal class ChapterReader(
      */
     fun readingsIn(story: StoryRef): Set<MetReading> =
         if (catalog.chapter(story.pathId) == null || paths.isWarmUp(story)) emptySet() else ReadingsMet.meetIn(paragraphs(story).flatten())
+
+    /**
+     * Every spelling finishing chapter [story] meets its words in ([MetWord.spellingsIn], #1141), for kanji pages.
+     * None for a grammar page or a warm-up, as [readingsIn].
+     */
+    fun spellingsIn(story: StoryRef): Map<Long, List<MetWord>> =
+        if (catalog.chapter(story.pathId) == null || paths.isWarmUp(story)) emptyMap() else MetWord.spellingsIn(paragraphs(story))
 
     /**
      * Whether chapter [story] is the first kana warm-up and you've never tapped a word: its
