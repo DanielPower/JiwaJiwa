@@ -1,0 +1,339 @@
+{
+  "title": "Next door",
+  "plot": "Wakaba's neighbor Towa flies to Paris and London for a week and leaves her cat Goma in Wakaba's care. On the first night, Goma gets out.",
+  "meets": [
+    {
+      "name": "ワカバ",
+      "about": "Narrates; 20, a university student, living alone in a small flat in Tokyo",
+      "voice": "woman",
+      "pitch": 1.08
+    },
+    {
+      "name": "トワ",
+      "about": "Wakaba's neighbor, 28, a flight attendant; calm, and never in a hurry",
+      "voice": "woman",
+      "pitch": 0.95
+    }
+  ],
+  "paragraphs": [
+    [
+      [
+        "私はワカバ。",
+        "I'm Wakaba."
+      ],
+      [
+        "大学に行っている。",
+        "I go to university."
+      ],
+      [
+        "今は夏で、大学は休み。",
+        "It's summer now, and the university is on break."
+      ]
+    ],
+    [
+      [
+        "隣の部屋には、トワさんがいる。",
+        "Towa lives in the flat next door."
+      ],
+      [
+        "トワさんの仕事は、空の上。",
+        "Towa's job is up in the sky."
+      ],
+      [
+        "いつも忙しくて、あまり部屋にいない。",
+        "She's always busy, and isn't home much."
+      ]
+    ],
+    [
+      [
+        "トワさんの部屋には、猫がいる。",
+        "There's a cat in Towa's flat."
+      ],
+      [
+        "名前は、ゴマ。",
+        "His name is Goma."
+      ],
+      [
+        "トワさんの写真には、いつもゴマがいる。",
+        "Goma's in all of Towa's photos."
+      ]
+    ],
+    [
+      [
+        "夏の夜、トワさんが来た。",
+        "One summer night, Towa came over."
+      ]
+    ],
+    [
+      [
+        "トワ|「ワカバちゃん、こんばんは。」",
+        "\"Evening, Wakaba.\""
+      ],
+      [
+        "トワ|「ちょっと、お願いがある。」",
+        "\"I have a little favor to ask.\""
+      ]
+    ],
+    {
+      "note": "ワカバちゃん: ちゃん is a friendly, familiar さん, used for children and close friends, and by older people for younger ones."
+    },
+    [
+      [
+        "トワ|「明日から、仕事でパリ。」",
+        "\"From tomorrow I'm in Paris for work.\""
+      ],
+      [
+        "トワ|「パリに三日、それから、ロンドンに三日。」",
+        "\"Three days in Paris, then three in London.\""
+      ],
+      [
+        "ワカバ|「すごい！かっこいい！」",
+        "\"Wow! That's so cool!\""
+      ]
+    ],
+    [
+      [
+        "トワ|「ゴマのご飯、お願いできる？」",
+        "\"Could you feed Goma for me?\""
+      ],
+      [
+        "トワ|「朝と夜だけ。」",
+        "\"Just morning and night.\""
+      ],
+      [
+        "ワカバ|「はい！大丈夫です！」",
+        "\"Sure! No problem!\""
+      ]
+    ],
+    [
+      [
+        "トワ|「ありがとう。ゴマは、いい猫だよ。」",
+        "\"Thanks. Goma's a good cat.\""
+      ],
+      [
+        "トワ|「何もしないから、大丈夫。」",
+        "\"He never does anything, so you'll be fine.\""
+      ],
+      [
+        "トワ|「私の一番の友達。よろしくね。」",
+        "\"He's my best friend. Take care of him.\""
+      ]
+    ],
+    [
+      [
+        "トワさんは、いつも静かで、優しい。",
+        "Towa is always calm, and kind."
+      ],
+      [
+        "ゴマも、静かな猫だ。",
+        "Goma's a calm cat too."
+      ],
+      [
+        "たぶん。",
+        "Probably."
+      ]
+    ],
+    [
+      [
+        "次の日の朝、トワさんの部屋に行った。",
+        "The next morning, I went to Towa's flat."
+      ],
+      [
+        "ゴマが、私を見ている。",
+        "Goma was looking at me."
+      ],
+      [
+        "大きい猫だ。",
+        "He's a big cat."
+      ],
+      [
+        "顔が、ちょっと怖い。",
+        "His face is a little scary."
+      ]
+    ],
+    [
+      [
+        "ワカバ|「ゴマ、おはよう。ご飯だよ。」",
+        "\"Morning, Goma. Breakfast.\""
+      ]
+    ],
+    [
+      [
+        "ゴマは、何も言わない。",
+        "Goma didn't say anything."
+      ],
+      [
+        "でも、ご飯はたくさん食べた。",
+        "But he ate a lot."
+      ]
+    ],
+    [
+      [
+        "ワカバ|「いい猫だね。じゃあ、また夜ね。」",
+        "\"Good cat. See you tonight, then.\""
+      ]
+    ],
+    [
+      [
+        "いい仕事だ。",
+        "It's a nice job."
+      ],
+      [
+        "毎日、朝と夜だけ。",
+        "Just morning and night, every day."
+      ],
+      [
+        "私にもできる。",
+        "Even I can do it."
+      ]
+    ],
+    [
+      [
+        "夜、また部屋に行った。",
+        "At night, I went to the flat again."
+      ],
+      [
+        "ゴマは、もう私の前にいた。",
+        "Goma was already right in front of me."
+      ],
+      [
+        "私を見た。",
+        "He looked at me."
+      ],
+      [
+        "それから、外に出た。",
+        "Then he went outside."
+      ]
+    ],
+    [
+      [
+        "ワカバ|「あ。ゴマ？」",
+        "\"Oh. Goma?\""
+      ],
+      [
+        "ワカバ|「ゴマ！ゴマ、待って！」",
+        "\"Goma! Goma, wait!\""
+      ]
+    ],
+    [
+      [
+        "ゴマは、もういない。",
+        "Goma was already gone."
+      ]
+    ],
+    [
+      [
+        "外は、夜も暑い。",
+        "Even at night, it was hot out."
+      ],
+      [
+        "私は、ずっとゴマを呼んだ。",
+        "I called for Goma for ages."
+      ],
+      [
+        "駅の近くも、コンビニの前も、公園も見た。",
+        "I looked near the station, outside the konbini, in the park."
+      ],
+      [
+        "コンビニの人にも聞いた。",
+        "I asked at the konbini too."
+      ]
+    ],
+    [
+      [
+        "男の人|「猫？今日は見ていないなあ。」",
+        "\"A cat? Haven't seen one today.\""
+      ]
+    ],
+    [
+      [
+        "汗がすごい。",
+        "I was dripping with sweat."
+      ],
+      [
+        "でも、ゴマはどこにもいない。",
+        "But Goma wasn't anywhere."
+      ]
+    ],
+    [
+      [
+        "ワカバ|「ゴマ！」",
+        "\"Goma!\""
+      ],
+      [
+        "ワカバ|「ゴマ、ご飯だよ！」",
+        "\"Goma, dinner!\""
+      ],
+      [
+        "ワカバ|「ゴマ、どこ？ゴマ、お願い！」",
+        "\"Goma, where are you? Goma, please!\""
+      ]
+    ],
+    [
+      [
+        "誰も来ない。",
+        "Nobody came."
+      ],
+      [
+        "猫も来ない。",
+        "No cat either."
+      ]
+    ],
+    [
+      [
+        "部屋に帰った。",
+        "I went back to my flat."
+      ],
+      [
+        "それから、電話が来た。",
+        "Then my phone rang."
+      ],
+      [
+        "トワさんだ。",
+        "It was Towa."
+      ]
+    ],
+    [
+      [
+        "トワ|「パリだよ！ゴマ、元気？」",
+        "\"I'm in Paris! How's Goma?\""
+      ]
+    ],
+    [
+      [
+        "トワさんの声は、いつもと同じ。",
+        "Towa sounded the same as always."
+      ],
+      [
+        "静かで、優しい。",
+        "Calm, and kind."
+      ]
+    ],
+    [
+      [
+        "私は、夜の空を見た。",
+        "I looked up at the night sky."
+      ]
+    ],
+    [
+      [
+        "ワカバ|「元気です！」",
+        "\"He's great!\""
+      ]
+    ],
+    [
+      [
+        "電話が終わった。",
+        "The call ended."
+      ],
+      [
+        "隣の部屋は、今日も静かだ。",
+        "The flat next door was quiet again tonight."
+      ],
+      [
+        "本当に、どうする、私。",
+        "Seriously, what now?"
+      ]
+    ]
+  ]
+}
