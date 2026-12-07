@@ -1,0 +1,86 @@
+package ca.danielpower.jstudy.core
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class WordsMetTest {
+    private fun word(surface: String, lemma: String, reading: String, id: Long, sense: Int? = null, gloss: String? = null) =
+        ReadingWord(surface, lemma, reading, WordKind.WORD, id, emptyList(), listOf(Ruby(surface, reading)), sense = sense, gloss = gloss)
+
+    private val period = ReadingWord("。", "。", "。", WordKind.PUNCTUATION, null, emptyList(), listOf(Ruby("。", null)))
+
+    @Test
+    fun `a chapter meets each word at its first use, with the spelling it wrote and the sense that use meant`() {
+        // The Interview 1: 家の部屋が一つ、空く, the repair's "to be vacant" (#1021); then 開いた later in the chapter.
+        val aku = word("空く", "空く", "あく", 1586270, sense = 3, gloss = "to be vacant")
+        val aita = word("開いた", "開く", "あいた", 1586270)
+        val met = MetWord.firstIn(listOf(listOf(aku, period), listOf(aita, period)))
+        assertEquals(mapOf(1586270L to MetWord("空く", 3, "to be vacant")), met)
+    }
+
+    @Test
+    fun `a use in the word's usual sense meets it with no sense, so the card keeps the stories' pin`() {
+        val atta = word("会った", "会う", "あった", 1198180)
+        assertEquals(MetWord("会う"), MetWord.firstIn(listOf(listOf(atta))).getValue(1198180))
+        // 合う is another entry: met on its own.
+        val au = word("合う", "合う", "あう", 1284430)
+        assertEquals(setOf(1198180L, 1284430L), MetWord.firstIn(listOf(listOf(atta, au))).keys)
+    }
+
+    @Test
+    fun `a line's pin isn't kept as the word's meeting, and survives the built text`() {
+        // The name's bare 違う。 is pinned "to be wrong" for that line alone (#888): the card keeps 違う's own sense.
+        val chigau = word("違う", "違う", "ちがう", 1430770, sense = 1, gloss = "to be wrong").copy(linePin = true)
+        assertEquals(MetWord("違う"), MetWord.firstIn(listOf(listOf(chigau))).getValue(1430770))
+        val read = StoryText.parse(StoryText.write(mapOf("the-band/the-name" to listOf(listOf(chigau)))).values.single())
+        assertEquals(chigau, read.getValue("the-band/the-name").single().single())
+        // A repair's sense is kept: it's the word's, wherever it's used so.
+        val aku = word("空く", "空く", "あく", 1586270, sense = 3, gloss = "to be vacant")
+        val again = StoryText.parse(StoryText.write(mapOf("the-interview/the-poster" to listOf(listOf(aku)))).values.single())
+        assertEquals(false, again.getValue("the-interview/the-poster").single().single().linePin)
+    }
+
+    @Test
+    fun `names, grammar and words with no entry aren't met`() {
+        val name = ReadingWord("ユキ", "ユキ", "ゆき", WordKind.NAME, null, emptyList(), listOf(Ruby("ユキ", null)))
+        assertEquals(emptyMap(), MetWord.firstIn(listOf(listOf(name, period))))
+    }
+
+    @Test
+    fun `a spelling's furigana fits the reading around its kana`() {
+        assertEquals(listOf(Ruby("空", "あ"), Ruby("く", null)), MetWord.fit("空く", "あく"))
+        assertEquals(listOf(Ruby("引", "ひ"), Ruby("っ", null), Ruby("越", "こ"), Ruby("す", null)), MetWord.fit("引っ越す", "ひっこす"))
+        assertEquals(listOf(Ruby("会議", "かいぎ")), MetWord.fit("会議", "かいぎ"))
+        assertEquals(listOf(Ruby("遭", "あ"), Ruby("う", null)), MetWord.fit("遭う", "あう"))
+        // A reading the spelling doesn't have: no furigana, so the card keeps the dictionary's spelling.
+        assertNull(MetWord.fit("空く", "すいた"))
+        assertNull(MetWord.fit("あく", "あく"))
+    }
+
+    @Test
+    fun `a card heads a word with another kanji spelling it was met in, and only that`() {
+        // 開く is the entry's heading; the learner met 空く.
+        assertEquals(listOf(Ruby("空", "あ"), Ruby("く", null)), MetWord.kanjiOnCard("空く", "開く", "あく"))
+        assertEquals(listOf(Ruby("遭", "あ"), Ruby("う", null)), MetWord.kanjiOnCard("遭う", "会う", "あう"))
+        // The dictionary's own spelling, kana (the card heads those itself), a noun met as a verb, or nothing met.
+        assertNull(MetWord.kanjiOnCard("開く", "開く", "あく"))
+        assertNull(MetWord.kanjiOnCard("ついに", "遂に", "ついに"))
+        assertNull(MetWord.kanjiOnCard("運転する", "運転", "うんてん"))
+        assertNull(MetWord.kanjiOnCard(null, "開く", "あく"))
+    }
+
+    @Test
+    fun `the pane marks the sense meant here, numbers the rest, and leaves a lone sense bare`() {
+        assertEquals(StoryGloss.PaneMark.Here, StoryGloss.paneMark(null, 3))
+        assertEquals(StoryGloss.PaneMark.Number(0), StoryGloss.paneMark(0, 3))
+        assertEquals(StoryGloss.PaneMark.None, StoryGloss.paneMark(null, 1))
+        // 空く's pane, the repair's sense first: Here, then 1 and 2.
+        val aku = StoryGloss(listOf(listOf("to open (e.g. doors)"), listOf("to open (e.g. business, etc.)"), listOf("to be empty"), listOf("to be vacant")), pinnedSense = 3)
+        val lines = aku.pane()
+        assertEquals(
+            listOf(StoryGloss.PaneMark.Here, StoryGloss.PaneMark.Number(0), StoryGloss.PaneMark.Number(1)),
+            lines.map { (number, _) -> StoryGloss.paneMark(number, lines.size) },
+        )
+    }
+}

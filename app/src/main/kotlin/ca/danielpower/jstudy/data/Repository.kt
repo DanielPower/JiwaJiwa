@@ -57,6 +57,7 @@ import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.core.WordProgress
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.MetReading
+import ca.danielpower.jstudy.core.MetWord
 import ca.danielpower.jstudy.core.ReadingsMet
 import ca.danielpower.jstudy.core.Ruby
 import ca.danielpower.jstudy.core.CastMember
@@ -2034,10 +2035,21 @@ class Repository internal constructor(
                 readWords(story, lookedUp, now)
                 forgetWords(forgotten, now)
                 store.meetReadings(readingsIn(story))
-                startStoryWords(story, now)
+                startStoryWords(story, now).also { meetWords(story) }
             }
         }
     }
+
+    /**
+     * Each word with a card that chapter [story] uses keeps how it first met it there, if it had no
+     * meeting yet ([ProgressStore.meetWords], #1035): its card shows that spelling and sense from now on.
+     */
+    private fun meetWords(story: SavedStory) {
+        store.transaction { db -> store.meetWords(db, MetWord.firstIn(paragraphs(story))) }
+    }
+
+    /** How word [wordId] was first met in a story, which its card shows ([Word.asMet]); null before a chapter met it. */
+    fun metWord(wordId: Long): MetWord? = store.metWord(wordId)
 
     /**
      * Finishing a story: its words you haven't started, or said you know,
@@ -2067,8 +2079,11 @@ class Repository internal constructor(
     /** Undo [knowStartedWord]: new again, as the story started it. */
     fun unknowStartedWord(wordId: Long, now: Long) {
         store.writing {
+            // The chapter just met it, and that meeting stays with its card.
+            val met = store.metWord(wordId)
             reset(wordId)
             start(wordId, now)
+            if (met != null) store.transaction { db -> store.meetWords(db, mapOf(wordId to met)) }
         }
     }
 

@@ -36,8 +36,10 @@ blocked there), so CI is the build check. Keep logic in `core` where you can.
 - Plain `SQLiteOpenHelper`, not Room (avoids KSP and prepackaged-DB schema
   validation). Settings live in the progress DB's `kv` table, not DataStore,
   so a backup carries them.
-- `ProgressStore.VERSION` is 13 (11 dropped old settings, 12 added the
-  `kana` and `kana_log` tables, 13 cleared more old settings). The `story`
+- `ProgressStore.VERSION` is 16 (11 dropped old settings, 12 added the
+  `kana` and `kana_log` tables, 13 cleared more old settings, 14 added
+  `reading_met`, 15 `fill_status`, 16 the recognition card's nullable
+  `met_spelling`, `met_sense` and `met_gloss`, #1035). The `story`
   table's `read_ms` is no longer written but stays, since Android 8's SQLite
   can't drop a column. Schema changes need an `onUpgrade` step, and
   backups from older versions must still restore (they're upgraded when
@@ -165,7 +167,7 @@ so CI caches them, and local runs get them through Gradle too, with no
 separate download to fail on a 429; update them with Robolectric's version or
 the sdk.
 `ProgressStoreTest` covers the
-DB layer including its migrations (3 → 4, 7 → 8, 8 → 9, 9 → 10, 10 → 11, 11 → 12, 12 → 13); add a migration test with
+DB layer including its migrations (3 → 4, 7 → 8, 8 → 9, 9 → 10, 10 → 11, 11 → 12, 12 → 13, 13 → 14, 15 → 16); add a migration test with
 any schema change. `RepositoryFixture` builds a `Repository` over a fresh progress DB, a
 ten-word dictionary and five small chapters in place of the generated
 `stories/` assets (which unit tests don't have), through the constructor's

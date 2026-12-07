@@ -74,6 +74,26 @@ class StoryGloss(
     }
 
     /**
+     * What the pane puts before one of its sense lines ([pane]), given the line's [number] there and how
+     * many [lines] it shows: the word page's number; [PaneMark.Here] for the sense this use means when
+     * it isn't the first (a chapter's pin, a repair's or a line's), so it reads as the meaning in this
+     * sentence, not a heading over a list that starts at 1 (#1035); or nothing for a word's only sense.
+     */
+    sealed interface PaneMark {
+        data class Number(val number: Int) : PaneMark
+        data object Here : PaneMark
+        data object None : PaneMark
+    }
+
+    companion object {
+        fun paneMark(number: Int?, lines: Int): PaneMark = when {
+            number != null -> PaneMark.Number(number)
+            lines > 1 -> PaneMark.Here
+            else -> PaneMark.None
+        }
+    }
+
+    /**
      * A row in the Dictionary or on a kanji page: the meaning it leads with, and the first sense after it,
      * quieter, when that's another one (#363). Before a chapter you've read has the word ([met] false), the
      * dictionary's first sense as it is; after, the story's sense, its pinned gloss first.

@@ -66,6 +66,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -840,7 +841,7 @@ private fun CardMeaning(word: Word, large: Boolean) {
 }
 
 @Composable
-internal fun MeaningLine(numeral: String?, text: String, info: String? = null, compact: Boolean = false) {
+internal fun MeaningLine(numeral: String?, text: String, info: String? = null, compact: Boolean = false, label: String? = null) {
     // Compact for the story reader's pane, where space is short.
     val size = if (compact) 16.sp else 19.sp
     Row {
@@ -856,7 +857,14 @@ internal fun MeaningLine(numeral: String?, text: String, info: String? = null, c
             )
         }
         Column(Modifier.weight(1f)) {
-            Text(text, fontSize = size, lineHeight = if (compact) 21.sp else 26.sp)
+            // A label ("Here:") goes before the text, in the numerals' bold, quieter ink.
+            val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+            val shown = if (label == null) AnnotatedString(text) else buildAnnotatedString {
+                withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = labelColor)) { append(label) }
+                append(" ")
+                append(text)
+            }
+            Text(shown, fontSize = size, lineHeight = if (compact) 21.sp else 26.sp)
             if (info != null) {
                 Text(info, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

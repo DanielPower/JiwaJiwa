@@ -195,6 +195,26 @@ Study and scheduling:
   table (明後日 あさって, 鶏肉 とりにく; core `StoryReadings.EVERYDAY`,
   #781), the pane keeping the formal reading as "also みょうごにち"; a
   chapter pin that repeats it fails the check. No example sentences or pitch accent yet.
+- Rule change (#1035, option 1; Lesson Planner): a card shows the word
+  as the learner **first met** it in a story, still one card per JMdict
+  entry. Finishing a chapter keeps, on each of its words' Japanese →
+  English card that has none yet, the dictionary form as the chapter
+  wrote it and the sense and gloss a token repair gave that first use
+  (core `MetWord`, the card's nullable `met_spelling`, `met_sense`,
+  `met_gloss`, progress DB version 16). A line's pin (#890) is never
+  kept (`ReadingWord.linePin`, `"lp"` in `read/`). Both cards then head
+  the word with that spelling when it's another kanji spelling of the
+  entry, its furigana fitted to the reading (空く あく, not the entry's
+  開く; `Word.asMet`). The sense: a card pin (`senses.json`,
+  `glosses.json`, pairs.json) is for the entry's own spelling and wins
+  there (もう first met in もう一回 stays "already"); otherwise the card
+  leads with the sense met (空く "to be vacant"), found by its gloss, as
+  a dictionary update can move it. The other senses stay on the word's
+  page. A later meeting in another spelling or sense changes nothing.
+  There's no migration: a card with nothing kept shows as before, and its
+  next chapter fills it in. The reader's pane heads the sense a use
+  means, when it isn't the first, "Here:" (core `StoryGloss.paneMark`),
+  over the numbered senses.
 
 Kana (back 2026-10-20, Daniel; first removed 2026-10-17, progress DB
 version 9 deleted the old kana cards):
