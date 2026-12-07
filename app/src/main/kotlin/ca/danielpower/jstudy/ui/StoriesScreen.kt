@@ -425,6 +425,7 @@ private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryVie
         add(ReadRow.Chips(state.genres, chip))
         val list = unfinished.filter(::inChip)
         // Every one you're reading shows, however many, so a started story is never folded under More (#1027).
+        // This relies on Library.rank putting the stories started() counts first.
         val going = list.count { started(it, state.place) }
         val top = maxOf(Library.SHOWN, going + minOf(1, list.size - going))
         list.take(top).forEach { add(story(it)) }
