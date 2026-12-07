@@ -35,19 +35,22 @@ class StorySourceTest {
         assertFailsWith<IllegalArgumentException> { StorySource.pathJson(root(listOf("Not A Slug"))) }
     }
 
-    /** "trip" with chapters a and b, and side-trip's moved in between, declared moved by [moved]; "after" follows trip. */
+    /**
+     * "trip" with chapters a and b, and side-trip's moved in between, declared moved by [moved]; "next" follows trip and
+     * "further" follows next, "late" follows trip's b, and "aside" its a.
+     */
     private fun movedRoot(moved: String): File {
         val root = root(listOf("a", "side-trip/side-trip", "b"), files = listOf("a", "b"))
         val series = File(root, "tools/stories/series")
         File(series, "side-trip").mkdirs()
         File(series, "side-trip/side-trip.json").writeText(File(series, "trip/a.json").readText())
         File(series, "trip/story.json").writeText("""{"title": "Trip", "blurb": "B", "chapters": ["a", "side-trip/side-trip", "b"], "moved": {$moved}}""")
-        for ((id, after) in listOf("next" to "trip", "aside" to "trip/a")) {
+        for ((id, after) in listOf("next" to "trip", "further" to "next", "late" to "trip/b", "aside" to "trip/a")) {
             File(series, id).mkdirs()
             File(series, "$id/a.json").writeText(File(series, "trip/a.json").readText())
             File(series, "$id/story.json").writeText("""{"title": "T", "blurb": "B", "after": ["$after"], "chapters": ["a"]}""")
         }
-        File(root, "tools/stories/stories.json").writeText("""["trip", "next", "aside"]""")
+        File(root, "tools/stories/stories.json").writeText("""["trip", "next", "further", "late", "aside"]""")
         return root
     }
 
@@ -61,8 +64,11 @@ class StorySourceTest {
         // A later chapter of the story, or one of a story that follows it, read before the move.
         assertTrue(passed("trip/b" to at - 1))
         assertTrue(passed("next/a" to at - 1))
+        // Further along: a story following one that follows it, or one following a chapter after it.
+        assertTrue(passed("further/a" to at - 1))
+        assertTrue(passed("late/a" to at - 1))
         // Read since: you came to it in order, and passing it by is your choice.
-        assertFalse(passed("trip/b" to at + 1, "next/a" to at + 1))
+        assertFalse(passed("trip/b" to at + 1, "next/a" to at + 1, "further/a" to at + 1, "late/a" to at + 1))
         // Nothing past it: partway through, or a story that branches off earlier.
         assertFalse(passed("trip/a" to at - 1, "aside/a" to at - 1))
         assertFalse(passed())

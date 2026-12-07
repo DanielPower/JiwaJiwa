@@ -81,7 +81,7 @@ jobs:
         run: |
           unzip -l app/build/outputs/apk/debug/app-debug.apk > apk.txt
           grep -q "assets/stories/path.json" apk.txt
-          grep -q "assets/stories/needs.json" apk.txt
+          grep -q "assets/stories/needs.bin" apk.txt
           grep -q "assets/stories/read/arrival.json" apk.txt
           grep -q "assets/stories/lines.json" apk.txt
           # The dictionary goes in as xz parts, without the raw database (#468).

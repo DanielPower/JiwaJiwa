@@ -280,7 +280,7 @@ class StoryPathTest {
         )
         val chapters = needs.keys.mapIndexed { i, id -> Chapter(PathStory(id, id, "", emptyList()), i + 1, null, emptyList()) }
         val written = StoryPath.writeNeeds(needs)
-        assertTrue("\"leads\":\"tara:5:2:14;te-kureru:3:0:9\"" in written, written)
+        assertTrue("tara:5:2:14;te-kureru:3:0:9" in written.decodeToString(), "the lead lines packed as one string")
         val read = StoryPath.parseNeeds(written, StoryCatalog(listOf(PathSeries("s", "S", "", emptyList(), chapters)), emptyList()))
         assertEquals(needs, read)
         assertEquals(leads, read.getValue("s/1").leads)

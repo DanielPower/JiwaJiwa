@@ -5,21 +5,15 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.add
-import kotlinx.serialization.json.addJsonArray
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.floatOrNull
-import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
-import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonArray
-import kotlinx.serialization.json.putJsonObject
 import java.time.Instant
 
 /**
@@ -263,18 +257,44 @@ data class StoryCatalog(
 
     /** Whether chapter [a] is read before [b]: earlier in the same story, or in the stories [b]'s story follows (`after`). */
     private fun readBefore(a: Pair<PathSeries, Chapter>, b: Pair<PathSeries, Chapter>): Boolean =
-        if (a.first.id == b.first.id) a.second.number < b.second.number else a.second.story.id in earlier(b.first, HashSet())
+        if (a.first.id == b.first.id) a.second.number < b.second.number else a.second.story.id in earlier(b.first)
+
+    private val firstSeries by lazy { HashMap<String, PathSeries>().apply { series.forEach { putIfAbsent(it.id, it) } } }
+
+    /** What an `after` [id] names: a story and all its chapters, or a story up to the chapter it names. */
+    private fun afterOf(id: String): Pair<PathSeries, Int>? =
+        firstSeries[id]?.let { it to it.chapters.size } ?: byChapter[id]?.let { (s, c) -> s to c.number }
 
     /** The ids of the chapters read before [series]: the stories it follows, or a story up to the chapter it names, and theirs. */
-    private fun earlier(series: PathSeries, seen: MutableSet<String>): Set<String> = buildSet {
+    private fun earlier(series: PathSeries, seen: MutableSet<String> = HashSet()): Set<String> = buildSet {
         if (!seen.add(series.id)) return@buildSet
         for (id in series.after) {
-            val (s, upTo) = this@StoryCatalog.series.firstOrNull { it.id == id }?.let { it to it.chapters.size }
-                ?: this@StoryCatalog.series.firstOrNull { s -> s.chapters.any { it.story.id == id } }?.let { s -> s to s.chapters.first { it.story.id == id }.number }
-                ?: continue
+            val (s, upTo) = afterOf(id) ?: continue
             s.chapters.take(upTo).forEach { add(it.story.id) }
             addAll(earlier(s, seen))
         }
+    }
+
+    // Each story's `after` as the stories it names, and the other way round, for [followingPast].
+    private val afters by lazy { series.associate { r -> r.id to r.after.mapNotNull(::afterOf) } }
+    private val followedBy by lazy {
+        HashMap<String, MutableList<String>>().apply { for ((r, to) in afters) for ((s, _) in to) getOrPut(s.id, ::ArrayList) += r }
+    }
+    private val following = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
+
+    /**
+     * The ids of the stories that have chapter [id] among their [earlier] ones: those naming it in their `after`,
+     * and every story that follows one of those. Worked out once a chapter: every chapter's row asks it of each moved
+     * chapter ([movedPast]), and walking every story's [earlier] for that grew with the square of the stories (#980).
+     */
+    private fun followingPast(id: String): Set<String> = following.getOrPut(id) {
+        val out = HashSet<String>()
+        val todo = ArrayDeque(afters.filter { (_, to) -> to.any { (s, upTo) -> s.chapters.take(upTo).any { it.story.id == id } } }.keys)
+        while (todo.isNotEmpty()) {
+            val r = todo.removeFirst()
+            if (out.add(r)) followedBy[r]?.let(todo::addAll)
+        }
+        out
     }
 
     /**
@@ -326,7 +346,7 @@ data class StoryCatalog(
     fun movedPast(series: PathSeries, chapter: Chapter, readAt: (String) -> Long?): Boolean {
         val at = series.moved[chapter.story.id] ?: return false
         val later = series.chapters.drop(chapter.number) +
-            this.series.filter { chapter.story.id in earlier(it, HashSet()) }.flatMap { it.chapters }
+            followingPast(chapter.story.id).let { past -> this.series.filter { it.id in past } }.flatMap { it.chapters }
         return later.any { c -> readAt(c.story.id)?.let { it < at } == true }
     }
 
@@ -495,7 +515,7 @@ data class StepNeeds(
     val grammar: Set<String>,
     /** The grammar points it teaches whatever you know: a chapter's word topic ([PathStory.teaches]). */
     val teaches: Set<String>,
-    /** [leads] as stories/needs.json writes them ([StoryPath.packLeads]). */
+    /** [leads] as stories/needs.bin writes them ([StoryPath.packLeads]). */
     val packedLeads: String = "",
     /**
      * The topics it brings in on its own story's walk ([StoryCatalog.broughtIn]): at most one, whose lesson
@@ -770,49 +790,27 @@ object StoryPath {
     }
 
     /**
-     * Each chapter's needs, as the story tools write them to stories/needs.json
-     * when the stories change, so the app doesn't read every chapter to find them.
-     * A word is its entry id, whose dictionary form is in "lemmas" (the form a chapter first
-     * writes it with), or the id and its form where a chapter's differs, or just the form when it
-     * has no entry. Each form is written once, not in every chapter that has the word: the app reads
-     * the whole file as it starts, and it grows with every chapter (#710).
+     * Each chapter's needs, as the story tools write them to stories/needs.bin ([NeedsFile]) when the stories
+     * change, so the app doesn't read every chapter to find them. The app reads the whole file as it starts,
+     * and it grows with every chapter (#710, #980).
      */
-    fun writeNeeds(needs: Map<String, StepNeeds>): String {
-        val lemmas = LinkedHashMap<Long, String>()
-        for (n in needs.values) for (w in n.words) if (w.wordId != null) lemmas.putIfAbsent(w.wordId, w.lemma)
-        val chapters = needs.entries.map { (id, n) ->
-            val entry = buildJsonObject {
-                put("running", n.running)
-                putJsonArray("grammar") { n.grammar.sorted().forEach { add(it) } }
-                if (n.brings.isNotEmpty()) putJsonArray("brings") { n.brings.forEach { add(it) } }
-                if (n.packedLeads.isNotEmpty()) put("leads", n.packedLeads)
-                putJsonArray("words") {
-                    for (w in n.words) when {
-                        w.wordId == null -> add(w.lemma)
-                        lemmas[w.wordId] == w.lemma -> add(w.wordId)
-                        else -> addJsonArray { add(w.wordId); add(w.lemma) }
-                    }
-                }
-            }
-            // A chapter a line, so a change to one shows as a change to its line.
-            " ${JsonPrimitive(id)}: $entry"
-        }
-        val table = buildJsonObject { for ((id, lemma) in lemmas.toSortedMap()) put(id.toString(), lemma) }
-        return (listOf(" ${JsonPrimitive(LEMMAS)}: $table") + chapters).joinToString(",\n", "{\n", "\n}\n")
-    }
-
-    /** The key of needs.json's table of each word's dictionary form, by id ([writeNeeds]); no chapter id is a bare word. */
-    internal const val LEMMAS = "lemmas"
+    fun writeNeeds(needs: Map<String, StepNeeds>): ByteArray = NeedsFile.write(needs)
 
     /** The needs [writeNeeds] wrote, with what each chapter teaches from [catalog]. */
-    fun parseNeeds(json: String, catalog: StoryCatalog): Map<String, StepNeeds> {
-        val root = NeedsReader(json).read()
-        return catalog.chapters.associate { (_, c) ->
-            val o = root[c.story.id] ?: error("stories/needs.json has no ${c.story.id}")
+    fun parseNeeds(bytes: ByteArray, catalog: StoryCatalog): Map<String, StepNeeds> = parseNeeds(bytes) { catalog }
+
+    /**
+     * [parseNeeds], with [catalog] asked for only once the file is read: the app reads the two beside each
+     * other as it starts, one after the other having been most of the wait for Home (#980).
+     */
+    fun parseNeeds(bytes: ByteArray, catalog: () -> StoryCatalog): Map<String, StepNeeds> {
+        val read = NeedsFile.read(bytes)
+        return catalog().chapters.associate { (_, c) ->
+            val o = read[c.story.id] ?: error("stories/needs.bin has no ${c.story.id}")
             c.story.id to StepNeeds(
                 words = o.words,
                 running = o.running,
-                grammar = o.grammar.toSet(),
+                grammar = o.grammar,
                 teaches = c.story.teaches.toSet(),
                 brings = o.brings,
                 packedLeads = o.leads,
@@ -826,7 +824,7 @@ object StoryPath {
      */
     fun packLeads(leads: Map<String, LeadLine>): String =
         leads.toSortedMap().entries.joinToString(";") { (topic, lead) ->
-            require(':' !in topic && ';' !in topic) { "grammar topic id '$topic' can't have ':' or ';': stories/needs.json separates lead lines with them" }
+            require(':' !in topic && ';' !in topic) { "grammar topic id '$topic' can't have ':' or ';': stories/needs.bin separates lead lines with them" }
             "$topic:${lead.p}:${lead.words.first}:${lead.words.last}"
         }
 
@@ -842,7 +840,7 @@ object StoryPath {
      * chapter's [text] uses, by id, the line [named] gives (the sentence as written: a chapter's
      * `leads`), else one of the lesson's own lines where the chapter has it, the first of them, else its
      * shortest sentence in [counted] words using the topic's first point, else any of its points, the first
-     * of those. The story tools write them to stories/needs.json, so a lesson opens without reading more.
+     * of those. The story tools write them to stories/needs.bin, so a lesson opens without reading more.
      */
     fun leads(catalog: StoryCatalog, text: List<List<ReadingWord>>, named: Map<String, String> = emptyMap()): Map<String, LeadLine> {
         val found = LinkedHashMap<GrammarTopic, MutableList<Triple<LeadLine, String, List<String>>>>()
@@ -889,7 +887,8 @@ object StoryPath {
     fun started(state: CardState?, suspended: Boolean) = state != null && (state != CardState.NEW || suspended)
 
     fun newWords(words: List<StepWord>, isKnown: (Long) -> Boolean): List<StepWord> =
-        words.filter { w -> w.wordId?.let(isKnown) != true }
+        // A chapter read from needs.bin, by a learner the path asks about, looks each word up once for every chapter (#980).
+        if (words is TableWords && isKnown is KnownWords) words.unknown(isKnown) else words.filter { w -> w.wordId?.let(isKnown) != true }
 
     /**
      * What's left of [needs] to learn, given the words and grammar you know: every point not met, with

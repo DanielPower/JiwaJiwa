@@ -47,6 +47,14 @@ blocked there), so CI is the build check. Keep logic in `core` where you can.
   its own at launch (`Repository.prepareDictionary`), so first-run setup,
   which reads its level counts from `dictionary.counts`, never waits; only
   finishing setup can wait on it, on the loading screen.
+- Home waits on the stories: `MainActivity` starts `Repository.prepareStories`
+  as it's created, which reads `path.json` and `needs.bin` on threads of
+  their own, side by side (#980). One Home build (badge, `home`, the path)
+  runs inside `onePath`, which keeps the card × progress read (`wordCards`)
+  and the review queue (`plan`) for its length, so each is worked out once
+  however many parts ask. Anything that grows with the stories or with
+  progress on that route is a cold start cost; #710 keeps it from growing
+  with the stories.
 - After an update that changes `dictionary.version`, the old dictionary
   serves Home while the new one unpacks beside it (`dictionary.db.next`),
   then is swapped out (`DictionaryInstall`, #535). Only Home's Recent row

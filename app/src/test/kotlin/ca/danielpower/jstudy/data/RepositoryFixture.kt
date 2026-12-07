@@ -158,11 +158,11 @@ class RepositoryFixture(
 
     private fun asset(name: String): java.io.InputStream {
         if (name.removePrefix("stories/text/") in unreadable) throw java.io.IOException("Can't read $name")
+        if (name == "stories/needs.bin") return ByteArrayInputStream(needsBin())
         val text = when {
             // As the app bundles them: an index, and each story's text in a file of its own (#710).
             name == "stories/path.json" -> StoryPath.split(pathJson()).first
             name.startsWith("stories/text/") -> name.removePrefix("stories/text/").let { texts[it] ?: StoryPath.split(pathJson()).second[it] }
-            name == "stories/needs.json" -> needsJson()
             name == "stories/common.json" -> COMMON.joinToString(",", "[", "]")
             name == "stories/lines.json" -> if (extras) LINES else "{}"
             name.startsWith("stories/read/") -> readJson(name.removePrefix("stories/read/"))
@@ -204,7 +204,7 @@ class RepositoryFixture(
             .toString()
     }
 
-    private fun needsJson(): String = StoryPath.writeNeeds(
+    private fun needsBin(): ByteArray = StoryPath.writeNeeds(
         chapters.associate { p ->
             p.id to StepNeeds(
                 words = p.words.map { id -> StepWord(id, WORDS.single { it.id == id }.kanji) },

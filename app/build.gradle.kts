@@ -123,7 +123,7 @@ baselineProfile {
 }
 
 // The stories (assets' stories/: path.json, an index without the chapters'
-// text, which is in text/ a story a file, read as a chapter opens; needs.json, read/, each
+// text, which is in text/ a story a file, read as a chapter opens; needs.bin, read/, each
 // chapter split into words, lines.json, where each grammar topic is
 // used, senses.json, the sense the stories teach for some words, glosses.json, the gloss they pin
 // for a few, readings.json, the reading they

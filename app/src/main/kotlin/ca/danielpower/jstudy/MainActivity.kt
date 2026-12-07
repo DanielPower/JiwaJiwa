@@ -12,6 +12,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlin.concurrent.thread
+import ca.danielpower.jstudy.data.Repository
 import ca.danielpower.jstudy.ui.App
 import ca.danielpower.jstudy.ui.AppViewModel
 import ca.danielpower.jstudy.ui.JStudyTheme
@@ -25,6 +27,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Home waits for the stories' index and needs: start reading them now, alongside the view model's
+        // first work, rather than after it (#980).
+        thread(name = "prepare") { Repository.get(applicationContext).prepareStories() }
         enableEdgeToEdge()
         setContent {
             val theme by vm.theme.collectAsStateWithLifecycle()
