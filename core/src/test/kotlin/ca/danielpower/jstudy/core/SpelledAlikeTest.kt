@@ -77,4 +77,37 @@ class SpelledAlikeTest {
         // うまい in kana stays うまい.
         assertEquals("うまかった $tasty", read("うまかった。", "うまかった"))
     }
+
+    @Test
+    fun `二十日 counting days is 20 days, and the 20th as a date`() {
+        // A count: after あと or もう, before ぐらい, も, 前 or a verb (#1023).
+        assertEquals("1 20 days", meaning("大会まで、あと二十日ぐらいだ。", "二十日"))
+        assertEquals("1 20 days", meaning("二十日もかかった。", "二十日"))
+        assertEquals("1 20 days", meaning("二十日かかる。", "二十日"))
+        assertEquals("1 20 days", meaning("二十日前に来た。", "二十日"))
+        assertEquals("1 20 days", meaning("もう二十日、待っている。", "二十日"))
+        // A date, the dictionary's first sense: after a month, or before まで, に or の.
+        assertEquals("null null", meaning("十月二十日も、休みだ。", "二十日"))
+        assertEquals("null null", meaning("十月二十日に走る。", "二十日"))
+        assertEquals("null null", meaning("二十日までに、お願いします。", "二十日"))
+        assertEquals("null null", meaning("二十日の夜に、ゲームに出します。", "二十日"))
+        // 二十日間 is 二, 十 and 日間, the count read a piece at a time.
+        assertEquals(listOf("二", "十", "日間"), words("二十日間、走った。").take(3))
+    }
+
+    @Test
+    fun `other day words count days the same way`() {
+        assertEquals("1 two days", meaning("二日走って、一日休む。", "二日"))
+        assertEquals("1 three days", meaning("締め切りまで、あと三日。", "三日"))
+        assertEquals("1 three days", meaning("「三日も！？」", "三日"))
+        assertEquals("1 ten days", meaning("十五日まで、あと十日。", "十日"))
+        assertEquals("null null", meaning("三月三日の朝。", "三日"))
+        assertEquals("null null", meaning("七日で八十だよ。", "七日"))
+    }
+
+    private fun words(text: String): List<String> {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        return StoryTools.open(root).use { tools -> tools.reader.words(text, emptyMap()).map { it.surface } }
+    }
 }

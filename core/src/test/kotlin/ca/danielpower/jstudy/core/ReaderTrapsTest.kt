@@ -684,7 +684,7 @@ class ReaderTrapsTest {
         val root = File("..")
         assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
         // Each number + 年 the stories use, and 二十年, whose only entry is the archaic はたとせ (#1017). 二十日 is はつか
-        // for the 20th and for twenty days alike (JMdict's two senses of one entry).
+        // for the 20th and for twenty days alike (JMdict's two senses of one entry); SpelledAlikeTest has which sense each shows.
         val cases = listOf(
             "二十年、走った。" to "二/に 十/じゅう 年/ねん",
             "二十年前のことだ。" to "二/に 十/じゅう 年/ねん",
@@ -701,6 +701,7 @@ class ReaderTrapsTest {
             "十月二十日に走る。" to "十月/じゅうがつ 二十日/はつか",
             "二十日までに、お願いします。" to "二十日/はつか",
             "大会まで、あと二十日ぐらいだ。" to "二十日/はつか",
+            "二十日もかかった。" to "二十日/はつか",
         )
         StoryTools.open(root).use { tools ->
             val wrong = cases.mapNotNull { (text, want) ->
@@ -709,6 +710,38 @@ class ReaderTrapsTest {
                 if (got == want) null else "$text: $got, wanted $want"
             }
             assertEquals(emptyList(), wrong)
+        }
+    }
+
+    @Test
+    fun `a name's suffix is the suffix after a name and named on its own, and words ending in one keep their own entries`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            fun entry(text: String) = tools.lexicon.find(text, null)!!.wordId
+            fun read(text: String, surface: String, names: Set<String> = emptySet()) =
+                tools.reader.words(text, names = names).first { it.surface == surface }.let { "${it.kind} ${it.wordId}" }
+            val chan = "NAME 1007660"
+            val san = "NAME 1005340"
+            val kun = "NAME 1247260"
+            val sama = "NAME 1545790"
+            // After a name, as the stories write them.
+            assertEquals(chan, read("ナナミちゃん、おはよう。", "ちゃん", setOf("ナナミ")))
+            assertEquals(chan, read("ケンタちゃんって、呼ばないで。", "ちゃん", setOf("ケンタ")))
+            assertEquals(san, read("ユキさんは、まだ会社だ。", "さん", setOf("ユキ")))
+            assertEquals(kun, read("ケンタくん、おはよう。", "くん", setOf("ケンタ")))
+            assertEquals(sama, read("木村様、どうぞ。", "様"))
+            // Named on its own, as a note does (ちゃん is a friendly さん): not 父 "dad", 三, よう or 訓 (#1023).
+            assertEquals(chan, read("ちゃん", "ちゃん"))
+            assertEquals(chan, read("「ちゃん」", "ちゃん"))
+            assertEquals(san, read("さん", "さん"))
+            assertEquals(kun, read("くん", "くん"))
+            assertEquals(sama, read("さま", "さま"))
+            assertEquals(sama, read("様", "様"))
+            // Words that end in one keep their own entries.
+            for (word in listOf("おばあちゃん", "おじいちゃん", "お兄ちゃん", "お姉ちゃん", "お母さん", "お父さん")) {
+                assertEquals("WORD ${entry(word)}", read("$word、おはよう。", word), word)
+            }
         }
     }
 
