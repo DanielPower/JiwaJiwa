@@ -295,7 +295,7 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
                         SectionLabel("Study days", Modifier.weight(1f))
                         StatsLink(vm::openStats)
                     }
-                    StudyHeatmap(summary.answersPerDay, summary.readDays, summary.today)
+                    StudyHeatmap(summary.answersPerDay, summary.readDays, summary.today, summary.learnsKana)
                 }
             }
 

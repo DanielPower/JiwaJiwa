@@ -49,7 +49,7 @@ class ChartSemanticsTest {
         show { Box(Modifier.width(317.dp)) { StudyHeatmap(mapOf(today - 1 to 3), setOf(today), today) } }
         compose.onNodeWithContentDescription("Chart: 2 study days in the last 20 weeks").assertExists()
         compose.onAllNodes(hasClickAction()).assertCountEquals(0)
-        compose.onNodeWithText("Read a chapter today").assertExists()
+        compose.onNodeWithText("Some reading today").assertExists()
         // The colour key means nothing unseen.
         compose.onAllNodesWithText("Less").assertCountEquals(0)
     }
@@ -61,7 +61,7 @@ class ChartSemanticsTest {
         compose.onNodeWithContentDescription("Chart: 1 study day in the last 20 weeks").performTouchInput {
             click(Offset((18 * 16 + 13.5f).dp.toPx(), (6 * 16 + 6).dp.toPx()))
         }
-        compose.onNodeWithText("3 cards on", substring = true).assertExists()
+        compose.onNodeWithText("3 answers on", substring = true).assertExists()
     }
 
     @Test
@@ -95,7 +95,16 @@ class ChartSemanticsTest {
         compose.onNodeWithContentDescription("Chart: 1 study day in the last 20 weeks").performTouchInput {
             click(Offset(width - (18 * 16 + 6).dp.toPx(), (6 * 16 + 6).dp.toPx()))
         }
-        compose.onNodeWithText("3 cards on", substring = true).assertExists()
+        compose.onNodeWithText("3 answers on", substring = true).assertExists()
+    }
+
+    @Test
+    fun `the study day line counts answers and never chapters`() {
+        assertEquals("13 answers and some reading today", studyDayLine(13, true, "today", learnsKana = false))
+        assertEquals("1 answer today", studyDayLine(1, false, "today", learnsKana = true))
+        assertEquals("Some reading today", studyDayLine(0, true, "today", learnsKana = false))
+        assertEquals("No answers today", studyDayLine(0, false, "today", learnsKana = false))
+        assertEquals("No word answers today", studyDayLine(0, false, "today", learnsKana = true))
     }
 
     @Test

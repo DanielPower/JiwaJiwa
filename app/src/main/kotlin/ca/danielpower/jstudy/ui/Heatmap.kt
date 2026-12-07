@@ -34,13 +34,13 @@ private val GAP = 3.dp
 private val SHAPE = RoundedCornerShape(2.dp)
 
 /**
- * Cards answered each study day, one column per week ending with this week,
- * Sunday at the top. A day you only read a chapter on shows lightest, so the
+ * Word card answers each study day, one column per week ending with this week,
+ * Sunday at the top. A day you only read on shows lightest, so the
  * map agrees with the streak. Tap a day to see its count: the one nearest the
  * tap, as the squares are too small to aim at.
  */
 @Composable
-fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, today: Long) {
+fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, today: Long, learnsKana: Boolean = false) {
     var selected by remember(today) { mutableStateOf<Long?>(null) }
     val max = answersPerDay.values.maxOrNull() ?: 0
     val empty = MaterialTheme.colorScheme.surfaceVariant
@@ -92,13 +92,8 @@ fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, today: Long
             } else {
                 "on " + LocalDate.ofEpochDay(day).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
             }
-            val cards = if (count == 1) "1 card" else "$count cards"
             Text(
-                when {
-                    day !in readDays -> "$cards $date"
-                    count == 0 -> "Read a chapter $date"
-                    else -> "$cards and a chapter $date"
-                },
+                studyDayLine(count, day in readDays, date, learnsKana),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
@@ -123,6 +118,21 @@ private fun Cell(color: Color, outlined: Boolean, size: Dp) {
     var modifier = Modifier.size(size).background(color, SHAPE)
     if (outlined) modifier = modifier.border(1.5.dp, MaterialTheme.colorScheme.onSurface, SHAPE)
     Spacer(modifier)
+}
+
+/**
+ * The line under the study days for one day. It counts answers, not cards, as one card is answered many times (#1227),
+ * and gives reading no count: a chapter keeps only the last time it was read. With none, a learner of kana has none
+ * for words, as kana answers aren't counted here.
+ */
+internal fun studyDayLine(answers: Int, read: Boolean, date: String, learnsKana: Boolean): String {
+    val counted = if (answers == 1) "1 answer" else "$answers answers"
+    return when {
+        answers > 0 && read -> "$counted and some reading $date"
+        answers > 0 -> "$counted $date"
+        read -> "Some reading $date"
+        else -> "No ${if (learnsKana) "word " else ""}answers $date"
+    }
 }
 
 /** What a screen reader says for the study days: how many of the [weeks] shown have a mark. */
