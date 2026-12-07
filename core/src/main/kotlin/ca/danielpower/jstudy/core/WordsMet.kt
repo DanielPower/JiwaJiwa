@@ -47,6 +47,20 @@ data class MetWord(
             return if (metAsVerb) Headword.asVerb(kanji) else kanji
         }
 
+        /**
+         * The spelling a kanji page reads a learner's word by, as furigana segments (text, reading over it), so
+         * the word is listed only under kanji they met it with (#1110): another kanji spelling of the entry met
+         * ([kanjiOnCard]: 空く on 空's page, not 開's), none for a word met in kana (わかる is under no kanji),
+         * else the dictionary's own segments, [dictionary], as for a word with no meeting kept (marked known,
+         * imported or filled by reading level). A spelling [kana] doesn't fit keeps its kanji, with no readings.
+         */
+        fun kanjiSpelling(met: MetWord?, dictionary: List<Pair<String, String?>>?, display: String, kana: String): List<Pair<String, String?>>? {
+            val spelling = met?.spelling ?: return dictionary
+            if (spelling == display || spelling == display + "する") return dictionary
+            if (Kanjis.inText(spelling).isEmpty()) return null
+            return fit(spelling, kana)?.map { it.base to it.ruby } ?: listOf(spelling to null)
+        }
+
         /** Each word's first use in [paragraphs], by word id: a chapter's meetings. */
         fun firstIn(paragraphs: List<List<ReadingWord>>): Map<Long, MetWord> {
             val out = LinkedHashMap<Long, MetWord>()

@@ -2,6 +2,7 @@ package ca.danielpower.jstudy.data
 
 import android.database.sqlite.SQLiteDatabase
 import ca.danielpower.jstudy.core.MetWord
+import ca.danielpower.jstudy.ui.kanjiWordGloss
 import org.json.JSONArray
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -36,7 +37,8 @@ class MetEverywhereTest {
             }
             word(GOHAN, "御飯", "ごはん", "御|ご;飯|はん", listOf("cooked rice"), listOf("meal"))
             word(AKU, "開く", "あく", "開|あ;く", listOf("to open (e.g. doors)"), listOf("to be empty"), listOf("to be vacant", "to be available"))
-            for (literal in listOf("飯", "開", "猫")) {
+            word(HIRAKU, "開く", "ひらく", "開|ひら;く", listOf("to open"))
+            for (literal in listOf("飯", "開", "空", "猫")) {
                 db.execSQL("INSERT INTO kanji VALUES (?, '[\"x\"]', '[]', '[]', 1, NULL, 5, NULL, NULL)", arrayOf<Any>(literal))
             }
         }
@@ -104,13 +106,52 @@ class MetEverywhereTest {
     @Test
     fun `a kanji page heads your words as met where that spelling has the kanji`() {
         assertEquals(listOf("ご飯"), repo.kanjiDetail("飯")!!.yourWords.map { it.entry.display })
-        // 空く has no 開: on 開's page it's the dictionary's 開く, which is why it's there.
+    }
+
+    @Test
+    fun `a word met as 空く is on 空's page in the sense met, and not on 開's`() {
+        val sora = repo.kanjiDetail("空")!!
+        val row = sora.yourWords.single()
+        assertEquals(Triple(AKU, "空く", "あく"), Triple(row.entry.id, row.entry.display, row.entry.secondary))
+        assertEquals("to be vacant; to be available", kanjiWordGloss(row.entry, row))
+        assertEquals(setOf("あ"), sora.readingsMet)
+        // Never met with 開 (#1110): not yours there, no reading of 開 counted, and not a word to learn either.
+        val hiraku = repo.kanjiDetail("開")!!
+        assertEquals(emptyList<Long>(), hiraku.yourWords.map { it.entry.id })
+        assertEquals(emptySet<String>(), hiraku.readingsMet)
+        assertEquals(listOf(HIRAKU), hiraku.moreWords.map { it.id })
+    }
+
+    @Test
+    fun `a word met as 開く is on 開's page`() {
+        repo.store.writableDatabase.execSQL("UPDATE card SET met_spelling = '開く', met_sense = NULL, met_gloss = NULL WHERE word_id = $AKU")
         assertEquals(listOf("開く"), repo.kanjiDetail("開")!!.yourWords.map { it.entry.display })
+        assertEquals(emptyList<String>(), repo.kanjiDetail("空")!!.yourWords.map { it.entry.display })
+    }
+
+    @Test
+    fun `空く and 開く both met are each under their own kanji`() {
+        repo.startWord(HIRAKU, now)
+        repo.store.transaction { db -> repo.store.meetWords(db, mapOf(HIRAKU to MetWord("開く"))) }
+        assertEquals(listOf(AKU to "空く"), repo.kanjiDetail("空")!!.yourWords.map { it.entry.id to it.entry.display })
+        assertEquals(listOf(HIRAKU to "開く"), repo.kanjiDetail("開")!!.yourWords.map { it.entry.id to it.entry.display })
+        assertEquals(setOf("ひら"), repo.kanjiDetail("開")!!.readingsMet)
+    }
+
+    @Test
+    fun `a word met in kana is under no kanji, and one with no meeting kept goes by the dictionary`() {
+        // 猫 has no meeting kept (marked known, imported or filled by level): there, as before.
+        assertEquals(listOf("猫"), repo.kanjiDetail("猫")!!.yourWords.map { it.entry.display })
+        repo.store.writableDatabase.execSQL("UPDATE card SET met_spelling = 'ねこ' WHERE word_id = $CAT")
+        val neko = repo.kanjiDetail("猫")!!
+        assertEquals(emptyList<String>(), neko.yourWords.map { it.entry.display })
+        assertEquals(emptyList<Long>(), neko.moreWords.map { it.id })
     }
 
     private companion object {
         const val GOHAN = 9_001L
         const val AKU = 9_002L
+        const val HIRAKU = 9_003L
         const val CAT = 101L
     }
 }
