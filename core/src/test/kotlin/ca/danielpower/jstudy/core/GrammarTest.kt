@@ -110,6 +110,19 @@ class GrammarTest {
     }
 
     @Test
+    fun `the special verbs of honorific speech are one point, but not いらっしゃいませ or ～なさい`() {
+        assertEquals(listOf("to", "keigo"), points("平田と申します。"))
+        assertEquals(listOf("ga", "keigo"), points("お客様がいらっしゃいました。"))
+        assertEquals(listOf("keigo"), points("すぐに参ります。"))
+        assertEquals(listOf("wa", "keigo"), points("平田は、今日は、おりません。"))
+        assertEquals(listOf("keigo"), points("よろしくお願いいたします。"))
+        assertEquals(listOf("keigo", "ka"), points("ご存知ですか。"))
+        assertEquals(emptyList(), points("いらっしゃいませ！"))
+        assertEquals(listOf("nasai"), points("早く寝なさい。"))
+        assertEquals(listOf("te-iru"), points("お待ちしております。"))
+    }
+
+    @Test
     fun `casual endings are grammar points`() {
         assertEquals(listOf("na-final"), points("大きいな。"))
         assertEquals(listOf("kana"), points("行くかな。"))

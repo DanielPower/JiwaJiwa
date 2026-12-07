@@ -218,6 +218,10 @@ class ReaderTrapsTest {
         // いただきます on its own before a meal is the greeting, not a polite form of いただく.
         Case("みんなで、「いただきます！」", "いただきます", "いただきます", "いただきます", "いただきます"),
         Case("これ、いただきます。", "いただきます", "いただく", "いただきます", "いただく", "masu"),
+        // かしこまりました is the set phrase "certainly", not a polite form of かしこまる.
+        Case("かしこまりました。", "かしこまりました", "かしこまりました", "かしこまりました", "かしこまりました"),
+        // So is the apology 申し訳ございません: ござる has no point of its own.
+        Case("申し訳ございません。", "申し訳ございません", "申し訳ございません", "もうしわけございません", "もうしわけございません"),
         // の下で is "under", した and the で of where, not もと and だ.
         Case("机の下で、寝た。", "下", "下", "した", "した"),
         Case("机の下で、寝た。", "で", "で", "で", null, "de"),

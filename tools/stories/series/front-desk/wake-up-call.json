@@ -1,0 +1,28 @@
+{
+  "title": "The wake-up call",
+  "plot": "A week in, Chisato is on the late desk with Shingo when a guest, Tomita-san, phones down: she wants a wake-up call at five, sung, because nothing else wakes her, and tomorrow is her daughter's wedding. Neither of them can sing. At half past four Hirata-san is already at the desk, and at five the three of them sing her a children's morning song down the phone, Shingo too high, Hirata-san too low and Chisato too loud.",
+  "senses": {"伺う": "to hear"},
+  "meets": [
+    {"name": "富田さん", "about": "A guest, about sixty, in Kyoto for her daughter's wedding", "voice": "woman", "pitch": 0.95}
+  ],
+  "paragraphs": [
+    [["新しい仕事にも、少し慣れてきた。", "I was getting a little used to the new job."], ["敬語は、まだ難しい。", "Honorifics were still hard."], ["でも、平田さんの言葉は、少しずつわかるようになった。", "But little by little I'd started to follow what Hirata-san said."]],
+    [["その夜、私は、シンゴと二人でフロントにいた。", "That night Shingo and I were on the desk together."], ["十時ごろ、電話が鳴った。", "Around ten, the phone rang."]],
+    [["チサト|「はい、フロントです。」", "\"Front desk, good evening.\""], ["富田さん|「あの、泊まっている富田ですけど。」", "\"Hello, this is Tomita, I'm staying with you.\""], ["富田さん|「明日の朝、五時に起こしてほしいんです。」", "\"I'd like you to wake me at five tomorrow morning.\""]],
+    [["チサト|「かしこまりました。五時ですね。」", "\"Certainly. Five o'clock.\""], ["富田さん|「それから…歌で、起こしてくれませんか。」", "\"And… would you wake me with a song?\""]],
+    [["チサト|「…歌、ですか？」", "\"…A song?\""]],
+    [["富田さん|「私、朝が本当にだめで。時計の音では、全然起きないの。」", "\"I'm hopeless in the mornings. An alarm clock doesn't wake me at all.\""], ["富田さん|「でも、歌なら、なぜか起きられるんです。」", "\"But a song, for some reason, does.\""], ["富田さん|「明日は、大事な日なの。娘が結婚するんです。」", "\"Tomorrow's a big day. My daughter's getting married.\""]],
+    [["私は、シンゴを見た。", "I looked at Shingo."], ["シンゴは、声を出さないで笑っている。", "He was laughing without making a sound."]],
+    [["チサト|「…かしこまりました。何の歌が、いいですか。」", "\"…Certainly. What song would you like?\""], ["富田さん|「どんな歌でもいいです。元気なのを、お願い。」", "\"Anything's fine. Something cheerful, please.\""]],
+    [["電話を切ってから、二人で考えた。", "After I hung up, we thought it over."], ["シンゴ|「歌で起こす電話か。俺、三年働いてるけど、初めてだよ。」", "\"A wake-up call with a song, huh. I've worked here three years, and that's a first.\""], ["チサト|「どうしよう。私、歌、下手なんだけど。」", "\"What do I do? I'm a terrible singer.\""], ["シンゴ|「俺も。」", "\"Me too.\""]],
+    [["次の朝、まだ外は暗かった。", "The next morning it was still dark outside."], ["フロントに行くと、平田さんが、もう来ていた。", "When I got to the desk, Hirata-san was already there."]],
+    [["平田さん|「富田様のことは、シンゴさんから伺っております。」", "\"I've heard about Mrs. Tomita from Shingo-san.\""], ["平田さん|「では、三人で歌いましょう。」", "\"Well then, let's sing it, the three of us.\""], ["チサト|「平田さんも、ですか？」", "\"You too, Hirata-san?\""], ["平田さん|「はい。お客様の大事な日ですから。」", "\"Yes. It's a big day for our guest.\""]],
+    [["五時。", "Five o'clock."], ["私は、富田さんの部屋に電話した。", "I called Mrs. Tomita's room."], ["富田さんは、出ない。", "She didn't answer."], ["平田さんが、私を見た。", "Hirata-san looked at me."]],
+    [["私たちは、歌った。", "We sang."], ["子供のころ、みんなが歌った、朝の歌だ。", "A morning song every child grows up singing."], ["シンゴの声は高すぎて、平田さんの声は低すぎた。", "Shingo's voice was too high, and Hirata-san's was too low."], ["私の声は、また大きすぎた。", "Mine was too loud again."]],
+    [["歌が終わると、電話の向こうで、笑う声がした。", "When the song ended, there was laughing on the other end of the line."]],
+    [["富田さん|「…おはようございます。三人も、いたの？」", "\"…Good morning. There were three of you?\""], ["富田さん|「ありがとう。今日は、いい日になりそう。」", "\"Thank you. I think today's going to be a good day.\""]],
+    [["平田さん|「おはようございます、富田様。どうぞ、良い一日を。」", "\"Good morning, Mrs. Tomita. Have a wonderful day.\""]],
+    [["七時に、富田さんは、きれいな着物で、フロントに来た。", "At seven, Mrs. Tomita came by the desk in a beautiful kimono."], ["富田さん|「歌、とても良かったです。娘に話したら、笑ってた。」", "\"The song was lovely. I told my daughter, and she laughed.\""]],
+    [["富田さんが出かけてから、平田さんが言った。", "After Mrs. Tomita went out, Hirata-san spoke."], ["平田さん|「チサトさん。昨日の『かしこまりました』は、とても良かったです。」", "\"Chisato-san. Your 'kashikomarimashita' last night was very good.\""], ["平田さん|「歌は…次までに、三人で練習いたしましょう。」", "\"As for the singing… let's practice before next time, the three of us.\""]]
+  ]
+}

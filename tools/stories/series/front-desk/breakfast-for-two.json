@@ -1,0 +1,29 @@
+{
+  "title": "Breakfast for two",
+  "plot": "In June a young guest, Segawa-san, asks Chisato to bring a ring box out with his girlfriend's coffee at breakfast: he wants to ask her to marry him. Chisato agrees, and Hirata-san trusts her with it. At breakfast she asks Hiromi what she'd like to drink, and brings the coffee with the box beside it, and then Shingo, who isn't on duty, comes in with a second box: the night before, Hiromi had asked him for the very same thing.",
+  "meets": [
+    {"name": "瀬川さん", "about": "A guest, twenty-eight, staying with his girlfriend", "voice": "man", "pitch": 1.1},
+    {"name": "ヒロミ", "about": "Segawa-san's girlfriend, twenty-seven", "voice": "woman", "pitch": 1.05}
+  ],
+  "paragraphs": [
+    [["雨の多い季節になった。", "The rainy season had come."], ["毎日、雨が降っている。", "It rained every day."], ["でも、雨の京都も、きれいだ。", "But Kyoto was beautiful in the rain, too."]],
+    [["その夜、若いお客さんが一人、フロントに来た。", "That night a young guest came to the desk on his own."], ["瀬川さんだ。", "It was Segawa-san."], ["彼女と二人で、三日前から泊まっている。", "He'd been staying with his girlfriend for three days."]],
+    [["瀬川さん|「あの、お願いがあるんです。」", "\"Um, I have a favor to ask.\""], ["瀬川さんは、ポケットから、小さい箱を出した。", "He took a small box out of his pocket."], ["中には、指輪が入っていた。", "Inside was a ring."]],
+    [["瀬川さん|「明日の朝ご飯の時に、彼女に、結婚してくださいって言いたいんです。」", "\"Tomorrow at breakfast, I want to ask her to marry me.\""], ["瀬川さん|「彼女のコーヒーと一緒に、この箱を持ってきてくれませんか。」", "\"Could you bring this box out with her coffee?\""], ["瀬川さん|「彼女は、今、部屋で寝ています。だから、今しかないと思って。」", "\"She's asleep in our room right now. So I thought, it's now or never.\""]],
+    [["チサト|「かしこまりました。」", "\"Certainly.\""], ["声が、少し震えた。", "My voice shook a little."], ["お客様の、人生で一番大事な朝だ。", "It was the most important morning of a guest's life."]],
+    [["チサト|「平田さん。瀬川様が、明日の朝、彼女に結婚してくださいって言いたい、とおっしゃって…」", "\"Hirata-san. Mr. Segawa says he wants to ask his girlfriend to marry him tomorrow morning, so…\""], ["平田さんは、少し考えてから、言った。", "Hirata-san thought for a moment, then spoke."], ["平田さん|「大事な仕事です。チサトさんに、任せます。」", "\"This is important work. I'll leave it to you, Chisato-san.\""]],
+    [["次の朝。", "The next morning."], ["瀬川さんと彼女が、窓の横の席に座った。", "Segawa-san and his girlfriend sat at the table by the window."], ["瀬川さんは、もう顔が赤い。", "Segawa-san's face was already red."]],
+    [["チサト|「おはようございます。飲み物は、何になさいますか。」", "\"Good morning. What would you like to drink?\""], ["ヒロミ|「コーヒーを、お願いします。」", "\"Coffee, please.\""], ["チサト|「かしこまりました。すぐに参ります。」", "\"Certainly. I'll be right back.\""]],
+    [["台所で、コーヒーを入れた。", "In the kitchen I made the coffee."], ["コーヒーの横に、小さい箱を置いた。", "I set the little box beside it."], ["手が、少し震えている。", "My hands were shaking a little."]],
+    [["チサト|「どうぞ。コーヒーです。」", "\"Here you are. Your coffee.\""], ["瀬川さんが、彼女の名前を呼んだ。", "Segawa-san said her name."], ["ヒロミさんが、箱を見た。", "Hiromi looked at the box."]],
+    [["その時、シンゴが入ってきた。", "Just then, Shingo came in."], ["今日は、休みのはずなのに。", "Even though it was supposed to be his day off."], ["シンゴも、手に、小さい箱を持っていた。", "He had a small box in his hand too."]],
+    [["シンゴ|「あの…こちらも、お客様からです。」", "\"Um… this one's from a guest too.\""], ["シンゴは、瀬川さんの前に、箱を置いた。", "He set the box in front of Segawa-san."]],
+    [["二人は、自分の前の箱を見た。", "The two of them looked at the boxes in front of them."], ["それから、相手の顔を見た。", "Then they looked at each other."]],
+    [["ヒロミ|「…昨日の夜、シンゴさんに、お願いしたの。」", "\"…Last night, I asked Shingo for a favor.\""], ["瀬川さん|「…俺も、チサトさんに。」", "\"…I asked Chisato.\""]],
+    [["部屋が、少し静かになった。", "The room went a little quiet."], ["それから、二人は、一緒に言った。", "Then the two of them said it together."]],
+    [["「結婚してください。」", "\"Will you marry me?\""]],
+    [["二人は、泣きながら笑っていた。", "They were laughing and crying."], ["私とシンゴは、後ろで、小さく拍手した。", "Shingo and I clapped quietly at the back."], ["平田さんは、お菓子を持って、ドアの横で待っていた。", "Hirata-san was waiting by the door with sweets."]],
+    [["平田さん|「おめでとうございます。どうぞ、召し上がってください。」", "\"Congratulations. Please, help yourselves.\""]],
+    [["二人が部屋に戻ってから、私はシンゴに聞いた。", "After the two of them went back to their room, I asked Shingo."], ["チサト|「どうして、言ってくれなかったの？」", "\"Why didn't you tell me?\""], ["シンゴ|「お客様の、秘密だから。」", "\"It was a guest's secret.\""], ["チサト|「…私も、言わなかったけど。」", "\"…I didn't tell you either, though.\""], ["シンゴは笑った。", "Shingo laughed."], ["平田さんも、少しだけ笑っていた。", "Hirata-san was smiling a little too."]]
+  ]
+}

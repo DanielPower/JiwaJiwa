@@ -2345,5 +2345,95 @@
     "more": [
       "After a passive, によって can also say who did something, by: you'll mostly see that in writing, not in talk."
     ]
+  },
+  {
+    "id": "keigo",
+    "title": "敬語",
+    "title_en": "Honorific speech",
+    "points": [
+      "keigo"
+    ],
+    "summary": "敬語 is for guests, bosses and strangers at work, never for friends. Special verbs raise the other person, or lower you.",
+    "parts": [
+      [
+        "今日から、どうぞよろしくお願いいたします。",
+        "I look forward to working with you, starting today."
+      ],
+      "Use a raising verb for what the other person does, and a lowering one for what you do: いらっしゃいます, he's coming; 参ります, I'm coming. します, do, lowered, is いたします. All of them still take ます.",
+      [
+        "明日、平田から、電話いたします。",
+        "Hirata will call you tomorrow."
+      ],
+      "To a guest, your own side is lowered too, even your boss: say 平田, with no さん. 知っている, about the other person, is ご存知: ご存知ですか, do you know?"
+    ],
+    "forms": {
+      "head": [
+        "Plain",
+        "Raise them",
+        "Lower me"
+      ],
+      "rows": [
+        [
+          "来る / 行く",
+          "いらっしゃる",
+          "参る",
+          "come, go"
+        ],
+        [
+          "いる",
+          "いらっしゃる",
+          "おる",
+          "be (here)"
+        ],
+        [
+          "言う",
+          "おっしゃる",
+          "申す",
+          "say"
+        ],
+        [
+          "する",
+          "なさる",
+          "いたす",
+          "do"
+        ],
+        [
+          "食べる",
+          "召し上がる",
+          "いただく",
+          "eat"
+        ],
+        [
+          "聞く",
+          "—",
+          "伺う",
+          "ask, hear"
+        ]
+      ]
+    },
+    "more": [
+      "Some phrases are learned whole, as words: いらっしゃいませ, welcome; かしこまりました, certainly; 申し訳ございません, I'm terribly sorry.",
+      "敬語 keeps a distance. With a friend it sounds cold, or like a joke."
+    ],
+    "unmet": [
+      "いらっしゃいます",
+      "参ります",
+      "いたします",
+      "ご存知",
+      "ご存知ですか",
+      "いらっしゃる",
+      "参る",
+      "おる",
+      "おっしゃる",
+      "申す",
+      "なさる",
+      "いたす",
+      "召し上がる",
+      "いただく",
+      "伺う",
+      "かしこまりました",
+      "申し訳ございません"
+    ],
+    "unmet_why": "The table and notes show each verb with its pair, before the stories bring every one in; lessons make no cards."
   }
 ]

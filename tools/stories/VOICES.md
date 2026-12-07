@@ -154,6 +154,15 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | スバル (narrates One Run, 16) | 陽翔 Haruto | Fish official | `8fb06bac5bff4f51936abd2a36df1535` | Fish Official |
 | ゴウスケ (the baseball team's captain, 17) | 純 Jun 02 | Community | `4736d29b6bb346049ace3d8bd0b7faeb` | Junichi Sakaki (`7277d294f91f4e0787375ff714931818`) |
 | 星野先生 (chemistry teacher and the team's coach, 26) | 涼太 Ryota | Fish official | `cbe9a9a0dde34b279a9e1b5da6e766b5` | Fish Official |
+| チサト (narrates The Front Desk, 23) | 結衣 Yui | Fish official | `88b4365cf39d46e980f07cce0dab0478` | Fish Official |
+| シンゴ (Chisato's coworker at the hotel desk, 24) | 涼太 Ryota | Fish official | `cbe9a9a0dde34b279a9e1b5da6e766b5` | Fish Official |
+| 平田さん (the hotel's manager, about fifty) | 健太 Kenta | Fish official | `7873f381e4c34277a6d64cf861fe809e` | Fish Official |
+| 堀田さん (a guest with a white bird, about seventy) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
+| 富田さん (a guest, about sixty) | きょうこ Kyoko | Fish official | `b2d9d8db057042688a5e318b8f405bc2` | Fish Official |
+| 久保さん (a guest from Tokyo, about forty) | 陽翔 Haruto | Fish official | `8fb06bac5bff4f51936abd2a36df1535` | Fish Official |
+| 瀬川さん (a guest, 28) | 颯太 Sota | Fish official | `c496c7d0e93640a59a0befd78b47f39e` | Fish Official |
+| ヒロミ (Segawa-san's girlfriend, 27) | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
+| 杉本さん (a guest, about seventy-five) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -495,3 +504,19 @@ another story. The first-year who falls down the stairs is 一年の男の子, t
 unnamed children's voice, a teenage boy's. The names are each at least two
 kana from every name in the stories, and neither ス nor ゴ starts the name of
 anyone in the foundation or core cast.
+
+The Front Desk (#1145), a library story from Spring Again (`core-end`), has
+its own cast. チサト, 23, narrates, so her voice reads the narration too
+(`narrator` in its `story.json`): 結衣 Yui, bright and quick, as her inner
+voice is; on the core walk Yui is only Sora's sister ハナ, a few lines in The
+Interview. シンゴ, her coworker a year older, is 涼太 Ryota, a young man's
+voice no one speaks in on the core walk. 平田さん, the manager who speaks only
+in honorifics, is 健太 Kenta, an even, older voice heard on the core walk only
+as Sora's father, while 拓也 Takuya, the stories' older men's voice (石井さん
+on the core walk), is 堀田さん, the old man with the bird. The guests are each in a
+voice of their age: 富田さん in きょうこ Kyoko, 久保さん in 陽翔 Haruto, 瀬川さん
+in 颯太 Sota, ヒロミ in 七海 Nanami, and 杉本さん, about seventy-five, in the
+community おばあちゃん voice, already on the DAN-50 list for the other
+grandmothers, so she adds nothing there. The names are each at least two kana
+from every name in the stories (宇野 was renamed 久保: one kana from ウメ), and
+none starts with the first kana of anyone in the foundation or core cast.
