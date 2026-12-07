@@ -61,4 +61,25 @@ class ReviewCardTest {
         assertEquals("kirei", shown.romaji)
         assertNull(reviewCard(Card(3, kirei.id, Direction.RECOGNITION), kirei, 0, null, KanaState(KanaKnown.BOTH, emptyMap())).face)
     }
+
+    @Test
+    fun `the front has romaji exactly while a kana in the word hasn't been practised`() {
+        // A kanji word and a kana one, each with the kana new, just reached, clear, and read at setup.
+        val eki = Word(2, "駅", "えき", false, listOf(FuriganaSegment("駅", "えき")), 5, listOf(Sense(emptyList(), listOf("station"), null)))
+        val kirei = Word(1, null, "きれい", false, null, 5, listOf(Sense(emptyList(), listOf("pretty"), null)))
+        for (word in listOf(eki, kirei)) {
+            val kana = word.kana.map { it.toString() }
+            val stages = listOf(
+                KanaState(KanaKnown.NONE, emptyMap()) to true,
+                KanaState(KanaKnown.NONE, kana.associateWith { KanaProgress(it, KanaStage.LEARNING) }) to false,
+                KanaState(KanaKnown.NONE, kana.associateWith { KanaProgress(it, KanaStage.CLEAR) }) to false,
+                KanaState(KanaKnown.HIRAGANA, emptyMap()) to false,
+            )
+            for ((state, unread) in stages) {
+                val shown = reviewCard(Card(4, word.id, Direction.RECOGNITION), word, 0, null, state)
+                assertEquals(shown.face != null, shown.romajiOnFront)
+                assertEquals(unread, shown.romajiOnFront)
+            }
+        }
+    }
 }

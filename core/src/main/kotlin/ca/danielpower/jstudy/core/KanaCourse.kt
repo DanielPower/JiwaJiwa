@@ -264,6 +264,12 @@ object KanaCourse {
     /** The units it takes to read [text]. */
     fun unitsIn(text: String): List<KanaUnit> = segments(text).mapNotNull { byText[it] }
 
+    /**
+     * Whether [text] has a kana in [set], a combination (きゃ) counting as itself: the one test of
+     * whether a word gets romaji, with [KanaState.unread] or [KanaState.unclear] as [set].
+     */
+    fun anyIn(text: String, set: Set<String>): Boolean = unitsIn(text).any { it.text in set }
+
     /** The kana [text] is built on: か for が, は for ぱ, き for きゃ, ぎ for ぎゃ, フ for ファ; null for one that isn't. */
     fun base(text: String): String? {
         val unit = byText[text] ?: return null

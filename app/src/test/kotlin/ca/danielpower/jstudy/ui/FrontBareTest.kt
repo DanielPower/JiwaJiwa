@@ -13,7 +13,7 @@ class FrontBareTest {
     private val eki = Word(1, "駅", "えき", false, listOf(FuriganaSegment("駅", "えき")), 5, emptyList())
 
     private fun review(mastery: Int, romajiOnFront: Boolean = false): Screen.Review {
-        val current = reviewCard(Card(1, 1, Direction.RECOGNITION), eki, mastery, null, null).copy(romajiOnFront = romajiOnFront)
+        val current = reviewCard(Card(1, 1, Direction.RECOGNITION), eki, mastery, null, null).copy(face = if (romajiOnFront) listOf(FuriganaSegment("駅", "えき") to "eki") else null)
         return Screen.Review(current, revealed = false, furiganaVisible = current.furigana == ca.danielpower.jstudy.core.FuriganaMode.SHOWN, counts = ReviewCounts(0, 0, 1), canUndo = false)
     }
 
