@@ -83,7 +83,8 @@ class SittingPaceTest {
         Morning(41, 7, 3, 3),
         Morning(40, 8, 7, 10),
         Morning(39, 9, 3, 14),
-        Morning(37, 10, 6, 12),
+        // The が row, set 11 since small っ came to follow the わ row (#1146).
+        Morning(37, 11, 6, 12),
     )
 
     private val zone = ZoneId.of("America/St_Johns")

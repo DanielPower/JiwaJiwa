@@ -36,9 +36,10 @@ data class KanaUnit(
 
 /**
  * A page before a set, on what's new in it, shown once as the set comes in:
- * the vowels before the first row, ゛ before the first voiced row, and so on.
+ * the vowels before the first row, ゛ before the first voiced row, and so on,
+ * in the course's order. Saved by name, so the order can change.
  */
-enum class KanaLesson { VOWELS, DAKUTEN, HANDAKUTEN, SMALL_YA, SMALL_TSU, KATAKANA, LONG_VOWEL, BORROWED }
+enum class KanaLesson { VOWELS, SMALL_TSU, DAKUTEN, HANDAKUTEN, SMALL_YA, KATAKANA, LONG_VOWEL, BORROWED }
 
 /** Kana learned together: a row of the chart, or two rows of combinations, after its [lesson] if it has one. */
 data class KanaSet(val kana: List<String>, val script: Script, val lesson: KanaLesson? = null)
@@ -110,11 +111,14 @@ object KanaCourse {
     )
 
     /**
-     * The course, a set a day: hiragana's rows, then its ゛ and ゜ rows, so a
-     * voiced kana is learned as a plain one with a mark, not a new shape;
-     * then its combinations, two rows a set, then っ. Then katakana the same
-     * way, then ッ and ー, then its spellings for borrowed sounds. Each new
-     * idea comes after a lesson.
+     * The course, in order: hiragana's rows, then っ, which isn't a row and
+     * is in so many words that it shouldn't wait behind the combinations
+     * (#1146); then its ゛ and ゜ rows, so a voiced kana is learned as a plain
+     * one with a mark, not a new shape; then its combinations, two rows a
+     * set. Then katakana's rows, ゛ and ゜ rows and combinations, then ッ and
+     * ー, whose lesson shows them in words with ゛, then its spellings for
+     * borrowed sounds. Each new idea comes after a lesson. A day brings in
+     * whole sets, up to [KanaRules.NEW_PER_DAY] kana ([KanaState.todaysSets]).
      */
     val sets: List<KanaSet> = buildList {
         for (script in Script.entries) {
@@ -122,13 +126,12 @@ object KanaCourse {
             fun set(kana: List<Pair<String, String>>, lesson: KanaLesson?) =
                 add(KanaSet(kana.map { (text, _) -> if (hiragana) text else Kana.toKatakana(text) }, script, lesson))
             basic.forEachIndexed { i, row -> set(row, if (i > 0) null else if (hiragana) KanaLesson.VOWELS else KanaLesson.KATAKANA) }
+            if (hiragana) add(KanaSet(listOf("っ"), script, KanaLesson.SMALL_TSU))
             voiced.forEachIndexed { i, row ->
                 set(row, if (!hiragana) null else if (i == 0) KanaLesson.DAKUTEN else if (i == voiced.lastIndex) KanaLesson.HANDAKUTEN else null)
             }
             combined.chunked(2).forEachIndexed { i, rows -> set(rows.flatten(), if (hiragana && i == 0) KanaLesson.SMALL_YA else null) }
-            if (hiragana) {
-                add(KanaSet(listOf("っ"), script, KanaLesson.SMALL_TSU))
-            } else {
+            if (!hiragana) {
                 add(KanaSet(listOf("ッ", "ー"), script, KanaLesson.LONG_VOWEL))
                 loanSounds.forEachIndexed { i, row -> add(KanaSet(row.map { it.first }, script, if (i == 0) KanaLesson.BORROWED else null)) }
             }
@@ -143,10 +146,9 @@ object KanaCourse {
                     val text = if (script == Script.HIRAGANA) hiragana else Kana.toKatakana(hiragana)
                     add(KanaUnit(text, script, romaji, note = notes[text]))
                 }
+                if (script == Script.HIRAGANA && group === basic) add(KanaUnit("っ", script, "small tsu", mark = true, note = notes["っ"]))
             }
-            if (script == Script.HIRAGANA) {
-                add(KanaUnit("っ", script, "small tsu", mark = true, note = notes["っ"]))
-            } else {
+            if (script == Script.KATAKANA) {
                 add(KanaUnit("ッ", script, "small tsu", mark = true, note = notes["ッ"]))
                 add(KanaUnit("ー", script, "long vowel", mark = true, note = notes["ー"]))
                 for ((text, romaji) in loanSounds.flatten()) add(KanaUnit(text, script, romaji))

@@ -125,7 +125,7 @@ private fun Vowels(step: KanaStep.Lesson, vm: AppViewModel) {
     // The set's intro is skipped, so its lookalike (お and あ) is told apart here.
     if (step.intro.looks.isNotEmpty()) LookAlike(step.intro.looks, vm::sayKana)
     Heading("Every other kana adds a consonant")
-    Para("か is k + a, き is k + i, and so on. So the kana chart is a grid: a column for each vowel, a row for each consonant. You’ll learn it a row a day.")
+    Para("か is k + a, き is k + i, and so on. So the kana chart is a grid: a column for each vowel, a row for each consonant. You’ll learn it a row a day, or two short ones.")
     SoundChart()
     Para("In red, the few that bend the pattern: し is shi, ち chi, つ tsu, ふ fu, and を is o. ん, the last kana, is just n.", top = 8.dp, small = true)
 }
@@ -200,7 +200,7 @@ private fun Katakana(vm: AppViewModel, preview: Boolean) {
             }
         }
     }
-    Para(if (preview) "The stories bring them in a few at a time, each in a word you're about to read." else "Again, a row a day, starting with アイウエオ.", top = 12.dp)
+    Para(if (preview) "The stories bring them in a few at a time, each in a word you're about to read." else "Again, a row a day, or two short ones, starting with アイウエオ.", top = 12.dp)
 }
 
 @Composable

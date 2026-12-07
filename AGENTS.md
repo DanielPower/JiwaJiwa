@@ -249,8 +249,14 @@ Study and scheduling:
 Kana (back 2026-10-20, Daniel; first removed 2026-10-17, progress DB
 version 9 deleted the old kana cards):
 
-- Kana don't go through FSRS. Their own drill (core `KanaDrill.kt`): a set
-  a day (a row of the chart), each right 3 times in the first sitting (a
+- Kana don't go through FSRS. Their own drill (core `KanaDrill.kt`): whole
+  sets (a row of the chart) in chart order, at most 8 new kana a day
+  (`KanaRules.NEW_PER_DAY`, `KanaState.todaysSets`, #1146): the next set,
+  and the one after while the day's new kana stay at 8 or fewer, so ま and
+  や, ら and わ come together and a set is never split. Kana a warm-up
+  (warm-up n teaches set n, whatever the cap) or "Learn 5 more" brings in
+  count towards the day; the sitting goes on from one of the day's sets to
+  the next. Each new kana is right 3 times in the first sitting (a
   miss means 2 more), a quick check 3 hours later (when that would be
   after midnight, the next day's check instead, and never under 3 hours
   on), then once a day until quick (under 3 s) and right on 3 days. A
@@ -267,7 +273,7 @@ version 9 deleted the old kana cards):
   later day, so a slow reader's count can't grow without end. Kana last
   answered quickly aren't held back (a quick reader's schedule is as
   before), and the 3 s rule stays. While more than 10 are slow
-  (`KanaRules.SLOW_POOL`), practice's new set waits until the day's checks
+  (`KanaRules.SLOW_POOL`), practice's new sets wait until the day's checks
   are done (`KanaState.setOpens`), and the sitting goes straight on to it
   then; the Review tab's line says so ("40 to check, then 5 new",
   `KanaCounts.held`, #927); chapter previews still bring in what
@@ -281,9 +287,12 @@ version 9 deleted the old kana cards):
   and keeps sound questions off for the rest of the sitting (issue #84).
   Answered options say Right / Wrong beside ○ / ×.
 - Taught in the standard order, a row of the chart a set (`KanaCourse.sets`,
-  Daniel, 2026-10-20): hiragana's rows (あ row to わ row), then its ゛ and ゜
-  rows, then combinations two rows a set, then っ; then katakana the same
-  way, then ッ and ー, then katakana for borrowed sounds. Voiced kana come
+  Daniel, 2026-10-20): hiragana's rows (あ row to わ row), then small っ, a
+  set of its own (#1146: it isn't a row, and it's in too many words to wait
+  behind the combinations), then its ゛ and ゜ rows, then combinations two
+  rows a set; then katakana's rows, ゛ and ゜ rows and combinations, then ッ
+  and ー (kept there: their lesson shows them in words with ゛), then
+  katakana for borrowed sounds. Voiced kana come
   only after every plain one, so they're learned as the plain kana with a
   mark, not as new shapes; a voiced or combined kana's intro says how it's
   built: "フ with ゛ · fu → bu", "き + small ゃ · kya". Every kana is
