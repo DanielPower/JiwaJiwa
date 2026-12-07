@@ -355,6 +355,20 @@ class HorizontalTextTest {
     }
 
     @Test
+    fun `lets a word's first reading overhang the word before it when that draws no reading`() {
+        // じゅう (1.5) over 中 after 一日 with its reading hidden, then 、: a quarter over 日 and over 、, no space (#1170).
+        val middle = listOf(RubyBox(1f, 1.5f, bare = false))
+        assertEquals(listOf(RubyPlace(1f, 0f)), RubyFit.places(middle, em = 1f, after = 1f, before = 1f))
+        // Without it the quarter on the left is space before 中, as before.
+        assertEquals(listOf(RubyPlace(1.25f, 0.25f)), RubyFit.places(middle, em = 1f, after = 1f))
+        // Only the word's first piece looks back past the word, and never by more than half a character.
+        assertEquals(listOf(1f, 1.5f), RubyFit.places(listOf(RubyBox(1f, 0f, bare = false), RubyBox(1f, 1.5f, bare = false)), em = 1f, before = 1f).map { it.width })
+        assertEquals(listOf(RubyPlace(2f, 0.5f)), RubyFit.places(listOf(RubyBox(1f, 3f, bare = false)), em = 1f, after = 1f, before = 1f))
+        // Romaji still keeps its own room.
+        assertEquals(listOf(1.5f), RubyFit.places(listOf(RubyBox(1f, 1.5f, bare = false, romaji = true)), em = 1f, before = 1f).map { it.width })
+    }
+
+    @Test
     fun `gives a hidden reading no room`() {
         assertEquals(listOf(1f), widths(listOf(RubyBox(1f, 0f, bare = false)), after = 1f))
         assertEquals(0f, RubyFit.overhang(listOf(RubyBox(1f, 0f, bare = false)), em = 1f, after = 1f))

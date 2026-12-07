@@ -585,7 +585,7 @@ private fun AudioMenu(speech: SpeechSettings, missing: Boolean, onRate: (Float) 
  * lines and pages can be broken in core, with the same rules as vertical text.
  */
 @Composable
-private fun HorizontalStory(
+internal fun HorizontalStory(
     reading: StoryReading,
     size: Float,
     family: FontFamily,
@@ -633,6 +633,13 @@ private fun HorizontalStory(
     }
     // The width of the bare kana each word starts with (0 for a kanji or romaji), which a reading before it may overhang.
     val afters = remember(boxes) { boxes.map { words -> words.map { w -> w.firstOrNull()?.takeIf { it.bare }?.base ?: 0f } } }
+    // The width of what each word ends with when it draws no reading, which a reading after it may overhang by
+    // half (#1170): kana or punctuation whole, a kanji whose reading is hidden as half a character, so a reading
+    // runs at most a quarter over it and never looks like that kanji's. Lines are broken without it, so it moves no line or page.
+    val befores = remember(boxes, density, size) {
+        val em = with(density) { size.sp.toPx() }
+        boxes.map { words -> words.map { w -> w.lastOrNull()?.takeIf { it.ruby == 0f }?.let { if (it.bare) it.base else minOf(it.base, em / 2) } ?: 0f } }
+    }
     val flows = remember(boxes, markerWidth) {
         val em = with(density) { size.sp.toPx() }
         reading.paragraphs.mapIndexed { p, words ->
@@ -770,6 +777,8 @@ private fun HorizontalStory(
                                 family = family,
                                 newGrammar = reading.newGrammar(p, i),
                                 after = afters[p].getOrElse(i + 1) { 0f },
+                                // Not at a line's start, where the word before it is on the line above.
+                                before = if (i == line.words.first) 0f else befores[p].getOrElse(i - 1) { 0f },
                             )
                         }
                     }
