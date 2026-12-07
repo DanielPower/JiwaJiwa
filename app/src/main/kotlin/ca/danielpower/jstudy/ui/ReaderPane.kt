@@ -1,0 +1,646 @@
+package ca.danielpower.jstudy.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import ca.danielpower.jstudy.core.CardState
+import ca.danielpower.jstudy.core.GrammarPoint
+import ca.danielpower.jstudy.core.Headword
+import ca.danielpower.jstudy.core.LessonPiece
+import ca.danielpower.jstudy.core.MasteryRules
+import ca.danielpower.jstudy.core.ReadingWord
+import ca.danielpower.jstudy.core.Romaji
+import ca.danielpower.jstudy.core.WordKind
+import ca.danielpower.jstudy.core.unexplainedConjugation
+import ca.danielpower.jstudy.data.StoryReading
+import ca.danielpower.jstudy.data.levelLabel
+import ca.danielpower.jstudy.data.started
+
+/**
+ * A sentence's English, or why there isn't any. Centred in the pane when it
+ * fits, from the top when it scrolls. [onPlay], when the sentence can be
+ * read aloud, puts a speaker at the top that plays only it.
+ */
+@Composable
+internal fun SentenceCard(translation: String?, onPlay: (() -> Unit)?) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        Column(
+            Modifier
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
+                .padding(start = 20.dp, end = 20.dp, top = if (onPlay != null) 40.dp else 10.dp, bottom = 10.dp),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(
+                translation ?: "There's no translation saved for this story.",
+                fontSize = 17.sp,
+                lineHeight = 23.sp,
+                color = if (translation == null) MaterialTheme.colorScheme.onSurfaceVariant else LocalContentColor.current,
+            )
+        }
+        if (onPlay != null) {
+            Row(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 4.dp, end = 8.dp)
+                    .clip(WashiShape)
+                    .clickable(onClick = onPlay)
+                    .padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Play this sentence", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.width(6.dp))
+                Icon(WashiIcons.Sound, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+            }
+        }
+    }
+}
+
+/**
+ * A chapter's note, opened from its marker: English the reader might want
+ * beside the story. Its Japanese has furigana and romaji as the story's
+ * words do, so a beginner can read what it explains; it's in plain ink and
+ * isn't tapped, since the note has the pane a word would open in.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun NoteCard(notes: List<List<LessonPiece>>, reading: StoryReading, family: FontFamily) {
+    val size = 16.sp
+    // Larger than a story's ratio would give at this size, so romaji stays readable.
+    val rubySize = 10.sp
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(horizontal = 20.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+        ) {
+            Tag("注 · Note", MaterialTheme.washi.plum)
+            for ((n, pieces) in notes.withIndex()) {
+                if (n > 0) Spacer(Modifier.height(8.dp))
+                FlowRow(Modifier.fillMaxWidth()) {
+                    // How much of this piece went with the Japanese before it.
+                    var drop = 0
+                    for ((k, piece) in pieces.withIndex()) {
+                        val words = (piece as? LessonPiece.Japanese)?.let { reading.noteRuns.getOrNull(it.run) }.orEmpty()
+                        val text = ((piece as? LessonPiece.English)?.text ?: (piece as LessonPiece.Japanese).text).drop(drop)
+                        drop = 0
+                        if (words.isEmpty()) {
+                            // A word at a time, so the line breaks between words as text would.
+                            for (w in Regex("\\S+\\s*|\\s+").findAll(text)) {
+                                Text(w.value, fontSize = size, lineHeight = 22.sp, modifier = Modifier.align(Alignment.Bottom))
+                            }
+                            continue
+                        }
+                        // Punctuation right after the Japanese stays on its line ("おお, but").
+                        val tail = (pieces.getOrNull(k + 1) as? LessonPiece.English)?.text?.let { Regex("^\\S*\\s?").find(it)?.value }.orEmpty()
+                        Row(Modifier.align(Alignment.Bottom), verticalAlignment = Alignment.Bottom) {
+                            words.forEachIndexed { i, word ->
+                                val showRuby = reading.showsRuby(word)
+                                for (p in reading.pieces(word, words.getOrNull(i + 1))) {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(
+                                            p.ruby ?: " ",
+                                            fontSize = rubySize,
+                                            lineHeight = RUBY_LINE,
+                                            fontFamily = family,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            color = LocalContentColor.current.let { if (p.romaji) it else it.softened(RUBY_FADE) },
+                                            modifier = if (p.romaji || (showRuby && p.ruby != null)) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
+                                        )
+                                        Text(p.base, fontSize = size, lineHeight = 22.sp, fontFamily = family, softWrap = false)
+                                    }
+                                }
+                            }
+                            if (tail.isNotEmpty()) Text(tail, fontSize = size, lineHeight = 22.sp)
+                        }
+                        drop = tail.length
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * A note's 注 marker, at the end of the paragraph before the note, in
+ * plum so it reads as neither a new word nor grammar. It fills [modifier]'s room,
+ * which is all tappable, and is shaded while its note is open.
+ */
+@Composable
+internal fun NoteMarker(textSize: TextUnit, open: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, family: FontFamily = Gothic) {
+    val plum = MaterialTheme.washi.plum
+    val shape = RoundedCornerShape(3.dp)
+    Box(modifier.clickable(interactionSource = null, indication = null, onClickLabel = "Show note", onClick = onClick), contentAlignment = Alignment.Center) {
+        Text(
+            "注",
+            fontSize = textSize * MARKER_RATIO,
+            lineHeight = textSize * MARKER_RATIO * 1.25f,
+            fontFamily = family,
+            fontWeight = FontWeight.Bold,
+            color = plum,
+            softWrap = false,
+            modifier = Modifier
+                // Said as what it is: on its own, 注 is only a character.
+                .clearAndSetSemantics { contentDescription = "Note" }
+                .background(if (open) plum.copy(alpha = 0.18f) else Color.Transparent, shape)
+                .border(MARKER_BORDER, plum, shape)
+                .padding(horizontal = MARKER_PADDING),
+        )
+    }
+}
+
+/**
+ * The open word's card: its meanings, conjugation and grammar, and what to do with it.
+ * A word's grammar points are named in its conjugation line, and one tapped there
+ * takes the card's place until you go back.
+ */
+@Composable
+internal fun WordCard(
+    word: ReadingWord,
+    reading: StoryReading,
+    forgotten: Set<Long>,
+    onForgot: (Long) -> Unit,
+    onLesson: (Long) -> Unit,
+    onEntry: (Long) -> Unit,
+    onSay: (String) -> Unit,
+    followed: GrammarPoint?,
+    onFollow: (GrammarPoint?) -> Unit,
+    /** A line at the foot of the card, saying what it's for: on a word opened on its own ([TAP_INTRO]). */
+    hint: String? = null,
+) {
+    val entry = word.wordId?.let { reading.words[it] }
+    // A particle or ending on its own: the card explains its grammar and has no dictionary entry.
+    val grammarOnly = word.kind == WordKind.GRAMMAR
+    val points = word.grammar.map { it.point }.distinctBy { it.id }
+    // The topic's page, unless that's the page you're on.
+    fun lessonFor(point: GrammarPoint): (() -> Unit)? = reading.lessons[point.id]?.takeIf { it != reading.story.id }?.let { id -> { onLesson(id) } }
+    // Headed as the story wrote it: 来た read きた, from 来る くる; ついに, also 遂に.
+    val head = Headword.card(word, entry?.display, entry?.kana)
+    val title = if (grammarOnly) word.surface else head.title
+    val kana = head.reading
+    followed?.let { point ->
+        BackHandler { onFollow(null) }
+        GrammarCard(point, reading, back = title, onBack = { onFollow(null) }, onLesson = lessonFor(point))
+        return
+    }
+    if (grammarOnly && points.isNotEmpty()) {
+        ParticleCard(points, reading, ::lessonFor)
+        return
+    }
+    val large = largeText()
+    // Always from the top, so the title line and its buttons sit in the same place for every word.
+    PaneCard(large, top = 4.dp) {
+        val heading: @Composable RowScope.() -> Unit = {
+            val middle = Modifier.align(Alignment.CenterVertically)
+            // Said once, in Japanese, by its reading (来た is きた), as the line it's from is (#858).
+            val said = if (grammarOnly) title else kana
+            Text(title, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = (if (large) middle else Modifier.weight(1f, fill = false)).japaneseSpeech(said))
+            if (!grammarOnly && kana != title) {
+                Text(kana, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = middle.clearAndSetSemantics {})
+            }
+            head.alsoWritten?.takeIf { !grammarOnly && head.dictionary == null && !reading.warmUp }?.let {
+                Text("also $it", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = middle)
+            }
+            // A particle on its own isn't said as it is in a sentence (は is wa), so it has no button.
+            if (!grammarOnly) SayButton(middle) { onSay(kana) }
+        }
+        // The word's dictionary page, where there is one.
+        val fullEntry: @Composable () -> Unit = {
+            if (entry != null) {
+                PaneButton(onClick = { onEntry(entry.id) }) {
+                    Text("Full entry →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                }
+            }
+        }
+        // At large text the title row is only the word, its reading and speaker, so the first meaning
+        // follows it on screen; "Full entry" and the status wait under that meaning (#953).
+        if (large) PaneRow(wraps = true, spacing = 12.dp) {
+            heading()
+        } else Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), content = heading)
+            fullEntry()
+        }
+        // Under the title, not at the foot of the meanings, so a long entry never cuts it off.
+        // A name (さん, 成田) is never a word to learn, even with a dictionary entry: finishing doesn't start it.
+        val name = word.kind == WordKind.NAME
+        // A warm-up has no status line: its reader can't read the kanji it would give, and "New" suggests something to learn.
+        val statusLine: @Composable () -> Unit = {
+            if (entry != null && !reading.warmUp && !(name && reading.statuses[entry.id] == null && !LocalShowLevels.current && head.dictionary == null)) {
+                val status = reading.statuses[entry.id]
+                // A conjugated word's dictionary form leads the line: the mastery and meanings are its.
+                val from = head.dictionary?.takeIf { !grammarOnly }?.let { base ->
+                    listOfNotNull("from $base", head.dictionaryReading, head.alsoWritten?.let { "also $it" }).joinToString(" ") + "  ·  "
+                } ?: head.alsoRead?.takeIf { !grammarOnly }?.let { "also $it  ·  " }.orEmpty()
+                PaneRow(wraps = large) {
+                    val level = from + if (LocalShowLevels.current) levelLabel(entry.jlpt) + "  ·  " else ""
+                    val stageColor = masteryColor(status?.mastery ?: 0)
+                    Text(
+                        when {
+                            // A story's words you haven't started join your reviews when you finish it; a grammar page has none.
+                            status == null && name -> AnnotatedString(level.removeSuffix("  ·  "))
+                            status == null -> AnnotatedString(level + "New" + if (reading.lesson == null) ", joins your reviews when you finish" else "")
+                            status.suspended -> AnnotatedString(level + "Suspended")
+                            status.state == CardState.NEW -> AnnotatedString(level + "New")
+                            // Named in its own color, so a word that isn't red says what it is instead.
+                            else -> buildAnnotatedString {
+                                append(level)
+                                withStyle(SpanStyle(color = stageColor, fontWeight = FontWeight.Bold)) {
+                                    append(MasteryRules.stage(status.mastery).label)
+                                }
+                                append(MasteryRules.stageDetail(status.mastery, readingHidden = reading.readingHidden(word)))
+                            }
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = if (large) Modifier.align(Alignment.CenterVertically) else Modifier.weight(1f, fill = false),
+                    )
+                    // A word you're reviewing can be marked forgotten: one Wrong review when you finish, never just for tapping it.
+                    if (status != null && status.state == CardState.REVIEW && !status.suspended && reading.lesson == null) {
+                        Spacer(Modifier.width(8.dp))
+                        if (entry.id in forgotten) {
+                            Text("✓ Forgot", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            PaneButton(onClick = { onForgot(entry.id) }) {
+                                Text("Undo", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                            }
+                        } else {
+                            PaneButton(onClick = { onForgot(entry.id) }) {
+                                Text("I forgot this", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (!large) statusLine()
+        PaneBody(large, spacing = 4.dp) {
+            val detail: @Composable () -> Unit = {
+                // While a kana in it isn't clear, its sounds: the answer to a kana you're learning, a tap away.
+                // A changed form's follow its dictionary form's (ku · ru → ki · ta), unless that needs a second line.
+                if (!grammarOnly) {
+                    val single = Romaji.pane(kana, reading.unclearKana)
+                    val both = head.dictionary?.let { Romaji.pane(kana, reading.unclearKana, from = head.dictionaryReading ?: it) }
+                    var fits by remember(word) { mutableStateOf(true) }
+                    (if (fits) both ?: single else single)?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            onTextLayout = { layout -> if (layout.hasVisualOverflow) fits = false },
+                        )
+                    }
+                }
+                if (!grammarOnly && points.isNotEmpty()) {
+                    GrammarLinks(word, title, points, onOpen = onFollow)
+                } else if (word.conjugated) {
+                    Text(
+                        (if (word.surface != title) "${word.surface}: " else "") + word.conjugation.joinToString(", "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.secondary,
+                    )
+                }
+            }
+            // At large text what the first meaning pushes down: the entry link, the status, the sounds and grammar.
+            val late: @Composable () -> Unit = {
+                if (large) {
+                    PaneRow(wraps = true) { fullEntry() }
+                    statusLine()
+                }
+                detail()
+            }
+            if (!large) detail()
+            val gloss = reading.names[word.surface]?.takeIf { name }
+            if (gloss != null) {
+                // A name says what it is (成田: Narita, Tokyo's main international airport), set as a meaning is.
+                MeaningLine(null, gloss, compact = true)
+                if (large) late()
+            } else if (entry == null) {
+                if (!grammarOnly) Text(
+                    when {
+                        word.kind != WordKind.NAME -> "Not in the dictionary"
+                        // Numbers in digits are themselves; every other name has a line (StoryCheck).
+                        word.surface.all(Char::isDigit) -> "A number"
+                        else -> "A name"
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (large) late()
+            } else {
+                // The chapter's sense first, unnumbered; the rest keep the word page's numbers.
+                // An empty numeral keeps the lead's text in line with the numbered senses under it.
+                val shown = reading.paneSenses(entry, word)
+                shown.forEachIndexed { n, (i, glosses) ->
+                    val numeral = i?.let(::numeral) ?: "".takeIf { shown.size > 1 }
+                    MeaningLine(numeral, glosses.joinToString("; "), compact = true)
+                    if (large && n == 0) late()
+                }
+                if (large && shown.isEmpty()) late()
+            }
+            if (hint != null) Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/**
+ * A particle or ending's card: its grammar points, the first in the title's
+ * place. What you tapped is already marked in the text, so it isn't repeated.
+ */
+@Composable
+private fun ParticleCard(points: List<GrammarPoint>, reading: StoryReading, lessonFor: (GrammarPoint) -> (() -> Unit)?) {
+    val first = points.first()
+    val large = largeText()
+    PaneCard(large) {
+        PaneRow(wraps = large, spacing = if (large) 12.dp else 0.dp) {
+            Box(if (large) Modifier.align(Alignment.CenterVertically) else Modifier.weight(1f)) { PatternName(first, reading, 22.sp) }
+            lessonFor(first)?.let { onLesson ->
+                TextButton(onClick = onLesson) {
+                    Text("Grammar lesson →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                }
+            }
+        }
+        Text(
+            "Grammar" + if (LocalShowLevels.current) "  ·  " + levelLabel(first.level) else "",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        PaneBody(large, spacing = 2.dp) {
+            GrammarBody(first)
+            for (point in points.drop(1)) GrammarNote(point, reading, lessonFor(point))
+        }
+    }
+}
+
+/**
+ * A word or grammar card filling the pane. Its heading stays put and the text under it
+ * scrolls ([PaneBody]); with [large] text the heading is too tall for that, so it all scrolls.
+ */
+@Composable
+private fun PaneCard(large: Boolean, top: Dp = 8.dp, content: @Composable ColumnScope.() -> Unit) {
+    val scroll = if (large) Modifier.scrollWithFade(rememberScrollState()) else Modifier
+    Column(
+        Modifier.fillMaxSize().then(scroll).padding(start = 20.dp, end = 4.dp, top = top, bottom = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        content = content,
+    )
+}
+
+/** The text under a pane card's heading. */
+@Composable
+private fun ColumnScope.PaneBody(large: Boolean, spacing: Dp, content: @Composable ColumnScope.() -> Unit) {
+    val scroll = if (large) Modifier else Modifier.weight(1f, fill = false).scrollWithFade(rememberScrollState())
+    Column(scroll.padding(end = 16.dp), verticalArrangement = Arrangement.spacedBy(spacing), content = content)
+}
+
+/** A row in a pane card, which [wraps] onto more lines at large text. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PaneRow(wraps: Boolean, spacing: Dp = 0.dp, content: @Composable RowScope.() -> Unit) {
+    if (wraps) FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing)) { content() }
+    else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing), content = content)
+}
+
+/**
+ * Scrolls, fading out the last [fade] while there's more below, so a sense the pane cuts in half
+ * reads as more to scroll to rather than as all there is (#302).
+ */
+internal fun Modifier.scrollWithFade(state: ScrollState, fade: Dp = 28.dp): Modifier = this
+    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+    .drawWithContent {
+        drawContent()
+        if (state.canScrollForward) {
+            val fade = fade.toPx().coerceAtMost(size.height / 2)
+            drawRect(
+                Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - fade, endY = size.height),
+                topLeft = Offset(0f, size.height - fade),
+                size = Size(size.width, fade),
+                blendMode = BlendMode.DstIn,
+            )
+        }
+    }
+    .verticalScroll(state)
+
+/**
+ * A word card's text button, as tall as its speaker rather than the 48dp
+ * touch minimum, so a two-line first meaning still fits in the pane.
+ */
+@Composable
+private fun PaneButton(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 36.dp) {
+        TextButton(onClick, Modifier.heightIn(min = 36.dp), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp), content = content)
+    }
+}
+
+/** A speaker that says a word's reading. */
+@Composable
+internal fun SayButton(modifier: Modifier = Modifier, label: String = "Say it", onClick: () -> Unit) {
+    Box(modifier.size(36.dp).clip(WashiShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        Icon(WashiIcons.Sound, contentDescription = label, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+    }
+}
+
+/**
+ * A word's conjugation line naming its grammar points, each a link to its
+ * explanation: 食べたい: ～たい want to ›. It takes the place of the word's
+ * conjugation labels, except those no point explains, which follow the links:
+ * 切れちゃった: ～てしまう … › · past.
+ */
+@Composable
+internal fun GrammarLinks(word: ReadingWord, title: String, points: List<GrammarPoint>, onOpen: (GrammarPoint) -> Unit) {
+    val link = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold))
+    // Where each part of the line is, so a screen reader can have it as a stop of its own.
+    val parts = mutableListOf<Pair<IntRange, GrammarPoint?>>()
+    val text = buildAnnotatedString {
+        if (word.surface != title) append("${word.surface}: ")
+        if (length > 0) parts += 0 until length to null
+        points.forEachIndexed { i, point ->
+            if (i > 0) append("  ·  ")
+            val start = length
+            withLink(LinkAnnotation.Clickable(point.id, link) { onOpen(point) }) {
+                append(wholeWords(point.pattern))
+                withStyle(SpanStyle(fontWeight = FontWeight.Normal)) { append(" ${point.meaning} ›") }
+            }
+            parts += start until length to point
+        }
+        val rest = word.unexplainedConjugation()
+        if (rest.isNotEmpty()) {
+            append("  ·  ")
+            val start = length
+            append(rest.joinToString(", "))
+            parts += start until length to null
+        }
+    }
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    Box {
+        // TalkBack reads a text's links as plain text, and double-tapping one does nothing (#675),
+        // so each point is a button of its own laid over its link, and the rest plain text over theirs.
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.secondary,
+            onTextLayout = { layout = it },
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+        val shown = layout ?: return@Box
+        for ((range, point) in parts) {
+            // On its first line only: a link that wraps would otherwise cover both lines in full, over the text before it.
+            val line = shown.getLineForOffset(range.first)
+            val end = minOf(range.last + 1, shown.getLineEnd(line, visibleEnd = true))
+            val bounds = shown.getPathForRange(range.first, maxOf(end, range.first + 1)).getBounds()
+            Box(
+                Modifier
+                    .offset { IntOffset(bounds.left.toInt(), bounds.top.toInt()) }
+                    .size(with(LocalDensity.current) { DpSize(bounds.width.toDp(), bounds.height.toDp()) })
+                    .clearAndSetSemantics {
+                        if (point == null) this.text = AnnotatedString(text.text.substring(range).trim())
+                        else {
+                            this.text = WordSpeech.grammarLink(point)
+                            role = Role.Button
+                            onClick(WordSpeech.OPEN_GRAMMAR) { onOpen(point); true }
+                        }
+                    },
+            )
+        }
+    }
+}
+
+/** A grammar point followed from a word's conjugation line, with ‹ [back] to the word. */
+@Composable
+private fun GrammarCard(point: GrammarPoint, reading: StoryReading, back: String, onBack: () -> Unit, onLesson: (() -> Unit)?) {
+    val large = largeText()
+    PaneCard(large) {
+        PaneRow(wraps = large, spacing = 12.dp) {
+            Text(
+                "‹ $back",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.secondary,
+                maxLines = 1,
+                modifier = Modifier.clickable(onClickLabel = "Back to $back", onClick = onBack).padding(vertical = 6.dp),
+            )
+            PatternName(point, reading, 22.sp)
+            GrammarLevel(point, onLesson, wraps = large)
+        }
+        PaneBody(large, spacing = 2.dp) {
+            GrammarBody(point)
+        }
+    }
+}
+
+/** A particle card's second or later grammar point: the pattern, what it means, an example, and [onLesson] for its topic's page. */
+@Composable
+private fun GrammarNote(point: GrammarPoint, reading: StoryReading, onLesson: (() -> Unit)?) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(top = 2.dp)) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        val large = largeText()
+        Box(Modifier.padding(top = 4.dp)) {
+            PaneRow(wraps = large, spacing = 12.dp) {
+                PatternName(point, reading, 17.sp)
+                GrammarLevel(point, onLesson, wraps = large)
+            }
+        }
+        GrammarBody(point)
+    }
+}
+
+/** "Grammar · N5" (just "Grammar" while levels are hidden), filling the row, and the Grammar lesson → link when there's a page for it. */
+@Composable
+private fun RowScope.GrammarLevel(point: GrammarPoint, onLesson: (() -> Unit)?, wraps: Boolean) {
+    Text(
+        "Grammar" + if (LocalShowLevels.current) "  ·  " + levelLabel(point.level) else "",
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = if (wraps) Modifier.align(Alignment.CenterVertically) else Modifier.weight(1f),
+    )
+    if (onLesson != null) {
+        TextButton(onClick = onLesson) {
+            Text("Grammar lesson →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+        }
+    }
+}
+
+/** A grammar point's pattern as the pane heads it, with romaji over its kana while they aren't clear, as a word's sounds show. */
+@Composable
+private fun PatternName(point: GrammarPoint, reading: StoryReading, size: TextUnit) {
+    WrittenJapanese(point.pattern, reading.unclearKana, size, Gothic, weight = FontWeight.Bold)
+}
+
+@Composable
+private fun GrammarBody(point: GrammarPoint) {
+    Text(point.meaning, fontSize = 16.sp, lineHeight = 21.sp)
+    Text(point.note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(point.example, fontFamily = Gothic, fontSize = 15.sp, modifier = Modifier.padding(top = 2.dp))
+    Text(point.exampleMeaning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}

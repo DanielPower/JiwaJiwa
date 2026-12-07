@@ -15,7 +15,7 @@ import kotlin.test.assertTrue
  * Skipped where the dictionary isn't built.
  */
 class StoryLayoutTest {
-    // The reader's numbers, copied from the app (ui/StoriesScreen.kt and ui/VerticalStory.kt
+    // The reader's numbers, copied from the app (ui/StoryWords.kt and ui/VerticalStory.kt
     // unless said otherwise): change them here when they change there.
 
     /** ReaderStyle.SIZES (data/Repository.kt). */

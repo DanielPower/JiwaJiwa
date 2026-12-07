@@ -1,0 +1,290 @@
+package ca.danielpower.jstudy.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import ca.danielpower.jstudy.core.PathStart
+import ca.danielpower.jstudy.core.ChapterEntry
+import ca.danielpower.jstudy.data.LinePreview
+import ca.danielpower.jstudy.core.startReason
+import ca.danielpower.jstudy.core.warmUpKana
+import ca.danielpower.jstudy.core.lockReason
+import ca.danielpower.jstudy.core.topicLabel
+
+// ------------------------------------------------------------------ a story's chapters
+
+/**
+ * A story with more than one chapter: what it's about, who you've met, and
+ * its chapters, scrolled to the next one to read. A locked chapter opens a
+ * sheet saying what it's missing.
+ */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
+    val entry = state.entry
+    // Its first chapters, when they're already at your level, fold away; a story that's all at your level shows whole.
+    val folded = entry.chapters.filter { it.atLevel }.takeIf { it.size < entry.chapters.size }.orEmpty()
+    val chapters = entry.chapters.drop(folded.size)
+    var foldOpen by rememberSaveable { mutableStateOf(false) }
+    val start = (entry.next ?: chapters.firstOrNull { !it.read })?.let { chapters.indexOf(it) }?.takeIf { it >= 0 }
+    val list = rememberLazyListState()
+    // Only as far down as it takes to show the next chapter, at the bottom: the header and the chapter
+    // just read stay above it while they fit. Once, so turning the phone keeps where you'd scrolled to.
+    var placed by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (placed) return@LaunchedEffect
+        placed = true
+        val target = chapterItem(start ?: return@LaunchedEffect, folded.size, foldOpen)
+        list.scrollToItem(target)
+        val info = list.layoutInfo
+        val row = info.visibleItemsInfo.firstOrNull { it.index == target } ?: return@LaunchedEffect
+        list.scrollBy(-(info.viewportEndOffset - info.afterContentPadding - row.offset - row.size).toFloat())
+    }
+    LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
+        item {
+            // A story all at your level has no count, so it doesn't look unread.
+            SeriesHeader(
+                entry.series.title,
+                entry.series.blurb,
+                entry.cast.map { it.name },
+                entry.moreCast,
+                if (entry.atLevel) "Chapters" else "Chapters · ${chapters.count { it.read }} of ${chapters.size} read",
+                vm::storyBackPressed,
+            )
+        }
+        if (folded.isNotEmpty()) {
+            item(key = "at-level") {
+                Row(
+                    Modifier.fillMaxWidth().clip(WashiShape).clickable { foldOpen = !foldOpen }.padding(horizontal = 8.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        SectionLabel("Already at your level · ${folded.size}")
+                        Text(startReason(PathStart(0, folded.size))!!, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Icon(
+                        if (foldOpen) WashiIcons.Up else WashiIcons.Down,
+                        contentDescription = if (foldOpen) "Hide" else "Show",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            }
+            if (foldOpen) {
+                items(folded, key = { it.story.id }) { chapter ->
+                    ChapterRow(chapter, entry.chapters, next = false, why = false, line = state.lines[chapter.chapter.story.id], onClick = { vm.openStory(chapter.story.id) })
+                }
+            }
+        }
+        // Only the first locked chapter says why: the rest would mostly repeat it.
+        val firstLocked = chapters.firstOrNull { !it.ready && !it.read }
+        items(chapters, key = { it.story.id }) { chapter ->
+            ChapterRow(
+                chapter,
+                entry.chapters,
+                next = chapter === entry.next,
+                why = chapter === firstLocked,
+                line = state.lines[chapter.chapter.story.id],
+                onClick = { if (chapter.ready || chapter.read) vm.openStory(chapter.story.id) else vm.showLock(chapter.chapter.story.id) },
+            )
+        }
+    }
+    val lockFolds = rememberLockFolds(state.lock)
+    state.lock?.let { lock ->
+        ModalBottomSheet(onDismissRequest = vm::closeLock, modifier = Modifier.statusBarsPadding(), sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surface) {
+            LockSheet(lock, vm, lockFolds)
+        }
+    }
+}
+
+/** The list item [chapter] (of those not folded away) is on, after the header and the fold's row and rows. */
+internal fun chapterItem(chapter: Int, folded: Int, foldOpen: Boolean) =
+    1 + (if (folded == 0) 0 else 1 + if (foldOpen) folded else 0) + chapter
+
+/**
+ * A story page's header, kept short so the chapters start high on a phone (#869): Back beside the
+ * title, then what it's about, then the people met on one line that slides sideways (wrapping
+ * at large text, where sliding is hard to use). It scrolls away with the list.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun SeriesHeader(title: String, blurb: String, cast: List<String>, moreCast: Boolean, chaptersLabel: String, onBack: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 4.dp)) {
+            WashiIconButton(WashiIcons.Back, "Back", onBack)
+            Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
+        }
+        if (blurb.isNotEmpty()) {
+            Text(blurb, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (cast.isNotEmpty()) {
+            val chips: @Composable () -> Unit = {
+                for (name in cast) CastChip(name)
+                if (moreCast) CastChip("？", dashed = true)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SectionLabel("People so far")
+                if (largeText()) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { chips() }
+                } else {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) { chips() }
+                }
+            }
+        }
+        HorizontalDivider(Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.onSurface)
+        SectionLabel(chaptersLabel)
+    }
+}
+
+@Composable
+private fun CastChip(name: String, dashed: Boolean = false) {
+    Text(
+        name,
+        fontFamily = Gothic,
+        style = MaterialTheme.typography.labelLarge,
+        color = if (dashed) MaterialTheme.colorScheme.onSurfaceVariant else LocalContentColor.current,
+        modifier = Modifier
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(50))
+            .background(if (dashed) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(50))
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+    )
+}
+
+/** A chapter row's "what's new" short enough to trail it even on a narrow phone: "Ready", "3 new". */
+private const val SHORT_NEWS = 12
+
+/** A read chapter's tick, read as "Read" rather than "check mark". */
+@Composable
+internal fun ReadTick() {
+    Text("✓", color = MaterialTheme.washi.pine, fontWeight = FontWeight.Bold, modifier = Modifier.clearAndSetSemantics { contentDescription = "Read" })
+}
+
+/** A locked chapter's lock. It's only [said] where the row gives a reason: otherwise its line already says "Locked". */
+@Composable
+internal fun RowLock(said: Boolean) {
+    Icon(WashiIcons.Lock, contentDescription = if (said) "Locked" else null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** One chapter: its number and title, its first line or that it's locked (and [why]), and a check, what's new, or a lock. */
+@Composable
+private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boolean, why: Boolean, line: LinePreview?, onClick: () -> Unit) {
+    val locked = !entry.ready && !entry.read
+    // What's new in an open chapter. It trails the row; large text, or a long label on a narrow phone, puts it under the title's lines instead.
+    val news = if (entry.read || entry.atLevel || locked) null else {
+        val words = entry.gap.words.size
+        wholeWords(
+            if (entry.warmUp) warmUpKana(entry).joinToString(" ")
+            else listOfNotNull(if (words > 0) "$words new" else null, entry.newTopic?.let(::topicLabel)).joinToString(" · ").ifEmpty { "Ready" },
+        )
+    }
+    val stacked = largeText() || (tightRows() && (news?.length ?: 0) > SHORT_NEWS)
+    // A chapter waiting for an earlier one always says which (#800); other locks say why on the first only.
+    val reason = if (locked && (why || entry.waitsFor != 0)) lockReason(entry, story) else null
+    Column {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(WashiShape)
+                .background(if (next) MaterialTheme.colorScheme.surfaceContainerLow else Color.Transparent)
+                .clickable(onClick = onClick)
+                // Read once as a whole, "Chapter 4, Welcome home. Locked. Read chapter 2 first.", not the lock icon again.
+                .then(
+                    if (!locked) Modifier
+                    else Modifier.clearAndSetSemantics {
+                        contentDescription = listOfNotNull("Chapter ${entry.chapter.number}, ${sentence(entry.chapter.story.title)}", "Locked.", reason?.let(::sentence)).joinToString(" ")
+                        onClick(label = "Show why") { onClick(); true }
+                    },
+                )
+                .padding(horizontal = 8.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                entry.chapter.number.toString(),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.End,
+                modifier = Modifier.width(24.dp),
+            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    entry.chapter.story.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (locked) MaterialTheme.colorScheme.onSurfaceVariant else LocalContentColor.current,
+                )
+                if (locked) {
+                    Text(reason?.let(::wholeWords) ?: "Locked", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    FirstLine(entry, line, MaterialTheme.typography.bodySmall, MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (stacked && news != null) Text(news, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            }
+            when {
+                entry.read -> ReadTick()
+                // Already at your level: nothing to call for, read or not.
+                entry.atLevel -> {}
+                locked -> RowLock(said = why)
+                news != null && !stacked -> Text(
+                    news,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.End,
+                    // A long topic wraps rather than squeezing the chapter's title.
+                    modifier = Modifier.widthIn(max = 150.dp),
+                )
+            }
+        }
+        if (!next) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}

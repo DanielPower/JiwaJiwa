@@ -1,0 +1,545 @@
+package ca.danielpower.jstudy.ui
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import ca.danielpower.jstudy.core.Furigana
+import ca.danielpower.jstudy.core.Kanjis
+import ca.danielpower.jstudy.core.ReadingWord
+import ca.danielpower.jstudy.core.Romaji
+import ca.danielpower.jstudy.core.RubyBox
+import ca.danielpower.jstudy.core.RubyFit
+import ca.danielpower.jstudy.core.RubyPiece
+import ca.danielpower.jstudy.core.WordKind
+import ca.danielpower.jstudy.core.romajiPieces
+import ca.danielpower.jstudy.data.ReaderFont
+import ca.danielpower.jstudy.data.ReaderStyle
+import ca.danielpower.jstudy.data.StoryReading
+import ca.danielpower.jstudy.data.finished
+import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
+
+/** Japanese in a grammar page's lines from your stories, in sp. */
+internal const val STORY_LINE_SIZE = 20f
+
+/**
+ * [count] pages to swipe between, with the page number under them. [reverse]
+ * puts the next page on the left. It opens on [startPage], and tells
+ * [onPageShown] each page it settles on, so a story can reopen where you were.
+ * The last page is the [FinishStamp], on its own so it isn't tapped by
+ * mistake while reading; [page] draws the others. Once it's stamped the
+ * pages stay put until the summary takes their place. The page before it has
+ * a "Finish" link by the page number that turns to it, since its text may not
+ * fill the page and so not show there's more.
+ */
+@Composable
+internal fun StoryPager(
+    count: Int,
+    reverse: Boolean,
+    startPage: Int,
+    onPageShown: (Int) -> Unit,
+    followPage: Int?,
+    onFinish: () -> Unit,
+    page: @Composable (Int) -> Unit,
+) {
+    val state = rememberPagerState(startPage.coerceIn(0, (count - 1).coerceAtLeast(0))) { count }
+    val scope = rememberCoroutineScope()
+    val shown by rememberUpdatedState(onPageShown)
+    var stamped by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(state) { snapshotFlow { state.settledPage }.collect { shown(it) } }
+    // Reading aloud turns the page when it reaches the next one.
+    LaunchedEffect(followPage) {
+        if (followPage != null && followPage != state.currentPage) state.animateScrollToPage(followPage)
+    }
+    Column(Modifier.fillMaxSize()) {
+        HorizontalPager(
+            state,
+            Modifier.weight(1f).fillMaxWidth(),
+            reverseLayout = reverse,
+            verticalAlignment = Alignment.Top,
+            userScrollEnabled = !stamped,
+        ) {
+            if (it == count - 1) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    FinishStamp(vertical = reverse, stamped = stamped, onClick = {
+                        stamped = true
+                        onFinish()
+                    })
+                }
+            } else {
+                page(it)
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(pageLabelHeight()), contentAlignment = Alignment.Center) {
+            pageLabel(state.currentPage, count)?.let {
+                Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (state.currentPage == count - 2) {
+                FinishLink(
+                    toLeft = reverse,
+                    onClick = { scope.launch { state.animateScrollToPage(count - 1) } },
+                    modifier = Modifier.align(if (reverse) Alignment.CenterStart else Alignment.CenterEnd),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The page number under a story's [count] pages, the stamp's page last: it
+ * counts only the pages of text, so a chapter of one page reads "1 / 1" by
+ * its "Finish" link, and the stamp's page has none.
+ */
+internal fun pageLabel(current: Int, count: Int): String? =
+    if (current < count - 1) "${current + 1} / ${count - 1}" else null
+
+/**
+ * Whether the reader's pane shows: over the story's text and a grammar page,
+ * or wherever something is [open] in it. The stamp's page and the summary
+ * have nothing to look up, so there it would only sit empty.
+ */
+/**
+ * The word pane's height, the same whether it's empty or has a word open, so nothing under it ever moves.
+ * Large text gets a taller pane, though not as much taller, so the story keeps most of the screen. A grammar
+ * page keeps the usual one: it scrolls as one long page, and needs the room more (#577). It used to start as
+ * a slim strip on a lesson and grow when a word opened, which pushed the lesson down and back (#895, #1016).
+ */
+internal fun paneHeight(lesson: Boolean, fontScale: Float): Dp =
+    if (lesson) PANE_HEIGHT else PANE_HEIGHT * fontScale.coerceIn(1f, 1.4f)
+
+internal fun paneShown(open: Boolean, finished: Boolean, onStamp: Boolean): Boolean =
+    open || !(finished || onStamp)
+
+/** Whether [word] shows its furigana ([StoryReading.showsFurigana]). */
+internal fun StoryReading.showsRuby(word: ReadingWord): Boolean = showsFurigana(word)
+
+/** Its kanji have a reading the story isn't showing: furigana hidden by mastery, with no romaji in its place. */
+internal fun StoryReading.readingHidden(word: ReadingWord): Boolean {
+    if (showsRuby(word)) return false
+    val pieces = pieces(word)
+    return pieces.any { it.ruby != null } && pieces.none { it.romaji }
+}
+
+/**
+ * A word's pieces as drawn: its furigana, or romaji over the kana you haven't
+ * practised yet. [next] is the word after it, for a small っ at its end.
+ */
+internal fun StoryReading.pieces(word: ReadingWord, next: ReadingWord? = null): List<RubyPiece> =
+    romajiPieces(word, unreadKana, next?.ruby?.firstOrNull()?.let { it.ruby ?: it.base }) ?: word.ruby.map { RubyPiece(it.base, it.ruby) }
+
+internal fun ReadingWord.tappable() = kind == WordKind.WORD || kind == WordKind.NAME || grammar.isNotEmpty()
+
+/** A tapped word's shading, and the lighter wash on its sentence or the one read aloud. */
+internal const val HIGHLIGHT = 0.14f
+internal const val WASH = 0.06f
+
+/** The reader's title row: a two-line chapter title, or a grammar pattern over its English. */
+internal val TITLE_HEIGHT = 64.dp
+
+/** The most a grammar pattern's title is, in sp, with romaji over it, so both lines still fit [TITLE_HEIGHT]. */
+internal const val TITLE_ROMAJI_SIZE = 18f
+
+/** About how many character widths [title] takes: kana, kanji and ～ one each, spaces and slashes less. */
+internal fun titleEms(title: String): Float = title.sumOf { c -> if (c == ' ' || c == '/') 0.4 else 1.0 }.toFloat().coerceAtLeast(1f)
+
+/** How strong the faint line under a word in plain ink is, at most: [softened] keeps it at 3:1. */
+internal const val CUE = 0.3f
+
+/** How strong furigana is, at most: [softened] keeps it at 4.5:1. Its size already sets it apart. */
+internal const val RUBY_FADE = 0.75f
+
+/**
+ * A story line's furigana and text, as heights of their own sizes. In em, not sp: from
+ * Android 14 large text sizes grow less than small ones, so a line height in sp ended
+ * up shorter than its characters and lines ran into each other.
+ */
+internal val RUBY_LINE = 1.2.em
+internal val TEXT_LINE = 1.5.em
+
+/** [TEXT_LINE] as a speaker's smaller name counts it, so the name keeps the line of the text it labels. */
+internal val NAME_LINE = (TEXT_LINE.value / NAME_RATIO).em
+
+/** Furigana's size against the text it sits on. */
+internal const val RUBY_RATIO = 10f / 22f
+
+/** A note's 注 marker against the text it follows. */
+internal const val MARKER_RATIO = 0.62f
+internal val MARKER_PADDING = 2.dp
+internal val MARKER_BORDER = 1.5.dp
+
+/** A speaker's name against the text of their line: smaller, as a label. */
+internal const val NAME_RATIO = 0.7f
+
+/** The space after a run of dialogue's widest name, in characters of the text. */
+internal const val NAME_GAP = 0.25f
+
+/** Speakers' names: quieter than the text, and in light theme a little more than onSurfaceVariant, as far as 4.5:1 allows. */
+@Composable
+internal fun speakerColor(): Color {
+    val scheme = MaterialTheme.colorScheme
+    val light = scheme.surface.luminance() > 0.5f
+    return if (light) scheme.onSurfaceVariant.softened(0.81f) else scheme.onSurfaceVariant
+}
+internal val PAGE_PADDING = 16.dp
+internal val PAGE_PADDING_H = 24.dp
+private val PAGE_LABEL_HEIGHT = 28.dp
+
+/** The room under a story's page for its number and "Finish": taller when large text needs it. */
+@Composable
+internal fun pageLabelHeight(): Dp {
+    val line = MaterialTheme.typography.labelLarge.lineHeight
+    return with(LocalDensity.current) { maxOf(PAGE_LABEL_HEIGHT, line.toDp() + 4.dp) }
+}
+internal val PARAGRAPH_GAP = 16.dp
+/** Tall enough for a word's first meaning or two and its buttons; the rest scrolls. */
+private val PANE_HEIGHT = 160.dp
+
+/** Under the word warm-up 1 opens on its own (#843). */
+internal const val TAP_INTRO = "Tap any word to see what it means."
+
+/** A warm-up sentence's English under it: a little over half the text's size, and the room after it (#843). */
+internal const val GLOSS_RATIO = 0.6f
+internal val GLOSS_GAP = 8.dp
+
+/** What the reader's pane shows: word [i] of paragraph [p], or with [sentence], the sentence around it. */
+internal data class Opened(val p: Int, val i: Int, val sentence: Boolean) {
+    val key get() = p to i
+}
+
+/**
+ * A tap opens a word in the pane, or closes the pane on a word with nothing
+ * to show; a long press opens the word's sentence. No ripple: vertical text
+ * lays words out a character at a time, so it flashed on one character, and
+ * the tint already shows the tap.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+internal fun Modifier.storyWordGestures(onTap: () -> Unit, onHold: () -> Unit): Modifier =
+    combinedClickable(interactionSource = null, indication = null, onLongClick = onHold, onClick = onTap)
+
+@Composable
+internal fun StoryWord(
+    word: ReadingWord,
+    /** The word after it, for romaji over a small っ at its end. */
+    next: ReadingWord?,
+    /** What a screen reader says for it ([WordSpeech.label]), or null where it's said with the word beside it. */
+    heard: AnnotatedString?,
+    reading: StoryReading,
+    selected: Boolean,
+    lit: Boolean,
+    washed: Boolean,
+    spoken: Boolean,
+    onTap: () -> Unit,
+    onHold: () -> Unit,
+    size: TextUnit,
+    rubySize: TextUnit,
+    family: FontFamily,
+    /** Its characters that are the grammar the chapter teaches, drawn and underlined in indigo. */
+    newGrammar: IntRange? = null,
+    /** In plain ink, never marked as new, as in a lesson's forms table. */
+    plain: Boolean = false,
+    /** A faint line in the text colour under it, so a word in plain ink among English still reads as one to tap. */
+    cue: Boolean = false,
+    /** The width of the bare kana starting the next word, which this word's last reading may overhang. */
+    after: Float = 0f,
+) {
+    val unknown = !plain && reading.isUnknown(word)
+    val indigo = MaterialTheme.colorScheme.secondary
+    val showRuby = reading.showsRuby(word)
+    // A tapped word keeps its colour; the tint shows the tap.
+    val color = if (unknown) MaterialTheme.colorScheme.primary else LocalContentColor.current
+
+    val seal = MaterialTheme.colorScheme.primary
+    val ink = MaterialTheme.colorScheme.onSurface
+    val cueColor = color.softened(CUE, CUE_CONTRAST)
+    var modifier: Modifier = Modifier
+    if (selected || lit) modifier = modifier.background(seal.copy(alpha = HIGHLIGHT), WashiShape)
+    else if (washed) modifier = modifier.background(seal.copy(alpha = WASH), WashiShape)
+    // The word being read aloud: an ink line under it, below any underline it has.
+    if (spoken) modifier = modifier.drawBehind {
+        val y = this.size.height - 1.dp.toPx()
+        drawLine(ink, Offset(0f, y), Offset(this.size.width, y), strokeWidth = 2.dp.toPx())
+    }
+    else if (cue) modifier = modifier.drawBehind {
+        val y = this.size.height - 1.dp.toPx()
+        drawLine(cueColor, Offset(0f, y), Offset(this.size.width, y), strokeWidth = 1.dp.toPx())
+    }
+    modifier = modifier
+        .wordSpeech(heard, WordSpeech.state(unknown, newGrammar != null), word.tappable(), onTap, onHold)
+        .storyWordGestures(onTap, onHold)
+    val pieces = reading.pieces(word, next)
+    Layout({
+        var at = 0
+        for (piece in pieces) {
+            val start = at
+            at += piece.base.length
+            // The new grammar is the word's ending, never inside a kanji, so a piece's furigana follows where it starts.
+            // Romaji takes the word's colour too, so it's indigo only over the new grammar.
+            val rubyColor = if (newGrammar != null && start in newGrammar) indigo else color
+            val base = if (newGrammar == null) AnnotatedString(piece.base) else buildAnnotatedString {
+                piece.base.forEachIndexed { k, c ->
+                    if (start + k in newGrammar) withStyle(SpanStyle(color = indigo, textDecoration = TextDecoration.Underline)) { append(c) } else append(c)
+                }
+            }
+            Text(
+                text = piece.ruby ?: " ",
+                fontSize = rubySize,
+                lineHeight = RUBY_LINE,
+                fontFamily = family,
+                maxLines = 1,
+                softWrap = false,
+                // Romaji is read, not glanced at like furigana, so it's full strength.
+                color = if (piece.romaji) rubyColor else rubyColor.softened(RUBY_FADE),
+                modifier = if (piece.drawsRuby(showRuby)) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
+            )
+            Text(
+                text = base,
+                fontSize = size,
+                lineHeight = TEXT_LINE,
+                fontFamily = family,
+                softWrap = false,
+                color = color,
+                textDecoration = if (unknown) TextDecoration.Underline else null,
+            )
+        }
+    }, modifier) { measurables, _ ->
+        // Each piece's reading over its text, placed as RubyFit says.
+        val placed = measurables.map { it.measure(Constraints()) }
+        val rubies = placed.filterIndexed { k, _ -> k % 2 == 0 }
+        val bases = placed.filterIndexed { k, _ -> k % 2 == 1 }
+        val boxes = pieces.mapIndexed { n, piece -> piece.box(bases[n].width, rubies[n].width, showRuby) }
+        val places = RubyFit.places(boxes, size.toPx(), after)
+        val widths = places.map { it.width.roundToInt() }
+        val rubyHeight = rubies.maxOfOrNull { it.height } ?: 0
+        layout(widths.sum(), rubyHeight + (bases.maxOfOrNull { it.height } ?: 0)) {
+            var x = 0
+            pieces.indices.forEach { n ->
+                val ruby = rubies[n]
+                val base = bases[n]
+                // The reading centred on its text, which may overhang the kana beside it.
+                val baseX = x + places[n].baseAt.roundToInt()
+                ruby.placeRelative(baseX + (base.width - ruby.width) / 2, 0)
+                base.placeRelative(baseX, rubyHeight)
+                x += widths[n]
+            }
+        }
+    }
+}
+
+/**
+ * Whether a forms cell's words are all kanji with their readings showing, as a
+ * number and its counter read a piece at a time (三 and 曲): then one reading
+ * spans them ([JoinedWords]), since さん is wider than 三 and would push 曲 away.
+ */
+internal fun joinsReading(words: List<ReadingWord>) = words.size > 1 &&
+    words.all { w -> w.kind == WordKind.WORD && w.surface.all(Kanjis::isKanji) && w.ruby.isNotEmpty() && w.ruby.all { it.ruby != null } }
+
+/**
+ * A forms cell's words with their readings joined into one, さんきょく over
+ * 三曲, in plain ink. Each word is still tapped and held on its own. Where a
+ * word's reading is hidden (you know it well), the whole reading is, so it
+ * never shows over half the pair.
+ */
+@Composable
+internal fun JoinedWords(
+    words: List<ReadingWord>,
+    reading: StoryReading,
+    size: TextUnit,
+    rubySize: TextUnit,
+    family: FontFamily,
+    marked: (Int) -> Boolean,
+    onTap: (Int) -> Unit,
+    onHold: (Int) -> Unit,
+) {
+    val seal = MaterialTheme.colorScheme.primary
+    val color = LocalContentColor.current
+    val shown = words.all { reading.showsRuby(it) }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            words.joinToString("") { w -> w.ruby.joinToString("") { it.ruby.orEmpty() } },
+            fontSize = rubySize,
+            lineHeight = RUBY_LINE,
+            fontFamily = family,
+            maxLines = 1,
+            softWrap = false,
+            color = color.softened(RUBY_FADE),
+            modifier = if (shown) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
+        )
+        Row {
+            words.forEachIndexed { i, word ->
+                var m = Modifier.storyWordGestures({ onTap(i) }, { onHold(i) })
+                if (marked(i)) m = Modifier.background(seal.copy(alpha = HIGHLIGHT), WashiShape).then(m)
+                Text(word.surface, fontSize = size, lineHeight = TEXT_LINE, fontFamily = family, softWrap = false, color = color, modifier = m)
+            }
+        }
+    }
+}
+
+/** Whether a piece's furigana or romaji shows, given whether its word's furigana does. */
+internal fun RubyPiece.drawsRuby(showRuby: Boolean) = romaji || (showRuby && ruby != null)
+
+/** A piece measured for [RubyFit]: a hidden reading takes no room. */
+internal fun RubyPiece.box(base: Int, ruby: Int, showRuby: Boolean) =
+    RubyBox(base.toFloat(), if (drawsRuby(showRuby)) ruby.toFloat() else 0f, bare = this.ruby == null && !romaji, romaji = romaji)
+
+internal val ReaderFont.family: FontFamily
+    get() = when (this) {
+        ReaderFont.SANS -> Gothic
+        ReaderFont.SERIF -> Mincho
+        ReaderFont.ROUNDED -> Maru
+    }
+
+private val ReaderFont.label: String
+    get() = when (this) {
+        ReaderFont.SANS -> "Sans"
+        ReaderFont.SERIF -> "Serif"
+        ReaderFont.ROUNDED -> "Rounded"
+    }
+
+/** What a screen reader calls each of [ReaderStyle.SIZES], which all show あ. */
+private val SIZE_NAMES = listOf("Small", "Medium", "Large", "Largest")
+
+/** The reader's settings, laid out to fit the pane without scrolling. Changes apply as you tap. */
+@Composable
+internal fun ReaderMenu(style: ReaderStyle, onChange: (ReaderStyle) -> Unit, direction: Boolean, directionNew: Boolean) {
+    val scroll = if (largeText()) Modifier.scrollWithFade(rememberScrollState()) else Modifier
+    Column(
+        Modifier.fillMaxSize().then(scroll).padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = if (largeText()) Arrangement.spacedBy(8.dp) else Arrangement.SpaceBetween,
+    ) {
+        MenuRow("Size") {
+            ReaderStyle.SIZES.forEachIndexed { i, size ->
+                MenuOption(style.size == size, { onChange(style.copy(size = size)) }) {
+                    // Each step a little bigger, as a sample; the real sizes wouldn't fit the buttons.
+                    Text(
+                        "あ",
+                        fontFamily = style.font.family,
+                        fontSize = (13 + 3 * i).sp,
+                        modifier = Modifier.clearAndSetSemantics { contentDescription = SIZE_NAMES[i] },
+                    )
+                }
+            }
+        }
+        MenuRow("Font") {
+            for (font in ReaderFont.entries) {
+                MenuOption(style.font == font, { onChange(style.copy(font = font)) }) {
+                    Text(font.label, fontFamily = font.family, fontSize = 15.sp, maxLines = 1)
+                }
+            }
+        }
+        // Vertical text waits until every kana you learn has been clear: romaji doesn't sit well beside a column.
+        if (direction) MenuRow("Direction", new = directionNew) {
+            MenuOption(!style.vertical, { onChange(style.copy(vertical = false)) }) {
+                Text("Horizontal", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            }
+            MenuOption(style.vertical, { onChange(style.copy(vertical = true)) }) {
+                Text("Vertical", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun MenuRow(label: String, new: Boolean = false, options: @Composable RowScope.() -> Unit) {
+    val name: @Composable () -> Unit = {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+        if (new) Text("New", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+    }
+    // At large text the options wrap after the label rather than cut their words short.
+    if (largeText()) FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.align(Alignment.CenterVertically).padding(end = 4.dp)) { name() }
+        options()
+    } else Row(Modifier.selectableGroup(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.width(72.dp)) { name() }
+        options()
+    }
+}
+
+/** One choice in a menu row: ink when chosen, an ink outline when not, like a chip. */
+@Composable
+internal fun RowScope.MenuOption(selected: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
+    val ink = MaterialTheme.colorScheme.onSurface
+    val size = if (largeText()) Modifier.heightIn(min = 38.dp).widthIn(min = 56.dp) else Modifier.weight(1f).height(38.dp)
+    Box(
+        size
+            .clip(WashiShape)
+            .background(if (selected) ink else Color.Transparent)
+            .border(1.dp, ink, WashiShape)
+            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton),
+        contentAlignment = Alignment.Center,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides if (selected) MaterialTheme.colorScheme.surface else ink) {
+            Box(Modifier.padding(horizontal = if (largeText()) 8.dp else 0.dp)) { content() }
+        }
+    }
+}

@@ -7,5 +7,12 @@ core/src/main/kotlin/ca/danielpower/jstudy/core/Grammar.kt
 core/src/main/kotlin/ca/danielpower/jstudy/core/KanaNotes.kt
 core/src/main/kotlin/ca/danielpower/jstudy/core/Lesson.kt
 app/src/main/kotlin/ca/danielpower/jstudy/ui/SetupScreen.kt
-app/src/main/kotlin/ca/danielpower/jstudy/ui/StoriesScreen.kt
+app/src/main/kotlin/ca/danielpower/jstudy/ui/ReadTab.kt
+app/src/main/kotlin/ca/danielpower/jstudy/ui/SeriesScreen.kt
+app/src/main/kotlin/ca/danielpower/jstudy/ui/LockSheet.kt
+app/src/main/kotlin/ca/danielpower/jstudy/ui/StoryReader.kt
+app/src/main/kotlin/ca/danielpower/jstudy/ui/LessonPage.kt
+app/src/main/kotlin/ca/danielpower/jstudy/ui/StoryWords.kt
+app/src/main/kotlin/ca/danielpower/jstudy/ui/ReaderPane.kt
+app/src/main/kotlin/ca/danielpower/jstudy/ui/StoryEnd.kt
 app/src/main/kotlin/ca/danielpower/jstudy/ui/VerticalStory.kt

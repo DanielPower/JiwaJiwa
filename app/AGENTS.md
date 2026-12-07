@@ -10,7 +10,15 @@ blocked there), so CI is the build check. Keep logic in `core` where you can.
 | --- | --- |
 | `MainActivity.kt` | Entry point; theme and the screen switch. |
 | `ui/AppViewModel.kt` | The single view model. Navigation is a `Screen` sealed interface held in state, not a nav library. |
-| `ui/*Screen.kt`, `ui/Screens.kt` | Compose screens: home, review, done, dictionary and word page, settings, setup, stats, stories, Renshuu import. |
+| `ui/*Screen.kt`, `ui/Screens.kt` | Compose screens: home, review, done, dictionary and word page, settings, setup, stats, Renshuu import. |
+| `ui/ReadTab.kt` | The Read tab (`StoriesScreen`): its rows, the library, the path bar, the pace meter and nudge. |
+| `ui/SeriesScreen.kt` | A story's page: header, cast and chapter rows. |
+| `ui/LockSheet.kt` | The lock sheet, the new-words limit sheet and their folds. The words for locks live in core `LockText`. |
+| `ui/StoryReader.kt` | The reader screen (`StoryReaderScreen`): pager and pane layout, the reading-aloud bar and its menu, horizontal text. |
+| `ui/StoryWords.kt` | The pager, a word drawn with its ruby and tint, the reader's settings menu and the layout numbers they share. |
+| `ui/ReaderPane.kt` | The word pane's cards: word, particle, grammar, sentence and note. |
+| `ui/LessonPage.kt` | A grammar topic's page. |
+| `ui/StoryEnd.kt` | The end page of a chapter and what it did for your words. |
 | `ui/Washi.kt`, `ui/Theme.kt` | The Washi design system (see below). |
 | `ui/KanjiScreen.kt` | The kanji page, stroke order drawn from KanjiVG paths, and the kanji links used on word pages and cards. |
 | `ui/VerticalStory.kt` | Custom vertical (tategaki) layout; Compose has no vertical writing mode. Line breaking lives in core `VerticalText`. |
