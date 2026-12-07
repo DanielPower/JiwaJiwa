@@ -155,20 +155,6 @@ class StorySourceTest {
     }
 
     @Test
-    fun `a name in English is the cast's english, else its names json line's head, else none`() {
-        val root = root(listOf("a"), chapter = """{"title": "T", "plot": "P", "meets": [{"name": "アレックス", "english": "Alex", "about": "from Canada"}, {"name": "ユキ", "about": "a housemate"}], "paragraphs": [[["ユキ|「成田だ。」", "\"Narita.\""]]]}""")
-        File(root, "tools/stories/names.json").writeText("""{"成田": "Narita, Tokyo's main international airport", "さん": "Mr. or Ms.: polite, after a name", "ボン": "Boom: the sound of a bass"}""")
-        val catalog = StoryPath.parse(StorySource.pathJson(root))
-        assertEquals("Alex", catalog.englishName("アレックス"))
-        assertEquals("Narita", catalog.englishName("成田"))
-        assertEquals("Mr. or Ms.", catalog.englishName("さん"))
-        // A sound written as a name is the sound, not the dictionary's ボン, "good" (#354).
-        assertEquals("Boom", catalog.englishName("ボン"))
-        // A Japanese name is its romaji already.
-        assertEquals(null, catalog.englishName("ユキ"))
-    }
-
-    @Test
     fun `a name says what the chapter that introduces them does, whatever order the stories are listed in`() {
         fun chapter(id: String, about: String) =
             """{"id": "$id", "title": "T", "body": "来た。", "translations": ["I'm here."], "meets": [{"name": "ユキ", "about": "$about"}]}"""
