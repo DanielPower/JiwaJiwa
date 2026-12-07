@@ -811,7 +811,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   nothing new there skipped ahead in the story). Within the limit Next is
   Home's card (#828); past it, Next is the chapter Home would lead with
   within it (the path's next, main line first), under a quiet "That's
-  today's new words. Reading on adds more.", and Home's nothing-new pick is
+  today's new words. Reading on adds more." (when the chapter taught words;
+  when it taught none and the page says you knew every word, "You've already met
+  today's new words. The next chapter adds more.", so the two lines agree,
+  `limitLine`, #1061), and Home's nothing-new pick is
   a quiet second link, "or read The wait · nothing new" (`Repository.endNext`,
   #994); Home itself still offers the nothing-new pick. Nothing is ever locked
   by it. The meter reads "5 of about 20 words today" within the guide and "40 new words today" past it, never "40 of 20" (`Pace.todayLine`); the Read tab's heading for chapters with nothing new is "Chapters with no new words" and Home's card "Next · no new words", so neither contradicts "That's 21 new today" above it.
