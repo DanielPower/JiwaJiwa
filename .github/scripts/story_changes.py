@@ -1,10 +1,16 @@
 """Lists what changed in each chapter's new words, lessons and kana between two
-sets of story summaries (core/build/reports/stories), as Markdown, and flags
+sets of story reports (core/build/reports/stories), as Markdown, and flags
 a change that leaves a chapter over its allowance of new words. Prints nothing
 when nothing moved.
 
     python3 .github/scripts/story_changes.py <base reports> <head reports>
+
+It reads each side's changes.json, which `:core:stories` writes from the same
+data as the summaries (StoryTools.changes), so rewording a summary can't hide a
+change. A side from before changes.json (main, on the pull request that adds
+it) is read from its summaries instead.
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -19,6 +25,17 @@ KINDS = ("New words", "Lessons", "Kana")
 
 def chapters(reports):
     """Each chapter's new words, lessons, kana and allowance, by chapter id."""
+    path = Path(reports) / "changes.json"
+    if not path.exists():
+        return summaries(reports)
+    return {
+        chapter: {"New words": c["words"], "Lessons": c["lessons"], "Kana": c["kana"], "allowance": (c["new"], c["allowed"])}
+        for chapter, c in json.loads(path.read_text(encoding="utf-8"))["chapters"].items()
+    }
+
+
+def summaries(reports):
+    """chapters(), read from the summaries of a side from before changes.json."""
     files = [f for f in sorted(Path(reports).glob("*.md")) if f.name != "coverage.md"]
     if not files:
         sys.exit(f"no story summaries in {reports}")
