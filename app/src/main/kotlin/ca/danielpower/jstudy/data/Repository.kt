@@ -1256,7 +1256,7 @@ class Repository internal constructor(
             pathWaits = pathWaits(path, next),
             unreadKana = if (recent.isNotEmpty() || next is NextUp.Read && next.kind == ReadKind.LESSON) kanaState().unread else emptySet(),
             warmUpsDone = warmUpsDone(next, path, today),
-            warmUpPractice = (next as? NextUp.Read)?.chapter?.item?.takeIf { it.warmUp && next.kind != ReadKind.CONTINUE }?.let { warmUpKana(it.story) } != null,
+            warmUpRow = (next as? NextUp.Read)?.chapter?.item?.takeIf { it.warmUp && next.kind != ReadKind.CONTINUE }?.let { warmUpKana(it.story) }?.first?.size ?: 0,
         )
     }
 
