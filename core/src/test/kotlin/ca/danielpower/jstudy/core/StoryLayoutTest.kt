@@ -85,7 +85,7 @@ class StoryLayoutTest {
         val flows = paragraphs.map { words ->
             words.mapIndexed { i, word ->
                 val boxes = boxes(word, em, ruby)
-                val after = words.getOrNull(i + 1)?.let { boxes(it, em, ruby).firstOrNull() }?.takeIf { it.bare }?.base ?: 0f
+                val after = RubyFit.after(words.getOrNull(i + 1)?.let { boxes(it, em, ruby).firstOrNull() })
                 FlowWord(word.surface, RubyFit.places(boxes, em, after).sumOf { it.width.toDouble() }.toFloat(), overhang = RubyFit.overhang(boxes, em, after))
             }
         }

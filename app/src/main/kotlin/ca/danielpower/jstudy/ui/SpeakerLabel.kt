@@ -14,10 +14,13 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.TextUnit
+import ca.danielpower.jstudy.core.LabelFit
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.RubyFit
 import ca.danielpower.jstudy.core.RubyPiece
 import ca.danielpower.jstudy.core.RubyPlace
+import ca.danielpower.jstudy.core.box
+import ca.danielpower.jstudy.core.drawsRuby
 import ca.danielpower.jstudy.data.StoryReading
 import kotlin.math.roundToInt
 
@@ -33,20 +36,12 @@ internal fun StoryReading.labelPieces(label: List<ReadingWord>): List<Pair<RubyP
         pieces(word, label.getOrNull(i + 1)).map { it to it.drawsRuby(showRuby) }
     }
 
-/**
- * Where [label]'s pieces sit, from each piece's text and reading width, as
- * [RubyFit] sets a word's: a reading wider than its kanji overhangs the bare
- * kana beside it (おんな over 女 runs over the の). The first reading may
- * also hang before the label, into the margin, so names start level whatever
- * is over them (店長 under てんちょう isn't pushed in). Returns each piece's
- * place and the label's width.
- */
-internal fun labelPlaces(pieces: List<Pair<RubyPiece, Boolean>>, bases: List<Int>, rubies: List<Int>, em: Float): Pair<List<RubyPlace>, Int> {
-    val boxes = pieces.mapIndexed { n, (piece, shown) -> piece.box(bases[n], rubies[n], shown) }
-    val places = RubyFit.places(boxes, em)
-    val lead = places.firstOrNull()?.baseAt?.roundToInt() ?: 0
-    return places to (places.sumOf { it.width.roundToInt() } - lead)
-}
+/** Where [label]'s pieces sit, from each piece's text and reading width ([RubyFit.label]). Returns each piece's place and the label's width. */
+internal fun labelPlaces(pieces: List<Pair<RubyPiece, Boolean>>, bases: List<Int>, rubies: List<Int>, em: Float): Pair<List<RubyPlace>, Int> =
+    labelFit(pieces, bases, rubies, em).let { it.places to it.width }
+
+private fun labelFit(pieces: List<Pair<RubyPiece, Boolean>>, bases: List<Int>, rubies: List<Int>, em: Float): LabelFit =
+    RubyFit.label(pieces.mapIndexed { n, (piece, shown) -> piece.box(bases[n], rubies[n], shown) }, em)
 
 /** How wide [label] is drawn by [SpeakerLabel]. */
 internal fun StoryReading.labelWidth(label: List<ReadingWord>, measurer: TextMeasurer, name: TextStyle, ruby: TextStyle): Float {
@@ -89,10 +84,9 @@ internal fun SpeakerLabel(
         val placed = measurables.map { it.measure(Constraints()) }
         val rubies = placed.filterIndexed { k, _ -> k % 2 == 0 }
         val bases = placed.filterIndexed { k, _ -> k % 2 == 1 }
-        val (places, width) = labelPlaces(pieces, bases.map { it.width }, rubies.map { it.width }, em)
+        val (places, lead, width) = labelFit(pieces, bases.map { it.width }, rubies.map { it.width }, em)
         // Only a reading that shows takes height, so a bare name sits where it always did.
         val rubyHeight = rubies.filterIndexed { n, _ -> pieces[n].second }.maxOfOrNull { it.height } ?: 0
-        val lead = places.firstOrNull()?.baseAt?.roundToInt() ?: 0
         // Given a run's column, as wide as its widest name, it fills it with the name at its start.
         layout(constraints.constrainWidth(width), constraints.constrainHeight(rubyHeight + (bases.maxOfOrNull { it.height } ?: 0))) {
             var x = -lead

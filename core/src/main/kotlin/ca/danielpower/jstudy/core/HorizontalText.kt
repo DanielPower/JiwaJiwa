@@ -1,5 +1,7 @@
 package ca.danielpower.jstudy.core
 
+import kotlin.math.roundToInt
+
 /**
  * A word to set in horizontal text: its text, and how wide it is drawn.
  * A [glued] word never starts a line, like closing punctuation (a note's marker).
@@ -18,6 +20,30 @@ data class RubyBox(val base: Float, val ruby: Float, val bare: Boolean, val roma
 
 /** Where a piece sits in its word: how wide it is, and how far in its text starts. Its reading is centred on its text. */
 data class RubyPlace(val width: Float, val baseAt: Float)
+
+/**
+ * A word's pieces placed ([RubyFit.word]), drawn a whole pixel at a time:
+ * [widths] are the places' widths rounded one by one, as the word is
+ * drawn, and [width] their sum, so a line broken by [width] holds the
+ * word as drawn. [overhang] is how far its last reading runs on past it.
+ */
+data class WordFit(val places: List<RubyPlace>, val overhang: Float) {
+    val widths: List<Int> = places.map { it.width.roundToInt() }
+    val width: Int = widths.sum()
+}
+
+/**
+ * A speaker's label placed ([RubyFit.label]): its pieces' [places], how far
+ * its first reading hangs into the margin ([lead]), and its [width] less that.
+ */
+data class LabelFit(val places: List<RubyPlace>, val lead: Int, val width: Int)
+
+/** Whether a piece's furigana or romaji shows, given whether its word's furigana does. */
+fun RubyPiece.drawsRuby(showRuby: Boolean) = romaji || (showRuby && ruby != null)
+
+/** A piece measured for [RubyFit], its text [base] and its reading [ruby] wide: a hidden reading takes no room. */
+fun RubyPiece.box(base: Int, ruby: Int, showRuby: Boolean) =
+    RubyBox(base.toFloat(), if (drawsRuby(showRuby)) ruby.toFloat() else 0f, bare = this.ruby == null && !romaji, romaji = romaji)
 
 /**
  * How a word's pieces are set. A reading wider than its kanji (たまご over 卵)
@@ -49,11 +75,38 @@ object RubyFit {
         }
     }
 
+    /**
+     * A word's [places], with its width rounded a piece at a time as it's drawn.
+     * Lines are broken with no [before], so a word drawn with one never moves a line or page.
+     */
+    fun word(pieces: List<RubyBox>, em: Float, after: Float = 0f, before: Float = 0f): WordFit {
+        val places = places(pieces, em, after, before)
+        val last = pieces.lastOrNull() ?: return WordFit(places, 0f)
+        val place = places.last()
+        return WordFit(places, (place.baseAt + (last.base + last.ruby) / 2 - place.width).coerceAtLeast(0f))
+    }
+
     /** How far the word's last reading runs on past its end. */
-    fun overhang(pieces: List<RubyBox>, em: Float, after: Float = 0f): Float {
-        val last = pieces.lastOrNull() ?: return 0f
-        val place = places(pieces, em, after).last()
-        return (place.baseAt + (last.base + last.ruby) / 2 - place.width).coerceAtLeast(0f)
+    fun overhang(pieces: List<RubyBox>, em: Float, after: Float = 0f): Float = word(pieces, em, after).overhang
+
+    /** What a reading at the end of the word before may overhang of a word starting with [first]: the width of a bare kana (0 for a kanji or romaji). */
+    fun after(first: RubyBox?): Float = first?.takeIf { it.bare }?.base ?: 0f
+
+    /**
+     * What a reading at the start of the next word may overhang of a word ending with [last], by half (#1170): kana
+     * or punctuation whole, a kanji whose reading is hidden as half a character, so a reading runs at most a quarter
+     * over it and never looks like that kanji's; 0 for a piece that draws a reading.
+     */
+    fun before(last: RubyBox?, em: Float): Float = last?.takeIf { it.ruby == 0f }?.let { if (it.bare) it.base else minOf(it.base, em / 2) } ?: 0f
+
+    /**
+     * A speaker's label set as a word is ([places]: おんな over 女 runs over the の), but its first reading may hang
+     * before it, into the margin, so names start level whatever is over them (店長 under てんちょう isn't pushed in).
+     */
+    fun label(pieces: List<RubyBox>, em: Float): LabelFit {
+        val fit = word(pieces, em)
+        val lead = fit.places.firstOrNull()?.baseAt?.roundToInt() ?: 0
+        return LabelFit(fit.places, lead, fit.width - lead)
     }
 }
 

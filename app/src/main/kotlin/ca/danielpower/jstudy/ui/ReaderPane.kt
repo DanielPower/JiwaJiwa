@@ -94,6 +94,8 @@ import ca.danielpower.jstudy.core.Romaji
 import ca.danielpower.jstudy.core.RubyFit
 import ca.danielpower.jstudy.core.RubyPiece
 import ca.danielpower.jstudy.core.WordKind
+import ca.danielpower.jstudy.core.box
+import ca.danielpower.jstudy.core.drawsRuby
 import ca.danielpower.jstudy.core.unexplainedConjugation
 import ca.danielpower.jstudy.data.StoryReading
 import ca.danielpower.jstudy.data.levelLabel

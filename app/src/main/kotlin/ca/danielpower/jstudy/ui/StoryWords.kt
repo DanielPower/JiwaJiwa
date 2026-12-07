@@ -75,10 +75,11 @@ import ca.danielpower.jstudy.core.Furigana
 import ca.danielpower.jstudy.core.Kanjis
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Romaji
-import ca.danielpower.jstudy.core.RubyBox
 import ca.danielpower.jstudy.core.RubyFit
 import ca.danielpower.jstudy.core.RubyPiece
 import ca.danielpower.jstudy.core.WordKind
+import ca.danielpower.jstudy.core.box
+import ca.danielpower.jstudy.core.drawsRuby
 import ca.danielpower.jstudy.core.romajiPieces
 import ca.danielpower.jstudy.data.ReaderFont
 import ca.danielpower.jstudy.data.ReaderStyle
@@ -409,10 +410,11 @@ internal fun StoryWord(
         val rubies = placed.filterIndexed { k, _ -> k % 2 == 0 }
         val bases = placed.filterIndexed { k, _ -> k % 2 == 1 }
         val boxes = pieces.mapIndexed { n, piece -> piece.box(bases[n].width, rubies[n].width, showRuby) }
-        val places = RubyFit.places(boxes, size.toPx(), after, before)
-        val widths = places.map { it.width.roundToInt() }
+        val fit = RubyFit.word(boxes, size.toPx(), after, before)
+        val places = fit.places
+        val widths = fit.widths
         val rubyHeight = rubies.maxOfOrNull { it.height } ?: 0
-        layout(widths.sum(), rubyHeight + (bases.maxOfOrNull { it.height } ?: 0)) {
+        layout(fit.width, rubyHeight + (bases.maxOfOrNull { it.height } ?: 0)) {
             var x = 0
             pieces.indices.forEach { n ->
                 val ruby = rubies[n]
@@ -475,13 +477,6 @@ internal fun JoinedWords(
         }
     }
 }
-
-/** Whether a piece's furigana or romaji shows, given whether its word's furigana does. */
-internal fun RubyPiece.drawsRuby(showRuby: Boolean) = romaji || (showRuby && ruby != null)
-
-/** A piece measured for [RubyFit]: a hidden reading takes no room. */
-internal fun RubyPiece.box(base: Int, ruby: Int, showRuby: Boolean) =
-    RubyBox(base.toFloat(), if (drawsRuby(showRuby)) ruby.toFloat() else 0f, bare = this.ruby == null && !romaji, romaji = romaji)
 
 internal val ReaderFont.family: FontFamily
     get() = when (this) {
