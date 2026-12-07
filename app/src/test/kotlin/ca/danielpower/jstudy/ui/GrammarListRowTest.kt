@@ -4,9 +4,12 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -42,5 +45,17 @@ class GrammarListRowTest {
             WithDefaultFonts { GrammarListRow("～たら", "if, when", seen = true, taught = "Ramen Night 3", opens = null, tight = false, onOpen = {}) }
         }
         compose.onNode(hasClickAction()).assertExists()
+    }
+
+    @Test
+    fun `a note too long to sit beside the pattern goes under it`() {
+        val note = "from your level ".repeat(40)
+        compose.setContent {
+            WithDefaultFonts { GrammarListRow("～っけ", note, seen = true, taught = null, opens = null, tight = false, onOpen = {}) }
+        }
+        val pattern = compose.onNodeWithText(patternName("～っけ"), useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val about = compose.onNodeWithText("from your level", substring = true, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertTrue(about.top >= pattern.bottom)
+        assertEquals(pattern.left, about.left)
     }
 }

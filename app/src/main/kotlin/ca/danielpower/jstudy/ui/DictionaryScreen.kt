@@ -57,7 +57,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
@@ -244,6 +243,7 @@ private fun ColumnScope.GrammarList(rows: List<GrammarRow>, vm: AppViewModel) {
  * A met topic opens its page. One not met yet is no button, and says where its lesson opens (#893); a screen
  * reader gets the same sentence.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun GrammarListRow(title: String, titleEn: String, seen: Boolean, taught: String?, opens: String?, tight: Boolean, onOpen: () -> Unit) {
     Row(
@@ -255,7 +255,6 @@ internal fun GrammarListRow(title: String, titleEn: String, seen: Boolean, taugh
             )
             .padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         val stacked = stackGrammarRow(title, tight)
         val pattern: @Composable (Modifier) -> Unit = { modifier ->
@@ -268,22 +267,23 @@ internal fun GrammarListRow(title: String, titleEn: String, seen: Boolean, taugh
                 modifier = modifier,
             )
         }
-        val about: @Composable () -> Unit = {
+        val about: @Composable (Modifier) -> Unit = { modifier ->
             Text(
                 listOfNotNull(taught, inSentence(titleEn)).joinToString(" · "),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = if (stacked || opens != null) TextAlign.Start else TextAlign.End,
+                modifier = modifier,
             )
         }
         // Beside each other, a long English squeezes the pattern to a character a line at large text or on a narrow phone.
         if (stacked || opens != null) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             pattern(Modifier)
-            about()
+            about(Modifier)
             if (opens != null) Text(opens, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        } else {
-            pattern(Modifier.weight(1f))
-            about()
+        } else FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            // A note too long to sit beside the pattern drops under it, from the left, rather than squeezing it (#1214).
+            pattern(Modifier.align(Alignment.CenterVertically).padding(end = 12.dp))
+            about(Modifier.align(Alignment.CenterVertically))
         }
     }
 }
