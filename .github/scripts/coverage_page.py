@@ -21,6 +21,8 @@ SPLITS = [
     ("all", "All stories"),
 ]
 LEVELS = [5, 4, 3, 2, 1]
+# Why the backfilled history goes no further back, as tools/coverage/backfill_history.py found (#1143).
+STOPS = "before that there is no stories.json, the list of stories the reader starts from"
 # The two lines each trend chart draws: the main line a learner reads, and every story.
 TREND = [("main", "Foundation + core", "s1"), ("all", "All stories", "s2")]
 
@@ -155,8 +157,8 @@ def backfill_note(rows):
     def when(date):
         return f"{date[:10]} {date[11:16]} UTC"
 
-    return (f'<p class="cap">Points before {when(min(live))} are backfilled: each day\'s stories counted with today\'s reader. '
-            f'History starts at {when(min(r["date"] for r in rows))}, the first commit today\'s reader can read.</p>')
+    return (f'<p class="cap">Points before {when(min(live))} are backfilled: each day\'s stories counted with today\'s reader, '
+            f'ignoring fields it doesn\'t know. History starts at {when(min(r["date"] for r in rows))}: {STOPS}.</p>')
 
 
 def page(rows):

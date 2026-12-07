@@ -5,7 +5,8 @@
     python3 tools/coverage/backfill_history.py WORKTREE HISTORY [--gradle "..."]
 
 Walks main back from today, swapping each picked commit's tools/stories into WORKTREE (today's code and
-dictionary) and running :core:coverage there. It stops at the first commit that code can't read, and adds
+dictionary) and running :core:coverage there. Fields today's reader never looks up are dropped from the old
+JSON first, and listed at the end. It stops at the first commit that code still can't read, and adds
 the counts from before the first live row to HISTORY (the generated-docs branch's coverage/history.csv),
 marked `backfilled`. Picked commits are each day's last (UTC) and the last merge of each run of story merges.
 """
@@ -13,6 +14,8 @@ marked `backfilled`. Picked commits are each day's last (UTC) and the last merge
 import argparse
 import csv
 import io
+import json
+import re
 import shlex
 import shutil
 import subprocess
@@ -53,9 +56,74 @@ def picked(log):
             yield i
 
 
+# The reader's sources, whose lookups are what it knows.
+READER = [f"core/src/{s}/kotlin/ca/danielpower/jstudy/core/{f}.kt" for s, f in (("stories", "StorySource"), ("main", "StoryPath"))]
+
+
+def known_fields(worktree):
+    """Every field name today's reader looks up: x["name"], getValue("name"), text("name") and a list of keys it copies."""
+    source = "".join((worktree / f).read_text() for f in READER)
+    names = set(re.findall(r'(?:\[|getValue\(|text\(|texts\(|\.get\()"(\w+)"', source))
+    for keys in re.findall(r"for \(key in listOf\(([^)]*)\)\)", source):
+        names |= set(re.findall(r'"(\w+)"', keys))
+    return names
+
+
+def drop_unknown(stories, known):
+    """Drops unknown fields from the records in [stories] (a tools/stories folder), and says which, as
+    "kind of record: field". Maps keyed by data (a chapter's readings, names.json) are left alone."""
+    dropped, here = set(), set()
+
+    def record(o, kind):
+        if isinstance(o, dict):
+            for key in [k for k in o if k not in known]:
+                del o[key]
+                here.add(f"{kind}: {key}")
+
+    def chapter(c):
+        record(c, "chapter")
+        for member in c.get("meets", []):
+            record(member, "cast member")
+        for block in c.get("paragraphs", []):
+            if isinstance(block, dict):
+                record(block, "note")
+                continue
+            for line in block:
+                if len(line) == 3:
+                    record(line[2], "line")
+                    if line[2] == {}:
+                        line.pop()
+
+    def topic_list(topics):
+        for t in topics:
+            record(t, "grammar topic")
+            record(t.get("forms"), "grammar forms")
+
+    files = {stories / "stories.json": lambda o: record(o, "stories.json"),
+             stories / "grammar.json": topic_list,
+             stories / "genres.json": lambda o: [record(g, "genre") for g in o]}
+    for f in stories.glob("series/*/*.json"):
+        files[f] = (lambda o: record(o, "story.json")) if f.name == "story.json" else chapter
+    for f, clean in files.items():
+        if not f.exists():
+            continue
+        here.clear()
+        try:
+            data = json.loads(f.read_text())
+            clean(data)
+        except (ValueError, TypeError, AttributeError):
+            data = None  # Not the shape expected: leave it for the reader to judge.
+        if here and data is not None:
+            f.write_text(json.dumps(data, ensure_ascii=False, indent=1))
+            dropped |= here
+    return dropped
+
+
 class Counter:
     def __init__(self, worktree, gradle):
         self.worktree, self.gradle, self.seen = worktree, gradle, {}
+        self.known = known_fields(worktree)
+        self.dropped = {}  # tools/stories tree -> the fields dropped from it
 
     def count(self, commit):
         """The counts for [commit]'s stories, or None and why if today's code can't read them."""
@@ -65,6 +133,7 @@ class Counter:
             return None, "no tools/stories"
         if tree not in self.seen:
             self.seen[tree] = self.run(commit)
+            self.dropped[tree] = self.last_dropped
         return self.seen[tree]
 
     def run(self, commit):
@@ -72,6 +141,7 @@ class Counter:
         shutil.rmtree(stories)
         with tarfile.open(fileobj=io.BytesIO(git("archive", commit, "tools/stories", binary=True))) as tar:
             tar.extractall(self.worktree, filter="data")
+        self.last_dropped = drop_unknown(stories, self.known)
         report = self.worktree / "core/build/reports/coverage/coverage.csv"
         report.unlink(missing_ok=True)
         done = subprocess.run(self.gradle, cwd=self.worktree, capture_output=True, text=True)
@@ -148,7 +218,16 @@ def main():
         w.writerows(rows + live)
 
     # Put the worktree's stories back to today's.
-    counter.run(args.branch)
+    subprocess.run(["git", "-C", str(args.worktree), "checkout", "-q", "HEAD", "--", "tools/stories"], check=True)
+    subprocess.run(["git", "-C", str(args.worktree), "clean", "-qfd", "tools/stories"], check=True)
+    # Each field dropped from a counted commit, with the oldest and newest that had it.
+    had = {}
+    for i in sorted(found):
+        for field in counter.dropped[git("rev-parse", f"{log[i][0]}:tools/stories").strip()]:
+            had.setdefault(field, []).append(i)
+    for field, at in sorted(had.items()):
+        first, last = log[at[-1]], log[at[0]]
+        print(f"dropped {field}: first in {iso(first[1])} {first[0][:9]}, last in {iso(last[1])} {last[0][:9]}")
     print(f"{len(rows)} backfilled rows" + (f", {rows[0]['date']} to {rows[-1]['date']}" if rows else ""))
     print(f"history starts at {iso(log[oldest][1])} {log[oldest][0]}")
     if stop:
