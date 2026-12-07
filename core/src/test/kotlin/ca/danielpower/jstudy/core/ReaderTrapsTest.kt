@@ -21,6 +21,11 @@ class ReaderTrapsTest {
 
     private val cases = listOf(
         Case("何時に起きた？", "何時", "何時", "なんじ", "なんじ"),
+        // 本 after 何 is said ぼん, as after 三 (#1211), and stays the counter 本.
+        Case("細い糸が何本も上に出ている。", "本", "本", "ぼん", "ほん"),
+        Case("細い糸が何本も上に出ている。", "何", "何", "なん", "なん"),
+        // ははは is one laugh, not three topic markers (#1211).
+        Case("「ははは。それでいいよ。」", "ははは", "ははは", "ははは", "ハハハ"),
         // An hour is the number and 時, the number said as it is before 時.
         Case("朝の九時。", "九", "九", "く", "きゅう"),
         Case("朝の九時。", "時", "時", "じ", "じ"),

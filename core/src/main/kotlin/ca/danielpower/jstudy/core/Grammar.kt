@@ -499,9 +499,9 @@ internal object Grammar {
             listOf(particle("として")),
         )
         point(
-            "nitotte", "～にとって", 3, "for, from the point of view of",
+            "nitotte", "～にとって", 3, "to, from the point of view of",
             "Says whose view a judgement comes from.",
-            "私にとって家族が一番大切です。", "For me, family matters most.",
+            "私にとって家族が一番大切です。", "To me, family matters most.",
             listOf(particle("にとって")),
         )
 
