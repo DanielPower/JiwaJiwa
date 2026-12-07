@@ -144,6 +144,10 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | ヒマリの母 (Himari's mother, Kumiko's daughter) | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
 | ワカバ (narrates The Wrong Cat) | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
 | トワ (Wakaba's neighbor, a flight attendant) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
+| シノ (narrates Model Six, 23) | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
+| 遠藤さん (runs Shino's lab, 31) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
+| ロクゴウ (Model Six, a household robot) | 涼太 Ryota | Fish official | `cbe9a9a0dde34b279a9e1b5da6e766b5` | Fish Official |
+| ナナゴウ (Model Seven, a household robot) | 颯太 Sota | Fish official | `c496c7d0e93640a59a0befd78b47f39e` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -440,3 +444,15 @@ in The Umbrella Thief; the two never share a story. The cats don't speak, and
 the strangers on the phone take the usual unnamed voices. Each name is at
 least two kana from every name in the stories, and none starts with the first
 kana of anyone in the foundation or core cast.
+
+Model Six, a library story from Saving the House (`core-5`), has its own
+cast, all in Fish official voices already cast elsewhere. シノ, 23, narrates,
+so she is 七海 Nanami, the early-twenties voice Haru, Mina and Mai narrate
+in, and the story's `narrator` is set to it; on the core walk Nanami is
+heard only in a cameo (ノゾミ). 遠藤さん, 31, is 真央 Mao, the official voice
+nearest her age, heard on the core walk only in a cameo (ケンタの姉). ロクゴウ,
+the robot, is 涼太 Ryota: an even adult voice, not a filter, and not heard
+on the core walk (トウマ is in Night School, off it); its plain です / ます
+does the rest. ナナゴウ, Model Seven, has one line, in 颯太 Sota, a younger
+man's voice that sits apart from Ryota. The men from the company are 男の人,
+the unnamed men's voice.

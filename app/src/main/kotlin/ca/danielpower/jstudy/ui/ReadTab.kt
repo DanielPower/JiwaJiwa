@@ -480,6 +480,7 @@ internal val GENRE_HINTS = mapOf(
     "fantasy" to "Other worlds, spirits and a little magic.",
     "travel" to "Trains, towns and people met on the way.",
     "comedy" to "Mix-ups, bad luck and things that go wrong.",
+    "sci-fi" to "Robots, the near future and the people living with them.",
 )
 
 /** The question the library's door and setup both ask (#684). */
