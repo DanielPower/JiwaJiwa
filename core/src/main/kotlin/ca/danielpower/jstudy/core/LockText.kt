@@ -193,17 +193,17 @@ private fun learnMore(n: Int) = if (n == 1) "Learn 1 more word" else "Learn $n m
  * what's left to learn, with the same number its row ([lockReason]) gives ([wordsToLearn]).
  */
 fun lockWords(words: Int, allowance: Int, earlier: TaughtEarlier?): String {
-    val count = "It has $words words you haven't learned"
-    fun plain() = "$count. ${learnMore(wordsToLearn(words, allowance))} and it opens."
+    // One number to act on: how many to learn, not also how many it has (#1026).
+    fun plain() = "${learnMore(wordsToLearn(words, allowance))} and it opens. Any of the words below count."
     if (earlier == null) return plain()
     val one = earlier.chapters.size == 1
     val teach = if (one) "Chapter ${earlier.to} teaches" else "Chapters ${chapterNumbers(earlier.chapters)} teach"
-    val of = if (earlier.words == words) "all" else "${earlier.words}"
+    val of = if (earlier.words == words) "all of its new words" else "${earlier.words} of its new words"
     val need = wordsToLearn(words - earlier.words, allowance)
     return when {
-        need > 0 -> "$count. $teach $of of them. After you've read ${if (one) "it" else "them"}, ${learnMore(need).replaceFirstChar { it.lowercase() }} and this chapter opens."
-        earlier.opens -> "$count. $teach $of of them. Read ${if (one) "it" else "them"} and this chapter opens."
-        earlier.allOpen -> "$count. $teach $of of them. Read the chapters before it and this chapter opens."
+        need > 0 -> "$teach $of. After you've read ${if (one) "it" else "them"}, ${learnMore(need).replaceFirstChar { it.lowercase() }} and this chapter opens."
+        earlier.opens -> "$teach $of. Read ${if (one) "it" else "them"} and this chapter opens."
+        earlier.allOpen -> "$teach $of. Read the chapters before it and this chapter opens."
         // Those chapters can't all be opened by reading, so the row counts every word (as lockReason does).
         else -> plain()
     }
