@@ -9,13 +9,19 @@ import java.nio.ByteBuffer
  * to then; what's still open is added when the graph is drawn.
  */
 class WordReplay private constructor() {
-    private class Track(var started: Boolean = false, var recent: Boolean = false, var introducedDay: Long? = null) {
-        /** The first day it was answered or read, not just marked known. */
+    private class Track(var started: Boolean = false, var recent: Boolean = false, var introducedDay: Long? = null, var filled: Boolean = false) {
+        /** The first day it was answered or read, not just marked known; a level's word, answered. */
         var firstUse: Long? = null
         var level = NONE
         var lastDay = Long.MIN_VALUE
         /** The day its stage last changed; null while it isn't counted yet (not started, or not met). */
         var since: Long? = null
+
+        /**
+         * Whether a row of [kind] is your own use of it. Reading a word your level filled in isn't: a story
+         * shows hundreds of them in a few days, which looked like that many learned (#1187).
+         */
+        fun used(kind: LogKind) = if (filled) kind == LogKind.ANSWER else kind != LogKind.KNOWN
 
         /** The day it counts from, null while it doesn't. */
         fun start(): Long? = when {
@@ -37,8 +43,8 @@ class WordReplay private constructor() {
         for (w in started) {
             val t = words[w.wordId]
             if (t == null) {
-                words[w.wordId] = Track(true, w.source.recent, w.introducedDay).also { it.since = it.start() }
-            } else if (!t.started || t.recent != w.source.recent || t.introducedDay != w.introducedDay) {
+                words[w.wordId] = Track(true, w.source.recent, w.introducedDay, w.source == StartSource.LEVEL).also { it.since = it.start() }
+            } else if (!t.started || t.recent != w.source.recent || t.filled != (w.source == StartSource.LEVEL) || t.introducedDay != w.introducedDay) {
                 return false
             }
         }
@@ -49,7 +55,7 @@ class WordReplay private constructor() {
     fun apply(changes: List<MasteryChange>): Boolean {
         for (c in changes) {
             val t = words.getOrPut(c.wordId) { Track() }
-            if (c.kind != LogKind.KNOWN && t.firstUse == null) t.firstUse = c.day
+            if (t.firstUse == null && t.used(c.kind)) t.firstUse = c.day
             if (t.since == null) {
                 t.start()?.let { start ->
                     // Met only now, after a row from a later day (the clock turned back): that row would have counted.
@@ -121,7 +127,7 @@ class WordReplay private constructor() {
         val b = ByteBuffer.allocate(12 + words.size * 45 + (known.size + mastered.size) * 12)
         b.putInt(words.size)
         for ((id, t) in words) {
-            val flags = listOf(t.started, t.recent, t.introducedDay != null, t.firstUse != null, t.since != null)
+            val flags = listOf(t.started, t.recent, t.introducedDay != null, t.firstUse != null, t.since != null, t.filled)
                 .foldIndexed(0) { i, f, on -> if (on) f or (1 shl i) else f }
             b.putLong(id).put(flags.toByte()).putInt(t.level).putLong(t.lastDay)
             listOfNotNull(t.introducedDay, t.firstUse, t.since).forEach { b.putLong(it) }
@@ -140,7 +146,7 @@ class WordReplay private constructor() {
         fun of(started: List<StartedWord>, changes: List<MasteryChange>): WordReplay = WordReplay().apply {
             take(started)
             // Knowing when each word is met up front, its rows from before then are replayed as the graph has them.
-            for (c in changes) if (c.kind != LogKind.KNOWN) words.getOrPut(c.wordId) { Track() }.let { it.firstUse = it.firstUse ?: c.day }
+            for (c in changes) words.getOrPut(c.wordId) { Track() }.let { if (it.used(c.kind)) it.firstUse = it.firstUse ?: c.day }
             for (t in words.values) t.since = t.start()
             apply(changes)
         }
@@ -153,7 +159,7 @@ class WordReplay private constructor() {
                     val id = b.long
                     val flags = b.get().toInt()
                     fun on(i: Int) = flags and (1 shl i) != 0
-                    words[id] = Track(on(0), on(1)).also { t ->
+                    words[id] = Track(on(0), on(1), filled = on(5)).also { t ->
                         t.level = b.int
                         t.lastDay = b.long
                         if (on(2)) t.introducedDay = b.long

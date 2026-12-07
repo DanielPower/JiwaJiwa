@@ -2,6 +2,7 @@ package ca.danielpower.jstudy.data
 
 import kotlin.concurrent.thread
 import ca.danielpower.jstudy.core.GrammarFirst
+import ca.danielpower.jstudy.core.GrammarFromLevel
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.KanaState
@@ -475,14 +476,24 @@ internal class StoryPathStore(
         // Where an unmet topic's lesson opens: the first open chapter that brings it in, as the lock sheets and Next have it.
         val bringing = lessonChapters(chapters)
         val byId = firstById(chapters)
+        val days = grammarDays()
+        val first = grammarFirst()
+        val level = readLevel()
+        val filled = store.getValue(SavedKeys.LEVEL_TOPICS)?.split(',').orEmpty().toSet()
         val rows = catalog.grammar.mapNotNull { topic ->
             val page = saved[topic.page.id] ?: return@mapNotNull null
-            val taughtIn = introducing(topic.id, byId).let { c -> c.firstOrNull { it.read } ?: c.firstOrNull() }
-            val met = seen.containsAll(topic.points)
-            GrammarRow(topic, met, taughtIn, page.id, opensIn = if (met) null else bringing[topic.id]?.firstOrNull())
+            val introducing = introducing(topic.id, byId)
+            if (!seen.containsAll(topic.points)) {
+                val taughtIn = introducing.firstOrNull { it.read } ?: introducing.firstOrNull()
+                return@mapNotNull GrammarRow(topic, false, taughtIn, page.id, opensIn = bringing[topic.id]?.firstOrNull())
+            }
+            val fromLevel = GrammarFromLevel.line(level, topic.id, topic.points, topic.id in days, filled)
+            // Only a chapter you've read: where its lesson came before ([GrammarFirst]), else one that brings it in (#1186).
+            val taughtIn = if (fromLevel != null) null
+            else byId[first[topic.id]]?.takeIf { it.read } ?: introducing.firstOrNull { it.read }
+            GrammarRow(topic, true, taughtIn, page.id, fromLevel = fromLevel)
         }
         val (met, unmet) = rows.partition { it.seen }
-        val days = grammarDays()
         return met.reversed().sortedByDescending { days[it.topic.id] ?: Long.MIN_VALUE } + unmet
     }
 

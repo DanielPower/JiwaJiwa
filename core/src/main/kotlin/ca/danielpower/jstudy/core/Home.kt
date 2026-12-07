@@ -514,8 +514,10 @@ object WordHistory {
     /**
      * The day each word was met in the app, null when there's no telling,
      * for [WordHistory.days]. Words filled in from your reading level or
-     * imported weren't met here: they're left out until first answered or
-     * read, and count from that day, so a fill isn't the week's progress.
+     * imported weren't met here, so a fill isn't the week's progress: an
+     * imported word is left out until first answered or read here, and a
+     * level's word until first answered, as reading shows hundreds of them
+     * (#1187). Each counts from that day.
      */
     fun met(words: List<StartedWord>, changes: List<MasteryChange>): Map<Long, Long?> = WordReplay.of(words, changes).met()
 
