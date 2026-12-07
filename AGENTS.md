@@ -153,7 +153,9 @@ Study and scheduling:
   doesn't count them as new words (its allowance, Home's and the lock
   sheets' counts), finishing it doesn't start them, the end page leaves
   them out, the reading level doesn't fill them, and neither the N5 gate
-  nor Stats' "Words by level" counts them (`ReadingWord.counts`). Interjections that mean something
+  nor Stats' "Words by level" counts them (`ReadingWord.counts`), nor do
+  setup's and Settings' words at each level (`NotReviewed.counted`,
+  #1220). Interjections that mean something
   (うん, ええ, いいえ, まあ, えーと, ん) stay cards.
 - A word usually written in kana shows "sometimes 何処" on its card's
   back and its word page, not on the card's front, where in week one it

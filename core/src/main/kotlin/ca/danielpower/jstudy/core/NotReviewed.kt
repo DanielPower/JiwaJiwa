@@ -8,7 +8,8 @@ package ca.danielpower.jstudy.core
  * count them. Interjections that mean something (うん, ええ, いいえ, まあ, えーと, and ん "yeah") stay cards.
  *
  * A list by JMdict id rather than a rule on part of speech, so it's the same at build time and in the app
- * without reading the dictionary; `NotReviewedTest` checks each is a one-kana interjection or a laugh.
+ * without reading the dictionary; `NotReviewedTest` checks each is a one-kana interjection or a laugh,
+ * and that [LEVELS] matches the dictionary's.
  */
 object NotReviewed {
     val IDS: Set<Long> = setOf(
@@ -19,5 +20,16 @@ object NotReviewed {
         2826615, // ははは "ha ha ha (laughter)"
     )
 
+    /** The JLPT level of each of [IDS] that's on a list (あ is N5). */
+    val LEVELS: Map<Long, Int> = mapOf(2394370L to 5)
+
     fun has(id: Long?) = id != null && id in IDS
+
+    /**
+     * The words there are to learn at each JLPT level, from the dictionary's [counts] of every word on
+     * its list: what a reading level fills in, so setup's number is Home's (#1220). It needs no
+     * dictionary, as setup shows it while that's still unpacking.
+     */
+    fun counted(counts: Map<Int, Int>): Map<Int, Int> =
+        counts.mapValues { (level, n) -> n - LEVELS.values.count { it == level } }
 }

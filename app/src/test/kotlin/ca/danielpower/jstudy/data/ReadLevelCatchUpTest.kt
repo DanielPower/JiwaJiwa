@@ -83,6 +83,17 @@ class ReadLevelCatchUpTest {
     }
 
     @Test
+    fun `setup promises as many words as Home then says came with the level`() {
+        for (level in listOf(5, 4)) {
+            // あ is on the N5 list and never filled in, so neither screen counts it (#1220).
+            val repo = RepositoryFixture(ah = true).repo
+            val promised = repo.levelCounts().filterKeys { it >= level }.values.sum()
+            repo.setReadLevel(level, now)
+            assertEquals("Plus $promised from your N$level level", repo.dashboard(now).waiting)
+        }
+    }
+
+    @Test
     fun `the fill and its catch-up leave out あ, which is never reviewed`() {
         val fixture = RepositoryFixture(ah = true)
         val repo = fixture.repo

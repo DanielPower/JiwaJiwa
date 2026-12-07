@@ -61,6 +61,27 @@ class NotReviewedTest {
     }
 
     @Test
+    fun `a level's count leaves out its words never reviewed`() {
+        assertEquals(mapOf(5 to 812, 4 to 579), NotReviewed.counted(mapOf(5 to 813, 4 to 579)))
+    }
+
+    @Test
+    fun `the levels of the words left out are the dictionary's`() {
+        val db = StoryTools.dictionary(File(".."))
+        assumeTrue(db.exists(), "dictionary not built")
+        DriverManager.getConnection("jdbc:sqlite:${db.path}").use { sql ->
+            sql.prepareStatement("SELECT jlpt FROM word WHERE id = ?").use { q ->
+                for (id in NotReviewed.IDS) {
+                    q.setLong(1, id)
+                    val r = q.executeQuery()
+                    assertTrue(r.next(), "$id isn't in the dictionary")
+                    assertEquals(NotReviewed.LEVELS[id] ?: 0, r.getInt(1), "$id's level")
+                }
+            }
+        }
+    }
+
+    @Test
     fun `the stories read あ as the entry left out`() {
         BundledStories.tools().let { tools ->
             val words = tools.reader.words("あ、そうか。", emptyMap())
