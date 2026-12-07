@@ -1,0 +1,18 @@
+{
+  "title": "Islands in Order",
+  "blurb": "Fifty years after their honeymoon, Shizuo, 74, and Yoko, 72, take the same ferries around the same islands, with the old photos. Yoko planned it all. Shizuo complains about everything.",
+  "kind": "library",
+  "from": "core-5",
+  "genres": ["travel", "food"],
+  "level": "N4",
+  "chapters": [
+    "the-port-at-dawn",
+    "the-first-ferry",
+    "the-island-of-cats",
+    "the-lemon-farm",
+    "the-inn-is-a-cafe",
+    "no-ferry-today",
+    "the-beach",
+    "the-last-ferry"
+  ]
+}
