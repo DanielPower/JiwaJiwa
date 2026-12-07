@@ -1,0 +1,109 @@
+package ca.danielpower.jstudy.data
+
+import java.io.File
+import java.lang.reflect.Modifier
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The saved keys are in learners' databases and backups, so a renamed one loses what it held.
+ * Each is written out here as a literal, so changing one fails this test and has to be meant (#664).
+ */
+class SavedKeysTest {
+    private val expected = mapOf(
+        "DAILY_NEW" to "daily_new",
+        "REVIEW_NUDGE" to "review_nudge",
+        "REVIEW_CAP" to "review_cap",
+        "ROLLOVER_HOUR" to "rollover_hour",
+        "DAYS_AHEAD" to "days_ahead",
+        "AHEAD_DAY" to "ahead_day",
+        "AHEAD_EXTRA" to "ahead_extra",
+        "REVIEW_BUDGET" to "review_budget",
+        "READ_LEVEL" to "read_level",
+        "LEVEL_WORDS" to "level_words",
+        "LEVEL_TOPICS" to "level_topics",
+        "LEVEL_FILL" to "level_fill",
+        "LEVEL_SPREAD" to "level_spread",
+        "SETUP_DONE" to "setup_done",
+        "STORY_TEXT_SIZE" to "story_text_size",
+        "STORY_FONT" to "story_font",
+        "STORY_VERTICAL" to "story_vertical",
+        "SPEECH_RATE" to "speech_rate",
+        "READER_PLACE" to "reader_place",
+        "READER_LAYOUT" to "reader_layout",
+        "WORD_TAPPED" to "word_tapped",
+        "KANA_NOTES" to "kana_notes",
+        "VERTICAL_SEEN" to "vertical_seen",
+        "TILDE_NOTE" to "tilde_note",
+        "GRAMMAR_SEEN" to "grammar_seen",
+        "GRAMMAR_DAYS" to "grammar_days",
+        "GRAMMAR_FIRST" to "grammar_first",
+        "CHAPTERS_LISTED" to "chapters_listed",
+        "CHAPTERS_PASSED" to "chapters_passed",
+        "BRANCH_MENTION" to "branch_mention",
+        "GENRES_LIKED" to "genres_liked",
+        "LIBRARY_OPENED" to "library_opened",
+        "LIBRARY_NOTE" to "library_note",
+        "KANA_KNOWN" to "kana_known",
+        "KANA_SET_DAY" to "kana_set_day",
+        "KANA_CLEAR_DAY" to "kana_clear_day",
+        "REMINDER_ENABLED" to "reminder_enabled",
+        "REMINDER_MINUTE" to "reminder_minute",
+        "BACKFILL_READINGS" to "backfill_readings",
+        "ENTRY_MOVES" to "entry_moves",
+        "RETIRED_RETENTION" to "retention",
+        "RETIRED_NEW_PER_DAY" to "new_per_day",
+        "RETIRED_PRODUCTION_AT" to "production_at",
+        "RETIRED_SPEECH_NARRATOR" to "speech_narrator",
+        "RETIRED_NEW_KANA_PER_DAY" to "new_kana_per_day",
+        "RETIRED_START_LEVEL" to "start_level",
+    )
+
+    private val actual: Map<String, String> = SavedKeys::class.java.declaredFields
+        .filter { Modifier.isStatic(it.modifiers) && it.type == String::class.java }
+        .associate { it.isAccessible = true; it.name to it.get(null) as String }
+
+    @Test
+    fun `every saved key keeps the string it always had`() {
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `no two saved keys share a string`() {
+        val values = actual.values.toList()
+        assertEquals("duplicates: ${values.groupBy { it }.filter { it.value.size > 1 }.keys}", values.size, values.toSet().size)
+    }
+
+    // A source check: a key typed at a call site could be misspelt, or forgotten when keys move.
+    @Test
+    fun `no saved key is a string literal at a call site`() {
+        val root = listOf("src/main/kotlin", "app/src/main/kotlin").map(::File).first { it.isDirectory }
+        val calls = Regex("""\b(getValue|deleteValue|setValues|setValuesIfFree)\(""")
+        val literalKey = Regex(""""[^"\n]*"\s*to\b""")
+        val sqlKey = Regex("""key\s*(=|IN\s*\()\s*'[A-Za-z]""")
+        val found = buildList {
+            for (file in root.walkTopDown().filter { it.extension == "kt" && it.name != "SavedKeys.kt" }) {
+                val text = file.readText()
+                for (call in calls.findAll(text)) {
+                    val start = call.range.last + 1
+                    var depth = 1
+                    var i = start
+                    while (i < text.length && depth > 0) {
+                        when (text[i]) { '(' -> depth++; ')' -> depth-- }
+                        i++
+                    }
+                    val args = text.substring(start, i)
+                    // A map's getValue("x") is not a saved key, but nothing in the app passes it a literal today.
+                    if (literalKey.containsMatchIn(args) || args.trimStart().startsWith("\"")) {
+                        add("${file.name}: ${call.value}${args.take(60)}")
+                    }
+                }
+                text.lines().forEachIndexed { n, line ->
+                    if (sqlKey.containsMatchIn(line) && "kv" in line) add("${file.name}:${n + 1}: ${line.trim()}")
+                }
+            }
+        }
+        assertTrue("Use SavedKeys for these:\n${found.joinToString("\n")}", found.isEmpty())
+    }
+}

@@ -80,13 +80,13 @@ class ProgressStore(
      */
     private fun moveEntries(db: SQLiteDatabase) {
         val key = EntryMoves.key(moves)
-        val done = db.rawQuery("SELECT value FROM kv WHERE key = ?", arrayOf(ENTRY_MOVES)).use { if (it.moveToFirst()) it.getString(0) else null }
+        val done = db.rawQuery("SELECT value FROM kv WHERE key = ?", arrayOf(SavedKeys.ENTRY_MOVES)).use { if (it.moveToFirst()) it.getString(0) else null }
         // A store too old to have cards (as some upgrade tests make) has none to move.
         if (done == key || !hasColumn(db, "card", "word_id")) return
         db.beginTransaction()
         try {
             for ((from, to) in moves) moveEntry(db, from, to)
-            db.execSQL("INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)", arrayOf(ENTRY_MOVES, key))
+            db.execSQL("INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)", arrayOf(SavedKeys.ENTRY_MOVES, key))
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -219,19 +219,19 @@ class ProgressStore(
             db.execSQL("CREATE INDEX IF NOT EXISTS review_log_card ON review_log (card_id)")
         }
         if (oldVersion < 11 && hasColumn(db, "kv", "key")) {
-            db.execSQL("DELETE FROM kv WHERE key = 'retention' OR key LIKE 'mastery\\_%' ESCAPE '\\'")
+            db.execSQL("DELETE FROM kv WHERE key = '${SavedKeys.RETIRED_RETENTION}' OR key LIKE 'mastery\\_%' ESCAPE '\\'")
         }
         // Version 12: kana practice.
         if (oldVersion < 12) createKana(db)
         // Version 13: settings that were renamed or removed long ago, still left in some databases.
         if (oldVersion < 13 && hasColumn(db, "kv", "key")) {
-            db.execSQL("DELETE FROM kv WHERE key IN ('new_per_day', 'production_at', 'speech_narrator')")
+            db.execSQL("DELETE FROM kv WHERE key IN ('${SavedKeys.RETIRED_NEW_PER_DAY}', '${SavedKeys.RETIRED_PRODUCTION_AT}', '${SavedKeys.RETIRED_SPEECH_NARRATOR}')")
         }
         // Version 14: readings met in stories. The chapters already read fill it once the app has their text
         // ([backfillReadings]), so furigana doesn't come back over readings you've read many times.
         if (oldVersion < 14) {
             createReadingMet(db)
-            if (hasColumn(db, "kv", "key")) db.execSQL("INSERT OR REPLACE INTO kv (key, value) VALUES ('$BACKFILL_READINGS', '1')")
+            if (hasColumn(db, "kv", "key")) db.execSQL("INSERT OR REPLACE INTO kv (key, value) VALUES ('${SavedKeys.BACKFILL_READINGS}', '1')")
         }
         // Version 15: where each level-filled word stands once it's left the fill (#793).
         if (oldVersion < 15) createFillStatus(db)
@@ -321,11 +321,11 @@ class ProgressStore(
      * finishing it would have met them. [readings] gives a read story's (none for a grammar page or a warm-up).
      */
     fun backfillReadings(readings: (StoryRow) -> Set<MetReading>) {
-        if (getValue(BACKFILL_READINGS) == null) return
+        if (getValue(SavedKeys.BACKFILL_READINGS) == null) return
         val met = slimRows("read_at IS NOT NULL", null).values.flatMap(readings)
         transaction {
             meetReadings(met)
-            deleteValue(BACKFILL_READINGS)
+            deleteValue(SavedKeys.BACKFILL_READINGS)
         }
     }
 
@@ -337,7 +337,7 @@ class ProgressStore(
      * Whether it moved any card.
      */
     fun respreadLevelFill(today: Long, startOf: (Long) -> Long, ranks: () -> Map<Long, Int>): Boolean {
-        if (getValue(LEVEL_SPREAD) != null) return false
+        if (getValue(SavedKeys.LEVEL_SPREAD) != null) return false
         val days = readableDatabase.rawQuery(
             "SELECT word_id, stability FROM card WHERE direction = ? AND state = ? AND start_source = ? AND reps = 0 AND stability IS NOT NULL",
             arrayOf(Direction.RECOGNITION.value.toString(), CardState.REVIEW.value.toString(), StartSource.LEVEL.value.toString()),
@@ -351,7 +351,7 @@ class ProgressStore(
                 update.bindLong(3, Direction.RECOGNITION.value.toLong())
                 update.executeUpdateDelete()
             }
-            db.execSQL("INSERT OR REPLACE INTO kv (key, value) VALUES (?, '1')", arrayOf(LEVEL_SPREAD))
+            db.execSQL("INSERT OR REPLACE INTO kv (key, value) VALUES (?, '1')", arrayOf(SavedKeys.LEVEL_SPREAD))
         }
         return firstDays.isNotEmpty()
     }
@@ -400,7 +400,7 @@ class ProgressStore(
      * unstarted never come up now that stories bring in new words.
      */
     private fun dropRemovedCards(db: SQLiteDatabase) {
-        db.execSQL("DELETE FROM kv WHERE key IN ('kana_known', 'new_kana_per_day', 'start_level')")
+        db.execSQL("DELETE FROM kv WHERE key IN ('${SavedKeys.KANA_KNOWN}', '${SavedKeys.RETIRED_NEW_KANA_PER_DAY}', '${SavedKeys.RETIRED_START_LEVEL}')")
         if (!hasColumn(db, "card", "direction")) return
         db.execSQL("DELETE FROM card WHERE state = 0 AND direction = 0 AND reps = 0 AND suspended = 0")
         db.execSQL("DELETE FROM review_log WHERE card_id IN (SELECT id FROM card WHERE direction = 2)")
@@ -1026,7 +1026,6 @@ class ProgressStore(
 
         /** A card of a filled word confirmed known ([FillStatus.KNOWN]): out of reviews. */
         val FILL_KNOWN = "word_id IN (SELECT word_id FROM fill_status WHERE status = ${FillStatus.KNOWN.value})"
-        private const val BACKFILL_READINGS = "backfill_readings"
 
         /**
          * Logs are written as they happen ([insertLog]), so id order is time order. Sorting by
@@ -1057,8 +1056,6 @@ class ProgressStore(
 
         /** Rows of [MASTERY_CHANGES] a page: well inside one cursor window (about 20,000 of these rows). */
         private const val MASTERY_PAGE = 10_000
-        private const val ENTRY_MOVES = "entry_moves"
-        private const val LEVEL_SPREAD = "level_spread"
         private const val CARD_COLUMNS =
             "id, word_id, direction, state, step, stability, difficulty, due_at, last_review_at, reps, lapses, introduced_day, start_source"
     }

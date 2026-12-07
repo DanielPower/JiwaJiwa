@@ -1,0 +1,89 @@
+package ca.danielpower.jstudy.data
+
+/**
+ * Every key the app keeps in the progress database's key-value table (`ProgressStore.getValue`,
+ * `setValues`, `deleteValue`). The strings are what learners' databases and backups already hold,
+ * so a value here never changes; `SavedKeysTest` pins each one. A new key is added here, not as a
+ * literal at its call site.
+ */
+internal object SavedKeys {
+    // Study settings and "Study more".
+    const val DAILY_NEW = "daily_new"
+    const val REVIEW_NUDGE = "review_nudge"
+    const val REVIEW_CAP = "review_cap"
+    const val ROLLOVER_HOUR = "rollover_hour"
+    const val DAYS_AHEAD = "days_ahead"
+    const val AHEAD_DAY = "ahead_day"
+    const val AHEAD_EXTRA = "ahead_extra"
+
+    /** "day:room": what the day's review budget left for the level fill when the day began (`Repository.budgetRoom`). */
+    const val REVIEW_BUDGET = "review_budget"
+
+    // Reading level and its fill.
+    const val READ_LEVEL = "read_level"
+    /** The words the last level fill covered, so a later one fills only words new to the lists. */
+    const val LEVEL_WORDS = "level_words"
+    /** The grammar topics a level fill has covered, so a later one meets only topics new to the stories. */
+    const val LEVEL_TOPICS = "level_topics"
+    /** When [LEVEL_WORDS] was last checked against the lists (`Repository.fillKey`). */
+    const val LEVEL_FILL = "level_fill"
+    const val LEVEL_SPREAD = "level_spread"
+
+    const val SETUP_DONE = "setup_done"
+
+    // Reader.
+    const val STORY_TEXT_SIZE = "story_text_size"
+    const val STORY_FONT = "story_font"
+    const val STORY_VERTICAL = "story_vertical"
+    const val SPEECH_RATE = "speech_rate"
+    const val READER_PLACE = "reader_place"
+    const val READER_LAYOUT = "reader_layout"
+    /** Set once you've tapped a word in a story yourself. */
+    const val WORD_TAPPED = "word_tapped"
+    /** The kana notes shown, each with the chapter it's shown in. */
+    const val KANA_NOTES = "kana_notes"
+    const val VERTICAL_SEEN = "vertical_seen"
+    const val TILDE_NOTE = "tilde_note"
+
+    // Grammar.
+    const val GRAMMAR_SEEN = "grammar_seen"
+    const val GRAMMAR_DAYS = "grammar_days"
+    /** Where you met each grammar topic: the chapter its lesson came before. */
+    const val GRAMMAR_FIRST = "grammar_first"
+
+    // The path, Home and the library.
+    /** The chapters, by path id, that aren't new to you: every one not behind you, and those pointed out (`AddedChapters`). */
+    const val CHAPTERS_LISTED = "chapters_listed"
+    /** The chapters, by path id, pointed out as added behind you: they stay `ChapterEntry.addedBehind` once [CHAPTERS_LISTED] has them. */
+    const val CHAPTERS_PASSED = "chapters_passed"
+    /** The branch story Home last named, its day, and those it won't name again (`BranchMention.Record`). */
+    const val BRANCH_MENTION = "branch_mention"
+    /** The library genres you like, as comma-separated ids; empty once asked and skipped (#684). */
+    const val GENRES_LIKED = "genres_liked"
+    /** When each library story first opened for you, `id:millis` pairs (#904). */
+    const val LIBRARY_OPENED = "library_opened"
+    /** Whether Read's note about the library is still to show: "show" or "seen". */
+    const val LIBRARY_NOTE = "library_note"
+
+    // Kana.
+    const val KANA_KNOWN = "kana_known"
+    const val KANA_SET_DAY = "kana_set_day"
+    const val KANA_CLEAR_DAY = "kana_clear_day"
+
+    // Reminder.
+    const val REMINDER_ENABLED = "reminder_enabled"
+    const val REMINDER_MINUTE = "reminder_minute"
+
+    // Database upkeep, written by ProgressStore itself.
+    const val BACKFILL_READINGS = "backfill_readings"
+    const val ENTRY_MOVES = "entry_moves"
+
+    // Keys older versions wrote and a migration deletes. Nothing reads them now, but a restored
+    // old backup can still hold them. (A migration also deletes `mastery_%`, a family of keys.)
+    const val RETIRED_RETENTION = "retention"
+    const val RETIRED_NEW_PER_DAY = "new_per_day"
+    const val RETIRED_PRODUCTION_AT = "production_at"
+    const val RETIRED_SPEECH_NARRATOR = "speech_narrator"
+    const val RETIRED_NEW_KANA_PER_DAY = "new_kana_per_day"
+    const val RETIRED_START_LEVEL = "start_level"
+}
