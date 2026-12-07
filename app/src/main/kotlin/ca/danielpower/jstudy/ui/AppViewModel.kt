@@ -13,6 +13,7 @@ import ca.danielpower.jstudy.core.HomeBuilt
 import ca.danielpower.jstudy.core.HomeRefresh
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaKnown
+import ca.danielpower.jstudy.core.KanaLesson
 import ca.danielpower.jstudy.core.KanaState
 import ca.danielpower.jstudy.core.Romaji
 import ca.danielpower.jstudy.core.MasteryRules
@@ -348,7 +349,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         when (_screen.value) {
             is Screen.Review, is Screen.Waiting, is Screen.Done -> closeReview()
             is Screen.WordPage -> closeWord()
-            is Screen.KanjiPage -> goBack()
+            is Screen.KanjiPage, is Screen.KanaReread -> goBack()
             is Screen.RenshuuImport -> closeImport()
             is Screen.StoryReader, is Screen.Series -> storyBack()
             is Screen.Setup -> setupBack()
@@ -1032,6 +1033,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     private fun kanaChart() = KanaChart(repo.kanaState(), repo.clock().dayOf(now()))
+
+    /** A kana lesson from the chart, to read again; Back returns to the chart. */
+    fun openKanaLesson(lesson: KanaLesson) = launchIo {
+        trail.addLast(_screen.value)
+        _screen.value = Screen.KanaReread(kanaPractice.reread(lesson))
+    }
 
     fun search(query: String) = filterDictionary(150) { it.copy(query = query) }
 

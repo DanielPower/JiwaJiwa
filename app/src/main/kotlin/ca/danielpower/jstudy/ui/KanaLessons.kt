@@ -45,11 +45,21 @@ internal val BORROWED_ROWS = listOf("ファ", "フィ", "ティ", "ディ", "ウ
  * gone on from, here or in a chapter's preview, it's seen (#1118); closed
  * before that, it shows again. The vowels' page is also their set's intro,
  * so it goes straight on to practice.
+ *
+ * With [onBack] it's the same page reopened from the kana chart, to read
+ * again (#1127): Back in place of Continue or practice, and nothing saved.
  */
 @Composable
-fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel) {
+fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel, onBack: (() -> Unit)? = null) {
     Column(Modifier.fillMaxSize()) {
-        NewKanaBar(step.intro.set, vm::closeKana, preview = step.intro.preview)
+        if (onBack == null) {
+            NewKanaBar(step.intro.set, vm::closeKana, preview = step.intro.preview)
+        } else {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                WashiIconButton(WashiIcons.Back, "Back", onBack)
+                Text("Kana lesson", style = MaterialTheme.typography.titleMedium)
+            }
+        }
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -65,7 +75,13 @@ fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel) {
                 KanaLesson.BORROWED -> Borrowed(step, vm)
             }
         }
-        if (step.lesson == KanaLesson.VOWELS) {
+        if (onBack != null) {
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 4.dp)) {
+                SecondaryButton(onClick = onBack, modifier = Modifier.weight(1f).heightIn(min = 58.dp)) {
+                    Text("Back", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        } else if (step.lesson == KanaLesson.VOWELS) {
             PracticeButtons(vm)
         } else {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 4.dp)) {
@@ -77,11 +93,24 @@ fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel) {
     }
 }
 
+/** A lesson's heading, and its name in the kana chart's list of them. */
+internal val KanaLesson.title: String
+    get() = when (this) {
+        KanaLesson.VOWELS -> "Five vowels"
+        KanaLesson.DAKUTEN -> "Voiced kana"
+        KanaLesson.HANDAKUTEN -> "From h to p"
+        KanaLesson.SMALL_YA -> "Small ゃ ゅ ょ"
+        KanaLesson.SMALL_TSU -> "Small っ"
+        KanaLesson.KATAKANA -> "Katakana"
+        KanaLesson.LONG_VOWEL -> "ー and ッ"
+        KanaLesson.BORROWED -> "Borrowed sounds"
+    }
+
 // ------------------------------------------------------------------ lessons
 
 @Composable
 private fun Vowels(step: KanaStep.Lesson, vm: AppViewModel) {
-    Title("Five vowels")
+    Title(KanaLesson.VOWELS.title)
     Para("Japanese has just five vowels, and each one always sounds the same. Tap one to hear it.", bottom = 4.dp)
     for ((kana, like) in listOf(
         "あ" to "as in “father”",
@@ -103,7 +132,7 @@ private fun Vowels(step: KanaStep.Lesson, vm: AppViewModel) {
 
 @Composable
 private fun Dakuten(vm: AppViewModel) {
-    Title("Voiced kana")
+    Title(KanaLesson.DAKUTEN.title)
     Para("Two small strokes, ゛, called dakuten, voice a kana’s consonant: your mouth does the same thing, but your throat buzzes. Feel it with a finger on your throat as you say “k”, then “g”.")
     PairRow("か", "が", "k → g", "ka → ga", vm)
     PairRow("さ", "ざ", "s → z", "sa → za", vm)
@@ -116,7 +145,7 @@ private fun Dakuten(vm: AppViewModel) {
 
 @Composable
 private fun Handakuten(vm: AppViewModel) {
-    Title("From h to p")
+    Title(KanaLesson.HANDAKUTEN.title)
     Para("A small circle, ゜, called handakuten, goes only on the は row, and turns h into p.")
     for ((plain, marked) in listOf("は" to "ぱ", "ひ" to "ぴ", "ふ" to "ぷ", "へ" to "ぺ", "ほ" to "ぽ")) {
         PairRow(plain, marked, "${KanaCourse.unit(plain)!!.romaji} → ${KanaCourse.unit(marked)!!.romaji}", null, vm)
@@ -126,7 +155,7 @@ private fun Handakuten(vm: AppViewModel) {
 
 @Composable
 private fun SmallYa(vm: AppViewModel) {
-    Title("Small ゃ ゅ ょ")
+    Title(KanaLesson.SMALL_YA.title)
     Para("Written small after a kana that ends in i, ゃ ゅ ょ blend with it into one quick sound: き + ゃ is kya, not ki-ya.")
     for (kana in listOf("きゃ", "きゅ", "きょ")) KanaRow(kana, KanaCourse.unit(kana)!!.romaji, listOf("き + small ${kana.substring(1)}"), onSay = { vm.sayKana(kana) })
     Para("The size matters:", top = 8.dp)
@@ -136,7 +165,7 @@ private fun SmallYa(vm: AppViewModel) {
 
 @Composable
 private fun SmallTsu(vm: AppViewModel) {
-    Title("Small っ")
+    Title(KanaLesson.SMALL_TSU.title)
     Para("A small っ doubles the consonant after it: you pause for a beat, then say it. It has no sound of its own.")
     Para("Hear the difference:", top = 8.dp)
     Words(listOf(Word("きて", "kite", "come"), Word("きって", "kitte", "stamp")), vm)
@@ -144,7 +173,7 @@ private fun SmallTsu(vm: AppViewModel) {
 
 @Composable
 private fun Katakana(vm: AppViewModel, preview: Boolean) {
-    Title("Katakana")
+    Title(KanaLesson.KATAKANA.title)
     Para("Katakana spells the same sounds as hiragana, in sharper shapes. You’ll see it in borrowed words, like コーヒー, “coffee” (ー makes the sound long), and foreign names, like アレックス.")
     // Before a chapter, the marks may not have come up yet: the stories show each when it does.
     if (!preview) Para("Everything else carries over: ゛ and ゜, small ャ ュ ョ and small ッ work just as they do in hiragana.", top = 8.dp)
@@ -176,7 +205,7 @@ private fun Katakana(vm: AppViewModel, preview: Boolean) {
 
 @Composable
 private fun LongVowel(vm: AppViewModel) {
-    Title("ー and ッ")
+    Title(KanaLesson.LONG_VOWEL.title)
     Para("In katakana, a dash holds the vowel before it for an extra beat: コーヒー is koohii. Hiragana writes the same thing with a vowel, as in おかあさん.")
     Para("ッ is small ツ, and doubles the next sound, just like っ.", top = 8.dp)
     Words(listOf(Word("コーヒー", "koohii", "coffee"), Word("ケーキ", "keeki", "cake"), Word("ベッド", "beddo", "bed")), vm, top = 8.dp)
@@ -184,7 +213,7 @@ private fun LongVowel(vm: AppViewModel) {
 
 @Composable
 private fun Borrowed(step: KanaStep.Lesson, vm: AppViewModel) {
-    Title("Borrowed sounds")
+    Title(KanaLesson.BORROWED.title)
     Para("Japanese took in a few sounds from other languages, and katakana spells them with a small ァ ィ ゥ ェ ォ: フ + small ァ is fa, テ + small ィ is ti. ヴ, ウ with ゛, is v.", bottom = 4.dp)
     for (kana in BORROWED_ROWS) {
         val lines = listOfNotNull(KanaCourse.built(kana), step.examples[kana]?.let { exampleLine(kana, it) })

@@ -114,6 +114,10 @@ fun App(vm: AppViewModel, screen: Screen) {
         lastReadKey[0]?.let(readState::removeState)
         lastReadKey[0] = readKey
     }
+    // The kana chart keeps its script, scroll and lesson list while a lesson from it is showing (#1127).
+    val dictionaryState = rememberSaveableStateHolder()
+    val inDictionary = screen is Screen.Dictionary || screen is Screen.KanaReread
+    LaunchedEffect(inDictionary) { if (!inDictionary) dictionaryState.removeState("dictionary") }
     val theme by vm.theme.collectAsStateWithLifecycle()
     val tab = when (screen) {
         is Screen.Home -> Tab.HOME
@@ -154,8 +158,9 @@ fun App(vm: AppViewModel, screen: Screen) {
                     )
                     is Screen.Setup -> SetupScreen(screen, vm)
                     is Screen.Kana -> KanaScreen(screen, vm)
+                    is Screen.KanaReread -> KanaLessonPage(screen.step, vm, onBack = vm::goBack)
                     is Screen.StatsPage -> StatsScreen(screen, vm)
-                    is Screen.Dictionary -> DictionaryScreen(screen, vm, dictionaryList)
+                    is Screen.Dictionary -> dictionaryState.SaveableStateProvider("dictionary") { DictionaryScreen(screen, vm, dictionaryList) }
                     is Screen.WordPage -> WordScreen(screen, vm)
                     is Screen.KanjiPage -> KanjiScreen(screen, vm)
                     is Screen.RenshuuImport -> RenshuuImportScreen(screen.step, vm)

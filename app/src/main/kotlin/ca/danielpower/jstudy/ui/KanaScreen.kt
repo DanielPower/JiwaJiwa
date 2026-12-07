@@ -49,6 +49,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
@@ -71,6 +72,7 @@ import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.KanaCourse
+import ca.danielpower.jstudy.core.KanaLesson
 import ca.danielpower.jstudy.core.KanaLookNote
 import ca.danielpower.jstudy.core.KanaQuestion
 import ca.danielpower.jstudy.core.KanaStage
@@ -649,7 +651,14 @@ private val COMBINED_ROWS = "きしちにひみりぎじびぴ".map { c -> "ゃ�
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun KanaChartView(chart: KanaChart, onSay: (String) -> Unit, modifier: Modifier = Modifier, legend: Boolean = false) {
+fun KanaChartView(
+    chart: KanaChart,
+    onSay: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    legend: Boolean = false,
+    /** Reopens a lesson; with it, the script's lessons are listed under a fold. */
+    onLesson: ((KanaLesson) -> Unit)? = null,
+) {
     val state = chart.state
     // Opens on the script you're learning: katakana once you read hiragana.
     var script by rememberSaveable {
@@ -673,6 +682,7 @@ fun KanaChartView(chart: KanaChart, onSay: (String) -> Unit, modifier: Modifier 
             Spacer(Modifier.weight(1f))
             hint()
         }
+        if (onLesson != null) ChartLessons(script, onLesson)
         val learning = state.toLearn.filter { KanaCourse.unit(it)?.script == script }
         if (learning.isNotEmpty()) {
             val name = if (script == Script.HIRAGANA) "Hiragana" else "Katakana"
@@ -699,6 +709,53 @@ fun KanaChartView(chart: KanaChart, onSay: (String) -> Unit, modifier: Modifier 
         if (others.isNotEmpty()) {
             SectionLabel(if (script == Script.KATAKANA) "Marks and borrowed sounds" else "Marks", Modifier.padding(top = 6.dp))
             ChartGrid(others.map { it.text }.chunked(5), chart, onSay)
+        }
+    }
+}
+
+/**
+ * [script]'s lessons, to read again: one quiet row, closed until tapped so
+ * the chart stays in view. All of them, seen or not, as the chart shows
+ * every kana: which were seen isn't known for sittings before #1118, and
+ * someone who read kana already never saw any.
+ */
+@Composable
+private fun ChartLessons(script: Script, onLesson: (KanaLesson) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    Column {
+        val name = if (script == Script.HIRAGANA) "Hiragana lessons" else "Katakana lessons"
+        FoldRow(name, open) { open = !open }
+        if (open) {
+            for (lesson in KanaCourse.sets.filter { it.script == script }.mapNotNull { it.lesson }) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .clip(WashiShape)
+                        .clickable(onClickLabel = "Read the lesson", role = Role.Button) { onLesson(lesson) }
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val mark = when (lesson) {
+                        KanaLesson.DAKUTEN -> " ゛"
+                        KanaLesson.HANDAKUTEN -> " ゜"
+                        else -> ""
+                    }
+                    // The marks are named, as a screen reader may skip a lone ゛ or ー.
+                    val said = when (lesson) {
+                        KanaLesson.DAKUTEN -> "Voiced kana, dakuten"
+                        KanaLesson.HANDAKUTEN -> "From h to p, handakuten"
+                        KanaLesson.LONG_VOWEL -> "The long vowel dash and small ッ"
+                        else -> lesson.title
+                    }
+                    Text(
+                        lesson.title + mark,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.semantics { contentDescription = said },
+                    )
+                }
+            }
         }
     }
 }

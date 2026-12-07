@@ -20,6 +20,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.hasScrollToKeyAction
@@ -34,6 +35,7 @@ import androidx.test.core.app.ApplicationProvider
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.KanaKnown
+import ca.danielpower.jstudy.core.KanaLesson
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.data.FuriganaSegment
 import ca.danielpower.jstudy.data.Repository
@@ -504,6 +506,36 @@ class ScreenSemanticsTest {
         val states = nodes().mapNotNull { it.config.getOrNull(SemanticsProperties.StateDescription) }
         assertTrue("the answers' states: $states", states.any { "Right" in it } && states.any { "Wrong" in it })
     }
+
+    private fun assertKanaLessonsReread(fontScale: Float) {
+        start(kana = KanaKnown.NONE, fontScale = fontScale)
+        val repo = Repository.get(ApplicationProvider.getApplicationContext<Application>())
+        val before = repo.kanaState()
+        vm.openDictionary(kana = true)
+        await<Screen.Dictionary> { it.kana != null }
+        compose.onNodeWithContentDescription("Hiragana lessons").performClick()
+        compose.waitForIdle()
+        assertNoUnlabelledTaps("Kana chart's lessons")
+        val said = nodes().map { it.said() }.toString()
+        assertTrue(said, "Voiced kana, dakuten" in said && "Small っ" in said)
+        for (lesson in KanaLesson.entries) {
+            vm.openKanaLesson(lesson)
+            await<Screen.KanaReread> { it.step.lesson == lesson }
+            assertNoUnlabelledTaps("$lesson read again")
+            val page = nodes().map { it.said() }
+            assertTrue(page.toString(), page.none { it == "Continue" || it == "Practice" || it == "I know these" })
+            vm.back()
+            await<Screen.Dictionary> { it.kana != null }
+        }
+        // Reading them saved nothing: each still comes up before its set.
+        assertEquals(before, repo.kanaState())
+    }
+
+    @Test
+    fun `a kana lesson read again from the chart goes back to it and saves nothing`() = assertKanaLessonsReread(1f)
+
+    @Test
+    fun `kana lessons read again hold up at text size 2`() = assertKanaLessonsReread(2f)
 
     /** Home's kana card (#842): one stop, said once, with its one action, and the counts on the Review tab. */
     private fun assertKanaCard(fontScale: Float) {
