@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.ui
 
+import ca.danielpower.jstudy.core.markSceneWaits
 import ca.danielpower.jstudy.core.Chapter
 import ca.danielpower.jstudy.core.Genre
 import ca.danielpower.jstudy.core.Library
@@ -445,7 +446,7 @@ class ReadRowsTest {
         val curry = series("curry", library = true, setInFoundation = false, from = "house/1")
         // Open by its words, but it carries on a scene you haven't read, with people you haven't met.
         assertEquals(setOf("sora"), sceneWaits(listOf(house, sora, curry)))
-        val state = Screen.Stories(listOf(house, sora, curry), genres = genres, sceneWaits = mapOf("sora" to "Opens after house 1"))
+        val state = Screen.Stories(markSceneWaits(listOf(house, sora, curry)), genres = genres, sceneWaits = mapOf("sora" to "Opens after house 1"))
         val view = LibraryView(open = setOf(LibraryFold.OPENS, LibraryFold.ALL))
         val k = keys(state, view = view)
         assertFalse("library:sora" in k)

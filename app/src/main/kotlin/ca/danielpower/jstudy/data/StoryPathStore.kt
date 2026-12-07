@@ -34,6 +34,7 @@ import ca.danielpower.jstudy.core.StepToLearn
 import ca.danielpower.jstudy.core.LockInfo
 import ca.danielpower.jstudy.core.LockTopic
 import ca.danielpower.jstudy.core.sceneWaits
+import ca.danielpower.jstudy.core.markSceneWaits
 import ca.danielpower.jstudy.core.commonSources
 import ca.danielpower.jstudy.core.LockWord
 import ca.danielpower.jstudy.core.taughtEarlier
@@ -287,12 +288,15 @@ internal class StoryPathStore(
             })
         }
         val bringing = lessonChapters(opened.flatMap { it.chapters })
-        return opened.map { s ->
+        val path = opened.map { s ->
             s.copy(chapters = s.chapters.map { c ->
                 val missing = lockingTopics(c).map { t -> t to bringing[t.id]?.firstOrNull()?.let { it.series to it.chapter } }
                 if (missing.isNotEmpty()) c.copy(missingTopics = missing, common = if (c.gap.gated.isEmpty()) 0 else common) else c
             })
         }
+        // Marked once here, for both lists (aside or not), so no caller works sceneWaits out again. Nothing it reads
+        // (read, at your level, opened) changes after ordered, so its set is the final path's.
+        return markSceneWaits(path, scenes)
     }
 
     /**
@@ -558,13 +562,11 @@ internal class StoryPathStore(
     /** What each open main-line story in [path] says it follows, by story id, while that's unread ([followNotes]). */
     fun follows(path: List<SeriesEntry>): Map<String, String> = catalog.followNotes(path)
 
-    /** Each story in [path] waiting on its scene ([sceneWaits]), by id, with the chapter it waits on: "Opens after New Housemate 1 · First day". */
-    fun sceneWaitNotes(path: List<SeriesEntry>): Map<String, String> {
-        val waits = sceneWaits(path)
-        return path.filter { it.series.id in waits }.associate { e ->
-            e.series.id to (e.series.from?.let(catalog::branchesFrom)?.let { "Opens after $it" } ?: "Opens later on your path")
+    /** Each story in [path] waiting on its scene ([SeriesEntry.waitsOnScene]), by id, with the chapter it waits on: "Opens after New Housemate 1 · First day". */
+    fun sceneWaitNotes(path: List<SeriesEntry>): Map<String, String> =
+        path.filter { it.waitsOnScene }.associate { e ->
+            e.series.id to (e.sceneWait?.let(catalog::branchesFrom)?.let { "Opens after $it" } ?: "Opens later on your path")
         }
-    }
 
     /** Whether [series] is off the main line ([StoryCatalog.isBranch]). */
     fun isBranch(series: PathSeries) = catalog.isBranch(series)
@@ -604,9 +606,8 @@ internal class StoryPathStore(
             val (id, at) = p.split(':').takeIf { it.size == 2 } ?: return@mapNotNull null
             at.toLongOrNull()?.let { id to it }
         }.toMap()
-        val waits = sceneWaits(path)
         val passed = passedChapters(path)
-        val open = path.filter { it.library && it.shown && !it.atLevel && it.series.id !in waits && !ahead(it.series, passed) }.map { it.series.id }
+        val open = path.filter { it.library && it.shown && !it.atLevel && !it.waitsOnScene && !ahead(it.series, passed) }.map { it.series.id }
         val saved = store.getValue(SavedKeys.LIBRARY_OPENED)
         val known = read(saved)
         if (saved != null && open.all { it in known }) return known

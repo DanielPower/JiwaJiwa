@@ -314,9 +314,9 @@ private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryVie
     val past = pastFoundation(state.path)
     // A story set in the foundation waits, under "Opens as you learn", until you've read the scene it carries on from.
     // One that just opened comes near the top for a few days, marked "New" (#904).
-    val ordered = libraryOrder(open.filter { it.series.id !in state.sceneWaits }, state.liked, past, state.place, passedChapters(state.path), state.opened, state.now)
+    val ordered = libraryOrder(open.filter { !it.waitsOnScene }, state.liked, past, state.place, passedChapters(state.path), state.opened, state.now)
     val (finished, unfinished) = ordered.partition { it.finished }
-    val locked = state.path.filter { it.library && (!it.shown || it.series.id in state.sceneWaits) && !it.atLevel && it.chapters.isNotEmpty() }
+    val locked = state.path.filter { it.library && (!it.shown || it.waitsOnScene) && !it.atLevel && it.chapters.isNotEmpty() }
     if (unfinished.isEmpty() && finished.isEmpty() && finishedPath.isEmpty() && locked.isEmpty()) return
     add(ReadRow.Label("Library", gap = true))
     // The note has its own "Pick what you like", so the link waits until it's gone.
