@@ -24,6 +24,11 @@ class ReaderTrapsTest {
         // 本 after 何 is said ぼん, as after 三 (#1211), and stays the counter 本.
         Case("細い糸が何本も上に出ている。", "本", "本", "ぼん", "ほん"),
         Case("細い糸が何本も上に出ている。", "何", "何", "なん", "なん"),
+        // Any counter after 何 takes the sound it has after 三 (CounterSounds, #1213).
+        Case("ビールを何杯飲んだ？", "杯", "杯", "ばい", "はい"),
+        Case("猫が何匹いる？", "匹", "匹", "びき", "ひき"),
+        Case("部屋は何階？", "階", "階", "がい", "かい"),
+        Case("何回も見た。", "回", "回", "かい", "かい"),
         // ははは is one laugh, not three topic markers (#1211).
         Case("「ははは。それでいいよ。」", "ははは", "ははは", "ははは", "ハハハ"),
         // An hour is the number and 時, the number said as it is before 時.
