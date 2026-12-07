@@ -156,7 +156,7 @@ internal fun NewKanaBar(set: Int, onClose: () -> Unit) {
 private fun IntroRow(unit: KanaUnit, example: KanaExample?, like: String?, onSay: () -> Unit) {
     val word = example?.let { exampleLine(unit.text, it) }
     // How a voiced or combined kana is built on one met already: "フ with ゛ · fu → bu".
-    // A katakana next to the hiragana you know for it: ア · a, like あ.
+    // A katakana next to the hiragana you know for it: ア · a, said like あ.
     val lines = listOfNotNull(KanaCourse.built(unit.text), like, unit.note ?: word)
     KanaRow(unit.text, soundLabel(unit), lines, onSay.takeIf { !unit.mark })
 }

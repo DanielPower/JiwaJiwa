@@ -634,8 +634,16 @@ class KanaDrillTest {
     }
 
     @Test
+    fun `a katakana is said like its hiragana, and none of the first set has an example`() {
+        val vowels = KanaCourse.sets.first { "ア" in it.kana }.kana
+        val state = KanaState(KanaKnown.NONE, mapOf("あ" to KanaProgress("あ", KanaStage.LEARNING, introducedDay = day)))
+        assertEquals("said like あ", state.likeLine("ア"))
+        assertTrue(vowels.none { it in KanaCourse.examples })
+    }
+
+    @Test
     fun `no two kana of a set share a hand-picked example`() {
-        // エア under both ア and エ reads as one example twice: a kana with no word of its own shows just its sound.
+        // A word under two kana reads as one example twice: a kana with no word of its own shows just its sound.
         for (set in KanaCourse.sets) {
             val words = set.kana.mapNotNull { KanaCourse.examples[it]?.first }
             assertEquals(words.distinct(), words, set.kana.toString())

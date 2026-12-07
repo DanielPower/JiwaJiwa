@@ -319,7 +319,7 @@ version 9 deleted the old kana cards):
   told apart on the later kana's set whatever row the other is in
   (`KanaLooks.notesFor`; Daniel, 2026-10-20: ぬ and め, ね and れ, る and ろ).
   A katakana's row in a set's intro likens it to its hiragana once that's
-  met ("ア · a, like あ"), and ゛ and ゜ named in a line are drawn at kana
+  met ("ア · a, said like あ"), and ゛ and ゜ named in a line are drawn at kana
   size.
 - Chapters don't stop to teach kana (#1147, Lesson Planner's chart plan):
   the chapter kana previews are gone, so kana come in one order, the
