@@ -1,0 +1,39 @@
+package ca.danielpower.jstudy.ui
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.text.font.FontFamily
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/** Home's Recent chips, with romaji over the kana not practised yet (#1174). */
+@RunWith(RobolectricTestRunner::class)
+class RecentChipTest {
+    @get:Rule
+    val compose = composeRuleWithActivity()
+
+    private fun chip(unread: Set<String>) = compose.setContent {
+        WithDefaultFonts {
+            Chip("だ / です", "Grammar", Color.Black, Color.Black, fontFamily = FontFamily.Default, unread = unread) {}
+        }
+    }
+
+    @Test
+    fun theChipIsOneButtonReadAsWrittenWithRomajiOverItsKana() {
+        chip(setOf("だ", "で", "す"))
+        compose.onNodeWithText("だ / です").assertHasClickAction()
+        compose.onAllNodesWithText("da", useUnmergedTree = true).assertCountEquals(1)
+        compose.onAllNodesWithText("da").assertCountEquals(0)
+    }
+
+    @Test
+    fun theChipIsPlainOnceItsKanaArePractised() {
+        chip(setOf("ぬ"))
+        compose.onAllNodesWithText("da", useUnmergedTree = true).assertCountEquals(0)
+    }
+}

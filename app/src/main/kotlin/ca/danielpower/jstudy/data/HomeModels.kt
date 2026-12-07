@@ -102,8 +102,8 @@ data class Dashboard(
     val branchGenre: String? = null,
     /** The story on your path, when its next chapter waits on new words and Home offers another ([pathWaitsOnWords], #946). */
     val pathWaits: WordsWait? = null,
-    /** While the card leads with a lesson, the kana not practised yet, for romaji over its title (#1113). */
-    val lessonKana: Set<String> = emptySet(),
+    /** The kana not practised yet, for romaji over the lesson card's title and Recent's chips (#1113, #1174); empty with neither. */
+    val unreadKana: Set<String> = emptySet(),
     /** Set when today's warm-ups are done ([Suggest.warmUpsDone]): the card says "Good for today" instead (#1147). */
     val warmUpsDone: WarmUpsDone? = null,
     /** Opening the warm-up [next] offers runs kana practice first, any checks due then its row (#1171). */

@@ -332,9 +332,9 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                 menu -> ReaderMenu(style, vm::setReaderStyle, direction = reading.verticalAllowed && !reading.glossed, directionNew = directionNew)
                 audio -> AudioMenu(speech, noVoice, vm::setSpeechRate)
                 openNote != null -> NoteCard(openNote, reading, style.font.family)
-                o == null -> Text(
+                o == null -> {
                     // Says what the red and the blue mean, in their colours, since a newcomer could take them for mistakes or links.
-                    buildAnnotatedString {
+                    val line = buildAnnotatedString {
                         val red = SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                         val blue = SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
                         val topic = reading.teaches?.takeIf { reading.marksGrammar }
@@ -367,12 +367,18 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                         }
                         // Every chapter says how the pane works, the first ones (which all teach grammar) too.
                         append("Tap a word to look it up; hold it for the sentence in English.")
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.align(Alignment.Center).verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 4.dp),
-                )
+                    }
+                    val style = MaterialTheme.typography.bodyMedium
+                    val color = MaterialTheme.colorScheme.onSurfaceVariant
+                    val modifier = Modifier.align(Alignment.Center).verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 4.dp)
+                    // The grammar it names gets romaji over kana not practised yet, as the lesson's header does (#1174).
+                    val names = reading.lesson == null && !reading.warmUp && !reading.nothingNew && reading.marksGrammar
+                    if (names && romajiPieces(reading.teachesForms, reading.unreadKana) != null) {
+                        RomajiText(line, reading.unreadKana, style.copy(color = color), modifier.fillMaxWidth(), Alignment.CenterHorizontally)
+                    } else {
+                        Text(line, style = style, color = color, textAlign = TextAlign.Center, modifier = modifier)
+                    }
+                }
                 o.sentence -> {
                     // Its own line of the narration, when it has something to say and something to say it with.
                     val sentenceLine = reading.narration.indexOfFirst { it.p == o.p && o.i in it.words }

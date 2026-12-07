@@ -120,10 +120,17 @@ data class RubyPiece(val base: String, val ruby: String?, val romaji: Boolean = 
 /**
  * [text] as it's written, with no reading of its own (a lesson's bare た or
  * ～ている, a topic's title), with romaji over its kana in [unread] as a word
- * gets it; null when it has none. A kanji in it stays bare.
+ * gets it; null when it has none. A kanji in it stays bare. A は or へ named on
+ * its own (～は／～が, ～に行く / へ) is the particle, said "wa" or "e"; inside
+ * kana (はず) it's the kana.
  */
-fun romajiPieces(text: String, unread: Set<String>): List<RubyPiece>? =
-    romajiPieces(ReadingWord(text, text, text, WordKind.GRAMMAR, null, emptyList(), listOf(Ruby(text, null))), unread)
+fun romajiPieces(text: String, unread: Set<String>): List<RubyPiece>? {
+    val particles = NAMED_PARTICLE.findAll(text).map { it.range.first }.toList()
+    return romajiPieces(ReadingWord(text, text, text, WordKind.GRAMMAR, null, emptyList(), listOf(Ruby(text, null)), particles = particles), unread)
+}
+
+// を needs no help: it's "o" wherever it is.
+private val NAMED_PARTICLE = Regex("(?<![ぁ-ゖァ-ヺー])[はへ](?![ぁ-ゖァ-ヺー])")
 
 /**
  * [word]'s pieces with romaji over the kana in [unread] (kana not practised

@@ -425,7 +425,6 @@ internal fun OrLine(alt: String, onClick: () -> Unit) {
  * over the kana in [unread] as the lesson's own header does (#1113), a word at a time so it still wraps. TalkBack
  * hears the title as written.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CardTitle(title: String, unread: Set<String>) {
     val style = MaterialTheme.typography.titleMedium
@@ -433,19 +432,7 @@ internal fun CardTitle(title: String, unread: Set<String>) {
         HeldLine(title) { shown, _ -> Text(shown, style = style) }
         return
     }
-    val shown = if (largeText()) heldLine(title) else title
-    ProvideTextStyle(style) {
-        FlowRow(
-            Modifier.clearAndSetSemantics { text = AnnotatedString(title) },
-            horizontalArrangement = Arrangement.spacedBy(with(LocalDensity.current) { (style.fontSize * 0.25f).toDp() }),
-        ) {
-            // A slash stays with the form before it, so no line starts with one.
-            for (word in shown.replace(" /", "\u00a0/").split(' ')) {
-                // Romaji larger than a story's ratio would give at this size, as in the pane's notes.
-                WrittenJapanese(word, unread, style.fontSize, Gothic, Modifier.align(Alignment.Bottom), weight = style.fontWeight, rubySize = 10.sp)
-            }
-        }
-    }
+    RomajiText(AnnotatedString(if (largeText()) heldLine(title) else title), unread, style, said = title)
 }
 
 /**
@@ -546,7 +533,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     open,
                     alt,
                     altClick,
-                    unreadKana = d.lessonKana,
+                    unreadKana = d.unreadKana,
                 )
                 ReadKind.NEXT -> NextContent("Next", colors.primary, chapterName(e), seriesLine(e, c), open, alt, altClick)
                 // Added behind where you'd read to (#374): new, not a step back.
@@ -1092,8 +1079,16 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
                         // A chip is its text plus padding and border; a dp spare each so rounding never wraps a third line.
                         val chrome = (2 * 8 + 2 + 1).dp.toPx()
                         fun width(text: String) = measurer.measure(text, chipText).size.width + chrome
+                        // With romaji a chip is drawn a piece at a time, each as wide as the wider of its two.
+                        val romaji = chipText.copy(fontSize = CHIP_RUBY)
+                        fun chipWidth(text: String): Float {
+                            val pieces = romajiPieces(text, d.unreadKana) ?: return width(text)
+                            return chrome + pieces.sumOf { p ->
+                                maxOf(measurer.measure(p.base, chipText).size.width, p.ruby?.let { measurer.measure(it, romaji).size.width } ?: 0)
+                            }
+                        }
                         Recent.fitting(
-                            d.recent.map { width(it.label) },
+                            d.recent.map { chipWidth(it.label) },
                             maxWidth = constraints.maxWidth.toFloat(),
                             gap = 6.dp.toPx(),
                             lines = RECENT_LINES,
@@ -1101,19 +1096,24 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
                     }
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    // Once any chip has romaji, the rest keep its line empty, so they share a height and baseline.
+                    val reserve = d.recent.take(shown).any { romajiPieces(it.label, d.unreadKana) != null }
                     for (item in d.recent.take(shown)) when (item) {
-                        is RecentItem.NewWord -> Chip(item.title, "Word", seal, seal.copy(alpha = 0.4f)) { vm.openWord(item.word.id) }
+                        is RecentItem.NewWord -> Chip(item.title, "Word", seal, seal.copy(alpha = 0.4f), unread = d.unreadKana, reserve = reserve) { vm.openWord(item.word.id) }
                         is RecentItem.NewGrammar -> Chip(
-                            wholeWords(item.topic.title),
+                            // Held to whole words; with romaji it's set a word at a time already, from the title as written.
+                            item.topic.title.let { if (romajiPieces(it, d.unreadKana) == null) wholeWords(it) else it },
                             "Grammar",
                             indigo,
                             indigo.copy(alpha = 0.45f),
                             indigo.copy(alpha = 0.08f).compositeOver(MaterialTheme.colorScheme.surfaceContainerLow),
+                            unread = d.unreadKana,
+                            reserve = reserve,
                         ) { vm.openGrammar(item.pageId) }
                     }
                     // Muted, like "Show less": what it hides may be words or grammar.
-                    if (shown < d.recent.size) Chip("+${d.recent.size - shown}", null, muted, MaterialTheme.colorScheme.outlineVariant) { expanded = true }
-                    if (expanded) Chip("Show less", null, muted, MaterialTheme.colorScheme.outlineVariant) { expanded = false }
+                    if (shown < d.recent.size) Chip("+${d.recent.size - shown}", null, muted, MaterialTheme.colorScheme.outlineVariant, reserve = reserve) { expanded = true }
+                    if (expanded) Chip("Show less", null, muted, MaterialTheme.colorScheme.outlineVariant, reserve = reserve) { expanded = false }
                 }
             }
         }
@@ -1128,6 +1128,7 @@ private val RecentItem.label
     }
 
 private const val RECENT_LINES = 2
+private val CHIP_RUBY = 10.sp
 
 @Composable
 private fun KeySwatch(color: Color, label: String) {
@@ -1136,7 +1137,7 @@ private fun KeySwatch(color: Color, label: String) {
     Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** [kind] is what a screen reader is told a recent item is, as its colour shows. */
+/** [kind] is what a screen reader is told a recent item is, as its colour shows. Romaji sits over its kana in [unread]. */
 @Composable
 internal fun Chip(
     text: String,
@@ -1145,18 +1146,27 @@ internal fun Chip(
     border: Color,
     background: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     fontFamily: FontFamily = Gothic,
+    unread: Set<String> = emptySet(),
+    reserve: Boolean = false,
     onClick: () -> Unit,
 ) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodyMedium,
-        fontFamily = fontFamily,
-        color = color,
-        modifier = Modifier
+    val style = MaterialTheme.typography.bodyMedium
+    Column(
+        Modifier
             .background(background, WashiShape)
             .border(1.dp, border, WashiShape)
             .clickable(onClick = onClick)
             .then(if (kind != null) Modifier.semantics { stateDescription = kind } else Modifier)
             .padding(horizontal = 8.dp, vertical = 3.dp),
-    )
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        if (romajiPieces(text, unread) == null) {
+            // As tall as the romaji over a neighbour's kana; nothing to say.
+            if (reserve) Text(" ", style = style, fontSize = CHIP_RUBY, lineHeight = RUBY_LINE, maxLines = 1, modifier = Modifier.clearAndSetSemantics {})
+            Text(text, style = style, fontFamily = fontFamily, color = color)
+        } else {
+            // Said as written, not a kana at a time.
+            RomajiText(AnnotatedString(text), unread, style.copy(fontFamily = fontFamily, color = color))
+        }
+    }
 }
