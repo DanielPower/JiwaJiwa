@@ -83,7 +83,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
         }
         state.impact?.topic?.let { topic ->
             SectionLabel("Grammar", Modifier.padding(top = 8.dp))
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.readAsTitle(topic.title, topic.titleEn), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 WrittenJapanese(topic.title, state.reading.unreadKana, 20.sp, Gothic, color = MaterialTheme.colorScheme.secondary, weight = FontWeight.Bold)
                 Text(topic.titleEn, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

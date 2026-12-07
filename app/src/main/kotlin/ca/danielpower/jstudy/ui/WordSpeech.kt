@@ -71,13 +71,16 @@ internal object WordSpeech {
         (if (newWord) "new grammar" else "New grammar").takeIf { newGrammar },
     ).joinToString(", ").ifEmpty { null }
 
+    /** A grammar point's button in the word pane: its [grammarName] (#675). */
+    fun grammarLink(point: GrammarPoint): AnnotatedString = grammarName(point.pattern, point.meaning)
+
     /**
-     * A grammar point's button in the word pane: its pattern in Japanese, without
-     * the ～ a voice would read out as a symbol, and its English (#675).
+     * A grammar pattern as it's said: its Japanese as written, without the ～ a
+     * voice would read out as a symbol, then its English.
      */
-    fun grammarLink(point: GrammarPoint): AnnotatedString = buildAnnotatedString {
-        withStyle(SpanStyle(localeList = JAPANESE)) { append(point.pattern.replace("～", "")) }
-        append(", ${point.meaning}")
+    fun grammarName(pattern: String, meaning: String): AnnotatedString = buildAnnotatedString {
+        withStyle(SpanStyle(localeList = JAPANESE)) { append(pattern.replace("～", "")) }
+        append(", $meaning")
     }
 
     /**

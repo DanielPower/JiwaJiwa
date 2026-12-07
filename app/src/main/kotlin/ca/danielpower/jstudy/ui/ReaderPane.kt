@@ -690,12 +690,13 @@ private fun RowScope.GrammarLevel(point: GrammarPoint, onLesson: (() -> Unit)?, 
 /** A grammar point's pattern as the pane heads it, with romaji over its kana while they aren't clear, as a word's sounds show. */
 @Composable
 private fun PatternName(point: GrammarPoint, reading: StoryReading, size: TextUnit) {
-    WrittenJapanese(point.pattern, reading.unclearKana, size, Gothic, weight = FontWeight.Bold)
+    WrittenJapanese(point.pattern, reading.unclearKana, size, Gothic, Modifier.readAsTitle(point.pattern, point.meaning), weight = FontWeight.Bold)
 }
 
 @Composable
 private fun GrammarBody(point: GrammarPoint) {
-    Text(point.meaning, fontSize = 16.sp, lineHeight = 21.sp)
+    // Said with the pattern over it ([PatternName]), so not again here.
+    Text(point.meaning, fontSize = 16.sp, lineHeight = 21.sp, modifier = Modifier.clearAndSetSemantics {})
     Text(point.note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Text(point.example, fontFamily = Gothic, fontSize = 15.sp, modifier = Modifier.padding(top = 2.dp))
     Text(point.exampleMeaning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
