@@ -414,7 +414,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                 is ReadRow.AtLevelFold -> FoldRow("Already at your level · ${row.count}", row.open) { atLevelOpen = !atLevelOpen }
                 is ReadRow.AtLevel -> AtLevelRow(row.entry, state.lines) { vm.openPathStory(row.entry) }
                 ReadRow.OptionalNote -> Text(
-                    "Short reads for the kana rows you're learning.",
+                    "Kana warm-ups for the rows you're learning.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
