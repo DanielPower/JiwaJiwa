@@ -1,6 +1,7 @@
 package ca.danielpower.jstudy.data
 
 import ca.danielpower.jstudy.core.Library
+import ca.danielpower.jstudy.core.PathSeries
 import ca.danielpower.jstudy.core.LibraryStory
 import ca.danielpower.jstudy.core.NothingNewOption
 import ca.danielpower.jstudy.core.StoryKind
@@ -30,6 +31,9 @@ internal fun pastFoundation(path: List<SeriesEntry>): Boolean =
 internal fun passedChapters(path: List<SeriesEntry>): Set<String> =
     path.flatMap { it.chapters }.filter { it.read || it.atLevel }.mapTo(HashSet()) { it.chapter.story.id }
 
+/** Whether [series]'s `from` is still ahead of you: not among the chapters you've [passed] ([passedChapters]). */
+internal fun ahead(series: PathSeries, passed: Set<String>) = series.from?.let { it !in passed } == true
+
 /**
  * [stories], library stories all, as [Library.rank] orders them for what you've [liked], with the chapters
  * you've [passed] ([passedChapters]). Read passes when each [opened] and the time [now], so one that just opened
@@ -58,7 +62,7 @@ internal fun libraryStory(e: SeriesEntry, order: Int, place: ReaderPlace?, passe
         order = order,
         lastRead = if (holds(e, place) && !e.finished) Long.MAX_VALUE else e.chapters.maxOfOrNull { it.story.readAt ?: 0L } ?: 0L,
         openedAt = openedAt,
-        ahead = e.series.from?.let { it !in passed } == true,
+        ahead = ahead(e.series, passed),
     )
 }
 

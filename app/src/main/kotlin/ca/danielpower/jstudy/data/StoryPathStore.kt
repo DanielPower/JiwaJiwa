@@ -578,7 +578,8 @@ internal class StoryPathStore(
     /**
      * When each library story's first chapter opened for you, by story id (#904), noting any open now that
      * isn't on the record yet as opened at [now]. The first time there's no record, everything already open is
-     * noted as opened long ago (0), so an update or a fresh setup doesn't call the whole library new.
+     * noted as opened long ago (0), so an update or a fresh setup doesn't call the whole library new. One whose
+     * `from` is still [ahead] isn't noted until you reach it, so its days of "New" start there (#1109).
      */
     fun libraryOpened(path: List<SeriesEntry>, now: Long): Map<String, Long> {
         fun read(value: String?) = value.orEmpty().split(',').mapNotNull { p ->
@@ -586,7 +587,8 @@ internal class StoryPathStore(
             at.toLongOrNull()?.let { id to it }
         }.toMap()
         val waits = sceneWaits(path)
-        val open = path.filter { it.library && it.shown && !it.atLevel && it.series.id !in waits }.map { it.series.id }
+        val passed = passedChapters(path)
+        val open = path.filter { it.library && it.shown && !it.atLevel && it.series.id !in waits && !ahead(it.series, passed) }.map { it.series.id }
         val saved = store.getValue(SavedKeys.LIBRARY_OPENED)
         val known = read(saved)
         if (saved != null && open.all { it in known }) return known

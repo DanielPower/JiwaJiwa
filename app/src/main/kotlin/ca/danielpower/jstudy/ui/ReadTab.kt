@@ -85,6 +85,7 @@ import ca.danielpower.jstudy.data.finished
 import ca.danielpower.jstudy.data.holds
 import ca.danielpower.jstudy.data.library
 import ca.danielpower.jstudy.data.libraryOrder
+import ca.danielpower.jstudy.data.ahead
 import ca.danielpower.jstudy.data.libraryStory
 import ca.danielpower.jstudy.data.passedChapters
 import ca.danielpower.jstudy.data.pastFoundation
@@ -131,7 +132,7 @@ internal sealed interface ReadRow {
         val lead: Boolean = false,
         val quiet: Boolean = false,
         val dimmed: Boolean = false,
-        /** A library story that just opened ([Library.justOpened]), marked "New" (#904). */
+        /** A library story that just opened ([Library.isNew]), marked "New" (#904). */
         val new: Boolean = false,
     ) : ReadRow { override val key = "$section:${entry.series.id}" }
     /** The library's genres you like, with the link to change them, under its label. */
@@ -322,9 +323,10 @@ private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryVie
     if (note) add(ReadRow.LibraryNote)
     else if (state.genres.isNotEmpty()) add(ReadRow.Picks(state.genres.filter { it.id in state.liked }.map { it.label }))
     fun origin(e: SeriesEntry) = libraryLine(e.series, state.genres, state.showLevel)
+    val passed = passedChapters(state.path)
     fun story(e: SeriesEntry) = ReadRow.Story(
         e, "library", origin = origin(e), dimmed = dimmed,
-        new = !started(e, state.place) && !e.finished && Library.justOpened(state.opened[e.series.id], state.now),
+        new = !started(e, state.place) && !e.finished && Library.isNew(state.opened[e.series.id], state.now, ahead(e.series, passed)),
     )
     fun fold(kind: LibraryFold, stories: List<SeriesEntry>) {
         if (stories.isEmpty()) return

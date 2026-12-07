@@ -89,7 +89,8 @@ class LibraryTest {
             story("night", 8, words = 4, openedAt = now, ahead = true),
         )
         assertEquals(
-            listOf("umbrella", "boxes", "inn", "haru", "bus", "guard", "night", "curry"),
+            // Night School, still ahead, doesn't rank as just opened, so it comes after those that do (#1109).
+            listOf("umbrella", "boxes", "inn", "haru", "bus", "guard", "curry", "night"),
             ids(Library.rank(stories, setOf("everyday"), pastFoundation = true, now = now)),
         )
         // A genre you like still comes first, and a story you're reading keeps its place.
@@ -98,6 +99,19 @@ class LibraryTest {
         assertEquals("night", Library.rank(stories.map { if (it.id == "night") it.copy(started = true) else it }, setOf("everyday"), pastFoundation = true, now = now).first().id)
         // Home's "or New story" goes by the same order.
         assertEquals(listOf("umbrella", "boxes", "inn", "haru", "bus"), ids(Library.offers(Library.rank(stories, setOf("everyday"), pastFoundation = true), pastFoundation = true)).take(5))
+    }
+
+    @Test
+    fun `a story written for later gets no New, and doesn't rank by it, until you reach its from`() {
+        // Day 7 of a learner not yet through The Interview (#1109): Night School had just opened, and New put it first.
+        val now = 100 * day
+        val stories = listOf(story("bus", 1, words = 4), story("night", 2, words = 4, openedAt = now, ahead = true))
+        assertEquals(listOf("bus", "night"), ids(Library.rank(stories, emptySet(), pastFoundation = true, now = now)))
+        assertFalse(Library.isNew(now, now, ahead = true))
+        // Once it's reached, it's marked and leads like any story that just opened.
+        val reached = listOf(stories[0], stories[1].copy(ahead = false))
+        assertEquals(listOf("night", "bus"), ids(Library.rank(reached, emptySet(), pastFoundation = true, now = now)))
+        assertTrue(Library.isNew(now, now, ahead = false))
     }
 
     @Test
