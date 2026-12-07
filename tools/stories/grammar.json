@@ -147,7 +147,7 @@
     "id": "wo", "title": "を", "title_en": "Object", "points": ["wo"],
     "summary": "を marks what a verb is done to: ラーメンを食べる, eat ramen. It's said \"o\".",
     "parts": [
-      ["食券を買った。", "I bought a meal ticket."],
+      ["食券を買った。", "We bought meal tickets."],
       "Friends often drop it: ラーメン、食べる？ means the same."
     ]
   },
