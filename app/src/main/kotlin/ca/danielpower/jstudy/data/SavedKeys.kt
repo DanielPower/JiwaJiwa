@@ -78,6 +78,8 @@ internal object SavedKeys {
 
     // Database upkeep, written by ProgressStore itself.
     const val BACKFILL_READINGS = "backfill_readings"
+    /** Set by the upgrade to version 19 until the chapters already read have added their spellings met (#1141). */
+    const val BACKFILL_SPELLINGS = "backfill_spellings"
     const val ENTRY_MOVES = "entry_moves"
 
     // Keys older versions wrote and a migration deletes. Nothing reads them now, but a restored

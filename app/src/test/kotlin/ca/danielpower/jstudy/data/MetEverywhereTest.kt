@@ -38,7 +38,8 @@ class MetEverywhereTest {
             word(GOHAN, "御飯", "ごはん", "御|ご;飯|はん", listOf("cooked rice"), listOf("meal"))
             word(AKU, "開く", "あく", "開|あ;く", listOf("to open (e.g. doors)"), listOf("to be empty"), listOf("to be vacant", "to be available"))
             word(HIRAKU, "開く", "ひらく", "開|ひら;く", listOf("to open"))
-            for (literal in listOf("飯", "開", "空", "猫")) {
+            word(WAKARU, "分かる", "わかる", "分|わ;かる", listOf("to understand"))
+            for (literal in listOf("飯", "開", "空", "猫", "分")) {
                 db.execSQL("INSERT INTO kanji VALUES (?, '[\"x\"]', '[]', '[]', 1, NULL, 5, NULL, NULL)", arrayOf<Any>(literal))
             }
         }
@@ -148,10 +149,72 @@ class MetEverywhereTest {
         assertEquals(emptyList<Long>(), neko.moreWords.map { it.id })
     }
 
+    /** A chapter finished on [at] meeting [word] in each of [spellings], as [Repository.finishChapter] keeps them. */
+    private fun meet(word: Long, at: Long, vararg spellings: MetWord) = repo.store.transaction { db ->
+        repo.store.meetWords(db, mapOf(word to spellings.first()))
+        repo.store.meetSpellings(db, mapOf(word to spellings.toList()), at)
+    }
+
+    @Test
+    fun `a word met in kana and later in kanji is on that kanji's page in its kanji, its card still in kana`() {
+        // Arrival writes わかる; a later chapter 分かる (#1141).
+        repo.startWord(WAKARU, now)
+        meet(WAKARU, now, MetWord("わかる"))
+        assertEquals(emptyList<Long>(), repo.kanjiDetail("分")!!.yourWords.map { it.entry.id })
+        meet(WAKARU, now + day, MetWord("分かる"))
+        val bun = repo.kanjiDetail("分")!!
+        val row = bun.yourWords.single()
+        assertEquals(Triple(WAKARU, "分かる", "わかる"), Triple(row.entry.id, row.entry.display, row.entry.secondary))
+        assertEquals(setOf("わ"), bun.readingsMet)
+        assertEquals(emptyList<Long>(), bun.moreWords.map { it.id })
+        // The card keeps the first meeting, and so do the word's page and the Dictionary's row.
+        assertEquals(MetWord("わかる"), repo.metWord(WAKARU))
+        assertEquals("わかる", repo.wordDetail(WAKARU)!!.word.display)
+        assertEquals("わかる", repo.dictionary.asMet(repo.dictionary.entries(listOf(WAKARU)), repo.metWords()).single().display)
+    }
+
+    @Test
+    fun `空く and later 開く, one entry, are on 空's and 開's pages, each in its own spelling and sense`() {
+        meet(AKU, now, MetWord("空く", 2, "to be vacant"))
+        meet(AKU, now + day, MetWord("開く"))
+        val sora = repo.kanjiDetail("空")!!.yourWords.single()
+        assertEquals("空く" to "to be vacant; to be available", sora.entry.display to kanjiWordGloss(sora.entry, sora))
+        val hiraku = repo.kanjiDetail("開")!!
+        val row = hiraku.yourWords.single()
+        assertEquals(Triple(AKU, "開く", "to open (e.g. doors)"), Triple(row.entry.id, row.entry.display, kanjiWordGloss(row.entry, row)))
+        assertEquals(setOf("あ"), hiraku.readingsMet)
+        assertEquals(listOf(HIRAKU), hiraku.moreWords.map { it.id })
+        // The card is still 空く "to be vacant".
+        assertEquals(MetWord("空く", 2, "to be vacant"), repo.metWord(AKU))
+        assertEquals("空く", repo.wordDetail(AKU)!!.word.display)
+    }
+
+    @Test
+    fun `a word met only in kana, however often, is on no kanji page`() {
+        repo.startWord(WAKARU, now)
+        meet(WAKARU, now, MetWord("わかる"))
+        meet(WAKARU, now + day, MetWord("わかる"))
+        assertEquals(listOf(MetWord("わかる")), repo.store.spellingsMet(listOf(WAKARU)).getValue(WAKARU))
+        val bun = repo.kanjiDetail("分")!!
+        assertEquals(emptyList<Long>(), bun.yourWords.map { it.entry.id })
+        assertEquals(emptySet<String>(), bun.readingsMet)
+    }
+
+    @Test
+    fun `a kanji page opened before Home has filled the spellings met fills them first`() {
+        // Just after the update to version 19, as a restored older backup is.
+        repo.store.setValues(mapOf(SavedKeys.BACKFILL_SPELLINGS to "1"))
+        assertEquals(emptyMap<Long, List<MetWord>>(), repo.store.spellingsMet())
+        assertEquals(listOf("ご飯"), repo.kanjiDetail("飯")!!.yourWords.map { it.entry.display })
+        assertEquals(listOf(MetWord("ご飯")), repo.store.spellingsMet().getValue(GOHAN))
+        assertEquals(null, repo.store.getValue(SavedKeys.BACKFILL_SPELLINGS))
+    }
+
     private companion object {
         const val GOHAN = 9_001L
         const val AKU = 9_002L
         const val HIRAKU = 9_003L
+        const val WAKARU = 9_004L
         const val CAT = 101L
     }
 }

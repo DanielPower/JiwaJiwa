@@ -82,6 +82,50 @@ class BackupRestoreTest {
     }
 
     @Test
+    fun `a backup keeps every spelling each word was met in`() {
+        study()
+        // 犬 met again in another spelling, in another sense, a day later (#1141).
+        store.transaction { db -> store.meetSpellings(db, mapOf(102L to listOf(MetWord("いぬ"), MetWord("狗", 1, "spy"))), now + day) }
+        val spellings = store.spellingsMet()
+        assertEquals(listOf(MetWord("犬"), MetWord("いぬ"), MetWord("狗", 1, "spy")), spellings[102L])
+        val bytes = backup()
+        repo.resetAll()
+        assertEquals(emptyMap<Long, List<MetWord>>(), store.spellingsMet())
+
+        repo.importBackup(ByteArrayInputStream(bytes))
+        assertEquals(spellings, store.spellingsMet())
+        // The card keeps only the first.
+        assertEquals(MetWord("犬"), repo.metWord(102))
+    }
+
+    @Test
+    fun `a version 18 backup restores with every spelling met from the chapters read, and each card's first meeting`() {
+        study()
+        val rows = fixture.dump()
+        // 本 kept a meeting from a chapter whose text has changed since: no chapter read has it now.
+        val old = edited(backup()) { db ->
+            db.execSQL("INSERT INTO card (word_id, direction, state, due_at, reps, lapses, sort_key, met_spelling) VALUES (104, 0, 2, $now, 1, 0, 104, '本')")
+            db.execSQL("DROP TABLE spelling_met")
+            db.version = 18
+        }
+        repo.resetAll()
+
+        repo.importBackup(ByteArrayInputStream(old))
+        assertEquals(ProgressStore.VERSION, store.readableDatabase.version)
+        // Not on the way to Home: once it shows.
+        repo.storyPath()
+        assertEquals(emptyMap<Long, List<MetWord>>(), store.spellingsMet())
+        repo.fillSpellingsMet()
+        assertEquals(
+            mapOf(101L to listOf(MetWord("猫")), 102L to listOf(MetWord("犬")), 103L to listOf(MetWord("見る")), 104L to listOf(MetWord("本"))),
+            store.spellingsMet(),
+        )
+        // Alpha 1's, as finishing it kept them, and once only.
+        assertEquals(rows.getValue("spelling_met"), fixture.dump().getValue("spelling_met").filter { !it.startsWith("104|") })
+        assertNull(store.getValue(SavedKeys.BACKFILL_SPELLINGS))
+    }
+
+    @Test
     fun `a backup restored after erasing everything brings back the same progress`() {
         study()
         val rows = fixture.dump()
@@ -185,12 +229,16 @@ class BackupRestoreTest {
             db.execSQL("CREATE TABLE card16 AS SELECT id, word_id, direction, state, step, stability, difficulty, due_at, last_review_at, reps, lapses, introduced_day, start_source, sort_key, suspended, met_spelling, met_sense, met_gloss FROM card")
             db.execSQL("DROP TABLE card")
             db.execSQL("ALTER TABLE card16 RENAME TO card")
+            db.execSQL("DROP TABLE spelling_met")
             db.version = 16
         }
+        val spellings = store.spellingsMet()
         repo.resetAll()
 
         repo.importBackup(ByteArrayInputStream(old))
         assertEquals(ProgressStore.VERSION, store.readableDatabase.version)
+        repo.fillSpellingsMet()
+        assertEquals(spellings, store.spellingsMet())
         assertTrue(!held(101))
         assertTrue(held(102))
         assertTrue(!held(103))
@@ -246,6 +294,7 @@ class BackupRestoreTest {
             db.execSQL("CREATE TABLE card17 AS SELECT id, word_id, direction, state, step, stability, difficulty, due_at, last_review_at, reps, lapses, introduced_day, start_source, sort_key, suspended, met_spelling, met_sense, met_gloss, bare_passed FROM card")
             db.execSQL("DROP TABLE card")
             db.execSQL("ALTER TABLE card17 RENAME TO card")
+            db.execSQL("DROP TABLE spelling_met")
             db.version = 17
         }
     }
@@ -258,6 +307,9 @@ class BackupRestoreTest {
         repo.importBackup(ByteArrayInputStream(old))
         assertEquals(ProgressStore.VERSION, store.readableDatabase.version)
         assertEquals(histories.associate { it.word to it.held }, histories.associate { it.word to held(it.word) })
+        // Alpha 1's spellings, from its text once Home shows.
+        repo.fillSpellingsMet()
+        assertEquals(mapOf(101L to listOf(MetWord("猫")), 102L to listOf(MetWord("犬")), 103L to listOf(MetWord("見る"))), store.spellingsMet())
     }
 
     @Test
@@ -293,6 +345,7 @@ class BackupRestoreTest {
         // Version 13 had no readings met.
         val old = edited(backup()) { db ->
             db.execSQL("DROP TABLE reading_met")
+            db.execSQL("DROP TABLE spelling_met")
             db.version = 13
         }
         repo.resetAll()
@@ -301,7 +354,8 @@ class BackupRestoreTest {
         assertEquals(ProgressStore.VERSION, store.readableDatabase.version)
         assertTrue(fixture.entry("alpha/one").read)
         assertTrue(fixture.entry("alpha/two").ready)
-        // Opening the path filled the readings met from the chapters read, so it's as it was.
+        // Opening the path filled the readings met from the chapters read, and Home showing the spellings, so it's as it was.
+        repo.fillSpellingsMet()
         assertEquals(rows, fixture.dump())
     }
 

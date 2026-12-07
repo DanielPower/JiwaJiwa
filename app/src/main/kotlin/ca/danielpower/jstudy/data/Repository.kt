@@ -595,23 +595,35 @@ class Repository internal constructor(
         val kanji = dictionary.kanji(literal) ?: return null
         // Words you've started and not set aside that are written with it.
         val started = store.wordStatuses().filter { (_, st) -> st.state != CardState.NEW && !st.suspended }
-        // Each under the kanji of the spelling you met it in (#1110): 空く, met for 開く's entry, is on 空's page
-        // and not 開's; a word met in kana is on none. A word with no meeting kept goes by the dictionary's.
+        // Each under the kanji of every spelling you met it in (#1110, #1141): 空く, met for 開く's entry, is on 空's
+        // page and only on 開's once you've met 開く too; わかる is on 分's once you've met 分かる. A word met only in
+        // kana is on none, and one with no meeting kept goes by the dictionary's.
+        fillSpellingsMet()
         val metAll = store.metWords()
+        val spellings = store.spellingsMet()
+        // The card's first meeting leads, as the rows begin with it; it's there on its own in a database the backfill missed.
+        fun meetings(id: Long): List<MetWord> {
+            val first = metAll[id] ?: return spellings[id].orEmpty()
+            return listOf(first) + spellings[id].orEmpty().filter { it.spelling != first.spelling }
+        }
         val dictionarySpellings = dictionary.kanjiSpellings(started.keys)
         val candidates = started.keys.filter { id ->
-            metAll[id]?.spelling?.contains(literal) ?: dictionarySpellings[id]?.any { literal in it.first } ?: false
+            val all = meetings(id)
+            if (all.isEmpty()) dictionarySpellings[id]?.any { literal in it.first } ?: false else all.any { literal in it.spelling }
         }
         val raw = dictionary.entries(candidates).associateBy { it.id }
+        // Each with the meeting it's listed by: the spelling with this kanji, in the sense that spelling was met in.
         val mine = candidates.mapNotNull { id ->
             val entry = raw[id] ?: return@mapNotNull null
-            val segments = MetWord.kanjiSpelling(metAll[id], dictionarySpellings[id], entry.display, entry.kana) ?: return@mapNotNull null
-            Kanjis.inWord(segments).firstOrNull { it.kanji == literal }?.let { id to it }
+            val (meeting, segments) = MetWord.onKanji(meetings(id), literal, dictionarySpellings[id], entry.display, entry.kana) ?: return@mapNotNull null
+            Kanjis.inWord(segments).firstOrNull { it.kanji == literal }?.let { Triple(id, meeting, it) }
         }
-        // Headed and meant as you met them (#1076): ご飯 on 飯's page, 空く "to be vacant" on 空's.
-        val entries = dictionary.asMet(mine.mapNotNull { raw[it.first] }, metAll).associateBy { it.id }
+        // Headed and meant as met with this kanji (#1076, #1141): ご飯 on 飯's page, 空く "to be vacant" on 空's, and
+        // 分かる on 分's though its card says わかる.
+        val here = mine.mapNotNull { (id, meeting, _) -> meeting?.let { id to it } }.toMap()
+        val entries = dictionary.asMet(mine.mapNotNull { raw[it.first] }, here).associateBy { it.id }
         val met = wordsMet()
-        val yourWords = mine.mapNotNull { (id, use) ->
+        val yourWords = mine.mapNotNull { (id, _, use) ->
             val entry = entries[id] ?: return@mapNotNull null
             val reading = use.reading?.let { Kanjis.dictionaryReading(kanji, it, use.after) ?: it }
             // Met as the Dictionary counts it, in a chapter read or with a meeting kept, so the row leads with the sense met.
@@ -940,7 +952,7 @@ class Repository internal constructor(
                 readWords(story, lookedUp, now)
                 forgetWords(forgotten, now)
                 store.meetReadings(readingsIn(story))
-                startStoryWords(story, now).also { meetWords(story) }
+                startStoryWords(story, now).also { meetWords(story, now) }
             }
         }
     }
@@ -949,8 +961,13 @@ class Repository internal constructor(
      * Each word with a card that chapter [story] uses keeps how it first met it there, if it had no
      * meeting yet ([ProgressStore.meetWords], #1035): its card shows that spelling and sense from now on.
      */
-    private fun meetWords(story: SavedStory) {
-        store.transaction { db -> store.meetWords(db, MetWord.firstIn(paragraphs(story))) }
+    private fun meetWords(story: SavedStory, now: Long) {
+        val spellings = MetWord.spellingsIn(paragraphs(story))
+        store.transaction { db ->
+            store.meetWords(db, spellings.mapValues { it.value.first() })
+            // Every spelling, for kanji pages (#1141): わかる here and 分かる in a later chapter put it on 分's.
+            store.meetSpellings(db, spellings, now)
+        }
     }
 
     /** How word [wordId] was first met in a story, which its card shows ([Word.asMet]); null before a chapter met it. */
@@ -1186,6 +1203,13 @@ class Repository internal constructor(
 
     /** Saves the words graph's replay for the next cold start ([WordGraph.save]): call it once Home is showing. */
     fun saveWordGraph() = wordGraph.save()
+
+    /**
+     * Once after the update to progress version 19: every spelling met in the chapters already read
+     * ([ProgressStore.backfillSpellings], #1141). Only a kanji page reads them, so it's left out of the cold start
+     * (a quarter of a second for a 3-year learner): called once Home is showing, and by [kanjiDetail] first.
+     */
+    fun fillSpellingsMet() = store.backfillSpellings(reader::spellingsIn)
 
     private fun home(now: Long): Dashboard {
         val clock = clock()

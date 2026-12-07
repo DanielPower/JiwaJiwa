@@ -61,6 +61,44 @@ data class MetWord(
             return fit(spelling, kana)?.map { it.base to it.ruby } ?: listOf(spelling to null)
         }
 
+        /**
+         * Which of a word's meetings ([met], every spelling the learner met it in, the first first; #1141) a kanji
+         * page for [literal] lists it by, and that spelling's segments ([kanjiSpelling]): the first met with
+         * [literal] in it, so わかる met first and 分かる later is on 分's page as 分かる, and 空く and 開く (one
+         * entry) are on 空's and 開's, each as met. Null when no spelling met has it (a word met only in kana is
+         * on no kanji page). A word with no meeting kept goes by [dictionary], as before, with a null meeting.
+         */
+        fun onKanji(
+            met: List<MetWord>,
+            literal: String,
+            dictionary: List<Pair<String, String?>>?,
+            display: String,
+            kana: String,
+        ): Pair<MetWord?, List<Pair<String, String?>>>? {
+            if (met.isEmpty()) return dictionary?.takeIf { s -> s.any { literal in it.first } }?.let { null to it }
+            for (m in met) {
+                val segments = kanjiSpelling(m, dictionary, display, kana) ?: continue
+                if (segments.any { literal in it.first }) return m to segments
+            }
+            return null
+        }
+
+        /**
+         * Each word's first use of each spelling in [paragraphs], by word id, in the order met: every spelling a
+         * chapter meets, which kanji pages go by (#1141). The first of each is [firstIn]'s.
+         */
+        fun spellingsIn(paragraphs: List<List<ReadingWord>>): Map<Long, List<MetWord>> {
+            val out = LinkedHashMap<Long, MutableList<MetWord>>()
+            for (p in paragraphs) for (w in p) {
+                if (w.kind != WordKind.WORD || w.wordId == null) continue
+                val list = out.getOrPut(w.wordId) { ArrayList(1) }
+                if (list.any { it.spelling == w.lemma }) continue
+                val sense = w.sense.takeUnless { w.linePin }
+                list.add(MetWord(w.lemma, sense, w.gloss.takeIf { sense != null }))
+            }
+            return out
+        }
+
         /** Each word's first use in [paragraphs], by word id: a chapter's meetings. */
         fun firstIn(paragraphs: List<List<ReadingWord>>): Map<Long, MetWord> {
             val out = LinkedHashMap<Long, MetWord>()

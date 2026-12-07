@@ -52,6 +52,7 @@ class SavedKeysTest {
         "REMINDER_ENABLED" to "reminder_enabled",
         "REMINDER_MINUTE" to "reminder_minute",
         "BACKFILL_READINGS" to "backfill_readings",
+        "BACKFILL_SPELLINGS" to "backfill_spellings",
         "ENTRY_MOVES" to "entry_moves",
         "RETIRED_RETENTION" to "retention",
         "RETIRED_NEW_PER_DAY" to "new_per_day",
