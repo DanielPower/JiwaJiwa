@@ -2268,5 +2268,29 @@
     "more": [
       "With は, としては makes the role the topic: 生徒としては, as students."
     ]
+  },
+  {
+    "id": "niyotte",
+    "title": "～によって",
+    "title_en": "depends on",
+    "points": [
+      "niyotte"
+    ],
+    "summary": "A noun with によって says what something changes with: 人によって違う, it depends on the person.",
+    "parts": [
+      [
+        "答えは、人によって違うよ。",
+        "The answer depends on the person."
+      ],
+      "Put によって after the thing that makes the difference, then say what changes, usually with 違う, to differ, or 変わる, to change. It can follow a question too: 誰が食べるかによって, depending on who's eating.",
+      [
+        "季節によって、海の色が変わる。",
+        "The color of the sea changes with the seasons."
+      ],
+      "Anyone says it, to friends or to strangers, and it's just as common in writing. Politely, it's 人によって違います."
+    ],
+    "more": [
+      "After a passive, によって can also say who did something, by: you'll mostly see that in writing, not in talk."
+    ]
   }
 ]

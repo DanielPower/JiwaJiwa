@@ -1,0 +1,22 @@
+{
+  "title": "Model Six",
+  "blurb": "A few years from now, Shino, 23, takes her lab's sixth household robot home for a month. It does exactly what it's told, and nothing else. Her report decides whether it's sold.",
+  "kind": "library",
+  "from": "core-5",
+  "genres": [
+    "sci-fi",
+    "comedy"
+  ],
+  "level": "N4",
+  "narrator": "49605213c91443e7bf6fddbf54e38890",
+  "chapters": [
+    "model-six",
+    "a-little-salt",
+    "whatever-you-like",
+    "questions-not-to-answer",
+    "im-fine",
+    "as-it-is",
+    "the-report",
+    "model-seven"
+  ]
+}

@@ -437,7 +437,8 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
      * or カズキー as カズ・キー) is cut at the name's end and the rest read
      * on its own; a ー or ッ drawing the name out (ケンター！) stays with it.
      * A name that starts a longer word the dictionary has (マイク, セラー,
-     * ハナビ) is left alone.
+     * ハナビ) is left alone, and so is a name the tokenizer gives whole,
+     * though a shorter name starts it (ナナゴウ is not ナナ and ゴウ).
      */
     private fun joinNames(tokens: List<Morpheme>, names: Set<String>): List<Morpheme> {
         fun katakana(t: Morpheme) = t.surface.isNotEmpty() && t.surface.all { it in 'ァ'..'ヺ' || it == 'ー' }
@@ -449,6 +450,10 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
             var end = i
             while (end < tokens.size && katakana(tokens[end])) end++
             val run = tokens.subList(i, end).joinToString("") { it.surface }
+            if (end - i == 1 && run in names) {
+                out += tokens[i++]
+                continue
+            }
             val name = names.filter { it.length < run.length || (it == run && end - i > 1) }
                 .filter { run.startsWith(it) }.maxByOrNull { it.length }
             // The token the name ends in, and how far the run reaches by its end.

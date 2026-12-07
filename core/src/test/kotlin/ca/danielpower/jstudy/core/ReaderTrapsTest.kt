@@ -805,6 +805,22 @@ class ReaderTrapsTest {
     }
 
     @Test
+    fun `a kana name that starts with a shorter one stays whole`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            val names = setOf("ナナ", "ナナゴウ")
+            for (text in listOf("来月、ナナゴウができるの。", "ナナゴウさん。", "ナナゴウに、教えてほしいの。")) {
+                val words = tools.reader.words(text, names = names)
+                assertEquals(WordKind.NAME, words.firstOrNull { it.surface == "ナナゴウ" }?.kind, "$text: ${words.map { it.surface }}")
+            }
+            // Straight before more katakana, it's still the longer name, then the word after it (#1036).
+            val words = tools.reader.words("ナナゴウカフェに行った。", names = names)
+            assertEquals(listOf("ナナゴウ" to WordKind.NAME, "カフェ" to WordKind.WORD), words.take(2).map { it.surface to it.kind })
+        }
+    }
+
+    @Test
     fun `a kana name straight before more katakana is the name, then the word after it`() {
         val root = File("..")
         assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
