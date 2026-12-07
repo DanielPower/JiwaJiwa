@@ -889,6 +889,30 @@ class ReaderTrapsTest {
     }
 
     @Test
+    fun `a cast name is a name in its own story and the stories after it, and a word in any other`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            fun names(chapter: String) = tools.catalog.chapter(chapter)!!.second.story.names
+            fun kind(text: String, surface: String, chapter: String) =
+                tools.reader.words(text, names = names(chapter)).first { it.surface == surface }.kind
+            // Sora's grandmother and Wataru's are おばあさん and おばあちゃん in their own stories (#1094).
+            assertEquals(WordKind.NAME, kind("おばあさん、ありがとう！", "おばあさん", "summer-in-hokkaido/home"))
+            assertEquals(WordKind.NAME, kind("おばあちゃんは、もうすぐ八十だ。", "おばあちゃん", "grandmas-eightieth/grandmas-piano"))
+            // Anywhere else they're the words "old woman" and "grandma".
+            assertEquals(WordKind.WORD, kind("店の人は、小さいおばあさんだった。", "おばあさん", "handle-with-care/closing-time"))
+            assertEquals(WordKind.WORD, kind("中から、おばあさんが出てきた。", "おばあさん", "local-trains-south/the-last-train-south"))
+            assertEquals(WordKind.WORD, kind("おばあちゃんの家に行くんです。", "おばあちゃん", "crossing-guard/the-little-seat"))
+            // The foundation's cast are names in every story read after they're met, ユキ in a library story too.
+            assertEquals(WordKind.NAME, kind("ユキは、まだ会社だ。", "ユキ", "night-school/two-first-days"))
+            // A pet a story lists is a name everywhere, and so is a sound the tokenizer files as a name.
+            assertEquals(WordKind.NAME, kind("プリンと散歩に行った。", "プリン", "night-school/two-first-days"))
+            assertEquals(WordKind.NAME, kind("オマケは、灰色の猫だ。", "オマケ", "crossing-guard/the-little-seat"))
+            assertEquals(WordKind.NAME, kind("ドン！と音がした。", "ドン", "night-school/two-first-days"))
+        }
+    }
+
+    @Test
     fun `a kana name the tokenizer splits is one name`() {
         val root = File("..")
         assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
