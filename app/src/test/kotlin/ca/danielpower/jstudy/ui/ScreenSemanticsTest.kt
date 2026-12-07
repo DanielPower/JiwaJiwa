@@ -1,6 +1,7 @@
 package ca.danielpower.jstudy.ui
 
 import android.app.Application
+import android.os.Looper
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -18,6 +19,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -42,6 +44,7 @@ import ca.danielpower.jstudy.data.Repository
 import ca.danielpower.jstudy.data.RepositoryFixture
 import ca.danielpower.jstudy.data.Sense
 import ca.danielpower.jstudy.data.Word
+import java.time.Duration
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -50,6 +53,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 
 /**
  * A smoke test of what TalkBack is given on each main screen (#739): every tappable thing has a
@@ -219,6 +223,21 @@ class ScreenSemanticsTest {
             }
         }
         assertEquals(SetupPage.entries, pages)
+    }
+
+    @Test
+    fun `each setup page's title takes focus, so Next doesn't keep it on to Start`() {
+        launch()
+        vm.editSetup { it.copy(kana = KanaKnown.BOTH) }
+        val titles = mapOf(
+            SetupPage.KANA to "Kana", SetupPage.LEVEL to "Your level",
+            SetupPage.DIRECTION to "Reading direction", SetupPage.REMINDER to "Daily reminder",
+        )
+        for ((page, title) in titles) {
+            vm.setupNext()
+            await<Screen.Setup> { it.page == page }
+            compose.onNodeWithText(title).assertIsFocused()
+        }
     }
 
     @Test
@@ -456,6 +475,27 @@ class ScreenSemanticsTest {
         vm.openGrammar(fixture.saved("grammar/made").id)
         await<Screen.StoryReader> { it.reading.lesson != null }
         assertNoUnlabelledTaps("Grammar lesson")
+    }
+
+    private fun focusedSays(): String = nodes().filter { it.config.getOrNull(SemanticsProperties.Focused) == true }.joinToString { it.said() }
+
+    @Test
+    fun `the end page's heading takes focus, and I know this says what it did`() {
+        start()
+        openAlphaOne()
+        vm.finishStory()
+        // The summary waits on the main looper for the stamp to be seen.
+        compose.waitUntil(5_000) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+            (composed as? Screen.StoryReader)?.impact != null
+        }
+        compose.waitUntil(5_000) { "CHAPTER 1 DONE" in focusedSays() }
+        fun states() = nodes().mapNotNull { it.config.getOrNull(SemanticsProperties.StateDescription) }
+        assertEquals(emptyList<String>(), states().filter { "known" in it })
+        compose.onAllNodesWithText("I know this").onFirst().performClick()
+        compose.waitUntil(5_000) { "Marked as known" in states() }
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitUntil(5_000) { "Not marked as known" in states() }
     }
 
     @Test

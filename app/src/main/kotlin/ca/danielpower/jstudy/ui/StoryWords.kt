@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -49,9 +50,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.text
@@ -126,19 +129,23 @@ internal fun StoryPager(
         ) {
             if (it == count - 1) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    FinishStamp(vertical = reverse, stamped = stamped, onClick = {
-                        stamped = true
-                        onFinish()
-                    })
+                    FinishStamp(
+                        vertical = reverse,
+                        stamped = stamped,
+                        onClick = {
+                            stamped = true
+                            onFinish()
+                        },
+                        // Said once its page has turned, as the Finish link that led here is gone (#1151).
+                        modifier = if (state.settledPage == count - 1) Modifier.takesFocus() else Modifier,
+                    )
                 }
             } else {
                 page(it)
             }
         }
         Box(Modifier.fillMaxWidth().height(pageLabelHeight()), contentAlignment = Alignment.Center) {
-            pageLabel(state.currentPage, count)?.let {
-                Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            PageNumber(state.currentPage, count, announce = followPage == null)
             if (state.currentPage == count - 2) {
                 FinishLink(
                     toLeft = reverse,
@@ -157,6 +164,28 @@ internal fun StoryPager(
  */
 internal fun pageLabel(current: Int, count: Int): String? =
     if (current < count - 1) "${current + 1} / ${count - 1}" else null
+
+/**
+ * [pageLabel] under the pages, which a screen reader hears as "Page 2 of 5" when the page turns: a turn
+ * says nothing otherwise (#1151). Not while reading aloud turns them ([announce] off), over the voice.
+ * Its node stays on the stamp's page, so turning back from there is said too.
+ */
+@Composable
+internal fun PageNumber(current: Int, count: Int, announce: Boolean) {
+    val label = pageLabel(current, count)
+    Box(
+        Modifier.fillMaxHeight().widthIn(min = 1.dp).clearAndSetSemantics {
+            if (label != null) {
+                text = AnnotatedString(label)
+                contentDescription = "Page ${current + 1} of ${count - 1}"
+                if (announce) liveRegion = LiveRegionMode.Polite
+            }
+        },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (label != null) Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
 
 /**
  * Whether the reader's pane shows: over the story's text and a grammar page,

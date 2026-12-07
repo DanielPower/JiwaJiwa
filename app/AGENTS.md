@@ -164,6 +164,12 @@ a "Look up …" action a word, its Japanese said by the pinned readings
 (`WordSpeech.said`), and a line's new words named in its state. New text drawn word by word there needs
 `readAsOne` too.
 
+Where new content takes the place of what was focused (a review card, a setup
+page, the finish stamp, a chapter's end page), it takes focus
+(`Modifier.takesFocus`, #1151), or TalkBack stays put or lands on Close or Back.
+What changes while focus stays put is a polite live region (the word pane, the
+page number) or a state on the focused control ("I know this").
+
 Name what only shows a symbol (the − and + steppers, あ at each text size,
 1.0×) and hide decoration like the grade buttons' ○ and ×. `WashiChip` is a
 radio button; put `selectableGroup()` on a pick-one row, and pass `combines`
