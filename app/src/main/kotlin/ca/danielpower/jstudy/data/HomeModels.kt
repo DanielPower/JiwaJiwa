@@ -35,7 +35,7 @@ data class Summary(
     val reviewedToday: Int,
     val correctToday: Int,
     val today: Long,
-    /** Cards answered per study day over the last year. */
+    /** Word card answers per study day over the last year. */
     val answersPerDay: Map<Long, Int>,
     /** Study days a chapter was finished on. */
     val readDays: Set<Long>,
