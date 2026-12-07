@@ -244,12 +244,16 @@
     ],
     [
       [
-        "トワ|「ロンドンに来たよ！」",
-        "\"I'm in London!\""
+        "トワ|「パリは、今日まで。明日から、ロンドン！」",
+        "\"Today's my last day in Paris. London from tomorrow!\""
       ],
       [
-        "トワ|「パリで、ゴマに絵を買った。かわいいよ。」",
-        "\"I bought Goma a picture in Paris. It's cute.\""
+        "トワ|「パリで、猫の絵を買ったよ。」",
+        "\"I bought a picture of a cat in Paris.\""
+      ],
+      [
+        "トワ|「グレーの猫。ゴマと同じ顔！」",
+        "\"A gray cat. Same face as Goma!\""
       ],
       [
         "トワ|「あ、ゴマの動画、送って！声が聞きたい。」",
