@@ -90,6 +90,22 @@ object ReadLevel {
         }.toMap()
 
     /**
+     * Story words that joined the lists of [readLevel] and easier since the last fill covered [recorded],
+     * each with the stability the fill gives it, by [story]'s mastery for each word a story started
+     * (not suspended). The lists left out counters and number words (人 にん, 九月), so a level entrant
+     * met them as new and has cards for them (#1216): the catch-up marks them known, as the fill would
+     * have, keeping their reviews. One already at the fill's mastery or above keeps its own, and with no
+     * record ([recorded] null) nothing is taken over, as every word would seem to have joined.
+     */
+    fun takenOver(readLevel: Int, levels: Map<Long, Int>, recorded: Set<Long>?, story: Map<Long, Int>): Map<Long, Int> {
+        if (recorded == null) return emptyMap()
+        return story.mapNotNull { (id, mastery) ->
+            val days = levels[id]?.let { stabilityDays(readLevel, it) } ?: return@mapNotNull null
+            if (id in recorded || mastery >= MasteryRules.fromStability(days.toDouble())) null else id to days
+        }.toMap()
+    }
+
+    /**
      * The day, counted from the fill, of each filled-in word's first review, from its stability
      * in [days] by word id: a light trickle, as setup promises (#325). The batch spreads evenly
      * at most [FIRST_REVIEWS_PER_DAY] a day, over at least [SPREAD_MIN] days and never less than

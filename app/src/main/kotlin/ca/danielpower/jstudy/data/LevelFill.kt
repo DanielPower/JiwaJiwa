@@ -87,9 +87,10 @@ internal class LevelFill(
 
     /**
      * Fill in the words that joined your level's lists since it was filled (#318: greetings moved to
-     * N5 stayed new to N5 readers), as the fill does, leaving every word you have a card for as it is,
-     * and meet the grammar topics of your level the stories added since (#362: a new N5 topic sent
-     * N5 readers to its lesson). Words are checked once per dictionary update: with nothing changed
+     * N5 stayed new to N5 readers), as the fill does, leaving every word you have a card for as it is
+     * but one a story started ([ReadLevel.takenOver], #1216: counters the lists left out), and meet
+     * the grammar topics of your level the stories added since (#362: a new N5 topic sent N5 readers
+     * to its lesson). Words are checked once per dictionary update: with nothing changed
      * they cost one look at [SavedKeys.LEVEL_FILL]. Grammar comes with the app's code, not the dictionary, so it's
      * checked on every start against the topics a fill has covered ([SavedKeys.LEVEL_TOPICS]): two looks at
      * stored values and the topics already in memory, and a write only when the stories add one.
@@ -110,7 +111,12 @@ internal class LevelFill(
         if (store.getValue(SavedKeys.LEVEL_FILL) == fillKey(level)) return
         val levels = levels()
         val recorded = store.getValue(SavedKeys.LEVEL_WORDS)?.split(',')?.mapNotNull { it.toLongOrNull() }?.toSet()
-        fillWords(ReadLevel.added(level, levels, recorded, store.wordStatuses().keys).toList(), now)
+        val cards = store.wordCards()
+        // Story words that joined the lists are marked known too, keeping their reviews (#1216).
+        val story = cards.started.filter { it.source == StartSource.STORY && cards.statuses[it.wordId]?.suspended == false }
+            .associate { it.wordId to it.mastery }
+        val fill = ReadLevel.added(level, levels, recorded, cards.statuses.keys) + ReadLevel.takenOver(level, levels, recorded, story)
+        fillWords(fill.toList(), now)
         recordFill(level, levels)
     }
 
