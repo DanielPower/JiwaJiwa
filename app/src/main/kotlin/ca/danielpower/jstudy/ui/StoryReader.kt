@@ -63,6 +63,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -83,6 +84,36 @@ import kotlin.math.roundToInt
 import ca.danielpower.jstudy.core.inSentence
 
 // ------------------------------------------------------------------ reader
+
+/** The height of the reader's title row: [TITLE_HEIGHT], or two of its lines where large text needs more. */
+@Composable
+internal fun readerTitleHeight(): Dp {
+    val line = MaterialTheme.typography.headlineSmall.lineHeight
+    return with(LocalDensity.current) { maxOf(TITLE_HEIGHT, line.toDp() * 2) }
+}
+
+/**
+ * A chapter's title, whole, in the room the header already has: it wraps, and where that's still too tall or
+ * would split a word, it's set smaller. The header never grows, so nothing under it moves (#1160).
+ */
+@Composable
+internal fun ChapterTitle(title: String) {
+    BoxWithConstraints {
+        // Lines closer than the heading's own, whose two never quite fit the row.
+        val heading = MaterialTheme.typography.headlineSmall.copy(lineHeight = 1.2.em)
+        val measurer = rememberTextMeasurer()
+        val density = LocalDensity.current
+        val style = remember(title, heading, measurer, density, constraints) {
+            val sizes = generateSequence(heading.fontSize.value) { it - 1 }.takeWhile { it >= TITLE_MIN_SIZE }
+            sizes.map { heading.copy(fontSize = it.sp) }.firstOrNull { style ->
+                val laid = measurer.measure(title, style, constraints = Constraints(maxWidth = constraints.maxWidth))
+                laid.size.height <= constraints.maxHeight &&
+                    (0 until laid.lineCount - 1).all { title[laid.getLineEnd(it) - 1] in " -" }
+            } ?: heading.copy(fontSize = TITLE_MIN_SIZE.sp)
+        }
+        Text(title, style = style, overflow = TextOverflow.Ellipsis)
+    }
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -208,8 +239,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             WashiIconButton(WashiIcons.Back, "Back", vm::storyBackPressed)
             // One height for every title, so the pane under it never moves between pages (#239).
-            val titleLine = MaterialTheme.typography.headlineSmall.lineHeight
-            val titleHeight = with(LocalDensity.current) { maxOf(TITLE_HEIGHT, (titleLine.toDp() * 2)) }
+            val titleHeight = readerTitleHeight()
             // A lesson at large text shows only its pattern, its English left to the summary, for room above the fold (#1100).
             val lessonLarge = reading.lesson != null && largeText()
             val titleRoom = when {
@@ -221,7 +251,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                 // A chapter's English title, or a grammar page's pattern and its English, isn't read like the story.
                 val lesson = reading.lesson
                 val style = MaterialTheme.typography.headlineSmall
-                if (lesson == null) Text(reading.story.title, style = style, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (lesson == null) ChapterTitle(reading.story.title)
                 else Column {
                     // The English under the pattern. A long pattern shrinks to its one line rather than wrap,
                     // and romaji over it takes a smaller size, so the two lines always fit.

@@ -201,6 +201,9 @@ internal const val WASH = 0.06f
 /** The reader's title row: a two-line chapter title, or a grammar pattern over its English. */
 internal val TITLE_HEIGHT = 64.dp
 
+/** The smallest a long chapter title is set, in sp, to show whole. */
+internal const val TITLE_MIN_SIZE = 12f
+
 /** The most a grammar pattern's title is, in sp, with romaji over it, so both lines still fit [TITLE_HEIGHT]. */
 internal const val TITLE_ROMAJI_SIZE = 18f
 
