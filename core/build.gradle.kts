@@ -50,6 +50,16 @@ tasks.register<JavaExec>("stories") {
     args(rootDir, findProperty("chapter")?.toString().orEmpty())
 }
 
+// The stories' vocabulary coverage, by JLPT level and where it's met, as one CSV row with its header
+// (build/reports/coverage/coverage.csv), for the coverage chart CI publishes (#1046). Needs the dictionary built.
+tasks.register<JavaExec>("coverage") {
+    group = "stories"
+    description = "Writes the stories' vocabulary and grammar coverage by JLPT level to core/build/reports/coverage/coverage.csv and prints it. Needs the dictionary built."
+    classpath = stories.runtimeClasspath
+    mainClass.set("ca.danielpower.jstudy.core.CoverageToolKt")
+    args(rootDir, layout.buildDirectory.file("reports/coverage/coverage.csv").get().asFile)
+}
+
 // The stories the app bundles (its assets' stories/: path.json and text/, needs.bin,
 // read/, lines.json, senses.json, glosses.json, readings.json, verbs.json, kana.json and common.json), written for each app build (app/build.gradle.kts)
 // rather than committed. Needs the dictionary built.

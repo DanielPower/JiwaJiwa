@@ -1,0 +1,84 @@
+name: Publish coverage chart
+
+# The stories' vocabulary and grammar coverage by JLPT level (#1046), counted
+# as the app counts them (:core:coverage), added as a row to
+# coverage/history.csv on the generated-docs branch, with coverage/index.html
+# drawn from it. Only main, after the fact: never a pull request check.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/stories/**"
+      - "tools/dictionary/**"
+      - "core/src/stories/**"
+      - "core/src/main/**"
+      - "core/build.gradle.kts"
+      - ".github/scripts/coverage_page.py"
+      - ".github/workflows/coverage.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One at a time, so each run adds its row to the history the last one left.
+concurrency:
+  group: coverage
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish coverage chart
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@v4
+        with:
+          path: tools/dictionary/.cache
+          key: dictionary-sources-${{ hashFiles('tools/dictionary/sources.json') }}
+
+      - name: Build the dictionary
+        run: python3 tools/dictionary/build_dictionary.py
+
+      - name: Count the coverage
+        run: |
+          ./gradlew -PcoreOnly=true :core:coverage
+          cat core/build/reports/coverage/coverage.csv >> "$GITHUB_STEP_SUMMARY"
+
+      # story-docs.yml force-pushes the branch too, keeping coverage/; both push
+      # with a lease on what they fetched and start again if the other got there first.
+      - name: Push it to generated-docs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          remote="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
+          date=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          for attempt in 1 2 3 4 5; do
+            out="$RUNNER_TEMP/generated-docs-$attempt"
+            git clone -q --depth 1 --branch generated-docs "$remote" "$out" || { mkdir -p "$out"; git -C "$out" init -q -b generated-docs; }
+            was=$(git -C "$out" rev-parse -q --verify HEAD || true)
+            mkdir -p "$out/coverage"
+            python3 .github/scripts/coverage_page.py "$out/coverage/history.csv" core/build/reports/coverage/coverage.csv "$GITHUB_SHA" "$date" "$out/coverage/index.html"
+            cd "$out"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -q -m "Coverage chart for $GITHUB_SHA"
+            if git push --force-with-lease="generated-docs:$was" "$remote" HEAD:generated-docs; then exit 0; fi
+            cd - > /dev/null
+            sleep $((attempt * 5))
+          done
+          exit 1

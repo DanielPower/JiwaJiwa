@@ -1,7 +1,8 @@
 name: Publish story reports
 
 # The story summaries and coverage report aren't committed (#742). This
-# writes main's and force-pushes them, alone, to the generated-docs branch,
+# writes main's and force-pushes them to the generated-docs branch, keeping
+# only the coverage chart (coverage.yml) from what was there,
 # so writers can read them without building (see "Generated reports" in
 # tools/stories/AGENTS.md). It never touches main, and isn't a required check.
 on:
@@ -53,17 +54,29 @@ jobs:
       - name: Write the reports
         run: ./gradlew -PcoreOnly=true :core:stories
 
-      # A fresh repository with one commit, so the branch holds the reports and nothing else.
+      # A fresh repository with one commit, so the branch holds the reports and
+      # nothing else, but for the coverage chart (coverage.yml), carried over. Pushed
+      # with a lease on what was fetched, so a chart pushed meanwhile isn't lost.
       - name: Push them to generated-docs
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          out="$RUNNER_TEMP/generated-docs"
-          cp -r core/build/reports/stories "$out"
-          cd "$out"
-          git init -q -b generated-docs
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -q -m "Story reports for $GITHUB_SHA"
-          git push --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" generated-docs
+          remote="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
+          for attempt in 1 2 3 4 5; do
+            out="$RUNNER_TEMP/generated-docs-$attempt"
+            old="$RUNNER_TEMP/generated-docs-old-$attempt"
+            cp -r core/build/reports/stories "$out"
+            was=""
+            if git clone -q --depth 1 --branch generated-docs "$remote" "$old"; then
+              was=$(git -C "$old" rev-parse HEAD)
+              if [ -d "$old/coverage" ]; then cp -r "$old/coverage" "$out/"; fi
+            fi
+            git -C "$out" init -q -b generated-docs
+            git -C "$out" config user.name "github-actions[bot]"
+            git -C "$out" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C "$out" add -A
+            git -C "$out" commit -q -m "Story reports for $GITHUB_SHA"
+            if git -C "$out" push --force-with-lease="generated-docs:$was" "$remote" HEAD:generated-docs; then exit 0; fi
+            sleep $((attempt * 5))
+          done
+          exit 1

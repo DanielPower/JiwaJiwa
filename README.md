@@ -8,6 +8,11 @@ their furigana as each word's mastery grows.
 Every push to `main` (other than one changing only docs) builds a release
 APK and publishes it on the [Releases](../../releases) page.
 
+How much of Japanese the stories cover, by JLPT level, for common words and
+for grammar, with how it's moved over time: the
+[coverage chart](https://raw.githack.com/DanielPower/JiwaJiwa/generated-docs/coverage/index.html), redrawn after each
+story change on `main` (`.github/workflows/coverage.yml`).
+
 ## Layout
 
 | Path | What it is |
