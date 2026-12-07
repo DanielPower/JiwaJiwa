@@ -7,6 +7,7 @@ import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Ruby
 import ca.danielpower.jstudy.core.StepNeeds
 import ca.danielpower.jstudy.core.StepWord
+import ca.danielpower.jstudy.core.NotReviewed
 import ca.danielpower.jstudy.core.StoryPath
 import ca.danielpower.jstudy.core.StoryText
 import ca.danielpower.jstudy.core.WordKind
@@ -60,6 +61,8 @@ class RepositoryFixture(
     private val texts: Map<String, String> = emptyMap(),
     /** Story text files that can't be read, by file name. */
     private val unreadable: Set<String> = emptySet(),
+    /** あ in the dictionary too ([AH]). */
+    private val ah: Boolean = false,
     /** The repository's shuffle and interval fuzz: seeded for a simulation that must run the same each time. */
     random: Random = Random.Default,
 ) {
@@ -117,7 +120,7 @@ class RepositoryFixture(
             db.execSQL("CREATE TABLE tag (code TEXT NOT NULL PRIMARY KEY, description TEXT NOT NULL)")
             db.execSQL("CREATE TABLE spelling (british TEXT NOT NULL PRIMARY KEY, american TEXT NOT NULL)")
             db.execSQL("CREATE TABLE meta (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL)")
-            for ((i, w) in WORDS.withIndex()) {
+            for ((i, w) in (if (ah) WORDS + AH else WORDS).withIndex()) {
                 db.execSQL(
                     "INSERT INTO word VALUES (?, ?, ?, 0, ?, ?, ?, ?)",
                     arrayOf<Any>(w.id, w.kanji, w.kana, "${w.kanji}|${w.kana}", w.jlpt, i + 1, i + 1),
@@ -252,6 +255,9 @@ class RepositoryFixture(
             Entry(109, "花", "はな", "flower"),
             Entry(110, "雨", "あめ", "rain", jlpt = 4),
         )
+
+        /** An N5 word that's never a card ([NotReviewed], #1116), in the dictionary with [ah]. */
+        val AH = Entry(NotReviewed.IDS.first(), "あ", "あ", "ah", jlpt = 5)
 
         val ALPHA = listOf(
             Page("alpha/one", "One", listOf(101, 102, 103)),

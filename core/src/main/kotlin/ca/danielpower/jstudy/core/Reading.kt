@@ -57,6 +57,9 @@ data class ReadingWord(
 ) {
     val conjugated get() = conjugation.isNotEmpty()
 
+    /** A word to learn: counted as known or new, and made a card ([StoryPath.words]). Not a name, grammar or [NotReviewed] word. */
+    val counts get() = kind == WordKind.WORD && !NotReviewed.has(wordId)
+
     /** A verb or adjective stem on its own, waiting for what follows it: 見 in 見に行く, 暑く in 暑くなる. */
     val stem get() = conjugation.singleOrNull() in setOf("stem (continuing)", "stem", "adverb (-ly)")
 

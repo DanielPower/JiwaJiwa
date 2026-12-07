@@ -6,7 +6,6 @@ import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.Kanji
 import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.StorySenses
-import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.MetReading
 import ca.danielpower.jstudy.core.ReadingsMet
@@ -161,8 +160,11 @@ data class StoryReading(
         return StoryPath.started(s?.state, s?.suspended == true)
     }
 
-    /** A word to learn that you haven't started: drawn in vermilion and underlined. A warm-up's words aren't to learn, so they're plain ink. */
-    fun isUnknown(word: ReadingWord) = word.kind == WordKind.WORD && !warmUp && !isKnown(word.wordId)
+    /**
+     * A word to learn that you haven't started: drawn in vermilion and underlined. A warm-up's words aren't to learn,
+     * so they're plain ink, as is あ, which never becomes a card ([ReadingWord.counts], #1116).
+     */
+    fun isUnknown(word: ReadingWord) = word.counts && !warmUp && !isKnown(word.wordId)
 
     /** Furigana follows each word's mastery, as on cards, and stays over a reading you haven't met yet ([Furigana.shows]). */
     fun showsFurigana(word: ReadingWord): Boolean =
@@ -184,7 +186,7 @@ data class StoryReading(
     val nothingNew: Boolean get() = lesson == null && teaches == null && !hasNewWords
 
     /** How many different words of the text you've started, for the end page of a chapter with nothing new. */
-    val knownWords: Int by lazy { paragraphs.flatten().filter { it.kind == WordKind.WORD }.mapNotNull { it.wordId }.distinct().count(::isKnown) }
+    val knownWords: Int by lazy { paragraphs.flatten().filter { it.counts }.mapNotNull { it.wordId }.distinct().count(::isKnown) }
 
     /**
      * The characters of word [i] in paragraph [p] that are the grammar this

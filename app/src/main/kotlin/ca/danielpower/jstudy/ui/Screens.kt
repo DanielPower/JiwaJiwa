@@ -52,6 +52,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
@@ -615,7 +616,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                                             onClick = actions.toggleFurigana,
                                         ),
                                     ) {
-                                        WordFace(face, showFurigana = state.furiganaVisible, asVerb = state.current.asVerb)
+                                        WordFace(face, showFurigana = state.furiganaVisible, asVerb = state.current.asVerb, otherSpelling = false)
                                     }
                                 }
                                 if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), onClick = say)
@@ -787,10 +788,14 @@ private fun QueueCount(label: String, value: Int, color: Color) {
     Text("$value $label", color = color, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, softWrap = false)
 }
 
-/** A card's word, with furigana; [asVerb] adds a quieter (する) after a noun you've met as a verb ([WordSuffix.SURU], #808). */
+/**
+ * A card's word, with furigana; [asVerb] adds a quieter (する) after a noun you've met as a verb ([WordSuffix.SURU], #808).
+ * A word usually written in kana says "sometimes 何処" under it, unless [otherSpelling] is off: a card's front leaves it
+ * out, as in week one it read as one more thing to learn (#1116), but keeps its room so the word doesn't move on reveal.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun WordFace(word: Word, showFurigana: Boolean, asVerb: Boolean = false) {
+internal fun WordFace(word: Word, showFurigana: Boolean, asVerb: Boolean = false, otherSpelling: Boolean = true) {
     val suffix = WordSuffix.SURU.takeIf { asVerb }
     // The (する) is left out: it's smaller, and the word keeps its size.
     val length = word.display.length
@@ -819,7 +824,8 @@ internal fun WordFace(word: Word, showFurigana: Boolean, asVerb: Boolean = false
                     "sometimes ${word.kanji}",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = 4.dp)
+                        .then(if (otherSpelling) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}),
                 )
             }
         }

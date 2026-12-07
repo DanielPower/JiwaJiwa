@@ -883,16 +883,17 @@ object StoryPath {
     /** How many words of [line] count, as a chapter's words do: not grammar, names or punctuation. */
     fun counted(paragraphs: List<List<ReadingWord>>, line: LeadLine) = line.words.count { paragraphs[line.p][it].kind == WordKind.WORD }
 
-    /** The words [paragraphs] count, each once, in the order they first appear. */
+    /** The words [paragraphs] count, each once, in the order they first appear: not the ones never reviewed ([NotReviewed]). */
     fun words(paragraphs: List<List<ReadingWord>>): List<ReadingWord> =
-        paragraphs.flatten().filter { it.kind == WordKind.WORD }.distinctBy { it.key }
+        paragraphs.flatten().filter { it.counts }.distinctBy { it.key }
 
     /** What reading [story] asks of you, from its [paragraphs] as the story tools read them. */
     fun needs(story: PathStory, paragraphs: List<List<ReadingWord>>): StepNeeds {
         val all = paragraphs.flatten()
         val counted = all.filter { it.kind == WordKind.WORD }
         return StepNeeds(
-            words = counted.distinctBy { it.key }.map { StepWord(it.wordId, it.lemma) },
+            // Running words still count あ: it's read, only never new ([NotReviewed]).
+            words = counted.filter { it.counts }.distinctBy { it.key }.map { StepWord(it.wordId, it.lemma) },
             running = counted.size,
             grammar = all.flatMap { w -> w.grammar.map { it.point.id } }.toSet(),
             teaches = story.teaches.toSet(),

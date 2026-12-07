@@ -115,4 +115,22 @@ class ReviewSemanticsTest {
         compose.onNodeWithText("Show answer").performClick()
         compose.onNodeWithText("くうこう").assertIsFocused()
     }
+
+    private val doko = Word(3, "何処", "どこ", true, null, 5, listOf(Sense(emptyList(), listOf("where"), null)))
+
+    @Test
+    fun `a card's front leaves out the other spelling, and its back shows it`() {
+        show(word = doko)
+        compose.onNodeWithText("どこ").assertExists()
+        compose.onNodeWithText("sometimes 何処").assertDoesNotExist()
+        compose.onNodeWithText("Show answer").performClick()
+        compose.onNodeWithText("sometimes 何処").assertExists()
+    }
+
+    @Test
+    fun `an English to Japanese card's answer shows the other spelling`() {
+        show(Direction.PRODUCTION, word = doko)
+        compose.onNodeWithText("Show answer").performClick()
+        compose.onNodeWithText("sometimes 何処").assertExists()
+    }
 }
