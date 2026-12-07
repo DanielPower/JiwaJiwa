@@ -44,6 +44,8 @@ data class Word(
      * The one gloss of [storySense] a chapter pins, where the sense's brief would mislead
      * (stories/glosses.json, #768): 浴びる is "to dash over oneself (e.g. water)", not
      * "to dash over oneself; to take; to bask in". Cards and the end page show it as pinned.
+     * Or the English a verb's cards show to tell it from its transitive or intransitive partner
+     * (tools/stories/pairs.json, #544): 起こす is "to wake (someone) up". The word's page keeps the dictionary's.
      */
     val storyGloss: String? = null,
 ) {

@@ -5,7 +5,9 @@ package ca.danielpower.jstudy.core
  * senses' glosses and the stories' two pins: the sense a chapter means
  * ([pinnedSense], stories/senses.json; うまい is "delicious", not "skillful") and,
  * where that sense's brief would mislead, the one gloss a chapter pins in it
- * ([pin], stories/glosses.json, #768). Cards and a chapter's end page show [brief];
+ * ([pin], stories/glosses.json, #768), or the English a transitive or intransitive verb's cards
+ * show to tell it from its partner (tools/stories/pairs.json, #544: 起こす is "to wake (someone) up",
+ * not 起きる's "to wake up"). Cards and a chapter's end page show [brief];
  * the word's page and the reader's pane list senses with [glosses]; the Dictionary's
  * and a kanji page's rows show [row]; a kana lesson's example, for a word not met yet, shows [unmet].
  * A screen that showed a meaning any other way could miss a pin.
@@ -14,7 +16,7 @@ class StoryGloss(
     /** Each sense's glosses, in the dictionary's order. */
     val senses: List<List<String>>,
     pinnedSense: Int? = null,
-    /** The gloss a chapter pins in the story's sense, as it pins it; null for none. */
+    /** The gloss a chapter pins in the story's sense, as it pins it, or a verb pair's card English; null for none. */
     val pin: String? = null,
     /** Who says the word, for a pronoun ([SenseNotes]): 俺 is "I; me (male, casual)". */
     val note: SenseNotes.Note? = null,

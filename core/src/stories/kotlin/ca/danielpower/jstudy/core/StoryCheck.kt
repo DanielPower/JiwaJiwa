@@ -81,6 +81,7 @@ class StoryCheck(private val tools: StoryTools) {
     // the group it fits, or in a new function called from here.
     //   chapterProblems     each chapter's page (pageProblems), dictionary misses, named topic, readingPinProblems
     //   pinProblems         entry and sense pins, a chapter's and a line's
+    //   pairProblems        pairs.json: transitive and intransitive verbs' card English
     //   lessonPageProblems  each grammar topic's page (pageProblems), points, lesson layout, notes
     //   noteProblems        chapters' notes
     //   spellingProblems    American English
@@ -100,6 +101,7 @@ class StoryCheck(private val tools: StoryTools) {
     init {
         chapterProblems()
         pinProblems()
+        pairProblems()
         lessonPageProblems()
         noteProblems()
         spellingProblems()
@@ -191,6 +193,37 @@ class StoryCheck(private val tools: StoryTools) {
             if (pinned.isEmpty()) problem(s.id, "readings: no word written $text")
             else if (pinned.any { (it.surface == text && it.reading != reading) || it.wordId == null }) problem(s.id, "readings: the dictionary has no $text read $reading")
             else if (read(emptyMap()) == pinned) problem(s.id, "readings: $text is already read $reading")
+        }
+    }
+
+    /**
+     * pairs.json ([VerbPairs], #544): each verb names one word the stories have, and its card English rewords the
+     * sense its cards show. Both verbs of a pair met with cards that share a meaning is a warning: an English →
+     * Japanese card for one takes the other as a fair answer.
+     */
+    private fun pairProblems() {
+        val seen = HashMap<Long, VerbPairs.Verb>()
+        for (pair in tools.verbPairs) {
+            for ((v, ids) in pair) {
+                val id = ids.singleOrNull()
+                val card = v.card
+                when {
+                    ids.size > 1 -> problem("pairs.json", "${v.key} is more than one word in the stories: ${ids.joinToString { lexicon.describe(it) }}; give its reading, as 開く (あく)")
+                    id == null -> {}
+                    seen[id]?.let { it.card != card } == true -> problem("pairs.json", "${v.key} is in two pairs with different card English")
+                    card == null -> {}
+                    card.en.isBlank() -> problem("pairs.json", "${v.key}: its card English is empty")
+                    tools.cardPins[id]?.gloss != null -> problem("pairs.json", "${v.key}: a chapter pins its gloss too; give its card English in one place")
+                    card.sense - 1 != tools.cardSense(id) ->
+                        problem("pairs.json", "${v.key}: its card English rewords sense ${card.sense}, but its cards show sense ${tools.cardSense(id) + 1} (${lexicon.senseGlosses(id)[tools.cardSense(id)].joinToString("; ")})")
+                }
+                if (id != null) seen.putIfAbsent(id, v)
+            }
+            val met = pair.mapNotNull { (_, ids) -> ids.singleOrNull() }
+            if (met.size == 2) {
+                val (a, b) = met.map(tools::cardQuestion)
+                if (VerbPairs.alike(a, b)) warnings += Problem("pairs.json", "${pair[0].first.key} \"$a\" and ${pair[1].first.key} \"$b\": an English → Japanese card takes either; give one or both card English that tells them apart")
+            }
         }
     }
 

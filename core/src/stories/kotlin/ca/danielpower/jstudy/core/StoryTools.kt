@@ -422,9 +422,43 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
 
     /**
      * The glosses the stories pin, by word id, as the app reads them (stories/glosses.json): each as the chapter
-     * writes it, and for a word no chapter pins, the one its first use's repair shows with its sense (#861).
+     * writes it, and for a word no chapter pins, the one its first use's repair shows with its sense (#861). A verb
+     * in pairs.json has its card English there instead ([VerbPairs], #544).
      */
-    val glosses: Map<Long, String> by lazy { cards.mapNotNull { (id, use) -> use.gloss?.let { id to it } }.toMap() }
+    val glosses: Map<Long, String> by lazy { cards.mapNotNull { (id, use) -> use.gloss?.let { id to it } }.toMap() + pairCards }
+
+    /**
+     * pairs.json's verbs ([VerbPairs]), each with the words the stories (not the warm-ups) have written so: one,
+     * or none for a verb not met yet. StoryCheck says what's wrong with them.
+     */
+    val verbPairs: List<List<Pair<VerbPairs.Verb, Set<Long>>>> by lazy {
+        val used = catalog.chapters.filter { !it.first.prologue }
+            .flatMap { text.getValue(it.second.story.id).flatten() }
+            .filter { it.kind == WordKind.WORD }.mapNotNull { it.wordId }.toSet()
+        VerbPairs.read(root).map { pair ->
+            pair.map { v ->
+                v to used.filter { id ->
+                    val forms = lexicon.spellings(id)
+                    forms.any { it.first == v.written } && (v.reading == null || forms.any { it.second && Kana.toHiragana(it.first) == Kana.toHiragana(v.reading) })
+                }.toSet()
+            }
+        }
+    }
+
+    /** The sense, from 0, each word's cards show ([cards]'s, else the first). */
+    fun cardSense(id: Long): Int = cards[id]?.sense ?: 0
+
+    /** The English pairs.json gives a met verb's cards, by word id, where its sense is the one they show. */
+    private val pairCards: Map<Long, String> by lazy {
+        verbPairs.flatten().mapNotNull { (v, ids) ->
+            val id = ids.singleOrNull() ?: return@mapNotNull null
+            v.card?.takeIf { it.sense - 1 == cardSense(id) }?.let { id to it.en }
+        }.toMap()
+    }
+
+    /** What a word's English → Japanese card asks, as the app works it out ([StoryGloss.brief]). */
+    fun cardQuestion(id: Long): String =
+        StoryGloss(lexicon.senseGlosses(id), cards[id]?.sense, glosses[id], SenseNotes.byWord[id]).brief(keepNotes = true)
 
     /** The sense and gloss each word's card shows, where the stories set them ([StorySenses.forCards]). */
     private val cards: Map<Long, StorySenses.Use> by lazy {

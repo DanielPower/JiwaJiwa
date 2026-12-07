@@ -21,6 +21,7 @@ has no tokenizer of its own: what the check passes is exactly what it shows.
 | `series/<id>/story.json` | A story's `title`, `blurb`, `kind` (`foundation`, `core`, `library` or `prologue`), the stories it follows (`after`, not on a library story: story ids, or a chapter id such as `share-house/yukis-gig` to mean the story up to that chapter), `from` (a library story only: the checkpoint or chapter it starts from; a new story names a checkpoint), `genres` (a library story only: one or two from `genres.json`, primary first), `level` (`N5` to `N1`, shown only to learners who picked a level: `N4` for the core and for a library story from `foundation-end` on, else `N5`), `prologue` for the kana warm-ups (see below), `setting` (see "Library stories"), an optional `narrator` (a Fish Audio voice id, when its narration shouldn't be in the usual narrator's voice), and `chapters`: its chapters' slugs in reading order. A chapter moved in from a story of its own is listed by its id (`tokyo-mountains/tokyo-mountains`) and its file stays where it was, in a folder that no longer has a `story.json`, so saved progress keeps its id. Declare such a move in `moved`, the chapter's id to the time the release with it came out (`{"midnight-konbini/midnight-konbini": "2026-12-05T02:42:04Z"}`; before it's out, your best guess at that time): learners who'd passed the story by then see the chapter marked as new. An undeclared one is never marked. |
 | `names.json` | What each name in the stories is, in a line, shown when it's tapped: `{"成田": "Narita, Tokyo's main international airport"}`. Places, sounds written as names (ボン), titles after a name (さん) and so on; the cast say what they are by the `about` of the chapter that introduces them, capitalized. The check fails on a name with no line here (numbers in digits need none), and on a line for a name no story has. |
 | `voices.json` | The Fish Audio voices the stories are recorded in: `model`, the usual `narrator`, each of the `cast` by name, and `labels`, a voice for each kind (`woman`, `man`, `child`) for unnamed speakers. A blank id isn't recorded; the phone reads those lines. Someone new to the cast gets an entry here, and a row in `VOICES.md`, which says whether each voice is a Fish official or a community voice (community voices must be re-cast or get Fish's written OK before launch, DAN-50). Changing a voice records all of its lines again. |
+| `pairs.json` | Transitive and intransitive verbs the dictionary glosses alike, so an English → Japanese card would take either (#544): 起こす is "to wake; to wake up", 起きる "to wake up". Each pair is two verbs, as the dictionary writes them (with the reading in brackets where the stories have two words written so: `開く (あく)`), each `null` or the English its cards show in place of the dictionary's, with the sense it rewords, counting from 1: `{"起こす": {"sense": 2, "en": "to wake (someone) up"}, "起きる": null}`. See "Conventions" below. |
 | `series/<id>/<slug>.json` | One chapter each, named by its slug (lowercase words joined by hyphens, usually from its title: `trash-day.json`): `title`, a one-line `plot`, optional `topic` (a word topic it teaches: counting or これ / それ only, see "Writing a grammar lesson"), optional `leads` (the line a lesson opens with before this chapter, `{"tara": "もし勝ったら、どうする？"}`, in place of the one the tools pick), `meets` (people it introduces, `{"name", "about", "voice", "pitch"}`: `voice` is `woman`, `man` or `child`, and the optional `pitch` (about 0.85 to 1.15) sets them apart from others of their kind, since phones have only a few Japanese voices; the same person keeps the same voice wherever they're met; in a library story, someone met before its `from` is met again with `"cameo": true`, see "Library stories"), `readings`, `entries` and `senses` (see below), an optional `kana` (see "Kana" below), and `paragraphs`, each a list of `[Japanese sentence, English]` (optionally with a third part, the line's own `{"senses": …}`, see below), or a note (`{"note": "English…"}`) between two of them. Its id is the story's id and its slug (`share-house/trash-day`), which saved progress uses. To add or move a chapter, add its file and put its slug where it goes in `chapters`; never rename a slug or delete a chapter people may have read. |
 | `PLAN.md` | The approved plan for the stories being written next: grammar topics in order, and each story's cast and outline. |
 
@@ -114,6 +115,26 @@ only reports).
   sense too. Cards and a chapter's end page show the gloss as pinned, and
   the word's page lists it first in its sense. A warm-up pins by number
   only.
+- A transitive verb and its intransitive partner often share their English
+  (開ける and 開く are both "to open"), so an English → Japanese card takes
+  either. Their card English goes in `pairs.json`, the one place for it,
+  in your own words (#544): mark the transitive side with its object,
+  "(something)", "(someone)" or what it's done to ("to close (a door,
+  window, etc.)", which also rules out 閉じる's eyes and books), and give
+  the intransitive side an English that can't take an object: 開く "to
+  open; to be open", 始まる "to begin (of an event)", 動く "to move; to
+  budge". Not "(by itself)": the stories use 動く of people and 始まる of
+  songs (UX, #1032). Where the English already differs (入れる "to put
+  in", 入る "to enter") leave it, or add only what removes the doubt (出す
+  "to take out", since "to get out" is 出る's too; 止める "to stop
+  (something moving)", apart from やめる's "to quit"). Keep it short. Cards,
+  a chapter's end page and kana previews show it, both ways; the word's
+  page and the reader's pane keep the dictionary's senses. It rewords the
+  sense the cards show, which the entry names: the check fails it when
+  that isn't the card's sense (a chapter pinned another since), or when a
+  chapter pins a gloss for the word too. With both verbs of a pair met,
+  cards that still share a meaning are a warning. List a new pair there
+  when a story brings in both halves.
 - A pin is one sense everywhere, so a word that means another in a fixed
   pattern gets a token repair instead (`TokenRepairs.kt`), which names the
   other sense by one of its glosses: もう is pinned "already", but before

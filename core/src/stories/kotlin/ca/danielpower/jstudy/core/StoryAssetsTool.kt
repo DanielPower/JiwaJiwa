@@ -11,7 +11,7 @@ import java.io.File
  * pages' notes, each page's speakers, and each chapter's first paragraph again in
  * _first.json for the chapter lists' previews), where each grammar topic is used (lines.json), and the
  * sense the stories teach for words whose first sense isn't it (senses.json),
- * the gloss they pin where that sense's brief would mislead (glosses.json),
+ * the gloss they pin where that sense's brief would mislead, or a verb pair's card English (glosses.json),
  * the reading they give words whose entry heads them with another (readings.json),
  * the nouns each chapter uses as a verb with する (verbs.json, [SuruVerbs]),
  * the kana each chapter introduces, for its preview (kana.json), and the
