@@ -397,6 +397,8 @@ stories' old men; on the core walk it's 石井さん, about fifty, in Saving the
 House, and Fish's other older men's voices are closer still (浩明 Hiroaki is
 木村さん, じん Jin the manager). ヨウコ, 72, is 陽子 Yoko, as 野村さん, a widow of seventy,
 is: the community おばあちゃん voice sounds older than she is. 村上さん, about ninety,
-is 健太 Kenta at a low pitch (0.85); on the walk that voice is Sora's
-father's, a few lines in The Interview. 船の人 is 結衣 Yui and 中山さん is 真央 Mao,
-each heard on the core walk only in a cameo (ハナ, ケンタの姉).
+is 健太 Kenta; his `meets` pitch (0.85) only lowers the phone's voice, so the
+recorded clips are Kenta as he is. On the walk that voice is ケンタの父 in
+Kenta's Village and Sora's father in The Interview, both a few lines. 船の人 is
+結衣 Yui and 中山さん is 真央 Mao, each heard on the core walk only in a cameo (ハナ,
+ケンタの姉).
