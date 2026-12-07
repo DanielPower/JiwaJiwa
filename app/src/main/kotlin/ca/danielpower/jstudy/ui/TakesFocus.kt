@@ -14,6 +14,7 @@ import kotlinx.coroutines.delay
  * Takes focus as this node appears, and again when [key] changes, so a screen reader reads it: where
  * new content takes the place of what was focused, it would otherwise stay put or land on Close or
  * Back, with the new content unread (#673, #1151). Its contents are read as one. Nothing is drawn.
+ * It's input focus, so a keyboard or D-pad moves there too and carries on from the new content.
  * Called where the node is composed, since asking for focus before the node is there throws.
  *
  * Where what was focused is gone altogether, TalkBack picks a node of its own once it hears of the

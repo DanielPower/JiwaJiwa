@@ -490,6 +490,7 @@ class ScreenSemanticsTest {
             (composed as? Screen.StoryReader)?.impact != null
         }
         compose.waitUntil(5_000) { "CHAPTER 1 DONE" in focusedSays() }
+        assertTrue("the end page's label is a heading", nodes().any { SemanticsProperties.Heading in it.config && "CHAPTER 1 DONE" in it.said() })
         fun states() = nodes().mapNotNull { it.config.getOrNull(SemanticsProperties.StateDescription) }
         assertEquals(emptyList<String>(), states().filter { "known" in it })
         compose.onAllNodesWithText("I know this").onFirst().performClick()

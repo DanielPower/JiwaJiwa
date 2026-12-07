@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,7 +74,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     ) {
         val chapter = state.chapter
         // Read as it takes the stamp's place, or the stamping says nothing (#1151).
-        Column(Modifier.takesFocus(after = END_SETTLE_MS), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.takesFocus(after = END_SETTLE_MS).semantics { heading() }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // A warm-up is named as Home names it, so it isn't taken for the stories' own Chapter 1.
             // The story's last chapter says the story is finished, not just the chapter (#951).
             if (chapter != null && state.finished != null) SectionLabel(endLabel(chapter.series.title))
@@ -313,7 +314,7 @@ private fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, o
             // A tap here only changes the button's own words, so its state says what happened too (#1151).
             // Set from what's saved, not the tap, or it would say "not marked" while the mark is being saved.
             var wasKnown by remember { mutableStateOf(false) }
-            if (knew) wasKnown = true
+            SideEffect { if (knew) wasKnown = true }
             TextButton(
                 onClick = onKnew,
                 modifier = Modifier.semantics { knewSaid(knew, wasKnown)?.let { stateDescription = it } },
