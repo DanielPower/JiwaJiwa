@@ -888,7 +888,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   until you've read (or have at your level) the chapter it carries on
   from: it continues that scene with its cast and introduces no one
   ("Opens after New Housemate 1 · First day", app `sceneWaits`; Lesson
-  Planner, #711). Started, it never waits. "Locked for now"
+  Planner, #711). Started (a chapter read, left part way or its lesson
+  read), it never waits; opening whole by its words (#706) isn't starting it
+  (#1183). "Locked for now"
   keeps the rest. A card's line is its genres, length and, once a reading
   level is picked, JLPT level ("Food · Everyday · 5 chapters · N4"). Genres
   are `genres.json`'s labels. The library's door asks "What do you like

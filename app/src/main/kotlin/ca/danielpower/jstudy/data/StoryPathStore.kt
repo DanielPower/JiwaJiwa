@@ -240,7 +240,7 @@ internal class StoryPathStore(
                 val lesson = if (kept) left.keptOpenLesson(introduces[c.story.id]) else left.lesson
                 val topic = catalog.topic(c.topic)?.takeIf { !seen.containsAll(it.points) } ?: lesson?.let(catalog::topic)
                 val movedIn = !read && catalog.movedPast(series, c) { saved[it]?.readAt }
-                ChapterEntry(series, c, story, left, topic, atLevel = start.before(i, j), movedIn = movedIn, keptOpen = kept)
+                ChapterEntry(series, c, story, left, topic, atLevel = start.before(i, j), movedIn = movedIn, keptOpen = kept, opened = opened[j])
             })
         }.filter { !it.series.prologue || it.chapters.isNotEmpty() }
         val added = addedChapters(entries)
