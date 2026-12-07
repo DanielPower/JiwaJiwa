@@ -32,6 +32,8 @@ class BaselineProfileTest {
             "data/Repository",
             // The story path, which Home, Read and the end page all ask for through Repository (#664).
             "data/StoryPathStore",
+            // Reading a chapter, which the reader and the Read tab's first lines ask for through Repository (#664).
+            "data/ChapterReader",
             "core/StudySession",
         )) {
             // Method rules start with their flags (HSP) and the class: HSPLca/…/Repository;->dashboard(J)…

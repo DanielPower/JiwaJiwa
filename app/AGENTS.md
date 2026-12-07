@@ -25,8 +25,9 @@ blocked there), so CI is the build check. Keep logic in `core` where you can.
 | `ui/Washi.kt`, `ui/Theme.kt` | The Washi design system (see below). |
 | `ui/KanjiScreen.kt` | The kanji page, stroke order drawn from KanjiVG paths, and the kanji links used on word pages and cards. |
 | `ui/VerticalStory.kt` | Custom vertical (tategaki) layout; Compose has no vertical writing mode. Line breaking lives in core `VerticalText`. |
-| `data/Repository.kt` | Everything the UI asks for, and the only class it talks to. Owns settings, sessions, undo, backup, reset, reading a chapter, stats and Home; hands the path's functions through to `StoryPathStore`. |
+| `data/Repository.kt` | Everything the UI asks for, and the only class it talks to. Owns settings, sessions, undo, backup, reset, stats and Home; hands the path's functions through to `StoryPathStore` and reading a chapter through to `ChapterReader`. |
 | `data/StoryPathStore.kt` | The story path (#664): `storyPath`, each chapter's gap and lock (`lockInfo`), the grammar list, added chapters, branches and the library's door, the saved chapters and their first sync, and `onePath`'s per-thread cache. Owned by `Repository`, sharing its `ProgressStore`, catalog and dictionary. |
+| `data/ChapterReader.kt` | Reading a chapter or grammar page (#664): `readStory` with its paragraphs, speakers, notes and kana notes, a lesson's lead line and "From your stories", each line's clip, the chapters' text (`stories/text/`, `stories/read/`), a list's first lines (`firstLines`), the readings a chapter meets, and the reader's saved place. Owned by `Repository`, sharing its `ProgressStore`, catalog, dictionary and `StoryPathStore`. |
 | `data/ReaderModels.kt` | The types `Repository` returns for reading: `StoryReading`, `StoryLine`, `ReaderPlace`, reader style and speech settings, word and kanji pages. |
 | `data/HomeModels.kt` | The types for Home, Review and Stats: `Summary`, `Dashboard`, `Stats`, `LevelStats`, `ReadAgain`, `RecentItem`, `GrammarRow`. |
 | `data/KanaModels.kt` | `KanaExample` and `KanaNotesSave`. |
