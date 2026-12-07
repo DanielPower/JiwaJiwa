@@ -31,8 +31,28 @@ object Kinsoku {
     /** Fewer characters than this never have a page to themselves at the end of a paragraph. */
     const val MIN_PAGE_TAIL = 6
 
-    /** Ends of a clause or sentence: a page reads best when it stops after one. */
+    /** Ends of a clause or sentence: a page reads better when it stops after one. */
     private val PAUSES = setOf("、", "。", "！", "？", "」", "』")
+
+    /** Ends of a sentence: a page reads best when it stops after one (#1073). */
+    private val STOPS = setOf("。", "！", "？")
+
+    /** Whether [line] ends a sentence: after 。！？, or a closing 」 or 』 right after one. */
+    internal fun endsSentence(line: String): Boolean {
+        val last = line.takeLast(1)
+        if (last in STOPS) return true
+        return (last == "」" || last == "』") && line.dropLast(1).takeLast(1) in STOPS
+    }
+
+    /**
+     * Of the legal breaks [ok] (latest first), the latest after a sentence end
+     * that leaves at least [half] lines before it, else the latest such after
+     * a pause, else simply the latest.
+     */
+    private fun best(lines: List<String>, ok: List<Int>, half: (Int) -> Boolean): Int? =
+        ok.firstOrNull { b -> half(b) && endsSentence(lines[b - 1]) }
+            ?: ok.firstOrNull { b -> half(b) && lines[b - 1].takeLast(1) in PAUSES }
+            ?: ok.firstOrNull()
 
     /**
      * Where to start each page of a paragraph too long for one page of
@@ -41,7 +61,8 @@ object Kinsoku {
      * punctuation, nor leaves the paragraph's last page fewer than
      * [MIN_PAGE_TAIL] characters, nor ends after an empty line (a speaker's
      * name set above their quote). Of the breaks that keep a page at least
-     * half full, the latest after 、 or 。 wins, else simply the latest.
+     * half full, the latest after a sentence end wins ([endsSentence]), else
+     * the latest after 、 or another pause, else simply the latest.
      * When no break follows the rules, the page is simply full.
      */
     fun pageStarts(lines: List<String>, perPage: Int): List<Int> {
@@ -52,8 +73,7 @@ object Kinsoku {
             val ok = (s + perPage downTo s + 1).filter { b ->
                 lines[b - 1].isNotEmpty() && mayBreak(lines[b - 1], lines[b]) && size.subList(b, lines.size).sum() >= MIN_PAGE_TAIL
             }
-            starts += ok.firstOrNull { b -> b - s >= (perPage + 1) / 2 && lines[b - 1].takeLast(1) in PAUSES }
-                ?: ok.firstOrNull() ?: (s + perPage)
+            starts += best(lines, ok) { b -> b - s >= (perPage + 1) / 2 } ?: (s + perPage)
         }
         return starts
     }
@@ -67,13 +87,14 @@ object Kinsoku {
      * on that page, the rest carry on to the next. The same rules as
      * [pageStarts] (never before closing punctuation, never after an empty
      * line, a tail of at least [MIN_PAGE_TAIL] characters), preferring the
-     * latest break after 、 or 。 that fills at least half the room, else the latest.
+     * latest break after a sentence end that fills at least half the room,
+     * then after 、 or another pause, else the latest.
      */
     fun headBreak(lines: List<String>, room: Int): Int? {
         val size = lines.map { it.codePointCount(0, it.length) }
         val ok = (minOf(room, lines.size - 1) downTo MIN_HEAD).filter { b ->
             lines[b - 1].isNotEmpty() && mayBreak(lines[b - 1], lines[b]) && size.subList(b, lines.size).sum() >= MIN_PAGE_TAIL
         }
-        return ok.firstOrNull { b -> b >= (room + 1) / 2 && lines[b - 1].takeLast(1) in PAUSES } ?: ok.firstOrNull()
+        return best(lines, ok) { b -> b >= (room + 1) / 2 }
     }
 }

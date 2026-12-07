@@ -233,6 +233,26 @@ class HorizontalTextTest {
     }
 
     @Test
+    fun `ends a page after a sentence rather than a later comma`() {
+        // Three lines a page: the comma would keep three, the full stop two (#1073).
+        val pages = pages(listOf(listOf("あいうえおか", "きくけこさ。", "しすせそた、", "ちつてとなに", "ぬねのはひふ")), 10f, 0f, 30f)
+        assertEquals(listOf(2, 3), pages.map { it.size })
+    }
+
+    @Test
+    fun `ends a page after a comma when no sentence end fills half of it`() {
+        val pages = pages(listOf(listOf("あいう。", "えおかきく", "けこさし、", "すせそたち", "つてとなに", "ぬねのはひ")), 10f, 0f, 40f)
+        assertEquals(listOf(3, 3), pages.map { it.size })
+    }
+
+    @Test
+    fun `starts a paragraph at a page's foot up to a sentence end`() {
+        // Room for three of its lines after one: the full stop keeps two there, not the comma's three.
+        val pages = pages(listOf(listOf("あいうえおか"), listOf("きくけこさし", "すせそた。", "ちつてと、", "なにぬねのは", "ひふへほまみ")), 10f, 0f, 40f)
+        assertEquals(listOf(3, 3), pages.map { it.size })
+    }
+
+    @Test
     fun `runs a paragraph taller than a page on to the next`() {
         val pages = pages(listOf(listOf("あいうえおか", "きくけこさし", "すせそたちつ")), 10f, 5f, 25f)
         assertEquals(listOf(listOf(TextLine(0, 0..0), TextLine(0, 1..1)), listOf(TextLine(0, 2..2))), pages)
