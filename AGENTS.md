@@ -286,9 +286,10 @@ version 9 deleted the old kana cards):
   them all).
 - A lesson page comes before each new idea (`KanaLesson`, app
   `KanaLessons.kt`): the vowels and the chart as a grid, ゛, ゜, small
-  ゃ ゅ ょ, small っ, katakana, ー and ッ, borrowed sounds. It shows until
-  one of its set's kana has been practised (`KanaState.nextLesson`), so
-  nothing is stored for it. The vowels' lesson is set 1's intro too: each
+  ゃ ゅ ょ, small っ, katakana, ー and ッ, borrowed sounds. It shows once
+  (#1118): until one of its set's kana has been practised
+  (`KanaState.nextLesson`) or you've gone on from it, before a set or in a
+  chapter's preview (the `kana_lessons` value, `KanaState.lessonsSeen`). The vowels' lesson is set 1's intro too: each
   vowel's row has its example word, and it goes straight to practice. A set's intro opens with its row's rule,
   worked out from the chart (`KanaCourse.introLine`: "The s row: s + each
   vowel, except し, said shi."), and ends with the worst lookalikes, each
@@ -357,7 +358,13 @@ version 9 deleted the old kana cards):
   after days off warms up on what's slipping first). Its done page has
   one button, "Now 34 cards" when the sitting goes on to cards, else
   "Done", and at most one quiet link, "Learn 5 more kana" for the next set;
-  the close button leaves early (#927). The Dictionary has a Kana chart tab.
+  the close button leaves early (#927). The sitting has one progress cue,
+  a thin line and "12 of about 50" under the counts, through its kana and
+  on through the word cards after them (core `SittingProgress`, #1118): the
+  answers given of those plus the fewest still to give
+  (`KanaSession.asksLeft`, `StudySession.asksLeft`, a held set's), so a
+  miss makes the total grow and the line waits, never going back; TalkBack
+  says each quarter passed once. The Dictionary has a Kana chart tab.
 - Each kana has a Fish clip, recorded once in the narrator's voice and
   committed in `app/src/main/assets/audio` (`Recordings.kana`), so kana
   practice works offline from the first launch. They aren't recorded again,

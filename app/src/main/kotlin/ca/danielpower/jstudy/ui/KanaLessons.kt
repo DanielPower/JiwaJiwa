@@ -41,9 +41,10 @@ internal val BORROWED_ROWS = listOf("ファ", "フィ", "ティ", "ディ", "ウ
 
 /**
  * A page on what's new in a set, before its intro: the vowels before the
- * first row, ゛ before the first voiced row, and so on. Until the set's
- * practice starts, it shows each time the set comes up. The vowels' page
- * is also their set's intro, so it goes straight on to practice.
+ * first row, ゛ before the first voiced row, and so on. It shows once:
+ * gone on from, here or in a chapter's preview, it's seen (#1118); closed
+ * before that, it shows again. The vowels' page is also their set's intro,
+ * so it goes straight on to practice.
  */
 @Composable
 fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel) {

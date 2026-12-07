@@ -352,7 +352,7 @@ internal fun KanaQuestionPage(
             // Balances the close button, so the counts sit in the middle.
             Spacer(Modifier.size(48.dp))
         }
-        ProgressLine(state.progress, Modifier.padding(horizontal = 20.dp))
+        SittingBar(state.progress, Modifier.padding(horizontal = 20.dp))
 
         val cardShape = MaterialTheme.shapes.large
         val colors = MaterialTheme.colorScheme
@@ -544,13 +544,6 @@ private fun Options(q: KanaQuestion, step: KanaStep.Ask, onAnswer: (String) -> U
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ProgressLine(done: Float, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().height(3.dp).background(MaterialTheme.colorScheme.surfaceVariant)) {
-        Box(Modifier.fillMaxWidth(done.coerceIn(0f, 1f)).height(3.dp).background(MaterialTheme.colorScheme.onSurface))
     }
 }
 

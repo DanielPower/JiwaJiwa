@@ -150,6 +150,9 @@ class StudySession(
     learning: List<Card>,
     private val learnAheadMillis: Long = LEARN_AHEAD_MILLIS,
     private val random: Random? = null,
+    /** How many learning and relearning steps a card goes through, for [asksLeft]. */
+    private val learningSteps: Int = Fsrs().learningStepsMinutes.size,
+    private val relearningSteps: Int = Fsrs().relearningStepsMinutes.size,
 ) {
     private val main = ArrayDeque(
         if (random == null) {
@@ -164,6 +167,22 @@ class StudySession(
     val newRemaining get() = main.count { it.state == CardState.NEW }
     val reviewRemaining get() = main.count { it.state == CardState.REVIEW }
     val learningRemaining get() = learning.size
+
+    /**
+     * The fewest answers that finish the sitting at [now], every one Right: a new card takes each of
+     * its learning steps, a learning card the steps it has left, anything else one. A Wrong adds more,
+     * so it's about how many are left (#1118). A learning card counts only within [learnAheadMillis],
+     * as the due count does (#940): one further off waits, and the sitting ends before it.
+     */
+    fun asksLeft(now: Long): Int =
+        main.sumOf { asks(it) } + learning.filter { it.dueAt <= now + learnAheadMillis }.sumOf { asks(it) }
+
+    private fun asks(card: Card): Int = when (card.state) {
+        CardState.NEW -> learningSteps
+        CardState.LEARNING -> (learningSteps - (card.step ?: 0)).coerceAtLeast(1)
+        CardState.RELEARNING -> (relearningSteps - (card.step ?: 0)).coerceAtLeast(1)
+        CardState.REVIEW -> 1
+    }
 
     /**
      * Whether to say that learning cards come back: from the first one answered Right that stays

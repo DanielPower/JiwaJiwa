@@ -48,7 +48,19 @@ internal class KanaStore(
     fun setKanaKnown(known: KanaKnown) = store.setValues(mapOf(SavedKeys.KANA_KNOWN to known.value))
 
     fun kanaState(): KanaState =
-        KanaState(kanaKnown(), store.kanaProgress(), store.getValue(SavedKeys.KANA_SET_DAY)?.toLongOrNull())
+        KanaState(kanaKnown(), store.kanaProgress(), store.getValue(SavedKeys.KANA_SET_DAY)?.toLongOrNull(), kanaLessonsSeen())
+
+    /** The kana lessons gone on from, so each shows once (#1118). */
+    private fun kanaLessonsSeen(): Set<KanaLesson> =
+        store.getValue(SavedKeys.KANA_LESSONS).orEmpty().split(',').mapNotNull { name -> KanaLesson.entries.firstOrNull { it.name == name } }.toSet()
+
+    /** [lesson] was read and gone on from, in a set's sitting or a chapter's preview. */
+    fun kanaLessonSeen(lesson: KanaLesson) {
+        store.writing {
+            val seen = kanaLessonsSeen()
+            if (lesson !in seen) store.setValues(mapOf(SavedKeys.KANA_LESSONS to (seen + lesson).joinToString(",") { it.name }))
+        }
+    }
 
     /** What kana practice would ask now, or null once every kana is clear. */
     /** Your pace over the last [SittingPace.DAYS] days of answers (#927). */

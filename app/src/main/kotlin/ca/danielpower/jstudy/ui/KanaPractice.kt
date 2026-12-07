@@ -7,10 +7,12 @@ import ca.danielpower.jstudy.core.KanaLesson
 import ca.danielpower.jstudy.core.KanaLooks
 import ca.danielpower.jstudy.core.KanaPreview
 import ca.danielpower.jstudy.core.KanaQuestion
+import ca.danielpower.jstudy.core.KanaRules
 import ca.danielpower.jstudy.core.KanaSession
 import ca.danielpower.jstudy.core.KanaState
 import ca.danielpower.jstudy.core.PreviewKana
 import ca.danielpower.jstudy.core.SavedStory
+import ca.danielpower.jstudy.core.SittingCue
 import ca.danielpower.jstudy.core.StepToLearn
 import ca.danielpower.jstudy.core.Voices
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +38,7 @@ internal class KanaPractice(private val host: FlowHost) {
     private fun showHome() = host.showHome()
     private fun showReviewTab() = host.showReviewTab()
     private fun beginReview() = host.beginReview()
+    private val sitting get() = host.sitting
 
     // Kana practice: the sitting, whether word cards follow it, and the tab it was started from.
     private var kanaSession: KanaSession? = null
@@ -54,8 +57,10 @@ internal class KanaPractice(private val host: FlowHost) {
     private var kanaSetHeld = false
     // Kana checked earlier in the sitting, before it went on to a held set, for the done page's count.
     private var kanaCheckedBefore = 0
-    // How far the sitting's progress line has got: it never goes back when a miss adds a question.
-    private var kanaProgressShown = 0f
+    // The word cards' answers this sitting goes on to, at the fewest, counted as it starts so the cue covers them (#1118).
+    private var cardsAfter = 0
+    // The held set's answers, at the fewest, while it waits for the checks.
+    private var heldAsks = 0
     // The study day a new set's intro was closed on: Start studying leaves that set out then, so it still reaches the cards.
     private var kanaSetPutOff: Long? = null
     // The chapter a kana preview is before, with its step to learn: it opens once the preview's done or skipped.
@@ -95,17 +100,20 @@ internal class KanaPractice(private val host: FlowHost) {
      * lesson before them, if any), and its chapter opens when the sitting's done.
      */
     fun beginKana(thenCards: Boolean, more: Boolean = false, withSet: Boolean = true, warmUp: Pair<List<String>, KanaLesson?>? = null) {
+        val at = now()
         if (!more) {
             kanaFromReviewTab = _screen.value is Screen.ReviewTab
             kanaCheckedBefore = 0
+            sitting.start()
+            cardsAfter = if (thenCards) repo.session(at).asksLeft(at) else 0
         }
         if (warmUp == null) kanaThenStory = null
         kanaThenCards = thenCards
         startKanaSitting()
-        val at = now()
         val s = repo.kanaSession(at, more, withSet, warmUp?.first)
         kanaSession = s
         kanaSetHeld = withSet && !more && warmUp == null && repo.kanaState().setHeld(repo.clock().dayOf(at), at)
+        heldAsks = if (kanaSetHeld) (repo.kanaState().nextSet()?.size ?: 0) * KanaRules.FIRST_RIGHTS else 0
         kanaIntro = null
         kanaLessonsAfter = emptyList()
         if (s.newSet.isEmpty()) return askKana()
@@ -126,7 +134,6 @@ internal class KanaPractice(private val host: FlowHost) {
 
     private fun startKanaSitting() {
         kanaPreviewFor = null
-        kanaProgressShown = 0f
         kanaNoSound = false
         // Until the phone's speech engine says, assume it has a Japanese voice; it's started here, for the sounds.
         val phone = voiceEngine?.state?.value
@@ -138,6 +145,9 @@ internal class KanaPractice(private val host: FlowHost) {
     fun beginKanaPreview(story: SavedStory, learn: StepToLearn?, kana: List<PreviewKana>) {
         startKanaSitting()
         kanaPreviewFor = story to learn
+        sitting.start()
+        cardsAfter = 0
+        heldAsks = 0
         kanaThenCards = false
         kanaFromReviewTab = false
         val s = repo.kanaPreviewSession(now(), kana)
@@ -169,10 +179,11 @@ internal class KanaPractice(private val host: FlowHost) {
         return true
     }
 
-    /** On from a set's lesson to its intro. */
-    fun kanaLessonDone() {
-        val s = _screen.value as? Screen.Kana ?: return
-        val step = s.step as? KanaStep.Lesson ?: return
+    /** On from a set's lesson to its intro; gone on from, the lesson has been seen and won't show again (#1118). */
+    fun kanaLessonDone() = launchIo {
+        val s = _screen.value as? Screen.Kana ?: return@launchIo
+        val step = s.step as? KanaStep.Lesson ?: return@launchIo
+        repo.kanaLessonSeen(step.lesson)
         val next = kanaLessonsAfter.firstOrNull()
         kanaLessonsAfter = kanaLessonsAfter.drop(1)
         _screen.value = s.copy(step = next?.let { step.copy(lesson = it) } ?: step.intro)
@@ -214,10 +225,9 @@ internal class KanaPractice(private val host: FlowHost) {
         askKana()
     }
 
-    private fun kanaProgress(s: KanaSession): Float {
-        val done = s.answered.toFloat() / (s.answered + s.asksLeft).coerceAtLeast(1)
-        kanaProgressShown = maxOf(kanaProgressShown, done)
-        return kanaProgressShown
+    /** The sitting's cue: this session's answers left, a held set's still to come, and the cards after. */
+    private fun kanaProgress(s: KanaSession): SittingCue {
+        return sitting.at(s.asksLeft + heldAsks + cardsAfter)
     }
 
     /** Answer the open kana question with [choice]: timed from when it opened, and saved straight away. */
@@ -229,6 +239,7 @@ internal class KanaPractice(private val host: FlowHost) {
         val s = kanaSession ?: return@launchIo
         val millis = at - ask.shownAt
         val result = s.answer(ask.question, choice, millis, at)
+        sitting.answer()
         repo.saveKana(result, at, millis)
         // A preview's kana aren't the day's set, which still comes in by itself.
         if (ask.fresh && kanaPreviewFor == null) repo.kanaSetStarted(at)
@@ -279,14 +290,13 @@ internal class KanaPractice(private val host: FlowHost) {
                 more = state.nextSet()?.size ?: 0,
                 cardsNext = if (kanaThenCards) repo.cardsDue(at) else 0,
             ),
-            progress = 1f,
         )
     }
 
     /** After kana practice started from Start studying: on to the word cards. */
     fun kanaThenReview() = launchIo {
         kanaSession = null
-        beginReview()
+        host.beginReview(goingOn = true)
     }
 
     /** Leave kana practice: what's answered is saved already. */

@@ -374,6 +374,19 @@ class KanaPreviewTest {
     }
 
     @Test
+    fun `a kana lesson a preview showed doesn't show again before its set`() {
+        // Day 7 of #1118: だ met in a chapter's preview on a day no set started, so ゛'s set would still have its lesson.
+        val previewed = mapOf("だ" to KanaProgress("だ", KanaStage.LEARNING, introducedDay = day))
+        val hiragana = KanaCourse.sets.takeWhile { it.lesson != KanaLesson.DAKUTEN }.flatMap { it.kana }.toTypedArray()
+        val before = KanaState(KanaKnown.NONE, started(*hiragana) + previewed, lastSetDay = day - 1)
+        assertEquals(KanaLesson.DAKUTEN, before.nextLesson())
+        assertEquals(null, before.copy(lessonsSeen = setOf(KanaLesson.DAKUTEN)).nextLesson())
+        // Nor the other way round: a lesson gone on from in a set isn't shown by a preview.
+        assertEquals(emptyList(), state().copy(lessonsSeen = setOf(KanaLesson.DAKUTEN)).previewLessons(listOf("だ")))
+        assertEquals(listOf(KanaLesson.KATAKANA), state().copy(lessonsSeen = setOf(KanaLesson.DAKUTEN)).previewLessons(listOf("ビ", "ル")))
+    }
+
+    @Test
     fun `a katakana is likened to its hiragana once you've met that`() {
         val s = state(started("あ"))
         assertEquals("like あ", s.likeLine("ア"))

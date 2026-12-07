@@ -3,6 +3,7 @@ package ca.danielpower.jstudy.ui
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.FuriganaMode
+import ca.danielpower.jstudy.core.SittingCue
 import ca.danielpower.jstudy.core.Genre
 import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.ImportPlan
@@ -100,6 +101,8 @@ sealed interface Screen {
         val comesBackHint: Boolean = false,
         /** When the answer showed, so a double tap on Show answer can't grade the card (#461). */
         val revealedAt: Long? = null,
+        /** How far through the sitting, kana before the cards included (#1118). */
+        val progress: SittingCue = SittingCue.NONE,
     ) : Screen
 
     /** Only learning steps remain and none is due yet. */
@@ -190,8 +193,8 @@ sealed interface Screen {
         /** New kana and kana to check still to get right, as the header counts show. */
         val newLeft: Int = 0,
         val checkLeft: Int = 0,
-        /** How far through the sitting, from 0 to 1. */
-        val progress: Float = 0f,
+        /** How far through the sitting, the word cards after it included (#1118). */
+        val progress: SittingCue = SittingCue.NONE,
     ) : Screen
 
     data class StatsPage(val stats: Stats) : Screen

@@ -45,6 +45,36 @@ class SessionTest {
         stability = 5.0, difficulty = 5.0, lastReviewAt = at("2026-10-05T09:00"),
     )
 
+    @Test
+    fun `a sitting's answers left count each learning step a card still has`() {
+        val learning = newCard(3).copy(state = CardState.LEARNING, step = 1, dueAt = at("2026-10-05T09:00"))
+        val relearning = review(4).copy(state = CardState.RELEARNING, step = 0, dueAt = at("2026-10-05T09:00"))
+        val later = newCard(5).copy(state = CardState.LEARNING, step = 0, dueAt = at("2026-10-05T12:00"))
+        val s = StudySession(listOf(review(1)), listOf(newCard(2)), listOf(learning, relearning, later))
+        // A review 1, a new card its two steps, the learning card its last step, the relearning card its one;
+        // not the card due hours on, past the learn-ahead window, which the sitting ends before.
+        assertEquals(5, s.asksLeft(at("2026-10-05T09:05")))
+    }
+
+    @Test
+    fun `a sitting's answers left are what Home's estimate counts with no misses`() {
+        // The progress total (#1118) and "About N minutes" (#1114) count the same answers.
+        val now = at("2026-10-05T09:05")
+        fun learning(id: Long, step: Int, due: String) =
+            newCard(id).copy(state = CardState.LEARNING, step = step, dueAt = at(due))
+        val relearning = review(9).copy(state = CardState.RELEARNING, step = 0, dueAt = at("2026-10-05T09:00"))
+        val s = StudySession(
+            listOf(review(1), review(2)),
+            listOf(newCard(3)),
+            listOf(learning(4, 0, "2026-10-05T09:00"), learning(5, 1, "2026-10-05T09:20"), learning(6, 1, "2026-10-05T13:00"), relearning),
+        )
+        // As Repository.cardSteps sorts them: step 0 and new are fresh, a later step stepped, the rest settled;
+        // card 6, hours off, in none.
+        val due = CardsDue(fresh = 2, stepped = 1, settled = 3)
+        val sure = SittingPace.DEFAULT.copy(cardMisses = 0.0)
+        assertEquals(sure.cardAnswers(due), s.asksLeft(now).toDouble(), 1e-9)
+    }
+
     // ------------------------------------------------------------ clock
 
     @Test
