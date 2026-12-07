@@ -1,0 +1,504 @@
+package ca.danielpower.jstudy.ui
+
+import androidx.lifecycle.SavedStateHandle
+import ca.danielpower.jstudy.audio.SpokenLine
+import ca.danielpower.jstudy.core.ChapterEntry
+import ca.danielpower.jstudy.core.Finished
+import ca.danielpower.jstudy.core.GrammarTopic
+import ca.danielpower.jstudy.core.MasteryRules
+import ca.danielpower.jstudy.core.NarrationLine
+import ca.danielpower.jstudy.core.PhoneVoice
+import ca.danielpower.jstudy.core.Recording
+import ca.danielpower.jstudy.core.SavedStory
+import ca.danielpower.jstudy.core.SeriesEntry
+import ca.danielpower.jstudy.core.StepToLearn
+import ca.danielpower.jstudy.core.StoryKind
+import ca.danielpower.jstudy.core.Voices
+import ca.danielpower.jstudy.core.gateHeld
+import ca.danielpower.jstudy.data.ReaderPlace
+import ca.danielpower.jstudy.data.ReaderStyle
+import ca.danielpower.jstudy.data.SpeechSettings
+import ca.danielpower.jstudy.data.StoryReading
+import ca.danielpower.jstudy.data.StoryUse
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/**
+ * The reader for [AppViewModel], which owns it and keeps the functions screens call (#662): opening a
+ * chapter or a grammar page, reopening one after Android stopped the app, finishing it and its end page,
+ * and reading it aloud.
+ */
+internal class ReaderFlow(private val host: FlowHost, private val saved: SavedStateHandle) {
+    private val repo get() = host.repo
+    private val _screen get() = host.screen
+    private val _limit get() = host.limit
+    private val _speech get() = host.speech
+    private val viewModelScope get() = host.scope
+    private val clips get() = host.clips
+    private val voice get() = host.voice
+    private val voiceEngine get() = host.voiceEngine
+    private val kana get() = host.kana
+    private fun launchIo(block: suspend () -> Unit) = host.launchIo(block)
+    private fun now() = host.now()
+    private fun refreshBadge() = host.refreshBadge()
+    private fun showStories() = host.showStories()
+
+    // Where Back goes from a grammar page: the screen it was opened from.
+    internal var beforeGrammar: Screen? = null
+    // The page the open story is on, and its first word, set from the main thread.
+    @Volatile internal var readerPage = 0
+        private set
+    @Volatile private var readerFirst: Pair<Int, Int>? = null
+    // Whether the open story's end has been reached.
+    private var readingFinished = false
+    // For the open path story: your mastery when it opened, and the words you
+    // looked up, which reading doesn't credit.
+    private var masteryAtOpen: Map<Long, Int> = emptyMap()
+    // Tapped on the main thread, read when the story ends.
+    private val lookedUpWords: MutableSet<Long> = ConcurrentHashMap.newKeySet()
+    // Home or the Review tab, when the open chapter was started there: Back goes back to it, not to the story's list.
+    internal var chapterFrom: Screen? = null
+
+    // The chapter open when Android stopped the app in the background, and its page's first word (#462). Saved
+    // state outlives that but not closing the app, so a launch from the icon still starts on Home.
+    private val reopen = saved.get<Long>(READER)?.let { Reopen(it, saved.get<Long>(READER_THEN)) }
+    private val reopenAt = saved.get<IntArray>(READER_AT)?.let { it[0] to it[1] }
+
+    init {
+        viewModelScope.launch {
+            _screen.collect { screen ->
+                val reopens = (screen as? Screen.StoryReader)?.reopens
+                if (reopens != saved.get<Long>(READER)?.let { Reopen(it, saved.get<Long>(READER_THEN)) }) {
+                    saved[READER] = reopens?.id
+                    saved[READER_THEN] = reopens?.then
+                    saved.remove<IntArray>(READER_AT)
+                }
+            }
+        }
+    }
+
+    /** At launch: the chapter open when Android stopped the app, on its page again. False when there's none to open. */
+    fun resume(): Boolean {
+        val reopen = reopen
+        if (reopen == null || repo.story(reopen.id) == null) return false
+        refreshBadge()
+        val then = reopen.then?.let { repo.story(it) }?.let { afterLesson(it, repo.story(reopen.id)?.let(repo::topicOfPage)) }
+        showStory(reopen.id, then = then, resume = reopenAt)
+        return true
+    }
+
+    fun setReaderStyle(style: ReaderStyle) {
+        // Turned the other way, the text opens again on the page with the word you were at.
+        val first = readerFirst
+        _screen.update {
+            when {
+                it is Screen.StoryReader && first != null -> it.copy(style = style, startAt = null, resumeAt = first)
+                it is Screen.StoryReader -> it.copy(style = style)
+                else -> it
+            }
+        }
+        launchIo { repo.setReaderStyle(style) }
+    }
+
+    /** A grammar page showed what ～ means: the next one folds it. The page in view keeps it open. */
+    fun tildeNoteShown() {
+        val state = _screen.value as? Screen.StoryReader ?: return
+        if (state.tildeSeen) return
+        launchIo { repo.markTildeNoteSeen() }
+    }
+
+    /** The reader's settings menu opened: vertical text is no longer new. */
+    fun readerMenuOpened() {
+        val state = _screen.value as? Screen.StoryReader ?: return
+        if (!state.verticalNew) return
+        _screen.update { if (it is Screen.StoryReader) it.copy(verticalNew = false) else it }
+        launchIo { repo.markVerticalSeen() }
+    }
+
+    /** Each story's next chapter when it has nothing new to learn, best first ([Repository.nothingNew]). */
+    private fun nothingNew(path: List<SeriesEntry>): List<ChapterEntry> = repo.nothingNew(path)
+
+    /**
+     * Open a story. A chapter's new grammar's page comes first, then the
+     * chapter; its new words you learn by reading.
+     * Past today's limit, a chapter that adds more asks first, unless [anyway].
+     */
+    fun openStory(id: Long, anyway: Boolean = false) = launchIo {
+        // From a chapter (its end page's Next), it keeps where the first was opened from.
+        when (val from = _screen.value) {
+            is Screen.StoryReader -> {}
+            is Screen.Home, is Screen.ReviewTab -> chapterFrom = from
+            else -> chapterFrom = null
+        }
+        beginStory(id, anyway)
+    }
+
+    // Opening a chapter asks several things of the story path, so it's worked out once for them.
+    // What's open in the library is noted first, so the stories the chapter's end opens are the ones called new (#904).
+    fun beginStory(id: Long, anyway: Boolean = false) = repo.onePath {
+        repo.libraryOpened(repo.storyPath(), now())
+        startChapter(id, anyway)
+    }
+
+    private fun startChapter(id: Long, anyway: Boolean) {
+        _limit.value = null
+        val story = repo.story(id) ?: return showStories()
+        val learn = repo.stepToLearn(story)
+        val adding = learn?.newWords ?: 0
+        val pace = repo.pace(now())
+        if (!anyway && pace.over(adding)) {
+            val chapter = repo.chapterEntry(story)
+            _limit.value = LimitPrompt(
+                id, story.title, chapter?.takeIf { !it.series.single }?.let { "Chapter ${it.chapter.number}" },
+                adding, pace.newToday, nothingNew(repo.storyPath()).isNotEmpty(),
+            )
+            return
+        }
+        continueChapter(story, learn)
+    }
+
+    /**
+     * On towards reading [story]: a kana warm-up's row of kana, or for any other chapter a preview of kana
+     * in it you haven't practised; then its new grammar's page, then the story.
+     */
+    fun continueChapter(story: SavedStory, learn: StepToLearn?, preview: Boolean = true) {
+        repo.warmUpKana(story)?.let { kana ->
+            this.kana.kanaThenStory = story.id
+            return this.kana.beginKana(thenCards = false, warmUp = kana)
+        }
+        if (preview && !repo.isWarmUp(story)) repo.kanaPreview(story).takeIf { it.isNotEmpty() }?.let { return kana.beginKanaPreview(story, learn, it) }
+        val page = learn?.topic?.let { repo.grammarPageId(it) } ?: return showStory(story.id)
+        beforeGrammar = null
+        showStory(page, then = afterLesson(story, learn.topic))
+    }
+
+    /**
+     * Where the button at the end of [lesson]'s page before [story] goes, and what it says: on to the next lesson
+     * the chapter takes first ("Next: the だ / です lesson"), else into the chapter.
+     */
+    private fun afterLesson(story: SavedStory, lesson: GrammarTopic?): NextStep {
+        val next = repo.lessonsBefore(story).firstOrNull { it.id != lesson?.id }
+        return NextStep(story.id, next?.let { "Next: the ${it.title} lesson" } ?: readLabel(story))
+    }
+
+    /** The button at the end of a grammar page before [story]. */
+    private fun readLabel(story: SavedStory): String {
+        val chapter = repo.chapterEntry(story)
+        return "Read " + if (chapter != null && !chapter.series.single) "chapter ${chapter.chapter.number}: ${chapter.chapter.story.title}" else story.title
+    }
+
+    /** The button at the end of a grammar page before a chapter: the grammar counts as seen, and the chapter opens. */
+    fun readAfterLesson() = launchIo {
+        val state = _screen.value as? Screen.StoryReader ?: return@launchIo
+        val then = state.then ?: return@launchIo
+        repo.topicOfPage(state.reading.story)?.let { repo.learnGrammar(it, now(), then.storyId) }
+        // A chapter open because nothing else would open it takes every lesson it's missing first, in turn (#800).
+        val story = repo.story(then.storyId) ?: return@launchIo
+        val next = repo.lessonsBefore(story).firstOrNull()
+        val page = next?.let(repo::grammarPageId)
+        if (page != null) showStory(page, then = afterLesson(story, next)) else showStory(then.storyId)
+    }
+
+    /**
+     * A grammar topic's page, from the Grammar list or a grammar point in a
+     * story; Back returns there, to the same page of the story. From one
+     * grammar page to another, Back skips the first.
+     */
+    fun openGrammar(pageId: Long) = launchIo {
+        val screen = _screen.value
+        if (screen !is Screen.StoryReader || screen.reading.lesson == null) {
+            beforeGrammar = if (screen is Screen.StoryReader) screen.copy(startPage = readerPage, startAt = null, resumeAt = null) else screen
+        }
+        showStory(pageId)
+    }
+
+    /**
+     * The page the open story has settled on, of [pages] counting the finish stamp's, and its [first] word
+     * (none on the stamp's page). For an unfinished chapter it's kept, so Home can come back to it.
+     */
+    fun readerAt(page: Int, pages: Int, first: Pair<Int, Int>?) {
+        readerPage = page
+        readerFirst = first
+        val state = _screen.value as? Screen.StoryReader ?: return
+        if (state.reading.lesson == null && state.reopens != null && first != null) saved[READER_AT] = intArrayOf(first.first, first.second)
+        if (state.reading.lesson != null || state.impact != null || state.reading.story.readAt != null) return
+        // The stamp's page isn't a place to come back to: the last page of text, seen just before it, is.
+        if (first == null) return
+        val place = ReaderPlace(state.reading.story.id, page, pages - 1, first)
+        viewModelScope.launch(Dispatchers.IO) { repo.saveReaderPlace(place) }
+    }
+
+    /** Open a story, or a grammar page; a grammar page leaves the story it was opened from as it was. */
+    fun showStory(id: Long, then: NextStep? = null, startAt: Pair<Int, Int>? = null, resume: Pair<Int, Int>? = null) {
+        val reading = repo.readStory(id, before = then?.storyId) ?: return showStories()
+        reading.kanaNotes?.let(repo::saveKanaNotes)
+        val style = repo.readerStyle()
+        var startPage = 0
+        var resumeAt: Pair<Int, Int>? = null
+        readerFirst = null
+        if (reading.lesson == null) {
+            readingFinished = false
+            masteryAtOpen = repo.masteries(reading.words.keys)
+            lookedUpWords.clear()
+            // Back on the page with the word you'd got to, however the pages are laid out now.
+            // A place saved before words were kept has only its page.
+            // A chapter reopened after Android stopped the app has its own place, read or not.
+            val place = repo.readerPlace()?.takeIf { it.storyId == id && resume == null }
+            resumeAt = resume ?: place?.at
+            startPage = place?.takeIf { it.at == null }?.page ?: 0
+            readerPage = startPage
+        }
+        val chapter = repo.chapterEntry(reading.story)
+        _screen.value = Screen.StoryReader(
+            reading, style, chapter = chapter, next = chapter?.let(::nextStep), then = then, startPage = startPage, startAt = startAt,
+            resumeAt = resumeAt, verticalNew = repo.verticalNew(),
+            tapIntro = if (reading.lesson == null && startAt == null && repo.showsTapIntro(reading.story)) firstWord(reading) else null,
+            tildeSeen = reading.lesson != null && repo.tildeNoteSeen(),
+        )
+        getClips(reading)
+    }
+
+    // ------------------------------------------------------------ recordings
+
+    /** Downloads [reading]'s recordings that aren't on the phone yet; a chapter's are a few hundred KB. */
+    private fun getClips(reading: StoryReading) {
+        clips.fetch(reading.clips.filterNotNull().filter { !it.bundled && clips.local(it) == null })
+    }
+
+    /** The next chapter's recordings, fetched as one ends so it plays offline too. */
+    private fun prefetchClips(next: NextStep?) {
+        next?.let { repo.readStory(it.storyId) }?.let { clips.fetch(it.clips) }
+    }
+
+    /**
+     * After [chapter]: the chapter Home's card offers ([Repository.endNext]), so the two never disagree (#828). It's
+     * its story's next chapter you haven't read unless Home sends you elsewhere, as past a grammar lock or a story
+     * with nothing new. Past today's limit it's still the path's next, with Home's nothing-new pick under it (#994).
+     */
+    private fun nextStep(chapter: ChapterEntry): NextStep? = repo.onePath {
+        val end = repo.endNext(now())
+        val next = end.chapter ?: return@onePath null
+        // It's the next in order whatever the daily limit (#282); past it, the label says how many new words it adds.
+        val pace = repo.pace(now())
+        fun adds(c: ChapterEntry) = if (repo.isWarmUp(c.story)) 0 else c.gap.newWords
+        // A library story is named as one, so it isn't taken for the path's next story (#951).
+        val label = when {
+            next.series.id == chapter.series.id -> "Next: ${next.chapter.number}. ${next.chapter.story.title}"
+            next.series.kind == StoryKind.LIBRARY -> "Library: ${next.series.title}"
+            else -> "Next story: ${next.series.title}"
+        }
+        val nothingNew = end.nothingNew?.let {
+            val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
+            NextStep(it.story.id, "or read $name · nothing new")
+        }
+        val step = NextStep(next.story.id, pace.withNew(label, adds(next)), overLimit = end.overLimit, nothingNew = nothingNew)
+        // A story that branches off here, as a quiet second way on (#295); Next stays the main one.
+        val branch = repo.branchesOpenedBy(chapter).firstOrNull { it.next!!.story.id != step.storyId }
+        // A library story isn't Next (#904): the end page points to its page in the library instead.
+        step.copy(
+            branch = branch?.let {
+                if (it.series.kind == StoryKind.LIBRARY) NextStep(it.next!!.story.id, it.series.title, libraryStory = it.series.id)
+                else NextStep(it.next!!.story.id, "New story open: ${it.series.title}")
+            },
+        )
+    }
+
+    /**
+     * The finish stamp at the end of the text marks the story read, timed from when it was opened. It's saved
+     * straight away, so leaving while the stamp lands still finishes it; the summary follows once the stamp's been seen.
+     */
+    fun finishStory() {
+        val summaryAt = now() + stampShown(host.app)
+        launchIo { finish(summaryAt) }
+    }
+
+    private fun finish(summaryAt: Long) {
+        val state = _screen.value as? Screen.StoryReader ?: return
+        if (readingFinished) return
+        readingFinished = true
+        val at = now()
+        val story = state.reading.story
+        val lookedUp = lookedUpWords.toSet()
+        val started = repo.finishChapter(story, at, lookedUp, state.forgotten)
+        // The words read and started change what's due.
+        refreshBadge()
+        val after = repo.masteries(state.reading.words.keys)
+        fun crossed(line: Int) = after.filter { (id, m) -> (masteryAtOpen[id] ?: 0) < line && m >= line }.keys
+        val words = state.reading.words
+        val impact = ReadImpact(
+            seen = started.mapNotNull { words[it] },
+            known = crossed(MasteryRules.HIDE_AT).mapNotNull { words[it] },
+            mastered = crossed(MasteryRules.OFF_AT).mapNotNull { words[it] },
+            // Worked out from what's saved, so leaving the chapter and coming back keeps it.
+            topic = state.reading.teaches?.takeIf { story.readAt == null && repo.seenGrammar().containsAll(it.points) },
+            lookedUp = state.reading.paragraphs.flatten().mapNotNull { it.wordId }.distinct()
+                .filter { it in lookedUp && it !in started }.mapNotNull { words[it] },
+        )
+        val pace = repo.pace(at)
+        // One path for all three, worked out after finishing, so the gate's count has this chapter's words.
+        val (steps, metBefore) = repo.onePath {
+            // The library stories this chapter opened are noted as opened now, for the library's "New" (#904).
+            repo.libraryOpened(repo.storyPath(), at)
+            val next = state.chapter?.let(::nextStep)
+            // With no next chapter, something with nothing new to read.
+            val rest = if (next != null) null else nothingNew(repo.storyPath()).firstOrNull { it.story.id != story.id }?.let {
+                val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
+                NextStep(it.story.id, "Next: $name · nothing new")
+            }
+            val held = state.chapter?.let { c -> repo.storyPath().firstOrNull { it.series.id == c.series.id } }?.chapters?.let(::gateHeld)
+            // A cameo in a library story is met again there so it stands alone; someone who knows them isn't told so.
+            val metBefore = repo.storyPath().flatMap { it.chapters }
+                .filter { it.read && it.story.id != story.id }
+                .flatMapTo(HashSet()) { c -> c.chapter.meets.map { it.name } }
+            val finished = state.chapter?.let { c -> Finished.of(repo.storyPath(), c.chapter.story.id, firstRead = !c.read) }
+            Triple(next, rest, held to finished) to metBefore
+        }
+        val (next, rest, heldFinished) = steps
+        val (held, finished) = heldFinished
+        viewModelScope.launch {
+            delay(summaryAt - now())
+            launchIo {
+                // Unless you've left it by now.
+                val open = _screen.value as? Screen.StoryReader
+                if (open == null || open.reading.story.id != story.id || open.impact != null) return@launchIo
+                _screen.value = open.copy(impact = impact, pace = pace, rest = rest, held = held, finished = finished, metBefore = metBefore)
+                refreshStory()
+                prefetchClips(open.next)
+            }
+        }
+    }
+
+    /** "Read it again" on a story's end page: it opens again on its first page. */
+    fun readAgain() = launchIo {
+        val state = _screen.value as? Screen.StoryReader ?: return@launchIo
+        showStory(state.reading.story.id)
+    }
+
+    /** "I know this" on a word the finished story started, or its Undo: it stops counting against today's new words. */
+    fun toggleKnewNew(wordId: Long) = launchIo {
+        val state = _screen.value as? Screen.StoryReader ?: return@launchIo
+        if (state.impact == null) return@launchIo
+        val at = now()
+        val knew = wordId in state.knewNew
+        if (knew) repo.unknowStartedWord(wordId, at) else repo.knowStartedWord(wordId, at)
+        val pace = repo.pace(at)
+        _screen.update {
+            if (it !is Screen.StoryReader) it
+            else it.copy(knewNew = if (knew) it.knewNew - wordId else it.knewNew + wordId, pace = pace)
+        }
+    }
+
+    /** "I forgot this" on a word in the open story, or its Undo. */
+    fun toggleForgot(wordId: Long) {
+        _screen.update {
+            if (it !is Screen.StoryReader) it
+            else it.copy(forgotten = if (wordId in it.forgotten) it.forgotten - wordId else it.forgotten + wordId)
+        }
+    }
+
+    /** A word tapped in the open story: you looked it up, so reading it doesn't count as recalling it. */
+    fun lookedUp(wordId: Long) {
+        lookedUpWords += wordId
+    }
+
+    /** A word in a story tapped by you, not opened on its own: warm-up 1 stops opening one for you (#843). */
+    fun wordTapped() = launchIo { repo.wordTapped() }
+
+    /** The text's first word to tap, by paragraph and index. */
+    private fun firstWord(reading: StoryReading): Pair<Int, Int>? = reading.paragraphs.withIndex().firstNotNullOfOrNull { (p, words) ->
+        words.indexOfFirst { it.tappable() }.takeIf { it >= 0 }?.let { p to it }
+    }
+
+    // ------------------------------------------------------------ reading aloud
+
+    /** The open story read aloud from line [from] of its narration, or only that line when [single]. */
+    fun play(from: Int, single: Boolean = false) {
+        val state = _screen.value as? Screen.StoryReader ?: return
+        val reading = state.reading
+        voice.play(reading.story.id, from, _speech.value.rate, single, spokenLines(reading.narration, reading.speakers, reading.clips))
+    }
+
+    /** Only the open story's sentence at line [line], as the sentence card's play button does. */
+    fun playLine(line: Int) = play(line, single = true)
+
+    /** A sentence on a word's page, from its recording, or the phone's voice for its speaker. */
+    fun playStoryUse(use: StoryUse) {
+        val line = use.line ?: return
+        voice.play(null, 0, _speech.value.rate, single = true, spokenLines(listOf(line), listOf(use.speaker), listOf(use.clip)))
+    }
+
+    /**
+     * [lines] to read aloud: from their recordings, or where a line has none,
+     * the phone's voices, each of the cast in their own and the rest in the phone's first.
+     */
+    private fun spokenLines(lines: List<NarrationLine>, speakers: List<String?>, clips: List<Recording?>): (List<PhoneVoice>) -> List<SpokenLine> {
+        val cast = repo.castVoices()
+        return { voices ->
+            val narrator = Voices.narrator(voices, null)
+            val named = cast.map { it.first }.toSet()
+            val others = speakers.filterNotNull().distinct().filter { it !in named }.map { it to Voices.forLabel(it) }
+            val voiceOf = Voices.assign(voices, narrator.name, cast + others)
+            lines.mapIndexed { i, line -> SpokenLine(line.text, line.speaker?.let(voiceOf::get) ?: narrator, clips.getOrNull(i)) }
+        }
+    }
+
+    /** A grammar page's line [n] from your stories, on its own: its recording, or its speaker's phone voice. */
+    fun playStoryLine(n: Int) {
+        val state = _screen.value as? Screen.StoryReader ?: return
+        val line = state.reading.fromStories.getOrNull(n) ?: return
+        val cast = repo.castVoices()
+        // Not the page's own narration, so the reader marks no line of it as playing.
+        voice.play(STORY_LINE_KEY, 0, _speech.value.rate) { voices ->
+            val narrator = Voices.narrator(voices, null)
+            val spoken = line.speaker?.let { speaker ->
+                val others = if (cast.any { it.first == speaker }) emptyList() else listOf(speaker to Voices.forLabel(speaker))
+                Voices.assign(voices, narrator.name, cast + others)[speaker]
+            }
+            listOf(SpokenLine(line.text, spoken ?: narrator, line.clip))
+        }
+    }
+
+    fun pausePlayback() = voice.pause()
+
+    /** Leaving the reader stops it reading. */
+    fun stopPlayback() {
+        voiceEngine?.stop()
+    }
+
+    /** A new page, while not reading: the next play starts from it, not where reading last stopped. */
+    fun forgetPlaybackPlace() {
+        voiceEngine?.forgetPlace()
+    }
+
+    fun setSpeechRate(rate: Float) {
+        setSpeech(_speech.value.copy(rate = rate))
+        // Carries on at the new speed from the line it's on.
+        val state = voice.state.value
+        if (state.playing) state.line?.let(::play)
+    }
+
+    private fun setSpeech(settings: SpeechSettings) {
+        _speech.value = settings
+        launchIo { repo.setSpeechSettings(settings) }
+    }
+
+    private fun refreshStory() {
+        val state = _screen.value as? Screen.StoryReader ?: return
+        val reading = repo.readStory(state.reading.story.id, before = state.then?.storyId) ?: return
+        val chapter = repo.chapterEntry(reading.story)
+        val next = chapter?.let(::nextStep)
+        _screen.update { if (it is Screen.StoryReader) it.copy(reading = reading, chapter = chapter, next = next) else it }
+    }
+
+    private companion object {
+        const val READER = "reader"
+        const val READER_AT = "reader_at"
+        const val READER_THEN = "reader_then"
+
+        /** What's read when a grammar page plays a line from your stories: no story's id. */
+        const val STORY_LINE_KEY = -1L
+    }
+}

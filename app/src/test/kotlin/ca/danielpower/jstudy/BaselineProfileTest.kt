@@ -17,6 +17,9 @@ class BaselineProfileTest {
         for (owner in listOf(
             "MainActivity",
             "ui/AppViewModel",
+            // The reader the journey reads a chapter in (#662), and kana practice, which it only makes: it has no kana.
+            "ui/ReaderFlow",
+            "ui/KanaPractice",
             "ui/HomeScreenKt",
             "ui/ReadTabKt",
             "ui/SeriesScreenKt",
