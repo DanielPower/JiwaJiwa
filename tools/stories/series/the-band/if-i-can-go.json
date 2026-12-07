@@ -16,6 +16,7 @@
     [["ユキ|「まだ、出られるか、わからないけど。」", "\"We don't know yet if we'll get in.\""]],
     [["ケンタ|「祭りか…行けたら、行く。」", "\"The festival, huh… I'll go if I can.\""]],
     [["ソラ|「ケンタさんの『行けたら、行く』は、来ないよね。」", "\"When you say 'if I can', you never come.\""]],
+    {"note": "行けたら、行く is \"I'll go if I can\", and that can turn something down politely: it usually means he won't come."},
     [["ケンタ|「…行くよ！絶対、行く！」", "\"…I'll go! I'll definitely go!\""]],
     [["ソラ|「僕も、絶対、行く！」", "\"Me too, definitely!\""]],
     [["ケンタ|「ユキのバンドが勝ったら、ビールな。」", "\"If your band wins, we're drinking beer.\""], ["ユキ|「みんな、ビール…」", "\"Everyone always talks about beer…\""]],
