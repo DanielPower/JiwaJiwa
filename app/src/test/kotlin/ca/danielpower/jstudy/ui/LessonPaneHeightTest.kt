@@ -20,7 +20,8 @@ class LessonPaneHeightTest {
     @Test
     fun `the pane's height never animates, so opening a word moves nothing (#1016)`() {
         // The height takes no open state, so empty and open are the same; this keeps it from being animated again.
-        val source = File("src/main/kotlin/ca/danielpower/jstudy/ui/StoriesScreen.kt").readText()
+        val source = listOf("ReadTab", "SeriesScreen", "LockSheet", "StoryReader", "LessonPage", "StoryWords", "ReaderPane", "StoryEnd")
+            .joinToString("\n") { File("src/main/kotlin/ca/danielpower/jstudy/ui/$it.kt").readText() }
         assertFalse(Regex("""paneHeight\s+by\s+animate""").containsMatchIn(source))
         assertFalse(source.contains("PANE_SLIM_HEIGHT"))
     }

@@ -1,0 +1,333 @@
+package ca.danielpower.jstudy.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import ca.danielpower.jstudy.core.Furigana
+import ca.danielpower.jstudy.core.GrammarTopic
+import ca.danielpower.jstudy.core.LessonBlock
+import ca.danielpower.jstudy.core.LessonPiece
+import ca.danielpower.jstudy.core.Lessons
+import ca.danielpower.jstudy.core.ReadingWord
+import ca.danielpower.jstudy.core.romajiPieces
+
+/**
+ * A grammar topic's page, laid out by core [Lessons]: its summary, the
+ * examples with their English, the forms table after the first, a note or
+ * two, and the rest folded under "More on …". Japanese anywhere on it is
+ * read like a story's, so any word can be tapped, and words held for their
+ * sentence's English. Opened before a chapter, it ends with a button into
+ * the chapter; opened any other time, with lines from the chapters you've
+ * read that use it.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun LessonPage(
+    state: Screen.StoryReader,
+    topic: GrammarTopic,
+    size: Float,
+    family: FontFamily,
+    selected: Pair<Int, Int>?,
+    lit: Set<Pair<Int, Int>>,
+    washed: Set<Pair<Int, Int>>,
+    spoken: Pair<Int, Int>?,
+    onTap: (Pair<Int, Int>) -> Unit,
+    onHold: (Pair<Int, Int>) -> Unit,
+    onBlank: () -> Unit,
+    onRead: () -> Unit,
+    onPlayLine: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    onTildeShown: () -> Unit = {},
+) {
+    val reading = state.reading
+    val blocks = remember(topic) { Lessons.blocks(topic) }
+    // What ～ means opens the first page that has one (#832); after that it folds under a row at the foot.
+    val tilde = remember(topic) { Lessons.tildeNote(topic) }
+    val tildeFirst = !state.tildeSeen
+    var tildeOpen by remember(topic.id) { mutableStateOf(false) }
+    if (tilde != null && tildeFirst) LaunchedEffect(topic.id) { onTildeShown() }
+    // Furigana and romaji at the reader's size, even over the smaller prose and tables: the
+    // readings (the こ of 来ない) are what a lesson is there to show.
+    val rubySize = (size * RUBY_RATIO).sp
+    var more by remember(topic.id) { mutableStateOf(false) }
+
+    // The words at place [p] (a paragraph, or one of the reading's extras), as they'd show in a story.
+    @Composable
+    fun Words(p: Int, words: List<ReadingWord>, textSize: Float, plain: Boolean = false, cue: Boolean = false, ruby: TextUnit = rubySize, afters: List<Float> = emptyList()) {
+        words.forEachIndexed { i, word ->
+            Box(Modifier.flowText(word.surface)) {
+                StoryWord(
+                    word = word,
+                    next = words.getOrNull(i + 1),
+                    // Said with the paragraph, line or cell it's part of ([readAsOne]), never as a stop of its own.
+                    heard = null,
+                    reading = reading,
+                    selected = selected == (p to i),
+                    lit = (p to i) in lit,
+                    washed = (p to i) in washed,
+                    spoken = spoken == (p to i),
+                    onTap = { if (word.tappable()) onTap(p to i) else onBlank() },
+                    onHold = { onHold(p to i) },
+                    size = textSize.sp,
+                    rubySize = ruby,
+                    family = family,
+                    plain = plain,
+                    cue = cue && word.tappable(),
+                    after = afters.getOrElse(i) { 0f },
+                )
+            }
+        }
+    }
+
+    // A screen reader's look-up opens the word, and unlike a second tap never closes it again.
+    val lookUp = { key: Pair<Int, Int> -> if (selected != key) onTap(key) }
+
+    // English with its Japanese read as words: run n is extra n.
+    @Composable
+    fun Rich(pieces: List<LessonPiece>, style: TextStyle, color: Color = Color.Unspecified) {
+        val runs = pieces.filterIsInstance<LessonPiece.Japanese>()
+        val said = buildAnnotatedString {
+            for (piece in pieces) {
+                val run = (piece as? LessonPiece.Japanese)?.let { reading.extra.getOrNull(it.run) }
+                append(if (run.isNullOrEmpty()) spokenText((piece as? LessonPiece.English)?.text ?: (piece as LessonPiece.Japanese).text) else spokenWords(run))
+            }
+        }
+        val words = runs.flatMap { lookUps(reading.paragraphs.size + it.run, reading.extra.getOrNull(it.run).orEmpty()) }
+        KinsokuFlow(Modifier.fillMaxWidth().readAsOne(said, words, lookUp)) {
+            for (piece in pieces) {
+                val run = (piece as? LessonPiece.Japanese)?.let { reading.extra.getOrNull(it.run) }
+                if (run != null && run.isNotEmpty()) {
+                    // In plain ink, as the forms table is: a note's Japanese shows forms to read, not words to learn,
+                    // and its examples may come before the stories bring them in. Furigana still shows.
+                    Words(reading.paragraphs.size + (piece as LessonPiece.Japanese).run, run, style.fontSize.value + 2, plain = true, cue = true)
+                } else {
+                    val text = (piece as? LessonPiece.English)?.text ?: (piece as LessonPiece.Japanese).text
+                    // A word at a time, so the line breaks between words as text would.
+                    for (w in Regex("\\S+\\s*|\\s+").findAll(text)) {
+                        // A lone kana or ending (る, ～た) gets romaji over it as a word would.
+                        val parts = Lessons.split(w.value)
+                        if (parts.none { it.first }) {
+                            Text(w.value, style = style, color = color, modifier = Modifier.flowText(w.value))
+                        } else Row(Modifier.flowText(w.value), verticalAlignment = Alignment.Bottom) {
+                            for ((japanese, part) in parts) {
+                                if (japanese) WrittenJapanese(part, reading.unreadKana, (style.fontSize.value + 2).sp, family, color = color, rubySize = rubySize)
+                                else Text(part, style = style, color = color)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    val then = state.then
+    // Opened before a chapter, the button on into it comes at the end of the main part, above "More on …",
+    // so opening that never puts it further off (#577). It used to stay pinned at the foot, which let a
+    // learner leave before reading the notes below the fold (#895). The scroll ends above the
+    // read-aloud bar, so it never shows half under it (#302).
+    @Composable
+    fun ReadButton(label: String, modifier: Modifier) {
+        PrimaryButton(onClick = onRead, modifier = modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+            Text(label, textAlign = TextAlign.Center)
+        }
+    }
+    val scroll = rememberScrollState()
+    Column(modifier) {
+        // Faded at the foot while there's more below, so a note under the fold reads as more to come (#995).
+        Column(
+            Modifier.weight(1f).fillMaxWidth().scrollWithFade(scroll, fade = 48.dp).padding(horizontal = 24.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Tag("Grammar", MaterialTheme.colorScheme.secondary)
+            val body = MaterialTheme.typography.bodyLarge
+            if (tilde != null && tildeFirst) Rich(tilde, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
+            for ((n, block) in blocks.withIndex()) {
+                // The first block folded under More: the row that opens it, then the rest only once it's open.
+                if (block.more && !blocks[n - 1].more) {
+                    then?.let { ReadButton(it.label, Modifier) }
+                    MoreRow(topic.page.title, more) { more = !more }
+                }
+                if (block.more && !more) continue
+                when (block) {
+                    is LessonBlock.Summary -> Rich(block.pieces, body)
+                    is LessonBlock.Note -> Rich(block.pieces, body)
+                    is LessonBlock.Line -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val speaker = reading.speakers.getOrNull(block.p)
+                        val label = reading.labels.getOrNull(block.p)
+                        val line = reading.paragraphs.getOrNull(block.p).orEmpty()
+                        KinsokuFlow(
+                            Modifier
+                                .fillMaxWidth()
+                                .readAsOne(spokenLine(speaker, line), lookUps(block.p, line), lookUp, newWords(line.filter(reading::isUnknown)))
+                                .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            quoteSize = if (speaker != null) size.sp else TextUnit.Unspecified,
+                        ) {
+                            // A lead line from a chapter (#534) says who speaks it, as "From your stories" does.
+                            label?.let {
+                                val name = TextStyle(fontSize = (size * NAME_RATIO).sp, fontFamily = family)
+                                SpeakerLabel(it, reading, name, rubySize, family, speakerColor(), Modifier.padding(end = (size * NAME_GAP).dp))
+                            }
+                            Words(block.p, line, size)
+                        }
+                        // A lesson's lines are a sentence each, in the order of their English.
+                        reading.story.translations.getOrNull(block.p)?.let {
+                            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    is LessonBlock.Forms -> FormsTable(block, reading, family, rubySize) {
+                        val cell = it.cell
+                        val run = reading.extra.getOrNull(cell.run)
+                        val p = reading.paragraphs.size + cell.run
+                        // A table shows forms, not words to learn, so it's in plain ink: red would mark some cells and not others.
+                        Box(Modifier.readAsOne(if (run.isNullOrEmpty()) spokenText(cell.text) else spokenWords(run), lookUps(p, run.orEmpty()), lookUp)) {
+                            when {
+                                run.isNullOrEmpty() -> WrittenJapanese(cell.text, reading.unreadKana, it.size.sp, family, rubySize = it.rubySize)
+                                joinsReading(run) -> JoinedWords(
+                                    run, reading, it.size.sp, it.rubySize, family,
+                                    marked = { i -> selected == (p to i) || (p to i) in lit },
+                                    onTap = { i -> onTap(p to i) },
+                                    onHold = { i -> onHold(p to i) },
+                                )
+                                else -> KinsokuFlow { Words(p, run, it.size, plain = true, ruby = it.rubySize, afters = it.afters) }
+                            }
+                        }
+                    }
+                }
+            }
+            if (tilde != null && !tildeFirst) {
+                MoreRow("～", tildeOpen, label = "What ～ means") { tildeOpen = !tildeOpen }
+                if (tildeOpen) Rich(tilde, MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (then == null && reading.fromStories.isNotEmpty()) {
+                Column(Modifier.padding(top = 8.dp)) {
+                    Text(
+                        "FROM YOUR STORIES",
+                        style = MaterialTheme.typography.labelMedium,
+                        letterSpacing = 1.5.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    )
+                    val nameColor = speakerColor()
+                    reading.fromStories.forEachIndexed { n, line ->
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.Top) {
+                            Column(Modifier.weight(1f)) {
+                                val lineSize = STORY_LINE_SIZE
+                                val place = reading.storyLineAt(n)
+                                KinsokuFlow(
+                                    Modifier.readAsOne(
+                                        spokenLine(line.speaker, line.words), lookUps(place, line.words), lookUp,
+                                        newWords(line.words.filter(reading::isUnknown)), onSentence = { onHold(place to 0) },
+                                    ),
+                                    quoteSize = if (line.speaker != null) lineSize.sp else TextUnit.Unspecified,
+                                ) {
+                                    line.label?.let {
+                                        val name = TextStyle(fontSize = (lineSize * NAME_RATIO).sp, fontFamily = family)
+                                        SpeakerLabel(it, reading, name, rubySize, family, nameColor, Modifier.padding(end = (lineSize * NAME_GAP).dp))
+                                    }
+                                    Words(place, line.words, lineSize)
+                                }
+                                Text(line.chapter, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            SayButton { onPlayLine(n) }
+                        }
+                    }
+                }
+            }
+            if (blocks.none { it.more }) then?.let { ReadButton(it.label, Modifier) }
+        }
+    }
+}
+
+/**
+ * Japanese written out rather than read as words (a lesson's る, a topic's
+ * title), with romaji over the kana in [unread] as the reader puts it over a
+ * word's, so a few letters of sound sit over it until its kana are practised.
+ */
+@Composable
+internal fun WrittenJapanese(
+    text: String,
+    unread: Set<String>,
+    size: TextUnit,
+    family: FontFamily,
+    modifier: Modifier = Modifier,
+    color: Color = LocalContentColor.current,
+    weight: FontWeight? = null,
+    rubySize: TextUnit = size * RUBY_RATIO,
+) {
+    val pieces = romajiPieces(text, unread)
+    if (pieces == null) {
+        Text(text, fontSize = size, fontFamily = family, fontWeight = weight, color = color, softWrap = false, modifier = modifier)
+        return
+    }
+    Row(modifier, verticalAlignment = Alignment.Bottom) {
+        for (piece in pieces) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(piece.ruby ?: " ", fontSize = rubySize, lineHeight = RUBY_LINE, fontFamily = family, color = color, maxLines = 1, softWrap = false)
+                Text(piece.base, fontSize = size, fontFamily = family, fontWeight = weight, color = color, softWrap = false)
+            }
+        }
+    }
+}
+
+/** The row that opens and closes what a grammar page folds under "More on [pattern]". */
+@Composable
+private fun MoreRow(pattern: String, open: Boolean, label: String = "More on $pattern", onClick: () -> Unit) {
+    Column {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clickable(onClickLabel = if (open) "Fold" else "Open", role = Role.Button, onClick = onClick)
+                .padding(vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                wholeWords(label),
+                fontFamily = Gothic,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.weight(1f),
+            )
+            Text(if (open) "▴" else "▾", fontSize = 14.sp, color = MaterialTheme.colorScheme.secondary)
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
