@@ -16,6 +16,9 @@ import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.KanaLesson
 import ca.danielpower.jstudy.core.KanaState
 import ca.danielpower.jstudy.core.Romaji
+import ca.danielpower.jstudy.core.Ruby
+import ca.danielpower.jstudy.core.cardRomaji
+import ca.danielpower.jstudy.data.FuriganaSegment
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.MetWord
 import ca.danielpower.jstudy.core.ReadLevel
@@ -69,11 +72,14 @@ internal fun reviewCard(card: Card, word: Word, mastery: Int, storySpelling: Str
     val reading = written ?: word.kana
     val kana = KanaCourse.unitsIn(reading).map { it.text }
     val unclear = kanaState?.unclear.orEmpty()
+    val spelling = if (written == null && word.showsKanji) word.furigana!!.map { Ruby(it.base, it.ruby) } else listOf(Ruby(reading, null))
+    val face = cardRomaji(spelling, kanaState?.unread.orEmpty())?.map { (piece, romaji) -> FuriganaSegment(piece.base, piece.ruby) to romaji }
     return ReviewCard(
         card, word, MasteryRules.furigana(mastery), mastery,
         written = written,
         romaji = Romaji.of(reading).takeIf { kana.any { it in unclear } },
         romajiOnFront = kanaState?.unread.orEmpty().let { unread -> kana.any { it in unread } },
+        face = face,
         asVerb = asVerb,
     )
 }

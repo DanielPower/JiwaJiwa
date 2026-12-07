@@ -57,8 +57,10 @@ object Romaji {
 
     /**
      * [text]'s sounds as a learner says them, a small っ joined to the sound it
-     * doubles: あっち is a, cchi (never a lone "t" to read as a sound of its
-     * own). A っ at the very end keeps its own mark.
+     * doubles: あっち is a, cchi, since the pane says the whole word. Over the
+     * text it's different ([romajiPieces]): there the doubling letter shows
+     * alone over an unpractised っ when you can read the kana after it ("c"
+     * over っ, ち left as kana). A っ at the very end keeps its own mark.
      */
     fun sounds(text: String): List<String> {
         val out = ArrayList<String>()
@@ -127,10 +129,14 @@ fun romajiPieces(text: String, unread: Set<String>): List<RubyPiece>? =
  * [word]'s pieces with romaji over the kana in [unread] (kana not practised
  * yet), or null when it has none. Kana get a sound each; furigana over a
  * kanji turns to romaji as a whole if any of its kana is unread (日本 is
- * "nihon", never "niほん"). An unread small っ shares its romaji with the kana
- * after it, so the doubling reads as one sound: "cchi" over っち, not a lone
- * "c" or "t". [next] is the text after the word, for a small っ at its very
- * end (言っ before ちゃ is i c).
+ * "nihon", never "niほん"). Only the kana you haven't practised get romaji,
+ * never the kana beside them, so a word you can almost read stays kana (#1172,
+ * #1176). An unread small っ shares its romaji with the kana after it when that
+ * one is unread too, so the doubling reads as one sound: "cchi" over っち.
+ * With the kana after it read, the っ has its doubling alone, "c" over っ and
+ * ち left as kana. A combination (きゃ) is one sound, all romaji or none.
+ * [next] is the text after the word, for a small っ at its very end (言っ
+ * before ちゃ is i c).
  */
 fun romajiPieces(word: ReadingWord, unread: Set<String>, next: String? = null): List<RubyPiece>? {
     if (unread.isEmpty()) return null
@@ -170,7 +176,7 @@ fun romajiPieces(word: ReadingWord, unread: Set<String>, next: String? = null): 
         when {
             i in kanji -> { flush(); out += kanji.getValue(i) }
             sound == null || segment !in unread -> plain.append(segment)
-            Romaji.isSmallTsu(segment) && pieceAfter?.second != null -> {
+            Romaji.isSmallTsu(segment) && pieceAfter?.second != null && pieceAfter.first in unread -> {
                 flush()
                 out += RubyPiece(segment + pieceAfter.first, sound + pieceAfter.second, romaji = true)
                 i++
@@ -181,6 +187,27 @@ fun romajiPieces(word: ReadingWord, unread: Set<String>, next: String? = null): 
     }
     flush()
     return out
+}
+
+/**
+ * A card face's [segments] (its spelling, a kanji's furigana over it) cut as the reader cuts a word
+ * for romaji ([romajiPieces]): each piece with its furigana kept, so the card can still hide it or say
+ * it, and the romaji drawn over it, or null for none. Null when none of its kana is in [unread]. A
+ * card front shows romaji only over the kana you haven't practised, as the reader does, never the
+ * whole reading: きれい with れ unread is き·re·い, not "kirei" (#1172).
+ */
+fun cardRomaji(segments: List<Ruby>, unread: Set<String>): List<Pair<Ruby, String?>>? {
+    val surface = segments.joinToString("") { it.base }
+    val particles = if (segments.all { it.ruby == null }) Romaji.particlesIn(surface) else emptyList()
+    val pieces = romajiPieces(ReadingWord(surface, surface, surface, WordKind.WORD, null, emptyList(), segments, particles = particles), unread) ?: return null
+    // Pieces never cross a segment, so each takes the furigana of the segment it starts in.
+    val starts = segments.runningFold(0) { at, s -> at + s.base.length }
+    var at = 0
+    return pieces.map { piece ->
+        val segment = segments[starts.indexOfLast { it <= at }.coerceAtMost(segments.lastIndex)]
+        at += piece.base.length
+        Ruby(piece.base, segment.ruby) to piece.ruby?.takeIf { piece.romaji }
+    }
 }
 
 /**

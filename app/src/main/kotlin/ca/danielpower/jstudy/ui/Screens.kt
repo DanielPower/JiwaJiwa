@@ -80,6 +80,7 @@ import ca.danielpower.jstudy.core.CardCount
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.FuriganaMode
 import ca.danielpower.jstudy.core.KanaCounts
+import ca.danielpower.jstudy.data.FuriganaSegment
 import ca.danielpower.jstudy.data.Summary
 import ca.danielpower.jstudy.data.Word
 import ca.danielpower.jstudy.data.levelLabel
@@ -615,7 +616,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                                     if (speakerBeside) Spacer(Modifier.width(SpeakerRoom))
                                     val tappable = face.showsKanji && state.current.furigana != FuriganaMode.OFF
                                     if (revealed) {
-                                        AnswerWord(state.current.card.id) { WordFace(face, showFurigana = true, asVerb = state.current.asVerb) }
+                                        AnswerWord(state.current.card.id) { WordFace(face, showFurigana = true, asVerb = state.current.asVerb, romaji = state.current.face) }
                                     } else {
                                         Box(
                                             modifier = if (!tappable) Modifier.asked(state.current.card.id, actions.reveal) else Modifier.takesFocus(state.current.card.id).clickable(
@@ -626,7 +627,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                                                 onClick = actions.toggleFurigana,
                                             ),
                                         ) {
-                                            WordFace(face, showFurigana = state.furiganaVisible, asVerb = state.current.asVerb, otherSpelling = false)
+                                            WordFace(face, showFurigana = state.furiganaVisible, asVerb = state.current.asVerb, otherSpelling = false, romaji = state.current.face)
                                         }
                                     }
                                     if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), onClick = say)
@@ -648,7 +649,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                     if (production) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Bottom) {
                             if (speakerBeside) Spacer(Modifier.width(SpeakerRoom))
-                            AnswerWord(state.current.card.id) { WordFace(face, showFurigana = true, asVerb = state.current.asVerb) }
+                            AnswerWord(state.current.card.id) { WordFace(face, showFurigana = true, asVerb = state.current.asVerb, romaji = state.current.face) }
                             if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), onClick = say)
                         }
                         CardRomaji(state.current, revealed = true)
@@ -762,17 +763,21 @@ internal fun gradeTapCounts(revealedAt: Long?, at: Long): Boolean = revealedAt !
 
 private const val FLIP_GAP = 300L
 
-/** The word's reading in romaji, for kana you're still learning: on the answer, and on the front for kana not practised yet. */
+/**
+ * The word's reading in romaji, for kana you're still learning, on the answer. The front never has it:
+ * there, romaji goes over only the kana not practised yet ([ReviewCard.face], #1172), and the line keeps
+ * its room so the word doesn't move when the answer shows.
+ */
 @Composable
 private fun CardRomaji(card: ReviewCard, revealed: Boolean) {
     val romaji = card.romaji ?: return
-    if (!revealed && !card.romajiOnFront) return
     Text(
         romaji,
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+            .then(if (revealed) Modifier else Modifier.alpha(0f).clearAndSetSemantics {}),
     )
 }
 
@@ -809,10 +814,11 @@ private fun QueueCount(label: String, value: Int, color: Color) {
  * A card's word, with furigana; [asVerb] adds a quieter (する) after a noun you've met as a verb ([WordSuffix.SURU], #808).
  * A word usually written in kana says "sometimes 何処" under it, unless [otherSpelling] is off: a card's front leaves it
  * out, as in week one it read as one more thing to learn (#1116), but keeps its room so the word doesn't move on reveal.
+ * [romaji] is the word cut for romaji over the kana not practised yet ([ReviewCard.face]), drawn in place of its spelling.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun WordFace(word: Word, showFurigana: Boolean, asVerb: Boolean = false, otherSpelling: Boolean = true) {
+internal fun WordFace(word: Word, showFurigana: Boolean, asVerb: Boolean = false, otherSpelling: Boolean = true, romaji: List<Pair<FuriganaSegment, String?>>? = null) {
     val suffix = WordSuffix.SURU.takeIf { asVerb }
     // The (する) is left out: it's smaller, and the word keeps its size.
     val length = word.display.length
@@ -824,16 +830,21 @@ internal fun WordFace(word: Word, showFurigana: Boolean, asVerb: Boolean = false
     }
     val segments = word.furigana
     if (word.showsKanji && segments != null) {
-        FuriganaText(segments, showFurigana, fontSize = size, suffix = suffix)
+        FuriganaText(romaji?.map { it.first } ?: segments, showFurigana, fontSize = size, suffix = suffix, romaji = romaji?.map { it.second })
     } else {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            // Keep the same height as a word with a reading row.
-            val ruby = size * RUBY_SCALE
-            Text(" ", fontSize = ruby, lineHeight = ruby * 1.15f, modifier = Modifier.clearAndSetSemantics {})
-            // Flowed, so a (する) that doesn't fit goes under the word, not inside it.
-            FlowRow(Modifier.japaneseSpeech(word.kana + suffix?.spoken.orEmpty()), horizontalArrangement = Arrangement.Center) {
-                Text(word.kana, fontSize = size, lineHeight = size * 1.2f, fontFamily = Gothic, fontWeight = FontWeight.Bold, softWrap = false, modifier = Modifier.alignByBaseline())
-                if (suffix != null) SuffixText(suffix, size, Modifier.alignByBaseline())
+            if (romaji != null) {
+                // Its unpractised kana with romaji over them, in the reading row a kanji word has.
+                FuriganaText(romaji.map { it.first }, showFurigana, fontSize = size, suffix = suffix, romaji = romaji.map { it.second })
+            } else {
+                // Keep the same height as a word with a reading row.
+                val ruby = size * RUBY_SCALE
+                Text(" ", fontSize = ruby, lineHeight = ruby * 1.15f, modifier = Modifier.clearAndSetSemantics {})
+                // Flowed, so a (する) that doesn't fit goes under the word, not inside it.
+                FlowRow(Modifier.japaneseSpeech(word.kana + suffix?.spoken.orEmpty()), horizontalArrangement = Arrangement.Center) {
+                    Text(word.kana, fontSize = size, lineHeight = size * 1.2f, fontFamily = Gothic, fontWeight = FontWeight.Bold, softWrap = false, modifier = Modifier.alignByBaseline())
+                    if (suffix != null) SuffixText(suffix, size, Modifier.alignByBaseline())
+                }
             }
             if (word.usuallyKana && word.kanji != null) {
                 // Usually written in kana, but the kanji spelling turns up too.

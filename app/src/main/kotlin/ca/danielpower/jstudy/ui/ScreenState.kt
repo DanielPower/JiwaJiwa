@@ -38,6 +38,7 @@ import ca.danielpower.jstudy.data.StoryReading
 import ca.danielpower.jstudy.data.Summary
 import ca.danielpower.jstudy.data.Word
 import ca.danielpower.jstudy.data.WordDetail
+import ca.danielpower.jstudy.data.FuriganaSegment
 import ca.danielpower.jstudy.data.WordStatus
 import kotlinx.coroutines.flow.first
 import ca.danielpower.jstudy.core.gateHeld
@@ -54,6 +55,11 @@ data class ReviewCard(
     val romaji: String? = null,
     /** And on the front too, while a kana in it hasn't been practised at all. */
     val romajiOnFront: Boolean = false,
+    /**
+     * The word as the card draws it, with romaji over only the kana not practised yet (きれい is
+     * き·re·い, never "kirei" on the front, #1172), else null: [ReviewCard.written]'s or the word's spelling.
+     */
+    val face: List<Pair<FuriganaSegment, String?>>? = null,
     /** A noun you've met as a verb with する in a story: headed 運転(する), so its gloss reads as the verb too (#808). */
     val asVerb: Boolean = false,
 )

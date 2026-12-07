@@ -47,10 +47,10 @@ class KanaDrillTest {
             listOf(RubyPiece("な", "na", true), RubyPiece("った", "tta", true)),
             romajiPieces(word("なっ" to null, "た" to null), all),
         )
-        // 笑った: the kanji's reading, then っ with the た it doubles.
+        // 笑った: the kanji's reading, then っ with the た it doubles, both unread.
         assertEquals(
             listOf(RubyPiece("笑", "わら"), RubyPiece("った", "tta", true)),
-            romajiPieces(word("笑" to "わら", "った" to null), setOf("っ")),
+            romajiPieces(word("笑" to "わら", "った" to null), setOf("っ", "た")),
         )
         // At the end of a word, only the next word's consonant: 言っ before ちゃ.
         assertEquals(
@@ -60,23 +60,64 @@ class KanaDrillTest {
     }
 
     @Test
-    fun `an unread small tsu shares its romaji with the kana it doubles`() {
-        val tsu = setOf("っ")
-        fun over(kana: String) = romajiPieces(word(kana to null), tsu)
-        assertEquals(listOf(RubyPiece("あ", null), RubyPiece("っち", "cchi", true)), over("あっち"))
-        assertEquals(listOf(RubyPiece("が", null), RubyPiece("っこ", "kko", true), RubyPiece("う", null)), over("がっこう"))
-        assertEquals(listOf(RubyPiece("い", null), RubyPiece("っさ", "ssa", true), RubyPiece("い", null)), over("いっさい"))
-        assertEquals(listOf(RubyPiece("き", null), RubyPiece("って", "tte", true)), over("きって"))
-        assertEquals(listOf(RubyPiece("い", null), RubyPiece("っぱ", "ppa", true), RubyPiece("い", null)), over("いっぱい"))
-        assertEquals(listOf(RubyPiece("ま", null), RubyPiece("っちゃ", "ccha", true)), over("まっちゃ"))
-        assertEquals(listOf(RubyPiece("チケ", null), RubyPiece("ット", "tto", true)), romajiPieces(word("チケット" to null), setOf("ッ")))
+    fun `an unread small tsu shares its romaji with the kana it doubles when that kana is unread too`() {
+        fun over(kana: String, unread: Set<String>) = romajiPieces(word(kana to null), unread)
+        assertEquals(listOf(RubyPiece("あ", null), RubyPiece("っち", "cchi", true)), over("あっち", setOf("っ", "ち")))
+        assertEquals(listOf(RubyPiece("が", null), RubyPiece("っこ", "kko", true), RubyPiece("う", null)), over("がっこう", setOf("っ", "こ")))
+        assertEquals(listOf(RubyPiece("い", null), RubyPiece("っさ", "ssa", true), RubyPiece("い", null)), over("いっさい", setOf("っ", "さ")))
+        assertEquals(listOf(RubyPiece("き", null), RubyPiece("って", "tte", true)), over("きって", setOf("っ", "て")))
+        assertEquals(listOf(RubyPiece("い", null), RubyPiece("っぱ", "ppa", true), RubyPiece("い", null)), over("いっぱい", setOf("っ", "ぱ")))
+        assertEquals(listOf(RubyPiece("ま", null), RubyPiece("っちゃ", "ccha", true)), over("まっちゃ", setOf("っ", "ちゃ")))
+        assertEquals(listOf(RubyPiece("チケ", null), RubyPiece("ット", "tto", true)), romajiPieces(word("チケット" to null), setOf("ッ", "ト")))
         // At the end of a word there's nothing to share: the stop shows as an apostrophe.
-        assertEquals(listOf(RubyPiece("あ", null), RubyPiece("っ", "'", true)), over("あっ"))
+        assertEquals(listOf(RubyPiece("あ", null), RubyPiece("っ", "'", true)), over("あっ", setOf("っ")))
         // With the kana after it unread too, the pair still reads as one.
         assertEquals(
             listOf(RubyPiece("あ", "a", true), RubyPiece("っち", "cchi", true)),
             romajiPieces(word("あっち" to null), setOf("あ", "っ", "ち")),
         )
+    }
+
+    @Test
+    fun `a small tsu before a kana you can read has its doubling alone, and the kana stays kana`() {
+        val tsu = setOf("っ", "ッ")
+        fun over(kana: String) = romajiPieces(word(kana to null), tsu)
+        // Student's あっち: ち is known, so only the っ is covered (#1176).
+        assertEquals(listOf(RubyPiece("あ", null), RubyPiece("っ", "c", true), RubyPiece("ち", null)), over("あっち"))
+        assertEquals(listOf(RubyPiece("が", null), RubyPiece("っ", "k", true), RubyPiece("こう", null)), over("がっこう"))
+        assertEquals(listOf(RubyPiece("ま", null), RubyPiece("っ", "c", true), RubyPiece("ちゃ", null)), over("まっちゃ"))
+        assertEquals(listOf(RubyPiece("チケ", null), RubyPiece("ッ", "t", true), RubyPiece("ト", null)), over("チケット"))
+        assertEquals(
+            listOf(RubyPiece("笑", "わら"), RubyPiece("っ", "t", true), RubyPiece("た", null)),
+            romajiPieces(word("笑" to "わら", "った" to null), tsu),
+        )
+        // A read っ before an unread kana stays kana; the kana after it has its own sound.
+        assertEquals(listOf(RubyPiece("あっ", null), RubyPiece("ち", "chi", true)), romajiPieces(word("あっち" to null), setOf("ち")))
+    }
+
+    @Test
+    fun `a combination or a long mark gets romaji only as a whole unread sound`() {
+        // きゃ is one sound: all romaji while it's unread, none once read, whatever き alone is.
+        assertEquals(listOf(RubyPiece("きゃ", "kya", true), RubyPiece("く", null)), romajiPieces(word("きゃく" to null), setOf("きゃ")))
+        assertNull(romajiPieces(word("きゃく" to null), setOf("き")))
+        // ー says the vowel before it, over the mark alone.
+        assertEquals(listOf(RubyPiece("コ", null), RubyPiece("ー", "o", true), RubyPiece("ヒ", null), RubyPiece("ー", "i", true)), romajiPieces(word("コーヒー" to null), setOf("ー")))
+    }
+
+    @Test
+    fun `a card front has romaji only over the kana you haven't practised`() {
+        // きれい with れ unread: き and い stay kana, not "kirei" (#1172).
+        assertEquals(
+            listOf(Ruby("き", null) to null, Ruby("れ", null) to "re", Ruby("い", null) to null),
+            cardRomaji(listOf(Ruby("きれい", null)), setOf("れ")),
+        )
+        // 来る with る unread: the kanji keeps its furigana for the card to hide or show.
+        assertEquals(listOf(Ruby("来", "く") to null, Ruby("る", null) to "ru"), cardRomaji(listOf(Ruby("来", "く"), Ruby("る", null)), setOf("る")))
+        // With く unread, the kanji's whole reading is romaji, as in the stories.
+        assertEquals(listOf(Ruby("来", "く") to "ku", Ruby("る", null) to null), cardRomaji(listOf(Ruby("来", "く"), Ruby("る", null)), setOf("く")))
+        // A set phrase's は is the particle.
+        assertEquals("wa", cardRomaji(listOf(Ruby("こんばんは", null)), setOf("は"))!!.last().second)
+        assertNull(cardRomaji(listOf(Ruby("きれい", null)), setOf("あ")))
     }
 
     @Test
