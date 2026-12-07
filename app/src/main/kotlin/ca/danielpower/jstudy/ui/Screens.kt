@@ -1020,6 +1020,10 @@ internal fun kanaCheckLine(kana: KanaCounts?): String? = kana?.laterAt?.let {
 internal fun studyMoreLine(production: Boolean): String =
     "Study more brings tomorrow's reviews forward" + (if (production) ", with any English → Japanese cards waiting." else ".")
 
+/** "1 answer today, 100% right", under the done screen's title. */
+internal fun doneAnswersLine(answers: Int, correct: Int): String =
+    "${if (answers == 1) "1 answer" else "$answers answers"} today, ${100 * correct / answers}% right"
+
 @Composable
 private fun DoneScreen(summary: Summary, moreProduction: Boolean, onStudyMore: () -> Unit, onHome: () -> Unit) {
     Column(
@@ -1038,9 +1042,8 @@ private fun DoneScreen(summary: Summary, moreProduction: Boolean, onStudyMore: (
         Text(reviewDoneTitle(summary), style = MaterialTheme.typography.headlineMedium)
         kanaCheckLine(summary.kana)?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
         if (summary.reviewedToday > 0) {
-            val accuracy = 100 * summary.correctToday / summary.reviewedToday
             Text(
-                "${summary.reviewedToday} answers today, $accuracy% right",
+                doneAnswersLine(summary.reviewedToday, summary.correctToday),
                 style = MaterialTheme.typography.bodyLarge,
             )
         }

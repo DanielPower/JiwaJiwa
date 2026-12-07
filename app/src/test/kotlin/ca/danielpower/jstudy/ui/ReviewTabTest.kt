@@ -46,6 +46,12 @@ class ReviewTabTest {
     }
 
     @Test
+    fun `the done screen counts one answer in the singular`() {
+        assertEquals("1 answer today, 100% right", doneAnswersLine(1, 1))
+        assertEquals("3 answers today, 66% right", doneAnswersLine(3, 2))
+    }
+
+    @Test
     fun `a chapter left part way is still named`() {
         assertEquals("Finish Ch. 1 to start reviewing its words", beforeFirstLine("Ch. 1", learnsKana = true))
     }
