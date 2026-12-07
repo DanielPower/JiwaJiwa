@@ -163,10 +163,10 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | 瀬川さん (a guest, 28) | 颯太 Sota | Fish official | `c496c7d0e93640a59a0befd78b47f39e` | Fish Official |
 | ヒロミ (Segawa-san's girlfriend, 27) | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
 | 杉本さん (a guest, about seventy-five) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
-| オトハ (narrates Strings, 20) | 結衣 Yui | Fish official | `88b4365cf39d46e980f07cce0dab0478` | Fish Official |
+| オトハ (narrates Wood and String, 20) | 結衣 Yui | Fish official | `88b4365cf39d46e980f07cce0dab0478` | Fish Official |
 | エイジ (the puppet show's voices and music, 29) | 陽翔 Haruto | Fish official | `8fb06bac5bff4f51936abd2a36df1535` | Fish Official |
 | 根本さん (runs the puppet show, 46) | きょうこ Kyoko | Fish official | `b2d9d8db057042688a5e318b8f405bc2` | Fish Official |
-| ジンベエ (the tanuki puppet, voiced by 根本さん) | きょうこ Kyoko | Fish official | `b2d9d8db057042688a5e318b8f405bc2` | Fish Official |
+| ジンベエ (the tanuki puppet, voiced by 根本さん) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
 | セツコさん (lives in a care home, about ninety) | おばあちゃん | Community | `757a7431e2534fe2a1d7be563e6f5452` | Kanazawa Yu (`9202904e8f9640d78ccd259046e98aff`) |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
@@ -526,13 +526,15 @@ grandmothers, so she adds nothing there. The names are each at least two kana
 from every name in the stories (宇野 was renamed 久保: one kana from ウメ), and
 none starts with the first kana of anyone in the foundation or core cast.
 
-Strings (#1196), a library story from The Interview (`core-4`), has its own
+Wood and String (#1196), a library story from The Interview (`core-4`), has its own
 cast. オトハ, 20, narrates, so she is 結衣 Yui, young and dry, as she is, and
 the story's `narrator` is set to it; on the core walk Yui is only Sora's
 sister ハナ. エイジ, 29, is 陽翔 Haruto, a young man's voice heard on the core
-walk only in library stories. 根本さん, 46, is きょうこ Kyoko, and so is ジンベエ,
-the puppet she speaks through: his lines are her performance, so they're
-recorded in her voice, never a voice of their own. セツコさん, about ninety,
+walk only in library stories. 根本さん, 46, is きょうこ Kyoko. ジンベエ, the puppet she
+speaks through, is 拓也 Takuya, an older man's voice: the story calls his
+voice low, like a man's, and hers small, a woman's, so the two have to sound
+apart; his cast line and the note at his first lines say it's her
+performance. セツコさん, about ninety,
 is the community おばあちゃん voice, already on the DAN-50 list for the
 other grandmothers, so she adds nothing there. The hospital's staff are
 女の人, the unnamed women's voice, and the children 子供. The names are each
