@@ -203,7 +203,7 @@ internal fun FinishLink(toLeft: Boolean, onClick: () -> Unit, modifier: Modifier
             .fillMaxHeight()
             .padding(horizontal = 8.dp)
             .clip(WashiShape)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),

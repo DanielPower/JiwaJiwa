@@ -1,5 +1,7 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -278,7 +280,7 @@ internal fun LessonPage(
                                 }
                                 Text(line.chapter, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            SayButton { onPlayLine(n) }
+                            SayButton(label = "Play this line") { onPlayLine(n) }
                         }
                     }
                 }
@@ -383,6 +385,7 @@ private fun MoreRow(pattern: String, open: Boolean, label: String = "More on $pa
             Modifier
                 .fillMaxWidth()
                 .clickable(onClickLabel = if (open) "Fold" else "Open", role = Role.Button, onClick = onClick)
+                .semantics { stateDescription = if (open) "Expanded" else "Collapsed" }
                 .padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -394,7 +397,7 @@ private fun MoreRow(pattern: String, open: Boolean, label: String = "More on $pa
                 color = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.weight(1f),
             )
-            Text(if (open) "▴" else "▾", fontSize = 14.sp, color = MaterialTheme.colorScheme.secondary)
+            Text(if (open) "▴" else "▾", fontSize = 14.sp, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.clearAndSetSemantics {})
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }

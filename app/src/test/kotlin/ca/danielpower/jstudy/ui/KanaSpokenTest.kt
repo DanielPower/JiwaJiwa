@@ -61,10 +61,10 @@ class KanaSpokenTest {
     @Test
     fun `the question is read first, announced, and nothing is disabled`() {
         show()
-        compose.onNodeWithText("Kana → sound. あ").assert(readFirst)
+        compose.onNodeWithText("Kana to sound. あ").assert(readFirst)
         compose.onAllNodes(disabled).assertCountEquals(0)
         step.value = KanaStep.Ask(byKana.copy(unit = KanaCourse.unit("い")!!, prompt = "い", answer = "i"), 1, false)
-        compose.onNodeWithText("Kana → sound. い").assert(readFirst)
+        compose.onNodeWithText("Kana to sound. い").assert(readFirst)
     }
 
     @Test
@@ -100,20 +100,20 @@ class KanaSpokenTest {
     fun `asked by sound, the speaker and can't listen stay buttons of their own`() {
         step.value = KanaStep.Ask(bySound, 0, false)
         show()
-        compose.onNodeWithText("Sound → kana. Pick the kana you hear").assert(readFirst)
+        compose.onNodeWithText("Sound to kana. Pick the kana you hear").assert(readFirst)
         compose.onNodeWithContentDescription("Play it again").assertHasClickAction()
         compose.onNodeWithText("Can't listen now").assertHasClickAction()
     }
 
     @Test
     fun `asked by sound, the card doesn't give the sound away`() {
-        assertEquals("Sound → kana. Pick the kana you hear", kanaCardSays(bySound, null, answered = false))
+        assertEquals("Sound to kana. Pick the kana you hear", kanaCardSays(bySound, null, answered = false))
         assertEquals("Wrong. あ is a. You picked い, i", kanaCardSays(bySound, "い", answered = true))
     }
 
     @Test
     fun `a mark is asked and answered in its word`() {
-        assertEquals("Word → sound. もっと. How is it said?", kanaCardSays(mark, null, answered = false))
+        assertEquals("Word to sound. もっと. How is it said?", kanaCardSays(mark, null, answered = false))
         assertEquals("Wrong. もっと is motto. っ doubles the next sound. You picked mota", kanaCardSays(mark, "mota", answered = true))
     }
 }

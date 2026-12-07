@@ -1,5 +1,9 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -176,7 +180,7 @@ fun DictionaryScreen(state: Screen.Dictionary, vm: AppViewModel, listState: Lazy
                                 Text("Kanji", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 for (k in kanji) {
                                     Box(
-                                        Modifier.defaultMinSize(40.dp, 40.dp).border(1.dp, MaterialTheme.colorScheme.outline, WashiShape).clickable {
+                                        Modifier.defaultMinSize(40.dp, 40.dp).border(1.dp, MaterialTheme.colorScheme.outline, WashiShape).clickable(role = Role.Button) {
                                             keyboard?.hide()
                                             vm.openKanji(k)
                                         },
@@ -246,7 +250,7 @@ internal fun GrammarListRow(title: String, titleEn: String, seen: Boolean, taugh
         Modifier
             .fillMaxWidth()
             .then(
-                if (seen) Modifier.clickable(onClick = onOpen)
+                if (seen) Modifier.clickable(role = Role.Button, onClick = onOpen)
                 else Modifier.semantics(mergeDescendants = true) { contentDescription = GrammarOpens.spoken(patternName(title), inSentence(titleEn), opens.orEmpty()) },
             )
             .padding(horizontal = 24.dp, vertical = 12.dp),
@@ -289,7 +293,7 @@ internal fun GrammarListRow(title: String, titleEn: String, seen: Boolean, taugh
 private fun DictionaryRowItem(row: DictionaryRow, onClick: () -> Unit) {
     val e = row.entry
     Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = 12.dp),
+        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -364,7 +368,7 @@ fun WordScreen(state: Screen.WordPage, vm: AppViewModel) {
                     // The word and its speaker take all the room the level leaves: a long reading needs it.
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
                         Box(Modifier.weight(1f, fill = false)) { WordFace(word, showFurigana = true) }
-                        SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp)) { vm.sayWord(word.kana) }
+                        SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), "Say ${word.kana}") { vm.sayWord(word.kana) }
                     }
                     LevelSeal(levelLabel(word.jlpt), Modifier.padding(start = 12.dp, bottom = 12.dp))
                 }
@@ -498,6 +502,9 @@ fun WordScreen(state: Screen.WordPage, vm: AppViewModel) {
                                 if (direction == Direction.RECOGNITION) "JP→EN" else "EN→JP",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.clearAndSetSemantics {
+                                    text = AnnotatedString(if (direction == Direction.RECOGNITION) "Japanese to English" else "English to Japanese")
+                                },
                             )
                             Spacer(Modifier.width(12.dp))
                             AnswerMark(entry.correct, size = 22.dp)
@@ -536,7 +543,7 @@ fun WordScreen(state: Screen.WordPage, vm: AppViewModel) {
 private fun StoryUseRow(use: StoryUse, onOpen: () -> Unit, onPlay: () -> Unit) {
     val seal = MaterialTheme.colorScheme.primary
     val nameColor = speakerColor()
-    Row(Modifier.fillMaxWidth().clickable(onClick = onOpen), verticalAlignment = Alignment.Top) {
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen), verticalAlignment = Alignment.Top) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 if (use.series.single) use.series.title else "${use.series.title}, ch. ${use.chapter.number}",
@@ -564,7 +571,7 @@ private fun StoryUseRow(use: StoryUse, onOpen: () -> Unit, onPlay: () -> Unit) {
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        if (use.line != null) SayButton(Modifier.padding(start = 8.dp), onClick = onPlay)
+        if (use.line != null) SayButton(Modifier.padding(start = 8.dp), "Play this line", onPlay)
     }
 }
 
@@ -596,7 +603,7 @@ private fun CardLine(label: String, card: Card, clock: StudyClock) {
     }
     // The date goes under the direction when they don't fit side by side.
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 12.dp))
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 12.dp).saidPlainly(label))
         Text(due, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

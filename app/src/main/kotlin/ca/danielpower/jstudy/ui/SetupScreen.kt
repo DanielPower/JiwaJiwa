@@ -211,11 +211,11 @@ private fun RomajiExample() {
     if (large) Column(Modifier.padding(top = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         before()
         // The same arrow turned: the story fonts are cut down to characters already used.
-        Text("→", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.rotate(90f))
+        Text("→", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.rotate(90f).clearAndSetSemantics {})
         after()
     } else Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
         before()
-        Text("→", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 26.dp))
+        Text("→", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 26.dp).clearAndSetSemantics {})
         after()
     }
 }

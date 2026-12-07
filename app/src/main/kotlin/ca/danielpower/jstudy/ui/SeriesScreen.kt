@@ -1,5 +1,8 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -104,7 +107,10 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
         if (folded.isNotEmpty()) {
             item(key = "at-level") {
                 Row(
-                    Modifier.fillMaxWidth().clip(WashiShape).clickable { foldOpen = !foldOpen }.padding(horizontal = 8.dp, vertical = 12.dp),
+                    Modifier.fillMaxWidth().clip(WashiShape)
+                        .clickable(role = Role.Button) { foldOpen = !foldOpen }
+                        .semantics { stateDescription = if (foldOpen) "Expanded" else "Collapsed" }
+                        .padding(horizontal = 8.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
@@ -114,7 +120,7 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
                     }
                     Icon(
                         if (foldOpen) WashiIcons.Up else WashiIcons.Down,
-                        contentDescription = if (foldOpen) "Hide" else "Show",
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp),
                     )
@@ -237,12 +243,13 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
                 .fillMaxWidth()
                 .clip(WashiShape)
                 .background(if (next) MaterialTheme.colorScheme.surfaceContainerLow else Color.Transparent)
-                .clickable(onClick = onClick)
+                .clickable(role = Role.Button, onClick = onClick)
                 // Read once as a whole, "Chapter 4, Welcome home. Locked. Read chapter 2 first.", not the lock icon again.
                 .then(
                     if (!locked) Modifier
                     else Modifier.clearAndSetSemantics {
                         contentDescription = listOfNotNull("Chapter ${entry.chapter.number}, ${sentence(entry.chapter.story.title)}", "Locked.", reason?.let(::sentence)).joinToString(" ")
+                        role = Role.Button
                         onClick(label = "Show why") { onClick(); true }
                     },
                 )

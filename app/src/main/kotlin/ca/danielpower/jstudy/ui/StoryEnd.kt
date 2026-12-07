@@ -259,7 +259,7 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long,
         val isNew = words === impact.seen
         Column {
             Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(label, style = MaterialTheme.typography.bodyLarge, color = color, modifier = Modifier.weight(1f))
+                Text(label, style = MaterialTheme.typography.bodyLarge, color = color, modifier = Modifier.weight(1f).saidPlainly(label))
                 Text((if (isNew) words.count { it.id !in knewNew } else words.size).toString(), style = MaterialTheme.typography.titleMedium)
             }
             if (isNew && pace != null) Box(Modifier.padding(bottom = 6.dp)) { PaceMeter(pace) }
@@ -289,7 +289,7 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long,
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, onClick: () -> Unit, knew: Boolean? = null, onKnew: () -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val faded = if (knew == true) 0.55f else 1f
         // A meaning that won't fit on the line beside the word goes under it, up to two lines, rather than being
         // cut short (#302) or squeezed into a narrow column beside it (#378).

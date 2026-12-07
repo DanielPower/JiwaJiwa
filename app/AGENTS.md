@@ -158,6 +158,13 @@ rest on colour alone: they carry ○ and ×, or their names.
 
 ## Screen readers
 
+Anything you can tap that isn't a Material button takes `Role.Button`, or
+TalkBack doesn't say it's one. `SayButton` takes a label naming what it says
+("Say ついに"), seals and ▾ › are hidden, and a line written with an arrow
+goes through `saidPlainly` (`ui/SpokenSymbols.kt`), which speaks "a → b" as
+"a to b". The kana done page puts its buttons before the chart with
+`traversalIndex` (#1153, #1154).
+
 A grammar lesson lays words out one `Text` each, so each paragraph, example
 line and forms cell is one stop (`ui/LessonSpeech.kt`, #676): its text, with
 a "Look up …" action a word, its Japanese said by the pinned readings

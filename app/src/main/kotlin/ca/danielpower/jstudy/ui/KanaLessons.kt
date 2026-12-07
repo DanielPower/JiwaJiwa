@@ -1,5 +1,9 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -188,7 +192,7 @@ private fun Katakana(vm: AppViewModel) {
                             .heightIn(min = 64.dp)
                             .clip(WashiShape)
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
-                            .clickable { vm.sayKana(katakana) },
+                            .clickable(role = Role.Button) { vm.sayKana(katakana) },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
@@ -241,7 +245,7 @@ private fun Para(text: String, top: Dp = 0.dp, bottom: Dp = 0.dp, small: Boolean
         if (largeText()) whole.replace(KANA_SOUND, "$1\u00a0") else whole,
         if (small) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
         if (small) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
-        Modifier.padding(top = top, bottom = bottom),
+        Modifier.padding(top = top, bottom = bottom).saidPlainly(text),
     )
 }
 
@@ -250,7 +254,7 @@ private fun Para(text: String, top: Dp = 0.dp, bottom: Dp = 0.dp, small: Boolean
 private fun PairRow(plain: String, marked: String, label: String, line: String?, vm: AppViewModel) {
     val say = { vm.sayKanas(listOf(plain, marked)) }
     Row(
-        Modifier.fillMaxWidth().clip(WashiShape).clickable(onClick = say).padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().clip(WashiShape).clickable(role = Role.Button, onClick = say).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -261,14 +265,14 @@ private fun PairRow(plain: String, marked: String, label: String, line: String?,
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         ) {
             Text(tightKana(plain), fontFamily = Gothic, fontSize = 34.sp, lineHeight = 50.sp)
-            Text("→", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("→", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics { text = AnnotatedString("to") })
             Text(tightKana(marked), fontFamily = Gothic, fontSize = 34.sp, lineHeight = 50.sp)
         }
         Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            if (line != null) Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.saidPlainly(label))
+            if (line != null) Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.saidPlainly(line))
         }
-        SayButton(onClick = say)
+        SayButton(label = "Say $plain, $marked", onClick = say)
     }
 }
 
@@ -287,7 +291,7 @@ private fun Words(words: List<Word>, vm: AppViewModel, top: Dp = 4.dp) {
         words.forEachIndexed { i, word ->
             if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(
-                Modifier.fillMaxWidth().clickable { vm.sayKana(word.text) }.padding(vertical = 6.dp),
+                Modifier.fillMaxWidth().clickable(role = Role.Button) { vm.sayKana(word.text) }.padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -296,7 +300,7 @@ private fun Words(words: List<Word>, vm: AppViewModel, top: Dp = 4.dp) {
                     Text(word.romaji, style = MaterialTheme.typography.titleSmall)
                     Text(word.meaning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                SayButton { vm.sayKana(word.text) }
+                SayButton(label = "Say ${word.text}") { vm.sayKana(word.text) }
             }
         }
     }

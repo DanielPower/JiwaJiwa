@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -357,13 +358,13 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
 /** The link to Stats: 48 dp tall to touch, while the row stays the height of its text. */
 @Composable
 internal fun StatsLink(onClick: () -> Unit) {
-    Box(Modifier.reachTo(48.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.reachTo(48.dp).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
         Text(
             "Stats ›",
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp).saidPlainly("Stats ›"),
         )
     }
 }
@@ -432,13 +433,13 @@ private fun KanaSection(summary: Summary, vm: AppViewModel) {
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
                 color = colors.primary,
-                modifier = Modifier.clickable { vm.openDictionary(kana = true) }.padding(horizontal = 8.dp, vertical = 4.dp),
+                modifier = Modifier.clickable(role = Role.Button) { vm.openDictionary(kana = true) }.saidPlainly("Chart ›").padding(horizontal = 8.dp, vertical = 4.dp),
             )
         }
         if (kana == null) {
             // The day the last kana came clear.
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Box(Modifier.size(44.dp).stampGrain().border(2.dp, colors.primary, RoundedCornerShape(4.dp)), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(44.dp).stampGrain().border(2.dp, colors.primary, RoundedCornerShape(4.dp)).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
                     Text("済", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = colors.primary)
                 }
                 Text("All ${summary.kanaLearned} kana clear", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -479,7 +480,7 @@ private fun KanaSection(summary: Summary, vm: AppViewModel) {
 private fun DoneSeal() {
     val seal = MaterialTheme.colorScheme.primary
     Box(
-        Modifier.size(88.dp).stampGrain().border(3.dp, seal, RoundedCornerShape(6.dp)),
+        Modifier.size(88.dp).stampGrain().border(3.dp, seal, RoundedCornerShape(6.dp)).clearAndSetSemantics {},
         contentAlignment = Alignment.Center,
     ) {
         Text("済", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 52.sp, color = seal)
@@ -527,6 +528,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
     // A (する) takes about two characters' room, so 運転(する) has its speaker under it, as a longer word does.
     val speakerBeside = revealed && face.display.length + (if (state.current.asVerb) 2 else 0) <= 3
     val say = { actions.say(word.kana) }
+    val sayLabel = "Say ${word.kana}"
 
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -633,7 +635,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                                             WordFace(face, showFurigana = state.furiganaVisible, asVerb = state.current.asVerb, otherSpelling = false, romaji = state.current.face)
                                         }
                                     }
-                                    if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), onClick = say)
+                                    if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), sayLabel, say)
                                 }
                                 CardRomaji(state.current, revealed)
                                 if (!revealed && face.showsKanji && state.current.furigana == FuriganaMode.HIDDEN) {
@@ -653,7 +655,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Bottom) {
                             if (speakerBeside) Spacer(Modifier.width(SpeakerRoom))
                             AnswerWord(state.current.card.id) { WordFace(face, showFurigana = true, asVerb = state.current.asVerb, romaji = state.current.face) }
-                            if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), onClick = say)
+                            if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), sayLabel, say)
                         }
                         CardRomaji(state.current, revealed = true)
                     } else {
@@ -671,7 +673,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                     }
                     // The word's page; Back comes back to this card.
                     TextButton(onClick = { actions.openWord(word.id) }, modifier = Modifier.align(Alignment.End)) {
-                        Text("Full entry →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                        Text("Full entry →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.saidPlainly("Full entry →"))
                     }
                 }
                 val rule = MaterialTheme.colorScheme.onSurface
@@ -698,13 +700,13 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                             }
                             Column(Modifier.align(Alignment.Top).padding(start = 12.dp), horizontalAlignment = Alignment.End) {
                                 LevelSeal(levelLabel(word.jlpt), tilted = true)
-                                if (revealed && !speakerBeside) SayButton(Modifier.padding(top = 8.dp), onClick = say)
+                                if (revealed && !speakerBeside) SayButton(Modifier.padding(top = 8.dp), sayLabel, say)
                             }
                         }
                     } else {
                         Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                if (revealed && !speakerBeside) SayButton(onClick = say)
+                                if (revealed && !speakerBeside) SayButton(label = sayLabel, onClick = say)
                                 Spacer(Modifier.weight(1f))
                                 LevelSeal(levelLabel(word.jlpt), tilted = true)
                             }
@@ -804,7 +806,8 @@ private fun CardTopper(label: String, production: Boolean) {
         modifier = Modifier
             .fillMaxWidth()
             .background(if (production) colors.primary else colors.secondary)
-            .padding(horizontal = 24.dp, vertical = 8.dp),
+            .padding(horizontal = 24.dp, vertical = 8.dp)
+            .saidPlainly(label),
     )
 }
 
@@ -1000,7 +1003,7 @@ private fun DoneScreen(summary: Summary, moreProduction: Boolean, onStudyMore: (
     ) {
         if (!summary.nothingDueYet) {
             Box(
-                Modifier.size(88.dp).border(3.dp, MaterialTheme.colorScheme.primary, WashiShape),
+                Modifier.size(88.dp).border(3.dp, MaterialTheme.colorScheme.primary, WashiShape).clearAndSetSemantics {},
                 contentAlignment = Alignment.Center,
             ) {
                 Text("済", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 52.sp, color = MaterialTheme.colorScheme.primary)
@@ -1024,8 +1027,14 @@ private fun DoneScreen(summary: Summary, moreProduction: Boolean, onStudyMore: (
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
+            modifier = Modifier.saidPlainly(studyMoreLine(moreProduction)),
         )
     }
+}
+
+/** What a screen reader says for Coming up's bars: "Tuesday 12, Wednesday 0, …", from tomorrow (#1154). */
+internal fun comingUpSaid(days: List<Int>, today: Long): String = days.withIndex().joinToString(", ") { (i, n) ->
+    "${LocalDate.ofEpochDay(today + 1 + i).dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale.ENGLISH)} $n"
 }
 
 /**
@@ -1052,24 +1061,27 @@ private fun ComingUp(days: List<Int>, today: Long) {
                 modifier = Modifier.align(Alignment.CenterVertically),
             )
         }
-        Row(Modifier.fillMaxWidth().height(36.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            for (n in days) {
-                Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.BottomCenter) {
-                    // A hairline for an empty day, so it still shows where it is.
-                    val bar = if (n == 0) Modifier.height(2.dp) else Modifier.fillMaxHeight(n / max.toFloat())
-                    Box(bar.fillMaxWidth().background(if (n == 0) MaterialTheme.colorScheme.outlineVariant else verdigris, RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp)))
+        val said = comingUpSaid(days, today)
+        Column(Modifier.clearAndSetSemantics { contentDescription = said }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth().height(36.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                for (n in days) {
+                    Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.BottomCenter) {
+                        // A hairline for an empty day, so it still shows where it is.
+                        val bar = if (n == 0) Modifier.height(2.dp) else Modifier.fillMaxHeight(n / max.toFloat())
+                        Box(bar.fillMaxWidth().background(if (n == 0) MaterialTheme.colorScheme.outlineVariant else verdigris, RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp)))
+                    }
                 }
             }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            days.indices.forEach { i ->
-                Text(
-                    LocalDate.ofEpochDay(today + 1 + i).dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale.ENGLISH),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = muted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1f),
-                )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                days.indices.forEach { i ->
+                    Text(
+                        LocalDate.ofEpochDay(today + 1 + i).dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale.ENGLISH),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = muted,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
     }

@@ -181,7 +181,8 @@ private fun HomeHeader(today: Long, onSettings: () -> Unit) {
         // The seal grows with its character, so large text isn't cut off by it.
         val seal = with(LocalDensity.current) { maxOf(36.dp, 22.sp.toDp() * 1.35f) }
         Box(
-            Modifier.size(seal).background(MaterialTheme.colorScheme.primary, WashiShape),
+            // Decoration: unnamed, a screen reader would land on it and say "学" (#1154).
+            Modifier.size(seal).background(MaterialTheme.colorScheme.primary, WashiShape).clearAndSetSemantics {},
             contentAlignment = Alignment.Center,
         ) {
             Text("学", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = MaterialTheme.colorScheme.onPrimary)
@@ -359,7 +360,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
-                .let { if (c.onClick != null) it.clickable(onClickLabel = c.clickLabel, onClick = c.onClick) else it }
+                .let { if (c.onClick != null) it.clickable(onClickLabel = c.clickLabel, role = Role.Button, onClick = c.onClick) else it }
                 .drawBehind {
                     c.progress?.let { done ->
                         val bar = 3.dp.toPx()
@@ -407,7 +408,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
 @Composable
 internal fun OrLine(alt: String, onClick: () -> Unit) {
     val link = SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
-    HeldLine("or $alt", Modifier.clickable(onClick = onClick).padding(horizontal = 2.dp, vertical = 4.dp)) { line, modifier ->
+    HeldLine("or $alt", Modifier.clickable(role = Role.Button, onClick = onClick).padding(horizontal = 2.dp, vertical = 4.dp)) { line, modifier ->
         Text(
             buildAnnotatedString {
                 append(line)
@@ -456,7 +457,7 @@ internal fun WaitsLine(wait: WordsWait, onClick: () -> Unit) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = "Show which words", onClick = onClick)
+            .clickable(onClickLabel = "Show which words", role = Role.Button, onClick = onClick)
             // Read as a sentence, without the arrow.
             .semantics { contentDescription = "$line." }
             .padding(horizontal = 2.dp, vertical = 4.dp),
@@ -674,7 +675,8 @@ private fun DoneStamp() {
     val seal = MaterialTheme.colorScheme.primary
     Text(
         "済",
-        modifier = Modifier.stampGrain().border(2.dp, seal, RoundedCornerShape(4.dp)).padding(horizontal = 8.dp, vertical = 1.dp),
+        // The card's words say it's done.
+        modifier = Modifier.stampGrain().border(2.dp, seal, RoundedCornerShape(4.dp)).padding(horizontal = 8.dp, vertical = 1.dp).clearAndSetSemantics {},
         fontFamily = Gothic,
         fontWeight = FontWeight.Bold,
         fontSize = 20.sp,
@@ -753,7 +755,7 @@ private fun MiddleOrBelow(start: @Composable () -> Unit, middle: @Composable () 
 @Composable
 private fun WeekArrow(icon: ImageVector, description: String, enabled: Boolean, onClick: () -> Unit) {
     Box(
-        Modifier.size(32.dp).clickable(enabled = enabled, onClick = onClick).alpha(if (enabled) 1f else 0.3f),
+        Modifier.size(32.dp).clickable(enabled = enabled, role = Role.Button, onClick = onClick).alpha(if (enabled) 1f else 0.3f),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = description, modifier = Modifier.size(18.dp))
@@ -1160,7 +1162,7 @@ internal fun Chip(
         Modifier
             .background(background, WashiShape)
             .border(1.dp, border, WashiShape)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .then(if (kind != null) Modifier.semantics { stateDescription = kind } else Modifier)
             .padding(horizontal = 8.dp, vertical = 3.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
