@@ -85,6 +85,7 @@ import ca.danielpower.jstudy.data.holds
 import ca.danielpower.jstudy.data.library
 import ca.danielpower.jstudy.data.libraryOrder
 import ca.danielpower.jstudy.data.libraryStory
+import ca.danielpower.jstudy.data.passedChapters
 import ca.danielpower.jstudy.data.pastFoundation
 import ca.danielpower.jstudy.data.started
 import ca.danielpower.jstudy.core.branchStatus
@@ -184,7 +185,8 @@ internal fun openLibrary(path: List<SeriesEntry>, liked: Set<String>, place: Rea
     val past = pastFoundation(path)
     val candidates = path.filter { e -> e.library && e.chapters.firstOrNull { !it.atLevel }?.ready == true && e.readCount == 0 && !holds(e, place) }
     val byId = candidates.associateBy { it.series.id }
-    return Library.offers(Library.rank(candidates.mapIndexed { i, e -> libraryStory(e, i, place) }, liked, past), past).map { byId.getValue(it.id) }
+    val passed = passedChapters(path)
+    return Library.offers(Library.rank(candidates.mapIndexed { i, e -> libraryStory(e, i, place, passed) }, liked, past), past).map { byId.getValue(it.id) }
 }
 
 /**
@@ -285,7 +287,7 @@ private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryVie
     val past = pastFoundation(state.path)
     // A story set in the foundation waits, under "Opens as you learn", until you've read the scene it carries on from.
     // One that just opened comes near the top for a few days, marked "New" (#904).
-    val ordered = libraryOrder(open.filter { it.series.id !in state.sceneWaits }, state.liked, past, state.place, state.opened, state.now)
+    val ordered = libraryOrder(open.filter { it.series.id !in state.sceneWaits }, state.liked, past, state.place, passedChapters(state.path), state.opened, state.now)
     val (finished, unfinished) = ordered.partition { it.finished }
     val locked = state.path.filter { it.library && (!it.shown || it.series.id in state.sceneWaits) && !it.atLevel && it.chapters.isNotEmpty() }
     if (unfinished.isEmpty() && finished.isEmpty() && finishedPath.isEmpty() && locked.isEmpty()) return

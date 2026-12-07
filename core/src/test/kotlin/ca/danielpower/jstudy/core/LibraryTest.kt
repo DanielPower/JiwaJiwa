@@ -16,7 +16,8 @@ class LibraryTest {
         words: Int = 3,
         lastRead: Long = 0,
         openedAt: Long? = null,
-    ) = LibraryStory(id, genres, early, set, started, finished, nothingNew, if (nothingNew) 0 else words, order, lastRead, openedAt)
+        ahead: Boolean = false,
+    ) = LibraryStory(id, genres, early, set, started, finished, nothingNew, if (nothingNew) 0 else words, order, lastRead, openedAt, ahead)
 
     private val day = 24 * 60 * 60 * 1000L
 
@@ -68,6 +69,33 @@ class LibraryTest {
     fun `something new comes before nothing new, then fewer new words, then the newest`() {
         val stories = listOf(story("easy", 1, nothingNew = true), story("many", 2, words = 6), story("few", 3, words = 2), story("few-newer", 4, words = 2))
         assertEquals(listOf("few-newer", "few", "many", "easy"), ids(Library.rank(stories, emptySet(), pastFoundation = true)))
+    }
+
+    @Test
+    fun `a story whose from you've reached comes before one written for later on the path, after the genres you like`() {
+        // A learner at The List, liking Everyday (#1072): Night School starts from the end of The Interview, 14 chapters
+        // on, but its first chapter already fits. It used to take For you's fifth place from The First Bus on the newest-first tie.
+        val now = 100 * day
+        val stories = listOf(
+            story("umbrella", 1, genres = listOf("mystery", "everyday"), words = 1, openedAt = now),
+            story("inn", 2, genres = listOf("everyday", "travel"), words = 2, openedAt = now),
+            story("haru", 3, words = 3, openedAt = now),
+            story("curry", 4, genres = listOf("food"), words = 1, openedAt = now),
+            story("boxes", 5, genres = listOf("mystery", "everyday"), words = 2, openedAt = now),
+            story("guard", 6, genres = listOf("mystery", "everyday"), words = 4, openedAt = now),
+            story("bus", 7, words = 4, openedAt = now),
+            story("night", 8, words = 4, openedAt = now, ahead = true),
+        )
+        assertEquals(
+            listOf("umbrella", "boxes", "inn", "haru", "bus", "guard", "night", "curry"),
+            ids(Library.rank(stories, setOf("everyday"), pastFoundation = true, now = now)),
+        )
+        // A genre you like still comes first, and a story you're reading keeps its place.
+        val liked = listOf(stories[2], stories[7].copy(genres = listOf("food")))
+        assertEquals(listOf("night", "haru"), ids(Library.rank(liked, setOf("food"), pastFoundation = true)))
+        assertEquals("night", Library.rank(stories.map { if (it.id == "night") it.copy(started = true) else it }, setOf("everyday"), pastFoundation = true, now = now).first().id)
+        // Home's "or New story" goes by the same order.
+        assertEquals(listOf("umbrella", "boxes", "inn", "haru", "bus"), ids(Library.offers(Library.rank(stories, setOf("everyday"), pastFoundation = true), pastFoundation = true)).take(5))
     }
 
     @Test
