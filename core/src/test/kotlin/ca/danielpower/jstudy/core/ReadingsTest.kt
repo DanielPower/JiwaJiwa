@@ -69,6 +69,29 @@ class ReadingsTest {
         assertTrue(Furigana.shows(name, 0, isNew = false, readings = met))
     }
 
+    private fun bare(word: ReadingWord, barePassed: Boolean, mastery: Int = 50) =
+        Furigana.shows(word, mastery, isNew = false, readings = ReadingsMet(emptySet(), dictionary), barePassed = barePassed)
+
+    @Test
+    fun `a word past known keeps its furigana until a card has tested it bare`() {
+        assertTrue(bare(kuruPlain, barePassed = false))
+        assertTrue(bare(atoDe, barePassed = false, mastery = 80))
+        assertFalse(bare(kuruPlain, barePassed = true))
+        assertFalse(bare(atoDe, barePassed = true, mastery = 80))
+    }
+
+    @Test
+    fun `passing bare doesn't hide furigana below known or over a reading not met`() {
+        assertTrue(bare(kuruPlain, barePassed = true, mastery = 39))
+        assertTrue(bare(konai, barePassed = true))
+    }
+
+    @Test
+    fun `a word written in kana has no reading to wait for`() {
+        val kana = ReadingWord("くる", "来る", "くる", WordKind.WORD, kuru, emptyList(), listOf(Ruby("くる", null)))
+        assertEquals(bare(kana, barePassed = true), bare(kana, barePassed = false))
+    }
+
     @Test
     fun `a word with no dictionary furigana or another spelling counts as met`() {
         val readings = ReadingsMet(emptySet(), mapOf(kuru to listOf(Ruby("くる", null))))

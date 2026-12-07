@@ -103,7 +103,12 @@ sealed interface Screen {
         val revealedAt: Long? = null,
         /** How far through the sitting, kana before the cards included (#1118). */
         val progress: SittingCue = SittingCue.NONE,
-    ) : Screen
+        /** Whether the front had no reading over the word when the answer showed, so a Right lets stories hide it (#1117). */
+        val shownBare: Boolean = false,
+    ) : Screen {
+        /** Whether the front shows the word with nothing over it to read it by: no furigana, and no romaji. */
+        val frontBare: Boolean get() = !furiganaVisible && !current.romajiOnFront
+    }
 
     /** Only learning steps remain and none is due yet. */
     data class Waiting(val dueAt: Long, val counts: ReviewCounts) : Screen

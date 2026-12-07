@@ -78,6 +78,30 @@ class CardsTest {
     }
 
     @Test
+    fun `a bare right passes a card, a bare wrong takes it back, and a card with its reading shown changes nothing`() {
+        val now = at("2026-10-14T12:00")
+        val card = Card(id = 1, wordId = 7, direction = Direction.RECOGNITION, state = CardState.REVIEW, stability = 8.0, difficulty = 5.0, lastReviewAt = at("2026-10-06T12:00"))
+        val progress = WordProgress(7, mastery = MasteryRules.fromStability(8.0))
+        val right = reviewer.answer(card, progress, correct = true, now = now, bare = true).card
+        assertTrue(right.barePassed)
+        assertFalse(reviewer.answer(card, progress, correct = false, now = now, bare = true).card.barePassed)
+        assertFalse(reviewer.answer(card, progress, correct = true, now = now).card.barePassed)
+        assertFalse(reviewer.answer(right, progress, correct = false, now = now, bare = true).card.barePassed)
+        assertTrue(reviewer.answer(right, progress, correct = false, now = now).card.barePassed)
+        // An English → Japanese card never shows the word's reading to test.
+        assertFalse(reviewer.answer(card.copy(direction = Direction.PRODUCTION), progress, correct = true, now = now, bare = true).card.barePassed)
+    }
+
+    @Test
+    fun `a word marked known, imported or filled in by level counts as passed bare`() {
+        val now = at("2026-10-10T20:00")
+        val card = Card(id = 1, wordId = 7, direction = Direction.RECOGNITION)
+        assertTrue(reviewer.markKnown(card, WordProgress(7), 50, now, Random(1)).card.barePassed)
+        assertTrue(reviewer.markKnown(card, WordProgress(7), 50, now, Random(1), StartSource.IMPORT).card.barePassed)
+        assertTrue(reviewer.markKnownFor(card, WordProgress(7), 15, 3, now).card.barePassed)
+    }
+
+    @Test
     fun `reading a due word in a story raises mastery less than a right answer`() {
         val now = at("2026-10-14T12:00")
         val card = Card(1, 7, Direction.RECOGNITION, CardState.REVIEW, stability = 10.0, difficulty = 5.0,

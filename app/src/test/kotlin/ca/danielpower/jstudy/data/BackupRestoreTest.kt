@@ -2,6 +2,9 @@ package ca.danielpower.jstudy.data
 
 import android.database.sqlite.SQLiteDatabase
 import ca.danielpower.jstudy.core.Direction
+import ca.danielpower.jstudy.core.LogKind
+import ca.danielpower.jstudy.core.MasteryRules
+import ca.danielpower.jstudy.core.StartSource
 import ca.danielpower.jstudy.core.MetWord
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -141,6 +144,52 @@ class BackupRestoreTest {
         // The next chapter read fills it in.
         repo.finishChapter(fixture.saved("alpha/two"), now + 86_400_000L, emptySet(), emptySet())
         assertEquals(MetWord("猫"), repo.metWord(101))
+    }
+
+    private fun barePassed(word: Long) = store.wordStatuses().getValue(word).barePassed
+
+    @Test
+    fun `a backup keeps which cards have passed bare`() {
+        study()
+        val card = store.cards("word_id = 102 AND direction = ?", arrayOf(Direction.RECOGNITION.value.toString()), "id").single()
+        repo.answer(card, correct = true, now = now + 120_000, bare = true)
+        val bytes = backup()
+        repo.resetAll()
+
+        repo.importBackup(ByteArrayInputStream(bytes))
+        assertTrue(barePassed(102))
+        assertTrue(!barePassed(101))
+    }
+
+    @Test
+    fun `a version 16 backup restores with a card passed where a right answer came past known, or the word was known`() {
+        study()
+        fun cardOf(word: Long) = store.cards("word_id = $word AND direction = ?", arrayOf(Direction.RECOGNITION.value.toString()), "id").single().id
+        val (cat, dog, see) = listOf(cardOf(101), cardOf(102), cardOf(103))
+        // Version 16's card table, before bare passes (#1117).
+        val old = edited(backup()) { db ->
+            fun log(card: Long, correct: Int, before: Int, kind: Int = 0) = db.execSQL(
+                "INSERT INTO review_log (card_id, reviewed_at, day, correct, state_before, state_after, stability, difficulty, due_at, mastery_before, mastery_after, kind) " +
+                    "VALUES ($card, $now, 20000, $correct, 2, 2, 10.0, 5.0, $now, $before, $before, $kind)",
+            )
+            log(cat, correct = 1, before = MasteryRules.HIDE_AT)
+            log(dog, correct = 0, before = 60)
+            log(dog, correct = 1, before = MasteryRules.HIDE_AT - 1)
+            // Read past known in a story: a read isn't a card's test.
+            log(dog, correct = 1, before = 50, kind = LogKind.READ.value)
+            db.execSQL("UPDATE card SET start_source = ${StartSource.LEVEL.value} WHERE id = $see")
+            db.execSQL("CREATE TABLE card16 AS SELECT id, word_id, direction, state, step, stability, difficulty, due_at, last_review_at, reps, lapses, introduced_day, start_source, sort_key, suspended, met_spelling, met_sense, met_gloss FROM card")
+            db.execSQL("DROP TABLE card")
+            db.execSQL("ALTER TABLE card16 RENAME TO card")
+            db.version = 16
+        }
+        repo.resetAll()
+
+        repo.importBackup(ByteArrayInputStream(old))
+        assertEquals(ProgressStore.VERSION, store.readableDatabase.version)
+        assertTrue(barePassed(101))
+        assertTrue(!barePassed(102))
+        assertTrue(barePassed(103))
     }
 
     @Test

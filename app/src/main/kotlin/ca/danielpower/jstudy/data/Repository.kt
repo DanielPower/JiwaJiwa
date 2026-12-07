@@ -383,7 +383,8 @@ class Repository internal constructor(
 
     fun progress(wordId: Long): WordProgress = store.progress(wordId)
 
-    fun answer(card: Card, correct: Boolean, now: Long): Pair<Answer, Undo> = store.writing {
+    /** [bare]: the card's front showed no reading over the word ([Card.barePassed]). */
+    fun answer(card: Card, correct: Boolean, now: Long, bare: Boolean = false): Pair<Answer, Undo> = store.writing {
         val settings = settings()
         val reviewer = Reviewer(Fsrs(), clock(settings))
         val before = store.progress(card.wordId)
@@ -392,7 +393,7 @@ class Repository internal constructor(
         val row = store.fillRow(card.wordId)
         val first = card.direction == Direction.RECOGNITION && card.startSource == StartSource.LEVEL && row?.answered == null
         val filled = first && row == null
-        save(card, before, reviewer.answer(card, before, correct, now, random, filled), reviewer, now, first, row)
+        save(card, before, reviewer.answer(card, before, correct, now, random, filled, bare), reviewer, now, first, row)
     }
 
     /** Saves [answer]; [first] says it was a filled word's first answer ([ProgressStore.answerFirst]), its row [fillBefore]. */
