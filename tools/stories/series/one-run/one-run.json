@@ -1,0 +1,28 @@
+{
+  "title": "One run",
+  "plot": "Subaru doesn't swing, and walks. Then the other team throws the ball away again and again, and he keeps running. The whole school is on its feet.",
+  "senses": {"一点": 3},
+  "paragraphs": [
+    [["バットは、思ったより重かった。", "The bat was heavier than I'd thought."], ["後ろで、学校のみんなが見ている。", "Behind me, the whole school was watching."], ["何人いるか、数えられなかった。", "I couldn't count how many."]],
+    [["一つ。", "One."], ["悪いボール。", "A bad ball."], ["僕は、打たなかった。", "I didn't swing."]],
+    [["二つ。", "Two."], ["悪いボール。", "A bad ball."]],
+    [["三つ。", "Three."], ["いいボール。", "A good one."], ["でも、打たなかった。", "I didn't swing anyway."]],
+    [["四つ。", "Four."], ["悪いボール。", "A bad ball."]],
+    [["そして、もう一つ。", "And one more."], ["……悪いボール。", "…A bad ball."]],
+    [["星野先生|「フォアボールです！」", "\"That's a walk!\""], ["ゴウスケ|「いいぞ、スバル！」", "\"Way to go, Subaru!\""], ["一年の男の子|「スバル先輩！」", "\"Subaru-senpai!\""]],
+    [["先輩と呼ばれたのは、初めてだった。", "It was the first time anyone had called me senpai."]],
+    [["僕は、バットを置いて、白い所まで歩いて、そこに立った。", "I put down the bat, walked to the white bag, and stood on it."], ["打たないで、歩いて行ける。", "You can walk without hitting."], ["あの本は、本当だった。", "The book was right."]],
+    [["次のボールは、高く飛んで、相手の後ろに行った。", "The next pitch went high, behind their catcher.", {"senses": {"相手": 3}}], ["ゴウスケ|「スバル、走って！」", "\"Subaru, run!\""]],
+    [["僕は、走った。", "I ran."], ["相手が、ボールを投げた。", "They threw the ball."], ["ボールは、僕の足に当たって、遠くに行った。", "It hit my foot and rolled far away."], ["僕は、また走った。", "I ran again."]],
+    [["もう一度、相手が投げた。", "They threw it once more."], ["ボールは、誰もいない所に飛んで行った。", "It flew to where nobody was."]],
+    [["僕は、走った。", "I ran."], ["足が、自分の足じゃないみたいだった。", "My legs didn't feel like my own."]],
+    [["そして、僕は、最後の白い所の上に立っていた。", "And then I was standing on the last white plate."]],
+    [["一点。", "One run."], ["三年で、三十三の試合。", "Three years, thirty-three games."], ["その、初めての一点だ。", "And this was the first run."]],
+    [["後ろで、学校のみんなが、全員立っていた。", "Behind us, the whole school was on its feet."], ["ゴウスケ先輩は、大きい声を出していた。", "Gosuke was yelling."], ["星野先生の本は、下に落ちていた。", "Hoshino-sensei's book was on the ground."], ["先生は、手を上げていた。", "He had both hands in the air."], ["化学の先生が、こんなに大きい声を出すのを、初めて聞いた。", "I'd never heard a chemistry teacher make that much noise."]],
+    [["ゴウスケ|「スバル！点、取ったぞ！」", "\"Subaru! You got a run!\""]],
+    [["次は、ゴウスケ先輩だった。", "Next up was Gosuke."], ["先輩は、来たボールを、全部打ちに行った。", "He swung at every ball that came."], ["そして、一回も当たらなかった。", "And didn't hit it once."]],
+    [["試合は、終わった。", "The game was over."], ["相手は十二点。", "Them, twelve."], ["こっちは、一点。", "Us, one."]],
+    [["ゴウスケ|「……最後は、打ちたかったんだよ。」", "\"…I wanted to swing on the last one.\""], ["先輩は、泣きながら、笑っていた。", "He was laughing and crying at the same time."]],
+    [["僕は、ノートを開けた。", "I opened the notebook."], ["ゼロの横に、初めて「1」を書いた。", "Next to the zeros, for the first time, I wrote a 1."], ["手が震えて、字が少し大きくなった。", "My hand was shaking, and it came out a little big."]]
+  ]
+}
