@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -469,6 +470,7 @@ private fun PicksRow(liked: List<String>, onClick: () -> Unit) {
         modifier = Modifier
             .clip(WashiShape)
             .clickable(onClickLabel = "Pick what you like to read", role = Role.Button, onClick = onClick)
+            .saidPlainly(text)
             .heightIn(min = 48.dp)
             .wrapContentHeight(Alignment.CenterVertically)
             .padding(vertical = 4.dp),
@@ -510,7 +512,7 @@ private fun LibraryNoteCard(onPick: () -> Unit, onDone: () -> Unit) {
 @Composable
 private fun LibraryChips(genres: List<Genre>, selected: String, onSelect: (String) -> Unit) {
     val chips = listOf(LibraryView.FOR_YOU to "For you") + genres.map { it.id to it.label } + (LibraryView.ALL to "All")
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for ((id, label) in chips) WashiChip(selected = id == selected, onClick = { onSelect(id) }, label = label)
     }
 }
@@ -657,7 +659,7 @@ private fun BranchRow(entry: SeriesEntry, origin: String?, lines: Map<String, Li
             .clip(WashiShape)
             .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -686,7 +688,7 @@ private fun AtLevelRow(entry: SeriesEntry, lines: Map<String, LinePreview>, onCl
             .clip(WashiShape)
             .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -711,7 +713,7 @@ private fun LockedRow(entry: SeriesEntry, first: ChapterEntry, scene: String? = 
             .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
             // Waiting on its scene, there's nothing to learn that would open it: no sheet.
-            .then(if (scene == null) Modifier.clickable(onClick = onClick) else Modifier.semantics(mergeDescendants = true) {})
+            .then(if (scene == null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier.semantics(mergeDescendants = true) {})
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -770,7 +772,7 @@ internal fun PathRow(
             // Drawn, not a child filling an intrinsic height, which a FlowRow below measures short (#444).
             .drawBehind { if (bar) drawRect(seal, size = Size(3.dp.toPx(), size.height)) }
             .border(if (lead) 2.dp else 1.dp, if (lead) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.outlineVariant, WashiShape)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
     ) {
         Column(
             Modifier.padding(start = if (bar) 19.dp else 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp),
@@ -1024,7 +1026,7 @@ private fun NothingNewRow(entry: ChapterEntry, line: LinePreview?, follows: Stri
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {

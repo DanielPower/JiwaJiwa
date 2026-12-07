@@ -319,7 +319,7 @@ class ScreenSemanticsTest {
         await<Screen.Stories> { !it.picking }
         compose.onNode(hasScrollToKeyAction()).performScrollToKey("label:Library")
         compose.waitForIdle()
-        assertTrue("no link to pick", nodes().any { it.said() == "Pick what you like ›" && it.tappable() })
+        assertTrue("no link to pick", nodes().any { it.said() == "Pick what you like" && it.tappable() })
     }
 
     @Ignore("#682: each reading direction's name comes after its sample, read a character at a time")

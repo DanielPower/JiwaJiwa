@@ -127,9 +127,9 @@ class ChartSemanticsTest {
     @Test
     fun `the Stats link is 48 dp to touch`() {
         show { Box(Modifier.testTag("row")) { StatsLink {} } }
-        compose.onNodeWithText("Stats ›").assertHasClickAction().assertHeightIsAtLeast(48.dp)
+        compose.onNodeWithText("Stats").assertHasClickAction().assertHeightIsAtLeast(48.dp)
         // The row it sits in is no taller than its text and padding.
-        val link = compose.onNodeWithText("Stats ›").getUnclippedBoundsInRoot()
+        val link = compose.onNodeWithText("Stats").getUnclippedBoundsInRoot()
         assertTrue(compose.onNodeWithTag("row").getUnclippedBoundsInRoot().height < link.height)
     }
 }

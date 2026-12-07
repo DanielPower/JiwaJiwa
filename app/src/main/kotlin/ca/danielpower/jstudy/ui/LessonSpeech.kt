@@ -33,7 +33,7 @@ internal fun spokenWords(words: List<ReadingWord>): AnnotatedString = japanese(w
 
 /** A lesson's written text, its Japanese (a lone る, ～た) marked as Japanese. */
 internal fun spokenText(written: String): AnnotatedString = buildAnnotatedString {
-    for ((isJapanese, part) in Lessons.split(written)) append(if (isJapanese) japanese(part) else AnnotatedString(part))
+    for ((isJapanese, part) in Lessons.split(written)) append(if (isJapanese) japanese(part) else AnnotatedString(part.replace("→", "to")))
 }
 
 /** A line of Japanese as it's said, after its speaker's name. */

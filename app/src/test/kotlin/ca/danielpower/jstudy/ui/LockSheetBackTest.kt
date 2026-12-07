@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.window.Dialog
@@ -136,20 +137,23 @@ class LockSheetBackTest {
 
     private fun foldRow() = compose.onNodeWithText("ITS NEW WORDS", substring = true)
 
+    /** A word's chip, read once by its description: the word, its reading and meaning (#1153). */
+    private fun chip(title: String) = compose.onNodeWithContentDescription("$title, ", substring = true)
+
     @Test
     fun `Back from a word opened on a lock sheet keeps its words unfolded`() {
         start()
         val before = openSheet()
         val word = folding.words.first()
-        compose.onNodeWithText(word.title).assertDoesNotExist()
+        chip(word.title).assertDoesNotExist()
         foldRow().performClick()
-        compose.onNodeWithText(word.title).performClick()
+        chip(word.title).performClick()
         await<Screen.WordPage>()
 
         vm.closeWord()
         val back = await<Screen.Stories> { it.lock != null }
         assertEquals(before.visit, back.visit)
-        compose.onNodeWithText(word.title).assertExists()
+        chip(word.title).assertExists()
     }
 
     @Test
@@ -157,13 +161,13 @@ class LockSheetBackTest {
         start()
         val first = openSheet()
         foldRow().performClick()
-        compose.onNodeWithText(folding.words.first().title).assertExists()
+        chip(folding.words.first().title).assertExists()
 
         vm.goHome()
         await<Screen.Home>()
         val again = openSheet()
         assertNotEquals(first.visit, again.visit)
-        compose.onNodeWithText(folding.words.first().title).assertDoesNotExist()
+        chip(folding.words.first().title).assertDoesNotExist()
     }
 
     @Test
@@ -172,7 +176,7 @@ class LockSheetBackTest {
         start(restoration)
         val first = openSheet()
         foldRow().performClick()
-        compose.onNodeWithText(folding.words.first().title).assertExists()
+        chip(folding.words.first().title).assertExists()
 
         // The process dies on Read: the saved state outlives it, the view model doesn't.
         val saved = SavedStateHandle(handle.keys().associateWith { handle.get<Any?>(it) })
@@ -181,6 +185,6 @@ class LockSheetBackTest {
         await<Screen.Home>()
         val again = openSheet()
         assertNotEquals(first.visit, again.visit)
-        compose.onNodeWithText(folding.words.first().title).assertDoesNotExist()
+        chip(folding.words.first().title).assertDoesNotExist()
     }
 }

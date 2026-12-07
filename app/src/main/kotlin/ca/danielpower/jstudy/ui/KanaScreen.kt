@@ -169,7 +169,7 @@ internal fun exampleLine(text: String, e: KanaExample): String =
 @Composable
 internal fun KanaRow(text: String, label: String, lines: List<String>, onSay: (() -> Unit)?) {
     Row(
-        Modifier.fillMaxWidth().clip(WashiShape).clickable(enabled = onSay != null) { onSay?.invoke() }.padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().clip(WashiShape).clickable(enabled = onSay != null, role = Role.Button.takeIf { onSay != null }) { onSay?.invoke() }.padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -177,11 +177,11 @@ internal fun KanaRow(text: String, label: String, lines: List<String>, onSay: ((
         val width = with(LocalDensity.current) { maxOf(76.dp, 34.sp.toDp() * 2 + 4.dp) }
         Text(tightKana(text), fontFamily = Gothic, fontSize = if (text.length > 1) 34.sp else 44.sp, lineHeight = 50.sp, modifier = Modifier.width(width), textAlign = TextAlign.Center)
         Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.saidPlainly(label))
             // An arrow stays with both its sounds, and a Japanese word stays whole.
-            for (line in lines) MarkedText(wholeWords(line.replace(" → ", "\u00a0→\u00a0")), MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
+            for (line in lines) MarkedText(wholeWords(line.replace(" → ", "\u00a0→\u00a0")), MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant, Modifier.saidPlainly(line))
         }
-        if (onSay != null) SayButton(onClick = onSay)
+        if (onSay != null) SayButton(label = "Say $label", onClick = onSay)
     }
 }
 
@@ -206,7 +206,7 @@ internal fun LookAlike(notes: List<KanaLookNote>, onSay: (String) -> Unit) {
                 Row {
                     for (text in listOf(note.kana) + note.like) {
                         Column(
-                            Modifier.width(with(LocalDensity.current) { maxOf(44.dp, 34.sp.toDp() + 4.dp) }).clip(WashiShape).clickable { onSay(text) },
+                            Modifier.width(with(LocalDensity.current) { maxOf(44.dp, 34.sp.toDp() + 4.dp) }).clip(WashiShape).clickable(role = Role.Button) { onSay(text) },
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Text(tightKana(text), fontFamily = Gothic, fontSize = 34.sp, lineHeight = 42.sp)
@@ -369,7 +369,7 @@ internal fun KanaQuestionPage(
                 } else if (q.listen) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(
-                            Modifier.size(96.dp).clip(WashiShape).clickable { onSay(q.unit.text) },
+                            Modifier.size(96.dp).clip(WashiShape).clickable(role = Role.Button) { onSay(q.unit.text) },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(WashiIcons.Sound, contentDescription = "Play it again", tint = colors.primary, modifier = Modifier.size(64.dp))
@@ -417,9 +417,9 @@ private val KANA_RUN = Regex("[\u3041-\u30ff]+")
 internal fun kanaCardSays(q: KanaQuestion, wrongPick: String?, answered: Boolean): String {
     if (!answered) {
         return when {
-            q.listen -> "Sound → kana. Pick the kana you hear"
-            q.unit.mark -> "Word → sound. ${q.prompt}. How is it said?"
-            else -> "Kana → sound. ${q.prompt}"
+            q.listen -> "Sound to kana. Pick the kana you hear"
+            q.unit.mark -> "Word to sound. ${q.prompt}. How is it said?"
+            else -> "Kana to sound. ${q.prompt}"
         }
     }
     val right = if (q.unit.mark) "${q.prompt} is ${q.answer}" else "${q.unit.text} is ${q.unit.romaji}"
@@ -556,7 +556,15 @@ private const val MISS_WAIT = 2500L
 @Composable
 private fun KanaDone(step: KanaStep.Done, vm: AppViewModel) {
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        // A screen reader has Close, then the buttons, then the page: the chart is a stop a kana, and they'd be
+        // behind them all (#1154). The chart can't just go last, as it scrolls with the words above it.
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp).semantics {
+                isTraversalGroup = true
+                traversalIndex = -2f
+            },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             WashiIconButton(WashiIcons.Close, "Close", vm::closeKana)
         }
         Column(
@@ -579,7 +587,10 @@ private fun KanaDone(step: KanaStep.Done, vm: AppViewModel) {
             KanaChartView(step.chart, vm::sayKana, legend = true, modifier = Modifier.padding(top = 8.dp))
         }
         Column(
-            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 8.dp),
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 8.dp).semantics {
+                isTraversalGroup = true
+                traversalIndex = -1f
+            },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // One next step and at most one quiet link (#927): the cards the sitting goes on to, else Done.
@@ -803,7 +814,7 @@ private fun ChartCell(unit: KanaUnit, chart: KanaChart, onSay: (String) -> Unit)
             .background(background)
             .border(1.dp, colors.outlineVariant, WashiShape)
             .semantics { stateDescription = said }
-            .clickable(enabled = !unit.mark) { onSay(unit.text) }
+            .clickable(enabled = !unit.mark, role = Role.Button.takeIf { !unit.mark }) { onSay(unit.text) }
             .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,

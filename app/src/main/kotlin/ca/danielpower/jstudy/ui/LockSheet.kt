@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -88,13 +89,13 @@ internal fun LockSheet(lock: LockInfo, vm: AppViewModel, folds: LockFolds) {
                 Modifier
                     .fillMaxWidth()
                     .clip(WashiShape)
-                    .clickable { if (first.ready) { vm.closeLock(); vm.openStory(first.story.id) } else vm.showLock(first.chapter.story.id) }
+                    .clickable(role = Role.Button) { if (first.ready) { vm.closeLock(); vm.openStory(first.story.id) } else vm.showLock(first.chapter.story.id) }
                     .padding(vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text("Ch. ${first.chapter.number} · ${first.chapter.story.title}", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                Text("›", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("›", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             return@Column
@@ -112,13 +113,13 @@ internal fun LockSheet(lock: LockInfo, vm: AppViewModel, folds: LockFolds) {
                     Modifier
                         .fillMaxWidth()
                         .clip(WashiShape)
-                        .then(if (open == null) Modifier else Modifier.clickable { vm.closeLock(); vm.openStory(open.story.id) })
+                        .then(if (open == null) Modifier else Modifier.clickable(role = Role.Button) { vm.closeLock(); vm.openStory(open.story.id) })
                         .padding(vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(lockRow(t), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    if (open != null) Text("›", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (open != null) Text("›", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
@@ -158,9 +159,10 @@ internal fun LockSheet(lock: LockInfo, vm: AppViewModel, folds: LockFolds) {
                         verticalAlignment = Alignment.Bottom,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Text(word, fontFamily = Gothic, fontSize = 16.sp)
+                        // The chip's description has both, so they aren't read again (#1153).
+                        Text(word, fontFamily = Gothic, fontSize = 16.sp, modifier = Modifier.clearAndSetSemantics {})
                         if (reading != null) {
-                            Text(reading, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(reading, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
                         }
                     }
                 }
@@ -181,7 +183,7 @@ private fun SourceRow(source: ChapterEntry, count: Int, vm: AppViewModel) {
         Modifier
             .fillMaxWidth()
             .clip(WashiShape)
-            .clickable {
+            .clickable(role = Role.Button) {
                 vm.closeLock()
                 vm.openStory(source.story.id)
             }

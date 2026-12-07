@@ -197,7 +197,8 @@ fun SettingsScreen(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier
-                        .clickable {
+                        .saidPlainly("Open notification settings ›")
+                        .clickable(role = Role.Button) {
                             context.startActivity(
                                 Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                                     .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName),

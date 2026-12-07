@@ -130,7 +130,7 @@ internal fun SentenceCard(translation: String?, onPlay: (() -> Unit)?) {
                     .align(Alignment.TopEnd)
                     .padding(top = 4.dp, end = 8.dp)
                     .clip(WashiShape)
-                    .clickable(onClick = onPlay)
+                    .clickable(role = Role.Button, onClick = onPlay)
                     .padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -295,7 +295,7 @@ internal const val MORE_CUE = "more-cue"
 internal fun NoteMarker(textSize: TextUnit, open: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, family: FontFamily = Gothic) {
     val plum = MaterialTheme.washi.plum
     val shape = RoundedCornerShape(3.dp)
-    Box(modifier.clickable(interactionSource = null, indication = null, onClickLabel = "Show note", onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(modifier.clickable(interactionSource = null, indication = null, onClickLabel = "Show note", role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
         Text(
             "注",
             fontSize = textSize * MARKER_RATIO,
@@ -367,13 +367,13 @@ internal fun WordCard(
                 Text("also $it", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = middle)
             }
             // A particle on its own isn't said as it is in a sentence (は is wa), so it has no button.
-            if (!grammarOnly) SayButton(middle) { onSay(kana) }
+            if (!grammarOnly) SayButton(middle, "Say $kana") { onSay(kana) }
         }
         // The word's dictionary page, where there is one.
         val fullEntry: @Composable () -> Unit = {
             if (entry != null) {
                 PaneButton(onClick = { onEntry(entry.id) }) {
-                    Text("Full entry →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                    Text("Full entry →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.saidPlainly("Full entry →"))
                 }
             }
         }
@@ -454,6 +454,7 @@ internal fun WordCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             onTextLayout = { layout -> if (layout.hasVisualOverflow) fits = false },
+                            modifier = Modifier.saidPlainly(it),
                         )
                     }
                 }
@@ -524,7 +525,7 @@ private fun ParticleCard(points: List<GrammarPoint>, reading: StoryReading, less
             Box(if (large) Modifier.align(Alignment.CenterVertically) else Modifier.weight(1f)) { PatternName(first, reading, 22.sp) }
             lessonFor(first)?.let { onLesson ->
                 TextButton(onClick = onLesson) {
-                    Text("Grammar lesson →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                    Text("Grammar lesson →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.saidPlainly("Grammar lesson →"))
                 }
             }
         }
@@ -603,8 +604,8 @@ private fun PaneButton(onClick: () -> Unit, content: @Composable RowScope.() -> 
 
 /** A speaker that says a word's reading. */
 @Composable
-internal fun SayButton(modifier: Modifier = Modifier, label: String = "Say it", onClick: () -> Unit) {
-    Box(modifier.size(36.dp).clip(WashiShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+internal fun SayButton(modifier: Modifier = Modifier, label: String, onClick: () -> Unit) {
+    Box(modifier.size(36.dp).clip(WashiShape).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
         Icon(WashiIcons.Sound, contentDescription = label, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
     }
 }
@@ -685,7 +686,14 @@ private fun GrammarCard(point: GrammarPoint, reading: StoryReading, back: String
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.secondary,
                 maxLines = 1,
-                modifier = Modifier.clickable(onClickLabel = "Back to $back", onClick = onBack).padding(vertical = 6.dp),
+                modifier = Modifier
+                    .clickable(role = Role.Button, onClick = onBack)
+                    .clearAndSetSemantics {
+                        text = AnnotatedString("Back to $back")
+                        role = Role.Button
+                        onClick { onBack(); true }
+                    }
+                    .padding(vertical = 6.dp),
             )
             PatternName(point, reading, 22.sp)
             GrammarLevel(point, onLesson, wraps = large)
@@ -723,7 +731,7 @@ private fun RowScope.GrammarLevel(point: GrammarPoint, onLesson: (() -> Unit)?, 
     )
     if (onLesson != null) {
         TextButton(onClick = onLesson) {
-            Text("Grammar lesson →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+            Text("Grammar lesson →", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.saidPlainly("Grammar lesson →"))
         }
     }
 }

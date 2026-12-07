@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -192,7 +193,7 @@ internal fun kanjiWordGloss(entry: Entry, mine: KanjiWordRow?): String = entry.m
 private fun KanjiWordItem(entry: Entry, kanji: String, mine: KanjiWordRow?, onClick: () -> Unit) {
     val red = MaterialTheme.colorScheme.primary
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp),
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -313,7 +314,7 @@ fun KanjiLinks(kanji: List<Kanji>, onOpen: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (k in kanji) {
             Row(
-                Modifier.fillMaxWidth().clickable { onOpen(k.literal) }.padding(vertical = 2.dp),
+                Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(k.literal) }.padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val box = with(LocalDensity.current) { maxOf(44.dp, 26.sp.toDp() * 1.6f) }
