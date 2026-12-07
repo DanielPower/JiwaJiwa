@@ -625,6 +625,48 @@ def apply_override(
     return word
 
 
+# Number words (#1216): a number, or 何, before a counter a beginner learns,
+# each counter with its readings, sound changes included. The JLPT lists leave
+# most of them out (九月, 一回, 三本), so a reader at N5 or above met them as
+# new. Minna no Nihongo I teaches each counter by lesson 11 (本 with its
+# practice, 円 and 時 by Genki I lessons 1 and 2).
+NUMERALS = "一二三四五六七八九十百千万何"
+COUNTERS = {
+    "人": ("にん",),
+    "年": ("ねん",),
+    "月": ("がつ",),
+    "ヶ月": ("かげつ",),
+    "か月": ("かげつ",),
+    "日": ("にち", "か"),
+    "時": ("じ",),
+    "時間": ("じかん",),
+    "分": ("ふん", "ぷん"),
+    "回": ("かい",),
+    "階": ("かい", "がい"),
+    "歳": ("さい",),
+    "週間": ("しゅうかん",),
+    "本": ("ほん", "ぼん", "ぽん"),
+    "枚": ("まい",),
+    "台": ("だい",),
+    "円": ("えん",),
+}
+# Only those in Jiten's top 50,000: rarer ones are memorial days (三七日
+# みなぬか, the 21st day after a death), almanac days (二百十日) and the like.
+NUMBER_WORD_RANK = 50_000
+NUMBER_WORD = re.compile(f"^[{NUMERALS}]+({'|'.join(sorted(COUNTERS, key=len, reverse=True))})$")
+
+
+def number_word(entry: dict, rank: int | None) -> bool:
+    """Whether [entry] is a common number before a counter, read as the counter is: 九月 くがつ, not 三月 みつき (three months) or 十分 じゅうぶん (enough)."""
+    if (rank or UNRANKED) > NUMBER_WORD_RANK:
+        return False
+    for k in valid_kanji(entry):
+        m = NUMBER_WORD.match(k["text"])
+        if m and any(r.endswith(COUNTERS[m.group(1)]) for r in readings_for(entry, k["text"])):
+            return True
+    return False
+
+
 def select_other(entry: dict, ranks: dict[tuple[str, str], int]) -> Word:
     """A word that isn't on the JLPT lists: only looked up while reading, or studied on request.
 
@@ -988,6 +1030,25 @@ def build(src: dict, overrides: dict[str, dict[str, str]], additions: list[dict]
         if word is not None:
             words.append(word)
 
+    # Number words are N5 whatever the lists say, unless an override set them.
+    listed = {w.id for w in words}
+    for w in words:
+        if w.jlpt != 5 and "jlpt" not in overrides.get(str(w.id), {}) and number_word(entries[str(w.id)], w.freq_rank):
+            w.relevel = f"N{w.jlpt} -> N5, number word"
+            w.jlpt = 5
+    for seq, entry in entries.items():
+        fields = overrides.get(seq, {})
+        if int(seq) in listed or "jlpt" in fields or fields.get("exclude"):
+            continue
+        word = select_other(entry, ranks)
+        if not number_word(entry, word.freq_rank):
+            continue
+        if fields:
+            word = apply_override(word, entry, fields, ranks)
+        word.jlpt = 5
+        word.relevel = "not listed -> N5, number word"
+        words.append(word)
+
     words.sort(key=lambda w: (-w.jlpt, w.freq_rank or UNRANKED, w.id))
 
     additions = additions or []
@@ -1290,7 +1351,7 @@ def write_report(result: Build, digest: str, path: Path) -> None:
         "",
         f"## Level overrides ({len(relevelled)})",
         "",
-        "Levels set by hand in overrides.csv.",
+        "Levels set by hand in overrides.csv, and number words made N5 by rule (`COUNTERS`, #1216).",
         "",
         "| JMdict id | Shown as | Level |",
         "| --- | --- | --- |",

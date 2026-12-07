@@ -1111,5 +1111,43 @@ class StoryPathTest {
         }
     }
 
+    /**
+     * Counters and number words are N5 (#1216; the JLPT lists left them out): an N4 entrant's fill covers each
+     * one a fresh N4 install met as a new word, a beginner still meets each as new in its chapter, and the
+     * counting lesson still comes before Yuki's Song's After the show. Skipped where the dictionary isn't built.
+     */
+    @Test
+    fun `counters and number words are known to a level entrant, new to a beginner, and keep their lesson`() {
+        val db = StoryTools.dictionary(File(".."))
+        assumeTrue(db.exists(), "dictionary not built")
+        // 人 にん, 年 ねん, 分 ふん, 一回, 九月 and 十月, ない (無い), each where the stories bring it in.
+        val cases = listOf(
+            Triple("the-band", "the-band/the-guitarist", 2149890L),
+            Triple("the-letter", "the-letter/old-photos", 2084840L),
+            Triple("the-first-bus", "the-first-bus/the-four-fifty", 1502840L),
+            Triple("share-house", "share-house/game-night", 1161310L),
+            Triple("dads-first-race", "dads-first-race/the-poster", 1243660L),
+            Triple("dads-first-race", "dads-first-race/the-poster", 1334570L),
+            Triple("the-band", "the-band/a-call-from-alex", 1529520L),
+        )
+        StoryTools.open(File("..")).use { tools ->
+            val levels = DriverManager.getConnection("jdbc:sqlite:${db.path}").use { conn ->
+                conn.createStatement().use { st ->
+                    st.executeQuery("SELECT id, jlpt FROM word WHERE id IN (${cases.joinToString { it.third.toString() }})").use { rs ->
+                        buildMap { while (rs.next()) put(rs.getLong(1), rs.getInt(2)) }
+                    }
+                }
+            }
+            for ((series, chapter, id) in cases) {
+                assertEquals(5, levels[id], "$id is N5")
+                assertTrue(id in ReadLevel.covered(4, levels), "an N4 fill covers $id")
+                val walk = tools.walk(tools.catalog.series.first { it.id == series })
+                val at = walk.indexOfFirst { it.chapter.story.id == chapter }
+                assertTrue(id !in walk[at - 1].words && id in walk[at].words, "$id is new to a beginner in $chapter")
+            }
+            assertTrue("counters" in tools.needs.getValue("yukis-song/after-the-show").teaches, "the counting lesson stays")
+        }
+    }
+
     private val bundled = StorySource.pathJson(File(".."))
 }

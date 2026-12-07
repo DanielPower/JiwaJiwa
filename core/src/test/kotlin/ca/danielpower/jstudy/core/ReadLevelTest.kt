@@ -132,6 +132,30 @@ class ReadLevelTest {
     }
 
     @Test
+    fun `a story word that joins the level's list is taken over at the level's stability`() {
+        // 九月 joined N5 (#1216) after a reader at N4 met it in a story; 一 a story started was covered all along.
+        val days = ReadLevel.stabilityDays(4, 5)!!
+        assertEquals(mapOf(3L to days), ReadLevel.takenOver(4, after, ReadLevel.covered(4, before), story = mapOf(1L to 10, 3L to 10)))
+    }
+
+    @Test
+    fun `a story word already at the fill's mastery keeps its own`() {
+        val mastery = MasteryRules.fromStability(ReadLevel.stabilityDays(4, 5)!!.toDouble())
+        assertEquals(emptyMap(), ReadLevel.takenOver(4, after, ReadLevel.covered(4, before), story = mapOf(3L to mastery)))
+    }
+
+    @Test
+    fun `with no fill recorded no story word is taken over`() {
+        assertEquals(emptyMap(), ReadLevel.takenOver(5, after, null, story = mapOf(3L to 10)))
+    }
+
+    @Test
+    fun `a story word harder than the level or off the lists stays a story word`() {
+        val levels = before + (3L to 3) + (4L to 0)
+        assertEquals(emptyMap(), ReadLevel.takenOver(4, levels, ReadLevel.covered(4, before), story = mapOf(3L to 10, 4L to 10)))
+    }
+
+    @Test
     fun `with no level nothing is filled in`() {
         assertEquals(emptySet(), ReadLevel.covered(ReadLevel.NONE, after))
         assertEquals(emptyMap(), ReadLevel.added(ReadLevel.NONE, after, null, started = emptySet()))

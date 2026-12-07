@@ -499,7 +499,14 @@ Other features (all shipped):
   progress. Raising the level in Settings asks first; lowering changes
   nothing. After each app update, words and grammar topics that joined your
   level's lists since are filled in the same way, adding only
-  (`Repository.catchUpReadLevel`, #318, #362). Each is recorded once
+  (`Repository.catchUpReadLevel`, #318, #362); a word that joined
+  which a story started is marked known too, its reviews kept, unless
+  suspended or already as far (`ReadLevel.takenOver`, #1216). Counters
+  the JLPT lists leave out or rate too hard (人 にん, 年 ねん, 分 ふん)
+  and ない are N5 by `overrides.csv`, and every common number word (a
+  number or 何 before one of them, read as the counter is: 九月, 二回,
+  五本; Jiten's top 50,000) is N5 by a rule in the dictionary build
+  (`COUNTERS`, #1216). Each is recorded once
   covered (`level_words`, `level_topics`), so one you reset later stays
   reset. Today grammar has no reset of its own; only erasing all data
   clears it. No random mastery jitter. A known filled word that a chapter

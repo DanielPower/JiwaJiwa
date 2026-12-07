@@ -311,6 +311,40 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(row, ("魔導士", "まどうし", 0, None))
 
 
+class NumberWordTest(unittest.TestCase):
+    """Number words are N5 by rule (#1216): 九月 or 二回, but not a look-alike read another way."""
+
+    KUGATSU = entry(1243660, [kanji("九月")], [kana("くがつ")], [sense("September")])
+    NIKAI = entry(1461410, [kanji("二回")], [kana("にかい")], [sense("twice")])
+    GOHON = entry(2000010, [kanji("五本")], [kana("ごほん")], [sense("five (long cylindrical things)")])
+    MITSUKI = entry(1300260, [kanji("三月")], [kana("みつき")], [sense("three months")])
+    JUUBUN = entry(1335050, [kanji("十分")], [kana("じゅうぶん")], [sense("enough")])
+    MINANUKA = entry(1579400, [kanji("三七日")], [kana("みなぬか")], [sense("21st day after death")])
+
+    def test_a_number_before_a_counter_read_as_the_counter_is_a_number_word(self):
+        for e in (self.KUGATSU, self.NIKAI, self.GOHON):
+            self.assertTrue(bd.number_word(e, 9000), e["kanji"][0]["text"])
+
+    def test_a_look_alike_read_another_way_isnt(self):
+        self.assertFalse(bd.number_word(self.MITSUKI, 9000))
+        self.assertFalse(bd.number_word(self.JUUBUN, 9000))
+
+    def test_a_rare_one_isnt(self):
+        self.assertFalse(bd.number_word(self.MINANUKA, 9000 + bd.NUMBER_WORD_RANK))
+        self.assertFalse(bd.number_word(self.KUGATSU, None))
+
+    def test_the_build_puts_number_words_at_n5_unless_an_override_says_otherwise(self):
+        src = BuildTest().source()
+        src["jmdict"]["words"] += [self.KUGATSU, self.NIKAI, self.MITSUKI]
+        src["frequency"] += "九月,くがつ,8269\n二回,にかい,3889\n三月,みつき,9000\n"
+        result = bd.build(src, {"1461410": {"jlpt": "4"}})
+        levels = {w.id: w.jlpt for w in result.words}
+        self.assertEqual(levels[1243660], 5)
+        self.assertEqual(levels[1461410], 4)
+        self.assertNotIn(1300260, levels)
+        self.assertEqual(next(w for w in result.words if w.id == 1243660).relevel, "not listed -> N5, number word")
+
+
 class AdditionsTest(unittest.TestCase):
     def test_our_own_word_is_added_off_the_lists(self):
         added = bd.own_entry(bd.OWN_IDS + 1, "オープンマイク", "n", "open mic (night)")

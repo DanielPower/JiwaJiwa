@@ -261,6 +261,28 @@ jmdict_seq,field,value
 1217700,jlpt,4
 1001760,jlpt,4
 1002570,jlpt,4
+# Counters (#1216). Waller's lists leave out the counters (人 にん, 年 ねん,
+# 月 がつ), rate 分 "minute" N1 and 回 N3, and have no ない, so a level
+# entrant met "minute" as a new word. Each is taught in the N5 half of both
+# courses: Minna I L1 ～歳; L3 ～階; L4 ～分; L5 ～月 and ～日; L11 ～人,
+# ～回, ～週間, ～か月, ～年, ～枚 and ～台. The number words built on them (九月, 一回,
+# 三本) are N5 by a rule in the build (COUNTERS). ない is ある's negative:
+# Genki I L8, Minna I L17 (the stories' ない, 練習がない, is 無い).
+# 人 にん, 年 ねん, 分 ふん, 月 がつ, 日 にち, 回, 階, 歳, 週間, ヶ月, 枚, 台
+2149890,jlpt,5
+2084840,jlpt,5
+1502840,jlpt,5
+2871532,jlpt,5
+2083100,jlpt,5
+1199330,jlpt,5
+1203020,jlpt,5
+1294940,jlpt,5
+1333500,jlpt,5
+1194480,jlpt,5
+1524610,jlpt,5
+1412560,jlpt,5
+# 無い
+1529520,jlpt,5
 # Waller writes まつり 祭, and the curated list gives 祭 and 祭り at the same
 # level, so the list's spelling won. Jiten ranks 祭り well ahead (4498 to 8895),
 # and the stories write 祭り, so a card shows the spelling read there (#337).

@@ -1,6 +1,8 @@
 package ca.danielpower.jstudy.data
 
+import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.NotReviewed
+import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.StartSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -48,6 +50,36 @@ class ReadLevelCatchUpTest {
         val rows = fixture.dump()
         repo.catchUpReadLevel(now + 2 * day)
         assertEquals(rows, fixture.dump())
+    }
+
+    @Test
+    fun `the catch-up marks known a story word that joined the level since, keeping its reviews`() {
+        // 九月 joined N5 (#1216) after a reader at N5 met it in a story and has a card for it.
+        repo.setReadLevel(5, now)
+        joinedLater(109)
+        repo.startWord(109, now)
+        repo.answer(store.cards("word_id = 109", emptyArray(), "id").first(), correct = false, now = now)
+        val answers = store.logs(109)
+        assertEquals(1, answers.size)
+
+        repo.catchUpReadLevel(now + day)
+        val word = store.startedWords().single { it.wordId == 109L }
+        assertEquals(MasteryRules.fromStability(ReadLevel.stabilityDays(5, 5)!!.toDouble()), word.mastery)
+        // Still started by its story, its Wrong answer kept.
+        assertEquals(StartSource.STORY, word.source)
+        assertEquals(answers, store.logs(109))
+    }
+
+    @Test
+    fun `the catch-up leaves a suspended story word as it is`() {
+        repo.setReadLevel(5, now)
+        joinedLater(109)
+        repo.startWord(109, now)
+        repo.setSuspended(109, true)
+        val mastery = store.wordStatuses().getValue(109).mastery
+
+        repo.catchUpReadLevel(now + day)
+        assertEquals(mastery, store.wordStatuses().getValue(109).mastery)
     }
 
     @Test
