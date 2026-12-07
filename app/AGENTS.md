@@ -10,6 +10,7 @@ blocked there), so CI is the build check. Keep logic in `core` where you can.
 | --- | --- |
 | `MainActivity.kt` | Entry point; theme and the screen switch. |
 | `ui/AppViewModel.kt` | The single view model. Navigation is a `Screen` sealed interface held in state, not a nav library. |
+| `ui/ScreenState.kt` | The state types the view model holds and the screens read: `Screen` and its members, `ReviewCard`, `ReviewCounts`, `StatusFilter`, `DictionaryRow`, `KanaStep`, `KanaChart`, `LimitPrompt`, `ReadImpact`, `NextStep`, `Reopen`, `SetupPage`, `ImportStep`. |
 | `ui/*Screen.kt`, `ui/Screens.kt` | Compose screens: home, review, done, dictionary and word page, settings, setup, stats, Renshuu import. |
 | `ui/ReadTab.kt` | The Read tab (`StoriesScreen`): its rows, the library, the path bar, the pace meter and nudge. |
 | `ui/SeriesScreen.kt` | A story's page: header, cast and chapter rows. |

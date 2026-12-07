@@ -1,0 +1,428 @@
+package ca.danielpower.jstudy.ui
+
+import ca.danielpower.jstudy.core.Card
+import ca.danielpower.jstudy.core.CardState
+import ca.danielpower.jstudy.core.FuriganaMode
+import ca.danielpower.jstudy.core.Genre
+import ca.danielpower.jstudy.core.GrammarTopic
+import ca.danielpower.jstudy.core.ImportPlan
+import ca.danielpower.jstudy.core.KanaKnown
+import ca.danielpower.jstudy.core.KanaLesson
+import ca.danielpower.jstudy.core.KanaLookNote
+import ca.danielpower.jstudy.core.KanaQuestion
+import ca.danielpower.jstudy.core.KanaResult
+import ca.danielpower.jstudy.core.KanaState
+import ca.danielpower.jstudy.core.KanaUnit
+import ca.danielpower.jstudy.core.Pace
+import ca.danielpower.jstudy.core.ReadLevel
+import ca.danielpower.jstudy.core.StudyClock
+import ca.danielpower.jstudy.core.StudySettings
+import ca.danielpower.jstudy.core.ChapterEntry
+import ca.danielpower.jstudy.data.Dashboard
+import ca.danielpower.jstudy.data.LinePreview
+import ca.danielpower.jstudy.data.Entry
+import ca.danielpower.jstudy.data.GrammarRow
+import ca.danielpower.jstudy.data.KanaExample
+import ca.danielpower.jstudy.data.KanjiDetail
+import ca.danielpower.jstudy.core.LockInfo
+import ca.danielpower.jstudy.data.ReaderPlace
+import ca.danielpower.jstudy.data.ReaderStyle
+import ca.danielpower.jstudy.data.Reminder
+import ca.danielpower.jstudy.data.Stats
+import ca.danielpower.jstudy.data.Repository
+import ca.danielpower.jstudy.core.SeriesEntry
+import ca.danielpower.jstudy.core.Finished
+import ca.danielpower.jstudy.data.StoryReading
+import ca.danielpower.jstudy.data.Summary
+import ca.danielpower.jstudy.data.Word
+import ca.danielpower.jstudy.data.WordDetail
+import ca.danielpower.jstudy.data.WordStatus
+import kotlinx.coroutines.flow.first
+import ca.danielpower.jstudy.core.gateHeld
+
+data class ReviewCard(
+    val card: Card,
+    val word: Word,
+    /** Furigana on the front, from the word's mastery. */
+    val furigana: FuriganaMode,
+    val mastery: Int,
+    /** The stories' kana spelling, heading the card in place of the dictionary's kanji (ついに, not 遂に). */
+    val written: String? = null,
+    /** The reading in romaji, while a kana in it isn't clear yet: on the answer side. */
+    val romaji: String? = null,
+    /** And on the front too, while a kana in it hasn't been practised at all. */
+    val romajiOnFront: Boolean = false,
+    /** A noun you've met as a verb with する in a story: headed 運転(する), so its gloss reads as the verb too (#808). */
+    val asVerb: Boolean = false,
+)
+
+data class ReviewCounts(val new: Int, val learning: Int, val review: Int)
+
+enum class StatusFilter(val label: String) {
+    ALL("All"),
+    NOT_STARTED("Not started"),
+    STUDYING("Studying"),
+    SUSPENDED("Suspended"),
+    ;
+
+    fun matches(status: WordStatus?): Boolean {
+        val started = status != null && status.state != CardState.NEW
+        val suspended = status?.suspended == true
+        return when (this) {
+            ALL -> true
+            NOT_STARTED -> !started && !suspended
+            STUDYING -> started && !suspended
+            SUSPENDED -> suspended
+        }
+    }
+}
+
+/** A dictionary list row; [met] when a chapter you've read has the word, so it leads with the stories' sense. */
+data class DictionaryRow(val entry: Entry, val status: WordStatus?, val met: Boolean = false) {
+    /** The meaning the row leads with, and the first sense after it when that's another one (#363). */
+    val glosses: Pair<String, String?> get() = entry.meanings.row(met)
+}
+
+sealed interface Screen {
+    data object Loading : Screen
+    data class Home(val dashboard: Dashboard) : Screen
+
+    /** The Review tab: today's cards, study days, and the way into a session. */
+    data class ReviewTab(val summary: Summary) : Screen
+    data class Review(
+        val current: ReviewCard,
+        val revealed: Boolean,
+        /** Whether furigana is currently visible on the front. */
+        val furiganaVisible: Boolean,
+        val counts: ReviewCounts,
+        val canUndo: Boolean,
+        /** Say under the counts that learning words come back, while their count looks stuck. */
+        val comesBackHint: Boolean = false,
+        /** When the answer showed, so a double tap on Show answer can't grade the card (#461). */
+        val revealedAt: Long? = null,
+    ) : Screen
+
+    /** Only learning steps remain and none is due yet. */
+    data class Waiting(val dueAt: Long, val counts: ReviewCounts) : Screen
+    /** [moreProduction]: whether "Study more" would bring in English → Japanese cards. */
+    data class Done(val summary: Summary, val moreProduction: Boolean) : Screen
+    data class Settings(
+        val settings: StudySettings,
+        val attribution: String,
+        /** The JLPT level you can already read, or [ReadLevel.NONE]. */
+        val readLevel: Int,
+        val levelCounts: Map<Int, Int>,
+        val reminder: Reminder,
+        /** The result of the last backup export or import. */
+        val backupMessage: String? = null,
+        /** Whether that export or import failed. */
+        val backupFailed: Boolean = false,
+        /** When a backup was last saved, if ever. */
+        val lastBackup: Long? = null,
+        /** Which kana you read already. */
+        val kana: KanaKnown = KanaKnown.BOTH,
+    ) : Screen
+
+    /** First run, a page at a time: the kana and level you can already read, reading direction, and the reminder. */
+    data class Setup(
+        val levelCounts: Map<Int, Int>,
+        /**
+         * Which kana you can read already: none picked until you tap one, since
+         * anything but Both skips the level page and Next shouldn't decide that (#656).
+         */
+        val kana: KanaKnown? = null,
+        val readLevel: Int = ReadLevel.NONE,
+        /** Whether stories are set vertically, as in the reader's settings menu. */
+        val vertical: Boolean = false,
+        /** The daily reminder's time, if you chose one. */
+        val reminderMinute: Int?,
+        val page: SetupPage = SetupPage.WELCOME,
+        /** The library's genres, for "What do you like to read?"; none until they're read in the background. */
+        val genres: List<Genre> = emptyList(),
+        /** The reading levels that open the library's door ([Repository.libraryLevels]); none until worked out. */
+        val libraryLevels: Set<Int> = emptySet(),
+        /** The genres ticked, in the library's order: none to begin with, as on the Kana page (#656). */
+        val liked: List<String> = emptyList(),
+    ) : Screen {
+        /**
+         * The pages this setup shows. Your level and the reading direction
+         * only for someone who reads both kana: anyone still learning kana
+         * starts from the first story, and vertical text waits until they're done.
+         * What you like to read only when your level opens the library already;
+         * anyone else is asked at its door (#684).
+         */
+        val pages: List<SetupPage> get() = SetupPage.entries.filter {
+            when (it) {
+                SetupPage.LEVEL, SetupPage.DIRECTION -> kana == KanaKnown.BOTH
+                SetupPage.GENRES -> asksGenres
+                else -> true
+            }
+        }
+
+        /** Whether setup asks what you like to read: your level has the library's door open (#684). */
+        val asksGenres: Boolean get() = startLevel in libraryLevels && genres.isNotEmpty()
+
+        /**
+         * The counter over each page: "Step 2 of 5". The welcome page is a greeting, so it has
+         * none and the kana page is step 1. Which pages follow depends on the kana answer and the
+         * level, so the total is only worked out once kana is answered; before that the
+         * page says just "Step 1", and never a total that could turn out wrong (#335, #841).
+         * The level can still change the total (the genre page), live, on the page you pick it.
+         */
+        val stepLabel: String? get() {
+            if (page == SetupPage.WELCOME) return null
+            val counted = pages.filter { it != SetupPage.WELCOME }
+            val step = counted.indexOf(page) + 1
+            if (step == 0) return null
+            return if (kana == null) "Step $step" else "Step $step of ${counted.size}"
+        }
+
+        /** Whether Next can leave this page: not the kana page until one is picked. */
+        val canGoOn: Boolean get() = page != SetupPage.KANA || kana != null
+
+        /** The level setup saves: none while kana are still to learn, even if one was picked before going back. */
+        val startLevel: Int get() = if (kana == KanaKnown.BOTH) readLevel else ReadLevel.NONE
+    }
+
+    /** Kana practice: a new set's intro, its questions, then how you did. */
+    data class Kana(
+        val step: KanaStep,
+        /** New kana and kana to check still to get right, as the header counts show. */
+        val newLeft: Int = 0,
+        val checkLeft: Int = 0,
+        /** How far through the sitting, from 0 to 1. */
+        val progress: Float = 0f,
+    ) : Screen
+
+    data class StatsPage(val stats: Stats) : Screen
+
+    data class Dictionary(
+        val query: String,
+        /** JLPT levels to show; empty shows all. */
+        val levels: Set<Int>,
+        val status: StatusFilter,
+        val rows: List<DictionaryRow>,
+        /** The grammar topics, while the Grammar tab is showing in place of the words. */
+        val grammar: List<GrammarRow>? = null,
+        /** The kana chart, while the Kana tab is showing. */
+        val kana: KanaChart? = null,
+    ) : Screen
+
+    data class WordPage(
+        val detail: WordDetail,
+        val clock: StudyClock,
+        /** Opened from a locked chapter's sheet, so the page offers "Learn this word" (#938). */
+        val fromLock: Boolean = false,
+    ) : Screen
+
+    data class KanjiPage(val detail: KanjiDetail) : Screen
+
+    data class RenshuuImport(val step: ImportStep) : Screen
+
+    data class Stories(
+        /** The stories that come with the app, in order, ready or not. */
+        val path: List<SeriesEntry>,
+        /** The kana warm-ups a learner who read neither kana skipped ahead of, listed below the stories (#224). */
+        val aside: SeriesEntry? = null,
+        /** Today's new words against the daily limit, and reviews waiting. */
+        val pace: Pace? = null,
+        /** Open chapters you haven't read that have nothing new to learn. */
+        val nothingNew: List<ChapterEntry> = emptyList(),
+        /** Where you left a chapter part way, for its story's bar. */
+        val place: ReaderPlace? = null,
+        /** Why a story under Locked for now is locked, once you tap it. */
+        val lock: LockInfo? = null,
+        /** Each listed chapter's first line: in kana or with romaji under it where it isn't shown as written, and as it's said ([Repository.firstLines]), by chapter id. */
+        val lines: Map<String, LinePreview> = emptyMap(),
+        /** The chapter Home suggests, whose story leads the list as "Next on your path". */
+        val next: ChapterEntry? = null,
+        /** What each open main-line story follows that you haven't read, by story id ([Repository.follows]). */
+        val follows: Map<String, String> = emptyMap(),
+        /** Stories set in the foundation waiting on the chapter they carry on from, by id, with that chapter: "Opens after …". */
+        val sceneWaits: Map<String, String> = emptyMap(),
+        /** The ids of the stories off the main line ([Repository.isBranch]), as Home counts them. */
+        val offMain: Set<String> = emptySet(),
+        /** The story you're reading, by id ([Repository.reading]): Read's headline stays on it while Home offers something else (#875). */
+        val reading: String? = null,
+        /** Asked for from the limit sheet: the chapters with nothing new lead, as they do past the limit (#311). */
+        val nothingNewFirst: Boolean = false,
+        /** The library's genres, in the order its chips show them. */
+        val genres: List<Genre> = emptyList(),
+        /** The genre ids you like ([Repository.likedGenres]): ranked first, nothing hidden. */
+        val liked: Set<String> = emptySet(),
+        /** Whether you've said what you like or skipped it, so the library door doesn't ask again. */
+        val genresAsked: Boolean = true,
+        /** "What do you like to read?" is open over the list. */
+        val picking: Boolean = false,
+        /** The one note telling someone who read before the library that it's new ([Repository.libraryNote]). */
+        val libraryNote: Boolean = false,
+        /** Whether a card says a story's JLPT level: only once a reading level is picked (#90). */
+        val showLevel: Boolean = false,
+        /** When each library story first opened for you ([Repository.libraryOpened]), by id, and the time now, for the "New" mark (#904). */
+        val opened: Map<String, Long> = emptyMap(),
+        val now: Long = 0,
+        /**
+         * Which time you came to Read: the list's scroll, folds and view last as long as this does, and so do the
+         * lock sheet's, per chapter ([rememberLockFolds]; #973).
+         */
+        val visit: Long = 0,
+    ) : Screen
+
+    /** A story with more than one chapter: its chapters, and why one is locked once you tap it. */
+    /** [lines] and [visit] as for [Stories]. */
+    data class Series(val entry: SeriesEntry, val lock: LockInfo? = null, val lines: Map<String, LinePreview> = emptyMap(), val visit: Long = 0) : Screen
+
+    data class StoryReader(
+        val reading: StoryReading,
+        val style: ReaderStyle,
+        /** For a chapter, where it sits in its story. */
+        val chapter: ChapterEntry? = null,
+        /** For a chapter, what to read next: the story's next open chapter, or the next story on the path. */
+        val next: NextStep? = null,
+        /** For a path story, once read: what reading it did for your words. */
+        val impact: ReadImpact? = null,
+        /** For a path story, once read: today's pace, and something with nothing new to read when there's no [next]. */
+        val pace: Pace? = null,
+        val rest: NextStep? = null,
+        /** For a chapter, once read: why its story's next chapter isn't open, when the gate on N4 grammar holds it ([gateHeld]). */
+        val held: String? = null,
+        /** For a chapter read for the first time: the story it finished, or the whole path with it (#951). */
+        val finished: Finished? = null,
+        /** For a grammar page opened before a chapter: that chapter, to read once it's done. */
+        val then: NextStep? = null,
+        /** The page to open on, when coming back from a grammar page. */
+        val startPage: Int = 0,
+        /** Or a word to open on the page of, with its sentence shown: from a word's page. */
+        val startAt: Pair<Int, Int>? = null,
+        /** Or the first word of the page you left the chapter on, to open on the page that has it now. */
+        val resumeAt: Pair<Int, Int>? = null,
+        /** Words you said you forgot: each gets a Wrong review when you finish. */
+        val forgotten: Set<Long> = emptySet(),
+        /** Words the finished story started that you said you already know. */
+        val knewNew: Set<Long> = emptySet(),
+        /** Vertical text just came back, with every kana clear: the reader's gear marks it until its menu is opened. */
+        val verticalNew: Boolean = false,
+        /** Once read: the cast met in other chapters you'd read, so the end page's "New faces" leaves them out (#684). */
+        val metBefore: Set<String> = emptySet(),
+        /** On warm-up 1, until you've tapped a word yourself: its first word, whose pane opens on its own (#843). */
+        val tapIntro: Pair<Int, Int>? = null,
+        /** Whether a grammar page has already explained ～ (#832): later pages fold it under a row instead of opening with it. */
+        val tildeSeen: Boolean = false,
+    ) : Screen {
+        /**
+         * What to reopen after Android stops the app in the background (#462): the chapter being read, or the grammar
+         * page, with the chapter it leads into; not a finished chapter's end page.
+         */
+        val reopens: Reopen? get() = if (impact != null) null else Reopen(reading.story.id, then?.storyId)
+    }
+}
+
+/** What kana practice shows. */
+sealed interface KanaStep {
+    /**
+     * A new set: its row's [line], each kana, its sound, and a word from the
+     * stories with it in, by kana, then any lookalikes to tell apart. Or, as
+     * a chapter's [preview], the kana in it you haven't practised, each in its word,
+     * then any listed ahead for a later word, under [comingUp]'s line for that word.
+     */
+    data class Intro(
+        val units: List<KanaUnit>,
+        val examples: Map<String, KanaExample>,
+        val set: Int,
+        val line: String,
+        val looks: List<KanaLookNote>,
+        val preview: Boolean = false,
+        val comingUp: List<Pair<String, List<String>>> = emptyList(),
+        /** "like あ" for a katakana whose hiragana you've met, by kana. */
+        val likes: Map<String, String> = emptyMap(),
+    ) : KanaStep
+
+    /** A page on what's new in a set, before its [intro]; [examples] for the borrowed sounds' rows, by kana. */
+    data class Lesson(val lesson: KanaLesson, val intro: Intro, val examples: Map<String, KanaExample>) : KanaStep
+
+    /**
+     * A question, shown at [shownAt], about a kana from this sitting's new set
+     * or not ([fresh]); once answered (at [answeredAt]), what you [picked] and how it went.
+     */
+    data class Ask(
+        val question: KanaQuestion,
+        val shownAt: Long,
+        val fresh: Boolean,
+        val picked: String? = null,
+        val result: KanaResult? = null,
+        val answeredAt: Long? = null,
+    ) : KanaStep
+
+    /**
+     * The end: how many kana were new and how many checked, the chart, how
+     * many of today's new kana have their second look later, how many kana
+     * the next set has ([more], none once they're all in), and the word cards
+     * waiting next when Start studying began it.
+     */
+    data class Done(val learned: Int, val checked: Int, val chart: KanaChart, val later: Int, val more: Int, val cardsNext: Int) : KanaStep
+}
+
+/** The kana chart: every kana's stage, and today, to pick out the ones met today. */
+data class KanaChart(val state: KanaState, val today: Long)
+
+/** Past today's limit, a story that would add [adding] new words, before it opens. */
+data class LimitPrompt(
+    val storyId: Long,
+    val title: String,
+    /** "Chapter 2", for a story with more than one. */
+    val chapter: String?,
+    val adding: Int,
+    val newToday: Int,
+    /** Whether anything with nothing new is open to read instead. */
+    val nothingNewOpen: Boolean,
+)
+
+/**
+ * What reading a path story did: the words you first saw for it, and the
+ * ones that crossed into known (mastery 40, where furigana hides) or
+ * mastered (70, where it's gone).
+ */
+data class ReadImpact(
+    val seen: List<Word>,
+    val known: List<Word>,
+    val mastered: List<Word>,
+    /** The grammar topic it teaches, learned on its page before the chapter; only the first time it's read. */
+    val topic: GrammarTopic? = null,
+    /** The words you tapped while reading it, the new ones aside, in story order. */
+    val lookedUp: List<Word> = emptyList(),
+)
+
+/** The next chapter to read, and how to name it on the button. */
+/** A chapter to go to, and its button's label; [back] is a quieter link to pick up at your first unread chapter. */
+/** [branch] is a quieter link to a new story finishing the chapter opened. */
+/**
+ * A way on from a chapter's end page. A library story it opened ([libraryStory], by story id) is a link to that
+ * story's page under the line "Now open in your Library", with its [label] the story's name (#904).
+ */
+/**
+ * A way on from a chapter's end page. [overLimit] when reading it goes past today's new-word limit, with [nothingNew],
+ * Home's pick then, as a quiet second way on (#994).
+ */
+data class NextStep(
+    val storyId: Long,
+    val label: String,
+    val branch: NextStep? = null,
+    val libraryStory: String? = null,
+    val overLimit: Boolean = false,
+    val nothingNew: NextStep? = null,
+)
+
+/** A chapter or grammar page ([id]) to reopen, and the chapter a grammar page leads into ([then]). */
+data class Reopen(val id: Long, val then: Long? = null)
+
+
+
+enum class SetupPage { WELCOME, KANA, LEVEL, DIRECTION, GENRES, REMINDER }
+
+sealed interface ImportStep {
+    data class EnterKey(val error: String? = null) : ImportStep
+    data class Fetching(val page: Int, val pages: Int) : ImportStep
+    data class Preview(val plan: ImportPlan) : ImportStep
+    data object Applying : ImportStep
+    data class Done(val updated: Int) : ImportStep
+}
