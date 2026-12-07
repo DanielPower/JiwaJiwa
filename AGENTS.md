@@ -164,6 +164,8 @@ Study and scheduling:
   chapter pins whose first use on the path is such a use. A line can pin
   one of its words the same way, for where only the scene tells the sense
   (a bare 違う。 is "to be wrong" in The name; #888); cards don't take it.
+  The pane shows a line's pinned gloss alone, "Here: paw", over the senses
+  whole, not its sense with the pin first (The cat's 足; #1025).
   A transitive verb and its intransitive partner that the dictionary
   glosses alike have card English of their own, in one place
   (`tools/stories/pairs.json`, #544): 起こす "to wake (someone) up", not

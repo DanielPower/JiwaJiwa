@@ -65,10 +65,10 @@ data class Word(
 
     /**
      * The reader pane's senses, at most [limit], each with its word-page number (from 0) or null for
-     * none, and its glosses, a pinned one first ([StoryGloss.pane], [StoryGloss.glosses]).
+     * none, and its glosses, a pinned one first ([StoryGloss.pane], [StoryGloss.glosses]); [alone], a line's
+     * pinned gloss on a line of its own ([StoryGloss.paneLines]).
      */
-    fun paneSenses(limit: Int = 3): List<Pair<Int?, List<String>>> =
-        meanings.pane(limit).map { (number, i) -> number to meanings.paneGlosses(i) }
+    fun paneSenses(limit: Int = 3, alone: Boolean = false): List<Pair<Int?, List<String>>> = meanings.paneLines(limit, alone)
 
     /**
      * The meaning a card or a chapter's end page shows: the pinned [storyGloss], else

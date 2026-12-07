@@ -405,7 +405,7 @@ internal fun WordCard(
                 // An empty numeral keeps the lead's text in line with the numbered senses under it.
                 val shown = reading.paneSenses(entry, word)
                 shown.forEachIndexed { n, (i, glosses) ->
-                    val mark = StoryGloss.paneMark(i, shown.size)
+                    val mark = StoryGloss.paneMark(i, shown.size, first = n == 0)
                     val numeral = (mark as? StoryGloss.PaneMark.Number)?.number?.let(::numeral) ?: "".takeIf { mark == StoryGloss.PaneMark.Here }
                     val label = "Here:".takeIf { mark == StoryGloss.PaneMark.Here }
                     MeaningLine(numeral, glosses.joinToString("; "), compact = true, label = label)

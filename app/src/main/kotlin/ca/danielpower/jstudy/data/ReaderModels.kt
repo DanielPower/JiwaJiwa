@@ -149,10 +149,12 @@ data class StoryReading(
     /**
      * The senses the word pane lists for [entry] ([Word.paneSenses]), tapped as [word], which may mean
      * another sense than the stories pin (もう in もう一回, "more"); in a warm-up, only the one its line uses.
+     * A line's pin to one gloss (the cat's 足, "paw") shows that gloss alone as "Here:", over the senses (#1025).
      */
     fun paneSenses(entry: Word, word: ReadingWord? = null): List<Pair<Int?, List<String>>> {
         val meant = entry.meaning(word?.sense, word?.gloss)
-        return if (warmUp) listOfNotNull(meant.meanings.sense).map { null to meant.meanings.paneGlosses(it) } else meant.paneSenses()
+        val alone = word?.linePin == true && word.gloss != null
+        return if (warmUp) listOfNotNull(meant.meanings.sense).map { null to meant.meanings.paneGlosses(it) } else meant.paneSenses(alone = alone)
     }
 
     /** Whether word [id] is one you've started (or set aside), rather than new to you. */

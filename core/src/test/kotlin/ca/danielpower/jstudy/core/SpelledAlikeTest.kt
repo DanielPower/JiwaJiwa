@@ -86,9 +86,10 @@ class SpelledAlikeTest {
         assertEquals("1 20 days", meaning("二十日かかる。", "二十日"))
         assertEquals("1 20 days", meaning("二十日前に来た。", "二十日"))
         assertEquals("1 20 days", meaning("もう二十日、待っている。", "二十日"))
-        // A date, the dictionary's first sense: after a month, or before まで, に or の.
-        assertEquals("null null", meaning("十月二十日も、休みだ。", "二十日"))
-        assertEquals("null null", meaning("十月二十日に走る。", "二十日"))
+        // A date, the dictionary's first sense: after a month it's said so, over a chapter's pin (#1040);
+        // before まで, に or の nothing says which, so the dictionary's first stands.
+        assertEquals("0 20th day of the month", meaning("十月二十日も、休みだ。", "二十日"))
+        assertEquals("0 20th day of the month", meaning("十月二十日に走る。", "二十日"))
         assertEquals("null null", meaning("二十日までに、お願いします。", "二十日"))
         assertEquals("null null", meaning("二十日の夜に、ゲームに出します。", "二十日"))
         // 二十日間 is 二, 十 and 日間, the count read a piece at a time.
@@ -101,8 +102,24 @@ class SpelledAlikeTest {
         assertEquals("1 three days", meaning("締め切りまで、あと三日。", "三日"))
         assertEquals("1 three days", meaning("「三日も！？」", "三日"))
         assertEquals("1 ten days", meaning("十五日まで、あと十日。", "十日"))
-        assertEquals("null null", meaning("三月三日の朝。", "三日"))
         assertEquals("null null", meaning("七日で八十だよ。", "七日"))
+    }
+
+    @Test
+    fun `三日 and the other day words after a month are the date, and a count after あと or もう or before ぐらい or も`() {
+        // The date: after 〜月, as Saving the House and Spring Again write it (#1040).
+        assertEquals("0 3rd day of the month", meaning("三月三日の朝。", "三日"))
+        assertEquals("0 3rd day of the month", meaning("四月三日は、日曜日だ。", "三日"))
+        assertEquals("0 3rd day of the month", meaning("三月三日も、休みだ。", "三日"))
+        val dates = listOf("二日" to "2nd", "四日" to "4th", "五日" to "5th", "六日" to "6th", "七日" to "7th", "八日" to "8th", "九日" to "9th", "十日" to "10th", "二十日" to "20th")
+        for ((day, nth) in dates) assertEquals("0 $nth day of the month", meaning("五月${day}に会う。", day), day)
+        // The count: after あと or もう, before ぐらい or も.
+        assertEquals("1 three days", meaning("あと三日。", "三日"))
+        assertEquals("1 three days", meaning("もう三日、待っている。", "三日"))
+        assertEquals("1 three days", meaning("三日ぐらい休む。", "三日"))
+        assertEquals("1 three days", meaning("三日も休んだ。", "三日"))
+        val counts = listOf("二日" to "two", "四日" to "four", "五日" to "five", "六日" to "six", "七日" to "seven", "八日" to "eight", "九日" to "nine", "十日" to "ten", "二十日" to "20")
+        for ((day, n) in counts) assertEquals("1 $n days", meaning("あと${day}だ。", day), day)
     }
 
     private val minute = "1502840"
