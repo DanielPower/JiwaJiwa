@@ -405,7 +405,7 @@
   },
   {
     "id": "to-omou", "title": "～と思う / ～と", "title_en": "I think, said", "forms_en": ["I think", "said"], "points": ["to-omou", "to-quote"], "early": true,
-    "summary": "と思う after a plain sentence says what you think: 歌うと思う, I think I'll sing. The same と quotes what someone said: 「次は歌う」と言った.",
+    "summary": "と思う after a plain sentence says what you think: 歌うと思う, I think I'll sing. With strangers, say と思います. The same と quotes words: 「次は歌う」と言った.",
     "parts": [
       ["次は歌うと思う。", "I think I'll sing next time."],
       "What you think comes first, in the plain form, then と思う. With strangers it's と思います.",
@@ -433,7 +433,7 @@
   },
   {
     "id": "kana", "title": "かな / かも", "title_en": "I wonder, maybe", "forms_en": ["I wonder", "maybe"], "points": ["kana", "kamoshirenai"], "early": true,
-    "summary": "かな at the end of a sentence wonders out loud: 大丈夫かな, will it be okay, I wonder. 出ないかも says it might not come out: ～かも, short for かもしれない, is \"maybe\".",
+    "summary": "かな and ～かも are casual. かな wonders out loud: 大丈夫かな, will it be okay, I wonder. ～かも, short for かもしれない, is maybe: 出ないかも, it might not come out.",
     "parts": [
       ["私、大丈夫かな。", "Will I be okay, I wonder."],
       "かな is か (a question) and な (to yourself): a question you don't expect anyone to answer. It's casual.",
@@ -869,7 +869,7 @@
   },
   {
     "id": "node", "title": "～ので / ～し", "title_en": "Because; and besides", "forms_en": ["because", "and besides"], "points": ["node", "shi"], "early": true,
-    "summary": "ので gives a reason, softer than ～から: 仕事なので, since I've got work. し adds a reason, hinting there are more: 安いし、うまいし, it's cheap, it's good.",
+    "summary": "ので gives a reason, softer and more formal than ～から: 仕事なので, since I've got work. し adds a reason, hinting at more: 安いし、うまいし, cheap, good.",
     "parts": [
       ["今日は、大学が休みなので、一人で来た。", "The university's closed today, so I came on my own."],
       "ので goes after a plain verb or adjective: 雨が降っているので, 寒いので. A noun or na-adjective takes な first: 仕事なので, 静かなので. It sounds softer and a little more formal than ～から, so it suits polite explanations and apologies: 仕事があるので、行けません。",
@@ -1771,7 +1771,7 @@
     "points": [
       "koto-ga-dekiru"
     ],
-    "summary": "～ことができる after a verb as it is in the dictionary says someone can do it: 読むことができる, can read. It's formal; among friends, say 読める.",
+    "summary": "～ことができる is a formal can; among friends, say 読める. It goes after a verb as it is in the dictionary: 読むことができる, can read.",
     "parts": [
       [
         "一年、ケベックの大学に、留学することができます。",
@@ -2094,7 +2094,7 @@
       "nasai",
       "imperative"
     ],
-    "summary": "～なさい is a firm order from parents or teachers: 寝なさい, go to bed. The plain command, 起きろ, is blunter, for close friends. Neither is for someone older.",
+    "summary": "The plain command, 起きろ, is blunt: close friends only. ～なさい is a firm order from parents or teachers: 寝なさい, go to bed. Neither is for someone older.",
     "parts": [
       [
         "ちゃんと挨拶しなさい。",
