@@ -134,7 +134,13 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
         if (reviewFirst) Review(main = true)
         if (go != null) {
             val open = { vm.openStory(go.storyId, anyway = pace != null) }
-            if (reviewFirst) {
+            if (go.warmUpsDone) {
+                // Day one's warm-ups are done (#1147): Home leads, as its card does, and the next warm-up is there if wanted.
+                PrimaryButton(onClick = vm::goHome, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(GOOD_FOR_TODAY) }
+                TextButton(onClick = open, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                    Text(ONE_MORE_WARM_UP, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            } else if (reviewFirst) {
                 SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
             } else {
                 PrimaryButton(onClick = open, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
@@ -184,6 +190,12 @@ internal fun LibraryOpenedLink(title: String, modifier: Modifier = Modifier, onC
             .padding(horizontal = 12.dp, vertical = 8.dp),
     )
 }
+
+/** The end page's main button once the day's warm-ups are done, as Home's card says (#1147). */
+internal const val GOOD_FOR_TODAY = "Good for today"
+
+/** The quieter way on past it: the next warm-up, now. */
+internal const val ONE_MORE_WARM_UP = "One more warm-up"
 
 /** The end page's heading when a chapter finished its story: "Saving the House · finished" (#951). */
 internal fun endLabel(story: String) = "$story · finished"

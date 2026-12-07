@@ -132,8 +132,8 @@ class ProcessDeathTest {
     @Test
     fun `kana practice goes to Home`() {
         val vm = start()
-        // A chapter open first, and saved, so it's kana practice that lets it go. Read with every kana known, then
-        // none, as Settings can, so the chapter opens without a kana preview and practice has kana to ask.
+        // A chapter open first, and saved, so it's kana practice that lets it go. Then no kana known, as Settings
+        // can, so practice has kana to ask.
         val id = fixture.saved("alpha/one").id
         vm.openStory(id)
         vm.await<Screen.StoryReader>()

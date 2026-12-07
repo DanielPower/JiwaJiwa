@@ -218,6 +218,23 @@ object Suggest {
     fun <T> otherStory(stories: List<T>, here: (T) -> Boolean, open: (T) -> Boolean, branch: (T) -> Boolean): T? =
         mainLineFirst(stories.filter { !here(it) && open(it) }, branch).firstOrNull()
 
+    /**
+     * Kana warm-ups a day takes before Home says that's enough (#1147): the vowels and the k and s rows, 15
+     * kana. A second day reads the other two, then the stories begin.
+     */
+    const val WARM_UPS_A_DAY = 3
+
+    /**
+     * The warm-up Home's card would offer as [next], when [readToday] warm-ups are read today already: the
+     * card says "Good for today" instead, with the warm-up as its quieter second choice, so nothing waits.
+     * Not one you opened and left: carrying on with it is finishing, not more.
+     */
+    fun <T> warmUpsDone(next: NextUp<T>, warmUp: (T) -> Boolean, readToday: Int): T? {
+        val read = next as? NextUp.Read ?: return null
+        if (readToday < WARM_UPS_A_DAY || read.kind == ReadKind.CONTINUE) return null
+        return read.chapter.item.takeIf(warmUp)
+    }
+
     /** Chapters a started story may have left with nothing new and still be offered: a quick end to its arc. */
     const val CLOSING = 2
 

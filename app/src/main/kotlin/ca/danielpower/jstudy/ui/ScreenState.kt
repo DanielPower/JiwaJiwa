@@ -332,9 +332,7 @@ sealed interface Screen {
 sealed interface KanaStep {
     /**
      * A new set: its row's [line], each kana, its sound, and a word from the
-     * stories with it in, by kana, then any lookalikes to tell apart. Or, as
-     * a chapter's [preview], the kana in it you haven't practised, each in its word,
-     * then any listed ahead for a later word, under [comingUp]'s line for that word.
+     * stories with it in, by kana, then any lookalikes to tell apart.
      */
     data class Intro(
         val units: List<KanaUnit>,
@@ -342,8 +340,6 @@ sealed interface KanaStep {
         val set: Int,
         val line: String,
         val looks: List<KanaLookNote>,
-        val preview: Boolean = false,
-        val comingUp: List<Pair<String, List<String>>> = emptyList(),
         /** "like あ" for a katakana whose hiragana you've met, by kana. */
         val likes: Map<String, String> = emptyMap(),
     ) : KanaStep
@@ -412,7 +408,8 @@ data class ReadImpact(
  */
 /**
  * A way on from a chapter's end page. [overLimit] when reading it goes past today's new-word limit, with [nothingNew],
- * Home's pick then, as a quiet second way on (#994).
+ * Home's pick then, as a quiet second way on (#994). [warmUpsDone] when it's a warm-up and today's are done: Home
+ * is the main way on, "Good for today", and the warm-up the quiet one (#1147).
  */
 data class NextStep(
     val storyId: Long,
@@ -421,6 +418,7 @@ data class NextStep(
     val libraryStory: String? = null,
     val overLimit: Boolean = false,
     val nothingNew: NextStep? = null,
+    val warmUpsDone: Boolean = false,
 )
 
 /** A chapter or grammar page ([id]) to reopen, and the chapter a grammar page leads into ([then]). */

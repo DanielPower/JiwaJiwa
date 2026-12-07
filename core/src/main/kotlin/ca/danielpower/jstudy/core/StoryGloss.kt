@@ -38,7 +38,7 @@ class StoryGloss(
     /** A pronoun's [note] when [brief] shows it: a card's back puts it on a quiet line under the meaning. */
     val shownNote: SenseNotes.Note? get() = note?.takeIf { pin == null && it.sense == sense }
 
-    /** What [brief] cuts short: the pinned gloss alone, else the story's sense. A tighter place cuts it itself ([KanaPreview.meaning]). */
+    /** What [brief] cuts short: the pinned gloss alone, else the story's sense. */
     fun toBrief(): List<String> = pin?.let(::listOf) ?: sense?.let(senses::get).orEmpty()
 
     /**

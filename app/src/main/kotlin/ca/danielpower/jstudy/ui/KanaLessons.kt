@@ -42,7 +42,7 @@ internal val BORROWED_ROWS = listOf("ファ", "フィ", "ティ", "ディ", "ウ
 /**
  * A page on what's new in a set, before its intro: the vowels before the
  * first row, ゛ before the first voiced row, and so on. It shows once:
- * gone on from, here or in a chapter's preview, it's seen (#1118); closed
+ * gone on from, it's seen (#1118); closed
  * before that, it shows again. The vowels' page is also their set's intro,
  * so it goes straight on to practice.
  *
@@ -53,7 +53,7 @@ internal val BORROWED_ROWS = listOf("ファ", "フィ", "ティ", "ディ", "ウ
 fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel, onBack: (() -> Unit)? = null) {
     Column(Modifier.fillMaxSize()) {
         if (onBack == null) {
-            NewKanaBar(step.intro.set, vm::closeKana, preview = step.intro.preview)
+            NewKanaBar(step.intro.set, vm::closeKana)
         } else {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 WashiIconButton(WashiIcons.Back, "Back", onBack)
@@ -70,7 +70,7 @@ fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel, onBack: (() -> Unit)
                 KanaLesson.HANDAKUTEN -> Handakuten(vm)
                 KanaLesson.SMALL_YA -> SmallYa(vm)
                 KanaLesson.SMALL_TSU -> SmallTsu(vm)
-                KanaLesson.KATAKANA -> Katakana(vm, step.intro.preview)
+                KanaLesson.KATAKANA -> Katakana(vm)
                 KanaLesson.LONG_VOWEL -> LongVowel(vm)
                 KanaLesson.BORROWED -> Borrowed(step, vm)
             }
@@ -172,11 +172,10 @@ private fun SmallTsu(vm: AppViewModel) {
 }
 
 @Composable
-private fun Katakana(vm: AppViewModel, preview: Boolean) {
+private fun Katakana(vm: AppViewModel) {
     Title(KanaLesson.KATAKANA.title)
     Para("Katakana spells the same sounds as hiragana, in sharper shapes. You’ll see it in borrowed words, like コーヒー, “coffee” (ー makes the sound long), and foreign names, like アレックス.")
-    // Before a chapter, the marks may not have come up yet: the stories show each when it does.
-    if (!preview) Para("Everything else carries over: ゛ and ゜, small ャ ュ ョ and small ッ work just as they do in hiragana.", top = 8.dp)
+    Para("Everything else carries over: ゛ and ゜, small ャ ュ ョ and small ッ work just as they do in hiragana.", top = 8.dp)
     Heading("Some look like their hiragana")
     Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (row in listOf("か", "き", "へ", "り", "も", "や").chunked(3)) {
@@ -200,7 +199,7 @@ private fun Katakana(vm: AppViewModel, preview: Boolean) {
             }
         }
     }
-    Para(if (preview) "The stories bring them in a few at a time, each in a word you're about to read." else "Again, a row a day, or two short ones, starting with アイウエオ.", top = 12.dp)
+    Para("Again, a row a day, or two short ones, starting with アイウエオ.", top = 12.dp)
 }
 
 @Composable
