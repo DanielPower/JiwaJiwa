@@ -131,6 +131,11 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | 日野先生 (the night school's teacher, about thirty) | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
 | トウマ (Goro's classmate, 19) | 涼太 Ryota | Fish official | `cbe9a9a0dde34b279a9e1b5da6e766b5` | Fish Official |
 | ジョイ (Goro's classmate, from the Philippines) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
+| シズオ (Islands in Order, 74) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
+| ヨウコ (Shizuo's wife, 72) | 陽子 Yoko | Fish official | `d0c0671126c449a786160aeeae2ad737` | Fish Official |
+| 船の人 (works on the ferry, about thirty) | 結衣 Yui | Fish official | `88b4365cf39d46e980f07cce0dab0478` | Fish Official |
+| 村上さん (the lemon farmer, about ninety) | 健太 Kenta | Fish official | `7873f381e4c34277a6d64cf861fe809e` | Fish Official |
+| 中山さん (runs the café, about forty) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -385,3 +390,13 @@ community おばあちゃん voice, already cast for every old woman in the stor
 so she adds nothing to the DAN-50 list. 日野先生 is 七海 Nanami and ジョイ is
 真央 Mao, each heard on the core walk only in a cameo (ノゾミ, ケンタの姉).
 トウマ, 19, is 涼太 Ryota, a young man's voice not heard on the core walk.
+
+Islands in Order (#1024), a library story from Saving the House, has its own
+cast, all in Fish official voices. シズオ, 74, is 拓也 Takuya, the voice of the
+stories' old men; on the core walk it's 石井さん, about fifty, in Saving the
+House, and Fish's other older men's voices are closer still (浩明 Hiroaki is
+木村さん, じん Jin the manager). ヨウコ, 72, is 陽子 Yoko, as 野村さん, a widow of seventy,
+is: the community おばあちゃん voice sounds older than she is. 村上さん, about ninety,
+is 健太 Kenta at a low pitch (0.85); on the walk that voice is Sora's
+father's, a few lines in The Interview. 船の人 is 結衣 Yui and 中山さん is 真央 Mao,
+each heard on the core walk only in a cameo (ハナ, ケンタの姉).
