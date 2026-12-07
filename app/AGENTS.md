@@ -9,7 +9,9 @@ blocked there), so CI is the build check. Keep logic in `core` where you can.
 | Path | What's in it |
 | --- | --- |
 | `MainActivity.kt` | Entry point; theme and the screen switch. |
-| `ui/AppViewModel.kt` | The single view model. Navigation is a `Screen` sealed interface held in state, not a nav library. |
+| `ui/AppViewModel.kt` | The single view model. Navigation is a `Screen` sealed interface held in state, not a nav library. Screens call it for everything; it hands kana practice and the reader to the two classes below, which share its `launchIo`, `repo` and screen through `FlowHost`. |
+| `ui/KanaPractice.kt` | Kana practice: a sitting, a chapter's kana preview and a warm-up's row, and the kana's sounds. |
+| `ui/ReaderFlow.kt` | The reader's flow: opening a chapter or grammar page (kana and lessons first), reopening it after Android stopped the app, the place it's at, finishing it and its end page, "I forgot this" and "I know this", and reading aloud. |
 | `ui/ScreenState.kt` | The state types the view model holds and the screens read: `Screen` and its members, `ReviewCard`, `ReviewCounts`, `StatusFilter`, `DictionaryRow`, `KanaStep`, `KanaChart`, `LimitPrompt`, `ReadImpact`, `NextStep`, `Reopen`, `SetupPage`, `ImportStep`. |
 | `ui/*Screen.kt`, `ui/Screens.kt` | Compose screens: home, review, done, dictionary and word page, settings, setup, stats, Renshuu import. |
 | `ui/ReadTab.kt` | The Read tab (`StoriesScreen`): its rows, the library, the path bar, the pace meter and nudge. |

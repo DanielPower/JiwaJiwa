@@ -2,32 +2,21 @@ package ca.danielpower.jstudy.ui
 
 import android.app.Application
 import android.content.Context
-import android.media.AudioManager
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.FuriganaMode
-import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.HomeBuilt
 import ca.danielpower.jstudy.core.HomeRefresh
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaKnown
-import ca.danielpower.jstudy.core.KanaLesson
-import ca.danielpower.jstudy.core.KanaLooks
-import ca.danielpower.jstudy.core.KanaPreview
-import ca.danielpower.jstudy.core.KanaQuestion
-import ca.danielpower.jstudy.core.KanaSession
 import ca.danielpower.jstudy.core.KanaState
 import ca.danielpower.jstudy.core.Romaji
 import ca.danielpower.jstudy.core.MasteryRules
-import ca.danielpower.jstudy.core.NarrationLine
-import ca.danielpower.jstudy.core.PhoneVoice
-import ca.danielpower.jstudy.core.PreviewKana
 import ca.danielpower.jstudy.core.ReadLevel
-import ca.danielpower.jstudy.core.Recording
 import ca.danielpower.jstudy.core.StudySession
 import ca.danielpower.jstudy.core.StudySettings
 import ca.danielpower.jstudy.core.NextUp
@@ -36,11 +25,9 @@ import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.data.Dashboard
 import ca.danielpower.jstudy.data.Entry
 import ca.danielpower.jstudy.core.LockInfo
-import ca.danielpower.jstudy.data.ReaderPlace
 import ca.danielpower.jstudy.data.ReaderStyle
 import ca.danielpower.jstudy.data.SpeechSettings
 import ca.danielpower.jstudy.audio.Clips
-import ca.danielpower.jstudy.audio.SpokenLine
 import ca.danielpower.jstudy.audio.StoryVoice
 import ca.danielpower.jstudy.core.Voices
 import ca.danielpower.jstudy.data.Reminder
@@ -48,17 +35,11 @@ import ca.danielpower.jstudy.reminder.DailyReminder
 import ca.danielpower.jstudy.data.RenshuuClient
 import ca.danielpower.jstudy.data.RenshuuException
 import ca.danielpower.jstudy.data.Repository
-import ca.danielpower.jstudy.core.SavedStory
 import ca.danielpower.jstudy.core.SeriesEntry
-import ca.danielpower.jstudy.core.StoryKind
-import ca.danielpower.jstudy.core.Finished
-import ca.danielpower.jstudy.core.StepToLearn
-import ca.danielpower.jstudy.data.StoryReading
 import ca.danielpower.jstudy.data.StoryUse
 import ca.danielpower.jstudy.data.Undo
 import ca.danielpower.jstudy.data.Word
 import ca.danielpower.jstudy.data.WordStatus
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -67,16 +48,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.yield
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
-import ca.danielpower.jstudy.core.gateHeld
 
 /**
  * A review card for [word], headed as the stories write it ([Headword.onCard]), with (する) once you've
@@ -94,6 +73,31 @@ internal fun reviewCard(card: Card, word: Word, mastery: Int, storySpelling: Str
         romajiOnFront = kanaState?.unread.orEmpty().let { unread -> kana.any { it in unread } },
         asVerb = asVerb,
     )
+}
+
+/** What [KanaPractice] and [ReaderFlow] share with the [AppViewModel] that owns them (#662). */
+internal interface FlowHost {
+    val app: Application
+    val repo: Repository
+    val screen: MutableStateFlow<Screen>
+    val limit: MutableStateFlow<LimitPrompt?>
+    val speech: MutableStateFlow<SpeechSettings>
+    val scope: CoroutineScope
+    val clips: Clips
+    /** The phone's speech engine, started the first time it's asked for. */
+    val voice: StoryVoice
+    /** The phone's speech engine if it's started, without starting it. */
+    val voiceEngine: StoryVoice?
+    val kana: KanaPractice
+    val reader: ReaderFlow
+    /** [AppViewModel]'s queue for taps' work: one at a time, in order, on an IO thread. */
+    fun launchIo(block: suspend () -> Unit)
+    fun now(): Long
+    fun refreshBadge()
+    fun showHome()
+    fun showReviewTab()
+    fun showStories()
+    fun beginReview()
 }
 
 class AppViewModel(app: Application, private val saved: SavedStateHandle) : AndroidViewModel(app) {
@@ -133,11 +137,6 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     private lateinit var repo: Repository
     private var session: StudySession? = null
-    // Where Back goes from a grammar page: the screen it was opened from.
-    private var beforeGrammar: Screen? = null
-    // The page the open story is on, and its first word, set from the main thread.
-    @Volatile private var readerPage = 0
-    @Volatile private var readerFirst: Pair<Int, Int>? = null
     private var undo: Undo? = null
     private val lock = Mutex()
     // The Home on screen and what it was built from, so a resume moments later keeps it (#315).
@@ -163,60 +162,39 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     private var searchJob: Job? = null
     private var importJob: Job? = null
 
-    // Whether the open story's end has been reached.
-    private var readingFinished = false
-    // For the open path story: your mastery when it opened, and the words you
-    // looked up, which reading doesn't credit.
-    private var masteryAtOpen: Map<Long, Int> = emptyMap()
-    // Tapped on the main thread, read when the story ends.
-    private val lookedUpWords: MutableSet<Long> = ConcurrentHashMap.newKeySet()
     // The chapter end page a review was started from, for closing it.
     private var reviewFrom: Screen.StoryReader? = null
-    // Home or the Review tab, when the open chapter was started there: Back goes back to it, not to the story's list.
-    private var chapterFrom: Screen? = null
-    // Kana practice: the sitting, whether word cards follow it, and the tab it was started from.
-    private var kanaSession: KanaSession? = null
-    /** "Can't listen now" was tapped this sitting: no more questions by sound until it ends. */
-    private var kanaNoSound = false
-    // The new set's lesson or intro, held until the checks before it are done.
-    private var kanaIntro: KanaStep? = null
-
-    /** Lessons still to show after the one open, before a preview's kana (#299). */
-    private var kanaLessonsAfter: List<KanaLesson> = emptyList()
-    private var kanaThenCards = false
-    // A kana warm-up's chapter, opened once its row's practice is done.
-    private var kanaThenStory: Long? = null
-    private var kanaFromReviewTab = false
-    // Today's set waited for the sitting's checks (#842): it goes on to it once they're done (#927).
-    private var kanaSetHeld = false
-    // Kana checked earlier in the sitting, before it went on to a held set, for the done page's count.
-    private var kanaCheckedBefore = 0
-    // How far the sitting's progress line has got: it never goes back when a miss adds a question.
-    private var kanaProgressShown = 0f
-    // The study day a new set's intro was closed on: Start studying leaves that set out then, so it still reaches the cards.
-    private var kanaSetPutOff: Long? = null
-    // The chapter a kana preview is before, with its step to learn: it opens once the preview's done or skipped.
-    private var kanaPreviewFor: Pair<SavedStory, StepToLearn?>? = null
     // The kana not clear yet as the review session began, for its cards' romaji.
     private var reviewKana: KanaState? = null
     // The nouns met as a verb with する as the session began, so its cards head them 運転(する) (#808).
     private var reviewVerbs: Set<Long> = emptySet()
 
+    // What the reader and kana practice share with this view model (#662).
+    private val host: FlowHost = object : FlowHost {
+        override val app: Application get() = getApplication()
+        override val repo: Repository get() = this@AppViewModel.repo
+        override val screen: MutableStateFlow<Screen> get() = _screen
+        override val limit: MutableStateFlow<LimitPrompt?> get() = _limit
+        override val speech: MutableStateFlow<SpeechSettings> get() = _speech
+        override val scope: CoroutineScope get() = viewModelScope
+        override val clips: Clips get() = this@AppViewModel.clips
+        override val voice: StoryVoice get() = this@AppViewModel.voice
+        override val voiceEngine: StoryVoice? get() = this@AppViewModel.voiceEngine
+        override val kana: KanaPractice get() = kanaPractice
+        override val reader: ReaderFlow get() = readerFlow
+        override fun launchIo(block: suspend () -> Unit): Unit = this@AppViewModel.launchIo(block)
+        override fun now(): Long = this@AppViewModel.now()
+        override fun refreshBadge(): Unit = this@AppViewModel.refreshBadge()
+        override fun showHome(): Unit = this@AppViewModel.showHome()
+        override fun showReviewTab(): Unit = this@AppViewModel.showReviewTab()
+        override fun showStories(): Unit = this@AppViewModel.showStories()
+        override fun beginReview(): Unit = this@AppViewModel.beginReview()
+    }
+    private val kanaPractice: KanaPractice = KanaPractice(host)
+    // Made before anything is shown: it reads the chapter to reopen from [saved] before it's cleared.
+    private val readerFlow: ReaderFlow = ReaderFlow(host, saved)
+
     init {
-        // The chapter open when Android stopped the app in the background, and its page's first word (#462). Saved
-        // state outlives that but not closing the app, so a launch from the icon still starts on Home.
-        val reopen = saved.get<Long>(READER)?.let { Reopen(it, saved.get<Long>(READER_THEN)) }
-        val reopenAt = saved.get<IntArray>(READER_AT)?.let { it[0] to it[1] }
-        viewModelScope.launch {
-            _screen.collect { screen ->
-                val reopens = (screen as? Screen.StoryReader)?.reopens
-                if (reopens != saved.get<Long>(READER)?.let { Reopen(it, saved.get<Long>(READER_THEN)) }) {
-                    saved[READER] = reopens?.id
-                    saved[READER_THEN] = reopens?.then
-                    saved.remove<IntArray>(READER_AT)
-                }
-            }
-        }
         launchIo {
             repo = Repository.get(getApplication())
             // Copied out of the app on a fresh install or a new dictionary: a first run has it ready by the time
@@ -238,13 +216,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 } else {
                     repo.catchUpReadLevel(now())
                 }
-                if (reopen != null && repo.story(reopen.id) != null) {
-                    refreshBadge()
-                    val then = reopen.then?.let { repo.story(it) }?.let { afterLesson(it, repo.story(reopen.id)?.let(repo::topicOfPage)) }
-                    showStory(reopen.id, then = then, resume = reopenAt)
-                } else {
-                    showHome()
-                }
+                if (!readerFlow.resume()) showHome()
             }
         }
     }
@@ -538,12 +510,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         // Back from the screens these lead to would show the old progress.
         trail.clear()
         reviewFrom = null
-        beforeGrammar = null
-        kanaSession = null
-        kanaThenCards = false
-        kanaThenStory = null
-        kanaFromReviewTab = false
-        kanaPreviewFor = null
+        readerFlow.beforeGrammar = null
+        kanaPractice.forget()
         reviewKana = null
         reviewVerbs = emptySet()
         _speech.value = repo.speechSettings()
@@ -607,264 +575,43 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     // ------------------------------------------------------------ kana
 
     /** Start studying, on the Review tab: any kana due first, then the word cards. */
-    fun startStudy() = launchIo {
-        val now = now()
-        val kana = repo.kanaCounts(now)
-        // A new set closed at its intro today waits for Home's card, unless there's nothing else to do.
-        val putOff = kanaSetPutOff == repo.clock().dayOf(now)
-        when {
-            kana == null -> beginReview()
-            kana.check > 0 -> beginKana(thenCards = true, withSet = !putOff)
-            kana.new > 0 && (!putOff || repo.cardsDue(now) == 0) -> beginKana(thenCards = true)
-            else -> beginReview()
-        }
-    }
+    fun startStudy() = kanaPractice.startStudy()
 
     /** Kana practice from Home's Next card, going on to the cards ([thenCards]) when the card says so. */
-    fun startKana(thenCards: Boolean) = launchIo { beginKana(thenCards) }
+    fun startKana(thenCards: Boolean) = kanaPractice.startKana(thenCards)
 
     /** "5 new kana" at the end of kana practice: the next set, now. */
-    fun moreKana() = launchIo { beginKana(thenCards = kanaThenCards, more = true) }
-
-    /**
-     * A sitting of kana practice. A kana warm-up passes its row ([warmUp]: the kana to bring in, and the
-     * lesson before them, if any), and its chapter opens when the sitting's done.
-     */
-    private fun beginKana(thenCards: Boolean, more: Boolean = false, withSet: Boolean = true, warmUp: Pair<List<String>, KanaLesson?>? = null) {
-        if (!more) {
-            kanaFromReviewTab = _screen.value is Screen.ReviewTab
-            kanaCheckedBefore = 0
-        }
-        if (warmUp == null) kanaThenStory = null
-        kanaThenCards = thenCards
-        startKanaSitting()
-        val at = now()
-        val s = repo.kanaSession(at, more, withSet, warmUp?.first)
-        kanaSession = s
-        kanaSetHeld = withSet && !more && warmUp == null && repo.kanaState().setHeld(repo.clock().dayOf(at), at)
-        kanaIntro = null
-        kanaLessonsAfter = emptyList()
-        if (s.newSet.isEmpty()) return askKana()
-        val state = repo.kanaState()
-        val texts = s.newSet.map { it.text }
-        val intro = KanaStep.Intro(
-            s.newSet,
-            repo.kanaExamples(texts),
-            state.setNumber(texts.first()),
-            state.introLine(texts.first()),
-            KanaLooks.notesFor(texts),
-            likes = likes(state, texts),
-        )
-        val lesson = if (warmUp != null) warmUp.second else state.nextLesson()
-        kanaIntro = if (lesson == null) intro else KanaStep.Lesson(lesson, intro, if (lesson == KanaLesson.BORROWED) repo.kanaExamples(BORROWED_ROWS) else emptyMap())
-        askKana()
-    }
-
-    private fun startKanaSitting() {
-        kanaPreviewFor = null
-        kanaProgressShown = 0f
-        kanaNoSound = false
-        // Until the phone's speech engine says, assume it has a Japanese voice; it's started here, for the sounds.
-        val phone = voiceEngine?.state?.value
-        repo.hasJapaneseVoice = phone == null || !phone.ready || !phone.missing
-        if (voiceEngine == null) viewModelScope.launch { voice.state }
-    }
-
-    /** Before [story]: [kana] it uses that you haven't practised, each in its word, with a quick check of each. */
-    private fun beginKanaPreview(story: SavedStory, learn: StepToLearn?, kana: List<PreviewKana>) {
-        startKanaSitting()
-        kanaPreviewFor = story to learn
-        kanaThenCards = false
-        kanaFromReviewTab = false
-        val s = repo.kanaPreviewSession(now(), kana)
-        kanaSession = s
-        val examples = repo.previewExamples(story, kana)
-        // Kana listed ahead for a word in a later chapter go under their own line, naming the word once.
-        val (here, later) = KanaPreview.groups(kana)
-        val comingUp = later.map { g -> examples[g.first().kana].let { e -> KanaPreview.laterLine(g.first(), e?.meaning.orEmpty(), e?.of, e?.from) } to g.map { it.kana } }
-        val line = if (here.isEmpty()) PREVIEW_LATER_LINE else PREVIEW_LINE
-        val state = repo.kanaState()
-        val texts = s.newSet.map { it.text }
-        val intro = KanaStep.Intro(s.newSet, examples, 0, line, emptyList(), preview = true, comingUp = comingUp, likes = likes(state, texts))
-        // The first ゛ or katakana gets its lesson first, as a set's would (#299).
-        val lessons = state.previewLessons(texts)
-        kanaIntro = lessons.firstOrNull()?.let { KanaStep.Lesson(it, intro, emptyMap()) } ?: intro
-        kanaLessonsAfter = lessons.drop(1)
-        askKana()
-    }
-
-    private fun likes(state: KanaState, texts: List<String>): Map<String, String> =
-        texts.mapNotNull { t -> state.likeLine(t)?.let { t to it } }.toMap()
-
-    /** The preview's done or skipped: on to its chapter, its grammar page first. */
-    private fun endKanaPreview(): Boolean {
-        val (story, learn) = kanaPreviewFor ?: return false
-        kanaPreviewFor = null
-        kanaSession = null
-        continueChapter(story, learn, preview = false)
-        return true
-    }
+    fun moreKana() = kanaPractice.moreKana()
 
     /** On from a set's lesson to its intro. */
-    fun kanaLessonDone() {
-        val s = _screen.value as? Screen.Kana ?: return
-        val step = s.step as? KanaStep.Lesson ?: return
-        val next = kanaLessonsAfter.firstOrNull()
-        kanaLessonsAfter = kanaLessonsAfter.drop(1)
-        _screen.value = s.copy(step = next?.let { step.copy(lesson = it) } ?: step.intro)
-    }
+    fun kanaLessonDone() = kanaPractice.kanaLessonDone()
 
     /** On from a new set's intro; with [know], "I know these": each is asked once, and quick and right is clear. */
-    fun practiseKana(know: Boolean = false) = launchIo {
-        if (know) kanaSession?.checkKnown()
-        askKana()
-    }
-
-    private fun askKana() {
-        val s = kanaSession ?: return showHome()
-        val q = s.next(canHear()) ?: return kanaDone()
-        val fresh = s.newSet.any { it.text == q.unit.text }
-        // The session asks due checks first; the new set's pages come just before its first kana,
-        // or before a missed check's retry, as the gap after the miss.
-        kanaIntro?.takeIf { fresh || q.opensSet }?.let { intro ->
-            kanaIntro = null
-            _screen.value = Screen.Kana(intro, s.newRemaining, s.checkRemaining, kanaProgress(s))
-            return
-        }
-        _screen.value = Screen.Kana(KanaStep.Ask(q, now(), fresh), s.newRemaining, s.checkRemaining, kanaProgress(s))
-        // Asked by sound, the sound plays as the question opens.
-        if (q.listen) sayKana(q.unit.text)
-    }
-
-    /** Whether a kana can be asked by sound: not with the media volume at 0, or after "Can't listen now". */
-    private fun canHear(): Boolean {
-        val audio = getApplication<Application>().getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        return !kanaNoSound && audio.getStreamVolume(AudioManager.STREAM_MUSIC) > 0
-    }
+    fun practiseKana(know: Boolean = false) = kanaPractice.practiseKana(know)
 
     /** "Can't listen now": the open sound question becomes the same kana by sight, with no miss, and the rest of the sitting too. */
-    fun cantListen() = launchIo {
-        val ask = (_screen.value as? Screen.Kana)?.step as? KanaStep.Ask ?: return@launchIo
-        if (ask.result != null || !ask.question.listen) return@launchIo
-        kanaNoSound = true
-        askKana()
-    }
-
-    private fun kanaProgress(s: KanaSession): Float {
-        val done = s.answered.toFloat() / (s.answered + s.asksLeft).coerceAtLeast(1)
-        kanaProgressShown = maxOf(kanaProgressShown, done)
-        return kanaProgressShown
-    }
+    fun cantListen() = kanaPractice.cantListen()
 
     /** Answer the open kana question with [choice]: timed from when it opened, and saved straight away. */
-    fun answerKana(choice: String) = launchIo {
-        val state = _screen.value as? Screen.Kana ?: return@launchIo
-        val ask = state.step as? KanaStep.Ask ?: return@launchIo
-        val at = now()
-        if (kanaTap(ask.shownAt, ask.answeredAt, at) != KanaTap.ANSWER) return@launchIo
-        val s = kanaSession ?: return@launchIo
-        val millis = at - ask.shownAt
-        val result = s.answer(ask.question, choice, millis, at)
-        repo.saveKana(result, at, millis)
-        // A preview's kana aren't the day's set, which still comes in by itself.
-        if (ask.fresh && kanaPreviewFor == null) repo.kanaSetStarted(at)
-        _screen.value = Screen.Kana(ask.copy(picked = choice, result = result, answeredAt = at), s.newRemaining, s.checkRemaining, kanaProgress(s))
-        // Right or wrong, the right answer's sound: after a miss, it's the one to hear.
-        sayKanaAnswer(ask.question)
-    }
+    fun answerKana(choice: String) = kanaPractice.answerKana(choice)
 
     /** On from an answered question: a right one goes by itself, a wrong one on a tap, and either on a tap anywhere. */
-    fun nextKana() = launchIo {
-        val ask = (_screen.value as? Screen.Kana)?.step as? KanaStep.Ask ?: return@launchIo
-        val sound = voice.state.value
-        val wrong = ask.result?.correct == false
-        if (kanaTap(ask.shownAt, ask.answeredAt, now(), wrong, sound.playing && sound.key == KANA_KEY) == KanaTap.GO_ON) askKana()
-    }
-
-    private fun kanaDone() {
-        if (endKanaPreview()) return
-        val s = kanaSession ?: return showHome()
-        // A warm-up goes straight on to its lines, which are the row's first read.
-        kanaThenStory?.let { id ->
-            kanaThenStory = null
-            kanaSession = null
-            return repo.onePath { showStory(id) }
-        }
-        val at = now()
-        val state = repo.kanaState()
-        val clock = repo.clock()
-        val today = clock.dayOf(at)
-        val counts = state.counts(today, at, clock.startOf(today + 1))
-        val brought = s.newSet.map { it.text }.toSet()
-        val practised = s.practised
-        // The checks are done, so the set they held opens: on to it in the same sitting, as Home's card promised (#927).
-        if (kanaSetHeld && state.setOpens(today, at) && !state.nextSet().isNullOrEmpty()) {
-            kanaSetHeld = false
-            kanaCheckedBefore = practised.size
-            return beginKana(thenCards = kanaThenCards, more = true)
-        }
-        kanaSetHeld = false
-        val before = kanaCheckedBefore
-        kanaCheckedBefore = 0
-        _screen.value = Screen.Kana(
-            KanaStep.Done(
-                learned = practised.count { it in brought },
-                checked = before + practised.count { it !in brought },
-                chart = KanaChart(state, today),
-                later = counts.later,
-                more = state.nextSet()?.size ?: 0,
-                cardsNext = if (kanaThenCards) repo.cardsDue(at) else 0,
-            ),
-            progress = 1f,
-        )
-    }
+    fun nextKana() = kanaPractice.nextKana()
 
     /** After kana practice started from Start studying: on to the word cards. */
-    fun kanaThenReview() = launchIo {
-        kanaSession = null
-        beginReview()
-    }
+    fun kanaThenReview() = kanaPractice.kanaThenReview()
 
     /** Leave kana practice: what's answered is saved already. */
-    fun closeKana() = launchIo {
-        if (endKanaPreview()) return@launchIo
-        val step = (_screen.value as? Screen.Kana)?.step
-        if (step is KanaStep.Intro || step is KanaStep.Lesson) kanaSetPutOff = repo.clock().dayOf(now())
-        kanaSession = null
-        kanaThenStory = null
-        if (kanaFromReviewTab) showReviewTab() else showHome()
-    }
+    fun closeKana() = kanaPractice.closeKana()
 
     /** A kana's sound: its recording, else the phone's voice. */
-    fun sayKana(text: String) {
-        viewModelScope.launch {
-            val clip = withContext(Dispatchers.IO) { repo.kanaClip(text) }
-            val rate = _speech.value.rate
-            if (clip == null) {
-                voice.say(text, rate) { voices -> Voices.narrator(voices, null) }
-            } else {
-                voice.play(KANA_KEY, 0, rate, single = true) { voices -> listOf(SpokenLine(text, Voices.narrator(voices, null), clip)) }
-            }
-        }
-    }
+    fun sayKana(text: String) = kanaPractice.sayKana(text)
 
     /** Kana one after the other, as a lesson's か → が row says both. */
-    fun sayKanas(texts: List<String>) {
-        viewModelScope.launch {
-            val clips = withContext(Dispatchers.IO) { texts.map { repo.kanaClip(it) } }
-            voice.play(KANA_KEY, 0, _speech.value.rate) { voices -> texts.mapIndexed { i, text -> SpokenLine(text, Voices.narrator(voices, null), clips[i]) } }
-        }
-    }
+    fun sayKanas(texts: List<String>) = kanaPractice.sayKanas(texts)
 
     /** Waits, up to [max] ms, while a kana's recording is still playing, so the next question's sound doesn't cut it off. */
-    suspend fun awaitKanaSound(max: Long) {
-        withTimeoutOrNull(max) { voice.state.first { !(it.playing && it.key == KANA_KEY) } }
-    }
-
-    /** The sound of a right answer: the kana's, or for a mark, the word it's in. */
-    private fun sayKanaAnswer(question: KanaQuestion) {
-        if (question.unit.mark) viewModelScope.launch { voice.say(question.prompt, _speech.value.rate) { Voices.narrator(it, null) } } else sayKana(question.unit.text)
-    }
+    suspend fun awaitKanaSound(max: Long) = kanaPractice.awaitKanaSound(max)
 
     // ------------------------------------------------------------ stats
 
@@ -880,33 +627,13 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         _theme.value = mode
     }
 
-    fun setReaderStyle(style: ReaderStyle) {
-        // Turned the other way, the text opens again on the page with the word you were at.
-        val first = readerFirst
-        _screen.update {
-            when {
-                it is Screen.StoryReader && first != null -> it.copy(style = style, startAt = null, resumeAt = first)
-                it is Screen.StoryReader -> it.copy(style = style)
-                else -> it
-            }
-        }
-        launchIo { repo.setReaderStyle(style) }
-    }
+    fun setReaderStyle(style: ReaderStyle) = readerFlow.setReaderStyle(style)
 
     /** A grammar page showed what ～ means: the next one folds it. The page in view keeps it open. */
-    fun tildeNoteShown() {
-        val state = _screen.value as? Screen.StoryReader ?: return
-        if (state.tildeSeen) return
-        launchIo { repo.markTildeNoteSeen() }
-    }
+    fun tildeNoteShown() = readerFlow.tildeNoteShown()
 
     /** The reader's settings menu opened: vertical text is no longer new. */
-    fun readerMenuOpened() {
-        val state = _screen.value as? Screen.StoryReader ?: return
-        if (!state.verticalNew) return
-        _screen.update { if (it is Screen.StoryReader) it.copy(verticalNew = false) else it }
-        launchIo { repo.markVerticalSeen() }
-    }
+    fun readerMenuOpened() = readerFlow.readerMenuOpened()
 
     // ------------------------------------------------------------ renshuu import
 
@@ -1043,8 +770,6 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         _screen.update { if (it is Screen.Stories) it.copy(libraryNote = false) else it }
     }
 
-    /** Each story's next chapter when it has nothing new to learn, best first ([Repository.nothingNew]). */
-    private fun nothingNew(path: List<SeriesEntry>): List<ChapterEntry> = repo.nothingNew(path)
 
     /** A story from the path: one chapter opens straight away, more show their chapters. */
     fun openPathStory(entry: SeriesEntry) {
@@ -1056,7 +781,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /** A library story's page, from the end page's "Now open in your Library" (#904); a one-chapter story opens straight to it. */
     fun openLibraryStory(id: String) = launchIo {
         val entry = repo.storyPath().firstOrNull { it.series.id == id } ?: return@launchIo
-        if (entry.series.single) entry.chapters.firstOrNull()?.let { beginStory(it.story.id) } else showSeries(id)
+        if (entry.series.single) entry.chapters.firstOrNull()?.let { readerFlow.beginStory(it.story.id) } else showSeries(id)
     }
 
     private fun showSeries(id: String, visit: Long? = null, lock: LockInfo? = null) {
@@ -1104,7 +829,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
      */
     private fun storyBack() = launchIo {
         val screen = _screen.value
-        val grammarFrom = beforeGrammar
+        val grammarFrom = readerFlow.beforeGrammar
         val chapter = when (screen) {
             // A grammar page before a chapter goes back to its chapters.
             is Screen.StoryReader -> if (screen.reading.lesson == null) screen.chapter else screen.then?.let { repo.story(it.storyId) }?.let { repo.chapterEntry(it) }
@@ -1113,13 +838,13 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         when {
             screen is Screen.Series && screen.lock != null -> closeLock()
             screen is Screen.StoryReader && screen.reading.lesson != null && grammarFrom != null -> {
-                beforeGrammar = null
+                readerFlow.beforeGrammar = null
                 if (grammarFrom is Screen.Dictionary) _screen.value = grammarFrom.copy(grammar = repo.grammarRows()) else returnTo(grammarFrom)
             }
             // A chapter opened from a word's page goes back to it.
             screen is Screen.StoryReader && trail.lastOrNull() is Screen.WordPage -> returnTo(trail.removeLastOrNull())
-            screen is Screen.StoryReader && chapterFrom is Screen.Home -> showHome()
-            screen is Screen.StoryReader && chapterFrom is Screen.ReviewTab -> showReviewTab()
+            screen is Screen.StoryReader && readerFlow.chapterFrom is Screen.Home -> showHome()
+            screen is Screen.StoryReader && readerFlow.chapterFrom is Screen.ReviewTab -> showReviewTab()
             chapter != null && !chapter.series.single -> showSeries(chapter.series.id)
             else -> showStories()
         }
@@ -1133,81 +858,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
      * chapter; its new words you learn by reading.
      * Past today's limit, a chapter that adds more asks first, unless [anyway].
      */
-    fun openStory(id: Long, anyway: Boolean = false) = launchIo {
-        // From a chapter (its end page's Next), it keeps where the first was opened from.
-        when (val from = _screen.value) {
-            is Screen.StoryReader -> {}
-            is Screen.Home, is Screen.ReviewTab -> chapterFrom = from
-            else -> chapterFrom = null
-        }
-        beginStory(id, anyway)
-    }
-
-    // Opening a chapter asks several things of the story path, so it's worked out once for them.
-    // What's open in the library is noted first, so the stories the chapter's end opens are the ones called new (#904).
-    private fun beginStory(id: Long, anyway: Boolean = false) = repo.onePath {
-        repo.libraryOpened(repo.storyPath(), now())
-        startChapter(id, anyway)
-    }
-
-    private fun startChapter(id: Long, anyway: Boolean) {
-        _limit.value = null
-        val story = repo.story(id) ?: return showStories()
-        val learn = repo.stepToLearn(story)
-        val adding = learn?.newWords ?: 0
-        val pace = repo.pace(now())
-        if (!anyway && pace.over(adding)) {
-            val chapter = repo.chapterEntry(story)
-            _limit.value = LimitPrompt(
-                id, story.title, chapter?.takeIf { !it.series.single }?.let { "Chapter ${it.chapter.number}" },
-                adding, pace.newToday, nothingNew(repo.storyPath()).isNotEmpty(),
-            )
-            return
-        }
-        continueChapter(story, learn)
-    }
-
-    /**
-     * On towards reading [story]: a kana warm-up's row of kana, or for any other chapter a preview of kana
-     * in it you haven't practised; then its new grammar's page, then the story.
-     */
-    private fun continueChapter(story: SavedStory, learn: StepToLearn?, preview: Boolean = true) {
-        repo.warmUpKana(story)?.let { kana ->
-            kanaThenStory = story.id
-            return beginKana(thenCards = false, warmUp = kana)
-        }
-        if (preview && !repo.isWarmUp(story)) repo.kanaPreview(story).takeIf { it.isNotEmpty() }?.let { return beginKanaPreview(story, learn, it) }
-        val page = learn?.topic?.let { repo.grammarPageId(it) } ?: return showStory(story.id)
-        beforeGrammar = null
-        showStory(page, then = afterLesson(story, learn.topic))
-    }
-
-    /**
-     * Where the button at the end of [lesson]'s page before [story] goes, and what it says: on to the next lesson
-     * the chapter takes first ("Next: the だ / です lesson"), else into the chapter.
-     */
-    private fun afterLesson(story: SavedStory, lesson: GrammarTopic?): NextStep {
-        val next = repo.lessonsBefore(story).firstOrNull { it.id != lesson?.id }
-        return NextStep(story.id, next?.let { "Next: the ${it.title} lesson" } ?: readLabel(story))
-    }
-
-    /** The button at the end of a grammar page before [story]. */
-    private fun readLabel(story: SavedStory): String {
-        val chapter = repo.chapterEntry(story)
-        return "Read " + if (chapter != null && !chapter.series.single) "chapter ${chapter.chapter.number}: ${chapter.chapter.story.title}" else story.title
-    }
+    fun openStory(id: Long, anyway: Boolean = false) = readerFlow.openStory(id, anyway)
 
     /** The button at the end of a grammar page before a chapter: the grammar counts as seen, and the chapter opens. */
-    fun readAfterLesson() = launchIo {
-        val state = _screen.value as? Screen.StoryReader ?: return@launchIo
-        val then = state.then ?: return@launchIo
-        repo.topicOfPage(state.reading.story)?.let { repo.learnGrammar(it, now(), then.storyId) }
-        // A chapter open because nothing else would open it takes every lesson it's missing first, in turn (#800).
-        val story = repo.story(then.storyId) ?: return@launchIo
-        val next = repo.lessonsBefore(story).firstOrNull()
-        val page = next?.let(repo::grammarPageId)
-        if (page != null) showStory(page, then = afterLesson(story, next)) else showStory(then.storyId)
-    }
+    fun readAfterLesson() = readerFlow.readAfterLesson()
 
     /** Past today's limit, before a chapter: the stories with nothing new, or reviews if none are open. */
     fun readNothingNew() {
@@ -1228,290 +882,62 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
      * story; Back returns there, to the same page of the story. From one
      * grammar page to another, Back skips the first.
      */
-    fun openGrammar(pageId: Long) = launchIo {
-        val screen = _screen.value
-        if (screen !is Screen.StoryReader || screen.reading.lesson == null) {
-            beforeGrammar = if (screen is Screen.StoryReader) screen.copy(startPage = readerPage, startAt = null, resumeAt = null) else screen
-        }
-        showStory(pageId)
-    }
+    fun openGrammar(pageId: Long) = readerFlow.openGrammar(pageId)
 
     /**
      * The page the open story has settled on, of [pages] counting the finish stamp's, and its [first] word
      * (none on the stamp's page). For an unfinished chapter it's kept, so Home can come back to it.
      */
-    fun readerAt(page: Int, pages: Int, first: Pair<Int, Int>?) {
-        readerPage = page
-        readerFirst = first
-        val state = _screen.value as? Screen.StoryReader ?: return
-        if (state.reading.lesson == null && state.reopens != null && first != null) saved[READER_AT] = intArrayOf(first.first, first.second)
-        if (state.reading.lesson != null || state.impact != null || state.reading.story.readAt != null) return
-        // The stamp's page isn't a place to come back to: the last page of text, seen just before it, is.
-        if (first == null) return
-        val place = ReaderPlace(state.reading.story.id, page, pages - 1, first)
-        viewModelScope.launch(Dispatchers.IO) { repo.saveReaderPlace(place) }
-    }
+    fun readerAt(page: Int, pages: Int, first: Pair<Int, Int>?) = readerFlow.readerAt(page, pages, first)
 
     /** A sentence on a word's page: its chapter opens on that page with the sentence shown, and Back comes back to the word. */
     fun openStoryAt(use: StoryUse) = launchIo {
         val page = _screen.value as? Screen.WordPage ?: return@launchIo
         trail.addLast(page)
-        showStory(use.storyId, startAt = use.paragraph to use.index)
+        readerFlow.showStory(use.storyId, startAt = use.paragraph to use.index)
     }
 
-    /** Open a story, or a grammar page; a grammar page leaves the story it was opened from as it was. */
-    private fun showStory(id: Long, then: NextStep? = null, startAt: Pair<Int, Int>? = null, resume: Pair<Int, Int>? = null) {
-        val reading = repo.readStory(id, before = then?.storyId) ?: return showStories()
-        reading.kanaNotes?.let(repo::saveKanaNotes)
-        val style = repo.readerStyle()
-        var startPage = 0
-        var resumeAt: Pair<Int, Int>? = null
-        readerFirst = null
-        if (reading.lesson == null) {
-            readingFinished = false
-            masteryAtOpen = repo.masteries(reading.words.keys)
-            lookedUpWords.clear()
-            // Back on the page with the word you'd got to, however the pages are laid out now.
-            // A place saved before words were kept has only its page.
-            // A chapter reopened after Android stopped the app has its own place, read or not.
-            val place = repo.readerPlace()?.takeIf { it.storyId == id && resume == null }
-            resumeAt = resume ?: place?.at
-            startPage = place?.takeIf { it.at == null }?.page ?: 0
-            readerPage = startPage
-        }
-        val chapter = repo.chapterEntry(reading.story)
-        _screen.value = Screen.StoryReader(
-            reading, style, chapter = chapter, next = chapter?.let(::nextStep), then = then, startPage = startPage, startAt = startAt,
-            resumeAt = resumeAt, verticalNew = repo.verticalNew(),
-            tapIntro = if (reading.lesson == null && startAt == null && repo.showsTapIntro(reading.story)) firstWord(reading) else null,
-            tildeSeen = reading.lesson != null && repo.tildeNoteSeen(),
-        )
-        getClips(reading)
-    }
-
-    // ------------------------------------------------------------ recordings
-
-    /** Downloads [reading]'s recordings that aren't on the phone yet; a chapter's are a few hundred KB. */
-    private fun getClips(reading: StoryReading) {
-        clips.fetch(reading.clips.filterNotNull().filter { !it.bundled && clips.local(it) == null })
-    }
-
-    /** The next chapter's recordings, fetched as one ends so it plays offline too. */
-    private fun prefetchClips(next: NextStep?) {
-        next?.let { repo.readStory(it.storyId) }?.let { clips.fetch(it.clips) }
-    }
-
-    /**
-     * After [chapter]: the chapter Home's card offers ([Repository.endNext]), so the two never disagree (#828). It's
-     * its story's next chapter you haven't read unless Home sends you elsewhere, as past a grammar lock or a story
-     * with nothing new. Past today's limit it's still the path's next, with Home's nothing-new pick under it (#994).
-     */
-    private fun nextStep(chapter: ChapterEntry): NextStep? = repo.onePath {
-        val end = repo.endNext(now())
-        val next = end.chapter ?: return@onePath null
-        // It's the next in order whatever the daily limit (#282); past it, the label says how many new words it adds.
-        val pace = repo.pace(now())
-        fun adds(c: ChapterEntry) = if (repo.isWarmUp(c.story)) 0 else c.gap.newWords
-        // A library story is named as one, so it isn't taken for the path's next story (#951).
-        val label = when {
-            next.series.id == chapter.series.id -> "Next: ${next.chapter.number}. ${next.chapter.story.title}"
-            next.series.kind == StoryKind.LIBRARY -> "Library: ${next.series.title}"
-            else -> "Next story: ${next.series.title}"
-        }
-        val nothingNew = end.nothingNew?.let {
-            val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
-            NextStep(it.story.id, "or read $name · nothing new")
-        }
-        val step = NextStep(next.story.id, pace.withNew(label, adds(next)), overLimit = end.overLimit, nothingNew = nothingNew)
-        // A story that branches off here, as a quiet second way on (#295); Next stays the main one.
-        val branch = repo.branchesOpenedBy(chapter).firstOrNull { it.next!!.story.id != step.storyId }
-        // A library story isn't Next (#904): the end page points to its page in the library instead.
-        step.copy(
-            branch = branch?.let {
-                if (it.series.kind == StoryKind.LIBRARY) NextStep(it.next!!.story.id, it.series.title, libraryStory = it.series.id)
-                else NextStep(it.next!!.story.id, "New story open: ${it.series.title}")
-            },
-        )
-    }
-
-    /**
-     * The finish stamp at the end of the text marks the story read, timed from when it was opened. It's saved
-     * straight away, so leaving while the stamp lands still finishes it; the summary follows once the stamp's been seen.
-     */
-    fun finishStory() {
-        val summaryAt = now() + stampShown(getApplication())
-        launchIo { finish(summaryAt) }
-    }
-
-    private fun finish(summaryAt: Long) {
-        val state = _screen.value as? Screen.StoryReader ?: return
-        if (readingFinished) return
-        readingFinished = true
-        val at = now()
-        val story = state.reading.story
-        val lookedUp = lookedUpWords.toSet()
-        val started = repo.finishChapter(story, at, lookedUp, state.forgotten)
-        // The words read and started change what's due.
-        refreshBadge()
-        val after = repo.masteries(state.reading.words.keys)
-        fun crossed(line: Int) = after.filter { (id, m) -> (masteryAtOpen[id] ?: 0) < line && m >= line }.keys
-        val words = state.reading.words
-        val impact = ReadImpact(
-            seen = started.mapNotNull { words[it] },
-            known = crossed(MasteryRules.HIDE_AT).mapNotNull { words[it] },
-            mastered = crossed(MasteryRules.OFF_AT).mapNotNull { words[it] },
-            // Worked out from what's saved, so leaving the chapter and coming back keeps it.
-            topic = state.reading.teaches?.takeIf { story.readAt == null && repo.seenGrammar().containsAll(it.points) },
-            lookedUp = state.reading.paragraphs.flatten().mapNotNull { it.wordId }.distinct()
-                .filter { it in lookedUp && it !in started }.mapNotNull { words[it] },
-        )
-        val pace = repo.pace(at)
-        // One path for all three, worked out after finishing, so the gate's count has this chapter's words.
-        val (steps, metBefore) = repo.onePath {
-            // The library stories this chapter opened are noted as opened now, for the library's "New" (#904).
-            repo.libraryOpened(repo.storyPath(), at)
-            val next = state.chapter?.let(::nextStep)
-            // With no next chapter, something with nothing new to read.
-            val rest = if (next != null) null else nothingNew(repo.storyPath()).firstOrNull { it.story.id != story.id }?.let {
-                val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
-                NextStep(it.story.id, "Next: $name · nothing new")
-            }
-            val held = state.chapter?.let { c -> repo.storyPath().firstOrNull { it.series.id == c.series.id } }?.chapters?.let(::gateHeld)
-            // A cameo in a library story is met again there so it stands alone; someone who knows them isn't told so.
-            val metBefore = repo.storyPath().flatMap { it.chapters }
-                .filter { it.read && it.story.id != story.id }
-                .flatMapTo(HashSet()) { c -> c.chapter.meets.map { it.name } }
-            val finished = state.chapter?.let { c -> Finished.of(repo.storyPath(), c.chapter.story.id, firstRead = !c.read) }
-            Triple(next, rest, held to finished) to metBefore
-        }
-        val (next, rest, heldFinished) = steps
-        val (held, finished) = heldFinished
-        viewModelScope.launch {
-            delay(summaryAt - now())
-            launchIo {
-                // Unless you've left it by now.
-                val open = _screen.value as? Screen.StoryReader
-                if (open == null || open.reading.story.id != story.id || open.impact != null) return@launchIo
-                _screen.value = open.copy(impact = impact, pace = pace, rest = rest, held = held, finished = finished, metBefore = metBefore)
-                refreshStory()
-                prefetchClips(open.next)
-            }
-        }
-    }
+    /** The finish stamp at the end of the text marks the story read; the summary follows once the stamp's been seen. */
+    fun finishStory() = readerFlow.finishStory()
 
     /** "Read it again" on a story's end page: it opens again on its first page. */
-    fun readAgain() = launchIo {
-        val state = _screen.value as? Screen.StoryReader ?: return@launchIo
-        showStory(state.reading.story.id)
-    }
+    fun readAgain() = readerFlow.readAgain()
 
     /** "I know this" on a word the finished story started, or its Undo: it stops counting against today's new words. */
-    fun toggleKnewNew(wordId: Long) = launchIo {
-        val state = _screen.value as? Screen.StoryReader ?: return@launchIo
-        if (state.impact == null) return@launchIo
-        val at = now()
-        val knew = wordId in state.knewNew
-        if (knew) repo.unknowStartedWord(wordId, at) else repo.knowStartedWord(wordId, at)
-        val pace = repo.pace(at)
-        _screen.update {
-            if (it !is Screen.StoryReader) it
-            else it.copy(knewNew = if (knew) it.knewNew - wordId else it.knewNew + wordId, pace = pace)
-        }
-    }
+    fun toggleKnewNew(wordId: Long) = readerFlow.toggleKnewNew(wordId)
 
     /** "I forgot this" on a word in the open story, or its Undo. */
-    fun toggleForgot(wordId: Long) {
-        _screen.update {
-            if (it !is Screen.StoryReader) it
-            else it.copy(forgotten = if (wordId in it.forgotten) it.forgotten - wordId else it.forgotten + wordId)
-        }
-    }
+    fun toggleForgot(wordId: Long) = readerFlow.toggleForgot(wordId)
 
     /** A word tapped in the open story: you looked it up, so reading it doesn't count as recalling it. */
-    fun lookedUp(wordId: Long) {
-        lookedUpWords += wordId
-    }
+    fun lookedUp(wordId: Long) = readerFlow.lookedUp(wordId)
 
     /** A word in a story tapped by you, not opened on its own: warm-up 1 stops opening one for you (#843). */
-    fun wordTapped() = launchIo { repo.wordTapped() }
-
-    /** The text's first word to tap, by paragraph and index. */
-    private fun firstWord(reading: StoryReading): Pair<Int, Int>? = reading.paragraphs.withIndex().firstNotNullOfOrNull { (p, words) ->
-        words.indexOfFirst { it.tappable() }.takeIf { it >= 0 }?.let { p to it }
-    }
+    fun wordTapped() = readerFlow.wordTapped()
 
     // ------------------------------------------------------------ reading aloud
 
     /** The open story read aloud from line [from] of its narration, or only that line when [single]. */
-    fun play(from: Int, single: Boolean = false) {
-        val state = _screen.value as? Screen.StoryReader ?: return
-        val reading = state.reading
-        voice.play(reading.story.id, from, _speech.value.rate, single, spokenLines(reading.narration, reading.speakers, reading.clips))
-    }
+    fun play(from: Int, single: Boolean = false) = readerFlow.play(from, single)
 
     /** Only the open story's sentence at line [line], as the sentence card's play button does. */
-    fun playLine(line: Int) = play(line, single = true)
+    fun playLine(line: Int) = readerFlow.playLine(line)
 
     /** A sentence on a word's page, from its recording, or the phone's voice for its speaker. */
-    fun playStoryUse(use: StoryUse) {
-        val line = use.line ?: return
-        voice.play(null, 0, _speech.value.rate, single = true, spokenLines(listOf(line), listOf(use.speaker), listOf(use.clip)))
-    }
-
-    /**
-     * [lines] to read aloud: from their recordings, or where a line has none,
-     * the phone's voices, each of the cast in their own and the rest in the phone's first.
-     */
-    private fun spokenLines(lines: List<NarrationLine>, speakers: List<String?>, clips: List<Recording?>): (List<PhoneVoice>) -> List<SpokenLine> {
-        val cast = repo.castVoices()
-        return { voices ->
-            val narrator = Voices.narrator(voices, null)
-            val named = cast.map { it.first }.toSet()
-            val others = speakers.filterNotNull().distinct().filter { it !in named }.map { it to Voices.forLabel(it) }
-            val voiceOf = Voices.assign(voices, narrator.name, cast + others)
-            lines.mapIndexed { i, line -> SpokenLine(line.text, line.speaker?.let(voiceOf::get) ?: narrator, clips.getOrNull(i)) }
-        }
-    }
+    fun playStoryUse(use: StoryUse) = readerFlow.playStoryUse(use)
 
     /** A grammar page's line [n] from your stories, on its own: its recording, or its speaker's phone voice. */
-    fun playStoryLine(n: Int) {
-        val state = _screen.value as? Screen.StoryReader ?: return
-        val line = state.reading.fromStories.getOrNull(n) ?: return
-        val cast = repo.castVoices()
-        // Not the page's own narration, so the reader marks no line of it as playing.
-        voice.play(STORY_LINE_KEY, 0, _speech.value.rate) { voices ->
-            val narrator = Voices.narrator(voices, null)
-            val spoken = line.speaker?.let { speaker ->
-                val others = if (cast.any { it.first == speaker }) emptyList() else listOf(speaker to Voices.forLabel(speaker))
-                Voices.assign(voices, narrator.name, cast + others)[speaker]
-            }
-            listOf(SpokenLine(line.text, spoken ?: narrator, line.clip))
-        }
-    }
+    fun playStoryLine(n: Int) = readerFlow.playStoryLine(n)
 
-    fun pausePlayback() = voice.pause()
+    fun pausePlayback() = readerFlow.pausePlayback()
 
     /** Leaving the reader stops it reading. */
-    fun stopPlayback() {
-        voiceEngine?.stop()
-    }
+    fun stopPlayback() = readerFlow.stopPlayback()
 
     /** A new page, while not reading: the next play starts from it, not where reading last stopped. */
-    fun forgetPlaybackPlace() {
-        voiceEngine?.forgetPlace()
-    }
+    fun forgetPlaybackPlace() = readerFlow.forgetPlaybackPlace()
 
-    fun setSpeechRate(rate: Float) {
-        setSpeech(_speech.value.copy(rate = rate))
-        // Carries on at the new speed from the line it's on.
-        val state = voice.state.value
-        if (state.playing) state.line?.let(::play)
-    }
-
-    private fun setSpeech(settings: SpeechSettings) {
-        _speech.value = settings
-        launchIo { repo.setSpeechSettings(settings) }
-    }
+    fun setSpeechRate(rate: Float) = readerFlow.setSpeechRate(rate)
 
     /** A word's speaker button: its reading, in the phone's voice. */
     fun sayWord(kana: String) {
@@ -1520,14 +946,6 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     override fun onCleared() {
         voiceEngine?.shutdown()
-    }
-
-    private fun refreshStory() {
-        val state = _screen.value as? Screen.StoryReader ?: return
-        val reading = repo.readStory(state.reading.story.id, before = state.then?.storyId) ?: return
-        val chapter = repo.chapterEntry(reading.story)
-        val next = chapter?.let(::nextStep)
-        _screen.update { if (it is Screen.StoryReader) it.copy(reading = reading, chapter = chapter, next = next) else it }
     }
 
     // ------------------------------------------------------------ dictionary
@@ -1608,7 +1026,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         when (val current = _screen.value) {
             is Screen.Dictionary -> lastDictionary = current
             // A story comes back on the page you were reading.
-            is Screen.StoryReader -> trail.addLast(current.copy(startPage = readerPage, startAt = null, resumeAt = null))
+            is Screen.StoryReader -> trail.addLast(current.copy(startPage = readerFlow.readerPage, startAt = null, resumeAt = null))
             // Anywhere else (Home's Recent words, a kanji page) is where Back returns.
             else -> trail.addLast(current)
         }
@@ -1693,18 +1111,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     fun setSuspended(suspended: Boolean) = wordAction { repo.setSuspended(it, suspended) }
 
     companion object {
-        private const val READER = "reader"
-        private const val READER_AT = "reader_at"
-        private const val READER_THEN = "reader_then"
         private const val VISITS = "visits"
 
         /** Search hits beyond the JLPT words to list, best first. */
         private const val MAX_OTHER_HITS = 200
 
-        /** What's read when a grammar page plays a line from your stories: no story's id. */
-        private const val STORY_LINE_KEY = -1L
-
-        /** What's played for a kana's sound. */
-        private const val KANA_KEY = -2L
     }
 }
