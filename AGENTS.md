@@ -556,7 +556,12 @@ Other features (all shipped):
   has a mark, such as a warm-up read (#603). Warm-ups add no words, so for
   a learner with them these lines and Home's empty Words box name the
   chapter after them ("Word reviews start after Arrival 1"), and once all five
-  are read the button is "Read Arrival 1" and opens it (#1112). Anyone who
+  are read the button is "Read Arrival 1" and opens it (#1112). Before
+  that, once any warm-up is read, it names and opens the next ("Read
+  Warm-up 2", `Summary.nextWarmUp`, #1229). When Home says that one is for
+  tomorrow (the day's soft stop), there's no main button: "Good for today ·
+  Warm-up 4 tomorrow", Home's reason and a quiet "One more warm-up" while
+  it's offered, under the lines. Anyone who
   learns kana here reads "Word reviews", whether or not any are waiting:
   "Reviews" alone would deny the kana ones (`Summary.learnsKana`, #1197).
 - Home (Daniel, 2026-10-17, layout "Journal"): one next-step card with a

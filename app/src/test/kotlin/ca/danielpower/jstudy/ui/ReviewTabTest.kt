@@ -67,6 +67,11 @@ class ReviewTabTest {
     }
 
     @Test
+    fun `once a warm-up is read, the button names the next`() {
+        assertEquals("Read Warm-up 2", beforeFirstButton(null, "Warm-up 2"))
+    }
+
+    @Test
     fun `without warm-ups, they speak of your first story`() {
         assertEquals("Read your first story", beforeFirstButton(null, null))
         assertEquals("Finish Ch. 1", beforeFirstButton("Ch. 1", "Arrival 1"))
