@@ -215,25 +215,31 @@ internal fun NoteCard(notes: List<List<LessonPiece>>, reading: StoryReading, fam
 }
 
 /**
- * "More ↓" at the foot of a pane with more below, over its faded text, so nothing moves to make room.
+ * "More ▾" at the foot of a pane with more below, over its faded text, so nothing moves to make room.
  * A tap scrolls on. It's only for the eye: a screen reader is given the whole note already.
  */
 @Composable
 private fun MoreCue(modifier: Modifier, onClick: () -> Unit) {
     val plum = MaterialTheme.washi.plum
-    Text(
-        "More ↓",
-        style = MaterialTheme.typography.labelLarge,
-        color = plum,
-        modifier = modifier
+    // The touch target is taller than the pill, which stays in the corner.
+    Box(
+        modifier
             .clearAndSetSemantics { testTag = MORE_CUE }
-            .padding(end = 8.dp, bottom = 4.dp)
-            .clip(WashiShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .border(1.dp, plum, WashiShape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
-    )
+            .clickable(interactionSource = null, indication = null, onClick = onClick)
+            .heightIn(min = 48.dp)
+            .padding(end = 8.dp, bottom = 4.dp),
+        contentAlignment = Alignment.BottomEnd,
+    ) {
+        Text(
+            "More ▾",
+            style = MaterialTheme.typography.labelLarge,
+            color = plum,
+            modifier = Modifier
+                .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
+                .border(1.dp, plum, WashiShape)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+        )
+    }
 }
 
 internal const val MORE_CUE = "more-cue"
