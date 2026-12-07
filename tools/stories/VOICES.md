@@ -152,7 +152,7 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | ゲンキ (Tsugumi's coworker at the moving company, 25) | 颯太 Sota | Fish official | `c496c7d0e93640a59a0befd78b47f39e` | Fish Official |
 | ツグミの社長 (runs the moving company, about sixty) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
 | スバル (narrates One Run, 16) | 陽翔 Haruto | Fish official | `8fb06bac5bff4f51936abd2a36df1535` | Fish Official |
-| ゴウスケ (the baseball team's captain, 17) | 颯太 Sota | Fish official | `c496c7d0e93640a59a0befd78b47f39e` | Fish Official |
+| ゴウスケ (the baseball team's captain, 17) | 純 Jun 02 | Community | `4736d29b6bb346049ace3d8bd0b7faeb` | Junichi Sakaki (`7277d294f91f4e0787375ff714931818`) |
 | 星野先生 (chemistry teacher and the team's coach, 26) | 涼太 Ryota | Fish official | `cbe9a9a0dde34b279a9e1b5da6e766b5` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
@@ -478,12 +478,17 @@ names are each at least two kana from every name in the stories, and neither
 ツ nor ゲ starts the name of anyone in the foundation or core cast.
 
 One Run (#1053), a library story from Kenta's Team (`core-3`), has its own
-cast, all in Fish official voices already cast elsewhere. スバル, 16, narrates,
+cast, all in voices already cast elsewhere. スバル, 16, narrates,
 so his voice reads the narration too (`narrator` in its `story.json`): 陽翔
 Haruto, the young voice Kōta and Wataru narrate in, heard on the core walk
-only as テツ, Kenta's brother. ゴウスケ, 17, the loud captain, is 颯太 Sota,
-the energetic young voice ゲンキ has; on the walk it's カズキ in Kenta's Team,
-quiet where Gōsuke shouts. 星野先生, the 26-year-old coach, polite and earnest,
+only as テツ, Kenta's brother. ゴウスケ, 17, the loud captain, is 純 Jun 02,
+タクミ's voice in Sora's First Term, which no story before One Run on the
+path uses (#1099). He was 颯太 Sota, but that's カズキ in Kenta's Team, the
+story One Run starts from, so a reader had just heard it as someone else.
+No official voice is left for him: 涼太 Ryota is 星野先生, 陽翔 Haruto is
+スバル, さとる Satoru is Sora all through the path and 陽菜 Hina is a child's.
+Jun 02 is already on the DAN-50 list for タクミ, so it adds nothing there.
+星野先生, the 26-year-old coach, polite and earnest,
 is 涼太 Ryota, an even adult voice not heard on the core walk. His label
 carries his name, as 日野先生's does, so he never shares a plain 先生 with
 another story. The first-year who falls down the stairs is 一年の男の子, the
