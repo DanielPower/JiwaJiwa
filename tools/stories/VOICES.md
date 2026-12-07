@@ -136,6 +136,12 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | 船の人 (works on the ferry, about thirty) | 結衣 Yui | Fish official | `88b4365cf39d46e980f07cce0dab0478` | Fish Official |
 | 村上さん (the lemon farmer, about ninety) | 健太 Kenta | Fish official | `7873f381e4c34277a6d64cf861fe809e` | Fish Official |
 | 中山さん (runs the café, about forty) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
+| クミコ (Swimming at Sixty, 60) | きょうこ Kyoko | Fish official | `b2d9d8db057042688a5e318b8f405bc2` | Fish Official |
+| ヒマリ (Kumiko's granddaughter, 7) | 結衣 Yui | Fish official | `88b4365cf39d46e980f07cce0dab0478` | Fish Official |
+| シゲル (Kumiko's classmate, a fishmonger of about fifty) | 健太 Kenta | Fish official | `7873f381e4c34277a6d64cf861fe809e` | Fish Official |
+| レイナ (Kumiko's classmate, in her thirties) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
+| ヨウヘイ (the swimming teacher, 29) | 涼太 Ryota | Fish official | `cbe9a9a0dde34b279a9e1b5da6e766b5` | Fish Official |
+| ヒマリの母 (Himari's mother, Kumiko's daughter) | 七海 Nanami | Fish official | `49605213c91443e7bf6fddbf54e38890` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -402,3 +408,23 @@ recorded clips are Kenta as he is. On the walk that voice is ケンタの父 in
 Kenta's Village and Sora's father in The Interview, both a few lines. 船の人 is
 結衣 Yui and 中山さん is 真央 Mao, each heard on the core walk only in a cameo (ハナ,
 ケンタの姉).
+
+Swimming at Sixty, a library story from the end of Spring Again (`core-end`),
+has its own cast, all in Fish official voices already cast elsewhere, and the
+usual narrator. Its walk is the whole core, so every voice is heard on it
+somewhere; each is the one heard least, or longest ago. クミコ, 60, is
+きょうこ Kyoko, the official voice nearest her age: on the walk it's 佐藤,
+with five lines in Saving the House, and Kenta's mother in Kenta's Village.
+陽子 Yoko, the other, is Fuka's mother in Spring Again, just before. ヒマリ,
+7, is 結衣 Yui: Fish has no official girl's voice, and Yui's only part on the
+core is ハナ, with five lines in The Interview, while 陽菜 Hina is フウカ in
+Spring Again. シゲル, a loud, cheerful fishmonger of about fifty, is 健太
+Kenta, Sora's father in The Interview, the same kind of man; 拓也 Takuya is
+石井さん in Saving the House, just before, and じん Jin, the manager, is
+loud and cheerful too and speaks in Saving the House. ヨウヘイ, the
+twenty-nine-year-old teacher, is 涼太 Ryota, a young man's voice not heard on
+the core walk. レイナ is 真央 Mao, as Kenta's sister in Four Saturdays is,
+and ヒマリの母 is 七海 Nanami, as ノゾミ is in Kenta's Team; the two never
+share a scene. The names are each at least two kana from every name in the
+stories, and none starts with the first kana of anyone in the foundation or
+core cast.
