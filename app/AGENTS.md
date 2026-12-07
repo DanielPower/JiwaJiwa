@@ -37,7 +37,9 @@ blocked there), so CI is the build check. Keep logic in `core` where you can.
 
 - Plain `SQLiteOpenHelper`, not Room (avoids KSP and prepackaged-DB schema
   validation). Settings live in the progress DB's `kv` table, not DataStore,
-  so a backup carries them.
+  so a backup carries them. Every key in it is a constant in
+  `data/SavedKeys.kt`; add new ones there, never as a string at the call
+  site (`SavedKeysTest` pins each string and fails on a literal).
 - `ProgressStore.VERSION` is 16 (11 dropped old settings, 12 added the
   `kana` and `kana_log` tables, 13 cleared more old settings, 14 added
   `reading_met`, 15 `fill_status`, 16 the recognition card's nullable

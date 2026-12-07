@@ -617,10 +617,10 @@ class Repository internal constructor(
         fun int(key: String, default: Int) = store.getValue(key)?.toIntOrNull() ?: default
         return runCatching {
             StudySettings(
-                newPerDay = int("daily_new", d.newPerDay),
-                reviewNudge = int("review_nudge", d.reviewNudge),
-                reviewCap = int("review_cap", d.reviewCap),
-                rolloverHour = int("rollover_hour", d.rolloverHour),
+                newPerDay = int(SavedKeys.DAILY_NEW, d.newPerDay),
+                reviewNudge = int(SavedKeys.REVIEW_NUDGE, d.reviewNudge),
+                reviewCap = int(SavedKeys.REVIEW_CAP, d.reviewCap),
+                rolloverHour = int(SavedKeys.ROLLOVER_HOUR, d.rolloverHour),
             )
         }.getOrDefault(d)
     }
@@ -629,10 +629,10 @@ class Repository internal constructor(
         store.writing {
             store.setValues(
                 mapOf(
-                    "daily_new" to s.newPerDay.toString(),
-                    "review_nudge" to s.reviewNudge.toString(),
-                    "review_cap" to s.reviewCap.toString(),
-                    "rollover_hour" to s.rolloverHour.toString(),
+                    SavedKeys.DAILY_NEW to s.newPerDay.toString(),
+                    SavedKeys.REVIEW_NUDGE to s.reviewNudge.toString(),
+                    SavedKeys.REVIEW_CAP to s.reviewCap.toString(),
+                    SavedKeys.ROLLOVER_HOUR to s.rolloverHour.toString(),
                 ),
             )
             settingsSaves++
@@ -640,17 +640,17 @@ class Repository internal constructor(
     }
 
     private fun ahead(): StudyAhead = StudyAhead(
-        daysAhead = store.getValue("days_ahead")?.toIntOrNull() ?: 0,
-        day = store.getValue("ahead_day")?.toLongOrNull() ?: 0,
-        extraDaysToday = store.getValue("ahead_extra")?.toIntOrNull() ?: 0,
+        daysAhead = store.getValue(SavedKeys.DAYS_AHEAD)?.toIntOrNull() ?: 0,
+        day = store.getValue(SavedKeys.AHEAD_DAY)?.toLongOrNull() ?: 0,
+        extraDaysToday = store.getValue(SavedKeys.AHEAD_EXTRA)?.toIntOrNull() ?: 0,
     )
 
     private fun saveAhead(a: StudyAhead) {
         store.setValues(
             mapOf(
-                "days_ahead" to a.daysAhead.toString(),
-                "ahead_day" to a.day.toString(),
-                "ahead_extra" to a.extraDaysToday.toString(),
+                SavedKeys.DAYS_AHEAD to a.daysAhead.toString(),
+                SavedKeys.AHEAD_DAY to a.day.toString(),
+                SavedKeys.AHEAD_EXTRA to a.extraDaysToday.toString(),
             ),
         )
     }
@@ -696,8 +696,8 @@ class Repository internal constructor(
      * keeps it, and nothing can have been answered meanwhile.
      */
     private fun budgetRoom(today: Long, fixed: Int, save: Boolean): Int {
-        store.getValue(BUDGET)?.split(':')?.takeIf { it.size == 2 && it[0].toLongOrNull() == today }?.get(1)?.toIntOrNull()?.let { return it }
-        return ReviewBudget.room(fixed).also { if (save) store.setValuesIfFree(mapOf(BUDGET to "$today:$it")) }
+        store.getValue(SavedKeys.REVIEW_BUDGET)?.split(':')?.takeIf { it.size == 2 && it[0].toLongOrNull() == today }?.get(1)?.toIntOrNull()?.let { return it }
+        return ReviewBudget.room(fixed).also { if (save) store.setValuesIfFree(mapOf(SavedKeys.REVIEW_BUDGET to "$today:$it")) }
     }
 
     /**
@@ -1104,18 +1104,18 @@ class Repository internal constructor(
     fun readerStyle(): ReaderStyle {
         val default = ReaderStyle()
         return ReaderStyle(
-            size = store.getValue("story_text_size")?.toIntOrNull()?.takeIf { it in ReaderStyle.SIZES } ?: default.size,
-            font = ReaderFont.entries.firstOrNull { it.name == store.getValue("story_font") } ?: default.font,
-            vertical = store.getValue("story_vertical") == "1" && verticalAllowed(),
+            size = store.getValue(SavedKeys.STORY_TEXT_SIZE)?.toIntOrNull()?.takeIf { it in ReaderStyle.SIZES } ?: default.size,
+            font = ReaderFont.entries.firstOrNull { it.name == store.getValue(SavedKeys.STORY_FONT) } ?: default.font,
+            vertical = store.getValue(SavedKeys.STORY_VERTICAL) == "1" && verticalAllowed(),
         )
     }
 
     fun setReaderStyle(style: ReaderStyle) {
         store.setValues(
             mapOf(
-                "story_text_size" to style.size.toString(),
-                "story_font" to style.font.name,
-                "story_vertical" to if (style.vertical) "1" else "0",
+                SavedKeys.STORY_TEXT_SIZE to style.size.toString(),
+                SavedKeys.STORY_FONT to style.font.name,
+                SavedKeys.STORY_VERTICAL to if (style.vertical) "1" else "0",
             ),
         )
     }
@@ -1123,12 +1123,12 @@ class Repository internal constructor(
     fun speechSettings(): SpeechSettings {
         val default = SpeechSettings()
         return SpeechSettings(
-            rate = store.getValue("speech_rate")?.toFloatOrNull()?.takeIf { it in SpeechSettings.RATES } ?: default.rate,
+            rate = store.getValue(SavedKeys.SPEECH_RATE)?.toFloatOrNull()?.takeIf { it in SpeechSettings.RATES } ?: default.rate,
         )
     }
 
     fun setSpeechSettings(settings: SpeechSettings) {
-        store.setValues(mapOf("speech_rate" to settings.rate.toString()))
+        store.setValues(mapOf(SavedKeys.SPEECH_RATE to settings.rate.toString()))
     }
 
     /** The stories' cast with their voices, in the order the stories meet them, so each keeps theirs as stories are added. */
@@ -1156,7 +1156,7 @@ class Repository internal constructor(
                 // Only the chapters those topics were met before can matter.
                 val read = store.pathRows(topics.mapNotNull { first[it] }.toSet()).filterValues { it.readAt != null }.keys
                 val moved = GrammarFirst.moved(first, story.pathId, topics, read)
-                if (moved != first) store.setValues(mapOf(GRAMMAR_FIRST to GrammarFirst.format(moved)))
+                if (moved != first) store.setValues(mapOf(SavedKeys.GRAMMAR_FIRST to GrammarFirst.format(moved)))
             }
             store.markStoryRead(id, now)
         }
@@ -1288,7 +1288,7 @@ class Repository internal constructor(
     private fun notes(story: StoryRef, paragraphs: List<List<ReadingWord>>, kana: KanaState): Pair<Map<Int, List<List<LessonPiece>>>, KanaNotesSave?> {
         val chapter = chapterOf(story) ?: return emptyMap<Int, List<List<LessonPiece>>>() to null
         val own = chapter.notes.zip(Lessons.notes(chapter)).groupBy({ it.first.before - 1 }, { it.second })
-        val saved = store.getValue(KANA_NOTES)
+        val saved = store.getValue(SavedKeys.KANA_NOTES)
         // Unset before kana notes came in: the chapters already read had their chance to show them.
         val shown = saved?.let(KanaNotes::parse) ?: run {
             val read = store.pathRows().values.filter { it.readAt != null }.sortedBy { it.readAt }
@@ -1308,7 +1308,7 @@ class Repository internal constructor(
     /** Saves the kana notes [StoryReading.kanaNotes] says an opened chapter showed, so later chapters don't repeat them. */
     fun saveKanaNotes(save: KanaNotesSave) {
         // Only if the value is still the one the reading was worked out from, so a restore in between isn't overwritten.
-        store.writing { if (store.getValue(KANA_NOTES) == save.from) store.setValues(mapOf(KANA_NOTES to save.to)) }
+        store.writing { if (store.getValue(SavedKeys.KANA_NOTES) == save.from) store.setValues(mapOf(SavedKeys.KANA_NOTES to save.to)) }
     }
 
     private val texts = StoryTexts { file -> assetText("stories/read/$file") }
@@ -1644,11 +1644,11 @@ class Repository internal constructor(
     private fun commonTotal(): Int = commonWords.size
 
     /** Where you met each grammar topic, by topic id: the chapter its lesson came before ([GrammarFirst]). */
-    private fun grammarFirst(): Map<String, String> = GrammarFirst.parse(store.getValue(GRAMMAR_FIRST))
+    private fun grammarFirst(): Map<String, String> = GrammarFirst.parse(store.getValue(SavedKeys.GRAMMAR_FIRST))
 
     /**
      * The chapters the stories added behind where you'd read to that haven't been pointed out yet
-     * ([AddedChapters]), by path id, keeping the record ([CHAPTERS_LISTED]) up to date: it's written
+     * ([AddedChapters]), by path id, keeping the record ([SavedKeys.CHAPTERS_LISTED]) up to date: it's written
      * only when the stories gain a chapter, so it costs one stored value most of the time. Each maps to
      * [ChapterEntry.continues]: a story you'd finished that gained chapters has only its first open one.
      */
@@ -1657,12 +1657,12 @@ class Repository internal constructor(
 
     /**
      * The chapters, by path id, added behind where you'd read to ([AddedChapters.behind]): not on the record of
-     * chapters you'd passed ([CHAPTERS_LISTED]), or pointed out as added ([CHAPTERS_PASSED]). Unlike
+     * chapters you'd passed ([SavedKeys.CHAPTERS_LISTED]), or pointed out as added ([SavedKeys.CHAPTERS_PASSED]). Unlike
      * [addedChapters], it counts locked ones and keeps those pointed out, as none of them holds its story up.
      */
     private fun addedBehind(path: List<SeriesEntry>): Set<String> {
-        val listed = store.getValue(CHAPTERS_LISTED)?.split(',')?.toHashSet().orEmpty()
-        val passed = store.getValue(CHAPTERS_PASSED)?.split(',')?.toHashSet().orEmpty()
+        val listed = store.getValue(SavedKeys.CHAPTERS_LISTED)?.split(',')?.toHashSet().orEmpty()
+        val passed = store.getValue(SavedKeys.CHAPTERS_PASSED)?.split(',')?.toHashSet().orEmpty()
         return path.filter { !it.series.prologue }
             .flatMap { s -> AddedChapters.behind(s.chapters) { it.read } }
             .map { it.story.pathId }
@@ -1676,7 +1676,7 @@ class Repository internal constructor(
         // A chapter of one story listed in another (alexs-coffee/… in The Share House) is often skipped on purpose.
         fun own(c: ChapterEntry) = c.story.pathId.startsWith(c.series.id + "/")
         val behind = chapters.flatMap { c -> AddedChapters.behind(c) { it.read } }.filter(::own)
-        val listed = store.getValue(CHAPTERS_LISTED)?.split(',')?.filter { it.isNotEmpty() }?.toSet()
+        val listed = store.getValue(SavedKeys.CHAPTERS_LISTED)?.split(',')?.filter { it.isNotEmpty() }?.toSet()
         val appended = chapters.map { c -> AddedChapters.appended(c.filter(::own), { it.story.pathId }, { it.read }, listed) }.filter { it.isNotEmpty() }
         val opens = { c: ChapterEntry -> c.ready && !c.atLevel }
         // A story you'd finished carrying on is worth telling you about even when you know every word: an easy read (#430).
@@ -1689,7 +1689,7 @@ class Repository internal constructor(
         )
         if (result.listed != listed) {
             if (!locked) return null
-            store.setValues(mapOf(CHAPTERS_LISTED to result.listed.sorted().joinToString(",")))
+            store.setValues(mapOf(SavedKeys.CHAPTERS_LISTED to result.listed.sorted().joinToString(",")))
         }
         val continues = appended.mapNotNull { a -> a.firstOrNull { it.ready }?.let { it.story.pathId to a.size } }.toMap()
         return result.added.filter { id -> appended.none { a -> a.any { it.story.pathId == id } } }.associateWith { 0 } + continues
@@ -1702,13 +1702,13 @@ class Repository internal constructor(
     fun surfaceAdded(chapters: Collection<ChapterEntry>) {
         store.writing {
             if (chapters.isEmpty()) return
-            val listed = store.getValue(CHAPTERS_LISTED)?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty()
+            val listed = store.getValue(SavedKeys.CHAPTERS_LISTED)?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty()
             val ids = chapters.flatMap { c -> if (c.continues > 0) c.series.chapters.map { it.story.id } else listOf(c.story.pathId) }
-            val passed = store.getValue(CHAPTERS_PASSED)?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty()
+            val passed = store.getValue(SavedKeys.CHAPTERS_PASSED)?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty()
             val behind = chapters.filter { it.addedBehind }.map { it.story.pathId }
             store.setValues(
-                mapOf(CHAPTERS_LISTED to AddedChapters.surfaced(listed, ids).sorted().joinToString(",")) +
-                    (if (behind.isEmpty()) emptyMap() else mapOf(CHAPTERS_PASSED to (passed + behind).sorted().joinToString(","))),
+                mapOf(SavedKeys.CHAPTERS_LISTED to AddedChapters.surfaced(listed, ids).sorted().joinToString(",")) +
+                    (if (behind.isEmpty()) emptyMap() else mapOf(SavedKeys.CHAPTERS_PASSED to (passed + behind).sorted().joinToString(","))),
             )
         }
     }
@@ -1729,12 +1729,12 @@ class Repository internal constructor(
      */
     fun showsTapIntro(story: StoryRef): Boolean {
         val (series, chapter) = catalog.chapter(story.pathId) ?: return false
-        return series.prologue && chapter.number == 1 && store.getValue(WORD_TAPPED) == null
+        return series.prologue && chapter.number == 1 && store.getValue(SavedKeys.WORD_TAPPED) == null
     }
 
     /** You've tapped a word in a story yourself, so no pane opens on its own again. */
     fun wordTapped() {
-        if (store.getValue(WORD_TAPPED) == null) store.setValues(mapOf(WORD_TAPPED to "1"))
+        if (store.getValue(SavedKeys.WORD_TAPPED) == null) store.setValues(mapOf(SavedKeys.WORD_TAPPED to "1"))
     }
 
     /** Whether chapter [id]'s text has any of [kana]: read only for the chapters asked about, which have nothing else new. */
@@ -1907,7 +1907,7 @@ class Repository internal constructor(
 
     /** Grammar points you've been taught, or said you knew. */
     fun seenGrammar(): Set<String> =
-        store.getValue("grammar_seen")?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty()
+        store.getValue(SavedKeys.GRAMMAR_SEEN)?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty()
 
     /**
      * Marks [topic]'s points seen, and the study day it was learned, unless it already has one. Its
@@ -1920,9 +1920,9 @@ class Repository internal constructor(
             val chapter = store.row(before)?.pathId
             store.setValues(
                 listOfNotNull(
-                    "grammar_seen" to (seenGrammar() + topic.points).sorted().joinToString(","),
-                    "grammar_days" to days.entries.sortedBy { it.key }.joinToString(",") { "${it.key}:${it.value}" },
-                    chapter?.let { GRAMMAR_FIRST to GrammarFirst.format(grammarFirst() + (topic.id to it)) },
+                    SavedKeys.GRAMMAR_SEEN to (seenGrammar() + topic.points).sorted().joinToString(","),
+                    SavedKeys.GRAMMAR_DAYS to days.entries.sortedBy { it.key }.joinToString(",") { "${it.key}:${it.value}" },
+                    chapter?.let { SavedKeys.GRAMMAR_FIRST to GrammarFirst.format(grammarFirst() + (topic.id to it)) },
                 ).toMap(),
             )
         }
@@ -1933,7 +1933,7 @@ class Repository internal constructor(
      * learned before the app kept these have none.
      */
     private fun grammarDays(): Map<String, Long> =
-        store.getValue("grammar_days")?.split(',').orEmpty().mapNotNull { entry ->
+        store.getValue(SavedKeys.GRAMMAR_DAYS)?.split(',').orEmpty().mapNotNull { entry ->
             val (id, day) = entry.split(':').takeIf { it.size == 2 } ?: return@mapNotNull null
             day.toLongOrNull()?.let { id to it }
         }.toMap()
@@ -2108,7 +2108,7 @@ class Repository internal constructor(
     // ------------------------------------------------------------ first run
 
     /** The JLPT level you can already read: 5 for N5 down to 1 for N1, or [ReadLevel.NONE]. */
-    fun readLevel(): Int = store.getValue("read_level")?.toIntOrNull()?.takeIf { it in 1..5 } ?: ReadLevel.NONE
+    fun readLevel(): Int = store.getValue(SavedKeys.READ_LEVEL)?.toIntOrNull()?.takeIf { it in 1..5 } ?: ReadLevel.NONE
 
     /**
      * Read at [level] from now on. Raising it fills in its words and every
@@ -2122,7 +2122,7 @@ class Repository internal constructor(
 
     private fun setReadLevelNow(level: Int, now: Long) {
         val before = readLevel()
-        store.setValues(mapOf("read_level" to level.toString()))
+        store.setValues(mapOf(SavedKeys.READ_LEVEL to level.toString()))
         val raised = level != ReadLevel.NONE && (before == ReadLevel.NONE || level < before)
         if (raised) fillReadLevel(level, now)
     }
@@ -2166,8 +2166,8 @@ class Repository internal constructor(
      * N5 stayed new to N5 readers), as the fill does, leaving every word you have a card for as it is,
      * and meet the grammar topics of your level the stories added since (#362: a new N5 topic sent
      * N5 readers to its lesson). Words are checked once per dictionary update: with nothing changed
-     * they cost one look at [LEVEL_FILL]. Grammar comes with the app's code, not the dictionary, so it's
-     * checked on every start against the topics a fill has covered ([LEVEL_TOPICS]): two looks at
+     * they cost one look at [SavedKeys.LEVEL_FILL]. Grammar comes with the app's code, not the dictionary, so it's
+     * checked on every start against the topics a fill has covered ([SavedKeys.LEVEL_TOPICS]): two looks at
      * stored values and the topics already in memory, and a write only when the stories add one.
      */
     fun catchUpReadLevel(now: Long) {
@@ -2183,9 +2183,9 @@ class Repository internal constructor(
         val level = readLevel()
         if (level == ReadLevel.NONE) return
         meetLevelGrammar(level)
-        if (store.getValue(LEVEL_FILL) == fillKey(level)) return
+        if (store.getValue(SavedKeys.LEVEL_FILL) == fillKey(level)) return
         val levels = dictionary.levels()
-        val recorded = store.getValue(LEVEL_WORDS)?.split(',')?.mapNotNull { it.toLongOrNull() }?.toSet()
+        val recorded = store.getValue(SavedKeys.LEVEL_WORDS)?.split(',')?.mapNotNull { it.toLongOrNull() }?.toSet()
         fillWords(ReadLevel.added(level, levels, recorded, store.wordStatuses().keys).toList(), now)
         recordFill(level, levels)
     }
@@ -2196,11 +2196,11 @@ class Repository internal constructor(
      */
     private fun meetLevelGrammar(level: Int, all: Boolean = false) {
         val seen = seenGrammar()
-        val covered = store.getValue(LEVEL_TOPICS)?.split(',')?.filter { it.isNotEmpty() }?.toSet()
+        val covered = store.getValue(SavedKeys.LEVEL_TOPICS)?.split(',')?.filter { it.isNotEmpty() }?.toSet()
         val fill = ReadLevel.grammarMet(level, catalog.grammar.associate { it.id to it.points }, seen, covered.takeIf { !all })
         val changes = buildMap {
-            if (fill.seen != seen) put("grammar_seen", fill.seen.sorted().joinToString(","))
-            if (fill.covered != covered) put(LEVEL_TOPICS, fill.covered.sorted().joinToString(","))
+            if (fill.seen != seen) put(SavedKeys.GRAMMAR_SEEN, fill.seen.sorted().joinToString(","))
+            if (fill.covered != covered) put(SavedKeys.LEVEL_TOPICS, fill.covered.sorted().joinToString(","))
         }
         if (changes.isNotEmpty()) store.setValues(changes)
     }
@@ -2208,7 +2208,7 @@ class Repository internal constructor(
     private fun fillKey(level: Int) = fillKey(level, dictionary.version)
 
     private fun recordFill(level: Int, levels: Map<Long, Int>) = store.setValues(
-        mapOf(LEVEL_WORDS to ReadLevel.covered(level, levels).sorted().joinToString(","), LEVEL_FILL to fillKey(level)),
+        mapOf(SavedKeys.LEVEL_WORDS to ReadLevel.covered(level, levels).sorted().joinToString(","), SavedKeys.LEVEL_FILL to fillKey(level)),
     )
 
     /**
@@ -2235,11 +2235,11 @@ class Repository internal constructor(
 
     /** True on a fresh install, before you've been through setup. Existing progress counts as set up. */
     fun needsSetup(): Boolean {
-        if (store.getValue("setup_done") == "1") return false
+        if (store.getValue(SavedKeys.SETUP_DONE) == "1") return false
         val started = store.count("SELECT COUNT(*) FROM card WHERE state != ?", CardState.NEW.value) +
             store.count("SELECT COUNT(*) FROM review_log")
         if (started > 0) {
-            store.setValues(mapOf("setup_done" to "1"))
+            store.setValues(mapOf(SavedKeys.SETUP_DONE to "1"))
             return false
         }
         return true
@@ -2258,19 +2258,19 @@ class Repository internal constructor(
             setKanaKnown(kana)
             setReaderStyle(readerStyle().copy(vertical = vertical && kana == KanaKnown.BOTH))
             setReadLevelNow(readLevel, now)
-            store.setValues(mapOf("setup_done" to "1"))
+            store.setValues(mapOf(SavedKeys.SETUP_DONE to "1"))
         }
     }
 
     // ------------------------------------------------------------ kana
 
     /** Which kana you read already (setup's Kana page, or Settings). Unset is both, as for installs from before kana practice. */
-    fun kanaKnown(): KanaKnown = KanaKnown.of(store.getValue("kana_known"))
+    fun kanaKnown(): KanaKnown = KanaKnown.of(store.getValue(SavedKeys.KANA_KNOWN))
 
-    fun setKanaKnown(known: KanaKnown) = store.setValues(mapOf("kana_known" to known.value))
+    fun setKanaKnown(known: KanaKnown) = store.setValues(mapOf(SavedKeys.KANA_KNOWN to known.value))
 
     fun kanaState(): KanaState =
-        KanaState(kanaKnown(), store.kanaProgress(), store.getValue("kana_set_day")?.toLongOrNull())
+        KanaState(kanaKnown(), store.kanaProgress(), store.getValue(SavedKeys.KANA_SET_DAY)?.toLongOrNull())
 
     /** What kana practice would ask now, or null once every kana is clear. */
     /** Your pace over the last [SittingPace.DAYS] days of answers (#927). */
@@ -2369,7 +2369,7 @@ class Repository internal constructor(
     }
 
     /** Today's new set has been started on, so another comes in by itself only tomorrow. */
-    fun kanaSetStarted(now: Long) = store.setValues(mapOf("kana_set_day" to clock().dayOf(now).toString()))
+    fun kanaSetStarted(now: Long) = store.setValues(mapOf(SavedKeys.KANA_SET_DAY to clock().dayOf(now).toString()))
 
     /** Whether the phone has a Japanese voice to say a kana that has no recording; the view model says. */
     @Volatile var hasJapaneseVoice = true
@@ -2379,7 +2379,7 @@ class Repository internal constructor(
             val wasDone = kanaState().done
             val day = clock().dayOf(now)
             store.saveKana(result.progress, now, day, result.correct, millis)
-            if (!wasDone && kanaState().done) store.setValues(mapOf("kana_clear_day" to day.toString()))
+            if (!wasDone && kanaState().done) store.setValues(mapOf(SavedKeys.KANA_CLEAR_DAY to day.toString()))
         }
     }
 
@@ -2388,18 +2388,18 @@ class Repository internal constructor(
      * doesn't sit well beside a column. Once they've all been clear it stays,
      * whatever a later check does.
      */
-    fun verticalAllowed(kana: KanaState = kanaState()): Boolean = kana.done || store.getValue("kana_clear_day") != null
+    fun verticalAllowed(kana: KanaState = kanaState()): Boolean = kana.done || store.getValue(SavedKeys.KANA_CLEAR_DAY) != null
 
     /** Whether the reader's gear should mark vertical text as new: it came back when the last kana you learned came clear. */
-    fun verticalNew(): Boolean = store.getValue("kana_clear_day") != null && store.getValue("vertical_seen") == null
+    fun verticalNew(): Boolean = store.getValue(SavedKeys.KANA_CLEAR_DAY) != null && store.getValue(SavedKeys.VERTICAL_SEEN) == null
 
-    fun markVerticalSeen() = store.setValues(mapOf("vertical_seen" to "1"))
+    fun markVerticalSeen() = store.setValues(mapOf(SavedKeys.VERTICAL_SEEN to "1"))
 
     /** Whether a grammar page has shown what ～ means in its title (#832): the first one does, later ones fold it. */
-    fun tildeNoteSeen(): Boolean = store.getValue(TILDE_NOTE) != null
+    fun tildeNoteSeen(): Boolean = store.getValue(SavedKeys.TILDE_NOTE) != null
 
     /** Written when the page shows it, never when it's built, so a page made off screen doesn't use it up. */
-    fun markTildeNoteSeen() = store.setValues(mapOf(TILDE_NOTE to "1"))
+    fun markTildeNoteSeen() = store.setValues(mapOf(SavedKeys.TILDE_NOTE to "1"))
 
     /** A kana's recorded sound, if the app has one. */
     fun kanaClip(text: String): Recording? {
@@ -2542,15 +2542,15 @@ class Repository internal constructor(
     // ------------------------------------------------------------ reminder
 
     fun reminder(): Reminder = Reminder(
-        enabled = store.getValue("reminder_enabled") == "1",
-        minuteOfDay = store.getValue("reminder_minute")?.toIntOrNull()?.coerceIn(0, 24 * 60 - 1),
+        enabled = store.getValue(SavedKeys.REMINDER_ENABLED) == "1",
+        minuteOfDay = store.getValue(SavedKeys.REMINDER_MINUTE)?.toIntOrNull()?.coerceIn(0, 24 * 60 - 1),
     )
 
     fun saveReminder(r: Reminder) {
         store.setValues(
             mapOf(
-                "reminder_enabled" to if (r.enabled) "1" else "0",
-            ) + (r.minuteOfDay?.let { mapOf("reminder_minute" to it.toString()) } ?: emptyMap()),
+                SavedKeys.REMINDER_ENABLED to if (r.enabled) "1" else "0",
+            ) + (r.minuteOfDay?.let { mapOf(SavedKeys.REMINDER_MINUTE to it.toString()) } ?: emptyMap()),
         )
     }
 
@@ -2735,11 +2735,11 @@ class Repository internal constructor(
     fun mentionBranch(open: List<SeriesEntry>, card: String, today: Long): SeriesEntry? {
         // Worked out again as the writer only when the record changes, so most Homes don't wait for a write.
         fun mention(locked: Boolean): Pair<SeriesEntry?, Boolean> {
-            val record = BranchMention.Record.parse(store.getValue(BRANCH_MENTION))
+            val record = BranchMention.Record.parse(store.getValue(SavedKeys.BRANCH_MENTION))
             val result = BranchMention.of(open.map { it.series.id }, card, today, record)
             val changed = result.record != null && result.record != record
             if (changed && !locked) return null to false
-            if (changed) store.setValues(mapOf(BRANCH_MENTION to result.record!!.format()))
+            if (changed) store.setValues(mapOf(SavedKeys.BRANCH_MENTION to result.record!!.format()))
             return open.firstOrNull { it.series.id == result.shown } to true
         }
         val (shown, done) = mention(locked = false)
@@ -2758,14 +2758,14 @@ class Repository internal constructor(
         }.toMap()
         val waits = sceneWaits(path)
         val open = path.filter { it.library && it.shown && !it.atLevel && it.series.id !in waits }.map { it.series.id }
-        val saved = store.getValue(LIBRARY_OPENED)
+        val saved = store.getValue(SavedKeys.LIBRARY_OPENED)
         val known = read(saved)
         if (saved != null && open.all { it in known }) return known
         return store.writing {
-            val value = store.getValue(LIBRARY_OPENED)
+            val value = store.getValue(SavedKeys.LIBRARY_OPENED)
             val had = read(value)
             val all = had + open.filter { it !in had }.associateWith { if (value == null) 0L else now }
-            store.setValues(mapOf(LIBRARY_OPENED to all.entries.joinToString(",") { "${it.key}:${it.value}" }))
+            store.setValues(mapOf(SavedKeys.LIBRARY_OPENED to all.entries.joinToString(",") { "${it.key}:${it.value}" }))
             all
         }
     }
@@ -2774,12 +2774,12 @@ class Repository internal constructor(
     fun genres(): List<Genre> = catalog.genres
 
     /** The genres you said you like ([Library.parseLiked]): they come first, and nothing is hidden. Empty when skipped or not asked yet. */
-    fun likedGenres(): Set<String> = Library.parseLiked(store.getValue(GENRES_LIKED))
+    fun likedGenres(): Set<String> = Library.parseLiked(store.getValue(SavedKeys.GENRES_LIKED))
 
     /** Whether you've been asked what you like to read, and answered or skipped. */
-    fun genresAsked(): Boolean = store.getValue(GENRES_LIKED) != null
+    fun genresAsked(): Boolean = store.getValue(SavedKeys.GENRES_LIKED) != null
 
-    fun setLikedGenres(ids: Collection<String>) = store.setValues(mapOf(GENRES_LIKED to Library.formatLiked(ids)))
+    fun setLikedGenres(ids: Collection<String>) = store.setValues(mapOf(SavedKeys.GENRES_LIKED to Library.formatLiked(ids)))
 
     /** Whether [series] is at the library's door: written for the library, past the early tier. The first to open asks what you like (#684). */
     fun atLibraryDoor(series: PathSeries) = series.kind == StoryKind.LIBRARY && !series.earlyTier && !series.setInFoundation
@@ -2814,15 +2814,15 @@ class Repository internal constructor(
      * someone who'd read a chapter before this app. A [fresh] install has nothing to be told.
      */
     fun decideLibraryNote(fresh: Boolean) {
-        if (store.getValue(LIBRARY_NOTE) != null) return
+        if (store.getValue(SavedKeys.LIBRARY_NOTE) != null) return
         val show = !fresh && store.storyReadTimes().isNotEmpty()
-        store.setValues(mapOf(LIBRARY_NOTE to if (show) NOTE_SHOW else NOTE_SEEN))
+        store.setValues(mapOf(SavedKeys.LIBRARY_NOTE to if (show) NOTE_SHOW else NOTE_SEEN))
     }
 
     /** Whether Read's one note about the library is still to show ([decideLibraryNote]). */
-    fun libraryNote(): Boolean = store.getValue(LIBRARY_NOTE) == NOTE_SHOW
+    fun libraryNote(): Boolean = store.getValue(SavedKeys.LIBRARY_NOTE) == NOTE_SHOW
 
-    fun libraryNoteSeen() = store.setValues(mapOf(LIBRARY_NOTE to NOTE_SEEN))
+    fun libraryNoteSeen() = store.setValues(mapOf(SavedKeys.LIBRARY_NOTE to NOTE_SEEN))
 
     /** What Home suggests: see [Suggest.next]. */
     private fun nextUp(now: Long, daysAway: Int): NextUp<ChapterEntry> = homePicks(now, daysAway).first
@@ -2982,7 +2982,7 @@ class Repository internal constructor(
     }
 
     fun readerPlace(): ReaderPlace? {
-        val parts = store.getValue("reader_place")?.split(':') ?: return null
+        val parts = store.getValue(SavedKeys.READER_PLACE)?.split(':') ?: return null
         if (parts.size < 3) return null
         // One saved before the first word was (with the reader style in its place) has only its page.
         val p = parts.getOrNull(3)?.toIntOrNull()
@@ -2997,16 +2997,16 @@ class Repository internal constructor(
 
     fun saveReaderPlace(place: ReaderPlace) {
         val at = place.at?.let { (p, i) -> ":$p:$i" } ?: ""
-        store.setValues(mapOf("reader_place" to "${place.storyId}:${place.page}:${place.pages}$at", "reader_layout" to readerLayout()))
+        store.setValues(mapOf(SavedKeys.READER_PLACE to "${place.storyId}:${place.page}:${place.pages}$at", SavedKeys.READER_LAYOUT to readerLayout()))
     }
 
     /** What decides how a chapter divides into pages: the reader's size, font and direction, and the system's text scale (pages are counted at it, so a saved count only holds at the same one, #955). */
     fun readerLayout(): String = readerStyle().let { "${it.size}/${it.font.name}/${it.vertical}/${appContext.resources.configuration.fontScale}" }
 
     /** Whether the saved reader place was counted under the layout in use now; one saved before layouts were kept can't say, so it doesn't. */
-    private fun pagesStillFit(): Boolean = store.getValue("reader_layout") == readerLayout()
+    private fun pagesStillFit(): Boolean = store.getValue(SavedKeys.READER_LAYOUT) == readerLayout()
 
-    fun clearReaderPlace() = store.deleteValue("reader_place")
+    fun clearReaderPlace() = store.deleteValue(SavedKeys.READER_PLACE)
 
     // ------------------------------------------------------------ summary
 
@@ -3090,7 +3090,7 @@ class Repository internal constructor(
             started = started,
             kana = kanaCounts(now, kana),
             kanaLearned = if (kana.done) kana.toLearn.size else 0,
-            kanaClearToday = kana.done && store.getValue("kana_clear_day")?.toLongOrNull() == today,
+            kanaClearToday = kana.done && store.getValue(SavedKeys.KANA_CLEAR_DAY)?.toLongOrNull() == today,
             unfinished = unfinished(),
         )
     }
@@ -3117,39 +3117,15 @@ class Repository internal constructor(
         private fun newProduction(filled: Boolean) =
             "state = ? AND direction = ? AND due_at < ? AND suspended = 0 AND NOT ${ProgressStore.FILL_KNOWN} AND ${if (filled) "" else "NOT "}$FILLED"
 
-        /** "day:room": what the day's review budget left for the level fill when the day began ([budgetRoom]). */
-        private const val BUDGET = "review_budget"
 
-        /** The words the last level fill covered, so a later one fills only words new to the lists. */
-        private const val LEVEL_WORDS = "level_words"
-        /** The grammar topics a level fill has covered, so a later one meets only topics new to the stories. */
-        private const val LEVEL_TOPICS = "level_topics"
-        /** When [LEVEL_WORDS] was last checked against the lists ([fillKey]). */
-        private const val LEVEL_FILL = "level_fill"
-        /** The chapters, by path id, that aren't new to you: every one not behind you, and those pointed out ([AddedChapters]). */
-        private const val CHAPTERS_LISTED = "chapters_listed"
-        /** The chapters, by path id, pointed out as added behind you: they stay [ChapterEntry.addedBehind] once [CHAPTERS_LISTED] has them. */
-        private const val CHAPTERS_PASSED = "chapters_passed"
-        /** The branch story Home last named, its day, and those it won't name again ([BranchMention.Record]). */
-        private const val BRANCH_MENTION = "branch_mention"
-        /** The library genres you like, as comma-separated ids; empty once asked and skipped (#684). */
-        private const val GENRES_LIKED = "genres_liked"
-        /** When each library story first opened for you, `id:millis` pairs ([libraryOpened], #904). */
-        private const val LIBRARY_OPENED = "library_opened"
-        /** Whether Read's note about the library is still to show: [NOTE_SHOW] or [NOTE_SEEN]. */
-        private const val TILDE_NOTE = "tilde_note"
-        private const val LIBRARY_NOTE = "library_note"
-        /** Set once you've tapped a word in a story yourself ([showsTapIntro]). */
-        internal const val WORD_TAPPED = "word_tapped"
+        /** Set once you've tapped a word in a story yourself ([showsTapIntro]); see [SavedKeys.WORD_TAPPED]. */
+        internal const val WORD_TAPPED = SavedKeys.WORD_TAPPED
+        /** Values of [SavedKeys.LIBRARY_NOTE]: still to show, or shown. */
         private const val NOTE_SHOW = "show"
         private const val NOTE_SEEN = "seen"
-        /** The kana notes shown, each with the chapter it's shown in ([KanaNotes.format]). */
-        private const val KANA_NOTES = "kana_notes"
-        /** Where you met each grammar topic: the chapter its lesson came before ([GrammarFirst]). */
-        private const val GRAMMAR_FIRST = "grammar_first"
 
         /**
-         * The level and dictionary ([Dictionary.version]) the words of [LEVEL_WORDS] were last
+         * The level and dictionary ([Dictionary.version]) the words of [SavedKeys.LEVEL_WORDS] were last
          * checked for: an app update that keeps the dictionary keeps it, so the catch-up is skipped.
          * It covers the dictionary's words only; grammar topics come from the app's code, not the
          * dictionary, so a change to them needs its own check.
