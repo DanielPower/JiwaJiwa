@@ -1,6 +1,6 @@
 {
   "title": "Mondays",
-  "plot": "Yokoyama-san's notebook shows one boy, Tsubasa, eleven, who on Mondays comes to the lights early and from the station side, not from home. Nagisa used to live in his building: his father used to take Tsubasa to school on his bike, and now and then gave her a ride on the little back seat too. Yokoyama-san looks over at the green bike.",
+  "plot": "Yokoyama-san's notebook shows one boy, Tsubasa, eleven, who on Mondays comes to the lights early and from the station side, not from home. Nagisa used to live in his building: his father used to take Tsubasa to school on his bike, and now and then gave her a ride on the little back seat too. Yokoyama-san says nothing and writes something in his notebook.",
   "meets": [
     {"name": "ツバサ", "about": "Eleven; crosses at Yokoyama-san's lights every school day, quiet, and always sleepy on Mondays", "voice": "child", "pitch": 1.0}
   ],
@@ -10,6 +10,6 @@
     [["ノートの中に、よく出てくる名前があった。", "One name kept coming up in the notebook."], ["ツバサ、十一。", "Tsubasa, eleven."], ["ツバサの家は、川の近くだ。", "Tsubasa's home was near the river."], ["だから、ツバサは、いつも川の方から来る。", "So Tsubasa always came from the river side."], ["でも、月曜日だけは違う。", "But not on Mondays."], ["月曜日の朝、ツバサは、駅の方から来る。", "On Monday mornings, Tsubasa came from the station side."], ["そして、いつも早い。", "And he was always early."]],
     [["次の朝、ツバサは、川の方から来た。", "The next morning, Tsubasa came from the river side."], ["ノートと同じだ。", "Just as the notebook said."], ["横山さんは、ツバサの顔を見た。", "Yokoyama-san looked at his face."], ["静かな男の子だ。", "He was a quiet boy."], ["横山さん|「おはよう、ツバサ。」", "\"Morning, Tsubasa.\""], ["ツバサ|「……おはようございます。」", "\"...Good morning.\""], ["信号が青になると、ツバサは、下を見て渡っていった。", "When the light turned green, Tsubasa crossed, looking at the ground."]],
     [["少しして、ナギサが来た。", "A little later, Nagisa arrived."], ["横山さんがツバサの話をすると、ナギサはすぐにわかった。", "When Yokoyama-san told her about Tsubasa, she knew who he meant right away."], ["ナギサ|「ツバサくん、知ってます。」", "\"I know Tsubasa.\""], ["ナギサ|「前、同じマンションに住んでいたんです。」", "\"We used to live in the same building.\""], ["横山さん|「お父さんは、どんな人だ？」", "\"What's his father like?\""], ["ナギサ|「優しい人です。」", "\"He's kind.\""], ["ナギサ|「昔、朝はいつも、ツバサくんを自転車に乗せて、学校に行っていました。」", "\"He used to take Tsubasa to school on his bike every morning.\""], ["ナギサ|「たまに、私も乗せてくれました。後ろの小さい椅子に。」", "\"Now and then he gave me a ride too. On the little seat on the back.\""]],
-    [["横山さんは、何も言わなかった。", "Yokoyama-san said nothing."], ["でも、その目は、駅の横を見ていた。", "But his eyes were on the side of the station."], ["赤いポストの前の、緑の自転車を。", "On the green bike in front of the red postbox."]]
+    [["横山さんは、何も言わないで、ノートに何か書いた。", "Yokoyama-san said nothing, and wrote something in his notebook."]]
   ]
 }
