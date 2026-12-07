@@ -818,7 +818,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   with a quiet "New" mark (`Library.justOpened`, the `library_opened`
   value; #904), the latest opened first; stories that opened together
   (finishing the core opens many) rank among themselves as the rest do,
-  liked genres first (#1057). Home's pick doesn't use it: Home's card
+  liked genres first (#1057). One whose `from` is still ahead has no "New"
+  and keeps its place; its 3 days start once you've read that chapter or
+  have it at your level (#1109). Home's pick doesn't use it: Home's card
   carries on with the story you read last, library or not, so after a
   chapter of Islands in Order it leads Read's "Next to read" whatever its
   genre, and a new library story reaches Home only on the "or New story"
