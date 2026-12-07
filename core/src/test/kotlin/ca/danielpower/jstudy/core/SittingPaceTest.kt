@@ -88,16 +88,16 @@ class SittingPaceTest {
      * (a row of the chart), and the words due, by those met the day before and the rest. Home said 3, 6, 5, 7,
      * 7 and 7 minutes.
      */
-    private class Morning(val checks: Int, val set: Int, val fresh: Int, val settled: Int)
+    private class Morning(val checks: Int, val set: String, val fresh: Int, val settled: Int)
 
     private val week = listOf(
-        Morning(25, 5, 0, 0),
-        Morning(34, 6, 12, 0),
-        Morning(41, 7, 3, 3),
-        Morning(40, 8, 7, 10),
-        Morning(39, 9, 3, 14),
-        // The が row, set 11 since small っ came to follow the わ row (#1146).
-        Morning(37, 11, 6, 12),
+        Morning(25, "は", 0, 0),
+        Morning(34, "ま", 12, 0),
+        Morning(41, "や", 3, 3),
+        Morning(40, "ら", 7, 10),
+        Morning(39, "わ", 3, 14),
+        // The が row, after small っ came to follow the わ row (#1146).
+        Morning(37, "が", 6, 12),
     )
 
     private val zone = ZoneId.of("America/St_Johns")
@@ -117,7 +117,7 @@ class SittingPaceTest {
         val now = at(day, 8)
         val out = Sitting(pages = true)
         // Kana: the day's set, and as many to check as there were, met on earlier days.
-        val set = KanaCourse.sets[m.set].kana.map { KanaCourse.unit(it)!! }
+        val set = KanaCourse.sets.first { m.set in it.kana }.kana.map { KanaCourse.unit(it)!! }
         val checks = KanaState(KanaKnown.NONE, emptyMap()).toLearn
             .filter { t -> set.none { it.text == t } && KanaCourse.unit(t)?.mark == false }
             .take(m.checks)

@@ -253,11 +253,8 @@ data class KanaState(
     /** The next set's kana not practised yet. */
     fun nextSet(): List<String>? = next()?.kana?.filter { stage(it) == KanaStage.NEW }
 
-    /**
-     * The set a kana warm-up teaches: warm-up n (counting from 1) teaches
-     * the course's nth set, the vowels then a row at a time. Null past them.
-     */
-    fun warmUpSet(n: Int): KanaSet? = KanaCourse.sets.getOrNull(n - 1)?.takeIf { it.script == Script.HIRAGANA && !known.covers(it.script) }
+    /** The set kana warm-up [n] teaches ([KanaCourse.warmUpSet]), or null for someone who read its kana at the start. */
+    fun warmUpSet(n: Int): KanaSet? = KanaCourse.warmUpSet(n)?.takeIf { !known.covers(it.script) }
 
     /**
      * Whether kana warm-up [n] is on the path (#214). A warm-up you've read stays, so it never reads as
