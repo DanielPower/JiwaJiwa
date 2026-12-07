@@ -158,11 +158,11 @@ class CardsTest {
         assertEquals(today, reviewed.card.introducedDay)
         assertEquals(StartSource.KNOWN, reviewed.card.startSource)
 
-        // Started by a story today, then known: still today's, no longer one of this chapter's new words.
+        // Started by a story today, then known: still today's, no longer one of its new words.
         val startedToday = reviewer.introduce(fresh, now)
         assertEquals(StartSource.KNOWN, reviewer.markKnown(startedToday, WordProgress(7), 50, now, Random(1)).card.startSource)
 
-        // Started on an earlier day: that day stays, as one of this chapter's new words.
+        // Started on an earlier day: that day stays, as one of its new words.
         val earlier = reviewer.introduce(fresh, at("2026-10-01T20:00"))
         val later = reviewer.markKnown(earlier, WordProgress(7), 50, now, Random(1)).card
         assertEquals(earlier.introducedDay, later.introducedDay)
