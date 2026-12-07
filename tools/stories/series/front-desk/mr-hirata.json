@@ -1,0 +1,32 @@
+{
+  "title": "Hirata-san",
+  "plot": "The manager, Hirata-san, is back, and he really does speak only in honorifics, to Chisato too. At the desk he teaches her the two kinds of words: ones that raise the guest and ones that lower yourself. Then Hotta-san comes down to ask what there is for his bird's breakfast, and Hirata-san, without a flicker, asks what the bird would like to eat, in his best honorifics. The bird learns the word before Chisato does.",
+  "meets": [
+    {"name": "平田さん", "about": "The hotel's manager, about fifty; speaks only in honorifics, even to his staff", "voice": "man", "pitch": 0.9}
+  ],
+  "paragraphs": [
+    [["次の朝。", "The next morning."], ["フロントの前に、黒いスーツの男の人が立っていた。", "A man in a black suit was standing in front of the desk."], ["五十くらいで、背がまっすぐだ。", "He was about fifty, and stood very straight."]],
+    [["平田さん|「おはようございます。平田と申します。」", "\"Good morning. My name is Hirata.\""], ["平田さん|「このホテルの支配人を、しております。」", "\"I'm the manager of this hotel.\""], ["平田さん|「今日から、どうぞよろしくお願いいたします。」", "\"I look forward to working with you, starting today.\""]],
+    [["本当に、敬語だ。", "It really was honorifics."], ["普通、支配人は、新しく入った若い人に、敬語は使わない。", "Normally a manager doesn't use honorifics with a young new hire."], ["シンゴの話では、平田さんは、もう二十年も、このホテルで働いているらしい。", "According to Shingo, Hirata-san had worked at this hotel for twenty years already."]],
+    [["チサト|「チサトです！よろしくお願いします！」", "\"I'm Chisato! Nice to meet you!\""], ["私の声は、また大きすぎた。", "My voice was too loud again."]],
+    [["平田さん|「チサトさん。お客様がいらっしゃったら、最初の言葉は。」", "\"Chisato-san. When a guest arrives, the first thing you say is…?\""], ["チサト|「いらっしゃいませ、です。」", "\"'Irasshaimase.'\""], ["平田さん|「はい。正しいです。」", "\"Yes. That's right.\""]],
+    [["それから、平田さんは、ゆっくり説明した。", "Then Hirata-san explained, slowly."]],
+    [["平田さん|「お客様のすることには、上げる言葉を使います。」", "\"For what a guest does, we use words that raise them.\""], ["平田さん|「来る、行く、いるは、いらっしゃる。食べるは、召し上がる。」", "\"Come, go and be are irassharu. Eat is meshiagaru.\""], ["平田さん|「私たちのすることには、下げる言葉を使います。」", "\"For what we do, we use words that lower ourselves.\""], ["平田さん|「言うは、申す。」", "\"Say is mousu.\""]],
+    [["平田さん|「では、チサトさんも、お客様に、名前を言ってみてください。」", "\"Now, Chisato-san, try telling a guest your name.\""], ["チサト|「…チサトと、申します。」", "\"…My name is Chisato.\""], ["平田さん|「はい。とても良いです。」", "\"Yes. Very good.\""]],
+    [["私は、ノートに書いた。", "I wrote it in my notebook."], ["上げる言葉と、下げる言葉。", "Words that raise, and words that lower."], ["お客様は上で、私は下。", "The guest goes up, and I go down."], ["もう、頭がいっぱいだ。", "My head was already full."]],
+    [["私は、少し考えてから、聞いてみた。", "I thought for a moment, then tried a question."], ["チサト|「平田さんは、朝ご飯、召し上がりましたか。」", "\"Have you had breakfast, Hirata-san?\""], ["平田さん|「はい。チサトさん、よくできました。」", "\"Yes. Well done, Chisato-san.\""], ["平田さんは、少しだけ笑った。", "Hirata-san smiled, just a little."]],
+    [["そこへ、堀田さんが、箱を持って、階段を降りてきた。", "Just then, Hotta-san came down the stairs with his box."]],
+    [["堀田さん|「おはよう。この子の朝ご飯、何かある？」", "\"Morning. Is there anything for this one's breakfast?\""]],
+    [["平田さんは、全然驚かなかった。", "Hirata-san wasn't the least bit surprised."]],
+    [["平田さん|「おはようございます、堀田様。」", "\"Good morning, Mr. Hotta.\""], ["平田さん|「鳥様は、いつも、何を召し上がりますか。」", "\"What does the bird usually like to eat?\""]],
+    [["鳥様。", "Mr. Bird."], ["鳥に、敬語。", "Honorifics, for a bird."], ["私は、笑うのを我慢した。", "I tried hard not to laugh."]],
+    [["堀田さん|「パンが好きでね。」", "\"It likes bread.\""], ["平田さん|「では、すぐに、パンを用意いたします。」", "\"Then I'll get some bread ready right away.\""], ["平田さんは、台所へ行った。", "Hirata-san went to the kitchen."]],
+    [["フロントには、私と、堀田さんと、鳥が残った。", "That left me, Hotta-san and the bird at the desk."], ["鳥は、頭を少し横にして、私を見ている。", "The bird tilted its head a little and looked at me."]],
+    [["「召し上がりますか！」", "\"Would you like to eat?\""]],
+    [["堀田さん|「ほら、もう覚えた。」", "\"See, it's learned it already.\""], ["堀田さん|「あなたより、早いね。」", "\"Faster than you.\""], ["チサト|「…はい。私も、頑張ります。」", "\"…Yes. I'll do my best too.\""]],
+    [["平田さんが、小さく切ったパンを持って、戻ってきた。", "Hirata-san came back with some bread cut into little pieces."], ["鳥は、うれしそうに、全部食べた。", "The bird happily ate every bit."], ["平田さんは、鳥にも、きれいに頭を下げた。", "Hirata-san gave the bird a neat bow, too."]],
+    [["平田さん|「堀田様、鳥様は、よく召し上がりますね。」", "\"Mr. Hotta, the bird has a fine appetite.\""], ["堀田さん|「うん。家より、ここのパンのほうが好きみたいだ。」", "\"Yeah. It seems to like the bread here better than at home.\""]],
+    [["昼に、シンゴが来た。", "Shingo came in at noon."], ["シンゴ|「どうだった？平田さん。」", "\"How was it? Hirata-san?\""], ["チサト|「…すごかった。今日は、鳥と一緒に、敬語を勉強した。」", "\"…Something else. Today I studied honorifics alongside a bird.\""]],
+    [["その日、私はノートに、新しい言葉を十も書いた。", "That day I wrote ten new words in my notebook."], ["鳥は、たぶん、もう全部言える。", "The bird could probably say them all already."]]
+  ]
+}

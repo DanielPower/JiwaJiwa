@@ -1,0 +1,22 @@
+{
+  "title": "The Front Desk",
+  "blurb": "Chisato, 23, starts at the front desk of a small Kyoto hotel. Her manager speaks only in honorifics, and every guest wants something odd.",
+  "kind": "library",
+  "from": "core-end",
+  "genres": [
+    "everyday",
+    "travel"
+  ],
+  "level": "N4",
+  "narrator": "88b4365cf39d46e980f07cce0dab0478",
+  "chapters": [
+    "first-day",
+    "mr-hirata",
+    "wake-up-call",
+    "too-quiet",
+    "two-rings",
+    "by-the-river",
+    "the-room-with-the-view",
+    "the-night-hirata-san-was-out"
+  ]
+}

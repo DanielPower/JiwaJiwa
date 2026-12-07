@@ -103,6 +103,17 @@ internal object Grammar {
     private val yoo = Step(false) { it.pos == "名詞" && it.pos3 == "助動詞語幹" && it.base == "よう" }
     private val plainVerb: (Morpheme) -> Boolean = { it.pos == "動詞" && it.form == "基本形" }
 
+    /** The verbs that raise the other person or lower yourself, and ご存知. */
+    private val KEIGO_VERBS = setOf(
+        "いらっしゃる", "おっしゃる", "仰る", "なさる", "為さる", "召し上がる", "召しあがる",
+        "参る", "まいる", "申す", "もうす", "伺う", "うかがう", "いたす", "致す",
+    )
+    private val Morpheme.isKeigo: Boolean
+        // いたす and 申す follow a noun as 非自立 (失礼いたします, お願い申します); ～なさい is its own point.
+        get() = (pos == "動詞" && base in KEIGO_VERBS && (pos2 == "自立" || base != "なさる" || !form.startsWith("命令"))) ||
+            (pos == "動詞" && base in setOf("おる", "居る") && surface.startsWith("お")) ||
+            (pos == "名詞" && base in setOf("ご存知", "ご存じ", "御存知", "御存じ"))
+
     private val rules = ArrayList<Rule>()
 
     // A guarded rule is the more specific reading of its tokens, so it wins a tie.
@@ -841,6 +852,15 @@ internal object Grammar {
             "After a verb stem they make an adjective: 読みやすい, easy to read; 読みにくい, hard to read.",
             "このペンは書きやすいです。", "This pen is easy to write with.",
             listOf(Step(false) { it.pos == "形容詞" && it.pos2 == "非自立" && it.base in setOf("やすい", "にくい", "づらい") }),
+        )
+        // The special verbs of honorific speech. いらっしゃいませ is the set phrase "welcome", a word, and the
+        // なさい of 寝なさい is ～なさい; おる after て is ～ている (しております).
+        point(
+            "keigo", "敬語", 4, "honorific speech",
+            "Special verbs for guests, bosses and strangers at work: some raise the other person (いらっしゃる for 来る, おっしゃる for 言う), some lower you (参る, 申す).",
+            "平田と申します。", "My name is Hirata.",
+            listOf(Step(false) { it.isKeigo }),
+            after = { next -> next == null || !(next.pos == "助動詞" && next.base == "ます" && next.form.startsWith("命令")) },
         )
         point(
             "nasai", "～なさい", 4, "do (an order)",

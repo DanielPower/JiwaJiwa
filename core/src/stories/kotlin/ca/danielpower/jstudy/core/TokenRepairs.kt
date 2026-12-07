@@ -381,6 +381,24 @@ internal object TokenRepairs {
                 null
             }
         },
+        // かしこまりました is staff's "certainly", a set phrase the dictionary has whole, not かしこまる,
+        // "to sit up straight", made polite.
+        Repair("かしこまりました", "平田さん|「かしこまりました。」") {
+            if (t.surface == "かしこまり" && t.base == "かしこまる" && next?.surface == "まし" && after?.surface == "た") {
+                listOf(Morpheme("かしこまりました", "感動詞", "*", "*", "*", "*", "かしこまりました", "かしこまりました")) replacing 3
+            } else {
+                null
+            }
+        },
+        // 申し訳ございません is the set apology "I'm terribly sorry", which the dictionary has whole; ござる
+        // has no point of its own.
+        Repair("申し訳ございません", "チサト|「申し訳ございません。」") {
+            if (t.surface == "申し訳" && next?.surface == "ござい" && after?.surface == "ませ" && at(3)?.surface == "ん") {
+                listOf(Morpheme("申し訳ございません", "感動詞", "*", "*", "*", "*", "申し訳ございません", "もうしわけございません")) replacing 4
+            } else {
+                null
+            }
+        },
         // ～てたんだ is ～てた and ん, not て and 歎: the い of ～ていた dropped.
         Repair("～てたん", "会社に行ってたんだって。") {
             if (t.pos == "助詞" && t.pos2 == "接続助詞" && t.base in setOf("て", "で") && next?.surface == "たん" && next?.pos == "名詞") {

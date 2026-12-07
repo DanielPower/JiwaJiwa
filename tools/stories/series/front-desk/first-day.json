@@ -1,0 +1,36 @@
+{
+  "title": "First day",
+  "plot": "Chisato, 23, starts her first job, at the front desk of a small, old hotel in Kyoto. The manager is away until tomorrow, so Shingo, a year older, shows her the desk, and warns her that the manager, Hirata-san, speaks only in honorifics, even to his staff. That afternoon an old man, Hotta-san, checks in for three nights with a white bird in a box, a bird that says いらっしゃいませ better than she does.",
+  "meets": [
+    {"name": "チサト", "about": "Twenty-three; starting her first job, at the front desk of a small hotel in Kyoto", "voice": "woman", "pitch": 1.1},
+    {"name": "シンゴ", "about": "Twenty-four; works the hotel's front desk, a year ahead of Chisato", "voice": "man", "pitch": 1.05},
+    {"name": "堀田さん", "about": "A guest, about seventy, staying three nights with his white bird", "voice": "man", "pitch": 0.85}
+  ],
+  "paragraphs": [
+    [["春の朝。", "A spring morning."], ["私は、京都の古い町の、小さいホテルの前に立っていた。", "I was standing in front of a small hotel in an old part of Kyoto."], ["部屋は十二だけの、木の建物だ。", "A wooden building with just twelve rooms."], ["今日から、ここで働く。", "Starting today, I worked here."]],
+    [["私はチサト、二十三。", "I'm Chisato, twenty-three."], ["大学を出て、初めての仕事だ。", "It was my first job out of college."], ["昨日は緊張して、あまり眠れなかった。", "I'd been so nervous I'd hardly slept the night before."]],
+    [["中に入ると、若い男の人がいた。", "Inside there was a young man."], ["背が高くて、髪が少し長い。", "Tall, with hair a little long."]],
+    [["シンゴ|「あ、新しい人？チサトさんだよね。俺、シンゴ。二十四。」", "\"Oh, are you the new one? Chisato, right? I'm Shingo. Twenty-four.\""], ["シンゴ|「一つしか違わないし、普通に話していいよ。」", "\"We're only a year apart, so you can just talk normally with me.\""]],
+    [["チサト|「あ、うん。よろしく。」", "\"Oh, okay. Nice to meet you.\""], ["少し安心した。", "I felt a little better."]],
+    [["シンゴ|「今日は、支配人がいないんだ。明日、帰ってくる。」", "\"The manager's out today. He's back tomorrow.\""], ["シンゴ|「だから今日は、俺がフロントの仕事を教えるね。」", "\"So today I'll show you how the front desk works.\""]],
+    [["フロントは、入口の横の、小さい机だ。", "The front desk was a small desk by the entrance."], ["上に、古い電話と、ペンと、ノートがある。", "On it were an old phone, a pen and a notebook."], ["私の席は、そこだった。", "That was my place."]],
+    [["シンゴ|「一番大事なのは、これ。お客さんが来たら、すぐ『いらっしゃいませ』。」", "\"This is the most important thing. When a guest comes in, right away, 'Irasshaimase.'\""], ["チサト|「それは知ってる。前に、コンビニで働いてたから。」", "\"I know that one. I worked at a konbini.\""], ["シンゴ|「コンビニより、もっとゆっくりね。」", "\"A bit slower than at a konbini.\""]],
+    [["それから、シンゴは支配人の話をした。", "Then Shingo told me about the manager."]],
+    [["シンゴ|「平田さんって言うんだけど、敬語しか使わない人なんだ。」", "\"His name's Hirata, and he speaks only in honorifics.\""], ["シンゴ|「お客さんにも、俺にも、ずっと敬語。」", "\"To the guests, to me, honorifics all the time.\""], ["チサト|「私たちにも？」", "\"To us too?\""], ["シンゴ|「うん。最初は、ちょっと怖いよ。」", "\"Yeah. It's a little scary at first.\""]],
+    [["午後、おじいさんが一人、入ってきた。", "In the afternoon an old man came in."], ["大きな箱を、大事そうに持っている。", "He was carrying a big box, very carefully."]],
+    [["チサト|「いらっしゃいませ！」", "\"Welcome!\""], ["少し、声が大きすぎた。", "My voice was a little too loud."]],
+    [["そして、箱の中からも、声が聞こえた。", "And then a voice came from inside the box, too."]],
+    [["「いらっしゃいませ！」", "\"Welcome!\""]],
+    [["チサト|「え？」", "\"Huh?\""], ["おじいさんは笑って、箱を開けた。", "The old man laughed and opened the box."], ["中には、白い鳥がいた。", "Inside was a white bird."]],
+    [["堀田さん|「堀田です。今日から三日、この子と一緒に泊まります。」", "\"I'm Hotta. I'm staying three nights, with this one.\""], ["堀田さん|「この子、言葉を覚えるのが好きでね。」", "\"It loves learning words.\""]],
+    [["シンゴ|「堀田さんですね。どうぞ、こちらへ。」", "\"Mr. Hotta. This way, please.\""]],
+    [["「どうぞ！」", "\"This way!\""]],
+    [["シンゴは、笑いながら、鍵を渡した。", "Shingo handed over the key, laughing."]],
+    [["夜。", "Night."], ["シンゴが帰って、フロントには、私一人だ。", "Shingo went home, and I was alone at the desk."], ["とても静かだった。", "It was very quiet."]],
+    [["私は小さい声で、練習した。", "I practiced in a small voice."]],
+    [["「いらっしゃいませ。」", "\"Welcome.\""]],
+    [["上の部屋から、すぐに、答えが聞こえた。", "Right away an answer came from a room upstairs."]],
+    [["「いらっしゃいませ！」", "\"Welcome!\""]],
+    [["明日は、敬語しか話さない支配人が帰ってくる。", "Tomorrow the manager who spoke only in honorifics would be back."], ["私の敬語は、たぶん、あの鳥より下手だ。", "My honorifics were probably worse than that bird's."]]
+  ]
+}
