@@ -448,6 +448,38 @@ data class KanaState(
     fun setHeld(today: Long, now: Long): Boolean =
         slowPool > KanaRules.SLOW_POOL && due(today, now).isNotEmpty() && todaysSets(today).isNotEmpty()
 
+    /**
+     * What a sitting of practice starting now holds for later, worked out from the progress as it starts. A
+     * warm-up's own row ([warmUp]) never goes on. [more] is "Learn 5 more", and [withSet] false keeps today's
+     * set out; [opensSet] is whether the session brings in a set of new kana, and [goingOn] whether it's the
+     * same sitting going on to the next of today's sets.
+     */
+    fun sittingPlan(today: Long, now: Long, more: Boolean, withSet: Boolean, warmUp: Boolean, goingOn: Boolean, opensSet: Boolean): SittingPlan {
+        val held = withSet && !more && !warmUp && setHeld(today, now)
+        val todaysSet = !warmUp && opensSet && (goingOn || (withSet && !more))
+        // Today's sets as the sitting starts include the one it opens on, whose answers the session counts.
+        val after = when {
+            held -> todaysSets(today)
+            todaysSet -> todaysSets(today).drop(1)
+            else -> emptyList()
+        }
+        return SittingPlan(held, todaysSet, after.sumOf { newIn(it).size } * KanaRules.FIRST_RIGHTS)
+    }
+
+    /**
+     * Where a sitting goes once its questions are done, from the progress then. With the checks done, the
+     * set they held opens, on in the same sitting as Home's card promised (#927); or a set's done and the
+     * day has room for the next, a short row (や after ま, #1146): on to it too. Otherwise it ends, and
+     * only the sitting that brought in the day's kana offers more: not a later check, nor the extra set's
+     * own end (#1173). Past the day's allowance the offer says so, and past twice it isn't made (#1198).
+     */
+    fun afterSitting(plan: SittingPlan, today: Long, now: Long): AfterSitting {
+        if ((plan.held || plan.todaysSet) && setOpens(today, now) && !nextSet().isNullOrEmpty()) return AfterSitting.GoOn
+        val extra = if (plan.todaysSet) extraNew(today) else 0
+        val offer = extra.takeIf { it > 0 }?.let { offer(today, it) }
+        return AfterSitting.Done(if (offer?.made == true) extra else 0, offer)
+    }
+
     fun counts(today: Long, now: Long, tomorrow: Long = Long.MAX_VALUE): KanaCounts = KanaCounts(
         new = if (!setOpens(today, now)) 0 else todaysNew(today),
         held = if (setHeld(today, now)) todaysNew(today) else 0,
@@ -464,6 +496,22 @@ data class KanaState(
     private fun laterChecks(today: Long, now: Long, tomorrow: Long): List<Long> = toLearn.mapNotNull { t ->
         progress[t]?.takeIf { it.introducedDay == today }?.lateCheckAt?.takeIf { it in (now + 1) until tomorrow }
     }
+}
+
+/**
+ * What a kana sitting holds for later ([KanaState.sittingPlan]): whether today's sets wait for its checks
+ * ([held]), whether it brings in one of today's sets ([todaysSet]), and the answers today's sets still to
+ * come will take at the fewest ([heldAsks]), for the sitting's cue.
+ */
+data class SittingPlan(val held: Boolean = false, val todaysSet: Boolean = false, val heldAsks: Int = 0)
+
+/** Where a sitting goes when its questions are done ([KanaState.afterSitting]). */
+sealed interface AfterSitting {
+    /** On to the next of today's sets, in the same sitting. */
+    data object GoOn : AfterSitting
+
+    /** It ends, offering [more] new kana ("Learn 5 more"), or none, as [offer] words it (#1198). */
+    data class Done(val more: Int, val offer: KanaOffer? = null) : AfterSitting
 }
 
 /**
