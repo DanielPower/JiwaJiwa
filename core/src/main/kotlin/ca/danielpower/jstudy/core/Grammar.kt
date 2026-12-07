@@ -857,7 +857,7 @@ internal object Grammar {
         // なさい of 寝なさい is ～なさい. おります after て (しております) is a word of its own, the humble いる (#1159).
         point(
             "keigo", "敬語", 4, "honorific speech",
-            "Staff use it with guests, and anyone with a boss or a stranger at work, never with friends. Some verbs raise the other person (いらっしゃる for 来る, おっしゃる for 言う), some lower you (参る, 申す, いたす for する, おる for いる).",
+            "Special verbs: some lower you (いたす for する, おる for いる, 参る, 申す), some raise the other person (いらっしゃる for 来る, おっしゃる for 言う). Staff use them with guests, and anyone with a boss or a stranger at work, never with friends.",
             "平田と申します。", "My name is Hirata.",
             listOf(Step(false) { it.isKeigo }),
             after = { next -> next == null || !(next.pos == "助動詞" && next.base == "ます" && next.form.startsWith("命令")) },

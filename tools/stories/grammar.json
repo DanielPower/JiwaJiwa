@@ -2353,14 +2353,14 @@
     "points": [
       "keigo"
     ],
-    "summary": "Staff use 敬語 with guests, and anyone uses it with a boss or a stranger at work, never with friends. Its verbs raise them or lower you.",
+    "summary": "Staff use 敬語 with guests, and anyone uses it with a boss or a stranger at work, never with friends. Its verbs raise them or lower you. Here, Hirata, the manager, speaks to a guest.",
     "parts": [
       [
         "では、すぐに、パンを用意いたします。",
         "Then I'll get some bread ready right away."
       ],
-      "Hirata, the manager, says this to Hotta-san, a guest. What he'll do himself he lowers: いたします is します, do, lowered. What a guest does is raised: いらっしゃいます, he's coming, but 参ります, I'm coming. All of them still take ます.",
-      "A boss is raised too. Chisato, who's new, asks Hirata 召し上がりましたか, have you eaten?, and gives her own name lowered: チサトと申します."
+      "What Hirata will do himself he lowers: いたします is します, do, lowered. What a guest does is raised: いらっしゃいます, he's coming, but 参ります, I'm coming. All still take ます, and なさる, いらっしゃる and おっしゃる take it as います: なさいます, いらっしゃいます, おっしゃいます, not ～ります.",
+      "A boss is raised too. Chisato, who's new, asks Hirata 召し上がりましたか, have you eaten?, and gives her own name lowered: チサトと申します. But in front of a guest, you lower your own boss and colleagues, as you lower yourself."
     ],
     "forms": {
       "head": [
@@ -2409,13 +2409,15 @@
     },
     "more": [
       "Some phrases are learned whole, as words: いらっしゃいませ, welcome; かしこまりました, certainly; 申し訳ございません, I'm terribly sorry.",
-      "To a guest, your own side is lowered too, even your boss, who loses the さん after their name. 知っている, about the other person, is ご存知: ご存知ですか, do you know?",
+      "To a guest, your own boss loses the さん after their name. 知っている, about the other person, is ご存知: ご存知ですか, do you know?",
       "敬語 keeps a distance. With a friend it sounds cold, or like a joke."
     ],
     "unmet": [
       "いらっしゃいます",
       "参ります",
       "いたします",
+      "なさいます",
+      "おっしゃいます",
       "ご存知",
       "ご存知ですか",
       "いらっしゃる",
@@ -2433,6 +2435,10 @@
       "召し上がりましたか",
       "チサトと申します"
     ],
-    "unmet_why": "The table and notes show each verb with its pair, before the stories bring every one in; lessons make no cards."
+    "unmet_why": "The table and notes show each verb with its pair, before the stories bring every one in; lessons make no cards.",
+    "skip_lines": [
+      "はい、参ります。",
+      "…今、参りますって言った？"
+    ]
   }
 ]

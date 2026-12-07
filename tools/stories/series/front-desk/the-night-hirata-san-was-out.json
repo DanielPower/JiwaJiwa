@@ -7,7 +7,7 @@
     [["シンゴ|「大丈夫。二人で、できるよ。」", "\"It's fine. The two of us can handle it.\""], ["チサト|「うん。」", "\"Yeah.\""], ["でも、私の手は、少し冷たかった。", "But my hands had gone a little cold."]],
     [["夕方から、たくさんのお客さんが来た。", "From the evening on, guest after guest arrived."], ["シンゴと私は、休まないで働いた。", "Shingo and I worked without a break."]],
     [["その時、電話が鳴った。", "In the middle of it, the phone rang."], ["平田さんの古いお客さんから、予約の電話だった。", "It was one of Hirata-san's longtime guests, calling to book."], ["平田さんと話したいらしい。", "He wanted to talk to Hirata-san."]],
-    [["チサト|「申し訳ございません。平田は、今日は、おりません。」", "\"I'm terribly sorry. Hirata isn't in today.\""], ["チサト|「明日、平田から、電話いたします。」", "\"He'll call you back tomorrow.\""], ["チサト|「お名前を、伺ってもいいですか。」", "\"May I ask your name?\"", {"senses": {"伺う": "to ask"}}]],
+    [["チサト|「申し訳ございません。平田は、今日は、おりません。」", "\"I'm terribly sorry. Hirata isn't in today.\""], ["チサト|「明日、平田から、お電話いたします。」", "\"He'll call you back tomorrow.\""], ["チサト|「お名前を、伺ってもよろしいでしょうか。」", "\"May I ask your name?\"", {"senses": {"伺う": "to ask"}}]],
     [["電話を切ってから、わかった。", "After I hung up, it hit me."], ["平田さんを、『平田』と呼んだ。", "I'd called Hirata-san just 'Hirata.'"], ["お客様の前では、自分の会社の人は、下げる。", "In front of a guest, you lower your own side."], ["最初の日には、知らなかったことだ。", "On my first day, I hadn't known that."]],
     [["夜の九時に、ドアの外で、声がした。", "At nine that night there was a voice outside the door."]],
     [["「いらっしゃいませ！」", "\"Welcome!\""]],

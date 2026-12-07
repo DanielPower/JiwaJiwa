@@ -355,7 +355,10 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     val leads: Map<String, Map<String, String>> by lazy { StorySource.leads(root) }
 
     /** Each grammar topic's lines in the chapters (stories/lines.json). */
-    val lines: Map<String, List<TopicLine>> by lazy { TopicLines.of(catalog) { text.getValue(it) } }
+    val lines: Map<String, List<TopicLine>> by lazy { TopicLines.of(catalog, skipLines) { text.getValue(it) } }
+
+    /** The chapter lines each topic's page leaves out of its lines ([StorySource.skipLines]). */
+    val skipLines: Map<String, List<String>> by lazy { StorySource.skipLines(root) }
 
     /**
      * Each chapter's needs, from how it reads, with each topic's lead line there ([StoryPath.leads]).

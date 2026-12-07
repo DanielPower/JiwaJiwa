@@ -527,6 +527,19 @@ class ReaderTrapsTest {
      * naming a noun with nothing before it that would (#1013). Both are read ある, so it's the entry that tells.
      */
     @Test
+    fun `a word of 敬語 is the point whole, so a new おります isn't split into its stem and the rest`() {
+        val root = File("..")
+        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
+        StoryTools.open(root).use { tools ->
+            for ((text, surface) in listOf("支配人を、しております。" to "おります", "平田と申します。" to "申します")) {
+                val use = tools.reader.words(text).first { it.surface == surface }.grammar.single { it.point.id == "keigo" }
+                assertEquals(0, use.from, "$text: $surface")
+                assertEquals(null, use.to, "$text: $surface")
+            }
+        }
+    }
+
+    @Test
     fun `ある with a subject, a place or no noun after it is the verb, and 或る only naming a noun`() {
         val root = File("..")
         assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")

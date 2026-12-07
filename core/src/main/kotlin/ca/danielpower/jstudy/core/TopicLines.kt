@@ -29,9 +29,10 @@ object TopicLines {
     /**
      * Each topic's lines, in the order the catalog lists the chapters, by
      * topic id. A sentence that's one of the topic's own examples
-     * ([Lessons.sameLine]) is left out: its page already shows it.
+     * ([Lessons.sameLine]) is left out: its page already shows it. So is
+     * one in [skip] for its topic, a slip a chapter makes on purpose.
      */
-    fun of(catalog: StoryCatalog, text: (String) -> List<List<ReadingWord>>): Map<String, List<TopicLine>> {
+    fun of(catalog: StoryCatalog, skip: Map<String, List<String>> = emptyMap(), text: (String) -> List<List<ReadingWord>>): Map<String, List<TopicLine>> {
         val topicOf = catalog.grammar.flatMap { t -> t.points.map { it to t } }.toMap()
         val examples = catalog.grammar.associate { t -> t.id to paragraphs(t.page.body) }
         val out = LinkedHashMap<String, MutableList<TopicLine>>()
@@ -42,7 +43,7 @@ object TopicLines {
                     val sentence = range.joinToString("") { words[it].surface }
                     val size = range.count { words[it].kind != WordKind.PUNCTUATION }
                     for (t in used.mapNotNull { topicOf[it] }.distinct()) {
-                        if (examples.getValue(t.id).any { Lessons.sameLine(it, sentence) }) continue
+                        if ((examples.getValue(t.id) + skip[t.id].orEmpty()).any { Lessons.sameLine(it, sentence) }) continue
                         val points = t.points.indices.filter { t.points[it] in used }
                         out.getOrPut(t.id) { ArrayList() } += TopicLine(c.story.id, p, range, size, points)
                     }

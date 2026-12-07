@@ -559,7 +559,9 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
         val found = Grammar.find(tokens).map { m ->
             val first = wordOf[m.start]
             val last = wordOf[m.end - 1]
-            GrammarUse(m.point, first, last, from = from(words[first], reach(first, m.start)), to = reach(last, m.end).takeIf { it < words[last].surface.length })
+            // A word of 敬語 is the point whole (おります, 申します), not a form after its stem (#1168).
+            val at = if (m.point.id in WHOLE_WORD_POINTS) reach(first, m.start) else from(words[first], reach(first, m.start))
+            GrammarUse(m.point, first, last, from = at, to = reach(last, m.end).takeIf { it < words[last].surface.length })
         }
             .filterNot { it.first == it.last && it.first in whole }
         // A bare stem is there for what follows it, so it joins that point: 見 in 見に行く, 暑く in 暑くなる.
@@ -1061,6 +1063,9 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
         private val CONTRACTED_MUST = listOf("なきゃ", "なくちゃ")
         /** Words after a bare なきゃ that still make it "must": ～なきゃいけない, ～なきゃだめ. */
         private val MUST_AFTER = setOf("いける", "なる", "だめ", "ダメ", "駄目")
+
+        /** Points that are a word itself, not a form of it: none of the word is left out of them as its stem. */
+        private val WHOLE_WORD_POINTS = setOf("keigo")
 
         private val AUXILIARY_VERBS = mapOf(
             "いる" to "ongoing or resulting state",

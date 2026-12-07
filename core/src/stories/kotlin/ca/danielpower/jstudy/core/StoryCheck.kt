@@ -317,6 +317,14 @@ class StoryCheck(private val tools: StoryTools) {
                 misread(t, run, unmet[t.page.id]?.cells.orEmpty())?.let { problem(t.page.id, it) }
             }
         }
+        // A line a page leaves out of its lines from the stories has to be one of them.
+        val unskipped = TopicLines.of(catalog) { tools.text.getValue(it) }
+        for ((id, lines) in tools.skipLines) {
+            val sentences = unskipped[id].orEmpty().map { l -> tools.text.getValue(l.chapter)[l.p].slice(l.words).joinToString("") { it.surface } }
+            for (line in lines.filter { line -> sentences.none { Lessons.sameLine(line, it) } }) {
+                problem("grammar/$id", "skip_lines: no chapter line using it is $line")
+            }
+        }
     }
 
     private fun noteProblems() {
