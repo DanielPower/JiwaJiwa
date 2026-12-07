@@ -34,6 +34,10 @@ class BaselineProfileTest {
             "data/StoryPathStore",
             // Reading a chapter, which the reader and the Read tab's first lines ask for through Repository (#664).
             "data/ChapterReader",
+            // Kana, which Home and the reader ask about on every start, and the reading level's catch-up, which runs at
+            // start (#664).
+            "data/KanaStore",
+            "data/LevelFill",
             "core/StudySession",
         )) {
             // Method rules start with their flags (HSP) and the class: HSPLca/…/Repository;->dashboard(J)…
