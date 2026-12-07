@@ -431,10 +431,109 @@ class HorizontalTextTest {
         // 日 with its reading hidden counts as half a character, so じゅう runs at most a quarter over it (#1170).
         assertEquals(0.5f, RubyFit.before(RubyBox(1f, 0f, bare = false), em = 1f))
         assertEquals(0.25f, RubyFit.before(RubyBox(0.25f, 0f, bare = false), em = 1f))
-        // A kanji showing its reading, or romaji, is never overhung.
+        // A kanji showing a narrower reading, by the room that leaves, at most a quarter (#1217): はつか over 二十日.
+        assertEquals(0.5f, RubyFit.before(RubyBox(3f, 1.5f, bare = false), em = 1f))
+        assertEquals(0.25f, RubyFit.before(RubyBox(1f, 0.75f, bare = false), em = 1f))
+        // One showing a reading as wide as it or wider, or romaji, is never overhung.
+        assertEquals(0f, RubyFit.before(RubyBox(1f, 1f, bare = false), em = 1f))
         assertEquals(0f, RubyFit.before(RubyBox(1f, 1.5f, bare = false), em = 1f))
-        assertEquals(0f, RubyFit.before(RubyBox(1f, 1.5f, bare = false, romaji = true), em = 1f))
+        assertEquals(0f, RubyFit.before(RubyBox(1f, 0.5f, bare = false, romaji = true), em = 1f))
         assertEquals(0f, RubyFit.before(null, em = 1f))
+    }
+
+    // The reader's proportions: a character 22 wide, a reading's kana 10.
+    private val hidden = RubyBox(22f, 0f, bare = false)
+    private val kana = RubyBox(22f, 0f, bare = true)
+
+    private val ten = RubyBox(22f, 30f, bare = false)
+    private val minute = RubyBox(22f, 20f, bare = false)
+
+    private fun drawn(line: List<List<RubyBox>>, sides: List<RubySides>) =
+        line.zip(sides) { pieces, s -> RubyFit.word(pieces, em = 22f, after = s.after, before = s.before, push = s.push, pull = s.pull) }
+
+    @Test
+    fun `a reading in a number read a piece at a time runs on into the next one's instead of leaving a gap`() {
+        // 五十分の with 五's reading hidden: じゅっ over 十 has a quarter over 五, and ぷん over 分 moves right, over の, to make room.
+        val line = listOf(listOf(hidden), listOf(ten), listOf(minute), listOf(kana))
+        val sides = RubyFit.line(line, em = 22f, end = 0f)
+        assertEquals(listOf(RubySides(0f, 0f, null, 0f), RubySides(11f, 11f, null, 0f), RubySides(22f, 0f, 4f, 0f), RubySides(0f, 2f, null, 0f)), sides)
+        val fits = drawn(line, sides)
+        // Every kanji 22 wide, nothing between them; じゅっ ends 4 past 十, where ぷん, moved 3, starts.
+        assertEquals(listOf(22, 22, 22, 22), fits.map { it.width })
+        assertEquals(RubyPlace(22f, 0f, 3f), fits[2].places.single())
+        // Without RubyFit.line, じゅっ left 4 of space before 分.
+        assertEquals(26, RubyFit.word(listOf(ten), em = 22f, before = 22f).width)
+    }
+
+    @Test
+    fun `two readings both wider than their kanji move apart, the second first`() {
+        // 五十分の at a large font scale, where ぷん is wider than 分 too: ぷん moves its quarter right, over の,
+        // じゅっ the half a unit it has left over 五 to the left, and only the last half a unit is space.
+        val wideTen = RubyBox(22f, 32f, bare = false)
+        val wideMinute = RubyBox(22f, 25f, bare = false)
+        val line = listOf(listOf(hidden), listOf(wideTen), listOf(wideMinute), listOf(kana))
+        val sides = RubyFit.line(line, em = 22f, end = 0f)
+        assertEquals(RubySides(8f, 11f, null, 0.5f), sides[1])
+        assertEquals(4f, sides[2].push)
+        val fits = drawn(line, sides)
+        assertEquals(listOf(22, 23, 22, 22), fits.map { it.width })
+        assertEquals(-0.5f, fits[1].places.single().shift)
+        assertEquals(5.5f, fits[2].places.single().shift)
+        // On their own they'd be 5 and 1.5 apart, 6.5 of space between 十 and 分.
+        assertEquals(27 + 24, RubyFit.word(listOf(wideTen), em = 22f, before = 22f).width + RubyFit.word(listOf(wideMinute), em = 22f, after = 22f).width)
+    }
+
+    @Test
+    fun `a reading overhangs the room a narrower reading leaves over the next word, a quarter at most`() {
+        // 『十月二十日。: じゅうがつ runs 3 over 二, where はつか leaves 18 free, and はつか stays where it was.
+        val month = RubyBox(44f, 50f, bare = false)
+        val twentieth = RubyBox(66f, 30f, bare = false)
+        val line = listOf(listOf(kana), listOf(month), listOf(twentieth), listOf(kana))
+        val sides = RubyFit.line(line, em = 22f, end = 0f)
+        assertEquals(RubySides(11f, 22f, null, 0f), sides[1])
+        assertEquals(listOf(22, 44, 66, 22), drawn(line, sides).map { it.width })
+        assertEquals(0f, drawn(line, sides)[2].places.single().shift)
+        // A reading 20 past its kanji runs only a quarter over 二, the rest is space.
+        assertEquals(RubySides(11f, 22f, null, 0f), RubyFit.line(listOf(listOf(kana), listOf(RubyBox(44f, 84f, bare = false)), listOf(twentieth)), em = 22f, end = 0f)[1])
+        // And a hidden kanji after it, as one before it (#1170).
+        assertEquals(11f, RubyFit.line(listOf(listOf(ten), listOf(hidden)), em = 22f, end = 0f)[0].after)
+    }
+
+    @Test
+    fun `a reading never moves at a line's end or under a word with readings after it`() {
+        // 十分 ending the line: ぷん has nowhere to go, so じゅっ takes only the 1 ぷん leaves, and ぷん stays put.
+        val end = RubyFit.line(listOf(listOf(ten), listOf(minute)), em = 22f, end = 0f)
+        assertEquals(listOf(RubySides(2f, 0f, null, 0f), RubySides(0f, 0f, 1f, 0f)), end)
+        assertEquals(0f, drawn(listOf(listOf(ten), listOf(minute)), end)[1].places.single().shift)
+        // Unless the line leaves room past it: then ぷん moves into that, as over a kana after it.
+        val roomy = RubyFit.line(listOf(listOf(ten), listOf(minute)), em = 22f, end = 0f, room = 10f)
+        assertEquals(listOf(RubySides(11f, 0f, null, 0f), RubySides(20f, 0f, 4f, 0f)), roomy)
+        // Nor before a kanji showing its reading.
+        val three = listOf(listOf(ten), listOf(minute), listOf(minute))
+        val sides = RubyFit.line(three, em = 22f, end = 0f)
+        assertEquals(2f, sides[0].after)
+        assertEquals(listOf(0f, 0f, 0f), drawn(three, sides).map { it.places.single().shift })
+    }
+
+    @Test
+    fun `a line is never drawn wider than it was broken, nor its last reading further`() {
+        val random = kotlin.random.Random(1217)
+        val pieces = listOf(hidden, kana, RubyBox(22f, 30f, bare = false), RubyBox(22f, 20f, bare = false), RubyBox(44f, 50f, bare = false),
+            RubyBox(66f, 30f, bare = false), RubyBox(22f, 40f, bare = false), RubyBox(22f, 15f, bare = false, romaji = true), RubyBox(11f, 0f, bare = true),
+            RubyBox(22f, 32f, bare = false), RubyBox(22f, 25f, bare = false))
+        repeat(2000) {
+            val words = List(random.nextInt(1, 7)) { List(random.nextInt(1, 4)) { pieces.random(random) } }
+            val end = random.nextInt(0, 2) * 22f
+            val sides = RubyFit.line(words, em = 22f, end = end, room = random.nextInt(0, 3) * 5f)
+            words.forEachIndexed { i, word ->
+                val after = words.getOrNull(i + 1)?.let { RubyFit.after(it.first()) } ?: end
+                val broken = RubyFit.word(word, em = 22f, after = after)
+                val drawn = RubyFit.word(word, em = 22f, after = sides[i].after, before = sides[i].before, push = sides[i].push, pull = sides[i].pull)
+                assertTrue(drawn.width <= broken.width, "$words: word $i drawn ${drawn.width}, broken ${broken.width}")
+                // Past the line's end only into the room it leaves.
+                if (i == words.lastIndex) assertTrue(drawn.overhang <= maxOf(broken.overhang, 10f), "$words: last reading runs on ${drawn.overhang}")
+            }
+        }
     }
 
     @Test

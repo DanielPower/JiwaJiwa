@@ -344,6 +344,10 @@ internal fun StoryWord(
      * reading may overhang (一日中, #1170). Only drawn: lines are broken without it, so it never moves a line or page.
      */
     before: Float = 0f,
+    /** How far the reading before it runs over its first kanji, whose reading moves right to clear it (五十分, [RubyFit.line]). */
+    push: Float? = null,
+    /** How far its last reading moves left, to make room for the reading after it ([RubyFit.line]). */
+    pull: Float = 0f,
 ) {
     val unknown = !plain && reading.isUnknown(word)
     val indigo = MaterialTheme.colorScheme.secondary
@@ -410,7 +414,7 @@ internal fun StoryWord(
         val rubies = placed.filterIndexed { k, _ -> k % 2 == 0 }
         val bases = placed.filterIndexed { k, _ -> k % 2 == 1 }
         val boxes = pieces.mapIndexed { n, piece -> piece.box(bases[n].width, rubies[n].width, showRuby) }
-        val fit = RubyFit.word(boxes, size.toPx(), after, before)
+        val fit = RubyFit.word(boxes, size.toPx(), after, before, push, pull)
         val places = fit.places
         val widths = fit.widths
         val rubyHeight = rubies.maxOfOrNull { it.height } ?: 0
@@ -421,7 +425,7 @@ internal fun StoryWord(
                 val base = bases[n]
                 // The reading centred on its text, which may overhang the kana beside it.
                 val baseX = x + places[n].baseAt.roundToInt()
-                ruby.placeRelative(baseX + (base.width - ruby.width) / 2, 0)
+                ruby.placeRelative(baseX + (base.width - ruby.width) / 2 + places[n].shift.roundToInt(), 0)
                 base.placeRelative(baseX, rubyHeight)
                 x += widths[n]
             }

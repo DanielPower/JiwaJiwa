@@ -18,8 +18,11 @@ class FlowWord(val text: String, val width: Float, val glued: Boolean = false, v
  */
 data class RubyBox(val base: Float, val ruby: Float, val bare: Boolean, val romaji: Boolean = false)
 
-/** Where a piece sits in its word: how wide it is, and how far in its text starts. Its reading is centred on its text. */
-data class RubyPlace(val width: Float, val baseAt: Float)
+/**
+ * Where a piece sits in its word: how wide it is, and how far in its text starts. Its reading is centred on its
+ * text, or [shift] to the right of that (left where it's negative), to make room for a reading beside it ([RubyFit.line]).
+ */
+data class RubyPlace(val width: Float, val baseAt: Float, val shift: Float = 0f)
 
 /**
  * A word's pieces placed ([RubyFit.word]), drawn a whole pixel at a time:
@@ -60,30 +63,49 @@ object RubyFit {
     /**
      * Each piece's place, with text [em] wide a character; [after] is the bare kana starting the next word,
      * and [before] the end of the word before that draws no reading (kana, or a kanji whose reading is hidden).
+     * Where the reading before runs [push] over the first kanji, its reading moves right to clear it; [pull] moves
+     * the last kanji's reading left ([line], #1217).
      */
-    fun places(pieces: List<RubyBox>, em: Float, after: Float = 0f, before: Float = 0f): List<RubyPlace> = pieces.mapIndexed { n, piece ->
-        val extra = piece.ruby - piece.base
-        if (piece.romaji || extra <= 0f) {
-            val width = maxOf(piece.base, piece.ruby)
-            RubyPlace(width, (width - piece.base) / 2)
-        } else {
+    fun places(pieces: List<RubyBox>, em: Float, after: Float = 0f, before: Float = 0f, push: Float? = null, pull: Float = 0f): List<RubyPlace> =
+        pieces.mapIndexed { n, piece ->
+            if (piece.romaji) {
+                val width = maxOf(piece.base, piece.ruby)
+                return@mapIndexed RubyPlace(width, (width - piece.base) / 2)
+            }
+            // How far the reading runs past its kanji on each side, centred and then moved.
+            val half = (piece.ruby - piece.base) / 2
+            val shift = when {
+                piece.ruby == 0f -> 0f
+                n == 0 && push != null && push + half > 0f -> push + half
+                n == pieces.lastIndex && pull > 0f -> -pull
+                else -> 0f
+            }
             val prev = if (n == 0) before else pieces[n - 1].takeIf { it.bare }?.base ?: 0f
             val next = pieces.getOrNull(n + 1)?.let { if (it.bare) it.base else 0f } ?: after
-            val left = minOf(extra / 2, em / 2, prev / 2)
-            val right = minOf(extra / 2, em / 2, next / 2)
-            RubyPlace(piece.base + extra - left - right, extra / 2 - left)
+            if (shift == 0f) {
+                // As line breaking sets it, to the last bit, so a word drawn as broken is exactly as wide.
+                val extra = piece.ruby - piece.base
+                if (extra <= 0f) return@mapIndexed RubyPlace(piece.base, 0f)
+                val left = minOf(extra / 2, em / 2, prev / 2)
+                val right = minOf(extra / 2, em / 2, next / 2)
+                return@mapIndexed RubyPlace(piece.base + extra - left - right, extra / 2 - left)
+            }
+            val out = maxOf(half - shift, 0f)
+            val on = maxOf(half + shift, 0f)
+            val left = minOf(out, em / 2, prev / 2)
+            val right = minOf(on, em / 2, next / 2)
+            RubyPlace(piece.base + out - left + on - right, out - left, shift)
         }
-    }
 
     /**
      * A word's [places], with its width rounded a piece at a time as it's drawn.
      * Lines are broken with no [before], so a word drawn with one never moves a line or page.
      */
-    fun word(pieces: List<RubyBox>, em: Float, after: Float = 0f, before: Float = 0f): WordFit {
-        val places = places(pieces, em, after, before)
+    fun word(pieces: List<RubyBox>, em: Float, after: Float = 0f, before: Float = 0f, push: Float? = null, pull: Float = 0f): WordFit {
+        val places = places(pieces, em, after, before, push, pull)
         val last = pieces.lastOrNull() ?: return WordFit(places, 0f)
         val place = places.last()
-        return WordFit(places, (place.baseAt + (last.base + last.ruby) / 2 - place.width).coerceAtLeast(0f))
+        return WordFit(places, (place.baseAt + (last.base + last.ruby) / 2 + place.shift - place.width).coerceAtLeast(0f))
     }
 
     /** How far the word's last reading runs on past its end. */
@@ -94,10 +116,73 @@ object RubyFit {
 
     /**
      * What a reading at the start of the next word may overhang of a word ending with [last], by half (#1170): kana
-     * or punctuation whole, a kanji whose reading is hidden as half a character, so a reading runs at most a quarter
-     * over it and never looks like that kanji's; 0 for a piece that draws a reading.
+     * or punctuation whole; a kanji at most half a character, so a reading runs at most a quarter over it and never
+     * looks like that kanji's, and only the room its own reading leaves free (#1217: がつ over the end of 二, beside
+     * はつか over 二十日); 0 for romaji or a reading as wide as its kanji.
      */
-    fun before(last: RubyBox?, em: Float): Float = last?.takeIf { it.ruby == 0f }?.let { if (it.bare) it.base else minOf(it.base, em / 2) } ?: 0f
+    fun before(last: RubyBox?, em: Float): Float = when {
+        last == null || last.romaji -> 0f
+        last.bare -> last.base
+        else -> minOf(last.base - last.ruby, em / 2).coerceAtLeast(0f)
+    }
+
+    /**
+     * How each word of a line is drawn ([word]'s `after`, `before`, `push` and `pull`), from its pieces, with [end]
+     * the `after` its last word was broken with. Only the drawing changes: a word comes out as wide as the line
+     * breaking took it or narrower, and its last reading runs no further, so no line or page moves.
+     *
+     * On top of what [word] does alone, a reading may overhang a kanji with its reading hidden after it, as it does
+     * one before it ([before]: a quarter of a character at most). Where two words' readings meet, as a number read a
+     * piece at a time (#1217), they make room for each other rather than push the kanji apart: the second moves right,
+     * then the first left, each a quarter of a character at most, into room nothing else uses (kana, a hidden reading,
+     * the room a narrower reading leaves, or the [room] the line leaves free past its end), and the first may run a
+     * quarter over the second's kanji. So じゅっぷん sits over 十分 in 五十分の, and がつ over the end of 二 in 十月二十日.
+     */
+    fun line(words: List<List<RubyBox>>, em: Float, end: Float, room: Float = 0f): List<RubySides> {
+        fun reads(piece: RubyBox?) = piece != null && !piece.romaji && piece.ruby > 0f
+        var push: Float? = null
+        return words.mapIndexed { i, pieces ->
+            val before = if (i == 0) 0f else before(words[i - 1].lastOrNull(), em)
+            val next = words.getOrNull(i + 1)
+            val first = next?.firstOrNull()
+            val last = pieces.lastOrNull()
+            var pull = 0f
+            var pushes: Float? = null
+            val after = when {
+                // Moved by the reading before, the last word's may run into the room past the line's end.
+                next == null -> if (push != null) maxOf(end, 2 * room.coerceAtLeast(0f)) else end
+                first == null -> 0f
+                first.bare || first.romaji -> after(first)
+                !reads(first) -> before(first, em)
+                !reads(last) -> 0f
+                else -> {
+                    // How far each reading runs past its kanji, and what each may move: the next one right, this one left.
+                    val ours = (last!!.ruby - last.base) / 2
+                    val theirs = (first.ruby - first.base) / 2
+                    val beyond = when {
+                        next.size > 1 -> after(next[1])
+                        i + 2 == words.size -> 2 * room.coerceAtLeast(0f)
+                        else -> words[i + 2].firstOrNull()?.takeIf { it.ruby == 0f }?.let { before(it, em) } ?: 0f
+                    }
+                    val right = (minOf(em / 2, beyond / 2) - maxOf(theirs, 0f)).coerceIn(0f, em / 4)
+                    val behind = if (pieces.size > 1) pieces[pieces.size - 2].takeIf { it.bare }?.base ?: 0f else before
+                    val moved = pieces.size == 1 && push != null && push!! + ours > 0f
+                    val left = if (moved) 0f else (minOf(em / 2, behind / 2) - maxOf(ours, 0f)).coerceIn(0f, em / 4)
+                    val need = maxOf(ours + theirs, 0f)
+                    val theyMove = minOf(right, need)
+                    pull = minOf(left, need - theyMove)
+                    // What's left over is space between the kanji, and this reading runs at most a quarter over the next one's.
+                    val over = minOf(if (need > 0f) theyMove - theirs else ours, em / 4)
+                    pushes = over
+                    // Where they meet, the whole quarter, so a reading drawn a pixel wider than measured still fits.
+                    2 * (if (need - theyMove - pull > 0f) over else em / 4).coerceAtLeast(0f)
+                }
+            }
+            val sides = RubySides(after, before, push, pull)
+            push = pushes
+            sides
+        }
+    }
 
     /**
      * A speaker's label set as a word is ([places]: おんな over 女 runs over the の), but its first reading may hang
@@ -109,6 +194,13 @@ object RubyFit {
         return LabelFit(fit.places, lead, fit.width - lead)
     }
 }
+
+/**
+ * How a word is drawn on its line ([RubyFit.line]): what its readings may overhang of the words either side, how far
+ * the reading before runs over its first kanji ([push], null where no reading meets it), which moves that kanji's
+ * reading right to clear it, and how far its last reading moves left ([pull]).
+ */
+data class RubySides(val after: Float, val before: Float, val push: Float?, val pull: Float)
 
 /** The words of paragraph [paragraph] that make up one line. */
 data class TextLine(val paragraph: Int, val words: IntRange)
