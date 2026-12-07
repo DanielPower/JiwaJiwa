@@ -313,11 +313,11 @@ data class KanaState(
         return parts.isNotEmpty() && parts.all { it in set || (KanaCourse.unit(it) != null && stage(it) != KanaStage.NEW) }
     }
 
-    /** "like あ" for a katakana whose hiragana you've met (#299): the same sound, in a shape you know. */
+    /** "said like あ" for a katakana whose hiragana you've met (#299): "said", as most pairs don't look alike (#494). */
     fun likeLine(text: String): String? {
         val unit = KanaCourse.unit(text)?.takeIf { it.script == Script.KATAKANA && !it.mark } ?: return null
         val hiragana = Kana.toHiragana(unit.text).takeIf { it != unit.text && KanaCourse.unit(it) != null } ?: return null
-        return if (stage(hiragana) != KanaStage.NEW) "like $hiragana" else null
+        return if (stage(hiragana) != KanaStage.NEW) "said like $hiragana" else null
     }
 
     /** The line its intro opens with, for the set [text] is in. */

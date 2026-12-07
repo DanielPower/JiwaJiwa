@@ -143,8 +143,7 @@ private fun Dakuten(vm: AppViewModel) {
     PairRow("た", "だ", "t → d", "ta → da", vm)
     PairRow("は", "ば", "h → b", "ha → ba", vm)
     Para("Only these four rows take ゛, and the whole row changes the same way, odd ones too: し shi → じ ji, つ tsu → づ zu, ふ fu → ぶ bu.", top = 8.dp)
-    Para("h → b is the strange pair: long ago, は was said “pa”.", top = 8.dp, small = true)
-    Para("ぢ and づ sound just like じ and ず. They’re rare: you’ll nearly always see じ and ず.", small = true)
+    Para("ぢ and づ sound just like じ and ず. They’re rare: you’ll nearly always see じ and ず.", top = 8.dp, small = true)
 }
 
 @Composable
@@ -155,6 +154,7 @@ private fun Handakuten(vm: AppViewModel) {
         PairRow(plain, marked, "${KanaCourse.unit(plain)!!.romaji} → ${KanaCourse.unit(marked)!!.romaji}", null, vm)
     }
     Para("ふ is fu, but ぷ is pu, just as ぶ is bu.", top = 8.dp, small = true)
+    Para("Long ago, は was said “pa”, which is why ゛ turns h into b.", small = true)
 }
 
 @Composable

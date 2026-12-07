@@ -177,8 +177,7 @@ object KanaCourse {
         "や" to ("やま" to "mountain"), "ゆ" to ("ゆき" to "snow"), "よ" to ("よむ" to "read"),
         "ら" to ("そら" to "sky"), "り" to ("とり" to "bird"), "る" to ("よる" to "night"), "れ" to ("これ" to "this"), "ろ" to ("いろ" to "color"),
         "わ" to ("わたし" to "I"), "を" to ("を" to "marks the object (said o)"), "ん" to ("ほん" to "book"),
-        // ア イ ウ エ オ alone spell hardly a word: エア is ア's, and エ has just its sound.
-        "ア" to ("エア" to "air"),
+        // ア イ ウ エ オ alone spell hardly a word, so none of the set has one.
         "カ" to ("カカオ" to "cacao"), "キ" to ("キウイ" to "kiwi"), "ケ" to ("ケア" to "care"), "コ" to ("ココア" to "cocoa"),
         "ス" to ("アイス" to "ice"),
         "タ" to ("タコス" to "tacos"), "テ" to ("テキスト" to "text"), "ト" to ("テスト" to "test"),

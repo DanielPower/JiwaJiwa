@@ -349,7 +349,7 @@ sealed interface KanaStep {
         val set: Int,
         val line: String,
         val looks: List<KanaLookNote>,
-        /** "like あ" for a katakana whose hiragana you've met, by kana. */
+        /** "said like あ" for a katakana whose hiragana you've met, by kana. */
         val likes: Map<String, String> = emptyMap(),
     ) : KanaStep
 
