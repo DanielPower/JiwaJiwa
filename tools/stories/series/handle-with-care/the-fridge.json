@@ -1,11 +1,12 @@
 {
   "title": "The fridge",
   "plot": "The last week of summer: a fridge, four floors up, no elevator. Halfway up the stairs, with both hands full, the company calls for Tsugumi's answer, and Genki finds a way to let her take it. Back at the office, she has a question for the boss.",
+  "readings": {"角": "かど"},
   "paragraphs": [
     [["夏の最後の仕事も、引っ越しだった。", "The last job of the summer was a move, like all the rest."], ["古いマンションの四階で、階段しかない。", "The fourth floor of an old building, with only stairs."], ["運ぶのは、大きい白い冷蔵庫。", "What we were carrying was a big white fridge."]],
     [["ゲンキ|「これさ、たぶん、今年一番重いよ。ピアノより重いかも。」", "\"This one's probably the heaviest this year, you know. Maybe heavier than the piano.\""], ["ツグミ|「ピアノのほうが重い。」", "\"The piano was heavier.\""], ["ゲンキ|「そう？じゃあ、ピアノの次！」", "\"Yeah? After the piano, then!\""]],
     [["私は上で、ゲンキさんは下。", "Me at the top, Genki at the bottom."], ["一、二の、三で、上げた。", "We lifted on one, two, three."], ["今度は、私も、三で上げた。", "This time, I lifted on three too."]],
-    [["二階まで来た時、私の電話が鳴った。", "When we reached the second floor, my phone rang."], ["ポケットの中だ。", "It was in my pocket."], ["私の手は、冷蔵庫を持っている。", "My hands were full of fridge."]],
+    [["二階の角まで来た時、私の電話が鳴った。", "At the turn on the second floor, my phone rang."], ["ゲンキさんは、私のすぐ横にいた。", "Genki was right beside me."], ["ポケットの中だ。", "It was in my pocket."], ["私の手は、冷蔵庫を持っている。", "My hands were full of fridge."]],
     [["ゲンキ|「あの会社？」", "\"That company?\""], ["ツグミ|「たぶん。」", "\"Probably.\""], ["ゲンキ|「出て！」", "\"Answer it!\""], ["ツグミ|「手が、ない。」", "\"No hands.\""]],
     [["ゲンキさんは、少し考えた。", "Genki thought for a moment."], ["そして、冷蔵庫の横から顔を出して、鼻でボタンを押した。", "Then he put his face around the side of the fridge and pressed the button with his nose."]],
     [["女の人|「もしもし。この前の話、いかがですか。」", "\"Hello. About our offer: have you decided?\""]],
