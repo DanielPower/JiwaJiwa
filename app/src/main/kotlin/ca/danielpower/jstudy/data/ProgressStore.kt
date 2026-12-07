@@ -29,6 +29,9 @@ import ca.danielpower.jstudy.core.StoryRow
 
 data class WordStatus(val state: CardState, val suspended: Boolean, val mastery: Int)
 
+/** Every word's recognition card ([ProgressStore.wordCards]): its status, and the started ones in card order. */
+data class WordCards(val statuses: Map<Long, WordStatus>, val started: List<StartedWord>)
+
 data class ReviewEntry(val at: Long, val correct: Boolean, val masteryAfter: Int)
 
 /** A word with a started recognition card: its first day, mastery now, and mastery before its first review, if it's had one. */
@@ -567,20 +570,32 @@ class ProgressStore(
         count("SELECT COUNT(*) FROM card WHERE word_id = ? AND suspended = 1", wordId) > 0
 
     /** Recognition state, suspension and mastery for every word with a card. */
-    fun wordStatuses(): Map<Long, WordStatus> =
+    fun wordStatuses(): Map<Long, WordStatus> = wordCards().statuses
+
+    /**
+     * [wordStatuses] and [startedWords] from one read of the recognition cards: Home and the path ask for
+     * both, and each was the same join over every card (#980).
+     */
+    fun wordCards(): WordCards =
         readableDatabase.rawQuery(
             """
-            SELECT c.word_id, c.state, c.suspended, COALESCE(p.mastery, 0)
+            SELECT c.word_id, c.state, c.suspended, COALESCE(p.mastery, 0), c.introduced_day, c.start_source
             FROM card c LEFT JOIN word_progress p ON p.word_id = c.word_id
             WHERE c.direction = ?
+            ORDER BY c.id
             """,
             arrayOf(Direction.RECOGNITION.value.toString()),
         ).use { c ->
-            buildMap {
-                while (c.moveToNext()) {
-                    put(c.getLong(0), WordStatus(CardState.of(c.getInt(1)), c.getInt(2) != 0, c.getInt(3)))
-                }
+            val statuses = LinkedHashMap<Long, WordStatus>(c.count * 2)
+            val started = ArrayList<StartedWord>(c.count)
+            while (c.moveToNext()) {
+                val id = c.getLong(0)
+                val state = CardState.of(c.getInt(1))
+                val mastery = c.getInt(3)
+                statuses[id] = WordStatus(state, c.getInt(2) != 0, mastery)
+                if (state != CardState.NEW) started += StartedWord(id, if (c.isNull(4)) null else c.getLong(4), mastery, StartSource.of(c.getInt(5)))
             }
+            WordCards(statuses, started)
         }
 
     /** Removes every card, the mastery and the history of a word. */
@@ -743,21 +758,7 @@ class ProgressStore(
      * from the recognition card. Words filled in or imported before version 10
      * have no first day.
      */
-    fun startedWords(): List<StartedWord> =
-        readableDatabase.rawQuery(
-            """
-            SELECT c.word_id, c.introduced_day, COALESCE(p.mastery, 0), c.start_source
-            FROM card c LEFT JOIN word_progress p ON p.word_id = c.word_id
-            WHERE c.direction = ? AND c.state != ?
-            """,
-            arrayOf(Direction.RECOGNITION.value.toString(), CardState.NEW.value.toString()),
-        ).use { c ->
-            buildList {
-                while (c.moveToNext()) {
-                    add(StartedWord(c.getLong(0), if (c.isNull(1)) null else c.getLong(1), c.getInt(2), StartSource.of(c.getInt(3))))
-                }
-            }
-        }
+    fun startedWords(): List<StartedWord> = wordCards().started
 
     /** The review log's row count, last id and that row's time: together they move with any row added or deleted. */
     data class LogStamp(val count: Long, val lastId: Long, val lastAt: Long?)

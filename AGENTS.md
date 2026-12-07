@@ -593,8 +593,11 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   order in its `story.json`; see `tools/stories/AGENTS.md`) is
   stories made of chapters, plus grammar topics. Each chapter's words and
   grammar are worked out when the stories change and shipped in
-  `stories/needs.json` (Daniel, 2026-10-17), so the app never reads every
+  `stories/needs.bin` (Daniel, 2026-10-17), so the app never reads every
   chapter: at a few hundred chapters that would take seconds on a phone.
+  It's a small binary file (core `NeedsFile`, #980), each string and word
+  once, as the app reads all of it before Home shows; as JSON, it was most
+  of Home's wait at 2.5 times the stories.
   The text is split into words at build time too (`stories/read/`, 2026-10-18),
   so the app has no tokenizer and shows exactly what the checks passed.
   `path.json` is only an index (#710): each chapter's text is in its
@@ -667,7 +670,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   line, in place of the first of `parts`, with its speaker, English and
   clip, picked at build time (the lesson's own line where the chapter has
   it, else its shortest sentence using the topic) and written with the
-  chapter's needs in `stories/needs.json`, so opening a lesson reads
+  chapter's needs in `stories/needs.bin`, so opening a lesson reads
   nothing more; a chapter can name another in its `leads`. Opened again
   later, it leads with the line from the chapter you met it in
   (`grammar_first`, below). From the Grammar list before it's met, or met

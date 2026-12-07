@@ -3,7 +3,7 @@
 The stories that come with the app, as they're written. The app reads
 `stories/path.json` (an index of the stories and grammar, with each chapter's
 first paragraph) and `stories/text/` (each story's chapters' text, read when
-one opens), `needs.json` (each chapter's words and
+one opens), `needs.bin` (each chapter's words and
 grammar, and the line each topic's lesson opens with before it), `stories/read/` (every chapter split into words, which the
 reader shows) and `lines.json` (where each grammar topic is used, for the
 lessons' "From your stories"),
@@ -461,7 +461,7 @@ lesson has the same shape, so a reader always knows where to look:
    short example (`勝ったら, if we win`). At most 35 words.
 2. **A line from the chapter**: before a chapter, the lesson opens with
    that chapter's lead line in place of the first of `parts`, picked when the stories are built (written
-   with the chapter's needs in `needs.json`): one of the lesson's own lines where the chapter has it,
+   with the chapter's needs in `needs.bin`): one of the lesson's own lines where the chapter has it,
    else its shortest sentence, in counted words, using the topic's first
    point, else any of its points. Every chapter that brings the topic in
    needs one of at most 20 words, with its own English; `:core:stories`

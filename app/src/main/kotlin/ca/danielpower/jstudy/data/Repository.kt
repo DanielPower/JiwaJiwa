@@ -34,6 +34,7 @@ import ca.danielpower.jstudy.core.LogKind
 import ca.danielpower.jstudy.core.PreviewKana
 import ca.danielpower.jstudy.core.Kanji
 import ca.danielpower.jstudy.core.Kanjis
+import ca.danielpower.jstudy.core.KnownWords
 import ca.danielpower.jstudy.core.LocalWord
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.ReadLevel
@@ -575,13 +576,15 @@ class Repository internal constructor(
     private val storiesStarted = AtomicBoolean()
 
     /**
-     * Reads the stories' index and each chapter's needs on a thread of their own, as the app starts, so
-     * Home's first path finds them read while it was busy with your progress (#710). Whoever asks for
-     * them first reads them; the other waits for it.
+     * Reads the stories' index and each chapter's needs on threads of their own, as the app starts, so
+     * Home's first path finds them read while it was busy with your progress (#710): the index on one and
+     * the needs beside it ([StoryPath.parseNeeds]), as one after the other was most of Home's wait (#980).
+     * Whoever asks for them first reads them; the other waits for it.
      */
     fun prepareStories() {
         if (storiesStarted.getAndSet(true)) return
-        thread(name = "stories") { runCatching { needs } }
+        thread(name = "stories") { runCatching { catalog } }
+        thread(name = "needs") { runCatching { needs } }
     }
 
     /** A text file in the app's assets, decoded in one go, which is quicker than through a reader for the stories' larger files. */
@@ -722,6 +725,14 @@ class Repository internal constructor(
     }
 
     private fun plan(settings: StudySettings, clock: StudyClock, now: Long, ahead: StudyAhead = ahead()): Plan {
+        // Home asks for the same queue several times (its card, the pace, reviews past the limit, the badge): worked
+        // out once for a moment while [onePath] runs (#980).
+        val once = pathOnce.get() ?: return planNow(settings, clock, now, ahead)
+        val plans = once.plans ?: HashMap<Triple<StudySettings, Long, StudyAhead>, Plan>().also { once.plans = it }
+        return plans.getOrPut(Triple(settings, now, ahead)) { planNow(settings, clock, now, ahead) }
+    }
+
+    private fun planNow(settings: StudySettings, clock: StudyClock, now: Long, ahead: StudyAhead): Plan {
         val today = clock.dayOf(now)
         val limits = limits(settings, clock, now, ahead)
         fun reviewsDue(fill: Boolean) = store.count(
@@ -1374,7 +1385,7 @@ class Repository internal constructor(
      * when the stories change (core StoryTools), so the app doesn't read every chapter.
      */
     private val needs: Map<String, StepNeeds> by lazy {
-        StoryPath.parseNeeds(assetText("stories/needs.json"), catalog)
+        StoryPath.parseNeeds(asset("stories/needs.bin").use { it.readBytes() }) { catalog }
     }
     @Volatile private var pathSynced = false
 
@@ -1398,6 +1409,14 @@ class Repository internal constructor(
         val ids = introductions[topic].orEmpty()
         return ids.mapNotNull { id -> chapters.firstOrNull { it.chapter.story.id == id } }
     }
+
+    /** [introducing], from [byId]: each chapter by its id, the first in path order where a story lists another's ([firstById]). */
+    private fun introducing(topic: String, byId: Map<String, ChapterEntry>): List<ChapterEntry> =
+        introductions[topic].orEmpty().mapNotNull { byId[it] }
+
+    /** [chapters] by id, each the first with it in path order, as [introducing] finds them; for every topic at once. */
+    private fun firstById(chapters: List<ChapterEntry>): Map<String, ChapterEntry> =
+        HashMap<String, ChapterEntry>(chapters.size * 2).apply { for (c in chapters) putIfAbsent(c.chapter.story.id, c) }
 
     /** How the stories first write each word, for a card or list to head it the same way ([Headword.shown]). */
     private val storySpellings: Map<Long, String> by lazy { Headword.storySpellings(catalog, needs) }
@@ -1427,6 +1446,8 @@ class Repository internal constructor(
         var saved: Map<String, StoryRow>? = null
         var path: List<SeriesEntry>? = null
         var gateCount: Int? = null
+        var cards: WordCards? = null
+        var plans: MutableMap<Triple<StudySettings, Long, StudyAhead>, Plan>? = null
     }
     private val pathOnce = ThreadLocal<PathOnce>()
 
@@ -1459,10 +1480,20 @@ class Repository internal constructor(
         return store.pathRows().also { once?.saved = it }
     }
 
+    /**
+     * Every word's recognition card ([ProgressStore.wordCards]), read once while [onePath] runs: Home, the
+     * path's start and its gaps each want them, and reading them was a large part of a long-time learner's
+     * cold start (#980). Only for reading, as [onePath] is.
+     */
+    private fun wordCards(): WordCards {
+        val once = pathOnce.get() ?: return store.wordCards()
+        return once.cards ?: store.wordCards().also { once.cards = it }
+    }
+
     /** What you know, for working out what's left of a step to learn ([gap]) and whether a library story opens ([readsInOrder]). */
     private inner class Learner {
-        private val statuses = store.wordStatuses()
-        private val isKnown = known(statuses)
+        private val statuses = wordCards().statuses
+        private val isKnown = KnownWords(known(statuses))
         private val grammar = seenGrammar()
         private val gateOpen = grammarGateOpen(catalog.grammar, grammar) { countGate(statuses) }
 
@@ -1604,7 +1635,7 @@ class Repository internal constructor(
      * How many of the most common N5 words you've started, for a gated chapter's lock: gated grammar
      * opens at [StoryPath.GATE] ([startedCommon]). The path has already counted them when it asks.
      */
-    private fun gateCount(): Int = pathOnce.get()?.gateCount ?: countGate(store.wordStatuses())
+    private fun gateCount(): Int = pathOnce.get()?.gateCount ?: countGate(wordCards().statuses)
 
     /** How many words the most common list holds, for the lock sheet. */
     private fun commonTotal(): Int = commonWords.size
@@ -1724,7 +1755,7 @@ class Repository internal constructor(
      * setup), so the start stays put as you read.
      */
     private fun pathStart(series: List<PathSeries>): PathStart {
-        val known = store.startedWords().filter { it.source != StartSource.STORY }.map { it.wordId }.toSet()
+        val known = wordCards().started.filter { it.source != StartSource.STORY }.map { it.wordId }.toSet()
         val level = readLevel()
         val met = catalog.grammar.filter { ReadLevel.knowsGrammar(level, it.points) }.flatMap { it.points }.toSet()
         // The kana you read at setup, not those practised since, so practising doesn't move the start either.
@@ -1841,9 +1872,10 @@ class Repository internal constructor(
         val chapters = storyPath().flatMap { it.chapters }
         // Where an unmet topic's lesson opens: the first open chapter that brings it in, as the lock sheets and Next have it.
         val bringing = lessonChapters(chapters)
+        val byId = firstById(chapters)
         val rows = catalog.grammar.mapNotNull { topic ->
             val page = saved[topic.page.id] ?: return@mapNotNull null
-            val taughtIn = introducing(topic.id, chapters).let { c -> c.firstOrNull { it.read } ?: c.firstOrNull() }
+            val taughtIn = introducing(topic.id, byId).let { c -> c.firstOrNull { it.read } ?: c.firstOrNull() }
             val met = seen.containsAll(topic.points)
             GrammarRow(topic, met, taughtIn, page.id, opensIn = if (met) null else bringing[topic.id]?.firstOrNull())
         }
@@ -2550,7 +2582,7 @@ class Repository internal constructor(
         val clock = clock()
         val today = clock.dayOf(now)
         val active = activeDays(clock)
-        val started = store.startedWords()
+        val started = wordCards().started
         val (firstDays, words) = wordGraph.of(started, active, today)
         val waiting = WordHistory.waiting(started, firstDays).line(readLevel())
         // Words met by answering or reading aren't the week's new words either.

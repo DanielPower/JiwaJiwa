@@ -682,8 +682,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     private fun now() = System.currentTimeMillis()
 
     /** Recount the Review tab's badge. Most screens do this on the way in. */
-    private fun refreshBadge() {
-        val at = now()
+    private fun refreshBadge(at: Long = now()) {
         _due.value = TabBadge(repo.cardsDue(at), (repo.kanaCounts(at)?.due ?: 0) > 0)
         _showLevels.value = repo.readLevel() != ReadLevel.NONE
     }
@@ -691,11 +690,17 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     private fun showHome() {
         reviewFrom = null
-        refreshBadge()
         trail.clear()
         session = null
         undo = null
-        val home = Screen.Home(repo.onePath { repo.dashboard(now()).let { d -> homeBranch(d).let { b -> d.copy(branch = b, branchGenre = b?.let(::primaryGenre)) } } })
+        // The badge and Home counted at one moment, so they share the queue and the path's reads (#980).
+        val at = now()
+        val home = Screen.Home(
+            repo.onePath {
+                refreshBadge(at)
+                repo.dashboard(at).let { d -> homeBranch(d).let { b -> d.copy(branch = b, branchGenre = b?.let(::primaryGenre)) } }
+            },
+        )
         // A chapter added behind you is pointed out once (#374): this Home shows it, the next won't.
         (home.dashboard.next as? NextUp.Read)?.chapter?.takeIf { it.item.added }?.let { repo.surfaceAdded(listOf(it.item)) }
         homeBuilt = home to HomeBuilt(home.dashboard.today, now(), repo.progressStamp())
