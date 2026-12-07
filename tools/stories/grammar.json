@@ -1057,7 +1057,7 @@
   },
   {
     "id": "te-hoshii", "title": "～てほしい", "title_en": "Want someone to", "points": ["te-hoshii"],
-    "summary": "～てほしい after a verb's て form says you want someone else to do it: 来てほしい, I want you to come.",
+    "summary": "～てほしい after a verb's て form says you want someone else to do it: 来てほしい, I want you to come. To someone above you, say ～てください instead.",
     "parts": [
       ["おばあちゃん、みんなに来てほしいんだよ。", "Grandma wants everyone to come."],
       "欲しい after a thing is wanting it: 何も欲しくない, I don't want anything. After a verb's て form, it's wanting someone else to do it, and に says who: ワタルに来てほしい, I want Wataru to come. After a て form it's usually written in kana: 来てほしい.",
@@ -1074,7 +1074,7 @@
     },
     "more": [
       "ほしい changes like any adjective. To say you don't want someone to do something, use ほしくない: 帰ってほしくない, I don't want you to go home.",
-      "Adding です makes it polite (来てほしいです), but saying what you want someone above you to do can sound pushy; ask with ～てください instead: 来てください."
+      "Adding です makes it polite: 来てほしいです."
     ]
   },
   {
@@ -1746,13 +1746,13 @@
     "points": [
       "nitsuite"
     ],
-    "summary": "について after a noun says what you talk, write or think about: 家族について話す, talk about your family.",
+    "summary": "について after a noun says what you talk, write or think about: 家族について話す, talk about your family. It's a little formal; friends say ～のこと.",
     "parts": [
       [
         "家族について、話してください。",
         "Please tell us about your family."
       ],
-      "It goes straight after the noun, and the verb after it is about saying, writing or thinking: 話す, 書く, 聞く, 考える, 教える. It sounds a little formal, the way a teacher or an interviewer asks.",
+      "It goes straight after the noun, and the verb after it is about saying, writing or thinking: 話す, 書く, 聞く, 考える, 教える.",
       [
         "夢について、書いた。",
         "I wrote about my dreams."
@@ -1771,7 +1771,7 @@
     "points": [
       "koto-ga-dekiru"
     ],
-    "summary": "～ことができる after a verb as it is in the dictionary says someone can do it: 読むことができる, can read. It's more formal than 読める.",
+    "summary": "～ことができる after a verb as it is in the dictionary says someone can do it: 読むことができる, can read. It's formal; among friends, say 読める.",
     "parts": [
       [
         "一年、ケベックの大学に、留学することができます。",
@@ -2094,13 +2094,13 @@
       "nasai",
       "imperative"
     ],
-    "summary": "～なさい gives a firm order, the way parents and teachers do: 寝なさい, go to bed. The plain command, 起きろ or 待て, is blunter still.",
+    "summary": "～なさい is a firm order from parents or teachers: 寝なさい, go to bed. The plain command, 起きろ, is blunter, for close friends. Neither is for someone older.",
     "parts": [
       [
         "ちゃんと挨拶しなさい。",
         "Say hello properly."
       ],
-      "Take the verb's ます form and put ～なさい in place of ます: 寝ます, 寝なさい; します, しなさい. Parents say it to children, teachers to students; never say it to someone older.",
+      "Take the verb's ます form and put ～なさい in place of ます: 寝ます, 寝なさい; します, しなさい. Parents say it to children, teachers to students.",
       [
         "早く寝なさい。",
         "Go to bed now."
@@ -2163,13 +2163,13 @@
     "points": [
       "kke"
     ],
-    "summary": "っけ at the end of a sentence asks about something you knew once but can't quite bring back, often to yourself: 何だっけ, what was it again?",
+    "summary": "っけ at the end of a sentence asks about something you can't quite recall: 何だっけ, what was it again? Plain っけ is casual, for friends or yourself.",
     "parts": [
       [
         "何をしてたっけ。",
         "What did I do again?"
       ],
-      "Put っけ at the end of what you're trying to remember. After a noun or a question word, it's だっけ or だったっけ: 何だっけ, いつだっけ, 土曜日だっけ. After a verb, it's often the past, 行ったっけ, 食べたっけ, したっけ, or んだっけ: 何時に始まるんだっけ. It's casual, said to friends or to yourself.",
+      "Put っけ at the end of what you're trying to remember. After a noun or a question word, it's だっけ or だったっけ: 何だっけ, いつだっけ, 土曜日だっけ. After a verb, it's often the past, 行ったっけ, 食べたっけ, したっけ, or んだっけ: 何時に始まるんだっけ.",
       [
         "明日、ライブだっけ？",
         "The show's tomorrow, right?"
