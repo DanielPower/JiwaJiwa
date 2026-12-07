@@ -1,6 +1,5 @@
 package ca.danielpower.jstudy.core
 
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import java.io.File
 import kotlin.test.assertEquals
@@ -12,9 +11,7 @@ import kotlin.test.assertNull
  */
 class PathWaitsTest {
     private fun withTools(block: (StoryTools) -> Unit) {
-        val root = File("..")
-        assumeTrue(StoryTools.dictionary(root).exists(), "dictionary not built")
-        StoryTools.open(root).use(block)
+        BundledStories.tools().let(block)
     }
 
     /**
