@@ -745,7 +745,14 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   (`StoryPath.readsInOrder`); once you've started it (a chapter read, left
   part way or its lesson read) it stays open whatever its words say. Its
   chapters are then open (`ChapterEntry.keptOpen`), but a gated topic still
-  waits for its count. This only adds to what each chapter's own gap opens. Something new to read with nothing new to learn is worked out
+  waits for its count. This only adds to what each chapter's own gap opens.
+  A library story's `from` (the chapter it's written to start from) sets
+  the walk the checks read it on, what it assumes and its rank, never a
+  gate (#1072): a learner whose words already fit meets it earlier, its
+  first chapter opening on its own gap like any chapter, and it may bring
+  in a lesson the path teaches later (Night School 1 opens from Four
+  Saturdays on, 34 chapters before its `from`, with ～ことができる). Only a
+  story set in the foundation waits for its `from` (`sceneWaits`, below). Something new to read with nothing new to learn is worked out
   per learner, from every open story's next chapter
   (`SeriesEntry.nothingNewNext`), best first (core `Library.nothingNew`,
   #707): the story you're reading, then others you've started, then the
@@ -758,8 +765,12 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   `Library.rank`): stories you're reading, then fresh ones, then finished.
   Fresh ones go by shelf (written for the library, from the foundation's
   end or in the early tier before it; then set in the foundation with
-  something new; then the rest), then a liked genre, something new before
-  nothing new, fewer new words, newest. A fresh one whose first chapter
+  something new; then the rest), then a liked genre, then one whose
+  `from` you've read (or have at your level) before one whose `from` is
+  still ahead (`LibraryStory.ahead`, #1072: at The List, liking Everyday,
+  The First Bus, written for there, is For you's fifth, not Night School,
+  written for the end of The Interview), something new before nothing
+  new, fewer new words, newest. A fresh one whose first chapter
   opened in the last 3 days comes right after the ones you're reading,
   with a quiet "New" mark (`Library.justOpened`, the `library_opened`
   value; #904), the latest opened first; stories that opened together

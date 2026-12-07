@@ -350,6 +350,8 @@ data class LibraryStory(
     val lastRead: Long = 0,
     /** When its first chapter opened for you, as [Library.justOpened] goes by; null when not known. */
     val openedAt: Long? = null,
+    /** The chapter it starts from (`from`) is still ahead of you: not read, nor at your level (#1072). */
+    val ahead: Boolean = false,
 )
 
 /** A chapter with nothing new to learn, as [Library.nothingNew] ranks it. */
@@ -390,7 +392,8 @@ object Library {
      * [stories] in the order Read lists them and Home's "or" line picks from: the ones you're reading, the
      * latest first; then the stories written for the library (before the foundation's end, the early tier
      * only), then those set in the foundation that bring something new, then the rest, which are mostly
-     * short reads with nothing new. In each, a story in a genre you [liked] comes first, then one with
+     * short reads with nothing new. In each, a story in a genre you [liked] comes first, then one whose `from`
+     * you've reached before one written for later on the path ([LibraryStory.ahead], #1072), then one with
      * something new, then fewer new words, then the newest. Finished ones go last, the latest read first.
      * Liking only ranks: nothing is left out (#684). Given [now], a fresh story that [justOpened] comes right after
      * the ones you're reading, the latest opened first and those that opened together as the rest rank (#1057), so the
@@ -409,6 +412,7 @@ object Library {
         val order = compareBy<LibraryStory>(
             { shelf(it) },
             { if (it.genres.any(liked::contains)) 0 else 1 },
+            { if (it.ahead) 1 else 0 },
             { if (it.nothingNew) 1 else 0 },
             { it.newWords },
         ).thenByDescending { it.order }

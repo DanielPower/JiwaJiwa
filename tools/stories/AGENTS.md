@@ -373,6 +373,12 @@ A library story (#684) is read from its `from`: its walk is the stories up
 to that chapter, then its own chapters, nothing else. Everything above
 holds on that walk, and:
 
+- `from` isn't a gate for a reader on the path: its chapters open as any
+  do, by what the reader knows, often some chapters before `from` (#1072).
+  Until a reader reaches `from` it ranks below the stories whose `from`
+  they have, so pick the chapter it's written for, not the earliest it
+  could open at.
+
 - `from` names a foundation or core chapter (or a checkpoint in
   `stories.json`), and no story follows a library story.
 - A story with a `from` before `foundation-end` brings in no lesson. Those

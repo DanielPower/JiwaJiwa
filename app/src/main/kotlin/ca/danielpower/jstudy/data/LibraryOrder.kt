@@ -26,20 +26,25 @@ internal fun holds(entry: SeriesEntry, place: ReaderPlace?) = place != null && e
 internal fun pastFoundation(path: List<SeriesEntry>): Boolean =
     path.filter { it.series.kind == StoryKind.FOUNDATION }.let { f -> f.isNotEmpty() && f.all { e -> e.chapters.all { it.read || it.atLevel } } }
 
+/** The chapters of [path] read or at your level, by id: a library story whose `from` is among them isn't ahead of you. */
+internal fun passedChapters(path: List<SeriesEntry>): Set<String> =
+    path.flatMap { it.chapters }.filter { it.read || it.atLevel }.mapTo(HashSet()) { it.chapter.story.id }
+
 /**
- * [stories], library stories all, as [Library.rank] orders them for what you've [liked]. Read passes when each
- * [opened] and the time [now], so one that just opened comes near the top (#904); Home doesn't.
+ * [stories], library stories all, as [Library.rank] orders them for what you've [liked], with the chapters
+ * you've [passed] ([passedChapters]). Read passes when each [opened] and the time [now], so one that just opened
+ * comes near the top (#904); Home doesn't.
  */
 internal fun libraryOrder(
-    stories: List<SeriesEntry>, liked: Set<String>, past: Boolean, place: ReaderPlace?,
+    stories: List<SeriesEntry>, liked: Set<String>, past: Boolean, place: ReaderPlace?, passed: Set<String>,
     opened: Map<String, Long> = emptyMap(), now: Long? = null,
 ): List<SeriesEntry> {
     val byId = stories.associateBy { it.series.id }
-    val ranked = Library.rank(stories.mapIndexed { i, e -> libraryStory(e, i, place, opened[e.series.id]) }, liked, past, now)
+    val ranked = Library.rank(stories.mapIndexed { i, e -> libraryStory(e, i, place, passed, opened[e.series.id]) }, liked, past, now)
     return ranked.map { byId.getValue(it.id) }
 }
 
-internal fun libraryStory(e: SeriesEntry, order: Int, place: ReaderPlace?, openedAt: Long? = null): LibraryStory {
+internal fun libraryStory(e: SeriesEntry, order: Int, place: ReaderPlace?, passed: Set<String>, openedAt: Long? = null): LibraryStory {
     val next = e.next
     return LibraryStory(
         id = e.series.id,
@@ -53,6 +58,7 @@ internal fun libraryStory(e: SeriesEntry, order: Int, place: ReaderPlace?, opene
         order = order,
         lastRead = if (holds(e, place) && !e.finished) Long.MAX_VALUE else e.chapters.maxOfOrNull { it.story.readAt ?: 0L } ?: 0L,
         openedAt = openedAt,
+        ahead = e.series.from?.let { it !in passed } == true,
     )
 }
 
@@ -67,7 +73,7 @@ internal fun suggestOrder(path: List<SeriesEntry>, liked: Set<String>, place: Re
     val (library, spine) = path.indices.filter { path[it].series.id !in waits }.partition { path[it].library }
     val (core, foundation) = spine.partition { path[it].series.kind == StoryKind.CORE }
     val at = path.withIndex().associate { it.value.series.id to it.index }
-    val (looked, rest) = libraryOrder(library.map { path[it] }, liked, pastFoundation(path), place).partition { lookedInto(it, place) }
+    val (looked, rest) = libraryOrder(library.map { path[it] }, liked, pastFoundation(path), place, passedChapters(path)).partition { lookedInto(it, place) }
     return foundation + core + (rest + looked).map { at.getValue(it.series.id) }
 }
 
