@@ -38,6 +38,8 @@ class BaselineProfileTest {
             // start (#664).
             "data/KanaStore",
             "data/LevelFill",
+            // Backup and reset, made with Repository at every start (#664).
+            "data/Backup",
             "core/StudySession",
         )) {
             // Method rules start with their flags (HSP) and the class: HSPLca/…/Repository;->dashboard(J)…
