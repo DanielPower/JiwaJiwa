@@ -151,6 +151,9 @@ When you cast or re-cast someone, update this table too. Each voice's page is
 | ツグミ (narrates Handle with Care, 22) | 真央 Mao | Fish official | `389a0d1633e94bdfb333f0415fec7186` | Fish Official |
 | ゲンキ (Tsugumi's coworker at the moving company, 25) | 颯太 Sota | Fish official | `c496c7d0e93640a59a0befd78b47f39e` | Fish Official |
 | ツグミの社長 (runs the moving company, about sixty) | 拓也 Takuya | Fish official | `adc4fccc1736494c922ebc39ca084a0c` | Fish Official |
+| スバル (narrates One Run, 16) | 陽翔 Haruto | Fish official | `8fb06bac5bff4f51936abd2a36df1535` | Fish Official |
+| ゴウスケ (the baseball team's captain, 17) | 颯太 Sota | Fish official | `c496c7d0e93640a59a0befd78b47f39e` | Fish Official |
+| 星野先生 (chemistry teacher and the team's coach, 26) | 涼太 Ryota | Fish official | `cbe9a9a0dde34b279a9e1b5da6e766b5` | Fish Official |
 | Unnamed women | 女性アナウンス | Community | `63819275ce38440ea245ca988abf976e` | escrow FH (`d00957b34dc14b7d8fdfbf9feb7fdb02`) |
 | Unnamed men | 30代男性ビジネスパーソン | Community | `e9d4ad05ac7a4baf8f979e4c389bf11d` | SH (`36ca08418c5743e0b522dcf289e433d4`) |
 | Unnamed children | 10代男性、元気な少年 | Community | `ed3a1c523b524870a85a5a76cb1e0c3d` | くま (`bd5aed8aa49d487ca7aac62c94cad601`) |
@@ -473,3 +476,17 @@ through The Letter. His label is ツグミの社長, as コウジの社長 is in
 Mistake: a plain 社長 already speaks, unmet, in The Inn in the Mountains. The
 names are each at least two kana from every name in the stories, and neither
 ツ nor ゲ starts the name of anyone in the foundation or core cast.
+
+One Run (#1053), a library story from Kenta's Team (`core-3`), has its own
+cast, all in Fish official voices already cast elsewhere. スバル, 16, narrates,
+so his voice reads the narration too (`narrator` in its `story.json`): 陽翔
+Haruto, the young voice Kōta and Wataru narrate in, heard on the core walk
+only as テツ, Kenta's brother. ゴウスケ, 17, the loud captain, is 颯太 Sota,
+the energetic young voice ゲンキ has; on the walk it's カズキ in Kenta's Team,
+quiet where Gōsuke shouts. 星野先生, the 26-year-old coach, polite and earnest,
+is 涼太 Ryota, an even adult voice not heard on the core walk. His label
+carries his name, as 日野先生's does, so he never shares a plain 先生 with
+another story. The first-year who falls down the stairs is 一年の男の子, the
+unnamed children's voice, a teenage boy's. The names are each at least two
+kana from every name in the stories, and neither ス nor ゴ starts the name of
+anyone in the foundation or core cast.

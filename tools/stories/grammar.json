@@ -2205,6 +2205,32 @@
     ]
   },
   {
+    "id": "zo-ze",
+    "title": "ぞ / ぜ",
+    "title_en": "Rough emphasis",
+    "forms_en": ["I mean it!", "…, man!"],
+    "points": [
+      "zo-ze"
+    ],
+    "summary": "ぞ on the end of a sentence pushes it hard, like a shout: 勝つぞ！ We're going to win! ぜ does the same, a little friendlier. Both are rough, casual talk.",
+    "parts": [
+      [
+        "今日は、勝つぞ！",
+        "Today, we win!"
+      ],
+      "Put ぞ after a verb or adjective as you'd say it plainly, or after だ: 勝つぞ, 取るぞ, 大丈夫だぞ. It says \"I mean it\": a captain to his team, or you to yourself before you start. ぜ is the same push said to a friend, with a grin: 大丈夫だぜ, it's fine, man.",
+      [
+        "二つなら、大丈夫だぜ！",
+        "Two? Then you're fine!"
+      ],
+      "Who says it: mostly young men, with friends or a team. Many women never do. Never say it to a teacher, a boss or someone you don't know: it sounds rude. To his teacher, the same captain says よろしくお願いします."
+    ],
+    "more": [
+      "In manga, ぞ is everywhere: a hero says 行くぞ！ before he runs in. Real people use it less, and a lot less loudly.",
+      "Said quietly, ぞ is a note to yourself: よし、できたぞ, right, that's done."
+    ]
+  },
+  {
     "id": "uchi-ni",
     "title": "～うちに",
     "title_en": "While (still)",

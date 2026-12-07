@@ -1,0 +1,29 @@
+{
+  "title": "Zero",
+  "plot": "Subaru counts everything, so he keeps the score for his high school's baseball team, which hasn't scored a run in three years. Gosuke, the captain, shouts before every game, and the coach, Hoshino-sensei, carries an old book everywhere. On Saturday there's a practice game.",
+  "meets": [
+    {"name": "スバル", "about": "Sixteen, a second-year; keeps the score for his high school's baseball team, and counts everything", "voice": "man", "pitch": 1.1},
+    {"name": "ゴウスケ", "about": "Seventeen, a third-year and the baseball team's captain; the loudest person at school", "voice": "man", "pitch": 0.95},
+    {"name": "星野先生", "about": "Twenty-six; teaches chemistry, and coaches the baseball team out of a book", "voice": "man", "pitch": 1.0}
+  ],
+  "senses": {"点": 3},
+  "paragraphs": [
+    [["僕は、数えるのが好きだ。", "I like counting things."], ["家から学校まで、階段が四十二。", "Between home and school there are forty-two steps."], ["星野先生の「えーと」は、一回の授業で三十。", "Hoshino-sensei says \"um\" thirty times a class."]],
+    [["だから、野球部では、試合を全部ノートに書いている。", "So on the baseball team, I write every game down in a notebook."]],
+    [["野球部は、三年、点を取っていない。", "The team hasn't scored a run in three years."], ["試合は三十一。", "Thirty-one games."], ["点は、ゼロ。", "Runs: zero."]],
+    [["野球部に入ったのは、去年の春だ。", "I joined the team last spring."], ["テストがなかったから。", "There were no tryouts."], ["僕の仕事は、書くことだけだ。", "My only job is writing things down."], ["練習の時も、試合の時も、ずっと座っている。", "At practice and at games, I sit the whole time."]],
+    [["ゴウスケ先輩は、三年で、野球部の中で声が一番大きい。", "Gosuke is a third-year, and the loudest on the team."], ["一日に、大きい声を九十七、出したことがある。", "Once he shouted ninety-nine times in one day."], ["僕が数えた。", "I counted."], ["その日の試合も、ゼロだった。", "We scored zero that day too."]],
+    [["先輩は、あまり上手じゃない。", "He isn't very good."], ["でも、誰よりも走る。", "But he runs harder than anyone."]],
+    [["星野先生は、野球部の先生だ。", "Hoshino-sensei is the team's teacher."], ["まだ若くて、いつも古い本を持っている。", "He's still young, and he always has an old book with him."], ["練習の時も、それを読んでいる。", "He reads it at practice too."]],
+    [["野球部は、九人。", "There are nine on the team."], ["九人と、僕。", "Nine, and me."], ["九人いないと、試合はできない。", "Without nine, there's no game."]],
+    [["土曜日、ほかの高校と、練習の試合があった。", "On Saturday we had a practice game against another school."], ["試合の前に、ゴウスケ先輩がみんなを集めた。", "Before the game, Gosuke got everyone together."]],
+    [["ゴウスケ|「今日は、勝つぞ！」", "\"Today, we win!\""], ["ゴウスケ|「点、取るぞ！」", "\"We're getting a run!\""]],
+    [["それから、先輩は、星野先生を見た。", "Then he turned to Hoshino-sensei."], ["声は、少し小さくなった。", "His voice got a little quieter."]],
+    [["ゴウスケ|「先生、今日もよろしくお願いします！」", "\"Sensei, we're counting on you again today!\""], ["星野先生|「はい。えーと、この本では、点をたくさん取ったチームが勝つそうです。」", "\"Yes. Um, according to this book, the team that scores more runs wins.\""], ["ゴウスケ|「はい、知ってます！」", "\"Yes, we know!\""], ["星野先生|「そうですか。では、頑張りましょう。」", "\"I see. Well then, let's do our best.\""]],
+    [["試合は、すぐに終わった。", "The game was over fast."], ["向こうのチームは、ずっと笑っていた。", "The other team laughed the whole time."], ["ゴウスケ先輩は、ずっと大きい声を出していた。", "Gosuke shouted the whole time."], ["星野先生は、ずっと本を読んでいた。", "Hoshino-sensei read his book the whole time."], ["僕は、ずっと書いていた。", "I wrote the whole time."]],
+    [["向こうは十五点。", "They scored fifteen."], ["こっちは、ゼロ。", "We scored zero."], ["僕は、ノートに、また「0」を書いた。", "I wrote another 0 in the notebook."]],
+    [["駅まで歩く時、ゴウスケ先輩がまた言った。", "On the walk to the station, Gosuke said it again."]],
+    [["ゴウスケ|「次は、勝つぞ！」", "\"Next time, we win!\""]],
+    [["先輩の「次は、勝つぞ」も、ノートに書いている。", "I write down his \"next time, we win\" too."], ["今日で、三十二。", "As of today, that's thirty-two."], ["試合と、同じだ。", "The same as the games."]]
+  ]
+}

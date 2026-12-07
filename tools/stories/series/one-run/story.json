@@ -1,0 +1,24 @@
+{
+  "title": "One Run",
+  "blurb": "Subaru, 16, keeps the score for a high school baseball team that hasn't scored a run in three years. Then one of the nine breaks his arm, and the scorer has to play.",
+  "kind": "library",
+  "from": "core-3",
+  "genres": [
+    "comedy",
+    "everyday"
+  ],
+  "level": "N4",
+  "narrator": "8fb06bac5bff4f51936abd2a36df1535",
+  "chapters": [
+    "zero",
+    "eight",
+    "right-field",
+    "the-book",
+    "dont-hit",
+    "after-dark",
+    "nine-balls",
+    "the-game",
+    "one-run",
+    "the-scorebook"
+  ]
+}
