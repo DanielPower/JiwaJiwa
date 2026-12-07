@@ -3,14 +3,15 @@ package ca.danielpower.jstudy.ui
 import android.content.Context
 import android.media.AudioManager
 import ca.danielpower.jstudy.audio.SpokenLine
+import ca.danielpower.jstudy.core.AfterSitting
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaLesson
 import ca.danielpower.jstudy.core.KanaLooks
 import ca.danielpower.jstudy.core.KanaQuestion
-import ca.danielpower.jstudy.core.KanaRules
 import ca.danielpower.jstudy.core.KanaSession
 import ca.danielpower.jstudy.core.KanaState
 import ca.danielpower.jstudy.core.SittingCue
+import ca.danielpower.jstudy.core.SittingPlan
 import ca.danielpower.jstudy.core.Voices
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -48,17 +49,13 @@ internal class KanaPractice(private val host: FlowHost) {
     // A kana warm-up's chapter, opened once its row's practice is done.
     internal var kanaThenStory: Long? = null
     private var kanaFromReviewTab = false
-    // Today's set waited for the sitting's checks (#842): it goes on to it once they're done (#927).
-    private var kanaSetHeld = false
+    // What the sitting holds for later: a set held for its checks (#842, #927), or one of today's sets with the next to go on to (#1146).
+    private var plan = SittingPlan()
     // Kana checked and learned earlier in the sitting, before it went on to another set, for the done page's counts.
     private var kanaCheckedBefore = 0
     private var kanaLearnedBefore = 0
     // The word cards' answers this sitting goes on to, at the fewest, counted as it starts so the cue covers them (#1118).
     private var cardsAfter = 0
-    // This sitting brought in one of today's sets: it goes on to the next of them, if the day has room (#1146).
-    private var kanaTodaysSet = false
-    // The answers of today's sets still to come in the sitting, at the fewest: held for the checks, or after the open one.
-    private var heldAsks = 0
     // The study day a new set's intro was closed on: Start studying leaves that set out then, so it still reaches the cards.
     private var kanaSetPutOff: Long? = null
 
@@ -109,20 +106,11 @@ internal class KanaPractice(private val host: FlowHost) {
         startKanaSitting()
         val s = repo.kanaSession(at, more, withSet, warmUp?.first)
         kanaSession = s
-        val today = repo.clock().dayOf(at)
-        val before = repo.kanaState()
-        kanaSetHeld = withSet && !more && warmUp == null && before.setHeld(today, at)
-        kanaTodaysSet = warmUp == null && s.newSet.isNotEmpty() && (goingOn || (withSet && !more))
-        // Today's sets as the sitting starts include the one it opens on, whose answers the session counts.
-        val after = when {
-            kanaSetHeld -> before.todaysSets(today)
-            kanaTodaysSet -> before.todaysSets(today).drop(1)
-            else -> emptyList()
-        }
-        heldAsks = after.sumOf { before.newIn(it).size } * KanaRules.FIRST_RIGHTS
+        // Nothing's answered yet, so this is the progress the session starts from.
+        val state = repo.kanaState()
+        plan = state.sittingPlan(repo.clock().dayOf(at), at, more, withSet, warmUp = warmUp != null, goingOn = goingOn, opensSet = s.newSet.isNotEmpty())
         kanaIntro = null
         if (s.newSet.isEmpty()) return askKana()
-        val state = repo.kanaState()
         val texts = s.newSet.map { it.text }
         val intro = KanaStep.Intro(
             s.newSet,
@@ -211,7 +199,7 @@ internal class KanaPractice(private val host: FlowHost) {
 
     /** The sitting's cue: this session's answers left, a held set's still to come, and the cards after. */
     private fun kanaProgress(s: KanaSession): SittingCue {
-        return sitting.at(s.asksLeft + heldAsks + cardsAfter)
+        return sitting.at(s.asksLeft + plan.heldAsks + cardsAfter)
     }
 
     /** Answer the open kana question with [choice]: timed from when it opened, and saved straight away. */
@@ -254,21 +242,14 @@ internal class KanaPractice(private val host: FlowHost) {
         val counts = state.counts(today, at, clock.startOf(today + 1))
         val brought = s.newSet.map { it.text }.toSet()
         val practised = s.practised
-        // The checks are done, so the set they held opens: on to it in the same sitting, as Home's card promised (#927).
-        // Or a set's done and the day has room for the next, a short row (や after ま, #1146): on to it too.
-        if ((kanaSetHeld || kanaTodaysSet) && state.setOpens(today, at) && !state.nextSet().isNullOrEmpty()) {
-            kanaSetHeld = false
-            kanaCheckedBefore += practised.count { it !in brought }
-            kanaLearnedBefore += practised.count { it in brought }
-            return beginKana(thenCards = kanaThenCards, more = true, goingOn = true)
+        val done = when (val next = state.afterSitting(plan, today, at)) {
+            AfterSitting.GoOn -> {
+                kanaCheckedBefore += practised.count { it !in brought }
+                kanaLearnedBefore += practised.count { it in brought }
+                return beginKana(thenCards = kanaThenCards, more = true, goingOn = true)
+            }
+            is AfterSitting.Done -> next
         }
-        kanaSetHeld = false
-        // Only the sitting that brought in the day's kana offers more: not a later check, nor the extra set's own end (#1173).
-        val extra = if (kanaTodaysSet) state.extraNew(today) else 0
-        // Past the day's allowance the offer says so, and past twice it isn't made (#1198).
-        val offer = extra.takeIf { it > 0 }?.let { state.offer(today, it) }
-        val more = if (offer?.made == true) extra else 0
-        kanaTodaysSet = false
         val before = kanaCheckedBefore
         val learnedBefore = kanaLearnedBefore
         kanaCheckedBefore = 0
@@ -279,9 +260,9 @@ internal class KanaPractice(private val host: FlowHost) {
                 checked = before + practised.count { it !in brought },
                 chart = KanaChart(state, today),
                 later = counts.later,
-                more = more,
+                more = done.more,
                 cardsNext = if (kanaThenCards) repo.cardsDue(at) else 0,
-                offer = offer,
+                offer = done.offer,
             ),
         )
     }
