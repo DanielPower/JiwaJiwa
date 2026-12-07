@@ -30,6 +30,10 @@ jmdict_seq,field,value
 1053280,jlpt,5
 1137720,jlpt,5
 2796520,jlpt,5
+# 時 (とき) "when" (#1215): the JLPT lists rate it N3, but beginners meet it in
+# the N5 half of the courses with ～とき (Minna no Nihongo I L23), and the
+# stories only use it as that grammar, so a level entrant should read it.
+1315840,jlpt,5
 # The JLPT lists link these kana-only words to a rarer entry with the same
 # spelling (#277): コップ to "cop", ボタン to "tree peony", マッチ to "match
 # (contest)", だんだん to "thank you", あれ, こと and もし to interjections,

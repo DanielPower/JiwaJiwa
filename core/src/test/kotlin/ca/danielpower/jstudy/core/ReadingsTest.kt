@@ -112,4 +112,47 @@ class ReadingsTest {
         val name = ReadingWord("田中", "田中", "たなか", WordKind.NAME, 5L, emptyList(), listOf(Ruby("田中", "たなか")))
         assertEquals(setOf(MetReading(kuru, "来:こ")), ReadingsMet.meetIn(listOf(konai, name)))
     }
+
+    private fun grammarToken(surface: String, reading: String, point: String) =
+        ReadingWord(surface, surface, reading, WordKind.GRAMMAR, null, emptyList(), listOf(Ruby(surface, reading)), grammar = listOf(GrammarUse(grammarPoint(point)!!, 0, 0)))
+
+    private val toki = grammarToken("時", "とき", "toki")
+    private val atoGrammar = grammarToken("後", "あと", "ato-de")
+
+    private fun grammarShows(word: ReadingWord, mastery: Int = 0, held: Boolean = false, fromLevel: Set<String> = emptySet()) =
+        Furigana.shows(word, mastery, isNew = false, readings = ReadingsMet(emptySet(), dictionary), held = held, levelPoints = fromLevel)
+
+    @Test
+    fun `a grammar token's kanji are read as their own word`() {
+        assertEquals(1315840L, GrammarReadings.wordOf(toki))
+        assertEquals(1269320L, GrammarReadings.wordOf(atoGrammar))
+        assertNull(GrammarReadings.wordOf(atoDe))
+        assertNull(GrammarReadings.wordOf(grammarToken("時", "じ", "toki")))
+    }
+
+    @Test
+    fun `a grammar token's reading hides with its word's, at known and not while a card holds it`() {
+        assertTrue(grammarShows(atoGrammar, mastery = 30))
+        assertFalse(grammarShows(atoGrammar, mastery = 50))
+        assertTrue(grammarShows(atoGrammar, mastery = 50, held = true))
+    }
+
+    @Test
+    fun `knowing the point by a lesson doesn't hide 時's reading`() {
+        // Only your level's grammar counts for 時: a lesson teaches ～とき, not that 時 reads とき.
+        assertTrue(grammarShows(toki))
+    }
+
+    @Test
+    fun `時 hides its reading when your level knew ～とき, as no story teaches it as a word`() {
+        assertFalse(grammarShows(toki, fromLevel = setOf("toki")))
+        // Not 後, which stories do teach as a word: it goes by its word alone.
+        assertTrue(grammarShows(atoGrammar, fromLevel = setOf("ato-de")))
+    }
+
+    @Test
+    fun `grammar no point explains keeps its reading`() {
+        val bare = ReadingWord("時", "時", "とき", WordKind.GRAMMAR, null, emptyList(), listOf(Ruby("時", "とき")))
+        assertTrue(grammarShows(bare, fromLevel = setOf("toki")))
+    }
 }

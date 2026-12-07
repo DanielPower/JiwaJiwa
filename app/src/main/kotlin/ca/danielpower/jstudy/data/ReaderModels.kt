@@ -24,6 +24,7 @@ import ca.danielpower.jstudy.core.StoryPath
 import ca.danielpower.jstudy.core.sentenceRanges
 import ca.danielpower.jstudy.core.SavedStory
 import ca.danielpower.jstudy.core.Furigana
+import ca.danielpower.jstudy.core.GrammarReadings
 
 /**
  * Where you left a chapter: the page and how many pages of text it had then, for Home, and the first
@@ -137,6 +138,8 @@ data class StoryReading(
     val metReadings: Set<MetReading> = emptySet(),
     /** Each of [speakers] as words, read as the text is ([Speech.labels]), so a label shows furigana or romaji as the text does. */
     val labels: List<List<ReadingWord>?> = speakers.map { it?.let(Speech::plainLabel) },
+    /** Grammar points you knew before reading (your level's), whose 時 (とき) and 中 (ちゅう) hide their reading ([Furigana.shows], #1215). */
+    val grammarFromLevel: Set<String> = emptySet(),
 ) {
     private val newPoints = teaches?.points.orEmpty().toSet()
 
@@ -170,11 +173,12 @@ data class StoryReading(
 
     /**
      * Furigana follows each word's mastery, as on cards, and stays over a reading you haven't met yet, or one
-     * a card holds for a bare test ([Furigana.shows]).
+     * a card holds for a bare test; a grammar token's follows its kanji's word ([Furigana.shows]).
      */
     fun showsFurigana(word: ReadingWord): Boolean {
-        val status = word.wordId?.let { statuses[it] }
-        return Furigana.shows(word, status?.mastery ?: 0, isUnknown(word), readings, status?.readingHeld ?: false)
+        // A grammar token (時 in その時) goes by its kanji's word ([GrammarReadings]).
+        val status = (word.wordId ?: GrammarReadings.wordOf(word))?.let { statuses[it] }
+        return Furigana.shows(word, status?.mastery ?: 0, isUnknown(word), readings, status?.readingHeld ?: false, grammarFromLevel)
     }
 
     /** Whether any word of the text is one you haven't started, so the empty pane says what the red means. */
