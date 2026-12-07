@@ -18,7 +18,7 @@ class StoryLayoutTest {
     // The reader's numbers, copied from the app (ui/StoryWords.kt and ui/VerticalStory.kt
     // unless said otherwise): change them here when they change there.
 
-    /** ReaderStyle.SIZES (data/Repository.kt). */
+    /** ReaderStyle.SIZES (data/ReaderModels.kt). */
     private val sizes = listOf(22, 26, 30, 34)
     private val scales = listOf(1.0f, 2.0f)
 
