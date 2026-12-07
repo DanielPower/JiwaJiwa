@@ -4,7 +4,8 @@
 
 ROW is what `./gradlew -PcoreOnly=true :core:coverage` writes (core/build/reports/coverage/coverage.csv):
 a header and one row of counts. This appends it to HISTORY (history.csv, made if missing) with the date
-and commit in front, then writes PAGE (index.html) from the whole history: the latest numbers and how they
+and commit in front and `live` under `measured` (tools/coverage/backfill_history.py wrote the `backfilled`
+rows from before the chart, #1143), then writes PAGE (index.html) from the whole history: the latest numbers and how they
 moved. Stdlib only, and the page is self-contained (inline SVG, no scripts), so it opens from anywhere.
 """
 
@@ -29,7 +30,7 @@ def append(history, row_file, commit, date):
     already there (by hand) replaces its row, so no commit has two points."""
     with open(row_file, newline="") as f:
         row = next(csv.DictReader(f))
-    row = {"date": date, "commit": commit, **row}
+    row = {"date": date, "commit": commit, **row, "measured": "live"}
     try:
         with open(history, newline="") as f:
             reader = csv.DictReader(f)
@@ -37,6 +38,9 @@ def append(history, row_file, commit, date):
             rows = list(reader)
     except FileNotFoundError:
         header, rows = [], []
+    # Rows from before the column were all live.
+    for r in rows:
+        r["measured"] = r.get("measured") or "live"
     again = any(r.get("commit") == commit for r in rows)
     rows = [row if r.get("commit") == commit else r for r in rows] + ([] if again else [row])
     if header and not again and all(k in header for k in row):
@@ -51,6 +55,10 @@ def append(history, row_file, commit, date):
             w.writeheader()
             w.writerows(rows)
     return rows
+
+
+def backfilled(row):
+    return row.get("measured") == "backfilled"
 
 
 def num(row, key):
@@ -117,15 +125,38 @@ def trend(rows, label, measure, total_key):
         parts.append(f'<text class="tick" x="{x(i):.1f}" y="{H - 6}" text-anchor="{anchor}">{html.escape(rows[i]["date"][:10])}</text>')
     for cls, name, vs in series:
         pts = [(x(i), y(v), v, rows[i]) for i, v in enumerate(vs) if v is not None]
-        if len(pts) > 1:
-            parts.append(f'<polyline class="line {cls}" points="{" ".join(f"{a:.1f},{b:.1f}" for a, b, _, _ in pts)}"/>')
-        for a, b, v, r in pts:
+        # Backfilled points are dashed up to the first live one; live ones are solid.
+        old = sum(backfilled(p[3]) for p in pts)
+        for kind, run in (("back", pts[:old + 1] if old else []), ("", pts[old:])):
+            if len(run) > 1:
+                points = " ".join(f"{a:.1f},{b:.1f}" for a, b, _, _ in run)
+                parts.append(f'<polyline class="{f"line {cls} {kind}".strip()}" points="{points}"/>')
+        # Closer together than the dots are wide, they'd cover the line: only the latest shows until hovered.
+        crowded = n > 1 and (W - L - R) / (n - 1) < 10
+        for i, (a, b, v, r) in enumerate(pts):
             tip = f'{name}: {v}{f" of {total}" if total else ""} · {r["date"][:10]} · {r["commit"][:7]}'
-            parts.append(f'<g class="pt"><circle class="hit" cx="{a:.1f}" cy="{b:.1f}" r="9"/>'
-                         f'<circle class="dot {cls}" cx="{a:.1f}" cy="{b:.1f}" r="4"/><title>{html.escape(tip)}</title></g>')
+            if backfilled(r):
+                tip += " · backfilled"
+            kind = " back" if backfilled(r) else ""
+            hide = " hide" if crowded and i < len(pts) - 1 else ""
+            parts.append(f'<g class="pt{hide}"><circle class="hit" cx="{a:.1f}" cy="{b:.1f}" r="9"/>'
+                         f'<circle class="dot {cls}{kind}" cx="{a:.1f}" cy="{b:.1f}" r="{3 if kind else 4}"/><title>{html.escape(tip)}</title></g>')
     latest = " · ".join(f"{name} {vs[-1]}" for _, name, vs in series if vs[-1] is not None)
     return (f'<figure><figcaption><b>{label}</b> <span class="cap">{latest}{f" of {total}" if total else ""}</span></figcaption>'
             f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{html.escape(label)} over time: {html.escape(latest)}">{"".join(parts)}</svg></figure>')
+
+
+def backfill_note(rows):
+    """Says which points weren't counted at the time, and how far back they go."""
+    live = [r["date"] for r in rows if not backfilled(r)]
+    if len(live) == len(rows) or not live:
+        return ""
+
+    def when(date):
+        return f"{date[:10]} {date[11:16]} UTC"
+
+    return (f'<p class="cap">Points before {when(min(live))} are backfilled: each day\'s stories counted with today\'s reader. '
+            f'History starts at {when(min(r["date"] for r in rows))}, the first commit today\'s reader can read.</p>')
 
 
 def page(rows):
@@ -134,6 +165,8 @@ def page(rows):
     common = [(f"N{l}", f"common_n{l}", f"total_common_n{l}") for l in LEVELS] + [("Not JLPT", "common_non_jlpt", "total_common_non_jlpt")]
     grammar = [(f"N{l}", f"grammar_n{l}", f"total_grammar_n{l}") for l in LEVELS if num(row, f"total_grammar_n{l}")]
     legend = "".join(f'<span class="key"><i class="{cls}"></i>{name}</span>' for _, name, cls in TREND)
+    if any(backfilled(r) for r in rows):
+        legend += '<span class="key"><i class="back"></i>Backfilled (dashed)</span>'
     charts = [(f"Words N{l}", f"n{l}", f"total_n{l}") for l in LEVELS] + [("Words not JLPT", "non_jlpt", None)]
     charts += [(f"Common N{l}", f"common_n{l}", f"total_common_n{l}") for l in LEVELS] + [("Common not JLPT", "common_non_jlpt", "total_common_non_jlpt")]
     charts += [(f"Grammar N{l}", f"grammar_n{l}", f"total_grammar_n{l}") for l in LEVELS if num(row, f"total_grammar_n{l}")]
@@ -160,10 +193,12 @@ thead th {{ color:var(--quiet); font-size:13px; }} tbody th {{ font-weight:600; 
 figure {{ margin:0; }} figcaption {{ font-size:14px; }} svg {{ width:100%; height:auto; display:block; }}
 .grid {{ stroke:var(--rule); stroke-width:1; }} .tick {{ font-size:11px; }}
 .line {{ fill:none; stroke-width:2; stroke-linejoin:round; }} .line.s1 {{ stroke:var(--s1); }} .line.s2 {{ stroke:var(--s2); }}
-.dot {{ stroke:var(--bg); stroke-width:2; }} .dot.s1 {{ fill:var(--s1); }} .dot.s2 {{ fill:var(--s2); }}
-.hit {{ fill:transparent; }} .pt:hover .dot {{ r:5; }}
+.line.back {{ stroke-dasharray:4 3; opacity:.55; }}
+.dot {{ stroke:var(--bg); stroke-width:2; }} .dot.s1 {{ fill:var(--s1); }} .dot.s2 {{ fill:var(--s2); }} .dot.back {{ opacity:.55; }}
+.hit {{ fill:transparent; }} .pt:hover .dot {{ r:5; opacity:1; }} .pt.hide .dot {{ opacity:0; }} .pt.hide:hover .dot {{ opacity:1; }}
 .key {{ margin-right:16px; font-size:14px; white-space:nowrap; }} .key i {{ display:inline-block; width:14px; height:3px; border-radius:2px; vertical-align:middle; margin-right:6px; }}
 .key i.s1 {{ background:var(--s1); }} .key i.s2 {{ background:var(--s2); }}
+.key i.back {{ height:0; border-top:2px dashed var(--quiet); border-radius:0; }}
 </style></head><body><main>
 <h1>Story coverage</h1>
 <p class="cap">Words and grammar the stories teach, at <a href="https://github.com/DanielPower/JiwaJiwa/commit/{commit}">{commit[:7]}</a> on main, {html.escape(row["date"][:10])}. Counted as the app counts them: a word is met when a chapter uses its dictionary entry, and a grammar point when a chapter uses it or its topic's lesson comes before a chapter. The kana prologue is left out. Written by <code>:core:coverage</code> after each story change; the numbers are in <a href="history.csv">history.csv</a>.</p>
@@ -172,6 +207,7 @@ figure {{ margin:0; }} figcaption {{ font-size:14px; }} svg {{ width:100%; heigh
 {table(row, "Grammar points", grammar, "Grammar points the reader knows (Grammar.kt), by level. It has none at N2 or N1 yet.")}
 <h2>Over time</h2>
 <p class="cap">One point a run on main. Hover a point for its count, date and commit. {legend}</p>
+{backfill_note(rows)}
 <div class="grid-charts">{"".join(trend(rows, *c) for c in charts)}</div>
 </main></body></html>
 """
