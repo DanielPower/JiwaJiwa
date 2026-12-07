@@ -49,7 +49,7 @@ internal class WordGraph(private val store: ProgressStore, private val file: Fil
         draw(WordReplay.of(started, store.masteryChanges()), started, firstActive, today)
 
     private fun draw(replay: WordReplay, started: List<StartedWord>, firstActive: Long?, today: Long): Graph {
-        // Imported and level-filled words count once you first answer or read them here.
+        // Imported words count once you first answer or read them here, level-filled ones once you answer them.
         val firstDays = replay.met()
         val firsts = listOfNotNull(firstDays.values.filterNotNull().minOrNull(), firstActive)
         val from = minOf(firsts.minOrNull() ?: today, today - MIN_DAYS + 1)
@@ -103,7 +103,7 @@ internal class WordGraph(private val store: ProgressStore, private val file: Fil
         /** The words graph covers at least this many days, so a new start isn't a single point. */
         const val MIN_DAYS = 7
         /** Bump it when [WordReplay] counts differently or saves another way, so older saves are replayed afresh. */
-        private const val VERSION = 1
+        private const val VERSION = 2
         /** The save's format, with the mastery that counts as known and mastered, which its steps are built on. */
         private val FORMAT = listOf(VERSION, MasteryRules.HIDE_AT, MasteryRules.OFF_AT).hashCode()
     }

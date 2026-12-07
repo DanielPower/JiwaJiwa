@@ -76,7 +76,7 @@ data class Dashboard(
     val streak: Int,
     /** Words seen, known and mastered at the end of each day, up to today. */
     val words: List<WordDay>,
-    /** "Plus 667 from your N5 level": level-filled and imported words [words] leaves out until you meet them; null with none. */
+    /** "Plus 667 from your N5 level": level-filled and imported words [words] leaves out until you meet them ([WordHistory.met]); null with none. */
     val waiting: String? = null,
     /** As [Summary.afterWarmUps]. */
     val afterWarmUps: AfterWarmUps? = null,
@@ -126,8 +126,18 @@ sealed interface RecentItem {
     data class NewGrammar(val topic: GrammarTopic, val pageId: Long) : RecentItem
 }
 
-/** A grammar topic for the Dictionary tab's Grammar list: whether you've met it, where it's taught, and its page. */
-data class GrammarRow(val topic: GrammarTopic, val seen: Boolean, val taughtIn: ChapterEntry?, val pageId: Long, val opensIn: ChapterEntry? = null)
+/**
+ * A grammar topic for the Dictionary tab's Grammar list: whether you've met it, where, and its page. Met, [taughtIn]
+ * is a chapter you've read, or null with [fromLevel] ("From your N5 level", [GrammarFromLevel]) when your level met it.
+ */
+data class GrammarRow(
+    val topic: GrammarTopic,
+    val seen: Boolean,
+    val taughtIn: ChapterEntry?,
+    val pageId: Long,
+    val opensIn: ChapterEntry? = null,
+    val fromLevel: String? = null,
+)
 
 /** Numbers for the stats screen. */
 data class Stats(

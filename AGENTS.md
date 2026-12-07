@@ -604,8 +604,10 @@ Other features (all shipped):
   finished; arrows go back a week at a time), the words graph (seen, known
   and mastered as nested bands, 30 days or all, replayed from the review
   log by `WordHistory`; a word counts from the day it was started, but
-  imported or filled in by reading level only from the day it's first
-  answered or read here, so a fill isn't the week's progress, #189; a
+  imported only from the day it's first
+  answered or read here, and filled in by reading level only from the day
+  it's first answered, as reading shows hundreds of them, so a fill isn't
+  the week's progress, #189, #1187; a
   quiet line under the totals says how many are waiting: "Plus 675 from
   your N5 level", "Plus 40 imported"), then "Recent": the week's new words from stories or marked known by hand (vermilion;
   imported and level-filled words stay out) and grammar topics
@@ -1091,7 +1093,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   which marks its points seen (the `grammar_seen` value, no cards) and
   the day the topic was learned (`grammar_days`, `id:day` pairs; topics
   learned before it existed have no day). It's
-  also on the Grammar list on the Dictionary tab, met topics first, newest learned first by `grammar_days` (ties and topics with no day in reversed catalog order, undated last; `Repository.grammarRows`, #956), then the "Not yet" rows in catalog order (a topic not met yet stays closed there, greyed, saying where it opens: "Opens before The White Car, ch. 2", from the same first open chapter `StoryPath.lessonChapters` gives the lock sheets, else "Opens when a story needs it"; core `GrammarOpens`, #893), and a grammar point's note in
+  also on the Grammar list on the Dictionary tab, met topics first, newest learned first by `grammar_days` (ties and topics with no day in reversed catalog order, undated last; `Repository.grammarRows`, #956; a met row names only a chapter you've
+  read, and one your reading level met says "From your N5 level" instead,
+  core `GrammarFromLevel`, #1186), then the "Not yet" rows in catalog order (a topic not met yet stays closed there, greyed, saying where it opens: "Opens before The White Car, ch. 2", from the same first open chapter `StoryPath.lessonChapters` gives the lock sheets, else "Opens when a story needs it"; core `GrammarOpens`, #893), and a grammar point's note in
   the reader links to its topic's page; Back returns to the same page of
   the story. A few topics are about words, not endings (counting:
   三本, 一回): their point has no pattern (`inText = false`), so nothing

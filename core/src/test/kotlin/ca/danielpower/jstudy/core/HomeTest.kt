@@ -746,7 +746,7 @@ class HomeTest {
     }
 
     @Test
-    fun `level-filled and imported words are met when first answered or read, not when filled`() {
+    fun `a level's word is met when first answered, an imported one when first answered or read`() {
         val words = listOf(
             StartedWord(1, 10, 50, StartSource.LEVEL),
             StartedWord(2, 10, 70, StartSource.IMPORT),
@@ -762,8 +762,11 @@ class HomeTest {
             MasteryChange(1, 13, 50, 52, LogKind.READ),
             MasteryChange(2, 14, 70, 75),
             MasteryChange(1, 14, 52, 60),
+            MasteryChange(2, 15, 75, 76, LogKind.READ),
         )
-        assertEquals(mapOf(1L to 13L, 2L to 14L, 4L to 12L, 5L to 12L, 6L to null), WordHistory.met(words, changes))
+        assertEquals(mapOf(1L to 14L, 2L to 14L, 4L to 12L, 5L to 12L, 6L to null), WordHistory.met(words, changes))
+        val read = listOf(MasteryChange(2, 15, 70, 72, LogKind.READ))
+        assertEquals(15L, WordHistory.met(words, read)[2L])
     }
 
     @Test
@@ -776,6 +779,15 @@ class HomeTest {
     }
 
     @Test
+    fun `stories showing a level's words are no progress this week`() {
+        val words = (1L..150L).map { StartedWord(it, 10, 50, StartSource.LEVEL) } + StartedWord(200, 11, 0, StartSource.STORY)
+        val changes = (1L..150L).map { MasteryChange(it, 10, 0, 50, LogKind.KNOWN) } + (1L..150L).map { MasteryChange(it, 11, 50, 52, LogKind.READ) }
+        val met = WordHistory.met(words, changes)
+        assertEquals(listOf(WordDay(10, 0, 0, 0), WordDay(11, 1, 0, 0)), WordHistory.days(met, emptyMap(), changes, from = 10, to = 11))
+        assertEquals("Plus 150 from your N5 level", WordHistory.waiting(words, met).line(5))
+    }
+
+    @Test
     fun `filled and imported words wait for a line under the totals until they're met`() {
         val words = listOf(
             StartedWord(1, 10, 50, StartSource.LEVEL),
@@ -783,7 +795,7 @@ class HomeTest {
             StartedWord(3, 10, 70, StartSource.IMPORT),
             StartedWord(4, 12, 0, StartSource.STORY),
         )
-        val changes = listOf(MasteryChange(1, 10, 0, 50, LogKind.KNOWN), MasteryChange(2, 12, 50, 55, LogKind.READ))
+        val changes = listOf(MasteryChange(1, 10, 0, 50, LogKind.KNOWN), MasteryChange(2, 12, 50, 55))
         val waiting = WordHistory.waiting(words, WordHistory.met(words, changes))
         assertEquals(Waiting(level = 1, imported = 1), waiting)
         assertEquals("Plus 1 from your N5 level and 1 imported", waiting.line(5))

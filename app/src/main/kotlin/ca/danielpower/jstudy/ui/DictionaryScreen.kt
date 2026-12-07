@@ -226,7 +226,7 @@ private fun ColumnScope.GrammarList(rows: List<GrammarRow>, vm: AppViewModel) {
             val where = row.taughtIn?.let { c -> if (c.series.single) c.series.title else "${c.series.title} ${c.chapter.number}" }
             GrammarListRow(
                 row.topic.title, row.topic.titleEn, row.seen,
-                taught = where.takeIf { row.seen },
+                taught = if (row.seen) row.fromLevel ?: where else null,
                 opens = if (row.seen) null else GrammarOpens.line(row.opensIn?.let { GrammarOpens.Where(it.series.title, it.chapter.number, it.series.single) }),
                 tight = tightRows(),
                 onOpen = { vm.openGrammar(row.pageId) },

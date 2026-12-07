@@ -71,6 +71,8 @@ class ReviewTabTest {
         assertEquals("Read your first story", beforeFirstButton(null, null))
         assertEquals("Finish Ch. 1", beforeFirstButton("Ch. 1", "Arrival 1"))
         assertEquals("Your words will show here once you've read your first story.", noWordsLine(null))
+        // Someone with a level who has read a story with nothing new has read one already (#1187).
+        assertEquals("Words you learn or review will show here.", noWordsLine(null, levelOnly = true))
     }
 
     @Test

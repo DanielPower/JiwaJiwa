@@ -33,7 +33,8 @@ class StoryPathSnapshotTest {
         for (word in RepositoryFixture.WORDS) appendLine("word ${word.id} ${repo.wordDetail(word.id)?.stories}")
         for (row in repo.grammarRows()) {
             appendLine("page ${row.topic.id} ${repo.readStory(row.pageId)}")
-            row.taughtIn?.let { appendLine("page ${row.topic.id} before ${it.chapter.story.id} ${repo.readStory(row.pageId, before = it.story.id)}") }
+            // まで met but Beta 1 unread, the row names no chapter (#1186); its page before it is still recorded.
+            (row.taughtIn ?: fixture.entry("beta/one").takeIf { row.seen && row.topic.id == "made" })?.let { appendLine("page ${row.topic.id} before ${it.chapter.story.id} ${repo.readStory(row.pageId, before = it.story.id)}") }
         }
         for (id in listOf("warm/one", "warm/two", "alpha/one", "alpha/two", "beta/one", "beta/two", "beta/three")) {
             val saved = fixture.saved(id)
