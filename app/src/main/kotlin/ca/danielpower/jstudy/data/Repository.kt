@@ -29,6 +29,7 @@ import ca.danielpower.jstudy.core.Kanjis
 import ca.danielpower.jstudy.core.LocalWord
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.ReadKind
+import ca.danielpower.jstudy.core.NotReviewed
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.RenshuuImport
 import ca.danielpower.jstudy.core.SittingPace
@@ -1057,8 +1058,11 @@ class Repository internal constructor(
         return true
     }
 
-    /** Setup's words at each level: from the counts the dictionary's build bundles, so setup doesn't wait for its copy. */
-    fun levelCounts(): Map<Int, Int> = Dictionary.bundledCounts(appContext.assets) ?: dictionary.levelCounts()
+    /**
+     * The words to learn at each level, for setup and Settings ([NotReviewed.counted]): from the counts the
+     * dictionary's build bundles, so setup doesn't wait for its copy.
+     */
+    fun levelCounts(): Map<Int, Int> = NotReviewed.counted(Dictionary.bundledCounts(appContext.assets) ?: dictionary.levelCounts())
 
     /** Finish the first run: the level you read at, filled in, and the reminder. */
     fun finishSetup(readLevel: Int, kana: KanaKnown, vertical: Boolean, reminderMinute: Int?, now: Long) {
