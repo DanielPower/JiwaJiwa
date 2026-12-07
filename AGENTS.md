@@ -827,7 +827,12 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   with genre chips (For you, each genre, All) once more than 6 are
   unfinished, each chip showing 5 before "More", or every story you've
   started there and one fresh one, so a started story is never folded
-  away (#1027). Finished stories, path ones too, fold under "Read · N",
+  away (#1027). Short reads (`Library.shortRead`: a library story set in
+  the foundation, of at most 3 chapters; 44 of the 69 today) left over
+  from those cards fold apart under a closed "Short reads · N" below
+  "More" (or below the longer ones before the foundation's end, then
+  "More", not "All stories"), each in rank order, under whatever chip is
+  picked; Read and Opens as you learn keep them (#1128). Finished stories, path ones too, fold under "Read · N",
   the latest read first, and closed it names the two read last ("The New
   Suit, Late Practice and 29 more"), so a story you just finished is easy to
   find again (#1088); and
