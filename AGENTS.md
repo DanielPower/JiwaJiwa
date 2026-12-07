@@ -374,6 +374,11 @@ version 9 deleted the old kana cards):
   committed in `app/src/main/assets/audio` (`Recordings.kana`), so kana
   practice works offline from the first launch. They aren't recorded again,
   and there's no tooling for them (Daniel, 2026-10-20).
+- The kana lessons can be read again (#1127): the chart has a folded
+  "Hiragana lessons" / "Katakana lessons" row listing that script's, each
+  opening the lesson's own page with Back in place of Continue or practice.
+  All are listed, seen or not. Reading one saves nothing, so a set or
+  preview still shows its lesson the first time.
 
 Other features (all shipped):
 

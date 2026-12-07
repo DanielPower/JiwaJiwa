@@ -202,6 +202,9 @@ sealed interface Screen {
         val progress: SittingCue = SittingCue.NONE,
     ) : Screen
 
+    /** A kana lesson reopened from the kana chart, only to read: nothing is practised or saved (#1127). */
+    data class KanaReread(val step: KanaStep.Lesson) : Screen
+
     data class StatsPage(val stats: Stats) : Screen
 
     data class Dictionary(

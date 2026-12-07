@@ -3,6 +3,7 @@ package ca.danielpower.jstudy.ui
 import android.content.Context
 import android.media.AudioManager
 import ca.danielpower.jstudy.audio.SpokenLine
+import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaLesson
 import ca.danielpower.jstudy.core.KanaLooks
 import ca.danielpower.jstudy.core.KanaPreview
@@ -165,6 +166,23 @@ internal class KanaPractice(private val host: FlowHost) {
         kanaIntro = lessons.firstOrNull()?.let { KanaStep.Lesson(it, intro, emptyMap()) } ?: intro
         kanaLessonsAfter = lessons.drop(1)
         askKana()
+    }
+
+    /**
+     * [lesson]'s page as it was before its set, for reading again: the set's
+     * kana for the vowels' examples and lookalikes, but no sitting and no
+     * progress touched.
+     */
+    fun reread(lesson: KanaLesson): KanaStep.Lesson {
+        val texts = KanaCourse.sets.first { it.lesson == lesson }.kana
+        val intro = KanaStep.Intro(
+            texts.mapNotNull(KanaCourse::unit),
+            if (lesson == KanaLesson.VOWELS) repo.kanaExamples(texts) else emptyMap(),
+            0,
+            "",
+            KanaLooks.notesFor(texts),
+        )
+        return KanaStep.Lesson(lesson, intro, if (lesson == KanaLesson.BORROWED) repo.kanaExamples(BORROWED_ROWS) else emptyMap())
     }
 
     private fun likes(state: KanaState, texts: List<String>): Map<String, String> =
