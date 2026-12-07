@@ -2,7 +2,7 @@
   "title": "Mondays",
   "plot": "Yokoyama-san's notebook shows one boy, Tsubasa, eleven, who on Mondays comes to the lights early and from the station side, not from home. Nagisa used to live in his building: his father used to take Tsubasa to school on his bike, and now and then gave her a ride on the little back seat too. Yokoyama-san says nothing and writes something in his notebook.",
   "meets": [
-    {"name": "ツバサ", "about": "Eleven; crosses at Yokoyama-san's lights every school day, quiet, and always sleepy on Mondays", "voice": "child", "pitch": 1.0}
+    {"name": "ツバサ", "about": "Eleven; crosses at Yokoyama-san's lights every school day; quiet, and always early on Mondays", "voice": "child", "pitch": 1.0}
   ],
   "senses": {"乗せる": 2},
   "paragraphs": [
