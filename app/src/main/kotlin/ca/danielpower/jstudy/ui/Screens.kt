@@ -85,6 +85,7 @@ import ca.danielpower.jstudy.data.FuriganaSegment
 import ca.danielpower.jstudy.data.Summary
 import ca.danielpower.jstudy.data.Word
 import ca.danielpower.jstudy.data.levelLabel
+import ca.danielpower.jstudy.data.WarmUpsDone
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -209,6 +210,8 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
     val beforeFirst = summary.beforeFirstWord
     // Then, with kana waiting, they're the one thing to do: the word side steps back (#603).
     val kanaFirst = summary.kanaBeforeWords
+    // Today's warm-ups are done. Kana due and a chapter left part way still have the button.
+    val stop = summary.warmUpsDone?.takeIf { beforeFirst && kanaDue == 0 && summary.unfinished == null }
     // With nothing left to review, a chapter left part way whose new words are waiting on it.
     val waiting = summary.unfinished?.takeIf { due == 0 && kanaDue == 0 && summary.started && it.newWords > 0 }
     // The button stays pinned at the foot and the rest scrolls, so a small screen never squeezes it.
@@ -237,6 +240,8 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
                         textAlign = TextAlign.Center,
                     )
                 }
+                // Home says that's enough for today, so this does too: the reason, and its quieter way on, together.
+                stop?.let { WarmUpStop(it) { vm.openStory(it.next.story.id) } }
             } else if (due == 0 && kanaDue > 0) {
                 Text("No cards due", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else if (due == 0) {
@@ -312,10 +317,10 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
                     if (due > 0) Text("Kana first, then ${if (due == 1) "1 card" else "$due cards"}", fontSize = 12.sp)
                 }
             }
-        } else if (beforeFirst) {
+        } else if (beforeFirst && stop == null) {
             val unfinished = summary.unfinished
-            // With the warm-ups all read, the button goes to the chapter the line names.
-            val next = summary.afterWarmUps?.takeIf { it.warmUpsRead }?.chapter
+            // The next warm-up, or with them all read the chapter the line names.
+            val next = summary.nextWarmUp ?: summary.afterWarmUps?.takeIf { it.warmUpsRead }?.chapter
             PrimaryButton(
                 onClick = {
                     val story = unfinished?.item?.story ?: next?.story
@@ -325,6 +330,8 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
             ) {
                 Text(beforeFirstButton(unfinished?.let { shortName(it.item) }, next?.let(::storyChapter)), fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
+        } else if (beforeFirst) {
+            // No button: nothing's left to push today.
         } else if (due > 0) {
             PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
                 Text("Start studying", fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -354,6 +361,28 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
         }
     }
 }
+
+/**
+ * "Good for today", as Home's card and a warm-up's end page put it (#1147, #1229): which warm-up is for
+ * tomorrow, why, and "One more warm-up" while it's still offered (#1198).
+ */
+@Composable
+private fun WarmUpStop(done: WarmUpsDone, open: () -> Unit) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(warmUpTomorrow(done), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        warmUpStopLine(done.newKana, done.offer.kind)?.let {
+            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        }
+        if (done.offer.made) {
+            TextButton(onClick = open) {
+                Text(ONE_MORE_WARM_UP, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+// The warm-up's name stays on one line where large text wraps.
+private fun warmUpTomorrow(done: WarmUpsDone): String = "$GOOD_FOR_TODAY · ${shortName(done.next).replace(' ', '\u00A0')} tomorrow"
 
 /** The link to Stats: 48 dp tall to touch, while the row stays the height of its text. */
 @Composable
@@ -402,7 +431,7 @@ internal fun beforeFirstLine(unfinished: String?, learnsKana: Boolean, afterWarm
     return "${if (learnsKana) "Word reviews" else "Reviews"} start after ${afterWarmUps ?: "your first story"}"
 }
 
-/** The button under it; [next] names the chapter after the warm-ups, once they're all read. */
+/** The button under it; [next] names the next warm-up once one's been read, or with all read the chapter after them. */
 internal fun beforeFirstButton(unfinished: String?, next: String?): String =
     unfinished?.let { "Finish $it" } ?: "Read ${next ?: "your first story"}"
 

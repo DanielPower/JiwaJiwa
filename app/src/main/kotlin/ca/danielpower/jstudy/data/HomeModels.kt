@@ -53,6 +53,10 @@ data class Summary(
     val unfinished: Candidate<ChapterEntry>? = null,
     /** For a learner with kana warm-ups, the chapter after them; null without. */
     val afterWarmUps: AfterWarmUps? = null,
+    /** Before the first word, the warm-up to read next, once any has been read (#1229). */
+    val nextWarmUp: ChapterEntry? = null,
+    /** Set when Home says [nextWarmUp] is for tomorrow, as [Dashboard.warmUpsDone]: the tab doesn't push it. */
+    val warmUpsDone: WarmUpsDone? = null,
     /** Whether any kana was answered today. */
     val kanaToday: Boolean = false,
 ) {

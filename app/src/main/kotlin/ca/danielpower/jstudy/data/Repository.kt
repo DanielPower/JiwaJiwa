@@ -1525,6 +1525,12 @@ class Repository internal constructor(
         return Suggest.unfinished(resumed(storyPath().flatMap { it.chapters }, place)?.takeIf { !it.warmUp }?.let { candidate(it, place) })
     }
 
+    /** The first warm-up not read yet, once one has been: Review's button names it rather than "your first story" (#1229). */
+    private fun nextWarmUp(path: List<SeriesEntry>): ChapterEntry? {
+        val warmUps = path.firstOrNull { it.series.prologue }?.chapters ?: return null
+        return warmUps.firstOrNull { !it.read }?.takeIf { warmUps.any { it.read } }
+    }
+
     private fun afterWarmUps(path: List<SeriesEntry>): AfterWarmUps? {
         val warmUps = path.firstOrNull { it.series.prologue } ?: return null
         val chapter = path.firstOrNull { !it.series.prologue }?.chapters?.firstOrNull() ?: return null
@@ -1603,6 +1609,9 @@ class Repository internal constructor(
         val kana = kanaState()
         val active = activeDays(clock)
         val started = store.count("SELECT COUNT(*) FROM card WHERE state != ?", CardState.NEW.value) > 0
+        // Only asked before the first word, so the path isn't worked out for them after that.
+        val path = if (started) emptyList() else storyPath()
+        val nextWarmUp = nextWarmUp(path)
         return Summary(
             newCards = queue.newCards,
             learning = queue.learning,
@@ -1621,8 +1630,10 @@ class Repository internal constructor(
             kanaLearned = if (kana.done) kana.toLearn.size else 0,
             kanaClearToday = kana.done && store.getValue(SavedKeys.KANA_CLEAR_DAY)?.toLongOrNull() == today,
             unfinished = unfinished(),
-            // Only asked before the first word, so the path isn't worked out for it after that.
-            afterWarmUps = if (started) null else afterWarmUps(storyPath()),
+            afterWarmUps = afterWarmUps(path),
+            nextWarmUp = nextWarmUp,
+            // Home's own pick, so the tab and Home's card agree on when that's enough for a day.
+            warmUpsDone = nextWarmUp?.let { onePath { warmUpsDone(nextUp(now, Suggest.daysAway(active, today)), path, today) } },
             kanaToday = store.count("SELECT COUNT(*) FROM kana_log WHERE day = ?", today) > 0,
         )
     }
