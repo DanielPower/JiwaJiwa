@@ -17516,7 +17516,6 @@ SPLca/danielpower/jstudy/data/KanaStore;-><init>(Lca/danielpower/jstudy/data/Pro
 PLca/danielpower/jstudy/data/KanaStore;->getCatalog()Lca/danielpower/jstudy/core/StoryCatalog;
 SPLca/danielpower/jstudy/data/KanaStore;->kanaCounts(JLca/danielpower/jstudy/core/KanaState;)Lca/danielpower/jstudy/core/KanaCounts;
 SPLca/danielpower/jstudy/data/KanaStore;->kanaKnown()Lca/danielpower/jstudy/core/KanaKnown;
-PLca/danielpower/jstudy/data/KanaStore;->kanaPreview(Lca/danielpower/jstudy/core/StoryRef;)Ljava/util/List;
 SPLca/danielpower/jstudy/data/KanaStore;->kanaState()Lca/danielpower/jstudy/core/KanaState;
 PLca/danielpower/jstudy/data/KanaStore;->setKanaKnown(Lca/danielpower/jstudy/core/KanaKnown;)V
 SPLca/danielpower/jstudy/data/KanaStore;->sittingPace(J)Lca/danielpower/jstudy/core/SittingPace;
@@ -17788,7 +17787,6 @@ PLca/danielpower/jstudy/data/Repository;->isWarmUp(Lca/danielpower/jstudy/core/S
 SPLca/danielpower/jstudy/data/Repository;->kanaCounts$default(Lca/danielpower/jstudy/data/Repository;JLca/danielpower/jstudy/core/KanaState;ILjava/lang/Object;)Lca/danielpower/jstudy/core/KanaCounts;
 SPLca/danielpower/jstudy/data/Repository;->kanaCounts(JLca/danielpower/jstudy/core/KanaState;)Lca/danielpower/jstudy/core/KanaCounts;
 SPLca/danielpower/jstudy/data/Repository;->kanaKnown()Lca/danielpower/jstudy/core/KanaKnown;
-PLca/danielpower/jstudy/data/Repository;->kanaPreview(Lca/danielpower/jstudy/core/StoryRef;)Ljava/util/List;
 SPLca/danielpower/jstudy/data/Repository;->kanaState()Lca/danielpower/jstudy/core/KanaState;
 PLca/danielpower/jstudy/data/Repository;->kanaStore$lambda$119(Lca/danielpower/jstudy/data/Repository;)Lca/danielpower/jstudy/core/StoryCatalog;
 SPLca/danielpower/jstudy/data/Repository;->kanaStore$lambda$121(Lca/danielpower/jstudy/data/Repository;)Lca/danielpower/jstudy/core/StudyClock;

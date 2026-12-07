@@ -229,12 +229,26 @@ internal class NextContent(
 /**
  * The kana practice leading the card, if any: while kana are due, practising them comes first, with the
  * reviews or story on the "or" line. Not before a warm-up: it opens with its own row of kana, after any
- * checks that are due.
+ * checks that are due. But once the day's warm-ups are done, an evening's check leads (#1147).
  */
 private fun kanaLeading(d: Dashboard): KanaCounts? {
-    val warmUp = (d.next as? NextUp.Read)?.chapter?.item?.warmUp == true
+    val warmUp = (d.next as? NextUp.Read)?.chapter?.item?.warmUp == true && d.warmUpsDone == null
     return d.kana?.takeIf { it.due > 0 && !warmUp }
 }
+
+/**
+ * Home's card once the day's warm-ups are done (#1147): "Good for today", with a 済 and no button, the next
+ * warm-up tomorrow, and "or one more warm-up" for anyone who wants it; nothing waits.
+ */
+internal fun warmUpsDoneContent(next: ChapterEntry, kana: KanaCounts?, pine: Color, open: () -> Unit): NextContent = NextContent(
+    GOOD_FOR_TODAY,
+    pine,
+    "${shortName(next)} tomorrow",
+    kanaCheckLine(kana) ?: "Today's kana come back tomorrow for a quick check",
+    null,
+    ONE_MORE_WARM_UP.lowercase(),
+    open,
+)
 
 /** Home's card while kana lead (#842): one sitting, the kana then [cards] review cards, and a chapter to [read] instead. */
 internal class KanaCard(val tag: String, val title: String, val sub: String, val cards: Int, val read: ChapterEntry?, val alt: String?)
@@ -300,7 +314,8 @@ internal fun NextContent.naming(branch: SeriesEntry?, genre: String? = null, ope
 
 @Composable
 private fun NextCard(d: Dashboard, vm: AppViewModel) {
-    val story = nextContent(d.next, d, vm).naming(d.branch, d.branchGenre) { vm.openStory(it) }
+    val story = d.warmUpsDone?.let { w -> warmUpsDoneContent(w, d.kana, MaterialTheme.washi.pine) { vm.openStory(w.story.id) } }
+        ?: nextContent(d.next, d, vm).naming(d.branch, d.branchGenre) { vm.openStory(it) }
     val kana = kanaLeading(d)
     val c = if (kana == null) story else {
         val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway), d.sittingPace, d.cardsDue)

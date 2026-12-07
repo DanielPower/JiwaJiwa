@@ -1,31 +1,25 @@
 package ca.danielpower.jstudy.data
 
 import ca.danielpower.jstudy.core.Gloss
-import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.KanaLesson
-import ca.danielpower.jstudy.core.KanaPreview
 import ca.danielpower.jstudy.core.KanaResult
 import ca.danielpower.jstudy.core.KanaRules
 import ca.danielpower.jstudy.core.KanaSession
 import ca.danielpower.jstudy.core.KanaState
-import ca.danielpower.jstudy.core.PreviewKana
 import ca.danielpower.jstudy.core.Recording
 import ca.danielpower.jstudy.core.Recordings
-import ca.danielpower.jstudy.core.SavedStory
 import ca.danielpower.jstudy.core.SittingPace
 import ca.danielpower.jstudy.core.StoryCatalog
-import ca.danielpower.jstudy.core.StoryKana
 import ca.danielpower.jstudy.core.StoryRef
 import ca.danielpower.jstudy.core.StudyClock
 import ca.danielpower.jstudy.core.WordKind
 
 /**
- * Kana: which you read already, your progress and its clear day, practice sittings and chapter previews,
- * a warm-up's row, examples and clips, and your pace. [Repository] owns one and hands its callers through
- * unchanged (#664); it shares the progress store, the catalog, the dictionary and the chapter reader
+ * Kana: which you read already, your progress and its clear day, practice sittings, a warm-up's row,
+ * examples and clips, and your pace. [Repository] owns one and hands its callers through unchanged (#664); it shares the progress store, the catalog, the dictionary and the chapter reader
  * ([ChapterReader]) with it.
  */
 internal class KanaStore(
@@ -33,8 +27,6 @@ internal class KanaStore(
     private val catalogOf: () -> StoryCatalog,
     private val dictionaryOf: () -> Dictionary,
     private val reader: ChapterReader,
-    /** A text file in the app's assets ([Repository.assetText]). */
-    private val assetText: (String) -> String,
     private val clock: () -> StudyClock,
 ) {
     private val catalog: StoryCatalog get() = catalogOf()
@@ -54,7 +46,7 @@ internal class KanaStore(
     private fun kanaLessonsSeen(): Set<KanaLesson> =
         store.getValue(SavedKeys.KANA_LESSONS).orEmpty().split(',').mapNotNull { name -> KanaLesson.entries.firstOrNull { it.name == name } }.toSet()
 
-    /** [lesson] was read and gone on from, in a set's sitting or a chapter's preview. */
+    /** [lesson] was read and gone on from, before its set. */
     fun kanaLessonSeen(lesson: KanaLesson) {
         store.writing {
             val seen = kanaLessonsSeen()
@@ -94,68 +86,6 @@ internal class KanaStore(
             canListen = { kanaClip(it) != null || hasJapaneseVoice },
             lateCheck = { KanaRules.lateCheckAt(it, clock) },
         )
-    }
-
-    /**
-     * The kana you haven't practised to preview before [story], each in a word
-     * from the stories ([KanaPreview]); empty for a grammar page, or once you've practised them all.
-     */
-    fun kanaPreview(story: StoryRef): List<PreviewKana> {
-        val unread = kanaState().unread
-        if (unread.isEmpty()) return emptyList()
-        val order = catalog.chapters.map { it.second.story.id }
-        val at = order.indexOf(story.pathId).takeIf { it >= 0 } ?: return emptyList()
-        val finished = store.pathRows().filterValues { it.readAt != null }.keys
-        // A kana listed ahead of the text that needs it is shown in the first word to use it after, the word it's for (アレックス).
-        val after = order.asSequence().drop(at + 1)
-        return KanaPreview.pick(
-            reader.paragraphs(story),
-            unread,
-            own = kanaSchedule?.let { it[story.pathId].orEmpty() },
-            reread = story.pathId in finished,
-            seen = if (story.pathId in finished) emptySet() else finished.flatMapTo(HashSet()) { KanaPreview.kanaIn(reader.text(it)) },
-            // JMdict's "exp", for the sense the stories teach: よろしく, すみません.
-            setPhrase = { w -> w.wordId?.let { dictionary.word(it)?.storySense }?.partsOfSpeech?.contains("exp") == true },
-        ) { kana -> after.withIndex().firstNotNullOfOrNull { (i, id) -> KanaPreview.wordWith(kana, reader.text(id))?.let { it to i + 1 } } }
-    }
-
-    /** The kana each chapter introduces, as the story tools schedule them (stories/kana.json, [StoryKana]). */
-    private val kanaSchedule: Map<String, List<String>>? by lazy {
-        runCatching { assetText("stories/kana.json") }.getOrNull()?.let(StoryKana::parse)
-    }
-
-    /** A chapter's preview as a sitting: one quick check of each of [kana], and nothing else. */
-    fun kanaPreviewSession(now: Long, kana: List<PreviewKana>): KanaSession {
-        val clock = clock()
-        return KanaSession(
-            kanaState(),
-            clock.dayOf(now),
-            now,
-            kana.mapNotNull { KanaCourse.unit(it.kana) },
-            canListen = { kanaClip(it) != null || hasJapaneseVoice },
-            lateCheck = { KanaRules.lateCheckAt(it, clock) },
-            preview = true,
-        )
-    }
-
-    /** [story]'s preview's words with their meanings, by kana, for its rows: "in 日本 (にほん, nihon), “Japan”"; none for a kana shown by itself. */
-    fun previewExamples(story: SavedStory, kana: List<PreviewKana>): Map<String, KanaExample> = kana.filter { it.reading != it.kana }.associate { p ->
-        // A phrase that's its whole sentence (日本だ), or a set expression said alone (よろしく！), means what the sentence does; else the gloss of its word,
-        // the sense the stories teach, said to be the dictionary form's or the word beside the particle's (#609).
-        // A name says who or what it is in English (アレックス: Alex), not a gloss of a word spelled the same.
-        val word = p.wordId?.let { dictionary.word(it) }
-        val name = catalog.englishName(p.word)
-        val line = if (name == null) p.sentence?.let { story.translations.getOrNull(it) }?.let(KanaPreview::lineMeaning) else null
-        val gloss = word?.meanings?.toBrief()?.let { KanaPreview.meaning(p, it) }?.ifEmpty { null }
-        // A negative says what it means: わからない is "don't understand".
-        val meaning = name ?: line ?: gloss ?: p.grammar
-        // A dictionary form in kanji (来る) gives its reading: the learner may not know the kanji.
-        val glossed = when {
-            name != null || line != null || gloss == null -> p.copy(base = null)
-            p.changed && word != null && p.base?.let(Kana::isKana) == false -> p.copy(baseReading = word.kana)
-            else -> p
-        }
-        p.kana to KanaExample(p.word, p.reading, meaning.orEmpty(), p.sound, KanaPreview.saidLine(p), glossed.meaningOf, glossed.meaningFrom)
     }
 
     /** Today's new set has been started on, so another comes in by itself only tomorrow. */

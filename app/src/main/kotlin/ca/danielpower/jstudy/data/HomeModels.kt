@@ -104,6 +104,8 @@ data class Dashboard(
     val pathWaits: WordsWait? = null,
     /** While the card leads with a lesson, the kana not practised yet, for romaji over its title (#1113). */
     val lessonKana: Set<String> = emptySet(),
+    /** The warm-up [next] offers, when today's warm-ups are done ([Suggest.warmUpsDone]): the card says "Good for today" instead (#1147). */
+    val warmUpsDone: ChapterEntry? = null,
 )
 
 /** A chapter you've read to read again, and how many of its words reading it would review. */

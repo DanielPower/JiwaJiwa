@@ -24,7 +24,6 @@ import ca.danielpower.jstudy.core.KanaLesson
 import ca.danielpower.jstudy.core.KanaResult
 import ca.danielpower.jstudy.core.KanaSession
 import ca.danielpower.jstudy.core.KanaState
-import ca.danielpower.jstudy.core.PreviewKana
 import ca.danielpower.jstudy.core.Kanji
 import ca.danielpower.jstudy.core.Kanjis
 import ca.danielpower.jstudy.core.LocalWord
@@ -1070,7 +1069,6 @@ class Repository internal constructor(
         catalogOf = { catalog },
         dictionaryOf = { dictionary },
         reader = reader,
-        assetText = ::assetText,
         clock = { clock() },
     )
 
@@ -1098,9 +1096,6 @@ class Repository internal constructor(
     fun kanaCounts(now: Long, state: KanaState = kanaState()): KanaCounts? = kanaStore.kanaCounts(now, state)
     fun kanaSession(now: Long, more: Boolean = false, withSet: Boolean = true, set: List<String>? = null): KanaSession =
         kanaStore.kanaSession(now, more, withSet, set)
-    fun kanaPreview(story: StoryRef): List<PreviewKana> = kanaStore.kanaPreview(story)
-    fun kanaPreviewSession(now: Long, kana: List<PreviewKana>): KanaSession = kanaStore.kanaPreviewSession(now, kana)
-    fun previewExamples(story: SavedStory, kana: List<PreviewKana>): Map<String, KanaExample> = kanaStore.previewExamples(story, kana)
     fun kanaSetStarted(now: Long) = kanaStore.kanaSetStarted(now)
     fun kanaLessonSeen(lesson: KanaLesson) = kanaStore.kanaLessonSeen(lesson)
     /** Whether the phone has a Japanese voice to say a kana that has no recording; the view model says. */
@@ -1237,7 +1232,15 @@ class Repository internal constructor(
             pathAtLevel = path.isNotEmpty() && start.story >= path.size,
             pathWaits = pathWaits(path, next),
             lessonKana = if (next is NextUp.Read && next.kind == ReadKind.LESSON) kanaState().unread else emptySet(),
+            warmUpsDone = warmUpsDone(next, path, today),
         )
+    }
+
+    /** The warm-up [next] offers when today's warm-ups are done ([Suggest.warmUpsDone], #1147). */
+    private fun warmUpsDone(next: NextUp<ChapterEntry>, path: List<SeriesEntry>, today: Long): ChapterEntry? {
+        val clock = clock()
+        val readToday = path.sumOf { s -> s.chapters.count { it.warmUp && it.story.readAt?.let(clock::dayOf) == today } }
+        return Suggest.warmUpsDone(next, { it.warmUp }, readToday)
     }
 
     /** The path story waiting on words while Home's card [next] offers another story to read ([pathWaitsOnWords], #946). */
@@ -1300,12 +1303,15 @@ class Repository internal constructor(
         if (current != null && pace(now).over(current.newWords)) {
             EndNext(current.item, overLimit = true, nothingNew = home?.takeIf { it.story.id != current.item.story.id })
         } else {
-            EndNext(home, overLimit = false, nothingNew = null)
+            EndNext(home, overLimit = false, nothingNew = null, warmUpsDone = warmUpsDone(up, storyPath(), clock().dayOf(now)) != null)
         }
     }
 
-    /** Where a chapter's end page goes ([endNext]): [chapter], past today's limit when [overLimit], or [nothingNew] instead. */
-    data class EndNext(val chapter: ChapterEntry?, val overLimit: Boolean, val nothingNew: ChapterEntry?)
+    /**
+     * Where a chapter's end page goes ([endNext]): [chapter], past today's limit when [overLimit], or [nothingNew] instead.
+     * [warmUpsDone] when it's a warm-up and today's are done, as Home's card says (#1147).
+     */
+    data class EndNext(val chapter: ChapterEntry?, val overLimit: Boolean, val nothingNew: ChapterEntry?, val warmUpsDone: Boolean = false)
 
     /** The library's genres, in the order Read shows them (#684). */
     fun genres(): List<Genre> = catalog.genres

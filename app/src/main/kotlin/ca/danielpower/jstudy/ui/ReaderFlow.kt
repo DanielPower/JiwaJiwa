@@ -161,15 +161,14 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
     }
 
     /**
-     * On towards reading [story]: a kana warm-up's row of kana, or for any other chapter a preview of kana
-     * in it you haven't practised; then its new grammar's page, then the story.
+     * On towards reading [story]: a kana warm-up's row of kana, then its new grammar's page, then the story.
+     * Kana you haven't reached in practice have romaji over them there (#1147).
      */
-    fun continueChapter(story: SavedStory, learn: StepToLearn?, preview: Boolean = true) {
+    fun continueChapter(story: SavedStory, learn: StepToLearn?) {
         repo.warmUpKana(story)?.let { kana ->
             this.kana.kanaThenStory = story.id
             return this.kana.beginKana(thenCards = false, warmUp = kana)
         }
-        if (preview && !repo.isWarmUp(story)) repo.kanaPreview(story).takeIf { it.isNotEmpty() }?.let { return kana.beginKanaPreview(story, learn, it) }
         val page = learn?.topic?.let { repo.grammarPageId(it) } ?: return showStory(story.id)
         beforeGrammar = null
         showStory(page, then = afterLesson(story, learn.topic))
@@ -294,7 +293,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
             val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
             NextStep(it.story.id, "or read $name · Easy read")
         }
-        val step = NextStep(next.story.id, pace.withNew(label, adds(next)), overLimit = end.overLimit, nothingNew = nothingNew)
+        val step = NextStep(next.story.id, pace.withNew(label, adds(next)), overLimit = end.overLimit, nothingNew = nothingNew, warmUpsDone = end.warmUpsDone)
         // A story that branches off here, as a quiet second way on (#295); Next stays the main one.
         val branch = repo.branchesOpenedBy(chapter).firstOrNull { it.next!!.story.id != step.storyId }
         // A library story isn't Next (#904): the end page points to its page in the library instead.

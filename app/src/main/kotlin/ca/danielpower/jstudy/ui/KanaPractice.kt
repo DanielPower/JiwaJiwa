@@ -6,15 +6,11 @@ import ca.danielpower.jstudy.audio.SpokenLine
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaLesson
 import ca.danielpower.jstudy.core.KanaLooks
-import ca.danielpower.jstudy.core.KanaPreview
 import ca.danielpower.jstudy.core.KanaQuestion
 import ca.danielpower.jstudy.core.KanaRules
 import ca.danielpower.jstudy.core.KanaSession
 import ca.danielpower.jstudy.core.KanaState
-import ca.danielpower.jstudy.core.PreviewKana
-import ca.danielpower.jstudy.core.SavedStory
 import ca.danielpower.jstudy.core.SittingCue
-import ca.danielpower.jstudy.core.StepToLearn
 import ca.danielpower.jstudy.core.Voices
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -24,7 +20,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Kana practice for [AppViewModel], which owns it and keeps the functions screens call: a sitting of
- * practice, a chapter's kana preview and a warm-up's row (#662).
+ * practice and a warm-up's row (#662).
  */
 internal class KanaPractice(private val host: FlowHost) {
     private val repo get() = host.repo
@@ -48,8 +44,6 @@ internal class KanaPractice(private val host: FlowHost) {
     // The new set's lesson or intro, held until the checks before it are done.
     private var kanaIntro: KanaStep? = null
 
-    /** Lessons still to show after the one open, before a preview's kana (#299). */
-    private var kanaLessonsAfter: List<KanaLesson> = emptyList()
     private var kanaThenCards = false
     // A kana warm-up's chapter, opened once its row's practice is done.
     internal var kanaThenStory: Long? = null
@@ -67,8 +61,6 @@ internal class KanaPractice(private val host: FlowHost) {
     private var heldAsks = 0
     // The study day a new set's intro was closed on: Start studying leaves that set out then, so it still reaches the cards.
     private var kanaSetPutOff: Long? = null
-    // The chapter a kana preview is before, with its step to learn: it opens once the preview's done or skipped.
-    private var kanaPreviewFor: Pair<SavedStory, StepToLearn?>? = null
 
     /** After a restore or reset: the sitting came from the old progress. */
     fun forget() {
@@ -76,7 +68,6 @@ internal class KanaPractice(private val host: FlowHost) {
         kanaThenCards = false
         kanaThenStory = null
         kanaFromReviewTab = false
-        kanaPreviewFor = null
     }
 
     /** Start studying, on the Review tab: any kana due first, then the word cards. */
@@ -130,7 +121,6 @@ internal class KanaPractice(private val host: FlowHost) {
         }
         heldAsks = after.sumOf { before.newIn(it).size } * KanaRules.FIRST_RIGHTS
         kanaIntro = null
-        kanaLessonsAfter = emptyList()
         if (s.newSet.isEmpty()) return askKana()
         val state = repo.kanaState()
         val texts = s.newSet.map { it.text }
@@ -148,38 +138,11 @@ internal class KanaPractice(private val host: FlowHost) {
     }
 
     private fun startKanaSitting() {
-        kanaPreviewFor = null
         kanaNoSound = false
         // Until the phone's speech engine says, assume it has a Japanese voice; it's started here, for the sounds.
         val phone = voiceEngine?.state?.value
         repo.hasJapaneseVoice = phone == null || !phone.ready || !phone.missing
         if (voiceEngine == null) viewModelScope.launch { voice.state }
-    }
-
-    /** Before [story]: [kana] it uses that you haven't practised, each in its word, with a quick check of each. */
-    fun beginKanaPreview(story: SavedStory, learn: StepToLearn?, kana: List<PreviewKana>) {
-        startKanaSitting()
-        kanaPreviewFor = story to learn
-        sitting.start()
-        cardsAfter = 0
-        heldAsks = 0
-        kanaThenCards = false
-        kanaFromReviewTab = false
-        val s = repo.kanaPreviewSession(now(), kana)
-        kanaSession = s
-        val examples = repo.previewExamples(story, kana)
-        // Kana listed ahead for a word in a later chapter go under their own line, naming the word once.
-        val (here, later) = KanaPreview.groups(kana)
-        val comingUp = later.map { g -> examples[g.first().kana].let { e -> KanaPreview.laterLine(g.first(), e?.meaning.orEmpty(), e?.of, e?.from) } to g.map { it.kana } }
-        val line = if (here.isEmpty()) PREVIEW_LATER_LINE else PREVIEW_LINE
-        val state = repo.kanaState()
-        val texts = s.newSet.map { it.text }
-        val intro = KanaStep.Intro(s.newSet, examples, 0, line, emptyList(), preview = true, comingUp = comingUp, likes = likes(state, texts))
-        // The first ゛ or katakana gets its lesson first, as a set's would (#299).
-        val lessons = state.previewLessons(texts)
-        kanaIntro = lessons.firstOrNull()?.let { KanaStep.Lesson(it, intro, emptyMap()) } ?: intro
-        kanaLessonsAfter = lessons.drop(1)
-        askKana()
     }
 
     /**
@@ -202,23 +165,12 @@ internal class KanaPractice(private val host: FlowHost) {
     private fun likes(state: KanaState, texts: List<String>): Map<String, String> =
         texts.mapNotNull { t -> state.likeLine(t)?.let { t to it } }.toMap()
 
-    /** The preview's done or skipped: on to its chapter, its grammar page first. */
-    private fun endKanaPreview(): Boolean {
-        val (story, learn) = kanaPreviewFor ?: return false
-        kanaPreviewFor = null
-        kanaSession = null
-        reader.continueChapter(story, learn, preview = false)
-        return true
-    }
-
     /** On from a set's lesson to its intro; gone on from, the lesson has been seen and won't show again (#1118). */
     fun kanaLessonDone() = launchIo {
         val s = _screen.value as? Screen.Kana ?: return@launchIo
         val step = s.step as? KanaStep.Lesson ?: return@launchIo
         repo.kanaLessonSeen(step.lesson)
-        val next = kanaLessonsAfter.firstOrNull()
-        kanaLessonsAfter = kanaLessonsAfter.drop(1)
-        _screen.value = s.copy(step = next?.let { step.copy(lesson = it) } ?: step.intro)
+        _screen.value = s.copy(step = step.intro)
     }
 
     /** On from a new set's intro; with [know], "I know these": each is asked once, and quick and right is clear. */
@@ -273,8 +225,7 @@ internal class KanaPractice(private val host: FlowHost) {
         val result = s.answer(ask.question, choice, millis, at)
         sitting.answer()
         repo.saveKana(result, at, millis)
-        // A preview's kana aren't the day's set, which still comes in by itself.
-        if (ask.fresh && kanaPreviewFor == null) repo.kanaSetStarted(at)
+        if (ask.fresh) repo.kanaSetStarted(at)
         _screen.value = Screen.Kana(ask.copy(picked = choice, result = result, answeredAt = at), s.newRemaining, s.checkRemaining, kanaProgress(s))
         // Right or wrong, the right answer's sound: after a miss, it's the one to hear.
         sayKanaAnswer(ask.question)
@@ -289,7 +240,6 @@ internal class KanaPractice(private val host: FlowHost) {
     }
 
     private fun kanaDone() {
-        if (endKanaPreview()) return
         val s = kanaSession ?: return showHome()
         // A warm-up goes straight on to its lines, which are the row's first read.
         kanaThenStory?.let { id ->
@@ -338,7 +288,6 @@ internal class KanaPractice(private val host: FlowHost) {
 
     /** Leave kana practice: what's answered is saved already. */
     fun closeKana() = launchIo {
-        if (endKanaPreview()) return@launchIo
         val step = (_screen.value as? Screen.Kana)?.step
         if (step is KanaStep.Intro || step is KanaStep.Lesson) kanaSetPutOff = repo.clock().dayOf(now())
         kanaSession = null

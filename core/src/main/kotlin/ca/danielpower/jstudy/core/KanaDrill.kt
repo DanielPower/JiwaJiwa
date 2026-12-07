@@ -88,8 +88,8 @@ object KanaRules {
 
     /**
      * With more than this many kana last answered slowly or missed, a day's new sets wait until that day's
-     * checks are done (#842): new kana come no faster than the old ones settle. Chapters' previews still
-     * bring in the kana they need, so reading never waits.
+     * checks are done (#842): new kana come no faster than the old ones settle. Reading never waits:
+     * a kana not practised yet has romaji over it.
      */
     const val SLOW_POOL = 10
 
@@ -154,6 +154,8 @@ data class KanaCounts(
      * sitting goes on to them after the checks, so they're waiting, not gone (#927).
      */
     val held: Int = 0,
+    /** How many of today's sets [new] and [held] are: each comes with its own lesson and intro to read (#1147). */
+    val sets: Int = 0,
 ) {
     val due get() = new + check
 
@@ -162,6 +164,9 @@ data class KanaCounts(
 
     /** Whether a sitting brings in a set or two, each with its lesson and intro to read. */
     val bringsSet get() = new + held > 0
+
+    /** The sets a sitting brings in, each with its pages to read: at least one when it brings any kana. */
+    val setPages get() = if (bringsSet) maxOf(1, sets) else 0
 
     companion object {
         /**
@@ -183,12 +188,12 @@ data class KanaState(
     val known: KanaKnown,
     val progress: Map<String, KanaProgress>,
     /**
-     * The study day a set's sitting last began, so a kana a chapter's preview started on another day
-     * doesn't count as its set's ([lessonFor]). How many new kana a day brings in goes by the kana
+     * The study day a set's sitting last began, so a kana an older version's chapter preview started on
+     * another day doesn't count as its set's ([lessonFor]). How many new kana a day brings in goes by the kana
      * introduced that day ([newOn]), not by this.
      */
     val lastSetDay: Long? = null,
-    /** Lessons gone on from already, in a set's sitting or a chapter's preview: each shows once (#1118). */
+    /** Lessons gone on from already: each shows once (#1118). */
     val lessonsSeen: Set<KanaLesson> = emptySet(),
 ) {
     /** The course's sets for the kana you didn't read already. */
@@ -264,10 +269,10 @@ data class KanaState(
     /**
      * The lesson before the next set, while none of its kana has been
      * practised in a set's sitting: closed on the lesson itself, it shows
-     * again next time. A kana started in a chapter's preview, on a day no set
-     * was started, doesn't count, so ア met in アレックス doesn't skip katakana's
-     * lesson; but a lesson the preview showed and you went on from has been
-     * seen, and doesn't show again ([lessonsSeen]).
+     * again next time, but once gone on from it doesn't show again
+     * ([lessonsSeen]). A kana an older version's chapter preview started, on a
+     * day no set was started, doesn't count, so ア met in アレックス doesn't skip
+     * katakana's lesson.
      */
     fun nextLesson(): KanaLesson? = next()?.let(::lessonFor)
 
@@ -279,20 +284,6 @@ data class KanaState(
         val parts = KanaCourse.segments(spelling)
         return parts.isNotEmpty() && parts.all { it in set || (KanaCourse.unit(it) != null && stage(it) != KanaStage.NEW) }
     }
-
-    /**
-     * The lessons a chapter's preview of [kana] opens with (#299): ゛'s, the
-     * first time a voiced kana comes up, and katakana's, the first time one
-     * does, as a set's lesson shows when practice brings it in. Each shows
-     * until a kana it's about has been practised, in either script, so a
-     * learner who reads a script already never sees it, and never once seen.
-     */
-    fun previewLessons(kana: List<String>): List<KanaLesson> = buildList {
-        fun firstOf(kind: (String) -> Boolean) =
-            kana.any(kind) && KanaCourse.units.none { kind(it.text) && stage(it.text) != KanaStage.NEW }
-        if (firstOf(KanaCourse::voiced)) add(KanaLesson.DAKUTEN)
-        if (firstOf { KanaCourse.unit(it)?.script == Script.KATAKANA }) add(KanaLesson.KATAKANA)
-    }.filter { it !in lessonsSeen }
 
     /** "like あ" for a katakana whose hiragana you've met (#299): the same sound, in a shape you know. */
     fun likeLine(text: String): String? {
@@ -357,8 +348,8 @@ data class KanaState(
     }
 
     /**
-     * New kana brought in on [today], however they came: a set's sitting, a warm-up, "Learn 5 more" or a
-     * chapter's preview. Not ones checked as known and clear straight away, which are nothing to learn.
+     * New kana brought in on [today], however they came: a set's sitting, a warm-up or "Learn 5 more".
+     * Not ones checked as known and clear straight away, which are nothing to learn.
      */
     fun newOn(today: Long): Int = toLearn.count { t ->
         progress[t]?.let { it.introducedDay == today && it.stage != KanaStage.CLEAR } == true
@@ -406,6 +397,7 @@ data class KanaState(
         later = laterChecks(today, now, tomorrow).size,
         learning = toLearn.count { stage(it) == KanaStage.LEARNING },
         laterAt = laterChecks(today, now, tomorrow).minOrNull(),
+        sets = if (setOpens(today, now) || setHeld(today, now)) todaysSets(today).size else 0,
     )
 
     /** When each kana introduced [today] is next checked, for those still to come before [tomorrow]. */
@@ -462,11 +454,6 @@ class KanaSession(
     private val random: Random = Random.Default,
     /** When kana learned at a time are next asked ([KanaRules.lateCheckAt]). */
     private val lateCheck: (Long) -> Long = { it + KanaRules.LATE_CHECK_MILLIS },
-    /**
-     * A chapter's preview ([KanaPreview]): no checks, and each new kana asked
-     * once. Right, it's started as a set's kana would be; missed, it stays new.
-     */
-    private val preview: Boolean = false,
 ) {
     private enum class Kind { NEW, KNOW_CHECK, DUE, LATE, CHECK }
 
@@ -485,8 +472,8 @@ class KanaSession(
     private var pagesShown = false
 
     init {
-        for (unit in newSet) items[unit.text] = Item(Kind.NEW, if (preview) 1 else KanaRules.FIRST_RIGHTS)
-        val due = if (preview) emptyList() else state.due(today, now).filter { it !in items }.shuffled(random)
+        for (unit in newSet) items[unit.text] = Item(Kind.NEW, KanaRules.FIRST_RIGHTS)
+        val due = state.due(today, now).filter { it !in items }.shuffled(random)
         for (text in due) {
             val p = progress.getValue(text)
             val kind = when {
@@ -618,8 +605,7 @@ class KanaSession(
                     p = p.copy(lastDay = today)
                     if (item.needed <= 0) p = p.copy(lateCheckAt = lateCheck(now))
                 } else {
-                    // A preview's one check: missed, the kana stays new, in romaji, for the next preview.
-                    item.needed = if (preview) 0 else maxOf(item.needed, KanaRules.AFTER_MISS)
+                    item.needed = maxOf(item.needed, KanaRules.AFTER_MISS)
                 }
             }
             Kind.DUE -> {

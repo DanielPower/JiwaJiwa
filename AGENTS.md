@@ -191,7 +191,7 @@ Study and scheduling:
   glosses alike have card English of their own, in one place
   (`tools/stories/pairs.json`, #544): 起こす "to wake (someone) up", not
   起きる's "to wake up"; 開ける "to open (something)", 開く "to open; to
-  be open". Cards, the end page and kana previews show it; the word's page
+  be open". Cards and the end page show it; the word's page
   and the pane keep the dictionary's senses. Every
   screen takes a word's meaning from core `StoryGloss` (#808), so none
   misses a pin. A noun the stories use as a verb with する keeps the
@@ -280,8 +280,8 @@ version 9 deleted the old kana cards):
   (`KanaRules.SLOW_POOL`), practice's new sets wait until the day's checks
   are done (`KanaState.setOpens`), and the sitting goes straight on to it
   then; the Review tab's line says so ("40 to check, then 5 new",
-  `KanaCounts.held`, #927); chapter previews still bring in what
-  they need, so reading never waits (Lesson Planner, #842: 40 is the lowest cap at which a reader answering
+  `KanaCounts.held`, #927); reading never waits, as kana not practised
+  yet have romaji over them (Lesson Planner, #842: 40 is the lowest cap at which a reader answering
   half quickly clears about as many kana by day 21 as with no cap, 95).
 - Multiple choice, four answers, mostly kana → sound, one in four sound →
   kana. Wrong answers come from past mix-ups, lookalikes (`KanaLooks`),
@@ -306,18 +306,21 @@ version 9 deleted the old kana cards):
   `KanaLessons.kt`): the vowels and the chart as a grid, ゛, ゜, small
   ゃ ゅ ょ, small っ, katakana, ー and ッ, borrowed sounds. It shows once
   (#1118): until one of its set's kana has been practised
-  (`KanaState.nextLesson`) or you've gone on from it, before a set or in a
-  chapter's preview (the `kana_lessons` value, `KanaState.lessonsSeen`). The vowels' lesson is set 1's intro too: each
+  (`KanaState.nextLesson`) or you've gone on from it, before its set
+  (the `kana_lessons` value, `KanaState.lessonsSeen`). The vowels' lesson is set 1's intro too: each
   vowel's row has its example word, and it goes straight to practice. A set's intro opens with its row's rule,
   worked out from the chart (`KanaCourse.introLine`: "The s row: s + each
   vowel, except し, said shi."), and ends with the worst lookalikes, each
   told apart on the later kana's set whatever row the other is in
   (`KanaLooks.notesFor`; Daniel, 2026-10-20: ぬ and め, ね and れ, る and ろ).
-  A chapter's kana preview opens with ゛'s lesson the first time a voiced
-  kana comes up, and katakana's the first time a katakana does
-  (`KanaState.previewLessons`, #299). A katakana's row, there and in a
-  set's intro, likens it to its hiragana once that's met ("ア · a, like
-  あ"), and ゛ and ゜ named in a line are drawn at kana size.
+  A katakana's row in a set's intro likens it to its hiragana once that's
+  met ("ア · a, like あ"), and ゛ and ゜ named in a line are drawn at kana
+  size.
+- Chapters don't stop to teach kana (#1147, Lesson Planner's chart plan):
+  the chapter kana previews are gone, so kana come in one order, the
+  chart's, and a kana you haven't reached in practice has romaji over it
+  in the stories until its row comes up (katakana from about the third
+  week). A preview's kana from before then stay started.
 - No kana gating. Stories show romaji (Hepburn without macrons: koohii,
   kon'ya; the particles は and へ as wa and e, from the tokenizer's
   pronunciation, `ReadingWord.particles`; in its word's colour, indigo
@@ -354,7 +357,13 @@ version 9 deleted the old kana cards):
   own, with "Tap any word to see what it means.", until you've tapped a word
   yourself (the `word_tapped` value; JWJ Lesson Planner, #843). Home leads with the next unread warm-up, ahead
   of kana practice, until all five are read; any can be left for another
-  day. Everyone else never sees them, and the main path doesn't depend on
+  day. Three are a day (#1147, Daniel chose the soft stop): with three
+  warm-ups read today, Home's card says "Good for today · Warm-up 4
+  tomorrow" with a 済 and the quick check's time, and "or one more
+  warm-up" under it; a warm-up's end page has "Good for today" (Home) as
+  its button and "One more warm-up" as a quiet link (core
+  `Suggest.warmUpsDone`). Nothing is blocked, and a check due that evening
+  leads the card. Day 2 is warm-ups 4 and 5, then Arrival 1. Everyone else never sees them, and the main path doesn't depend on
   them (the solver runs without them).
 - Kana practice lives on the Review tab: a Kana section above Today, and
   Start studying runs due kana first, then the cards. Home's Next card
@@ -390,8 +399,8 @@ version 9 deleted the old kana cards):
 - The kana lessons can be read again (#1127): the chart has a folded
   "Hiragana lessons" / "Katakana lessons" row listing that script's, each
   opening the lesson's own page with Back in place of Continue or practice.
-  All are listed, seen or not. Reading one saves nothing, so a set or
-  preview still shows its lesson the first time.
+  All are listed, seen or not. Reading one saves nothing, so a set still
+  shows its lesson the first time.
 
 Other features (all shipped):
 
@@ -744,11 +753,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   romaji over the ones not practised yet.
 - Kana pace in the stories (#180, 2026-12-03): read in order from what the
   kana prologue teaches (vowels, か さ た な rows), each chapter introduces
-  at most 4 new kana, hiragana and katakana together. A chapter's optional
-  `kana` list lets its preview introduce kana a chapter or two before the
-  text needs them (never more than two, in path order, #287); any other kana is introduced where the text first uses
-  it. The check enforces it, and the app build writes each chapter's kana
-  to `stories/kana.json` for the previews (#181).
+  at most 4 new kana, hiragana and katakana together, which now limits how
+  much new romaji a chapter adds. The check enforces it. The chapter kana
+  previews it was for are gone (#1147); a chapter's `kana` list, the
+  build's `stories/kana.json` and `StoryKana.MAX_AHEAD` go in a follow-up.
 - Grammar lessons (Daniel, 2026-10-19; #534, 2026-12-05): a lesson opens
   before whichever chapter, in any story, first uses its topic, the way new
   words do; nothing ties it to one chapter. Every topic's page has one

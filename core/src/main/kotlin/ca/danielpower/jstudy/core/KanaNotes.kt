@@ -6,8 +6,8 @@ package ca.danielpower.jstudy.core
  * one, while that kana isn't clear for you yet, gets a one-line note where it first
  * occurs (#182), as a chapter's own notes are shown. Each is noted in one
  * chapter only, whichever you opened first ([KanaNotes.pick]). Not clear
- * rather than not practised, since a chapter's kana preview practises its
- * kana with one quick check just before you read them.
+ * rather than not practised, since a kana met in practice a day or two
+ * before is still slow to read.
  */
 enum class KanaNote(val id: String, val kana: List<String>) {
     SHI("shi", listOf("し", "シ")),

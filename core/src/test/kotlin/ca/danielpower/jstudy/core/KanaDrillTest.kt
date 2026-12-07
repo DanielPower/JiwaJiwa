@@ -268,8 +268,8 @@ class KanaDrillTest {
     }
 
     @Test
-    fun `a preview starting a later set's kana doesn't hide a warm-up whose row is still new`() {
-        // A chapter preview (#212) brought in ア and か by themselves; the vowels and the k row aren't all practised.
+    fun `a later set's kana started early doesn't hide a warm-up whose row is still new`() {
+        // An older version's chapter preview (#212) brought in ア and か by themselves; the vowels and the k row aren't all practised.
         val previewed = listOf("ア", "か").associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day) }
         val state = none().copy(progress = previewed)
         for (n in 1..StoryKana.PROLOGUE_SETS) assertTrue(state.warmUpShown(n, read = false, mainRead = false), "warm-up $n")
@@ -318,7 +318,7 @@ class KanaDrillTest {
         val vowels = KanaCourse.sets[0].kana.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day) }
         assertNull(none().copy(progress = vowels).nextLesson())
         assertEquals(KanaLesson.KATAKANA, KanaState(KanaKnown.HIRAGANA, emptyMap()).nextLesson())
-        // ア started in a chapter's preview, on a day no set was: katakana still gets its lesson, without ア.
+        // ア started in an older version's chapter preview, on a day no set was: katakana still gets its lesson, without ア.
         val preview = KanaState(KanaKnown.HIRAGANA, mapOf("ア" to KanaProgress("ア", KanaStage.LEARNING, introducedDay = day + 1)), lastSetDay = day)
         assertEquals(KanaLesson.KATAKANA, preview.nextLesson())
         assertEquals(listOf("イ", "ウ", "エ", "オ"), preview.nextSet())
@@ -393,6 +393,9 @@ class KanaDrillTest {
         // ま and や are 8 together, as are ら and わ.
         assertEquals(listOf(ma, ya), through(6).today())
         assertEquals(listOf(ra, wa), through(8).today())
+        // The counts say how many sets that is, for the time each one's pages take (#1147).
+        assertEquals(2, through(6).counts(day, noon).sets)
+        assertEquals(1, through(5).counts(day, noon).sets)
         // Small っ is a set of its own right after the わ row, so it pairs with the が row: 6.
         assertEquals(listOf(tsu, ga), through(10).today())
         // Voiced rows come one a day, and the combinations, 6 each, too.
@@ -407,6 +410,7 @@ class KanaDrillTest {
         val warmUps = through(3, on = day)
         assertEquals(emptyList(), warmUps.today())
         assertEquals(0, warmUps.counts(day, noon).new)
+        assertEquals(0, warmUps.counts(day, noon).sets)
         assertFalse(warmUps.setOpens(day, noon))
         // Tomorrow, the day starts over: the t row alone, since the n row would make 10.
         assertEquals(listOf(KanaCourse.sets[3].kana), warmUps.today(day + 1))
@@ -939,10 +943,11 @@ class KanaDrillTest {
         val marks = listOf("っ", "ッ", "ー").map { KanaCourse.unit(it)!! }
         val prompts = HashSet<String>()
         for (seed in 0 until 40) {
-            val s = KanaSession(KanaState(KanaKnown.NONE, progress), day, noon, marks, random = Random(seed), preview = true)
+            val s = KanaSession(KanaState(KanaKnown.NONE, progress), day, noon, marks, random = Random(seed))
             while (true) {
                 val q = s.next() ?: break
-                prompts += q.prompt
+                // Only the marks' questions: the kana met before come up too, as checks and the gap after a miss.
+                if (q.unit.mark) prompts += q.prompt
                 s.answer(q, q.answer, 1000, noon)
             }
         }

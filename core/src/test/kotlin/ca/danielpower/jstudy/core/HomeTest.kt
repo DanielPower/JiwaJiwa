@@ -567,6 +567,24 @@ class HomeTest {
     }
 
     @Test
+    fun `after three warm-ups in a day Home says that's enough, and day two reads the other two (#1147)`() {
+        val warm4 = Candidate("warm4", newWords = 0, teachesGrammar = false)
+        fun next(c: Candidate<String>, kind: ReadKind = ReadKind.NEXT): NextUp<String> = NextUp.Read(c, kind, orReview = 0)
+        val warmUp = { c: String -> c.startsWith("warm") }
+        // Day 1: warm-ups 1 and 2 go straight on to the next; after 3, it's good for today, warm-up 4 kept as the quieter choice.
+        assertNull(Suggest.warmUpsDone(next(warm4), warmUp, readToday = 2))
+        assertEquals("warm4", Suggest.warmUpsDone(next(warm4), warmUp, readToday = 3))
+        // One more taken, the next still waits behind "Good for today".
+        assertEquals("warm5", Suggest.warmUpsDone(next(Candidate("warm5", 0, false)), warmUp, readToday = 4))
+        // Day 2 starts over: warm-ups 4 and 5, then the stories, which are never held.
+        assertNull(Suggest.warmUpsDone(next(warm4), warmUp, readToday = 0))
+        assertNull(Suggest.warmUpsDone(next(ch5), warmUp, readToday = 5))
+        // A warm-up opened and left is finished, not more; and reviews are never held.
+        assertNull(Suggest.warmUpsDone(next(warm4, ReadKind.CONTINUE), warmUp, readToday = 3))
+        assertNull(Suggest.warmUpsDone(NextUp.Review(5, backlog = false, orRead = warm4), warmUp, readToday = 3))
+    }
+
+    @Test
     fun `with kana due after a break, kana lead with a welcome back and the reviews follow in the same sitting`() {
         val next = Suggest.next(pace(reviewsDue = 73), 73, ch5, easy, anyRead = true, daysAway = 4)
         assertEquals(KanaFirst(welcomeBack = true, then = next, reviews = 73), Suggest.kanaFirst(next, daysAway = 4))

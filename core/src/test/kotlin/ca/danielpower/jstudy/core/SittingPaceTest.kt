@@ -39,6 +39,19 @@ class SittingPaceTest {
     }
 
     @Test
+    fun `each of the day's sets adds its own lesson and intro pages`() {
+        val pace = SittingPace.DEFAULT
+        val one = KanaCounts(new = 5, check = 0, clear = 0, total = 105, sets = 1)
+        // ま and や come together (#1146): two sets' pages to read, not one (#1147).
+        val paired = KanaCounts(new = 8, check = 0, clear = 0, total = 105, sets = 2)
+        assertEquals(pace.seconds(paired.copy(sets = 1), 0) + SittingPace.SET_PAGES_SECONDS, pace.seconds(paired, 0), 0.001)
+        assertEquals(pace.kanaAnswers(one) * 4.625 + SittingPace.SET_PAGES_SECONDS, pace.seconds(one, 0), 0.001)
+        // Counts from before sets were counted still read a set's pages, and checks alone none.
+        assertEquals(pace.seconds(one, 0), pace.seconds(one.copy(sets = 0), 0), 0.001)
+        assertEquals(0, KanaCounts(new = 0, check = 4, clear = 0, total = 105, sets = 0).setPages)
+    }
+
+    @Test
     fun `the words on Home take as many answers each as the sitting's cards do`() {
         val pace = SittingPace.DEFAULT
         val due = CardsDue(fresh = 12)

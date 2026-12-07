@@ -233,7 +233,7 @@ class RepositoryFixture(
 
     private fun word(id: Long): ReadingWord {
         val w = WORDS.single { it.id == id }
-        // With the extras, 見る's る is written as kana, for a kana preview to find.
+        // With the extras, 見る's る is written as kana, as the reader shows its okurigana.
         val ruby = if (extras && w.kanji == "見る") listOf(Ruby("見", "み"), Ruby("る", null)) else listOf(Ruby(w.kanji, w.kana))
         return ReadingWord(w.kanji, w.kanji, w.kana, WordKind.WORD, w.id, emptyList(), ruby)
     }

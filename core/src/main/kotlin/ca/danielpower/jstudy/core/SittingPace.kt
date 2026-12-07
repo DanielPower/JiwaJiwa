@@ -35,7 +35,7 @@ data class SittingPace(
 
     private fun kanaSeconds(kana: KanaCounts?): Double = kana?.let {
         val asks = kanaAnswers(it)
-        asks * kanaSeconds + asks * kanaMisses * MISS_SECONDS + if (it.bringsSet) SET_PAGES_SECONDS else 0.0
+        asks * kanaSeconds + asks * kanaMisses * MISS_SECONDS + it.setPages * SET_PAGES_SECONDS
     } ?: 0.0
 
     /**
@@ -62,7 +62,7 @@ data class SittingPace(
          */
         val DEFAULT = SittingPace(kanaSeconds = 4.0, cardSeconds = 7.0, kanaMisses = 0.125, cardMisses = 0.125)
 
-        /** A new set's lesson and intro pages, read before its first question. */
+        /** A new set's lesson and intro pages, read before its first question: each of the day's sets has its own (#1147). */
         const val SET_PAGES_SECONDS = 30.0
 
         /** Reading a missed kana's right answer, on top of the question's own time. */
