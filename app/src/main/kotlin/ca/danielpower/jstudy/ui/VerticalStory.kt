@@ -165,7 +165,7 @@ fun VerticalStory(
         // below its longest name. A quote that runs on carries on a cell lower,
         // or near the top after a name too long to set the run by (#1184).
         val nameParts = remember(reading) { reading.labels.map { it?.let(reading::nameParts) } }
-        val longestName = rows * Speech.MAX_NAME - NAME_GAP
+        val longestName = Speech.longestName(rows.toFloat(), NAME_GAP)
         val nameLengths = remember(nameParts, longestName) {
             val lengths = reading.speakers.zip(nameParts).mapNotNull { (name, parts) -> if (name == null || parts == null) null else name to parts.sumOf { it.length.toDouble() }.toFloat() }.toMap()
             Speech.columns(reading.speakers, longestName) { lengths[it] ?: 0f }
@@ -176,7 +176,7 @@ fun VerticalStory(
                 val names = nameRows[piece.p]
                 if (names == null) VerticalRun(piece.chars, piece.paragraphStart, glued = piece.note)
                 else {
-                    val wrap = if (nameLengths[piece.p]!! > longestName) 1 else names + 1
+                    val wrap = if (Speech.nameAbove(nameLengths[piece.p]!!, rows.toFloat(), NAME_GAP)) 1 else names + 1
                     VerticalRun(piece.chars, piece.paragraphStart, indent = names, wrapIndent = wrap, glued = piece.note)
                 }
             }

@@ -60,6 +60,16 @@ object RubyFit {
 /** The words of paragraph [paragraph] that make up one line. */
 data class TextLine(val paragraph: Int, val words: IntRange)
 
+/**
+ * A paragraph's lines, by word index, as [HorizontalText.spoken] breaks it.
+ * With its speaker's name [above] the quote, [lines] starts with an empty
+ * line, the name's own, so pages count it.
+ */
+data class SpokenLines(val lines: List<IntRange>, val above: Boolean)
+
+/** A paragraph's lines a sentence at a time, as [HorizontalText.sentenceLines] breaks it; the first sentence's start with the name's empty line when it's [above]. */
+data class SentenceLines(val sentences: List<List<IntRange>>, val above: Boolean)
+
 /** Line and page breaking for horizontal text, with the same rules as [VerticalText]. */
 object HorizontalText {
     /**
@@ -117,19 +127,20 @@ object HorizontalText {
      * line, #656, or a wrapped line starting with closing punctuation, a small
      * kana or ー, as 」 does when it can't hang after a hanging ！, #972)
      * where the full width wouldn't, the name goes on a line of
-     * its own above the quote instead: the first line is then empty, and the
-     * quote starts at the margin. So does a [column] past [Speech.MAX_NAME]
-     * of the line, however much room is left (#1184). Narration (a [column] of 0) is simply
+     * its own above the quote instead ([SpokenLines.above]), and the quote
+     * starts at the margin. So does a name [Speech.nameAbove] puts there,
+     * however much room is left (#1184). Narration (a [column] of 0) is simply
      * [scriptLines].
      */
-    fun spoken(words: List<FlowWord>, maxWidth: Float, column: Float, em: Float): List<IntRange> {
-        if (column <= 0f || words.isEmpty()) return scriptLines(words, maxWidth, 0f, em)
+    fun spoken(words: List<FlowWord>, maxWidth: Float, column: Float, em: Float): SpokenLines {
+        if (column <= 0f || words.isEmpty()) return SpokenLines(scriptLines(words, maxWidth, 0f, em), above = false)
         val hang = em
-        val room = column <= maxWidth * Speech.MAX_NAME && maxWidth - column - em >= MIN_QUOTE * em
+        val room = !Speech.nameAbove(column, maxWidth) && maxWidth - column - em >= MIN_QUOTE * em
         val beside = if (room) scriptLines(words, maxWidth, column, em) else null
-        if (beside != null && !breaksBadly(words, beside, maxWidth, column, column + em, hang)) return beside
-        val above = listOf(0 until 0) + lines(words, maxWidth, wrapIndent = em, hang = hang)
-        return if (beside == null || !breaksBadly(words, above.drop(1), maxWidth, 0f, em, hang)) above else beside
+        if (beside != null && !breaksBadly(words, beside, maxWidth, column, column + em, hang)) return SpokenLines(beside, above = false)
+        val above = lines(words, maxWidth, wrapIndent = em, hang = hang)
+        return if (beside == null || !breaksBadly(words, above, maxWidth, 0f, em, hang)) SpokenLines(listOf(0 until 0) + above, above = true)
+        else SpokenLines(beside, above = false)
     }
 
     /**
@@ -162,24 +173,27 @@ object HorizontalText {
      * last one. The first sentence is set as [spoken] sets it; the rest
      * start where its wrapped lines do, so a quote's later sentences stay in
      * line after its speaker's name. Each sentence's lines, by word index
-     * in [words].
+     * in [words], and whether the name is set above them.
      */
-    fun sentenceLines(words: List<FlowWord>, sentences: List<IntRange>, maxWidth: Float, column: Float, em: Float): List<List<IntRange>> {
-        if (sentences.isEmpty()) return listOf(spoken(words, maxWidth, column, em))
+    fun sentenceLines(words: List<FlowWord>, sentences: List<IntRange>, maxWidth: Float, column: Float, em: Float): SentenceLines {
+        if (sentences.isEmpty()) return spoken(words, maxWidth, column, em).let { SentenceLines(listOf(it.lines), it.above) }
         val ranges = sentences.mapIndexed { k, s -> if (k == sentences.size - 1) s.first until words.size else s }
         var indent = 0f
-        return ranges.mapIndexed { k, range ->
+        var above = false
+        val all = ranges.mapIndexed { k, range ->
             val part = words.subList(range.first, range.last + 1)
             val lines = if (k == 0) {
-                spoken(part, maxWidth, column, em).also { first ->
-                    val above = first.firstOrNull()?.isEmpty() == true
+                spoken(part, maxWidth, column, em).let { first ->
+                    above = first.above
                     indent = if (column <= 0f) 0f else (if (above) 0f else column) + em
+                    first.lines
                 }
             } else {
                 lines(part, maxWidth, indent = indent, wrapIndent = indent, hang = em)
             }
             lines.map { r -> if (r.isEmpty()) r else (r.first + range.first)..(r.last + range.first) }
         }
+        return SentenceLines(all, above)
     }
 
     /**

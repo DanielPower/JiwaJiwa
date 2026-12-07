@@ -149,12 +149,22 @@ data class Speech(val speaker: String?, val text: String) {
         const val MAX_NAME = 0.375f
 
         /**
+         * The longest a speaker's name, with [gap] after it, may be beside its
+         * quote in a line or column [room] long. Every layout decides with
+         * this (#1184).
+         */
+        fun longestName(room: Float, gap: Float = 0f): Float = room * MAX_NAME - gap
+
+        /** Whether a name [name] long goes above its quote, in a line or column [room] long; see [longestName]. */
+        fun nameAbove(name: Float, room: Float, gap: Float = 0f): Boolean = name > longestName(room, gap)
+
+        /**
          * For each paragraph, the widest speaker name in its run of dialogue:
          * the paragraphs around it with speakers, unbroken by narration. A
          * run's quotes all start in line, and a long name only widens its own
-         * run. Null for narration. A name wider than [max] ([MAX_NAME] of the
-         * line) widens nothing: its paragraph gets its own width, so a page
-         * knows to set it apart, and the others line up without it (#1184).
+         * run. Null for narration. A name wider than [max] ([longestName])
+         * widens nothing: its paragraph gets its own width, so a page knows
+         * to set it apart, and the others line up without it (#1184).
          */
         fun columns(speakers: List<String?>, max: Float = Float.MAX_VALUE, width: (String) -> Float): List<Float?> {
             val out = MutableList<Float?>(speakers.size) { null }

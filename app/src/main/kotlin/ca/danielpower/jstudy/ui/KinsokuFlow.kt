@@ -20,8 +20,8 @@ import ca.danielpower.jstudy.core.Speech
  * Given a [quoteSize], it's a line of dialogue set as the reader sets one
  * ([HorizontalText.scriptLines]): the first child is the speaker's name, and
  * the quote after it, in text that size, wraps a character in from where it
- * started rather than under the name. A name past [Speech.MAX_NAME] of the
- * width has the quote under it instead, as in the reader (#1184).
+ * started rather than under the name. A name [Speech.nameAbove] sets apart
+ * has the quote under it instead, as in the reader (#1184).
  */
 @Composable
 internal fun KinsokuFlow(modifier: Modifier = Modifier, quoteSize: TextUnit = TextUnit.Unspecified, content: @Composable () -> Unit) {
@@ -35,10 +35,10 @@ internal fun KinsokuFlow(modifier: Modifier = Modifier, quoteSize: TextUnit = Te
         val quote = placeables.drop(first)
         val words = quote.mapIndexed { i, p -> FlowWord((measurables[first + i].parentData as? FlowText)?.text.orEmpty(), p.width.toFloat()) }
         val maxWidth = if (constraints.hasBoundedWidth) constraints.maxWidth.toFloat() else Float.MAX_VALUE
-        val above = spoken && column > maxWidth * Speech.MAX_NAME
+        val above = spoken && Speech.nameAbove(column.toFloat(), maxWidth)
         val lines = when {
             words.isEmpty() -> emptyList()
-            above -> HorizontalText.spoken(words, maxWidth, column.toFloat(), em.toFloat()).drop(1)
+            above -> HorizontalText.spoken(words, maxWidth, column.toFloat(), em.toFloat()).lines.drop(1)
             else -> HorizontalText.scriptLines(words, maxWidth, column.toFloat(), em.toFloat())
         }
         // Where the quote starts: under a long name, else on the name's own line.
