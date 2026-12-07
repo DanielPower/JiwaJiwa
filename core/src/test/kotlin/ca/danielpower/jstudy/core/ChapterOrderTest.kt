@@ -19,12 +19,13 @@ class ChapterOrderTest {
      * Reads as Home and a chapter's Next offer (core [Suggest]), [DAYS] study days of up to [LIMIT] new
      * words each, past which only a chapter with nothing new; knowing [known] words and [met] grammar at
      * the start. Once a chapter of [forget] is read, its words are unknown again until a chapter teaches them,
-     * as for a learner whose stories changed under them. An approximation of the app's Repository: no
+     * as for a learner whose stories changed under them. Without [withLibrary] the library stories aren't read.
+     * An approximation of the app's Repository: no
      * reviews, no kana, no library ranking.
      */
-    private fun walk(tools: StoryTools, known: Set<Long>, met: Set<String>, forget: Map<String, Set<Long>> = emptyMap()): Walk {
+    private fun walk(tools: StoryTools, known: Set<Long>, met: Set<String>, forget: Map<String, Set<Long>> = emptyMap(), withLibrary: Boolean = true): Walk {
         val catalog = tools.catalog
-        val series = catalog.series.filter { !it.prologue }
+        val series = catalog.series.filter { !it.prologue && (withLibrary || it.kind != StoryKind.LIBRARY) }
         val stories = series.map { it.chapters }
         val needs = { c: Chapter -> tools.needs.getValue(c.story.id) }
         val library = series.indices.filter { series[it].kind == StoryKind.LIBRARY }.toSet()
@@ -162,8 +163,10 @@ class ChapterOrderTest {
         // else you read would teach them, and the chapters after it wait for it. It opens anyway, lessons first.
         // Words each chapter uses that no other story does: forgetting enough of them, after reading the chapter
         // before, leaves it nothing to learn them from but its own later chapters. Two such chapters, in two stories.
+        // Library stories are left out of this test, in the words and in the walk, so a library story that reuses
+        // a core word can't re-teach what the walk forgot or take a chapter's words out of "only its own story's".
         fun only(series: PathSeries, c: Chapter): Set<Long> {
-            val elsewhere = tools.catalog.series.filter { it != series }.flatMap { it.chapters }
+            val elsewhere = tools.catalog.series.filter { it != series && it.kind != StoryKind.LIBRARY }.flatMap { it.chapters }
                 .flatMapTo(HashSet()) { o -> tools.needs.getValue(o.story.id).words.mapNotNull { it.wordId } }
             val needs = tools.needs.getValue(c.story.id)
             return needs.words.mapNotNull { it.wordId }.filter { it !in elsewhere }.distinct().take(needs.allowance + 1).toSet()
@@ -173,10 +176,10 @@ class ChapterOrderTest {
                 only(series, c).takeIf { it.size > tools.needs.getValue(c.story.id).allowance }?.let { Triple(series, c, it) }
             }
         }.take(2)
-        assertEquals(2, picks.size, "two chapters with enough words only their stories use")
+        assertEquals(2, picks.size, "two foundation or core chapters with enough words that no other foundation or core story uses")
         val stuck = picks.map { it.second.story.id }
         val forget = picks.associate { (series, c, words) -> series.chapters[c.number - 2].story.id to words }
-        val walk = walk(tools, emptySet(), emptySet(), forget)
+        val walk = walk(tools, emptySet(), emptySet(), forget, withLibrary = false)
         assertEquals(stuck.toSet(), walk.unstuck)
         assertEquals(emptyList(), outOfOrder(tools, walk))
         val read = walk.read.map { it.story.id }.toSet()
