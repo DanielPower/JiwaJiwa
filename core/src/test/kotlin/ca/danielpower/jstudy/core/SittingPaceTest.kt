@@ -152,6 +152,7 @@ class SittingPaceTest {
         val pace = SittingPace(kanaSeconds = 4.0, cardSeconds = 10.0, kanaMisses = 0.125, cardMisses = 0.125)
         val before = ArrayList<Int>()
         val after = ArrayList<Int>()
+        val fresh = ArrayList<Int>()
         val real = ArrayList<Double>()
         for ((i, m) in week.withIndex()) {
             val (sitting, kana) = sit(i + 2, m)
@@ -166,10 +167,13 @@ class SittingPaceTest {
             val old = (kana.new * 3 + kana.check) * 4.0 + SittingPace.SET_PAGES_SECONDS + words * 1.6 * 7.0
             before += kotlin.math.ceil(old / 60).toInt()
             after += Suggest.sittingMinutes(kana, words, pace, due)
+            fresh += Suggest.sittingMinutes(kana, words, due = due)
             real += sitting.seconds / 60
         }
         // Home said 3, 6, 5, 7, 7, 7 on JWJ Student's week; the old sum here, with each day's set counted, a minute more.
         assertEquals(listOf(4, 7, 5, 8, 7, 8), before)
         assertEquals(listOf(5, 10, 7, 11, 9, 10), after, "sittings took $real minutes")
+        // A new learner, with no answers of their own yet: the default pace, 7 s a card.
+        assertEquals(listOf(5, 9, 7, 9, 8, 9), fresh)
     }
 }
