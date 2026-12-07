@@ -141,8 +141,10 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
         if (reviewFirst) Review(main = true)
         if (go != null) {
             val open = { vm.openStory(go.storyId, anyway = pace != null) }
-            if (go.warmUpsDone) {
+            val done = go.warmUpsDone
+            if (done != null) {
                 // Day one's warm-ups are done (#1147): Home leads, as its card does, and the next warm-up is there if wanted.
+                warmUpStopLine(done.newKana)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 PrimaryButton(onClick = vm::goHome, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(GOOD_FOR_TODAY) }
                 TextButton(onClick = open, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                     Text(ONE_MORE_WARM_UP, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -200,6 +202,10 @@ internal fun LibraryOpenedLink(title: String, modifier: Modifier = Modifier, onC
 
 /** The end page's main button once the day's warm-ups are done, as Home's card says (#1147). */
 internal const val GOOD_FOR_TODAY = "Good for today"
+
+/** Why the day's warm-ups are a good place to stop (#1175), with the [newKana] today really brought; nothing if none. */
+internal fun warmUpStopLine(newKana: Int): String? =
+    if (newKana > 0) "$newKana new kana is enough for one day. They'll stick better after a night's sleep." else null
 
 /** The quieter way on past it: the next warm-up, now. */
 internal const val ONE_MORE_WARM_UP = "One more warm-up"

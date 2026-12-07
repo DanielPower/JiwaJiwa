@@ -1260,11 +1260,11 @@ class Repository internal constructor(
         )
     }
 
-    /** The warm-up [next] offers when today's warm-ups are done ([Suggest.warmUpsDone], #1147). */
-    private fun warmUpsDone(next: NextUp<ChapterEntry>, path: List<SeriesEntry>, today: Long): ChapterEntry? {
+    /** Whether today's warm-ups are done, [next] offering another ([Suggest.warmUpsDone], #1147). */
+    private fun warmUpsDone(next: NextUp<ChapterEntry>, path: List<SeriesEntry>, today: Long): WarmUpsDone? {
         val clock = clock()
         val readToday = path.sumOf { s -> s.chapters.count { it.warmUp && it.story.readAt?.let(clock::dayOf) == today } }
-        return Suggest.warmUpsDone(next, { it.warmUp }, readToday)
+        return Suggest.warmUpsDone(next, { it.warmUp }, readToday)?.let { WarmUpsDone(it, kanaState().newOn(today)) }
     }
 
     /** The path story waiting on words while Home's card [next] offers another story to read ([pathWaitsOnWords], #946). */
@@ -1327,7 +1327,7 @@ class Repository internal constructor(
         if (current != null && pace(now).over(current.newWords)) {
             EndNext(current.item, overLimit = true, nothingNew = home?.takeIf { it.story.id != current.item.story.id })
         } else {
-            EndNext(home, overLimit = false, nothingNew = null, warmUpsDone = warmUpsDone(up, storyPath(), clock().dayOf(now)) != null)
+            EndNext(home, overLimit = false, nothingNew = null, warmUpsDone = warmUpsDone(up, storyPath(), clock().dayOf(now)))
         }
     }
 
@@ -1335,7 +1335,7 @@ class Repository internal constructor(
      * Where a chapter's end page goes ([endNext]): [chapter], past today's limit when [overLimit], or [nothingNew] instead.
      * [warmUpsDone] when it's a warm-up and today's are done, as Home's card says (#1147).
      */
-    data class EndNext(val chapter: ChapterEntry?, val overLimit: Boolean, val nothingNew: ChapterEntry?, val warmUpsDone: Boolean = false)
+    data class EndNext(val chapter: ChapterEntry?, val overLimit: Boolean, val nothingNew: ChapterEntry?, val warmUpsDone: WarmUpsDone? = null)
 
     /** The library's genres, in the order Read shows them (#684). */
     fun genres(): List<Genre> = catalog.genres

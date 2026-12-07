@@ -97,6 +97,7 @@ import ca.danielpower.jstudy.core.CardsDue
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.data.Dashboard
 import ca.danielpower.jstudy.data.RecentItem
+import ca.danielpower.jstudy.data.WarmUpsDone
 import ca.danielpower.jstudy.data.Repository
 import ca.danielpower.jstudy.core.SeriesEntry
 import java.time.LocalDate
@@ -238,13 +239,14 @@ private fun kanaLeading(d: Dashboard): KanaCounts? {
 
 /**
  * Home's card once the day's warm-ups are done (#1147): "Good for today", with a 済 and no button, the next
- * warm-up tomorrow, and "or one more warm-up" for anyone who wants it; nothing waits.
+ * warm-up tomorrow, why today's enough ([warmUpStopLine]), and "or one more warm-up" for anyone who wants it;
+ * nothing waits.
  */
-internal fun warmUpsDoneContent(next: ChapterEntry, kana: KanaCounts?, pine: Color, open: () -> Unit): NextContent = NextContent(
+internal fun warmUpsDoneContent(done: WarmUpsDone, kana: KanaCounts?, pine: Color, open: () -> Unit): NextContent = NextContent(
     GOOD_FOR_TODAY,
     pine,
-    "${shortName(next)} tomorrow",
-    kanaCheckLine(kana) ?: "Today's kana come back tomorrow for a quick check",
+    "${shortName(done.next)} tomorrow",
+    listOfNotNull(warmUpStopLine(done.newKana), kanaCheckLine(kana) ?: "Today's kana come back tomorrow for a quick check").joinToString("\n"),
     null,
     ONE_MORE_WARM_UP.lowercase(),
     open,
@@ -314,7 +316,7 @@ internal fun NextContent.naming(branch: SeriesEntry?, genre: String? = null, ope
 
 @Composable
 private fun NextCard(d: Dashboard, vm: AppViewModel) {
-    val story = d.warmUpsDone?.let { w -> warmUpsDoneContent(w, d.kana, MaterialTheme.washi.pine) { vm.openStory(w.story.id) } }
+    val story = d.warmUpsDone?.let { w -> warmUpsDoneContent(w, d.kana, MaterialTheme.washi.pine) { vm.openStory(w.next.story.id) } }
         ?: nextContent(d.next, d, vm).naming(d.branch, d.branchGenre) { vm.openStory(it) }
     val kana = kanaLeading(d)
     val c = if (kana == null) story else {

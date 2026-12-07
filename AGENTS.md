@@ -364,7 +364,9 @@ version 9 deleted the old kana cards):
   tomorrow" with a 済 and the quick check's time, and "or one more
   warm-up" under it; a warm-up's end page has "Good for today" (Home) as
   its button and "One more warm-up" as a quiet link (core
-  `Suggest.warmUpsDone`). Nothing is blocked, and a check due that evening
+  `Suggest.warmUpsDone`). Both give a reason to stop, with the new kana
+  today really brought: "15 new kana is enough for one day. They'll stick
+  better after a night's sleep." (#1175). Nothing is blocked, and a check due that evening
   leads the card. Day 2 is warm-ups 4 and 5, then Arrival 1. Everyone else never sees them, and the main path doesn't depend on
   them (the solver runs without them).
 - Kana practice lives on the Review tab: a Kana section above Today, and
