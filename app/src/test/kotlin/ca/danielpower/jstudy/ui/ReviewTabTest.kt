@@ -21,7 +21,7 @@ class ReviewTabTest {
         assertTrue(dayOne.kanaBeforeWords)
         assertFalse(dayOne.studyDaysShown)
         assertEquals("Practice kana", kanaButton(dayOne.kanaBeforeWords))
-        assertEquals("Word reviews start after your first story", beforeFirstLine(null, dayOne.kanaBeforeWords))
+        assertEquals("Word reviews start after your first story", beforeFirstLine(null, dayOne.learnsKana))
     }
 
     @Test
@@ -47,7 +47,7 @@ class ReviewTabTest {
 
     @Test
     fun `a chapter left part way is still named`() {
-        assertEquals("Finish Ch. 1 to start reviewing its words", beforeFirstLine("Ch. 1", kanaWaiting = true))
+        assertEquals("Finish Ch. 1 to start reviewing its words", beforeFirstLine("Ch. 1", learnsKana = true))
     }
 
     @Test
@@ -60,8 +60,8 @@ class ReviewTabTest {
 
     @Test
     fun `with warm-ups, the lines name the chapter after them, as they add no words`() {
-        assertEquals("Word reviews start after Arrival 1", beforeFirstLine(null, kanaWaiting = true, "Arrival 1"))
-        assertEquals("Reviews start after Arrival 1", beforeFirstLine(null, kanaWaiting = false, "Arrival 1"))
+        assertEquals("Word reviews start after Arrival 1", beforeFirstLine(null, learnsKana = true, "Arrival 1"))
+        assertEquals("Reviews start after Arrival 1", beforeFirstLine(null, learnsKana = false, "Arrival 1"))
         assertEquals("Read Arrival 1", beforeFirstButton(null, "Arrival 1"))
         assertEquals("Your words will show here once you've read Arrival 1.", noWordsLine("Arrival 1"))
     }
@@ -77,12 +77,21 @@ class ReviewTabTest {
 
     @Test
     fun `with no kana waiting, reviews still start after your first story`() {
-        for (kana in listOf(null, waiting.copy(new = 0, later = 5))) {
-            val summary = dayOne.copy(kana = kana)
-            assertTrue(summary.beforeFirstWord)
+        val summary = dayOne.copy(kana = null)
+        assertTrue(summary.beforeFirstWord)
+        assertFalse(summary.kanaBeforeWords)
+        assertTrue(summary.studyDaysShown)
+        assertEquals("Reviews start after your first story", beforeFirstLine(null, summary.learnsKana))
+    }
+
+    @Test
+    fun `once you've practised kana, only the word reviews haven't started`() {
+        val doneForNow = dayOne.copy(kana = waiting.copy(new = 0, later = 5), kanaToday = true)
+        val tomorrow = dayOne.copy(kana = waiting.copy(new = 0, learning = 5))
+        val allClear = dayOne.copy(kana = null, kanaLearned = 105)
+        for (summary in listOf(doneForNow, tomorrow, allClear)) {
             assertFalse(summary.kanaBeforeWords)
-            assertTrue(summary.studyDaysShown)
-            assertEquals("Reviews start after your first story", beforeFirstLine(null, summary.kanaBeforeWords))
+            assertEquals("Word reviews start after Arrival 1", beforeFirstLine(null, summary.learnsKana, "Arrival 1"))
         }
     }
 }

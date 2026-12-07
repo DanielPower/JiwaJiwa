@@ -224,7 +224,7 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
             if (beforeFirst) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        beforeFirstLine(summary.unfinished?.let { shortName(it.item) }, kanaFirst, summary.afterWarmUps?.let { storyChapter(it.chapter) }),
+                        beforeFirstLine(summary.unfinished?.let { shortName(it.item) }, summary.learnsKana, summary.afterWarmUps?.let { storyChapter(it.chapter) }),
                         style = if (kanaFirst) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.headlineSmall,
                         fontWeight = if (kanaFirst) FontWeight.Normal else FontWeight.Bold,
                         textAlign = TextAlign.Center,
@@ -385,6 +385,9 @@ internal val Summary.beforeFirstWord: Boolean get() = !anythingDue && !started
 /** Kana are waiting and no word has been started, so kana are all there is to study. */
 internal val Summary.kanaBeforeWords: Boolean get() = beforeFirstWord && (kana?.due ?: 0) > 0
 
+/** Whether you learn kana here, so you may have had kana reviews: "reviews" alone would deny them (#1197). */
+internal val Summary.learnsKana: Boolean get() = kana != null || kanaLearned > 0
+
 /** The study days and their Stats link, left out while only kana wait and no day has a mark yet; a chapter read gives one. */
 internal val Summary.studyDaysShown: Boolean get() = !kanaBeforeWords || answersPerDay.isNotEmpty() || readDays.isNotEmpty()
 
@@ -392,10 +395,10 @@ internal val Summary.studyDaysShown: Boolean get() = !kanaBeforeWords || answers
  * The Review tab's line before any word's been started; [unfinished] names a chapter left part way, and
  * [afterWarmUps] the chapter to read after the kana warm-ups, which add no words (#1112).
  */
-internal fun beforeFirstLine(unfinished: String?, kanaWaiting: Boolean, afterWarmUps: String? = null): String {
+internal fun beforeFirstLine(unfinished: String?, learnsKana: Boolean, afterWarmUps: String? = null): String {
     if (unfinished != null) return "Finish $unfinished to start reviewing its words"
-    // With kana to practice above it, only the word reviews are waiting.
-    return "${if (kanaWaiting) "Word reviews" else "Reviews"} start after ${afterWarmUps ?: "your first story"}"
+    // Kana reviews may be under way already; it's the word reviews that haven't started.
+    return "${if (learnsKana) "Word reviews" else "Reviews"} start after ${afterWarmUps ?: "your first story"}"
 }
 
 /** The button under it; [next] names the chapter after the warm-ups, once they're all read. */
@@ -1025,7 +1028,10 @@ private fun DoneScreen(summary: Summary, moreProduction: Boolean, onStudyMore: (
     }
 }
 
-/** Cards each of the next seven days opens with, new ones too (#752), as bars under their weekdays. */
+/**
+ * Cards each of the next seven days opens with, new ones too (#752), as bars under their weekdays.
+ * Headed as word reviews, since kana checks aren't counted (#1197).
+ */
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
 private fun ComingUp(days: List<Int>, today: Long) {
@@ -1035,7 +1041,7 @@ private fun ComingUp(days: List<Int>, today: Long) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // The totals go under the heading when large text leaves no room beside it.
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            SectionLabel("Coming up", Modifier.align(Alignment.CenterVertically).padding(end = 8.dp))
+            SectionLabel("Word reviews coming\u00A0up", Modifier.align(Alignment.CenterVertically).padding(end = 8.dp))
             Text(
                 buildAnnotatedString {
                     withStyle(SpanStyle(color = verdigris, fontWeight = FontWeight.Bold)) { append("${days.firstOrNull() ?: 0}") }

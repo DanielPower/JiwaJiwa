@@ -516,18 +516,22 @@ Other features (all shipped):
   review heatmap, a link to the Stats page
   (recall, forecast, per-level progress) and Start studying, with the word
   cards due as a badge on the tab; kana are never added in, and while
-  only kana wait it's a dot (app `TabBadge`, #927). Its "Coming up" and the Stats forecast count
-  every card a day would open with, new English → Japanese cards and the
-  budget too, so "48 tomorrow" is tomorrow's queue once today's is done
-  (#752). Before any word is started it says reviews
+  only kana wait it's a dot (app `TabBadge`, #927). Its "Word reviews coming up" and the Stats
+  forecast count every card a day would open with, new English → Japanese
+  cards and the budget too, so "48 tomorrow" is tomorrow's queue once
+  today's is done (#752). Kana checks aren't in it, as they turn on how you
+  answer tonight and the daily cap, so the heading says words (#1197).
+  Before any word is started it says reviews
   start after your first story, with "Read your first story" in place of
   Study more (2026-10-19). While kana wait too, the button says Practice
   kana, the line is "Word reviews start after your first story" in ordinary
-  text, and Coming up is left out, as are Study days and Stats until a day
+  text, and the forecast is left out, as are Study days and Stats until a day
   has a mark, such as a warm-up read (#603). Warm-ups add no words, so for
   a learner with them these lines and Home's empty Words box name the
-  chapter after them ("Reviews start after Arrival 1"), and once all five
-  are read the button is "Read Arrival 1" and opens it (#1112).
+  chapter after them ("Word reviews start after Arrival 1"), and once all five
+  are read the button is "Read Arrival 1" and opens it (#1112). Anyone who
+  learns kana here reads "Word reviews", whether or not any are waiting:
+  "Reviews" alone would deny the kana ones (`Summary.learnsKana`, #1197).
 - Home (Daniel, 2026-10-17, layout "Journal"): one next-step card with a
   quiet blue "or ..." line under it (`core/Home.kt` `Suggest`): reviews
   first once due reviews reach the review nudge ("Catch up on reviews" only
@@ -1083,7 +1087,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   gone: such a chapter is now simply open.) The Read tab ends with a folded
   "Locked for now · N" list of the stories not open yet, each with why its first
   chapter is locked; tapping one shows the same sheet (2026-10-19). "Coming up"
-  means only the Review tab's forecast (#301).
+  means only the Review tab's forecast (#301, "Word reviews coming up").
 - Grammar comes in as topics (one or more related points, like から/まで),
   at most one per chapter, met whole: a chapter that uses only まで opens
   the から / まで lesson. Whichever chapter you reach first that uses a
