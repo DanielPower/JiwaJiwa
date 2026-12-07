@@ -854,10 +854,10 @@ internal object Grammar {
             listOf(Step(false) { it.pos == "形容詞" && it.pos2 == "非自立" && it.base in setOf("やすい", "にくい", "づらい") }),
         )
         // The special verbs of honorific speech. いらっしゃいませ is the set phrase "welcome", a word, and the
-        // なさい of 寝なさい is ～なさい; おる after て is ～ている (しております).
+        // なさい of 寝なさい is ～なさい. おります after て (しております) is a word of its own, the humble いる (#1159).
         point(
             "keigo", "敬語", 4, "honorific speech",
-            "Special verbs for guests, bosses and strangers at work: some raise the other person (いらっしゃる for 来る, おっしゃる for 言う), some lower you (参る, 申す).",
+            "Staff use it with guests, and anyone with a boss or a stranger at work, never with friends. Some verbs raise the other person (いらっしゃる for 来る, おっしゃる for 言う), some lower you (参る, 申す, いたす for する, おる for いる).",
             "平田と申します。", "My name is Hirata.",
             listOf(Step(false) { it.isKeigo }),
             after = { next -> next == null || !(next.pos == "助動詞" && next.base == "ます" && next.form.startsWith("命令")) },

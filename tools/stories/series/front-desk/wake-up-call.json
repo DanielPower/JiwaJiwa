@@ -1,7 +1,7 @@
 {
   "title": "The wake-up call",
   "plot": "A week in, Chisato is on the late desk with Shingo when a guest, Tomita-san, phones down: she wants a wake-up call at five, sung, because nothing else wakes her, and tomorrow is her daughter's wedding. Neither of them can sing. At half past four Hirata-san is already at the desk, and at five the three of them sing her a children's morning song down the phone, Shingo too high, Hirata-san too low and Chisato too loud.",
-  "senses": {"伺う": "to hear"},
+  "senses": {"伺う": 3},
   "meets": [
     {"name": "富田さん", "about": "A guest, about sixty, in Kyoto for her daughter's wedding", "voice": "woman", "pitch": 0.95}
   ],

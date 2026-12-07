@@ -2353,24 +2353,20 @@
     "points": [
       "keigo"
     ],
-    "summary": "敬語 is for guests, bosses and strangers at work, never for friends. Special verbs raise the other person, or lower you.",
+    "summary": "Staff use 敬語 with guests, and anyone uses it with a boss or a stranger at work, never with friends. Its verbs raise them or lower you.",
     "parts": [
       [
-        "今日から、どうぞよろしくお願いいたします。",
-        "I look forward to working with you, starting today."
+        "では、すぐに、パンを用意いたします。",
+        "Then I'll get some bread ready right away."
       ],
-      "Use a raising verb for what the other person does, and a lowering one for what you do: いらっしゃいます, he's coming; 参ります, I'm coming. します, do, lowered, is いたします. All of them still take ます.",
-      [
-        "明日、平田から、電話いたします。",
-        "Hirata will call you tomorrow."
-      ],
-      "To a guest, your own side is lowered too, even your boss: say 平田, with no さん. 知っている, about the other person, is ご存知: ご存知ですか, do you know?"
+      "Hirata, the manager, says this to Hotta-san, a guest. What he'll do himself he lowers: いたします is します, do, lowered. What a guest does is raised: いらっしゃいます, he's coming, but 参ります, I'm coming. All of them still take ます.",
+      "A boss is raised too. Chisato, who's new, asks Hirata 召し上がりましたか, have you eaten?, and gives her own name lowered: チサトと申します."
     ],
     "forms": {
       "head": [
         "Plain",
         "Raise them",
-        "Lower me"
+        "Lower you"
       ],
       "rows": [
         [
@@ -2413,6 +2409,7 @@
     },
     "more": [
       "Some phrases are learned whole, as words: いらっしゃいませ, welcome; かしこまりました, certainly; 申し訳ございません, I'm terribly sorry.",
+      "To a guest, your own side is lowered too, even your boss, who loses the さん after their name. 知っている, about the other person, is ご存知: ご存知ですか, do you know?",
       "敬語 keeps a distance. With a friend it sounds cold, or like a joke."
     ],
     "unmet": [
@@ -2432,7 +2429,9 @@
       "いただく",
       "伺う",
       "かしこまりました",
-      "申し訳ございません"
+      "申し訳ございません",
+      "召し上がりましたか",
+      "チサトと申します"
     ],
     "unmet_why": "The table and notes show each verb with its pair, before the stories bring every one in; lessons make no cards."
   }

@@ -173,7 +173,9 @@ Study and scheduling:
   their own, inline on an English → Japanese card's front, the end page and
   the pane's first line, and on the quiet line under the meaning on a card's
   back, from an explicit list (俺 "I; me (male, casual)", 私 "I; me (polite;
-  casual for women)"; core `SenseNotes`, Lesson Planner, #882), unless a
+  casual for women)"; core `SenseNotes`, Lesson Planner, #882); so do the
+  verbs of 敬語, saying which way they go (参る "to go; to come (lowers
+  you)", いらっしゃる "to come; to go; to be (raises them)", #1159), unless a
   chapter pins one gloss, shown as pinned both ways (浴びる "to dash over
   oneself (e.g. water)", `stories/glosses.json`, #768); the word's
   page and the reader's pane keep it whole, the pinned gloss first. A use the reader's repairs

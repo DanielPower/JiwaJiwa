@@ -1,6 +1,7 @@
 {
   "title": "Hirata-san",
   "plot": "The manager, Hirata-san, is back, and he really does speak only in honorifics, to Chisato too. At the desk he teaches her the two kinds of words: ones that raise the guest and ones that lower yourself. Then Hotta-san comes down to ask what there is for his bird's breakfast, and Hirata-san, without a flicker, asks what the bird would like to eat, in his best honorifics. The bird learns the word before Chisato does.",
+  "entries": {"おる": 1577985},
   "meets": [
     {"name": "平田さん", "about": "The hotel's manager, about fifty; speaks only in honorifics, even to his staff", "voice": "man", "pitch": 0.9}
   ],
@@ -10,9 +11,9 @@
     [["本当に、敬語だ。", "It really was honorifics."], ["普通、支配人は、新しく入った若い人に、敬語は使わない。", "Normally a manager doesn't use honorifics with a young new hire."], ["シンゴの話では、平田さんは、もう二十年も、このホテルで働いているらしい。", "According to Shingo, Hirata-san had worked at this hotel for twenty years already."]],
     [["チサト|「チサトです！よろしくお願いします！」", "\"I'm Chisato! Nice to meet you!\""], ["私の声は、また大きすぎた。", "My voice was too loud again."]],
     [["平田さん|「チサトさん。お客様がいらっしゃったら、最初の言葉は。」", "\"Chisato-san. When a guest arrives, the first thing you say is…?\""], ["チサト|「いらっしゃいませ、です。」", "\"'Irasshaimase.'\""], ["平田さん|「はい。正しいです。」", "\"Yes. That's right.\""]],
-    [["それから、平田さんは、ゆっくり説明した。", "Then Hirata-san explained, slowly."]],
-    [["平田さん|「お客様のすることには、上げる言葉を使います。」", "\"For what a guest does, we use words that raise them.\""], ["平田さん|「来る、行く、いるは、いらっしゃる。食べるは、召し上がる。」", "\"Come, go and be are irassharu. Eat is meshiagaru.\""], ["平田さん|「私たちのすることには、下げる言葉を使います。」", "\"For what we do, we use words that lower ourselves.\""], ["平田さん|「言うは、申す。」", "\"Say is mousu.\""]],
-    [["平田さん|「では、チサトさんも、お客様に、名前を言ってみてください。」", "\"Now, Chisato-san, try telling a guest your name.\""], ["チサト|「…チサトと、申します。」", "\"…My name is Chisato.\""], ["平田さん|「はい。とても良いです。」", "\"Yes. Very good.\""]],
+    [["それから、平田さんは、短く説明した。", "Then Hirata-san explained, briefly."]],
+    [["平田さん|「お客様のすることには、上げる言葉を使います。お客様の『食べる』は、『召し上がる』。」", "\"For what a guest does, we use words that raise them. A guest's 'taberu' is 'meshiagaru.'\""], ["平田さん|「私たちのすることには、下げる言葉を使います。私たちの『言う』は、『申す』。」", "\"For what we do, we use words that lower ourselves. Our 'iu' is 'mousu.'\""]],
+    [["私は、さっきの大きな声を思い出して、もう一度、小さい声で言った。", "I remembered how loud I'd been, and said it again, quietly."], ["チサト|「…チサトと、申します。」", "\"…My name is Chisato.\""], ["平田さん|「はい。とても良いです。」", "\"Yes. Very good.\""]],
     [["私は、ノートに書いた。", "I wrote it in my notebook."], ["上げる言葉と、下げる言葉。", "Words that raise, and words that lower."], ["お客様は上で、私は下。", "The guest goes up, and I go down."], ["もう、頭がいっぱいだ。", "My head was already full."]],
     [["私は、少し考えてから、聞いてみた。", "I thought for a moment, then tried a question."], ["チサト|「平田さんは、朝ご飯、召し上がりましたか。」", "\"Have you had breakfast, Hirata-san?\""], ["平田さん|「はい。チサトさん、よくできました。」", "\"Yes. Well done, Chisato-san.\""], ["平田さんは、少しだけ笑った。", "Hirata-san smiled, just a little."]],
     [["そこへ、堀田さんが、箱を持って、階段を降りてきた。", "Just then, Hotta-san came down the stairs with his box."]],

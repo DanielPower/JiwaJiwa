@@ -1,6 +1,6 @@
 {
   "title": "The room with the view",
-  "plot": "In the autumn Sugimoto-san, about seventy-five, checks into the room with the view of the hills, as she has every autumn for thirty years, but this year alone: her husband died in the spring. Late that night Chisato finds her sitting by the desk, unable to sleep. She starts with the words of the desk, then stops, sits beside her and just talks. Sugimoto-san tells her about the husband who always booked that room and sang badly at the window, and laughs, and cries a little. In the morning she says she'll come back next year, on her own, to see Chisato.",
+  "plot": "In the autumn Sugimoto-san, about seventy-five, checks into the room with the view of the hills, as she has every autumn for thirty years, but this year alone: her husband died in the spring. Late that night Chisato finds her sitting by the desk, unable to sleep. She starts with the words of the desk, then stops, leaves the honorifics behind with the desk, sits beside her and just talks, as one person to another. Sugimoto-san tells her about the husband who always booked that room and sang badly at the window, and laughs, and cries a little. In the morning she says she'll come back next year, on her own, to see Chisato.",
   "meets": [
     {"name": "杉本さん", "about": "A guest, about seventy-five; she has stayed every autumn for thirty years, and this year comes alone", "voice": "woman", "pitch": 0.85}
   ],
@@ -12,12 +12,12 @@
     [["その夜、遅く。", "Late that night."], ["フロントの前の椅子に、杉本さんが座っていた。", "Mrs. Sugimoto was sitting in the chair in front of the desk."], ["何もしないで、窓の外を見ている。", "Doing nothing, just looking out the window."]],
     [["チサト|「杉本様。温かいお茶は、いかがですか。」", "\"Mrs. Sugimoto. Could I get you a hot cup of tea?\""], ["杉本さん|「ありがとう。でも、大丈夫です。」", "\"Thank you. But I'm all right.\""], ["杉本さん|「ちょっと、眠れなくて。」", "\"I just can't sleep.\""]],
     [["私は、次の言葉を考えた。", "I thought about what to say next."], ["敬語の、正しい言葉。", "The right words, in proper honorifics."], ["でも、今、この人に必要なのは、それじゃない。", "But that wasn't what this woman needed right now."]],
-    [["私は、フロントから出て、杉本さんの隣に座った。", "I came out from behind the desk and sat down beside her."], ["チサト|「私も、ここに座ってもいいですか。」", "\"Can I sit here with you?\""], ["杉本さん|「…ええ、どうぞ。」", "\"…Yes, please do.\""]],
+    [["私は、フロントから出た。", "I came out from behind the desk."], ["敬語は、フロントに置いてきた。", "I left the honorifics there."], ["チサト|「隣、座ってもいいですか。」", "\"Mind if I sit with you?\""], ["杉本さん|「…ええ、どうぞ。」", "\"…Yes, please do.\""], ["私は、杉本さんの隣に座った。", "I sat down beside her."]],
     [["しばらく、二人で窓の外を見ていた。", "For a while we both looked out the window."], ["それから、杉本さんが、ゆっくり話し始めた。", "Then Mrs. Sugimoto slowly began to talk."]],
     [["杉本さん|「夫はね、いつも、あの部屋を予約したの。」", "\"My husband always booked that room.\""], ["杉本さん|「窓から、山が一番きれいに見えるからって。」", "\"He said you could see the hills best from its window.\""], ["杉本さん|「そして、いつも、窓の前で、歌を歌うの。すごく下手な歌。」", "\"And every year he'd sing at that window. Terribly.\""]],
-    [["チサト|「下手、ですか。」", "\"Terribly?\""], ["杉本さん|「ええ。とっても下手。」", "\"Oh, yes. Truly awful.\""], ["杉本さん|「平田さんも、夫の歌は、よくご存知よ。」", "\"Hirata-san knows all about my husband's singing too.\""], ["杉本さんは、笑った。", "She laughed."], ["それから、少し泣いた。", "Then she cried a little."]],
+    [["チサト|「え、下手だったんですか。」", "\"Oh, he was bad?\""], ["杉本さん|「ええ。とっても下手。」", "\"Oh, yes. Truly awful.\""], ["杉本さん|「平田さんも、夫の歌は、よくご存知よ。」", "\"Hirata-san knows all about my husband's singing too.\""], ["杉本さんは、笑った。", "She laughed."], ["それから、少し泣いた。", "Then she cried a little."]],
     [["私は、何も言わなかった。", "I didn't say anything."], ["隣に、座っていただけだ。", "I just sat there beside her."]],
-    [["杉本さん|「一人で来るのは、怖かったの。」", "\"I was afraid to come on my own.\""], ["杉本さん|「でも、来てよかった。あなたと話せて。」", "\"But I'm glad I came. I got to talk with you.\""], ["チサト|「私も、杉本さんと話せて、よかったです。」", "\"I'm glad I got to talk with you too, Sugimoto-san.\""]],
+    [["杉本さん|「一人で来るのは、怖かったの。」", "\"I was afraid to come on my own.\""], ["杉本さん|「でも、来てよかった。あなたと話せて。」", "\"But I'm glad I came. I got to talk with you.\""], ["チサト|「私も。杉本さんと話せて、よかったです。」", "\"Me too. I'm glad I got to talk with you, Sugimoto-san.\""]],
     [["次の朝、杉本さんは、フロントに来た。", "The next morning, Mrs. Sugimoto came to the desk."], ["杉本さん|「来年も、また来ます。一人でも。」", "\"I'll come again next year. Even on my own.\""], ["杉本さん|「今度は、あなたに会いに。」", "\"This time, to see you.\""]],
     [["杉本さんが出かけてから、平田さんが、私を見た。", "After she'd gone, Hirata-san looked at me."], ["何も言わなかった。", "He didn't say anything."], ["でも、平田さんは、いつもより少し長く、頭を下げていた。", "But he held his bow a little longer than usual."]]
   ]
