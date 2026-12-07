@@ -68,6 +68,8 @@ class PaneSpeechTest {
         val node = compose.onNode(hasAnyText).fetchSemanticsNode()
         assertEquals(LiveRegionMode.Polite, node.config[SemanticsProperties.LiveRegion])
         assertEquals(listOf("きた, to come"), texts())
+        // It sits on top of the card, so there's nothing a double tap on it could do.
+        assertEquals(null, node.config.getOrNull(SemanticsActions.OnClick))
     }
 
     @Test

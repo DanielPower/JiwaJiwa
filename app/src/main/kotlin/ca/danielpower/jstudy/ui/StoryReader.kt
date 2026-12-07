@@ -314,11 +314,13 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                 }
             }
         }
+        // Built once a note, not on every page turn or line read aloud while it's open.
+        val noteSaid = remember(openNote, reading) { openNote?.let { WordSpeech.note(it, reading.noteRuns) } }
         // By place, not text: the next of 人、人、人 is said again too.
         val (token, saying) = when {
             menu -> "menu" to AnnotatedString(READER_SETTINGS)
             audio -> "audio" to AnnotatedString(if (noVoice) NO_VOICE else READING_SPEED)
-            openNote != null -> note to WordSpeech.note(openNote, reading.noteRuns)
+            noteSaid != null -> note to noteSaid
             open?.sentence == true -> open to AnnotatedString(openSentence?.translation ?: NO_TRANSLATION)
             else -> speaks?.let { Triple(open?.p, open?.i, followed?.id) } to opened
         }

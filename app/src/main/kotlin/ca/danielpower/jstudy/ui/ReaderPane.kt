@@ -167,7 +167,8 @@ internal fun NoteCard(notes: List<List<LessonPiece>>, reading: StoryReading, fam
             for ((n, pieces) in notes.withIndex()) {
                 if (n > 0) Spacer(Modifier.height(8.dp))
                 // One stop a paragraph, not one a word or punctuation mark.
-                FlowRow(Modifier.fillMaxWidth().readAsOne(spokenNote(pieces, reading.noteRuns), emptyList(), {})) {
+                val said = remember(pieces, reading.noteRuns) { spokenNote(pieces, reading.noteRuns) }
+                FlowRow(Modifier.fillMaxWidth().readAsOne(said, emptyList(), {})) {
                     // How much of this piece went with the Japanese before it.
                     var drop = 0
                     for ((k, piece) in pieces.withIndex()) {
