@@ -58,6 +58,12 @@ internal fun patternName(title: String): String =
         }
     }
 
+/**
+ * The pattern as the reader's empty pane names it: held whole ([patternName]), or as written where [romaji] sets
+ * the line a word at a time, which keeps a word whole itself and couldn't read one with joiners in it.
+ */
+internal fun hintForms(forms: String, romaji: Boolean): String = if (romaji) forms else patternName(forms)
+
 /** Whether a Grammar row puts its English under the pattern: when the screen is tight, or the name is long enough that a caption beside it would wrap it. */
 internal fun stackGrammarRow(title: String, tight: Boolean): Boolean = tight || title.length > 10
 

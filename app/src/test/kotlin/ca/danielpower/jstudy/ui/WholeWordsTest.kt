@@ -17,9 +17,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.GraphicsMode
 import org.junit.Test
 
 @RunWith(RobolectricTestRunner::class)
+// Real text layout: Robolectric's default never wraps a line.
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WholeWordsTest {
     @get:Rule val compose = composeRuleWithActivity()
 
@@ -37,31 +40,47 @@ class WholeWordsTest {
         assertEquals("More on ～⁠た", wholeWords("More on ～た"))
     }
 
-    // The widths and text sizes at which some line ends right after a ～.
-    private fun tildeEnds(text: (String) -> String): List<String> {
-        val line = "食べたい: ～たい want to ›"
-        var width by mutableStateOf(100)
+    // The widths and text sizes, from [from] dp wide, at which some line of [shown] ends where [bad] says it mustn't.
+    private fun badBreaks(shown: String, size: Int = 22, from: Int = 60, bad: (end: Int) -> Boolean): List<String> {
+        var width by mutableStateOf(from)
         var scale by mutableStateOf(1f)
         var layout: TextLayoutResult? = null
-        val shown = text(line)
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
-                Box(Modifier.width(width.dp)) { Text(shown, fontSize = 22.sp, onTextLayout = { layout = it }) }
+                Box(Modifier.width(width.dp)) { Text(shown, fontSize = size.sp, onTextLayout = { layout = it }) }
             }
         }
-        val bad = mutableListOf<String>()
-        for (s in listOf(1f, 2f)) for (w in 60..400 step 3) {
+        val found = mutableListOf<String>()
+        var wrapped = false
+        for (s in listOf(1f, 2f)) for (w in from..400 step 3) {
             compose.runOnIdle { scale = s; width = w }
             compose.waitForIdle()
             val l = layout!!
-            if ((0 until l.lineCount).any { shown.getOrNull(l.getLineEnd(it, visibleEnd = true) - 1) == '～' }) bad += "scale $s, ${w}dp"
+            wrapped = wrapped || l.lineCount > 1
+            if ((0 until l.lineCount).any { bad(l.getLineEnd(it, visibleEnd = true)) }) found += "scale $s, ${w}dp"
         }
-        return bad
+        assertEquals("nothing wrapped, so nothing was checked", true, wrapped)
+        return found
     }
 
     @Test
     fun `no line breaks right after a tilde at any text size or width`() {
-        assertEquals(emptyList<String>(), tildeEnds(::wholeWords))
+        val shown = wholeWords("食べたい: ～たい want to ›")
+        assertEquals(emptyList<String>(), badBreaks(shown) { shown.getOrNull(it - 1) == '～' })
+    }
+
+    @Test
+    fun `the empty pane's hint never splits its grammar pattern`() {
+        val forms = hintForms("～てほしい", romaji = false)
+        val shown = "Blue is this chapter's grammar, $forms (want someone to)."
+        val inside = shown.indexOf(forms).let { it + 1 until it + forms.length }
+        // At the pane's text size, from a width the pattern fits in at twice that.
+        assertEquals(emptyList<String>(), badBreaks(shown, size = 14, from = 200) { it in inside })
+    }
+
+    @Test
+    fun `a hint set a word at a time for romaji keeps its pattern as written`() {
+        assertEquals("～てほしい", hintForms("～てほしい", romaji = true))
     }
 
     @Test
