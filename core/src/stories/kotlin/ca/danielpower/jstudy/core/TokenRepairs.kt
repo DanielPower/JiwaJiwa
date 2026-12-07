@@ -53,6 +53,9 @@ internal object TokenRepairs {
         "時" to Morpheme("時", "名詞", "接尾", "助数詞", "*", "*", "時", "じ"),
     )
 
+    /** Name suffixes, as a note names them on their own (see the repair), with their readings. */
+    private val NAME_SUFFIXES = mapOf("さん" to "さん", "ちゃん" to "ちゃん", "くん" to "くん", "さま" to "さま", "様" to "さま")
+
     /** Counted nouns the tokenizer keeps whole, a number and its counter in one token: 一つ, ひとり. */
     private val COUNTED = setOf("一つ", "二つ", "三つ", "1つ", "１つ", "2つ", "２つ", "ひとつ", "ふたつ", "一人", "二人", "ひとり", "ふたり")
 
@@ -894,6 +897,13 @@ internal object TokenRepairs {
         // note about 時 the word, とき, can't name it alone: line pins don't reach a note, so it says it in a phrase (その時).
         Repair("a counter named on its own", "万") {
             if (tokens.all { it === t || it.pos == "記号" }) NAMED_ALONE[t.surface] else null
+        },
+        // A name's suffix a note names on its own (ちゃん is a friendly さん), the whole of its run of Japanese, is the
+        // suffix, as it is after a name: alone, the tokenizer takes it for a noun, so ちゃん read as the obsolete
+        // 父 "dad", さん as 三 and 様 as よう (#1023).
+        Repair("a name's suffix named on its own", "ちゃん") {
+            val said = NAME_SUFFIXES[t.surface]
+            if (said != null && t.pos == "名詞" && tokens.all { it === t || it.pos == "記号" }) t.copy(pos2 = "接尾", pos3 = "人名", base = t.surface, reading = said) else null
         },
         // ます quoted with です (「です、ます」) is the ending, not 鱒, a trout.
         Repair("ます quoted with です", "「です、ます」は大事。") {
