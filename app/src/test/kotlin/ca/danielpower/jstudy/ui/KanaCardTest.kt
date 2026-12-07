@@ -11,7 +11,6 @@ import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.SittingPace
 import ca.danielpower.jstudy.core.StepGap
-import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.StoryRow
 import ca.danielpower.jstudy.core.Suggest
 import org.junit.Assert.assertEquals
@@ -21,9 +20,9 @@ import org.junit.Test
 
 /** Home's card while kana lead (#842): one sitting, one time, and the chapter named with its story. */
 class KanaCardTest {
-    private fun chapter(series: String, number: Int, chapters: Int = 12): Candidate<ChapterEntry> {
+    private fun chapter(series: String, number: Int, chapters: Int = 12, prologue: Boolean = false): Candidate<ChapterEntry> {
         val stories = (1..chapters).map { PathStory("$series/$it", "Part $it", "", emptyList()) }
-        val path = PathSeries(series, series, "", emptyList(), stories.mapIndexed { n, s -> Chapter(s, n + 1, null, emptyList()) }, kind = StoryKind.FOUNDATION)
+        val path = PathSeries(series, series, "", emptyList(), stories.mapIndexed { n, s -> Chapter(s, n + 1, null, emptyList()) }, prologue = prologue)
         val c = path.chapters[number - 1]
         return Candidate(ChapterEntry(path, c, StoryRow(number.toLong(), c.story.id), StepGap(emptyList(), emptyList(), 0), null), 3, false)
     }
@@ -111,5 +110,33 @@ class KanaCardTest {
     fun `a chapter left part way is one to finish, and a one-chapter story goes by its title`() {
         assertEquals("finish Arrival 9 first", card(NextUp.Read(arrival9, ReadKind.CONTINUE, 0)).alt)
         assertEquals("read Ramen Night first", card(NextUp.Read(chapter("Ramen Night", 1, chapters = 1), ReadKind.NEXT, 0)).alt)
+    }
+
+    @Test
+    fun `on day two the warm-up's own sitting checks yesterday's kana first, so the card names both in that order (#1171)`() {
+        val warm4 = chapter("Kana Prologue", 4, chapters = 5, prologue = true)
+        val next = NextUp.Read(warm4, ReadKind.NEXT, orReview = 0)
+        val yesterday = KanaCounts(new = 5, check = 15, clear = 0, total = 105, learning = 15)
+        // Opening it runs the checks, then its row: one tap, so no kana card leads in its place.
+        assertNull(kanaLeading(next, yesterday, warmUpsDone = false, warmUpPractice = true))
+        assertEquals("Kana check, then Warm-up 4", checksThenWarmUp(warm4.item, yesterday, warmUpPractice = true))
+        // Nothing to check: just the warm-up.
+        assertNull(checksThenWarmUp(warm4.item, yesterday.copy(check = 0), warmUpPractice = true))
+        assertNull(kanaLeading(next, yesterday.copy(check = 0), warmUpsDone = false, warmUpPractice = true))
+        // A chapter is never titled so.
+        assertNull(checksThenWarmUp(arrival9.item, yesterday, warmUpPractice = true))
+    }
+
+    @Test
+    fun `a warm-up that opens straight on its lines lets due checks lead, but not new kana alone`() {
+        val warm4 = chapter("Kana Prologue", 4, chapters = 5, prologue = true)
+        val next = NextUp.Read(warm4, ReadKind.NEXT, orReview = 0)
+        val yesterday = KanaCounts(new = 5, check = 15, clear = 0, total = 105, learning = 15)
+        assertEquals(yesterday, kanaLeading(next, yesterday, warmUpsDone = false, warmUpPractice = false))
+        assertNull(checksThenWarmUp(warm4.item, yesterday, warmUpPractice = false))
+        assertNull(kanaLeading(next, yesterday.copy(check = 0), warmUpsDone = false, warmUpPractice = false))
+        // Once the day's warm-ups are done, kana due lead (#1147); before a chapter, as ever (#842).
+        assertEquals(yesterday, kanaLeading(next, yesterday, warmUpsDone = true, warmUpPractice = true))
+        assertEquals(checks, kanaLeading(NextUp.Read(arrival9, ReadKind.NEXT, 0), checks, warmUpsDone = false, warmUpPractice = false))
     }
 }
