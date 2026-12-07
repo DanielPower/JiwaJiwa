@@ -1,10 +1,12 @@
 package ca.danielpower.jstudy.core
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import java.io.File
@@ -662,11 +664,13 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         out
     }
 
+    /** A new word as a summary lists it: 来る (くる, N5). */
+    private fun summaryWord(w: StepWord) = w.wordId?.let(lexicon::entry)?.let { e ->
+        if (Kana.isKana(w.lemma)) "${w.lemma} (${level(e.jlpt)})" else "${w.lemma} (${e.kana}, ${level(e.jlpt)})"
+    } ?: "${w.lemma} (no entry)"
+
     /** What a story's summary says: enough to write its next chapter without reading the rest. */
     fun summary(series: PathSeries): String = buildString {
-        fun word(w: StepWord) = w.wordId?.let(lexicon::entry)?.let { e ->
-            if (Kana.isKana(w.lemma)) "${w.lemma} (${level(e.jlpt)})" else "${w.lemma} (${e.kana}, ${level(e.jlpt)})"
-        } ?: "${w.lemma} (no entry)"
         val steps = walk(series)
         val own = steps.filter { it.own }
         appendLine("# ${series.title}")
@@ -702,7 +706,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
             appendLine()
             appendLine("- ${s.needs.running} words; ${s.gap.words.size} new of ${s.gap.allowance} allowed.")
             for (topic in s.topics.mapNotNull(catalog::topic)) appendLine("- Teaches ${topic.title} (`${topic.id}`).")
-            if (s.gap.words.isNotEmpty()) appendLine("- New: ${s.gap.words.joinToString(", ", transform = ::word)}.")
+            if (s.gap.words.isNotEmpty()) appendLine("- New: ${s.gap.words.joinToString(", ", transform = ::summaryWord)}.")
             kana[c.story.id]?.takeIf { it.isNotEmpty() }?.let { appendLine("- New kana: ${it.joinToString(" ")}.") }
         }
         val last = steps.last()
@@ -844,9 +848,30 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     /** Where each topic is first met ([StoryCatalog.introductions]). */
     val introductions: Map<String, List<String>> by lazy { catalog.introductions(needs) }
 
+    /**
+     * changes.json: each chapter's new words, lessons (by title), new kana and allowance, as its story's summary lists
+     * them, by chapter id. The Story changes comment (.github/scripts/story_changes.py) compares these, not the
+     * summaries' wording. A chapter listed in two stories is in two summaries; it takes the later summary's, by file
+     * name, as reading the summaries in order did.
+     */
+    fun changes(): String {
+        val chapters = LinkedHashMap<String, JsonObject>()
+        for (series in catalog.series.sortedBy { "${it.id}.md" }) for (s in walk(series).filter { it.own }) {
+            chapters.remove(s.chapter.story.id)
+            chapters[s.chapter.story.id] = buildJsonObject {
+                putJsonArray("words") { s.gap.words.forEach { add(summaryWord(it)) } }
+                putJsonArray("lessons") { s.topics.mapNotNull(catalog::topic).forEach { add(it.title) } }
+                putJsonArray("kana") { kana[s.chapter.story.id].orEmpty().forEach { add(it) } }
+                put("new", s.gap.words.size)
+                put("allowed", s.gap.allowance)
+            }
+        }
+        return buildJsonObject { putJsonObject("chapters") { chapters.forEach { (id, c) -> put(id, c) } } }.toString() + "\n"
+    }
+
     /** Every file the tools write, with what goes in it. */
     fun outputs(): Map<File, String> =
-        mapOf(File(reports(root), "coverage.md") to coverage()) +
+        mapOf(File(reports(root), "coverage.md") to coverage(), File(reports(root), "changes.json") to changes()) +
             catalog.series.associate { File(reports(root), "${it.id}.md") to summary(it) }
 
     override fun close() = conn.close()

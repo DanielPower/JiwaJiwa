@@ -27,7 +27,7 @@ has no tokenizer of its own: what the check passes is exactly what it shows.
 
 ## Generated reports
 
-The tools write two kinds of report into `core/build/reports/stories/`.
+The tools write these reports into `core/build/reports/stories/`.
 Neither is committed (#742: committed copies went stale on main when story
 pull requests merged close together).
 
@@ -35,6 +35,7 @@ pull requests merged close together).
 | --- | --- |
 | `<story>.md` | A story's summary, by its id: the cast so far, each chapter's plot, words, new words, lessons and kana, and every word and grammar topic known by the end. |
 | `coverage.md` | How many of the most common words the stories use, the words left (most common first), and the grammar points left. |
+| `changes.json` | Each chapter's new words, lessons, kana and allowance, as its summary lists them: what the Story changes comment on a pull request compares (`.github/scripts/story_changes.py`), so rewording a summary can't hide a change. |
 
 To read main's without building anything, take them from the
 `generated-docs` branch, which CI rewrites after each push to main that
