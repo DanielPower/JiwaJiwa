@@ -60,6 +60,11 @@ data class ChapterEntry(
      * drop it from Continue with no word why (#534).
      */
     val keptOpen: Boolean = false,
+    /**
+     * You've opened it: read it, left it part way or read its lesson before it. Unlike [keptOpen], never set
+     * because its library story opens whole by its words (#706), so a scene that waits ([sceneWaits]) still waits (#1183).
+     */
+    val opened: Boolean = false,
     /** For a chapter a gated topic locks ([StepGap.gated]): how many of the most common words you've started. */
     val common: Int = 0,
     /**
@@ -219,12 +224,13 @@ fun lessonsThen(titles: List<String>, chapter: String): String = when (titles.si
  * The stories set in the foundation's scenes that wait on the chapter they carry on from (`from`): not read yet,
  * nor at your level, and the story not started. They continue that scene with its cast, introducing no one, so
  * until then they stay off the library and Nothing new however well your words cover them (Lesson Planner, #711).
+ * Opening whole by its words (#706) isn't starting it: only a chapter you've [ChapterEntry.opened] is (#1183).
  */
 fun sceneWaits(path: List<SeriesEntry>): Set<String> {
     val passed = path.flatMap { it.chapters }.filter { it.read || it.atLevel }.mapTo(HashSet()) { it.chapter.story.id }
     return path.filter { e ->
         e.series.kind == StoryKind.LIBRARY && e.series.setInFoundation && e.series.from?.let { it !in passed } == true &&
-            e.chapters.none { it.read || it.keptOpen }
+            e.chapters.none { it.read || it.opened }
     }.mapTo(HashSet()) { it.series.id }
 }
 

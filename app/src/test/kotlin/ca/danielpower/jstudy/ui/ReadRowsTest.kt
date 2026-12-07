@@ -457,5 +457,10 @@ class ReadRowsTest {
         assertEquals(emptySet<String>(), sceneWaits(listOf(series("house", read = 1), sora, curry)))
         assertEquals(emptySet<String>(), sceneWaits(listOf(series("house", atLevel = true), sora, curry)))
         assertEquals(emptySet<String>(), sceneWaits(listOf(house, series("sora", read = 1, library = true, from = "house/1"), curry)))
+
+        // Open whole by its words (#706) isn't started: it still waits (#1183). Left part way or its lesson read, it doesn't.
+        fun sora(change: (ChapterEntry) -> ChapterEntry) = sora.copy(chapters = sora.chapters.map(change))
+        assertEquals(setOf("sora"), sceneWaits(listOf(house, sora { it.copy(keptOpen = true) }, curry)))
+        assertEquals(emptySet<String>(), sceneWaits(listOf(house, sora { it.copy(keptOpen = true, opened = true) }, curry)))
     }
 }
