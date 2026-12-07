@@ -39,24 +39,24 @@ fun startReason(start: PathStart, before: String? = null, invite: Boolean = fals
 
 /**
  * "Ch. 4 · Easy read" for a story whose open chapters
- * have nothing new, starting at [next]; "Easy read · nothing new" with one
+ * have nothing new, starting at [next]; just "Easy read" with one
  * chapter. Null when something open in it is new.
  */
 fun easyRead(entry: SeriesEntry, next: ChapterEntry?): String? {
     if (next?.nothingNew != true) return null
     if (entry.chapters.any { it.ready && !it.read && !it.atLevel && !it.nothingNew }) return null
-    return if (entry.series.single) "Easy read · nothing new" else "Ch. ${next.chapter.number} · Easy read"
+    return if (entry.series.single) "Easy read" else "Ch. ${next.chapter.number} · Easy read"
 }
 
 /** The row of kana a warm-up teaches, before its lines: あ い う え お for the first. */
 fun warmUpKana(entry: ChapterEntry): List<String> =
     if (entry.warmUp) KanaCourse.sets.getOrNull(entry.chapter.number - 1)?.kana.orEmpty() else emptyList()
 
-/** What's new in a chapter: "3 new words" and its grammar topic, or that nothing is. A warm-up's is its kana. */
+/** What's new in a chapter: "3 new words" and its grammar topic, or "Easy read" when nothing is. A warm-up's is its kana. */
 fun newLabel(entry: ChapterEntry): String {
     if (entry.warmUp) return "New kana: " + warmUpKana(entry).joinToString(" ")
     val words = entry.gap.words.size
-    if (words == 0 && entry.newTopic == null) return "Nothing new"
+    if (words == 0 && entry.newTopic == null) return "Easy read"
     return listOfNotNull(
         words.takeIf { it > 0 }?.let { if (it == 1) "1 new word" else "$it new words" },
         entry.newTopic?.let(::topicLabel),

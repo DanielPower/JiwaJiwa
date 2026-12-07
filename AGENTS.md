@@ -508,7 +508,7 @@ Other features (all shipped):
   First Term grew from one chapter to eight): its first open one leads once
   as "New chapters · Sora's First Term continues", and all of them are
   recorded then (`AddedChapters.appended`); with every word known, even
-  at your level, it's "… continues · easy read" (#430). Chapters added to the end of a
+  at your level, it's "… continues · Easy read" (#430). Chapters added to the end of a
   story you hadn't finished come in order and are never called new.
   A chapter of one story listed inside another never counts, as
   it's often skipped, unless it was moved there and the move is declared:
@@ -872,9 +872,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   when it taught none and the page says you knew every word, "You've already met
   today's new words. The next chapter adds more.", so the two lines agree,
   `limitLine`, #1061), and Home's nothing-new pick is
-  a quiet second link, "or read The wait · nothing new" (`Repository.endNext`,
+  a quiet second link, "or read The wait · Easy read" (`Repository.endNext`,
   #994); Home itself still offers the nothing-new pick. Nothing is ever locked
-  by it. The meter reads "5 of about 20 words today" within the guide and "40 new words today" past it, never "40 of 20" (`Pace.todayLine`); the Read tab's heading for chapters with nothing new is "Chapters with no new words" and Home's card "Next · no new words", so neither contradicts "That's 21 new today" above it.
+  by it. The meter reads "5 of about 20 words today" within the guide and "40 new words today" past it, never "40 of 20" (`Pace.todayLine`); the Read tab's heading for chapters with nothing new is "Easy reads" and Home's card "Next · Easy read", so neither contradicts "That's 21 new today" above it. An open chapter with nothing new is called "Easy read" everywhere it's labelled: Home, the Read cards, the story page, the end page's links and the reader's empty pane (#1131, JWJ Orchestrator); only a line under a grammar lesson says "no new words".
   Unlocked production cards in reviews fill what's left of the limit.
 - The path starts at the first chapter with something new to you: a word
   to learn, grammar not met or kana you didn't read at setup (core

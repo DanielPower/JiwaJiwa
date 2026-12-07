@@ -201,7 +201,7 @@ private fun CastChip(name: String, dashed: Boolean = false) {
     )
 }
 
-/** A chapter row's "what's new" short enough to trail it even on a narrow phone: "Ready", "3 new". */
+/** A chapter row's "what's new" short enough to trail it even on a narrow phone: "Easy read", "3 new". */
 private const val SHORT_NEWS = 12
 
 /** A read chapter's tick, read as "Read" rather than "check mark". */
@@ -225,7 +225,7 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
         val words = entry.gap.words.size
         wholeWords(
             if (entry.warmUp) warmUpKana(entry).joinToString(" ")
-            else listOfNotNull(if (words > 0) "$words new" else null, entry.newTopic?.let(::topicLabel)).joinToString(" · ").ifEmpty { "Ready" },
+            else listOfNotNull(if (words > 0) "$words new" else null, entry.newTopic?.let(::topicLabel)).joinToString(" · ").ifEmpty { "Easy read" },
         )
     }
     val stacked = largeText() || (tightRows() && (news?.length ?: 0) > SHORT_NEWS)

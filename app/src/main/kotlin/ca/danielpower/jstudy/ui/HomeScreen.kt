@@ -492,7 +492,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     "Next · grammar lesson",
                     colors.secondary,
                     lessonsThen(e.lessons.map { it.title }, shortName(e)),
-                    seriesLine(e, c, lesson = true),
+                    seriesLine(e, c),
                     open,
                     alt,
                     altClick,
@@ -511,16 +511,16 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                         e.movedIn -> addedTo(e)
                         else -> "Just added to ${e.series.title}"
                     } +
-                        if (c.teachesGrammar) ", with a grammar lesson" else if (e.nothingNew) " · easy read" else "",
+                        if (c.teachesGrammar) ", with a grammar lesson" else if (e.nothingNew) " · Easy read" else "",
                     open,
                     alt,
                     altClick,
                 )
                 ReadKind.NOTHING_NEW -> NextContent(
-                    "Next · no new words",
+                    "Next · Easy read",
                     colors.onSurfaceVariant,
                     chapterName(e),
-                    // Never a word count under "Nothing new": side by side they read as this chapter's (#374).
+                    // Never a word count under "Easy read": side by side they read as this chapter's (#374).
                     listOfNotNull(
                         if (e.movedIn) addedTo(e) else e.series.title.takeIf { !e.series.single },
                         if (d.pace.atLimit) "a break from new words today" else "the next chapter has more new words than a day needs",
@@ -614,18 +614,18 @@ internal fun shortName(e: ChapterEntry) = when {
 }
 
 /** The story it's in and what's new in it: "The Share House · 4 new words", or a warm-up's kana. */
-private fun seriesLine(e: ChapterEntry, c: Candidate<ChapterEntry>, lesson: Boolean = false) =
+private fun seriesLine(e: ChapterEntry, c: Candidate<ChapterEntry>) =
     if (e.warmUp) "${e.series.title} · ${warmUpKana(e).joinToString(" ")}, then a short read"
-    else newWordsLine(e.series.title.takeIf { !e.series.single }, c.newWords, lesson)
+    else newWordsLine(e.series.title.takeIf { !e.series.single }, c.newWords, c.teachesGrammar)
 
 /**
- * "Arrival · 4 new words". With none, "nothing new", but under a grammar lesson
- * that reads as contradicting it, so there it's "no new words" (#656).
+ * "Arrival · 4 new words". With none, "Easy read" (#1131), but a chapter with a
+ * grammar [lesson] has something to learn, so there it's "no new words" (#656).
  */
 internal fun newWordsLine(series: String?, newWords: Int, lesson: Boolean): String = listOfNotNull(
     series,
     when (newWords) {
-        0 -> if (lesson) "no new words" else "nothing new"
+        0 -> if (lesson) "no new words" else "Easy read"
         1 -> "1 new word"
         else -> "$newWords new words"
     },

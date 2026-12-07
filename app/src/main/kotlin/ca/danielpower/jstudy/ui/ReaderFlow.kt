@@ -292,7 +292,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         }
         val nothingNew = end.nothingNew?.let {
             val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
-            NextStep(it.story.id, "or read $name · nothing new")
+            NextStep(it.story.id, "or read $name · Easy read")
         }
         val step = NextStep(next.story.id, pace.withNew(label, adds(next)), overLimit = end.overLimit, nothingNew = nothingNew)
         // A story that branches off here, as a quiet second way on (#295); Next stays the main one.
@@ -346,7 +346,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
             // With no next chapter, something with nothing new to read.
             val rest = if (next != null) null else nothingNew(repo.storyPath()).firstOrNull { it.story.id != story.id }?.let {
                 val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
-                NextStep(it.story.id, "Next: $name · nothing new")
+                NextStep(it.story.id, "Next: $name · Easy read")
             }
             val held = state.chapter?.let { c -> repo.storyPath().firstOrNull { it.series.id == c.series.id } }?.chapters?.let(::gateHeld)
             // A cameo in a library story is met again there so it stands alone; someone who knows them isn't told so.

@@ -291,8 +291,8 @@ class ReadRowsTest {
         assertEquals("Ch. 4 · Easy read", branchStatus(branch(series("sora", chapters = 8, read = 3))))
         assertEquals("1 new word", branchStatus(branch(series("sora", chapters = 8), newWord = 1)))
         assertEquals("Ch. 2 · 1 new word", branchStatus(branch(series("sora", chapters = 8, read = 1), newWord = 2)))
-        // Something new further on, so the open one isn't called an easy read.
-        assertEquals("Nothing new", branchStatus(branch(series("sora", chapters = 8), newWord = 3)))
+        // Something new further on: the open one is still an easy read, by its own label.
+        assertEquals("Easy read", branchStatus(branch(series("sora", chapters = 8), newWord = 3)))
         assertEquals("Easy read", branchStatus(series("short", chapters = 1)))
         assertEquals("Read again", branchStatus(series("done", read = 2)))
         assertEquals("Needs grammar you haven't met yet", branchStatus(branch(series("later"), locked = 2)))
@@ -311,7 +311,7 @@ class ReadRowsTest {
         val state = Screen.Stories(path, pace = Pace(20, 20, 0, 50), nothingNew = listOf(share.chapters[0]))
         val rows = readRows(state, atLevelOpen = true, comingUpOpen = true)
         assertEquals(
-            listOf("title", "progress", "pace", "nudge", "label:Chapters with no new words", "nothing-new:share/1", "label:Your path"),
+            listOf("title", "progress", "pace", "nudge", "label:Easy reads", "nothing-new:share/1", "label:Your path"),
             rows.take(7).map { it.key },
         )
         assert(rows.filterIsInstance<ReadRow.Story>().all { it.dimmed })
@@ -370,7 +370,7 @@ class ReadRowsTest {
     @Test
     fun `a one-chapter branch with nothing new needs no chapter number`() {
         val short = series("short", chapters = 1)
-        assertEquals("Easy read · nothing new", easyRead(short, short.chapters[0]))
+        assertEquals("Easy read", easyRead(short, short.chapters[0]))
     }
 
     @Test
@@ -378,7 +378,7 @@ class ReadRowsTest {
         val sora = branch(series("sora", chapters = 8), locked = 3, newWord = 6)
         assertNull(easyRead(sora, sora.chapters[3]))
         // A library story is one like any other, as side stories weren't before #705.
-        assertEquals("Easy read · nothing new", easyRead(stalls, stalls.chapters[0]))
+        assertEquals("Easy read", easyRead(stalls, stalls.chapters[0]))
         val locked = branch(series("later", chapters = 2), locked = 2)
         assertNull(easyRead(locked, null))
     }

@@ -54,8 +54,8 @@ class BaselineProfileGenerator {
         // The first story card: its "Ch. 8 · 3 new words" line, whatever section it's in.
         click(By.text(Pattern.compile("Ch\\. \\d+ · .*")), 5_000) || error("No open story")
         // A story with chapters lists them first: the first one open that isn't read.
-        // ("Ready", "3 new", "3 new · だ / です (is)").
-        click(By.text(Pattern.compile("(Ready|\\d+ new)( · .*)?")), 3_000)
+        // ("Easy read", "3 new", "3 new · だ / です (is)").
+        click(By.text(Pattern.compile("(Easy read|\\d+ new)( · .*)?")), 3_000)
         enterReader()
 
         // A word in the text (not its furigana, which is smaller), for the word pane.

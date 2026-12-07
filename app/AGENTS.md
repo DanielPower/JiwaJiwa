@@ -229,7 +229,7 @@ with it:
 - Tabs: "Read", "Review".
 - Read tab: the "Next on your path" section label (a fresh install has
   no "Your path" bar, #605) and a story card's "Ch. 8 · 3 new words" line.
-- A story's chapter list: "Ready" or "3 new" (alone or followed by " · ").
+- A story's chapter list: "Easy read" or "3 new" (alone or followed by " · ").
 - Into the chapter: a lesson's "Read chapter 1: …" button, or "Read it
   anyway"; any "Read …" but "Read it again".
 - Reader: the "Reader settings" gear, the "2 / 5" page number, "Finish",

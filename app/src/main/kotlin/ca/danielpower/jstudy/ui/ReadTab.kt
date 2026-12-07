@@ -249,7 +249,7 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
         // Asked for under the limit, the list says enough on its own.
         if (pace!!.nudge) add(ReadRow.Nudge(pace))
         if (state.nothingNew.isNotEmpty()) {
-            add(ReadRow.Label("Chapters with no new words", gap = pace.nudge))
+            add(ReadRow.Label("Easy reads", gap = pace.nudge))
             state.nothingNew.forEach { add(ReadRow.NothingNew(it)) }
         } else {
             add(ReadRow.NoneWithNothingNew)
@@ -397,7 +397,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                     vm.openStory(row.entry.story.id)
                 }
                 ReadRow.NoneWithNothingNew -> Text(
-                    "No stories with nothing new are open right now. Reviews make room for more.",
+                    "No easy reads are open right now. Reviews make room for more.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -414,7 +414,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                 is ReadRow.AtLevelFold -> FoldRow("Already at your level · ${row.count}", row.open) { atLevelOpen = !atLevelOpen }
                 is ReadRow.AtLevel -> AtLevelRow(row.entry, state.lines) { vm.openPathStory(row.entry) }
                 ReadRow.OptionalNote -> Text(
-                    "Easy reads for the kana rows you're learning.",
+                    "Short reads for the kana rows you're learning.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -671,7 +671,7 @@ private fun AtLevelRow(entry: SeriesEntry, lines: Map<String, LinePreview>, onCl
         Text(entry.series.title, style = MaterialTheme.typography.titleLarge)
         FirstLine(first, lines[first.chapter.story.id], MaterialTheme.typography.bodyMedium)
         Text(
-            if (entry.series.single) "Nothing new" else "${entry.chapters.size} chapters · nothing new",
+            if (entry.series.single) "Easy read" else "${entry.chapters.size} chapters · Easy read",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -965,7 +965,7 @@ private fun NudgeCard(pace: Pace, onReview: () -> Unit) {
             if (pace.backlog) {
                 Text(if (pace.reviewsDue == 1) "1 review waiting" else "${pace.reviewsDue} reviews waiting", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Catch up before adding more, so the words you've started don't slip. Stories with nothing new help too.",
+                    "Catch up before adding more, so the words you've started don't slip. Easy reads help too.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1002,7 +1002,7 @@ private fun NothingNewRow(entry: ChapterEntry, line: LinePreview?, follows: Stri
         follows?.let { StoryOrigin(it) }
         FirstLine(entry, line, MaterialTheme.typography.bodyMedium)
         Text(
-            "Nothing new",
+            "Easy read",
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
