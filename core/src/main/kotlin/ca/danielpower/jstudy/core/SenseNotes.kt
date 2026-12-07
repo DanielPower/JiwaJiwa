@@ -8,6 +8,9 @@ package ca.danielpower.jstudy.core
  *
  * An explicit list, worded by Lesson Planner, and only for the pronoun sense: a general rule from
  * JMdict's tags left 僕 and 俺 alike and gave 私 nothing.
+ *
+ * The verbs of 敬語 have one too (#1159): the dictionary glosses いらっしゃる and 参る alike, "to go; to
+ * come", so each says which way it goes, in the lesson's words: it raises the other person, or lowers you.
  */
 object SenseNotes {
     /**
@@ -38,5 +41,17 @@ object SenseNotes {
         1247310L to Note(0, listOf("you (plural)", "all of you", "you all"), "to equals or juniors", "you all"), // 君たち
         1979920L to Note(0, listOf("you"), "casual, can be rude"), // あんた
         1223615L to Note(0, listOf("you"), "polite; often avoided"), // あなた
+        // 敬語 (#1159). 伺う's is its "to hear" sense, the one the stories pin for cards.
+        1000940L to Note(0, listOf("to come", "to go", "to be (somewhere)"), "raises them", "to come; to go; to be"), // いらっしゃる
+        1346370L to Note(0, listOf("to eat", "to drink"), "raises them"), // 召し上がる
+        1238840L to Note(0, listOf("to say", "to speak", "to tell"), "raises them"), // おっしゃる
+        1157090L to Note(0, listOf("to do"), "raises them"), // なさる
+        1593570L to Note(0, listOf("knowing", "being aware (of)"), "raises them", "knowing; being aware"), // ご存知
+        1302070L to Note(0, listOf("to go", "to come"), "lowers you"), // 参る
+        1363090L to Note(0, listOf("to say", "to be called"), "lowers you"), // 申す
+        1577985L to Note(0, listOf("to be (animate)", "to be"), "lowers you", "to be"), // おる
+        1421900L to Note(0, listOf("to do"), "lowers you"), // いたす
+        1305700L to Note(2, listOf("to hear", "to be told"), "lowers you"), // 伺う
+        1587290L to Note(0, listOf("to receive", "to get"), "lowers you"), // いただく
     )
 }

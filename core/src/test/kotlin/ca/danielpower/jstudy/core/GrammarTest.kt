@@ -119,7 +119,8 @@ class GrammarTest {
         assertEquals(listOf("keigo", "ka"), points("ご存知ですか。"))
         assertEquals(emptyList(), points("いらっしゃいませ！"))
         assertEquals(listOf("nasai"), points("早く寝なさい。"))
-        assertEquals(listOf("te-iru"), points("お待ちしております。"))
+        // おる after て is the humble いる, a word of 敬語's, not the ending ～ている (#1159).
+        assertEquals(listOf("te", "keigo"), points("お待ちしております。"))
     }
 
     @Test

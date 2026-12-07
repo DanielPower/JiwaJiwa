@@ -1,9 +1,10 @@
 {
   "title": "First day",
+  "senses": {"フロント": "front desk"},
   "plot": "Chisato, 23, starts her first job, at the front desk of a small, old hotel in Kyoto. The manager is away until tomorrow, so Shingo, a year older, shows her the desk, and warns her that the manager, Hirata-san, speaks only in honorifics, even to his staff. That afternoon an old man, Hotta-san, checks in for three nights with a white bird in a box, a bird that says いらっしゃいませ better than she does.",
   "meets": [
     {"name": "チサト", "about": "Twenty-three; starting her first job, at the front desk of a small hotel in Kyoto", "voice": "woman", "pitch": 1.1},
-    {"name": "シンゴ", "about": "Twenty-four; works the hotel's front desk, a year ahead of Chisato", "voice": "man", "pitch": 1.05},
+    {"name": "シンゴ", "about": "Twenty-four, a year older than Chisato; has worked the hotel's front desk for three years", "voice": "man", "pitch": 1.05},
     {"name": "堀田さん", "about": "A guest, about seventy, staying three nights with his white bird", "voice": "man", "pitch": 0.85}
   ],
   "paragraphs": [
@@ -14,7 +15,7 @@
     [["チサト|「あ、うん。よろしく。」", "\"Oh, okay. Nice to meet you.\""], ["少し安心した。", "I felt a little better."]],
     [["シンゴ|「今日は、支配人がいないんだ。明日、帰ってくる。」", "\"The manager's out today. He's back tomorrow.\""], ["シンゴ|「だから今日は、俺がフロントの仕事を教えるね。」", "\"So today I'll show you how the front desk works.\""]],
     [["フロントは、入口の横の、小さい机だ。", "The front desk was a small desk by the entrance."], ["上に、古い電話と、ペンと、ノートがある。", "On it were an old phone, a pen and a notebook."], ["私の席は、そこだった。", "That was my place."]],
-    [["シンゴ|「一番大事なのは、これ。お客さんが来たら、すぐ『いらっしゃいませ』。」", "\"This is the most important thing. When a guest comes in, right away, 'Irasshaimase.'\""], ["チサト|「それは知ってる。前に、コンビニで働いてたから。」", "\"I know that one. I worked at a konbini.\""], ["シンゴ|「コンビニより、もっとゆっくりね。」", "\"A bit slower than at a konbini.\""]],
+    [["シンゴ|「一番大事なのは、これ。お客さんが来たら、すぐ『いらっしゃいませ』。」", "\"This is the most important thing. When a guest comes in, right away, 'Irasshaimase.'\""], ["チサト|「それは知ってる。前に、コンビニで働いてたから。」", "\"I know that one. I worked at a konbini.\""], ["シンゴ|「コンビニより、もっとゆっくりね。」", "\"A bit slower than at a konbini.\""], ["シンゴ|「あと、お客さんの前では、『お客様』ね。」", "\"And in front of guests, they're 'okyakusama.'\""]],
     [["それから、シンゴは支配人の話をした。", "Then Shingo told me about the manager."]],
     [["シンゴ|「平田さんって言うんだけど、敬語しか使わない人なんだ。」", "\"His name's Hirata, and he speaks only in honorifics.\""], ["シンゴ|「お客さんにも、俺にも、ずっと敬語。」", "\"To the guests, to me, honorifics all the time.\""], ["チサト|「私たちにも？」", "\"To us too?\""], ["シンゴ|「うん。最初は、ちょっと怖いよ。」", "\"Yeah. It's a little scary at first.\""]],
     [["午後、おじいさんが一人、入ってきた。", "In the afternoon an old man came in."], ["大きな箱を、大事そうに持っている。", "He was carrying a big box, very carefully."]],

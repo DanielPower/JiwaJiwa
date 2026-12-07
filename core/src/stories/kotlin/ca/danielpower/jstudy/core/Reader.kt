@@ -1064,7 +1064,6 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
 
         private val AUXILIARY_VERBS = mapOf(
             "いる" to "ongoing or resulting state",
-            "おる" to "ongoing (humble)",
             "ある" to "has been done",
             "おく" to "in advance",
             "とく" to "in advance",
