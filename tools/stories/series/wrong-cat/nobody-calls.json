@@ -1,0 +1,302 @@
+{
+  "title": "Nobody calls",
+  "plot": "Wakaba sends Towa a video of the gray cat's back. Calls about Goma's poster lead to the wrong gray cats, and a man in the park says the one in Towa's flat has lived there on his own all summer.",
+  "paragraphs": [
+    [
+      [
+        "朝、私は、猫の動画を撮った。",
+        "In the morning, I took a video of the cat."
+      ],
+      [
+        "後ろから。",
+        "From behind."
+      ],
+      [
+        "動画には、足も顔もない。",
+        "No paws in it, and no face.",
+        {
+          "senses": {
+            "足": "paw"
+          }
+        }
+      ],
+      [
+        "グレーの後ろだけ。",
+        "Just a gray back."
+      ]
+    ],
+    [
+      [
+        "トワさんに送った。",
+        "I sent it to Towa."
+      ]
+    ],
+    [
+      [
+        "トワ|「ゴマ！寝ている！かわいい！」",
+        "\"Goma! He's asleep! So cute!\""
+      ],
+      [
+        "トワ|「いつもと同じだね。」",
+        "\"Same as ever.\""
+      ],
+      [
+        "トワ|「ワカバちゃんがいるから、安心。」",
+        "\"I'm not worried at all, with you there.\""
+      ]
+    ],
+    [
+      [
+        "私は、電話を持って、ずっとそこにいた。",
+        "I just sat there with my phone for a long time."
+      ]
+    ],
+    [
+      [
+        "『同じじゃないです。』",
+        "\"He's not the same.\""
+      ]
+    ],
+    [
+      [
+        "でも、それは送らない。",
+        "But I didn't send that."
+      ]
+    ],
+    [
+      [
+        "トワさんは、いつも優しい。",
+        "Towa is always so kind."
+      ],
+      [
+        "それが、ちょっと怖い。",
+        "That was the scary part."
+      ]
+    ],
+    [
+      [
+        "次の日、電話が来た。",
+        "The next day, I got a call."
+      ],
+      [
+        "知らない人だ。",
+        "Someone I didn't know."
+      ]
+    ],
+    [
+      [
+        "女の人|「駅のポスターの猫、今、駅の近くにいますよ。」",
+        "\"The cat on the poster at the station is near the station right now.\""
+      ],
+      [
+        "ワカバ|「すぐ行きます！」",
+        "\"I'll be right there!\""
+      ]
+    ],
+    [
+      [
+        "私は、すぐ駅に行った。",
+        "I went straight to the station."
+      ],
+      [
+        "夏の駅は、暑い。",
+        "The station was hot in the summer."
+      ],
+      [
+        "汗がすごい。",
+        "I was dripping with sweat."
+      ]
+    ],
+    [
+      [
+        "いた。",
+        "There it was."
+      ],
+      [
+        "グレーの猫。",
+        "A gray cat."
+      ]
+    ],
+    [
+      [
+        "でも、小さい。",
+        "But small."
+      ],
+      [
+        "本当に小さい。",
+        "Really small."
+      ],
+      [
+        "子供の猫だ。",
+        "A kitten."
+      ],
+      [
+        "足は、みんな白い。",
+        "All its paws were white.",
+        {
+          "senses": {
+            "足": "paw"
+          }
+        }
+      ]
+    ],
+    [
+      [
+        "ワカバ|「違う。」",
+        "\"Not him.\""
+      ]
+    ],
+    [
+      [
+        "猫は、私を見た。",
+        "The cat looked at me."
+      ],
+      [
+        "それから、向こうに行った。",
+        "Then it wandered off."
+      ]
+    ],
+    [
+      [
+        "夜、また電話が来た。",
+        "That night, another call came."
+      ]
+    ],
+    [
+      [
+        "男の人|「公園のポスター、見たよ。」",
+        "\"I saw your poster in the park.\""
+      ],
+      [
+        "男の人|「今、部屋にいる猫。あの猫、知っているよ。」",
+        "\"The cat that's in your flat now. I know that cat.\""
+      ],
+      [
+        "男の人|「この夏は、ずっと公園にいたよ。」",
+        "\"It's been in the park all summer.\""
+      ],
+      [
+        "男の人|「毎日、一人で、水の近くに。」",
+        "\"Every day, on its own, by the water.\""
+      ]
+    ],
+    [
+      [
+        "ワカバ|「誰の猫ですか。」",
+        "\"Whose cat is it?\""
+      ],
+      [
+        "男の人|「知らない。誰も知らないよ。名前もない。」",
+        "\"No idea. Nobody knows. It hasn't got a name.\""
+      ]
+    ],
+    [
+      [
+        "あの朝も、猫は水の近くにいた。",
+        "That morning, too, the cat had been by the water."
+      ],
+      [
+        "毎日、そこにいた。",
+        "There every day."
+      ],
+      [
+        "誰を待っていた？",
+        "Waiting for who?"
+      ]
+    ],
+    [
+      [
+        "ワカバ|「ありがとう。」",
+        "\"Thank you.\""
+      ]
+    ],
+    [
+      [
+        "電話が終わった。",
+        "The call ended."
+      ]
+    ],
+    [
+      [
+        "この猫のポスターには、ほかに誰も電話しない。",
+        "Nobody else ever called about this cat's poster."
+      ],
+      [
+        "待っている人は、いない。",
+        "No one was waiting for him."
+      ]
+    ],
+    [
+      [
+        "私は、一人で隣の部屋に帰った。",
+        "I went back next door alone."
+      ],
+      [
+        "猫は、私を待っていた。",
+        "The cat was waiting for me."
+      ]
+    ],
+    [
+      [
+        "ワカバ|「ずっと、外で一人だったね。」",
+        "\"You've been out there on your own all this time, huh?\""
+      ]
+    ],
+    [
+      [
+        "猫は、何も言わない。",
+        "The cat didn't say anything."
+      ],
+      [
+        "ご飯を、ゆっくり食べた。",
+        "He ate slowly."
+      ]
+    ],
+    [
+      [
+        "怖い顔。",
+        "That scary face."
+      ],
+      [
+        "でも、ちょっと寂しい顔。",
+        "But a little bit of a lonely one, too."
+      ]
+    ],
+    [
+      [
+        "ワカバ|「ゴマのご飯、おいしい？」",
+        "\"Is Goma's food good?\""
+      ],
+      [
+        "ワカバ|「明日も、ご飯だよ。」",
+        "\"There'll be food tomorrow too.\""
+      ]
+    ],
+    [
+      [
+        "トワさんから電話。",
+        "A message from Towa."
+      ]
+    ],
+    [
+      [
+        "トワ|「ロンドンの仕事、明日で最後。」",
+        "\"Tomorrow's my last day of work in London.\""
+      ],
+      [
+        "トワ|「それから、帰るよ！ゴマに、よろしくね。」",
+        "\"Then I'm coming home! Say hi to Goma for me.\""
+      ]
+    ],
+    [
+      [
+        "明日の夜、トワさんが帰る。",
+        "Towa would be home tomorrow night."
+      ],
+      [
+        "ゴマは、まだ帰らない。",
+        "Goma still wasn't."
+      ]
+    ]
+  ]
+}

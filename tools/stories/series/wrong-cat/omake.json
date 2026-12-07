@@ -1,0 +1,273 @@
+{
+  "title": "Omake",
+  "plot": "Towa comes home to two gray cats and Wakaba's whole confession. Goma, it turns out, goes out every summer. The other cat has no home, so Wakaba keeps him and names him Omake.",
+  "paragraphs": [
+    [
+      [
+        "夜、トワさんが帰った。",
+        "That night, Towa got home."
+      ]
+    ],
+    [
+      [
+        "私は、トワさんの部屋の前で待っていた。",
+        "I was waiting outside Towa's flat."
+      ],
+      [
+        "ゴマと、ゴマじゃない猫と一緒に。",
+        "With Goma, and the cat who wasn't Goma."
+      ]
+    ],
+    [
+      [
+        "トワ|「ワカバちゃん！こんばんは！」",
+        "\"Wakaba! Evening!\""
+      ],
+      [
+        "トワ|「パリも、ロンドンも、楽しかったよ。」",
+        "\"Paris and London were both great.\""
+      ]
+    ],
+    [
+      [
+        "トワさんは、ゴマを見た。",
+        "Towa looked at Goma."
+      ],
+      [
+        "それから、公園の猫を見た。",
+        "Then at the cat from the park."
+      ],
+      [
+        "それから、私を見た。",
+        "Then at me."
+      ]
+    ],
+    [
+      [
+        "私は、すぐ、ちゃんと言った。",
+        "I told her, right away, properly."
+      ]
+    ],
+    [
+      [
+        "ワカバ|「最初の夜、ゴマが外に出ました。」",
+        "\"On the first night, Goma got out.\""
+      ],
+      [
+        "ワカバ|「次の日、公園で、この猫を持って帰りました。」",
+        "\"The next day, I brought this cat home from the park.\""
+      ],
+      [
+        "ワカバ|「足が、違いました。」",
+        "\"His paws were wrong.\"",
+        {
+          "senses": {
+            "足": "paw"
+          }
+        }
+      ],
+      [
+        "ワカバ|「写真も、動画も、この猫です。」",
+        "\"The photo and the video were this cat.\""
+      ],
+      [
+        "ワカバ|「ゴマは、最後の夜に、一人で帰りました。」",
+        "\"Goma came home on his own last night.\""
+      ],
+      [
+        "ワカバ|「すみません！」",
+        "\"I'm so sorry!\""
+      ]
+    ],
+    [
+      [
+        "トワさんは、何も言わない。",
+        "Towa didn't say anything."
+      ],
+      [
+        "それから、笑った。",
+        "Then she laughed."
+      ]
+    ],
+    [
+      [
+        "トワ|「ゴマ、また外に行った？」",
+        "\"Goma went out again?\""
+      ],
+      [
+        "ワカバ|「また？」",
+        "\"Again?\""
+      ],
+      [
+        "トワ|「うん。夏は、いつも外に行くよ。」",
+        "\"Yeah. He always goes out in the summer.\""
+      ],
+      [
+        "トワ|「それから、ちゃんと帰る。いつも、同じ。」",
+        "\"And then he comes home. Same thing every time.\""
+      ]
+    ],
+    [
+      [
+        "ワカバ|「トワさん、それ、言いませんでした。」",
+        "\"Towa, you didn't tell me that.\""
+      ],
+      [
+        "トワ|「あ。」",
+        "\"Oh.\""
+      ],
+      [
+        "トワ|「ごめん。」",
+        "\"Sorry.\""
+      ]
+    ],
+    [
+      [
+        "トワさんは、いつも静かで、優しい。",
+        "Towa is always calm, and kind."
+      ],
+      [
+        "それが、本当に怖い。",
+        "That's what's really scary about her."
+      ]
+    ],
+    [
+      [
+        "トワさんは、公園の猫を持った。",
+        "Towa picked up the cat from the park."
+      ]
+    ],
+    [
+      [
+        "トワ|「顔、ゴマと同じだね。」",
+        "\"He's got Goma's face.\""
+      ],
+      [
+        "ワカバ|「足が違います。」",
+        "\"The paws are different.\"",
+        {
+          "senses": {
+            "足": "paw"
+          }
+        }
+      ],
+      [
+        "トワ|「この猫は？」",
+        "\"And who's this?\""
+      ],
+      [
+        "ワカバ|「公園の猫です。」",
+        "\"He's from the park.\""
+      ],
+      [
+        "ワカバ|「首に、何もないです。ポスターにも、誰も電話しませんでした。」",
+        "\"There's nothing around his neck. Nobody called about the poster.\""
+      ],
+      [
+        "ワカバ|「家が、ないです。」",
+        "\"He doesn't have a home.\""
+      ]
+    ],
+    [
+      [
+        "トワ|「じゃあ、ワカバちゃんの猫？」",
+        "\"So he's your cat, then?\""
+      ]
+    ],
+    [
+      [
+        "私は、猫を見た。",
+        "I looked at the cat."
+      ],
+      [
+        "猫は、私を見ている。",
+        "The cat was looking at me."
+      ],
+      [
+        "いつもと同じ、ちょっと怖い顔。",
+        "The same slightly scary face as always."
+      ]
+    ],
+    [
+      [
+        "私の部屋は、小さい。",
+        "My flat is small."
+      ],
+      [
+        "でも、この猫は、何もしない。",
+        "But this cat never does anything."
+      ],
+      [
+        "たぶん。",
+        "Probably."
+      ]
+    ],
+    [
+      [
+        "ワカバ|「はい。私の猫です。」",
+        "\"Yes. He's my cat.\""
+      ]
+    ],
+    [
+      [
+        "トワ|「名前は？」",
+        "\"What's his name?\""
+      ],
+      [
+        "ワカバ|「オマケ。」",
+        "\"Omake.\""
+      ]
+    ],
+    {
+      "note": "おまけ is a little extra you get for free with something else: a toy with a snack, one more croquette from the butcher."
+    },
+    [
+      [
+        "トワさんは、また笑った。",
+        "Towa laughed again."
+      ]
+    ],
+    [
+      [
+        "トワ|「いい名前。あ、これ、お土産。パリの猫の絵。」",
+        "\"Good name. Oh, this is for you. A picture of a cat, from Paris.\""
+      ],
+      [
+        "トワ|「ゴマと、ワカバちゃんに。本当にありがとう。」",
+        "\"For Goma, and for you. Thank you so much.\""
+      ]
+    ],
+    [
+      [
+        "絵の中の猫は、グレーで、ちょっと怖い顔だ。",
+        "The cat in the picture was gray, with a slightly scary face."
+      ]
+    ],
+    [
+      [
+        "今、隣の部屋には、ゴマがいる。",
+        "Now there's Goma in the flat next door."
+      ],
+      [
+        "私の部屋には、オマケがいる。",
+        "And Omake in mine."
+      ],
+      [
+        "ゴマは、ご飯を食べて、もう寝ている。",
+        "Goma has eaten and gone to sleep."
+      ],
+      [
+        "オマケも、ご飯を食べて、私の隣で寝ている。",
+        "Omake has eaten too, and is asleep next to me."
+      ],
+      [
+        "夜は、ゴマもオマケも静かだ。",
+        "At night, Goma and Omake are both quiet."
+      ],
+      [
+        "たぶん。",
+        "Probably."
+      ]
+    ]
+  ]
+}
