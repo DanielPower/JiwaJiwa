@@ -96,6 +96,8 @@ import ca.danielpower.jstudy.data.levelLabel
 import ca.danielpower.jstudy.data.started
 import kotlinx.coroutines.launch
 
+internal const val NO_TRANSLATION = "There's no translation saved for this story."
+
 /**
  * A sentence's English, or why there isn't any. Centred in the pane when it
  * fits, from the top when it scrolls. [onPlay], when the sentence can be
@@ -112,7 +114,7 @@ internal fun SentenceCard(translation: String?, onPlay: (() -> Unit)?) {
             verticalArrangement = Arrangement.Center,
         ) {
             Text(
-                translation ?: "There's no translation saved for this story.",
+                translation ?: NO_TRANSLATION,
                 fontSize = 17.sp,
                 lineHeight = 23.sp,
                 color = if (translation == null) MaterialTheme.colorScheme.onSurfaceVariant else LocalContentColor.current,
@@ -164,7 +166,8 @@ internal fun NoteCard(notes: List<List<LessonPiece>>, reading: StoryReading, fam
             Tag("注 · Note", MaterialTheme.washi.plum)
             for ((n, pieces) in notes.withIndex()) {
                 if (n > 0) Spacer(Modifier.height(8.dp))
-                FlowRow(Modifier.fillMaxWidth()) {
+                // One stop a paragraph, not one a word or punctuation mark.
+                FlowRow(Modifier.fillMaxWidth().readAsOne(spokenNote(pieces, reading.noteRuns), emptyList(), {})) {
                     // How much of this piece went with the Japanese before it.
                     var drop = 0
                     for ((k, piece) in pieces.withIndex()) {

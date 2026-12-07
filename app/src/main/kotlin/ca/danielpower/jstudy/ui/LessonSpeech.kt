@@ -9,12 +9,14 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import ca.danielpower.jstudy.core.LessonPiece
 import ca.danielpower.jstudy.core.Lessons
 import ca.danielpower.jstudy.core.ReadingWord
 
 // A grammar lesson lays each word out on its own, so lines can break around
 // furigana. A screen reader would stop on every one, so each paragraph, line
 // and table cell is read as one, with its words to look up as actions (#676).
+// A chapter's note is drawn the same way, and each of its paragraphs is read as one.
 
 /** A word a screen reader can look up from the stop it's part of: word [key] (paragraph, index), written [surface] and read [said]. */
 internal data class LookUp(val surface: String, val said: String, val key: Pair<Int, Int>)
@@ -41,6 +43,17 @@ internal fun spokenLine(speaker: String?, words: List<ReadingWord>): AnnotatedSt
         append(": ")
     }
     append(spokenWords(words))
+}
+
+/**
+ * A chapter's note as it's said (#1150): its English with the Japanese in it
+ * said by its readings, [runs], as the note shows them.
+ */
+internal fun spokenNote(pieces: List<LessonPiece>, runs: List<List<ReadingWord>>): AnnotatedString = buildAnnotatedString {
+    for (piece in pieces) when (piece) {
+        is LessonPiece.English -> append(spokenText(piece.text))
+        is LessonPiece.Japanese -> append(runs.getOrNull(piece.run)?.takeIf { it.isNotEmpty() }?.let(::spokenWords) ?: spokenText(piece.text))
+    }
 }
 
 /** The state of a line with new words in it, naming them, since the line is one stop and its words aren't: "New word: くうこう". */

@@ -53,6 +53,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -84,6 +85,10 @@ import kotlin.math.roundToInt
 import ca.danielpower.jstudy.core.inSentence
 
 // ------------------------------------------------------------------ reader
+
+private const val READER_SETTINGS = "Reader settings"
+private const val READING_SPEED = "Reading speed"
+private const val NO_VOICE = "Your phone has no Japanese voice yet. Add one in its text-to-speech settings to hear stories read aloud."
 
 /** The height of the reader's title row: [TITLE_HEIGHT], or two of its lines where large text needs more. */
 @Composable
@@ -268,7 +273,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
             }
             CompositionLocalProvider(LocalContentColor provides if (menu) MaterialTheme.colorScheme.primary else LocalContentColor.current) {
                 Box {
-                    WashiIconButton(WashiIcons.Settings, "Reader settings", {
+                    WashiIconButton(WashiIcons.Settings, READER_SETTINGS, {
                         open = null
                         note = null
                         audio = false
@@ -293,8 +298,11 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         // A grammar point followed from the open word's card, which takes the card's place until you go back.
         // Kept per word, so one followed in one word's card doesn't carry over to the next.
         var followed by remember(open) { mutableStateOf<GrammarPoint?>(null) }
-        // A word opened in the pane, or a point followed from it, is said, as a polite live region:
-        // the pane is above the story, away from a screen reader's focus (#675).
+        // What opens in the pane is said, as a polite live region: the pane is above the story,
+        // away from a screen reader's focus (#675, #1150). A word or a point followed from it,
+        // a note, a sentence's English, or the menu's name.
+        val noVoice = voice.missing && reading.clips.all { it == null }
+        val openNote = note?.let { reading.notes[it] }
         val speaks = openWord?.takeIf { open?.sentence == false && !menu && !audio && note == null }
         val opened = remember(speaks, followed, reading) {
             speaks?.let { word ->
@@ -307,17 +315,21 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
             }
         }
         // By place, not text: the next of 人、人、人 is said again too.
-        val said = announced(speaks?.let { Triple(open?.p, open?.i, followed?.id) }, opened)
+        val (token, saying) = when {
+            menu -> "menu" to AnnotatedString(READER_SETTINGS)
+            audio -> "audio" to AnnotatedString(if (noVoice) NO_VOICE else READING_SPEED)
+            openNote != null -> note to WordSpeech.note(openNote, reading.noteRuns)
+            open?.sentence == true -> open to AnnotatedString(openSentence?.translation ?: NO_TRANSLATION)
+            else -> speaks?.let { Triple(open?.p, open?.i, followed?.id) } to opened
+        }
+        val said = announced(token, saying)
         if (pane) Box(Modifier.fillMaxWidth().height(paneHeight).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
-            // Under the card, not around it, so only this is said and not every button on the card after it.
-            Box(Modifier.matchParentSize().paneSpeech(said))
             val o = open
-            val n = note?.let { reading.notes[it] }
             when {
                 // A warm-up is always horizontal, for the English under each sentence.
                 menu -> ReaderMenu(style, vm::setReaderStyle, direction = reading.verticalAllowed && !reading.glossed, directionNew = directionNew)
-                audio -> AudioMenu(speech, voice.missing && reading.clips.all { it == null }, vm::setSpeechRate)
-                n != null -> NoteCard(n, reading, style.font.family)
+                audio -> AudioMenu(speech, noVoice, vm::setSpeechRate)
+                openNote != null -> NoteCard(openNote, reading, style.font.family)
                 o == null -> Text(
                     // Says what the red and the blue mean, in their colours, since a newcomer could take them for mistakes or links.
                     buildAnnotatedString {
@@ -381,6 +393,10 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                     )
                 }
             }
+            // Beside the card, not around it, so only this is said and not every button on the card after it.
+            // On top of it, as Compose leaves out a node the card covers (a note's, or any at large text),
+            // and one dot, so it covers nothing itself.
+            Box(Modifier.size(1.dp).paneSpeech(said))
         }
         if (pane) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         // A sequel opens in this same screen; it starts on its first page.
@@ -529,7 +545,7 @@ private fun AudioMenu(speech: SpeechSettings, missing: Boolean, onRate: (Float) 
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                "Your phone has no Japanese voice yet. Add one in its text-to-speech settings to hear stories read aloud.",
+                NO_VOICE,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

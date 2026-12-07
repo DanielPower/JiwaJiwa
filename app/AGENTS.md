@@ -162,7 +162,14 @@ A grammar lesson lays words out one `Text` each, so each paragraph, example
 line and forms cell is one stop (`ui/LessonSpeech.kt`, #676): its text, with
 a "Look up …" action a word, its Japanese said by the pinned readings
 (`WordSpeech.said`), and a line's new words named in its state. New text drawn word by word there needs
-`readAsOne` too.
+`readAsOne` too. A chapter's note is drawn the same way and read a paragraph
+at a time (#1150).
+
+The reader's pane says whatever opens in it (a word, a note, a sentence's
+English, the menus' names) through one 1dp live region (`paneSpeech`,
+`announced`), cleared once heard. Keep it on top of the card: Compose leaves a
+fully covered node out of the tree, and TalkBack then says nothing, which
+semantics tests can't see.
 
 Romaji makes `WrittenJapanese` a text a kana, so a grammar title (lesson
 header, grammar pane, end page) is one stop, `Modifier.readAsTitle`: the
