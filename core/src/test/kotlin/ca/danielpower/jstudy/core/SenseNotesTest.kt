@@ -54,6 +54,25 @@ class SenseNotesTest {
     }
 
     @Test
+    fun `a 敬語 verb's card says which way it goes, and 申す's pane leaves out the sense that's いたす's`() {
+        val mousu = listOf(listOf("to say", "to be called"), listOf("to do"))
+        val s = StoryGloss(mousu, note = SenseNotes.byWord[1363090])
+        assertEquals("to say; to be called (lowers you)", s.brief())
+        assertEquals(listOf(null to listOf("to say; to be called (lowers you)")), s.paneLines())
+        // 伺う's card names both senses the stories use.
+        val ukagau = listOf(listOf("to call on someone"), listOf("to ask", "to inquire"), listOf("to hear", "to be told"))
+        assertEquals("to ask; to hear (lowers you)", StoryGloss(ukagau, pinnedSense = 2, note = SenseNotes.byWord[1305700]).brief())
+    }
+
+    @Test
+    fun `お名前's note reads before the meaning`() {
+        val s = StoryGloss(listOf(listOf("name")), note = SenseNotes.byWord[2853328])
+        assertEquals("(someone else's) name", s.brief())
+        assertEquals(listOf("(someone else's) name"), s.paneGlosses(0))
+        assertEquals("name", s.shownNote?.shown)
+    }
+
+    @Test
     fun `each note leads with its sense's glosses in the dictionary`() {
         // Skipped without the built dictionary, as StoryPathTest is.
         val root = File("..").canonicalFile

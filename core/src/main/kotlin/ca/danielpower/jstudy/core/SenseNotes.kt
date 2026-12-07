@@ -16,12 +16,19 @@ object SenseNotes {
     /**
      * What a card says for one sense: [shown], then the [note] in brackets. [shown] stands for the
      * sense's first [glosses], as the dictionary writes them, which the dictionary test checks:
-     * お前ら's "you (plural)" is shown "you all".
+     * お前ら's "you (plural)" is shown "you all". [text] is the two together; a note that reads before
+     * the meaning gives its own ("(someone else's) name"). The pane lists only this sense when [alone]: 申す's
+     * other sense, "to do", is いたす's, and next to it would say they're the same word (#1168).
      */
-    data class Note(val sense: Int, val glosses: List<String>, val note: String, val shown: String = glosses.joinToString("; ")) {
+    data class Note(
+        val sense: Int,
+        val glosses: List<String>,
+        val note: String,
+        val shown: String = glosses.joinToString("; "),
         /** "I; me (male, gentle)". */
-        val text: String get() = "$shown ($note)"
-    }
+        val text: String = "$shown ($note)",
+        val alone: Boolean = false,
+    )
 
     /** By word id. */
     val byWord: Map<Long, Note> = mapOf(
@@ -41,17 +48,19 @@ object SenseNotes {
         1247310L to Note(0, listOf("you (plural)", "all of you", "you all"), "to equals or juniors", "you all"), // 君たち
         1979920L to Note(0, listOf("you"), "casual, can be rude"), // あんた
         1223615L to Note(0, listOf("you"), "polite; often avoided"), // あなた
-        // 敬語 (#1159). 伺う's is its "to hear" sense, the one the stories pin for cards.
+        // 敬語 (#1159). 伺う's is its "to hear" sense, the one the stories pin for cards, shown with "to ask", which they use too.
         1000940L to Note(0, listOf("to come", "to go", "to be (somewhere)"), "raises them", "to come; to go; to be"), // いらっしゃる
         1346370L to Note(0, listOf("to eat", "to drink"), "raises them"), // 召し上がる
         1238840L to Note(0, listOf("to say", "to speak", "to tell"), "raises them"), // おっしゃる
         1157090L to Note(0, listOf("to do"), "raises them"), // なさる
         1593570L to Note(0, listOf("knowing", "being aware (of)"), "raises them", "knowing; being aware"), // ご存知
         1302070L to Note(0, listOf("to go", "to come"), "lowers you"), // 参る
-        1363090L to Note(0, listOf("to say", "to be called"), "lowers you"), // 申す
+        1363090L to Note(0, listOf("to say", "to be called"), "lowers you", alone = true), // 申す
         1577985L to Note(0, listOf("to be (animate)", "to be"), "lowers you", "to be"), // おる
         1421900L to Note(0, listOf("to do"), "lowers you"), // いたす
-        1305700L to Note(2, listOf("to hear", "to be told"), "lowers you"), // 伺う
+        1305700L to Note(2, listOf("to hear", "to be told"), "lowers you", "to ask; to hear"), // 伺う: the stories use both (#1168)
         1587290L to Note(0, listOf("to receive", "to get"), "lowers you"), // いただく
+        // お名前 is only ever someone else's (#1168).
+        2853328L to Note(0, listOf("name"), "someone else's", "name", "(someone else's) name"), // お名前
     )
 }

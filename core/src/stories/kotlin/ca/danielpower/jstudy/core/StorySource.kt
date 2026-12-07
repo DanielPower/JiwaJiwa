@@ -411,6 +411,17 @@ object StorySource {
         }
 
     /**
+     * The chapter lines each grammar topic's page leaves out of "From your stories" (`skip_lines`, as
+     * written there, by topic id): a line that uses the topic the wrong way on purpose, as a slip
+     * (#1168: 参ります to a friend). The story check fails one no chapter has.
+     */
+    fun skipLines(root: File): Map<String, List<String>> =
+        read(File(dir(root), "grammar.json")).jsonArray.associate { t ->
+            val o = t.jsonObject
+            o.text("id") to o["skip_lines"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty()
+        }.filterValues { it.isNotEmpty() }
+
+    /**
      * The lines chapters name to open a lesson with (`leads`: topic id to the
      * sentence as written), by chapter id, in place of the line the tools
      * pick ([StoryPath.leads]). For a line that gives the chapter away.

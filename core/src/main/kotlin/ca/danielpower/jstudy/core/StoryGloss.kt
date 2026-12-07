@@ -65,9 +65,11 @@ class StoryGloss(
     /**
      * The reader pane's senses, at most [limit], the story's first: each with its number on the word's
      * page (from 0), or null for none, and its index. A story sense that isn't the first leads with no
-     * number, since a leading "2." reads as a missing 1; a single sense has no number.
+     * number, since a leading "2." reads as a missing 1; a single sense has no number. A note's sense
+     * shown [SenseNotes.Note.alone] is the only one, unnumbered (申す, #1168); the word's page has the rest.
      */
     fun pane(limit: Int = 3): List<Pair<Int?, Int>> {
+        shownNote?.takeIf { it.alone }?.let { return listOf(null to it.sense) }
         val lead = sense?.takeIf { it != 0 }
         val order = listOfNotNull(lead) + senses.indices.filter { it != lead }
         return order.take(limit).map { i -> (if (senses.size < 2 || i == lead) null else i) to i }
