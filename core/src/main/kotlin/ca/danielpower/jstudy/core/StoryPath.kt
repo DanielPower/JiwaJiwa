@@ -993,7 +993,10 @@ object StoryPath {
                 is Waits.Some -> "after ${w.needed} of ${w.of} lessons"
                 null -> null
             }
-            if (phrase != null) return phrase
+            // It needs both, so the words it waits on too are named beside the lessons (#1130).
+            val more = gaps[locked].let { it.words.size - it.allowance }
+            val words = if (more == 1) " and 1 more of its words" else " and $more more of its words"
+            if (phrase != null) return if (more > 0 && gaps[locked].gated.isEmpty()) phrase + words else phrase
         }
         val words = gaps.maxOfOrNull { it.words.size - it.allowance } ?: return null
         val whose = if (gaps.size == 1) "its" else "their"

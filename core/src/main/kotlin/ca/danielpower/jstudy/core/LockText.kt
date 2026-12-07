@@ -100,16 +100,19 @@ fun lockReason(entry: ChapterEntry, story: List<ChapterEntry> = emptyList()): St
     // A story's chapters come in order: until the one before it is read, nothing else about it matters (#800).
     if (entry.waitsFor != 0) return "Read chapter ${entry.waitsFor} first"
     val gap = entry.gap
+    val earlier = taughtEarlier(entry, story)
     if (gap.grammarLocked) {
+        // Both have to be met, so a row that needs words too says so, as its sheet does (#1130).
+        val words = wordsLeft(gap, earlier)?.let { " and ${moreWords(it)}" }
         return when (val w = gap.waits(entry.missingTopics.map { it.first.title })) {
             Waits.Gate -> "Opens at ${StoryPath.GATE} common words · ${entry.common} so far"
-            is Waits.One -> "Waits on the ${w.topic} lesson"
-            is Waits.Either -> "Needs the ${w.a} or ${w.b} lesson first"
-            is Waits.Some -> "Needs ${w.needed} of ${w.of} lessons first"
-            null -> "Needs grammar you haven't met yet"
+            is Waits.One -> "Waits on the ${w.topic} lesson" + words.orEmpty()
+            is Waits.Either -> "Needs the ${w.a} or ${w.b} lesson" + (words ?: " first")
+            is Waits.Some -> "Needs ${w.needed} of ${w.of} lessons" + (words ?: " first")
+            null -> "Needs grammar you haven't met yet" + words.orEmpty()
         }
     }
-    val earlier = taughtEarlier(entry, story) ?: return wordsToOpen(gap.words.size, gap.allowance)
+    if (earlier == null) return wordsToOpen(gap.words.size, gap.allowance)
     val left = gap.words.size - earlier.words
     return when {
         left > gap.allowance || earlier.opens -> wordsToOpen(left, gap.allowance, after = earlier.to)
@@ -141,8 +144,14 @@ internal fun wordsToOpen(words: Int, allowance: Int, after: Int? = null): String
  */
 fun wordsWaitedFor(entry: ChapterEntry, story: List<ChapterEntry> = emptyList()): Int? {
     if (entry.ready || entry.waitsFor != 0 || entry.gap.grammarLocked) return null
-    val gap = entry.gap
-    val earlier = taughtEarlier(entry, story)
+    return wordsLeft(entry.gap, taughtEarlier(entry, story))
+}
+
+/**
+ * How many more of [gap]'s new words to learn before it opens, whatever else it waits on, given what the
+ * chapters before it teach ([earlier]): what [lockWords] counts. Null when none, or reading those is all it takes.
+ */
+internal fun wordsLeft(gap: StepGap, earlier: TaughtEarlier?): Int? {
     val words = when {
         earlier == null -> gap.words.size
         gap.words.size - earlier.words > gap.allowance || earlier.opens -> gap.words.size - earlier.words
@@ -183,6 +192,8 @@ private fun whatToDo(n: Int) = "keep reading, or learn ${if (n == 1) "it" else "
 
 private fun moreWords(n: Int) = if (n == 1) "1 more word" else "$n more words"
 
+private fun moreOfIts(n: Int) = if (n == 1) "1 more of its words" else "$n more of its words"
+
 /** How many new words you'd have to learn for a chapter with [words] to open at [allowance]: the one number its row and sheet both say. */
 internal fun wordsToLearn(words: Int, allowance: Int): Int = (words - allowance).coerceAtLeast(0)
 
@@ -192,15 +203,17 @@ private fun learnMore(n: Int) = if (n == 1) "Learn 1 more word" else "Learn $n m
  * The lock sheet's count of a chapter's new [words], saying how many of them the chapters before it teach and
  * what's left to learn, with the same number its row ([lockReason]) gives ([wordsToLearn]).
  */
-fun lockWords(words: Int, allowance: Int, earlier: TaughtEarlier?): String {
-    // One number to act on: how many to learn, not also how many it has (#1026).
-    fun plain() = "${learnMore(wordsToLearn(words, allowance))} and it opens. Any of the words below will do."
+fun lockWords(words: Int, allowance: Int, earlier: TaughtEarlier?, grammarToo: Boolean = false): String {
+    // One number to act on: how many to learn, not also how many it has (#1026). With grammar locking it too, the
+    // grammar line has already said it, beside the lessons, so it isn't said twice or as if it were enough (#1130).
+    fun plain() = if (grammarToo) "Any of its new words below will do." else "${learnMore(wordsToLearn(words, allowance))} and it opens. Any of the words below will do."
     if (earlier == null) return plain()
     val one = earlier.chapters.size == 1
     val teach = if (one) "Chapter ${earlier.to} teaches" else "Chapters ${chapterNumbers(earlier.chapters)} teach"
     val of = if (earlier.words == words) "all of this chapter's new words" else "${earlier.words} of this chapter's new words"
     val need = wordsToLearn(words - earlier.words, allowance)
     return when {
+        need > 0 && grammarToo -> "$teach $of."
         need > 0 -> "$teach $of. After you've read ${if (one) "it" else "them"}, ${learnMore(need).replaceFirstChar { it.lowercase() }} and this chapter opens."
         earlier.opens -> "$teach $of. Read ${if (one) "it" else "them"} and this chapter opens."
         earlier.allOpen -> "$teach $of. Read the chapters before it and this chapter opens."
@@ -225,7 +238,19 @@ internal fun chapterNumbers(numbers: List<Int>): String {
  * how many common words you've started ([commonOf]: so far, of how many), then the rest, saying how many
  * of them it takes ([StepGap.waits]). Its rows ([lockRow]) say where to meet each.
  */
-fun lockGrammar(entry: ChapterEntry, topics: List<LockTopic>, commonOf: Pair<Int, Int>?, own: GrammarTopic? = null): List<String> = buildList {
+fun lockGrammar(
+    entry: ChapterEntry,
+    topics: List<LockTopic>,
+    commonOf: Pair<Int, Int>?,
+    own: GrammarTopic? = null,
+    earlier: TaughtEarlier? = null,
+): List<String> = buildList {
+    // It needs its lessons and few enough new words both (StepGap.ready), so the words go in the same sentence (#1130).
+    val words = wordsLeft(entry.gap, earlier)
+    val learned = words?.let { " and learned ${moreOfIts(it)}" }.orEmpty()
+    // Where nothing promises it opens (a gated topic), the words are still named, once.
+    val alsoWords = words?.let { " You'll also need to learn ${moreOfIts(it)}." }.orEmpty()
+    val gatedLines = topics.count { it.gated }
     for (t in topics.filter { it.gated }) {
         val (so, of) = commonOf ?: (entry.common to null)
         val most = if (of != null) "$of most common beginner words" else "most common beginner words"
@@ -236,18 +261,29 @@ fun lockGrammar(entry: ChapterEntry, topics: List<LockTopic>, commonOf: Pair<Int
         )
     }
     val names = topics.filter { !it.gated }.map { topicLabel(it.topic) }
-    if (names.isEmpty()) return@buildList
+    if (names.isEmpty()) {
+        if (gatedLines > 0 && alsoWords.isNotEmpty()) add(removeAt(lastIndex) + alsoWords)
+        return@buildList
+    }
     val gap = entry.gap.let { it.copy(topics = it.topics - it.gated.toSet(), gated = emptyList()) }
     val w = gap.waits(names)
     // With a gated topic missing too, meeting the others isn't enough on its own, so no line promises it (#598).
     val gatedToo = entry.gap.gated.isNotEmpty()
-    fun atLeast(needed: Int) = "Meet at least ${count(needed)} of them in ${if (needed == 1) "another chapter" else "other chapters"} first."
+    fun atLeast(needed: Int) = "Meet at least ${count(needed)} of them in ${if (needed == 1) "another chapter" else "other chapters"} first.$alsoWords"
+    // "It opens once you've met two of them in other chapters and learned 12 more of its words. The last one's lesson comes with it."
+    fun opens(met: String, lesson: String) = "It opens once you've $met$learned. $lesson"
     // Too many to name: how many, and what to do. The rows that can be tapped now follow (#573).
     if (names.size > NAMED_TOPICS && w is Waits.Some) {
         val open = topics.count { !it.gated && it.open != null }
         val start = "It uses ${count(gap.topics.size)} grammar points you haven't met yet."
         add(
-            (if (gatedToo) "$start ${atLeast(w.needed)}" else "$start Once you've met ${count(w.needed)} of them, this chapter opens with the last one's lesson.") + when (open) {
+            (
+                when {
+                    gatedToo -> "$start ${atLeast(w.needed)}"
+                    words != null -> "$start ${opens("met ${count(w.needed)} of them", "The last one's lesson comes with it.")}"
+                    else -> "$start Once you've met ${count(w.needed)} of them, this chapter opens with the last one's lesson."
+                }
+            ) + when (open) {
                 0 -> ""
                 1 -> " One chapter you can read now brings in one of them:"
                 else -> " Chapters you can read now bring in some of them:"
@@ -256,18 +292,29 @@ fun lockGrammar(entry: ChapterEntry, topics: List<LockTopic>, commonOf: Pair<Int
         return@buildList
     }
     val line = when (w) {
-        is Waits.One -> "It uses ${w.topic}, which you haven't met yet."
-        is Waits.Either -> "It uses two things you haven't met: ${w.a} and ${w.b}. " +
-            if (gatedToo) atLeast(1) else "Meet either one in another chapter first, and this chapter opens with the other's lesson."
+        is Waits.One -> "It uses ${w.topic}, which you haven't met yet." + when {
+            words == null -> ""
+            gatedToo -> alsoWords
+            else -> " " + opens("met it in another chapter", "").trimEnd()
+        }
+        is Waits.Either -> "It uses two things you haven't met: ${w.a} and ${w.b}. " + when {
+            gatedToo -> atLeast(1)
+            words != null -> opens("met either one in another chapter", "The other's lesson comes with it.")
+            else -> "Meet either one in another chapter first, and this chapter opens with the other's lesson."
+        }
         is Waits.Some -> {
             // The topic it brings in itself, when it's one of them, goes last: its lesson comes with this chapter.
             val all = if (names.size == w.of) names else names + (own?.let(::topicLabel) ?: "one more")
             val needed = count(w.needed)
             val then = when {
                 gatedToo -> atLeast(w.needed)
+                names.size == w.of && words != null -> opens("met $needed of them in other chapters", "The last one's lesson comes with it.")
                 names.size == w.of -> "Meet $needed of them in other chapters first, and this chapter opens with the last one's lesson."
                 // A topic about words, like counting, is only taught by the chapter that names it.
-                own?.points?.all { grammarPoint(it)?.inText == false } == true -> "Meet the first $needed in other chapters, and this one teaches you the last."
+                own?.points?.all { grammarPoint(it)?.inText == false } == true ->
+                    if (words != null) opens("met the first $needed in other chapters", "This chapter teaches you the last.")
+                    else "Meet the first $needed in other chapters, and this one teaches you the last."
+                words != null -> opens("met any $needed of them in other chapters", "This chapter teaches you the last.")
                 else -> "Meet any $needed of them in other chapters, and this one teaches you the last."
             }
             "It uses ${count(w.of)} things you haven't met: ${StoryPath.andList(all)}. $then"
@@ -342,7 +389,22 @@ fun inSentence(title: String) =
     if (title.startsWith("I ") || title.startsWith("I,")) title else title.replaceFirstChar { it.lowercase() }
 
 /** A grammar topic with its English, as a list names it: "～た (past)". */
-fun topicLabel(topic: GrammarTopic) = "${topic.title} (${inSentence(topic.titleEn)})"
+fun topicLabel(topic: GrammarTopic) = "${topic.title} (${inSentence(unbracketed(topic.titleEn))})"
+
+/**
+ * A topic's English without brackets of its own, to go inside a label's (#1130): "～までに (by a time)", not
+ * "(by (a time))". A placeholder ("a time") just loses them; a note ("formal") follows a comma, or a space after a "?".
+ */
+internal fun unbracketed(english: String): String =
+    Regex("""\s*\(([^()]*)\)""").replace(english) { m ->
+        val inner = m.groupValues[1]
+        val before = english.substring(0, m.range.first).trimEnd()
+        when {
+            before.isEmpty() -> inner
+            Regex("""^(a|an|the) """, RegexOption.IGNORE_CASE).containsMatchIn(inner) || before.last() in "?!…." -> " $inner"
+            else -> ", $inner"
+        }
+    }
 
 /** A chapter as the lock sheet names it: "Ramen Night 3", or a one-chapter story's title. */
 fun chapterName(entry: ChapterEntry) =
