@@ -112,13 +112,15 @@ object HorizontalText {
      * kana or ー, as 」 does when it can't hang after a hanging ！, #972)
      * where the full width wouldn't, the name goes on a line of
      * its own above the quote instead: the first line is then empty, and the
-     * quote starts at the margin. Narration (a [column] of 0) is simply
+     * quote starts at the margin. So does a [column] past [Speech.MAX_NAME]
+     * of the line, however much room is left (#1184). Narration (a [column] of 0) is simply
      * [scriptLines].
      */
     fun spoken(words: List<FlowWord>, maxWidth: Float, column: Float, em: Float): List<IntRange> {
         if (column <= 0f || words.isEmpty()) return scriptLines(words, maxWidth, 0f, em)
         val hang = em
-        val beside = if (maxWidth - column - em >= MIN_QUOTE * em) scriptLines(words, maxWidth, column, em) else null
+        val room = column <= maxWidth * Speech.MAX_NAME && maxWidth - column - em >= MIN_QUOTE * em
+        val beside = if (room) scriptLines(words, maxWidth, column, em) else null
         if (beside != null && !breaksBadly(words, beside, maxWidth, column, column + em, hang)) return beside
         val above = listOf(0 until 0) + lines(words, maxWidth, wrapIndent = em, hang = hang)
         return if (beside == null || !breaksBadly(words, above.drop(1), maxWidth, 0f, em, hang)) above else beside

@@ -199,6 +199,12 @@ class ReadingTest {
     }
 
     @Test
+    fun aNameTooWideForTheColumnDoesNotWidenItsRun() {
+        val speakers = listOf("モモのばあちゃん", "モモ", "モモのばあちゃん", null, "モモのばあちゃん")
+        assertEquals(listOf(8f, 2f, 8f, null, 8f), Speech.columns(speakers, max = 5f) { it.length.toFloat() })
+    }
+
+    @Test
     fun conjugationsAttachToTheirVerb() {
         val w = word("食べさせられた")
         assertEquals("食べる", w.lemma)

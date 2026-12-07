@@ -133,18 +133,18 @@ class HorizontalTextTest {
 
     @Test
     fun `puts the name above rather than leave 「 at the end of a line`() {
-        // A name column of 5 in a line of 12: beside it, only 「 fits before いらっしゃいませ,
+        // A name column of 4.5 in a line of 12: beside it, only 「 fits before いらっしゃいませ,
         // which then runs past a wrapped line of 6. Under the name the whole quote fits.
         val words = quote("「", "いらっしゃいませ", "」")
-        assertEquals(listOf(0..0, 1..1, 2..2), HorizontalText.lines(words, 12f, 5f, 6f, 1f))
-        assertEquals(listOf(0 until 0, 0..2), HorizontalText.spoken(words, 12f, 5f, em = 1f))
+        assertEquals(listOf(0..0, 1..1, 2..2), HorizontalText.lines(words, 12f, 4.5f, 5.5f, 1f))
+        assertEquals(listOf(0 until 0, 0..2), HorizontalText.spoken(words, 12f, 4.5f, em = 1f))
     }
 
     @Test
     fun `puts the name above rather than run a word past the margin`() {
         val words = quote("「", "ここ", "は", "いらっしゃいませ", "」")
-        // Beside the name it would end up on a wrapped line of 6; under it, it fits.
-        assertEquals(listOf(0 until 0, 0..2, 3..4), HorizontalText.spoken(words, 12f, 5f, em = 1f))
+        // Beside the name it would end up on a wrapped line of 6.5; under it, it fits.
+        assertEquals(listOf(0 until 0, 0..2, 3..4), HorizontalText.spoken(words, 12f, 4.5f, em = 1f))
     }
 
     @Test
@@ -163,6 +163,15 @@ class HorizontalTextTest {
         val words = quote("「", "…", "最初", "から", "、", "そう", "言ってほしかったです", "！", "」")
         assertEquals(listOf(0..5, 6..7, 8..8), HorizontalText.scriptLines(words, 14.5f, 3f, em = 1f))
         assertEquals(listOf(0 until 0, 0..5, 6..8), HorizontalText.spoken(words, 14.5f, 3f, em = 1f))
+    }
+
+    @Test
+    fun `puts a long name above its quote even with room beside it`() {
+        // モモのばあちゃん takes 6 of 14 (#1184): a wrapped line would still hold 7, but the quote gets the page.
+        val words = quote("「", "ここ", "が", "部屋", "だよ", "。", "」")
+        val lines = HorizontalText.spoken(words, 14f, 6f, em = 1f)
+        assertEquals(0 until 0, lines.first())
+        assertEquals(HorizontalText.lines(words, 14f, wrapIndent = 1f, hang = 1f), lines.drop(1))
     }
 
     @Test

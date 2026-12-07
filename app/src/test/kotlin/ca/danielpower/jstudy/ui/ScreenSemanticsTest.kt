@@ -22,6 +22,9 @@ import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -265,6 +268,19 @@ class ScreenSemanticsTest {
         // The others keep the plain "not selected", with no description to repeat.
         val others = nodes().filter { it.config.getOrNull(SemanticsProperties.Role) == Role.RadioButton && it.said() in listOf("N5", "N3", "N2", "N1", "None") }
         assertTrue(others.all { it.config.getOrNull(SemanticsProperties.StateDescription) == null })
+    }
+
+    @Test
+    fun `picking a level shows what it does, at large text too`() {
+        launch(fontScale = 2f)
+        vm.editSetup { it.copy(kana = KanaKnown.BOTH, page = SetupPage.LEVEL) }
+        await<Screen.Setup> { it.page == SetupPage.LEVEL }
+        // The chips come before the descriptions, so the choice isn't at the foot of the page.
+        val chip = compose.onNode(hasText("N5") and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
+        assertTrue(chip.fetchSemanticsNode().positionInRoot.y < compose.onNodeWithText(LEVEL_BLURBS.getValue(5)).fetchSemanticsNode().positionInRoot.y)
+        chip.performScrollTo().performClick()
+        await<Screen.Setup> { it.readLevel == 5 }
+        compose.onNodeWithText("They come back for review now and then", substring = true).assertIsDisplayed()
     }
 
     /** Setup with both kana and N5 picked, once it has worked out that N5 opens the shelf's library stories. */

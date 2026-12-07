@@ -440,7 +440,9 @@ Other features (all shipped):
   learn. Linked from the word page and dictionary
   search. Kanji have no mastery or stats of their own; Daniel saw no use
   for them without kanji cards.
-- First-run setup: "Which level can you already read?" (None, N5..N1), the
+- First-run setup: "Which level can you already read?" (None, N5..N1,
+  with what the pick does right under it and what each level means below
+  that, #1185), the
   reading direction (horizontal or vertical, with furigana samples and a note
   on 縦書き; sets the reader menu's Direction, Daniel 2026-10-19) and an
   optional reminder time; all can change later. A level
@@ -509,7 +511,9 @@ Other features (all shipped):
 - Settings has a reset button that erases all user data.
 - Tabs (Daniel, 2026-10-17): Home, Read (the stories), Review, Dictionary.
   Settings opens from a gear on Home; it's rarely needed. The Review tab
-  has today's counts, the review heatmap, a link to the Stats page
+  has today's counts (with none left, "Done for today" and its 済 only once
+  something's been answered that day, else "Nothing due yet", #1188), the
+  review heatmap, a link to the Stats page
   (recall, forecast, per-level progress) and Start studying, with the word
   cards due as a badge on the tab; kana are never added in, and while
   only kana wait it's a dot (app `TabBadge`, #927). Its "Coming up" and the Stats forecast count
@@ -737,7 +741,11 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   colour. In a run of labelled lines the quotes start level, after that
   run's longest name (a long name only widens its own run); a quote that
   wraps carries on one character further in, on a lesson's lines too
-  (#566). Same in vertical text, names at the top of the column. The cast speaks only once introduced; staff
+  (#566). Same in vertical text, names at the top of the column. A name
+  that would take over three eighths of the line (モモのばあちゃん) doesn't
+  widen its run and has its quote under it, from the margin; in vertical
+  text its quote starts below it and wraps near the top (core
+  `Speech.MAX_NAME`, #1184). The cast speaks only once introduced; staff
   and strangers go unnamed or take a description (店員, 男の人), and
   thinking aloud has no name. Names and labels aren't words: not
   tappable, not counted (Daniel, 2026-10-17: fine for now).

@@ -239,10 +239,10 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
             } else if (due == 0 && kanaDue > 0) {
                 Text("No cards due", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else if (due == 0) {
-                // Nothing due: the same 済 as Home's Done card.
+                // Nothing due: the same 済 as Home's Done card, once something's been done today.
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    DoneSeal()
-                    Text(doneTitle(summary.kana), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    if (!summary.nothingDueYet) DoneSeal()
+                    Text(reviewDoneTitle(summary), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     answered?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     kanaCheckLine(summary.kana)?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     // Its words only come here once it's finished, as Home says too.
@@ -976,6 +976,9 @@ private val SpeakerRoom = 44.dp
  */
 internal fun doneTitle(kana: KanaCounts?): String = if ((kana?.later ?: 0) > 0) "Done for now" else "Done for today"
 
+/** [doneTitle], but "Nothing due yet" on a day with nothing answered: there's nothing to have finished (#1188). */
+internal fun reviewDoneTitle(summary: Summary): String = if (summary.nothingDueYet) "Nothing due yet" else doneTitle(summary.kana)
+
 /** "A quick kana check at 1:10 PM", in the phone's time format, while one is still to come today. */
 internal fun kanaCheckLine(kana: KanaCounts?): String? = kana?.laterAt?.let {
     "A quick kana check at " + Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalTime().format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
@@ -992,13 +995,15 @@ private fun DoneScreen(summary: Summary, moreProduction: Boolean, onStudyMore: (
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            Modifier.size(88.dp).border(3.dp, MaterialTheme.colorScheme.primary, WashiShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text("済", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 52.sp, color = MaterialTheme.colorScheme.primary)
+        if (!summary.nothingDueYet) {
+            Box(
+                Modifier.size(88.dp).border(3.dp, MaterialTheme.colorScheme.primary, WashiShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("済", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 52.sp, color = MaterialTheme.colorScheme.primary)
+            }
         }
-        Text(doneTitle(summary.kana), style = MaterialTheme.typography.headlineMedium)
+        Text(reviewDoneTitle(summary), style = MaterialTheme.typography.headlineMedium)
         kanaCheckLine(summary.kana)?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
         if (summary.reviewedToday > 0) {
             val accuracy = 100 * summary.correctToday / summary.reviewedToday

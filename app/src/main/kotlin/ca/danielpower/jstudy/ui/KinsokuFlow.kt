@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.isSpecified
 import ca.danielpower.jstudy.core.FlowWord
 import ca.danielpower.jstudy.core.HorizontalText
+import ca.danielpower.jstudy.core.Speech
 
 /**
  * Lays its children out in lines like a FlowRow, but breaks them as the
@@ -19,7 +20,8 @@ import ca.danielpower.jstudy.core.HorizontalText
  * Given a [quoteSize], it's a line of dialogue set as the reader sets one
  * ([HorizontalText.scriptLines]): the first child is the speaker's name, and
  * the quote after it, in text that size, wraps a character in from where it
- * started rather than under the name.
+ * started rather than under the name. A name past [Speech.MAX_NAME] of the
+ * width has the quote under it instead, as in the reader (#1184).
  */
 @Composable
 internal fun KinsokuFlow(modifier: Modifier = Modifier, quoteSize: TextUnit = TextUnit.Unspecified, content: @Composable () -> Unit) {
@@ -33,16 +35,23 @@ internal fun KinsokuFlow(modifier: Modifier = Modifier, quoteSize: TextUnit = Te
         val quote = placeables.drop(first)
         val words = quote.mapIndexed { i, p -> FlowWord((measurables[first + i].parentData as? FlowText)?.text.orEmpty(), p.width.toFloat()) }
         val maxWidth = if (constraints.hasBoundedWidth) constraints.maxWidth.toFloat() else Float.MAX_VALUE
-        val lines = if (words.isEmpty()) emptyList() else HorizontalText.scriptLines(words, maxWidth, column.toFloat(), em.toFloat())
-        fun indent(n: Int) = if (spoken) column + if (n > 0) em else 0 else 0
+        val above = spoken && column > maxWidth * Speech.MAX_NAME
+        val lines = when {
+            words.isEmpty() -> emptyList()
+            above -> HorizontalText.spoken(words, maxWidth, column.toFloat(), em.toFloat()).drop(1)
+            else -> HorizontalText.scriptLines(words, maxWidth, column.toFloat(), em.toFloat())
+        }
+        // Where the quote starts: under a long name, else on the name's own line.
+        val top = if (above) name!!.height else 0
+        fun indent(n: Int) = if (!spoken) 0 else (if (above) 0 else column) + if (n > 0) em else 0
         // A hung 」 is drawn past the edge, without widening the layout.
-        val widest = lines.mapIndexed { n, line -> indent(n) + line.sumOf { quote[it].width } }.maxOrNull() ?: column
+        val widest = maxOf(lines.mapIndexed { n, line -> indent(n) + line.sumOf { quote[it].width } }.maxOrNull() ?: column, if (above) column else 0)
         val width = widest.coerceIn(constraints.minWidth, constraints.maxWidth)
-        val heights = lines.mapIndexed { n, line -> maxOf(line.maxOf { quote[it].height }, if (n == 0) name?.height ?: 0 else 0) }
-        val height = maxOf(constraints.minHeight, if (lines.isEmpty()) name?.height ?: 0 else heights.sum())
+        val heights = lines.mapIndexed { n, line -> maxOf(line.maxOf { quote[it].height }, if (n == 0 && !above) name?.height ?: 0 else 0) }
+        val height = maxOf(constraints.minHeight, if (lines.isEmpty()) name?.height ?: 0 else top + heights.sum())
         layout(width, height) {
-            name?.placeRelative(0, (heights.firstOrNull() ?: name.height) - name.height)
-            var y = 0
+            name?.placeRelative(0, if (above) 0 else (heights.firstOrNull() ?: name.height) - name.height)
+            var y = top
             lines.forEachIndexed { n, line ->
                 var x = indent(n)
                 for (i in line) {

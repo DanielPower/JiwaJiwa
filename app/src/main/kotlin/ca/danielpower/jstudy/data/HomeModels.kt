@@ -52,7 +52,11 @@ data class Summary(
     val unfinished: Candidate<ChapterEntry>? = null,
     /** For a learner with kana warm-ups, the chapter after them; null without. */
     val afterWarmUps: AfterWarmUps? = null,
+    /** Whether any kana was answered today. */
+    val kanaToday: Boolean = false,
 ) {
+    /** With nothing due and nothing answered today, there's been nothing to be done with yet (#1188). */
+    val nothingDueYet get() = reviewedToday == 0 && !kanaToday
     val anythingDue get() = newCards + learning + reviews > 0
 }
 
