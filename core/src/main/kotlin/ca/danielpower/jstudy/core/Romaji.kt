@@ -57,8 +57,10 @@ object Romaji {
 
     /**
      * [text]'s sounds as a learner says them, a small っ joined to the sound it
-     * doubles: あっち is a, cchi (never a lone "t" to read as a sound of its
-     * own). A っ at the very end keeps its own mark.
+     * doubles: あっち is a, cchi, since the pane says the whole word. Over the
+     * text it's different ([romajiPieces]): there the doubling letter shows
+     * alone over an unpractised っ when you can read the kana after it ("c"
+     * over っ, ち left as kana). A っ at the very end keeps its own mark.
      */
     fun sounds(text: String): List<String> {
         val out = ArrayList<String>()
