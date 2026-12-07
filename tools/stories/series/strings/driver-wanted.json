@@ -5,7 +5,7 @@
     {"name": "オトハ", "about": "Twenty; a university student, driving the van for a puppet show this summer. Says what she thinks, then wishes she hadn't", "voice": "woman", "pitch": 1.0},
     {"name": "エイジ", "about": "Twenty-nine; does the puppets' voices and the music, books the shows, and talks the whole way", "voice": "man", "pitch": 1.05},
     {"name": "根本さん", "about": "Forty-six; started the puppet show and works the puppets. She hardly speaks to people in her own voice", "voice": "woman", "pitch": 0.92},
-    {"name": "ジンベエ", "about": "A tanuki puppet, the show's star. His voice is Nemoto-san's: she speaks through him", "voice": "woman", "pitch": 0.85}
+    {"name": "ジンベエ", "about": "A tanuki puppet, the show's star. His voice is Nemoto-san's: she speaks through him", "voice": "man", "pitch": 0.85}
   ],
   "paragraphs": [
     [["大学が休みになる前の夜、私は、スマホでバイトを探していた。", "The night before summer vacation, I was looking for a part-time job on my phone."], ["『運転できる人、探しています。夏の間だけ。人形のショーです。』", "\"Wanted: someone who can drive. Summer only. A puppet show.\""], ["夏の間だけなら、私にもできる。", "Just for the summer, I could manage."]],
