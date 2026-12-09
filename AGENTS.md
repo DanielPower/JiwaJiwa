@@ -1322,7 +1322,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   reader's pane over that chapter, the first time it's read, leads with the
   longer premise ending "Alex tells this story himself.", over the usual
   help line (`PathSeries.premise`, `premiseShort`; `premise` in
-  `story.json`). Alex is met in Arrival 1 with `"premise": true`, so no end
+  `story.json`). At large text the pane can't hold both, so the premise is
+  alone with "How to read this →" under it, and the help takes its place
+  once that, or a word, is tapped or a page turned (`PremiseAndHelp`, #1438). Alex is met in Arrival 1 with `"premise": true`, so no end
   page says "New face: Alex". The story page keeps the blurb. The Share
   House has one too (#1376: Alex's new home and job, Yuki, and Kenta, met in
   its first chapter, so he's no `premise` meeting); other stories have none.

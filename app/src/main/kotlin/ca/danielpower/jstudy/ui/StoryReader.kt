@@ -94,6 +94,10 @@ import ca.danielpower.jstudy.core.inSentence
 
 private const val READER_SETTINGS = "Reader settings"
 private const val READING_SPEED = "Reading speed"
+private const val HOW_TO_READ = "How to read this →"
+/** What the pane keeps under the premise at large text: the link to the help, and the padding round them. */
+private val PREMISE_LINK_ROOM = 56.dp
+private const val PREMISE_MIN_SIZE = 11f
 private const val NO_VOICE = "Your phone has no Japanese voice yet. Add one in its text-to-speech settings to hear stories read aloud."
 
 /** The height of the reader's title row: [TITLE_HEIGHT], or two of its lines where large text needs more. */
@@ -123,6 +127,47 @@ internal fun ChapterTitle(title: String) {
             } ?: heading.copy(fontSize = TITLE_MIN_SIZE.sp)
         }
         Text(title, style = style, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/**
+ * What the empty pane says: [help], with a story's [premise] over it the first time. Large text hasn't room
+ * for both, and cut the colour key off mid-line (#1438), so there the premise has the pane to itself, with a
+ * link under it to the help ([onMore]), until the learner has [movedOn]. A tap on a word or a page turn moves on
+ * too, but a first chapter can be a single page, so the link can't be left out. On a narrow phone the premise
+ * is set a little smaller, so that it and the link are whole in the pane's [height].
+ */
+@Composable
+internal fun PremiseAndHelp(premise: String?, movedOn: Boolean, onMore: () -> Unit, height: Dp, modifier: Modifier = Modifier, help: @Composable (Modifier) -> Unit) {
+    val large = largeText()
+    if (premise == null || (large && movedOn)) {
+        help(modifier)
+        return
+    }
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (large) 0.dp else 8.dp)) {
+        val color = MaterialTheme.colorScheme.onSurface
+        if (!large) {
+            Text(premise, style = MaterialTheme.typography.bodyMedium, color = color, textAlign = TextAlign.Center)
+            help(Modifier)
+        } else {
+            BoxWithConstraints {
+                // Set closer than usual, and smaller where that's still too tall for the link to fit under it.
+                val body = MaterialTheme.typography.bodyMedium.copy(lineHeight = 1.25.em, textAlign = TextAlign.Center)
+                val measurer = rememberTextMeasurer()
+                val density = LocalDensity.current
+                val style = remember(premise, body, measurer, density, constraints.maxWidth, height) {
+                    val room = with(density) { (height - PREMISE_LINK_ROOM).roundToPx() }
+                    val sizes = generateSequence(body.fontSize.value) { it - 0.5f }.takeWhile { it >= PREMISE_MIN_SIZE }
+                    sizes.map { body.copy(fontSize = it.sp) }.firstOrNull {
+                        measurer.measure(premise, it, constraints = Constraints(maxWidth = constraints.maxWidth)).size.height <= room
+                    } ?: body.copy(fontSize = PREMISE_MIN_SIZE.sp)
+                }
+                Text(premise, style = style, color = color)
+            }
+            PaneButton(onClick = onMore) {
+                Text(HOW_TO_READ, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.saidPlainly(HOW_TO_READ))
+            }
+        }
     }
 }
 
@@ -156,6 +201,8 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     // The page showing, so a turn can clear the pane, and whether it's the stamp's.
     var pageNow by remember(reading.story.id) { mutableStateOf<Int?>(null) }
     var onStamp by remember(reading.story.id) { mutableStateOf(false) }
+    // Asked for the help, looked a word up or turned the page: at large text the pane's premise then makes way for it (#1438).
+    var movedOn by remember(reading.story.id) { mutableStateOf(false) }
     DisposableEffect(reading.story.id) { onDispose { vm.stopPlayback() } }
     val openWord = open?.let { reading.word(it.p, it.i) }
     val openSentence = open?.takeIf { it.sentence }?.let { reading.sentence(it.p, it.i) }
@@ -185,6 +232,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     val tap = { key: Pair<Int, Int> ->
         // Tapped yourself: no word opens on its own again.
         intro = false
+        movedOn = true
         vm.wordTapped()
         menu = false
         note = null
@@ -198,6 +246,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     }
     val hold = { key: Pair<Int, Int> ->
         intro = false
+        movedOn = true
         menu = false
         note = null
         audio = false
@@ -230,6 +279,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     val pageShown = { page: Int, pages: Int, first: Pair<Int, Int>? ->
         vm.readerAt(page, pages, first)
         pageFirst = first
+        if (pageNow != null && pageNow != page) movedOn = true
         // A word or sentence belongs to the page it was on. The first word opened on its own is page 1's only.
         if ((pageNow != null && pageNow != page) || (intro && page != 0)) {
             open = null
@@ -379,7 +429,11 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                     }
                     val style = MaterialTheme.typography.bodyMedium
                     val color = MaterialTheme.colorScheme.onSurfaceVariant
-                    val modifier = Modifier.align(Alignment.Center).verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 4.dp)
+                    // Before a story's first line, the first time: who's telling it and why (#1286), in ink over the help.
+                    val premise = state.chapter?.takeIf { reading.lesson == null && it.chapter.number == 1 && reading.story.readAt == null }?.series?.premise
+                    // At large text the premise takes the width it can, to stay inside the pane (#1438).
+                    val side = if (premise != null && !movedOn && largeText()) 16.dp else 32.dp
+                    val modifier = Modifier.align(Alignment.Center).verticalScroll(rememberScrollState()).padding(horizontal = side, vertical = 4.dp)
                     @Composable fun Help(modifier: Modifier) {
                         if (romaji) {
                             RomajiText(line, reading.unreadKana, style.copy(color = color), modifier.fillMaxWidth(), Alignment.CenterHorizontally)
@@ -387,16 +441,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                             Text(line, style = style, color = color, textAlign = TextAlign.Center, modifier = modifier)
                         }
                     }
-                    // Before a story's first line, the first time: who's telling it and why (#1286), in ink over the help.
-                    val premise = state.chapter?.takeIf { reading.lesson == null && it.chapter.number == 1 && reading.story.readAt == null }?.series?.premise
-                    if (premise != null) {
-                        Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(premise, style = style, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
-                            Help(Modifier)
-                        }
-                    } else {
-                        Help(modifier)
-                    }
+                    PremiseAndHelp(premise, movedOn, { movedOn = true }, paneHeight, modifier) { Help(it) }
                 }
                 o.sentence -> {
                     // Its own line of the narration, when it has something to say and something to say it with.
