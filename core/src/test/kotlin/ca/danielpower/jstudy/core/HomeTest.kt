@@ -393,7 +393,7 @@ class HomeTest {
         assertFalse(BranchMention.fits(next, kanaLeads = false))
         // The same chapter isn't named twice, and past the day's limit the chapter with nothing new has no such line.
         assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 6), Suggest.next(pace(reviewsDue = 6), 6, ch5, easy, anyRead = true, alongside = ch5))
-        assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 6), Suggest.next(pace(newToday = 20, reviewsDue = 6), 6, ch5, easy, anyRead = true, alongside = other))
+        assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 6, nextWouldPass = true), Suggest.next(pace(newToday = 20, reviewsDue = 6), 6, ch5, easy, anyRead = true, alongside = other))
     }
 
     @Test
@@ -669,7 +669,7 @@ class HomeTest {
 
     @Test
     fun `past today's limit, a chapter with nothing new comes first`() {
-        assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 14), Suggest.next(pace(newToday = 18), 14, ch5, easy, anyRead = true))
+        assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 14, nextWouldPass = true), Suggest.next(pace(newToday = 18), 14, ch5, easy, anyRead = true))
     }
 
     @Test
@@ -947,5 +947,12 @@ class HomeTest {
     fun `an added chapter leads Home as a new chapter, not a jump back`() {
         val added = Candidate("21", newWords = 3, teachesGrammar = true, added = true)
         assertEquals(NextUp.Read(added, ReadKind.ADDED, 0), Suggest.next(pace(), 0, added, null, anyRead = true))
+    }
+
+    @Test
+    fun `an easy read blames the day's allowance only when an open next chapter would pass it`() {
+        val big = Candidate("big", newWords = 10, teachesGrammar = false)
+        assertEquals(true, (Suggest.next(pace(newToday = 19), 0, big, easy, anyRead = true) as NextUp.Read).nextWouldPass)
+        assertEquals(false, (Suggest.next(pace(newToday = 19), 0, null, easy, anyRead = true) as NextUp.Read).nextWouldPass)
     }
 }

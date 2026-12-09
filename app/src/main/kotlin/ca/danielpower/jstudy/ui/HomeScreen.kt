@@ -668,7 +668,8 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     // Never a word count under "Easy read": side by side they read as this chapter's (#374).
                     listOfNotNull(
                         if (e.movedIn) addedTo(e) else e.series.title.takeIf { !e.series.single },
-                        if (d.pace.atLimit) "a break from new words today" else "the next chapter would take you past today's new words",
+                        // Only when the day's allowance is the reason: with no open next chapter (locked, end of the path) there's nothing to say (#1399).
+                        if (d.pace.atLimit) "a break from new words today" else "the next chapter would take you past today's new words".takeIf { next.nextWouldPass },
                     ).joinToString(" · ").replaceFirstChar { it.uppercase() },
                     open,
                     alt,
