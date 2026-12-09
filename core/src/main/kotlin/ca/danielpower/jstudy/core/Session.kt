@@ -192,6 +192,20 @@ class StudySession(
         private set
     private var hintShown = false
 
+    /** Whether a card has been answered this sitting, so [comingDue] has had its say. */
+    private var answeredAny = false
+
+    /**
+     * Learning cards this sitting counts that aren't due yet at [now], before its first answer, else 0 (#1397).
+     * Home and the badge count a learning card once it's due (#1297), but the sitting takes the ones coming due
+     * within [learnAheadMillis] too, so its header says once why it's more than Home said ([comingDueLine]).
+     */
+    fun comingDue(now: Long): ComingDue {
+        if (answeredAny) return ComingDue(0, 0)
+        val ahead = learning.filter { it.dueAt > now }
+        return ComingDue(ahead.count { it.dueAt <= now + learnAheadMillis }, ahead.count { it.dueAt > now + learnAheadMillis })
+    }
+
     /** When the next learning card is due, if any are waiting. */
     val nextLearningDue: Long? get() = learning.firstOrNull()?.dueAt
 
@@ -241,6 +255,7 @@ class StudySession(
         val before = learning.firstOrNull { it.id == updated.id }
         val shown = before ?: main.firstOrNull { it.id == updated.id }
         val wasLearning = before != null
+        answeredAny = true
         remove(updated.id)
         val staysLearning = updated.state.inSteps && updated.dueAt < endOfDay
         // A Right moves a card on a step; a Wrong puts it back to the first (a new card starts at step 0).
@@ -280,7 +295,26 @@ class StudySession(
         learning.removeAll { it.id == id }
     }
 
+    /** Learning cards counted but not due yet: [soon] within the learn-ahead window, [later] past it. */
+    data class ComingDue(val soon: Int, val later: Int) {
+        val total get() = soon + later
+    }
+
     companion object {
+        /**
+         * The line under a sitting's counts before its first answer, when it counts learning cards not due yet
+         * ([comingDue]): "14 due now, plus 5 coming due in the next few minutes", so Home's "Review 14 due" and
+         * the header's "19 learning" add up, and the Review tab's count a minute later sits between them (#1397).
+         * Null when every card counted is due.
+         */
+        fun comingDueLine(counted: Int, coming: ComingDue): String? {
+            if (coming.total == 0) return null
+            val due = counted - coming.total
+            val by = if (coming.later == 0) "in the next few minutes" else "later today"
+            return if (due > 0) "$due due now, plus ${coming.total} coming due $by."
+            else "${if (coming.total == 1) "This one comes" else "These ${coming.total} come"} due $by."
+        }
+
         /** A learning card due within this long is shown now; the counts use the same window (#940). */
         const val LEARN_AHEAD_MILLIS = 20 * 60_000L
 

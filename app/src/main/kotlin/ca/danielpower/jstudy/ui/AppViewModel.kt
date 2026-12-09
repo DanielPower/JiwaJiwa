@@ -433,6 +433,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             counts = counts,
             canUndo = undo != null,
             comesBackHint = s.comesBackHint,
+            comingDue = StudySession.comingDueLine(counts.new + counts.learning + counts.review, s.comingDue(now())),
             progress = sitting.at(s.asksLeft(now())),
             productionIntro = card.direction == Direction.PRODUCTION && repo.productionIntroPending(),
         )

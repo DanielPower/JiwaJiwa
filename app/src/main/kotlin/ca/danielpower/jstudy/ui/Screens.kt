@@ -581,9 +581,10 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
             WashiIconButton(WashiIcons.Undo, "Undo", actions.undo, enabled = state.canUndo)
         }
         SittingBar(state.progress, Modifier.padding(horizontal = 20.dp))
-        if (state.comesBackHint) {
+        val hint = if (state.comesBackHint) "New words come back once more before they're done for today." else state.comingDue
+        if (hint != null) {
             Text(
-                "New words come back once more before they're done for today.",
+                hint,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

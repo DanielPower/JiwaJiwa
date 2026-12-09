@@ -117,6 +117,8 @@ sealed interface Screen {
         val canUndo: Boolean,
         /** Say under the counts that learning words come back, while their count looks stuck. */
         val comesBackHint: Boolean = false,
+        /** Before the first answer, why the counts are more than Home's due count: "14 due now, plus 5 coming due …" (#1397). */
+        val comingDue: String? = null,
         /** When the answer showed, so a double tap on Show answer can't grade the card (#461). */
         val revealedAt: Long? = null,
         /** How far through the sitting, kana before the cards included (#1118). */
