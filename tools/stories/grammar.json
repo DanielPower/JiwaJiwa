@@ -167,6 +167,7 @@
   },
   {
     "id": "masu", "title": "です / ます / か", "title_en": "Polite speech and questions", "forms_en": ["polite \"is\"", "polite verb ending", "question"], "points": ["masu", "ka"],
+    "run_senses": {"お願いする": {"sense": 1, "en": "to ask (a favor)"}},
     "unmet": ["お願いする", "ある", "ありません"],
     "unmet_why": "A set phrase, お願いします, taken apart, and ある's polite negative, which Tanaka-san's 問題ありません needs before the stories bring in ある.",
     "summary": "Staff, strangers and bosses speak politely. A verb ends in ます, and か on the end makes it a question: やりますか, will you?",
@@ -591,8 +592,6 @@
   },
   {
     "id": "mitai", "title": "～みたい / ～そう", "title_en": "Seems, looks", "forms_en": ["seems", "looks"], "points": ["you", "sou-looks"], "early": true,
-    "unmet": ["よさそう"],
-    "unmet_why": "An irregular form, いい to よさそう.",
     "summary": "みたい after a noun or a plain verb says it seems so: 雨みたい, sounds like rain. ～そう on an adjective's or a verb's stem says how it looks: 怖そう, she looks scary.",
     "parts": [
       ["雨みたい。", "Sounds like rain."],
@@ -956,8 +955,6 @@
   },
   {
     "id": "ba", "title": "～ば", "title_en": "If", "points": ["ba"],
-    "unmet": ["よければ", "よい"],
-    "unmet_why": "いい's ば form is irregular: よければ, from よい (良い), the older word for いい, which the stories haven't used yet. The note names よい to explain it.",
     "summary": "ば on a verb or adjective says \"if\": 頑張れば, if I work at it. With いい after it, it says what to do: どうすればいい？ what should I do?",
     "parts": [
       ["免許って、どうすればいい？", "So what do I do to get a license?"],
@@ -985,8 +982,6 @@
   },
   {
     "id": "te-mo", "title": "～ても", "title_en": "Even if", "points": ["te-mo"],
-    "unmet": ["よくても", "よい"],
-    "unmet_why": "いい's ても form is irregular: よくても, from よい (良い), the older word for いい, which the stories haven't used yet. The note names よい to explain it.",
     "summary": "も on a verb's て form says \"even if\": 失敗しても, even if you make mistakes. Whatever comes first, what comes after still holds.",
     "parts": [
       ["失敗しても、大丈夫です。", "Even if you make mistakes, it's all right."],

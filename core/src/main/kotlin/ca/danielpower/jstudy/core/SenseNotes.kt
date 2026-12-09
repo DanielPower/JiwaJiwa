@@ -12,7 +12,8 @@ package ca.danielpower.jstudy.core
  * The verbs of 敬語 have one too (#1159): the dictionary glosses いらっしゃる and 参る alike, "to go; to
  * come", so each says which way it goes, in the lesson's words: it raises the other person, or lowers you.
  *
- * So do お願いします and お願い (#1432), both "please" on a card: one is polite, one casual.
+ * So do お願いします and お願い (#1432), both "please" on a card: one is polite, one casual. And so does
+ * every other pair of foundation cards that would ask the same English (#1442), which `CardFrontsTest` holds to.
  */
 object SenseNotes {
     /**
@@ -66,6 +67,37 @@ object SenseNotes {
         // "a wish" and "a favor" lines pin their own gloss, which leaves the note out.
         1001720L to Note(0, listOf("please"), "polite"), // お願いします
         2036870L to Note(1, listOf("please"), "casual"), // お願い
+        // Other pairs that would ask the same (#1442): how polite each is, or how it's used.
+        1588880L to Note(0, listOf("big", "large", "great"), "the usual word"), // 大きい
+        1412890L to Note(0, listOf("big", "large", "great"), "only before a noun"), // 大きな
+        1000930L to Note(0, listOf("welcome"), "polite, in shops"), // いらっしゃいませ
+        1000920L to Note(1, listOf("welcome"), "casual"), // いらっしゃい
+        1612820L to Note(0, listOf("good morning"), "casual"), // おはよう
+        1002340L to Note(0, listOf("good morning"), "polite"), // おはようございます
+        1586820L to Note(0, listOf("thank you", "thanks"), "the usual word"), // ありがとう
+        1009000L to Note(0, listOf("thank you", "thanks"), "short, casual"), // どうも
+        1005900L to Note(0, listOf("then", "well", "so"), "casual"), // じゃあ
+        1008450L to Note(0, listOf("then", "well", "so"), "polite"), // では
+        1270670L to Note(0, listOf("I'm sorry", "my apologies", "excuse me"), "casual"), // ごめん
+        // Not "polite": at work or to a customer it's すみません or 申し訳ありません.
+        1270680L to Note(0, listOf("I'm sorry", "my apologies", "excuse me"), "full form, not for work", "I'm sorry"), // ごめんなさい
+        1416830L to Note(0, listOf("who"), "everyday"), // 誰
+        1189370L to Note(0, listOf("who"), "polite"), // どなた
+        1008910L to Note(0, listOf("how", "in what way", "how about"), "everyday"), // どう
+        2845606L to Note(0, listOf("how", "in what way", "how about"), "polite"), // いかが
+        1474910L to Note(0, listOf("white"), "an adjective"), // 白い
+        1474900L to Note(0, listOf("white"), "the color, a noun"), // 白
+        1287420L to Note(0, listOf("black"), "an adjective"), // 黒い
+        1287410L to Note(0, listOf("black"), "the color, a noun"), // 黒
+        1383240L to Note(0, listOf("red", "crimson", "scarlet"), "an adjective"), // 赤い
+        2013900L to Note(0, listOf("red", "crimson", "scarlet"), "the color, a noun"), // 赤
+        1381390L to Note(0, listOf("blue", "azure"), "an adjective"), // 青い
+        1381380L to Note(0, listOf("blue", "azure"), "the color, a noun"), // 青
+        // "usually": a narrator says ケンタの兄 of someone else's brother too.
+        1249900L to Note(0, listOf("older brother", "elder brother"), "usually my own"), // 兄
+        1001830L to Note(0, listOf("older brother", "elder brother"), "usually someone else's"), // お兄さん
+        1307630L to Note(0, listOf("older sister", "elder sister"), "usually my own"), // 姉
+        1001990L to Note(0, listOf("older sister", "elder sister"), "usually someone else's"), // お姉さん
         // お名前 is only ever someone else's (#1168).
         2853328L to Note(0, listOf("name"), "someone else's", "name", "(someone else's) name"), // お名前
     )

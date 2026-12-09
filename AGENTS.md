@@ -198,7 +198,10 @@ Study and scheduling:
   other entry is never filled by the reading level, counted in a level or
   in the N5 gate. Not お願い ("a wish") or 急 ("steep"), which the stories
   use in meanings お願いします and 急に don't have, nor こんな and こんなに.
-  No migration: a card made before stays an ordinary card.
+  No migration: a card made before stays an ordinary card. So are two
+  entries that are one word in two readings (#1442): 良い is learned as いい,
+  its changed forms too (よかった, 良く), and the dictionary's なん (何人) as
+  何.
 - A word usually written in kana shows "sometimes 何処" on its card's
   back and its word page, not on the card's front, where in week one it
   read as one more thing to learn (#1116); the line's room is kept so the
@@ -223,7 +226,11 @@ Study and scheduling:
   you)", いらっしゃる "to come; to go; to be (raises them)", #1159), and the two
   words that would both ask "please" (お願いします "please (polite)", お願い
   "please (casual)"; its lines that mean a wish or a favor pin that,
-  #1432), unless a
+  #1432), and every other pair of foundation cards that would ask the same
+  (おはよう "good morning (casual)", おはようございます "(polite)"; 白い "white
+  (an adjective)", 白 "white (the color, a noun)"; 兄 "(usually my own)",
+  お兄さん "(usually someone else's)"; #1442, `CardFrontsTest` fails on two
+  foundation cards with one front), unless a
   chapter pins one gloss, shown as pinned both ways (浴びる "to dash over
   oneself (e.g. water)", `stories/glosses.json`, #768); the word's
   page and the reader's pane keep it whole, the pinned gloss first. A use the reader's repairs

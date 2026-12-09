@@ -359,7 +359,12 @@ internal fun WordCard(
     // The topic's page, unless that's the page you're on.
     fun lessonFor(point: GrammarPoint): (() -> Unit)? = reading.lessons[point.id]?.takeIf { it != reading.story.id }?.let { id -> { onLesson(id) } }
     // Headed as the story wrote it: 来た read きた, from 来る くる; ついに, also 遂に.
-    val head = if (word.entry != null) Headword.card(word.copy(lemma = word.surface), shown?.display, shown?.kana) else Headword.card(word, entry?.display, entry?.kana)
+    // A changed one keeps its own entry's dictionary form: よかった, from 良い, learned as いい.
+    val head = if (word.entry != null) {
+        Headword.card(word.copy(lemma = shown?.display?.takeIf { word.conjugated } ?: word.surface), shown?.display, shown?.kana)
+    } else {
+        Headword.card(word, entry?.display, entry?.kana)
+    }
     val title = if (grammarOnly) word.surface else head.title
     val kana = head.reading
     followed?.let { point ->
@@ -414,11 +419,13 @@ internal fun WordCard(
             if (entry != null && !reading.warmUp && !(notLearned && reading.statuses[entry.id] == null && !LocalShowLevels.current && head.dictionary == null)) {
                 val status = reading.statuses[entry.id]
                 // A conjugated word's dictionary form leads the line: the mastery and meanings are its.
-                val from = head.dictionary?.takeIf { !grammarOnly }?.let { base ->
+                val form = head.dictionary?.takeIf { !grammarOnly }?.let { base ->
                     listOfNotNull("from $base", head.dictionaryReading, head.alsoWritten?.let { "also $it" }).joinToString(" ") + "  ·  "
                 } ?: head.alsoRead?.takeIf { !grammarOnly }?.let { "also $it  ·  " }
-                    // The word it's learned as, whose card this status is: "learned as 一緒に" under 一緒.
-                    ?: word.lemma.takeIf { word.entry != null }?.let { "learned as $it  ·  " }.orEmpty()
+                // The word it's learned as, whose card this status is: "learned as 一緒に" under 一緒. Not
+                // "learned as 何" under 何, read なん.
+                val learned = word.lemma.takeIf { word.entry != null && it != head.title }?.let { "learned as $it  ·  " }
+                val from = form.orEmpty() + learned.orEmpty()
                 PaneRow(wraps = large) {
                     val level = from + if (LocalShowLevels.current) levelLabel(entry.jlpt) + "  ·  " else ""
                     val stageColor = masteryColor(status?.mastery ?: 0)

@@ -337,7 +337,21 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
      * id; and in each chapter's notes ([Lessons.noteRuns]), for their furigana.
      */
     val runs: Map<String, List<List<ReadingWord>>> by lazy {
-        catalog.grammar.associate { t -> Lessons.runsId(t) to Lessons.runs(t).map { pinEntries(reader.read(it, emptyMap(), t.page.names)).flatten() } } +
+        val senses = StorySource.runSenses(root)
+        catalog.grammar.associate { t ->
+            val own = senses[t.id].orEmpty()
+            val read = Lessons.runs(t).map { pinEntries(reader.read(it, emptyMap(), t.page.names)).flatten() }
+            val unused = own.keys - read.flatten().map { it.lemma }.toSet()
+            require(unused.isEmpty()) { "grammar/${t.id}: run_senses names $unused, which its page doesn't say" }
+            // As a line's pin does: the pane shows that gloss alone, as the meaning here.
+            Lessons.runsId(t) to read.map { run ->
+                run.map { w ->
+                    val pin = own[w.lemma] ?: return@map w
+                    require(pin.sense in 1..lexicon.senseCount(w.wordId!!)) { "grammar/${t.id}: run_senses gives ${w.lemma} sense ${pin.sense}, which it doesn't have" }
+                    w.copy(sense = pin.sense - 1, gloss = pin.en, linePin = true)
+                }
+            }
+        } +
             catalog.chapters.map { it.second.story }.filter { it.notes.isNotEmpty() }.associate { s ->
                 Lessons.notesId(s) to Lessons.noteRuns(s).map { pinEntries(reader.read(it, s.readings, s.names)).flatten() }
             }
