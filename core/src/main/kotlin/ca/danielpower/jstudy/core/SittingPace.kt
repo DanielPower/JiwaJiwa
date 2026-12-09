@@ -7,10 +7,12 @@ import kotlin.math.ceil
  * takes, seconds a card's answer takes, and how often you miss each. A sitting asks more than it shows:
  * a word started yesterday is answered at each of its learning steps, and every miss brings a retry
  * ([cardAnswers], [kanaAnswers]), so "12 words" is about 29 answers. Measured from your own recent
- * answers ([measure]); until there are enough, [DEFAULT].
+ * answers ([measure]), leaning on [DEFAULT] while there are few.
  */
 data class SittingPace(
+    /** Seconds a kana question takes on average, reading a miss's right answer included. */
     val kanaSeconds: Double,
+    /** Seconds a card answer takes on average: the front, the answer and the grade. */
     val cardSeconds: Double,
     /** Share of kana answers that are wrong. */
     val kanaMisses: Double,
@@ -34,10 +36,9 @@ data class SittingPace(
         maxOf(1, ceil(seconds(kana, words, cards) / 60).toInt())
 
     private fun kanaSeconds(kana: KanaCounts?): Double = kana?.let {
-        val asks = kanaAnswers(it)
         val away = it.awayHeld * newKana(kanaMisses)
-        asks * kanaSeconds + asks * kanaMisses * MISS_SECONDS + it.setPages * SET_PAGES_SECONDS +
-            awayOpens(it) * (away * kanaSeconds + away * kanaMisses * MISS_SECONDS + it.awaySets * SET_PAGES_SECONDS)
+        kanaAnswers(it) * kanaSeconds + it.setPages * SET_PAGES_SECONDS +
+            awayOpens(it) * (away * kanaSeconds + it.awaySets * SET_PAGES_SECONDS)
     } ?: 0.0
 
     /**
@@ -75,11 +76,13 @@ data class SittingPace(
 
     companion object {
         /**
-         * Until you've answered enough: a kana question with its feedback, about 4 s; a word card read,
-         * turned and graded, about 7 s; and 1 in 8 answers missed, JWJ Student's week (#1114), a little
-         * under the 1 in 10 a card past its steps is missed at 90% retention.
+         * Before your own answers: a kana question with its feedback, about 4 s, and [MISS_SECONDS] more to
+         * read a missed one's answer; a word card read, turned and graded, about 7 s; and 1 in 8 answers
+         * missed, JWJ Student's week (#1114), a little under the 1 in 10 a card past its steps is missed at
+         * 90% retention. No learner's log has moved them yet (#1321): the only timed weeks are the scenario
+         * runs, whose taps took 7.05 s a card and 2.8 s a kana.
          */
-        val DEFAULT = SittingPace(kanaSeconds = 4.0, cardSeconds = 7.0, kanaMisses = 0.125, cardMisses = 0.125)
+        val DEFAULT = SittingPace(kanaSeconds = 4.0 + 0.125 * MISS_SECONDS, cardSeconds = 7.0, kanaMisses = 0.125, cardMisses = 0.125)
 
         /** A new set's lesson and intro pages, read before its first question: each of the day's sets has its own (#1147). */
         const val SET_PAGES_SECONDS = 30.0
@@ -90,8 +93,12 @@ data class SittingPace(
         /** A gap between two answers longer than this is a break, not an answer's time. */
         const val BREAK_MILLIS = 60_000L
 
-        /** Fewer measured answers than this and the default stands. */
-        const val MIN_ANSWERS = 20
+        /**
+         * How many answers' weight [DEFAULT] keeps in [measure] (#1321): your pace counts from your first
+         * answers, one slow one can't double the estimate, and by 30 answers (a first day of cards) it's six
+         * sevenths yours.
+         */
+        const val PRIOR_ANSWERS = 5
 
         /** How many days back [measure] looks. */
         const val DAYS = 14
@@ -102,26 +109,26 @@ data class SittingPace(
         /**
          * Your pace from your recent answers: [kana] and [cards], both in time order. A question's time is
          * the gap since the answer before it in the same sitting, so it includes reading the card and its
-         * feedback; the median, so a pause doesn't count. Each part falls back to [DEFAULT] on its own.
+         * feedback, a miss's too. A sitting's time is the sum of its answers', so the mean gap, not the
+         * median: answer times lean long, and the median left out the slow ones (#1321). A break
+         * ([BREAK_MILLIS]) isn't an answer's time, nor is the gap before a kana's first answer, which holds
+         * its set's pages ([SET_PAGES_SECONDS]). Each part starts from [DEFAULT], worth [PRIOR_ANSWERS].
          */
         fun measure(kana: List<KanaAnswer>, cards: List<CardAnswer>): SittingPace = SittingPace(
-            kanaSeconds = medianGap(kana.map { it.at }) ?: DEFAULT.kanaSeconds,
-            cardSeconds = medianGap(cards.map { it.at }) ?: DEFAULT.cardSeconds,
-            kanaMisses = missRate(kana.map { it.correct }) ?: DEFAULT.kanaMisses,
-            cardMisses = missRate(cards.map { it.correct }) ?: DEFAULT.cardMisses,
+            kanaSeconds = meanGap(kana.map { it.at }, kana.map { it.first }, DEFAULT.kanaSeconds),
+            cardSeconds = meanGap(cards.map { it.at }, cards.map { false }, DEFAULT.cardSeconds),
+            kanaMisses = missRate(kana.map { it.correct }, DEFAULT.kanaMisses),
+            cardMisses = missRate(cards.map { it.correct }, DEFAULT.cardMisses),
         )
 
-        private fun medianGap(times: List<Long>): Double? {
-            val gaps = times.zipWithNext { a, b -> b - a }.filter { it in 1..BREAK_MILLIS }.sorted()
-            if (gaps.size < MIN_ANSWERS) return null
-            val mid = gaps.size / 2
-            val ms = if (gaps.size % 2 == 1) gaps[mid].toDouble() else (gaps[mid - 1] + gaps[mid]) / 2.0
-            return ms / 1000
+        private fun meanGap(times: List<Long>, skip: List<Boolean>, prior: Double): Double {
+            val gaps = times.indices.drop(1).filter { !skip[it] }.map { times[it] - times[it - 1] }.filter { it in 1..BREAK_MILLIS }
+            return (PRIOR_ANSWERS * prior + gaps.sum() / 1000.0) / (PRIOR_ANSWERS + gaps.size)
         }
 
         /** Share missed, kept under one in two so a bad day can't make the estimate run away. */
-        private fun missRate(correct: List<Boolean>): Double? =
-            if (correct.size < MIN_ANSWERS) null else (correct.count { !it }.toDouble() / correct.size).coerceAtMost(0.5)
+        private fun missRate(correct: List<Boolean>, prior: Double): Double =
+            ((PRIOR_ANSWERS * prior + correct.count { !it }) / (PRIOR_ANSWERS + correct.size)).coerceAtMost(0.5)
 
         /**
          * Answers until a question is right once, missing [p] of them. A card past its steps missed goes
@@ -174,8 +181,8 @@ data class CardsDue(val fresh: Int = 0, val stepped: Int = 0, val settled: Int =
     val words get() = fresh + stepped + settled
 }
 
-/** A kana question answered: when, and whether right. */
-data class KanaAnswer(val at: Long, val correct: Boolean)
+/** A kana question answered: when, whether right, and whether it was that kana's first answer ever. */
+data class KanaAnswer(val at: Long, val correct: Boolean, val first: Boolean = false)
 
 /** A card answered: when, and whether Right. */
 data class CardAnswer(val at: Long, val correct: Boolean)
