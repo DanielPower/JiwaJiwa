@@ -545,7 +545,7 @@
     "summary": "～なきゃいけない or ～なくちゃ in place of a verb's ～ない says you have to: 練習しなくちゃ, I have to practice. ～なくてもいい says you don't: 緊張しなくてもいい, no need to be nervous.",
     "parts": [
       ["じゃあ、ちゃんと歌わなきゃ。", "Then I've got to sing it properly."],
-      "Take the ～ない form and swap ～ない for ～なくちゃ or ～なきゃ: 撮らない, 撮らなくちゃ, 撮らなきゃ. Every verb works this way. They're short for ～なくては and ～なければ, \"if I don't\". The \"it won't do\" is usually left unsaid; when it's said, it's いけない, as in 送らなきゃいけない.",
+      "Take the ～ない form and swap ～ない for ～なくちゃ or ～なきゃ: 撮らない, 撮らなくちゃ, 撮らなきゃ. Every verb works this way. For the full \"must\", いけない (it won't do) comes after: 送らなきゃいけない.",
       ["動画を送らなきゃいけない。", "We have to send a video."],
       ["新しい曲じゃなくてもいい。", "It doesn't have to be a new song."],
       "～なくてもいい is the other way around: even not doing it is fine. After a noun, or a word like 有名, it's ～じゃなくてもいい."
@@ -561,6 +561,7 @@
       ]
     },
     "more": [
+      "～なきゃ and ～なくちゃ are short for ～なければ and ～なくては, \"if I don't\", so ～なきゃいけない is \"if I don't, it won't do\".",
       "In writing and formal talk it's the whole ～なければならない, and politely ～なければなりません."
     ]
   },
@@ -598,9 +599,10 @@
       "みたい is a guess from what you see or hear. It goes straight after a noun, or after the plain form of a verb or adjective: 怒ってるみたい, she seems angry.",
       ["リン、怒ってるみたい。", "Rin seems angry."],
       ["リンさん、ちょっと怖そう。", "Rin looks a bit scary."],
-      "～そう goes on an adjective with its い dropped (怖い, 怖そう; 楽しい, 楽しそう), or on a verb's stem, for what looks about to happen: いい曲になりそう, it looks like it'll be a good song. いい becomes よさそう."
+      "～そう goes on an adjective with its い dropped (怖い, 怖そう; 楽しい, 楽しそう), or on a verb's stem, for what looks about to happen: いい曲になりそう, it looks like it'll be a good song."
     ],
     "more": [
+      "いい becomes よさそう: it looks good.",
       "Before a noun it's みたいな: 雨みたいな曲, a song like rain. In writing and formal talk it's ～ようだ.",
       "On a verb, ～そう often means \"about to\": 負けそう, about to lose; 終わりそう, about to end."
     ]
@@ -610,7 +612,7 @@
     "summary": "～てしまう on a verb says it's done and over, often when you didn't want it, and friends shorten it: 切れてしまった, or 切れちゃった, it went and snapped.",
     "parts": [
       ["切れちゃった。", "It snapped."],
-      "～てしまう shrinks to ～ちゃう, and ～でしまう to ～じゃう: 忘れちゃう, 飲んじゃう. In the past, ～ちゃった and ～じゃった.",
+      "～てしまう shrinks to ～ちゃう: 忘れちゃう. In the past, it's ～ちゃった.",
       ["歌、忘れちゃった。", "I forgot the song."],
       "It's often a small \"oops\": it happened, and it can't be undone. It can also just say something's done completely, or can't be helped.",
       ["私、緊張しちゃう。", "I can't help getting nervous."]
@@ -619,11 +621,11 @@
       "head": ["て form", "Done, oops"],
       "rows": [
         ["切れて", "切れちゃう", "snap"],
-        ["忘れて", "忘れちゃう", "forget"],
-        ["飲んで", "飲んじゃう", "drink"]
+        ["忘れて", "忘れちゃう", "forget"]
       ]
     },
     "more": [
+      "After a verb whose て form ends in で, ～でしまう shrinks to ～じゃう: 飲んじゃう, 飲んじゃった.",
       "The full てしまう is for writing and polite talk: 切れてしまいました."
     ]
   },
@@ -651,12 +653,12 @@
     "summary": "しか with a negative verb means \"only\", with a feeling of not enough: 三曲しかない, we've only got three songs.",
     "parts": [
       ["今は、絵しかない…", "All I have now is pictures…"],
-      "しか always comes with a negative: しかない (there's only), しか知らない (only know). It says there should be more.",
-      ["三曲だけ。", "Just three songs."],
-      "～だけ says the same with no complaint: that's just all there is.",
-      ["ステージは、一回だけ。", "We only get one go on the stage."]
+      "しか always comes with a negative: しかない (there's only), しか知らない (only know). It says there should be more."
     ],
     "more": [
+      ["三曲だけ。", "Just three songs."],
+      "～だけ says the same with no complaint: that's just all there is.",
+      ["ステージは、一回だけ。", "We only get one go on the stage."],
       "After それ, ～だけ means \"that's all\", and ends what you have to say."
     ]
   },
@@ -690,7 +692,7 @@
     "summary": "～ておく after a verb's て form says you do it ahead of time, so it's ready for later: 買っておく, buy it in advance; 買っておいた, bought it in advance.",
     "parts": [
       ["肉は、俺が買っておいたよ！", "I bought the meat ahead of time!"],
-      "～ておく means doing something ahead of time, or leaving it that way. It changes like 書く: ～ておいた is already done, ～ておく is something you'll do. Friends often say ～とく: 買っとく, 言っとく.",
+      "～ておく means doing something ahead of time, or leaving it that way. It changes like 書く: ～ておいた is already done, ～ておく is something you'll do.",
       ["ユキさんの部屋も、準備しておいたよ。", "I got Yuki's room ready too."]
     ],
     "forms": {
@@ -701,7 +703,10 @@
         ["言う", "言っておく", "言っておいた", "tell"],
         ["準備する", "準備しておく", "準備しておいた", "get ready"]
       ]
-    }
+    },
+    "more": [
+      "Friends often say ～とく: 買っとく, 言っとく."
+    ]
   },
   {
     "id": "koto-ni-suru", "title": "～ことにする", "title_en": "Deciding to", "points": ["koto-ni-suru"], "early": true,
@@ -816,9 +821,10 @@
       "A plain verb, then の, and the whole thing works like a noun: it takes が, を, は or も after it. 一人で食べるのは、寂しい: eating alone is lonely. こと after a verb works the same way and sounds a little more formal: 歌うことが好き.",
       ["ユキが歌うのを、聞いた。", "I heard Yuki sing."],
       ["大きいのを買った。", "I bought the big one."],
-      "After an adjective, の stands for a thing you've already talked about: 大きいのがいい, the big one's better; 新しいのは？, what about the new one? A な word takes な first: 静かなのがいい."
+      "After an adjective, の stands for a thing you've already talked about: 大きいのがいい, the big one's better; 新しいのは？, what about the new one?"
     ],
     "more": [
+      "A な word takes な first: 静かなのがいい, the quiet one's better.",
       "With 見る and 聞く, the の is what you see or hear going on: 笑うのを見た, I saw her laugh."
     ]
   },
@@ -887,11 +893,12 @@
       ["リン、下北沢で、弾いたことがある？", "Rin, have you ever played in Shimokitazawa?"],
       "こと is a thing, an event: 行ったこと, the having gone. ある says there's such a thing in your past. Ask with ある？, and answer ある or ない.",
       ["ステージで歌ったことがない。", "I've never sung on a stage."],
-      "ない says never. は or も can take the place of が: 見たことはある, I've seen it, at least; 食べたこともない, I've never even eaten it.",
+      "ない says never. は can take the place of が: 見たことはある, I've seen it, at least.",
       ["マンガは、読んだことはある。", "Manga, I've read."]
     ],
     "more": [
-      "It's about what you've been through, not about today: ラーメンを食べた is what you just did; ラーメンを食べたことがある says you know what it's like."
+      "It's about what you've been through, not about today: ラーメンを食べた is what you just did; ラーメンを食べたことがある says you know what it's like.",
+      "も can take the place of が too: 食べたこともない, I've never even eaten it."
     ]
   },
   {
@@ -983,7 +990,7 @@
     "summary": "も on a verb's て form says \"even if\": 失敗しても, even if you make mistakes. Whatever comes first, what comes after still holds.",
     "parts": [
       ["失敗しても、大丈夫です。", "Even if you make mistakes, it's all right."],
-      "Take the て form and add も: 行って, 行っても; 読んで, 読んでも. An adjective swaps い for ～くても: 高い, 高くても. いい is the odd one again: it changes as よい, so よくても.",
+      "Take the て form and add も: 行って, 行っても; 読んで, 読んでも.",
       ["遅くなっても、大丈夫。", "It's fine even if we're late."],
       "You've met it already, in ～てもいい: 行ってもいい is \"even if you go, it's fine\", so you may go."
     ],
@@ -992,12 +999,11 @@
       "rows": [
         ["行って", "行っても", "go"],
         ["読んで", "読んでも", "read"],
-        ["失敗して", "失敗しても", "make a mistake"],
-        ["高くて", "高くても", "be expensive"],
-        ["いい", "よくても", "be good"]
+        ["失敗して", "失敗しても", "make a mistake"]
       ]
     },
     "more": [
+      "An adjective swaps い for ～くても: 高い, 高くても, even if it's expensive. いい is the odd one again: it changes as よい, so よくても.",
       "With a question word, it means \"no matter\": 誰が来ても, no matter who comes; どこに行っても, wherever you go.",
       "After a noun it's でも: 雨でも, even if it rains. That でも is the same one as \"but\" opening a sentence."
     ]
