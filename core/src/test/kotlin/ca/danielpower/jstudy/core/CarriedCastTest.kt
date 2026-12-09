@@ -33,3 +33,33 @@ class CarriedCastTest {
         assertEquals(listOf("ユキ", "ケンタ"), path[2].cast.map { it.name })
     }
 }
+
+/** The end page's "New face" leaves out anyone met in a chapter already read, in any story ([metBefore], #1265). */
+class MetBeforeTest {
+    private fun story(id: String, vararg chapters: Pair<String, Boolean>, who: String): SeriesEntry {
+        val series = PathSeries(id, id, "", emptyList(), chapters.mapIndexed { i, (cid, _) ->
+            Chapter(PathStory(cid, cid, "", emptyList()), i + 1, null, listOf(CastMember(who, "")))
+        })
+        return SeriesEntry(series, series.chapters.mapIndexed { i, c ->
+            ChapterEntry(series, c, StoryRow(0, c.story.id, readAt = if (chapters[i].second) 1L else null), StepGap(emptyList(), emptyList(), 3), null)
+        })
+    }
+
+    @Test
+    fun `someone met in a chapter of another story already read isn't new`() {
+        val path = listOf(story("housemate", "h/1" to true, who = "アレックス"), story("arrival", "a/9" to false, who = "アレックス"))
+        assertEquals(setOf("アレックス"), metBefore(path, "a/9"))
+    }
+
+    @Test
+    fun `someone met in an earlier chapter of the same story isn't new`() {
+        val path = listOf(story("arrival", "a/3" to true, "a/9" to false, who = "ユキ"))
+        assertEquals(setOf("ユキ"), metBefore(path, "a/9"))
+    }
+
+    @Test
+    fun `the chapter itself and chapters not read bring nobody in`() {
+        val path = listOf(story("arrival", "a/3" to false, "a/9" to true, who = "ユキ"))
+        assertEquals(emptySet(), metBefore(path, "a/9"))
+    }
+}

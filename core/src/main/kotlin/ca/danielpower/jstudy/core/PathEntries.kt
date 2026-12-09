@@ -312,6 +312,15 @@ fun markCarriedCast(path: List<SeriesEntry>): List<SeriesEntry> {
 }
 
 /**
+ * The names of everyone the learner has met in any chapter they've read other than [chapterId], in any story, so a
+ * chapter's end page calls only someone new to them a "New face" (#1265). A chapter of the same story counts too: a
+ * name listed twice there is still someone they've met.
+ */
+fun metBefore(path: List<SeriesEntry>, chapterId: String): Set<String> =
+    path.flatMap { it.chapters }.filter { it.read && it.chapter.story.id != chapterId }
+        .flatMapTo(HashSet()) { c -> c.chapter.meets.map { it.name } }
+
+/**
  * [StoryCatalog.follows] for each story in [path] with a chapter open to read, by story id; chapters at your level,
  * new behind you or passed over ([SeriesEntry.passedOver], #1294) are passed.
  */
