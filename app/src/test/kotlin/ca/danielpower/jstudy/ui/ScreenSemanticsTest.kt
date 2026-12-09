@@ -4,7 +4,6 @@ import android.app.Application
 import android.os.Looper
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -93,7 +92,7 @@ class ScreenSemanticsTest {
             WithDefaultFonts {
                 CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
                     JStudyTheme(ThemeMode.LIGHT) {
-                        val screen by vm.screen.collectAsState()
+                        val screen by vm.screen.collectOnMain()
                         App(vm, screen)
                         SideEffect { composed = screen }
                     }

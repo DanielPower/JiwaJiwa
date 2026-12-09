@@ -4,7 +4,6 @@ import android.app.Application
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -81,7 +80,7 @@ class LockSheetBackTest {
         val vm = current.value ?: return
         WithDefaultFonts {
             JStudyTheme(ThemeMode.LIGHT) {
-                val screen by vm.screen.collectAsState()
+                val screen by vm.screen.collectOnMain()
                 val holder = rememberSaveableStateHolder()
                 val key = readKey(screen)
                 if (key != null) {
