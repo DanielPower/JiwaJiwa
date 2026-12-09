@@ -3,7 +3,7 @@
     "id": "ta", "title": "～た", "title_en": "Past", "points": ["ta"],
     "unmet": ["来", "来る", "来た", "食べる", "食べた", "する", "した", "すく", "すいた", "買う", "買った", "飲む", "飲んだ", "いる", "待った", "呼んだ", "書いた", "話した", "行く", "行った", "大きい", "大きかった", "いい", "よかった"],
     "unmet_why": "Class examples and irregular pasts (来た, した, 行った, よかった) every learner needs, shown before the stories bring them in.",
-    "summary": "た on the end of a verb puts it in the past: 着く, arrive; 着いた, arrived. It's the plain form friends use with each other, not a rude one.",
+    "summary": "た on the end of a verb puts it in the past, the plain way friends talk: 着く, arrive; 着いた, arrived. Plain isn't rude.",
     "parts": [
       ["着いた！", "Landed!"],
       "Verbs come last, so ～た often ends a sentence. A question just rises: 着いた？"
@@ -30,7 +30,7 @@
     "id": "da", "title": "だ / です", "title_en": "Is", "points": ["desu", "na"],
     "unmet": ["きれいな部屋", "きれい", "きれいだ", "高い", "多い", "高い。", "高いよ", "高いだ"],
     "unmet_why": "Class examples: how a な word like きれい and an い word like 高い take だ, shown before the stories bring them in.",
-    "summary": "だ ends a sentence that says what something is: 日本だ, it's Japan.",
+    "summary": "だ ends a sentence that says what something is, among friends: 日本だ, it's Japan. Politely, it's です.",
     "parts": [
       ["日本だ。", "It's Japan."],
       "だ comes last, like \"is\" at the end of the sentence.",
@@ -76,7 +76,7 @@
     "id": "nai", "title": "～ない", "title_en": "Not", "points": ["nai"],
     "unmet": ["いる", "食べる", "食べない", "買う", "買わない", "する", "しない", "ある", "ない", "いい", "よくない", "帰る", "帰らない", "知る", "知らない", "入る", "入らない"],
     "unmet_why": "Class examples and irregular negatives (しない, よくない, ある's ない) every learner needs, shown before the stories bring them in.",
-    "summary": "～ない on a verb says you don't do it: わかる, understand; わからない, don't understand. It's the plain form friends use.",
+    "summary": "～ない on a verb says you don't do it, in the plain form friends use: わかる, understand; わからない, don't understand.",
     "parts": [
       ["わからない。", "I don't know."],
       "Before ～ない, most verbs change their last sound from u to a: る to ら in わかる, く to か in 着く."
@@ -218,7 +218,7 @@
     "id": "te-kudasai", "title": "～て / ～てください", "title_en": "Please do; and", "forms_en": ["and", "please do"], "points": ["te-kudasai", "te"],
     "unmet": ["いる", "行く", "行って", "する", "して"],
     "unmet_why": "Class examples and irregular て forms (行って, して), shown before the stories bring them in.",
-    "summary": "A verb's て form plus ください politely asks someone to do something: 待ってください, please wait. Friends just use the て form.",
+    "summary": "A verb's て form plus ください politely asks someone to do something, where friends use the て form alone: 待ってください, please wait.",
     "parts": [
       ["ちょっと待ってください！", "Just a moment, please!"],
       "て changes a verb just as た does: 待つ, 待った, 待って; 飲む, 飲んだ, 飲んで. With friends, 待って on its own is enough."
@@ -247,7 +247,7 @@
     "id": "te-iru", "title": "～てる / ～ている", "title_en": "Is doing", "points": ["te-iru"],
     "unmet": ["知ってる", "知らない", "知ってない"],
     "unmet_why": "An irregular negative, 知らない, shown before the stories bring it in.",
-    "summary": "A verb's て form plus いる says something is going on now. Friends say やってる for やっている, and やってた, was doing, for やっていた.",
+    "summary": "A verb's て form plus いる says something is going on now, and friends shorten it: やってる for やっている, and やってた, was doing, for やっていた.",
     "parts": [
       ["ゲーム、やってる。", "I'm playing a game here."],
       "With a verb of change, it's the state it left: 来てる, is here (has come); わかってる, I know (I've got it)."
@@ -311,7 +311,7 @@
   },
   {
     "id": "n-desu", "title": "～んだ / ～の？", "title_en": "Explaining, asking", "forms_en": ["explaining", "asking"], "points": ["n-desu", "no-question"], "early": true,
-    "summary": "ん or の before だ or です explains: 帰ったんだ, (the thing is,) he went home. A bare の with a rise asks for the story: 来たの？, you came?",
+    "summary": "ん before だ explains among friends, and ん or の before です, politely: 帰ったんだ, (the thing is,) he went home. A bare の with a rise asks a friend for the story: 来たの？, you came?",
     "parts": [
       ["カナダに帰ったんだ。", "He went home to Canada."],
       "A bare 帰った just reports. 帰ったんだ gives the story behind it, here why Alex's room is empty. With です it's ～んです.",
@@ -326,7 +326,7 @@
   },
   {
     "id": "filler", "title": "あのー / えーと", "title_en": "Um, er", "points": ["filler"],
-    "summary": "あのー and えーと fill a pause while you think. あのー also gets someone's attention, politely.",
+    "summary": "あのー and えーと fill a pause while you think, in polite or casual talk. あのー also gets someone's attention, politely.",
     "parts": [
       ["えーと…どれがいいですか？", "Um… which one's good?"],
       "えーと is thinking out loud: you're looking for the answer. あのー is a little shy: you're about to ask or say something.",
@@ -355,7 +355,7 @@
   },
   {
     "id": "jan", "title": "じゃん", "title_en": "See? You know", "points": ["jan"], "early": true,
-    "summary": "じゃん at the end of a sentence says something as a fact the listener can see too, or should remember: いいじゃん, it's good, see?",
+    "summary": "Friends end a sentence with じゃん to say something the listener can see too, or should remember: いいじゃん, it's good, see?",
     "parts": [
       ["ダイチが、弦を三本買ったじゃん。", "Daichi bought you three strings, remember?"],
       "じゃん is short for ～じゃない, said flat, not asked. Friends use it, and it goes after anything: いいじゃん, 言ったじゃん.",
@@ -607,7 +607,7 @@
   },
   {
     "id": "te-shimau", "title": "～ちゃう / ～てしまう", "title_en": "Oops, all done", "points": ["te-shimau"], "early": true,
-    "summary": "～てしまう on a verb says it's done and over, often when you didn't want it: 切れてしまった, it went and snapped. Friends say 切れちゃった.",
+    "summary": "～てしまう on a verb says it's done and over, often when you didn't want it, and friends shorten it: 切れてしまった, or 切れちゃった, it went and snapped.",
     "parts": [
       ["切れちゃった。", "It snapped."],
       "～てしまう shrinks to ～ちゃう, and ～でしまう to ～じゃう: 忘れちゃう, 飲んじゃう. In the past, ～ちゃった and ～じゃった.",
@@ -1028,7 +1028,7 @@
   },
   {
     "id": "te-hoshii", "title": "～てほしい", "title_en": "Want someone to", "points": ["te-hoshii"],
-    "summary": "～てほしい after a verb's て form says you want someone else to do it: 来てほしい, I want you to come. To someone above you, say ～てください instead.",
+    "summary": "Said to friends and equals, ～てほしい after a verb's て form says you want someone else to do it: 来てほしい, I want you to come. To someone above you, say ～てください instead.",
     "parts": [
       ["おばあちゃん、みんなに来てほしいんだよ。", "Grandma wants everyone to come."],
       "欲しい after a thing is wanting it: 何も欲しくない, I don't want anything. After a verb's て form, it's wanting someone else to do it, and に says who: ワタルに来てほしい, I want Wataru to come. After a て form it's usually written in kana: 来てほしい.",
@@ -1717,7 +1717,7 @@
     "points": [
       "nitsuite"
     ],
-    "summary": "について after a noun says what you talk, write or think about: 家族について話す, talk about your family. It's a little formal; friends say ～のこと.",
+    "summary": "について after a noun says, a little formally, what you talk, write or think about: 家族について話す, talk about your family. Friends say ～のこと.",
     "parts": [
       [
         "家族について、話してください。",
@@ -1915,7 +1915,7 @@
     "points": [
       "te-kuremasenka"
     ],
-    "summary": "～てくれませんか after a verb's て form asks someone politely to do something for you: 待ってくれませんか, could you wait? It's softer than ～てください.",
+    "summary": "～てくれませんか after a verb's て form asks someone politely to do something for you, softer than ～てください: 待ってくれませんか, could you wait?",
     "parts": [
       [
         "あと一年、待ってくれませんか。",
@@ -2134,7 +2134,7 @@
     "points": [
       "kke"
     ],
-    "summary": "っけ at the end of a sentence asks about something you can't quite recall: 何だっけ, what was it again? Plain っけ is casual, for friends or yourself.",
+    "summary": "っけ at the end of a sentence asks a friend, or yourself, about something you can't quite recall: 何だっけ, what was it again? Politely, it's でしたっけ.",
     "parts": [
       [
         "何をしてたっけ。",
@@ -2157,7 +2157,7 @@
     "points": [
       "sa"
     ],
-    "summary": "さ is a light pause, like \"you know\": これさ, this one, you know. It's casual, for friends and coworkers your own age, and rude to a boss, a customer or a stranger.",
+    "summary": "Among friends and coworkers your own age, さ is a light pause, like \"you know\": これさ, this one, you know. It's casual, and rude to a boss, a customer or a stranger.",
     "parts": [
       [
         "あのさ、この箱、何が入ってるの？",
@@ -2183,7 +2183,7 @@
     "points": [
       "zo-ze"
     ],
-    "summary": "ぞ ends a sentence with a push: 勝つぞ！ We'll win! ぜ is friendlier. Both are rough: for friends, never a teacher or boss.",
+    "summary": "ぞ and ぜ end a sentence with a rough, masculine push, for friends, never a teacher or boss: 勝つぞ！ We'll win! ぜ is friendlier.",
     "parts": [
       [
         "今日は、勝つぞ！",
