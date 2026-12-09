@@ -427,7 +427,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                     lead = row.lead, quiet = row.quiet || row.dimmed, dimmed = row.dimmed, new = row.new,
                 ) { vm.openPathStory(row.entry) }
                 ReadRow.LibraryEmpty -> Text(
-                    "Stories open here as you learn. The first comes after Arrival.",
+                    "Stories open here as you learn more words.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
