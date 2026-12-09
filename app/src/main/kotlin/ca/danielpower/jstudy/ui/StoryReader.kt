@@ -619,8 +619,8 @@ internal fun HorizontalStory(
     }
     // Each word's pieces measured once, for both its width and the bare kana it starts with.
     val boxes = remember(reading, density, size, family) {
-        val base = TextStyle(fontSize = size.sp, fontFamily = family)
-        val ruby = TextStyle(fontSize = rubySize.sp, fontFamily = family)
+        val base = storyText(size.sp, family)
+        val ruby = storyText(rubySize.sp, family)
         reading.paragraphs.map { words ->
             words.mapIndexed { i, word ->
                 val showRuby = reading.showsRuby(word)
@@ -662,7 +662,7 @@ internal fun HorizontalStory(
         val height = constraints.maxHeight - with(density) { (PAGE_PADDING * 2 + labelHeight).toPx() }
         val nameColumns = remember(reading, density, size, family, width) {
             val space = with(density) { (size * NAME_GAP).sp.toPx() }
-            val rubyStyle = TextStyle(fontSize = rubySize.sp, fontFamily = family)
+            val rubyStyle = storyText(rubySize.sp, family)
             // A name with furigana or romaji over it is as wide as the wider of each piece and its reading.
             val widths = reading.speakers.zip(reading.labels).mapNotNull { (name, label) ->
                 if (name == null || label == null) null else name to reading.labelWidth(label, measurer, nameStyle, rubyStyle)

@@ -75,7 +75,7 @@ internal fun SpeakerLabel(
     Layout({
         for ((piece, shown) in pieces) {
             Text(
-                piece.ruby ?: " ", fontSize = rubySize, lineHeight = RUBY_LINE, fontFamily = family, maxLines = 1, softWrap = false, color = color,
+                piece.ruby ?: " ", fontSize = rubySize, lineHeight = RUBY_LINE, fontFamily = family, letterSpacing = STORY_SPACING, maxLines = 1, softWrap = false, color = color,
                 modifier = if (shown) Modifier else Modifier.alpha(0f),
             )
             Text(piece.base, style = nameStyle, color = color, softWrap = false)
