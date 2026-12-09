@@ -89,8 +89,34 @@ class CardsTest {
         assertFalse(reviewer.answer(card, progress, correct = true, now = now).card.readingHeld)
         assertTrue(reviewer.answer(held, progress, correct = true, now = now).card.readingHeld)
         assertFalse(reviewer.answer(card, progress, correct = false, now = now).card.readingHeld)
-        // An English → Japanese card never shows the word's reading to test.
+        // An English → Japanese card holds nothing of its own: its Right frees the Japanese → English card's ([Reviewer.freesReading]).
         assertTrue(reviewer.answer(held.copy(direction = Direction.PRODUCTION), progress, correct = true, now = now, bare = true).card.readingHeld)
+    }
+
+    @Test
+    fun `an english to japanese right frees a held reading, and nothing else does it without testing the reading`() {
+        // #1415: below 40 the Japanese → English card always shows the reading, so a reviewer's words all crossed held,
+        // and only that card's next review, an interval on, freed them. The English → Japanese card comes the next day.
+        val production = Card(id = 2, wordId = 7, direction = Direction.PRODUCTION)
+        assertTrue(reviewer.freesReading(production, correct = true))
+        assertFalse(reviewer.freesReading(production, correct = false))
+        assertFalse(reviewer.freesReading(production.copy(direction = Direction.RECOGNITION), correct = true))
+    }
+
+    @Test
+    fun `a hold remembers when it was set, so a story lets it go a week on`() {
+        val now = at("2026-10-14T12:00")
+        val card = Card(id = 1, wordId = 7, direction = Direction.RECOGNITION, state = CardState.REVIEW, stability = 5.0, difficulty = 5.0, lastReviewAt = at("2026-10-09T12:00"))
+        val progress = WordProgress(7, mastery = MasteryRules.fromStability(5.0))
+        val across = reviewer.answer(card, progress, correct = true, now = now)
+        assertTrue(across.card.readingHeld)
+        assertEquals(now, across.card.heldAt)
+        // A Right with the reading shown past 40 keeps the hold and its time; a bare miss starts it again; a bare Right clears it.
+        val later = at("2026-10-16T12:00")
+        assertEquals(now, reviewer.answer(across.card, across.progress, correct = true, now = later).card.heldAt)
+        assertEquals(later, reviewer.answer(across.card, across.progress, correct = false, now = later, bare = true).card.heldAt)
+        assertNull(reviewer.answer(across.card, across.progress, correct = true, now = later, bare = true).card.heldAt)
+        assertEquals(7 * 24 * 3_600_000L, Reviewer.HOLD_MILLIS)
     }
 
     @Test

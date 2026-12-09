@@ -114,7 +114,13 @@ Study and scheduling:
   pushed the word over (#1117, #1142): a Right on a card with the reading
   shown that takes a word across 40 holds its reading in stories until the
   card shows it bare (no furigana or romaji on the front) and you answer
-  Right; a bare Wrong holds it too. Reading that takes a word across 40,
+  Right; a bare Wrong holds it too. An English → Japanese Right frees it
+  as well (that card unlocks at 40 and comes the next day), and a hold lets
+  go a week after it was set whatever the cards say, as below 40 the card
+  always shows the reading, so every reviewed word crossed held and none
+  faded in three weeks (#1415, Lesson Planner; `Reviewer.freesReading`,
+  `Reviewer.HOLD_MILLIS`, the card's `held_at`, progress DB version 20).
+  Reading that takes a word across 40,
   or saying you know it (marked known, imported, level fill), clears the
   hold, and reading alone never sets it, so a reader who doesn't review
   loses furigana at 40 (`Card.readingHeld`, the card's `reading_held`,

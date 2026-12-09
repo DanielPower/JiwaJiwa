@@ -5,8 +5,10 @@ import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.ReadingWord
+import ca.danielpower.jstudy.core.Reviewer
 import ca.danielpower.jstudy.ui.readingHidden
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -14,7 +16,8 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * Past known a story hides a word's reading, unless a card answered Right with the reading shown took it there:
- * then the card tests it bare first (#1117). Reading alone hides it at 40 (#1142).
+ * then the card tests it bare first (#1117). Reading alone hides it at 40 (#1142). An English → Japanese Right
+ * tests it too, and a hold lets go a week on whatever the cards say (#1415).
  */
 @RunWith(RobolectricTestRunner::class)
 class ReadingHeldTest {
@@ -26,6 +29,11 @@ class ReadingHeldTest {
     private val cat = 101L
 
     private fun card(): Card = store.cards("word_id = $cat AND direction = ?", arrayOf(Direction.RECOGNITION.value.toString()), "id").single()
+
+    private fun production(): Card {
+        store.transaction { db -> store.insertNewCard(db, cat, Direction.PRODUCTION, now / 1000, dueAt = now) }
+        return store.cards("word_id = $cat AND direction = ?", arrayOf(Direction.PRODUCTION.value.toString()), "id").single()
+    }
 
     private fun mastery() = store.wordStatuses().getValue(cat).mastery
 
@@ -171,5 +179,51 @@ class ReadingHeldTest {
         repo.finishChapter(fixture.saved("alpha/one"), now, emptySet(), emptySet())
         assertFalse(held())
         assertFalse(storyShowsCat())
+    }
+
+    @Test
+    fun `an english to japanese right lets the story hide it, and undoing it holds it again`() {
+        // #1415: the English → Japanese card unlocks at 40 and comes the next day, a whole interval before the
+        // Japanese → English card's bare test, so with only that to free it no reading faded in three weeks.
+        shownRightAcross()
+        val (_, undo) = repo.answer(production(), correct = true, now = now + day)
+        assertFalse(held())
+        assertNull(card().heldAt)
+        assertFalse(storyShowsCat())
+
+        repo.undo(undo)
+        assertTrue(held())
+        assertTrue(storyShowsCat())
+    }
+
+    @Test
+    fun `an english to japanese wrong keeps it held`() {
+        shownRightAcross()
+        repo.answer(production(), correct = false, now = now + day)
+        assertTrue(held())
+        assertTrue(storyShowsCat())
+    }
+
+    @Test
+    fun `a hold lets go a week after it was set, once home shows`() {
+        shownRightAcross()
+        repo.dashboard(now + Reviewer.HOLD_MILLIS - 60_000)
+        assertTrue(held())
+        assertTrue(storyShowsCat())
+        repo.dashboard(now + Reviewer.HOLD_MILLIS)
+        assertFalse(held())
+        assertFalse(storyShowsCat())
+    }
+
+    @Test
+    fun `a bare wrong holds it a week from the miss, not from the first hold`() {
+        shownRightAcross()
+        val miss = now + 5 * day
+        repo.answer(card(), correct = false, now = miss, bare = true)
+        assertTrue(held())
+        repo.dashboard(now + Reviewer.HOLD_MILLIS)
+        assertTrue(held())
+        repo.dashboard(miss + Reviewer.HOLD_MILLIS)
+        assertFalse(held())
     }
 }

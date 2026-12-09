@@ -22,6 +22,7 @@ import ca.danielpower.jstudy.core.MetReading
 import ca.danielpower.jstudy.core.MetWord
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.ReviewLog
+import ca.danielpower.jstudy.core.Reviewer
 import ca.danielpower.jstudy.core.StartSource
 import ca.danielpower.jstudy.core.StartedWord
 import ca.danielpower.jstudy.core.WordProgress
@@ -164,6 +165,7 @@ class ProgressStore(
                 met_gloss TEXT,
                 bare_passed INTEGER NOT NULL DEFAULT 0,
                 reading_held INTEGER NOT NULL DEFAULT 0,
+                held_at INTEGER,
                 UNIQUE (word_id, direction)
             )
             """,
@@ -269,6 +271,12 @@ class ProgressStore(
         if (oldVersion < 19) {
             createSpellingMet(db)
             if (hasColumn(db, "kv", "key")) db.execSQL("INSERT OR REPLACE INTO kv (key, value) VALUES ('${SavedKeys.BACKFILL_SPELLINGS}', '1')")
+        }
+        // Version 20: when a reading was held, so a story lets it go a week on (#1415). A hold from before counts from
+        // the card's last answer, which set it or came after.
+        if (oldVersion < 20 && hasColumn(db, "card", "id") && !hasColumn(db, "card", "held_at")) {
+            db.execSQL("ALTER TABLE card ADD COLUMN held_at INTEGER")
+            db.execSQL("UPDATE card SET held_at = COALESCE(last_review_at, 0) WHERE reading_held = 1")
         }
     }
 
@@ -739,8 +747,26 @@ class ProgressStore(
             putNullable("introduced_day", card.introducedDay)
             put("start_source", card.startSource.value)
             put("reading_held", if (card.readingHeld) 1 else 0)
+            putNullable("held_at", card.heldAt)
         }
         db.update("card", values, "id = ?", arrayOf(card.id.toString()))
+    }
+
+    /**
+     * Lets stories hide the readings held since [Reviewer.HOLD_MILLIS] before [now] ([Card.readingHeld]), whatever the
+     * cards have said: the English → Japanese card that usually frees one may come later (#1415). Only if no other
+     * thread is writing, as Home calls it and never waits; its next visit does it then.
+     */
+    fun releaseHolds(now: Long) {
+        if (!writer.tryLock()) return
+        try {
+            writableDatabase.execSQL(
+                "UPDATE card SET reading_held = 0, held_at = NULL WHERE reading_held = 1 AND held_at <= ?",
+                arrayOf<Any>(now - Reviewer.HOLD_MILLIS),
+            )
+        } finally {
+            writer.unlock()
+        }
     }
 
     fun setSuspended(db: SQLiteDatabase, wordId: Long, suspended: Boolean) {
@@ -1193,6 +1219,7 @@ class ProgressStore(
         introducedDay = if (c.isNull(11)) null else c.getLong(11),
         startSource = StartSource.of(c.getInt(12)),
         readingHeld = c.getInt(13) != 0,
+        heldAt = if (c.isNull(14)) null else c.getLong(14),
     )
 
     private fun ContentValues.putNullable(key: String, value: Any?) {
@@ -1207,7 +1234,7 @@ class ProgressStore(
 
     companion object {
         const val NAME = "progress.db"
-        const val VERSION = 19
+        const val VERSION = 20
 
         /**
          * A level-filled word's Japanese → English card whose first review, which the daily budget holds
@@ -1253,6 +1280,6 @@ class ProgressStore(
         /** Rows of [MASTERY_CHANGES] a page: well inside one cursor window (about 20,000 of these rows). */
         private const val MASTERY_PAGE = 10_000
         private const val CARD_COLUMNS =
-            "id, word_id, direction, state, step, stability, difficulty, due_at, last_review_at, reps, lapses, introduced_day, start_source, reading_held"
+            "id, word_id, direction, state, step, stability, difficulty, due_at, last_review_at, reps, lapses, introduced_day, start_source, reading_held, held_at"
     }
 }

@@ -76,6 +76,8 @@ class IntroPathBundledTest {
         val missEachSet: Boolean = false,
         /** The stories walked to their end. */
         val stories: List<String> = STORIES,
+        /** The day by which a story first hides a word's reading, for a learner who starts from no words (#1415). */
+        val fadesBy: Int? = FADES_BY,
     )
 
     private val viewModels = ViewModelStore()
@@ -104,7 +106,7 @@ class IntroPathBundledTest {
     fun `both kana, no level`() = walk(Setup("both", KanaKnown.BOTH))
 
     @Test
-    fun `both kana, N5`() = walk(Setup("n5", KanaKnown.BOTH, level = 5))
+    fun `both kana, N5`() = walk(Setup("n5", KanaKnown.BOTH, level = 5, fadesBy = null))
 
     private fun walk(setup: Setup) {
         BundledAssets.assume()
@@ -165,6 +167,8 @@ class IntroPathBundledTest {
         private var chaptersToday = 0
         private var reviewAnswers = 0
         private var undoneAtWait = false
+        // The day a story first hid a word's reading (#1415).
+        private var firstFade: Int? = null
         // Chapters read for the first time with a point that uses 時 or 中, since its lesson: our own count for #1240.
         private val pointReads = HashMap<String, Int>()
 
@@ -188,6 +192,8 @@ class IntroPathBundledTest {
             }
             val arrival = finishedOn["arrival"]
             line("")
+            line(firstFade?.let { "First reading hidden in a story on day $it" } ?: "No reading hidden in a story in ${day - 1} days")
+            setup.fadesBy?.let { by -> if ((firstFade ?: Int.MAX_VALUE) > by) problems += "no story hid a word's reading by day $by (#1415)" }
             line(if (arrival != null) "Arrival read by day $arrival" else "Arrival not read in $DAYS days")
             for (id in setup.stories.drop(1)) line(finishedOn[id]?.let { "$id read by day $it" } ?: "$id not read in $DAYS days")
         }
@@ -493,6 +499,7 @@ class IntroPathBundledTest {
                 withRuby++
                 val shows = reading.showsFurigana(w)
                 if (shows) shown++
+                if (!shows && w.kind == WordKind.WORD && firstFade == null) firstFade = day
                 val status = w.wordId?.let { reading.statuses[it] }
                 if (w.kind == WordKind.WORD && w.wordId != null && (status?.mastery ?: 0) < MasteryRules.HIDE_AT && !shows) {
                     flag("${w.surface} hides its furigana at mastery ${status?.mastery ?: 0}")
@@ -749,6 +756,9 @@ class IntroPathBundledTest {
         const val DAYS = 40
         const val PER_DAY = 3
         const val STEPS = 40
+        // A word crosses mastery 40 about day 4 with its reading shown, and its English → Japanese card frees it the
+        // next day; failing that, a hold lets go a week on (#1415). Lesson Planner's day.
+        const val FADES_BY = 7
         const val TOKI = 1315840L
         const val CHUU = 1620400L
         // Walked until these are read, in path order after the warm-ups.

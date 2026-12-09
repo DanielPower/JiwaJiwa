@@ -93,7 +93,7 @@ Day 6
     Kana: kana lesson small_tsu, new kana っ, 26 asked, 1 missed; done page: 1 learned, 21 checked, offers 5 more
     Reviews (after kana): 20 right, 6 wrong; waits 1 min for 1 learning
     Home: lesson Arrival 11 · The room (3 new words, lesson の) · or review 1 due
-    Read Arrival 11 · The room (arrival/the-room): lesson の; 3 new cards: 部屋 外 よろしく; furigana on 7 of 7; romaji over 10 kana not practised (ア レ ッ ク ス だ で しょ ユ キ)
+    Read Arrival 11 · The room (arrival/the-room): lesson の; 3 new cards: 部屋 外 よろしく; furigana on 6 of 7; romaji over 10 kana not practised (ア レ ッ ク ス だ で しょ ユ キ)
     Home: next Arrival 12 · Wrong room (3 new words) · or review 4 due
     Read Arrival 12 · Wrong room (wrong-room/wrong-room): 3 new cards: ドア カタカナ 名前; furigana on 6 of 6; romaji over 16 kana not practised (ど だ ア レ ッ ク ス ユ キ ド が カ タ ナ で しょ)
     Home: next Arrival 13 · Hungry (3 new words) · or review 7 due
@@ -113,9 +113,9 @@ Day 7
     Kana: kana lesson katakana, new kana ア イ ウ エ オ, 33 asked, 1 missed; done page: 5 learned, 17 checked, offers 5 more
     Reviews (after kana): 27 right, 7 wrong; done
     Home: lesson Arrival 14 · Ramen? (3 new words, lesson ～たい)
-    Read Arrival 14 · Ramen? (arrival/ramen): lesson ～たい; 3 new cards: ラーメン 食べる 向こう; furigana on 8 of 8; romaji over 5 kana not practised (ラ ー メ ン べ)
+    Read Arrival 14 · Ramen? (arrival/ramen): lesson ～たい; 3 new cards: ラーメン 食べる 向こう; furigana on 5 of 8; romaji over 5 kana not practised (ラ ー メ ン べ)
     Home: next Arrival 15 · Past the konbini (2 new words) · or review 3 due
-    Read Arrival 15 · Past the konbini (midnight-konbini/midnight-konbini): 2 new cards: 夜 まだ; furigana on 5 of 5; romaji over 13 kana not practised (だ が コ ン ビ ニ ユ キ ラ ー メ で しょ)
+    Read Arrival 15 · Past the konbini (midnight-konbini/midnight-konbini): 2 new cards: 夜 まだ; furigana on 4 of 5; romaji over 13 kana not practised (だ が コ ン ビ ニ ユ キ ラ ー メ で しょ)
     Home: lesson Ramen Night 1 · The ticket machine (3 new words, lesson を) · or review 5 due
     Read Ramen Night 1 · The ticket machine (ramen-night/the-ticket-machine): lesson を; 3 new cards: うまい 食券 買う; furigana on 6 of 6; romaji over 10 kana not practised (だ が ラ ー メ ン しゃ カ タ ナ)
     Home: next Ramen Night 2 · Hand it over (2 new words) · or review 8 due
@@ -128,4 +128,5 @@ Day 7
     Home: next Ramen Night 2 · Hand it over (2 new words)
   End of day 7: kana 14 learning, 38 clear; 41 words started
 
+First reading hidden in a story on day 6
 Arrival read by day 7
