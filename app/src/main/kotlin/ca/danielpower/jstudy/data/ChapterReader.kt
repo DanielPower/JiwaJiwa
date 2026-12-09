@@ -97,7 +97,6 @@ internal class ChapterReader(
         return StoryReading(
             story = story,
             paragraphs = paragraphs,
-            title = paths.chapterEntry(story)?.series?.takeIf { it.single }?.title ?: story.title,
             speakers = Speech.speakers(story.body).let { if (lead == null) it else listOf(lead.line.speaker) + it.drop(1) },
             labels = labels(page.pathId, page.body).let { if (lead == null) it else listOf(lead.line.label) + it.drop(1) },
             words = dictionary.words(ids).let { if (warmUp) warmUpWords(story, paragraphs, it) else it },

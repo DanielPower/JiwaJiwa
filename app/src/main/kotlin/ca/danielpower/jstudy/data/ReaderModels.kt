@@ -148,8 +148,6 @@ data class StoryReading(
      * level's (#1215), and those met in ten chapters since their lesson (#1240).
      */
     val grammarReadable: Set<String> = emptySet(),
-    /** The reader's header: the story's title where it has one chapter (Home and Read name it so), else the chapter's (#1403). */
-    val title: String = story.title,
 ) {
     private val newPoints = teaches?.points.orEmpty().toSet()
 
