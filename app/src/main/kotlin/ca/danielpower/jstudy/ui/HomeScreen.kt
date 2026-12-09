@@ -78,6 +78,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ca.danielpower.jstudy.core.inSentence
 import ca.danielpower.jstudy.core.topicLabel
 import ca.danielpower.jstudy.core.BranchMention
 import ca.danielpower.jstudy.core.Candidate
@@ -1196,6 +1197,7 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val measurer = rememberTextMeasurer()
                 val chipText = MaterialTheme.typography.bodyMedium.copy(fontFamily = Gothic)
+                val chipMeaning = MaterialTheme.typography.labelSmall
                 val density = LocalDensity.current
                 val shown = if (expanded) {
                     d.recent.size
@@ -1216,7 +1218,10 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
                             is RecentItem.NewWord -> pieceWidth(item.pieces, item.furigana)
                             is RecentItem.NewGrammar -> {
                                 val pieces = romajiPieces(item.label, d.unreadKana)
-                                if (pieces == null) width(item.label) else pieceWidth(pieces, false)
+                                val pattern = if (pieces == null) width(item.label) else pieceWidth(pieces, false)
+                                // Its English sits under it, as wide as the chip lets it be before it wraps.
+                                val meaning = measurer.measure(inSentence(item.topic.titleEn), chipMeaning).size.width + chrome
+                                maxOf(pattern, minOf(meaning, constraints.maxWidth.toFloat()))
                             }
                         }
                         Recent.fitting(
@@ -1246,6 +1251,8 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
                             indigo.copy(alpha = 0.08f).compositeOver(MaterialTheme.colorScheme.surfaceContainerLow),
                             unread = d.unreadKana,
                             reserve = reserve,
+                            meaning = inSentence(item.topic.titleEn),
+                            spoken = WordSpeech.grammarName(item.topic.title, inSentence(item.topic.titleEn)),
                         ) { vm.openGrammar(item.pageId) }
                     }
                     // Muted, like "Show less": what it hides may be words or grammar.
@@ -1287,6 +1294,9 @@ internal fun Chip(
     reserve: Boolean = false,
     /** A word: drawn as its [RecentItem.NewWord.pieces], furigana over its kanji and romaji over its unpractised kana (#1290). */
     word: RecentItem.NewWord? = null,
+    /** A grammar topic's English, under its pattern (#1381); [spoken] is the pair as a screen reader says it. */
+    meaning: String? = null,
+    spoken: AnnotatedString? = null,
     onClick: () -> Unit,
 ) {
     val style = MaterialTheme.typography.bodyMedium
@@ -1296,6 +1306,7 @@ internal fun Chip(
             .border(1.dp, border, WashiShape)
             .clickable(role = Role.Button, onClick = onClick)
             .then(if (kind != null) Modifier.semantics { stateDescription = kind } else Modifier)
+            .then(if (spoken != null) Modifier.clearAndSetSemantics { this.text = spoken; stateDescription = kind.orEmpty() } else Modifier)
             .padding(horizontal = 8.dp, vertical = 3.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -1309,6 +1320,12 @@ internal fun Chip(
             // Said as written, not a kana at a time.
             RomajiText(AnnotatedString(text), unread, style.copy(fontFamily = fontFamily, color = color))
         }
+        if (meaning != null) Text(
+            meaning,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

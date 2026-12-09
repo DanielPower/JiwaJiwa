@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.font.FontFamily
+import ca.danielpower.jstudy.core.inSentence
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,5 +36,20 @@ class RecentChipTest {
     fun theChipIsPlainOnceItsKanaArePractised() {
         chip(setOf("ぬ"))
         compose.onAllNodesWithText("da", useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun aGrammarChipSaysWhatItIsUnderItsPatternAndIsReadAsOne() {
+        compose.setContent {
+            WithDefaultFonts {
+                Chip(
+                    "～中", "Grammar", Color.Black, Color.Black, fontFamily = FontFamily.Default,
+                    meaning = inSentence("In the middle of"),
+                    spoken = WordSpeech.grammarName("～中", inSentence("In the middle of")),
+                ) {}
+            }
+        }
+        compose.onNodeWithText("中, in the middle of").assertHasClickAction()
+        compose.onAllNodesWithText("in the middle of", useUnmergedTree = true).assertCountEquals(1)
     }
 }
