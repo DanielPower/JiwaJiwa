@@ -72,6 +72,51 @@ class SelectedAndDoneSpeechTest {
     }
 
     @Test
+    fun `days before the first study day say nothing, as they aren't misses`() {
+        // Installed on the Wednesday: Monday and Tuesday are before the app (#1330).
+        val wednesday = saturday - 3
+        compose.setContent { StreakWeek(setOf(wednesday), streak = 1, today = wednesday) }
+
+        compose.onNodeWithContentDescription("Monday, not done").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Tuesday, not done").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Wednesday, today, done").assertExists()
+        compose.onNodeWithContentDescription("Thursday, still to come").assertExists()
+        compose.onNodeWithText("M").assertDoesNotExist()
+    }
+
+    @Test
+    fun `before anything is done, the days before today say nothing either`() {
+        val wednesday = saturday - 3
+        compose.setContent { StreakWeek(emptySet(), streak = 0, today = wednesday) }
+
+        compose.onNodeWithContentDescription("Tuesday, not done").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Wednesday, today, not done yet").assertExists()
+    }
+
+    @Test
+    fun `the study days grid starts at the first study day's week until it has weeks to show`() {
+        val window = heatmapWindow(first = saturday - 1, today = saturday + 1, fit = 22)
+        assertEquals(LocalDate.of(2026, 11, 29).toEpochDay(), window.firstDay)
+        assertEquals(MIN_HEATMAP_WEEKS, window.weeks)
+        assertEquals(2, window.shownWeeks)
+    }
+
+    @Test
+    fun `the study days grid fills the width once the history is longer`() {
+        val window = heatmapWindow(first = saturday - 7 * 40, today = saturday, fit = 22)
+        assertEquals(22, window.weeks)
+        assertEquals(22, window.shownWeeks)
+        assertEquals(LocalDate.of(2026, 12, 5).toEpochDay() - 6 - 7L * 21, window.firstDay)
+    }
+
+    @Test
+    fun `with no study day the grid is one week in a short grid`() {
+        val window = heatmapWindow(first = null, today = saturday, fit = 22)
+        assertEquals(LocalDate.of(2026, 11, 29).toEpochDay(), window.firstDay)
+        assertEquals(1, window.shownWeeks)
+    }
+
+    @Test
     fun `today with nothing done yet says so`() {
         assertEquals("Saturday, today, not done yet", dayLabel(saturday, saturday, done = false))
     }

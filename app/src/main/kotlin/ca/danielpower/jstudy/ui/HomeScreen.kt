@@ -794,7 +794,9 @@ private fun DoneStamp() {
 @Composable
 internal fun StreakWeek(days: Set<Long>, streak: Int, today: Long) {
     val thisWeek = Streak.weekOf(today)
-    val firstWeek = days.minOrNull()?.let(Streak::weekOf) ?: thisWeek
+    // Days before the first study day are before the app, not misses (#1330).
+    val first = days.minOrNull() ?: today
+    val firstWeek = Streak.weekOf(first)
     var week by rememberSaveable(today) { mutableLongStateOf(thisWeek) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // The week and its arrows sit centred in the label row, so the week needs no line of its own.
@@ -822,7 +824,14 @@ internal fun StreakWeek(days: Set<Long>, streak: Int, today: Long) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             for (i in 0..6) {
                 val day = week + i
-                DayDot(DAY_LETTERS[i], dayLabel(day, today, done = day in days), done = day in days, isToday = day == today, future = day > today)
+                val before = day < first
+                DayDot(
+                    DAY_LETTERS[i],
+                    if (before) null else dayLabel(day, today, done = day in days),
+                    done = day in days,
+                    isToday = day == today,
+                    future = day > today || before,
+                )
             }
         }
     }
@@ -877,12 +886,13 @@ internal fun dayLabel(day: Long, today: Long, done: Boolean): String {
 }
 
 @Composable
-private fun DayDot(letter: Char, label: String, done: Boolean, isToday: Boolean, future: Boolean) {
+private fun DayDot(letter: Char, label: String?, done: Boolean, isToday: Boolean, future: Boolean) {
     val seal = MaterialTheme.colorScheme.primary
     val line = MaterialTheme.colorScheme.outlineVariant
     Column(
         // One stop a day: its tick and letter would otherwise be read apart, as "check mark" and "capital M".
-        Modifier.clearAndSetSemantics { contentDescription = label },
+        // A day before the first study day says nothing (#1330).
+        Modifier.clearAndSetSemantics { if (label != null) contentDescription = label },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
