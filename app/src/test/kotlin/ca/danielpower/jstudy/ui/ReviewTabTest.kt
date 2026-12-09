@@ -67,6 +67,15 @@ class ReviewTabTest {
     }
 
     @Test
+    fun `the wait screen tallies the day as the done screen does`() {
+        val answered = dayOne.copy(started = true, kana = null, reviewedToday = 3, correctToday = 2)
+        assertEquals(listOf("3 answers today, 66% right"), waitTally(answered))
+        val check = answered.copy(kana = waiting.copy(new = 0, later = 5, laterAt = 0))
+        assertEquals(listOf(kanaCheckLine(check.kana), "3 answers today, 66% right"), waitTally(check))
+        assertEquals(emptyList<String>(), waitTally(dayOne.copy(kana = null)))
+    }
+
+    @Test
     fun `the done screen counts one answer in the singular`() {
         assertEquals("1 answer today, 100% right", doneAnswersLine(1, 1))
         assertEquals("3 answers today, 66% right", doneAnswersLine(3, 2))

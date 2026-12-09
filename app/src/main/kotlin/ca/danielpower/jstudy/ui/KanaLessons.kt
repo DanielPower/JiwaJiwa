@@ -217,7 +217,7 @@ private fun LongVowel(vm: AppViewModel) {
 @Composable
 private fun Borrowed(step: KanaStep.Lesson, vm: AppViewModel) {
     Title(KanaLesson.BORROWED.title)
-    Para("Japanese took in a few sounds from other languages, and katakana spells them with a small ァ ィ ゥ ェ ォ: フ + small ァ is fa, テ + small ィ is ti. ヴ, ウ with ゛, is v.", bottom = 4.dp)
+    Para("Japanese took in a few sounds from other languages, and katakana spells them with a small ァ ィ ゥ ェ ォ: フ + small ァ is fa, テ + small ィ is ti. ヴ, ウ with dakuten, is v.", bottom = 4.dp)
     for (kana in BORROWED_ROWS) {
         val lines = listOfNotNull(KanaCourse.built(kana), step.examples[kana]?.let { exampleLine(kana, it) })
         KanaRow(kana, KanaCourse.unit(kana)!!.romaji, lines, onSay = { vm.sayKana(kana) })

@@ -95,6 +95,15 @@ class SenseNotesTest {
     }
 
     @Test
+    fun `休み's card says it's a day off`() {
+        val yasumi = listOf(listOf("rest", "recess", "respite"), listOf("vacation", "holiday", "absence", "suspension"))
+        val s = StoryGloss(yasumi, pinnedSense = 1, note = SenseNotes.byWord[1227500])
+        assertEquals("day off; holiday; break (from work or school)", s.brief(keepNotes = true))
+        assertEquals("day off; holiday; break", s.shownNote?.shown)
+        assertEquals(listOf("day off; holiday; break (from work or school)", "suspension"), s.paneGlosses(1))
+    }
+
+    @Test
     fun `each note leads with its sense's glosses in the dictionary`() {
         // Skipped without the built dictionary, as StoryPathTest is.
         BundledStories.tools().let { tools ->

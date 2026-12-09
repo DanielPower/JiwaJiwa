@@ -1067,6 +1067,9 @@ internal fun RangeToggle(all: Boolean, onChange: (Boolean) -> Unit) {
     }
 }
 
+/** The words graph's gains are over the last seven days, not the Mon–Sun week of the streak above (#1452). */
+internal const val GAIN_PERIOD = " in 7 days"
+
 @Composable
 private fun Total(value: Int, label: String, gain: Int, color: Color, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -1085,7 +1088,7 @@ private fun Total(value: Int, label: String, gain: Int, color: Color, modifier: 
             Text(
                 buildAnnotatedString {
                     withStyle(SpanStyle(color = color, fontWeight = FontWeight.Bold)) { append(if (gain > 0) "+$gain" else "$gain") }
-                    append(" this week")
+                    append(GAIN_PERIOD)
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

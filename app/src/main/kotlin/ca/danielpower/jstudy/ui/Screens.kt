@@ -974,12 +974,15 @@ private fun WaitingScreen(state: Screen.Waiting, vm: AppViewModel) {
         delay((state.dueAt - System.currentTimeMillis()).coerceAtLeast(0) + 500)
         vm.refresh()
     }
-    WaitContent(state.dueAt, state.counts.learning, vm::goHome, if (state.canUndo) vm::undoLast else null)
+    WaitContent(state.dueAt, state.counts.learning, vm::goHome, if (state.canUndo) vm::undoLast else null, waitTally(state.summary))
 }
 
-/** [onUndo]: the last answer can still be taken back, as on the card (#1295: a slip on the last card lands here). */
+/**
+ * [onUndo]: the last answer can still be taken back, as on the card (#1295: a slip on the last card lands here).
+ * [tally]: the day so far ([waitTally]).
+ */
 @Composable
-internal fun WaitContent(dueAt: Long, waiting: Int, onDone: () -> Unit, onUndo: (() -> Unit)? = null) {
+internal fun WaitContent(dueAt: Long, waiting: Int, onDone: () -> Unit, onUndo: (() -> Unit)? = null, tally: List<String> = emptyList()) {
     val title = waitTitle(dueAt - System.currentTimeMillis())
     Column(Modifier.fillMaxSize()) {
         if (onUndo != null) {
@@ -988,12 +991,12 @@ internal fun WaitContent(dueAt: Long, waiting: Int, onDone: () -> Unit, onUndo: 
                 WashiIconButton(WashiIcons.Undo, "Undo", onUndo)
             }
         }
-        WaitBody(title, waiting, onDone, Modifier.weight(1f))
+        WaitBody(title, waiting, tally, onDone, Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun WaitBody(title: String, waiting: Int, onDone: () -> Unit, modifier: Modifier) {
+private fun WaitBody(title: String, waiting: Int, tally: List<String>, onDone: () -> Unit, modifier: Modifier) {
     Column(
         modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
@@ -1006,6 +1009,7 @@ private fun WaitBody(title: String, waiting: Int, onDone: () -> Unit, modifier: 
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
+        for (line in tally) Text(line, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
         PrimaryButton(onClick = onDone, modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth().heightIn(min = 56.dp)) { Text("Done for now", fontSize = 18.sp) }
     }
@@ -1031,6 +1035,12 @@ internal fun waitTitle(millisLeft: Long): String {
 internal fun waitLine(waiting: Int): String =
     if (waiting == 1) "1 card from this sitting comes back for another look then. If you leave, it'll be waiting in Review. Everything else is done for now."
     else "$waiting cards from this sitting come back for another look then. If you leave, they'll be waiting in Review. Everything else is done for now."
+
+/** What the done screen says of the day, on the wait screen too, as you may leave from there (#1452). */
+internal fun waitTally(summary: Summary): List<String> = listOfNotNull(
+    kanaCheckLine(summary.kana),
+    if (summary.reviewedToday > 0) doneAnswersLine(summary.reviewedToday, summary.correctToday) else null,
+)
 
 /** The speaker beside a card's word, with its gap: 8dp, then the 36dp button. */
 private val SpeakerRoom = 44.dp

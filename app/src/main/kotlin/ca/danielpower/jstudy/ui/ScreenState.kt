@@ -143,7 +143,7 @@ sealed interface Screen {
     }
 
     /** Only learning steps remain and none is due yet. */
-    data class Waiting(val dueAt: Long, val counts: ReviewCounts, val canUndo: Boolean = false) : Screen
+    data class Waiting(val dueAt: Long, val counts: ReviewCounts, val summary: Summary, val canUndo: Boolean = false) : Screen
     /** [moreProduction]: whether "Study more" would bring in English → Japanese cards. */
     /** [later]: learning cards the sitting left due for the next one, answered Right as the last card (#1291). */
     /** [firstKnown]: the one-time line saying your first words are known (#1433). */

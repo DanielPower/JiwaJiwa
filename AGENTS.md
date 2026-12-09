@@ -160,8 +160,11 @@ Study and scheduling:
   in about 5 minutes" (hours past an hour, never 0), a line saying how many
   cards from this sitting come back then and that everything else is done, and
   one main button, "Done for now" (Home), with the card's Undo at the top
-  right while the last answer can be taken back (#1295). It scrolls at large
-  text and never truncates (core-free `waitTitle`, `waitLine`; #878).
+  right while the last answer can be taken back (#1295). Under the line it
+  has the done screen's tally, as you may leave from there: any kana check
+  still to come today and "6 answers today, 83% right" (#1452). It scrolls at
+  large text and never truncates (core-free `waitTitle`, `waitLine`,
+  `waitTally`; #878).
 - A card is never asked twice in a row. With no other card to go between, a
   miss waits for its learning step on the wait screen, and a first Right ends
   the sitting (Done for now), leaving the card due for the next sitting
@@ -230,7 +233,9 @@ Study and scheduling:
   (おはよう "good morning (casual)", おはようございます "(polite)"; 白い "white
   (an adjective)", 白 "white (the color, a noun)"; 兄 "(usually my own)",
   お兄さん "(usually someone else's)"; #1442, `CardFrontsTest` fails on two
-  foundation cards with one front), unless a
+  foundation cards with one front), and 休み, whose dictionary English
+  doesn't say "day off" ("day off; holiday; break (from work or school)", #1452),
+  unless a
   chapter pins one gloss, shown as pinned both ways (浴びる "to dash over
   oneself (e.g. water)", `stories/glosses.json`, #768); the word's
   page and the reader's pane keep it whole, the pinned gloss first. A use the reader's repairs
@@ -767,7 +772,9 @@ Other features (all shipped):
   imported only from the day it's first
   answered or read here, and filled in by reading level only from the day
   it's first answered, as reading shows hundreds of them, so a fill isn't
-  the week's progress, #189, #1187; a
+  the week's progress, #189, #1187; each total's gain is over the last
+  seven days and says so, "+22 in 7 days", as "this week" read as the
+  streak's Mon–Sun week above it, #1452; a
   quiet line under the totals says how many are waiting: "Plus 675 from
   your N5 level", "Plus 40 imported"), then "Recent": the week's new words from stories or marked known by hand (vermilion;
   imported and level-filled words stay out) and grammar topics
