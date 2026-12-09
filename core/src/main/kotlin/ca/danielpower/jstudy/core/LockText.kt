@@ -80,12 +80,13 @@ fun nowIn(stories: List<SeriesEntry>, next: String?, offMain: Set<String>, readi
 /**
  * The stories [PathProgress] counts: the path (the foundation, and the core series once it's written),
  * without the library or chapters already at your level, so they don't count as unread. Library stories
- * are read by choice, so one skipped isn't falling behind (#711). The kana warm-ups count only while you're on them, before any
- * chapter of the stories is read; after that they're off your path, even the ones you read (#224).
+ * are read by choice, so one skipped isn't falling behind (#711). The kana warm-ups count while you're on them, before any
+ * chapter of the stories is read, and for good once you've read one, so the totals only go up (#1325); a learner who
+ * skips them to the stories has them off the path (#224).
  */
 fun progressStories(path: List<SeriesEntry>): List<SeriesEntry> {
     val onStories = path.any { e -> !e.series.prologue && e.chapters.any { it.read } }
-    return path.filter { it.series.kind != StoryKind.LIBRARY && !it.atLevel && !(it.series.prologue && onStories) }
+    return path.filter { it.series.kind != StoryKind.LIBRARY && !it.atLevel && !(it.series.prologue && onStories && it.readCount == 0) }
         .map { it.copy(chapters = it.chapters.filter { c -> !c.atLevel }) }
 }
 
