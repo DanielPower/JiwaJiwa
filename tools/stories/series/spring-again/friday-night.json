@@ -118,7 +118,8 @@
       ],
       [
         "マコト|「ケンタさん。一つ、お願いがあります。」",
-        "\"Kenta. I have a favor to ask.\""
+        "\"Kenta. I have a favor to ask.\"",
+        {"senses": {"お願い": "favor (to ask)"}}
       ],
       [
         "ケンタ|「…はい。」",

@@ -11,6 +11,8 @@ package ca.danielpower.jstudy.core
  *
  * The verbs of 敬語 have one too (#1159): the dictionary glosses いらっしゃる and 参る alike, "to go; to
  * come", so each says which way it goes, in the lesson's words: it raises the other person, or lowers you.
+ *
+ * So do お願いします and お願い (#1432), both "please" on a card: one is polite, one casual.
  */
 object SenseNotes {
     /**
@@ -60,6 +62,10 @@ object SenseNotes {
         1421900L to Note(0, listOf("to do"), "lowers you"), // いたす
         1305700L to Note(2, listOf("to hear", "to be told"), "lowers you", "to ask; to hear"), // 伺う: the stories use both (#1168)
         1587290L to Note(0, listOf("to receive", "to get"), "lowers you"), // いただく
+        // Two cards that would both ask "please" (#1432). お願い's is the sense the stories pin for cards; its
+        // "a wish" and "a favor" lines pin their own gloss, which leaves the note out.
+        1001720L to Note(0, listOf("please"), "polite"), // お願いします
+        2036870L to Note(1, listOf("please"), "casual"), // お願い
         // お名前 is only ever someone else's (#1168).
         2853328L to Note(0, listOf("name"), "someone else's", "name", "(someone else's) name"), // お名前
     )
