@@ -79,9 +79,22 @@ class KanaSittingTest {
         assertEquals(0, stopped.more)
         assertEquals(KanaOffer(15, KanaOffer.Kind.STOPPED), stopped.offer)
         assertEquals("You've learned 15 new kana today. More come tomorrow.", stopped.offer?.line)
-        // The first day's allowance is 15, so 15 learned is the caution, and 30 the ceiling.
+        // The first day's allowance is 15, so 15 learned has reached it, and 30 is the ceiling.
         val firstDay = state(learning(row("あ") + row("か") + row("さ"), introduced = day, last = day))
-        assertEquals(KanaOffer(15, KanaOffer.Kind.CAUTION), assertIs<AfterSitting.Done>(firstDay.afterSitting(plan, day, noon)).offer)
+        assertEquals(KanaOffer(15, KanaOffer.Kind.REACHED, row("た").size), assertIs<AfterSitting.Done>(firstDay.afterSitting(plan, day, noon)).offer)
+    }
+
+    @Test
+    fun `the day the ra and wa rows make exactly the allowance, the offer informs rather than cautions (#1435)`() {
+        val earlier = learning(row("あ"), introduced = day - 5, last = day - 1) + learning(row("か"), introduced = day - 4, last = day - 1)
+        val eight = state(earlier + learning(row("ら") + row("わ"), introduced = day, last = day))
+        assertEquals(8, eight.allowance(day))
+        val offer = eight.offer(day, 5)
+        assertEquals(KanaOffer(8, KanaOffer.Kind.REACHED, 5), offer)
+        assertTrue(offer.made)
+        assertEquals("That's today's 8 new kana. 5 more adds checks over the next few days.", offer.line)
+        // The day's stop says nothing of checks there.
+        assertEquals(KanaOffer(8, KanaOffer.Kind.OPEN), eight.stopOffer(day, 5))
     }
 
     @Test

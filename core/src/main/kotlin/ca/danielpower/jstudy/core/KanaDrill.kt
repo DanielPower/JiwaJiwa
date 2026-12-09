@@ -161,17 +161,20 @@ object KanaRules {
 /** How many kana a session would ask, for Home, the Review tab and the badge. */
 /**
  * An offer of more new kana than the day's own (#1198), with the [learned] today it's made on: [Kind.OPEN]
- * as it was, [Kind.CAUTION] past the day's allowance, [Kind.STOPPED] when it isn't made. [Kind.AWAY] isn't made
- * either: after a break the kana met already come first, until most of them are back (#1247).
+ * as it was, [Kind.REACHED] at exactly the day's allowance, saying what the [adding] more bring, [Kind.CAUTION]
+ * past it, [Kind.STOPPED] when it isn't made. [Kind.AWAY] isn't made either: after a break the kana met already
+ * come first, until most of them are back (#1247).
  */
-data class KanaOffer(val learned: Int, val kind: Kind) {
-    enum class Kind { OPEN, CAUTION, STOPPED, AWAY }
+data class KanaOffer(val learned: Int, val kind: Kind, val adding: Int = 0) {
+    enum class Kind { OPEN, REACHED, CAUTION, STOPPED, AWAY }
 
     val made: Boolean get() = kind != Kind.STOPPED && kind != Kind.AWAY
 
     /** The line beside the offer, or in its place: nothing while it's [Kind.OPEN]. */
     val line: String? get() = when (kind) {
         Kind.OPEN -> null
+        // Information, not a warning: a learner who did just the day's sets has done nothing to be cautioned for (#1435).
+        Kind.REACHED -> "That's today's $learned new kana. $adding more adds checks over the next few days."
         Kind.CAUTION -> "You've learned $learned new kana today. Each one adds checks over the next few days."
         Kind.STOPPED -> "You've learned $learned new kana today. More come tomorrow."
         Kind.AWAY -> AWAY_LINE
@@ -581,8 +584,8 @@ data class KanaState(
 
     /**
      * What an offer of [adding] more new kana on [today] says (#1198): "Learn 5 more kana" or one more
-     * warm-up. Past the day's [allowance] it says how many came today and that each adds checks; one that
-     * would take the day past [KanaRules.OFFER_CEILING] allowances isn't made, and more come tomorrow.
+     * warm-up. At the day's [allowance] it says that's today's and that more add checks; past it, how many
+     * came today and that each adds checks. One that would take the day past [KanaRules.OFFER_CEILING] allowances isn't made, and more come tomorrow.
      */
     fun offer(today: Long, adding: Int): KanaOffer {
         val learned = newOn(today)
@@ -591,19 +594,21 @@ data class KanaState(
         val kind = when {
             adding <= 0 -> KanaOffer.Kind.OPEN
             learned + adding > allowance * KanaRules.OFFER_CEILING -> KanaOffer.Kind.STOPPED
-            learned >= allowance -> KanaOffer.Kind.CAUTION
+            learned > allowance -> KanaOffer.Kind.CAUTION
+            learned == allowance -> KanaOffer.Kind.REACHED
             else -> KanaOffer.Kind.OPEN
         }
-        return KanaOffer(learned, kind)
+        return KanaOffer(learned, kind, if (kind == KanaOffer.Kind.REACHED) adding else 0)
     }
 
     /**
      * The [offer] as the day's stop makes it, in Home's "Good for today" and a warm-up's end page (#1228): a day
      * that has only reached its [allowance], as three warm-ups do on the first, gets no warning with it. The
-     * caution comes once today's new kana are past it. "Learn 5 more" is offered with [offer] itself.
+     * caution comes once today's new kana are past it. "Learn 5 more" is offered with [offer] itself, which says
+     * what the extra ones bring before they're tapped.
      */
     fun stopOffer(today: Long, adding: Int): KanaOffer = offer(today, adding).let {
-        if (it.kind == KanaOffer.Kind.CAUTION && it.learned <= allowance(today)) it.copy(kind = KanaOffer.Kind.OPEN) else it
+        if (it.kind == KanaOffer.Kind.REACHED) KanaOffer(it.learned, KanaOffer.Kind.OPEN) else it
     }
 
     /**
@@ -651,7 +656,7 @@ data class KanaState(
      * set they held opens, on in the same sitting as Home's card promised (#927); or a set's done and the
      * day has room for the next, a short row (や after ま, #1146): on to it too. Otherwise it ends, and
      * only the sitting that brought in the day's kana offers more: not a later check, nor the extra set's
-     * own end (#1173). Past the day's allowance the offer says so, and past twice it isn't made (#1198). After
+     * own end (#1173). At the day's allowance or past it the offer says so, and past twice it isn't made (#1198). After
      * a break, checks that brought most of its kana back open the day's set too; fewer, and the sitting that
      * [checked] them says why nothing new comes yet (#1247).
      */
