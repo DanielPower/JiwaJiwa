@@ -51,11 +51,18 @@ class CounterSoundsTest {
     }
 
     @Test
+    fun `点 doubles only 一, 八 and 十`() {
+        assertEquals("いってん にてん さんてん よんてん ごてん ろくてん ななてん はってん きゅうてん じゅってん ひゃくてん せんてん なんてん", said("点"))
+    }
+
+    @Test
     fun `every counter it knows is tested above, and a pair it doesn't know has no sound`() {
-        assertEquals(setOf("分", "本", "杯", "匹", "回", "階", "個", "曲"), CounterSounds.counters)
+        assertEquals(setOf("分", "本", "杯", "匹", "回", "階", "個", "曲", "点"), CounterSounds.counters)
         assertNull(CounterSounds.of("三", "人"))
         assertNull(CounterSounds.of("万", "本"))
         assertEquals(listOf("分", "本", "杯", "匹", "階"), CounterSounds.counters.filter { CounterSounds.changes("何", it) })
         assertEquals(false, CounterSounds.changes("二", "本"))
+        assertEquals(false, CounterSounds.changes("六", "点"))
+        assertEquals("せん", CounterSounds.sound("千"))
     }
 }

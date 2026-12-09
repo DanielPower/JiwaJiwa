@@ -802,6 +802,36 @@ class ReaderTrapsTest {
     }
 
     @Test
+    fun `every number before a counter takes the sound they have together, and a pair that's a word of its own is read whole`() {
+        // Each number before each counter whose sound changes (CounterSounds, #1258): 一, 六, 八, 十 and 百 double
+        // (十階 じゅっかい, 十杯 じゅっぱい), and 三 and 千 voice (三杯 さんばい, 三匹 さんびき). 点 doubles only 一, 八 and
+        // 十. Pairs the dictionary has as words (一本, 三本, 六本, 十本, 一回, 十回, 三階) stay words of their own; the
+        // rest are the number and the counter's own entry, so the counter is learned once.
+        val numbers = listOf("一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "百", "千", "何", "二十")
+        val cases = listOf(
+            "本" to "一本/いっぽん 二/に·本/ほん 三本/さんぼん 四/よん·本/ほん 五/ご·本/ほん 六本/ろっぽん 七/なな·本/ほん 八/はっ·本/ぽん 九/きゅう·本/ほん 十本/じっぽん 百/ひゃっ·本/ぽん 千/せん·本/ぼん 何/なん·本/ぼん 二/に·十/じゅっ·本/ぽん",
+            "杯" to "一杯/いっぱい 二/に·杯/はい 三/さん·杯/ばい 四/よん·杯/はい 五/ご·杯/はい 六/ろっ·杯/ぱい 七/なな·杯/はい 八/はっ·杯/ぱい 九/きゅう·杯/はい 十/じゅっ·杯/ぱい 百/ひゃっ·杯/ぱい 千/せん·杯/ばい 何/なん·杯/ばい 二/に·十/じゅっ·杯/ぱい",
+            "匹" to "一匹/いっぴき 二/に·匹/ひき 三/さん·匹/びき 四/よん·匹/ひき 五/ご·匹/ひき 六/ろっ·匹/ぴき 七/なな·匹/ひき 八/はっ·匹/ぴき 九/きゅう·匹/ひき 十/じゅっ·匹/ぴき 百/ひゃっ·匹/ぴき 千/せん·匹/びき 何/なん·匹/びき 二/に·十/じゅっ·匹/ぴき",
+            "回" to "一回/いっかい 二/に·回/かい 三/さん·回/かい 四/よん·回/かい 五/ご·回/かい 六/ろっ·回/かい 七/なな·回/かい 八/はっ·回/かい 九/きゅう·回/かい 十回/じっかい 百/ひゃっ·回/かい 千/せん·回/かい 何/なん·回/かい 二/に·十/じゅっ·回/かい",
+            "階" to "一階/いっかい 二/に·階/かい 三階/さんがい 四/よん·階/かい 五/ご·階/かい 六/ろっ·階/かい 七/なな·階/かい 八/はっ·階/かい 九/きゅう·階/かい 十/じゅっ·階/かい 百/ひゃっ·階/かい 千/せん·階/かい 何/なん·階/がい 二/に·十/じゅっ·階/かい",
+            "個" to "一個/いっこ 二/に·個/こ 三/さん·個/こ 四/よん·個/こ 五/ご·個/こ 六/ろっ·個/こ 七/なな·個/こ 八/はっ·個/こ 九/きゅう·個/こ 十/じゅっ·個/こ 百/ひゃっ·個/こ 千/せん·個/こ 何/なん·個/こ 二/に·十/じゅっ·個/こ",
+            "曲" to "一曲/いっきょく 二/に·曲/きょく 三/さん·曲/きょく 四/よん·曲/きょく 五/ご·曲/きょく 六/ろっ·曲/きょく 七/なな·曲/きょく 八/はっ·曲/きょく 九/きゅう·曲/きょく 十/じゅっ·曲/きょく 百/ひゃっ·曲/きょく 千/せん·曲/きょく 何/なん·曲/きょく 二/に·十/じゅっ·曲/きょく",
+            "点" to "一点/いってん 二/に·点/てん 三/さん·点/てん 四/よん·点/てん 五/ご·点/てん 六/ろく·点/てん 七/なな·点/てん 八/はっ·点/てん 九/きゅう·点/てん 十/じゅっ·点/てん 百/ひゃく·点/てん 千/せん·点/てん 何/なん·点/てん 二/に·十/じゅっ·点/てん",
+        )
+        BundledStories.tools().let { tools ->
+            val wrong = cases.flatMap { (counter, want) ->
+                val words = numbers.map { n -> tools.reader.words("もう${n}${counter}だった。").filter { w -> w.surface.any { it in "一二三四五六七八九十百千何$counter" } } }
+                val got = words.joinToString(" ") { ws -> ws.joinToString("·") { "${it.surface}/${it.reading}" } }
+                val own = CounterSounds.of("二", counter)!!.second
+                val entries = words.flatten().filter { it.surface == counter && tools.lexicon.entry(it.wordId ?: -1)?.kana != own }
+                    .map { "$counter read ${it.reading} is ${tools.lexicon.describe(it.wordId)}" }
+                listOfNotNull("$counter: $got, wanted $want".takeIf { got != want }) + entries
+            }
+            assertEquals(emptyList(), wrong)
+        }
+    }
+
+    @Test
     fun `さ ending a phrase is the particle after a noun as after anything else, and names and さん keep theirs`() {
         BundledStories.tools().let { tools ->
             fun read(text: String, surface: String) =
