@@ -1105,6 +1105,17 @@ class ProgressStore(
         )
     }
 
+    /** For each kana, the study days from [sinceDay] on whose first answer of it was right (#1247). */
+    fun kanaFirstRight(sinceDay: Long): Map<String, Set<Long>> =
+        readableDatabase.rawQuery(
+            "SELECT text, day FROM kana_log WHERE correct = 1 AND id IN (SELECT MIN(id) FROM kana_log WHERE day >= ? GROUP BY text, day)",
+            arrayOf(sinceDay.toString()),
+        ).use { c ->
+            val out = HashMap<String, MutableSet<Long>>()
+            while (c.moveToNext()) out.getOrPut(c.getString(0)) { HashSet() }.add(c.getLong(1))
+            out
+        }
+
     /** Study days with kana practice. */
     fun kanaDays(): List<Long> =
         readableDatabase.rawQuery("SELECT DISTINCT day FROM kana_log", null).use { c ->

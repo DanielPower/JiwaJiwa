@@ -79,6 +79,7 @@ import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.BranchMention
 import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.KanaCounts
+import ca.danielpower.jstudy.core.KanaOffer
 import ca.danielpower.jstudy.core.lessonsThen
 import ca.danielpower.jstudy.core.lockReason
 import ca.danielpower.jstudy.core.romajiPieces
@@ -279,7 +280,11 @@ internal fun warmUpsDoneContent(done: WarmUpsDone, kana: KanaCounts?, pine: Colo
     GOOD_FOR_TODAY,
     pine,
     "${shortName(done.next)} tomorrow",
-    listOfNotNull(warmUpStopLine(done.newKana, done.offer.kind), kanaCheckLine(kana) ?: "Today's kana come back tomorrow for a quick check").joinToString("\n"),
+    listOfNotNull(
+        warmUpStopLine(done.newKana, done.offer.kind),
+        // After a break nothing new has come yet, so there are no new kana to check tomorrow (#1247).
+        kanaCheckLine(kana) ?: "Today's kana come back tomorrow for a quick check".takeIf { done.offer.kind != KanaOffer.Kind.AWAY },
+    ).joinToString("\n"),
     null,
     ONE_MORE_WARM_UP.lowercase().takeIf { done.offer.made },
     open,

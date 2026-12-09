@@ -76,6 +76,8 @@ internal object SavedKeys {
     const val KANA_CLEAR_DAY = "kana_clear_day"
     /** The kana lessons gone on from, as comma-separated `KanaLesson` names: each shows once (#1118). */
     const val KANA_LESSONS = "kana_lessons"
+    /** The kana a break left overdue, saved before that day's first answer: `day:kana kana` (`KanaLapse`, #1247). */
+    const val KANA_LAPSE = "kana_lapse"
 
     // Reminder.
     const val REMINDER_ENABLED = "reminder_enabled"
