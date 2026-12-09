@@ -4,7 +4,6 @@
   "senses": {"三日": 2},
   "paragraphs": [
     [["動画を送って、三日。", "Three days since we sent the video."], ["まだ、何も来ない。", "Nothing yet."]],
-    {"note": "三日, three days, is said mikka. From two to ten, days have sounds of their own: futsuka, mikka, yokka, itsuka, muika, nanoka, yooka, kokonoka, tooka."},
     [["私は、毎日、電話を見ている。", "I keep checking my phone every day."]],
     [["ソラ|「ユキさん、また電話を見てる。」", "\"Yuki, you're looking at your phone again.\""], ["ユキ|「…見てない。」", "\"…No, I'm not.\""]],
     [["ユキ|「もし出られなかったら…」", "\"What if we don't get in…\""]],
@@ -17,7 +16,7 @@
     [["ユキ|「…本当に？」", "\"…Really?\""], ["ダイチ|「うん！動画が、最高だったんだ！」", "\"Really! It was the video!\""]],
     [["ユキ|「リンは？」", "\"And Rin?\""], ["ダイチ|「電話した！リンは、『…うん』と言った！」", "\"I called her! She said, '…Mm.'\""]],
     [["私は、笑った。", "I laughed."], ["リンは、いつもそうだ。", "That's Rin all over."]],
-    [["ダイチ|「もし勝ったら、店長のビールだ！」", "\"If we win, the manager's buying beer!\""], ["ユキ|「…練習しなくちゃ。」", "\"…We've got to practice.\""]],
+    [["ユキ|「…練習しなくちゃ。」", "\"…We've got to practice.\""], ["ダイチ|「うん！明日から、毎日練習しよう！」", "\"Yeah! Let's practice every day from tomorrow!\""]],
     [["電話が終わった。", "The call ended."]],
     [["また、電話が来た。", "The phone rang again."], ["次は、リンだ。", "This time it was Rin."]],
     [["ユキ|「リン？」", "\"Rin?\""]],
@@ -29,7 +28,7 @@
     [["次の日の夜、三人でラーメン屋に来た。", "The next evening, the three of us went to the ramen shop."]],
     [["ダイチ|「店長！夏の雪、祭りに出られます！」", "\"Manager! Summer Snow got into the festival!\""]],
     [["店長|「出られるのか！最高だ！」", "\"You got in! That's awesome!\""]],
-    [["店長|「じゃあ、もし勝ったら、ビールとラーメンだな！」", "\"So if you win, it's beer and ramen!\""], ["ダイチ|「はい！」", "\"Yes!\""], ["リン|「…卵も。」", "\"…And eggs.\""]],
-    [["店長が、笑った。", "The manager laughed."], ["店長|「勝ったら、卵もな！」", "\"If you win, eggs too!\""]]
+    [["店長|「じゃあ、勝ったら、ビールとラーメンだな！」", "\"So if you win, it's beer and ramen!\""], ["リン|「…卵も。」", "\"…And eggs.\""]],
+    [["店長が、笑った。", "The manager laughed."]]
   ]
 }
