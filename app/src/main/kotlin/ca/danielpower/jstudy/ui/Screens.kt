@@ -553,8 +553,9 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
     // The answer side says the word. A short one has room for the speaker beside it.
     // A (する) takes about two characters' room, so 運転(する) has its speaker under it, as a longer word does.
     val speakerBeside = revealed && face.display.length + (if (state.current.asVerb) 2 else 0) <= 3
-    val say = { actions.say(word.kana) }
-    val sayLabel = "Say ${word.kana}"
+    // The card's word, not the entry's main form: あっち, not あちら (#1252).
+    val say = { actions.say(face.kana) }
+    val sayLabel = "Say ${face.kana}"
 
     Column(Modifier.fillMaxSize()) {
         Row(

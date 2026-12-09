@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import ca.danielpower.jstudy.core.Card
@@ -19,6 +20,7 @@ import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.data.FuriganaSegment
 import ca.danielpower.jstudy.data.Sense
 import ca.danielpower.jstudy.data.Word
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,15 +37,17 @@ class ReviewSemanticsTest {
         listOf(Sense(emptyList(), listOf("airport"), null)),
     )
 
-    private fun show(direction: Direction = Direction.RECOGNITION, mastery: Int = 10, word: Word = airport, asVerb: Boolean = false) {
-        val card = reviewCard(Card(1, word.id, direction), word, mastery, null, null, asVerb = asVerb)
+    private val said = mutableListOf<String>()
+
+    private fun show(direction: Direction = Direction.RECOGNITION, mastery: Int = 10, word: Word = airport, asVerb: Boolean = false, storySpelling: String? = null) {
+        val card = reviewCard(Card(1, word.id, direction), word, mastery, storySpelling, null, asVerb = asVerb)
         var state by mutableStateOf(
             Screen.Review(card, revealed = false, furiganaVisible = mastery < 40, counts = ReviewCounts(1, 0, 0), canUndo = false),
         )
         val actions = ReviewActions(
             reveal = { state = state.copy(revealed = true) },
             toggleFurigana = { state = state.copy(furiganaVisible = !state.furiganaVisible) },
-            answer = {}, say = {}, openWord = {}, close = {}, undo = {},
+            answer = {}, say = { said += it }, openWord = {}, close = {}, undo = {},
         )
         compose.setContent { WithDefaultFonts { JStudyTheme(ThemeMode.LIGHT) { ReviewScreen(state, actions) } } }
     }
@@ -115,6 +119,23 @@ class ReviewSemanticsTest {
         compose.onNodeWithText("Show answer").performClick()
         compose.onNodeWithText("くうこう").assertIsFocused()
     }
+
+    private val achira = Word(4, "彼方", "あちら", true, null, 5, listOf(Sense(emptyList(), listOf("that way"), null)))
+
+    /** The speaker names and says the word the card shows, not the entry's main form (#1252). */
+    private fun assertSpeakerSays(direction: Direction) {
+        show(direction, word = achira, storySpelling = "あっち")
+        compose.onNodeWithText("Show answer").performClick()
+        compose.onNodeWithContentDescription("Say あちら").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Say あっち").performClick()
+        assertEquals(listOf("あっち"), said)
+    }
+
+    @Test
+    fun `the speaker says the word on a Japanese to English card`() = assertSpeakerSays(Direction.RECOGNITION)
+
+    @Test
+    fun `the speaker says the word on an English to Japanese card`() = assertSpeakerSays(Direction.PRODUCTION)
 
     private val doko = Word(3, "何処", "どこ", true, null, 5, listOf(Sense(emptyList(), listOf("where"), null)))
 
