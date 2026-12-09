@@ -214,7 +214,7 @@ data class KanaCounts(
     val awayChecks: Int = 0,
     /** How many of [awayChecks] can be missed with the set still opening today; below 0, it can't. */
     val awaySlack: Int = -1,
-    /** The name of the one set a sitting brings in, "Katakana · the a row", or null with none or several (#1327). */
+    /** The name of the one set a sitting brings in, "Katakana · the vowels", or null with none or several (#1327). */
     val setName: String? = null,
 ) {
     val due get() = new + check

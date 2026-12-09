@@ -9,13 +9,21 @@ class KanaCourseTest {
     @Test
     fun `a set is named by its script and what it teaches (#1327)`() {
         fun name(first: String) = KanaCourse.setName(KanaCourse.sets.first { first in it.kana })
-        assertEquals("Hiragana · the a row", name("あ"))
-        assertEquals("Katakana · the a row", name("ア"))
+        assertEquals("Hiragana · the vowels", name("あ"))
+        assertEquals("Katakana · the vowels", name("ア"))
+        assertEquals("Hiragana · the w row", name("ん"))
+        assertEquals("Katakana · the w row", name("を".replace("を", "ヲ")))
         assertEquals("Hiragana · the k row", name("か"))
         assertEquals("Hiragana · the k row with ゛", name("が"))
         assertEquals("Hiragana · the h row with ゜", name("ぱ"))
         assertEquals("Hiragana · combinations", name("きゃ"))
         assertEquals("Hiragana · small っ", name("っ"))
+        // ん and を are in the わ set, never first, so no set gets a row with no consonant.
+        for (s in KanaCourse.sets) {
+            val n = KanaCourse.setName(s)
+            assertTrue("the  row" !in n, n)
+            assertTrue(s.kana.first() !in listOf("ん", "ン", "を", "ヲ"), n)
+        }
     }
 
     @Test

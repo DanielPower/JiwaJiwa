@@ -347,7 +347,7 @@ object KanaCourse {
     }
 
     /**
-     * A set's name, for a card that names the set rather than just "Kana" (#1327): "Katakana · the a row",
+     * A set's name, for a card that names the set rather than just "Kana" (#1327): "Katakana · the vowels",
      * "Hiragana · the k row with ゛", "Hiragana · combinations".
      */
     fun setName(set: KanaSet): String {
@@ -359,7 +359,8 @@ object KanaCourse {
             units.any { it.text in borrowed } -> "borrowed sounds"
             first.text.length == 2 -> "combinations"
             base(first.text) != null -> "the ${byText.getValue(base(first.text)!!).romaji.dropLast(1)} row with ${mark(first.text)}"
-            first.romaji.length == 1 -> "the a row"
+            first.romaji in listOf("a", "i", "u", "e", "o") -> "the vowels"
+            // ん and を travel in わ's set, which starts with わ, so a row's first kana always has a consonant.
             else -> "the ${first.romaji.dropLast(1)} row"
         }
         return "$script · $what"

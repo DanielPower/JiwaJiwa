@@ -72,9 +72,9 @@ class KanaCardTest {
 
     @Test
     fun `a card that only brings in one new set is titled with the set's name (#1327)`() {
-        val fresh = KanaCounts(new = 5, check = 0, clear = 0, total = 105, sets = 1, setName = "Katakana · the a row")
+        val fresh = KanaCounts(new = 5, check = 0, clear = 0, total = 105, sets = 1, setName = "Katakana · the vowels")
         val next = NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0)
-        assertEquals("Katakana · the a row", card(next, kana = fresh).title)
+        assertEquals("Katakana · the vowels", card(next, kana = fresh).title)
         assertEquals("Kana", card(next, kana = fresh.copy(setName = null)).title)
         // With checks to do first, or reviews after, the title says what the sitting is.
         assertEquals("Kana", card(next, kana = fresh.copy(check = 3)).title)
