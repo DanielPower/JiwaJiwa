@@ -7,7 +7,7 @@
     [["ケンタの部屋に、みんなが座っている。", "Everyone's sitting in Kenta's room."]],
     [["ユキ|「ケンタの部屋が、きれい！」", "\"Kenta's room is clean!\""], ["ケンタ|「…今日は。」", "\"…Today.\""]],
     [["ミホ|「ケンタさん、これが新しいゲーム？」", "\"Kenta, is this the new game?\""]],
-    [["ケンタ|「うん。もう言ってもいいよ。でも、やって！」", "\"Yep. I'm allowed to talk about it now. But play it!\""]],
+    [["ケンタ|「うん。もう言ってもいいよ。」", "\"Yep. I'm allowed to talk about it now.\""], ["ユキ|「じゃあ、どんなゲーム？」", "\"So what kind of game is it?\""], ["ケンタ|「…言わない。やって！」", "\"…Not telling. Play it!\""]],
     [["ソラ|「やろう！」", "\"Let's play!\""]],
     [["みんなで、ゲームをした。", "They all played the game."]],
     [["ユキ|「あ、このキャラ！空に飛ばない？」", "\"Hey, this character! Doesn't he fly off into the sky?\""], ["ケンタ|「もう飛ばないよ。」", "\"Not any more.\""]],
