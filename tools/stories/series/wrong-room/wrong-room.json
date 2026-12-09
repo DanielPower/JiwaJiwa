@@ -4,6 +4,7 @@
   "paragraphs": [
     [["部屋は…どこ？", "Which room was mine again…?"]],
     [["ここ？", "This one?"], ["あ、きれいな部屋だ。", "Oh, it's all neat and tidy.", {"senses": {"きれい": 2}}]],
+    {"note": "This な isn't the \"huh\" from the end of a sentence: before a noun, きれい takes な, as in きれいな部屋."},
     [["ユキ|「アレックス？」", "\"Alex?\""]],
     [["アレックス|「あ…ここ、ユキの部屋？」", "\"Oh… is this your room?\""], ["ユキ|「うん。」", "\"Yep.\""]],
     [["アレックス|「わからない…ドアが多い！」", "\"I can't tell… there are so many doors!\""], ["ユキ|「多くないよ。」", "\"There really aren't.\""]],
