@@ -1,15 +1,14 @@
 {
   "title": "Wrong room",
-  "plot": "Alex can't find his room and walks into Yuki's.",
+  "plot": "Alex can't remember which room is his and walks into Yuki's, until he finds his name on a door.",
   "paragraphs": [
-    [["部屋は…どこ？", "Which one's my room…?"]],
-    [["ここ？", "This one?"], ["あ、きれいな部屋だ。", "Oh, a nice room."]],
-    {"note": "This な isn't the one that ends a sentence. Before a noun, きれい takes な: きれいな部屋, a nice room."},
+    [["部屋は…どこ？", "Which room was mine again…?"]],
+    [["ここ？", "This one?"], ["あ、きれいな部屋だ。", "Oh, it's all neat and tidy.", {"senses": {"きれい": 2}}]],
     [["ユキ|「アレックス？」", "\"Alex?\""]],
     [["アレックス|「あ…ここ、ユキの部屋？」", "\"Oh… is this your room?\""], ["ユキ|「うん。」", "\"Yep.\""]],
-    [["ユキ|「アレックスの部屋は、あっちだよ。」", "\"Yours is over there.\""], ["アレックス|「わからない…部屋が多い！」", "\"I can't tell… there are so many rooms!\""]],
-    [["ユキ|「多くないよ。」", "\"There really aren't.\""]],
-    [["『アレックス』。", "\"Alex,\" on the door."], ["カタカナだ。", "In katakana."]],
-    [["アレックスの部屋だ。", "Alex's room."], ["外は、ビル。", "Buildings out the window."], ["うん、いい部屋だな。", "Yeah. Good room."]]
+    [["アレックス|「わからない…ドアが多い！」", "\"I can't tell… there are so many doors!\""], ["ユキ|「多くないよ。」", "\"There really aren't.\""]],
+    [["ユキ|「アレックスのドアは、あっち。」", "\"Yours is that one.\""]],
+    [["『アレックス』のドアだ。", "The door says \"Alex.\""], ["カタカナだ。", "In katakana."]],
+    [["ユキ|「カタカナ、わかるでしょ？」", "\"You can read katakana, right?\""], ["アレックス|「わかる、わかる！」", "\"Sure, sure!\""]]
   ]
 }

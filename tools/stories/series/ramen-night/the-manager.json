@@ -1,12 +1,12 @@
 {
   "title": "The manager",
-  "plot": "The manager offers Alex a part-time job, and he jumps at it.",
+  "plot": "The manager of the busy shop offers Alex a part-time job, and he jumps at it.",
   "meets": [{"name": "店長", "about": "runs the ramen shop, and hires Alex", "voice": "man", "pitch": 0.88}],
   "paragraphs": [
     [["店長が来た。", "The manager came over."]],
     [["店長|「ラーメン、うまいですか？」", "\"How's the ramen?\""], ["アレックス|「うまい！」", "\"Great!\""]],
-    [["アレックス|「人が多いね。」", "\"Busy, huh.\""], ["店長|「多いです。」", "\"It is.\""]],
-    [["店長|「バイト、やりますか？」", "\"Would you like a part-time job?\""], ["アレックス|「…バイト？」", "\"…A job?\""]],
-    [["店長|「ここのバイトです。」", "\"A job here.\""], ["アレックス|「やりたい！やります！」", "\"I want it! I'll do it!\""]]
+    [["アレックス|「人が多いね！」", "\"You're so busy!\""], ["店長|「…多いです。」", "\"…We are.\""]],
+    [["店長|「バイト、やりますか？」", "\"Would you like a job?\""], ["アレックス|「…バイト？」", "\"…A job?\""], ["店長|「ここのバイトです。」", "\"Here, at the shop.\""]],
+    [["ユキ|「やりたい？」", "\"Do you want it?\""], ["アレックス|「やりたい！」", "\"I do!\""], ["アレックス|「やります！」", "\"I'll take it!\""]]
   ]
 }

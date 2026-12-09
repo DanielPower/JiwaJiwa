@@ -3,9 +3,9 @@
   "plot": "Both are starving; the konbini would do, but…",
   "senses": {"すく": 2},
   "paragraphs": [
-    [["ユキ|「お腹、すいた？」", "\"Hungry?\""], ["アレックス|「すいた！」", "\"Starving!\""]],
-    {"note": "すいた is すく in the past: a final く becomes ～いた. On its own, すく means to become empty; with お腹, your stomach, it means to be hungry: お腹すいた is \"I'm hungry\", and in answer to お腹、すいた？, すいた alone says it."},
-    [["アレックス|「ユキは？」", "\"You?\""], ["ユキ|「すいたよ。」", "\"I am.\""]],
-    [["アレックス|「コンビニ？」", "\"The konbini?\""], ["ユキ|「コンビニ、いいよ。」", "\"The konbini's fine.\""], ["ユキ|「でも…」", "\"But…\""]]
+    [["ユキ|「アレックス、お腹、すいた？」", "\"Alex, are you hungry?\""], ["アレックス|「すいた！」", "\"Starving!\""]],
+    {"note": "お腹 is your stomach, and お腹すいた, or お腹がすいた, is how you say \"I'm hungry\". Asked お腹、すいた？, すいた alone answers it."},
+    [["ユキ|「お腹すいたね。」", "\"Me too.\""]],
+    [["アレックス|「コンビニ？」", "\"The konbini?\""], ["ユキ|「コンビニ、いいね。」", "\"The konbini sounds good.\""], ["ユキ|「でも…」", "\"But…\""]]
   ]
 }
