@@ -226,24 +226,38 @@ data class SentenceLines(val sentences: List<List<IntRange>>, val above: Boolean
 /** Line and page breaking for horizontal text, with the same rules as [VerticalText]. */
 object HorizontalText {
     /**
-     * Breaks a paragraph's [words] into lines no wider than [maxWidth]. Rather
+     * Breaks a paragraph's [words] into lines no wider than [maxWidth]. Closing
+     * punctuation that doesn't fit hangs past the end (as in print), by up to
+     * [hang], while its ink stays within the [margin] there is beyond
+     * [maxWidth] ([Kinsoku.inkShare]), so it never leaves the screen and no
+     * word moves down for it (#1281); not where the next word can't start a
+     * line either, as 」 after 。. Where it can't, rather
      * than start a line with closing punctuation or end one with an opening
      * bracket, the words before the break move down too, as long as some of
      * the line stays behind and the next one still fits. A word wider than a
      * line gets a line of its own.
      * When no word can move down, closing punctuation hangs up to [hang]
-     * past the end instead (as in print), so 「いらっしゃいませ！」 never
+     * past the end even beyond the margin, so 「いらっしゃいませ！」 never
      * leaves its 」 alone on the next line.
      * The first line starts [indent] in, and the rest [wrapIndent] in.
      */
-    fun lines(words: List<FlowWord>, maxWidth: Float, indent: Float = 0f, wrapIndent: Float = 0f, hang: Float = 0f): List<IntRange> {
+    fun lines(words: List<FlowWord>, maxWidth: Float, indent: Float = 0f, wrapIndent: Float = 0f, hang: Float = 0f, margin: Float = 0f): List<IntRange> {
         val starts = ArrayList<Int>()
         var x = 0f
         words.forEachIndexed { k, word ->
             val width = maxWidth - if (starts.size <= 1) indent else wrapIndent
+            // A reading running on past a word before a closing mark runs over the mark, wherever that is set.
+            val overhang = if (words.getOrNull(k + 1)?.let { Kinsoku.mayHang(it.text) } == true) 0f else word.overhang
             if (k == 0) {
                 starts += 0
-            } else if (x + word.width + word.overhang > width) {
+            } else if (x + word.width + overhang > width) {
+                val hangs = Kinsoku.mayHang(word.text) && x + word.width <= width + hang
+                // Only where the line may end after it: a 」 or っ that follows would pull it down again, or be left alone.
+                val ends = words.getOrNull(k + 1)?.let { !it.glued && Kinsoku.mayBreak(word.text, it.text) } != false
+                if (hangs && ends && x + word.width * Kinsoku.inkShare(word.text) <= width + margin) {
+                    x += word.width
+                    return@forEachIndexed
+                }
                 fun bad(i: Int) = words[i].glued || !Kinsoku.mayBreak(words[i - 1].text, words[i].text)
                 val lineStart = starts.last()
                 var start = k
@@ -251,8 +265,8 @@ object HorizontalText {
                 if (bad(start)) start = k
                 // Carrying words down mustn't overflow the next line either.
                 fun carried() = (start until k).sumOf { words[it].width.toDouble() }.toFloat()
-                if (carried() + word.width + word.overhang > maxWidth - wrapIndent) start = k
-                if (start == k && Kinsoku.mayHang(word.text) && x + word.width <= width + hang) {
+                if (carried() + word.width + overhang > maxWidth - wrapIndent) start = k
+                if (start == k && hangs) {
                     x += word.width
                     return@forEachIndexed
                 }
@@ -283,15 +297,15 @@ object HorizontalText {
      * its own above the quote instead ([SpokenLines.above]), and the quote
      * starts at the margin. So does a name [Speech.nameAbove] puts there,
      * however much room is left (#1184). Narration (a [column] of 0) is simply
-     * [scriptLines].
+     * [scriptLines]. [margin] is [lines]'.
      */
-    fun spoken(words: List<FlowWord>, maxWidth: Float, column: Float, em: Float): SpokenLines {
-        if (column <= 0f || words.isEmpty()) return SpokenLines(scriptLines(words, maxWidth, 0f, em), above = false)
+    fun spoken(words: List<FlowWord>, maxWidth: Float, column: Float, em: Float, margin: Float = 0f): SpokenLines {
+        if (column <= 0f || words.isEmpty()) return SpokenLines(scriptLines(words, maxWidth, 0f, em, margin), above = false)
         val hang = em
         val room = !Speech.nameAbove(column, maxWidth) && maxWidth - column - em >= MIN_QUOTE * em
-        val beside = if (room) scriptLines(words, maxWidth, column, em) else null
+        val beside = if (room) scriptLines(words, maxWidth, column, em, margin) else null
         if (beside != null && !breaksBadly(words, beside, maxWidth, column, column + em, hang)) return SpokenLines(beside, above = false)
-        val above = lines(words, maxWidth, wrapIndent = em, hang = hang)
+        val above = lines(words, maxWidth, wrapIndent = em, hang = hang, margin = margin)
         return if (beside == null || !breaksBadly(words, above, maxWidth, 0f, em, hang)) SpokenLines(listOf(0 until 0) + above, above = true)
         else SpokenLines(beside, above = false)
     }
@@ -313,11 +327,11 @@ object HorizontalText {
     /**
      * [lines] as a script prints a paragraph: a spoken one starts [column]
      * in, past its speaker's name, and its quote wraps a character ([em])
-     * further in; narration has no column. Closing punctuation with nowhere
-     * to break before it hangs up to a character past the end.
+     * further in; narration has no column. Closing punctuation hangs up to a
+     * character past the end, as [lines] says.
      */
-    fun scriptLines(words: List<FlowWord>, maxWidth: Float, column: Float, em: Float): List<IntRange> =
-        lines(words, maxWidth, indent = column, wrapIndent = if (column > 0f) column + em else 0f, hang = em)
+    fun scriptLines(words: List<FlowWord>, maxWidth: Float, column: Float, em: Float, margin: Float = 0f): List<IntRange> =
+        lines(words, maxWidth, indent = column, wrapIndent = if (column > 0f) column + em else 0f, hang = em, margin = margin)
 
     /**
      * [spoken], with each of the paragraph's [sentences] (ranges of [words])
@@ -328,21 +342,21 @@ object HorizontalText {
      * line after its speaker's name. Each sentence's lines, by word index
      * in [words], and whether the name is set above them.
      */
-    fun sentenceLines(words: List<FlowWord>, sentences: List<IntRange>, maxWidth: Float, column: Float, em: Float): SentenceLines {
-        if (sentences.isEmpty()) return spoken(words, maxWidth, column, em).let { SentenceLines(listOf(it.lines), it.above) }
+    fun sentenceLines(words: List<FlowWord>, sentences: List<IntRange>, maxWidth: Float, column: Float, em: Float, margin: Float = 0f): SentenceLines {
+        if (sentences.isEmpty()) return spoken(words, maxWidth, column, em, margin).let { SentenceLines(listOf(it.lines), it.above) }
         val ranges = sentences.mapIndexed { k, s -> if (k == sentences.size - 1) s.first until words.size else s }
         var indent = 0f
         var above = false
         val all = ranges.mapIndexed { k, range ->
             val part = words.subList(range.first, range.last + 1)
             val lines = if (k == 0) {
-                spoken(part, maxWidth, column, em).let { first ->
+                spoken(part, maxWidth, column, em, margin).let { first ->
                     above = first.above
                     indent = if (column <= 0f) 0f else (if (above) 0f else column) + em
                     first.lines
                 }
             } else {
-                lines(part, maxWidth, indent = indent, wrapIndent = indent, hang = em)
+                lines(part, maxWidth, indent = indent, wrapIndent = indent, hang = em, margin = margin)
             }
             lines.map { r -> if (r.isEmpty()) r else (r.first + range.first)..(r.last + range.first) }
         }

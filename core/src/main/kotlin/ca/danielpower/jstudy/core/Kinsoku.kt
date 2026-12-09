@@ -21,6 +21,12 @@ object Kinsoku {
     fun mayHang(text: String): Boolean =
         text.isNotEmpty() && text.all { it.toString() in CLOSING && it !in '\u3040'..'\u30ff' }
 
+    /** Marks whose ink sits in the left of a Japanese font's square, leaving its right quarter or more blank. */
+    private const val BLANK_RIGHT = "、。，．」』）】〕！？"
+
+    /** How much of a hanging mark's width its ink can fill, from the left: all of it for … and any mark not in [BLANK_RIGHT]. */
+    internal fun inkShare(text: String): Float = if (text.last() in BLANK_RIGHT) 0.75f else 1f
+
     /** Never end a line. */
     internal val OPENING = setOf("「", "『", "（", "【", "〔", "(")
 
@@ -83,8 +89,9 @@ object Kinsoku {
 
     /**
      * Where a paragraph of [lines] may break to start on a page with room for
-     * [room] more lines, or null when it can't: at least [MIN_HEAD] lines stay
-     * on that page, the rest carry on to the next. The same rules as
+     * [room] more lines, or null when it can't: at least [MIN_HEAD] lines of
+     * text stay on that page (a speaker's empty name line isn't one, #1282),
+     * the rest carry on to the next. The same rules as
      * [pageStarts] (never before closing punctuation, never after an empty
      * line, a tail of at least [MIN_PAGE_TAIL] characters), preferring the
      * latest break after a sentence end that fills at least half the room,
@@ -93,7 +100,8 @@ object Kinsoku {
     fun headBreak(lines: List<String>, room: Int): Int? {
         val size = lines.map { it.codePointCount(0, it.length) }
         val ok = (minOf(room, lines.size - 1) downTo MIN_HEAD).filter { b ->
-            lines[b - 1].isNotEmpty() && mayBreak(lines[b - 1], lines[b]) && size.subList(b, lines.size).sum() >= MIN_PAGE_TAIL
+            lines.subList(0, b).count { it.isNotEmpty() } >= MIN_HEAD &&
+                lines[b - 1].isNotEmpty() && mayBreak(lines[b - 1], lines[b]) && size.subList(b, lines.size).sum() >= MIN_PAGE_TAIL
         }
         return best(lines, ok) { b -> b >= (room + 1) / 2 }
     }

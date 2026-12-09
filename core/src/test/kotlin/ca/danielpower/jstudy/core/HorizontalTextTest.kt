@@ -95,9 +95,54 @@ class HorizontalTextTest {
     }
 
     @Test
-    fun `still carries a word over when it can, rather than hang`() {
+    fun `carries a word over rather than hang a mark with no margin to hang in`() {
         val words = "あいう」".map { FlowWord(it.toString(), 1f) }
         assertEquals(listOf(0..1, 2..3), HorizontalText.lines(words, 3f, hang = 1f))
+    }
+
+    @Test
+    fun `hangs a closing mark rather than carry the word before it down`() {
+        // Alex's room at large text: 北海道 stays with its も、 (#1281).
+        for (mark in listOf("、", "。", "」", "！", "？")) {
+            val words = listOf(FlowWord("「", 1f), FlowWord("北海道", 3f), FlowWord("も", 1f), FlowWord(mark, 1f), FlowWord("雪", 1f))
+            assertEquals(listOf(0..3, 4..4), HorizontalText.lines(words, 5f, hang = 1f, margin = 1f), mark)
+        }
+    }
+
+    @Test
+    fun `never hangs a mark's ink past the margin`() {
+        fun set(mark: String, margin: Float) =
+            HorizontalText.lines(listOf(FlowWord("あ", 1f), FlowWord("い", 1f), FlowWord(mark, 1f)), 2f, hang = 1f, margin = margin)
+        // 、 has the right of its square blank, so three quarters of it is room enough; … fills its square.
+        assertEquals(listOf(0..2), set("、", 0.75f))
+        assertEquals(listOf(0..0, 1..2), set("、", 0.7f))
+        assertEquals(listOf(0..0, 1..2), set("…", 0.75f))
+        assertEquals(listOf(0..2), set("…", 1f))
+    }
+
+    @Test
+    fun `keeps the kinsoku rules when only the first of two marks could hang`() {
+        val words = "あいう？」".map { FlowWord(it.toString(), 1f) }
+        // The 」 can't hang too and can't start a line, so the word still moves down with both.
+        assertEquals(listOf(0..1, 2..4), HorizontalText.lines(words, 3f, hang = 1f, margin = 1f))
+        // Nor can a line start with the small kana after a hung mark: 』って.
+        val quoted = "あいう』っ".map { FlowWord(it.toString(), 1f) }
+        assertEquals(listOf(0..1, 2..4), HorizontalText.lines(quoted, 3f, hang = 1f, margin = 1f))
+    }
+
+    @Test
+    fun `lets a reading run on over a mark that hangs`() {
+        // 卵 fits, and its reading runs over the 。 hanging after it.
+        val words = listOf(FlowWord("あい", 2f), FlowWord("卵", 1f, overhang = 0.5f), FlowWord("。", 1f))
+        assertEquals(listOf(0..2), HorizontalText.lines(words, 3f, hang = 1f, margin = 1f))
+    }
+
+    @Test
+    fun `hangs marks beside and under a speaker's name`() {
+        val words = quote("「", "ここ", "が", "部屋", "。")
+        assertEquals(listOf(0..4), HorizontalText.spoken(words, 9f, 3f, em = 1f, margin = 1f).lines.takeLast(1))
+        // A name column of 3 leaves 6: 「ここが部屋 fills it, and 。 hangs.
+        assertEquals(listOf(listOf(0..4)), HorizontalText.sentenceLines(words, listOf(0..4), 9f, 3f, em = 1f, margin = 1f).sentences)
     }
 
     @Test
@@ -235,6 +280,15 @@ class HorizontalTextTest {
             ),
             pages,
         )
+    }
+
+    @Test
+    fun `moves a quote on rather than end a page on its name and one line`() {
+        // Pages of four lines: after one, there's room for the name and a single line of the quote.
+        val words = listOf(listOf("あいうえおか"), listOf("きくけこさし", "すせそたちつ", "てとなにぬね")).map { p -> p.map { FlowWord(it, 1f) } }
+        val lines = listOf(listOf(0..0), listOf(0 until 0, 0..0, 1..1, 2..2))
+        val pages = HorizontalText.pages(words, lines, 10f, 5f, 40f)
+        assertEquals(listOf(1, 4), pages.map { it.size })
     }
 
     @Test

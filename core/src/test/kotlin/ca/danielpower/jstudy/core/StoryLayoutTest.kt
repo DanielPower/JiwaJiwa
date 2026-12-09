@@ -87,7 +87,7 @@ class StoryLayoutTest {
             }
         }
         val columns = Speech.columns(speakers.take(paragraphs.size), Speech.longestName(width)) { textWidth(it, em * nameRatio) + em * nameGap }
-        val lines = flows.mapIndexed { p, flow -> HorizontalText.spoken(flow, width, columns.getOrNull(p) ?: 0f, em).lines }
+        val lines = flows.mapIndexed { p, flow -> HorizontalText.spoken(flow, width, columns.getOrNull(p) ?: 0f, em, margin = 24f).lines }
         for ((p, paragraph) in lines.withIndex()) for ((n, line) in paragraph.withIndex()) {
             if (n == 0 || line.isEmpty() || !starts(flows[p][line.first].text) || nothingToCarry(flows[p], paragraph[n - 1])) continue
             return "a line starts with ${text(flows[p], line)}: " + paragraph.joinToString(" / ") { text(flows[p], it) }
