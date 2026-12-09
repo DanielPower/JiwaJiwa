@@ -74,7 +74,7 @@ fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel, onBack: (() -> Unit)
                 KanaLesson.HANDAKUTEN -> Handakuten(vm)
                 KanaLesson.SMALL_YA -> SmallYa(vm)
                 KanaLesson.SMALL_TSU -> SmallTsu(vm)
-                KanaLesson.KATAKANA -> Katakana(vm)
+                KanaLesson.KATAKANA -> Katakana(step.carryLine, vm)
                 KanaLesson.LONG_VOWEL -> LongVowel(vm)
                 KanaLesson.BORROWED -> Borrowed(step, vm)
             }
@@ -176,10 +176,10 @@ private fun SmallTsu(vm: AppViewModel) {
 }
 
 @Composable
-private fun Katakana(vm: AppViewModel) {
+private fun Katakana(carryLine: String, vm: AppViewModel) {
     Title(KanaLesson.KATAKANA.title)
     Para("Katakana spells the same sounds as hiragana, in sharper shapes. You’ll see it in borrowed words, like コーヒー, “coffee” (ー makes the sound long), and foreign names, like アレックス.")
-    Para("Everything else carries over: ゛ and ゜, small ャ ュ ョ and small ッ work just as they do in hiragana.", top = 8.dp)
+    if (carryLine.isNotEmpty()) Para(carryLine, top = 8.dp)
     Heading("Some look like their hiragana")
     Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (row in listOf("か", "き", "へ", "り", "も", "や").chunked(3)) {
