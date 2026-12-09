@@ -1176,7 +1176,7 @@ class StoryPathTest {
                 val at = walk.indexOfFirst { it.chapter.story.id == chapter }
                 assertTrue(id !in walk[at - 1].words && id in walk[at].words, "$id is new to a beginner in $chapter")
             }
-            assertTrue("counters" in tools.needs.getValue("yukis-song/after-the-show").teaches, "the counting lesson stays")
+            assertTrue("counters" in tools.needs.getValue("share-house/the-festival").teaches, "the counting lesson stays")
         }
     }
 

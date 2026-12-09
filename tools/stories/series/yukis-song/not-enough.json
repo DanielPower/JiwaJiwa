@@ -10,9 +10,7 @@
     [["ダイチ|「チラシ、たくさん渡したのに…」", "\"And we handed out so many flyers…\""], ["ダイチ|「チケットも、千円だし…」", "\"And the tickets are only a thousand yen…\""]],
     [["リン|「…少ない？」", "\"…Not many?\""], ["ダイチ|「…すごく少ない。」", "\"…Hardly any.\""]],
     [["私も、何も言えなかった。", "I couldn't say anything either."]],
-    [["ソラは、毎日、下北沢でチラシを渡してくれた。", "Sora's been handing out flyers in Shimokitazawa every day."]],
-    [["ケンタも、田中さんも、会社で渡してくれた。", "Kenta and Tanaka-san handed them out at work, too."]],
-    [["みんな、頑張ったけど、お客さんは、少ない。", "Everyone tried so hard, but hardly anyone's coming."]],
+    [["ソラは、毎日、下北沢でチラシを渡してくれた。", "Sora's been handing out flyers in Shimokitazawa every day."], ["ケンタも、田中さんも、会社で渡してくれた。", "Kenta and Tanaka-san handed them out at work, too."]],
     [["ダイチ|「…俺たち、祭りに出たんだよ。動画も、あるよ。」", "\"…We played the festival. There's even a video.\""]],
     [["ダイチの声が、小さい。", "Daichi's voice was small."], ["静かなダイチは、やっぱり怖い。", "A quiet Daichi is still scary."]],
     [["リン|「…ダイチ。」", "\"…Daichi.\""], ["リン|「公園の夜、思い出して。」", "\"Remember that night in the park.\""]],
@@ -44,7 +42,6 @@
     [["その夜、ミホから、メッセージが来た。", "That night, a message came from Miho."]],
     [["ミホ|「佐藤さんが、出版社のみんなにも、チラシを渡してくれたって！」", "\"Sato handed out flyers to people at the publisher too!\""]],
     [["ミホ|「『マンガの主人公のライブです』って！」", "\"She told them, 'It's the manga heroine's show!'\""]],
-    [["ユキ|「…主人公じゃない。」", "\"…I'm not the heroine.\""]],
-    [["ソラが、笑った。", "Sora laughed."], ["私も、ちょっと笑った。", "I laughed a little too."]]
+    [["ユキ|「…主人公じゃない。」", "\"…I'm not the heroine.\""]]
   ]
 }

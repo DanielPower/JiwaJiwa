@@ -4,18 +4,16 @@
   "paragraphs": [
     [["朝、外を見た。", "In the morning, I looked outside."], ["雪だ。", "Snow."]],
     {"note": "Alex tells this story, from home in Canada: the lines without a name are his."},
-    [["カナダの冬は、早い。", "Winter comes early in Canada."], ["東京は、まだ秋だ。", "In Tokyo it's still autumn."]],
     [["去年の今は、東京にいた。", "This time last year, I was in Tokyo."], ["店長のラーメン屋で、バイトをしていた。", "Working at the manager's ramen shop."]],
     [["雪の写真を撮って、みんなに送った。", "I took a photo of the snow and sent it to everyone."]],
-    [["東京は、もう夜だろう。", "It'll be night in Tokyo by now."], ["でも、メッセージが来た。", "But the messages came in."]],
-    {"note": "だろう is a guess, like でしょ said to yourself: もう夜だろう, it'll be night by now."},
+    [["東京は、もう夜だろう。", "It'll be night in Tokyo by now."], ["でも、すぐ、たくさんメッセージが来た。", "But a whole lot of messages came in right away."]],
     [["ソラ|「雪！？もう！？」", "\"Snow?! Already?!\""]],
     [["アレックス|「もう雪！カナダの冬は、早いよ。」", "\"Snow already! Winter comes early in Canada.\""]],
     [["ソラ|「北海道も、もう雪かな。」", "\"I bet it's snowing in Hokkaido too.\""]],
     [["ソラ|「カナダは、今、朝？」", "\"Is it morning in Canada?\""], ["アレックス|「朝！東京は、夜でしょ？」", "\"Morning! It's night in Tokyo, right?\""]],
     [["ソラ|「夜！でも、みんな、まだ寝てないよ。」", "\"Night! But nobody's in bed yet.\""]],
     [["ケンタ|「俺は、今、仕事から帰った。」", "\"I just got home from work.\""], ["ユキ|「ケンタ、毎日、仕事だね。」", "\"Kenta, you're working every day.\""], ["ケンタ|「…ゲームの締め切り。」", "\"…Game deadline.\""]],
-    [["ミホ|「きれい！」", "\"So pretty!\""]],
+    [["ミホ|「きれい！雪、いいなあ。」", "\"So pretty! I love snow.\""]],
     [["ユキ|「アレックス、寒い？」", "\"Alex, is it cold?\""], ["アレックス|「寒い！でも、雪は好き。」", "\"Freezing! But I love snow.\""]],
     [["ケンタ|「東京は、まだ秋だよ。」", "\"It's still autumn here in Tokyo.\""], ["ケンタ|「俺は、冬より、秋のほうが好き。」", "\"I like autumn better than winter.\""]],
     [["ユキ|「去年の冬、東京にも、雪が降ったね。」", "\"Last winter it snowed in Tokyo too, didn't it.\""]],
@@ -35,8 +33,7 @@
     [["アレックス|「仕事が終わったら、話す！もう行かなきゃ！」", "\"I'll tell you after work! I've got to go!\""]],
     [["ユキ|「頑張って。」", "\"Good luck.\""], ["ミホ|「頑張って！」", "\"Good luck!\""], ["ソラ|「頑張って！」", "\"Good luck!\""]],
     [["ケンタ|「…俺は、寝る。」", "\"…I'm going to bed.\""]],
-    [["スマホを見て、ちょっと笑った。", "I looked at my phone and smiled a little."]],
-    [["東京のみんなは、今日も元気だ。", "Everyone in Tokyo is doing fine today too."]],
-    [["雪の朝、仕事に行った。", "On a snowy morning, I headed off to work."]]
+    [["スマホを見て、ちょっと笑った。", "I looked at my phone and smiled a little."], ["東京のみんなは、今日も元気だ。", "Everyone in Tokyo is doing fine today too."]],
+    [["雪の朝、新しい仕事に行った。", "On a snowy morning, I headed off to my new job."]]
   ]
 }
