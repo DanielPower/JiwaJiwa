@@ -37,6 +37,7 @@ import ca.danielpower.jstudy.core.StepToLearn
 import ca.danielpower.jstudy.core.LockInfo
 import ca.danielpower.jstudy.core.LockTopic
 import ca.danielpower.jstudy.core.sceneWaits
+import ca.danielpower.jstudy.core.markCarriedCast
 import ca.danielpower.jstudy.core.markSceneWaits
 import ca.danielpower.jstudy.core.commonSources
 import ca.danielpower.jstudy.core.LockWord
@@ -301,7 +302,7 @@ internal class StoryPathStore(
         }
         // Marked once here, for both lists (aside or not), so no caller works sceneWaits out again. Nothing it reads
         // (read, at your level, opened) changes after ordered, so its set is the final path's.
-        return markSceneWaits(path, scenes)
+        return markCarriedCast(markSceneWaits(path, scenes))
     }
 
     /**
