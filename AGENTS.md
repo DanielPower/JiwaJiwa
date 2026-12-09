@@ -660,7 +660,9 @@ Other features (all shipped):
   foundation's end, the path's end on the end page, a library story's
   `from` and its scene, "Follows …"; `SeriesEntry.done`, `doneChapters`,
   #1294), so a level entrant isn't held up by chapters Home never offers;
-  they stay unread and readable from the story's page. A chapter the stories add behind where
+  they stay unread and readable from the story's page. Once counted, a
+  chapter stays done (`ChapterEntry.keptDone`, the `chapters_passed_over`
+  value), so a reset word never locks what it opened. A chapter the stories add behind where
   you'd read to (The stalls, between chapters already read) leads once as
   "New chapter · Just added to …", and the Read tab's story card says so
   if Home hasn't (core `AddedChapters`, the `chapters_listed` value; #374).
