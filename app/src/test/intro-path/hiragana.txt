@@ -10,11 +10,14 @@ Day 1
     Home: lesson Arrival 3 · Which way? (3 new words, lesson が) · or review 6 due
     Read Arrival 3 · Which way? (arrival/which-way): lesson が; 3 new cards: 多い 駅 あっち; furigana on 10 of 10; romaji over 0 kana not practised
     Home: next Arrival 4 · Out the window (3 new words) · or review 9 due
-    Reviews (from the "or" line): 22 right, 5 wrong; done
-    Home: next Arrival 4 · Out the window (3 new words)
+    Reviews (from the "or" line): 20 right, 5 wrong; waits 1 min for 1 learning
+    Home: next Arrival 4 · Out the window (3 new words) · or review 1 due
   19:00
-    Home: Kana practice · Kana · 5 kana to check · About 1 minute · or read Arrival 4 first
+    Home: Today's practice · Kana, then 1 word · 5 kana to check · About 1 minute · or read Arrival 4 first
     Kana: 5 asked, 0 missed; done page: 0 learned, 5 checked
+    Reviews (after kana): 1 right, 0 wrong; done, 1 learning left for later
+    Home: next Arrival 4 · Out the window (3 new words) · or review 1 due
+    Reviews (from the "or" line): 1 right, 0 wrong; done
     Home: next Arrival 4 · Out the window (3 new words)
   End of day 1: kana 5 learning, 0 clear; 9 words started
 Day 2
@@ -29,11 +32,14 @@ Day 2
     Home: next Arrival 6 · That way (0 new words) · or review 5 due
     Read Arrival 6 · That way (tokyo-mountains/tokyo-mountains): 0 new cards; furigana on 7 of 7; romaji over 0 kana not practised
     Home: lesson Arrival 7 · Lost (3 new words, lesson ～ない) · or review 5 due
-    Reviews (from the "or" line): 12 right, 3 wrong; done
-    Home: lesson Arrival 7 · Lost (3 new words, lesson ～ない)
+    Reviews (from the "or" line): 10 right, 3 wrong; waits 1 min for 1 learning
+    Home: lesson Arrival 7 · Lost (3 new words, lesson ～ない) · or review 1 due
   19:00
-    Home: Kana practice · Kana · 5 kana to check · About 1 minute · or read Arrival 7 first
+    Home: Today's practice · Kana, then 1 word · 5 kana to check · About 1 minute · or read Arrival 7 first
     Kana: 5 asked, 0 missed; done page: 0 learned, 5 checked
+    Reviews (after kana): 1 right, 0 wrong; done, 1 learning left for later
+    Home: lesson Arrival 7 · Lost (3 new words, lesson ～ない) · or review 1 due
+    Reviews (from the "or" line): 1 right, 0 wrong; done
     Home: lesson Arrival 7 · Lost (3 new words, lesson ～ない)
   End of day 2: kana 10 learning, 0 clear; 14 words started
 Day 3
@@ -48,37 +54,39 @@ Day 3
     Home: lesson Arrival 9 · The house (1 new word, lesson よ / ね / な / でしょ) · or review 6 due
     Read Arrival 9 · The house (arrival/the-house): lesson よ / ね / な / でしょ; 1 new card: うん; furigana on 2 of 2; romaji over 5 kana not practised (ン ビ ニ レ ッ)
     Home: next Arrival 10 · Yuki (1 new word) · or review 7 due
-    Reviews (from the "or" line): 15 right, 4 wrong; done
-    Home: next Arrival 10 · Yuki (1 new word)
+    Reviews (from the "or" line): 14 right, 4 wrong; done, 1 learning left for later
+    Home: next Arrival 10 · Yuki (1 new word) · or review 1 due
   19:00
-    Home: Kana practice · Kana · 5 kana to check · About 1 minute · or read Arrival 10 first
+    Home: Today's practice · Kana, then 1 word · 5 kana to check · About 1 minute · or read Arrival 10 first
     Kana: 5 asked, 0 missed; done page: 0 learned, 5 checked
+    Reviews (after kana): 1 right, 0 wrong; done
     Home: next Arrival 10 · Yuki (1 new word)
   End of day 3: kana 15 learning, 0 clear; 21 words started
 Day 4
   09:00
     Home: Today's practice · Kana, then 12 words · 15 kana to check, 5 new · About 4 minutes · or read Arrival 10 first
     Kana: new kana タ チ ツ テ ト, 30 asked, 0 missed; done page: 5 learned, 15 checked, offers 5 more
-    Reviews (after kana): 19 right, 5 wrong; done
-    Home: next Arrival 10 · Yuki (1 new word)
+    Reviews (after kana): 17 right, 4 wrong; done, 1 learning left for later
+    Home: next Arrival 10 · Yuki (1 new word) · or review 1 due
     Read Arrival 10 · Yuki (arrival/yuki): 1 new card: はじめまして; furigana on 9 of 9; romaji over 3 kana not practised (ユ ビ ル)
-    Home: lesson Arrival 11 · The room (2 new words, lesson の) · or review 1 due
+    Home: lesson Arrival 11 · The room (2 new words, lesson の) · or review 2 due
     Read Arrival 11 · The room (arrival/the-room): lesson の; 2 new cards: 部屋 よろしく; furigana on 6 of 6; romaji over 5 kana not practised (レ ッ ビ ル ユ)
-    Home: next Arrival 12 · Wrong room (1 new word) · or review 3 due
+    Home: next Arrival 12 · Wrong room (1 new word) · or review 4 due
     Read Arrival 12 · Wrong room (wrong-room/wrong-room): 1 new card: カタカナ; furigana on 10 of 10; romaji over 6 kana not practised (レ ッ ユ ナ ビ ル)
-    Home: next Arrival 13 · Hungry (3 new words) · or review 4 due
-    Reviews (from the "or" line): 9 right, 2 wrong; done
-    Home: next Arrival 13 · Hungry (3 new words)
+    Home: next Arrival 13 · Hungry (3 new words) · or review 5 due
+    Reviews (from the "or" line): 10 right, 3 wrong; done, 1 learning left for later
+    Home: next Arrival 13 · Hungry (3 new words) · or review 1 due
   19:00
-    Home: Kana practice · Kana · 5 kana to check · About 1 minute · or read Arrival 13 first
+    Home: Today's practice · Kana, then 1 word · 5 kana to check · About 1 minute · or read Arrival 13 first
     Kana: 5 asked, 0 missed; done page: 0 learned, 5 checked
+    Reviews (after kana): 1 right, 0 wrong; done
     Home: next Arrival 13 · Hungry (3 new words)
   End of day 4: kana 15 learning, 5 clear; 25 words started
 Day 5
   09:00
-    Home: Today's practice · Kana, then 17 words · 15 kana to check, 5 new · About 4 minutes · or read Arrival 13 first
+    Home: Today's practice · Kana, then 18 words · 15 kana to check, 5 new · About 4 minutes · or read Arrival 13 first
     Kana: new kana ナ ニ ヌ ネ ノ, 30 asked, 0 missed; done page: 5 learned, 15 checked, offers 5 more
-    Reviews (after kana): 19 right, 5 wrong; done
+    Reviews (after kana): 20 right, 5 wrong; done
     Home: next Arrival 13 · Hungry (3 new words)
     Read Arrival 13 · Hungry (arrival/hungry): 3 new cards: お腹 すく でも; furigana on 1 of 1; romaji over 3 kana not practised (ユ ン ビ)
     Home: lesson Arrival 14 · Ramen? (3 new words, lesson ～たい) · or review 3 due
@@ -95,47 +103,53 @@ Day 5
   End of day 5: kana 15 learning, 10 clear; 31 words started
 Day 6
   09:00
-    Home: Today's practice · Kana, then 20 words · 15 kana to check, 5 new · About 5 minutes · or read Ramen Night 1 first
+    Home: Today's practice · Kana, then 17 words · 15 kana to check, 5 new · About 4 minutes · or read Ramen Night 1 first
     Kana: new kana ハ ヒ フ ヘ ホ, 30 asked, 0 missed; done page: 5 learned, 15 checked, offers 5 more
-    Reviews (after kana): 27 right, 7 wrong; done
-    Home: lesson Ramen Night 1 · The ticket machine (3 new words, lesson を)
+    Reviews (after kana): 22 right, 6 wrong; done, 1 learning left for later
+    Home: lesson Ramen Night 1 · The ticket machine (3 new words, lesson を) · or review 1 due
     Read Ramen Night 1 · The ticket machine (ramen-night/the-ticket-machine): lesson を; 3 new cards: うまい 食券 買う; furigana on 7 of 7; romaji over 4 kana not practised (ラ ー メ ン)
-    Home: next Ramen Night 2 · Hand it over (3 new words) · or review 3 due
+    Home: next Ramen Night 2 · Hand it over (3 new words) · or review 4 due
     Read Ramen Night 2 · Hand it over (ramen-night/hand-it-over): 3 new cards: 出す まだ お願い; furigana on 10 of 10; romaji over 4 kana not practised (ラ ー メ ン)
-    Home: lesson Ramen Night 3 · Which one? (3 new words, lesson も) · or review 6 due
+    Home: lesson Ramen Night 3 · Which one? (3 new words, lesson も) · or review 7 due
     Read Ramen Night 3 · Which one? (ramen-night/which-one): lesson も; 3 new cards: 卵 これ ビール; furigana on 17 of 17; romaji over 7 kana not practised (ラ ー メ ン ユ ビ ル)
-    Home: next Ramen Night 4 · Slurp (3 new words) · or review 9 due
-    Reviews (from the "or" line): 20 right, 5 wrong; done
-    Home: next Ramen Night 4 · Slurp (3 new words)
+    Home: next Ramen Night 4 · Slurp (3 new words) · or review 10 due
+    Reviews (from the "or" line): 22 right, 5 wrong; done, 1 learning left for later
+    Home: next Ramen Night 4 · Slurp (3 new words) · or review 1 due
   19:00
-    Home: Kana practice · Kana · 5 kana to check · About 1 minute · or read Ramen Night 4 first
+    Home: Today's practice · Kana, then 1 word · 5 kana to check · About 1 minute · or read Ramen Night 4 first
     Kana: 5 asked, 0 missed; done page: 0 learned, 5 checked
-    Home: next Ramen Night 4 · Slurp (3 new words)
+    Reviews (after kana): 0 right, 1 wrong; waits 1 min for 1 learning
+    Home: next Ramen Night 4 · Slurp (3 new words) · or review 1 due
+    Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
+    Home: next Ramen Night 4 · Slurp (3 new words) · or review 1 due
   End of day 6: kana 15 learning, 15 clear; 40 words started
 Day 7
   09:00
-    Home: Today's practice · Kana, then 25 words · 15 kana to check, 8 new · About 6 minutes · or read Ramen Night 4 first
+    Home: Today's practice · Kana, then 26 words · 15 kana to check, 8 new · About 6 minutes · or read Ramen Night 4 first
     Kana: new kana マ ミ ム メ モ ヤ ユ ヨ, 39 asked, 0 missed; done page: 8 learned, 15 checked, offers 5 more (You've learned 8 new kana today. Each one adds checks over the next few days.)
-    Reviews (after kana): 29 right, 7 wrong; done
-    Home: next Ramen Night 4 · Slurp (3 new words)
+    Reviews (after kana): 30 right, 7 wrong; done, 1 learning left for later
+    Home: next Ramen Night 4 · Slurp (3 new words) · or review 1 due
     Read Ramen Night 4 · Slurp (ramen-night/slurp): 3 new cards: 熱い ゆっくり ラーメン屋; furigana on 6 of 6; romaji over 5 kana not practised (ラ ー ン ビ ル)
-    Home: lesson Ramen Night 5 · The manager (3 new words, lesson です / ます / か) · or review 3 due
+    Home: lesson Ramen Night 5 · The manager (3 new words, lesson です / ます / か) · or review 4 due
     Read Ramen Night 5 · The manager (ramen-night/the-manager): lesson です / ます / か; 3 new cards: 店長 バイト やる; furigana on 5 of 5; romaji over 4 kana not practised (ラ ー ン バ)
-    Home: next Ramen Night 6 · Seconds (0 new words) · or review 6 due
+    Home: next Ramen Night 6 · Seconds (0 new words) · or review 7 due
     Read Ramen Night 6 · Seconds (seconds/seconds): 0 new cards; furigana on 12 of 12; romaji over 6 kana not practised (ラ ー ン レ ッ バ)
-    Home: next The Share House 1 · Morning (3 new words) · or review 6 due
-    Reviews (from the "or" line): 13 right, 3 wrong; done
-    Home: next The Share House 1 · Morning (3 new words)
+    Home: next The Share House 1 · Morning (3 new words) · or review 7 due
+    Reviews (from the "or" line): 13 right, 4 wrong; waits 1 min for 1 learning
+    Home: next The Share House 1 · Morning (3 new words) · or review 1 due
   19:00
-    Home: Kana practice · Kana · 8 kana to check · About 1 minute · or read The Share House 1 first
+    Home: Today's practice · Kana, then 1 word · 8 kana to check · About 1 minute · or read The Share House 1 first
     Kana: 8 asked, 0 missed; done page: 0 learned, 8 checked
+    Reviews (after kana): 1 right, 0 wrong; done, 1 learning left for later
+    Home: next The Share House 1 · Morning (3 new words) · or review 1 due
+    Reviews (from the "or" line): 1 right, 0 wrong; done
     Home: next The Share House 1 · Morning (3 new words)
   End of day 7: kana 18 learning, 20 clear; 46 words started
 Day 8
   09:00
-    Home: Today's practice · Kana, then 22 words · 18 kana to check, 8 new · About 5 minutes · or read The Share House 1 first
+    Home: Today's practice · Kana, then 27 words · 18 kana to check, 8 new · About 6 minutes · or read The Share House 1 first
     Kana: new kana ラ リ ル レ ロ ワ ヲ ン, 42 asked, 0 missed; done page: 8 learned, 18 checked, offers 5 more (You've learned 8 new kana today. Each one adds checks over the next few days.)
-    Reviews (after kana): 23 right, 6 wrong; done
+    Reviews (after kana): 32 right, 8 wrong; done
     Home: next The Share House 1 · Morning (3 new words)
     Read The Share House 1 · Morning (share-house/morning): 3 new cards: 朝 おはよう 眠い; furigana on 6 of 6; romaji over 1 kana not practised (ッ)
     Home: lesson The Share House 2 · All night (3 new words, lesson から / まで) · or review 3 due
@@ -143,18 +157,21 @@ Day 8
     Home: next The Share House 3 · Coffee (3 new words) · or review 6 due
     Read The Share House 3 · Coffee (share-house/coffee): 3 new cards: コーヒー 飲む ありがとう; furigana on 9 of 9; romaji over 3 kana not practised (ー ッ ゲ)
     Home: next The Share House 4 · Alex's coffee (0 new words) · or review 9 due
-    Reviews (from the "or" line): 21 right, 5 wrong; done
-    Home: next The Share House 4 · Alex's coffee (0 new words)
+    Reviews (from the "or" line): 18 right, 4 wrong; done, 1 learning left for later
+    Home: next The Share House 4 · Alex's coffee (0 new words) · or review 1 due
   19:00
-    Home: Kana practice · Kana · 8 kana to check · About 1 minute · or read The Share House 4 first
+    Home: Today's practice · Kana, then 1 word · 8 kana to check · About 1 minute · or read The Share House 4 first
     Kana: 8 asked, 0 missed; done page: 0 learned, 8 checked
-    Home: next The Share House 4 · Alex's coffee (0 new words)
+    Reviews (after kana): 0 right, 1 wrong; waits 1 min for 1 learning
+    Home: next The Share House 4 · Alex's coffee (0 new words) · or review 1 due
+    Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
+    Home: next The Share House 4 · Alex's coffee (0 new words) · or review 1 due
   End of day 8: kana 21 learning, 25 clear; 55 words started
 Day 9
   09:00
-    Home: Today's practice · Kana, then 32 words · 21 kana to check, 5 new · About 6 minutes · or read The Share House 4 first
+    Home: Today's practice · Kana, then 25 words · 21 kana to check, 5 new · About 5 minutes · or read The Share House 4 first
     Kana: new kana ガ ギ グ ゲ ゴ, 36 asked, 0 missed; done page: 5 learned, 21 checked, offers 5 more
-    Reviews (after kana): 38 right, 10 wrong; done
+    Reviews (after kana): 29 right, 7 wrong; done
     Home: next The Share House 4 · Alex's coffee (0 new words)
     Read The Share House 4 · Alex's coffee (alexs-coffee/alexs-coffee): 0 new cards; furigana on 13 of 13; romaji over 2 kana not practised (ー ッ)
     Home: lesson The Share House 5 · Trash day (3 new words, lesson と)
@@ -162,18 +179,19 @@ Day 9
     Home: next The Share House 6 · Day one (3 new words) · or review 3 due
     Read The Share House 6 · Day one (share-house/the-interview): 3 new cards: はい おいしい お願いします; furigana on 14 of 14; romaji over 3 kana not practised (バ ッ ー)
     Home: lesson The Share House 7 · First shift (3 new words, lesson ～て / ～てください) · or review 6 due
-    Reviews (from the "or" line): 14 right, 3 wrong; done
-    Home: lesson The Share House 7 · First shift (3 new words, lesson ～て / ～てください)
+    Reviews (from the "or" line): 12 right, 3 wrong; done, 1 learning left for later
+    Home: lesson The Share House 7 · First shift (3 new words, lesson ～て / ～てください) · or review 1 due
   19:00
-    Home: Kana practice · Kana · 5 kana to check · About 1 minute · or read The Share House 7 first
+    Home: Today's practice · Kana, then 1 word · 5 kana to check · About 1 minute · or read The Share House 7 first
     Kana: 5 asked, 0 missed; done page: 0 learned, 5 checked
+    Reviews (after kana): 1 right, 0 wrong; done
     Home: lesson The Share House 7 · First shift (3 new words, lesson ～て / ～てください)
   End of day 9: kana 21 learning, 30 clear; 61 words started
 Day 10
   09:00
-    Home: Today's practice · Kana, then 34 words · 21 kana to check, 5 new · About 7 minutes · or read The Share House 7 first
+    Home: Today's practice · Kana, then 33 words · 21 kana to check, 5 new · About 6 minutes · or read The Share House 7 first
     Kana: new kana ザ ジ ズ ゼ ゾ, 36 asked, 0 missed; done page: 5 learned, 21 checked, offers 5 more
-    Reviews (after kana): 42 right, 11 wrong; done
+    Reviews (after kana): 37 right, 9 wrong; done
     Home: lesson The Share House 7 · First shift (3 new words, lesson ～て / ～てください)
     Read The Share House 7 · First shift (share-house/first-shift): lesson ～て / ～てください; 3 new cards: すみません ちょっと 待つ; furigana on 13 of 13; romaji over 3 kana not practised (ー ビ ッ)
     Home: next The Share House 8 · Game night (3 new words) · or review 3 due
@@ -181,7 +199,7 @@ Day 10
     Home: next The Share House 9 · Kenta's side (1 new word) · or review 6 due
     Read The Share House 9 · Kenta's side (kentas-side/kentas-side): 1 new card: 俺; furigana on 23 of 23; romaji over 2 kana not practised (ー ッ)
     Home: lesson The Share House 10 · The manga shop (3 new words, lesson に) · or review 7 due
-    Reviews (from the "or" line): 17 right, 4 wrong; done
+    Reviews (from the "or" line): 16 right, 4 wrong; done
     Home: lesson The Share House 10 · The manga shop (3 new words, lesson に)
   19:00
     Home: Kana practice · Kana · 5 kana to check · About 1 minute · or read The Share House 10 first
@@ -190,135 +208,148 @@ Day 10
   End of day 10: kana 18 learning, 38 clear; 68 words started
 Day 11
   09:00
-    Home: Today's practice · Kana, then 35 words · 23 kana to check, 5 new · About 7 minutes · or read The Share House 10 first
+    Home: Today's practice · Kana, then 38 words · 23 kana to check, 5 new · About 7 minutes · or read The Share House 10 first
     Kana: new kana ダ ヂ ヅ デ ド, 38 asked, 0 missed; done page: 5 learned, 23 checked, offers 5 more
-    Reviews (after kana): 43 right, 11 wrong; done
-    Home: lesson The Share House 10 · The manga shop (3 new words, lesson に)
+    Reviews (after kana): 47 right, 12 wrong; done, 1 learning left for later
+    Home: lesson The Share House 10 · The manga shop (3 new words, lesson に) · or review 1 due
     Read The Share House 10 · The manga shop (share-house/the-manga-shop): lesson に; 3 new cards: 休み マンガ 店; furigana on 13 of 13; romaji over 0 kana not practised
-    Home: next The Share House 11 · Miho's pick (3 new words) · or review 3 due
+    Home: next The Share House 11 · Miho's pick (3 new words) · or review 4 due
     Read The Share House 11 · Miho's pick (share-house/mihos-pick): 3 new cards: じゃあ おもしろい よろしくお願いします; furigana on 16 of 16; romaji over 1 kana not practised (ッ)
-    Home: next The Share House 12 · The bass upstairs (3 new words) · or review 6 due
+    Home: next The Share House 12 · The bass upstairs (3 new words) · or review 7 due
     Read The Share House 12 · The bass upstairs (share-house/the-bass-upstairs): 3 new cards: うるさい ベース ごめん; furigana on 5 of 5; romaji over 3 kana not practised (ー ボ ベ)
-    Home: lesson The Share House 13 · Laundry day (3 new words, lesson ～てる / ～ている) · or review 9 due
-    Reviews (from the "or" line): 21 right, 5 wrong; done
-    Home: lesson The Share House 13 · Laundry day (3 new words, lesson ～てる / ～ている)
+    Home: lesson The Share House 13 · Laundry day (3 new words, lesson ～てる / ～ている) · or review 10 due
+    Reviews (from the "or" line): 21 right, 6 wrong; waits 1 min for 1 learning
+    Home: lesson The Share House 13 · Laundry day (3 new words, lesson ～てる / ～ている) · or review 1 due
   19:00
-    Home: Kana practice · Kana · 5 kana to check · About 1 minute · or read The Share House 13 first
+    Home: Today's practice · Kana, then 1 word · 5 kana to check · About 1 minute · or read The Share House 13 first
     Kana: 5 asked, 0 missed; done page: 0 learned, 5 checked
+    Reviews (after kana): 1 right, 0 wrong; done, 1 learning left for later
+    Home: lesson The Share House 13 · Laundry day (3 new words, lesson ～てる / ～ている) · or review 1 due
+    Reviews (from the "or" line): 1 right, 0 wrong; done
     Home: lesson The Share House 13 · Laundry day (3 new words, lesson ～てる / ～ている)
   End of day 11: kana 15 learning, 46 clear; 77 words started
 Day 12
   09:00
-    Home: Today's practice · Kana, then 38 words · 20 kana to check, 5 new · About 7 minutes · or read The Share House 13 first
+    Home: Today's practice · Kana, then 36 words · 20 kana to check, 5 new · About 6 minutes · or read The Share House 13 first
     Kana: new kana バ ビ ブ ベ ボ, 35 asked, 0 missed; done page: 5 learned, 20 checked, offers 5 more
-    Reviews (after kana): 41 right, 10 wrong; done
-    Home: lesson The Share House 13 · Laundry day (3 new words, lesson ～てる / ～ている)
+    Reviews (after kana): 38 right, 10 wrong; waits 10 min for 1 learning
+    Home: lesson The Share House 13 · Laundry day (3 new words, lesson ～てる / ～ている) · or review 1 due
     Read The Share House 13 · Laundry day (share-house/laundry-day): lesson ～てる / ～ている; 3 new cards: 洗濯 雨 降る; furigana on 16 of 16; romaji over 2 kana not practised (ー ッ)
-    Home: next The Share House 14 · Yuki's gig (3 new words) · or review 3 due
+    Home: next The Share House 14 · Yuki's gig (3 new words) · or review 4 due
     Read The Share House 14 · Yuki's gig (share-house/yukis-gig): 3 new cards: ライブ 行く 楽しみ; furigana on 16 of 16; romaji over 1 kana not practised (ー)
-    Home: next The Share House 15 · Cherry blossoms (3 new words) · or review 6 due
+    Home: next The Share House 15 · Cherry blossoms (3 new words) · or review 7 due
     Read The Share House 15 · Cherry blossoms (share-house/spring): 3 new cards: 春 公園 桜; furigana on 26 of 26; romaji over 2 kana not practised (ッ ー)
-    Home: lesson The Share House 16 · Hanami (3 new words, lesson で) · or review 9 due
-    Reviews (from the "or" line): 20 right, 5 wrong; done
-    Home: lesson The Share House 16 · Hanami (3 new words, lesson で)
+    Home: lesson The Share House 16 · Hanami (3 new words, lesson で) · or review 10 due
+    Reviews (from the "or" line): 19 right, 4 wrong; done, 1 learning left for later
+    Home: lesson The Share House 16 · Hanami (3 new words, lesson で) · or review 1 due
   19:00
-    Home: Kana practice · Kana · 5 kana to check · About 1 minute · or read The Share House 16 first
+    Home: Today's practice · Kana, then 1 word · 5 kana to check · About 1 minute · or read The Share House 16 first
     Kana: 5 asked, 0 missed; done page: 0 learned, 5 checked
+    Reviews (after kana): 1 right, 0 wrong; done
     Home: lesson The Share House 16 · Hanami (3 new words, lesson で)
   End of day 12: kana 15 learning, 51 clear; 86 words started
 Day 13
   09:00
-    Home: Today's practice · Kana, then 44 words · 20 kana to check, 5 new · About 7 minutes · or read The Share House 16 first
+    Home: Today's practice · Kana, then 38 words · 20 kana to check, 5 new · About 7 minutes · or read The Share House 16 first
     Kana: new kana パ ピ プ ペ ポ, 35 asked, 0 missed; done page: 5 learned, 20 checked, offers 6 more
-    Reviews (after kana): 52 right, 13 wrong; done
-    Home: lesson The Share House 16 · Hanami (3 new words, lesson で)
+    Reviews (after kana): 44 right, 12 wrong; waits 1 min for 1 learning
+    Home: lesson The Share House 16 · Hanami (3 new words, lesson で) · or review 1 due
     Read The Share House 16 · Hanami (share-house/hanami): lesson で; 3 new cards: 写真 撮る 友達; furigana on 23 of 23; romaji over 2 kana not practised (ッ ー)
-    Home: next The Share House 17 · Rain on the sakura (0 new words) · or review 3 due
+    Home: next The Share House 17 · Rain on the sakura (0 new words) · or review 4 due
     Read The Share House 17 · Rain on the sakura (rain-on-the-sakura/rain-on-the-sakura): 0 new cards; furigana on 28 of 28; romaji over 0 kana not practised
-    Home: next The Share House 18 · A call from home (3 new words) · or review 3 due
+    Home: next The Share House 18 · A call from home (3 new words) · or review 4 due
     Read The Share House 18 · A call from home (share-house/a-call-from-home): 3 new cards: 電話 母 元気; furigana on 20 of 20; romaji over 2 kana not practised (ッ ー)
-    Home: next The Share House 19 · Summer (3 new words) · or review 6 due
-    Reviews (from the "or" line): 14 right, 4 wrong; done
-    Home: next The Share House 19 · Summer (3 new words)
+    Home: next The Share House 19 · Summer (3 new words) · or review 7 due
+    Reviews (from the "or" line): 14 right, 3 wrong; done, 1 learning left for later
+    Home: next The Share House 19 · Summer (3 new words) · or review 1 due
   19:00
-    Home: Kana practice · Kana · 5 kana to check · About 1 minute · or read The Share House 19 first
+    Home: Today's practice · Kana, then 1 word · 5 kana to check · About 1 minute · or read The Share House 19 first
     Kana: 5 asked, 0 missed; done page: 0 learned, 5 checked
+    Reviews (after kana): 1 right, 0 wrong; done
     Home: next The Share House 19 · Summer (3 new words)
   End of day 13: kana 15 learning, 56 clear; 92 words started
 Day 14
   09:00
-    Home: Today's practice · Kana, then 53 words · 20 kana to check, 6 new · About 9 minutes · or read The Share House 19 first
+    Home: Today's practice · Kana, then 52 words · 20 kana to check, 6 new · About 8 minutes · or read The Share House 19 first
     Kana: new kana キャ キュ キョ シャ シュ ショ, 38 asked, 0 missed; done page: 6 learned, 20 checked, offers 6 more
-    Reviews (after kana): 61 right, 15 wrong; done
-    Home: next The Share House 19 · Summer (3 new words)
+    Reviews (after kana): 57 right, 15 wrong; waits 1 min for 1 learning
+    Home: next The Share House 19 · Summer (3 new words) · or review 1 due
     Read The Share House 19 · Summer (share-house/summer): 3 new cards: 夏 暑い 水; furigana on 19 of 19; romaji over 1 kana not practised (ー)
-    Home: next The Share House 20 · The festival (3 new words) · or review 3 due
-    Read The Share House 20 · The festival (share-house/the-festival): 3 new cards: 祭り 花火 見る; furigana on 26 of 27; romaji over 2 kana not practised (ー ッ)
-    Home: lesson The Share House 21 · The stalls (3 new words, lesson これ / それ / あれ / どれ) · or review 6 due
-    Read The Share House 21 · The stalls (share-house/the-stalls): lesson これ / それ / あれ / どれ; 3 new cards: あれ あそこ どれ; furigana on 10 of 11; romaji over 2 kana not practised (ー ッ)
-    Home: next The Share House 22 · Fireworks (3 new words) · or review 9 due
-    Reviews (from the "or" line): 20 right, 5 wrong; done
-    Home: next The Share House 22 · Fireworks (3 new words)
+    Home: next The Share House 20 · The festival (3 new words) · or review 4 due
+    Read The Share House 20 · The festival (share-house/the-festival): 3 new cards: 祭り 花火 見る; furigana on 27 of 27; romaji over 2 kana not practised (ー ッ)
+    Home: lesson The Share House 21 · The stalls (3 new words, lesson これ / それ / あれ / どれ) · or review 7 due
+    Read The Share House 21 · The stalls (share-house/the-stalls): lesson これ / それ / あれ / どれ; 3 new cards: あれ あそこ どれ; furigana on 11 of 11; romaji over 2 kana not practised (ー ッ)
+    Home: next The Share House 22 · Fireworks (3 new words) · or review 10 due
+    Reviews (from the "or" line): 20 right, 5 wrong; waits 1 min for 1 learning
+    Home: next The Share House 22 · Fireworks (3 new words) · or review 1 due
   19:00
-    Home: Kana practice · Kana · 6 kana to check · About 1 minute · or read The Share House 22 first
+    Home: Today's practice · Kana, then 1 word · 6 kana to check · About 1 minute · or read The Share House 22 first
     Kana: 6 asked, 0 missed; done page: 0 learned, 6 checked
+    Reviews (after kana): 1 right, 0 wrong; done, 1 learning left for later
+    Home: next The Share House 22 · Fireworks (3 new words) · or review 1 due
+    Reviews (from the "or" line): 1 right, 0 wrong; done
     Home: next The Share House 22 · Fireworks (3 new words)
   End of day 14: kana 16 learning, 61 clear; 101 words started
 Day 15
   09:00
-    Home: Today's practice · Kana, then 46 words · 21 kana to check, 6 new · About 8 minutes · or read The Share House 22 first
+    Home: Today's practice · Kana, then 45 words · 21 kana to check, 6 new · About 8 minutes · or read The Share House 22 first
     Kana: new kana チャ チュ チョ ニャ ニュ ニョ, 39 asked, 0 missed; done page: 6 learned, 21 checked, offers 6 more
-    Reviews (after kana): 49 right, 12 wrong; done
-    Home: next The Share House 22 · Fireworks (3 new words)
-    Read The Share House 22 · Fireworks (share-house/fireworks): 3 new cards: 夜 空 一緒に; furigana on 23 of 25; romaji over 0 kana not practised
-    Home: next The Share House 23 · The fireworks photo (1 new word) · or review 3 due
+    Reviews (after kana): 52 right, 13 wrong; done, 1 learning left for later
+    Home: next The Share House 22 · Fireworks (3 new words) · or review 1 due
+    Read The Share House 22 · Fireworks (share-house/fireworks): 3 new cards: 夜 空 一緒に; furigana on 24 of 25; romaji over 0 kana not practised
+    Home: next The Share House 23 · The fireworks photo (1 new word) · or review 4 due
     Read The Share House 23 · The fireworks photo (fireworks-photo/fireworks-photo): 1 new card: 一緒; furigana on 18 of 19; romaji over 2 kana not practised (ッ ー)
-    Home: next The Share House 24 · Kenta's interview (3 new words) · or review 4 due
+    Home: next The Share House 24 · Kenta's interview (3 new words) · or review 5 due
     Read The Share House 24 · Kenta's interview (share-house/kentas-interview): 3 new cards: 会社 仕事 頑張る; furigana on 24 of 24; romaji over 1 kana not practised (ー)
-    Home: lesson The Share House 25 · Autumn (3 new words, lesson から) · or review 7 due
-    Reviews (from the "or" line): 16 right, 4 wrong; done
-    Home: lesson The Share House 25 · Autumn (3 new words, lesson から)
+    Home: lesson The Share House 25 · Autumn (3 new words, lesson から) · or review 8 due
+    Reviews (from the "or" line): 16 right, 4 wrong; done, 1 learning left for later
+    Home: lesson The Share House 25 · Autumn (3 new words, lesson から) · or review 1 due
   19:00
-    Home: Kana practice · Kana · 6 kana to check · About 1 minute · or read The Share House 25 first
+    Home: Today's practice · Kana, then 1 word · 6 kana to check · About 1 minute · or read The Share House 25 first
     Kana: 6 asked, 0 missed; done page: 0 learned, 6 checked
+    Reviews (after kana): 1 right, 0 wrong; done
     Home: lesson The Share House 25 · Autumn (3 new words, lesson から)
   End of day 15: kana 17 learning, 66 clear; 108 words started
 Day 16
   09:00
-    Home: Today's practice · Kana, then 53 words · 22 kana to check, 6 new · About 9 minutes · or read The Share House 25 first
+    Home: Today's practice · Kana, then 64 words · 22 kana to check, 6 new · About 10 minutes · or read The Share House 25 first
     Kana: new kana ヒャ ヒュ ヒョ ミャ ミュ ミョ, 40 asked, 0 missed; done page: 6 learned, 22 checked, offers 6 more
-    Reviews (after kana): 62 right, 16 wrong; done
-    Home: lesson The Share House 25 · Autumn (3 new words, lesson から)
+    Reviews (after kana): 73 right, 18 wrong; done, 1 learning left for later
+    Home: lesson The Share House 25 · Autumn (3 new words, lesson から) · or review 1 due
     Read The Share House 25 · Autumn (share-house/autumn): lesson から; 3 new cards: 秋 寒い 帰る; furigana on 22 of 22; romaji over 2 kana not practised (ッ ー)
-    Home: next The Share House 26 · Yuki's song (3 new words) · or review 3 due
+    Home: next The Share House 26 · Yuki's song (3 new words) · or review 4 due
     Read The Share House 26 · Yuki's song (share-house/yukis-song): 3 new cards: 新しい 曲 歌う; furigana on 15 of 15; romaji over 2 kana not practised (ー ッ)
-    Home: lesson The Share House 27 · Snow (3 new words, lesson ～じゃない) · or review 6 due
+    Home: lesson The Share House 27 · Snow (3 new words, lesson ～じゃない) · or review 7 due
     Read The Share House 27 · Snow (share-house/snow): lesson ～じゃない; 3 new cards: 冬 雪 来年; furigana on 24 of 24; romaji over 2 kana not practised (ー ッ)
-    Home: next The Share House 28 · The last shift (3 new words) · or review 9 due
-    Reviews (from the "or" line): 21 right, 5 wrong; done
-    Home: next The Share House 28 · The last shift (3 new words)
+    Home: next The Share House 28 · The last shift (3 new words) · or review 10 due
+    Reviews (from the "or" line): 22 right, 6 wrong; done, 1 learning left for later
+    Home: next The Share House 28 · The last shift (3 new words) · or review 1 due
   19:00
-    Home: Kana practice · Kana · 6 kana to check · About 1 minute · or read The Share House 28 first
+    Home: Today's practice · Kana, then 1 word · 6 kana to check · About 1 minute · or read The Share House 28 first
     Kana: 6 asked, 0 missed; done page: 0 learned, 6 checked
+    Reviews (after kana): 1 right, 0 wrong; done
     Home: next The Share House 28 · The last shift (3 new words)
   End of day 16: kana 18 learning, 71 clear; 117 words started
 Day 17
   09:00
-    Home: Today's practice · Kana, then 57 words · 26 kana to check, 6 new · About 9 minutes · or read The Share House 28 first
+    Home: Today's practice · Kana, then 57 words · 26 kana to check, 6 new · About 10 minutes · or read The Share House 28 first
     Kana: new kana リャ リュ リョ ギャ ギュ ギョ, 44 asked, 0 missed; done page: 6 learned, 26 checked, offers 6 more
-    Reviews (after kana): 62 right, 16 wrong; done
-    Home: next The Share House 28 · The last shift (3 new words)
+    Reviews (after kana): 69 right, 17 wrong; done, 1 learning left for later
+    Home: next The Share House 28 · The last shift (3 new words) · or review 1 due
     Read The Share House 28 · The last shift (share-house/the-last-shift): 3 new cards: 最後 寂しい 本当に; furigana on 19 of 19; romaji over 2 kana not practised (ー ッ)
-    Home: next The Share House 29 · Goodbye (0 new words) · or review 3 due
-    Read The Share House 29 · Goodbye (share-house/goodbye): 0 new cards; furigana on 42 of 46; romaji over 2 kana not practised (ー ッ)
-    Home: lesson New Housemate 1 · The new guy (3 new words, lesson ～んだ / ～の？) · or review 3 due
-    Read New Housemate 1 · The new guy (new-housemate/the-new-guy): lesson ～んだ / ～の？; 3 new cards: 荷物 大学 いる; furigana on 30 of 32; romaji over 2 kana not practised (ッ ー)
-    Home: next New Housemate 2 · Alex's room (3 new words) · or review 6 due
-    Reviews (from the "or" line): 14 right, 3 wrong; done
-    Home: next New Housemate 2 · Alex's room (3 new words)
+    Home: next The Share House 29 · Goodbye (0 new words) · or review 4 due
+    Read The Share House 29 · Goodbye (share-house/goodbye): 0 new cards; furigana on 39 of 46; romaji over 2 kana not practised (ー ッ)
+    Home: lesson New Housemate 1 · The new guy (3 new words, lesson ～んだ / ～の？) · or review 4 due
+    Read New Housemate 1 · The new guy (new-housemate/the-new-guy): lesson ～んだ / ～の？; 3 new cards: 荷物 大学 いる; furigana on 27 of 32; romaji over 2 kana not practised (ッ ー)
+    Home: next New Housemate 2 · Alex's room (3 new words) · or review 7 due
+    Reviews (from the "or" line): 12 right, 4 wrong; waits 1 min for 1 learning
+    Home: next New Housemate 2 · Alex's room (3 new words) · or review 1 due
   19:00
-    Home: Kana practice · Kana · 6 kana to check · About 1 minute · or read New Housemate 2 first
+    Home: Today's practice · Kana, then 1 word · 6 kana to check · About 1 minute · or read New Housemate 2 first
     Kana: 6 asked, 0 missed; done page: 0 learned, 6 checked
+    Reviews (after kana): 1 right, 0 wrong; done, 1 learning left for later
+    Home: next New Housemate 2 · Alex's room (3 new words) · or review 1 due
+    Reviews (from the "or" line): 1 right, 0 wrong; done
     Home: next New Housemate 2 · Alex's room (3 new words)
   End of day 17: kana 18 learning, 77 clear; 123 words started
 

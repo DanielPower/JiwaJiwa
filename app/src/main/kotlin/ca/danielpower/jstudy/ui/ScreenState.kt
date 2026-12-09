@@ -120,9 +120,10 @@ sealed interface Screen {
     }
 
     /** Only learning steps remain and none is due yet. */
-    data class Waiting(val dueAt: Long, val counts: ReviewCounts) : Screen
+    data class Waiting(val dueAt: Long, val counts: ReviewCounts, val canUndo: Boolean = false) : Screen
     /** [moreProduction]: whether "Study more" would bring in English → Japanese cards. */
-    data class Done(val summary: Summary, val moreProduction: Boolean) : Screen
+    /** [later]: learning cards the sitting left due for the next one, answered Right as the last card (#1291). */
+    data class Done(val summary: Summary, val moreProduction: Boolean, val later: Int = 0) : Screen
     data class Settings(
         val settings: StudySettings,
         val attribution: String,

@@ -149,7 +149,7 @@ fun App(vm: AppViewModel, screen: Screen) {
                         ReviewActions(vm::reveal, vm::toggleFurigana, vm::answer, vm::sayWord, vm::openWord, vm::closeReview, vm::undoLast),
                     )
                     is Screen.Waiting -> WaitingScreen(screen, vm)
-                    is Screen.Done -> DoneScreen(screen.summary, screen.moreProduction, vm::studyMore, vm::goHome)
+                    is Screen.Done -> DoneScreen(screen.summary, screen.moreProduction, screen.later, vm::studyMore, vm::goHome)
                     is Screen.Settings -> SettingsScreen(
                         screen,
                         theme,
@@ -959,14 +959,28 @@ private fun WaitingScreen(state: Screen.Waiting, vm: AppViewModel) {
         delay((state.dueAt - System.currentTimeMillis()).coerceAtLeast(0) + 500)
         vm.refresh()
     }
-    WaitContent(state.dueAt, state.counts.learning, vm::goHome)
+    WaitContent(state.dueAt, state.counts.learning, vm::goHome, if (state.canUndo) vm::undoLast else null)
+}
+
+/** [onUndo]: the last answer can still be taken back, as on the card (#1295: a slip on the last card lands here). */
+@Composable
+internal fun WaitContent(dueAt: Long, waiting: Int, onDone: () -> Unit, onUndo: (() -> Unit)? = null) {
+    val title = waitTitle(dueAt - System.currentTimeMillis())
+    Column(Modifier.fillMaxSize()) {
+        if (onUndo != null) {
+            // Where the card's Undo was, so the same tap finds it.
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
+                WashiIconButton(WashiIcons.Undo, "Undo", onUndo)
+            }
+        }
+        WaitBody(title, waiting, onDone, Modifier.weight(1f))
+    }
 }
 
 @Composable
-internal fun WaitContent(dueAt: Long, waiting: Int, onDone: () -> Unit) {
-    val title = waitTitle(dueAt - System.currentTimeMillis())
+private fun WaitBody(title: String, waiting: Int, onDone: () -> Unit, modifier: Modifier) {
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -999,7 +1013,7 @@ internal fun waitTitle(millisLeft: Long): String {
 }
 
 internal fun waitLine(waiting: Int): String =
-    (if (waiting == 1) "1 card you just learned comes back for another look then." else "$waiting cards you just learned come back for another look then.") + " Everything else is done for now."
+    (if (waiting == 1) "1 card from this sitting comes back for another look then." else "$waiting cards from this sitting come back for another look then.") + " Everything else is done for now."
 
 /** The speaker beside a card's word, with its gap: 8dp, then the 36dp button. */
 private val SpeakerRoom = 44.dp
@@ -1011,7 +1025,19 @@ private val SpeakerRoom = 44.dp
 internal fun doneTitle(kana: KanaCounts?): String = if ((kana?.later ?: 0) > 0) "Done for now" else "Done for today"
 
 /** [doneTitle], but "Nothing due yet" on a day with nothing answered: there's nothing to have finished (#1188). */
-internal fun reviewDoneTitle(summary: Summary): String = if (summary.nothingDueYet) "Nothing due yet" else doneTitle(summary.kana)
+internal fun reviewDoneTitle(summary: Summary, later: Int = 0): String = when {
+    summary.nothingDueYet -> "Nothing due yet"
+    // A card still to come back today: the day isn't done, as with a kana check to come (#1291).
+    later > 0 -> "Done for now"
+    else -> doneTitle(summary.kana)
+}
+
+/** Under the done title when the sitting left its last learning card for the next one (#1291). */
+internal fun laterLine(later: Int): String? = when {
+    later <= 0 -> null
+    later == 1 -> "1 card you're learning comes back for another look later."
+    else -> "$later cards you're learning come back for another look later."
+}
 
 /** "A quick kana check at 1:10 PM", in the phone's time format, while one is still to come today. */
 internal fun kanaCheckLine(kana: KanaCounts?): String? = kana?.laterAt?.let {
@@ -1027,7 +1053,7 @@ internal fun doneAnswersLine(answers: Int, correct: Int): String =
     "${if (answers == 1) "1 answer" else "$answers answers"} today, ${100 * correct / answers}% right"
 
 @Composable
-private fun DoneScreen(summary: Summary, moreProduction: Boolean, onStudyMore: () -> Unit, onHome: () -> Unit) {
+private fun DoneScreen(summary: Summary, moreProduction: Boolean, later: Int, onStudyMore: () -> Unit, onHome: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -1041,8 +1067,11 @@ private fun DoneScreen(summary: Summary, moreProduction: Boolean, onStudyMore: (
                 Text("済", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 52.sp, color = MaterialTheme.colorScheme.primary)
             }
         }
-        Text(reviewDoneTitle(summary), style = MaterialTheme.typography.headlineMedium)
+        Text(reviewDoneTitle(summary, later), style = MaterialTheme.typography.headlineMedium)
         kanaCheckLine(summary.kana)?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+        laterLine(later)?.let {
+            Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        }
         if (summary.reviewedToday > 0) {
             Text(
                 doneAnswersLine(summary.reviewedToday, summary.correctToday),

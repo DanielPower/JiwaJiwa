@@ -147,10 +147,8 @@ class SittingPaceTest {
         val end = clock.startOf(day + 1)
         var t = now + 600_000
         while (!session.isEmpty()) {
-            val card = session.next(t) ?: run {
-                t = session.nextLearningDue!!
-                session.next(t)!!
-            }
+            // A card answered Right as the last one is left for a later sitting (#1291), which ends this one.
+            val card = session.next(t) ?: session.nextLearningDue?.let { t = it; session.next(t)!! } ?: break
             val wrong = ++out.cardAnswers % 8 == 0
             val a = reviewer.answer(card, progress.getOrPut(card.wordId) { WordProgress(card.wordId) }, !wrong, t)
             progress[card.wordId] = a.progress

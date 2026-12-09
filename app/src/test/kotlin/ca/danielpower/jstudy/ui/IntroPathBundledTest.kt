@@ -164,6 +164,7 @@ class IntroPathBundledTest {
         private var where = "setup"
         private var chaptersToday = 0
         private var reviewAnswers = 0
+        private var undoneAtWait = false
         // Chapters read for the first time with a point that uses 時 or 中, since its lesson: our own count for #1240.
         private val pointReads = HashMap<String, Int>()
 
@@ -626,17 +627,24 @@ class IntroPathBundledTest {
 
         // ------------------------------------------------------------ reviews
 
-        /** A review sitting to its end: every fifth answer Wrong, the rest Right. A wait screen ends it, as "Done for now". */
+        /**
+         * A review sitting to its end: every fifth answer Wrong, the rest Right. A wait screen ends it, as "Done for now".
+         * No card is asked twice in a row (#1291): a missed last card waits for its step, ending the sitting here, and
+         * one answered Right is left for a later sitting.
+         */
         private fun reviews(how: String, start: () -> Unit) {
             start()
             settle()
             var right = 0
             var wrong = 0
             var ended = ""
+            var lastId: Long? = null
             while (true) {
                 when (val s = vm.screen.value) {
                     is Screen.Review -> {
                         checkCard(s)
+                        if (s.current.card.id == lastId) problem("card ${s.current.word.kanji ?: s.current.word.kana} asked twice in a row")
+                        lastId = s.current.card.id
                         t += 3_000
                         vm.reveal()
                         val revealed = vm.screen.value
@@ -652,11 +660,30 @@ class IntroPathBundledTest {
                         }
                     }
                     is Screen.Waiting -> {
+                        if (!s.canUndo) problem("the wait screen after an answer has no Undo")
+                        if (setup.missEachSet && !undoneAtWait && lastId != null) {
+                            // Once, for the learner who misses: Undo brings the last card back, and the same answer lands
+                            // here again. Only there, as the sitting's shuffle runs again and moves the rest of the walk.
+                            undoneAtWait = true
+                            vm.undoLast()
+                            settle()
+                            val back = vm.screen.value
+                            if (back !is Screen.Review || back.current.card.id != lastId) {
+                                problem("Undo on the wait screen didn't bring back the last card")
+                                break
+                            }
+                            t += 300
+                            vm.reveal()
+                            t += 300
+                            vm.answer(reviewAnswers % 5 != 0)
+                            settle()
+                            continue
+                        }
                         ended = "waits ${(s.dueAt - t + MINUTE - 1) / MINUTE} min for ${s.counts.learning} learning"
                         break
                     }
                     is Screen.Done -> {
-                        ended = "done"
+                        ended = if (s.later > 0) "done, ${s.later} learning left for later" else "done"
                         break
                     }
                     else -> {
