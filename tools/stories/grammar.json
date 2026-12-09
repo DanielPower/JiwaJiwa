@@ -366,9 +366,9 @@
   },
   {
     "id": "jan", "title": "じゃん", "title_en": "See? You know", "points": ["jan"], "early": true,
-    "summary": "じゃん at the end of a sentence says something as a fact the listener can see too: いいじゃん, it's good, see?",
+    "summary": "じゃん at the end of a sentence says something as a fact the listener can see too, or should remember: いいじゃん, it's good, see?",
     "parts": [
-      ["いい人じゃん。", "Sounds like a good person."],
+      ["ダイチが、弦を三本買ったじゃん。", "Daichi bought you three, remember?"],
       "じゃん is short for ～じゃない, said flat, not asked. Friends use it, and it goes after anything: いいじゃん, 言ったじゃん.",
       ["いい歌じゃん。", "That's a good song, you know."]
     ]
