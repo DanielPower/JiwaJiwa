@@ -174,21 +174,22 @@
     "parts": [
       ["バイト、やりますか？", "Would you like the job?"],
       "ます goes on a verb's stem, as ～たい does: やる, やります. After a noun or an adjective, the polite \"is\" is です: バイトです, うまいです.",
-      "Friends drop ます and か, and just let the voice rise: やる？"
+      "Friends use the plain verb, and a rising voice asks: やる？"
     ],
     "forms": {
       "head": ["Plain", "Polite"],
       "rows": [
         ["やる", "やります", "do"],
         ["食べる", "食べます", "eat"],
-        ["うまい", "うまいです", "is good"]
+        ["うまい", "うまいです", "is good"],
+        ["食べた", "食べました", "ate"]
       ]
     },
     "more": [
       ["ラーメン、うまいですか？", "Is the ramen good?"],
       "You'll hear polite speech long before you need to say it. か on a plain sentence can sound blunt, so it mostly goes with です and ます.",
       "Using ます with friends sounds distant; leaving it off with strangers sounds rude.",
-      "The past of ます is ～ました: 食べました, ate. です in the past is ～でした: バイトでした, I was at work.",
+      "です in the past is ～でした: バイトでした, I was at work.",
       "The negative is ～ません, and its past ～ませんでした: やりません, I won't; やりませんでした, I didn't. For です it's ～じゃありません, or just ～じゃないです. ある becomes ありません, there isn't.",
       "お願いします, please, is お願いする with ます."
     ]
