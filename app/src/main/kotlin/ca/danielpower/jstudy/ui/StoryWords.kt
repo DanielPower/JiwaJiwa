@@ -223,7 +223,7 @@ internal fun StoryReading.readingHidden(word: ReadingWord): Boolean {
  * [previous] the word before, whose small っ may say this word's first kana (#1289).
  */
 internal fun StoryReading.pieces(word: ReadingWord, next: ReadingWord? = null, previous: ReadingWord? = null): List<RubyPiece> =
-    romajiPieces(word, unreadKana, next?.ruby?.firstOrNull()?.let { it.ruby ?: it.base }, previous?.endsInKana())
+    romajiPieces(word, unreadKana, next?.ruby?.firstOrNull()?.let { it.ruby ?: it.base }, previous?.endsInKana(), next?.ruby?.firstOrNull()?.ruby != null)
         ?: word.ruby.map { RubyPiece(it.base, it.ruby) }
 
 /** [pieces] for word [i] of [words], with the words either side of it. */
