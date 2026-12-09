@@ -43,6 +43,9 @@ private val SHAPE = RoundedCornerShape(2.dp)
 fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, kanaDays: Set<Long>, today: Long) {
     var selected by remember(today) { mutableStateOf<Long?>(null) }
     val max = answersPerDay.values.maxOrNull() ?: 0
+    val first = remember(answersPerDay, readDays, kanaDays) {
+        (answersPerDay.filterValues { it > 0 }.keys + readDays + kanaDays).minOrNull()
+    }
     val empty = MaterialTheme.colorScheme.surfaceVariant
     val full = MaterialTheme.colorScheme.primary
 
@@ -56,7 +59,6 @@ fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, kanaDays: S
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val fit = ((maxWidth + GAP) / (CELL + GAP)).toInt().coerceIn(1, 53)
-            val first = (answersPerDay.filterValues { it > 0 }.keys + readDays + kanaDays).minOrNull()
             val window = heatmapWindow(first, today, fit)
             val weeks = window.weeks
             val firstDay = window.firstDay
@@ -147,7 +149,7 @@ internal fun studyDaysSummary(studied: Int, weeks: Int): String {
     return "Chart: $days in $span"
 }
 
-/** The weeks the study days grid draws: [weeks] columns from the Sunday [firstDay], the last [shownWeeks] of them up to today. */
+/** The weeks the study days grid draws: [weeks] columns from the Sunday [firstDay], [shownWeeks] of them up to this week and any others still to come. */
 internal data class HeatmapWindow(val firstDay: Long, val weeks: Int, val shownWeeks: Int)
 
 /** Fewest weeks drawn while there's less history than that. */

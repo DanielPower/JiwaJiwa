@@ -41,12 +41,15 @@ class ChartSemanticsTest {
 
     private val today = LocalDate.of(2026, 12, 5).toEpochDay() // a Saturday, so the last week is full
 
+    // Older than the grid, so it's full width rather than starting at the first study week (#1330).
+    private val old = today - 7 * 30
+
     private fun show(content: @Composable () -> Unit) =
         compose.setContent { MaterialTheme { content() } } // not JStudyTheme, whose fonts unit tests lack
 
     @Test
     fun `the study days are one item with no buttons`() {
-        show { Box(Modifier.width(317.dp)) { StudyHeatmap(mapOf(today - 1 to 3), setOf(today), emptySet(), today) } }
+        show { Box(Modifier.width(317.dp)) { StudyHeatmap(mapOf(today - 1 to 3, old to 1), setOf(today), emptySet(), today) } }
         compose.onNodeWithContentDescription("Chart: 2 study days in the last 20 weeks").assertExists()
         compose.onAllNodes(hasClickAction()).assertCountEquals(0)
         compose.onNodeWithText("Some reading today").assertExists()
@@ -56,7 +59,7 @@ class ChartSemanticsTest {
 
     @Test
     fun `a tap between squares picks the nearest day`() {
-        show { Box(Modifier.width(317.dp)) { StudyHeatmap(mapOf(today - 7 to 3), emptySet(), emptySet(), today) } }
+        show { Box(Modifier.width(317.dp)) { StudyHeatmap(mapOf(today - 7 to 3, old to 1), emptySet(), emptySet(), today) } }
         // The gap just right of last Saturday's square, nearer to it than to today's.
         compose.onNodeWithContentDescription("Chart: 1 study day in the last 20 weeks").performTouchInput {
             click(Offset((18 * 16 + 13.5f).dp.toPx(), (6 * 16 + 6).dp.toPx()))
@@ -85,7 +88,7 @@ class ChartSemanticsTest {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Column(Modifier.width(317.dp)) {
                     Bars(List(30) { it to it }, Color.Black, picked, "the bars") { picked = it }
-                    StudyHeatmap(mapOf(today - 7 to 3), emptySet(), emptySet(), today)
+                    StudyHeatmap(mapOf(today - 7 to 3, old to 1), emptySet(), emptySet(), today)
                 }
             }
         }
@@ -111,7 +114,7 @@ class ChartSemanticsTest {
 
     @Test
     fun `a day of kana alone is a study day on the map`() {
-        show { Box(Modifier.width(317.dp)) { StudyHeatmap(emptyMap(), emptySet(), setOf(today), today) } }
+        show { Box(Modifier.width(317.dp)) { StudyHeatmap(emptyMap(), emptySet(), setOf(today, old), today) } }
         compose.onNodeWithContentDescription("Chart: 1 study day in the last 20 weeks").assertExists()
         compose.onNodeWithText("Some kana today").assertExists()
     }
