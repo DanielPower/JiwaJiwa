@@ -35,6 +35,7 @@ import ca.danielpower.jstudy.data.Stats
 import ca.danielpower.jstudy.data.Repository
 import ca.danielpower.jstudy.core.SeriesEntry
 import ca.danielpower.jstudy.core.Finished
+import ca.danielpower.jstudy.core.StoryTotals
 import ca.danielpower.jstudy.data.StoryReading
 import ca.danielpower.jstudy.data.Summary
 import ca.danielpower.jstudy.data.Word
@@ -323,6 +324,8 @@ sealed interface Screen {
         val held: String? = null,
         /** For a chapter read for the first time: the story it finished, or the whole path with it (#951). */
         val finished: Finished? = null,
+        /** For one that [finished] its story: what the whole story brought (#1322). */
+        val totals: StoryTotals? = null,
         /** For a grammar page opened before a chapter: that chapter, to read once it's done. */
         val then: NextStep? = null,
         /** The page to open on, when coming back from a grammar page. */

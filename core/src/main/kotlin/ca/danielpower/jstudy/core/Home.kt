@@ -711,3 +711,16 @@ enum class Finished {
         }
     }
 }
+
+/**
+ * What a whole story did for this learner, for the end page of its last chapter (#1322): its [chapters], the [lessons]
+ * they opened (counted from the learner's own record, not the story's), and for the warm-ups the [kana] that were new to them.
+ */
+data class StoryTotals(val chapters: Int, val lessons: Int = 0, val kana: Int = 0) {
+    /** "Your first 25 kana", or "15 chapters · 8 lessons" with a zero part left out. */
+    fun line(): String {
+        if (kana > 0) return "Your first $kana kana"
+        fun n(c: Int, one: String, many: String) = "$c ${if (c == 1) one else many}"
+        return listOfNotNull(n(chapters, "chapter", "chapters"), lessons.takeIf { it > 0 }?.let { n(it, "lesson", "lessons") }).joinToString(" · ")
+    }
+}

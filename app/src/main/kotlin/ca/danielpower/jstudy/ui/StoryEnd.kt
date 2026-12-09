@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.englishBeside
 import ca.danielpower.jstudy.core.Finished
+import ca.danielpower.jstudy.core.StoryTotals
 import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.KanaOffer
@@ -81,6 +82,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             if (chapter != null && state.finished != null) SectionLabel(endLabel(chapter.series.title))
             else if (chapter != null && !chapter.series.single) SectionLabel("${if (chapter.warmUp) "Warm-up" else "Chapter"} ${chapter.chapter.number} done")
             Text(if (chapter != null && !chapter.series.single) chapter.chapter.story.title else "The end", style = MaterialTheme.typography.headlineSmall)
+            if (state.finished != null) state.totals?.line()?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         state.impact?.topic?.let { topic ->
             SectionLabel("Grammar", Modifier.padding(top = 8.dp))

@@ -74,6 +74,7 @@ import ca.danielpower.jstudy.core.WordHistory
 import ca.danielpower.jstudy.core.WordsWait
 import ca.danielpower.jstudy.core.pathWaitsOnWords
 import ca.danielpower.jstudy.core.PathSeries
+import ca.danielpower.jstudy.core.StoryTotals
 import ca.danielpower.jstudy.core.PathStart
 import ca.danielpower.jstudy.core.StepNeeds
 import ca.danielpower.jstudy.core.StoryPath
@@ -811,6 +812,7 @@ class Repository internal constructor(
     fun grammarPageId(topic: GrammarTopic): Long? = paths.grammarPageId(topic)
     fun seenGrammar(): Set<String> = paths.seenGrammar()
     fun learnGrammar(topic: GrammarTopic, now: Long, before: Long) = paths.learnGrammar(topic, now, before)
+    fun totals(series: PathSeries): StoryTotals = paths.totals(series, kanaKnown() == KanaKnown.NONE)
     fun follows(path: List<SeriesEntry>): Map<String, String> = paths.follows(path)
     fun sceneWaitNotes(path: List<SeriesEntry>): Map<String, String> = paths.sceneWaitNotes(path)
     fun isBranch(series: PathSeries) = paths.isBranch(series)

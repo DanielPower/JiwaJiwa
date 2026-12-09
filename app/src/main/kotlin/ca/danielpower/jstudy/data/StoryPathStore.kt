@@ -1,6 +1,8 @@
 package ca.danielpower.jstudy.data
 
 import kotlin.concurrent.thread
+import ca.danielpower.jstudy.core.KanaCourse
+import ca.danielpower.jstudy.core.StoryTotals
 import ca.danielpower.jstudy.core.GrammarFirst
 import ca.danielpower.jstudy.core.GrammarFromLevel
 import ca.danielpower.jstudy.core.Kana
@@ -590,6 +592,17 @@ internal class StoryPathStore(
         path.filter { it.waitsOnScene }.associate { e ->
             e.series.id to (e.sceneWait?.let(catalog::branchesFrom)?.let { "Opens after $it" } ?: "Opens later on your path")
         }
+
+    /**
+     * What a finished [series] did for this learner, for its end page (#1322): its chapters, the lessons first opened
+     * in them (from [grammarFirst], so a learner who knew a topic already isn't told they learned it), and for a warm-up
+     * its kana, only for a learner who didn't read them already ([kanaKnown]).
+     */
+    fun totals(series: PathSeries, newKana: Boolean): StoryTotals {
+        val ids = series.chapters.mapTo(HashSet()) { it.story.id }
+        if (series.prologue) return StoryTotals(ids.size, 0, if (newKana) series.chapters.sumOf { KanaCourse.warmUpSet(it.number)?.kana?.size ?: 0 } else 0)
+        return StoryTotals(ids.size, grammarFirst().values.count { it in ids })
+    }
 
     /** Whether [series] is off the main line ([StoryCatalog.isBranch]). */
     fun isBranch(series: PathSeries) = catalog.isBranch(series)
