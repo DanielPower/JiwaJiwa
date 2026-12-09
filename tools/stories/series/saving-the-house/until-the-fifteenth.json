@@ -141,7 +141,8 @@
       ],
       [
         "ユキ|「いいえ、先生は、元気です。今夜は、お願いがあって。」",
-        "\"No, Sensei's fine. I'm calling to ask a favor.\""
+        "\"No, Sensei's fine. I'm calling to ask a favor.\"",
+        {"senses": {"お願い": "favor (to ask)"}}
       ],
       [
         "ユキ|「十五日の前に、一度、この家に来てください。」",

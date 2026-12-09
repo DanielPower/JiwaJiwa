@@ -71,7 +71,8 @@
       ],
       [
         "トワ|「ちょっと、お願いがある。」",
-        "\"I have a little favor to ask.\""
+        "\"I have a little favor to ask.\"",
+        {"senses": {"お願い": "favor (to ask)"}}
       ]
     ],
     {
@@ -94,7 +95,8 @@
     [
       [
         "トワ|「ゴマのご飯、お願いできる？」",
-        "\"Could you feed Goma for me?\""
+        "\"Could you feed Goma for me?\"",
+        {"senses": {"お願い": "request"}}
       ],
       [
         "トワ|「朝と夜だけ。」",

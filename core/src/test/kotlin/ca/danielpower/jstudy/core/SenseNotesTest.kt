@@ -72,6 +72,18 @@ class SenseNotesTest {
     }
 
     @Test
+    fun `the two pleases say which is polite, and a line that means a wish says only that`() {
+        val onegai = listOf(listOf("request", "favor (to ask)", "wish"), listOf("please"))
+        val note = SenseNotes.byWord[2036870]
+        assertEquals("please (polite)", StoryGloss(listOf(listOf("please")), note = SenseNotes.byWord[1001720]).brief(keepNotes = true))
+        assertEquals("please (casual)", StoryGloss(onegai, pinnedSense = 1, note = note).brief(keepNotes = true))
+        val wish = StoryGloss(onegai, pinnedSense = 0, pin = "wish", note = note)
+        assertEquals("wish", wish.brief())
+        assertEquals(null, wish.shownNote)
+        assertEquals(null to listOf("wish"), wish.paneLines(alone = true).first())
+    }
+
+    @Test
     fun `each note leads with its sense's glosses in the dictionary`() {
         // Skipped without the built dictionary, as StoryPathTest is.
         BundledStories.tools().let { tools ->

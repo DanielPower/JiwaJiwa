@@ -186,7 +186,8 @@
     [
       [
         "ユキ|「お願いがあります。」",
-        "\"I have a favor to ask.\""
+        "\"I have a favor to ask.\"",
+        {"senses": {"お願い": "favor (to ask)"}}
       ],
       [
         "ユキ|「あと一年、待ってくれませんか。」",

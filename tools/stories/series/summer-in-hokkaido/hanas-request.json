@@ -23,7 +23,7 @@
     [["ソラ|「冬？…うん。冬は、帰るつもり。」", "\"Winter? …Yeah. I'm planning to come home in winter.\""]],
     [["母の声は、優しい。", "Mom's voice is gentle."], ["冬は、母にも会える。", "In winter, I'll get to see Mom too."]],
     [["ハナが、僕の部屋に来た。", "Hana came to my room."]],
-    [["ハナ|「お兄ちゃん、お願いがある。」", "\"I need to ask you something.\""]],
+    [["ハナ|「お兄ちゃん、お願いがある。」", "\"I need to ask you something.\"", {"senses": {"お願い": "favor (to ask)"}}]],
     [["ハナ|「冬に、私が東京に行っていい？」", "\"Can I come to Tokyo in the winter?\""]],
     {"note": "行っていい is 行ってもいい with も left off: is it OK if I go?"},
     [["ソラ|「…東京は、遠いよ。」", "\"…Tokyo's a long way.\""]],
