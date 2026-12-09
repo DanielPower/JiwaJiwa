@@ -95,6 +95,21 @@ class StorySourceTest {
     }
 
     @Test
+    fun `a story split off another lists its chapters by id, and they keep their ids and folder`() {
+        val root = root(listOf("a"), files = listOf("a", "b", "c"))
+        File(root, "tools/stories/series/later").mkdirs()
+        File(root, "tools/stories/series/later/story.json")
+            .writeText("""{"title": "Later", "blurb": "B", "after": ["trip"], "chapters": ["trip/b", "trip/c"]}""")
+        File(root, "tools/stories/stories.json").writeText("""["trip", "later"]""")
+        assertEquals(listOf("trip/a", "trip/b", "trip/c"), chapterIds(root))
+        val later = StoryPath.parse(StorySource.pathJson(root)).series.single { it.id == "later" }
+        assertEquals(listOf("trip/b", "trip/c"), later.chapters.map { it.story.id })
+        // Listed by both, a chapter would be in two stories.
+        File(root, "tools/stories/series/trip/story.json").writeText("""{"title": "Trip", "blurb": "B", "chapters": ["a", "b"]}""")
+        assertFailsWith<IllegalArgumentException> { StorySource.pathJson(root) }
+    }
+
+    @Test
     fun `a note sits before the paragraph after it and never opens a chapter`() {
         val chapter = """{"title": "T", "plot": "P", "paragraphs": [[["来た。", "I'm here."]], {"note": "N"}, [["駅だ。", "The station."]]]}"""
         val notes = StoryPath.parse(StorySource.pathJson(root(listOf("a"), chapter = chapter))).chapters.single().second.story.notes

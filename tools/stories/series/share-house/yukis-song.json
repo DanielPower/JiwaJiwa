@@ -6,11 +6,12 @@
     [["秋の夜。", "An autumn night."]],
     [["ボン、ボン、ボン。", "Boom, boom, boom."], ["ユキのベースだ。", "It's Yuki's bass."]],
     [["アレックス|「これ、新しい曲？」", "\"Is this a new song?\""], ["ユキ|「うん。ライブの曲だよ。」", "\"Yeah. It's for a gig.\""]],
+    [["アレックス|「いい曲だね。」", "\"It's a good song.\""], ["ユキ|「でしょ？」", "\"Right?\""]],
     [["アレックス|「ユキが歌う？」", "\"Are you singing?\""], ["ユキ|「歌わない！ベースだから。」", "\"No! I play bass.\""]],
     [["ユキ|「でも、アレックスの曲だよ。」", "\"But it's your song.\""]],
     [["アレックス|「アレックスの曲？」", "\"My song?\""], ["ユキ|「うん。アレックスが帰るから。」", "\"Yeah. Because you're going home.\""]],
     [["アレックス|「ユキ…ありがとう。」", "\"Yuki… thank you.\""]],
-    [["ユキ|「ケンタも、ミホさんも、来るよ。」", "\"Kenta and Miho are coming too.\""]],
+    [["ユキ|「ケンタも、ミホさんも、来るよ。」", "\"Kenta and Miho are coming too.\""], ["アレックス|「行く！楽しみ！」", "\"I'll be there! Can't wait!\""]],
     [["ボン、ボン。", "Boom, boom."], ["きれいな曲だ。", "It's a beautiful song."]]
   ]
 }

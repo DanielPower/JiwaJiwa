@@ -1,0 +1,22 @@
+{
+  "title": "Summer to Snow",
+  "blurb": "Alex's summer and winter in the share house: a festival, fireworks, Kenta's interview, a song Yuki writes, and the day Alex flies home.",
+  "kind": "foundation",
+  "level": "N5",
+  "after": [
+    "share-house"
+  ],
+  "chapters": [
+    "share-house/summer",
+    "share-house/the-festival",
+    "share-house/the-stalls",
+    "share-house/fireworks",
+    "fireworks-photo/fireworks-photo",
+    "share-house/kentas-interview",
+    "share-house/autumn",
+    "share-house/yukis-song",
+    "share-house/snow",
+    "share-house/the-last-shift",
+    "share-house/goodbye"
+  ]
+}
