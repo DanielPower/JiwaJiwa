@@ -68,8 +68,16 @@ data class ReviewCard(
     /** The row over the word is romaji throughout, so the line under it saying the same in romaji adds nothing (#1326). */
     val rowIsRomaji: Boolean get() = face?.let { f -> f.isNotEmpty() && f.all { it.second != null } } == true
 
-    /** What the answer's line under the word says: the kana reading where the row over it is all romaji, else the whole romaji. */
-    val answerReading: String? get() = if (rowIsRomaji && kana != null) kana else romaji
+    /**
+     * What the answer's line under the word says: the kana reading where the row over it is all
+     * romaji, else the whole romaji. A word written in kana only has the reading in the word
+     * already, so the line is left out (ビル's "ビル" under ビル, #1403).
+     */
+    val answerReading: String? get() = when {
+        !rowIsRomaji || kana == null -> romaji
+        face?.joinToString("") { it.first.base } == kana -> null
+        else -> kana
+    }
 
     /** Romaji on the front too, while a kana in it hasn't been practised at all: whenever [face] has some. */
     val romajiOnFront: Boolean get() = face != null
@@ -196,15 +204,15 @@ sealed interface Screen {
         /**
          * The counter over each page: "Step 2 of 5". The welcome page is a greeting, so it has
          * none and the kana page is step 1. Which pages follow depends on the kana answer and the
-         * level, so before kana is answered the total is the shortest one, 2 (#841 asked for a
-         * total on every step, #1293); picking Both raises it as you pick. The level can still
-         * change the total (the genre page), live, on the page you pick it.
+         * level, so the kana page says "Step 1" with no total: it would change as you pick (#1403).
+         * The level can still change the total (the genre page), live, on the page you pick it.
          */
         val stepLabel: String? get() {
             if (page == SetupPage.WELCOME) return null
             val counted = pages.filter { it != SetupPage.WELCOME }
             val step = counted.indexOf(page) + 1
             if (step == 0) return null
+            if (page == SetupPage.KANA) return "Step 1"
             return "Step $step of ${counted.size}"
         }
 

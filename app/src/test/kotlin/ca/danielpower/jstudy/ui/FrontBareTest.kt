@@ -44,4 +44,14 @@ class FrontBareTest {
         assertTrue(mixed.answerReading == "eki")
         assertTrue(base.copy(face = null, romaji = "eki", kana = "えき").answerReading == "eki")
     }
+
+    @Test
+    fun `a word written in kana only has no reading line to repeat it`() {
+        val base = reviewCard(Card(1, 1, Direction.RECOGNITION), eki, 0, null, null)
+        val bill = base.copy(face = listOf(FuriganaSegment("ビル", null) to "bi ru"), romaji = "bi ru", kana = "ビル")
+        assertTrue(bill.answerReading == null)
+        // Where only some of the row is romaji the line still says the romaji.
+        val partly = base.copy(face = listOf(FuriganaSegment("ビ", null) to "bi", FuriganaSegment("ル", null) to null), romaji = "bi ru", kana = "ビル")
+        assertTrue(partly.answerReading == "bi ru")
+    }
 }

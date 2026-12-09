@@ -352,7 +352,7 @@ internal fun ReminderSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
         Column(Modifier.weight(1f)) {
             Text("Daily reminder", style = MaterialTheme.typography.bodyLarge)
             Text(
-                "A notification when cards are waiting. Nothing if you're done for the day.",
+                "A notification when kana or cards are waiting. Nothing if you're done for the day.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

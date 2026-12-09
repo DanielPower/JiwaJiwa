@@ -158,7 +158,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         if (!anyway && pace.over(adding)) {
             val chapter = repo.chapterEntry(story)
             _limit.value = LimitPrompt(
-                id, story.title, chapter?.takeIf { !it.series.single }?.let { (if (it.warmUp) "Warm-up" else "Chapter") + " ${it.chapter.number}" },
+                id, chapter?.series?.takeIf { it.single }?.title ?: story.title, chapter?.takeIf { !it.series.single }?.let { (if (it.warmUp) "Warm-up" else "Chapter") + " ${it.chapter.number}" },
                 adding, pace.newToday, nothingNew(repo.storyPath()).isNotEmpty(),
             )
             return
@@ -192,7 +192,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
     /** The button at the end of a grammar page before [story]. */
     private fun readLabel(story: SavedStory): String {
         val chapter = repo.chapterEntry(story)
-        return "Read " + if (chapter != null && !chapter.series.single) "chapter ${chapter.chapter.number}: ${chapter.chapter.story.title}" else story.title
+        return "Read " + if (chapter != null && !chapter.series.single) "chapter ${chapter.chapter.number}: ${chapter.chapter.story.title}" else chapter?.series?.title ?: story.title
     }
 
     /** The button at the end of a grammar page before a chapter: the grammar counts as seen, and the chapter opens. */
