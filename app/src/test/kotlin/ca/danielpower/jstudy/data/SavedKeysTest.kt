@@ -48,6 +48,7 @@ class SavedKeysTest {
         "BRANCH_MENTION" to "branch_mention",
         "GENRES_LIKED" to "genres_liked",
         "LIBRARY_OPENED" to "library_opened",
+        "LIBRARY_INTRO" to "library_intro",
         "LIBRARY_NOTE" to "library_note",
         "KANA_KNOWN" to "kana_known",
         "KANA_SET_DAY" to "kana_set_day",

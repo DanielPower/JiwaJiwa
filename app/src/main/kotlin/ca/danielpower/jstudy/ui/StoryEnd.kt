@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -170,6 +171,10 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             val library = link.libraryStory
             if (library != null) {
                 LibraryOpenedLink(link.label, Modifier.align(Alignment.CenterHorizontally)) { vm.openLibraryStory(library) }
+                if (link.libraryIntro) {
+                    Text(LIBRARY_INTRO_LINE, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    LaunchedEffect(Unit) { vm.libraryIntroShown() }
+                }
                 continue
             }
             TextButton(onClick = { vm.openStory(link.storyId) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
@@ -208,6 +213,9 @@ internal fun LibraryOpenedLink(title: String, modifier: Modifier = Modifier, onC
             .padding(horizontal = 12.dp, vertical = 8.dp),
     )
 }
+
+/** Said once, under the first "Now open in your Library" link (#1358). */
+internal const val LIBRARY_INTRO_LINE = "The Library holds more stories, opening as you learn. They're optional: your main story carries on either way."
 
 /** The end page's main button once the day's warm-ups are done, as Home's card says (#1147). */
 internal const val GOOD_FOR_TODAY = "Good for today"

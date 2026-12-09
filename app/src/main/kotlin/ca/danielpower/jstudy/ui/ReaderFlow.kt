@@ -110,6 +110,11 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         launchIo { repo.markTildeNoteSeen() }
     }
 
+    /** The end page showed the Library line: later links skip it. */
+    fun libraryIntroShown() {
+        launchIo { repo.markLibraryIntroSeen() }
+    }
+
     /** The reader's settings menu opened: vertical text is no longer new. */
     fun readerMenuOpened() {
         val state = _screen.value as? Screen.StoryReader ?: return
@@ -301,7 +306,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         // A library story isn't Next (#904): the end page points to its page in the library instead.
         step.copy(
             branch = branch?.let {
-                if (it.series.kind == StoryKind.LIBRARY) NextStep(it.next!!.story.id, it.series.title, libraryStory = it.series.id)
+                if (it.series.kind == StoryKind.LIBRARY) NextStep(it.next!!.story.id, it.series.title, libraryStory = it.series.id, libraryIntro = !repo.libraryIntroSeen())
                 else NextStep(it.next!!.story.id, "New story open: ${it.series.title}")
             },
         )

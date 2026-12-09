@@ -157,6 +157,18 @@ class BackupRestoreTest {
     }
 
     @Test
+    fun `a backup keeps that the end page has said what the Library is`() {
+        assertTrue(!repo.libraryIntroSeen())
+        repo.markLibraryIntroSeen()
+        val bytes = backup()
+        repo.resetAll()
+        assertTrue(!repo.libraryIntroSeen())
+
+        repo.importBackup(ByteArrayInputStream(bytes))
+        assertTrue(repo.libraryIntroSeen())
+    }
+
+    @Test
     fun `restoring over other progress replaces it`() {
         study()
         val bytes = backup()

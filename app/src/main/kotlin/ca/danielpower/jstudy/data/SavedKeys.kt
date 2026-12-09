@@ -71,6 +71,8 @@ internal object SavedKeys {
     const val GENRES_LIKED = "genres_liked"
     /** When each library story first opened for you, `id:millis` pairs (#904). */
     const val LIBRARY_OPENED = "library_opened"
+    /** Set once the end page has said what the Library is and that its stories are optional (#1358). */
+    const val LIBRARY_INTRO = "library_intro"
     /** Whether Read's note about the library is still to show: "show" or "seen". */
     const val LIBRARY_NOTE = "library_note"
 
