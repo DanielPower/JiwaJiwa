@@ -194,6 +194,9 @@ object KanaCourse {
 
     private val byText = units.associateBy { it.text }
 
+    /** How many of the chart's columns [text]'s row has: three for the combinations (きゃ きゅ きょ), else five. */
+    fun chartColumns(text: String): Int = if (text.length == 2 && text[1] in "ゃゅょャュョ") 3 else 5
+
     /**
      * Hand-picked example words, with their meanings: common, concrete and
      * short, using only kana from its own set or the sets before it, so it

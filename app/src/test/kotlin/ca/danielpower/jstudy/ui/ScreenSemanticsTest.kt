@@ -59,6 +59,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 /**
  * A smoke test of what TalkBack is given on each main screen (#739): every tappable thing has a
@@ -603,6 +604,26 @@ class ScreenSemanticsTest {
         vm.moreKana()
         assertEquals(0, practiseToTheEnd().more)
     }
+
+    /** Today's new kana are on the done page as it opens, without scrolling to their row of the chart (#1434). */
+    private fun assertNewKanaInView(fontScale: Float) {
+        start(kana = KanaKnown.NONE, fontScale = fontScale)
+        vm.startKana(thenCards = false)
+        val done = practiseToTheEnd()
+        val new = done.chart.state.newTodayRows(done.chart.today).flatten()
+        assertEquals(listOf("あ", "い", "う", "え", "お"), new)
+        compose.onNodeWithText("NEW TODAY").assertIsDisplayed()
+        // The first of each is the one above the chart.
+        for (kana in new) compose.onAllNodesWithText(kana, substring = true).onFirst().assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h780dp")
+    fun `the kana done page shows today's new kana without scrolling`() = assertNewKanaInView(1f)
+
+    @Test
+    @Config(qualifiers = "w360dp-h780dp")
+    fun `the kana done page shows today's new kana without scrolling at text size 2`() = assertNewKanaInView(2f)
 
     /** Answers every question of a kana sitting right, to its done page. */
     private fun practiseToTheEnd(): KanaStep.Done {
