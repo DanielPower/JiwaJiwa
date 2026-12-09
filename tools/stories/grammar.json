@@ -30,7 +30,7 @@
     "id": "da", "title": "だ / です", "title_en": "Is", "points": ["desu", "na"],
     "unmet": ["きれいな部屋", "きれい", "きれいだ", "高い", "多い", "高い。", "高いよ", "高いだ"],
     "unmet_why": "Class examples: how a な word like きれい and an い word like 高い take だ, shown before the stories bring them in.",
-    "summary": "だ ends a sentence that says what something is, among friends; politely, it's です: 日本だ, it's Japan.",
+    "summary": "だ ends a sentence that says what something is, among friends: 日本だ, it's Japan. Politely, it's です.",
     "parts": [
       ["日本だ。", "It's Japan."],
       "だ comes last, like \"is\" at the end of the sentence.",
@@ -311,7 +311,7 @@
   },
   {
     "id": "n-desu", "title": "～んだ / ～の？", "title_en": "Explaining, asking", "forms_en": ["explaining", "asking"], "points": ["n-desu", "no-question"], "early": true,
-    "summary": "ん or の before だ explains among friends, and before です, politely: 帰ったんだ, (the thing is,) he went home. A bare の with a rise asks a friend for the story: 来たの？, you came?",
+    "summary": "ん before だ explains among friends, and ん or の before です, politely: 帰ったんだ, (the thing is,) he went home. A bare の with a rise asks a friend for the story: 来たの？, you came?",
     "parts": [
       ["カナダに帰ったんだ。", "He went home to Canada."],
       "A bare 帰った just reports. 帰ったんだ gives the story behind it, here why Alex's room is empty. With です it's ～んです.",
@@ -607,7 +607,7 @@
   },
   {
     "id": "te-shimau", "title": "～ちゃう / ～てしまう", "title_en": "Oops, all done", "points": ["te-shimau"], "early": true,
-    "summary": "～てしまう on a verb says it's done and over, often when you didn't want it, and friends shorten it: 切れてしまった, 切れちゃった, it went and snapped.",
+    "summary": "～てしまう on a verb says it's done and over, often when you didn't want it, and friends shorten it: 切れてしまった, or 切れちゃった, it went and snapped.",
     "parts": [
       ["切れちゃった。", "It snapped."],
       "～てしまう shrinks to ～ちゃう, and ～でしまう to ～じゃう: 忘れちゃう, 飲んじゃう. In the past, ～ちゃった and ～じゃった.",
@@ -2157,7 +2157,7 @@
     "points": [
       "sa"
     ],
-    "summary": "Among friends your own age, さ is a light pause, like \"you know\": これさ, this one, you know. It's casual, and rude to a boss, a customer or a stranger.",
+    "summary": "Among friends and coworkers your own age, さ is a light pause, like \"you know\": これさ, this one, you know. It's casual, and rude to a boss, a customer or a stranger.",
     "parts": [
       [
         "あのさ、この箱、何が入ってるの？",
