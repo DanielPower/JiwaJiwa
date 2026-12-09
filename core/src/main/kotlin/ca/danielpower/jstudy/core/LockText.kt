@@ -8,7 +8,7 @@ fun branchStatus(entry: SeriesEntry): String {
     val next = entry.next
     if (entry.readCount == entry.chapters.size) return "Read again"
     if (next == null) return stillLocked(entry)
-    val chapter = if (next.chapter.number > 1) "Ch. ${next.chapter.number} · " else ""
+    val chapter = if (next.chapter.number > 1) "${next.tag} · " else ""
     return chapter + if (easyRead(entry, next) != null) "Easy read" else newLabel(next)
 }
 
@@ -45,7 +45,7 @@ fun startReason(start: PathStart, before: String? = null, invite: Boolean = fals
 fun easyRead(entry: SeriesEntry, next: ChapterEntry?): String? {
     if (next?.nothingNew != true) return null
     if (entry.chapters.any { it.ready && !it.read && !it.atLevel && !it.nothingNew }) return null
-    return if (entry.series.single) "Easy read" else "Ch. ${next.chapter.number} · Easy read"
+    return if (entry.series.single) "Easy read" else "${next.tag} · Easy read"
 }
 
 /** The row of kana a warm-up teaches, before its lines: あ い う え お for the first. */
@@ -390,7 +390,10 @@ fun inSentence(title: String) =
     if (title.startsWith("I ") || title.startsWith("I,")) title else title.replaceFirstChar { it.lowercase() }
 
 /** A grammar topic with its English, as a list names it: "～た (past)". */
-fun topicLabel(topic: GrammarTopic) = "${topic.title} (${inSentence(unbracketed(topic.titleEn))})"
+fun topicLabel(topic: GrammarTopic) = "${topic.title} ${englishBeside(topic.titleEn)}"
+
+/** A topic's English as it sits beside its pattern, lower case in brackets: "(is)", "(object)", as the Read rows have it (#1327). */
+fun englishBeside(titleEn: String) = "(${inSentence(unbracketed(titleEn))})"
 
 /**
  * A topic's English without brackets of its own, to go inside a label's (#1130): "～までに (by a time)", not

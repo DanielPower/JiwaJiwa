@@ -100,7 +100,7 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
                 entry.series.blurb,
                 entry.cast.map { it.name },
                 entry.moreCast,
-                if (entry.atLevel) "Chapters" else "Chapters · ${chapters.count { it.read }} of ${chapters.size} read",
+                (if (entry.series.prologue) "Warm-ups" else "Chapters").let { if (entry.atLevel) it else "$it · ${chapters.count { it.read }} of ${chapters.size} read" },
                 vm::storyBackPressed,
             )
         }
@@ -248,7 +248,7 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
                 .then(
                     if (!locked) Modifier
                     else Modifier.clearAndSetSemantics {
-                        contentDescription = listOfNotNull("Chapter ${entry.chapter.number}, ${sentence(entry.chapter.story.title)}", "Locked.", reason?.let(::sentence)).joinToString(" ")
+                        contentDescription = listOfNotNull("${if (entry.warmUp) "Warm-up" else "Chapter"} ${entry.chapter.number}, ${sentence(entry.chapter.story.title)}", "Locked.", reason?.let(::sentence)).joinToString(" ")
                         role = Role.Button
                         onClick(label = "Show why") { onClick(); true }
                     },

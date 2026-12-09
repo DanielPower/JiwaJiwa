@@ -664,7 +664,7 @@ class ScreenSemanticsTest {
         val card = all.filter { it.tappable() && "About" in it.said() && "minute" in it.said() }
         assertEquals("Home's kana card: ${all.map { it.said() }}", 1, card.size)
         val said = card.single().said()
-        assertTrue(said, said.startsWith("KANA PRACTICE Kana 5 new kana · About"))
+        assertTrue(said, said.startsWith("KANA PRACTICE Hiragana · the vowels 5 new kana · About"))
         // Nothing else says it again.
         assertEquals(1, all.count { "minute" in it.said() })
         assertEquals(1, all.count { "5 new" in it.said() })

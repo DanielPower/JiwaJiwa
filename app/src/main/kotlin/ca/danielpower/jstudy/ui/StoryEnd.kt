@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ca.danielpower.jstudy.core.englishBeside
 import ca.danielpower.jstudy.core.Finished
 import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.Kana
@@ -85,7 +86,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             SectionLabel("Grammar", Modifier.padding(top = 8.dp))
             Row(Modifier.readAsTitle(topic.title, topic.titleEn), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 WrittenJapanese(topic.title, state.reading.unreadKana, 20.sp, Gothic, color = MaterialTheme.colorScheme.secondary, weight = FontWeight.Bold)
-                Text(topic.titleEn, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(englishBeside(topic.titleEn), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         if (state.reading.warmUp && chapter != null) {
