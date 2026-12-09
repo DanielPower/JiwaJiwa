@@ -628,10 +628,11 @@ internal fun HorizontalStory(
         val style = TextStyle(fontSize = (size * MARKER_RATIO).sp, fontFamily = Gothic, fontWeight = FontWeight.Bold)
         measurer.measure("注", style, softWrap = false).size.width + with(density) { (MARKER_PADDING * 2 + MARKER_BORDER * 2).toPx() + (size * 0.4f).sp.toPx() }
     }
-    // Each word's pieces measured once, for both its width and the bare kana it starts with.
+    // Each word's pieces measured once, for both its width and the bare kana it starts with; romaji set tight too.
     val boxes = remember(reading, density, size, family) {
         val base = storyText(size.sp, family)
         val ruby = storyText(rubySize.sp, family)
+        val tight = tightText(rubySize.sp, family)
         reading.paragraphs.map { words ->
             words.mapIndexed { i, word ->
                 val showRuby = reading.showsRuby(word)
@@ -640,6 +641,7 @@ internal fun HorizontalStory(
                         measurer.measure(piece.base, base, softWrap = false).size.width,
                         measurer.measure(piece.ruby ?: " ", ruby, softWrap = false).size.width,
                         showRuby,
+                        if (piece.romaji) measurer.measure(piece.ruby ?: " ", tight, softWrap = false).size.width else 0,
                     )
                 }
             }
@@ -650,11 +652,9 @@ internal fun HorizontalStory(
     val flows = remember(boxes, markerWidth) {
         val em = with(density) { size.sp.toPx() }
         reading.paragraphs.mapIndexed { p, words ->
-            words.mapIndexed { i, word ->
-                // As wide as StoryWord draws it.
-                val fit = RubyFit.word(boxes[p][i], em, afters[p].getOrElse(i + 1) { 0f })
-                FlowWord(word.surface, fit.width.toFloat(), overhang = fit.overhang)
-            } + listOfNotNull(FlowWord("注", markerWidth, glued = true).takeIf { p in reading.notes })
+            // As wide as StoryWord draws them.
+            RubyFit.flow(boxes[p], em).mapIndexed { i, fit -> FlowWord(words[i].surface, fit.width.toFloat(), overhang = fit.overhang) } +
+                listOfNotNull(FlowWord("注", markerWidth, glued = true).takeIf { p in reading.notes })
         }
     }
     // Script style: a line of dialogue starts with its speaker's name, and the
@@ -768,7 +768,11 @@ internal fun HorizontalStory(
                                 else -> (if (above) 0f else column) + charWidth
                             }
                             val room = if (words.last() < line.words.last) 0f else width - start - line.words.sumOf { flows[p][it].width.toDouble() }.toFloat() - flows[p][line.words.last].overhang
-                            RubyFit.line(words.map { boxes[p][it] }, charWidth, words.lastOrNull()?.let { afters[p].getOrElse(it + 1) { 0f } } ?: 0f, room)
+                            val last = words.last()
+                            val clear = RubyFit.clear(boxes[p][last].lastOrNull(), boxes[p].getOrNull(last + 1)?.firstOrNull(), charWidth)
+                            // Romaji starting a line at the margin may hang into it, never past the page's padding.
+                            val lead = if (start == 0f) minOf(charWidth, 2 * with(density) { PAGE_PADDING_H.toPx() }) else 0f
+                            RubyFit.line(words.map { boxes[p][it] }, charWidth, afters[p].getOrElse(last + 1) { 0f }, room, clear, lead)
                         }
                         for (i in line.words) {
                             val p = line.paragraph
@@ -803,6 +807,8 @@ internal fun HorizontalStory(
                                 before = sides[i - line.words.first].before,
                                 push = sides[i - line.words.first].push,
                                 pull = sides[i - line.words.first].pull,
+                                clear = sides[i - line.words.first].clear,
+                                tighten = true,
                             )
                         }
                     }

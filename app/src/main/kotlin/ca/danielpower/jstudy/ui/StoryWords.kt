@@ -49,6 +49,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -275,6 +276,11 @@ internal val STORY_SPACING = RubyFit.LETTER_SPACING.sp
 /** A story's text, or its readings, at [size] in [family], as the reader measures and draws them (#1263). */
 internal fun storyText(size: TextUnit, family: FontFamily) = TextStyle(fontSize = size, fontFamily = family, letterSpacing = STORY_SPACING)
 
+/** Romaji set a little tighter where overhanging its neighbours can't make room for it ([RubyFit.TIGHT_SPACING], #1301). */
+internal val TIGHT_SPACING = RubyFit.TIGHT_SPACING.sp
+
+internal fun tightText(size: TextUnit, family: FontFamily) = TextStyle(fontSize = size, fontFamily = family, letterSpacing = TIGHT_SPACING)
+
 /** A note's 注 marker against the text it follows. */
 internal const val MARKER_RATIO = 0.62f
 internal val MARKER_PADDING = 2.dp
@@ -365,6 +371,10 @@ internal fun StoryWord(
     push: Float? = null,
     /** How far its last reading moves left, to make room for the reading after it ([RubyFit.line]). */
     pull: Float = 0f,
+    /** How far its last reading keeps from the next word's, where either is romaji ([RubyFit.clear]). */
+    clear: Float = 0f,
+    /** Whether romaji too wide for its text may be set tight, as the story's lines were broken for ([RubyFit.TIGHT_SPACING]). */
+    tighten: Boolean = false,
 ) {
     val unknown = !plain && reading.isUnknown(word)
     val indigo = MaterialTheme.colorScheme.secondary
@@ -426,21 +436,42 @@ internal fun StoryWord(
                 color = color,
                 textDecoration = if (unknown) TextDecoration.Underline else null,
             )
+            // Romaji also set tight, drawn instead where RubyFit says, so what's drawn is what was measured.
+            if (tighten && piece.romaji) {
+                Text(
+                    text = piece.ruby ?: " ",
+                    fontSize = rubySize,
+                    lineHeight = RUBY_LINE,
+                    fontFamily = family,
+                    letterSpacing = TIGHT_SPACING,
+                    maxLines = 1,
+                    softWrap = false,
+                    color = rubyColor,
+                    modifier = Modifier.clearAndSetSemantics {},
+                )
+            }
         }
     }, modifier) { measurables, _ ->
         // Each piece's reading over its text, placed as RubyFit says.
         val placed = measurables.map { it.measure(Constraints()) }
-        val rubies = placed.filterIndexed { k, _ -> k % 2 == 0 }
-        val bases = placed.filterIndexed { k, _ -> k % 2 == 1 }
-        val boxes = pieces.mapIndexed { n, piece -> piece.box(bases[n].width, rubies[n].width, showRuby) }
-        val fit = RubyFit.word(boxes, size.toPx(), after, before, push, pull)
+        val rubies = ArrayList<Placeable>()
+        val bases = ArrayList<Placeable>()
+        val tights = ArrayList<Placeable?>()
+        var k = 0
+        for (piece in pieces) {
+            rubies += placed[k++]
+            bases += placed[k++]
+            tights += if (tighten && piece.romaji) placed[k++] else null
+        }
+        val boxes = pieces.mapIndexed { n, piece -> piece.box(bases[n].width, rubies[n].width, showRuby, tights[n]?.width ?: 0) }
+        val fit = RubyFit.word(boxes, size.toPx(), after, before, push, pull, clear)
         val places = fit.places
         val widths = fit.widths
         val rubyHeight = rubies.maxOfOrNull { it.height } ?: 0
         layout(fit.width, rubyHeight + (bases.maxOfOrNull { it.height } ?: 0)) {
             var x = 0
             pieces.indices.forEach { n ->
-                val ruby = rubies[n]
+                val ruby = if (places[n].tight) tights[n]!! else rubies[n]
                 val base = bases[n]
                 // The reading centred on its text, which may overhang the kana beside it.
                 val baseX = x + places[n].baseAt.roundToInt()
