@@ -45,7 +45,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 
 /**
- * The intro path from a fresh install (#1267): setup, the kana warm-ups, Arrival, Ramen Night, The Share House and Summer to Snow, over the bundled
+ * The intro path from a fresh install (#1267): setup, the kana warm-ups, Arrival, Ramen Night, The Share House and Summer to Snow (and New Housemate from zero), over the bundled
  * stories and the built dictionary, driven through [AppViewModel] as the screens drive it, on days the test steps.
  *
  * Each setup's learner opens the app at 9:00 and 19:00 and follows Home's card: kana practice when it leads, a
@@ -54,7 +54,8 @@ import org.robolectric.Shadows.shadowOf
  * (or, for one learner, wrong once in each new set); every fifth review is Wrong.
  *
  * At each step it checks what Home offers, the order chapters open in, each chapter's allowance, the cards a
- * chapter makes, the kana brought in, and furigana and romaji over what's opened. Those checks run wherever it
+ * chapter makes, the kana brought in, and furigana and romaji over what's opened; for the from-zero learner, that the
+ * first stories' katakana names and words read as kana by the day their kana are learned, and come back then. Those checks run wherever it
  * runs. What happened is also written as a transcript, and with -PintroPath=check (Check pull request) compared
  * with `app/src/test/intro-path/<setup>.txt`, so a change to the intro path shows as a diff on the PR that makes
  * it; release doesn't compare, so two content PRs merged one after the other can't stop a release.
@@ -78,6 +79,11 @@ class IntroPathBundledTest {
         val stories: List<String> = STORIES,
         /** The day by which a story first hides a word's reading, for a learner who starts from no words (#1415). */
         val fadesBy: Int? = FADES_BY,
+        /**
+         * The day each of these katakana names and words reads as kana: from then on no story puts romaji over it
+         * (#1374), and some story uses it on that day or after, so it's read as kana before long (#1413).
+         */
+        val kanaBy: Map<String, Int> = emptyMap(),
     )
 
     private val viewModels = ViewModelStore()
@@ -94,7 +100,7 @@ class IntroPathBundledTest {
     }
 
     @Test
-    fun `no kana, every answer right`() = walk(Setup("neither", KanaKnown.NONE))
+    fun `no kana, every answer right`() = walk(Setup("neither", KanaKnown.NONE, stories = STORIES + "new-housemate", kanaBy = KANA_BY))
 
     @Test
     fun `no kana, one miss in each new kana set`() = walk(Setup("neither-misses", KanaKnown.NONE, missEachSet = true, stories = listOf("arrival")))
@@ -169,6 +175,10 @@ class IntroPathBundledTest {
         private var undoneAtWait = false
         // The day a story first hid a word's reading (#1415).
         private var firstFade: Int? = null
+        // The day each of setup.kanaBy's names and words was first read in a story with no romaji over it (#1374).
+        private val bareOn = HashMap<String, Int>()
+        // The last day each was in a story, so a check that saw none of it from its day says so.
+        private val lastIn = HashMap<String, Int>()
         // Chapters read for the first time with a point that uses 時 or 中, since its lesson: our own count for #1240.
         private val pointReads = HashMap<String, Int>()
 
@@ -194,6 +204,8 @@ class IntroPathBundledTest {
             line("")
             line(firstFade?.let { "First reading hidden in a story on day $it" } ?: "No reading hidden in a story in ${day - 1} days")
             setup.fadesBy?.let { by -> if ((firstFade ?: Int.MAX_VALUE) > by) problems += "no story hid a word's reading by day $by (#1415)" }
+            if (setup.kanaBy.isNotEmpty()) line("Read as kana: " + setup.kanaBy.keys.joinToString { "$it " + (bareOn[it]?.let { d -> "day $d" } ?: "never") })
+            for ((word, by) in setup.kanaBy) if ((lastIn[word] ?: 0) < by) problems += "no story used $word from day $by on, when it reads as kana (#1413): bring it back where a scene would say it, or remove it from KANA_BY with a reason"
             line(if (arrival != null) "Arrival read by day $arrival" else "Arrival not read in $DAYS days")
             for (id in setup.stories.drop(1)) line(finishedOn[id]?.let { "$id read by day $it" } ?: "$id not read in $DAYS days")
         }
@@ -415,6 +427,7 @@ class IntroPathBundledTest {
             checkOpened(entry)
             val shown = checkFurigana(reader.reading)
             val romaji = checkRomaji(reader.reading)
+            checkKanaBy(reader.reading)
             val before = started()
             t += 5 * MINUTE
             vm.finishStory()
@@ -524,6 +537,24 @@ class IntroPathBundledTest {
             if (reading.warmUp || expected.isEmpty()) return null
             val inText = reading.paragraphs.flatten().flatMap { KanaCourse.inText(it.surface) }.filter { it in expected }.distinct()
             return "romaji over ${inText.size} kana not practised" + if (inText.isEmpty()) "" else " (${inText.joinToString(" ")})"
+        }
+
+        /**
+         * The names and words of [Setup.kanaBy] read as kana from their day on, in the text and over a speaker's line:
+         * no romaji over any of their kana, as the reader draws them ([pieces], [labelPieces]).
+         */
+        private fun checkKanaBy(reading: StoryReading) {
+            if (setup.kanaBy.isEmpty()) return
+            val uses = reading.paragraphs.flatMap { words ->
+                words.indices.filter { words[it].surface in setup.kanaBy }.map { i -> words[i].surface to reading.pieces(words, i).any { it.romaji } }
+            } + reading.labels.filterNotNull().distinct().mapNotNull { label ->
+                label.joinToString("") { it.surface }.takeIf { it in setup.kanaBy }?.let { it to reading.labelPieces(label).any { (p, shown) -> p.romaji && shown } }
+            }
+            for ((word, romaji) in uses) {
+                lastIn[word] = day
+                if (!romaji) bareOn.putIfAbsent(word, day)
+                else if (day >= setup.kanaBy.getValue(word)) problem("${reading.story.pathId}: $word still has romaji over it, though it reads as kana by day ${setup.kanaBy.getValue(word)} (#1374)")
+            }
         }
 
         private fun countPointReads(reading: StoryReading, firstRead: Boolean) {
@@ -759,6 +790,10 @@ class IntroPathBundledTest {
         // A word crosses mastery 40 about day 4 with its reading shown, and its English → Japanese card frees it the
         // next day; failing that, a hold lets go a week on (#1415). Lesson Planner's day.
         const val FADES_BY = 7
+        // The day a daily from-zero learner's katakana practice makes each of the first stories' most used names and
+        // words read as kana: core KatakanaWordsTest's days (#1374), and ドア's from #1413, whose chapter is why the
+        // walk for this learner goes on through New Housemate.
+        val KANA_BY = mapOf("ユキ" to 9, "アレックス" to 13, "ケンタ" to 15, "ラーメン" to 17, "コーヒー" to 19, "ミホ" to 19, "ゲーム" to 23, "ゴミ" to 23, "コンビニ" to 25, "ドア" to 27)
         const val TOKI = 1315840L
         const val CHUU = 1620400L
         // Walked until these are read, in path order after the warm-ups.
