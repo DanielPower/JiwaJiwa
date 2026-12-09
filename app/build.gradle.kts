@@ -207,6 +207,16 @@ if (findProperty("bundled") == "required") {
     }
 }
 
+// IntroPathBundledTest's transcripts (app/src/test/intro-path, #1267): -PintroPath=check compares them (Check pull request
+// only, so release can't fail on two content PRs' drift), -PintroPath=update rewrites them.
+findProperty("introPath")?.let { mode ->
+    tasks.withType<Test>().configureEach {
+        systemProperty("jstudy.introPath", mode.toString())
+        // A change to the transcripts alone reruns the comparison rather than coming from the build cache.
+        inputs.dir("src/test/intro-path").withPropertyName("introPath")
+    }
+}
+
 dependencies {
     implementation(project(":core"))
 
