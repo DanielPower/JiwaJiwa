@@ -15,6 +15,7 @@ import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.Recent
+import ca.danielpower.jstudy.core.RubyPiece
 import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordDay
 import ca.danielpower.jstudy.core.WordsWait
@@ -143,7 +144,11 @@ data class ReadAgain(val entry: ChapterEntry, val due: Int)
 
 /** A word or grammar topic on Home's Recent row. */
 sealed interface RecentItem {
-    data class NewWord(val word: Word, val title: String) : RecentItem
+    /**
+     * [title] is what heads the word, drawn as [pieces]: its furigana over the kanji (shown only when [furigana]) and
+     * romaji over the kana not practised yet, as the reader draws a word (#1290).
+     */
+    data class NewWord(val word: Word, val title: String, val pieces: List<RubyPiece> = listOf(RubyPiece(title, null)), val furigana: Boolean = false) : RecentItem
     data class NewGrammar(val topic: GrammarTopic, val pageId: Long) : RecentItem
 }
 
