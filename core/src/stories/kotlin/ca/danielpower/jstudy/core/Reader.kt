@@ -256,7 +256,7 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
 
     /**
      * Grammar pieces side by side in the same grammar points are one tap:
-     * でした, not でし and た, both explaining です / だ. Pieces of different
+     * でした, not でし and た, both explaining だ / です. Pieces of different
      * points stay apart (だっ and たら). The word keeps its first piece's
      * dictionary form (です for でした).
      */

@@ -42,7 +42,7 @@ class PaneSpeechTest {
         grammar = listOf(GrammarUse(ta, 0, 0, 1)),
     )
     private val da = ReadingWord("だ", "だ", "だ", WordKind.GRAMMAR, null, emptyList(), listOf(Ruby("だ", null)),
-        grammar = listOf(GrammarUse(GrammarPoint("desu", "です / だ", 5, "is", "", "", ""), 0, 0)))
+        grammar = listOf(GrammarUse(GrammarPoint("desu", "だ / です", 5, "is", "", "", ""), 0, 0)))
 
     private val hasAnyText = SemanticsMatcher("has text") { it.config.getOrNull(SemanticsProperties.Text) != null }
     private fun texts() = compose.onAllNodes(hasAnyText).fetchSemanticsNodes()
@@ -59,7 +59,7 @@ class PaneSpeechTest {
 
     @Test
     fun `an opened particle or ending is said as its grammar point`() {
-        assertEquals("です / だ, is", WordSpeech.opened(da, null).text)
+        assertEquals("だ / です, is", WordSpeech.opened(da, null).text)
     }
 
     @Test
@@ -158,7 +158,7 @@ class PaneSpeechTest {
         )
         compose.setContent { MaterialTheme { WithDefaultFonts { WordCard(da, reading, emptySet(), {}, {}, {}, {}, null, {}) } } }
         // No romaji, no pattern a piece at a time, and the English only in the title's stop.
-        assertEquals(listOf("です / だ, is", "Grammar  ·  N5"), texts().take(2))
+        assertEquals(listOf("だ / です, is", "Grammar  ·  N5"), texts().take(2))
         assertEquals(emptyList<String>(), texts().filter { it in listOf("de", "su", "da", " ", "is") })
     }
 }

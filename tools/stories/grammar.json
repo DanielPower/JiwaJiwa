@@ -23,13 +23,13 @@
       "The polite past is ～ました: 着きました.",
       "A verb's last sound decides between た and だ. いる, 食べる and most verbs ending -iru or -eru are \"る verbs\": they drop る (食べた). For the rest, う, つ and る become ～った (買った, 待った, わかった); む, ぶ and ぬ become ～んだ (飲んだ, 呼んだ); く becomes ～いた (書いた, 着いた), ぐ becomes ～いだ; す becomes ～した (話した). 行く is the odd one: 行った. する is した, and 来る is 来た, with 来 read き.",
       "The rest, apart from する and 来る, are often called う verbs.",
-      "An i-adjective changes too: 大きい, 大きかった. いい becomes よかった."
+      "An い word like 大きい changes too: 大きい, 大きかった. いい becomes よかった."
     ]
   },
   {
     "id": "da", "title": "だ / です", "title_en": "Is", "points": ["desu", "na"],
     "unmet": ["きれいな部屋", "きれい", "きれいだ", "高い", "多い", "高い。", "高いよ", "高いだ"],
-    "unmet_why": "Class examples: how a na-adjective and an i-adjective take だ, shown before the stories bring them in.",
+    "unmet_why": "Class examples: how a な word like きれい and an い word like 高い take だ, shown before the stories bring them in.",
     "summary": "だ ends a sentence that says what something is: 日本だ, it's Japan.",
     "parts": [
       ["日本だ。", "It's Japan."],
@@ -40,8 +40,8 @@
     "more": [
       "Friends often drop だ, and a question never has it: 成田？, Narita?",
       "です is polite だ: strangers and staff say it.",
-      "Words like きれい that take な before a noun are called na-adjectives. きれい ends in い but works like a noun: きれいだ, きれいな部屋.",
-      "だ never follows an i-adjective (高い, 多い): say 高い。 or 高いよ, not 高いだ.",
+      "Words like きれい that take な before a noun are な words; words like 高い that end in い are い words. きれい ends in い but works like a noun: きれいだ, きれいな部屋.",
+      "だ never follows an い word (高い, 多い): say 高い。 or 高いよ, not 高いだ.",
       "Past: 成田だった, it was Narita."
     ]
   },
@@ -81,7 +81,7 @@
       ["わからない。", "I don't know."],
       "わかる changes its last sound, る to ら, before ～ない.",
       ["人は多くない。", "It's not crowded."],
-      "An i-adjective changes too: 多い, 多くない."
+      "An い word like 多い changes too: 多い, 多くない."
     ],
     "forms": {
       "head": ["Word", "Not"],
@@ -94,9 +94,9 @@
       "いる, 食べる and most verbs ending -iru or -eru are \"る verbs\": drop る, 食べない. The rest move their last sound to the \"a\" row, as わかる does: わからない. A verb ending in う takes わ, not あ: 買う, 買わない.",
       "する and 来る change their own way: しない, and 来ない, said with こ, not く.",
       "ある has no ない form of its own: its negative is just ない.",
-      "An i-adjective swaps its い for ～くない: 多い, 多くない; 高い, 高くない. いい becomes よくない.",
+      "An い word swaps its い for ～くない: 多い, 多くない; 高い, 高くない. いい becomes よくない.",
       "A few look like る verbs but aren't: 帰る, 帰らない; 知る, 知らない; 入る, 入らない.",
-      "～ない changes like an i-adjective: わからなかった, didn't understand; 多くなかった, wasn't many."
+      "～ない changes like an い word: わからなかった, didn't understand; 多くなかった, wasn't many."
     ]
   },
   {
@@ -239,7 +239,7 @@
     },
     "more": [
       "How the て form is made depends on the verb's last sound. る verbs (いる, 食べる) drop る: 食べて. For the rest, う, つ and る become ～って (買って, 待って, わかって); む, ぶ and ぬ become ～んで (飲んで); く becomes ～いて (すいて), ぐ becomes ～いで; す becomes ～して (出して). 行く is the odd one: 行って. する is して, 来る is 来て, with 来 read き.",
-      "Adjectives link the same way. An i-adjective swaps its い for くて: 熱くて、うまい, hot and good. Words like きれい take で: きれいで、おいしい, pretty and tasty."
+      "Adjectives link the same way. An い word swaps its い for くて: 熱くて、うまい, hot and good. Words like きれい take で: きれいで、おいしい, pretty and tasty."
     ]
   },
   {
@@ -332,7 +332,7 @@
     ],
     "more": [
       ["マンガなんだ。", "Oh, it's manga. (So that's what's in it.)"],
-      "After a noun or a na-adjective, な comes first: マンガなんだ, 好きなの？",
+      "After a noun or a な word, な comes first: マンガなんだ, 好きなの？",
       "Use it when there's something to explain or react to. On every sentence it sounds pushy, and ～んですか can sound like a challenge: 本当に行くんですか？, are you really going?"
     ]
   },
@@ -347,7 +347,7 @@
   },
   {
     "id": "janai", "title": "～じゃない", "title_en": "Isn't", "points": ["janai"],
-    "summary": "～じゃない after a noun or na-adjective is the plain \"isn't\": 最後じゃない, it's not the last. Said with a rise, it asks \"isn't it?\".",
+    "summary": "～じゃない after a noun or な word is the plain \"isn't\": 最後じゃない, it's not the last. Said with a rise, it asks \"isn't it?\".",
     "parts": [
       ["最後じゃないです。", "It's not my last."],
       "～じゃない is the negative of だ, the way ～ない is the negative of a verb. With です it's ～じゃないです.",
@@ -362,7 +362,7 @@
       ]
     },
     "more": [
-      "An i-adjective's \"not\" is ～くない, not ～じゃない: 寒くない."
+      "An い word's \"not\" is ～くない, not ～じゃない: 寒くない."
     ]
   },
   {
@@ -409,7 +409,7 @@
       ["ユキは「次は歌う」と言った。", "Yuki said, \"I'll sing next time.\""]
     ],
     "more": [
-      "A noun or na-adjective keeps its だ before と思う: 雨だと思う, I think it's rain."
+      "A noun or な word keeps its だ before と思う: 雨だと思う, I think it's rain."
     ]
   },
   {
@@ -584,7 +584,7 @@
     "parts": [
       ["夜になった。", "Night came."],
       ["公園は、人が多くなった。", "The park got crowded."],
-      "An i-adjective swaps い for く before なる: 暑くなる. A noun or na-adjective takes に: 夜になる, きれいになる.",
+      "An い word swaps い for く before なる: 暑くなる. A noun or な word takes に: 夜になる, きれいになる.",
       "The same く form, with no なる after it, says how something's done: おいしく, with relish."
     ],
     "forms": {
@@ -775,7 +775,7 @@
     "summary": "とき after a verb, an adjective, or a noun with の says when something happens: 行くとき, when I go; 子供のとき, when I was a kid.",
     "parts": [
       ["アレックスがいたときも、ユキは歌わなかった。", "When Alex was here, you didn't sing either."],
-      "とき is the word for time. What comes before it says which time: a plain verb, an adjective (忙しいとき, when I'm busy), a na-adjective with な (元気なとき), or a noun with の (休みのとき).",
+      "とき is the word for time. What comes before it says which time: a plain verb, an adjective (忙しいとき, when I'm busy), a な word with な (元気なとき), or a noun with の (休みのとき).",
       ["北海道にいたとき、毎日マンガを読んでいた。", "When I lived in Hokkaido, I read manga every day."],
       "A past verb before とき says it had already happened: 聞いたとき, when I heard it. A present verb says it hadn't yet, or happens every time.",
       ["ユキの歌を聞いたとき、すごいと思った。", "When I heard Yuki sing, I thought it was amazing."]
@@ -825,7 +825,7 @@
       "A plain verb, then の, and the whole thing works like a noun: it takes が, を, は or も after it. 一人で食べるのは、寂しい: eating alone is lonely. こと after a verb works the same way and sounds a little more formal: 歌うことが好き.",
       ["ユキが歌うのを、聞いた。", "I heard Yuki sing."],
       ["大きいのを買った。", "I bought the big one."],
-      "After an adjective, の stands for a thing you've already talked about: 大きいのがいい, the big one's better; 新しいのは？, what about the new one? A na-adjective takes な first: 静かなのがいい."
+      "After an adjective, の stands for a thing you've already talked about: 大きいのがいい, the big one's better; 新しいのは？, what about the new one? A な word takes な first: 静かなのがいい."
     ],
     "more": [
       "With 見る and 聞く, the の is what you see or hear going on: 笑うのを見た, I saw her laugh."
@@ -851,7 +851,7 @@
     "summary": "ので gives a reason, softer and more formal than ～から: 仕事なので, since I've got work. し adds a reason, hinting at more: 安いし、うまいし, cheap, good.",
     "parts": [
       ["今日は、大学が休みなので、一人で来た。", "The university's closed today, so I came on my own."],
-      "ので goes after a plain verb or adjective: 雨が降っているので, 寒いので. A noun or na-adjective takes な first: 仕事なので, 静かなので. It sounds softer and a little more formal than ～から, so it suits polite explanations and apologies: 仕事があるので、行けません。",
+      "ので goes after a plain verb or adjective: 雨が降っているので, 寒いので. A noun or な word takes な first: 仕事なので, 静かなので. It sounds softer and a little more formal than ～から, so it suits polite explanations and apologies: 仕事があるので、行けません。",
       ["店長のラーメンは、安いし、うまいし、最高。", "The manager's ramen is cheap, it's good, it's the best."],
       "し after a plain form lists a reason, and leaves room for more. Two in a row make a case for something.",
       ["寒いし、もう帰ろう。", "It's cold and all, so let's head home."]
@@ -866,7 +866,7 @@
     "summary": "のに joins two things where the second isn't what you'd expect: 練習したのに、うまくできなかった, I practiced, and still it didn't go well.",
     "parts": [
       ["冬なのに、ソラの顔に、汗。", "Even though it's winter, Sora's face is sweaty."],
-      "のに goes after a plain verb or adjective. A noun or na-adjective takes な first: 休みなのに, even though it's a day off. It carries a feeling: surprise, disappointment, sometimes a complaint.",
+      "のに goes after a plain verb or adjective. A noun or な word takes な first: 休みなのに, even though it's a day off. It carries a feeling: surprise, disappointment, sometimes a complaint.",
       ["練習したのに、うまく歌えなかった。", "Even though I practiced, I couldn't sing it well."],
       ["見たかったのに。", "And I wanted to see it, too."],
       "At the end of a sentence, のに is a sigh about what should have been, with the rest left unsaid."
@@ -2223,7 +2223,7 @@
         "パンは、暗いうちに作るんです。",
         "Bread gets made while it's still dark."
       ],
-      "Put うちに after an i-adjective (暗いうちに), a na-adjective with な (静かなうちに), a noun with の (冬のうちに), or a verb as you'd say it plainly, often with ～ている or ～ない: 寝ているうちに, 忘れないうちに. What comes before it is something that won't last.",
+      "Put うちに after an い word (暗いうちに), a な word with な (静かなうちに), a noun with の (冬のうちに), or a verb as you'd say it plainly, often with ～ている or ～ない: 寝ているうちに, 忘れないうちに. What comes before it is something that won't last.",
       [
         "熱いうちに、食べて。",
         "Eat it while it's hot."
