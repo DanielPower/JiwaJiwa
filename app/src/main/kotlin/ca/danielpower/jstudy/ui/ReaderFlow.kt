@@ -295,7 +295,8 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
             val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
             NextStep(it.story.id, "or read $name · Easy read")
         }
-        val step = NextStep(next.story.id, pace.withNew(label, adds(next)), overLimit = end.overLimit, nothingNew = nothingNew, warmUpsDone = end.warmUpsDone)
+        val step = NextStep(next.story.id, pace.withNew(label, adds(next)), overLimit = end.overLimit, nothingNew = nothingNew, warmUpsDone = end.warmUpsDone,
+            continues = if (end.overLimit) null else repo.continuesLine(chapter, next))
         // A story that branches off here, as a quiet second way on (#295); Next stays the main one.
         // A library story isn't Next (#904): the end page points to its page in the library instead.
         step.copy(

@@ -1395,6 +1395,9 @@ class Repository internal constructor(
      */
     data class EndNext(val chapter: ChapterEntry?, val overLimit: Boolean, val nothingNew: ChapterEntry?, val warmUpsDone: WarmUpsDone? = null)
 
+    /** The quiet line over a finish page's Next when it's the story that carries on from [chapter]'s ([StoryCatalog.continuesLine]). */
+    fun continuesLine(chapter: ChapterEntry, next: ChapterEntry): String? = catalog.continuesLine(chapter.series, chapter.chapter, next.series)
+
     /** The library's genres, in the order Read shows them (#684). */
     fun genres(): List<Genre> = catalog.genres
 

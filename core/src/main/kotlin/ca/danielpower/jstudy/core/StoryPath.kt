@@ -328,6 +328,17 @@ data class StoryCatalog(
     fun isBranch(series: PathSeries) = series.kind == StoryKind.LIBRARY || series.after.any { a -> this.series.none { it.id == a } }
 
     /**
+     * What a finish page says over Next when Next is [to], a main-line story that follows the whole of [from]
+     * ([PathSeries.after]) and [chapter] is [from]'s last: the story goes on there (#1356). Null for anything else,
+     * a library story or a branch included, built from the title so no story needs words of its own.
+     */
+    fun continuesLine(from: PathSeries, chapter: Chapter, to: PathSeries): String? {
+        val continues = to.id != from.id && !from.prologue && !to.prologue && from.id in to.after &&
+            chapter.number == from.chapters.size && !isBranch(from) && !isBranch(to)
+        return if (continues) "The story carries on in ${to.title}." else null
+    }
+
+    /**
      * Whether [chapter] was moved into [series] ([PathSeries.moved]) after you'd passed it: before the
      * move you'd read a later chapter of the story, or a chapter of a story that follows past it. The
      * chapters saved as read can't tell, since a moved chapter keeps its id. [readAt] is when chapter
