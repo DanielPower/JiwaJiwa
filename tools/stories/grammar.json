@@ -21,8 +21,8 @@
       "Verbs like 食べる just swap る for た: 食べた. 来る and する (do) change their own way: 来た, した.",
       "Other verbs change their last sound before た: すく, すいた; 買う, 買った; 飲む, 飲んだ.",
       "The polite past is ～ました: 着きました.",
-      "A verb's last sound decides between た and だ. Verbs like 食べる and いる (most that end -eru or -iru) just drop る: 食べた. For the rest, う, つ and る become ～った (買った, 待った, わかった); む, ぶ and ぬ become ～んだ (飲んだ, 呼んだ); く becomes ～いた (書いた, 着いた), ぐ becomes ～いだ; す becomes ～した (話した). 行く is the odd one: 行った. する is した, and 来る is 来た, with 来 read き.",
-      "The rest, apart from する and 来る, are often called う verbs.",
+      "A verb's last sound decides between た and だ. Verbs like 食べる and いる (most that end -eru or -iru) just drop る: 食べた. They're called る verbs. For the rest, う, つ and る become ～った (買った, 待った, わかった); む, ぶ and ぬ become ～んだ (飲んだ, 呼んだ); く becomes ～いた (書いた, 着いた), ぐ becomes ～いだ; す becomes ～した (話した). 行く is the odd one: 行った. する is した, and 来る is 来た, with 来 read き.",
+      "The rest, apart from する and 来る, are called う verbs.",
       "An い word like 大きい changes too: 大きい, 大きかった. いい becomes よかった."
     ]
   },
@@ -90,9 +90,9 @@
     },
     "more": [
       "Verbs like 食べる and いる (most that end -eru or -iru) just drop る: 食べない. A verb ending in う takes わ, not あ: 買う, 買わない.",
-      ["人は多くない。", "It's not crowded."],
       "する and 来る change their own way: しない, and 来ない, said with こ, not く.",
       "ある has no ない form of its own: its negative is just ない.",
+      ["人は多くない。", "It's not crowded."],
       "An い word swaps its い for ～くない: 多い, 多くない; 高い, 高くない. いい becomes よくない.",
       "A few verbs that end -eru or -iru change their last sound as わかる does: 帰る, 帰らない; 知る, 知らない; 入る, 入らない.",
       "～ない changes like an い word: わからなかった, didn't understand; 多くなかった, wasn't many."
@@ -132,7 +132,7 @@
     "summary": "～たい on a verb's stem says you want to do it: 食べる, 食べたい, want to eat.",
     "parts": [
       ["ラーメン、食べたい？", "Want some ramen?"],
-      "Verbs like 食べる and いる (most that end -eru or -iru) just drop る before ～たい: 食べたい. Most others change their last sound from u to i: わかる, わかりたい."
+      "For the stem, る verbs like 食べる and いる (most that end -eru or -iru) just drop る: 食べ. Most others change their last sound from u to i: わかる, わかりたい."
     ],
     "forms": {
       "head": ["Verb", "Want to"],
@@ -143,7 +143,7 @@
     },
     "more": [
       "A few verbs that end -eru or -iru change their last sound as わかる does, such as 帰る.",
-      "It changes like an adjective: 食べたくない is \"don't want to eat\"."
+      "It changes like an い word: 食べたくない is \"don't want to eat\"."
     ]
   },
   {

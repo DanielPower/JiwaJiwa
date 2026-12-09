@@ -557,7 +557,7 @@ internal object Grammar {
         )
         point(
             "tai", "～たい", 5, "want to",
-            "On a verb's stem: you want to do it. Verbs like 食べる and いる (most that end -eru or -iru) just drop る before ～たい: 食べたい. Most others change their last sound from u to i: わかる, わかりたい. 来る becomes きたい. It changes like an い word: 食べたくない, 食べたかった.",
+            "On a verb's stem: you want to do it. For the stem, る verbs like 食べる and いる (most that end -eru or -iru) just drop る: 食べ, 食べたい. Most others change their last sound from u to i: わかる, わかりたい. 来る becomes きたい. It changes like an い word: 食べたくない, 食べたかった.",
             "ラーメン食べたい。", "I want ramen.",
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・タイ" }),
         )

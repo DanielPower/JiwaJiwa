@@ -278,8 +278,9 @@ version 9 deleted the old kana cards):
   (`KanaRules.NEW_PER_DAY`, `KanaState.todaysSets`, #1146): the next set,
   and the one after while the day's new kana stay at 8 or fewer, so ま and
   や, ら and わ come together and a set is never split. A day opens at most
-  one lesson page (#1320): a set with its own lesson (っ, ゛, ア, ー and ッ)
-  waits for another day once today has had one. Kana a warm-up
+  one lesson page (#1320): a set with a lesson page of its own
+  waits for another day once today has had one; "Learn 5 more", asked
+  for, can still bring one. Kana a warm-up
   (warm-up n teaches set n, whatever the cap) or "Learn 5 more" brings in
   count towards the day; the sitting goes on from one of the day's sets to
   the next. Each new kana is right 3 times in the first sitting (a
@@ -392,11 +393,12 @@ version 9 deleted the old kana cards):
   side as one run, がっこう over 学校) and romaji over the kana not practised,
   both from the reader's own rules (`Headword.chip`, `romajiPieces`, #1290). A は or へ
   those titles name on its own reads wa or e, as the particle is said.
-  The first chapter you open that uses し, ち, つ,
+  The first chapter you open that uses
   を, a small っ, or は or へ as a particle, while that kana isn't Clear,
   adds a one-line 注 note after the paragraph it's first in ("は is ha; as
   a particle it's said wa."), unless the chapter's own note says it
-  (core `KanaNotes`, #182). Each shows in that one chapter only (the
+  (core `KanaNotes`, #182). し, ち and つ have none: their set's intro
+  already says "except し, said shi" (#1317). Each shows in that one chapter only (the
   `kana_notes` value); chapters read before it count as having shown them.
 - Setup asks Both / Hiragana only / Neither, with none picked: Next
   waits for an answer, so the level page is never skipped unasked
