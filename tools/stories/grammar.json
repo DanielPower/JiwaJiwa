@@ -6,8 +6,7 @@
     "summary": "た on the end of a verb puts it in the past: 着く, arrive; 着いた, arrived. It's the plain form friends use with each other, not a rude one.",
     "parts": [
       ["着いた！", "Landed!"],
-      "Verbs come last, so ～た often ends a sentence. A question just rises: 着いた？",
-      "来 is read く in 来る but き in 来た: one kanji can have more than one reading."
+      "Verbs come last, so ～た often ends a sentence. A question just rises: 着いた？"
     ],
     "forms": {
       "head": ["Verb", "Past"],
@@ -18,6 +17,7 @@
       ]
     },
     "more": [
+      "来 is read く in 来る but き in 来た: one kanji can have more than one reading.",
       "Verbs like 食べる just swap る for た: 食べた. 来る and する (do) change their own way: 来た, した.",
       "Other verbs change their last sound before た: すく, すいた; 買う, 買った; 飲む, 飲んだ.",
       "The polite past is ～ました: 着きました.",
