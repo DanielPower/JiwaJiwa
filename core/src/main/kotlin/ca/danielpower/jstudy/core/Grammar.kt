@@ -180,7 +180,7 @@ internal object Grammar {
         )
         point(
             "ni", "に", 5, "at, to, on (time)",
-            "Marks a point: a time (三時に), a destination (学校に行く), where something is (家にいる), or who receives something (友達にあげる). After a na-adjective it makes an adverb (静かに).",
+            "Marks a point: a time (三時に), a destination (学校に行く), where something is (家にいる), or who receives something (友達にあげる). After a な word it makes an adverb (静かに).",
             "七時に起きます。", "I get up at seven.",
             listOf(particle("に", pos2 = "格助詞")),
         )
@@ -437,7 +437,7 @@ internal object Grammar {
         )
         point(
             "node", "～ので", 4, "because, since",
-            "Gives a reason, a little softer and more polite than から. After a noun or na-adjective it becomes なので.",
+            "Gives a reason, a little softer and more polite than から. After a noun or な word it becomes なので.",
             "雨なので、行きません。", "It's raining, so I won't go.",
             listOf(particle("ので")),
         )
@@ -507,10 +507,10 @@ internal object Grammar {
 
         // The copula and sentence endings.
         point(
-            "desu", "です / だ", 5, "is",
-            "Ends a sentence that says what something is: \"X is Y\". です is polite and だ is plain. After an i-adjective, です only adds politeness. Its past is だった, was (polite: でした).",
+            "desu", "だ / です", 5, "is",
+            "Ends a sentence that says what something is: \"X is Y\". です is polite and だ is plain.",
             "これは本です。", "This is a book.",
-            // Not なら (if), the な after a na-adjective, でしょう / だろう (a guess) or
+            // Not なら (if), the な after a な word, でしょう / だろう (a guess) or
             // the で that links to what follows, which are other forms of だ.
             listOf(
                 Step(false) {
@@ -523,7 +523,7 @@ internal object Grammar {
         )
         point(
             "na", "～な", 5, "(before a noun)",
-            "だ becomes な before a noun: a na-adjective like きれい describes with it (きれいな部屋, a beautiful room).",
+            "だ becomes な before a noun: a な word like きれい describes with it (きれいな部屋, a beautiful room).",
             "きれいな部屋だね。", "It's a beautiful room, huh.",
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・ダ" && it.form == "体言接続" }),
         )
@@ -535,7 +535,7 @@ internal object Grammar {
         )
         point(
             "janai", "～じゃない / ではない", 5, "is not",
-            "The negative of だ and です after a noun or na-adjective. ではない and ではありません are more formal than じゃない. After an adjective or verb, or with a rise, じゃない(ですか) asks for agreement instead: うまいじゃないですか, you're good, aren't you!",
+            "The negative of だ and です after a noun or な word. ではない and ではありません are more formal than じゃない. After an adjective or verb, or with a rise, じゃない(ですか) asks for agreement instead: うまいじゃないですか, you're good, aren't you!",
             "私は先生じゃないです。", "I'm not a teacher.",
             // A comma can come before the ない or ある: 先生のためだけでは、ありません.
             listOf(particle("じゃ", pos2 = "副助詞"), comma.optional(), Step(false) { it.base == "ない" || it.base == "ある" }),
@@ -543,21 +543,21 @@ internal object Grammar {
         )
         point(
             "nai", "～ない", 5, "not (plain)",
-            "The plain negative, as friends say it: 食べる, 食べない. Other verbs change their last sound to an a sound first (わかる, わからない; an う becomes わ), and 来る and する have their own: こない, しない. An i-adjective swaps its い for く: 多い, 多くない.",
+            "The plain negative, as friends say it: 食べる, 食べない. Other verbs change their last sound to an a sound first (わかる, わからない; an う becomes わ), and 来る and する have their own: こない, しない. An い word swaps its い for く: 多い, 多くない.",
             "肉は食べない。", "I don't eat meat.",
             // Not なきゃ, which is ～なければ.
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・ナイ" && !it.form.startsWith("仮定縮約") }),
         )
         point(
             "ta", "～た", 5, "did (plain past)",
-            "The plain past, as friends say it: 食べる, 食べた. Other verbs change their last sound first (買った, すいた), and 来る and する have their own: 来た, した. An i-adjective swaps its い for ～かった: うまい, うまかった, was tasty; いい becomes よかった.",
+            "The plain past, as friends say it: 食べる, 食べた. Other verbs change their last sound first (買った, すいた), and 来る and する have their own: 来た, した. An い word swaps its い for ～かった: うまい, うまかった, was tasty; いい becomes よかった.",
             "もう食べた。", "I already ate.",
             // Not たら, which is its own point.
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・タ" && it.form != "仮定形" }),
         )
         point(
             "tai", "～たい", 5, "want to",
-            "On a verb's stem: you want to do it. A る verb's stem drops its る (食べる, 食べたい); other verbs change their last sound to an i sound, and 来る becomes きたい. It changes like an i-adjective: 食べたくない, 食べたかった.",
+            "On a verb's stem: you want to do it. A る verb's stem drops its る (食べる, 食べたい); other verbs change their last sound to an i sound, and 来る becomes きたい. It changes like an い word: 食べたくない, 食べたかった.",
             "ラーメン食べたい。", "I want ramen.",
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・タイ" }),
         )
@@ -607,12 +607,12 @@ internal object Grammar {
             "The て form links actions in order (起きて、食べる) and describes with adjectives (安くて、うまい). At the end of a sentence it's a casual request, as friends say it (待って, wait). It changes a verb just as ～た does: 待つ, 待った, 待って. Patterns like ～てください build on it.",
             "ラーメンを食べて、ビールを飲む。", "I eat ramen and drink a beer.",
             listOf(te),
-            // The で after a noun or na-adjective (静かで), which links the same way.
+            // The で after a noun or な word (静かで), which links the same way.
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・ダ" && it.form == "連用形" && it.surface == "で" }),
         )
         point(
             "te-kudasai", "～てください", 5, "please do",
-            "A polite request: the te-form plus ください.",
+            "A polite request: the て form plus ください.",
             "ここに名前を書いてください。", "Please write your name here.",
             listOf(te, dependentVerb("くださる")),
         )
@@ -735,13 +735,13 @@ internal object Grammar {
         // Verbs that change form.
         point(
             "ku-adverb", "～く / ～に", 5, "-ly (adverb)",
-            "An i-adjective swaps い for く to say how something is done: 楽しい, fun; 楽しく歌う, sing happily. いい becomes よく. A na-adjective takes に instead: 静かに歩く, walk quietly.",
+            "An い word swaps い for く to say how something is done: 楽しい, fun; 楽しく歌う, sing happily. いい becomes よく. A な word takes に instead: 静かに歩く, walk quietly.",
             "楽しく歌った。", "We sang happily.",
             listOf(Step(false) { it.pos == "形容詞" && it.form == "連用テ接続" }),
             // Not the く of くて, くない and くなる, which belong to those patterns.
             after = { next -> next == null || next.base !in setOf("て", "ない", "ある", "なる", "は", "も") },
         )
-        // The に of a na-adjective, or of ～そう, used as an adverb: 静かに, 楽しそうに.
+        // The に of a な word, or of ～そう, used as an adverb: 静かに, 楽しそうに.
         variant("ku-adverb", listOf(particle("に", pos2 = "副詞化")), before = null)
         point(
             "imperative", "～ろ / ～え", 4, "do it! (command)",
@@ -818,7 +818,7 @@ internal object Grammar {
         )
         point(
             "naru", "～くなる / ～になる", 5, "become",
-            "Change: an i-adjective takes く (寒くなる, get cold), and a noun or na-adjective takes に (先生になる, become a teacher).",
+            "Change: an い word takes く (寒くなる, get cold), and a noun or な word takes に (先生になる, become a teacher).",
             "春になりました。", "It's spring now.",
             listOf(particle("に"), base("なる", "成る")),
         )
