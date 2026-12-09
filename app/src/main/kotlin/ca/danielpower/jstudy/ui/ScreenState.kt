@@ -43,7 +43,8 @@ import ca.danielpower.jstudy.data.WordDetail
 import ca.danielpower.jstudy.data.FuriganaSegment
 import ca.danielpower.jstudy.data.WordStatus
 import kotlinx.coroutines.flow.first
-import ca.danielpower.jstudy.core.gateHeld
+import ca.danielpower.jstudy.core.NextHeld
+import ca.danielpower.jstudy.core.nextHeld
 
 data class ReviewCard(
     val card: Card,
@@ -331,8 +332,8 @@ sealed interface Screen {
         /** For a path story, once read: today's pace, and something with nothing new to read when there's no [next]. */
         val pace: Pace? = null,
         val rest: NextStep? = null,
-        /** For a chapter, once read: why its story's next chapter isn't open, when the gate on N4 grammar holds it ([gateHeld]). */
-        val held: String? = null,
+        /** For a chapter, once read: why its story's next chapter isn't open, when it's locked ([nextHeld], #1425). */
+        val held: NextHeld? = null,
         /** For a chapter read for the first time: the story it finished, or the whole path with it (#951). */
         val finished: Finished? = null,
         /** For one that [finished] its story: what the whole story brought (#1322). */

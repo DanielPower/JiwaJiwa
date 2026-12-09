@@ -79,4 +79,33 @@ class PathWaitsTest {
         val locked = car.copy(gap = car.gap.copy(grammar = listOf("a", "b"), topics = listOf("a", "b")))
         assertNull(wordsWaitedFor(locked))
     }
+
+    @Test
+    fun `the end page before a story's chapter waiting on words says what Home says, with the count`() = withTools { tools ->
+        val allowance = tools.needs.getValue(tools.catalog.series.first { it.id == "white-car" }.chapters.first().story.id).allowance
+        val (path) = path(tools, unknown = allowance + 2)
+        val car = path.first { it.series.id == "white-car" }
+        val held = nextHeld(car)!!
+        assertEquals(car.chapters.first(), held.chapter)
+        assertEquals(2, held.words)
+        assertEquals("The White Car waits for 2 more words: keep reading, or learn them now", held.line)
+    }
+
+    @Test
+    fun `the end page says nothing while the story's next chapter is open`() = withTools { tools ->
+        val allowance = tools.needs.getValue(tools.catalog.series.first { it.id == "white-car" }.chapters.first().story.id).allowance
+        val (open) = path(tools, unknown = allowance)
+        assertNull(nextHeld(open.first { it.series.id == "white-car" }))
+    }
+
+    @Test
+    fun `a next chapter waiting on grammar is named with what its row says`() = withTools { tools ->
+        val (path) = path(tools, unknown = 0)
+        val car = path.first { it.series.id == "white-car" }
+        val first = car.chapters.first()
+        val locked = car.copy(chapters = listOf(first.copy(gap = first.gap.copy(grammar = listOf("a", "b"), topics = listOf("a", "b")))) + car.chapters.drop(1))
+        val held = nextHeld(locked)!!
+        assertNull(held.words)
+        assertEquals("The White Car, Ch. 1: " + lockReason(locked.chapters.first(), locked.chapters).replaceFirstChar { it.lowercase() }, held.line)
+    }
 }

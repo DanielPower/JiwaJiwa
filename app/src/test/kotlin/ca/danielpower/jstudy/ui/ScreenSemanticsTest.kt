@@ -27,6 +27,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.hasScrollToKeyAction
@@ -544,6 +545,24 @@ class ScreenSemanticsTest {
         compose.waitUntil(5_000) { "Marked as known" in states() }
         compose.onNodeWithText("Undo").performClick()
         compose.waitUntil(5_000) { "Not marked as known" in states() }
+    }
+
+    @Test
+    fun `the end page keeps its main button on screen when it's longer than the screen (#1425)`() {
+        start(fontScale = 2f)
+        openAlphaOne()
+        vm.finishStory()
+        compose.waitUntil(5_000) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+            (composed as? Screen.StoryReader)?.impact != null
+        }
+        compose.waitForIdle()
+        // At twice the text size the page runs past the screen, so Next is pinned at its foot.
+        compose.onNodeWithTag(END_PINNED).assertIsDisplayed()
+        // TalkBack still has the button once, in place.
+        val label = (composed as Screen.StoryReader).next!!.label
+        assertEquals(1, nodes().count { it.said() == label })
+        assertNoUnlabelledTaps("End page")
     }
 
     @Test
