@@ -825,6 +825,12 @@ class HomeTest {
     }
 
     @Test
+    fun `words met on one day keep the order they're given in`() {
+        val words = listOf("newest" to 12L, "older" to 12L, "oldest" to 10L)
+        assertEquals(listOf("newest", "older", "oldest") to 0, Recent.pick(words, emptyList(), shown = 8))
+    }
+
+    @Test
     fun `grammar is never left out, and words fill the rest`() {
         val words = listOf("a" to 5L, "b" to 4L, "c" to 3L)
         val grammar = listOf("x" to 1L, "y" to 2L)

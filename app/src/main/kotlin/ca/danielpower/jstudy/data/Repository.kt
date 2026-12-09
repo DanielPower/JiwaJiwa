@@ -1252,7 +1252,8 @@ class Repository internal constructor(
         val learned = grammarDays()
         val seenTopics = rows.mapNotNull { row -> learned[row.topic.id]?.takeIf { row.seen }?.let { row to it } }
         val recentFrom = Recent.from(ownWords.map { it.introducedDay!! } + seenTopics.map { it.second }, today, RECENT_DAYS)
-        val recentWords = ownWords.filter { it.introducedDay!! >= recentFrom }.sortedByDescending { it.introducedDay }
+        // Cards are read in the order they were made, so reversed, the last chapter's words lead within their day (#1398).
+        val recentWords = ownWords.filter { it.introducedDay!! >= recentFrom }.reversed().sortedByDescending { it.introducedDay }
         // Words you've started, for their spelling: the dictionary before an update's has them (#535).
         val entries = dictionaries.serving { it.words(recentWords.map { w -> w.wordId }) }
         val asVerbs = wordsMetAsVerb()
