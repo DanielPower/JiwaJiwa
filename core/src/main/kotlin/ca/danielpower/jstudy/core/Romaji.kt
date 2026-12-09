@@ -95,8 +95,8 @@ object Romaji {
      * The sound a small っ at the end of a word doubles, said after its doubling letter, so the pair reads
      * whole ("ccha" over 言っ's っ before ちゃ); empty when nothing follows to double (あっ。).
      */
-    internal fun doubled(next: String?): String =
-        next?.let(::firstSound)?.takeIf { it.first() !in VOWELS }.orEmpty()
+    internal fun doubled(next: String?, nextIsKanji: Boolean = false): String =
+        if (nextIsKanji) "" else next?.let(::firstSound)?.takeIf { it.first() !in VOWELS }.orEmpty()
 
     /**
      * Where a word written all in kana ends in the topic particle, said "wa":
@@ -163,9 +163,11 @@ private val NAMED_PARTICLE = Regex("(?<![ぁ-ゖァ-ヺー])[はへ](?![ぁ-ゖ�
  * the whole pair's sound too (言っ before ちゃ is i, ccha). [before] is the
  * text before the word: when that ends in an unread small っ, this word's first
  * kana is already said in the っ's romaji, so it has none of its own, and the
- * っ's romaji may run over it as a reading runs over bare kana.
+ * っ's romaji may run over it as a reading runs over bare kana. [nextIsKanji]
+ * says [next] is a kanji's reading: the っ doubles its consonant but never
+ * says the sound, as the kanji keeps its own reading (#1305).
  */
-fun romajiPieces(word: ReadingWord, unread: Set<String>, next: String? = null, before: String? = null): List<RubyPiece>? {
+fun romajiPieces(word: ReadingWord, unread: Set<String>, next: String? = null, before: String? = null, nextIsKanji: Boolean = false): List<RubyPiece>? {
     if (unread.isEmpty()) return null
     val needs = word.ruby.any { piece -> KanaCourse.anyIn(piece.ruby ?: piece.base, unread) }
     if (!needs) return null
@@ -221,7 +223,7 @@ fun romajiPieces(word: ReadingWord, unread: Set<String>, next: String? = null, b
             }
             Romaji.isSmallTsu(segment) && pieceAfter == null -> {
                 flush()
-                val pair = Romaji.doubled(next)
+                val pair = Romaji.doubled(next, nextIsKanji)
                 out += RubyPiece(segment, sound + pair, romaji = true, runsOn = pair.isNotEmpty())
             }
             else -> { flush(); out += RubyPiece(segment, sound, romaji = true) }

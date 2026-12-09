@@ -57,6 +57,11 @@ class KanaDrillTest {
             listOf(RubyPiece("言", "い"), RubyPiece("っ", "ccha", true, runsOn = true)),
             romajiPieces(word("言" to "い", "っ" to null), setOf("っ"), next = "ちゃ"),
         )
+        // Before a kanji the っ doubles its consonant only: the kanji keeps its reading, so it isn't said twice (#1305).
+        assertEquals(
+            listOf(RubyPiece("言", "い"), RubyPiece("っ", "k", true)),
+            romajiPieces(word("言" to "い", "っ" to null), setOf("っ"), next = "か", nextIsKanji = true),
+        )
     }
 
     @Test
