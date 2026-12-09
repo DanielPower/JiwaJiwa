@@ -3,7 +3,7 @@
   "plot": "Alex can't remember which room is his and walks into Yuki's, until he finds his name on a door.",
   "paragraphs": [
     [["部屋は…どこ？", "Back upstairs. Which room was mine again…?"]],
-    [["ここ？", "This one?"], ["あ、きれいな部屋だ。", "Oh, it's all neat and tidy."]],
+    [["ここ？", "This one?"], ["あ、きれいな部屋だ。", "Oh, it's all neat and tidy.", {"senses": {"きれい": 2}}]],
     [["ユキ|「アレックス？」", "\"Alex?\""]],
     [["アレックス|「あ…ここ、ユキの部屋？」", "\"Oh… is this your room?\""], ["ユキ|「うん。」", "\"Yep.\""]],
     [["アレックス|「わからない…ドアが多い！」", "\"I can't tell… there are so many doors!\""], ["ユキ|「多くないよ。」", "\"There really aren't.\""]],
