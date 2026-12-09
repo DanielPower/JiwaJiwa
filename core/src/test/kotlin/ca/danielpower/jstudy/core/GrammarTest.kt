@@ -43,6 +43,16 @@ class GrammarTest {
     }
 
     @Test
+    fun `no two grammar topics share a title and English, so Home's lesson card tells a repeated word apart`() {
+        // から / まで and から (because) both begin with から: the card's "から (because, so), then Ch. 6" must say which (#1360).
+        val topics = Json.parseToJsonElement(File("../tools/stories/grammar.json").readText()).jsonArray.map { it.jsonObject }
+        val labels = topics.groupBy { "${it.getValue("title").jsonPrimitive.content} (${it.getValue("title_en").jsonPrimitive.content})" }
+        assertEquals(emptyMap(), labels.filterValues { it.size > 1 }.mapValues { e -> e.value.map { it.getValue("id").jsonPrimitive.content } })
+        val kara = topics.first { it.getValue("id").jsonPrimitive.content == "kara-because" }
+        assertEquals("から (because, so)", topicLabel(GrammarTopic("kara-because", "から", kara.getValue("title_en").jsonPrimitive.content, listOf("kara-because"), "", PathStory("x", "x", "", emptyList()))))
+    }
+
+    @Test
     fun `conjugation labels map to points that exist`() {
         val missing = LABEL_POINTS.values.flatten().filter { grammarPoint(it) == null }
         assertTrue(missing.isEmpty(), "unknown points: $missing")
