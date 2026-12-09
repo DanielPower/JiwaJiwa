@@ -259,15 +259,15 @@
     "id": "te-iru", "title": "～てる / ～ている", "title_en": "Is doing", "points": ["te-iru"],
     "unmet": ["知ってる", "知らない", "知ってない"],
     "unmet_why": "An irregular negative, 知らない, shown before the stories bring it in.",
-    "summary": "A verb's て form plus いる says something is going on now. Friends say 降ってる for 降っている, and 降ってた, was raining, for 降っていた.",
+    "summary": "A verb's て form plus いる says something is going on now. Friends say やってる for やっている, and やってた, was doing, for やっていた.",
     "parts": [
-      ["雨、降ってるよ！", "It's raining!"],
+      ["ゲーム、やってる。", "I'm trying to play a game."],
       "With a verb of change, it's the state it left: 来てる, is here (has come); わかってる, I know (I've got it)."
     ],
     "forms": {
       "head": ["Verb", "-ing"],
       "rows": [
-        ["降る", "降ってる", "rain"],
+        ["やる", "やってる", "do"],
         ["待つ", "待ってる", "wait"],
         ["食べる", "食べてる", "eat"],
         ["来る", "来てる", "come (is here)"],
@@ -281,10 +281,10 @@
   },
   {
     "id": "de", "title": "で", "title_en": "At, in", "points": ["de"],
-    "summary": "で marks where something happens: 公園で食べた, ate in the park. に is where something is or goes; で is where it's done.",
+    "summary": "で marks where something happens: 駅で待った, waited at the station. に is where something is or goes; で is where it's done.",
     "parts": [
-      ["ここで撮って！", "Take it here!"],
-      "Compare に: 公園に行く is going to the park; 公園で食べる is eating there."
+      ["今夜、駅の向こうで、ライブだよ。", "I've got a gig tonight, past the station."],
+      "Compare に: 駅に来た is coming to the station; 駅で待った is waiting there."
     ],
     "more": [
       "で also marks how something's done (by train, by hand), a cause (雨で, because of the rain), and who's in it (all together, on your own)."
@@ -294,9 +294,9 @@
     "id": "kosoado", "title": "これ / それ / あれ / どれ", "title_en": "This, that, which", "points": ["kosoado"],
     "summary": "Pointing words come in sets: こ is near me, そ near you, あ over there, and ど asks which. これ, this one; あれ, that one over there; どれ, which one?",
     "parts": [
-      ["これ、うまい！", "This is great!"],
+      ["これ、新しい曲？", "Is this a new song?"],
       "Each set has a word for a thing and one for a place: a thing over there is あれ, and the place is あそこ. あっち, that way, is from the あ set too.",
-      ["ビールは、あそこ。", "The beer's over there."]
+      ["花火は、あそこがいいですよ。", "That spot over there is the best for fireworks."]
     ],
     "forms": {
       "head": ["こ", "そ", "あ", "ど"],
@@ -314,11 +314,11 @@
   },
   {
     "id": "kara-because", "title": "から", "title_en": "Because, so", "points": ["kara-because"],
-    "summary": "～から after a reason means \"because\", and what follows is what happens: 寒いから, because it's cold.",
+    "summary": "～から after a reason means \"because\", and what follows is what happens: 頑張ったから, because you did your best.",
     "parts": [
-      ["寒いから、ラーメンがうまいね。", "It's cold, so the ramen tastes great."],
-      "It's the same word as \"from\": the rest comes from the reason. Ending a sentence, it leaves the rest unsaid: ベースだから。, because I play bass.",
-      "After a noun, ～から is \"from\": 朝から, 春から. After a statement, even one ending in だ, it's \"because\": 寒いから."
+      ["頑張ったから、今夜は、ラーメンだね！", "You did your best, so it's ramen tonight!"],
+      "It's the same word as \"from\": the rest comes from the reason. Ending a sentence, it leaves the rest unsaid: ゲームの会社だから。, because it's a game company.",
+      "After a noun, ～から is \"from\": 朝から, 春から. After a statement, even one ending in だ, it's \"because\": 頑張ったから."
     ]
   },
   {
@@ -347,9 +347,9 @@
   },
   {
     "id": "janai", "title": "～じゃない", "title_en": "Isn't", "points": ["janai"],
-    "summary": "～じゃない after a noun or na-adjective is the plain \"isn't\": 仕事じゃない, it's not work. Said with a rise, it asks \"isn't it?\".",
+    "summary": "～じゃない after a noun or na-adjective is the plain \"isn't\": 最後じゃない, it's not the last. Said with a rise, it asks \"isn't it?\".",
     "parts": [
-      ["ゲームは、まだ仕事じゃないね。", "Games aren't work yet, huh."],
+      ["最後じゃないです。", "It's not my last."],
       "～じゃない is the negative of だ, the way ～ない is the negative of a verb. With です it's ～じゃないです.",
       ["コンビニじゃない？", "Isn't that a konbini?"],
       "With a rise, ～じゃない？ asks the listener to agree."
@@ -447,11 +447,11 @@
   },
   {
     "id": "counters", "title": "一つ / 一人 / 一回", "title_en": "Counting", "points": ["counters"],
-    "summary": "A number takes a counter for the kind of thing counted: 一回, once; 一人, one person, or alone; 三つ, three things.",
+    "summary": "A number takes a counter for the kind of thing counted: 一つ, one thing; 一回, once; 一人, one person, or alone.",
     "parts": [
-      ["店の外で、アレックスと、二人で雪を見た。", "Outside the shop, Alex and I watched the snow, just the two of us."],
-      "The counter says what's counted: 一回 is times, 一人 is people, and ～つ is things in general, so it's the safe choice. The number and its counter go after the thing.",
-      ["でも、今年は、一人じゃない。", "But this year, I'm not alone."],
+      ["すみません、ビール、二つ！", "Excuse me, two beers!"],
+      "The counter says what's counted: ～つ is things in general, the safe choice; 一回 is times; 一人 is people. It goes after the thing: ビール、二つ.",
+      ["一つは、アレックスの。", "One's for Alex."],
       "Some numbers change their sound before a counter, as 一人 and 二人 do, so learn each pair as a word."
     ],
     "forms": {
@@ -464,7 +464,7 @@
         ["一曲", "三曲", "songs"]
       ]
     },
-    "unmet": ["三回", "一本", "一曲"],
+    "unmet": ["三つ", "一人", "三人", "三回", "一本", "三本", "一曲", "三曲", "二人"],
     "unmet_why": "Counting is this lesson's subject: each cell is a number and counter shown for its form, before the stories use them; lessons make no cards.",
     "more": [
       "From three on, people are counted the regular way: 三人.",
@@ -595,27 +595,26 @@
   },
   {
     "id": "naru", "title": "～くなる / ～になる / ～く", "title_en": "Become; -ly", "forms_en": ["become", "become", "-ly"], "points": ["naru", "ku-adverb"],
-    "summary": "なる means become: 暑くなる, get hot; 上手になる, get good. An adjective's く form on its own says how something's done: 楽しく歌う, sing happily.",
+    "summary": "なる means become: 暑くなる, get hot; 夜になる, turn to night. An adjective's く form on its own says how something's done: おいしく食べた, ate it with relish.",
     "parts": [
-      ["外は、毎日、暑くなる。", "Outside, it gets hotter every day."],
-      ["歌が、上手になった。", "Your singing's gotten good."],
-      "An i-adjective swaps い for く before なる. A noun or na-adjective takes に.",
-      ["今は、うまく歌える。", "Now I can sing it well."],
-      "The same く form, with no なる after it, tells how something's done: 楽しく (happily), うまく (well)."
+      ["夜になった。", "Night came."],
+      ["公園は、人が多くなった。", "The park got crowded."],
+      "An i-adjective swaps い for く before なる: 暑くなる. A noun or na-adjective takes に: 夜になる, きれいになる.",
+      "The same く form, with no なる after it, says how something's done: おいしく, with relish."
     ],
     "forms": {
       "head": ["Word", "Become"],
       "rows": [
         ["暑い", "暑くなる", "get hot"],
         ["いい", "よくなる", "get better"],
-        ["上手", "上手になる", "get good"],
-        ["静か", "静かになる", "get quiet"]
+        ["夜", "夜になる", "turn to night"],
+        ["きれい", "きれいになる", "get clean, get pretty"]
       ]
     },
     "unmet": ["よくなる"],
     "unmet_why": "Shown only for いい's sound change to よく, which the stories bring in later; lessons make no cards.",
     "more": [
-      "Loud isn't 大きく but 大きい声で: 大きい声で歌う, sing loud."
+      "In the past it's なった: 暑くなった, it got hot. 暑くなる is it's getting hot, or it will."
     ]
   },
   {
@@ -771,19 +770,20 @@
   },
   {
     "id": "yori", "title": "より / ～のほうが", "title_en": "Than; the … one", "forms_en": ["than", "the … one"], "points": ["yori", "hou-ga"],
-    "summary": "～より marks what you compare against: 私の絵より, than my drawing. のほうが picks the side that's more so: プロのほうが上手, the pro's better.",
+    "summary": "～より marks what you compare against: カナダより, than Canada. のほうが picks the side that's more so: 日本のほうがうまい, Japan's is better.",
     "parts": [
-      ["プロの絵は、私の絵よりきれい。", "The pro's drawing is cleaner than mine."],
-      "Put ～より after what you compare against, then the adjective: A is more so than B. You don't need a word for \"more\"; the adjective does the work.",
-      ["プロのほうが、上手。", "The pro's better."],
-      "～ほう means side. A noun takes の before it (プロのほうが), a verb doesn't (勝つほうが). が marks it as the one that's more so.",
-      ["春より、上手になった。", "I'm better than I was in spring."]
+      ["カナダの春より、きれいだね。", "Prettier than spring back home."],
+      "Put ～より after what you compare against, then the adjective. You don't need a word for \"more\"; the adjective does the work.",
+      ["ラーメンは、日本のほうがうまい。", "The ramen's better in Japan."],
+      "～ほう means side. A noun takes の before it: 日本のほうが. が marks the one that's more so."
     ],
     "more": [
       "To ask which of two, say どっち: どっちがいい？, which is better? The answer often has のほうが, and sometimes ～より too.",
       "For \"the most\", put 一番 (number one) before the adjective: 一番好き, like it best; 一番大きい, the biggest.",
-      "On its own, \"more\" is もっと: もっと練習したい, I want to practice more."
-    ]
+      "On its own, \"more\" is もっと: もっと食べたい, I want to eat more."
+    ],
+    "unmet": ["どっち", "どっちがいい？", "一番", "一番好き", "一番大きい", "もっと", "もっと食べたい"],
+    "unmet_why": "More shows どっち, 一番 and もっと, which go with comparing, before the stories bring them in; lessons make no cards."
   },
   {
     "id": "toki", "title": "～とき", "title_en": "When", "points": ["toki"],
@@ -818,12 +818,12 @@
   },
   {
     "id": "ya", "title": "や / ～たり", "title_en": "Things like", "points": ["ya", "tari"],
-    "summary": "や lists a few nouns out of more: ラーメンや卵, ramen, eggs and so on. ～たり does the same for things you do: 読んだり、書いたり.",
+    "summary": "や lists a few nouns out of more: ラーメンや卵, ramen, eggs and so on. ～たり does the same for things you do: 見たり、飲んだり.",
     "parts": [
-      ["山で、歌ったり、写真を撮ったりした！", "We sang, took photos, that kind of thing!"],
-      "Take a verb's past form (歌った, 撮った) and add り: 歌ったり, 撮ったり. Give two or so, then する in whatever form the sentence needs: したりする, したりした. In casual talk the last する often drops: 読んだり、書いたり。",
-      ["コンビニで、ビールや水を買った。", "I bought beer, water and stuff at the konbini."],
-      "や joins nouns like と does, but と gives the whole list, and や only a few of them. ビールと水 is just those two; ビールや水 is those and more."
+      ["日本の春は、桜を見たり、ビールを飲んだりするよ。", "Spring in Japan is looking at the blossoms, drinking beer, that kind of thing."],
+      "Take a verb's past form (見た, 飲んだ) and add り: 見たり, 飲んだり. Give two or so, then する in whatever form the sentence needs.",
+      ["コンビニで、ラーメンや卵を買った。", "I bought ramen, eggs and stuff at the konbini."],
+      "や joins nouns like と, but と gives the whole list, and や only a few: ラーメンや卵 is those and more."
     ],
     "more": [
       "Friends often say とか for both: ラーメンとか、卵とか."

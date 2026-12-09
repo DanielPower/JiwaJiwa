@@ -1,6 +1,6 @@
 {
   "title": "The bass upstairs",
-  "plot": "Yuki's bass is too loud while Alex reads; she apologizes.",
+  "plot": "Yuki's bass is too loud for Alex's manga and Kenta's game; she apologizes.",
   "entries": {"ベース": 2845313},
   "senses": {"ベース": 2},
   "paragraphs": [
@@ -10,7 +10,8 @@
     [["「…うるさい。」", "\"…So loud.\""]],
     [["ユキのベースだ。", "It's Yuki's bass."]],
     [["ボン、ボン、ボン、ボン。", "Boom, boom, boom, boom."]],
-    [["ユキの部屋に来た。", "I went to Yuki's room."], ["アレックス|「ユキ！」", "\"Yuki!\""], ["ユキ|「あ、ごめん！」", "\"Oh, sorry!\""]],
-    [["ユキ|「ベース、うるさい？」", "\"Is the bass too loud?\""], ["アレックス|「ちょっとね。」", "\"A little.\""], ["ユキ|「ごめんね。」", "\"Sorry.\""]]
+    [["ケンタが来た。", "Kenta came out of his room."], ["ケンタ|「…ゲーム、やってる。」", "\"…I'm trying to play a game.\""]],
+    [["ユキの部屋に来た。", "We went to Yuki's room."], ["アレックス|「ユキ！」", "\"Yuki!\""], ["ユキ|「あ、ごめん！」", "\"Oh, sorry!\""]],
+    [["ユキ|「ベース、うるさい？」", "\"Is the bass too loud?\""], ["アレックス|「ちょっとね。」", "\"A little.\""], ["ケンタ|「…ちょっとね。」", "\"…A little.\""], ["ユキ|「ごめんね。」", "\"Sorry.\""]]
   ]
 }

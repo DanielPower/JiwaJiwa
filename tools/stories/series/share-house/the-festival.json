@@ -1,15 +1,15 @@
 {
   "title": "The festival",
-  "plot": "A festival in the park: ramen, crowds, and talk of fireworks.",
+  "plot": "A summer festival in the park: Kenta buys two beers, Alex two ramen, and someone remembers Miho.",
+  "topic": "counters",
   "paragraphs": [
-    [["今夜は祭りだ。", "There's a festival tonight."]],
-    [["ユキ|「公園で祭りだよ。行く？」", "\"There's a festival in the park. Coming?\""], ["アレックス|「行く！」", "\"Yes!\""]],
-    [["ケンタ|「暑い…でも、行く。」", "\"Hot… but I'll go.\""]],
-    [["駅から、もう人が多い！", "It's already packed at the station!"], ["祭りだ！", "It's a festival!"]],
-    [["ケンタ|「水…水を買う。」", "\"Water… I'm buying water.\""], ["ケンタと、水を買った。", "Kenta and I bought water."]],
-    [["公園でラーメンを食べた。", "We ate ramen in the park."], ["祭りのラーメンも、うまい。", "Festival ramen is good too."]],
-    [["ミホさんも来た。", "Miho came too."]],
-    [["ミホ|「アレックスさん、花火を見ますか？」", "\"Alex, are you going to watch the fireworks?\""], ["アレックス|「花火？見たい！」", "\"Fireworks? I want to see them!\""]],
-    [["ミホ|「花火は、あっちで見ます。」", "\"We'll watch them from over there.\""]]
+    [["今夜は、祭りだ。", "There's a festival tonight."]],
+    [["ユキ|「公園で、祭りだよ。行く？」", "\"There's a festival in the park. Coming?\""], ["アレックス|「行く！」", "\"Yes!\""], ["ケンタ|「暑い…でも、行く。」", "\"Hot… but I'll go.\""]],
+    [["公園は、人が多くて、暑い。", "The park's crowded and hot."], ["祭りの店が、多い。", "There are stalls everywhere."]],
+    [["ケンタ|「あ、ビール！」", "\"Oh, beer!\""], ["ケンタ|「すみません、ビール、二つ！」", "\"Excuse me, two beers!\""]],
+    [["ユキ|「ケンタ、二つ？」", "\"Two, Kenta?\""], ["ケンタ|「一つは、アレックスの。」", "\"One's for Alex.\""], ["アレックス|「ケンタ…ありがとう！」", "\"Kenta… thanks!\""]],
+    [["アレックス|「すみません！ラーメン、二つ、お願いします！」", "\"Excuse me! Two ramen, please!\""], ["ユキ|「二つ？」", "\"Two?\""], ["アレックス|「一つは、ユキの！」", "\"One's for you!\""], ["ユキ|「…ありがとう。」", "\"…Thanks.\""]],
+    [["祭りのラーメンも、うまい。", "Festival ramen is good too."]],
+    [["ケンタ|「ミホさんのは？」", "\"What about Miho?\""], ["アレックス|「あ…」", "\"Oh…\""], ["アレックス|「すみません！もう一つ！」", "\"Excuse me! One more!\""]]
   ]
 }

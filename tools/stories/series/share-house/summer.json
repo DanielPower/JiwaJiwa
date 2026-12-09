@@ -1,14 +1,13 @@
 {
   "title": "Summer",
-  "plot": "Summer heat drives everyone into the konbini for water and beer.",
+  "plot": "Summer comes, too hot even for Kenta's games, and everyone hides in the konbini.",
   "paragraphs": [
-    [["夏だ。", "It's summer."], ["朝から暑い！", "It's already hot this morning!"]],
-    [["アレックス|「ユキ、暑い…」", "\"Yuki, it's so hot…\""], ["ユキ|「東京の夏は、暑いよ。」", "\"Tokyo summers are hot.\""]],
-    [["ケンタ|「…暑い。ゲームも、やりたくない。」", "\"…Hot. I don't even want to play games.\""]],
-    [["アレックス|「水、飲みたい！」", "\"I want some water!\""], ["ユキ|「コンビニに行く？」", "\"Konbini?\""], ["アレックス|「行く！」", "\"Yes!\""]],
-    [["コンビニに来た。", "We went to the konbini."], ["コンビニは暑くない！", "The konbini isn't hot!"]],
-    [["ケンタ|「ここ、いいね…」", "\"This place is nice…\""], ["ケンタ|「今日は、ここだ。」", "\"I'm staying here today.\""]],
-    [["コンビニで水を買った。", "We bought water at the konbini."], ["ビールも買った。", "And beer."]],
-    [["ユキ|「夏は、ビールがうまいね！」", "\"Beer's great in summer!\""], ["アレックス|「うまい！」", "\"So good!\""]]
+    [["夏だ。", "It's summer."], ["朝から、暑い！", "It's hot from the moment I wake up!"]],
+    [["アレックス|「ユキ、暑い…」", "\"Yuki, it's so hot…\""], ["ユキ|「東京の夏は、暑いよ。カナダより、暑い？」", "\"Tokyo summers are hot. Hotter than Canada?\""], ["アレックス|「暑い！」", "\"Way hotter!\""]],
+    [["ケンタ|「…暑い。ゲームも、やりたくない。」", "\"…Hot. I don't even want to play games.\""], ["アレックス|「ケンタが！？」", "\"You?!\""]],
+    [["アレックス|「水、飲みたい…」", "\"I need water…\""], ["ユキ|「コンビニに行く？」", "\"Konbini?\""], ["アレックス|「行く！」", "\"Yes!\""], ["ケンタ|「行く！」", "\"Yes!\""]],
+    [["コンビニに来た。", "We went to the konbini."], ["コンビニは、暑くない！", "The konbini isn't hot!"]],
+    [["ケンタ|「ここ、いいね…」", "\"This place is nice…\""], ["ケンタ|「今日は、ここでゲームやる。」", "\"I'm gaming here today.\""]],
+    [["コンビニで、水とビールを買った。", "We bought water and beer."], ["ユキ|「夏は、ビールがうまいね！」", "\"Beer's great in summer!\""], ["アレックス|「うまい！」", "\"So good!\""]]
   ]
 }

@@ -1,14 +1,13 @@
 {
   "title": "Cherry blossoms",
-  "plot": "The cherry blossoms are out, and the housemates go to see them in the park.",
+  "plot": "The cherry blossoms are out, and Yuki drags everyone to the park, Kenta too.",
   "paragraphs": [
     [["春の朝だ。", "A spring morning."], ["外が、きれいだ。", "It's beautiful outside."]],
-    [["駅の向こうは、公園だ。", "Past the station, there's a park."]],
-    [["公園の桜が、きれいだ。", "The cherry blossoms in the park are beautiful."]],
-    [["ユキ|「アレックス、公園の桜、きれいだよ！」", "\"Alex, the cherry blossoms in the park are beautiful!\""], ["アレックス|「桜？公園に行きたい！」", "\"Cherry blossoms? I want to go to the park!\""]],
+    [["ユキ|「アレックス、公園の桜、きれいだよ！」", "\"Alex, the cherry blossoms in the park are out!\""], ["アレックス|「桜？行きたい！」", "\"Cherry blossoms? I want to go!\""]],
     [["ケンタ|「…ゲーム、やってる。」", "\"…I'm in the middle of a game.\""], ["ユキ|「ケンタも行くよ！」", "\"You're coming too, Kenta!\""]],
-    [["公園に来た。", "We came to the park."], ["人が多い！", "So many people!"], ["ビールを飲んでる人も多い。", "Lots of people are drinking beer, too."]],
-    [["桜、桜、桜。", "Cherry blossoms, everywhere."], ["春の日本は、きれいだ。", "Japan in spring is beautiful."]],
-    [["ケンタ|「…きれいだね。」", "\"…It's pretty, huh.\""]]
+    [["駅の向こうの公園に来た。", "We went to the park past the station."], ["人が多い！", "So many people!"]],
+    [["公園で、ビールを飲んでる人も多い。", "Lots of people are drinking beer in the park, too."], ["アレックス|「朝から、ビール！？」", "\"Beer, in the morning?!\""], ["ユキ|「春だよ。」", "\"It's spring.\""]],
+    [["桜、桜、桜。", "Cherry blossoms everywhere."]],
+    [["ケンタ|「…きれいだね。」", "\"…It's pretty, huh.\""], ["ユキ|「でしょ？」", "\"Told you.\""]]
   ]
 }

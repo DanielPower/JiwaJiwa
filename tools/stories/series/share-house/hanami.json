@@ -1,15 +1,14 @@
 {
   "title": "Hanami",
-  "senses": {"撮る": "to take (a photograph)"},
-  "plot": "Hanami with Miho under the cherry blossoms, and photos; Kenta stays in his room gaming.",
+  "plot": "Hanami with Yuki and Miho under the cherry blossoms; Kenta stays in his room gaming.",
   "paragraphs": [
     [["今日は休みだ。", "It's my day off."], ["ユキと、朝から公園でミホさんを待っている。", "Yuki and I have been in the park since morning, waiting for Miho."]],
     [["春の公園は、いい。", "The park in spring is lovely."], ["桜は、今日もきれいだ。", "The cherry blossoms are beautiful again today."]],
     [["ミホさんが来た。", "Miho came."]],
     [["ミホ|「アレックスさん、桜は好きですか？」", "\"Alex, do you like cherry blossoms?\""], ["アレックス|「好きです！」", "\"I do!\""]],
-    [["ミホ|「ユキさんも、桜は好きですか？」", "\"Do you like them too, Yuki?\""], ["ユキ|「好きだよ！」", "\"I love them!\""]],
-    [["アレックス|「写真、撮りたい！」", "\"I want to take a picture!\""], ["ユキ|「いいね！ここで撮って！」", "\"Sure! Take it here!\""]],
-    [["ミホ|「ケンタさんは、どこですか？」", "\"Where's Kenta?\""], ["ユキ|「…部屋で、ゲームやってる。」", "\"…In his room, playing games.\""]],
-    [["友達の写真も、撮った。", "I took pictures of my friends, too."]]
+    [["ミホ|「ケンタさんは？」", "\"Where's Kenta?\""], ["ユキ|「…部屋で、ゲームやってる。」", "\"…In his room, playing games.\""]],
+    [["ユキ|「アレックス、日本の春は、桜を見たり、ビールを飲んだりするよ。」", "\"Spring in Japan is looking at the blossoms, drinking beer, that kind of thing.\""], ["アレックス|「いいね！」", "\"Sounds good!\""]],
+    [["ミホ|「ビール、買いました！」", "\"I bought beer!\""]],
+    [["友達と、春の公園。", "Friends, and the park in spring."], ["いい日だ。", "A good day."]]
   ]
 }

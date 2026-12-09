@@ -1,14 +1,15 @@
 {
   "title": "Rain on the sakura",
-  "plot": "On a rainy day Alex and Yuki visit the empty park, and Alex gets a photo of the sakura in the rain.",
+  "plot": "On a rainy day Alex and Yuki visit the empty park, and the falling blossoms are worth a photo.",
+  "senses": {"撮る": "to take (a photograph)"},
   "paragraphs": [
     [["今日は、雨が降ってる。", "It's raining today."]],
     [["アレックス|「桜は？」", "\"What about the sakura?\""], ["ユキ|「雨だね…」", "\"It's raining, huh…\""]],
-    [["アレックス|「公園に行きたい！」", "\"I want to go to the park!\""], ["ユキ|「雨だよ？」", "\"In the rain?\""]],
-    [["ユキと、公園に来た。", "Yuki and I came to the park."], ["雨が、まだ降ってる。", "It's still raining."], ["人は多くない。", "Hardly anyone there."]],
-    [["雨の桜も、きれいだ。", "Sakura in the rain is pretty too."]],
-    [["ユキ|「春の雨、好き？」", "\"Do you like spring rain?\""], ["アレックス|「好き！」", "\"I do!\""]],
-    [["アレックス|「ここで写真、撮る！」", "\"I'm taking a photo here!\""], ["ユキ|「いいね。撮って。」", "\"Nice. Go for it.\""]],
+    [["アレックス|「公園に行きたい！」", "\"I want to go to the park!\""], ["ユキ|「雨だよ？」", "\"In the rain?\""], ["アレックス|「雨の桜も、見たい！」", "\"I want to see the sakura in the rain too!\""]],
+    [["ユキと、公園に来た。", "Yuki and I came to the park."], ["人は多くない。", "Hardly anyone there."]],
+    [["桜も、降ってる。", "The blossoms are falling too."]],
+    [["アレックス|「…きれい。」", "\"…Beautiful.\""], ["ユキ|「雨の桜も、いいね。」", "\"The sakura's nice in the rain too.\""]],
+    [["アレックス|「ここで、写真、撮る！」", "\"I'm taking a photo here!\""], ["ユキ|「いいね。撮って。」", "\"Nice. Go for it.\""]],
     [["雨の桜の写真を撮った。", "I got a photo of the sakura in the rain."], ["いい写真だ。", "It's a good one."]]
   ]
 }
