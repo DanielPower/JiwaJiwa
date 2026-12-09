@@ -43,6 +43,9 @@ private val SHAPE = RoundedCornerShape(2.dp)
 fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, kanaDays: Set<Long>, today: Long) {
     var selected by remember(today) { mutableStateOf<Long?>(null) }
     val max = answersPerDay.values.maxOrNull() ?: 0
+    val first = remember(answersPerDay, readDays, kanaDays) {
+        (answersPerDay.filterValues { it > 0 }.keys + readDays + kanaDays).minOrNull()
+    }
     val empty = MaterialTheme.colorScheme.surfaceVariant
     val full = MaterialTheme.colorScheme.primary
 
@@ -55,13 +58,13 @@ fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, kanaDays: S
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val weeks = ((maxWidth + GAP) / (CELL + GAP)).toInt().coerceIn(1, 53)
-            // Sunday = 0, so today's row is its day of week.
-            val todayRow = LocalDate.ofEpochDay(today).dayOfWeek.value % 7
-            val firstDay = today - todayRow - 7L * (weeks - 1)
+            val fit = ((maxWidth + GAP) / (CELL + GAP)).toInt().coerceIn(1, 53)
+            val window = heatmapWindow(first, today, fit)
+            val weeks = window.weeks
+            val firstDay = window.firstDay
             val days = (today - firstDay).toInt() + 1
             val studied = (firstDay..today).count { (answersPerDay[it] ?: 0) > 0 || it in readDays || it in kanaDays }
-            val chart = Modifier.fillMaxWidth().chart(studyDaysSummary(studied, weeks)) { at, _ ->
+            val chart = Modifier.fillMaxWidth().chart(studyDaysSummary(studied, window.shownWeeks)) { at, _ ->
                 val day = firstDay + nearestDay(at.x, at.y, (CELL + GAP).toPx(), GAP.toPx(), days)
                 selected = if (selected == day) null else day
             }
@@ -70,7 +73,7 @@ fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, kanaDays: S
                     Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
                         for (row in 0 until 7) {
                             val day = firstDay + week * 7L + row
-                            if (day > today) {
+                            if (day > today || (first != null && day < first)) {
                                 Spacer(Modifier.size(CELL))
                             } else {
                                 Cell(
@@ -144,4 +147,24 @@ internal fun studyDaysSummary(studied: Int, weeks: Int): String {
         else -> "$studied study days"
     }
     return "Chart: $days in $span"
+}
+
+/** The weeks the study days grid draws: [weeks] columns from the Sunday [firstDay], [shownWeeks] of them up to this week and any others still to come. */
+internal data class HeatmapWindow(val firstDay: Long, val weeks: Int, val shownWeeks: Int)
+
+/** Fewest weeks drawn while there's less history than that. */
+internal const val MIN_HEATMAP_WEEKS = 8
+
+/**
+ * Starts at the week of the first study day, [first], until there are [MIN_HEATMAP_WEEKS] to show, so a new
+ * learner isn't given months of empty squares; after that the latest [fit] weeks, ending with this one (#1330).
+ */
+internal fun heatmapWindow(first: Long?, today: Long, fit: Int): HeatmapWindow {
+    // Sunday = 0, so a day's row is its day of week.
+    fun sunday(day: Long) = day - LocalDate.ofEpochDay(day).dayOfWeek.value % 7
+    val thisWeek = sunday(today)
+    val span = if (first == null) 1 else ((thisWeek - sunday(first)) / 7).toInt() + 1
+    val weeks = maxOf(span, MIN_HEATMAP_WEEKS).coerceAtMost(fit)
+    val shown = span.coerceAtMost(weeks)
+    return HeatmapWindow(if (shown == span) thisWeek - 7L * (span - 1) else thisWeek - 7L * (weeks - 1), weeks, shown)
 }
