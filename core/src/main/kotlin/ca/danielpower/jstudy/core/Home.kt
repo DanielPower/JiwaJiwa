@@ -734,9 +734,18 @@ data class StoryTotals(val chapters: Int, val lessons: Int = 0, val kana: Int = 
     companion object {
         /**
          * The words a story started: those its chapters use ([own]) that the learner started by reading ([startedByStory]),
-         * not counting any an earlier story ([earlier]) used first, as that story started them.
+         * not counting any in chapters they read before it ([earlier], from [readBefore]), as those started them.
          */
         fun wordsStarted(own: Collection<Long>, earlier: Set<Long>, startedByStory: Set<Long>): Int =
             own.toSet().count { it in startedByStory && it !in earlier }
+
+        /**
+         * The words of the chapters read before the story's first was, by read time ([readAt], by chapter id): the order the
+         * learner read in, not the catalog's. [wordsOf] gives a chapter's words; the story's own chapters ([own]) are never "before".
+         */
+        fun readBefore(readAt: Map<String, Long>, own: Set<String>, wordsOf: (String) -> Collection<Long>): Set<Long> {
+            val first = own.mapNotNull { readAt[it] }.minOrNull() ?: Long.MAX_VALUE
+            return readAt.filter { (id, at) -> id !in own && at < first }.keys.flatMapTo(HashSet()) { wordsOf(it) }
+        }
     }
 }

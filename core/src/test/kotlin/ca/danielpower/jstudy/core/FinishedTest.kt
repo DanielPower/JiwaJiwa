@@ -75,6 +75,16 @@ class StoryTotalsTest {
     }
 
     @Test
+    fun `words read in an earlier chapter by read time aren't the story's, whatever the catalog order`() {
+        // "late" comes first in the catalog but was read after "band"; "mine" is the story's own.
+        val words = mapOf("late/1" to listOf(1L, 2L), "band/1" to listOf(2L, 3L), "mine/1" to listOf(3L, 4L, 5L))
+        val readAt = mapOf("band/1" to 100L, "mine/1" to 200L, "late/1" to 300L)
+        val earlier = StoryTotals.readBefore(readAt, setOf("mine/1")) { words.getValue(it) }
+        assertEquals(setOf(2L, 3L), earlier)
+        assertEquals(2, StoryTotals.wordsStarted(words.getValue("mine/1"), earlier, setOf(3L, 4L, 5L)))
+    }
+
+    @Test
     fun `the warm-ups say how many kana they taught`() {
         assertEquals("Your first 25 kana", StoryTotals(5, 0, 25).line())
     }
