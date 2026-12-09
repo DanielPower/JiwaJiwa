@@ -281,8 +281,8 @@ internal fun warmUpsDoneContent(done: WarmUpsDone, kana: KanaCounts?, pine: Colo
     pine,
     "${shortName(done.next)} tomorrow",
     listOfNotNull(
-        warmUpStopLine(done.newKana, done.offer.kind, done.offer.resumesTomorrow),
-        // After a break nothing new came today, so there are no new kana to check tomorrow (#1247).
+        warmUpStopLine(done.newKana, done.offer.kind),
+        // After a break nothing new has come yet, so there are no new kana to check tomorrow (#1247).
         kanaCheckLine(kana) ?: "Today's kana come back tomorrow for a quick check".takeIf { done.offer.kind != KanaOffer.Kind.AWAY },
     ).joinToString("\n"),
     null,

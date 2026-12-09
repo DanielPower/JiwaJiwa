@@ -295,15 +295,17 @@ version 9 deleted the old kana cards):
   After a break (#1247): kana whose check fell due before today, with a
   whole study day since the last with kana answered, are a lapse (core
   `KanaState.lapsedOn`, saved before the day's first answer as the
-  `kana_lapse` value). That day brings in no new set, "Learn 5 more" or
-  warm-up row, nor does each day after until, by the day before, at least
-  three in four of them were answered right first time on a day
-  (`KanaRules.lapseSettled`); new kana come back the next day. Kana the
-  daily cap held back while you practised, an ordinary day 2 and a missed
-  evening check aren't a break. The sitting that checks them ends saying
-  why ("After a break, today is for the kana you've met already…"), as do
-  Home's card and "Good for today" before a warm-up; the Read tab still
-  opens any warm-up.
+  `kana_lapse` value). New kana (a set, "Learn 5 more", a warm-up's row)
+  wait until at least three in four of them have been answered right
+  first time on a day (`KanaRules.lapseSettled`): checks that do it open
+  the day's set in the same sitting, as SLOW_POOL's hold does, so a
+  learner who practises every other day keeps moving; fewer, and the set
+  waits for a day that brings them back (Lesson Planner's review). Kana
+  the daily cap held back while you practised, an ordinary day 2 and a
+  missed evening check aren't a break. Nothing promises the set meanwhile;
+  the sitting that checks them and falls short says why ("After a break,
+  today starts with the kana you've met already…"), as do Home's card and
+  "Good for today" before a warm-up; the Read tab still opens any warm-up.
 - Multiple choice, four answers, mostly kana → sound, one in four sound →
   kana. Wrong answers come from past mix-ups, lookalikes (`KanaLooks`),
   voicing pairs and similar sounds, never one that sounds the same.

@@ -26,6 +26,43 @@ class KanaBreakTest {
     /** The vowels and the k row met on [day], answered nowhere since. */
     private val metOnDayOne = learning(row("あ") + row("か"), introduced = day, last = day, lateCheckAt = noon(day) + 3 * 3_600_000L)
 
+    /**
+     * One visit to kana practice on [d], as the app runs it: the lapse saved before the first answer, a sitting
+     * from Home, and on into today's sets while the sitting goes on. Every answer is right and quick, except the
+     * first ask today of any kana [miss] picks. Returns the progress after, and how the last sitting ended.
+     */
+    private fun visit(start: KanaState, d: Long, miss: (String) -> Boolean = { false }): Pair<KanaState, AfterSitting.Done> {
+        val now = noon(d)
+        var state = start.lapsedOn(d).takeIf { it.isNotEmpty() }?.let { start.copy(lapse = KanaLapse(d, it)) } ?: start
+        val asked = HashSet<String>()
+        var more = false
+        while (true) {
+            val opens = more || state.setOpens(d, now)
+            val set = if (opens) state.nextSet().orEmpty().mapNotNull { KanaCourse.unit(it) } else emptyList()
+            val plan = state.sittingPlan(d, now, more = more, withSet = true, warmUp = false, goingOn = more, opensSet = set.isNotEmpty())
+            val session = KanaSession(state, d, now, set, random = Random(d))
+            val firstRight = HashSet<String>()
+            while (true) {
+                val q = session.next() ?: break
+                val text = q.unit.text
+                val first = asked.add(text)
+                val wrong = first && miss(text)
+                if (first && !wrong) firstRight += text
+                session.answer(q, if (wrong) q.options.first { it != q.answer } else q.answer, 1000, now)
+            }
+            val lapse = state.lapse?.let { l -> l.copy(firstRight = l.firstRight + firstRight.filter { it in l.kana }.associateWith { (l.firstRight[it].orEmpty() + d) }) }
+            state = state.copy(
+                progress = state.progress + session.practised.associateWith { session.progress(it) },
+                kanaDays = state.kanaDays + d,
+                lapse = lapse,
+            )
+            when (val next = state.afterSitting(plan, d, now, session.practised)) {
+                AfterSitting.GoOn -> more = true
+                is AfterSitting.Done -> return state to next
+            }
+        }
+    }
+
     @Test
     fun `day 2 is an ordinary day, whether or not day 1's evening check was done`() {
         val today = day + 1
@@ -40,82 +77,79 @@ class KanaBreakTest {
     }
 
     @Test
-    fun `checks left over a missed day hold back new kana the whole day`() {
+    fun `checks left over a missed day come before any new kana, and nothing promises them`() {
         val today = day + 2
         val s = state(metOnDayOne, setOf(day))
         assertEquals((row("あ") + row("か")).toSet(), s.lapsedOn(today))
         assertTrue(s.away(today))
         assertTrue(s.todaysSets(today).isEmpty())
         assertFalse(s.setOpens(today, noon(today)))
-        assertFalse(s.setHeld(today, noon(today)))
         assertEquals(0, s.extraNew(today))
         val counts = s.counts(today, noon(today))
         assertEquals(0, counts.new)
         assertEquals(0, counts.held)
         assertEquals(10, counts.check)
-        // No "Learn 5 more", and no more warm-ups: the offer isn't made, and says why.
+        // The sitting starts on the checks alone, ready to open the set once they're back.
+        val plan = s.sittingPlan(today, noon(today), more = false, withSet = true, warmUp = false, goingOn = false, opensSet = false)
+        assertEquals(SittingPlan(awayHeld = true), plan)
+        // No "Learn 5 more" and no more warm-ups meanwhile: the offer isn't made, and says why.
         val offer = s.offer(today, 5)
         assertEquals(KanaOffer.Kind.AWAY, offer.kind)
         assertFalse(offer.made)
         assertEquals(offer, s.stopOffer(today, 5))
-        // Once the day's first answer is in, the lapse saved then keeps the hold, however the checks go.
-        val answered = state(learning(row("あ") + row("か"), introduced = day, last = today), setOf(day, today), KanaLapse(today, s.lapsedOn(today), (row("あ") + row("か")).associateWith { setOf(today) }))
-        assertTrue(answered.away(today))
-        assertTrue(answered.todaysSets(today).isEmpty())
-        assertTrue(answered.awayEndsTomorrow(today))
-        assertFalse(answered.away(today + 1))
-        assertEquals(row("さ"), answered.todaysSets(today + 1).first().kana)
+        assertEquals("After a break, today starts with the kana you've met already. New kana come once most of them are right.", offer.line)
     }
 
     @Test
-    fun `a sitting run on the return day brings in nothing new, and its end says why once`() {
+    fun `checks that bring most of them back open the day's set in the same sitting`() {
         val today = day + 4
-        val s = state(metOnDayOne, setOf(day))
-        val plan = s.sittingPlan(today, noon(today), more = false, withSet = true, warmUp = false, goingOn = false, opensSet = s.setOpens(today, noon(today)))
-        assertEquals(SittingPlan(), plan)
-        val session = KanaSession(s, today, noon(today), emptyList(), random = Random(3))
-        while (true) {
-            val q = session.next() ?: break
-            session.answer(q, q.answer, 1000, noon(today))
-        }
-        val after = state(
-            (s.progress.keys).associateWith { session.progress(it) },
-            setOf(day, today),
-            KanaLapse(today, s.lapsedOn(today), session.practised.associateWith { setOf(today) }),
-        )
-        val done = assertIs<AfterSitting.Done>(after.afterSitting(plan, today, noon(today), session.practised))
-        assertEquals(0, done.more)
-        assertEquals(KanaOffer.Kind.AWAY, done.offer?.kind)
-        assertEquals(
-            "After a break, today is for the kana you've met already. Most are back, so new kana come again tomorrow.",
-            done.offer?.line,
-        )
-        // A later sitting that day, checking none of them, says nothing more.
-        assertEquals(AfterSitting.Done(0), after.afterSitting(plan, today, noon(today) + 3_600_000L, emptyList()))
+        val (after, done) = visit(state(metOnDayOne, setOf(day)), today)
+        assertEquals(row("さ").size, after.newOn(today))
+        assertFalse(after.away(today))
+        assertTrue(done.offer?.kind != KanaOffer.Kind.AWAY)
+        // Eight of ten right first time is most.
+        val eight = (row("あ") + row("か")).take(8).toSet()
+        val (most, _) = visit(state(metOnDayOne, setOf(day)), today) { it !in eight }
+        assertEquals(row("さ").size, most.newOn(today))
     }
 
     @Test
-    fun `most right first time brings new kana back the next day, and fewer keeps them waiting`() {
-        val lapsed = (row("あ") + row("か")).toSet()
-        val back = day + 5
-        val progress = learning(lapsed.toList(), introduced = day, last = back)
-        // Eight of ten right first time: two left is within one in four.
-        val eight = state(progress, setOf(day, back), KanaLapse(back, lapsed, lapsed.take(8).associateWith { setOf(back) }))
-        assertTrue(eight.away(back))
-        assertFalse(eight.away(back + 1))
-        // Seven of ten: three left, so tomorrow waits too.
-        val seven = KanaLapse(back, lapsed, lapsed.take(7).associateWith { setOf(back) })
-        val s7 = state(progress, setOf(day, back), seven)
-        assertFalse(s7.awayEndsTomorrow(back))
-        assertTrue(s7.away(back + 1))
-        assertEquals(
-            "After a break, today is for the kana you've met already. New kana come again the day after most of them are right.",
-            s7.offer(back, 5).line,
-        )
-        // Tomorrow one of the three is right first time: new kana come the day after.
-        val nextDay = state(progress, setOf(day, back, back + 1), seven.copy(firstRight = seven.firstRight + (lapsed.drop(7).first() to setOf(back + 1))))
-        assertTrue(nextDay.away(back + 1))
-        assertFalse(nextDay.away(back + 2))
+    fun `checks that don't end the sitting saying why, and the set waits for a day that brings them back`() {
+        val today = day + 4
+        // Seven of ten right first time: not most.
+        val seven = (row("あ") + row("か")).take(7).toSet()
+        val (after, done) = visit(state(metOnDayOne, setOf(day)), today) { it !in seven }
+        assertEquals(0, after.newOn(today))
+        assertEquals(0, done.more)
+        assertEquals(KanaOffer(0, KanaOffer.Kind.AWAY), done.offer)
+        assertTrue(after.away(today))
+        // A later sitting that day, checking none of them, says nothing more.
+        val plan = after.sittingPlan(today, noon(today), more = false, withSet = true, warmUp = false, goingOn = false, opensSet = false)
+        assertEquals(AfterSitting.Done(0), after.afterSitting(plan, today, noon(today) + 3_600_000L, emptyList()))
+        // The next day isn't a new break, but the set still waits on the three: right this time, it opens.
+        assertTrue(after.away(today + 1))
+        val (next, _) = visit(after, today + 1)
+        assertEquals(row("さ").size, next.newOn(today + 1))
+    }
+
+    @Test
+    fun `a learner who practises every other day keeps getting new kana for two weeks`() {
+        var s = visit(state(emptyMap(), emptySet()), day).first
+        for (d in (day + 2)..(day + 14) step 2) {
+            assertTrue(s.lapsedOn(d).isNotEmpty(), "day ${d - day} follows a day off with checks overdue")
+            s = visit(s, d).first
+            assertTrue(s.newOn(d) > 0, "day ${d - day} brings new kana")
+        }
+    }
+
+    @Test
+    fun `a learner who practises every third day keeps getting new kana for two weeks`() {
+        var s = visit(state(emptyMap(), emptySet()), day).first
+        for (d in (day + 3)..(day + 15) step 3) {
+            assertTrue(s.lapsedOn(d).isNotEmpty(), "day ${d - day} follows days off with checks overdue")
+            s = visit(s, d).first
+            assertTrue(s.newOn(d) > 0, "day ${d - day} brings new kana")
+        }
     }
 
     @Test

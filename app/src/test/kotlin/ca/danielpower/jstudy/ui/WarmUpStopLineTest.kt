@@ -37,14 +37,8 @@ class WarmUpStopLineTest {
     fun saysNothingWhenTodayBroughtNoNewKana() = assertNull(warmUpStopLine(0))
 
     @Test
-    fun afterABreakSaysWhyNothingNewComesEvenWithNoNewKanaToday() {
-        assertEquals(
-            "After a break, today is for the kana you've met already. New kana come again the day after most of them are right.",
-            warmUpStopLine(0, KanaOffer.Kind.AWAY),
-        )
-        assertEquals(
-            "After a break, today is for the kana you've met already. Most are back, so new kana come again tomorrow.",
-            warmUpStopLine(0, KanaOffer.Kind.AWAY, resumesTomorrow = true),
-        )
-    }
+    fun afterABreakSaysWhyNothingNewComesEvenWithNoNewKanaToday() = assertEquals(
+        "After a break, today starts with the kana you've met already. New kana come once most of them are right.",
+        warmUpStopLine(0, KanaOffer.Kind.AWAY),
+    )
 }
