@@ -5,9 +5,9 @@ import kotlin.test.assertEquals
 
 /** A story that continues another lists the people met there ([markCarriedCast], #1312). */
 class CarriedCastTest {
-    private fun story(id: String, who: String?, read: Boolean, continues: String? = null): SeriesEntry {
+    private fun story(id: String, who: String?, read: Boolean, continues: String? = null, after: String? = continues): SeriesEntry {
         val meets = listOfNotNull(who?.let { CastMember(it, "") })
-        val series = PathSeries(id, id, "", emptyList(), listOf(Chapter(PathStory("$id/1", "$id 1", "", emptyList()), 1, null, meets)), continues = continues)
+        val series = PathSeries(id, id, "", listOfNotNull(after), listOf(Chapter(PathStory("$id/1", "$id 1", "", emptyList()), 1, null, meets)), continues = continues)
         return SeriesEntry(series, series.chapters.map { c ->
             ChapterEntry(series, c, StoryRow(0, c.story.id, readAt = if (read) 1L else null), StepGap(emptyList(), emptyList(), 3), null)
         })
@@ -23,6 +23,27 @@ class CarriedCastTest {
     fun `a reader who skipped the story before it sees nobody they haven't met`() {
         val path = markCarriedCast(listOf(story("house", "ユキ", read = false), story("snow", null, read = false, continues = "house")))
         assertEquals(emptyList(), path[1].cast)
+    }
+
+    @Test
+    fun `someone met further back than the story it continues is listed too`() {
+        // Summer to Snow continues The Share House, which only follows Ramen Night, which follows Arrival, where ユキ is met.
+        val path = markCarriedCast(listOf(
+            story("arrival", "ユキ", read = true), story("ramen", "店長", read = true, after = "arrival"),
+            story("house", "ケンタ", read = true, after = "ramen"), story("snow", null, read = false, continues = "house"),
+        ))
+        assertEquals(listOf("ユキ", "店長", "ケンタ"), path[3].cast.map { it.name })
+        // A story that only follows another is a new one, and lists its own people.
+        assertEquals(listOf("ケンタ"), path[2].cast.map { it.name })
+    }
+
+    @Test
+    fun `a story in between that wasn't read brings nobody, and the ones further back still do`() {
+        val path = markCarriedCast(listOf(
+            story("arrival", "ユキ", read = true), story("ramen", "店長", read = false, after = "arrival"),
+            story("house", "ケンタ", read = true, after = "ramen"), story("snow", null, read = false, continues = "house"),
+        ))
+        assertEquals(listOf("ユキ", "ケンタ"), path[3].cast.map { it.name })
     }
 
     @Test

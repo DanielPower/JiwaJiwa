@@ -20,6 +20,7 @@ import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.StudyClock
 import ca.danielpower.jstudy.core.StudySettings
 import ca.danielpower.jstudy.core.ChapterEntry
+import ca.danielpower.jstudy.data.CastNames
 import ca.danielpower.jstudy.data.WarmUpsDone
 import ca.danielpower.jstudy.data.Dashboard
 import ca.danielpower.jstudy.data.LinePreview
@@ -318,7 +319,7 @@ sealed interface Screen {
 
     /** A story with more than one chapter: its chapters, and why one is locked once you tap it. */
     /** [lines] and [visit] as for [Stories]. */
-    data class Series(val entry: SeriesEntry, val lock: LockInfo? = null, val lines: Map<String, LinePreview> = emptyMap(), val visit: Long = 0) : Screen
+    data class Series(val entry: SeriesEntry, val lock: LockInfo? = null, val lines: Map<String, LinePreview> = emptyMap(), val visit: Long = 0, val cast: CastNames? = null) : Screen
 
     data class StoryReader(
         val reading: StoryReading,

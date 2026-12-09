@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import ca.danielpower.jstudy.core.RubyPiece
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -30,7 +31,7 @@ class SeriesHeaderTest {
             WithDefaultFonts {
                 CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
                     JStudyTheme(ThemeMode.LIGHT) {
-                        SeriesHeader("The Share House", "Alex's year in Tokyo, from spring to his flight home.", cast, true, "Chapters · 3 of 24 read", onBack)
+                        SeriesHeader("The Share House", "Alex's year in Tokyo, from spring to his flight home.", cast.map { CastName(listOf(listOf(RubyPiece(it, null))), it) }, true, "Chapters · 3 of 24 read", onBack)
                     }
                 }
             }

@@ -1148,7 +1148,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   Chapters at your level or new behind you don't count as unread, and
   once you've read some of both it isn't said.
 - A story with one chapter opens straight to it; one with more has a page
-  listing its chapters and the people met so far. Its header is kept short (#869): Back
+  listing its chapters and the people met so far (a story that `continues` another lists everyone met in the chapters read of every story before it, #1450; each name with furigana and romaji as a speaker's label has them). Its header is kept short (#869): Back
   beside the title, the blurb, the people on one line that slides sideways (wrapping at large
   text), and it scrolls away with the list (`SeriesHeader`). Titles are English, with
   Japanese where it fits. Chapters and grammar pages are saved in the

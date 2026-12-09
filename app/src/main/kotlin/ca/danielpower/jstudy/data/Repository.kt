@@ -6,6 +6,7 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
+import ca.danielpower.jstudy.core.CastMember
 import ca.danielpower.jstudy.core.Answer
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.PartOfSpeech
@@ -909,6 +910,8 @@ class Repository internal constructor(
     fun warmUpKana(story: StoryRef): Pair<List<String>, KanaLesson?>? = kanaStore.warmUpKana(story)
 
     fun firstLines(chapters: List<ChapterEntry>): Map<String, LinePreview> = reader.firstLines(chapters)
+
+    fun castNames(cast: List<CastMember>): CastNames = reader.castNames(cast)
 
     /**
      * Finishing a path story: each word due for review that you read without

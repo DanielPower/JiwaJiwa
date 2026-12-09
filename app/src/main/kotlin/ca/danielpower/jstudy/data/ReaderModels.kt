@@ -95,6 +95,12 @@ data class LinePreview(
     val said: String,
 )
 
+/**
+ * The people on a story page's "People so far": each one's name as words, so it shows the furigana and romaji a
+ * speaker's label would for you, as [reading] decides them (#1450).
+ */
+data class CastNames(val names: List<List<ReadingWord>>, val reading: StoryReading)
+
 /** A saved story split into words, with what's needed to show each one. Its English title isn't read. */
 data class StoryReading(
     val story: SavedStory,

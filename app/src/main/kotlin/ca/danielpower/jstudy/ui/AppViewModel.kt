@@ -838,7 +838,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     private fun showSeries(id: String, visit: Long? = null, lock: LockInfo? = null) {
         val entry = repo.warmUpsAside()?.takeIf { it.series.id == id } ?: repo.storyPath().firstOrNull { it.series.id == id } ?: return showStories()
         val kept = visit ?: (_screen.value as? Screen.Series)?.takeIf { it.entry.series.id == id }?.visit ?: ++visits
-        _screen.value = Screen.Series(entry, lines = repo.firstLines(entry.chapters.filter { it.ready || it.read }), visit = kept, lock = lock)
+        _screen.value = Screen.Series(entry, lines = repo.firstLines(entry.chapters.filter { it.ready || it.read }), visit = kept, lock = lock, cast = repo.castNames(entry.cast))
     }
 
     /** Home's Waiting card (#800): the story's page, or Read for a one-chapter story, with why [chapter] is locked. */
