@@ -874,8 +874,11 @@ class KanaDrillTest {
     fun `every kana from the handakuten rows on has a hand-picked example or none, never the app's pick`() {
         val from = KanaCourse.sets.indexOfFirst { it.lesson == KanaLesson.HANDAKUTEN }
         val hiragana = KanaCourse.sets.drop(from).filter { it.script == Script.HIRAGANA }.flatMap { it.kana }
+        // Katakana's ゜ row comes after its ゛ rows, so it's picked by its mark, with every two-kana unit after it.
+        val handakuten = { kana: String -> java.text.Normalizer.normalize(kana, java.text.Normalizer.Form.NFD).endsWith("\u309A") }
         val katakana = KanaCourse.sets.filter { it.script == Script.KATAKANA }.flatMap { it.kana }
-            .filter { it.length == 2 || it in setOf("パ", "ピ", "プ", "ペ", "ポ") }
+            .filter { it.length == 2 || handakuten(it) }
+        assertEquals(listOf("パ", "ピ", "プ", "ペ", "ポ"), katakana.filter { it.length == 1 })
         for (kana in hiragana + katakana) assertTrue(KanaCourse.handPicked(kana), kana)
         // Words a beginner meets (#1448), not the mimetic ones the dictionary's pick gave.
         assertEquals("きょう", KanaCourse.examples["きょ"]?.first)

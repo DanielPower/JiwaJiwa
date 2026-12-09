@@ -248,7 +248,7 @@ object KanaCourse {
         "パ" to ("パン" to "bread"), "ピ" to ("ピアノ" to "piano"), "プ" to ("プレゼント" to "present"),
         "ペ" to ("ペン" to "pen"), "ポ" to ("ポスター" to "poster"),
         "キャ" to ("キャラ" to "character"), "キュ" to ("バーベキュー" to "barbecue"),
-        "シャ" to ("シャツ" to "shirt"), "ショ" to ("マンション" to "apartment building"),
+        "シャ" to ("シャツ" to "shirt"), "シュ" to ("シューズ" to "shoes"), "ショ" to ("マンション" to "apartment building"),
         "チャ" to ("チャンス" to "chance"), "チュ" to ("シチュー" to "stew"), "チョ" to ("チョコ" to "chocolate"),
         "ニュ" to ("ニュース" to "news"),
         "ミュ" to ("ミュージシャン" to "musician"),
@@ -260,7 +260,7 @@ object KanaCourse {
         "ファ" to ("ファン" to "fan"), "フィ" to ("オフィス" to "office"), "フェ" to ("カフェ" to "café"), "フォ" to ("フォーク" to "fork"),
         "ティ" to ("パーティー" to "party"), "ディ" to ("ディナー" to "dinner"), "トゥ" to ("タトゥー" to "tattoo"),
         "シェ" to ("シェアハウス" to "share house"), "チェ" to ("チェック" to "check"), "ジェ" to ("プロジェクト" to "project"),
-        "ウィ" to ("ハロウィン" to "Halloween"), "ウェ" to ("ウェブ" to "web"),
+        "ウィ" to ("ハロウィン" to "Halloween"), "ウェ" to ("ウェブ" to "web"), "ウォ" to ("ウォーキング" to "walking"),
     )
 
     /**

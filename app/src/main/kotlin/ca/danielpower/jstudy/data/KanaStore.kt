@@ -134,8 +134,9 @@ internal class KanaStore(
 
     /**
      * A word with each kana in it, and what it means, for introducing a new
-     * set: "い in いえ, house". The plain kana have hand-picked words, or
-     * none ([KanaCourse.handPicked]); for the rest, only a word a learner
+     * set: "い in いえ, house". The plain kana and every kana from the ゜
+     * rows on have hand-picked words, or none ([KanaCourse.handPicked]);
+     * for the ゛ rows' kana, only a word a learner
      * can read with this set and the kana they've practised, and never one
      * of [KanaCourse.notExamples]: from the first stories if one is, else a
      * common word from the dictionary, else none.
@@ -143,7 +144,7 @@ internal class KanaStore(
     fun kanaExamples(texts: Collection<String>): Map<String, KanaExample> {
         val kana = kanaState()
         val out = HashMap<String, KanaExample>()
-        // The plain kana and a few others have hand-picked words; the rest come from the stories or the dictionary.
+        // Most kana have hand-picked words (or none); the ゛ rows' come from the stories or the dictionary.
         for (t in texts) KanaCourse.examples[t]?.let { (word, meaning) -> out[t] = KanaExample(word, word, meaning) }
         val left = texts.filterTo(HashSet()) { it !in out && !KanaCourse.handPicked(it) }
         // Before the learner has met the word: its core meaning, not a story's pin (#808).
