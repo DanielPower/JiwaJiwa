@@ -240,6 +240,18 @@ data class StoryReading(
         }
     }
 
+    /** Each of those with the pattern of the point it's drawn for, as ほうが is for ～のほうが. */
+    private val teachingUses: List<Pair<String, String>> by lazy {
+        if (newPoints.isEmpty()) return@lazy emptyList()
+        paragraphs.flatMap { words ->
+            words.flatMapIndexed { i, word ->
+                word.grammar.map { it.point }.filter { it.id in newPoints }.distinct().mapNotNull { point ->
+                    word.grammarChars(i, setOf(point.id))?.let { word.surface.substring(it) to point.pattern }
+                }
+            }
+        }
+    }
+
     /**
      * Whether any of the text is drawn as the grammar this chapter teaches. A
      * lesson-only topic (counting) has nothing to draw, so the pane mustn't promise blue.
@@ -249,11 +261,11 @@ data class StoryReading(
     /** The forms of [teaches]' title this chapter uses, for the pane to name: だ, not "だ / です", in a chapter with no です. */
     val teachesForms: String by lazy {
         val topic = teaches ?: return@lazy ""
-        Lessons.formsUsed(topic, teachingSpans)
+        Lessons.formsUsed(topic, teachingSpans, teachingUses)
     }
 
     /** The English for [teachesForms], so the pane gives no meaning for a form it didn't name. */
-    val teachesMeaning: String by lazy { teaches?.let { Lessons.meaningUsed(it, teachingSpans) }.orEmpty() }
+    val teachesMeaning: String by lazy { teaches?.let { Lessons.meaningUsed(it, teachingSpans, teachingUses) }.orEmpty() }
 
     /** [name] as words, as it's labelled where it first speaks here, else as a plain name. */
     fun label(name: String): List<ReadingWord> =

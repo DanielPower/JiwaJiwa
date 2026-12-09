@@ -126,10 +126,14 @@ object Lessons {
      * [topic]'s title cut to the forms a chapter uses, given the text of its
      * uses there ([spans]): だ for "だ / です" in a chapter with no です. The
      * whole title when it has one form, or the chapter uses all or none of them.
+     *
+     * [uses] is each piece of text with the pattern of the point it's drawn
+     * for, as a use isn't always written as the title has it: ほうが is blue
+     * for ～のほうが, its の a word of its own (#1449).
      */
-    fun formsUsed(topic: GrammarTopic, spans: Collection<String>): String {
+    fun formsUsed(topic: GrammarTopic, spans: Collection<String>, uses: Collection<Pair<String, String>> = emptyList()): String {
         val forms = topic.title.split(" / ")
-        return usedForms(forms, spans)?.joinToString(" / ") { forms[it] } ?: topic.title
+        return usedForms(forms, spans, uses)?.joinToString(" / ") { forms[it] } ?: topic.title
     }
 
     /**
@@ -137,17 +141,25 @@ object Lessons {
      * ね's "right?". The whole [GrammarTopic.titleEn] when the title is whole,
      * or the topic has no meaning for each form ([GrammarTopic.formsEn]).
      */
-    fun meaningUsed(topic: GrammarTopic, spans: Collection<String>): String {
+    fun meaningUsed(topic: GrammarTopic, spans: Collection<String>, uses: Collection<Pair<String, String>> = emptyList()): String {
         val meanings = topic.formsEn ?: return topic.titleEn
-        val used = usedForms(topic.title.split(" / "), spans) ?: return topic.titleEn
+        val used = usedForms(topic.title.split(" / "), spans, uses) ?: return topic.titleEn
         return used.map { meanings[it] }.distinct().joinToString(" / ")
     }
 
-    /** Which of [forms] are in [spans], or null when that's all or none of them. */
-    private fun usedForms(forms: List<String>, spans: Collection<String>): List<Int>? {
-        val used = forms.indices.filter { i -> forms[i].filter { it !in "～〜" }.let { f -> f.isNotEmpty() && spans.any { f in it } } }
+    /**
+     * Which of [forms] are in [spans], or are the pattern of one of [uses] that
+     * has none of them written in it. Null when that's all or none of them.
+     */
+    private fun usedForms(forms: List<String>, spans: Collection<String>, uses: Collection<Pair<String, String>>): List<Int>? {
+        val bare = forms.map(::withoutTilde)
+        // てる is written, so it isn't also ～ている, the pattern of its point.
+        val unwritten = uses.filter { (text, _) -> bare.none { it.isNotEmpty() && it in text } }.map { withoutTilde(it.second) }.toSet()
+        val used = bare.indices.filter { i -> bare[i].let { f -> f.isNotEmpty() && (f in unwritten || spans.any { f in it }) } }
         return used.takeUnless { it.isEmpty() || it.size == forms.size }
     }
+
+    private fun withoutTilde(form: String) = form.filter { it !in "～〜" }
 
     /** A line as a lesson and a chapter can both write it: without its speaker, the 「」 around it, or spaces. */
     fun lineKey(text: String): String = Speech.of(text).text.filter { it !in "「」 　" }
