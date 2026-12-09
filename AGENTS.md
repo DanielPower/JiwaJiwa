@@ -95,7 +95,11 @@ Study and scheduling:
 
 - Two grade buttons only: **Wrong** (crimson) and **Right** (pine green), mapped to
   FSRS Again and Good. FSRS-6, 90% target retention.
-- Study days roll over at 4am local time (`StudyClock`).
+- Study days roll over at 4am local time (`StudyClock`). One definition of
+  a study day (#1250), for Home's streak, the Review tab's map and Stats'
+  "Study days": a word card answered, a chapter finished or kana practised
+  (`Repository.activeDays`). The answer counts and charts are word cards
+  only.
 - **Mastery** (0–100) is derived from the recognition card's FSRS stability:
   7 days = 40, 30 days = 70, 90 days = 100 (`MasteryRules.fromStability`).
   It replaced an older +10/−30 points score (progress DB version 4 migrates).
@@ -544,10 +548,9 @@ Other features (all shipped):
   Settings opens from a gear on Home; it's rarely needed. The Review tab
   has today's counts (with none left, "Done for today" and its 済 only once
   something's been answered that day, else "Nothing due yet", #1188), the
-  review heatmap (its line counts answers, not cards, and reading with no
-  number: "13 answers and some reading today", "Some reading today", "No
-  word answers today" for a kana learner, as kana answers aren't in it;
-  #1227), a link to the Stats page
+  review heatmap (its line counts word answers, not cards, and kana and
+  reading with no number: "13 answers and some reading today", "Some kana
+  today", "Nothing studied today"; #1227, #1250), a link to the Stats page
   (recall, forecast, per-level progress) and Start studying, with the word
   cards due as a badge on the tab; kana are never added in, and while
   only kana wait it's a dot (app `TabBadge`, #927). Its "Word reviews coming up" and the Stats
@@ -643,8 +646,7 @@ Other features (all shipped):
   starts again from the top pick, but never with the story it named last
   while another is open; `branch_mention` records only stories Home named
   (#937). Under the card: a
-  Mon–Sun streak (a day counts with a review answered or a chapter
-  finished; arrows go back a week at a time), the words graph (seen, known
+  Mon–Sun streak (of study days, above; arrows go back a week at a time), the words graph (seen, known
   and mastered as nested bands, 30 days or all, replayed from the review
   log by `WordHistory`; a word counts from the day it was started, but
   imported only from the day it's first

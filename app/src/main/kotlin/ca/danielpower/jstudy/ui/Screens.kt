@@ -300,7 +300,7 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
                         SectionLabel("Study days", Modifier.weight(1f))
                         StatsLink(vm::openStats)
                     }
-                    StudyHeatmap(summary.answersPerDay, summary.readDays, summary.today, summary.learnsKana)
+                    StudyHeatmap(summary.answersPerDay, summary.readDays, summary.kanaDays, summary.today)
                 }
             }
 
@@ -418,8 +418,9 @@ internal val Summary.kanaBeforeWords: Boolean get() = beforeFirstWord && (kana?.
 /** Whether you learn kana here, so you may have had kana reviews: "reviews" alone would deny them (#1197). */
 internal val Summary.learnsKana: Boolean get() = kana != null || kanaLearned > 0
 
-/** The study days and their Stats link, left out while only kana wait and no day has a mark yet; a chapter read gives one. */
-internal val Summary.studyDaysShown: Boolean get() = !kanaBeforeWords || answersPerDay.isNotEmpty() || readDays.isNotEmpty()
+/** The study days and their Stats link, left out while only kana wait and no day has a mark yet; a chapter read or kana practised gives one. */
+internal val Summary.studyDaysShown: Boolean
+    get() = !kanaBeforeWords || answersPerDay.isNotEmpty() || readDays.isNotEmpty() || kanaDays.isNotEmpty()
 
 /**
  * The Review tab's line before any word's been started; [unfinished] names a chapter left part way, and

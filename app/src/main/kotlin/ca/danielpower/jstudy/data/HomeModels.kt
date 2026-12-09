@@ -39,6 +39,8 @@ data class Summary(
     val answersPerDay: Map<Long, Int>,
     /** Study days a chapter was finished on. */
     val readDays: Set<Long>,
+    /** Study days with kana practice. */
+    val kanaDays: Set<Long> = emptySet(),
     /** Cards each of the next week's days opens with, tomorrow first: reviews and new English → Japanese cards (#752). */
     val comingUp: List<Int>,
     /** Whether any word has been started, so there's ever been anything to review. */
@@ -57,9 +59,10 @@ data class Summary(
     val nextWarmUp: ChapterEntry? = null,
     /** Set when Home says [nextWarmUp] is for tomorrow, as [Dashboard.warmUpsDone]: the tab doesn't push it. */
     val warmUpsDone: WarmUpsDone? = null,
-    /** Whether any kana was answered today. */
-    val kanaToday: Boolean = false,
 ) {
+    /** Whether any kana was answered today. */
+    val kanaToday: Boolean get() = today in kanaDays
+
     /** With nothing due and nothing answered today, there's been nothing to be done with yet (#1188). */
     val nothingDueYet get() = reviewedToday == 0 && !kanaToday
     val anythingDue get() = newCards + learning + reviews > 0
@@ -76,7 +79,7 @@ data class Dashboard(
     val today: Long,
     val next: NextUp<ChapterEntry>,
     val pace: Pace,
-    /** Study days with a review answered or a chapter finished. */
+    /** Study days with a review answered, a chapter finished or kana practised. */
     val activeDays: Set<Long>,
     val streak: Int,
     /** Words seen, known and mastered at the end of each day, up to today. */

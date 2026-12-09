@@ -35,19 +35,19 @@ private val SHAPE = RoundedCornerShape(2.dp)
 
 /**
  * Word card answers each study day, one column per week ending with this week,
- * Sunday at the top. A day you only read on shows lightest, so the
- * map agrees with the streak. Tap a day to see its count: the one nearest the
+ * Sunday at the top. A day with only reading or kana shows lightest, so the
+ * map agrees with the streak and Stats (#1250). Tap a day to see its count: the one nearest the
  * tap, as the squares are too small to aim at.
  */
 @Composable
-fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, today: Long, learnsKana: Boolean = false) {
+fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, kanaDays: Set<Long>, today: Long) {
     var selected by remember(today) { mutableStateOf<Long?>(null) }
     val max = answersPerDay.values.maxOrNull() ?: 0
     val empty = MaterialTheme.colorScheme.surfaceVariant
     val full = MaterialTheme.colorScheme.primary
 
-    fun color(count: Int, read: Boolean): Color {
-        if (count <= 0 || max == 0) return if (read) full.copy(alpha = 1 / 4f) else empty
+    fun color(count: Int, other: Boolean): Color {
+        if (count <= 0 || max == 0) return if (other) full.copy(alpha = 1 / 4f) else empty
         // Four steps, relative to the busiest day shown.
         val level = ceil(4.0 * count / max).toInt().coerceIn(1, 4)
         return full.copy(alpha = level / 4f)
@@ -60,7 +60,7 @@ fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, today: Long
             val todayRow = LocalDate.ofEpochDay(today).dayOfWeek.value % 7
             val firstDay = today - todayRow - 7L * (weeks - 1)
             val days = (today - firstDay).toInt() + 1
-            val studied = (firstDay..today).count { (answersPerDay[it] ?: 0) > 0 || it in readDays }
+            val studied = (firstDay..today).count { (answersPerDay[it] ?: 0) > 0 || it in readDays || it in kanaDays }
             val chart = Modifier.fillMaxWidth().chart(studyDaysSummary(studied, weeks)) { at, _ ->
                 val day = firstDay + nearestDay(at.x, at.y, (CELL + GAP).toPx(), GAP.toPx(), days)
                 selected = if (selected == day) null else day
@@ -74,7 +74,7 @@ fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, today: Long
                                 Spacer(Modifier.size(CELL))
                             } else {
                                 Cell(
-                                    color = color(answersPerDay[day] ?: 0, day in readDays),
+                                    color = color(answersPerDay[day] ?: 0, day in readDays || day in kanaDays),
                                     outlined = day == selected || (selected == null && day == today),
                                     size = CELL,
                                 )
@@ -93,7 +93,7 @@ fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, today: Long
                 "on " + LocalDate.ofEpochDay(day).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
             }
             Text(
-                studyDayLine(count, day in readDays, date, learnsKana),
+                studyDayLine(count, day in readDays, day in kanaDays, date),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
@@ -122,17 +122,17 @@ private fun Cell(color: Color, outlined: Boolean, size: Dp) {
 
 /**
  * The line under the study days for one day. It counts answers, not cards, as one card is answered many times (#1227),
- * and gives reading no count: a chapter keeps only the last time it was read. With none, a learner of kana has none
- * for words, as kana answers aren't counted here.
+ * and only word answers. Reading and kana get no count: a chapter keeps only the last time it was read.
  */
-internal fun studyDayLine(answers: Int, read: Boolean, date: String, learnsKana: Boolean): String {
-    val counted = if (answers == 1) "1 answer" else "$answers answers"
-    return when {
-        answers > 0 && read -> "$counted and some reading $date"
-        answers > 0 -> "$counted $date"
-        read -> "Some reading $date"
-        else -> "No ${if (learnsKana) "word " else ""}answers $date"
-    }
+internal fun studyDayLine(answers: Int, read: Boolean, kana: Boolean, date: String): String {
+    val parts = listOfNotNull(
+        (if (answers == 1) "1 answer" else "$answers answers").takeIf { answers > 0 },
+        "some kana".takeIf { kana },
+        "some reading".takeIf { read },
+    )
+    if (parts.isEmpty()) return "Nothing studied $date"
+    val all = if (parts.size == 1) parts[0] else parts.dropLast(1).joinToString(", ") + " and " + parts.last()
+    return "${all.replaceFirstChar { it.uppercase() }} $date"
 }
 
 /** What a screen reader says for the study days: how many of the [weeks] shown have a mark. */

@@ -1187,7 +1187,7 @@ class Repository internal constructor(
             levels = levels,
             wordsStarted = statuses.values.count { it.state != CardState.NEW },
             totalAnswers = store.count("SELECT COUNT(*) FROM review_log WHERE kind = 0"),
-            studyDays = store.studyDays().size,
+            studyDays = activeDays(clock).size,
         )
     }
 
@@ -1303,7 +1303,10 @@ class Repository internal constructor(
             .maxWith(compareBy<ReadAgain> { it.due }.thenByDescending { it.entry.story.readAt ?: 0 })
     }
 
-    /** Study days with a review answered or a chapter finished. */
+    /**
+     * The one definition of a study day, for the streak, the Review tab and Stats (#1250): a word card answered,
+     * a chapter finished or kana practised.
+     */
     private fun activeDays(clock: StudyClock): Set<Long> =
         (store.studyDays() + store.storyReadTimes().map(clock::dayOf) + store.kanaDays()).toSet()
 
@@ -1631,6 +1634,7 @@ class Repository internal constructor(
             today = today,
             answersPerDay = store.answersPerDay(today - 370),
             readDays = store.storyReadTimes().map(clock::dayOf).toSet(),
+            kanaDays = store.kanaDays().toSet(),
             comingUp = forecast(settings, clock, now, 8).drop(1),
             started = started,
             kana = kanaCounts(now, kana),
@@ -1641,7 +1645,6 @@ class Repository internal constructor(
             nextWarmUp = nextWarmUp,
             // Home's own pick, so the tab and Home's card agree on when that's enough for a day.
             warmUpsDone = nextWarmUp?.let { onePath { warmUpsDone(nextUp(now, Suggest.daysAway(active, today)), path, today) } },
-            kanaToday = store.count("SELECT COUNT(*) FROM kana_log WHERE day = ?", today) > 0,
         )
     }
 

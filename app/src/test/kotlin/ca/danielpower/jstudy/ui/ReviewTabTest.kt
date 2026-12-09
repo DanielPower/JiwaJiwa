@@ -37,12 +37,17 @@ class ReviewTabTest {
     }
 
     @Test
+    fun `a day of kana practice puts the study days back too`() {
+        assertTrue(dayOne.copy(kanaDays = setOf(100L)).studyDaysShown)
+    }
+
+    @Test
     fun `done for today waits until something has been answered`() {
         val quiet = dayOne.copy(started = true, kana = null)
         assertEquals("Nothing due yet", reviewDoneTitle(quiet))
         assertEquals("Done for today", reviewDoneTitle(quiet.copy(reviewedToday = 3)))
-        assertEquals("Done for today", reviewDoneTitle(quiet.copy(kanaToday = true)))
-        assertEquals("Done for now", reviewDoneTitle(quiet.copy(kana = waiting.copy(new = 0, later = 5), kanaToday = true)))
+        assertEquals("Done for today", reviewDoneTitle(quiet.copy(kanaDays = setOf(100L))))
+        assertEquals("Done for now", reviewDoneTitle(quiet.copy(kana = waiting.copy(new = 0, later = 5), kanaDays = setOf(100L))))
     }
 
     @Test
@@ -97,7 +102,7 @@ class ReviewTabTest {
 
     @Test
     fun `once you've practised kana, only the word reviews haven't started`() {
-        val doneForNow = dayOne.copy(kana = waiting.copy(new = 0, later = 5), kanaToday = true)
+        val doneForNow = dayOne.copy(kana = waiting.copy(new = 0, later = 5), kanaDays = setOf(100L))
         val tomorrow = dayOne.copy(kana = waiting.copy(new = 0, learning = 5))
         val allClear = dayOne.copy(kana = null, kanaLearned = 105)
         for (summary in listOf(doneForNow, tomorrow, allClear)) {
