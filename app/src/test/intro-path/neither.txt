@@ -49,7 +49,7 @@ Day 3
   End of day 3: kana 30 learning, 0 clear; 11 words started
 Day 4
   09:00
-    Home: Today's practice · Kana, then 4 words · 30 kana to check, 8 new · About 4 minutes · or read Arrival 5 first
+    Home: Today's practice · Kana, then 4 words · 30 kana to check, 8 new · About 5 minutes · or read Arrival 5 first
     Kana: new kana ま み む め も や ゆ よ, 54 asked, 0 missed; done page: 8 learned, 30 checked, offers 5 more (That's today's 8 new kana. 5 more adds checks over the next few days.)
     Reviews (after kana): 4 right, 1 wrong; done
     Home: lesson Arrival 5 · Tokyo (3 new words, lesson は)
@@ -69,7 +69,7 @@ Day 4
   End of day 4: kana 23 learning, 15 clear; 19 words started
 Day 5
   09:00
-    Home: Today's practice · Kana, then 15 words · 23 kana to check, 8 new · About 5 minutes · or read Arrival 8 first
+    Home: Today's practice · Kana, then 15 words · 23 kana to check, 8 new · About 6 minutes · or read Arrival 8 first
     Kana: new kana ら り る れ ろ わ を ん, 47 asked, 0 missed; done page: 8 learned, 23 checked, offers 1 more (That's today's 8 new kana. 1 more adds checks over the next few days.)
     Reviews (after kana): 17 right, 5 wrong; waits 1 min for 1 learning
     Home: next Arrival 8 · The konbini (3 new words) · or review 1 due
@@ -91,7 +91,7 @@ Day 5
   End of day 5: kana 21 learning, 25 clear; 24 words started
 Day 6
   09:00
-    Home: Today's practice · Kana, then 17 words · 21 kana to check, 1 new · About 4 minutes · or read Arrival 11 first
+    Home: Today's practice · Kana, then 17 words · 21 kana to check, 1 new · About 5 minutes · or read Arrival 11 first
     Kana: kana lesson small_tsu, new kana っ, 24 asked, 0 missed; done page: 1 learned, 21 checked, offers 5 more
     Reviews (after kana): 23 right, 5 wrong; done
     Home: lesson Arrival 11 · The room (3 new words, lesson の)
@@ -130,7 +130,7 @@ Day 7
   End of day 7: kana 14 learning, 38 clear; 41 words started
 Day 8
   09:00
-    Home: Today's practice · Kana, then 26 words · 14 kana to check, 5 new · About 5 minutes · or read Ramen Night 2 first
+    Home: Today's practice · Kana, then 26 words · 14 kana to check, 5 new · About 6 minutes · or read Ramen Night 2 first
     Kana: kana lesson dakuten, new kana が ぎ ぐ げ ご, 29 asked, 0 missed; done page: 5 learned, 14 checked, offers 5 more
     Reviews (after kana): 29 right, 7 wrong; done
     Home: next Ramen Night 2 · Hand it over (2 new words)
@@ -150,7 +150,7 @@ Day 8
   End of day 8: kana 11 learning, 46 clear; 49 words started
 Day 9
   09:00
-    Home: Today's practice · Kana, then 30 words · 11 kana to check, 8 new · About 7 minutes · or read Ramen Night 5 first
+    Home: Today's practice · Kana, then 30 words · 11 kana to check, 8 new · About 8 minutes · or read Ramen Night 5 first
     Kana: new kana カ キ ク ケ コ ヤ ユ ヨ, 35 asked, 0 missed; done page: 8 learned, 11 checked, offers 5 more (That's today's 8 new kana. 5 more adds checks over the next few days.)
     Reviews (after kana): 36 right, 9 wrong; done, 1 learning left for later
     Home: lesson Ramen Night 5 · The manager (3 new words, lesson です / ます / か)
@@ -190,7 +190,7 @@ Day 10
   End of day 10: kana 18 learning, 52 clear; 66 words started
 Day 11
   09:00
-    Home: Today's practice · Kana, then 35 words · 33 kana to check, 8 new · About 8 minutes · or read The Share House 5 first
+    Home: Today's practice · Kana, then 35 words · 33 kana to check, 8 new · About 9 minutes · or read The Share House 5 first
     Kana: new kana ラ リ ル レ ロ ワ ヲ ン, 57 asked, 0 missed; done page: 8 learned, 33 checked, offers 5 more (That's today's 8 new kana. 5 more adds checks over the next few days.)
     Reviews (after kana): 40 right, 10 wrong; done
     Home: lesson The Share House 5 · Trash day (3 new words, lesson と)
@@ -210,7 +210,7 @@ Day 11
   End of day 11: kana 21 learning, 57 clear; 74 words started
 Day 12
   09:00
-    Home: Today's practice · Kana, then 36 words · 31 kana to check, 5 new · About 7 minutes · or read The Share House 8 first
+    Home: Today's practice · Kana, then 36 words · 31 kana to check, 5 new · About 8 minutes · or read The Share House 8 first
     Kana: new kana だ ぢ づ で ど, 46 asked, 0 missed; done page: 5 learned, 31 checked, offers 5 more
     Reviews (after kana): 41 right, 10 wrong; done, 1 learning left for later
     Home: next The Share House 8 · Game night (3 new words)
@@ -230,7 +230,7 @@ Day 12
   End of day 12: kana 18 learning, 65 clear; 82 words started
 Day 13
   09:00
-    Home: Today's practice · Kana, then 36 words · 23 kana to check, 6 new · About 7 minutes · or read The Share House 11 first
+    Home: Today's practice · Kana, then 36 words · 23 kana to check, 6 new · About 8 minutes · or read The Share House 11 first
     Kana: new kana サ シ ス セ ソ ッ, 41 asked, 0 missed; done page: 6 learned, 23 checked, offers 5 more
     Reviews (after kana): 40 right, 10 wrong; done
     Home: next The Share House 11 · Miho's pick (2 new words)
@@ -289,7 +289,7 @@ Day 15
   End of day 15: kana 16 learning, 83 clear; 108 words started
 Day 16
   09:00
-    Home: Today's practice · Kana, then 50 words · 17 kana to check, 5 new · About 8 minutes · or read Summer to Snow 2 first
+    Home: Today's practice · Kana, then 50 words · 17 kana to check, 5 new · About 9 minutes · or read Summer to Snow 2 first
     Kana: kana lesson handakuten, new kana ぱ ぴ ぷ ぺ ぽ, 32 asked, 0 missed; done page: 5 learned, 17 checked, offers 6 more
     Reviews (after kana): 58 right, 15 wrong; done
     Home: lesson Summer to Snow 2 · The festival (3 new words, lesson 一つ / 一回)
@@ -309,7 +309,7 @@ Day 16
   End of day 16: kana 15 learning, 89 clear; 116 words started
 Day 17
   09:00
-    Home: Today's practice · Kana, then 57 words · 20 kana to check, 6 new · About 9 minutes · or read Summer to Snow 5 first
+    Home: Today's practice · Kana, then 57 words · 20 kana to check, 6 new · About 10 minutes · or read Summer to Snow 5 first
     Kana: kana lesson long_vowel, new kana マ ミ ム メ モ ー, 38 asked, 0 missed; done page: 6 learned, 20 checked, offers 5 more
     Reviews (after kana): 61 right, 16 wrong; waits 1 min for 1 learning
     Home: next Summer to Snow 5 · The fireworks photo (2 new words) · or review 1 due
@@ -329,7 +329,7 @@ Day 17
   End of day 17: kana 16 learning, 94 clear; 124 words started
 Day 18
   09:00
-    Home: Today's practice · Kana, then 52 words · 36 kana to check, 6 new · About 9 minutes · or read Summer to Snow 8 first
+    Home: Today's practice · Kana, then 52 words · 36 kana to check, 6 new · About 10 minutes · or read Summer to Snow 8 first
     Kana: kana lesson small_ya, new kana きゃ きゅ きょ しゃ しゅ しょ, 54 asked, 0 missed; done page: 6 learned, 36 checked, offers 6 more
     Reviews (after kana): 58 right, 15 wrong; done, 1 learning left for later
     Home: next Summer to Snow 8 · A beautiful song (3 new words)
@@ -349,7 +349,7 @@ Day 18
   End of day 18: kana 17 learning, 99 clear; 133 words started
 Day 19
   09:00
-    Home: Today's practice · Kana, then 63 words · 35 kana to check, 5 new · About 10 minutes · or read Summer to Snow 11 first
+    Home: Today's practice · Kana, then 63 words · 35 kana to check, 5 new · About 11 minutes · or read Summer to Snow 11 first
     Kana: new kana ハ ヒ フ ヘ ホ, 50 asked, 0 missed; done page: 5 learned, 35 checked, offers 5 more
     Reviews (after kana): 71 right, 18 wrong; done, 1 learning left for later
     Home: next Summer to Snow 11 · Goodbye (3 new words)
@@ -369,7 +369,7 @@ Day 19
   End of day 19: kana 17 learning, 104 clear; 142 words started
 Day 20
   09:00
-    Home: Today's practice · Kana, then 47 words · 27 kana to check, 6 new · About 8 minutes · or read New Housemate 3 first
+    Home: Today's practice · Kana, then 47 words · 27 kana to check, 6 new · About 9 minutes · or read New Housemate 3 first
     Kana: new kana ちゃ ちゅ ちょ にゃ にゅ にょ, 45 asked, 0 missed; done page: 6 learned, 27 checked, offers 6 more
     Reviews (after kana): 51 right, 13 wrong; done, 1 learning left for later
     Home: lesson New Housemate 3 · Kenta's suit (2 new words, lesson ～てもいい / ～てはいけない)
@@ -388,7 +388,7 @@ Day 20
   End of day 20: kana 17 learning, 110 clear; 148 words started
 Day 21
   09:00
-    Home: Today's practice · Kana, then 70 words · 33 kana to check, 5 new · About 10 minutes · or read New Housemate 6 first
+    Home: Today's practice · Kana, then 70 words · 33 kana to check, 5 new · About 11 minutes · or read New Housemate 6 first
     Kana: new kana ナ ニ ヌ ネ ノ, 48 asked, 0 missed; done page: 5 learned, 33 checked, offers 5 more
     Reviews (after kana): 74 right, 19 wrong; done
     Home: next New Housemate 6 · Miho's shop (3 new words)
@@ -408,7 +408,7 @@ Day 21
   End of day 21: kana 16 learning, 116 clear; 156 words started
 Day 22
   09:00
-    Home: Today's practice · Kana, then 73 words · 29 kana to check, 6 new · About 11 minutes · or read New Housemate 9 first
+    Home: Today's practice · Kana, then 73 words · 29 kana to check, 6 new · About 12 minutes · or read New Housemate 9 first
     Kana: new kana ひゃ ひゅ ひょ みゃ みゅ みょ, 47 asked, 0 missed; done page: 6 learned, 29 checked, offers 6 more
     Reviews (after kana): 83 right, 20 wrong; done
     Home: lesson New Housemate 9 · The morning after (3 new words, lesson ～に行く / へ)
@@ -427,7 +427,7 @@ Day 22
   End of day 22: kana 17 learning, 121 clear; 165 words started
 Day 23
   09:00
-    Home: Today's practice · Kana, then 70 words · 24 kana to check, 5 new · About 11 minutes · or read New Housemate 12 first
+    Home: Today's practice · Kana, then 70 words · 24 kana to check, 5 new · About 12 minutes · or read New Housemate 12 first
     Kana: new kana ガ ギ グ ゲ ゴ, 39 asked, 0 missed; done page: 5 learned, 24 checked, offers 5 more
     Reviews (after kana): 84 right, 22 wrong; waits 1 min for 1 learning
     Home: next New Housemate 12 · No more です (3 new words) · or review 1 due
@@ -447,7 +447,7 @@ Day 23
   End of day 23: kana 16 learning, 127 clear; 174 words started
 Day 24
   09:00
-    Home: Today's practice · Kana, then 92 words · 26 kana to check, 6 new · About 13 minutes · or read New Housemate 15 first
+    Home: Today's practice · Kana, then 92 words · 26 kana to check, 6 new · About 14 minutes · or read New Housemate 15 first
     Kana: new kana りゃ りゅ りょ ぎゃ ぎゅ ぎょ, 44 asked, 0 missed; done page: 6 learned, 26 checked, offers 6 more
     Reviews (after kana): 101 right, 26 wrong; waits 1 min for 1 learning
     Home: next New Housemate 15 · Open mic night (3 new words) · or review 1 due
@@ -467,7 +467,7 @@ Day 24
   End of day 24: kana 17 learning, 132 clear; 183 words started
 Day 25
   09:00
-    Home: Today's practice · Kana, then 78 words · 42 kana to check, 5 new · About 12 minutes · or read New Housemate 18 first
+    Home: Today's practice · Kana, then 78 words · 42 kana to check, 5 new · About 13 minutes · or read New Housemate 18 first
     Kana: new kana バ ビ ブ ベ ボ, 57 asked, 0 missed; done page: 5 learned, 42 checked, offers 5 more
     Reviews (after kana): 85 right, 21 wrong; done
     Home: next New Housemate 18 · Kenta's day off (3 new words)
@@ -487,7 +487,7 @@ Day 25
   End of day 25: kana 16 learning, 138 clear; 191 words started
 Day 26
   09:00
-    Home: Today's practice · Kana, then 81 words · 39 kana to check, 6 new · About 12 minutes · or read New Housemate 21 first
+    Home: Today's practice · Kana, then 81 words · 39 kana to check, 6 new · About 13 minutes · or read New Housemate 21 first
     Kana: new kana じゃ じゅ じょ びゃ びゅ びょ, 57 asked, 0 missed; done page: 6 learned, 39 checked, offers 3 more
     Reviews (after kana): 91 right, 23 wrong; waits 1 min for 1 learning
     Home: lesson New Housemate 21 · Yuki is angry (3 new words, lesson ～とき) · or review 1 due
@@ -507,7 +507,7 @@ Day 26
   End of day 26: kana 17 learning, 143 clear; 200 words started
 Day 27
   09:00
-    Home: Today's practice · Kana, then 83 words · 33 kana to check, 5 new · About 12 minutes · or read New Housemate 24 first
+    Home: Today's practice · Kana, then 83 words · 33 kana to check, 5 new · About 13 minutes · or read New Housemate 24 first
     Kana: new kana ダ ヂ ヅ デ ド, 48 asked, 0 missed; done page: 5 learned, 33 checked, offers 5 more
     Reviews (after kana): 89 right, 22 wrong; done
     Home: next New Housemate 24 · On stage (3 new words)

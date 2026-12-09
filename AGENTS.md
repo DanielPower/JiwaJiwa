@@ -512,8 +512,10 @@ version 9 deleted the old kana cards):
   before a kana's first answer, its set's pages, left out; the mean, as the
   median left out the slow answers a sitting adds up, #1321) and the share
   you missed (core `SittingPace`, #927), each starting from 4.6 s a kana
-  question (5 s more to read a missed one's answer, 1 in 8), 7 s a card
-  answer and 1 in 8 missed, worth 10 answers. It counts every answer the
+  question (5 s more to read a missed one's answer, 1 in 8), 10 s a card
+  answer (5 s more for a Wrong) and 1 in 8 missed, worth 5 answers, and a
+  minute for each new set's pages, which aren't measured (#1321: 7 s and
+  30 s were the scenario runs' own taps). It counts every answer the
   sitting asks (#1114): a word started yesterday at each learning step
   (about 2.4 answers), a miss's retry, a new kana's three rights; the
   card still says words, so "12 words" is about 29 answers' time,

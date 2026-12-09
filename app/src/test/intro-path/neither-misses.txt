@@ -49,7 +49,7 @@ Day 3
   End of day 3: kana 30 learning, 0 clear; 11 words started
 Day 4
   09:00
-    Home: Today's practice · Kana, then 4 words · 30 kana to check, 8 new · About 4 minutes · or read Arrival 5 first
+    Home: Today's practice · Kana, then 4 words · 30 kana to check, 8 new · About 5 minutes · or read Arrival 5 first
     Kana: new kana ま み む め も や ゆ よ, 56 asked, 2 missed; done page: 8 learned, 30 checked, offers 5 more (That's today's 8 new kana. 5 more adds checks over the next few days.)
     Reviews (after kana): 4 right, 1 wrong; done
     Home: lesson Arrival 5 · Tokyo (3 new words, lesson は)
@@ -69,7 +69,7 @@ Day 4
   End of day 4: kana 23 learning, 15 clear; 19 words started
 Day 5
   09:00
-    Home: Today's practice · Kana, then 15 words · 23 kana to check, 8 new · About 5 minutes · or read Arrival 8 first
+    Home: Today's practice · Kana, then 15 words · 23 kana to check, 8 new · About 6 minutes · or read Arrival 8 first
     Kana: new kana ら り る れ ろ わ を ん, 49 asked, 2 missed; done page: 8 learned, 23 checked, offers 1 more (That's today's 8 new kana. 1 more adds checks over the next few days.)
     Reviews (after kana): 17 right, 5 wrong; waits 1 min for 1 learning
     Home: next Arrival 8 · The konbini (3 new words) · or review 1 due
@@ -89,7 +89,7 @@ Day 5
   End of day 5: kana 21 learning, 25 clear; 24 words started
 Day 6
   09:00
-    Home: Today's practice · Kana, then 16 words · 21 kana to check, 1 new · About 4 minutes · or read Arrival 11 first
+    Home: Today's practice · Kana, then 16 words · 21 kana to check, 1 new · About 5 minutes · or read Arrival 11 first
     Kana: kana lesson small_tsu, new kana っ, 26 asked, 1 missed; done page: 1 learned, 21 checked, offers 5 more
     Reviews (after kana): 20 right, 6 wrong; waits 1 min for 1 learning
     Home: lesson Arrival 11 · The room (3 new words, lesson の) · or review 1 due
@@ -109,7 +109,7 @@ Day 6
   End of day 6: kana 17 learning, 30 clear; 33 words started
 Day 7
   09:00
-    Home: Today's practice · Kana, then 23 words · 17 kana to check, 5 new · About 5 minutes · or read Arrival 14 first
+    Home: Today's practice · Kana, then 23 words · 17 kana to check, 5 new · About 6 minutes · or read Arrival 14 first
     Kana: kana lesson katakana, new kana ア イ ウ エ オ, 33 asked, 1 missed; done page: 5 learned, 17 checked, offers 5 more
     Reviews (after kana): 27 right, 7 wrong; done
     Home: lesson Arrival 14 · Ramen? (3 new words, lesson ～たい)
