@@ -240,9 +240,11 @@ class KanaDrillTest {
     @Test
     fun `teaches the chart a row at a time, the voiced rows after the plain ones`() {
         val sets = KanaCourse.sets
-        // Every kana once, in the chart's order.
-        assertEquals(KanaCourse.units.map { it.text }, sets.flatMap { it.kana })
-        assertEquals(47, sets.size)
+        // Every kana once: hiragana in the chart's order, katakana's rows in the stories' (#1374).
+        assertEquals(KanaCourse.units.map { it.text }.sorted(), sets.flatMap { it.kana }.sorted())
+        val hiragana = KanaCourse.units.filter { it.script == Script.HIRAGANA }.map { it.text }
+        assertEquals(hiragana, sets.flatMap { it.kana }.take(hiragana.size))
+        assertEquals(48, sets.size)
         assertEquals(listOf("あ", "い", "う", "え", "お"), sets[0].kana)
         assertEquals(listOf("か", "き", "く", "け", "こ"), sets[1].kana)
         assertEquals(listOf("わ", "を", "ん"), sets[9].kana)
@@ -306,22 +308,31 @@ class KanaDrillTest {
         assertEquals("き and し with small ゃ ゅ ょ. Tap one to hear it.", lines[16])
         assertEquals("ぴ with small ゃ ゅ ょ. Tap one to hear it.", lines[21])
         assertEquals("Small っ.", lines[10])
-        assertEquals("The h row: h + each vowel, except フ, said fu. Tap one to hear it.", lines[27])
-        assertEquals("Small ッ and the dash ー.", lines[43])
-        assertEquals("Sounds from other languages. Tap one to hear it.", lines[44])
+        fun line(kana: String) = KanaCourse.introLine(row(kana))
+        assertEquals("The h row: h + each vowel, except フ, said fu. Tap one to hear it.", line("ハ"))
+        assertEquals("Small ッ: katakana's っ, which doubles the next sound.", line("ッ"))
+        assertEquals("The dash ー.", line("ー"))
+        assertEquals("Sounds from other languages. Tap one to hear it.", line("ファ"))
     }
 
     @Test
     fun `the worst lookalikes are told apart on the later one's set, and practice mixes them in`() {
         val setOf = KanaCourse.sets.withIndex().flatMap { (i, set) -> set.kana.map { it to i } }.toMap()
         val notes = KanaCourse.sets.flatMap { KanaLooks.notesFor(it.kana) }
-        assertEquals(15, notes.size)
+        assertEquals(30, notes.size)
         for (note in notes) {
             for (like in note.like) {
                 assertTrue(setOf.getValue(like) <= setOf.getValue(note.kana), "$like by ${note.kana}")
-                assertTrue(KanaLooks.alike(note.kana, like), "${note.kana} and $like")
+                // A katakana beside its own hiragana sounds the same, so it's never a wrong answer for it (#1375).
+                if (note.sameSound) assertEquals(Kana.toHiragana(note.kana), like) else assertTrue(KanaLooks.alike(note.kana, like), "${note.kana} and $like")
             }
         }
+        // Every katakana set where one looks like a hiragana or another katakana has a note (#1375).
+        val noted = KanaCourse.sets.filter { it.script == Script.KATAKANA && KanaLooks.notesFor(it.kana).isNotEmpty() }.map { it.kana.first() }
+        assertEquals(listOf("カ", "ヤ", "ラ", "ワ", "サ", "タ", "マ", "ハ", "ナ", "バ", "パ"), noted)
+        assertEquals(listOf("カ", "キ", "ケ", "ケ"), KanaLooks.notesFor(row("カ").kana).map { it.kana })
+        assertTrue(KanaLooks.notesFor(row("カ").kana).take(3).all { it.sameSound })
+        assertFalse(KanaLooks.notesFor(row("カ").kana).last().sameSound)
         // ぬ is in the n row, め in the m row.
         assertEquals(listOf("ぬ"), KanaLooks.notesFor(row("ま").kana).single().like)
         assertEquals(listOf("り", "れ", "ろ"), KanaLooks.notesFor(row("ら").kana).map { it.kana })
@@ -508,8 +519,10 @@ class KanaDrillTest {
         // and a day has one at most (#1320), so っ comes alone and the が row on hiragana's next day.
         assertEquals(listOf(tsu), through("っ").today())
         assertEquals(listOf(ga), through("が").met(day - 1, row("ア").kana).today())
-        // So do ッ and ー, then the borrowed sounds, though the two would fit in eight.
-        assertEquals(listOf(row("ッ").kana), through("ッ").today())
+        // ッ, with no lesson, comes the day of the s row (#1374); ー opens with a lesson, so it can't join a day
+        // that has had one, but the m row has none, and they're six together.
+        assertEquals(listOf(row("サ").kana, listOf("ッ")), through("サ").met(day - 1, row("か").kana).today())
+        assertEquals(listOf(row("マ").kana, listOf("ー")), through("マ").met(day - 1, row("か").kana).today())
         // Voiced rows come one a day, and the combinations, 6 each, too, on hiragana's days (the day after a katakana one).
         fun turn(kana: String) = through(kana).met(day - 1, row("ア").kana)
         assertEquals(listOf(za), turn("ざ").today())
@@ -620,10 +633,14 @@ class KanaDrillTest {
         val wa = KanaCourse.sets.indexOfFirst { "わ" in it.kana }
         assertEquals(listOf("っ"), KanaCourse.sets[wa + 1].kana)
         assertEquals(KanaLesson.SMALL_TSU, KanaCourse.sets[wa + 1].lesson)
-        // Katakana keeps ッ with ー after its combinations: their lesson's words have ゛.
+        // Katakana's ッ comes alone right after the s row, the last アレックス needs; ー right after the m row,
+        // which ラーメン needs, with its lesson (#1374).
         val tsu = KanaCourse.sets.indexOfFirst { "ッ" in it.kana }
-        assertEquals(listOf("ッ", "ー"), KanaCourse.sets[tsu].kana)
-        assertTrue(KanaCourse.sets[tsu - 1].kana.first().length == 2)
+        assertEquals(listOf(listOf("サ", "シ", "ス", "セ", "ソ"), listOf("ッ")), KanaCourse.sets.subList(tsu - 1, tsu + 1).map { it.kana })
+        assertNull(KanaCourse.sets[tsu].lesson)
+        val long = KanaCourse.sets.indexOfFirst { "ー" in it.kana }
+        assertEquals(listOf(listOf("マ", "ミ", "ム", "メ", "モ"), listOf("ー")), KanaCourse.sets.subList(long - 1, long + 1).map { it.kana })
+        assertEquals(KanaLesson.LONG_VOWEL, KanaCourse.sets[long].lesson)
         // Updated mid-course, past the わ row and into the voiced rows: っ is next, and nothing's lost.
         val started = KanaCourse.sets.take(wa + 1).flatMap { it.kana } + listOf("が", "ぎ", "ぐ", "げ", "ご")
         val learner = none().copy(progress = started.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day - 1, lastDay = day - 1) })
@@ -680,8 +697,8 @@ class KanaDrillTest {
         assertEquals(
             listOf(
                 "あ か さ" to 15, "た な" to 10, "は" to 5, "ま や" to 8, "ら わ" to 8, "っ" to 1,
-                "ア" to 5, "が" to 5, "カ" to 5, "ざ" to 5, "サ" to 5, "だ" to 5, "タ" to 5, "ば" to 5,
-                "ナ" to 5, "ぱ" to 5, "ハ" to 5, "きゃ" to 6, "マ ヤ" to 8, "ちゃ" to 6, "ラ ワ" to 8,
+                "ア" to 5, "が" to 5, "カ ヤ" to 8, "ざ" to 5, "ラ ワ" to 8, "だ" to 5, "サ ッ" to 6, "ば" to 5,
+                "タ" to 5, "ぱ" to 5, "マ ー" to 6, "きゃ" to 6, "ハ" to 5, "ちゃ" to 6, "ナ" to 5,
             ),
             table,
         )
@@ -780,8 +797,6 @@ class KanaDrillTest {
                 assertTrue(state.canRead(word, set.kana), "$word for $kana")
                 assertTrue(word !in KanaCourse.notExamples, word)
             }
-            // ザ has no word: the friendly ones need kana taught after it.
-            if ("ザ" in set.kana) assertTrue(!state.canRead("ピザ", set.kana) && !state.canRead("デザート", set.kana))
             practised = practised + set.kana.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day) }
         }
         assertEquals(emptySet(), unused)
@@ -794,7 +809,7 @@ class KanaDrillTest {
         }
         assertTrue(KanaCourse.handPicked("イ"))
         assertTrue(!KanaCourse.handPicked("ガ") && !KanaCourse.handPicked("シャ") && !KanaCourse.handPicked("ッ"))
-        assertTrue(KanaCourse.handPicked("ザ") && KanaCourse.examples["ザ"] == null)
+        assertEquals("デザート", KanaCourse.examples["ザ"]?.first)
     }
 
     @Test

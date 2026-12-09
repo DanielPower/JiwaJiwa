@@ -1,6 +1,8 @@
 {
   "title": "The Share House",
   "blurb": "Alex has a year in Tokyo, a room in a Shimokitazawa share house, and housemates with opinions.",
+  "premise": "Alex has moved into a share house in Shimokitazawa, his home for the year, and his part-time job at the ramen shop starts soon. Yuki lives there too. This morning he meets Kenta, who has the room next door.",
+  "premise_short": "Alex lives in a Shimokitazawa share house now, with Yuki, Kenta and more housemates.",
   "kind": "foundation",
   "level": "N5",
   "after": [

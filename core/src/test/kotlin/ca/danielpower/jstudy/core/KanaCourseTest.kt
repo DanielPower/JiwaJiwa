@@ -56,8 +56,8 @@ class KanaCourseTest {
     @Test
     fun `the course teaches its sets in the order AGENTS md gives`() {
         // Each set by its first kana, and its lesson where it has one: hiragana's rows, small っ, the ゛ and ゜ rows,
-        // the combinations two rows a set; then katakana's rows, ゛ and ゜ rows and combinations, ッ and ー, and
-        // borrowed sounds.
+        // the combinations two rows a set; then katakana's rows in the stories' order, with ッ after the s row and ー
+        // after the m row (#1374), its ゛ and ゜ rows and combinations, and borrowed sounds.
         val hiragana = listOf(
             "あ VOWELS", "か", "さ", "た", "な", "は", "ま", "や", "ら", "わ",
             "っ SMALL_TSU",
@@ -65,10 +65,9 @@ class KanaCourseTest {
             "きゃ SMALL_YA", "ちゃ", "ひゃ", "りゃ", "じゃ", "ぴゃ",
         )
         val katakana = listOf(
-            "ア KATAKANA", "カ", "サ", "タ", "ナ", "ハ", "マ", "ヤ", "ラ", "ワ",
-            "ガ", "ザ", "ダ", "バ", "パ",
+            "ア KATAKANA", "カ", "ヤ", "ラ", "ワ", "サ", "ッ", "タ", "マ", "ー LONG_VOWEL", "ハ", "ナ",
+            "ガ", "バ", "ダ", "ザ", "パ",
             "キャ", "チャ", "ヒャ", "リャ", "ジャ", "ピャ",
-            "ッ LONG_VOWEL",
             "ファ BORROWED", "ティ", "シェ",
         )
         assertEquals(hiragana + katakana, KanaCourse.sets.map { set -> listOfNotNull(set.kana.first(), set.lesson?.name).joinToString(" ") })

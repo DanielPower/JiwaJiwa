@@ -217,7 +217,13 @@ internal fun LookAlike(notes: List<KanaLookNote>, onSay: (String) -> Unit) {
                 Text(note.tell, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
             }
         }
-        Text("They come up as wrong answers for each other.", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+        // A katakana and its own hiragana (カ and か) never do, as a wrong answer never sounds the same (#1375).
+        val footer = when {
+            notes.none { it.sameSound } -> "They come up as wrong answers for each other."
+            notes.any { !it.sameSound } -> "The ones that sound different come up as wrong answers for each other."
+            else -> null
+        }
+        if (footer != null) Text(footer, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
     }
 }
 
@@ -756,7 +762,7 @@ private fun ChartLessons(script: Script, onLesson: (KanaLesson) -> Unit) {
                     val said = when (lesson) {
                         KanaLesson.DAKUTEN -> "Voiced kana, dakuten"
                         KanaLesson.HANDAKUTEN -> "From h to p, handakuten"
-                        KanaLesson.LONG_VOWEL -> "The long vowel dash and small ッ"
+                        KanaLesson.LONG_VOWEL -> "The long vowel dash"
                         else -> lesson.title
                     }
                     Text(

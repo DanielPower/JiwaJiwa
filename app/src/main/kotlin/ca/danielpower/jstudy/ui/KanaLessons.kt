@@ -106,7 +106,7 @@ internal val KanaLesson.title: String
         KanaLesson.SMALL_YA -> "Small ゃ ゅ ょ"
         KanaLesson.SMALL_TSU -> "Small っ"
         KanaLesson.KATAKANA -> "Katakana"
-        KanaLesson.LONG_VOWEL -> "ー and ッ"
+        KanaLesson.LONG_VOWEL -> "The long vowel ー"
         KanaLesson.BORROWED -> "Borrowed sounds"
     }
 
@@ -203,15 +203,16 @@ private fun Katakana(vm: AppViewModel) {
             }
         }
     }
-    Para("Again, a row a day, or two short ones, starting with アイウエオ.", top = 12.dp)
+    // The rows come in the stories' order, not the chart's (#1374), so the page says why.
+    Para("Again, a row a day, or two short ones, starting with アイウエオ. The rows come in the order the stories use them, so names like ユキ and アレックス soon read as kana.", top = 12.dp)
 }
 
 @Composable
 private fun LongVowel(vm: AppViewModel) {
     Title(KanaLesson.LONG_VOWEL.title)
-    Para("In katakana, a dash holds the vowel before it for an extra beat: コーヒー is koohii. Hiragana writes the same thing with a vowel, as in おかあさん.")
-    Para("ッ is small ツ, and doubles the next sound, just like っ.", top = 8.dp)
-    Words(listOf(Word("コーヒー", "koohii", "coffee"), Word("ケーキ", "keeki", "cake"), Word("ベッド", "beddo", "bed")), vm, top = 8.dp)
+    // It comes with the m row (#1374): its words use only the rows taught before it.
+    Para("In katakana, a dash holds the vowel before it for an extra beat: ラーメン is raamen. Hiragana writes the same thing with a vowel, as in おかあさん.")
+    Words(listOf(Word("ラーメン", "raamen", "ramen"), Word("カレー", "karee", "curry"), Word("ケーキ", "keeki", "cake")), vm, top = 8.dp)
 }
 
 @Composable
