@@ -21,11 +21,17 @@ class ProgressStoriesTest {
     }
 
     @Test
-    fun `once a chapter of the stories is read, the warm-ups are off the path's count (#224)`() {
-        // Read warm-ups 1 and 2, then Arrival 1: "1 of 14 chapters", "story 1 of 1", not 3 of 19 and story 2 of 2.
-        val path = listOf(series("warm-ups", 2, read = 2, prologue = true), series("arrival", 14, read = 1))
+    fun `warm-ups you read stay in the count once a chapter of the stories is read, so it only goes up (#1325)`() {
+        val path = listOf(series("warm-ups", 5, read = 5, prologue = true), series("arrival", 14, read = 1))
+        assertEquals(listOf("warm-ups" to 5, "arrival" to 14), counted(path))
+        assertEquals(6, progressStories(path).sumOf { it.readCount })
+        assertEquals(1, nowIn(progressStories(path), next = null, offMain = emptySet()))
+    }
+
+    @Test
+    fun `warm-ups you skipped are off the path once you're on the stories (#224)`() {
+        val path = listOf(series("warm-ups", 5, read = 0, prologue = true), series("arrival", 14, read = 1))
         assertEquals(listOf("arrival" to 14), counted(path))
-        assertEquals(1, progressStories(path).sumOf { it.readCount })
     }
 
     @Test

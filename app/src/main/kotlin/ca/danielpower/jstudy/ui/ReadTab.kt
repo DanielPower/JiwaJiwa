@@ -138,6 +138,8 @@ internal sealed interface ReadRow {
     ) : ReadRow { override val key = "$section:${entry.series.id}" }
     /** The library's genres you like, with the link to change them, under its label. */
     data class Picks(val liked: List<String>) : ReadRow { override val key = "picks" }
+    /** Under the label while no library story is open yet, so the section isn't only a link (#1331). */
+    data object LibraryEmpty : ReadRow { override val key = "library-empty" }
     /** Told once to someone who read before the library: side stories and branches are now one library. */
     data object LibraryNote : ReadRow { override val key = "library-note" }
     /** The library's chips: For you, each genre, All; [selected] is one of their ids ([LibraryView.chip]). */
@@ -322,7 +324,10 @@ private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryVie
     // The note has its own "Pick what you like", so the link waits until it's gone.
     val note = state.libraryNote && !dimmed
     if (note) add(ReadRow.LibraryNote)
-    else if (state.genres.isNotEmpty()) add(ReadRow.Picks(state.genres.filter { it.id in state.liked }.map { it.label }))
+    else if (state.genres.isNotEmpty()) {
+        if (unfinished.isEmpty() && finished.isEmpty() && finishedPath.isEmpty()) add(ReadRow.LibraryEmpty)
+        add(ReadRow.Picks(state.genres.filter { it.id in state.liked }.map { it.label }))
+    }
     fun origin(e: SeriesEntry) = libraryLine(e.series, state.genres, state.showLevel)
     val passed = passedChapters(state.path)
     fun story(e: SeriesEntry) = ReadRow.Story(
@@ -421,6 +426,11 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                     row.entry, state.place, state.lines, next = row.next, origin = row.origin,
                     lead = row.lead, quiet = row.quiet || row.dimmed, dimmed = row.dimmed, new = row.new,
                 ) { vm.openPathStory(row.entry) }
+                ReadRow.LibraryEmpty -> Text(
+                    "Stories open here as you learn. The first comes after Arrival.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 is ReadRow.Picks -> PicksRow(row.liked, vm::pickGenres)
                 ReadRow.LibraryNote -> LibraryNoteCard(onPick = vm::pickGenres, onDone = vm::libraryNoteSeen)
                 is ReadRow.Chips -> LibraryChips(row.genres, row.selected) { chip = it; folds = emptyList() }

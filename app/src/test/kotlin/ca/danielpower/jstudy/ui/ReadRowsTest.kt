@@ -281,6 +281,14 @@ class ReadRowsTest {
     }
 
     @Test
+    fun `with no library story open, the Library says stories open as you learn, over the genre link (#1331)`() {
+        val locked = series("shut", library = true, open = false)
+        val k = keys(Screen.Stories(listOf(share, locked), genres = genres))
+        assertEquals(listOf("library-empty", "picks"), k.dropWhile { it != "library-empty" }.take(2))
+        assert("library-empty" !in keys(shelf(2)))
+    }
+
+    @Test
     fun `finished library stories are under Read, the latest first`() {
         val done = (1..2).map { series("d$it", read = 2, library = true) }
         val state = Screen.Stories(done, genres = genres)
