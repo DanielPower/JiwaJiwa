@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.KanaKnown
+import ca.danielpower.jstudy.core.KanaRules
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.ReadLevel
 
@@ -174,7 +175,8 @@ private fun ColumnScope.KanaPage(state: Screen.Setup, vm: AppViewModel) {
     KanaKnownChips(state.kana) { known -> vm.editSetup { it.copy(kana = known) } }
     if (state.kana == KanaKnown.HIRAGANA || state.kana == KanaKnown.NONE) {
         Help(
-            "You'll learn them five at a time, a few minutes a day. Until you've practiced a kana, stories " +
+            "You'll learn ${KanaRules.allowance(0)} new kana on the first day, ${KanaRules.allowance(1)} on the second, " +
+                "then about ${KanaRules.NEW_PER_DAY} a day. Until you've practiced a kana, stories " +
                 "write its sound above it in English letters, called romaji.",
         )
         RomajiExample()
