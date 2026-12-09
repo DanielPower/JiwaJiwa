@@ -1,6 +1,7 @@
 {
   "title": "Slurp",
   "plot": "The huge, hot ramen arrives, and it's great, egg and all.",
+  "senses": {"熱い": "hot (to the touch)"},
   "paragraphs": [
     [["ラーメンが来た。", "The ramen came."], ["ビールも来た。", "So did the beer."], ["大きい！", "The bowl is huge!"]],
     [["アレックス|「熱い！」", "\"Hot!\""], ["ユキ|「ゆっくりね。」", "\"Take it slow.\""]],

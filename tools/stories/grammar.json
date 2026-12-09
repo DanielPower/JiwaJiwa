@@ -84,8 +84,8 @@
     "forms": {
       "head": ["Verb", "Not"],
       "rows": [
-        ["わかる", "わからない", "understand, don't"],
-        ["着く", "着かない", "arrive, don't"]
+        ["わかる", "わからない", "don't understand"],
+        ["着く", "着かない", "don't arrive"]
       ]
     },
     "more": [
@@ -195,10 +195,10 @@
   },
   {
     "id": "kara-made", "title": "から / まで", "title_en": "From, until", "forms_en": ["from", "until"], "points": ["kara-from", "made"],
-    "summary": "から marks where or when something starts; まで, where or when it ends: 朝まで, until morning.",
+    "summary": "から marks where or when something starts; まで, where or when it ends: カナダから, from Canada; 朝まで, until morning.",
     "parts": [
-      ["今夜から朝まで？", "From tonight until morning?"],
-      "They work with places and times, together or apart."
+      ["カナダから来た。", "I came from Canada."],
+      "They work with places and times, together or apart: 夜から朝まで, from night until morning."
     ]
   },
   {
@@ -221,22 +221,11 @@
     "summary": "A verb's て form plus ください politely asks someone to do something: 待ってください, please wait. Friends just use the て form.",
     "parts": [
       ["ちょっと待ってください！", "Just a moment, please!"],
-      "て changes a verb just as た does: 待つ, 待った, 待って; 飲む, 飲んだ, 飲んで. With friends, 待って on its own is enough.",
-      ["ラーメンを食べて、ビールを飲む。", "I eat ramen and drink a beer."],
-      "In the middle of a sentence, the て form means \"and then\": one action, then the next."
+      "て changes a verb just as た does: 待つ, 待った, 待って; 飲む, 飲んだ, 飲んで. With friends, 待って on its own is enough."
     ],
-    "forms": {
-      "head": ["Verb", "て form"],
-      "rows": [
-        ["待つ", "待って", "wait"],
-        ["食べる", "食べて", "eat"],
-        ["飲む", "飲んで", "drink"],
-        ["出す", "出して", "hand over"],
-        ["わかる", "わかって", "understand"],
-        ["来る", "来て", "come"]
-      ]
-    },
     "more": [
+      ["ラーメンを食べて、ビールを飲む。", "I eat ramen and drink a beer."],
+      "In the middle of a sentence, the て form means \"and then\": one action, then the next.",
       "How the て form is made depends on the verb's last sound. Verbs like 食べる and いる (most that end -eru or -iru) just drop る: 食べて. For the rest, う, つ and る become ～って (買って, 待って, わかって); む, ぶ and ぬ become ～んで (飲んで); く becomes ～いて (すいて), ぐ becomes ～いで; す becomes ～して (出して). 行く is the odd one: 行って. する is して, 来る is 来て, with 来 read き.",
       "Adjectives link the same way. An い word swaps its い for くて: 熱くて、うまい, hot and good. Words like きれい take で: きれいで、おいしい, pretty and tasty."
     ]
@@ -291,11 +280,11 @@
   },
   {
     "id": "kosoado", "title": "これ / それ / あれ / どれ", "title_en": "This, that, which", "points": ["kosoado"],
-    "summary": "Pointing words come in sets: こ is near me, そ near you, あ over there, and ど asks which. これ, this one; あれ, that one over there; どれ, which one?",
+    "summary": "Pointing words come in sets: こ is near me, そ near you, あ over there, and ど asks which. これ, this one; それ, that one; どれ, which one?",
     "parts": [
-      ["これ、新しい曲？", "Is this a new song?"],
-      "Each set has a word for a thing and one for a place: a thing over there is あれ, and the place is あそこ. あっち, that way, is from the あ set too.",
-      ["花火は、あそこがいいですよ。", "That spot over there is the best for fireworks."]
+      ["これ、アレックスの。", "This one's yours."],
+      "Each set has a word for a thing and one for a place: ここ, here; あそこ, over there. あっち, that way, is from the あ set too.",
+      ["ケンタのコーヒーは、これ！", "Your coffee's this one!"]
     ],
     "forms": {
       "head": ["こ", "そ", "あ", "ど"],
@@ -308,7 +297,7 @@
       "Before a noun, れ becomes の: この, その, あの, どの. A way or a side ends in ～っち: こっち, そっち, あっち, どっち.",
       "こんな, そんな, あんな and どんな mean \"this kind of\", \"that kind of\" and \"what kind of\"."
     ],
-    "unmet": ["それ", "そこ", "この", "その", "あの", "どの", "こっち", "そっち", "どっち", "こんな", "そんな", "あんな", "どんな"],
+    "unmet": ["それ", "あれ", "どれ", "そこ", "あそこ", "この", "その", "あの", "どの", "こっち", "そっち", "どっち", "こんな", "そんな", "あんな", "どんな"],
     "unmet_why": "The table and More show each set whole, そ too, before the stories bring all of it in; lessons make no cards."
   },
   {
@@ -436,28 +425,26 @@
     ]
   },
   {
-    "id": "counters", "title": "一つ / 一人 / 一回", "title_en": "Counting", "points": ["counters"],
-    "summary": "A number takes a counter for the kind of thing counted: 一つ, one thing; 一回, once; 一人, one person, or alone.",
+    "id": "counters", "title": "一つ / 一回", "title_en": "Counting", "points": ["counters"],
+    "summary": "A number takes a counter for what's counted: 一つ, one thing; 二つ, two things; 一回, once.",
     "parts": [
       ["すみません、ビール、二つ！", "Excuse me, two beers!"],
-      "The counter says what's counted: ～つ is things in general, the safe choice; 一回 is times; 一人 is people. It goes after the thing: ビール、二つ.",
-      ["一つは、アレックスの。", "One's for Alex."],
-      "Some numbers change their sound before a counter, as 一人 and 二人 do, so learn each pair as a word."
+      "～つ counts things in general, the safe choice, and goes after the thing: ビール、二つ. ～回 counts times: もう一回, one more time.",
+      ["一つは、アレックスの。", "One's for Alex."]
     ],
     "forms": {
-      "head": ["One", "Three"],
+      "head": ["Things", "Times"],
       "rows": [
-        ["一つ", "三つ", "things"],
-        ["一人", "三人", "people"],
-        ["一回", "三回", "times"],
-        ["一本", "三本", "long things: bottles, strings"],
-        ["一曲", "三曲", "songs"]
+        ["一つ", "一回", "one"],
+        ["二つ", "二回", "two"],
+        ["三つ", "三回", "three"]
       ]
     },
-    "unmet": ["三つ", "一人", "三人", "三回", "一本", "三本", "一曲", "三曲", "二人"],
+    "unmet": ["二回", "三つ", "三回", "一人", "二人", "三人", "一本", "三本", "一曲"],
     "unmet_why": "Counting is this lesson's subject: each cell is a number and counter shown for its form, before the stories use them; lessons make no cards.",
     "more": [
-      "From three on, people are counted the regular way: 三人.",
+      "People take ～人: 一人, one person, or alone; 二人, two people. From three on they're counted the regular way: 三人.",
+      "Other things have counters of their own: 一本 for long things like bottles and strings, 一曲 for songs. Some sounds change, as in 一人, 二人 and 三本, so learn each one as a word.",
       "～日, the counter for days, also names a date: three days, or the third of the month."
     ]
   },
@@ -792,15 +779,15 @@
   },
   {
     "id": "ya", "title": "や / ～たり", "title_en": "Things like", "points": ["ya", "tari"],
-    "summary": "や lists a few nouns out of more: ラーメンや卵, ramen, eggs and so on. ～たり does the same for things you do: 見たり、飲んだり.",
+    "summary": "や lists a few nouns out of more: ビールやコーヒー, beer, coffee and so on. ～たり does the same for things you do: 見たり、飲んだり.",
     "parts": [
       ["日本では、春は、桜を見たり、ビールを飲んだりするよ。", "Spring in Japan is looking at the blossoms, drinking beer, that kind of thing."],
       "Take a verb's past form (見た, 飲んだ) and add り: 見たり, 飲んだり. Give two or so, then する in whatever form the sentence needs.",
-      ["コンビニで、ラーメンや卵を買った。", "I bought ramen, eggs and stuff at the konbini."],
-      "や joins nouns like と, but と gives the whole list, and や only a few: ラーメンや卵 is those and more."
+      ["ビールやコーヒー、買いました！", "I bought beer, coffee and stuff!"],
+      "や joins nouns like と, but と gives the whole list, and や only a few: ビールやコーヒー is those and more."
     ],
     "more": [
-      "Friends often say とか for both: ラーメンとか、卵とか."
+      "Friends often say とか for both: ビールとか、コーヒーとか."
     ]
   },
   {
@@ -1432,10 +1419,10 @@
       "head": ["Until", "By"],
       "rows": [
         ["十時まで", "十時までに", "until ten, by ten"],
-        ["週末まで", "週末までに", "until, by the weekend"],
+        ["週末まで", "週末までに", "until the weekend, by the weekend"],
         ["夜まで", "夜までに", "until night, by night"],
-        ["着くまで", "着くまでに", "until, by the time we arrive"],
-        ["来るまで", "来るまでに", "until, by the time it comes"]
+        ["着くまで", "着くまでに", "until we arrive, by the time we arrive"],
+        ["来るまで", "来るまでに", "until it comes, by the time it comes"]
       ]
     },
     "more": [
