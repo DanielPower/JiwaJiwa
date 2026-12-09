@@ -538,17 +538,22 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
         return word.copy(kind = WordKind.WORD, wordId = match.wordId, reading = reading, ruby = ruby(word.surface, reading))
     }
 
-    /** A conjugated [word] whose dictionary form [readings] pins, read the pinned way: 描いた as かいた for 描く read かく. */
+    /**
+     * A conjugated [word] whose dictionary form [readings] pins, read the pinned way: 描いた as かいた for 描く read
+     * かく, and 描き方 ("how to") as かきかた (#1422).
+     */
     private fun conjugationPinned(word: ReadingWord, readings: Map<String, String>): ReadingWord {
         if (word.kind != WordKind.WORD || word.lemma == word.surface) return word
         val reading = readings[word.lemma] ?: return word
         val match = lexicon.find(word.lemma, reading)?.takeIf { it.reading == reading } ?: return word
-        // The kanji the two share keep the pinned reading; the kana after them are read as written.
+        // The kanji the two share keep the pinned reading; the kana after them are read as written, and a ～方 after them かた.
         val stem = word.lemma.takeWhile { !Kana.isKana(it.toString()) }
         val lemmaTail = Kana.toHiragana(word.lemma.drop(stem.length))
         val tail = word.surface.removePrefix(stem)
-        if (stem.isEmpty() || tail == word.surface || !Kana.isKana(tail) || !reading.endsWith(lemmaTail)) return word
-        val surfaceReading = reading.dropLast(lemmaTail.length) + Kana.toHiragana(tail)
+        val howTo = "how to" in word.conjugation && tail.endsWith("方")
+        val kana = if (howTo) tail.dropLast(1) else tail
+        if (stem.isEmpty() || tail == word.surface || kana.isEmpty() || !Kana.isKana(kana) || !reading.endsWith(lemmaTail)) return word
+        val surfaceReading = reading.dropLast(lemmaTail.length) + Kana.toHiragana(kana) + if (howTo) "かた" else ""
         return word.copy(wordId = match.wordId, reading = surfaceReading, ruby = ruby(word.surface, surfaceReading))
     }
 
