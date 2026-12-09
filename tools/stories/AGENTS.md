@@ -443,6 +443,15 @@ hand, rerun it.
 `StoryPathTest` fails on any problem; its report
 (`core/build/reports/story-path.txt`) lists each chapter's new words.
 
+The app's `IntroPathBundledTest` (Check pull request) walks a new learner
+from setup through the warm-ups, Arrival, Ramen Night and The Share House,
+day by day, and Check pull request compares what happened with
+`app/src/test/intro-path/` (#1267). A change to those stories, the kana course or the path's rules
+changes those transcripts: rewrite them and commit the diff with the
+change, so the review sees what a beginner now meets each day:
+
+    ./gradlew -Pbundled=required :app:testDebugUnitTest --tests '*IntroPathBundledTest' -PintroPath=update
+
 ## The kana prologue
 
 `series/kana-prologue` (`"prologue": true`) is five warm-ups for learners

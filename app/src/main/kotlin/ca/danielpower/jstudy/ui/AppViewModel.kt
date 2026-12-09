@@ -262,7 +262,16 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         }
     }
 
-    private fun now() = System.currentTimeMillis()
+    /** The time everything here goes by: the phone's, or a test's that steps through days (IntroPathBundledTest, #1267). */
+    internal var clock: () -> Long = System::currentTimeMillis
+
+    private fun now() = clock()
+
+    /**
+     * Whether a tap's work is still queued or running. Each takes [lock] on the caller's thread as it's called
+     * ([launchIo]) and hands it straight to the next, so free means none is left; IntroPathBundledTest waits on it.
+     */
+    internal val busy: Boolean get() = lock.isLocked
 
     /** Recount the Review tab's badge. Most screens do this on the way in. */
     private fun refreshBadge(at: Long = now()) {
