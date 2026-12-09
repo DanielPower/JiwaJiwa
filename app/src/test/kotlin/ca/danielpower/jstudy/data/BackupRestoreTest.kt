@@ -350,6 +350,47 @@ class BackupRestoreTest {
         assertEquals(mapOf(101L to listOf(MetWord("猫")), 102L to listOf(MetWord("犬")), 103L to listOf(MetWord("見る"))), store.spellingsMet())
     }
 
+    /**
+     * Every table and its columns' names, in order. Not their types: the old versions here are made with CREATE TABLE AS,
+     * which keeps only a column's name.
+     */
+    private fun schema(db: SQLiteDatabase): Map<String, List<String>> {
+        val tables = db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT IN ('android_metadata', 'sqlite_sequence') ORDER BY name", null)
+            .use { c -> generateSequence { if (c.moveToNext()) c.getString(0) else null }.toList() }
+        return tables.associateWith { table ->
+            db.rawQuery("PRAGMA table_info($table)", null).use { c ->
+                generateSequence { if (c.moveToNext()) c.getString(1) else null }.toList()
+            }
+        }
+    }
+
+    @Test
+    fun `a version 17 install upgrades to the same tables and columns as a fresh one`() {
+        val fresh = schema(store.readableDatabase)
+        val old = version17()
+        repo.resetAll()
+
+        repo.importBackup(ByteArrayInputStream(old))
+        assertEquals(fresh, schema(store.readableDatabase))
+    }
+
+    @Test
+    fun `a version 17 install's held readings count their week from the card's last answer`() {
+        val answered = now - 2 * day
+        val old = edited(version17()) { db -> db.execSQL("UPDATE card SET last_review_at = $answered WHERE direction = 0") }
+        repo.resetAll()
+
+        repo.importBackup(ByteArrayInputStream(old))
+        for (h in histories) {
+            val card = store.cards("word_id = ${h.word} AND direction = 0", emptyArray(), "id").single()
+            assertEquals("word ${h.word}", if (h.held) answered else null, card.heldAt)
+        }
+        repo.dashboard(answered + Reviewer.HOLD_MILLIS - 60_000)
+        assertEquals(histories.associate { it.word to it.held }, histories.associate { it.word to held(it.word) })
+        repo.dashboard(answered + Reviewer.HOLD_MILLIS)
+        assertTrue(histories.none { held(it.word) })
+    }
+
     @Test
     fun `after the version 18 upgrade no word of any chapter shows more furigana than before it`() {
         val old = version17()
