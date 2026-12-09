@@ -234,7 +234,7 @@ Study and scheduling:
   (an adjective)", 白 "white (the color, a noun)"; 兄 "(usually my own)",
   お兄さん "(usually someone else's)"; #1442, `CardFrontsTest` fails on two
   foundation cards with one front), and 休み, whose dictionary English
-  doesn't say "day off" ("day off; holiday (from work or school)", #1452),
+  doesn't say "day off" ("day off; holiday; break (from work or school)", #1452),
   unless a
   chapter pins one gloss, shown as pinned both ways (浴びる "to dash over
   oneself (e.g. water)", `stories/glosses.json`, #768); the word's

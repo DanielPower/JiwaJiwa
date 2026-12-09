@@ -102,7 +102,7 @@ object SenseNotes {
         1307630L to Note(0, listOf("older sister", "elder sister"), "usually my own"), // 姉
         1001990L to Note(0, listOf("older sister", "elder sister"), "usually someone else's"), // お姉さん
         // The sense the stories pin for cards (#1452).
-        1227500L to Note(1, listOf("vacation", "holiday", "absence"), "from work or school", "day off; holiday"), // 休み
+        1227500L to Note(1, listOf("vacation", "holiday", "absence"), "from work or school", "day off; holiday; break"), // 休み
         // お名前 is only ever someone else's (#1168).
         2853328L to Note(0, listOf("name"), "someone else's", "name", "(someone else's) name"), // お名前
     )

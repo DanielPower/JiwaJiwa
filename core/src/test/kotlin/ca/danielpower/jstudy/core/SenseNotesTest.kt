@@ -98,9 +98,9 @@ class SenseNotesTest {
     fun `休み's card says it's a day off`() {
         val yasumi = listOf(listOf("rest", "recess", "respite"), listOf("vacation", "holiday", "absence", "suspension"))
         val s = StoryGloss(yasumi, pinnedSense = 1, note = SenseNotes.byWord[1227500])
-        assertEquals("day off; holiday (from work or school)", s.brief(keepNotes = true))
-        assertEquals("day off; holiday", s.shownNote?.shown)
-        assertEquals(listOf("day off; holiday (from work or school)", "suspension"), s.paneGlosses(1))
+        assertEquals("day off; holiday; break (from work or school)", s.brief(keepNotes = true))
+        assertEquals("day off; holiday; break", s.shownNote?.shown)
+        assertEquals(listOf("day off; holiday; break (from work or school)", "suspension"), s.paneGlosses(1))
     }
 
     @Test
