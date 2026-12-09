@@ -504,8 +504,12 @@ class KanaDrillTest {
         // The counts say how many sets that is, for the time each one's pages take (#1147).
         assertEquals(2, through("ま").counts(day, noon).sets)
         assertEquals(1, through("は").counts(day, noon).sets)
-        // Small っ is a set of its own right after the わ row, so it pairs with the が row: 6.
-        assertEquals(listOf(tsu, ga), through("っ").today())
+        // Small っ is a set of its own right after the わ row. It and the が row each open with a lesson page,
+        // and a day has one at most (#1320), so っ comes alone and the が row on hiragana's next day.
+        assertEquals(listOf(tsu), through("っ").today())
+        assertEquals(listOf(ga), through("が").met(day - 1, row("ア").kana).today())
+        // So do ッ and ー, then the borrowed sounds, though the two would fit in eight.
+        assertEquals(listOf(row("ッ").kana), through("ッ").today())
         // Voiced rows come one a day, and the combinations, 6 each, too, on hiragana's days (the day after a katakana one).
         fun turn(kana: String) = through(kana).met(day - 1, row("ア").kana)
         assertEquals(listOf(za), turn("ざ").today())
@@ -675,9 +679,9 @@ class KanaDrillTest {
         table.forEachIndexed { i, (sets, count) -> println("day ${i + 1}: $sets ($count)") }
         assertEquals(
             listOf(
-                "あ か さ" to 15, "た な" to 10, "は" to 5, "ま や" to 8, "ら わ" to 8, "っ が" to 6,
-                "ア" to 5, "ざ" to 5, "カ" to 5, "だ" to 5, "サ" to 5, "ば" to 5, "タ" to 5, "ぱ" to 5,
-                "ナ" to 5, "きゃ" to 6, "ハ" to 5, "ちゃ" to 6, "マ ヤ" to 8, "ひゃ" to 6, "ラ ワ" to 8,
+                "あ か さ" to 15, "た な" to 10, "は" to 5, "ま や" to 8, "ら わ" to 8, "っ" to 1,
+                "ア" to 5, "が" to 5, "カ" to 5, "ざ" to 5, "サ" to 5, "だ" to 5, "タ" to 5, "ば" to 5,
+                "ナ" to 5, "ぱ" to 5, "ハ" to 5, "きゃ" to 6, "マ ヤ" to 8, "ちゃ" to 6, "ラ ワ" to 8,
             ),
             table,
         )

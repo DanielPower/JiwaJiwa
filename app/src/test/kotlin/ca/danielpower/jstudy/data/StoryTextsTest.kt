@@ -32,7 +32,7 @@ class StoryTextsTest {
     fun `a one-time pass over the chapters read gives the same notes without keeping them`() {
         val cached = StoryTexts { files.getValue(it) }
         val expected = notes { cached[it] }
-        assertEquals(setOf("wa", "small-tsu", "chi", "shi", "o"), expected.keys)
+        assertEquals(setOf("wa", "small-tsu", "o"), expected.keys)
 
         val texts = StoryTexts { files.getValue(it) }
         texts["b/two"]

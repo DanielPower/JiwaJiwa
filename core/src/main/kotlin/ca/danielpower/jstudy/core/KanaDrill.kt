@@ -498,19 +498,24 @@ data class KanaState(
      * script a day, #1279) in chart order, each whole, while the day's new kana ([newOn]) stay at
      * [KanaRules.NEW_PER_DAY] or fewer. So a day brings the h row alone, ま and や together, and a day whose
      * warm-ups brought in three rows brings nothing more. A day with nothing new yet always gets at least the
-     * next set. A set part started counts only what's left of it.
+     * next set. A set part started counts only what's left of it. A day opens at most one lesson page (#1320):
+     * a set with its own lesson waits for another day once today has had one, so っ's day isn't also ゛'s.
      */
     fun todaysSets(today: Long): List<KanaSet> = if (away(today)) emptyList() else setsFor(today)
 
     /** [todaysSets] as they'd be with no break holding them back. */
     private fun setsFor(today: Long): List<KanaSet> {
         var count = newOn(today)
+        var lesson = sets.any { set -> set.lesson != null && set.kana.any { progress[it]?.introducedDay == today } }
         val out = ArrayList<KanaSet>()
         for (set in setsLeft(today)) {
             val n = newIn(set).size
             if (count + n > KanaRules.NEW_PER_DAY && (out.isNotEmpty() || count > 0)) break
+            val opens = lessonFor(set) != null
+            if (opens && lesson) break
             out += set
             count += n
+            lesson = lesson || opens
         }
         return out
     }

@@ -277,7 +277,9 @@ version 9 deleted the old kana cards):
   day (#1279, below), at most 8 new kana a day
   (`KanaRules.NEW_PER_DAY`, `KanaState.todaysSets`, #1146): the next set,
   and the one after while the day's new kana stay at 8 or fewer, so ま and
-  や, ら and わ come together and a set is never split. Kana a warm-up
+  や, ら and わ come together and a set is never split. A day opens at most
+  one lesson page (#1320): a set with its own lesson (っ, ゛, ア, ー and ッ)
+  waits for another day once today has had one. Kana a warm-up
   (warm-up n teaches set n, whatever the cap) or "Learn 5 more" brings in
   count towards the day; the sitting goes on from one of the day's sets to
   the next. Each new kana is right 3 times in the first sitting (a
@@ -332,8 +334,8 @@ version 9 deleted the old kana cards):
   A day goes to the script the last day with new kana didn't have, so a day
   of checks alone doesn't lose a turn, and once one script has run out the
   other has every day. No day mixes them: "Learn 5 more" takes the next set
-  of the day's script. A daily learner finishes っ on day 6 (with が's row,
-  as there's room) and meets ア on day 7. A set's "New kana · set 13"
+  of the day's script. A daily learner meets っ alone on day 6 (が's
+  row has a lesson of its own), ア on day 7 and が on day 8. A set's "New kana · set 13"
   counts the sets met, not its place in the chart (`KanaState.setNumber`).
 - Taught in the standard order, a row of the chart a set (`KanaCourse.sets`,
   Daniel, 2026-10-20): hiragana's rows (あ row to わ row), then small っ, a

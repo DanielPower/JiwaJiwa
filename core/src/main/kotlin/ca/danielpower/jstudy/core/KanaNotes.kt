@@ -1,8 +1,9 @@
 package ca.danielpower.jstudy.core
 
 /**
- * The kana said other than the chart's pattern suggests: し, ち and つ, は and
- * へ as particles, を and a small っ. The first chapter you read that uses
+ * The kana said other than the chart's pattern suggests: は and へ as
+ * particles, を and a small っ. Not し, ち and つ: their set's intro already
+ * says "except し, said shi", and until then romaji is over them (#1317). The first chapter you read that uses
  * one, while that kana isn't clear for you yet, gets a one-line note where it first
  * occurs (#182), as a chapter's own notes are shown. Each is noted in one
  * chapter only, whichever you opened first ([KanaNotes.pick]). Not clear
@@ -10,9 +11,6 @@ package ca.danielpower.jstudy.core
  * before is still slow to read.
  */
 enum class KanaNote(val id: String, val kana: List<String>) {
-    SHI("shi", listOf("し", "シ")),
-    CHI("chi", listOf("ち", "チ")),
-    TSU("tsu", listOf("つ", "ツ")),
     WA("wa", listOf("は")),
     E("e", listOf("へ")),
     O("o", listOf("を")),
@@ -30,10 +28,6 @@ enum class KanaNote(val id: String, val kana: List<String>) {
 
     /** The note's line, for [k], one of [kana], first seen in word [i] of [words]. */
     internal fun text(k: String, words: List<ReadingWord>, i: Int): String = when (this) {
-        // The row's first kana, in [k]'s own script: the サ row for シ.
-        SHI -> "In the ${if (k == "シ") "サ" else "さ"} row, $k is said shi."
-        CHI -> "In the ${if (k == "チ") "タ" else "た"} row, $k is said chi."
-        TSU -> "In the ${if (k == "ツ") "タ" else "た"} row, $k is said tsu."
         WA -> "は is ha; as a particle it's said wa."
         E -> "へ is he; as a particle it's said e."
         O -> "を is said o, like お. It's only used as a particle."
