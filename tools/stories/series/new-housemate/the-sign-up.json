@@ -6,7 +6,7 @@
     [["今日は、大学が休みだ。", "No classes today."], ["僕は、ライブハウスに来た。", "I came to the live house."]],
     [["店に、人がいない。", "There's nobody in."], ["店の人|「いらっしゃいませ。今日は、ライブはありませんが…」", "\"Welcome. There's no show today, though…\""]],
     [["ソラ|「あのー、夏のオープンマイクは…」", "\"Um, about the summer open mic…\""], ["店の人|「はい。ここに、名前を書いてください。」", "\"Sure. Please write your name here.\""], ["ソラ|「友達の名前を書いてもいいですか？」", "\"Can I write a friend's name?\""], ["店の人|「いいですよ。」", "\"Sure.\""]],
-    [["店の人|「オープンマイクで、歌うんですか？」", "\"Are you going to sing?\""], ["ソラ|「えーと…僕じゃないです。友達です。」", "\"Um… not me. A friend.\""]],
+    [["店の人|「オープンマイクで、歌うんですか？」", "\"Are you going to sing?\""], ["ソラ|「いいえ…僕じゃないです。友達です。」", "\"No… not me. A friend.\""]],
     [["名前…僕は、『ユキ』と書いた。", "A name… I wrote \"Yuki\"."]],
     [["店の人|「曲は？」", "\"And the song?\""], ["ソラ|「えーと…『雪』です。」", "\"Um… it's called 'Snow'.\""]],
     [["店の人|「ユキさんの『雪』ですね。楽しみです。」", "\"Yuki, with 'Snow'. I'm looking forward to it.\""], ["ソラ|「…はい。」", "\"…Yes.\""]],
