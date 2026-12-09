@@ -272,6 +272,19 @@ data class KanaState(
         return progress[text]?.stage ?: KanaStage.NEW
     }
 
+    /** Whether [text] was first practised on [today] and isn't clear yet: the chart's "new today". */
+    fun isNewToday(text: String, today: Long): Boolean =
+        stage(text) != KanaStage.CLEAR && progress[text]?.introducedDay == today
+
+    /**
+     * [today]'s new kana in the course's order, laid out as the chart's rows: a set to a row, a set of
+     * combinations (きゃ きゅ きょ しゃ しゅ しょ) three to a row.
+     */
+    fun newTodayRows(today: Long): List<List<String>> = sets.flatMap { set ->
+        val new = set.kana.filter { isNewToday(it, today) }
+        new.chunked(KanaCourse.chartColumns(set.kana.first()))
+    }
+
     /** Every kana is clear: nothing to practise, no romaji, and vertical text is back. */
     val done: Boolean get() = toLearn.all { stage(it) == KanaStage.CLEAR }
 

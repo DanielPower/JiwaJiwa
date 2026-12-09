@@ -575,6 +575,10 @@ private fun KanaDone(step: KanaStep.Done, vm: AppViewModel) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("Kana practice done", style = MaterialTheme.typography.headlineMedium)
+            // Today's new kana up here, where they're seen without scrolling: katakana comes in the stories'
+            // order, so their rows are often far down the chart (#1434).
+            val newRows = step.chart.state.newTodayRows(step.chart.today)
+            if (newRows.isNotEmpty()) NewToday(newRows, step.chart, vm::sayKana)
             Text(
                 listOfNotNull(
                     listOfNotNull(
@@ -587,7 +591,14 @@ private fun KanaDone(step: KanaStep.Done, vm: AppViewModel) {
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            KanaChartView(step.chart, vm::sayKana, legend = true, modifier = Modifier.padding(top = 8.dp))
+            KanaChartView(
+                step.chart,
+                vm::sayKana,
+                legend = true,
+                // The script of today's new kana, so the chart has them too.
+                opensOn = newRows.firstOrNull()?.let { KanaCourse.unit(it.first())?.script },
+                modifier = Modifier.padding(top = 8.dp),
+            )
         }
         Column(
             Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 8.dp).semantics {
@@ -613,6 +624,17 @@ private fun KanaDone(step: KanaStep.Done, vm: AppViewModel) {
                 )
             }
             kanaDoneMore(step.more)?.let { more -> MoreKanaLink(more, Modifier.padding(top = 4.dp), vm::moreKana) }
+        }
+    }
+}
+
+/** Today's new kana, a chart row each, as the chart draws them. */
+@Composable
+private fun NewToday(rows: List<List<String>>, chart: KanaChart, onSay: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        SectionLabel("New today", Modifier.padding(bottom = 2.dp))
+        for (row in rows) {
+            ChartGrid(listOf(row), chart, onSay, columns = KanaCourse.chartColumns(row.first()))
         }
     }
 }
@@ -673,13 +695,16 @@ fun KanaChartView(
     onSay: (String) -> Unit,
     modifier: Modifier = Modifier,
     legend: Boolean = false,
+    /** The script it opens on, when not the one you're learning. */
+    opensOn: Script? = null,
     /** Reopens a lesson; with it, the script's lessons are listed under a fold. */
     onLesson: ((KanaLesson) -> Unit)? = null,
 ) {
     val state = chart.state
     // Opens on the script you're learning: katakana once you read hiragana.
     var script by rememberSaveable {
-        mutableStateOf(if (state.toLearn.isNotEmpty() && state.toLearn.none { KanaCourse.unit(it)?.script == Script.HIRAGANA }) Script.KATAKANA else Script.HIRAGANA)
+        val learning = if (state.toLearn.isNotEmpty() && state.toLearn.none { KanaCourse.unit(it)?.script == Script.HIRAGANA }) Script.KATAKANA else Script.HIRAGANA
+        mutableStateOf(opensOn ?: learning)
     }
     fun spell(text: String) = if (script == Script.KATAKANA) Kana.toKatakana(text) else text
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -795,7 +820,7 @@ private fun ChartGrid(rows: List<List<String?>>, chart: KanaChart, onSay: (Strin
 private fun ChartCell(unit: KanaUnit, chart: KanaChart, onSay: (String) -> Unit) {
     val colors = MaterialTheme.colorScheme
     val stage = chart.state.stage(unit.text)
-    val today = chart.state.progress[unit.text]?.introducedDay == chart.today && stage != KanaStage.CLEAR
+    val today = chart.state.isNewToday(unit.text, chart.today)
     // Not started is muted rather than faded, so its small romaji stays readable.
     val (background, ink) = when {
         today -> colors.primary.copy(alpha = 0.12f) to colors.primary

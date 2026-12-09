@@ -507,7 +507,10 @@ version 9 deleted the old kana cards):
   after days off warms up on what's slipping first). Its done page has
   one button, "Now 34 cards" when the sitting goes on to cards, else
   "Done", and at most one quiet link, "Learn 5 more kana" for the next set;
-  the close button leaves early (#927). That link is only on the done page
+  the close button leaves early (#927). Today's
+  new kana are at its top, under "New today", a chart row each, as their
+  rows are often far down the chart (katakana comes in the stories' order),
+  and the chart below opens on their script (#1434). That link is only on the done page
   of the sitting that brought in the day's new kana, once no more of
   today's sets are left, drawn as small underlined text, not a button;
   a later check's done page and the extra set's own don't offer it (#1173,
