@@ -1219,5 +1219,14 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   you like from the Library." (core `Finished`, #951). Next naming a
   library story says so: "Library: The Bakery on the Hill", not "Next
   story:".
+- Arrival's premise (#1286, words by Lesson Planner): Home's card offering
+  a story's first chapter adds a quiet line under it, "Alex has just landed
+  in Japan for a year. A room in a Tokyo share house is waiting.", and the
+  reader's pane over that chapter, the first time it's read, leads with the
+  longer premise ending "Alex tells this story himself.", over the usual
+  help line (`PathSeries.premise`, `premiseShort`; `premise` in
+  `story.json`). Alex is met in Arrival 1 with `"premise": true`, so no end
+  page says "New face: Alex". The story page keeps the blurb. Other stories
+  have no premise.
 
 Not decided or not built yet: example sentences.

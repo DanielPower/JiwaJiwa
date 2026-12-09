@@ -1,6 +1,7 @@
 {
   "title": "I'm here",
   "plot": "Alex lands in Japan at last.",
+  "meets": [{"name": "アレックス", "about": "from Canada, in Japan for a year", "voice": "man", "premise": true}],
   "paragraphs": [
     [["日本だ。", "It's Japan."], ["ついに、日本だ！", "Japan, at last!"]],
     {"note": "。 ends a sentence, like a period, and 、 is a comma."},

@@ -85,6 +85,8 @@ data class CastMember(
     val voice: CastVoice? = null,
     /** Someone from the foundation met again in a library story, so it stands alone (#684); a learner who knows them isn't told they met them. */
     val cameo: Boolean = false,
+    /** Introduced by their story's [PathSeries.premise] (Alex, who tells Arrival), so no end page calls them a new face (#1286). */
+    val premise: Boolean = false,
 )
 
 /** One chapter of a story: [number] counts from 1. */
@@ -141,6 +143,13 @@ data class PathSeries(
     val earlyTier: Boolean = false,
     /** A library story set in the foundation's scenes with its cast (`"setting": "foundation"`). */
     val setInFoundation: Boolean = false,
+    /**
+     * Who the story is about and why, shown at its opening, over its first chapter the first time it's read
+     * (#1286), so a beginner knows who "I" is. Most stories have none: their blurb is enough.
+     */
+    val premise: String? = null,
+    /** The [premise] in a sentence, for Home's card offering the story's first chapter. */
+    val premiseShort: String? = null,
 ) {
     /** A one-chapter story opens straight to its chapter, with no chapter list. */
     val single get() = chapters.size == 1
@@ -733,6 +742,8 @@ object StoryPath {
                 id = o.text("id"),
                 title = o.text("title"),
                 blurb = o["blurb"]?.jsonPrimitive?.content.orEmpty(),
+                premise = o["premise"]?.jsonPrimitive?.content,
+                premiseShort = o["premise_short"]?.jsonPrimitive?.content,
                 after = o.texts("after"),
                 narrator = o["narrator"]?.jsonPrimitive?.content?.ifBlank { null },
                 prologue = o["prologue"]?.jsonPrimitive?.boolean ?: false,
@@ -764,7 +775,13 @@ object StoryPath {
                         meets = ch["meets"]?.jsonArray.orEmpty().map { m ->
                             val member = m.jsonObject
                             val voice = member["voice"]?.jsonPrimitive?.content?.let { CastVoice.parse(it, member["pitch"]?.jsonPrimitive?.floatOrNull) }
-                            CastMember(member.text("name"), member.text("about"), voice, member["cameo"]?.jsonPrimitive?.boolean ?: false)
+                            CastMember(
+                                member.text("name"),
+                                member.text("about"),
+                                voice,
+                                cameo = member["cameo"]?.jsonPrimitive?.boolean ?: false,
+                                premise = member["premise"]?.jsonPrimitive?.boolean ?: false,
+                            )
                         },
                         plot = ch["plot"]?.jsonPrimitive?.content.orEmpty(),
                     )

@@ -1041,6 +1041,37 @@ class StoryPathTest {
         }
     }
 
+    /**
+     * A story's premise reaches the app, and someone it introduces is met in its first chapter as such, so no end
+     * page calls them a new face (#1286); anywhere else that's a problem. Skipped where the dictionary isn't built.
+     */
+    @Test
+    fun `a premise reaches the app and only its story's first chapter meets someone through it`() {
+        val db = StoryTools.dictionary(File(".."))
+        assumeTrue(db.exists(), "dictionary not built")
+        val alex = """{"name": "アレックス", "about": "from Canada", "voice": "man", "premise": true}"""
+        val root = library(
+            """{"points": {"foundation-end": "trip"}, "stories": ["trip", "half"]}""",
+            "trip" to """"premise": "Alex lands. Alex tells this story himself.", "premise_short": "Alex lands.",""" to listOf(
+                "a" to """"meets": [$alex], "paragraphs": [[["猫です。", "It's a cat."]]]""",
+                "b" to """"meets": [${alex.replace("アレックス", "ユキ").replace("man", "woman")}], "paragraphs": [[["アレックス|「猫です。」", "It's a cat."]]]""",
+            ),
+            "half" to """"after": ["trip"], "premise": "Only one.",""" to listOf("x" to """"paragraphs": [[["猫です。", "It's a cat."]]]"""),
+        )
+        StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
+            val trip = tools.catalog.series.first { it.id == "trip" }
+            assertEquals("Alex lands. Alex tells this story himself." to "Alex lands.", trip.premise to trip.premiseShort)
+            assertTrue(trip.chapters.first().meets.single().premise)
+            assertEquals(
+                listOf(
+                    "trip/b: ユキ is marked \"premise\", but only a story's first chapter, under its \"premise\", can meet someone that way",
+                    "half: give it both \"premise\" and \"premise_short\", or neither",
+                ),
+                StoryCheck(tools, setOf(StoryCheck.Group.CAST)).problems.filter { it.rule == "cast-premise" }.map { it.toString() },
+            )
+        }
+    }
+
     /** A story root in a temporary folder: stories.json as [listing], each story's id and story.json fields to its chapters' slugs and fields. */
     private fun library(listing: String, vararg stories: Pair<Pair<String, String>, List<Pair<String, String>>>): File {
         val root = Files.createTempDirectory("stories").toFile()

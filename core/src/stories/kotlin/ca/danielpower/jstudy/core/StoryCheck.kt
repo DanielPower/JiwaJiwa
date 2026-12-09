@@ -46,7 +46,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         NOTE("note-no-entry", "note-reading"),
         SPELLING("spelling"),
         NAME("name-unglossed", "name-unused"),
-        CAST("cast-no-voice", "cast-voice-differs", "cast-unknown-voice"),
+        CAST("cast-no-voice", "cast-voice-differs", "cast-unknown-voice", "cast-premise"),
         WALK(
             "walk-after", "walk-speaks-early", "walk-short", "walk-allowance", "walk-topics", "walk-gate",
             "walk-topics-adjacent", "walk-plot", "walk-example-words", "walk-lead", "grammar-pace", "grammar-gap",
@@ -428,6 +428,11 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
             if (met.mapNotNull { it.voice }.distinct().size > 1) problem("cast-voice-differs", null, "$name has a different voice where they're met again")
         }
         for (name in catalog.voices.cast.keys - cast) problem("cast-unknown-voice", null, "voices.json: $name isn't in any story's cast")
+        // Only the premise shown over a story's first chapter can stand in for meeting someone there.
+        for ((s, c) in catalog.chapters) for (m in c.meets.filter { it.premise }) {
+            if (s.premise == null || c.number != 1) problem("cast-premise", c.story.id, "${m.name} is marked \"premise\", but only a story's first chapter, under its \"premise\", can meet someone that way")
+        }
+        for (s in catalog.series) if ((s.premise == null) != (s.premiseShort == null)) problem("cast-premise", s.id, "give it both \"premise\" and \"premise_short\", or neither")
     }
 
     /** Fills [steps] too. [cast] is everyone the stories introduce. */
