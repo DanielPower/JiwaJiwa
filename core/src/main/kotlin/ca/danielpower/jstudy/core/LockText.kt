@@ -185,6 +185,21 @@ fun pathWaitsOnWords(path: List<SeriesEntry>, offMain: Set<String>, reading: Str
  */
 fun waitsLine(wait: WordsWait): String = "${wait.story.series.title} waits for ${moreWords(wait.words)}: ${whatToDo(wait.words)}"
 
+/** Why [chapter], a story's next, isn't open ([nextHeld]): a [line] to say, and how many more [words] it waits for, when words alone hold it. */
+data class NextHeld(val line: String, val chapter: ChapterEntry, val words: Int? = null)
+
+/**
+ * Why [story]'s next chapter isn't open, for the end page of the chapter before it, whose Next then goes to another
+ * story (#1425): the gate's count ([gateHeld]), else Home's line for a story waiting on words ([waitsLine], #946),
+ * else the chapter's row on its story's page ([lockReason]). Null while it's open, or once the story's read.
+ */
+fun nextHeld(story: SeriesEntry): NextHeld? {
+    val chapter = story.first?.takeIf { !it.ready && !it.warmUp } ?: return null
+    gateHeld(story.chapters)?.let { return NextHeld(it, chapter) }
+    wordsWaitedFor(chapter, story.chapters)?.let { return NextHeld(waitsLine(WordsWait(story, chapter, it)), chapter, it) }
+    return NextHeld("${story.series.title}, ${chapter.tag}: ${lockReason(chapter, story.chapters).replaceFirstChar { it.lowercase() }}", chapter)
+}
+
 /** A locked story's row under Locked for now, when it's the one on your path ([pathWaitsOnWords]), saying what to do, as Home's line does. */
 fun waitsRow(wait: WordsWait): String = "Waits for ${moreWords(wait.words)}: ${whatToDo(wait.words)}"
 

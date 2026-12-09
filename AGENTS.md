@@ -1311,8 +1311,17 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   leaves every foundation and core chapter read (or at your level), the
   page also says "That's every story on the path. From here, read what
   you like from the Library." (core `Finished`, #951). Next naming a
-  library story says so: "Library: The Bakery on the Hill", not "Next
-  story:".
+  library story names it as the Read tab heads it: "Next on your path:
+  The Bakery on the Hill", or "Next to read: …" once the path's read
+  (#1425; it was "Library: …", #951). When the story's next chapter is
+  locked, so Next goes elsewhere, a line over Next says what it waits
+  on, Home's words line where words hold it ("Miho's Manga waits for 1
+  more word: keep reading, or learn it now. Which word ›", #946), else
+  the gate's count or the chapter's lock row, and opens its lock sheet
+  (core `nextHeld`). While the main button is below the screen's foot
+  (Bakery 1's six words and four new faces), a copy of it is pinned
+  there, the page scrolling above it, and gives way to the button in
+  place once that's in view; TalkBack reads only the one in place (#1425).
 - Arrival's premise (#1286, words by Lesson Planner): Home's card offering
   a story's first chapter adds a quiet line under it, "Alex has just landed
   in Japan for a year. A room in a Tokyo share house is waiting.", and the

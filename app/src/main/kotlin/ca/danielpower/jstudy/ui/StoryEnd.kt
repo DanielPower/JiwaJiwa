@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -31,12 +33,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -55,6 +64,7 @@ import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.KanaOffer
 import ca.danielpower.jstudy.core.Library
+import ca.danielpower.jstudy.core.NextHeld
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.Romaji
@@ -72,123 +82,205 @@ import ca.danielpower.jstudy.core.warmUpKana
 /** Once the story's finished: what you learned from it, and what to read next. */
 @Composable
 internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        val chapter = state.chapter
-        // Read as it takes the stamp's place, or the stamping says nothing (#1151).
-        Column(Modifier.takesFocus(after = END_SETTLE_MS).semantics { heading() }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            // A warm-up is named as Home names it, so it isn't taken for the stories' own Chapter 1.
-            // The story's last chapter says the story is finished, not just the chapter (#951).
-            if (chapter != null && state.finished != null) SectionLabel(endLabel(chapter.series.title))
-            else if (chapter != null && !chapter.series.single) SectionLabel("${if (chapter.warmUp) "Warm-up" else "Chapter"} ${chapter.chapter.number} done")
-            Text(if (chapter != null && !chapter.series.single) chapter.chapter.story.title else "The end", style = MaterialTheme.typography.headlineSmall)
-            if (state.finished != null) state.totals?.line()?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        }
-        state.impact?.topic?.let { topic ->
-            SectionLabel("Grammar", Modifier.padding(top = 8.dp))
-            Row(Modifier.readAsTitle(topic.title, topic.titleEn), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                WrittenJapanese(topic.title, state.reading.unreadKana, 20.sp, Gothic, color = MaterialTheme.colorScheme.secondary, weight = FontWeight.Bold)
-                Text(englishBeside(topic.titleEn), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    // The main button stays on screen (#1425): while it's below the bottom of the scrolling page, a copy of it is
+    // pinned under the page, which then ends above it, so it covers nothing. A page that fits shows it once, in place.
+    var footBottom by remember { mutableFloatStateOf(Float.MAX_VALUE) }
+    var mainBottom by remember { mutableFloatStateOf(0f) }
+    var pinned by remember { mutableStateOf(false) }
+    fun recheck() {
+        pinned = mainBottom > footBottom
+    }
+    val nextStep = state.next
+    val pace = state.pace
+    // Next is the next chapter in order, whatever the limit (#282): once read, its label counts the new words
+    // when they'd go past it, so it opens without asking. With no next chapter, something with nothing new.
+    // Reviews come under it at the limit, and lead it only with a backlog past the review nudge.
+    val go = nextStep ?: state.rest
+    val review = pace?.takeIf { it.nudge && it.reviewsDue > 0 }
+    val reviewFirst = review != null && (go == null || review.reviewsLead)
+    val open = go?.let { g -> { vm.openStory(g.storyId, anyway = pace != null) } }
+    // The page's one main button: reviews when they lead, else Home once the day's warm-ups are done, else Next.
+    @Composable fun Primary() {
+        when {
+            reviewFirst -> EndReview(review, vm, main = true)
+            go?.warmUpsDone != null -> PrimaryButton(onClick = vm::goHome, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(GOOD_FOR_TODAY) }
+            go != null && open != null -> PrimaryButton(onClick = open, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             }
         }
-        if (state.reading.warmUp && chapter != null) {
-            // A warm-up's words aren't learned there, so it says what it did teach: its row of kana.
-            SectionLabel("Your kana", Modifier.padding(top = 8.dp))
-            // Finishing them all shows every kana, a row each as the chart lays them out, so it matches "Your first 25 kana" above.
-            val rows = if (state.finished != null) chapter.series.chapters.mapNotNull { KanaCourse.warmUpSet(it.number)?.kana } else listOf(warmUpKana(chapter))
-            for (row in rows) Text(row.joinToString("  "), fontFamily = Gothic, fontSize = 26.sp, color = MaterialTheme.colorScheme.tertiary)
-            Text(
-                warmUpKanaNote((state.next ?: state.rest)?.warmUpsDone?.offer?.kind),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        } else {
-            state.impact?.let { WordImpact(it, state.reading.knownWords, state.reading.allWordsKnown, state.reading.spellings, state.reading.senses, state.knewNew, state.pace, state.reading.unclearKana, vm::openWord, vm::toggleKnewNew) }
-        }
-        // Only people new to you: someone met again in a library story, whom you know already, isn't (#684),
-        // nor is someone the story's premise introduced before its first line (#1286).
-        val meets = chapter?.chapter?.meets.orEmpty().filter { it.name !in state.metBefore && !it.premise }
-        if (meets.isNotEmpty()) {
-            SectionLabel(if (meets.size == 1) "New face" else "New faces", Modifier.padding(top = 8.dp))
-            for (person in meets) {
-                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(person.name, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                    // In romaji while it has a kana you haven't practised, as over a speaker's name in the text.
-                    state.reading.label(person.name).takeIf { needsRomaji(it, state.reading.unreadKana) }?.let {
-                        Text(labelRomaji(it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Text(person.about, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    Column(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { footBottom = it.boundsInWindow().bottom; recheck() }
+                .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            val chapter = state.chapter
+            // Read as it takes the stamp's place, or the stamping says nothing (#1151).
+            Column(Modifier.takesFocus(after = END_SETTLE_MS).semantics { heading() }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                // A warm-up is named as Home names it, so it isn't taken for the stories' own Chapter 1.
+                // The story's last chapter says the story is finished, not just the chapter (#951).
+                if (chapter != null && state.finished != null) SectionLabel(endLabel(chapter.series.title))
+                else if (chapter != null && !chapter.series.single) SectionLabel("${if (chapter.warmUp) "Warm-up" else "Chapter"} ${chapter.chapter.number} done")
+                Text(if (chapter != null && !chapter.series.single) chapter.chapter.story.title else "The end", style = MaterialTheme.typography.headlineSmall)
+                if (state.finished != null) state.totals?.line()?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+            state.impact?.topic?.let { topic ->
+                SectionLabel("Grammar", Modifier.padding(top = 8.dp))
+                Row(Modifier.readAsTitle(topic.title, topic.titleEn), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    WrittenJapanese(topic.title, state.reading.unreadKana, 20.sp, Gothic, color = MaterialTheme.colorScheme.secondary, weight = FontWeight.Bold)
+                    Text(englishBeside(topic.titleEn), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-        }
-
-        HorizontalDivider(Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
-        val nextStep = state.next
-        val pace = state.pace
-        // The New list shows the meter when there is one.
-        pace?.takeIf { it.atLimit && state.impact?.seen.isNullOrEmpty() }?.let { PaceMeter(it) }
-        // Next is the next chapter in order, whatever the limit (#282): once read, its label counts the new words
-        // when they'd go past it, so it opens without asking. With no next chapter, something with nothing new.
-        // Reviews come under it at the limit, and lead it only with a backlog past the review nudge.
-        val go = nextStep ?: state.rest
-        val review = pace?.takeIf { it.nudge && it.reviewsDue > 0 }
-        val reviewFirst = review != null && (go == null || review.reviewsLead)
-        @Composable fun Review(main: Boolean) {
-            val label = "Review · ${review?.reviewsDue} due"
-            if (main) PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(label) }
-            else SecondaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth()) { Text(label) }
-        }
-        // The path's last story read: what's left is the library, which Next now goes to (#951).
-        if (state.finished == Finished.PATH) Text(PATH_DONE, style = MaterialTheme.typography.bodyLarge)
-        // The story's next chapter waits on the gate, so Next goes elsewhere: say why (#633).
-        state.held?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        // Past today's limit Next is still the path's next, so say why its label counts new words (#994).
-        if (nextStep?.overLimit == true) Text(limitLine(taughtNew = !state.impact?.seen.isNullOrEmpty()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (reviewFirst) Review(main = true)
-        // The story goes on in the next one (#1356): a quiet line over Next, only when Next is that story.
-        if (go === nextStep && go?.warmUpsDone == null) go?.continues?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        if (go != null) {
-            val open = { vm.openStory(go.storyId, anyway = pace != null) }
-            val done = go.warmUpsDone
-            if (done != null) {
-                // Day one's warm-ups are done (#1147): Home leads, as its card does, and the next warm-up is there if wanted.
-                warmUpStopLine(done.newKana, done.offer.kind)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                PrimaryButton(onClick = vm::goHome, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(GOOD_FOR_TODAY) }
-                // Past twice the day's allowance the next warm-up isn't offered (#1198); the Read tab still has it.
-                if (done.offer.made) {
-                    TextButton(onClick = open, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                        Text(ONE_MORE_WARM_UP, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            } else if (reviewFirst) {
-                SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+            if (state.reading.warmUp && chapter != null) {
+                // A warm-up's words aren't learned there, so it says what it did teach: its row of kana.
+                SectionLabel("Your kana", Modifier.padding(top = 8.dp))
+                // Finishing them all shows every kana, a row each as the chart lays them out, so it matches "Your first 25 kana" above.
+                val rows = if (state.finished != null) chapter.series.chapters.mapNotNull { KanaCourse.warmUpSet(it.number)?.kana } else listOf(warmUpKana(chapter))
+                for (row in rows) Text(row.joinToString("  "), fontFamily = Gothic, fontSize = 26.sp, color = MaterialTheme.colorScheme.tertiary)
+                Text(
+                    warmUpKanaNote((state.next ?: state.rest)?.warmUpsDone?.offer?.kind),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             } else {
-                PrimaryButton(onClick = open, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+                state.impact?.let { WordImpact(it, state.reading.knownWords, state.reading.allWordsKnown, state.reading.spellings, state.reading.senses, state.knewNew, state.pace, state.reading.unclearKana, vm::openWord, vm::toggleKnewNew) }
             }
-        }
-        if (review != null && !reviewFirst) Review(main = false)
-        // Home's pick past the limit, something with nothing new, and any new story this one opened.
-        for (link in listOfNotNull(nextStep?.nothingNew, nextStep?.branch)) {
-            val library = link.libraryStory
-            if (library != null) {
-                LibraryOpenedLink(link.label, Modifier.align(Alignment.CenterHorizontally)) { vm.openLibraryStory(library) }
-                if (link.libraryIntro) {
-                    Text(LIBRARY_INTRO_LINE, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                    LaunchedEffect(Unit) { vm.libraryIntroShown() }
+            // Only people new to you: someone met again in a library story, whom you know already, isn't (#684),
+            // nor is someone the story's premise introduced before its first line (#1286).
+            val meets = chapter?.chapter?.meets.orEmpty().filter { it.name !in state.metBefore && !it.premise }
+            if (meets.isNotEmpty()) {
+                SectionLabel(if (meets.size == 1) "New face" else "New faces", Modifier.padding(top = 8.dp))
+                for (person in meets) {
+                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(person.name, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        // In romaji while it has a kana you haven't practised, as over a speaker's name in the text.
+                        state.reading.label(person.name).takeIf { needsRomaji(it, state.reading.unreadKana) }?.let {
+                            Text(labelRomaji(it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Text(person.about, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
-                continue
             }
-            TextButton(onClick = { vm.openStory(link.storyId) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                Text(link.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+
+            HorizontalDivider(Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            // The New list shows the meter when there is one.
+            pace?.takeIf { it.atLimit && state.impact?.seen.isNullOrEmpty() }?.let { PaceMeter(it) }
+            // The main button in place, watched so a copy is pinned at the foot while this one is below it.
+            @Composable fun Main() = Box(
+                Modifier.onGloballyPositioned {
+                    mainBottom = it.positionInWindow().y + it.size.height
+                    recheck()
+                },
+            ) { Primary() }
+            // The path's last story read: what's left is the library, which Next now goes to (#951).
+            if (state.finished == Finished.PATH) Text(PATH_DONE, style = MaterialTheme.typography.bodyLarge)
+            // The story's next chapter is locked, so Next goes elsewhere: say why, with the way to its lock sheet (#633, #1425).
+            state.held?.let { held -> NextHeldLine(held) { vm.showWaiting(held.chapter) } }
+            // Past today's limit Next is still the path's next, so say why its label counts new words (#994).
+            if (nextStep?.overLimit == true) Text(limitLine(taughtNew = !state.impact?.seen.isNullOrEmpty()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (reviewFirst) Main()
+            // The story goes on in the next one (#1356): a quiet line over Next, only when Next is that story.
+            if (go === nextStep && go?.warmUpsDone == null) go?.continues?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            if (go != null && open != null) {
+                val done = go.warmUpsDone
+                if (done != null) {
+                    // Day one's warm-ups are done (#1147): Home leads, as its card does, and the next warm-up is there if wanted.
+                    warmUpStopLine(done.newKana, done.offer.kind)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    Main()
+                    // Past twice the day's allowance the next warm-up isn't offered (#1198); the Read tab still has it.
+                    if (done.offer.made) {
+                        TextButton(onClick = open, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                            Text(ONE_MORE_WARM_UP, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                } else if (reviewFirst) {
+                    SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+                } else {
+                    Main()
+                }
+            }
+            if (review != null && !reviewFirst) EndReview(review, vm, main = false)
+            // Home's pick past the limit, something with nothing new, and any new story this one opened.
+            for (link in listOfNotNull(nextStep?.nothingNew, nextStep?.branch)) {
+                val library = link.libraryStory
+                if (library != null) {
+                    LibraryOpenedLink(link.label, Modifier.align(Alignment.CenterHorizontally)) { vm.openLibraryStory(library) }
+                    if (link.libraryIntro) {
+                        Text(LIBRARY_INTRO_LINE, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                        LaunchedEffect(Unit) { vm.libraryIntroShown() }
+                    }
+                    continue
+                }
+                TextButton(onClick = { vm.openStory(link.storyId) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                    Text(link.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                }
+            }
+            TextButton(onClick = vm::readAgain, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                Text("Read it again", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
             }
         }
-        TextButton(onClick = vm::readAgain, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-            Text("Read it again", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+        if (pinned && (reviewFirst || go != null)) {
+            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                // Out of TalkBack's way: it reads the page in order and reaches the button in place.
+                Box(Modifier.clearAndSetSemantics { testTag = END_PINNED }.focusProperties { canFocus = false }.padding(horizontal = 24.dp, vertical = 12.dp)) { Primary() }
+            }
         }
     }
 }
+
+/** The pinned copy of the end page's main button, for tests: TalkBack doesn't see it. */
+internal const val END_PINNED = "end-pinned"
+
+/** The end page's reviews button, the main one when a backlog past the review nudge leads. */
+@Composable
+private fun EndReview(review: Pace?, vm: AppViewModel, main: Boolean) {
+    val label = "Review · ${review?.reviewsDue} due"
+    if (main) PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(label) }
+    else SecondaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth()) { Text(label) }
+}
+
+/**
+ * The end page's line when its story's next chapter is locked (#1425): what it waits on ([NextHeld.line]), its story
+ * named in ink as Home's line names it, and a link to the chapter's lock sheet, "Which word ›" when it waits on
+ * words, as Home's says (#946), else "Why ›". The whole line is one button.
+ */
+@Composable
+internal fun NextHeldLine(held: NextHeld, onClick: () -> Unit) {
+    val title = held.chapter.series.title
+    val line = sentence(held.line)
+    val link = when (held.words) {
+        null -> "Why"
+        1 -> "Which word"
+        else -> "Which words"
+    }
+    Text(
+        buildAnnotatedString {
+            if (line.startsWith(title)) {
+                withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)) { append(title) }
+                append(line.removePrefix(title))
+            } else append(line)
+            append(" ")
+            withStyle(SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)) { append(link.replace(' ', '\u00a0') + "\u00a0›") }
+        },
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(WashiShape)
+            .clickable(onClickLabel = if (held.words != null) "Show which words" else "Show why", role = Role.Button, onClick = onClick)
+            // Read as a sentence, without the arrow.
+            .semantics { contentDescription = line }
+            .padding(vertical = 4.dp),
+    )
+}
+
+/**
+ * Next's label when Home's pick is a library story: named as the Read tab heads it, "Next on your path", so the two
+ * don't call one story two things (#1425), and "Next to read" once the path's read, as the Read tab says then (#958).
+ */
+internal fun libraryNextLabel(title: String, pathDone: Boolean) = "${if (pathDone) "Next to read" else "Next on your path"}: $title"
 
 /**
  * The end page's "Now open in your Library: Sora's First Term" (#904), the story's name in link ink: a library

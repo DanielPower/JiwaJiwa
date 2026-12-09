@@ -15,7 +15,9 @@ import ca.danielpower.jstudy.core.SeriesEntry
 import ca.danielpower.jstudy.core.StepToLearn
 import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.Voices
-import ca.danielpower.jstudy.core.gateHeld
+import ca.danielpower.jstudy.core.nextHeld
+import ca.danielpower.jstudy.core.progressStories
+import ca.danielpower.jstudy.data.finished
 import ca.danielpower.jstudy.data.ReaderPlace
 import ca.danielpower.jstudy.data.ReaderStyle
 import ca.danielpower.jstudy.data.SpeechSettings
@@ -289,10 +291,9 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         // It's the next in order whatever the daily limit (#282); past it, the label says how many new words it adds.
         val pace = repo.pace(now())
         fun adds(c: ChapterEntry) = if (repo.isWarmUp(c.story)) 0 else c.gap.newWords
-        // A library story is named as one, so it isn't taken for the path's next story (#951).
         val label = when {
             next.series.id == chapter.series.id -> if (next.warmUp) "Next: ${next.tag} · ${next.chapter.story.title}" else "Next: ${next.chapter.number}. ${next.chapter.story.title}"
-            next.series.kind == StoryKind.LIBRARY -> "Library: ${next.series.title}"
+            next.series.kind == StoryKind.LIBRARY -> libraryNextLabel(next.series.title, pathDone = progressStories(repo.storyPath()).let { m -> m.isNotEmpty() && m.all { it.finished } })
             else -> "Next story: ${next.series.title}"
         }
         // Each story is offered once (#1293): Next wins, then a story the chapter opened, then the nothing-new pick.
@@ -355,7 +356,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
                 val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
                 NextStep(it.story.id, "Next: $name · Easy read")
             }
-            val held = state.chapter?.let { c -> repo.storyPath().firstOrNull { it.series.id == c.series.id } }?.chapters?.let(::gateHeld)
+            val held = state.chapter?.let { c -> repo.storyPath().firstOrNull { it.series.id == c.series.id } }?.let(::nextHeld)
             // A cameo in a library story is met again there so it stands alone; someone who knows them isn't told so.
             val metBefore = metBefore(repo.storyPath(), story.pathId)
             val finished = state.chapter?.let { c -> Finished.of(repo.storyPath(), c.chapter.story.id, firstRead = !c.read) }
