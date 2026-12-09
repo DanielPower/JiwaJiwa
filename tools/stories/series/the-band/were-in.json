@@ -24,7 +24,7 @@
     [["リン|「…ユキ。」", "\"…Yuki.\""], ["リン|「…うれしい。」", "\"…I'm happy.\""]],
     [["ユキ|「…私も。」", "\"…Me too.\""]],
     [["リン|「…じゃあ。」", "\"…Bye.\""], ["電話が終わった。", "She hung up."]],
-    [["ソラ|「リンさんは？」", "\"What did Rin say?\""], ["ユキ|「…『うれしい』と言った。」", "\"…She said she's happy.\""]],
+    [["ソラ|「リンさんは？」", "\"What did Rin say?\""], ["ユキ|「…『うれしい』と言ってた。」", "\"…She said she's happy.\""]],
     [["私も、うれしい。", "I'm happy too."], ["本当に、うれしい。", "Really happy."]],
     [["次の日の夜、三人でラーメン屋に来た。", "The next evening, the three of us went to the ramen shop."]],
     [["ダイチ|「店長！夏の雪、祭りに出られます！」", "\"Manager! Summer Snow got into the festival!\""]],
