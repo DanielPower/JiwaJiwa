@@ -76,16 +76,26 @@ data class SittingPace(
 
     companion object {
         /**
-         * Before your own answers: a kana question with its feedback, about 4 s, and [MISS_SECONDS] more to
-         * read a missed one's answer; a word card read, turned and graded, about 7 s; and 1 in 8 answers
-         * missed, JWJ Student's week (#1114), a little under the 1 in 10 a card past its steps is missed at
-         * 90% retention. No learner's log has moved them yet (#1321): the only timed weeks are the scenario
-         * runs, whose taps took 7.05 s a card and 2.8 s a kana.
+         * Before your own answers: a kana question with its feedback, about 4 s, and a word card read, turned and
+         * graded, about 10 s, each [MISS_SECONDS] more to read a missed one's answer; and 1 in 8 answers missed,
+         * a little under the 1 in 10 a card past its steps is missed at 90% retention. JWJ Student's time for a
+         * beginner (#1114, #1321). Cards were 7 s, the scenario runs' own taps, and a first sitting of cards,
+         * before any card answer of your own, came out a third short.
          */
-        val DEFAULT = SittingPace(kanaSeconds = 4.0 + 0.125 * MISS_SECONDS, cardSeconds = 7.0, kanaMisses = 0.125, cardMisses = 0.125)
+        val DEFAULT = SittingPace(
+            kanaSeconds = 4.0 + 0.125 * MISS_SECONDS,
+            cardSeconds = 10.0 + 0.125 * MISS_SECONDS,
+            kanaMisses = 0.125,
+            cardMisses = 0.125,
+        )
 
-        /** A new set's lesson and intro pages, read before its first question: each of the day's sets has its own (#1147). */
-        const val SET_PAGES_SECONDS = 30.0
+        /**
+         * A new set's lesson and intro pages, read before its first question: each of the day's sets has its own
+         * (#1147). New shapes, a rule and a lookalike box take a beginner about a minute (JWJ Student, #1321); at
+         * 30 s, a day of two sets came out a minute short. Not measured: the pages can come before the day's
+         * checks, so the gap before a set's first answer isn't theirs.
+         */
+        const val SET_PAGES_SECONDS = 60.0
 
         /** Reading a missed kana's right answer, on top of the question's own time. */
         const val MISS_SECONDS = 5.0

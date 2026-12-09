@@ -610,9 +610,9 @@ class HomeTest {
     @Test
     fun `a sitting's time counts the reviews the kana go on to, not just the kana (#842)`() {
         val kana = KanaCounts(new = 0, check = 20, clear = 0, total = 105)
-        // 20 checks at 4 s, then 34 cards at 7 s, 12 started yesterday and 22 reviews, with 1 in 8 of
-        // each missed (#1114): 20 × 8/7 × (4 s + 5 s / 8) + (12 × 2.45 + 22 × 8/7) × 7 s = 487 s.
-        assertEquals(9, Suggest.sittingMinutes(kana, 34, due = CardsDue(fresh = 12, settled = 22)))
+        // 20 checks at 4 s, then 34 cards at 10 s, 12 started yesterday and 22 reviews, with 1 in 8 of each
+        // missed and 5 s more to read a miss (#1114, #1321): 20 × 8/7 × 4.625 s + (12 × 2.45 + 22 × 8/7) × 10.625 s = 685 s.
+        assertEquals(12, Suggest.sittingMinutes(kana, 34, due = CardsDue(fresh = 12, settled = 22)))
         assertEquals(2, Suggest.sittingMinutes(kana, 0))
         assertEquals(1, Suggest.sittingMinutes(KanaCounts(new = 0, check = 1, clear = 0, total = 105), 0))
     }

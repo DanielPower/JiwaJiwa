@@ -13,6 +13,7 @@ import ca.danielpower.jstudy.core.FuriganaMode
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.core.GrammarReadings
 import ca.danielpower.jstudy.core.KanaCourse
+import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.Script
 import ca.danielpower.jstudy.core.KanaStage
@@ -21,6 +22,7 @@ import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.SeriesEntry
+import ca.danielpower.jstudy.core.SittingPace
 import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordKind
@@ -32,6 +34,7 @@ import ca.danielpower.jstudy.data.ProgressStore
 import ca.danielpower.jstudy.data.Repository
 import ca.danielpower.jstudy.data.StoryReading
 import java.io.File
+import kotlin.math.abs
 import kotlin.random.Random
 import java.time.Duration
 import java.util.TimeZone
@@ -278,7 +281,7 @@ class IntroPathBundledTest {
                 if (d.warmUpsDone != null && kana == null) return
                 if (kana != null) {
                     val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway), d.sittingPace, d.cardsDue, d.warmUpsDone)
-                    kanaThen(card.cards > 0) { vm.startKana(thenCards = card.cards > 0) }
+                    kanaThen(card.cards > 0, kana, d.sittingPace) { vm.startKana(thenCards = card.cards > 0) }
                     return@repeat
                 }
                 when (val next = d.next) {
@@ -569,6 +572,8 @@ class IntroPathBundledTest {
         private inner class Sitting {
             val lessons = mutableListOf<String>()
             val brought = mutableListOf<String>()
+            /** Every kana a question asked, new or checked. */
+            val practised = mutableSetOf<String>()
             var asked = 0
             var missed = 0
             var done: KanaStep.Done? = null
@@ -580,14 +585,22 @@ class IntroPathBundledTest {
             ).joinToString(", ")
         }
 
-        /** Kana practice from Home's card, to its done page, then the cards when [thenCards] and they wait. */
-        private fun kanaThen(thenCards: Boolean, start: () -> Unit) {
+        /**
+         * Kana practice from Home's card, to its done page, then the cards when [thenCards] and they wait. The kana it
+         * checked are the card's "N kana to check", and its questions about as many as its time counts ([counts] at
+         * [pace], #1321).
+         */
+        private fun kanaThen(thenCards: Boolean, counts: KanaCounts, pace: SittingPace, start: () -> Unit) {
             start()
             settle()
             val s = vm.screen.value
             if (s !is Screen.Kana) return problem("kana practice opened ${s::class.simpleName}")
             val sitting = sitting(s)
             val done = sitting.done ?: return problem("kana practice ended on ${vm.screen.value::class.simpleName}")
+            val checked = (sitting.practised - sitting.brought.toSet()).size
+            if (checked != counts.check) problem("Home said ${counts.check} kana to check; the sitting checked $checked")
+            val counted = pace.kanaAnswers(counts)
+            if (abs(sitting.asked - counted) > maxOf(3.0, 0.15 * sitting.asked)) problem("Home's time counted ${"%.1f".format(counted)} kana questions; the sitting asked ${sitting.asked}")
             line("    Kana: ${sitting.describe()}; done page: ${done.learned} learned, ${done.checked} checked" +
                 (if (done.more > 0) ", offers ${done.more} more" else "") + (done.offer?.line?.let { " ($it)" } ?: ""))
             if (done.cardsNext > 0) {
@@ -627,6 +640,7 @@ class IntroPathBundledTest {
                         val answered = vm.screen.value as? Screen.Kana ?: return out.also { problem("answering kana went to ${vm.screen.value::class.simpleName}") }
                         if ((answered.step as? KanaStep.Ask)?.result == null) return out.also { problem("kana ${q.unit.text}'s answer wasn't taken") }
                         out.asked++
+                        out.practised += q.unit.text
                         if (wrong) out.missed++
                         if ((answered.step as KanaStep.Ask).result?.correct != !wrong) problem("kana ${q.unit.text} answered ${if (wrong) "wrong" else "right"} was marked otherwise")
                         t += if (wrong) 3_000 else 600
