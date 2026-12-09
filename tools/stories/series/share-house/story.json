@@ -3,7 +3,9 @@
   "blurb": "Alex has a year in Tokyo, a room in a Shimokitazawa share house, and housemates with opinions.",
   "kind": "foundation",
   "level": "N5",
-  "after": ["ramen-night"],
+  "after": [
+    "ramen-night"
+  ],
   "chapters": [
     "morning",
     "all-night",
@@ -22,17 +24,6 @@
     "spring",
     "hanami",
     "rain-on-the-sakura/rain-on-the-sakura",
-    "a-call-from-home",
-    "summer",
-    "the-festival",
-    "the-stalls",
-    "fireworks",
-    "fireworks-photo/fireworks-photo",
-    "kentas-interview",
-    "autumn",
-    "yukis-song",
-    "snow",
-    "the-last-shift",
-    "goodbye"
+    "a-call-from-home"
   ]
 }

@@ -1,16 +1,17 @@
 {
   "title": "A call from home",
-  "senses": {"元気": 2},
-  "plot": "Alex's mom calls from Canada; he tells her about friends and work.",
+  "plot": "Alex's mom calls from Canada, and he has to admit the ramen's better in Japan.",
   "meets": [{"name": "母", "about": "Alex's mom, back in Canada", "voice": "woman", "pitch": 0.9}],
+  "senses": {"元気": 2},
   "paragraphs": [
     [["今夜、カナダから電話が来た。", "Tonight I got a call from Canada."], ["母だ。", "It was Mom."]],
     {"note": "母 is how you speak of your own mother to others. Talking to her, or about someone else's mother, it's お母さん. Family words often come in pairs like this."},
     [["母|「アレックス、元気？」", "\"Alex, how are you?\""], ["アレックス|「元気だよ！」", "\"I'm good!\""]],
-    [["母|「日本、好き？」", "\"Do you like Japan?\""], ["アレックス|「好き！ラーメンがうまい！」", "\"I love it! The ramen is great!\""]],
-    [["母|「日本で、友達は？」", "\"Any friends in Japan?\""], ["アレックス|「ユキ、ケンタ、ミホさん。いい友達だよ。」", "\"Yuki, Kenta, Miho. They're good friends.\""]],
-    [["母|「バイト、やってる？」", "\"Are you working?\""], ["アレックス|「バイトも好き。店長は、いい人だよ。」", "\"I like the job too. The manager's a good guy.\""]],
-    [["アレックス|「桜の写真も、撮ったよ！」", "\"I took pictures of the cherry blossoms, too!\""]],
-    [["母は元気だ。", "Mom's doing well."]]
+    [["母|「日本、好き？」", "\"Do you like Japan?\""], ["アレックス|「好き！」", "\"I love it!\""], ["母|「カナダより、好き？」", "\"More than Canada?\""]],
+    [["アレックス|「…ラーメンは、日本のほうがうまい。」", "\"…The ramen's better in Japan.\""], ["母|「アレックス！」", "\"Alex!\""]],
+    [["母|「友達は？」", "\"Have you made friends?\""], ["アレックス|「ユキ、ケンタ、ミホさん。いい友達だよ。」", "\"Yuki, Kenta, Miho. They're good friends.\""]],
+    [["母|「バイトは？」", "\"And the job?\""], ["アレックス|「店長が、いい人だよ。」", "\"The manager's a good guy.\""]],
+    [["アレックス|「桜の写真、見た？」", "\"Did you see my cherry blossom photo?\""], ["母|「見た！きれい！カナダの春より、きれいだね。」", "\"I did! Beautiful! Prettier than spring back home.\""]],
+    [["母|「元気でね。」", "\"Take care of yourself.\""], ["アレックス|「うん。元気でね。」", "\"Yeah. You too.\""]]
   ]
 }

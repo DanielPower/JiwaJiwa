@@ -1,16 +1,17 @@
 {
   "title": "Autumn",
-  "plot": "Autumn: Kenta gets the job; Mom asks when Alex is coming home.",
+  "plot": "Autumn: Kenta gets the job, and Mom asks when Alex is coming home.",
   "paragraphs": [
-    [["秋だ。", "It's autumn."], ["朝は寒い。", "The mornings are cold."]],
+    [["秋になった。", "Autumn came."], ["朝は、寒い。", "The mornings are cold."]],
     [["ケンタ|「アレックス！会社から、電話が来た！」", "\"Alex! The company called!\""]],
     [["アレックス|「仕事は？」", "\"The job?\""], ["ケンタ|「春から、仕事だ！」", "\"I start in spring!\""]],
     [["アレックス|「ケンタ、いいね！」", "\"Kenta, that's great!\""]],
     [["ケンタ|「ゲームの仕事だから、頑張る！」", "\"It's a job making games, so I'm going to give it everything!\""]],
     [["ユキ|「今夜は、ラーメンだよ！」", "\"Ramen tonight!\""]],
+    [["夜、ラーメン屋に来た。", "That night, we went to the ramen shop."], ["店長|「アレックス！休みの日も、ラーメン？」", "\"Alex! Ramen on your day off too?\""], ["アレックス|「ケンタが、ゲームの会社に！」", "\"Kenta got a job at a game company!\""], ["店長|「いいね！じゃあ、卵も！」", "\"Nice! Then he gets an egg too!\""]],
     [["ユキ|「寒いから、ラーメンがうまいね。」", "\"It's cold, so the ramen tastes great.\""]],
     [["秋の夜。", "An autumn night."], ["母から、電話が来た。", "Mom called."]],
     [["母|「アレックス、カナダに帰る日は？」", "\"Alex, when are you coming home?\""], ["アレックス|「…もうちょっとだよ。」", "\"…Not long now.\""]],
-    [["寒い夜だ。", "It's a cold night."]]
+    [["夜が、寒くなった。", "The nights have turned cold."]]
   ]
 }

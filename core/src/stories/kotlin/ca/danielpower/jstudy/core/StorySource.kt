@@ -41,7 +41,11 @@ object StorySource {
             "tools/stories/stories.json and series/ disagree: listed only ${ids - folders}, folders only ${folders - ids.toSet()}"
         }
         val metas = ids.associateWith { read(File(dir, "series/$it/story.json")).jsonObject }
-        val built = ids.map { story(File(dir, "series/$it")) }
+        // Chapters a story lists from another story's folder: a story split in two keeps its chapters' ids (#1276).
+        val lent = metas.values.flatMap { m -> m["chapters"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty() }
+            .filter { '/' in it && it.substringBefore('/') in folders }
+            .groupBy({ it.substringBefore('/') }, { it.substringAfter('/') })
+        val built = ids.map { story(File(dir, "series/$it"), lent[it].orEmpty().toSet()) }
         val shelf = Shelf(built, (listing as? JsonObject)?.get("points")?.jsonObject.orEmpty(), genres(dir))
         val stories = built.map { s -> JsonObject(s + shelf.place(s.text("id"), metas.getValue(s.text("id")))) }
         val listed = stories.flatMap { s -> s.getValue("chapters").jsonArray.map { it.jsonObject.text("id") } }
@@ -72,9 +76,11 @@ object StorySource {
      * without changing the ids saved progress uses. A chapter moved in from
      * a story of its own is listed by its id (tokyo-mountains/tokyo-mountains)
      * and stays in its old folder, which then has no story.json, so it keeps
-     * that id.
+     * that id. So does a chapter [lent] to the story split off this one
+     * (share-house/summer in Summer to Snow): its file stays here, and only
+     * the other story lists it.
      */
-    private fun story(folder: File): JsonObject {
+    private fun story(folder: File, lent: Set<String> = emptySet()): JsonObject {
         val id = folder.name
         require(id.matches(SLUG) && id != "grammar") { "$id: a story's id is lowercase words joined by hyphens, and not \"grammar\"" }
         val meta = read(File(folder, "story.json")).jsonObject
@@ -84,10 +90,9 @@ object StorySource {
         require(slugs.size == slugs.toSet().size) { "$id: a chapter is listed twice: ${slugs.groupBy { it }.filter { it.value.size > 1 }.keys}" }
         val own = slugs.filter { '/' !in it }
         val files = folder.listFiles { f -> f.name.endsWith(".json") && f.name != "story.json" }.orEmpty().map { it.name.removeSuffix(".json") }.toSet()
-        require(files == own.toSet()) { "$id: story.json and the chapter files disagree: listed only ${own - files}, files only ${files - own.toSet()}" }
+        require(files == own.toSet() + lent) { "$id: story.json and the chapter files disagree: listed only ${own - files}, files only ${files - own.toSet() - lent}" }
         val series = folder.parentFile
         for (moved in slugs - own.toSet()) {
-            require(!File(series, "${moved.substringBefore('/')}/story.json").exists()) { "$id: $moved belongs to a story of its own" }
             require(File(series, "$moved.json").exists()) { "$id: no chapter $moved" }
         }
         meta["moved"]?.jsonObject?.forEach { (chapter, date) ->

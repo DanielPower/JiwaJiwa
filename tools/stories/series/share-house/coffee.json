@@ -1,10 +1,12 @@
 {
   "title": "Coffee",
-  "plot": "Yuki makes coffee for Alex and a sleepy Kenta.",
+  "plot": "Yuki makes the morning coffee, and Kenta stumbles in for some.",
   "paragraphs": [
-    [["ユキは朝、コーヒーを飲む。", "Yuki drinks coffee in the morning."]],
-    [["ユキ|「アレックス、飲む？」", "\"Alex, want some?\""], ["アレックス|「飲む！ありがとう。」", "\"Yes! Thanks.\""]],
-    [["アレックス|「いいコーヒーだね。」", "\"This is good coffee.\""], ["ユキ|「でしょ？」", "\"Right?\""]],
-    [["ユキ|「ケンタは？」", "\"Kenta?\""], ["ケンタ|「…飲む。」", "\"…Yes.\""], ["ユキ|「眠い？」", "\"Sleepy?\""], ["ケンタ|「眠い。」", "\"Sleepy.\""], ["ユキ|「朝までゲーム？」", "\"Gaming until morning?\""], ["ケンタ|「…うん、朝まで。」", "\"…Yeah, until morning.\""]]
+    [["ユキは、朝、コーヒーを飲む。", "Yuki starts every morning with coffee."]],
+    [["ユキ|「アレックスも、飲む？」", "\"Want some, Alex?\""], ["アレックス|「飲む！ありがとう。」", "\"Yes! Thanks.\""]],
+    [["アレックス|「うまい！いいコーヒーだね。」", "\"Mm! This is good coffee.\""], ["ユキ|「でしょ？」", "\"Right?\""]],
+    [["ケンタが来た。", "Kenta shuffled in."], ["ケンタ|「…コーヒー…」", "\"…Coffee…\""]],
+    [["ユキ|「ケンタのコーヒーも。」", "\"There's one for you too.\""], ["ケンタ|「…ありがとう。」", "\"…Thanks.\""]],
+    [["ユキ|「眠い？」", "\"Sleepy?\""], ["ケンタ|「…眠くない。」", "\"…Not sleepy.\""]]
   ]
 }

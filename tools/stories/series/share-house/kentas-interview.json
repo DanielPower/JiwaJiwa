@@ -1,19 +1,17 @@
 {
   "title": "Kenta's interview",
+  "plot": "Kenta, of all people, is up early for an interview at a game company.",
   "senses": {"頑張る": "to do one's best"},
-  "plot": "Kenta interviews at a game company and does his best.",
   "paragraphs": [
-    [["朝、ケンタが来た。", "In the morning, Kenta came by."]],
+    [["朝、ケンタが来た。", "In the morning, Kenta came downstairs."], ["ケンタが、朝！", "Kenta, in the morning!"]],
     [["ケンタ|「今日、会社に行く。」", "\"I'm going to a company today.\""]],
-    [["アレックス|「会社？ケンタが？」", "\"A company? You?\""], ["ケンタ|「うん。ゲームの会社。仕事だよ。」", "\"Yeah. A game company. For a job.\""]],
-    [["アレックス|「ゲームの会社！いいね！」", "\"A game company! Nice!\""], ["ケンタ|「ゲームの仕事、やりたい。」", "\"I want to work on games.\""]],
-    [["ケンタ|「でも、朝だ。眠い…」", "\"But it's morning. I'm sleepy…\""]],
-    [["ユキ|「ケンタ、眠い？」", "\"Kenta, sleepy?\""], ["ケンタ|「…眠い。」", "\"…Sleepy.\""]],
-    [["ユキ|「コーヒー、飲む？」", "\"Coffee?\""], ["ケンタ|「…飲む。」", "\"…Yes.\""], ["ユキ|「はい、これ。」", "\"Here you go.\""]],
+    [["アレックス|「会社？ケンタが？」", "\"A company? You?\""], ["ケンタ|「うん。ゲームの会社だから。」", "\"Yeah. It's a game company.\""]],
+    [["ケンタ|「ゲームの仕事、やりたい。」", "\"I want to work on games.\""]],
+    [["ケンタ|「でも、朝だ。眠い…」", "\"But it's morning. I'm sleepy…\""], ["ユキ|「はい、コーヒー。飲んで。」", "\"Here, coffee. Drink.\""], ["ケンタ|「…ありがとう。」", "\"…Thanks.\""]],
     [["アレックス|「ケンタ、頑張って！」", "\"Good luck, Kenta!\""], ["ユキ|「頑張ってね！」", "\"Do your best!\""], ["ケンタ|「…頑張る。」", "\"…I will.\""]],
     [["夜、ケンタが来た。", "That night, Kenta came back."]],
-    [["アレックス|「仕事は？」", "\"So, the job?\""], ["ケンタ|「…わからない。」", "\"…No idea.\""]],
+    [["アレックス|「会社で、何をやった？」", "\"So what did you do there?\""], ["ケンタ|「ゲームをやったり、コーヒーを飲んだり…」", "\"Played games, drank coffee…\""], ["ユキ|「…仕事は？」", "\"…And the job?\""], ["ケンタ|「…わからない。」", "\"…No idea.\""]],
     [["ケンタ|「でも、頑張った。」", "\"But I did my best.\""]],
-    [["ユキ|「今夜は、ラーメンだね！」", "\"Ramen tonight, then!\""]]
+    [["ユキ|「頑張ったから、今夜は、ビールだね！」", "\"You did your best, so it's beer tonight!\""]]
   ]
 }

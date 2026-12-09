@@ -45,7 +45,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 
 /**
- * The intro path from a fresh install (#1267): setup, the kana warm-ups, Arrival, Ramen Night and The Share House, over the bundled
+ * The intro path from a fresh install (#1267): setup, the kana warm-ups, Arrival, Ramen Night, The Share House and Summer to Snow, over the bundled
  * stories and the built dictionary, driven through [AppViewModel] as the screens drive it, on days the test steps.
  *
  * Each setup's learner opens the app at 9:00 and 19:00 and follows Home's card: kana practice when it leads, a
@@ -752,7 +752,7 @@ class IntroPathBundledTest {
         const val TOKI = 1315840L
         const val CHUU = 1620400L
         // Walked until these are read, in path order after the warm-ups.
-        val STORIES = listOf("arrival", "ramen-night", "share-house")
+        val STORIES = listOf("arrival", "ramen-night", "share-house", "summer-to-snow")
         val GOLDEN = File("src/test/intro-path")
         val OUT = File("build/intro-path")
 

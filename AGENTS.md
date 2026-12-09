@@ -63,7 +63,7 @@ python3 tools/dictionary/build_dictionary.py   # needed before assembling an APK
 | --- | --- | --- |
 | `test.yml` (Tests) | every PR, every push to main | core tests, app unit tests, dictionary tests and the workflow scripts' tests (`.github/scripts`), as separate checks |
 | `guard.yml` (Guard pull request) | every PR, and again when its description is edited | fails in seconds if the PR deletes a test (under `src/test` or `src/androidTest`, or a `test_*.py` or `*_test.py`) and its description has no line starting `Deletes tests:` saying why; warns on app `ui/` files the description doesn't name |
-| `check.yml` (Check pull request) | every PR, or by hand on any branch | builds the dictionary, runs the core tests with it (so `StoryPathTest` checks the stories, which it skips in Tests) and the app's bundled-stories tests (`*BundledTest`, `LessonLeadFitsTest`, with `-Pbundled=required`, so they fail rather than skip without the built stories; `IntroPathBundledTest` walks a new learner from setup through The Share House and, with `-PintroPath=check` here only, compares it with `app/src/test/intro-path/`, rewritten with `-PintroPath=update`, #1267), and builds the release + debug APKs; attaches the debug APK (app id `com.crispyumbrella.jiwajiwa.debug`, installs next to the real app as "Jiwa Jiwa Debug") and comments on the PR with a link to it (a run started by hand updates its branch's PR comment too) |
+| `check.yml` (Check pull request) | every PR, or by hand on any branch | builds the dictionary, runs the core tests with it (so `StoryPathTest` checks the stories, which it skips in Tests) and the app's bundled-stories tests (`*BundledTest`, `LessonLeadFitsTest`, with `-Pbundled=required`, so they fail rather than skip without the built stories; `IntroPathBundledTest` walks a new learner from setup through Summer to Snow and, with `-PintroPath=check` here only, compares it with `app/src/test/intro-path/`, rewritten with `-PintroPath=update`, #1267), and builds the release + debug APKs; attaches the debug APK (app id `com.crispyumbrella.jiwajiwa.debug`, installs next to the real app as "Jiwa Jiwa Debug") and comments on the PR with a link to it (a run started by hand updates its branch's PR comment too) |
 | `audio.yml` (Record story audio) | pushes to main that change `tools/stories/` or `Recordings.kt`, or by hand | records the clips the audio bucket lacks with Fish Audio and uploads them (stops over $5 unless run by hand with a higher limit); runs alongside the release, so a new line plays in the phone's voice until its clip is up |
 | `release.yml` | pushes to main that change more than `.md` files, or by hand on main | tests and builds, sends the signed bundle to Google Play internal testing (with `PLAY_SERVICE_ACCOUNT_JSON` and the signing secrets; `PLAY_RELEASE_STATUS` variable, "What's new" is the PR title), then publishes a GitHub release `v0.1.<run number>` (versionCode is ten times that, plus the attempt) |
 | `story-docs.yml` (Publish story reports) | pushes to main that change the stories, core or the dictionary, or by hand | writes the story summaries and coverage report and force-pushes them to the `generated-docs` branch, keeping only its `coverage/` |
@@ -816,11 +816,14 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   All of it is our own writing for adults, casual speech first: Alex, on a
   one-year working holiday in Tokyo, a share house, a ramen shop job, a
   cast met a few at a time. **Arrival** is the prologue, then **Ramen
-  Night**, then **The Share House** (24 chapters, Alex's year from spring
-  to his flight home), each following the one before (`after`, which can
-  also name a chapter to mean the story up to there). The next series
-  (Daniel, 2026-10-17) follows a housemate who stays in Japan after Alex
-  goes home; The Share House ends on Yuki and a new song she might sing.
+  Night**, then **The Share House** (spring: the housemates, the job, the
+  cherry blossoms) and **Summer to Snow** (summer to Alex's flight home;
+  split from The Share House at the cherry blossoms, Daniel, 2026-12-09,
+  #1276; its chapters keep their `share-house/…` ids), each following the
+  one before (`after`, which can also name a chapter to mean the story up
+  to there). The next series (Daniel, 2026-10-17) follows a housemate who
+  stays in Japan after Alex goes home; Summer to Snow ends on Yuki and a
+  new song she might sing.
   Formal speech comes later as its own topic.
 - Dialogue shows who's speaking, script style (台本形式, Daniel 2026-10-17):
   a cast member's quote is written `ユキ|「でしょ？」` in the story and

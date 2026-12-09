@@ -675,7 +675,9 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         val own = steps.filter { it.own }
         appendLine("# ${series.title}")
         appendLine()
-        appendLine("Written by `./gradlew -PcoreOnly=true :core:stories` from the chapter files in `tools/stories/series/${series.id}`.")
+        // A story split off another lists its chapters by id, and their files stay in that story's folder.
+        val folders = series.chapters.map { it.story.id.substringBefore('/') }.distinct().joinToString { "`tools/stories/series/$it`" }
+        appendLine("Written by `./gradlew -PcoreOnly=true :core:stories` from the chapter files in $folders.")
         appendLine()
         appendLine(series.blurb)
         appendLine()

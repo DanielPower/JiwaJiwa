@@ -1,15 +1,11 @@
 {
   "title": "The stalls",
-  "plot": "At the festival stalls, Kenta spots the beer and Alex can't pick just one thing to eat.",
-  "topic": "kosoado",
+  "plot": "Miho finds them among the stalls and knows where to watch the fireworks; Kenta finds a game stall, then more beer.",
   "paragraphs": [
-    [["祭りの店は、多い。", "There are so many stalls at the festival."], ["ミホさんは、もう花火を待っている。", "Miho's already waiting for the fireworks."]],
-    [["ケンタ|「あれは、ビール？」", "\"Is that beer over there?\""], ["ユキ|「うん。ビールは、あそこ。」", "\"Yeah. The beer's over there.\""]],
-    [["ケンタ|「行く！」", "\"I'm going!\""]],
-    [["ユキ|「アレックスは、どれがいい？」", "\"Alex, which one do you want?\""], ["アレックス|「これ！あれも！」", "\"This one! And that one!\""]],
-    [["ユキ|「お腹、すいた？」", "\"Hungry?\""], ["アレックス|「すいた！」", "\"Starving!\""]],
-    [["アレックス|「これ、うまい！」", "\"This is great!\""]],
-    [["ケンタが来た。", "Kenta came back."], ["ケンタ|「あそこで、ビール買った！」", "\"Got the beer over there!\""]],
-    [["ケンタ|「ミホさん、あそこで待ってるよ。」", "\"Miho's waiting for us over there.\""], ["ユキ|「祭りは、いいね。」", "\"Festivals are the best.\""]]
+    [["ミホさんが来た。", "Miho found us."], ["アレックス|「ミホさん、ラーメン！」", "\"Miho, ramen for you!\""], ["ミホ|「…ありがとう！」", "\"…Thank you!\""]],
+    [["ミホ|「アレックスさん、花火を見ますか？」", "\"Alex, are you staying for the fireworks?\""], ["アレックス|「花火！？見たい！」", "\"Fireworks?! I want to see them!\""], ["ミホ|「花火は、あそこがいいですよ。来てください！」", "\"That spot over there is the best for fireworks. Come on!\""]],
+    [["祭りの店を見た。", "We looked around the stalls on the way."], ["アレックス|「ユキ、あれは？」", "\"Yuki, what's that one?\""], ["ユキ|「あれは、ゲームの店だよ。」", "\"That's a game stall.\""], ["ケンタ|「ゲーム！？」", "\"Games?!\""]],
+    [["ケンタ|「…あれは、ビール？」", "\"…And is that beer?\""], ["ユキ|「ケンタ！」", "\"Kenta!\""], ["ケンタ|「あそこで、待ってて！」", "\"Wait for me over there!\""]],
+    [["ユキ|「祭りは、いいね。」", "\"I love festivals.\""]]
   ]
 }

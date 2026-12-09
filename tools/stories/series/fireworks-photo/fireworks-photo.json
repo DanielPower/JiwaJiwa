@@ -4,8 +4,9 @@
   "paragraphs": [
     [["夜、電話が来た。", "That night, the phone rang."], ["母だ。", "Mom."]],
     [["母|「アレックス、写真、見た！」", "\"Alex, I saw the photo!\""], ["母|「花火、きれいだね。」", "\"The fireworks are beautiful.\""]],
-    [["母|「友達と一緒？」", "\"With your friends?\""], ["アレックス|「うん。ユキ、ケンタ、ミホさん。」", "\"Yeah. Yuki, Kenta and Miho.\""]],
-    [["母|「これが、ケンタ？」", "\"Is this Kenta?\""], ["アレックス|「うん。ゲームの友達だよ。」", "\"Yeah. My gaming buddy.\""]],
+    [["母|「友達と一緒？」", "\"With your friends?\""], ["アレックス|「うん。ユキ、ケンタ、ミホさん。」", "\"Yeah. Yuki, Kenta and Miho.\""], ["アレックス|「一緒に、花火を見た。」", "\"We watched the fireworks together.\""]],
+    [["母|「祭りで、何をした？」", "\"What did you do at the festival?\""], ["アレックス|「ラーメンを食べたり、ビールを飲んだり…」", "\"Ate ramen, drank beer…\""], ["母|「アレックス！」", "\"Alex!\""]],
+    [["母|「これが、ケンタさん？」", "\"Is this Kenta?\""], ["アレックス|「うん。ゲームの友達だよ。」", "\"Yeah. My gaming buddy.\""]],
     [["母|「いい友達だね。」", "\"They look like good friends.\""]],
     [["母|「夏の日本は、暑い？」", "\"Is Japan hot in summer?\""], ["アレックス|「暑い！夜も暑い！」", "\"So hot! Even at night!\""]],
     [["母|「カナダの夜の空も、きれいだよ。」", "\"The night sky in Canada is pretty too.\""], ["アレックス|「…うん。」", "\"…Yeah.\""]]

@@ -3,7 +3,7 @@
   "plot": "Everyone goes to Yuki's gig, and even Kenta cheers.",
   "senses": {"ライブ": 2, "楽しみ": 2},
   "paragraphs": [
-    [["ユキ|「今夜、ライブだよ。来る？」", "\"I've got a gig tonight. Coming?\""], ["アレックス|「ライブに行く！」", "\"I'll go to your gig!\""]],
+    [["ユキ|「今夜、駅の向こうで、ライブだよ。」", "\"I've got a gig tonight, past the station.\""], ["ユキ|「来る？」", "\"Coming?\""], ["アレックス|「行く！」", "\"I'll be there!\""]],
     [["アレックス|「ユキのベース？」", "\"You on bass?\""], ["ユキ|「うん、ベース。」", "\"Yeah, bass.\""]],
     [["ユキ|「ケンタは？」", "\"Kenta?\""], ["ケンタ|「…行く。」", "\"…I'll go.\""]],
     [["アレックス|「ミホさんも来る？」", "\"Is Miho coming too?\""], ["ユキ|「来るよ。」", "\"She is.\""]],

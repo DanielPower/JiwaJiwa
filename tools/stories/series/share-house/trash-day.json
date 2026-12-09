@@ -9,13 +9,12 @@
     [["ユキ|「うん。これとこれは今日。」", "\"Yeah. This and this go out today.\""], ["アレックス|「これも今日？」", "\"This too?\""], ["ユキ|「うん、これも。」", "\"Yep, that too.\""]],
     [["アレックス|「ラーメンと卵のゴミは？」", "\"What about the ramen and egg trash?\""], ["ユキ|「うん、今日。」", "\"Yep, today.\""]],
     [["アレックス|「ケンタのゴミは？」", "\"What about Kenta's trash?\""], ["ユキ|「…あっち。」", "\"…Over there.\""]],
-    [["アレックス|「多い！」", "\"That's a lot!\""], ["ユキ|「コーヒーと、コーヒーと、コーヒー。」", "\"Coffee, coffee and coffee.\""], ["アレックス|「朝までゲームだね。」", "\"Gaming until morning, huh.\""]],
+    [["アレックス|「多い！」", "\"That's a lot!\""], ["ユキ|「コーヒーと、コーヒーと、コーヒー。」", "\"Coffee, coffee and coffee.\""]],
     [["ゴミを出した。", "We took the trash out."]],
     [["木村さんが来た。", "Kimura-san came over."]],
     {"note": "木村さん owns the share house, and lives next door."},
     [["ユキ|「木村さん、おはよう！」", "\"Morning, Kimura-san!\""]],
     [["木村さん|「コーヒー、好きだね。」", "\"You like your coffee, huh.\""], ["アレックス|「…ケンタのゴミです。」", "\"…It's Kenta's trash.\""]],
-    [["ユキと、コーヒーを飲んだ。", "I had coffee with Yuki."], ["これも、コーヒーのゴミ。", "And that's more coffee trash."]],
-    {"note": "飲んだ is 飲む in the past: a final む becomes ～んだ."}
+    [["ユキと、コーヒーを飲んだ。", "I had coffee with Yuki."], ["これも、コーヒーのゴミ。", "And that's more coffee trash."]]
   ]
 }
