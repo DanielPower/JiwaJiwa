@@ -53,6 +53,13 @@ import ca.danielpower.jstudy.core.ChapterEntry
  * With [easy], also Easy, a core story after Alpha listed before Beta, of four chapters of Alpha 1's words, so nothing
  * new in any of them once Alpha 1 is read (#1264).
  *
+ * With [waitsOnWords], also Zeta, a foundation story after Alpha listed before Beta, and four more words (月 星 海 風):
+ * - Zeta 1 (zeta/one): 猫 本, nothing new once Alpha is read.
+ * - Zeta 2 (zeta/two): 月 星 海 風, four new, so it waits on one more word (#1428).
+ * With [teacher] as well, Theta, a library story from Alpha 1 that teaches three of them:
+ * - Theta 1 (theta/one): 猫 月 星 海.
+ * With [teacherLater], Theta 1 has 川 空 too, so it opens only once Beta 1 is read: nothing open teaches them till then.
+ *
  * With [shelf], also eight one-chapter library stories (lib1/one to lib8/one) of Alpha 1's words, so open from
  * the start, alternately Food and Mystery, and the genres Food and Mystery; each with [shelfFlag] set, if any.
  */
@@ -67,6 +74,9 @@ class RepositoryFixture(
     /** Epsilon set in the foundation's scenes, so it waits for Alpha 1 ([ca.danielpower.jstudy.core.sceneWaits]). */
     private val epsilonInFoundation: Boolean = false,
     private val easy: Boolean = false,
+    private val waitsOnWords: Boolean = false,
+    private val teacher: Boolean = false,
+    private val teacherLater: Boolean = false,
     /** A flag set on each shelf story, such as `early_tier` or `set_in_foundation`, or none. */
     private val shelfFlag: String? = null,
     /** Story text files served in place of the built ones (a broken one, say), by file name. */
@@ -132,7 +142,7 @@ class RepositoryFixture(
             db.execSQL("CREATE TABLE tag (code TEXT NOT NULL PRIMARY KEY, description TEXT NOT NULL)")
             db.execSQL("CREATE TABLE spelling (british TEXT NOT NULL PRIMARY KEY, american TEXT NOT NULL)")
             db.execSQL("CREATE TABLE meta (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL)")
-            for ((i, w) in (if (ah) WORDS + AH + LEARNED_AS else WORDS).withIndex()) {
+            for ((i, w) in ((if (ah) WORDS + AH + LEARNED_AS else WORDS) + if (waitsOnWords) MORE else emptyList()).withIndex()) {
                 db.execSQL(
                     "INSERT INTO word VALUES (?, ?, ?, 0, ?, ?, ?, ?)",
                     arrayOf<Any>(w.id, w.kanji, w.kana, "${w.kanji}|${w.kana}", w.jlpt, i + 1, i + 1),
@@ -170,8 +180,15 @@ class RepositoryFixture(
     private val delta get() = if (assumes) DELTA else emptyList()
     private val epsilon get() = if (gatedLibrary) EPSILON else emptyList()
     private val easyPages get() = if (easy) EASY else emptyList()
+    private val zeta get() = if (waitsOnWords) ZETA else emptyList()
+    private val theta get() = when {
+        !waitsOnWords -> emptyList()
+        teacherLater -> listOf(THETA[0].let { Page(it.id, it.title, it.words + listOf(107, 108)) })
+        teacher -> THETA
+        else -> emptyList()
+    }
     private val shelved get() = if (shelf) (1..8).map { Page("lib$it/one", "Shelf $it", listOf(101, 102, 103)) } else emptyList()
-    private val chapters get() = warmUps + alpha + easyPages + beta + gamma + delta + epsilon + shelved
+    private val chapters get() = warmUps + alpha + easyPages + zeta + beta + gamma + delta + epsilon + theta + shelved
 
     private fun asset(name: String): java.io.InputStream {
         if (name.removePrefix("stories/text/") in unreadable) throw java.io.IOException("Can't read $name")
@@ -191,7 +208,7 @@ class RepositoryFixture(
     /** The text the app bundles for chapter [pathId]. */
     fun bundledBody(pathId: String): String = body(chapters.single { it.id == pathId })
 
-    private fun body(page: Page) = (page.words.joinToString("") { id -> WORDS.single { it.id == id }.kanji } + "。")
+    private fun body(page: Page) = (page.words.joinToString("") { id -> ALL.single { it.id == id }.kanji } + "。")
         .let { if (page.speaker == null) it else "${page.speaker}|「$it」" }
 
     private fun pathJson(): String {
@@ -213,11 +230,13 @@ class RepositoryFixture(
                 series("alpha", "Alpha", alpha, emptyList()),
                 if (library && libraryBetween) gammaSeries() else null,
                 if (easy) series("easy", "Easy", easyPages, listOf("alpha")) else null,
+                if (waitsOnWords) series("zeta", "Zeta", zeta, listOf("alpha")) else null,
                 series("beta", "Beta", beta, listOf("alpha")),
                 if (library && !libraryBetween) gammaSeries() else null,
                 if (assumes) series("delta", "Delta", delta, emptyList()).put("kind", "library").put("from", "alpha/two") else null,
                 if (gatedLibrary) series("epsilon", "Epsilon", epsilon, listOf("alpha/one")).put("kind", "library").put("from", "alpha/one")
                     .apply { if (epsilonInFoundation) put("set_in_foundation", true) } else null,
+                if (theta.isNotEmpty()) series("theta", "Theta", theta, listOf("alpha/one")).put("kind", "library").put("from", "alpha/one") else null,
             ) + shelved.mapIndexed(::onShelf)))
             .put("genres", JSONArray(if (shelf) listOf(JSONObject().put("id", "food").put("label", "Food"), JSONObject().put("id", "mystery").put("label", "Mystery")) else emptyList()))
             .put("grammar", JSONArray(grammar))
@@ -227,7 +246,7 @@ class RepositoryFixture(
     private fun needsBin(): ByteArray = StoryPath.writeNeeds(
         chapters.associate { p ->
             p.id to StepNeeds(
-                words = p.words.map { id -> StepWord(id, WORDS.single { it.id == id }.kanji) },
+                words = p.words.map { id -> StepWord(id, ALL.single { it.id == id }.kanji) },
                 running = RUNNING,
                 grammar = p.grammar.toSet(),
                 teaches = emptySet(),
@@ -249,7 +268,7 @@ class RepositoryFixture(
     }
 
     private fun word(id: Long): ReadingWord {
-        val w = WORDS.single { it.id == id }
+        val w = ALL.single { it.id == id }
         // With the extras, 見る's る is written as kana, as the reader shows its okurigana.
         val ruby = if (extras && w.kanji == "見る") listOf(Ruby("見", "み"), Ruby("る", null)) else listOf(Ruby(w.kanji, w.kana))
         return ReadingWord(w.kanji, w.kanji, w.kana, WordKind.WORD, w.id, emptyList(), ruby)
@@ -272,6 +291,16 @@ class RepositoryFixture(
             Entry(109, "花", "はな", "flower"),
             Entry(110, "雨", "あめ", "rain", jlpt = 4),
         )
+
+        /** The words [waitsOnWords] adds. */
+        val MORE = listOf(
+            Entry(111, "月", "つき", "moon"),
+            Entry(112, "星", "ほし", "star"),
+            Entry(113, "海", "うみ", "sea"),
+            Entry(114, "風", "かぜ", "wind"),
+        )
+
+        private val ALL = WORDS + MORE
 
         /** An N5 word that's never a card ([NotReviewed], #1116), in the dictionary with [ah]. */
         val AH = Entry(NotReviewed.IDS.first(), "あ", "あ", "ah", jlpt = 5)
@@ -303,6 +332,12 @@ class RepositoryFixture(
             Page("delta/one", "Rain", listOf(101, 102, 104, 105, 106, 110, 107)),
             Page("delta/two", "Sky", listOf(110, 107, 108, 109)),
         )
+
+        /** The foundation story [waitsOnWords] adds. */
+        val ZETA = listOf(Page("zeta/one", "Moon", listOf(101, 104)), Page("zeta/two", "Stars", listOf(111, 112, 113, 114)))
+
+        /** The library story [teacher] adds. */
+        val THETA = listOf(Page("theta/one", "Sea", listOf(101, 111, 112, 113)))
 
         /** The library story [gatedLibrary] adds. */
         val EPSILON = listOf(

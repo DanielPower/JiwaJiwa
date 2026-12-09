@@ -76,6 +76,7 @@ import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordHistory
 import ca.danielpower.jstudy.core.WordsWait
 import ca.danielpower.jstudy.core.pathWaitsOnWords
+import ca.danielpower.jstudy.core.wordsTeacher
 import ca.danielpower.jstudy.core.PathSeries
 import ca.danielpower.jstudy.core.StoryTotals
 import ca.danielpower.jstudy.core.PathStart
@@ -1490,6 +1491,8 @@ class Repository internal constructor(
         val unread = kanaState().unread
         val liked = likedGenres()
         val order = suggestOrder(path, liked, place)
+        // The story on your path waiting on new words alone takes its turn with the chapter that teaches the most of them (#1428).
+        val onPath = pathWaitsOnWords(path, path.filter { isBranch(it.series) }.mapTo(HashSet()) { it.series.id }, reading(path, place))?.chapter
         // The chapter you left part way, else the next kana warm-up while there is one, else as Suggest.current picks.
         val current = Suggest.current(
             path.map { it.chapters },
@@ -1501,8 +1504,8 @@ class Repository internal constructor(
             resumed = resumed ?: chapters.firstOrNull { it.warmUp && !it.read } ?: chapters.firstOrNull { it.added },
             new = { !it.nothingToLearn || unread.isNotEmpty() && hasKana(it.chapter.story.id, unread) },
             branch = { isBranch(path[it].series) },
-            waits = ::waitsOnGrammar,
-            via = { lessonFor(it, chapters) },
+            waits = { waitsOnGrammar(it) || it === onPath },
+            via = { lessonFor(it, chapters) ?: wordsTeacher(it, path, ::ready) },
             // Past the foundation and core, the library's best for you (#707).
             order = order,
             passed = { it.passed },
@@ -1524,8 +1527,8 @@ class Repository internal constructor(
                 resumed = null,
                 new = { !it.nothingToLearn || unread.isNotEmpty() && hasKana(it.chapter.story.id, unread) },
                 branch = { isBranch(path[it].series) },
-                waits = ::waitsOnGrammar,
-                via = { lessonFor(it, chapters)?.takeIf { c -> !library(c) } },
+                waits = { waitsOnGrammar(it) || it === onPath },
+                via = { (lessonFor(it, chapters) ?: wordsTeacher(it, path) { c -> ready(c) && !library(c) })?.takeIf { c -> !library(c) } },
                 order = order.filter { !path[it].library },
                 passed = { it.passed },
             )

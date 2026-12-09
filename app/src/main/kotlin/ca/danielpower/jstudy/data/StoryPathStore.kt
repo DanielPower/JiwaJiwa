@@ -39,6 +39,7 @@ import ca.danielpower.jstudy.core.LockTopic
 import ca.danielpower.jstudy.core.sceneWaits
 import ca.danielpower.jstudy.core.markCarriedCast
 import ca.danielpower.jstudy.core.markSceneWaits
+import ca.danielpower.jstudy.core.wordSources
 import ca.danielpower.jstudy.core.commonSources
 import ca.danielpower.jstudy.core.LockWord
 import ca.danielpower.jstudy.core.taughtEarlier
@@ -472,12 +473,8 @@ internal class StoryPathStore(
             val later = introducing(topic.id, chapters).firstOrNull { it !== entry && it.series.id != entry.series.id }?.series?.title
             LockTopic(topic, gated, open, later, open?.let(chapters::indexOf) ?: 0)
         }
-        val sources = chapters
-            .filter { it.ready && !it.read && it !== entry }
-            .map { c -> c to needs.getValue(c.chapter.story.id).words.count { it.wordId in missing } }
-            .filter { it.second > 0 }
-            .sortedByDescending { it.second }
-            .take(3)
+        // The same ranking Home goes by while the story on your path waits on words (#1428).
+        val sources = wordSources(entry, path)
         val story = path.first { s -> s.chapters.any { it === entry } }.chapters
         val earlier = taughtEarlier(entry, story)
         val found = dictionary.words(missing)

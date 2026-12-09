@@ -60,7 +60,8 @@ class PathWaitsTest {
         val (path, offMain) = path(tools, unknown = allowance + 1)
         val wait = pathWaitsOnWords(path, offMain, reading = null)!!
         assertEquals(1, wait.words)
-        assertEquals("The White Car waits for 1 more word: keep reading, or learn it now", waitsLine(wait))
+        // Offered nothing, the line names the story that teaches the most of them (#1428).
+        assertEquals("The White Car waits for 1 more word: read The Interview, or learn it now", waitsLine(wait))
     }
 
     @Test
@@ -85,7 +86,8 @@ class PathWaitsTest {
         val allowance = tools.needs.getValue(tools.catalog.series.first { it.id == "white-car" }.chapters.first().story.id).allowance
         val (path) = path(tools, unknown = allowance + 2)
         val car = path.first { it.series.id == "white-car" }
-        val held = nextHeld(car)!!
+        // Next going to a story that teaches some of them, as Home's card does (#1428).
+        val held = nextHeld(car, path, offered = "umbrella-thief")!!
         assertEquals(car.chapters.first(), held.chapter)
         assertEquals(2, held.words)
         assertEquals("The White Car waits for 2 more words: keep reading, or learn them now", held.line)
@@ -95,7 +97,7 @@ class PathWaitsTest {
     fun `the end page says nothing while the story's next chapter is open`() = withTools { tools ->
         val allowance = tools.needs.getValue(tools.catalog.series.first { it.id == "white-car" }.chapters.first().story.id).allowance
         val (open) = path(tools, unknown = allowance)
-        assertNull(nextHeld(open.first { it.series.id == "white-car" }))
+        assertNull(nextHeld(open.first { it.series.id == "white-car" }, open, offered = null))
     }
 
     @Test
@@ -104,7 +106,7 @@ class PathWaitsTest {
         val car = path.first { it.series.id == "white-car" }
         val first = car.chapters.first()
         val locked = car.copy(chapters = listOf(first.copy(gap = first.gap.copy(grammar = listOf("a", "b"), topics = listOf("a", "b")))) + car.chapters.drop(1))
-        val held = nextHeld(locked)!!
+        val held = nextHeld(locked, path, offered = null)!!
         assertNull(held.words)
         assertEquals("The White Car, Ch. 1: " + lockReason(locked.chapters.first(), locked.chapters).replaceFirstChar { it.lowercase() }, held.line)
     }

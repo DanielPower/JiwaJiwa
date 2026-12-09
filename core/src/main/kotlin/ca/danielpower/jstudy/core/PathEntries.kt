@@ -383,6 +383,23 @@ fun commonSources(entry: ChapterEntry, chapters: List<ChapterEntry>, common: Set
         .take(max)
 
 /**
+ * The open, unread chapters other than [entry] with some of its new words, each with how many, most first (then
+ * in path order), the first [max]: the lock sheet's list ([LockInfo.sources]), and, for a chapter waiting on words
+ * alone, where Home goes instead of a story that teaches none of them (#1428). A warm-up teaches no words, and a
+ * story waiting on its scene ([SeriesEntry.waitsOnScene]) can't be read yet.
+ */
+fun wordSources(entry: ChapterEntry, path: List<SeriesEntry>, max: Int = 3): List<Pair<ChapterEntry, Int>> {
+    val missing = entry.gap.words.mapNotNullTo(HashSet()) { it.wordId }
+    if (missing.isEmpty()) return emptyList()
+    return path.filter { !it.waitsOnScene }.flatMap { it.chapters }
+        .filter { it.ready && !it.read && it !== entry && !it.warmUp }
+        .map { c -> c to c.gap.words.count { it.wordId in missing } }
+        .filter { it.second > 0 }
+        .sortedByDescending { it.second }
+        .take(max)
+}
+
+/**
  * A topic that locks a chapter, on its lock sheet: [gated] until enough common words are started, else
  * the nearest open chapter that brings it in on its own ([open]), else the story that brings it in later
  * ([later], null when none does). [openAt] is that open chapter's place on the path, so a long list's rows
