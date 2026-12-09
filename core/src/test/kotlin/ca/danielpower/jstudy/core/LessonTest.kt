@@ -40,6 +40,23 @@ class LessonTest {
         assertEquals("～てる", Lessons.formsUsed(topic("～てる / ～ている"), listOf("てるの")))
     }
 
+    private val comparing = topic("より / ～のほうが").copy(titleEn = "Than; the … one", formsEn = listOf("than", "the … one"))
+
+    @Test
+    fun `a use written without part of its form is still named`() {
+        val uses = listOf("より" to "より", "ほうが" to "～のほうが")
+        val spans = uses.map { it.first }
+        assertEquals("より / ～のほうが", Lessons.formsUsed(comparing, spans, uses))
+        assertEquals("Than; the … one", Lessons.meaningUsed(comparing, spans, uses))
+        assertEquals("～のほうが", Lessons.formsUsed(comparing, listOf("ほうが"), uses.drop(1)))
+        assertEquals("the … one", Lessons.meaningUsed(comparing, listOf("ほうが"), uses.drop(1)))
+    }
+
+    @Test
+    fun `a use written as one form isn't also named by its point's pattern`() {
+        assertEquals("～てる", Lessons.formsUsed(topic("～てる / ～ている"), listOf("てる"), listOf("てる" to "～ている")))
+    }
+
     @Test
     fun `written kana get romaji over the ones not practised yet, and ～ stays bare`() {
         assertEquals(listOf(RubyPiece("～", null), RubyPiece("た", "ta", romaji = true)), romajiPieces("～た", setOf("た")))
