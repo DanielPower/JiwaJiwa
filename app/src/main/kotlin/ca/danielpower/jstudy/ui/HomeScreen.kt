@@ -668,7 +668,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     // Never a word count under "Easy read": side by side they read as this chapter's (#374).
                     listOfNotNull(
                         if (e.movedIn) addedTo(e) else e.series.title.takeIf { !e.series.single },
-                        if (d.pace.atLimit) "a break from new words today" else "the next chapter has more new words than a day needs",
+                        if (d.pace.atLimit) "a break from new words today" else "the next chapter would take you past today's new words",
                     ).joinToString(" · ").replaceFirstChar { it.uppercase() },
                     open,
                     alt,

@@ -105,7 +105,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            state.impact?.let { WordImpact(it, state.reading.knownWords, state.reading.spellings, state.reading.senses, state.knewNew, state.pace, state.reading.unclearKana, vm::openWord, vm::toggleKnewNew) }
+            state.impact?.let { WordImpact(it, state.reading.knownWords, state.reading.allWordsKnown, state.reading.spellings, state.reading.senses, state.knewNew, state.pace, state.reading.unclearKana, vm::openWord, vm::toggleKnewNew) }
         }
         // Only people new to you: someone met again in a library story, whom you know already, isn't (#684),
         // nor is someone the story's premise introduced before its first line (#1286).
@@ -276,9 +276,13 @@ internal fun cardsLine(count: Int) =
     if (count == 1) "This word comes back as a card in Review."
     else "These $count words come back as cards in Review."
 
-/** The end page's line when reading changed none of your words: every word was one you know, so say how many. */
-internal fun knownWordsLine(count: Int) =
-    "You read this one with words you already know" + (if (count > 1) ", all $count of them." else ".")
+/**
+ * The end page's line when reading changed none of your words: every word was one you've met, so say how many.
+ * "Already know" only when they're known (mastery 40+); words met a day ago aren't, and the pane says "met" too (#1399).
+ */
+internal fun knownWordsLine(count: Int, allKnown: Boolean = true) =
+    (if (allKnown) "You read this one with words you already know" else "Every word in this one is one you've met") +
+        (if (count > 1) ", all $count of them." else ".")
 
 /**
  * What reading a path story did for your words: each word newly seen, or
@@ -287,7 +291,7 @@ internal fun knownWordsLine(count: Int) =
  * Last, quieter, the words you looked up, which reading didn't count.
  */
 @Composable
-private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long, String>, senses: Map<Long, StorySenses.Use>, knewNew: Set<Long>, pace: Pace?, unclearKana: Set<String>, onWord: (Long) -> Unit, onKnewNew: (Long) -> Unit) {
+private fun WordImpact(impact: ReadImpact, knownWords: Int, allKnown: Boolean, spellings: Map<Long, String>, senses: Map<Long, StorySenses.Use>, knewNew: Set<Long>, pace: Pace?, unclearKana: Set<String>, onWord: (Long) -> Unit, onKnewNew: (Long) -> Unit) {
     SectionLabel("Your words", Modifier.padding(top = 8.dp))
     val known = impact.seen.filter { it.id in knewNew } + impact.known
     val groups = listOf(
@@ -299,7 +303,7 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long,
     if (groups.isEmpty()) {
         // Nothing moved, which in a chapter with nothing new means you read all of it yourself: say that instead.
         Text(
-            knownWordsLine(knownWords),
+            knownWordsLine(knownWords, allKnown),
             style = MaterialTheme.typography.bodyLarge,
         )
     }

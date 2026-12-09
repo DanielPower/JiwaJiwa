@@ -10,6 +10,12 @@ class KnownWordsLineTest {
     }
 
     @Test
+    fun `words only met are met, not known`() {
+        assertEquals("Every word in this one is one you've met, all 11 of them.", knownWordsLine(11, allKnown = false))
+        assertEquals("Every word in this one is one you've met.", knownWordsLine(1, allKnown = false))
+    }
+
+    @Test
     fun `one word or none has no count`() {
         assertEquals("You read this one with words you already know.", knownWordsLine(1))
         assertEquals("You read this one with words you already know.", knownWordsLine(0))
