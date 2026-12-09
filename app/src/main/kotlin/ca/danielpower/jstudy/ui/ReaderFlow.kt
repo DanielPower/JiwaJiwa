@@ -291,7 +291,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         }
         // Each story is offered once (#1293): Next wins, then a story the chapter opened, then the nothing-new pick.
         val branch = repo.branchesOpenedBy(chapter).firstOrNull { it.series.id != next.series.id }
-        val nothingNew = end.nothingNew?.takeIf { it.series.id != next.series.id && it.series.id != branch?.series?.id }?.let {
+        val nothingNew = end.nothingNew?.takeIf { offersOnce(next.series.id, branch?.series?.id, it.series.id) }?.let {
             val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
             NextStep(it.story.id, "or read $name · Easy read")
         }
@@ -502,3 +502,9 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         const val STORY_LINE_KEY = -1L
     }
 }
+
+/**
+ * Whether the end page's nothing-new link to the story [nothingNew] is still worth showing: not when Next
+ * ([next]) or the story the chapter opened ([branch]) is that story already (#1293). Series ids.
+ */
+internal fun offersOnce(next: String, branch: String?, nothingNew: String): Boolean = nothingNew != next && nothingNew != branch
