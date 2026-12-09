@@ -716,14 +716,37 @@ enum class Finished {
 }
 
 /**
- * What a whole story did for this learner, for the end page of its last chapter (#1322): its [chapters], the [lessons]
- * they opened (counted from the learner's own record, not the story's), and for the warm-ups the [kana] that were new to them.
+ * What a whole story did for this learner, for the end page of its last chapter (#1322): its [chapters], the [words]
+ * they started and the [lessons] they opened (both counted from the learner's own record, not the story's), and for
+ * the warm-ups the [kana] that were new to them.
  */
-data class StoryTotals(val chapters: Int, val lessons: Int = 0, val kana: Int = 0) {
-    /** "Your first 25 kana", or "15 chapters · 8 lessons" with a zero part left out. */
+data class StoryTotals(val chapters: Int, val lessons: Int = 0, val kana: Int = 0, val words: Int = 0) {
+    /** "Your first 25 kana", or "15 chapters · 38 words · 8 lessons" with a zero part left out. */
     fun line(): String {
         if (kana > 0) return "Your first $kana kana"
         fun n(c: Int, one: String, many: String) = "$c ${if (c == 1) one else many}"
-        return listOfNotNull(n(chapters, "chapter", "chapters"), lessons.takeIf { it > 0 }?.let { n(it, "lesson", "lessons") }).joinToString(" · ")
+        return listOfNotNull(
+            n(chapters, "chapter", "chapters"),
+            words.takeIf { it > 0 }?.let { n(it, "word", "words") },
+            lessons.takeIf { it > 0 }?.let { n(it, "lesson", "lessons") },
+        ).joinToString(" · ")
+    }
+
+    companion object {
+        /**
+         * The words a story started: those its chapters use ([own]) that the learner started by reading ([startedByStory]),
+         * not counting any in chapters they read before it ([earlier], from [readBefore]), as those started them.
+         */
+        fun wordsStarted(own: Collection<Long>, earlier: Set<Long>, startedByStory: Set<Long>): Int =
+            own.toSet().count { it in startedByStory && it !in earlier }
+
+        /**
+         * The words of the chapters read before the story's first was, by read time ([readAt], by chapter id): the order the
+         * learner read in, not the catalog's. [wordsOf] gives a chapter's words; the story's own chapters ([own]) are never "before".
+         */
+        fun readBefore(readAt: Map<String, Long>, own: Set<String>, wordsOf: (String) -> Collection<Long>): Set<Long> {
+            val first = own.mapNotNull { readAt[it] }.minOrNull() ?: Long.MAX_VALUE
+            return readAt.filter { (id, at) -> id !in own && at < first }.keys.flatMapTo(HashSet()) { wordsOf(it) }
+        }
     }
 }

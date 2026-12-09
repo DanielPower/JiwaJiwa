@@ -65,6 +65,23 @@ class StoryTotalsTest {
         assertEquals("15 chapters · 8 lessons", StoryTotals(15, 8).line())
         assertEquals("1 chapter · 1 lesson", StoryTotals(1, 1).line())
         assertEquals("3 chapters", StoryTotals(3, 0).line())
+        assertEquals("15 chapters · 38 words · 8 lessons", StoryTotals(15, 8, words = 38).line())
+        assertEquals("2 chapters · 1 word", StoryTotals(2, words = 1).line())
+    }
+
+    @Test
+    fun `a story counts the words it started, not ones an earlier story used first or reading never started`() {
+        assertEquals(2, StoryTotals.wordsStarted(listOf(1L, 2L, 2L, 3L, 4L), earlier = setOf(3L), startedByStory = setOf(1L, 2L, 3L)))
+    }
+
+    @Test
+    fun `words read in an earlier chapter by read time aren't the story's, whatever the catalog order`() {
+        // "late" comes first in the catalog but was read after "band"; "mine" is the story's own.
+        val words = mapOf("late/1" to listOf(1L, 2L), "band/1" to listOf(2L, 3L), "mine/1" to listOf(3L, 4L, 5L))
+        val readAt = mapOf("band/1" to 100L, "mine/1" to 200L, "late/1" to 300L)
+        val earlier = StoryTotals.readBefore(readAt, setOf("mine/1")) { words.getValue(it) }
+        assertEquals(setOf(2L, 3L), earlier)
+        assertEquals(2, StoryTotals.wordsStarted(words.getValue("mine/1"), earlier, setOf(3L, 4L, 5L)))
     }
 
     @Test

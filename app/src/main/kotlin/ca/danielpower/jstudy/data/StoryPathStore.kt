@@ -622,7 +622,12 @@ internal class StoryPathStore(
     fun totals(series: PathSeries, newKana: Boolean): StoryTotals {
         val ids = series.chapters.mapTo(HashSet()) { it.story.id }
         if (series.prologue) return StoryTotals(ids.size, 0, if (newKana) series.chapters.sumOf { KanaCourse.warmUpSet(it.number)?.kana?.size ?: 0 } else 0)
-        return StoryTotals(ids.size, grammarFirst().values.count { it in ids })
+        // Words it started: the learner's story-started words that its chapters use and none they'd read before its first did.
+        val startedByStory = wordCards().started.filter { it.source == StartSource.STORY }.mapTo(HashSet()) { it.wordId }
+        fun wordsOf(id: String) = needs[id]?.words.orEmpty().mapNotNull { it.wordId }
+        val readAt = savedPath().values.mapNotNull { r -> r.readAt?.let { r.pathId to it } }.toMap()
+        val earlier = StoryTotals.readBefore(readAt, ids, ::wordsOf)
+        return StoryTotals(ids.size, grammarFirst().values.count { it in ids }, words = StoryTotals.wordsStarted(ids.flatMap(::wordsOf), earlier, startedByStory))
     }
 
     /** Whether [series] is off the main line ([StoryCatalog.isBranch]). */
