@@ -18,7 +18,9 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.LessonPiece
 import ca.danielpower.jstudy.core.ReadingWord
@@ -158,6 +160,48 @@ class RubyGapTest {
         // where half a character over 日 would make it 49 and none 60 (each a sp or so more, as a text's box is).
         assertTrue("長 is ${long.width / sp} sp", long.width / sp in 53f..59f)
         assertEquals(day.right, long.left, 0.5f)
+    }
+
+    @Test
+    fun `a word and its reading are drawn as wide as the reader measures them, so a full line stays on the page`() {
+        // Words were measured without the reader's letter spacing (#1263), so a full line was drawn up to about 9 dp wider than it was broken for.
+        val paragraph = listOf(
+            word(1, WordKind.WORD, "私" to "わたし"), word(null, WordKind.GRAMMAR, "は" to null), word(null, WordKind.PUNCTUATION, "、" to null),
+            word(2, WordKind.WORD, "あっち" to null), word(3, WordKind.WORD, "食べ" to "たべ", "ました" to null), word(null, WordKind.PUNCTUATION, "。" to null),
+        )
+        val reading = StoryReading(story = SavedStory(1, "c", "C", ""), paragraphs = listOf(paragraph), words = emptyMap(), statuses = emptyMap())
+        var measured: (String, Float) -> Int = { _, _ -> 0 }
+        compose.setContent {
+            Gothic {
+                val measurer = rememberTextMeasurer()
+                measured = { text, size -> measurer.measure(text, storyText(size.sp, FontFamily.Default), softWrap = false).size.width }
+                Box(Modifier.size(360.dp, 500.dp)) {
+                    HorizontalStory(
+                        reading = reading, size = 22f, family = FontFamily.Default,
+                        selected = null, lit = emptySet(), washed = emptySet(), spoken = null, follow = null,
+                        onTap = { _, _ -> }, onHold = { _, _ -> }, openNote = null, onNote = {}, onBlank = {}, onFinish = {},
+                        startPage = 0, onPageShown = { _, _, _ -> },
+                    )
+                }
+            }
+        }
+        for ((text, size) in listOf("私" to 22f, "は" to 22f, "あっち" to 22f, "食べ" to 22f, "ました" to 22f, "わたし" to 22f * RUBY_RATIO, "たべ" to 22f * RUBY_RATIO)) {
+            val drawn = compose.onAllNodesWithText(text, useUnmergedTree = true).fetchSemanticsNodes().single { it.config.getOrNull(SemanticsActions.OnClick) == null }.size.width
+            assertEquals("$text drawn $drawn px, measured ${measured(text, size)}", measured(text, size), drawn)
+        }
+    }
+
+    @Test
+    fun `a line full of words ends inside the page`() {
+        // One-kana words break anywhere, so each line is as full as its measured widths let it be. Measured without
+        // the letter spacing they're drawn with (#1263), 14 fit a line at 22 sp and the 14th was drawn past the edge.
+        story(List(42) { word(it.toLong(), WordKind.WORD, "あ" to null) }, known = emptySet())
+        val edge = (360.dp - PAGE_PADDING_H).value * RuntimeEnvironment.getApplication().resources.displayMetrics.density
+        val drawn = compose.onAllNodesWithText("あ", useUnmergedTree = true).fetchSemanticsNodes()
+            .filter { it.config.getOrNull(SemanticsActions.OnClick) == null }.map { it.boundsInRoot }
+        val lines = drawn.groupBy { it.bottom }.values.map { line -> line.maxOf { it.right } }
+        assertTrue("${lines.size} lines", lines.size >= 3)
+        assertTrue("lines end ${lines.map { it - edge }} px from the page's edge", lines.all { it <= edge })
     }
 
     private fun story(paragraph: List<ReadingWord>, known: Set<Long>, speaker: List<ReadingWord>? = null) {

@@ -155,7 +155,7 @@ private fun StoryReading.afters(cell: LessonPiece.Japanese, size: Float, family:
 /** The width of the bare kana word [i] of [words] starts with, or 0 when it starts with a kanji or romaji. */
 private fun StoryReading.after(words: List<ReadingWord>, i: Int, size: Float, family: FontFamily, measure: (String, TextStyle) -> Int): Float {
     val first = pieces(words[i], words.getOrNull(i + 1)).firstOrNull()?.takeIf { it.ruby == null && !it.romaji } ?: return 0f
-    return measure(first.base, TextStyle(fontSize = size.sp, fontFamily = family)).toFloat()
+    return measure(first.base, storyText(size.sp, family)).toFloat()
 }
 
 /** How far in a forms cell's first text starts, past the room a wider reading over it takes. */
@@ -163,7 +163,7 @@ private fun StoryReading.lead(cell: LessonPiece.Japanese, size: Float, rubySize:
     val words = extra.getOrNull(cell.run).orEmpty()
     if (words.isEmpty()) return 0
     if (joinsReading(words)) {
-        val text = words.sumOf { measure(it.surface, TextStyle(fontSize = size.sp, fontFamily = family)) }
+        val text = words.sumOf { measure(it.surface, storyText(size.sp, family)) }
         return maxOf(0, joinedRubyWidth(words, rubySize, family, measure) - text) / 2
     }
     return places(words, 0, size, rubySize, family, measure).firstOrNull()?.baseAt?.roundToInt() ?: 0
@@ -178,8 +178,8 @@ private fun StoryReading.places(
     family: FontFamily,
     measure: (String, TextStyle) -> Int,
 ): List<RubyPlace> {
-    val style = TextStyle(fontSize = size.sp, fontFamily = family)
-    val rubyStyle = TextStyle(fontSize = rubySize, fontFamily = family)
+    val style = storyText(size.sp, family)
+    val rubyStyle = storyText(rubySize, family)
     val word = words[i]
     val boxes = pieces(word, words.getOrNull(i + 1)).map { it.box(measure(it.base, style), measure(it.ruby ?: " ", rubyStyle), showsRuby(word)) }
     // An em in pixels, as StoryWord has it: the width of one full-width character.
@@ -194,8 +194,8 @@ private fun StoryReading.cellWidth(
     family: FontFamily,
     measure: (String, TextStyle) -> Int,
 ): Int {
-    val style = TextStyle(fontSize = size.sp, fontFamily = family)
-    val rubyStyle = TextStyle(fontSize = rubySize, fontFamily = family)
+    val style = storyText(size.sp, family)
+    val rubyStyle = storyText(rubySize, family)
     val words = extra.getOrNull(cell.run).orEmpty()
     if (words.isEmpty()) {
         val pieces = romajiPieces(cell.text, unreadKana) ?: return measure(cell.text, style)
@@ -211,7 +211,7 @@ private fun StoryReading.cellWidth(
 
 /** How wide the one reading over joined words is ([JoinedWords]). */
 private fun joinedRubyWidth(words: List<ReadingWord>, rubySize: TextUnit, family: FontFamily, measure: (String, TextStyle) -> Int): Int =
-    measure(words.joinToString("") { w -> w.ruby.joinToString("") { it.ruby.orEmpty() } }, TextStyle(fontSize = rubySize, fontFamily = family))
+    measure(words.joinToString("") { w -> w.ruby.joinToString("") { it.ruby.orEmpty() } }, storyText(rubySize, family))
 
 /** Japanese in a grammar page's forms table, in sp: at most, and at the very least. */
 private const val FORMS_SIZE = 20f

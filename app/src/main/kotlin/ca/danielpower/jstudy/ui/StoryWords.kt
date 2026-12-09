@@ -60,6 +60,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -260,6 +261,12 @@ internal val NAME_LINE = (TEXT_LINE.value / NAME_RATIO).em
 /** Furigana's size against the text it sits on. */
 internal const val RUBY_RATIO = 10f / 22f
 
+/** The reader's letter spacing ([RubyFit.LETTER_SPACING]): a story's words and readings are measured and drawn with it. */
+internal val STORY_SPACING = RubyFit.LETTER_SPACING.sp
+
+/** A story's text, or its readings, at [size] in [family], as the reader measures and draws them (#1263). */
+internal fun storyText(size: TextUnit, family: FontFamily) = TextStyle(fontSize = size, fontFamily = family, letterSpacing = STORY_SPACING)
+
 /** A note's 注 marker against the text it follows. */
 internal const val MARKER_RATIO = 0.62f
 internal val MARKER_PADDING = 2.dp
@@ -392,6 +399,7 @@ internal fun StoryWord(
                 fontSize = rubySize,
                 lineHeight = RUBY_LINE,
                 fontFamily = family,
+                letterSpacing = STORY_SPACING,
                 maxLines = 1,
                 softWrap = false,
                 // Romaji is read, not glanced at like furigana, so it's full strength.
@@ -403,6 +411,7 @@ internal fun StoryWord(
                 fontSize = size,
                 lineHeight = TEXT_LINE,
                 fontFamily = family,
+                letterSpacing = STORY_SPACING,
                 softWrap = false,
                 color = color,
                 textDecoration = if (unknown) TextDecoration.Underline else null,
@@ -467,6 +476,7 @@ internal fun JoinedWords(
             fontSize = rubySize,
             lineHeight = RUBY_LINE,
             fontFamily = family,
+            letterSpacing = STORY_SPACING,
             maxLines = 1,
             softWrap = false,
             color = color.softened(RUBY_FADE),
@@ -476,7 +486,7 @@ internal fun JoinedWords(
             words.forEachIndexed { i, word ->
                 var m = Modifier.storyWordGestures({ onTap(i) }, { onHold(i) })
                 if (marked(i)) m = Modifier.background(seal.copy(alpha = HIGHLIGHT), WashiShape).then(m)
-                Text(word.surface, fontSize = size, lineHeight = TEXT_LINE, fontFamily = family, softWrap = false, color = color, modifier = m)
+                Text(word.surface, fontSize = size, lineHeight = TEXT_LINE, fontFamily = family, letterSpacing = STORY_SPACING, softWrap = false, color = color, modifier = m)
             }
         }
     }

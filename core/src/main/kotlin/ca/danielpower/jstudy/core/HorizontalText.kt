@@ -61,6 +61,14 @@ fun RubyPiece.box(base: Int, ruby: Int, showRuby: Boolean) =
  */
 object RubyFit {
     /**
+     * The letter spacing the reader sets a story's words, their readings and a speaker's reading in, in sp: Material's
+     * body text's, which they were always drawn with. Words are measured with it too, so lines and pages are broken by
+     * the width a word is drawn (#1263); measured without it, a full line was drawn up to about 9 dp wider than
+     * it was broken for.
+     */
+    const val LETTER_SPACING = 0.5f
+
+    /**
      * Each piece's place, with text [em] wide a character; [after] is the bare kana starting the next word,
      * and [before] the end of the word before that draws no reading (kana, or a kanji whose reading is hidden).
      * Where the reading before runs [push] over the first kanji, its reading moves right to clear it; [pull] moves
