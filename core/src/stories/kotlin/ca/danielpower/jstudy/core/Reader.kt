@@ -740,9 +740,11 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
      * #1213), so the counter is learned once rather than a word for each number. Minutes, as an hour is (#1096): the
      * number takes the sound it has before 分 (六分 is 六 read ろっ), and 分 is the word "minute", read ふん or ぷん
      * after it (五十分 is 五, 十 read じゅっ and 分 read ぷん), so 一分 isn't いちぶ, "one tenth". The tokenizer's 分の
-     * before a number, the fraction (三分の一), is a different token. And a counter whose sound changes after 何, which
-     * the tokenizer reads plain (何本 is 何 and 本 read ぼん, #1211). Each piece is looked up as the tokenizer reads it
-     * (本 ほん), so it's the counter's own entry.
+     * before a number, the fraction (三分の一), is a different token. And any other counter whose sound changes after
+     * the number before it, which the tokenizer reads plain (何本 is 何 and 本 read ぼん, #1211; 十階 is 十 read じゅっ
+     * and 階, #1258). A pair the dictionary has as a word of its own (六本, 一回) is left to [counted], which reads it
+     * whole, except after 何 (何階 is 何 and 階, as 何本 is). Each piece is looked up as the tokenizer reads it (本 ほん),
+     * so it's the counter's own entry.
      */
     private fun counterSounds(tokens: List<Morpheme>, i: Int): Pair<ReadingWord, Int>? {
         val t = tokens[i]
@@ -751,12 +753,21 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
         val said = when {
             t.isNumber && next?.isMinute == true -> CounterSounds.of(t.surface, "分")?.first ?: return null
             t.isMinute -> prev?.takeIf { it.isNumber }?.let { CounterSounds.of(it.surface, "分")?.second ?: "ふん" } ?: return null
-            t.surface == "何" && next?.isCounter == true && next.surface != "分" && CounterSounds.changes("何", next.surface) -> CounterSounds.of("何", next.surface)!!.first
-            t.isCounter && t.surface != "分" && prev?.surface == "何" && CounterSounds.changes("何", t.surface) -> CounterSounds.of("何", t.surface)!!.second
+            next != null && next.isCounter && next.surface != "分" && changes(t, next) && (t.surface == "何" || counted(tokens, i) == null) ->
+                CounterSounds.of(t.surface, next.surface)!!.first
+            prev != null && t.isCounter && t.surface != "分" && changes(prev, t) -> CounterSounds.of(prev.surface, t.surface)!!.second
             else -> return null
         }
         return content(t).copy(reading = said, ruby = ruby(t.surface, said)) to i + 1
     }
+
+    /**
+     * Whether number [n] (or 何) and [counter] change each other's sound, and [n] is read with its own sound, so the
+     * pair's can stand in for it. 何 before a counter is always なん, though the tokenizer sometimes has なに (何杯).
+     */
+    private fun changes(n: Morpheme, counter: Morpheme): Boolean =
+        (n.surface == "何" || n.isNumber && Kana.toHiragana(n.readingOrSurface) == CounterSounds.sound(n.surface)) &&
+            CounterSounds.changes(n.surface, counter.surface)
 
     /** 分 counting minutes after a number written in kanji. */
     private val Morpheme.isMinute get() = surface == "分" && isCounter && readingOrSurface in setOf("ふん", "ぷん")
