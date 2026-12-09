@@ -1264,7 +1264,14 @@ class Repository internal constructor(
             unreadKana = if (recent.isNotEmpty() || next is NextUp.Read && next.kind == ReadKind.LESSON) kanaState().unread else emptySet(),
             warmUpsDone = warmUpsDone(next, path, today),
             warmUpRow = (next as? NextUp.Read)?.chapter?.item?.takeIf { it.warmUp && next.kind != ReadKind.CONTINUE }?.let { warmUpKana(it.story) }?.first?.size ?: 0,
+            returning = if (away >= Suggest.AWAY_DAYS) returning(path, words.lastOrNull()?.seen ?: 0) else null,
         )
+    }
+
+    /** What a learner back after a break had done, and the chapter they read last (#1248, #1249). */
+    private fun returning(path: List<SeriesEntry>, words: Int): Returning {
+        val read = path.flatMap { it.chapters }.filter { it.read && !it.warmUp }
+        return Returning(read.size, words, read.maxByOrNull { it.story.readAt!! })
     }
 
     /** Whether today's warm-ups are done, [next] offering another ([Suggest.warmUpsDone], #1147). */
