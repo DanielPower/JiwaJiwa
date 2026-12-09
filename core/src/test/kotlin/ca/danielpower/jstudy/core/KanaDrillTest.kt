@@ -604,11 +604,15 @@ class KanaDrillTest {
     fun `offers of more kana caution past the allowance and stop at twice it (#1198)`() {
         // Day 1: 10 new so far, 5 more is still within 15.
         assertEquals(KanaOffer(10, KanaOffer.Kind.OPEN), learnedOver(10, listOf(10)).offer(day, 5))
-        // At 15 each offer says how many and what they cost.
+        // At 15 the offer says that's today's, and what more bring.
         val at15 = learnedOver(15, listOf(15)).offer(day, 5)
-        assertEquals(KanaOffer.Kind.CAUTION, at15.kind)
-        assertEquals("You've learned 15 new kana today. Each one adds checks over the next few days.", at15.line)
+        assertEquals(KanaOffer.Kind.REACHED, at15.kind)
+        assertEquals("That's today's 15 new kana. 5 more adds checks over the next few days.", at15.line)
         assertTrue(at15.made)
+        // Past it, how many came today and what each costs.
+        val at20 = learnedOver(20, listOf(20)).offer(day, 5)
+        assertEquals(KanaOffer.Kind.CAUTION, at20.kind)
+        assertEquals("You've learned 20 new kana today. Each one adds checks over the next few days.", at20.line)
         // Up to 30 it's made; one that would go past it isn't, and more come tomorrow.
         assertEquals(KanaOffer.Kind.CAUTION, learnedOver(25, listOf(25)).offer(day, 5).kind)
         val past = learnedOver(30, listOf(30)).offer(day, 5)
@@ -616,7 +620,8 @@ class KanaDrillTest {
         assertEquals("You've learned 30 new kana today. More come tomorrow.", past.line)
         assertFalse(learnedOver(27, listOf(27)).offer(day, 6).made)
         // Day 3 on, 8 and 16.
-        assertEquals(KanaOffer.Kind.CAUTION, learnedOver(48, listOf(20, 20, 8)).offer(day, 5).kind)
+        assertEquals(KanaOffer.Kind.REACHED, learnedOver(48, listOf(20, 20, 8)).offer(day, 5).kind)
+        assertEquals(KanaOffer.Kind.CAUTION, learnedOver(50, listOf(20, 20, 10)).offer(day, 5).kind)
         assertEquals(KanaOffer.Kind.STOPPED, learnedOver(52, listOf(20, 20, 12)).offer(day, 5).kind)
         // An offer of nothing new (a warm-up whose row is learned) is no offer of kana.
         assertEquals(KanaOffer.Kind.OPEN, learnedOver(30, listOf(30)).offer(day, 0).kind)

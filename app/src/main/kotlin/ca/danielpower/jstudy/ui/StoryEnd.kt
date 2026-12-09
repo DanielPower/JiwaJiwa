@@ -234,7 +234,8 @@ internal fun warmUpStopLine(newKana: Int, offer: KanaOffer.Kind = KanaOffer.Kind
     if (newKana <= 0) return null
     val stop = "$newKana new kana is enough for one day. They'll stick better after a night's sleep."
     return when (offer) {
-        KanaOffer.Kind.OPEN -> stop
+        // The day's stop never says REACHED (KanaState.stopOffer).
+        KanaOffer.Kind.OPEN, KanaOffer.Kind.REACHED -> stop
         KanaOffer.Kind.CAUTION -> "$stop Each new kana adds checks over the next few days."
         KanaOffer.Kind.STOPPED -> "$stop More come tomorrow."
         KanaOffer.Kind.AWAY -> null
