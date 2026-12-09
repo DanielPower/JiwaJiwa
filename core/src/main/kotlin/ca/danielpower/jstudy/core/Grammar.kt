@@ -543,7 +543,7 @@ internal object Grammar {
         )
         point(
             "nai", "～ない", 5, "not (plain)",
-            "The plain negative, as friends say it: 食べる, 食べない. Other verbs change their last sound to an a sound first (わかる, わからない; an う becomes わ), and 来る and する have their own: こない, しない. An い word swaps its い for く: 多い, 多くない.",
+            "The plain negative, as friends say it: わかる, わからない. Most verbs change their last sound from u to a first (an う becomes わ), but verbs like 食べる and いる (most that end -eru or -iru) just drop る: 食べない. 来る and する have their own: こない, しない. An い word swaps its い for く: 多い, 多くない.",
             "肉は食べない。", "I don't eat meat.",
             // Not なきゃ, which is ～なければ.
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・ナイ" && !it.form.startsWith("仮定縮約") }),
@@ -557,13 +557,13 @@ internal object Grammar {
         )
         point(
             "tai", "～たい", 5, "want to",
-            "On a verb's stem: you want to do it. A る verb's stem drops its る (食べる, 食べたい); other verbs change their last sound to an i sound, and 来る becomes きたい. It changes like an い word: 食べたくない, 食べたかった.",
+            "On a verb's stem: you want to do it. For the stem, る verbs like 食べる and いる (most that end -eru or -iru) just drop る: 食べ, 食べたい. Most others change their last sound from u to i: わかる, わかりたい. 来る becomes きたい. It changes like an い word: 食べたくない, 食べたかった.",
             "ラーメン食べたい。", "I want ramen.",
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・タイ" }),
         )
         point(
             "masu", "～ます", 5, "polite verb ending",
-            "The polite form of a verb, used with strangers, staff and at work: 食べます, 食べません, 食べました. On the stem, as with ～たい: other verbs change their last sound to an i sound (買う, 買います; 出す, 出します), and 来る and する become きます and します.",
+            "The polite form of a verb, used with strangers, staff and at work: 食べます, 食べません, 食べました. On the stem, as with ～たい: verbs like 食べる just drop る, and most others change their last sound from u to i (買う, 買います; 出す, 出します). 来る and する become きます and します.",
             "これ、買います。", "I'll take this one.",
             // Not set phrases learned whole: いらっしゃいませ, ありがとうございます, お願いします.
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・マス" && !it.form.startsWith("命令") }),

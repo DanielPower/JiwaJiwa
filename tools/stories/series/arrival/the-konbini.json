@@ -4,6 +4,7 @@
   "paragraphs": [
     [["下北沢だ！", "Shimokitazawa!"], ["ついに来た！", "Made it at last!"]],
     [["人は、多くない。", "It's not so crowded here."]],
+    {"note": "多くない is 多い with ～ない. An い word like 多い swaps its last い for くない."},
     [["あ、コンビニだ！", "Oh, a konbini!"]],
     [["「いらっしゃいませ！」", "\"Welcome!\""]],
     {"note": "Staff call いらっしゃいませ, welcome, to everyone who comes in; a nod is plenty. しゃ is し and a small ゃ: one sound, sha."},

@@ -6,6 +6,7 @@
     [["ユキ|「どこ？」", "A message from Yuki: \"Where are you?\""]],
     [["わからない。", "\"No idea,\" I write back."]],
     [["『下北沢』", "Then a sign: Shimokitazawa."]],
+    {"note": "『』 marks words written on something: a sign like this one, a door, a book's title. English would use quotation marks."},
     [["あ、あっちだ！", "Oh, it's that way!"]],
     [["電車、来た！", "And here's the train!"]]
   ]
