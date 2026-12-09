@@ -89,6 +89,11 @@ data class ChapterEntry(
     val unstuck: Boolean = false,
     /** For one [unstuck]: the other lessons it takes before it, after [newTopic], in turn. */
     val moreLessons: List<GrammarTopic> = emptyList(),
+    /**
+     * Once counted done because Home passed its story over ([SeriesEntry.passedOver]): kept, so what that opened stays
+     * open when a reset word gives the chapter something to learn again (#1294). Still unread.
+     */
+    val keptDone: Boolean = false,
 ) {
     /** The lessons that come before it, in order: [newTopic], then for one [unstuck], [moreLessons]. */
     val lessons get() = listOfNotNull(newTopic) + moreLessons
@@ -166,8 +171,11 @@ data class SeriesEntry(val series: PathSeries, val chapters: List<ChapterEntry>)
      */
     val passedOver get() = chapters.filter { !it.read && !it.atLevel }.let { left -> left.isNotEmpty() && left.all { it.nothingToLearn } }
 
-    /** [chapter], one of [chapters], is behind you for what waits on it: read, at your level, or [passedOver] (#1294). Not [ChapterEntry.read]. */
-    fun done(chapter: ChapterEntry) = chapter.read || chapter.atLevel || passedOver
+    /**
+     * [chapter], one of [chapters], is behind you for what waits on it: read, at your level, or [passedOver], now or
+     * once ([ChapterEntry.keptDone], #1294). Not [ChapterEntry.read].
+     */
+    fun done(chapter: ChapterEntry) = chapter.read || chapter.atLevel || chapter.keptDone || passedOver
 
     /** Every chapter is already at your level, so the story is folded away. */
     val atLevel get() = chapters.isNotEmpty() && chapters.all { it.atLevel }

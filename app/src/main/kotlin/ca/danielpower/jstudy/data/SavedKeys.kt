@@ -60,6 +60,11 @@ internal object SavedKeys {
     const val CHAPTERS_LISTED = "chapters_listed"
     /** The chapters, by path id, pointed out as added behind you: they stay `ChapterEntry.addedBehind` once [CHAPTERS_LISTED] has them. */
     const val CHAPTERS_PASSED = "chapters_passed"
+    /**
+     * The chapters, by path id, once counted done because Home passed their story over (#1294): they stay
+     * `ChapterEntry.keptDone`, so a library story they opened never locks again.
+     */
+    const val CHAPTERS_PASSED_OVER = "chapters_passed_over"
     /** The branch story Home last named, its day, and those it won't name again (`BranchMention.Record`). */
     const val BRANCH_MENTION = "branch_mention"
     /** The library genres you like, as comma-separated ids; empty once asked and skipped (#684). */

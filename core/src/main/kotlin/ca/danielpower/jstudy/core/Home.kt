@@ -703,7 +703,7 @@ enum class Finished {
             val here = path.firstOrNull { s -> s.chapters.any { it.chapter.story.id == storyId } } ?: return null
             fun main(s: SeriesEntry) = s.series.kind == StoryKind.FOUNDATION || s.series.kind == StoryKind.CORE
             // Chapters Home passes over count as done here too (#1294), or a learner they're left to never gets here.
-            fun done(s: SeriesEntry, c: ChapterEntry) = c.read || c.atLevel && !c.added || s.passedOver
+            fun done(s: SeriesEntry, c: ChapterEntry) = c.read || c.atLevel && !c.added || c.keptDone || s.passedOver
             val pathDone = main(here) && path.filter(::main).all { s -> s.chapters.all { done(s, it) } }
             return when {
                 pathDone -> PATH
