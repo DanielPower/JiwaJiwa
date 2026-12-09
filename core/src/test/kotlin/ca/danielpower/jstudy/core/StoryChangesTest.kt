@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 class StoryChangesTest {
     /**
      * changes.json, which the Story changes comment compares, says what each chapter's lines in its story's summary
-     * say: its new words, lessons, kana and allowance. Skipped where the dictionary isn't built.
+     * say: its new words, lessons, kana and allowance; and it carries the plan (plan.json) as written. Skipped where the dictionary isn't built.
      */
     @Test
     fun `changes json lists what each chapter's summary does`() {
@@ -27,6 +27,7 @@ class StoryChangesTest {
         File(root, "tools/stories/grammar.json").writeText(
             """[{"id": "wa", "title": "は", "title_en": "Topic", "points": ["wa"], "summary": "S", "parts": [["猫は？", "The cat?"]]}]""",
         )
+        File(root, "tools/stories/plan.json").writeText("""{"n5_by": "trip", "n4_early": ["wa"]}""")
         File(dir, "story.json").writeText("""{"title": "Trip", "blurb": "B", "chapters": ["a", "b"]}""")
         File(dir, "a.json").writeText("""{"title": "A", "plot": "P", "paragraphs": [[["猫は？", "The cat?"]]]}""")
         File(dir, "b.json").writeText("""{"title": "B", "plot": "P", "paragraphs": [[["ぬいぐるみと犬と魚。", "A soft toy, a dog and a fish."]]]}""")
@@ -47,6 +48,8 @@ class StoryChangesTest {
             }
             assertEquals(listOf("は"), chapters.getValue("trip/a").jsonObject.getValue("lessons").jsonArray.map { it.jsonPrimitive.content })
             assertEquals(3, chapters.getValue("trip/b").jsonObject.getValue("words").jsonArray.size)
+            // The plan as written, so the comment can say a pull request changed it (#1350).
+            assertEquals(Json.parseToJsonElement("""{"n5_by": "trip", "n4_early": ["wa"]}"""), Json.parseToJsonElement(outputs.getValue("changes.json")).jsonObject["plan"])
         }
     }
 }

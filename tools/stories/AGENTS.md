@@ -23,6 +23,7 @@ has no tokenizer of its own: what the check passes is exactly what it shows.
 | `voices.json` | The Fish Audio voices the stories are recorded in: `model`, the usual `narrator`, each of the `cast` by name, and `labels`, a voice for each kind (`woman`, `man`, `child`) for unnamed speakers. A blank id isn't recorded; the phone reads those lines. Someone new to the cast gets an entry here, and a row in `VOICES.md`, which says whether each voice is a Fish official or a community voice (community voices must be re-cast or get Fish's written OK before launch, DAN-50). Changing a voice records all of its lines again. |
 | `pairs.json` | Transitive and intransitive verbs the dictionary glosses alike, so an English → Japanese card would take either (#544): 起こす is "to wake; to wake up", 起きる "to wake up". Each pair is two verbs, as the dictionary writes them (with the reading in brackets where the stories have two words written so: `開く (あく)`), each `null` or the English its cards show in place of the dictionary's, with the sense it rewords, counting from 1: `{"起こす": {"sense": 2, "en": "to wake (someone) up"}, "起きる": null}`. See "Conventions" below. |
 | `series/<id>/<slug>.json` | One chapter each, named by its slug (lowercase words joined by hyphens, usually from its title: `trash-day.json`): `title`, a one-line `plot`, optional `topic` (a word topic it teaches: counting or これ / それ only, see "Writing a grammar lesson"), optional `leads` (the line a lesson opens with before this chapter, `{"tara": "もし勝ったら、どうする？"}`, in place of the one the tools pick), `meets` (people it introduces, `{"name", "about", "voice", "pitch"}`: `voice` is `woman`, `man` or `child`, and the optional `pitch` (about 0.85 to 1.15) sets them apart from others of their kind, since phones have only a few Japanese voices; the same person keeps the same voice wherever they're met; in a library story, someone met before its `from` is met again with `"cameo": true`, see "Library stories"; someone the story's `premise` introduces is met in its first chapter with `"premise": true`, so no end page calls them a new face), `readings`, `entries` and `senses` (see below), and `paragraphs`, each a list of `[Japanese sentence, English]` (optionally with a third part, the line's own `{"senses": …}`, see below), or a note (`{"note": "English…"}`) between two of them. Its id is the story's id and its slug (`share-house/trash-day`), which saved progress uses. To add or move a chapter, add its file and put its slug where it goes in `chapters`; never rename a slug or delete a chapter people may have read. |
+| `plan.json` | The zero-to-N5 plan the check holds the foundation to: see "The zero-to-N5 plan" below. |
 | `PLAN.md` | The approved plan for the stories being written next: grammar topics in order, and each story's cast and outline. |
 
 ## Generated reports
@@ -35,7 +36,7 @@ pull requests merged close together).
 | --- | --- |
 | `<story>.md` | A story's summary, by its id: the cast so far, each chapter's plot, words, new words, lessons and kana, and every word and grammar topic known by the end. |
 | `coverage.md` | How many of the most common words the stories use, the words left (most common first), and the grammar points left. |
-| `changes.json` | Each chapter's new words, lessons, kana and allowance, as its summary lists them: what the Story changes comment on a pull request compares (`.github/scripts/story_changes.py`), so rewording a summary can't hide a change. |
+| `changes.json` | Each chapter's new words, lessons, kana and allowance, as its summary lists them, and `plan.json` as written: what the Story changes comment on a pull request compares (`.github/scripts/story_changes.py`), so rewording a summary can't hide a change. |
 
 To read main's without building anything, take them from the
 `generated-docs` branch, which CI rewrites after each push to main that
@@ -281,6 +282,36 @@ First Job are main path, since the stories after them need them.
    JLPT level (`GrammarTest` checks): a reading level counts a topic only
    when all its points are at or below it. A branch may bring in topics, N4 included, under the same
    rules. An early-tier library story brings in none.
+
+### The zero-to-N5 plan
+
+Daniel approved a plan for the first months (the lesson map in #1273's
+comments): every N5 topic opens by the end of The Band, and N4 topics wait
+for Kenta's First Job. `plan.json` holds it as data, and the check's PLAN
+rules hold the foundation to it (#1350). They read the foundation in path
+order (`stories.json`, library stories left out, up to `foundation-end`), as
+a learner with no reading level meets it, which no story's own walk does:
+Kenta's First Job is read before The Band, but isn't on The Band's walk.
+
+- `n5_by` (a checkpoint, story or chapter): every N5 topic opens by there,
+  or the check fails (`plan-n5-late`).
+- `n4_from` (a story) and `n4_early` (topic ids): no topic whose first
+  point is N4 or harder opens before that story's first chapter, except
+  those listed (`plan-n4-early`).
+- One lesson a chapter at most, with a lesson-free chapter between two that
+  bring one in, as on each walk (Arrival 1 to 3 excepted), but along the
+  path (`plan-lessons`).
+- `ramp`: a chapter with more than `most` times the lines of the median
+  of the `window` chapters before it (that median at least `floor`) is a
+  warning, never a failure (`plan-ramp`); with `skip_last`, a story's last
+  chapter is exempt. Length is a shape to watch, not a gate.
+- `known`: what main fails today, by rule, each topic or chapter id to the
+  issue that fixes it. Those are warnings naming the issue; take an entry
+  out in the pull request that fixes it, as the check fails one that
+  passes.
+
+Change `plan.json` on purpose, in a reviewed pull request: the Story
+changes comment leads with a line for each setting that moved.
 
 The solver proves no reading order gets stuck: it takes a chapter whose
 words fit and which is missing at most one topic (none gated), learns that

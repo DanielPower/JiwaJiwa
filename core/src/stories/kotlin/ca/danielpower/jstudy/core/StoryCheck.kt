@@ -62,6 +62,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         MAIN_LINE("main-line"),
         LESSON_WORDS("lesson-words-why", "lesson-words", "lesson-words-unused", "lesson-words-pending"),
         LEAD_POINT("lead-point", "lead-point-put-off"),
+        PLAN("plan-file", "plan-n5-late", "plan-n4-early", "plan-lessons", "plan-ramp", "plan-known"),
         SOLVER("solver");
 
         /** The ids of the rules the group checks, which its problems and warnings name. */
@@ -148,6 +149,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
     //   mainLineProblems    the main line alone, from nothing, each chapter within its allowance (#946)
     //   lessonWordProblems  lessons' words (after walkProblems, whose steps it reads)
     //   leadPointProblems   what a lesson shows of its lead lines
+    //   planProblems        the zero-to-N5 plan (plan.json) along the foundation in path order (#1350)
     //   solverProblems      every chapter reached from knowing nothing
     init {
         group(Group.CHAPTER) { chapterProblems() }
@@ -180,6 +182,10 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         // A lesson can open before any chapter that uses its topic, led by that chapter's line (#575), so the
         // part above More explains every point a lead line uses, and promises nothing for later.
         group(Group.LEAD_POINT) { problems += leadPointProblems() }
+
+        // The plan Daniel approved for the first months (#1273), read along the path a learner takes, which no
+        // story's own walk is: Kenta's First Job is read before The Band, but isn't on The Band's walk.
+        group(Group.PLAN) { tools.plan?.let(::planProblems) }
 
         stuck = group(Group.SOLVER) { solverProblems() } ?: emptyList()
     }
@@ -634,6 +640,94 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
                 appendLine("| ${step.chapter.number}. ${step.chapter.story.title} | ${step.needs.running} | ${gap.allowance} | ${gap.words.size} | ${gap.allowance - gap.words.size} | ${n5.second[i]} |")
             }
         }
+    }
+
+    /**
+     * The zero-to-N5 plan's rules (#1350), along the foundation and core in path order up to the foundation's end,
+     * library stories left out, read by a learner with no reading level, each chapter's lessons as [StoryPath.gap]
+     * gives them, a word topic its chapter names too: every N5 topic opens by `n5_by`; no N4-or-harder topic
+     * opens before the story `n4_from`, except those in `n4_early`; one lesson a chapter at most, and a lesson-free
+     * chapter between two that bring one in (the starter excepted); and, a warning only, no chapter longer than
+     * `ramp` allows. What `known` lists is a warning naming its issue, and a problem once it passes.
+     */
+    private fun planProblems(plan: StoryPlan) {
+        val main = tools.pathChapters.filter { it.first.kind != StoryKind.LIBRARY }
+        val endAt = tools.foundationEnd?.let { end -> main.indexOfFirst { it.second.story.id == end } } ?: -1
+        val path = if (endAt >= 0) main.take(endAt + 1) else main
+        val place = path.withIndex().associate { (i, sc) -> sc.second.story.id to i }
+        fun chapterOf(ref: String): Int? = (tools.points[ref] ?: catalog.series.firstOrNull { it.id == ref }?.chapters?.lastOrNull()?.story?.id ?: ref).let(place::get)
+
+        // Each chapter's lessons, read in order.
+        val words = HashSet<Long>()
+        val grammar = HashSet<String>()
+        val common = tools.common.toHashSet()
+        val lessons = path.map { (_, c) ->
+            val n = tools.needs.getValue(c.story.id)
+            val gap = StoryPath.gap(n, { it in words }, grammar, catalog, StoryPath.gateOpen(words.count { it in common }))
+            val topics = (gap.topics + listOfNotNull(c.topic?.takeUnless { catalog.topic(it)?.points?.let(grammar::containsAll) == true })).distinct()
+            words += n.words.mapNotNull { it.wordId }
+            grammar += n.grammar + n.teaches + topics.flatMap { catalog.topic(it)?.points.orEmpty() }
+            topics
+        }
+        val opens = HashMap<String, Int>()
+        for ((i, topics) in lessons.withIndex()) for (t in topics) opens.putIfAbsent(t, i)
+        fun id(i: Int) = path[i].second.story.id
+        fun levelOf(t: GrammarTopic) = t.points.firstOrNull()?.let(::grammarPoint)?.level ?: 5
+
+        // A failure plan.json lists under known is a warning naming its issue; one that passes now must come off.
+        val found = HashSet<Pair<String, String>>()
+        fun planProblem(rule: String, key: String, page: String?, text: String) {
+            found += rule to key
+            val issue = plan.known[rule]?.get(key)
+            if (issue == null) problem(rule, page, text) else warnings += Problem(rule, page, "$text (known, $issue)")
+        }
+
+        plan.n5By?.let { by ->
+            val at = chapterOf(by)
+            if (at == null) problem("plan-file", null, "plan.json: n5_by names $by, which is no checkpoint, story or chapter on the path")
+            else for (t in catalog.grammar.filter { levelOf(it) == 5 }) {
+                val o = opens[t.id]
+                if (o == null) planProblem("plan-n5-late", t.id, "grammar/${t.id}", "${t.title} (${t.id}) never opens on the path, but plan.json has every N5 topic open by $by (${id(at)}). Use it in a chapter by then, or change plan.json on purpose")
+                else if (o > at) planProblem("plan-n5-late", t.id, id(o), "${t.title} (${t.id}) opens here, after $by (${id(at)}), where plan.json has every N5 topic open. Use it in an earlier chapter, or change plan.json on purpose")
+            }
+        }
+        plan.n4From?.let { from ->
+            val at = catalog.series.firstOrNull { it.id == from }?.chapters?.firstOrNull()?.story?.id?.let(place::get)
+            if (at == null) problem("plan-file", null, "plan.json: n4_from names $from, which is no story on the path")
+            else for (t in catalog.grammar.filter { levelOf(it) <= 4 && it.id !in plan.n4Early }) {
+                val o = opens[t.id] ?: continue
+                if (o < at) planProblem("plan-n4-early", t.id, id(o), "${t.title} (${t.id}, N${levelOf(t)}) opens here, before $from, where plan.json starts N4 topics (only ${plan.n4Early.sorted().joinToString().ifEmpty { "none" }} may come sooner). Reword it out, or change plan.json on purpose")
+            }
+        }
+        for (t in plan.n4Early.filter { catalog.topic(it) == null }) problem("plan-file", null, "plan.json: n4_early names $t, which is no grammar topic")
+
+        // One lesson at a time, as each story's walk already has it, but in the order the path reads them.
+        val starter = catalog.series.firstOrNull { !it.prologue }?.chapters?.take(STARTER).orEmpty().map { it.story.id }.toSet()
+        for ((i, topics) in lessons.withIndex()) {
+            if (topics.size > 1) planProblem("plan-lessons", id(i), id(i), "brings in ${topics.size} lessons (${topics.joinToString()}) read in path order, one at most")
+            val previous = lessons.getOrNull(i - 1)
+            if (topics.isNotEmpty() && !previous.isNullOrEmpty() && !(id(i) in starter && id(i - 1) in starter))
+                planProblem("plan-lessons", id(i), id(i), "brings in ${topics.joinToString()} right after ${id(i - 1)} brings in ${previous.joinToString()}, read in path order: keep a lesson-free chapter between them")
+        }
+
+        // Length grows as the words do, without a spike: a shape to watch, so only a warning.
+        plan.ramp?.let { r ->
+            val lines = path.map { it.second.story.translations.size }
+            for (i in path.indices) {
+                val (s, c) = path[i]
+                if (r.skipLast && c == s.chapters.last()) continue
+                val recent = lines.subList(maxOf(0, i - r.window), i).sorted()
+                if (recent.isEmpty()) continue
+                val median = maxOf(recent[recent.size / 2], r.floor)
+                if (lines[i] > r.most * median) {
+                    found += "plan-ramp" to id(i)
+                    warnings += Problem("plan-ramp", id(i), "${lines[i]} lines, over ${r.most} times the $median of the ${recent.size} chapters before it on the path: trim or split it, or change plan.json's ramp on purpose")
+                }
+            }
+        }
+
+        for ((rule, keys) in plan.known) for ((key, issue) in keys) if (rule to key !in found)
+            problem("plan-known", null, "plan.json: known lists $key under $rule ($issue), which passes now: take it out")
     }
 
     /** The chapters the solver can't reach ([stuck]). */

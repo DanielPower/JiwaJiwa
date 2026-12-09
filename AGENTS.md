@@ -1179,6 +1179,12 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   "Locked for now · N" list of the stories not open yet, each with why its first
   chapter is locked; tapping one shows the same sheet (2026-10-19). "Coming up"
   means only the Review tab's forecast (#301, "Word reviews coming up").
+- The zero-to-N5 plan (#1273, #1350): read along the foundation in path
+  order, every N5 topic opens by the end of The Band, no N4 topic before
+  Kenta's First Job but ～んだ and ～と思う, one lesson a chapter with a
+  lesson-free chapter between, and no chapter spikes in length (a
+  warning). `tools/stories/plan.json` holds the numbers and what main
+  fails today (#1351); the check's PLAN rules enforce it.
 - Grammar comes in as topics (one or more related points, like から/まで),
   at most one per chapter, met whole: a chapter that uses only まで opens
   the から / まで lesson. Whichever chapter you reach first that uses a

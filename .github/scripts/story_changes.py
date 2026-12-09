@@ -1,7 +1,8 @@
 """Lists what changed in each chapter's new words, lessons and kana between two
 sets of story reports (core/build/reports/stories), as Markdown, and flags
-a change that leaves a chapter over its allowance of new words. Prints nothing
-when nothing moved.
+a change that leaves a chapter over its allowance of new words. A change to the
+zero-to-N5 plan (tools/stories/plan.json, #1350) comes first, a line for each
+setting that moved. Prints nothing when nothing moved.
 
     python3 .github/scripts/story_changes.py <base reports> <head reports>
 
@@ -60,6 +61,27 @@ def summaries(reports):
     return out
 
 
+def plan(reports):
+    """The plan as changes.json carries it, or {} for a side without one."""
+    path = Path(reports) / "changes.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8")).get("plan") or {}
+
+
+def plan_changes(base, head):
+    """A line for each of the plan's settings that changed, by key, "about" left out, as compact JSON."""
+    def show(value):
+        return "(none)" if value is None else json.dumps(value, ensure_ascii=False, separators=(", ", ": "))
+
+    moved = [
+        f"  - {key}: {show(base.get(key))} → {show(head.get(key))}"
+        for key in sorted((base.keys() | head.keys()) - {"about"})
+        if base.get(key) != head.get(key)
+    ]
+    return "\n".join(["- ⚠️ `tools/stories/plan.json` changed"] + moved) if moved else ""
+
+
 def changes(base, head):
     lines = []
     for chapter in sorted(base.keys() | head.keys()):
@@ -81,4 +103,5 @@ def changes(base, head):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    print(changes(chapters(sys.argv[1]), chapters(sys.argv[2])))
+    parts = [plan_changes(plan(sys.argv[1]), plan(sys.argv[2])), changes(chapters(sys.argv[1]), chapters(sys.argv[2]))]
+    print("\n".join(p for p in parts if p))
