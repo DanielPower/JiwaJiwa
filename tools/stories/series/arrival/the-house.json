@@ -4,7 +4,6 @@
   "paragraphs": [
     [["駅は、あっち。", "The station's that way."], ["コンビニは、ここ。", "The konbini's here."], ["わからない。", "I can't tell which one it is."]],
     [["わかった！", "Got it!"], ["ここだ。", "This is it."], ["大きいな。", "It's big, huh."], ["きれいだ。", "It's nice."]],
-    {"note": "わかった is わかる in the past: verbs like わかる change る to ～った. 来る is irregular: 来た. On its own, わかった means \"got it\"."},
     [["「アレックス？」", "\"Alex?\""]],
     [["アレックス|「うん、アレックスだよ！」", "\"Yeah, I'm Alex!\""]]
   ]

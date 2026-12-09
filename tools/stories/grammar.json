@@ -1,28 +1,29 @@
 [
   {
     "id": "ta", "title": "～た", "title_en": "Past", "points": ["ta"],
-    "unmet": ["食べる", "食べた", "する", "した", "すく", "すいた", "買う", "買った", "飲む", "飲んだ", "いる", "待った", "わかった", "呼んだ", "書いた", "話した", "行く", "行った", "いい", "よかった"],
-    "unmet_why": "Class examples and irregular pasts (した, 行った, よかった) every learner needs, shown before the stories bring them in.",
-    "summary": "た on the end of a verb puts it in the past: 来る, come; 来た, came. It's the plain form friends use with each other, not a rude one.",
+    "unmet": ["来", "来る", "来た", "食べる", "食べた", "する", "した", "すく", "すいた", "買う", "買った", "飲む", "飲んだ", "いる", "待った", "呼んだ", "書いた", "話した", "行く", "行った", "大きい", "大きかった", "いい", "よかった"],
+    "unmet_why": "Class examples and irregular pasts (来た, した, 行った, よかった) every learner needs, shown before the stories bring them in.",
+    "summary": "た on the end of a verb puts it in the past: 着く, arrive; 着いた, arrived. It's the plain form friends use with each other, not a rude one.",
     "parts": [
-      ["ついに来た！", "I'm finally here!"],
-      "Verbs come last in a sentence, so ～た often ends it.",
+      ["着いた！", "Landed!"],
+      "Verbs come last, so ～た often ends a sentence. A question just rises: 着いた？",
       "来 is read く in 来る but き in 来た: one kanji can have more than one reading."
     ],
     "forms": {
       "head": ["Verb", "Past"],
       "rows": [
+        ["着く", "着いた", "arrive, arrived"],
+        ["わかる", "わかった", "get it, got it"],
         ["来る", "来た", "come, came"]
       ]
     },
     "more": [
       "Verbs like 食べる just swap る for た: 食べた. 来る and する (do) change their own way: 来た, した.",
       "Other verbs change their last sound before た: すく, すいた; 買う, 買った; 飲む, 飲んだ.",
-      "The polite past is ～ました: 来ました.",
-      "A verb's last sound decides between た and だ. いる, 食べる and most verbs ending -iru or -eru are \"る verbs\": they drop る (食べた). For the rest, う, つ and る become ～った (買った, 待った, わかった); む, ぶ and ぬ become ～んだ (飲んだ, 呼んだ); く becomes ～いた (書いた), ぐ becomes ～いだ; す becomes ～した (話した). 行く is the odd one: 行った. する is した, and 来る is 来た, with 来 read き.",
+      "The polite past is ～ました: 着きました.",
+      "A verb's last sound decides between た and だ. いる, 食べる and most verbs ending -iru or -eru are \"る verbs\": they drop る (食べた). For the rest, う, つ and る become ～った (買った, 待った, わかった); む, ぶ and ぬ become ～んだ (飲んだ, 呼んだ); く becomes ～いた (書いた, 着いた), ぐ becomes ～いだ; す becomes ～した (話した). 行く is the odd one: 行った. する is した, and 来る is 来た, with 来 read き.",
       "The rest, apart from する and 来る, are often called う verbs.",
-      "An i-adjective changes too: 大きい, 大きかった. いい becomes よかった.",
-      ["空港、大きかった！", "The airport was huge!"]
+      "An i-adjective changes too: 大きい, 大きかった. いい becomes よかった."
     ]
   },
   {
@@ -33,22 +34,23 @@
     "parts": [
       ["日本だ。", "It's Japan."],
       "だ comes last. Friends often drop it; a question never has it: 成田？",
-      ["空港だ！", "The airport!"],
+      ["ついに、日本だ！", "Japan, at last!"],
       "です is polite だ. Before a noun, a describing word like きれい takes な: きれいな部屋, a beautiful room."
     ],
     "more": [
       "Words like きれい that take な before a noun are called na-adjectives. きれい ends in い but works like a noun: きれいだ, きれいな部屋.",
       "だ never follows an i-adjective (高い, 多い): say 高い。 or 高いよ, not 高いだ.",
-      "Past: 空港だった, it was the airport."
+      "Past: 成田だった, it was Narita."
     ]
   },
   {
     "id": "ga", "title": "が", "title_en": "Who or what", "points": ["ga"],
+    "unmet": ["人が来た！"],
+    "unmet_why": "来る comes a few chapters later; noticing someone arrive is the clearest example of this use.",
     "summary": "が points at who or what does something, or what a description is about: 人が多い, there are lots of people.",
     "parts": [
       ["人が多い！", "So many people!"],
-      "が comes right after the thing it points at (人), and what's said about it follows (多い).",
-      ["空港が大きい！", "The airport is big!"]
+      "が comes right after the thing it points at (人), and what's said about it follows (多い)."
     ],
     "more": [
       "が is also for what you've just noticed (人が来た！), and for what you like, understand or have."
@@ -58,7 +60,7 @@
     "id": "wa", "title": "は", "title_en": "As for…", "points": ["wa"],
     "summary": "は marks what you're talking about. It's written は but said \"wa\". On its own with a rising voice, it asks \"what about…?\"",
     "parts": [
-      ["山は？", "What about the mountains?"],
+      ["下北沢は、わかる？", "And Shimokitazawa? Can you find it?"],
       "The topic comes first, then は, then what you say about it.",
       ["東京は、ビルが高い。", "In Tokyo, the buildings are tall."]
     ],
@@ -70,8 +72,8 @@
   },
   {
     "id": "nai", "title": "～ない", "title_en": "Not", "points": ["nai"],
-    "unmet": ["いる", "食べる", "食べない", "買う", "買わない", "する", "しない", "ある", "ない", "いい", "よくない", "帰る", "帰らない", "知る", "知らない", "入る", "入らない"],
-    "unmet_why": "Class examples and irregular negatives (しない, よくない, ある's ない) every learner needs, shown before the stories bring them in.",
+    "unmet": ["来る", "来ない", "いる", "食べる", "食べない", "買う", "買わない", "する", "しない", "ある", "ない", "いい", "よくない", "帰る", "帰らない", "知る", "知らない", "入る", "入らない"],
+    "unmet_why": "Class examples and irregular negatives (しない, 来ない, よくない, ある's ない) every learner needs, shown before the stories bring them in.",
     "summary": "～ない on a verb says you don't do it: わかる, understand; わからない, don't understand. It's the plain form friends use.",
     "parts": [
       ["わからない。", "I don't know."],
@@ -90,7 +92,6 @@
       "いる, 食べる and most verbs ending -iru or -eru are \"る verbs\": drop る, 食べない. The rest move their last sound to the \"a\" row, as わかる does: わからない. A verb ending in う takes わ, not あ: 買う, 買わない.",
       "する and 来る change their own way: しない, and 来ない, said with こ, not く.",
       "ある has no ない form of its own: its negative is just ない.",
-      ["人が来ない。", "Nobody's coming."],
       "An i-adjective swaps its い for ～くない: 多い, 多くない; 高い, 高くない. いい becomes よくない.",
       "A few look like る verbs but aren't: 帰る, 帰らない; 知る, 知らない; 入る, 入らない.",
       "～ない changes like an i-adjective: わからなかった, didn't understand; 多くなかった, wasn't many."

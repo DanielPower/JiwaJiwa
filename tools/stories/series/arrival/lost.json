@@ -1,10 +1,11 @@
 {
   "title": "Lost",
-  "plot": "Alex gets lost in the huge station, until he spots the sign for Shimokitazawa.",
+  "plot": "Alex is lost in the huge station when Yuki asks where he is, until he spots the sign for Shimokitazawa.",
   "paragraphs": [
     [["ここ、どこ？", "Where am I?"], ["下北沢は、どこ？", "Where's Shimokitazawa?"]],
-    [["わからない。", "No idea."], ["あっちは？", "What about that way?"], ["あっちは、人が多い。", "That way's packed."]],
-    [["東京、わからない！", "I don't get Tokyo!"]],
-    [["あ、下北沢は、あっちだ！", "Oh, a sign: Shimokitazawa's that way!"]]
+    [["ユキ|「今、どこ？」", "A message from Yuki: \"Where are you now?\""]],
+    [["わからない。", "\"No idea,\" I write back."]],
+    [["『下北沢』", "Then a sign: Shimokitazawa."]],
+    [["あ、あっちだ！", "Oh, it's that way!"]]
   ]
 }

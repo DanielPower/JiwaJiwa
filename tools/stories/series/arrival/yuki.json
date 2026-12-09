@@ -1,7 +1,6 @@
 {
   "title": "Yuki",
-  "plot": "Alex meets Yuki, his housemate, and gushes about Tokyo.",
-  "meets": [{"name": "ユキ", "about": "lives in the share house, makes coffee, plays bass", "voice": "woman"}],
+  "plot": "Alex meets Yuki face to face at last, and gushes about Tokyo.",
   "paragraphs": [
     [["ユキ|「はじめまして。ユキだよ。」", "\"Nice to meet you. I'm Yuki.\""], ["アレックス|「はじめまして！」", "\"Nice to meet you!\""]],
     [["ユキ|「ついに来たね！」", "\"You finally made it!\""], ["アレックス|「来たよ！」", "\"I did!\""], ["アレックス|「駅、わからなかった！」", "\"I got lost in the station!\""]],

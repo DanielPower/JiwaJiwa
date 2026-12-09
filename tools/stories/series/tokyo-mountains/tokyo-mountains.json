@@ -2,10 +2,12 @@
   "title": "That way",
   "plot": "In the big station, Alex asks the way to Shimokitazawa, and two people point opposite ways.",
   "paragraphs": [
-    [["大きい駅だ。", "It's a huge station."], ["人が多い。", "Crowded, too."]],
-    [["下北沢は、あっち？", "Is Shimokitazawa that way?"]],
-    [["「下北沢？あっち、あっち。」", "\"Shimokitazawa? That way, that way.\" A man points one way."]],
-    [["「下北沢は…あっち。」", "\"Shimokitazawa is… that way.\" A woman points the other way."]],
+    [["大きい駅だ。", "What a huge station."]],
+    [["すみません、下北沢は？", "\"Excuse me, which way is Shimokitazawa?\" I ask a man."]],
+    [["男の人|「あっち、あっち。」", "\"That way, that way.\" He points left."]],
+    {"note": "A small っ doubles the sound after it: あっち is said acchi, with a short pause before the ch."},
+    [["すみません、下北沢は？", "I ask a woman too: \"Excuse me, which way is Shimokitazawa?\""]],
+    [["女の人|「下北沢は…あっち。」", "\"Shimokitazawa is… that way.\" She points right."]],
     [["あっち？", "That way?"], ["あっち？", "Or that way?"], ["…あっちだ！", "…That way, then!"]]
   ]
 }

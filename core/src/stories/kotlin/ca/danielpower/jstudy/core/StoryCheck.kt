@@ -1092,10 +1092,8 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
 
         /** Chapters allowed more than [MAX_NEW_KANA], each pinned at what it has so it can't grow (#1161). */
         private val KANA_EXCEPTIONS = mapOf(
-            // Foundation text is frozen during Daniel's review; the old preview lists only spread these over neighbors, so learners see no change.
-            "arrival/the-konbini" to 5,
-            // As above: アレックス alone is five of them.
-            "arrival/the-house" to 7,
+            // アレックス alone is five of them.
+            "arrival/the-house" to 6,
         )
 
         /**
