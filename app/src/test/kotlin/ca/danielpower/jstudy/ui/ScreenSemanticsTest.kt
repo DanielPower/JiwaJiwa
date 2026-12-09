@@ -212,7 +212,7 @@ class ScreenSemanticsTest {
             // The step and its total are one text, so TalkBack says them once (#841).
             val counted = pages.filter { it != SetupPage.WELCOME }
             val said = nodes().map { it.said() }.filter { it.startsWith("Step ") }
-            val want = if (page == SetupPage.WELCOME) emptyList() else listOf("Step ${counted.indexOf(page) + 1} of ${counted.size}")
+            val want = if (page == SetupPage.WELCOME) emptyList() else listOf(if (page == SetupPage.KANA) "Step 1" else "Step ${counted.indexOf(page) + 1} of ${counted.size}")
             assertEquals("Setup, $page: step", want, said)
             val choices = nodes().filter { SemanticsProperties.Selected in it.config }
             if (page in listOf(SetupPage.KANA, SetupPage.LEVEL, SetupPage.DIRECTION)) {

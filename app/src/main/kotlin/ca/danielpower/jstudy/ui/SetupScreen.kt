@@ -163,6 +163,10 @@ private fun ColumnScope.WelcomePage() {
 @Composable
 private fun ColumnScope.KanaPage(state: Screen.Setup, vm: AppViewModel) {
     Title("Kana")
+    // At large text the explanation fills the screen and Next waits on the answer, so the
+    // question comes first there: a beginner sees what Next is waiting for.
+    val large = largeText()
+    if (large) KanaQuestion(state, vm)
     Help(
         "Japanese is written with two sets of sound letters, hiragana and katakana, plus kanji: characters " +
             "borrowed from Chinese, each with a meaning and often more than one reading. Stories use all three " +
@@ -170,9 +174,7 @@ private fun ColumnScope.KanaPage(state: Screen.Setup, vm: AppViewModel) {
     )
     Example("あい", "Hiragana", "Endings, small words, most of a sentence.")
     Example("アイ", "Katakana", "Names and words from other languages.")
-
-    SectionLabel("Which can you already read?", Modifier.padding(top = 8.dp))
-    KanaKnownChips(state.kana) { known -> vm.editSetup { it.copy(kana = known) } }
+    if (!large) KanaQuestion(state, vm)
     if (state.kana == KanaKnown.HIRAGANA || state.kana == KanaKnown.NONE) {
         Help(
             "You'll learn ${KanaRules.allowance(0)} new kana on the first day, ${KanaRules.allowance(1)} on the second, " +
@@ -181,6 +183,12 @@ private fun ColumnScope.KanaPage(state: Screen.Setup, vm: AppViewModel) {
         )
         RomajiExample()
     }
+}
+
+@Composable
+private fun ColumnScope.KanaQuestion(state: Screen.Setup, vm: AppViewModel) {
+    SectionLabel("Which can you already read?", Modifier.padding(top = 8.dp))
+    KanaKnownChips(state.kana) { known -> vm.editSetup { it.copy(kana = known) } }
 }
 
 /** Both, Hiragana only, Neither; in setup, none until one is tapped. */
@@ -510,10 +518,10 @@ private fun ColumnScope.ReminderPage(state: Screen.Setup, vm: AppViewModel) {
     val reminder = state.reminderMinute
     Body(
         if (reminder == null) {
-            "A little every day works better than a lot now and then. Get a notification when cards are " +
+            "A little every day works better than a lot now and then. Get a notification when kana or cards are " +
                 "waiting, at a time you choose."
         } else {
-            "Every day at ${reminderTime(reminder)}, if cards are waiting."
+            "Every day at ${reminderTime(reminder)}, if kana or cards are waiting."
         },
     )
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

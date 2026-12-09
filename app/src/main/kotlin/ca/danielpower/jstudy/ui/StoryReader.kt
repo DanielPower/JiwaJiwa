@@ -262,7 +262,8 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                 // A chapter's English title, or a grammar page's pattern and its English, isn't read like the story.
                 val lesson = reading.lesson
                 val style = MaterialTheme.typography.headlineSmall
-                if (lesson == null) ChapterTitle(reading.story.title)
+                // The story's title where it has one chapter, as Home and Read name it (#1403).
+                if (lesson == null) ChapterTitle(state.chapter?.series?.takeIf { it.single }?.title ?: reading.story.title)
                 else Column(Modifier.readAsTitle(lesson.title, lesson.titleEn)) {
                     // The English under the pattern. A long pattern shrinks to its one line rather than wrap,
                     // and romaji over it takes a smaller size, so the two lines always fit.
