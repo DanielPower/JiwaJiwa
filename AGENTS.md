@@ -143,7 +143,12 @@ Study and scheduling:
   keeping a sitting going, not for counting: inside one it shows a learning
   card due that soon. A learning card due later today shows up in the count
   once its time comes (Home recounts when it's opened or returned to);
-  learning cards not due today stay in tomorrow's forecast.
+  learning cards not due today stay in tomorrow's forecast. A sitting's
+  header counts the learning cards it takes ahead too, so before its first
+  answer a line under it says why it's more than Home said: "14 due now,
+  plus 5 coming due in the next few minutes." (core
+  `StudySession.comingDueLine`, #1397; Home's card stays on the due count,
+  as counting the window would offer a card #1291 left for later).
 - The review wait screen shows only when every card left is still in its
   learning steps (nothing new or due remains), so it has one job: "Next card
   in about 5 minutes" (hours past an hour, never 0), a line saying how many

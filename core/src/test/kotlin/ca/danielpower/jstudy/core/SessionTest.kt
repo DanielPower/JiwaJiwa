@@ -428,4 +428,38 @@ class SessionTest {
         assertEquals("20 of about 20 words today", Pace(20, 20, 0, 50).todayLine)
         assertEquals("40 new words today", Pace(40, 20, 0, 50).todayLine)
     }
+
+    private fun learningAt(id: Long, dueAt: Long) =
+        Card(id = id, wordId = id, direction = Direction.RECOGNITION, state = CardState.LEARNING, step = 0, dueAt = dueAt)
+
+    @Test
+    fun `a first sitting says how many of its learning cards are still coming due`() {
+        val now = at("2026-12-09T10:00")
+        // Home counted the 14 from earlier chapters; the last chapter's 5 fall due a minute after it ends.
+        val due = (1L..14L).map { learningAt(it, now - 60_000) }
+        val coming = (15L..19L).map { learningAt(it, now + 60_000) }
+        val session = StudySession(emptyList(), emptyList(), due + coming)
+        assertEquals(StudySession.ComingDue(soon = 5, later = 0), session.comingDue(now))
+        assertEquals(
+            "14 due now, plus 5 coming due in the next few minutes.",
+            StudySession.comingDueLine(session.learningRemaining, session.comingDue(now)),
+        )
+    }
+
+    @Test
+    fun `the coming-due line goes once a card is answered or when everything counted is due`() {
+        val now = at("2026-12-09T10:00")
+        val session = StudySession(emptyList(), emptyList(), listOf(learningAt(1, now), learningAt(2, now + 60_000)))
+        val first = session.next(now)!!
+        session.answered(first.copy(step = 1, dueAt = now + 10 * 60_000), at("2026-12-10T04:00"))
+        assertEquals(0, session.comingDue(now).total)
+        assertNull(StudySession.comingDueLine(9, StudySession.ComingDue(0, 0)))
+    }
+
+    @Test
+    fun `the coming-due line words what's not due by when it comes`() {
+        assertEquals("These 3 come due in the next few minutes.", StudySession.comingDueLine(3, StudySession.ComingDue(3, 0)))
+        assertEquals("This one comes due in the next few minutes.", StudySession.comingDueLine(1, StudySession.ComingDue(1, 0)))
+        assertEquals("2 due now, plus 2 coming due later today.", StudySession.comingDueLine(4, StudySession.ComingDue(1, 1)))
+    }
 }
