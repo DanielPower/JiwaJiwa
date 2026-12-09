@@ -67,6 +67,7 @@ import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.ProgressStamp
+import ca.danielpower.jstudy.core.FirstKnown
 import ca.danielpower.jstudy.core.Recent
 import ca.danielpower.jstudy.core.StartedWord
 import ca.danielpower.jstudy.core.Streak
@@ -476,6 +477,24 @@ class Repository internal constructor(
             if (undo.firstFill) store.unanswerFirst(db, undo.cardBefore.wordId, undo.fillBefore)
             undo.heldBefore?.let { store.updateCard(db, it) }
         }
+    }
+
+    /**
+     * The review done screen's line the first time words are known (#1433), or null. Asking for it
+     * counts as showing it, so it comes back only while there's nothing to say yet ([FirstKnown]).
+     */
+    fun takeFirstKnownLine(now: Long): String? = store.writing {
+        if (store.getValue(SavedKeys.FIRST_KNOWN) != null) return@writing null
+        val first = FirstKnown.of(store.knownCrossings(), { store.progress(it).mastery >= MasteryRules.HIDE_AT }, clock().dayOf(now))
+        if (first == FirstKnown.NotYet) return@writing null
+        store.setValues(mapOf(SavedKeys.FIRST_KNOWN to "1"))
+        if (first !is FirstKnown.Say) return@writing null
+        // Each named as its card heads it.
+        val named = first.wordIds.take(FirstKnown.NAMED)
+        val words = dictionary.words(named)
+        val met = store.metWords(named)
+        val asVerbs = wordsMetAsVerb()
+        FirstKnown.line(named.mapNotNull { id -> words[id]?.let { headword(it, asVerbs, met[id]) } }, first.wordIds.size)
     }
 
     fun studyMore(now: Long) {

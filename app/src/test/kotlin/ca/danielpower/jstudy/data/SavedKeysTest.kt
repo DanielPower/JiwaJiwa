@@ -26,6 +26,7 @@ class SavedKeysTest {
         "LEVEL_FILL" to "level_fill",
         "LEVEL_SPREAD" to "level_spread",
         "SETUP_DONE" to "setup_done",
+        "FIRST_KNOWN" to "first_known",
         "STORY_TEXT_SIZE" to "story_text_size",
         "STORY_FONT" to "story_font",
         "STORY_VERTICAL" to "story_vertical",

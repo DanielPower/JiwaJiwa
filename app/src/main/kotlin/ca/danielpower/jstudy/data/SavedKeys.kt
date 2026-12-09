@@ -31,6 +31,9 @@ internal object SavedKeys {
 
     const val SETUP_DONE = "setup_done"
 
+    /** Set once the review done screen has said your first words are known, or they're no longer news (#1433). */
+    const val FIRST_KNOWN = "first_known"
+
     // Reader.
     const val STORY_TEXT_SIZE = "story_text_size"
     const val STORY_FONT = "story_font"

@@ -414,7 +414,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val card = s.next(now())
         if (card == null) {
             val due = s.nextLearningDue
-            _screen.value = if (due != null) Screen.Waiting(due, counts, canUndo = undo != null) else Screen.Done(repo.summary(now()), repo.studyMoreAddsProduction(now()), s.leftForLater)
+            _screen.value = if (due != null) {
+                Screen.Waiting(due, counts, canUndo = undo != null)
+            } else {
+                Screen.Done(repo.summary(now()), repo.studyMoreAddsProduction(now()), s.leftForLater, repo.takeFirstKnownLine(now()))
+            }
             return
         }
         val word = repo.dictionary.word(card.wordId)
