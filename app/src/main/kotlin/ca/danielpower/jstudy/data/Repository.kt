@@ -68,6 +68,7 @@ import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.ProgressStamp
 import ca.danielpower.jstudy.core.Recent
+import ca.danielpower.jstudy.core.StartedWord
 import ca.danielpower.jstudy.core.Streak
 import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordHistory
@@ -1252,8 +1253,8 @@ class Repository internal constructor(
         val learned = grammarDays()
         val seenTopics = rows.mapNotNull { row -> learned[row.topic.id]?.takeIf { row.seen }?.let { row to it } }
         val recentFrom = Recent.from(ownWords.map { it.introducedDay!! } + seenTopics.map { it.second }, today, RECENT_DAYS)
-        // Cards are read in the order they were made, so reversed, the last chapter's words lead within their day (#1398).
-        val recentWords = ownWords.filter { it.introducedDay!! >= recentFrom }.reversed().sortedByDescending { it.introducedDay }
+        // Within a day the latest card leads, so the chapter read last shows its words first (#1398).
+        val recentWords = ownWords.filter { it.introducedDay!! >= recentFrom }.sortedWith(compareByDescending<StartedWord> { it.introducedDay }.thenByDescending { it.cardId })
         // Words you've started, for their spelling: the dictionary before an update's has them (#535).
         val entries = dictionaries.serving { it.words(recentWords.map { w -> w.wordId }) }
         val asVerbs = wordsMetAsVerb()

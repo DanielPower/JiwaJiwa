@@ -497,7 +497,8 @@ data class WordDay(val day: Long, val seen: Int, val known: Int, val mastered: I
 data class MasteryChange(val wordId: Long, val day: Long, val before: Int, val after: Int, val kind: LogKind = LogKind.ANSWER)
 
 /** A word with a recognition card that isn't new: its first day (null for older ones), mastery now and how it began. */
-data class StartedWord(val wordId: Long, val introducedDay: Long?, val mastery: Int, val source: StartSource)
+/** [cardId] orders the words started on one day: a later card is a later start (#1398). */
+data class StartedWord(val wordId: Long, val introducedDay: Long?, val mastery: Int, val source: StartSource, val cardId: Long = 0)
 
 /** Level-filled and imported words not met in the app yet ([WordHistory.waiting]). */
 data class Waiting(val level: Int, val imported: Int) {
