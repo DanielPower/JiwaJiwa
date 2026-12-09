@@ -695,17 +695,19 @@ enum class Finished {
         /**
          * What finishing [storyId] for the first time ([firstRead]) finished, from [path] as it is after: null for a
          * chapter that leaves its story with more to read, a one-chapter story (its page already says "The end"), or
-         * a chapter read again. Chapters at your level you haven't read don't hold the path open, as they don't Home.
+         * a chapter read again. Chapters at your level you haven't read don't hold the path open, as they don't Home, nor do
+         * chapters Home passes over ([SeriesEntry.passedOver], #1294).
          */
         fun of(path: List<SeriesEntry>, storyId: String, firstRead: Boolean): Finished? {
             if (!firstRead) return null
             val here = path.firstOrNull { s -> s.chapters.any { it.chapter.story.id == storyId } } ?: return null
-            if (here.chapters.any { !it.read }) return null
             fun main(s: SeriesEntry) = s.series.kind == StoryKind.FOUNDATION || s.series.kind == StoryKind.CORE
-            val pathDone = main(here) && path.filter(::main).all { s -> s.chapters.all { it.read || it.atLevel && !it.added } }
+            // Chapters Home passes over count as done here too (#1294), or a learner they're left to never gets here.
+            fun done(s: SeriesEntry, c: ChapterEntry) = c.read || c.atLevel && !c.added || c.keptDone || s.passedOver
+            val pathDone = main(here) && path.filter(::main).all { s -> s.chapters.all { done(s, it) } }
             return when {
                 pathDone -> PATH
-                here.series.single -> null
+                here.chapters.any { !it.read } || here.series.single -> null
                 else -> STORY
             }
         }

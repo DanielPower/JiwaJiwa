@@ -89,6 +89,11 @@ data class ChapterEntry(
     val unstuck: Boolean = false,
     /** For one [unstuck]: the other lessons it takes before it, after [newTopic], in turn. */
     val moreLessons: List<GrammarTopic> = emptyList(),
+    /**
+     * Once counted done because Home passed its story over ([SeriesEntry.passedOver]): kept, so what that opened stays
+     * open when a reset word gives the chapter something to learn again (#1294). Still unread.
+     */
+    val keptDone: Boolean = false,
 ) {
     /** The lessons that come before it, in order: [newTopic], then for one [unstuck], [moreLessons]. */
     val lessons get() = listOfNotNull(newTopic) + moreLessons
@@ -158,6 +163,19 @@ data class SeriesEntry(val series: PathSeries, val chapters: List<ChapterEntry>)
      * already at your level, so something with nothing new never starts a story part way through.
      */
     val nothingNewNext get() = chapters.firstOrNull { !it.read && !it.atLevel && !(it.passed && !it.ready) }?.takeIf { it.nothingNew }
+
+    /**
+     * Every chapter you haven't read, past those at your level, has nothing to learn ([ChapterEntry.nothingToLearn]),
+     * so Home passes the story over (#293, #1264). Those chapters are never offered, so whatever waits on them being
+     * read counts them as done ([done], #1294); they stay unread and readable from the story's page.
+     */
+    val passedOver get() = chapters.filter { !it.read && !it.atLevel }.let { left -> left.isNotEmpty() && left.all { it.nothingToLearn } }
+
+    /**
+     * [chapter], one of [chapters], is behind you for what waits on it: read, at your level, or [passedOver], now or
+     * once ([ChapterEntry.keptDone], #1294). Not [ChapterEntry.read].
+     */
+    fun done(chapter: ChapterEntry) = chapter.read || chapter.atLevel || chapter.keptDone || passedOver
 
     /** Every chapter is already at your level, so the story is folded away. */
     val atLevel get() = chapters.isNotEmpty() && chapters.all { it.atLevel }
@@ -258,11 +276,15 @@ fun lessonsThen(titles: List<String>, chapter: String): String = when (titles.si
  * Opening whole by its words (#706) isn't starting it ([SeriesEntry.started], #1183).
  */
 fun sceneWaits(path: List<SeriesEntry>): Set<String> {
-    val passed = path.flatMap { it.chapters }.filter { it.read || it.atLevel }.mapTo(HashSet()) { it.chapter.story.id }
+    val passed = doneChapters(path)
     return path.filter { e ->
         e.series.kind == StoryKind.LIBRARY && e.series.setInFoundation && e.series.from?.let { it !in passed } == true && !e.started
     }.mapTo(HashSet()) { it.series.id }
 }
+
+/** The ids of [path]'s chapters behind you for what waits on them ([SeriesEntry.done]): read, at your level or passed over (#1294). */
+fun doneChapters(path: List<SeriesEntry>): Set<String> =
+    path.flatMap { e -> e.chapters.filter(e::done) }.mapTo(HashSet()) { it.chapter.story.id }
 
 /** [path], each story [sceneWaits] holds marked with the chapter it waits on ([SeriesEntry.sceneWait]); [waits] if already worked out. */
 fun markSceneWaits(path: List<SeriesEntry>, waits: Set<String> = sceneWaits(path)): List<SeriesEntry> {
@@ -270,11 +292,14 @@ fun markSceneWaits(path: List<SeriesEntry>, waits: Set<String> = sceneWaits(path
     return path
 }
 
-/** [StoryCatalog.follows] for each story in [path] with a chapter open to read, by story id; chapters at your level or new behind you are passed. */
+/**
+ * [StoryCatalog.follows] for each story in [path] with a chapter open to read, by story id; chapters at your level,
+ * new behind you or passed over ([SeriesEntry.passedOver], #1294) are passed.
+ */
 fun StoryCatalog.followNotes(path: List<SeriesEntry>): Map<String, String> {
     val chapters = path.flatMap { it.chapters }
     val read = chapters.filter { it.read }.mapTo(HashSet()) { it.chapter.story.id }
-    val passed = chapters.filter { it.atLevel || it.isNew }.mapTo(HashSet()) { it.chapter.story.id }
+    val passed = chapters.filter { it.atLevel || it.isNew }.mapTo(HashSet(doneChapters(path))) { it.chapter.story.id }
     return path.filter { it.next != null }.mapNotNull { s -> follows(s.series, read, passed)?.let { s.series.id to it } }.toMap()
 }
 

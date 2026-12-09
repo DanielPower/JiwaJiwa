@@ -44,6 +44,7 @@ class SavedKeysTest {
         "GRAMMAR_READS" to "grammar_reads",
         "CHAPTERS_LISTED" to "chapters_listed",
         "CHAPTERS_PASSED" to "chapters_passed",
+        "CHAPTERS_PASSED_OVER" to "chapters_passed_over",
         "BRANCH_MENTION" to "branch_mention",
         "GENRES_LIKED" to "genres_liked",
         "LIBRARY_OPENED" to "library_opened",

@@ -5,12 +5,14 @@ import ca.danielpower.jstudy.core.Chapter
 import ca.danielpower.jstudy.core.PathSeries
 import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.StepGap
+import ca.danielpower.jstudy.core.StepWord
 import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.data.ReaderPlace
 import ca.danielpower.jstudy.core.StoryRow
 import ca.danielpower.jstudy.core.SeriesEntry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HomeBranchTest {
@@ -36,8 +38,10 @@ class HomeBranchTest {
         })
     }
 
-    /** The foundation, read or not. */
-    private fun foundation(read: Boolean) = series("foundation", 0, read = if (read) 2 else 0, library = false)
+    /** The foundation, read or not: unread, each chapter has a word to learn, so Home doesn't pass it over (#1294). */
+    private fun foundation(read: Boolean) = series("foundation", 0, read = if (read) 2 else 0, library = false).let { e ->
+        if (read) e else e.copy(chapters = e.chapters.map { it.copy(gap = StepGap(listOf(StepWord(1L, "新")), emptyList(), 1)) })
+    }
 
     @Test
     fun `Home can name unstarted open library stories, never one set in the foundation or started`() {
@@ -56,6 +60,14 @@ class HomeBranchTest {
     fun `before the foundation's end, only the early tier is named`() {
         val path = listOf(foundation(read = false), series("grandma", 1), series("curry", 2, early = true))
         assertEquals(listOf("curry"), openLibrary(path, emptySet(), null).map { it.series.id })
+    }
+
+    @Test
+    fun `a foundation left with nothing to learn is behind you, though unread`() {
+        // A level entrant: what's left of the foundation teaches nothing, so Home passes it over and the library opens up (#1294).
+        val path = listOf(series("foundation", 0, library = false), series("grandma", 1), series("curry", 2, early = true))
+        assertEquals(setOf("grandma", "curry"), openLibrary(path, emptySet(), null).map { it.series.id }.toSet())
+        assertTrue(path[0].chapters.none { it.read })
     }
 
     @Test

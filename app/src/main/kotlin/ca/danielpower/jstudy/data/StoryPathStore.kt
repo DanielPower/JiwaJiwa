@@ -253,11 +253,13 @@ internal class StoryPathStore(
         }.filter { !it.series.prologue || it.chapters.isNotEmpty() }
         val added = addedChapters(entries)
         val behind = addedBehind(entries)
+        val passedOver = passedOver(entries)
         // A story's chapters come in order (#800): each waits for the first unread one before it, so only that
         // one can open, and a lesson is only ever pointed to at a chapter its story would offer.
         val ordered = entries.map { s ->
             s.copy(chapters = inOrder(s.chapters.map { c ->
-                val marked = if (c.story.pathId in behind) c.copy(addedBehind = true) else c
+                val kept = if (c.story.pathId in passedOver) c.copy(keptDone = true) else c
+                val marked = if (c.story.pathId in behind) kept.copy(addedBehind = true) else kept
                 added[c.story.pathId]?.let { marked.copy(added = true, continues = it) } ?: marked
             }))
         }
@@ -348,6 +350,24 @@ internal class StoryPathStore(
             .map { it.story.pathId }
             .filter { it !in listed || it in passed }
             .toHashSet()
+    }
+
+    /**
+     * The chapters, by path id, counted done because Home passes their story over ([SeriesEntry.passedOver]), now or
+     * once ([SavedKeys.CHAPTERS_PASSED_OVER]): kept, so a reset word that gives one something to learn again never
+     * locks what it opened (#1294). Read ones drop out, as they're done anyway.
+     */
+    private fun passedOver(path: List<SeriesEntry>): Set<String> {
+        fun saved() = store.getValue(SavedKeys.CHAPTERS_PASSED_OVER)?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty()
+        val now = path.filter { !it.series.prologue && it.passedOver }.flatMap { s -> s.chapters.filter { !it.read && !it.atLevel } }.map { it.story.pathId }
+        val read = path.flatMap { it.chapters }.filter { it.read }.mapTo(HashSet()) { it.story.pathId }
+        val kept = saved()
+        if (kept.containsAll(now)) return kept - read
+        return store.writing {
+            val all = (saved() + now - read).sorted()
+            store.setValues(mapOf(SavedKeys.CHAPTERS_PASSED_OVER to all.joinToString(",")))
+            all.toSet()
+        }
     }
 
     /** [addedChapters], or null when the record needs writing and the writer lock isn't held ([locked]), so a path that writes nothing never waits for a write. */
