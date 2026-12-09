@@ -144,7 +144,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             val done = go.warmUpsDone
             if (done != null) {
                 // Day one's warm-ups are done (#1147): Home leads, as its card does, and the next warm-up is there if wanted.
-                warmUpStopLine(done.newKana, done.offer.kind)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                warmUpStopLine(done.newKana, done.offer.kind, done.offer.resumesTomorrow)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 PrimaryButton(onClick = vm::goHome, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(GOOD_FOR_TODAY) }
                 // Past twice the day's allowance the next warm-up isn't offered (#1198); the Read tab still has it.
                 if (done.offer.made) {
@@ -211,13 +211,16 @@ internal const val GOOD_FOR_TODAY = "Good for today"
  * Past the day's allowance, not just at it, one more warm-up adds checks, and past twice it isn't offered: more come
  * tomorrow ([offer], [KanaState.stopOffer][ca.danielpower.jstudy.core.KanaState.stopOffer], #1198, #1228).
  */
-internal fun warmUpStopLine(newKana: Int, offer: KanaOffer.Kind = KanaOffer.Kind.OPEN): String? {
+internal fun warmUpStopLine(newKana: Int, offer: KanaOffer.Kind = KanaOffer.Kind.OPEN, resumesTomorrow: Boolean = false): String? {
+    // After a break nothing new comes today, however few kana today brought (#1247).
+    if (offer == KanaOffer.Kind.AWAY) return KanaOffer.awayLine(resumesTomorrow)
     if (newKana <= 0) return null
     val stop = "$newKana new kana is enough for one day. They'll stick better after a night's sleep."
     return when (offer) {
         KanaOffer.Kind.OPEN -> stop
         KanaOffer.Kind.CAUTION -> "$stop Each new kana adds checks over the next few days."
         KanaOffer.Kind.STOPPED -> "$stop More come tomorrow."
+        KanaOffer.Kind.AWAY -> null
     }
 }
 

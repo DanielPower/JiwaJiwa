@@ -4,6 +4,7 @@ import ca.danielpower.jstudy.core.Gloss
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaKnown
+import ca.danielpower.jstudy.core.KanaLapse
 import ca.danielpower.jstudy.core.KanaLesson
 import ca.danielpower.jstudy.core.KanaResult
 import ca.danielpower.jstudy.core.KanaRules
@@ -40,7 +41,13 @@ internal class KanaStore(
     fun setKanaKnown(known: KanaKnown) = store.setValues(mapOf(SavedKeys.KANA_KNOWN to known.value))
 
     fun kanaState(): KanaState =
-        KanaState(kanaKnown(), store.kanaProgress(), store.getValue(SavedKeys.KANA_SET_DAY)?.toLongOrNull(), kanaLessonsSeen())
+        KanaState(kanaKnown(), store.kanaProgress(), store.getValue(SavedKeys.KANA_SET_DAY)?.toLongOrNull(), kanaLessonsSeen(), store.kanaDays().toSet(), kanaLapse())
+
+    /** The kana the last break left overdue, with the days each was answered right first time since (#1247). */
+    private fun kanaLapse(): KanaLapse? {
+        val (day, kana) = KanaLapse.parse(store.getValue(SavedKeys.KANA_LAPSE)) ?: return null
+        return KanaLapse(day, kana, store.kanaFirstRight(day).filterKeys { it in kana })
+    }
 
     /** The kana lessons gone on from, so each shows once (#1118). */
     private fun kanaLessonsSeen(): Set<KanaLesson> =
@@ -96,8 +103,11 @@ internal class KanaStore(
 
     fun saveKana(result: KanaResult, now: Long, millis: Long) {
         store.writing {
-            val wasDone = kanaState().done
+            val before = kanaState()
+            val wasDone = before.done
             val day = clock().dayOf(now)
+            // A day's first answer: what a break left overdue can't be told from the progress after it (#1247).
+            before.lapsedOn(day).takeIf { it.isNotEmpty() }?.let { store.setValues(mapOf(SavedKeys.KANA_LAPSE to KanaLapse.format(day, it))) }
             store.saveKana(result.progress, now, day, result.correct, millis)
             if (!wasDone && kanaState().done) store.setValues(mapOf(SavedKeys.KANA_CLEAR_DAY to day.toString()))
         }

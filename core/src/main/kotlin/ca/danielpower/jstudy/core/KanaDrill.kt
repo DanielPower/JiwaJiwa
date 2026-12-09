@@ -114,6 +114,14 @@ object KanaRules {
     /** How many allowances a day's offers of more new kana go up to (#1198): past it, more come tomorrow. */
     const val OFFER_CEILING = 2
 
+    /**
+     * After a break, new kana wait until at least three in four of the kana left overdue ([KanaLapse]) have been
+     * answered right first time on a day (#1247): most of the old shapes are back, while a stubborn lookalike or
+     * two, which keeps coming daily anyway, doesn't hold the course up for days. All of them would be too strict
+     * for someone back from a week away; half would let new shapes pile onto ones still slipping.
+     */
+    fun lapseSettled(unsettled: Int, total: Int): Boolean = unsettled * 4 <= total
+
     /** The longest a right but slow answer puts off a learning kana's next check, in days. */
     const val SLOW_GAP_MAX = 8
 
@@ -152,18 +160,27 @@ object KanaRules {
 /** How many kana a session would ask, for Home, the Review tab and the badge. */
 /**
  * An offer of more new kana than the day's own (#1198), with the [learned] today it's made on: [Kind.OPEN]
- * as it was, [Kind.CAUTION] past the day's allowance, [Kind.STOPPED] when it isn't made.
+ * as it was, [Kind.CAUTION] past the day's allowance, [Kind.STOPPED] when it isn't made. [Kind.AWAY] isn't made
+ * either: after a break the day is for the kana met already (#1247), and [resumesTomorrow] once today's answers
+ * have brought most of them back.
  */
-data class KanaOffer(val learned: Int, val kind: Kind) {
-    enum class Kind { OPEN, CAUTION, STOPPED }
+data class KanaOffer(val learned: Int, val kind: Kind, val resumesTomorrow: Boolean = false) {
+    enum class Kind { OPEN, CAUTION, STOPPED, AWAY }
 
-    val made: Boolean get() = kind != Kind.STOPPED
+    val made: Boolean get() = kind != Kind.STOPPED && kind != Kind.AWAY
 
     /** The line beside the offer, or in its place: nothing while it's [Kind.OPEN]. */
     val line: String? get() = when (kind) {
         Kind.OPEN -> null
         Kind.CAUTION -> "You've learned $learned new kana today. Each one adds checks over the next few days."
         Kind.STOPPED -> "You've learned $learned new kana today. More come tomorrow."
+        Kind.AWAY -> awayLine(resumesTomorrow)
+    }
+
+    companion object {
+        /** Why a day after a break brings nothing new, said once where a screen would otherwise offer more (#1247). */
+        fun awayLine(resumesTomorrow: Boolean): String = "After a break, today is for the kana you've met already. " +
+            if (resumesTomorrow) "Most are back, so new kana come again tomorrow." else "New kana come again the day after most of them are right."
     }
 }
 
@@ -226,6 +243,10 @@ data class KanaState(
     val lastSetDay: Long? = null,
     /** Lessons gone on from already: each shows once (#1118). */
     val lessonsSeen: Set<KanaLesson> = emptySet(),
+    /** Study days with any kana answered, to tell a break from an ordinary day ([lapsedOn]). */
+    val kanaDays: Set<Long> = emptySet(),
+    /** The kana last found overdue after a break, as saved before that day's first answer ([lapsedOn], #1247). */
+    val lapse: KanaLapse? = null,
 ) {
     /** The course's sets for the kana you didn't read already. */
     val sets: List<KanaSet> by lazy { KanaCourse.sets.filter { !known.covers(it.script) } }
@@ -369,7 +390,50 @@ data class KanaState(
         progress[t]?.let { it.lastDay == today && (it.introducedDay ?: today) < today } == true
     }
 
-    /** What a session would ask now, [tomorrow] being when the next study day starts. */
+    /**
+     * The study day [text]'s next check fell due, once practised: the day after its last answer while learning
+     * daily, or the day a slow answer or a clear kana's weekly check put it off to. Null for a kana met [today]
+     * or not met, or one whose checks are over.
+     */
+    private fun dueDay(text: String, today: Long): Long? {
+        val p = progress[text] ?: return null
+        if (p.introducedDay == null || p.introducedDay >= today) return null
+        return when (p.stage) {
+            KanaStage.NEW -> null
+            KanaStage.LEARNING -> p.checkDue ?: ((p.lastDay ?: p.introducedDay) + 1)
+            KanaStage.CLEAR -> p.checkDue
+        }
+    }
+
+    /**
+     * The kana left overdue by a break, as [today] starts (#1247): with at least one whole study day since the
+     * last with kana answered ([kanaDays]), today's checks ([due]) that fell due before today. So a learner who
+     * practised yesterday has none, even with kana the daily cap held back, and an ordinary day's checks (day 2
+     * after day 1's set, or a second look learned too late for its evening) aren't overdue. Only before today's
+     * first answer: after it, the saved [lapse] says.
+     */
+    fun lapsedOn(today: Long): Set<String> {
+        if (today in kanaDays) return emptySet()
+        val last = kanaDays.filter { it < today }.maxOrNull() ?: return emptySet()
+        if (today - last < 2) return emptySet()
+        return due(today, Long.MAX_VALUE).filter { t -> dueDay(t, today)?.let { it < today } == true }.toSet()
+    }
+
+    /** The break [today] goes by: found as today starts, else the one saved, from today or before. */
+    private fun lapseFor(today: Long): KanaLapse? =
+        lapsedOn(today).takeIf { it.isNotEmpty() }?.let { KanaLapse(today, it) } ?: lapse?.takeIf { it.day <= today }
+
+    /**
+     * Whether [today] brings in no new kana after a break (#1247): the day it's found, whatever today's answers,
+     * and each day after it until, by the day before, most of the kana it left overdue have been answered right
+     * first time on a day ([KanaRules.lapseSettled]). So new kana come back the day after. Reading and the
+     * warm-ups' Read tab never wait: a kana not practised yet has romaji over it.
+     */
+    fun away(today: Long): Boolean = lapseFor(today)?.let { it.day == today || !it.settled(before = today) } ?: false
+
+    /** Whether today's answers have brought back enough of the break's kana for new ones tomorrow. */
+    fun awayEndsTomorrow(today: Long): Boolean = lapseFor(today)?.settled(before = today + 1) ?: true
+
     /** Kana learning whose last answer was slow or missed. */
     val slowPool: Int get() = toLearn.count { t ->
         progress[t]?.let { it.stage == KanaStage.LEARNING && (it.lastMillis ?: 0) >= KanaRules.QUICK_MILLIS } == true
@@ -390,6 +454,7 @@ data class KanaState(
      * with nothing new yet always gets at least the next set. A set part started counts only what's left of it.
      */
     fun todaysSets(today: Long): List<KanaSet> {
+        if (away(today)) return emptyList()
         var count = newOn(today)
         val out = ArrayList<KanaSet>()
         for (set in sets.dropWhile { newIn(it).isEmpty() }) {
@@ -416,6 +481,7 @@ data class KanaState(
     fun offer(today: Long, adding: Int): KanaOffer {
         val learned = newOn(today)
         val allowance = allowance(today)
+        if (adding > 0 && away(today)) return KanaOffer(learned, KanaOffer.Kind.AWAY, awayEndsTomorrow(today))
         val kind = when {
             adding <= 0 -> KanaOffer.Kind.OPEN
             learned + adding > allowance * KanaRules.OFFER_CEILING -> KanaOffer.Kind.STOPPED
@@ -438,7 +504,7 @@ data class KanaState(
      * The kana "Learn more" would bring in past today's (#1173): the next set, once the day's new kana are
      * all in ([todaysSets] is empty). None while the day still has a set, which isn't extra.
      */
-    fun extraNew(today: Long): Int = if (todaysSets(today).isEmpty()) nextSet()?.size ?: 0 else 0
+    fun extraNew(today: Long): Int = if (todaysSets(today).isEmpty() && !away(today)) nextSet()?.size ?: 0 else 0
 
     /** Today's sets' kana not practised yet, all of them. */
     private fun todaysNew(today: Long): Int = todaysSets(today).sumOf { newIn(it).size }
@@ -477,10 +543,15 @@ data class KanaState(
      * set they held opens, on in the same sitting as Home's card promised (#927); or a set's done and the
      * day has room for the next, a short row (や after ま, #1146): on to it too. Otherwise it ends, and
      * only the sitting that brought in the day's kana offers more: not a later check, nor the extra set's
-     * own end (#1173). Past the day's allowance the offer says so, and past twice it isn't made (#1198).
+     * own end (#1173). Past the day's allowance the offer says so, and past twice it isn't made (#1198). After
+     * a break, the sitting that [checked] the kana it left overdue says why nothing new comes today (#1247).
      */
-    fun afterSitting(plan: SittingPlan, today: Long, now: Long): AfterSitting {
+    fun afterSitting(plan: SittingPlan, today: Long, now: Long, checked: Collection<String> = emptyList()): AfterSitting {
         if ((plan.held || plan.todaysSet) && setOpens(today, now) && !nextSet().isNullOrEmpty()) return AfterSitting.GoOn
+        val lapse = lapseFor(today)
+        if (away(today) && !nextSet().isNullOrEmpty() && lapse != null && checked.any { it in lapse.kana }) {
+            return AfterSitting.Done(0, KanaOffer(newOn(today), KanaOffer.Kind.AWAY, awayEndsTomorrow(today)))
+        }
         val extra = if (plan.todaysSet) extraNew(today) else 0
         val offer = extra.takeIf { it > 0 }?.let { offer(today, it) }
         return AfterSitting.Done(if (offer?.made == true) extra else 0, offer)
@@ -501,6 +572,26 @@ data class KanaState(
     /** When each kana introduced [today] is next checked, for those still to come before [tomorrow]. */
     private fun laterChecks(today: Long, now: Long, tomorrow: Long): List<Long> = toLearn.mapNotNull { t ->
         progress[t]?.takeIf { it.introducedDay == today }?.lateCheckAt?.takeIf { it in (now + 1) until tomorrow }
+    }
+}
+
+/**
+ * The kana a break left overdue (#1247): [kana], found on [day] before its first answer, and [firstRight], the
+ * days each was answered right first time, from [day] on. While fewer than most of them are, new kana wait.
+ */
+data class KanaLapse(val day: Long, val kana: Set<String>, val firstRight: Map<String, Set<Long>> = emptyMap()) {
+    /** Whether most were answered right first time on a day from [day] up to the one [before]. */
+    fun settled(before: Long): Boolean =
+        KanaRules.lapseSettled(kana.count { t -> firstRight[t].orEmpty().none { it in day until before } }, kana.size)
+
+    companion object {
+        /** As saved: "20123:あ い う". */
+        fun parse(value: String?): Pair<Long, Set<String>>? {
+            val (day, kana) = value?.split(':', limit = 2)?.takeIf { it.size == 2 } ?: return null
+            return (day.toLongOrNull() ?: return null) to kana.split(' ').filter { it.isNotEmpty() }.toSet()
+        }
+
+        fun format(day: Long, kana: Set<String>): String = "$day:" + kana.joinToString(" ")
     }
 }
 

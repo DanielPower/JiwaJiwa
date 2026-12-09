@@ -370,7 +370,7 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
 private fun WarmUpStop(done: WarmUpsDone, open: () -> Unit) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(warmUpTomorrow(done), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-        warmUpStopLine(done.newKana, done.offer.kind)?.let {
+        warmUpStopLine(done.newKana, done.offer.kind, done.offer.resumesTomorrow)?.let {
             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         if (done.offer.made) {

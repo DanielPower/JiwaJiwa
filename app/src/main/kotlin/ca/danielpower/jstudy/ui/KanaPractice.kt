@@ -242,7 +242,7 @@ internal class KanaPractice(private val host: FlowHost) {
         val counts = state.counts(today, at, clock.startOf(today + 1))
         val brought = s.newSet.map { it.text }.toSet()
         val practised = s.practised
-        val done = when (val next = state.afterSitting(plan, today, at)) {
+        val done = when (val next = state.afterSitting(plan, today, at, practised)) {
             AfterSitting.GoOn -> {
                 kanaCheckedBefore += practised.count { it !in brought }
                 kanaLearnedBefore += practised.count { it in brought }
