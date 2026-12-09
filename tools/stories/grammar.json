@@ -727,15 +727,15 @@
   },
   {
     "id": "ni-iku", "title": "～に行く / へ", "title_en": "Go to do; toward", "forms_en": ["go to do", "toward"], "points": ["ni-iku", "e"],
-    "summary": "に after a verb's stem says what you're going or coming for: 見に行く, go to see; 見せに来た, came to show. へ marks where you're headed, much like に: スタジオへ行く.",
+    "summary": "に after a verb's stem says what you're going or coming for: 見に行く, go to see; 見せに来た, came to show. へ after a place says where you're headed: スタジオへ行く.",
     "parts": [
       ["見に来る？", "Want to come and see?"],
       "Take a verb's ます stem (食べます, 食べ), add に, then a verb of going: 行く, 来る or 帰る. The に says what the trip is for.",
-      ["ラーメンを食べに行く？", "Want to go get some ramen?"],
-      ["コンビニへ行った。", "I went to the konbini."],
-      "へ is the kana he, but read え. It points toward a place, and with 行く and 来る it does the same job as に."
+      ["ラーメンを食べに行く？", "Want to go get some ramen?"]
     ],
     "more": [
+      ["コンビニへ行った。", "I went to the konbini."],
+      "へ is the kana he, but read え. It points toward a place, and with 行く and 来る it does the same job as に.",
       "With a する verb it's ゲームをしに来た, came to play games. 何しに来たの？ asks what someone came for."
     ]
   },
@@ -758,24 +758,29 @@
   },
   {
     "id": "toki", "title": "～とき", "title_en": "When", "points": ["toki"],
-    "summary": "とき after a verb, an adjective, or a noun with の says when something happens: 行くとき, when I go; 子供のとき, when I was a kid.",
+    "summary": "とき is the word for time. After a verb, it says when: 聞いたとき, when I heard it.",
     "parts": [
       ["アレックスがいたときも、ユキは歌わなかった。", "When Alex was here, you didn't sing either."],
-      "とき is the word for time. What comes before it says which time: a plain verb, an adjective (忙しいとき, when I'm busy), a な word with な (元気なとき), or a noun with の (休みのとき).",
-      ["北海道にいたとき、毎日マンガを読んでいた。", "When I lived in Hokkaido, I read manga every day."],
-      "A past verb before とき says it had already happened: 聞いたとき, when I heard it. A present verb says it hadn't yet, or happens every time.",
+      "Put the verb right before とき, in the past for something that had happened: いたとき, when he was here.",
       ["ユキの歌を聞いたとき、すごいと思った。", "When I heard Yuki sing, I thought it was amazing."]
+    ],
+    "more": [
+      ["北海道にいたとき、毎日マンガを読んでいた。", "When I lived in Hokkaido, I read manga every day."],
+      "A present verb before とき says it hadn't happened yet, or happens every time: 行くとき, when I go.",
+      "An adjective goes right before とき too (忙しいとき, when I'm busy), a な word with な (元気なとき), and a noun with の (休みのとき, on a day off)."
     ]
   },
   {
     "id": "mae-ni", "title": "～前に / ～た後で / ～てから", "title_en": "Before, after", "forms_en": ["before", "after", "after"], "points": ["mae-ni", "ato-de", "te-kara"],
-    "summary": "前に says before, and ～た後で and ～てから say after. Each comes after its own form of the verb.",
+    "summary": "前に after a verb says before: 歌う前に, before singing. ～た後で and ～てから say after: 帰った後で, after getting home; 食べてから, after eating.",
     "parts": [
       ["ユキ、歌う前に、ラーメン食べる？", "Yuki, want some ramen before you sing?"],
-      "Before 前に the verb stays in the present, even about the past: 歌う前に練習した, I practiced before I sang. ～た後で comes after the past, or after a noun and の: 仕事の後で, after work. ～てから comes after the ～て form: first this, then that.",
-      ["食べてから、歌って。", "Eat first, then sing."]
+      "The verb before 前に stays in the present, even about the past: 歌う前に練習した, I practiced before I sang."
     ],
-    "forms": {"head": ["Verb", "Before, after"], "rows": [["歌う", "歌う前に", "before singing"], ["帰った", "帰った後で", "after getting home"], ["食べて", "食べてから", "after eating, then"]]}
+    "more": [
+      "For after, ～た後で comes after the past (帰った後で, after getting home), or after a noun and の (仕事の後で, after work). ～てから comes after the ～て form: first this, then that.",
+      ["食べてから、歌って。", "Eat first, then sing."]
+    ]
   },
   {
     "id": "ya", "title": "や / ～たり", "title_en": "Things like", "points": ["ya", "tari"],
@@ -931,12 +936,14 @@
     ]
   },
   {
-    "id": "chuu", "title": "～中", "title_en": "During, all through", "points": ["chuu"],
+    "id": "chuu", "title": "～中", "title_en": "In the middle of", "points": ["chuu"],
     "summary": "中 after a noun says you're in the middle of it: 仕事中, at work; 練習中, practicing.",
     "parts": [
       ["今、練習中！", "I'm practicing!"],
       "After something you're doing, it's read chuu: in the middle of it. It's short, so it's what people write on a door or call through one.",
-      ["俺、仕事中も、ユキの曲を歌ってるよ。", "I even sing it at work."],
+      ["俺、仕事中も、ユキの曲を歌ってるよ。", "I even sing it at work."]
+    ],
+    "more": [
       "After a stretch of time, it's read juu and means all through it: all day, all summer."
     ]
   },
