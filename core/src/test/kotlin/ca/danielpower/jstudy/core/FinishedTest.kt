@@ -65,6 +65,13 @@ class StoryTotalsTest {
         assertEquals("15 chapters · 8 lessons", StoryTotals(15, 8).line())
         assertEquals("1 chapter · 1 lesson", StoryTotals(1, 1).line())
         assertEquals("3 chapters", StoryTotals(3, 0).line())
+        assertEquals("15 chapters · 38 words · 8 lessons", StoryTotals(15, 8, words = 38).line())
+        assertEquals("2 chapters · 1 word", StoryTotals(2, words = 1).line())
+    }
+
+    @Test
+    fun `a story counts the words it started, not ones an earlier story used first or reading never started`() {
+        assertEquals(2, StoryTotals.wordsStarted(listOf(1L, 2L, 2L, 3L, 4L), earlier = setOf(3L), startedByStory = setOf(1L, 2L, 3L)))
     }
 
     @Test

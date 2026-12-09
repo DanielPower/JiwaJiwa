@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.englishBeside
 import ca.danielpower.jstudy.core.Finished
+import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.StoryTotals
 import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.Kana
@@ -95,7 +96,9 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
         if (state.reading.warmUp && chapter != null) {
             // A warm-up's words aren't learned there, so it says what it did teach: its row of kana.
             SectionLabel("Your kana", Modifier.padding(top = 8.dp))
-            Text(warmUpKana(chapter).joinToString("  "), fontFamily = Gothic, fontSize = 26.sp, color = MaterialTheme.colorScheme.tertiary)
+            // Finishing them all shows every kana, a row each as the chart lays them out, so it matches "Your first 25 kana" above.
+            val rows = if (state.finished != null) chapter.series.chapters.mapNotNull { KanaCourse.warmUpSet(it.number)?.kana } else listOf(warmUpKana(chapter))
+            for (row in rows) Text(row.joinToString("  "), fontFamily = Gothic, fontSize = 26.sp, color = MaterialTheme.colorScheme.tertiary)
             Text(
                 warmUpKanaNote((state.next ?: state.rest)?.warmUpsDone?.offer?.kind),
                 style = MaterialTheme.typography.bodyMedium,
