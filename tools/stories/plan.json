@@ -1,0 +1,13 @@
+{
+  "about": "The zero-to-N5 plan Daniel approved (the lesson map in #1273's comments), which the story check's PLAN rules hold the foundation to, read in path order (#1350). Change it on purpose, in a reviewed pull request; the Story changes comment shows the change. See \"The zero-to-N5 plan\" in tools/stories/AGENTS.md.",
+  "n5_by": "band-end",
+  "n4_from": "kentas-first-job",
+  "n4_early": ["n-desu", "to-omou"],
+  "ramp": {"window": 5, "most": 1.75, "floor": 10, "skip_last": true},
+  "known": {
+    "plan-n5-late": {
+      "no-nominal": "#1351",
+      "kurai-goro": "#1351"
+    }
+  }
+}

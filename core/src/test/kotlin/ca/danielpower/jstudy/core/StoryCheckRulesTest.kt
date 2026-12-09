@@ -178,12 +178,75 @@ class StoryCheckRulesTest {
     @Test
     fun `every rule id the check names is listed under its group, and every listed id is named`() {
         val source = File("src/stories/kotlin/ca/danielpower/jstudy/core/StoryCheck.kt").readText()
-        val named = Regex("""(?:problem|Problem)\(\s*"([a-z-]+)"""").findAll(source).map { it.groupValues[1] }.toSet()
+        val named = Regex("""(?:problem|Problem)\(\s*"([a-z0-9-]+)"""").findAll(source).map { it.groupValues[1] }.toSet()
         val listed = Group.entries.flatMap { it.rules }.toSet()
         assertEquals(named.sorted(), listed.sorted())
         // Only a page's own problems are checked by two groups, chapters' and lessons'.
         val twice = Group.entries.flatMap { it.rules }.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
         assertEquals(setOf("page-sentences", "page-unexplained"), twice)
+    }
+
+    @Test
+    fun `an N5 topic opening after the plan's n5_by, or never, is a problem`() {
+        val found = check(
+            Group.PLAN,
+            story("trip", "", "a" to CAT_DESU),
+            story("home", "", "x" to CAT, "b" to CAT_WA),
+            grammar = DA_WA_GA,
+            files = mapOf("plan.json" to """{"n5_by": "trip"}"""),
+        )
+        assertEquals(listOf("plan-n5-late" to "home/b", "plan-n5-late" to "grammar/ga"), found.problems)
+    }
+
+    @Test
+    fun `a known failure is a warning, and a known entry that passes is a problem`() {
+        val found = check(
+            Group.PLAN,
+            story("trip", "", "a" to CAT_DESU),
+            story("home", "", "x" to CAT, "b" to CAT_WA),
+            grammar = DA_WA_GA,
+            files = mapOf("plan.json" to """{"n5_by": "home", "known": {"plan-n5-late": {"ga": "#1", "wa": "#2"}}}"""),
+        )
+        assertEquals(listOf("plan-n5-late" to "grammar/ga"), found.warnings)
+        assertEquals(listOf("plan-known" to null), found.problems)
+    }
+
+    @Test
+    fun `an N4 topic opening before the plan's n4_from is a problem, unless n4_early lets it`() {
+        val grammar = """[{"id": "tara", "title": "～たら", "title_en": "If", "points": ["tara"], "summary": "S", "early": true, "parts": [["勝ったら、いい。", "If we win, good."]]}]"""
+        val stories = arrayOf(story("trip", "", "a" to """"paragraphs": [[["勝ったら、いい。", "If we win, good."]]]"""), story("home", "", "b" to CAT))
+        assertEquals(listOf("plan-n4-early" to "trip/a"), check(Group.PLAN, *stories, grammar = grammar, files = mapOf("plan.json" to """{"n4_from": "home"}""")).problems)
+        assertEquals(emptyList(), check(Group.PLAN, *stories, grammar = grammar, files = mapOf("plan.json" to """{"n4_from": "home", "n4_early": ["tara"]}""")).problems)
+    }
+
+    @Test
+    fun `two lessons in a chapter, or back to back past the starter, read in path order, are problems`() {
+        val found = check(
+            Group.PLAN,
+            story("trip", "", "a" to CAT, "b" to CAT, "c" to CAT),
+            story("home", "", "d" to CAT_DESU, "e" to CAT_WA),
+            story("away", "", "f" to CAT, "g" to """"paragraphs": [[["猫が猫を見た。", "A cat saw a cat."]]]"""),
+            grammar = DA_WA_GA.removeSuffix("]") + """, {"id": "wo", "title": "を", "title_en": "Object", "points": ["wo"], "summary": "S", "parts": [["猫を見た。", "I saw a cat."]]}]""",
+            files = mapOf("plan.json" to "{}"),
+        )
+        assertEquals(listOf("plan-lessons" to "home/e", "plan-lessons" to "away/g"), found.problems)
+    }
+
+    @Test
+    fun `a chapter far longer than the ones before it is a warning, unless it ends its story and the plan exempts that`() {
+        val lines = { n: Int -> """"paragraphs": [[${(1..n).joinToString { """["猫。", "A cat."]""" }}]]""" }
+        val stories = arrayOf(story("trip", "", *(1..5).map { "a$it" to lines(2) }.toTypedArray(), "long" to lines(4)))
+        fun ramp(most: Double, skipLast: Boolean) =
+            check(Group.PLAN, *stories, files = mapOf("plan.json" to """{"ramp": {"window": 5, "most": $most, "floor": 0, "skip_last": $skipLast}}""")).warnings
+        assertEquals(listOf("plan-ramp" to "trip/long"), ramp(1.75, skipLast = false))
+        assertEquals(emptyList(), ramp(1.75, skipLast = true))
+        assertEquals(emptyList(), ramp(2.0, skipLast = false))
+    }
+
+    @Test
+    fun `a plan naming no checkpoint, story or topic is a problem`() {
+        val found = check(Group.PLAN, story("trip", "", "a" to CAT), files = mapOf("plan.json" to """{"n5_by": "nowhere", "n4_from": "trip/a", "n4_early": ["nothing"]}"""))
+        assertEquals(listOf("plan-file" to null, "plan-file" to null, "plan-file" to null), found.problems)
     }
 
     /** A check's problems and warnings as (rule, page) pairs, in the order it found them. */
@@ -220,6 +283,16 @@ class StoryCheckRulesTest {
     private companion object {
         const val DA_WA = """[{"id": "da", "title": "です", "title_en": "Is", "points": ["desu"], "summary": "S", "parts": [["猫です。", "A cat."]]},
             {"id": "wa", "title": "は", "title_en": "Topic", "points": ["wa"], "summary": "S", "parts": [["猫は？", "The cat?"]]}]"""
+
+        /** です, は and が, all N5. */
+        const val DA_WA_GA = """[{"id": "da", "title": "です", "title_en": "Is", "points": ["desu"], "summary": "S", "parts": [["猫です。", "A cat."]]},
+            {"id": "wa", "title": "は", "title_en": "Topic", "points": ["wa"], "summary": "S", "parts": [["猫は？", "The cat?"]]},
+            {"id": "ga", "title": "が", "title_en": "Subject", "points": ["ga"], "summary": "S", "parts": [["猫がいる。", "There's a cat."]]}]"""
+
+        /** A chapter with no grammar, one with です and one with は. */
+        const val CAT = """"paragraphs": [[["猫。", "A cat."]]]"""
+        const val CAT_DESU = """"paragraphs": [[["猫です。", "A cat."]]]"""
+        const val CAT_WA = """"paragraphs": [[["猫は？", "The cat?"]]]"""
 
         /** です's lesson with [unmet] (its "unmet" and "unmet_why") added. */
         fun unmet(unmet: String) =

@@ -9,14 +9,15 @@ sys.path.insert(0, str(Path(__file__).parent))
 import story_changes  # noqa: E402
 
 
-def reports(chapters):
-    """A reports folder with changes.json for [chapters]: id to (words, lessons, kana, new, allowed)."""
+def reports(chapters, plan=None):
+    """A reports folder with changes.json for [chapters]: id to (words, lessons, kana, new, allowed), and [plan]."""
     folder = Path(tempfile.mkdtemp())
     out = {
         id: {"words": words, "lessons": lessons, "kana": kana, "new": new, "allowed": allowed}
         for id, (words, lessons, kana, new, allowed) in chapters.items()
     }
-    (folder / "changes.json").write_text(json.dumps({"chapters": out}, ensure_ascii=False), encoding="utf-8")
+    changes = {"chapters": out} | ({"plan": plan} if plan is not None else {})
+    (folder / "changes.json").write_text(json.dumps(changes, ensure_ascii=False), encoding="utf-8")
     return folder
 
 
@@ -47,6 +48,27 @@ class StoryChangesTest(unittest.TestCase):
         base = reports({"trip/a": ([], [], [], 0, 3), "trip/b": ([], [], [], 0, 3)})
         head = reports({"trip/a": ([], [], [], 0, 3)})
         self.assertEqual("- `trip/b` (removed)", story_changes.changes(story_changes.chapters(base), story_changes.chapters(head)))
+
+    def test_a_changed_plan_names_each_setting_that_moved(self):
+        before = {"about": "A", "n5_by": "band-end", "n4_early": ["n-desu"], "known": {"plan-n5-late": {"no-nominal": "#1"}}}
+        after = {"about": "B", "n5_by": "the-band/the-festival", "n4_early": ["n-desu"], "known": {}}
+        self.assertEqual(
+            "\n".join([
+                "- ⚠️ `tools/stories/plan.json` changed",
+                '  - known: {"plan-n5-late": {"no-nominal": "#1"}} → {}',
+                '  - n5_by: "band-end" → "the-band/the-festival"',
+            ]),
+            story_changes.plan_changes(story_changes.plan(reports({}, before)), story_changes.plan(reports({}, after))),
+        )
+
+    def test_an_unchanged_plan_or_a_side_without_one_says_nothing_but_a_new_plan_does(self):
+        plan = {"n5_by": "band-end"}
+        self.assertEqual("", story_changes.plan_changes(story_changes.plan(reports({}, plan)), story_changes.plan(reports({}, plan))))
+        self.assertEqual("", story_changes.plan_changes(story_changes.plan(reports({})), story_changes.plan(reports({}))))
+        self.assertEqual(
+            '- ⚠️ `tools/stories/plan.json` changed\n  - n5_by: (none) → "band-end"',
+            story_changes.plan_changes(story_changes.plan(reports({})), story_changes.plan(reports({}, plan))),
+        )
 
     def test_a_side_without_changes_json_is_read_from_its_summaries(self):
         folder = Path(tempfile.mkdtemp())

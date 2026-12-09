@@ -575,6 +575,9 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         StorySource.points(root).mapValues { (_, at) -> catalog.series.firstOrNull { it.id == at }?.chapters?.last()?.story?.id ?: at }
     }
 
+    /** The zero-to-N5 plan (plan.json), which the check's PLAN rules hold the path to, if there is one. */
+    val plan: StoryPlan? by lazy { StoryPlan.read(root) }
+
     /** The foundation's last chapter (the `foundation-end` checkpoint), if stories.json names it. */
     val foundationEnd: String? get() = points["foundation-end"]
 
@@ -853,7 +856,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     /**
      * changes.json: each chapter's new words, lessons (by title), new kana and allowance, as its story's summary lists
      * them, by chapter id. The Story changes comment (.github/scripts/story_changes.py) compares these, not the
-     * summaries' wording. A chapter listed in two stories is in two summaries; it takes the later summary's, by file
+     * summaries' wording, and the plan (plan.json) as written. A chapter listed in two stories is in two summaries; it takes the later summary's, by file
      * name, as reading the summaries in order did.
      */
     fun changes(): String {
@@ -868,7 +871,11 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
                 put("allowed", s.gap.allowance)
             }
         }
-        return buildJsonObject { putJsonObject("chapters") { chapters.forEach { (id, c) -> put(id, c) } } }.toString() + "\n"
+        return buildJsonObject {
+            putJsonObject("chapters") { chapters.forEach { (id, c) -> put(id, c) } }
+            // The plan's file as written, so a pull request that changes it says so (#1350).
+            plan?.let { put("plan", it.json) }
+        }.toString() + "\n"
     }
 
     /** Every file the tools write, with what goes in it. */
