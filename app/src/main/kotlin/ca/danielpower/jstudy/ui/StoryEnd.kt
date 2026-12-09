@@ -100,8 +100,9 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
         } else {
             state.impact?.let { WordImpact(it, state.reading.knownWords, state.reading.spellings, state.reading.senses, state.knewNew, state.pace, state.reading.unclearKana, vm::openWord, vm::toggleKnewNew) }
         }
-        // Only people new to you: someone met again in a library story, whom you know already, isn't (#684).
-        val meets = chapter?.chapter?.meets.orEmpty().filter { it.name !in state.metBefore }
+        // Only people new to you: someone met again in a library story, whom you know already, isn't (#684),
+        // nor is someone the story's premise introduced before its first line (#1286).
+        val meets = chapter?.chapter?.meets.orEmpty().filter { it.name !in state.metBefore && !it.premise }
         if (meets.isNotEmpty()) {
             SectionLabel(if (meets.size == 1) "New face" else "New faces", Modifier.padding(top = 8.dp))
             for (person in meets) {

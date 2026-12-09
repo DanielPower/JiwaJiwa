@@ -228,6 +228,8 @@ internal class NextContent(
     val clickLabel: String? = null,
     /** Kana to put romaji over in [title], for a title that names Japanese. */
     val unreadKana: Set<String> = emptySet(),
+    /** Who the story is about, under the card's lines, when it offers the story's first chapter (#1286). */
+    val premise: String? = null,
 )
 
 /**
@@ -370,7 +372,7 @@ internal fun homeBranch(repo: Repository, d: Dashboard): SeriesEntry? {
 internal fun NextContent.naming(branch: SeriesEntry?, genre: String? = null, open: (Long) -> Unit): NextContent {
     val chapter = branch?.next ?: return this
     val name = listOfNotNull(branch.series.title, genre).joinToString(" · ")
-    return NextContent(tag, tagColor, title, sub, onClick, "New story: $name", { open(chapter.story.id) }, progress = progress, clickLabel = clickLabel, unreadKana = unreadKana)
+    return NextContent(tag, tagColor, title, sub, onClick, "New story: $name", { open(chapter.story.id) }, progress = progress, clickLabel = clickLabel, unreadKana = unreadKana, premise = premise)
 }
 
 @Composable
@@ -432,6 +434,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
                 if (c.sub.isNotEmpty()) {
                     HeldLine(c.sub) { shown, _ -> Text(shown, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
+                c.premise?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 4.dp)) }
             }
             if (c.onClick != null) {
                 Box(
@@ -482,7 +485,7 @@ internal fun rereadLine(e: ChapterEntry, offered: ChapterEntry? = null) =
 /** This card with [line] under its own. */
 private fun NextContent.withLine(line: String) = NextContent(
     tag, tagColor, title, listOf(sub, line).filter { it.isNotEmpty() }.joinToString("\n"), onClick, alt, onAlt,
-    progress = progress, clickLabel = clickLabel, unreadKana = unreadKana,
+    progress = progress, clickLabel = clickLabel, unreadKana = unreadKana, premise = premise,
 )
 
 /** The quiet "or …" line under the next-step card, its link indigo. */
@@ -586,12 +589,23 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             val alt = next.orRead?.let(::orReadLine) ?: reviewAlt(next.orReview)
             val altClick: () -> Unit = if (other != null) ({ vm.openStory(other.story.id) }) else vm::startReview
             val checksFirst = checksThenWarmUp(e, d.kana, d.warmUpRow > 0)
+            // A story's first chapter, never read: who it's about (#1286).
+            val premise = e.series.premiseShort?.takeIf { e.chapter.number == 1 }
             if (checksFirst != null && next.kind != ReadKind.CONTINUE) {
                 // Ochre, as kana practice leading the card is: the checks come first.
                 return NextContent("Today's practice", colors.tertiary, checksFirst, checksThenWarmUpLine(d.kana!!, d.warmUpRow, d.sittingPace), open, alt, altClick)
             }
             when (next.kind) {
-                ReadKind.START -> NextContent("Start here", colors.primary, chapterName(e), startReason(d.start, d.startAfter, invite = true, pathAtLevel = d.pathAtLevel) ?: seriesLine(e, c), open, alt, altClick)
+                ReadKind.START -> NextContent(
+                    "Start here",
+                    colors.primary,
+                    chapterName(e),
+                    startReason(d.start, d.startAfter, invite = true, pathAtLevel = d.pathAtLevel) ?: seriesLine(e, c),
+                    open,
+                    alt,
+                    altClick,
+                    premise = premise,
+                )
                 ReadKind.CONTINUE -> NextContent(
                     continueTag(c.resumePage, c.pages),
                     colors.primary,
@@ -616,8 +630,9 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     alt,
                     altClick,
                     unreadKana = d.unreadKana,
+                    premise = premise,
                 )
-                ReadKind.NEXT -> NextContent("Next", colors.primary, chapterName(e), seriesLine(e, c), open, alt, altClick)
+                ReadKind.NEXT -> NextContent("Next", colors.primary, chapterName(e), seriesLine(e, c), open, alt, altClick, premise = premise)
                 // Added behind where you'd read to (#374): new, not a step back.
                 // A story you'd finished that carries on: "New chapters · Sora's First Term continues".
                 // One moved into a story you'd passed stays marked until read, so isn't "just" added (#570).

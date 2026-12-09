@@ -376,10 +376,22 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                     val style = MaterialTheme.typography.bodyMedium
                     val color = MaterialTheme.colorScheme.onSurfaceVariant
                     val modifier = Modifier.align(Alignment.Center).verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 4.dp)
-                    if (romaji) {
-                        RomajiText(line, reading.unreadKana, style.copy(color = color), modifier.fillMaxWidth(), Alignment.CenterHorizontally)
+                    @Composable fun Help(modifier: Modifier) {
+                        if (romaji) {
+                            RomajiText(line, reading.unreadKana, style.copy(color = color), modifier.fillMaxWidth(), Alignment.CenterHorizontally)
+                        } else {
+                            Text(line, style = style, color = color, textAlign = TextAlign.Center, modifier = modifier)
+                        }
+                    }
+                    // Before a story's first line, the first time: who's telling it and why (#1286), in ink over the help.
+                    val premise = state.chapter?.takeIf { reading.lesson == null && it.chapter.number == 1 && reading.story.readAt == null }?.series?.premise
+                    if (premise != null) {
+                        Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(premise, style = style, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+                            Help(Modifier)
+                        }
                     } else {
-                        Text(line, style = style, color = color, textAlign = TextAlign.Center, modifier = modifier)
+                        Help(modifier)
                     }
                 }
                 o.sentence -> {
