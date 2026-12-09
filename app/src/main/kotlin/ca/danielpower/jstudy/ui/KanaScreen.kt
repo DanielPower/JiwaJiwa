@@ -105,11 +105,11 @@ private fun KanaIntro(step: KanaStep.Intro, vm: AppViewModel) {
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(
+            MarkedText(
                 step.line,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 8.dp),
+                MaterialTheme.typography.bodyLarge,
+                MaterialTheme.colorScheme.onSurfaceVariant,
+                Modifier.padding(bottom = 8.dp),
             )
             for (unit in step.units) IntroRow(unit, step.examples[unit.text], step.likes[unit.text]) { vm.sayKana(unit.text) }
             if (step.looks.isNotEmpty()) LookAlike(step.looks, vm::sayKana)
@@ -248,27 +248,20 @@ private const val DAKUTEN = "dakuten"
 private const val HANDAKUTEN = "handakuten"
 
 /**
- * ゛ (two strokes) or ゜ (a ring) at the top right of a faint kana-sized box, where
- * they sit on a kana, so they don't read as a quote mark beside the text (#360).
+ * ゛ (two strokes) or ゜ (a ring) alone, as bare marks in ink, a little above the middle of the
+ * line as they sit on a kana, so they don't read as a quote mark beside the text (#360).
+ * No box around them: as one it read as a missing character (#1319).
  */
 @Composable
 private fun MarkGlyph(ink: Color, round: Boolean) {
-    val faint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
     Canvas(Modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
         val stroke = h * 0.11f
-        drawRoundRect(
-            faint,
-            topLeft = Offset(w * 0.06f, h * 0.14f),
-            size = Size(w * 0.68f, h * 0.8f),
-            cornerRadius = CornerRadius(h * 0.06f),
-            style = Stroke(h * 0.045f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(h * 0.09f, h * 0.06f))),
-        )
         if (round) {
-            drawCircle(ink, radius = w * 0.11f, center = Offset(w * 0.8f, h * 0.2f), style = Stroke(stroke * 0.8f))
+            drawCircle(ink, radius = w * 0.11f, center = Offset(w * 0.5f, h * 0.2f), style = Stroke(stroke * 0.8f))
         } else {
-            for (x in listOf(0.68f, 0.88f)) {
+            for (x in listOf(0.36f, 0.58f)) {
                 drawLine(ink, Offset(w * x, h * 0.02f), Offset(w * (x + 0.08f), h * 0.36f), stroke, StrokeCap.Round)
             }
         }

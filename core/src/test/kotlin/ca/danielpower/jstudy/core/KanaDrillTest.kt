@@ -277,6 +277,16 @@ class KanaDrillTest {
     }
 
     @Test
+    fun `a katakana or voiced hiragana intro says the scripts take turns, once plain hiragana is behind and the other script has kana left`() {
+        val plain = KanaCourse.plainHiragana
+        val state = none().copy(progress = plain.associateWith { KanaProgress(it, KanaStage.CLEAR, introducedDay = day - 5, lastDay = day - 1) })
+        assertEquals("The five vowels. Tap one to hear it. Katakana and hiragana days take turns: tomorrow's new kana are hiragana.", state.introLine("ア"))
+        assertEquals("The k row with ゛: k becomes g. Tap one to hear it. Hiragana and katakana days take turns: tomorrow's new kana are katakana.", state.introLine("が"))
+        // Plain hiragana come before the turns start.
+        assertEquals("The k row: k + each vowel. Tap one to hear it.", none().introLine("か"))
+    }
+
+    @Test
     fun `a set's intro names its row and the kana that bend it`() {
         val lines = KanaCourse.sets.map { KanaCourse.introLine(it) }
         assertEquals("The five vowels. Tap one to hear it.", lines[0])
