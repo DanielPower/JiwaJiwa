@@ -6,12 +6,13 @@ import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.CardsDue
 import ca.danielpower.jstudy.core.Direction
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The due count leaves out learning cards a sitting would only wait for (#940). */
+/** The due count takes a learning card once it's due, not before (#940, #1297). */
 @RunWith(RobolectricTestRunner::class)
 class LearningDueCountTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
@@ -31,28 +32,59 @@ class LearningDueCountTest {
     }
 
     @Test
-    fun learningCardsWithinTheLearnAheadWindowAreCounted() {
-        learning(1, dueIn = 5 * 60_000L)
-        learning(2, dueIn = 19 * 60_000L)
+    fun learningCardsCountOnceTheirTimeComes() {
+        learning(1, dueIn = 0)
+        learning(2, dueIn = -5 * 60_000L)
+        // Within the learn-ahead window, a sitting would show it, but outside one it isn't due yet (#1297).
+        learning(3, dueIn = 5 * 60_000L)
         assertEquals(2, repo.cardsDue(now))
+        assertEquals(3, repo.cardsDue(now + 5 * 60_000L))
     }
 
     @Test
     fun learningCardsFurtherOffAreNotCountedAsDue() {
         learning(1, dueIn = 35 * 60_000L)
-        learning(2, dueIn = 5 * 60_000L)
+        learning(2, dueIn = -60_000L)
         assertEquals(1, repo.cardsDue(now))
+    }
+
+    @Test
+    fun aCardADoneForNowSittingLeftForLaterIsntDueUntilItsTimeComes() {
+        // The last card, answered Right at its first step: the sitting ends as done for now (#1291).
+        learning(1, dueIn = -60_000L)
+        val session = repo.session(now)
+        val card = session.next(now)!!
+        val (answer, _) = repo.answer(card, true, now)
+        session.answered(answer.card, repo.endOfToday(now))
+        assertNull(session.next(now + 1_000))
+        assertEquals(1, session.leftForLater)
+        // Home, the badge and Today's practice don't offer it straight back.
+        assertEquals(0, repo.cardsDue(now + 1_000))
+        assertEquals(0, repo.cardSteps(now + 1_000).words)
+        // Once its step falls due, it's counted, and a sitting asks it.
+        val due = answer.card.dueAt
+        assertEquals(1, repo.cardsDue(due))
+        assertEquals(1, repo.cardSteps(due).words)
+        assertEquals(card.id, repo.session(due).next(due)!!.id)
+    }
+
+    @Test
+    fun aSittingStillShowsALearningCardWithinTheLearnAheadWindow() {
+        // Inside a sitting, learn-ahead works as before: Home doesn't count it, but Review shows it.
+        learning(1, dueIn = 5 * 60_000L)
+        assertEquals(0, repo.cardsDue(now))
+        assertEquals(1L, repo.session(now).next(now)!!.wordId)
     }
 
     @Test
     fun homesEstimateSplitsTheDueCardsByLearningStep() {
         // A word at its first step, one past it, one relearning and a review: the estimate counts each by its steps (#1114).
-        learning(1, dueIn = 5 * 60_000L)
-        learning(2, dueIn = 10 * 60_000L, step = 1)
-        learning(3, dueIn = 5 * 60_000L, state = CardState.RELEARNING)
+        learning(1, dueIn = -5 * 60_000L)
+        learning(2, dueIn = 0, step = 1)
+        learning(3, dueIn = -5 * 60_000L, state = CardState.RELEARNING)
         learning(4, dueIn = -86_400_000L, state = CardState.REVIEW, step = null)
-        // Past the learn-ahead window, it's in none of them, as it isn't in the due count.
-        learning(5, dueIn = 35 * 60_000L, step = 1)
+        // Not due yet, it's in none of them, as it isn't in the due count (#1297).
+        learning(5, dueIn = 10 * 60_000L, step = 1)
         val steps = repo.cardSteps(now)
         assertEquals(CardsDue(fresh = 1, stepped = 1, settled = 2), steps)
         assertEquals(repo.cardsDue(now), steps.words)
