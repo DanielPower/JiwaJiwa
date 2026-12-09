@@ -4,7 +4,7 @@
   "senses": {"信号": 2, "注意": 2},
   "paragraphs": [
     [["その日の夜。", "That night."], ["ユキは、テーブルで、教習所の本を読んでいる。", "Yuki was at the table, reading her driving school book."], ["明日も、教習所のクラスがある。", "She had another class at the driving school tomorrow."]],
-    [["ミホ|「何の勉強？」", "\"What are you studying?\""], ["ユキ|「信号。」", "\"Traffic lights.\""]],
+    [["ミホ|「勉強中？何の勉強？」", "\"Studying? What for?\""], ["ユキ|「信号。」", "\"Traffic lights.\""]],
     [["ユキ|「赤は、止まる。青は、行ってもいい。」", "\"Red is stop. Blue means you can go.\""], ["ミホ|「でも、信号の青、本当は、青くないよね。」", "\"But the 'blue' light isn't really blue, is it?\""]],
     [["ケンタ|「みんな、青って言うけどね。」", "\"Everyone calls it blue, though.\""], ["ソラ|「北海道でも、青でした。変ですね。」", "\"It was blue in Hokkaido too. Funny, isn't it?\""]],
     {"note": "A green traffic light is 青, blue, in Japanese. Long ago 青 covered green too, and the name stuck; Japan's lights are a bluish green to match it."},
