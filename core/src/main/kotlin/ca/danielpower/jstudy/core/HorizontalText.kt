@@ -362,7 +362,7 @@ object HorizontalText {
      * than start a line with closing punctuation or end one with an opening
      * bracket, the words before the break move down too, as long as some of
      * the line stays behind and the next one still fits. A word wider than a
-     * line gets a line of its own.
+     * line gets a line of its own; the reader shrinks it first ([shrink]).
      * When no word can move down, closing punctuation hangs up to [hang]
      * past the end even beyond the margin, so 「いらっしゃいませ！」 never
      * leaves its 」 alone on the next line.
@@ -403,6 +403,49 @@ object HorizontalText {
             x += word.width
         }
         return starts.mapIndexed { i, s -> s until (starts.getOrNull(i + 1) ?: words.size) }
+    }
+
+    /**
+     * How much each of [words] is drawn shrunk (1 for most) so that none runs off the screen (#1346). Lines break
+     * only between words, so a word wider than a line (いらっしゃいませ at the largest text) used to get a line of
+     * its own and run past the edge. Now it shrinks to fit a line [room] wide, together with what can't be parted
+     * from it, an opening bracket before it and closing punctuation after it, all shrunk alike, so
+     * 「いらっしゃいませ！」 fits whole and its 」 stays inside the line rather than hanging near the screen's edge.
+     * A note's marker ([FlowWord.glued]) keeps its size. Never shrunk by more than [MIN_SCALE].
+     */
+    fun shrink(words: List<FlowWord>, room: Float): List<Float> {
+        val scales = MutableList(words.size) { 1f }
+        var start = 0
+        while (start < words.size) {
+            // The words no line may part.
+            var end = start
+            while (end < words.lastIndex && (words[end + 1].glued || !Kinsoku.mayBreak(words[end].text, words[end + 1].text))) end++
+            val run = start..end
+            val fixed = run.filter { words[it].glued }.sumOf { words[it].width.toDouble() }.toFloat()
+            val last = run.last { !words[it].glued }.let { if (words.getOrNull(it + 1)?.let { n -> Kinsoku.mayHang(n.text) } == true) 0f else words[it].overhang }
+            val own = run.filter { !words[it].glued }.sumOf { words[it].width.toDouble() }.toFloat() + last
+            if (own > 0f && own + fixed > room) {
+                val scale = ((room - fixed) / own).coerceIn(MIN_SCALE, 1f)
+                for (i in run) if (!words[i].glued) scales[i] = scale
+            }
+            start = end + 1
+        }
+        return scales
+    }
+
+    /** The least a word is shrunk to ([shrink]): a word that would need more is too long for any screen to matter. */
+    const val MIN_SCALE = 0.4f
+
+    /**
+     * The narrowest line a word in a paragraph may have to itself, [maxWidth] wide, its speaker's name [column]
+     * wide: the whole width for narration; for a quote, a character ([em]) less, as its wrapped lines start a
+     * character in once its name goes above it ([spoken]), which a word too wide beside the name makes it do.
+     * [sentences] (a warm-up's, [sentenceLines]) may stay beside the name, so they keep clear of it too.
+     */
+    fun wordRoom(maxWidth: Float, column: Float, em: Float, sentences: Boolean = false): Float = when {
+        column <= 0f -> maxWidth
+        sentences -> maxWidth - column - em
+        else -> maxWidth - em
     }
 
     /** Pages of this many lines or fewer are large text's, where a page's leftover room is worth filling (#955); normal pages break between paragraphs only. */
