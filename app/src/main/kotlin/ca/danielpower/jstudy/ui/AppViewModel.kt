@@ -213,6 +213,13 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     // Made before anything is shown: it reads the chapter to reopen from [saved] before it's cleared.
     private val readerFlow: ReaderFlow = ReaderFlow(host, saved)
 
+    /**
+     * The time everything here goes by: the phone's, or a test's that steps through days (IntroPathBundledTest,
+     * #1267). Declared before [init] on purpose: its IO coroutine can reach [now] before the constructor has run
+     * on past it, and a clock not yet set is null (#1340).
+     */
+    internal var clock: () -> Long = System::currentTimeMillis
+
     init {
         launchIo {
             repo = Repository.get(getApplication())
@@ -267,9 +274,6 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             }
         }
     }
-
-    /** The time everything here goes by: the phone's, or a test's that steps through days (IntroPathBundledTest, #1267). */
-    internal var clock: () -> Long = System::currentTimeMillis
 
     private fun now() = clock()
 
