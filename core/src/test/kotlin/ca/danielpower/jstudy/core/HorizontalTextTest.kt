@@ -421,13 +421,12 @@ class HorizontalTextTest {
     }
 
     @Test
-    fun `never overhangs a kanji, romaji or more than half a kana`() {
+    fun `never overhangs a kanji, a reading or more than half a kana`() {
         // Before another kanji (its furigana shown or not), the reading keeps its own room.
         assertEquals(listOf(1.5f, 1f), widths(listOf(RubyBox(1f, 1.5f, bare = false), RubyBox(1f, 0f, bare = false))))
         // Over a narrow kana, only half of it.
         assertEquals(listOf(1.75f), widths(listOf(RubyBox(1f, 2f, bare = false)), after = 0.5f))
-        // Romaji keeps its own room, and nothing overhangs it.
-        assertEquals(listOf(1.5f), widths(listOf(RubyBox(1f, 1.5f, bare = false, romaji = true)), after = 1f))
+        // Nothing overhangs romaji.
         assertEquals(listOf(1.5f, 1f), widths(listOf(RubyBox(1f, 1.5f, bare = false), RubyBox(1f, 1f, bare = false, romaji = true))))
     }
 
@@ -441,8 +440,103 @@ class HorizontalTextTest {
         // Only the word's first piece looks back past the word, and never by more than half a character.
         assertEquals(listOf(1f, 1.5f), RubyFit.places(listOf(RubyBox(1f, 0f, bare = false), RubyBox(1f, 1.5f, bare = false)), em = 1f, before = 1f).map { it.width })
         assertEquals(listOf(RubyPlace(2f, 0.5f)), RubyFit.places(listOf(RubyBox(1f, 3f, bare = false)), em = 1f, after = 1f, before = 1f))
-        // Romaji still keeps its own room.
-        assertEquals(listOf(1.5f), RubyFit.places(listOf(RubyBox(1f, 1.5f, bare = false, romaji = true)), em = 1f, before = 1f).map { it.width })
+        // Romaji too, keeping clear of half the kana (#1301).
+        assertEquals(listOf(1.25f), RubyFit.places(listOf(RubyBox(1f, 1.5f, bare = false, romaji = true)), em = 1f, before = 1f).map { it.width })
+    }
+
+    // "tamago" over 卵, with text a character 1 wide: half a character past it on each side.
+    private val egg = RubyBox(1f, 2f, bare = false, romaji = true)
+
+    @Test
+    fun `lets romaji overhang the kana either side instead of opening space round its kanji`() {
+        // Between two kana, all of it over them: 卵 is as wide as any character, so no gap reads as a word space (#1301).
+        val wide = RubyBox(1f, 1.5f, bare = false, romaji = true)
+        assertEquals(listOf(RubyPlace(1f, 0f)), RubyFit.places(listOf(wide), em = 1f, after = 1f, before = 1f))
+        // Its own okurigana, too.
+        assertEquals(listOf(1f, 1f, 1f), widths(listOf(RubyBox(1f, 0f, bare = true), wide, RubyBox(1f, 0f, bare = true))))
+        // At a line's start, nothing before it: the space is on that side only.
+        assertEquals(listOf(RubyPlace(1.25f, 0.25f)), RubyFit.places(listOf(wide), em = 1f, after = 1f))
+        assertEquals(0.25f, RubyFit.overhang(listOf(wide), em = 1f, after = 1f))
+    }
+
+    @Test
+    fun `romaji overhangs a kana by half of it less a gap, so a reading over its far side never touches it`() {
+        // Over が, at most 0.5 - 0.125: the rest is space beside 卵.
+        assertEquals(listOf(RubyPlace(1.25f, 0.125f)), RubyFit.places(listOf(egg), em = 1f, after = 1f, before = 1f))
+        assertEquals(0.375f, RubyFit.overhang(listOf(egg), em = 1f, after = 1f))
+        // A narrow kana gives less, and a hidden kanji before it a quarter less the gap.
+        assertEquals(listOf(RubyPlace(1.75f, 0.375f)), RubyFit.places(listOf(egg), em = 1f, after = 0.5f, before = 0.5f))
+        // Never more than half a character, however wide the punctuation.
+        assertEquals(listOf(RubyPlace(1f, 0f)), RubyFit.places(listOf(egg), em = 1f, after = 3f, before = 3f))
+    }
+
+    @Test
+    fun `romaji overhangs a reading's kanji or kana only where that reading leaves room, keeping the gap`() {
+        val furigana = RubyBox(1f, 0.5f, bare = false)
+        // Its own kanji's furigana after it, or more romaji: all its room is its own.
+        assertEquals(listOf(1.5f, 1f), widths(listOf(RubyBox(1f, 1.5f, bare = false, romaji = true), furigana)))
+        assertEquals(listOf(1.5f, 1.5f), widths(listOf(RubyBox(1f, 1.5f, bare = false, romaji = true), RubyBox(1f, 1.5f, bare = false, romaji = true))))
+        // A word before it ending in a kanji whose furigana leaves 0.25 free: 0.125 of it, keeping the gap.
+        val sides = RubyFit.line(listOf(listOf(furigana), listOf(egg), listOf(RubyBox(1f, 0f, bare = true))), em = 1f, end = 0f)
+        assertEquals(0.5f, sides[1].before)
+        assertEquals(listOf(RubyPlace(1.5f, 0.375f)), RubyFit.places(listOf(egg), em = 1f, before = sides[1].before, after = sides[1].after))
+        // One whose reading is as wide as it, none.
+        assertEquals(0f, RubyFit.line(listOf(listOf(RubyBox(1f, 1f, bare = false)), listOf(egg)), em = 1f, end = 0f)[1].before)
+        // Starting a line, it may hang into the margin, as over a kana, but furigana doesn't.
+        assertEquals(1f, RubyFit.line(listOf(listOf(egg)), em = 1f, end = 0f, lead = 1f)[0].before)
+        assertEquals(0f, RubyFit.line(listOf(listOf(furigana)), em = 1f, end = 0f, lead = 1f)[0].before)
+        // Nor a hidden reading after it, which lines aren't broken with.
+        assertEquals(0f, RubyFit.line(listOf(listOf(egg), listOf(RubyBox(1f, 0f, bare = false))), em = 1f, end = 0f)[0].after)
+    }
+
+    @Test
+    fun `a word's romaji keeps a gap from the next word's reading`() {
+        val furigana = RubyBox(1f, 1.5f, bare = false)
+        val ga = RubyBox(1f, 0.6f, bare = false, romaji = true)
+        // Romaji before romaji, furigana before romaji, romaji before furigana: the gap, less what's free over the next.
+        assertEquals(0.125f, RubyFit.clear(egg, egg, em = 1f))
+        assertEquals(0.125f, RubyFit.clear(furigana, egg, em = 1f))
+        assertEquals(0.125f, RubyFit.clear(egg, furigana, em = 1f))
+        assertEquals(0.075f, RubyFit.clear(egg, RubyBox(1f, 0.9f, bare = false, romaji = true), em = 1f), 1e-6f)
+        // "ga" leaves 0.2 free over が: romaji before it may run 0.075 into that, furigana nothing.
+        assertEquals(-0.075f, RubyFit.clear(egg, ga, em = 1f), 1e-6f)
+        assertEquals(0f, RubyFit.clear(furigana, ga, em = 1f))
+        assertEquals(listOf(RubyPlace(1.925f, 0.5f)), RubyFit.places(listOf(egg), em = 1f, clear = RubyFit.clear(egg, ga, em = 1f)).map { it.copy(width = Math.round(it.width * 1000) / 1000f) })
+        // A quarter of a character at most, however much is free.
+        assertEquals(-0.25f, RubyFit.clear(egg, RubyBox(2f, 0.5f, bare = false, romaji = true), em = 1f))
+        // A kana, a hidden reading or furigana beside furigana keep nothing.
+        assertEquals(0f, RubyFit.clear(egg, RubyBox(1f, 0f, bare = true), em = 1f))
+        assertEquals(0f, RubyFit.clear(egg, RubyBox(1f, 0f, bare = false), em = 1f))
+        assertEquals(0f, RubyFit.clear(furigana, furigana, em = 1f))
+        // 卵 卵: the first's box takes the gap after its reading, and line breaking measures it so.
+        val fits = RubyFit.flow(listOf(listOf(egg), listOf(egg)), em = 1f)
+        assertEquals(listOf(RubyPlace(2.125f, 0.5f)), fits[0].places)
+        assertEquals(listOf(RubyPlace(2f, 0.5f)), fits[1].places)
+        // Furigana before romaji keeps it too, even when it's narrower than its kanji but leaves too little free.
+        assertEquals(listOf(RubyPlace(1.075f, 0f)), RubyFit.places(listOf(RubyBox(1f, 0.9f, bare = false)), em = 1f, clear = 0.125f))
+    }
+
+    @Test
+    fun `tightens romaji only where overhanging can't cover it`() {
+        // Wide enough to open space: set tight, 1.75 not 2, it fits over the kana either side after all.
+        val tight = egg.copy(tight = 1.75f)
+        assertEquals(listOf(RubyPlace(1f, 0f, tight = true)), RubyFit.places(listOf(tight), em = 1f, after = 1f, before = 1f))
+        assertEquals(0.375f, RubyFit.overhang(listOf(tight), em = 1f, after = 1f))
+        // Tighter still is too tight: what's left is space.
+        assertEquals(listOf(RubyPlace(1.125f, 0.0625f, tight = true)), RubyFit.places(listOf(egg.copy(tight = 1.875f)), em = 1f, after = 1f, before = 1f))
+        // Covered by the kana either side: its own spacing.
+        val fits = RubyBox(1f, 1.5f, bare = false, romaji = true, tight = 1.4f)
+        assertEquals(listOf(RubyPlace(1f, 0f)), RubyFit.places(listOf(fits), em = 1f, after = 1f, before = 1f))
+        // Not measured tight, or furigana: never tightened.
+        assertEquals(listOf(RubyPlace(1.25f, 0.125f)), RubyFit.places(listOf(egg), em = 1f, after = 1f, before = 1f))
+        assertEquals(false, RubyFit.places(listOf(RubyBox(1f, 3f, bare = false, tight = 2f)), em = 1f).single().tight)
+        // Decided where it's drawn: 1.625 fits between two kana, but at a line's start it's set tight, and lines are
+        // broken for its reading running on past the word as far as it would drawn loose.
+        val start = RubyBox(1f, 1.625f, bare = false, romaji = true, tight = 1.375f)
+        assertEquals(listOf(RubyPlace(1f, 0f)), RubyFit.places(listOf(start), em = 1f, after = 1f, before = 1f))
+        val alone = RubyFit.word(listOf(start), em = 1f, after = 1f)
+        assertEquals(listOf(RubyPlace(1.1875f, 0.1875f, tight = true)), alone.places)
+        assertEquals(0.3125f, alone.overhang)
     }
 
     @Test
@@ -574,18 +668,42 @@ class HorizontalTextTest {
         val random = kotlin.random.Random(1217)
         val pieces = listOf(hidden, kana, RubyBox(22f, 30f, bare = false), RubyBox(22f, 20f, bare = false), RubyBox(44f, 50f, bare = false),
             RubyBox(66f, 30f, bare = false), RubyBox(22f, 40f, bare = false), RubyBox(22f, 15f, bare = false, romaji = true), RubyBox(11f, 0f, bare = true),
-            RubyBox(22f, 32f, bare = false), RubyBox(22f, 25f, bare = false))
-        repeat(2000) {
+            RubyBox(22f, 32f, bare = false), RubyBox(22f, 25f, bare = false),
+            RubyBox(22f, 36f, bare = false, romaji = true, tight = 33f), RubyBox(22f, 60f, bare = false, romaji = true, tight = 54f),
+            RubyBox(22f, 26f, bare = false, romaji = true), RubyBox(44f, 70f, bare = false, romaji = true, tight = 64f))
+        repeat(4000) {
             val words = List(random.nextInt(1, 7)) { List(random.nextInt(1, 4)) { pieces.random(random) } }
             val end = random.nextInt(0, 2) * 22f
-            val sides = RubyFit.line(words, em = 22f, end = end, room = random.nextInt(0, 3) * 5f)
+            val endClear = random.nextInt(0, 2) * 2.75f
+            val sides = RubyFit.line(words, em = 22f, end = end, room = random.nextInt(0, 3) * 5f, endClear = endClear)
             words.forEachIndexed { i, word ->
                 val after = words.getOrNull(i + 1)?.let { RubyFit.after(it.first()) } ?: end
-                val broken = RubyFit.word(word, em = 22f, after = after)
-                val drawn = RubyFit.word(word, em = 22f, after = sides[i].after, before = sides[i].before, push = sides[i].push, pull = sides[i].pull)
+                val clear = words.getOrNull(i + 1)?.let { RubyFit.clear(word.last(), it.first(), em = 22f) } ?: endClear
+                val broken = RubyFit.word(word, em = 22f, after = after, clear = clear)
+                if (i < words.lastIndex) assertEquals(broken, RubyFit.flow(words, em = 22f)[i])
+                val drawn = RubyFit.word(word, em = 22f, after = sides[i].after, before = sides[i].before, push = sides[i].push, pull = sides[i].pull, clear = sides[i].clear)
                 assertTrue(drawn.width <= broken.width, "$words: word $i drawn ${drawn.width}, broken ${broken.width}")
                 // Past the line's end only into the room it leaves.
                 if (i == words.lastIndex) assertTrue(drawn.overhang <= maxOf(broken.overhang, 10f), "$words: last reading runs on ${drawn.overhang}")
+            }
+            // Romaji never touches another reading: a gap from the next word's, and from one across a kana.
+            val readings = ArrayList<Triple<Pair<Int, Int>, ClosedFloatingPointRange<Float>, Boolean>>()
+            var x = 0f
+            words.forEachIndexed { i, word ->
+                val fit = RubyFit.word(word, em = 22f, after = sides[i].after, before = sides[i].before, push = sides[i].push, pull = sides[i].pull, clear = sides[i].clear)
+                word.forEachIndexed { n, piece ->
+                    val place = fit.places[n]
+                    val ruby = if (place.tight) piece.tight else piece.ruby
+                    val left = x + place.baseAt + (piece.base - ruby) / 2 + place.shift
+                    if (ruby > 0f) readings += Triple(i to n, left..left + ruby, piece.romaji)
+                    x += place.width
+                }
+            }
+            readings.zipWithNext { (a, ra, romajiA), (b, rb, romajiB) ->
+                if (!romajiA && !romajiB) return@zipWithNext
+                val touching = a.first == b.first && a.second + 1 == b.second
+                val least = if (touching) 0f else 22f * RubyFit.GAP
+                assertTrue(rb.start - ra.endInclusive >= least - 1e-3f, "$words: readings $a and $b ${rb.start - ra.endInclusive} apart")
             }
         }
     }
@@ -659,7 +777,7 @@ class HorizontalTextTest {
         assertEquals(RubyPlace(1f, 0f, 0.5f), RubyFit.places(listOf(RubyBox(1f, 1f, bare = false, romaji = true, runsOn = true)), em = 1f, after = 1f)[0])
         // With nothing bare after it, it's set as any romaji: centred, the っ widened to hold it.
         assertEquals(RubyPlace(2.5f, 0.75f), RubyFit.places(listOf(tsu), em = 1f)[0])
-        // Other romaji never overhangs.
-        assertEquals(RubyPlace(2.5f, 0.75f), RubyFit.places(listOf(tsu.copy(runsOn = false)), em = 1f, after = 2f)[0])
+        // Other romaji overhangs the kana after it only as any romaji does: half a character at most (#1301).
+        assertEquals(RubyPlace(2f, 0.75f), RubyFit.places(listOf(tsu.copy(runsOn = false)), em = 1f, after = 2f)[0])
     }
 }

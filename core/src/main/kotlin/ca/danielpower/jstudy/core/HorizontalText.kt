@@ -13,17 +13,20 @@ class FlowWord(val text: String, val width: Float, val glued: Boolean = false, v
 /**
  * A piece of a word as drawn: its text's width and its reading's (0 when the
  * reading is hidden or it has none). A [bare] piece has no reading at all
- * (kana, punctuation), so a reading beside it may overhang it; [romaji]
- * is read sound by sound, so it never overhangs, except a [runsOn] っ's
- * over the kana it doubles ([RubyPiece.runsOn]).
+ * (kana, punctuation), so a reading beside it may overhang it. [romaji] may
+ * overhang only what draws no reading, and keeps clear of any reading beside
+ * it ([RubyFit.GAP]); [tight] is its width set with [RubyFit.TIGHT_SPACING],
+ * or 0 where it isn't measured that way, so it's never tightened. A [runsOn]
+ * っ's romaji runs on over the kana it doubles ([RubyPiece.runsOn]).
  */
-data class RubyBox(val base: Float, val ruby: Float, val bare: Boolean, val romaji: Boolean = false, val runsOn: Boolean = false)
+data class RubyBox(val base: Float, val ruby: Float, val bare: Boolean, val romaji: Boolean = false, val runsOn: Boolean = false, val tight: Float = 0f)
 
 /**
  * Where a piece sits in its word: how wide it is, and how far in its text starts. Its reading is centred on its
  * text, or [shift] to the right of that (left where it's negative), to make room for a reading beside it ([RubyFit.line]).
+ * A [tight] reading is romaji drawn with [RubyFit.TIGHT_SPACING], [RubyBox.tight] wide.
  */
-data class RubyPlace(val width: Float, val baseAt: Float, val shift: Float = 0f)
+data class RubyPlace(val width: Float, val baseAt: Float, val shift: Float = 0f, val tight: Boolean = false)
 
 /**
  * A word's pieces placed ([RubyFit.word]), drawn a whole pixel at a time:
@@ -46,8 +49,11 @@ data class LabelFit(val places: List<RubyPlace>, val lead: Int, val width: Int)
 fun RubyPiece.drawsRuby(showRuby: Boolean) = romaji || (showRuby && ruby != null)
 
 /** A piece measured for [RubyFit], its text [base] and its reading [ruby] wide: a hidden reading takes no room. */
-fun RubyPiece.box(base: Int, ruby: Int, showRuby: Boolean) =
-    RubyBox(base.toFloat(), if (drawsRuby(showRuby)) ruby.toFloat() else 0f, bare = this.ruby == null && !romaji, romaji = romaji, runsOn = runsOn)
+fun RubyPiece.box(base: Int, ruby: Int, showRuby: Boolean, tight: Int = 0) =
+    RubyBox(
+        base.toFloat(), if (drawsRuby(showRuby)) ruby.toFloat() else 0f, bare = this.ruby == null && !romaji, romaji = romaji, runsOn = runsOn,
+        tight = if (romaji) tight.toFloat() else 0f,
+    )
 
 /**
  * How a word's pieces are set. A reading wider than its kanji (たまご over 卵)
@@ -59,6 +65,14 @@ fun RubyPiece.box(base: Int, ruby: Int, showRuby: Boolean) =
  * On the left it may also overhang the word before it, by [before] (#1170):
  * じゅう over 中 in 一日中 sits partly over 日, whose reading is hidden,
  * rather than push 中 away from it.
+ *
+ * Romaji does the same (#1301): "tamago" over 卵 overhangs the kana either
+ * side rather than open space round 卵 that reads as a word space. It
+ * overhangs only what draws no reading (kana, punctuation, a kanji whose
+ * reading is hidden), never a kanji's furigana or another romaji, and keeps
+ * [GAP] clear of any reading beside it, so a reading never runs into the next
+ * word's. Only where that can't cover it is it set [TIGHT_SPACING], and only
+ * then does the space beside the kanji open.
  */
 object RubyFit {
     /**
@@ -69,24 +83,38 @@ object RubyFit {
      */
     const val LETTER_SPACING = 0.5f
 
+    /** The letter spacing, in sp, of romaji too wide for its text to fit by overhanging alone: a little tighter than [LETTER_SPACING]. */
+    const val TIGHT_SPACING = -0.25f
+
+    /** The least room romaji keeps from a reading beside it, in ems of the text: about a word space in the romaji. */
+    const val GAP = 0.125f
+
     /**
      * Each piece's place, with text [em] wide a character; [after] is the bare kana starting the next word,
      * and [before] the end of the word before that draws no reading (kana, or a kanji whose reading is hidden).
      * Where the reading before runs [push] over the first kanji, its reading moves right to clear it; [pull] moves
-     * the last kanji's reading left ([line], #1217).
+     * the last kanji's reading left ([line], #1217). The last reading keeps [clear] from the next word's reading.
      */
-    fun places(pieces: List<RubyBox>, em: Float, after: Float = 0f, before: Float = 0f, push: Float? = null, pull: Float = 0f): List<RubyPlace> =
+    fun places(
+        pieces: List<RubyBox>, em: Float, after: Float = 0f, before: Float = 0f, push: Float? = null, pull: Float = 0f, clear: Float = 0f,
+    ): List<RubyPlace> =
         pieces.mapIndexed { n, piece ->
+            val prev = if (n == 0) before else pieces[n - 1].takeIf { it.bare }?.base ?: 0f
+            val keep = if (n == pieces.lastIndex) clear else 0f
+            // A reading kept clear of the next word's overhangs nothing of it.
+            val next = pieces.getOrNull(n + 1)?.let { if (it.bare) it.base else 0f } ?: if (keep > 0f) 0f else after
             if (piece.romaji) {
                 val extra = piece.ruby - piece.base
                 if (piece.runsOn && n == pieces.lastIndex && after > 0f) {
                     // A word-final っ's romaji says the kana after it too ("ccha" before ちゃ), so it's centred over the
-                    // pair, never starting before the っ, and runs on over that kana (#1289).
+                    // pair, never starting before the っ, and runs on over that kana (#1289): that kana's own sound, so
+                    // it takes all of it, not half less the gap.
                     val start = maxOf(0f, (piece.base + after - piece.ruby) / 2)
                     return@mapIndexed RubyPlace(maxOf(piece.base, piece.ruby - after), 0f, start + extra / 2)
                 }
-                val width = maxOf(piece.base, piece.ruby)
-                return@mapIndexed RubyPlace(width, (width - piece.base) / 2)
+                val loose = romaji(piece.base, piece.ruby, em, prev, next, keep)
+                val tight = piece.tight > 0f && piece.tight < piece.ruby && loose.width > piece.base
+                return@mapIndexed romaji(piece.base, if (tight) piece.tight else piece.ruby, em, prev, next, keep).copy(tight = tight)
             }
             // How far the reading runs past its kanji on each side, centred and then moved.
             val half = (piece.ruby - piece.base) / 2
@@ -96,36 +124,86 @@ object RubyFit {
                 n == pieces.lastIndex && pull > 0f -> -pull
                 else -> 0f
             }
-            val prev = if (n == 0) before else pieces[n - 1].takeIf { it.bare }?.base ?: 0f
-            val next = pieces.getOrNull(n + 1)?.let { if (it.bare) it.base else 0f } ?: after
-            if (shift == 0f) {
+            val place = if (shift == 0f) {
                 // As line breaking sets it, to the last bit, so a word drawn as broken is exactly as wide.
                 val extra = piece.ruby - piece.base
-                if (extra <= 0f) return@mapIndexed RubyPlace(piece.base, 0f)
-                val left = minOf(extra / 2, em / 2, prev / 2)
-                val right = minOf(extra / 2, em / 2, next / 2)
-                return@mapIndexed RubyPlace(piece.base + extra - left - right, extra / 2 - left)
+                if (extra <= 0f) RubyPlace(piece.base, 0f) else {
+                    val left = minOf(extra / 2, em / 2, prev / 2)
+                    val right = minOf(extra / 2, em / 2, next / 2)
+                    RubyPlace(piece.base + extra - left - right, extra / 2 - left)
+                }
+            } else {
+                val out = maxOf(half - shift, 0f)
+                val on = maxOf(half + shift, 0f)
+                val left = minOf(out, em / 2, prev / 2)
+                val right = minOf(on, em / 2, next / 2)
+                RubyPlace(piece.base + out - left + on - right, out - left, shift)
             }
-            val out = maxOf(half - shift, 0f)
-            val on = maxOf(half + shift, 0f)
-            val left = minOf(out, em / 2, prev / 2)
-            val right = minOf(on, em / 2, next / 2)
-            RubyPlace(piece.base + out - left + on - right, out - left, shift)
+            if (keep <= 0f || piece.ruby == 0f) return@mapIndexed place
+            // Room to keep before romaji starting the next word.
+            val spare = place.width - (place.baseAt + (piece.base + piece.ruby) / 2 + place.shift)
+            if (spare >= keep) place else place.copy(width = place.width + keep - spare)
         }
+
+    /**
+     * Romaji [ruby] wide over text [base] wide, centred on it: it may overhang [prev] and [next], the bare text either
+     * side, by up to half of each less [GAP] (a reading from the far side may take the other half) and at most half a
+     * character, and keeps [keep] clear past its end. Whatever's left over is space beside the text.
+     */
+    private fun romaji(base: Float, ruby: Float, em: Float, prev: Float, next: Float, keep: Float): RubyPlace {
+        val half = (ruby - base) / 2
+        val left = minOf(0f, -half + reach(prev, em))
+        val right = maxOf(base, base + half - reach(next, em) + keep)
+        return RubyPlace(right - left, 0f - left)
+    }
+
+    /** How far romaji may overhang bare text [room] wide beside it. */
+    private fun reach(room: Float, em: Float) = if (room <= 0f) 0f else minOf(em / 2, room / 2 - em * GAP).coerceAtLeast(0f)
 
     /**
      * A word's [places], with its width rounded a piece at a time as it's drawn.
      * Lines are broken with no [before], so a word drawn with one never moves a line or page.
      */
-    fun word(pieces: List<RubyBox>, em: Float, after: Float = 0f, before: Float = 0f, push: Float? = null, pull: Float = 0f): WordFit {
-        val places = places(pieces, em, after, before, push, pull)
+    fun word(
+        pieces: List<RubyBox>, em: Float, after: Float = 0f, before: Float = 0f, push: Float? = null, pull: Float = 0f, clear: Float = 0f,
+    ): WordFit {
+        val places = places(pieces, em, after, before, push, pull, clear)
         val last = pieces.lastOrNull() ?: return WordFit(places, 0f)
         val place = places.last()
-        return WordFit(places, (place.baseAt + (last.base + last.ruby) / 2 + place.shift - place.width).coerceAtLeast(0f))
+        val ruby = if (place.tight) last.tight else last.ruby
+        val overhang = (place.baseAt + (last.base + ruby) / 2 + place.shift - place.width).coerceAtLeast(0f)
+        // Romaji set tight here may be drawn loose, with more room before it on its line, running on as far as that
+        // reaches: lines are broken for it.
+        val loose = (last.ruby - last.base) / 2
+        val reserve = if (place.tight && clear <= 0f && loose <= reach(after, em) - clear) loose else 0f
+        return WordFit(places, maxOf(overhang, reserve))
+    }
+
+    /**
+     * Each of a paragraph's [words] as line breaking measures it: its last reading may overhang the bare kana
+     * starting the next word ([after]) and keeps clear of the next word's reading ([clear]).
+     */
+    fun flow(words: List<List<RubyBox>>, em: Float): List<WordFit> = words.mapIndexed { i, pieces ->
+        val first = words.getOrNull(i + 1)?.firstOrNull()
+        word(pieces, em, after(first), clear = clear(pieces.lastOrNull(), first, em))
+    }
+
+    /**
+     * How far a word ending with [last] keeps its reading from the reading of a word starting with [first], where
+     * either is romaji (#1301): [GAP], less the room [first]'s reading leaves free before it, so two words' romaji
+     * never touch and read as one. Where that's negative and [last] is romaji, it's how far that romaji may run
+     * into the room: "tamago" over 卵 runs a little over だ, whose "da" is narrower, as furigana runs over a kanji
+     * whose reading is narrower ([before]), a quarter of a character at most. Furigana beside furigana is [line]'s
+     * to space, as it was.
+     */
+    fun clear(last: RubyBox?, first: RubyBox?, em: Float): Float {
+        if (last == null || first == null || !(last.romaji || first.romaji) || last.ruby <= 0f || first.ruby <= 0f) return 0f
+        val keep = em * GAP - maxOf(first.base - first.ruby, 0f) / 2
+        return if (last.romaji && !last.runsOn) maxOf(keep, -em / 4) else keep.coerceAtLeast(0f)
     }
 
     /** How far the word's last reading runs on past its end. */
-    fun overhang(pieces: List<RubyBox>, em: Float, after: Float = 0f): Float = word(pieces, em, after).overhang
+    fun overhang(pieces: List<RubyBox>, em: Float, after: Float = 0f, clear: Float = 0f): Float = word(pieces, em, after, clear = clear).overhang
 
     /** What a reading at the end of the word before may overhang of a word starting with [first]: the width of a bare kana (0 for a kanji or romaji). */
     fun after(first: RubyBox?): Float = first?.takeIf { it.bare }?.base ?: 0f
@@ -153,12 +231,22 @@ object RubyFit {
      * then the first left, each a quarter of a character at most, into room nothing else uses (kana, a hidden reading,
      * the room a narrower reading leaves, or the [room] the line leaves free past its end), and the first may run a
      * quarter over the second's kanji. So じゅっぷん sits over 十分 in 五十分の, and がつ over the end of 二 in 十月二十日.
+     * Romaji keeps [clear] from the reading of the next word, as it was broken ([endClear] past the line's end), and
+     * overhangs the word before only where that draws no reading (#1301). Starting the line, it may overhang the
+     * [lead] before it, the page's margin, as it would a kana that wide, so it doesn't indent its kanji.
      */
-    fun line(words: List<List<RubyBox>>, em: Float, end: Float, room: Float = 0f): List<RubySides> {
+    fun line(words: List<List<RubyBox>>, em: Float, end: Float, room: Float = 0f, endClear: Float = 0f, lead: Float = 0f): List<RubySides> {
         fun reads(piece: RubyBox?) = piece != null && !piece.romaji && piece.ruby > 0f
         var push: Float? = null
         return words.mapIndexed { i, pieces ->
-            val before = if (i == 0) 0f else before(words[i - 1].lastOrNull(), em)
+            val prior = words.getOrNull(i - 1)?.lastOrNull()
+            val romaji = pieces.firstOrNull()?.romaji == true
+            val before = when {
+                prior == null -> if (romaji) lead else 0f
+                // Romaji may run into the room a narrower reading before it leaves, keeping the gap from it (clear).
+                romaji && prior.ruby > 0f -> 2 * minOf(maxOf(prior.base - prior.ruby, 0f) / 2, em / 4 + em * GAP)
+                else -> before(prior, em)
+            }
             val next = words.getOrNull(i + 1)
             val first = next?.firstOrNull()
             val last = pieces.lastOrNull()
@@ -166,10 +254,11 @@ object RubyFit {
             var pushes: Float? = null
             val after = when {
                 // Moved by the reading before, the last word's may run into the room past the line's end.
-                next == null -> if (push != null) maxOf(end, 2 * room.coerceAtLeast(0f)) else end
+                next == null -> if (push != null && endClear <= 0f) maxOf(end, 2 * room.coerceAtLeast(0f)) else end
                 first == null -> 0f
                 first.bare || first.romaji -> after(first)
-                !reads(first) -> before(first, em)
+                // Romaji isn't drawn over a hidden reading it wasn't broken with, so it's never set looser than measured.
+                !reads(first) -> if (last?.romaji == true) 0f else before(first, em)
                 !reads(last) -> 0f
                 else -> {
                     // How far each reading runs past its kanji, and what each may move: the next one right, this one left.
@@ -177,7 +266,8 @@ object RubyFit {
                     val theirs = (first.ruby - first.base) / 2
                     val beyond = when {
                         next.size > 1 -> after(next[1])
-                        i + 2 == words.size -> 2 * room.coerceAtLeast(0f)
+                        // Unless romaji starting the next line keeps it clear, as the line was broken.
+                        i + 2 == words.size -> if (endClear > 0f) 0f else 2 * room.coerceAtLeast(0f)
                         else -> words[i + 2].firstOrNull()?.takeIf { it.ruby == 0f }?.let { before(it, em) } ?: 0f
                     }
                     val right = (minOf(em / 2, beyond / 2) - maxOf(theirs, 0f)).coerceIn(0f, em / 4)
@@ -194,7 +284,8 @@ object RubyFit {
                     2 * (if (need - theyMove - pull > 0f) over else em / 4).coerceAtLeast(0f)
                 }
             }
-            val sides = RubySides(after, before, push, pull)
+            val clear = if (next == null) endClear else clear(last, first, em)
+            val sides = RubySides(after, before, push, pull, clear)
             push = pushes
             sides
         }
@@ -214,9 +305,10 @@ object RubyFit {
 /**
  * How a word is drawn on its line ([RubyFit.line]): what its readings may overhang of the words either side, how far
  * the reading before runs over its first kanji ([push], null where no reading meets it), which moves that kanji's
- * reading right to clear it, and how far its last reading moves left ([pull]).
+ * reading right to clear it, and how far its last reading moves left ([pull]), and how far its last reading keeps
+ * from the next word's ([clear]).
  */
-data class RubySides(val after: Float, val before: Float, val push: Float?, val pull: Float)
+data class RubySides(val after: Float, val before: Float, val push: Float?, val pull: Float, val clear: Float = 0f)
 
 /** The words of paragraph [paragraph] that make up one line. */
 data class TextLine(val paragraph: Int, val words: IntRange)
