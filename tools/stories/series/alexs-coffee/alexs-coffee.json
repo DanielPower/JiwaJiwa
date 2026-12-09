@@ -1,12 +1,13 @@
 {
-  "title": "Rush hour",
-  "plot": "Alex sees his first Tokyo rush hour at the station, and turns down Yuki's offer of a ride.",
+  "title": "The house bike",
+  "plot": "Yuki lends Alex the share house's bike, and he learns which side of the road to ride on.",
   "paragraphs": [
-    [["朝の下北沢。", "Shimokitazawa in the morning."], ["駅は、人が多い！", "The station is packed!"]],
-    [["電車が来た。", "A train pulled in."], ["電車も、人が多い！", "The train's packed too!"]],
-    [["人、人、人。", "People, people, people."], ["アレックス|「すごい…」", "\"Whoa…\""]],
-    [["電車が、また来た。", "Another train came."], ["また、人が多い。", "Packed again."]],
-    [["ユキが来た。", "Yuki came along."], ["ユキ|「アレックス、おはよう！」", "\"Morning, Alex!\""], ["アレックス|「ユキ、電車、すごいね！」", "\"Yuki, the trains are wild!\""]],
-    [["ユキ|「これが、東京の朝だよ。」", "\"This is Tokyo in the morning.\""], ["ユキ|「電車、乗る？」", "\"Want to ride one?\""], ["アレックス|「…乗らない！」", "\"…I'll pass!\""]]
+    [["外は、自転車が多い。", "There are bikes all over outside."]],
+    [["ユキ|「これ、ここの自転車だよ。乗る？」", "\"This one's the house bike. Want to ride it?\""], ["アレックス|「乗る！」", "\"Yes!\""]],
+    [["下北沢の朝。", "Shimokitazawa in the morning."], ["自転車は、いい！", "Bikes are the best!"]],
+    [["向こうから、自転車が来た！", "A bike came straight at me!"], ["アレックス|「すみません！」", "\"Sorry!\""]],
+    [["ユキ|「アレックス、あっち！」", "\"Alex, the other side!\""]],
+    {"note": "In Japan, traffic keeps to the left, and bikes do too."},
+    [["駅の向こうまで、来た。", "We rode on past the station."], ["アレックス|「自転車、すごい！」", "\"Bikes are amazing!\""], ["ユキ|「でしょ？」", "\"Told you.\""]]
   ]
 }
