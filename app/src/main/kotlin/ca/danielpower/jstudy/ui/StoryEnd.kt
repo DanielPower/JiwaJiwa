@@ -257,8 +257,8 @@ internal fun limitLine(taughtNew: Boolean) =
 
 /** The first chapter's line under its new words: they're now cards, so the first reviews don't come as a surprise (#1328). */
 internal fun cardsLine(count: Int) =
-    if (count == 1) "This word comes back as a card in Review, the first one today."
-    else "These $count words come back as cards in Review, the first ones today."
+    if (count == 1) "This word comes back as a card in Review."
+    else "These $count words come back as cards in Review."
 
 /** The end page's line when reading changed none of your words: every word was one you know, so say how many. */
 internal fun knownWordsLine(count: Int) =

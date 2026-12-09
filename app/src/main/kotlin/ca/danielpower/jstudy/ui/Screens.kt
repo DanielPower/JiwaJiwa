@@ -640,7 +640,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                                     CardMeaning(word, large = true)
                                     // The first one ever, once (#1329): what these cards ask.
                                     if (state.productionIntro && !revealed) Text(
-                                        "You know this word now. Recall the Japanese, then check.",
+                                        "Now the other way: recall the Japanese, then check.",
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         textAlign = TextAlign.Center,

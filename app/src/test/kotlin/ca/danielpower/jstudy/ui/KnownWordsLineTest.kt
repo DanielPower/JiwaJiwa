@@ -25,7 +25,7 @@ class KnownWordsLineTest {
 class CardsLineTest {
     @Test
     fun `the first chapter says its words come back as cards`() {
-        assertEquals("These 3 words come back as cards in Review, the first ones today.", cardsLine(3))
-        assertEquals("This word comes back as a card in Review, the first one today.", cardsLine(1))
+        assertEquals("These 3 words come back as cards in Review.", cardsLine(3))
+        assertEquals("This word comes back as a card in Review.", cardsLine(1))
     }
 }
