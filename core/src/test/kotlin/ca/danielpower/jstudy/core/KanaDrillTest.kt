@@ -854,8 +854,34 @@ class KanaDrillTest {
             assertNotNull(KanaCourse.examples[kana], kana)
         }
         assertTrue(KanaCourse.handPicked("イ"))
-        assertTrue(!KanaCourse.handPicked("ガ") && !KanaCourse.handPicked("シャ") && !KanaCourse.handPicked("ッ"))
+        assertTrue(!KanaCourse.handPicked("ガ") && !KanaCourse.handPicked("ッ"))
         assertEquals("デザート", KanaCourse.examples["ザ"]?.first)
+    }
+
+    @Test
+    fun `an example is written in its own script, so it reads in either order the scripts take turns in`() {
+        // The check above reads the course's order, all of hiragana before katakana. A learner of both takes
+        // turns a day each (#1279), and a hiragana reader starts at katakana: a word in one script reads the same
+        // in every order.
+        for ((kana, example) in KanaCourse.examples) {
+            val script = KanaCourse.unit(kana)!!.script
+            assertTrue(KanaCourse.unitsIn(example.first).all { it.script == script }, "${example.first} for $kana")
+            assertEquals(example.first.length, KanaCourse.unitsIn(example.first).sumOf { it.text.length }, "${example.first} is all kana")
+        }
+    }
+
+    @Test
+    fun `every kana from the handakuten rows on has a hand-picked example or none, never the app's pick`() {
+        val from = KanaCourse.sets.indexOfFirst { it.lesson == KanaLesson.HANDAKUTEN }
+        val hiragana = KanaCourse.sets.drop(from).filter { it.script == Script.HIRAGANA }.flatMap { it.kana }
+        val katakana = KanaCourse.sets.filter { it.script == Script.KATAKANA }.flatMap { it.kana }
+            .filter { it.length == 2 || it in setOf("パ", "ピ", "プ", "ペ", "ポ") }
+        for (kana in hiragana + katakana) assertTrue(KanaCourse.handPicked(kana), kana)
+        // Words a beginner meets (#1448), not the mimetic ones the dictionary's pick gave.
+        assertEquals("きょう", KanaCourse.examples["きょ"]?.first)
+        assertEquals("ちょっと", KanaCourse.examples["ちょ"]?.first)
+        assertEquals("コーヒー", KanaCourse.examples["ヒ"]?.first)
+        assertTrue(KanaCourse.examples.values.none { it.first in setOf("きょとん", "ごにょごにょ", "うひゃ", "よろしゅう", "ちゃんと") })
     }
 
     @Test
