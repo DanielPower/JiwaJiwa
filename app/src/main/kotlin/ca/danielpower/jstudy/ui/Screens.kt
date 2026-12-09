@@ -1025,8 +1025,8 @@ internal fun waitTitle(millisLeft: Long): String {
 
 /** Says what leaving does: a learning card comes due on its own and is counted in your reviews then (#1359). */
 internal fun waitLine(waiting: Int): String =
-    if (waiting == 1) "1 card from this sitting comes back for another look then. If you leave, it'll be waiting in your reviews. Everything else is done for now."
-    else "$waiting cards from this sitting come back for another look then. If you leave, they'll be waiting in your reviews. Everything else is done for now."
+    if (waiting == 1) "1 card from this sitting comes back for another look then. If you leave, it'll be waiting in Review. Everything else is done for now."
+    else "$waiting cards from this sitting come back for another look then. If you leave, they'll be waiting in Review. Everything else is done for now."
 
 /** The speaker beside a card's word, with its gap: 8dp, then the 36dp button. */
 private val SpeakerRoom = 44.dp
