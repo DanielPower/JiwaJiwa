@@ -1413,7 +1413,7 @@ class Repository internal constructor(
             last = path.indexOfFirst { it.series.id == lastSeries }.takeIf { it >= 0 },
             // A chapter added behind you comes next once, so it isn't missed (#374).
             resumed = resumed ?: chapters.firstOrNull { it.warmUp && !it.read } ?: chapters.firstOrNull { it.added },
-            new = { !it.nothingNew || unread.isNotEmpty() && hasKana(it.chapter.story.id, unread) },
+            new = { !it.nothingToLearn || unread.isNotEmpty() && hasKana(it.chapter.story.id, unread) },
             branch = { isBranch(path[it].series) },
             waits = ::waitsOnGrammar,
             via = { lessonFor(it, chapters) },
@@ -1436,7 +1436,7 @@ class Repository internal constructor(
                 read = { it.read },
                 last = path.indexOfFirst { it.series.id == lastSeries && !it.library }.takeIf { it >= 0 },
                 resumed = null,
-                new = { !it.nothingNew || unread.isNotEmpty() && hasKana(it.chapter.story.id, unread) },
+                new = { !it.nothingToLearn || unread.isNotEmpty() && hasKana(it.chapter.story.id, unread) },
                 branch = { isBranch(path[it].series) },
                 waits = ::waitsOnGrammar,
                 via = { lessonFor(it, chapters)?.takeIf { c -> !library(c) } },

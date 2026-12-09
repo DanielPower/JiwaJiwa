@@ -49,6 +49,9 @@ import ca.danielpower.jstudy.core.ChapterEntry
  * - Epsilon 1 (epsilon/one): 猫 雨 with しか, which it brings in, so it waits for the gate.
  * - Epsilon 2 (epsilon/two): 雨 川 空 花, 4 new until Epsilon 1 is read, so locked by its own words, and 3 after.
  *
+ * With [easy], also Easy, a core story after Alpha listed before Beta, of four chapters of Alpha 1's words, so nothing
+ * new in any of them once Alpha 1 is read (#1264).
+ *
  * With [shelf], also eight one-chapter library stories (lib1/one to lib8/one) of Alpha 1's words, so open from
  * the start, alternately Food and Mystery, and the genres Food and Mystery; each with [shelfFlag] set, if any.
  */
@@ -62,6 +65,7 @@ class RepositoryFixture(
     private val gatedLibrary: Boolean = false,
     /** Epsilon set in the foundation's scenes, so it waits for Alpha 1 ([ca.danielpower.jstudy.core.sceneWaits]). */
     private val epsilonInFoundation: Boolean = false,
+    private val easy: Boolean = false,
     /** A flag set on each shelf story, such as `early_tier` or `set_in_foundation`, or none. */
     private val shelfFlag: String? = null,
     /** Story text files served in place of the built ones (a broken one, say), by file name. */
@@ -164,8 +168,9 @@ class RepositoryFixture(
     private val gamma get() = if (library) GAMMA else emptyList()
     private val delta get() = if (assumes) DELTA else emptyList()
     private val epsilon get() = if (gatedLibrary) EPSILON else emptyList()
+    private val easyPages get() = if (easy) EASY else emptyList()
     private val shelved get() = if (shelf) (1..8).map { Page("lib$it/one", "Shelf $it", listOf(101, 102, 103)) } else emptyList()
-    private val chapters get() = warmUps + alpha + beta + gamma + delta + epsilon + shelved
+    private val chapters get() = warmUps + alpha + easyPages + beta + gamma + delta + epsilon + shelved
 
     private fun asset(name: String): java.io.InputStream {
         if (name.removePrefix("stories/text/") in unreadable) throw java.io.IOException("Can't read $name")
@@ -206,6 +211,7 @@ class RepositoryFixture(
                 if (extras) series("warm", "Warm-ups", warmUps, emptyList(), prologue = true) else null,
                 series("alpha", "Alpha", alpha, emptyList()),
                 if (library && libraryBetween) gammaSeries() else null,
+                if (easy) series("easy", "Easy", easyPages, listOf("alpha")) else null,
                 series("beta", "Beta", beta, listOf("alpha")),
                 if (library && !libraryBetween) gammaSeries() else null,
                 if (assumes) series("delta", "Delta", delta, emptyList()).put("kind", "library").put("from", "alpha/two") else null,
@@ -278,6 +284,9 @@ class RepositoryFixture(
             Page("beta/two", "Only", listOf(101), listOf("made", "shika"), brings = "shika"),
             Page("beta/three", "Just", listOf(101), listOf("made", "dake"), brings = "dake"),
         )
+
+        /** The story [easy] adds. */
+        val EASY = (1..4).map { Page("easy/$it", "Easy $it", listOf(101, 102, 103)) }
 
         /** The library story [library] adds. */
         val GAMMA = listOf(

@@ -93,7 +93,10 @@ data class ChapterEntry(
     /** The lessons that come before it, in order: [newTopic], then for one [unstuck], [moreLessons]. */
     val lessons get() = listOfNotNull(newTopic) + moreLessons
 
-    val ready get() = (gap.ready || keptOpen && !read || unstuck) && waitsFor == 0
+    val ready get() = opensInTurn && waitsFor == 0
+
+    /** Open once the chapters of its story before it are read ([waitsFor] aside): its own gap, or kept open or unstuck. */
+    val opensInTurn get() = gap.ready || keptOpen && !read || unstuck
     val read get() = story.readAt != null
 
     /** Shown as a new chapter: added behind you ([added]) or moved in after you'd passed ([movedIn]). */
@@ -103,7 +106,15 @@ data class ChapterEntry(
     val warmUp get() = series.prologue
 
     /** Open, with no new words or grammar: something new to read with nothing to learn. A warm-up teaches kana. */
-    val nothingNew get() = ready && gap.words.isEmpty() && newTopic == null && !warmUp
+    val nothingNew get() = nothingToLearn && waitsFor == 0
+
+    /**
+     * [nothingNew] but for waiting its turn ([waitsFor]): what Home asks of every chapter a story has left, to pass
+     * over a story with nothing new in any of them (#293). Asking [nothingNew] there counted every chapter after a
+     * story's next as new, as it waits on that one (#800), so the rule never fired (#1264). Locked by its own gap,
+     * it's locked for what it brings, so it has something to learn.
+     */
+    val nothingToLearn get() = opensInTurn && gap.words.isEmpty() && newTopic == null && !warmUp
 }
 
 /** A story that comes with the app, with each of its chapters. */
