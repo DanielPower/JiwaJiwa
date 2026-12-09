@@ -33,7 +33,7 @@ import kotlin.math.roundToInt
 internal fun StoryReading.labelPieces(label: List<ReadingWord>): List<Pair<RubyPiece, Boolean>> =
     label.flatMapIndexed { i, word ->
         val showRuby = showsRuby(word)
-        pieces(word, label.getOrNull(i + 1)).map { it to it.drawsRuby(showRuby) }
+        pieces(label, i).map { it to it.drawsRuby(showRuby) }
     }
 
 /** Where [label]'s pieces sit, from each piece's text and reading width ([RubyFit.label]). Returns each piece's place and the label's width. */

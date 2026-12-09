@@ -154,7 +154,7 @@ private fun StoryReading.afters(cell: LessonPiece.Japanese, size: Float, family:
 
 /** The width of the bare kana word [i] of [words] starts with, or 0 when it starts with a kanji or romaji. */
 private fun StoryReading.after(words: List<ReadingWord>, i: Int, size: Float, family: FontFamily, measure: (String, TextStyle) -> Int): Float {
-    val first = pieces(words[i], words.getOrNull(i + 1)).firstOrNull()?.takeIf { it.ruby == null && !it.romaji } ?: return 0f
+    val first = pieces(words, i).firstOrNull()?.takeIf { it.ruby == null && !it.romaji } ?: return 0f
     return measure(first.base, storyText(size.sp, family)).toFloat()
 }
 
@@ -181,7 +181,7 @@ private fun StoryReading.places(
     val style = storyText(size.sp, family)
     val rubyStyle = storyText(rubySize, family)
     val word = words[i]
-    val boxes = pieces(word, words.getOrNull(i + 1)).map { it.box(measure(it.base, style), measure(it.ruby ?: " ", rubyStyle), showsRuby(word)) }
+    val boxes = pieces(words, i).map { it.box(measure(it.base, style), measure(it.ruby ?: " ", rubyStyle), showsRuby(word)) }
     // An em in pixels, as StoryWord has it: the width of one full-width character.
     return RubyFit.places(boxes, measure("あ", style).toFloat(), words.getOrNull(i + 1)?.let { after(words, i + 1, size, family, measure) } ?: 0f)
 }

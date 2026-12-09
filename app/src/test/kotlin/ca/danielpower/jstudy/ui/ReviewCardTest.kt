@@ -63,6 +63,14 @@ class ReviewCardTest {
     }
 
     @Test
+    fun `a card's front says an unread small tsu with the kana it doubles`() {
+        // Every kana in あっち practised but っ: "cchi" over っち, never a lone "c" (#1289).
+        val practised = KanaState(KanaKnown.NONE, listOf("あ", "ち").associateWith { KanaProgress(it, KanaStage.LEARNING) })
+        val shown = reviewCard(card, achira, 0, "あっち", practised)
+        assertEquals(listOf(FuriganaSegment("あ", null) to null, FuriganaSegment("っち", null) to "cchi"), shown.face)
+    }
+
+    @Test
     fun `the front has romaji exactly while a kana in the word hasn't been practised`() {
         // A kanji word and a kana one, each with the kana new, just reached, clear, and read at setup.
         val eki = Word(2, "駅", "えき", false, listOf(FuriganaSegment("駅", "えき")), 5, listOf(Sense(emptyList(), listOf("station"), null)))

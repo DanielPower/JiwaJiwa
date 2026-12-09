@@ -592,4 +592,20 @@ class HorizontalTextTest {
         // A block taller than a page still has one of its own.
         assertEquals(listOf(listOf(0 to 0), listOf(0 to 1), listOf(1 to 0)), HorizontalText.blockPages(heights, gap = 1f, pageHeight = 3f))
     }
+
+    @Test
+    fun `a word-final small tsu's romaji runs on over the kana it doubles`() {
+        // "ccha", 2.5 characters wide, over 言っ's っ before a bare ちゃ (2 wide): centred over っちゃ, it runs on.
+        val tsu = RubyBox(1f, 2.5f, bare = false, romaji = true, runsOn = true)
+        assertEquals(RubyPlace(1f, 0f, 1f), RubyFit.places(listOf(tsu), em = 1f, after = 2f)[0])
+        assertEquals(1.75f, RubyFit.word(listOf(tsu), em = 1f, after = 2f).overhang)
+        // With too little after it to centre on, it starts over the っ and the っ widens for the rest.
+        assertEquals(RubyPlace(1.5f, 0f, 0.75f), RubyFit.places(listOf(RubyBox(1f, 0f, bare = true), tsu), em = 1f, after = 1f)[1])
+        // Narrower than the っ, it's still centred over the pair: "tta" over だっ's っ before た.
+        assertEquals(RubyPlace(1f, 0f, 0.5f), RubyFit.places(listOf(RubyBox(1f, 1f, bare = false, romaji = true, runsOn = true)), em = 1f, after = 1f)[0])
+        // With nothing bare after it, it's set as any romaji: centred, the っ widened to hold it.
+        assertEquals(RubyPlace(2.5f, 0.75f), RubyFit.places(listOf(tsu), em = 1f)[0])
+        // Other romaji never overhangs.
+        assertEquals(RubyPlace(2.5f, 0.75f), RubyFit.places(listOf(tsu.copy(runsOn = false)), em = 1f, after = 2f)[0])
+    }
 }

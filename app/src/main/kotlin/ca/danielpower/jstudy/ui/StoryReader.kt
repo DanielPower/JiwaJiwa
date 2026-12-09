@@ -636,7 +636,7 @@ internal fun HorizontalStory(
         reading.paragraphs.map { words ->
             words.mapIndexed { i, word ->
                 val showRuby = reading.showsRuby(word)
-                reading.pieces(word, words.getOrNull(i + 1)).map { piece ->
+                reading.pieces(words, i).map { piece ->
                     piece.box(
                         measurer.measure(piece.base, base, softWrap = false).size.width,
                         measurer.measure(piece.ruby ?: " ", ruby, softWrap = false).size.width,
@@ -786,6 +786,7 @@ internal fun HorizontalStory(
                             StoryWord(
                                 word = word,
                                 next = reading.paragraphs[p].getOrNull(i + 1),
+                                previous = reading.paragraphs[p].getOrNull(i - 1),
                                 heard = WordSpeech.label(reading.paragraphs[p], i),
                                 reading = reading,
                                 selected = selected == (p to i),

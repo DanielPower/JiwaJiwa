@@ -14,9 +14,10 @@ class FlowWord(val text: String, val width: Float, val glued: Boolean = false, v
  * A piece of a word as drawn: its text's width and its reading's (0 when the
  * reading is hidden or it has none). A [bare] piece has no reading at all
  * (kana, punctuation), so a reading beside it may overhang it; [romaji]
- * is read sound by sound, so it never overhangs.
+ * is read sound by sound, so it never overhangs, except a [runsOn] っ's
+ * over the kana it doubles ([RubyPiece.runsOn]).
  */
-data class RubyBox(val base: Float, val ruby: Float, val bare: Boolean, val romaji: Boolean = false)
+data class RubyBox(val base: Float, val ruby: Float, val bare: Boolean, val romaji: Boolean = false, val runsOn: Boolean = false)
 
 /**
  * Where a piece sits in its word: how wide it is, and how far in its text starts. Its reading is centred on its
@@ -46,7 +47,7 @@ fun RubyPiece.drawsRuby(showRuby: Boolean) = romaji || (showRuby && ruby != null
 
 /** A piece measured for [RubyFit], its text [base] and its reading [ruby] wide: a hidden reading takes no room. */
 fun RubyPiece.box(base: Int, ruby: Int, showRuby: Boolean) =
-    RubyBox(base.toFloat(), if (drawsRuby(showRuby)) ruby.toFloat() else 0f, bare = this.ruby == null && !romaji, romaji = romaji)
+    RubyBox(base.toFloat(), if (drawsRuby(showRuby)) ruby.toFloat() else 0f, bare = this.ruby == null && !romaji, romaji = romaji, runsOn = runsOn)
 
 /**
  * How a word's pieces are set. A reading wider than its kanji (たまご over 卵)
@@ -77,6 +78,13 @@ object RubyFit {
     fun places(pieces: List<RubyBox>, em: Float, after: Float = 0f, before: Float = 0f, push: Float? = null, pull: Float = 0f): List<RubyPlace> =
         pieces.mapIndexed { n, piece ->
             if (piece.romaji) {
+                val extra = piece.ruby - piece.base
+                if (piece.runsOn && n == pieces.lastIndex && after > 0f) {
+                    // A word-final っ's romaji says the kana after it too ("ccha" before ちゃ), so it's centred over the
+                    // pair, never starting before the っ, and runs on over that kana (#1289).
+                    val start = maxOf(0f, (piece.base + after - piece.ruby) / 2)
+                    return@mapIndexed RubyPlace(maxOf(piece.base, piece.ruby - after), 0f, start + extra / 2)
+                }
                 val width = maxOf(piece.base, piece.ruby)
                 return@mapIndexed RubyPlace(width, (width - piece.base) / 2)
             }
