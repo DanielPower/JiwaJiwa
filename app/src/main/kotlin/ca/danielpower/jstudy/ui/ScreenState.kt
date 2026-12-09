@@ -374,7 +374,7 @@ sealed interface KanaStep {
     ) : KanaStep
 
     /** A page on what's new in a set, before its [intro]; [examples] for the borrowed sounds' rows, by kana. */
-    data class Lesson(val lesson: KanaLesson, val intro: Intro, val examples: Map<String, KanaExample>) : KanaStep
+    data class Lesson(val lesson: KanaLesson, val intro: Intro, val examples: Map<String, KanaExample>, val carryLine: String = "") : KanaStep
 
     /**
      * A question, shown at [shownAt], about a kana from this sitting's new set

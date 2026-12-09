@@ -371,6 +371,34 @@ data class KanaState(
         return parts.isNotEmpty() && parts.all { it in set || (KanaCourse.unit(it) != null && stage(it) != KanaStage.NEW) }
     }
 
+    /**
+     * The katakana page's line on what carries over from hiragana (#1402), true of what you've met:
+     * a learner who started katakana at day 7 hasn't met ゛, ゜ or small ゃ ゅ ょ yet, so they're told those come
+     * later; one who knows hiragana is told they all carry over.
+     */
+    fun katakanaCarryLine(): String {
+        val things = listOf(
+            KanaLesson.SMALL_TSU to "small ッ",
+            KanaLesson.DAKUTEN to "゛",
+            KanaLesson.HANDAKUTEN to "゜",
+            KanaLesson.SMALL_YA to "small ャ ュ ョ",
+        )
+        val (met, later) = things.partition { (lesson, _) ->
+            KanaCourse.sets.filter { it.script == Script.HIRAGANA && it.lesson == lesson }.any { set -> set.kana.any { stage(it) != KanaStage.NEW } }
+        }
+        fun list(items: List<Pair<KanaLesson, String>>): String {
+            val labels = items.map { it.second }
+            return if (labels.size == 1) labels.single() else labels.dropLast(1).joinToString(", ") + " and " + labels.last()
+        }
+        if (later.isEmpty()) return "Everything else carries over: ゛ and ゜, small ャ ュ ョ and small ッ work just as they do in hiragana."
+        val first = when {
+            met.isEmpty() -> null
+            met.singleOrNull()?.first == KanaLesson.SMALL_TSU -> "Small ッ works just as っ does."
+            else -> "${list(met).replaceFirstChar { it.uppercase() }} work just as they do in hiragana."
+        }
+        return listOfNotNull(first, "${list(later).replaceFirstChar { it.uppercase() }} come later, and work the same way in both.").joinToString(" ")
+    }
+
     /** "said like あ" for a katakana whose hiragana you've met (#299): "said", as most pairs don't look alike (#494). */
     fun likeLine(text: String): String? {
         val unit = KanaCourse.unit(text)?.takeIf { it.script == Script.KATAKANA && !it.mark } ?: return null
