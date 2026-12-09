@@ -43,7 +43,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -84,6 +86,7 @@ import ca.danielpower.jstudy.core.romajiPieces
 import ca.danielpower.jstudy.data.SpeechSettings
 import ca.danielpower.jstudy.data.StoryReading
 import ca.danielpower.jstudy.data.finished
+import kotlin.math.floor
 import kotlin.math.roundToInt
 import ca.danielpower.jstudy.core.inSentence
 
@@ -650,7 +653,7 @@ internal fun HorizontalStory(
     }
     // The width of the bare kana each word starts with (0 for a kanji or romaji), which a reading before it may overhang.
     val afters = remember(boxes) { boxes.map { words -> words.map { w -> RubyFit.after(w.firstOrNull()) } } }
-    val flows = remember(boxes, markerWidth) {
+    val measured = remember(boxes, markerWidth) {
         val em = with(density) { size.sp.toPx() }
         reading.paragraphs.mapIndexed { p, words ->
             // As wide as StoryWord draws them.
@@ -685,6 +688,17 @@ internal fun HorizontalStory(
         }
         // A warm-up's sentences each start a line, with their English under them (#843): each sentence's lines.
         val sentences = remember(reading) { if (reading.glossed) reading.paragraphs.indices.map(reading::sentencesOf) else null }
+        // A word too wide for a line of its own is drawn shrunk to fit one, rather than run off the screen (#1346).
+        val scales = remember(measured, nameColumns, width, charWidth, sentences) {
+            measured.mapIndexed { p, flow ->
+                HorizontalText.shrink(flow, HorizontalText.wordRoom(width, nameColumns[p] ?: 0f, charWidth, sentences != null))
+            }
+        }
+        val flows = remember(measured, scales) {
+            measured.mapIndexed { p, flow ->
+                flow.mapIndexed { i, word -> scales[p][i].let { s -> if (s < 1f) FlowWord(word.text, floor(word.width * s), word.glued, word.overhang * s) else word } }
+            }
+        }
         val blocks = remember(flows, nameColumns, width, charWidth, sentences) {
             sentences?.let { all ->
                 flows.mapIndexed { p, flow -> HorizontalText.sentenceLines(flow, all[p].map { it.words }, width, nameColumns[p] ?: 0f, em = charWidth, margin = margin) }
@@ -800,6 +814,7 @@ internal fun HorizontalStory(
                                 continue
                             }
                             val (side, tight) = drawn[i - line.words.first]
+                            Shrunk(scales[p][i]) {
                             StoryWord(
                                 word = word,
                                 next = reading.paragraphs[p].getOrNull(i + 1),
@@ -824,6 +839,7 @@ internal fun HorizontalStory(
                                 limit = side.limit,
                                 tight = tight,
                             )
+                            }
                         }
                     }
                     // A warm-up sentence's English, read after its words, in the quiet colour.
@@ -839,4 +855,25 @@ internal fun HorizontalStory(
             }
         }
     }
+}
+
+/**
+ * [content] drawn [scale] times its size, taking that much room, from its bottom left so it sits on the line as the
+ * words beside it do; taps land on it as drawn. A word too wide for a line is drawn this way ([HorizontalText.shrink]).
+ */
+@Composable
+private fun Shrunk(scale: Float, content: @Composable () -> Unit) {
+    if (scale >= 1f) return content()
+    Box(
+        Modifier.layout { measurable, constraints ->
+            val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity))
+            layout(floor(placeable.width * scale).toInt(), placeable.height) {
+                placeable.placeWithLayer(0, 0) {
+                    scaleX = scale
+                    scaleY = scale
+                    transformOrigin = TransformOrigin(0f, 1f)
+                }
+            }
+        },
+    ) { content() }
 }

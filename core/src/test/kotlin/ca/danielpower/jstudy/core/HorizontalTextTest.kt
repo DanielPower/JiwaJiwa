@@ -823,4 +823,56 @@ class HorizontalTextTest {
         // Other romaji overhangs the kana after it only as any romaji does: half a character at most (#1301).
         assertEquals(RubyPlace(2f, 0.75f), RubyFit.places(listOf(tsu.copy(runsOn = false)), em = 1f, after = 2f)[0])
     }
+
+    @Test
+    fun `leaves a word that fits a line alone`() {
+        val words = listOf(FlowWord("あの", 2f), FlowWord("ね", 1f))
+        assertEquals(listOf(1f, 1f), HorizontalText.shrink(words, 3f))
+    }
+
+    @Test
+    fun `shrinks a word wider than a line to fit one`() {
+        val words = listOf(FlowWord("あ", 1f), FlowWord("いらっしゃいませ", 8f))
+        val scales = HorizontalText.shrink(words, 4f)
+        assertEquals(listOf(1f, 0.5f), scales)
+        val shrunk = words.mapIndexed { i, w -> FlowWord(w.text, w.width * scales[i]) }
+        assertEquals(listOf(0..0, 1..1), HorizontalText.lines(shrunk, 4f))
+    }
+
+    @Test
+    fun `shrinks a long word with its brackets alike, to fit a line whole`() {
+        // 「 can't end a line and ！」 can't start one, so all of it fits the line, 」 too, with nothing hanging.
+        val words = listOf(FlowWord("「", 1f), FlowWord("いらっしゃいませ", 8f), FlowWord("！", 1f), FlowWord("」", 1f))
+        val scales = HorizontalText.shrink(words, 5.5f)
+        scales.forEach { assertEquals(0.5f, it, 0.001f) }
+        val shrunk = words.mapIndexed { i, w -> FlowWord(w.text, w.width * scales[i]) }
+        assertEquals(listOf(0..3), HorizontalText.lines(shrunk, 5.5f))
+    }
+
+    @Test
+    fun `shrinks only the run that doesn't fit, and never a note's marker`() {
+        val words = listOf(FlowWord("はい", 2f), FlowWord("よろしくおねがいします", 10f), FlowWord("注", 1f, glued = true))
+        val scales = HorizontalText.shrink(words, 6f)
+        assertEquals(1f, scales[0])
+        assertEquals(0.5f, scales[1], 0.001f)
+        assertEquals(1f, scales[2])
+    }
+
+    @Test
+    fun `counts a word's overhanging reading when shrinking it`() {
+        val words = listOf(FlowWord("卵", 4f, overhang = 1f))
+        assertEquals(0.8f, HorizontalText.shrink(words, 4f).single(), 0.001f)
+    }
+
+    @Test
+    fun `gives a quote's words a character less room than narration`() {
+        assertEquals(10f, HorizontalText.wordRoom(10f, 0f, 1f))
+        assertEquals(9f, HorizontalText.wordRoom(10f, 3f, 1f))
+        assertEquals(6f, HorizontalText.wordRoom(10f, 3f, 1f, sentences = true))
+    }
+
+    @Test
+    fun `never shrinks a word past the least scale`() {
+        assertEquals(HorizontalText.MIN_SCALE, HorizontalText.shrink(listOf(FlowWord("あ", 100f)), 1f).single())
+    }
 }
