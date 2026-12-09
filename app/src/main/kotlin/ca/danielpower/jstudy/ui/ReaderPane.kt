@@ -349,14 +349,17 @@ internal fun WordCard(
     /** A line at the foot of the card, saying what it's for: on a word opened on its own ([TAP_INTRO]). */
     hint: String? = null,
 ) {
+    // The word you learn, whose status this is ("New", mastery, "I forgot this") and whose page "Full entry" opens.
     val entry = word.wordId?.let { reading.words[it] }
+    // The entry it's read as, for its heading and meanings: 一緒 in 一緒だね is 一緒, "(doing) together", learned as 一緒に (#1362).
+    val shown = reading.shownEntry(word)
     // A particle or ending on its own: the card explains its grammar and has no dictionary entry.
     val grammarOnly = word.kind == WordKind.GRAMMAR
     val points = word.grammar.map { it.point }.distinctBy { it.id }
     // The topic's page, unless that's the page you're on.
     fun lessonFor(point: GrammarPoint): (() -> Unit)? = reading.lessons[point.id]?.takeIf { it != reading.story.id }?.let { id -> { onLesson(id) } }
     // Headed as the story wrote it: 来た read きた, from 来る くる; ついに, also 遂に.
-    val head = Headword.card(word, entry?.display, entry?.kana)
+    val head = if (word.entry != null) Headword.card(word.copy(lemma = word.surface), shown?.display, shown?.kana) else Headword.card(word, entry?.display, entry?.kana)
     val title = if (grammarOnly) word.surface else head.title
     val kana = head.reading
     followed?.let { point ->
@@ -413,7 +416,9 @@ internal fun WordCard(
                 // A conjugated word's dictionary form leads the line: the mastery and meanings are its.
                 val from = head.dictionary?.takeIf { !grammarOnly }?.let { base ->
                     listOfNotNull("from $base", head.dictionaryReading, head.alsoWritten?.let { "also $it" }).joinToString(" ") + "  ·  "
-                } ?: head.alsoRead?.takeIf { !grammarOnly }?.let { "also $it  ·  " }.orEmpty()
+                } ?: head.alsoRead?.takeIf { !grammarOnly }?.let { "also $it  ·  " }
+                    // The word it's learned as, whose card this status is: "learned as 一緒に" under 一緒.
+                    ?: word.lemma.takeIf { word.entry != null }?.let { "learned as $it  ·  " }.orEmpty()
                 PaneRow(wraps = large) {
                     val level = from + if (LocalShowLevels.current) levelLabel(entry.jlpt) + "  ·  " else ""
                     val stageColor = masteryColor(status?.mastery ?: 0)
@@ -498,7 +503,7 @@ internal fun WordCard(
                 // A name says what it is (成田: Narita, Tokyo's main international airport), set as a meaning is.
                 MeaningLine(null, gloss, compact = true)
                 if (large) late()
-            } else if (entry == null) {
+            } else if (shown == null) {
                 if (!grammarOnly) Text(
                     when {
                         word.kind != WordKind.NAME -> "Not in the dictionary"
@@ -513,15 +518,15 @@ internal fun WordCard(
             } else {
                 // The chapter's sense first, unnumbered, as "Here:" (#1035); the rest keep the word page's numbers.
                 // An empty numeral keeps the lead's text in line with the numbered senses under it.
-                val shown = reading.paneSenses(entry, word)
-                shown.forEachIndexed { n, (i, glosses) ->
-                    val mark = StoryGloss.paneMark(i, shown.size, first = n == 0)
+                val senses = reading.paneSenses(shown, word)
+                senses.forEachIndexed { n, (i, glosses) ->
+                    val mark = StoryGloss.paneMark(i, senses.size, first = n == 0)
                     val numeral = (mark as? StoryGloss.PaneMark.Number)?.number?.let(::numeral) ?: "".takeIf { mark == StoryGloss.PaneMark.Here }
                     val label = "Here:".takeIf { mark == StoryGloss.PaneMark.Here }
                     MeaningLine(numeral, glosses.joinToString("; "), compact = true, label = label)
                     if (large && n == 0) late()
                 }
-                if (large && shown.isEmpty()) late()
+                if (large && senses.isEmpty()) late()
             }
             if (hint != null) Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

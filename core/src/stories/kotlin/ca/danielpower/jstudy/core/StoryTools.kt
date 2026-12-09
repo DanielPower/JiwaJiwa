@@ -377,8 +377,11 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         read.mapValues { (id, n) -> n.copy(brings = brings[id].orEmpty()) }
     }
 
-    /** The most common N5 words by id ([JdbcLexicon.commonN5]), which open gated grammar (stories/common.json); not あ, which is never started ([NotReviewed]). */
-    val common: List<Long> by lazy { lexicon.commonN5(COMMON) - NotReviewed.IDS }
+    /**
+     * The most common N5 words by id ([JdbcLexicon.commonN5]), which open gated grammar (stories/common.json); not あ, which is
+     * never started ([NotReviewed]), nor an entry learned as another ([LearnedAs]: 一緒 is 一緒に's), which never is either.
+     */
+    val common: List<Long> by lazy { lexicon.commonN5(COMMON) - NotReviewed.IDS - LearnedAs.WORDS.keys }
 
     /** [common] as the solver counts words, by [StepWord.key]. */
     val commonKeys: Set<String> by lazy { common.map { StepWord(it, "").key }.toSet() }

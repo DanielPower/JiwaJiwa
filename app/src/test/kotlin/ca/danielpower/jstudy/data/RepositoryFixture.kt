@@ -7,6 +7,7 @@ import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Ruby
 import ca.danielpower.jstudy.core.StepNeeds
 import ca.danielpower.jstudy.core.StepWord
+import ca.danielpower.jstudy.core.LearnedAs
 import ca.danielpower.jstudy.core.NotReviewed
 import ca.danielpower.jstudy.core.StoryPath
 import ca.danielpower.jstudy.core.StoryText
@@ -72,7 +73,7 @@ class RepositoryFixture(
     private val texts: Map<String, String> = emptyMap(),
     /** Story text files that can't be read, by file name. */
     private val unreadable: Set<String> = emptySet(),
-    /** あ in the dictionary too ([AH]). */
+    /** あ in the dictionary too ([AH]), and the entries learned as another ([LEARNED_AS]). */
     private val ah: Boolean = false,
     /** The repository's shuffle and interval fuzz: seeded for a simulation that must run the same each time. */
     random: Random = Random.Default,
@@ -131,7 +132,7 @@ class RepositoryFixture(
             db.execSQL("CREATE TABLE tag (code TEXT NOT NULL PRIMARY KEY, description TEXT NOT NULL)")
             db.execSQL("CREATE TABLE spelling (british TEXT NOT NULL PRIMARY KEY, american TEXT NOT NULL)")
             db.execSQL("CREATE TABLE meta (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL)")
-            for ((i, w) in (if (ah) WORDS + AH else WORDS).withIndex()) {
+            for ((i, w) in (if (ah) WORDS + AH + LEARNED_AS else WORDS).withIndex()) {
                 db.execSQL(
                     "INSERT INTO word VALUES (?, ?, ?, 0, ?, ?, ?, ?)",
                     arrayOf<Any>(w.id, w.kanji, w.kana, "${w.kanji}|${w.kana}", w.jlpt, i + 1, i + 1),
@@ -274,6 +275,9 @@ class RepositoryFixture(
 
         /** An N5 word that's never a card ([NotReviewed], #1116), in the dictionary with [ah]. */
         val AH = Entry(NotReviewed.IDS.first(), "あ", "あ", "ah", jlpt = 5)
+
+        /** Entries on the JLPT lists that are learned as another ([LearnedAs], #1362: 一緒 is 一緒に's), in the dictionary with [ah]. */
+        val LEARNED_AS = LearnedAs.LEVELS.map { (id, level) -> Entry(id, "語$id", "ご", "learned as another", jlpt = level) }
 
         val ALPHA = listOf(
             Page("alpha/one", "One", listOf(101, 102, 103)),

@@ -83,7 +83,12 @@ internal class ChapterReader(
         // Not before a chapter, where the page has none; never the line it leads with.
         val fromStories = if (before != null) emptyList() else topic?.let { storyLines(it, lead, saved) }.orEmpty()
         val extra = runs + fromStories.map { it.words }
-        val ids = (paragraphs + extra).flatten().mapNotNull { it.wordId }.toSet()
+        // With the entries words learned as another are read as (#1362), whose meanings the pane shows.
+        val ids = HashSet<Long>()
+        for (p in paragraphs + extra) for (w in p) {
+            w.wordId?.let(ids::add)
+            w.entry?.let(ids::add)
+        }
         val statuses = store.wordStatuses()
         val kana = kanaState()
         val warmUp = paths.isWarmUp(story)

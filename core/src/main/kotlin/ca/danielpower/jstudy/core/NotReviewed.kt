@@ -27,9 +27,10 @@ object NotReviewed {
 
     /**
      * The words there are to learn at each JLPT level, from the dictionary's [counts] of every word on
-     * its list: what a reading level fills in, so setup's number is Home's (#1220). It needs no
-     * dictionary, as setup shows it while that's still unpacking.
+     * its list: what a reading level fills in, so setup's number is Home's (#1220), without these or the
+     * entries learned as another ([LearnedAs.LEVELS]). It needs no dictionary, as setup shows it while
+     * that's still unpacking.
      */
     fun counted(counts: Map<Int, Int>): Map<Int, Int> =
-        counts.mapValues { (level, n) -> n - LEVELS.values.count { it == level } }
+        counts.mapValues { (level, n) -> n - (LEVELS.values + LearnedAs.LEVELS.values).count { it == level } }
 }

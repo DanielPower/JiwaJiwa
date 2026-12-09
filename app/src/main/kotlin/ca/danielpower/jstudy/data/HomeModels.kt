@@ -6,6 +6,7 @@ import ca.danielpower.jstudy.core.CardsDue
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.KanaOffer
 import ca.danielpower.jstudy.core.MasteryRules
+import ca.danielpower.jstudy.core.LearnedAs
 import ca.danielpower.jstudy.core.NotReviewed
 import ca.danielpower.jstudy.core.SittingPace
 import ca.danielpower.jstudy.core.GrammarTopic
@@ -187,14 +188,15 @@ data class LevelStats(val label: String, val total: Int, val started: Int, val k
 
 /**
  * N5 to N1: of each level's [counts] words, how many of your [statuses] have started, are known and are mastered.
- * Words never reviewed ([NotReviewed]: あ is N5) are left out of both, as the N5 gate leaves them out (#1116).
+ * Words never reviewed ([NotReviewed]: あ is N5) and words learned as another ([LearnedAs]: 一緒 is 一緒に's) are
+ * left out of both, as the N5 gate leaves them out (#1116, #1362).
  */
 internal fun levelStats(levelOf: Map<Long, Int>, counts: Map<Int, Int>, statuses: Map<Long, WordStatus>): List<LevelStats> =
     (5 downTo 1).map { level ->
-        val mine = statuses.filter { (id, st) -> levelOf[id] == level && !NotReviewed.has(id) && st.state != CardState.NEW && !st.suspended }.values
+        val mine = statuses.filter { (id, st) -> levelOf[id] == level && !NotReviewed.has(id) && !LearnedAs.has(id) && st.state != CardState.NEW && !st.suspended }.values
         LevelStats(
             label = "N$level",
-            total = (counts[level] ?: 0) - NotReviewed.IDS.count { levelOf[it] == level },
+            total = (counts[level] ?: 0) - (NotReviewed.IDS + LearnedAs.WORDS.keys).count { levelOf[it] == level },
             started = mine.size,
             known = mine.count { it.mastery >= MasteryRules.HIDE_AT },
             mastered = mine.count { it.mastery >= MasteryRules.OFF_AT },

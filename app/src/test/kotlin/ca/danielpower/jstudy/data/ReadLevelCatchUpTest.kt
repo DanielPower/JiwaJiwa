@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.data
 
+import ca.danielpower.jstudy.core.LearnedAs
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.NotReviewed
 import ca.danielpower.jstudy.core.ReadLevel
@@ -83,6 +84,21 @@ class ReadLevelCatchUpTest {
     }
 
     @Test
+    fun `a learner who already has a card for an entry now learned as another keeps it, and Home and reviews carry on`() {
+        // Pre-release, so no migration (#1362): a card for 一緒 made before it was learned as 一緒に stays an ordinary card.
+        val fixture = RepositoryFixture(ah = true)
+        val repo = fixture.repo
+        val own = LearnedAs.WORDS.keys.first()
+        repo.startWord(own, now)
+        repo.startWord(101, now)
+        assertEquals(setOf(own, 101L), fixture.store.startedWords().map { it.wordId }.toSet())
+        repo.dashboard(now + day)
+        repo.session(now + day)
+        repo.stats(now + day)
+        assertEquals(own, repo.wordDetail(own)?.word?.id)
+    }
+
+    @Test
     fun `setup promises as many words as Home then says came with the level`() {
         for (level in listOf(5, 4)) {
             // あ is on the N5 list and never filled in, so neither screen counts it (#1220).
@@ -94,7 +110,7 @@ class ReadLevelCatchUpTest {
     }
 
     @Test
-    fun `the fill and its catch-up leave out あ, which is never reviewed`() {
+    fun `the fill and its catch-up leave out あ, which is never reviewed, and the entries learned as another`() {
         val fixture = RepositoryFixture(ah = true)
         val repo = fixture.repo
         val store = fixture.store
@@ -105,6 +121,8 @@ class ReadLevelCatchUpTest {
         store.setValues(mapOf("level_fill" to "5:an older dictionary"))
         repo.catchUpReadLevel(now + day)
         assertNull(store.cards("word_id = $ah", emptyArray(), "id").firstOrNull())
+        // 一緒 and the rest would be a second card for one word (#1362).
+        for (id in LearnedAs.WORDS.keys) assertNull(store.cards("word_id = $id", emptyArray(), "id").firstOrNull())
     }
 
     @Test

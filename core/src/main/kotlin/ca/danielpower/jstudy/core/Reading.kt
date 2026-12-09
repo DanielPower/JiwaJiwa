@@ -54,6 +54,12 @@ data class ReadingWord(
      * means, so a card never takes it from a first meeting ([MetWord.firstIn], #1035).
      */
     val linePin: Boolean = false,
+    /**
+     * The dictionary entry this use is read as, where it's learned as another ([LearnedAs], #1362): 一緒に read
+     * whole, its own meanings in the pane, while [wordId] is 一緒, the word it counts as and the card it makes.
+     * Null for a word read as its own entry.
+     */
+    val entry: Long? = null,
 ) {
     val conjugated get() = conjugation.isNotEmpty()
 

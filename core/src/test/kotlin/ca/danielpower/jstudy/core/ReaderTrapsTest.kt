@@ -247,7 +247,8 @@ class ReaderTrapsTest {
         Case("家にいなきゃだめなんだって。", "いなきゃ", "いる", "いなきゃ", "いる", "nakereba"),
         Case("家にいなきゃだめなんだって。", "だめ", "だめ", "だめ", "だめ"),
         // 本当は is 本当 and は, not one word the dictionary doesn't have.
-        Case("本当は、行きたい。", "本当", "本当", "ほんとう", "ほんとう"),
+        // Learned as 本当に (#1362), so that's its dictionary form.
+        Case("本当は、行きたい。", "本当", "本当に", "ほんとう", "ほんとう"),
         Case("本当は、行きたい。", "は", "は", "は", null, "wa"),
         // 木の下 is 木, の and 下, "under the tree", not このした.
         Case("木の下に座った。", "木", "木", "き", "き"),
@@ -298,13 +299,13 @@ class ReaderTrapsTest {
         Case("お願いします。", "お願いします", "お願いします", "おねがいします", "おねがいします"),
         Case("おねがいします。", "おねがいします", "おねがいします", "おねがいします", "おねがいします"),
         Case("これ、お願いします。", "お願いします", "お願いします", "おねがいします", "おねがいします"),
-        Case("よろしくお願いします。", "よろしくお願いします", "よろしくお願いします", "よろしくおねがいします", "よろしくおねがいします"),
+        Case("よろしくお願いします。", "よろしくお願いします", "よろしく", "よろしくおねがいします", "よろしくおねがいします"),
         Case("一緒に行こう。", "一緒に", "一緒に", "いっしょに", "いっしょに"),
         Case("いっしょに行こう。", "いっしょに", "いっしょに", "いっしょに", "いっしょに"),
-        Case("すぐに来て。", "すぐに", "すぐに", "すぐに", "すぐに"),
+        Case("すぐに来て。", "すぐに", "すぐ", "すぐに", "すぐに"),
         // 一人で is "alone", but one person and で before 十分, "one is enough".
-        Case("一人で行った。", "一人で", "一人で", "ひとりで", "ひとりで"),
-        Case("ひとりで行った。", "ひとりで", "ひとりで", "ひとりで", "ひとりで"),
+        Case("一人で行った。", "一人で", "一人", "ひとりで", "ひとりで"),
+        Case("ひとりで行った。", "ひとりで", "ひとり", "ひとりで", "ひとりで"),
         Case("一人で十分。", "一人", "一人", "ひとり", "ひとり"),
         // 十分 is still "enough" where it isn't a time (#1096), and 自分, 半分 and 気分 are words of their own.
         Case("一人で十分。", "十分", "十分", "じゅうぶん", "じゅうぶん"),
@@ -714,7 +715,8 @@ class ReaderTrapsTest {
             for (c in cases) {
                 val words = tools.reader.words(c.text)
                 val w = words.firstOrNull { it.surface == c.surface } ?: fail("${c.text}: no word ${c.surface} in ${words.map { it.surface }}")
-                val kana = w.wordId?.let { tools.lexicon.entry(it)?.kana }
+                // The entry it's read as, which for a word learned as another (一緒, learned as 一緒に; #1362) is its own.
+                val kana = (w.entry ?: w.wordId)?.let { tools.lexicon.entry(it)?.kana }
                 val got = "${w.lemma}/${w.reading}/$kana"
                 if (got != "${c.lemma}/${c.reading}/${c.kana}") wrong += "${c.text} ${c.surface}: $got, wanted ${c.lemma}/${c.reading}/${c.kana}"
                 if (c.grammar != null && w.grammar.none { it.point.id == c.grammar }) wrong += "${c.text} ${c.surface}: no ${c.grammar} in ${w.grammar.map { it.point.id }}"

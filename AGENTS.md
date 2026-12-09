@@ -171,6 +171,17 @@ Study and scheduling:
   setup's and Settings' words at each level (`NotReviewed.counted`,
   #1220). Interjections that mean something
   (うん, ええ, いいえ, まあ, えーと, ん) stay cards.
+- A word the reader reads whole for its own meaning and the bare word it's
+  built on are one word to learn (#1362; Lesson Planner chose the pairs):
+  一緒 and 一緒に, すぐ and すぐに, 一人 and 一人で, 本当 and 本当に,
+  よろしく and よろしくお願いします. Each use is read as written and its pane
+  shows its own entry's meanings, under "learned as 一緒に", but it's one
+  new word, one card and one allowance slot, the form the stories use most
+  (core `LearnedAs`, applied by the story tools, `ReadingWord.entry`). The
+  other entry is never filled by the reading level, counted in a level or
+  in the N5 gate. Not お願い ("a wish") or 急 ("steep"), which the stories
+  use in meanings お願いします and 急に don't have, nor こんな and こんなに.
+  No migration: a card made before stays an ordinary card.
 - A word usually written in kana shows "sometimes 何処" on its card's
   back and its word page, not on the card's front, where in week one it
   read as one more thing to learn (#1116); the line's room is kept so the
