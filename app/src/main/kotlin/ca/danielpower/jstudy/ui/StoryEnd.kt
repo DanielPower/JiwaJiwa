@@ -215,7 +215,7 @@ internal fun LibraryOpenedLink(title: String, modifier: Modifier = Modifier, onC
 }
 
 /** Said once, under the first "Now open in your Library" link (#1358). */
-internal const val LIBRARY_INTRO_LINE = "The Library is a shelf of extra stories. They're optional: read them whenever you like."
+internal const val LIBRARY_INTRO_LINE = "The Library holds more stories, opening as you learn. They're optional: your main story carries on either way."
 
 /** The end page's main button once the day's warm-ups are done, as Home's card says (#1147). */
 internal const val GOOD_FOR_TODAY = "Good for today"
