@@ -113,10 +113,13 @@ data class Card(
      * Whether a story keeps this word's reading past [MasteryRules.HIDE_AT] until the card tests it bare
      * (no furigana or romaji over its kanji). Set when a Right with the reading shown takes the word
      * across [MasteryRules.HIDE_AT], so the card, not a story, is the first to hide it (#1117), and by a
-     * bare miss; cleared by a bare Right, by reading taking the word across, or by marking it known.
+     * bare miss; cleared by a bare Right, an English → Japanese Right ([Reviewer.freesReading]), reading
+     * taking the word across, marking it known, or [Reviewer.HOLD_MILLIS] after it was set ([heldAt], #1415).
      * Growth from reading alone never sets it, so a reader who doesn't review loses furigana at 40 (#1142).
      */
     val readingHeld: Boolean = false,
+    /** When [readingHeld] was last set, by a Right across or a bare miss; null while it isn't held. */
+    val heldAt: Long? = null,
 )
 
 data class WordProgress(
@@ -203,13 +206,24 @@ class Reviewer(
         val graded = grade(card, progress, if (correct) Rating.GOOD else Rating.AGAIN, now, fuzz, unlocks = !filled)
         val answer = if (correct && provesKnown(card, filled)) known(graded, now, fuzz) else graded
         if (card.direction != Direction.RECOGNITION) return answer
+        val sets = bare && !correct || !bare && correct && crosses(progress, answer)
         val held = when {
             bare -> !correct
-            correct && crosses(progress, answer) -> true
+            sets -> true
             else -> card.readingHeld
         }
-        return answer.copy(card = answer.card.copy(readingHeld = held))
+        val heldAt = if (sets) now else card.heldAt.takeIf { held }
+        return answer.copy(card = answer.card.copy(readingHeld = held, heldAt = heldAt))
     }
+
+    /**
+     * Whether a [correct] answer to [card] frees its word's reading for stories ([Card.readingHeld] on the Japanese →
+     * English card clears): an English → Japanese Right, as recalling えき and checking it against 駅 with its reading
+     * tests the sound, and that card unlocks at [MasteryRules.HIDE_AT], due the next day. Below 40 the Japanese →
+     * English card always shows the reading, so a reviewer's every word crossed held, and its next bare test was a
+     * whole interval on: no reading faded in three weeks (#1415). A Wrong there holds nothing.
+     */
+    fun freesReading(card: Card, correct: Boolean): Boolean = correct && card.direction == Direction.PRODUCTION
 
     /** Whether [answer] takes the word from under [MasteryRules.HIDE_AT] to it or past. */
     private fun crosses(before: WordProgress, answer: Answer) =
@@ -274,7 +288,7 @@ class Reviewer(
         require(card.state == CardState.REVIEW || card.state == CardState.LEARNING)
         val graded = grade(card, progress, Rating.GOOD, now, fuzz, read = true, unlocks = !filled)
         // Reading that takes the word across the line is reason enough to hide its reading (#1142).
-        val read = if (crosses(progress, graded)) graded.copy(card = graded.card.copy(readingHeld = false)) else graded
+        val read = if (crosses(progress, graded)) graded.copy(card = graded.card.copy(readingHeld = false, heldAt = null)) else graded
         if (card.state != CardState.REVIEW || read.card.dueAt >= card.dueAt && !filled) return read
         return read.copy(card = read.card.copy(dueAt = card.dueAt), log = read.log.copy(dueAt = card.dueAt))
     }
@@ -389,6 +403,12 @@ class Reviewer(
 
         /** How many of its intervals out, at most, a word shown known comes back ([known]). */
         const val KNOWN_SPREAD = 2
+
+        /**
+         * How long a story keeps a held reading ([Card.readingHeld]) at most, whatever the cards say (#1415): the
+         * English → Japanese card that usually frees it may come later, and the pane gives the reading on a tap.
+         */
+        const val HOLD_MILLIS = 7 * 24 * 60 * 60 * 1000L
     }
 
     /**
@@ -464,6 +484,7 @@ class Reviewer(
             startSource = if (startsToday) source else card.startSource,
             // You've said you can read it (or your level, or Renshuu, has), so a story needn't wait for a card.
             readingHeld = false,
+            heldAt = null,
         )
         return Known(
             card = updated,

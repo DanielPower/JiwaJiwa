@@ -427,13 +427,20 @@ class Repository internal constructor(
             store.saveProgress(db, answer.progress)
             val logId = store.insertLog(db, answer.log)
             if (first) store.answerFirst(db, card.wordId, FillStatus.answered(answer.log.correct), answer.log.day)
+            // An English → Japanese Right frees the word's reading for stories (#1415); Undo puts the hold back.
+            val freed = if (reviewer.freesReading(card, answer.log.correct)) {
+                store.cards("word_id = ? AND direction = ? AND reading_held = 1", arrayOf(card.wordId.toString(), Direction.RECOGNITION.value.toString()), "id")
+                    .firstOrNull()?.also { store.updateCard(db, it.copy(readingHeld = false, heldAt = null)) }
+            } else {
+                null
+            }
             val production = if (answer.unlockedProduction) {
                 store.insertNewCard(db, card.wordId, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
                     .takeIf { it > 0 }
             } else {
                 null
             }
-            answer to Undo(card, before, logId, production, first, fillBefore)
+            answer to Undo(card, before, logId, production, first, fillBefore, freed)
         }
 
     /** First sight of a word you don't know yet: start learning it, ungraded. */
@@ -467,6 +474,7 @@ class Repository internal constructor(
             store.deleteLog(db, undo.logId)
             undo.productionCardId?.let { store.deleteCard(db, it) }
             if (undo.firstFill) store.unanswerFirst(db, undo.cardBefore.wordId, undo.fillBefore)
+            undo.heldBefore?.let { store.updateCard(db, it) }
         }
     }
 
@@ -1241,6 +1249,8 @@ class Repository internal constructor(
     fun fillSpellingsMet() = store.backfillSpellings(reader::spellingsIn)
 
     private fun home(now: Long): Dashboard {
+        // Readings held a week let go (#1415), so Recent and the next chapter show them as stories will.
+        store.releaseHolds(now)
         val clock = clock()
         val today = clock.dayOf(now)
         val active = activeDays(clock)

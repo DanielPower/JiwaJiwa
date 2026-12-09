@@ -6,10 +6,12 @@ import ca.danielpower.jstudy.core.LogKind
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.StartSource
 import ca.danielpower.jstudy.core.MetWord
+import ca.danielpower.jstudy.core.Reviewer
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -123,6 +125,30 @@ class BackupRestoreTest {
         // Alpha 1's, as finishing it kept them, and once only.
         assertEquals(rows.getValue("spelling_met"), fixture.dump().getValue("spelling_met").filter { !it.startsWith("104|") })
         assertNull(store.getValue(SavedKeys.BACKFILL_SPELLINGS))
+    }
+
+    @Test
+    fun `a version 19 backup's held readings count their week from the card's last answer`() {
+        study()
+        val answered = now - 3 * day
+        val old = edited(backup()) { db ->
+            db.execSQL("UPDATE card SET reading_held = 1, last_review_at = $answered WHERE word_id = 101 AND direction = 0")
+            // Version 19's card table, before held_at (#1415).
+            db.execSQL("CREATE TABLE card19 AS SELECT id, word_id, direction, state, step, stability, difficulty, due_at, last_review_at, reps, lapses, introduced_day, start_source, sort_key, suspended, met_spelling, met_sense, met_gloss, bare_passed, reading_held FROM card")
+            db.execSQL("DROP TABLE card")
+            db.execSQL("ALTER TABLE card19 RENAME TO card")
+            db.version = 19
+        }
+        repo.resetAll()
+
+        repo.importBackup(ByteArrayInputStream(old))
+        assertEquals(ProgressStore.VERSION, store.readableDatabase.version)
+        val card = store.cards("word_id = 101 AND direction = 0", emptyArray(), "id").single()
+        assertTrue(card.readingHeld)
+        assertEquals(answered, card.heldAt)
+        assertTrue(held(101))
+        repo.dashboard(answered + Reviewer.HOLD_MILLIS)
+        assertFalse(held(101))
     }
 
     @Test
