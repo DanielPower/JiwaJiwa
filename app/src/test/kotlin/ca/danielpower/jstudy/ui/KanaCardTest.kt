@@ -71,6 +71,13 @@ class KanaCardTest {
     }
 
     @Test
+    fun `the done card names tomorrow's chapter with its story (#1401)`() {
+        assertEquals("Arrival 9 tomorrow", doneTomorrow(NextUp.Done(arrival9)))
+        assertEquals("Warm-up 4 tomorrow", doneTomorrow(NextUp.Done(chapter("kana-prologue", 4, chapters = 5, prologue = true))))
+        assertEquals("See you tomorrow", doneTomorrow(NextUp.Done(null)))
+    }
+
+    @Test
     fun `a card that only brings in one new set is titled with the set's name (#1327)`() {
         val fresh = KanaCounts(new = 5, check = 0, clear = 0, total = 105, sets = 1, setName = "Katakana · the vowels")
         val next = NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0)
