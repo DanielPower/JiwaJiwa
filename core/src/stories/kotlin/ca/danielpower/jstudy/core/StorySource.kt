@@ -393,7 +393,7 @@ object StorySource {
     }
 
     /** Keys holding ids, slugs or Japanese only. */
-    private val IDS = setOf("id", "after", "from", "kind", "setting", "genres", "level", "chapters", "topic", "points", "readings", "entries", "senses", "unmet", "voice", "narrator", "leads")
+    private val IDS = setOf("id", "after", "from", "kind", "setting", "genres", "level", "chapters", "topic", "points", "readings", "entries", "senses", "run_senses", "unmet", "voice", "narrator", "leads")
 
     /** A short list of the British spellings and usage that crept into glosses before; not every one there is. */
     private val BRITISH = Regex(
@@ -427,6 +427,17 @@ object StorySource {
         read(File(dir(root), "grammar.json")).jsonArray.associate { t ->
             val o = t.jsonObject
             o.text("id") to o["skip_lines"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty()
+        }.filterValues { it.isNotEmpty() }
+
+    /**
+     * The sense a word means in a grammar page's tappable Japanese (`run_senses`: the word to one of its
+     * glosses, by topic id), where its card's sense would contradict the page: the ます lesson's お願いする is
+     * asking a favor, not お願い's "please (casual)" (#1442).
+     */
+    fun runSenses(root: File): Map<String, Map<String, String>> =
+        read(File(dir(root), "grammar.json")).jsonArray.associate { t ->
+            val o = t.jsonObject
+            o.text("id") to o["run_senses"]?.jsonObject?.mapValues { it.value.jsonPrimitive.content }.orEmpty()
         }.filterValues { it.isNotEmpty() }
 
     /**

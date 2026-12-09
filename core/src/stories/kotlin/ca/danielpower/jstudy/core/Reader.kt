@@ -223,13 +223,15 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
 
     /**
      * [word] as the word it's learned as ([LearnedAs], #1362), when its entry is one of those: 一緒 in 一緒だね is
-     * read as written, with its own entry kept for the pane's meanings, but counts as 一緒に. A changed form isn't one.
+     * read as written, with its own entry kept for the pane's meanings, but counts as 一緒に. A changed form isn't one,
+     * unless the word [LearnedAs.Word.conjugates] (よかった, 良い's past).
      * Its own entry's sense, if a repair gave one, isn't the other entry's, so it goes.
      */
     private fun learnedAs(word: ReadingWord): ReadingWord {
-        if (word.kind != WordKind.WORD || word.conjugated) return word
+        if (word.kind != WordKind.WORD) return word
         val own = word.wordId ?: return word
         val learned = LearnedAs.WORDS[own] ?: return word
+        if (word.conjugated && !learned.conjugates) return word
         return word.copy(wordId = learned.id, lemma = learned.spelledLike(word.surface), entry = own, sense = null, gloss = null, linePin = false)
     }
 

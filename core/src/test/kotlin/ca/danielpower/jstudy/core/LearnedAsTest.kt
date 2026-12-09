@@ -9,7 +9,8 @@ import kotlin.test.assertTrue
 
 /**
  * Words read whole for their own meaning but learned as another entry (#1362): 一緒 and 一緒に, すぐ and すぐに,
- * 一人 and 一人で, 本当 and 本当に, よろしく and よろしくお願いします are one word each for a learner, so one new
+ * 一人 and 一人で, 本当 and 本当に, よろしく and よろしくお願いします are one word each for a learner, as are いい and
+ * 良い, and 何 read なに or なん (#1442): so one new
  * word, one card and one allowance slot. The reading tests are skipped where the dictionary isn't built.
  */
 class LearnedAsTest {
@@ -22,6 +23,8 @@ class LearnedAsTest {
         Pair(1163700, "一人で行った。", "一人で", "一人だけ来た。", "一人"),
         Pair(1523060, "本当？", "本当", "本当に、ありがとう。", "本当に"),
         Pair(2133750, "よろしくお願いします。", "よろしくお願いします", "よろしく！", "よろしく"),
+        Pair(1605820, "良い運転だ。", "良い", "いい天気だ。", "いい"),
+        Pair(2846738, "村の人が、何人も来た。", "何", "何を食べる？", "何"),
     )
 
     @Test
@@ -82,6 +85,15 @@ class LearnedAsTest {
             assertEquals(listOf(learned), StoryPath.words(paragraphs).mapNotNull { it.wordId }.filter { it in pair }, p.text)
             assertEquals(LearnedAs.WORDS.getValue(p.own).spelling, MetWord.firstIn(paragraphs).getValue(learned).spelling, p.text)
         }
+    }
+
+    @Test
+    fun `良い's changed forms count as いい too, while a phrase's changed form stays its own word`() {
+        val tools = BundledStories.tools()
+        val w = tools.reader.words("よかった。").single { it.surface == "よかった" }
+        assertEquals(2820690L, w.wordId)
+        assertEquals(1605820L, w.entry)
+        assertEquals(null, tools.reader.words("お願いした。").single { it.surface == "お願いした" }.entry)
     }
 
     @Test

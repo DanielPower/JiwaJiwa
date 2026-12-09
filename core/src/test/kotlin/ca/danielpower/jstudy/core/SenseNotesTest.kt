@@ -84,6 +84,13 @@ class SenseNotesTest {
     }
 
     @Test
+    fun `the ます lesson's お願いする means asking a favor, not a casual please`() {
+        val word = BundledStories.tools().runs.getValue("grammar/masu/runs").flatten().single { it.lemma == "お願いする" }
+        assertEquals(0, word.sense)
+        assertEquals("favor (to ask)", word.gloss)
+    }
+
+    @Test
     fun `each note leads with its sense's glosses in the dictionary`() {
         // Skipped without the built dictionary, as StoryPathTest is.
         BundledStories.tools().let { tools ->
