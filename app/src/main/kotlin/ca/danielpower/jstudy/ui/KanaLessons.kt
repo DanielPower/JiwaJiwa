@@ -204,7 +204,7 @@ private fun Katakana(vm: AppViewModel) {
         }
     }
     // The rows come in the stories' order, not the chart's (#1374), so the page says why.
-    Para("Again, a row a day, or two short ones, starting with アイウエオ. The rows come in the order the stories use them, so names like ユキ and アレックス soon read as kana.", top = 12.dp)
+    Para("Again, a row a day, or two short ones, starting with アイウエオ. The rows come in the order the stories use them, so names like ユキ (Yuki) and アレックス (Alex) soon read as kana.", top = 12.dp)
 }
 
 @Composable

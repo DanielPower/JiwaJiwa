@@ -411,7 +411,7 @@ object KanaLooks {
         KanaLookNote("ヤ", listOf("や"), "Both ya: ヤ is や without its short middle stroke."),
         KanaLookNote("ユ", listOf("コ"), "ユ's bottom line runs out past its side; コ's stops at the corner."),
         KanaLookNote("リ", listOf("り"), "Both ri, and nearly the same shape: リ's strokes are straighter."),
-        KanaLookNote("レ", listOf("ル"), "レ is one stroke; ル adds a short one on the left."),
+        KanaLookNote("レ", listOf("ル"), "レ is one stroke; ル adds a stroke on the left."),
         KanaLookNote("ワ", listOf("ウ"), "ウ has a short stroke on top; ワ doesn't."),
         KanaLookNote("セ", listOf("せ"), "Both se: セ is せ with one stroke fewer."),
         KanaLookNote("ソ", listOf("ン"), "ソ's long stroke sweeps down from the top; ン's sweeps up from the bottom."),
