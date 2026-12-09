@@ -3,6 +3,7 @@
   "blurb": "Alex's summer, autumn and winter in the share house: a festival, fireworks, Kenta's interview, a song Yuki writes, and the day Alex flies home.",
   "kind": "foundation",
   "level": "N5",
+  "continues": "share-house",
   "after": [
     "share-house"
   ],

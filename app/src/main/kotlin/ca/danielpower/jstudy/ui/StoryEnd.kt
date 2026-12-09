@@ -141,6 +141,8 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
         // Past today's limit Next is still the path's next, so say why its label counts new words (#994).
         if (nextStep?.overLimit == true) Text(limitLine(taughtNew = !state.impact?.seen.isNullOrEmpty()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (reviewFirst) Review(main = true)
+        // The story goes on in the next one (#1356): a quiet line over Next, only when Next is that story.
+        if (go === nextStep && go?.warmUpsDone == null) go?.continues?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         if (go != null) {
             val open = { vm.openStory(go.storyId, anyway = pace != null) }
             val done = go.warmUpsDone

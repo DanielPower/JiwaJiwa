@@ -449,6 +449,8 @@ data class NextStep(
     val overLimit: Boolean = false,
     val nothingNew: NextStep? = null,
     val warmUpsDone: WarmUpsDone? = null,
+    /** Next is the story that carries on from this one's: the line saying so (#1356). */
+    val continues: String? = null,
 )
 
 /** A chapter or grammar page ([id]) to reopen, and the chapter a grammar page leads into ([then]). */

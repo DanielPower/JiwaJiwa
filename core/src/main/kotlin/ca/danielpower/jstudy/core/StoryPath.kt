@@ -150,6 +150,12 @@ data class PathSeries(
     val premise: String? = null,
     /** The [premise] in a sentence, for Home's card offering the story's first chapter. */
     val premiseShort: String? = null,
+    /**
+     * The story id this one carries on from, when it's one story split in two (Summer to Snow from The Share House,
+     * #1356): the finish page of that story's last chapter says so. Set by hand, as most stories that follow another
+     * start a new one, so saying "the story carries on" there would be wrong.
+     */
+    val continues: String? = null,
 ) {
     /** A one-chapter story opens straight to its chapter, with no chapter list. */
     val single get() = chapters.size == 1
@@ -326,6 +332,13 @@ data class StoryCatalog(
      * stories, so it runs alongside that one. Open main-line stories are offered before these (#516).
      */
     fun isBranch(series: PathSeries) = series.kind == StoryKind.LIBRARY || series.after.any { a -> this.series.none { it.id == a } }
+
+    /**
+     * What a finish page says over Next when Next is [to], a story that [PathSeries.continues] [from], and [chapter]
+     * is [from]'s last (#1356). Null for anything else; built from the title so no story needs words of its own.
+     */
+    fun continuesLine(from: PathSeries, chapter: Chapter, to: PathSeries): String? =
+        if (to.continues == from.id && to.id != from.id && chapter.number == from.chapters.size) "The story carries on in ${to.title}." else null
 
     /**
      * Whether [chapter] was moved into [series] ([PathSeries.moved]) after you'd passed it: before the
@@ -744,6 +757,7 @@ object StoryPath {
                 blurb = o["blurb"]?.jsonPrimitive?.content.orEmpty(),
                 premise = o["premise"]?.jsonPrimitive?.content,
                 premiseShort = o["premise_short"]?.jsonPrimitive?.content,
+                continues = o["continues"]?.jsonPrimitive?.content,
                 after = o.texts("after"),
                 narrator = o["narrator"]?.jsonPrimitive?.content?.ifBlank { null },
                 prologue = o["prologue"]?.jsonPrimitive?.boolean ?: false,
