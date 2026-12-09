@@ -168,28 +168,27 @@
   },
   {
     "id": "masu", "title": "です / ます / か", "title_en": "Polite speech and questions", "forms_en": ["polite \"is\"", "polite verb ending", "question"], "points": ["masu", "ka"],
-    "unmet": ["お願いします", "ある", "ありません"],
+    "unmet": ["お願いする", "ある", "ありません"],
     "unmet_why": "A set phrase, お願いします, taken apart, and ある's polite negative, which Tanaka-san's 問題ありません needs before the stories bring in ある.",
-    "summary": "Staff, strangers and bosses speak politely: verbs end in ます, and \"is\" is です. か on the end makes it a question: やりますか, will you?",
+    "summary": "Staff, strangers and bosses speak politely. A verb ends in ます, and か on the end makes it a question: やりますか, will you?",
     "parts": [
       ["バイト、やりますか？", "Would you like the job?"],
-      "ます goes on a verb's stem, as ～たい does: やります, 食べます. With friends, a rising voice makes the question: やる？",
-      ["ラーメン、うまいですか？", "Is the ramen good?"],
-      "Unlike だ, です can follow an i-adjective: うまいです. The past of ます is ～ました: 食べました, ate."
+      "ます goes on a verb's stem, as ～たい does: やる, やります. After a noun or an adjective, the polite \"is\" is です: バイトです, うまいです.",
+      "Friends drop ます and か, and just let the voice rise: やる？"
     ],
     "forms": {
       "head": ["Plain", "Polite"],
       "rows": [
         ["やる", "やります", "do"],
         ["食べる", "食べます", "eat"],
-        ["うまい", "うまいです", "is good"],
-        ["食べた", "食べました", "ate"]
+        ["うまい", "うまいです", "is good"]
       ]
     },
     "more": [
+      ["ラーメン、うまいですか？", "Is the ramen good?"],
       "You'll hear polite speech long before you need to say it. か on a plain sentence can sound blunt, so it mostly goes with です and ます.",
-      "Friends would say the plain form instead. Using ます with friends sounds distant; leaving it off with strangers sounds rude.",
-      "です in the past is ～でした: バイトでした, I was at work.",
+      "Using ます with friends sounds distant; leaving it off with strangers sounds rude.",
+      "The past of ます is ～ました: 食べました, ate. です in the past is ～でした: バイトでした, I was at work.",
       "The negative is ～ません, and its past ～ませんでした: やりません, I won't; やりませんでした, I didn't. For です it's ～じゃありません, or just ～じゃないです. ある becomes ありません, there isn't.",
       "お願いします, please, is お願いする with ます."
     ]

@@ -1,11 +1,10 @@
 {
   "title": "The room",
-  "plot": "Yuki shows Alex his room and its view.",
+  "plot": "Yuki shows Alex his room, small but with a view of the trains.",
   "paragraphs": [
-    [["ユキ|「ここ、アレックスの部屋。」", "\"This is your room, Alex.\""], ["アレックス|「いい部屋だね！」", "\"It's a nice room!\""], ["ユキ|「大きくないよ。」", "\"It's not big.\""]],
-    [["ユキ|「外、きれいだね。」", "\"Nice view, huh.\""], ["アレックス|「うん。ビルが高い。」", "\"Yeah. The buildings are tall.\""], ["ユキ|「でしょ？」", "\"Right?\""]],
-    {"note": "でしょ？ on the end means \"right?\": Yuki knew the view was good, and checks that Alex sees it too."},
-    [["アレックス|「ユキの部屋は？」", "\"Where's your room?\""], ["ユキ|「あっちだよ。よろしくね。」", "\"Over there. Glad you're here.\""]],
+    [["ユキ|「ここ、アレックスの部屋。」", "\"This one's yours, Alex.\""], ["アレックス|「いい部屋だね！」", "\"Nice room!\""], ["ユキ|「大きくないよ。」", "\"It's not big.\""], ["アレックス|「いいよ、いいよ！」", "\"It's perfect!\""]],
+    [["ユキ|「外は、きれいでしょ？」", "\"Nice view, though, right?\""], ["あ、電車だ！", "Oh, a train!"], ["ユキ|「駅、あっちだよ。」", "\"The station's just over there.\""]],
+    [["アレックス|「ユキの部屋は？」", "\"Which one's yours?\""], ["ユキ|「あっち。」", "\"Down there.\""], ["ユキ|「よろしくね、アレックス。」", "\"Glad you're here, Alex.\""]],
     {"note": "よろしく has no neat English match. Said on meeting someone, it asks them to treat you well from here on, like \"nice to meet you\" and \"I'm counting on you\" at once. It's also said when asking a favor."}
   ]
 }

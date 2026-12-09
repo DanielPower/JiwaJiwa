@@ -1,13 +1,16 @@
 {
   "title": "The ticket machine",
-  "plot": "At the ramen shop, Alex and Yuki buy tickets from the machine.",
+  "plot": "At the ramen shop, Alex can't read the ticket machine, but he can read his ticket.",
   "senses": {"うまい": 2},
   "paragraphs": [
-    [["ユキ|「ここだよ。」", "\"This is it.\""], ["アレックス|「人が多いね！」", "\"So many people!\""]],
+    [["ユキ|「ここだよ。」", "\"This is it.\""], ["アレックス|「人が多いね！」", "\"It's packed!\""]],
     [["ユキ|「ここのラーメン、うまいよ。」", "\"The ramen here is great.\""]],
-    [["食券を買った。", "We bought meal tickets."]],
-    {"note": "買った is 買う in the past: a final う becomes ～った. The ～た lesson's More lists the other changes."},
+    [["「いらっしゃいませ！」", "\"Welcome!\""]],
+    [["ユキ|「食券を買うよ。」", "\"First we buy meal tickets.\""]],
     {"note": "Many ramen shops have a ticket machine by the door. You pay at the machine, press the button for your bowl, and hand the ticket to the staff; no ordering at the counter."},
-    [["アレックス|「お腹すいた！」", "\"I'm so hungry!\""], ["ユキ|「ラーメン、食べたいね。」", "\"I want ramen.\""], ["アレックス|「食べたい！」", "\"Me too!\""]]
+    [["アレックス|「…わからない。」", "\"…I can't read any of it.\""], ["ユキ|「ラーメンは、ここ。」", "\"Ramen's this one.\""]],
+    [["食券を買った。", "We bought our tickets."]],
+    [["『ラーメン』", "Mine says \"Ramen.\""]],
+    [["カタカナだ！", "Katakana!"], ["わかる！", "That I can read!"]]
   ]
 }

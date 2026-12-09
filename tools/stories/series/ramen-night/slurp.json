@@ -1,11 +1,12 @@
 {
   "title": "Slurp",
-  "plot": "The huge, hot ramen arrives and it's great.",
+  "plot": "The huge, hot ramen arrives, and it's great, egg and all.",
   "paragraphs": [
-    [["ラーメンが来た。", "The ramen arrives."], ["ビールも来た。", "So does the beer."], ["大きい！", "It's huge!"]],
-    [["アレックス|「うまい！」", "\"So good!\""], ["ユキ|「でしょ？」", "\"Told you.\""]],
+    [["ラーメンが来た。", "The ramen came."], ["ビールも来た。", "So did the beer."], ["大きい！", "The bowl is huge!"]],
     [["アレックス|「熱い！」", "\"Hot!\""], ["ユキ|「ゆっくりね。」", "\"Take it slow.\""]],
-    [["卵もうまい。", "The egg's good too."], ["ビールもうまい。", "So is the beer."]],
-    [["アレックス|「ここ、いいラーメン屋だね！」", "\"This is a great ramen place!\""], ["ユキ|「いいでしょ？」", "\"Isn't it?\""]]
+    [["アレックス|「…うまい！」", "\"…So good!\""], ["ユキ|「でしょ？」", "\"Told you.\""]],
+    [["アレックス|「ここ、いいラーメン屋だね！」", "\"This is a great ramen place!\""]],
+    [["ユキ|「卵は？」", "\"What about your egg?\""], ["アレックス|「あ、卵！」", "\"Oh, the egg!\""]],
+    [["卵も、うまい！", "The egg's great too!"]]
   ]
 }
