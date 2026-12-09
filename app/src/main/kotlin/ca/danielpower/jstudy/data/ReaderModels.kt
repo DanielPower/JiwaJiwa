@@ -156,12 +156,20 @@ data class StoryReading(
     }
 
     /**
+     * The dictionary entry [word] is read as, whose meanings the pane shows: its own where it's learned as another
+     * (一緒 in 一緒だね, learned as 一緒に; [ReadingWord.entry], #1362), else its word's.
+     */
+    fun shownEntry(word: ReadingWord): Word? = (word.entry ?: word.wordId)?.let { words[it] }
+
+    /**
      * The senses the word pane lists for [entry] ([Word.paneSenses]), tapped as [word], which may mean
      * another sense than the stories pin (もう in もう一回, "more"); in a warm-up, only the one its line uses.
      * A line's pin to one gloss (the cat's 足, "paw") shows that gloss alone as "Here:", over the senses (#1025).
      */
     fun paneSenses(entry: Word, word: ReadingWord? = null): List<Pair<Int?, List<String>>> {
-        val meant = entry.meaning(word?.sense, word?.gloss)
+        // A word read as an entry it isn't learned as (一緒 for 一緒に, #1362) shows that entry's own senses, which no pin is for.
+        val own = word?.entry != null && entry.id == word.entry
+        val meant = if (own) entry.meaning(null, null) else entry.meaning(word?.sense, word?.gloss)
         val alone = word?.linePin == true && word.gloss != null
         return if (warmUp) listOfNotNull(meant.meanings.sense).map { null to meant.meanings.paneGlosses(it) } else meant.paneSenses(alone = alone)
     }

@@ -310,7 +310,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         val opened = remember(speaks, followed, reading) {
             speaks?.let { word ->
                 followed?.let(WordSpeech::grammarLink) ?: run {
-                    val entry = word.wordId?.let { reading.words[it] }
+                    val entry = reading.shownEntry(word)
                     val meaning = reading.names[word.surface]?.takeIf { word.kind == WordKind.NAME }
                         ?: entry?.let { reading.paneSenses(it, word).firstOrNull()?.second?.joinToString("; ") }
                     WordSpeech.opened(word, meaning)

@@ -5,6 +5,7 @@ import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.FillStatus
 import ca.danielpower.jstudy.core.Fsrs
 import ca.danielpower.jstudy.core.MasteryRules
+import ca.danielpower.jstudy.core.LearnedAs
 import ca.danielpower.jstudy.core.NotReviewed
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.Reviewer
@@ -135,8 +136,11 @@ internal class LevelFill(
         if (changes.isNotEmpty()) store.setValues(changes)
     }
 
-    /** Each word's JLPT level, as the fill reads it: not one never reviewed ([NotReviewed], #1116: あ is N5). */
-    private fun levels(): Map<Long, Int> = dictionary.levels() - NotReviewed.IDS
+    /**
+     * Each word's JLPT level, as the fill reads it: not one never reviewed ([NotReviewed], #1116: あ is N5), nor one learned as
+     * another ([LearnedAs], #1362: 一緒 is 一緒に's), which would be a second card for one word.
+     */
+    private fun levels(): Map<Long, Int> = dictionary.levels() - NotReviewed.IDS - LearnedAs.WORDS.keys
 
     private fun fillKey(level: Int) = fillKey(level, dictionary.version)
 

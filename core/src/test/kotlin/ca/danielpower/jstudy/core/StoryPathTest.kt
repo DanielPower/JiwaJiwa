@@ -1136,7 +1136,7 @@ class StoryPathTest {
                 fun query(sql: String) = conn.createStatement().use { st -> st.executeQuery(sql).use { rs -> buildMap { while (rs.next()) put(rs.getLong(1), rs.getInt(2)) } } }
                 val levels = query("SELECT id, jlpt FROM word WHERE jlpt > 0")
                 val ranks = query("SELECT id, freq_rank FROM word WHERE jlpt > 0 AND freq_rank IS NOT NULL")
-                assertEquals(levels.filter { (id, level) -> level == 5 && (ranks[id] ?: Int.MAX_VALUE) <= 3000 && !NotReviewed.has(id) }.keys.sorted(), tools.common)
+                assertEquals(levels.filter { (id, level) -> level == 5 && (ranks[id] ?: Int.MAX_VALUE) <= 3000 && !NotReviewed.has(id) && !LearnedAs.has(id) }.keys.sorted(), tools.common)
             }
             assertTrue(tools.common.size > StoryPath.GATE)
         }
