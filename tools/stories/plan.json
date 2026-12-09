@@ -4,10 +4,5 @@
   "n4_from": "kentas-first-job",
   "n4_early": ["n-desu", "to-omou"],
   "ramp": {"window": 5, "most": 1.75, "floor": 10, "skip_last": true},
-  "known": {
-    "plan-n5-late": {
-      "no-nominal": "#1351",
-      "kurai-goro": "#1351"
-    }
-  }
+  "known": {}
 }

@@ -379,7 +379,7 @@
     "id": "volitional", "title": "～よう / ～おう", "title_en": "Let's", "points": ["volitional"], "early": true,
     "summary": "～おう / ～よう on a verb is a casual \"let's\": 行こう, let's go. Said about yourself, it's what you've decided: 歌おう, I'll sing.",
     "parts": [
-      ["みんな、楽しくやろう！", "Let's all have fun with it!"],
+      ["あ…ゲーム、しよう！", "Oh… let's play!"],
       "る verbs swap る for ～よう: 食べる, 食べよう. Other verbs change their last sound to the お row and add う: 行く, 行こう; 歌う, 歌おう.",
       ["一緒に歌おう！", "Let's sing together!"],
       "する and 来る have their own: しよう, 来よう. Among friends it's how you suggest anything; ～ましょう is the polite version."
@@ -418,7 +418,7 @@
     "id": "kana", "title": "かな / かも", "title_en": "I wonder, maybe", "forms_en": ["I wonder", "maybe"], "points": ["kana", "kamoshirenai"], "early": true,
     "summary": "かな and ～かも are casual. かな wonders out loud: 大丈夫かな, will it be okay, I wonder. ～かも, short for かもしれない, is \"maybe\": 出ないかも, it might not come out.",
     "parts": [
-      ["俺たち、勝てるかな…", "Can we win, I wonder…"],
+      ["俺たち、勝ったかな？", "Do you think we won?"],
       "かな is か (a question) and な (to yourself): a question you don't expect anyone to answer. It's casual.",
       ["声が出ないかも。", "My voice might not come out."],
       "～かも is short for かもしれない, \"it might be\", about half sure. It goes after the plain form, or straight after a noun: 無理かも, might be too much."
@@ -494,7 +494,7 @@
     "id": "potential", "title": "～える / ～られる", "title_en": "Can", "points": ["potential"], "early": true,
     "summary": "～える / ～られる on a verb says you can: 歌える, can sing; 出られる, can take part.",
     "parts": [
-      ["新しいバンドも、出られるの？", "Can new bands play too?"],
+      ["でも、私、ステージで歌える？", "But can I sing on a stage?"],
       "る verbs take ～られる: 出る, 出られる, often just 出れる in speech. Other verbs change their last sound to the え row and add る: 行く, 行ける; 歌う, 歌える.",
       ["ユキさん、歌えるじゃん！", "Yuki, you can sing!"],
       "The new verb changes like a る verb: 行けない (can't go), 歌えた (could sing). 来る becomes 来られる (in speech, often 来れる), and する becomes できる, which you know already.",
@@ -544,7 +544,7 @@
     "id": "nakereba", "title": "～なきゃ / ～なくてもいい", "title_en": "Have to, don't have to", "forms_en": ["have to", "don't have to"], "points": ["nakereba", "nakute-mo-ii"], "early": true,
     "summary": "～なきゃいけない or ～なくちゃ in place of a verb's ～ない says you have to: 練習しなくちゃ, I have to practice. ～なくてもいい says you don't: 緊張しなくてもいい, no need to be nervous.",
     "parts": [
-      ["今夜、撮らなくちゃ。", "We have to film it tonight."],
+      ["じゃあ、ちゃんと歌わなきゃ。", "Then I've got to sing it properly."],
       "Take the ～ない form and swap ～ない for ～なくちゃ or ～なきゃ: 撮らない, 撮らなくちゃ, 撮らなきゃ. Every verb works this way. They're short for ～なくては and ～なければ, \"if I don't\". The \"it won't do\" is usually left unsaid; when it's said, it's いけない, as in 送らなきゃいけない.",
       ["動画を送らなきゃいけない。", "We have to send a video."],
       ["新しい曲じゃなくてもいい。", "It doesn't have to be a new song."],
@@ -631,9 +631,9 @@
     "id": "te-miru", "title": "～てみる", "title_en": "Try and see", "points": ["te-miru"], "early": true,
     "summary": "みる after a verb's て form means do it and see how it goes: 歌ってみる, try singing it.",
     "parts": [
-      ["歌ってみて。", "Try singing it."],
+      ["ラーメン、作ってみた！", "I tried making ramen!"],
       "It's the verb 見る (see), written in kana: do something, and see what happens.",
-      ["言葉、書いてみた。", "I tried writing the words."],
+      ["歌ってみて。", "Try singing it."],
       "みる changes like 見る: やってみた (I tried it), やってみよう (let's give it a go), 静かにしてみて (try it quieter).",
       ["もう一回、やってみよう。", "Let's try it once more."]
     ]
@@ -807,7 +807,7 @@
     "id": "no-nominal", "title": "～の / ～こと", "title_en": "Doing; the one", "points": ["no-nominal", "koto-nominal"],
     "summary": "の after a verb or adjective makes it something you can talk about like a noun: 歌うのが好き, I like singing; 大きいのを買った, I bought the big one.",
     "parts": [
-      ["ユキさん、歌うのが上手ね。", "Yuki's a good singer."],
+      ["今は、三人で歌うのが、楽しい。", "Now, singing with the other two is fun."],
       "A plain verb, then の, and the whole thing works like a noun: it takes が, を, は or も after it. 一人で食べるのは、寂しい: eating alone is lonely. こと after a verb works the same way and sounds a little more formal: 歌うことが好き.",
       ["ユキが歌うのを、聞いた。", "I heard Yuki sing."],
       ["大きいのを買った。", "I bought the big one."],
@@ -918,16 +918,16 @@
   },
   {
     "id": "kurai-goro", "title": "くらい / ごろ", "title_en": "About, around", "points": ["kurai", "goro"],
-    "summary": "～くらい (or ～ぐらい) after an amount means about that much: 三日ぐらい, about three days. ～ごろ after a time means around then: 五時ごろ, around five.",
+    "summary": "～くらい (or ～ぐらい) after an amount means about that much: 三日ぐらい, about three days. ～ごろ after a time means around then: 春ごろ, around spring.",
     "parts": [
-      ["仕事から、五時ごろ帰るよ。", "I'll be home from work around five."],
-      "～ごろ goes after a point in time, a clock time or a date: around then. For an amount, it's ～くらい.",
-      ["三日ぐらいで、終わるよ。", "You'll be done in about three days."],
-      "～くらい and ～ぐらい are the same; say whichever comes easier. It goes after an amount: a distance, a number of times, a length of time."
+      ["今日は、三時間くらい練習した。", "We practiced for about three hours today."],
+      "～くらい and ～ぐらい are the same; say whichever comes easier. It goes after an amount: a number of hours, days, times or people.",
+      ["三日ぐらい、雨だった。", "It rained for about three days."],
+      "～ごろ goes after a point in time instead, a clock time or a date: around then. For an amount, it's ～くらい.",
+      ["来年の春ごろ、また来る。", "I'll come again around next spring."]
     ],
     "more": [
-      "～くらい can also mean \"so much that\": 足が痛いくらい, so much that my feet hurt.",
-      "子供の頃 is the same word as a noun, said ころ: the time when."
+      "After a phrase, ～くらい can mean \"so much that\": うるさいくらい大きい声, a voice so loud it's almost too much."
     ]
   },
   {

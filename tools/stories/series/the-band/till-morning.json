@@ -6,7 +6,7 @@
     [["ダイチ|「暑い…水…」", "\"So hot… water…\""], ["リン|「…はい、水。」", "\"…Here. Water.\""]],
     [["ダイチ|「リン、ありがとう！リン、優しい！」", "\"Thanks, Rin! You're so kind!\""], ["リン|「…うるさい。」", "\"…You're loud.\""]],
     [["リンは、みんなの水も買っていた。", "Rin had bought water for everyone."], ["リン|「…ユキも。ソラも。」", "\"…You too, Yuki. And you, Sora.\""]],
-    [["ダイチ|「夏は、水をたくさん飲まなきゃいけない！」", "\"In summer, you've got to drink lots of water!\""]],
+    [["ダイチ|「夏は、水をたくさん飲まなきゃ！」", "\"In summer, you've got to drink lots of water!\""]],
     [["ソラ|「ダイチさん、汗…」", "\"Daichi, you're sweating buckets…\""], ["ダイチ|「ドラムは、汗だ！」", "\"Drums are all about sweat!\""]],
     [["『雪』は、もうたくさん弾いた。", "We'd played 'Snow' so many times by now."], ["でも、まだ、いい『雪』じゃない。", "But it still wasn't a good one."]],
     [["ダイチ|「…もう、無理…」", "\"…I can't do this anymore…\""]],
@@ -17,16 +17,13 @@
     [["曲が終わった。", "The song ended."], ["誰も、何も言わない。", "Nobody says anything."]],
     [["ソラ|「…最高！今の、最高だった！」", "\"…Amazing! That one was amazing!\""]],
     [["みんなで、動画を見た。", "We all watched the video."]],
-    [["ダイチ|「…最高！これ、送る！」", "\"…Amazing! I'm sending this one!\""], ["リン|「…うん。」", "\"…Yeah.\""]],
-    [["ユキ|「もう一回、撮らなくてもいい？」", "\"We don't need another take?\""], ["リン|「撮らなくてもいい。これが、いい。」", "\"We don't. This is the one.\""]],
-    [["ダイチが、動画を送った。", "Daichi sent the video."]],
+    [["ユキ|「もう一回、撮る？」", "\"Should we do another take?\""], ["リン|「…いい。これが、いい。」", "\"…No. This is the one.\""]],
+    [["ダイチが、すぐ動画を送った。", "Daichi sent the video right away."]],
     [["外は、もう朝だ。", "Outside, it's already morning."], ["朝の空が、きれいだ。", "The morning sky is beautiful."]],
     [["ソラが、一番疲れている。", "Sora is the most worn out of all."]],
-    [["ユキ|「ソラ、ありがとう。」", "\"Thanks, Sora.\""], ["ソラ|「…眠い…すぐ帰りたい…」", "\"…Sleepy… I want to go home right now…\""]],
-    [["ソラ|「僕は、何もしてないけど…」", "\"I didn't really do anything, though…\""]],
+    [["ユキ|「ソラ、ありがとう。」", "\"Thanks, Sora.\""], ["ソラ|「僕は、何もしてないけど…」", "\"I didn't really do anything, though…\""]],
     [["ユキ|「ソラが撮ったから、動画ができたんだよ。」", "\"There's a video because you filmed it.\""]],
-    [["ダイチ|「もし出られたら、ソラも一緒に、ラーメン！」", "\"If we get in, you're coming for ramen too, Sora!\""]],
-    [["ソラ|「…ラーメン…」", "\"…Ramen…\""], ["みんなで、笑った。", "We all laughed."]],
-    [["リン|「…ユキ、今日は、もう歌わなくてもいい。帰らない？」", "\"…Yuki, you don't have to sing any more today. Shall we go home?\""]]
+    [["ダイチ|「もし出られたら、ソラも一緒に、ラーメン！」", "\"If we get in, you're coming for ramen too, Sora!\""], ["ソラ|「…ラーメン…眠い…」", "\"…Ramen… so sleepy…\""]],
+    [["みんなで、笑った。", "We all laughed."]]
   ]
 }

@@ -3,7 +3,7 @@
   "plot": "Miho comes to watch practice, sketches the band as they play, and decides she wants to draw a manga about them.",
   "paragraphs": [
     [["今日は、ミホがスタジオに来た。", "Today, Miho came to the studio."], ["ミホの手に、ノートがある。", "She has a notebook in her hand."]],
-    [["ミホ|「ユキ！来たよ！」", "\"Yuki! I'm here!\""]],
+    [["ミホ|「ユキ！来たよ！…あ、練習中？」", "\"Yuki! I'm here! …Oh, are you in the middle of practice?\""]],
     [["ダイチ|「ミホさん！よろしく！ダイチ！ドラム！」", "\"Miho! Nice to meet you! I'm Daichi! Drums!\""], ["リン|「…リン。」", "\"…Rin.\""], ["ミホ|「よろしくね！」", "\"Nice to meet you!\""]],
     [["ミホ|「ユキのバンド、見たかったんだ！」", "\"I've been wanting to see your band!\""]],
     [["三人で、『雪』をやった。", "The three of us played 'Snow'."]],
@@ -17,7 +17,7 @@
     [["リン|「…うれしい。」", "\"…I like it.\""]],
     [["ダイチ|「俺の絵、汗がすごい！」", "\"Mine's dripping with sweat!\""], ["ミホ|「ダイチさん、いつも汗がすごいから。」", "\"Because you're always dripping with sweat.\""]],
     [["ミホ|「ユキ、かっこよくなったね。」", "\"Yuki, you've gotten so cool.\""], ["ユキ|「…そう？」", "\"…Have I?\""]],
-    [["ミホ|「オープンマイクのユキは、ステージで緊張してた。」", "\"At the open mic you were so nervous on stage.\""], ["ミホ|「今のユキは、大きい声で歌ってる。」", "\"Now you sing out loud.\""]],
+    [["ミホ|「オープンマイクのとき、ユキは緊張してた。」", "\"At the open mic, you were so nervous.\""], ["ミホ|「今のユキは、大きい声で歌ってる。」", "\"Now you sing out loud.\""]],
     [["ミホ|「私、このバンドのマンガ、描きたい！」", "\"I want to draw a manga about this band!\""]],
     [["ユキ|「マンガ？このバンドの？」", "\"A manga? About this band?\""]],
     [["ミホ|「うん！ベースで歌う人と、うるさいドラムと、静かなギター！」", "\"Yep! A bassist who sings, a loud drummer, and a quiet guitarist!\""]],
