@@ -1145,7 +1145,7 @@ class StoryPathTest {
     /**
      * Counters and number words are N5 (#1216; the JLPT lists left them out): an N4 entrant's fill covers each
      * one a fresh N4 install met as a new word, a beginner still meets each as new in its chapter, and the
-     * counting lesson still comes before Yuki's Song's After the show. Skipped where the dictionary isn't built.
+     * counting lesson still comes before The Share House's festival chapter. Skipped where the dictionary isn't built.
      */
     @Test
     fun `counters and number words are known to a level entrant, new to a beginner, and keep their lesson`() {
@@ -1176,7 +1176,7 @@ class StoryPathTest {
                 val at = walk.indexOfFirst { it.chapter.story.id == chapter }
                 assertTrue(id !in walk[at - 1].words && id in walk[at].words, "$id is new to a beginner in $chapter")
             }
-            assertTrue("counters" in tools.needs.getValue("yukis-song/after-the-show").teaches, "the counting lesson stays")
+            assertTrue("counters" in tools.needs.getValue("share-house/the-festival").teaches, "the counting lesson stays")
         }
     }
 
