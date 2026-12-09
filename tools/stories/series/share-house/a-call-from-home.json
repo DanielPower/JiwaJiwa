@@ -1,6 +1,6 @@
 {
   "title": "A call from home",
-  "plot": "Alex's mom calls from Canada, and he has to admit the ramen's better in Japan.",
+  "plot": "Alex's mom calls from Canada, and he has to admit the ramen's better in Japan; after the call, the blossoms fall, and the year has only begun.",
   "meets": [{"name": "母", "about": "Alex's mom, back in Canada", "voice": "woman", "pitch": 0.9}],
   "senses": {"元気": 2},
   "paragraphs": [
@@ -12,6 +12,9 @@
     [["母|「友達は？」", "\"Have you made friends?\""], ["アレックス|「ユキ、ケンタ、ミホさん。いい友達だよ。」", "\"Yuki, Kenta, Miho. They're good friends.\""]],
     [["母|「バイトは？」", "\"And the job?\""], ["アレックス|「店長が、いい人だよ。」", "\"The manager's a good guy.\""]],
     [["アレックス|「桜の写真、見た？」", "\"Did you see my cherry blossom photo?\""], ["母|「見た！きれい！カナダの春より、きれいだね。」", "\"I did! Beautiful! Prettier than spring back home.\""]],
-    [["母|「元気でね。」", "\"Take care of yourself.\""], ["アレックス|「うん。元気でね。」", "\"Yeah. You too.\""]]
+    [["母|「元気でね。」", "\"Take care of yourself.\""], ["アレックス|「うん。元気でね。」", "\"Yeah. You too.\""]],
+    [["外は、桜が散ってる。", "Outside, the blossoms are falling."]],
+    [["桜の写真を、また見た。", "I looked at the photo again."]],
+    [["まだ、春だ。", "It's still only spring."]]
   ]
 }

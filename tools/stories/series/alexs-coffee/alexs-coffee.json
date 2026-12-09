@@ -1,14 +1,12 @@
 {
-  "title": "Alex's coffee",
-  "plot": "Alex makes the morning coffee; it's hot, it's good, and Kenta wakes up.",
+  "title": "Rush hour",
+  "plot": "Alex sees his first Tokyo rush hour at the station, and turns down Yuki's offer of a ride.",
   "paragraphs": [
-    [["朝だ。", "Morning."], ["朝のコーヒーは、アレックスがやる！", "Alex is on coffee this morning!"]],
-    [["アレックス|「ユキ、おはよう！コーヒー、飲む？」", "\"Morning, Yuki! Coffee?\""], ["ユキ|「アレックスのコーヒー？」", "\"Your coffee?\""], ["アレックス|「うん！」", "\"Yep!\""]],
-    [["ユキ|「…熱い！」", "\"…Hot!\""], ["アレックス|「ゆっくりね。」", "\"Take it slow.\""]],
-    [["ユキ|「でも、うまい。ありがとう。」", "\"But it's good. Thanks.\""]],
-    [["ケンタが来た。", "Kenta came in."], ["ケンタ|「…おはよう。眠い…」", "\"…Morning. So sleepy…\""]],
-    [["アレックス|「ケンタも飲む？」", "\"Want some too, Kenta?\""], ["ケンタ|「…飲む。」", "\"…Yeah.\""]],
-    [["ケンタ|「…うまい。」", "\"…That's good.\""], ["ケンタ|「眠くない！」", "\"I'm awake!\""], ["アレックス|「でしょ？」", "\"Right?\""]],
-    [["ユキ|「アレックスのコーヒー、すごい…」", "\"Your coffee's something else…\""]]
+    [["朝の下北沢。", "Shimokitazawa in the morning."], ["駅は、人が多い！", "The station is packed!"]],
+    [["電車が来た。", "A train pulled in."], ["電車も、人が多い！", "The train's packed too!"]],
+    [["人、人、人。", "People, people, people."], ["アレックス|「すごい…」", "\"Whoa…\""]],
+    [["電車が、また来た。", "Another train came."], ["また、人が多い。", "Packed again."]],
+    [["ユキが来た。", "Yuki came along."], ["ユキ|「アレックス、おはよう！」", "\"Morning, Alex!\""], ["アレックス|「ユキ、電車、すごいね！」", "\"Yuki, the trains are wild!\""]],
+    [["ユキ|「これが、東京の朝だよ。」", "\"This is Tokyo in the morning.\""], ["ユキ|「電車、乗る？」", "\"Want to ride one?\""], ["アレックス|「…乗らない！」", "\"…I'll pass!\""]]
   ]
 }
