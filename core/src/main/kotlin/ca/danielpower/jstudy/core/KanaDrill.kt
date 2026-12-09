@@ -214,6 +214,8 @@ data class KanaCounts(
     val awayChecks: Int = 0,
     /** How many of [awayChecks] can be missed with the set still opening today; below 0, it can't. */
     val awaySlack: Int = -1,
+    /** The name of the one set a sitting brings in, "Katakana · the a row", or null with none or several (#1327). */
+    val setName: String? = null,
 ) {
     val due get() = new + check
 
@@ -623,6 +625,7 @@ data class KanaState(
         learning = toLearn.count { stage(it) == KanaStage.LEARNING },
         laterAt = laterChecks(today, now, tomorrow).minOrNull(),
         sets = if (setOpens(today, now) || setHeld(today, now)) todaysSets(today).size else 0,
+        setName = todaysSets(today).singleOrNull()?.takeIf { setOpens(today, now) }?.let(KanaCourse::setName),
     ).let { counts -> awayHeld(today, now)?.let { (sets, checks, slack) ->
         counts.copy(awayHeld = sets.sumOf { newIn(it).size }, awaySets = sets.size, awayChecks = checks, awaySlack = slack)
     } ?: counts }

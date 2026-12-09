@@ -105,6 +105,9 @@ data class ChapterEntry(
     /** A kana warm-up, before the stories: its words aren't learned, and it opens with its row of kana. */
     val warmUp get() = series.prologue
 
+    /** How a line names this chapter beside its story: "Ch. 4", or "Warm-up 4" for a kana warm-up (#1327). */
+    val tag get() = "${if (warmUp) "Warm-up" else "Ch."} ${chapter.number}"
+
     /** Open, with no new words or grammar: something new to read with nothing to learn. A warm-up teaches kana. */
     val nothingNew get() = nothingToLearn && waitsFor == 0
 
@@ -240,7 +243,7 @@ fun <C> neverOpen(stories: List<List<C>>, gap: (C) -> StepGap, open: (C) -> Bool
 fun <C> lastResort(firsts: List<C>, open: (C) -> Boolean, mayWait: (C) -> Boolean): C? =
     if (firsts.any(open)) null else firsts.firstOrNull(mayWait)
 
-/** What a lesson card leads with: "～た, then Ch. 2", "～た and だ / です, then Ch. 2", or "3 lessons, then Ch. 2". */
+/** What a lesson card leads with: "～た (past), then Narita", "～た (past) and だ / です (is), then Narita", or "3 lessons, then Narita". */
 fun lessonsThen(titles: List<String>, chapter: String): String = when (titles.size) {
     0 -> chapter
     1 -> "${titles[0]}, then $chapter"

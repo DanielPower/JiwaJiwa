@@ -346,6 +346,25 @@ object KanaCourse {
         return "$line. Tap one to hear it."
     }
 
+    /**
+     * A set's name, for a card that names the set rather than just "Kana" (#1327): "Katakana · the a row",
+     * "Hiragana · the k row with ゛", "Hiragana · combinations".
+     */
+    fun setName(set: KanaSet): String {
+        val script = if (set.script == Script.KATAKANA) "Katakana" else "Hiragana"
+        val units = set.kana.mapNotNull { byText[it] }
+        val first = units.firstOrNull() ?: return script
+        val what = when {
+            units.all { it.mark } -> units.joinToString(" and ") { if (it.text == "ー") "ー" else "small ${it.text}" }
+            units.any { it.text in borrowed } -> "borrowed sounds"
+            first.text.length == 2 -> "combinations"
+            base(first.text) != null -> "the ${byText.getValue(base(first.text)!!).romaji.dropLast(1)} row with ${mark(first.text)}"
+            first.romaji.length == 1 -> "the a row"
+            else -> "the ${first.romaji.dropLast(1)} row"
+        }
+        return "$script · $what"
+    }
+
     /** ", except し, said shi", for the kana in a row that don't follow it. */
     private fun except(odd: List<KanaUnit>) =
         if (odd.isEmpty()) "" else ", except " + odd.joinToString(", and ") { "${it.text}, said ${it.romaji}" }

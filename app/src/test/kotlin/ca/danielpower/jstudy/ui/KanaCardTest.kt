@@ -63,6 +63,25 @@ class KanaCardTest {
     }
 
     @Test
+    fun `a warm-up is named as one beside its story, never as a chapter (#1327)`() {
+        val warmUp = chapter("kana-prologue", 4, chapters = 5, prologue = true).item
+        assertEquals("Warm-up 4", warmUp.tag)
+        assertEquals("Ch. 9", arrival9.item.tag)
+        assertEquals("Warm-up 4", shortName(warmUp))
+    }
+
+    @Test
+    fun `a card that only brings in one new set is titled with the set's name (#1327)`() {
+        val fresh = KanaCounts(new = 5, check = 0, clear = 0, total = 105, sets = 1, setName = "Katakana · the a row")
+        val next = NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0)
+        assertEquals("Katakana · the a row", card(next, kana = fresh).title)
+        assertEquals("Kana", card(next, kana = fresh.copy(setName = null)).title)
+        // With checks to do first, or reviews after, the title says what the sitting is.
+        assertEquals("Kana", card(next, kana = fresh.copy(check = 3)).title)
+        assertEquals("Kana, then 34 words", card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), kana = fresh).title)
+    }
+
+    @Test
     fun `the card counts the kana beside the time, so a big day of checks is no surprise (#1198)`() {
         val c = card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), kana = checks.copy(new = 5))
         assertEquals("Kana, then 34 words", c.title)

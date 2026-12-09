@@ -152,7 +152,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         if (!anyway && pace.over(adding)) {
             val chapter = repo.chapterEntry(story)
             _limit.value = LimitPrompt(
-                id, story.title, chapter?.takeIf { !it.series.single }?.let { "Chapter ${it.chapter.number}" },
+                id, story.title, chapter?.takeIf { !it.series.single }?.let { (if (it.warmUp) "Warm-up" else "Chapter") + " ${it.chapter.number}" },
                 adding, pace.newToday, nothingNew(repo.storyPath()).isNotEmpty(),
             )
             return
@@ -285,7 +285,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         fun adds(c: ChapterEntry) = if (repo.isWarmUp(c.story)) 0 else c.gap.newWords
         // A library story is named as one, so it isn't taken for the path's next story (#951).
         val label = when {
-            next.series.id == chapter.series.id -> "Next: ${next.chapter.number}. ${next.chapter.story.title}"
+            next.series.id == chapter.series.id -> if (next.warmUp) "Next: ${next.tag} · ${next.chapter.story.title}" else "Next: ${next.chapter.number}. ${next.chapter.story.title}"
             next.series.kind == StoryKind.LIBRARY -> "Library: ${next.series.title}"
             else -> "Next story: ${next.series.title}"
         }

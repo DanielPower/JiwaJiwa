@@ -7,6 +7,18 @@ import kotlin.test.assertTrue
 
 class KanaCourseTest {
     @Test
+    fun `a set is named by its script and what it teaches (#1327)`() {
+        fun name(first: String) = KanaCourse.setName(KanaCourse.sets.first { first in it.kana })
+        assertEquals("Hiragana · the a row", name("あ"))
+        assertEquals("Katakana · the a row", name("ア"))
+        assertEquals("Hiragana · the k row", name("か"))
+        assertEquals("Hiragana · the k row with ゛", name("が"))
+        assertEquals("Hiragana · the h row with ゜", name("ぱ"))
+        assertEquals("Hiragana · combinations", name("きゃ"))
+        assertEquals("Hiragana · small っ", name("っ"))
+    }
+
+    @Test
     fun `an example word shows its romaji`() {
         assertEquals("in あお (ao), “blue”", KanaCourse.exampleLine("あ", "あお", "あお", "blue"))
         assertEquals("in わたし (watashi), “I”", KanaCourse.exampleLine("わ", "わたし", "わたし", "I"))

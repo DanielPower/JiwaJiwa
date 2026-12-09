@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import ca.danielpower.jstudy.core.englishBeside
 import ca.danielpower.jstudy.core.Finished
 import ca.danielpower.jstudy.core.FlowWord
 import ca.danielpower.jstudy.core.GrammarPoint
@@ -270,7 +271,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                         val size = minOf(style.fontSize.value, fits.value, if (romaji) TITLE_ROMAJI_SIZE else Float.MAX_VALUE).sp
                         WrittenJapanese(lesson.title, reading.unreadKana, size, Gothic, weight = style.fontWeight)
                     }
-                    if (!lessonLarge) Text(lesson.titleEn, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (!lessonLarge) Text(englishBeside(lesson.titleEn), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             CompositionLocalProvider(LocalContentColor provides if (menu) MaterialTheme.colorScheme.primary else LocalContentColor.current) {

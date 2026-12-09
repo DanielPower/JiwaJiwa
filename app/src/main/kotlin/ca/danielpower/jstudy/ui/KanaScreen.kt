@@ -317,8 +317,12 @@ internal fun KanaQuestionPage(
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             WashiIconButton(WashiIcons.Close, "Close", onClose)
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally)) {
-                Text("${state.newLeft} new", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                Text("${state.checkLeft} to check", color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                // A count of 0 is left out, but never both: a header with nothing in it reads as a glitch (#1327).
+                val counts = listOfNotNull(
+                    state.newLeft.takeIf { it > 0 }?.let { "$it new" to MaterialTheme.colorScheme.primary },
+                    state.checkLeft.takeIf { it > 0 }?.let { "$it to check" to MaterialTheme.colorScheme.tertiary },
+                ).ifEmpty { listOf("0 left" to MaterialTheme.colorScheme.onSurfaceVariant) }
+                for ((text, color) in counts) Text(text, color = color, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
             }
             // Balances the close button, so the counts sit in the middle.
             Spacer(Modifier.size(48.dp))

@@ -78,6 +78,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ca.danielpower.jstudy.core.topicLabel
 import ca.danielpower.jstudy.core.BranchMention
 import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.KanaCounts
@@ -327,7 +328,12 @@ internal fun kanaCard(
             cards > 0 -> "Today's practice"
             else -> "Kana practice"
         },
-        if (cards > 0) "Kana, then $cards " + (if (cards == 1) "word" else "words") else "Kana",
+        when {
+            cards > 0 -> "Kana, then $cards " + (if (cards == 1) "word" else "words")
+            // One new set and no checks: name it, so a hiragana reader isn't left asking which kana (#1327).
+            kana.check == 0 && kana.held == 0 -> kana.setName ?: "Kana"
+            else -> "Kana"
+        },
         listOfNotNull(kanaTimeLine(kana, pace, cards, due), done?.offer?.line).joinToString("\n"),
         cards,
         read?.item,
@@ -628,7 +634,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                 ReadKind.LESSON -> NextContent(
                     "Next · grammar lesson",
                     colors.secondary,
-                    lessonsThen(e.lessons.map { it.title }, shortName(e)),
+                    lessonsThen(e.lessons.map(::topicLabel), if (e.series.single) e.series.title else e.chapter.story.title),
                     seriesLine(e, c),
                     open,
                     alt,
@@ -741,14 +747,14 @@ private fun addedTo(e: ChapterEntry) = "Added to ${e.series.title}"
 private fun chapterName(e: ChapterEntry) = when {
     e.warmUp -> "Warm-up ${e.chapter.number} · ${e.chapter.story.title}"
     e.series.single -> e.series.title
-    else -> "Ch. ${e.chapter.number} · ${e.chapter.story.title}"
+    else -> "${e.tag} · ${e.chapter.story.title}"
 }
 
 /** "Ch. 5", or a one-chapter story's title. */
 internal fun shortName(e: ChapterEntry) = when {
     e.warmUp -> "Warm-up ${e.chapter.number}"
     e.series.single -> e.series.title
-    else -> "Ch. ${e.chapter.number}"
+    else -> e.tag
 }
 
 /** The story it's in and what's new in it: "The Share House · 4 new words", or a warm-up's kana. */

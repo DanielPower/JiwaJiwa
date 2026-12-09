@@ -840,7 +840,7 @@ internal fun PathRow(
                                 } ?: "as you learn"
                                 "Chapter ${run.first().chapter.number} opens $after"
                             }
-                            else -> "${entry.readCount} of ${entry.chapters.size} chapters read"
+                            else -> "${entry.readCount} of ${entry.chapters.size} ${if (entry.series.prologue) "warm-ups" else "chapters"} read"
                         },
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -854,7 +854,7 @@ internal fun PathRow(
                         easy != null -> easy
                         next == null -> stillLocked(entry)
                         // What's new in it, as a one-chapter story says, so stories can be compared (#295).
-                        !single -> "Ch. ${next.chapter.number} · ${newLabel(next)}"
+                        !single -> "${next.tag} · ${newLabel(next)}"
                         else -> newLabel(next)
                     }),
                     style = MaterialTheme.typography.labelMedium,
