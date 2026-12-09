@@ -60,7 +60,7 @@ class KanaPaceTest {
             sit(morning, fresh)
             if (fresh.isNotEmpty()) state = state.copy(lastSetDay = day)
             if (slow && state.setOpens(day, at(day, 12))) {
-                sit(at(day, 12), state.nextSet()!!.map { KanaCourse.unit(it)!! })
+                sit(at(day, 12), state.nextSet(day)!!.map { KanaCourse.unit(it)!! })
                 state = state.copy(lastSetDay = day)
                 setDay = true
             }
@@ -176,7 +176,7 @@ class KanaPaceTest {
     @Test
     fun `an answer records how long it took, a miss as the slowest`() {
         val state = KanaState(KanaKnown.NONE, emptyMap())
-        val set = state.nextSet()!!.map { KanaCourse.unit(it)!! }
+        val set = state.nextSet(first)!!.map { KanaCourse.unit(it)!! }
         val s = KanaSession(state, first, at(first, 8), set, random = Random(3))
         val q = s.next()!!
         s.answer(q, q.answer, 2400, at(first, 8))
@@ -251,7 +251,7 @@ class KanaPaceTest {
         )
         val counts = state.counts(day, at(day, 8))
         assertEquals(0, counts.new)
-        assertEquals(state.nextSet()!!.size, counts.held)
+        assertEquals(state.nextSet(day)!!.size, counts.held)
         assertTrue(state.setHeld(day, at(day, 8)))
         // With today's new kana all in already, nothing is held: the next set comes tomorrow.
         val full = state.copy(progress = state.progress + state.todaysSets(day).flatMap { state.newIn(it) }.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day, lastDay = day) })

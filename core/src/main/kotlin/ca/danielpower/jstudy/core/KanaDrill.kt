@@ -94,8 +94,9 @@ object KanaRules {
     const val SLOW_POOL = 10
 
     /**
-     * The most new kana a day brings in (#1146): whole sets in chart order while the day's new kana stay
-     * at this many or fewer, so a row is never split and the short rows pair up (ま and や, ら and わ).
+     * The most new kana a day brings in (#1146): whole sets of the day's script ([KanaState.scriptOn]) in chart
+     * order while the day's new kana stay at this many or fewer, so a row is never split and the short rows
+     * pair up (ま and や, ら and わ).
      * Kana a warm-up or "Learn 5 more" brings in count towards it, but those still come in whole.
      */
     const val NEW_PER_DAY = 8
@@ -267,10 +268,35 @@ data class KanaState(
     /** Kana that aren't clear yet, whose romaji a word's pane shows. */
     val unclear: Set<String> by lazy { toLearn.filter { stage(it) != KanaStage.CLEAR }.toSet() }
 
-    private fun next(): KanaSet? = sets.firstOrNull { set -> set.kana.any { stage(it) == KanaStage.NEW } }
+    /**
+     * The script whose new sets [today] brings in (#1279), or null with nothing left to learn. Plain hiragana
+     * and っ ([KanaCourse.plainHiragana]) come first. From the day after them, the two scripts take turns,
+     * katakana first: a day goes to the script the last day with new kana didn't have, so a day of checks
+     * alone doesn't lose a turn. Once a script has nothing left, the other has every day. A day with new kana
+     * already keeps their script, even when it has no more of it, so no day mixes the two.
+     */
+    fun scriptOn(today: Long): Script? {
+        val left = sets.filter { newIn(it).isNotEmpty() }
+        if (left.isEmpty()) return null
+        if (left.any { set -> set.kana.any { it in KanaCourse.plainHiragana && stage(it) == KanaStage.NEW } }) return Script.HIRAGANA
+        val met = toLearn.mapNotNull { t -> progress[t]?.introducedDay?.takeIf { it <= today }?.let { KanaCourse.unit(t)!!.script to it } }
+        met.firstOrNull { it.second == today }?.let { return it.first }
+        val last = met.maxOfOrNull { it.second }
+        val hadHiragana = met.any { it.second == last && it.first == Script.HIRAGANA }
+        val turn = if (hadHiragana) Script.KATAKANA else Script.HIRAGANA
+        return if (left.any { it.script == turn }) turn else left.first().script
+    }
 
-    /** The next set's kana not practised yet. */
-    fun nextSet(): List<String>? = next()?.kana?.filter { stage(it) == KanaStage.NEW }
+    /** The sets with kana still to learn in [today]'s script, in chart order. */
+    private fun setsLeft(today: Long): List<KanaSet> {
+        val script = scriptOn(today)
+        return sets.filter { it.script == script && newIn(it).isNotEmpty() }
+    }
+
+    private fun next(today: Long): KanaSet? = setsLeft(today).firstOrNull()
+
+    /** The kana not practised yet of the set [today] would bring in next. */
+    fun nextSet(today: Long): List<String>? = next(today)?.let(::newIn)
 
     /** The set kana warm-up [n] teaches ([KanaCourse.warmUpSet]), or null for someone who read its kana at the start. */
     fun warmUpSet(n: Int): KanaSet? = KanaCourse.warmUpSet(n)?.takeIf { !known.covers(it.script) }
@@ -314,14 +340,14 @@ data class KanaState(
     }
 
     /**
-     * The lesson before the next set, while none of its kana has been
+     * The lesson before [today]'s next set, while none of its kana has been
      * practised in a set's sitting: closed on the lesson itself, it shows
      * again next time, but once gone on from it doesn't show again
      * ([lessonsSeen]). A kana an older version's chapter preview started, on a
      * day no set was started, doesn't count, so ア met in アレックス doesn't skip
      * katakana's lesson.
      */
-    fun nextLesson(): KanaLesson? = next()?.let(::lessonFor)
+    fun nextLesson(today: Long): KanaLesson? = next(today)?.let(::lessonFor)
 
     /**
      * Whether [spelling] is all kana from [set] or kana practised already, so
@@ -342,8 +368,11 @@ data class KanaState(
     /** The line its intro opens with, for the set [text] is in. */
     fun introLine(text: String): String = KanaCourse.introLine(sets.first { text in it.kana })
 
-    /** Which set [text] is in, counting from 1. */
-    fun setNumber(text: String): Int = sets.indexOfFirst { text in it.kana } + 1
+    /**
+     * The number of the set [text] is in, as the learner meets them: one more than the other sets started.
+     * Not its place in the chart, which would jump back and forth as the scripts take turns (#1279).
+     */
+    fun setNumber(text: String): Int = sets.count { set -> text !in set.kana && set.kana.any { stage(it) != KanaStage.NEW } } + 1
 
     fun isDue(text: String, today: Long, now: Long): Boolean {
         val p = progress[text] ?: return false
@@ -444,10 +473,11 @@ data class KanaState(
     }
 
     /**
-     * The sets practice still brings in on [today] (#1146): the next sets in chart order, each whole, while
-     * the day's new kana ([newOn]) stay at [KanaRules.NEW_PER_DAY] or fewer. So a day brings the h row
-     * alone, ま and や together, and a day whose warm-ups brought in three rows brings nothing more. A day
-     * with nothing new yet always gets at least the next set. A set part started counts only what's left of it.
+     * The sets practice still brings in on [today] (#1146): the next sets of the day's script ([scriptOn], one
+     * script a day, #1279) in chart order, each whole, while the day's new kana ([newOn]) stay at
+     * [KanaRules.NEW_PER_DAY] or fewer. So a day brings the h row alone, ま and や together, and a day whose
+     * warm-ups brought in three rows brings nothing more. A day with nothing new yet always gets at least the
+     * next set. A set part started counts only what's left of it.
      */
     fun todaysSets(today: Long): List<KanaSet> = if (away(today)) emptyList() else setsFor(today)
 
@@ -455,9 +485,8 @@ data class KanaState(
     private fun setsFor(today: Long): List<KanaSet> {
         var count = newOn(today)
         val out = ArrayList<KanaSet>()
-        for (set in sets.dropWhile { newIn(it).isEmpty() }) {
+        for (set in setsLeft(today)) {
             val n = newIn(set).size
-            if (n == 0) continue
             if (count + n > KanaRules.NEW_PER_DAY && (out.isNotEmpty() || count > 0)) break
             out += set
             count += n
@@ -499,10 +528,11 @@ data class KanaState(
     }
 
     /**
-     * The kana "Learn more" would bring in past today's (#1173): the next set, once the day's new kana are
-     * all in ([todaysSets] is empty). None while the day still has a set, which isn't extra.
+     * The kana "Learn more" would bring in past today's (#1173): the next set of the day's script, once the
+     * day's new kana are all in ([todaysSets] is empty). None while the day still has a set, which isn't extra,
+     * or once the day's script has run out.
      */
-    fun extraNew(today: Long): Int = if (todaysSets(today).isEmpty() && !away(today)) nextSet()?.size ?: 0 else 0
+    fun extraNew(today: Long): Int = if (todaysSets(today).isEmpty() && !away(today)) nextSet(today)?.size ?: 0 else 0
 
     /** Today's sets' kana not practised yet, all of them. */
     private fun todaysNew(today: Long): Int = todaysSets(today).sumOf { newIn(it).size }
@@ -510,7 +540,7 @@ data class KanaState(
     /**
      * Whether practice brings in a new set now: while today has room for one ([todaysSets]), and while more
      * than [KanaRules.SLOW_POOL] are slow, only once the day's checks are done (#842). Today's sets come one
-     * after another, each with its own lesson and intro, the next always the course's [nextSet].
+     * after another, each with its own lesson and intro, the next always [nextSet].
      */
     fun setOpens(today: Long, now: Long): Boolean = todaysSets(today).isNotEmpty() && !setHeld(today, now)
 
@@ -547,9 +577,9 @@ data class KanaState(
      * [checked] them says why nothing new comes yet (#1247).
      */
     fun afterSitting(plan: SittingPlan, today: Long, now: Long, checked: Collection<String> = emptyList()): AfterSitting {
-        if ((plan.held || plan.todaysSet || plan.awayHeld) && setOpens(today, now) && !nextSet().isNullOrEmpty()) return AfterSitting.GoOn
+        if ((plan.held || plan.todaysSet || plan.awayHeld) && setOpens(today, now) && !nextSet(today).isNullOrEmpty()) return AfterSitting.GoOn
         val lapse = lapseFor(today)
-        if (away(today) && !nextSet().isNullOrEmpty() && lapse != null && checked.any { it in lapse.kana }) {
+        if (away(today) && !nextSet(today).isNullOrEmpty() && lapse != null && checked.any { it in lapse.kana }) {
             return AfterSitting.Done(0, KanaOffer(newOn(today), KanaOffer.Kind.AWAY))
         }
         val extra = if (plan.todaysSet) extraNew(today) else 0

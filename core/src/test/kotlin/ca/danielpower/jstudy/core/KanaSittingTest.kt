@@ -146,7 +146,7 @@ class KanaSittingTest {
 
     @Test
     fun `whenever a set opens, today's first set is the next set practice brings in`() {
-        // The session opens nextSet() while the rule says todaysSets(today).first(): every course position, whole or part
+        // The session opens nextSet(day) while the rule says todaysSets(today).first(): every course position, whole or part
         // started, met today or before, quick or slow.
         var checked = 0
         val all = KanaCourse.sets
@@ -158,8 +158,8 @@ class KanaSittingTest {
                         val s = state(learning(met, introduced = introduced, last = introduced, millis = millis))
                         if (!s.setOpens(day, noon)) continue
                         val first = s.todaysSets(day).first()
-                        assertEquals(s.nextSet()!!.toSet(), s.newIn(first).toSet(), "${met.size} met")
-                        assertTrue(s.nextSet()!!.all { it in first.kana })
+                        assertEquals(s.nextSet(day)!!.toSet(), s.newIn(first).toSet(), "${met.size} met")
+                        assertTrue(s.nextSet(day)!!.all { it in first.kana })
                         checked++
                     }
                 }

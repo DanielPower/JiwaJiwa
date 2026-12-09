@@ -120,7 +120,7 @@ internal class KanaPractice(private val host: FlowHost) {
             KanaLooks.notesFor(texts),
             likes = likes(state, texts),
         )
-        val lesson = if (warmUp != null) warmUp.second else state.nextLesson()
+        val lesson = if (warmUp != null) warmUp.second else state.nextLesson(repo.clock().dayOf(at))
         kanaIntro = if (lesson == null) intro else KanaStep.Lesson(lesson, intro, if (lesson == KanaLesson.BORROWED) repo.kanaExamples(BORROWED_ROWS) else emptyMap())
         askKana()
     }

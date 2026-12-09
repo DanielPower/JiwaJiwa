@@ -263,7 +263,8 @@ Kana (back 2026-10-20, Daniel; first removed 2026-10-17, progress DB
 version 9 deleted the old kana cards):
 
 - Kana don't go through FSRS. Their own drill (core `KanaDrill.kt`): whole
-  sets (a row of the chart) in chart order, at most 8 new kana a day
+  sets (a row of the chart) in chart order within each script, one script a
+  day (#1279, below), at most 8 new kana a day
   (`KanaRules.NEW_PER_DAY`, `KanaState.todaysSets`, #1146): the next set,
   and the one after while the day's new kana stay at 8 or fewer, so ま and
   や, ら and わ come together and a set is never split. Kana a warm-up
@@ -313,14 +314,24 @@ version 9 deleted the old kana cards):
   listen now" under its speaker turns it into Kana → sound with no miss,
   and keeps sound questions off for the rest of the sitting (issue #84).
   Answered options say Right / Wrong beside ○ / ×.
+- Katakana starts once plain hiragana is done, not after all of hiragana
+  (Daniel, 2026-12-09, #1279): hiragana's plain rows and っ first, then the
+  two scripts take turns a day each, katakana first (`KanaState.scriptOn`).
+  A day goes to the script the last day with new kana didn't have, so a day
+  of checks alone doesn't lose a turn, and once one script has run out the
+  other has every day. No day mixes them: "Learn 5 more" takes the next set
+  of the day's script. A daily learner finishes っ on day 6 (with が's row,
+  as there's room) and meets ア on day 7. A set's "New kana · set 13"
+  counts the sets met, not its place in the chart (`KanaState.setNumber`).
 - Taught in the standard order, a row of the chart a set (`KanaCourse.sets`,
   Daniel, 2026-10-20): hiragana's rows (あ row to わ row), then small っ, a
   set of its own (#1146: it isn't a row, and it's in too many words to wait
   behind the combinations), then its ゛ and ゜ rows, then combinations two
   rows a set; then katakana's rows, ゛ and ゜ rows and combinations, then ッ
   and ー (kept there: their lesson shows them in words with ゛), then
-  katakana for borrowed sounds. Voiced kana come
-  only after every plain one, so they're learned as the plain kana with a
+  katakana for borrowed sounds. That's the order within each script. A
+  script's voiced kana come
+  only after all its plain ones, so they're learned as the plain kana with a
   mark, not as new shapes; a voiced or combined kana's intro says how it's
   built: "フ with ゛ · fu → bu", "き + small ゃ · kya". Every kana is
   taught, not only the stories' (Daniel, 2026-10-20: more stories will use
@@ -342,8 +353,7 @@ version 9 deleted the old kana cards):
 - Chapters don't stop to teach kana (#1147, Lesson Planner's chart plan):
   the chapter kana previews are gone, so kana come in one order, the
   chart's, and a kana you haven't reached in practice has romaji over it
-  in the stories until its row comes up (katakana from about the third
-  week). A preview's kana from before then stay started.
+  in the stories until its row comes up (katakana from the second week). A preview's kana from before then stay started.
 - No kana gating. Stories show romaji (Hepburn without macrons: koohii,
   kon'ya; the particles は and へ as wa and e, from the tokenizer's
   pronunciation, `ReadingWord.particles`; in its word's colour, indigo
