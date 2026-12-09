@@ -45,6 +45,8 @@ data class WordDetail(
     val kanji: List<Kanji>,
     /** Sentences with it from chapters you've read, the last read first. */
     val stories: List<StoryUse> = emptyList(),
+    /** What draws [stories]' lines as the reader does for you: furigana by mastery, romaji over kana not practised. */
+    val reading: StoryReading? = null,
 )
 
 /** A sentence from a chapter you've read, for a word's page: where it is, its words, and how to hear it. */
@@ -59,6 +61,8 @@ data class StoryUse(
     /** Which of [words] are the word. */
     val marked: Set<Int>,
     val speaker: String?,
+    /** The speaker's name as words, so it takes furigana or romaji as the line does. */
+    val label: List<ReadingWord>? = null,
     val translation: String?,
     /** The sentence as it's read aloud, and its recording if it has one. */
     val line: NarrationLine?,

@@ -494,6 +494,7 @@ class Repository internal constructor(
         val met = store.metWord(wordId)
         val word = entry.shownAsMet(met)
         val names = dictionary.partOfSpeechNames()
+        val uses = storyUses(wordId)
         return WordDetail(
             word = word,
             forms = dictionary.forms(wordId).filter { it != entry.kana || it == word.kana },
@@ -504,7 +505,8 @@ class Repository internal constructor(
             history = store.logs(wordId),
             // A word met in kana keeps its kanji's links.
             kanji = kanjiIn(entry.asMet(met)),
-            stories = storyUses(wordId),
+            stories = uses,
+            reading = if (uses.isEmpty()) null else reader.lineReading(uses.flatMap { u -> u.words + u.label.orEmpty() }.mapNotNull { it.wordId }),
         )
     }
 
@@ -549,6 +551,7 @@ class Repository internal constructor(
             words = paragraphs[p].slice(sentence.words),
             marked = sentence.words.filter { paragraphs[p][it].wordId == wordId }.map { it - sentence.words.first }.toSet(),
             speaker = reading.speakers.getOrNull(p),
+            label = reader.labels(story.pathId, story.body).getOrNull(p),
             translation = sentence.translation,
             line = line?.let(reading.narration::get),
             clip = line?.let { clips(story, reading.narration).getOrNull(it) },

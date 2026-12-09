@@ -70,7 +70,7 @@ internal fun reviewCard(card: Card, word: Word, mastery: Int, storySpelling: Str
     val written = Headword.onCard(storySpelling, word.display)
     val reading = written ?: word.kana
     val spelling = if (written == null && word.showsKanji) word.furigana!!.map { Ruby(it.base, it.ruby) } else listOf(Ruby(reading, null))
-    val face = cardRomaji(spelling, kanaState?.unread.orEmpty())?.map { (piece, romaji) -> FuriganaSegment(piece.base, piece.ruby) to romaji }
+    val face = wordFace(spelling, kanaState)
     return ReviewCard(
         card, word, MasteryRules.furigana(mastery), mastery,
         written = written,
@@ -79,6 +79,10 @@ internal fun reviewCard(card: Card, word: Word, mastery: Int, storySpelling: Str
         asVerb = asVerb,
     )
 }
+
+/** [spelling] cut for romaji over the kana not practised yet, as a review card draws its word and a word's page does. */
+internal fun wordFace(spelling: List<Ruby>, kanaState: KanaState?): List<Pair<FuriganaSegment, String?>>? =
+    cardRomaji(spelling, kanaState?.unread.orEmpty())?.map { (piece, romaji) -> FuriganaSegment(piece.base, piece.ruby) to romaji }
 
 /** What [KanaPractice] and [ReaderFlow] share with the [AppViewModel] that owns them (#662). */
 internal interface FlowHost {
@@ -1077,7 +1081,14 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         refreshBadge()
         val detail = repo.wordDetail(wordId) ?: return
         val settings = repo.settings()
-        _screen.value = Screen.WordPage(detail, repo.clock(settings), fromLock)
+        val word = detail.word
+        val kana = repo.kanaState()
+        val spelling = if (word.showsKanji && word.furigana != null) word.furigana!!.map { Ruby(it.base, it.ruby) } else listOf(Ruby(word.kana, null))
+        _screen.value = Screen.WordPage(
+            detail, repo.clock(settings), fromLock,
+            face = wordFace(spelling, kana),
+            romaji = Romaji.pane(word.kana, kana.unclear),
+        )
     }
 
     fun closeWord() = launchIo {

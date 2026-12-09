@@ -1,6 +1,9 @@
 package ca.danielpower.jstudy.ui
 
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.TextUnit
+import ca.danielpower.jstudy.data.StoryReading
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.Role
@@ -367,10 +370,13 @@ fun WordScreen(state: Screen.WordPage, vm: AppViewModel) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                     // The word and its speaker take all the room the level leaves: a long reading needs it.
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.Bottom) {
-                        Box(Modifier.weight(1f, fill = false)) { WordFace(word, showFurigana = true) }
+                        Box(Modifier.weight(1f, fill = false)) { WordFace(word, showFurigana = true, romaji = state.face) }
                         SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), "Say ${word.kana}") { vm.sayWord(word.kana) }
                     }
                     LevelSeal(levelLabel(word.jlpt), Modifier.padding(start = 12.dp, bottom = 12.dp))
+                }
+                state.romaji?.let {
+                    Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.onSurface)
                 val others = detail.forms.filter { it != word.display && it != word.kana }
@@ -454,7 +460,7 @@ fun WordScreen(state: Screen.WordPage, vm: AppViewModel) {
             if (detail.stories.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     SectionLabel("In your stories")
-                    for (use in detail.stories) StoryUseRow(use, onOpen = { vm.openStoryAt(use) }, onPlay = { vm.playStoryUse(use) })
+                    for (use in detail.stories) StoryUseRow(use, detail.reading, onOpen = { vm.openStoryAt(use) }, onPlay = { vm.playStoryUse(use) })
                 }
             }
 
@@ -540,8 +546,7 @@ fun WordScreen(state: Screen.WordPage, vm: AppViewModel) {
  * chapter there; the speaker plays it.
  */
 @Composable
-private fun StoryUseRow(use: StoryUse, onOpen: () -> Unit, onPlay: () -> Unit) {
-    val seal = MaterialTheme.colorScheme.primary
+private fun StoryUseRow(use: StoryUse, reading: StoryReading?, onOpen: () -> Unit, onPlay: () -> Unit) {
     val nameColor = speakerColor()
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen), verticalAlignment = Alignment.Top) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -550,23 +555,44 @@ private fun StoryUseRow(use: StoryUse, onOpen: () -> Unit, onPlay: () -> Unit) {
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(
-                buildAnnotatedString {
-                    // Script style, as in the reader: the speaker's name, smaller, before their line.
+            if (reading == null) {
+                Text(use.words.joinToString("") { it.surface }, style = MaterialTheme.typography.bodyLarge)
+            } else {
+                // Drawn as the reader draws it for you: furigana by what you know, romaji over kana not practised.
+                val size = STORY_LINE_SIZE * japaneseCap(LocalDensity.current.fontScale)
+                val rubySize = (size * RUBY_RATIO).sp
+                KinsokuFlow(
+                    Modifier.readAsOne(spokenLine(use.speaker, use.words), emptyList(), {}),
+                    quoteSize = if (use.speaker != null) size.sp else TextUnit.Unspecified,
+                ) {
                     use.speaker?.let { name ->
-                        withStyle(SpanStyle(fontSize = NAME_RATIO.em, color = nameColor)) { append(name) }
-                        append(" ")
+                        val style = TextStyle(fontSize = (size * NAME_RATIO).sp, fontFamily = Gothic)
+                        val padding = Modifier.padding(end = (size * NAME_GAP).dp)
+                        if (use.label != null) SpeakerLabel(use.label, reading, style, rubySize, Gothic, nameColor, padding)
+                        else Text(name, style = style, color = nameColor, modifier = padding)
                     }
                     use.words.forEachIndexed { i, word ->
-                        if (i in use.marked) {
-                            withStyle(SpanStyle(color = seal, background = seal.copy(alpha = HIGHLIGHT))) { append(word.surface) }
-                        } else {
-                            append(word.surface)
+                        Box(Modifier.flowText(word.surface)) {
+                            StoryWord(
+                                word = word,
+                                next = use.words.getOrNull(i + 1),
+                                previous = use.words.getOrNull(i - 1),
+                                heard = null,
+                                reading = reading,
+                                selected = false,
+                                lit = i in use.marked,
+                                washed = false,
+                                spoken = false,
+                                onTap = onOpen,
+                                onHold = {},
+                                size = size.sp,
+                                rubySize = rubySize,
+                                family = Gothic,
+                            )
                         }
                     }
-                },
-                style = MaterialTheme.typography.bodyLarge,
-            )
+                }
+            }
             use.translation?.let {
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

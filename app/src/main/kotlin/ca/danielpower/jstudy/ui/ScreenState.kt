@@ -234,6 +234,10 @@ sealed interface Screen {
         val clock: StudyClock,
         /** Opened from a locked chapter's sheet, so the page offers "Learn this word" (#938). */
         val fromLock: Boolean = false,
+        /** The word with romaji over the kana not practised yet, as its card draws it ([wordFace]). */
+        val face: List<Pair<FuriganaSegment, String?>>? = null,
+        /** Its reading a sound at a time while a kana in it isn't clear, as the reader's pane gives it ("ni · ho · n"). */
+        val romaji: String? = null,
     ) : Screen
 
     data class KanjiPage(val detail: KanjiDetail) : Screen
