@@ -696,7 +696,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
         is NextUp.Done -> NextContent(
             doneTitle(d.kana),
             pine,
-            next.tomorrow?.let { "${shortName(it.item)} tomorrow" } ?: "See you tomorrow",
+            doneTomorrow(next),
             kanaCheckLine(d.kana) ?: "${newWords(newToday)}, every review done",
             null,
         )
@@ -752,6 +752,10 @@ private fun chapterName(e: ChapterEntry) = when {
 }
 
 /** "Ch. 5", or a one-chapter story's title. */
+/** The done card's title: tomorrow's chapter with its story, as the "or read ..." lines name it (#1401). */
+internal fun doneTomorrow(done: NextUp.Done<ChapterEntry>): String =
+    done.tomorrow?.let { "${storyChapter(it.item)} tomorrow" } ?: "See you tomorrow"
+
 internal fun shortName(e: ChapterEntry) = when {
     e.warmUp -> "Warm-up ${e.chapter.number}"
     e.series.single -> e.series.title
