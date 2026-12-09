@@ -44,14 +44,14 @@ class FinishedTest {
 
 class StoryTotalsTest {
     @Test
-    fun `a story's totals read as one quiet line with singular and plural right`() {
-        assertEquals("15 chapters · 31 words · 8 grammar topics", StoryTotals(15, 31, 8).line())
-        assertEquals("1 chapter · 1 word · 1 grammar topic", StoryTotals(1, 1, 1).line())
-        assertEquals("3 chapters · 12 words", StoryTotals(3, 12, 0).line())
+    fun `a story's totals read as one quiet line, leaving out a zero part`() {
+        assertEquals("15 chapters · 8 lessons", StoryTotals(15, 8).line())
+        assertEquals("1 chapter · 1 lesson", StoryTotals(1, 1).line())
+        assertEquals("3 chapters", StoryTotals(3, 0).line())
     }
 
     @Test
     fun `the warm-ups say how many kana they taught`() {
-        assertEquals("Your first 25 kana", StoryTotals(5, 0, 0, 25).line())
+        assertEquals("Your first 25 kana", StoryTotals(5, 0, 25).line())
     }
 }

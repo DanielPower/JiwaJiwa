@@ -812,7 +812,7 @@ class Repository internal constructor(
     fun grammarPageId(topic: GrammarTopic): Long? = paths.grammarPageId(topic)
     fun seenGrammar(): Set<String> = paths.seenGrammar()
     fun learnGrammar(topic: GrammarTopic, now: Long, before: Long) = paths.learnGrammar(topic, now, before)
-    fun totals(series: PathSeries): StoryTotals = paths.totals(series)
+    fun totals(series: PathSeries): StoryTotals = paths.totals(series, kanaKnown() == KanaKnown.NONE)
     fun follows(path: List<SeriesEntry>): Map<String, String> = paths.follows(path)
     fun sceneWaitNotes(path: List<SeriesEntry>): Map<String, String> = paths.sceneWaitNotes(path)
     fun isBranch(series: PathSeries) = paths.isBranch(series)
