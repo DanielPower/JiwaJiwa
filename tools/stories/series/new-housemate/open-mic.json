@@ -8,7 +8,7 @@
     [["ミホ|「ソラさんも、一緒に行きませんか？」", "\"Sora, why don't you come too?\""], ["ソラ|「行きます！」", "\"I'd love to!\""]],
     [["ユキ|「…行く。」", "\"…I'll go.\""], ["ユキ|「でも、私は歌わないよ。」", "\"But I'm not singing.\""]],
     [["ミホ|「ユキも、歌わない？」", "\"Won't you sing, Yuki?\""], ["ユキ|「歌わない。聞く。」", "\"Not singing. Listening.\""]],
-    [["ミホ|「ソラさんは、歌いますか？」", "\"What about you, Sora? Are you singing?\""], ["ソラ|「僕は…歌わないよ。聞く。」", "\"Me? …No. I'll listen.\""], ["ミホ|「じゃあ、一緒に聞きましょう！」", "\"Then let's listen together!\""]],
+    [["ミホ|「ソラさんは、歌いますか？」", "\"What about you, Sora? Are you singing?\""], ["ソラ|「僕は…歌いません。聞きます。」", "\"Me? …No. I'll listen.\""], ["ミホ|「じゃあ、一緒に聞きましょう！」", "\"Then let's listen together!\""]],
     [["ソラ|「ケンタさんも、行かない？」", "\"Kenta, want to come?\""], ["ケンタ|「行きたいけど、明日も仕事…」", "\"I'd like to, but I've got work tomorrow too…\""]],
     [["ミホ|「夜ですよ！ケンタさんも、行きましょう！」", "\"It's at night! Come on, Kenta, let's go!\""]],
     [["ケンタ|「…じゃあ、行く。」", "\"…Okay, I'll come.\""], ["ミホ|「楽しみ！」", "\"Can't wait!\""]],
