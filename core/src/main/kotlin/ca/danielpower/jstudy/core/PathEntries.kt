@@ -186,8 +186,16 @@ data class SeriesEntry(val series: PathSeries, val chapters: List<ChapterEntry>)
     /** On the list once something in it is open, or read. */
     val shown get() = chapters.any { it.ready || it.read }
 
-    /** The people you've met in the chapters you've read, in order. */
-    val cast: List<CastMember> get() = chapters.filter { it.read }.flatMap { it.chapter.meets }.distinctBy { it.name }
+    /**
+     * The people you've met in the chapters you've read of the story it continues ([PathSeries.continues]), in order,
+     * for the header's "People so far" (#1312): Summer to Snow meets no one itself. Set once per path by
+     * [markCarriedCast]; empty for a reader who hasn't read the earlier story, so nobody they haven't met is listed.
+     */
+    var carriedCast: List<CastMember> = emptyList()
+        internal set
+
+    /** The people you've met in the chapters you've read, in order, after those carried over from the story it continues. */
+    val cast: List<CastMember> get() = (carriedCast + chapters.filter { it.read }.flatMap { it.chapter.meets }).distinctBy { it.name }
 
     /** Whether chapters you haven't read introduce anyone else. */
     val moreCast get() = chapters.any { !it.read && it.chapter.meets.isNotEmpty() }
@@ -289,6 +297,17 @@ fun doneChapters(path: List<SeriesEntry>): Set<String> =
 /** [path], each story [sceneWaits] holds marked with the chapter it waits on ([SeriesEntry.sceneWait]); [waits] if already worked out. */
 fun markSceneWaits(path: List<SeriesEntry>, waits: Set<String> = sceneWaits(path)): List<SeriesEntry> {
     for (e in path) e.sceneWait = if (e.series.id in waits) e.series.from else null
+    return path
+}
+
+/** [path], each story that continues another carrying the people you've met in that one ([SeriesEntry.carriedCast], #1312). */
+fun markCarriedCast(path: List<SeriesEntry>): List<SeriesEntry> {
+    val byId = path.associateBy { it.series.id }
+    fun met(e: SeriesEntry, seen: Set<String>): List<CastMember> {
+        val from = e.series.continues?.takeIf { it !in seen }?.let(byId::get) ?: return e.cast
+        return (met(from, seen + e.series.id) + e.cast).distinctBy { it.name }
+    }
+    for (e in path) e.carriedCast = e.series.continues?.let(byId::get)?.takeIf { it !== e }?.let { met(it, setOf(e.series.id)) }.orEmpty()
     return path
 }
 
