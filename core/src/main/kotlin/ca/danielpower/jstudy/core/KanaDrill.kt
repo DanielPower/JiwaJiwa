@@ -399,6 +399,16 @@ data class KanaState(
         return listOfNotNull(first, "${list(later).replaceFirstChar { it.uppercase() }} come later, and work the same way in both.").joinToString(" ")
     }
 
+    /**
+     * The katakana page's last lines, on how its rows come. "Again" only for someone who learned hiragana's
+     * rows here, a row a day; a hiragana reader never did (#1431).
+     */
+    fun katakanaRowsLine(): String =
+        (if (known == KanaKnown.NONE) "Again, a row" else "A row") +
+            " a day, or two short ones, starting with アイウエオ. " +
+            // The rows come in the stories' order, not the chart's (#1374), so the page says why.
+            "The rows come in the order the stories use them, so names like ユキ (Yuki) and アレックス (Alex) soon read as kana."
+
     /** "said like あ" for a katakana whose hiragana you've met (#299): "said", as most pairs don't look alike (#494). */
     fun likeLine(text: String): String? {
         val unit = KanaCourse.unit(text)?.takeIf { it.script == Script.KATAKANA && !it.mark } ?: return null

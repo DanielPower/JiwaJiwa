@@ -435,7 +435,11 @@ version 9 deleted the old kana cards):
   `kana_notes` value); chapters read before it count as having shown them.
 - Setup asks Both / Hiragana only / Neither, with none picked: Next
   waits for an answer, so the level page is never skipped unasked
-  (#656). Unset (older installs) is Both. Settings has the same row. Unless Both, setup skips the Level page
+  (#656). Unset (older installs) is Both. Settings has the same row. The
+  Kana page says what's to come (core `KanaKnown.plan`, #1431): for Neither,
+  15, 12, then about 8 new kana a day, with ついに; for Hiragana only,
+  katakana, about 5 to 8 a day, with ユキ, and its katakana lesson doesn't
+  say "Again". Unless Both, setup skips the Level page
   (they start from the first story, no JLPT level) and the Direction page;
   the reader's Direction row only shows once every kana is Clear (vertical text is off
   until then, and the gear marks it new once). Once they've all been Clear,

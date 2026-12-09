@@ -121,7 +121,7 @@ internal class KanaPractice(private val host: FlowHost) {
             likes = likes(state, texts),
         )
         val lesson = if (warmUp != null) warmUp.second else state.nextLesson(repo.clock().dayOf(at))
-        kanaIntro = if (lesson == null) intro else KanaStep.Lesson(lesson, intro, if (lesson == KanaLesson.BORROWED) repo.kanaExamples(BORROWED_ROWS) else emptyMap(), state.katakanaCarryLine())
+        kanaIntro = if (lesson == null) intro else KanaStep.Lesson(lesson, intro, if (lesson == KanaLesson.BORROWED) repo.kanaExamples(BORROWED_ROWS) else emptyMap(), state.katakanaCarryLine(), state.katakanaRowsLine())
         askKana()
     }
 
@@ -147,7 +147,8 @@ internal class KanaPractice(private val host: FlowHost) {
             "",
             KanaLooks.notesFor(texts),
         )
-        return KanaStep.Lesson(lesson, intro, if (lesson == KanaLesson.BORROWED) repo.kanaExamples(BORROWED_ROWS) else emptyMap(), repo.kanaState().katakanaCarryLine())
+        val state = repo.kanaState()
+        return KanaStep.Lesson(lesson, intro, if (lesson == KanaLesson.BORROWED) repo.kanaExamples(BORROWED_ROWS) else emptyMap(), state.katakanaCarryLine(), state.katakanaRowsLine())
     }
 
     private fun likes(state: KanaState, texts: List<String>): Map<String, String> =

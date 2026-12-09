@@ -15,11 +15,28 @@ enum class KanaKnown(val value: String) {
         NONE -> false
     }
 
+    /** What setup says they'll get, or null with nothing to learn. A hiragana reader has only katakana to come (#1431). */
+    val plan: KanaPlan? get() = when (this) {
+        BOTH -> null
+        // Katakana's days are 5 to 8 kana, as its rows fill them (KanaDrillTest).
+        HIRAGANA -> KanaPlan("You'll learn katakana, about 5 to ${KanaRules.NEW_PER_DAY} new kana a day. $ROMAJI_LINE", "ユキ")
+        NONE -> KanaPlan(
+            "You'll learn ${KanaRules.allowance(0)} new kana on the first day, ${KanaRules.allowance(1)} on the second, " +
+                "then about ${KanaRules.NEW_PER_DAY} a day. $ROMAJI_LINE",
+            "ついに",
+        )
+    }
+
     companion object {
         /** Unset is both: installs from before kana came back already read them. */
         fun of(value: String?) = entries.firstOrNull { it.value == value } ?: BOTH
     }
 }
+
+/** Setup's [line] on the kana to come, and a word of them ([example]) to show romaji coming off. */
+data class KanaPlan(val line: String, val example: String)
+
+private const val ROMAJI_LINE = "Until you've practiced a kana, stories write its sound above it in English letters, called romaji."
 
 /**
  * One kana as it's taught and read: a single character, a combination such

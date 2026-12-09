@@ -74,7 +74,7 @@ fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel, onBack: (() -> Unit)
                 KanaLesson.HANDAKUTEN -> Handakuten(vm)
                 KanaLesson.SMALL_YA -> SmallYa(vm)
                 KanaLesson.SMALL_TSU -> SmallTsu(vm)
-                KanaLesson.KATAKANA -> Katakana(step.carryLine, vm)
+                KanaLesson.KATAKANA -> Katakana(step.carryLine, step.rowsLine, vm)
                 KanaLesson.LONG_VOWEL -> LongVowel(vm)
                 KanaLesson.BORROWED -> Borrowed(step, vm)
             }
@@ -176,7 +176,7 @@ private fun SmallTsu(vm: AppViewModel) {
 }
 
 @Composable
-private fun Katakana(carryLine: String, vm: AppViewModel) {
+private fun Katakana(carryLine: String, rowsLine: String, vm: AppViewModel) {
     Title(KanaLesson.KATAKANA.title)
     Para("Katakana spells the same sounds as hiragana, in sharper shapes. You’ll see it in borrowed words, like コーヒー, “coffee” (ー makes the sound long), and foreign names, like アレックス.")
     if (carryLine.isNotEmpty()) Para(carryLine, top = 8.dp)
@@ -203,8 +203,7 @@ private fun Katakana(carryLine: String, vm: AppViewModel) {
             }
         }
     }
-    // The rows come in the stories' order, not the chart's (#1374), so the page says why.
-    Para("Again, a row a day, or two short ones, starting with アイウエオ. The rows come in the order the stories use them, so names like ユキ (Yuki) and アレックス (Alex) soon read as kana.", top = 12.dp)
+    Para(rowsLine, top = 12.dp)
 }
 
 @Composable
