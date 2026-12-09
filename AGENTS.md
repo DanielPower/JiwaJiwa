@@ -1252,7 +1252,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   you met, and the next chapter: the first in its story you haven't read,
   never one you have (#374), when it's open, else the story Home would offer next, the same pick as Home's card, so a story with nothing new that Home passes over isn't Next (#800, #828), except past the day's new-word limit (Pace, #994).
   A library story the chapter opened isn't Next: under it, "Now open in
-  your Library: Rush hour", the name a link to the story's page (#904).
+  your Library: Rush hour", the name a link to the story's page (#904); the first time, a line under it says the Library is a shelf of extra stories and optional (#1358, the `library_intro` value).
   Read for the first time, a story's last chapter heads its end page
   "Saving the House · finished" in place of "Chapter 14 done"; when it
   leaves every foundation and core chapter read (or at your level), the
