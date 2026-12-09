@@ -6,6 +6,7 @@ import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.SeriesEntry
 import ca.danielpower.jstudy.core.StoryKind
+import ca.danielpower.jstudy.core.doneChapters
 import ca.danielpower.jstudy.core.sceneWaits
 import ca.danielpower.jstudy.ui.homeBranch
 import java.io.File
@@ -16,9 +17,10 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * The bundled stories from every setup, reading 3 chapters a day where Home points for 3 days (#1183): a library
- * story set in the foundation never opens before the chapter it carries on from is read or at your level, however
- * well your words cover it. At N5, The Last Night (Alex's last night in the share house) was open from day 1, as
- * opening whole by its words (#706) counted as having started it. Skipped where the dictionary isn't built.
+ * story set in the foundation never opens before the chapter it carries on from is read, at your level or passed
+ * over (#1294), however well your words cover it. At N5, The Last Night (Alex's last night in the share house) was
+ * open from day 1, as opening whole by its words (#706) counted as having started it. Skipped where the dictionary
+ * isn't built.
  */
 @RunWith(RobolectricTestRunner::class)
 class SceneWaitsBundledTest {
@@ -59,7 +61,8 @@ class SceneWaitsBundledTest {
 
         fun check(step: String) {
             val path = repo.storyPath()
-            val passed = path.flatMap { it.chapters }.filter { it.read || it.atLevel }.mapTo(HashSet()) { it.chapter.story.id }
+            // Read, at your level, or passed over by Home with nothing left to learn (#1294): an N4 entrant never reads Midnight Konbini.
+            val passed = doneChapters(path)
             val waiting = path.filter { e ->
                 e.series.kind == StoryKind.LIBRARY && e.series.setInFoundation && e.series.from?.let { it !in passed } == true && e.chapters.none { it.read }
             }.mapTo(HashSet()) { it.series.id }

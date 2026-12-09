@@ -41,6 +41,7 @@ class ReadRowsTest {
         early: Boolean = false,
         from: String? = null,
         readAt: Long = 1L,
+        learn: Boolean = false,
     ): SeriesEntry {
         val stories = (1..chapters).map { PathStory("$id/$it", "$id $it", "", emptyList()) }
         val path = PathSeries(
@@ -51,7 +52,9 @@ class ReadRowsTest {
         return SeriesEntry(path, path.chapters.mapIndexed { n, c ->
             ChapterEntry(
                 path, c, StoryRow(n.toLong(), c.story.id, readAt = if (n < read) readAt else null),
-                StepGap(emptyList(), if (open) emptyList() else listOf("te", "ni"), 0), null, atLevel = atLevel,
+                StepGap(
+                    if (learn && n >= read) listOf(StepWord(1L, "新")) else emptyList(), if (open) emptyList() else listOf("te", "ni"), if (learn) 1 else 0,
+                ), null, atLevel = atLevel,
             )
         })
     }
@@ -77,7 +80,7 @@ class ReadRowsTest {
         val stories = (1..count).map {
             series("l%02d".format(it), chapters = if (short(it)) 2 else 4, read = if (it <= started) 1 else 0, library = true, genres = listOf(genre(it)))
         }
-        return Screen.Stories(listOf(series("share", read = if (past) 2 else 0)) + stories, genres = genres)
+        return Screen.Stories(listOf(series("share", read = if (past) 2 else 0, learn = true)) + stories, genres = genres)
     }
 
     @Test
@@ -403,7 +406,9 @@ class ReadRowsTest {
         fun after(base: SeriesEntry, id: String) = base.series.copy(after = listOf(id)).let { s -> SeriesEntry(s, base.chapters.map { it.copy(series = s) }) }
         fun notes(vararg stories: SeriesEntry) = StoryCatalog(stories.map { it.series }, emptyList()).followNotes(stories.toList())
         val next = after(series("next"), "first")
-        assertEquals(mapOf("next" to "Follows first · not read yet"), notes(series("first"), next))
+        assertEquals(mapOf("next" to "Follows first · not read yet"), notes(series("first", learn = true), next))
+        // Passed over by Home, with nothing left to learn, it's behind you too (#1294).
+        assertEquals(emptyMap<String, String>(), notes(series("first"), next))
         assertEquals(emptyMap<String, String>(), notes(series("first", read = 2), next))
         assertEquals(emptyMap<String, String>(), notes(series("first", atLevel = true), next))
         // Nothing open to read in it: locked, or finished.
@@ -449,7 +454,7 @@ class ReadRowsTest {
 
     @Test
     fun `a story set in the foundation waits under Opens as you learn until you've read the chapter it carries on from`() {
-        val house = series("house")
+        val house = series("house", learn = true)
         val sora = series("sora", library = true, from = "house/1")
         val curry = series("curry", library = true, setInFoundation = false, from = "house/1")
         // Open by its words, but it carries on a scene you haven't read, with people you haven't met.
@@ -465,6 +470,8 @@ class ReadRowsTest {
         // Read that chapter, or have it at your level, and it's in the library; started, it never waits.
         assertEquals(emptySet<String>(), sceneWaits(listOf(series("house", read = 1), sora, curry)))
         assertEquals(emptySet<String>(), sceneWaits(listOf(series("house", atLevel = true), sora, curry)))
+        // So does one Home passes over, with nothing left to learn, though it stays unread (#1294).
+        assertEquals(emptySet<String>(), sceneWaits(listOf(series("house"), sora, curry)))
         assertEquals(emptySet<String>(), sceneWaits(listOf(house, series("sora", read = 1, library = true, from = "house/1"), curry)))
 
         // Open whole by its words (#706) isn't started: it still waits (#1183). Left part way or its lesson read, it doesn't.

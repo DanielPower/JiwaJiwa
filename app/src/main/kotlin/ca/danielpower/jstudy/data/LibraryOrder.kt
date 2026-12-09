@@ -7,6 +7,7 @@ import ca.danielpower.jstudy.core.NothingNewOption
 import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.core.SeriesEntry
+import ca.danielpower.jstudy.core.doneChapters
 
 // How the library's stories rank for a learner (#684, #707): Read's Library section, Home's pick and its "or" line.
 
@@ -22,13 +23,12 @@ internal fun partWay(entry: SeriesEntry, place: ReaderPlace?) =
 
 internal fun holds(entry: SeriesEntry, place: ReaderPlace?) = place != null && entry.chapters.any { it.story.id == place.storyId }
 
-/** Whether the foundation is behind you: each of its chapters read, or already at your level. */
+/** Whether the foundation is behind you: each of its chapters read, already at your level, or passed over ([SeriesEntry.done], #1294). */
 internal fun pastFoundation(path: List<SeriesEntry>): Boolean =
-    path.filter { it.series.kind == StoryKind.FOUNDATION }.let { f -> f.isNotEmpty() && f.all { e -> e.chapters.all { it.read || it.atLevel } } }
+    path.filter { it.series.kind == StoryKind.FOUNDATION }.let { f -> f.isNotEmpty() && f.all { e -> e.chapters.all(e::done) } }
 
-/** The chapters of [path] read or at your level, by id: a library story whose `from` is among them isn't ahead of you. */
-internal fun passedChapters(path: List<SeriesEntry>): Set<String> =
-    path.flatMap { it.chapters }.filter { it.read || it.atLevel }.mapTo(HashSet()) { it.chapter.story.id }
+/** The chapters of [path] behind you ([doneChapters]), by id: a library story whose `from` is among them isn't ahead of you. */
+internal fun passedChapters(path: List<SeriesEntry>): Set<String> = doneChapters(path)
 
 /** Whether [series]'s `from` is still ahead of you: not among the chapters you've [passed] ([passedChapters]). */
 internal fun ahead(series: PathSeries, passed: Set<String>) = series.from?.let { it !in passed } == true

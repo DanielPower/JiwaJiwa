@@ -654,7 +654,13 @@ Other features (all shipped):
   passed over for the first on the path with something; one with something
   new further on keeps its next chapter, never skipping within a story
   (#293, #282), and so does one you've started with at most two chapters
-  left, to finish its arc (#344). A chapter the stories add behind where
+  left, to finish its arc (#344). A story passed over that way, every
+  chapter it has left with nothing to learn (`SeriesEntry.passedOver`),
+  counts as done for whatever waits on its chapters being read (the
+  foundation's end, the path's end on the end page, a library story's
+  `from` and its scene, "Follows …"; `SeriesEntry.done`, `doneChapters`,
+  #1294), so a level entrant isn't held up by chapters Home never offers;
+  they stay unread and readable from the story's page. A chapter the stories add behind where
   you'd read to (The stalls, between chapters already read) leads once as
   "New chapter · Just added to …", and the Read tab's story card says so
   if Home hasn't (core `AddedChapters`, the `chapters_listed` value; #374).
