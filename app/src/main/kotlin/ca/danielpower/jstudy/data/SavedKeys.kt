@@ -67,6 +67,9 @@ internal object SavedKeys {
     /** Whether Read's note about the library is still to show: "show" or "seen". */
     const val LIBRARY_NOTE = "library_note"
 
+    /** Comma-separated finish times (ms) that rereading a chapter replaced, which still mark study days (#1272). */
+    const val EARLIER_READS = "earlier_reads"
+
     // Kana.
     const val KANA_KNOWN = "kana_known"
     const val KANA_SET_DAY = "kana_set_day"

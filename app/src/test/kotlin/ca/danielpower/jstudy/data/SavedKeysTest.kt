@@ -34,6 +34,7 @@ class SavedKeysTest {
         "READER_LAYOUT" to "reader_layout",
         "WORD_TAPPED" to "word_tapped",
         "KANA_NOTES" to "kana_notes",
+        "EARLIER_READS" to "earlier_reads",
         "VERTICAL_SEEN" to "vertical_seen",
         "TILDE_NOTE" to "tilde_note",
         "GRAMMAR_SEEN" to "grammar_seen",

@@ -650,10 +650,22 @@ class ProgressStore(
         db.execSQL("UPDATE story SET body = '', translations = '' WHERE body != '' OR translations != ''")
     }
 
+    /**
+     * A chapter keeps only its latest finish, so a reread keeps the one it replaces in [SavedKeys.EARLIER_READS]:
+     * a day whose only study was that reading stays a study day (#1272).
+     */
     fun markStoryRead(id: Long, at: Long) {
         val values = ContentValues().apply { put("read_at", at) }
-        writing { writableDatabase.update("story", values, "id = ?", arrayOf(id.toString())) }
+        writing {
+            row(id)?.readAt?.takeIf { it != at }?.let { earlier ->
+                setValues(mapOf(SavedKeys.EARLIER_READS to (earlierReads() + earlier).joinToString(",")))
+            }
+            writableDatabase.update("story", values, "id = ?", arrayOf(id.toString()))
+        }
     }
+
+    private fun earlierReads(): List<Long> =
+        getValue(SavedKeys.EARLIER_READS)?.split(',')?.mapNotNull { it.toLongOrNull() }.orEmpty()
 
     /** Each saved story's text, by path id: for tests, as the app saves none ([syncPathStories]). */
     @VisibleForTesting
@@ -952,11 +964,11 @@ class ProgressStore(
         writing { writableDatabase.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { it.moveToFirst() } }
     }
 
-    /** When each story you've finished was finished. */
+    /** Every time a chapter was finished: each one's latest, and the earlier ones rereads replaced (#1272). */
     fun storyReadTimes(): List<Long> =
         readableDatabase.rawQuery("SELECT read_at FROM story WHERE read_at IS NOT NULL", null).use { c ->
             buildList { while (c.moveToNext()) add(c.getLong(0)) }
-        }
+        } + earlierReads()
 
     /**
      * Each started word's first day, its mastery now and how it was started,
