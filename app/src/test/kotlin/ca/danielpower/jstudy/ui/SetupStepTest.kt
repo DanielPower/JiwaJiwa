@@ -29,9 +29,9 @@ class SetupStepTest {
     }
 
     @Test
-    fun `before kana is answered the page claims no total`() {
+    fun `before kana is answered the page counts the shortest setup`() {
         val setup = Screen.Setup(levelCounts = emptyMap(), reminderMinute = null, page = SetupPage.KANA)
-        assertEquals("Step 1", setup.stepLabel)
+        assertEquals("Step 1 of 2", setup.stepLabel)
     }
 
     @Test

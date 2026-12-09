@@ -183,16 +183,16 @@ sealed interface Screen {
         /**
          * The counter over each page: "Step 2 of 5". The welcome page is a greeting, so it has
          * none and the kana page is step 1. Which pages follow depends on the kana answer and the
-         * level, so the total is only worked out once kana is answered; before that the
-         * page says just "Step 1", and never a total that could turn out wrong (#335, #841).
-         * The level can still change the total (the genre page), live, on the page you pick it.
+         * level, so before kana is answered the total is the shortest one, 2 (#841 asked for a
+         * total on every step, #1293); picking Both raises it as you pick. The level can still
+         * change the total (the genre page), live, on the page you pick it.
          */
         val stepLabel: String? get() {
             if (page == SetupPage.WELCOME) return null
             val counted = pages.filter { it != SetupPage.WELCOME }
             val step = counted.indexOf(page) + 1
             if (step == 0) return null
-            return if (kana == null) "Step $step" else "Step $step of ${counted.size}"
+            return "Step $step of ${counted.size}"
         }
 
         /** Whether Next can leave this page: not the kana page until one is picked. */

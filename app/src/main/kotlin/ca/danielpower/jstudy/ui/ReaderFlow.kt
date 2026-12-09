@@ -289,13 +289,14 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
             next.series.kind == StoryKind.LIBRARY -> "Library: ${next.series.title}"
             else -> "Next story: ${next.series.title}"
         }
-        val nothingNew = end.nothingNew?.let {
+        // Each story is offered once (#1293): Next wins, then a story the chapter opened, then the nothing-new pick.
+        val branch = repo.branchesOpenedBy(chapter).firstOrNull { it.series.id != next.series.id }
+        val nothingNew = end.nothingNew?.takeIf { it.series.id != next.series.id && it.series.id != branch?.series?.id }?.let {
             val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
             NextStep(it.story.id, "or read $name · Easy read")
         }
         val step = NextStep(next.story.id, pace.withNew(label, adds(next)), overLimit = end.overLimit, nothingNew = nothingNew, warmUpsDone = end.warmUpsDone)
         // A story that branches off here, as a quiet second way on (#295); Next stays the main one.
-        val branch = repo.branchesOpenedBy(chapter).firstOrNull { it.next!!.story.id != step.storyId }
         // A library story isn't Next (#904): the end page points to its page in the library instead.
         step.copy(
             branch = branch?.let {
