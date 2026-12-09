@@ -167,7 +167,7 @@
   },
   {
     "id": "masu", "title": "です / ます / か", "title_en": "Polite speech and questions", "forms_en": ["polite \"is\"", "polite verb ending", "question"], "points": ["masu", "ka"],
-    "run_senses": {"お願いする": "favor (to ask)"},
+    "run_senses": {"お願いする": {"sense": 1, "en": "to ask (a favor)"}},
     "unmet": ["お願いする", "ある", "ありません"],
     "unmet_why": "A set phrase, お願いします, taken apart, and ある's polite negative, which Tanaka-san's 問題ありません needs before the stories bring in ある.",
     "summary": "Staff, strangers and bosses speak politely. A verb ends in ます, and か on the end makes it a question: やりますか, will you?",

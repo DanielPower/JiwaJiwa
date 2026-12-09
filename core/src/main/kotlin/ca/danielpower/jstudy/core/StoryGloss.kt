@@ -82,11 +82,12 @@ class StoryGloss(
      * meaning in this sentence ([PaneMark.Here], #1025), not its whole sense ("paw; foot; arm (of an
      * octopus, squid, etc.)"). Its sense follows whole with its number, then the others, so the pin is
      * always seen in its sense (できる's "to be finished" over 5, not 1 and 2); a word's only sense isn't
-     * numbered. Without a gloss pinned in the sense, or not [alone] (a chapter's pin, a repair's), it's [pane].
+     * numbered. Without a pinned gloss, or not [alone] (a chapter's pin, a repair's), it's [pane]. A lesson's
+     * word may pin English of its own, which no sense has ([alone] too: お願いする, "to ask (a favor)", #1442).
      */
     fun paneLines(limit: Int = 3, alone: Boolean = false): List<Pair<Int?, List<String>>> {
         val story = sense ?: return emptyList()
-        val own = pinAt?.takeIf { alone }?.let { senses[story][it] }
+        val own = pin?.takeIf { alone }?.let { p -> pinAt?.let { senses[story][it] } ?: p }
             ?: return pane(limit).map { (number, i) -> number to paneGlosses(i) }
         val plain = StoryGloss(senses, note = note)
         val order = listOf(story) + senses.indices.filter { it != story }

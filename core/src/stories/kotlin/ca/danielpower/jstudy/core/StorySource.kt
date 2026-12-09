@@ -430,14 +430,17 @@ object StorySource {
         }.filterValues { it.isNotEmpty() }
 
     /**
-     * The sense a word means in a grammar page's tappable Japanese (`run_senses`: the word to one of its
-     * glosses, by topic id), where its card's sense would contradict the page: the ます lesson's お願いする is
-     * asking a favor, not お願い's "please (casual)" (#1442).
+     * What a word means in a grammar page's tappable Japanese (`run_senses`, by topic id: the word to its
+     * sense, counting from 1, and the English the pane shows there), where its card's sense would contradict
+     * the page: the ます lesson's お願いする is "to ask (a favor)", not お願い's "please (casual)" (#1442). The
+     * English is ours, as pairs.json's is: the dictionary glosses お願い as a noun.
      */
-    fun runSenses(root: File): Map<String, Map<String, String>> =
+    fun runSenses(root: File): Map<String, Map<String, VerbPairs.Card>> =
         read(File(dir(root), "grammar.json")).jsonArray.associate { t ->
             val o = t.jsonObject
-            o.text("id") to o["run_senses"]?.jsonObject?.mapValues { it.value.jsonPrimitive.content }.orEmpty()
+            o.text("id") to o["run_senses"]?.jsonObject?.mapValues { (_, v) ->
+                VerbPairs.Card(v.jsonObject.getValue("sense").jsonPrimitive.content.toInt(), v.jsonObject.text("en"))
+            }.orEmpty()
         }.filterValues { it.isNotEmpty() }
 
     /**

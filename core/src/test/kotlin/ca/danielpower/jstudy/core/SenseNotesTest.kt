@@ -87,7 +87,11 @@ class SenseNotesTest {
     fun `the ます lesson's お願いする means asking a favor, not a casual please`() {
         val word = BundledStories.tools().runs.getValue("grammar/masu/runs").flatten().single { it.lemma == "お願いする" }
         assertEquals(0, word.sense)
-        assertEquals("favor (to ask)", word.gloss)
+        assertEquals("to ask (a favor)", word.gloss)
+        // The pane shows it as the meaning here, over the dictionary's noun senses.
+        val onegai = listOf(listOf("request", "favor (to ask)", "wish"), listOf("please"))
+        val gloss = StoryGloss(onegai, pinnedSense = word.sense, pin = word.gloss, note = SenseNotes.byWord[2036870])
+        assertEquals(null to listOf("to ask (a favor)"), gloss.paneLines(alone = word.linePin).first())
     }
 
     @Test

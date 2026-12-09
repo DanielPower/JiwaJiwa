@@ -79,7 +79,8 @@ object SenseNotes {
         1005900L to Note(0, listOf("then", "well", "so"), "casual"), // じゃあ
         1008450L to Note(0, listOf("then", "well", "so"), "polite"), // では
         1270670L to Note(0, listOf("I'm sorry", "my apologies", "excuse me"), "casual"), // ごめん
-        1270680L to Note(0, listOf("I'm sorry", "my apologies", "excuse me"), "polite"), // ごめんなさい
+        // Not "polite": at work or to a customer it's すみません or 申し訳ありません.
+        1270680L to Note(0, listOf("I'm sorry", "my apologies", "excuse me"), "full form, not for work", "I'm sorry"), // ごめんなさい
         1416830L to Note(0, listOf("who"), "everyday"), // 誰
         1189370L to Note(0, listOf("who"), "polite"), // どなた
         1008910L to Note(0, listOf("how", "in what way", "how about"), "everyday"), // どう
