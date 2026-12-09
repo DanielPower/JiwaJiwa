@@ -149,7 +149,7 @@ fun App(vm: AppViewModel, screen: Screen) {
                         ReviewActions(vm::reveal, vm::toggleFurigana, vm::answer, vm::sayWord, vm::openWord, vm::closeReview, vm::undoLast),
                     )
                     is Screen.Waiting -> WaitingScreen(screen, vm)
-                    is Screen.Done -> DoneScreen(screen.summary, screen.moreProduction, screen.later, vm::studyMore, vm::goHome)
+                    is Screen.Done -> DoneScreen(screen.summary, screen.moreProduction, screen.later, screen.firstKnown, vm::studyMore, vm::goHome)
                     is Screen.Settings -> SettingsScreen(
                         screen,
                         theme,
@@ -1070,9 +1070,10 @@ internal fun doneAnswersLine(answers: Int, correct: Int): String =
     "${if (answers == 1) "1 answer" else "$answers answers"} today, ${100 * correct / answers}% right"
 
 @Composable
-private fun DoneScreen(summary: Summary, moreProduction: Boolean, later: Int, onStudyMore: () -> Unit, onHome: () -> Unit) {
+internal fun DoneScreen(summary: Summary, moreProduction: Boolean, later: Int, firstKnown: String?, onStudyMore: () -> Unit, onHome: () -> Unit) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        // Scrolls where large text doesn't fit.
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -1094,6 +1095,9 @@ private fun DoneScreen(summary: Summary, moreProduction: Boolean, later: Int, on
                 doneAnswersLine(summary.reviewedToday, summary.correctToday),
                 style = MaterialTheme.typography.bodyLarge,
             )
+        }
+        firstKnown?.let {
+            Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.washi.verdigris, textAlign = TextAlign.Center)
         }
         Spacer(Modifier.height(8.dp))
         // The screen says to stop, so leaving is the main button and carrying on the quieter one (#606).

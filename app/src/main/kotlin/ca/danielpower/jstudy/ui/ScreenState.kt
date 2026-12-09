@@ -144,7 +144,8 @@ sealed interface Screen {
     data class Waiting(val dueAt: Long, val counts: ReviewCounts, val canUndo: Boolean = false) : Screen
     /** [moreProduction]: whether "Study more" would bring in English → Japanese cards. */
     /** [later]: learning cards the sitting left due for the next one, answered Right as the last card (#1291). */
-    data class Done(val summary: Summary, val moreProduction: Boolean, val later: Int = 0) : Screen
+    /** [firstKnown]: the one-time line saying your first words are known (#1433). */
+    data class Done(val summary: Summary, val moreProduction: Boolean, val later: Int = 0, val firstKnown: String? = null) : Screen
     data class Settings(
         val settings: StudySettings,
         val attribution: String,

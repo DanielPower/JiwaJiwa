@@ -6,6 +6,7 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import androidx.annotation.VisibleForTesting
+import ca.danielpower.jstudy.core.KnownCrossing
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.CardAnswer
 import ca.danielpower.jstudy.core.CardState
@@ -931,6 +932,16 @@ class ProgressStore(
     fun deleteLog(db: SQLiteDatabase, id: Long) {
         db.delete("review_log", "id = ?", arrayOf(id.toString()))
     }
+
+    /** Every logged change that took a word across to known, oldest first. */
+    fun knownCrossings(): List<KnownCrossing> =
+        readableDatabase.rawQuery(
+            "SELECT c.word_id, l.day, l.kind, c.start_source FROM review_log l JOIN card c ON c.id = l.card_id " +
+                "WHERE l.mastery_before < ${MasteryRules.HIDE_AT} AND l.mastery_after >= ${MasteryRules.HIDE_AT} ORDER BY l.id",
+            null,
+        ).use { c ->
+            buildList { while (c.moveToNext()) add(KnownCrossing(c.getLong(0), c.getLong(1), LogKind.of(c.getInt(2)), StartSource.of(c.getInt(3)))) }
+        }
 
     /** Answers per study day, from [fromDay] on. */
     fun answersPerDay(fromDay: Long): Map<Long, Int> =

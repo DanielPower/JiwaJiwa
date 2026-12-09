@@ -167,6 +167,12 @@ Study and scheduling:
   the sitting (Done for now), leaving the card due for the next sitting
   (#1291; core `StudySession.next`, `leftForLater`; the done screen's line
   "1 card you're learning comes back for another look later.").
+- The first time reviews make words known (mastery 40), the review done
+  screen says so, once: "Your first 5 words are known: 猫, 犬, 見る and 2
+  more." (#1433; core `FirstKnown`, the `first_known` value). Never to a
+  learner who started with known words (a reading level or an import), nor
+  after an update to one whose first came a week or more ago. Words marked
+  known by hand don't count.
 - "Study more" pulls every schedule one day earlier (a `daysAhead` counter)
   and adds another day's worth of production cards for today. On "Done for
   today" Home is the main button and Study more the quieter one, and its line
