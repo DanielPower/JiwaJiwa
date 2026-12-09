@@ -1,11 +1,10 @@
 {
   "title": "Out the window",
-  "plot": "From the train window, Alex sees mountains and wonders what Shimokitazawa is like.",
+  "plot": "On the train into Tokyo, Yuki checks in, and Alex can't stop looking out the window.",
   "paragraphs": [
-    [["山だ！", "Mountains!"], ["大きい山だ。", "Big ones."]],
-    [["外、きれいだ。", "It's beautiful out there."], ["山が多い。", "So many mountains."]],
-    {"note": "きれい, pretty, ends in い, but it isn't like 大きい, big: it takes だ, as in きれいだ, and 大きい never does. Say 大きい, not 大きいだ."},
-    [["下北沢、山が多い？", "Lots of mountains in Shimokitazawa?"]],
-    [["日本、きれいだ！", "Japan's beautiful!"]]
+    [["ユキ|「電車？」", "Another message from Yuki: \"On the train?\""]],
+    [["電車！", "\"Yep, on the train!\""]],
+    [["あ、山だ！", "Oh, mountains!"]],
+    [["きれいだ…", "So pretty…"]]
   ]
 }

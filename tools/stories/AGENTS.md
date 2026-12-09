@@ -480,10 +480,9 @@ ones its text (names and speaker labels too, but not furigana) is the first
 there to use, and it may have at most 4, hiragana and katakana together.
 Chapters teach no kana and list none; practice brings them in chart order.
 
-Two foundation chapters are over, pinned at their counts in the check
-(`StoryCheck.KANA_EXCEPTIONS`): `arrival/the-konbini` (5) and
-`arrival/the-house` (7). Their text is frozen during Daniel's review. Don't
-add to the list.
+One foundation chapter is over, pinned at its count in the check
+(`StoryCheck.KANA_EXCEPTIONS`): `arrival/the-house` (6), where アレックス
+alone is five. Don't add to the list.
 
 Every story is held to this, the old side stories too (#705). Each story's
 summary says which kana each chapter introduces.

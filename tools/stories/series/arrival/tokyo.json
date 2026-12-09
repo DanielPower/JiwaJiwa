@@ -1,11 +1,12 @@
 {
   "title": "Tokyo",
-  "plot": "Tokyo: tall buildings, with the mountains far behind. Shimokitazawa is still a train ride away.",
+  "plot": "Tokyo at last, all tall buildings. Yuki asks if Alex can find Shimokitazawa from here, and he's sure again.",
   "paragraphs": [
-    [["東京だ！", "Tokyo!"]],
-    [["あ、ビルだ。", "Oh, buildings."], ["高い！", "So tall!"], ["ビル、ビル、ビル！", "Buildings everywhere!"]],
-    [["山は？", "And the mountains?"], ["山は、あっちだ。", "The mountains are way back there."]],
-    [["東京は、ビルが高い。", "In Tokyo, it's the buildings that are tall."]],
-    [["下北沢は？", "And Shimokitazawa?"], ["下北沢は…あっち？", "Shimokitazawa is… that way?"]]
+    [["東京だ！", "Tokyo!"], ["ビルが高い！", "Look how tall the buildings are!"]],
+    {"note": "Place names like 東京 and 下北沢 aren't new words. Tap one to see where it is."},
+    [["東京、大きい！", "\"Tokyo's huge!\" I tell Yuki."]],
+    [["ユキ|「下北沢は、わかる？」", "\"And Shimokitazawa? Can you find it?\""]],
+    [["下北沢は…", "Shimokitazawa…"]],
+    [["わかる、わかる！", "\"Sure, sure!\""]]
   ]
 }

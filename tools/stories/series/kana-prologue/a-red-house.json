@@ -1,8 +1,8 @@
 {
   "title": "A red house",
-  "plot": "A nice spot, and a red house.",
+  "plot": "A red house, and a nice spot.",
   "paragraphs": [
-    [["ここ、いい！", "This place is nice!"]],
-    [["あかい　いえ。", "A red house."]]
+    [["あかい　いえ。", "A red house."]],
+    [["ここ、いい！", "I like it here!"]]
   ]
 }

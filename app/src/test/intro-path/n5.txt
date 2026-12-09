@@ -1,256 +1,256 @@
 Setup (n5): welcome → kana → level → direction → reminder
 Day 1
   09:00
-    Home: start Arrival 1 · I'm here (2 new words)
-    Read Arrival 1 · I'm here (arrival/im-here): 2 new cards: ついに 空港; furigana on 2 of 4
-    Home: next Arrival 2 · Narita (0 new words) · or review 2 due
-    Read Arrival 2 · Narita (arrival/narita): 0 new cards; furigana on 4 of 9
-    Home: next Arrival 3 · Which way? (0 new words) · or review 2 due
-    Read Arrival 3 · Which way? (arrival/which-way): 0 new cards; furigana on 2 of 10
-    Home: next Arrival 4 · Out the window (0 new words) · or review 2 due
-    Reviews (from the "or" line): 4 right, 0 wrong; done
-    Home: next Arrival 4 · Out the window (0 new words)
+    Home: start Arrival 1 · I'm here (1 new word)
+    Read Arrival 1 · I'm here (arrival/im-here): 1 new card: ついに; furigana on 1 of 3
+    Home: next Arrival 2 · Landed? (0 new words) · or review 1 due
+    Read Arrival 2 · Landed? (arrival/narita): 0 new cards; furigana on 0 of 3
+    Home: next Arrival 3 · Which way? (0 new words) · or review 1 due
+    Read Arrival 3 · Which way? (arrival/which-way): 0 new cards; furigana on 0 of 6
+    Home: next Arrival 4 · Out the window (0 new words) · or review 1 due
+    Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
+    Home: next Arrival 4 · Out the window (0 new words) · or review 1 due
   19:00
+    Home: next Arrival 4 · Out the window (0 new words) · or review 1 due
+    Reviews (from the "or" line): 1 right, 0 wrong; done
     Home: next Arrival 4 · Out the window (0 new words)
-  End of day 1: 959 words started
+  End of day 1: 958 words started
 Day 2
   09:00
     Home: next Arrival 4 · Out the window (0 new words)
-    Read Arrival 4 · Out the window (arrival/out-the-window): 0 new cards; furigana on 1 of 10
+    Read Arrival 4 · Out the window (arrival/out-the-window): 0 new cards; furigana on 0 of 3
     Home: next Arrival 5 · Tokyo (1 new word)
-    Read Arrival 5 · Tokyo (arrival/tokyo): 1 new card: ビル; furigana on 4 of 8
+    Read Arrival 5 · Tokyo (arrival/tokyo): 1 new card: ビル; furigana on 4 of 6
     Home: next Arrival 6 · That way (0 new words) · or review 1 due
-    Read Arrival 6 · That way (tokyo-mountains/tokyo-mountains): 0 new cards; furigana on 3 of 7
-    Home: next Arrival 7 · Lost (0 new words) · or review 1 due
-    Reviews (from the "or" line): 0 right, 1 wrong; waits 1 min for 1 learning
-    Home: next Arrival 7 · Lost (0 new words) · or review 1 due
-  19:00
+    Read Arrival 6 · That way (tokyo-mountains/tokyo-mountains): 0 new cards; furigana on 2 of 4
     Home: next Arrival 7 · Lost (0 new words) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: next Arrival 7 · Lost (0 new words) · or review 1 due
-  End of day 2: 960 words started
+  19:00
+    Home: next Arrival 7 · Lost (0 new words) · or review 1 due
+    Reviews (from the "or" line): 1 right, 0 wrong; done
+    Home: next Arrival 7 · Lost (0 new words)
+  End of day 2: 959 words started
 Day 3
   09:00
-    Home: next Arrival 7 · Lost (0 new words) · or review 3 due
-    Read Arrival 7 · Lost (arrival/lost): 0 new cards; furigana on 3 of 5
-    Home: next Arrival 8 · The konbini (0 new words) · or review 3 due
-    Read Arrival 8 · The konbini (arrival/the-konbini): 0 new cards; furigana on 2 of 6
-    Home: next Arrival 9 · The house (0 new words) · or review 2 due
+    Home: next Arrival 7 · Lost (0 new words) · or review 1 due
+    Read Arrival 7 · Lost (arrival/lost): 0 new cards; furigana on 2 of 3
+    Home: next Arrival 8 · The konbini (0 new words) · or review 1 due
+    Read Arrival 8 · The konbini (arrival/the-konbini): 0 new cards; furigana on 1 of 6
+    Home: next Arrival 9 · The house (0 new words)
     Read Arrival 9 · The house (arrival/the-house): 0 new cards; furigana on 0 of 2
-    Home: next Arrival 10 · Yuki (0 new words) · or review 2 due
-    Reviews (from the "or" line): 2 right, 0 wrong; done
     Home: next Arrival 10 · Yuki (0 new words)
   19:00
     Home: next Arrival 10 · Yuki (0 new words)
-  End of day 3: 960 words started
+  End of day 3: 959 words started
 Day 4
   09:00
     Home: next Arrival 10 · Yuki (0 new words) · or review 1 due
     Read Arrival 10 · Yuki (arrival/yuki): 0 new cards; furigana on 1 of 9
-    Home: next Arrival 11 · The room (0 new words) · or review 1 due
+    Home: next Arrival 11 · The room (0 new words)
     Read Arrival 11 · The room (arrival/the-room): 0 new cards; furigana on 0 of 6
-    Home: next Arrival 12 · Wrong room (0 new words) · or review 1 due
+    Home: next Arrival 12 · Wrong room (0 new words)
     Read Arrival 12 · Wrong room (wrong-room/wrong-room): 0 new cards; furigana on 0 of 10
-    Home: next Arrival 13 · Hungry (1 new word) · or review 1 due
-    Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
-    Home: next Arrival 13 · Hungry (1 new word) · or review 1 due
+    Home: next Arrival 13 · Hungry (1 new word)
   19:00
-    Home: next Arrival 13 · Hungry (1 new word) · or review 1 due
-    Reviews (from the "or" line): 0 right, 1 wrong; waits 1 min for 1 learning
-    Home: next Arrival 13 · Hungry (1 new word) · or review 1 due
-  End of day 4: 960 words started
+    Home: next Arrival 13 · Hungry (1 new word)
+  End of day 4: 959 words started
 Day 5
   09:00
-    Home: next Arrival 13 · Hungry (1 new word) · or review 3 due
+    Home: next Arrival 13 · Hungry (1 new word)
     Read Arrival 13 · Hungry (arrival/hungry): 1 new card: すく; furigana on 0 of 1
-    Home: next Arrival 14 · Ramen? (0 new words) · or review 4 due
+    Home: next Arrival 14 · Ramen? (0 new words) · or review 1 due
     Read Arrival 14 · Ramen? (arrival/ramen): 0 new cards; furigana on 0 of 8
-    Home: next Arrival 15 · Past the konbini (0 new words) · or review 4 due
+    Home: next Arrival 15 · Past the konbini (0 new words) · or review 1 due
     Read Arrival 15 · Past the konbini (midnight-konbini/midnight-konbini): 0 new cards; furigana on 0 of 3
-    Home: next Ramen Night 1 · The ticket machine (2 new words) · or review 4 due
-    Reviews (from the "or" line): 6 right, 1 wrong; done, 1 learning left for later
+    Home: next Ramen Night 1 · The ticket machine (2 new words) · or review 1 due
+    Reviews (from the "or" line): 0 right, 1 wrong; waits 1 min for 1 learning
     Home: next Ramen Night 1 · The ticket machine (2 new words) · or review 1 due
   19:00
     Home: next Ramen Night 1 · The ticket machine (2 new words) · or review 1 due
-    Reviews (from the "or" line): 1 right, 0 wrong; done
-    Home: next Ramen Night 1 · The ticket machine (2 new words)
-  End of day 5: 961 words started
+    Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
+    Home: next Ramen Night 1 · The ticket machine (2 new words) · or review 1 due
+  End of day 5: 960 words started
 Day 6
   09:00
-    Home: next Ramen Night 1 · The ticket machine (2 new words) · or review 2 due
+    Home: next Ramen Night 1 · The ticket machine (2 new words) · or review 1 due
     Read Ramen Night 1 · The ticket machine (ramen-night/the-ticket-machine): 2 new cards: うまい 食券; furigana on 1 of 7
-    Home: next Ramen Night 2 · Hand it over (0 new words) · or review 3 due
+    Home: next Ramen Night 2 · Hand it over (0 new words) · or review 2 due
     Read Ramen Night 2 · Hand it over (ramen-night/hand-it-over): 0 new cards; furigana on 3 of 10
-    Home: next Ramen Night 3 · Which one? (0 new words) · or review 3 due
+    Home: next Ramen Night 3 · Which one? (0 new words) · or review 2 due
     Read Ramen Night 3 · Which one? (ramen-night/which-one): 0 new cards; furigana on 4 of 17
-    Home: next Ramen Night 4 · Slurp (1 new word) · or review 3 due
-    Reviews (from the "or" line): 5 right, 2 wrong; waits 1 min for 1 learning
+    Home: next Ramen Night 4 · Slurp (1 new word) · or review 2 due
+    Reviews (from the "or" line): 3 right, 1 wrong; waits 1 min for 1 learning
     Home: next Ramen Night 4 · Slurp (1 new word) · or review 1 due
   19:00
     Home: next Ramen Night 4 · Slurp (1 new word) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: next Ramen Night 4 · Slurp (1 new word) · or review 1 due
-  End of day 6: 963 words started
+  End of day 6: 962 words started
 Day 7
   09:00
     Home: next Ramen Night 4 · Slurp (1 new word) · or review 3 due
     Read Ramen Night 4 · Slurp (ramen-night/slurp): 1 new card: ラーメン屋; furigana on 1 of 6
-    Home: next Ramen Night 5 · The manager (2 new words) · or review 3 due
+    Home: next Ramen Night 5 · The manager (2 new words) · or review 4 due
     Read Ramen Night 5 · The manager (ramen-night/the-manager): 2 new cards: 店長 バイト; furigana on 1 of 5
-    Home: next Ramen Night 6 · Seconds (0 new words) · or review 5 due
+    Home: next Ramen Night 6 · Seconds (0 new words) · or review 6 due
     Read Ramen Night 6 · Seconds (seconds/seconds): 0 new cards; furigana on 2 of 12
-    Home: next The Share House 1 · Morning (0 new words) · or review 3 due
+    Home: next The Share House 1 · Morning (0 new words) · or review 4 due
     Reviews (from the "or" line): 7 right, 1 wrong; done
     Home: next The Share House 1 · Morning (0 new words)
   19:00
     Home: next The Share House 1 · Morning (0 new words)
-  End of day 7: 966 words started
+  End of day 7: 965 words started
 Day 8
   09:00
-    Home: next The Share House 1 · Morning (0 new words) · or review 6 due
+    Home: next The Share House 1 · Morning (0 new words) · or review 5 due
     Read The Share House 1 · Morning (share-house/morning): 0 new cards; furigana on 0 of 6
-    Home: next The Share House 2 · All night (2 new words) · or review 5 due
+    Home: next The Share House 2 · All night (2 new words) · or review 4 due
     Read The Share House 2 · All night (share-house/all-night): 2 new cards: ゲーム 今夜; furigana on 2 of 10
-    Home: next The Share House 3 · Coffee (0 new words) · or review 7 due
+    Home: next The Share House 3 · Coffee (0 new words) · or review 6 due
     Read The Share House 3 · Coffee (share-house/coffee): 0 new cards; furigana on 0 of 9
-    Home: next The Share House 4 · Alex's coffee (0 new words) · or review 7 due
-    Reviews (from the "or" line): 8 right, 3 wrong; waits 1 min for 1 learning
-    Home: next The Share House 4 · Alex's coffee (0 new words) · or review 1 due
+    Home: next The Share House 4 · Alex's coffee (0 new words) · or review 6 due
+    Reviews (from the "or" line): 8 right, 2 wrong; done
+    Home: next The Share House 4 · Alex's coffee (0 new words)
   19:00
-    Home: next The Share House 4 · Alex's coffee (0 new words) · or review 1 due
-    Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
-    Home: next The Share House 4 · Alex's coffee (0 new words) · or review 1 due
-  End of day 8: 968 words started
+    Home: next The Share House 4 · Alex's coffee (0 new words)
+  End of day 8: 967 words started
 Day 9
   09:00
-    Home: next The Share House 4 · Alex's coffee (0 new words) · or review 5 due
+    Home: next The Share House 4 · Alex's coffee (0 new words) · or review 8 due
     Read The Share House 4 · Alex's coffee (alexs-coffee/alexs-coffee): 0 new cards; furigana on 2 of 13
-    Home: next The Share House 5 · Trash day (1 new word) · or review 4 due
+    Home: next The Share House 5 · Trash day (1 new word) · or review 7 due
     Read The Share House 5 · Trash day (share-house/trash-day): 1 new card: ゴミ; furigana on 2 of 16
-    Home: next The Share House 6 · Day one (0 new words) · or review 5 due
+    Home: next The Share House 6 · Day one (0 new words) · or review 8 due
     Read The Share House 6 · Day one (share-house/the-interview): 0 new cards; furigana on 1 of 14
-    Home: next The Share House 7 · First shift (0 new words) · or review 3 due
-    Reviews (from the "or" line): 3 right, 1 wrong; waits 1 min for 1 learning
+    Home: next The Share House 7 · First shift (0 new words) · or review 6 due
+    Reviews (from the "or" line): 8 right, 2 wrong; done, 1 learning left for later
     Home: next The Share House 7 · First shift (0 new words) · or review 1 due
   19:00
     Home: next The Share House 7 · First shift (0 new words) · or review 1 due
-    Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
+    Reviews (from the "or" line): 0 right, 1 wrong; waits 1 min for 1 learning
     Home: next The Share House 7 · First shift (0 new words) · or review 1 due
-  End of day 9: 969 words started
+  End of day 9: 968 words started
 Day 10
   09:00
-    Home: next The Share House 7 · First shift (0 new words) · or review 5 due
+    Home: next The Share House 7 · First shift (0 new words) · or review 6 due
     Read The Share House 7 · First shift (share-house/first-shift): 0 new cards; furigana on 2 of 13
     Home: next The Share House 8 · Game night (1 new word) · or review 4 due
     Read The Share House 8 · Game night (share-house/game-night): 1 new card: 負ける; furigana on 3 of 14
     Home: next The Share House 9 · Kenta's side (1 new word) · or review 2 due
     Read The Share House 9 · Kenta's side (kentas-side/kentas-side): 1 new card: 俺; furigana on 5 of 23
     Home: next The Share House 10 · The manga shop (0 new words) · or review 3 due
-    Reviews (from the "or" line): 7 right, 1 wrong; done
-    Home: next The Share House 10 · The manga shop (0 new words)
+    Reviews (from the "or" line): 6 right, 1 wrong; done, 1 learning left for later
+    Home: next The Share House 10 · The manga shop (0 new words) · or review 1 due
   19:00
+    Home: next The Share House 10 · The manga shop (0 new words) · or review 1 due
+    Reviews (from the "or" line): 1 right, 0 wrong; done
     Home: next The Share House 10 · The manga shop (0 new words)
-  End of day 10: 971 words started
+  End of day 10: 970 words started
 Day 11
   09:00
-    Home: next The Share House 10 · The manga shop (0 new words) · or review 7 due
+    Home: next The Share House 10 · The manga shop (0 new words) · or review 9 due
     Read The Share House 10 · The manga shop (share-house/the-manga-shop): 0 new cards; furigana on 0 of 13
-    Home: next The Share House 11 · Miho's pick (0 new words) · or review 6 due
+    Home: next The Share House 11 · Miho's pick (0 new words) · or review 8 due
     Read The Share House 11 · Miho's pick (share-house/mihos-pick): 0 new cards; furigana on 0 of 16
-    Home: next The Share House 12 · The bass upstairs (2 new words) · or review 6 due
+    Home: next The Share House 12 · The bass upstairs (2 new words) · or review 8 due
     Read The Share House 12 · The bass upstairs (share-house/the-bass-upstairs): 2 new cards: ベース ごめん; furigana on 1 of 5
-    Home: next The Share House 13 · Laundry day (0 new words) · or review 8 due
-    Reviews (from the "or" line): 8 right, 3 wrong; waits 1 min for 1 learning
+    Home: next The Share House 13 · Laundry day (0 new words) · or review 9 due
+    Reviews (from the "or" line): 9 right, 3 wrong; waits 1 min for 1 learning
     Home: next The Share House 13 · Laundry day (0 new words) · or review 1 due
   19:00
     Home: next The Share House 13 · Laundry day (0 new words) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: next The Share House 13 · Laundry day (0 new words) · or review 1 due
-  End of day 11: 973 words started
+  End of day 11: 972 words started
 Day 12
   09:00
-    Home: next The Share House 13 · Laundry day (0 new words) · or review 10 due
+    Home: next The Share House 13 · Laundry day (0 new words) · or review 8 due
     Read The Share House 13 · Laundry day (share-house/laundry-day): 0 new cards; furigana on 0 of 16
-    Home: next The Share House 14 · Yuki's gig (2 new words) · or review 8 due
+    Home: next The Share House 14 · Yuki's gig (2 new words) · or review 7 due
     Read The Share House 14 · Yuki's gig (share-house/yukis-gig): 2 new cards: ライブ 楽しみ; furigana on 5 of 16
-    Home: next The Share House 15 · Cherry blossoms (0 new words) · or review 10 due
+    Home: next The Share House 15 · Cherry blossoms (0 new words) · or review 8 due
     Read The Share House 15 · Cherry blossoms (share-house/spring): 0 new cards; furigana on 0 of 26
-    Home: next The Share House 16 · Hanami (0 new words) · or review 10 due
-    Reviews (from the "or" line): 14 right, 3 wrong; done
-    Home: next The Share House 16 · Hanami (0 new words)
+    Home: next The Share House 16 · Hanami (0 new words) · or review 8 due
+    Reviews (from the "or" line): 11 right, 3 wrong; waits 1 min for 1 learning
+    Home: next The Share House 16 · Hanami (0 new words) · or review 1 due
   19:00
-    Home: next The Share House 16 · Hanami (0 new words)
-  End of day 12: 975 words started
+    Home: next The Share House 16 · Hanami (0 new words) · or review 1 due
+    Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
+    Home: next The Share House 16 · Hanami (0 new words) · or review 1 due
+  End of day 12: 974 words started
 Day 13
   09:00
-    Home: next The Share House 16 · Hanami (0 new words) · or review 7 due
+    Home: next The Share House 16 · Hanami (0 new words) · or review 9 due
     Read The Share House 16 · Hanami (share-house/hanami): 0 new cards; furigana on 0 of 23
-    Home: next The Share House 17 · Rain on the sakura (0 new words) · or review 6 due
+    Home: next The Share House 17 · Rain on the sakura (0 new words) · or review 9 due
     Read The Share House 17 · Rain on the sakura (rain-on-the-sakura/rain-on-the-sakura): 0 new cards; furigana on 0 of 28
-    Home: next The Share House 18 · A call from home (0 new words) · or review 6 due
+    Home: next The Share House 18 · A call from home (0 new words) · or review 9 due
     Read The Share House 18 · A call from home (share-house/a-call-from-home): 0 new cards; furigana on 2 of 20
-    Home: next The Share House 19 · Summer (0 new words) · or review 5 due
-    Reviews (from the "or" line): 5 right, 2 wrong; waits 10 min for 1 learning
+    Home: next The Share House 19 · Summer (0 new words) · or review 7 due
+    Reviews (from the "or" line): 7 right, 2 wrong; waits 1 min for 1 learning
     Home: next The Share House 19 · Summer (0 new words) · or review 1 due
   19:00
     Home: next The Share House 19 · Summer (0 new words) · or review 1 due
-    Reviews (from the "or" line): 1 right, 0 wrong; done
-    Home: next The Share House 19 · Summer (0 new words)
-  End of day 13: 975 words started
+    Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
+    Home: next The Share House 19 · Summer (0 new words) · or review 1 due
+  End of day 13: 974 words started
 Day 14
   09:00
-    Home: next The Share House 19 · Summer (0 new words) · or review 14 due
+    Home: next The Share House 19 · Summer (0 new words) · or review 9 due
     Read The Share House 19 · Summer (share-house/summer): 0 new cards; furigana on 1 of 19
-    Home: next The Share House 20 · The festival (1 new word) · or review 13 due
+    Home: next The Share House 20 · The festival (1 new word) · or review 8 due
     Read The Share House 20 · The festival (share-house/the-festival): 1 new card: 花火; furigana on 4 of 27
-    Home: next The Share House 21 · The stalls (0 new words) · or review 13 due
+    Home: next The Share House 21 · The stalls (0 new words) · or review 8 due
     Read The Share House 21 · The stalls (share-house/the-stalls): 0 new cards; furigana on 1 of 11
-    Home: next The Share House 22 · Fireworks (0 new words) · or review 13 due
-    Reviews (from the "or" line): 14 right, 3 wrong; done
-    Home: next The Share House 22 · Fireworks (0 new words)
+    Home: next The Share House 22 · Fireworks (0 new words) · or review 8 due
+    Reviews (from the "or" line): 10 right, 2 wrong; done, 1 learning left for later
+    Home: next The Share House 22 · Fireworks (0 new words) · or review 1 due
   19:00
+    Home: next The Share House 22 · Fireworks (0 new words) · or review 1 due
+    Reviews (from the "or" line): 1 right, 0 wrong; done
     Home: next The Share House 22 · Fireworks (0 new words)
-  End of day 14: 976 words started
+  End of day 14: 975 words started
 Day 15
   09:00
     Home: next The Share House 22 · Fireworks (0 new words) · or review 9 due
     Read The Share House 22 · Fireworks (share-house/fireworks): 0 new cards; furigana on 2 of 25
     Home: next The Share House 23 · The fireworks photo (0 new words) · or review 9 due
     Read The Share House 23 · The fireworks photo (fireworks-photo/fireworks-photo): 0 new cards; furigana on 1 of 19
-    Home: next The Share House 24 · Kenta's interview (1 new word) · or review 8 due
+    Home: next The Share House 24 · Kenta's interview (1 new word) · or review 9 due
     Read The Share House 24 · Kenta's interview (share-house/kentas-interview): 1 new card: 頑張る; furigana on 5 of 24
     Home: next The Share House 25 · Autumn (0 new words) · or review 9 due
-    Reviews (from the "or" line): 12 right, 3 wrong; done
-    Home: next The Share House 25 · Autumn (0 new words)
+    Reviews (from the "or" line): 10 right, 3 wrong; done, 1 learning left for later
+    Home: next The Share House 25 · Autumn (0 new words) · or review 1 due
   19:00
+    Home: next The Share House 25 · Autumn (0 new words) · or review 1 due
+    Reviews (from the "or" line): 1 right, 0 wrong; done
     Home: next The Share House 25 · Autumn (0 new words)
-  End of day 15: 977 words started
+  End of day 15: 976 words started
 Day 16
   09:00
-    Home: next The Share House 25 · Autumn (0 new words) · or review 6 due
+    Home: next The Share House 25 · Autumn (0 new words) · or review 10 due
     Read The Share House 25 · Autumn (share-house/autumn): 0 new cards; furigana on 2 of 22
-    Home: next The Share House 26 · Yuki's song (1 new word) · or review 5 due
+    Home: next The Share House 26 · Yuki's song (1 new word) · or review 8 due
     Read The Share House 26 · Yuki's song (share-house/yukis-song): 1 new card: 曲; furigana on 6 of 15
-    Home: next The Share House 27 · Snow (0 new words) · or review 6 due
+    Home: next The Share House 27 · Snow (0 new words) · or review 9 due
     Read The Share House 27 · Snow (share-house/snow): 0 new cards; furigana on 1 of 24
-    Home: next The Share House 28 · The last shift (1 new word) · or review 6 due
-    Reviews (from the "or" line): 7 right, 2 wrong; done, 1 learning left for later
-    Home: next The Share House 28 · The last shift (1 new word) · or review 1 due
-  19:00
-    Home: next The Share House 28 · The last shift (1 new word) · or review 1 due
-    Reviews (from the "or" line): 1 right, 0 wrong; done
+    Home: next The Share House 28 · The last shift (1 new word) · or review 9 due
+    Reviews (from the "or" line): 12 right, 3 wrong; done
     Home: next The Share House 28 · The last shift (1 new word)
-  End of day 16: 978 words started
+  19:00
+    Home: next The Share House 28 · The last shift (1 new word)
+  End of day 16: 977 words started
 Day 17
   09:00
-    Home: next The Share House 28 · The last shift (1 new word) · or review 11 due
+    Home: next The Share House 28 · The last shift (1 new word) · or review 6 due
     Read The Share House 28 · The last shift (share-house/the-last-shift): 1 new card: 最後; furigana on 4 of 19
-    Home: next The Share House 29 · Goodbye (0 new words) · or review 11 due
-    Read The Share House 29 · Goodbye (share-house/goodbye): 0 new cards; furigana on 6 of 46
-    Home: lesson New Housemate 1 · The new guy (0 new words, lesson ～んだ / ～の？) · or review 9 due
+    Home: next The Share House 29 · Goodbye (1 new word) · or review 7 due
+    Read The Share House 29 · Goodbye (share-house/goodbye): 1 new card: 空港; furigana on 8 of 46
+    Home: lesson New Housemate 1 · The new guy (0 new words, lesson ～んだ / ～の？) · or review 7 due
     Read New Housemate 1 · The new guy (new-housemate/the-new-guy): lesson ～んだ / ～の？; 0 new cards; furigana on 4 of 32
-    Home: next New Housemate 2 · Alex's room (0 new words) · or review 9 due
-    Reviews (from the "or" line): 11 right, 3 wrong; done
+    Home: next New Housemate 2 · Alex's room (0 new words) · or review 7 due
+    Reviews (from the "or" line): 9 right, 2 wrong; done
     Home: next New Housemate 2 · Alex's room (0 new words)
   19:00
     Home: next New Housemate 2 · Alex's room (0 new words)

@@ -1,10 +1,13 @@
 {
-  "title": "Narita",
-  "plot": "Narita: Alex is finally here, in a big airport full of people.",
+  "title": "Landed?",
+  "plot": "Yuki, at the share house, messages Alex as he lands, and he's sure he can find his way.",
+  "readings": {"家": "うち"},
+  "meets": [{"name": "ユキ", "about": "lives in the share house, makes coffee, plays bass", "voice": "woman"}],
   "paragraphs": [
-    [["来た。", "I'm here."], ["ついに来た！", "Finally here!"]],
-    [["大きい空港だ。", "It's a big airport."]],
-    [["人、人、人だ。", "People, people, people."]],
-    [["日本だ！", "It's Japan!"], ["ついに、ついに来た！", "Finally, finally here!"]]
+    [["ユキ|「着いた？」", "A message from Yuki: \"Landed?\""]],
+    [["着いた！", "\"Landed!\" I write back."]],
+    {"note": "A line that starts with a name is that person talking, or here, texting: Yuki lives in the share house Alex is moving into."},
+    [["ユキ|「家、わかる？」", "\"Can you find our place?\""]],
+    [["わかる、わかる！", "\"Sure, sure!\""]]
   ]
 }

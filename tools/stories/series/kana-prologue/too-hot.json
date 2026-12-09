@@ -1,10 +1,11 @@
 {
   "title": "Too hot",
-  "plot": "A hot day, and expensive sushi.",
+  "plot": "A hot day, and a watermelon smaller than hoped.",
   "entries": {"あつい": 1343460},
-  "senses": {"たかい": 2},
   "paragraphs": [
-    [["あつい…", "It's hot…"]],
-    [["あ、すし。", "Oh, sushi."], ["たかい！", "Expensive!"]]
+    [["あつい…", "It's so hot…"]],
+    [["あ、すいか！", "Oh, watermelon!"]],
+    [["ちいさい…", "A little one…"]],
+    [["おいしい！", "Delicious!"]]
   ]
 }

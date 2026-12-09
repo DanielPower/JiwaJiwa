@@ -1,14 +1,15 @@
 {
   "title": "The konbini",
-  "plot": "Alex makes it to Shimokitazawa and finds his first konbini.",
+  "plot": "Alex makes it to Shimokitazawa, finds his first konbini, and forgets to answer Yuki properly.",
   "paragraphs": [
     [["下北沢だ！", "Shimokitazawa!"], ["ついに来た！", "Made it at last!"]],
-    [["人は、多くない。", "It's not so crowded here."], ["いい！", "Nice!"]],
+    [["人は、多くない。", "It's not so crowded here."]],
     [["あ、コンビニだ！", "Oh, a konbini!"]],
     [["「いらっしゃいませ！」", "\"Welcome!\""]],
-    {"note": "Staff call いらっしゃいませ, welcome, to everyone who comes in; a nod is plenty. しゃ is し and a small ゃ: one sound, sha. A small っ doubles the next sound: i-ra-ssha-i-ma-se."},
-    [["きれいだ。", "It's clean."], ["高くない。", "And it's not expensive."]],
-    {"note": "高い means expensive as well as tall."},
-    [["コンビニ、いい！", "Konbini are great!"], ["下北沢、いい！", "I like Shimokitazawa!"]]
+    {"note": "Staff call いらっしゃいませ, welcome, to everyone who comes in; a nod is plenty. しゃ is し and a small ゃ: one sound, sha."},
+    [["きれいだ。", "It's so clean.", {"senses": {"きれい": 2}}], ["高くない！", "And it's cheap!", {"senses": {"高い": 2}}]],
+    [["コンビニ、いい！", "I love konbini!"]],
+    [["ユキ|「着いた？」", "Yuki again: \"Are you here?\""]],
+    [["コンビニ！", "\"At a konbini!\""]]
   ]
 }
