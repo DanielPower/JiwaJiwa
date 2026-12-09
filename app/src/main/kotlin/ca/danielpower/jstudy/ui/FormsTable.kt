@@ -38,7 +38,7 @@ import ca.danielpower.jstudy.data.StoryReading
 import kotlin.math.roundToInt
 
 /** How one cell of a forms table is drawn: its text's size, its readings', and the bare kana after each of its words ([RubyFit]). */
-internal class FormsCell(val cell: LessonPiece.Japanese, val size: Float, val rubySize: TextUnit, val afters: List<Float>)
+internal class FormsCell(val cell: LessonPiece.Japanese, val size: Float, val rubySize: TextUnit, val afters: List<Float>, val clears: List<Float>)
 
 /**
  * A grammar page's forms: headings, then a row each of the form you know, the
@@ -77,7 +77,7 @@ internal fun FormsTable(
                 forms.head.mapIndexed { n, title ->
                     val head = longestWord(title.uppercase(), tableHeading(heading, size))
                     val cells = forms.rows.maxOfOrNull { row ->
-                        row.cells.getOrNull(n)?.let { reading.cellWidth(it, size, tableRuby(size, rubySize), family) { text, s -> measure(text, base.merge(s)) } } ?: 0
+                        row.cells.getOrNull(n)?.let { reading.cellWidth(it, size, tableRuby(size, rubySize), family, with(density) { size.sp.toPx() }) { text, s -> measure(text, base.merge(s)) } } ?: 0
                     } ?: 0
                     // A couple of pixels spare, so rounding never wraps a word that just fits.
                     (maxOf(head, cells) + SPARE).toFloat()
@@ -113,9 +113,10 @@ internal fun FormsTable(
                 Column {
                     Row(horizontalArrangement = Arrangement.spacedBy(CELL_GAP)) {
                         row.cells.forEachIndexed { n, c ->
-                            val (afters, lead) = remember(reading, c, plan.size, family, density, base) {
+                            val (afters, clears, lead) = remember(reading, c, plan.size, family, density, base) {
                                 val measure = { text: String, s: TextStyle -> measurer.measure(text, base.merge(s), softWrap = false).size.width }
-                                reading.afters(c, plan.size, family, measure) to reading.lead(c, plan.size, ruby, family, measure)
+                                val em = with(density) { plan.size.sp.toPx() }
+                                Triple(reading.afters(c, plan.size, family, measure), reading.clears(c, plan.size, ruby, family, em, measure), reading.lead(c, plan.size, ruby, family, em, measure))
                             }
                             // The Japanese sits on one baseline across the row, whichever cells have readings over them.
                             Box(
@@ -124,7 +125,7 @@ internal fun FormsTable(
                                     .alignBy(LastBaseline)
                                     // A reading wider than the kanji a cell starts with hangs out to the left, so the kanji still line up.
                                     .offset { IntOffset(-minOf(lead, LEAD_MOST.roundToPx()), 0) },
-                            ) { cell(FormsCell(c, plan.size, ruby, afters)) }
+                            ) { cell(FormsCell(c, plan.size, ruby, afters, clears)) }
                         }
                         if (!plan.stacked) English(Modifier.width(englishWidth).alignByBaseline())
                     }
@@ -158,15 +159,19 @@ private fun StoryReading.after(words: List<ReadingWord>, i: Int, size: Float, fa
     return measure(first.base, storyText(size.sp, family)).toFloat()
 }
 
+/** How far each of a forms cell's words keeps its last reading from the next one's ([clears]). */
+private fun StoryReading.clears(cell: LessonPiece.Japanese, size: Float, rubySize: TextUnit, family: FontFamily, em: Float, measure: (String, TextStyle) -> Int): List<Float> =
+    clears(extra.getOrNull(cell.run).orEmpty(), size.sp, rubySize, family, em, measure)
+
 /** How far in a forms cell's first text starts, past the room a wider reading over it takes. */
-private fun StoryReading.lead(cell: LessonPiece.Japanese, size: Float, rubySize: TextUnit, family: FontFamily, measure: (String, TextStyle) -> Int): Int {
+private fun StoryReading.lead(cell: LessonPiece.Japanese, size: Float, rubySize: TextUnit, family: FontFamily, em: Float, measure: (String, TextStyle) -> Int): Int {
     val words = extra.getOrNull(cell.run).orEmpty()
     if (words.isEmpty()) return 0
     if (joinsReading(words)) {
         val text = words.sumOf { measure(it.surface, storyText(size.sp, family)) }
         return maxOf(0, joinedRubyWidth(words, rubySize, family, measure) - text) / 2
     }
-    return places(words, 0, size, rubySize, family, measure).firstOrNull()?.baseAt?.roundToInt() ?: 0
+    return places(words, 0, size, rubySize, family, em, measure).firstOrNull()?.baseAt?.roundToInt() ?: 0
 }
 
 /** Where the pieces of word [i] of a cell's [words] sit, as StoryWord places them. */
@@ -176,6 +181,7 @@ private fun StoryReading.places(
     size: Float,
     rubySize: TextUnit,
     family: FontFamily,
+    em: Float,
     measure: (String, TextStyle) -> Int,
 ): List<RubyPlace> {
     val style = storyText(size.sp, family)
@@ -183,7 +189,8 @@ private fun StoryReading.places(
     val word = words[i]
     val boxes = pieces(words, i).map { it.box(measure(it.base, style), measure(it.ruby ?: " ", rubyStyle), showsRuby(word)) }
     // An em in pixels, as StoryWord has it: the width of one full-width character.
-    return RubyFit.places(boxes, measure("あ", style).toFloat(), words.getOrNull(i + 1)?.let { after(words, i + 1, size, family, measure) } ?: 0f)
+    val after = words.getOrNull(i + 1)?.let { after(words, i + 1, size, family, measure) } ?: 0f
+    return RubyFit.places(boxes, measure("あ", style).toFloat(), after, clear = clears(words, size.sp, rubySize, family, em, measure)[i])
 }
 
 /** How wide a forms cell is drawn, in pixels, as [LessonPage] draws it: written out, joined under one reading, or a word at a time. */
@@ -192,6 +199,7 @@ private fun StoryReading.cellWidth(
     size: Float,
     rubySize: TextUnit,
     family: FontFamily,
+    em: Float,
     measure: (String, TextStyle) -> Int,
 ): Int {
     val style = storyText(size.sp, family)
@@ -206,7 +214,7 @@ private fun StoryReading.cellWidth(
         // A hidden reading still holds its room here ([JoinedWords]).
         return maxOf(text, joinedRubyWidth(words, rubySize, family, measure))
     }
-    return words.indices.sumOf { i -> places(words, i, size, rubySize, family, measure).sumOf { it.width.roundToInt() } }
+    return words.indices.sumOf { i -> places(words, i, size, rubySize, family, em, measure).sumOf { it.width.roundToInt() } }
 }
 
 /** How wide the one reading over joined words is ([JoinedWords]). */

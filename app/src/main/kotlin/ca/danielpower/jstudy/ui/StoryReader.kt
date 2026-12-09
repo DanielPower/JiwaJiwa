@@ -755,8 +755,9 @@ internal fun HorizontalStory(
                                 Spacer(Modifier.width(with(density) { ((if (above) 0f else column) + charWidth).toDp() }))
                             }
                         }
-                        // How each word is drawn beside its neighbours on the line (#1170, #1217). Lines are broken without it, so it moves no line or page.
-                        val sides = remember(boxes, flows, line, column, above, width) {
+                        // How each word is drawn beside its neighbours on the line (#1170, #1217), and which of its romaji
+                        // are set tight. Lines are broken without it, so it moves no line or page.
+                        val drawn = remember(boxes, flows, line, column, above, width) {
                             val p = line.paragraph
                             val words = line.words.filter { it < boxes[p].size }
                             // A name set above its quote has a line of its own, with no words.
@@ -769,10 +770,20 @@ internal fun HorizontalStory(
                             }
                             val room = if (words.last() < line.words.last) 0f else width - start - line.words.sumOf { flows[p][it].width.toDouble() }.toFloat() - flows[p][line.words.last].overhang
                             val last = words.last()
-                            val clear = RubyFit.clear(boxes[p][last].lastOrNull(), boxes[p].getOrNull(last + 1)?.firstOrNull(), charWidth)
-                            // Romaji starting a line at the margin may hang into it, never past the page's padding.
-                            val lead = if (start == 0f) minOf(charWidth, 2 * with(density) { PAGE_PADDING_H.toPx() }) else 0f
-                            RubyFit.line(words.map { boxes[p][it] }, charWidth, afters[p].getOrElse(last + 1) { 0f }, room, clear, lead)
+                            val padding = with(density) { PAGE_PADDING_H.toPx() }
+                            // Romaji starting a line at the margin may hang into it as over a kana this wide (half of it
+                            // less the gap), at most half the page's padding, clear of a phone's curved edge (#1310).
+                            val lead = if (start == 0f) minOf(charWidth, padding + 2 * RubyFit.GAP * charWidth) else 0f
+                            // Romaji ending one may run on into the room past it, and half the padding.
+                            val limit = if (words.last() < line.words.last) null else flows[p][last].let { it.width + it.overhang } + room.coerceAtLeast(0f) + padding / 2
+                            val sides = RubyFit.line(words.map { boxes[p][it] }, charWidth, afters[p].getOrElse(last + 1) { 0f }, room, lead, limit)
+                            words.mapIndexed { k, i ->
+                                val side = sides[k]
+                                // Only romaji can be set tight, so a word with none (every word, for a kana reader) isn't fitted twice.
+                                if (boxes[p][i].none { it.romaji && it.tight > 0f }) return@mapIndexed side to emptySet<Int>()
+                                val fit = RubyFit.word(boxes[p][i], charWidth, side.after, side.before, side.push, side.pull, side.clear, side.limit)
+                                side to fit.places.indices.filter { fit.places[it].tight }.toSet()
+                            }
                         }
                         for (i in line.words) {
                             val p = line.paragraph
@@ -787,6 +798,7 @@ internal fun HorizontalStory(
                                 )
                                 continue
                             }
+                            val (side, tight) = drawn[i - line.words.first]
                             StoryWord(
                                 word = word,
                                 next = reading.paragraphs[p].getOrNull(i + 1),
@@ -803,12 +815,13 @@ internal fun HorizontalStory(
                                 rubySize = rubySize.sp,
                                 family = family,
                                 newGrammar = reading.newGrammar(p, i),
-                                after = sides[i - line.words.first].after,
-                                before = sides[i - line.words.first].before,
-                                push = sides[i - line.words.first].push,
-                                pull = sides[i - line.words.first].pull,
-                                clear = sides[i - line.words.first].clear,
-                                tighten = true,
+                                after = side.after,
+                                before = side.before,
+                                push = side.push,
+                                pull = side.pull,
+                                clear = side.clear,
+                                limit = side.limit,
+                                tight = tight,
                             )
                         }
                     }
