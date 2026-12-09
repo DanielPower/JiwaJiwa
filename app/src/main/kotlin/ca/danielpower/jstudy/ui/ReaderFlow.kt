@@ -5,6 +5,7 @@ import ca.danielpower.jstudy.audio.SpokenLine
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.core.Finished
 import ca.danielpower.jstudy.core.GrammarTopic
+import ca.danielpower.jstudy.core.metBefore
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.NarrationLine
 import ca.danielpower.jstudy.core.PhoneVoice
@@ -356,9 +357,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
             }
             val held = state.chapter?.let { c -> repo.storyPath().firstOrNull { it.series.id == c.series.id } }?.chapters?.let(::gateHeld)
             // A cameo in a library story is met again there so it stands alone; someone who knows them isn't told so.
-            val metBefore = repo.storyPath().flatMap { it.chapters }
-                .filter { it.read && it.story.id != story.id }
-                .flatMapTo(HashSet()) { c -> c.chapter.meets.map { it.name } }
+            val metBefore = metBefore(repo.storyPath(), story.pathId)
             val finished = state.chapter?.let { c -> Finished.of(repo.storyPath(), c.chapter.story.id, firstRead = !c.read) }
             // Warm-ups teach no words, so the first chapter with words is the first card-making read (#1328).
             val firstWords = state.chapter?.read == false && repo.storyPath().flatMap { it.chapters }.none { it.read && it.story.id != story.id && !repo.isWarmUp(it.story) }
