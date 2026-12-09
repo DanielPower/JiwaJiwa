@@ -147,6 +147,24 @@ class KanaCardTest {
     }
 
     @Test
+    fun `back after a break, the time counts the set the checks are likely to open, without naming it (#1251)`() {
+        // JWJ Student's day 9: 30 checks after six days away, then 5 words started before it and 12 reviews; the
+        // m and y rows wait until 23 of the 30 are right first time.
+        val back = KanaCounts(new = 0, check = 30, clear = 0, total = 105, learning = 30, awayHeld = 8, awaySets = 2, awayChecks = 30, awaySlack = 7)
+        val due = CardsDue(fresh = 5, settled = 12)
+        val first = Suggest.kanaFirst(NextUp.Review(17, backlog = true, orRead = arrival9, welcomeBack = true), 6)
+        val c = kanaCard(back, first, due = due)
+        assertEquals("Welcome back", c.tag)
+        assertEquals("30 kana to check · About 9 minutes", c.sub)
+        // The checks alone were 6, three short of the sitting the tap runs.
+        assertEquals("30 kana to check · About 6 minutes", kanaCard(back.copy(awayHeld = 0, awaySets = 0), first, due = due).sub)
+        // Too many already missed for the set to open today: nothing added.
+        assertEquals("30 kana to check · About 6 minutes", kanaCard(back.copy(awaySlack = -1), first, due = due).sub)
+        // A warm-up's checks never go on to the day's set.
+        assertEquals(checksThenWarmUpLine(back.copy(awayHeld = 0, awaySets = 0), row = 5), checksThenWarmUpLine(back, row = 5))
+    }
+
+    @Test
     fun `once today's warm-ups are done, the check card offers one more, not the next one first (#1225)`() {
         val warm4 = chapter("Kana Prologue", 4, chapters = 5, prologue = true)
         val next = NextUp.Read(warm4, ReadKind.NEXT, orReview = 0)

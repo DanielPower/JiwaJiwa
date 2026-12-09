@@ -263,7 +263,7 @@ internal fun checksThenWarmUp(e: ChapterEntry, kana: KanaCounts?, warmUpPractice
  * is all the sitting brings in. It takes the story's line's place, so the card is no taller at large text.
  */
 internal fun checksThenWarmUpLine(kana: KanaCounts, row: Int, pace: SittingPace = SittingPace.DEFAULT): String =
-    kanaTimeLine(kana.copy(new = row, held = 0, sets = 1), pace)
+    kanaTimeLine(kana.copy(new = row, held = 0, sets = 1, awayHeld = 0, awaySets = 0), pace)
 
 /** The kana a sitting asks, then about how long it takes with any [cards] after them, at your own [pace]. */
 private fun kanaTimeLine(kana: KanaCounts, pace: SittingPace, cards: Int = 0, due: CardsDue = CardsDue()): String {

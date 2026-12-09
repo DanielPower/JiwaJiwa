@@ -35,8 +35,27 @@ data class SittingPace(
 
     private fun kanaSeconds(kana: KanaCounts?): Double = kana?.let {
         val asks = kanaAnswers(it)
-        asks * kanaSeconds + asks * kanaMisses * MISS_SECONDS + it.setPages * SET_PAGES_SECONDS
+        val away = it.awayHeld * newKana(kanaMisses)
+        asks * kanaSeconds + asks * kanaMisses * MISS_SECONDS + it.setPages * SET_PAGES_SECONDS +
+            awayOpens(it) * (away * kanaSeconds + away * kanaMisses * MISS_SECONDS + it.awaySets * SET_PAGES_SECONDS)
     } ?: 0.0
+
+    /**
+     * How likely a break's held sets open in this sitting (#1251): its checks bring most of the break's kana back
+     * right first time ([KanaCounts.awaySlack] misses at most of [KanaCounts.awayChecks]), at your miss rate.
+     */
+    fun awayOpens(kana: KanaCounts): Double {
+        if (kana.awayHeld == 0 || kana.awaySlack < 0) return 0.0
+        val n = kana.awayChecks
+        val p = kanaMisses
+        var term = Math.pow(1 - p, n.toDouble())
+        var sum = 0.0
+        for (k in 0..minOf(kana.awaySlack, n)) {
+            sum += term
+            term *= (n - k).toDouble() / (k + 1) * p / (1 - p)
+        }
+        return sum.coerceAtMost(1.0)
+    }
 
     /**
      * About how many questions [kana] takes with your misses: a check is asked again until it's right, and a

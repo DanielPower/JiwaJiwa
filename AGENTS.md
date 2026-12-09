@@ -300,7 +300,9 @@ version 9 deleted the old kana cards):
   first time on a day (`KanaRules.lapseSettled`): checks that do it open
   the day's set in the same sitting, as SLOW_POOL's hold does, so a
   learner who practises every other day keeps moving; fewer, and the set
-  waits for a day that brings them back (Lesson Planner's review). Kana
+  waits for a day that brings them back (Lesson Planner's review). Home's
+  "About N minutes" counts that set as likely as your miss rate makes it,
+  though the line doesn't name it (`SittingPace.awayOpens`, #1251). Kana
   the daily cap held back while you practised, an ordinary day 2 and a
   missed evening check aren't a break. Nothing promises the set meanwhile;
   the sitting that checks them and falls short says why ("After a break,
