@@ -867,6 +867,14 @@ class Repository internal constructor(
     private fun readingsIn(story: StoryRef): Set<MetReading> = reader.readingsIn(story)
     fun showsTapIntro(story: StoryRef): Boolean = reader.showsTapIntro(story)
     fun wordTapped() = reader.wordTapped()
+
+    /** Whether the first English → Japanese card still needs its line saying what it asks (#1329). */
+    fun productionIntroPending(): Boolean = store.getValue(SavedKeys.PRODUCTION_INTRO) == null
+
+    /** The first English → Japanese card's line has been seen: it doesn't come back. */
+    fun productionIntroSeen() {
+        if (productionIntroPending()) store.setValues(mapOf(SavedKeys.PRODUCTION_INTRO to "1"))
+    }
     private fun hasKana(id: String, kana: Collection<String>): Boolean = reader.hasKana(id, kana)
     fun warmUpKana(story: StoryRef): Pair<List<String>, KanaLesson?>? = kanaStore.warmUpKana(story)
 

@@ -40,6 +40,8 @@ internal object SavedKeys {
     const val READER_LAYOUT = "reader_layout"
     /** Set once you've tapped a word in a story yourself. */
     const val WORD_TAPPED = "word_tapped"
+    /** Set once an English → Japanese card has been shown with its one-line explanation (#1329). */
+    const val PRODUCTION_INTRO = "production_intro"
     /** The kana notes shown, each with the chapter it's shown in. */
     const val KANA_NOTES = "kana_notes"
     const val VERTICAL_SEEN = "vertical_seen"

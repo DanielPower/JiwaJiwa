@@ -61,7 +61,15 @@ data class ReviewCard(
     val face: List<Pair<FuriganaSegment, String?>>? = null,
     /** A noun you've met as a verb with する in a story: headed 運転(する), so its gloss reads as the verb too (#808). */
     val asVerb: Boolean = false,
+    /** The reading in kana, as the card spells it: said on the answer where the row over the word is all romaji already (#1326). */
+    val kana: String? = null,
 ) {
+    /** The row over the word is romaji throughout, so the line under it saying the same in romaji adds nothing (#1326). */
+    val rowIsRomaji: Boolean get() = face?.let { f -> f.isNotEmpty() && f.all { it.second != null } } == true
+
+    /** What the answer's line under the word says: the kana reading where the row over it is all romaji, else the whole romaji. */
+    val answerReading: String? get() = if (rowIsRomaji && kana != null) kana else romaji
+
     /** Romaji on the front too, while a kana in it hasn't been practised at all: whenever [face] has some. */
     val romajiOnFront: Boolean get() = face != null
 }
@@ -114,6 +122,8 @@ sealed interface Screen {
         val progress: SittingCue = SittingCue.NONE,
         /** Whether the front had no reading over the word when the answer showed, so a Right lets stories hide it (#1117). */
         val shownBare: Boolean = false,
+        /** The first English → Japanese card ever: its front says what it asks, once (#1329). */
+        val productionIntro: Boolean = false,
     ) : Screen {
         /** Whether the front shows the word with nothing over it to read it by: no furigana, and no romaji. */
         val frontBare: Boolean get() = !furiganaVisible && !current.romajiOnFront
@@ -415,6 +425,8 @@ data class ReadImpact(
     val topic: GrammarTopic? = null,
     /** The words you tapped while reading it, the new ones aside, in story order. */
     val lookedUp: List<Word> = emptyList(),
+    /** The first chapter with words you've finished, which started words and moved none: its page says they come back as cards (#1328). */
+    val firstWords: Boolean = false,
 )
 
 /** The next chapter to read, and how to name it on the button. */

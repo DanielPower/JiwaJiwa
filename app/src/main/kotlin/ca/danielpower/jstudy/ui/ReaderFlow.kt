@@ -339,7 +339,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         )
         val pace = repo.pace(at)
         // One path for all three, worked out after finishing, so the gate's count has this chapter's words.
-        val (steps, metBefore) = repo.onePath {
+        val (steps, metBefore, firstWords) = repo.onePath {
             // The library stories this chapter opened are noted as opened now, for the library's "New" (#904).
             repo.libraryOpened(repo.storyPath(), at)
             val next = state.chapter?.let(::nextStep)
@@ -354,7 +354,9 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
                 .filter { it.read && it.story.id != story.id }
                 .flatMapTo(HashSet()) { c -> c.chapter.meets.map { it.name } }
             val finished = state.chapter?.let { c -> Finished.of(repo.storyPath(), c.chapter.story.id, firstRead = !c.read) }
-            Triple(next, rest, held to finished) to metBefore
+            // Warm-ups teach no words, so the first chapter with words is the first card-making read (#1328).
+            val firstWords = state.chapter?.read == false && repo.storyPath().flatMap { it.chapters }.none { it.read && it.story.id != story.id && !repo.isWarmUp(it.story) }
+            Triple(Triple(next, rest, held to finished), metBefore, firstWords)
         }
         val (next, rest, heldFinished) = steps
         val (held, finished) = heldFinished
@@ -364,7 +366,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
                 // Unless you've left it by now.
                 val open = _screen.value as? Screen.StoryReader
                 if (open == null || open.reading.story.id != story.id || open.impact != null) return@launchIo
-                _screen.value = open.copy(impact = impact, pace = pace, rest = rest, held = held, finished = finished, metBefore = metBefore)
+                _screen.value = open.copy(impact = impact.copy(firstWords = firstWords && impact.seen.isNotEmpty() && impact.known.isEmpty() && impact.mastered.isEmpty()), pace = pace, rest = rest, held = held, finished = finished, metBefore = metBefore)
                 refreshStory()
                 prefetchClips(open.next)
             }

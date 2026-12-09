@@ -7,6 +7,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import ca.danielpower.jstudy.core.Card
+import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.FuriganaMode
 import ca.danielpower.jstudy.core.Headword
 import ca.danielpower.jstudy.core.HomeBuilt
@@ -77,6 +78,7 @@ internal fun reviewCard(card: Card, word: Word, mastery: Int, storySpelling: Str
         romaji = Romaji.whole(reading, kanaState?.unclear.orEmpty()),
         face = face,
         asVerb = asVerb,
+        kana = reading,
     )
 }
 
@@ -428,10 +430,17 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             canUndo = undo != null,
             comesBackHint = s.comesBackHint,
             progress = sitting.at(s.asksLeft(now())),
+            productionIntro = card.direction == Direction.PRODUCTION && repo.productionIntroPending(),
         )
     }
 
-    fun reveal() = _screen.update {
+    fun reveal() {
+        val intro = (_screen.value as? Screen.Review)?.takeIf { !it.revealed }?.productionIntro == true
+        if (intro) launchIo { repo.productionIntroSeen() }
+        revealCard()
+    }
+
+    private fun revealCard() = _screen.update {
         if (it is Screen.Review && !it.revealed) it.copy(revealed = true, revealedAt = now(), shownBare = it.frontBare) else it
     }
 

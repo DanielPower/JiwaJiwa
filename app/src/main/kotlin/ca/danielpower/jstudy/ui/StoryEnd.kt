@@ -255,6 +255,11 @@ internal fun limitLine(taughtNew: Boolean) =
     if (taughtNew) "That's today's new words. Reading on adds more."
     else "You've already met today's new words. The next chapter adds more."
 
+/** The first chapter's line under its new words: they're now cards, so the first reviews don't come as a surprise (#1328). */
+internal fun cardsLine(count: Int) =
+    if (count == 1) "This word comes back as a card in Review, the first one today."
+    else "These $count words come back as cards in Review, the first ones today."
+
 /** The end page's line when reading changed none of your words: every word was one you know, so say how many. */
 internal fun knownWordsLine(count: Int) =
     "You read this one with words you already know" + (if (count > 1) ", all $count of them." else ".")
@@ -304,6 +309,10 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, spellings: Map<Long,
                 )
             }
         }
+    }
+    val cards = impact.seen.count { it.id !in knewNew }
+    if (impact.firstWords && cards > 0) {
+        Text(cardsLine(cards), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
     }
 }
 

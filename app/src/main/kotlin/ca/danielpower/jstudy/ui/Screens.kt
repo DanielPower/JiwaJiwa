@@ -636,7 +636,17 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                                 Modifier.fillMaxWidth().heightIn(min = minHeight).then(if (revealed) Modifier else Modifier.asked(state.current.card.id, actions.reveal)),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                CardMeaning(word, large = true)
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    CardMeaning(word, large = true)
+                                    // The first one ever, once (#1329): what these cards ask.
+                                    if (state.productionIntro && !revealed) Text(
+                                        "You know this word now. Recall the Japanese, then check.",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.padding(top = 12.dp, start = 16.dp, end = 16.dp),
+                                    )
+                                }
                             }
                         } else {
                             Column(
@@ -803,7 +813,8 @@ private const val FLIP_GAP = 300L
  */
 @Composable
 private fun CardRomaji(card: ReviewCard, revealed: Boolean) {
-    val romaji = card.romaji ?: return
+    // Where the row over the word is already all romaji, the line says the kana reading instead (#1326).
+    val romaji = card.answerReading ?: return
     Text(
         romaji,
         style = MaterialTheme.typography.titleMedium,
