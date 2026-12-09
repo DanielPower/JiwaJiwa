@@ -63,7 +63,7 @@ sealed interface NextUp<out T> {
      * Read [chapter]; [orReview] is how many reviews could be done instead. [orRead] is another story's chapter
      * for the "or" line, which then names it rather than the reviews ([Suggest.alongside], #952).
      */
-    data class Read<T>(val chapter: Candidate<T>, val kind: ReadKind, val orReview: Int, val orRead: Candidate<T>? = null) : NextUp<T>
+    data class Read<T>(val chapter: Candidate<T>, val kind: ReadKind, val orReview: Int, val orRead: Candidate<T>? = null, val nextWouldPass: Boolean = false) : NextUp<T>
 
     /** Today's new words are in and nothing is due; [tomorrow] is the chapter waiting. */
     data class Done<T>(val tomorrow: Candidate<T>?) : NextUp<T>
@@ -113,7 +113,7 @@ object Suggest {
             return NextUp.Review(due, backlog = true, orRead = fits ?: nothingNew, welcomeBack = back, catchUp = overdue && !back)
         }
         if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due, alongside?.takeIf { it.item != fits.item })
-        if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due)
+        if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due, nextWouldPass = current != null)
         if (due > 0) return NextUp.Review(due, backlog = false, orRead = null)
         if (current != null) return NextUp.Done(current)
         return if (waiting != null) NextUp.Waiting(waiting) else NextUp.AllRead

@@ -68,4 +68,12 @@ class StoryReadingTest {
         assertEquals(2, reading(mapOf(1L to started, 2L to started)).knownWords)
         assertEquals(1, reading(mapOf(1L to started)).knownWords)
     }
+
+    @Test
+    fun `words met yesterday aren't all known until their mastery reaches 40`() {
+        val met = started.copy(mastery = 10)
+        val known = started.copy(mastery = 40)
+        assertEquals(false, reading(mapOf(1L to met, 2L to known)).allWordsKnown)
+        assertEquals(true, reading(mapOf(1L to known, 2L to known)).allWordsKnown)
+    }
 }

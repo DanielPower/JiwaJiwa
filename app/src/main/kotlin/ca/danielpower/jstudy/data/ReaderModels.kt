@@ -4,6 +4,7 @@ import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.Kana
 import ca.danielpower.jstudy.core.Kanji
+import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.StorySenses
 import ca.danielpower.jstudy.core.ReadingWord
@@ -213,6 +214,11 @@ data class StoryReading(
 
     /** How many different words of the text you've started, for the end page of a chapter with nothing new. */
     val knownWords: Int by lazy { paragraphs.flatten().filter { it.counts }.mapNotNull { it.wordId }.distinct().count(::isKnown) }
+
+    /** Whether every word the text counts has reached known (mastery 40+), so the end page may say you already know them, not only that you've met them. */
+    val allWordsKnown: Boolean by lazy {
+        paragraphs.flatten().filter { it.counts }.mapNotNull { it.wordId }.distinct().all { (statuses[it]?.mastery ?: 0) >= MasteryRules.HIDE_AT }
+    }
 
     /**
      * The characters of word [i] in paragraph [p] that are the grammar this
