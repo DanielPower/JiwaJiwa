@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -99,9 +100,19 @@ internal fun LessonPage(
     val rubySize = (jaSize * RUBY_RATIO).sp
     var more by remember(topic.id) { mutableStateOf(false) }
 
-    // The words at place [p] (a paragraph, or one of the reading's extras), as they'd show in a story.
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+
+    // The words at place [p] (a paragraph, or one of the reading's extras), as they'd show in a story, each keeping its
+    // last reading clear of the next one's ([clears]) unless a table worked that out already.
     @Composable
-    fun Words(p: Int, words: List<ReadingWord>, textSize: Float, plain: Boolean = false, cue: Boolean = false, ruby: TextUnit = rubySize, afters: List<Float> = emptyList()) {
+    fun Words(
+        p: Int, words: List<ReadingWord>, textSize: Float, plain: Boolean = false, cue: Boolean = false, ruby: TextUnit = rubySize,
+        afters: List<Float> = emptyList(), clears: List<Float>? = null,
+    ) {
+        val kept = clears ?: remember(words, textSize, ruby, family, density) {
+            reading.clears(words, textSize.sp, ruby, family, with(density) { textSize.sp.toPx() }) { text, style -> measurer.measure(text, style, softWrap = false).size.width }
+        }
         words.forEachIndexed { i, word ->
             Box(Modifier.flowText(word.surface)) {
                 StoryWord(
@@ -123,6 +134,7 @@ internal fun LessonPage(
                     plain = plain,
                     cue = cue && word.tappable(),
                     after = afters.getOrElse(i) { 0f },
+                    clear = kept.getOrElse(i) { 0f },
                 )
             }
         }
@@ -240,7 +252,7 @@ internal fun LessonPage(
                                     onTap = { i -> onTap(p to i) },
                                     onHold = { i -> onHold(p to i) },
                                 )
-                                else -> KinsokuFlow { Words(p, run, it.size, plain = true, ruby = it.rubySize, afters = it.afters) }
+                                else -> KinsokuFlow { Words(p, run, it.size, plain = true, ruby = it.rubySize, afters = it.afters, clears = it.clears) }
                             }
                         }
                     }

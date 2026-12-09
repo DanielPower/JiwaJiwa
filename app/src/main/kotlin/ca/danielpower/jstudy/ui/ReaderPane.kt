@@ -192,7 +192,7 @@ internal fun NoteCard(notes: List<List<LessonPiece>>, reading: StoryReading, fam
                         val tail = (pieces.getOrNull(k + 1) as? LessonPiece.English)?.text?.let { Regex("^\\S*\\s?").find(it)?.value }.orEmpty()
                         Row(Modifier.align(Alignment.Bottom), verticalAlignment = Alignment.Bottom) {
                             NoteJapanese(
-                                words.flatMapIndexed { i, word -> reading.pieces(words, i).map { it to reading.showsRuby(word) } },
+                                words.mapIndexed { i, word -> reading.pieces(words, i).map { it to reading.showsRuby(word) } },
                                 size, rubySize, family,
                                 // English on either side: a wide reading may overhang it, as it would a kana (#1170).
                                 before = k > 0, after = tail.isNotEmpty(),
@@ -214,13 +214,15 @@ internal fun NoteCard(notes: List<List<LessonPiece>>, reading: StoryReading, fam
 }
 
 /**
- * A note's Japanese, each piece with its reading over it if it shows ([RubyPiece.drawsRuby]), placed as
+ * A note's Japanese, its [words]' pieces each with its reading over it if it shows ([RubyPiece.drawsRuby]), placed as
  * [RubyFit] places a story word's: a reading wider than its text overhangs the kana beside it, and the
- * English [before] and [after] it, rather than pushing the text apart ("お客様, a guest", #1170).
+ * English [before] and [after] it, rather than pushing the text apart ("お客様, a guest", #1170). As in a story, a
+ * word's last reading keeps clear of the next word's, so two words' romaji never read as one (#1310).
  */
 @Composable
-private fun NoteJapanese(pieces: List<Pair<RubyPiece, Boolean>>, size: TextUnit, rubySize: TextUnit, family: FontFamily, before: Boolean, after: Boolean) {
+private fun NoteJapanese(words: List<List<Pair<RubyPiece, Boolean>>>, size: TextUnit, rubySize: TextUnit, family: FontFamily, before: Boolean, after: Boolean) {
     val color = LocalContentColor.current
+    val pieces = words.flatten()
     Layout({
         for ((p, showRuby) in pieces) {
             Text(
@@ -243,7 +245,19 @@ private fun NoteJapanese(pieces: List<Pair<RubyPiece, Boolean>>, size: TextUnit,
         // takes only half of its own width ([RubyFit]).
         val reach = size.toPx() * 2
         val boxes = pieces.mapIndexed { n, (p, showRuby) -> p.box(bases[n].width, rubies[n].width, showRuby) }
-        val places = RubyFit.places(boxes, reach, after = if (after) reach else 0f, before = if (before) reach else 0f)
+        // Each word set on its own, overhanging the bare kana or English either side of it.
+        val ends = words.runningFold(0) { at, word -> at + word.size }
+        val places = words.indices.flatMap { w ->
+            val own = boxes.subList(ends[w], ends[w + 1])
+            val prior = boxes.getOrNull(ends[w] - 1)
+            val next = boxes.getOrNull(ends[w + 1])
+            RubyFit.places(
+                own, reach,
+                after = if (w == words.lastIndex) (if (after) reach else 0f) else RubyFit.after(next),
+                before = if (w == 0) (if (before) reach else 0f) else prior?.takeIf { it.bare }?.base ?: 0f,
+                clear = RubyFit.clear(own.lastOrNull(), next, size.toPx()),
+            )
+        }
         val widths = places.map { it.width.roundToInt() }
         val rubyHeight = rubies.maxOfOrNull { it.height } ?: 0
         layout(widths.sum(), rubyHeight + (bases.maxOfOrNull { it.height } ?: 0)) {

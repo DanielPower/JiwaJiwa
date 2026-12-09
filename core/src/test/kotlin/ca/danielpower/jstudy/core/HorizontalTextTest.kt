@@ -517,6 +517,33 @@ class HorizontalTextTest {
     }
 
     @Test
+    fun `romaji ending a line closes the space before its kanji, staying where it was`() {
+        // Kept clear of the next line's romaji, it was 2.125 wide, 卵 half a character in.
+        assertEquals(0f, RubyFit.line(listOf(listOf(egg)), em = 1f, end = 0f)[0].clear)
+        val alone = RubyFit.line(listOf(listOf(egg)), em = 1f, end = 0f, limit = 2f)[0]
+        val fit = RubyFit.word(listOf(egg), em = 1f, after = alone.after, before = alone.before, clear = alone.clear, limit = alone.limit)
+        // 卵 moves a quarter left, and "tamago" sits that far right of its centre: where it was, starting at 0.
+        assertEquals(listOf(RubyPlace(1.25f, 0.25f, 0.25f)), fit.places)
+        assertEquals(0.75f, fit.overhang)
+        // After と, whose "to" leaves room: the space closes all the way.
+        val to = RubyBox(1f, 0.5f, bare = false, romaji = true)
+        val tamago = RubyBox(1f, 1.6f, bare = false, romaji = true)
+        val sides = RubyFit.line(listOf(listOf(to), listOf(tamago)), em = 1f, end = 0f, limit = 2f)
+        val drawn = RubyFit.word(listOf(tamago), em = 1f, before = sides[1].before, limit = sides[1].limit)
+        assertEquals(1f, drawn.places.single().width, 1e-6f)
+        assertEquals(0f, drawn.places.single().baseAt, 1e-6f)
+        // Not with something after it on the line.
+        assertEquals(null, RubyFit.line(listOf(listOf(egg), listOf(to)), em = 1f, end = 0f, limit = 2f)[0].limit)
+        // Loose where that closes the space and the line has room for it; else tight.
+        val wide = RubyBox(1f, 1.5f, bare = false, romaji = true, tight = 1.4f)
+        assertEquals(listOf(RubyPlace(1f, 0f, 0.25f)), RubyFit.places(listOf(wide), em = 1f, limit = 1.5f))
+        assertEquals(listOf(RubyPlace(1f, 0f, 0.2f, tight = true)), RubyFit.places(listOf(wide), em = 1f, limit = 1.45f).map { it.copy(shift = Math.round(it.shift * 1000) / 1000f) })
+        // Furigana ending a line is set as it was.
+        val furigana = RubyBox(1f, 2f, bare = false)
+        assertEquals(RubyFit.places(listOf(furigana), em = 1f), RubyFit.places(listOf(furigana), em = 1f, limit = 2f))
+    }
+
+    @Test
     fun `tightens romaji only where overhanging can't cover it`() {
         // Wide enough to open space: set tight, 1.75 not 2, it fits over the kana either side after all.
         val tight = egg.copy(tight = 1.75f)
@@ -664,7 +691,7 @@ class HorizontalTextTest {
     }
 
     @Test
-    fun `a line is never drawn wider than it was broken, nor its last reading further`() {
+    fun `a line is never drawn wider than it was broken, nor its last reading further than its room`() {
         val random = kotlin.random.Random(1217)
         val pieces = listOf(hidden, kana, RubyBox(22f, 30f, bare = false), RubyBox(22f, 20f, bare = false), RubyBox(44f, 50f, bare = false),
             RubyBox(66f, 30f, bare = false), RubyBox(22f, 40f, bare = false), RubyBox(22f, 15f, bare = false, romaji = true), RubyBox(11f, 0f, bare = true),
@@ -674,23 +701,39 @@ class HorizontalTextTest {
         repeat(4000) {
             val words = List(random.nextInt(1, 7)) { List(random.nextInt(1, 4)) { pieces.random(random) } }
             val end = random.nextInt(0, 2) * 22f
+            // As the next line's first word would have it kept clear.
             val endClear = random.nextInt(0, 2) * 2.75f
-            val sides = RubyFit.line(words, em = 22f, end = end, room = random.nextInt(0, 3) * 5f, endClear = endClear)
-            words.forEachIndexed { i, word ->
+            val room = random.nextInt(0, 3) * 5f
+            val tail = random.nextInt(0, 3) * 3f
+            val brokens = words.mapIndexed { i, word ->
                 val after = words.getOrNull(i + 1)?.let { RubyFit.after(it.first()) } ?: end
                 val clear = words.getOrNull(i + 1)?.let { RubyFit.clear(word.last(), it.first(), em = 22f) } ?: endClear
-                val broken = RubyFit.word(word, em = 22f, after = after, clear = clear)
+                RubyFit.word(word, em = 22f, after = after, clear = clear)
+            }
+            val limit = brokens.last().let { it.width + it.overhang + room + tail }
+            val sides = RubyFit.line(words, em = 22f, end = end, room = room, limit = limit)
+            var brokenAt = 0f
+            var drawnAt = 0f
+            words.forEachIndexed { i, word ->
+                val broken = brokens[i]
                 if (i < words.lastIndex) assertEquals(broken, RubyFit.flow(words, em = 22f)[i])
-                val drawn = RubyFit.word(word, em = 22f, after = sides[i].after, before = sides[i].before, push = sides[i].push, pull = sides[i].pull, clear = sides[i].clear)
+                val drawn = RubyFit.word(word, em = 22f, after = sides[i].after, before = sides[i].before, push = sides[i].push, pull = sides[i].pull, clear = sides[i].clear, limit = sides[i].limit)
                 assertTrue(drawn.width <= broken.width, "$words: word $i drawn ${drawn.width}, broken ${broken.width}")
-                // Past the line's end only into the room it leaves.
-                if (i == words.lastIndex) assertTrue(drawn.overhang <= maxOf(broken.overhang, 10f), "$words: last reading runs on ${drawn.overhang}")
+                // Past the line's end only into the room it leaves, and romaji ending it into the margin too.
+                if (i == words.lastIndex) {
+                    val reach = drawnAt + drawn.width + drawn.overhang
+                    val most = brokenAt + broken.width + broken.overhang + room + if (word.last().romaji) tail else 0f
+                    // Within a pixel: a word is drawn a whole pixel at a time.
+                    assertTrue(reach <= most + 1f, "$words: last reading reaches $reach, room to $most")
+                }
+                brokenAt += broken.width
+                drawnAt += drawn.width
             }
             // Romaji never touches another reading: a gap from the next word's, and from one across a kana.
             val readings = ArrayList<Triple<Pair<Int, Int>, ClosedFloatingPointRange<Float>, Boolean>>()
             var x = 0f
             words.forEachIndexed { i, word ->
-                val fit = RubyFit.word(word, em = 22f, after = sides[i].after, before = sides[i].before, push = sides[i].push, pull = sides[i].pull, clear = sides[i].clear)
+                val fit = RubyFit.word(word, em = 22f, after = sides[i].after, before = sides[i].before, push = sides[i].push, pull = sides[i].pull, clear = sides[i].clear, limit = sides[i].limit)
                 word.forEachIndexed { n, piece ->
                     val place = fit.places[n]
                     val ruby = if (place.tight) piece.tight else piece.ruby

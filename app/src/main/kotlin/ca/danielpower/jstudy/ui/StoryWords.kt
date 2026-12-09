@@ -229,6 +229,16 @@ internal fun StoryReading.pieces(word: ReadingWord, next: ReadingWord? = null, p
 /** [pieces] for word [i] of [words], with the words either side of it. */
 internal fun StoryReading.pieces(words: List<ReadingWord>, i: Int): List<RubyPiece> = pieces(words[i], words.getOrNull(i + 1), words.getOrNull(i - 1))
 
+/**
+ * How far each of [words]' last reading keeps from the next word's ([RubyFit.clear]), the words at [size] and their
+ * readings at [rubySize], [em] a character wide: in a lesson or its table as in a story, two words' romaji never touch
+ * and read as one (#1310).
+ */
+internal fun StoryReading.clears(words: List<ReadingWord>, size: TextUnit, rubySize: TextUnit, family: FontFamily, em: Float, measure: (String, TextStyle) -> Int): List<Float> {
+    fun box(i: Int, piece: RubyPiece?) = piece?.box(measure(piece.base, storyText(size, family)), measure(piece.ruby ?: " ", storyText(rubySize, family)), showsRuby(words[i]))
+    return words.indices.map { i -> if (i == words.lastIndex) 0f else RubyFit.clear(box(i, pieces(words, i).lastOrNull()), box(i + 1, pieces(words, i + 1).firstOrNull()), em) }
+}
+
 /** The kana a word ends with, when its last piece is kana (not a kanji's reading). */
 private fun ReadingWord.endsInKana(): String? = ruby.lastOrNull()?.takeIf { it.ruby == null }?.base
 
@@ -373,8 +383,13 @@ internal fun StoryWord(
     pull: Float = 0f,
     /** How far its last reading keeps from the next word's, where either is romaji ([RubyFit.clear]). */
     clear: Float = 0f,
-    /** Whether romaji too wide for its text may be set tight, as the story's lines were broken for ([RubyFit.TIGHT_SPACING]). */
-    tighten: Boolean = false,
+    /** Ending its line, how far from its start its last reading may reach ([RubyFit.line]). */
+    limit: Float? = null,
+    /**
+     * The pieces whose romaji is set tight on its line ([RubyFit.TIGHT_SPACING]), as the story's lines were broken
+     * for: only those are composed a second time, set tight (#1310).
+     */
+    tight: Set<Int> = emptySet(),
 ) {
     val unknown = !plain && reading.isUnknown(word)
     val indigo = MaterialTheme.colorScheme.secondary
@@ -403,7 +418,7 @@ internal fun StoryWord(
     val pieces = reading.pieces(word, next, previous)
     Layout({
         var at = 0
-        for (piece in pieces) {
+        for ((n, piece) in pieces.withIndex()) {
             val start = at
             at += piece.base.length
             // The new grammar is the word's ending, never inside a kanji, so a piece's furigana follows where it starts.
@@ -437,7 +452,7 @@ internal fun StoryWord(
                 textDecoration = if (unknown) TextDecoration.Underline else null,
             )
             // Romaji also set tight, drawn instead where RubyFit says, so what's drawn is what was measured.
-            if (tighten && piece.romaji) {
+            if (n in tight && piece.romaji) {
                 Text(
                     text = piece.ruby ?: " ",
                     fontSize = rubySize,
@@ -458,13 +473,13 @@ internal fun StoryWord(
         val bases = ArrayList<Placeable>()
         val tights = ArrayList<Placeable?>()
         var k = 0
-        for (piece in pieces) {
+        for ((n, piece) in pieces.withIndex()) {
             rubies += placed[k++]
             bases += placed[k++]
-            tights += if (tighten && piece.romaji) placed[k++] else null
+            tights += if (n in tight && piece.romaji) placed[k++] else null
         }
         val boxes = pieces.mapIndexed { n, piece -> piece.box(bases[n].width, rubies[n].width, showRuby, tights[n]?.width ?: 0) }
-        val fit = RubyFit.word(boxes, size.toPx(), after, before, push, pull, clear)
+        val fit = RubyFit.word(boxes, size.toPx(), after, before, push, pull, clear, limit)
         val places = fit.places
         val widths = fit.widths
         val rubyHeight = rubies.maxOfOrNull { it.height } ?: 0
