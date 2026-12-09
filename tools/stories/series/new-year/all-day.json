@@ -2,7 +2,6 @@
   "title": "All day",
   "plot": "The last week of the year: Miho works all day at the busy manga shop, Yuki and Alex go shopping for the first meal of the new year in a store packed all day, and Sora calls home to find his dad still at work.",
   "senses": {"肉": 2},
-  "leads": {"chuu": "ミホは、今日、一日中、仕事だ。"},
   "paragraphs": [
     [["今年も、あと少し。", "The year was nearly over."], ["ミホは、今日、一日中、仕事だ。", "Miho was working all day today."], ["朝、ミホから、メッセージが来た。", "In the morning, a message came from Miho."]],
     [["ミホ|「今年の最後は、マンガの店も、すごく忙しいの。」", "\"The manga shop gets really busy at the end of the year.\""]],

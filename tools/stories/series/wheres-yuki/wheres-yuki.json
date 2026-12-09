@@ -8,7 +8,7 @@
     [["ソラ|「ユキさん？コーヒー、飲む？」", "\"Yuki? Want some coffee?\""], ["何も聞こえない。", "Nothing."]],
     [["ケンタさんが来た。", "Kenta came in."], ["今日も、スーツだ。", "In his suit again today."]],
     [["ソラ|「ケンタさん、ユキさんは？」", "\"Kenta, where's Yuki?\""], ["ケンタ|「知らない。夜、帰ってないの？」", "\"No idea. Didn't she come home last night?\""], ["ソラ|「…わからない。」", "\"…I don't know.\""]],
-    [["ソラ|「ユキさん、大丈夫かな…」", "\"Is Yuki okay, I wonder…\""], ["ケンタ|「電話は？」", "\"Have you called her?\""]],
+    [["ソラ|「ユキさん、大丈夫…？」", "\"Is Yuki okay…?\""], ["ケンタ|「電話は？」", "\"Have you called her?\""]],
     [["ユキさんに、電話した。", "I called Yuki."], ["ユキさんの部屋から、音が聞こえた。", "A sound came from Yuki's room."], ["電話の音だ。", "Her phone."]],
     [["ユキ|「…ソラ…うるさい…」", "\"…Sora… you're loud…\""], ["ユキ|「スタジオで、朝まで練習してたの…」", "\"I was practicing at the studio till morning…\""], ["ユキ|「眠いの…」", "\"I'm sleepy…\""]],
     [["ソラ|「ごめん！」", "\"Sorry!\""]],

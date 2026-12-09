@@ -1,16 +1,17 @@
 {
   "title": "Kenta's suit",
-  "plot": "Sora meets Kenta, half asleep in a suit, on his way to the game company.",
+  "plot": "Sora asks what's allowed in the house, Yuki owns up to her bass, and Kenta stumbles in, half asleep in a suit.",
   "paragraphs": [
     [["朝だ。", "Morning."], ["ユキさんがコーヒーを飲んでいる。", "Yuki's drinking coffee."]],
+    [["ソラ|「僕も、コーヒー、飲んでもいいですか？」", "\"Could I have some coffee too?\""], ["ユキ|「いいよ！ここのコーヒーは、みんなのコーヒー。」", "\"Sure! The coffee here is everyone's.\""]],
+    [["ソラ|「ユキさん、夜は、うるさくしてもいいんですか？」", "\"Yuki, is it okay to be noisy at night?\""], ["ユキ|「…ベース？ごめん！」", "\"…The bass? Sorry!\""], ["ユキ|「夜は、うるさくしてはいけないよね。」", "\"You're not supposed to make noise at night, I know.\""]],
     [["ケンタ|「おはよう…」", "\"Morning…\""]],
     [["ケンタさんだ。", "It's Kenta."], ["スーツだ。", "He's in a suit."]],
     [["ソラ|「あ、ソラです。よろしくお願いします。」", "\"Oh, I'm Sora. Nice to meet you.\""], ["ケンタ|「新しい人？俺、ケンタ。よろしく。」", "\"The new guy? I'm Kenta. Nice to meet you.\""]],
     [["ソラ|「ケンタさんは、今日は仕事ですか？」", "\"Kenta, are you working today?\""], ["ケンタ|「うん。ゲームの会社。」", "\"Yeah. At a game company.\""]],
     [["ソラ|「ゲームの会社ですか！」", "\"A game company!\""], ["ケンタ|「うん。でも、眠い。」", "\"Yeah. But sleepy.\""]],
     [["ユキ|「ケンタ、コーヒー。」", "\"Kenta, coffee.\""], ["ケンタ|「ありがとう…」", "\"Thanks…\""]],
-    [["ソラ|「ゲーム、好きですか？」", "\"Do you like games?\""], ["ケンタ|「好き。夜もゲームするよ。」", "\"Yeah. I play at night too.\""]],
-    [["ユキ|「朝までするんだよ。」", "\"He plays till morning.\""], ["ケンタ|「今は、仕事だから…」", "\"Not now. I've got work…\""]],
+    [["ユキ|「ケンタは、夜もゲームをするんだよ。朝まで。」", "\"Kenta games at night, too. Till morning.\""], ["ケンタ|「ゲームは、うるさくないよ。」", "\"Games aren't noisy.\""]],
     [["ソラ|「僕も、ゲーム好きです。」", "\"I like games too.\""], ["ケンタ|「本当に？じゃあ、今夜！」", "\"Really? Then tonight!\""]],
     [["ユキ|「ケンタ、仕事は？」", "\"Kenta, what about work?\""], ["ケンタ|「あ…行く！」", "\"Oh… I'm going!\""]]
   ]

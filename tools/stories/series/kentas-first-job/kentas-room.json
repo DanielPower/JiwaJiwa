@@ -2,6 +2,7 @@
   "title": "Kenta's room",
   "plot": "Kenta keeps slipping into office talk at home, and a night of games in his room turns up his work suit in the trash.",
   "senses": {"だめ": "no good"},
+  "leads": {"volitional": "「あ…ゲーム、しよう！」"},
   "paragraphs": [
     [["夜だ。", "Night."], ["ケンタ|「ただいま。」", "\"I'm home.\""], ["ユキ|「おかえり。」", "\"Welcome back.\""]],
     [["ソラ|「ケンタさん、明日は休み？」", "\"Kenta, are you off tomorrow?\""], ["ケンタ|「うん、休み！」", "\"Yep, day off!\""]],
