@@ -377,15 +377,16 @@ data class KanaState(
     }
 
     /** The line its intro opens with, for the set [text] is in. */
-    fun introLine(text: String): String {
+    fun introLine(text: String, today: Long): String {
         val set = sets.first { text in it.kana }
         val line = KanaCourse.introLine(set)
         // Once plain hiragana is done the scripts take turns a day each (#1279), which the first katakana day
-        // otherwise leaves unexplained (#1319). Said only while the other script has kana left to take its turn.
-        val taking = set.kana.none { it in KanaCourse.plainHiragana } && sets.any { it.script != set.script && newIn(it).isNotEmpty() }
+        // otherwise leaves unexplained (#1319). Said only on a day's first set, and while the other script has kana
+        // left to take its turn; "next", as a day of checks alone or a day off doesn't use up a turn.
+        val taking = newOn(today) == 0 && set.kana.none { it in KanaCourse.plainHiragana } && sets.any { it.script != set.script && newIn(it).isNotEmpty() }
         if (!taking) return line
-        return if (set.script == Script.KATAKANA) "$line Katakana and hiragana days take turns: tomorrow's new kana are hiragana."
-        else "$line Hiragana and katakana days take turns: tomorrow's new kana are katakana."
+        return if (set.script == Script.KATAKANA) "$line Katakana and hiragana now take turns by day: your next new kana are hiragana."
+        else "$line Hiragana and katakana now take turns by day: your next new kana are katakana."
     }
 
     /**
