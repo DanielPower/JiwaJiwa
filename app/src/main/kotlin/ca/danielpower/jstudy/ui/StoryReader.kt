@@ -672,6 +672,8 @@ internal fun HorizontalStory(
         // A pixel or two spare, so rounding never pushes a word past the edge.
         val width = constraints.maxWidth - with(density) { (PAGE_PADDING_H * 2 + 2.dp).toPx() }
         val height = constraints.maxHeight - with(density) { (PAGE_PADDING * 2 + labelHeight).toPx() }
+        // Closing punctuation may hang into the page's margin, short of the screen's edge.
+        val margin = with(density) { PAGE_PADDING_H.toPx() }
         val nameColumns = remember(reading, density, size, family, width) {
             val space = with(density) { (size * NAME_GAP).sp.toPx() }
             val rubyStyle = storyText(rubySize.sp, family)
@@ -685,14 +687,13 @@ internal fun HorizontalStory(
         val sentences = remember(reading) { if (reading.glossed) reading.paragraphs.indices.map(reading::sentencesOf) else null }
         val blocks = remember(flows, nameColumns, width, charWidth, sentences) {
             sentences?.let { all ->
-                flows.mapIndexed { p, flow -> HorizontalText.sentenceLines(flow, all[p].map { it.words }, width, nameColumns[p] ?: 0f, em = charWidth) }
+                flows.mapIndexed { p, flow -> HorizontalText.sentenceLines(flow, all[p].map { it.words }, width, nameColumns[p] ?: 0f, em = charWidth, margin = margin) }
             }
         }
         // A quote too narrow beside its name (large text, a narrow phone) has the name on a line above it.
         val spoken = remember(flows, nameColumns, width, charWidth, blocks) {
             blocks?.map { SpokenLines(it.sentences.flatten(), it.above) } ?: flows.mapIndexed { p, flow ->
-                // Closing punctuation with nowhere to break before it hangs into the page's margin.
-                HorizontalText.spoken(flow, width, nameColumns[p] ?: 0f, em = charWidth)
+                HorizontalText.spoken(flow, width, nameColumns[p] ?: 0f, em = charWidth, margin = margin)
             }
         }
         // The English starts where its sentence does: past a speaker's name set beside the quote.

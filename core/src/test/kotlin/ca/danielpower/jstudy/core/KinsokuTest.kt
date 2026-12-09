@@ -88,4 +88,12 @@ class KinsokuTest {
         assertEquals(2, Kinsoku.headBreak(lines, 3))
         assertEquals(3, Kinsoku.headBreak(lines.mapIndexed { i, l -> if (i == 1) "かきくけこ" else l }, 3))
     }
+
+    @Test
+    fun `doesn't count a speaker's empty name line as a line of their quote at a page's foot`() {
+        // The name above the quote and one line of it would be left behind (#1282).
+        val lines = listOf("", "あいうえおか", "きくけこさし", "すせそたちつ")
+        assertEquals(null, Kinsoku.headBreak(lines, 2))
+        assertEquals(3, Kinsoku.headBreak(lines, 3))
+    }
 }
