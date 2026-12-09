@@ -261,7 +261,7 @@
     "unmet_why": "An irregular negative, 知らない, shown before the stories bring it in.",
     "summary": "A verb's て form plus いる says something is going on now. Friends say やってる for やっている, and やってた, was doing, for やっていた.",
     "parts": [
-      ["ゲーム、やってる。", "I'm trying to play a game."],
+      ["ゲーム、やってる。", "I'm playing a game here."],
       "With a verb of change, it's the state it left: 来てる, is here (has come); わかってる, I know (I've got it)."
     ],
     "forms": {
@@ -820,7 +820,7 @@
     "id": "ya", "title": "や / ～たり", "title_en": "Things like", "points": ["ya", "tari"],
     "summary": "や lists a few nouns out of more: ラーメンや卵, ramen, eggs and so on. ～たり does the same for things you do: 見たり、飲んだり.",
     "parts": [
-      ["日本の春は、桜を見たり、ビールを飲んだりするよ。", "Spring in Japan is looking at the blossoms, drinking beer, that kind of thing."],
+      ["春は、みんな、桜を見たり、ビールを飲んだりするよ。", "Spring in Japan is looking at the blossoms, drinking beer, that kind of thing."],
       "Take a verb's past form (見た, 飲んだ) and add り: 見たり, 飲んだり. Give two or so, then する in whatever form the sentence needs.",
       ["コンビニで、ラーメンや卵を買った。", "I bought ramen, eggs and stuff at the konbini."],
       "や joins nouns like と, but と gives the whole list, and や only a few: ラーメンや卵 is those and more."
