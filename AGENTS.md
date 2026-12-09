@@ -284,7 +284,7 @@ Kana (back 2026-10-20, Daniel; first removed 2026-10-17, progress DB
 version 9 deleted the old kana cards):
 
 - Kana don't go through FSRS. Their own drill (core `KanaDrill.kt`): whole
-  sets (a row of the chart) in chart order within each script, one script a
+  sets (a row of the chart) in the course's order within each script (below), one script a
   day (#1279, below), at most 8 new kana a day
   (`KanaRules.NEW_PER_DAY`, `KanaState.todaysSets`, #1146): the next set,
   and the one after while the day's new kana stay at 8 or fewer, so ま and
@@ -353,9 +353,15 @@ version 9 deleted the old kana cards):
   Daniel, 2026-10-20): hiragana's rows (あ row to わ row), then small っ, a
   set of its own (#1146: it isn't a row, and it's in too many words to wait
   behind the combinations), then its ゛ and ゜ rows, then combinations two
-  rows a set; then katakana's rows, ゛ and ゜ rows and combinations, then ッ
-  and ー (kept there: their lesson shows them in words with ゛), then
-  katakana for borrowed sounds. That's the order within each script. A
+  rows a set; then katakana's rows in the order the stories need them, so
+  their names and words read as kana soon after katakana starts (#1374):
+  ア, カ with ヤ (ユキ), ラ with ワ, サ, then small ッ alone, with no lesson
+  (it works as っ does; アレックス), タ (ケンタ), マ, then ー after its
+  lesson (ラーメン), ハ (ミホ, コーヒー), ナ; then its ゛ rows ガ, バ, ダ, ザ
+  (ゲーム, ゴミ, then コンビニ, ボン, ビール) and ゜, its combinations and
+  katakana for borrowed sounds. A daily learner reads アレックス as kana on
+  day 13 and ラーメン on day 17 (it was day 36; core `KatakanaWordsTest`).
+  That's the order within each script. A
   script's voiced kana come
   only after all its plain ones, so they're learned as the plain kana with a
   mark, not as new shapes; a voiced or combined kana's intro says how it's
@@ -364,7 +370,7 @@ version 9 deleted the old kana cards):
   them all).
 - A lesson page comes before each new idea (`KanaLesson`, app
   `KanaLessons.kt`): the vowels and the chart as a grid, ゛, ゜, small
-  ゃ ゅ ょ, small っ, katakana, ー and ッ, borrowed sounds. It shows once
+  ゃ ゅ ょ, small っ, katakana, ー, borrowed sounds. It shows once
   (#1118): until one of its set's kana has been practised
   (`KanaState.nextLesson`) or you've gone on from it, before its set
   (the `kana_lessons` value, `KanaState.lessonsSeen`). The vowels' lesson is set 1's intro too: each
@@ -373,12 +379,17 @@ version 9 deleted the old kana cards):
   vowel, except し, said shi."), and ends with the worst lookalikes, each
   told apart on the later kana's set whatever row the other is in
   (`KanaLooks.notesFor`; Daniel, 2026-10-20: ぬ and め, ね and れ, る and ろ).
+  Katakana's sets also set a katakana beside the hiragana it looks like and
+  sounds the same as ("Both ka: カ is か without its last stroke", ヘ and へ,
+  ベ and べ; #1375), as the katakana lesson's pairs do; the box's line that
+  lookalikes come up as wrong answers says so only of the ones that sound
+  different (`KanaLookNote.sameSound`).
   A katakana's row in a set's intro likens it to its hiragana once that's
   met ("ア · a, said like あ"), and ゛ and ゜ named in a line are drawn at kana
   size.
 - Chapters don't stop to teach kana (#1147, Lesson Planner's chart plan):
   the chapter kana previews are gone, so kana come in one order, the
-  chart's, and a kana you haven't reached in practice has romaji over it
+  course's, and a kana you haven't reached in practice has romaji over it
   in the stories until its row comes up (katakana from the second week). A preview's kana from before then stay started.
 - No kana gating. Stories show romaji (Hepburn without macrons: koohii,
   kon'ya; the particles は and へ as wa and e, from the tokenizer's
@@ -1275,7 +1286,8 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   longer premise ending "Alex tells this story himself.", over the usual
   help line (`PathSeries.premise`, `premiseShort`; `premise` in
   `story.json`). Alex is met in Arrival 1 with `"premise": true`, so no end
-  page says "New face: Alex". The story page keeps the blurb. Other stories
-  have no premise.
+  page says "New face: Alex". The story page keeps the blurb. The Share
+  House has one too (#1376: Alex's new home and job, Yuki, and Kenta, met in
+  its first chapter, so he's no `premise` meeting); other stories have none.
 
 Not decided or not built yet: example sentences.

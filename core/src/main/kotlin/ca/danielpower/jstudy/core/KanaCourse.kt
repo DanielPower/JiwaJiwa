@@ -93,6 +93,12 @@ object KanaCourse {
 
     private val borrowed = loanSounds.flatten().map { it.first }.toSet()
 
+    /**
+     * Katakana's plain rows by their place in [basic], in the order they're taught: the vowels, the k and y
+     * rows, the r and w rows, the s row, then t, m, h and n. Each day's two short rows fit in one day's eight.
+     */
+    private val KATAKANA_ROWS = listOf(0, 1, 7, 8, 9, 2, 3, 6, 5, 4)
+
     private val notes = mapOf(
         "ぢ" to "Sounds like じ. Rare: mostly in words like はなぢ.",
         "づ" to "Sounds like ず. Rare: mostly in words like つづく.",
@@ -104,7 +110,7 @@ object KanaCourse {
         // The marks' examples are practice words (#285).
         "っ" to "きって is kitte.",
         "ッ" to "アレックス is arekkusu.",
-        "ー" to "レース is reesu.",
+        "ー" to "ラーメン is raamen.",
         "ヲ" to "Said \"o\". Hardly ever seen.",
         "ヂ" to "Sounds like ジ. Very rare.",
         "ヅ" to "Sounds like ズ. Very rare.",
@@ -115,37 +121,43 @@ object KanaCourse {
      * is in so many words that it shouldn't wait behind the combinations
      * (#1146); then its ゛ and ゜ rows, so a voiced kana is learned as a plain
      * one with a mark, not a new shape; then its combinations, two rows a
-     * set. Then katakana's rows, ゛ and ゜ rows and combinations, then ッ and
-     * ー, whose lesson shows them in words with ゛, then its spellings for
-     * borrowed sounds. Each new idea comes after a lesson. A day brings in
-     * whole sets, up to [KanaRules.NEW_PER_DAY] kana ([KanaState.todaysSets]).
+     * set. Then katakana's rows, in the order the stories need them, with
+     * ッ after the s row and ー, after its lesson, after the m row; then its
+     * ゛ and ゜ rows, combinations and spellings for borrowed sounds. Each new
+     * idea comes after a lesson; ッ needs none, as it works just as っ does. A
+     * day brings in whole sets, up to [KanaRules.NEW_PER_DAY] kana
+     * ([KanaState.todaysSets]).
      *
      * This is the order within each script, not between them: once
      * [plainHiragana] is learned, katakana and the rest of hiragana take
      * turns, a day each (#1279, [KanaState.scriptOn]).
      */
     val sets: List<KanaSet> = buildList {
-        for (script in Script.entries) {
-            val hiragana = script == Script.HIRAGANA
-            fun set(kana: List<Pair<String, String>>, lesson: KanaLesson?) =
-                add(KanaSet(kana.map { (text, _) -> if (hiragana) text else Kana.toKatakana(text) }, script, lesson))
-            basic.forEachIndexed { i, row -> set(row, if (i > 0) null else if (hiragana) KanaLesson.VOWELS else KanaLesson.KATAKANA) }
-            if (hiragana) add(KanaSet(listOf("っ"), script, KanaLesson.SMALL_TSU))
-            voiced.forEachIndexed { i, row ->
-                set(row, if (!hiragana) null else if (i == 0) KanaLesson.DAKUTEN else if (i == voiced.lastIndex) KanaLesson.HANDAKUTEN else null)
-            }
-            combined.chunked(2).forEachIndexed { i, rows -> set(rows.flatten(), if (hiragana && i == 0) KanaLesson.SMALL_YA else null) }
-            if (!hiragana) {
-                add(KanaSet(listOf("ッ", "ー"), script, KanaLesson.LONG_VOWEL))
-                loanSounds.forEachIndexed { i, row -> add(KanaSet(row.map { it.first }, script, if (i == 0) KanaLesson.BORROWED else null)) }
-            }
+        fun hiragana(kana: List<Pair<String, String>>, lesson: KanaLesson? = null) = add(KanaSet(kana.map { it.first }, Script.HIRAGANA, lesson))
+        fun katakana(kana: List<Pair<String, String>>, lesson: KanaLesson? = null) =
+            add(KanaSet(kana.map { Kana.toKatakana(it.first) }, Script.KATAKANA, lesson))
+        basic.forEachIndexed { i, row -> hiragana(row, if (i == 0) KanaLesson.VOWELS else null) }
+        add(KanaSet(listOf("っ"), Script.HIRAGANA, KanaLesson.SMALL_TSU))
+        voiced.forEachIndexed { i, row -> hiragana(row, if (i == 0) KanaLesson.DAKUTEN else if (i == voiced.lastIndex) KanaLesson.HANDAKUTEN else null) }
+        combined.chunked(2).forEachIndexed { i, rows -> hiragana(rows.flatten(), if (i == 0) KanaLesson.SMALL_YA else null) }
+        // Katakana's rows come in the order the stories need them (#1374), so their names and words read as kana
+        // soon after katakana starts: ユキ with the k and y rows, アレックス once the r, w and s rows bring ッ, ケンタ
+        // with the t row, ラーメン once the m row brings ー, then ミホ and コーヒー with the h row.
+        for (row in KATAKANA_ROWS) {
+            katakana(basic[row], if (row == 0) KanaLesson.KATAKANA else null)
+            if (row == 2) add(KanaSet(listOf("ッ"), Script.KATAKANA))
+            if (row == 6) add(KanaSet(listOf("ー"), Script.KATAKANA, KanaLesson.LONG_VOWEL))
         }
+        // ゲーム and ゴミ, then コンビニ, ボン and ビール.
+        for (row in listOf(0, 3, 2, 1, 4)) katakana(voiced[row])
+        combined.chunked(2).forEach { katakana(it.flatten()) }
+        loanSounds.forEachIndexed { i, row -> add(KanaSet(row.map { it.first }, Script.KATAKANA, if (i == 0) KanaLesson.BORROWED else null)) }
     }
 
     /** Hiragana's plain rows and っ, all learned before katakana starts (#1279). */
     val plainHiragana: Set<String> = (basic.flatten().map { it.first } + "っ").toSet()
 
-    /** Every unit, in the course's order, which is the chart's: hiragana, then katakana. */
+    /** Every unit: hiragana, then katakana, each in the chart's order (the course's, [sets], differs for katakana). */
     val units: List<KanaUnit> = buildList {
         for (script in Script.entries) {
             for (group in listOf(basic, voiced, combined)) {
@@ -184,32 +196,24 @@ object KanaCourse {
         "や" to ("やま" to "mountain"), "ゆ" to ("ゆき" to "snow"), "よ" to ("よむ" to "read"),
         "ら" to ("そら" to "sky"), "り" to ("とり" to "bird"), "る" to ("よる" to "night"), "れ" to ("これ" to "this"), "ろ" to ("いろ" to "color"),
         "わ" to ("わたし" to "I"), "を" to ("を" to "marks the object (said o)"), "ん" to ("ほん" to "book"),
-        // ア イ ウ エ オ alone spell hardly a word, so none of the set has one.
+        // ア イ ウ エ オ alone spell hardly a word, so none of the set has one; nor do ヤ and ル, early in the
+        // course (#1374), with no common word of the rows before them.
         "カ" to ("カカオ" to "cacao"), "キ" to ("キウイ" to "kiwi"), "ケ" to ("ケア" to "care"), "コ" to ("ココア" to "cocoa"),
         "ス" to ("アイス" to "ice"),
         "タ" to ("タコス" to "tacos"), "テ" to ("テキスト" to "text"), "ト" to ("テスト" to "test"),
         "ナ" to ("ナイス" to "nice"), "ニ" to ("テニス" to "tennis"), "ネ" to ("ネクタイ" to "necktie"),
-        "ハ" to ("ハイテク" to "high-tech"), "フ" to ("ナイフ" to "knife"), "ヘ" to ("ヘア" to "hair"), "ホ" to ("ホスト" to "host"),
-        "マ" to ("マイク" to "mic"), "ミ" to ("ミス" to "mistake"), "ム" to ("ハム" to "ham"), "メ" to ("メモ" to "memo"), "モ" to ("モカ" to "mocha"),
-        "ヤ" to ("タイヤ" to "tire"),
-        "ラ" to ("クラス" to "class"), "リ" to ("クリスマス" to "Christmas"), "ル" to ("ホテル" to "hotel"), "レ" to ("トイレ" to "restroom"), "ロ" to ("フロア" to "floor"),
+        "ハ" to ("ハイテク" to "high-tech"), "フ" to ("マフラー" to "scarf"), "ヘ" to ("ヘア" to "hair"), "ホ" to ("ホスト" to "host"),
+        "マ" to ("マイク" to "mic"), "ミ" to ("ミス" to "mistake"), "ム" to ("タイム" to "time"), "メ" to ("メモ" to "memo"), "モ" to ("モカ" to "mocha"),
+        "ラ" to ("コアラ" to "koala"), "リ" to ("クリア" to "clear"), "レ" to ("レア" to "rare"), "ロ" to ("アロエ" to "aloe"),
         "ワ" to ("ワイン" to "wine"), "ン" to ("エアコン" to "air conditioner"),
-        "ゴ" to ("ゴミ" to "trash"), "ビ" to ("ビル" to "building"), "ボ" to ("ボタン" to "button"),
+        // ザ's word would be ヤクザ; デザート is readable once ザ comes after ダ (#1374).
+        "ゴ" to ("ゴミ" to "trash"), "ザ" to ("デザート" to "dessert"), "ビ" to ("ビル" to "building"), "ボ" to ("ボタン" to "button"),
         "パ" to ("パン" to "bread"), "ペ" to ("ペン" to "pen"), "シャ" to ("シャツ" to "shirt"),
     )
 
-    /**
-     * Whether [text]'s example comes only from [examples]: the plain kana,
-     * hiragana's and katakana's, and the few in [noExample].
-     */
+    /** Whether [text]'s example comes only from [examples]: the plain kana, hiragana's and katakana's. */
     fun handPicked(text: String): Boolean =
-        text in noExample || basic.any { row -> row.any { (kana, _) -> kana == text || Kana.toKatakana(kana) == text } }
-
-    /**
-     * Kana with no example, though the app would find one: ザ's would be
-     * ヤクザ, and ピザ and デザート need kana taught after it.
-     */
-    private val noExample = setOf("ザ")
+        basic.any { row -> row.any { (kana, _) -> kana == text || Kana.toKatakana(kana) == text } }
 
     /** Words never used as an example, though a story or the dictionary has them: rude, slangy or odd for a first word. */
     val notExamples: Set<String> = setOf(
@@ -317,7 +321,9 @@ object KanaCourse {
     fun introLine(set: KanaSet): String {
         val units = set.kana.mapNotNull { byText[it] }
         if (units.all { it.mark }) {
-            return units.joinToString(" and ") { if (it.text == "ー") "the dash ー" else "small ${it.text}" }.replaceFirstChar { it.uppercase() } + "."
+            val line = units.joinToString(" and ") { if (it.text == "ー") "the dash ー" else "small ${it.text}" }.replaceFirstChar { it.uppercase() }
+            // ッ comes long after っ (#1374), so it's said what it is.
+            return if (units.singleOrNull()?.text == "ッ") "$line: katakana's っ, which doubles the next sound." else "$line."
         }
         val first = units.first()
         val base = base(first.text)?.let { byText[it] }
@@ -371,8 +377,14 @@ object KanaCourse {
         if (odd.isEmpty()) "" else ", except " + odd.joinToString(", and ") { "${it.text}, said ${it.romaji}" }
 }
 
-/** A kana easy to take for [like], met already or in the same set, and how to tell them apart. */
-data class KanaLookNote(val kana: String, val like: List<String>, val tell: String)
+/**
+ * A kana easy to take for [like], met already or in the same set, and how to tell them apart; or a katakana
+ * beside the hiragana it looks like and sounds the same as ([sameSound]), which is a help to it.
+ */
+data class KanaLookNote(val kana: String, val like: List<String>, val tell: String) {
+    /** A katakana beside its own hiragana (カ and か): not a mix-up, as both say ka, nor a wrong answer for it. */
+    val sameSound: Boolean get() = like.all { it != kana && Kana.toHiragana(kana) == it }
+}
 
 /** Kana that are easy to mistake for each other, for choosing wrong answers, and the worst of them pointed out as they come in. */
 object KanaLooks {
@@ -390,13 +402,30 @@ object KanaLooks {
         KanaLookNote("れ", listOf("ね"), "ね ends in a loop; れ kicks out to the right."),
         KanaLookNote("ろ", listOf("る"), "る ends in a loop; ろ doesn't."),
         KanaLookNote("わ", listOf("ね", "れ"), "ね ends in a loop, れ kicks out, and わ curves round."),
-        KanaLookNote("ツ", listOf("シ"), "ツ's short strokes sit on top, and its long one sweeps down; シ's sit on the left, and its long one sweeps up."),
-        KanaLookNote("タ", listOf("ク"), "タ is ク with one more stroke, across the middle."),
-        KanaLookNote("ヌ", listOf("ス"), "ヌ's short stroke cuts across the long one; ス's grows out of it."),
-        KanaLookNote("マ", listOf("ア"), "ア ends in a long stroke down to the left; マ, in a short tick to the right."),
+        // Katakana, in the order they're taught (#1375): the ones a katakana is easy to take for, and the
+        // hiragana it looks like and sounds the same as, which helps rather than trips ([KanaLookNote.sameSound]).
+        KanaLookNote("カ", listOf("か"), "Both ka: カ is か without its last stroke."),
+        KanaLookNote("キ", listOf("き"), "Both ki: キ is き without the curve at the bottom."),
+        KanaLookNote("ケ", listOf("け"), "Both ke: ケ is け with sharper, slanted strokes."),
+        KanaLookNote("ケ", listOf("ク"), "ク's top bends down at its end; ケ's runs straight, with a stroke falling from its middle."),
+        KanaLookNote("ヤ", listOf("や"), "Both ya: ヤ is や without its short middle stroke."),
         KanaLookNote("ユ", listOf("コ"), "ユ's bottom line runs out past its side; コ's stops at the corner."),
-        KanaLookNote("ン", listOf("ソ"), "ソ's long stroke sweeps down from the top; ン's sweeps up from the bottom."),
+        KanaLookNote("リ", listOf("り"), "Both ri, and nearly the same shape: リ's strokes are straighter."),
+        KanaLookNote("レ", listOf("ル"), "レ is one stroke; ル adds a stroke on the left."),
         KanaLookNote("ワ", listOf("ウ"), "ウ has a short stroke on top; ワ doesn't."),
+        KanaLookNote("セ", listOf("せ"), "Both se: セ is せ with one stroke fewer."),
+        KanaLookNote("ソ", listOf("ン"), "ソ's long stroke sweeps down from the top; ン's sweeps up from the bottom."),
+        KanaLookNote("タ", listOf("ク"), "タ is ク with one more stroke, across the middle."),
+        KanaLookNote("ツ", listOf("シ"), "ツ's short strokes sit on top, and its long one sweeps down; シ's sit on the left, and its long one sweeps up."),
+        KanaLookNote("テ", listOf("チ"), "チ starts with a short slanted stroke; テ, with two flat lines."),
+        KanaLookNote("マ", listOf("ア"), "ア ends in a long stroke down to the left; マ, in a short tick to the right."),
+        KanaLookNote("モ", listOf("も"), "Both mo: モ's down stroke starts at its top bar; も's starts above it."),
+        KanaLookNote("フ", listOf("ウ", "ワ"), "フ is one stroke; ワ adds a short one on the left, and ウ one on top too."),
+        KanaLookNote("ヘ", listOf("へ"), "Both he, and the same shape."),
+        KanaLookNote("ヌ", listOf("ス"), "ヌ's short stroke cuts across the long one; ス's grows out of it."),
+        KanaLookNote("ニ", listOf("に"), "Both ni: ニ is に without its left stroke."),
+        KanaLookNote("ベ", listOf("べ"), "Both be, and the same shape."),
+        KanaLookNote("ペ", listOf("ぺ"), "Both pe, and the same shape."),
     )
 
     /** The notes for the new kana in [texts], in their order. */
