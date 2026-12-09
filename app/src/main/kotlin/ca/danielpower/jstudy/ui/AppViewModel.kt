@@ -757,10 +757,6 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         repo.surfaceAdded(path.filter { !it.atLevel || it.series.id == next?.series?.id }.mapNotNull { s -> s.next?.takeIf { it.added } })
         val at = now()
         val opened = repo.libraryOpened(path, at)
-        val asked = repo.genresAsked()
-        val asking = !asked && libraryDoorOpen(path)
-        // Showing the question is asking it (#874): leaving without answering, by tab or swipe, never brings it back; all genres until picked.
-        if (asking) repo.setLikedGenres(emptyList())
         _screen.value = Screen.Stories(
             path = path,
             aside = aside,
@@ -776,9 +772,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             nothingNewFirst = nothingNewFirst,
             genres = repo.genres(),
             liked = repo.likedGenres(),
-            genresAsked = asked,
-            // Once library stories past the early tier are open, the library door asks what you like, once (#684).
-            picking = asking,
+            // Once library stories past the early tier are open, the library door asks what you like (#684): in a card,
+            // which covers nothing and stays until you answer or dismiss it (#1426).
+            askGenres = !repo.genresAsked() && libraryDoorOpen(path),
             libraryNote = repo.libraryNote(),
             showLevel = repo.readLevel() != ReadLevel.NONE,
             opened = opened,
@@ -795,14 +791,14 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     private fun libraryDoorOpen(path: List<SeriesEntry>) =
         path.any { repo.atLibraryDoor(it.series) && it.shown && !it.atLevel }
 
-    /** Opens "What do you like to read?" over the Read tab. */
+    /** Opens "What do you like to read?" over the Read tab, from the library's card, note or link. */
     fun pickGenres() = _screen.update { if (it is Screen.Stories) it.copy(picking = true) else it }
 
     /** Keeps the genres you like ([ids], none to skip) and closes the question, the list ranked by them. */
     fun likeGenres(ids: List<String>) = launchIo {
         repo.setLikedGenres(ids)
         repo.libraryNoteSeen()
-        _screen.update { if (it is Screen.Stories) it.copy(picking = false, liked = ids.toSet(), genresAsked = true, libraryNote = false) else it }
+        _screen.update { if (it is Screen.Stories) it.copy(picking = false, liked = ids.toSet(), askGenres = false, libraryNote = false) else it }
     }
 
     /**
@@ -812,7 +808,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     fun closeGenres() = launchIo {
         if (!repo.genresAsked()) repo.setLikedGenres(emptyList())
         repo.libraryNoteSeen()
-        _screen.update { if (it is Screen.Stories) it.copy(picking = false, genresAsked = true, libraryNote = false) else it }
+        _screen.update { if (it is Screen.Stories) it.copy(picking = false, askGenres = false, libraryNote = false) else it }
     }
 
     /** "Got it" on the library's note: it doesn't show again. */

@@ -337,6 +337,14 @@ class ReadRowsTest {
     }
 
     @Test
+    fun `the genre question is a card under the library's label, in place of the link and the note (#1426)`() {
+        val state = Screen.Stories(listOf(share, stalls), genres = genres, askGenres = true, libraryNote = true)
+        assertEquals(listOf("label:Library", "genre-ask", "library:stalls"), keys(state).dropWhile { it != "label:Library" }.take(3))
+        // Not past today's limit, where the list is about what has nothing new.
+        assert("genre-ask" !in keys(state.copy(pace = Pace(20, 20, 0, 50))))
+    }
+
+    @Test
     fun `the path bar counts only the path, not the library (#711)`() {
         val counted = progressStories(listOf(ramen, series("sora", library = true), share)).map { it.series.id }
         assertEquals(listOf("ramen", "share"), counted)
@@ -388,6 +396,7 @@ class ReadRowsTest {
     fun `no key is used twice, whatever is open (a lazy list crashes on one)`() {
         val states = listOf(
             Screen.Stories(path, aside = warmUps, next = ramen.chapters[1], genres = genres, libraryNote = true),
+            Screen.Stories(path, genres = genres, askGenres = true),
             Screen.Stories(path, aside = arrival, pace = Pace(3, 20, 0, 50), nothingNewFirst = true, nothingNew = listOf(share.chapters[0], stalls.chapters[0])),
             Screen.Stories(path, pace = Pace(20, 20, 80, 50)),
             Screen.Stories(path, next = arrival.chapters[0]),

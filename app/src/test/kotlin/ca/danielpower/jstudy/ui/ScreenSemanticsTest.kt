@@ -302,8 +302,8 @@ class ScreenSemanticsTest {
         await<Screen.Home>()
         assertEquals(setOf("mystery"), fixture.repo.likedGenres())
         vm.openStories()
-        // The door's sheet ticks what's liked (GenreSheetTest); the Library's link names it.
-        await<Screen.Stories> { it.liked == setOf("mystery") && !it.picking }
+        // The sheet ticks what's liked (GenreSheetTest); the Library's link names it.
+        await<Screen.Stories> { it.liked == setOf("mystery") && !it.askGenres }
     }
 
     @Test
@@ -315,7 +315,7 @@ class ScreenSemanticsTest {
         assertEquals(emptySet<String>(), fixture.repo.likedGenres())
         // The door doesn't ask again, but its link to pick stays under Library.
         vm.openStories()
-        await<Screen.Stories> { !it.picking }
+        await<Screen.Stories> { !it.askGenres }
         compose.onNode(hasScrollToKeyAction()).performScrollToKey("label:Library")
         compose.waitForIdle()
         assertTrue("no link to pick", nodes().any { it.said() == "Pick what you like" && it.tappable() })

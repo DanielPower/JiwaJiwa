@@ -140,6 +140,8 @@ internal sealed interface ReadRow {
     data class Picks(val liked: List<String>) : ReadRow { override val key = "picks" }
     /** Under the label while no library story is open yet, so the section isn't only a link (#1331). */
     data object LibraryEmpty : ReadRow { override val key = "library-empty" }
+    /** "What do you like to read?", asked under the label once the library's door opens, until answered or dismissed. */
+    data object GenreAsk : ReadRow { override val key = "genre-ask" }
     /** Told once to someone who read before the library: side stories and branches are now one library. */
     data object LibraryNote : ReadRow { override val key = "library-note" }
     /** The library's chips: For you, each genre, All; [selected] is one of their ids ([LibraryView.chip]). */
@@ -321,9 +323,12 @@ private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryVie
     val locked = state.path.filter { it.library && (!it.shown || it.waitsOnScene) && !it.atLevel && it.chapters.isNotEmpty() }
     if (unfinished.isEmpty() && finished.isEmpty() && finishedPath.isEmpty() && locked.isEmpty()) return
     add(ReadRow.Label("Library", gap = true))
-    // The note has its own "Pick what you like", so the link waits until it's gone.
+    // The question and the note have their own "Pick what you like", so the link waits until they're gone.
+    // Only one shows: answering the question settles the note too.
+    val ask = state.askGenres && !dimmed
     val note = state.libraryNote && !dimmed
-    if (note) add(ReadRow.LibraryNote)
+    if (ask) add(ReadRow.GenreAsk)
+    else if (note) add(ReadRow.LibraryNote)
     else if (state.genres.isNotEmpty()) {
         if (unfinished.isEmpty() && finished.isEmpty() && finishedPath.isEmpty()) add(ReadRow.LibraryEmpty)
         add(ReadRow.Picks(state.genres.filter { it.id in state.liked }.map { it.label }))
@@ -432,6 +437,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 is ReadRow.Picks -> PicksRow(row.liked, vm::pickGenres)
+                ReadRow.GenreAsk -> GenreAskCard(onPick = vm::pickGenres, onSkip = { vm.likeGenres(emptyList()) })
                 ReadRow.LibraryNote -> LibraryNoteCard(onPick = vm::pickGenres, onDone = vm::libraryNoteSeen)
                 is ReadRow.Chips -> LibraryChips(row.genres, row.selected) { chip = it; folds = emptyList() }
                 is ReadRow.Fold -> FoldRow(row.label, row.open, row.detail) { folds = view.toggled(row.kind).open.map { it.name } }
@@ -487,10 +493,30 @@ private fun PicksRow(liked: List<String>, onClick: () -> Unit) {
     )
 }
 
+/**
+ * The library door's question as a card in the list, so it never stands between you and what you came to
+ * find (#1426). "Pick what you like" opens the genres; "Anything is fine" dismisses it for good.
+ */
+@Composable
+internal fun GenreAskCard(onPick: () -> Unit, onSkip: () -> Unit) {
+    LibraryCard(GENRES_QUESTION, GENRES_HELP, "Pick what you like", onPick, "Anything is fine", onSkip)
+}
+
 /** Told once to someone who read before the library came: side stories and branches are one library now. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LibraryNoteCard(onPick: () -> Unit, onDone: () -> Unit) {
+    LibraryCard(
+        "New: the library",
+        "Side stories and branching stories are now one library, sorted by kind of story. " +
+            "Pick the kinds you like and they come first. Nothing is hidden.",
+        "Pick what you like", onPick, "Got it", onDone,
+    )
+}
+
+/** A card under the library's label: a heading, a few lines, and two buttons. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LibraryCard(title: String, body: String, primary: String, onPrimary: () -> Unit, secondary: String, onSecondary: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -500,16 +526,15 @@ private fun LibraryNoteCard(onPick: () -> Unit, onDone: () -> Unit) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("New: the library", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Text(
-            "Side stories and branching stories are now one library, sorted by kind of story. " +
-                "Pick the kinds you like and they come first. Nothing is hidden.",
+            body,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            PrimaryButton(onClick = onPick, modifier = Modifier.heightIn(min = 48.dp)) { Text("Pick what you like") }
-            SecondaryButton(onClick = onDone, modifier = Modifier.heightIn(min = 48.dp)) { Text("Got it") }
+            PrimaryButton(onClick = onPrimary, modifier = Modifier.heightIn(min = 48.dp)) { Text(primary) }
+            SecondaryButton(onClick = onSecondary, modifier = Modifier.heightIn(min = 48.dp)) { Text(secondary) }
         }
     }
 }

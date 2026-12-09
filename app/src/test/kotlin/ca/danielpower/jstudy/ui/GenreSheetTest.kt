@@ -68,6 +68,18 @@ class GenreSheetTest {
     }
 
     @Test
+    fun `the card asks the question, with a way to pick and a way to dismiss it (#1426)`() {
+        var picked = 0
+        var skipped = 0
+        compose.setContent { MaterialTheme { GenreAskCard(onPick = { picked++ }, onSkip = { skipped++ }) } }
+        compose.onNodeWithText(GENRES_QUESTION).assertIsDisplayed()
+        compose.onNodeWithText("Pick what you like").performClick()
+        assertEquals(1 to 0, picked to skipped)
+        compose.onNodeWithText("Anything is fine").performClick()
+        assertEquals(1 to 1, picked to skipped)
+    }
+
+    @Test
     fun `the buttons stay on screen below a list too long to fit`() {
         val many = (1..30).map { Genre("g$it", "Genre $it") }
         compose.setContent { MaterialTheme { Box(Modifier.height(300.dp)) { GenreSheet(many, liked = emptySet()) {} } } }

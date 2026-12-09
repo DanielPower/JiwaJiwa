@@ -18,7 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** "What do you like to read?" asks once: closing it counts as an answer, all genres (#798). */
+/** "What do you like to read?" is a card in Read until it's answered or dismissed, then never again (#798, #1426). */
 @RunWith(RobolectricTestRunner::class)
 class GenreAskedOnceTest {
     @get:Rule val compose = composeRuleWithActivity()
@@ -54,17 +54,56 @@ class GenreAskedOnceTest {
     }
 
     @Test
-    fun `closing the genre sheet unanswered counts as an answer, so Read doesn't ask again`() {
+    fun `the door asks with a card, not a sheet over Read`() {
         pastFoundation()
         vm.openStories()
-        stories { it.picking }
-        vm.closeGenres()
-        stories { !it.picking && it.genresAsked }
+        stories { it.askGenres }
+        assertFalse((vm.screen.value as Screen.Stories).picking)
+        // Looking isn't answering: it's still there next time.
+        assertFalse(fixture.repo.genresAsked())
+        vm.openStories()
+        stories { it.askGenres }
+    }
+
+    @Test
+    fun `Anything is fine dismisses the card for good`() {
+        pastFoundation()
+        vm.openStories()
+        stories { it.askGenres }
+        vm.likeGenres(emptyList())
+        stories { !it.askGenres }
         assertTrue(fixture.repo.genresAsked())
         assertEquals(emptySet<String>(), fixture.repo.likedGenres())
         vm.openStories()
-        stories { it.genresAsked }
-        assertFalse((vm.screen.value as Screen.Stories).picking)
+        stories { !it.askGenres }
+    }
+
+    @Test
+    fun `picking from the card keeps the picks and the card doesn't come back`() {
+        pastFoundation()
+        vm.openStories()
+        stories { it.askGenres }
+        vm.pickGenres()
+        stories { it.picking }
+        vm.likeGenres(listOf("food"))
+        stories { !it.picking && !it.askGenres && it.liked == setOf("food") }
+        vm.openStories()
+        stories { !it.askGenres && it.liked == setOf("food") }
+    }
+
+    @Test
+    fun `closing the card's sheet unanswered counts as an answer, so Read doesn't ask again`() {
+        pastFoundation()
+        vm.openStories()
+        stories { it.askGenres }
+        vm.pickGenres()
+        stories { it.picking }
+        vm.closeGenres()
+        stories { !it.picking && !it.askGenres }
+        assertTrue(fixture.repo.genresAsked())
+        assertEquals(emptySet<String>(), fixture.repo.likedGenres())
+        vm.openStories()
+        stories { !it.askGenres }
     }
 
     @Test
@@ -77,16 +116,5 @@ class GenreAskedOnceTest {
         vm.closeGenres()
         stories { !it.picking }
         assertEquals(setOf("food"), fixture.repo.likedGenres())
-    }
-
-    @Test
-    fun `leaving Read with the sheet open never asks again`() {
-        pastFoundation()
-        vm.openStories()
-        stories { it.picking }
-        assertTrue(fixture.repo.genresAsked())
-        vm.openStories()
-        stories { it.genresAsked }
-        assertFalse((vm.screen.value as Screen.Stories).picking)
     }
 }

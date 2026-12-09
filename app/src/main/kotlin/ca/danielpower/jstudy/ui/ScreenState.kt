@@ -296,8 +296,8 @@ sealed interface Screen {
         val genres: List<Genre> = emptyList(),
         /** The genre ids you like ([Repository.likedGenres]): ranked first, nothing hidden. */
         val liked: Set<String> = emptySet(),
-        /** Whether you've said what you like or skipped it, so the library door doesn't ask again. */
-        val genresAsked: Boolean = true,
+        /** The library's door has opened and you haven't answered yet: a card under Library asks what you like (#1426). */
+        val askGenres: Boolean = false,
         /** "What do you like to read?" is open over the list. */
         val picking: Boolean = false,
         /** The one note telling someone who read before the library that it's new ([Repository.libraryNote]). */
