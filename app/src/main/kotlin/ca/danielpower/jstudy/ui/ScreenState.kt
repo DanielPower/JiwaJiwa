@@ -454,6 +454,8 @@ data class NextStep(
     val warmUpsDone: WarmUpsDone? = null,
     /** Next is the story that carries on from this one's: the line saying so (#1356). */
     val continues: String? = null,
+    /** A library story's first link: a line says what the Library is and that its stories are optional (#1358). */
+    val libraryIntro: Boolean = false,
 )
 
 /** A chapter or grammar page ([id]) to reopen, and the chapter a grammar page leads into ([then]). */

@@ -1424,6 +1424,12 @@ class Repository internal constructor(
     /** Whether Read's one note about the library is still to show ([decideLibraryNote]). */
     fun libraryNote(): Boolean = store.getValue(SavedKeys.LIBRARY_NOTE) == NOTE_SHOW
 
+    /** Whether the end page has already said what the Library is (#1358). */
+    fun libraryIntroSeen(): Boolean = store.getValue(SavedKeys.LIBRARY_INTRO) != null
+
+    /** Written when the line shows, so one built off screen isn't used up. */
+    fun markLibraryIntroSeen() = store.setValues(mapOf(SavedKeys.LIBRARY_INTRO to "1"))
+
     fun libraryNoteSeen() = store.setValues(mapOf(SavedKeys.LIBRARY_NOTE to NOTE_SEEN))
 
     /** What Home suggests: see [Suggest.next]. */

@@ -680,6 +680,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     /** A grammar page showed what ～ means: the next one folds it. The page in view keeps it open. */
     fun tildeNoteShown() = readerFlow.tildeNoteShown()
+    fun libraryIntroShown() = readerFlow.libraryIntroShown()
 
     /** The reader's settings menu opened: vertical text is no longer new. */
     fun readerMenuOpened() = readerFlow.readerMenuOpened()
