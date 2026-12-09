@@ -1199,6 +1199,7 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
                 val chipText = MaterialTheme.typography.bodyMedium.copy(fontFamily = Gothic)
                 val chipMeaning = MaterialTheme.typography.labelSmall
                 val density = LocalDensity.current
+                var items = d.recent
                 val shown = if (expanded) {
                     d.recent.size
                 } else {
@@ -1224,8 +1225,16 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
                                 maxOf(pattern, minOf(meaning, constraints.maxWidth.toFloat()))
                             }
                         }
+                        // Grammar keeps to one row, so the words just met always have room (#1398); the rest wait behind +N.
+                        val grammar = d.recent.filterIsInstance<RecentItem.NewGrammar>()
+                        val grammarKept = maxOf(
+                            1,
+                            Recent.fitting(grammar.map(::chipWidth), constraints.maxWidth.toFloat(), 6.dp.toPx(), lines = 1) { 0f },
+                        )
+                        val dropped = grammar.drop(grammarKept).toSet()
+                        items = d.recent.filter { it !in dropped } + d.recent.filter { it in dropped }
                         Recent.fitting(
-                            d.recent.map(::chipWidth),
+                            items.map(::chipWidth),
                             maxWidth = constraints.maxWidth.toFloat(),
                             gap = 6.dp.toPx(),
                             lines = RECENT_LINES,
@@ -1234,13 +1243,13 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     // Once any chip has romaji, the rest keep its line empty, so they share a height and baseline.
-                    val reserve = d.recent.take(shown).any {
+                    val reserve = items.take(shown).any {
                         when (it) {
                             is RecentItem.NewWord -> it.pieces.any { p -> p.drawsRuby(it.furigana) }
                             is RecentItem.NewGrammar -> romajiPieces(it.label, d.unreadKana) != null
                         }
                     }
-                    for (item in d.recent.take(shown)) when (item) {
+                    for (item in items.take(shown)) when (item) {
                         is RecentItem.NewWord -> Chip(item.title, "Word", seal, seal.copy(alpha = 0.4f), reserve = reserve, word = item) { vm.openWord(item.word.id) }
                         is RecentItem.NewGrammar -> Chip(
                             // Held to whole words; with romaji it's set a word at a time already, from the title as written.
@@ -1256,7 +1265,7 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
                         ) { vm.openGrammar(item.pageId) }
                     }
                     // Muted, like "Show less": what it hides may be words or grammar.
-                    if (shown < d.recent.size) Chip("+${d.recent.size - shown}", null, muted, MaterialTheme.colorScheme.outlineVariant, reserve = reserve) { expanded = true }
+                    if (shown < items.size) Chip("+${items.size - shown}", null, muted, MaterialTheme.colorScheme.outlineVariant, reserve = reserve) { expanded = true }
                     if (expanded) Chip("Show less", null, muted, MaterialTheme.colorScheme.outlineVariant, reserve = reserve) { expanded = false }
                 }
             }

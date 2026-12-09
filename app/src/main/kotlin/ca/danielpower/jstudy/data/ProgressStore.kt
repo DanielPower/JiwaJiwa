@@ -796,7 +796,7 @@ class ProgressStore(
     fun wordCards(): WordCards =
         readableDatabase.rawQuery(
             """
-            SELECT c.word_id, c.state, c.suspended, COALESCE(p.mastery, 0), c.introduced_day, c.start_source, c.reading_held
+            SELECT c.word_id, c.state, c.suspended, COALESCE(p.mastery, 0), c.introduced_day, c.start_source, c.reading_held, c.id
             FROM card c LEFT JOIN word_progress p ON p.word_id = c.word_id
             WHERE c.direction = ?
             ORDER BY c.id
@@ -810,7 +810,7 @@ class ProgressStore(
                 val state = CardState.of(c.getInt(1))
                 val mastery = c.getInt(3)
                 statuses[id] = WordStatus(state, c.getInt(2) != 0, mastery, c.getInt(6) != 0)
-                if (state != CardState.NEW) started += StartedWord(id, if (c.isNull(4)) null else c.getLong(4), mastery, StartSource.of(c.getInt(5)))
+                if (state != CardState.NEW) started += StartedWord(id, if (c.isNull(4)) null else c.getLong(4), mastery, StartSource.of(c.getInt(5)), c.getLong(7))
             }
             WordCards(statuses, started)
         }
