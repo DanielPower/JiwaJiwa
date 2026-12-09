@@ -445,12 +445,15 @@ version 9 deleted the old kana cards):
   20 kana to check · About 5 minutes", so a day of checks after a big day of new
   kana isn't a surprise;
   the time counting the cards the tap goes on to (core
-  `Suggest.sittingMinutes`) at your own pace: the median gap between your
-  answers in the last 14 days and the share you missed (core `SittingPace`,
-  #927; until 20 answers, 4 s a kana question, 7 s a card answer, 1 in 8
-  missed). It counts every answer the sitting asks (#1114): a word started
-  yesterday at each learning step (about 2.4 answers), a miss's retry, a
-  new kana's three rights, 5 s more to read a missed kana's answer; the
+  `Suggest.sittingMinutes`) at your own pace: the mean gap between your
+  answers in a sitting over the last 14 days (gaps over a minute and the one
+  before a kana's first answer, its set's pages, left out; the mean, as the
+  median left out the slow answers a sitting adds up, #1321) and the share
+  you missed (core `SittingPace`, #927), each starting from 4.6 s a kana
+  question (5 s more to read a missed one's answer, 1 in 8), 7 s a card
+  answer and 1 in 8 missed, worth 10 answers. It counts every answer the
+  sitting asks (#1114): a word started yesterday at each learning step
+  (about 2.4 answers), a miss's retry, a new kana's three rights; the
   card still says words, so "12 words" is about 29 answers' time,
   or just "Kana" under "Kana practice" with no
   cards; its "or" line names the chapter to read instead with its story

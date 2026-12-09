@@ -2,7 +2,12 @@ package ca.danielpower.jstudy.core
 
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.ln
+import kotlin.math.sqrt
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -61,17 +66,27 @@ class SittingPaceTest {
     }
 
     @Test
-    fun `your own pace is the median gap between answers in a sitting, with breaks left out, and your misses`() {
-        // 30 kana answers 3 s apart, then an hour's break, then 30 more 5 s apart; 6 of the 60 missed.
+    fun `your own pace is the mean gap between answers in a sitting, breaks and set pages left out, and your misses`() {
+        // 30 kana answers 3 s apart, then an hour's break, then 30 more 5 s apart; 6 of the 60 missed. The 11th is
+        // a new kana's first answer, its 3 s gap its set's pages, which aren't counted.
         val kanaAt = (0 until 30).map { it * 3_000L } + (0 until 30).map { 3_600_000L + it * 5_000L }
-        val kana = kanaAt.mapIndexed { i, at -> KanaAnswer(at, i % 10 != 0) }
-        // 40 card answers 10 s apart, 10 of them Wrong.
-        val cards = (0 until 40).map { CardAnswer(at = it * 10_000L, correct = it % 4 != 0) }
+        val kana = kanaAt.mapIndexed { i, at -> KanaAnswer(at, i % 10 != 0, first = i == 10) }
+        // 40 card answers, three 8 s and a slow 20 s in every four, 10 of them Wrong: the median gap is 8 s.
+        var t = 0L
+        val cards = (0 until 40).map { CardAnswer(at = t, correct = it % 4 != 0).also { _ -> t += if (it % 4 == 3) 20_000 else 8_000 } }
         val pace = SittingPace.measure(kana, cards)
-        assertEquals(SittingPace(kanaSeconds = 4.0, cardSeconds = 10.0, kanaMisses = 0.1, cardMisses = 0.25), pace)
-        // Under 20 answers, each part keeps the default.
-        val few = SittingPace.measure(kana.take(10), cards.take(10))
-        assertEquals(SittingPace.DEFAULT, few)
+        // Each part starts from the default, worth 5 answers: (5 × 4.625 + 28 × 3 + 29 × 5) / 62 and so on.
+        assertEquals((5 * 4.625 + 28 * 3 + 29 * 5) / 62, pace.kanaSeconds, 0.001)
+        assertEquals((5 * 7.0 + 9 * 20 + 30 * 8) / 44, pace.cardSeconds, 0.001)
+        assertEquals((5 * 0.125 + 6) / 65, pace.kanaMisses, 0.001)
+        assertEquals((5 * 0.125 + 10) / 45, pace.cardMisses, 0.001)
+        // The slow answers count: over 10 s a card, where the median said 8.
+        assertTrue(pace.cardSeconds > 10.0)
+        // With no answers it's the default, and a few only lean towards yours.
+        assertEquals(SittingPace.DEFAULT, SittingPace.measure(emptyList(), emptyList()))
+        val few = SittingPace.measure(kana.take(5), cards.take(5))
+        assertEquals((5 * 4.625 + 4 * 3) / 9, few.kanaSeconds, 0.001)
+        assertEquals((5 * 7.0 + 3 * 8 + 20) / 9, few.cardSeconds, 0.001)
     }
 
     @Test
@@ -160,8 +175,8 @@ class SittingPaceTest {
 
     @Test
     fun `Home's estimate for a beginner's first week is within 15% of the sitting, misses and repeats included`() {
-        // The learner's own pace once measured: JWJ Student's 4 s a kana, 10 s a card, 1 in 8 missed.
-        val pace = SittingPace(kanaSeconds = 4.0, cardSeconds = 10.0, kanaMisses = 0.125, cardMisses = 0.125)
+        // The learner's own pace once measured: JWJ Student's 4 s a kana (5 s more when missed), 10 s a card, 1 in 8 missed.
+        val pace = SittingPace(kanaSeconds = 4.0 + 0.125 * 5, cardSeconds = 10.0, kanaMisses = 0.125, cardMisses = 0.125)
         val before = ArrayList<Int>()
         val after = ArrayList<Int>()
         val fresh = ArrayList<Int>()
@@ -187,5 +202,128 @@ class SittingPaceTest {
         assertEquals(listOf(5, 10, 7, 11, 9, 10), after, "sittings took $real minutes")
         // A new learner, with no answers of their own yet: the default pace, 7 s a card.
         assertEquals(listOf(5, 9, 7, 9, 8, 9), fresh)
+    }
+
+    /**
+     * A learner whose answers take as long as people's do (#1321): most near a typical time, a few much slower,
+     * as response times go (log-normal). The scenario runs can't show it: their taps take the same time each.
+     */
+    private class Learner(seed: Int, val kanaMedian: Double, val cardMedian: Double, val spread: Double) {
+        val random = Random(seed)
+
+        fun seconds(median: Double): Double {
+            // Box-Muller: a standard normal from two uniforms.
+            val z = sqrt(-2 * ln(1 - random.nextDouble())) * cos(2 * PI * random.nextDouble())
+            return median * exp(spread * z)
+        }
+
+        fun misses() = random.nextDouble() < 0.125
+    }
+
+    /** What the pace said before #1321: the median gap after 20 answers, with 5 s more for a missed kana. */
+    private fun medianPace(kana: List<KanaAnswer>, cards: List<CardAnswer>): SittingPace {
+        fun median(times: List<Long>, default: Double): Double {
+            val gaps = times.zipWithNext { a, b -> b - a }.filter { it in 1..SittingPace.BREAK_MILLIS }.sorted()
+            if (gaps.size < 20) return default
+            return (gaps[(gaps.size - 1) / 2] + gaps[gaps.size / 2]) / 2000.0
+        }
+        val measured = SittingPace.measure(kana, cards)
+        return measured.copy(
+            kanaSeconds = median(kana.map { it.at }, 4.0) + measured.kanaMisses * SittingPace.MISS_SECONDS,
+            cardSeconds = median(cards.map { it.at }, 7.0),
+        )
+    }
+
+    /** Seconds Home estimated each morning, with the pace as it is and as it was, and seconds the sittings took. */
+    private class Estimates(var now: Double = 0.0, var before: Double = 0.0, var spent: Double = 0.0)
+
+    /**
+     * A week from zero sat through by [learner] with the app's kana session and card scheduler, answer by answer:
+     * day 1 the vowels alone, then the week above. Each morning is estimated from the answers of the days before
+     * it; counted from the day after the first with cards, when both parts are measured, into [into].
+     */
+    private fun sitWeek(learner: Learner, seed: Int, into: Estimates) {
+        val days = listOf(Morning(0, "あ", 0, 0)) + week
+        val kanaLog = ArrayList<KanaAnswer>()
+        val cardLog = ArrayList<CardAnswer>()
+        val met = HashSet<String>()
+        for ((n, m) in days.withIndex()) {
+            val day = first + n + 1
+            val due = CardsDue(fresh = m.fresh, settled = m.settled)
+            val set = KanaCourse.sets.first { m.set in it.kana }.kana.map { KanaCourse.unit(it)!! }
+            // Checks from the kana before the set in the chart, so the set is new.
+            val toLearn = KanaState(KanaKnown.NONE, emptyMap()).toLearn.filter { KanaCourse.unit(it)?.mark == false }
+            val checks = toLearn.take(toLearn.indexOf(set.first().text)).take(m.checks)
+            val counts = KanaCounts(new = set.size, check = checks.size, clear = 0, total = 105)
+            val estimate = SittingPace.measure(kanaLog, cardLog).seconds(counts, due.words, due)
+            val before = medianPace(kanaLog, cardLog).seconds(counts, due.words, due)
+
+            var t = at(day, 8)
+            var spent = 0.0
+            fun spend(seconds: Double) {
+                spent += seconds
+                t += (seconds * 1000).toLong()
+            }
+            val state = KanaState(
+                KanaKnown.NONE,
+                checks.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day - 3, lastDay = day - 1, lastMillis = 1500) },
+            )
+            val kana = KanaSession(state, day, t, set, random = Random(seed * 10 + n))
+            while (true) {
+                val q = kana.next() ?: break
+                // A set's lesson and intro pages come before its first question. They aren't what's measured here,
+                // so they take as long as the estimate says.
+                val ofSet = set.any { it.text == q.answer }
+                if (ofSet && set.none { it.text in met }) spend(SittingPace.SET_PAGES_SECONDS)
+                val wrong = learner.misses()
+                spend(learner.seconds(learner.kanaMedian) + if (wrong) SittingPace.MISS_SECONDS else 0.0)
+                val choice = if (wrong) q.options.first { it != q.answer } else q.answer
+                kanaLog += KanaAnswer(t, !wrong, first = ofSet && q.answer !in met)
+                met += q.answer
+                kana.answer(q, choice, 1500, t)
+            }
+            val reviewer = Reviewer(Fsrs(), clock)
+            val yesterday = at(day - 1, 18)
+            val fresh = (0 until m.fresh).map { reviewer.introduce(Card(it.toLong(), it.toLong(), Direction.RECOGNITION), yesterday) }
+            val reviews = (0 until m.settled).map {
+                val id = 100L + it
+                Card(id, id, Direction.RECOGNITION, CardState.REVIEW, stability = 3.0, difficulty = 5.0, dueAt = clock.startOf(day), lastReviewAt = at(day - 3, 9))
+            }
+            val progress = HashMap<Long, WordProgress>()
+            val session = StudySession(reviews, emptyList(), fresh)
+            val end = clock.startOf(day + 1)
+            while (!session.isEmpty()) {
+                // A card left for its next learning step waits, and the wait isn't the sitting's time (#1291).
+                val card = session.next(t) ?: session.nextLearningDue?.let { t = it; session.next(t)!! } ?: break
+                spend(learner.seconds(learner.cardMedian))
+                val right = !learner.misses()
+                cardLog += CardAnswer(t, right)
+                val a = reviewer.answer(card, progress.getOrPut(card.wordId) { WordProgress(card.wordId) }, right, t)
+                progress[card.wordId] = a.progress
+                session.answered(a.card, end)
+            }
+            if (n >= 3) {
+                into.now += estimate
+                into.before += before
+                into.spent += spent
+            }
+        }
+    }
+
+    @Test
+    fun `measured from a learner's own answers, Home's estimate of a week's sittings is within 5% of them`() {
+        // Typical, quick and steady, and slow with a long tail: the wider people's times spread, the more the
+        // median, which the slow answers fall out of, left out.
+        for ((spread, kana, card) in listOf(Triple(0.4, 2.5, 6.0), Triple(0.6, 3.5, 8.0), Triple(0.8, 5.0, 12.0))) {
+            val e = Estimates()
+            // One sitting is too short to judge by: its answers' own times vary by a fifth or so either way. Over ten
+            // weeks each, the mean said 1.04, 1.02 and 0.95 of the time taken, the median 1.00, 0.94 and 0.82; what
+            // the mean still misses is answers over a minute, left out as breaks.
+            for (seed in 1..10) sitWeek(Learner(seed, kana, card, spread), seed, e)
+            val now = e.now / e.spent
+            val before = e.before / e.spent
+            assertTrue(abs(now - 1) <= 0.05, "spread $spread: estimated ${"%.2f".format(now)} of the time taken")
+            assertTrue(before < now, "spread $spread: the median said ${"%.2f".format(before)}, the mean ${"%.2f".format(now)}")
+        }
     }
 }

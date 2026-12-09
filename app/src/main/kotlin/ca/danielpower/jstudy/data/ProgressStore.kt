@@ -1027,10 +1027,13 @@ class ProgressStore(
 
     // ------------------------------------------------------------ kana
 
-    /** Each kana question answered from [sinceDay] on, in order, for [SittingPace.measure]. */
+    /** Each kana question answered from [sinceDay] on, in order, for [SittingPace.measure], each kana's first ever marked. */
     fun kanaAnswers(sinceDay: Long): List<KanaAnswer> =
-        readableDatabase.rawQuery("SELECT answered_at, correct FROM kana_log WHERE day >= ? ORDER BY answered_at", arrayOf(sinceDay.toString())).use { c ->
-            buildList { while (c.moveToNext()) add(KanaAnswer(c.getLong(0), c.getInt(1) != 0)) }
+        readableDatabase.rawQuery(
+            "SELECT answered_at, correct, id IN (SELECT MIN(id) FROM kana_log GROUP BY text) FROM kana_log WHERE day >= ? ORDER BY answered_at",
+            arrayOf(sinceDay.toString()),
+        ).use { c ->
+            buildList { while (c.moveToNext()) add(KanaAnswer(c.getLong(0), c.getInt(1) != 0, c.getInt(2) != 0)) }
         }
 
     /** Each card answered (not read or marked known) from [sinceDay] on, in order, for [SittingPace.measure]. */

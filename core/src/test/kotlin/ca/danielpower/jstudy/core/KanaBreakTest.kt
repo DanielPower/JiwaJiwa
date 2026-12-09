@@ -200,7 +200,8 @@ class KanaBreakTest {
         // Answering everything right, the sitting asks the checks and the set's three rights each, as the estimate.
         val asks = IntArray(1)
         visit(s, today, asks)
-        val perfect = pace.copy(kanaMisses = 0.0)
+        // Missing nothing, no missed answer to read either: 4 s a question.
+        val perfect = pace.copy(kanaMisses = 0.0, kanaSeconds = 4.0)
         assertEquals(1.0, perfect.awayOpens(counts))
         assertEquals(asks[0] * 4.0 + SittingPace.SET_PAGES_SECONDS, perfect.seconds(counts, 0), 0.001)
         // Seven right first time and the set waits: the next day needs two of the three back, and Home says so.
