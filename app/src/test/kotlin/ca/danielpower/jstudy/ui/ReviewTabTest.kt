@@ -51,6 +51,15 @@ class ReviewTabTest {
     }
 
     @Test
+    fun `a sitting that left its last learning card for later is done for now and says it comes back`() {
+        val answered = dayOne.copy(started = true, kana = null, reviewedToday = 3)
+        assertEquals("Done for now", reviewDoneTitle(answered, later = 1))
+        assertEquals("1 card you're learning comes back for another look later.", laterLine(1))
+        assertEquals("2 cards you're learning come back for another look later.", laterLine(2))
+        assertEquals(null, laterLine(0))
+    }
+
+    @Test
     fun `the done screen counts one answer in the singular`() {
         assertEquals("1 answer today, 100% right", doneAnswersLine(1, 1))
         assertEquals("3 answers today, 66% right", doneAnswersLine(3, 2))

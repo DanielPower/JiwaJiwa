@@ -197,13 +197,35 @@ class StudySession(
 
     fun isEmpty() = main.isEmpty() && learning.isEmpty()
 
-    /** The card to show at [now], or null when nothing is due yet. */
+    /** The card just answered, when the answer was a Right that kept it in its learning steps. */
+    private var heldRightId: Long? = null
+
+    /**
+     * Learning cards this sitting left for the next one (#1291): the last card left, answered Right
+     * and still in its steps. It stays due, so the next sitting asks it.
+     */
+    var leftForLater = 0
+        private set
+
+    /**
+     * The card to show at [now], or null when nothing is due yet. A card just answered is never taken
+     * early (#1291), so it's never asked twice in a row: with nothing else to show in between, a missed
+     * card waits for its step (the wait screen), and one answered Right leaves the sitting, which ends.
+     */
     fun next(now: Long): Card? {
         val dueLearning = pick(learning.filter { it.dueAt <= now && (it.id != lastShownId || main.isEmpty()) })
         val card = dueLearning
             ?: main.firstOrNull()
-            ?: pick(learning.filter { it.dueAt <= now + learnAheadMillis })
-            ?: return null
+            ?: pick(learning.filter { it.dueAt <= now + learnAheadMillis && it.id != lastShownId })
+        if (card == null) {
+            val held = learning.singleOrNull()
+            if (held != null && held.id == heldRightId) {
+                learning.clear()
+                leftForLater++
+                comesBackHint = false
+            }
+            return null
+        }
         lastShownId = card.id
         return card
     }
@@ -217,9 +239,13 @@ class StudySession(
     /** Record the answered card. Steps that land before [endOfDay] come back this sitting. */
     fun answered(updated: Card, endOfDay: Long) {
         val before = learning.firstOrNull { it.id == updated.id }
+        val shown = before ?: main.firstOrNull { it.id == updated.id }
         val wasLearning = before != null
         remove(updated.id)
         val staysLearning = updated.state.inSteps && updated.dueAt < endOfDay
+        // A Right moves a card on a step; a Wrong puts it back to the first (a new card starts at step 0).
+        val stepBefore = if (shown?.state?.inSteps == true) shown.step ?: 0 else if (shown?.state == CardState.NEW) 0 else Int.MAX_VALUE
+        heldRightId = if (staysLearning && (updated.step ?: 0) > stepBefore) updated.id else null
         if (staysLearning) {
             learning.add(updated)
             learning.sortBy { it.dueAt }
@@ -243,6 +269,7 @@ class StudySession(
             main.addFirst(card)
         }
         lastShownId = null
+        heldRightId = null
     }
 
     /** Take a card out of this sitting, as when its word is reset or suspended mid-review. */

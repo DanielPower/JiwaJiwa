@@ -143,9 +143,15 @@ Study and scheduling:
 - The review wait screen shows only when every card left is still in its
   learning steps (nothing new or due remains), so it has one job: "Next card
   in about 5 minutes" (hours past an hour, never 0), a line saying how many
-  cards you just learned come back then and that everything else is done, and
-  one main button, "Done for now" (Home). It scrolls at large text and never
-  truncates (core-free `waitTitle`, `waitLine`; #878).
+  cards from this sitting come back then and that everything else is done, and
+  one main button, "Done for now" (Home), with the card's Undo at the top
+  right while the last answer can be taken back (#1295). It scrolls at large
+  text and never truncates (core-free `waitTitle`, `waitLine`; #878).
+- A card is never asked twice in a row. With no other card to go between, a
+  miss waits for its learning step on the wait screen, and a first Right ends
+  the sitting (Done for now), leaving the card due for the next sitting
+  (#1291; core `StudySession.next`, `leftForLater`; the done screen's line
+  "1 card you're learning comes back for another look later.").
 - "Study more" pulls every schedule one day earlier (a `daysAhead` counter)
   and adds another day's worth of production cards for today. On "Done for
   today" Home is the main button and Study more the quieter one, and its line

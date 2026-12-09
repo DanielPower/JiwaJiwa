@@ -287,6 +287,102 @@ class SessionTest {
     }
 
     @Test
+    fun `a missed last card waits for its step instead of coming straight back`() {
+        val now = at("2026-10-10T20:00")
+        val endOfDay = clock.startOf(clock.dayOf(now) + 1)
+        val reviewer = Reviewer(Fsrs(), clock)
+        val card = reviewer.introduce(newCard(1), now - 86_400_000L)
+        val session = StudySession(emptyList(), emptyList(), listOf(card))
+
+        val shown = session.next(now)!!
+        val missed = reviewer.answer(shown, WordProgress(1), false, now + 5_000)
+        session.answered(missed.card, endOfDay)
+        // Due again in a minute, inside the learn-ahead window, but it was just shown: the sitting waits.
+        assertNull(session.next(now + 6_000))
+        assertEquals(missed.card.dueAt, session.nextLearningDue)
+        assertEquals(1, session.learningRemaining)
+
+        // Once its step falls due (the wait screen refreshes then), it comes back.
+        val back = session.next(missed.card.dueAt)!!
+        assertEquals(1, back.id)
+        val right = reviewer.answer(back, missed.progress, true, missed.card.dueAt + 5_000)
+        session.answered(right.card, endOfDay)
+        // A Right that keeps it in learning isn't asked again either: it's left for the next sitting, which ends this one.
+        assertTrue(right.card.state.inSteps)
+        assertNull(session.next(missed.card.dueAt + 6_000))
+        assertTrue(session.isEmpty())
+        assertNull(session.nextLearningDue)
+        assertEquals(1, session.leftForLater)
+    }
+
+    @Test
+    fun `a new card answered right as the last card is left for the next sitting`() {
+        val now = at("2026-10-10T20:00")
+        val endOfDay = clock.startOf(clock.dayOf(now) + 1)
+        val reviewer = Reviewer(Fsrs(), clock)
+        val session = StudySession(emptyList(), listOf(newCard(1)), emptyList())
+        val shown = session.next(now)!!
+        session.answered(reviewer.answer(shown, WordProgress(1), true, now).card, endOfDay)
+        assertNull(session.next(now + 1_000))
+        assertTrue(session.isEmpty())
+        assertEquals(1, session.leftForLater)
+    }
+
+    @Test
+    fun `a new card missed as the last card waits for its step`() {
+        val now = at("2026-10-10T20:00")
+        val endOfDay = clock.startOf(clock.dayOf(now) + 1)
+        val reviewer = Reviewer(Fsrs(), clock)
+        val session = StudySession(emptyList(), listOf(newCard(1)), emptyList())
+        val shown = session.next(now)!!
+        val missed = reviewer.answer(shown, WordProgress(1), false, now).card
+        session.answered(missed, endOfDay)
+        assertNull(session.next(now + 1_000))
+        assertEquals(missed.dueAt, session.nextLearningDue)
+        assertEquals(0, session.leftForLater)
+    }
+
+    @Test
+    fun `a right answer with another learning card further off waits for that card, then asks both`() {
+        // Only the last card left is let go: with another still to come, the wait screen shows and both come back.
+        val now = at("2026-10-10T20:00")
+        val endOfDay = clock.startOf(clock.dayOf(now) + 1)
+        val a = Card(id = 1, wordId = 1, direction = Direction.RECOGNITION, state = CardState.LEARNING, step = 0, dueAt = now)
+        val b = Card(id = 2, wordId = 2, direction = Direction.RECOGNITION, state = CardState.LEARNING, step = 0, dueAt = now + 30 * 60_000)
+        val session = StudySession(emptyList(), emptyList(), listOf(a, b))
+        assertEquals(1, session.next(now)!!.id)
+        session.answered(a.copy(step = 1, dueAt = now + 10 * 60_000), endOfDay)
+        assertNull(session.next(now + 1_000))
+        assertEquals(now + 10 * 60_000, session.nextLearningDue)
+        assertEquals(0, session.leftForLater)
+        assertEquals(1, session.next(now + 10 * 60_000)!!.id)
+    }
+
+    @Test
+    fun `a missed card comes back after another card when one is there`() {
+        val now = at("2026-10-10T20:00")
+        val endOfDay = clock.startOf(clock.dayOf(now) + 1)
+        val a = Card(id = 1, wordId = 1, direction = Direction.RECOGNITION, state = CardState.LEARNING, step = 0, dueAt = now - 1)
+        val b = Card(id = 2, wordId = 2, direction = Direction.RECOGNITION, state = CardState.LEARNING, step = 1, dueAt = now + 8 * 60_000)
+        val session = StudySession(emptyList(), emptyList(), listOf(a, b))
+
+        assertEquals(1, session.next(now)!!.id)
+        // Missed: due in a minute, before b, but b goes between.
+        session.answered(a.copy(dueAt = now + 60_000), endOfDay)
+        assertEquals(2, session.next(now + 1_000)!!.id)
+        session.answered(b.copy(state = CardState.REVIEW, step = null, dueAt = endOfDay + 86_400_000L), endOfDay)
+        assertEquals(1, session.next(now + 2_000)!!.id, "with another card between, it's taken in the learn-ahead window as before")
+    }
+
+    @Test
+    fun `a new session shows a learning card in the learn-ahead window at once`() {
+        // "Done for now", then Review again: the learner asked, so the card that waited is shown.
+        val now = at("2026-10-10T20:00")
+        val soon = Card(id = 9, wordId = 9, direction = Direction.RECOGNITION, state = CardState.LEARNING, step = 0, dueAt = now + 60_000)
+        assertEquals(9, StudySession(emptyList(), emptyList(), listOf(soon)).next(now)!!.id)
+    }
+
+    @Test
     fun `steps that land after the end of the day leave the sitting`() {
         val now = at("2026-10-11T03:50")
         val endOfDay = clock.startOf(clock.dayOf(now) + 1)
