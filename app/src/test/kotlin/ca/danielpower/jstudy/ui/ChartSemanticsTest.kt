@@ -46,7 +46,7 @@ class ChartSemanticsTest {
 
     @Test
     fun `the study days are one item with no buttons`() {
-        show { Box(Modifier.width(317.dp)) { StudyHeatmap(mapOf(today - 1 to 3), setOf(today), today) } }
+        show { Box(Modifier.width(317.dp)) { StudyHeatmap(mapOf(today - 1 to 3), setOf(today), emptySet(), today) } }
         compose.onNodeWithContentDescription("Chart: 2 study days in the last 20 weeks").assertExists()
         compose.onAllNodes(hasClickAction()).assertCountEquals(0)
         compose.onNodeWithText("Some reading today").assertExists()
@@ -56,7 +56,7 @@ class ChartSemanticsTest {
 
     @Test
     fun `a tap between squares picks the nearest day`() {
-        show { Box(Modifier.width(317.dp)) { StudyHeatmap(mapOf(today - 7 to 3), emptySet(), today) } }
+        show { Box(Modifier.width(317.dp)) { StudyHeatmap(mapOf(today - 7 to 3), emptySet(), emptySet(), today) } }
         // The gap just right of last Saturday's square, nearer to it than to today's.
         compose.onNodeWithContentDescription("Chart: 1 study day in the last 20 weeks").performTouchInput {
             click(Offset((18 * 16 + 13.5f).dp.toPx(), (6 * 16 + 6).dp.toPx()))
@@ -85,7 +85,7 @@ class ChartSemanticsTest {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Column(Modifier.width(317.dp)) {
                     Bars(List(30) { it to it }, Color.Black, picked, "the bars") { picked = it }
-                    StudyHeatmap(mapOf(today - 7 to 3), emptySet(), today)
+                    StudyHeatmap(mapOf(today - 7 to 3), emptySet(), emptySet(), today)
                 }
             }
         }
@@ -100,11 +100,20 @@ class ChartSemanticsTest {
 
     @Test
     fun `the study day line counts answers and never chapters`() {
-        assertEquals("13 answers and some reading today", studyDayLine(13, true, "today", learnsKana = false))
-        assertEquals("1 answer today", studyDayLine(1, false, "today", learnsKana = true))
-        assertEquals("Some reading today", studyDayLine(0, true, "today", learnsKana = false))
-        assertEquals("No answers today", studyDayLine(0, false, "today", learnsKana = false))
-        assertEquals("No word answers today", studyDayLine(0, false, "today", learnsKana = true))
+        assertEquals("13 answers and some reading today", studyDayLine(13, read = true, kana = false, "today"))
+        assertEquals("1 answer today", studyDayLine(1, read = false, kana = false, "today"))
+        assertEquals("13 answers, some kana and some reading today", studyDayLine(13, read = true, kana = true, "today"))
+        assertEquals("Some kana and some reading today", studyDayLine(0, read = true, kana = true, "today"))
+        assertEquals("Some kana today", studyDayLine(0, read = false, kana = true, "today"))
+        assertEquals("Some reading today", studyDayLine(0, read = true, kana = false, "today"))
+        assertEquals("Nothing studied today", studyDayLine(0, read = false, kana = false, "today"))
+    }
+
+    @Test
+    fun `a day of kana alone is a study day on the map`() {
+        show { Box(Modifier.width(317.dp)) { StudyHeatmap(emptyMap(), emptySet(), setOf(today), today) } }
+        compose.onNodeWithContentDescription("Chart: 1 study day in the last 20 weeks").assertExists()
+        compose.onNodeWithText("Some kana today").assertExists()
     }
 
     @Test
