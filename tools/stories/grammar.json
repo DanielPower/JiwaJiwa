@@ -30,14 +30,16 @@
     "id": "da", "title": "だ / です", "title_en": "Is", "points": ["desu", "na"],
     "unmet": ["きれいな部屋", "きれい", "きれいだ", "高い", "多い", "高い。", "高いよ", "高いだ"],
     "unmet_why": "Class examples: how a na-adjective and an i-adjective take だ, shown before the stories bring them in.",
-    "summary": "だ ends a sentence that says what something is: 日本だ, it's Japan. Friends say だ or drop it; strangers and staff say です.",
+    "summary": "だ ends a sentence that says what something is: 日本だ, it's Japan.",
     "parts": [
       ["日本だ。", "It's Japan."],
-      "だ comes last. Friends often drop it; a question never has it: 成田？",
+      "だ comes last, like \"is\" at the end of the sentence.",
       ["ついに、日本だ！", "Japan, at last!"],
-      "です is polite だ. Before a noun, a describing word like きれい takes な: きれいな部屋, a beautiful room."
+      "Before a noun, a describing word like きれい takes な: きれいな部屋, a beautiful room."
     ],
     "more": [
+      "Friends often drop だ, and a question never has it: 成田？, Narita?",
+      "です is polite だ: strangers and staff say it.",
       "Words like きれい that take な before a noun are called na-adjectives. きれい ends in い but works like a noun: きれいだ, きれいな部屋.",
       "だ never follows an i-adjective (高い, 多い): say 高い。 or 高いよ, not 高いだ.",
       "Past: 成田だった, it was Narita."
@@ -72,8 +74,8 @@
   },
   {
     "id": "nai", "title": "～ない", "title_en": "Not", "points": ["nai"],
-    "unmet": ["来る", "来ない", "いる", "食べる", "食べない", "買う", "買わない", "する", "しない", "ある", "ない", "いい", "よくない", "帰る", "帰らない", "知る", "知らない", "入る", "入らない"],
-    "unmet_why": "Class examples and irregular negatives (しない, 来ない, よくない, ある's ない) every learner needs, shown before the stories bring them in.",
+    "unmet": ["いる", "食べる", "食べない", "買う", "買わない", "する", "しない", "ある", "ない", "いい", "よくない", "帰る", "帰らない", "知る", "知らない", "入る", "入らない"],
+    "unmet_why": "Class examples and irregular negatives (しない, よくない, ある's ない) every learner needs, shown before the stories bring them in.",
     "summary": "～ない on a verb says you don't do it: わかる, understand; わからない, don't understand. It's the plain form friends use.",
     "parts": [
       ["わからない。", "I don't know."],
@@ -104,7 +106,7 @@
       ["うん、アレックスだよ！", "Yeah, I'm Alex!"],
       "な is said half to yourself, like \"huh\".",
       ["大きいな。", "It's big, huh."],
-      "Friends also say ね, asking for a nod, \"isn't it?\" (大きいね), and でしょ？, expecting a yes, \"right?\" (大きいでしょ？)."
+      "Friends also say ね, \"isn't it?\" (大きいね), and でしょ, \"right?\" (大きいでしょ？)."
     ],
     "more": [
       "ね assumes the listener sees it the same way; な is ね said to yourself. でしょ goes further: you knew it, and you're checking they see it too.",

@@ -4,10 +4,10 @@
   "paragraphs": [
     [["大きい駅だ。", "What a huge station."]],
     [["すみません、下北沢は？", "\"Excuse me, which way is Shimokitazawa?\" I ask a man."]],
-    [["男の人|「あっち、あっち。」", "\"That way, that way.\" He points left."]],
+    [["男の人|「あっち。」", "\"That way.\" He points left."]],
     {"note": "A small っ doubles the sound after it: あっち is said acchi, with a short pause before the ch."},
-    [["すみません、下北沢は？", "I ask a woman too: \"Excuse me, which way is Shimokitazawa?\""]],
-    [["女の人|「下北沢は…あっち。」", "\"Shimokitazawa is… that way.\" She points right."]],
-    [["あっち？", "That way?"], ["あっち？", "Or that way?"], ["…あっちだ！", "…That way, then!"]]
+    [["すみません、下北沢は？", "I ask a woman too."]],
+    [["女の人|「あっち。」", "\"That way.\" She points right."]],
+    [["…？", "…?"]]
   ]
 }

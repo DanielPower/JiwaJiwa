@@ -307,8 +307,8 @@ internal val PARAGRAPH_GAP = 16.dp
 /** Tall enough for a word's first meaning or two and its buttons; the rest scrolls. */
 private val PANE_HEIGHT = 160.dp
 
-/** Under the word warm-up 1 opens on its own (#843). */
-internal const val TAP_INTRO = "Tap any word to see what it means."
+/** Under the word warm-up 1 opens on its own (#843); its note is the first 注 a newcomer meets (#1292). */
+internal const val TAP_INTRO = "Tap any word to see what it means, and 注 for a note."
 
 /** A warm-up sentence's English under it: a little over half the text's size, and the room after it (#843). */
 internal const val GLOSS_RATIO = 0.6f
