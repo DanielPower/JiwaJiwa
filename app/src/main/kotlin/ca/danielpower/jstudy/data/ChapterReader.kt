@@ -219,7 +219,7 @@ internal class ChapterReader(
     fun paragraphs(story: StoryRef): List<List<ReadingWord>> = text(story.pathId)
 
     /** Page [pathId]'s speakers in its [body] as words, a paragraph each ([Speech.labels]). */
-    private fun labels(pathId: String, body: String): List<List<ReadingWord>?> = Speech.labels(body, text(Speech.labelsId(pathId)))
+    fun labels(pathId: String, body: String): List<List<ReadingWord>?> = Speech.labels(body, text(Speech.labelsId(pathId)))
 
     /** The paragraphs of words the story tools read for [id]: a page, or a grammar page's runs. */
     fun text(id: String): List<List<ReadingWord>> = texts[id]
@@ -324,19 +324,31 @@ internal class ChapterReader(
         val unread = kanaState().unread
         val ids = lines.values.flatMap { (words, label) -> words + label.orEmpty() }.mapNotNullTo(HashSet()) { it.wordId }
         // The reader's own furigana rule, over these lines' words.
-        val reading = StoryReading(
+        val reading = lineReading(ids)
+        return lines.mapValues { (_, line) ->
+            val (words, label) = line
+            val said = (label.orEmpty() + words).joinToString("") { it.said() }
+            LinePreview(kanaLine(words, reading::showsFurigana, label), romajiLine(words, unread, label), said)
+        }.filterValues { it.said.isNotEmpty() }
+    }
+
+    /**
+     * A reading with no text, only what decides how the reader draws a word for you: its furigana
+     * ([StoryReading.showsFurigana]) and romaji over the kana not practised. For lines shown outside a
+     * chapter: a list's first lines, a word page's "In your stories".
+     */
+    fun lineReading(ids: Collection<Long>): StoryReading {
+        val kana = kanaState()
+        return StoryReading(
             story = SavedStory(0, "", "", ""),
             paragraphs = emptyList(),
             words = dictionary.words(ids),
             statuses = store.wordStatuses(),
             metReadings = store.metReadings(ids),
             grammarReadable = paths.grammarKnewBefore() + paths.grammarReadEnough(),
+            unreadKana = kana.unread,
+            unclearKana = kana.unclear,
         )
-        return lines.mapValues { (_, line) ->
-            val (words, label) = line
-            val said = (label.orEmpty() + words).joinToString("") { it.said() }
-            LinePreview(kanaLine(words, reading::showsFurigana, label), romajiLine(words, unread, label), said)
-        }.filterValues { it.said.isNotEmpty() }
     }
 
     fun readerPlace(): ReaderPlace? {
