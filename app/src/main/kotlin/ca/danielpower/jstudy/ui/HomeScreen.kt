@@ -139,7 +139,7 @@ fun HomeScreen(d: Dashboard, vm: AppViewModel) {
             HomeHeader(d.today, vm::openSettings)
             NextCard(d, vm)
             StreakWeek(d.activeDays, d.streak, d.today)
-            WordsSection(d.words, d.waiting, d.afterWarmUps?.let { storyChapter(it.chapter) }, studied = d.activeDays.isNotEmpty())
+            WordsSection(d.words, d.waiting, d.afterWarmUps?.let { storyChapter(it.chapter) }, studied = d.activeDays.isNotEmpty(), kana = d.kanaSoFar)
             // The version keeps close to Recent rather than taking a gap of its own.
             Column {
                 RecentSection(d, vm)
@@ -964,9 +964,12 @@ internal fun noWordsLine(afterWarmUps: String?, levelOnly: Boolean = false): Str
     if (afterWarmUps == null && levelOnly) "Words you learn or review will show here."
     else "Your words will show here once you've read ${afterWarmUps ?: "your first story"}."
 
+/** Under "15 kana so far", before any word: the kana are the progress until a story brings words in (#1447). */
+internal fun kanaWordsLine(afterWarmUps: String?): String = "Words start with ${afterWarmUps ?: "your first story"}."
+
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-private fun WordsSection(words: List<WordDay>, waiting: String?, afterWarmUps: String?, studied: Boolean) {
+private fun WordsSection(words: List<WordDay>, waiting: String?, afterWarmUps: String?, studied: Boolean, kana: Int) {
     var all by rememberSaveable { mutableStateOf(false) }
     // Level-filled and imported words aren't in the counts until you meet them, so this line keeps the level you picked from looking ignored.
     @Composable
@@ -987,6 +990,32 @@ private fun WordsSection(words: List<WordDay>, waiting: String?, afterWarmUps: S
             RangeToggle(all) { all = it }
         }
         val last = words.lastOrNull()
+        if ((last == null || last.seen == 0) && kana > 0) {
+            // In ink, as the totals are once words come: a kana has no colour of its own (#1447).
+            Column(
+                Modifier.fillMaxWidth().dashedOutline(MaterialTheme.colorScheme.outlineVariant, 4.dp).padding(horizontal = 20.dp, vertical = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    buildAnnotatedString {
+                        withStyle(SpanStyle(fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurface)) { append("$kana") }
+                        append(" kana so far")
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    lineHeight = 24.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    kanaWordsLine(afterWarmUps),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            Waiting()
+            return@Column
+        }
         if (last == null || last.seen == 0) {
             Text(
                 noWordsLine(afterWarmUps, levelOnly = studied && waiting != null),
@@ -1189,7 +1218,9 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
                 KeySwatch(indigo, "grammar")
             }
         }
-        if (d.recent.isEmpty()) {
+        if (d.recent.isEmpty() && d.recentKana.isNotEmpty()) {
+            RecentKana(d.recentKana) { vm.openDictionary(kana = true) }
+        } else if (d.recent.isEmpty()) {
             Text(
                 "Nothing new yet. Words and grammar you meet in stories show up here.",
                 style = MaterialTheme.typography.bodySmall,
@@ -1274,6 +1305,34 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
                     if (expanded) Chip("Show less", null, muted, MaterialTheme.colorScheme.outlineVariant, reserve = reserve) { expanded = false }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Before any word, the week's kana as chips in plain ink, newest first (#1447): vermilion is for words and indigo
+ * for grammar. Two lines at most, then +N, as the words' row does. Each opens the kana chart.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RecentKana(kana: List<String>, onOpen: () -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val ink = MaterialTheme.colorScheme.onSurface
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val border = MaterialTheme.colorScheme.outlineVariant
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val measurer = rememberTextMeasurer()
+        val chipText = MaterialTheme.typography.bodyMedium.copy(fontFamily = Gothic)
+        val density = LocalDensity.current
+        val shown = if (expanded) kana.size else with(density) {
+            val chrome = (2 * 8 + 2 + 1).dp.toPx()
+            fun width(text: String) = measurer.measure(text, chipText).size.width + chrome
+            Recent.fitting(kana.map(::width), constraints.maxWidth.toFloat(), 6.dp.toPx(), RECENT_LINES) { hidden -> width("+$hidden") }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (k in kana.take(shown)) Chip(k, "Kana", ink, border, onClick = onOpen)
+            if (shown < kana.size) Chip("+${kana.size - shown}", null, muted, border) { expanded = true }
+            if (expanded) Chip("Show less", null, muted, border) { expanded = false }
         }
     }
 }
