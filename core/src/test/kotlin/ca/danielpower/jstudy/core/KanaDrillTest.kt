@@ -476,6 +476,42 @@ class KanaDrillTest {
         assertEquals(KanaStage.NEW, state.stage("ア"))
     }
 
+    @Test
+    fun `setup tells a hiragana reader about katakana alone, with a katakana word`() {
+        val plan = KanaKnown.HIRAGANA.plan!!
+        assertTrue(plan.line.startsWith("You'll learn katakana, about 5 to 8 new kana a day."), plan.line)
+        assertEquals(listOf("ユ" to "yu", "キ" to "ki"), Romaji.split(plan.example))
+        val beginner = KanaKnown.NONE.plan!!
+        assertTrue(beginner.line.startsWith("You'll learn 15 new kana on the first day, 12 on the second, then about 8 a day."), beginner.line)
+        assertEquals("ついに", beginner.example)
+        assertNull(KanaKnown.BOTH.plan)
+    }
+
+    @Test
+    fun `a hiragana reader gets 5 to 8 new kana a day, as setup says`() {
+        var state = KanaState(KanaKnown.HIRAGANA, emptyMap())
+        val days = ArrayList<Int>()
+        var on = day
+        while (state.nextSet(on) != null) {
+            val kana = state.todaysSets(on).flatMap { it.kana }
+            days += kana.size
+            state = state.met(on, kana)
+            on++
+        }
+        assertEquals(listOf(5, 8, 8, 6, 5), days.take(5))
+        // All but one day near the very end, the four of ティ's row.
+        assertEquals(listOf(4), days.filter { it !in 5..8 })
+    }
+
+    @Test
+    fun `the katakana lesson says again only to someone who learned hiragana here`() {
+        assertTrue(none().katakanaRowsLine().startsWith("Again, a row a day, or two short ones, starting with アイウエオ."))
+        for (known in listOf(KanaKnown.HIRAGANA, KanaKnown.BOTH)) {
+            val line = KanaState(known, emptyMap()).katakanaRowsLine()
+            assertTrue(line.startsWith("A row a day, or two short ones, starting with アイウエオ."), line)
+        }
+    }
+
     /** Answers every question right, quickly, and returns the progress. */
     private fun drill(session: KanaSession, wrongFirst: Set<String> = emptySet(), millis: Long = 1000): Map<String, KanaProgress> {
         val missed = HashSet<String>()

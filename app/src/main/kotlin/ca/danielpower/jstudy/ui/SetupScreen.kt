@@ -55,9 +55,9 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.KanaKnown
-import ca.danielpower.jstudy.core.KanaRules
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.ReadLevel
+import ca.danielpower.jstudy.core.Romaji
 
 /** First run, a page at a time: welcome, kana, your level, reading direction, what you like to read, reminder. */
 @Composable
@@ -175,13 +175,9 @@ private fun ColumnScope.KanaPage(state: Screen.Setup, vm: AppViewModel) {
     Example("あい", "Hiragana", "Endings, small words, most of a sentence.")
     Example("アイ", "Katakana", "Names and words from other languages.")
     if (!large) KanaQuestion(state, vm)
-    if (state.kana == KanaKnown.HIRAGANA || state.kana == KanaKnown.NONE) {
-        Help(
-            "You'll learn ${KanaRules.allowance(0)} new kana on the first day, ${KanaRules.allowance(1)} on the second, " +
-                "then about ${KanaRules.NEW_PER_DAY} a day. Until you've practiced a kana, stories " +
-                "write its sound above it in English letters, called romaji.",
-        )
-        RomajiExample()
+    state.kana?.plan?.let {
+        Help(it.line)
+        RomajiExample(it.example)
     }
 }
 
@@ -200,10 +196,10 @@ internal fun KanaKnownChips(selected: KanaKnown?, onSelect: (KanaKnown) -> Unit)
     }
 }
 
-/** つい に with its romaji over it while new, then plain once practised. Romaji takes its word's colour, as in stories. */
+/** [text] with its romaji over it while new, then plain once practised. Romaji takes its word's colour, as in stories. */
 @Composable
-private fun RomajiExample() {
-    val word = listOf("つ" to "tsu", "い" to "i", "に" to "ni")
+private fun RomajiExample(text: String) {
+    val word = Romaji.split(text)
     val large = largeText()
     val before: @Composable () -> Unit = {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
