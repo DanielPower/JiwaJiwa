@@ -136,10 +136,14 @@ Study and scheduling:
   a review schedule to match, first due on a random day in that interval.
   The page keeps Suspend and Reset progress.
 - The due count (Home, the Review badge, Today, the Stats forecast's first day)
-  counts a learning card only when it's due now or within the 20-minute
-  learn-ahead window a sitting uses (`StudySession.LEARN_AHEAD_MILLIS`), so
-  "Review 41 due" never ends at the wait screen; learning cards further off
-  stay in tomorrow's forecast (#940).
+  counts a learning card only once it's due (`Repository.learningCountedBy`,
+  #1297), so "Review 41 due" never ends at the wait screen (#940), and a card
+  a sitting just left for later isn't offered again straight away. The
+  20-minute learn-ahead window (`StudySession.LEARN_AHEAD_MILLIS`) is for
+  keeping a sitting going, not for counting: inside one it shows a learning
+  card due that soon. A learning card due later today shows up in the count
+  once its time comes (Home recounts when it's opened or returned to);
+  learning cards not due today stay in tomorrow's forecast.
 - The review wait screen shows only when every card left is still in its
   learning steps (nothing new or due remains), so it has one job: "Next card
   in about 5 minutes" (hours past an hour, never 0), a line saying how many

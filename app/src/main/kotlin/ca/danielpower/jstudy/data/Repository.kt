@@ -257,7 +257,7 @@ class Repository internal constructor(
         val reviewsDue: Int,
         val reviews: Int,
         val learning: Int,
-        /** The learning cards due now or within the learn-ahead window: the ones a sitting would show (#940). */
+        /** The learning cards due by now ([learningCountedBy]). */
         val learningNow: Int,
         /** Story words' English → Japanese cards waiting, and how many today's new-word limit takes. */
         val storyWaiting: Int,
@@ -271,6 +271,15 @@ class Repository internal constructor(
     ) {
         val queue get() = Queue(story + fill.production, learningNow, reviews + fill.reviews, reviewsDue + fill.reviews)
     }
+
+    /**
+     * The one definition of a learning card counted as due, for Home, the Review badge, Today and the
+     * forecast's first day: due by [now] (#1297). The learn-ahead window ([StudySession.LEARN_AHEAD_MILLIS])
+     * only keeps a sitting going; outside one, a learning card due later today counts once its time comes,
+     * so a card a sitting just left for later (#1291) isn't offered again straight away. Never further
+     * off than a sitting shows, so a count never ends at the wait screen (#940).
+     */
+    private fun learningCountedBy(now: Long): Long = now
 
     private fun plan(settings: StudySettings, clock: StudyClock, now: Long, ahead: StudyAhead = ahead()): Plan {
         // Home asks for the same queue several times (its card, the pace, reviews past the limit, the badge): worked
@@ -299,7 +308,7 @@ class Repository internal constructor(
             "SELECT COUNT(*) FROM card WHERE state IN (?, ?) AND suspended = 0 AND due_at <= ?",
             CardState.LEARNING.value,
             CardState.RELEARNING.value,
-            now + StudySession.LEARN_AHEAD_MILLIS,
+            learningCountedBy(now),
         )
         // New words come from the story path, so only unlocked production cards wait here.
         fun newWaiting(filled: Boolean) = store.count(
@@ -1115,7 +1124,7 @@ class Repository internal constructor(
         fun learning(state: CardState, steps: String) = store.count(
             "SELECT COUNT(*) FROM card WHERE state = ? AND $steps AND suspended = 0 AND due_at <= ?",
             state.value,
-            now + StudySession.LEARN_AHEAD_MILLIS,
+            learningCountedBy(now),
         )
         val stepped = learning(CardState.LEARNING, "step >= 1")
         val relearning = learning(CardState.RELEARNING, "1")

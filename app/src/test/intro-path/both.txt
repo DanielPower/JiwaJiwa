@@ -9,7 +9,7 @@ Day 1
     Read Arrival 3 · Which way? (arrival/which-way): lesson が; 3 new cards: 人 多い 駅; furigana on 6 of 6
     Home: next Arrival 4 · Out the window (3 new words) · or review 8 due
     Reviews (from the "or" line): 18 right, 4 wrong; done, 1 learning left for later
-    Home: next Arrival 4 · Out the window (3 new words) · or review 1 due
+    Home: next Arrival 4 · Out the window (3 new words)
   19:00
     Home: next Arrival 4 · Out the window (3 new words) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done
@@ -25,7 +25,7 @@ Day 2
     Read Arrival 6 · That way (tokyo-mountains/tokyo-mountains): 2 new cards: すみません あっち; furigana on 4 of 4
     Home: lesson Arrival 7 · Lost (3 new words, lesson ～ない) · or review 12 due
     Reviews (from the "or" line): 20 right, 5 wrong; done, 1 learning left for later
-    Home: lesson Arrival 7 · Lost (3 new words, lesson ～ない) · or review 1 due
+    Home: lesson Arrival 7 · Lost (3 new words, lesson ～ない)
   19:00
     Home: lesson Arrival 7 · Lost (3 new words, lesson ～ない) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done
@@ -55,7 +55,7 @@ Day 4
     Read Arrival 12 · Wrong room (wrong-room/wrong-room): 1 new card: カタカナ; furigana on 10 of 10
     Home: next Arrival 13 · Hungry (3 new words) · or review 10 due
     Reviews (from the "or" line): 18 right, 5 wrong; done, 1 learning left for later
-    Home: next Arrival 13 · Hungry (3 new words) · or review 1 due
+    Home: next Arrival 13 · Hungry (3 new words)
   19:00
     Home: next Arrival 13 · Hungry (3 new words) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done
@@ -71,7 +71,7 @@ Day 5
     Read Arrival 15 · Past the konbini (midnight-konbini/midnight-konbini): 0 new cards; furigana on 3 of 3
     Home: lesson Ramen Night 1 · The ticket machine (3 new words, lesson を) · or review 18 due
     Reviews (from the "or" line): 25 right, 6 wrong; done, 1 learning left for later
-    Home: lesson Ramen Night 1 · The ticket machine (3 new words, lesson を) · or review 1 due
+    Home: lesson Ramen Night 1 · The ticket machine (3 new words, lesson を)
   19:00
     Home: lesson Ramen Night 1 · The ticket machine (3 new words, lesson を) · or review 1 due
     Reviews (from the "or" line): 0 right, 1 wrong; waits 1 min for 1 learning
@@ -87,7 +87,7 @@ Day 6
     Read Ramen Night 3 · Which one? (ramen-night/which-one): lesson も; 3 new cards: 卵 これ ビール; furigana on 17 of 17
     Home: next Ramen Night 4 · Slurp (3 new words) · or review 24 due
     Reviews (from the "or" line): 36 right, 8 wrong; done, 1 learning left for later
-    Home: next Ramen Night 4 · Slurp (3 new words) · or review 1 due
+    Home: next Ramen Night 4 · Slurp (3 new words)
   19:00
     Home: next Ramen Night 4 · Slurp (3 new words) · or review 1 due
     Reviews (from the "or" line): 0 right, 1 wrong; waits 1 min for 1 learning
@@ -107,7 +107,7 @@ Day 7
   19:00
     Home: next The Share House 1 · Morning (3 new words) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
-    Home: next The Share House 1 · Morning (3 new words) · or review 1 due
+    Home: next The Share House 1 · Morning (3 new words)
   End of day 7: 49 words started
 Day 8
   09:00
@@ -119,7 +119,7 @@ Day 8
     Read The Share House 3 · Coffee (share-house/coffee): 3 new cards: コーヒー 飲む ありがとう; furigana on 9 of 9
     Home: next The Share House 4 · Alex's coffee (0 new words) · or review 35 due
     Reviews (from the "or" line): 49 right, 12 wrong; done, 1 learning left for later
-    Home: next The Share House 4 · Alex's coffee (0 new words) · or review 1 due
+    Home: next The Share House 4 · Alex's coffee (0 new words)
   19:00
     Home: next The Share House 4 · Alex's coffee (0 new words) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done
@@ -135,7 +135,7 @@ Day 9
     Read The Share House 6 · Day one (share-house/the-interview): 3 new cards: はい おいしい お願いします; furigana on 14 of 14
     Home: lesson The Share House 7 · First shift (2 new words, lesson ～て / ～てください) · or review 27 due
     Reviews (from the "or" line): 39 right, 10 wrong; done, 1 learning left for later
-    Home: lesson The Share House 7 · First shift (2 new words, lesson ～て / ～てください) · or review 1 due
+    Home: lesson The Share House 7 · First shift (2 new words, lesson ～て / ～てください)
   19:00
     Home: lesson The Share House 7 · First shift (2 new words, lesson ～て / ～てください) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done
@@ -169,7 +169,7 @@ Day 11
   19:00
     Home: lesson The Share House 13 · Laundry day (3 new words, lesson ～てる / ～ている) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
-    Home: lesson The Share House 13 · Laundry day (3 new words, lesson ～てる / ～ている) · or review 1 due
+    Home: lesson The Share House 13 · Laundry day (3 new words, lesson ～てる / ～ている)
   End of day 11: 79 words started
 Day 12
   09:00
@@ -195,7 +195,7 @@ Day 13
     Read The Share House 18 · A call from home (share-house/a-call-from-home): 3 new cards: 電話 母 元気; furigana on 20 of 20
     Home: next The Share House 19 · Summer (3 new words) · or review 37 due
     Reviews (from the "or" line): 48 right, 12 wrong; done, 1 learning left for later
-    Home: next The Share House 19 · Summer (3 new words) · or review 1 due
+    Home: next The Share House 19 · Summer (3 new words)
   19:00
     Home: next The Share House 19 · Summer (3 new words) · or review 1 due
     Reviews (from the "or" line): 0 right, 1 wrong; waits 1 min for 1 learning
@@ -213,7 +213,7 @@ Day 14
     Read The Share House 21 · The stalls (share-house/the-stalls): lesson これ / それ / あれ / どれ; 3 new cards: あれ あそこ どれ; furigana on 11 of 11
     Home: next The Share House 22 · Fireworks (3 new words) · or review 9 due
     Reviews (from the "or" line): 20 right, 5 wrong; done, 1 learning left for later
-    Home: next The Share House 22 · Fireworks (3 new words) · or review 1 due
+    Home: next The Share House 22 · Fireworks (3 new words)
   19:00
     Home: next The Share House 22 · Fireworks (3 new words) · or review 1 due
     Reviews (from the "or" line): 0 right, 1 wrong; waits 1 min for 1 learning
@@ -235,7 +235,7 @@ Day 15
   19:00
     Home: lesson The Share House 25 · Autumn (3 new words, lesson から) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
-    Home: lesson The Share House 25 · Autumn (3 new words, lesson から) · or review 1 due
+    Home: lesson The Share House 25 · Autumn (3 new words, lesson から)
   End of day 15: 110 words started
 Day 16
   09:00
@@ -265,7 +265,7 @@ Day 17
     Read New Housemate 1 · The new guy (new-housemate/the-new-guy): lesson ～んだ / ～の？; 3 new cards: 荷物 大学 いる; furigana on 32 of 32
     Home: next New Housemate 2 · Alex's room (3 new words) · or review 7 due
     Reviews (from the "or" line): 14 right, 4 wrong; done, 1 learning left for later
-    Home: next New Housemate 2 · Alex's room (3 new words) · or review 1 due
+    Home: next New Housemate 2 · Alex's room (3 new words)
   19:00
     Home: next New Housemate 2 · Alex's room (3 new words) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done
