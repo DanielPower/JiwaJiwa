@@ -9,7 +9,7 @@
     [["『この赤い鉛筆、覚えている？』", "\"Do you remember this red pencil?\""]],
     [["『ホノカちゃんが小さいとき、家族のみんなで会ったね。』", "\"When you were little, the whole family got together.\""], ["『私は、一人で座っていた。』", "\"I was sitting by myself.\""], ["『ホノカちゃんは、この鉛筆で、私の顔を描いた。』", "\"You drew my face with this pencil.\""], ["『それから、この鉛筆を私に貸した。』", "\"Then you lent it to me.\""], ["『私は、返さなかった。ごめんね。』", "\"I never gave it back. I'm sorry.\""], ["『ホノカちゃんの家は遠くて、会いに行かなかった。』", "\"Your home was far away, and I never went to see you.\""]],
     [["『借りた物は、返しに行く。返しに行く日は、また会う日。』", "\"Something borrowed, you go to give back. And the day you give it back is another day you meet.\""], ["『だから、私は、いつも何か借りた。』", "\"So I was always borrowing something.\""]],
-    [["『ホノカちゃんは、もう、みんなに会ったね。』", "\"By now, you've met them all.\""], ["『ウメちゃん、ヨシキくん、スズちゃん。』", "\"Ume-chan, Yoshiki-kun, Suzu-chan.\""], ["『みんな、私の大切な友達。』", "\"All of them, my dear friends.\"", {"senses": {"大切": 2}}], ["『今度は、ホノカちゃんの友達。』", "\"Now they're yours.\""]],
+    [["『ホノカちゃんは、もう、みんなに会ったね。』", "\"By now, you've met them all.\""], ["『ウメちゃん、ヨシキくん、スズちゃん。』", "\"Ume-chan, Yoshiki-kun, Suzu-chan.\""], ["『みんな、私の大切な友達。』", "\"All of them, my dear friends.\""], ["『今度は、ホノカちゃんの友達。』", "\"Now they're yours.\""]],
     [["『鉛筆、ありがとう。返すね。』", "\"Thank you for the pencil. Here it is back.\""], ["『ヨネおばさん』", "\"Aunt Yone.\""]],
     [["ホノカは、鉛筆を手に持った。", "Honoka held the pencil in her hand."], ["少し、思い出した。", "A little of it came back to her."]],
     [["たくさんの人と、大きい机。", "Lots of people, and a big table."], ["一人で座っている、静かな人。", "A quiet woman sitting by herself."], ["ホノカは、その人の顔を描いた。", "Honoka had drawn her face."]],
