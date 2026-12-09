@@ -202,6 +202,17 @@ data class KanaCounts(
     val held: Int = 0,
     /** How many of today's sets [new] and [held] are: each comes with its own lesson and intro to read (#1147). */
     val sets: Int = 0,
+    /**
+     * Kana of today's sets a break holds back ([KanaState.away], #1247), in [awaySets] sets: not promised, but
+     * the sitting goes on to them once its checks bring most of the break's kana back, so Home's time counts
+     * them as likely as that is (#1251).
+     */
+    val awayHeld: Int = 0,
+    val awaySets: Int = 0,
+    /** The break's kana not back yet that are among today's checks: each right first time counts. */
+    val awayChecks: Int = 0,
+    /** How many of [awayChecks] can be missed with the set still opening today; below 0, it can't. */
+    val awaySlack: Int = -1,
 ) {
     val due get() = new + check
 
@@ -567,7 +578,24 @@ data class KanaState(
         learning = toLearn.count { stage(it) == KanaStage.LEARNING },
         laterAt = laterChecks(today, now, tomorrow).minOrNull(),
         sets = if (setOpens(today, now) || setHeld(today, now)) todaysSets(today).size else 0,
-    )
+    ).let { counts -> awayHeld(today, now)?.let { (sets, checks, slack) ->
+        counts.copy(awayHeld = sets.sumOf { newIn(it).size }, awaySets = sets.size, awayChecks = checks, awaySlack = slack)
+    } ?: counts }
+
+    /**
+     * After a break, today's sets the sitting would go on to ([SittingPlan.awayHeld]), how many of the break's
+     * kana not back yet are checked today, and how many of those it can miss with the sets still opening
+     * ([KanaLapse.settled]). Null on any other day, or with nothing new left to learn.
+     */
+    private fun awayHeld(today: Long, now: Long): Triple<List<KanaSet>, Int, Int>? {
+        if (!away(today)) return null
+        val lapse = lapseFor(today) ?: return null
+        val sets = setsFor(today).takeIf { it.isNotEmpty() } ?: return null
+        val unsettled = lapse.kana.filter { t -> lapse.firstRight[t].orEmpty().none { it in lapse.day..today } }
+        val due = due(today, now).toSet()
+        val checks = unsettled.count { it in due }
+        return Triple(sets, checks, lapse.kana.size / 4 - (unsettled.size - checks))
+    }
 
     /** When each kana introduced [today] is next checked, for those still to come before [tomorrow]. */
     private fun laterChecks(today: Long, now: Long, tomorrow: Long): List<Long> = toLearn.mapNotNull { t ->

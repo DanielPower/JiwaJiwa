@@ -31,7 +31,7 @@ class KanaBreakTest {
      * from Home, and on into today's sets while the sitting goes on. Every answer is right and quick, except the
      * first ask today of any kana [miss] picks. Returns the progress after, and how the last sitting ended.
      */
-    private fun visit(start: KanaState, d: Long, miss: (String) -> Boolean = { false }): Pair<KanaState, AfterSitting.Done> {
+    private fun visit(start: KanaState, d: Long, asks: IntArray = IntArray(1), miss: (String) -> Boolean = { false }): Pair<KanaState, AfterSitting.Done> {
         val now = noon(d)
         var state = start.lapsedOn(d).takeIf { it.isNotEmpty() }?.let { start.copy(lapse = KanaLapse(d, it)) } ?: start
         val asked = HashSet<String>()
@@ -44,6 +44,7 @@ class KanaBreakTest {
             val firstRight = HashSet<String>()
             while (true) {
                 val q = session.next() ?: break
+                asks[0]++
                 val text = q.unit.text
                 val first = asked.add(text)
                 val wrong = first && miss(text)
@@ -178,5 +179,40 @@ class KanaBreakTest {
         val value = KanaLapse.format(day, setOf("あ", "きゃ"))
         assertEquals(day to setOf("あ", "きゃ"), KanaLapse.parse(value))
         assertEquals(null, KanaLapse.parse("nonsense"))
+    }
+
+    @Test
+    fun `Home's time after a break counts the day's set as likely as the checks bring it in`() {
+        val today = day + 4
+        val s = state(metOnDayOne, setOf(day))
+        val counts = s.counts(today, noon(today))
+        // Not promised on the card, but the sitting goes on to the s row once 8 of the 10 are right (#1251).
+        assertEquals(0, counts.new)
+        assertEquals(row("さ").size, counts.awayHeld)
+        assertEquals(1, counts.awaySets)
+        assertEquals(10, counts.awayChecks)
+        assertEquals(2, counts.awaySlack)
+        val pace = SittingPace.DEFAULT
+        // At 1 in 8 missed, two misses or fewer in ten: 88%.
+        assertEquals(0.881, pace.awayOpens(counts), 0.001)
+        val checksOnly = pace.seconds(counts.copy(awayHeld = 0, awaySets = 0), 0)
+        assertEquals(checksOnly + 0.881 * (5 * 3.592 * 4.625 + SittingPace.SET_PAGES_SECONDS), pace.seconds(counts, 0), 1.0)
+        // Answering everything right, the sitting asks the checks and the set's three rights each, as the estimate.
+        val asks = IntArray(1)
+        visit(s, today, asks)
+        val perfect = pace.copy(kanaMisses = 0.0)
+        assertEquals(1.0, perfect.awayOpens(counts))
+        assertEquals(asks[0] * 4.0 + SittingPace.SET_PAGES_SECONDS, perfect.seconds(counts, 0), 0.001)
+        // Seven right first time and the set waits: the next day needs two of the three back, and Home says so.
+        val seven = (row("あ") + row("か")).take(7).toSet()
+        val (after, _) = visit(s, today) { it !in seven }
+        val next = after.counts(today + 1, noon(today + 1))
+        assertEquals(3, next.awayChecks)
+        assertEquals(2, next.awaySlack)
+        // Brought back, nothing is held any more, and the set counts as new as before.
+        val (back, _) = visit(s, today)
+        assertEquals(0, back.counts(today, noon(today)).awayHeld)
+        // A day with no break counts nothing held.
+        assertEquals(0, state(metOnDayOne, setOf(day)).counts(day + 1, noon(day + 1)).awayHeld)
     }
 }
