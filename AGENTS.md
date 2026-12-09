@@ -1041,11 +1041,13 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   keeps the rest. A card's line is its genres, length and, once a reading
   level is picked, JLPT level ("Food · Everyday · 5 chapters · N4"). Genres
   are `genres.json`'s labels. The library's door asks "What do you like
-  to read?" once a story written for it opens (`genres_liked`; "Anything
-  is fine" skips, and "Pick what you like" under the label asks again).
-  Showing the sheet counts as asking (all genres until picked), so leaving
-  Read or swiping it away never brings it back (#874), and it opens whole,
-  never at half height (#829, as the lock sheets do);
+  to read?" once a story written for it opens (`genres_liked`), in a card
+  under the Library label, not a sheet over the tab (#1426): "Pick what you
+  like" opens the genres' sheet, and "Anything is fine" dismisses it (all
+  genres). The card stays until one of those or the sheet being closed,
+  then never comes back; after that "Pick what you like" under the label
+  opens the sheet again. The sheet opens whole, never at half height
+  (#829, as the lock sheets do);
   liking only ranks, nothing is hidden. Setup asks it too, after Reading
   direction, when the picked level already opens such a story (today N4
   and up; `Repository.libraryLevels`), with nothing ticked and Next saying
