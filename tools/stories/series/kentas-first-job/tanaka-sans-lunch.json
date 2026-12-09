@@ -1,19 +1,17 @@
 {
   "title": "Tanaka-san's lunch",
-  "plot": "Kenta learns what he may use at the office, and the one thing on Tanaka-san's desk he must not touch.",
+  "plot": "Kenta learns what he may do at his desk, and the one thing on Tanaka-san's desk he must not touch.",
   "paragraphs": [
-    [["朝だ。", "Morning."], ["田中さんは、もう仕事をしている。", "Tanaka's already working."]],
-    [["ケンタ|「おはようございます！」", "\"Good morning!\""], ["田中|「おはようございます。」", "\"Good morning.\""]],
-    [["ケンタ|「田中さん、この机、使ってもいいですか？」", "\"Tanaka-san, may I use this desk?\""]],
-    [["田中|「はい。ケンタさんの机です。」", "\"Yes. It's your desk.\""]],
-    [["ケンタ|「机で、コーヒーを飲んでもいいですか？」", "\"May I drink coffee at my desk?\""], ["田中|「はい、いいですよ。」", "\"Sure, go ahead.\""]],
+    [["朝だ。", "Morning."], ["田中さんは、電話中だ。", "Tanaka's on the phone."]],
     [["田中さんの机に、荷物がある。", "There's a bundle on Tanaka's desk."], ["ちょっと大きい。", "A fairly big one."]],
+    [["電話が終わった。", "The call ended."], ["ケンタ|「おはようございます！」", "\"Good morning!\""], ["田中|「おはようございます。」", "\"Good morning.\""]],
+    [["ケンタ|「田中さん、机で、コーヒーを飲んでもいいですか？」", "\"Tanaka-san, may I drink coffee at my desk?\""], ["田中|「はい、いいですよ。」", "\"Sure, go ahead.\""]],
     [["ケンタ|「あのー、これは何ですか？」", "\"Um, what's this?\""]],
     [["田中|「触ってはいけません。」", "\"You must not touch that.\""]],
     [["ケンタ|「…新しいゲームですか？」", "\"…Is it the new game?\""]],
     [["田中|「私の、お昼です。」", "\"It's my lunch.\""], ["ケンタ|「お昼…」", "\"Lunch…\""]],
     [["お昼。", "Lunchtime."], ["田中さんのお昼は、本当に大きい。", "Tanaka's lunch really is big."]],
     [["田中|「ケンタさん、卵、食べませんか？」", "\"Kenta, would you like an egg?\""], ["ケンタ|「…食べてもいいんですか？」", "\"…I'm allowed?\""]],
-    [["田中|「触ってはいけません。でも、食べてもいいですよ。」", "\"No touching. But eating is fine.\""], ["ケンタ|「…おいしいです！」", "\"…It's delicious!\""]]
+    [["田中|「触ってはいけません。でも、食べてもいいですよ。」", "\"No touching. But eating is fine.\""], ["ケンタ|「…とても、おいしいです！」", "\"…It's really good!\""]]
   ]
 }
