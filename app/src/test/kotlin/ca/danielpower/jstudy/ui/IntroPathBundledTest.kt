@@ -14,6 +14,7 @@ import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.core.GrammarReadings
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaKnown
+import ca.danielpower.jstudy.core.Script
 import ca.danielpower.jstudy.core.KanaStage
 import ca.danielpower.jstudy.core.KanjiReading
 import ca.danielpower.jstudy.core.MasteryRules
@@ -609,15 +610,16 @@ class IntroPathBundledTest {
             return out
         }
 
-        /** The kana started are the course's sets in order, none split, none skipped. */
+        /** The kana started are each script's sets in order, none split, none skipped (the scripts take turns, #1279). */
         private fun checkKana(sitting: Sitting) {
             val kana = repo.kanaState()
-            var gap: List<String>? = null
+            val gaps = HashMap<Script, List<String>>()
             for (set in kana.sets) {
+                val gap = gaps[set.script]
                 val begun = set.kana.count { kana.stage(it) != KanaStage.NEW }
                 if (begun in 1 until set.kana.size) problem("kana set ${set.kana.joinToString("")} is split: ${set.kana.filter { kana.stage(it) == KanaStage.NEW }.joinToString("")} not started")
                 if (begun > 0 && gap != null) problem("kana set ${set.kana.joinToString("")} started before ${gap.joinToString("")}")
-                if (begun < set.kana.size && gap == null) gap = set.kana
+                if (begun < set.kana.size && gap == null) gaps[set.script] = set.kana
             }
             for (k in sitting.brought) if (kana.stage(k) == KanaStage.NEW) problem("kana $k brought in but not started")
         }

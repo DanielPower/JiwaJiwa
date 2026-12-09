@@ -84,7 +84,7 @@ internal class KanaStore(
         val state = kanaState()
         val clock = clock()
         val today = clock.dayOf(now)
-        val set = set ?: if (more || (withSet && state.setOpens(today, now))) state.nextSet().orEmpty() else emptyList()
+        val set = set ?: if (more || (withSet && state.setOpens(today, now))) state.nextSet(today).orEmpty() else emptyList()
         return KanaSession(
             state,
             today,

@@ -38,7 +38,7 @@ class KanaBreakTest {
         var more = false
         while (true) {
             val opens = more || state.setOpens(d, now)
-            val set = if (opens) state.nextSet().orEmpty().mapNotNull { KanaCourse.unit(it) } else emptyList()
+            val set = if (opens) state.nextSet(d).orEmpty().mapNotNull { KanaCourse.unit(it) } else emptyList()
             val plan = state.sittingPlan(d, now, more = more, withSet = true, warmUp = false, goingOn = more, opensSet = set.isNotEmpty())
             val session = KanaSession(state, d, now, set, random = Random(d))
             val firstRight = HashSet<String>()

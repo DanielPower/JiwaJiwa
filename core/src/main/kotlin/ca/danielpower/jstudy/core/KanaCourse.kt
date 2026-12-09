@@ -119,6 +119,10 @@ object KanaCourse {
      * ー, whose lesson shows them in words with ゛, then its spellings for
      * borrowed sounds. Each new idea comes after a lesson. A day brings in
      * whole sets, up to [KanaRules.NEW_PER_DAY] kana ([KanaState.todaysSets]).
+     *
+     * This is the order within each script, not between them: once
+     * [plainHiragana] is learned, katakana and the rest of hiragana take
+     * turns, a day each (#1279, [KanaState.scriptOn]).
      */
     val sets: List<KanaSet> = buildList {
         for (script in Script.entries) {
@@ -137,6 +141,9 @@ object KanaCourse {
             }
         }
     }
+
+    /** Hiragana's plain rows and っ, all learned before katakana starts (#1279). */
+    val plainHiragana: Set<String> = (basic.flatten().map { it.first } + "っ").toSet()
 
     /** Every unit, in the course's order, which is the chart's: hiragana, then katakana. */
     val units: List<KanaUnit> = buildList {
