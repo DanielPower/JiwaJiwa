@@ -123,7 +123,17 @@ data class Dashboard(
      * due then that row (#1171); 0 when it doesn't.
      */
     val warmUpRow: Int = 0,
+    /** Set on the day you come back after a break ([Suggest.AWAY_DAYS]): what you'd done before it, and where to pick up. */
+    val returning: Returning? = null,
 )
+
+/**
+ * Back after a break (#1248, #1249): the [chapters] (not warm-ups) and [words] you'd read and started, which are all
+ * still yours, and the [last] chapter you read, to read again as a way back into the story.
+ */
+data class Returning(val chapters: Int, val words: Int, val last: ChapterEntry?) {
+    override fun toString() = "Returning($chapters, $words, ${last?.story?.pathId})"
+}
 
 /** Today's warm-ups are done (#1147): the one that could come [next], and how many new kana today brought in (#1175). */
 data class WarmUpsDone(val next: ChapterEntry, val newKana: Int, val offer: KanaOffer = KanaOffer(newKana, KanaOffer.Kind.OPEN))

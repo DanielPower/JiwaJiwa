@@ -98,6 +98,7 @@ import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.data.Dashboard
 import ca.danielpower.jstudy.data.RecentItem
 import ca.danielpower.jstudy.data.WarmUpsDone
+import ca.danielpower.jstudy.data.Returning
 import ca.danielpower.jstudy.data.Repository
 import ca.danielpower.jstudy.core.SeriesEntry
 import java.time.LocalDate
@@ -372,7 +373,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
     val story = d.warmUpsDone?.let { w -> warmUpsDoneContent(w, d.kana, MaterialTheme.washi.pine) { vm.openStory(w.next.story.id) } }
         ?: nextContent(d.next, d, vm).naming(d.branch, d.branchGenre) { vm.openStory(it) }
     val kana = kanaLeading(d)
-    val c = if (kana == null) story else {
+    val base = if (kana == null) story else {
         val card = kanaCard(kana, Suggest.kanaFirst(d.next, d.daysAway), d.sittingPace, d.cardsDue, d.warmUpsDone)
         NextContent(
             card.tag,
@@ -386,6 +387,9 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
             { card.read?.let { vm.openStory(it.story.id) } },
         )
     }
+    val back = d.returning?.takeIf { base.onClick != null }
+    val c = back?.let(::keptLine)?.let { base.withLine(it) } ?: base
+    val reread = back?.let { rereadChapter(it, offered(d.next)) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // Over the card, so the story it offers reads as the way on, not as leaving the path behind (#946).
         d.pathWaits?.let { w -> WaitsLine(w) { vm.showWaiting(w.chapter) } }
@@ -435,9 +439,46 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
                 DoneStamp()
             }
         }
-        if (c.alt != null) OrLine(c.alt, c.onAlt)
+        // Back after a break, the chapter read last is a quiet way into the story again, beside the next one (#1248).
+        Column {
+            if (c.alt != null) OrLine(c.alt, c.onAlt)
+            reread?.let { e -> OrLine(rereadLine(e, offered(d.next))) { vm.openStory(e.story.id) } }
+        }
     }
 }
+
+/**
+ * The card on the day you come back after a break, under its own line: "Nothing lost: 7 chapters read, 17 words
+ * started", so what you'd done before, not a streak of 0, is what the day opens on (#1249). Null with nothing yet.
+ */
+internal fun keptLine(r: Returning): String? {
+    val kept = listOfNotNull(
+        r.chapters.takeIf { it > 0 }?.let { if (it == 1) "1 chapter read" else "$it chapters read" },
+        r.words.takeIf { it > 0 }?.let { if (it == 1) "1 word started" else "$it words started" },
+    )
+    return if (kept.isEmpty()) null else "Nothing lost: " + kept.joinToString(", ")
+}
+
+/** The chapter [next] offers to read, on the card or its "or" line. */
+internal fun offered(next: NextUp<ChapterEntry>): ChapterEntry? = when (next) {
+    is NextUp.Read -> next.chapter.item
+    is NextUp.Review -> next.orRead?.item
+    else -> null
+}
+
+/** The chapter read last, to read again on the day you come back (#1248); not when it's the one already [offered]. */
+internal fun rereadChapter(r: Returning, offered: ChapterEntry?): ChapterEntry? =
+    r.last?.takeIf { it.story.id != offered?.story?.id }
+
+/** The quiet line offering [e] again: "read Ch. 7 again" beside Ch. 8 of its story, else "read Arrival 7 again". */
+internal fun rereadLine(e: ChapterEntry, offered: ChapterEntry? = null) =
+    "read ${if (offered?.series?.id == e.series.id) shortName(e) else storyChapter(e)} again"
+
+/** This card with [line] under its own. */
+private fun NextContent.withLine(line: String) = NextContent(
+    tag, tagColor, title, listOf(sub, line).filter { it.isNotEmpty() }.joinToString("\n"), onClick, alt, onAlt,
+    progress = progress, clickLabel = clickLabel, unreadKana = unreadKana,
+)
 
 /** The quiet "or …" line under the next-step card, its link indigo. */
 @Composable
@@ -745,7 +786,9 @@ internal fun StreakWeek(days: Set<Long>, streak: Int, today: Long) {
             end = {
                 Text(
                     buildAnnotatedString {
-                        withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary)) { append("$streak") }
+                        // Vermilion marks a run kept up; a 0, as on the day back after a break, is no alarm (#1249).
+                        val run = if (streak > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        withStyle(SpanStyle(color = run)) { append("$streak") }
                         append(if (streak == 1) " day" else " days")
                     },
                     style = MaterialTheme.typography.titleSmall,
