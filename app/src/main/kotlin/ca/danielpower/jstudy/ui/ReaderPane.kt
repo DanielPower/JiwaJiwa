@@ -617,7 +617,7 @@ internal fun Modifier.scrollWithFade(state: ScrollState, fade: Dp = 28.dp, slack
  * touch minimum, so a two-line first meaning still fits in the pane.
  */
 @Composable
-private fun PaneButton(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
+internal fun PaneButton(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 36.dp) {
         TextButton(onClick, Modifier.heightIn(min = 36.dp), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp), content = content)
     }
