@@ -270,6 +270,28 @@ data class Headword(val title: String, val alsoWritten: String?) {
         private const val SURU = "(する)"
 
         /**
+         * Home's Recent chip for a word headed [title] ([shown]) as a word the reader could draw (#1290): its
+         * kanji set over [furigana] (the dictionary's, or those of the spelling met, a run of kanji as one piece) when [title] is
+         * [display] and has them, else bare, as a card heads a word met in kana. The (する) of a noun met as
+         * a verb is kana of its own. [Furigana.shows] and [romajiPieces] then give the chip its readings as
+         * they give a story word's, and a card's face its own.
+         */
+        fun chip(title: String, display: String, furigana: List<Ruby>?, wordId: Long): ReadingWord {
+            val verb = title.endsWith(SURU)
+            val spelling = title.removeSuffix(SURU)
+            val segments = if (spelling == display && furigana != null) furigana else listOf(Ruby(spelling, null))
+            // Kanji side by side are read as one run (がっこう over 学校, not がっ and こう apart): a chip's text is too
+            // small for a reading wider than its kanji to sit over one of them without gaps.
+            val ruby = segments.fold(emptyList<Ruby>()) { out, s ->
+                val last = out.lastOrNull()
+                if (last?.ruby != null && s.ruby != null) out.dropLast(1) + Ruby(last.base + s.base, last.ruby + s.ruby) else out + s
+            } + if (verb) listOf(Ruby(SURU, null)) else emptyList()
+            // A word all in kana, written out whole, has its particles like a card's face (こんにちは).
+            val particles = if (ruby.all { it.ruby == null }) Romaji.particlesIn(spelling) else emptyList()
+            return ReadingWord(title, title, title, WordKind.WORD, wordId, emptyList(), ruby, particles = particles)
+        }
+
+        /**
          * The reading of [title], how the story wrote a word whose dictionary spelling is [display], read
          * [kana]: a する verb the dictionary has as its noun (緊張(する), 緊張) is read with the する too
          * (きんちょうする). A kana title is its own reading.

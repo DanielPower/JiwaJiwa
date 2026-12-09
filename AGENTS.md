@@ -380,7 +380,11 @@ version 9 deleted the old kana cards):
   point's pattern has romaji over it (#244). So has the Japanese in
   Home's lesson card title, as the lesson's header does (#1113), and so
   have the reader's line naming the chapter's grammar and Home's Recent
-  chips, words and grammar; kanji there stay bare (#1174). A は or へ
+  chips, words and grammar. A grammar title's kanji stay bare (#1174); a
+  Recent word's kanji have their furigana as the reader gives a word of
+  that mastery (`Furigana.shows`, a card's hold included; kanji side by
+  side as one run, がっこう over 学校) and romaji over the kana not practised,
+  both from the reader's own rules (`Headword.chip`, `romajiPieces`, #1290). A は or へ
   those titles name on its own reads wa or e, as the particle is said.
   The first chapter you open that uses し, ち, つ,
   を, a small っ, or は or へ as a particle, while that kana isn't Clear,

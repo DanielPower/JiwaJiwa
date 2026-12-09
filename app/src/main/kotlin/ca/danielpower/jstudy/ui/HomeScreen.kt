@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,6 +66,7 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
@@ -90,6 +92,8 @@ import ca.danielpower.jstudy.core.KanaFirst
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.Recent
+import ca.danielpower.jstudy.core.RubyPiece
+import ca.danielpower.jstudy.core.drawsRuby
 import ca.danielpower.jstudy.core.SittingPace
 import ca.danielpower.jstudy.core.Streak
 import ca.danielpower.jstudy.core.Suggest
@@ -1186,14 +1190,21 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
                         fun width(text: String) = measurer.measure(text, chipText).size.width + chrome
                         // With romaji a chip is drawn a piece at a time, each as wide as the wider of its two.
                         val romaji = chipText.copy(fontSize = CHIP_RUBY)
-                        fun chipWidth(text: String): Float {
-                            val pieces = romajiPieces(text, d.unreadKana) ?: return width(text)
-                            return chrome + pieces.sumOf { p ->
-                                maxOf(measurer.measure(p.base, chipText).size.width, p.ruby?.let { measurer.measure(it, romaji).size.width } ?: 0)
+                        fun pieceWidth(pieces: List<RubyPiece>, furigana: Boolean) = chrome + pieces.sumOf { p ->
+                            maxOf(
+                                measurer.measure(p.base, chipText).size.width,
+                                p.ruby?.takeIf { p.drawsRuby(furigana) }?.let { measurer.measure(it, romaji).size.width } ?: 0,
+                            )
+                        }
+                        fun chipWidth(item: RecentItem): Float = when (item) {
+                            is RecentItem.NewWord -> pieceWidth(item.pieces, item.furigana)
+                            is RecentItem.NewGrammar -> {
+                                val pieces = romajiPieces(item.label, d.unreadKana)
+                                if (pieces == null) width(item.label) else pieceWidth(pieces, false)
                             }
                         }
                         Recent.fitting(
-                            d.recent.map { chipWidth(it.label) },
+                            d.recent.map(::chipWidth),
                             maxWidth = constraints.maxWidth.toFloat(),
                             gap = 6.dp.toPx(),
                             lines = RECENT_LINES,
@@ -1202,9 +1213,14 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     // Once any chip has romaji, the rest keep its line empty, so they share a height and baseline.
-                    val reserve = d.recent.take(shown).any { romajiPieces(it.label, d.unreadKana) != null }
+                    val reserve = d.recent.take(shown).any {
+                        when (it) {
+                            is RecentItem.NewWord -> it.pieces.any { p -> p.drawsRuby(it.furigana) }
+                            is RecentItem.NewGrammar -> romajiPieces(it.label, d.unreadKana) != null
+                        }
+                    }
                     for (item in d.recent.take(shown)) when (item) {
-                        is RecentItem.NewWord -> Chip(item.title, "Word", seal, seal.copy(alpha = 0.4f), unread = d.unreadKana, reserve = reserve) { vm.openWord(item.word.id) }
+                        is RecentItem.NewWord -> Chip(item.title, "Word", seal, seal.copy(alpha = 0.4f), reserve = reserve, word = item) { vm.openWord(item.word.id) }
                         is RecentItem.NewGrammar -> Chip(
                             // Held to whole words; with romaji it's set a word at a time already, from the title as written.
                             item.topic.title.let { if (romajiPieces(it, d.unreadKana) == null) wholeWords(it) else it },
@@ -1253,6 +1269,8 @@ internal fun Chip(
     fontFamily: FontFamily = Gothic,
     unread: Set<String> = emptySet(),
     reserve: Boolean = false,
+    /** A word: drawn as its [RecentItem.NewWord.pieces], furigana over its kanji and romaji over its unpractised kana (#1290). */
+    word: RecentItem.NewWord? = null,
     onClick: () -> Unit,
 ) {
     val style = MaterialTheme.typography.bodyMedium
@@ -1265,13 +1283,45 @@ internal fun Chip(
             .padding(horizontal = 8.dp, vertical = 3.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (romajiPieces(text, unread) == null) {
+        if (word != null) {
+            WordPieces(word, style.copy(fontFamily = fontFamily, color = color), reserve)
+        } else if (romajiPieces(text, unread) == null) {
             // As tall as the romaji over a neighbour's kana; nothing to say.
             if (reserve) Text(" ", style = style, fontSize = CHIP_RUBY, lineHeight = RUBY_LINE, maxLines = 1, modifier = Modifier.clearAndSetSemantics {})
             Text(text, style = style, fontFamily = fontFamily, color = color)
         } else {
             // Said as written, not a kana at a time.
             RomajiText(AnnotatedString(text), unread, style.copy(fontFamily = fontFamily, color = color))
+        }
+    }
+}
+
+/**
+ * A recent word as the reader draws one: each piece with its reading over it, set a piece at a time so a long word
+ * still wraps at large text. Furigana is quieter than romaji and, once the word's mastered, only takes its room
+ * when [reserve] says a neighbour's reading does. A screen reader says the reading while it shows.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WordPieces(word: RecentItem.NewWord, style: TextStyle, reserve: Boolean) {
+    val color = style.color.takeOrElse { LocalContentColor.current }
+    val spoken = word.pieces.joinToString("") { if (word.furigana && !it.romaji) it.ruby ?: it.base else it.base }.replace("(する)", "する")
+    val drawn = word.pieces.any { it.drawsRuby(word.furigana) }
+    FlowRow(Modifier.japaneseSpeech(spoken), horizontalArrangement = Arrangement.Center) {
+        for (piece in word.pieces) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                if (drawn || reserve) Text(
+                    text = piece.ruby?.takeIf { piece.drawsRuby(word.furigana) } ?: " ",
+                    fontSize = CHIP_RUBY,
+                    lineHeight = RUBY_LINE,
+                    fontFamily = style.fontFamily,
+                    maxLines = 1,
+                    softWrap = false,
+                    // Romaji is read, not glanced at like furigana, so it's full strength, as in the reader.
+                    color = if (piece.romaji) color else color.softened(RUBY_FADE),
+                )
+                Text(piece.base, style = style, color = color, softWrap = false)
+            }
         }
     }
 }

@@ -55,7 +55,12 @@ import ca.danielpower.jstudy.core.Recording
 import ca.danielpower.jstudy.core.Chapter
 import ca.danielpower.jstudy.core.GrammarReadings
 import ca.danielpower.jstudy.core.GrammarTopic
+import ca.danielpower.jstudy.core.Furigana
 import ca.danielpower.jstudy.core.Headword
+import ca.danielpower.jstudy.core.ReadingsMet
+import ca.danielpower.jstudy.core.Ruby
+import ca.danielpower.jstudy.core.RubyPiece
+import ca.danielpower.jstudy.core.romajiPieces
 import ca.danielpower.jstudy.core.Genre
 import ca.danielpower.jstudy.core.Library
 import ca.danielpower.jstudy.core.Candidate
@@ -1231,8 +1236,19 @@ class Repository internal constructor(
         val asVerbs = wordsMetAsVerb()
         // One query for the week's words, as Home is on the cold start's path.
         val met = store.metWords(recentWords.map { it.wordId })
+        val statuses = wordCards().statuses
+        val unread = kanaState().unread
         val newWords = recentWords.mapNotNull { w ->
-            entries[w.wordId]?.let { RecentItem.NewWord(it, headword(it, asVerbs, met[w.wordId])) to w.introducedDay!! }
+            entries[w.wordId]?.let { entry ->
+                val title = headword(entry, asVerbs, met[w.wordId])
+                // Its kanji with furigana as the reader gives a word of that mastery, romaji over kana not practised (#1290).
+                val spelling = entry.asMet(met[w.wordId])
+                val word = Headword.chip(title, spelling.display, spelling.furigana?.takeIf { spelling.showsKanji }?.map { Ruby(it.base, it.ruby) }, entry.id)
+                val status = statuses[entry.id]
+                val furigana = Furigana.shows(word, status?.mastery ?: 0, false, ReadingsMet(), status?.readingHeld ?: false)
+                val pieces = romajiPieces(word, unread) ?: word.ruby.map { RubyPiece(it.base, it.ruby) }
+                RecentItem.NewWord(entry, title, pieces, furigana) to w.introducedDay!!
+            }
         }
         val newGrammar = seenTopics.filter { it.second >= recentFrom }.map { (row, day) -> RecentItem.NewGrammar(row.topic, row.pageId) to day }
         val recent = Recent.pick<RecentItem>(newWords, newGrammar, Int.MAX_VALUE).first

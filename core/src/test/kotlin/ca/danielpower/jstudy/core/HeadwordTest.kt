@@ -190,4 +190,33 @@ class HeadwordTest {
         assertNull(Headword.onCard("奇麗", "綺麗"))
         assertNull(Headword.onCard(null, "遂に"))
     }
+
+    @Test
+    fun `a recent word's chip is its kanji over their furigana, drawn as the reader draws a word`() {
+        val furigana = listOf(Ruby("食", "た"), Ruby("べる", null))
+        val word = Headword.chip("食べる", "食べる", furigana, 1L)
+        assertEquals(furigana, word.ruby)
+        // Furigana while the word's reading isn't mastered, as in a story; romaji only over kana not practised.
+        assertEquals(true, Furigana.shows(word, 20, false, ReadingsMet()))
+        assertEquals(false, Furigana.shows(word, 80, false, ReadingsMet()))
+        assertNull(romajiPieces(word, emptySet()))
+        assertEquals(listOf(RubyPiece("食", "ta", true), RubyPiece("べる", null)), romajiPieces(word, setOf("た")))
+    }
+
+    @Test
+    fun `a chip met in kana, or as a verb, has no furigana of its own`() {
+        val kana = Headword.chip("ついに", "遂に", listOf(Ruby("遂", "つい"), Ruby("に", null)), 2L)
+        assertEquals(listOf(Ruby("ついに", null)), kana.ruby)
+        val verb = Headword.chip("運転(する)", "運転", listOf(Ruby("運転", "うんてん")), 3L)
+        assertEquals(listOf(Ruby("運転", "うんてん"), Ruby("(する)", null)), verb.ruby)
+        assertEquals(listOf(4), Headword.chip("こんにちは", "こんにちは", null, 4L).particles)
+    }
+
+    @Test
+    fun `a chip reads kanji side by side as one run`() {
+        val word = Headword.chip("学校", "学校", listOf(Ruby("学", "がっ"), Ruby("校", "こう")), 5L)
+        assertEquals(listOf(Ruby("学校", "がっこう")), word.ruby)
+        val mixed = Headword.chip("食い違う", "食い違う", listOf(Ruby("食", "く"), Ruby("い", null), Ruby("違", "ちが"), Ruby("う", null)), 6L)
+        assertEquals(4, mixed.ruby.size)
+    }
 }
