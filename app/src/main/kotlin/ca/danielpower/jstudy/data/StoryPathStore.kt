@@ -1,6 +1,8 @@
 package ca.danielpower.jstudy.data
 
 import kotlin.concurrent.thread
+import ca.danielpower.jstudy.core.KanaCourse
+import ca.danielpower.jstudy.core.StoryTotals
 import ca.danielpower.jstudy.core.GrammarFirst
 import ca.danielpower.jstudy.core.GrammarFromLevel
 import ca.danielpower.jstudy.core.Kana
@@ -590,6 +592,20 @@ internal class StoryPathStore(
         path.filter { it.waitsOnScene }.associate { e ->
             e.series.id to (e.sceneWait?.let(catalog::branchesFrom)?.let { "Opens after $it" } ?: "Opens later on your path")
         }
+
+    /**
+     * What a finished [series] brought, for its end page (#1322): the words its chapters use that the stories it
+     * follows don't, the topics its chapters bring in on its own walk, and for a warm-up its kana. Counted from the
+     * stories alone, so the order you read them in doesn't change it.
+     */
+    fun totals(series: PathSeries): StoryTotals {
+        val chapters = series.chapters
+        if (series.prologue) return StoryTotals(chapters.size, 0, 0, chapters.sumOf { KanaCourse.warmUpSet(it.number)?.kana?.size ?: 0 })
+        val earlier = catalog.before(series).flatMapTo(HashSet()) { c -> needs[c.story.id]?.words.orEmpty().map { it.key } }
+        val words = chapters.flatMapTo(HashSet()) { c -> needs[c.story.id]?.words.orEmpty().map { it.key } }.count { it !in earlier }
+        val topics = chapters.flatMap { needs[it.story.id]?.brings.orEmpty() }.distinct().size
+        return StoryTotals(chapters.size, words, topics, 0)
+    }
 
     /** Whether [series] is off the main line ([StoryCatalog.isBranch]). */
     fun isBranch(series: PathSeries) = catalog.isBranch(series)

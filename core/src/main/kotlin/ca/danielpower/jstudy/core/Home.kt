@@ -711,3 +711,17 @@ enum class Finished {
         }
     }
 }
+
+/** What a whole story brought, for the end page of its last chapter (#1322). A warm-up set counts [kana] and no words. */
+data class StoryTotals(val chapters: Int, val words: Int, val topics: Int, val kana: Int = 0) {
+    /** "15 chapters · 31 words · 8 grammar topics", or "Your first 25 kana" for the warm-ups; null with nothing to say. */
+    fun line(): String? {
+        if (kana > 0) return "Your first $kana kana"
+        fun n(c: Int, one: String, many: String) = "$c ${if (c == 1) one else many}"
+        return listOfNotNull(
+            n(chapters, "chapter", "chapters"),
+            words.takeIf { it > 0 }?.let { n(it, "word", "words") },
+            topics.takeIf { it > 0 }?.let { n(it, "grammar topic", "grammar topics") },
+        ).joinToString(" · ")
+    }
+}
