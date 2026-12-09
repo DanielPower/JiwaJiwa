@@ -420,8 +420,8 @@
     "parts": [
       ["俺たち、勝ったかな？", "Do you think we won?"],
       "かな is か (a question) and な (to yourself): a question you don't expect anyone to answer. It's casual.",
-      ["声が出ないかも。", "My voice might not come out."],
-      "～かも is short for かもしれない, \"it might be\", about half sure. It goes after the plain form, or straight after a noun: 無理かも, might be too much."
+      ["勝ったかも。", "We might have won."],
+      "～かも is about half sure. It goes after the plain form, or straight after a noun: 無理かも, might be too much."
     ]
   },
   {
@@ -815,17 +815,17 @@
   },
   {
     "id": "no-nominal", "title": "～の / ～こと", "title_en": "Doing; the one", "points": ["no-nominal", "koto-nominal"],
-    "summary": "の after a verb or adjective makes it something you can talk about like a noun: 歌うのが好き, I like singing; 大きいのを買った, I bought the big one.",
+    "summary": "の after a verb or adjective makes it work like a noun: 歌うのが好き, I like singing; 大きいのを買った, I bought the big one. こと after a verb does the same, a little more formally: 歌うことが好き.",
     "parts": [
       ["今は、三人で歌うのが、楽しい。", "Now, singing with the other two is fun."],
-      "A plain verb, then の, and the whole thing works like a noun: it takes が, を, は or も after it. 一人で食べるのは、寂しい: eating alone is lonely. こと after a verb works the same way and sounds a little more formal: 歌うことが好き.",
-      ["ユキが歌うのを、聞いた。", "I heard Yuki sing."],
-      ["大きいのを買った。", "I bought the big one."],
-      "After an adjective, の stands for a thing you've already talked about: 大きいのがいい, the big one's better; 新しいのは？, what about the new one?"
+      "A plain verb, then の, and the whole thing works like a noun: it takes が, を, は or も after it. 一人で食べるのは、寂しい: eating alone is lonely.",
+      ["ユキが歌うのを、聞いた。", "I heard Yuki sing."]
     ],
     "more": [
-      "A な word takes な first: 静かなのがいい, the quiet one's better.",
-      "With 見る and 聞く, the の is what you see or hear going on: 笑うのを見た, I saw her laugh."
+      "With 見る and 聞く, the の is what you see or hear going on: 笑うのを見た, I saw her laugh.",
+      ["大きいのを買った。", "I bought the big one."],
+      "After an adjective, の stands for a thing you've already talked about: 大きいのがいい, the big one's better; 新しいのは？, what about the new one?",
+      "A な word takes な first: 静かなのがいい, the quiet one's better."
     ]
   },
   {

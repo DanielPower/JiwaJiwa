@@ -52,6 +52,18 @@ class ReadingTest {
     }
 
     @Test
+    fun aPinnedDictionaryFormPinsItsHowToForm() {
+        // 描き方 is 描く and ～方: read かきかた, as 描く is pinned かく, not えがきかた (#1422).
+        val kaku = LexiconMatch(50, "かく")
+        val reader = Reader { text, reading -> if (text == "描く") (if (reading == "かく") kaku else LexiconMatch(51, "えがく")) else null }
+        val w = reader.words("線の描き方を見た。", mapOf("描く" to "かく")).first { it.lemma == "描く" }
+        assertEquals("描き方", w.surface)
+        assertEquals(50L, w.wordId)
+        assertEquals("かきかた", w.reading)
+        assertEquals(listOf(Ruby("描", "か"), Ruby("き", null), Ruby("方", "かた")), w.ruby)
+    }
+
+    @Test
     fun aCastNameIsANameNotAWord() {
         val reader = Reader { text, _ -> if (text == "リン") LexiconMatch(60, "りん") else null }
         assertEquals(WordKind.WORD, reader.words("リンが来た。").first { it.surface == "リン" }.kind)

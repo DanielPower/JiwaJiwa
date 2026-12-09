@@ -79,7 +79,9 @@ only reports).
 - English quotes are escaped in JSON: `"\"Morning!\""`.
 - When the reader picks the wrong word, pin it in the chapter's `readings`:
   the word as the text writes it, and its reading (`"readings": {"方":
-  "ほう"}`). A pinned dictionary form pins its conjugations too. Few
+  "ほう"}`). A pinned dictionary form pins its conjugations too, and its
+  ～方 (描き方 かきかた, #1422; a pin on 描き方 itself can't take, as no
+  entry is spelled so). Few
   chapters need one: the reader already reads 何時 なんじ, 描く かく, 弦
   げん, 弾く ひく, 日本 にほん, 明後日 あさって, 一昨年 おととし, 昨夜
   ゆうべ, 鶏肉 とりにく, 大勢 おおぜい and 米 こめ everywhere (core
