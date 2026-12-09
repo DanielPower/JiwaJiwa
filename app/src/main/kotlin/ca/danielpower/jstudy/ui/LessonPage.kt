@@ -107,6 +107,7 @@ internal fun LessonPage(
                 StoryWord(
                     word = word,
                     next = words.getOrNull(i + 1),
+                    previous = words.getOrNull(i - 1),
                     // Said with the paragraph, line or cell it's part of ([readAsOne]), never as a stop of its own.
                     heard = null,
                     reading = reading,

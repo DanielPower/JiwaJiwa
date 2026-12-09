@@ -192,7 +192,7 @@ internal fun NoteCard(notes: List<List<LessonPiece>>, reading: StoryReading, fam
                         val tail = (pieces.getOrNull(k + 1) as? LessonPiece.English)?.text?.let { Regex("^\\S*\\s?").find(it)?.value }.orEmpty()
                         Row(Modifier.align(Alignment.Bottom), verticalAlignment = Alignment.Bottom) {
                             NoteJapanese(
-                                words.flatMapIndexed { i, word -> reading.pieces(word, words.getOrNull(i + 1)).map { it to reading.showsRuby(word) } },
+                                words.flatMapIndexed { i, word -> reading.pieces(words, i).map { it to reading.showsRuby(word) } },
                                 size, rubySize, family,
                                 // English on either side: a wide reading may overhang it, as it would a kana (#1170).
                                 before = k > 0, after = tail.isNotEmpty(),

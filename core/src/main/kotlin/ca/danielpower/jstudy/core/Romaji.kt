@@ -57,10 +57,8 @@ object Romaji {
 
     /**
      * [text]'s sounds as a learner says them, a small っ joined to the sound it
-     * doubles: あっち is a, cchi, since the pane says the whole word. Over the
-     * text it's different ([romajiPieces]): there the doubling letter shows
-     * alone over an unpractised っ when you can read the kana after it ("c"
-     * over っ, ち left as kana). A っ at the very end keeps its own mark.
+     * doubles: あっち is a, cchi, as it is over the text ([romajiPieces]). A っ
+     * at the very end keeps its own mark.
      */
     fun sounds(text: String): List<String> {
         val out = ArrayList<String>()
@@ -94,6 +92,13 @@ object Romaji {
     internal fun isSmallTsu(piece: String) = piece == "っ" || piece == "ッ"
 
     /**
+     * The sound a small っ at the end of a word doubles, said after its doubling letter, so the pair reads
+     * whole ("ccha" over 言っ's っ before ちゃ); empty when nothing follows to double (あっ。).
+     */
+    internal fun doubled(next: String?): String =
+        next?.let(::firstSound)?.takeIf { it.first() !in VOWELS }.orEmpty()
+
+    /**
      * Where a word written all in kana ends in the topic particle, said "wa":
      * the greetings and set phrases the dictionary has as one word
      * (こんばんは, じつは). Words read in a story know their own particles
@@ -120,8 +125,12 @@ object Romaji {
     private const val VOWELS = "aiueo"
 }
 
-/** A piece of a word as the reader draws it: its text, and the furigana or ([romaji]) romaji above it. */
-data class RubyPiece(val base: String, val ruby: String?, val romaji: Boolean = false)
+/**
+ * A piece of a word as the reader draws it: its text, and the furigana or ([romaji]) romaji above it. [runsOn] is a
+ * small っ at the end of a word whose romaji says the kana starting the next word too ("ccha" over 言っ's っ before
+ * ちゃ), so it may run on over that kana (#1289).
+ */
+data class RubyPiece(val base: String, val ruby: String?, val romaji: Boolean = false, val runsOn: Boolean = false)
 
 /**
  * [text] as it's written, with no reading of its own (a lesson's bare た or
@@ -144,20 +153,27 @@ private val NAMED_PARTICLE = Regex("(?<![ぁ-ゖァ-ヺー])[はへ](?![ぁ-ゖ�
  * kanji turns to romaji as a whole if any of its kana is unread (日本 is
  * "nihon", never "niほん"). Only the kana you haven't practised get romaji,
  * never the kana beside them, so a word you can almost read stays kana (#1172,
- * #1176). An unread small っ shares its romaji with the kana after it when that
- * one is unread too, so the doubling reads as one sound: "cchi" over っち.
- * With the kana after it read, the っ has its doubling alone, "c" over っ and
- * ち left as kana. A combination (きゃ) is one sound, all romaji or none.
- * [next] is the text after the word, for a small っ at its very end (言っ
- * before ちゃ is i c).
+ * #1176), with one exception: an unread small っ has no sound of its own, so it
+ * shares its romaji with the sound it doubles, "cchi" over っち, even when you
+ * can read ち. A lone "c" over っ didn't read as anything (#1289). The pair is
+ * one sound, as a combination (きゃ) is: all romaji or none. Before a kanji
+ * the pair takes in the kanji's reading ("kko" over っ越 in 引っ越し). A read っ
+ * before an unread kana stays kana, and the kana has its own sound.
+ * [next] is the text after the word, for a small っ at its very end: it takes
+ * the whole pair's sound too (言っ before ちゃ is i, ccha). [before] is the
+ * text before the word: when that ends in an unread small っ, this word's first
+ * kana is already said in the っ's romaji, so it has none of its own, and the
+ * っ's romaji may run over it as a reading runs over bare kana.
  */
-fun romajiPieces(word: ReadingWord, unread: Set<String>, next: String? = null): List<RubyPiece>? {
+fun romajiPieces(word: ReadingWord, unread: Set<String>, next: String? = null, before: String? = null): List<RubyPiece>? {
     if (unread.isEmpty()) return null
     val needs = word.ruby.any { piece -> KanaCourse.anyIn(piece.ruby ?: piece.base, unread) }
     if (!needs) return null
     // The word a kana at a time with its sound; a kanji piece is drawn as [kanji] says.
     val parts = ArrayList<Pair<String, String?>>()
     val kanji = HashMap<Int, RubyPiece>()
+    // Each kanji piece's reading in romaji, for an unread small っ before it to take in.
+    val kanjiSounds = HashMap<Int, String>()
     val starts = HashSet<Int>()
     var at = 0
     word.ruby.forEachIndexed { n, piece ->
@@ -169,13 +185,17 @@ fun romajiPieces(word: ReadingWord, unread: Set<String>, next: String? = null): 
         val after = rest ?: next
         val reading = piece.ruby
         if (reading != null) {
-            kanji[parts.size] = if (KanaCourse.anyIn(reading, unread)) RubyPiece(piece.base, Romaji.of(reading, emptyList(), after, sameWord = rest != null), romaji = true) else RubyPiece(piece.base, reading)
+            val sound = Romaji.of(reading, emptyList(), after, sameWord = rest != null)
+            kanjiSounds[parts.size] = sound
+            kanji[parts.size] = if (KanaCourse.anyIn(reading, unread)) RubyPiece(piece.base, sound, romaji = true) else RubyPiece(piece.base, reading)
             parts += piece.base to null
             return@forEachIndexed
         }
         val particles = word.particles.filter { it >= start && it < at }.map { it - start }
         parts += Romaji.split(piece.base, particles, after)
     }
+    // Said in the small っ that ends the word before, so it has no romaji of its own.
+    val saidBefore = if (before != null && Romaji.isSmallTsu(before.takeLast(1)) && before.takeLast(1) in unread && 0 !in kanji) 0 else -1
     val out = ArrayList<RubyPiece>()
     val plain = StringBuilder()
     fun flush() {
@@ -188,18 +208,28 @@ fun romajiPieces(word: ReadingWord, unread: Set<String>, next: String? = null): 
         if (i in starts) flush()
         when {
             i in kanji -> { flush(); out += kanji.getValue(i) }
-            sound == null || segment !in unread -> plain.append(segment)
-            Romaji.isSmallTsu(segment) && pieceAfter?.second != null && pieceAfter.first in unread -> {
+            i == saidBefore || sound == null || segment !in unread -> plain.append(segment)
+            Romaji.isSmallTsu(segment) && i + 1 in kanji -> {
+                flush()
+                out += RubyPiece(segment + pieceAfter!!.first, sound + kanjiSounds.getValue(i + 1), romaji = true)
+                i++
+            }
+            Romaji.isSmallTsu(segment) && pieceAfter?.second != null -> {
                 flush()
                 out += RubyPiece(segment + pieceAfter.first, sound + pieceAfter.second, romaji = true)
                 i++
+            }
+            Romaji.isSmallTsu(segment) && pieceAfter == null -> {
+                flush()
+                val pair = Romaji.doubled(next)
+                out += RubyPiece(segment, sound + pair, romaji = true, runsOn = pair.isNotEmpty())
             }
             else -> { flush(); out += RubyPiece(segment, sound, romaji = true) }
         }
         i++
     }
     flush()
-    return out
+    return out.takeIf { pieces -> pieces.any { it.romaji } }
 }
 
 /**
@@ -213,13 +243,20 @@ fun cardRomaji(segments: List<Ruby>, unread: Set<String>): List<Pair<Ruby, Strin
     val surface = segments.joinToString("") { it.base }
     val particles = if (segments.all { it.ruby == null }) Romaji.particlesIn(surface) else emptyList()
     val pieces = romajiPieces(ReadingWord(surface, surface, surface, WordKind.WORD, null, emptyList(), segments, particles = particles), unread) ?: return null
-    // Pieces never cross a segment, so each takes the furigana of the segment it starts in.
+    // A piece takes the furigana of the segment it's in. Only an unread small っ joined to the kanji after it
+    // (っ越 in 引っ越し) crosses into another: its reading is the っ and the kanji's, so it's hidden and said with it.
     val starts = segments.runningFold(0) { at, s -> at + s.base.length }
     var at = 0
     return pieces.map { piece ->
-        val segment = segments[starts.indexOfLast { it <= at }.coerceAtMost(segments.lastIndex)]
-        at += piece.base.length
-        Ruby(piece.base, segment.ruby) to piece.ruby?.takeIf { piece.romaji }
+        val first = starts.indexOfLast { it <= at }.coerceAtMost(segments.lastIndex)
+        val end = at + piece.base.length
+        val last = starts.indexOfLast { it < end }.coerceAtMost(segments.lastIndex)
+        val ruby = if (first == last) segments[first].ruby else (first..last).joinToString("") { n ->
+            val segment = segments[n]
+            segment.ruby ?: segment.base.substring(maxOf(0, at - starts[n]), minOf(segment.base.length, end - starts[n]))
+        }
+        at = end
+        Ruby(piece.base, ruby) to piece.ruby?.takeIf { piece.romaji }
     }
 }
 

@@ -218,10 +218,18 @@ internal fun StoryReading.readingHidden(word: ReadingWord): Boolean {
 
 /**
  * A word's pieces as drawn: its furigana, or romaji over the kana you haven't
- * practised yet. [next] is the word after it, for a small っ at its end.
+ * practised yet. [next] is the word after it, for a small っ at its end, and
+ * [previous] the word before, whose small っ may say this word's first kana (#1289).
  */
-internal fun StoryReading.pieces(word: ReadingWord, next: ReadingWord? = null): List<RubyPiece> =
-    romajiPieces(word, unreadKana, next?.ruby?.firstOrNull()?.let { it.ruby ?: it.base }) ?: word.ruby.map { RubyPiece(it.base, it.ruby) }
+internal fun StoryReading.pieces(word: ReadingWord, next: ReadingWord? = null, previous: ReadingWord? = null): List<RubyPiece> =
+    romajiPieces(word, unreadKana, next?.ruby?.firstOrNull()?.let { it.ruby ?: it.base }, previous?.endsInKana())
+        ?: word.ruby.map { RubyPiece(it.base, it.ruby) }
+
+/** [pieces] for word [i] of [words], with the words either side of it. */
+internal fun StoryReading.pieces(words: List<ReadingWord>, i: Int): List<RubyPiece> = pieces(words[i], words.getOrNull(i + 1), words.getOrNull(i - 1))
+
+/** The kana a word ends with, when its last piece is kana (not a kanji's reading). */
+private fun ReadingWord.endsInKana(): String? = ruby.lastOrNull()?.takeIf { it.ruby == null }?.base
 
 internal fun ReadingWord.tappable() = kind == WordKind.WORD || kind == WordKind.NAME || grammar.isNotEmpty()
 
@@ -344,6 +352,8 @@ internal fun StoryWord(
     plain: Boolean = false,
     /** A faint line in the text colour under it, so a word in plain ink among English still reads as one to tap. */
     cue: Boolean = false,
+    /** The word before it, whose small っ may say this word's first kana ([pieces]). */
+    previous: ReadingWord? = null,
     /** The width of the bare kana starting the next word, which this word's last reading may overhang. */
     after: Float = 0f,
     /**
@@ -380,7 +390,7 @@ internal fun StoryWord(
     modifier = modifier
         .wordSpeech(heard, WordSpeech.state(unknown, newGrammar != null), word.tappable(), onTap, onHold)
         .storyWordGestures(onTap, onHold)
-    val pieces = reading.pieces(word, next)
+    val pieces = reading.pieces(word, next, previous)
     Layout({
         var at = 0
         for (piece in pieces) {
