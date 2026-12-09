@@ -34,4 +34,14 @@ class FrontBareTest {
     fun `romaji on the front reads the word for you`() {
         assertFalse(review(50, romajiOnFront = true).frontBare)
     }
+
+    @Test
+    fun `the answer says the kana where the row over the word is all romaji, else the whole romaji`() {
+        val base = reviewCard(Card(1, 1, Direction.RECOGNITION), eki, 0, null, null)
+        val allRomaji = base.copy(face = listOf(FuriganaSegment("駅", "えき") to "eki"), romaji = "eki", kana = "えき")
+        assertTrue(allRomaji.answerReading == "えき")
+        val mixed = base.copy(face = listOf(FuriganaSegment("駅", "えき") to null), romaji = "eki", kana = "えき")
+        assertTrue(mixed.answerReading == "eki")
+        assertTrue(base.copy(face = null, romaji = "eki", kana = "えき").answerReading == "eki")
+    }
 }

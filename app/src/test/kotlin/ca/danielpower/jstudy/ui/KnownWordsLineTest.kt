@@ -21,3 +21,11 @@ class KnownWordsLineTest {
         assertEquals("You've already met today's new words. The next chapter adds more.", limitLine(taughtNew = false))
     }
 }
+
+class CardsLineTest {
+    @Test
+    fun `the first chapter says its words come back as cards`() {
+        assertEquals("These 3 words come back as cards in Review.", cardsLine(3))
+        assertEquals("This word comes back as a card in Review.", cardsLine(1))
+    }
+}

@@ -53,4 +53,13 @@ class WarmUpIntroTest {
         // Nor a grammar page.
         assertFalse(repo.readStory(fixture.saved("grammar/made").id)!!.glossed)
     }
+
+    @Test
+    fun `the first English to Japanese card's line is pending until it's seen, once`() {
+        assertTrue(repo.productionIntroPending())
+        repo.productionIntroSeen()
+        assertFalse(repo.productionIntroPending())
+        repo.productionIntroSeen()
+        assertEquals("1", fixture.store.getValue(SavedKeys.PRODUCTION_INTRO))
+    }
 }
