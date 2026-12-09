@@ -1011,6 +1011,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   pick, library or not, then the path's open and waiting stories), then
   "Library", every library story in one list, best first (core
   `Library.rank`): stories you're reading, then fresh ones, then finished.
+  A library story shown higher up (Home's pick, or an easy read) isn't
+  listed again unless no other unfinished one would show there: then it has
+  a line, "Rush Hour · Shown above", so the Library the end page points to
+  doesn't look empty (#1437).
   Fresh ones go by shelf (written for the library, from the foundation's
   end or in the early tier before it; then set in the foundation with
   something new; then the rest), then a liked genre, then one whose

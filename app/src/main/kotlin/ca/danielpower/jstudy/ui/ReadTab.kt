@@ -136,6 +136,8 @@ internal sealed interface ReadRow {
         /** A library story that just opened ([Library.isNew]), marked "New" (#904). */
         val new: Boolean = false,
     ) : ReadRow { override val key = "$section:${entry.series.id}" }
+    /** A library story already listed higher up, named in a line under the Library's label while no other is there (#1437). */
+    data class Above(val entry: SeriesEntry) : ReadRow { override val key = "above:${entry.series.id}" }
     /** The library's genres you like, with the link to change them, under its label. */
     data class Picks(val liked: List<String>) : ReadRow { override val key = "picks" }
     /** Under the label while no library story is open yet, so the section isn't only a link (#1331). */
@@ -272,7 +274,8 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
             onPath.sortedByDescending { openOnPath(it) }.forEach { add(ReadRow.Story(it, "path", origin = state.follows[it.series.id], dimmed = true)) }
         }
         atLevelFold(atLevel)
-        library(state, view, shown.filter { it.library && it.series.id !in listed }, emptyList(), dimmed = true)
+        val (above, open) = shown.filter { it.library }.partition { it.series.id in listed }
+        library(state, view, open, above, emptyList(), dimmed = true)
     } else {
         // Home's pick leads (#295), library story or not, with the path's other open stories right under it (#516),
         // then the library.
@@ -289,7 +292,8 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
             add(ReadRow.Story(lead, "lead", next = state.next, origin = origin, lead = true))
         }
         (upNext + waiting).forEach { add(ReadRow.Story(it, "main", origin = state.follows[it.series.id])) }
-        library(state, view, shown.filter { it.library && it.series.id != lead?.series?.id }, finishedPath, dimmed = false)
+        val (above, open) = shown.filter { it.library }.partition { it.series.id == lead?.series?.id }
+        library(state, view, open, above, finishedPath, dimmed = false)
         // After them, so the stories above are the ones to read next.
         atLevelFold(atLevel.filter { it.series.id != lead?.series?.id })
     }
@@ -313,15 +317,22 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
  * left over go under "Short reads" after either fold, so the longer stories aren't lost among them (#1128); before the
  * foundation's end the longer ones are then "More", not "All stories". Then the ones read (with the path's [finishedPath])
  * and, under a genre or All, the ones not open yet.
+ *
+ * [above] are library stories listed higher up, so not among [open]. With no other story to show, each gets a
+ * line here, so the Library the end page sent you to never looks empty (#1437).
  */
-private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryView, open: List<SeriesEntry>, finishedPath: List<SeriesEntry>, dimmed: Boolean) {
+private fun MutableList<ReadRow>.library(
+    state: Screen.Stories, view: LibraryView, open: List<SeriesEntry>, above: List<SeriesEntry>, finishedPath: List<SeriesEntry>, dimmed: Boolean,
+) {
     val past = pastFoundation(state.path)
     // A story set in the foundation waits, under "Opens as you learn", until you've read the scene it carries on from.
     // One that just opened comes near the top for a few days, marked "New" (#904).
     val ordered = libraryOrder(open.filter { !it.waitsOnScene }, state.liked, past, state.place, passedChapters(state.path), state.opened, state.now)
     val (finished, unfinished) = ordered.partition { it.finished }
     val locked = state.path.filter { it.library && (!it.shown || it.waitsOnScene) && !it.atLevel && it.chapters.isNotEmpty() }
-    if (unfinished.isEmpty() && finished.isEmpty() && finishedPath.isEmpty() && locked.isEmpty()) return
+    val named = if (unfinished.isEmpty()) above.filter { !it.finished } else emptyList()
+    val none = unfinished.isEmpty() && named.isEmpty() && finished.isEmpty() && finishedPath.isEmpty()
+    if (none && locked.isEmpty()) return
     add(ReadRow.Label("Library", gap = true))
     // The question and the note have their own "Pick what you like", so the link waits until they're gone.
     // Only one shows: answering the question settles the note too.
@@ -330,9 +341,10 @@ private fun MutableList<ReadRow>.library(state: Screen.Stories, view: LibraryVie
     if (ask) add(ReadRow.GenreAsk)
     else if (note) add(ReadRow.LibraryNote)
     else if (state.genres.isNotEmpty()) {
-        if (unfinished.isEmpty() && finished.isEmpty() && finishedPath.isEmpty()) add(ReadRow.LibraryEmpty)
+        if (none) add(ReadRow.LibraryEmpty)
         add(ReadRow.Picks(state.genres.filter { it.id in state.liked }.map { it.label }))
     }
+    named.forEach { add(ReadRow.Above(it)) }
     fun origin(e: SeriesEntry) = libraryLine(e.series, state.genres, state.showLevel)
     val passed = passedChapters(state.path)
     fun story(e: SeriesEntry) = ReadRow.Story(
@@ -431,6 +443,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
                     row.entry, state.place, state.lines, next = row.next, origin = row.origin,
                     lead = row.lead, quiet = row.quiet || row.dimmed, dimmed = row.dimmed, new = row.new,
                 ) { vm.openPathStory(row.entry) }
+                is ReadRow.Above -> AboveRow(row.entry.series.title) { vm.openPathStory(row.entry) }
                 ReadRow.LibraryEmpty -> Text(
                     "Stories open here as you learn more words.",
                     style = MaterialTheme.typography.bodyMedium,
@@ -491,6 +504,32 @@ private fun PicksRow(liked: List<String>, onClick: () -> Unit) {
             .wrapContentHeight(Alignment.CenterVertically)
             .padding(vertical = 4.dp),
     )
+}
+
+/** A story that's already a card higher up: its title in a line, which opens it as the card does. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AboveRow(title: String, onClick: () -> Unit) {
+    FlowRow(
+        Modifier
+            .fillMaxWidth()
+            .clip(WashiShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(end = 12.dp))
+        Text(
+            "Shown above",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.align(Alignment.CenterVertically),
+        )
+    }
 }
 
 /**
