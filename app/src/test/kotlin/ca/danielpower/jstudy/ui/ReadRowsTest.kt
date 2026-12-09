@@ -136,6 +136,37 @@ class ReadRowsTest {
     }
 
     @Test
+    fun `a library story that leads is named under Library too while it's the only one there (#1437)`() {
+        val rush = series("rush", chapters = 1, library = true)
+        val state = Screen.Stories(listOf(series("arrival", read = 2), share, rush), next = rush.chapters[0], genres = genres)
+        assertEquals(
+            listOf("label:Next on your path", "lead:rush", "main:share", "label:Library", "picks", "above:rush", "fold:READ"),
+            keys(state).drop(2),
+        )
+        // With nothing else in the library at all, it still has its section, and doesn't say nothing's open.
+        val alone = Screen.Stories(listOf(share, rush), next = rush.chapters[0], genres = genres)
+        assertEquals(listOf("label:Library", "picks", "above:rush"), keys(alone).takeLast(3))
+        // The first time, under the question the library's door asks.
+        assertEquals(listOf("label:Library", "genre-ask", "above:rush"), keys(alone.copy(askGenres = true)).takeLast(3))
+    }
+
+    @Test
+    fun `with another library story to show, the one that leads isn't listed twice (#1437)`() {
+        val rush = series("rush", chapters = 1, library = true)
+        val state = Screen.Stories(listOf(share, rush, stalls), next = rush.chapters[0], genres = genres)
+        assertEquals(listOf("label:Library", "picks", "library:stalls"), keys(state).takeLast(3))
+    }
+
+    @Test
+    fun `a library story among the easy reads is named under Library while it's the only one there (#1437)`() {
+        val rush = series("rush", chapters = 1, library = true)
+        val state = Screen.Stories(
+            listOf(share, rush), pace = Pace(30, 20, 0, 50), nothingNew = listOf(rush.chapters[0]), genres = genres,
+        )
+        assertEquals(listOf("label:Library", "picks", "above:rush"), keys(state).takeLast(3))
+    }
+
+    @Test
     fun `with every path story read, what's next isn't called on your path (#958)`() {
         val sora = series("sora", library = true)
         val state = Screen.Stories(listOf(series("share", read = 2), sora), next = sora.chapters[0], genres = genres)
