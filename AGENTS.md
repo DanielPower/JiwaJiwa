@@ -636,8 +636,9 @@ Other features (all shipped):
   start after your first story, with "Read your first story" in place of
   Study more (2026-10-19). While kana wait too, the button says Practice
   kana, the line is "Word reviews start after your first story" in ordinary
-  text, and the forecast is left out, as are Study days and Stats until a day
-  has a mark, such as a warm-up read (#603). Warm-ups add no words, so for
+  text. The forecast is left out until a word is started, whatever the kana
+  state (#1400), and Study days and Stats until a second study day has a
+  mark, as one square alone looks broken (#603, #1400). Warm-ups add no words, so for
   a learner with them these lines and Home's empty Words box name the
   chapter after them ("Word reviews start after Arrival 1"), and once all five
   are read the button is "Read Arrival 1" and opens it (#1112). Before

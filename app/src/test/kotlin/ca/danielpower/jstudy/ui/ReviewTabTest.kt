@@ -30,15 +30,22 @@ class ReviewTabTest {
     }
 
     @Test
-    fun `a warm-up read puts the study days back`() {
+    fun `a second study day puts the study days back, one alone stays hidden`() {
         val read = dayOne.copy(readDays = setOf(100L))
         assertTrue(read.kanaBeforeWords)
-        assertTrue(read.studyDaysShown)
+        assertFalse(read.studyDaysShown)
+        assertTrue(read.copy(kanaDays = setOf(99L)).studyDaysShown)
+        assertTrue(read.copy(answersPerDay = mapOf(99L to 4)).studyDaysShown)
+        // The same day counted three ways is still one day.
+        assertFalse(read.copy(kanaDays = setOf(100L), answersPerDay = mapOf(100L to 4)).studyDaysShown)
     }
 
     @Test
-    fun `a day of kana practice puts the study days back too`() {
-        assertTrue(dayOne.copy(kanaDays = setOf(100L)).studyDaysShown)
+    fun `the forecast waits for a started word, whatever the kana state`() {
+        assertFalse(dayOne.comingUpShown)
+        assertFalse(dayOne.copy(kana = null).comingUpShown)
+        assertFalse(dayOne.copy(kana = waiting.copy(new = 0, later = 5)).comingUpShown)
+        assertTrue(dayOne.copy(started = true).comingUpShown)
     }
 
     @Test
@@ -74,7 +81,6 @@ class ReviewTabTest {
     fun `once a word is started the tab is as usual`() {
         val started = dayOne.copy(started = true)
         assertFalse(started.kanaBeforeWords)
-        assertTrue(started.studyDaysShown)
         assertEquals("Start studying", kanaButton(started.kanaBeforeWords))
     }
 
@@ -105,7 +111,6 @@ class ReviewTabTest {
         val summary = dayOne.copy(kana = null)
         assertTrue(summary.beforeFirstWord)
         assertFalse(summary.kanaBeforeWords)
-        assertTrue(summary.studyDaysShown)
         assertEquals("Reviews start after your first story", beforeFirstLine(null, summary.learnsKana))
     }
 

@@ -304,8 +304,8 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel) {
                 }
             }
 
-            // With no word started there's nothing on the way either.
-            if (!kanaFirst) ComingUp(summary.comingUp, summary.today)
+            // With no word started there's nothing on the way either, whatever the kana say (#1400).
+            if (summary.comingUpShown) ComingUp(summary.comingUp, summary.today)
         }
 
         Spacer(Modifier.height(22.dp))
@@ -418,9 +418,12 @@ internal val Summary.kanaBeforeWords: Boolean get() = beforeFirstWord && (kana?.
 /** Whether you learn kana here, so you may have had kana reviews: "reviews" alone would deny them (#1197). */
 internal val Summary.learnsKana: Boolean get() = kana != null || kanaLearned > 0
 
-/** The study days and their Stats link, left out while only kana wait and no day has a mark yet; a chapter read or kana practised gives one. */
+/** The forecast needs a started word; with none there's nothing on the way, whatever the kana say (#1400). */
+internal val Summary.comingUpShown: Boolean get() = started
+
+/** The study days and their Stats link, left out until a second day has a mark: one square alone looks broken (#1400). */
 internal val Summary.studyDaysShown: Boolean
-    get() = !kanaBeforeWords || answersPerDay.isNotEmpty() || readDays.isNotEmpty() || kanaDays.isNotEmpty()
+    get() = (answersPerDay.filterValues { it > 0 }.keys + readDays + kanaDays).size >= 2
 
 /**
  * The Review tab's line before any word's been started; [unfinished] names a chapter left part way, and
