@@ -758,7 +758,7 @@
   },
   {
     "id": "toki", "title": "～とき", "title_en": "When", "points": ["toki"],
-    "summary": "とき is the word for time. After a verb, it says when something happened: 聞いたとき, when I heard it.",
+    "summary": "とき is the word for time. After a verb, it says when: 聞いたとき, when I heard it.",
     "parts": [
       ["アレックスがいたときも、ユキは歌わなかった。", "When Alex was here, you didn't sing either."],
       "Put the verb right before とき, in the past for something that had happened: いたとき, when he was here.",
