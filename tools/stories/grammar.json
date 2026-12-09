@@ -416,7 +416,7 @@
   },
   {
     "id": "kana", "title": "かな / かも", "title_en": "I wonder, maybe", "forms_en": ["I wonder", "maybe"], "points": ["kana", "kamoshirenai"], "early": true,
-    "summary": "かな and ～かも are casual. かな wonders out loud: 大丈夫かな, will it be okay, I wonder. ～かも, short for かもしれない, is \"maybe\": 出ないかも, it might not come out.",
+    "summary": "かな and ～かも are casual. かな wonders out loud: 大丈夫かな, will it be okay, I wonder. ～かも, short for かもしれない, is \"maybe\": 声が出ないかも, my voice might not come out.",
     "parts": [
       ["俺たち、勝ったかな？", "Do you think we won?"],
       "かな is か (a question) and な (to yourself): a question you don't expect anyone to answer. It's casual.",
