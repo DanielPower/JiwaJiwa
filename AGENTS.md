@@ -1250,9 +1250,20 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   story, a quiet line over the card says so: "The White Car waits for 1
   more word: keep reading, or learn it now. Which word ›", the number its
   row and lock sheet give (core `pathWaitsOnWords`, `wordsWaitedFor`), and
-  tapping it opens that sheet; the card and its "or" line are unchanged.
-  It doesn't say to read the story below, which may teach none of them; the
-  sheet has "Learn this word". Its row under Locked for now says the same:
+  tapping it opens that sheet. Home's card takes that story's turn (#1428):
+  where Home tries that story, it goes to the open chapter that teaches
+  the most of its waited-for words, the first its lock sheet lists (core
+  `wordsTeacher`, `wordSources`, one ranking for both; never a story
+  waiting on its scene, which the sheet no longer lists either, nor a kana
+  warm-up), as a grammar lock goes to its lesson's chapter (#534). That's
+  all it changes: a chapter left part way and the story you read last,
+  while it has one open, still lead; other stories waiting on words are
+  passed over as before; and with none teaching any, Home goes on as before.
+  The line never says to read the story below unless it teaches some of
+  them; with another offered it names the one that does ("…: read The
+  Other Entry, or learn it now"), and with none open it says so ("… 1 more
+  word that no story you can read now teaches: learn it now"); the sheet
+  has "Learn this word". Its row under Locked for now says the same:
   "Waits for 1 more word: keep reading, or learn it now". It's a fallback:
   with no story Home could offer open, the first that would wait opens
   instead (core `lastResort`), since `neverOpen` reads scenes Home won't
@@ -1337,7 +1348,8 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   (#1425; it was "Library: …", #951). When the story's next chapter is
   locked, so Next goes elsewhere, a line over Next says what it waits
   on, Home's words line where words hold it ("Miho's Manga waits for 1
-  more word: keep reading, or learn it now. Which word ›", #946), else
+  more word: keep reading, or learn it now. Which word ›", #946, saying of
+  Next's story what Home's line says of its card, #1428), else
   the gate's count or the chapter's lock row, and opens its lock sheet
   (core `nextHeld`). While the main button is below the screen's foot
   (Bakery 1's six words and four new faces), a copy of it is pinned

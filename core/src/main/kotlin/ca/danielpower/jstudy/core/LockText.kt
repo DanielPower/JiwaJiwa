@@ -162,8 +162,37 @@ internal fun wordsLeft(gap: StepGap, earlier: TaughtEarlier?): Int? {
     return wordsToLearn(words, gap.allowance).takeIf { it > 0 }
 }
 
-/** The path story you're on, waiting on [words] more of [chapter]'s new words before it opens ([pathWaitsOnWords]). */
-data class WordsWait(val story: SeriesEntry, val chapter: ChapterEntry, val words: Int)
+/**
+ * Where Home goes while [entry], the next chapter of the story on your path, waits on new words alone
+ * ([pathWaitsOnWords], asked with nothing offered), as it goes to a lesson's chapter for a grammar lock (#534): the open chapter of [path] that teaches the most of them, the first its lock sheet lists
+ * ([wordSources]), among those Home would offer ([open]) as their story's next (#1428). Null when none teaches any.
+ */
+fun wordsTeacher(entry: ChapterEntry, path: List<SeriesEntry>, open: (ChapterEntry) -> Boolean = { it.ready }): ChapterEntry? {
+    if (entry.ready || entry.gap.grammarLocked) return null
+    return wordSources(entry, path, max = Int.MAX_VALUE).map { it.first }
+        .firstOrNull { c -> open(c) && c.series.id != entry.series.id && path.firstOrNull { it.series.id == c.series.id }?.first === c }
+}
+
+/**
+ * The path story you're on, waiting on [words] more of [chapter]'s new words before it opens ([pathWaitsOnWords]).
+ * [read] is the story to read for some of them when the one offered alongside teaches none, its lock sheet's first
+ * ([wordSources]); [untaught] when no story you can read now teaches any (#1428).
+ */
+data class WordsWait(val story: SeriesEntry, val chapter: ChapterEntry, val words: Int, val read: String? = null, val untaught: Boolean = false)
+
+/**
+ * [story] waiting on [words] more of [chapter]'s, with what to say of [path]'s other stories: nothing more when
+ * [offered] (a story id, what Home or the end page offers instead) teaches some of them, else the one that does.
+ */
+fun wordsWait(story: SeriesEntry, chapter: ChapterEntry, words: Int, path: List<SeriesEntry>, offered: String?): WordsWait {
+    // Another story's: its own earlier chapters, when they teach some, are what it waits for first ([wordsWaitedFor]).
+    val sources = wordSources(chapter, path, max = Int.MAX_VALUE).filter { it.first.series.id != story.series.id }
+    return when {
+        sources.isEmpty() -> WordsWait(story, chapter, words, untaught = true)
+        sources.any { it.first.series.id == offered } -> WordsWait(story, chapter, words)
+        else -> WordsWait(story, chapter, words, read = sources.first().first.series.title)
+    }
+}
 
 /**
  * The story on your path ([nowIn], as the Read tab's path bar names it with nothing offered) when its next
@@ -176,14 +205,15 @@ fun pathWaitsOnWords(path: List<SeriesEntry>, offMain: Set<String>, reading: Str
     if (id == offered) return null
     val story = path.firstOrNull { it.series.id == id } ?: return null
     val chapter = story.first?.takeIf { !it.warmUp } ?: return null
-    return wordsWaitedFor(chapter, story.chapters)?.let { WordsWait(story, chapter, it) }
+    return wordsWaitedFor(chapter, story.chapters)?.let { wordsWait(story, chapter, it, path, offered) }
 }
 
 /**
  * Home's line over the card it offers instead (#946): "The White Car waits for 1 more word: keep reading, or
- * learn it now". Not "read the story below": that story may not teach any of them. Its lock sheet can.
+ * learn it now" while that story teaches some of them. Not "read the story below": it may not teach enough. Its
+ * lock sheet says which. When it teaches none, the line names the story that does, or says none open now does (#1428).
  */
-fun waitsLine(wait: WordsWait): String = "${wait.story.series.title} waits for ${moreWords(wait.words)}: ${whatToDo(wait.words)}"
+fun waitsLine(wait: WordsWait): String = "${wait.story.series.title} waits for ${moreWords(wait.words)}${whatToDo(wait)}"
 
 /** Why [chapter], a story's next, isn't open ([nextHeld]): a [line] to say, and how many more [words] it waits for, when words alone hold it. */
 data class NextHeld(val line: String, val chapter: ChapterEntry, val words: Int? = null)
@@ -191,20 +221,31 @@ data class NextHeld(val line: String, val chapter: ChapterEntry, val words: Int?
 /**
  * Why [story]'s next chapter isn't open, for the end page of the chapter before it, whose Next then goes to another
  * story (#1425): the gate's count ([gateHeld]), else Home's line for a story waiting on words ([waitsLine], #946),
- * else the chapter's row on its story's page ([lockReason]). Null while it's open, or once the story's read.
+ * saying of the [offered] story what Home says ([wordsWait], #1428), else the chapter's row on its story's page
+ * ([lockReason]). Null while it's open, or once the story's read.
  */
-fun nextHeld(story: SeriesEntry): NextHeld? {
+fun nextHeld(story: SeriesEntry, path: List<SeriesEntry>, offered: String?): NextHeld? {
     val chapter = story.first?.takeIf { !it.ready && !it.warmUp } ?: return null
     gateHeld(story.chapters)?.let { return NextHeld(it, chapter) }
-    wordsWaitedFor(chapter, story.chapters)?.let { return NextHeld(waitsLine(WordsWait(story, chapter, it)), chapter, it) }
+    wordsWaitedFor(chapter, story.chapters)?.let { return NextHeld(waitsLine(wordsWait(story, chapter, it, path, offered)), chapter, it) }
     return NextHeld("${story.series.title}, ${chapter.tag}: ${lockReason(chapter, story.chapters).replaceFirstChar { it.lowercase() }}", chapter)
 }
 
 /** A locked story's row under Locked for now, when it's the one on your path ([pathWaitsOnWords]), saying what to do, as Home's line does. */
-fun waitsRow(wait: WordsWait): String = "Waits for ${moreWords(wait.words)}: ${whatToDo(wait.words)}"
+fun waitsRow(wait: WordsWait): String = "Waits for ${moreWords(wait.words)}${whatToDo(wait)}"
 
-/** Reading on meets new words, and the lock sheet has "Learn this word" (#942). */
-private fun whatToDo(n: Int) = "keep reading, or learn ${if (n == 1) "it" else "them"} now"
+/**
+ * Reading on meets new words, and the lock sheet has "Learn this word" (#942); but only reading a story that has
+ * some (#1428), so with none open the line says so, and with another story offered it names the one that has.
+ */
+private fun whatToDo(wait: WordsWait): String {
+    val them = if (wait.words == 1) "it" else "them"
+    return when {
+        wait.untaught -> " that no story you can read now teaches: learn $them now"
+        wait.read != null -> ": read ${wait.read}, or learn $them now"
+        else -> ": keep reading, or learn $them now"
+    }
+}
 
 private fun moreWords(n: Int) = if (n == 1) "1 more word" else "$n more words"
 

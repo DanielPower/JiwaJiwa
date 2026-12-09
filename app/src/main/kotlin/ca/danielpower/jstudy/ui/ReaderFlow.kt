@@ -356,7 +356,10 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
                 val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
                 NextStep(it.story.id, "Next: $name · Easy read")
             }
-            val held = state.chapter?.let { c -> repo.storyPath().firstOrNull { it.series.id == c.series.id } }?.let(::nextHeld)
+            // The line says of Next's story what Home's line says of its card (#1428).
+            val path = repo.storyPath()
+            val offered = next?.storyId?.let { id -> path.firstNotNullOfOrNull { s -> s.chapters.firstOrNull { it.story.id == id } } }?.series?.id
+            val held = state.chapter?.let { c -> path.firstOrNull { it.series.id == c.series.id } }?.let { nextHeld(it, path, offered) }
             // A cameo in a library story is met again there so it stands alone; someone who knows them isn't told so.
             val metBefore = metBefore(repo.storyPath(), story.pathId)
             val finished = state.chapter?.let { c -> Finished.of(repo.storyPath(), c.chapter.story.id, firstRead = !c.read) }
