@@ -116,7 +116,7 @@ internal class KanaPractice(private val host: FlowHost) {
             s.newSet,
             repo.kanaExamples(texts),
             state.setNumber(texts.first()),
-            state.introLine(texts.first()),
+            state.introLine(texts.first(), repo.clock().dayOf(at)),
             KanaLooks.notesFor(texts),
             likes = likes(state, texts),
         )
