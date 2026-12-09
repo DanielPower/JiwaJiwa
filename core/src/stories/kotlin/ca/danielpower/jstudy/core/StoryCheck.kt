@@ -46,7 +46,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         NOTE("note-no-entry", "note-reading"),
         SPELLING("spelling"),
         NAME("name-unglossed", "name-unused"),
-        CAST("cast-no-voice", "cast-voice-differs", "cast-unknown-voice", "cast-premise"),
+        CAST("cast-no-voice", "cast-voice-differs", "cast-unknown-voice", "cast-premise", "cast-continues"),
         WALK(
             "walk-after", "walk-speaks-early", "walk-short", "walk-allowance", "walk-topics", "walk-gate",
             "walk-topics-adjacent", "walk-plot", "walk-example-words", "walk-lead", "grammar-pace", "grammar-gap",
@@ -439,6 +439,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
             if (s.premise == null || c.number != 1) problem("cast-premise", c.story.id, "${m.name} is marked \"premise\", but only a story's first chapter, under its \"premise\", can meet someone that way")
         }
         for (s in catalog.series) if ((s.premise == null) != (s.premiseShort == null)) problem("cast-premise", s.id, "give it both \"premise\" and \"premise_short\", or neither")
+        for (s in catalog.series) s.continues?.let { if (it !in s.after) problem("cast-continues", s.id, "\"continues\" names $it, which isn't in its \"after\"") }
     }
 
     /** Fills [steps] too. [cast] is everyone the stories introduce. */
