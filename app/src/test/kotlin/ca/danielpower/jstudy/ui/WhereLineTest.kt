@@ -29,7 +29,7 @@ class WhereLineTest {
     @Test
     fun `reading in order, the line says which story you're in`() {
         val path = listOf(series("arrival", 15, read = 15), series("job", 10, read = 2))
-        assertEquals("Now in job · story 2 of 2", where(path, next = "job"))
+        assertEquals("Now in job", where(path, next = "job"))
         assertEquals("Every story on the path read", where(listOf(series("arrival", 15, read = 15)), next = null))
     }
 
@@ -41,7 +41,7 @@ class WhereLineTest {
         assertEquals("A chapter was added to arrival", where(path, next = null))
         assertEquals("A chapter was added to arrival", where(path.take(1), next = "arrival"))
         // Home back on the story you're in.
-        assertEquals("Now in job · story 2 of 2", where(path, next = "job"))
+        assertEquals("Now in job", where(path, next = "job"))
         val two = listOf(series("arrival", 15, read = 13).movedIn(14, 15))
         assertEquals("2 chapters were added to arrival", where(two, next = "arrival"))
     }
@@ -49,6 +49,6 @@ class WhereLineTest {
     @Test
     fun `a story with other chapters left is still one you're in, moved chapter or not`() {
         val path = listOf(series("arrival", 16, read = 14).movedIn(15))
-        assertEquals("Now in arrival · story 1 of 1", where(path, next = "arrival"))
+        assertEquals("Now in arrival", where(path, next = "arrival"))
     }
 }

@@ -938,7 +938,9 @@ internal fun PathHeading(read: Int, chapters: Int) {
 /**
  * The line under [PathProgress]'s bar, for the story of [stories] at [current] ([nowIn]), its title in
  * [title]. When all that's unread there was moved in after you'd passed it ([ChapterEntry.movedIn]),
- * it says a chapter was added, not that you're back in that story (#581).
+ * it says a chapter was added, not that you're back in that story (#581). No "story 2 of 19": the
+ * list drops the kana warm-ups and stories at your level as you go, so the total and the place both
+ * moved after Ramen Night, which read as a mistake (#1293); the bar above shows where you are.
  */
 internal fun whereLine(stories: List<SeriesEntry>, current: Int, title: SpanStyle): AnnotatedString = buildAnnotatedString {
     if (current < 0) {
@@ -956,7 +958,6 @@ internal fun whereLine(stories: List<SeriesEntry>, current: Int, title: SpanStyl
         },
     )
     withStyle(title) { append(story.series.title) }
-    if (!added) append(" · story ${current + 1} of ${stories.size}")
 }
 
 /** Today's new words against the daily limit, in vermilion like new words everywhere, at the limit too. */
