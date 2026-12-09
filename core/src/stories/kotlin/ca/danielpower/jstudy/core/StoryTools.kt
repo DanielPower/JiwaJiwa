@@ -367,6 +367,12 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
             .filterValues { it.isNotEmpty() }
     }
 
+    /** The people met in each chapter, their names read as its speakers are ([labels]), by [StoryText.castId]. */
+    val castNames: Map<String, List<List<ReadingWord>>> by lazy {
+        catalog.chapters.map { it.second }.filter { it.meets.isNotEmpty() }
+            .associate { c -> StoryText.castId(c.story.id) to c.meets.map { pinEntries(reader.read(it.name, c.story.readings, c.story.names)).flatten() } }
+    }
+
     /** The lines chapters name to open a topic's lesson with, by chapter id and topic id (`leads`). */
     val leads: Map<String, Map<String, String>> by lazy { StorySource.leads(root) }
 

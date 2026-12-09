@@ -31,6 +31,14 @@ object StoryText {
     private const val FIRST = "_first"
 
     /**
+     * Where the names of the people met in chapter [id] (`meets`) are kept, read as its speakers are, a run a person
+     * in order: for a story page's "People so far" (#1450), where someone met may never speak. All in one small file.
+     */
+    fun castId(id: String) = "$CAST/$id"
+
+    private const val CAST = "_cast"
+
+    /**
      * Each of [chapters]' first paragraph from [pages], and its speakers' runs
      * from [labels] ([Speech.labelsId]), under [firstId]: what a chapter list
      * previews (#858).

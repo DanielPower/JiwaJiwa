@@ -1,6 +1,7 @@
 package ca.danielpower.jstudy.data
 
 import android.content.Context
+import ca.danielpower.jstudy.core.CastMember
 import ca.danielpower.jstudy.core.CastVoice
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.core.GrammarFirst
@@ -335,6 +336,16 @@ internal class ChapterReader(
             val said = (label.orEmpty() + words).joinToString("") { it.said() }
             LinePreview(kanaLine(words, reading::showsFurigana, label), romajiLine(words, unread, label), said)
         }.filterValues { it.said.isNotEmpty() }
+    }
+
+    /** [cast]'s names as words ([CastNames]), each as the chapter that introduces them reads it ([StoryText.castId]). */
+    fun castNames(cast: List<CastMember>): CastNames {
+        val names = cast.map { member ->
+            catalog.chapters.firstNotNullOfOrNull { (_, c) ->
+                c.meets.indexOf(member).takeIf { it >= 0 }?.let { text(StoryText.castId(c.story.id)).getOrNull(it) }
+            }?.takeIf { it.isNotEmpty() } ?: Speech.plainLabel(member.name)
+        }
+        return CastNames(names, lineReading(names.flatten().mapNotNull { it.wordId }))
     }
 
     /**

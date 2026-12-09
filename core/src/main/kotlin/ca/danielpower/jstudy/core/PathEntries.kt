@@ -187,14 +187,14 @@ data class SeriesEntry(val series: PathSeries, val chapters: List<ChapterEntry>)
     val shown get() = chapters.any { it.ready || it.read }
 
     /**
-     * The people you've met in the chapters you've read of the story it continues ([PathSeries.continues]), in order,
-     * for the header's "People so far" (#1312): Summer to Snow meets no one itself. Set once per path by
-     * [markCarriedCast]; empty for a reader who hasn't read the earlier story, so nobody they haven't met is listed.
+     * For a story that continues another ([PathSeries.continues]), the people you've met in the chapters you've read
+     * of the stories before it, in order, for the header's "People so far" (#1312): Summer to Snow meets no one itself.
+     * Set once per path by [markCarriedCast]; only from chapters you've read, so nobody you haven't met is listed.
      */
     var carriedCast: List<CastMember> = emptyList()
         internal set
 
-    /** The people you've met in the chapters you've read, in order, after those carried over from the story it continues. */
+    /** The people you've met in the chapters you've read, in order, after those carried over from the stories before it. */
     val cast: List<CastMember> get() = (carriedCast + chapters.filter { it.read }.flatMap { it.chapter.meets }).distinctBy { it.name }
 
     /** Whether chapters you haven't read introduce anyone else. */
@@ -300,14 +300,25 @@ fun markSceneWaits(path: List<SeriesEntry>, waits: Set<String> = sceneWaits(path
     return path
 }
 
-/** [path], each story that continues another carrying the people you've met in that one ([SeriesEntry.carriedCast], #1312). */
+/**
+ * [path], each story that continues another carrying the people you've met on the way to it ([SeriesEntry.carriedCast],
+ * #1312): in every story it follows (`after`), and the ones they follow, back to the start, since someone in it may
+ * have been met long before the story it was split from (ユキ in Arrival, for Summer to Snow, #1450). An `after` that
+ * names a chapter counts its story only up to there.
+ */
 fun markCarriedCast(path: List<SeriesEntry>): List<SeriesEntry> {
     val byId = path.associateBy { it.series.id }
-    fun met(e: SeriesEntry, seen: Set<String>): List<CastMember> {
-        val from = e.series.continues?.takeIf { it !in seen }?.let(byId::get) ?: return e.cast
-        return (met(from, seen + e.series.id) + e.cast).distinctBy { it.name }
+    val byChapter by lazy { path.flatMap { e -> e.chapters.map { it.chapter.story.id to e } }.toMap() }
+    fun before(e: SeriesEntry, seen: MutableSet<String>): List<ChapterEntry> = e.series.after.flatMap { id ->
+        val from = byId[id] ?: byChapter[id] ?: return@flatMap emptyList()
+        if (!seen.add(from.series.id)) return@flatMap emptyList()
+        val upTo = from.chapters.indexOfFirst { it.chapter.story.id == id }
+        before(from, seen) + if (upTo < 0) from.chapters else from.chapters.take(upTo + 1)
     }
-    for (e in path) e.carriedCast = e.series.continues?.let(byId::get)?.takeIf { it !== e }?.let { met(it, setOf(e.series.id)) }.orEmpty()
+    for (e in path) {
+        e.carriedCast = if (e.series.continues == null) emptyList()
+        else before(e, hashSetOf(e.series.id)).filter { it.read }.flatMap { it.chapter.meets }.distinctBy { it.name }
+    }
     return path
 }
 

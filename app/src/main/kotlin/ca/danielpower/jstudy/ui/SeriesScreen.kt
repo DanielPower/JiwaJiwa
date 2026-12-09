@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -55,8 +56,12 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.PathStart
 import ca.danielpower.jstudy.core.ChapterEntry
+import ca.danielpower.jstudy.core.RubyPiece
+import ca.danielpower.jstudy.core.drawsRuby
+import ca.danielpower.jstudy.data.CastNames
 import ca.danielpower.jstudy.data.LinePreview
 import ca.danielpower.jstudy.core.startReason
 import ca.danielpower.jstudy.core.warmUpKana
@@ -98,7 +103,7 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
             SeriesHeader(
                 entry.series.title,
                 entry.series.blurb,
-                entry.cast.map { it.name },
+                state.cast?.chips().orEmpty(),
                 entry.moreCast,
                 (if (entry.series.prologue) "Warm-ups" else "Chapters").let { if (entry.atLevel) it else "$it · ${chapters.count { it.read }} of ${chapters.size} read" },
                 vm::storyBackPressed,
@@ -158,6 +163,18 @@ fun SeriesScreen(state: Screen.Series, vm: AppViewModel) {
 internal fun chapterItem(chapter: Int, folded: Int, foldOpen: Boolean) =
     1 + (if (folded == 0) 0 else 1 + if (foldOpen) folded else 0) + chapter
 
+/** A name on a chip: its pieces with the reading each one draws over it, if any, and what a screen reader says. */
+internal data class CastName(val pieces: List<List<RubyPiece>>, val said: String)
+
+/** Each name as the reader would draw it over a line: furigana over its kanji, romaji over the kana not practised (#1450). */
+internal fun CastNames.chips(): List<CastName> = names.map { words ->
+    val drawn = words.indices.map { i ->
+        val shows = reading.showsRuby(words[i])
+        reading.pieces(words, i).map { if (it.drawsRuby(shows)) it else it.copy(ruby = null) }
+    }
+    CastName(drawn, drawn.flatten().joinToString("") { if (it.romaji) it.base else it.ruby ?: it.base })
+}
+
 /**
  * A story page's header, kept short so the chapters start high on a phone (#869): Back beside the
  * title, then what it's about, then the people met on one line that slides sideways (wrapping
@@ -165,7 +182,7 @@ internal fun chapterItem(chapter: Int, folded: Int, foldOpen: Boolean) =
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun SeriesHeader(title: String, blurb: String, cast: List<String>, moreCast: Boolean, chaptersLabel: String, onBack: () -> Unit) {
+internal fun SeriesHeader(title: String, blurb: String, cast: List<CastName>, moreCast: Boolean, chaptersLabel: String, onBack: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 4.dp)) {
             WashiIconButton(WashiIcons.Back, "Back", onBack)
@@ -175,9 +192,11 @@ internal fun SeriesHeader(title: String, blurb: String, cast: List<String>, more
             Text(blurb, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (cast.isNotEmpty()) {
+            // Room over every name once any has a reading, so the chips stay one height.
+            val reserve = cast.any { name -> name.pieces.any { word -> word.any { it.ruby != null } } }
             val chips: @Composable () -> Unit = {
-                for (name in cast) CastChip(name)
-                if (moreCast) CastChip("？", dashed = true)
+                for (name in cast) CastChip(name, reserve)
+                if (moreCast) CastChip(MORE_CAST, reserve, dashed = true)
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 SectionLabel("People so far")
@@ -193,19 +212,44 @@ internal fun SeriesHeader(title: String, blurb: String, cast: List<String>, more
     }
 }
 
+private val MORE_CAST = CastName(listOf(listOf(RubyPiece("？", null))), "？")
+
 @Composable
-private fun CastChip(name: String, dashed: Boolean = false) {
-    Text(
-        name,
-        fontFamily = Gothic,
-        style = MaterialTheme.typography.labelLarge,
-        color = if (dashed) MaterialTheme.colorScheme.onSurfaceVariant else LocalContentColor.current,
-        modifier = Modifier
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(50))
-            .background(if (dashed) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(50))
-            .padding(horizontal = 10.dp, vertical = 4.dp),
-    )
+private fun CastChip(name: CastName, reserve: Boolean, dashed: Boolean = false) {
+    val color = if (dashed) MaterialTheme.colorScheme.onSurfaceVariant else LocalContentColor.current
+    val style = MaterialTheme.typography.labelLarge.copy(fontFamily = Gothic, color = color)
+    // A pill on one line; with a reading's line over the name, still not a circle at large text.
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        Modifier
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .background(if (dashed) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLow, shape)
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .japaneseSpeech(name.said),
+    ) {
+        name.pieces.forEachIndexed { i, word ->
+            // Two words' romaji never touch and read as one (kimura san).
+            if (i > 0 && word.any { it.romaji }) Spacer(Modifier.width(4.dp))
+            for (piece in word) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (reserve) Text(
+                        piece.ruby ?: " ",
+                        fontSize = CAST_RUBY,
+                        lineHeight = RUBY_LINE,
+                        fontFamily = Gothic,
+                        maxLines = 1,
+                        softWrap = false,
+                        // Romaji is read, not glanced at like furigana, so it's full strength, as in the reader.
+                        color = if (piece.romaji) color else color.softened(RUBY_FADE),
+                    )
+                    Text(piece.base, style = style, softWrap = false)
+                }
+            }
+        }
+    }
 }
+
+private val CAST_RUBY = 10.sp
 
 /** A chapter row's "what's new" short enough to trail it even on a narrow phone: "Easy read", "3 new". */
 private const val SHORT_NEWS = 12
