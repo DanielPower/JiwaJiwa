@@ -92,6 +92,12 @@ data class Dashboard(
     val afterWarmUps: AfterWarmUps? = null,
     /** Words started and grammar learned in the week up to the last day anything was ([Recent.from]), newest first ([Recent.pick]). */
     val recent: List<RecentItem>,
+    /**
+     * Before any word is started, every kana practised so far ([KanaState.met]), for the Words box's "15 kana so
+     * far", and the week's of them for Recent's chips (#1447); 0 and empty once words show.
+     */
+    val kanaSoFar: Int = 0,
+    val recentKana: List<String> = emptyList(),
     /** Reviews due past today's review limit, which wait for the days after. */
     val reviewsLater: Int = 0,
     /** Once every chapter's read and nothing is due, one to read again. */

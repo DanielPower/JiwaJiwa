@@ -288,6 +288,18 @@ data class KanaState(
         new.chunked(KanaCourse.chartColumns(set.kana.first()))
     }
 
+    /**
+     * Every kana practised so far, the latest day's first and in the course's order within a day: Home's progress
+     * before any word is started (#1447). Kana the learner said they could read at setup aren't counted.
+     */
+    val met: List<String> by lazy {
+        toLearn.filter { stage(it) != KanaStage.NEW && progress[it]?.introducedDay != null }
+            .sortedByDescending { progress[it]!!.introducedDay }
+    }
+
+    /** The kana of [met] first practised on or after [from], for Home's Recent row. */
+    fun metSince(from: Long): List<String> = met.filter { progress[it]!!.introducedDay!! >= from }
+
     /** Every kana is clear: nothing to practise, no romaji, and vertical text is back. */
     val done: Boolean get() = toLearn.all { stage(it) == KanaStage.CLEAR }
 

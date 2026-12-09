@@ -765,7 +765,11 @@ Other features (all shipped):
   your N5 level", "Plus 40 imported"), then "Recent": the week's new words from stories or marked known by hand (vermilion;
   imported and level-filled words stay out) and grammar topics
   (indigo) in one row, newest first, every topic kept (`Recent.pick`), with
-  a "N of M grammar" link to the Grammar list. A chapter left part way reopens on the page
+  a "N of M grammar" link to the Grammar list. Before any word is started, the
+  kana practised are the progress (#1447): the Words box says "15 kana so
+  far" over "Words start with Arrival 1.", and Recent has the week's kana
+  as chips in plain ink (vermilion is for words, indigo for grammar), each
+  opening the Kana chart (core `KanaState.met`); both give way to words. A chapter left part way reopens on the page
   with the first word of the page you left (the `reader_place` value), however the pages
   fall now; the finish stamp's page is never saved as the place.
 - Renshuu import: takes the higher of the two masteries per word, skips

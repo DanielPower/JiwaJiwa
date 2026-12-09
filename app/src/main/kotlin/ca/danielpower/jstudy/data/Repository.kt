@@ -1305,6 +1305,8 @@ class Repository internal constructor(
         }
         val newGrammar = seenTopics.filter { it.second >= recentFrom }.map { (row, day) -> RecentItem.NewGrammar(row.topic, row.pageId) to day }
         val recent = Recent.pick<RecentItem>(newWords, newGrammar, Int.MAX_VALUE).first
+        // Before any word, the kana practised are the progress to show (#1447).
+        val earlyKana = if ((words.lastOrNull()?.seen ?: 0) == 0) kanaState() else null
         val away = Suggest.daysAway(active, today)
         val next = nextUp(now, away)
         val settings = settings()
@@ -1320,6 +1322,8 @@ class Repository internal constructor(
             waiting = waiting,
             afterWarmUps = afterWarmUps(path),
             recent = recent,
+            kanaSoFar = earlyKana?.met?.size ?: 0,
+            recentKana = earlyKana?.let { k -> k.metSince(Recent.from(k.met.mapNotNull { k.progress[it]?.introducedDay }, today, RECENT_DAYS)) }.orEmpty(),
             reviewsLater = queue(settings, clock(settings), now).later,
             readAgain = if (next is NextUp.AllRead) readAgain(now) else null,
             kana = kanaCounts(now),
