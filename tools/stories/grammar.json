@@ -340,9 +340,9 @@
     "id": "filler", "title": "あのー / えーと", "title_en": "Um, er", "points": ["filler"],
     "summary": "あのー and えーと fill a pause while you think. あのー also gets someone's attention, politely.",
     "parts": [
-      ["えーと…わからないです。", "Um… I don't know."],
+      ["えーと…どれがいいですか？", "Um… which one's good?"],
       "えーと is thinking out loud: you're looking for the answer. あのー is a little shy: you're about to ask or say something.",
-      ["あのー、ラーメン、食べたいです。", "Um, I'd like to eat ramen."]
+      ["あのー、ソラです。", "Um, I'm Sora."]
     ]
   },
   {
@@ -369,8 +369,8 @@
     "id": "jan", "title": "じゃん", "title_en": "See? You know", "points": ["jan"], "early": true,
     "summary": "じゃん at the end of a sentence says something as a fact the listener can see too: いいじゃん, it's good, see?",
     "parts": [
-      ["ユキさん、歌、うまいじゃん…", "Hey, Yuki can really sing…"],
-      "じゃん is short for ～じゃない, said flat, not asked. Friends use it, and it goes after anything: いいじゃん, うまいじゃん.",
+      ["いい人じゃん。", "Sounds like a good person."],
+      "じゃん is short for ～じゃない, said flat, not asked. Friends use it, and it goes after anything: いいじゃん, 言ったじゃん.",
       ["いい歌じゃん。", "That's a good song, you know."]
     ]
   },
@@ -380,32 +380,23 @@
     "parts": [
       ["行きたくないけど、行きます。", "I don't want to go, but I'm going."],
       "～けど joins two sentences that pull different ways. After a noun, だ comes first: 雨だけど.",
-      "At the end of a sentence, ～けど leaves the rest unsaid, which softens it."
+      ["大学は大きいですが…友達がいないです。", "It's big, but… I don't have any friends."],
+      "が after a sentence means \"but\" too, a little more formally. It comes after です or ます more often than after the plain form."
     ],
     "more": [
-      ["大学は大きいですが、友達がいないです。", "The university's big, but I don't have any friends."],
-      "が after a sentence means \"but\" too, a little more formally. It comes after です or ます more often than after the plain form."
+      "At the end of a sentence, ～けど leaves the rest unsaid, which softens it."
     ]
   },
   {
     "id": "volitional", "title": "～よう / ～おう", "title_en": "Let's", "points": ["volitional"], "early": true,
     "summary": "～おう / ～よう on a verb is a casual \"let's\": 行こう, let's go. Said about yourself, it's what you've decided: 歌おう, I'll sing.",
     "parts": [
-      ["みんなで行こう！", "Let's all go!"],
+      ["みんな、楽しくやろう！", "Let's all have fun with it!"],
       "る verbs swap る for ～よう: 食べる, 食べよう. Other verbs change their last sound to the お row and add う: 行く, 行こう; 歌う, 歌おう.",
       ["一緒に歌おう！", "Let's sing together!"],
       "する and 来る have their own: しよう, 来よう. Among friends it's how you suggest anything; ～ましょう is the polite version."
     ],
-    "forms": {
-      "head": ["Verb", "Let's"],
-      "rows": [
-        ["行く", "行こう", "go"],
-        ["歌う", "歌おう", "sing"],
-        ["食べる", "食べよう", "eat"],
-        ["する", "しよう", "do"],
-        ["来る", "来よう", "come"]
-      ]
-    }
+    "forms": {"head": ["Verb", "Let's"], "rows": [["行く", "行こう", "go"], ["歌う", "歌おう", "sing"], ["食べる", "食べよう", "eat"], ["する", "しよう", "do"], ["来る", "来よう", "come"]]}
   },
   {
     "id": "to-omou", "title": "～と思う / ～と", "title_en": "I think, said", "forms_en": ["I think", "said"], "points": ["to-omou", "to-quote"], "early": true,
@@ -425,9 +416,9 @@
     "id": "tte", "title": "～って / ～という", "title_en": "Says, called", "forms_en": ["says", "called"], "points": ["tte", "toiu"], "early": true,
     "summary": "って is a casual と言う: 歌うって, says she's singing, or 歌うって？, she's singing, you say? という names something: 『雪』という曲, a song called \"Snow\".",
     "parts": [
-      ["ユキが歌うって？", "Yuki's singing, you say?"],
-      "って quotes what someone said or wrote, and the verb after it often drops: 歌うって (言った). Said with a rise, it checks what you heard.",
-      ["僕が『ユキさんが歌う』って書いた。", "I wrote that Yuki's singing."]
+      ["ケンタが『いい』って言ったよ。", "Kenta said it's good."],
+      "って quotes what someone said, wrote or thought, and the verb after it often drops: 歌うって (言った). Said with a rise, it checks what you heard.",
+      ["ユキが歌うって？", "Yuki's singing, you say?"]
     ],
     "more": [
       "という (と plus 言う) puts a name or a description in front of a noun: what it's called.",
@@ -439,7 +430,7 @@
     "id": "kana", "title": "かな / かも", "title_en": "I wonder, maybe", "forms_en": ["I wonder", "maybe"], "points": ["kana", "kamoshirenai"], "early": true,
     "summary": "かな and ～かも are casual. かな wonders out loud: 大丈夫かな, will it be okay, I wonder. ～かも, short for かもしれない, is \"maybe\": 出ないかも, it might not come out.",
     "parts": [
-      ["私、大丈夫かな。", "Will I be okay, I wonder."],
+      ["俺たち、勝てるかな…", "Can we win, I wonder…"],
       "かな is か (a question) and な (to yourself): a question you don't expect anyone to answer. It's casual.",
       ["声が出ないかも。", "My voice might not come out."],
       "～かも is short for かもしれない, \"it might be\", about half sure. It goes after the plain form, or straight after a noun: 無理かも, might be too much."
@@ -475,31 +466,25 @@
     "id": "mashou", "title": "～ましょう / ～ませんか", "title_en": "Let's, won't you?", "forms_en": ["let's", "won't you?"], "points": ["mashou", "masenka", "mashouka"],
     "summary": "～ましょう is the polite \"let's\": 行きましょう, let's go. ～ませんか invites: 飲みませんか, won't you have some? Add か to ～ましょう for \"shall we?\" or \"shall I?\": 帰りましょうか, shall we head home?",
     "parts": [
-      ["明日も、頑張りましょう。", "Let's work hard tomorrow too."],
-      "ましょう goes on the same stem as ます. It's how people at work, staff and strangers suggest doing something together.",
-      ["コーヒー、飲みませんか？", "Would you like some coffee?"],
+      ["じゃあ、一緒に聞きましょう！", "Then let's listen together!"],
+      "ましょう goes on the same stem as ます. It's how polite speakers, staff and strangers suggest doing something together.",
+      ["ソラさんも、一緒に行きませんか？", "Sora, why don't you come too?"],
       "～ませんか is a negative question, \"won't you…?\", which makes it a soft invitation: it leaves room to say no."
     ],
-    "forms": {
-      "head": ["ます", "Let's"],
-      "rows": [
-        ["行きます", "行きましょう", "go"],
-        ["食べます", "食べましょう", "eat"]
-      ]
-    },
+    "forms": {"head": ["ます", "Let's"], "rows": [["行きます", "行きましょう", "go"], ["食べます", "食べましょう", "eat"]]},
     "more": [
       ["じゃあ、帰りましょうか。", "Well, shall we head home?"],
-      "With か on the end, ～ましょうか asks: shall we, or shall I? Among friends the casual volitional (行こう) does the same job.",
-      "Friends invite with a plain negative question: 飲まない？"
+      "With か on the end, ～ましょうか asks: shall we, or shall I?",
+      "Friends invite with a plain negative question: 行かない？"
     ]
   },
   {
     "id": "te-mo-ii", "title": "～てもいい / ～てはいけない", "title_en": "May, must not", "forms_en": ["may", "must not"], "points": ["te-mo-ii", "te-wa-ikenai"],
-    "summary": "A verb's て form plus ～もいい gives or asks permission: 飲んでもいい, it's okay to drink. Plus ～はいけない, it forbids: 触ってはいけない, you mustn't touch.",
+    "summary": "A verb's て form plus ～もいい gives or asks permission: 飲んでもいい, it's okay to drink. Plus ～はいけない, it forbids: うるさくしてはいけない, you mustn't make noise.",
     "parts": [
-      ["机で、コーヒーを飲んでもいいですか？", "May I drink coffee at my desk?"],
-      "てもいい is \"even if you do, it's fine\". As a question, ～てもいいですか asks \"may I?\", and the answer is often just いいですよ. Friends say ～てもいい？",
-      ["これは、触ってはいけません。", "You mustn't touch this."],
+      ["僕も、コーヒー、飲んでもいいですか？", "Could I have some coffee too?"],
+      "てもいい is \"even if you do, it's fine\". As a question, ～てもいいですか asks \"may I?\", and the answer is often just いいよ. Friends say ～てもいい？",
+      ["夜は、うるさくしてはいけないよね。", "You're not supposed to make noise at night, I know."],
       "～てはいけない is \"if you do, it won't do\": it isn't allowed. Politely it's ～てはいけません."
     ],
     "more": [
@@ -679,7 +664,7 @@
     "id": "shika", "title": "しか", "title_en": "Only, no more than", "points": ["shika"], "early": true,
     "summary": "しか with a negative verb means \"only\", with a feeling of not enough: 三曲しかない, we've only got three songs.",
     "parts": [
-      ["三曲しかない。", "We've only got three songs."],
+      ["今は、絵しかない…", "All I have now is pictures…"],
       "しか always comes with a negative: しかない (there's only), しか知らない (only know). It says there should be more.",
       ["三曲だけ。", "Just three songs."],
       "～だけ says the same with no complaint: that's just all there is.",
@@ -758,14 +743,14 @@
     "id": "ni-iku", "title": "～に行く / へ", "title_en": "Go to do; toward", "forms_en": ["go to do", "toward"], "points": ["ni-iku", "e"],
     "summary": "に after a verb's stem says what you're going or coming for: 見に行く, go to see; 見せに来た, came to show. へ marks where you're headed, much like に: スタジオへ行く.",
     "parts": [
-      ["これ、見せに来た！", "I came to show you this!"],
+      ["見に来る？", "Want to come and see?"],
       "Take a verb's ます stem (食べます, 食べ), add に, then a verb of going: 行く, 来る or 帰る. The に says what the trip is for.",
-      ["ラーメンを食べに行こう。", "Let's go and get ramen."],
-      ["スタジオへ行った。", "I went to the studio."],
+      ["ラーメンを食べに行く？", "Want to go get some ramen?"],
+      ["コンビニへ行った。", "I went to the konbini."],
       "へ is the kana he, but read え. It points toward a place, and with 行く and 来る it does the same job as に."
     ],
     "more": [
-      "With a する verb it's 練習しに行く, go to practice. 何しに来たの？ asks what someone came for."
+      "With a する verb it's ゲームをしに来た, came to play games. 何しに来たの？ asks what someone came for."
     ]
   },
   {
@@ -789,32 +774,22 @@
     "id": "toki", "title": "～とき", "title_en": "When", "points": ["toki"],
     "summary": "とき after a verb, an adjective, or a noun with の says when something happens: 行くとき, when I go; 子供のとき, when I was a kid.",
     "parts": [
-      ["描くとき、いつもユキの歌を聞く。", "When I draw, I always listen to Yuki's songs."],
-      "とき is the word for time. What comes before it says which time: a plain verb, an adjective (忙しいとき, when I'm busy), a na-adjective with な (静かなとき), or a noun with の.",
-      ["子供のとき、毎日マンガを読んでいた。", "When I was a kid, I read manga every day."],
-      "A past verb before とき says it had already happened: 見たとき, when I saw it. A present verb says it hadn't yet, or happens every time.",
-      ["ユキのバンドを見たとき、すごいと思った。", "When I saw Yuki's band, I thought it was amazing."]
-    ],
-    "more": [
-      "Compare ～たら: 見たら leans toward \"once I see it\" or \"if\"; 見たとき just says at the time."
+      ["アレックスがいたときも、ユキは歌わなかった。", "When Alex was here, you didn't sing either."],
+      "とき is the word for time. What comes before it says which time: a plain verb, an adjective (忙しいとき, when I'm busy), a na-adjective with な (元気なとき), or a noun with の (休みのとき).",
+      ["北海道にいたとき、毎日マンガを読んでいた。", "When I lived in Hokkaido, I read manga every day."],
+      "A past verb before とき says it had already happened: 聞いたとき, when I heard it. A present verb says it hadn't yet, or happens every time.",
+      ["ユキの歌を聞いたとき、すごいと思った。", "When I heard Yuki sing, I thought it was amazing."]
     ]
   },
   {
     "id": "mae-ni", "title": "～前に / ～た後で / ～てから", "title_en": "Before, after", "forms_en": ["before", "after", "after"], "points": ["mae-ni", "ato-de", "te-kara"],
     "summary": "前に says before, and ～た後で and ～てから say after. Each comes after its own form of the verb.",
     "parts": [
-      ["毎日、仕事に行く前に、描く。", "Every day, I draw before I go to work."],
-      "Before 前に the verb stays in the present, even about the past: 寝る前に読んだ, I read before bed. ～た後で comes after the past, or after a noun and の: 仕事の後で, after work. ～てから comes after the ～て form: first this, then that.",
-      ["食べてから、描いて。", "Eat first, then draw."]
+      ["ユキ、歌う前に、ラーメン食べる？", "Yuki, want some ramen before you sing?"],
+      "Before 前に the verb stays in the present, even about the past: 歌う前に練習した, I practiced before I sang. ～た後で comes after the past, or after a noun and の: 仕事の後で, after work. ～てから comes after the ～て form: first this, then that.",
+      ["食べてから、歌って。", "Eat first, then sing."]
     ],
-    "forms": {"head": ["Verb", "Before, after"], "rows": [
-      ["寝る", "寝る前に", "before going to bed"],
-      ["終わった", "終わった後で", "after it was over"],
-      ["食べて", "食べてから", "after eating, then"]
-    ]},
-    "more": [
-      "あと before a number is a word of its own, \"left\": あと三日, three days left."
-    ]
+    "forms": {"head": ["Verb", "Before, after"], "rows": [["歌う", "歌う前に", "before singing"], ["帰った", "帰った後で", "after getting home"], ["食べて", "食べてから", "after eating, then"]]}
   },
   {
     "id": "ya", "title": "や / ～たり", "title_en": "Things like", "points": ["ya", "tari"],
@@ -932,13 +907,12 @@
     "id": "kata", "title": "～方", "title_en": "How to", "points": ["kata"],
     "summary": "～方 after a verb's stem, the form before ます, means the way to do it: 使い方, how to use it.",
     "parts": [
-      ["窓の洗い方、教えて。", "Show me how to wash a window."],
-      "Take the verb as it is before ます (洗います, 使います) and add ～方, said ～かた. Now it's a word for a thing, so it takes の and を like one: ラーメンの作り方, how to make ramen.",
-      ["でも、使い方がわからない。", "But I don't know how to use it."]
+      ["でも、洗濯機の使い方がわからないです。", "But I don't know how to work the machine."],
+      "Take the verb as it is before ます (使います, 出します) and add ～方, said ～かた. Now it's a word for a thing, so it takes の and を like one: ゴミの出し方, how to put out the trash."
     ],
-    "forms": {"head": ["Verb", "How to"], "rows": [["使う", "使い方", "use"], ["洗う", "洗い方", "wash"], ["書く", "書き方", "write"], ["作る", "作り方", "make"], ["食べる", "食べ方", "eat"]]},
+    "forms": {"head": ["Verb", "How to"], "rows": [["使う", "使い方", "use"], ["出す", "出し方", "put out"], ["買う", "買い方", "buy"], ["食べる", "食べ方", "eat"]]},
     "more": [
-      "It's also the way someone does something: 話し方, the way someone talks; 書き方, the way it's written."
+      "It's also the way someone does something: 食べ方, the way someone eats."
     ]
   },
   {
@@ -972,12 +946,12 @@
   },
   {
     "id": "chuu", "title": "～中", "title_en": "During, all through", "points": ["chuu"],
-    "summary": "中 after a noun says you're in the middle of it, or all through it: 仕事中, at work; 一日中, all day.",
+    "summary": "中 after a noun says you're in the middle of it: 仕事中, at work; 練習中, practicing.",
     "parts": [
-      ["ミホは、今日、一日中、仕事だ。", "Miho was working all day today."],
-      "After a stretch of time, 中 is read juu: all through it. 一日中 is all day long.",
-      ["お父さんは、まだ仕事中でしょ。", "Your dad's still at work."],
-      "After something you're doing, it's read chuu: in the middle of it. After の it's the word なか, inside: 雨の中, in the rain."
+      ["今、練習中！", "I'm practicing!"],
+      "After something you're doing, it's read chuu: in the middle of it. It's short, so it's what people write on a door or call through one.",
+      ["俺、仕事中も、ユキの曲を歌ってるよ。", "I even sing it at work."],
+      "After a stretch of time, it's read juu and means all through it: all day, all summer."
     ]
   },
   {
