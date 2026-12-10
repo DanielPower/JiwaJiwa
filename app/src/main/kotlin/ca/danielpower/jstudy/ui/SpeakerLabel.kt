@@ -58,6 +58,10 @@ internal fun StoryReading.labelWidth(label: List<ReadingWord>, measurer: TextMea
  * always was. A screen reader hears the name once, in Japanese, by its
  * reading as the line's words are ([WordSpeech.name]), not its pieces and
  * their romaji.
+ *
+ * A first reading wider than its piece hangs into the margin, so the name
+ * starts where the lines do. With [hangs] false it's given room instead, for
+ * where the margin is too narrow to hold it at large text.
  */
 @Composable
 internal fun SpeakerLabel(
@@ -68,6 +72,7 @@ internal fun SpeakerLabel(
     family: FontFamily,
     color: Color,
     modifier: Modifier = Modifier,
+    hangs: Boolean = true,
 ) {
     val pieces = reading.labelPieces(label)
     val measurer = rememberTextMeasurer()
@@ -88,8 +93,8 @@ internal fun SpeakerLabel(
         // Only a reading that shows takes height, so a bare name sits where it always did.
         val rubyHeight = rubies.filterIndexed { n, _ -> pieces[n].second }.maxOfOrNull { it.height } ?: 0
         // Given a run's column, as wide as its widest name, it fills it with the name at its start.
-        layout(constraints.constrainWidth(width), constraints.constrainHeight(rubyHeight + (bases.maxOfOrNull { it.height } ?: 0))) {
-            var x = -lead
+        layout(constraints.constrainWidth(if (hangs) width else width + lead), constraints.constrainHeight(rubyHeight + (bases.maxOfOrNull { it.height } ?: 0))) {
+            var x = if (hangs) -lead else 0
             places.forEachIndexed { n, place ->
                 val baseX = x + place.baseAt.roundToInt()
                 if (pieces[n].second) rubies[n].placeRelative(baseX + (bases[n].width - rubies[n].width) / 2, 0)

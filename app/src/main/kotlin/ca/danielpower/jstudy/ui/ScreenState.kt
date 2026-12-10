@@ -360,6 +360,8 @@ sealed interface Screen {
         val verticalNew: Boolean = false,
         /** Once read: the cast met in other chapters you'd read, so the end page's "New faces" leaves them out (#684). */
         val metBefore: Set<String> = emptySet(),
+        /** Once read: the chapter's `meets` names as words, in their order, so "New faces" shows each one's reading (#1636). */
+        val faces: CastNames? = null,
         /** On warm-up 1, until you've tapped a word yourself: its first word, whose pane opens on its own (#843). */
         val tapIntro: Pair<Int, Int>? = null,
         /** Whether a grammar page has already explained ～ (#832): later pages fold it under a row instead of opening with it. */

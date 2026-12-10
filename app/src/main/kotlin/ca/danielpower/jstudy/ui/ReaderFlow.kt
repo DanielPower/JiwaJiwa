@@ -7,6 +7,7 @@ import ca.danielpower.jstudy.core.Finished
 import ca.danielpower.jstudy.core.FoundationDone
 import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.metBefore
+import ca.danielpower.jstudy.data.CastNames
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.NarrationLine
 import ca.danielpower.jstudy.core.PhoneVoice
@@ -347,6 +348,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         // The chapter read again now it's finished, and Next from it, worked out while the stamp lands and set with
         // the summary in one update, so the end page's first frame has the Next it keeps (#1505).
         var reread: Pair<StoryReading, ChapterEntry?>? = null
+        var faces: CastNames? = null
         val (steps, metBefore, firstWords) = repo.onePath {
             // The library stories this chapter opened are noted as opened now, for the library's "New" (#904).
             repo.libraryOpened(repo.storyPath(), at)
@@ -363,6 +365,8 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
             val held = state.chapter?.let { c -> path.firstOrNull { it.series.id == c.series.id } }?.let { nextHeld(it, path, offered) }
             // A cameo in a library story is met again there so it stands alone; someone who knows them isn't told so.
             val metBefore = metBefore(repo.storyPath(), story.pathId)
+            // Read after finishing, as the story page reads them.
+            faces = (reread?.second ?: state.chapter)?.chapter?.meets?.takeIf { it.isNotEmpty() }?.let(repo::castNames)
             val finished = state.chapter?.let { c -> Finished.of(repo.storyPath(), c.chapter.story.id, firstRead = !c.read) }
             // Warm-ups teach no words, so the first chapter with words is the first card-making read (#1328).
             val firstWords = state.chapter?.read == false && repo.storyPath().flatMap { it.chapters }.none { it.read && it.story.id != story.id && !repo.isWarmUp(it.story) }
@@ -380,7 +384,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
                 fun left(s: Screen) = s !is Screen.StoryReader || s.reading.story.id != story.id || s.impact != null
                 _screen.update { s ->
                     if (left(s)) return@update s
-                    val summed = (s as Screen.StoryReader).copy(impact = impact.copy(firstWords = firstWords && impact.seen.isNotEmpty() && impact.known.isEmpty() && impact.mastered.isEmpty()), pace = pace, rest = rest, held = held, finished = finished, totals = totals, foundation = foundation, metBefore = metBefore)
+                    val summed = (s as Screen.StoryReader).copy(impact = impact.copy(firstWords = firstWords && impact.seen.isNotEmpty() && impact.known.isEmpty() && impact.mastered.isEmpty()), pace = pace, rest = rest, held = held, finished = finished, totals = totals, foundation = foundation, metBefore = metBefore, faces = faces)
                     reread?.let { (reading, chapter) -> summed.copy(reading = reading, chapter = chapter, next = next) } ?: summed
                 }
                 prefetchClips((_screen.value as? Screen.StoryReader)?.next)
