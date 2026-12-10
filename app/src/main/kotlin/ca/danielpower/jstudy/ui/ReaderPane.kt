@@ -81,6 +81,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.StoryGloss
 import ca.danielpower.jstudy.core.CardState
@@ -346,7 +347,10 @@ internal fun WordCard(
     onSay: (String) -> Unit,
     followed: GrammarPoint?,
     onFollow: (GrammarPoint?) -> Unit,
-    /** A line at the foot of the card, saying what it's for: on a word opened on its own ([TAP_INTRO]). */
+    /**
+     * A line saying what the card is for, on a word opened on its own ([TAP_INTRO]). At its foot, or at large
+     * text at its top, as the foot is below the pane's fold there (#1509).
+     */
     hint: String? = null,
 ) {
     // The word you learn, whose status this is ("New", mastery, "I forgot this") and whose page "Full entry" opens.
@@ -379,6 +383,13 @@ internal fun WordCard(
     val large = largeText()
     // Always from the top, so the title line and its buttons sit in the same place for every word.
     PaneCard(large, top = 4.dp) {
+        val hintLine: @Composable (Modifier) -> Unit = { modifier ->
+            val body = MaterialTheme.typography.bodyMedium
+            // Set closer at large text, so the word and its meaning still show under it on a narrow phone.
+            val style = if (large) body.copy(lineHeight = 1.25.em) else body
+            if (hint != null) Text(hint, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
+        }
+        if (large) hintLine(Modifier.padding(end = 16.dp))
         val heading: @Composable RowScope.() -> Unit = {
             val middle = Modifier.align(Alignment.CenterVertically)
             // Said once, in Japanese, by its reading (来た is きた), as the line it's from is (#858).
@@ -535,7 +546,7 @@ internal fun WordCard(
                 }
                 if (large && senses.isEmpty()) late()
             }
-            if (hint != null) Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (!large) hintLine(Modifier)
         }
     }
 }

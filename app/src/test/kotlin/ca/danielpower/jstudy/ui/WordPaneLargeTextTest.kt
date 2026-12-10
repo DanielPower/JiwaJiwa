@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.ReadingWord
@@ -44,12 +45,12 @@ class WordPaneLargeTextTest {
         statuses = mapOf(1L to WordStatus(CardState.REVIEW, false, 40)),
     )
 
-    private fun show(fontScale: Float) = compose.setContent {
+    private fun show(fontScale: Float, hint: String? = null, height: Dp = 180.dp) = compose.setContent {
         CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
             MaterialTheme { WithDefaultFonts {
                 // The pane's height at the reader: 180dp is shorter than the card at 2.0.
-                Box(Modifier.width(360.dp).height(180.dp)) {
-                    WordCard(word, reading, emptySet(), {}, {}, {}, {}, null, {})
+                Box(Modifier.width(360.dp).height(height)) {
+                    WordCard(word, reading, emptySet(), {}, {}, {}, {}, null, {}, hint)
                 }
             } }
         }
@@ -62,6 +63,29 @@ class WordPaneLargeTextTest {
         val status = compose.onNodeWithText("mastery", substring = true).getBoundsInRoot()
         assertTrue("meaning ${meaning.bottom} should fit in 180dp", meaning.bottom <= 180.dp)
         assertTrue("status should follow the meaning", status.top >= meaning.bottom)
+    }
+
+    @Test
+    fun `at text size 2 the opening word's instruction is whole in the pane, above the word`() {
+        // The reader's pane at text size 2.0.
+        val height = paneHeight(lesson = false, fontScale = 2f)
+        show(2f, TAP_INTRO, height)
+        val hint = compose.onNodeWithText(TAP_INTRO).getBoundsInRoot()
+        // The title is said by its reading.
+        val title = compose.onNodeWithText("つよい").getBoundsInRoot()
+        val meaning = compose.onNodeWithText("strong; powerful").getBoundsInRoot()
+        assertTrue("hint ${hint.bottom} should end above the fade in $height", hint.bottom <= height - 28.dp)
+        assertTrue("the word should follow the hint", title.top >= hint.bottom)
+        assertTrue("meaning ${meaning.bottom} should fit in $height", meaning.bottom <= height)
+    }
+
+    @Test
+    fun `at normal size the instruction stays under the meanings`() {
+        // Tall enough that nothing is scrolled out of view.
+        show(1f, TAP_INTRO, 400.dp)
+        val hint = compose.onNodeWithText(TAP_INTRO).getBoundsInRoot()
+        val meaning = compose.onNodeWithText("good at").getBoundsInRoot()
+        assertTrue(hint.top >= meaning.bottom)
     }
 
     @Test

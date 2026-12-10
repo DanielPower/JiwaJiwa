@@ -481,7 +481,7 @@ version 9 deleted the old kana cards):
   quiet line under it, so they're always set horizontally; from Arrival on
   it's a hold away, as before. Warm-up 1 opens its first word's pane on its
   own, with "Tap any word to see what it means.", until you've tapped a word
-  yourself (the `word_tapped` value; JWJ Lesson Planner, #843). Home leads with the next unread warm-up, ahead
+  yourself (the `word_tapped` value; JWJ Lesson Planner, #843). At large text that instruction is at the top of the pane, above the word, as at the foot it was below the fold (#1509). Home leads with the next unread warm-up, ahead
   of kana practice, until all five are read; any can be left for another
   day. Three are a day (#1147, Daniel chose the soft stop): with three
   warm-ups read today, Home's card says "Good for today · Warm-up 4
