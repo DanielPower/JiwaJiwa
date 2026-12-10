@@ -961,7 +961,7 @@ internal fun NewMark(modifier: Modifier = Modifier) {
 /** The line under a story's title: a library story's genres and length, or the unread story a path story follows. */
 @Composable
 private fun StoryOrigin(text: String) {
-    // Room to wrap, so large text or a narrow phone doesn't cut off "not read yet".
+    // Room to wrap, so large text or a narrow phone doesn't cut off "not finished yet".
     Text(wholeWords(text.replace(" · ", "\u00a0· ")), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4, overflow = TextOverflow.Ellipsis)
 }
 
