@@ -632,7 +632,8 @@ internal class StoryPathStore(
     private fun totalsOf(ids: Set<String>, chapters: Int): StoryTotals {
         // Words it started: the learner's story-started words that its chapters use and none they'd read before its first did.
         val startedByStory = wordCards().started.filter { it.source == StartSource.STORY }.mapTo(HashSet()) { it.wordId }
-        fun wordsOf(id: String) = needs[id]?.words.orEmpty().mapNotNull { it.wordId }
+        // A warm-up starts no words (#1553), so one it used is still new in the story that starts it.
+        fun wordsOf(id: String) = if (catalog.chapter(id)?.first?.prologue == true) emptyList() else needs[id]?.words.orEmpty().mapNotNull { it.wordId }
         val readAt = savedPath().values.mapNotNull { r -> r.readAt?.let { r.pathId to it } }.toMap()
         val earlier = StoryTotals.readBefore(readAt, ids, ::wordsOf)
         return StoryTotals(chapters, grammarFirst().values.count { it in ids }, words = StoryTotals.wordsStarted(ids.flatMap(::wordsOf), earlier, startedByStory))
