@@ -258,7 +258,8 @@ internal fun FoundationDoneHeading(done: FoundationDone, modifier: Modifier = Mo
     val large = largeText()
     val size = if (large) 56.dp else 64.dp
     val kanji = with(LocalDensity.current) { (size * 0.6f).toSp() }
-    @Composable fun Seal() = DoneSeal(size, kanji, Modifier.rotate(-6f))
+    // A line no taller than the seal, so the kanji sits in its middle.
+    @Composable fun Seal() = DoneSeal(size, kanji, Modifier.rotate(-6f), line = 1.2.em)
     @Composable fun Title(modifier: Modifier = Modifier) = Text(
         done.title,
         modifier = modifier.semantics { heading() },

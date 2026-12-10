@@ -75,7 +75,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -509,14 +508,13 @@ private fun KanaSection(summary: Summary, vm: AppViewModel) {
 
 /** A large 済 ("done") seal, grained like the reader's 読了. */
 @Composable
-internal fun DoneSeal(size: Dp = 88.dp, kanji: TextUnit = 52.sp, modifier: Modifier = Modifier) {
+internal fun DoneSeal(size: Dp = 88.dp, kanji: TextUnit = 52.sp, modifier: Modifier = Modifier, line: TextUnit = TextUnit.Unspecified) {
     val seal = MaterialTheme.colorScheme.primary
     Box(
         modifier.size(size).stampGrain().border(3.dp, seal, RoundedCornerShape(6.dp)).clearAndSetSemantics {},
         contentAlignment = Alignment.Center,
     ) {
-        // A line no taller than the seal, so the kanji sits in its middle at any size.
-        Text("済", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = kanji, lineHeight = 1.2.em, color = seal)
+        Text("済", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = kanji, lineHeight = line, color = seal)
     }
 }
 
