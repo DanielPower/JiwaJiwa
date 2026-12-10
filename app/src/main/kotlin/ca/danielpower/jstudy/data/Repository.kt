@@ -36,6 +36,10 @@ import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.FoundationDone
 import ca.danielpower.jstudy.core.RenshuuImport
 import ca.danielpower.jstudy.core.SittingPace
+import ca.danielpower.jstudy.core.ChapterLength
+import ca.danielpower.jstudy.core.PageTime
+import ca.danielpower.jstudy.core.ReadToday
+import ca.danielpower.jstudy.core.ReadingPace
 import ca.danielpower.jstudy.core.Speech
 import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.RenshuuTerm
@@ -384,8 +388,11 @@ class Repository internal constructor(
         val due = queue(settings, clock, now).total
         val sitting = sittingPace(now)
         val steps = cardSteps(now)
-        // The app doesn't time reading, so the chapters finished today are estimated by their counted words (#1655).
         val read = store.readBetween(clock.startOf(today), clock.startOf(today + 1))
+        // Today's reading as the reader timed it; a chapter finished today with none of it timed is estimated (#1694).
+        val timed = readToday(today)
+        val readPace = readingPace()
+        val untimed = read.filter { it !in timed.chapters }.map { chapterLength(it, readPace.secondsPerChar != null) }
         return Pace(
             newToday = store.count(
                 "SELECT COUNT(*) FROM card WHERE introduced_day = ? AND start_source = 0 AND direction != ?",
@@ -395,12 +402,15 @@ class Repository internal constructor(
             limit = settings.newPerDay,
             reviewsDue = due,
             dayMinutes = settings.dayMinutes,
-            // Today's kana, word cards and reading at Home's rates: the day's minutes used, with something read, is a full day (#1611, #1655).
-            minutesToday = sitting.spent(
-                kanaAnswers = store.count("SELECT COUNT(*) FROM kana_log WHERE day = ?", today),
-                cardAnswers = store.count("SELECT COUNT(*) FROM review_log WHERE day = ? AND kind = ?", today, LogKind.ANSWER.value),
+            // Today's kana, word cards and reading as you spent them, each capped: the day's minutes used, with something
+            // read, is a full day (#1611, #1655, #1694).
+            minutesToday = sitting.spentToday(
+                kana = store.kanaAnswers(today),
+                cards = store.cardAnswers(today),
                 sets = kanaState().setsOn(today),
-                readWords = read.sumOf { needs[it]?.running ?: 0 },
+                read = timed,
+                untimed = untimed,
+                readPace = readPace,
             ) / 60,
             stopShown = store.getValue(SavedKeys.STOP_DAY)?.toLongOrNull() == today,
             // Catching up is in minutes too, timed as Home's reviews card times them (#1547, #1655).
@@ -408,6 +418,37 @@ class Repository internal constructor(
             readToday = read.isNotEmpty(),
             reviewsAhead = steps.ahead?.words ?: 0,
         )
+    }
+
+    /** Today's reading as the reader timed it (#1694). */
+    private fun readToday(today: Long): ReadToday = ReadToday.parse(store.getValue(SavedKeys.READ_TODAY))?.on(today) ?: ReadToday(today)
+
+    /** How fast you read, from your last timed pages (#1694). */
+    fun readingPace(): ReadingPace = ReadingPace.parse(store.getValue(SavedKeys.READ_PACE))
+
+    /** Chapter [pathId]'s counted words, and its characters when [chars] (they're read from its text, so only when needed). */
+    private fun chapterLength(pathId: String, chars: Boolean): ChapterLength {
+        val words = needs[pathId]?.running ?: 0
+        if (!chars) return ChapterLength(words, 0)
+        val story = store.pathRows(listOf(pathId))[pathId]?.let { reader.story(it.id) } ?: return ChapterLength(words, 0)
+        return ChapterLength(words, paragraphs(story).sumOf { p -> p.sumOf { it.surface.length } })
+    }
+
+    /**
+     * A page the reader timed, [page] (#1694): added to today's reading and, a chapter's, to your reading pace. Written
+     * straight away, so the app being stopped loses nothing.
+     */
+    fun addReadTime(page: PageTime, now: Long) {
+        if (page.millis <= 0) return
+        store.writing {
+            val today = clock().dayOf(now)
+            store.setValues(
+                mapOf(
+                    SavedKeys.READ_TODAY to readToday(today).plus(page, today).format(),
+                    SavedKeys.READ_PACE to readingPace().plus(page).format(),
+                ),
+            )
+        }
     }
 
     /**

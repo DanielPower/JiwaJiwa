@@ -36,8 +36,8 @@ data class Pace(
     /** [StudySettings.dayMinutes], in minutes. */
     val dayMinutes: Int,
     /**
-     * Minutes today's kana practice, word-card answers and reading took, at the rates Home's times use, the reading
-     * estimated from the chapters finished ([SittingPace.spent]).
+     * Minutes today's kana practice, word-card answers and reading took as you spent them, each answer and page capped
+     * so an idle screen doesn't count, with Home's rates only for what wasn't timed ([SittingPace.spentToday], #1694).
      */
     val minutesToday: Double = 0.0,
     /** Whether the day's soft stop ([stopsBefore]) has already come today: it then holds until tomorrow (#1620). */
