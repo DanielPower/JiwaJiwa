@@ -278,6 +278,9 @@ object KanaCourse {
         "ウィ" to ("ハロウィン" to "Halloween"), "ウェ" to ("ウェブ" to "web"), "ウォ" to ("ウォーキング" to "walking"),
     )
 
+    /** The example words made of more than one word, by their words (#1573). */
+    private val phrases: Map<String, List<String>> = mapOf("ありがとうございます" to listOf("ありがとう", "ございます"))
+
     fun unit(text: String): KanaUnit? = byText[text]
 
     /** The course's first sets, which the kana prologue teaches before the stories, a set a warm-up. */
@@ -300,13 +303,16 @@ object KanaCourse {
      * romaji lets a word with kana not learned yet be read; a word that's
      * the kana alone (え) has its sound beside it already. A word spelled in
      * kanji gives its reading too: "in 駅 (えき, eki)", and a name just itself: "in アレックス (arekkusu)".
+     * A phrase's romaji has its words apart ("arigatou gozaimasu"), and its kana a zero-width space between
+     * them, the one place a narrow line may break it.
      */
     fun exampleLine(text: String, word: String, reading: String, meaning: String): String {
-        val sound = Romaji.of(reading)
+        val sound = (phrases[reading] ?: listOf(reading)).joinToString(" ") { Romaji.of(it) }
+        val written = phrases[word]?.joinToString("\u200B") ?: word
         val shown = when {
             word == text -> word
-            word == reading -> "$word ($sound)"
-            else -> "$word ($reading, $sound)"
+            word == reading -> "$written ($sound)"
+            else -> "$written ($reading, $sound)"
         }
         // A name (アレックス) has no meaning to give.
         return when {

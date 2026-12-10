@@ -166,24 +166,36 @@ private fun IntroRow(unit: KanaUnit, example: KanaExample?, like: String?, onSay
 internal fun exampleLine(text: String, e: KanaExample): String =
     KanaCourse.exampleLine(text, e.word, e.reading, e.meaning)
 
-/** A kana large, its [label] and [lines] beside it, and a speaker if it has a sound: tap anywhere on it to hear it. */
+/**
+ * A kana large, its [label] and [lines] beside it, and a speaker if it has a sound: tap anywhere on it to hear it.
+ * At large text the lines go under the kana instead, across the whole width, as beside it an example word broke in two (#1573).
+ */
 @Composable
 internal fun KanaRow(text: String, label: String, lines: List<String>, onSay: (() -> Unit)?) {
-    Row(
-        Modifier.fillMaxWidth().clip(WashiShape).clickable(enabled = onSay != null, role = Role.Button.takeIf { onSay != null }) { onSay?.invoke() }.padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        // A combined kana (しゃ) is two glyphs wide, too wide for this column at 44sp.
-        val width = with(LocalDensity.current) { maxOf(76.dp, 34.sp.toDp() * 2 + 4.dp) }
-        Text(tightKana(text), fontFamily = Gothic, fontSize = if (text.length > 1) 34.sp else 44.sp, lineHeight = 50.sp, modifier = Modifier.width(width), textAlign = TextAlign.Center)
-        Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.saidPlainly(label))
-            // An arrow stays with both its sounds, and a Japanese word stays whole.
-            for (line in lines) MarkedText(wholeWords(line.replace(" → ", "\u00a0→\u00a0")), MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant, Modifier.saidPlainly(line))
+    val row = Modifier.fillMaxWidth().clip(WashiShape).clickable(enabled = onSay != null, role = Role.Button.takeIf { onSay != null }) { onSay?.invoke() }.padding(vertical = 8.dp)
+    val stacked = largeText()
+    val head: @Composable (Modifier) -> Unit = { modifier ->
+        Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            // A combined kana (しゃ) is two glyphs wide, too wide for this column at 44sp.
+            val width = with(LocalDensity.current) { maxOf(76.dp, 34.sp.toDp() * 2 + 4.dp) }
+            Text(tightKana(text), fontFamily = Gothic, fontSize = if (text.length > 1) 34.sp else 44.sp, lineHeight = 50.sp, modifier = Modifier.width(width), textAlign = TextAlign.Center)
+            Column(Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.saidPlainly(label))
+                if (!stacked) KanaRowLines(lines)
+            }
+            if (onSay != null) SayButton(label = "Say $label", onClick = onSay)
         }
-        if (onSay != null) SayButton(label = "Say $label", onClick = onSay)
     }
+    if (stacked) Column(row) {
+        head(Modifier.fillMaxWidth())
+        KanaRowLines(lines)
+    } else head(row)
+}
+
+@Composable
+private fun KanaRowLines(lines: List<String>) {
+    // An arrow stays with both its sounds, and a Japanese word stays whole.
+    for (line in lines) MarkedText(wholeWords(line.replace(" → ", "\u00a0→\u00a0")), MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant, Modifier.saidPlainly(line))
 }
 
 /**

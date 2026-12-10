@@ -97,6 +97,12 @@ class KanaCourseTest {
     }
 
     @Test
+    fun `a phrase's romaji has its words apart, and its kana may break only between them`() {
+        val (word, meaning) = KanaCourse.examples.getValue("ざ")
+        assertEquals("in ありがとう\u200Bございます (arigatou gozaimasu), “$meaning”", KanaCourse.exampleLine("ざ", word, word, meaning))
+    }
+
+    @Test
     fun `a word in kanji gives its reading and romaji`() {
         assertEquals("in 駅 (えき, eki), “station”", KanaCourse.exampleLine("え", "駅", "えき", "station"))
         // A name has no meaning.
