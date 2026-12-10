@@ -651,6 +651,89 @@ class ReaderTrapsTest {
     }
 
     @Test
+    fun `what follows すごく, 大きい, 小さい, 一番 and 最後 gives the sense they mean`() {
+        BundledStories.tools().let { tools ->
+            /** The gloss [word]'s use in [text] shows, or "pinned" where no repair gives one, so the stories' pin holds. */
+            fun meaning(text: String, word: String): String {
+                val w = tools.reader.words(text, names = setOf("ユキ")).first { it.surface.startsWith(word) || it.lemma == word }
+                return w.gloss ?: "pinned"
+            }
+            val wanted = mapOf(
+                // An adjective's く form as an adverb takes the adverb sense its entry has (#1603); other forms keep theirs.
+                ("外は、すごく暑い。" to "すごく") to "awfully",
+                ("ドラムは、すごく、うるさい。" to "すごく") to "awfully",
+                ("ユキ|「はい。すごく。」" to "すごく") to "awfully",
+                ("雨が、すごく降っている。" to "すごく") to "awfully",
+                ("すごく楽しみです。" to "すごく") to "awfully",
+                ("すごくなった。" to "すごく") to "pinned",
+                ("すごくない。" to "すごく") to "pinned",
+                ("汗が、すごい。" to "すごい") to "pinned",
+                ("大きく、なった。" to "大きく") to "pinned",
+                // 大きい and 小さい said of a voice or a sound are loud or quiet; 大きな has no such sense.
+                ("大きい声で笑った。" to "大きい") to "loud",
+                ("声は大きいけど。" to "大きい") to "loud",
+                ("私の声より、大きい。" to "大きい") to "loud",
+                ("雨の音が、すごく大きい。" to "大きい") to "loud",
+                ("音、大きくしていい？" to "大きく") to "loud",
+                ("小さい声で言った。" to "小さい") to "soft (e.g. voice)",
+                ("声が、すごく小さい。" to "小さい") to "soft (e.g. voice)",
+                ("テレビの音を小さくして、電話に出た。" to "小さく") to "low (e.g. sound)",
+                ("大きな音が、小さく聞こえた。" to "小さく") to "low (e.g. sound)",
+                ("大きい家だ。" to "大きい") to "pinned",
+                ("音楽が、大きい。" to "大きい") to "pinned",
+                ("大きな声で聞いた。" to "大きな") to "pinned",
+                // 一番 before what it's the most of is "most"; on its own it's first place.
+                ("一番暑い日みたい。" to "一番") to "most",
+                ("描くのが、一番好きだった。" to "一番") to "most",
+                ("一番前に、ソラがいる。" to "一番") to "most",
+                ("ソラが、一番疲れている。" to "一番") to "most",
+                ("一番、楽しかった日。" to "一番") to "most",
+                ("この生徒を、一番よく怒ったね。" to "一番") to "most",
+                ("お風呂は、廊下の一番向こうにある。" to "一番") to "most",
+                ("一番大事なページだ。" to "一番") to "most",
+                ("それが、一番心配。" to "一番") to "most",
+                ("一番最初の写真。" to "一番") to "most",
+                ("一番大きな拍手。" to "一番") to "most",
+                ("このバンド、一番だから！" to "一番") to "pinned",
+                ("俺、一番に来る！" to "一番") to "pinned",
+                ("一番じゃなかった。" to "一番") to "pinned",
+                ("一番になる！" to "一番") to "pinned",
+                ("一番は、あのバンドだった。" to "一番") to "pinned",
+                // 最後 is the end, but the last before の or said of something with no の before it.
+                ("最後まで描いた。" to "最後") to "end",
+                ("最後に、もう一回。" to "最後") to "end",
+                ("ゲームの最後で、キャラが空に飛ぶ。" to "最後") to "end",
+                ("今年の最後だから、買い物するの。" to "最後") to "end",
+                ("今年の、最後。" to "最後") to "end",
+                ("最後の日だ。" to "最後") to "pinned",
+                ("今日は最後だね。" to "最後") to "pinned",
+                ("最後じゃないです。" to "最後") to "pinned",
+                ("今日で最後ですね。" to "最後") to "pinned",
+                ("仕事、明日で最後。" to "最後") to "pinned",
+                ("このロボットが、最後かもしれない。" to "最後") to "pinned",
+            )
+            assertEquals(wanted, wanted.mapValues { (k, _) -> meaning(k.first, k.second) })
+        }
+    }
+
+    @Test
+    fun `やった！ on its own is "hooray", and the verb after anything but a name`() {
+        BundledStories.tools().let { tools ->
+            fun yatta(text: String) = tools.reader.words(text, names = setOf("ダイチ", "ユキ")).filter { it.surface == "やった" }.map { it.lemma to it.kind }
+            val cry = "やった" to WordKind.WORD
+            val did = "やる" to WordKind.WORD
+            assertEquals(listOf(cry), yatta("ダイチ|「やった！」"))
+            assertEquals(listOf(cry, cry), yatta("ソラ|「やった！ユキさん、やった！」"))
+            assertEquals(listOf(cry), yatta("「…あ、朝？終わった？やった！」"))
+            assertEquals(listOf(did), yatta("宿題、やった！"))
+            assertEquals(listOf(did), yatta("ゲームをやった。"))
+            assertEquals(listOf(did), yatta("やった。"))
+            val hooray = tools.reader.words("ダイチ|「やった！」", names = setOf("ダイチ")).first { it.surface == "やった" }
+            assertEquals("hooray", tools.lexicon.senseGlosses(hooray.wordId!!)[0][0])
+        }
+    }
+
+    @Test
     fun `a repair's gloss is one of its sense's glosses, with its notes or without, and it shows`() {
         BundledStories.tools().let { tools ->
             val dekita = tools.reader.words("友達ができた。").first { it.lemma == "出来る" || it.lemma == "できる" }
