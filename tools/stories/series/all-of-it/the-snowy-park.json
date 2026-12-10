@@ -34,7 +34,7 @@
     [["ユキと、二人で、雪を見た。", "Yuki and I watched the snow, just the two of us."]],
     [["ユキ|「アレックス、月曜日の夜、もう帰るんだね。」", "\"Alex, you're going home Monday night.\""]],
     [["アレックス|「…うん。」", "\"…Yeah.\""]],
-    [["ユキ|「時間って、早いね。」", "\"Time goes fast, huh.\""]],
+    [["ユキ|「時間って、早いね。」", "\"Time goes fast, huh.\"", {"senses": {"早い": 1}}]],
     [["アレックス|「でも、来年も来る。箱が、あるから。」", "\"But I'll come next year too. I've got the box.\""]],
     [["アレックス|「この雪、カナダに、持って帰りたい。」", "\"I want to take this snow back to Canada.\""]],
     [["ユキ|「…カナダは、雪、多いでしょ。」", "\"…Canada's got plenty of snow.\""], ["アレックス|「この雪が、いい。」", "\"I want this snow.\""]],
