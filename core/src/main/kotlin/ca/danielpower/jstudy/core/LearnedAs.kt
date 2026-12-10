@@ -8,7 +8,8 @@ package ca.danielpower.jstudy.core
  * from お願いする) is its own word, not one of these.
  *
  * So are two entries that are one word in two readings (#1442): 良い is いい, whose changed forms it gives
- * (よかった), and the dictionary's なん is 何. Their cards asked the same English.
+ * (よかった), and the dictionary's なん is 何. Their cards asked the same English. So are 風呂 and お風呂 (#1564),
+ * one word with and without its polite お.
  *
  * A use of one of these is read as written and
  * its pane shows its own entry's meanings ([ReadingWord.entry]), but its word, what a chapter counts as
@@ -40,10 +41,11 @@ object LearnedAs {
         2133750L to Word(2846370, "よろしく"), // よろしくお願いします, learned as よろしく
         1605820L to Word(2820690, "いい", conjugates = true), // 良い (良い一日, よかった), learned as いい
         2846738L to Word(1577100, "何", "なに"), // 何 read なん (何人も), learned as 何
+        1500100L to Word(2220600, "お風呂", "おふろ"), // 風呂 (風呂、空いたよ), learned as お風呂, the stories' usual word (#1564)
     )
 
     /** The JLPT level of each of [WORDS]' own entries: what the reading level would otherwise fill in. */
-    val LEVELS: Map<Long, Int> = mapOf(1163400L to 5, 1430620L to 5, 1163700L to 5, 1523060L to 5, 2133750L to 5, 1605820L to 5, 2846738L to 5)
+    val LEVELS: Map<Long, Int> = mapOf(1163400L to 5, 1430620L to 5, 1163700L to 5, 1523060L to 5, 2133750L to 5, 1605820L to 5, 2846738L to 5, 1500100L to 5)
 
     /** Whether [id] is an entry learned as another, so never a card or a word to fill in of its own. */
     fun has(id: Long?) = id != null && id in WORDS

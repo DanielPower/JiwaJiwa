@@ -11,7 +11,7 @@
     [["教習所に着いた。", "They got back to the school."], ["ユキは、車を止めて、降りた。", "Yuki stopped the car and got out."]],
     [["小林さん|「いかがでしたか？」", "\"How was it?\""], ["ユキ|「運転中は、少し怖かったです。でも、楽しかったです。」", "\"A little scary while I was driving. But fun.\""]],
     [["小林さんは、少し笑った。", "Kobayashi-san smiled a little."], ["小林さん|「合格です。」", "\"You passed.\""], ["ユキ|「本当ですか！」", "\"Really?\""]],
-    [["小林さん|「はい。安全に運転できるようになりましたね。」", "\"Yes. You can drive safely now.\""], ["小林さん|「初めのクラスのときより、ずっと上手です。」", "\"Much better than in your first class.\""], ["ユキ|「どうも、ありがとうございます！」", "\"Thank you so much!\""]],
+    [["小林さん|「はい。安全に運転できるようになりましたね。」", "\"Yes. You can drive safely now.\""], ["小林さん|「初めのクラスのときより、ずっと上手です。」", "\"Much better than in your first class.\""], ["ユキ|「どうも、ありがとうございます！」", "\"Thank you so much!\"", {"senses": {"どうも": 2}}]],
     [["夕方、ユキは、家に帰った。", "In the evening, Yuki went home."], ["みんなが、家の前で待っていた。", "Everyone was waiting in front of the house."], ["ケンタ|「どうだった？」", "\"How'd it go?\""]],
     [["ユキは、何も言わない。", "Yuki didn't say anything."], ["でも、口が、笑っている。", "But she was smiling."], ["ユキ|「…合格！」", "\"…I passed!\""]],
     [["ミホ|「すごい！」", "\"Amazing!\""], ["ケンタ|「ユキ、やるじゃん！」", "\"Nice one, Yuki!\""], ["ダイチ|「これで、ライブに行ける！車があれば、便利だな！」", "\"Now we can get to the gig! Having a car is so handy!\""]], [["ダイチ|「俺のドラムも、乗るかな。」", "\"Will my drums fit too?\""], ["ユキ|「大丈夫。先生と、もう見たよ。」", "\"It'll be fine. Sensei and I already checked.\""], ["ミホ|「今日は、みんなで、おいしいご飯を作ろう！」", "\"Let's all make something good for dinner tonight!\""]],
