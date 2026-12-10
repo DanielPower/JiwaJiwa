@@ -688,7 +688,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     fun libraryIntroShown() = readerFlow.libraryIntroShown()
 
     /** Home showed that the foundation is done (#1486): the next visit doesn't. */
-    fun foundationNoteShown() = launchIo { repo.foundationNoteShown() }
+    fun foundationNoteShown() = launchIo { repo.foundationNoteShown(now()) }
 
     /** The reader's settings menu opened: vertical text is no longer new. */
     fun readerMenuOpened() = readerFlow.readerMenuOpened()
@@ -776,6 +776,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             sceneWaits = repo.sceneWaitNotes(path),
             offMain = path.filter { repo.isBranch(it.series) }.mapTo(HashSet()) { it.series.id },
             reading = reading,
+            foundationHeading = repo.foundationHeading(at),
             nothingNewFirst = nothingNewFirst,
             genres = repo.genres(),
             liked = repo.likedGenres(),

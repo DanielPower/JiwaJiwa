@@ -23,7 +23,7 @@ class FoundationDoneLineTest {
     val compose = composeRuleWithActivity()
 
     private val done = FoundationDone(StoryTotals(190, 40, words = 1050), "The Letter", levels = true)
-    private val text = "N5 stories done: 190 chapters, 1,050 words and 40 lessons. " +
+    private val text = "N5 stories done: 190 chapters, 40 lessons and 1,050 words from the N5 stories. " +
         "Next, The Letter starts the N4 stories, and the Library has more to read whenever you like."
 
     @Test

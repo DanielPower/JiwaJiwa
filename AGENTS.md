@@ -1332,6 +1332,11 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   reports" in `tools/stories/AGENTS.md`).
 - Words: **seen** (has a card, mastery below 40), **known** (40, where
   furigana hides), **mastered** (70).
+- A lesson card on Home names the chapter after it by title ("～た, then
+  Narita"), or by number where the chapter is titled as its story is ("…,
+  then The Letter 1"; core `afterLesson`, #1533). In "what's new" lines (the
+  Read cards and rows, a story page's chapter rows) the new words are
+  vermilion and the grammar topic's name indigo (`whatsNew`).
 - Opening a chapter shows its new grammar's page, then the chapter. New words aren't listed up front:
   they're red and underlined in the text, and tapping one shows it.
   Finishing starts every word
@@ -1360,13 +1365,17 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   leaves the foundation done (each of its chapters read, at your level or
   passed over; done before it, nothing) marks it once (#1486): under
   "N5 stories done" ("Beginner stories done" without JLPT levels shown),
-  "You've read the whole N5 path: 190 chapters, 677 words and 61 lessons.",
-  the chapters read and the words and lessons they brought, counted from
-  your own record as a story's totals are, then the path's next core story
+  "You've read the whole N5 path: 190 chapters, 61 lessons and 665 words
+  from the N5 stories.", the chapters read and the lessons and words they
+  brought, counted from your own record as a story's totals are (the words
+  say where they're from, as Home's Words box counts all you've seen, #1533), then the path's next core story
   and the Library ("Next, The Letter starts the N4 stories, and the
   Library has more to read whenever you like."), never stories not
   written yet. Home says it once, a quiet line over its card, then gives
-  way (core `FoundationDone`, the `foundation_done` value). Next naming a
+  way (core `FoundationDone`, the `foundation_done` value). Until then, and
+  for the rest of the study day Home says it, the Read tab's path bar reads
+  "N5 stories done · Now in The Letter" (the `foundation_done_day` value,
+  #1533). Next naming a
   library story names it as the Read tab heads it: "Next on your path:
   The Bakery on the Hill", or "Next to read: …" once the path's read
   (#1425; it was "Library: …", #951). When the story's next chapter is

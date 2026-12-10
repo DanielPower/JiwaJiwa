@@ -47,6 +47,14 @@ class WhereLineTest {
     }
 
     @Test
+    fun `just after the foundation, the line says it's done before where you are (#1533)`() {
+        val path = listOf(series("arrival", 15, read = 15), series("letter", 13, read = 0))
+        fun done(path: List<SeriesEntry>) = whereLine(path, nowIn(path, "letter", emptySet()), SpanStyle(), "N5 stories done").text
+        assertEquals("N5 stories done\u00a0· Now in letter", done(path))
+        assertEquals("N5 stories done\u00a0· Every story on the path read", done(path.take(1)))
+    }
+
+    @Test
     fun `a story with other chapters left is still one you're in, moved chapter or not`() {
         val path = listOf(series("arrival", 16, read = 14).movedIn(15))
         assertEquals("Now in arrival", where(path, next = "arrival"))

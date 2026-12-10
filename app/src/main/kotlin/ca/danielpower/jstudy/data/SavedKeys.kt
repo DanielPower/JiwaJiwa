@@ -78,6 +78,8 @@ internal object SavedKeys {
     const val LIBRARY_INTRO = "library_intro"
     /** Finishing the foundation (#1486): "home" while Home is still to say so, "seen" once it has. */
     const val FOUNDATION_DONE = "foundation_done"
+    /** The study day Home said so: the Read tab's path bar says it for the rest of that day (#1533). */
+    const val FOUNDATION_DONE_DAY = "foundation_done_day"
     /** Whether Read's note about the library is still to show: "show" or "seen". */
     const val LIBRARY_NOTE = "library_note"
 

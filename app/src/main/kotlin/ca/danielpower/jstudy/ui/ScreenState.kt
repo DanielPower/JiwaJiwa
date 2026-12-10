@@ -294,6 +294,8 @@ sealed interface Screen {
         val offMain: Set<String> = emptySet(),
         /** The story you're reading, by id ([Repository.reading]): Read's headline stays on it while Home offers something else (#875). */
         val reading: String? = null,
+        /** "N5 stories done", over the path bar's line just after they are ([Repository.foundationHeading]). */
+        val foundationHeading: String? = null,
         /** Asked for from the limit sheet: the chapters with nothing new lead, as they do past the limit (#311). */
         val nothingNewFirst: Boolean = false,
         /** The library's genres, in the order its chips show them. */

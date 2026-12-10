@@ -273,9 +273,11 @@ private fun ChapterRow(entry: ChapterEntry, story: List<ChapterEntry>, next: Boo
     // What's new in an open chapter. It trails the row; large text, or a long label on a narrow phone, puts it under the title's lines instead.
     val news = if (entry.read || entry.atLevel || locked) null else {
         val words = entry.gap.words.size
-        wholeWords(
+        whatsNew(
             if (entry.warmUp) warmUpKana(entry).joinToString(" ")
             else listOfNotNull(if (words > 0) "$words new" else null, entry.newTopic?.let(::topicLabel)).joinToString(" · ").ifEmpty { "Easy read" },
+            entry.newTopic,
+            grammar = MaterialTheme.colorScheme.secondary,
         )
     }
     val stacked = largeText() || (tightRows() && (news?.length ?: 0) > SHORT_NEWS)

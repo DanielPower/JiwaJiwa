@@ -737,18 +737,21 @@ enum class Finished {
  */
 data class FoundationDone(val totals: StoryTotals, val next: String?, val levels: Boolean) {
     /** "N5 stories done". */
-    val title get() = "${if (levels) "N5" else "Beginner"} stories done"
+    val title get() = title(levels)
 
-    /** "You've read the whole N5 path: 190 chapters, 1,050 words and 40 lessons." */
+    /** "You've read the whole N5 path: 190 chapters, 40 lessons and 1,050 words from the N5 stories." */
     val line get() = "You've read the whole ${if (levels) "N5" else "beginner"} path: $counted."
 
-    /** "190 chapters, 1,050 words and 40 lessons", a zero part left out. */
+    /**
+     * "190 chapters, 40 lessons and 1,050 words from the N5 stories", a zero part left out. The words say where
+     * they're from, as Home's Words box counts every word seen, a few more, right under this (#1533).
+     */
     val counted: String get() {
         fun n(c: Int, one: String, many: String) = "${"%,d".format(java.util.Locale.ROOT, c)} ${if (c == 1) one else many}"
         val parts = listOfNotNull(
             n(totals.chapters, "chapter", "chapters"),
-            totals.words.takeIf { it > 0 }?.let { n(it, "word", "words") },
             totals.lessons.takeIf { it > 0 }?.let { n(it, "lesson", "lessons") },
+            totals.words.takeIf { it > 0 }?.let { "${n(it, "word", "words")} from the ${if (levels) "N5" else "beginner"} stories" },
         )
         return if (parts.size == 1) parts[0] else parts.dropLast(1).joinToString(", ") + " and " + parts.last()
     }
@@ -764,6 +767,9 @@ data class FoundationDone(val totals: StoryTotals, val next: String?, val levels
     }
 
     companion object {
+        /** "N5 stories done", or "Beginner stories done" without JLPT [levels] shown. */
+        fun title(levels: Boolean) = "${if (levels) "N5" else "Beginner"} stories done"
+
         /** The first core story in [path] with a chapter still to read, by title: what the path offers after the foundation. */
         fun nextStory(path: List<SeriesEntry>): String? =
             path.firstOrNull { s -> s.series.kind == StoryKind.CORE && s.chapters.any { !it.read && !(it.atLevel && !it.added) && !it.keptDone } && !s.passedOver }?.series?.title
