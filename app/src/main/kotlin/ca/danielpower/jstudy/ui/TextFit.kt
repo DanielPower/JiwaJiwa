@@ -44,6 +44,20 @@ internal fun wholeWords(text: String): String {
 }
 
 /**
+ * [text] with every Japanese word in it held whole, kanji too (見る, 運転(する), which [wholeWords] lets break),
+ * for a sentence naming words (#1637). It breaks only at spaces.
+ */
+internal fun wholeNames(text: String): String = text.split(' ').joinToString(" ") { word ->
+    if (word.none { it >= '\u3000' }) return@joinToString word
+    buildString {
+        for (c in word) {
+            if (isNotEmpty() && !c.isLowSurrogate()) append('\u2060')
+            append(c)
+        }
+    }
+}
+
+/**
  * A chapter's "what's new" [line], whose end names the grammar [topic] it brings in: that name in [grammar]'s
  * indigo, the rest in the text's own colour, as vermilion is for words (#1533). A null [grammar] leaves it all plain.
  */

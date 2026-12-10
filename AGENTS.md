@@ -176,7 +176,9 @@ Study and scheduling:
   more." (#1433; core `FirstKnown`, the `first_known` value). Never to a
   learner who started with known words (a reading level or an import), nor
   after an update to one whose first came a week or more ago. Words marked
-  known by hand don't count.
+  known by hand don't count. It's right under the title, ahead of the
+  check time and tally, and its words never break inside (`wholeNames`,
+  #1637).
 - "Study more" pulls every schedule one day earlier (a `daysAhead` counter)
   and adds another day's worth of production cards for today. On "Done for
   today" Home is the main button and Study more the quieter one, and its line
