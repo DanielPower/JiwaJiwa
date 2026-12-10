@@ -430,18 +430,25 @@ class SessionTest {
     }
 
     @Test
-    fun `the end page's line over Next agrees with the meter, and stops for the day only at the limit`() {
-        // 17 of about 20, with Next adding 4: it would pass the limit, but today's new words aren't in yet (#1472).
+    fun `the end page's line over Next agrees with the meter, and the day stops before Next would pass the limit`() {
+        // 17 of about 20, with Next adding 4: the stop comes before the overshoot, not after it (#1529), and the line
+        // says why without calling today's new words in under the meter's "17 of about 20" (#1472).
         val short = Pace(17, 20, 0, 50)
         assertEquals("17 of about 20 words today", short.todayLine)
-        assertEquals("The next chapter would take you past today's new words.", short.endLine(4))
-        assertFalse(short.stopsBefore(4))
+        assertTrue(short.stopsBefore(4))
+        assertEquals(
+            "The next chapter would take you past today's new words, so 17 new words is enough for one day. They'll stick better after a night's sleep.",
+            short.endLine(4),
+        )
+        // Within the limit there's nothing to say: a day may still end at about 20 (17 + 3).
+        assertFalse(short.stopsBefore(3))
         assertNull(short.endLine(3), "within the limit there's nothing to say")
         // At the limit, the soft stop (#1487), whatever this chapter taught.
         val at = Pace(20, 20, 0, 50)
         assertTrue(at.stopsBefore(4))
         assertEquals("20 new words is enough for one day. They'll stick better after a night's sleep.", at.endLine(4))
         assertEquals("23 new words is enough for one day. They'll stick better after a night's sleep.", Pace(23, 20, 0, 50).endLine(1))
+        assertEquals("1 new word is enough for one day. They'll stick better after a night's sleep.", Pace(1, 1, 0, 50).endLine(1))
         // An Easy read adds nothing, so it's never a reason to stop.
         assertFalse(at.stopsBefore(0))
         assertNull(at.endLine(0))
@@ -458,6 +465,16 @@ class SessionTest {
         assertEquals("This one adds 27 new words, more than the usual 20 or so a day.", Pace(0, 20, 0, 50).sheetLine(27))
         // A limit of one word.
         assertEquals("You've started 1 new word today, more than a day usually needs. This adds 3 more.", Pace(1, 1, 0, 50).sheetLine(3))
+    }
+
+    @Test
+    fun `Home and the end page stop for the day by one rule`() {
+        // Home's card leaves the chapter you're on for tomorrow exactly when the end page's Good for today leads (#1529).
+        for (newToday in 0..25) for (adding in 0..10) {
+            val pace = Pace(newToday, 20, 0, 50)
+            val home = Suggest.next(pace, 0, Candidate("next", newWords = adding, teachesGrammar = false), null, anyRead = true)
+            assertEquals(pace.stopsBefore(adding), home is NextUp.Done, "$newToday today, Next adds $adding")
+        }
     }
 
     private fun learningAt(id: Long, dueAt: Long) =

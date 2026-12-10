@@ -44,6 +44,7 @@ import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.KanaLesson
+import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.data.FuriganaSegment
 import ca.danielpower.jstudy.data.Repository
@@ -585,6 +586,35 @@ class ScreenSemanticsTest {
         val next = end.next!!
         compose.onNodeWithText(next.label).performScrollTo().performClick()
         await<Screen.StoryReader> { it.reading.story.id == next.storyId }
+    }
+
+    @Test
+    fun `short of the day's new words the end page stops before Next passes them, and Home agrees (#1528, #1529)`() {
+        start()
+        // Alpha 1 brings in 3 words, and Alpha 2's 3 more would take the day past about 5.
+        fixture.repo.saveSettings(fixture.repo.settings().copy(newPerDay = 5))
+        openAlphaOne()
+        vm.finishStory()
+        compose.waitUntil(5_000) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+            (composed as? Screen.StoryReader)?.impact != null
+        }
+        compose.waitForIdle()
+        val end = composed as Screen.StoryReader
+        assertEquals("3 of about 5 words today", end.pace!!.todayLine)
+        compose.onNodeWithText(
+            "The next chapter would take you past today's new words, so 3 new words is enough for one day. They'll stick better after a night's sleep.",
+        ).assertExists()
+        // Next is still a button under Good for today, never a lock.
+        compose.onNodeWithText(end.next!!.label).assertExists()
+        compose.onNodeWithText(GOOD_FOR_TODAY).performScrollTo().performClick()
+        // One tap later Home says the same, with the chapter for tomorrow, not "Next".
+        val home = await<Screen.Home>()
+        val done = home.dashboard.next as NextUp.Done
+        assertEquals(end.next!!.storyId, done.tomorrow!!.item.story.id)
+        compose.waitForIdle()
+        compose.onNodeWithText(GOOD_FOR_TODAY.uppercase()).assertExists()
+        compose.onNodeWithText("Alpha 2 tomorrow").assertExists()
     }
 
     @Test

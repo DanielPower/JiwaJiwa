@@ -324,6 +324,7 @@ internal fun kanaCard(
     val read = when (val then = first.then) {
         is NextUp.Read -> then.chapter
         is NextUp.Review -> then.orRead
+        is NextUp.Done -> then.orRead
         else -> null
     }
     val verb = if ((first.then as? NextUp.Read)?.kind == ReadKind.CONTINUE) "finish" else "read"
@@ -491,6 +492,7 @@ internal fun keptLine(r: Returning): String? {
 internal fun offered(next: NextUp<ChapterEntry>): ChapterEntry? = when (next) {
     is NextUp.Read -> next.chapter.item
     is NextUp.Review -> next.orRead?.item
+    is NextUp.Done -> next.orRead?.item
     else -> null
 }
 
@@ -692,7 +694,8 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     listOfNotNull(
                         if (e.movedIn) addedTo(e) else e.series.title.takeIf { !e.series.single },
                         // Only when the day's allowance is the reason: with no open next chapter (locked, end of the path) there's nothing to say (#1399).
-                        if (d.pace.atLimit) "a break from new words today" else "the next chapter would take you past today's new words".takeIf { next.nextWouldPass },
+                        // Past the limit with one open, the stop's card leads instead and this is its "or" line (#1528).
+                        "a break from new words today".takeIf { d.pace.atLimit },
                     ).joinToString(" · ").replaceFirstChar { it.uppercase() },
                     open,
                     alt,
@@ -716,14 +719,26 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             )
         } else {
             // Short of the limit, only the next chapter would pass it, as the meter's "17 of about 20" says (#1472).
-            NextContent("${newWords(newToday)} today", verdigris, "Review ${next.due} due", reviewsLine(d.pace, next.nextWouldPass), vm::startReview)
+            // At the day's stop, a chapter with nothing new is the "or" line (#1528).
+            NextContent(
+                "${newWords(newToday)} today",
+                verdigris,
+                "Review ${next.due} due",
+                reviewsLine(d.pace, next.nextWouldPass),
+                vm::startReview,
+                next.orRead?.let(::easyReadLine),
+                { next.orRead?.let { vm.openStory(it.item.story.id) } },
+            )
         }
+        // The day's stop, as the end page's Good for today said (#1528): tomorrow's chapter, and an easy read if wanted.
         is NextUp.Done -> NextContent(
-            doneTitle(d.kana),
+            if (next.tomorrow != null) GOOD_FOR_TODAY else doneTitle(d.kana),
             pine,
             doneTomorrow(next),
             kanaCheckLine(d.kana) ?: "${newWords(newToday)}, every review done",
             null,
+            next.orRead?.let(::easyReadLine),
+            { next.orRead?.let { vm.openStory(it.item.story.id) } },
         )
         // Nothing open, and a story waits on its next chapter: say why, and open its lock sheet (#800).
         is NextUp.Waiting -> {
@@ -763,6 +778,9 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
 
 /** Home's Waiting card under a story that waits on [words] more words, with nothing else to read: "Waits for 1 more word · tap to see which". */
 internal fun waitingCardLine(words: Int) = "Waits for ${if (words == 1) "1 more word" else "$words more words"} · tap to see which"
+
+/** The day's stop's "or" line (#1528): "read The Wait · Easy read", as the end page's quiet link names it. */
+internal fun easyReadLine(c: Candidate<ChapterEntry>) = orReadLine(c) + " · Easy read"
 
 /** The "or" line naming another story's chapter (#952): "finish The Umbrella Thief 1" if you left it part way, else "read Spring Again 13". */
 internal fun orReadLine(c: Candidate<ChapterEntry>) = (if (Suggest.unfinished(c) != null) "finish " else "read ") + storyChapter(c.item)

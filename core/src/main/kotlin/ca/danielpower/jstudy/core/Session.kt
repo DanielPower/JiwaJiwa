@@ -42,20 +42,24 @@ data class Pace(val newToday: Int, val limit: Int, val reviewsDue: Int, val revi
     fun over(adding: Int) = adding > 0 && newToday + adding > limit
 
     /**
-     * The end page's soft stop (#1487): today's new words have reached the limit and Next, [adding] new words, would add
-     * more. "Good for today" leads, as kana learners' warm-ups do (#1228), and Next is the quieter way on, never locked.
+     * The day's soft stop (#1487), one rule for the end page and Home (#1529): Next, [adding] new words, would take
+     * today's past the limit ([over]), so the stop comes before the day overshoots it, not after; the limit is a
+     * guide, and a day may end at 17 of about 20. "Good for today" leads, as kana learners' warm-ups do (#1228), and
+     * Next is the quieter way on, never locked; on Home it's tomorrow's chapter (#1528).
      */
-    fun stopsBefore(adding: Int) = atLimit && adding > 0
+    fun stopsBefore(adding: Int) = over(adding)
 
     /**
      * The end page's line over Next when Next adds [adding] new words, from the same count and limit as the meter
-     * ([todayLine]), so the two never disagree (#1472): at the limit the soft stop's reason ([stopsBefore]); short of
-     * it, only that the next chapter would pass it (as Home's card says, #1399); else nothing.
+     * ([todayLine]), so the two never disagree (#1472): the soft stop's reason ([stopsBefore]), naming the next
+     * chapter short of the limit, where the meter alone doesn't say why (#1529); else nothing.
      */
     fun endLine(adding: Int): String? = when {
-        stopsBefore(adding) -> "$newToday new ${if (newToday == 1) "word is" else "words is"} enough for one day. They'll stick better after a night's sleep."
-        over(adding) -> "The next chapter would take you past today's new words."
-        else -> null
+        !stopsBefore(adding) -> null
+        atLimit -> "${newWords(newToday)} is enough for one day. They'll stick better after a night's sleep."
+        newToday == 0 -> "The next chapter would take you past today's new words."
+        else -> "The next chapter would take you past today's new words, so ${newWords(newToday)} is enough for one day. " +
+            "They'll stick better after a night's sleep."
     }
 
     /**
@@ -68,6 +72,8 @@ data class Pace(val newToday: Int, val limit: Int, val reviewsDue: Int, val revi
         newToday == 0 -> "This one adds $adding new words, more than the usual $limit or so a day."
         else -> "You've started $newToday of about $limit new words today. This one adds $adding, past today's new words."
     }
+
+    private fun newWords(n: Int) = "$n new ${if (n == 1) "word" else "words"}"
 
     /** A next chapter's label past the limit says what it adds, "Next: 10. Title · 3 new words"; within it, [label] as is. */
     fun withNew(label: String, adding: Int) = if (over(adding)) "$label · $adding new word${if (adding == 1) "" else "s"}" else label

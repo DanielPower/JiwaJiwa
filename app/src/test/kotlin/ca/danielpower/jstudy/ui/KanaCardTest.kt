@@ -88,6 +88,15 @@ class KanaCardTest {
     }
 
     @Test
+    fun `at the day's stop the easy read is the or line, on Home's card and under kana (#1528)`() {
+        val easy = chapter("The Wait", 1, chapters = 1)
+        assertEquals("read The Wait · Easy read", easyReadLine(easy))
+        assertEquals("read The Wait first", card(NextUp.Done(arrival9, orRead = easy)).alt)
+        assertEquals(easy.item, offered(NextUp.Done(arrival9, orRead = easy)))
+        assertNull(offered(NextUp.Done(arrival9)))
+    }
+
+    @Test
     fun `a card that only brings in one new set is titled with the set's name (#1327)`() {
         val fresh = KanaCounts(new = 5, check = 0, clear = 0, total = 105, sets = 1, setName = "Katakana · the vowels")
         val next = NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0)

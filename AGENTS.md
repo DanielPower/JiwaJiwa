@@ -746,11 +746,17 @@ Other features (all shipped):
   story Home's card is on, else the one you're reading (left part way,
   else read last), so a "Nothing new" library chapter or reviews on Home
   don't move it to the first unfinished story on the path (#875).
-  Past today's
-  new-word limit, an open chapter with nothing new; then reviews alone;
-  then "Done for today" with a grained 済 stamp and no button ("Done for
-  now" and the time while today's new kana still have their quick check to
-  come, there and wherever a session ends, #301). With every
+  When the chapter you're on would take today's new words past the
+  limit, it's the day's soft stop, by the end page's rule (`Pace.stopsBefore`,
+  #1529, below): reviews if any are due, else "Good for today" with a
+  grained 済 and no button, naming tomorrow's chapter ("Good for today ·
+  Kenta's Village 6 tomorrow"), as the end page's Good for today said one
+  tap before (#1528); an open chapter with nothing new is then the quiet
+  "or" line on either card ("or read The Wait · Easy read"), and still
+  Read's "Next on your path". With no open chapter to stop before, an
+  open chapter with nothing new leads; then reviews alone; then "Done for
+  today" ("Done for now" and the time while today's new kana still have
+  their quick check to come, there and wherever a session ends, #301). With every
   chapter read and nothing due, "Read again" suggests the read chapter
   with the most words reading would review, else the one read longest ago
   (2026-10-19). The reviews card's line says today's reviews and how many
@@ -1133,8 +1139,15 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   today's new words. The next chapter adds more.", so the two lines agree,
   `limitLine`, #1061), and Home's nothing-new pick is
   a quiet second link, "or read The wait · Easy read" (`Repository.endNext`,
-  #994); Home itself still offers the nothing-new pick. Nothing is ever locked
-  by it. The meter reads "5 of about 20 words today" within the guide and "40 new words today" past it, never "40 of 20" (`Pace.todayLine`); the Read tab's heading for chapters with nothing new is "Easy reads" and Home's card "Next · Easy read", so neither contradicts "That's 21 new today" above it. An open chapter with nothing new is called "Easy read" everywhere it's labelled: Home, the Read cards, the story page, the end page's links and the reader's empty pane (#1131, JWJ Orchestrator); only a line under a grammar lesson says "no new words".
+  #994), as it's Home's "or" line. The day's soft stop (#1487, #1529) is one
+  rule for the end page and Home (`Pace.stopsBefore`): Next would take today's
+  new words past the limit, so the stop comes before the overshoot and a day
+  may end at 17 of about 20. "Good for today" (Home) then leads the end page
+  over the stop's line ("The next chapter would take you past today's new
+  words, so 17 new words is enough for one day. They'll stick better after a
+  night's sleep.", or at the limit just "20 new words is enough…"), with Next
+  an outlined button under it and any reviews due under that. Nothing is ever
+  locked by it. The meter reads "5 of about 20 words today" within the guide and "40 new words today" past it, never "40 of 20" (`Pace.todayLine`); the Read tab's heading for chapters with nothing new is "Easy reads" and Home's card "Next · Easy read", so neither contradicts "That's 21 new today" above it. An open chapter with nothing new is called "Easy read" everywhere it's labelled: Home, the Read cards, the story page, the end page's links and the reader's empty pane (#1131, JWJ Orchestrator); only a line under a grammar lesson says "no new words".
   Unlocked production cards in reviews fill what's left of the limit.
 - The path starts at the first chapter with something new to you: a word
   to learn, grammar not met or kana you didn't read at setup (core
