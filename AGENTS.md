@@ -480,7 +480,11 @@ version 9 deleted the old kana cards):
   (#1599, Lesson Planner). Even the row said again what the page had just
   said, so っ's and ー's lessons are their set's intro, as the vowels' is, and
   go straight to practice, unless that day's intro has news of its own
-  (`KanaLesson.isSetIntro`, #1669).
+  (`KanaLesson.isSetIntro`, #1669). A lesson page shows only the sounds its
+  own day brings in, ending with a short line that more come later (#1689):
+  the borrowed sounds' page is its set's intro too (fa, fi, fe, fo and vu,
+  "More borrowed sounds come later."), ゛'s shows the k row only, and small
+  ゃ ゅ ょ's the き and し rows, with きょう and きよう.
   Katakana's sets also set a katakana beside the hiragana it looks like and
   sounds the same as ("Both ka: カ is か without its last stroke", ヘ and へ,
   ベ and べ; #1375), as the katakana lesson's pairs do; the box's line that

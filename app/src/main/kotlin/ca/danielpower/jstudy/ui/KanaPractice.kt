@@ -121,7 +121,7 @@ internal class KanaPractice(private val host: FlowHost) {
             likes = likes(state, texts),
         )
         val lesson = if (warmUp != null) warmUp.second else state.nextLesson(repo.clock().dayOf(at))
-        kanaIntro = if (lesson == null) intro else KanaStep.Lesson(lesson, intro, if (lesson == KanaLesson.BORROWED) repo.kanaExamples(BORROWED_ROWS) else emptyMap(), state.katakanaCarryLine(), state.katakanaRowsLine())
+        kanaIntro = if (lesson == null) intro else KanaStep.Lesson(lesson, intro, state.katakanaCarryLine(), state.katakanaRowsLine())
         askKana()
     }
 
@@ -135,20 +135,20 @@ internal class KanaPractice(private val host: FlowHost) {
 
     /**
      * [lesson]'s page as it was before its set, for reading again: the set's
-     * kana for the vowels' examples and lookalikes, but no sitting and no
-     * progress touched.
+     * kana for the vowels' and borrowed sounds' examples and lookalikes, but
+     * no sitting and no progress touched.
      */
     fun reread(lesson: KanaLesson): KanaStep.Lesson {
         val texts = KanaCourse.sets.first { it.lesson == lesson }.kana
         val intro = KanaStep.Intro(
             texts.mapNotNull(KanaCourse::unit),
-            if (lesson == KanaLesson.VOWELS) repo.kanaExamples(texts) else emptyMap(),
+            if (lesson == KanaLesson.VOWELS || lesson == KanaLesson.BORROWED) repo.kanaExamples(texts) else emptyMap(),
             0,
             "",
             KanaLooks.notesFor(texts),
         )
         val state = repo.kanaState()
-        return KanaStep.Lesson(lesson, intro, if (lesson == KanaLesson.BORROWED) repo.kanaExamples(BORROWED_ROWS) else emptyMap(), state.katakanaCarryLine(), state.katakanaRowsLine())
+        return KanaStep.Lesson(lesson, intro, state.katakanaCarryLine(), state.katakanaRowsLine())
     }
 
     private fun likes(state: KanaState, texts: List<String>): Map<String, String> =

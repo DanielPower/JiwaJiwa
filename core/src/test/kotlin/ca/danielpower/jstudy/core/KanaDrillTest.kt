@@ -273,11 +273,12 @@ class KanaDrillTest {
     }
 
     @Test
-    fun `only the vowels', small tsu's and the long vowel's lessons go straight on to practice, saying all their intro would`() {
+    fun `only the vowels', small tsu's, the long vowel's and the borrowed sounds' lessons go straight on to practice, saying all their intro would`() {
         val straight = KanaLesson.entries.filter { it.isSetIntro }
-        assertEquals(listOf(KanaLesson.VOWELS, KanaLesson.SMALL_TSU, KanaLesson.LONG_VOWEL), straight)
-        // っ's and ー's intro would be only their row, which the lesson has just said (#1669).
-        for (set in KanaCourse.sets.filter { it.lesson in straight && it.lesson != KanaLesson.VOWELS }) {
+        assertEquals(listOf(KanaLesson.VOWELS, KanaLesson.SMALL_TSU, KanaLesson.LONG_VOWEL, KanaLesson.BORROWED), straight)
+        // っ's and ー's intro would be only their row, which the lesson has just said (#1669); the vowels' and the
+        // borrowed sounds' pages show their rows themselves (#1689).
+        for (set in KanaCourse.sets.filter { it.lesson in straight && it.lesson != KanaLesson.VOWELS && it.lesson != KanaLesson.BORROWED }) {
             assertEquals("", KanaCourse.introLine(set), set.kana.toString())
             assertTrue(KanaLooks.notesFor(set.kana).isEmpty(), set.kana.toString())
             assertTrue(set.kana.all { KanaCourse.unit(it)!!.mark }, set.kana.toString())

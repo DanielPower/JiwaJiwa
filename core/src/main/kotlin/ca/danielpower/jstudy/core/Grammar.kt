@@ -160,13 +160,13 @@ internal object Grammar {
         point(
             "wa", "は", 5, "topic marker",
             "Marks what the sentence is about: \"as for X…\". Written は but read わ. It often sets up a contrast with something else.",
-            "私は学生です。", "I'm a student.",
+            "ビルは、高い。", "The buildings are tall.",
             listOf(particle("は", pos2 = "係助詞")),
         )
         point(
             "ga", "が", 5, "subject marker",
-            "Marks who or what does the action or has the quality. Used for new information and with words like 好き, ある and いる.",
-            "猫がいます。", "There's a cat.",
+            "Marks who or what does the action or has the quality, often something new to the talk.",
+            "人が多い！", "So many people!",
             listOf(particle("が", pos2 = "格助詞")),
         )
         point(
@@ -179,14 +179,14 @@ internal object Grammar {
         variant("ga-but", listOf(particle("が", pos2 = "格助詞")), before = { it.pos in setOf("動詞", "形容詞", "助動詞") && it.form == "基本形" })
         point(
             "wo", "を", 5, "object marker",
-            "Marks the thing an action is done to. Written を but read お. With movement verbs it marks the place you go through (道を歩く).",
-            "水を飲みます。", "I drink water.",
+            "Marks the thing an action is done to. Written を but read お. With movement verbs it can mark the place you go through.",
+            "食券を買う。", "We buy meal tickets.",
             listOf(particle("を")),
         )
         point(
             "ni", "に", 5, "at, to, on (time)",
-            "Marks a point: a time (三時に), a destination (学校に行く), where something is (家にいる), or who receives something (友達にあげる). After a な word it makes an adverb (静かに).",
-            "七時に起きます。", "I get up at seven.",
+            "Marks a point: a time, where you go (駅に来る, come to the station), where something is, or who gets something. After a な word it makes an adverb (きれいに, neatly).",
+            "マンガの店に来た。", "I came to the manga shop.",
             listOf(particle("に", pos2 = "格助詞")),
         )
         point(
@@ -197,14 +197,14 @@ internal object Grammar {
         )
         point(
             "de", "で", 5, "at, by, with",
-            "Marks where an action happens (図書館で読む), the means or tool (バスで行く), or a cause (風邪で休む).",
-            "バスで学校に行きます。", "I go to school by bus.",
+            "Marks where an action happens (部屋でゲームをやる, play games in your room), the means or tool (電車で行く, go by train), or a cause.",
+            "電車で行く？", "Do we go by train?",
             listOf(particle("で", pos2 = "格助詞")),
         )
         point(
             "to", "と", 5, "and, with",
-            "Between nouns it means \"and\" for a complete list (パンと牛乳). After a person it means \"with\" (友達と話す).",
-            "友達と映画を見ました。", "I watched a movie with a friend.",
+            "Between nouns it means \"and\" for a complete list (ラーメンと卵). After a person it means \"with\" (ユキと来る, come with Yuki).",
+            "ユキとケンタが来た。", "Yuki and Kenta came.",
             listOf(Step(false) { it.pos == "助詞" && it.base == "と" && it.pos2 in setOf("格助詞", "並立助詞") && it.pos3 != "引用" }),
         )
         variant("to", listOf(Step(false) { it.pos == "助詞" && it.base == "と" && it.pos3 == "引用" }), before = { it.pos == "名詞" })
@@ -224,22 +224,22 @@ internal object Grammar {
         )
         point(
             "mo", "も", 5, "also, too, even",
-            "Means \"also\" and takes the place of は, が or を. With a number it stresses how many (三時間も, a whole three hours). After a question word with a negative it means \"no…\": 何も, nothing; 誰も, nobody.",
-            "私も行きます。", "I'm going too.",
+            "Means \"also\" and takes the place of は, が or を. With a number it stresses how many. After a question word with a negative it means \"no…\": nothing, nobody.",
+            "卵も買う。", "I'll get an egg too.",
             listOf(particle("も", pos2 = "係助詞")),
         )
         point(
             "no", "の", 5, "'s, of",
-            "Links two nouns: the first describes the second, often as owner (私の本, my book) or kind (日本語の本, a Japanese book). In a description before a noun it can say who does it, as が would: ソラの笑う声, the sound of Sora laughing.",
-            "これは私の傘です。", "This is my umbrella.",
+            "Links two nouns: the first describes the second, often as owner (アレックスの部屋, Alex's room) or kind (日本のビル, Japanese buildings). In a description before a noun it can say who or what it's about, as が would: 人の多い駅, a station with lots of people.",
+            "ここ、アレックスの部屋。", "This one's Alex's room.",
             listOf(particle("の", pos2 = "連体化")),
             // The の of ソラの笑う声, standing for が.
             listOf(particle("の", pos2 = "格助詞")),
         )
         point(
             "no-nominal", "～の", 5, "the one, the act of",
-            "Turns a verb or adjective into a noun-like phrase (読むのが好き, I like reading), or stands for a thing already mentioned (赤いの, the red one).",
-            "本を読むのが好きです。", "I like reading books.",
+            "Turns a verb or adjective into a noun-like phrase (歌うのが好き, I like singing), or stands for a thing already mentioned (大きいの, the big one).",
+            "歌うのが、楽しい。", "Singing is fun.",
             listOf(dependentNoun("の")),
             // The の of ～のかな or ～のだ explains (～んだ); this one is followed by a particle (読むのが, 赤いのを), ends the
             // sentence, or comes before だ's で: 安いのでいい is "the cheap one is fine" (#1590).
@@ -249,26 +249,26 @@ internal object Grammar {
         )
         point(
             "ka", "か", 5, "question, or",
-            "At the end of a sentence it makes a question. Between nouns it means \"or\" (コーヒーか紅茶). After a question word it means \"some-\": 何か, something; 誰か, someone.",
-            "これは何ですか。", "What is this?",
+            "At the end of a sentence it makes a question. Between nouns it means \"or\" (ラーメンか卵). After a question word it means \"some-\": どこか, somewhere.",
+            "ラーメン、うまいですか？", "Is the ramen good?",
             listOf(particle("か")),
         )
         point(
             "kara-from", "から", 5, "from",
             "After a noun, marks a starting point in place or time.",
-            "駅から歩きます。", "I'll walk from the station.",
+            "カナダから来た。", "I came from Canada.",
             listOf(particle("から", pos2 = "格助詞")),
         )
         point(
             "kara-because", "～から", 5, "because, so",
             "After a clause, gives the reason for what follows. A bit more personal and direct than ので.",
-            "疲れたから寝ます。", "I'm tired, so I'll go to bed.",
+            "ゲームの仕事だから、頑張る。", "It's a job making games, so I'll give it everything.",
             listOf(particle("から", pos2 = "接続助詞")),
         )
         point(
             "made", "まで", 5, "until, as far as",
-            "Marks an end point in time or place. Often paired with から: 九時から五時まで.",
-            "駅まで歩きました。", "I walked as far as the station.",
+            "Marks an end point in time or place. Often paired with から: 今夜から朝まで, from tonight until morning.",
+            "朝までゲームだった。", "I was gaming until morning.",
             listOf(particle("まで")),
         )
         point(
@@ -280,31 +280,31 @@ internal object Grammar {
         point(
             "yori", "より", 5, "than, from",
             "In comparisons it marks what the other thing is compared against: A は B より… means \"A is more … than B\".",
-            "犬より猫が好きです。", "I like cats more than dogs.",
+            "カナダの春より、きれいだ。", "It's prettier than spring in Canada.",
             listOf(particle("より")),
         )
         point(
             "hou-ga", "～のほうが", 5, "the … one (comparing)",
-            "Picks out the side of a comparison that is more so: 猫のほうが好き, I like cats better.",
-            "バスより電車のほうが速いです。", "The train is faster than the bus.",
+            "Picks out the side of a comparison that is more so: 日本のほうが好き, I like Japan better.",
+            "ラーメンは、日本のほうがうまい。", "The ramen's better in Japan.",
             listOf(dependentNoun("ほう", "方"), particle("が")),
         )
         point(
             "ya", "や", 5, "and (among others)",
             "Lists a few examples from a longer set. Compare と, which gives the whole list.",
-            "りんごやバナナを買いました。", "I bought apples, bananas and so on.",
+            "ビールやコーヒーを買いました。", "I bought beer, coffee and stuff.",
             listOf(particle("や", pos2 = "並立助詞")),
         )
         point(
             "ne", "ね", 5, "right?, isn't it",
             "At the end of a sentence it asks for agreement or shares a feeling with the listener.",
-            "今日は暑いですね。", "It's hot today, isn't it?",
+            "東京、大きいね。", "Tokyo's big, huh.",
             listOf(particle("ね", pos2 = "終助詞")),
         )
         point(
             "yo", "よ", 5, "you know, I tell you",
             "At the end of a sentence it tells the listener something they may not know, or adds emphasis.",
-            "この本はおもしろいですよ。", "This book is interesting, you know.",
+            "うん、アレックスだよ。", "Yeah, I'm Alex.",
             listOf(particle("よ", pos2 = "終助詞")),
         )
         point(
@@ -318,14 +318,14 @@ internal object Grammar {
         // Casual sentence endings.
         point(
             "na-final", "な / なあ", 5, "…huh (to yourself)",
-            "At the end of a sentence, な or a drawn-out なあ is half said to yourself: a feeling or a passing thought (大きいな, it's big, huh). Casual. After a plain verb, a sharp な means \"don't\" (行くな！).",
-            "今日は暑いなあ。", "It's hot today, huh.",
+            "At the end of a sentence, な or a drawn-out なあ is half said to yourself: a feeling or a passing thought (大きいな, it's big, huh). Casual. After a plain verb, a sharp な means \"don't\" (来るな！).",
+            "日本、いいな。", "I love Japan.",
             listOf(particle("な", "なあ", pos2 = "終助詞")),
         )
         point(
             "kana", "～かな", 4, "I wonder",
             "か and な together: wondering out loud (行こうかな, maybe I'll go). Casual; かなあ draws it out.",
-            "明日は晴れるかな。", "I wonder if it'll be sunny tomorrow.",
+            "勝ったかな。", "I wonder if we won.",
             listOf(particle("か"), particle("な", "なあ", pos2 = "終助詞")),
         )
         point(
@@ -392,25 +392,25 @@ internal object Grammar {
         point(
             "dake", "だけ", 5, "only, just",
             "Limits something to just that amount or thing. Works with positive verbs, unlike しか.",
-            "少しだけ食べました。", "I ate just a little.",
+            "ベースと、声だけだ。", "Just the bass and her voice.",
             listOf(particle("だけ")),
         )
         point(
             "shika", "しか", 4, "nothing but, only",
             "Always used with a negative verb: しか…ない means \"only\", often with a feeling of \"not enough\".",
-            "百円しかありません。", "I only have a hundred yen.",
+            "今は、絵しかない。", "All I have now is pictures.",
             listOf(particle("しか")),
         )
         point(
             "kurai", "くらい / ぐらい", 5, "about, around; to the point of",
-            "After a number it means \"about\". After a phrase it shows extent: 泣きたいくらい, so much I want to cry.",
-            "一時間ぐらいかかります。", "It takes about an hour.",
+            "After a number it means \"about\". After a phrase it shows extent: 寒いくらい, so much it's almost cold.",
+            "三時間くらい練習した。", "We practiced for about three hours.",
             listOf(particle("くらい", "ぐらい")),
         )
         point(
             "goro", "ごろ", 5, "about, around (a time)",
-            "After a time or a date: around then (七時ごろ, around seven). Also written 頃.",
-            "七時ごろ起きた。", "I got up around seven.",
+            "After a time or a date: around then (春ごろ, around spring).",
+            "去年の春ごろ、終わっちゃった。", "It ended last year, around spring.",
             listOf(Step(false) { it.isAround }),
         )
         point(
@@ -445,21 +445,21 @@ internal object Grammar {
         )
         point(
             "node", "～ので", 4, "because, since",
-            "Gives a reason, a little softer and more polite than から. After a noun or な word it becomes なので.",
-            "雨なので、行きません。", "It's raining, so I won't go.",
+            "Gives a reason, a little softer and more polite than から. After a noun or な word it becomes ～なので.",
+            "今日は、大学が休みなので、一人で来た。", "No classes today, so I came on my own.",
             listOf(particle("ので")),
         )
         point(
             "noni", "～のに", 4, "even though",
-            "Says the result is not what you'd expect, often with surprise or disappointment. Before words like 便利 or 必要 it can instead mean \"for, in order to\".",
-            "勉強したのに、忘れました。", "Even though I studied, I forgot.",
+            "Says the result is not what you'd expect, often with surprise or disappointment. After a verb, before words for useful or needed, it can instead mean \"for, in order to\".",
+            "たくさん、練習したのに。", "And we practiced so much.",
             listOf(particle("のに")),
             listOf(dependentNoun("の"), particle("に", pos2 = "格助詞")),
         )
         point(
             "shi", "～し", 4, "and what's more",
             "Lists reasons or points, hinting there are more. Often explains a decision.",
-            "安いし、おいしいし、よく行きます。", "It's cheap and it's good, so I go often.",
+            "きれいだし、ソラのチラシもいい。", "It's lovely, and Sora's flyers are good too.",
             listOf(particle("し", pos2 = "接続助詞")),
         )
         point(
@@ -471,7 +471,7 @@ internal object Grammar {
         point(
             "tari", "～たり～たりする", 5, "things like A and B",
             "Gives a few example actions, not a full list or an order. The last たり is followed by する.",
-            "週末は本を読んだり、散歩したりします。", "On weekends I do things like read and go for walks.",
+            "桜を見たり、ビールを飲んだりする。", "We look at the cherry blossoms, drink beer, that kind of thing.",
             listOf(particle("たり", "だり")),
         )
         point(
@@ -517,7 +517,7 @@ internal object Grammar {
         point(
             "desu", "だ / です", 5, "is",
             "Ends a sentence that says what something is: \"X is Y\". です is polite and だ is plain.",
-            "これは本です。", "This is a book.",
+            "日本だ。", "It's Japan.",
             // Not なら (if), the な after a な word, でしょう / だろう (a guess) or
             // the で that links to what follows, which are other forms of だ.
             listOf(
@@ -537,14 +537,14 @@ internal object Grammar {
         )
         point(
             "deshou", "～でしょう / だろう", 5, "probably; right?",
-            "A guess (明日は雨でしょう, it'll probably rain tomorrow). Said with a rise, でしょ? looks for agreement: \"right?\". だろう is the plain form.",
-            "明日は雨でしょう。", "It'll probably rain tomorrow.",
+            "A guess: ～でしょう, probably. Said with a rise, でしょ? looks for agreement: \"right?\". だろう is the plain form.",
+            "外は、きれいでしょ？", "Nice view, right?",
             listOf(Step(false) { it.pos == "助動詞" && it.type in setOf("特殊・デス", "特殊・ダ") && it.form == "未然形" }, aux("う").optional()),
         )
         point(
             "janai", "～じゃない / ではない", 5, "is not",
-            "The negative of だ and です after a noun or な word. ではない and ではありません are more formal than じゃない. After an adjective or verb, or with a rise, じゃない(ですか) asks for agreement instead: うまいじゃないですか, you're good, aren't you!",
-            "私は先生じゃないです。", "I'm not a teacher.",
+            "The negative of だ and です after a noun or な word. ～ではない and ～ではありません are more formal than ～じゃない. After an adjective or verb, or with a rise, ～じゃない(ですか) asks for agreement instead: うまいじゃないですか, you're good, aren't you!",
+            "最後じゃないです。", "It's not my last.",
             // A comma can come before the ない or ある: 先生のためだけでは、ありません.
             listOf(particle("じゃ", pos2 = "副助詞"), comma.optional(), Step(false) { it.base == "ない" || it.base == "ある" }),
             listOf(base("で"), particle("は"), comma.optional(), Step(false) { it.base == "ない" || it.base == "ある" }),
@@ -554,14 +554,14 @@ internal object Grammar {
         point(
             "nai", "～ない", 5, "not (plain)",
             "The plain negative, as friends say it: わかる, わからない. Most verbs change their last sound from u to a first (an う becomes わ), but verbs like 食べる and いる (most that end -eru or -iru) just drop る: 食べない. 来る and する have their own: こない, しない. An い word swaps its い for く: 多い, 多くない.",
-            "肉は食べない。", "I don't eat meat.",
+            "わからない。", "I don't know.",
             // Not なきゃ, which is ～なければ.
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・ナイ" && !it.form.startsWith("仮定縮約") }),
         )
         point(
             "ta", "～た", 5, "did (plain past)",
             "The plain past, as friends say it: 食べる, 食べた. Other verbs change their last sound first (買った, すいた), and 来る and する have their own: 来た, した. An い word swaps its い for ～かった: うまい, うまかった, was tasty; いい becomes よかった.",
-            "もう食べた。", "I already ate.",
+            "着いた！", "I've landed!",
             // Not たら, which is its own point.
             listOf(Step(false) { it.pos == "助動詞" && it.type == "特殊・タ" && it.form != "仮定形" }),
         )
@@ -588,7 +588,7 @@ internal object Grammar {
         point(
             "mashouka", "～ましょうか", 5, "shall I…?, shall we…?",
             "Offers to do something or suggests doing it together.",
-            "窓を開けましょうか。", "Shall I open the window?",
+            "じゃあ、始めましょうか。", "Well then, shall we begin?",
             listOf(Step(false) { it.base == "ます" && it.form.startsWith("未然ウ") }, aux("う"), particle("か")),
         )
         point(
@@ -614,7 +614,7 @@ internal object Grammar {
         // Te-form patterns.
         point(
             "te", "～て", 5, "and; (casual) please",
-            "The て form links actions in order (起きて、食べる) and describes with adjectives (安くて、うまい). At the end of a sentence it's a casual request, as friends say it (待って, wait). It changes a verb just as ～た does: 待つ, 待った, 待って. Patterns like ～てください build on it.",
+            "The て form links actions in order (食べて、飲む) and describes with adjectives (熱くて、うまい, hot and tasty). At the end of a sentence it's a casual request, as friends say it (待って, wait). It changes a verb just as ～た does: 待つ, 待った, 待って. Patterns like ～てください build on it.",
             "ラーメンを食べて、ビールを飲む。", "I eat ramen and drink a beer.",
             listOf(te),
             // The で after a noun or な word (静かで), which links the same way.
@@ -622,20 +622,20 @@ internal object Grammar {
         )
         point(
             "te-kudasai", "～てください", 5, "please do",
-            "A polite request: the て form plus ください.",
-            "ここに名前を書いてください。", "Please write your name here.",
+            "A polite request: the て form plus ～ください.",
+            "食券を出してください。", "Your meal ticket, please.",
             listOf(te, dependentVerb("くださる")),
         )
         point(
             "naide-kudasai", "～ないでください", 5, "please don't",
-            "A polite request not to do something: the ない form plus でください.",
+            "A polite request not to do something: the ～ない form plus でください.",
             "ここで写真を撮らないでください。", "Please don't take photos here.",
             listOf(aux("ない"), te, dependentVerb("くださる")),
         )
         point(
             "te-iru", "～ている", 5, "is doing; is in a state",
-            "With action verbs it means the action is going on (食べている, is eating). With change verbs it means the result holds (結婚している, is married). It also covers habits.",
-            "今、本を読んでいます。", "I'm reading a book now.",
+            "With action verbs it means the action is going on (食べている, is eating). With change verbs it means the result holds (来ている, has come: is here). It also covers habits.",
+            "ゲームをやっている。", "He's playing a game.",
             listOf(te, dependentVerb("いる", "おる")),
             listOf(dependentVerb("てる", "でる")),
             // ～てた: in speech the い drops, and the tokenizer sees て and た alone.
@@ -646,7 +646,7 @@ internal object Grammar {
         point(
             "te-mo-ii", "～てもいい", 5, "may, it's okay to",
             "Gives or asks for permission. As a question (～てもいいですか) it asks \"may I?\".",
-            "ここに座ってもいいですか。", "May I sit here?",
+            "コーヒーを飲んでもいいですか。", "May I have some coffee?",
             listOf(te, particle("も"), allowed),
         )
         // Friends drop the も: 寝ていい, 大きくしていい (#1590). Only after a verb, as 高くていい is "cheap, so good".
@@ -660,7 +660,7 @@ internal object Grammar {
         point(
             "te-wa-ikenai", "～てはいけない", 5, "must not",
             "Says something isn't allowed. In speech it often shrinks to ～ちゃいけない or ～じゃいけない, and among friends to ～ちゃだめ.",
-            "ここで泳いではいけません。", "You must not swim here.",
+            "夜は、うるさくしてはいけない。", "You mustn't make noise at night.",
             listOf(te, particle("は"), dependentVerb("いける", "なる")),
             listOf(particle("ちゃ", "じゃ", pos2 = "接続助詞"), dependentVerb("いける", "なる")),
             listOf(te, particle("は"), base("だめ", "駄目")),
@@ -669,13 +669,13 @@ internal object Grammar {
         point(
             "te-kara", "～てから", 5, "after doing",
             "Says one action happens after another is finished.",
-            "手を洗ってから食べます。", "I'll eat after washing my hands.",
+            "食べてから、描いて。", "Eat first, then draw.",
             listOf(te, particle("から")),
         )
         point(
             "te-shimau", "～てしまう", 4, "do completely; do by mistake",
             "Says an action is fully done, or happened with regret or by accident. In speech it shrinks to ～ちゃう or ～じゃう.",
-            "宿題を忘れてしまいました。", "I forgot my homework (oops).",
+            "忘れてしまった。", "I forgot it (oops).",
             listOf(te, dependentVerb("しまう")),
             // The tokenizer sometimes takes ちゃう for a verb of its own (帰っちゃう).
             listOf(Step(false) { it.pos == "動詞" && it.base in setOf("ちゃう", "じゃう", "ちまう") }),
@@ -685,13 +685,13 @@ internal object Grammar {
         point(
             "te-miru", "～てみる", 4, "try doing",
             "Do something to see what it's like.",
-            "この服を着てみてもいいですか。", "May I try this on?",
+            "じゃあ、やってみて。", "Go on, then. Try it.",
             listOf(te, dependentVerb("みる")),
         )
         point(
             "te-oku", "～ておく", 4, "do in advance",
             "Do something now to be ready later, or leave something as it is. In speech it shrinks to ～とく.",
-            "旅行の前にホテルを予約しておきます。", "I'll book a hotel before the trip.",
+            "肉は、俺が買っておいたよ。", "I bought the meat ahead of time.",
             listOf(te, dependentVerb("おく")),
             listOf(dependentVerb("とく")),
         )
@@ -712,13 +712,13 @@ internal object Grammar {
         point(
             "te-iku", "～ていく", 4, "go on; do and go",
             "Change continuing from now on, or doing something as you go (持っていく, take along).",
-            "これから人口が減っていきます。", "The population will keep falling from now on.",
+            "水も、買っていこう。", "Let's pick up some water on the way.",
             listOf(te, dependentVerb("いく", "行く")),
         )
         point(
             "te-kureru", "～てくれる", 4, "do for me",
             "Someone does something for the speaker or their side. ～てくださる is the polite form.",
-            "母がケーキを作ってくれました。", "My mother made me a cake.",
+            "ソラが、ご飯を作ってくれた。", "Sora made me some food.",
             listOf(te, dependentVerb("くれる")),
         )
         point(
@@ -730,7 +730,7 @@ internal object Grammar {
         point(
             "te-ageru", "～てあげる", 4, "do for someone",
             "Doing something for someone else. Can sound condescending when said to the person directly.",
-            "妹に本を読んであげました。", "I read a book to my little sister.",
+            "ユキを、見ててあげて。", "Keep an eye on Yuki for me.",
             listOf(te, dependentVerb("あげる", "やる")),
         )
         point(
@@ -755,8 +755,8 @@ internal object Grammar {
         // Verbs that change form.
         point(
             "ku-adverb", "～く / ～に", 5, "-ly (adverb)",
-            "An い word swaps い for く to say how something is done: 楽しい, fun; 楽しく歌う, sing happily. いい becomes よく. A な word takes に instead: 静かに歩く, walk quietly.",
-            "楽しく歌った。", "We sang happily.",
+            "An い word swaps い for く to say how something is done: すごい, amazing; すごく暑い, really hot. いい becomes よく. A な word takes に instead: 元気に歌う, sing cheerfully.",
+            "外は、すごく暑い。", "It's blazing hot outside.",
             listOf(Step(false) { it.pos == "形容詞" && it.form == "連用テ接続" }),
             // Not the く of くて, くない and くなる, which belong to those patterns.
             after = { next -> next == null || next.base !in setOf("て", "ない", "ある", "なる", "は", "も") },
@@ -772,8 +772,8 @@ internal object Grammar {
         )
         point(
             "potential", "～える / ～られる", 4, "can, be able to",
-            "What you can do. る verbs take られる (食べられる), often shortened to れる in speech (食べれる); other verbs change their last sound to the え row plus る (話す, 話せる; 行く, 行ける). It changes like a る verb: 行けない, 行けた.",
-            "納豆、食べられる？", "Can you eat natto?",
+            "What you can do. る verbs take られる (食べられる), often shortened to れる in speech (食べれる); other verbs change their last sound to the え row plus る (歌う, 歌える; 行く, 行ける). It changes like a る verb: 行けない, 行けた.",
+            "ここで、食べられる？", "Can we eat here?",
             // う verbs' potentials are words of their own to the tokenizer (話せる); Reader finds those.
             listOf(Step(false) { it.pos == "動詞" && it.pos2 == "接尾" && it.base in setOf("れる", "られる") }),
             before = { it.pos == "動詞" && it.pos2 != "接尾" && (it.type.startsWith("一段") || it.type.startsWith("カ変")) },
@@ -796,7 +796,7 @@ internal object Grammar {
         point(
             "nakereba", "～なければならない", 4, "must, have to",
             "Literally \"if not, it won't do\". Also ～なくてはいけない, and in speech ～なきゃ or ～なくちゃ.",
-            "明日早く起きなければなりません。", "I have to get up early tomorrow.",
+            "毎日、練習しなければならない。", "We have to practice every day.",
             listOf(Step(false) { it.base == "ない" && it.form == "仮定形" }, particle("ば"), dependentVerb("なる", "いける")),
             listOf(Step(false) { it.base == "ない" && it.form == "連用テ接続" }, te, particle("は"), dependentVerb("なる", "いける")),
             listOf(Step(false) { it.pos == "助動詞" && it.base == "ない" && it.form.startsWith("仮定縮約") }, dependentVerb("なる", "いける").optional()),
@@ -813,7 +813,7 @@ internal object Grammar {
         point(
             "naide", "～ないで", 5, "without doing",
             "Do the next thing without doing this one, or instead of it.",
-            "朝ご飯を食べないで出かけました。", "I went out without eating breakfast.",
+            "寝ないで、ゲームをやった。", "I played games without sleeping.",
             listOf(aux("ない"), Step(false) { it.pos == "助詞" && it.base == "で" && it.pos2 == "接続助詞" }),
         )
 
@@ -840,7 +840,7 @@ internal object Grammar {
         )
         point(
             "naru", "～くなる / ～になる", 5, "become",
-            "Change: an い word takes く (寒くなる, get cold), and a noun or な word takes に (先生になる, become a teacher).",
+            "Change: an い word takes く (暑くなる, get hot), and a noun or な word takes に (夏になる, summer comes).",
             "春になりました。", "It's spring now.",
             listOf(particle("に"), base("なる", "成る")),
         )
@@ -962,8 +962,8 @@ internal object Grammar {
         )
         point(
             "kata", "～方", 5, "how to, the way of",
-            "After a verb stem (the form before ます): the way to do it (作り方, how to make; 使い方, how to use). Read かた.",
-            "カレーの作り方を教えて。", "Teach me how to make curry.",
+            "After a verb stem (the form before ます): the way to do it (使い方, how to use; やり方, how to do it). Read かた.",
+            "洗濯機の使い方が、わからない。", "I don't know how to use the washing machine.",
             listOf(Step(false) { it.pos == "名詞" && it.pos2 == "接尾" && it.base == "方" && Kana.toHiragana(it.readingOrSurface) == "かた" }),
             before = { it.pos == "動詞" && it.form == "連用形" },
             // 作り方です is "it's how to make it": the です is its own.
@@ -971,22 +971,22 @@ internal object Grammar {
         )
         point(
             "chuu", "～中", 5, "during; all through",
-            "After a noun for something going on, read ちゅう: in the middle of it (仕事中, at work). After a stretch of time or a place, read じゅう: all through it (一日中, all day).",
-            "一日中雨だった。", "It rained all day.",
+            "After a noun for something going on, read ちゅう: in the middle of it (仕事中, at work). After a stretch of time or a place, read じゅう: all through it (日本中, all over Japan).",
+            "今、練習中！", "I'm practicing right now!",
             listOf(Step(false) { it.isDuring }),
             // 練習中です is "I'm at practice": the です is its own.
             endings = false,
         )
         point(
             "toki", "～とき", 5, "when",
-            "After a verb, adjective or \"noun + の\": the time when something happens (子供のとき, when I was a child).",
-            "暇なとき、マンガを読みます。", "When I have free time, I read manga.",
+            "After a verb, adjective or \"noun + の\": the time when something happens (祭りのとき, at the festival).",
+            "眠いとき、コーヒーを飲む。", "When I'm sleepy, I drink coffee.",
             listOf(Step(false) { it.pos == "名詞" && it.pos2 == "非自立" && it.base in setOf("とき", "時") }),
         )
         point(
             "n-desu", "～んです / ～のだ", 4, "explaining, asking why",
-            "の or ん before だ or です explains or asks for an explanation: どうしたんですか, what's wrong? It sounds softer and more involved than a bare statement. ～んじゃない？ suggests: isn't it that…?",
-            "どうして来なかったんですか。", "Why didn't you come?",
+            "の or ん before だ or です explains or asks for an explanation: 何をしているんですか, what are you doing? It sounds softer and more involved than a bare statement. ～んじゃない？ suggests: isn't it that…?",
+            "北海道で買ったんです。", "I bought it in Hokkaido.",
             // Not before だ's で: the の of 安いのでいい is the one it stands for, not an explanation (#1590).
             listOf(Step(false) { it.pos == "名詞" && it.pos2 == "非自立" && it.base in setOf("の", "ん") }, Step(false) { it.pos == "助動詞" && it.type in setOf("特殊・ダ", "特殊・デス") && !it.isCopulaDe }),
             listOf(Step(false) { it.pos == "名詞" && it.pos2 == "非自立" && it.base in setOf("の", "ん") }, particle("か")),
@@ -1001,14 +1001,14 @@ internal object Grammar {
         point(
             "mae-ni", "～前に", 5, "before doing",
             "After a plain present verb: before that happens. After \"noun + の\" it can mean \"in front of\" instead.",
-            "寝る前に歯を磨きます。", "I brush my teeth before bed.",
+            "歌う前に、ラーメン食べる？", "Want some ramen before you sing?",
             listOf(base("前"), particle("に")),
             before = plainVerb,
         )
         point(
             "ato-de", "～た後で", 5, "after doing",
             "After a past-form verb, or a noun with の (仕事の後で): once that is done.",
-            "食べた後で散歩します。", "I'll take a walk after eating.",
+            "電話が終わった後で、ユキに電話した。", "When the call was over, I called Yuki.",
             listOf(past, base("後", "あと"), particle("で", "に").optional()),
         )
         // After a noun: 仕事の後で.
@@ -1057,7 +1057,7 @@ internal object Grammar {
         point(
             "to-omou", "～と思う", 4, "I think",
             "Gives an opinion or guess. ～と思っている is used for others' thoughts or a long-held view.",
-            "明日は晴れると思います。", "I think it'll be sunny tomorrow.",
+            "ユキは、歌うと思うよ。", "I think Yuki will sing.",
             listOf(Step(false) { it.pos == "助詞" && it.base == "と" && it.pos3 == "引用" }, base("思う", "おもう")),
         )
         point(
@@ -1069,7 +1069,7 @@ internal object Grammar {
         point(
             "you-ni-naru", "～ようになる", 4, "come to, become able to",
             "A gradual change in ability or habit.",
-            "日本語が話せるようになりました。", "I've become able to speak Japanese.",
+            "右にも、曲がれるようになった。", "Now I can turn right too.",
             listOf(yoo, particle("に"), base("なる")),
         )
         point(
@@ -1080,15 +1080,15 @@ internal object Grammar {
         )
         point(
             "you", "～よう / ～みたい", 4, "seems, looks like; like",
-            "A guess from what you see or know (来ないようだ, it seems he isn't coming), or a likeness (猫のような, like a cat). みたい is the casual version.",
+            "A guess from what you see or know (来ないようだ, it seems he isn't coming), or a likeness (雨のような, like rain). みたい is the casual version.",
             "誰もいないようです。", "It seems nobody's here.",
             listOf(yoo),
             listOf(Step(false) { it.pos == "名詞" && it.base == "みたい" }),
         )
         point(
             "sou-looks", "～そう", 4, "looks like, seems about to",
-            "After a verb stem or adjective stem: how something looks to you (おいしそう, looks tasty), or that it's about to happen (切れそう, about to snap).",
-            "このケーキはおいしそうですね。", "This cake looks good.",
+            "After a verb stem or adjective stem: how something looks to you (おいしそう, looks tasty), or that it's about to happen (負けそう, about to lose).",
+            "みんな、楽しそうだ。", "Everyone looks happy.",
             listOf(Step(false) { it.pos == "名詞" && it.base == "そう" && it.pos2 == "接尾" }),
         )
         point(

@@ -111,15 +111,18 @@ class KanaChartTest {
     fun `the legend holds up at text size 2`() = legendFits(2f)
 
     @Test
-    fun `small tsu's and the long vowel's lessons go straight on to practice, others to their set's intro`() {
+    fun `small tsu's, the long vowel's and the borrowed sounds' lessons go straight on to practice, others to their set's intro`() {
         fun lesson(kana: String, line: String? = null, looks: List<KanaLookNote> = emptyList()): KanaStep.Lesson {
             val set = KanaCourse.sets.first { kana in it.kana }
             val intro = KanaStep.Intro(set.kana.map { KanaCourse.unit(it)!! }, emptyMap(), 11, line ?: KanaCourse.introLine(set), looks)
-            return KanaStep.Lesson(set.lesson!!, intro, emptyMap())
+            return KanaStep.Lesson(set.lesson!!, intro)
         }
         assertTrue(lesson("あ").goesToPractice)
         assertTrue(lesson("っ").goesToPractice)
         assertTrue(lesson("ー").goesToPractice)
+        // The borrowed sounds' page shows the day's five rows itself, so its intro would only repeat them (#1689).
+        assertTrue(lesson("ファ").goesToPractice)
+        assertFalse(lesson("ファ", line = "Sounds from other languages. Katakana and hiragana now take turns by day.").goesToPractice)
         assertFalse(lesson("が").goesToPractice)
         assertEquals(KanaLesson.KATAKANA, lesson("ア").lesson)
         assertFalse(lesson("ア").goesToPractice)

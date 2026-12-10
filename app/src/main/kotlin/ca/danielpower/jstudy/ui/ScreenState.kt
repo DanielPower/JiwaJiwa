@@ -8,6 +8,7 @@ import ca.danielpower.jstudy.core.SittingCue
 import ca.danielpower.jstudy.core.Genre
 import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.ImportPlan
+import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.KanaLesson
 import ca.danielpower.jstudy.core.KanaLookNote
@@ -392,20 +393,25 @@ sealed interface KanaStep {
         val likes: Map<String, String> = emptyMap(),
     ) : KanaStep
 
-    /** A page on what's new in a set, before its [intro]; [examples] for the borrowed sounds' rows, by kana. */
+    /** A page on what's new in a set, before its [intro]. */
     data class Lesson(
         val lesson: KanaLesson,
         val intro: Intro,
-        val examples: Map<String, KanaExample>,
         val carryLine: String = "",
         val rowsLine: String = "",
     ) : KanaStep {
         /**
-         * Whether the page is its set's intro too and goes on to practice: the vowels', which tells
-         * their lookalike itself, and っ's and ー's while their intro would be only the row (#1669).
+         * Whether the page is its set's intro too and goes on to practice: the vowels' and the borrowed
+         * sounds', which show their rows and lookalikes themselves (#1689), while their intro would say
+         * only its row; and っ's and ー's while their intro would be only the row (#1669).
          */
         val goesToPractice: Boolean
-            get() = lesson == KanaLesson.VOWELS || lesson.isSetIntro && intro.line.isEmpty() && intro.looks.isEmpty()
+            get() = when {
+                lesson == KanaLesson.VOWELS -> true
+                !lesson.isSetIntro -> false
+                lesson == KanaLesson.BORROWED -> intro.line.isEmpty() || intro.line == KanaCourse.sets.firstOrNull { it.lesson == lesson }?.let(KanaCourse::introLine)
+                else -> intro.line.isEmpty() && intro.looks.isEmpty()
+            }
     }
 
     /**

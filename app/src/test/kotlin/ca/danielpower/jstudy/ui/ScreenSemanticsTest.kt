@@ -42,6 +42,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.Direction
+import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.KanaLesson
 import ca.danielpower.jstudy.core.NextUp
@@ -751,6 +752,13 @@ class ScreenSemanticsTest {
             assertNoUnlabelledTaps("$lesson read again")
             val page = nodes().map { it.said() }
             assertTrue(page.toString(), page.none { it == "Continue" || it == "Practice" || it == "I know these" })
+            // A set's lesson names none of the next set's kana, which come on a later day (#1689).
+            val own = KanaCourse.sets.first { it.lesson == lesson }
+            val script = KanaCourse.sets.filter { it.script == own.script }
+            val next = script.getOrNull(script.indexOf(own) + 1)
+            if (lesson != KanaLesson.VOWELS && lesson != KanaLesson.KATAKANA && next != null) {
+                for (kana in next.kana) assertTrue("$lesson names $kana: $page", page.none { kana in it })
+            }
             vm.back()
             await<Screen.Dictionary> { it.kana != null }
         }
