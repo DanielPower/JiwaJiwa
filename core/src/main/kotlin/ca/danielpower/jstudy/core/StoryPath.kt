@@ -156,6 +156,11 @@ data class PathSeries(
      * start a new one, so saying "the story carries on" there would be wrong.
      */
     val continues: String? = null,
+    /**
+     * What that finish page says in place of "The story carries on in …", for a hand-off the title alone doesn't
+     * tell: Goodbye ends Alex's year, and New Housemate starts the next spring with a new narrator (#1468).
+     */
+    val continuesLine: String? = null,
 ) {
     /** A one-chapter story opens straight to its chapter, with no chapter list. */
     val single get() = chapters.size == 1
@@ -338,7 +343,7 @@ data class StoryCatalog(
      * is [from]'s last (#1356). Null for anything else; built from the title so no story needs words of its own.
      */
     fun continuesLine(from: PathSeries, chapter: Chapter, to: PathSeries): String? =
-        if (to.continues == from.id && to.id != from.id && chapter.number == from.chapters.size) "The story carries on in ${to.title}." else null
+        if (to.continues == from.id && to.id != from.id && chapter.number == from.chapters.size) to.continuesLine ?: "The story carries on in ${to.title}." else null
 
     /**
      * Whether [chapter] was moved into [series] ([PathSeries.moved]) after you'd passed it: before the
@@ -760,6 +765,7 @@ object StoryPath {
                 premise = o["premise"]?.jsonPrimitive?.content,
                 premiseShort = o["premise_short"]?.jsonPrimitive?.content,
                 continues = o["continues"]?.jsonPrimitive?.content,
+                continuesLine = o["continues_line"]?.jsonPrimitive?.content,
                 after = o.texts("after"),
                 narrator = o["narrator"]?.jsonPrimitive?.content?.ifBlank { null },
                 prologue = o["prologue"]?.jsonPrimitive?.boolean ?: false,

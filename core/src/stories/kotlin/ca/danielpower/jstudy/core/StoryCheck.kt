@@ -440,6 +440,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         }
         for (s in catalog.series) if ((s.premise == null) != (s.premiseShort == null)) problem("cast-premise", s.id, "give it both \"premise\" and \"premise_short\", or neither")
         for (s in catalog.series) s.continues?.let { if (it !in s.after) problem("cast-continues", s.id, "\"continues\" names $it, which isn't in its \"after\"") }
+        for (s in catalog.series) if (s.continuesLine != null && s.continues == null) problem("cast-continues", s.id, "\"continues_line\" is said only where \"continues\" is set")
     }
 
     /** Fills [steps] too. [cast] is everyone the stories introduce. */
