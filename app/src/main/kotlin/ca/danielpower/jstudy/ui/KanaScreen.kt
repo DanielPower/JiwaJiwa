@@ -1,6 +1,7 @@
 package ca.danielpower.jstudy.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -395,7 +396,7 @@ internal fun KanaQuestionPage(
                 // anywhere goes on without it (#1570).
                 val hint = wrong && maxHeight - hintHeight - CARD_PAD * 2 >= feedbackCaption() + 48.dp
                 Column(Modifier.fillMaxSize()) {
-                    CardBody(Modifier.weight(1f)) { room ->
+                    CardBody(q, Modifier.weight(1f)) { room ->
                         if (wrong) {
                             Feedback(q, step, onSay, glyphs, room, bodyWidth)
                         } else if (q.listen) {
@@ -559,13 +560,16 @@ private fun ListenPrompt(room: Dp, onSay: () -> Unit, onCantListen: () -> Unit) 
     }
 }
 
-/** The card's body: centred in the room the card has, and scrolling rather than clipping if it can't fit. */
+/**
+ * The card's body: centred in the room the card has, and scrolling rather than clipping if it can't fit. Each
+ * [question] starts at the top, whatever the last one was scrolled to.
+ */
 @Composable
-private fun CardBody(modifier: Modifier, content: @Composable ColumnScope.(room: Dp) -> Unit) {
+private fun CardBody(question: KanaQuestion, modifier: Modifier, content: @Composable ColumnScope.(room: Dp) -> Unit) {
     BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = CARD_PAD)) {
         val room = maxHeight
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = room),
+            Modifier.fillMaxWidth().verticalScroll(remember(question) { ScrollState(0) }).heightIn(min = room),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) { content(room) }
