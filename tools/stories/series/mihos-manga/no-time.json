@@ -19,7 +19,7 @@
     [["ケンタ|「ゲームも、そう。」", "\"Same with games.\""]],
     [["ミホ|「ケンタさん、すごい！」", "\"Kenta, you're amazing!\""], ["ケンタ|「…仕事だから。」", "\"…It's my job.\""], ["ケンタ|「俺も、毎日、締め切り。」", "\"I've got deadlines every day too.\""]],
     [["ソラさんとユキも、部屋に来た。", "Sora and Yuki came into the room too."], ["ユキ|「ミホ、マンガ、どう？」", "\"Miho, how's the manga?\""], ["ミホ|「ケンタさんに、見せてる！」", "\"I'm showing Kenta!\""]],
-    [["ソラ|「ケンタさんが、たくさん話してる…」", "\"Kenta's talking so much…\""], ["ユキ|「ケンタは、ゲームの話は、うるさいよ。」", "\"Get him on games and he's loud.\"", {"senses": {"話": 1, "うるさい": 3}}]],
+    [["ソラ|「ケンタさんが、たくさん話してる…」", "\"Kenta's talking so much…\""], ["ユキ|「ケンタは、ゲームの話は、うるさいよ。」", "\"Kenta goes on and on about games.\"", {"senses": {"話": 1, "うるさい": 2}}]],
     [["ケンタさんは、5ページを、ゆっくり読んだ。", "Kenta read the five pages slowly."]],
     [["ケンタ|「…この主人公、いい。」", "\"…This heroine's good.\""], ["ミホ|「本当に！？」", "\"Really!?\""]],
     [["ケンタ|「話は、俺のゲームより、おもしろいかも。」", "\"The story might be better than my game's.\""]],

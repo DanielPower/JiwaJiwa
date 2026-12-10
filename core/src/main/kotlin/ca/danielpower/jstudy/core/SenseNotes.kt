@@ -201,5 +201,9 @@ object SenseNotes {
         1511600L to Note(0, listOf("katakana", "angular Japanese syllabary used primarily for loanwords"), "katakana", "the script for foreign words", "the script for foreign words"), // カタカナ
         // 乗る is taught on the house bike (#1612), and its first gloss names only trains, planes, buses and ships.
         1355120L to Note(0, listOf("to get on (train, plane, bus, ship, etc.)"), "a bike, train or bus", "to ride; to get on"), // 乗る
+        // 漢字's card gave its answer away under the romaji, as カタカナ's did (#1628).
+        1213170L to Note(0, listOf("kanji", "Chinese character"), "kanji", "Chinese characters", "Chinese characters"), // 漢字
+        // 先's card asks "first; before", and the stories also use it for the way ahead and a tip (#1628).
+        1387210L to Note(2, listOf("first", "before", "ahead (of)"), "also: ahead; the tip", "first; before"), // 先
     )
 }
