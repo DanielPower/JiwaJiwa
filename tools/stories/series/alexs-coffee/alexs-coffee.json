@@ -1,7 +1,6 @@
 {
   "title": "The house bike",
   "plot": "Yuki lends Alex the share house's bike, and he learns which side of the road to ride on.",
-  "senses": {"乗る": "to get on (train, plane, bus, ship, etc.)"},
   "paragraphs": [
     [["外は、自転車が多い。", "There are bikes all over outside."]],
     [["ユキ|「これ、ここの自転車だよ。乗る？」", "\"This one's the house bike. Want to ride it?\""], ["アレックス|「乗る！」", "\"Yes!\""]],

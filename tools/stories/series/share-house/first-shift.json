@@ -3,10 +3,10 @@
   "plot": "Alex's first shift: a rush of customers and ramen.",
   "paragraphs": [
     [["アレックス|「いらっしゃいませ！」", "\"Welcome!\""]],
-    [["「すみません！」", "\"Excuse me!\""], ["アレックス|「はい！」", "\"Coming!\""]],
+    [["お客さん|「すみません！」", "\"Excuse me!\""], ["アレックス|「はい！」", "\"Coming!\""]],
     [["アレックス|「ちょっと待ってください！」", "\"Just a moment, please!\""]],
-    [["「すみません、ラーメン、ください！」", "\"Excuse me, a ramen, please!\""], ["アレックス|「はい、ちょっと待ってください！」", "\"Yes, just a moment!\"", {"senses": {"ちょっと": 2}}], ["アレックス|「食券を出してください。」", "\"Your meal ticket, please.\""], ["アレックス|「ビールも、飲みますか？」", "\"Would you like a beer too?\""]],
-    [["「ラーメンとビール、お願いします！」", "\"Ramen and a beer, please!\""], ["アレックス|「はい！」", "\"Coming!\""]],
+    [["お客さん|「すみません、ラーメン、ください！」", "\"Excuse me, a ramen, please!\""], ["アレックス|「はい、ちょっと待ってください！」", "\"Yes, just a moment!\"", {"senses": {"ちょっと": 2}}], ["アレックス|「食券を出してください。」", "\"Your meal ticket, please.\""], ["アレックス|「ビールも、飲みますか？」", "\"Would you like a beer too?\""]],
+    [["お客さん|「ラーメンとビール、お願いします！」", "\"Ramen and a beer, please!\""], ["アレックス|「はい！」", "\"Coming!\""]],
     [["ラーメン、ラーメン、ラーメン。", "Ramen, ramen, ramen."]],
     [["店長|「アレックス、これ、出して！」", "\"Alex, take this one out!\""], ["アレックス|「はい！」", "\"Yes!\""]],
     [["朝から、人が多い！", "Busy since the morning!"], ["お腹がすいた…", "I'm starving…"]],

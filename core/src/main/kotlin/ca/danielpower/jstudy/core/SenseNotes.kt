@@ -194,5 +194,12 @@ object SenseNotes {
         1392580L to Note(1, listOf("before", "earlier", "previously"), "also: in front of"), // 前
         1351360L to Note(0, listOf("to laugh"), "also: to smile"), // 笑う
         1409110L to Note(2, listOf("cannot", "must not", "not allowed"), "also: no good, useless"), // だめ
+        // First-week cards in plainer English (#1600): the stories never mean まだ "only", and ビル is just a building.
+        1527110L to Note(0, listOf("still", "as yet", "only"), "also: not yet", "still"), // まだ
+        1106010L to Note(0, listOf("multi-floor building", "multi-story building"), "many floors", "building"), // ビル
+        // カタカナ's own gloss, "katakana", gave its card's answer away under the romaji (#1600); the back still names it.
+        1511600L to Note(0, listOf("katakana", "angular Japanese syllabary used primarily for loanwords"), "katakana", "the script for foreign words", "the script for foreign words"), // カタカナ
+        // 乗る is taught on the house bike (#1612), and its first gloss names only trains, planes, buses and ships.
+        1355120L to Note(0, listOf("to get on (train, plane, bus, ship, etc.)"), "a bike, train or bus", "to ride; to get on"), // 乗る
     )
 }
