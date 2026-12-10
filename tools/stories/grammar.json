@@ -250,7 +250,7 @@
     "summary": "A verb's て form plus いる says something is going on now, and friends shorten it: やってる for やっている, and やってた, was doing, for やっていた.",
     "parts": [
       ["ゲーム、やってる。", "I'm playing a game here."],
-      "With a verb of change, it's the state it left: 来てる, is here (has come); わかってる, I know (I've got it)."
+      "With verbs like 来る, 着く and わかる, it's the state after the change: 来てる, (they're) here; わかってる, I know."
     ],
     "forms": {
       "head": ["Verb", "-ing"],

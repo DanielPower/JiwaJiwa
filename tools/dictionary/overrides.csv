@@ -297,3 +297,7 @@ jmdict_seq,field,value
 # カタカナ is met in Arrival 12, on Alex's door (#960). JMdict rates it N2, which
 # would start an N3 reader's path there; every learner has met it by then.
 1511600,jlpt,5
+# こんにちは's card said "sometimes 今日は", which a beginner reads as 今日, today, and は
+# (#1631). It's always written in kana now; dropping the kanji spelling takes it off the
+# card and the reader's pane. The word's page still lists it under "Also written".
+1289400,kanji,

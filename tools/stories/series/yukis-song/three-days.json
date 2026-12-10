@@ -24,7 +24,7 @@
     [["夜、アレックスから、メッセージが来た。", "That night, a message came from Alex."]],
     [["アレックス|「ユキ、風邪、大丈夫？ソラから聞いた。」", "\"Yuki, how's the cold? Sora told me.\""]],
     [["ユキ|「熱は、まだちょっとある。でも、大丈夫。」", "\"I've still got a bit of a fever. But I'm okay.\""]],
-    [["アレックス|「無理しないで。休んだほうがいいよ。」", "\"Don't push it. You'd better rest.\"", {"senses": {"休む": 2, "無理": 5}}]],
+    [["アレックス|「無理しないで。休んだほうがいいよ。」", "\"Don't push it. You'd better rest.\"", {"senses": {"無理": 5}}]],
     [["ユキ|「ライブまで、時間がないのに、歌えない。」", "\"The show's nearly here, and I can't sing.\""]],
     [["アレックス|「ユキは、歌える。俺は、知ってる。」", "\"You can sing. I know you can.\""]],
     [["アレックス|「ユキの声は、カナダまで届くよ。」", "\"Your voice will reach all the way to Canada.\""]],

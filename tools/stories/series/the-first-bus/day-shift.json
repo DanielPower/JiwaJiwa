@@ -11,7 +11,7 @@
     [["ヤヨイは、駅まで歩いた。", "Yayoi walked to the station."], ["駅の近くの、小さいパン屋。", "A small bakery near the station."], ["すぐに見つかった。", "She found it right away."], ["でも、店の電気は、もう消えていた。", "But the lights were already off."], ["パン屋の朝は早い。", "A bakery's mornings start early."], ["だから、夜も早い。", "So its nights do too."]],
     [["本当は、明るいうちに来たかった。", "She'd really wanted to come while it was still light."]],
     [["ヤヨイは、ポケットから紙とペンを出した。", "Yayoi took paper and a pen out of her pocket."], ["少し考えて、書いた。", "She thought for a bit, then wrote."]],
-    [["『トモヤへ。背中を悪くして、少し休んでいました。もう大丈夫。春まで、昼の仕事です。土曜日の朝、あのバスに乗ります。ヤヨイ』", "\"Tomoya: I hurt my back and was off for a while. I'm fine now. I'm on days until spring. I'll be on the bus on Saturday morning. Yayoi\""]],
+    [["『トモヤへ。背中を悪くして、少し休んでいました。もう大丈夫。春まで、昼の仕事です。土曜日の朝、あのバスに乗ります。ヤヨイ』", "\"Tomoya: I hurt my back and was off for a while. I'm fine now. I'm on days until spring. I'll be on the bus on Saturday morning. Yayoi\"", {"senses": {"休む": 1}}]],
     [["ヤヨイは、その紙を、ドアの下から入れた。", "She slipped the note under the door."], ["店の中から、まだ少し、パンのにおいがした。", "There was still a faint smell of bread from inside."]]
   ]
 }

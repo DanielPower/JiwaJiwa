@@ -9,7 +9,7 @@
     [["東京の駅の近くに、小さい部屋がある。", "Near a station in Tokyo was a small apartment."], ["ヨネさんの部屋だ。", "It was Yone-san's."]],
     [["ヨネさんは、ホノカのお母さんのおばさんだ。", "Yone-san was Honoka's mother's aunt."], ["ずっと、ここに一人でいた。", "She had lived here alone for years."], ["でも、ヨネさんは、もういない。", "But Yone-san was gone now."]],
     [["ホノカは、子供のときに、ヨネさんに会っただけだ。", "Honoka had only met Yone-san once, as a child."], ["顔も、あまり覚えていない。", "She hardly remembered her face."]],
-    [["ホノカは、仕事を休んで、ここに来た。", "Honoka had taken time off work to come here."], ["土曜日まで、毎日、部屋を片付ける。", "Every day until Saturday, she would work on clearing out the apartment."]],
+    [["ホノカは、仕事を休んで、ここに来た。", "Honoka had taken time off work to come here.", {"senses": {"休む": 1}}], ["土曜日まで、毎日、部屋を片付ける。", "Every day until Saturday, she would work on clearing out the apartment."]],
     [["ホノカは、部屋に入って、中を見た。", "Honoka went into the apartment and looked around."], ["部屋の中に、箱がたくさんある。", "The room was full of boxes."], ["机の上にも、窓の前にも、箱がある。", "There were boxes on the desk, and boxes in front of the window."]],
     [["箱には、全部、黒い字で名前がある。", "Every box had a name on it, in black."], ["ヨネさんの字だ。", "Yone-san's handwriting."]],
     [["『ウメちゃん』", "\"Ume-chan.\""], ["『ヨシキくん』", "\"Yoshiki-kun.\""], ["『スズちゃん』", "\"Suzu-chan.\""]],

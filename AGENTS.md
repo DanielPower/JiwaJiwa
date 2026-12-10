@@ -214,7 +214,9 @@ Study and scheduling:
 - A word usually written in kana shows "sometimes 何処" on its card's
   back and its word page, not on the card's front, where in week one it
   read as one more thing to learn (#1116); the line's room is kept so the
-  word doesn't move when the answer shows.
+  word doesn't move when the answer shows. Not こんにちは: its 今日は read as
+  今日 "today" and は, so `overrides.csv` drops the kanji spelling, which only the word
+  page's "Also written" keeps (#1631).
 - When the answer shows, the card scrolls to it if it's past the card's
   foot, no further than that takes, fading out whatever's still below; at
   large text the headword and its furigana stay their normal size and the
@@ -267,6 +269,12 @@ Study and scheduling:
   (also: no good, useless)", the senses met first, and 笑う "to laugh
   (also: to smile)", the one used most, though a smile is met first (the
   foundation pane audit, whose line pins give the other sense its lines),
+  and four the path first meets in a use the card didn't ask (#1631,
+  #1625): もう "already; yet; by now (also: more, as in once more)", in
+  English, as もう一回 would give the card away; 休む "to rest; to have a
+  break (also: to take a day off)", pinned in Yuki's Song 8, its day-off
+  lines pinned to that sense; 覚える "to remember (also: to memorize)"; and
+  いただきます "thank you (said before eating)",
   unless a
   chapter pins one gloss, shown as pinned both ways (浴びる "to dash over
   oneself (e.g. water)", `stories/glosses.json`, #768); the word's
