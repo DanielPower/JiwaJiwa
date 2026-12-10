@@ -884,12 +884,54 @@ class HorizontalTextTest {
 
     @Test
     fun `breaks pages only between sentences, keeping each with its English`() {
-        // Two paragraphs: sentences 3 and 4 tall, then one 5 tall, with a gap of 1 between paragraphs.
-        val heights = listOf(listOf(3f, 4f), listOf(5f))
-        assertEquals(listOf(listOf(0 to 0, 0 to 1), listOf(1 to 0)), HorizontalText.blockPages(heights, gap = 1f, pageHeight = 10f))
-        assertEquals(listOf(listOf(0 to 0, 0 to 1, 1 to 0)), HorizontalText.blockPages(heights, gap = 1f, pageHeight = 13f))
-        // A block taller than a page still has one of its own.
-        assertEquals(listOf(listOf(0 to 0), listOf(0 to 1), listOf(1 to 0)), HorizontalText.blockPages(heights, gap = 1f, pageHeight = 3f))
+        // Two paragraphs: sentences of 1 line and 2 lines, then one of 3, lines 1 tall, each with English 2 tall, and a gap of 1 between paragraphs.
+        val lines = listOf(listOf(1, 2), listOf(3))
+        val english = listOf(listOf(2f, 2f), listOf(2f))
+        fun pages(height: Float) = HorizontalText.blockPages(lines, english, 1f, gap = 1f, pageHeight = height)
+        assertEquals(
+            listOf(listOf(SentencePart(0, 0, 0..0), SentencePart(0, 1, 0..1)), listOf(SentencePart(1, 0, 0..2))),
+            pages(10f),
+        )
+        assertEquals(listOf(listOf(SentencePart(0, 0, 0..0), SentencePart(0, 1, 0..1), SentencePart(1, 0, 0..2))), pages(13f))
+    }
+
+    @Test
+    fun `breaks a sentence taller than a page between its lines, its English with the last`() {
+        // At text 2.0 on a 640 dp phone, warm-up 1's first sentence is two lines with its English under them, and a page
+        // holds a line and the English but not both lines: it ran off the page with its English (#1572).
+        val pages = HorizontalText.blockPages(listOf(listOf(2), listOf(1)), listOf(listOf(118f), listOf(118f)), 236f, gap = 42f, pageHeight = 416f)
+        assertEquals(
+            listOf(listOf(SentencePart(0, 0, 0..0)), listOf(SentencePart(0, 0, 1..1)), listOf(SentencePart(1, 0, 0..0))),
+            pages,
+        )
+        // It starts a page of its own rather than the foot of one with something on it.
+        assertEquals(
+            listOf(listOf(SentencePart(0, 0, 0..0)), listOf(SentencePart(1, 0, 0..1)), listOf(SentencePart(1, 0, 2..2))),
+            HorizontalText.blockPages(listOf(listOf(1), listOf(3)), listOf(listOf(1f), listOf(1f)), 2f, gap = 1f, pageHeight = 5f),
+        )
+        // Every page's lines and English fit it.
+        val tall = HorizontalText.blockPages(listOf(listOf(4, 1, 3)), listOf(listOf(1f, 1f, 1f)), 2f, gap = 1f, pageHeight = 5f)
+        tall.forEach { page -> assertTrue(page.sumOf { it.lines.count() * 2.0 + (if (it.lines.last == lineCount(it)) 1.0 else 0.0) } <= 5.0, "$page") }
+        assertEquals(8, tall.flatten().sumOf { it.lines.count() })
+    }
+
+    private fun lineCount(part: SentencePart) = listOf(4, 1, 3)[part.sentence] - 1
+
+    @Test
+    fun `sets a warm-up's text at the largest size that keeps its sentences whole, shrinking only so far`() {
+        // A sentence is whole from size 18 down, and everything fits its page from 20 down.
+        fun fit(size: Float, shrink: Float) = HorizontalText.fitGlossed(size, 12f, shrink, { it }, whole = { it <= 18f }, fits = { it <= 20f })
+        assertEquals(18f, fit(22f, shrink = 16.5f))
+        // Text that fits keeps its size.
+        assertEquals(16f, fit(16f, shrink = 12f))
+        // Not that far: the largest size where everything fits, sentences breaking between lines.
+        assertEquals(20f, fit(22f, shrink = 19f))
+        // Nothing fits: the smallest.
+        assertEquals(12f, HorizontalText.fitGlossed(22f, 12f, 16.5f, { it }, whole = { false }, fits = { false }))
+        // It lays out each size once at most, largest first.
+        val tried = ArrayList<Float>()
+        HorizontalText.fitGlossed(22f, 12f, 16.5f, { tried += it; it }, whole = { it <= 18f }, fits = { true })
+        assertEquals(listOf(22f, 21f, 20f, 19f, 18f), tried)
     }
 
     @Test

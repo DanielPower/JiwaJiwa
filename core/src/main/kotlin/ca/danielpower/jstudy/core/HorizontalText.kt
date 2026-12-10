@@ -592,33 +592,73 @@ object HorizontalText {
     }
 
     /**
-     * Fills pages [pageHeight] tall with blocks: each paragraph's sentences,
-     * each [heights] tall (its lines and the English under it), with [gap]
-     * between paragraphs on the same page. Pages break only between blocks,
-     * so a sentence never leaves its English behind; a block taller than a
-     * page has a page of its own. Each page lists its blocks as (paragraph,
-     * sentence).
+     * Fills pages [pageHeight] tall with a warm-up's sentences: each
+     * paragraph's sentences, [lines] lines of [lineHeight] each, with its
+     * English [english] tall under the last, and [gap] between paragraphs on
+     * the same page. Pages break between sentences, so a sentence keeps its
+     * English. One taller than a page starts a page and breaks between its
+     * lines, its English with its last line; at large text a page may hold
+     * only a line or two, and a sentence given a page of its own ran off it,
+     * its English with it (#1572). Each page lists its parts of sentences.
      */
-    fun blockPages(heights: List<List<Float>>, gap: Float, pageHeight: Float): List<List<Pair<Int, Int>>> {
-        val pages = ArrayList<List<Pair<Int, Int>>>()
-        var page = ArrayList<Pair<Int, Int>>()
+    fun blockPages(lines: List<List<Int>>, english: List<List<Float>>, lineHeight: Float, gap: Float, pageHeight: Float): List<List<SentencePart>> {
+        val pages = ArrayList<List<SentencePart>>()
+        var page = ArrayList<SentencePart>()
         var y = 0f
-        heights.forEachIndexed { p, blocks ->
-            blocks.forEachIndexed { s, h ->
-                val space = if (page.isEmpty()) 0f else if (s == 0) gap else 0f
-                if (page.isNotEmpty() && y + space + h > pageHeight) {
-                    pages += page
-                    page = ArrayList()
-                    y = 0f
-                } else {
-                    y += space
+        fun turn() {
+            if (page.isNotEmpty()) pages += page
+            page = ArrayList()
+            y = 0f
+        }
+        lines.forEachIndexed { p, sentences ->
+            sentences.forEachIndexed { s, count ->
+                val under = english[p][s]
+                val whole = count * lineHeight + under
+                val space = if (page.isEmpty() || s > 0) 0f else gap
+                if (page.isNotEmpty() && y + space + whole > pageHeight) turn() else y += space
+                if (y + whole <= pageHeight || count <= 1) {
+                    page += SentencePart(p, s, 0 until count)
+                    y += whole
+                    return@forEachIndexed
                 }
-                page += p to s
-                y += h
+                var from = 0
+                for (i in 0 until count) {
+                    val tall = lineHeight + if (i == count - 1) under else 0f
+                    if (i > from && y + tall > pageHeight) {
+                        page += SentencePart(p, s, from until i)
+                        turn()
+                        from = i
+                    }
+                    y += tall
+                }
+                page += SentencePart(p, s, from until count)
             }
         }
         if (page.isNotEmpty()) pages += page
         return pages
+    }
+
+    /**
+     * A warm-up laid out ([layout]) at the largest text size, [size] at most,
+     * in steps of [step], at which its sentences are each [whole] on a page
+     * with their English; it shrinks no further than [shrink] for that (#1572).
+     * Short of it, the largest size from [size] down at which everything
+     * [fits] its page, breaking sentences between lines; at [min], whatever
+     * that gives. On a short phone at large text a line and its English were
+     * taller than the page, and the English was lost. Text that fits keeps its
+     * size.
+     */
+    fun <T> fitGlossed(size: Float, min: Float, shrink: Float, layout: (Float) -> T, whole: (T) -> Boolean, fits: (T) -> Boolean, step: Float = 1f): T {
+        var s = size
+        var fitting: T? = null
+        while (true) {
+            val laid = layout(s)
+            if (whole(laid)) return laid
+            if (fitting == null && fits(laid)) fitting = laid
+            if (fitting != null && s - step < shrink) return fitting
+            if (s <= min) return fitting ?: laid
+            s = maxOf(min, s - step)
+        }
     }
 
     /**
@@ -689,3 +729,6 @@ object HorizontalText {
         return pages
     }
 }
+
+/** Lines [lines] of sentence [sentence] of paragraph [paragraph], as a page of a warm-up holds them. */
+data class SentencePart(val paragraph: Int, val sentence: Int, val lines: IntRange)
