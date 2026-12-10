@@ -37,7 +37,7 @@
       ["ついに、日本だ！", "Japan, at last!"]
     ],
     "more": [
-      "Friends often drop だ, and a question never has it: 成田？, Narita?",
+      "Friends often drop だ, and a question usually leaves it off: 成田？, Narita?",
       "です is polite だ: strangers and staff say it.",
       "Words like きれい that take な before a noun are な words; words like 高い that end in い are い words. きれい ends in い but works like a noun: きれいだ, きれいな部屋, a beautiful room.",
       "だ never follows an い word (高い, 多い): say 高い。 or 高いよ, not 高いだ.",
@@ -475,6 +475,7 @@
       "～てはいけない is \"if you do, it won't do\": it isn't allowed. Politely it's ～てはいけません."
     ],
     "more": [
+      "Friends often drop the も: 飲んでいい？, can I have some?",
       "Friends shorten ～ては to ～ちゃ, and say ～ちゃだめ for \"you mustn't\"."
     ]
   },
@@ -484,7 +485,7 @@
     "parts": [
       ["ゲームの写真を、撮らないでください。", "Please don't take pictures of the game."],
       "It's the negative of ～てください: 撮ってください, please take one; 撮らないでください, please don't. Friends stop at ～ないで: 撮らないで！, don't!",
-      ["朝も、食べないで会社に来ました。", "I came to work without eating breakfast, too."],
+      ["朝も、食べないで会社に来ました。", "I came in without eating this morning, too."],
       "In the middle of a sentence, it can also mean \"instead of\"."
     ],
     "more": [
@@ -497,7 +498,7 @@
     "parts": [
       ["でも、私、ステージで歌える？", "But can I sing on a stage?"],
       "る verbs take ～られる: 出る, 出られる, often just 出れる in speech. Other verbs change their last sound to the え row and add る: 行く, 行ける; 歌う, 歌える.",
-      ["ユキさん、歌えるじゃん！", "Yuki, you can sing, you know!"],
+      ["歌えるよ！", "Sure you can!"],
       "The new verb changes like a る verb: 行けない (can't go), 歌えた (could sing). 来る becomes 来られる (in speech, often 来れる), and する becomes できる, which you know already.",
       ["明日は行けない。", "I can't go tomorrow."]
     ],
@@ -563,7 +564,8 @@
     },
     "more": [
       "～なきゃ and ～なくちゃ are short for ～なければ and ～なくては, \"if I don't\", so ～なきゃいけない is \"if I don't, it won't do\".",
-      "In writing and formal talk it's the whole ～なければならない, and politely ～なければなりません."
+      "In writing and formal talk it's the whole ～なければならない, and politely ～なければなりません.",
+      "Friends often drop the も of ～なくてもいい: 行かなくていい, no need to go."
     ]
   },
   {
@@ -746,7 +748,7 @@
     "id": "yori", "title": "より / ～のほうが", "title_en": "Than; the … one", "forms_en": ["than", "the … one"], "points": ["yori", "hou-ga"],
     "summary": "～より marks what you compare against: カナダより, than Canada. のほうが picks the side that's more so: 日本のほうがうまい, Japan's is better.",
     "parts": [
-      ["カナダの春より、きれいだね。", "Prettier than spring back home."],
+      ["カナダの春より、きれいだね。", "Prettier than spring in Canada."],
       "Put ～より after what you compare against, then the adjective. You don't need a word for \"more\"; the adjective does the work.",
       ["ラーメンは、日本のほうがうまい。", "The ramen's better in Japan."],
       "～ほう means side. A noun takes の before it: 日本のほうが."
@@ -878,7 +880,7 @@
     "parts": [
       ["病院に、行ったほうがいいよ。", "You should go to the doctor."],
       "For doing something, the verb before ～ほうがいい is usually past: 行ったほうがいい, you should go. For not doing it, use ～ない: 行かないほうがいい, better not go. It's the ～ほう of のほうが: of the two ways, this one's better.",
-      ["夜、ビールを飲みすぎた。", "I drank too much beer at night."],
+      ["夜、ビールを飲みすぎた。", "I drank too much beer last night."],
       "～すぎる goes on a verb's stem (飲みすぎ, 食べすぎ) or an adjective without its い (高い, 高すぎる; 静か, 静かすぎる), and changes like 食べる: ～すぎた, ～すぎない.",
       ["このラーメン、熱すぎる。", "This ramen's too hot."]
     ],
@@ -1006,12 +1008,12 @@
   },
   {
     "id": "you-ni-naru", "title": "～ようになる / ～ようにする", "title_en": "Come to; make a point of", "points": ["you-ni-naru", "you-ni-suru"],
-    "summary": "～ようになる says something has changed: 曲がれるようになった, I can turn now. ～ようにする says you make a point of it: 乗るようにする, I'll make sure I drive.",
+    "summary": "～ようになる says something has changed: 曲がれるようになった, I can turn now. ～ようにする says you make a point of it: 運転するようにする, make a point of driving.",
     "parts": [
       ["右にも、曲がれるようになった！", "Now I can turn right too!"],
       "～ようになる goes after a verb's plain form, often a can form: 曲がれる, can turn. なる says it has become so, and なった that it's so now.",
       ["毎日、少し運転するようにしよう。", "Let's make a point of driving a little every day."],
-      "With する in place of なる, it's what you do on purpose: 運転するようにする, make a point of driving. With ない before it, it's making sure not to: 忘れないようにする.",
+      "With する in place of なる, it's something you do on purpose. With ない before it, it's making sure not to: 忘れないようにする.",
       ["曲がる前に、右と左を見るのも、忘れないようにします。", "And I'll make sure I don't forget to look right and left before I turn."]
     ],
     "forms": {
@@ -1019,7 +1021,7 @@
       "rows": [
         ["できる", "できるようになる", "become able to"],
         ["曲がれる", "曲がれるようになる", "come to be able to turn"],
-        ["乗る", "乗るようにする", "make a point of driving"],
+        ["運転する", "運転するようにする", "make a point of driving"],
         ["忘れない", "忘れないようにする", "make sure not to forget"]
       ]
     },
