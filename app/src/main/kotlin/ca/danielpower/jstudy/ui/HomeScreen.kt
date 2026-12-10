@@ -280,8 +280,24 @@ internal fun checksThenWarmUpLine(kana: KanaCounts, row: Int, pace: SittingPace 
 
 /** The kana a sitting asks, then about how long it takes with any [cards] after them, at your own [pace]. */
 private fun kanaTimeLine(kana: KanaCounts, pace: SittingPace, cards: Int = 0, due: CardsDue = CardsDue()): String {
-    val minutes = Suggest.sittingMinutes(kana, cards, pace, due)
-    return listOfNotNull(kanaCardCount(kana), "About $minutes minute" + if (minutes == 1) "" else "s").joinToString(" · ")
+    return listOfNotNull(kanaCardCount(kana), aboutMinutes(Suggest.sittingMinutes(kana, cards, pace, due))).joinToString(" · ")
+}
+
+private fun aboutMinutes(minutes: Int) = "About $minutes minute" + if (minutes == 1) "" else "s"
+
+/**
+ * Under the review card's title: why it leads, then about how long the [next] reviews take (#1547), the
+ * sitting's answers at your own pace, as the kana card counts them ([SittingPace.minutes]). [later] are the
+ * reviews past today's limit, which the time leaves out.
+ */
+internal fun reviewCardLine(next: NextUp.Review<*>, later: Int, pace: Pace, sittingPace: SittingPace, due: CardsDue): String {
+    val why = when {
+        !next.backlog -> reviewsLine(pace, next.nextWouldPass)
+        later > 0 -> "${next.due} today · $later more after that"
+        else -> "${next.due} due today"
+    }
+    // The time wraps whole at large text, never "About 13" with "minutes" under it.
+    return "$why · " + aboutMinutes(sittingPace.minutes(null, next.due, due)).replace(' ', '\u00A0')
 }
 
 /**
@@ -717,7 +733,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                     next.catchUp -> "Catch up on reviews"
                     else -> "Today's reviews"
                 },
-                if (d.reviewsLater > 0) "${next.due} today · ${d.reviewsLater} more after that" else "${next.due} due today",
+                reviewCardLine(next, d.reviewsLater, d.pace, d.sittingPace, d.cardsDue),
                 vm::startReview,
                 next.orRead?.let(::orKeepReadingLine),
                 { next.orRead?.let { vm.openStory(it.item.story.id) } },
@@ -729,7 +745,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                 "${newWords(newToday)} today",
                 verdigris,
                 "Review ${next.due} due",
-                reviewsLine(d.pace, next.nextWouldPass),
+                reviewCardLine(next, d.reviewsLater, d.pace, d.sittingPace, d.cardsDue),
                 vm::startReview,
                 next.orRead?.let(::easyReadLine),
                 { next.orRead?.let { vm.openStory(it.item.story.id) } },

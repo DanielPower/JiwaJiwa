@@ -761,7 +761,10 @@ Other features (all shipped):
   chapter read and nothing due, "Read again" suggests the read chapter
   with the most words reading would review, else the one read longest ago
   (2026-10-19). The reviews card's line says today's reviews and how many
-  wait past the review limit ("200 today · 512 more after that").
+  wait past the review limit ("200 today · 512 more after that"). Either
+  reviews card ends its line with about how long today's take ("52 due
+  today · About 12 minutes", #1547): the kana card's estimate (core
+  `SittingPace`), every answer a card takes counted.
   Its "or" line names a chapter with its story, "or keep reading Arrival
   9", or "or start The Letter 1" with none of that story read or left part
   way (#1485).
