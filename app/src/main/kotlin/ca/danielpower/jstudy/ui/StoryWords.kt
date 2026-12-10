@@ -248,9 +248,11 @@ internal fun PageNumber(current: Int, count: Int, announce: Boolean) {
  * Large text gets a taller pane, though not as much taller, so the story keeps most of the screen. A grammar
  * page keeps the usual one: it scrolls as one long page, and needs the room more (#577). It used to start as
  * a slim strip on a lesson and grow when a word opened, which pushed the lesson down and back (#895, #1016).
+ * On a short phone it takes at most [PANE_SHARE] of the reader's height, its card scrolling inside, so large
+ * text still leaves the story a few lines a page rather than one (#1576).
  */
-internal fun paneHeight(lesson: Boolean, fontScale: Float): Dp =
-    if (lesson) PANE_HEIGHT else PANE_HEIGHT * fontScale.coerceIn(1f, 1.4f)
+internal fun paneHeight(lesson: Boolean, fontScale: Float, readerHeight: Dp = Dp.Infinity): Dp =
+    minOf(if (lesson) PANE_HEIGHT else PANE_HEIGHT * fontScale.coerceIn(1f, 1.4f), readerHeight * PANE_SHARE)
 
 internal fun paneShown(open: Boolean, finished: Boolean, onStamp: Boolean): Boolean =
     open || !(finished || onStamp)
@@ -405,6 +407,13 @@ internal fun speakerColor(): Color {
 }
 internal val PAGE_PADDING = 16.dp
 internal val PAGE_PADDING_H = 24.dp
+
+/**
+ * A horizontal page's margin above and below its text: closer at large text, where a line is so tall that
+ * on a short phone the usual margins cost the page its second line (#1576).
+ */
+@Composable
+internal fun pagePadding(): Dp = if (largeText()) PAGE_PADDING / 2 else PAGE_PADDING
 private val PAGE_LABEL_HEIGHT = 28.dp
 
 /** The room under a story's page for its number and "Finish": taller when large text needs it. */
@@ -416,6 +425,9 @@ internal fun pageLabelHeight(): Dp {
 internal val PARAGRAPH_GAP = 16.dp
 /** Tall enough for a word's first meaning or two and its buttons; the rest scrolls. */
 private val PANE_HEIGHT = 160.dp
+
+/** The most of the reader's height the pane takes (#1576). */
+internal const val PANE_SHARE = 0.3f
 
 /** Under the word warm-up 1 opens on its own (#843); its note is the first 注 a newcomer meets (#1292). */
 internal const val TAP_INTRO = "Tap any word to see what it means, and 注 for a note."

@@ -654,7 +654,10 @@ Other features (all shipped):
   its order changes: the word, reading and speaker on one row, the first
   meaning right under it, then "Full entry →", the status line (with "I
   forgot this"), sounds, grammar and the other meanings, which scroll (#953).
-  At normal size the order is as before.
+  At normal size the order is as before. The pane never takes more than 30%
+  of the reader's height (`PANE_SHARE`), its card scrolling inside, and at
+  large text a page's top and bottom margins are halved, so a 360 × 568 dp
+  phone at text size 2.0 reads two lines a page, not one (#1576).
 - Daily reminder has **no default time**; the user picks one. Don't request
   notification permission until they turn it on. With the reminder on and
   notifications off, Settings says so and links to the app's notification
