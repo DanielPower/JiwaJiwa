@@ -126,7 +126,7 @@ class FoundationDoneTest {
     fun `finishing the foundation counts what you did and names what comes next`() {
         val done = FoundationDone(totals, "The Letter", levels = true)
         assertEquals("N5 stories done", done.title)
-        assertEquals("You've read the whole N5 path: 190 chapters, 1,050 words and 40 lessons.", done.line)
+        assertEquals("You've read the whole N5 path: 190 chapters, 40 lessons and 1,050 words from the N5 stories.", done.line)
         assertEquals("Next, The Letter starts the N4 stories, and the Library has more to read whenever you like.", done.nextLine)
     }
 
@@ -134,14 +134,14 @@ class FoundationDoneTest {
     fun `without JLPT levels shown they're the beginner stories, with no N4`() {
         val done = FoundationDone(totals, "The Letter", levels = false)
         assertEquals("Beginner stories done", done.title)
-        assertEquals("You've read the whole beginner path: 190 chapters, 1,050 words and 40 lessons.", done.line)
+        assertEquals("You've read the whole beginner path: 190 chapters, 40 lessons and 1,050 words from the beginner stories.", done.line)
         assertEquals("Next, the path goes on with The Letter, and the Library has more to read whenever you like.", done.nextLine)
     }
 
     @Test
     fun `a zero part is left out, and with the core read only the Library is next`() {
         val done = FoundationDone(StoryTotals(12, 0, words = 1), null, levels = true)
-        assertEquals("You've read the whole N5 path: 12 chapters and 1 word.", done.line)
+        assertEquals("You've read the whole N5 path: 12 chapters and 1 word from the N5 stories.", done.line)
         assertEquals("From here, read what you like from the Library.", done.nextLine)
     }
 }

@@ -3,11 +3,17 @@ package ca.danielpower.jstudy.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import ca.danielpower.jstudy.core.GrammarTopic
+import ca.danielpower.jstudy.core.topicLabel
 
 // How screens keep text whole at a large font size or on a narrow phone.
 
@@ -34,6 +40,20 @@ internal fun wholeWords(text: String): String {
             append(c)
             prev = c
         }
+    }
+}
+
+/**
+ * A chapter's "what's new" [line], whose end names the grammar [topic] it brings in: that name in [grammar]'s
+ * indigo, the rest in the text's own colour, as vermilion is for words (#1533). A null [grammar] leaves it all plain.
+ */
+internal fun whatsNew(line: String, topic: GrammarTopic?, grammar: Color?): AnnotatedString = buildAnnotatedString {
+    val name = topic?.let(::topicLabel)
+    if (name == null || grammar == null || !line.endsWith(name)) {
+        append(wholeWords(line))
+    } else {
+        append(wholeWords(line.removeSuffix(name)))
+        withStyle(SpanStyle(color = grammar)) { append(wholeWords(name)) }
     }
 }
 

@@ -83,6 +83,7 @@ import ca.danielpower.jstudy.core.inSentence
 import ca.danielpower.jstudy.core.topicLabel
 import ca.danielpower.jstudy.core.BranchMention
 import ca.danielpower.jstudy.core.FoundationDone
+import ca.danielpower.jstudy.core.afterLesson
 import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.KanaOffer
@@ -545,7 +546,7 @@ internal fun CardTitle(title: String, unread: Set<String>) {
  * Tapping it opens that sheet, with the words to tap and where to meet them. Ink, its link indigo, as the
  * "or" line's; not a second card, since the card below is what to do.
  */
-/** "N5 stories done: 190 chapters, 1,050 words and 40 lessons. Next, …", a quiet line over Home's card (#1486). */
+/** "N5 stories done: 190 chapters, 40 lessons and 1,050 words from the N5 stories. Next, …", a quiet line over Home's card (#1486). */
 @Composable
 internal fun FoundationDoneLine(done: FoundationDone) {
     Text(
@@ -657,7 +658,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                 ReadKind.LESSON -> NextContent(
                     "Next · grammar lesson",
                     colors.secondary,
-                    lessonsThen(e.lessons.map(::topicLabel), if (e.series.single) e.series.title else e.chapter.story.title),
+                    lessonsThen(e.lessons.map(::topicLabel), afterLesson(e)),
                     seriesLine(e, c),
                     open,
                     alt,

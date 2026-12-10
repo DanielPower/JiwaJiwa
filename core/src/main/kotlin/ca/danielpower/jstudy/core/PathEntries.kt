@@ -269,6 +269,16 @@ fun <C> neverOpen(stories: List<List<C>>, gap: (C) -> StepGap, open: (C) -> Bool
 fun <C> lastResort(firsts: List<C>, open: (C) -> Boolean, mayWait: (C) -> Boolean): C? =
     if (firsts.any(open)) null else firsts.firstOrNull(mayWait)
 
+/**
+ * What a lesson card calls the chapter it goes on to: its title, or a one-chapter story's. A chapter titled as its
+ * story is goes by its number, "The Letter 1", since "then The letter" over "The Letter" reads as a typo (#1533).
+ */
+fun afterLesson(entry: ChapterEntry): String = when {
+    entry.series.single -> entry.series.title
+    entry.chapter.story.title.equals(entry.series.title, ignoreCase = true) -> "${entry.series.title} ${entry.chapter.number}"
+    else -> entry.chapter.story.title
+}
+
 /** What a lesson card leads with: "～た (past), then Narita", "～た (past) and だ / です (is), then Narita", or "3 lessons, then Narita". */
 fun lessonsThen(titles: List<String>, chapter: String): String = when (titles.size) {
     0 -> chapter

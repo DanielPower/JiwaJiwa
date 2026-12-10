@@ -853,8 +853,19 @@ class Repository internal constructor(
     fun markFoundationDone() = store.setValues(mapOf(SavedKeys.FOUNDATION_DONE to FOUNDATION_HOME))
 
     /** Written when Home's note shows, so it gives way on the next visit. */
-    fun foundationNoteShown() {
-        if (store.getValue(SavedKeys.FOUNDATION_DONE) == FOUNDATION_HOME) store.setValues(mapOf(SavedKeys.FOUNDATION_DONE to NOTE_SEEN))
+    fun foundationNoteShown(now: Long) {
+        if (store.getValue(SavedKeys.FOUNDATION_DONE) != FOUNDATION_HOME) return
+        store.setValues(mapOf(SavedKeys.FOUNDATION_DONE to NOTE_SEEN, SavedKeys.FOUNDATION_DONE_DAY to clock().dayOf(now).toString()))
+    }
+
+    /**
+     * What the Read tab's path bar says of the foundation just finished (#1533): "N5 stories done" while Home is still
+     * to say so, and for the rest of the study day it did. Else null.
+     */
+    fun foundationHeading(now: Long): String? {
+        val fresh = store.getValue(SavedKeys.FOUNDATION_DONE) == FOUNDATION_HOME ||
+            store.getValue(SavedKeys.FOUNDATION_DONE_DAY)?.toLongOrNull() == clock().dayOf(now)
+        return if (fresh) FoundationDone.title(readLevel() != ReadLevel.NONE) else null
     }
 
     /** Home's one note that the foundation is done, while it's still to show. */

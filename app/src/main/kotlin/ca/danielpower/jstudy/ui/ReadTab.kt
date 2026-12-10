@@ -425,7 +425,7 @@ fun StoriesScreen(state: Screen.Stories, vm: AppViewModel) {
         items(rows, key = { it.key }, contentType = { it::class }) { row ->
             when (row) {
                 ReadRow.Title -> Text("Read", style = MaterialTheme.typography.headlineMedium)
-                ReadRow.Progress -> PathProgress(state.path, state.next?.series?.id, state.offMain, state.reading)
+                ReadRow.Progress -> PathProgress(state.path, state.next?.series?.id, state.offMain, state.reading, state.foundationHeading)
                 is ReadRow.PaceMeter -> PaceMeter(row.pace)
                 is ReadRow.Nudge -> NudgeCard(row.pace, onReview = vm::startReview)
                 // Headings, so TalkBack can jump from the path to the library to what's locked.
@@ -727,6 +727,7 @@ private fun BranchRow(entry: SeriesEntry, origin: String?, lines: Map<String, Li
         next == null || next.nothingNew -> muted
         else -> MaterialTheme.colorScheme.primary
     }
+    val grammar = MaterialTheme.colorScheme.secondary
     Column(
         Modifier
             .fillMaxWidth()
@@ -744,7 +745,7 @@ private fun BranchRow(entry: SeriesEntry, origin: String?, lines: Map<String, Li
             buildAnnotatedString {
                 // A no-break space keeps each · at the end of its line rather than the start of the next.
                 if (origin != null) append("$origin · ".replace(" · ", "\u00a0· "))
-                withStyle(SpanStyle(color = color, fontWeight = FontWeight.Medium)) { append(wholeWords(status)) }
+                withStyle(SpanStyle(color = color, fontWeight = FontWeight.Medium)) { append(whatsNew(status, next?.newTopic, grammar)) }
             },
             style = MaterialTheme.typography.labelMedium,
             color = muted,
@@ -922,7 +923,7 @@ internal fun PathRow(
                 }
                 // The line above already says what it waits on.
                 if (single || done || easy != null || next != null || waiting.isEmpty()) Text(
-                    wholeWords(when {
+                    whatsNew(when {
                         // Rereading is how furigana fade, so a finished story still invites it.
                         done -> "Read again"
                         easy != null -> easy
@@ -930,7 +931,7 @@ internal fun PathRow(
                         // What's new in it, as a one-chapter story says, so stories can be compared (#295).
                         !single -> "${next.tag} · ${newLabel(next)}"
                         else -> newLabel(next)
-                    }),
+                    }, next?.newTopic, grammar = if (quiet) null else MaterialTheme.colorScheme.secondary),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Medium,
                     color = when {
@@ -970,7 +971,7 @@ private fun StoryOrigin(text: String) {
  * chapters and filled as far as you've read it. Library stories aren't counted.
  */
 @Composable
-private fun PathProgress(path: List<SeriesEntry>, next: String?, offMain: Set<String>, reading: String?) {
+private fun PathProgress(path: List<SeriesEntry>, next: String?, offMain: Set<String>, reading: String?, done: String?) {
     val main = progressStories(path)
     if (main.isEmpty()) return
     val seal = MaterialTheme.colorScheme.primary
@@ -986,7 +987,7 @@ private fun PathProgress(path: List<SeriesEntry>, next: String?, offMain: Set<St
             }
         }
         Text(
-            whereLine(main, nowIn(main, next, offMain, reading), SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)),
+            whereLine(main, nowIn(main, next, offMain, reading), SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold), done),
             style = MaterialTheme.typography.labelMedium,
             color = muted,
         )
@@ -1015,8 +1016,11 @@ internal fun PathHeading(read: Int, chapters: Int) {
  * it says a chapter was added, not that you're back in that story (#581). No "story 2 of 19": the
  * list drops the kana warm-ups and stories at your level as you go, so the total and the place both
  * moved after Ramen Night, which read as a mistake (#1293); the bar above shows where you are.
+ * Just after the foundation is [done], it says that first: "N5 stories done · Now in The Letter" (#1533).
  */
-internal fun whereLine(stories: List<SeriesEntry>, current: Int, title: SpanStyle): AnnotatedString = buildAnnotatedString {
+internal fun whereLine(stories: List<SeriesEntry>, current: Int, title: SpanStyle, done: String? = null): AnnotatedString = buildAnnotatedString {
+    // The no-break space keeps the · at the end of its line.
+    if (done != null) append("$done\u00a0· ")
     if (current < 0) {
         append("Every story on the path read")
         return@buildAnnotatedString

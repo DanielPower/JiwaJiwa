@@ -20,11 +20,27 @@ class FoundationDoneHomeTest {
         assertNull(repo.dashboard(now).foundationDone)
         repo.markFoundationDone()
         assertEquals("You've read the whole beginner path: 0 chapters.", repo.dashboard(now).foundationDone?.line)
-        repo.foundationNoteShown()
+        repo.foundationNoteShown(now)
         assertNull(repo.dashboard(now).foundationDone)
         // Shown already, a second showing changes nothing.
-        repo.foundationNoteShown()
+        repo.foundationNoteShown(now)
         assertNull(repo.dashboard(now).foundationDone)
+    }
+
+    @Test
+    fun `the Read tab says the foundation is done until Home has, and for the rest of that day`() {
+        val repo = RepositoryFixture().repo
+        assertNull(repo.foundationHeading(now))
+        repo.markFoundationDone()
+        assertEquals("Beginner stories done", repo.foundationHeading(now))
+        // Not seen on Home yet, so it still stands days later.
+        assertEquals("Beginner stories done", repo.foundationHeading(now + 3 * day))
+        repo.foundationNoteShown(now + 3 * day)
+        assertEquals("Beginner stories done", repo.foundationHeading(now + 3 * day))
+        assertNull(repo.foundationHeading(now + 4 * day))
+        // A later visit to Home doesn't bring it back.
+        repo.foundationNoteShown(now + 4 * day)
+        assertNull(repo.foundationHeading(now + 4 * day))
     }
 
     @Test
