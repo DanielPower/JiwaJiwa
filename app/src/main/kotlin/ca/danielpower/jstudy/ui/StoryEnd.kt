@@ -113,6 +113,8 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     val review = pace?.takeIf { (it.nudge || stop) && it.reviewsDue > 0 }
     val reviewFirst = review != null && (go == null || review.reviewsLead)
     val open = go?.let { g -> { vm.openStory(g.storyId, anyway = pace != null) } }
+    // Whether "Good for today" is the main button, so what's under it stays quiet: it's the end of the day (#1531).
+    val stopped = !reviewFirst && (go?.warmUpsDone != null || stop)
     // The page's one main button: reviews when they lead, else Home once the day's warm-ups or new words are done, else Next.
     @Composable fun Primary() {
         when {
@@ -220,21 +222,25 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                     Main()
                 }
             }
-            if (review != null && !reviewFirst) EndReview(review, vm, main = false)
+            // At the stop reviews are a quiet link: a second outlined button beside Next made the end a menu (#1531).
+            if (review != null && !reviewFirst) {
+                if (stopped) EndLink(reviewLabel(review), Modifier.align(Alignment.CenterHorizontally), vm::startReview)
+                else EndReview(review, vm, main = false)
+            }
             // Home's pick past the limit, something with nothing new, and any new story this one opened.
             for (link in listOfNotNull(nextStep?.nothingNew, nextStep?.branch)) {
                 val library = link.libraryStory
                 if (library != null) {
                     LibraryOpenedLink(link.label, Modifier.align(Alignment.CenterHorizontally)) { vm.openLibraryStory(library) }
-                    if (link.libraryIntro) {
+                    // The page that both stops the day and finishes the foundation keeps to the one line: it has
+                    // said the Library is there already. The intro waits for the next time (#1531).
+                    if (link.libraryIntro && !(stopped && foundation != null)) {
                         Text(LIBRARY_INTRO_LINE, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                         LaunchedEffect(Unit) { vm.libraryIntroShown() }
                     }
                     continue
                 }
-                TextButton(onClick = { vm.openStory(link.storyId) }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                    Text(link.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-                }
+                EndLink(link.label, Modifier.align(Alignment.CenterHorizontally)) { vm.openStory(link.storyId) }
             }
             TextButton(onClick = vm::readAgain, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                 Text("Read it again", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
@@ -310,10 +316,20 @@ internal const val END_PAGE = "end-page"
 /** The foundation-done mark heading its end page, for tests: it must be on the first screen (#1530). */
 internal const val END_FOUNDATION = "end-foundation"
 
+private fun reviewLabel(review: Pace?) = "Review · ${review?.reviewsDue} due"
+
+/** A quiet way on under the end page's buttons: text alone, in the quieter ink. */
+@Composable
+private fun EndLink(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    TextButton(onClick = onClick, modifier = modifier) {
+        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+    }
+}
+
 /** The end page's reviews button, the main one when a backlog past the review nudge leads. */
 @Composable
 private fun EndReview(review: Pace?, vm: AppViewModel, main: Boolean) {
-    val label = "Review · ${review?.reviewsDue} due"
+    val label = reviewLabel(review)
     if (main) PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(label) }
     else SecondaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth()) { Text(label) }
 }
