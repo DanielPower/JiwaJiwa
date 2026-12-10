@@ -38,6 +38,19 @@ class SenseNotesTest {
     }
 
     @Test
+    fun `a plain wording keeps the sense's other glosses in the pane, and nothing twice`() {
+        // 帰る's card is "to go home"; its pane still has "to return", without saying "to go home" again.
+        val kaeru = listOf(listOf("to return", "to come home", "to go home", "to go back"))
+        val note = SenseNotes.Note(0, listOf("to return"), null, "to go home")
+        assertEquals("to go home", StoryGloss(kaeru, note = note).brief(keepNotes = true))
+        assertEquals(listOf("to go home", "to return", "to come home", "to go back"), StoryGloss(kaeru, note = note).paneGlosses(0))
+        // A note's own words aren't repeated either: 暇 "free (not busy)".
+        val hima = listOf(listOf("free", "not busy", "unoccupied"))
+        val free = SenseNotes.Note(0, listOf("free"), "not busy")
+        assertEquals(listOf("free (not busy)", "unoccupied"), StoryGloss(hima, note = free).paneGlosses(0))
+    }
+
+    @Test
     fun `a gloss pin still wins`() {
         val pinned = StoryGloss(kimi, pin = "pal", note = SenseNotes.byWord[1247250])
         assertEquals("pal", pinned.brief())

@@ -59,8 +59,14 @@ class StoryGloss(
     fun paneGlosses(index: Int): List<String> {
         val all = glosses(index)
         val n = note?.takeIf { it.sense == index && all.take(it.glosses.size) == it.glosses } ?: return all
-        return listOf(n.text) + all.drop(n.glosses.size)
+        // A plain wording with no note (#1656) keeps every other gloss after it, as a note's own wording
+        // replaces the glosses it stands for; neither repeats what its first line already says (帰る's "to go home").
+        val said = (n.shown.split("; ") + listOfNotNull(n.note)).map(::same).toSet()
+        val rest = if (n.note == null) all else all.drop(n.glosses.size)
+        return listOf(n.text) + rest.filter { same(it) !in said }
     }
+
+    private fun same(gloss: String) = Gloss.plain(gloss).lowercase().removePrefix("the ").trim()
 
     /**
      * The reader pane's senses, at most [limit], the story's first: each with its number on the word's

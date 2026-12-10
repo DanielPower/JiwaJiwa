@@ -282,7 +282,8 @@ Study and scheduling:
   "new; novel; fresh"), a second only for another meaning the stories use
   (早い "early; soon"), never a synonym, at most one short note with one
   job (うまい "tasty (casual)", apart from おいしい "delicious"), and no
-  "e.g.", "etc." or the like; the pane keeps the other glosses after it.
+  "e.g.", "etc." or the like; the pane keeps the sense's other glosses
+  after a plain wording, never repeating one (`StoryGloss.paneGlosses`).
   That holds
   unless a
   chapter pins one gloss, shown as pinned both ways (撮る "to take (a

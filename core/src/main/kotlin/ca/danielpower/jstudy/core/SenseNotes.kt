@@ -364,7 +364,8 @@ object SenseNotes {
         1353320L to Note(0, listOf("skillful"), null, "good at"), // 上手
         1579350L to Note(0, listOf("three"), null), // 三
         1591150L to Note(0, listOf("to be heard"), null), // 聞こえる
-        1165970L to Note(0, listOf("number one"), null), // 一番
+        // 一番 is met as 一番のバンド, but most of its uses mean "the most" (一番好き).
+        1165970L to Note(0, listOf("number one"), "also: the most"), // 一番
         1012500L to Note(0, listOf("if"), null), // もし
         1346150L to Note(0, listOf("to win"), null), // 勝つ
         1158880L to Note(0, listOf("to differ (from)", "to be different"), null, "to be different"), // 違う
@@ -609,7 +610,8 @@ object SenseNotes {
         1249960L to Note(0, listOf("brothers and sisters", "siblings"), null, "siblings"), // 兄弟
         1008190L to Note(0, listOf("dull", "uninteresting", "boring"), null, "boring"), // つまらない
         1597150L to Note(0, listOf("tobacco", "cigarette"), null, "cigarette"), // たばこ
-        1228260L to Note(0, listOf("to breathe in"), null), // 吸う
+        // 吸う: every foundation use is smoking (たばこを吸う); the sense's third gloss, in plain words.
+        1228260L to Note(0, listOf("to breathe in", "to inhale", "to smoke (a cigarette, etc.)"), null, "to smoke"), // 吸う
         1560670L to Note(0, listOf("corridor", "hallway"), null, "hallway"), // 廊下
         1215230L to Note(0, listOf("space (between)"), "between", "space"), // 間
         1514840L to Note(0, listOf("grave"), null), // 墓
@@ -623,6 +625,5 @@ object SenseNotes {
         1512130L to Note(0, listOf("to return (something)"), null, "to give back"), // 返す
         1316140L to Note(0, listOf("clock", "watch"), null), // 時計
         1123880L to Note(1, listOf("push-button", "button"), null, "button"), // ボタン
-        1342390L to Note(0, listOf("order", "turn"), null, "turn"), // 順番
     )
 }
