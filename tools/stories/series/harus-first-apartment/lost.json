@@ -15,7 +15,7 @@
     [["ここは、どこ？", "Where am I?"], ["駅が、見えない。", "I can't see the station."]],
     [["来た道に、戻ってみた。", "I tried going back the way I came."], ["でも、知らない道。", "But it was a street I didn't know."]],
     [["迷った。", "I was lost."]],
-    [["スマホを見た。", "I looked at my phone."], ["でも、どっちが、どっち？", "But which way was which?"]],
+    [["スマホを見た。", "I looked at my phone."], ["でも、どっちが、どっち？", "But which way was which?", {"senses": {"どっち": 1}}]],
     [["会社は、九時から。", "Work starts at nine."], ["時間は、まだある。", "There's still time."], ["でも、ちょっと怖い。", "But I'm a little scared."]],
     [["その時、後ろから、声がした。", "Just then, a voice came from behind me."]],
     [["ソウタ|「ハル？何してるの？」", "\"Haru? What are you doing?\""]],
