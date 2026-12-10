@@ -855,7 +855,6 @@ class KanaDrillTest {
                 unused.remove(kana)
                 assertTrue(kana in KanaCourse.unitsIn(word).map { it.text }, "$word for $kana")
                 assertTrue(state.canRead(word, set.kana), "$word for $kana")
-                assertTrue(word !in KanaCourse.notExamples, word)
             }
             practised = practised + set.kana.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day) }
         }
@@ -863,12 +862,7 @@ class KanaDrillTest {
         // Every plain hiragana has a word; a plain katakana may have none.
         val plainHiragana = KanaCourse.sets.filter { it.script == Script.HIRAGANA }.take(setsBefore("っ")).flatMap { it.kana }
         assertEquals(46, plainHiragana.size)
-        for (kana in plainHiragana) {
-            assertTrue(KanaCourse.handPicked(kana), kana)
-            assertNotNull(KanaCourse.examples[kana], kana)
-        }
-        assertTrue(KanaCourse.handPicked("イ"))
-        assertTrue(!KanaCourse.handPicked("ガ") && !KanaCourse.handPicked("ッ"))
+        for (kana in plainHiragana) assertNotNull(KanaCourse.examples[kana], kana)
         assertEquals("デザート", KanaCourse.examples["ザ"]?.first)
     }
 
@@ -885,16 +879,19 @@ class KanaDrillTest {
     }
 
     @Test
-    fun `every kana from the handakuten rows on has a hand-picked example or none, never the app's pick`() {
-        val from = KanaCourse.sets.indexOfFirst { it.lesson == KanaLesson.HANDAKUTEN }
-        val hiragana = KanaCourse.sets.drop(from).filter { it.script == Script.HIRAGANA }.flatMap { it.kana }
-        // Katakana's ゜ row comes after its ゛ rows, so it's picked by its mark, with every two-kana unit after it.
-        val handakuten = { kana: String -> java.text.Normalizer.normalize(kana, java.text.Normalizer.Form.NFD).endsWith("\u309A") }
-        val katakana = KanaCourse.sets.filter { it.script == Script.KATAKANA }.flatMap { it.kana }
-            .filter { it.length == 2 || handakuten(it) }
-        assertEquals(listOf("パ", "ピ", "プ", "ペ", "ポ"), katakana.filter { it.length == 1 })
-        for (kana in hiragana + katakana) assertTrue(KanaCourse.handPicked(kana), kana)
-        // Words a beginner meets (#1448), not the mimetic ones the dictionary's pick gave.
+    fun `every kana with a dakuten has an example in the story's sense, or a note in its place`() {
+        // ヴ is a borrowed sound with no everyday word.
+        val voiced = KanaCourse.units.filter { KanaCourse.voiced(it.text) && it.text != "ヴ" }
+        assertEquals(40, voiced.size)
+        for (unit in voiced) assertTrue(unit.note != null || unit.text in KanaCourse.examples, unit.text)
+        // The dictionary's first sense gave すごい as "terrible", two days after a story taught it as "amazing" (#1552).
+        assertEquals("すごい" to "amazing", KanaCourse.examples["ご"])
+        assertEquals("げんき" to "well", KanaCourse.examples["げ"])
+        assertEquals("つぎ" to "next", KanaCourse.examples["ぎ"])
+    }
+
+    @Test
+    fun `the rarer sounds have everyday words, not mimetic ones`() {
         assertEquals("きょう", KanaCourse.examples["きょ"]?.first)
         assertEquals("ちょっと", KanaCourse.examples["ちょ"]?.first)
         assertEquals("コーヒー", KanaCourse.examples["ヒ"]?.first)

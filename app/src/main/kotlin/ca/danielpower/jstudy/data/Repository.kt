@@ -1177,7 +1177,6 @@ class Repository internal constructor(
     private val kanaStore = KanaStore(
         store,
         catalogOf = { catalog },
-        dictionaryOf = { dictionary },
         reader = reader,
         clock = { clock() },
     )
