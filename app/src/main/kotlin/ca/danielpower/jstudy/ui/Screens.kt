@@ -11,6 +11,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -707,7 +708,8 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                     }
                 }
                 // A card of its own starts at the top, wherever the last one was scrolled to.
-                val scroll = remember(state.current.card.id) { ScrollState(0) }
+                // Saved, so turning the phone doesn't lose the place.
+                val scroll = rememberSaveable(state.current.card.id, saver = ScrollState.Saver) { ScrollState(0) }
                 val answer: @Composable ColumnScope.() -> Unit = {
                     ScrolledIntoView(state.current.card.id) {
                         if (production) {
@@ -815,17 +817,22 @@ private fun AnswerWord(cardId: Long, content: @Composable () -> Unit) {
  * The answer's first part (the meaning, or for English → Japanese the word), which the card scrolls to as
  * it appears when it's past the card's foot, as at large text or on a short phone: the reading above
  * would pass for the answer, with nothing to say there's more (#1571). It scrolls no further than that
- * takes, so as much of the question as fits stays in view.
+ * takes, so as much of the question as fits stays in view. Once a card: after that the place is the learner's.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ScrolledIntoView(cardId: Long, content: @Composable ColumnScope.() -> Unit) {
     val requester = remember { BringIntoViewRequester() }
     var size by remember { mutableStateOf(IntSize.Zero) }
+    var scrolled by rememberSaveable(cardId) { mutableStateOf(false) }
     // Room under it for the fade over a card with more below.
     val under = with(LocalDensity.current) { 28.dp.toPx() }
-    LaunchedEffect(cardId, size) {
-        if (size != IntSize.Zero) requester.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + under))
+    val measured = size != IntSize.Zero
+    LaunchedEffect(cardId, measured) {
+        if (measured && !scrolled) {
+            requester.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + under))
+            scrolled = true
+        }
     }
     Column(Modifier.fillMaxWidth().bringIntoViewRequester(requester).onSizeChanged { size = it }, content = content)
 }

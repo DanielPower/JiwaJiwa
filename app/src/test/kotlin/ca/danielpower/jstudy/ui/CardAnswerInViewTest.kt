@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -8,8 +9,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.height
 import ca.danielpower.jstudy.core.Card
@@ -46,14 +49,18 @@ class CardAnswerInViewTest {
         revealed = false, furiganaVisible = true, counts = ReviewCounts(1, 0, 0), canUndo = false,
     )
 
-    private fun show(fontScale: Float, direction: Direction = Direction.RECOGNITION) {
+    private fun show(
+        fontScale: Float,
+        direction: Direction = Direction.RECOGNITION,
+        setContent: (@Composable () -> Unit) -> Unit = compose::setContent,
+    ) {
         scale = fontScale
         state = front(train, direction)
         val actions = ReviewActions(
             reveal = { state = state.copy(revealed = true) },
             toggleFurigana = {}, answer = {}, say = {}, openWord = {}, close = {}, undo = {},
         )
-        compose.setContent {
+        setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
                 WithDefaultFonts { JStudyTheme(ThemeMode.LIGHT) { ReviewScreen(state, actions) } }
             }
@@ -99,6 +106,34 @@ class CardAnswerInViewTest {
         state = front(mountain, Direction.RECOGNITION)
         compose.waitForIdle()
         assertEquals(topAtFirst, compose.onNodeWithText("N5").getUnclippedBoundsInRoot().top)
+    }
+
+    private fun levelTop() = compose.onNodeWithText("N5").getUnclippedBoundsInRoot().top
+
+    @Test
+    fun `a learner who scrolls back up isn't pulled down again`() {
+        show(1f)
+        val topAtFirst = levelTop()
+        compose.onNodeWithText("Show answer").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("N5").performScrollTo()
+        compose.waitForIdle()
+        // The answer changes size.
+        scale = 1.1f
+        compose.waitForIdle()
+        assertTrue("back at the top, not pulled down to ${levelTop()}", levelTop() >= topAtFirst)
+    }
+
+    @Test
+    fun `the place on a card is kept when the screen is rebuilt`() {
+        val restoration = StateRestorationTester(compose)
+        show(1f, setContent = restoration::setContent)
+        compose.onNodeWithText("Show answer").performClick()
+        compose.waitForIdle()
+        val scrolled = levelTop()
+        restoration.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        assertEquals(scrolled, levelTop())
     }
 
     @Test
