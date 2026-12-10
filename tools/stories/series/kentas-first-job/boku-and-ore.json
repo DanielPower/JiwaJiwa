@@ -17,8 +17,7 @@
     [["ケンタ|「ここでは、『俺』だよ。」", "\"Here, I'm 'ore'.\""]],
     [["ユキ|「ケンタ、コーヒー飲まない？」", "\"Kenta, want a coffee?\""], ["ケンタ|「…お願いします。」", "\"…Yes, please.\""]],
     [["ユキ|「あ、敬語！」", "\"Ha, polite!\""], ["ケンタ|「あ…飲む。ありがとう。」", "\"Oh… yeah. Thanks.\""]],
-    {"note": "敬語 is polite speech, the way Kenta talks at the office. Between friends it's plain: 飲まない？, the plain 飲みませんか. 飲む。 So Kenta's お願いします to Yuki is office talk at home."},
-    [["ソラ|「僕も、前は、いつも敬語だった。」", "\"I used to be polite all the time too.\""], ["ユキ|「今は、友達だからね。」", "\"We're friends now, that's why.\""]],
-    {"note": "前 is in front, and also before. With no noun before it, 前は is about time: back then. Sora used to talk politely all the time."}
+    {"note": "To a friend's plain 飲まない？, the plain answer is 飲む. Kenta's お願いします is how he talks at the office."},
+    [["ソラ|「僕も、前は、いつも敬語だった。」", "\"I used to be polite all the time too.\""], ["ユキ|「今は、友達だからね。」", "\"We're friends now, that's why.\""]]
   ]
 }
