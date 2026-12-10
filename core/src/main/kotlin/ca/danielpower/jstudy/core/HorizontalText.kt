@@ -622,40 +622,56 @@ object HorizontalText {
     }
 
     /**
+     * The gap drawn between paragraphs on [page], of [pages]' [gap]: all of it
+     * where the page's lines leave room, else what they leave, shared between its gaps.
+     */
+    fun pageGap(page: List<TextLine>, lineHeight: Float, gap: Float, pageHeight: Float): Float {
+        val gaps = page.zipWithNext().count { (a, b) -> a.paragraph != b.paragraph }
+        if (gaps == 0) return gap
+        return ((pageHeight - page.size * lineHeight) / gaps).coerceIn(0f, gap)
+    }
+
+    /**
      * Fills pages [pageHeight] tall with the [paragraphs]' lines, each
      * [lineHeight] tall, with [gap] between paragraphs on the same page.
      * Pages break between paragraphs: one that doesn't fit what's left of a
      * page starts the next, unless at least [Kinsoku.MIN_HEAD] of its lines
      * fit there, on a page of at most [LARGE_TEXT_LINES] lines, and what carries over isn't a stub, when it runs on (#955: at large text a page holds few
-     * lines, and leaving the rest empty doubled the page turns). A paragraph
+     * lines, and leaving the rest empty doubled the page turns). On such a page
+     * the gaps close up as far as they must for a line to fit ([pageGap]): a page
+     * held five lines only with no gap, so most held four or fewer (#1532). A paragraph
      * taller than a page runs on too, and breaks where [Kinsoku.pageStarts]
      * says, from the lines' text in [words]. Every page holds at least one line. A paragraph's empty first
      * line is its speaker's name above the quote ([spoken]), and stays with it.
      */
     fun pages(words: List<List<FlowWord>>, paragraphs: List<List<IntRange>>, lineHeight: Float, gap: Float, pageHeight: Float): List<List<TextLine>> {
         val perPage = (pageHeight / lineHeight).toInt().coerceAtLeast(1)
+        val large = perPage <= LARGE_TEXT_LINES
+        // At large text a gap closes up when that fits another line (#1532); [pageGap] says how much of it a page keeps.
+        val least = if (large) 0f else gap
         val pages = ArrayList<List<TextLine>>()
         var page = ArrayList<TextLine>()
-        var y = 0f
+        var gaps = 0
+        val y = { page.size * lineHeight + gaps * least }
         fun turn() {
             pages += page
             page = ArrayList()
-            y = 0f
+            gaps = 0
         }
         paragraphs.forEachIndexed { p, lines ->
             if (lines.isEmpty()) return@forEachIndexed
             val texts = { lines.map { r -> r.joinToString("") { words[p][it].text } } }
             var starts = if (lines.size <= perPage) listOf(0) else Kinsoku.pageStarts(texts(), perPage)
             if (page.isNotEmpty()) {
-                if (y + gap + lines.size * lineHeight <= pageHeight) {
-                    y += gap
+                if (y() + least + lines.size * lineHeight <= pageHeight) {
+                    gaps++
                 } else {
                     // What's left of the page takes the paragraph's first lines when enough fit (large text, #955),
                     // else it starts the next page.
-                    val room = ((pageHeight - y - gap) / lineHeight).toInt()
-                    val head = if (perPage <= LARGE_TEXT_LINES && room >= Kinsoku.MIN_HEAD) Kinsoku.headBreak(texts(), room) else null
+                    val room = ((pageHeight - y() - least) / lineHeight).toInt()
+                    val head = if (large && room >= Kinsoku.MIN_HEAD) Kinsoku.headBreak(texts(), room) else null
                     if (head != null) {
-                        y += gap
+                        gaps++
                         starts = listOf(0, head) + (if (lines.size - head <= perPage) emptyList() else Kinsoku.pageStarts(texts().drop(head), perPage).drop(1).map { it + head })
                     } else {
                         turn()
@@ -666,7 +682,6 @@ object HorizontalText {
                 if (k > 0) turn()
                 for (j in start until (starts.getOrNull(k + 1) ?: lines.size)) {
                     page += TextLine(p, lines[j])
-                    y += lineHeight
                 }
             }
         }

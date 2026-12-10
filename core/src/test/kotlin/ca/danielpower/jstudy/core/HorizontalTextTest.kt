@@ -332,11 +332,47 @@ class HorizontalTextTest {
 
     @Test
     fun `moves a quote on rather than end a page on its name and one line`() {
-        // Pages of four lines: after one, there's room for the name and a single line of the quote.
+        // Pages of four lines: after two, there's room for the name and a single line of the quote.
+        val words = listOf(listOf("あいうえおか", "かきくけこ"), listOf("きくけこさし", "すせそたちつ", "てとなにぬね")).map { p -> p.map { FlowWord(it, 1f) } }
+        val lines = listOf(listOf(0..0, 1..1), listOf(0 until 0, 0..0, 1..1, 2..2))
+        val pages = HorizontalText.pages(words, lines, 10f, 5f, 40f)
+        assertEquals(listOf(2, 4), pages.map { it.size })
+    }
+
+    @Test
+    fun `closes the gap between paragraphs at large text when that fits their lines`() {
+        // Pages of five lines with no room for a gap (#1532): two lines and a quote of three share one,
+        // its short last line being too little to carry over.
+        val paragraphs = listOf(listOf("あいうえおか", "きくけこ。"), listOf("「さしすせそた", "ちつてとなに", "ね。」"))
+        val pages = pages(paragraphs, 10f, 5f, 52f)
+        assertEquals(listOf(5), pages.map { it.size })
+        assertEquals(2f, HorizontalText.pageGap(pages[0], 10f, 5f, 52f))
+    }
+
+    @Test
+    fun `closes the gap to start a quote with its name and two lines at a page's foot`() {
+        // Pages of four lines: after one, the name and two lines of the quote fit only without the gap.
         val words = listOf(listOf("あいうえおか"), listOf("きくけこさし", "すせそたちつ", "てとなにぬね")).map { p -> p.map { FlowWord(it, 1f) } }
         val lines = listOf(listOf(0..0), listOf(0 until 0, 0..0, 1..1, 2..2))
         val pages = HorizontalText.pages(words, lines, 10f, 5f, 40f)
-        assertEquals(listOf(1, 4), pages.map { it.size })
+        assertEquals(listOf(4, 1), pages.map { it.size })
+        assertEquals(0f, HorizontalText.pageGap(pages[0], 10f, 5f, 40f))
+    }
+
+    @Test
+    fun `keeps the whole gap between paragraphs at normal text`() {
+        // Pages of ten lines, more than large text's: five lines and five more don't fit with their gap.
+        val five = listOf("あいうえおか", "きくけこさし", "すせそたちつ", "てとなにぬね", "のはひふへほ")
+        val pages = pages(listOf(five, five), 10f, 5f, 100f)
+        assertEquals(listOf(5, 5), pages.map { it.size })
+        assertEquals(5f, HorizontalText.pageGap(pages[0], 10f, 5f, 100f))
+    }
+
+    @Test
+    fun `draws the whole gap on a page with room for it`() {
+        val pages = pages(listOf(listOf("あいうえおか"), listOf("きくけこさし"), listOf("すせそたちつ")), 10f, 5f, 52f)
+        assertEquals(listOf(3), pages.map { it.size })
+        assertEquals(5f, HorizontalText.pageGap(pages[0], 10f, 5f, 52f))
     }
 
     @Test
