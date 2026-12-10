@@ -95,7 +95,7 @@ class ConcurrentWritesTest {
 
     @Test
     fun `finishing a chapter, the level catch-up, a path rebuild and saving settings at once keep every change`() {
-        val settings = StudySettings(newPerDay = 7, reviewNudge = 30)
+        val settings = StudySettings(newPerDay = 7, dayMinutes = 30)
         val style = ReaderStyle(font = ReaderFont.entries.last())
         repeat(ROUNDS) { round ->
             if (round > 0) {

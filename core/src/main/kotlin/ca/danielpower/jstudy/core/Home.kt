@@ -127,7 +127,10 @@ object Suggest {
         val stop = current?.let { pace.today(it.newWords, due = due) }
         val fits = current?.takeIf { stop?.homeLead == StopLead.NEXT }
         val back = daysAway >= AWAY_DAYS
-        if ((pace.backlog || back) && due > 0) {
+        // At the day's stop the reviews are the stop's card even past the nudge, so the stop holds on Home as it does on
+        // the finish page (#1620): timed, half the day's 20 minutes is about the 20 words a day just started (#1655).
+        val atStop = current != null && fits == null
+        if ((pace.backlog && !atStop || back) && due > 0) {
             return NextUp.Review(due, backlog = true, orRead = fits ?: nothingNew, welcomeBack = back, catchUp = overdue && !back)
         }
         if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due, alongside?.takeIf { it.item != fits.item })

@@ -110,10 +110,10 @@ class SessionTest {
     fun `settings reject values the app can't use`() {
         assertFailsWith<IllegalArgumentException> { StudyClock(zone, rolloverHour = 24) }
         assertFailsWith<IllegalArgumentException> { StudySettings(newPerDay = -1) }
-        assertFailsWith<IllegalArgumentException> { StudySettings(reviewNudge = -1) }
+        assertFailsWith<IllegalArgumentException> { StudySettings(dayMinutes = -1) }
         assertFailsWith<IllegalArgumentException> { StudySettings(reviewCap = -1) }
         assertFailsWith<IllegalArgumentException> { StudySettings(rolloverHour = -1) }
-        StudySettings(newPerDay = 0, reviewNudge = 0, reviewCap = 0, rolloverHour = 0)
+        StudySettings(newPerDay = 0, dayMinutes = 0, reviewCap = 0, rolloverHour = 0)
     }
 
     // ------------------------------------------------------------ daily limits
@@ -128,11 +128,15 @@ class SessionTest {
 
     @Test
     fun `the daily limit only suggests`() {
-        val pace = Pace(newToday = 18, limit = 20, reviewsDue = 10, reviewNudge = 50)
+        val pace = Pace(newToday = 18, limit = 20, reviewsDue = 10, dayMinutes = 20)
         assertFalse(pace.nudge)
         assertTrue(pace.copy(newToday = 20).atLimit)
+        // The day is minutes (#1655): reviews due lead once they'd take half of it, as 50 do at Home's first rates; 49 don't.
         assertTrue(pace.copy(reviewsDue = 50).backlog)
-        assertFalse(pace.copy(reviewsDue = 500, reviewNudge = 0).backlog, "0 turns the review nudge off")
+        assertFalse(pace.copy(reviewsDue = 49).backlog)
+        assertTrue(pace.copy(reviewsDue = 20, dueMinutes = 10.0).backlog, "timed at your own pace, slow answers count")
+        assertFalse(pace.copy(reviewsDue = 0, dueMinutes = 10.0).backlog, "with nothing due there's nothing to catch up")
+        assertFalse(pace.copy(reviewsDue = 500, dayMinutes = 0).backlog, "0 turns the review nudge off")
     }
 
     @Test
@@ -404,9 +408,9 @@ class SessionTest {
 
     @Test
     fun `the meter reads as a guide and never shows a count past it as of the limit`() {
-        assertEquals("5 of about 20 words today", Pace(5, 20, 0, 50).todayLine)
-        assertEquals("20 of about 20 words today", Pace(20, 20, 0, 50).todayLine)
-        assertEquals("40 new words today", Pace(40, 20, 0, 50).todayLine)
+        assertEquals("5 of about 20 words today", Pace(5, 20, 0, 20).todayLine)
+        assertEquals("20 of about 20 words today", Pace(20, 20, 0, 20).todayLine)
+        assertEquals("40 new words today", Pace(40, 20, 0, 20).todayLine)
     }
 
     private fun learningAt(id: Long, dueAt: Long) =

@@ -140,15 +140,16 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Stepper(
-                "Suggest catching up at",
-                if (s.reviewNudge == 0) "Off" else "${s.reviewNudge} due",
-                "Suggest catching up at fewer reviews",
-                "Suggest catching up at more reviews",
+                "About how long a day",
+                if (s.dayMinutes == 0) "Off" else "${s.dayMinutes} min",
+                "A shorter study day",
+                "A longer study day",
             ) { d ->
-                update { s.copy(reviewNudge = (s.reviewNudge + d * 10).coerceIn(0, 500)) }
+                update { s.copy(dayMinutes = (s.dayMinutes + d * 5).coerceIn(0, 120)) }
             }
             Text(
-                "Past this many due reviews, Home and Read put reviews first.",
+                "A guide, never a lock. Once a day's kana, reviews and reading take this long, Home says that's " +
+                    "enough for today. When the reviews due would take half of it, Home and Read put them first.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

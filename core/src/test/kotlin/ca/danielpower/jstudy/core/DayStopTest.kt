@@ -13,8 +13,11 @@ import kotlin.test.assertTrue
  * #1529, #1597, #1611, #1620). Each surface's own tests only check that it draws what this says.
  */
 class DayStopTest {
-    private fun pace(newToday: Int, reviewed: Int = 0, shown: Boolean = false, due: Int = 0, nudge: Int = 50, limit: Int = 20) =
-        Pace(newToday, limit, due, nudge, reviewedToday = reviewed, stopShown = shown)
+    private fun pace(newToday: Int, minutes: Double = 0.0, shown: Boolean = false, due: Int = 0, nudge: Int = 20, limit: Int = 20, read: Boolean = true) =
+        Pace(newToday, limit, due, nudge, minutesToday = minutes, stopShown = shown, readToday = read)
+
+    /** Today's study at Home's first rates ([SittingPace.DEFAULT]), in minutes: [read] counted words of chapters finished. */
+    private fun minutes(kana: Int, cards: Int, sets: Int = 0, read: Int = 0) = SittingPace.DEFAULT.spent(kana, cards, sets, read) / 60
 
     /** One case: the day so far, what Next adds, and what every surface should then show. */
     private data class Case(
@@ -47,7 +50,7 @@ class DayStopTest {
         Case("past the limit", pace(23), adding = 1, stopped = true, reason = StopReason.NEW_WORDS, passes = true),
         // An easy read adds nothing, so it's never a reason to stop.
         Case("a 0-new-word chapter at the limit", pace(20), adding = 0, stopped = false),
-        Case("a 0-new-word chapter after a day of reviews", pace(0, reviewed = 75), adding = 0, stopped = false),
+        Case("a 0-new-word chapter after a day of reviews", pace(0, minutes = 20.0), adding = 0, stopped = false),
         // Once the stop has come it holds until tomorrow whatever Next adds (#1620), and it's kept only the first time.
         Case("held, Next fits", pace(19, shown = true), adding = 1, stopped = true, reason = StopReason.NEW_WORDS, held = true),
         Case("held, Next is an easy read", pace(19, shown = true), adding = 0, stopped = true, reason = StopReason.NEW_WORDS, held = true),
@@ -56,14 +59,26 @@ class DayStopTest {
         // Only a chapter bigger than the whole limit stops a day with none started; once it isn't Next, nothing holds.
         Case("shown with no new words today", pace(0, shown = true), adding = 4, stopped = false),
         Case("shown with no new words today, the big chapter still Next", pace(0, shown = true), adding = 25, stopped = true, reason = StopReason.NEW_WORDS, passes = true),
-        // A day of reviews half again the review nudge stops it before a chapter with new words (#1611).
-        Case("reviews took the day", pace(0, reviewed = 75), adding = 4, stopped = true, reason = StopReason.REVIEWS),
-        Case("reviews one short", pace(0, reviewed = 74), adding = 4, stopped = false),
-        Case("the review nudge off", pace(0, reviewed = 500, nudge = 0), adding = 4, stopped = false),
+        // The day's time used stops it before a chapter with new words (#1611): about 20 minutes of kana, word cards and
+        // reading together, with something read today (#1655).
+        Case("the day's time used", pace(0, minutes = 20.0), adding = 4, stopped = true, reason = StopReason.REVIEWS),
+        Case("the day's time just short", pace(0, minutes = 19.9), adding = 4, stopped = false),
+        Case("the guide off", pace(0, minutes = 100.0, nudge = 0), adding = 4, stopped = false),
+        Case("a shorter day", pace(0, minutes = 10.0, nudge = 10), adding = 4, stopped = true, reason = StopReason.REVIEWS),
+        // Reading-first: with nothing read today it never stops the day, however heavy the reviews. The end of N5's
+        // mornings, 107 to 141 answers before any reading (#1661), lead with the chapter.
+        Case("nothing read, a heavy morning", pace(0, minutes = minutes(kana = 0, cards = 141), read = false), adding = 4, stopped = false),
+        Case("nothing read, an hour of reviews", pace(0, minutes = 60.0, read = false), adding = 4, stopped = false),
+        // JWJ Student's day 22 (#1655): 64 kana checks and a new set of 5 (about 81 questions), 55 card answers, then
+        // Share House 17's 32 words read, 20.4 minutes by the tester's clock. The morning alone doesn't stop it; the day does.
+        Case("day 22's morning, before reading", pace(0, minutes = minutes(kana = 81, cards = 55, sets = 1), read = false), adding = 3, stopped = false),
+        Case("day 22, after a chapter", pace(3, minutes = minutes(kana = 81, cards = 55, sets = 1, read = 32)), adding = 3, stopped = true, reason = StopReason.REVIEWS),
+        Case("a new set's pages count", pace(4, minutes = minutes(kana = 50, cards = 60, sets = 1, read = 34)), adding = 4, stopped = true, reason = StopReason.REVIEWS),
+        Case("the same day without the set", pace(4, minutes = minutes(kana = 50, cards = 60, read = 34)), adding = 4, stopped = false),
         // Past the day's new words too, the new words are the reason given.
-        Case("reviews took the day and Next would pass", pace(20, reviewed = 75), adding = 4, stopped = true, reason = StopReason.NEW_WORDS, passes = true),
-        Case("reviews took the day, held before an easy read", pace(0, reviewed = 75, shown = true), adding = 0, stopped = true, reason = StopReason.REVIEWS, held = true),
-        Case("reviews took the day, held", pace(0, reviewed = 75, shown = true), adding = 4, stopped = true, reason = StopReason.REVIEWS, held = true),
+        Case("reviews took the day and Next would pass", pace(20, minutes = 20.0), adding = 4, stopped = true, reason = StopReason.NEW_WORDS, passes = true),
+        Case("reviews took the day, held before an easy read", pace(0, minutes = 20.0, shown = true), adding = 0, stopped = true, reason = StopReason.REVIEWS, held = true),
+        Case("reviews took the day, held", pace(0, minutes = 20.0, shown = true), adding = 4, stopped = true, reason = StopReason.REVIEWS, held = true),
         // Today's warm-ups done stop the day on their own (#1147), Next's words not counted, so it's kept by no rule here;
         // Home's card shows them from Suggest.warmUpsDone, not as the words' stop.
         Case("warm-ups done", pace(0), adding = 0, stopped = true, reason = StopReason.WARM_UPS, warmUps = true),
@@ -73,7 +88,8 @@ class DayStopTest {
         Case("warm-ups done, the words' stop held", pace(19, shown = true), adding = 0, stopped = true, reason = StopReason.WARM_UPS, warmUps = true, held = true, homeLead = StopLead.GOOD_FOR_TODAY),
         // Reviews due at the stop: a quiet link under Good for today on the finish page (#1531), Home's card itself (#1542).
         Case("at the stop with reviews due", pace(20, due = 10), adding = 4, stopped = true, reason = StopReason.NEW_WORDS, passes = true, reviews = ReviewsAs.LINK, homeLead = StopLead.REVIEWS),
-        // With a backlog they lead both, Next outlined under them.
+        // With a backlog they lead both, Next outlined under them: 50 due take about 10 minutes at Home's first rates,
+        // half the day's default 20 (#1655).
         Case("at the stop with a backlog", pace(20, due = 50), adding = 4, stopped = true, reason = StopReason.NEW_WORDS, passes = true, lead = StopLead.REVIEWS, reviews = ReviewsAs.MAIN, homeLead = StopLead.REVIEWS),
         Case("a backlog within the limit", pace(5, due = 50), adding = 3, stopped = false, lead = StopLead.REVIEWS, reviews = ReviewsAs.MAIN),
         // Reviews lead the finish page only with a backlog, not for the new-word limit alone (#282), nor with the nudge off.
@@ -118,17 +134,17 @@ class DayStopTest {
         assertEquals("The next chapter would take you past today's new words.", pace(0).today(25).line)
         assertNull(pace(20).today(0).line, "an easy read is never a reason to stop")
         // Today's reviews (#1611).
-        assertEquals("You've done a full day of reviews (75 answers). The next chapter will keep for tomorrow.", pace(0, reviewed = 75).today(4).line)
-        assertEquals("You've done a full day of reviews (2 answers). The next chapter will keep for tomorrow.", pace(0, reviewed = 2, nudge = 1).today(1).line)
-        assertEquals("20 new words is enough for one day. They'll stick better after a night's sleep.", pace(20, reviewed = 75).today(4).line)
-        assertNull(pace(0, reviewed = 75).today(0).line)
+        assertEquals("You've done a full day of reviews. The next chapter will keep for tomorrow.", pace(0, minutes = 21.5).today(4).line)
+        assertEquals("You've done a full day of reviews. The next chapter will keep for tomorrow.", pace(0, minutes = 1.0, nudge = 1).today(1).line)
+        assertEquals("20 new words is enough for one day. They'll stick better after a night's sleep.", pace(20, minutes = 20.0).today(4).line)
+        assertNull(pace(0, minutes = 20.0).today(0).line)
         // Held (#1620): Next fits within the guide, so the line doesn't say it would pass it; past the guide it says so.
         val held = pace(19, shown = true)
         assertEquals("19 new words is enough for one day. They'll stick better after a night's sleep.", held.today(1).line)
         assertEquals("19 new words is enough for one day. They'll stick better after a night's sleep.", held.today(0).line)
         assertEquals(pace(19).today(3).line, held.today(3).line)
         assertNull(pace(0, shown = true).today(4).line)
-        assertEquals("You've done a full day of reviews (75 answers). The next chapter will keep for tomorrow.", pace(0, reviewed = 75, shown = true).today(0).line)
+        assertEquals("You've done a full day of reviews. The next chapter will keep for tomorrow.", pace(0, minutes = 20.0, shown = true).today(0).line)
         // The warm-ups' stop has a line of its own (the kana's), so none from the words.
         assertNull(pace(0).today(15, warmUps = true).line)
     }
@@ -147,7 +163,7 @@ class DayStopTest {
         assertNull(pace(18).today(2).sheet)
         assertNull(pace(20).today(0).sheet, "nothing new never goes over")
         assertNull(pace(19, shown = true).today(1).sheet)
-        assertNull(pace(0, reviewed = 75).today(4).sheet)
+        assertNull(pace(0, minutes = 20.0).today(4).sheet)
     }
 
     @Test
@@ -162,11 +178,11 @@ class DayStopTest {
     fun `Home and the end page stop for the day by one rule`() {
         // Home's card leaves the chapter you're on for tomorrow exactly when the end page's Good for today leads (#1529).
         // Today's reviews taking the day stop it by the same rule (#1611), and so does the stop held from earlier (#1620).
-        for (newToday in 0..25) for (adding in 0..10) for (reviewed in listOf(0, 74, 75, 112)) for (shown in listOf(false, true)) {
-            val pace = pace(newToday, reviewed = reviewed, shown = shown)
+        for (newToday in 0..25) for (adding in 0..10) for (minutes in listOf(0.0, 19.9, 20.0, 30.0)) for (read in listOf(true, false)) for (shown in listOf(false, true)) {
+            val pace = pace(newToday, minutes = minutes, shown = shown, read = read)
             val home = Suggest.next(pace, 0, Candidate("next", newWords = adding, teachesGrammar = false), null, anyRead = true)
             val stop = pace.today(adding)
-            val label = "$newToday today, Next adds $adding, $reviewed answers, stop shown $shown"
+            val label = "$newToday today, Next adds $adding, $minutes minutes, read $read, stop shown $shown"
             assertEquals(stop.stopped, home is NextUp.Done, label)
             assertEquals(stop.stopped, stop.lead == StopLead.GOOD_FOR_TODAY, label)
         }
@@ -178,12 +194,12 @@ class DayStopTest {
         val easy = Candidate("Late Practice", newWords = 0, teachesGrammar = false)
         // Case 1: 19 of about 20 and a full day of reviews; Next adds 3, past the guide. The new words win, as the
         // finish page says.
-        val passing = pace(19, reviewed = 75, due = 3)
+        val passing = pace(19, minutes = 21.0, due = 3)
         assertEquals(StopReason.NEW_WORDS, passing.today(3).reason)
         assertEquals(StopReason.NEW_WORDS, (Suggest.next(passing, 3, next, easy, anyRead = true) as NextUp.Review).reason)
         // Case 2: at the limit after a full day of reviews, the stop held and Next an easy read: the finish page says
         // a full day of reviews, and so does Home's card.
-        val held = pace(20, reviewed = 75, shown = true, due = 3)
+        val held = pace(20, minutes = 21.0, shown = true, due = 3)
         val easyNext = Candidate("Mountain Day 3", newWords = 0, teachesGrammar = false)
         assertEquals(StopReason.REVIEWS, held.today(0).reason)
         assertEquals(StopReason.REVIEWS, (Suggest.next(held, 3, easyNext, null, anyRead = true) as NextUp.Review).reason)
@@ -196,20 +212,21 @@ class DayStopTest {
     @Test
     fun `Home's card and the finish page agree with reviews due and after a break`() {
         // #1666: the loop above runs with nothing due. With reviews due, a backlog or days away, Home's card is the
-        // finish page's state as #1542 and #1649 say: a backlog or a return leads with reviews whatever the stop says;
-        // else Read within the day, reviews at the stop when any are due (naming the finish page's reason), else Good
-        // for today with the easy read under it.
+        // finish page's state as #1542 and #1649 say: a return leads with reviews whatever the stop says, and a backlog
+        // short of the stop; at the stop its reviews are the stop's card, backlog or not, so it holds (#1655); else Read
+        // within the day, reviews at the stop when any are due (naming the finish page's reason), else Good for today
+        // with the easy read under it.
         val easy = Candidate("Late Practice", newWords = 0, teachesGrammar = false)
-        for (newToday in listOf(0, 5, 17, 19, 20, 23)) for (adding in listOf(0, 1, 3, 4, 25)) for (reviewed in listOf(0, 75))
+        for (newToday in listOf(0, 5, 17, 19, 20, 23)) for (adding in listOf(0, 1, 3, 4, 25)) for (minutes in listOf(0.0, 21.0))
             for (shown in listOf(false, true)) for (due in listOf(0, 4, 60)) for (away in listOf(0, Suggest.AWAY_DAYS)) for (overdue in listOf(false, true)) {
-                val pace = pace(newToday, reviewed = reviewed, shown = shown, due = due)
+                val pace = pace(newToday, minutes = minutes, shown = shown, due = due)
                 val current = Candidate("Mountain Day 2", newWords = adding, teachesGrammar = false)
                 val home = Suggest.next(pace, due, current, easy, anyRead = true, daysAway = away, overdue = overdue)
                 val stop = pace.today(adding)
-                val label = "$newToday today, Next adds $adding, $reviewed answers, stop shown $shown, $due due, $away days away, overdue $overdue"
+                val label = "$newToday today, Next adds $adding, $minutes minutes, stop shown $shown, $due due, $away days away, overdue $overdue"
                 val back = away >= Suggest.AWAY_DAYS
                 when {
-                    (pace.backlog || back) && due > 0 -> {
+                    (pace.backlog && stop.homeLead == StopLead.NEXT || back) && due > 0 -> {
                         val r = assertIs<NextUp.Review<String>>(home, label)
                         assertEquals(listOf(true, back, overdue && !back, null), listOf(r.backlog, r.welcomeBack, r.catchUp, r.reason), label)
                         // The "or" line keeps the chapter while it fits, else the easy read, never a chapter past the stop.
@@ -220,8 +237,8 @@ class DayStopTest {
                         val r = assertIs<NextUp.Review<String>>(home, label)
                         assertEquals(listOf(false, stop.reason, stop.passes, easy), listOf(r.backlog, r.reason, r.nextWouldPass, r.orRead), label)
                         // The finish page has Good for today over a quiet reviews link there (#1531); only a backlog leads it with them.
-                        assertEquals(StopLead.GOOD_FOR_TODAY, stop.lead, label)
-                        assertEquals(ReviewsAs.LINK, stop.reviews, label)
+                        assertEquals(if (pace.backlog) StopLead.REVIEWS else StopLead.GOOD_FOR_TODAY, stop.lead, label)
+                        assertEquals(if (pace.backlog) ReviewsAs.MAIN else ReviewsAs.LINK, stop.reviews, label)
                     }
                     else -> {
                         assertEquals(StopLead.GOOD_FOR_TODAY, stop.homeLead, label)
@@ -234,7 +251,7 @@ class DayStopTest {
     @Test
     fun `the warm-ups' stop never shows the words' line, even on a day the words' stop held`() {
         assertNull(pace(19, shown = true).today(0, warmUps = true).line)
-        assertNull(pace(0, reviewed = 75, shown = true).today(0, warmUps = true).line)
+        assertNull(pace(0, minutes = 21.0, shown = true).today(0, warmUps = true).line)
     }
 
     @Test
@@ -250,6 +267,6 @@ class DayStopTest {
         assertEquals(NextUp.Done(easyNext, easyNext), Suggest.next(held, 0, easyNext, null, anyRead = true))
         assertEquals(NextUp.Done(easyNext, easy), Suggest.next(held, 0, easyNext, easy, anyRead = true))
         // Before the stop, never: an easy read leads after a day of reviews.
-        assertFalse(pace(0, reviewed = 75).today(0).stopped)
+        assertFalse(pace(0, minutes = 20.0).today(0).stopped)
     }
 }
