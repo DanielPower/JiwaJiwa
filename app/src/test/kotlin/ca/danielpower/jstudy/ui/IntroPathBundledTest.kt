@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModelStore
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.FuriganaMode
 import ca.danielpower.jstudy.core.ChapterEntry
+import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.GrammarReadings
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaCounts
@@ -527,9 +528,9 @@ class IntroPathBundledTest {
                         else -> return
                     }
                     is NextUp.Review -> reviews("") { vm.startReview() }
-                    // The day's stop (#1528): the easy read on its "or" line, as Home's card was before.
+                    // The day's stop (#1528): the easy read under the card, as Home's card was before.
                     is NextUp.Done -> when {
-                        next.orRead != null && chaptersToday < perDay -> read(next.orRead!!.item)
+                        stopRead(next, d.pace) != null && chaptersToday < perDay -> read(stopRead(next, d.pace)!!)
                         // Past the stop, as the finish page's outlined Next or Home's tomorrow chapter would open it.
                         next.tomorrow != null && readOn < setup.readsOn -> {
                             readOn++
@@ -550,6 +551,17 @@ class IntroPathBundledTest {
             val words = repo.wordStatuses().values.count { it.state != CardState.NEW }
             line("  End of day $day: " + listOfNotNull("kana $learning learning, $clear clear".takeIf { kana.toLearn.isNotEmpty() }, "$words words started").joinToString("; "))
             if (setup.firstDays != null) firstDayChecks(kana)
+        }
+
+        /**
+         * What this learner reads from Good for today without counting it as reading past the stop: the easy read, or
+         * at a stop by today's reviews alone (#1611) the chapter itself. Tomorrow's chapter offered at the new-word
+         * stop (#1639) is reading on.
+         */
+        private fun stopRead(done: NextUp.Done<ChapterEntry>, pace: Pace): ChapterEntry? {
+            val tomorrow = done.tomorrow ?: return done.orRead?.item
+            if (pace.reviewsTookDay && !pace.over(tomorrow.newWords)) return tomorrow.item
+            return done.orRead?.takeUnless { it.item == tomorrow.item && it.newWords > 0 }?.item
         }
 
         // ------------------------------------------------------------ the first days (#1597)
@@ -608,12 +620,15 @@ class IntroPathBundledTest {
                 if (go?.warmUpsDone != null) warmUpStop = true
                 if (stopSince == null) stopSince = "the finish page of $id"
                 // As drawn: "Good for today" (or reviews, past the nudge) is the main button, and at the words' or
-                // reviews' stop Next is still there under it, outlined, never taken away (#1487, #1620); the warm-ups'
+                // reviews' stop Next is still there under it, never taken away (#1487, #1620): outlined, or a quiet link
+                // under the easy read's button, or that button itself when Next is the easy read (#1634). The warm-ups'
                 // stop offers one more as a quiet link instead (#1147).
                 if (!quiet && go != null) {
-                    val (main, nextUnder) = drawn.buttons(end, go.label)
+                    val reviewsLead = end.pace?.let { it.reviewsLead && it.reviewsDue > 0 } == true
+                    val label = go.easyRead?.takeIf { !reviewsLead && it.storyId == go.storyId }?.label ?: go.label
+                    val (main, nextUnder) = drawn.buttons(end, label)
                     if (main != GOOD_FOR_TODAY && !main.startsWith("Review")) missHold("the finish page of $id at the day's stop leads with \"$main\", not $GOOD_FOR_TODAY")
-                    if (go.warmUpsDone == null && !nextUnder) missHold("the finish page of $id at the day's stop has no \"${go.label}\" under $GOOD_FOR_TODAY")
+                    if (go.warmUpsDone == null && !nextUnder) missHold("the finish page of $id at the day's stop has no \"$label\" under $GOOD_FOR_TODAY")
                 }
             } else if (stopSince != null && !(warmUpStop && go != null && go.warmUpsDone == null && go.newWords == 0 && end.chapter?.warmUp != true)) {
                 // After the warm-ups' stop, Next adding no new words has nothing to stop for (#1529); after the words'
@@ -710,7 +725,7 @@ class IntroPathBundledTest {
                 is NextUp.Review -> "Review ${next.due} due" + (if (next.backlog) " (reviews first)" else "") +
                     (next.orRead?.let { " · or ${orKeepReadingLine(it)}" } ?: "") + waits
                 is NextUp.Done -> "Good for today" + (next.tomorrow?.let { " · ${storyChapter(it.item)} tomorrow" } ?: "") +
-                    (next.orRead?.let { " · or ${doneOrLine(next, it)}" } ?: "") + waits
+                    (next.orRead?.let { " · ${doneLineUnder(it)}" } ?: "") + waits
                 is NextUp.Waiting -> "Waiting · ${storyChapter(next.chapter)}"
                 NextUp.AllRead -> "All read"
             }

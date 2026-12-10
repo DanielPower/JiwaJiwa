@@ -62,6 +62,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.core.englishBeside
 import ca.danielpower.jstudy.core.Finished
 import ca.danielpower.jstudy.core.FoundationDone
@@ -115,6 +116,8 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     val open = go?.let { g -> { vm.openStory(g.storyId, anyway = pace != null) } }
     // Whether "Good for today" is the main button, so what's under it stays quiet: it's the end of the day (#1531).
     val stopped = !reviewFirst && (go?.warmUpsDone != null || stop)
+    // At the stop the easy read, if there is one, takes the button under Good for today and says why it's fine (#1634).
+    val easy = nextStep?.easyRead?.takeIf { stop && !reviewFirst && nextStep.warmUpsDone == null }
     // The page's one main button: reviews when they lead, else Home once the day's warm-ups or new words are done, else Next.
     @Composable fun Primary() {
         when {
@@ -215,7 +218,16 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                 } else if (stop) {
                     // Today's new words are in (#1487): Home leads, and Next is still there, never locked.
                     Main()
-                    SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+                    if (easy == null) {
+                        SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+                    } else {
+                        Text(EASY_READ_WHY, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                        SecondaryButton(onClick = { vm.openStory(easy.storyId) }, modifier = Modifier.fillMaxWidth()) {
+                            HeldLine(easy.label) { label, _ -> Text(label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+                        }
+                        // The next chapter is never locked: where it isn't the easy read, it's a quiet link under it.
+                        if (easy.storyId != go.storyId) EndLink(go.label, Modifier.align(Alignment.CenterHorizontally), open)
+                    }
                 } else {
                     Main()
                 }
@@ -225,8 +237,9 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                 if (stopped) EndLink(reviewLabel(review), Modifier.align(Alignment.CenterHorizontally), vm::startReview)
                 else EndReview(review, vm, main = false)
             }
-            // Home's pick past the limit, something with nothing new, and any new story this one opened.
-            for (link in listOfNotNull(nextStep?.nothingNew, nextStep?.branch)) {
+            // Home's pick past the limit, something with nothing new, and any new story this one opened. With the
+            // easy read on its button, that's the one offer of it.
+            for (link in listOfNotNull(nextStep?.nothingNew.takeIf { easy == null }, nextStep?.branch?.takeIf { it.storyId != easy?.storyId })) {
                 val library = link.libraryStory
                 if (library != null) {
                     LibraryOpenedLink(link.label, Modifier.align(Alignment.CenterHorizontally)) { vm.openLibraryStory(library) }
@@ -344,13 +357,19 @@ internal const val END_PAGE = "end-page"
 /** The foundation-done mark heading its end page, for tests: it must be on the first screen (#1530). */
 internal const val END_FOUNDATION = "end-foundation"
 
+/** Over the easy read's button at the day's stop (#1634). */
+internal const val EASY_READ_WHY = "Reading what you know helps it stick."
+
+/** The easy read's button at the day's stop: "Read The Wait · no new words" (#1634). */
+internal fun easyReadButton(e: ChapterEntry) = "Read ${storyChapter(e)} · no new words"
+
 private fun reviewLabel(review: Pace?) = "Review · ${review?.reviewsDue} due"
 
 /** A quiet way on under the end page's buttons: text alone, in the quieter ink. */
 @Composable
 private fun EndLink(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     TextButton(onClick = onClick, modifier = modifier) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 }
 

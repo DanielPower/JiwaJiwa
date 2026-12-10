@@ -1477,12 +1477,17 @@ class Repository internal constructor(
 
     /** The end page's Next ([nextAfter]) and, when it's past today's limit, Home's pick with nothing new. */
     fun endNext(now: Long): EndNext = onePath {
-        val (up, current) = homePicks(now, daysAway = 0)
+        val (up, current, nothingNew) = homePicks(now, daysAway = 0)
         val home = pickedChapter(up)
         val pace = pace(now)
         // At the day's stop, for new words or for today's reviews (#1611), Next stays the chapter you're on.
         if (current != null && pace.stopsBefore(current.newWords)) {
-            EndNext(current.item, overLimit = pace.over(current.newWords), nothingNew = home?.takeIf { it.story.id != current.item.story.id })
+            EndNext(
+                current.item,
+                overLimit = pace.over(current.newWords),
+                nothingNew = home?.takeIf { it.story.id != current.item.story.id },
+                easyRead = Suggest.easyRead(current, nothingNew)?.item,
+            )
         } else {
             EndNext(home, overLimit = false, nothingNew = null, warmUpsDone = warmUpsDone(up, storyPath(), clock().dayOf(now)))
         }
@@ -1490,9 +1495,16 @@ class Repository internal constructor(
 
     /**
      * Where a chapter's end page goes ([endNext]): [chapter], past today's limit when [overLimit], or [nothingNew] instead.
-     * [warmUpsDone] when it's a warm-up and today's are done, as Home's card says (#1147).
+     * [warmUpsDone] when it's a warm-up and today's are done, as Home's card says (#1147). [easyRead] at the day's
+     * stop, the one Home offers ([Suggest.easyRead]); it may be [chapter] itself.
      */
-    data class EndNext(val chapter: ChapterEntry?, val overLimit: Boolean, val nothingNew: ChapterEntry?, val warmUpsDone: WarmUpsDone? = null)
+    data class EndNext(
+        val chapter: ChapterEntry?,
+        val overLimit: Boolean,
+        val nothingNew: ChapterEntry?,
+        val warmUpsDone: WarmUpsDone? = null,
+        val easyRead: ChapterEntry? = null,
+    )
 
     /** The quiet line over a finish page's Next when it's the story that carries on from [chapter]'s ([StoryCatalog.continuesLine]). */
     fun continuesLine(chapter: ChapterEntry, next: ChapterEntry): String? = catalog.continuesLine(chapter.series, chapter.chapter, next.series)
@@ -1532,8 +1544,11 @@ class Repository internal constructor(
     /** What Home suggests: see [Suggest.next]. */
     private fun nextUp(now: Long, daysAway: Int): NextUp<ChapterEntry> = homePicks(now, daysAway).first
 
-    /** Home's card ([nextUp]) and the chapter it would lead with within today's limit ([Suggest.current]). */
-    private fun homePicks(now: Long, daysAway: Int): Pair<NextUp<ChapterEntry>, Candidate<ChapterEntry>?> {
+    /**
+     * Home's card ([nextUp]), the chapter it would lead with within today's limit ([Suggest.current]) and the
+     * best other chapter with nothing new.
+     */
+    private fun homePicks(now: Long, daysAway: Int): Triple<NextUp<ChapterEntry>, Candidate<ChapterEntry>?, Candidate<ChapterEntry>?> {
         val path = storyPath()
         val chapters = path.flatMap { it.chapters }
         val place = readerPlace()
@@ -1593,12 +1608,13 @@ class Repository internal constructor(
         }
         val pace = pace(now)
         val currentCandidate = current?.let { candidate(it, place, path) }
+        val easyCandidate = nothingNew?.let { candidate(it, place, path) }
         keepStop(now, pace, currentCandidate)
-        return Suggest.next(
+        val up = Suggest.next(
             pace,
             due = pace.reviewsDue,
             current = currentCandidate,
-            nothingNew = nothingNew?.let { candidate(it, place, path) },
+            nothingNew = easyCandidate,
             anyRead = chapters.any { it.read },
             daysAway = daysAway,
             overdue = pace.backlog && overdue(now),
@@ -1611,7 +1627,8 @@ class Repository internal constructor(
                     ?.first?.takeIf { c -> !c.ready && !c.warmUp }
             },
             alongside = alongside?.let { candidate(it, place, path) },
-        ) to currentCandidate
+        )
+        return Triple(up, currentCandidate, easyCandidate)
     }
 
     /**

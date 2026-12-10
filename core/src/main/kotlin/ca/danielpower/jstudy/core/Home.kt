@@ -24,7 +24,10 @@ data class Candidate<out T>(
     val added: Boolean = false,
     /** Whether you've read any chapter of its story. */
     val storyRead: Boolean = false,
-)
+) {
+    /** Reading it brings no new words and no lesson: an easy read. */
+    val easy get() = newWords == 0 && !teachesGrammar
+}
 
 enum class ReadKind {
     /** Nothing read yet: the first chapter. */
@@ -74,8 +77,8 @@ sealed interface NextUp<out T> {
 
     /**
      * Good for today: the chapter you're on, [tomorrow], would take you past today's new words and nothing is due
-     * (#1528). [orRead] is a chapter with nothing new for the "or" line, as the warm-ups' stop offers one more. When
-     * today's reviews took the day instead ([Pace.reviewsTookDay], #1611), [orRead] is [tomorrow] itself, to read now.
+     * (#1528). [orRead] is the easy read for the line under the card ([Suggest.easyRead], #1634), which may be
+     * [tomorrow] itself; with none it's [tomorrow], to read now, so Home never leaves nothing to tap (#1639).
      */
     data class Done<T>(val tomorrow: Candidate<T>?, val orRead: Candidate<T>? = null) : NextUp<T>
 
@@ -99,7 +102,7 @@ object Suggest {
     /**
      * Reviews first once they pile up past the nudge, then the chapter you're
      * on ([current]), unless it would take you past today's new-word limit:
-     * then a chapter with nothing new for you ([nothingNew]), then reviews, then nothing.
+     * then reviews, or with none due Good for today, a chapter with nothing new for you ([nothingNew]) beside either.
      * [due] is what a review session would show now; [anyRead] is whether
      * any chapter has been read, for the very first suggestion. Back after
      * [AWAY_DAYS] or more ([daysAway]), reviews come first too: what's slipping
@@ -125,19 +128,23 @@ object Suggest {
         }
         if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due, alongside?.takeIf { it.item != fits.item })
         // The day's soft stop, as the end page's ([Pace.stopsBefore], #1529): reviews if any are due, else Good for
-        // today with tomorrow's chapter. A chapter with nothing new is the "or" line, not the card (#1528).
-        // Stopped by today's reviews alone (#1611), the chapter itself is the "or" line, as it adds no more than the day allows.
+        // today with tomorrow's chapter. A chapter with nothing new is the "or" line, not the card (#1528); with none,
+        // tomorrow's chapter is, to read now, as it's never locked (#1639).
         if (current != null) {
-            val over = pace.over(current.newWords)
-            return if (due > 0) NextUp.Review(due, backlog = false, orRead = nothingNew, nextWouldPass = over)
-            // Held from an earlier new-word stop (#1620), the easy read stays the "or" line, and a chapter you're on
-            // with nothing new is never held back: with no other easy read, it's the "or" line itself, "or read … now".
-            else NextUp.Done(current, if (over || !pace.reviewsTookDay) nothingNew ?: current.takeIf { it.newWords == 0 } else current)
+            return if (due > 0) NextUp.Review(due, backlog = false, orRead = nothingNew, nextWouldPass = pace.over(current.newWords))
+            else NextUp.Done(current, easyRead(current, nothingNew) ?: current)
         }
         if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due)
         if (due > 0) return NextUp.Review(due, backlog = false, orRead = null)
         return if (waiting != null) NextUp.Waiting(waiting) else NextUp.AllRead
     }
+
+    /**
+     * The one easy read offered at the day's stop (#1634), by Home's Good for today and the end page alike: another
+     * story's chapter with nothing new ([nothingNew]), else the chapter you're on ([current]) when it's one. Never
+     * one with a new word or a lesson, as both screens say it has no new words.
+     */
+    fun <T> easyRead(current: Candidate<T>?, nothingNew: Candidate<T>?): Candidate<T>? = nothingNew ?: current?.takeIf { it.easy }
 
     /**
      * Home's card while kana are due: kana practice comes first, headed

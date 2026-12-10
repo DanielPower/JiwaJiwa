@@ -61,7 +61,7 @@ class EndStopLinksTest {
         compose.setContent { WithDefaultFonts { JStudyTheme(ThemeMode.LIGHT) { page?.let { StoryEnd(it, vm) } } } }
         val next = end.next!!
         val library = NextStep(next.storyId, "Rush hour", libraryStory = "rush-hour", libraryIntro = true)
-        return end.copy(pace = Pace(20, 20, 19, 50), next = next.copy(newWords = 3, branch = library, nothingNew = null))
+        return end.copy(pace = Pace(20, 20, 19, 50), next = next.copy(newWords = 3, branch = library, nothingNew = null, easyRead = null))
     }
 
     private fun show(state: Screen.StoryReader) {
@@ -103,6 +103,29 @@ class EndStopLinksTest {
     }
 
     @Test
+    fun `at the stop the easy read takes the button under Good for today, and Next stays a quiet link (#1634)`() {
+        val stop = stopPage()
+        val next = stop.next!!.copy(branch = null)
+        val easy = NextStep(next.storyId + 100, EASY_BUTTON)
+        show(stop.copy(next = next.copy(easyRead = easy, nothingNew = NextStep(easy.storyId, "or read The Wait · Easy read"))))
+        compose.onNodeWithText(EASY_READ_WHY).assertExists()
+        assertTrue(width(EASY_BUTTON) == width(GOOD_FOR_TODAY))
+        assertTrue(width(next.label) < width(EASY_BUTTON))
+        // One offer of the easy read, not the quiet link as well.
+        compose.onNodeWithText("or read The Wait · Easy read").assertDoesNotExist()
+
+        // When Next is the easy read, it's the one button, with no link beside it.
+        show(stop.copy(next = next.copy(newWords = 0, easyRead = NextStep(next.storyId, EASY_BUTTON)), pace = Pace(19, 20, 0, 50, stopShown = true)))
+        compose.onNodeWithText(EASY_BUTTON).assertExists()
+        compose.onNodeWithText(next.label).assertDoesNotExist()
+
+        // With no easy read, Next is the button as before and nothing is said.
+        show(stop.copy(next = next))
+        assertTrue(width(next.label) == width(GOOD_FOR_TODAY))
+        compose.onNodeWithText(EASY_READ_WHY).assertDoesNotExist()
+    }
+
+    @Test
     fun `past the last warm-up Good for today leads and Next is a button under it, never a lock (#1597)`() {
         val stop = stopPage()
         // Day one, every warm-up read: the chapter after them is for tomorrow, as the warm-ups' own stop says.
@@ -118,6 +141,7 @@ class EndStopLinksTest {
 
     private companion object {
         const val WHERE = "End stop"
+        const val EASY_BUTTON = "Read The Wait · no new words"
         const val REVIEW = "Review · 19 due"
         const val LIBRARY_LINK = "Now open in your Library: Rush hour"
     }
