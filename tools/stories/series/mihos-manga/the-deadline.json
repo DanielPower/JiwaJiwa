@@ -25,7 +25,7 @@
     [["ミホ|「送る前に、もう一回、全部読む！」", "\"Before I send it, I'm reading the whole thing once more!\""]],
     [["32ページ、全部読んだ。", "I read all 32 pages."]],
     [["一人で歌う主人公。", "The heroine, singing alone."], ["うるさいドラムと、静かなギター。", "A loud drummer, and a quiet guitarist."], ["三人のバンド。", "A band of three."]],
-    [["最後のページで、主人公が、ステージで笑っている。", "On the last page, the heroine is smiling on stage."], ["一番大事なページだ。", "The most important page."]],
+    [["最後のページで、主人公が、ステージで笑っている。", "On the last page, the heroine is smiling on stage.", {"senses": {"笑う": 2}}], ["一番大事なページだ。", "The most important page."]],
     [["ユキ|「…いいマンガだね。」", "\"…It's a good manga.\""]],
     [["ソラ|「主人公、かっこいい！」", "\"The heroine's so cool!\""], ["ミホ|「ユキのほうが、かっこいいよ。」", "\"Yuki's cooler.\""]],
     [["ソラ|「ミホさん、早く送らなきゃ！今日が締め切り！」", "\"Miho, you've got to send it, quick! The deadline's today!\""], ["ミホ|「うん！」", "\"Right!\""]],

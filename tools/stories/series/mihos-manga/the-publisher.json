@@ -14,7 +14,7 @@
     [["ミホ|「…すごい。」", "\"…Amazing.\""], ["ソラ|「ミホさん、大丈夫？」", "\"Miho, are you okay?\""], ["ミホ|「プロは、すごいね。」", "\"The pros are amazing.\""]],
     [["ミホ|「この絵、音が聞こえる。」", "\"You can hear this one.\""], ["ソラ|「…本当に。」", "\"…You really can.\""]],
     [["出版社の人が来た。", "Someone from the publisher came over."]],
-    [["佐藤|「マンガ、好きですか？」", "\"Do you like manga?\""], ["ミホ|「はい！私、この雑誌のコンテストに出ます！」", "\"Yes! I'm entering this magazine's contest!\""]],
+    [["佐藤|「マンガ、好きですか？」", "\"Do you like manga?\""], ["ミホ|「はい！私、この雑誌のコンテストに出ます！」", "\"Yes! I'm entering this magazine's contest!\"", {"senses": {"出る": 7}}]],
     [["佐藤|「そうですか。何を描くんですか？」", "\"Oh, are you? What are you drawing?\""]],
     [["ミホ|「バンドのマンガです！友達のバンドです。」", "\"A manga about a band! My friend's band.\""]],
     [["佐藤|「締め切りは、夏の最後の日までですよ。」", "\"The deadline is the last day of summer.\""], ["ミホ|「はい！頑張ります！」", "\"Yes! I'll do my best!\""]],
