@@ -373,7 +373,8 @@ internal const val EASY_READ_WHY = "Reading what you know helps it stick."
 /** The easy read's button at the day's stop: "Read The Wait · no new words" (#1634). */
 internal fun easyReadButton(e: ChapterEntry) = "Read ${storyChapter(e)} · no new words"
 
-private fun reviewLabel(review: Pace?) = "Review · ${review?.reviewsDue} due"
+/** "Review · 6 due", or "Review · 9 cards" with the words just read coming due too, as Home's card counts them (#1681). */
+private fun reviewLabel(review: Pace?) = "Review · ${review?.reviewsLabel}"
 
 /** A quiet way on under the end page's buttons: text alone, in the quieter ink. */
 @Composable

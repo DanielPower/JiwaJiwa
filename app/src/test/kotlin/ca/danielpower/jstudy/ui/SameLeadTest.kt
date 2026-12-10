@@ -106,7 +106,7 @@ class SameLeadTest {
         val (finishPage, home) = leads(finishing = "alpha/two") {
             assertTrue("not the stop with a few reviews due: $it", it.newToday + 3 > it.limit && it.reviewsDue > 0 && !it.backlog)
             // The finish page still offers them, under its main button.
-            compose.onNodeWithText("Review · ${it.reviewsDue} due").assertExists()
+            compose.onNodeWithText("Review · ${it.reviewsLabel}").assertExists()
         }
         assertEquals("$GOOD_FOR_TODAY, Beta 1 tomorrow", finishPage)
         assertEquals(REVIEWS, home)

@@ -132,8 +132,8 @@ class DayStopTest {
         assertEquals("The next chapter would take you past today's new words.", pace(0).today(25).line)
         assertNull(pace(20).today(0).line, "an easy read is never a reason to stop")
         // Today's reviews (#1611).
-        assertEquals("You've done a full day of reviews. The next chapter will keep for tomorrow.", pace(0, minutes = 21.5).today(4).line)
-        assertEquals("You've done a full day of reviews. The next chapter will keep for tomorrow.", pace(0, minutes = 1.0, day = 1).today(1).line)
+        assertEquals("You've done a full day's study. The next chapter will keep for tomorrow.", pace(0, minutes = 21.5).today(4).line)
+        assertEquals("You've done a full day's study. The next chapter will keep for tomorrow.", pace(0, minutes = 1.0, day = 1).today(1).line)
         assertEquals("20 new words is enough for one day. They'll stick better after a night's sleep.", pace(20, minutes = 20.0).today(4).line)
         assertNull(pace(0, minutes = 20.0).today(0).line)
         // Held (#1620): Next fits within the guide, so the line doesn't say it would pass it; past the guide it says so.
@@ -142,7 +142,7 @@ class DayStopTest {
         assertEquals("19 new words is enough for one day. They'll stick better after a night's sleep.", held.today(0).line)
         assertEquals(pace(19).today(3).line, held.today(3).line)
         assertNull(pace(0, shown = true).today(4).line)
-        assertEquals("You've done a full day of reviews. The next chapter will keep for tomorrow.", pace(0, minutes = 20.0, shown = true).today(0).line)
+        assertEquals("You've done a full day's study. The next chapter will keep for tomorrow.", pace(0, minutes = 20.0, shown = true).today(0).line)
         // The warm-ups' stop has a line of its own (the kana's), so none from the words.
         assertNull(pace(0).today(15, warmUps = true).line)
     }
@@ -172,9 +172,9 @@ class DayStopTest {
         assertEquals("19 new words is enough for one day. This one adds 1 more.", pace(19, shown = true).today(1).sheet)
         assertEquals(pace(19).today(3).sheet, pace(19, shown = true).today(3).sheet)
         // The day's time (#1611, #1655): the reviews' reason, as the finish page's line gives it, not the words'.
-        assertEquals("You've done a full day of reviews. This one adds 4 new words and will keep for tomorrow.", pace(0, minutes = 20.0).today(4).sheet)
-        assertEquals("You've done a full day of reviews. This one adds 1 new word and will keep for tomorrow.", pace(5, minutes = 20.0).today(1).sheet)
-        assertEquals("You've done a full day of reviews. This one adds 2 new words and will keep for tomorrow.", pace(5, minutes = 20.0, shown = true).today(2).sheet)
+        assertEquals("You've done a full day's study. This one adds 4 new words and will keep for tomorrow.", pace(0, minutes = 20.0).today(4).sheet)
+        assertEquals("You've done a full day's study. This one adds 1 new word and will keep for tomorrow.", pace(5, minutes = 20.0).today(1).sheet)
+        assertEquals("You've done a full day's study. This one adds 2 new words and will keep for tomorrow.", pace(5, minutes = 20.0, shown = true).today(2).sheet)
         // Past the guide the words are the reason, even after a full day, as on the finish page (#1649).
         assertEquals(pace(18).today(5).sheet, pace(18, minutes = 20.0).today(5).sheet)
         // It asks exactly where the stop comes before a chapter with new words, and its reason is the stop's.
@@ -184,7 +184,7 @@ class DayStopTest {
         }
         for (p in listOf(pace(19, shown = true), pace(0, minutes = 20.0), pace(20))) {
             val stop = p.today(3)
-            assertEquals(stop.reason == StopReason.REVIEWS, stop.sheet!!.startsWith("You've done a full day of reviews"))
+            assertEquals(stop.reason == StopReason.REVIEWS, stop.sheet!!.startsWith("You've done a full day's study"))
             if (stop.reason == StopReason.REVIEWS) assertEquals(stop.line!!.substringBefore(". "), stop.sheet!!.substringBefore(". "))
         }
     }
@@ -301,5 +301,31 @@ class DayStopTest {
         val easyNext = Candidate("Mountain Day 3", newWords = 0, teachesGrammar = false)
         assertEquals(NextUp.Done(easyNext, easyNext), Suggest.next(held, 0, easyNext, null, anyRead = true))
         assertEquals(NextUp.Done(easyNext, easy), Suggest.next(held, 0, easyNext, easy, anyRead = true))
+    }
+
+    @Test
+    fun `the day's time names the whole day's study, not its reviews`() {
+        // Hiragana only, day 11 (#1680): three chapters read and 8 minutes of reviews made the day's 20.
+        val day11 = Pace(9, 20, 6, 20, minutesToday = 26.6, readToday = true)
+        val stop = day11.today(4)
+        assertEquals(StopReason.REVIEWS, stop.reason)
+        assertEquals("You've done a full day's study. The next chapter will keep for tomorrow.", stop.line)
+        assertEquals("You've done a full day's study. This one adds 4 new words and will keep for tomorrow.", stop.sheet)
+        // The new words' reasons are as they were.
+        assertEquals("9 new words is enough for one day. The next chapter would take you past about 20 new words today. " +
+            "They'll stick better after a night's sleep.", day11.today(12).line)
+    }
+
+    @Test
+    fun `the Review button counts the cards the sitting takes, as its header does`() {
+        // Day 11 (#1681): 6 due and 3 words just read coming due in the next few minutes. The sitting's header leads with
+        // 9 learning and says "6 due now, plus 3 coming due", so the button says 9 too.
+        val day11 = Pace(9, 20, 6, 20, reviewsAhead = 3)
+        assertEquals("9 cards", day11.reviewsLabel)
+        assertEquals("6 due now, plus 3 coming due in the next few minutes.", StudySession.comingDueLine(9, StudySession.ComingDue(3, 0)))
+        // All due, it's the due count as before; with none due the sitting isn't offered, so the ones ahead don't count.
+        assertEquals("6 due", day11.copy(reviewsAhead = 0).reviewsLabel)
+        assertEquals("0 due", day11.copy(reviewsDue = 0).reviewsLabel)
+        assertEquals("1 due", reviewCards(1, 0))
     }
 }

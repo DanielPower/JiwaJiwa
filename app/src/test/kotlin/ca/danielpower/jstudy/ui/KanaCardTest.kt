@@ -115,10 +115,10 @@ class KanaCardTest {
         val easy9 = arrival9.copy(newWords = 0, teachesGrammar = false)
         val held = Pace(20, 20, 0, 20, minutesToday = 21.0, readToday = true, stopShown = true)
         val done = Suggest.next(held, 0, easy9, null, anyRead = true) as NextUp.Done
-        assertEquals("A full day of reviews, every review done", doneSub(done, held, null))
+        assertEquals("A full day's study, every review done", doneSub(done, held, null))
         assertEquals("Time left? Arrival 9 has no new words.", doneLineUnder(done))
         val heldDue = held.copy(reviewsDue = 3)
-        assertEquals("A full day of reviews, a few back for another look", reviewCardWhy(Suggest.next(heldDue, 3, easy9, null, anyRead = true), heldDue))
+        assertEquals("A full day's study", reviewCardWhy(Suggest.next(heldDue, 3, easy9, null, anyRead = true), heldDue))
     }
 
     private fun reviewCardWhy(next: NextUp<ChapterEntry>, pace: Pace) =
@@ -134,7 +134,7 @@ class KanaCardTest {
         // With an easy read the card is as it was, and so is a day its reviews filled (#1611).
         val easy = chapter("The Wait", 1, chapters = 1).copy(newWords = 0)
         assertEquals(check, doneSub(NextUp.Done(arrival9, easy), Pace(22, 20, 0, 20), check))
-        assertEquals("A full day of reviews, every review done", doneSub(stop, Pace(4, 20, 0, 20, minutesToday = 20.0, readToday = true), null))
+        assertEquals("A full day's study, every review done", doneSub(stop, Pace(4, 20, 0, 20, minutesToday = 20.0, readToday = true), null))
     }
 
     @Test

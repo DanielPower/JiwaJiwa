@@ -120,6 +120,7 @@ import ca.danielpower.jstudy.core.StopReason
 import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordDay
 import ca.danielpower.jstudy.core.CardsDue
+import ca.danielpower.jstudy.core.reviewCards
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.data.Dashboard
 import ca.danielpower.jstudy.data.RecentItem
@@ -322,11 +323,12 @@ private fun reviewTime(due: Int, sittingPace: SittingPace, cards: CardsDue) =
 
 /**
  * The "or" line's reviews under a chapter that leads: "review 25 due · About 6 minutes", the time as the review card
- * gives it ([reviewCardLine]), so a learner with no kana card in the morning still sees how long they take (#1659).
+ * gives it ([reviewCardLine]), so a learner with no kana card in the morning still sees how long they take (#1659), and
+ * the count as it does ([reviewCards], #1681).
  * Kana are never in it: while any are due, the kana card leads instead.
  */
 internal fun orReviewLine(due: Int, sittingPace: SittingPace, cards: CardsDue): String? =
-    if (due > 0) "review $due due" + DOT + reviewTime(due, sittingPace, cards) else null
+    if (due > 0) "review ${reviewCards(due, cards.ahead?.words ?: 0)}" + DOT + reviewTime(due, sittingPace, cards) else null
 
 /** A "·" that wraps with what follows it, so large text never leaves it at a line's end (#1575). */
 private const val DOT = " ·\u00A0"
@@ -810,7 +812,8 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             NextContent(
                 reviewsTag(d.pace, next.nextWouldPass, next.reason),
                 verdigris,
-                "Review ${next.due} due",
+                // What the sitting takes, the words just read coming due too, so 6 due isn't 9 cards once it opens (#1681).
+                "Review ${reviewCards(next.due, d.cardsDue.ahead?.words ?: 0)}",
                 reviewCardLine(next, d.reviewsLater, d.pace, d.sittingPace, d.cardsDue),
                 vm::startReview,
                 next.orRead?.let(::easyReadLine),
@@ -1347,16 +1350,19 @@ private fun WordsChart(history: List<WordDay>) {
 /** The finish page's own phrase: "are in" read as if the new words were in the review (#1641). */
 private const val TODAYS_NEW_WORDS = "That's today's new words"
 
-/** The review-day stop's reason in the finish page's words, as it's counted in minutes, not answers (#1655). */
-private const val FULL_DAY = "A full day of reviews"
-private const val FULL_DAY_LINE = "$FULL_DAY, a few back for another look"
+/**
+ * The day's-time stop's reason in the finish page's words, counted in minutes, not answers (#1655): kana, cards and
+ * reading together, so the whole day's, not its reviews' (#1680).
+ */
+private const val FULL_DAY = "A full day's study"
 
 /**
  * The heading over Home's reviews card at the day's stop: the new words, or when the day's time is what stopped it,
- * the reviews themselves, as its line says (#1663).
+ * where the reviews come, as its line says why (#1663). Not "Nearly done": after reading, the sitting is mostly the
+ * words just read, each asked more than once, and was 21 answers (#1681).
  */
 internal fun reviewsTag(pace: Pace, nextWouldPass: Boolean, reason: StopReason?) =
-    if (reviewsLine(pace, nextWouldPass, reason) == FULL_DAY_LINE) "Nearly done" else "${newWords(pace.newToday)} today"
+    if (reviewsLine(pace, nextWouldPass, reason) == FULL_DAY) "To end the day" else "${newWords(pace.newToday)} today"
 
 /**
  * The line under Home's reviews card when they lead for want of a chapter within today's new words (#1472), or
@@ -1364,10 +1370,11 @@ internal fun reviewsTag(pace: Pace, nextWouldPass: Boolean, reason: StopReason?)
  * [reason], the one the finish page gives (#1649); with no chapter to stop before, the reviews or the new words.
  */
 internal fun reviewsLine(pace: Pace, nextWouldPass: Boolean, reason: StopReason?) = when {
-    reason == StopReason.REVIEWS -> FULL_DAY_LINE
+    // Not "a few back for another look": after reading they're mostly words just met (#1681).
+    reason == StopReason.REVIEWS -> FULL_DAY
     pace.atLimit -> TODAYS_NEW_WORDS
     nextWouldPass -> "The next chapter would take you past today's new words"
-    reason == null && pace.reviewsTookDay -> FULL_DAY_LINE
+    reason == null && pace.reviewsTookDay -> FULL_DAY
     else -> TODAYS_NEW_WORDS
 }
 
