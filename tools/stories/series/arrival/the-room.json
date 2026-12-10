@@ -5,6 +5,6 @@
     [["ユキ|「ここ、アレックスの部屋。」", "\"This one's yours, Alex.\""], ["アレックス|「いい部屋だね！」", "\"Nice room!\""], ["ユキ|「大きくないよ。」", "\"It's not big.\""], ["アレックス|「いいよ、いいよ！」", "\"It's fine, it's fine!\""]],
     [["ユキ|「外は、きれいでしょ？」", "\"Nice view, though, right?\""], ["あ、電車だ！", "Oh, a train!"], ["ユキ|「駅、あっちだよ。」", "\"The station's just over there.\""]],
     [["アレックス|「ユキの部屋は？」", "\"Which one's yours?\""], ["ユキ|「あっち。」", "\"Down there.\""], ["ユキ|「よろしくね、アレックス。」", "\"Glad you're here, Alex.\""]],
-    {"note": "よろしく has no neat English match. Said on meeting someone, it asks them to treat you well from here on, like \"nice to meet you\" and \"I'm counting on you\" at once. It's also said when asking a favor."}
+    {"note": "よろしく has no neat English match: on meeting someone, it's \"nice to meet you\" and \"I'm counting on you\" at once. It's also said when asking a favor."}
   ]
 }
