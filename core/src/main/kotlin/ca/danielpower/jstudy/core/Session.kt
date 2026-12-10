@@ -88,7 +88,8 @@ data class Pace(
             held = holds,
             keep = stop && !stopShown,
             passes = over(adding),
-            line = endLine(words),
+            // The warm-ups' stop gives the kana's reason, so no line of the words', even while their stop holds (#1667).
+            line = if (warmUps) null else endLine(words),
             sheet = if (over(adding)) sheetLine(adding) else null,
             lead = lead,
             next = when {
@@ -201,7 +202,7 @@ data class DayStop(
     val keep: Boolean,
     /** Next would take today's new words past the limit: its label counts them, and opening it asks first. */
     val passes: Boolean,
-    /** The finish page's line over Next, the stop's reason (#1472, #1529). */
+    /** The finish page's line over Next, the words' or reviews' stop's reason (#1472, #1529); the warm-ups' has the kana's. */
     val line: String?,
     /** The over-limit sheet's line, shown before Next opens ([passes], #1527); null when it opens without asking. */
     val sheet: String?,

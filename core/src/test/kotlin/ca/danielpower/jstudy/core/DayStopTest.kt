@@ -6,7 +6,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.junit.jupiter.api.Disabled
 
 /**
  * The day's stop ([Pace.today]): every rule that decides whether Good for today shows, what leads on the finish page
@@ -232,7 +231,6 @@ class DayStopTest {
             }
     }
 
-    @Disabled("#1667: a warm-up's end page on a day the words' stop held shows the words' line beside the kana's")
     @Test
     fun `the warm-ups' stop never shows the words' line, even on a day the words' stop held`() {
         assertNull(pace(19, shown = true).today(0, warmUps = true).line)
