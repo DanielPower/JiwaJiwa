@@ -102,6 +102,17 @@ class KanaBreakTest {
     }
 
     @Test
+    fun `after a break with no row left to add, the stop offers nothing and says nothing`() {
+        // #1666: past the last warm-up the stop asks as if one more were on offer (#1638); after a break nothing new
+        // comes anyway, so there's neither a caution nor the break's own line.
+        val today = day + 2
+        val s = state(metOnDayOne, setOf(day))
+        assertTrue(s.away(today))
+        assertEquals(KanaOffer(0, KanaOffer.Kind.OPEN), s.stopOffer(today, 0))
+        assertEquals(null, s.stopOffer(today, 0).line)
+    }
+
+    @Test
     fun `checks that bring most of them back open the day's set in the same sitting`() {
         val today = day + 4
         val (after, done) = visit(state(metOnDayOne, setOf(day)), today)

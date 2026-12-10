@@ -589,6 +589,32 @@ class KanaDrillTest {
     private fun KanaState.today(on: Long = day) = todaysSets(on).map { it.kana }
 
     @Test
+    fun `a day with no new kana yet always brings in the next set whole, at every point of the course`() {
+        // #1666: whatever its size or lesson, the next set of the day's script comes on a day with none yet, so the
+        // course never stalls; more come with it only while the day stays at eight.
+        for (i in 1 until KanaCourse.sets.size) {
+            val state = none().copy(progress = KanaCourse.sets.take(i).flatMap { it.kana }.associateWith { KanaProgress(it, KanaStage.LEARNING, introducedDay = day - 3, lastDay = day - 3) })
+            val next = state.nextSet(day) ?: continue
+            val sets = state.todaysSets(day)
+            val label = "after ${KanaCourse.sets[i - 1].kana}"
+            assertEquals(next, sets.firstOrNull()?.kana, label)
+            assertTrue(sets.size == 1 || sets.sumOf { it.kana.size } <= KanaRules.NEW_PER_DAY, label)
+            assertTrue(sets.all { it.script == state.scriptOn(day) }, label)
+        }
+    }
+
+    @Test
+    fun `a set's intro says the scripts take turns only while the other has kana left`() {
+        // #1666: plain hiragana done and hiragana's voiced rows still to come, katakana's first day says so (#1501).
+        assertTrue(through("が").introLine("ア", day).endsWith("Katakana and hiragana now take turns by day: your next new kana are hiragana."))
+        // Every hiragana met already: katakana has every day, so there's no turn to explain.
+        val hiragana = KanaCourse.sets.filter { it.script == Script.HIRAGANA }.flatMap { it.kana }
+        val allHiragana = none().met(day - 3, hiragana)
+        assertEquals(Script.KATAKANA, allHiragana.scriptOn(day))
+        assertEquals(KanaCourse.introLine(row("ア")), allHiragana.introLine("ア", day))
+    }
+
+    @Test
     fun `a day brings the next set and the one after when both fit in eight`() {
         val h = row("は").kana
         val ma = row("ま").kana
