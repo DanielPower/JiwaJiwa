@@ -7,7 +7,7 @@
     [["大きい荷物を、持っている。", "Carrying a big bag."], ["冬なのに、汗がすごい。", "Dripping with sweat, in winter."]],
     [["その人が、私を見て、ちょっと笑った。", "He looked at me and smiled a little."]],
     [["アレックスだ。", "It was Alex."]],
-    [["嘘。", "No way."]],
+    [["嘘。", "No way.", {"senses": {"嘘": 4}}]],
     [["私は、マイクの前で、何も言えなかった。", "I stood at the mic and couldn't say a thing."]],
     [["去年の冬、駅で、アレックスは『来る！本当に！』って言った。", "Last winter, at the station, Alex said, 'I will! Really!'"], ["本当に、来た。", "And he really came."]],
     [["ダイチ|「…ユキ？」", "\"…Yuki?\""], ["リン|「…誰？」", "\"…Who's that?\""], ["ユキ|「…アレックス。」", "\"…Alex.\""]],

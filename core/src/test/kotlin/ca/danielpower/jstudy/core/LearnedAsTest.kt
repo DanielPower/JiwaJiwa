@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 /**
  * Words read whole for their own meaning but learned as another entry (#1362): 一緒 and 一緒に, すぐ and すぐに,
  * 一人 and 一人で, 本当 and 本当に, よろしく and よろしくお願いします are one word each for a learner, as are いい and
- * 良い, 何 read なに or なん (#1442), and お風呂 and 風呂 (#1564): so one new
+ * 良い, 何 read なに or なん (#1442), お風呂 and 風呂 (#1564), and 早い and 早く (#1566): so one new
  * word, one card and one allowance slot. The reading tests are skipped where the dictionary isn't built.
  */
 class LearnedAsTest {
@@ -26,6 +26,7 @@ class LearnedAsTest {
         Pair(1605820, "良い運転だ。", "良い", "いい天気だ。", "いい"),
         Pair(2846738, "村の人が、何人も来た。", "何", "何を食べる？", "何"),
         Pair(1500100, "風呂、空いたよ。", "風呂", "お風呂に入った。", "お風呂"),
+        Pair(1400150, "早く起きた。", "早く", "朝が早い。", "早い"),
     )
 
     @Test

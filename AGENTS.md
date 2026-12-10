@@ -205,7 +205,7 @@ Study and scheduling:
   No migration: a card made before stays an ordinary card. So are two
   entries that are one word in two readings (#1442): 良い is learned as いい,
   its changed forms too (よかった, 良く), and the dictionary's なん (何人) as
-  何. 風呂 is learned as お風呂, the stories' usual word (#1564).
+  何. 風呂 is learned as お風呂, the stories' usual word (#1564), and 早く as 早い (#1566).
 - A word usually written in kana shows "sometimes 何処" on its card's
   back and its word page, not on the card's front, where in week one it
   read as one more thing to learn (#1116); the line's room is kept so the

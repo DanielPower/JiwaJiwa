@@ -1,6 +1,7 @@
 {
   "title": "Drawing the band",
   "plot": "Miho goes to the studio to draw the band as they play; Rin says the heroine's face is wrong, because on stage Yuki always smiles, and Daichi wants to look cooler.",
+  "senses": {"早い": 2},
   "paragraphs": [
     [["話は、最後まで描けた。", "I've got the story drawn all the way to the end."], ["今は、絵をきれいにしている。", "Now I'm cleaning up the drawings."]],
     [["締め切りまで、もう時間がない。", "There's hardly any time left before the deadline."]],

@@ -3,7 +3,7 @@
   "plot": "The morning after the show, Alex says he's booked a hotel until a Monday next year; the house won't hear of it and gives him the floor beside the table, and Kenta asks loudly whether Yuki is his girlfriend.",
   "senses": {"横": 4, "彼女": 2},
   "paragraphs": [
-    [["ライブの次の朝、家は、いつもより静かだ。", "The morning after the show, the house was quieter than usual."], ["ユキは、みんなのコーヒーを入れている。", "Yuki was making coffee for everyone."], ["ミホは、昨日の夜、ユキの部屋で寝たから、まだ眠そうだ。", "Miho had spent the night in Yuki's room and still looked sleepy."]],
+    [["ライブの次の朝、家は、いつもより静かだ。", "The morning after the show, the house was quieter than usual."], ["ユキは、みんなのコーヒーを入れている。", "Yuki was making coffee for everyone.", {"senses": {"入れる": 7}}], ["ミホは、昨日の夜、ユキの部屋で寝たから、まだ眠そうだ。", "Miho had spent the night in Yuki's room and still looked sleepy."]],
     [["アレックスが、眠そうな顔で、ケンタの部屋から出た。", "Alex came out of Kenta's room, looking sleepy."], ["昨日の夜は、ケンタの部屋で寝た。", "He'd slept in there last night."]],
     [["アレックス|「ケンタの部屋、狭いね。」", "\"Your room's cramped, Kenta.\""], ["ケンタ|「ゲームが、三十くらいあるからね。」", "\"There's about thirty games in there.\""], ["アレックス|「ゲームの横で、寝ちゃったよ。」", "\"I ended up sleeping next to the games.\""]],
     [["ミホが、笑った。", "Miho laughed."]],

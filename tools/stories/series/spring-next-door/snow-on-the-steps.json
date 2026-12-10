@@ -29,7 +29,7 @@
     [["ソラ|「先生、ご飯は、ありますか？」", "\"Sensei, do you have any food in?\""], ["木村さん|「家には、卵しかない。」", "\"Nothing but eggs.\""]],
     [["ソラ|「卵だけ！？」", "\"Just eggs?!\""], ["ソラ|「じゃあ、今夜は、ミホさんと僕が作ります！」", "\"Then Miho and I will cook tonight!\""]],
     [["木村さん|「ユキちゃん、ケンタさん、来てくれて、ありがとう。」", "\"Yuki, Kenta, thank you for coming.\""], ["木村さん|「朝早く、ごめんね。」", "\"Sorry, so early in the morning.\""]],
-    [["ケンタ|「大丈夫です。今朝は、早く起きたかったんです。」", "\"It's fine. I wanted to get up early this morning anyway.\""], ["ユキ|「嘘でしょ。」", "\"Liar.\""]],
+    [["ケンタ|「大丈夫です。今朝は、早く起きたかったんです。」", "\"It's fine. I wanted to get up early this morning anyway.\""], ["ユキ|「嘘でしょ。」", "\"Liar.\"", {"senses": {"嘘": 4}}]],
     [["木村さんは、ちょっと笑ったけど、すぐ暗い顔になった。", "Kimura-san laughed a little, but his face soon fell."], ["木村さん|「春まで、家か。」", "\"Stuck at home until spring, then.\""], ["木村さん|「春まで休んだことは、一回もないな。」", "\"I've never once had to rest till spring.\""], ["木村さん|「マル、お腹すいてるかな。」", "\"I wonder if Maru's hungry.\""]],
     [["ユキ|「先生、私たちがいます。隣ですから。」", "\"Sensei, you've got us. We're right next door.\""], ["ケンタ|「俺も、ミホも、ソラも、いますよ。」", "\"And so are Miho and Sora and me.\""]]
   ]
