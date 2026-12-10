@@ -50,6 +50,7 @@ class SavedKeysTest {
         "GENRES_LIKED" to "genres_liked",
         "LIBRARY_OPENED" to "library_opened",
         "LIBRARY_INTRO" to "library_intro",
+        "FOUNDATION_DONE" to "foundation_done",
         "LIBRARY_NOTE" to "library_note",
         "KANA_KNOWN" to "kana_known",
         "KANA_SET_DAY" to "kana_set_day",

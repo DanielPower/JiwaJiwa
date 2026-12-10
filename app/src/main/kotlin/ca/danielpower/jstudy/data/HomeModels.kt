@@ -21,6 +21,7 @@ import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordDay
 import ca.danielpower.jstudy.core.WordsWait
 import ca.danielpower.jstudy.core.pathWaitsOnWords
+import ca.danielpower.jstudy.core.FoundationDone
 import ca.danielpower.jstudy.core.PathStart
 import ca.danielpower.jstudy.core.StoryPath
 import ca.danielpower.jstudy.core.ChapterEntry
@@ -122,6 +123,8 @@ data class Dashboard(
     val branchGenre: String? = null,
     /** The story on your path, when its next chapter waits on new words and Home offers another ([pathWaitsOnWords], #946). */
     val pathWaits: WordsWait? = null,
+    /** Once, after a chapter finished the foundation: the N5 stories done and what comes next (#1486). */
+    val foundationDone: FoundationDone? = null,
     /** The kana not practised yet, for romaji over the lesson card's title and Recent's chips (#1113, #1174); empty with neither. */
     val unreadKana: Set<String> = emptySet(),
     /** Set when today's warm-ups are done ([Suggest.warmUpsDone]): the card says "Good for today" instead (#1147). */

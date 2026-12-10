@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import ca.danielpower.jstudy.audio.SpokenLine
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.core.Finished
+import ca.danielpower.jstudy.core.FoundationDone
 import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.metBefore
 import ca.danielpower.jstudy.core.MasteryRules
@@ -347,6 +348,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         )
         val pace = repo.pace(at)
         // One path for all three, worked out after finishing, so the gate's count has this chapter's words.
+        var foundation: FoundationDone? = null
         val (steps, metBefore, firstWords) = repo.onePath {
             // The library stories this chapter opened are noted as opened now, for the library's "New" (#904).
             repo.libraryOpened(repo.storyPath(), at)
@@ -366,6 +368,8 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
             // Warm-ups teach no words, so the first chapter with words is the first card-making read (#1328).
             val firstWords = state.chapter?.read == false && repo.storyPath().flatMap { it.chapters }.none { it.read && it.story.id != story.id && !repo.isWarmUp(it.story) }
             val totals = finished?.let { state.chapter?.series?.let(repo::totals) }
+            // The foundation's end is said here and once on Home after (#1486).
+            foundation = if (finished == Finished.FOUNDATION) repo.foundationDone(path).also { repo.markFoundationDone() } else null
             Triple(Triple(next, rest, Triple(held, finished, totals)), metBefore, firstWords)
         }
         val (next, rest, heldFinished) = steps
@@ -376,7 +380,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
                 // Unless you've left it by now.
                 val open = _screen.value as? Screen.StoryReader
                 if (open == null || open.reading.story.id != story.id || open.impact != null) return@launchIo
-                _screen.value = open.copy(impact = impact.copy(firstWords = firstWords && impact.seen.isNotEmpty() && impact.known.isEmpty() && impact.mastered.isEmpty()), pace = pace, rest = rest, held = held, finished = finished, totals = totals, metBefore = metBefore)
+                _screen.value = open.copy(impact = impact.copy(firstWords = firstWords && impact.seen.isNotEmpty() && impact.known.isEmpty() && impact.mastered.isEmpty()), pace = pace, rest = rest, held = held, finished = finished, totals = totals, foundation = foundation, metBefore = metBefore)
                 refreshStory()
                 prefetchClips(open.next)
             }

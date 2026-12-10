@@ -175,6 +175,14 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             ) { Primary() }
             // The path's last story read: what's left is the library, which Next now goes to (#951).
             if (state.finished == Finished.PATH) Text(PATH_DONE, style = MaterialTheme.typography.bodyLarge)
+            // The foundation's end (#1486): the N5 stories done, what they did for you and what Next goes on to.
+            state.foundation?.let { done ->
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SectionLabel(done.title)
+                    Text(done.line, style = MaterialTheme.typography.bodyLarge)
+                    Text(done.nextLine, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             // The story's next chapter is locked, so Next goes elsewhere: say why, with the way to its lock sheet (#633, #1425).
             state.held?.let { held -> NextHeldLine(held) { vm.showWaiting(held.chapter) } }
             // Past today's limit Next is still the path's next, so say why its label counts new words (#994).

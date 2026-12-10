@@ -687,6 +687,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     fun tildeNoteShown() = readerFlow.tildeNoteShown()
     fun libraryIntroShown() = readerFlow.libraryIntroShown()
 
+    /** Home showed that the foundation is done (#1486): the next visit doesn't. */
+    fun foundationNoteShown() = launchIo { repo.foundationNoteShown() }
+
     /** The reader's settings menu opened: vertical text is no longer new. */
     fun readerMenuOpened() = readerFlow.readerMenuOpened()
 

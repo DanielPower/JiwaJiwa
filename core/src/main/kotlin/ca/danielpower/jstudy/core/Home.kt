@@ -692,7 +692,13 @@ enum class Finished {
     STORY,
 
     /** Its story, and with it every story on the path (the foundation and core): the library is where reading goes on. */
-    PATH;
+    PATH,
+
+    /**
+     * Its story, and with it the foundation, the N5 stories (#1486): the end of the intro path, said once. Only the chapter
+     * that does it, so a learner whose foundation was at their level, or passed over, isn't told on a later read.
+     */
+    FOUNDATION;
 
     companion object {
         /**
@@ -708,12 +714,57 @@ enum class Finished {
             // Chapters Home passes over count as done here too (#1294), or a learner they're left to never gets here.
             fun done(s: SeriesEntry, c: ChapterEntry) = c.read || c.atLevel && !c.added || c.keptDone || s.passedOver
             val pathDone = main(here) && path.filter(::main).all { s -> s.chapters.all { done(s, it) } }
+            // The foundation done now, and not before this chapter was: the same checkpoint the library's `foundation-end` is.
+            val foundation = path.filter { it.series.kind == StoryKind.FOUNDATION }
+            fun foundationDone(without: String?) = foundation.isNotEmpty() &&
+                foundation.all { s -> s.chapters.all { c -> if (c.chapter.story.id == without) c.atLevel && !c.added || c.keptDone || s.passedOver else done(s, c) } }
             return when {
                 pathDone -> PATH
+                here.series.kind == StoryKind.FOUNDATION && foundationDone(null) && !foundationDone(storyId) -> FOUNDATION
                 here.chapters.any { !it.read } || here.series.single -> null
                 else -> STORY
             }
         }
+    }
+}
+
+/**
+ * What the end page of the chapter that finishes the foundation ([Finished.FOUNDATION]) and Home after it say (#1486):
+ * the N5 stories done, what the learner did in them ([StoryTotals], from their own record) and what the path offers next.
+ * [levels] is whether JLPT levels are shown (#90): without, the N5 stories are the beginner stories, as setup names N5.
+ */
+data class FoundationDone(val totals: StoryTotals, val next: String?, val levels: Boolean) {
+    /** "N5 stories done". */
+    val title get() = "${if (levels) "N5" else "Beginner"} stories done"
+
+    /** "You've read the whole N5 path: 190 chapters, 1,050 words and 40 lessons." */
+    val line get() = "You've read the whole ${if (levels) "N5" else "beginner"} path: $counted."
+
+    /** "190 chapters, 1,050 words and 40 lessons", a zero part left out. */
+    val counted: String get() {
+        fun n(c: Int, one: String, many: String) = "${"%,d".format(java.util.Locale.ROOT, c)} ${if (c == 1) one else many}"
+        val parts = listOfNotNull(
+            n(totals.chapters, "chapter", "chapters"),
+            totals.words.takeIf { it > 0 }?.let { n(it, "word", "words") },
+            totals.lessons.takeIf { it > 0 }?.let { n(it, "lesson", "lessons") },
+        )
+        return if (parts.size == 1) parts[0] else parts.dropLast(1).joinToString(", ") + " and " + parts.last()
+    }
+
+    /**
+     * What comes next: the path's [next] story, the first of the core's (N4) still to read, and the Library; with the
+     * core read too, only the Library. Nothing promises stories not written yet.
+     */
+    val nextLine: String get() = when {
+        next == null -> "From here, read what you like from the Library."
+        levels -> "Next, $next starts the N4 stories, and the Library has more to read whenever you like."
+        else -> "Next, the path goes on with $next, and the Library has more to read whenever you like."
+    }
+
+    companion object {
+        /** The first core story in [path] with a chapter still to read, by title: what the path offers after the foundation. */
+        fun nextStory(path: List<SeriesEntry>): String? =
+            path.firstOrNull { s -> s.series.kind == StoryKind.CORE && s.chapters.any { !it.read && !(it.atLevel && !it.added) && !it.keptDone } && !s.passedOver }?.series?.title
     }
 }
 

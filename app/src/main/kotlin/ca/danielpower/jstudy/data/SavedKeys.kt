@@ -76,6 +76,8 @@ internal object SavedKeys {
     const val LIBRARY_OPENED = "library_opened"
     /** Set once the end page has said what the Library is and that its stories are optional (#1358). */
     const val LIBRARY_INTRO = "library_intro"
+    /** Finishing the foundation (#1486): "home" while Home is still to say so, "seen" once it has. */
+    const val FOUNDATION_DONE = "foundation_done"
     /** Whether Read's note about the library is still to show: "show" or "seen". */
     const val LIBRARY_NOTE = "library_note"
 
