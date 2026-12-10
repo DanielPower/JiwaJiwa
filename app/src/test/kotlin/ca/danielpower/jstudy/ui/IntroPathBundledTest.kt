@@ -208,8 +208,9 @@ class IntroPathBundledTest {
         walk.problems.forEach { println("review-load: $it") }
         broke?.let { println("review-load: the walk broke off: $it") }
         writeLoad(walk.loads, broke, seconds)
-        // The series is a gauge, but the stop holding for the day once shown (#1620) is a rule, checked every day.
-        assertEquals("review-load: ${walk.holdMisses.size} miss(es) of the day's stop holding\n" + walk.holdMisses.joinToString("\n"), emptyList<String>(), walk.holdMisses.toList())
+        // The series is a gauge, but the day's stop has rules, checked every day: it never comes before the day's first
+        // chapter (#1655), and once shown it holds (#1620).
+        assertEquals("review-load: ${walk.stopMisses.size} miss(es) of the day's stop rules\n" + walk.stopMisses.joinToString("\n"), emptyList<String>(), walk.stopMisses.toList())
     }
 
     /**
@@ -359,8 +360,11 @@ class IntroPathBundledTest {
     private inner class Walk(private val setup: Setup) {
         val out = StringBuilder()
         val problems = LinkedHashSet<String>()
-        /** Where the day's stop, once shown, didn't hold on a later finish page or Home that day (#1620): [problems] too. */
-        val holdMisses = LinkedHashSet<String>()
+        /**
+         * Where the day's stop came before any chapter was read that day (#1655), or once shown didn't hold on a later
+         * finish page or Home (#1620): [problems] too.
+         */
+        val stopMisses = LinkedHashSet<String>()
         // The finish pages at the stop, drawn to read their buttons ([EndPageGuard.buttons]); the first days' walks only.
         private val drawn by lazy { EndPageGuard(compose, vm) }
 
@@ -637,8 +641,10 @@ class IntroPathBundledTest {
                 (d.next as? NextUp.Review)?.let { it.nextWouldPass || !it.backlog && (d.pace.reviewsTookDay || d.pace.today(0).held) } == true
 
         /**
-         * Home in the first days: once the day's stop has shown, anywhere, Home keeps it for the rest of the day, through
-         * the evening's kana and whatever's read past it (#1597). Each morning from day 2, the card that leads says about
+         * Home in the first days: no stop of any kind before a chapter has been read that day, however long its kana and
+         * reviews took, as Jiwa Jiwa is reading-first (#1655); a finish page has always had one read. Once the day's stop
+         * has shown, anywhere, Home keeps it for the rest of the day, through the evening's kana and whatever's read past
+         * it (#1597). Each morning from day 2, the card that leads says about
          * how long it takes (#1547).
          */
         private fun firstDaysHome(d: Dashboard, kana: KanaCounts?) {
@@ -648,9 +654,11 @@ class IntroPathBundledTest {
             val shown = homeReason(d).takeIf { kana == null && homeShowsStop(d) }
             if (end != null && shown != null) {
                 reasonsCompared++
-                if (shown != end) missHold("Home gives the day's stop as ${shown.name.lowercase()}, the finish page of $lastRead as ${end.name.lowercase()}: ${describe(d)}")
+                if (shown != end) missStop("Home gives the day's stop as ${shown.name.lowercase()}, the finish page of $lastRead as ${end.name.lowercase()}: ${describe(d)}")
             }
             if (homeShowsStop(d)) {
+                // The walk's own count of chapters finished today, warm-ups too, not the app's record of them.
+                if (chaptersToday == 0) missStop("Home shows the day's stop before any chapter is read today: ${describe(d)}")
                 homeStop = true
                 if (d.warmUpsDone != null) warmUpStop = true
                 if (stopSince == null) {
@@ -666,7 +674,7 @@ class IntroPathBundledTest {
             } else if (stopSince != null && !(warmUpStop && nothingToStop(d.next))) {
                 // After the words' or reviews' stop, Home keeps Good for today with a 0-word chapter as its "or" line
                 // (#1620); leading with that chapter is what the hold fixed.
-                missHold("the day's stop is gone from Home, after $lastRead (shown since $stopSince): ${describe(d)}")
+                missStop("the day's stop is gone from Home, after $lastRead (shown since $stopSince): ${describe(d)}")
             }
             if (!morning) return
             morning = false
@@ -731,19 +739,19 @@ class IntroPathBundledTest {
                     val reviewsLead = end.pace?.today(words, warmUps = go.warmUpsDone != null)?.lead == StopLead.REVIEWS
                     val label = go.easyRead?.takeIf { !reviewsLead && it.storyId == go.storyId }?.label ?: go.label
                     val (main, nextUnder) = drawn.buttons(end, label)
-                    if (main != GOOD_FOR_TODAY && !main.startsWith("Review")) missHold("the finish page of $id at the day's stop leads with \"$main\", not $GOOD_FOR_TODAY")
-                    if (go.warmUpsDone == null && !nextUnder) missHold("the finish page of $id at the day's stop has no \"$label\" under $GOOD_FOR_TODAY")
+                    if (main != GOOD_FOR_TODAY && !main.startsWith("Review")) missStop("the finish page of $id at the day's stop leads with \"$main\", not $GOOD_FOR_TODAY")
+                    if (go.warmUpsDone == null && !nextUnder) missStop("the finish page of $id at the day's stop has no \"$label\" under $GOOD_FOR_TODAY")
                 }
             } else if (stopSince != null && !(warmUpStop && go != null && go.warmUpsDone == null && go.newWords == 0 && end.chapter?.warmUp != true)) {
                 // After the warm-ups' stop, Next adding no new words has nothing to stop for (#1529); after the words'
                 // or reviews' stop it holds whatever Next adds (#1620).
-                missHold("the day's stop is gone from the finish page of $id (shown since $stopSince): Next is ${go?.label}")
+                missStop("the day's stop is gone from the finish page of $id (shown since $stopSince): Next is ${go?.label}")
             }
         }
 
-        private fun missHold(s: String) {
+        private fun missStop(s: String) {
             problem(s)
-            if (!quiet) holdMisses += "$where: $s"
+            if (!quiet) stopMisses += "$where: $s"
         }
 
         /**

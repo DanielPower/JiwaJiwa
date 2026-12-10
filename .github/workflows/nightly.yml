@@ -89,9 +89,9 @@ jobs:
       - name: Build the dictionary
         run: python3 tools/dictionary/build_dictionary.py
 
-      # Days 1 to 7 from zero and from each of setup's other ways in: the day's stop on Home and every finish page, new
-      # kana against the day's allowance, Home's time each morning, katakana's first day and chapters in order
-      # (IntroPathBundledTest's first days).
+      # Days 1 to 7 from zero and from each of setup's other ways in: the day's stop on Home and every finish page, never
+      # before a chapter is read that day, new kana against the day's allowance, Home's time each morning, katakana's
+      # first day and chapters in order (IntroPathBundledTest's first days).
       - name: Walk a new learner's first week
         run: ./gradlew -Pbundled=required -PfirstDays=check :app:testDebugUnitTest --tests '*IntroPathBundledTest.first days*'
 
