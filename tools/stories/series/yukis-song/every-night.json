@@ -1,10 +1,9 @@
 {
-  "title": "Every night",
+  "title": "Sora: Every night",
   "plot": "Sora hears Yuki singing through the wall late every night, her voice getting rougher; she won't rest, and when Sora messages Alex, Alex asks him to look after her, for now.",
   "senses": {"遅い": 2},
   "paragraphs": [
     [["夜、遅い時間。", "Late at night."]],
-    {"note": "Sora tells this chapter and the next."},
     [["隣の部屋から、ユキさんの声が聞こえる。", "I can hear Yuki's voice from the room next door."], ["ボン、ボン。", "Boom, boom."], ["ベースの音も。", "Her bass, too."]],
     [["ユキさんは、毎晩、遅くまで歌っている。", "Yuki sings late into the night, every night."]],
     [["スタジオで練習して、家でも練習する。", "She practices at the studio, then practices at home."], ["ご飯も、ちょっとしか食べない。", "She hardly eats."]],
@@ -18,7 +17,7 @@
     [["ソラ|「ユキさん、声…」", "\"Yuki, your voice…\""], ["ユキ|「喉が、ちょっと。でも、大丈夫。」", "\"My throat's a little… But I'm fine.\""]],
     [["ユキさんは、笑った。", "Yuki smiled."], ["でも、疲れた顔だ。", "But she looked tired."]],
     [["ソラ|「水、どうぞ。」", "\"Here, some water.\""], ["ソラ|「夜のコーヒーは、だめ。アレックスさんが言ってた。」", "\"No coffee at night. Alex said so.\""]],
-    [["ユキさんは、ちょっと笑って、水を飲んだ。", "Yuki laughed a little and drank the water."]],
+    [["ユキさんは、水を飲んだ。", "Yuki drank the water."]],
     [["次の朝。", "The next morning."]],
     [["ケンタ|「…ユキ、夜、ずっと歌ってたね。」", "\"…Yuki, you were singing all night.\""]],
     [["ケンタ|「今日は、大事な仕事があるのに、寝られなかった。」", "\"I've got something important at work today, and I couldn't sleep.\""]],
