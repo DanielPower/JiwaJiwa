@@ -33,10 +33,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -62,6 +64,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.englishBeside
 import ca.danielpower.jstudy.core.Finished
+import ca.danielpower.jstudy.core.FoundationDone
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.StoryTotals
 import ca.danielpower.jstudy.core.Headword
@@ -126,7 +129,10 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
         ) {
             val chapter = state.chapter
             // Read as it takes the stamp's place, or the stamping says nothing (#1151).
-            Column(Modifier.takesFocus(after = END_SETTLE_MS).semantics { heading() }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val foundation = state.foundation
+            // The foundation's end leads the page in place of the story's: below the word list it went unseen (#1530).
+            if (foundation != null) FoundationDoneHeading(foundation, Modifier.takesFocus(after = END_SETTLE_MS))
+            else Column(Modifier.takesFocus(after = END_SETTLE_MS).semantics { heading() }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 // A warm-up is named as Home names it, so it isn't taken for the stories' own Chapter 1.
                 // The story's last chapter says the story is finished, not just the chapter (#951).
                 if (chapter != null && state.finished != null) SectionLabel(endLabel(chapter.series.title))
@@ -181,14 +187,8 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             ) { Primary() }
             // The path's last story read: what's left is the library, which Next now goes to (#951).
             if (state.finished == Finished.PATH) Text(PATH_DONE, style = MaterialTheme.typography.bodyLarge)
-            // The foundation's end (#1486): the N5 stories done, what they did for you and what Next goes on to.
-            state.foundation?.let { done ->
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    SectionLabel(done.title)
-                    Text(done.line, style = MaterialTheme.typography.bodyLarge)
-                    Text(done.nextLine, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            // What Next goes on to after the foundation (#1486); the mark itself heads the page.
+            foundation?.let { Text(it.nextLine, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             // The story's next chapter is locked, so Next goes elsewhere: say why, with the way to its lock sheet (#633, #1425).
             state.held?.let { held -> NextHeldLine(held) { vm.showWaiting(held.chapter) } }
             // Past today's limit Next is still the path's next, so say why its label counts new words (#994).
@@ -249,6 +249,38 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
 }
 
 /**
+ * The head of the end page that finishes the foundation (#1486), said that once: a 済 seal, "N5 stories done" in
+ * the pine of things finished, and what you read to get there. The seal sits beside the title, and above it at
+ * large text, where the title needs the whole width; it's a mark, so it doesn't grow with the text.
+ */
+@Composable
+internal fun FoundationDoneHeading(done: FoundationDone, modifier: Modifier = Modifier) {
+    val large = largeText()
+    val size = if (large) 56.dp else 64.dp
+    val kanji = with(LocalDensity.current) { (size * 0.6f).toSp() }
+    @Composable fun Seal() = DoneSeal(size, kanji, Modifier.rotate(-6f))
+    @Composable fun Title(modifier: Modifier = Modifier) = Text(
+        done.title,
+        modifier = modifier.semantics { heading() },
+        style = MaterialTheme.typography.headlineSmall,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.washi.pine,
+    )
+    Column(modifier.testTag(END_FOUNDATION), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (large) {
+            Seal()
+            Title()
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Seal()
+                Title(Modifier.weight(1f))
+            }
+        }
+        Text(done.line, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/**
  * The topic the chapter brought in, its English under its title: beside a long one ("～てくれる / ～てあげる /
  * ～てもらう") it was left a letter's width and ran down the page, pushing Next off it (#1471). The title wraps
  * between its forms where it's wider than the screen.
@@ -271,6 +303,9 @@ internal const val END_PINNED = "end-pinned"
 /** The end page's main button in place, and the page that scrolls it, for tests: IntroPathBundledTest measures where they fall (#1495). */
 internal const val END_MAIN = "end-main"
 internal const val END_PAGE = "end-page"
+
+/** The foundation-done mark heading its end page, for tests: it must be on the first screen (#1530). */
+internal const val END_FOUNDATION = "end-foundation"
 
 /** The end page's reviews button, the main one when a backlog past the review nudge leads. */
 @Composable
