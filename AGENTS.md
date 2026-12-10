@@ -155,7 +155,9 @@ Study and scheduling:
   answer a line under it says why it's more than Home said: "14 due now,
   plus 5 coming due in the next few minutes." (core
   `StudySession.comingDueLine`, #1397; Home's card stays on the due count,
-  as counting the window would offer a card #1291 left for later).
+  as counting the window would offer a card #1291 left for later). Home's
+  "About N minutes" does count the ones the tap will take ahead, mostly the
+  words just read, though its due count doesn't (#1635, `CardsDue.ahead`).
 - The review wait screen shows only when every card left is still in its
   learning steps (nothing new or due remains), so it has one job: "Next card
   in about 5 minutes" (hours past an hour, never 0), a line saying how many

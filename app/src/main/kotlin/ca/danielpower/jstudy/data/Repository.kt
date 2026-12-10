@@ -1199,20 +1199,34 @@ class Repository internal constructor(
     fun sittingPace(now: Long): SittingPace = kanaStore.sittingPace(now)
 
     /**
-     * The cards a sitting would open with now, by learning step ([CardsDue]): yesterday's new words are
-     * answered at each step, so they take more answers than a review (#1114).
+     * The cards due now, by learning step ([CardsDue]): yesterday's new words are answered at each step,
+     * so they take more answers than a review (#1114). With them, apart, the learning cards not due yet
+     * that a sitting would take ahead, as the words just read are (#1635).
      */
     fun cardSteps(now: Long): CardsDue {
         val settings = settings()
         val queue = queue(settings, clock(settings), now)
-        fun learning(state: CardState, steps: String) = store.count(
-            "SELECT COUNT(*) FROM card WHERE state = ? AND $steps AND suspended = 0 AND due_at <= ?",
+        fun learning(state: CardState, steps: String, after: Long, by: Long) = store.count(
+            "SELECT COUNT(*) FROM card WHERE state = ? AND $steps AND suspended = 0 AND due_at > ? AND due_at <= ?",
             state.value,
-            learningCountedBy(now),
+            after,
+            by,
         )
-        val stepped = learning(CardState.LEARNING, "step >= 1")
-        val relearning = learning(CardState.RELEARNING, "1")
-        return CardsDue(fresh = queue.newCards + queue.learning - stepped - relearning, stepped = stepped, settled = queue.reviews + relearning)
+        val counted = learningCountedBy(now)
+        val stepped = learning(CardState.LEARNING, "step >= 1", Long.MIN_VALUE, counted)
+        val relearning = learning(CardState.RELEARNING, "1", Long.MIN_VALUE, counted)
+        val taken = now + StudySession.LEARN_AHEAD_MILLIS
+        val steppedAhead = learning(CardState.LEARNING, "step >= 1", counted, taken)
+        return CardsDue(
+            fresh = queue.newCards + queue.learning - stepped - relearning,
+            stepped = stepped,
+            settled = queue.reviews + relearning,
+            ahead = CardsDue(
+                fresh = learning(CardState.LEARNING, "1", counted, taken) - steppedAhead,
+                stepped = steppedAhead,
+                settled = learning(CardState.RELEARNING, "1", counted, taken),
+            ),
+        )
     }
     fun kanaCounts(now: Long, state: KanaState = kanaState()): KanaCounts? = kanaStore.kanaCounts(now, state)
     fun kanaSession(now: Long, more: Boolean = false, withSet: Boolean = true, set: List<String>? = null): KanaSession =

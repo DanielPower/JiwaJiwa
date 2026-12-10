@@ -5,6 +5,8 @@ import androidx.test.core.app.ApplicationProvider
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.CardsDue
 import ca.danielpower.jstudy.core.Direction
+import ca.danielpower.jstudy.core.SittingPace
+import ca.danielpower.jstudy.core.StudySession
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
@@ -83,10 +85,28 @@ class LearningDueCountTest {
         learning(2, dueIn = 0, step = 1)
         learning(3, dueIn = -5 * 60_000L, state = CardState.RELEARNING)
         learning(4, dueIn = -86_400_000L, state = CardState.REVIEW, step = null)
-        // Not due yet, it's in none of them, as it isn't in the due count (#1297).
+        // Not due yet, it's in none of them, as it isn't in the due count (#1297), but apart as one taken ahead.
         learning(5, dueIn = 10 * 60_000L, step = 1)
         val steps = repo.cardSteps(now)
-        assertEquals(CardsDue(fresh = 1, stepped = 1, settled = 2), steps)
+        assertEquals(CardsDue(fresh = 1, stepped = 1, settled = 2, ahead = CardsDue(stepped = 1)), steps)
         assertEquals(repo.cardsDue(now), steps.words)
+    }
+
+    @Test
+    fun homesEstimateHasTheCardsASittingTakesAhead() {
+        // Words just read, due in a few minutes: the sitting asks them, so Home's time counts them (#1635).
+        learning(1, dueIn = -60_000L)
+        learning(2, dueIn = 60_000L)
+        learning(3, dueIn = 10 * 60_000L)
+        learning(4, dueIn = StudySession.LEARN_AHEAD_MILLIS, step = 1)
+        learning(5, dueIn = 5 * 60_000L, state = CardState.RELEARNING)
+        // Past the window, a sitting doesn't take it, and neither does the time.
+        learning(6, dueIn = StudySession.LEARN_AHEAD_MILLIS + 1)
+        val steps = repo.cardSteps(now)
+        assertEquals(CardsDue(fresh = 1, ahead = CardsDue(fresh = 2, stepped = 1, settled = 1)), steps)
+        assertEquals(1, repo.cardsDue(now))
+        // The same answers the sitting itself has left, every one Right.
+        val sure = SittingPace.DEFAULT.copy(cardSeconds = 60.0, cardMisses = 0.0)
+        assertEquals(repo.session(now).asksLeft(now), sure.minutes(null, steps.words, steps))
     }
 }
