@@ -52,10 +52,10 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
 
     // Where Back goes from a grammar page: the screen it was opened from.
     internal var beforeGrammar: Screen? = null
-    // The page the open story is on, and its first word, set from the main thread.
+    // The page the open story is on, and the reader's place there ([StoryPager]), set from the main thread.
     @Volatile internal var readerPage = 0
         private set
-    @Volatile private var readerFirst: Pair<Int, Int>? = null
+    @Volatile private var readerPlaceAt: Pair<Int, Int>? = null
     // Whether the open story's end has been reached.
     private var readingFinished = false
     // For the open path story: your mastery when it opened, and the words you
@@ -95,17 +95,12 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
     }
 
     fun setReaderStyle(style: ReaderStyle) {
-        // Turned the other way, the text opens again on the page with the word you were at.
-        val first = readerFirst
-        _screen.update {
-            when {
-                it is Screen.StoryReader && first != null -> it.copy(style = style, startAt = null, resumeAt = first)
-                it is Screen.StoryReader -> it.copy(style = style)
-                else -> it
-            }
-        }
+        _screen.update { if (it is Screen.StoryReader) it.copy(style = style) else it }
         launchIo { repo.setReaderStyle(style) }
     }
+
+    /** The reader as it's left for another screen, to come back to the same place. */
+    fun left(reader: Screen.StoryReader): Screen.StoryReader = reader.copy(startPage = readerPage, startAt = null, resumeAt = readerPlaceAt)
 
     /** A grammar page showed what ～ means: the next one folds it. The page in view keeps it open. */
     fun tildeNoteShown() {
@@ -218,24 +213,24 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
     fun openGrammar(pageId: Long) = launchIo {
         val screen = _screen.value
         if (screen !is Screen.StoryReader || screen.reading.lesson == null) {
-            beforeGrammar = if (screen is Screen.StoryReader) screen.copy(startPage = readerPage, startAt = null, resumeAt = null) else screen
+            beforeGrammar = if (screen is Screen.StoryReader) left(screen) else screen
         }
         showStory(pageId)
     }
 
     /**
-     * The page the open story has settled on, of [pages] counting the finish stamp's, and its [first] word
-     * (none on the stamp's page). For an unfinished chapter it's kept, so Home can come back to it.
+     * The page the open story has settled on, of [pages] counting the finish stamp's, and the reader's place
+     * [at] it: a word, or [ON_STAMP]. For an unfinished chapter the word is kept, so Home can come back to it.
      */
-    fun readerAt(page: Int, pages: Int, first: Pair<Int, Int>?) {
+    fun readerAt(page: Int, pages: Int, at: Pair<Int, Int>?) {
         readerPage = page
-        readerFirst = first
-        val state = _screen.value as? Screen.StoryReader ?: return
-        if (state.reading.lesson == null && state.reopens != null && first != null) saved[READER_AT] = intArrayOf(first.first, first.second)
-        if (state.reading.lesson != null || state.impact != null || state.reading.story.readAt != null) return
+        readerPlaceAt = at
         // The stamp's page isn't a place to come back to: the last page of text, seen just before it, is.
-        if (first == null) return
-        val place = ReaderPlace(state.reading.story.id, page, pages - 1, first)
+        val word = at?.takeIf { it != ON_STAMP } ?: return
+        val state = _screen.value as? Screen.StoryReader ?: return
+        if (state.reading.lesson == null && state.reopens != null) saved[READER_AT] = intArrayOf(word.first, word.second)
+        if (state.reading.lesson != null || state.impact != null || state.reading.story.readAt != null) return
+        val place = ReaderPlace(state.reading.story.id, page, pages - 1, word)
         viewModelScope.launch(Dispatchers.IO) { repo.saveReaderPlace(place) }
     }
 
@@ -246,7 +241,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         val style = repo.readerStyle()
         var startPage = 0
         var resumeAt: Pair<Int, Int>? = null
-        readerFirst = null
+        readerPlaceAt = null
         if (reading.lesson == null) {
             readingFinished = false
             masteryAtOpen = repo.masteries(reading.words.keys)

@@ -3,6 +3,7 @@ package ca.danielpower.jstudy.ui
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
@@ -119,7 +120,11 @@ class ChangesSaidTest {
     private fun pager(startPage: Int) = compose.setContent {
         WithDefaultFonts {
             JStudyTheme(ThemeMode.LIGHT) {
-                StoryPager(count = 3, reverse = false, startPage = startPage, onPageShown = {}, followPage = null, onFinish = {}) { Text("text") }
+                val place = remember { mutableStateOf<Pair<Int, Int>?>(null) }
+                StoryPager(
+                    firsts = listOf(0 to 0, 1 to 0), pageOf = { it.first }, place = place, reverse = false,
+                    startPage = startPage, onPageShown = { _, _ -> }, followPage = null, onFinish = {},
+                ) { Text("text") }
             }
         }
     }

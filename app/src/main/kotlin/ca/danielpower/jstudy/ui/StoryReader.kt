@@ -34,11 +34,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -198,8 +200,8 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     val spoken = line?.let { l -> voice.offset?.let { l.p to l.wordAt(it) } }
     // The first word on the page showing, where reading starts with nothing else to start from.
     var pageFirst by remember(reading.story.id) { mutableStateOf<Pair<Int, Int>?>(null) }
-    // The page showing, so a turn can clear the pane, and whether it's the stamp's.
-    var pageNow by remember(reading.story.id) { mutableStateOf<Int?>(null) }
+    // The reader's place on the page showing, so a turn can clear the pane, and whether it's the stamp's page.
+    var placeNow by remember(reading.story.id) { mutableStateOf<Pair<Int, Int>?>(null) }
     var onStamp by remember(reading.story.id) { mutableStateOf(false) }
     // Asked for the help, looked a word up or turned the page: at large text the pane's premise then makes way for it (#1438).
     var movedOn by remember(reading.story.id) { mutableStateOf(false) }
@@ -276,20 +278,22 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         }
         Unit
     }
-    val pageShown = { page: Int, pages: Int, first: Pair<Int, Int>? ->
-        vm.readerAt(page, pages, first)
+    val pageShown = { page: Int, pages: Int, first: Pair<Int, Int>?, at: Pair<Int, Int>? ->
+        vm.readerAt(page, pages, at)
         pageFirst = first
-        if (pageNow != null && pageNow != page) movedOn = true
+        // The place only moves when the page is turned, not when new text sizes number the pages afresh (#1526).
+        val turned = placeNow != null && placeNow != at
+        if (turned) movedOn = true
         // A word or sentence belongs to the page it was on. The first word opened on its own is page 1's only.
-        if ((pageNow != null && pageNow != page) || (intro && page != 0)) {
+        if (turned || (intro && page != 0)) {
             open = null
             note = null
             intro = false
         }
-        pageNow = page
+        // Turned by hand while stopped (or first shown): play starts from the new page.
+        if (placeNow != at && !voice.playing) vm.forgetPlaybackPlace()
+        placeNow = at
         onStamp = page == pages - 1
-        // Turned by hand while stopped: play starts from the new page.
-        if (!voice.playing) vm.forgetPlaybackPlace()
     }
     val anyOpen = open != null || note != null || menu || audio
     BackHandler(enabled = anyOpen, onBack = close)
@@ -495,48 +499,53 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                     onTildeShown = vm::tildeNoteShown,
                     modifier = Modifier.weight(1f).fillMaxWidth().then(tapToClear),
                 )
-            } else if (style.vertical && !reading.glossed) {
-                VerticalStory(
-                    reading = reading,
-                    size = style.size.toFloat(),
-                    family = style.font.family,
-                    selected = selected,
-                    lit = lit,
-                    washed = washed,
-                    spoken = spoken,
-                    follow = if (playing) spoken ?: line?.let { it.p to it.words.first } else null,
-                    onTap = { p, i -> tap(p to i) },
-                    onHold = { p, i -> hold(p to i) },
-                    openNote = note,
-                    onNote = tapNote,
-                    onBlank = close,
-                    onFinish = vm::finishStory,
-                    startPage = state.startPage,
-                    onPageShown = pageShown,
-                    modifier = Modifier.weight(1f).fillMaxWidth().then(tapToClear),
-                    startAt = state.startAt ?: state.resumeAt,
-                )
             } else {
-                HorizontalStory(
-                    reading = reading,
-                    size = style.size.toFloat(),
-                    family = style.font.family,
-                    selected = selected,
-                    lit = lit,
-                    washed = washed,
-                    spoken = spoken,
-                    follow = if (playing) spoken ?: line?.let { it.p to it.words.first } else null,
-                    onTap = { p, i -> tap(p to i) },
-                    onHold = { p, i -> hold(p to i) },
-                    openNote = note,
-                    onNote = tapNote,
-                    onBlank = close,
-                    onFinish = vm::finishStory,
-                    startPage = state.startPage,
-                    onPageShown = pageShown,
-                    modifier = Modifier.weight(1f).fillMaxWidth().then(tapToClear),
-                    startAt = state.startAt ?: state.resumeAt,
-                )
+                // The word you're at, kept however the text is set: across a new size, font or direction,
+                // and the app being rebuilt for the phone's text size (#1526).
+                val place = rememberSaveable(reading.story.id) { mutableStateOf(state.startAt ?: state.resumeAt) }
+                if (style.vertical && !reading.glossed) {
+                    VerticalStory(
+                        reading = reading,
+                        size = style.size.toFloat(),
+                        family = style.font.family,
+                        selected = selected,
+                        lit = lit,
+                        washed = washed,
+                        spoken = spoken,
+                        follow = if (playing) spoken ?: line?.let { it.p to it.words.first } else null,
+                        onTap = { p, i -> tap(p to i) },
+                        onHold = { p, i -> hold(p to i) },
+                        openNote = note,
+                        onNote = tapNote,
+                        onBlank = close,
+                        onFinish = vm::finishStory,
+                        startPage = state.startPage,
+                        onPageShown = pageShown,
+                        modifier = Modifier.weight(1f).fillMaxWidth().then(tapToClear),
+                        place = place,
+                    )
+                } else {
+                    HorizontalStory(
+                        reading = reading,
+                        size = style.size.toFloat(),
+                        family = style.font.family,
+                        selected = selected,
+                        lit = lit,
+                        washed = washed,
+                        spoken = spoken,
+                        follow = if (playing) spoken ?: line?.let { it.p to it.words.first } else null,
+                        onTap = { p, i -> tap(p to i) },
+                        onHold = { p, i -> hold(p to i) },
+                        openNote = note,
+                        onNote = tapNote,
+                        onBlank = close,
+                        onFinish = vm::finishStory,
+                        startPage = state.startPage,
+                        onPageShown = pageShown,
+                        modifier = Modifier.weight(1f).fillMaxWidth().then(tapToClear),
+                        place = place,
+                    )
+                }
             }
             if (state.impact == null) {
                 PlaybackBar(
@@ -665,9 +674,9 @@ internal fun HorizontalStory(
     onBlank: () -> Unit,
     onFinish: () -> Unit,
     startPage: Int,
-    onPageShown: (page: Int, pages: Int, first: Pair<Int, Int>?) -> Unit,
+    onPageShown: (page: Int, pages: Int, first: Pair<Int, Int>?, at: Pair<Int, Int>?) -> Unit,
     modifier: Modifier = Modifier,
-    startAt: Pair<Int, Int>? = null,
+    place: MutableState<Pair<Int, Int>?> = rememberSaveable { mutableStateOf<Pair<Int, Int>?>(null) },
 ) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
@@ -786,15 +795,15 @@ internal fun HorizontalStory(
         }
         val nameColor = speakerColor()
         val lineDp = with(density) { lineHeight.toDp() }
-        // The finish stamp has the last page to itself.
-        val count = pages.size + 1
         val pageOf = { (p, i): Pair<Int, Int> -> pages.indexOfFirst { page -> page.any { it.paragraph == p && i in it.words } }.takeIf { it >= 0 } }
         // The page with the word being read aloud, to turn to.
         val followPage = follow?.let(pageOf)
-        val shown = { page: Int ->
-            onPageShown(page, count, pages.getOrNull(page)?.firstOrNull()?.let { it.paragraph to it.words.first })
+        val firsts = remember(pages) { pages.map { page -> page.firstOrNull()?.let { it.paragraph to it.words.first } } }
+        val shown = { page: Int, at: Pair<Int, Int>? ->
+            // The finish stamp has the last page to itself.
+            onPageShown(page, pages.size + 1, firsts.getOrNull(page), at)
         }
-        StoryPager(count, reverse = false, startAt?.let(pageOf) ?: startPage, shown, followPage, onFinish) { page ->
+        StoryPager(firsts, pageOf, place, reverse = false, startPage, shown, followPage, onFinish) { page ->
             Column(Modifier.fillMaxSize().padding(horizontal = PAGE_PADDING_H, vertical = PAGE_PADDING)) {
                 val shownLines = pages.getOrNull(page).orEmpty()
                 shownLines.forEachIndexed { n, line ->

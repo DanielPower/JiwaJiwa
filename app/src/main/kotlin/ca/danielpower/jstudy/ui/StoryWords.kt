@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -31,9 +31,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -94,10 +96,21 @@ import kotlinx.coroutines.launch
 /** Japanese in a grammar page's lines from your stories, in sp. */
 internal const val STORY_LINE_SIZE = 20f
 
+/** The place in a story that's the finish stamp's page rather than a word of the text. */
+internal val ON_STAMP = -1 to -1
+
 /**
- * [count] pages to swipe between, with the page number under them. [reverse]
- * puts the next page on the left. It opens on [startPage], and tells
- * [onPageShown] each page it settles on, so a story can reopen where you were.
+ * A story's pages to swipe between, with the page number under them. [firsts]
+ * is the first word (paragraph and index) starting on each page of text, and
+ * [pageOf] the page a word is on. [reverse] puts the next page on the left.
+ *
+ * [place] is where the reader is: a word, or [ON_STAMP]. Only turning the
+ * page moves it. When the text falls into different pages (its size or font,
+ * the phone's text size), the pages open on the one now holding that word, not
+ * on the old page's number (#1526), and since the word stays put, changing
+ * back returns to the page you left. With no word it opens on [startPage].
+ * [onPageShown] hears each page it settles on, with the place.
+ *
  * The last page is the [FinishStamp], on its own so it isn't tapped by
  * mistake while reading; [page] draws the others. Once it's stamped the
  * pages stay put until the summary takes their place. The page before it has
@@ -106,19 +119,56 @@ internal const val STORY_LINE_SIZE = 20f
  */
 @Composable
 internal fun StoryPager(
-    count: Int,
+    firsts: List<Pair<Int, Int>?>,
+    pageOf: (Pair<Int, Int>) -> Int?,
+    place: MutableState<Pair<Int, Int>?>,
     reverse: Boolean,
     startPage: Int,
-    onPageShown: (Int) -> Unit,
+    onPageShown: (page: Int, at: Pair<Int, Int>?) -> Unit,
     followPage: Int?,
     onFinish: () -> Unit,
     page: @Composable (Int) -> Unit,
 ) {
-    val state = rememberPagerState(startPage.coerceIn(0, (count - 1).coerceAtLeast(0))) { count }
+    var stamped by rememberSaveable { mutableStateOf(false) }
+    // New pages get a new pager, which starts on the right one: moving the old one would show its page first.
+    key(firsts) {
+        PagesAt(firsts, pageOf, place, reverse, startPage, onPageShown, followPage, stamped, { stamped = true; onFinish() }, page)
+    }
+}
+
+/** [StoryPager] for one way of falling into pages. */
+@Composable
+private fun PagesAt(
+    firsts: List<Pair<Int, Int>?>,
+    pageOf: (Pair<Int, Int>) -> Int?,
+    place: MutableState<Pair<Int, Int>?>,
+    reverse: Boolean,
+    startPage: Int,
+    onPageShown: (page: Int, at: Pair<Int, Int>?) -> Unit,
+    followPage: Int?,
+    stamped: Boolean,
+    onStamped: () -> Unit,
+    page: @Composable (Int) -> Unit,
+) {
+    // The finish stamp has the last page to itself.
+    val count = firsts.size + 1
+    val state = remember {
+        val at = place.value
+        // Only a reader who was on the stamp opens on it.
+        val open = if (at == ON_STAMP) count - 1 else (at?.let(pageOf) ?: startPage).coerceIn(0, (count - 2).coerceAtLeast(0))
+        PagerState(currentPage = open) { count }
+    }
     val scope = rememberCoroutineScope()
     val shown by rememberUpdatedState(onPageShown)
-    var stamped by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(state) { snapshotFlow { state.settledPage }.collect { shown(it) } }
+    LaunchedEffect(state) {
+        snapshotFlow { state.settledPage }.collect { settled ->
+            val at = place.value
+            // Still the page with the word you're at: the place stays on that word, not the page's first.
+            val here = if (settled == count - 1) at == ON_STAMP else at != null && at != ON_STAMP && pageOf(at) == settled
+            if (!here) place.value = if (settled == count - 1) ON_STAMP else firsts.getOrNull(settled) ?: at
+            shown(settled, place.value)
+        }
+    }
     // Reading aloud turns the page when it reaches the next one.
     LaunchedEffect(followPage) {
         if (followPage != null && followPage != state.currentPage) state.animateScrollToPage(followPage)
@@ -136,10 +186,7 @@ internal fun StoryPager(
                     FinishStamp(
                         vertical = reverse,
                         stamped = stamped,
-                        onClick = {
-                            stamped = true
-                            onFinish()
-                        },
+                        onClick = onStamped,
                         // Said once its page has turned, as the Finish link that led here is gone (#1151).
                         modifier = if (state.settledPage == count - 1) Modifier.takesFocus() else Modifier,
                     )
