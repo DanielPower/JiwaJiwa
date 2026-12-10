@@ -17,7 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -118,6 +121,22 @@ internal class EndPageGuard(private val compose: ComposeContentTestRule, vm: App
             pinned != null -> null
             else -> "its main button is ${(bottom(main!!) - bottom(page)).roundToInt()} dp below the fold"
         }
+    }
+
+    /**
+     * Draws [end] at text size 1.0 and gives its main button's text, and whether a button reading [next] is on the
+     * page outside it that can be tapped, as the outlined Next under "Good for today" is at the day's stop, never locked (#1620).
+     */
+    fun buttons(end: Screen.StoryReader, next: String?): Pair<String, Boolean> {
+        compose.runOnIdle {
+            scale = 1f
+            shown = end
+        }
+        compose.waitForIdle()
+        val main = compose.onAllNodes(hasTestTag(END_MAIN) or hasAnyAncestor(hasTestTag(END_MAIN)), useUnmergedTree = true).fetchSemanticsNodes()
+            .flatMap { it.config.getOrNull(SemanticsProperties.Text).orEmpty().map { t -> t.text } }.joinToString(" ")
+        val under = next != null && compose.onAllNodes(hasText(next) and hasAnyAncestor(hasClickAction()) and !hasAnyAncestor(hasTestTag(END_MAIN)), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        return main to under
     }
 
     /**
