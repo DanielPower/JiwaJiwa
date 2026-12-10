@@ -437,7 +437,7 @@ class SessionTest {
         assertEquals("17 of about 20 words today", short.todayLine)
         assertTrue(short.stopsBefore(4))
         assertEquals(
-            "The next chapter would take you past today's new words, so 17 new words is enough for one day. They'll stick better after a night's sleep.",
+            "17 new words is enough for one day. The next chapter would take you past today's. They'll stick better after a night's sleep.",
             short.endLine(4),
         )
         // Within the limit there's nothing to say: a day may still end at about 20 (17 + 3).

@@ -1143,9 +1143,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   rule for the end page and Home (`Pace.stopsBefore`): Next would take today's
   new words past the limit, so the stop comes before the overshoot and a day
   may end at 17 of about 20. "Good for today" (Home) then leads the end page
-  over the stop's line ("The next chapter would take you past today's new
-  words, so 17 new words is enough for one day. They'll stick better after a
-  night's sleep.", or at the limit just "20 new words is enough…"), with Next
+  over the stop's line ("17 new words is enough for one day. The next
+  chapter would take you past today's. They'll stick better after a night's
+  sleep.", or at the limit just "20 new words is enough…"), with Next
   an outlined button under it and any reviews due under that. Nothing is ever
   locked by it. The meter reads "5 of about 20 words today" within the guide and "40 new words today" past it, never "40 of 20" (`Pace.todayLine`); the Read tab's heading for chapters with nothing new is "Easy reads" and Home's card "Next · Easy read", so neither contradicts "That's 21 new today" above it. An open chapter with nothing new is called "Easy read" everywhere it's labelled: Home, the Read cards, the story page, the end page's links and the reader's empty pane (#1131, JWJ Orchestrator); only a line under a grammar lesson says "no new words".
   Unlocked production cards in reviews fill what's left of the limit.

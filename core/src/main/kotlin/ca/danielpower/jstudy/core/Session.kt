@@ -58,7 +58,7 @@ data class Pace(val newToday: Int, val limit: Int, val reviewsDue: Int, val revi
         !stopsBefore(adding) -> null
         atLimit -> "${newWords(newToday)} is enough for one day. They'll stick better after a night's sleep."
         newToday == 0 -> "The next chapter would take you past today's new words."
-        else -> "The next chapter would take you past today's new words, so ${newWords(newToday)} is enough for one day. " +
+        else -> "${newWords(newToday)} is enough for one day. The next chapter would take you past today's. " +
             "They'll stick better after a night's sleep."
     }
 

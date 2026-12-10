@@ -603,7 +603,7 @@ class ScreenSemanticsTest {
         val end = composed as Screen.StoryReader
         assertEquals("3 of about 5 words today", end.pace!!.todayLine)
         compose.onNodeWithText(
-            "The next chapter would take you past today's new words, so 3 new words is enough for one day. They'll stick better after a night's sleep.",
+            "3 new words is enough for one day. The next chapter would take you past today's. They'll stick better after a night's sleep.",
         ).assertExists()
         // Next is still a button under Good for today, never a lock.
         compose.onNodeWithText(end.next!!.label).assertExists()
