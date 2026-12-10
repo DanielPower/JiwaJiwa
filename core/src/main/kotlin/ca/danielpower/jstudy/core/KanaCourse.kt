@@ -126,9 +126,6 @@ object KanaCourse {
         // Their examples use only kana taught by the h row, each with its romaji and English (#609).
         "は" to "Said \"wa\" when it marks the topic: あなたは (anata wa), “as for you”.",
         "へ" to "Said \"e\" when it means \"to\": いえへ (ie e), “to the house”.",
-        // The marks' examples are practice words (#285). っ has none: its lesson, just before, has きって (#1599).
-        "ッ" to "アレックス is arekkusu.",
-        "ー" to "ラーメン is raamen.",
         "ヲ" to "Said \"o\". Hardly ever seen.",
         "ヂ" to "Sounds like ジ. Very rare.",
         "ヅ" to "Sounds like ズ. Very rare.",
@@ -183,11 +180,11 @@ object KanaCourse {
                     val text = if (script == Script.HIRAGANA) hiragana else Kana.toKatakana(hiragana)
                     add(KanaUnit(text, script, romaji, note = notes[text]))
                 }
-                if (script == Script.HIRAGANA && group === basic) add(KanaUnit("っ", script, "small tsu", mark = true, note = notes["っ"]))
+                if (script == Script.HIRAGANA && group === basic) add(KanaUnit("っ", script, "small tsu", mark = true))
             }
             if (script == Script.KATAKANA) {
-                add(KanaUnit("ッ", script, "small tsu", mark = true, note = notes["ッ"]))
-                add(KanaUnit("ー", script, "long vowel", mark = true, note = notes["ー"]))
+                add(KanaUnit("ッ", script, "small tsu", mark = true))
+                add(KanaUnit("ー", script, "long vowel", mark = true))
                 for ((text, romaji) in loanSounds.flatten()) add(KanaUnit(text, script, romaji))
             }
         }
@@ -203,8 +200,8 @@ object KanaCourse {
      * and short, using only kana from its own set or the sets before it, so
      * it can be read when the set is new. A kana without one shows none: a
      * plain katakana (the katakana lesson pairs each with its hiragana), a
-     * sound with no everyday word, one with a note of its own (ぢ), or っ, whose
-     * lesson has its words.
+     * sound with no everyday word, one with a note of its own (ぢ), or a mark,
+     * whose set shows only its row (#1599).
      */
     val examples: Map<String, Pair<String, String>> = mapOf(
         "あ" to ("あお" to "blue"), "い" to ("いえ" to "house"), "う" to ("うえ" to "above"), "え" to ("え" to "picture"), "お" to ("おい" to "hey!"),
@@ -381,17 +378,12 @@ object KanaCourse {
      * worked out from the chart, so a kana that bends it is named: "The k
      * row: k + each vowel.", "The s row: s + each vowel, except し, said
      * shi.", "The k row with ゛: k becomes g.", "き and し with small ゃ ゅ ょ."
-     * Empty for っ's set: its lesson, just before, has said it all, so the
-     * intro is only its row (#1599).
+     * Empty for a mark's set (っ, ッ, ー), whose intro is only its row: っ and
+     * ー have just had their lesson, and ッ works as っ does (#1599).
      */
     fun introLine(set: KanaSet): String {
         val units = set.kana.mapNotNull { byText[it] }
-        if (units.singleOrNull()?.text == "っ") return ""
-        if (units.all { it.mark }) {
-            val line = units.joinToString(" and ") { if (it.text == "ー") "the dash ー" else "small ${it.text}" }.replaceFirstChar { it.uppercase() }
-            // ッ comes long after っ (#1374), so it's said what it is.
-            return if (units.singleOrNull()?.text == "ッ") "$line: katakana's っ, which doubles the next sound." else "$line."
-        }
+        if (units.all { it.mark }) return ""
         val first = units.first()
         val base = base(first.text)?.let { byText[it] }
         val line = when {

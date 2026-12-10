@@ -32,19 +32,34 @@ class KanaIntroTest {
         }
     }
 
-    // The full screen before it has explained small っ, with きて and きって to hear (#1599).
-    private fun assertOnlyTheRow(fontScale: Float) {
-        show("っ", fontScale)
-        compose.onNodeWithText("doubles the next sound").assertIsDisplayed()
-        compose.onAllNodesWithText("Small っ", substring = true).assertCountEquals(0)
-        compose.onAllNodesWithText("kitte", substring = true).assertCountEquals(0)
+    // The full screen before っ and ー has explained them, and ッ works as っ does (#1599).
+    private fun assertOnlyTheRow(kana: String, does: String, fontScale: Float) {
+        show(kana, fontScale)
+        compose.onNodeWithText(does).assertIsDisplayed()
+        // Nothing over or under the row repeats it, or gives an example word.
+        compose.onAllNodesWithText(does, substring = true).assertCountEquals(1)
+        for (gone in listOf("Small", "The dash", "kitte", "arekkusu", "raamen")) {
+            compose.onAllNodesWithText(gone, substring = true).assertCountEquals(0)
+        }
     }
 
     @Test
-    fun `small tsu's intro is only its row`() = assertOnlyTheRow(1f)
+    fun `small tsu's intro is only its row`() = assertOnlyTheRow("っ", "doubles the next sound", 1f)
 
     @Test
-    fun `small tsu's intro is only its row at text size 2`() = assertOnlyTheRow(2f)
+    fun `small tsu's intro is only its row at text size 2`() = assertOnlyTheRow("っ", "doubles the next sound", 2f)
+
+    @Test
+    fun `katakana small tsu's intro is only its row`() = assertOnlyTheRow("ッ", "doubles the next sound", 1f)
+
+    @Test
+    fun `katakana small tsu's intro is only its row at text size 2`() = assertOnlyTheRow("ッ", "doubles the next sound", 2f)
+
+    @Test
+    fun `the long vowel's intro is only its row`() = assertOnlyTheRow("ー", "makes a vowel long", 1f)
+
+    @Test
+    fun `the long vowel's intro is only its row at text size 2`() = assertOnlyTheRow("ー", "makes a vowel long", 2f)
 
     @Test
     fun `another set keeps its line over its rows`() {

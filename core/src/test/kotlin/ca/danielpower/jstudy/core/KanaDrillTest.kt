@@ -329,22 +329,19 @@ class KanaDrillTest {
         assertEquals("", lines[10])
         fun line(kana: String) = KanaCourse.introLine(row(kana))
         assertEquals("The h row: h + each vowel, except フ, said fu. Tap one to hear it.", line("ハ"))
-        assertEquals("Small ッ: katakana's っ, which doubles the next sound.", line("ッ"))
-        assertEquals("The dash ー.", line("ー"))
         assertEquals("Sounds from other languages. Tap one to hear it.", line("ファ"))
     }
 
     @Test
-    fun `small tsu's set is only its row, as its lesson just before explains it`() {
-        val set = row("っ")
-        assertEquals(KanaLesson.SMALL_TSU, set.lesson)
-        assertEquals(listOf("っ"), set.kana)
+    fun `a mark's set is only its row, with no line or example`() {
+        for (mark in listOf("っ", "ッ", "ー")) {
+            val set = row(mark)
+            assertEquals(listOf(mark), set.kana)
+            assertEquals("", KanaCourse.introLine(set), mark)
+            assertNull(KanaCourse.unit(mark)!!.note, mark)
+            assertNull(KanaCourse.examples[mark], mark)
+        }
         assertEquals("", through("っ").introLine("っ", day))
-        assertNull(KanaCourse.unit("っ")!!.note)
-        assertNull(KanaCourse.examples["っ"])
-        // ッ comes long after, with no lesson of its own, so it keeps both.
-        assertTrue(KanaCourse.introLine(row("ッ")).isNotEmpty())
-        assertEquals("アレックス is arekkusu.", KanaCourse.unit("ッ")!!.note)
     }
 
     @Test
