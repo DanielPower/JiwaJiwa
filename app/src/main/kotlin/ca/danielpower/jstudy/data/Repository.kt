@@ -391,6 +391,8 @@ class Repository internal constructor(
             limit = settings.newPerDay,
             reviewsDue = queue(settings, clock, now).total,
             reviewNudge = settings.reviewNudge,
+            // Word-card answers today, as the Review tab counts them: past the nudge they've taken the day (#1611).
+            reviewedToday = store.count("SELECT COUNT(*) FROM review_log WHERE day = ? AND kind = 0", today),
         )
     }
 
@@ -1453,8 +1455,10 @@ class Repository internal constructor(
     fun endNext(now: Long): EndNext = onePath {
         val (up, current) = homePicks(now, daysAway = 0)
         val home = pickedChapter(up)
-        if (current != null && pace(now).over(current.newWords)) {
-            EndNext(current.item, overLimit = true, nothingNew = home?.takeIf { it.story.id != current.item.story.id })
+        val pace = pace(now)
+        // At the day's stop, for new words or for today's reviews (#1611), Next stays the chapter you're on.
+        if (current != null && pace.stopsBefore(current.newWords)) {
+            EndNext(current.item, overLimit = pace.over(current.newWords), nothingNew = home?.takeIf { it.story.id != current.item.story.id })
         } else {
             EndNext(home, overLimit = false, nothingNew = null, warmUpsDone = warmUpsDone(up, storyPath(), clock().dayOf(now)))
         }

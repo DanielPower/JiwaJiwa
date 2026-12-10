@@ -1202,7 +1202,13 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   link like the easy read, so Good for today stays the clear end (#1531;
   a warm-up's stop too). With reviews due,
   Home's card is them, not Good for today: the stop is only about new words, so
-  the two screens differ there on purpose (#1542). Nothing is ever
+  the two screens differ there on purpose (#1542). A day of reviews stops
+  it too (#1611): once today's word-card answers reach one and a half
+  times the review nudge (`Pace.reviewsTookDay`, 75 at the default 50; off
+  at 0), the same stop holds before a chapter with new words (an easy read
+  is never held back), with "You've done a full day of reviews (75
+  answers). The next chapter will keep for tomorrow." on the end page and
+  Home's Good for today offering "or read Arrival 5 now" (Lesson Planner). Nothing is ever
   locked by it. The meter reads "5 of about 20 words today" within the guide and "40 new words today" past it, never "40 of 20" (`Pace.todayLine`); the Read tab's heading for chapters with nothing new is "Easy reads" and Home's card "Next · Easy read", so neither contradicts "That's 21 new today" above it. An open chapter with nothing new is called "Easy read" everywhere it's labelled: Home, the Read cards, the story page, the end page's links and the reader's empty pane (#1131, JWJ Orchestrator); only a line under a grammar lesson says "no new words".
   Unlocked production cards in reviews fill what's left of the limit.
 - The path starts at the first chapter with something new to you: a word

@@ -18,6 +18,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
+import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.KanaKnown
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.data.Repository
@@ -97,6 +98,24 @@ class SameLeadTest {
         }
         assertEquals("$GOOD_FOR_TODAY, Beta 1 tomorrow", finishPage)
         assertEquals(REVIEWS, home)
+    }
+
+    @Test
+    fun `after a day of reviews half again the review nudge`() {
+        start(reviewNudge = 2)
+        // Yesterday's words come due today and are each missed, then got, a day of reviews past one and a half times the nudge (#1611).
+        val now = System.currentTimeMillis()
+        read("alpha/one", now - day)
+        val cards = { fixture.store.cards("direction = ?", arrayOf(Direction.RECOGNITION.value.toString()), "id") }
+        val due = cards().filter { it.dueAt <= now }.map { it.id }.toSet()
+        for (card in cards().filter { it.id in due }) fixture.repo.answer(card, false, now)
+        for (card in cards().filter { it.id in due }) fixture.repo.answer(card, true, now)
+        val (finishPage, home) = leads(finishing = "alpha/two") {
+            assertTrue("the reviews didn't take the day, or some are due: $it", it.reviewsTookDay && it.reviewsDue == 0 && !it.over(3))
+        }
+        // Both stop for the day, though Next adds no more than the day's new words allow.
+        assertEquals("$GOOD_FOR_TODAY, Beta 1 tomorrow", finishPage)
+        assertEquals(finishPage, home)
     }
 
     @Test

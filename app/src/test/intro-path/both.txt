@@ -181,9 +181,9 @@ Day 12
     Read The Share House 15 · Cherry blossoms (share-house/spring): 3 new cards: 春 公園 桜; furigana on 19 of 21
     Home: lesson The Share House 16 · Hanami (3 new words, lesson や / ～たり) · or review 46 due
     Reviews (from the "or" line): 61 right, 15 wrong; done
-    Home: lesson The Share House 16 · Hanami (3 new words, lesson や / ～たり)
+    Home: Good for today · The Share House 16 tomorrow · or read The Share House 16 now
   19:00
-    Home: lesson The Share House 16 · Hanami (3 new words, lesson や / ～たり)
+    Home: Good for today · The Share House 16 tomorrow · or read The Share House 16 now
   End of day 12: 98 words started
 Day 13
   09:00
@@ -195,11 +195,11 @@ Day 13
     Read The Share House 18 · A call from home (share-house/a-call-from-home): lesson より / ～のほうが; 3 new cards: 電話 母 元気; furigana on 28 of 29
     Home: next Summer to Snow 1 · Summer (3 new words) · or review 42 due
     Reviews (from the "or" line): 62 right, 16 wrong; done, 1 learning left for later
-    Home: next Summer to Snow 1 · Summer (3 new words)
+    Home: Good for today · Summer to Snow 1 tomorrow · or read Summer to Snow 1 now
   19:00
-    Home: next Summer to Snow 1 · Summer (3 new words) · or review 1 due
-    Reviews (from the "or" line): 1 right, 0 wrong; done
-    Home: next Summer to Snow 1 · Summer (3 new words)
+    Home: Review 1 due · or start The Wait
+    Reviews: 1 right, 0 wrong; done
+    Home: Good for today · Summer to Snow 1 tomorrow · or read Summer to Snow 1 now
   End of day 13: 107 words started
 Day 14
   09:00
@@ -213,63 +213,89 @@ Day 14
     Read Summer to Snow 3 · The stalls (share-house/the-stalls): 3 new cards: 花火 あそこ あれ; furigana on 9 of 13
     Home: lesson Summer to Snow 4 · Fireworks (2 new words, lesson ～くなる / ～になる / ～く) · or review 9 due
     Reviews (from the "or" line): 18 right, 5 wrong; waits 1 min for 1 learning
-    Home: lesson Summer to Snow 4 · Fireworks (2 new words, lesson ～くなる / ～になる / ～く) · or review 1 due
+    Home: Review 1 due · or start The Wait
+    Reviews: 1 right, 0 wrong; done, 1 learning left for later
+    Home: Good for today · Summer to Snow 4 tomorrow · or read Summer to Snow 4 now
   19:00
-    Home: lesson Summer to Snow 4 · Fireworks (2 new words, lesson ～くなる / ～になる / ～く) · or review 1 due
-    Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
-    Home: lesson Summer to Snow 4 · Fireworks (2 new words, lesson ～くなる / ～になる / ～く)
+    Home: Review 1 due · or start The Wait
+    Reviews: 1 right, 0 wrong; done
+    Home: Good for today · Summer to Snow 4 tomorrow · or read Summer to Snow 4 now
   End of day 14: 116 words started
 Day 15
   09:00
     Home: Review 67 due (reviews first) · or keep reading Summer to Snow 4
-    Reviews: 82 right, 20 wrong; done, 1 learning left for later
-    Home: lesson Summer to Snow 4 · Fireworks (2 new words, lesson ～くなる / ～になる / ～く)
+    Reviews: 81 right, 20 wrong; done
+    Home: Good for today · Summer to Snow 4 tomorrow · or read Summer to Snow 4 now
     Read Summer to Snow 4 · Fireworks (share-house/fireworks): lesson ～くなる / ～になる / ～く; 2 new cards: なる 空; furigana on 20 of 23
-    Home: next Summer to Snow 5 · The fireworks photo (2 new words) · or review 2 due
+    Home: Review 2 due · or start The Wait
+    Reviews: 3 right, 1 wrong; done, 1 learning left for later
+    Home: Good for today · Summer to Snow 5 tomorrow · or read Summer to Snow 5 now
     Read Summer to Snow 5 · The fireworks photo (fireworks-photo/fireworks-photo): 2 new cards: 一緒に 何; furigana on 24 of 26
-    Home: lesson Summer to Snow 6 · Kenta's interview (3 new words, lesson から) · or review 5 due
+    Home: Review 2 due · or start The Wait
+    Reviews: 6 right, 1 wrong; done
+    Home: Good for today · Summer to Snow 6 tomorrow · or read Summer to Snow 6 now
     Read Summer to Snow 6 · Kenta's interview (share-house/kentas-interview): lesson から; 3 new cards: 会社 仕事 頑張る; furigana on 17 of 24
-    Home: next Summer to Snow 7 · Autumn (3 new words) · or review 8 due
-    Reviews (from the "or" line): 17 right, 4 wrong; done
-    Home: next Summer to Snow 7 · Autumn (3 new words)
+    Home: Review 3 due · or start The Wait
+    Reviews: 4 right, 2 wrong; waits 1 min for 1 learning
+    Home: Review 1 due · or start The Wait
+    Reviews: 1 right, 0 wrong; done, 1 learning left for later
+    Home: Good for today · Summer to Snow 7 tomorrow · or read Summer to Snow 7 now
   19:00
-    Home: next Summer to Snow 7 · Autumn (3 new words)
+    Home: Review 1 due · or start The Wait
+    Reviews: 1 right, 0 wrong; done
+    Home: Good for today · Summer to Snow 7 tomorrow · or read Summer to Snow 7 now
   End of day 15: 123 words started
 Day 16
   09:00
-    Home: Review 52 due (reviews first) · or keep reading Summer to Snow 7
-    Reviews: 64 right, 16 wrong; done
-    Home: next Summer to Snow 7 · Autumn (3 new words)
-    Read Summer to Snow 7 · Autumn (share-house/autumn): 3 new cards: 秋 寒い 帰る; furigana on 22 of 30
-    Home: next Summer to Snow 8 · A beautiful song (3 new words) · or review 3 due
+    Home: Review 55 due (reviews first) · or keep reading Summer to Snow 7
+    Reviews: 73 right, 18 wrong; done, 1 learning left for later
+    Home: Good for today · Summer to Snow 7 tomorrow · or read Summer to Snow 7 now
+    Read Summer to Snow 7 · Autumn (share-house/autumn): 3 new cards: 秋 寒い 帰る; furigana on 23 of 30
+    Home: Review 3 due · or start The Wait
+    Reviews: 7 right, 2 wrong; done, 1 learning left for later
+    Home: Good for today · Summer to Snow 8 tomorrow · or read Summer to Snow 8 now
     Read Summer to Snow 8 · A beautiful song (share-house/yukis-song): 3 new cards: 新しい 曲 歌う; furigana on 12 of 12
-    Home: next Summer to Snow 9 · Snow (3 new words) · or review 6 due
+    Home: Review 3 due · or start The Wait
+    Reviews: 6 right, 2 wrong; waits 1 min for 1 learning
+    Home: Review 1 due · or start The Wait
+    Reviews: 1 right, 0 wrong; done, 1 learning left for later
+    Home: Good for today · Summer to Snow 9 tomorrow · or read Summer to Snow 9 now
     Read Summer to Snow 9 · Snow (share-house/snow): 3 new cards: 冬 雪 来年; furigana on 23 of 26
-    Home: lesson Summer to Snow 10 · The last shift (3 new words, lesson ～じゃない) · or review 9 due
-    Reviews (from the "or" line): 20 right, 6 wrong; waits 1 min for 1 learning
-    Home: lesson Summer to Snow 10 · The last shift (3 new words, lesson ～じゃない) · or review 1 due
+    Home: Review 3 due · or start The Wait
+    Reviews: 7 right, 2 wrong; waits 1 min for 1 learning
+    Home: Review 1 due · or start The Wait
+    Reviews: 1 right, 0 wrong; done, 1 learning left for later
+    Home: Good for today · Summer to Snow 10 tomorrow · or read Summer to Snow 10 now
   19:00
-    Home: lesson Summer to Snow 10 · The last shift (3 new words, lesson ～じゃない) · or review 1 due
-    Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
-    Home: lesson Summer to Snow 10 · The last shift (3 new words, lesson ～じゃない)
+    Home: Review 1 due · or start The Wait
+    Reviews: 1 right, 0 wrong; done
+    Home: Good for today · Summer to Snow 10 tomorrow · or read Summer to Snow 10 now
   End of day 16: 132 words started
 Day 17
   09:00
-    Home: Review 65 due (reviews first) · or keep reading Summer to Snow 10
-    Reviews: 71 right, 17 wrong; done
-    Home: lesson Summer to Snow 10 · The last shift (3 new words, lesson ～じゃない)
+    Home: Review 73 due (reviews first) · or keep reading Summer to Snow 10
+    Reviews: 82 right, 20 wrong; done
+    Home: Good for today · Summer to Snow 10 tomorrow · or read Summer to Snow 10 now
     Read Summer to Snow 10 · The last shift (share-house/the-last-shift): lesson ～じゃない; 3 new cards: 最後 本当に 寂しい; furigana on 15 of 24
-    Home: next Summer to Snow 11 · Goodbye (3 new words) · or review 3 due
-    Read Summer to Snow 11 · Goodbye (share-house/goodbye): 3 new cards: 最初 同じ 空港; furigana on 27 of 44
-    Home: lesson New Housemate 1 · The new guy (3 new words, lesson ～んだ / ～の？) · or review 6 due
+    Home: Review 3 due · or start The Wait
+    Reviews: 6 right, 2 wrong; done, 1 learning left for later
+    Home: Good for today · Summer to Snow 11 tomorrow · or read Summer to Snow 11 now
+    Read Summer to Snow 11 · Goodbye (share-house/goodbye): 3 new cards: 最初 同じ 空港; furigana on 26 of 44
+    Home: Review 3 due · or start The Wait
+    Reviews: 6 right, 2 wrong; waits 1 min for 1 learning
+    Home: Review 1 due · or start The Wait
+    Reviews: 1 right, 0 wrong; done, 1 learning left for later
+    Home: Good for today · New Housemate 1 tomorrow · or read New Housemate 1 now
     Read New Housemate 1 · The new guy (new-housemate/the-new-guy): lesson ～んだ / ～の？; 3 new cards: 荷物 大学 いる; furigana on 18 of 32
-    Home: next New Housemate 2 · Sora: Alex's room (3 new words) · or review 9 due
-    Reviews (from the "or" line): 20 right, 6 wrong; waits 1 min for 1 learning
-    Home: next New Housemate 2 · Sora: Alex's room (3 new words) · or review 1 due
+    Home: Review 3 due · or start The Wait
+    Reviews: 7 right, 2 wrong; waits 1 min for 1 learning
+    Home: Review 1 due · or start The Wait
+    Reviews: 1 right, 0 wrong; done, 1 learning left for later
+    Home: Good for today · New Housemate 2 tomorrow · or read New Housemate 2 now
   19:00
-    Home: next New Housemate 2 · Sora: Alex's room (3 new words) · or review 1 due
-    Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
-    Home: next New Housemate 2 · Sora: Alex's room (3 new words)
+    Home: Review 1 due · or start The Wait
+    Reviews: 1 right, 0 wrong; done
+    Home: Good for today · New Housemate 2 tomorrow · or read New Housemate 2 now
   End of day 17: 141 words started
 
 First reading hidden in a story on day 7

@@ -700,6 +700,23 @@ class HomeTest {
     }
 
     @Test
+    fun `after a day of reviews, it's good for today with tomorrow's chapter to read now if wanted`() {
+        // #1611: the word-card answers today reached one and a half times the review nudge, so the day's time is spent.
+        val reviewed = Pace(4, 20, 0, 50, reviewedToday = 75)
+        assertEquals(NextUp.Done(ch5, orRead = ch5), Suggest.next(reviewed, 0, ch5, easy, anyRead = true))
+        // A few cards due again lead, as at the new-word stop, and the line doesn't blame new words.
+        assertEquals(NextUp.Review(3, backlog = false, orRead = easy, nextWouldPass = false), Suggest.next(reviewed.copy(reviewsDue = 3), 3, ch5, easy, anyRead = true))
+        // An easy read is never held back.
+        assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 0), Suggest.next(reviewed, 0, null, easy, anyRead = true))
+        // Past the new words as well, the new-word stop's easy read is the "or" line.
+        assertEquals(NextUp.Done(ch5, orRead = easy), Suggest.next(reviewed.copy(newToday = 18), 0, ch5, easy, anyRead = true))
+        // One answer short, the chapter leads as ever.
+        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 0), Suggest.next(reviewed.copy(reviewedToday = 74), 0, ch5, easy, anyRead = true))
+        // A backlog still leads with reviews.
+        assertTrue((Suggest.next(reviewed.copy(reviewsDue = 60), 60, ch5, easy, anyRead = true) as NextUp.Review).backlog)
+    }
+
+    @Test
     fun `with no open chapter to stop before, a chapter with nothing new still leads`() {
         assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 14), Suggest.next(pace(newToday = 20), 14, null, easy, anyRead = true))
     }

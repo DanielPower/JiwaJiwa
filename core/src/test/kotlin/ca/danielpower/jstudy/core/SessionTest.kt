@@ -470,11 +470,33 @@ class SessionTest {
     @Test
     fun `Home and the end page stop for the day by one rule`() {
         // Home's card leaves the chapter you're on for tomorrow exactly when the end page's Good for today leads (#1529).
-        for (newToday in 0..25) for (adding in 0..10) {
-            val pace = Pace(newToday, 20, 0, 50)
+        // Today's reviews taking the day stop it by the same rule (#1611).
+        for (newToday in 0..25) for (adding in 0..10) for (reviewed in listOf(0, 74, 75, 112)) {
+            val pace = Pace(newToday, 20, 0, 50, reviewedToday = reviewed)
             val home = Suggest.next(pace, 0, Candidate("next", newWords = adding, teachesGrammar = false), null, anyRead = true)
-            assertEquals(pace.stopsBefore(adding), home is NextUp.Done, "$newToday today, Next adds $adding")
+            assertEquals(pace.stopsBefore(adding), home is NextUp.Done, "$newToday today, Next adds $adding, $reviewed answers")
         }
+    }
+
+    @Test
+    fun `a day of reviews half again the review nudge stops the day before a chapter with new words`() {
+        // One and a half times the nudge: 75 answers at the default 50 (#1611).
+        val reviewed = Pace(0, 20, 0, 50, reviewedToday = 75)
+        assertTrue(reviewed.reviewsTookDay)
+        assertTrue(reviewed.stopsBefore(4))
+        // An easy read is never held back.
+        assertFalse(reviewed.stopsBefore(0))
+        assertNull(reviewed.endLine(0))
+        assertEquals("You've done a full day of reviews (75 answers). The next chapter will keep for tomorrow.", reviewed.endLine(4))
+        assertEquals("You've done a full day of reviews (2 answers). The next chapter will keep for tomorrow.", Pace(0, 20, 0, 1, reviewedToday = 2).endLine(1))
+        // Past the day's new words too, the new words are the reason given.
+        assertEquals(
+            "20 new words is enough for one day. They'll stick better after a night's sleep.",
+            Pace(20, 20, 0, 50, reviewedToday = 75).endLine(4),
+        )
+        // Short of the nudge nothing changes, and a nudge of 0 is off.
+        assertFalse(Pace(0, 20, 0, 50, reviewedToday = 74).stopsBefore(4))
+        assertFalse(Pace(0, 20, 0, 0, reviewedToday = 500).stopsBefore(4))
     }
 
     private fun learningAt(id: Long, dueAt: Long) =
