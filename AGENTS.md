@@ -255,31 +255,37 @@ Study and scheduling:
   family (one's own)", いえ "house; home (any house)", #1546), and 休み, whose dictionary English
   doesn't say "day off" ("day off; holiday; break (from work or school)", #1452),
   and the pairs the foundation card audit found (#1566): parents (父 "father
-  (usually my own)", お父さん "father; dad (anyone's)"), politeness (みんな
+  (usually my own)", お父さん "dad (anyone's)"), politeness (みんな
   "(everyday)", 皆さん "(polite)"), counting (一つ "one (counting things)",
-  apart from 一 "one; 1"), この, その, あの and どの "(before a noun)",
+  apart from 一 "one"), この, その, あの and どの "(before a noun)",
   distance with register (あっち "that way; over there (casual)", そちら
   "that direction (polite; near you)"), 暑い "hot (weather)" and 細い
-  "thin; slender (long and slim)", not "narrow", which 狭い asks,
+  "thin (long and slim)", not "narrow", which 狭い asks,
   and the near pairs (#1580: うん "(casual)" and はい "(polite)", 写真
-  "(taken with a camera)" and 絵 "(drawn or painted)"; `CardFrontsTest`
+  "photo" and 絵 "picture (drawn or painted)"; `CardFrontsTest`
   fails when a foundation card's question leads with a gloss another's
   has and neither has a note, but for the pairs it allows),
   and three words the stories use in two senses about equally, the card
-  asking one and its note naming the other: 前 "before; earlier;
-  previously (also: in front of)" and だめ "cannot; must not; not allowed
-  (also: no good, useless)", the senses met first, and 笑う "to laugh
+  asking one and its note naming the other: 前 "before (also: in
+  front of)" and だめ "not allowed (also: no good)", the senses met first, and 笑う "to laugh
   (also: to smile)", the one used most, though a smile is met first (the
   foundation pane audit, whose line pins give the other sense its lines),
   and four the path first meets in a use the card didn't ask (#1631,
   #1625): もう "already; yet; by now (also: more, as in once more)", in
-  English, as もう一回 would give the card away; 休む "to rest; to have a
-  break (also: to take a day off)", pinned in Yuki's Song 8, its day-off
+  English, as もう一回 would give the card away; 休む "to rest (also: to
+  take a day off)", pinned in Yuki's Song 8, its day-off
   lines pinned to that sense; 覚える "to remember (also: to memorize)"; and
-  いただきます "thank you (said before eating)",
+  いただきます "thank you (said before eating)".
+  Every foundation card leads with one plain meaning (#1656, `SenseNotes`,
+  where a note may be left out): the word a learner would say (曲 "song (a
+  piece of music)", 新しい "new", 寂しい "lonely", not the dictionary's
+  "new; novel; fresh"), a second only for another meaning the stories use
+  (早い "early; soon"), never a synonym, at most one short note with one
+  job (うまい "delicious (also: good at)"), and no "e.g.", "etc." or the
+  like; the pane keeps the other glosses after it. That holds
   unless a
-  chapter pins one gloss, shown as pinned both ways (浴びる "to dash over
-  oneself (e.g. water)", `stories/glosses.json`, #768); the word's
+  chapter pins one gloss, shown as pinned both ways (撮る "to take (a
+  photograph)", `stories/glosses.json`, #768); the word's
   page and the reader's pane keep it whole, the pinned gloss first. A use the reader's repairs
   give another sense shows that one in the pane, and on the end page when
   it's the chapter's first use: もう before one of something or ちょっと is

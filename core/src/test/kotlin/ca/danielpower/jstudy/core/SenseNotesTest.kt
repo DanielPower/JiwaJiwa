@@ -109,14 +109,14 @@ class SenseNotesTest {
         BundledStories.tools().let { tools ->
             val fronts = mapOf(
                 1497610L to "father (usually my own)", // 父
-                1002590L to "father; dad (anyone's)", // お父さん
+                1002590L to "dad (anyone's)", // お父さん
                 1582920L to "this (before a noun)", // この
                 1006830L to "that (near you, before a noun)", // その
-                1611020L to "why; what for (casual)", // なんで
+                1611020L to "why (casual)", // なんで
                 1483185L to "that way; over there (casual)", // あっち
                 1006780L to "that direction (polite; near you)", // そちら
                 1343460L to "hot (weather)", // 暑い
-                1295510L to "thin; slender (long and slim)", // 細い
+                1295510L to "thin (long and slim)", // 細い
                 1160820L to "one (counting things)", // 一つ
             )
             for ((id, front) in fronts) assertEquals(front, tools.cardQuestion(id), "word $id")
@@ -129,7 +129,7 @@ class SenseNotesTest {
         BundledStories.tools().let { tools ->
             val cards = mapOf(
                 1012480L to ("already; yet; by now (also: more, as in once more)" to "already; yet; by now"), // もう
-                1227560L to ("to rest; to have a break (also: to take a day off)" to "to rest; to have a break"), // 休む
+                1227560L to ("to rest (also: to take a day off)" to "to rest"), // 休む
                 1206050L to ("to remember (also: to memorize)" to "to remember"), // 覚える
                 1410800L to ("thank you (said before eating)" to "thank you"), // いただきます
                 1277450L to ("liked; to like (as in: I like X)" to "liked; to like"), // 好き (#1600)
