@@ -99,6 +99,9 @@ class RepositoryFixture(
 
     val repo = Repository(context, ::asset, random)
 
+    /** A new repository over the same saved progress, as the app has after a restart. */
+    fun reopened() = Repository(context, ::asset)
+
     /** The repository's progress database, for checking what was saved. */
     val store = repo.store
 

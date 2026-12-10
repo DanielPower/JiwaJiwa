@@ -130,7 +130,9 @@ object Suggest {
         if (current != null) {
             val over = pace.over(current.newWords)
             return if (due > 0) NextUp.Review(due, backlog = false, orRead = nothingNew, nextWouldPass = over)
-            else NextUp.Done(current, if (over) nothingNew else current)
+            // Held from an earlier new-word stop (#1620), the easy read stays the "or" line, and a chapter you're on
+            // with nothing new is never held back: with no other easy read, it's the "or" line itself, "or read … now".
+            else NextUp.Done(current, if (over || !pace.reviewsTookDay) nothingNew ?: current.takeIf { it.newWords == 0 } else current)
         }
         if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due)
         if (due > 0) return NextUp.Review(due, backlog = false, orRead = null)

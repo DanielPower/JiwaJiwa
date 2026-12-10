@@ -1194,7 +1194,11 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   #994), as it's Home's "or" line. The day's soft stop (#1487, #1529) is one
   rule for the end page and Home (`Pace.stopsBefore`): Next would take today's
   new words past the limit, so the stop comes before the overshoot and a day
-  may end at 17 of about 20. "Good for today" (Home) then leads the end page
+  may end at 17 of about 20. Once it has come it holds on both until the next
+  study day, whatever Next adds (#1620): an easy read from its "or" line that made
+  a chapter that fits Next lifted it for a chapter (Pace's `stopShown`, the
+  `stop_day` value, so a restart keeps it; not on a day with no new words yet
+  and no day of reviews, where only a chapter bigger than the whole limit stopped it). "Good for today" (Home) then leads the end page
   over the stop's line ("17 new words is enough for one day. The next
   chapter would take you past about 20 new words today. They'll stick better
   after a night's sleep.", naming the guide, #1598; or at the limit just "20 new words is enough…"), with Next
@@ -1205,8 +1209,8 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   the two screens differ there on purpose (#1542). A day of reviews stops
   it too (#1611): once today's word-card answers reach one and a half
   times the review nudge (`Pace.reviewsTookDay`, 75 at the default 50; off
-  at 0), the same stop holds before a chapter with new words (an easy read
-  is never held back), with "You've done a full day of reviews (75
+  at 0), the same stop comes before a chapter with new words (an easy read
+  isn't held back by it, though once the stop has come it holds, #1620), with "You've done a full day of reviews (75
   answers). The next chapter will keep for tomorrow." on the end page and
   Home's Good for today offering "or read Arrival 5 now" (Lesson Planner). Nothing is ever
   locked by it. The meter reads "5 of about 20 words today" within the guide and "40 new words today" past it, never "40 of 20" (`Pace.todayLine`); the Read tab's heading for chapters with nothing new is "Easy reads" and Home's card "Next · Easy read", so neither contradicts "That's 21 new today" above it. An open chapter with nothing new is called "Easy read" everywhere it's labelled: Home, the Read cards, the story page, the end page's links and the reader's empty pane (#1131, JWJ Orchestrator); only a line under a grammar lesson says "no new words".
