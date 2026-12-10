@@ -100,6 +100,29 @@ class KanaCardTest {
     }
 
     @Test
+    fun `Home names the stop's reason as the finish page does (#1649)`() {
+        // Case 1: 19 of about 20 and 75 review answers, and Arrival 9 adds 3, past the guide. The finish page blames
+        // the new words, and so does Home: under Good for today with an easy read, and on the reviews card.
+        val wait = chapter("The Wait", 1, chapters = 1).copy(newWords = 0, teachesGrammar = false)
+        val passing = Pace(19, 20, 0, 50, reviewedToday = 75)
+        assertEquals("19 new words, every review done", doneSub(Suggest.next(passing, 0, arrival9, wait, anyRead = true) as NextUp.Done, passing, null))
+        val due = passing.copy(reviewsDue = 3)
+        assertEquals("The next chapter would take you past today's new words", reviewCardWhy(Suggest.next(due, 3, arrival9, wait, anyRead = true), due))
+        // Case 2: at the limit after 75 answers, the stop held, and Next an easy read. The finish page says a full day of
+        // reviews, and so does Home, with or without reviews due; its "or" line is that chapter as the easy read.
+        val easy9 = arrival9.copy(newWords = 0, teachesGrammar = false)
+        val held = Pace(20, 20, 0, 50, reviewedToday = 75, stopShown = true)
+        val done = Suggest.next(held, 0, easy9, null, anyRead = true) as NextUp.Done
+        assertEquals("75 review answers today, every review done", doneSub(done, held, null))
+        assertEquals("Time left? Arrival 9 has no new words.", doneLineUnder(done.orRead!!))
+        val heldDue = held.copy(reviewsDue = 3)
+        assertEquals("75 review answers today, a few back for another look", reviewCardWhy(Suggest.next(heldDue, 3, easy9, null, anyRead = true), heldDue))
+    }
+
+    private fun reviewCardWhy(next: NextUp<ChapterEntry>, pace: Pace) =
+        (next as NextUp.Review).let { reviewsLine(pace, it.nextWouldPass, it.reason) }
+
+    @Test
     fun `at the word stop with no easy read, the card gives the reason before the check time (#1639)`() {
         val stop = NextUp.Done(arrival9, orRead = arrival9)
         val check = "A quick kana check at 12:02 PM"

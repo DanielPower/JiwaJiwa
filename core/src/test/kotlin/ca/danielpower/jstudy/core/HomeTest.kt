@@ -393,7 +393,7 @@ class HomeTest {
         assertFalse(BranchMention.fits(next, kanaLeads = false))
         // The same chapter isn't named twice, and past the day's limit the chapter with nothing new has no such line.
         assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 6), Suggest.next(pace(reviewsDue = 6), 6, ch5, easy, anyRead = true, alongside = ch5))
-        assertEquals(NextUp.Review(6, backlog = false, orRead = easy, nextWouldPass = true), Suggest.next(pace(newToday = 20, reviewsDue = 6), 6, ch5, easy, anyRead = true, alongside = other))
+        assertEquals(NextUp.Review(6, backlog = false, orRead = easy, nextWouldPass = true, reason = StopReason.NEW_WORDS), Suggest.next(pace(newToday = 20, reviewsDue = 6), 6, ch5, easy, anyRead = true, alongside = other))
     }
 
     @Test
@@ -685,7 +685,7 @@ class HomeTest {
     @Test
     fun `past today's limit, reviews come first and a chapter with nothing new is the or line`() {
         // The day's stop (#1528): Home's choices are as before, but the easy read is the "or" line, not the card.
-        assertEquals(NextUp.Review(14, backlog = false, orRead = easy, nextWouldPass = true), Suggest.next(pace(newToday = 18), 14, ch5, easy, anyRead = true))
+        assertEquals(NextUp.Review(14, backlog = false, orRead = easy, nextWouldPass = true, reason = StopReason.NEW_WORDS), Suggest.next(pace(newToday = 18), 14, ch5, easy, anyRead = true))
     }
 
     @Test
@@ -707,7 +707,7 @@ class HomeTest {
         assertEquals(NextUp.Done(ch5, orRead = easy), Suggest.next(reviewed, 0, ch5, easy, anyRead = true))
         assertEquals(NextUp.Done(ch5, orRead = ch5), Suggest.next(reviewed, 0, ch5, null, anyRead = true))
         // A few cards due again lead, as at the new-word stop, and the line doesn't blame new words.
-        assertEquals(NextUp.Review(3, backlog = false, orRead = easy, nextWouldPass = false), Suggest.next(reviewed.copy(reviewsDue = 3), 3, ch5, easy, anyRead = true))
+        assertEquals(NextUp.Review(3, backlog = false, orRead = easy, nextWouldPass = false, reason = StopReason.REVIEWS), Suggest.next(reviewed.copy(reviewsDue = 3), 3, ch5, easy, anyRead = true))
         // An easy read is never held back.
         assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 0), Suggest.next(reviewed, 0, null, easy, anyRead = true))
         // Past the new words as well, the new-word stop's easy read is the "or" line.
@@ -737,7 +737,7 @@ class HomeTest {
 
     @Test
     fun `past the limit with nothing new open, reviews are the only suggestion`() {
-        assertEquals(NextUp.Review(14, backlog = false, orRead = null, nextWouldPass = true), Suggest.next(pace(newToday = 20), 14, ch5, null, anyRead = true))
+        assertEquals(NextUp.Review(14, backlog = false, orRead = null, nextWouldPass = true, reason = StopReason.NEW_WORDS), Suggest.next(pace(newToday = 20), 14, ch5, null, anyRead = true))
         // Said so even short of the limit, so Home's card doesn't call today's new words in under "17 of about 20" (#1472).
         assertTrue((Suggest.next(pace(newToday = 17), 14, ch5, null, anyRead = true) as NextUp.Review).nextWouldPass)
     }

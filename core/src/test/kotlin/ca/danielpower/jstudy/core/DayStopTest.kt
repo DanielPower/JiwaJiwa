@@ -81,6 +81,11 @@ class DayStopTest {
         Case("reviews due within the limit", pace(17, due = 10), adding = 3, stopped = false),
         // No Next: reviews lead when any are due, else nothing does.
         Case("no Next, reviews due", pace(20, due = 10), adding = 0, stopped = false, lead = StopLead.REVIEWS, next = NextAs.NONE, reviews = ReviewsAs.MAIN, hasNext = false),
+        // Held with no Next: nothing to put under Good for today, and Home still holds it.
+        Case("held, no Next", pace(19, shown = true), adding = 0, stopped = true, reason = StopReason.NEW_WORDS, held = true, lead = StopLead.NONE, next = NextAs.NONE, easyRead = true, hasNext = false),
+        // The warm-ups' stop with reviews due: only a backlog leads over Good for today.
+        Case("warm-ups done, a few reviews due", pace(0, due = 10), adding = 0, stopped = true, reason = StopReason.WARM_UPS, warmUps = true),
+        Case("warm-ups done, a backlog", pace(0, due = 50), adding = 0, stopped = true, reason = StopReason.WARM_UPS, warmUps = true, lead = StopLead.REVIEWS, reviews = ReviewsAs.MAIN),
         Case("no Next, nothing due", pace(20), adding = 0, stopped = false, lead = StopLead.NONE, next = NextAs.NONE, hasNext = false),
     )
 
@@ -161,6 +166,27 @@ class DayStopTest {
             assertEquals(stop.stopped, home is NextUp.Done, label)
             assertEquals(stop.stopped, stop.lead == StopLead.GOOD_FOR_TODAY, label)
         }
+    }
+
+    @Test
+    fun `Home's card carries the finish page's reason, where both reasons apply too (#1649)`() {
+        val next = Candidate("Mountain Day 2", newWords = 3, teachesGrammar = false)
+        val easy = Candidate("Late Practice", newWords = 0, teachesGrammar = false)
+        // Case 1: 19 of about 20 and a full day of reviews; Next adds 3, past the guide. The new words win, as the
+        // finish page says.
+        val passing = pace(19, reviewed = 75, due = 3)
+        assertEquals(StopReason.NEW_WORDS, passing.today(3).reason)
+        assertEquals(StopReason.NEW_WORDS, (Suggest.next(passing, 3, next, easy, anyRead = true) as NextUp.Review).reason)
+        // Case 2: at the limit after a full day of reviews, the stop held and Next an easy read: the finish page says
+        // a full day of reviews, and so does Home's card.
+        val held = pace(20, reviewed = 75, shown = true, due = 3)
+        val easyNext = Candidate("Mountain Day 3", newWords = 0, teachesGrammar = false)
+        assertEquals(StopReason.REVIEWS, held.today(0).reason)
+        assertEquals(StopReason.REVIEWS, (Suggest.next(held, 3, easyNext, null, anyRead = true) as NextUp.Review).reason)
+        // With nothing due, Good for today offers that chapter as the easy read, as the finish page's button does (#1634).
+        assertEquals(NextUp.Done(easyNext, easyNext), Suggest.next(held.copy(reviewsDue = 0), 0, easyNext, null, anyRead = true))
+        // Reviews with no chapter to stop before give no stop reason.
+        assertNull((Suggest.next<String>(held, 3, null, null, anyRead = true) as NextUp.Review).reason)
     }
 
     @Test
