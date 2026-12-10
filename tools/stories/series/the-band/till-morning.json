@@ -23,7 +23,7 @@
     [["ソラが、一番疲れている。", "Sora is the most worn out of all."]],
     [["ユキ|「ソラ、ありがとう。」", "\"Thanks, Sora.\""], ["ソラ|「僕は、何もしてないけど…」", "\"I didn't really do anything, though…\""]],
     [["ユキ|「ソラが撮ったから、動画ができたんだよ。」", "\"There's a video because you filmed it.\""]],
-    [["ダイチ|「もし出られたら、ソラも一緒に、ラーメン！」", "\"If we get in, you're coming for ramen too, Sora!\""], ["ソラ|「…ラーメン…眠い…」", "\"…Ramen… so sleepy…\""]],
+    [["ダイチ|「もし出られたら、ソラも一緒に、ラーメン！」", "\"If we get in, you're coming for ramen too, Sora!\"", {"senses": {"出る": 7}}], ["ソラ|「…ラーメン…眠い…」", "\"…Ramen… so sleepy…\""]],
     [["みんなで、笑った。", "We all laughed."]]
   ]
 }

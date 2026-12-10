@@ -2,7 +2,7 @@
   "title": "The studio",
   "plot": "First practice in a rented studio: Daichi's drums drown out everything, and they play 'Snow' again and again until Yuki's voice can be heard.",
   "paragraphs": [
-    [["次の日の夜、三人でスタジオに来た。", "The next evening, the three of us came to a studio."], ["ダイチが借りたスタジオだ。", "Daichi rented it."], ["駅の前の、小さいビルにある。", "It's in a small building in front of the station."]],
+    [["次の日の夜、三人でスタジオに来た。", "The next evening, the three of us came to a studio."], ["ダイチが借りたスタジオだ。", "Daichi rented it."], ["駅の前の、小さいビルにある。", "It's in a small building in front of the station.", {"senses": {"前": 1}}]],
     [["ダイチ|「今夜は、ここで練習！」", "\"Tonight, we practice here!\""], ["リン|「…暑い。」", "\"…It's hot.\""]],
     [["スタジオは、本当に暑い。", "The studio really is hot."], ["夏だから。", "It's summer, after all."]],
     [["ダイチ|「じゃあ、『雪』から！」", "\"Okay, 'Snow' first!\""]],
@@ -22,7 +22,7 @@
     [["リンのギターが、私の声と一緒に歌う。", "Rin's guitar sings along with my voice."]],
     [["最後の『雪』は、楽しかった。", "The last 'Snow' was fun."]],
     [["ダイチ|「最高！このバンド、最高！」", "\"Amazing! This band is amazing!\""], ["リン|「…まだ。」", "\"…Not yet.\""]],
-    [["でも、リンも笑っていた。", "But Rin was smiling too."]],
+    [["でも、リンも笑っていた。", "But Rin was smiling too.", {"senses": {"笑う": 2}}]],
     [["夜、スタジオから帰った。", "Late at night, we left the studio."], ["外も、まだ暑い。", "It was still hot outside."]],
     [["手が疲れた。", "My hands were tired."], ["眠い。", "I was sleepy."], ["でも、楽しかった。", "But it was fun."]],
     [["私のバンドだ。", "My band."], ["友達のバンドじゃない。", "Not a friend's band."]]

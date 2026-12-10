@@ -9,7 +9,7 @@
     [["ダイチ|「エアコンが…休み…？」", "\"The air conditioner… is off…?\""]],
     [["スタジオは、本当に暑い。", "The studio is seriously hot."], ["でも、練習しなくちゃいけない。", "But we have to practice."]],
     [["『雪』をやった。", "We played 'Snow'."], ["夏の『雪』は、暑い。", "'Snow' in summer is hot."]],
-    [["ダイチの汗が、すごい。", "Daichi is sweating like crazy."], ["ダイチ|「暑い…俺、死にそう…」", "\"So hot… I'm dying…\""]],
+    [["ダイチの汗が、すごい。", "Daichi is sweating like crazy.", {"senses": {"すごい": 1}}], ["ダイチ|「暑い…俺、死にそう…」", "\"So hot… I'm dying…\""]],
     [["リン|「…死なない。」", "\"…You're not.\""]],
     [["リンが、外に出た。", "Rin went outside."], ["ダイチ|「リン、怒ったみたい…」", "\"Looks like Rin got mad…\""], ["ユキ|「怒ってないよ。」", "\"She didn't.\""]],
     [["リンが、スタジオに来た。", "Rin came back into the studio."], ["リンの手に、アイスがある。", "She has ice cream in her hands."], ["三人の、アイスだ。", "Ice cream for the three of us."]],

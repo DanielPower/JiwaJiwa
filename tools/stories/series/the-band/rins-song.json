@@ -8,7 +8,7 @@
     [["ダイチ|「ユキ、リン、怒ってるみたい…」", "\"Yuki, Rin seems angry…\""], ["ユキ|「怒ってないと思う。」", "\"I don't think she is.\""]],
     [["ダイチ|「でも、顔が怖い。」", "\"But her face is scary.\""]],
     [["今日は、ソラも来ている。", "Sora is here today too."]],
-    [["外で、音がする。", "There's a sound outside."], ["雨みたい。", "Sounds like rain."]],
+    [["外で、音がする。", "There's a sound outside.", {"senses": {"する": 7}}], ["雨みたい。", "Sounds like rain."]],
     [["ダイチ|「雨だ！俺、外に出たい！」", "\"Rain! I want to go out in it!\""], ["ユキ|「スタジオ、暑いからね。」", "\"Well, it's hot in here.\""]],
     [["リンが、一人でギターを弾いた。", "Rin played her guitar on her own."]],
     [["新しい曲だ。", "A new tune."], ["静かな曲。", "A quiet tune."], ["雨みたいな曲。", "A tune like the rain."]],
