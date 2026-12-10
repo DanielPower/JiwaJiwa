@@ -188,7 +188,10 @@ only reports).
   a sense's number or one of its glosses by the same rules. It sets that
   line's first use of the word only, overriding the chapter's pin and any
   repair there: the pane and, when it's the chapter's first use, the end
-  page show it. Cards don't take a line's pin. Don't use it in a warm-up.
+  page show it. Cards don't take a line's pin, but for one on another
+  kanji spelling of the entry, which a card first met there is headed
+  with (速い in 早い's entry, #1583): pin every line of such a spelling,
+  as `MetSenseTest` checks. Don't use it in a warm-up.
   The check fails if no word on the line is written that way, if it's
   more than one word, if the sense or gloss isn't the word's, or if the
   line already shows that sense and gloss (the stories' pin, a repair, or

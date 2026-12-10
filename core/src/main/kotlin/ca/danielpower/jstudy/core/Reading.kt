@@ -51,7 +51,8 @@ data class ReadingWord(
     val gloss: String? = null,
     /**
      * Whether [sense] comes from a pin on this one line (#888), not a token repair: it says what one line
-     * means, so a card never takes it from a first meeting ([MetWord.firstIn], #1035).
+     * means, so a card takes it from a first meeting only in another kanji spelling of the entry
+     * ([MetWord.meeting], #1035, #1583).
      */
     val linePin: Boolean = false,
     /**
