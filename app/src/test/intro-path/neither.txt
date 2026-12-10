@@ -215,10 +215,10 @@ Day 12
     Reviews (after kana): 41 right, 10 wrong; done, 1 learning left for later
     Home: next The Share House 8 · Game night (3 new words)
     Read The Share House 8 · Game night (share-house/game-night): 3 new cards: 負ける もう 一回; furigana on 9 of 12; romaji over 9 kana not practised (タ ゲ ー ム ゴ ミ ッ ス ヒ)
-    Home: next The Share House 9 · Kenta's side (2 new words) · or review 3 due
-    Read The Share House 9 · Kenta's side (kentas-side/kentas-side): 2 new cards: 俺 どれ; furigana on 13 of 19; romaji over 9 kana not practised (タ ゲ ー ム ヒ ッ ス ゴ ミ)
-    Home: lesson The Share House 10 · The manga shop (3 new words, lesson に) · or review 6 due
-    Read The Share House 10 · The manga shop (share-house/the-manga-shop): lesson に; 3 new cards: 休み マンガ 店; furigana on 11 of 13; romaji over 6 kana not practised (ゴ ミ マ ガ しゃ ホ)
+    Home: next The Share House 9 · Kenta: My side (2 new words) · or review 3 due
+    Read The Share House 9 · Kenta: My side (kentas-side/kentas-side): 2 new cards: 俺 どれ; furigana on 13 of 19; romaji over 9 kana not practised (タ ゲ ー ム ヒ ッ ス ゴ ミ)
+    Home: lesson The Share House 10 · Alex: The manga shop (3 new words, lesson に) · or review 6 due
+    Read The Share House 10 · Alex: The manga shop (share-house/the-manga-shop): lesson に; 3 new cards: 休み マンガ 店; furigana on 11 of 13; romaji over 6 kana not practised (ゴ ミ マ ガ しゃ ホ)
     Home: next The Share House 11 · Miho's pick (2 new words) · or review 9 due
     Reviews (from the "or" line): 19 right, 5 wrong; done, 1 learning left for later
     Home: next The Share House 11 · Miho's pick (2 new words)
@@ -356,8 +356,8 @@ Day 19
     Read Summer to Snow 11 · Goodbye (share-house/goodbye): 3 new cards: 最初 同じ 空港; furigana on 31 of 44; romaji over 2 kana not practised (ガ ボ)
     Home: lesson New Housemate 1 · The new guy (3 new words, lesson ～んだ / ～の？) · or review 3 due
     Read New Housemate 1 · The new guy (new-housemate/the-new-guy): lesson ～んだ / ～の？; 3 new cards: 荷物 大学 いる; furigana on 20 of 32; romaji over 3 kana not practised (ガ ナ ダ)
-    Home: next New Housemate 2 · Alex's room (3 new words) · or review 7 due
-    Read New Housemate 2 · Alex's room (new-housemate/alexs-room): 3 new cards: この 今 僕; furigana on 15 of 32; romaji over 5 kana not practised (ナ ダ じゃ ボ ベ)
+    Home: next New Housemate 2 · Sora: Alex's room (3 new words) · or review 7 due
+    Read New Housemate 2 · Sora: Alex's room (new-housemate/alexs-room): 3 new cards: この 今 僕; furigana on 15 of 32; romaji over 5 kana not practised (ナ ダ じゃ ボ ベ)
     Home: lesson New Housemate 3 · Kenta's suit (2 new words, lesson ～てもいい / ～てはいけない) · or review 10 due
     Reviews (from the "or" line): 20 right, 5 wrong; done, 1 learning left for later
     Home: lesson New Housemate 3 · Kenta's suit (2 new words, lesson ～てもいい / ～てはいけない)
@@ -493,7 +493,7 @@ Day 26
     Home: lesson New Housemate 21 · Yuki is angry (3 new words, lesson ～とき) · or review 1 due
     Read New Housemate 21 · Yuki is angry (new-housemate/yuki-is-angry): lesson ～とき; 3 new cards: なんで 怒る バカ; furigana on 21 of 47; romaji over 1 kana not practised (ド)
     Home: next New Housemate 22 · A call from Canada (3 new words) · or review 4 due
-    Read New Housemate 22 · A call from Canada (new-housemate/a-call-from-canada): 3 new cards: 動画 送る 緊張する; furigana on 14 of 49; romaji over 1 kana not practised (ダ)
+    Read New Housemate 22 · A call from Canada (new-housemate/a-call-from-canada): 3 new cards: 動画 送る 緊張する; furigana on 15 of 51; romaji over 1 kana not practised (ダ)
     Home: lesson New Housemate 23 · The day before (3 new words, lesson ～前に / ～た後で / ～てから) · or review 7 due
     Read New Housemate 23 · The day before (new-housemate/the-day-before): lesson ～前に / ～た後で / ～てから; 3 new cards: 忘れる 久しぶり 前; furigana on 25 of 53; romaji over 1 kana not practised (プ)
     Home: next New Housemate 24 · On stage (3 new words) · or review 10 due
@@ -526,7 +526,7 @@ Day 27
   End of day 27: kana 16 learning, 149 clear; 208 words started
 
 First reading hidden in a story on day 6
-Read as kana: ユキ day 9, アレックス day 13, ケンタ day 15, ラーメン day 17, コーヒー day 19, ミホ day 19, ゲーム day 25, ゴミ day 23, コンビニ day 26, ドア day 27
+Read as kana: ユキ day 9, アレックス day 13, ケンタ day 15, ラーメン day 17, コーヒー day 19, ミホ day 19, ゲーム day 25, ゴミ day 23, コンビニ day 26, バイト day 26, ドア day 27
 Arrival read by day 7
 ramen-night read by day 9
 share-house read by day 15

@@ -143,18 +143,18 @@ Day 10
     Read The Share House 7 · First shift (share-house/first-shift): lesson ～て / ～てください; 2 new cards: ちょっと 待つ; furigana on 11 of 13
     Home: next The Share House 8 · Game night (3 new words) · or review 34 due
     Read The Share House 8 · Game night (share-house/game-night): 3 new cards: 負ける もう 一回; furigana on 12 of 12
-    Home: next The Share House 9 · Kenta's side (2 new words) · or review 32 due
-    Read The Share House 9 · Kenta's side (kentas-side/kentas-side): 2 new cards: 俺 どれ; furigana on 18 of 19
-    Home: lesson The Share House 10 · The manga shop (3 new words, lesson に) · or review 31 due
+    Home: next The Share House 9 · Kenta: My side (2 new words) · or review 32 due
+    Read The Share House 9 · Kenta: My side (kentas-side/kentas-side): 2 new cards: 俺 どれ; furigana on 18 of 19
+    Home: lesson The Share House 10 · Alex: The manga shop (3 new words, lesson に) · or review 31 due
     Reviews (from the "or" line): 46 right, 11 wrong; done
-    Home: lesson The Share House 10 · The manga shop (3 new words, lesson に)
+    Home: lesson The Share House 10 · Alex: The manga shop (3 new words, lesson に)
   19:00
-    Home: lesson The Share House 10 · The manga shop (3 new words, lesson に)
+    Home: lesson The Share House 10 · Alex: The manga shop (3 new words, lesson に)
   End of day 10: 79 words started
 Day 11
   09:00
-    Home: lesson The Share House 10 · The manga shop (3 new words, lesson に) · or review 39 due
-    Read The Share House 10 · The manga shop (share-house/the-manga-shop): lesson に; 3 new cards: 休み マンガ 店; furigana on 12 of 13
+    Home: lesson The Share House 10 · Alex: The manga shop (3 new words, lesson に) · or review 39 due
+    Read The Share House 10 · Alex: The manga shop (share-house/the-manga-shop): lesson に; 3 new cards: 休み マンガ 店; furigana on 12 of 13
     Home: next The Share House 11 · Miho's pick (2 new words) · or review 37 due
     Read The Share House 11 · Miho's pick (share-house/mihos-pick): 2 new cards: じゃあ おもしろい; furigana on 14 of 16
     Home: lesson The Share House 12 · The bass upstairs (3 new words, lesson ～てる / ～ている) · or review 32 due
@@ -261,13 +261,13 @@ Day 17
     Read Summer to Snow 11 · Goodbye (share-house/goodbye): 3 new cards: 最初 同じ 空港; furigana on 32 of 44
     Home: lesson New Housemate 1 · The new guy (3 new words, lesson ～んだ / ～の？) · or review 6 due
     Read New Housemate 1 · The new guy (new-housemate/the-new-guy): lesson ～んだ / ～の？; 3 new cards: 荷物 大学 いる; furigana on 19 of 32
-    Home: next New Housemate 2 · Alex's room (3 new words) · or review 9 due
+    Home: next New Housemate 2 · Sora: Alex's room (3 new words) · or review 9 due
     Reviews (from the "or" line): 18 right, 5 wrong; waits 1 min for 1 learning
-    Home: next New Housemate 2 · Alex's room (3 new words) · or review 1 due
+    Home: next New Housemate 2 · Sora: Alex's room (3 new words) · or review 1 due
   19:00
-    Home: next New Housemate 2 · Alex's room (3 new words) · or review 1 due
+    Home: next New Housemate 2 · Sora: Alex's room (3 new words) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
-    Home: next New Housemate 2 · Alex's room (3 new words)
+    Home: next New Housemate 2 · Sora: Alex's room (3 new words)
   End of day 17: 139 words started
 
 First reading hidden in a story on day 7

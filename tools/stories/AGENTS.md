@@ -63,6 +63,18 @@ only reports).
 ## Conventions
 
 - Titles are English, with Japanese where it fits.
+- The lines without a name are the narrator's, and the reader's top bar shows
+  the chapter's title from its first page. So when a chapter is told in the
+  first person by someone other than the chapter before it, its title starts
+  with their name ("Sora: The flyers", "Kenta: My side"), and so does the
+  chapter where the usual narrator takes over again ("Yuki: The words",
+  "Alex: The manga shop"). A story's first chapter needs no name when its
+  `premise` says who tells it (Yuki's Song). Otherwise it has one when the
+  story before it on the path had another narrator ("Yuki: The drummer",
+  "Alex: First snow"), and a library story's first chapter always has one,
+  since it can be read at any time ("Sora: Right or left?"). A story told in
+  the third person (Kenta's First Job: ケンタは、会社に来た) names no one.
+  Don't add a 注 note only to say who's telling (#1478, #1488).
 - Speech is casual from the start: Alex and his friends talk the way friends
   do. Staff and strangers are polite, and です/ます come in as their own topic.
 - A quote from one of the cast starts with their name and a bar,

@@ -1,10 +1,9 @@
 {
-  "title": "Right or left?",
+  "title": "Sora: Right or left?",
   "plot": "Sora's second day: lost on the big campus with a map, he meets Mei, an exchange student just as lost.",
   "meets": [{"name": "メイ", "about": "an exchange student from Thailand; speaks slow, careful, polite Japanese", "voice": "woman", "pitch": 1.08}],
   "paragraphs": [
     [["朝だ。", "Morning."], ["大学に来た。", "I got to the university."]],
-    {"note": "Sora tells this story: the lines without a name are his."},
     [["今日は、301に行く。", "Today I'm going to room 301."]],
     {"note": "Room numbers are often read a digit at a time: 301 is san-maru-ichi, with maru (a circle) for the zero."},
     [["大学は大きい。", "The university is big."], ["ビルも多い。", "And there are lots of buildings."]],
