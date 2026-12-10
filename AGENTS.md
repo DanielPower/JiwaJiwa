@@ -1149,7 +1149,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   over the stop's line ("17 new words is enough for one day. The next
   chapter would take you past today's. They'll stick better after a night's
   sleep.", or at the limit just "20 new words is enough…"), with Next
-  an outlined button under it and any reviews due under that. With reviews due,
+  an outlined button under it and any reviews due under that, as a quiet
+  link like the easy read, so Good for today stays the clear end (#1531;
+  a warm-up's stop too). With reviews due,
   Home's card is them, not Good for today: the stop is only about new words, so
   the two screens differ there on purpose (#1542). Nothing is ever
   locked by it. The meter reads "5 of about 20 words today" within the guide and "40 new words today" past it, never "40 of 20" (`Pace.todayLine`); the Read tab's heading for chapters with nothing new is "Easy reads" and Home's card "Next · Easy read", so neither contradicts "That's 21 new today" above it. An open chapter with nothing new is called "Easy read" everywhere it's labelled: Home, the Read cards, the story page, the end page's links and the reader's empty pane (#1131, JWJ Orchestrator); only a line under a grammar lesson says "no new words".
@@ -1377,7 +1379,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   you met, and the next chapter: the first in its story you haven't read,
   never one you have (#374), when it's open, else the story Home would offer next, the same pick as Home's card, so a story with nothing new that Home passes over isn't Next (#800, #828), except past the day's new-word limit (Pace, #994).
   A library story the chapter opened isn't Next: under it, "Now open in
-  your Library: Rush hour", the name a link to the story's page (#904); the first time, a line under it says the Library holds more stories, optional ones, and the main story carries on either way (#1358, the `library_intro` value).
+  your Library: Rush hour", the name a link to the story's page (#904); the first time, a line under it says the Library holds more stories, optional ones, and the main story carries on either way (#1358, the `library_intro` value). Not on the page that's both the day's stop and the foundation's end, which keeps to the link; the line comes the next time (#1531).
   Read for the first time, a story's last chapter heads its end page
   "Saving the House · finished" in place of "Chapter 14 done"; when it
   leaves every foundation and core chapter read (or at your level), the
