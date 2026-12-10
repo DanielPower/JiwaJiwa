@@ -126,7 +126,7 @@ sealed interface Screen {
         val furiganaVisible: Boolean,
         val counts: ReviewCounts,
         val canUndo: Boolean,
-        /** Say under the counts that learning words come back, while their count looks stuck. */
+        /** Say under the counts why this card is back after a Right: only on the first card that is (#1470). */
         val comesBackHint: Boolean = false,
         /** Before the first answer, why the counts are more than Home's due count: "14 due now, plus 5 coming due …" (#1397). */
         val comingDue: String? = null,
