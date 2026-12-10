@@ -40,15 +40,13 @@ import ca.danielpower.jstudy.core.KanaLesson
 /** A kana and the space before its sound: "し shi". */
 private val KANA_SOUND = Regex("([ぁ-ヺ]) (?=[a-z])")
 
-/** The borrowed sounds the lesson before them shows, each with a word from the stories where there is one. */
-internal val BORROWED_ROWS = listOf("ファ", "フィ", "ティ", "ディ", "ウィ", "シェ", "ヴ")
-
 /**
  * A page on what's new in a set, before its intro: the vowels before the
  * first row, ゛ before the first voiced row, and so on. It shows once:
  * gone on from, it's seen (#1118); closed
- * before that, it shows again. The vowels', っ's and ー's pages are also
- * their set's intro, so they go straight on to practice (#1669).
+ * before that, it shows again. The vowels', っ's, ー's and the borrowed
+ * sounds' pages are also their set's intro, so they go straight on to
+ * practice (#1669, #1689). Each shows only the sounds its own day brings in (#1689).
  *
  * With [onBack] it's the same page reopened from the kana chart, to read
  * again (#1127): Back in place of Continue or practice, and nothing saved.
@@ -138,12 +136,10 @@ private fun Vowels(step: KanaStep.Lesson, vm: AppViewModel) {
 private fun Dakuten(vm: AppViewModel) {
     Title(KanaLesson.DAKUTEN.title)
     Para("Two small strokes, ゛, called dakuten, voice a kana’s consonant: your mouth does the same thing, but your throat buzzes. Feel it with a finger on your throat as you say “k”, then “g”.")
+    // Only the k row: the other rows come on later days, so naming their sounds here muddled what today's were (#1689).
     PairRow("か", "が", "k → g", "ka → ga", vm)
-    PairRow("さ", "ざ", "s → z", "sa → za", vm)
-    PairRow("た", "だ", "t → d", "ta → da", vm)
-    PairRow("は", "ば", "h → b", "ha → ba", vm)
-    Para("Only these four rows take ゛, and the whole row changes the same way, odd ones too: し shi → じ ji, つ tsu → づ zu, ふ fu → ぶ bu.", top = 8.dp)
-    Para("ぢ and づ sound just like じ and ず. They’re rare: you’ll nearly always see じ and ず.", top = 8.dp, small = true)
+    Para("The whole row changes the same way: か き く け こ become が ぎ ぐ げ ご.", top = 8.dp)
+    Para("Three more rows take ゛. They come later, each on a day of its own.", top = 8.dp, small = true)
 }
 
 @Composable
@@ -162,9 +158,11 @@ private fun SmallYa(vm: AppViewModel) {
     Title(KanaLesson.SMALL_YA.title)
     Para("Written small after a kana that ends in i, ゃ ゅ ょ blend with it into one quick sound: き + ゃ is kya, not ki-ya.")
     for (kana in listOf("きゃ", "きゅ", "きょ")) KanaRow(kana, KanaCourse.unit(kana)!!.romaji, listOf("き + small ${kana.substring(1)}"), onSay = { vm.sayKana(kana) })
+    // The words and the rest use only き and し's, the day's two rows (#1689).
     Para("The size matters:", top = 8.dp)
-    Words(listOf(Word("びょういん", "byouin", "hospital"), Word("びよういん", "biyouin", "beauty salon")), vm)
-    Para("Any kana that ends in i takes them: き し ち に ひ み り, and ぎ じ び ぴ. し, ち and じ lose the y: しゃ is sha, ちゃ is cha, じゃ is ja.", top = 12.dp)
+    Words(listOf(Word("きょう", "kyou", "today"), Word("きよう", "kiyou", "good with your hands")), vm)
+    Para("し loses the y: しゃ is sha, しゅ shu, しょ sho.", top = 12.dp)
+    Para("Every kana that ends in i takes them. The rest come later, two rows at a time.", top = 8.dp, small = true)
 }
 
 @Composable
@@ -217,11 +215,15 @@ private fun LongVowel(vm: AppViewModel) {
 @Composable
 private fun Borrowed(step: KanaStep.Lesson, vm: AppViewModel) {
     Title(KanaLesson.BORROWED.title)
-    Para("Japanese took in a few sounds from other languages, and katakana spells them with a small ァ ィ ゥ ェ ォ: フ + small ァ is fa, テ + small ィ is ti. ヴ, ウ with dakuten, is v.", bottom = 4.dp)
-    for (kana in BORROWED_ROWS) {
-        val lines = listOfNotNull(KanaCourse.built(kana), step.examples[kana]?.let { exampleLine(kana, it) })
-        KanaRow(kana, KanaCourse.unit(kana)!!.romaji, lines, onSay = { vm.sayKana(kana) })
+    Para("Japanese took in a few sounds from other languages, and katakana spells them with a small ァ ィ ェ or ォ: フ + small ァ is fa, フ + small ィ is fi. ヴ, ウ with dakuten, is v. Tap one to hear it.", bottom = 4.dp)
+    // Only the day's set (#1689): the page is its intro too, so it lists what's learned today and no more.
+    for (unit in step.intro.units) {
+        val kana = unit.text
+        val lines = listOfNotNull(KanaCourse.built(kana), step.intro.examples[kana]?.let { exampleLine(kana, it) })
+        KanaRow(kana, unit.romaji, lines, onSay = { vm.sayKana(kana) })
     }
+    if (step.intro.looks.isNotEmpty()) LookAlike(step.intro.looks, vm::sayKana)
+    Para("More borrowed sounds come later.", top = 8.dp, small = true)
 }
 
 // ------------------------------------------------------------------ parts

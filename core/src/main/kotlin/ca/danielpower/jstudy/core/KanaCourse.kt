@@ -63,11 +63,12 @@ enum class KanaLesson {
 
     /**
      * Whether the page says all its set's intro would, so it goes straight on
-     * to practice: the vowels' rows, and っ and ー, whose intro would only
+     * to practice: the vowels' and the borrowed sounds' rows, which the page
+     * lists itself, only the day's (#1689), and っ and ー, whose intro would only
      * say again what the page just did (#1669; #1599 cut it to the row).
      * The app's `KanaStep.Lesson.goesToPractice` also checks that day's intro has no news of its own.
      */
-    val isSetIntro: Boolean get() = this == VOWELS || this == SMALL_TSU || this == LONG_VOWEL
+    val isSetIntro: Boolean get() = this == VOWELS || this == SMALL_TSU || this == LONG_VOWEL || this == BORROWED
 }
 
 /** Kana learned together: a row of the chart, or two rows of combinations, after its [lesson] if it has one. */
