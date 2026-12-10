@@ -80,6 +80,17 @@ class WordPaneLargeTextTest {
     }
 
     @Test
+    fun `at text size 2 on a short phone the word and its first meaning are in the capped pane`() {
+        // A 360 × 568 dp phone's reader is about 512dp tall, and the pane takes 30% of it (#1576).
+        val height = paneHeight(lesson = false, fontScale = 2f, readerHeight = 512.dp)
+        show(2f, height = height)
+        val title = compose.onNodeWithText("つよい").getBoundsInRoot()
+        val meaning = compose.onNodeWithText("strong; powerful").getBoundsInRoot()
+        assertTrue("the word should start in the pane", title.top >= 0.dp)
+        assertTrue("meaning ${meaning.bottom} should fit in $height", meaning.bottom <= height)
+    }
+
+    @Test
     fun `at normal size the instruction stays under the meanings`() {
         // Tall enough that nothing is scrolled out of view.
         show(1f, TAP_INTRO, 400.dp)

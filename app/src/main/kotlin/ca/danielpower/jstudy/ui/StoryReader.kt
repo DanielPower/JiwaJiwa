@@ -300,7 +300,8 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
 
     // A tap in the story that isn't on a word clears the pane.
     val tapToClear = if (anyOpen) Modifier.pointerInput(Unit) { detectTapGestures { close() } } else Modifier
-    Column(Modifier.fillMaxSize()) {
+    // The reader's whole height, which the pane takes at most a share of (#1576).
+    BoxWithConstraints(Modifier.fillMaxSize()) { val readerHeight = maxHeight; Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             WashiIconButton(WashiIcons.Back, "Back", vm::storyBackPressed)
             // One height for every title, so the pane under it never moves between pages (#239).
@@ -355,7 +356,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         // Always there over the story's text or a grammar page, so it never covers them and nothing moves when it fills.
         // Away from the text it would only sit empty, so it shows there just while something's open.
         val pane = paneShown(anyOpen, finished = state.impact != null, onStamp = onStamp)
-        val paneHeight = paneHeight(lesson = reading.lesson != null, LocalDensity.current.fontScale)
+        val paneHeight = paneHeight(lesson = reading.lesson != null, LocalDensity.current.fontScale, readerHeight)
         // A grammar point followed from the open word's card, which takes the card's place until you go back.
         // Kept per word, so one followed in one word's card doesn't carry over to the next.
         var followed by remember(open) { mutableStateOf<GrammarPoint?>(null) }
@@ -562,7 +563,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
                 )
             }
         }
-    }
+    } }
 }
 
 /**
@@ -724,12 +725,13 @@ internal fun HorizontalStory(
     val nameStyle = TextStyle(fontSize = (size * NAME_RATIO).sp, lineHeight = NAME_LINE, fontFamily = family)
     val charWidth = with(density) { size.sp.toPx() }
     val labelHeight = pageLabelHeight()
+    val padding = pagePadding()
     BoxWithConstraints(modifier) {
         val lineHeight = with(density) { rubySize.sp.toPx() * RUBY_LINE.value + size.sp.toPx() * TEXT_LINE.value }
         val gap = with(density) { PARAGRAPH_GAP.toPx() }
         // A pixel or two spare, so rounding never pushes a word past the edge.
         val width = constraints.maxWidth - with(density) { (PAGE_PADDING_H * 2 + 2.dp).toPx() }
-        val height = constraints.maxHeight - with(density) { (PAGE_PADDING * 2 + labelHeight).toPx() }
+        val height = constraints.maxHeight - with(density) { (padding * 2 + labelHeight).toPx() }
         // Closing punctuation may hang into the page's margin, short of the screen's edge.
         val margin = with(density) { PAGE_PADDING_H.toPx() }
         val nameColumns = remember(reading, density, size, family, width) {
@@ -804,7 +806,7 @@ internal fun HorizontalStory(
             onPageShown(page, pages.size + 1, firsts.getOrNull(page), at)
         }
         StoryPager(firsts, pageOf, place, reverse = false, startPage, shown, followPage, onFinish) { page ->
-            Column(Modifier.fillMaxSize().padding(horizontal = PAGE_PADDING_H, vertical = PAGE_PADDING)) {
+            Column(Modifier.fillMaxSize().padding(horizontal = PAGE_PADDING_H, vertical = padding)) {
                 val shownLines = pages.getOrNull(page).orEmpty()
                 // At large text a page's gaps may close up to fit another line (#1532).
                 val pageGap = with(density) { (if (blocks == null) HorizontalText.pageGap(shownLines, lineHeight, gap, height) else gap).toDp() }
