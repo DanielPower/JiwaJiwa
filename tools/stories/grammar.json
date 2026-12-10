@@ -99,12 +99,12 @@
   },
   {
     "id": "yo-ne", "title": "よ / ね / な / でしょ", "title_en": "You know / right? / huh", "forms_en": ["you know", "isn't it?", "huh", "right?"], "points": ["yo", "ne", "na-final", "deshou"],
-    "summary": "Small words on the end of a sentence say how you mean it. よ tells someone something new.",
+    "summary": "Small words on the end of a sentence say how you mean it, and な and でしょ are casual. よ tells someone something new.",
     "parts": [
       ["うん、アレックスだよ！", "Yeah, I'm Alex!"],
       "な is said half to yourself, like \"huh\".",
       ["大きいな。", "It's big, huh."],
-      "Friends also say ね, \"isn't it?\" (大きいね), and でしょ, \"right?\" (大きいでしょ？)."
+      "ね is \"isn't it?\" (大きいね), and でしょ, \"right?\" (大きいでしょ？)."
     ],
     "more": [
       "ね assumes the listener sees it the same way; な is ね said to yourself. でしょ goes further: you knew it, and you're checking they see it too.",
@@ -365,12 +365,12 @@
   },
   {
     "id": "keredo", "title": "～けど / ～が", "title_en": "But", "points": ["keredo", "ga-but"],
-    "summary": "～けど after a full sentence means \"but\": 大きいけど, it's big, but… At the end of a sentence it leaves the rest unsaid.",
+    "summary": "～けど after a full sentence means \"but\", and so does ～が, more formally: 大きいけど, it's big, but… At the end of a sentence it leaves the rest unsaid.",
     "parts": [
       ["行きたくないけど、行きます。", "I don't want to go, but I'm going."],
       "～けど joins two sentences that pull different ways. After a noun, だ comes first: 雨だけど.",
       ["大学は大きいですが…友達がいないです。", "It's big, but… I don't have any friends."],
-      "が after a sentence means \"but\" too, a little more formally. It comes after です or ます more often than after the plain form."
+      "が comes after です or ます more often than after the plain form."
     ],
     "more": [
       "At the end of a sentence, ～けど leaves the rest unsaid, which softens it."
@@ -543,7 +543,7 @@
   },
   {
     "id": "nakereba", "title": "～なきゃ / ～なくてもいい", "title_en": "Have to, don't have to", "forms_en": ["have to", "don't have to"], "points": ["nakereba", "nakute-mo-ii"], "early": true,
-    "summary": "～なきゃいけない or ～なくちゃ in place of a verb's ～ない says you have to: 練習しなくちゃ, I have to practice. ～なくてもいい says you don't: 緊張しなくてもいい, no need to be nervous.",
+    "summary": "Among friends, ～なきゃ or ～なくちゃ in place of a verb's ～ない says you have to: 練習しなくちゃ, I have to practice. ～なくてもいい says you don't: 緊張しなくてもいい, no need to be nervous.",
     "parts": [
       ["じゃあ、ちゃんと歌わなきゃ。", "Then I've got to sing it properly."],
       "Take the ～ない form and swap ～ない for ～なくちゃ or ～なきゃ: 撮らない, 撮らなくちゃ, 撮らなきゃ. Every verb works this way. For the full \"must\", いけない (it won't do) comes after: 送らなきゃいけない.",
@@ -591,7 +591,7 @@
   },
   {
     "id": "mitai", "title": "～みたい / ～そう", "title_en": "Seems, looks", "forms_en": ["seems", "looks"], "points": ["you", "sou-looks"], "early": true,
-    "summary": "みたい after a noun or a plain verb says it seems so: 雨みたい, sounds like rain. ～そう on an adjective's or a verb's stem says how it looks: 怖そう, she looks scary.",
+    "summary": "In conversation, みたい after a noun or a plain verb says it seems so: 雨みたい, sounds like rain. ～そう on an adjective's or a verb's stem says how it looks: 怖そう, she looks scary.",
     "parts": [
       ["雨みたい。", "Sounds like rain."],
       "みたい is a guess from what you see or hear. It goes straight after a noun, or after the plain form of a verb or adjective: 怒ってるみたい, she seems angry.",

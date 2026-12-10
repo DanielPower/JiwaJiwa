@@ -78,9 +78,9 @@ object SenseNotes {
         1612820L to Note(0, listOf("good morning"), "casual"), // おはよう
         1002340L to Note(0, listOf("good morning"), "polite"), // おはようございます
         1586820L to Note(0, listOf("thank you", "thanks"), "the usual word"), // ありがとう
-        1009000L to Note(0, listOf("thank you", "thanks"), "short, casual"), // どうも
+        1009000L to Note(0, listOf("thank you", "thanks"), "short"), // どうも
         1005900L to Note(0, listOf("then", "well", "so"), "casual"), // じゃあ
-        1008450L to Note(0, listOf("then", "well", "so"), "polite"), // では
+        1008450L to Note(0, listOf("then", "well", "so"), "formal"), // では
         1270670L to Note(0, listOf("I'm sorry", "my apologies", "excuse me"), "casual"), // ごめん
         // Not "polite": at work or to a customer it's すみません or 申し訳ありません.
         1270680L to Note(0, listOf("I'm sorry", "my apologies", "excuse me"), "full form, not for work", "I'm sorry"), // ごめんなさい
