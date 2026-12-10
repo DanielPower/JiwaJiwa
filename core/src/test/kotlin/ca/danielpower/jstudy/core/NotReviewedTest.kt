@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** One-kana interjections and laughter stay tappable but never become cards (#1116, #1211). */
+/** One-kana interjections, laughter and the cry やった stay tappable but never become cards (#1116, #1211, #1603). */
 class NotReviewedTest {
     private val ah = 2394370L
     private val yeah = 1001090L
@@ -43,7 +43,7 @@ class NotReviewedTest {
     }
 
     @Test
-    fun `each word left out is an interjection of one kana, or a laugh, in the dictionary`() {
+    fun `each word left out is an interjection of one kana, a laugh or a cry, in the dictionary`() {
         val db = StoryTools.dictionary(File(".."))
         assumeTrue(db.exists(), "dictionary not built")
         DriverManager.getConnection("jdbc:sqlite:${db.path}").use { sql ->
@@ -53,7 +53,7 @@ class NotReviewedTest {
                     val r = q.executeQuery()
                     assertTrue(r.next(), "$id isn't in the dictionary")
                     assertEquals(null, r.getString(1), "$id has kanji")
-                    assertTrue(r.getString(2).length == 1 || "laugh" in r.getString(4), "$id is longer than one kana and isn't a laugh")
+                    assertTrue(r.getString(2).length == 1 || "laugh" in r.getString(4) || "hooray" in r.getString(4), "$id is longer than one kana and isn't a laugh or a cry")
                     assertTrue("\"int\"" in r.getString(3), "$id isn't an interjection")
                 }
             }
@@ -91,6 +91,9 @@ class NotReviewedTest {
             val laugh = tools.reader.words("「ははは。それでいいよ。」", emptyMap()).first { it.surface == "ははは" }
             assertEquals(2826615L, laugh.wordId)
             assertFalse(laugh.counts)
+            val cry = tools.reader.words("「やった！」", emptyMap()).first { it.surface == "やった" }
+            assertEquals(2016840L, cry.wordId)
+            assertFalse(cry.counts)
         }
     }
 }

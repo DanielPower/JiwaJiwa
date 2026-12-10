@@ -328,6 +328,16 @@ internal object TokenRepairs {
                 null
             }
         },
+        // やった！ said on its own (opening a line, after another sentence or after a name called out: ユキさん、やった！)
+        // is the cry "hooray", an interjection the dictionary has whole, not やる's past, "did" (#1603). 宿題、やった！
+        // after anything but a name stays the verb.
+        Repair("やった on its own", "ダイチ|「やった！」") {
+            if (t.surface == "やっ" && t.base == "やる" && next?.surface == "た" && next?.pos == "助動詞" && after?.surface in CRIES && opensSaying(this)) {
+                listOf(Morpheme("やった", "感動詞", "*", "*", "*", "*", "やった", "やった")) replacing 2
+            } else {
+                null
+            }
+        },
         // 本当は, "actually", is 本当 and は, which the tokenizer knows as one conjunction the dictionary doesn't have.
         Repair("本当は", "本当は、行きたい。") {
             if (t.surface == "本当は" && t.pos == "接続詞") {
@@ -1072,7 +1082,132 @@ internal object TokenRepairs {
                 null
             }
         },
+        // すごく before what it says more of (すごく暑い, すごく、うるさい) is the adverb "awfully, very", a sense of its own,
+        // not "amazing", which the stories pin すごい to (#1603). So is any adjective's く form whose entry has an adverb
+        // sense ([ADVERB_SENSES]); the rest keep their own sense, as JMdict has nothing else for them.
+        Repair("an adjective's く form as an adverb", "外は、すごく暑い。") {
+            adverbSense(t, next)?.let { t.copy(sense = it) }
+        },
+        // 大きい or 小さい said of a voice or a sound (大きい声で, 声が小さい, 音を小さくして) is loud or quiet, not big or small.
+        Repair("an adjective said of a sound", "大きい声で笑った。") {
+            ofSound(this)?.let { t.copy(sense = it) }
+        },
+        // 一番 before what it's the most of (一番暑い日, 一番好き, 一番前) is "most", not the noun "number one", which it is
+        // on its own (一番だから, 一番になる, 一番に来る).
+        Repair("一番 before what it's the most of", "一番暑い日だ。") {
+            if (t.surface == "一番" && t.pos == "名詞" && most(this)) t.copy(sense = "most") else null
+        },
+        // 最後 is "the end" (最後まで, 最後に, ゲームの最後で), but "the last" before の (最後の日) or said of something (最後だね).
+        Repair("最後 the end", "最後まで読んだ。") {
+            if (t.surface == "最後" && t.pos == "名詞" && !last(this)) t.copy(sense = "end") else null
+        },
     )
+
+    /** What ends a cry: やった！ */
+    private val CRIES = setOf("！", "!", "！！")
+
+    /**
+     * Whether [w]'s token opens what's said: at the start, after a 「, a speaker's label or the end of another sentence, or
+     * after a name called out and its comma (ユキさん、やった！).
+     */
+    private fun opensSaying(w: Window): Boolean {
+        val prev = w.prev ?: return true
+        if (prev.pos == "記号" && prev.pos2 != "読点") return true
+        if (prev.surface.endsWith("「")) return true
+        val called = w.before ?: return false
+        return prev.pos2 == "読点" && (called.pos3 == "人名" || called.pos2 == "代名詞" && called.surface in setOf("君", "お前"))
+    }
+
+    /**
+     * Adjectives whose entry has a sense of its own as an adverb (JMdict's adv), by the gloss that names it: すごく暑い is
+     * "awfully hot", not "amazing". Only すごい and えらい among the common adjectives have one; any other's く form is the
+     * adjective's own sense ([adverbSense]).
+     */
+    private val ADVERB_SENSES = mapOf("すごい" to "awfully", "凄い" to "awfully", "えらい" to "very", "偉い" to "very")
+
+    /**
+     * The adverb sense of the adjective [t] in its く form, used as an adverb: before a predicate, a comma or the end
+     * (すごく暑い, すごく、うるさい, はい。すごく。), not before なる, ない, て or a particle (すごくなった, すごくない).
+     */
+    private fun adverbSense(t: Morpheme, next: Morpheme?): String? {
+        val sense = ADVERB_SENSES[t.base] ?: return null
+        if (t.pos != "形容詞" || t.form != "連用テ接続") return null
+        if (next == null) return sense
+        val adverbial = when (next.pos) {
+            "記号", "形容詞", "副詞", "連体詞" -> next.base != "ない"
+            "動詞" -> next.base !in setOf("なる", "する")
+            "名詞" -> next.pos2 != "非自立"
+            else -> false
+        }
+        return sense.takeIf { adverbial }
+    }
+
+    /**
+     * Adjectives said of a sound or a voice, and the sense that has them loud or quiet, by its gloss, with the gloss
+     * shown for a voice and for a sound: 大きい声 is "loud", 小さい音 "low". 大きな and 小さな have one sense, "big"
+     * and "small", so they stay it.
+     */
+    private val OF_SOUND = mapOf("大きい" to Pair("loud", "loud"), "小さい" to Pair("soft (e.g. voice)", "low (e.g. sound)"))
+
+    /** Sounds and voices, which an adjective's size makes loud or quiet. */
+    private val SOUNDS = setOf("声", "音")
+
+    /**
+     * The gloss [w]'s adjective shows when it's said of a sound: right before it (大きい声で), or with the sound as
+     * what it's said of, back past が, は, も, を or より, a comma and an adverb (声が小さい, 音、大きくしていい,
+     * 雨の音が、すごく大きい, 私の声より、大きい).
+     */
+    private fun ofSound(w: Window): String? {
+        val (voice, sound) = OF_SOUND[w.t.base]?.takeIf { w.t.pos == "形容詞" } ?: return null
+        val next = w.next
+        if (w.t.form == "基本形" && next?.surface in SOUNDS && next?.pos == "名詞") return if (next?.surface == "声") voice else sound
+        for (k in 1..5) {
+            val m = w.at(-k) ?: return null
+            if (m.surface in SOUNDS && m.pos == "名詞") return if (m.surface == "声") voice else sound
+            val skipped = (m.pos == "助詞" && m.base in setOf("が", "は", "も", "を", "より")) || (m.pos == "記号" && m.pos2 == "読点") ||
+                m.pos == "副詞" || adverbSense(m, w.at(-k + 1)) != null
+            if (!skipped) return null
+        }
+        return null
+    }
+
+    /** Places 一番 puts something at the very end of: 一番前, the very front; 一番下, the very bottom. */
+    private val PLACES = setOf("前", "後ろ", "うしろ", "下", "上", "奥", "向こう", "先", "端", "横", "右", "左", "近く", "遠く", "外", "中", "隅")
+
+    /** Firsts and lasts 一番 makes the very first or last: 一番最初, 一番初め. */
+    private val ENDS = setOf("最初", "初め", "はじめ", "最後")
+
+    /**
+     * Whether 一番 at [w] is "most", before (past a comma) what it's the most of: an adjective (一番暑い, 一番大きな), a
+     * な-adjective or a noun that takes する (一番好き, 一番大事, 一番心配), an adverb (一番よく), a verb (一番疲れている), a
+     * place (一番前) or a first or last (一番最初). Anywhere else it's the noun "number one", first place: 一番だ, 一番に来る,
+     * 一番は, 一番になる.
+     */
+    private fun most(w: Window): Boolean {
+        val next = w.next?.let { if (it.pos == "記号" && it.pos2 == "読点") w.after else it } ?: return false
+        return when (next.pos) {
+            "形容詞", "副詞" -> true
+            "連体詞" -> next.surface in setOf("大きな", "小さな")
+            "動詞" -> next.pos2 == "自立" && next.base != "なる"
+            "名詞" -> next.pos2 in setOf("形容動詞語幹", "サ変接続") || next.pos3 == "形容動詞語幹" || next.surface in PLACES || next.surface in ENDS
+            else -> false
+        }
+    }
+
+    /**
+     * Whether 最後 at [w] is "the last" one: before の (最後の日), after で (明日で最後), or said of something, before だ,
+     * じゃ or かも with no の before it (最後だね, 最後じゃない, 最後かもしれない). Anywhere else it's "the end": 最後まで,
+     * 最後に, ゲームの最後で, and 今年の最後だ, the end of the year.
+     */
+    private fun last(w: Window): Boolean {
+        val next = w.next
+        if (next?.surface == "の" && next.pos == "助詞") return true
+        val prev = w.prev
+        if (prev?.surface == "で" && prev.pos == "助詞") return true
+        val said = next != null && ((next.pos == "助動詞" && next.base in setOf("だ", "です")) || next.surface in setOf("じゃ", "じゃあ", "かも"))
+        val of = if (prev?.pos == "記号" && prev.pos2 == "読点") w.before else prev
+        return said && !(of?.surface == "の" && of.pos == "助詞")
+    }
 
     /** ある the verb, in its plain form. */
     private val ARU = Morpheme("ある", "動詞", "自立", "*", "基本形", "五段・ラ行アル", "ある", "ある")

@@ -191,7 +191,10 @@ Study and scheduling:
   nor Stats' "Words by level" counts them (`ReadingWord.counts`), nor do
   setup's and Settings' words at each level (`NotReviewed.counted`,
   #1220). Interjections that mean something
-  (うん, ええ, いいえ, まあ, えーと, ん) stay cards.
+  (うん, ええ, いいえ, まあ, えーと, ん) stay cards, but for one: the cry
+  やった！ said on its own, "hooray" (JMdict's interjection, read so by a
+  token repair, #1603, Lesson Planner), is learned on sight, and its form is
+  the past of やる, which the learner already has.
 - A word the reader reads whole for its own meaning and the bare word it's
   built on are one word to learn (#1362; Lesson Planner chose the pairs):
   一緒 and 一緒に, すぐ and すぐに, 一人 and 一人で, 本当 and 本当に,

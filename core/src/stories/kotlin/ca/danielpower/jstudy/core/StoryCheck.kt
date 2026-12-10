@@ -64,6 +64,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         LEAD_POINT("lead-point", "lead-point-put-off"),
         LESSON_POINTS("lesson-points"),
         TAGS("tag-de-as-te", "tag-deii-as-te", "tag-node-as-n-desu", "tag-ii-as-te", "tag-temasu-as-te", "tag-de-mo-nai", "tag-demo-in-te", "tag-opening", "tag-noni-after-noun"),
+        SENSES("sense-sugoku", "sense-loud", "sense-soft", "sense-most", "sense-end", "sense-yatta"),
         PLAN("plan-file", "plan-n5-late", "plan-n4-early", "plan-lessons", "plan-ramp", "plan-known"),
         SOLVER("solver");
 
@@ -153,6 +154,7 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
     //   leadPointProblems   what a lesson shows of its lead lines
     //   lessonPointProblems the grammar a lesson shows above More, met by the time it opens
     //   tagProblems         grammar tags the text can't support (GrammarTags)
+    //   senseProblems       senses the pane shows that what follows the word doesn't fit (PaneSenses)
     //   planProblems        the zero-to-N5 plan (plan.json) along the foundation in path order (#1350)
     //   solverProblems      every chapter reached from knowing nothing
     init {
@@ -192,6 +194,9 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
 
         // A tag the text can't support sends the word pane to the wrong lesson (#1590).
         group(Group.TAGS) { problems += tagProblems() }
+
+        // What follows すごく, 大きい, 一番 or 最後 says which sense the pane shows, and やった！ alone is a cry (#1603).
+        group(Group.SENSES) { problems += senseProblems() }
 
         // The plan Daniel approved for the first months (#1273), read along the path a learner takes, which no
         // story's own walk is: Kenta's First Job is read before The Band, but isn't on The Band's walk.
@@ -967,6 +972,13 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
     private fun tagProblems(): List<Problem> = buildList {
         for ((_, c) in catalog.chapters) {
             for (p in tools.text.getValue(c.story.id)) for (m in GrammarTags.find(p)) add(Problem(m.rule, c.story.id, m.text))
+        }
+    }
+
+    /** Senses the word pane shows that what follows the word doesn't fit ([PaneSenses]). */
+    private fun senseProblems(): List<Problem> = buildList {
+        for ((_, c) in catalog.chapters) {
+            for (p in tools.text.getValue(c.story.id)) for (m in PaneSenses.find(p)) add(Problem(m.rule, c.story.id, m.text))
         }
     }
 
