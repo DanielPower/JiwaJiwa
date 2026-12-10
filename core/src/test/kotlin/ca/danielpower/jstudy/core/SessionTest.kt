@@ -429,6 +429,24 @@ class SessionTest {
         assertEquals("40 new words today", Pace(40, 20, 0, 50).todayLine)
     }
 
+    @Test
+    fun `the end page's line over Next agrees with the meter, and stops for the day only at the limit`() {
+        // 17 of about 20, with Next adding 4: it would pass the limit, but today's new words aren't in yet (#1472).
+        val short = Pace(17, 20, 0, 50)
+        assertEquals("17 of about 20 words today", short.todayLine)
+        assertEquals("The next chapter would take you past today's new words.", short.endLine(4))
+        assertFalse(short.stopsBefore(4))
+        assertNull(short.endLine(3), "within the limit there's nothing to say")
+        // At the limit, the soft stop (#1487), whatever this chapter taught.
+        val at = Pace(20, 20, 0, 50)
+        assertTrue(at.stopsBefore(4))
+        assertEquals("20 new words is enough for one day. They'll stick better after a night's sleep.", at.endLine(4))
+        assertEquals("23 new words is enough for one day. They'll stick better after a night's sleep.", Pace(23, 20, 0, 50).endLine(1))
+        // An Easy read adds nothing, so it's never a reason to stop.
+        assertFalse(at.stopsBefore(0))
+        assertNull(at.endLine(0))
+    }
+
     private fun learningAt(id: Long, dueAt: Long) =
         Card(id = id, wordId = id, direction = Direction.RECOGNITION, state = CardState.LEARNING, step = 0, dueAt = dueAt)
 

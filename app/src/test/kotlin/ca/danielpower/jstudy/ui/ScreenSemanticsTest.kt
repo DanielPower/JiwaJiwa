@@ -566,6 +566,28 @@ class ScreenSemanticsTest {
     }
 
     @Test
+    fun `at the day's new words the end page leads with Good for today, Next one tap under it (#1487)`() {
+        start()
+        // Alpha 1 brings in 3 words, the whole day's limit here, and Alpha 2 adds more.
+        fixture.repo.saveSettings(fixture.repo.settings().copy(newPerDay = 3))
+        openAlphaOne()
+        vm.finishStory()
+        compose.waitUntil(5_000) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+            (composed as? Screen.StoryReader)?.impact != null
+        }
+        compose.waitForIdle()
+        val end = composed as Screen.StoryReader
+        assertEquals("3 of about 3 words today", end.pace!!.todayLine)
+        compose.onNodeWithText("3 new words is enough for one day. They'll stick better after a night's sleep.").assertExists()
+        compose.onNodeWithText(GOOD_FOR_TODAY).assertExists()
+        // Never a lock: Next still opens the chapter.
+        val next = end.next!!
+        compose.onNodeWithText(next.label).performScrollTo().performClick()
+        await<Screen.StoryReader> { it.reading.story.id == next.storyId }
+    }
+
+    @Test
     fun `a review card names everything tappable, front and back`() {
         val airport = Word(
             1, "空港", "くうこう", false, listOf(FuriganaSegment("空", "くう"), FuriganaSegment("港", "こう")), 5,

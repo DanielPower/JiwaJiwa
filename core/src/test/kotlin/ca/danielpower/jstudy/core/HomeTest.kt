@@ -674,7 +674,9 @@ class HomeTest {
 
     @Test
     fun `past the limit with nothing new open, reviews are the only suggestion`() {
-        assertEquals(NextUp.Review(14, backlog = false, orRead = null), Suggest.next(pace(newToday = 20), 14, ch5, null, anyRead = true))
+        assertEquals(NextUp.Review(14, backlog = false, orRead = null, nextWouldPass = true), Suggest.next(pace(newToday = 20), 14, ch5, null, anyRead = true))
+        // Said so even short of the limit, so Home's card doesn't call today's new words in under "17 of about 20" (#1472).
+        assertTrue((Suggest.next(pace(newToday = 17), 14, ch5, null, anyRead = true) as NextUp.Review).nextWouldPass)
     }
 
     @Test

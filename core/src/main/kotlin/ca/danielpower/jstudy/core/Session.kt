@@ -41,6 +41,23 @@ data class Pace(val newToday: Int, val limit: Int, val reviewsDue: Int, val revi
     /** Whether learning [adding] more new words now would take you past the limit. */
     fun over(adding: Int) = adding > 0 && newToday + adding > limit
 
+    /**
+     * The end page's soft stop (#1487): today's new words have reached the limit and Next, [adding] new words, would add
+     * more. "Good for today" leads, as kana learners' warm-ups do (#1228), and Next is the quieter way on, never locked.
+     */
+    fun stopsBefore(adding: Int) = atLimit && adding > 0
+
+    /**
+     * The end page's line over Next when Next adds [adding] new words, from the same count and limit as the meter
+     * ([todayLine]), so the two never disagree (#1472): at the limit the soft stop's reason ([stopsBefore]); short of
+     * it, only that the next chapter would pass it (as Home's card says, #1399); else nothing.
+     */
+    fun endLine(adding: Int): String? = when {
+        stopsBefore(adding) -> "$newToday new ${if (newToday == 1) "word is" else "words is"} enough for one day. They'll stick better after a night's sleep."
+        over(adding) -> "The next chapter would take you past today's new words."
+        else -> null
+    }
+
     /** A next chapter's label past the limit says what it adds, "Next: 10. Title · 3 new words"; within it, [label] as is. */
     fun withNew(label: String, adding: Int) = if (over(adding)) "$label · $adding new word${if (adding == 1) "" else "s"}" else label
 }

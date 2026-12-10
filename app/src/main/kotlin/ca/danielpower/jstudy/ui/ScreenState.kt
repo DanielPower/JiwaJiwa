@@ -472,6 +472,8 @@ data class NextStep(
     val branch: NextStep? = null,
     val libraryStory: String? = null,
     val overLimit: Boolean = false,
+    /** The new words reading it would start, for the line over it and the day's soft stop ([Pace.endLine], #1487). */
+    val newWords: Int = 0,
     val nothingNew: NextStep? = null,
     val warmUpsDone: WarmUpsDone? = null,
     /** Next is the story that carries on from this one's: the line saying so (#1356). */
