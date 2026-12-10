@@ -23,7 +23,7 @@
     [["アレックスが部屋を出てから、ケンタは、一人で手紙を開けた。", "Once Alex had left the room, Kenta opened the letter alone."]],
     [["『ケンタへ。』", "'To Kenta.'"]],
     [["『東京は、どう？大学は、楽しい？』", "'How's Tokyo? Is university fun?'"]],
-    [["『ご飯は、ちゃんと食べてる？』", "'Are you eating properly?'"], ["『卵とご飯の、簡単な料理の作り方を書いたよ。』", "'We wrote down how to make an easy dish with eggs and rice.'"]],
+    [["『ご飯は、ちゃんと食べてる？』", "'Are you eating properly?'"], ["『卵とご飯の、簡単な料理の作り方を書いたよ。』", "'We wrote down how to make an easy dish with eggs and rice.'", {"senses": {"ご飯": "cooked rice"}}]],
     [["『ゲームもいいけど、友達も作ってね。』", "'Games are fine, but make some friends too.'"]],
     [["『寂しい時は、電話してね。』", "'When you're lonely, call us.'"]],
     [["ケンタは、手紙を、もう一度ゆっくり最後まで読んで、窓の外を見た。", "Kenta read the letter again, slowly, all the way to the end, and looked out the window."]],

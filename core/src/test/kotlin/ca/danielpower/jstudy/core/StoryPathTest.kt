@@ -660,7 +660,8 @@ class StoryPathTest {
     /**
      * A line can pin the sense of a word on it (#888), written as a chapter's pin is, and checked the same
      * way: the word must be on that line, the sense or gloss one the word has, and the pin must change what
-     * that use shows. It sets that use's sense and gloss only, not the chapter's other uses or the card.
+     * what a use there shows. It sets the sense and gloss of every use on its line (#1629), or with `#2` only the
+     * second, not the chapter's other uses or the card.
      */
     @Test
     fun `a line's sense pin holds for its line alone and is checked like a chapter's`() {
@@ -676,28 +677,31 @@ class StoryPathTest {
             for ((i, c) in chapters.withIndex()) File(dir, "c$i.json").writeText("""{"title": "T", "plot": "P", $c}""")
         }
         val water = """["水を浴びた。", "He poured water over himself."]"""
-        fun pinned(line: String, pin: String) = """["$line", "E.", {"senses": {"浴びる": $pin}}]"""
+        fun pinned(line: String, pin: String, word: String = "浴びる") = """["$line", "E.", {"senses": {"$word": $pin}}]"""
         story("warm", """"prologue": true,""", """"paragraphs": [[${pinned("水を浴びた。", "1")}]]""")
         story(
             "trip", "",
-            // Valid: the shower line shows another gloss of the pinned sense, and only its first 浴びる.
-            """"senses": {"浴びる": "to dash over oneself (e.g. water)"}, "paragraphs": [[$water, ${pinned("シャワーを浴びて、浴びた。", "\"to take (e.g. shower)\"")}], [$water]]""",
-            """"paragraphs": [[${pinned("水だ。", "1")}], [${pinned("水を浴びた。", "\"to take (a shower)\"")}], [${pinned("水を浴びた。", "9")}], [${pinned("水を浴びた。", "\"to dash over oneself (e.g. water)\"")}], [${pinned("水を浴びた。", "1")}]]""",
+            // Valid: the shower line shows another gloss of the pinned sense, on both its 浴びる.
+            """"senses": {"浴びる": "to dash over oneself (e.g. water)"}, "paragraphs": [[$water, ${pinned("シャワーを浴びて、浴びた。", "\"to take (e.g. shower)\"")}], [$water], [${pinned("シャワーを浴びて、浴びた。", "\"to take (e.g. shower)\"", "浴びる#2")}]]""",
+            """"paragraphs": [[${pinned("水だ。", "1")}], [${pinned("水を浴びた。", "\"to take (a shower)\"")}], [${pinned("水を浴びた。", "9")}], [${pinned("水を浴びた。", "\"to dash over oneself (e.g. water)\"")}], [${pinned("水を浴びた。", "1")}], [${pinned("水を浴びた。", "\"to take (e.g. shower)\"", "浴びる#2")}]]""",
         )
         StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
             val abiru = tools.sensePins.single().words.single()
             val word = tools.lexicon.describe(abiru)
             val problems = StoryCheck(tools, setOf(StoryCheck.Group.PIN)).problems.filter { it.rule.startsWith("sense-") || it.rule.startsWith("line-") }.map { it.toString() }
-            assertEquals(6, problems.size, problems.joinToString("\n"))
+            assertEquals(7, problems.size, problems.joinToString("\n"))
             assertEquals("trip/c1: senses on 「水だ。」: no word on the line is written 浴びる", problems[0])
             assertTrue(problems[1].startsWith("trip/c1: senses on 「水を浴びた。」: $word has no gloss \"to take (a shower)\"; pin one of a sense's glosses"), problems[1])
             assertEquals("trip/c1: senses on 「水を浴びた。」: $word has no sense 9 (it has ${tools.lexicon.senseCount(abiru)}, counting from 1)", problems[2])
             assertEquals("trip/c1: senses on 「水を浴びた。」: 浴びる already shows \"to dash over oneself (e.g. water)\" there (the stories pin); drop the line's pin", problems[3])
             assertEquals("trip/c1: senses on 「水を浴びた。」: 浴びる already shows sense 1 there (the stories pin); drop the line's pin", problems[4])
-            assertEquals("warm/c0: senses on 「水を浴びた。」: a warm-up pins its senses for the chapter, not a line", problems[5])
-            // The pinned line's first 浴びる shows the shower gloss; its second, and the chapter's other lines, don't.
+            assertEquals("trip/c1: senses on 「水を浴びた。」: no word on the line is written 浴びる as use 2", problems[5])
+            assertEquals("warm/c0: senses on 「水を浴びた。」: a warm-up pins its senses for the chapter, not a line", problems[6])
+            // Both of the pinned line's 浴びる show the shower gloss, and only the second where the pin names it;
+            // the chapter's other lines don't.
             val uses = tools.text.getValue("trip/c0").map { p -> p.filter { it.wordId == abiru }.map { it.sense to it.gloss } }
-            assertEquals(listOf(listOf(null to null, 0 to "to take (e.g. shower)", null to null), listOf(null to null)), uses)
+            val shower = 0 to "to take (e.g. shower)"
+            assertEquals(listOf(listOf(null to null, shower, shower), listOf(null to null), listOf(null to null, shower)), uses)
             // The card keeps the chapter's pin.
             assertEquals(mapOf(abiru to "to dash over oneself (e.g. water)"), tools.glosses)
         }

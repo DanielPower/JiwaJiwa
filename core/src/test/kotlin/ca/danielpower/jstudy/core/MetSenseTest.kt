@@ -22,7 +22,7 @@ class MetSenseTest {
             val id = w.wordId ?: continue
             val sense = w.sense ?: continue
             if (!w.linePin || w.kind != WordKind.WORD || sense == tools.cardSense(id)) continue
-            if (MetWord.otherKanji(w.lemma, own(id) ?: continue)) split.getOrPut(id) { HashMap() }.getOrPut(w.lemma) { HashSet() }.add(sense)
+            if (MetWord.otherSpelling(w.lemma, own(id) ?: continue)) split.getOrPut(id) { HashMap() }.getOrPut(w.lemma) { HashSet() }.add(sense)
         }
         val wrong = chapters.flatMap { (page, text) ->
             MetWord.firstIn(text, ::own).filterKeys { it in split }.mapNotNull { (id, met) ->
