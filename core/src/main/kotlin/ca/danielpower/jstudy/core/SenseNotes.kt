@@ -158,6 +158,34 @@ object SenseNotes {
         1263400L to Note(0, listOf("entrance", "front door", "entryway"), "of a house"), // 玄関
         1192280L to Note(0, listOf("home", "household", "family"), "a household"), // 家庭
         1001540L to Note(0, listOf("congratulations"), "polite"), // おめでとうございます
+        // Foundation cards whose questions lead with a gloss another asks (#1580), worded by Lesson Planner.
+        1422970L to Note(0, listOf("to arrive at", "to reach"), "of a person or vehicle: get there"), // 着く
+        1457200L to Note(0, listOf("to reach", "to touch", "to get to"), "of a letter or parcel; or a hand that reaches"), // 届く
+        1516925L to Note(1, listOf("person", "lady", "gentleman"), "polite word for a person"), // 方
+        1416840L to Note(0, listOf("someone", "somebody"), "an unknown person"), // 誰か
+        1397350L to Note(0, listOf("lovely", "wonderful", "charming"), "wonderful: praise for things, ideas, people"), // 素敵
+        1591900L to Note(0, listOf("pretty", "lovely", "beautiful"), "also: clean"), // きれい
+        1310460L to Note(1, listOf("delicious", "tasty", "good"), "of food; also: good at; casual"), // うまい
+        1001090L to Note(0, listOf("yes", "yeah", "uh huh"), "casual"), // うん
+        1010080L to Note(0, listOf("yes", "that is correct"), "polite"), // はい
+        1583250L to Note(0, listOf("no"), "polite"), // いいえ
+        2002400L to Note(1, listOf("nuh-uh", "no"), "casual"), // ううん
+        1269060L to Note(0, listOf("morning", "a.m."), "a.m.: before noon on the clock"), // 午前
+        1237680L to Note(0, listOf("narrow", "confined", "small"), "of a room or space"), // 狭い
+        1163940L to Note(0, listOf("a little", "a bit", "slightly"), "casual"), // ちょっと
+        1198180L to Note(0, listOf("to meet", "to encounter", "to see"), "a person"), // 会う
+        1321900L to Note(0, listOf("photograph", "photo", "picture"), "taken with a camera"), // 写真
+        1202270L to Note(0, listOf("picture", "drawing", "painting"), "drawn or painted"), // 絵
+        1239700L to Note(0, listOf("composition", "piece of music", "song"), "a piece of music, with or without words"), // 曲
+        1193180L to Note(0, listOf("song", "singing"), "sung"), // 歌
+        2137720L to Note(0, listOf("in that way", "thus", "such"), "like that: with a verb"), // そう
+        1007130L to Note(0, listOf("such", "that sort of", "that kind of"), "before a noun"), // そんな
+        1605870L to Note(0, listOf("nicely", "properly", "well"), "also: often"), // よく
+        1006980L to Note(0, listOf("and then", "after that"), "next in time"), // それから
+        1006730L to Note(0, listOf("and", "and then", "thus"), "joins two things"), // そして
+        1237180L to Note(0, listOf("training institute", "school"), "driving school"), // 教習所
+        1382250L to Note(0, listOf("seat"), "a place to sit: train, theatre, class"), // 席
+        1584800L to Note(0, listOf("gate"), "gateway in a wall or fence"), // 門
         // Its first sense is "long (distance, length)", but the stories mean time as often ("長い時間").
         1429750L to Note(0, listOf("long (distance, length)"), "in space or time", "long"), // 長い
     )

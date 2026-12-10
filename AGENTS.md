@@ -252,6 +252,10 @@ Study and scheduling:
   distance with register (あっち "that way; over there (casual)", そちら
   "that direction (polite; near you)"), 暑い "hot (weather)" and 細い
   "thin; slender (long and slim)", not "narrow", which 狭い asks,
+  and the near pairs (#1580: うん "(casual)" and はい "(polite)", 写真
+  "(taken with a camera)" and 絵 "(drawn or painted)"; `CardFrontsTest`
+  fails when a foundation card's question leads with a gloss another's
+  has and neither has a note, but for the pairs it allows),
   unless a
   chapter pins one gloss, shown as pinned both ways (浴びる "to dash over
   oneself (e.g. water)", `stories/glosses.json`, #768); the word's

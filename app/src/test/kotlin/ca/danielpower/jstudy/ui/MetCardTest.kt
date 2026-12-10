@@ -110,8 +110,8 @@ class MetCardTest {
         assertEquals("遭う", atta.display)
         assertEquals(listOf(FuriganaSegment("遭", "あ"), FuriganaSegment("う", null)), atta.furigana)
         assertEquals(true, cardGloss(atta)!!.startsWith("to have an accident"))
-        // Met in its usual sense: the spelling alone changes.
-        assertEquals("to meet; to encounter; to see", cardGloss(au.asMet(MetWord("遭う"))))
+        // Met in its usual sense: the spelling alone changes, and the sense keeps its note (#1580).
+        assertEquals("to meet; to encounter; to see (a person)", cardGloss(au.asMet(MetWord("遭う"))))
         // 合う is another entry, met as it's headed: as before.
         assertEquals(fit, fit.asMet(MetWord("合う")))
         assertEquals("会う", au.asMet(MetWord("会う")).display)

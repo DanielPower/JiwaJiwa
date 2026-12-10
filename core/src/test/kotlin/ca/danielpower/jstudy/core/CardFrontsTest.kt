@@ -26,6 +26,32 @@ class CardFrontsTest {
     }
 
     /**
+     * Two cards nearly ask the same when one's question leads with a gloss the other's has too,
+     * notes aside, and neither has a note to tell them apart (#1580: 細い "thin; narrow" and
+     * 狭い "narrow"). A note is the dictionary's, a [SenseNotes] one or a pin's.
+     */
+    @Test
+    fun `no foundation card leads with a gloss another asks, unless a note tells them apart`() {
+        val fronts = words.map { (id, lemma) -> Triple(id, lemma, tools.cardQuestion(id)) }
+        val near = fronts.flatMapIndexed { i, a -> fronts.drop(i + 1).map { b -> a to b } }.filter { (a, b) ->
+            val (ga, gb) = listOf(a, b).map { f -> f.third.split("; ").map(Gloss::plain) }
+            (ga.first() in gb || gb.first() in ga) && listOf(a, b).none { Gloss.plain(it.third) != it.third }
+        }.filter { (a, b) -> setOf(a.first, b.first) !in alike }
+            .map { (a, b) -> "${a.second} ${a.first} \"${a.third}\" / ${b.second} ${b.first} \"${b.third}\"" }
+        assertEquals("", near.joinToString("\n"), "foundation cards whose questions overlap, with no note (see SenseNotes)")
+    }
+
+    /** Pairs judged fine as they are (#1566): the other glosses, or the grammar, tell them apart. */
+    private val alike: Set<Set<Long>> = setOf(
+        setOf(1407460L, 1415870L), // 多い / たくさん: an adjective and an adverb
+        setOf(1293990L, 1342540L), // 最初 / 初め: both right in most lines
+        setOf(1330290L, 1044070L), // 授業 / クラス
+        // #1580: the second leads with a clear meaning of its own.
+        setOf(1577100L, 1009330L), // 何 / どんな
+        setOf(1404975L, 2015610L), // 早い / もうすぐ
+    )
+
+    /**
      * A card asks by its sense's first gloss, as the stories teach it, unless a chapter pins another or
      * the first is a description (#1567: 来る asked "to arrive", 着く's meaning, as its first had a long note).
      */
