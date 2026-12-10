@@ -98,12 +98,14 @@ class ReaderKeepsPlaceTest {
 
     @Test
     fun `a smaller size shows the page with the word you were at, not the same page number or the stamp`() {
-        open(24 to 0)
+        // Late in the chapter, so the old page number is past the end of the new pages, even with a large
+        // text page's gaps closed up (#1532).
+        open(36 to 0)
         val large = shown!!
         val small = change { size = 16f }
         // The old page number is past the end of the new pages: it would have been the stamp.
         assertTrue(large.page >= small.pages - 1)
-        assertReading(24)
+        assertReading(36)
     }
 
     @Test

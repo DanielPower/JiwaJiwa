@@ -806,8 +806,10 @@ internal fun HorizontalStory(
         StoryPager(firsts, pageOf, place, reverse = false, startPage, shown, followPage, onFinish) { page ->
             Column(Modifier.fillMaxSize().padding(horizontal = PAGE_PADDING_H, vertical = PAGE_PADDING)) {
                 val shownLines = pages.getOrNull(page).orEmpty()
+                // At large text a page's gaps may close up to fit another line (#1532).
+                val pageGap = with(density) { (if (blocks == null) HorizontalText.pageGap(shownLines, lineHeight, gap, height) else gap).toDp() }
                 shownLines.forEachIndexed { n, line ->
-                    if (n > 0 && shownLines[n - 1].paragraph != line.paragraph) Spacer(Modifier.height(PARAGRAPH_GAP))
+                    if (n > 0 && shownLines[n - 1].paragraph != line.paragraph) Spacer(Modifier.height(pageGap))
                     // Unbounded, so a hanging 」 is drawn past the edge rather than squeezed.
                     Row(Modifier.height(lineDp).wrapContentWidth(Alignment.Start, unbounded = true), verticalAlignment = Alignment.Bottom) {
                         val column = nameColumns[line.paragraph]
