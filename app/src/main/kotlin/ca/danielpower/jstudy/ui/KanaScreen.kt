@@ -1,13 +1,16 @@
 package ca.danielpower.jstudy.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -33,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,6 +51,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -67,8 +72,11 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -379,38 +387,46 @@ internal fun KanaQuestionPage(
                 color = if (q.listen) colors.onPrimary else colors.onSecondary,
                 modifier = Modifier.fillMaxWidth().background(if (q.listen) colors.primary else colors.secondary).padding(horizontal = 24.dp, vertical = 8.dp).clearAndSetSemantics {},
             )
-            Box(Modifier.weight(1f).fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                if (wrong) {
-                    Feedback(q, step, onSay, glyphs)
-                } else if (q.listen) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(
-                            Modifier.size(96.dp).clip(WashiShape).clickable(role = Role.Button) { onSay(q.unit.text) },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(WashiIcons.Sound, contentDescription = "Play it again", tint = colors.primary, modifier = Modifier.size(64.dp))
-                        }
-                        Text("Pick the kana you hear", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
-                        // Muted on the bus: the same kana by sight instead, with no miss.
-                        TextButton(onClick = onCantListen) {
-                            Text("Can't listen now", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                val density = LocalDensity.current
+                val type = MaterialTheme.typography
+                val bodyWidth = maxWidth - 48.dp
+                val hintHeight = with(density) { type.labelMedium.lineHeight.toDp() } + 12.dp
+                // On a short phone at large text a miss's kana and their sounds need the hint's room, and a tap
+                // anywhere goes on without it (#1570).
+                val hint = wrong && maxHeight - hintHeight - CARD_PAD * 2 >= feedbackCaption() + 48.dp
+                Column(Modifier.fillMaxSize()) {
+                    CardBody(q, Modifier.weight(1f)) { room ->
+                        if (wrong) {
+                            Feedback(q, step, onSay, glyphs, room, bodyWidth)
+                        } else if (q.listen) {
+                            ListenPrompt(room, onSay = { onSay(q.unit.text) }, onCantListen)
+                        } else {
+                            val below = if (q.unit.mark) with(density) { type.bodyMedium.lineHeight.toDp() } + 8.dp else 0.dp
+                            val glyph = if (q.unit.mark) fittedGlyph(q.prompt, glyphs, 56.dp, 64.dp, room - below) else fittedGlyph(q.prompt, glyphs, 112.dp, 124.dp, room)
+                            Text(
+                                tightKana(q.prompt),
+                                fontFamily = glyphs,
+                                fontSize = with(density) { glyph.size.toSp() },
+                                lineHeight = with(density) { glyph.line.toSp() },
+                                modifier = Modifier.testTag("kana-prompt").clearAndSetSemantics {},
+                            )
+                            if (q.unit.mark) {
+                                Spacer(Modifier.height(8.dp))
+                                Text("How is it said?", style = type.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
+                            }
                         }
                     }
-                } else {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(tightKana(q.prompt), fontFamily = glyphs, fontSize = if (q.unit.mark) 56.sp else 112.sp, lineHeight = if (q.unit.mark) 64.sp else 124.sp, modifier = Modifier.clearAndSetSemantics {})
-                        if (q.unit.mark) Text("How is it said?", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
+                    if (hint) {
+                        Text(
+                            "Tap to go on",
+                            style = type.labelMedium,
+                            color = colors.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).clearAndSetSemantics {},
+                        )
                     }
                 }
-            }
-            if (wrong) {
-                Text(
-                    "Tap to go on",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).clearAndSetSemantics {},
-                )
             }
         }
 
@@ -447,36 +463,156 @@ internal fun kanaCardSays(q: KanaQuestion, wrongPick: String?, answered: Boolean
     return "Wrong. $right. You picked " + listOfNotNull(wrongPick, other).joinToString(", ")
 }
 
-/** A wrong answer: the right kana beside the one you picked, each with its sound. */
+/** A wrong answer: the right kana beside the one you picked, each with its sound, fitted to [room] by [width]. */
 @Composable
-private fun Feedback(q: KanaQuestion, step: KanaStep.Ask, onSay: (String) -> Unit, glyphs: FontFamily) {
+private fun Feedback(q: KanaQuestion, step: KanaStep.Ask, onSay: (String) -> Unit, glyphs: FontFamily, room: Dp, width: Dp) {
     val picked = step.result?.picked?.let { KanaCourse.unit(it) }
+    val density = LocalDensity.current
+    val type = MaterialTheme.typography
     if (q.unit.mark) {
         // The card says all of this.
+        val below = with(density) { type.headlineSmall.lineHeight.toDp() + type.bodyMedium.lineHeight.toDp() * 2 } + 12.dp
+        val glyph = fittedGlyph(q.prompt, glyphs, 48.dp, 56.dp, room - below)
         Column(Modifier.clearAndSetSemantics {}, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(tightKana(q.prompt), fontFamily = glyphs, fontSize = 48.sp, lineHeight = 56.sp)
-            Text(q.answer, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.washi.pine)
-            Text(soundLabel(q.unit).replaceFirstChar { it.uppercase() } + ".", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tightKana(q.prompt), fontFamily = glyphs, fontSize = with(density) { glyph.size.toSp() }, lineHeight = with(density) { glyph.line.toSp() })
+            Text(q.answer, style = type.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.washi.pine)
+            Text(soundLabel(q.unit).replaceFirstChar { it.uppercase() } + ".", style = type.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         return
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.Top) {
-        FeedbackKana(q.unit, "○", MaterialTheme.washi.pine, glyphs) { onSay(q.unit.text) }
-        if (picked != null) FeedbackKana(picked, "×", MaterialTheme.colorScheme.error, glyphs) { onSay(picked.text) }
+    // One size for both, so the two compare: as tall as the card leaves under their sounds, and as wide as half the
+    // card leaves for the longer of them (ファ beside フォ).
+    val longer = if (picked != null && picked.text.length > q.unit.text.length) picked.text else q.unit.text
+    val glyph = fittedGlyph(longer, glyphs, 72.dp, 82.dp, room - feedbackCaption(), (width - FEEDBACK_GAP) / 2)
+    Row(horizontalArrangement = Arrangement.spacedBy(FEEDBACK_GAP), verticalAlignment = Alignment.Top) {
+        FeedbackKana(q.unit, "○", MaterialTheme.washi.pine, glyphs, glyph, Modifier.weight(1f, fill = false)) { onSay(q.unit.text) }
+        if (picked != null) FeedbackKana(picked, "×", MaterialTheme.colorScheme.error, glyphs, glyph, Modifier.weight(1f, fill = false)) { onSay(picked.text) }
     }
+}
+
+private val FEEDBACK_GAP = 28.dp
+
+/** The height of a miss's sound line under its kana: the romaji, or the speaker beside it if that's taller. */
+@Composable
+private fun feedbackCaption(): Dp {
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+    // As drawn: ○ is taller than the line it's on.
+    val drawn = remember(style, density) { with(density) { measurer.measure("○ a", style).size.height.toDp() } }
+    return maxOf(drawn, 36.dp)
 }
 
 /** A kana and its sound, marked ○ for the right one or × for your pick, so colour isn't the only cue. */
 @Composable
-private fun FeedbackKana(unit: KanaUnit, mark: String, color: Color, glyphs: FontFamily, onSay: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+private fun FeedbackKana(unit: KanaUnit, mark: String, color: Color, glyphs: FontFamily, glyph: Glyph, modifier: Modifier, onSay: () -> Unit) {
+    val density = LocalDensity.current
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         // The card says both kana; the speaker says whose it is.
-        Text(tightKana(unit.text), fontFamily = glyphs, fontSize = 72.sp, lineHeight = 82.sp, modifier = Modifier.clearAndSetSemantics {})
+        Text(
+            tightKana(unit.text),
+            fontFamily = glyphs,
+            fontSize = with(density) { glyph.size.toSp() },
+            lineHeight = with(density) { glyph.line.toSp() },
+            modifier = Modifier.testTag("kana-feedback").clearAndSetSemantics {},
+        )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("$mark ${unit.romaji}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = color, modifier = Modifier.clearAndSetSemantics {})
+            Text("$mark ${unit.romaji}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = color, modifier = Modifier.weight(1f, fill = false).clearAndSetSemantics {})
             SayButton(label = "Say ${unit.romaji}", onClick = onSay)
         }
     }
+}
+
+/**
+ * A sound question's speaker, its line and "Can't listen now". Where they don't fit under each other (a short phone
+ * at large text), the speaker goes beside "Can't listen now" and the line, which TalkBack has from the card, goes,
+ * so a learner who can't listen never has to guess (#1570).
+ */
+@Composable
+private fun ListenPrompt(room: Dp, onSay: () -> Unit, onCantListen: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val type = MaterialTheme.typography
+    val density = LocalDensity.current
+    val button = maxOf(48.dp, with(density) { type.labelLarge.lineHeight.toDp() } + 20.dp)
+    val full = 96.dp + 24.dp + with(density) { type.bodyMedium.lineHeight.toDp() } + button
+    val speaker: @Composable (Dp) -> Unit = { size ->
+        Box(Modifier.size(size).clip(WashiShape).clickable(role = Role.Button, onClick = onSay), contentAlignment = Alignment.Center) {
+            Icon(WashiIcons.Sound, contentDescription = "Play it again", tint = colors.primary, modifier = Modifier.size(size * 2 / 3))
+        }
+    }
+    // Muted on the bus: the same kana by sight instead, with no miss.
+    val cantListen: @Composable (Modifier) -> Unit = { modifier ->
+        TextButton(onClick = onCantListen, modifier = modifier) {
+            Text("Can't listen now", style = type.labelLarge, color = colors.onSurfaceVariant, textAlign = TextAlign.Center)
+        }
+    }
+    if (room >= full) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            speaker(96.dp)
+            Text("Pick the kana you hear", style = type.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
+            cantListen(Modifier)
+        }
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+            speaker(room.coerceIn(48.dp, 96.dp))
+            cantListen(Modifier.weight(1f, fill = false))
+        }
+    }
+}
+
+/**
+ * The card's body: centred in the room the card has, and scrolling rather than clipping if it can't fit. Each
+ * [question] starts at the top, whatever the last one was scrolled to.
+ */
+@Composable
+private fun CardBody(question: KanaQuestion, modifier: Modifier, content: @Composable ColumnScope.(room: Dp) -> Unit) {
+    BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = CARD_PAD)) {
+        val room = maxHeight
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(remember(question) { ScrollState(0) }).heightIn(min = room),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) { content(room) }
+    }
+}
+
+private val CARD_PAD = 8.dp
+
+/** A display kana's size and line height. */
+internal data class Glyph(val size: Dp, val line: Dp) {
+    operator fun times(scale: Float) = Glyph(size * scale, line * scale)
+}
+
+/**
+ * [text] at [most] on a [line] line, shrunk to fit [room] and [width] as the font really draws it, which can be taller
+ * than its line.
+ */
+@Composable
+private fun fittedGlyph(text: String, glyphs: FontFamily, most: Dp, line: Dp, room: Dp, width: Dp = Dp.Infinity): Glyph {
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val drawn = remember(text, glyphs, most, line, density) {
+        val laid = measurer.measure(
+            tightKana(text),
+            TextStyle(fontFamily = glyphs, fontSize = with(density) { most.toSp() }, lineHeight = with(density) { line.toSp() }),
+            softWrap = false,
+        )
+        with(density) { DpSize(laid.size.width.toDp(), laid.size.height.toDp()) }
+    }
+    val glyph = fitGlyph(room, most, line, drawn.height)
+    // Too wide (ファ beside フォ on a narrow card): narrower still.
+    return if (width == Dp.Infinity || drawn.width * (glyph.size / most) <= width) glyph else glyph * (width / (drawn.width * (glyph.size / most)))
+}
+
+/**
+ * A display kana [most] big on a [line] line, shrunk to fit [room] rather than clipped, and never under [least].
+ * It's sized in dp, not sp: it's far bigger than any text already, and growing it with the phone's text size only
+ * pushed it off the card (#1570).
+ */
+internal fun fitGlyph(room: Dp, most: Dp, line: Dp, drawn: Dp = line, least: Dp = 24.dp): Glyph {
+    // [drawn] is its height at [most], which a font can make a touch past its line.
+    val scale = ((room - 4.dp) / maxOf(line, drawn)).coerceIn(minOf(1f, least / most), 1f)
+    return Glyph(most * scale, line * scale)
 }
 
 /** The four answers, two by two. Once answered, the right one goes pine with ○ Right and a wrong pick crimson with × Wrong. */
