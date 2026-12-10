@@ -587,15 +587,15 @@ class IntroPathBundledTest {
                     is NextUp.Review -> reviews("") { vm.startReview() }
                     // The day's stop (#1528): the easy read under the card, as Home's card was before.
                     is NextUp.Done -> when {
-                        stopRead(next, d.pace)?.takeIf { it == next.tomorrow?.item || setup.firstDays == null || stopReads < STOP_READS } != null && chaptersToday < perDay -> {
+                        stopRead(next, d.pace)?.takeIf { it == next.tomorrow.item || setup.firstDays == null || stopReads < STOP_READS } != null && chaptersToday < perDay -> {
                             val e = stopRead(next, d.pace)!!
-                            if (e != next.tomorrow?.item) stopReads++
+                            if (e != next.tomorrow.item) stopReads++
                             read(e)
                         }
                         // Past the stop, as the finish page's outlined Next or Home's tomorrow chapter would open it.
-                        next.tomorrow != null && readOn < setup.readsOn -> {
+                        readOn < setup.readsOn -> {
                             readOn++
-                            read(next.tomorrow!!.item, anyway = true)
+                            read(next.tomorrow.item, anyway = true)
                         }
                         else -> return
                     }
@@ -628,7 +628,7 @@ class IntroPathBundledTest {
          * stop (#1639) is reading on.
          */
         private fun stopRead(done: NextUp.Done<ChapterEntry>, pace: Pace): ChapterEntry? {
-            val tomorrow = done.tomorrow ?: return done.orRead?.item
+            val tomorrow = done.tomorrow
             if (pace.reviewsTookDay && !pace.today(tomorrow.newWords).passes) return tomorrow.item
             return done.orRead?.takeUnless { it.item == tomorrow.item && it.newWords > 0 }?.item
         }
@@ -669,7 +669,7 @@ class IntroPathBundledTest {
                     val next = d.next
                     stopWhy = when {
                         d.warmUpsDone != null -> StopReason.WARM_UPS
-                        next is NextUp.Done -> d.pace.today(next.tomorrow?.newWords ?: 0).reason
+                        next is NextUp.Done -> d.pace.today(next.tomorrow.newWords).reason
                         next is NextUp.Review -> if (!next.nextWouldPass && d.pace.reviewsTookDay) StopReason.REVIEWS else StopReason.NEW_WORDS
                         else -> null
                     }
@@ -851,7 +851,7 @@ class IntroPathBundledTest {
                 }
                 is NextUp.Review -> "Review ${next.due} due" + (if (next.backlog) " (reviews first)" else "") +
                     (next.orRead?.let { " · or ${orKeepReadingLine(it)}" } ?: "") + waits
-                is NextUp.Done -> "Good for today" + (next.tomorrow?.let { " · ${storyChapter(it.item)} tomorrow" } ?: "") +
+                is NextUp.Done -> "Good for today" + " · ${storyChapter(next.tomorrow.item)} tomorrow" +
                     (doneLineUnder(next)?.let { " · " + it.replace("\n", " · ") } ?: "") + waits
                 is NextUp.Waiting -> "Waiting · ${storyChapter(next.chapter)}"
                 NextUp.AllRead -> "All read"

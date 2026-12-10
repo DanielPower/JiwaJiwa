@@ -8,8 +8,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class HomeTest {
-    private fun pace(newToday: Int = 0, limit: Int = 20, reviewsDue: Int = 0, nudge: Int = 20) =
-        Pace(newToday, limit, reviewsDue, nudge)
+    private fun pace(newToday: Int = 0, limit: Int = 20, reviewsDue: Int = 0, dayMinutes: Int = 20) =
+        Pace(newToday, limit, reviewsDue, dayMinutes)
 
     private val ch5 = Candidate("ch5", newWords = 4, teachesGrammar = false)
     private val easy = Candidate("easy", newWords = 0, teachesGrammar = false)
@@ -663,7 +663,7 @@ class HomeTest {
     }
 
     @Test
-    fun `reviews come first once they reach the nudge, with reading as the other option`() {
+    fun `a backlog of reviews comes first, with reading as the other option`() {
         assertEquals(NextUp.Review(64, backlog = true, orRead = ch5), Suggest.next(pace(reviewsDue = 64), 64, ch5, easy, anyRead = true))
         // At the day's new-word stop they're the stop's card, as the finish page says Good for today's reason (#1655).
         assertEquals(NextUp.Review(64, backlog = false, orRead = easy, nextWouldPass = true, reason = StopReason.NEW_WORDS), Suggest.next(pace(newToday = 20, reviewsDue = 64), 64, ch5, easy, anyRead = true))
@@ -680,8 +680,8 @@ class HomeTest {
     }
 
     @Test
-    fun `a nudge of 0 never puts reviews first`() {
-        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 300), Suggest.next(pace(reviewsDue = 300, nudge = 0), 300, ch5, null, anyRead = true))
+    fun `with the day's guide off, reviews never come first`() {
+        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 300), Suggest.next(pace(reviewsDue = 300, dayMinutes = 0), 300, ch5, null, anyRead = true))
     }
 
     @Test
@@ -717,7 +717,7 @@ class HomeTest {
         // A little short, or with nothing read today however long the reviews, the chapter leads as ever.
         assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 0), Suggest.next(reviewed.copy(minutesToday = 40.0, readToday = false), 0, ch5, easy, anyRead = true))
         assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 0), Suggest.next(reviewed.copy(minutesToday = 19.9), 0, ch5, easy, anyRead = true))
-        // Past the nudge too the reviews lead as the stop's card, so the stop holds on Home (#1620, #1655).
+        // With a backlog too the reviews lead as the stop's card, so the stop holds on Home (#1620, #1655).
         assertEquals(NextUp.Review(60, backlog = false, orRead = easy, nextWouldPass = false, reason = StopReason.REVIEWS), Suggest.next(reviewed.copy(reviewsDue = 60), 60, ch5, easy, anyRead = true))
         // Back after days away, they're the welcome back's.
         assertTrue((Suggest.next(reviewed.copy(reviewsDue = 60), 60, ch5, easy, anyRead = true, daysAway = 7) as NextUp.Review).welcomeBack)
@@ -733,8 +733,6 @@ class HomeTest {
         // "No new words" has to be true, and a lesson is something new.
         assertNull(Suggest.easyRead(ch5, null))
         assertNull(Suggest.easyRead(mine.copy(teachesGrammar = true), null))
-        // With none, tomorrow's chapter is offered to read now.
-        assertEquals(NextUp.Done(ch5, orRead = ch5), Suggest.next(pace(newToday = 20), 0, ch5, null, anyRead = true))
     }
 
     @Test
@@ -1028,6 +1026,6 @@ class HomeTest {
         val big = Candidate("big", newWords = 10, teachesGrammar = false)
         // An open next chapter past the allowance is the day's stop, with the easy read under it (#1528).
         assertEquals(NextUp.Done(big, orRead = easy), Suggest.next(pace(newToday = 19), 0, big, easy, anyRead = true))
-        assertEquals(false, (Suggest.next(pace(newToday = 19), 0, null, easy, anyRead = true) as NextUp.Read).nextWouldPass)
+        assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 0), Suggest.next(pace(newToday = 19), 0, null, easy, anyRead = true))
     }
 }

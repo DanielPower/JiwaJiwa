@@ -40,7 +40,7 @@ class LibraryMentionBundledTest {
         context.getSharedPreferences("dictionary", Context.MODE_PRIVATE).edit().putString(DictionaryInstall.COPIED, identity).commit()
         val repo = Repository(context, { name -> if (name.startsWith("stories/")) File(built, name.removePrefix("stories/")).inputStream() else context.assets.open(name) })
         repo.setReadLevel(5, now)
-        // The line is under a reading card; this learner's daily reviews would pass one and a half times the nudge and stop the day (#1611).
+        // The line is under a reading card; this learner's daily reviews would take the day's minutes and stop it (#1611, #1655).
         repo.saveSettings(repo.settings().copy(dayMinutes = 0))
         // Each day's reviews first, as the line waits for them (#937).
         fun review() = repeat(2_000) {

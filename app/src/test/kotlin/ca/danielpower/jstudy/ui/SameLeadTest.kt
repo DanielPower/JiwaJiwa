@@ -113,10 +113,10 @@ class SameLeadTest {
     }
 
     @Test
-    fun `after a day of reviews half again the review nudge`() {
+    fun `after a full day of reviews`() {
         start(dayMinutes = 1)
-        // Yesterday's words come due today and are each missed twice, then got: at Home's rates a day of reviews past one
-        // and a half times the nudge, a minute and a half (#1611, #1655).
+        // Yesterday's words come due today and are each missed twice, then got: at Home's rates a day of reviews past
+        // the day's one minute (#1611, #1655).
         val now = System.currentTimeMillis()
         read("alpha/one", now - day)
         val cards = { fixture.store.cards("direction = ?", arrayOf(Direction.RECOGNITION.value.toString()), "id") }

@@ -818,7 +818,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
         }
         // The day's stop, as the end page's Good for today said (#1528): tomorrow's chapter, and an easy read if wanted.
         is NextUp.Done -> NextContent(
-            if (next.tomorrow != null) GOOD_FOR_TODAY else doneTitle(d.kana),
+            GOOD_FOR_TODAY,
             pine,
             doneTomorrow(next),
             doneSub(next, d.pace, kanaCheckLine(d.kana)),
@@ -889,11 +889,10 @@ private fun chapterName(e: ChapterEntry) = when {
     else -> "${e.tag} · ${e.chapter.story.title}"
 }
 
-/** "Ch. 5", or a one-chapter story's title. */
 /** The done card's title: tomorrow's chapter with its story, as the "or read ..." lines name it (#1401). */
-internal fun doneTomorrow(done: NextUp.Done<ChapterEntry>): String =
-    done.tomorrow?.let { "${storyChapter(it.item)} tomorrow" } ?: "See you tomorrow"
+internal fun doneTomorrow(done: NextUp.Done<ChapterEntry>): String = "${storyChapter(done.tomorrow.item)} tomorrow"
 
+/** "Ch. 5", or a one-chapter story's title. */
 internal fun shortName(e: ChapterEntry) = when {
     e.warmUp -> "Warm-up ${e.chapter.number}"
     e.series.single -> e.series.title
@@ -1376,10 +1375,9 @@ internal fun reviewsLine(pace: Pace, nextWouldPass: Boolean, reason: StopReason?
  * the finish page's, from the same [Pace.today] the card was built from ([DayStop.reason], #1649).
  */
 internal fun doneSub(done: NextUp.Done<ChapterEntry>, pace: Pace, kanaCheck: String?): String {
-    val next = done.tomorrow
-    val stop = next?.let { pace.today(it.newWords).reason }
+    val stop = pace.today(done.tomorrow.newWords).reason
     // Today's reviews stopping the day have their own line (#1611).
-    val words = next != null && done.orRead?.easy != true && stop != StopReason.REVIEWS
+    val words = done.orRead?.easy != true && stop != StopReason.REVIEWS
     if (!words) return kanaCheck ?: doneLine(pace, stop)
     // With none started today, only a chapter bigger than the whole limit stops the day.
     val reason = if (pace.newToday == 0) "The next chapter would take you past today's new words."
@@ -1405,7 +1403,7 @@ internal fun doneLineUnder(done: NextUp.Done<ChapterEntry>): String? =
  */
 internal fun doneReadOn(done: NextUp.Done<ChapterEntry>): Candidate<ChapterEntry>? {
     val easy = done.orRead?.takeIf { it.easy }
-    return (done.tomorrow ?: done.orRead)?.takeUnless { easy != null && it.item == easy.item }
+    return done.tomorrow.takeUnless { easy != null && it.item == easy.item }
 }
 
 private fun orReadNowLine(c: Candidate<ChapterEntry>) = orReadLine(c) + " now"

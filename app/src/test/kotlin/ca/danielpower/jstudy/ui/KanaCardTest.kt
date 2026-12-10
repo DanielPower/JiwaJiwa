@@ -86,7 +86,6 @@ class KanaCardTest {
     fun `the done card names tomorrow's chapter with its story (#1401)`() {
         assertEquals("Arrival 9 tomorrow", doneTomorrow(NextUp.Done(arrival9)))
         assertEquals("Warm-up 4 tomorrow", doneTomorrow(NextUp.Done(chapter("kana-prologue", 4, chapters = 5, prologue = true))))
-        assertEquals("See you tomorrow", doneTomorrow(NextUp.Done(null)))
     }
 
     @Test

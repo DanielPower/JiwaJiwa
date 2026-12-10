@@ -1473,7 +1473,7 @@ class Repository internal constructor(
         is NextUp.Read -> next.chapter.item
         is NextUp.Review -> next.orRead?.item
         // At the day's stop Read leads with the easy read Home's "or" line offers, as it did when that was the card (#1528).
-        is NextUp.Done -> (next.orRead ?: next.tomorrow)?.item
+        is NextUp.Done -> (next.orRead ?: next.tomorrow).item
         is NextUp.Waiting, NextUp.AllRead -> null
     }
 
@@ -1482,13 +1482,12 @@ class Repository internal constructor(
      * and Home always name the same one (#828). Home takes its story's next chapter first, passes over stories with
      * nothing new, and stops at a grammar lock for the lesson's chapter, so the end page does too.
      *
-     * Past today's new-word limit Home offers something with nothing new instead, but the end page keeps to the
-     * chapter Home would lead with within it, the path's next (#282, #994), and says the limit is reached; Home's
-     * pick is then [EndNext.nothingNew].
+     * At the day's stop Home leads with reviews or Good for today instead, but the end page's Next stays the chapter
+     * you're on, the path's next (#282, #994); the chapter Home still offers, if another, is [EndNext.nothingNew].
      */
     fun nextAfter(now: Long): ChapterEntry? = endNext(now).chapter
 
-    /** The end page's Next ([nextAfter]) and, when it's past today's limit, Home's pick with nothing new. */
+    /** The end page's Next ([nextAfter]) and, at the day's stop, Home's pick with nothing new. */
     fun endNext(now: Long): EndNext = onePath {
         val (up, current, nothingNew) = homePicks(now, daysAway = 0)
         val home = pickedChapter(up)
@@ -1508,7 +1507,8 @@ class Repository internal constructor(
     }
 
     /**
-     * Where a chapter's end page goes ([endNext]): [chapter], past today's limit when [overLimit], or [nothingNew] instead.
+     * Where a chapter's end page goes ([endNext]): [chapter], past today's limit when [overLimit], with [nothingNew]
+     * as another way on at the day's stop.
      * [warmUpsDone] when it's a warm-up and today's are done, as Home's card says (#1147). [easyRead] at the day's
      * stop, the one Home offers ([Suggest.easyRead]); it may be [chapter] itself.
      */
