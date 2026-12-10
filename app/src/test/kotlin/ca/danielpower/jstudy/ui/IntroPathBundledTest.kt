@@ -86,7 +86,8 @@ import org.robolectric.annotation.GraphicsMode
  * With -PreviewLoad=write (the nightly run only) the first days' learner who stops at the stop walks on to day
  * [LOAD_DAYS], as a gauge of review load for #1412: each day's due cards, the answers they took, their minutes at
  * Home's rates ([SittingPace.DEFAULT]), the new words and chapters, written to app/build/review-load ([writeLoad]).
- * It never fails: what the walk finds is printed, not asserted.
+ * The series never fails anything: what the walk finds is printed. The walk itself fails, once the series is written,
+ * on a miss of the day's stop rules ([Walk.stopMisses]) or when it breaks off.
  *
  * Skipped where the dictionary and stories aren't built, as the other bundled tests are.
  */
@@ -124,7 +125,7 @@ class IntroPathBundledTest {
         val readsOn: Int = 0,
         /** Takes the kana done page's "Learn 5 more kana" once a day while it's offered. */
         val moreKana: Boolean = false,
-        /** Keeps each day's review load ([Walk.loads], #1412) and asserts nothing: -PreviewLoad=write only. */
+        /** Keeps each day's review load ([Walk.loads], #1412): -PreviewLoad=write only. */
         val gauge: Boolean = false,
         /** Problems known and filed for this setup alone, as [KNOWN] is for every setup. */
         val known: Map<String, String> = emptyMap(),
@@ -192,8 +193,8 @@ class IntroPathBundledTest {
         firstDays(Setup("first-days-n5", KanaKnown.BOTH, level = 5, missEachSet = true, fadesBy = null, firstDays = FIRST_DAYS))
 
     /**
-     * The review-load gauge (#1412): the first days' learner who stops at each day's stop, on to day [LOAD_DAYS]. A
-     * gauge, not a check: it writes the series even when the walk breaks off, and never fails.
+     * The review-load gauge (#1412): the first days' learner who stops at each day's stop, on to day [LOAD_DAYS]. The
+     * series is a gauge, written even when the walk breaks off, and nothing in it fails. The walk's checks do.
      */
     @Test
     fun `review load over the first month`() {
@@ -207,10 +208,12 @@ class IntroPathBundledTest {
         File(OUT, "${setup.name}.txt").apply { parentFile!!.mkdirs() }.writeText(walk.out.toString())
         walk.problems.forEach { println("review-load: $it") }
         broke?.let { println("review-load: the walk broke off: $it") }
-        writeLoad(walk.loads, broke, seconds)
-        // The series is a gauge, but the day's stop has rules, checked every day: it never comes before the day's first
-        // chapter (#1655), and once shown it holds (#1620).
+        runCatching { writeLoad(walk.loads, broke, seconds) }.onFailure { println("review-load: the series wasn't written: $it") }
+        // The day's stop has rules, checked every day: it never comes before the day's first chapter (#1655), once shown
+        // it holds (#1620), and Home gives the finish page's reason for it (#1649). Only this walk checks them past day 7,
+        // so one that breaks off fails too.
         assertEquals("review-load: ${walk.stopMisses.size} miss(es) of the day's stop rules\n" + walk.stopMisses.joinToString("\n"), emptyList<String>(), walk.stopMisses.toList())
+        broke?.let { throw AssertionError("review-load: the walk broke off, so its later days went unchecked: $it", it) }
     }
 
     /**
