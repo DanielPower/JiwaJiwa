@@ -333,15 +333,18 @@ class KanaDrillTest {
     }
 
     @Test
-    fun `a mark's set is only its row, with no line or example`() {
+    fun `a mark's set has no line over its row, and an example only where it had no lesson`() {
         for (mark in listOf("っ", "ッ", "ー")) {
             val set = row(mark)
             assertEquals(listOf(mark), set.kana)
             assertEquals("", KanaCourse.introLine(set), mark)
-            assertNull(KanaCourse.unit(mark)!!.note, mark)
             assertNull(KanaCourse.examples[mark], mark)
         }
         assertEquals("", through("っ").introLine("っ", day))
+        // っ and ー have just had these on their lesson pages; ッ has no lesson, so it keeps its one example.
+        assertNull(KanaCourse.unit("っ")!!.note)
+        assertNull(KanaCourse.unit("ー")!!.note)
+        assertEquals("アレックス is arekkusu.", KanaCourse.unit("ッ")!!.note)
     }
 
     @Test

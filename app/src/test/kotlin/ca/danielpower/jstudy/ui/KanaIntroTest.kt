@@ -32,15 +32,17 @@ class KanaIntroTest {
         }
     }
 
-    // The full screen before っ and ー has explained them, and ッ works as っ does (#1599).
-    private fun assertOnlyTheRow(kana: String, does: String, fontScale: Float) {
+    // The full screen before っ and ー has explained them (#1599). ッ has none, so its row keeps an example.
+    private fun assertOnlyTheRow(kana: String, does: String, fontScale: Float, example: String? = null) {
         show(kana, fontScale)
         compose.onNodeWithText(does).assertIsDisplayed()
-        // Nothing over or under the row repeats it, or gives an example word.
+        // No line over the row says it again.
         compose.onAllNodesWithText(does, substring = true).assertCountEquals(1)
-        for (gone in listOf("Small", "The dash", "kitte", "arekkusu", "raamen")) {
+        for (gone in listOf("Small", "The dash", "kitte", "raamen")) {
             compose.onAllNodesWithText(gone, substring = true).assertCountEquals(0)
         }
+        if (example != null) compose.onNodeWithText(wholeWords(example)).assertIsDisplayed()
+        else compose.onAllNodesWithText(" is ", substring = true).assertCountEquals(0)
     }
 
     @Test
@@ -50,10 +52,10 @@ class KanaIntroTest {
     fun `small tsu's intro is only its row at text size 2`() = assertOnlyTheRow("っ", "doubles the next sound", 2f)
 
     @Test
-    fun `katakana small tsu's intro is only its row`() = assertOnlyTheRow("ッ", "doubles the next sound", 1f)
+    fun `katakana small tsu's intro is its row and example`() = assertOnlyTheRow("ッ", "doubles the next sound", 1f, "アレックス is arekkusu.")
 
     @Test
-    fun `katakana small tsu's intro is only its row at text size 2`() = assertOnlyTheRow("ッ", "doubles the next sound", 2f)
+    fun `katakana small tsu's intro is its row and example at text size 2`() = assertOnlyTheRow("ッ", "doubles the next sound", 2f, "アレックス is arekkusu.")
 
     @Test
     fun `the long vowel's intro is only its row`() = assertOnlyTheRow("ー", "makes a vowel long", 1f)
