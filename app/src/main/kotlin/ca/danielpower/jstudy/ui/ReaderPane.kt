@@ -217,8 +217,9 @@ internal fun NoteCard(notes: List<List<LessonPiece>>, reading: StoryReading, fam
 /**
  * A note's Japanese, its [words]' pieces each with its reading over it if it shows ([RubyPiece.drawsRuby]), placed as
  * [RubyFit] places a story word's: a reading wider than its text overhangs the kana beside it, and the
- * English [before] and [after] it, rather than pushing the text apart ("お客様, a guest", #1170). As in a story, a
- * word's last reading keeps clear of the next word's, so two words' romaji never read as one (#1310).
+ * English [before] and [after] it, rather than pushing the text apart ("お客様, a guest", #1170). The words are set as a
+ * story's line is ([RubyFit.run]): two readings that meet make room for each other rather than spread the kanji apart
+ * (仕事中, #1511), and a word's last reading keeps clear of the next word's, so two words' romaji never read as one (#1310).
  */
 @Composable
 private fun NoteJapanese(words: List<List<Pair<RubyPiece, Boolean>>>, size: TextUnit, rubySize: TextUnit, family: FontFamily, before: Boolean, after: Boolean) {
@@ -246,18 +247,14 @@ private fun NoteJapanese(words: List<List<Pair<RubyPiece, Boolean>>>, size: Text
         // takes only half of its own width ([RubyFit]).
         val reach = size.toPx() * 2
         val boxes = pieces.mapIndexed { n, (p, showRuby) -> p.box(bases[n].width, rubies[n].width, showRuby) }
-        // Each word set on its own, overhanging the bare kana or English either side of it.
+        // The words set as a story's line is, overhanging the bare kana or English either side, and two readings that
+        // meet moving apart rather than the kanji under them (#1511).
         val ends = words.runningFold(0) { at, word -> at + word.size }
-        val places = words.indices.flatMap { w ->
-            val own = boxes.subList(ends[w], ends[w + 1])
-            val prior = boxes.getOrNull(ends[w] - 1)
-            val next = boxes.getOrNull(ends[w + 1])
-            RubyFit.places(
-                own, reach,
-                after = if (w == words.lastIndex) (if (after) reach else 0f) else RubyFit.after(next),
-                before = if (w == 0) (if (before) reach else 0f) else prior?.takeIf { it.bare }?.base ?: 0f,
-                clear = RubyFit.clear(own.lastOrNull(), next, size.toPx()),
-            )
+        val own = words.indices.map { w -> boxes.subList(ends[w], ends[w + 1]) }
+        val sides = RubyFit.run(own, size.toPx(), before = if (before) reach else 0f, after = if (after) reach else 0f)
+        val places = own.indices.flatMap { w ->
+            val s = sides[w]
+            RubyFit.places(own[w], reach, s.after, s.before, s.push, s.pull, s.clear)
         }
         val widths = places.map { it.width.roundToInt() }
         val rubyHeight = rubies.maxOfOrNull { it.height } ?: 0
