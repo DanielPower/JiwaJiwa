@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -19,14 +21,19 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.CardState
+import ca.danielpower.jstudy.core.GrammarTopic
 import ca.danielpower.jstudy.core.LessonPiece
+import ca.danielpower.jstudy.core.Lessons
+import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Ruby
 import ca.danielpower.jstudy.core.SavedStory
 import ca.danielpower.jstudy.core.WordKind
+import ca.danielpower.jstudy.data.ReaderStyle
 import ca.danielpower.jstudy.data.StoryReading
 import ca.danielpower.jstudy.data.WordStatus
 import java.lang.reflect.Proxy
@@ -290,5 +297,153 @@ class RubyGapTest {
         val month = said("じゅうがつ")
         // On the line under the name (its reading reaching up beside it).
         assertTrue("十月 at ${month.top}, its name at ${label.top}", month.top > label.top + 2 * sp)
+    }
+
+    /** Where [text] is drawn: a lesson's flow lays its words out once before breaking lines, and those aren't placed. */
+    private fun placed(text: String) = compose.onAllNodesWithText(text, useUnmergedTree = true).fetchSemanticsNodes()
+        .filter { it.layoutInfo.isPlaced }.map { it.boundsInRoot }
+
+    /** Each [kanji] node drawn, with the 中 right after it on its line. */
+    private fun pairs(kanji: String): List<Pair<Rect, Rect>> {
+        val middles = placed("中")
+        val words = placed(kanji)
+        assertTrue("no $kanji drawn", words.isNotEmpty())
+        return words.map { word ->
+            word to (middles.filter { it.bottom == word.bottom && it.left >= word.left }.minByOrNull { it.left } ?: error("中 isn't on $kanji's line"))
+        }
+    }
+
+    /** How far each [kanji] is from the 中 after it, in sp. */
+    private fun gaps(kanji: String) = pairs(kanji).map { (word, middle) -> (middle.left - word.right) / sp }
+
+    private val chuuWords = mapOf(
+        "仕事中" to listOf(word(1, WordKind.WORD, "仕事" to "しごと"), word(null, WordKind.GRAMMAR, "中" to "ちゅう")),
+        "練習中" to listOf(word(2, WordKind.WORD, "練習" to "れんしゅう"), word(null, WordKind.GRAMMAR, "中" to "ちゅう")),
+    )
+
+    @Test
+    fun `a note's 仕事中 and 練習中 keep 中 by the word before it`() {
+        val reading = StoryReading(
+            story = SavedStory(1, "s", "S", ""), paragraphs = emptyList(), words = emptyMap(), statuses = emptyMap(),
+            noteRuns = listOf(chuuWords.getValue("仕事中"), chuuWords.getValue("練習中")),
+        )
+        val note = listOf(
+            LessonPiece.English("In the middle of it: "), LessonPiece.Japanese("仕事中", 0), LessonPiece.English(", at work; "),
+            LessonPiece.Japanese("練習中", 1), LessonPiece.English(", practicing."),
+        )
+        compose.setContent { Gothic { Box(Modifier.size(360.dp, 300.dp)) { NoteCard(listOf(note), reading, FontFamily.Default) } } }
+        // 16 sp text under 10 sp readings: ちゅう pushed 中 6 sp from 仕事 and 17 from 練習 (#1511). 仕事中 now closes up.
+        // れんしゅうちゅう is 85 sp over 50 of kanji, more than a whole character past either end, so 3 sp is left there,
+        // where the English either side lets the readings run no further.
+        assertTrue("仕事 to 中: ${gaps("仕事")} sp", gaps("仕事").all { it <= 0.5f })
+        assertTrue("練習 to 中: ${gaps("練習")} sp", gaps("練習").all { it <= 3.5f })
+        // ちゅう stays over 中, moved right by no more than half a character.
+        val (_, middle) = pairs("仕事").single()
+        val chuu = placed("ちゅう")
+            .filter { it.bottom <= middle.top + sp }.maxBy { it.bottom * 10_000 - it.left }
+        val moved = ((chuu.left + chuu.right) / 2 - (middle.left + middle.right) / 2) / sp
+        assertTrue("ちゅう's centre is $moved sp right of 中's", moved in -1f..8.5f)
+    }
+
+    @Test
+    fun `the ～中 lesson's summary draws 仕事中 and 練習中 with no gap between the word and 中`() = summary(known = false)
+
+    @Test
+    fun `the ～中 lesson's summary keeps 中 by 仕事 and 練習 when they're known and show no furigana`() = summary(known = true)
+
+    private fun summary(known: Boolean, text: String = "仕事中 or 練習中.", width: Int = 360, check: (MutableState<Float>) -> Unit) {
+        val scale = mutableStateOf(1f)
+        // Short enough that neither word wraps from its 中 at text size 2.0, in a 360 dp phone.
+        val topic = GrammarTopic(
+            "chuu", "～中", "In the middle of", listOf("chuu"), text,
+            PathStory("grammar/chuu", "～中", "", emptyList()),
+        )
+        val reading = StoryReading(
+            story = SavedStory(1, "grammar/chuu", "～中", "", emptyList()), paragraphs = emptyList(), words = emptyMap(),
+            statuses = if (known) listOf(1L, 2L).associateWith { WordStatus(CardState.REVIEW, suspended = false, mastery = 90) } else emptyMap(),
+            lesson = topic, extra = Lessons.runs(topic).map { chuuWords.getValue(it) },
+        )
+        compose.setContent {
+            Gothic {
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale.value)) {
+                    Box(Modifier.size(width.dp, 740.dp)) { LessonPage(
+                        state = Screen.StoryReader(reading, ReaderStyle(), tildeSeen = true), topic = topic, size = 22f, family = FontFamily.Default,
+                        selected = null, lit = emptySet(), washed = emptySet(), spoken = null,
+                        onTap = {}, onHold = {}, onBlank = {}, onRead = {}, onPlayLine = {},
+                    ) }
+                }
+            }
+        }
+        check(scale)
+    }
+
+    private fun summary(known: Boolean) = summary(known, check = { scale ->
+        // At text size 1.0 and 2.0 (where the lesson's Japanese stops growing at 1.3): ちゅう pushed 中 about 7 sp from
+        // 仕事 and 12 from 練習 (#1511), as its readings are the reader's size over smaller text.
+        for (size in listOf(1f, 2f)) {
+            scale.value = size
+            compose.waitForIdle()
+            assertTrue("at $size, 仕事 to 中: ${gaps("仕事")} sp", gaps("仕事").all { it <= 0.5f })
+            assertTrue("at $size, 練習 to 中: ${gaps("練習")} sp", gaps("練習").all { it <= 0.5f })
+        }
+    })
+
+    @Test
+    fun `a summary's 練習中 keeps its readings inside the column where it starts or ends a line`() = summary(
+        known = false, width = 280,
+        // English of every length between, so 練習中 falls at the start and the end of lines.
+        text = (0..14).joinToString(" ") { "練習中 " + "abcdefghijklmnop".take(it) } + ".",
+        check = { scale ->
+            val column = RuntimeEnvironment.getApplication().resources.displayMetrics.density.let { (24 * it)..((280 - 24) * it) }
+            var starts = 0
+            var ends = 0
+            for (size in listOf(1f, 1.3f, 2f)) {
+                scale.value = size
+                compose.waitForIdle()
+                val all = compose.onAllNodes(hasAnyText, useUnmergedTree = true).fetchSemanticsNodes().filter { it.layoutInfo.isPlaced }.map { it.boundsInRoot }.filter { it.width > 0 }
+                // Lines scrolled out of the page have no bounds.
+                val drawn = { text: String -> placed(text).filter { it.width > 0 } }
+                for (word in drawn("練習")) if (all.none { it.bottom == word.bottom && it.left < word.left - 1 }) starts++
+                for (middle in drawn("中")) if (all.none { it.bottom == middle.bottom && it.left > middle.left + 1 }) ends++
+                for (reading in listOf("れんしゅう", "ちゅう")) {
+                    for (r in drawn(reading)) {
+                        assertTrue("at $size, $reading spans ${r.left / sp}..${r.right / sp} sp, the column ${column.start / sp}..${column.endInclusive / sp}", r.left >= column.start - 1 && r.right <= column.endInclusive + 1)
+                    }
+                }
+            }
+            assertTrue("練習中 starts $starts lines and ends $ends", starts > 0 && ends > 0)
+        },
+    )
+
+    @Test
+    fun `two runs across a little English share it rather than draw their readings over each other`() = sharing(360)
+
+    @Test
+    fun `two runs across a little English share it in a narrower column too`() = sharing(300)
+
+    private fun sharing(width: Int) {
+        summary(
+            known = false, width = width,
+            text = "仕事中 or 練習中, 練習中 a 仕事中; 仕事中, 練習中 x 練習中 and 仕事中 b 練習中.",
+            check = { scale ->
+                val column = RuntimeEnvironment.getApplication().resources.displayMetrics.density.let { (24 * it)..((width - 24) * it) }
+                for (size in listOf(1f, 1.3f, 2f)) {
+                    scale.value = size
+                    compose.waitForIdle()
+                    val readings = listOf("しごと", "れんしゅう", "ちゅう").flatMap { text ->
+                        placed(text).filter { it.width > 0 }.map { text to it }
+                    }
+                    for ((text, r) in readings) {
+                        assertTrue("at $size in $width dp, $text spans ${r.left / sp}..${r.right / sp} sp, the column ${column.start / sp}..${column.endInclusive / sp}", r.left >= column.start - 1 && r.right <= column.endInclusive + 1)
+                    }
+                    // A text's box is a sp or so wider than its letters, so neighbours may touch.
+                    for (row in readings.groupBy { it.second.bottom }.values) {
+                        for ((a, b) in row.sortedBy { it.second.left }.zipWithNext()) {
+                            assertTrue("at $size in $width dp, ${a.first} runs ${(a.second.right - b.second.left) / sp} sp over ${b.first}", a.second.right <= b.second.left + sp)
+                        }
+                    }
+                }
+            },
+        )
     }
 }

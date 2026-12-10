@@ -54,6 +54,7 @@ import ca.danielpower.jstudy.core.LessonBlock
 import ca.danielpower.jstudy.core.LessonPiece
 import ca.danielpower.jstudy.core.Lessons
 import ca.danielpower.jstudy.core.ReadingWord
+import ca.danielpower.jstudy.core.RubySides
 import ca.danielpower.jstudy.core.romajiPieces
 
 /**
@@ -103,15 +104,26 @@ internal fun LessonPage(
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
 
-    // The words at place [p] (a paragraph, or one of the reading's extras), as they'd show in a story, each keeping its
-    // last reading clear of the next one's ([clears]) unless a table worked that out already.
+    // The words at place [p] (a paragraph, or one of the reading's extras), set for the [lines] they were broken into
+    // ([lineSides]) as a story's line is, [at] the first's place among them, English [before] or [after] them giving
+    // their readings room on its line (#1511). Before it's broken, and in a table, which works out its own [afters]
+    // and [clears], each keeps its last reading clear of the next one's.
     @Composable
     fun Words(
         p: Int, words: List<ReadingWord>, textSize: Float, plain: Boolean = false, cue: Boolean = false, ruby: TextUnit = rubySize,
         afters: List<Float> = emptyList(), clears: List<Float>? = null,
+        lines: FlowLines? = null, at: Int = 0, english: EnglishAround? = null,
     ) {
-        val kept = clears ?: remember(words, textSize, ruby, family, density) {
-            reading.clears(words, textSize.sp, ruby, family, with(density) { textSize.sp.toPx() }) { text, style -> measurer.measure(text, style, softWrap = false).size.width }
+        val measure = { text: String, style: TextStyle -> measurer.measure(text, style, softWrap = false).size.width }
+        val sides = remember(reading, words, textSize, ruby, family, density, afters, clears, lines, at, english) {
+            val em = with(density) { textSize.sp.toPx() }
+            when {
+                lines != null && clears == null -> reading.lineSides(words, textSize.sp, ruby, family, em, lines, at, english ?: EnglishAround(at, at + words.size, false, false), measure)
+                else -> {
+                    val kept = clears ?: reading.clears(words, textSize.sp, ruby, family, em, measure)
+                    words.indices.map { RubySides(afters.getOrElse(it) { 0f }, 0f, null, 0f, kept.getOrElse(it) { 0f }) }
+                }
+            }
         }
         words.forEachIndexed { i, word ->
             Box(Modifier.flowText(word.surface)) {
@@ -133,8 +145,12 @@ internal fun LessonPage(
                     family = family,
                     plain = plain,
                     cue = cue && word.tappable(),
-                    after = afters.getOrElse(i) { 0f },
-                    clear = kept.getOrElse(i) { 0f },
+                    after = sides[i].after,
+                    before = sides[i].before,
+                    push = sides[i].push,
+                    pull = sides[i].pull,
+                    clear = sides[i].clear,
+                    amongEnglish = english != null && (english.from < at || english.until > at + words.size),
                 )
             }
         }
@@ -154,13 +170,30 @@ internal fun LessonPage(
             }
         }
         val words = runs.flatMap { lookUps(reading.paragraphs.size + it.run, reading.extra.getOrNull(it.run).orEmpty()) }
-        KinsokuFlow(Modifier.fillMaxWidth().readAsOne(said, words, lookUp)) {
-            for (piece in pieces) {
+        // Each piece's first place among the flow's children: a word of English or of Japanese each.
+        val starts = remember(pieces, reading.extra) {
+            pieces.runningFold(0) { at, piece ->
+                val run = (piece as? LessonPiece.Japanese)?.let { reading.extra.getOrNull(it.run) }
+                at + (run?.takeIf { it.isNotEmpty() }?.size ?: Regex("\\S+\\s*|\\s+").findAll((piece as? LessonPiece.English)?.text ?: (piece as LessonPiece.Japanese).text).count())
+            }
+        }
+        // The pieces drawn as Japanese words, whose readings share the English between them.
+        val japanese = pieces.indices.filter { k -> (pieces[k] as? LessonPiece.Japanese)?.let { reading.extra.getOrNull(it.run) }?.isNotEmpty() == true }
+        KinsokuLines(Modifier.fillMaxWidth().readAsOne(said, words, lookUp)) { lines ->
+            for ((k, piece) in pieces.withIndex()) {
                 val run = (piece as? LessonPiece.Japanese)?.let { reading.extra.getOrNull(it.run) }
                 if (run != null && run.isNotEmpty()) {
                     // In plain ink, as the forms table is: a note's Japanese shows forms to read, not words to learn,
                     // and its examples may come before the stories bring them in. Furigana still shows.
-                    Words(reading.paragraphs.size + (piece as LessonPiece.Japanese).run, run, (style.fontSize.value + 2) * cap, plain = true, cue = true)
+                    Words(
+                        reading.paragraphs.size + (piece as LessonPiece.Japanese).run, run, (style.fontSize.value + 2) * cap, plain = true, cue = true,
+                        lines = lines, at = starts[k],
+                        english = japanese.indexOf(k).let { j ->
+                            val prev = japanese.getOrNull(j - 1)
+                            val next = japanese.getOrNull(j + 1)
+                            EnglishAround(prev?.let { starts[it + 1] } ?: 0, next?.let { starts[it] } ?: starts.last(), prev != null, next != null)
+                        },
+                    )
                 } else {
                     val text = (piece as? LessonPiece.English)?.text ?: (piece as LessonPiece.Japanese).text
                     // A word at a time, so the line breaks between words as text would.
@@ -218,20 +251,20 @@ internal fun LessonPage(
                         val speaker = reading.speakers.getOrNull(block.p)
                         val label = reading.labels.getOrNull(block.p)
                         val line = reading.paragraphs.getOrNull(block.p).orEmpty()
-                        KinsokuFlow(
+                        KinsokuLines(
                             Modifier
                                 .fillMaxWidth()
                                 .readAsOne(spokenLine(speaker, line), lookUps(block.p, line), lookUp, newWords(line.filter(reading::isUnknown)))
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
                                 .padding(horizontal = 16.dp, vertical = 10.dp),
                             quoteSize = if (speaker != null) jaSize.sp else TextUnit.Unspecified,
-                        ) {
+                        ) { lines ->
                             // A lead line from a chapter (#534) says who speaks it, as "From your stories" does.
                             label?.let {
                                 val name = TextStyle(fontSize = (jaSize * NAME_RATIO).sp, fontFamily = family)
                                 SpeakerLabel(it, reading, name, rubySize, family, speakerColor(), Modifier.padding(end = (jaSize * NAME_GAP).dp))
                             }
-                            Words(block.p, line, jaSize)
+                            Words(block.p, line, jaSize, lines = lines)
                         }
                         // A lesson's lines are a sentence each, in the order of their English.
                         reading.story.translations.getOrNull(block.p)?.let {
@@ -278,18 +311,18 @@ internal fun LessonPage(
                             Column(Modifier.weight(1f)) {
                                 val lineSize = STORY_LINE_SIZE * cap
                                 val place = reading.storyLineAt(n)
-                                KinsokuFlow(
+                                KinsokuLines(
                                     Modifier.readAsOne(
                                         spokenLine(line.speaker, line.words), lookUps(place, line.words), lookUp,
                                         newWords(line.words.filter(reading::isUnknown)), onSentence = { onHold(place to 0) },
                                     ),
                                     quoteSize = if (line.speaker != null) lineSize.sp else TextUnit.Unspecified,
-                                ) {
+                                ) { lines ->
                                     line.label?.let {
                                         val name = TextStyle(fontSize = (lineSize * NAME_RATIO).sp, fontFamily = family)
                                         SpeakerLabel(it, reading, name, rubySize, family, nameColor, Modifier.padding(end = (lineSize * NAME_GAP).dp))
                                     }
-                                    Words(place, line.words, lineSize)
+                                    Words(place, line.words, lineSize, lines = lines)
                                 }
                                 Text(line.chapter, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }

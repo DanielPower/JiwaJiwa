@@ -262,8 +262,12 @@ object RubyFit {
      * as it would a kana that wide, so it doesn't indent its kanji. The line's last word keeps nothing from the next
      * line's reading, and its romaji may sit off its kanji's centre to close the space before it, reaching no further
      * from the word's start than [limit] (#1310): null where something follows it on the line, a note's marker.
+     * An [open] line's first and last words are the English around a run of Japanese ([run]): with nothing drawn over
+     * it, a reading may run a whole character over it and move half of one into it, rather than a quarter.
      */
-    fun line(words: List<List<RubyBox>>, em: Float, end: Float, room: Float = 0f, lead: Float = 0f, limit: Float? = null): List<RubySides> {
+    fun line(
+        words: List<List<RubyBox>>, em: Float, end: Float, room: Float = 0f, lead: Float = 0f, limit: Float? = null, open: Boolean = false,
+    ): List<RubySides> {
         fun reads(piece: RubyBox?) = piece != null && !piece.romaji && piece.ruby > 0f
         var push: Float? = null
         return words.mapIndexed { i, pieces ->
@@ -287,20 +291,26 @@ object RubyFit {
                 first.bare || first.romaji -> after(first)
                 // Romaji isn't drawn over a hidden reading it wasn't broken with, so it's never set looser than measured.
                 !reads(first) -> if (last?.romaji == true) 0f else before(first, em)
-                !reads(last) -> 0f
+                !reads(last) -> {
+                    // Among English, the next reading moves right into it where what it may overhang of this word
+                    // ([before]) isn't room enough: a lesson's readings are wider beside their text than a story's.
+                    if (open && last != null && !last.romaji) {
+                        val theirs = (first.ruby - first.base) / 2
+                        val need = theirs - minOf(theirs, em / 2, before(last, em) / 2)
+                        val moves = minOf(right(next, i, first, em, room, open, words), need)
+                        if (moves > 0f) pushes = moves - theirs
+                    }
+                    0f
+                }
                 else -> {
                     // How far each reading runs past its kanji, and what each may move: the next one right, this one left.
                     val ours = (last!!.ruby - last.base) / 2
                     val theirs = (first.ruby - first.base) / 2
-                    val beyond = when {
-                        next.size > 1 -> after(next[1])
-                        i + 2 == words.size -> 2 * room.coerceAtLeast(0f)
-                        else -> words[i + 2].firstOrNull()?.takeIf { it.ruby == 0f }?.let { before(it, em) } ?: 0f
-                    }
-                    val right = (minOf(em / 2, beyond / 2) - maxOf(theirs, 0f)).coerceIn(0f, em / 4)
+                    val right = right(next, i, first, em, room, open, words)
                     val behind = if (pieces.size > 1) pieces[pieces.size - 2].takeIf { it.bare }?.base ?: 0f else before
                     val moved = pieces.size == 1 && push != null && push!! + ours > 0f
-                    val left = if (moved) 0f else (minOf(em / 2, behind / 2) - maxOf(ours, 0f)).coerceIn(0f, em / 4)
+                    val near = if (open && pieces.size == 1 && i == 1) em else em / 2
+                    val left = if (moved) 0f else (minOf(near, behind / 2) - maxOf(ours, 0f)).coerceIn(0f, near / 2)
                     val need = maxOf(ours + theirs, 0f)
                     val theyMove = minOf(right, need)
                     pull = minOf(left, need - theyMove)
@@ -316,6 +326,36 @@ object RubyFit {
             push = pushes
             sides
         }
+    }
+
+    /**
+     * How far word [i]'s [next] word, starting with [first], may move its reading right ([line]), so that it runs at most
+     * half of the room after it, and half a character, past its kanji, moving a quarter of a character at most. Into the
+     * English after an [open] line's run, it may run a whole character past and move half of one.
+     */
+    private fun right(next: List<RubyBox>, i: Int, first: RubyBox, em: Float, room: Float, open: Boolean, words: List<List<RubyBox>>): Float {
+        val beyond = when {
+            next.size > 1 -> after(next[1])
+            i + 2 == words.size -> 2 * room.coerceAtLeast(0f)
+            else -> words[i + 2].firstOrNull()?.takeIf { it.ruby == 0f }?.let { before(it, em) } ?: 0f
+        }
+        val far = if (open && next.size == 1 && i + 2 == words.lastIndex) em else em / 2
+        return (minOf(far, beyond / 2) - maxOf((first.ruby - first.base) / 2, 0f)).coerceIn(0f, far / 2)
+    }
+
+    /**
+     * Each of [words] as [line] sets them, for a run of Japanese among English, as in a lesson's summary or a note
+     * (#1511): where two words' readings meet, they make room for each other as in a story, so ちゅう over 中 moves
+     * right rather than spread 仕事中 apart. The English either side counts as a kana [before] or [after] wide (0
+     * where there's none), which the run's readings may overhang (#1170) and, as nothing is drawn over it, run a
+     * whole character over: lessons and notes set their readings larger beside their text than a story does, so
+     * れんしゅう and ちゅう need more room past 練習中 than a story's quarter of a character. Its words are placed with
+     * [places] at twice [em], which lets the run's ends overhang the English that far.
+     */
+    fun run(words: List<List<RubyBox>>, em: Float, before: Float = 0f, after: Float = 0f): List<RubySides> {
+        val english = before > 0f || after > 0f
+        val sides = line(listOf(listOf(RubyBox(before, 0f, bare = true))) + words + listOf(listOf(RubyBox(after, 0f, bare = true))), em, end = 0f, open = english)
+        return sides.subList(1, sides.size - 1)
     }
 
     /**

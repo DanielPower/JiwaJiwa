@@ -79,6 +79,7 @@ import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Romaji
 import ca.danielpower.jstudy.core.RubyFit
 import ca.danielpower.jstudy.core.RubyPiece
+import ca.danielpower.jstudy.core.RubySides
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.core.box
 import ca.danielpower.jstudy.core.drawsRuby
@@ -239,6 +240,52 @@ internal fun StoryReading.clears(words: List<ReadingWord>, size: TextUnit, rubyS
     return words.indices.map { i -> if (i == words.lastIndex) 0f else RubyFit.clear(box(i, pieces(words, i).lastOrNull()), box(i + 1, pieces(words, i + 1).firstOrNull()), em) }
 }
 
+/**
+ * How each of [words] is drawn on the [lines] it was broken into, [at] the first's place among them, at [size], its
+ * readings at [rubySize], [em] a character wide. Each line's share of them is set as a story's line is ([RubyFit.run]):
+ * two words' readings make room for each other rather than push the kanji apart (仕事中, #1511), and romaji keeps
+ * clear of the next word's (#1310). The [english] around the words, where it's on the same line, gives their readings
+ * room to run over it (#1170); a word starting or ending a line keeps its reading over itself.
+ */
+internal fun StoryReading.lineSides(
+    words: List<ReadingWord>, size: TextUnit, rubySize: TextUnit, family: FontFamily, em: Float, lines: FlowLines, at: Int,
+    english: EnglishAround, measure: (String, TextStyle) -> Int,
+): List<RubySides> {
+    val boxes = words.indices.map { i ->
+        pieces(words, i).map { it.box(measure(it.base, storyText(size, family)), measure(it.ruby ?: " ", storyText(rubySize, family)), showsRuby(words[i])) }
+    }
+    val end = at + words.lastIndex
+    val sides = ArrayList<RubySides>(words.size)
+    while (sides.size < words.size) {
+        val from = sides.size
+        val line = lines.of(at + from)
+        val to = line?.let { minOf(words.lastIndex, it.last - at) } ?: words.lastIndex
+        // The English beside it on this line, as wide as it's drawn: a reading may run over half the room it's given
+        // ([RubyFit.run]), so that's twice the English, or the English once where another run of Japanese on its
+        // other side shares it, and at most two characters.
+        var before = 0f
+        var after = 0f
+        if (line != null && from == 0 && line.first < at) {
+            val first = maxOf(line.first, english.from)
+            before = minOf(2 * em, lines.width(first, at - 1) * if (english.runBefore && english.from > line.first) 1 else 2)
+        }
+        if (line != null && to == words.lastIndex && line.last > end) {
+            val last = minOf(line.last, english.until - 1)
+            // English that ends the line has the room past it too.
+            val shared = english.runAfter && english.until <= line.last
+            after = minOf(2 * em, (lines.width(end + 1, last) + if (last == line.last) lines.left(line) else 0f) * if (shared) 1 else 2)
+        }
+        sides += RubyFit.run(boxes.subList(from, to + 1), em, before, after)
+    }
+    return sides
+}
+
+/**
+ * The English around a run of Japanese among a flow's children: from child [from] up to the run, and on from it up to,
+ * not counting, child [until]. [runBefore] and [runAfter] say whether another run of Japanese is past each end.
+ */
+internal data class EnglishAround(val from: Int, val until: Int, val runBefore: Boolean, val runAfter: Boolean)
+
 /** The kana a word ends with, when its last piece is kana (not a kanji's reading). */
 private fun ReadingWord.endsInKana(): String? = ruby.lastOrNull()?.takeIf { it.ruby == null }?.base
 
@@ -390,6 +437,8 @@ internal fun StoryWord(
      * for: only those are composed a second time, set tight (#1310).
      */
     tight: Set<Int> = emptySet(),
+    /** Among English, in a lesson's summary or note: placed as [RubyFit.run] says, its readings running up to a whole character over the English. */
+    amongEnglish: Boolean = false,
 ) {
     val unknown = !plain && reading.isUnknown(word)
     val indigo = MaterialTheme.colorScheme.secondary
@@ -479,7 +528,7 @@ internal fun StoryWord(
             tights += if (n in tight && piece.romaji) placed[k++] else null
         }
         val boxes = pieces.mapIndexed { n, piece -> piece.box(bases[n].width, rubies[n].width, showRuby, tights[n]?.width ?: 0) }
-        val fit = RubyFit.word(boxes, size.toPx(), after, before, push, pull, clear, limit)
+        val fit = RubyFit.word(boxes, size.toPx() * if (amongEnglish) 2 else 1, after, before, push, pull, clear, limit)
         val places = fit.places
         val widths = fit.widths
         val rubyHeight = rubies.maxOfOrNull { it.height } ?: 0

@@ -923,4 +923,75 @@ class HorizontalTextTest {
     fun `never shrinks a word past the least scale`() {
         assertEquals(HorizontalText.MIN_SCALE, HorizontalText.shrink(listOf(FlowWord("あ", 100f)), 1f).single())
     }
+
+    /** Each word of [run] placed as [RubyFit.run] sets it, with [before] and [after] of English either side. */
+    private fun runPlaces(run: List<List<RubyBox>>, before: Float = 0f, after: Float = 0f): List<List<RubyPlace>> =
+        RubyFit.run(run, em = 1f, before, after).mapIndexed { i, s ->
+            // Among English, at twice the size, as a lesson's summary or a note places it.
+            val em = if (before > 0f || after > 0f) 2f else 1f
+            RubyFit.places(run[i], em, after = s.after, before = s.before, push = s.push, pull = s.pull, clear = s.clear)
+        }
+
+    @Test
+    fun `ちゅう over 中 in a lesson's English moves right rather than spread 仕事中 or 練習中 apart`() {
+        // The ～中 lesson's summary, "…: 仕事中, at work; 練習中, practicing.", as measured in the app's gothic: furigana
+        // over a lesson's prose is the reader's size, so ちゅう is 1.68 characters over 中, しごと 1.68 over 仕事's
+        // 1.96, and れんしゅう 2.79, wider than 練習.
+        val chuu = RubyBox(1f, 1.68f, bare = false)
+        // Placed a word at a time, as lessons were, ちゅう pushed 中 0.34 of a character away from the word before (#1511).
+        assertEquals(0.34f, RubyFit.places(listOf(chuu), em = 2f, after = 2f, before = 0f)[0].baseAt, 1e-6f)
+        for (word in listOf(RubyBox(1.96f, 1.68f, bare = false), RubyBox(1.96f, 2.79f, bare = false))) {
+            val places = runPlaces(listOf(listOf(word), listOf(chuu)), before = 2f, after = 2f)
+            // Each word as wide as its kanji: no gap between them, and none before the English either side.
+            assertEquals(1.96f, places[0][0].width, 1e-4f, "$word")
+            assertEquals(0f, places[0][0].baseAt, 1e-4f, "$word")
+            assertEquals(1f, places[1][0].width, 1e-4f, "$word")
+            assertEquals(0f, places[1][0].baseAt, 1e-4f, "$word")
+            // ちゅう moves right, by at most half a character, and runs at most a whole character past 中.
+            assertTrue(places[1][0].shift in 0f..0.5f, "ちゅう moves ${places[1][0].shift}")
+            assertTrue(places[1][0].shift + (chuu.ruby - chuu.base) / 2 <= 1f)
+        }
+    }
+
+    @Test
+    fun `ちゅう after a known 仕事, its reading hidden, moves right into the English rather than push 中 away`() {
+        // The learner in #1511's screenshot knows 仕事: ちゅう may run a quarter over 仕事, as in a story, which leaves
+        // 0.09 of a character; the English after it takes that.
+        val chuu = RubyBox(1f, 1.68f, bare = false)
+        val places = runPlaces(listOf(listOf(RubyBox(1.96f, 0f, bare = false)), listOf(chuu)), before = 2f, after = 2f)
+        assertEquals(1f, places[1][0].width, 1e-4f)
+        assertEquals(0f, places[1][0].baseAt, 1e-4f)
+        assertEquals(0.09f, places[1][0].shift, 1e-4f)
+        // A story's line is as it was: a quarter over the hidden reading, and at these sizes 0.09 left before 中.
+        val story = runPlaces(listOf(listOf(RubyBox(1.96f, 0f, bare = false)), listOf(chuu)))
+        assertEquals(0.09f, story[1][0].baseAt, 1e-4f)
+        assertEquals(0f, story[1][0].shift)
+    }
+
+    @Test
+    fun `a story's line of 今、練習中！ at a story's furigana closes up as it did`() {
+        // Ruby at a story's ratio: れんしゅう 2.39 over 練習's 2, ちゅう 1.43 over 中. The 、 and ！ give room either side.
+        val line = listOf(
+            listOf(RubyBox(1f, 0.95f, bare = false)), listOf(RubyBox(1f, 0f, bare = true)), listOf(RubyBox(2f, 2.39f, bare = false)),
+            listOf(RubyBox(1f, 1.43f, bare = false)), listOf(RubyBox(1f, 0f, bare = true)),
+        )
+        val drawn = runPlaces(line)
+        assertEquals(2f, drawn[2][0].width, 1e-4f)
+        assertEquals(1f, drawn[3][0].width, 1e-4f)
+        assertEquals(0f, drawn[3][0].baseAt, 1e-4f)
+        // With nothing either side, the run is a story's line.
+        assertEquals(RubyFit.line(line, em = 1f, end = 0f), RubyFit.run(line, em = 1f))
+    }
+
+    @Test
+    fun `a run's ends overhang the English either side of it, as a note's always did`() {
+        // お客様 in "It's in お客様, a guest" (#1170): 客様's reading runs over the comma.
+        val guest = RubyBox(2f, 2.5f, bare = false)
+        val sides = RubyFit.run(listOf(listOf(RubyBox(1f, 0f, bare = true), guest)), em = 1f, before = 2f, after = 2f)
+        assertEquals(2f, sides[0].before)
+        assertEquals(2f, sides[0].after)
+        assertEquals(listOf(RubyPlace(1f, 0f), RubyPlace(2f, 0f)), RubyFit.places(listOf(RubyBox(1f, 0f, bare = true), guest), em = 2f, after = sides[0].after, before = sides[0].before))
+        // With nothing either side, nothing to overhang.
+        assertEquals(RubySides(0f, 0f, null, 0f), RubyFit.run(listOf(listOf(guest)), em = 1f)[0])
+    }
 }
