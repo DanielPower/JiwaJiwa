@@ -220,6 +220,7 @@ internal fun NoteCard(notes: List<List<LessonPiece>>, reading: StoryReading, fam
  * English [before] and [after] it, rather than pushing the text apart ("お客様, a guest", #1170). The words are set as a
  * story's line is ([RubyFit.amongEnglish]): two readings that meet make room for each other rather than spread the kanji apart
  * (仕事中, #1511), and a word's last reading keeps clear of the next word's, so two words' romaji never read as one (#1310).
+ * Each reading is drawn where that moves it, so a number read a piece at a time (三十万) stays whole (#1692).
  */
 @Composable
 private fun NoteJapanese(words: List<List<Pair<RubyPiece, Boolean>>>, size: TextUnit, rubySize: TextUnit, family: FontFamily, before: Boolean, after: Boolean) {
@@ -259,7 +260,7 @@ private fun NoteJapanese(words: List<List<Pair<RubyPiece, Boolean>>>, size: Text
             var x = 0
             pieces.indices.forEach { n ->
                 val baseX = x + places[n].baseAt.roundToInt()
-                rubies[n].placeRelative(baseX + (bases[n].width - rubies[n].width) / 2, 0)
+                rubies[n].placeRelative(baseX + (bases[n].width - rubies[n].width) / 2 + places[n].shift.roundToInt(), 0)
                 bases[n].placeRelative(baseX, rubyHeight)
                 x += widths[n]
             }

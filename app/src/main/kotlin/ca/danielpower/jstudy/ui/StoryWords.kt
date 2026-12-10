@@ -81,6 +81,7 @@ import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Romaji
 import ca.danielpower.jstudy.core.RubyFit
 import ca.danielpower.jstudy.core.RubyPiece
+import ca.danielpower.jstudy.core.RubyPlace
 import ca.danielpower.jstudy.core.RubySides
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.core.box
@@ -504,6 +505,8 @@ internal fun StoryWord(
     tight: Set<Int> = emptySet(),
     /** Among English, in a lesson's summary or note: placed as [RubyFit.run] says, its readings running up to a whole character over the English. */
     amongEnglish: Boolean = false,
+    /** Among English, its pieces as [RubyFit.run] placed them to keep its kanji with the next word's ([RubySides.places], #1692). */
+    places: List<RubyPlace>? = null,
 ) {
     val unknown = !plain && reading.isUnknown(word)
     val indigo = MaterialTheme.colorScheme.secondary
@@ -593,7 +596,7 @@ internal fun StoryWord(
             tights += if (n in tight && piece.romaji) placed[k++] else null
         }
         val boxes = pieces.mapIndexed { n, piece -> piece.box(bases[n].width, rubies[n].width, showRuby, tights[n]?.width ?: 0) }
-        val fit = if (amongEnglish) RubyFit.amongEnglish(boxes, size.toPx(), RubySides(after, before, push, pull, clear, limit))
+        val fit = if (amongEnglish) RubyFit.amongEnglish(boxes, size.toPx(), RubySides(after, before, push, pull, clear, limit, places))
         else RubyFit.word(boxes, size.toPx(), after, before, push, pull, clear, limit)
         val places = fit.places
         val widths = fit.widths
