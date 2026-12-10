@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -862,9 +863,8 @@ private val VOICED_ROWS = listOf("がぎぐげご", "ざじずぜぞ", "だぢ�
 private val COMBINED_ROWS = "きしちにひみりぎじびぴ".map { c -> "ゃゅょ".map { small -> "$c$small" } }
 
 /**
- * Every kana with its sound, hiragana or katakana, coloured by where you
- * are: clear plain, still learning gold, met today red, not started faded.
- * Tap one to hear it.
+ * Every kana with its sound, hiragana or katakana, drawn by where you are
+ * ([KanaTileLook]). Tap one to hear it.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -911,10 +911,7 @@ fun KanaChartView(
         // Above the grid, where it's seen without scrolling: the tints mean nothing without it.
         if (legend) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(bottom = 2.dp)) {
-                LegendItem(MaterialTheme.colorScheme.primary, "new today")
-                LegendItem(MaterialTheme.colorScheme.tertiary, "learning")
-                LegendItem(MaterialTheme.colorScheme.onSurface, "clear")
-                LegendItem(MaterialTheme.colorScheme.onSurfaceVariant, "not started")
+                for (look in KanaTileLook.entries) LegendItem(look)
             }
         }
         ChartGrid(BASIC_ROWS.map { row -> row.map { it?.let(::spell) } }, chart, onSay)
@@ -994,50 +991,102 @@ private fun ChartGrid(rows: List<List<String?>>, chart: KanaChart, onSay: (Strin
     }
 }
 
-@Composable
-private fun ChartCell(unit: KanaUnit, chart: KanaChart, onSay: (String) -> Unit, saysStage: Boolean) {
-    val colors = MaterialTheme.colorScheme
-    val stage = chart.state.stage(unit.text)
-    val today = chart.state.isNewToday(unit.text, chart.today)
-    // Not started is muted rather than faded, so its small romaji stays readable.
-    val (background, ink) = when {
-        today -> colors.primary.copy(alpha = 0.12f) to colors.primary
-        stage == KanaStage.LEARNING -> colors.tertiary.copy(alpha = 0.16f) to colors.onSurface
-        stage == KanaStage.NEW -> Color.Transparent to colors.onSurfaceVariant
-        else -> Color.Transparent to colors.onSurface
-    }
-    val said = when {
-        today -> "new today"
-        stage == KanaStage.LEARNING -> "learning"
-        stage == KanaStage.NEW -> "not started"
-        else -> "clear"
-    }
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clip(WashiShape)
-            .background(background)
-            .border(1.dp, colors.outlineVariant, WashiShape)
-            .semantics { if (saysStage) stateDescription = said }
-            .clickable(enabled = !unit.mark, role = Role.Button.takeIf { !unit.mark }) { onSay(unit.text) }
-            .padding(vertical = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(tightKana(unit.text), fontFamily = Gothic, fontSize = 24.sp, lineHeight = 28.sp, color = ink)
-        Text(
-            if (unit.mark) "" else unit.romaji,
-            style = MaterialTheme.typography.labelSmall,
-            color = colors.onSurfaceVariant,
-        )
+/**
+ * A chart tile's state, which TalkBack says as [said] (#1670). Each is told
+ * apart by its edge and a mark as well as its colour: not started is an empty
+ * dashed outline, learning (ochre) and new today (vermilion) are filled, and
+ * clear (pine, finished) is filled with a ✓. The legend draws the same tiles.
+ */
+internal enum class KanaTileLook(val said: String) {
+    NEW_TODAY("new today"), LEARNING("learning"), CLEAR("clear"), NOT_STARTED("not started");
+
+    companion object {
+        fun of(stage: KanaStage, newToday: Boolean): KanaTileLook = when {
+            newToday -> NEW_TODAY
+            stage == KanaStage.LEARNING -> LEARNING
+            stage == KanaStage.NEW -> NOT_STARTED
+            else -> CLEAR
+        }
     }
 }
 
+/** The colour of [look]'s edge and fill, from the colour roles: vermilion new, ochre learning, pine finished. */
 @Composable
-private fun LegendItem(color: Color, label: String) {
+private fun KanaTileLook.hue(): Color = when (this) {
+    KanaTileLook.NEW_TODAY -> MaterialTheme.colorScheme.primary
+    KanaTileLook.LEARNING -> MaterialTheme.colorScheme.tertiary
+    KanaTileLook.CLEAR -> MaterialTheme.washi.pine
+    KanaTileLook.NOT_STARTED -> MaterialTheme.colorScheme.onSurfaceVariant
+}
+
+/** [look]'s tile: a tint and a solid edge, or for not started a dashed one and no fill. */
+@Composable
+private fun Modifier.kanaTile(look: KanaTileLook): Modifier {
+    val hue = look.hue()
+    return if (look == KanaTileLook.NOT_STARTED) {
+        val edge = hue.copy(alpha = 0.6f)
+        clip(WashiShape).drawBehind {
+            val width = 1.dp.toPx()
+            drawRoundRect(
+                edge,
+                topLeft = Offset(width / 2, width / 2),
+                size = Size(size.width - width, size.height - width),
+                cornerRadius = CornerRadius(4.dp.toPx()),
+                style = Stroke(width, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
+            )
+        }
+    } else {
+        clip(WashiShape).background(hue.copy(alpha = if (look == KanaTileLook.CLEAR) 0.13f else 0.16f)).border(1.dp, hue.copy(alpha = 0.6f), WashiShape)
+    }
+}
+
+/** Clear's ✓, in a tile's top corner, out of the kana's way. */
+@Composable
+private fun ClearMark(modifier: Modifier = Modifier, size: Dp = 12.dp) {
+    Icon(WashiIcons.Check, null, modifier.size(size), tint = MaterialTheme.washi.pine)
+}
+
+@Composable
+private fun ChartCell(unit: KanaUnit, chart: KanaChart, onSay: (String) -> Unit, saysStage: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    val look = KanaTileLook.of(chart.state.stage(unit.text), chart.state.isNewToday(unit.text, chart.today))
+    // Not started is muted rather than faded, so its small romaji stays readable.
+    val ink = when (look) {
+        KanaTileLook.NEW_TODAY -> colors.primary
+        KanaTileLook.NOT_STARTED -> colors.onSurfaceVariant
+        else -> colors.onSurface
+    }
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .kanaTile(look)
+            .semantics { if (saysStage) stateDescription = look.said }
+            .clickable(enabled = !unit.mark, role = Role.Button.takeIf { !unit.mark }) { onSay(unit.text) },
+    ) {
+        Column(
+            Modifier.fillMaxWidth().align(Alignment.Center).padding(vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(tightKana(unit.text), fontFamily = Gothic, fontSize = 24.sp, lineHeight = 28.sp, color = ink)
+            Text(
+                if (unit.mark) "" else unit.romaji,
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant,
+            )
+        }
+        if (look == KanaTileLook.CLEAR) ClearMark(Modifier.align(Alignment.TopEnd).padding(3.dp))
+    }
+}
+
+/** A small tile drawn as the chart's are, and its name; the name alone is read, as the tile only shows it. */
+@Composable
+private fun LegendItem(look: KanaTileLook) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.size(10.dp).background(color, WashiShape))
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Box(Modifier.size(18.dp).kanaTile(look), contentAlignment = Alignment.Center) {
+            if (look == KanaTileLook.CLEAR) ClearMark(size = 12.dp)
+        }
+        Text(look.said, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

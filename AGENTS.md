@@ -472,7 +472,10 @@ version 9 deleted the old kana cards):
   A mark's intro (っ, ッ, ー) has no such line, only its row ("っ · doubles
   the next sound"). っ and ー have just had their lesson, so their rows have
   no example either; ッ has none, so its row keeps "アレックス is arekkusu."
-  (#1599, Lesson Planner).
+  (#1599, Lesson Planner). Even the row said again what the page had just
+  said, so っ's and ー's lessons are their set's intro, as the vowels' is, and
+  go straight to practice, unless that day's intro has news of its own
+  (`KanaLesson.isSetIntro`, #1669).
   Katakana's sets also set a katakana beside the hiragana it looks like and
   sounds the same as ("Both ka: カ is か without its last stroke", ヘ and へ,
   ベ and べ; #1375), as the katakana lesson's pairs do; the box's line that
@@ -623,6 +626,10 @@ version 9 deleted the old kana cards):
   (`KanaSession.asksLeft`, `StudySession.asksLeft`, a held set's), so a
   miss makes the total grow and the line waits, never going back; TalkBack
   says each quarter passed once. The Dictionary has a Kana chart tab.
+  The chart's tiles differ by more than colour (#1670): not started is an
+  empty dashed outline, learning an ochre tile, new today a vermilion one,
+  clear a pine tile with a ✓; the legend draws the same small tiles, and
+  TalkBack says each tile's state (app `KanaTileLook`).
 - Each kana has a Fish clip, recorded once in the narrator's voice and
   committed in `app/src/main/assets/audio` (`Recordings.kana`), so kana
   practice works offline from the first launch. They aren't recorded again,
