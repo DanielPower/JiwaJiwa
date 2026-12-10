@@ -37,6 +37,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -120,7 +121,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     Column(Modifier.fillMaxSize()) {
         Column(
             Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { footBottom = it.boundsInWindow().bottom; recheck() }
-                .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 20.dp),
+                .testTag(END_PAGE).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             val chapter = state.chapter
@@ -173,7 +174,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             pace?.takeIf { it.atLimit && state.impact?.seen.isNullOrEmpty() }?.let { PaceMeter(it) }
             // The main button in place, watched so a copy is pinned at the foot while this one is below it.
             @Composable fun Main() = Box(
-                Modifier.onGloballyPositioned {
+                Modifier.testTag(END_MAIN).onGloballyPositioned {
                     mainBottom = it.positionInWindow().y + it.size.height
                     recheck()
                 },
@@ -266,6 +267,10 @@ internal fun EndGrammar(title: String, titleEn: String, unreadKana: Set<String>)
 
 /** The pinned copy of the end page's main button, for tests: TalkBack doesn't see it. */
 internal const val END_PINNED = "end-pinned"
+
+/** The end page's main button in place, and the page that scrolls it, for tests: IntroPathBundledTest measures where they fall (#1495). */
+internal const val END_MAIN = "end-main"
+internal const val END_PAGE = "end-page"
 
 /** The end page's reviews button, the main one when a backlog past the review nudge leads. */
 @Composable

@@ -183,7 +183,7 @@ class LessonLeadFitsTest {
  * resources, and the default typeface's sizes would put a lesson's lines where they never are on a phone.
  */
 @Composable
-private fun WithAppFonts(content: @Composable () -> Unit) {
+internal fun WithAppFonts(content: @Composable () -> Unit) {
     val regular = remember { mutableStateOf<Any>(Typeface.createFromFile("src/main/res/font/zen_kaku_gothic_new_regular.ttf")) }
     val bold = remember { mutableStateOf<Any>(Typeface.createFromFile("src/main/res/font/zen_kaku_gothic_new_bold.ttf")) }
     val resolver = remember {

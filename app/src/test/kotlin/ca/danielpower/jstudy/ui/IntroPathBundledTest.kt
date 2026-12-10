@@ -2,7 +2,24 @@ package ca.danielpower.jstudy.ui
 
 import android.app.Application
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.View
 import android.os.Looper
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -35,6 +52,7 @@ import ca.danielpower.jstudy.data.Repository
 import ca.danielpower.jstudy.data.StoryReading
 import java.io.File
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.random.Random
 import java.time.Duration
 import java.util.TimeZone
@@ -42,10 +60,13 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.fail
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * The intro path from a fresh install (#1267): setup, the kana warm-ups, Arrival, Ramen Night, The Share House and Summer to Snow (and New Housemate from zero), over the bundled
@@ -69,9 +90,16 @@ import org.robolectric.Shadows.shadowOf
  * own ([kanaCard]), but a reading card's is put together here from [Dashboard]. It leaves out the library story
  * Home mentions ("or New story"), which changes whenever the library grows; that's still checked. The kana
  * drill's own randomness (question order, options) isn't seeded, so nothing it decides is written down.
+ *
+ * The from-zero learner then walks on, writing and checking nothing more, to the foundation's end (Kenta's Village),
+ * and every prologue and foundation chapter's end page it met is drawn on a small phone at text size 1.0 and 2.0, to
+ * check its main button shows on the first screen ([endPageMisses], #1495).
  * Skipped where the dictionary and stories aren't built, as the other bundled tests are.
  */
 @RunWith(RobolectricTestRunner::class)
+// For the end pages (Setup.endPages): a small phone, and real text sizes to measure.
+@Config(qualifiers = "w360dp-h640dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class IntroPathBundledTest {
     private class Setup(
         val name: String,
@@ -87,8 +115,14 @@ class IntroPathBundledTest {
          * (#1374), and some story uses it on that day or after, so it's read as kana before long (#1413).
          */
         val kanaBy: Map<String, Int> = emptyMap(),
+        /**
+         * Walks on past [stories], quietly, to the foundation's end, keeping each prologue and foundation chapter's end
+         * page as first read, and checks that its main button shows on the first screen ([endPageMisses], #1495).
+         */
+        val endPages: Boolean = false,
     )
 
+    @get:Rule val compose = composeRuleWithActivity()
     private val viewModels = ViewModelStore()
     private val zone: TimeZone = TimeZone.getDefault()
 
@@ -103,7 +137,7 @@ class IntroPathBundledTest {
     }
 
     @Test
-    fun `no kana, every answer right`() = walk(Setup("neither", KanaKnown.NONE, stories = STORIES + "new-housemate", kanaBy = KANA_BY))
+    fun `no kana, every answer right`() = walk(Setup("neither", KanaKnown.NONE, stories = STORIES + "new-housemate", kanaBy = KANA_BY, endPages = true))
 
     @Test
     fun `no kana, one miss in each new kana set`() = walk(Setup("neither-misses", KanaKnown.NONE, missEachSet = true, stories = listOf("arrival")))
@@ -127,7 +161,94 @@ class IntroPathBundledTest {
         File(OUT, "${setup.name}.txt").apply { parentFile!!.mkdirs() }.writeText(walk.out.toString())
         // The checks first: they say what's wrong, where the transcript only says what changed.
         assertEquals("${setup.name}: ${problems.size} problem(s)\n" + problems.joinToString("\n"), emptyList<String>(), problems)
+        if (setup.endPages) {
+            val misses = endPageMisses(walk)
+            assertEquals("${misses.size} end page(s) without their main button on the first screen\n" + misses.joinToString("\n"), emptyList<String>(), misses)
+        }
         compare(setup.name, walk.out.toString())
+    }
+
+    /**
+     * Every prologue and foundation chapter's end page (kana prologue through Kenta's Village), as the from-zero
+     * learner first saw it on the walk (#1495), drawn in the real reader on a small phone at text size 1.0 and 2.0:
+     * 360 × 640 dp, less a 24 dp status bar and a 48 dp three-button navigation bar, as the reader sits inside
+     * safeDrawing, in the app's own font. Each is a line naming the chapter, the text size and how far below the fold
+     * its main button sits; [KNOWN_END] keeps filed ones from failing until they're fixed.
+     *
+     * What counts as seen: the page's main button (Next, or Review or "Good for today" when that leads) whole on the
+     * first screen, unscrolled. Either the button in place lies wholly inside the scrolling page's view, or, when it
+     * doesn't, its pinned copy ([END_PINNED]) is there and lies wholly above the bottom of the screen, with at least
+     * [MIN_PAGE] dp of the page still in view above it, so the summary isn't left a strip too thin to read. Nothing
+     * else is asked of the pinned copy: it's the same button, laid out under the page rather than over it, so it covers
+     * nothing. A page with no main button at all is a miss too. A second button under a leading Review isn't asked to fit.
+     *
+     * Text size 2.0 is a linear font scale here; Android 14 and up grow large text less than that, so real phones
+     * draw it smaller and this errs on the safe side.
+     *
+     * One composition draws them all, its state swapped from page to page, which keeps it to a few seconds. A miss's
+     * screen is saved to app/build/end-pages.
+     */
+    private fun endPageMisses(walk: Walk): List<String> {
+        if (walk.foundationLeft.isNotEmpty()) return listOf("the walk didn't reach ${walk.foundationLeft.joinToString()} by day $END_DAYS")
+        val vm = walk.viewModel
+        var shown by mutableStateOf<Screen.StoryReader?>(null)
+        var scale by mutableFloatStateOf(1f)
+        var view: View? = null
+        compose.setContent {
+            view = LocalView.current
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
+                JStudyTheme(ThemeMode.LIGHT) {
+                    WithAppFonts {
+                        Box(Modifier.size(SCREEN_WIDTH.dp, SCREEN_HEIGHT.dp)) { shown?.let { StoryReaderScreen(it, vm) } }
+                    }
+                }
+            }
+        }
+        val d = ApplicationProvider.getApplicationContext<Context>().resources.displayMetrics.density
+        fun top(n: SemanticsNode) = n.positionInRoot.y / d
+        fun bottom(n: SemanticsNode) = (n.positionInRoot.y + n.size.height) / d
+        val misses = mutableListOf<String>()
+        for (size in listOf(1f, 2f)) {
+            for ((name, end) in walk.ends) {
+                compose.runOnIdle {
+                    scale = size
+                    shown = end
+                }
+                compose.waitForIdle()
+                fun one(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()
+                val page = one(END_PAGE)
+                val main = one(END_MAIN)
+                val pinned = one(END_PINNED)
+                val miss = when {
+                    page == null || (main == null && pinned == null) -> "no main button"
+                    main != null && top(main) >= top(page) && bottom(main) <= bottom(page) -> continue
+                    pinned != null && bottom(pinned) > SCREEN_HEIGHT -> "its main button is ${(bottom(pinned) - SCREEN_HEIGHT).roundToInt()} dp below the fold"
+                    pinned != null && bottom(page) - top(page) < MIN_PAGE -> "only ${(bottom(page) - top(page)).roundToInt()} dp of page left above the pinned button"
+                    pinned != null -> continue
+                    else -> "its main button is ${(bottom(main!!) - bottom(page)).roundToInt()} dp below the fold"
+                }
+                val id = end.reading.story.pathId
+                val what = "$name ($id) at text size $size: $miss"
+                val issue = KNOWN_END["$id@$size"]
+                if (issue != null) {
+                    println("known end page miss ($issue): $what")
+                    continue
+                }
+                misses += what
+                // The first few only: each takes a second or two.
+                if (misses.size <= END_SHOT_COUNT) {
+                    runCatching {
+                        // Drawn straight from the view: Robolectric's PixelCopy, under captureToImage, never finishes.
+                        val v = view!!
+                        val px = (d * SCREEN_WIDTH).roundToInt() to (d * SCREEN_HEIGHT).roundToInt()
+                        val shot = Bitmap.createBitmap(px.first, px.second, Bitmap.Config.ARGB_8888)
+                        v.draw(Canvas(shot))
+                        File(END_SHOTS, "${id.replace('/', '_')}-$size.png").apply { parentFile!!.mkdirs() }.outputStream().use { shot.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    }.onFailure { println("no screenshot of $id at $size: $it") }
+                }
+            }
+        }
+        return misses
     }
 
     /** The transcript against its golden copy, or written over it with -PintroPath=update. */
@@ -185,12 +306,24 @@ class IntroPathBundledTest {
         // Chapters read for the first time with a point that uses 時 or 中, since its lesson: our own count for #1240.
         private val pointReads = HashMap<String, Int>()
 
+        // Past the transcript's stories, the walk goes on for the end pages alone ([Setup.endPages]).
+        private var quiet = false
+
+        /** Each prologue and foundation chapter's end page as first read, with the chapter's name ([Setup.endPages]). */
+        val ends = mutableListOf<Pair<String, Screen.StoryReader>>()
+
+        /** The prologue and foundation stories not read when the walk stopped, for [Setup.endPages]. */
+        var foundationLeft = emptyList<String>()
+            private set
+
+        val viewModel: AppViewModel get() = vm
+
         private fun line(s: String) {
-            out.append(s).append('\n')
+            if (!quiet) out.append(s).append('\n')
         }
 
         private fun problem(s: String) {
-            problems += "$where: $s"
+            if (!quiet) problems += "$where: $s"
         }
 
         fun run() {
@@ -211,6 +344,17 @@ class IntroPathBundledTest {
             for ((word, by) in setup.kanaBy) if ((lastIn[word] ?: 0) < by) problems += "no story used $word from day $by on, when it reads as kana (#1413): bring it back where a scene would say it, or remove it from KANA_BY with a reason"
             line(if (arrival != null) "Arrival read by day $arrival" else "Arrival not read in $DAYS days")
             for (id in setup.stories.drop(1)) line(finishedOn[id]?.let { "$id read by day $it" } ?: "$id not read in $DAYS days")
+            if (!setup.endPages) return
+            // On to the foundation's end for its end pages, writing and checking nothing else: the transcript and its
+            // checks stop where they did, so a story edit past them changes no golden copy.
+            quiet = true
+            while (day <= END_DAYS) {
+                foundationLeft = repo.storyPath().filter { it.series.kind in END_KINDS && !it.chapters.all { c -> c.read || c.atLevel } }.map { it.series.id }
+                if (foundationLeft.isEmpty()) break
+                chaptersToday = 0
+                for (hour in listOf(9, 19)) visit(hour)
+                day++
+            }
         }
 
         // The day each story walked was read to its end, or at your level.
@@ -315,8 +459,10 @@ class IntroPathBundledTest {
             vm.goHome()
             settle()
             val d = (vm.screen.value as? Screen.Home ?: throw AssertionError("$where: Home went to ${vm.screen.value::class.simpleName}")).dashboard
-            line("    Home: " + describe(d))
-            checkHome(d)
+            if (!quiet) {
+                line("    Home: " + describe(d))
+                checkHome(d)
+            }
             return d
         }
 
@@ -427,6 +573,16 @@ class IntroPathBundledTest {
             }
             if (reader.reading.story.pathId != id) return problem("opening $id opened ${reader.reading.story.pathId}")
             val entry = reader.chapter ?: return problem("$id opened with no chapter")
+            if (quiet) {
+                // Past the transcript, only its end page is kept.
+                t += 5 * MINUTE
+                vm.finishStory()
+                val end = await<Screen.StoryReader>("$id's end page") { it.impact != null }
+                keepEnd(entry)
+                chaptersToday++
+                t += MINUTE
+                return
+            }
             checkOpened(entry)
             val shown = checkFurigana(reader.reading)
             val romaji = checkRomaji(reader.reading)
@@ -435,6 +591,7 @@ class IntroPathBundledTest {
             t += 5 * MINUTE
             vm.finishStory()
             val end = await<Screen.StoryReader>("$id's end page") { it.impact != null }
+            keepEnd(entry)
             chaptersToday++
             val made = started() - before
             checkMade(entry, reader.reading, made, end.impact!!)
@@ -450,6 +607,18 @@ class IntroPathBundledTest {
             )
             line("    Read $name ($id): ${parts.joinToString("; ")}")
             t += MINUTE
+        }
+
+        /**
+         * Keeps a first read prologue or foundation chapter's end page for [Setup.endPages], once settled: the summary
+         * lands with the Next worked out when the chapter opened, and the update after it puts in the one it has now.
+         */
+        private fun keepEnd(entry: ChapterEntry) {
+            if (!setup.endPages || entry.read || entry.series.kind !in END_KINDS) return
+            settle()
+            val end = vm.screen.value as? Screen.StoryReader
+            if (end?.impact == null) return problem("${entry.chapter.story.id}'s end page went to ${vm.screen.value::class.simpleName}")
+            ends += "${storyChapter(entry)} · ${entry.chapter.story.title}" to end
         }
 
         /** A chapter opens only when it's open, after every earlier chapter of its story, within its allowance. */
@@ -659,7 +828,7 @@ class IntroPathBundledTest {
                 s = vm.screen.value
                 if (s === shown) return out.also { problem("kana sitting stuck on ${shown.step::class.simpleName}") }
             }
-            checkKana(out)
+            if (!quiet) checkKana(out)
             return out
         }
 
@@ -694,7 +863,7 @@ class IntroPathBundledTest {
             while (true) {
                 when (val s = vm.screen.value) {
                     is Screen.Review -> {
-                        checkCard(s)
+                        if (!quiet) checkCard(s)
                         if (s.current.card.id == lastId) problem("card ${s.current.word.kanji ?: s.current.word.kana} asked twice in a row")
                         lastId = s.current.card.id
                         t += 3_000
@@ -801,6 +970,16 @@ class IntroPathBundledTest {
         const val DAYS = 40
         const val PER_DAY = 3
         const val STEPS = 40
+        // How far the walk for end pages goes on to read the foundation (#1495).
+        const val END_DAYS = 120
+        val END_KINDS = setOf(StoryKind.PROLOGUE, StoryKind.FOUNDATION)
+        // A small phone's reader: 360 × 640 dp, less the status bar (24 dp) and three-button navigation (48 dp).
+        const val SCREEN_WIDTH = 360
+        const val SCREEN_HEIGHT = 640 - 24 - 48
+        // The least of the end page left in view above its pinned button: about a quarter of that screen.
+        const val MIN_PAGE = 120f
+        val END_SHOTS = File("build/end-pages")
+        const val END_SHOT_COUNT = 8
         // A word crosses mastery 40 about day 4 with its reading shown, and its English → Japanese card frees it the
         // next day; failing that, a hold lets go a week on (#1415). Lesson Planner's day.
         const val FADES_BY = 7
@@ -817,5 +996,8 @@ class IntroPathBundledTest {
 
         /** Problems known and filed, each with its issue: reported, but not failed, until it's fixed. */
         val KNOWN: Map<String, String> = mapOf()
+
+        /** End pages known to hide their main button, as "chapter id@text size" to its issue, until it's fixed. */
+        val KNOWN_END: Map<String, String> = mapOf()
     }
 }
