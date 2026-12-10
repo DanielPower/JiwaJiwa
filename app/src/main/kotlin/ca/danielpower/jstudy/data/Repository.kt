@@ -1051,7 +1051,7 @@ class Repository internal constructor(
      * meeting yet ([ProgressStore.meetWords], #1035): its card shows that spelling and sense from now on.
      */
     private fun meetWords(story: SavedStory, now: Long) {
-        val spellings = MetWord.spellingsIn(paragraphs(story))
+        val spellings = MetWord.spellingsIn(paragraphs(story), reader::ownSpelling)
         store.transaction { db ->
             store.meetWords(db, spellings.mapValues { it.value.first() })
             // Every spelling, for kanji pages (#1141): わかる here and 分かる in a later chapter put it on 分's.

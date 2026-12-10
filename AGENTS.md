@@ -309,8 +309,12 @@ Study and scheduling:
   English card that has none yet, the dictionary form as the chapter
   wrote it and the sense and gloss a token repair gave that first use
   (core `MetWord`, the card's nullable `met_spelling`, `met_sense`,
-  `met_gloss`, progress DB version 16). A line's pin (#890) is never
-  kept (`ReadingWord.linePin`, `"lp"` in `read/`). Both cards then head
+  `met_gloss`, progress DB version 16). A line's pin (#890) is kept
+  only on another kanji spelling of the entry (`ReadingWord.linePin`,
+  `"lp"` in `read/`; `MetWord.meeting`, #1583): 速い, in 早い's entry,
+  is pinned "fast" on every line, so a card first met as 速い asks
+  "fast" though 早い's asks "early" (`MetSenseTest` checks every such
+  spelling). Both cards then head
   the word with that spelling when it's another kanji spelling of the
   entry, its furigana fitted to the reading (空く あく, not the entry's
   開く; `Word.asMet`). The sense: a card pin (`senses.json`,

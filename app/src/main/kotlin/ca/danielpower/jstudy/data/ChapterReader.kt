@@ -295,7 +295,10 @@ internal class ChapterReader(
      * None for a grammar page or a warm-up, as [readingsIn].
      */
     fun spellingsIn(story: StoryRef): Map<Long, List<MetWord>> =
-        if (catalog.chapter(story.pathId) == null || paths.isWarmUp(story)) emptyMap() else MetWord.spellingsIn(paragraphs(story))
+        if (catalog.chapter(story.pathId) == null || paths.isWarmUp(story)) emptyMap() else MetWord.spellingsIn(paragraphs(story), ::ownSpelling)
+
+    /** The spelling the dictionary shows word [id] in, which a line pin met in another kanji spelling is kept against ([MetWord.meeting], #1583). */
+    fun ownSpelling(id: Long): String? = dictionaryOf().word(id)?.display
 
     /**
      * Whether chapter [story] is the first kana warm-up and you've never tapped a word: its

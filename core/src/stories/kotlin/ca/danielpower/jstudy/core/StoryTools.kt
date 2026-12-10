@@ -155,6 +155,12 @@ class JdbcLexicon(private val conn: Connection) : Lexicon {
 
     private val archaicIds = HashMap<Long, Boolean>()
 
+    /** The spelling the app heads an entry with (its `Word.display`): its kanji, unless it's usually kana or has no furigana. */
+    fun display(id: Long): String? =
+        query("SELECT kanji, kana, usually_kana, furigana IS NOT NULL FROM word WHERE id = ?", id.toString()) {
+            getString(1)?.takeIf { getInt(3) == 0 && getInt(4) != 0 } ?: getString(2)
+        }.firstOrNull()
+
     /** How many senses an entry has. */
     fun senseCount(id: Long): Int =
         query("SELECT COUNT(*) FROM sense WHERE word_id = ?", id.toString()) { getInt(1) }.first()
@@ -497,6 +503,15 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     /** A word's meanings as its cards show them: the stories' sense and pins, and its [SenseNotes] note. */
     fun cardGloss(id: Long): StoryGloss =
         StoryGloss(lexicon.senseGlosses(id), cards[id]?.sense, glosses[id], SenseNotes.byWord[id])
+
+    /**
+     * The sense a word's card asks a learner who first met it as [met], as the app's `Word.asMet` works it out:
+     * the sense met ([MetWord.senseIn]), else the stories' ([cardSense]).
+     */
+    fun metSense(id: Long, met: MetWord): Int {
+        val display = lexicon.display(id) ?: return cardSense(id)
+        return met.senseIn(lexicon.senseGlosses(id), cards[id] != null || id in glosses, display) ?: cardSense(id)
+    }
 
     /** The sense and gloss each word's card shows, where the stories set them ([StorySenses.forCards]). */
     private val cards: Map<Long, StorySenses.Use> by lazy {

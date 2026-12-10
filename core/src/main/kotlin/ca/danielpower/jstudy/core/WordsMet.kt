@@ -12,7 +12,8 @@ data class MetWord(
     val spelling: String,
     /**
      * The sense that use meant, from 0, where a token repair set one ([ReadingWord.sense]); null for the word's
-     * usual sense. A line's pin (#888) isn't kept: it says what one line means, not the word.
+     * usual sense. A line's pin (#888) is kept only for another kanji spelling of the entry ([meeting], #1583):
+     * in the entry's own spelling it says what one line means, not the word.
      */
     val sense: Int? = null,
     /**
@@ -85,30 +86,45 @@ data class MetWord(
 
         /**
          * Each word's first use of each spelling in [paragraphs], by word id, in the order met: every spelling a
-         * chapter meets, which kanji pages go by (#1141). The first of each is [firstIn]'s.
+         * chapter meets, which kanji pages go by (#1141). The first of each is [firstIn]'s, with the same [own].
          */
-        fun spellingsIn(paragraphs: List<List<ReadingWord>>): Map<Long, List<MetWord>> {
+        fun spellingsIn(paragraphs: List<List<ReadingWord>>, own: (Long) -> String? = { null }): Map<Long, List<MetWord>> {
             val out = LinkedHashMap<Long, MutableList<MetWord>>()
             for (p in paragraphs) for (w in p) {
                 if (w.kind != WordKind.WORD || w.wordId == null) continue
                 val list = out.getOrPut(w.wordId) { ArrayList(1) }
                 if (list.any { it.spelling == w.lemma }) continue
-                val sense = w.sense.takeUnless { w.linePin }
-                list.add(MetWord(w.lemma, sense, w.gloss.takeIf { sense != null }))
+                list.add(meeting(w, own))
             }
             return out
         }
 
-        /** Each word's first use in [paragraphs], by word id: a chapter's meetings. */
-        fun firstIn(paragraphs: List<List<ReadingWord>>): Map<Long, MetWord> {
+        /** Each word's first use in [paragraphs], by word id: a chapter's meetings ([meeting]). */
+        fun firstIn(paragraphs: List<List<ReadingWord>>, own: (Long) -> String? = { null }): Map<Long, MetWord> {
             val out = LinkedHashMap<Long, MetWord>()
             for (p in paragraphs) for (w in p) {
                 if (w.kind != WordKind.WORD || w.wordId == null || w.wordId in out) continue
-                val sense = w.sense.takeUnless { w.linePin }
-                out[w.wordId] = MetWord(w.lemma, sense, w.gloss.takeIf { sense != null })
+                out[w.wordId] = meeting(w, own)
             }
             return out
         }
+
+        /**
+         * Use [w] as a meeting: its spelling, and the sense a token repair gave it. A line's pin (#888) says what
+         * one line means, so it's kept only where the line is written in another kanji spelling of the entry than
+         * its own, [own] (the dictionary's display spelling, by word id; null when unknown): the card is then
+         * headed with that spelling, and a card pin is for the entry's own (#1583: 速い shares 早い's entry, whose
+         * cards ask "early; soon", and every 速い line pins "fast"). Looked up only for a line-pinned use.
+         */
+        fun meeting(w: ReadingWord, own: (Long) -> String?): MetWord {
+            val keep = !w.linePin || w.wordId?.let { id -> own(id)?.let { otherKanji(w.lemma, it) } } == true
+            val sense = w.sense.takeIf { keep }
+            return MetWord(w.lemma, sense, w.gloss.takeIf { sense != null })
+        }
+
+        /** Whether [spelling] is another spelling of an entry shown as [display] that has kanji (速い for 早い), not a kana one or a noun met as a verb. */
+        fun otherKanji(spelling: String, display: String): Boolean =
+            spelling != display && !Kana.isKana(spelling) && spelling != display + "する"
 
         /**
          * The kanji spelling a card heads a word with in place of the dictionary's [display], read [kana]:
@@ -118,7 +134,7 @@ data class MetWord(
          * spelling [kana] doesn't fit, which keeps [display].
          */
         fun kanjiOnCard(spelling: String?, display: String, kana: String): List<Ruby>? {
-            if (spelling == null || spelling == display || Kana.isKana(spelling) || spelling == display + "する") return null
+            if (spelling == null || !otherKanji(spelling, display)) return null
             return fit(spelling, kana)
         }
 

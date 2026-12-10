@@ -41,6 +41,44 @@ class WordsMetTest {
         assertEquals(false, again.getValue("the-interview/the-poster").single().single().linePin)
     }
 
+    /** 早い's entry (JMdict 1404975) also covers 速い. The stories' card pin is sense 2, "early" (#1577). */
+    private val hayai = listOf(
+        listOf("fast", "quick", "rapid", "swift", "speedy", "brisk", "prompt"),
+        listOf("early", "soon", "earlier than usual"),
+        listOf("premature", "too soon", "too early"),
+        listOf("easy", "simple", "quick", "fast"),
+        listOf("as soon as ...", "the moment ...", "the instant ..."),
+    )
+
+    /** What 早い's card asks a learner who first met it as [met], as the app's `Word.asMet` works it out. */
+    private fun hayaiAsks(met: MetWord): String {
+        val sense = met.senseIn(hayai, pinned = true, display = "早い")
+        return StoryGloss(hayai, sense ?: 1, met.gloss.takeIf { sense != null }).brief(keepNotes = true)
+    }
+
+    private fun firstMet(w: ReadingWord) = MetWord.firstIn(listOf(listOf(w, period))) { "早い" }.getValue(1404975)
+
+    @Test
+    fun `a card first met as 速い on its pinned line asks fast`() {
+        // Four Saturdays' by-four: 高速は、速い。, pinned to sense 1 for that line (#1577, #1583).
+        val hayai = word("速い", "速い", "はやい", 1404975, sense = 0).copy(linePin = true)
+        assertEquals(MetWord("速い", 0), firstMet(hayai))
+        assertEquals("fast; quick; rapid", hayaiAsks(firstMet(hayai)))
+    }
+
+    @Test
+    fun `a card first met as 早い asks early, whatever its line pinned`() {
+        assertEquals("early; soon; earlier than usual", hayaiAsks(firstMet(word("早い", "早い", "はやい", 1404975))))
+        // The White Car 4's "quick" 早い is pinned for that line alone: the entry's own spelling keeps the card pin.
+        val quick = word("早い", "早い", "はやい", 1404975, sense = 0).copy(linePin = true)
+        assertEquals(MetWord("早い"), firstMet(quick))
+        assertEquals("early; soon; earlier than usual", hayaiAsks(firstMet(quick)))
+        // Nor is a line pin kept in kana, or with the dictionary's spelling unknown.
+        assertEquals(MetWord("はやい"), firstMet(word("はやい", "はやい", "はやい", 1404975, sense = 0).copy(linePin = true)))
+        val fast = word("速い", "速い", "はやい", 1404975, sense = 0).copy(linePin = true)
+        assertEquals(MetWord("速い"), MetWord.firstIn(listOf(listOf(fast))).getValue(1404975))
+    }
+
     @Test
     fun `names, grammar and words with no entry aren't met`() {
         val name = ReadingWord("ユキ", "ユキ", "ゆき", WordKind.NAME, null, emptyList(), listOf(Ruby("ユキ", null)))
