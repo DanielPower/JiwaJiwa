@@ -15,7 +15,8 @@ permissions:
 
 concurrency:
   group: nightly-${{ github.ref }}
-  cancel-in-progress: true
+  # A cancelled run would count as a failure below and open an issue, so a second run waits its turn.
+  cancel-in-progress: false
 
 jobs:
   end-pages:
