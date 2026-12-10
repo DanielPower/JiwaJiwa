@@ -1,0 +1,232 @@
+package ca.danielpower.jstudy.ui
+
+import android.app.Application
+import android.os.Looper
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeTimeoutException
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.test.core.app.ApplicationProvider
+import ca.danielpower.jstudy.core.KanaKnown
+import ca.danielpower.jstudy.core.Pace
+import ca.danielpower.jstudy.data.Repository
+import ca.danielpower.jstudy.data.RepositoryFixture
+import java.time.Duration
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+
+/**
+ * A chapter's finish page and Home, one tap later, lead with the same thing (#1528, #1529, #1541): reviews, the same
+ * chapter, or Good for today with the same chapter for tomorrow. It finishes a chapter through the real view model,
+ * reads the finish page's main button, goes Home and reads the card there, tapping it to see where it leads. It
+ * holds no rule of its own about which lead is right, so either screen changing its mind alone fails here. The one
+ * difference that's meant, at the day's stop with reviews due (#1542), is pinned as it is.
+ */
+@RunWith(RobolectricTestRunner::class)
+class SameLeadTest {
+    @get:Rule val compose = composeRuleWithActivity()
+
+    private lateinit var fixture: RepositoryFixture
+    private lateinit var vm: AppViewModel
+    private val viewModels = ViewModelStore()
+    // The screen last composed: the view model sets its screen on an IO thread, so the UI can lag it by a frame.
+    private var composed: Screen? = null
+    private val day = 86_400_000L
+
+    @Test
+    fun `short of the day's new words, with room for Next`() {
+        start()
+        // Alpha 1 brings in 3 words and Alpha 2 adds 3.
+        assertSameLead("3 of 20 new words, Next adds 3", finishing = "alpha/one") { assertEquals(3 to 20, it.newToday to it.limit) }
+    }
+
+    @Test
+    fun `short of the day's new words, where Next would pass them`() {
+        start(newPerDay = 5)
+        assertSameLead("3 of 5 new words, Next adds 3", finishing = "alpha/one") { assertEquals(3 to 5, it.newToday to it.limit) }
+    }
+
+    @Test
+    fun `exactly at the day's new words`() {
+        start(newPerDay = 3)
+        assertSameLead("3 of 3 new words, Next adds 3", finishing = "alpha/one") { assertEquals(3 to 3, it.newToday to it.limit) }
+    }
+
+    @Test
+    fun `past the day's new words`() {
+        start(newPerDay = 2)
+        assertSameLead("3 of 2 new words, Next adds 3", finishing = "alpha/one") { assertEquals(3 to 2, it.newToday to it.limit) }
+    }
+
+    @Test
+    fun `with a backlog of reviews`() {
+        start(reviewNudge = 1)
+        // Yesterday's words are due, and one of them (見る) isn't in today's chapter, so reading doesn't clear it.
+        read("alpha/one", System.currentTimeMillis() - day)
+        assertSameLead("a review backlog", finishing = "alpha/two") { assertTrue("no backlog: $it", it.backlog) }
+    }
+
+    @Test
+    fun `at the day's stop with reviews due, the finish page says Good for today and Home leads with them`() {
+        start(newPerDay = 5)
+        read("alpha/one", System.currentTimeMillis() - day)
+        // The one difference, and it's meant (#1542): the stop is only about new words, so Home asks for the one thing left today.
+        val (finishPage, home) = leads(finishing = "alpha/two") {
+            assertTrue("not the stop with a few reviews due: $it", it.newToday + 3 > it.limit && it.reviewsDue > 0 && !it.backlog)
+            // The finish page still offers them, under its main button.
+            compose.onNodeWithText("Review · ${it.reviewsDue} due").assertExists()
+        }
+        assertEquals("$GOOD_FOR_TODAY, Beta 1 tomorrow", finishPage)
+        assertEquals(REVIEWS, home)
+    }
+
+    @Test
+    fun `while the story on your path waits on words`() {
+        start(RepositoryFixture(waitsOnWords = true, teacher = true))
+        read("alpha/one")
+        read("alpha/two")
+        // Zeta 2 waits on one more word, so both go to Theta, which teaches it (#1428).
+        assertSameLead("the path waiting on words", finishing = "zeta/one") {
+            assertNotNull("nothing waits on words", fixture.repo.dashboard(System.currentTimeMillis()).pathWaits)
+        }
+    }
+
+    // ------------------------------------------------------------------ the two screens
+
+    /**
+     * Finishes [finishing] and fails unless the finish page and Home lead with the same thing. [check] makes sure the
+     * learner is in the [state] the case names, from the pace the finish page shows.
+     */
+    private fun assertSameLead(state: String, finishing: String, check: (Pace) -> Unit) {
+        val (finishPage, home) = leads(finishing, check)
+        assertEquals("$state: the finish page leads with \"$finishPage\", Home with \"$home\"", finishPage, home)
+    }
+
+    /** Finishes [finishing], and gives what the finish page leads with and then Home. [check] runs on the finish page. */
+    private fun leads(finishing: String, check: (Pace) -> Unit): Pair<String, String> {
+        val id = fixture.saved(finishing).id
+        // Past the limit, opening it asks first.
+        vm.openStory(id, anyway = true)
+        await<Screen.StoryReader> { it.reading.story.id == id }
+        vm.finishStory()
+        // The summary waits on the main looper for the stamp to be seen.
+        compose.waitUntil(5_000) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+            (composed as? Screen.StoryReader)?.impact != null
+        }
+        compose.waitForIdle()
+        val end = composed as Screen.StoryReader
+        check(end.pace!!)
+        val finishPage = finishLead(end)
+        vm.goHome()
+        await<Screen.Home>()
+        return finishPage to homeLead()
+    }
+
+    /** What the finish page's main button leads with. */
+    private fun finishLead(end: Screen.StoryReader): String {
+        val button = texts(END_MAIN).joinToString(" ")
+        val next = (end.next ?: end.rest)?.let { name(it.storyId) }
+        return when {
+            button.startsWith("Review · ") -> REVIEWS
+            button == GOOD_FOR_TODAY -> "$GOOD_FOR_TODAY, $next tomorrow"
+            button == (end.next ?: end.rest)?.label -> "Read $next"
+            else -> "".also { fail("The finish page's main button is one this test doesn't know: \"$button\"") }
+        }
+    }
+
+    /** What Home's card leads with: the stop says so and has nothing to tap, and any other card shows where it goes. */
+    private fun homeLead(): String {
+        val card = compose.onNodeWithTag(HOME_CARD).fetchSemanticsNode()
+        if (SemanticsActions.OnClick !in card.config) {
+            val said = texts(HOME_CARD)
+            assertTrue("Home's card can't be tapped, and isn't the day's stop: $said", GOOD_FOR_TODAY.uppercase() in said)
+            return "$GOOD_FOR_TODAY, " + said.single { it.endsWith(" tomorrow") }
+        }
+        compose.onNodeWithTag(HOME_CARD).performClick()
+        compose.waitUntil(5_000) { vm.screen.value !is Screen.Home }
+        return when (val screen = vm.screen.value) {
+            is Screen.Review -> REVIEWS
+            is Screen.StoryReader -> "Read ${name(screen.reading.story.id)}"
+            else -> "".also { fail("Home's card went somewhere this test doesn't know: $screen") }
+        }
+    }
+
+    private fun texts(tag: String): List<String> =
+        compose.onAllNodes(hasTestTag(tag) or hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true).fetchSemanticsNodes()
+            .flatMap { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } }
+
+    /** A chapter as Home names it: "Alpha 2". */
+    private fun name(storyId: Long) = storyChapter(fixture.entry(fixture.repo.story(storyId)!!.pathId!!))
+
+    // ------------------------------------------------------------------ the learner
+
+    /** The app after setup, over [stories], with the day's new words and the review nudge as given. */
+    private fun start(stories: RepositoryFixture? = null, newPerDay: Int = 20, reviewNudge: Int = 50) {
+        fixture = stories ?: RepositoryFixture()
+        // The view model takes the app's repository from Repository.get: hand it the fixture's.
+        Repository::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, fixture.repo)
+        val factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                AppViewModel(ApplicationProvider.getApplicationContext<Application>(), SavedStateHandle()) as T
+        }
+        vm = ViewModelProvider(viewModels, factory)[AppViewModel::class.java]
+        compose.setContent {
+            WithDefaultFonts {
+                JStudyTheme(ThemeMode.LIGHT) {
+                    val screen by vm.screen.collectOnMain()
+                    App(vm, screen)
+                    SideEffect { composed = screen }
+                }
+            }
+        }
+        await<Screen.Setup>()
+        vm.editSetup { it.copy(kana = KanaKnown.BOTH) }
+        vm.finishSetup()
+        await<Screen.Home>()
+        fixture.repo.saveSettings(fixture.repo.settings().copy(newPerDay = newPerDay, reviewNudge = reviewNudge))
+    }
+
+    private fun read(pathId: String, at: Long = System.currentTimeMillis()) {
+        fixture.repo.finishChapter(fixture.saved(pathId), at, emptySet(), emptySet())
+    }
+
+    private inline fun <reified T : Screen> await(crossinline also: (T) -> Boolean = { true }) {
+        try {
+            compose.waitUntil(5_000) { vm.screen.value.let { s -> (s as? T)?.let(also) == true && composed === s } }
+        } catch (e: ComposeTimeoutException) {
+            throw AssertionError("Waited for a ${T::class.simpleName}, still on ${vm.screen.value}", e)
+        }
+        compose.waitForIdle()
+    }
+
+    @After
+    fun forgetRepository() {
+        viewModels.clear()
+        Repository::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, null)
+    }
+
+    private companion object {
+        const val REVIEWS = "Reviews"
+    }
+}

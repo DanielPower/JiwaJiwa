@@ -58,6 +58,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -391,6 +392,9 @@ internal fun NextContent.naming(branch: SeriesEntry?, genre: String? = null, ope
     return NextContent(tag, tagColor, title, sub, onClick, "New story: $name", { open(chapter.story.id) }, progress = progress, clickLabel = clickLabel, unreadKana = unreadKana, premise = premise)
 }
 
+/** The next-step card, for tests: SameLeadTest reads what it leads with (#1541). */
+internal const val HOME_CARD = "home-card"
+
 @Composable
 private fun NextCard(d: Dashboard, vm: AppViewModel) {
     val story = d.warmUpsDone?.let { w -> warmUpsDoneContent(w, d.kana, MaterialTheme.washi.pine) { vm.openStory(w.next.story.id) } }
@@ -424,6 +428,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
         val seal = MaterialTheme.colorScheme.primary
         Row(
             Modifier
+                .testTag(HOME_CARD)
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant, WashiShape)
