@@ -1,6 +1,7 @@
 {
   "title": "Which one?",
   "plot": "While they wait, Alex spots an egg on someone's ramen, and they go back to the machine for an egg and a beer.",
+  "senses": {"卵": 2},
   "paragraphs": [
     [["あっちの人のラーメンが来た。", "Down the counter, someone's ramen came."], ["卵だ！", "It has an egg on it!"]],
     [["アレックス|「卵、いいな…」", "\"That egg looks good…\""], ["ユキ|「卵も買う？」", "\"Want to get an egg too?\""]],
