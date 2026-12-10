@@ -74,12 +74,13 @@ import org.robolectric.annotation.GraphicsMode
  * (Kenta's Village), and those pages are drawn too; without it they stop with the transcript, at New Housemate, as the
  * walk on takes far longer than the drawing (#1504).
  *
- * With -PfirstDays=check (the nightly run only) two more learners walk a from-zero learner's first week ([FIRST_DAYS]
- * days) the way testers do by hand, each reading to the day's soft stop rather than three chapters: one stops
- * there, and one reads on past it ([Setup.readsOn], #1597) and takes "Learn 5 more kana" when offered. They check the
- * stop holds on Home and on every finish page for the rest of the day, the day's new kana against its allowance,
- * Home's time each morning, and the day katakana starts ([firstDayChecks]). Their transcripts are written to
- * app/build/intro-path but never compared.
+ * With -PfirstDays=check (the nightly run only) more learners walk their first week ([FIRST_DAYS] days) the way
+ * testers do by hand, each reading to the day's soft stop rather than three chapters. Two start from zero: one stops
+ * there, and one reads on past it ([Setup.readsOn], #1597) and takes "Learn 5 more kana" when offered. Three more
+ * stop there too, one for each of setup's other ways in: Hiragana only, Both, and Both at N5. They check the stop
+ * holds on Home and on every finish page for the rest of the day, the day's new kana against its allowance (none at
+ * all reading both), Home's time each morning, and the day katakana starts ([Setup.katakanaDay], [firstDayChecks]).
+ * Their transcripts are written to app/build/intro-path but never compared.
  *
  * With -PreviewLoad=write (the nightly run only) the first days' learner who stops at the stop walks on to day
  * [LOAD_DAYS], as a gauge of review load for #1412: each day's due cards, the answers they took, their minutes at
@@ -124,7 +125,20 @@ class IntroPathBundledTest {
         val moreKana: Boolean = false,
         /** Keeps each day's review load ([Walk.loads], #1412) and asserts nothing: -PreviewLoad=write only. */
         val gauge: Boolean = false,
-    )
+        /** Problems known and filed for this setup alone, as [KNOWN] is for every setup. */
+        val known: Map<String, String> = emptyMap(),
+    ) {
+        /**
+         * The day katakana's first set comes for a daily learner who stops at each day's stop ([KanaState.scriptOn],
+         * #1279), or null when there's none to learn: from zero, the day after plain hiragana and っ; reading hiragana
+         * already, the first day; reading both, never.
+         */
+        val katakanaDay: Int? get() = when (kana) {
+            KanaKnown.NONE -> KATAKANA_DAY
+            KanaKnown.HIRAGANA -> 1
+            KanaKnown.BOTH -> null
+        }
+    }
 
     @get:Rule val compose = composeRuleWithActivity()
     private val viewModels = ViewModelStore()
@@ -161,6 +175,20 @@ class IntroPathBundledTest {
     @Test
     fun `first days, reading on past each day's stop`() =
         firstDays(Setup("first-days-on", KanaKnown.NONE, missEachSet = true, fadesBy = null, firstDays = FIRST_DAYS, readsOn = 2, moreKana = true))
+
+    // Setup's other ways in: its kana page's Hiragana only and Both, and Both with the level page's N5 (the
+    // level page shows only for Both). Each walks the same first week as the from-zero learner who stops.
+
+    @Test
+    fun `first days, knowing hiragana`() = firstDays(Setup("first-days-hiragana", KanaKnown.HIRAGANA, missEachSet = true, fadesBy = null, firstDays = FIRST_DAYS))
+
+    @Test
+    fun `first days, knowing both kana`() =
+        firstDays(Setup("first-days-both", KanaKnown.BOTH, missEachSet = true, fadesBy = null, firstDays = FIRST_DAYS, known = NO_MORNING_TIME))
+
+    @Test
+    fun `first days, reading at N5`() =
+        firstDays(Setup("first-days-n5", KanaKnown.BOTH, level = 5, missEachSet = true, fadesBy = null, firstDays = FIRST_DAYS, known = NO_MORNING_TIME))
 
     /**
      * The review-load gauge (#1412): the first days' learner who stops at each day's stop, on to day [LOAD_DAYS]. A
@@ -222,9 +250,10 @@ class IntroPathBundledTest {
         BundledAssets.assume()
         val walk = Walk(setup)
         walk.run()
-        val known = walk.problems.filter { p -> KNOWN.keys.any { it in p } }
+        val filed = KNOWN + setup.known
+        val known = walk.problems.filter { p -> filed.keys.any { it in p } }
         val problems = (walk.problems - known.toSet()).toList()
-        known.forEach { println("${setup.name}: known failure (${KNOWN.entries.first { e -> e.key in it }.value}): $it") }
+        known.forEach { println("${setup.name}: known failure (${filed.entries.first { e -> e.key in it }.value}): $it") }
         File(OUT, "${setup.name}.txt").apply { parentFile!!.mkdirs() }.writeText(walk.out.toString())
         // The checks first: they say what's wrong, where the transcript only says what changed.
         assertEquals("${setup.name}: ${problems.size} problem(s)\n" + problems.joinToString("\n"), emptyList<String>(), problems)
@@ -367,8 +396,14 @@ class IntroPathBundledTest {
         private var lastRead = "nothing"
         private var morning = false
         private var katakanaOn: Int? = null
-        private var plainDoneOn: Int? = null
+        // Day 0 for a learner who read hiragana at setup: plain hiragana and っ are met before day 1.
+        private var plainDoneOn: Int? = if (setup.kana.covers(Script.HIRAGANA)) 0 else null
         private val perDay get() = if (setup.firstDays != null) Int.MAX_VALUE else PER_DAY
+        // An N5 entrant reads 40 or so chapters of a word or two before the day's stop, each a step or two.
+        private val steps get() = if (setup.firstDays != null) FIRST_DAYS_STEPS else STEPS
+        // Easy reads taken from under Good for today: a learner who stops reads a couple, not every library story with
+        // nothing new an N5 entrant has open. A stop by today's reviews alone, whose chapter is read, isn't counted.
+        private var stopReads = 0
 
         // Past the transcript's stories, the walk goes on for the end pages alone ([Setup.endPages]).
         private var quiet = false
@@ -419,6 +454,7 @@ class IntroPathBundledTest {
                 endStop = false
                 warmUpStop = false
                 readOn = 0
+                stopReads = 0
                 tookMore = false
                 if (setup.gauge) load = DayLoad(day).also { loads += it }
                 firstLook = true
@@ -501,7 +537,7 @@ class IntroPathBundledTest {
             line("  %02d:00".format(hour))
             var orReviewed = false
             morning = hour == 9
-            repeat(STEPS) {
+            repeat(steps) {
                 val d = home()
                 val kana = kanaLeading(d.next, d.kana, d.warmUpsDone != null, d.warmUpRow > 0)
                 if (setup.firstDays != null) firstDaysHome(d, kana)
@@ -536,7 +572,11 @@ class IntroPathBundledTest {
                     is NextUp.Review -> reviews("") { vm.startReview() }
                     // The day's stop (#1528): the easy read under the card, as Home's card was before.
                     is NextUp.Done -> when {
-                        stopRead(next, d.pace) != null && chaptersToday < perDay -> read(stopRead(next, d.pace)!!)
+                        stopRead(next, d.pace)?.takeIf { it == next.tomorrow?.item || setup.firstDays == null || stopReads < STOP_READS } != null && chaptersToday < perDay -> {
+                            val e = stopRead(next, d.pace)!!
+                            if (e != next.tomorrow?.item) stopReads++
+                            read(e)
+                        }
                         // Past the stop, as the finish page's outlined Next or Home's tomorrow chapter would open it.
                         next.tomorrow != null && readOn < setup.readsOn -> {
                             readOn++
@@ -547,7 +587,7 @@ class IntroPathBundledTest {
                     else -> return
                 }
             }
-            problem("still going after $STEPS steps")
+            problem("still going after $steps steps")
         }
 
         private fun endOfDay() {
@@ -613,6 +653,8 @@ class IntroPathBundledTest {
                 next is NextUp.Read -> d.kana?.takeIf { checksThenWarmUp(next.chapter.item, it, d.warmUpRow > 0) != null }?.let { checksThenWarmUpLine(it, d.warmUpRow, d.sittingPace) }
                 else -> null
             }
+            // Only with something to practise: a reader with no kana to learn and nothing due has no time to give.
+            if (kana == null && d.cardsDue.words == 0) return
             if (sub == null || !MINUTES.containsMatchIn(sub)) problem("Home's first card this morning gives no time for its reviews: ${describe(d)}")
         }
 
@@ -682,6 +724,13 @@ class IntroPathBundledTest {
             where = "end of day $day"
             if (!homeStop) problem("Home never showed the day's stop")
             if (!endStop) problem("no finish page showed the day's stop")
+            if (setup.kana == KanaKnown.BOTH) {
+                line("  New kana today: none to learn, reading both")
+                // Reading both kana, there's none to learn: the allowance and the katakana day don't apply, and any
+                // kana practised at all is a problem.
+                if (kana.progress.isNotEmpty()) problem("kana practised (${kana.progress.keys.joinToString(" ")}) by a learner who reads both")
+                return
+            }
             val today = repo.clock().dayOf(t)
             val brought = kana.metSince(today)
             val allowance = kana.allowance(today)
@@ -707,7 +756,11 @@ class IntroPathBundledTest {
             where = "after day ${day - 1}"
             line("")
             line("Katakana began " + (katakanaOn?.let { "on day $it" } ?: "after day ${day - 1}"))
-            if (setup.readsOn == 0 && !setup.moreKana && katakanaOn != KATAKANA_DAY) problem("katakana began ${katakanaOn?.let { "on day $it" } ?: "later"}, not day $KATAKANA_DAY (#1279)")
+            // A learner who reads on, or takes more kana, may meet katakana sooner; only one who stops has a set day.
+            val expected = setup.katakanaDay
+            if (setup.readsOn == 0 && !setup.moreKana && katakanaOn != expected) {
+                problem("katakana began ${katakanaOn?.let { "on day $it" } ?: "later"}, not " + (expected?.let { "day $it" } ?: "never, reading both kana") + " (#1279)")
+            }
             if (reasonsCompared == 0) problem("Home's reason for the day's stop was never compared with a finish page's (#1649)")
         }
 
@@ -1240,6 +1293,9 @@ class IntroPathBundledTest {
         const val DAYS = 40
         const val PER_DAY = 3
         const val STEPS = 40
+        const val FIRST_DAYS_STEPS = 120
+        // Easy reads from under Good for today, a day, for a first days' learner who stops there ([Walk.stopReads]).
+        const val STOP_READS = 2
         // The day by which the walk has read every story whose end pages are drawn (#1495).
         const val END_DAYS = 120
         val END_KINDS = setOf(StoryKind.PROLOGUE, StoryKind.FOUNDATION)
@@ -1271,6 +1327,12 @@ class IntroPathBundledTest {
         /** Problems known and filed, each with its issue: reported, but not failed, until it's fixed. */
         val KNOWN: Map<String, String> = mapOf(
         )
+
+        /**
+         * With no kana to practise and reviews under the nudge, Home leads with a chapter and its "or review 25 due"
+         * line has no time (#1659): known for the entries that read both kana, until it's decided.
+         */
+        val NO_MORNING_TIME = mapOf("Home's first card this morning gives no time for its reviews" to "#1659")
 
         /** End pages known to hide their main button, as "chapter id@text size" ("@stop" after, for the soft stop) to its issue, until it's fixed. */
         val KNOWN_END: Map<String, String> = mapOf()

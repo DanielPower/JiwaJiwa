@@ -5,7 +5,9 @@ name: Check every finish page
 # request stops at New Housemate, as the rest of the walk is slow (#1504), so
 # a failure here has no pull request to turn red: it opens an issue instead.
 # Beside it, two from-zero learners walk their first week to each day's soft
-# stop and past it, checking what testers keep checking by hand (#1597). Each
+# stop and past it, checking what testers keep checking by hand (#1597), and
+# one learner for each of setup's other ways in (Hiragana only, Both, Both at
+# N5) walks it to each day's stop. Each
 # job that fails opens or updates an issue of its own. A third walks the first of them on to day 30 and keeps
 # each day's review load as the review-load artifact (#1412); it's a gauge, so it never fails or opens one.
 
@@ -87,8 +89,9 @@ jobs:
       - name: Build the dictionary
         run: python3 tools/dictionary/build_dictionary.py
 
-      # Days 1 to 7 from zero: the day's stop on Home and every finish page, new kana against the day's allowance,
-      # Home's time each morning, katakana's first day and chapters in order (IntroPathBundledTest's first days).
+      # Days 1 to 7 from zero and from each of setup's other ways in: the day's stop on Home and every finish page, new
+      # kana against the day's allowance, Home's time each morning, katakana's first day and chapters in order
+      # (IntroPathBundledTest's first days).
       - name: Walk a new learner's first week
         run: ./gradlew -Pbundled=required -PfirstDays=check :app:testDebugUnitTest --tests '*IntroPathBundledTest.first days*'
 

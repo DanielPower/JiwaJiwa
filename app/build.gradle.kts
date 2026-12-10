@@ -223,8 +223,8 @@ findProperty("endPages")?.let { pages ->
     tasks.withType<Test>().configureEach { systemProperty("jstudy.endPages", pages.toString()) }
 }
 
-// -PfirstDays=check (nightly.yml) walks IntroPathBundledTest's first-days learners through a from-zero learner's first week,
-// to each day's soft stop and past it (#1597); without it they're skipped.
+// -PfirstDays=check (nightly.yml) walks IntroPathBundledTest's first-days learners through their first week, from zero to
+// each day's soft stop and past it (#1597), and from setup's other ways in to it; without it they're skipped.
 findProperty("firstDays")?.let { mode ->
     tasks.withType<Test>().configureEach { systemProperty("jstudy.firstDays", mode.toString()) }
 }
