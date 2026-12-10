@@ -15,6 +15,7 @@ import ca.danielpower.jstudy.core.KanaState
 import ca.danielpower.jstudy.core.KanjiReading
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.NextUp
+import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.SeriesEntry
@@ -173,6 +174,7 @@ class IntroPathBundledTest {
         val broke = runCatching { walk.run() }.exceptionOrNull()
         val seconds = (System.nanoTime() - began) / 1e9
         File(OUT, "${setup.name}.txt").apply { parentFile!!.mkdirs() }.writeText(walk.out.toString())
+        walk.notes.forEach { println("review-load: $it") }
         walk.problems.forEach { println("review-load: $it") }
         broke?.let { println("review-load: the walk broke off: $it") }
         writeLoad(walk.loads, broke, seconds)
@@ -219,6 +221,7 @@ class IntroPathBundledTest {
         walk.run()
         val known = walk.problems.filter { p -> KNOWN.keys.any { it in p } }
         val problems = (walk.problems - known.toSet()).toList()
+        walk.notes.forEach { println("${setup.name}: $it") }
         known.forEach { println("${setup.name}: known failure (${KNOWN.entries.first { e -> e.key in it }.value}): $it") }
         File(OUT, "${setup.name}.txt").apply { parentFile!!.mkdirs() }.writeText(walk.out.toString())
         // The checks first: they say what's wrong, where the transcript only says what changed.
@@ -323,6 +326,8 @@ class IntroPathBundledTest {
     private inner class Walk(private val setup: Setup) {
         val out = StringBuilder()
         val problems = LinkedHashSet<String>()
+        /** Where the day's stop lifted by its rule, as Next fits the limit again: printed, never failed. */
+        val notes = LinkedHashSet<String>()
 
         private lateinit var vm: AppViewModel
         private lateinit var repo: Repository
@@ -346,6 +351,8 @@ class IntroPathBundledTest {
         private var stopSince: String? = null
         private var homeStop = false
         private var endStop = false
+        // Whether today's stop was the warm-ups' (kana), which no chapter fitting the new-word limit lifts (#1597).
+        private var warmUpStop = false
         private var readOn = 0
         private var tookMore = false
         private var lastRead = "nothing"
@@ -401,6 +408,7 @@ class IntroPathBundledTest {
                 stopSince = null
                 homeStop = false
                 endStop = false
+                warmUpStop = false
                 readOn = 0
                 tookMore = false
                 if (setup.gauge) load = DayLoad(day).also { loads += it }
@@ -556,9 +564,12 @@ class IntroPathBundledTest {
         private fun firstDaysHome(d: Dashboard, kana: KanaCounts?) {
             if (homeShowsStop(d)) {
                 homeStop = true
+                if (d.warmUpsDone != null) warmUpStop = true
                 if (stopSince == null) stopSince = "Home, after $lastRead"
             } else if (stopSince != null && !nothingToStop(d.next)) {
-                problem("the day's stop is gone from Home, after $lastRead (shown since $stopSince): ${describe(d)}")
+                val fits = (d.next as? NextUp.Read)?.chapter?.takeIf { !warmUpStop && !it.item.warmUp && !d.pace.stopsBefore(it.newWords) }
+                if (fits != null) stopLifts("Home, after $lastRead", storyChapter(fits.item), fits.newWords, d.pace)
+                else problem("the day's stop is gone from Home, after $lastRead (shown since $stopSince): ${describe(d)}")
             }
             if (!morning) return
             morning = false
@@ -588,11 +599,25 @@ class IntroPathBundledTest {
             val shows = go?.warmUpsDone != null || end.pace?.stopsBefore(words) == true
             if (shows) {
                 endStop = true
+                if (go?.warmUpsDone != null) warmUpStop = true
                 if (stopSince == null) stopSince = "the finish page of $id"
             } else if (stopSince != null && !(go != null && go.warmUpsDone == null && go.newWords == 0 && end.chapter?.warmUp != true)) {
                 // Next adding no new words has nothing to stop for (the stop is about new words, #1529).
-                problem("the day's stop is gone from the finish page of $id (shown since $stopSince): Next is ${go?.label}")
+                val pace = end.pace
+                if (!warmUpStop && next != null && next.warmUpsDone == null && end.chapter?.warmUp != true && pace != null) stopLifts("the finish page of $id", "\"${next.label}\"", words, pace)
+                else problem("the day's stop is gone from the finish page of $id (shown since $stopSince): Next is ${go?.label}")
             }
+        }
+
+        /**
+         * The day's stop gone where Next fits the limit again, as the rule means (#1529): an easy read on the stop's
+         * "or" line can make its own story the one you read last, and that story's next chapter may add few enough
+         * new words (day 16: Mountain Day 2's one, after Mountain Day 1). Said in the transcript and printed, not failed.
+         */
+        private fun stopLifts(at: String, next: String, adding: Int, pace: Pace) {
+            val note = "$where: the day's stop lifts on $at by its rule (Pace.stopsBefore, #1529: the stop comes only when Next " +
+                "would take today's new words past the limit): $next adds $adding, and ${pace.newToday} + $adding is within about ${pace.limit}"
+            if (notes.add(note)) line("    $note")
         }
 
         /**
