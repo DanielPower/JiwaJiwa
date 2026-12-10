@@ -218,7 +218,7 @@ internal fun NoteCard(notes: List<List<LessonPiece>>, reading: StoryReading, fam
  * A note's Japanese, its [words]' pieces each with its reading over it if it shows ([RubyPiece.drawsRuby]), placed as
  * [RubyFit] places a story word's: a reading wider than its text overhangs the kana beside it, and the
  * English [before] and [after] it, rather than pushing the text apart ("お客様, a guest", #1170). The words are set as a
- * story's line is ([RubyFit.run]): two readings that meet make room for each other rather than spread the kanji apart
+ * story's line is ([RubyFit.amongEnglish]): two readings that meet make room for each other rather than spread the kanji apart
  * (仕事中, #1511), and a word's last reading keeps clear of the next word's, so two words' romaji never read as one (#1310).
  */
 @Composable
@@ -251,11 +251,8 @@ private fun NoteJapanese(words: List<List<Pair<RubyPiece, Boolean>>>, size: Text
         // meet moving apart rather than the kanji under them (#1511).
         val ends = words.runningFold(0) { at, word -> at + word.size }
         val own = words.indices.map { w -> boxes.subList(ends[w], ends[w + 1]) }
-        val sides = RubyFit.run(own, size.toPx(), before = if (before) reach else 0f, after = if (after) reach else 0f)
-        val places = own.indices.flatMap { w ->
-            val s = sides[w]
-            RubyFit.places(own[w], reach, s.after, s.before, s.push, s.pull, s.clear)
-        }
+        val places = RubyFit.amongEnglish(own, size.toPx(), before = if (before) reach else 0f, after = if (after) reach else 0f)
+            .flatMap { it.places }
         val widths = places.map { it.width.roundToInt() }
         val rubyHeight = rubies.maxOfOrNull { it.height } ?: 0
         layout(widths.sum(), rubyHeight + (bases.maxOfOrNull { it.height } ?: 0)) {

@@ -1583,13 +1583,11 @@ private fun WordPieces(word: RecentItem.NewWord, style: TextStyle, reserve: Bool
 private fun chipRuby(style: TextStyle) = style.copy(fontSize = CHIP_RUBY, lineHeight = RUBY_LINE)
 
 /**
- * A chip's line of a word placed as a lesson places Japanese among English ([RubyFit.run]), its text [em] wide a
- * character: the chip's padding, [pad] wide either side, is room its end readings may run into.
+ * A chip's line of a word placed as a lesson places Japanese among English ([RubyFit.amongEnglish]), its text [em]
+ * wide a character: the chip's padding, [pad] wide either side, is room its end readings may run into.
  */
-private fun chipFit(pieces: List<RubyBox>, em: Float, pad: Float): WordFit {
-    val sides = RubyFit.run(listOf(pieces), em, pad, pad).single()
-    return RubyFit.word(pieces, em * 2, sides.after, sides.before, sides.push, sides.pull, sides.clear, sides.limit)
-}
+private fun chipFit(pieces: List<RubyBox>, em: Float, pad: Float): WordFit =
+    RubyFit.amongEnglish(listOf(pieces), em, before = pad, after = pad).single()
 
 /** The pieces on each line of a word [maxWidth] wide: as many as fit, one at least. */
 private fun chipLines(pieces: List<RubyBox>, em: Float, pad: Float, maxWidth: Int): List<IntRange> {

@@ -1072,4 +1072,27 @@ class HorizontalTextTest {
         // With nothing either side, nothing to overhang.
         assertEquals(RubySides(0f, 0f, null, 0f), RubyFit.run(listOf(listOf(guest)), em = 1f)[0])
     }
+
+    @Test
+    fun `placing a run among English is setting it and then placing each word at twice the size`() {
+        val wide = RubyBox(1f, 2.5f, bare = false)
+        val kana = RubyBox(1f, 0f, bare = true)
+        val romaji = RubyBox(1f, 1.8f, bare = false, romaji = true, tight = 1.5f)
+        val runs = listOf(
+            // A wide reading at either end.
+            listOf(listOf(wide), listOf(wide)),
+            // Bare kana beside it.
+            listOf(listOf(kana, wide), listOf(kana)),
+            listOf(listOf(wide, kana), listOf(romaji), listOf(romaji)),
+        )
+        // English both sides, on one side only, and none.
+        for ((before, after) in listOf(2f to 2f, 2f to 0f, 0f to 2f, 0f to 0f)) {
+            for (run in runs) {
+                val byHand = RubyFit.run(run, em = 1f, before = before, after = after).mapIndexed { i, s ->
+                    RubyFit.word(run[i], em = 2f, after = s.after, before = s.before, push = s.push, pull = s.pull, clear = s.clear, limit = s.limit)
+                }
+                assertEquals(byHand, RubyFit.amongEnglish(run, em = 1f, before = before, after = after), "$before $after $run")
+            }
+        }
+    }
 }
