@@ -298,6 +298,20 @@ class KanaDrillTest {
     }
 
     @Test
+    fun `the intro stops saying the scripts take turns once each has had a turn`() {
+        val plain = through("が")
+        val first = plain.met(day, row("ア").kana)
+        // The second turn, hiragana's, still says it.
+        assertTrue("now take turns" in first.introLine("が", day + 1))
+        val both = first.met(day + 1, row("が").kana)
+        assertEquals("The k row: k + each vowel. Tap one to hear it.", both.introLine("カ", day + 2))
+        // Weeks on, still nothing.
+        assertEquals("The s row with ゛: s becomes z, except じ, said ji. Tap one to hear it.", both.introLine("ざ", day + 30))
+        // Days with only checks aren't turns, so it's still news after a break.
+        assertTrue("now take turns" in first.introLine("が", day + 30))
+    }
+
+    @Test
     fun `a set's intro names its row and the kana that bend it`() {
         val lines = KanaCourse.sets.map { KanaCourse.introLine(it) }
         assertEquals("The five vowels. Tap one to hear it.", lines[0])

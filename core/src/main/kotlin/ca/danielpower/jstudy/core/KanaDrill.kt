@@ -449,12 +449,20 @@ data class KanaState(
         val set = sets.first { text in it.kana }
         val line = KanaCourse.introLine(set)
         // Once plain hiragana is done the scripts take turns a day each (#1279), which the first katakana day
-        // otherwise leaves unexplained (#1319). Said only on a day's first set, and while the other script has kana
-        // left to take its turn; "next", as a day of checks alone or a day off doesn't use up a turn.
-        val taking = newOn(today) == 0 && set.kana.none { it in KanaCourse.plainHiragana } && sets.any { it.script != set.script && newIn(it).isNotEmpty() }
+        // otherwise leaves unexplained (#1319). Said only on a day's first set, while it's news (each script's first
+        // turn, #1501) and the other script has kana left to take its turn; "next", as a day of checks alone or a day
+        // off doesn't use up a turn.
+        val taking = newOn(today) == 0 && set.kana.none { it in KanaCourse.plainHiragana } && turnsBefore(today) < 2 &&
+            sets.any { it.script != set.script && newIn(it).isNotEmpty() }
         if (!taking) return line
         return if (set.script == Script.KATAKANA) "$line Katakana and hiragana now take turns by day: your next new kana are hiragana."
         else "$line Hiragana and katakana now take turns by day: your next new kana are katakana."
+    }
+
+    /** How many days before [today] brought new kana after the day plain hiragana was done: the turns taken so far. */
+    private fun turnsBefore(today: Long): Int {
+        val plainDone = KanaCourse.plainHiragana.mapNotNull { progress[it]?.introducedDay }.maxOrNull() ?: Long.MIN_VALUE
+        return progress.values.mapNotNull { it.introducedDay }.filter { it > plainDone && it < today }.distinct().size
     }
 
     /**

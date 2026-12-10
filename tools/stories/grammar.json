@@ -366,7 +366,7 @@
   },
   {
     "id": "keredo", "title": "～けど / ～が", "title_en": "But", "points": ["keredo", "ga-but"],
-    "summary": "～けど after a full sentence means \"but\": 大きいけど, it's big, but…. At the end of a sentence it leaves the rest unsaid.",
+    "summary": "～けど after a full sentence means \"but\": 大きいけど, it's big, but… At the end of a sentence it leaves the rest unsaid.",
     "parts": [
       ["行きたくないけど、行きます。", "I don't want to go, but I'm going."],
       "～けど joins two sentences that pull different ways. After a noun, だ comes first: 雨だけど.",
