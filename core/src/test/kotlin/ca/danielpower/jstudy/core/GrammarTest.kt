@@ -231,6 +231,32 @@ class GrammarTest {
     }
 
     @Test
+    fun `～ていい and ～なくていい drop the も of ～てもいい and ～なくてもいい, after a verb only`() {
+        assertEquals(listOf("te-mo-ii", "yo"), points("寝ていいよ。"))
+        assertEquals(listOf("te-mo-ii"), points("音、大きくしていい？").filter { it != "ku-adverb" })
+        assertEquals(listOf("nakute-mo-ii", "yo"), points("急がなくていいよ。"))
+        assertEquals(listOf("wo", "nakute-mo-ii"), points("電車を待たなくていいでしょ。"))
+        // An adjective's くて before いい isn't permission, nor is よかった, "glad".
+        assertEquals(listOf("te"), points("高くていい。"))
+        assertEquals(listOf("te", "ta"), points("来てよかった。"))
+    }
+
+    @Test
+    fun `look-alikes of ～て, ～んだ and で are told apart`() {
+        // 部屋でまた: the particle, not だ's ～て (#1590).
+        assertEquals(listOf("te", "de", "wo", "ta"), points("帰って、部屋でまたベースを弾いた。"))
+        assertEquals(listOf("te"), points("元気でね。").filter { it == "te" })
+        // 安いのでいい: the cheap one is fine, not ～んだ; でいい is でもいい without its も.
+        assertEquals(listOf("no-nominal", "te-mo-ii", "yo"), points("安いのでいいよ。"))
+        assertEquals(listOf("te-mo-ii"), points("これでいい。"))
+        assertEquals(listOf("te-mo-ii", "yo"), points("ゆっくりでいいよ。"))
+        // ～てます is ～ています.
+        assertEquals(listOf("te-iru"), points("知ってます。"))
+        // でもない: "isn't … either".
+        assertEquals(listOf("no", "janai"), points("動画の声でもない。"))
+    }
+
+    @Test
     fun `ようになる is coming to, ようにする is making a point of, but ようだ stays seems`() {
         assertEquals(listOf("ni", "mo", "you-ni-naru"), points("右にも曲がれるようになった！"))
         assertEquals(listOf("you-ni-suru", "volitional"), points("毎日、少し運転するようにしよう。"))

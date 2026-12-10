@@ -177,8 +177,9 @@ class StoryCheckRulesTest {
     /** A group that finds something under an id it doesn't list fails the check, so each id the check names is listed once. */
     @Test
     fun `every rule id the check names is listed under its group, and every listed id is named`() {
-        val source = File("src/stories/kotlin/ca/danielpower/jstudy/core/StoryCheck.kt").readText()
-        val named = Regex("""(?:problem|Problem)\(\s*"([a-z0-9-]+)"""").findAll(source).map { it.groupValues[1] }.toSet()
+        // GrammarTags names the tag rules, which StoryCheck's TAGS group reports.
+        val source = listOf("StoryCheck.kt", "GrammarTags.kt").joinToString("\n") { File("src/stories/kotlin/ca/danielpower/jstudy/core/$it").readText() }
+        val named = Regex("""(?:problem|Problem|MisTag)\(\s*"([a-z0-9-]+)"""").findAll(source).map { it.groupValues[1] }.toSet()
         val listed = Group.entries.flatMap { it.rules }.toSet()
         assertEquals(named.sorted(), listed.sorted())
         // Only a page's own problems are checked by two groups, chapters' and lessons'.

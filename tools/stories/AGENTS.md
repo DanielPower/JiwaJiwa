@@ -567,6 +567,10 @@ lesson has the same shape, so a reader always knows where to look:
    there that puts something off ("under More", "comes later"). It sees
    the point appear, not whether it's explained: say what it means next
    to the word, in the meaning the lead lines use.
+   Nothing above More uses grammar a reader hasn't met when the lesson
+   opens, on every walk that brings it in (#1590: 歌えるじゃん！ showed
+   じゃん 20 chapters early); under More a line may look ahead
+   (～ました in the ～た lesson). The check fails one.
 3. **`forms`**, for a pattern that changes a word: a small table of the
    form the reader knows and the new form, with a few words of English.
    `{"head": ["Verb", "Past"], "rows": [["来る", "来た", "come, came"]]}`,

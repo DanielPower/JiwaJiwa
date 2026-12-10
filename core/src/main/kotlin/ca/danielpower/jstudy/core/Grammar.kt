@@ -102,8 +102,13 @@ internal object Grammar {
     private val good = Step(false) { it.pos == "形容詞" && it.base in setOf("いい", "よい", "良い") }
     // Permission asked politely takes よろしい: 伺ってもよろしいでしょうか is ～てもいい, not ～ても "even if" (#1168).
     private val allowed = Step(false) { it.pos == "形容詞" && it.base in setOf("いい", "よい", "良い", "よろしい", "宜しい") }
+    // ～ていい with its も dropped is いい as it is: 来てよかった is "glad I came", not permission.
+    private val allowedPlain = Step(false) { allowed.test(it) && it.form == "基本形" }
     private val yoo = Step(false) { it.pos == "名詞" && it.pos3 == "助動詞語幹" && it.base == "よう" }
     private val plainVerb: (Morpheme) -> Boolean = { it.pos == "動詞" && it.form == "基本形" }
+
+    /** だ's で, which links like ～て: 静かで, 安いのでいい. */
+    private val Morpheme.isCopulaDe: Boolean get() = pos == "助動詞" && type == "特殊・ダ" && form == "連用形" && surface == "で"
 
     /** The verbs that raise the other person or lower yourself, and ご存知. */
     private val KEIGO_VERBS = setOf(
@@ -236,8 +241,11 @@ internal object Grammar {
             "Turns a verb or adjective into a noun-like phrase (読むのが好き, I like reading), or stands for a thing already mentioned (赤いの, the red one).",
             "本を読むのが好きです。", "I like reading books.",
             listOf(dependentNoun("の")),
-            // The の of ～のかな or ～のだ explains (～んだ); this one is followed by a particle (読むのが, 赤いのを) or ends the sentence.
-            after = { it == null || it.pos == "記号" || (it.pos == "助詞" && it.base != "か") },
+            // The の of ～のかな or ～のだ explains (～んだ); this one is followed by a particle (読むのが, 赤いのを), ends the
+            // sentence, or comes before だ's で: 安いのでいい is "the cheap one is fine" (#1590).
+            after = { it == null || it.pos == "記号" || (it.pos == "助詞" && it.base != "か") || it.isCopulaDe },
+            // That で is ～て's, linking as 静かで does, not an ending of the の.
+            endings = false,
         )
         point(
             "ka", "か", 5, "question, or",
@@ -540,6 +548,8 @@ internal object Grammar {
             // A comma can come before the ない or ある: 先生のためだけでは、ありません.
             listOf(particle("じゃ", pos2 = "副助詞"), comma.optional(), Step(false) { it.base == "ない" || it.base == "ある" }),
             listOf(base("で"), particle("は"), comma.optional(), Step(false) { it.base == "ない" || it.base == "ある" }),
+            // With も, "isn't … either": 動画の声でもない (#1590). The tokenizer reads that で as the particle.
+            listOf(base("で"), particle("も"), Step(false) { it.base == "ない" && it.pos in setOf("形容詞", "助動詞") }),
         )
         point(
             "nai", "～ない", 5, "not (plain)",
@@ -630,12 +640,22 @@ internal object Grammar {
             listOf(dependentVerb("てる", "でる")),
             // ～てた: in speech the い drops, and the tokenizer sees て and た alone.
             listOf(te, Step(false) { it.pos == "助動詞" && it.type == "特殊・タ" }),
+            // ～てます, as ～ています is said (寝てます, #1590).
+            listOf(te, aux("ます")),
         )
         point(
             "te-mo-ii", "～てもいい", 5, "may, it's okay to",
             "Gives or asks for permission. As a question (～てもいいですか) it asks \"may I?\".",
             "ここに座ってもいいですか。", "May I sit here?",
             listOf(te, particle("も"), allowed),
+        )
+        // Friends drop the も: 寝ていい, 大きくしていい (#1590). Only after a verb, as 高くていい is "cheap, so good".
+        variant("te-mo-ii", listOf(te, allowedPlain), before = { it.pos == "動詞" })
+        // And after a noun, でもいい and just でいい: これでいい, ゆっくりでいい, 安いのでいい, "… is fine". Not after a な word, where
+        // 静かでいい can as well be "it's quiet, and that's nice".
+        variant(
+            "te-mo-ii", listOf(Step(false) { it.isCopulaDe }, particle("も").optional(), allowedPlain),
+            before = { (it.pos == "名詞" && it.pos2 != "形容動詞語幹") || it.pos in setOf("副詞", "連体詞") },
         )
         point(
             "te-wa-ikenai", "～てはいけない", 5, "must not",
@@ -787,6 +807,8 @@ internal object Grammar {
             "Says something isn't necessary.",
             "明日は来なくてもいいです。", "You don't have to come tomorrow.",
             listOf(Step(false) { it.base == "ない" && it.form == "連用テ接続" }, te, particle("も"), allowed),
+            // Friends drop the も: 急がなくていい (#1590).
+            listOf(Step(false) { it.base == "ない" && it.form == "連用テ接続" }, te, allowedPlain),
         )
         point(
             "naide", "～ないで", 5, "without doing",
@@ -965,7 +987,8 @@ internal object Grammar {
             "n-desu", "～んです / ～のだ", 4, "explaining, asking why",
             "の or ん before だ or です explains or asks for an explanation: どうしたんですか, what's wrong? It sounds softer and more involved than a bare statement. ～んじゃない？ suggests: isn't it that…?",
             "どうして来なかったんですか。", "Why didn't you come?",
-            listOf(Step(false) { it.pos == "名詞" && it.pos2 == "非自立" && it.base in setOf("の", "ん") }, Step(false) { it.pos == "助動詞" && it.type in setOf("特殊・ダ", "特殊・デス") }),
+            // Not before だ's で: the の of 安いのでいい is the one it stands for, not an explanation (#1590).
+            listOf(Step(false) { it.pos == "名詞" && it.pos2 == "非自立" && it.base in setOf("の", "ん") }, Step(false) { it.pos == "助動詞" && it.type in setOf("特殊・ダ", "特殊・デス") && !it.isCopulaDe }),
             listOf(Step(false) { it.pos == "名詞" && it.pos2 == "非自立" && it.base in setOf("の", "ん") }, particle("か")),
             // ～んじゃない: "isn't it that…?".
             listOf(Step(false) { it.pos == "名詞" && it.pos2 == "非自立" && it.base in setOf("の", "ん") }, particle("じゃ")),
