@@ -8,7 +8,7 @@
     [["朝から、ゲームをやった。", "I played games all morning."]],
     [["ユキ|「アレックス、雨、降ってるよ！」", "\"Alex, it's raining!\""]],
     [["アレックス|「洗濯…外だ！」", "\"My laundry… it's outside!\""]],
-    [["アレックス|「ちょっと待って！」", "\"Hang on!\""]],
+    [["アレックス|「ちょっと待って！」", "\"Hang on!\"", {"senses": {"ちょっと": 2}}]],
     [["外だ。", "Outside."], ["雨が降ってる！", "It's pouring!"], ["洗濯、洗濯、洗濯！", "Laundry, laundry, laundry!"]],
     [["ケンタ|「アレックス、うるさい。」", "\"Alex, you're so loud.\""], ["ケンタ|「ゲーム、やってるよ。」", "\"I'm playing a game here.\""], ["アレックス|「ケンタ、ごめん！」", "\"Sorry, Kenta!\""]]
   ]

@@ -3,7 +3,7 @@
   "plot": "Kenta's first day on the new game, with Tanaka-san, his strict and very polite senior.",
   "meets": [{"name": "田中", "about": "Kenta's senior at the game company; strict, fair, always polite", "voice": "woman", "pitch": 0.95}],
   "paragraphs": [
-    [["春の朝だ。", "A spring morning."], ["ケンタは、会社に来た。", "Kenta got to the office."], ["会社は、駅の前の大きいビルだ。", "The office is a big building in front of the station."]],
+    [["春の朝だ。", "A spring morning."], ["ケンタは、会社に来た。", "Kenta got to the office."], ["会社は、駅の前の大きいビルだ。", "The office is a big building in front of the station.", {"senses": {"前": 1}}]],
     [["今日から、新しいゲームの仕事だ。", "Starting today, he's working on the new game."], ["ソラも、今日から大学だ。", "Sora starts university today, too."]],
     [["田中|「ケンタさんですか？田中です。」", "\"Are you Kenta? I'm Tanaka.\""]],
     [["ケンタ|「はい！よろしくお願いします！」", "\"Yes! Nice to meet you!\""], ["田中|「よろしくお願いします。」", "\"Nice to meet you.\""]],

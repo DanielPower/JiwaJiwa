@@ -1,7 +1,7 @@
 {
   "title": "Kenta's room",
   "plot": "Kenta keeps slipping into office talk at home, and a night of games in his room turns up his work suit in the trash.",
-  "senses": {"だめ": "no good"},
+  "senses": {"だめ": 3},
   "leads": {"volitional": "「あ…ゲーム、しよう！」"},
   "paragraphs": [
     [["夜だ。", "Night."], ["ケンタ|「ただいま。」", "\"I'm home.\""], ["ユキ|「おかえり。」", "\"Welcome back.\""]],

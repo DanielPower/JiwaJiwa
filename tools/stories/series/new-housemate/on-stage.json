@@ -4,7 +4,7 @@
   "paragraphs": [
     [["夜だ。", "Night."], ["ライブハウスに来た。", "We came to the live house."], ["人が多い。", "It's packed."]],
     [["ミホさんも、ケンタさんも、来た。", "Miho came, and Kenta too."]],
-    [["ミホ|「ユキ！写真、撮ってもいい？」", "\"Yuki! Can I take a photo?\""], ["ユキ|「今は無理…」", "\"Not now…\""]],
+    [["ミホ|「ユキ！写真、撮ってもいい？」", "\"Yuki! Can I take a photo?\""], ["ユキ|「今は無理…」", "\"Not now…\"", {"senses": {"無理": 2}}]],
     [["ケンタ|「ユキ、歌う前に、ビール飲む？」", "\"Yuki, a beer before you go on?\""], ["ユキ|「飲まない！」", "\"No!\""]],
     [["ユキさんは、ベースを見ている。", "Yuki's staring at her bass."]],
     [["ソラ|「ユキさん、大丈夫？」", "\"Yuki, are you okay?\""], ["ユキ|「…緊張してる。声、出る？」", "\"…I'm nervous. Will my voice come out?\""]],

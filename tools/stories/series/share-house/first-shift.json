@@ -5,7 +5,7 @@
     [["アレックス|「いらっしゃいませ！」", "\"Welcome!\""]],
     [["「すみません！」", "\"Excuse me!\""], ["アレックス|「はい！」", "\"Coming!\""]],
     [["アレックス|「ちょっと待ってください！」", "\"Just a moment, please!\""]],
-    [["「すみません、ラーメン、ください！」", "\"Excuse me, a ramen, please!\""], ["アレックス|「はい、ちょっと待ってください！」", "\"Yes, just a moment!\""], ["アレックス|「食券を出してください。」", "\"Your meal ticket, please.\""], ["アレックス|「ビールも、飲みますか？」", "\"Would you like a beer too?\""]],
+    [["「すみません、ラーメン、ください！」", "\"Excuse me, a ramen, please!\""], ["アレックス|「はい、ちょっと待ってください！」", "\"Yes, just a moment!\"", {"senses": {"ちょっと": 2}}], ["アレックス|「食券を出してください。」", "\"Your meal ticket, please.\""], ["アレックス|「ビールも、飲みますか？」", "\"Would you like a beer too?\""]],
     [["「ラーメンとビール、お願いします！」", "\"Ramen and a beer, please!\""], ["アレックス|「はい！」", "\"Coming!\""]],
     [["ラーメン、ラーメン、ラーメン。", "Ramen, ramen, ramen."]],
     [["店長|「アレックス、これ、出して！」", "\"Alex, take this one out!\""], ["アレックス|「はい！」", "\"Yes!\""]],

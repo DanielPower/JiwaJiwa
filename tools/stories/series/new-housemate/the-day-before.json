@@ -1,6 +1,7 @@
 {
   "title": "The day before",
   "plot": "Summer, the day before the open mic: Yuki is too nervous to eat, and everyone says they're coming.",
+  "senses": {"前": 2},
   "paragraphs": [
     [["夏になった。", "Summer came."], ["暑い。", "It's hot."]],
     [["明日は、オープンマイクだ。", "Tomorrow's the open mic."]],

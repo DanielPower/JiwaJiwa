@@ -188,5 +188,11 @@ object SenseNotes {
         1584800L to Note(0, listOf("gate"), "gateway in a wall or fence"), // 門
         // Its first sense is "long (distance, length)", but the stories mean time as often ("長い時間").
         1429750L to Note(0, listOf("long (distance, length)"), "in space or time", "long"), // 長い
+        // The foundation pane audit: each card asks one sense the stories use often (前's and だめ's are met
+        // first; 笑う's is used most, though a smile comes first), and the note names the other, which their
+        // lines pin in the pane.
+        1392580L to Note(1, listOf("before", "earlier", "previously"), "also: in front of"), // 前
+        1351360L to Note(0, listOf("to laugh"), "also: to smile"), // 笑う
+        1409110L to Note(2, listOf("cannot", "must not", "not allowed"), "also: no good, useless"), // だめ
     )
 }

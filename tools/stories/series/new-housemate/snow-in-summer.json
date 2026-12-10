@@ -12,7 +12,7 @@
     [["歌が、終わった。", "The song ended."]],
     [["店が、静かになった。", "The place went quiet."]],
     [["男の人|「最高！」", "\"Amazing!\""], ["女の人|「もう一回！」", "\"Encore!\""]],
-    [["ユキさんが、笑った。", "Yuki smiled."]],
+    [["ユキさんが、笑った。", "Yuki smiled.", {"senses": {"笑う": 2}}]],
     [["ユキ|「…じゃあ、もう一回だけ。」", "\"…Okay. Just once more.\""]],
     [["ミホ|「ユキ！最高だった！」", "\"Yuki! That was amazing!\""], ["ケンタ|「…いい歌だった。」", "\"…That was a good song.\""]],
     [["ユキ|「ソラ…ありがとう。」", "\"Sora… thank you.\""], ["ユキ|「緊張したけど、楽しかった。」", "\"I was nervous, but it was fun.\""]],
@@ -22,6 +22,6 @@
     [["アレックス|「ユキ！動画、見たよ！最高！」", "\"Yuki! I saw the video! Amazing!\""], ["ユキ|「…ありがとう。」", "\"…Thanks.\""]],
     [["アレックス|「ユキの歌、また聞きたい！」", "\"I want to hear you sing again!\""], ["ユキ|「…うん。新しい曲も、あるから。」", "\"…Okay. I've got new ones, too.\""]],
     [["ユキさんの部屋から、また歌だ。", "Singing from Yuki's room again."]],
-    [["僕は、ちょっと笑った。", "I smiled a little."]]
+    [["僕は、ちょっと笑った。", "I smiled a little.", {"senses": {"笑う": 2}}]]
   ]
 }
