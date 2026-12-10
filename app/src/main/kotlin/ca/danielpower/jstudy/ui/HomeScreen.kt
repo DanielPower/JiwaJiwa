@@ -1209,7 +1209,9 @@ private fun Total(value: Int, label: String, gain: Int, color: Color, modifier: 
  * Dragging across it shows the day under your finger and its three counts.
  */
 @Composable
-private fun WordsChart(days: List<WordDay>) {
+private fun WordsChart(history: List<WordDay>) {
+    // On the first day there's one point, so it's drawn twice, as a level band across the graph.
+    val days = if (history.size == 1) history + history else history
     val measurer = rememberTextMeasurer()
     val axis = TextStyle(fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     val grid = MaterialTheme.colorScheme.outlineVariant
@@ -1223,9 +1225,9 @@ private fun WordsChart(days: List<WordDay>) {
     val tipBackground = MaterialTheme.colorScheme.surfaceContainerLow
     val tipStyle = TextStyle(fontSize = 11.sp, color = ink)
     // Where a finger is on the graph, while it's dragging across.
-    var touch by remember(days) { mutableStateOf<Float?>(null) }
+    var touch by remember(history) { mutableStateOf<Float?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        val drag = Modifier.pointerInput(days) {
+        val drag = Modifier.pointerInput(history) {
             detectHorizontalDragGestures(
                 onDragStart = { touch = it.x },
                 onDragEnd = { touch = null },
@@ -1241,7 +1243,7 @@ private fun WordsChart(days: List<WordDay>) {
             val width = size.width - left
             val height = size.height - 6.dp.toPx()
             val y0 = 3.dp.toPx()
-            fun x(i: Int) = left + if (days.size == 1) width else width * i / (days.size - 1)
+            fun x(i: Int) = left + width * i / (days.size - 1)
             fun y(v: Int) = y0 + height * (1 - v / top.toFloat())
             for (v in listOf(0, top / 2, top)) {
                 drawLine(grid, Offset(left, y(v)), Offset(size.width, y(v)), 1.dp.toPx())
@@ -1261,9 +1263,7 @@ private fun WordsChart(days: List<WordDay>) {
                 drawPath(area, color.copy(alpha = 0.3f))
                 drawPath(line, color, style = Stroke(1.5.dp.toPx()))
             }
-            val at = touch?.let { tx ->
-                if (days.size == 1) 0 else ((tx - left) / width * (days.size - 1)).roundToInt().coerceIn(0, days.size - 1)
-            }
+            val at = touch?.let { tx -> ((tx - left) / width * (days.size - 1)).roundToInt().coerceIn(0, days.size - 1) }
             if (at == null) {
                 drawCircle(bands[0].first, 3.dp.toPx(), Offset(x(days.size - 1), y(days.last().seen)))
             } else {
@@ -1294,20 +1294,23 @@ private fun WordsChart(days: List<WordDay>) {
         Row(Modifier.fillMaxWidth()) {
             val format = DateTimeFormatter.ofPattern("MMM d")
             Text(LocalDate.ofEpochDay(days.first().day).format(format), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-            Text(LocalDate.ofEpochDay(days.last().day).format(format), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (history.size > 1) Text(LocalDate.ofEpochDay(days.last().day).format(format), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
+
+/** The finish page's own phrase: "are in" read as if the new words were in the review (#1641). */
+private const val TODAYS_NEW_WORDS = "That's today's new words"
 
 /**
  * The line under Home's reviews card when they lead for want of a chapter within today's new words (#1472), or
  * at the stop today's reviews brought, with a few cards due again (#1611).
  */
 internal fun reviewsLine(pace: Pace, nextWouldPass: Boolean) = when {
-    pace.atLimit -> "Today's new words are in"
+    pace.atLimit -> TODAYS_NEW_WORDS
     nextWouldPass -> "The next chapter would take you past today's new words"
     pace.reviewsTookDay -> "${answersToday(pace.reviewedToday)}, a few back for another look"
-    else -> "Today's new words are in"
+    else -> TODAYS_NEW_WORDS
 }
 
 /** Under Good for today with nothing due: why the day's done, the new words or the reviews that filled it (#1611). */

@@ -230,7 +230,7 @@ sealed interface Screen {
     /** Kana practice: a new set's intro, its questions, then how you did. */
     data class Kana(
         val step: KanaStep,
-        /** New kana and kana to check still to get right, as the header counts show. */
+        /** New kana (those the sitting only comes to later too) and kana to check still to get right, as the header counts show. */
         val newLeft: Int = 0,
         val checkLeft: Int = 0,
         /** How far through the sitting, the word cards after it included (#1118). */

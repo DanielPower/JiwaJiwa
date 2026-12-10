@@ -158,6 +158,18 @@ class KanaSittingTest {
     }
 
     @Test
+    fun `a sitting's header counts all the new kana it will bring, as Home does (#1641)`() {
+        // The ま row's sitting goes on to や: Home's "8 new", not the ま row's 5.
+        for ((s, new) in listOf(quick to row("ま").size + row("や").size, slow to row("は").size)) {
+            val counts = s.counts(day, noon)
+            assertEquals(new, counts.new + counts.held)
+            val set = if (s.setOpens(day, noon)) s.nextSet(day).orEmpty().mapNotNull(KanaCourse::unit) else emptyList()
+            val session = KanaSession(s, day, noon, set)
+            assertEquals(new, session.newRemaining + s.plan(opensSet = set.isNotEmpty()).heldNew)
+        }
+    }
+
+    @Test
     fun `whenever a set opens, today's first set is the next set practice brings in`() {
         // The session opens nextSet(day) while the rule says todaysSets(today).first(): every course position, whole or part
         // started, met today or before, quick or slow.

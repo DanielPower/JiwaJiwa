@@ -106,6 +106,20 @@ class WordGraphTest {
     }
 
     @Test
+    fun `the graph starts at the first study day, not a week before it`() {
+        log(1, day = 100, before = 0, after = 20)
+        assertEquals(listOf(100L), shown(100).days.map { it.day })
+        assertEquals(listOf(100L, 101L), shown(101).days.map { it.day })
+    }
+
+    @Test
+    fun `a day of study with no words yet starts the graph too`() {
+        active += 98L
+        log(1, day = 100, before = 0, after = 20)
+        assertEquals(98L, shown(100).days.first().day)
+    }
+
+    @Test
     fun `a new study day extends the graph`() {
         history()
         val before = shown(110)

@@ -753,7 +753,10 @@ data class KanaLapse(val day: Long, val kana: Set<String>, val firstRight: Map<S
  * come will take at the fewest ([heldAsks]), for the sitting's cue. [awayHeld]: after a break, today's sets
  * open once its checks bring most of the overdue kana back (#1247). Not promised, so not in [heldAsks].
  */
-data class SittingPlan(val held: Boolean = false, val todaysSet: Boolean = false, val heldAsks: Int = 0, val awayHeld: Boolean = false)
+data class SittingPlan(val held: Boolean = false, val todaysSet: Boolean = false, val heldAsks: Int = 0, val awayHeld: Boolean = false) {
+    /** The new kana still to come after the session's own, which its header counts too, as Home's card does (#1641). */
+    val heldNew: Int get() = heldAsks / KanaRules.FIRST_RIGHTS
+}
 
 /** Where a sitting goes when its questions are done ([KanaState.afterSitting]). */
 sealed interface AfterSitting {

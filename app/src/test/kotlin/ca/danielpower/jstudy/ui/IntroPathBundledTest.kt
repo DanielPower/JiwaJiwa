@@ -961,6 +961,8 @@ class IntroPathBundledTest {
             settle()
             val s = vm.screen.value
             if (s !is Screen.Kana) return problem("kana practice opened ${s::class.simpleName}")
+            // The sitting's header counts the new kana Home's card did, those it only comes to later too (#1641).
+            if (s.newLeft != counts.new + counts.held) problem("Home said ${counts.new + counts.held} new kana; the sitting opened saying ${s.newLeft}")
             val sitting = sitting(s)
             var done = sitting.done ?: return problem("kana practice ended on ${vm.screen.value::class.simpleName}")
             val checked = (sitting.practised - sitting.brought.toSet()).size
