@@ -217,6 +217,12 @@ findProperty("introPath")?.let { mode ->
     }
 }
 
+// -PendPages=all (nightly.yml) walks IntroPathBundledTest on to the foundation's end and draws every finish page up to
+// there; without it, only those up to New Housemate (#1504).
+findProperty("endPages")?.let { pages ->
+    tasks.withType<Test>().configureEach { systemProperty("jstudy.endPages", pages.toString()) }
+}
+
 dependencies {
     implementation(project(":core"))
 
