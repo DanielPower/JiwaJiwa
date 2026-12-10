@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -16,8 +17,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -54,6 +57,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -578,21 +582,43 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, allKnown: Boolean, s
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, onClick: () -> Unit, knew: Boolean? = null, onKnew: () -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        val faded = if (knew == true) 0.55f else 1f
+internal fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, onClick: () -> Unit, knew: Boolean? = null, onKnew: () -> Unit = {}) {
+    val faded = if (knew == true) 0.55f else 1f
+    val title = Headword.of(written, word.display).title
+    // The kana on screen: the story's own spelling when that's kana (あっち, not the dictionary's あちら),
+    // and a する verb on its noun's entry read with the する (きんちょうする).
+    val kana = Headword.reading(title, word.display, word.kana)
+    val reading = kana.takeIf { !Kana.isKana(title) }
+    val romaji = Romaji.whole(kana, unclearKana)
+    val titleStyle = LocalTextStyle.current.merge(TextStyle(fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp))
+    val small = MaterialTheme.typography.labelMedium
+    // The widest of the word, its kana and its romaji, each whole, and the buttons at their widest, "✓ Known" and
+    // Undo: where the two don't fit side by side the buttons go under, or ラーメン is drawn as ラーメ / ン (#1685).
+    // Judged the same before and after "I know this", so a tap never moves the button to another line.
+    val measurer = rememberTextMeasurer()
+    fun measured(text: String, style: TextStyle) = measurer.measure(text, style, softWrap = false).size.width
+    val widest = listOfNotNull(title to titleStyle, reading?.let { it to small }, romaji?.let { it to small })
+        .maxOf { (text, style) -> measured(wholeNames(text), style) }
+    val knownText = measured("✓ Known", small)
+    val undoText = measured("Undo", MaterialTheme.typography.labelLarge)
+    BoxWithConstraints(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(vertical = 3.dp)) {
+        val known = with(LocalDensity.current) {
+            val undo = maxOf(ButtonDefaults.MinWidth.roundToPx(), undoText + 2 * TEXT_BUTTON_SIDE.roundToPx())
+            knownText + 8.dp.roundToPx() + undo
+        }
+        val under = knew != null && widest + with(LocalDensity.current) { 8.dp.roundToPx() } + known > constraints.maxWidth
         // A meaning that won't fit on the line beside the word goes under it, up to two lines, rather than being
         // cut short (#302) or squeezed into a narrow column beside it (#378).
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
-            val title = Headword.of(written, word.display).title
-            Text(title, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = LocalContentColor.current.copy(alpha = faded), modifier = Modifier.alignByBaseline())
-            // The kana on screen: the story's own spelling when that's kana (あっち, not the dictionary's あちら),
-            // and a する verb on its noun's entry read with the する (きんちょうする).
-            val kana = Headword.reading(title, word.display, word.kana)
-            if (!Kana.isKana(title)) Text(kana, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded), modifier = Modifier.alignByBaseline())
-            val romaji = Romaji.whole(kana, unclearKana)
-            if (romaji != null) Text(romaji, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded), modifier = Modifier.alignByBaseline())
-            if (knew != true) {
+        @Composable fun Words(modifier: Modifier) = FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            HeldLine(title, Modifier.alignByBaseline(), ::wholeNames) { shown, modifier ->
+                Text(shown, style = titleStyle, color = LocalContentColor.current.copy(alpha = faded), modifier = modifier)
+            }
+            if (reading != null) HeldLine(reading, Modifier.alignByBaseline(), ::wholeNames) { shown, modifier ->
+                Text(shown, style = small, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded), modifier = modifier)
+            }
+            if (romaji != null) Text(romaji, style = small, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded), modifier = Modifier.alignByBaseline())
+            // A known word's meaning goes. Above the buttons it keeps its room, unseen, so Undo stays where it was tapped.
+            if (knew != true || under) {
                 Text(
                     // One meaning to remember, not the whole sense (#608); the word's page has the rest.
                     word.briefGloss(),
@@ -600,24 +626,43 @@ private fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, o
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.alignByBaseline(),
+                    modifier = Modifier.alignByBaseline().then(if (knew == true) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier),
                 )
             }
         }
-        if (knew == true) Text("✓ Known", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (knew != null) {
-            // A tap here only changes the button's own words, so its state says what happened too (#1151).
-            // Set from what's saved, not the tap, or it would say "not marked" while the mark is being saved.
-            var wasKnown by remember { mutableStateOf(false) }
-            SideEffect { if (knew) wasKnown = true }
-            TextButton(
-                onClick = onKnew,
-                modifier = Modifier.semantics { knewSaid(knew, wasKnown)?.let { stateDescription = it } },
-            ) {
-                // Said with its word, as every row's button is otherwise alike (#1574).
-                val said = knewButtonSaid(knew, Headword.of(written, word.display).title)
-                Text(if (knew) "Undo" else "I know this", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.clearAndSetSemantics { text = said })
+        if (under) {
+            Column(horizontalAlignment = Alignment.End) {
+                Words(Modifier.fillMaxWidth())
+                KnewButtons(knew == true, title, onKnew)
             }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Words(Modifier.weight(1f))
+                if (knew != null) KnewButtons(knew, title, onKnew)
+            }
+        }
+    }
+}
+
+/** A text button's padding at each side, as [ButtonDefaults.TextButtonContentPadding] has it. */
+private val TEXT_BUTTON_SIDE = 12.dp
+
+/** "I know this" on a new word, or once it's tapped "✓ Known" and Undo. */
+@Composable
+private fun KnewButtons(knew: Boolean, title: String, onKnew: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (knew) Text("✓ Known", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // A tap here only changes the button's own words, so its state says what happened too (#1151).
+        // Set from what's saved, not the tap, or it would say "not marked" while the mark is being saved.
+        var wasKnown by remember { mutableStateOf(false) }
+        SideEffect { if (knew) wasKnown = true }
+        TextButton(
+            onClick = onKnew,
+            modifier = Modifier.semantics { knewSaid(knew, wasKnown)?.let { stateDescription = it } },
+        ) {
+            // Said with its word, as every row's button is otherwise alike (#1574).
+            val said = knewButtonSaid(knew, title)
+            Text(if (knew) "Undo" else "I know this", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.clearAndSetSemantics { text = said })
         }
     }
 }
