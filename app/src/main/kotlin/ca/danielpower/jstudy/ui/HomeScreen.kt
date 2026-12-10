@@ -76,8 +76,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.inSentence
@@ -99,7 +102,11 @@ import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.Recent
+import ca.danielpower.jstudy.core.RubyBox
+import ca.danielpower.jstudy.core.RubyFit
 import ca.danielpower.jstudy.core.RubyPiece
+import ca.danielpower.jstudy.core.WordFit
+import ca.danielpower.jstudy.core.box
 import ca.danielpower.jstudy.core.drawsRuby
 import ca.danielpower.jstudy.core.SittingPace
 import ca.danielpower.jstudy.core.Streak
@@ -1304,19 +1311,25 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
                         // A chip is its text plus padding and border; a dp spare each so rounding never wraps a third line.
                         val chrome = (2 * 8 + 2 + 1).dp.toPx()
                         fun width(text: String) = measurer.measure(text, chipText).size.width + chrome
-                        // With romaji a chip is drawn a piece at a time, each as wide as the wider of its two.
-                        val romaji = chipText.copy(fontSize = CHIP_RUBY)
-                        fun pieceWidth(pieces: List<RubyPiece>, furigana: Boolean) = chrome + pieces.sumOf { p ->
+                        val ruby = chipRuby(chipText)
+                        // With romaji a grammar chip is drawn a piece at a time, each as wide as the wider of its two.
+                        fun pieceWidth(pieces: List<RubyPiece>) = chrome + pieces.sumOf { p ->
                             maxOf(
                                 measurer.measure(p.base, chipText).size.width,
-                                p.ruby?.takeIf { p.drawsRuby(furigana) }?.let { measurer.measure(it, romaji).size.width } ?: 0,
+                                p.ruby?.takeIf { p.romaji }?.let { measurer.measure(it, ruby).size.width } ?: 0,
                             )
                         }
+                        // A word's, as WordPieces sets it.
+                        fun wordWidth(word: RecentItem.NewWord) = chrome + chipFit(
+                            word.pieces.map { it.box(measurer.measure(it.base, chipText).size.width, measurer.measure(it.ruby ?: " ", ruby).size.width, word.furigana) },
+                            chipText.fontSize.toPx(),
+                            CHIP_PADDING.toPx(),
+                        ).width
                         fun chipWidth(item: RecentItem): Float = when (item) {
-                            is RecentItem.NewWord -> pieceWidth(item.pieces, item.furigana)
+                            is RecentItem.NewWord -> wordWidth(item)
                             is RecentItem.NewGrammar -> {
                                 val pieces = romajiPieces(item.label, d.unreadKana)
-                                val pattern = if (pieces == null) width(item.label) else pieceWidth(pieces, false)
+                                val pattern = if (pieces == null) width(item.label) else pieceWidth(pieces)
                                 // Its English sits under it, as wide as the chip lets it be before it wraps.
                                 val meaning = measurer.measure(inSentence(item.topic.titleEn), chipMeaning).size.width + chrome
                                 maxOf(pattern, minOf(meaning, constraints.maxWidth.toFloat()))
@@ -1407,6 +1420,7 @@ private val RecentItem.label
 
 private const val RECENT_LINES = 2
 private val CHIP_RUBY = 10.sp
+private val CHIP_PADDING = 8.dp
 
 @Composable
 private fun KeySwatch(color: Color, label: String) {
@@ -1431,17 +1445,18 @@ internal fun Chip(
     /** A grammar topic's English, under its pattern (#1381); [spoken] is the pair as a screen reader says it. */
     meaning: String? = null,
     spoken: AnnotatedString? = null,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val style = MaterialTheme.typography.bodyMedium
     Column(
-        Modifier
+        modifier
             .background(background, WashiShape)
             .border(1.dp, border, WashiShape)
             .clickable(role = Role.Button, onClick = onClick)
             .then(if (kind != null) Modifier.semantics { stateDescription = kind } else Modifier)
             .then(if (spoken != null) Modifier.clearAndSetSemantics { this.text = spoken; stateDescription = kind.orEmpty() } else Modifier)
-            .padding(horizontal = 8.dp, vertical = 3.dp),
+            .padding(horizontal = CHIP_PADDING, vertical = 3.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (word != null) {
@@ -1464,31 +1479,78 @@ internal fun Chip(
 }
 
 /**
- * A recent word as the reader draws one: each piece with its reading over it, set a piece at a time so a long word
- * still wraps at large text. Furigana is quieter than romaji and, once the word's mastered, only takes its room
- * when [reserve] says a neighbour's reading does. A screen reader says the reading while it shows.
+ * A recent word as the reader draws one: its readings over its pieces, placed by [chipFit], so a wide one runs over
+ * the kana beside it rather than split the word (#1545). A word too long for the chip, at large text, wraps between
+ * pieces. Furigana is quieter than romaji and, once the word's mastered, only takes its room when [reserve] says a
+ * neighbour's reading does. A screen reader says the reading while it shows.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WordPieces(word: RecentItem.NewWord, style: TextStyle, reserve: Boolean) {
     val color = style.color.takeOrElse { LocalContentColor.current }
     val spoken = word.pieces.joinToString("") { if (word.furigana && !it.romaji) it.ruby ?: it.base else it.base }.replace("(する)", "する")
     val drawn = word.pieces.any { it.drawsRuby(word.furigana) }
-    FlowRow(Modifier.japaneseSpeech(spoken), horizontalArrangement = Arrangement.Center) {
+    Layout({
         for (piece in word.pieces) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                if (drawn || reserve) Text(
-                    text = piece.ruby?.takeIf { piece.drawsRuby(word.furigana) } ?: " ",
-                    fontSize = CHIP_RUBY,
-                    lineHeight = RUBY_LINE,
-                    fontFamily = style.fontFamily,
-                    maxLines = 1,
-                    softWrap = false,
-                    // Romaji is read, not glanced at like furigana, so it's full strength, as in the reader.
-                    color = if (piece.romaji) color else color.softened(RUBY_FADE),
-                )
-                Text(piece.base, style = style, color = color, softWrap = false)
+            Text(
+                text = piece.ruby?.takeIf { piece.drawsRuby(word.furigana) } ?: " ",
+                style = chipRuby(style),
+                maxLines = 1,
+                softWrap = false,
+                // Romaji is read, not glanced at like furigana, so it's full strength, as in the reader.
+                color = if (piece.romaji) color else color.softened(RUBY_FADE),
+            )
+            Text(piece.base, style = style, color = color, softWrap = false)
+        }
+    }, Modifier.japaneseSpeech(spoken)) { measurables, constraints ->
+        val placed = measurables.map { it.measure(Constraints()) }
+        val rubies = placed.filterIndexed { k, _ -> k % 2 == 0 }
+        val bases = placed.filterIndexed { k, _ -> k % 2 == 1 }
+        val boxes = word.pieces.mapIndexed { n, piece -> piece.box(bases[n].width, rubies[n].width, word.furigana) }
+        val em = style.fontSize.toPx()
+        val pad = CHIP_PADDING.toPx()
+        val lines = chipLines(boxes, em, pad, constraints.maxWidth)
+        val fits = lines.map { chipFit(boxes.slice(it), em, pad) }
+        val width = constraints.constrainWidth(fits.maxOfOrNull { it.width } ?: 0)
+        val rubyHeight = if (drawn || reserve) rubies.maxOfOrNull { it.height } ?: 0 else 0
+        val lineHeight = rubyHeight + (bases.maxOfOrNull { it.height } ?: 0)
+        layout(width, constraints.constrainHeight(lineHeight * lines.size)) {
+            lines.forEachIndexed { row, line ->
+                val fit = fits[row]
+                var x = (width - fit.width) / 2
+                line.forEachIndexed { k, n ->
+                    val place = fit.places[k]
+                    val baseX = x + place.baseAt.roundToInt()
+                    // The reading centred on its text, which may overhang the kana or the chip's padding beside it.
+                    if (rubyHeight > 0) rubies[n].placeRelative(baseX + (bases[n].width - rubies[n].width) / 2 + place.shift.roundToInt(), row * lineHeight)
+                    bases[n].placeRelative(baseX, row * lineHeight + rubyHeight)
+                    x += fit.widths[k]
+                }
             }
         }
     }
+}
+
+private fun chipRuby(style: TextStyle) = style.copy(fontSize = CHIP_RUBY, lineHeight = RUBY_LINE)
+
+/**
+ * A chip's line of a word placed as a lesson places Japanese among English ([RubyFit.run]), its text [em] wide a
+ * character: the chip's padding, [pad] wide either side, is room its end readings may run into.
+ */
+private fun chipFit(pieces: List<RubyBox>, em: Float, pad: Float): WordFit {
+    val sides = RubyFit.run(listOf(pieces), em, pad, pad).single()
+    return RubyFit.word(pieces, em * 2, sides.after, sides.before, sides.push, sides.pull, sides.clear, sides.limit)
+}
+
+/** The pieces on each line of a word [maxWidth] wide: as many as fit, one at least. */
+private fun chipLines(pieces: List<RubyBox>, em: Float, pad: Float, maxWidth: Int): List<IntRange> {
+    val lines = ArrayList<IntRange>()
+    var from = 0
+    for (i in 1 until pieces.size) {
+        if (chipFit(pieces.subList(from, i + 1), em, pad).width > maxWidth) {
+            lines += from until i
+            from = i
+        }
+    }
+    lines += from until pieces.size
+    return lines
 }
