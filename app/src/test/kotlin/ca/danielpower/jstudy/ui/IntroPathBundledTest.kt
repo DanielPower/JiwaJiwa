@@ -78,6 +78,11 @@ import org.robolectric.annotation.GraphicsMode
  * Home's time each morning, and the day katakana starts ([firstDayChecks]). Their transcripts are written to
  * app/build/intro-path but never compared.
  *
+ * With -PreviewLoad=write (the nightly run only) the first days' learner who stops at the stop walks on to day
+ * [LOAD_DAYS], as a gauge of review load for #1412: each day's due cards, the answers they took, their minutes at
+ * Home's rates ([SittingPace.DEFAULT]), the new words and chapters, written to app/build/review-load ([writeLoad]).
+ * It never fails: what the walk finds is printed, not asserted.
+ *
  * Skipped where the dictionary and stories aren't built, as the other bundled tests are.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -114,6 +119,8 @@ class IntroPathBundledTest {
         val readsOn: Int = 0,
         /** Takes the kana done page's "Learn 5 more kana" once a day while it's offered. */
         val moreKana: Boolean = false,
+        /** Keeps each day's review load ([Walk.loads], #1412) and asserts nothing: -PreviewLoad=write only. */
+        val gauge: Boolean = false,
     )
 
     @get:Rule val compose = composeRuleWithActivity()
@@ -151,6 +158,55 @@ class IntroPathBundledTest {
     @Test
     fun `first days, reading on past each day's stop`() =
         firstDays(Setup("first-days-on", KanaKnown.NONE, missEachSet = true, fadesBy = null, firstDays = FIRST_DAYS, readsOn = 2, moreKana = true))
+
+    /**
+     * The review-load gauge (#1412): the first days' learner who stops at each day's stop, on to day [LOAD_DAYS]. A
+     * gauge, not a check: it writes the series even when the walk breaks off, and never fails.
+     */
+    @Test
+    fun `review load over the first month`() {
+        assumeTrue("the review-load gauge runs nightly, with -PreviewLoad=write", System.getProperty("jstudy.reviewLoad") == "write")
+        BundledAssets.assume()
+        val setup = Setup("review-load", KanaKnown.NONE, missEachSet = true, fadesBy = null, firstDays = LOAD_DAYS, gauge = true)
+        val walk = Walk(setup)
+        val began = System.nanoTime()
+        val broke = runCatching { walk.run() }.exceptionOrNull()
+        val seconds = (System.nanoTime() - began) / 1e9
+        File(OUT, "${setup.name}.txt").apply { parentFile!!.mkdirs() }.writeText(walk.out.toString())
+        walk.problems.forEach { println("review-load: $it") }
+        broke?.let { println("review-load: the walk broke off: $it") }
+        writeLoad(walk.loads, broke, seconds)
+    }
+
+    /**
+     * The gauge's series (#1412), as review-load.csv and a table in review-load.md: a day a row. Minutes are at Home's
+     * rates before your own answers ([SittingPace.DEFAULT], the times Home's "About N minutes" starts from), counting
+     * the answers the walk really gave (a miss's re-asks included) and a minute's pages for each new kana set. There's
+     * no rate for reading in the app, so reading is given in characters.
+     */
+    private fun writeLoad(loads: List<Walk.DayLoad>, broke: Throwable?, seconds: Double) {
+        val pace = SittingPace.DEFAULT
+        fun min(s: Double) = "%.1f".format(s / 60)
+        val head = listOf("day", "due", "card answers", "card wrong", "card min", "kana answers", "kana min", "review min", "new words", "chapters", "characters")
+        val rows = loads.map { l ->
+            val cards = l.cardAnswers * pace.cardSeconds
+            val kana = l.kanaAnswers * pace.kanaSeconds + l.kanaSets * SittingPace.SET_PAGES_SECONDS
+            listOf("${l.day}", "${l.due}", "${l.cardAnswers}", "${l.cardWrong}", min(cards), "${l.kanaAnswers}", min(kana), min(cards + kana), "${l.newWords}", "${l.chapters}", "${l.characters}")
+        }
+        val dir = File(LOAD_OUT).apply { mkdirs() }
+        File(dir, "review-load.csv").writeText((listOf(head) + rows).joinToString("") { it.joinToString(",").replace(" ", "_") + "\n" })
+        val md = buildString {
+            append("# Review load over a from-zero learner's first $LOAD_DAYS days (#1412)\n\n")
+            append("One learner (Neither kana, no level) reading to each day's stop, every fifth card Wrong and one miss in each new kana set. ")
+            append("\"due\" is Home's count before the day's first sitting; answers count re-asks; minutes are at Home's default rates ")
+            append("(%.1f s a card answer, %.1f s a kana question, %.0f s a new kana set's pages). The walk took %.0f s.\n\n".format(pace.cardSeconds, pace.kanaSeconds, SittingPace.SET_PAGES_SECONDS, seconds))
+            broke?.let { append("**The walk broke off after day ${loads.lastOrNull()?.day ?: 0}:** ${it.toString().lines().first()}\n\n") }
+            append("| ${head.joinToString(" | ")} |\n|${head.joinToString("") { "---|" }}\n")
+            for (r in rows) append("| ${r.joinToString(" | ")} |\n")
+        }
+        File(dir, "review-load.md").writeText(md)
+        println(md)
+    }
 
     private fun firstDays(setup: Setup) {
         assumeTrue("the first days' walk runs nightly, with -PfirstDays=check", System.getProperty("jstudy.firstDays") == "check")
@@ -310,6 +366,25 @@ class IntroPathBundledTest {
 
         val viewModel: AppViewModel get() = vm
 
+        /** One day's review load, for the gauge ([Setup.gauge], #1412). */
+        inner class DayLoad(val day: Int) {
+            /** Word cards due at the day's first look at Home, as its count says. */
+            var due = 0
+            var cardAnswers = 0
+            var cardWrong = 0
+            var kanaAnswers = 0
+            /** New kana sets, each with its pages. */
+            var kanaSets = 0
+            var newWords = 0
+            var chapters = 0
+            var characters = 0
+        }
+
+        /** The gauge's days, one each ([Setup.gauge]). */
+        val loads = mutableListOf<DayLoad>()
+        private var load: DayLoad? = null
+        private var firstLook = false
+
         private fun line(s: String) {
             if (!quiet) out.append(s).append('\n')
         }
@@ -328,6 +403,8 @@ class IntroPathBundledTest {
                 endStop = false
                 readOn = 0
                 tookMore = false
+                if (setup.gauge) load = DayLoad(day).also { loads += it }
+                firstLook = true
                 line("Day $day")
                 for (hour in listOf(9, 19)) visit(hour)
                 endOfDay()
@@ -562,6 +639,10 @@ class IntroPathBundledTest {
             vm.goHome()
             settle()
             val d = (vm.screen.value as? Screen.Home ?: throw AssertionError("$where: Home went to ${vm.screen.value::class.simpleName}")).dashboard
+            if (firstLook) {
+                firstLook = false
+                load?.due = d.cardsDue.words
+            }
             if (!quiet) {
                 line("    Home: " + describe(d))
                 checkHome(d)
@@ -701,6 +782,11 @@ class IntroPathBundledTest {
             if (setup.firstDays != null) firstDaysEnd(id)
             chaptersToday++
             val made = started() - before
+            load?.let { l ->
+                l.chapters++
+                if (!entry.warmUp) l.newWords += made.size
+                l.characters += reader.reading.paragraphs.sumOf { p -> p.sumOf { it.surface.length } }
+            }
             checkMade(entry, reader.reading, made, end.impact!!)
             countPointReads(reader.reading, firstRead = !entry.read)
 
@@ -914,6 +1000,7 @@ class IntroPathBundledTest {
                     }
                     is KanaStep.Intro -> {
                         out.brought += step.units.map { it.text }
+                        load?.let { it.kanaSets++ }
                         miss = setup.missEachSet
                         vm.practiseKana()
                     }
@@ -927,6 +1014,7 @@ class IntroPathBundledTest {
                         val answered = vm.screen.value as? Screen.Kana ?: return out.also { problem("answering kana went to ${vm.screen.value::class.simpleName}") }
                         if ((answered.step as? KanaStep.Ask)?.result == null) return out.also { problem("kana ${q.unit.text}'s answer wasn't taken") }
                         out.asked++
+                        load?.let { it.kanaAnswers++ }
                         out.practised += q.unit.text
                         if (wrong) out.missed++
                         if ((answered.step as KanaStep.Ask).result?.correct != !wrong) problem("kana ${q.unit.text} answered ${if (wrong) "wrong" else "right"} was marked otherwise")
@@ -991,6 +1079,10 @@ class IntroPathBundledTest {
                         reviewAnswers++
                         val ok = reviewAnswers % 5 != 0
                         if (ok) right++ else wrong++
+                        load?.let {
+                            it.cardAnswers++
+                            if (!ok) it.cardWrong++
+                        }
                         vm.answer(ok)
                         settle()
                         if (vm.screen.value === revealed) {
@@ -1004,6 +1096,11 @@ class IntroPathBundledTest {
                             // Once, for the learner who misses: Undo brings the last card back, and the same answer lands
                             // here again. Only there, as the sitting's shuffle runs again and moves the rest of the walk.
                             undoneAtWait = true
+                            // The answer taken back doesn't count; the one given again does.
+                            load?.let {
+                                it.cardAnswers--
+                                if (reviewAnswers % 5 == 0) it.cardWrong--
+                            }
                             vm.undoLast()
                             settle()
                             val back = vm.screen.value
@@ -1014,6 +1111,10 @@ class IntroPathBundledTest {
                             t += 300
                             vm.reveal()
                             t += 300
+                            load?.let {
+                                it.cardAnswers++
+                                if (reviewAnswers % 5 == 0) it.cardWrong++
+                            }
                             vm.answer(reviewAnswers % 5 != 0)
                             settle()
                             continue
@@ -1069,6 +1170,9 @@ class IntroPathBundledTest {
         // first set (#1279, #1501: っ on day 6, ア on day 7).
         const val FIRST_DAYS = 7
         const val KATAKANA_DAY = 7
+        // The review-load gauge (-PreviewLoad=write, #1412): a month, past #1412's day 21.
+        const val LOAD_DAYS = 30
+        const val LOAD_OUT = "build/review-load"
         val MINUTES = Regex("About[ \u00A0]\\d+[ \u00A0]minutes?")
         // A word crosses mastery 40 about day 4 with its reading shown, and its English → Japanese card frees it the
         // next day; failing that, a hold lets go a week on (#1415). Lesson Planner's day.
