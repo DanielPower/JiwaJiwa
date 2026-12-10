@@ -2,7 +2,7 @@
   "title": "Daichi",
   "plot": "Over late-night ramen, loud Daichi tells Yuki quietly about the band he lost last year, and why he asked her that night at the live house.",
   "paragraphs": [
-    [["今日は、三時間くらい練習した。", "We practiced for about three hours today.", {"senses": {"時間": 2}}], ["それから、ダイチとラーメン屋に来た。", "Then Daichi and I went to the ramen shop."], ["リンは、もう帰った。", "Rin had already gone home."]],
+    [["今日は、三時間くらい練習した。", "We practiced for about three hours today."], ["それから、ダイチとラーメン屋に来た。", "Then Daichi and I went to the ramen shop."], ["リンは、もう帰った。", "Rin had already gone home."]],
     [["店長|「ユキ、ダイチ！リンは？」", "\"Yuki, Daichi! Where's Rin?\""], ["ダイチ|「帰った！」", "\"Went home!\""]],
     [["ダイチ|「店長！ラーメン！卵も、三つ！」", "\"Manager! Ramen! And three eggs!\""], ["店長|「卵は、勝ったら、でしょ？」", "\"Weren't eggs for if you win?\""], ["ダイチ|「今日も、卵！」", "\"Eggs today, too!\""]],
     [["ラーメンを食べた。", "We ate our ramen."], ["今日も、うまい。", "Delicious as ever."]],
@@ -16,7 +16,7 @@
     [["ダイチ|「声が出なかった。でも、もう一回、歌った。」", "\"Your voice wouldn't come. But you sang again.\""], ["ダイチ|「あの日、『この人とやりたい』と思った。」", "\"Right then I thought, 'I want to play with her.'\""]],
     [["リンも、そう言った。", "Rin said the same thing."]],
     [["ダイチ|「それから、ライブハウスで、ユキを見た。」", "\"Then I saw you at the live house.\""]],
-    [["ダイチ|「絶対、話したかった。」", "\"I absolutely wanted to talk to you.\""], ["ダイチ|「でも、すごく緊張した。」", "\"But I was so nervous.\""]],
+    [["ダイチ|「絶対、話したかった。」", "\"I really wanted to talk to you.\""], ["ダイチ|「でも、すごく緊張した。」", "\"But I was so nervous.\""]],
     [["ユキ|「…大きい声は、緊張したから？」", "\"…So you were loud because you were nervous?\""]],
     [["ダイチ|「そう！緊張しちゃったんだ！」", "\"Yep! I got nervous!\""]],
     [["私は、笑った。", "I laughed."], ["ダイチも、笑った。", "Daichi laughed too."], ["いつもの、大きい声だ。", "His usual loud laugh."]],
