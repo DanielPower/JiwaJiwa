@@ -28,6 +28,6 @@
     [["外は、もう静かな夜だ。", "Outside, the night has gone quiet."]],
     [["もうちょっと、描こう。", "I'll draw a little longer."]],
     [["ユキが、また弾いた。", "Yuki started playing again."], ["私も、また描いた。", "And I went back to drawing."]],
-    [["ユキの歌で、私の線は、ちょっときれいになる。", "With Yuki singing, my lines get a little cleaner."]]
+    [["ユキの歌で、私の線は、ちょっときれいになる。", "With Yuki singing, my lines get a little cleaner.", {"senses": {"きれい": 2}}]]
   ]
 }

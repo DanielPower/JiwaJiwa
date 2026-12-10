@@ -19,7 +19,7 @@
     [["ミホ|「いい話でしょ？」", "\"It's a good story, right?\""], ["ユキ|「…話は、いい。」", "\"…The story's good.\""]],
     [["ソラ|「ミホさんのマンガ、僕も読みたい！」", "\"I want to read your manga too, Miho!\""], ["ミホ|「描けたら、ソラさんにも見せるね！」", "\"Once it's drawn, I'll show you too!\""]],
     [["ケンタさんも、コーヒーを飲みに来た。", "Kenta came in for coffee too."]],
-    [["ケンタ|「…おはよう。何、それ。」", "\"…Morning. What's that?\""], ["ミホ|「マンガ！雑誌のコンテストに出るの！」", "\"A manga! I'm entering a magazine contest!\""]],
+    [["ケンタ|「…おはよう。何、それ。」", "\"…Morning. What's that?\""], ["ミホ|「マンガ！雑誌のコンテストに出るの！」", "\"A manga! I'm entering a magazine contest!\"", {"senses": {"出る": 7}}]],
     [["ケンタ|「…主人公、ユキ？」", "\"…Is the heroine Yuki?\""], ["ミホ|「ユキじゃない！」", "\"She's not Yuki!\""], ["ケンタ|「…ユキだよ。」", "\"…She's Yuki.\""]],
     [["ケンタ|「締め切りは、いつ？」", "\"When's the deadline?\""], ["ミホ|「夏の最後の日！」", "\"The last day of summer!\""]],
     [["ケンタ|「話は、もう書いた？」", "\"Have you written the story yet?\""], ["ミホ|「…まだ。」", "\"…Not yet.\""]],

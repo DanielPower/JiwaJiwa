@@ -16,12 +16,12 @@
     [["ユキ|「ミホの絵は、音が聞こえる。」", "\"With yours, you can hear the music.\""], ["ユキ|「すごく、うるさい。」", "\"It's really loud.\""]],
     [["ミホ|「うるさい…それ、いいの？」", "\"Loud… Is that good?\""], ["ユキ|「いい。ダイチのドラムより、うるさい。」", "\"It's good. It's louder than Daichi's drums.\""]],
     [["ミホ|「ダイチさんより！？」", "\"Louder than Daichi!?\""]],
-    [["ユキ|「線は、練習したら、きれいになるよ。」", "\"The lines will get cleaner if you practice.\""]],
+    [["ユキ|「線は、練習したら、きれいになるよ。」", "\"The lines will get cleaner if you practice.\"", {"senses": {"きれい": 2}}]],
     [["ユキ|「春の私の歌、下手だったでしょ？」", "\"My singing back in spring was bad, right?\""]],
     [["ミホ|「…うん、ちょっと。」", "\"…Yeah, a little.\""]],
     [["ユキ|「でも、今は上手。毎日、練習したから。」", "\"But it's good now. Because I practiced every day.\""], ["ユキ|「じゃあ、ミホも練習。」", "\"So you practice too.\""]],
     [["夜、プロの線の描き方を、ゆっくり見た。", "That night, I took a slow look at how the pros draw their lines."], ["それから、線を練習した。", "Then I practiced lines."]],
-    [["線、線、線。", "Lines, lines, lines."], ["ちょっと、きれいになった。", "They got a little cleaner."]],
+    [["線、線、線。", "Lines, lines, lines."], ["ちょっと、きれいになった。", "They got a little cleaner.", {"senses": {"きれい": 2}}]],
     [["まだ、下手だ。", "Still bad."], ["でも、明日も描く。", "But I'll draw again tomorrow."]]
   ]
 }
