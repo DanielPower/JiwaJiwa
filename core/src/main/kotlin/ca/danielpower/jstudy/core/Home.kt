@@ -121,17 +121,18 @@ object Suggest {
         waiting: T? = null,
         alongside: Candidate<T>? = null,
     ): NextUp<T> {
-        val fits = current?.takeIf { !pace.stopsBefore(it.newWords) }
+        // The day's stop, as the end page reads it ([Pace.today], #1529).
+        val stop = current?.let { pace.today(it.newWords, due = due) }
+        val fits = current?.takeIf { stop?.homeLead == StopLead.NEXT }
         val back = daysAway >= AWAY_DAYS
         if ((pace.backlog || back) && due > 0) {
             return NextUp.Review(due, backlog = true, orRead = fits ?: nothingNew, welcomeBack = back, catchUp = overdue && !back)
         }
         if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due, alongside?.takeIf { it.item != fits.item })
-        // The day's soft stop, as the end page's ([Pace.stopsBefore], #1529): reviews if any are due, else Good for
-        // today with tomorrow's chapter. A chapter with nothing new is the "or" line, not the card (#1528); with none,
-        // tomorrow's chapter is, to read now, as it's never locked (#1639).
-        if (current != null) {
-            return if (due > 0) NextUp.Review(due, backlog = false, orRead = nothingNew, nextWouldPass = pace.over(current.newWords))
+        // At the stop: reviews if any are due, else Good for today with tomorrow's chapter. A chapter with nothing new
+        // is the "or" line, not the card (#1528); with none, tomorrow's chapter is, to read now, as it's never locked (#1639).
+        if (current != null && stop != null) {
+            return if (stop.homeLead == StopLead.REVIEWS) NextUp.Review(due, backlog = false, orRead = nothingNew, nextWouldPass = stop.passes)
             else NextUp.Done(current, easyRead(current, nothingNew) ?: current)
         }
         if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due)

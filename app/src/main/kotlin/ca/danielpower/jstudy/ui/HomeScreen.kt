@@ -116,6 +116,7 @@ import ca.danielpower.jstudy.core.box
 import ca.danielpower.jstudy.core.drawsRuby
 import ca.danielpower.jstudy.core.SittingPace
 import ca.danielpower.jstudy.core.Streak
+import ca.danielpower.jstudy.core.StopReason
 import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordDay
 import ca.danielpower.jstudy.core.CardsDue
@@ -1350,8 +1351,8 @@ internal fun reviewsLine(pace: Pace, nextWouldPass: Boolean) = when {
  */
 internal fun doneSub(done: NextUp.Done<ChapterEntry>, pace: Pace, kanaCheck: String?): String {
     val next = done.tomorrow
-    // Today's reviews alone stopping the day has its own line (#1611).
-    val words = next != null && done.orRead?.easy != true && (pace.over(next.newWords) || pace.atLimit || !pace.reviewsTookDay)
+    // Today's reviews alone stopping the day has its own line (#1611), short of the limit ([DayStop.reason]).
+    val words = next != null && done.orRead?.easy != true && (pace.today(next.newWords).reason != StopReason.REVIEWS || pace.atLimit)
     if (!words) return kanaCheck ?: doneLine(pace)
     // With none started today, only a chapter bigger than the whole limit stops the day.
     val reason = if (pace.newToday == 0) "The next chapter would take you past today's new words."

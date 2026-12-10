@@ -433,7 +433,7 @@ data class LimitPrompt(
     val title: String,
     /** "Chapter 2", for a story with more than one. */
     val chapter: String?,
-    /** Today's count and what the story adds to it ([Pace.sheetLine]). */
+    /** Today's count and what the story adds to it ([DayStop.sheet]). */
     val line: String,
     /** Whether anything with nothing new is open to read instead. */
     val nothingNewOpen: Boolean,
@@ -475,7 +475,7 @@ data class NextStep(
     val branch: NextStep? = null,
     val libraryStory: String? = null,
     val overLimit: Boolean = false,
-    /** The new words reading it would start, for the line over it and the day's soft stop ([Pace.endLine], #1487). */
+    /** The new words reading it would start, for the line over it and the day's soft stop ([DayStop.line], #1487). */
     val newWords: Int = 0,
     val nothingNew: NextStep? = null,
     val warmUpsDone: WarmUpsDone? = null,

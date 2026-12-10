@@ -398,11 +398,11 @@ class Repository internal constructor(
     }
 
     /**
-     * Keeps that the day's soft stop came today, when [pace] says it does before [next], so it holds until tomorrow,
-     * across a restart too (#1620). A read that keeps what it worked out: if a write is under way it's kept next time.
+     * Keeps that the day's soft stop came today, when [pace] says it comes before [next] ([DayStop.keep]), so it holds
+     * until tomorrow, across a restart too (#1620). A read that keeps what it worked out: if a write is under way it's kept next time.
      */
     private fun keepStop(now: Long, pace: Pace, next: Candidate<ChapterEntry>?) {
-        if (next == null || next.item.warmUp || pace.stopShown || !pace.stopsBefore(next.newWords)) return
+        if (next == null || next.item.warmUp || !pace.today(next.newWords).keep) return
         store.setValuesIfFree(mapOf(SavedKeys.STOP_DAY to clock().dayOf(now).toString()))
     }
 
@@ -1481,10 +1481,11 @@ class Repository internal constructor(
         val home = pickedChapter(up)
         val pace = pace(now)
         // At the day's stop, for new words or for today's reviews (#1611), Next stays the chapter you're on.
-        if (current != null && pace.stopsBefore(current.newWords)) {
+        val stop = current?.let { pace.today(it.newWords) }
+        if (current != null && stop?.stopped == true) {
             EndNext(
                 current.item,
-                overLimit = pace.over(current.newWords),
+                overLimit = stop.passes,
                 nothingNew = home?.takeIf { it.story.id != current.item.story.id },
                 easyRead = Suggest.easyRead(current, nothingNew)?.item,
             )

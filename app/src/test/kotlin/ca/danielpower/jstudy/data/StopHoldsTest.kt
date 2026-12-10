@@ -42,7 +42,7 @@ class StopHoldsTest {
             // The finish page goes by the same rule: Next is Easy 3, under Good for today.
             val end = r.endNext(at)
             assertEquals("easy/3", end.chapter?.chapter?.story?.id)
-            assertTrue(label, r.pace(at).stopsBefore(0))
+            assertTrue(label, r.pace(at).today(0).stopped)
         }
         // The next study day starts afresh.
         val tomorrow = now + day

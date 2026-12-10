@@ -21,6 +21,7 @@ import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.SeriesEntry
 import ca.danielpower.jstudy.core.SittingPace
 import ca.danielpower.jstudy.core.StoryKind
+import ca.danielpower.jstudy.core.StopLead
 import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.data.BundledAssets
@@ -560,7 +561,7 @@ class IntroPathBundledTest {
          */
         private fun stopRead(done: NextUp.Done<ChapterEntry>, pace: Pace): ChapterEntry? {
             val tomorrow = done.tomorrow ?: return done.orRead?.item
-            if (pace.reviewsTookDay && !pace.over(tomorrow.newWords)) return tomorrow.item
+            if (pace.reviewsTookDay && !pace.today(tomorrow.newWords).passes) return tomorrow.item
             return done.orRead?.takeUnless { it.item == tomorrow.item && it.newWords > 0 }?.item
         }
 
@@ -572,7 +573,7 @@ class IntroPathBundledTest {
          */
         private fun homeShowsStop(d: Dashboard): Boolean =
             d.warmUpsDone != null || d.next is NextUp.Done ||
-                (d.next as? NextUp.Review)?.let { it.nextWouldPass || !it.backlog && (d.pace.reviewsTookDay || d.pace.holds) } == true
+                (d.next as? NextUp.Review)?.let { it.nextWouldPass || !it.backlog && (d.pace.reviewsTookDay || d.pace.today(0).held) } == true
 
         /**
          * Home in the first days: once the day's stop has shown, anywhere, Home keeps it for the rest of the day, through
@@ -614,7 +615,7 @@ class IntroPathBundledTest {
             val next = end.next
             val go = next ?: end.rest
             val words = next?.takeIf { it.warmUpsDone == null }?.newWords ?: 0
-            val shows = go?.warmUpsDone != null || end.pace?.stopsBefore(words) == true
+            val shows = go?.warmUpsDone != null || end.pace?.today(words)?.stopped == true
             if (shows) {
                 endStop = true
                 if (go?.warmUpsDone != null) warmUpStop = true
@@ -624,7 +625,7 @@ class IntroPathBundledTest {
                 // under the easy read's button, or that button itself when Next is the easy read (#1634). The warm-ups'
                 // stop offers one more as a quiet link instead (#1147).
                 if (!quiet && go != null) {
-                    val reviewsLead = end.pace?.let { it.reviewsLead && it.reviewsDue > 0 } == true
+                    val reviewsLead = end.pace?.today(words, warmUps = go.warmUpsDone != null)?.lead == StopLead.REVIEWS
                     val label = go.easyRead?.takeIf { !reviewsLead && it.storyId == go.storyId }?.label ?: go.label
                     val (main, nextUnder) = drawn.buttons(end, label)
                     if (main != GOOD_FOR_TODAY && !main.startsWith("Review")) missHold("the finish page of $id at the day's stop leads with \"$main\", not $GOOD_FOR_TODAY")

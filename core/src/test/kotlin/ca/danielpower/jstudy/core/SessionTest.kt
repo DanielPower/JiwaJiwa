@@ -127,32 +127,12 @@ class SessionTest {
     }
 
     @Test
-    fun `the daily limit only suggests, and counts what you'd add`() {
+    fun `the daily limit only suggests`() {
         val pace = Pace(newToday = 18, limit = 20, reviewsDue = 10, reviewNudge = 50)
         assertFalse(pace.nudge)
-        assertFalse(pace.over(2))
-        assertTrue(pace.over(3))
-        assertFalse(pace.over(0), "nothing new never goes over")
         assertTrue(pace.copy(newToday = 20).atLimit)
         assertTrue(pace.copy(reviewsDue = 50).backlog)
         assertFalse(pace.copy(reviewsDue = 500, reviewNudge = 0).backlog, "0 turns the review nudge off")
-    }
-
-    @Test
-    fun `past the limit a next chapter's label says how many new words it adds`() {
-        val pace = Pace(newToday = 20, limit = 20, reviewsDue = 0, reviewNudge = 50)
-        assertEquals("Next: 10. Manga · 3 new words", pace.withNew("Next: 10. Manga", 3))
-        assertEquals("Next: 10. Manga · 1 new word", pace.withNew("Next: 10. Manga", 1))
-        assertEquals("Next: 10. Manga", pace.withNew("Next: 10. Manga", 0), "nothing new needs no count")
-        assertEquals("Next: 10. Manga", pace.copy(newToday = 5).withNew("Next: 10. Manga", 3), "within the limit it's left alone")
-    }
-
-    @Test
-    fun `reviews lead the end page only with a backlog, not for the new-word limit alone`() {
-        val pace = Pace(newToday = 25, limit = 20, reviewsDue = 49, reviewNudge = 50)
-        assertFalse(pace.reviewsLead)
-        assertTrue(pace.copy(reviewsDue = 50).reviewsLead)
-        assertFalse(pace.copy(reviewsDue = 500, reviewNudge = 0).reviewsLead, "with the nudge off, Next always leads")
     }
 
     @Test
@@ -427,122 +407,6 @@ class SessionTest {
         assertEquals("5 of about 20 words today", Pace(5, 20, 0, 50).todayLine)
         assertEquals("20 of about 20 words today", Pace(20, 20, 0, 50).todayLine)
         assertEquals("40 new words today", Pace(40, 20, 0, 50).todayLine)
-    }
-
-    @Test
-    fun `the end page's line over Next agrees with the meter, and the day stops before Next would pass the limit`() {
-        // 17 of about 20, with Next adding 4: the stop comes before the overshoot, not after it (#1529), and the line
-        // says why without calling today's new words in under the meter's "17 of about 20" (#1472).
-        val short = Pace(17, 20, 0, 50)
-        assertEquals("17 of about 20 words today", short.todayLine)
-        assertTrue(short.stopsBefore(4))
-        assertEquals(
-            "17 new words is enough for one day. The next chapter would take you past about 20 new words today. They'll stick better after a night's sleep.",
-            short.endLine(4),
-        )
-        // Within the limit there's nothing to say: a day may still end at about 20 (17 + 3).
-        assertFalse(short.stopsBefore(3))
-        assertNull(short.endLine(3), "within the limit there's nothing to say")
-        // At the limit, the soft stop (#1487), whatever this chapter taught.
-        val at = Pace(20, 20, 0, 50)
-        assertTrue(at.stopsBefore(4))
-        assertEquals("20 new words is enough for one day. They'll stick better after a night's sleep.", at.endLine(4))
-        assertEquals("23 new words is enough for one day. They'll stick better after a night's sleep.", Pace(23, 20, 0, 50).endLine(1))
-        assertEquals("1 new word is enough for one day. They'll stick better after a night's sleep.", Pace(1, 1, 0, 50).endLine(1))
-        // An Easy read adds nothing, so it's never a reason to stop.
-        assertFalse(at.stopsBefore(0))
-        assertNull(at.endLine(0))
-    }
-
-    @Test
-    fun `the limit sheet says the meter's count until today's new words reach the limit`() {
-        // 18 of about 20 and a chapter with 5: it would pass the limit, but 18 isn't more than a day needs (#1527).
-        assertEquals("You've started 18 of about 20 new words today. This one adds 5, past today's new words.", Pace(18, 20, 0, 50).sheetLine(5))
-        assertEquals("You've started 19 of about 20 new words today. This one adds 2, past today's new words.", Pace(19, 20, 0, 50).sheetLine(2))
-        assertEquals("You've started 20 new words today, more than a day usually needs. This adds 5 more.", Pace(20, 20, 0, 50).sheetLine(5))
-        assertEquals("You've started 23 new words today, more than a day usually needs. This adds 5 more.", Pace(23, 20, 0, 50).sheetLine(5))
-        // Nothing started yet, and a chapter bigger than the whole day's limit: no "You've started 0".
-        assertEquals("This one adds 27 new words, more than the usual 20 or so a day.", Pace(0, 20, 0, 50).sheetLine(27))
-        // A limit of one word.
-        assertEquals("You've started 1 new word today, more than a day usually needs. This adds 3 more.", Pace(1, 1, 0, 50).sheetLine(3))
-    }
-
-    @Test
-    fun `Home and the end page stop for the day by one rule`() {
-        // Home's card leaves the chapter you're on for tomorrow exactly when the end page's Good for today leads (#1529).
-        // Today's reviews taking the day stop it by the same rule (#1611), and so does the stop held from earlier (#1620).
-        for (newToday in 0..25) for (adding in 0..10) for (reviewed in listOf(0, 74, 75, 112)) for (shown in listOf(false, true)) {
-            val pace = Pace(newToday, 20, 0, 50, reviewedToday = reviewed, stopShown = shown)
-            val home = Suggest.next(pace, 0, Candidate("next", newWords = adding, teachesGrammar = false), null, anyRead = true)
-            assertEquals(pace.stopsBefore(adding), home is NextUp.Done, "$newToday today, Next adds $adding, $reviewed answers, stop shown $shown")
-        }
-    }
-
-    @Test
-    fun `a day of reviews half again the review nudge stops the day before a chapter with new words`() {
-        // One and a half times the nudge: 75 answers at the default 50 (#1611).
-        val reviewed = Pace(0, 20, 0, 50, reviewedToday = 75)
-        assertTrue(reviewed.reviewsTookDay)
-        assertTrue(reviewed.stopsBefore(4))
-        // An easy read is never held back.
-        assertFalse(reviewed.stopsBefore(0))
-        assertNull(reviewed.endLine(0))
-        assertEquals("You've done a full day of reviews (75 answers). The next chapter will keep for tomorrow.", reviewed.endLine(4))
-        assertEquals("You've done a full day of reviews (2 answers). The next chapter will keep for tomorrow.", Pace(0, 20, 0, 1, reviewedToday = 2).endLine(1))
-        // Past the day's new words too, the new words are the reason given.
-        assertEquals(
-            "20 new words is enough for one day. They'll stick better after a night's sleep.",
-            Pace(20, 20, 0, 50, reviewedToday = 75).endLine(4),
-        )
-        // Short of the nudge nothing changes, and a nudge of 0 is off.
-        assertFalse(Pace(0, 20, 0, 50, reviewedToday = 74).stopsBefore(4))
-        assertFalse(Pace(0, 20, 0, 0, reviewedToday = 500).stopsBefore(4))
-    }
-
-    @Test
-    fun `once the day's stop has come it holds until tomorrow whatever Next adds`() {
-        // 19 of about 20: The Band 20 adds 3, so Good for today. The easy read on its "or" line makes Mountain Day 2,
-        // adding 1, Next; that fits, but the stop has come and holds (#1620).
-        val before = Pace(19, 20, 0, 50)
-        assertTrue(before.stopsBefore(3))
-        assertFalse(before.stopsBefore(1), "before the stop has come, a chapter that fits is Next")
-        val held = before.copy(stopShown = true)
-        assertTrue(held.stopsBefore(1))
-        assertTrue(held.stopsBefore(0), "an easy read as Next doesn't lift it either")
-        assertTrue(held.stopsBefore(3))
-        // Its line doesn't say Next would pass the guide, as it wouldn't.
-        assertEquals("19 new words is enough for one day. They'll stick better after a night's sleep.", held.endLine(1))
-        assertEquals("19 new words is enough for one day. They'll stick better after a night's sleep.", held.endLine(0))
-        assertEquals(before.endLine(3), held.endLine(3), "past the guide it says so, as before")
-        // Home leads with Good for today and tomorrow's chapter, and the easy read stays the "or" line.
-        val next = Candidate("Mountain Day 2", newWords = 1, teachesGrammar = false)
-        val easy = Candidate("Late Practice", newWords = 0, teachesGrammar = false)
-        assertEquals(NextUp.Done(next, easy), Suggest.next(held, 0, next, easy, anyRead = true))
-        // With reviews due, Home's card is them, as at any stop (#1542).
-        assertTrue(Suggest.next(held, 5, next, easy, anyRead = true) is NextUp.Review)
-        // A chapter you're on with nothing new is never held back: with no other easy read, it's the "or" line.
-        val easyNext = Candidate("Mountain Day 3", newWords = 0, teachesGrammar = false)
-        assertEquals(NextUp.Done(easyNext, easyNext), Suggest.next(held, 0, easyNext, null, anyRead = true))
-        assertEquals(NextUp.Done(easyNext, easy), Suggest.next(held, 0, easyNext, easy, anyRead = true))
-    }
-
-    @Test
-    fun `a stop that came with no new words today doesn't hold`() {
-        // Only a chapter bigger than the whole limit stops a day with none started; once it isn't Next, nothing holds.
-        val none = Pace(0, 20, 0, 50, stopShown = true)
-        assertTrue(none.stopsBefore(25))
-        assertFalse(none.stopsBefore(4))
-        assertNull(none.endLine(4))
-    }
-
-    @Test
-    fun `a stop today's reviews brought holds too, with no new words and before an easy read`() {
-        val reviews = Pace(0, 20, 0, 50, reviewedToday = 75)
-        assertFalse(reviews.stopsBefore(0), "before it has come an easy read isn't held back (#1611)")
-        val held = reviews.copy(stopShown = true)
-        assertTrue(held.stopsBefore(0))
-        assertTrue(held.stopsBefore(4))
-        assertEquals("You've done a full day of reviews (75 answers). The next chapter will keep for tomorrow.", held.endLine(0))
     }
 
     private fun learningAt(id: Long, dueAt: Long) =

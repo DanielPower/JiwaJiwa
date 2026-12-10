@@ -809,7 +809,7 @@ Other features (all shipped):
   else read last), so a "Nothing new" library chapter or reviews on Home
   don't move it to the first unfinished story on the path (#875).
   When the chapter you're on would take today's new words past the
-  limit, it's the day's soft stop, by the end page's rule (`Pace.stopsBefore`,
+  limit, it's the day's soft stop, by the end page's rule (`Pace.today`,
   #1529, below): reviews if any are due, else "Good for today" with a
   grained 済 and no button, naming tomorrow's chapter ("Good for today ·
   Kenta's Village 6 tomorrow"), as the end page's Good for today said one
@@ -1198,7 +1198,7 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   carries on). Short of the limit the sheet says the meter's count,
   "You've started 18 of about 20 new words today. This one adds 5, past
   today's new words."; "more than a day usually needs" only at the limit
-  or past it (core `Pace.sheetLine`, #1527). A chapter's end still leads with the next chapter in
+  or past it (core `DayStop.sheet`, #1527). A chapter's end still leads with the next chapter in
   order, its label counting the new words past the limit ("Next: 10.
   Title · 3 new words"), with reviews under it; past the review nudge,
   reviews lead and Next goes under them (#282: offering a chapter with
@@ -1211,7 +1211,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   `limitLine`, #1061), and Home's nothing-new pick is
   a quiet second link, "or read The wait · Easy read" (`Repository.endNext`,
   #994), as it's Home's "or" line. The day's soft stop (#1487, #1529) is one
-  rule for the end page and Home (`Pace.stopsBefore`): Next would take today's
+  rule for the end page and Home, and one state every surface reads (`Pace.today`, a
+  `DayStop`: whether it shows, what leads, how Next and the reviews are offered,
+  whether the over-limit sheet asks and why; tested in `DayStopTest`): Next would take today's
   new words past the limit, so the stop comes before the overshoot and a day
   may end at 17 of about 20. Once it has come it holds on both until the next
   study day, whatever Next adds (#1620): an easy read from its "or" line that made
