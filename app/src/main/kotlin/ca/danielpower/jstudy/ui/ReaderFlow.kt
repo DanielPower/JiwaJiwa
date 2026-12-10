@@ -153,13 +153,14 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         val story = repo.story(id) ?: return showStories()
         val learn = repo.stepToLearn(story)
         val adding = learn?.newWords ?: 0
-        // The over-limit sheet asks first when the chapter would take today's new words past the limit ([DayStop.sheet]).
-        val sheet = repo.pace(now()).today(adding).sheet
+        // The over-limit sheet asks first when the day's stop comes before the chapter, for the stop's reason ([DayStop.sheet]).
+        val stop = repo.pace(now()).today(adding)
+        val sheet = stop.sheet
         if (!anyway && sheet != null) {
             val chapter = repo.chapterEntry(story)
             _limit.value = LimitPrompt(
                 id, chapter?.series?.takeIf { it.single }?.title ?: story.title, chapter?.takeIf { !it.series.single }?.let { (if (it.warmUp) "Warm-up" else "Chapter") + " ${it.chapter.number}" },
-                sheet, nothingNew(repo.storyPath()).isNotEmpty(),
+                sheet, stop.sheetLead(easyRead = nothingNew(repo.storyPath()).isNotEmpty()),
             )
             return
         }

@@ -590,7 +590,8 @@ class IntroPathBundledTest {
                         stopRead(next, d.pace)?.takeIf { it == next.tomorrow.item || setup.firstDays == null || stopReads < STOP_READS } != null && chaptersToday < perDay -> {
                             val e = stopRead(next, d.pace)!!
                             if (e != next.tomorrow.item) stopReads++
-                            read(e)
+                            // Home's "or read … now" opens tomorrow's chapter without the sheet, as the card gave the stop's reason (#1626).
+                            read(e, anyway = e == next.tomorrow.item)
                         }
                         // Past the stop, as the finish page's outlined Next or Home's tomorrow chapter would open it.
                         readOn < setup.readsOn -> {

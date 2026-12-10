@@ -108,7 +108,8 @@ data class Pace(
             keep = stop && !stopShown,
             passes = over(adding),
             line = endLine(reason, words),
-            sheet = if (over(adding)) sheetLine(adding) else null,
+            // The sheet asks before any chapter the stop comes before, for the stop's own reason (#1626).
+            sheet = if (stop && adding > 0 && !warmUps) sheetLine(adding, reason) else null,
             lead = lead,
             next = when {
                 !hasNext -> NextAs.NONE
@@ -130,6 +131,7 @@ data class Pace(
             },
             easyRead = stop && !reviewsFirst && !warmUps,
             adding = adding,
+            due = due,
         )
     }
 
@@ -171,11 +173,15 @@ data class Pace(
     }
 
     /**
-     * The "A lot for one day" sheet's line, before a chapter whose [adding] new words would pass the limit ([over]).
-     * Short of the limit it says the meter's count ([todayLine]); "more than a day usually needs" only once you're
-     * at it (#1527). With none started yet, only a chapter bigger than the whole day's limit gets here, so it says that.
+     * The "A lot for one day" sheet's line, before a chapter whose [adding] new words the day's stop comes before
+     * ([stopsBefore]), giving the stop's [reason] as the finish page's line does ([endLine], #1626). Past the limit, short
+     * of it, it says the meter's count ([todayLine]); "more than a day usually needs" only once you're at it (#1527). With
+     * none started yet, only a chapter bigger than the whole day's limit gets there, so it says that. Within the limit,
+     * it's the day's time ([reviewsTookDay]) or the stop held from earlier (#1620).
      */
-    private fun sheetLine(adding: Int): String = when {
+    private fun sheetLine(adding: Int, reason: StopReason?): String = when {
+        reason == StopReason.REVIEWS -> "You've done a full day of reviews. This one adds ${newWords(adding)} and will keep for tomorrow."
+        !over(adding) -> "${newWords(newToday)} is enough for one day. This one adds $adding more."
         atLimit -> "You've started $newToday new ${if (newToday == 1) "word" else "words"} today, more than a day usually needs. This adds $adding more."
         newToday == 0 -> "This one adds $adding new words, more than the usual $limit or so a day."
         else -> "You've started $newToday of about $limit new words today. This one adds $adding, past today's new words."
@@ -198,6 +204,9 @@ enum class StopReason {
 
 /** What leads: the finish page's main button ([DayStop.lead]) or Home's card ([DayStop.homeLead]). */
 enum class StopLead { NONE, NEXT, GOOD_FOR_TODAY, REVIEWS }
+
+/** The over-limit sheet's main button ([DayStop.sheetLead]). */
+enum class SheetLead { EASY_READ, REVIEWS, GOOD_FOR_TODAY }
 
 /** How the finish page shows Next ([DayStop.next]): the main button, an outlined one under what leads, or not at all. */
 enum class NextAs { MAIN, OUTLINED, NONE }
@@ -222,7 +231,10 @@ data class DayStop(
     val passes: Boolean,
     /** The finish page's line over Next, the words' or reviews' stop's reason (#1472, #1529); the warm-ups' has the kana's. */
     val line: String?,
-    /** The over-limit sheet's line, shown before Next opens ([passes], #1527); null when it opens without asking. */
+    /**
+     * The over-limit sheet's line, shown before a chapter with new words opens while the stop comes before it, for the
+     * stop's reason (#1527, #1626); null when it opens without asking.
+     */
     val sheet: String?,
     /** The finish page's main button. */
     val lead: StopLead,
@@ -236,7 +248,20 @@ data class DayStop(
     val easyRead: Boolean,
     /** The new words Next adds. */
     val adding: Int,
+    /** The reviews a sitting would show now. */
+    val due: Int = 0,
 ) {
+    /**
+     * The over-limit sheet's main button, given whether an easy read is open (#1626): the calm way to stop, never a
+     * dead end. An easy read first, as the finish page's stop offers one; else the reviews due, as Home's card at the
+     * stop is; with neither, Good for today. Reading the chapter anyway is always the quieter button under it.
+     */
+    fun sheetLead(easyRead: Boolean): SheetLead = when {
+        easyRead -> SheetLead.EASY_READ
+        due > 0 -> SheetLead.REVIEWS
+        else -> SheetLead.GOOD_FOR_TODAY
+    }
+
     /** A next chapter's label past the limit says what it adds, "Next: 10. Title · 3 new words"; within it, [label] as is. */
     fun withNew(label: String) = if (passes) "$label · $adding new word${if (adding == 1) "" else "s"}" else label
 }

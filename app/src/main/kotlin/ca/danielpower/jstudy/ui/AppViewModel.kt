@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import ca.danielpower.jstudy.core.SheetLead
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.FuriganaMode
@@ -918,13 +919,16 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /** The button at the end of a grammar page before a chapter: the grammar counts as seen, and the chapter opens. */
     fun readAfterLesson() = readerFlow.readAfterLesson()
 
-    /** Past today's limit, before a chapter: the stories with nothing new, or reviews if none are open. */
-    fun readNothingNew() {
-        val prompt = _limit.value
+    /** The over-limit sheet's main button ([LimitPrompt.lead]): the stories with nothing new, the reviews due, or Home. */
+    fun limitLead(prompt: LimitPrompt) {
         _limit.value = null
-        if (prompt?.nothingNewOpen == false) startReview() else launchIo {
-            trail.clear()
-            showStories(nothingNewFirst = true)
+        when (prompt.lead) {
+            SheetLead.EASY_READ -> launchIo {
+                trail.clear()
+                showStories(nothingNewFirst = true)
+            }
+            SheetLead.REVIEWS -> startReview()
+            SheetLead.GOOD_FOR_TODAY -> goHome()
         }
     }
 

@@ -149,7 +149,7 @@ class DayStopTest {
     }
 
     @Test
-    fun `the over-limit sheet asks only before a chapter that would pass the limit, saying the meter's count until the limit`() {
+    fun `the over-limit sheet asks before any chapter the day's stop comes before, saying the meter's count until the limit`() {
         // 18 of about 20 and a chapter with 5: it would pass the limit, but 18 isn't more than a day needs (#1527).
         assertEquals("You've started 18 of about 20 new words today. This one adds 5, past today's new words.", pace(18).today(5).sheet)
         assertEquals("You've started 19 of about 20 new words today. This one adds 2, past today's new words.", pace(19).today(2).sheet)
@@ -158,11 +158,48 @@ class DayStopTest {
         // Nothing started yet, and a chapter bigger than the whole day's limit: no "You've started 0".
         assertEquals("This one adds 27 new words, more than the usual 20 or so a day.", pace(0).today(27).sheet)
         assertEquals("You've started 1 new word today, more than a day usually needs. This adds 3 more.", pace(1, limit = 1).today(3).sheet)
-        // It never asks within the limit, before an easy read, or for a stop that only holds or that reviews brought.
+        // It never asks without a stop, or before an easy read.
         assertNull(pace(18).today(2).sheet)
         assertNull(pace(20).today(0).sheet, "nothing new never goes over")
-        assertNull(pace(19, shown = true).today(1).sheet)
-        assertNull(pace(0, minutes = 20.0).today(4).sheet)
+        assertNull(pace(19, shown = true).today(0).sheet, "an easy read is never held back")
+        assertNull(pace(0, minutes = 20.0).today(0).sheet)
+        assertNull(pace(0, minutes = 20.0, read = false).today(4).sheet, "no reading today, no full day")
+        assertNull(pace(0, shown = true).today(4).sheet)
+    }
+
+    @Test
+    fun `the over-limit sheet asks wherever the stop holds and gives the stop's own reason`() {
+        // The stop that held from earlier (#1620): Next fits, so the sheet doesn't say it would pass the guide (#1626).
+        assertEquals("19 new words is enough for one day. This one adds 1 more.", pace(19, shown = true).today(1).sheet)
+        assertEquals(pace(19).today(3).sheet, pace(19, shown = true).today(3).sheet)
+        // The day's time (#1611, #1655): the reviews' reason, as the finish page's line gives it, not the words'.
+        assertEquals("You've done a full day of reviews. This one adds 4 new words and will keep for tomorrow.", pace(0, minutes = 20.0).today(4).sheet)
+        assertEquals("You've done a full day of reviews. This one adds 1 new word and will keep for tomorrow.", pace(5, minutes = 20.0).today(1).sheet)
+        assertEquals("You've done a full day of reviews. This one adds 2 new words and will keep for tomorrow.", pace(5, minutes = 20.0, shown = true).today(2).sheet)
+        // Past the guide the words are the reason, even after a full day, as on the finish page (#1649).
+        assertEquals(pace(18).today(5).sheet, pace(18, minutes = 20.0).today(5).sheet)
+        // It asks exactly where the stop comes before a chapter with new words, and its reason is the stop's.
+        for (case in cases.filter { !it.warmUps }) {
+            val stop = case.pace.today(case.adding, hasNext = case.hasNext)
+            assertEquals(stop.stopped && case.adding > 0, stop.sheet != null, case.name)
+        }
+        for (p in listOf(pace(19, shown = true), pace(0, minutes = 20.0), pace(20))) {
+            val stop = p.today(3)
+            assertEquals(stop.reason == StopReason.REVIEWS, stop.sheet!!.startsWith("You've done a full day of reviews"))
+            if (stop.reason == StopReason.REVIEWS) assertEquals(stop.line!!.substringBefore(". "), stop.sheet!!.substringBefore(". "))
+        }
+    }
+
+    @Test
+    fun `the over-limit sheet's main button is never a dead end`() {
+        // With nothing due and no easy read, "Review instead" led to a done screen with nothing to review (#1626).
+        assertEquals(SheetLead.GOOD_FOR_TODAY, pace(20).today(5).sheetLead(easyRead = false))
+        assertEquals(SheetLead.REVIEWS, pace(20, due = 12).today(5).sheetLead(easyRead = false))
+        assertEquals(SheetLead.EASY_READ, pace(20, due = 12).today(5).sheetLead(easyRead = true))
+        assertEquals(SheetLead.EASY_READ, pace(20).today(5).sheetLead(easyRead = true))
+        // The reviews a sitting would show now count, not the day's earlier figure.
+        assertEquals(SheetLead.GOOD_FOR_TODAY, pace(20, due = 12).today(5, due = 0).sheetLead(easyRead = false))
+        assertEquals(SheetLead.GOOD_FOR_TODAY, pace(0, minutes = 20.0).today(4).sheetLead(easyRead = false))
     }
 
     @Test

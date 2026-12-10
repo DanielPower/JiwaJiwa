@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.Lessons
 import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.core.LockInfo
+import ca.danielpower.jstudy.core.SheetLead
 import ca.danielpower.jstudy.core.lockWords
 import ca.danielpower.jstudy.core.lockGrammar
 import ca.danielpower.jstudy.core.commonSourcesLine
@@ -211,11 +212,18 @@ fun LimitSheet(prompt: LimitPrompt, vm: AppViewModel) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         // A suggestion, not a lock: the alternative leads, and reading anyway is one tap.
-        PrimaryButton(onClick = vm::readNothingNew, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-            Text(if (prompt.nothingNewOpen) "Pick an easy read" else "Review instead")
+        PrimaryButton(onClick = { vm.limitLead(prompt) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+            Text(limitLeadLabel(prompt.lead))
         }
         SecondaryButton(onClick = { vm.openStory(prompt.storyId, anyway = true) }, modifier = Modifier.fillMaxWidth()) {
             Text("Read it anyway")
         }
     }
+}
+
+/** The over-limit sheet's main button ([DayStop.sheetLead]): with nothing to review, the day's stop, never "Review instead" (#1626). */
+fun limitLeadLabel(lead: SheetLead): String = when (lead) {
+    SheetLead.EASY_READ -> "Pick an easy read"
+    SheetLead.REVIEWS -> "Review instead"
+    SheetLead.GOOD_FOR_TODAY -> "Good for today"
 }
