@@ -451,15 +451,21 @@ object HorizontalText {
     /** Pages of this many lines or fewer are large text's, where a page's leftover room is worth filling (#955); normal pages break between paragraphs only. */
     const val LARGE_TEXT_LINES = 8
 
-    /** The fewest characters a wrapped line of a quote holds beside its speaker's name, else the name goes above it. */
-    const val MIN_QUOTE = 5
+    /**
+     * The fewest characters a wrapped line of a quote holds beside its
+     * speaker's name, a first line one more, else the name goes above it.
+     * At the largest text a quote beside ソラ held about six, and its lines
+     * ran on to pages of their own (#1469).
+     */
+    const val MIN_QUOTE = 8
 
     /**
      * Breaks a line of dialogue whose speaker's name takes [column] of the
      * first line, in text [em] wide a character. As a script prints it, the
      * quote starts beside the name and wrapped lines carry on a character
      * further in. When that leaves a wrapped line under [MIN_QUOTE]
-     * characters (large text on a narrow phone), or breaks badly (a line
+     * characters (large text, a narrow phone) and the quote, with the
+     * name's line, is no taller under the name, or breaks badly (a line
      * ending in 「, a word past the margin, a note's marker alone on a
      * line, #656, or a wrapped line starting with closing punctuation, a small
      * kana or ー, as 」 does when it can't hang after a hanging ！, #972)
@@ -472,12 +478,18 @@ object HorizontalText {
     fun spoken(words: List<FlowWord>, maxWidth: Float, column: Float, em: Float, margin: Float = 0f): SpokenLines {
         if (column <= 0f || words.isEmpty()) return SpokenLines(scriptLines(words, maxWidth, 0f, em, margin), above = false)
         val hang = em
-        val room = !Speech.nameAbove(column, maxWidth) && maxWidth - column - em >= MIN_QUOTE * em
-        val beside = if (room) scriptLines(words, maxWidth, column, em, margin) else null
-        if (beside != null && !breaksBadly(words, beside, maxWidth, column, column + em, hang)) return SpokenLines(beside, above = false)
+        val beside = if (Speech.nameAbove(column, maxWidth)) null else scriptLines(words, maxWidth, column, em, margin)
+        val besideOk = beside != null && !breaksBadly(words, beside, maxWidth, column, column + em, hang)
+        if (besideOk && maxWidth - column - em >= MIN_QUOTE * em) return SpokenLines(beside!!, above = false)
         val above = lines(words, maxWidth, wrapIndent = em, hang = hang, margin = margin)
-        return if (beside == null || !breaksBadly(words, above, maxWidth, 0f, em, hang)) SpokenLines(listOf(0 until 0) + above, above = true)
-        else SpokenLines(beside, above = false)
+        val aboveOk = !breaksBadly(words, above, maxWidth, 0f, em, hang)
+        return when {
+            beside == null -> SpokenLines(listOf(0 until 0) + above, above = true)
+            // Narrow beside the name: under it, unless the name's own line makes the quote taller (#1469).
+            besideOk -> if (aboveOk && above.size + 1 <= beside.size) SpokenLines(listOf(0 until 0) + above, above = true) else SpokenLines(beside, above = false)
+            aboveOk -> SpokenLines(listOf(0 until 0) + above, above = true)
+            else -> SpokenLines(beside, above = false)
+        }
     }
 
     /**
