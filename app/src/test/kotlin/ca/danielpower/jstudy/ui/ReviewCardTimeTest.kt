@@ -53,7 +53,7 @@ class ReviewCardTimeTest {
     @Test
     fun `reviews at the day's stop say why they lead, then how long they take`() {
         val next = NextUp.Review<Unit>(1, backlog = false, orRead = null)
-        assertEquals("Today's new words are in · About 1 minute", line(next, CardsDue(settled = 1), pace = pace.copy(newToday = 20)))
+        assertEquals("That's today's new words · About 1 minute", line(next, CardsDue(settled = 1), pace = pace.copy(newToday = 20)))
     }
 
     @Test

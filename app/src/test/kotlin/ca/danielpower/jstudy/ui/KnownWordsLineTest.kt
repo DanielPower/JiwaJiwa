@@ -23,9 +23,9 @@ class KnownWordsLineTest {
     }
 
     @Test
-    fun `Home's reviews card says today's new words are in only at the limit`() {
+    fun `Home's reviews card says that's today's new words only at the limit`() {
         assertEquals("The next chapter would take you past today's new words", reviewsLine(Pace(17, 20, 5, 50), nextWouldPass = true))
-        assertEquals("Today's new words are in", reviewsLine(Pace(20, 20, 5, 50), nextWouldPass = true))
+        assertEquals("That's today's new words", reviewsLine(Pace(20, 20, 5, 50), nextWouldPass = true))
     }
 
     @Test

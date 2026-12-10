@@ -591,7 +591,9 @@ version 9 deleted the old kana cards):
   take the day past twice it (30, 24, 16) isn't made, and a line says more
   come tomorrow (`KanaState.offer`; the warm-up stop says nothing of checks
   until today's are past the allowance, above). No ceiling on the Read tab: a warm-up
-  can still be opened there. The sitting has one progress cue,
+  can still be opened there. Its header's "8 new" counts every new kana
+  the sitting will bring, sets it only comes to later too, as Home's card
+  does (#1641; core `SittingPlan.heldNew`). The sitting has one progress cue,
   a thin line and "12 of about 50" under the counts, through its kana and
   on through the word cards after them (core `SittingProgress`, #1118): the
   answers given of those plus the fewest still to give
@@ -830,7 +832,8 @@ Other features (all shipped):
   while another is open; `branch_mention` records only stories Home named
   (#937). Under the card: a
   Mon–Sun streak (of study days, above; arrows go back a week at a time), the words graph (seen, known
-  and mastered as nested bands, 30 days or all, replayed from the review
+  and mastered as nested bands, 30 days or all, never starting before the
+  first study day (#1641), replayed from the review
   log by `WordHistory`; a word counts from the day it was started, but
   imported only from the day it's first
   answered or read here, and filled in by reading level only from the day

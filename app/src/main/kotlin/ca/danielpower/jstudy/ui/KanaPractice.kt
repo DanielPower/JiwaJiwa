@@ -176,10 +176,10 @@ internal class KanaPractice(private val host: FlowHost) {
         // or before a missed check's retry, as the gap after the miss.
         kanaIntro?.takeIf { fresh || q.opensSet }?.let { intro ->
             kanaIntro = null
-            _screen.value = Screen.Kana(intro, s.newRemaining, s.checkRemaining, kanaProgress(s))
+            _screen.value = Screen.Kana(intro, newLeft(s), s.checkRemaining, kanaProgress(s))
             return
         }
-        _screen.value = Screen.Kana(KanaStep.Ask(q, now(), fresh), s.newRemaining, s.checkRemaining, kanaProgress(s))
+        _screen.value = Screen.Kana(KanaStep.Ask(q, now(), fresh), newLeft(s), s.checkRemaining, kanaProgress(s))
         // Asked by sound, the sound plays as the question opens.
         if (q.listen) sayKana(q.unit.text)
     }
@@ -198,6 +198,9 @@ internal class KanaPractice(private val host: FlowHost) {
         askKana()
     }
 
+    /** The header's "8 new": this session's, and those of today's sets the sitting goes on to. */
+    private fun newLeft(s: KanaSession) = s.newRemaining + plan.heldNew
+
     /** The sitting's cue: this session's answers left, a held set's still to come, and the cards after. */
     private fun kanaProgress(s: KanaSession): SittingCue {
         return sitting.at(s.asksLeft + plan.heldAsks + cardsAfter)
@@ -215,7 +218,7 @@ internal class KanaPractice(private val host: FlowHost) {
         sitting.answer()
         repo.saveKana(result, at, millis)
         if (ask.fresh) repo.kanaSetStarted(at)
-        _screen.value = Screen.Kana(ask.copy(picked = choice, result = result, answeredAt = at), s.newRemaining, s.checkRemaining, kanaProgress(s))
+        _screen.value = Screen.Kana(ask.copy(picked = choice, result = result, answeredAt = at), newLeft(s), s.checkRemaining, kanaProgress(s))
         // Right or wrong, the right answer's sound: after a miss, it's the one to hear.
         sayKanaAnswer(ask.question)
     }
