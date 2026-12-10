@@ -110,20 +110,28 @@ fun KanaScreen(state: Screen.Kana, vm: AppViewModel) {
 private fun KanaIntro(step: KanaStep.Intro, vm: AppViewModel) {
     Column(Modifier.fillMaxSize()) {
         NewKanaBar(step.set, vm::closeKana)
-        Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
+        KanaIntroList(step, vm::sayKana, Modifier.weight(1f))
+        PracticeButtons(vm)
+    }
+}
+
+/** A new set's line, a row for each of its kana, and its lookalikes. */
+@Composable
+internal fun KanaIntroList(step: KanaStep.Intro, onSay: (String) -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (step.line.isNotEmpty()) {
             MarkedText(
                 step.line,
                 MaterialTheme.typography.bodyLarge,
                 MaterialTheme.colorScheme.onSurfaceVariant,
                 Modifier.padding(bottom = 8.dp),
             )
-            for (unit in step.units) IntroRow(unit, step.examples[unit.text], step.likes[unit.text]) { vm.sayKana(unit.text) }
-            if (step.looks.isNotEmpty()) LookAlike(step.looks, vm::sayKana)
         }
-        PracticeButtons(vm)
+        for (unit in step.units) IntroRow(unit, step.examples[unit.text], step.likes[unit.text]) { onSay(unit.text) }
+        if (step.looks.isNotEmpty()) LookAlike(step.looks, onSay)
     }
 }
 
