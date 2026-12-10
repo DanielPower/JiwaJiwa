@@ -230,7 +230,8 @@ findProperty("firstDays")?.let { mode ->
 }
 
 // -PreviewLoad=write (nightly.yml) walks the first days' learner on to day 30 as a gauge of review load (#1412),
-// writing each day's due cards, answers and minutes to app/build/review-load; without it it's skipped. It never fails.
+// writing each day's due cards, answers and minutes to app/build/review-load; without it it's skipped. It fails only on
+// the walk's checks, never on the numbers.
 findProperty("reviewLoad")?.let { mode ->
     tasks.withType<Test>().configureEach { systemProperty("jstudy.reviewLoad", mode.toString()) }
 }
