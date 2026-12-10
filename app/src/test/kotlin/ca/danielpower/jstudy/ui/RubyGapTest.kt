@@ -395,6 +395,75 @@ class RubyGapTest {
     })
 
     @Test
+    @Config(qualifiers = "w411dp-h914dp-xxhdpi")
+    fun `the ～中 lesson's own summary keeps 練習中 and 仕事中 whole at every reader text size`() = ownSummary()
+
+    @Test
+    fun `the ～中 lesson's own summary keeps 練習中 and 仕事中 whole on a narrower phone`() = ownSummary()
+
+    /**
+     * The ～中 lesson's summary on this phone, for a learner new to 仕事 and 練習, one who knows both and one who knows
+     * only 仕事 (#1692's screenshot), at each of the reader's text sizes and the phone's 1.0, 1.3 and 2.0. A lesson's
+     * readings are the reader's size over smaller prose, so at the default 26 れんしゅう and ちゅう pushed 中 up to 19 sp
+     * from 練習, and at 34 up to 46 sp (仕事 to 中 up to 17), where 練習中 starts a line or the English is narrow.
+     * Each word stays with its 中 where they share a line, no two readings run into each other, and none leaves the column.
+     */
+    private fun ownSummary() {
+        val scale = mutableStateOf(1f)
+        val known = mutableStateOf(emptySet<Long>())
+        val reader = mutableStateOf(26f)
+        val topic = GrammarTopic(
+            "chuu", "～中", "In the middle of", listOf("chuu"),
+            "～中 after a noun says you're in the middle of it: 仕事中, at work; 練習中, practicing.",
+            PathStory("grammar/chuu", "～中", "", emptyList()),
+        )
+        compose.setContent {
+            val reading = StoryReading(
+                story = SavedStory(1, "grammar/chuu", "～中", "", emptyList()), paragraphs = emptyList(), words = emptyMap(),
+                statuses = known.value.associateWith { WordStatus(CardState.REVIEW, suspended = false, mastery = 90) },
+                lesson = topic, extra = Lessons.runs(topic).map { chuuWords.getValue(it) },
+            )
+            Gothic {
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale.value)) {
+                    LessonPage(
+                        state = Screen.StoryReader(reading, ReaderStyle(), tildeSeen = true), topic = topic, size = reader.value, family = FontFamily.Default,
+                        selected = null, lit = emptySet(), washed = emptySet(), spoken = null,
+                        onTap = {}, onHold = {}, onBlank = {}, onRead = {}, onPlayLine = {},
+                    )
+                }
+            }
+        }
+        val metrics = RuntimeEnvironment.getApplication().resources.displayMetrics
+        val column = (24 * metrics.density)..(metrics.widthPixels - 24 * metrics.density)
+        for (learner in listOf(emptySet(), setOf(1L, 2L), setOf(1L))) for (text in ReaderStyle.SIZES) for (size in listOf(1f, 1.3f, 2f)) {
+            known.value = learner
+            reader.value = text.toFloat()
+            scale.value = size
+            compose.waitForIdle()
+            val at = "knowing $learner, at $text and $size"
+            for (kanji in listOf("仕事", "練習")) {
+                // A line may still break between a word and its 中, as a story's may.
+                val middles = placed("中")
+                for (word in placed(kanji)) {
+                    val middle = middles.filter { it.bottom == word.bottom && it.left >= word.left }.minByOrNull { it.left } ?: continue
+                    val gap = (middle.left - word.right) / sp
+                    assertTrue("$at, $kanji to 中: $gap sp", gap <= 0.5f)
+                }
+            }
+            val readings = listOf("しごと", "れんしゅう", "ちゅう").flatMap { reading -> placed(reading).filter { it.width > 0 }.map { reading to it } }
+            for ((reading, r) in readings) {
+                assertTrue("$at, $reading spans ${r.left / sp}..${r.right / sp} sp, the column ${column.start / sp}..${column.endInclusive / sp}", r.left >= column.start - 1 && r.right <= column.endInclusive + 1)
+            }
+            // A text's box is a sp or so wider than its letters, so neighbours may touch.
+            for (row in readings.groupBy { it.second.bottom }.values) {
+                for ((a, b) in row.sortedBy { it.second.left }.zipWithNext()) {
+                    assertTrue("$at, ${a.first} runs ${(a.second.right - b.second.left) / sp} sp over ${b.first}", a.second.right <= b.second.left + sp)
+                }
+            }
+        }
+    }
+
+    @Test
     fun `a summary's 練習中 keeps its readings inside the column where it starts or ends a line`() = summary(
         known = false, width = 280,
         // English of every length between, so 練習中 falls at the start and the end of lines.

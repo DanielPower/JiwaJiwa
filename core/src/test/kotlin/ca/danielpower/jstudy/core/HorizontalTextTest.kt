@@ -852,8 +852,8 @@ class HorizontalTextTest {
         assertFalse(RubyPiece("猫", "ねこ").drawsRuby(showRuby = false))
         assertFalse(RubyPiece("の", null).drawsRuby(showRuby = true))
         assertTrue(RubyPiece("ね", "ne", romaji = true).drawsRuby(showRuby = false))
-        assertEquals(RubyBox(10f, 0f, bare = false), RubyPiece("猫", "ねこ").box(10, 20, showRuby = false))
-        assertEquals(RubyBox(10f, 20f, bare = false), RubyPiece("猫", "ねこ").box(10, 20, showRuby = true))
+        assertEquals(RubyBox(10f, 0f, bare = false, kanji = true), RubyPiece("猫", "ねこ").box(10, 20, showRuby = false))
+        assertEquals(RubyBox(10f, 20f, bare = false, kanji = true), RubyPiece("猫", "ねこ").box(10, 20, showRuby = true))
         assertEquals(RubyBox(10f, 0f, bare = true), RubyPiece("の", null).box(10, 5, showRuby = true))
         assertEquals(RubyBox(10f, 12f, bare = false, romaji = true), RubyPiece("ね", "ne", romaji = true).box(10, 12, showRuby = false))
     }
@@ -1007,7 +1007,7 @@ class HorizontalTextTest {
         RubyFit.run(run, em = 1f, before, after).mapIndexed { i, s ->
             // Among English, at twice the size, as a lesson's summary or a note places it.
             val em = if (before > 0f || after > 0f) 2f else 1f
-            RubyFit.places(run[i], em, after = s.after, before = s.before, push = s.push, pull = s.pull, clear = s.clear)
+            s.places ?: RubyFit.places(run[i], em, after = s.after, before = s.before, push = s.push, pull = s.pull, clear = s.clear)
         }
 
     @Test
@@ -1094,5 +1094,46 @@ class HorizontalTextTest {
                 assertEquals(byHand, RubyFit.amongEnglish(run, em = 1f, before = before, after = after), "$before $after $run")
             }
         }
+    }
+
+    @Test
+    fun `a word split in two keeps its kanji together among English however wide its readings are`() {
+        // The ～中 summary at the reader's default size, as measured in the app's gothic (#1692): れんしゅう is 2.94
+        // characters over 練習's 2.07, ちゅう 1.78 over 中's 1.06, more than a quarter or half a character can make room for.
+        val practice = RubyBox(2.07f, 2.94f, bare = false, kanji = true)
+        val chuu = RubyBox(1.06f, 1.78f, bare = false, kanji = true)
+        // Mid-line, with English either side; starting a line, with none before it; and with only a little after it.
+        for ((before, after) in listOf(1.5f to 2f, 0f to 2f, 2f to 0.4f)) {
+            val run = listOf(listOf(practice), listOf(chuu))
+            val places = runPlaces(run, before, after)
+            // Nothing between 練習 and 中: any room left over goes before 練習 or after 中.
+            assertEquals(0f, places[0][0].width - places[0][0].baseAt - practice.base, 1e-4f, "$before $after")
+            assertEquals(0f, places[1][0].baseAt, 1e-4f, "$before $after")
+            // The readings meet, running at most a quarter over each other as in a story's line, inside the English they may run over.
+            val start = places[0][0].baseAt + (practice.base - practice.ruby) / 2 + places[0][0].shift
+            val at = places[0][0].width + places[1][0].baseAt
+            val chuuStart = at + (chuu.base - chuu.ruby) / 2 + places[1][0].shift
+            assertTrue(start + practice.ruby <= chuuStart + 0.25f + 1e-4f, "$before $after: れんしゅう ends at ${start + practice.ruby}, ちゅう starts at $chuuStart")
+            assertTrue(start >= -before / 2 - 1e-4f, "$before $after: れんしゅう starts at $start")
+            val width = places[0][0].width + places[1][0].width
+            assertTrue(chuuStart + chuu.ruby <= width + after / 2 + 1e-4f, "$before $after")
+            // Never wider than line breaking measured it: each word as wide as its reading.
+            assertTrue(width <= practice.ruby + chuu.ruby + 1e-4f, "$before $after: $width")
+        }
+    }
+
+    @Test
+    fun `beside a hidden reading the room a word needs goes after it, not between the kanji`() {
+        // 仕事 known, its reading hidden, and ちゅう at the reader's largest size over the summary's 中, with a comma after.
+        val chuu = RubyBox(1f, 2.4f, bare = false, kanji = true)
+        val places = runPlaces(listOf(listOf(RubyBox(1.96f, 0f, bare = false, kanji = true)), listOf(chuu)), before = 2f, after = 0.5f)
+        assertEquals(RubyPlace(1.96f, 0f), places[0][0])
+        // As it was placed before, 中 stood 0.2 of a character off 仕事.
+        val before = RubyFit.run(listOf(listOf(RubyBox(1.96f, 0f, bare = false)), listOf(chuu)), em = 1f, before = 2f, after = 0.5f)
+        assertTrue(RubyFit.amongEnglish(listOf(chuu), em = 1f, before[1]).places[0].baseAt > 0.1f)
+        assertEquals(0f, places[1][0].baseAt, 1e-4f)
+        // ちゅう runs a quarter of a character over 仕事 and a quarter over the comma; 中's box takes the rest after it.
+        assertEquals(1f + 2.4f - 1f - 0.25f - 0.25f, places[1][0].width, 1e-4f)
+        assertEquals(-0.25f, (chuu.base - chuu.ruby) / 2 + places[1][0].shift, 1e-4f)
     }
 }

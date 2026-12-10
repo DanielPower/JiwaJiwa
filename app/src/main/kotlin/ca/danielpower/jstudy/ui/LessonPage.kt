@@ -151,6 +151,7 @@ internal fun LessonPage(
                     pull = sides[i].pull,
                     clear = sides[i].clear,
                     amongEnglish = english != null && (english.from < at || english.until > at + words.size),
+                    places = sides[i].places,
                 )
             }
         }

@@ -17,9 +17,13 @@ class FlowWord(val text: String, val width: Float, val glued: Boolean = false, v
  * overhang only what draws no reading, and keeps clear of any reading beside
  * it ([RubyFit.GAP]); [tight] is its width set with [RubyFit.TIGHT_SPACING],
  * or 0 where it isn't measured that way, so it's never tightened. A [runsOn]
- * っ's romaji runs on over the kana it doubles ([RubyPiece.runsOn]).
+ * っ's romaji runs on over the kana it doubles ([RubyPiece.runsOn]). A [kanji] piece's text is kanji, whatever is
+ * drawn over it.
  */
-data class RubyBox(val base: Float, val ruby: Float, val bare: Boolean, val romaji: Boolean = false, val runsOn: Boolean = false, val tight: Float = 0f)
+data class RubyBox(
+    val base: Float, val ruby: Float, val bare: Boolean, val romaji: Boolean = false, val runsOn: Boolean = false, val tight: Float = 0f,
+    val kanji: Boolean = false,
+)
 
 /**
  * Where a piece sits in its word: how wide it is, and how far in its text starts. Its reading is centred on its
@@ -52,7 +56,7 @@ fun RubyPiece.drawsRuby(showRuby: Boolean) = romaji || (showRuby && ruby != null
 fun RubyPiece.box(base: Int, ruby: Int, showRuby: Boolean, tight: Int = 0) =
     RubyBox(
         base.toFloat(), if (drawsRuby(showRuby)) ruby.toFloat() else 0f, bare = this.ruby == null && !romaji, romaji = romaji, runsOn = runsOn,
-        tight = if (romaji) tight.toFloat() else 0f,
+        tight = if (romaji) tight.toFloat() else 0f, kanji = this.base.any(Kanjis::isKanji),
     )
 
 /**
@@ -355,7 +359,135 @@ object RubyFit {
     fun run(words: List<List<RubyBox>>, em: Float, before: Float = 0f, after: Float = 0f): List<RubySides> {
         val english = before > 0f || after > 0f
         val sides = line(listOf(listOf(RubyBox(before, 0f, bare = true))) + words + listOf(listOf(RubyBox(after, 0f, bare = true))), em, end = 0f, open = english)
-        return sides.subList(1, sides.size - 1)
+            .subList(1, words.size + 1)
+        if (!english || !parts(words, em, sides)) return sides
+        val joined = joined(words, em, before, after)
+        return sides.mapIndexed { i, s -> s.copy(places = joined[i]) }
+    }
+
+    /**
+     * Whether [sides], as [amongEnglish] places [words], leave space between two words' kanji where they meet: a
+     * word split in two, as 練習 and 中 (#1692). A lesson sets its readings at the reader's size over smaller prose,
+     * so れんしゅうちゅう can be twice as wide as 練習中, more than [line]'s quarter and half characters can make room for.
+     */
+    private fun parts(words: List<List<RubyBox>>, em: Float, sides: List<RubySides>): Boolean {
+        val places = words.zip(sides) { pieces, s -> amongEnglish(pieces, em, s).places }
+        return words.indices.drop(1).any { i ->
+            val last = words[i - 1].lastOrNull()
+            val first = words[i].firstOrNull()
+            val left = places[i - 1].lastOrNull()
+            val right = places[i].firstOrNull()
+            last != null && first != null && left != null && right != null && last.kanji && first.kanji &&
+                (last.ruby > 0f || first.ruby > 0f) && left.width - left.baseAt - last.base + right.baseAt > em * 0.01f
+        }
+    }
+
+    /**
+     * Each of [words]' pieces placed so no two words' kanji part (#1692), for a run among English that [line] would
+     * split. Readings side by side (a cluster: no bare kana or hidden reading between them) are set as one row, each as
+     * near the middle of its kanji as the others let it, never over each other, with romaji [GAP] clear of any reading
+     * beside it. The row may run over the English either side by half of [before] or [after], as [run]'s readings may,
+     * over a bare kana by half of it, and over a kanji whose reading is hidden by a quarter of a character, as in a
+     * story ([RubyFit.before]). Where it's still wider, the space goes at the cluster's ends, never between its kanji,
+     * and not beside a hidden reading where the other end can take it, so 仕事中 stays whole, nor before English
+     * where the run starts or ends a line and the margin can take it: the run is never wider
+     * than line breaking measured it, each reading at most as wide as its word.
+     */
+    private fun joined(words: List<List<RubyBox>>, em: Float, before: Float, after: Float): List<List<RubyPlace>> {
+        val pieces = words.flatten()
+        val reads = pieces.map { it.ruby > 0f }
+        fun gap(a: RubyBox, b: RubyBox) = if (a.romaji || b.romaji) em * GAP else 0f
+        // How far a reading may run over what's beside it, outside its cluster: [k] is that piece, or -1 and
+        // pieces.size for the English.
+        fun room(k: Int, reading: RubyBox, english: Float): Float {
+            val beside = pieces.getOrNull(k) ?: return english / 2
+            val half = if (beside.bare) beside.base / 2 else minOf(beside.base, em / 2) / 2
+            return (if (reading.romaji) half - em * GAP else half).coerceAtLeast(0f)
+        }
+        val clusters = buildList {
+            var k = 0
+            while (k < pieces.size) {
+                if (!reads[k]) { k++; continue }
+                val from = k
+                while (k + 1 < pieces.size && reads[k + 1]) k++
+                add(from..k)
+                k++
+            }
+        }
+        val padLeft = FloatArray(pieces.size)
+        val padRight = FloatArray(pieces.size)
+        val lows = HashMap<Int, Float>()
+        val highs = HashMap<Int, Float>()
+        for (c in clusters) {
+            val kanji = c.sumOf { pieces[it].base.toDouble() }.toFloat()
+            val row = c.sumOf { pieces[it].ruby.toDouble() }.toFloat() + (c.first until c.last).sumOf { gap(pieces[it], pieces[it + 1]).toDouble() }.toFloat()
+            val left = room(c.first - 1, pieces[c.first], before)
+            val right = room(c.last + 1, pieces[c.last], after)
+            val short = (row - kanji - left - right).coerceAtLeast(0f)
+            val hiddenLeft = pieces.getOrNull(c.first - 1)?.let { !it.bare } == true
+            val hiddenRight = pieces.getOrNull(c.last + 1)?.let { !it.bare } == true
+            // Starting or ending a line, the room goes at the margin, as a story's word there is indented, rather than
+            // before the English, where it reads as a space before a comma.
+            val lineStart = c.first == 0 && before <= 0f
+            val lineEnd = c.last == pieces.lastIndex && after <= 0f
+            padLeft[c.first] = when {
+                hiddenLeft && !hiddenRight -> 0f
+                hiddenRight && !hiddenLeft -> short
+                lineStart && !lineEnd -> short
+                lineEnd && !lineStart -> 0f
+                else -> short / 2
+            }
+            padRight[c.last] = short - padLeft[c.first]
+            lows[c.first] = left
+            highs[c.last] = right
+        }
+        // Where each piece's kanji starts along the run.
+        val starts = FloatArray(pieces.size)
+        var x = 0f
+        for (k in pieces.indices) {
+            starts[k] = x + padLeft[k]
+            x += padLeft[k] + pieces[k].base + padRight[k]
+        }
+        val shifts = FloatArray(pieces.size)
+        for (c in clusters) {
+            val ks = c.toList()
+            // Each reading's start as the row packs them, before it's moved: y = where it starts less what comes before it.
+            val packed = FloatArray(ks.size)
+            for (j in 1 until ks.size) packed[j] = packed[j - 1] + pieces[ks[j - 1]].ruby + gap(pieces[ks[j - 1]], pieces[ks[j]])
+            val width = packed.last() + pieces[ks.last()].ruby
+            val ideal = DoubleArray(ks.size) { j -> (starts[ks[j]] + (pieces[ks[j]].base - pieces[ks[j]].ruby) / 2 - packed[j]).toDouble() }
+            // Closest to the middles that keeps them in order (pool adjacent violators), then inside the room.
+            val values = ArrayList<Double>()
+            val counts = ArrayList<Int>()
+            for (v in ideal) {
+                values += v
+                counts += 1
+                while (values.size > 1 && values[values.size - 2] > values.last()) {
+                    val n = counts.removeAt(counts.lastIndex)
+                    val v2 = values.removeAt(values.lastIndex)
+                    val n1 = counts.last()
+                    values[values.lastIndex] = (values.last() * n1 + v2 * n) / (n1 + n)
+                    counts[counts.lastIndex] = n1 + n
+                }
+            }
+            val low = starts[c.first] - padLeft[c.first] - lows.getValue(c.first)
+            val high = starts[c.last] + pieces[c.last].base + padRight[c.last] + highs.getValue(c.last) - width
+            var j = 0
+            for ((v, n) in values.zip(counts)) repeat(n) {
+                val y = v.toFloat().coerceIn(low, maxOf(low, high))
+                val k = ks[j]
+                shifts[k] = y + packed[j] - starts[k] - (pieces[k].base - pieces[k].ruby) / 2
+                j++
+            }
+        }
+        var k = 0
+        return words.map { word ->
+            word.map {
+                val place = RubyPlace(padLeft[k] + it.base + padRight[k], padLeft[k], shifts[k])
+                k++
+                place
+            }
+        }
     }
 
     /**
@@ -366,10 +498,15 @@ object RubyFit {
         words.zip(run(words, em, before, after)) { pieces, sides -> amongEnglish(pieces, em, sides) }
 
     /** One word of a run among English, placed on the [sides] that [run] gave it, [em] still the text's own width. */
-    fun amongEnglish(pieces: List<RubyBox>, em: Float, sides: RubySides): WordFit = word(
-        pieces, em * 2, after = sides.after, before = sides.before, push = sides.push, pull = sides.pull,
-        clear = sides.clear, limit = sides.limit,
-    )
+    fun amongEnglish(pieces: List<RubyBox>, em: Float, sides: RubySides): WordFit {
+        val places = sides.places ?: return word(
+            pieces, em * 2, after = sides.after, before = sides.before, push = sides.push, pull = sides.pull,
+            clear = sides.clear, limit = sides.limit,
+        )
+        val last = pieces.lastOrNull() ?: return WordFit(places, 0f)
+        val place = places.last()
+        return WordFit(places, (place.baseAt + (last.base + last.ruby) / 2 + place.shift - place.width).coerceAtLeast(0f))
+    }
 
     /**
      * A speaker's label set as a word is ([places]: おんな over 女 runs over the の), but its first reading may hang
@@ -388,7 +525,11 @@ object RubyFit {
  * reading right to clear it, and how far its last reading moves left ([pull]), how far its last reading keeps
  * from the next word's ([clear]), and, ending its line, how far from its start its last reading may reach ([limit]).
  */
-data class RubySides(val after: Float, val before: Float, val push: Float?, val pull: Float, val clear: Float = 0f, val limit: Float? = null)
+data class RubySides(
+    val after: Float, val before: Float, val push: Float?, val pull: Float, val clear: Float = 0f, val limit: Float? = null,
+    /** Among English, where [RubyFit.run] keeps a word's kanji with the next word's that the rest would part (#1692): its pieces as placed. */
+    val places: List<RubyPlace>? = null,
+)
 
 /** The words of paragraph [paragraph] that make up one line. */
 data class TextLine(val paragraph: Int, val words: IntRange)
