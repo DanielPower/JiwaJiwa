@@ -40,6 +40,8 @@ class EndPageNextTest {
         assertEquals("alpha/two", end.chapter?.chapter?.story?.id)
         assertTrue(end.overLimit)
         assertEquals("lib1/one", end.nothingNew?.chapter?.story?.id)
+        // The same chapter is the easy read under Good for today, there and on Home (#1634).
+        assertEquals("lib1/one", end.easyRead?.chapter?.story?.id)
     }
 
     @Test
@@ -53,6 +55,7 @@ class EndPageNextTest {
         assertEquals("alpha/two", end.chapter?.chapter?.story?.id)
         assertTrue(end.overLimit)
         assertNull(end.nothingNew)
+        assertNull(end.easyRead)
     }
 
     @Test

@@ -8,6 +8,7 @@ import ca.danielpower.jstudy.core.ChapterEntry
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.KanaOffer
 import ca.danielpower.jstudy.core.NextUp
+import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.PathSeries
 import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.ReadKind
@@ -86,6 +87,29 @@ class KanaCardTest {
         assertEquals("Arrival 9 tomorrow", doneTomorrow(NextUp.Done(arrival9)))
         assertEquals("Warm-up 4 tomorrow", doneTomorrow(NextUp.Done(chapter("kana-prologue", 4, chapters = 5, prologue = true))))
         assertEquals("See you tomorrow", doneTomorrow(NextUp.Done(null)))
+    }
+
+    @Test
+    fun `under Good for today an easy read is said to have no new words (#1634)`() {
+        val wait = chapter("The Wait", 1, chapters = 1).copy(newWords = 0, teachesGrammar = false)
+        assertEquals("Time left? The Wait has no new words.", doneLineUnder(wait))
+        assertEquals("Time left? Arrival 9 has no new words.", doneLineUnder(arrival9.copy(newWords = 0, teachesGrammar = false)))
+        // With a new word or a lesson it isn't an easy read: the chapter is only offered to read now.
+        assertEquals("or read Arrival 9 now", doneLineUnder(arrival9.copy(newWords = 3)))
+        assertEquals("or read Arrival 9 now", doneLineUnder(arrival9.copy(newWords = 0, teachesGrammar = true)))
+    }
+
+    @Test
+    fun `at the word stop with no easy read, the card gives the reason before the check time (#1639)`() {
+        val stop = NextUp.Done(arrival9, orRead = arrival9)
+        val check = "A quick kana check at 12:02 PM"
+        assertEquals("22 new words is enough for one day.\n$check", doneSub(stop, Pace(22, 20, 0, 50), check))
+        assertEquals("17 new words is enough for one day.", doneSub(stop, Pace(17, 20, 0, 50), null))
+        assertEquals("or read Arrival 9 now", doneLineUnder(arrival9))
+        // With an easy read the card is as it was, and so is a day its reviews filled (#1611).
+        val easy = chapter("The Wait", 1, chapters = 1).copy(newWords = 0)
+        assertEquals(check, doneSub(NextUp.Done(arrival9, easy), Pace(22, 20, 0, 50), check))
+        assertEquals("75 review answers today, every review done", doneSub(stop, Pace(4, 20, 0, 50, reviewedToday = 75), null))
     }
 
     @Test

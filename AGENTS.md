@@ -64,7 +64,7 @@ python3 tools/dictionary/build_dictionary.py   # needed before assembling an APK
 | `test.yml` (Tests) | every PR, every push to main | core tests, app unit tests, dictionary tests and the workflow scripts' tests (`.github/scripts`), as separate checks |
 | `guard.yml` (Guard pull request) | every PR, and again when its description is edited | fails in seconds if the PR deletes a test (under `src/test` or `src/androidTest`, or a `test_*.py` or `*_test.py`) and its description has no line starting `Deletes tests:` saying why; warns on app `ui/` files the description doesn't name |
 | `check.yml` (Check pull request) | every PR, or by hand on any branch | builds the dictionary, runs the core tests with it (so `StoryPathTest` checks the stories, which it skips in Tests) and the app's bundled-stories tests (`*BundledTest`, `LessonLeadFitsTest`, with `-Pbundled=required`, so they fail rather than skip without the built stories; `IntroPathBundledTest` walks a new learner from setup through Summer to Snow (New Housemate from zero, checking katakana names and words read as kana by their day) and, with `-PintroPath=check` here only, compares it with `app/src/test/intro-path/`, rewritten with `-PintroPath=update`, #1267; each chapter's end page on that walk, and a few again with the day's new-word limit reached, must show its main button, in place or pinned, on the first screen of a 360 × 640 dp phone at text size 1.0 and 2.0, #1495, #1503, screens of misses in `app/build/end-pages`; the rest of the foundation is checked nightly, but for the page that finishes it, which `N5DoneEndPageBundledTest` builds without the walk and holds to the same rule, #1523), checks that a finish page and Home lead with the same thing at, short of and past the day's new words, with a review backlog and while the path waits on words (`SameLeadTest`, #1541), and builds the release + debug APKs; attaches the debug APK (app id `com.crispyumbrella.jiwajiwa.debug`, installs next to the real app as "Jiwa Jiwa Debug") and comments on the PR with a link to it (a run started by hand updates its branch's PR comment too) |
-| `nightly.yml` (Check every finish page) | every night, or by hand | walks `IntroPathBundledTest`'s learner on to Kenta's Village (`-PendPages=all`) and checks every foundation chapter's end page as above (#1504); beside it (`-PfirstDays=check`, about 20 s, so not in Check) two from-zero learners walk days 1 to 7 to each day's soft stop, one reading on past it: the stop holds on Home and every finish page for the rest of the day, new kana stay within the day's allowance (twice it reading on), Home's first card each morning gives a time, katakana starts on day 7 (the day after plain hiragana and っ), chapters open in order; a failure on main opens an issue for each failing check, or comments on the one already open; a third job (`-PreviewLoad=write`) walks the learner who stops on to day 30 as a gauge of review load (#1412): each day's due cards, answers, minutes at Home's rates, new words and chapters, in its `review-load` artifact and the run's summary; the series never fails, but the walk does when the day's stop, once shown, is gone from a later finish page or Home that day, or a finish page at it doesn't lead with Good for today over Next as a secondary button (drawn, #1620) |
+| `nightly.yml` (Check every finish page) | every night, or by hand | walks `IntroPathBundledTest`'s learner on to Kenta's Village (`-PendPages=all`) and checks every foundation chapter's end page as above (#1504); beside it (`-PfirstDays=check`, about 20 s, so not in Check) two from-zero learners walk days 1 to 7 to each day's soft stop, one reading on past it: the stop holds on Home and every finish page for the rest of the day, new kana stay within the day's allowance (twice it reading on), Home's first card each morning gives a time, katakana starts on day 7 (the day after plain hiragana and っ), chapters open in order; a failure on main opens an issue for each failing check, or comments on the one already open; a third job (`-PreviewLoad=write`) walks the learner who stops on to day 30 as a gauge of review load (#1412): each day's due cards, answers, minutes at Home's rates, new words and chapters, in its `review-load` artifact and the run's summary; the series never fails, but the walk does when the day's stop, once shown, is gone from a later finish page or Home that day, or a finish page at it doesn't lead with Good for today with Next still under it (drawn, #1620, #1634) |
 | `audio.yml` (Record story audio) | pushes to main that change `tools/stories/` or `Recordings.kt`, or by hand | records the clips the audio bucket lacks with Fish Audio and uploads them (stops over $5 unless run by hand with a higher limit); runs alongside the release, so a new line plays in the phone's voice until its clip is up |
 | `release.yml` | pushes to main that change more than `.md` files, or by hand on main | tests and builds, sends the signed bundle to Google Play internal testing (with `PLAY_SERVICE_ACCOUNT_JSON` and the signing secrets; `PLAY_RELEASE_STATUS` variable, "What's new" is the PR title), then publishes a GitHub release `v0.1.<run number>` (versionCode is ten times that, plus the attempt) |
 | `story-docs.yml` (Publish story reports) | pushes to main that change the stories, core or the dictionary, or by hand | writes the story summaries and coverage report and force-pushes them to the `generated-docs` branch, keeping only its `coverage/` |
@@ -804,8 +804,9 @@ Other features (all shipped):
   grained 済 and no button, naming tomorrow's chapter ("Good for today ·
   Kenta's Village 6 tomorrow"), as the end page's Good for today said one
   tap before (#1528); an open chapter with nothing new is then the quiet
-  "or" line on either card ("or read The Wait · Easy read"), and still
-  Read's "Next on your path". With no open chapter to stop before, an
+  line under either card, and still Read's "Next on your path": under the
+  reviews "or read The Wait · Easy read", under Good for today "Time left?
+  The Wait has no new words." (#1634, below). With no open chapter to stop before, an
   open chapter with nothing new leads; then reviews alone; then "Done for
   today" ("Done for now" and the time while today's new kana still have
   their quick check to come, there and wherever a session ends, #301). With every
@@ -1214,13 +1215,24 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   link like the easy read, so Good for today stays the clear end (#1531;
   a warm-up's stop too). With reviews due,
   Home's card is them, not Good for today: the stop is only about new words, so
-  the two screens differ there on purpose (#1542). A day of reviews stops
+  the two screens differ there on purpose (#1542). Wherever there's an easy
+  read, both screens say why it's fine (#1634, words by Lesson Planner): under
+  Home's Good for today, "Time left? The Wait has no new words."; on the end
+  page, "Reading what you know helps it stick." over an outlined "Read The Wait
+  · no new words", which takes Next's button, Next staying as a quiet link under
+  it when it's another chapter. One offer, from one rule (`Suggest.easyRead`):
+  another story's chapter with nothing new, else the one you're on when it has
+  no new words and no lesson. With none, the end page keeps Next as its button,
+  and Home's Good for today offers "or read Arrival 9 now", so it's never left
+  with nothing to tap (#1639); at the new-word stop its card then leads with the
+  reason, "22 new words is enough for one day.", before any kana check time.
+  When reviews lead the end page, its quiet "or read … · Easy read" link is as
+  before. A day of reviews stops
   it too (#1611): once today's word-card answers reach one and a half
   times the review nudge (`Pace.reviewsTookDay`, 75 at the default 50; off
   at 0), the same stop comes before a chapter with new words (an easy read
   isn't held back by it, though once the stop has come it holds, #1620), with "You've done a full day of reviews (75
-  answers). The next chapter will keep for tomorrow." on the end page and
-  Home's Good for today offering "or read Arrival 5 now" (Lesson Planner). Nothing is ever
+  answers). The next chapter will keep for tomorrow." on the end page (Lesson Planner). Nothing is ever
   locked by it. The meter reads "5 of about 20 words today" within the guide and "40 new words today" past it, never "40 of 20" (`Pace.todayLine`); the Read tab's heading for chapters with nothing new is "Easy reads" and Home's card "Next · Easy read", so neither contradicts "That's 21 new today" above it. An open chapter with nothing new is called "Easy read" everywhere it's labelled: Home, the Read cards, the story page, the end page's links and the reader's empty pane (#1131, JWJ Orchestrator); only a line under a grammar lesson says "no new words".
   Unlocked production cards in reviews fill what's left of the limit.
 - The path starts at the first chapter with something new to you: a word

@@ -254,6 +254,8 @@ internal class NextContent(
     val unreadKana: Set<String> = emptySet(),
     /** Who the story is about, under the card's lines, when it offers the story's first chapter (#1286). */
     val premise: String? = null,
+    /** The easy read the line under the card names in place of [alt], at the day's stop (#1634); [onAlt] opens it. */
+    val timeLeft: String? = null,
 )
 
 /**
@@ -515,6 +517,7 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
         // Back after a break, the chapter read last is a quiet way into the story again, beside the next one (#1248).
         Column {
             if (c.alt != null) OrLine(c.alt, c.onAlt)
+            c.timeLeft?.let { TimeLeftLine(it, c.onAlt) }
             reread?.let { e -> OrLine(rereadLine(e, offered(d.next))) { vm.openStory(e.story.id) } }
         }
     }
@@ -551,7 +554,7 @@ internal fun rereadLine(e: ChapterEntry, offered: ChapterEntry? = null) =
 /** This card with [line] under its own. */
 private fun NextContent.withLine(line: String) = NextContent(
     tag, tagColor, title, listOf(sub, line).filter { it.isNotEmpty() }.joinToString("\n"), onClick, alt, onAlt,
-    progress = progress, clickLabel = clickLabel, unreadKana = unreadKana, premise = premise,
+    progress = progress, clickLabel = clickLabel, unreadKana = unreadKana, premise = premise, timeLeft = timeLeft,
 )
 
 /** The quiet "or …" line under the next-step card, its link indigo. */
@@ -570,6 +573,33 @@ internal fun OrLine(alt: String, onClick: () -> Unit) {
         )
     }
 }
+
+/**
+ * The line under Good for today when there's an easy read (#1634): "Time left? The Wait has no new words.", the
+ * chapter [name] its link. The whole line takes the tap, as the "or" line does.
+ */
+@Composable
+internal fun TimeLeftLine(name: String, onClick: () -> Unit) {
+    val link = SpanStyle(color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold)
+    // At large text a chapter's number stays with its story's name, while TalkBack reads the line as written.
+    val shown = if (largeText()) heldLine(name) else name
+    val line = timeLeftLine(shown)
+    val start = line.indexOf(shown)
+    Box(Modifier.clickable(role = Role.Button, onClick = onClick).padding(horizontal = 2.dp, vertical = 4.dp)) {
+        Box(Modifier.clearAndSetSemantics { text = AnnotatedString(timeLeftLine(name)) }) {
+            Text(
+                buildAnnotatedString {
+                    append(line)
+                    addStyle(link, start, start + shown.length)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+internal fun timeLeftLine(name: String) = "Time left? $name has no new words."
 
 /**
  * The next-step card's title. A lesson's names its grammar in Japanese ("だ / です, then Ch. 1"), so it gets romaji
@@ -779,10 +809,11 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             if (next.tomorrow != null) GOOD_FOR_TODAY else doneTitle(d.kana),
             pine,
             doneTomorrow(next),
-            kanaCheckLine(d.kana) ?: doneLine(d.pace),
+            doneSub(next, d.pace, kanaCheckLine(d.kana)),
             null,
-            next.orRead?.let { doneOrLine(next, it) },
+            next.orRead?.takeUnless { it.easy }?.let(::orReadNowLine),
             { next.orRead?.let { vm.openStory(it.item.story.id) } },
+            timeLeft = next.orRead?.takeIf { it.easy }?.let { storyChapter(it.item) },
         )
         // Nothing open, and a story waits on its next chapter: say why, and open its lock sheet (#800).
         is NextUp.Waiting -> {
@@ -823,7 +854,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
 /** Home's Waiting card under a story that waits on [words] more words, with nothing else to read: "Waits for 1 more word · tap to see which". */
 internal fun waitingCardLine(words: Int) = "Waits for ${if (words == 1) "1 more word" else "$words more words"} · tap to see which"
 
-/** The day's stop's "or" line (#1528): "read The Wait · Easy read", as the end page's quiet link names it. */
+/** The "or" line under reviews at the day's stop (#1528): "read The Wait · Easy read", as the end page's quiet link names it. */
 internal fun easyReadLine(c: Candidate<ChapterEntry>) = orReadLine(c) + " · Easy read"
 
 /** The "or" line naming another story's chapter (#952): "finish The Umbrella Thief 1" if you left it part way, else "read Spring Again 13". */
@@ -1313,16 +1344,32 @@ internal fun reviewsLine(pace: Pace, nextWouldPass: Boolean) = when {
     else -> TODAYS_NEW_WORDS
 }
 
+/**
+ * Good for today's lines. At the new-word stop with no easy read it leads with the stop's reason, as the kana stop's
+ * does, over any [kanaCheck] time (#1639); else the check's time, or why the day's done ([doneLine]).
+ */
+internal fun doneSub(done: NextUp.Done<ChapterEntry>, pace: Pace, kanaCheck: String?): String {
+    val next = done.tomorrow
+    // Today's reviews alone stopping the day has its own line (#1611).
+    val words = next != null && done.orRead?.easy != true && (pace.over(next.newWords) || pace.atLimit || !pace.reviewsTookDay)
+    if (!words) return kanaCheck ?: doneLine(pace)
+    // With none started today, only a chapter bigger than the whole limit stops the day.
+    val reason = if (pace.newToday == 0) "The next chapter would take you past today's new words."
+    else "${newWords(pace.newToday)} is enough for one day."
+    return listOfNotNull(reason, kanaCheck).joinToString("\n")
+}
+
 /** Under Good for today with nothing due: why the day's done, the new words or the reviews that filled it (#1611). */
 internal fun doneLine(pace: Pace) =
     if (pace.reviewsTookDay && !pace.atLimit) "${answersToday(pace.reviewedToday)}, every review done" else "${newWords(pace.newToday)}, every review done"
 
 /**
- * Good for today's "or" line: an easy read at the new-word stop (#1528), else, when today's reviews took the day,
- * tomorrow's chapter itself, "or read Kenta's Village 6 now", as the warm-ups' stop offers it (#1597, #1611).
+ * The whole line under Good for today: the easy read ([timeLeftLine], #1634), else tomorrow's chapter itself, "or
+ * read Kenta's Village 6 now", as the warm-ups' stop offers it (#1597, #1611, #1639).
  */
-internal fun doneOrLine(done: NextUp.Done<ChapterEntry>, or: Candidate<ChapterEntry>) =
-    if (or.item == done.tomorrow?.item) orReadLine(or) + " now" else easyReadLine(or)
+internal fun doneLineUnder(or: Candidate<ChapterEntry>) = if (or.easy) timeLeftLine(storyChapter(or.item)) else "or ${orReadNowLine(or)}"
+
+private fun orReadNowLine(c: Candidate<ChapterEntry>) = orReadLine(c) + " now"
 
 private fun answersToday(n: Int) = if (n == 1) "1 review answer today" else "$n review answers today"
 

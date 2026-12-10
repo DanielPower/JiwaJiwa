@@ -700,10 +700,12 @@ class HomeTest {
     }
 
     @Test
-    fun `after a day of reviews, it's good for today with tomorrow's chapter to read now if wanted`() {
+    fun `after a day of reviews, it's good for today with the easy read, else tomorrow's chapter to read now`() {
         // #1611: the word-card answers today reached one and a half times the review nudge, so the day's time is spent.
         val reviewed = Pace(4, 20, 0, 50, reviewedToday = 75)
-        assertEquals(NextUp.Done(ch5, orRead = ch5), Suggest.next(reviewed, 0, ch5, easy, anyRead = true))
+        // The easy read is the line wherever there is one (#1634).
+        assertEquals(NextUp.Done(ch5, orRead = easy), Suggest.next(reviewed, 0, ch5, easy, anyRead = true))
+        assertEquals(NextUp.Done(ch5, orRead = ch5), Suggest.next(reviewed, 0, ch5, null, anyRead = true))
         // A few cards due again lead, as at the new-word stop, and the line doesn't blame new words.
         assertEquals(NextUp.Review(3, backlog = false, orRead = easy, nextWouldPass = false), Suggest.next(reviewed.copy(reviewsDue = 3), 3, ch5, easy, anyRead = true))
         // An easy read is never held back.
@@ -714,6 +716,18 @@ class HomeTest {
         assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 0), Suggest.next(reviewed.copy(reviewedToday = 74), 0, ch5, easy, anyRead = true))
         // A backlog still leads with reviews.
         assertTrue((Suggest.next(reviewed.copy(reviewsDue = 60), 60, ch5, easy, anyRead = true) as NextUp.Review).backlog)
+    }
+
+    @Test
+    fun `the easy read is another story's chapter with nothing new, else yours when it has no word or lesson (#1634)`() {
+        val mine = Candidate("mine", newWords = 0, teachesGrammar = false)
+        assertEquals(easy, Suggest.easyRead(mine, easy))
+        assertEquals(mine, Suggest.easyRead(mine, null))
+        // "No new words" has to be true, and a lesson is something new.
+        assertNull(Suggest.easyRead(ch5, null))
+        assertNull(Suggest.easyRead(mine.copy(teachesGrammar = true), null))
+        // With none, tomorrow's chapter is offered to read now.
+        assertEquals(NextUp.Done(ch5, orRead = ch5), Suggest.next(pace(newToday = 20), 0, ch5, null, anyRead = true))
     }
 
     @Test
@@ -730,7 +744,9 @@ class HomeTest {
 
     @Test
     fun `past the limit with nothing open or due, it's done for today`() {
-        assertEquals(NextUp.Done(ch5), Suggest.next(pace(newToday = 20), 0, ch5, null, anyRead = true))
+        // Tomorrow's chapter is still there to read now, so Home is never left with nothing to tap (#1639).
+        assertEquals(NextUp.Done(ch5, orRead = ch5), Suggest.next(pace(newToday = 20), 0, ch5, null, anyRead = true))
+        assertEquals(NextUp.Done(ch5, orRead = ch5), Suggest.next(pace(newToday = 17), 0, ch5, null, anyRead = true))
     }
 
     @Test

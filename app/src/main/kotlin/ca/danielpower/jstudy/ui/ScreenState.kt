@@ -466,7 +466,8 @@ data class ReadImpact(
 /**
  * A way on from a chapter's end page. [overLimit] when reading it goes past today's new-word limit, with [nothingNew],
  * Home's pick then, as a quiet second way on (#994). [warmUpsDone] when today's warm-ups are done (#1147, #1597): Home
- * is the main way on, "Good for today", and the warm-up the quiet one (#1147).
+ * is the main way on, "Good for today", and the warm-up the quiet one (#1147). [easyRead] is the chapter with no new
+ * words offered under it at the day's stop (#1634), which may be this one.
  */
 data class NextStep(
     val storyId: Long,
@@ -478,6 +479,7 @@ data class NextStep(
     val newWords: Int = 0,
     val nothingNew: NextStep? = null,
     val warmUpsDone: WarmUpsDone? = null,
+    val easyRead: NextStep? = null,
     /** Next is the story that carries on from this one's: the line saying so (#1356). */
     val continues: String? = null,
     /** A library story's first link: a line says what the Library is and that its stories are optional (#1358). */
