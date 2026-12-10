@@ -241,7 +241,9 @@ Study and scheduling:
   (usually my own)", お父さん "father; dad (anyone's)"), politeness (みんな
   "(everyday)", 皆さん "(polite)"), counting (一つ "one (counting things)",
   apart from 一 "one; 1"), この, その, あの and どの "(before a noun)",
-  暑い "hot; warm (weather)" and 細い "thin; narrow (long and slim)",
+  distance with register (あっち "that way; over there (casual)", そちら
+  "that direction (polite; near you)"), 暑い "hot (weather)" and 細い
+  "thin; slender (long and slim)", not "narrow", which 狭い asks,
   unless a
   chapter pins one gloss, shown as pinned both ways (浴びる "to dash over
   oneself (e.g. water)", `stories/glosses.json`, #768); the word's

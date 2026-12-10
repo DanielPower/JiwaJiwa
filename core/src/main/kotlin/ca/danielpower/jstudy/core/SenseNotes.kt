@@ -124,12 +124,13 @@ object SenseNotes {
         1466940L to Note(1, listOf("why", "for what reason"), "everyday"), // どうして
         1577120L to Note(0, listOf("why"), "formal"), // なぜ
         // Both read あつい; 熱い's "(to the touch)" is the dictionary's own.
-        1343460L to Note(0, listOf("hot", "warm"), "weather"), // 暑い
-        // The stories' 細い is a narrow road, which the dictionary's "thin; slender; fine" doesn't say.
-        1295510L to Note(0, listOf("thin", "slender", "fine"), "long and slim", "thin; narrow"), // 細い
+        1343460L to Note(0, listOf("hot", "warm"), "weather", "hot"), // 暑い, without the "warm" 暖かい asks
+        // Not "narrow", which 狭い asks: a narrow road is 細い道 or 狭い道.
+        1295510L to Note(0, listOf("thin", "slender"), "long and slim"), // 細い
         1475480L to Note(0, listOf("thin (of an object)"), "flat, like paper", "thin"), // 薄い
-        1483185L to Note(0, listOf("that way", "that direction", "over there"), "casual"), // あっち
-        1006780L to Note(0, listOf("that way", "that direction"), "polite"), // そちら
+        // They differ by distance as well as register (あちら is polite あっち, そっち casual そちら), so each says both.
+        1483185L to Note(0, listOf("that way", "that direction", "over there"), "casual", "that way; over there"), // あっち
+        1006780L to Note(0, listOf("that way", "that direction"), "polite; near you", "that direction"), // そちら
         1242130L to Note(0, listOf("near", "close"), "an adjective"), // 近い
         1242160L to Note(0, listOf("near", "neighborhood", "vicinity"), "a noun"), // 近く
         1012980L to Note(0, listOf("to do"), "casual"), // やる
@@ -139,7 +140,7 @@ object SenseNotes {
         1299740L to Note(0, listOf("three"), "counting things"), // 三つ
         // The こ・そ・あ・ど words: this one, or this before a noun.
         1582920L to Note(0, listOf("this"), "before a noun"), // この
-        1006830L to Note(0, listOf("that", "the"), "before a noun", "that"), // その
+        1006830L to Note(0, listOf("that", "the"), "near you, before a noun", "that"), // その
         1000420L to Note(0, listOf("that", "those", "the"), "over there, before a noun", "that"), // あの
         1000580L to Note(0, listOf("that", "that thing"), "over there"), // あれ
         1920240L to Note(0, listOf("which"), "before a noun"), // どの
