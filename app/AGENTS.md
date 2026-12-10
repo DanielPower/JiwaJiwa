@@ -172,6 +172,12 @@ a "Look up …" action a word, its Japanese said by the pinned readings
 `readAsOne` too. A chapter's note is drawn the same way and read a paragraph
 at a time (#1150).
 
+What's drawn as many small texts but means one thing is one stop too: setup's
+romaji sample, a row of the vowel lesson's chart, a word group's name and
+count on the end page, Home's recent kana (one button) (#1574). Where a button
+repeats down a list, its label names its row ("I know 日本"), and what a
+heading says isn't said again by everything under it ("New today").
+
 The reader's pane says whatever opens in it (a word, a note, a sentence's
 English, the menus' names) through one 1dp live region (`paneSpeech`,
 `announced`), cleared once heard. Keep it on top of the card: Compose leaves a

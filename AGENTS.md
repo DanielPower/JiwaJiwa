@@ -816,8 +816,9 @@ Other features (all shipped):
   a "N of M grammar" link to the Grammar list. Before any word is started, the
   kana practised are the progress (#1447): the Words box says "15 kana so
   far" over "Words start with Arrival 1.", and Recent has the week's kana
-  as chips in plain ink (vermilion is for words, indigo for grammar), each
-  opening the Kana chart (core `KanaState.met`); both give way to words. A chapter left part way reopens on the page
+  as chips in plain ink (vermilion is for words, indigo for grammar), the
+  row one button to the Kana chart (core `KanaState.met`, #1574); both give
+  way to words. A chapter left part way reopens on the page
   with the first word of the page you left (the `reader_place` value), however the pages
   fall now; the finish stamp's page is never saved as the place. Changing
 the text size, font or direction mid-chapter, in the reader or on the phone,

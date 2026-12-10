@@ -513,9 +513,12 @@ private fun WordImpact(impact: ReadImpact, knownWords: Int, allKnown: Boolean, s
     for ((label, words, color) in groups + lookedUp) {
         val isNew = words === impact.seen
         Column {
-            Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(label, style = MaterialTheme.typography.bodyLarge, color = color, modifier = Modifier.weight(1f).saidPlainly(label))
-                Text((if (isNew) words.count { it.id !in knewNew } else words.size).toString(), style = MaterialTheme.typography.titleMedium)
+            val count = if (isNew) words.count { it.id !in knewNew } else words.size
+            // The label and its count are one stop, "2 new words" (#1574).
+            val said = wordGroupSaid(label, count, isNew)
+            Row(Modifier.fillMaxWidth().padding(bottom = 4.dp).clearAndSetSemantics { text = AnnotatedString(said) }, verticalAlignment = Alignment.CenterVertically) {
+                Text(label, style = MaterialTheme.typography.bodyLarge, color = color, modifier = Modifier.weight(1f))
+                Text(count.toString(), style = MaterialTheme.typography.titleMedium)
             }
             if (isNew && pace != null) Box(Modifier.padding(bottom = 6.dp)) { PaceMeter(pace) }
             words.forEachIndexed { i, word ->
@@ -583,10 +586,24 @@ private fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, o
                 onClick = onKnew,
                 modifier = Modifier.semantics { knewSaid(knew, wasKnown)?.let { stateDescription = it } },
             ) {
-                Text(if (knew) "Undo" else "I know this", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
+                // Said with its word, as every row's button is otherwise alike (#1574).
+                val said = knewButtonSaid(knew, Headword.of(written, word.display).title)
+                Text(if (knew) "Undo" else "I know this", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.clearAndSetSemantics { text = said })
             }
         }
     }
+}
+
+/** A group's label and count in "Your words" as one: "2 new words", "Seen to known, 1 word". */
+internal fun wordGroupSaid(label: String, count: Int, isNew: Boolean): String {
+    val words = if (count == 1) "word" else "words"
+    return if (isNew) "$count new $words" else "${spokenSymbols(label)}, $count $words"
+}
+
+/** A new word's button as it's said, naming [title]: "I know 日本", or once tapped "Undo, I know 日本". */
+internal fun knewButtonSaid(knew: Boolean, title: String): AnnotatedString = buildAnnotatedString {
+    append(if (knew) "Undo, I know " else "I know ")
+    withStyle(SpanStyle(localeList = WordSpeech.JAPANESE)) { append(title.replace("(する)", "する")) }
 }
 
 /** What "I know this" or its Undo says it did; nothing on a word you haven't marked. */

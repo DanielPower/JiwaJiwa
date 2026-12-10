@@ -86,6 +86,8 @@ class KanaSpokenTest {
         step.value = KanaStep.Ask(byKana, 0, false, picked = "a", result = KanaResult(true, true, KanaProgress("あ"), null), answeredAt = 0)
         show()
         compose.onNodeWithText("Right. あ is a").assert(readFirst)
+        // Once: the button just tapped has no "Right" of its own to say after the card's (#1574).
+        compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.StateDescription)).assertCountEquals(0)
     }
 
     @Test

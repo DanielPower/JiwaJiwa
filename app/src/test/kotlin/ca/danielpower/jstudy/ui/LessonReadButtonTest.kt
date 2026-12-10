@@ -1,6 +1,10 @@
 package ca.danielpower.jstudy.ui
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
@@ -29,10 +33,10 @@ class LessonReadButtonTest {
         paragraphs = emptyList(), speakers = emptyList(), words = emptyMap(), statuses = emptyMap(), lesson = topic,
     )
 
-    private fun show(then: NextStep?) = compose.setContent {
+    private fun show(then: NextStep?, tildeSeen: Boolean = false) = compose.setContent {
         MaterialTheme { WithDefaultFonts {
             LessonPage(
-                state = Screen.StoryReader(reading, ReaderStyle(), then = then), topic = topic, size = 26f, family = FontFamily.Default,
+                state = Screen.StoryReader(reading, ReaderStyle(), then = then, tildeSeen = tildeSeen), topic = topic, size = 26f, family = FontFamily.Default,
                 selected = null, lit = emptySet(), washed = emptySet(), spoken = null,
                 onTap = {}, onHold = {}, onBlank = {}, onRead = {}, onPlayLine = {},
             )
@@ -49,5 +53,15 @@ class LessonReadButtonTest {
     fun `a lesson opened from the list has no chapter button`() {
         show(null)
         compose.onAllNodes(hasText("Read chapter", substring = true)).assertCountEquals(0)
+    }
+
+    @Test
+    fun `a folded row on a lesson says whether it's open (#1574)`() {
+        // The row "More on …" and "What ～ means" share.
+        show(null, tildeSeen = true)
+        fun row() = compose.onNodeWithText("What ～ means", substring = true)
+        fun state(said: String) = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, said)
+        row().performScrollTo().assert(state("Collapsed")).performClick()
+        row().assert(state("Expanded"))
     }
 }

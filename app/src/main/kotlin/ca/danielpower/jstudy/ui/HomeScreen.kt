@@ -33,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -64,6 +66,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
@@ -1418,28 +1422,40 @@ private fun RecentSection(d: Dashboard, vm: AppViewModel) {
 
 /**
  * Before any word, the week's kana as chips in plain ink, newest first (#1447): vermilion is for words and indigo
- * for grammar. Two lines at most, then +N, as the words' row does. Each opens the kana chart.
+ * for grammar. Two lines at most, then +N. The whole row is one button to the kana chart: a chip a kana was
+ * fifteen stops that all went there, each too small to tap (#1574).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RecentKana(kana: List<String>, onOpen: () -> Unit) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
+internal fun RecentKana(kana: List<String>, onOpen: () -> Unit) {
     val ink = MaterialTheme.colorScheme.onSurface
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val border = MaterialTheme.colorScheme.outlineVariant
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val measurer = rememberTextMeasurer()
-        val chipText = MaterialTheme.typography.bodyMedium.copy(fontFamily = Gothic)
-        val density = LocalDensity.current
-        val shown = if (expanded) kana.size else with(density) {
-            val chrome = (2 * 8 + 2 + 1).dp.toPx()
-            fun width(text: String) = measurer.measure(text, chipText).size.width + chrome
-            Recent.fitting(kana.map(::width), constraints.maxWidth.toFloat(), 6.dp.toPx(), RECENT_LINES) { hidden -> width("+$hidden") }
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (k in kana.take(shown)) Chip(k, "Kana", ink, border, onClick = onOpen)
-            if (shown < kana.size) Chip("+${kana.size - shown}", null, muted, border) { expanded = true }
-            if (expanded) Chip("Show less", null, muted, border) { expanded = false }
+    val said = "${kana.size} kana this week, open the Kana chart"
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .clip(WashiShape)
+            .clickable(role = Role.Button, onClick = onOpen)
+            .clearAndSetSemantics {
+                contentDescription = said
+                role = Role.Button
+                onClick { onOpen(); true }
+            }
+            .minimumInteractiveComponentSize(),
+    ) {
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val measurer = rememberTextMeasurer()
+            val chipText = MaterialTheme.typography.bodyMedium.copy(fontFamily = Gothic)
+            val shown = with(LocalDensity.current) {
+                val chrome = (2 * 8 + 2 + 1).dp.toPx()
+                fun width(text: String) = measurer.measure(text, chipText).size.width + chrome
+                Recent.fitting(kana.map(::width), constraints.maxWidth.toFloat(), 6.dp.toPx(), RECENT_LINES) { hidden -> width("+$hidden") }
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (k in kana.take(shown)) Chip(k, null, ink, border, onClick = null)
+                if (shown < kana.size) Chip("+${kana.size - shown}", null, muted, border, onClick = null)
+            }
         }
     }
 }
@@ -1479,14 +1495,15 @@ internal fun Chip(
     meaning: String? = null,
     spoken: AnnotatedString? = null,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit,
+    /** Null for a chip that's only part of a bigger button. */
+    onClick: (() -> Unit)?,
 ) {
     val style = MaterialTheme.typography.bodyMedium
     Column(
         modifier
             .background(background, WashiShape)
             .border(1.dp, border, WashiShape)
-            .clickable(role = Role.Button, onClick = onClick)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .then(if (kind != null) Modifier.semantics { stateDescription = kind } else Modifier)
             .then(if (spoken != null) Modifier.clearAndSetSemantics { this.text = spoken; stateDescription = kind.orEmpty() } else Modifier)
             .padding(horizontal = CHIP_PADDING, vertical = 3.dp),

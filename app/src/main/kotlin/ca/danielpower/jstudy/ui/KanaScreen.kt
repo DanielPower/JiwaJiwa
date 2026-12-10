@@ -509,7 +509,9 @@ private fun Options(q: KanaQuestion, step: KanaStep.Ask, onAnswer: (String) -> U
                             .clip(WashiShape)
                             .background(container)
                             .border(1.dp, if (answered) container else colors.outline, WashiShape)
-                            .semantics { if (state != null) stateDescription = state }
+                            // After a right answer the card says "Right" itself, and the state of the button
+                            // just tapped would say it again (#1574). After a miss both buttons say which they are.
+                            .semantics { if (state != null && step.result?.correct != true) stateDescription = state }
                             .clickable(role = Role.Button, onClickLabel = if (answered) "Go on" else null) {
                                 if (answered) onGoOn() else onAnswer(option)
                             },
@@ -665,7 +667,8 @@ private fun NewToday(rows: List<List<String>>, chart: KanaChart, onSay: (String)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         SectionLabel("New today", Modifier.padding(bottom = 2.dp))
         for (row in rows) {
-            ChartGrid(listOf(row), chart, onSay, columns = KanaCourse.chartColumns(row.first()))
+            // The heading has said they're new today, so each is just its kana and sound (#1574).
+            ChartGrid(listOf(row), chart, onSay, columns = KanaCourse.chartColumns(row.first()), saysStage = false)
         }
     }
 }
@@ -834,13 +837,13 @@ private fun ChartLessons(script: Script, onLesson: (KanaLesson) -> Unit) {
 }
 
 @Composable
-private fun ChartGrid(rows: List<List<String?>>, chart: KanaChart, onSay: (String) -> Unit, columns: Int = 5) {
+private fun ChartGrid(rows: List<List<String?>>, chart: KanaChart, onSay: (String) -> Unit, columns: Int = 5, saysStage: Boolean = true) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         for (row in rows) {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 for (n in 0 until columns) {
                     val unit = row.getOrNull(n)?.let { KanaCourse.unit(it) }
-                    Box(Modifier.weight(1f)) { if (unit != null) ChartCell(unit, chart, onSay) }
+                    Box(Modifier.weight(1f)) { if (unit != null) ChartCell(unit, chart, onSay, saysStage) }
                 }
             }
         }
@@ -848,7 +851,7 @@ private fun ChartGrid(rows: List<List<String?>>, chart: KanaChart, onSay: (Strin
 }
 
 @Composable
-private fun ChartCell(unit: KanaUnit, chart: KanaChart, onSay: (String) -> Unit) {
+private fun ChartCell(unit: KanaUnit, chart: KanaChart, onSay: (String) -> Unit, saysStage: Boolean) {
     val colors = MaterialTheme.colorScheme
     val stage = chart.state.stage(unit.text)
     val today = chart.state.isNewToday(unit.text, chart.today)
@@ -872,7 +875,7 @@ private fun ChartCell(unit: KanaUnit, chart: KanaChart, onSay: (String) -> Unit)
             .clip(WashiShape)
             .background(background)
             .border(1.dp, colors.outlineVariant, WashiShape)
-            .semantics { stateDescription = said }
+            .semantics { if (saysStage) stateDescription = said }
             .clickable(enabled = !unit.mark, role = Role.Button.takeIf { !unit.mark }) { onSay(unit.text) }
             .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
