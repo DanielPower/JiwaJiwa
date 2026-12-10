@@ -30,11 +30,12 @@
     "id": "da", "title": "だ / です", "title_en": "Is", "points": ["desu", "na"],
     "unmet": ["きれいな部屋", "きれい", "きれいだ", "高い", "多い", "高い。", "高いよ", "高いだ"],
     "unmet_why": "Class examples: how a な word like きれい and an い word like 高い take だ, shown before the stories bring them in.",
-    "summary": "だ ends a sentence that says what something is, among friends: 日本だ, it's Japan. Politely, it's です. A word like きれい takes な before a noun: きれいな部屋.",
+    "summary": "だ ends a sentence that says what something is, among friends: 日本だ, it's Japan. Politely, it's です.",
     "parts": [
       ["日本だ。", "It's Japan."],
       "だ comes last, like \"is\" at the end of the sentence.",
-      ["ついに、日本だ！", "Japan, at last!"]
+      ["ついに、日本だ！", "Japan, at last!"],
+      "A word like きれい takes な before a noun: きれいな部屋."
     ],
     "more": [
       "Friends often drop だ, and a question usually leaves it off: 成田？, Narita?",

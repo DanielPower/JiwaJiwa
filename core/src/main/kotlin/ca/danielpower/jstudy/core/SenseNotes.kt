@@ -214,5 +214,9 @@ object SenseNotes {
         1206050L to Note(0, listOf("to memorize", "to commit to memory", "to learn by heart", "to bear in mind", "to remember"), "also: to memorize", "to remember"), // 覚える
         // The dictionary's "(for the meal just served)" doesn't say when it's said.
         1410800L to Note(0, listOf("thank you (for the meal just served)"), "said before eating", "thank you"), // いただきます
+        // First-week cards in plainer English (#1600). 眠い's "somnolent" goes, with nothing to add, so its note is empty.
+        1529330L to Note(0, listOf("sleepy", "drowsy", "somnolent"), "", "sleepy; drowsy", "sleepy; drowsy"), // 眠い
+        // The stories use 好き as "like" (ゲーム好き？); the note is in English, as Japanese would give the card away.
+        1277450L to Note(0, listOf("liking", "being fond of", "to one's liking"), "as in: I like X", "liked; to like"), // 好き
     )
 }

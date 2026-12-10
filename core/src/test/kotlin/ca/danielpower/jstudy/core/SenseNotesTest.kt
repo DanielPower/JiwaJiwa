@@ -125,13 +125,15 @@ class SenseNotesTest {
 
     @Test
     fun `cards ask what the line that teaches them means, and name the other use`() {
-        // Skipped without the built dictionary, as StoryPathTest is (#1631, #1625).
+        // Skipped without the built dictionary, as StoryPathTest is (#1631, #1625, #1600).
         BundledStories.tools().let { tools ->
             val cards = mapOf(
                 1012480L to ("already; yet; by now (also: more, as in once more)" to "already; yet; by now"), // もう
                 1227560L to ("to rest; to have a break (also: to take a day off)" to "to rest; to have a break"), // 休む
                 1206050L to ("to remember (also: to memorize)" to "to remember"), // 覚える
                 1410800L to ("thank you (said before eating)" to "thank you"), // いただきます
+                1529330L to ("sleepy; drowsy" to "sleepy; drowsy"), // 眠い (#1600)
+                1277450L to ("liked; to like (as in: I like X)" to "liked; to like"), // 好き (#1600)
             )
             for ((id, card) in cards) {
                 assertEquals(card.first, tools.cardQuestion(id), "word $id's question")
