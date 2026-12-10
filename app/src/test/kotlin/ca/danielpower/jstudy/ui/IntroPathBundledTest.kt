@@ -346,7 +346,7 @@ class IntroPathBundledTest {
                     "$title" + (if (what.isNotEmpty()) " ($what)" else "") + or + waits
                 }
                 is NextUp.Review -> "Review ${next.due} due" + (if (next.backlog) " (reviews first)" else "") +
-                    (next.orRead?.let { " · or keep reading ${storyChapter(it.item)}" } ?: "") + waits
+                    (next.orRead?.let { " · or ${orKeepReadingLine(it)}" } ?: "") + waits
                 is NextUp.Done -> "Done for today" + (next.tomorrow?.let { " · ${storyChapter(it.item)} tomorrow" } ?: "") + waits
                 is NextUp.Waiting -> "Waiting · ${storyChapter(next.chapter)}"
                 NextUp.AllRead -> "All read"

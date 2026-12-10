@@ -1534,12 +1534,12 @@ class Repository internal constructor(
             )
         }
         val pace = pace(now)
-        val currentCandidate = current?.let { candidate(it, place) }
+        val currentCandidate = current?.let { candidate(it, place, path) }
         return Suggest.next(
             pace,
             due = pace.reviewsDue,
             current = currentCandidate,
-            nothingNew = nothingNew?.let { candidate(it, place) },
+            nothingNew = nothingNew?.let { candidate(it, place, path) },
             anyRead = chapters.any { it.read },
             daysAway = daysAway,
             overdue = pace.backlog && overdue(now),
@@ -1551,7 +1551,7 @@ class Repository internal constructor(
                 path[i].takeIf { s -> s.series.kind == StoryKind.FOUNDATION || s.series.kind == StoryKind.CORE || s.chapters.any { it.read || it.keptOpen } }
                     ?.first?.takeIf { c -> !c.ready && !c.warmUp }
             },
-            alongside = alongside?.let { candidate(it, place) },
+            alongside = alongside?.let { candidate(it, place, path) },
         ) to currentCandidate
     }
 
@@ -1613,7 +1613,7 @@ class Repository internal constructor(
     private fun resumed(chapters: List<ChapterEntry>, place: ReaderPlace?): ChapterEntry? =
         place?.let { p -> chapters.firstOrNull { it.ready && !it.read && it.story.id == p.storyId } }
 
-    private fun candidate(entry: ChapterEntry, place: ReaderPlace?) = Candidate(
+    private fun candidate(entry: ChapterEntry, place: ReaderPlace?, path: List<SeriesEntry>) = Candidate(
         entry,
         newWords = entry.gap.words.size,
         teachesGrammar = entry.newTopic != null,
@@ -1622,13 +1622,15 @@ class Repository internal constructor(
         pages = place?.takeIf { it.storyId == entry.story.id && pagesStillFit() }?.pages ?: 0,
         opened = place?.storyId == entry.story.id,
         added = entry.isNew,
+        storyRead = path.any { it.series.id == entry.series.id && it.readCount > 0 },
     )
 
     /** The chapter you left part way, as Home suggests finishing it: see [Suggest.unfinished]. */
     private fun unfinished(): Candidate<ChapterEntry>? {
         val place = readerPlace()
         // A warm-up adds no words to review, so the Review tab doesn't wait on one.
-        return Suggest.unfinished(resumed(storyPath().flatMap { it.chapters }, place)?.takeIf { !it.warmUp }?.let { candidate(it, place) })
+        val path = storyPath()
+        return Suggest.unfinished(resumed(path.flatMap { it.chapters }, place)?.takeIf { !it.warmUp }?.let { candidate(it, place, path) })
     }
 
     /** The first warm-up not read yet, once one has been: Review's button names it rather than "your first story" (#1229). */

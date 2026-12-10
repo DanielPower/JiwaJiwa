@@ -71,6 +71,16 @@ class KanaCardTest {
     }
 
     @Test
+    fun `under reviews, a story not yet begun is one to start, named with its story (#1485)`() {
+        val letter1 = chapter("The Letter", 1)
+        assertEquals("start The Letter 1", orKeepReadingLine(letter1))
+        assertEquals("start Ramen Night", orKeepReadingLine(chapter("Ramen Night", 1, chapters = 1)))
+        // A chapter of it read, or this one left part way: it's begun.
+        assertEquals("keep reading Arrival 9", orKeepReadingLine(arrival9.copy(storyRead = true)))
+        assertEquals("keep reading The Letter 1", orKeepReadingLine(letter1.copy(opened = true)))
+    }
+
+    @Test
     fun `the done card names tomorrow's chapter with its story (#1401)`() {
         assertEquals("Arrival 9 tomorrow", doneTomorrow(NextUp.Done(arrival9)))
         assertEquals("Warm-up 4 tomorrow", doneTomorrow(NextUp.Done(chapter("kana-prologue", 4, chapters = 5, prologue = true))))

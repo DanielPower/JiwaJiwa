@@ -125,7 +125,7 @@ class HomeTest {
         assertFalse(BranchMention.fits(NextUp.Read(ch5, ReadKind.NEXT, orReview = 6), kanaLeads = false))
         assertFalse(BranchMention.fits(read(ReadKind.NEXT), kanaLeads = true))
         assertFalse(BranchMention.fits(read(ReadKind.NOTHING_NEW), kanaLeads = false))
-        // The reviews card keeps its own "or keep reading" line.
+        // The reviews card keeps its own "or" line, to start or keep reading.
         assertFalse(BranchMention.fits(NextUp.Review(80, backlog = true, orRead = ch5), kanaLeads = false))
         assertFalse(BranchMention.fits(NextUp.Done(ch5), kanaLeads = false))
         assertFalse(BranchMention.fits(NextUp.AllRead, kanaLeads = false))

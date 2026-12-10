@@ -22,6 +22,8 @@ data class Candidate<out T>(
      * yet ([AddedChapters]), or moved into a story after you'd passed it ([StoryCatalog.movedPast]).
      */
     val added: Boolean = false,
+    /** Whether you've read any chapter of its story. */
+    val storyRead: Boolean = false,
 )
 
 enum class ReadKind {
