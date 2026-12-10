@@ -1,33 +1,6 @@
 package ca.danielpower.jstudy.ui
 
-import android.app.Application
-import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.view.View
-import android.os.Looper
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
-import androidx.test.core.app.ApplicationProvider
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.FuriganaMode
 import ca.danielpower.jstudy.core.ChapterEntry
@@ -48,16 +21,11 @@ import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.data.BundledAssets
 import ca.danielpower.jstudy.data.Dashboard
-import ca.danielpower.jstudy.data.Dictionary
-import ca.danielpower.jstudy.data.DictionaryInstall
-import ca.danielpower.jstudy.data.ProgressStore
 import ca.danielpower.jstudy.data.Repository
 import ca.danielpower.jstudy.data.StoryReading
 import java.io.File
 import kotlin.math.abs
-import kotlin.math.roundToInt
 import kotlin.random.Random
-import java.time.Duration
 import java.util.TimeZone
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -67,7 +35,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -103,7 +70,7 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(RobolectricTestRunner::class)
 // For the end pages (Setup.endPages): a small phone, and real text sizes to measure.
-@Config(qualifiers = "w360dp-h640dp-xxhdpi")
+@Config(qualifiers = END_PHONE)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class IntroPathBundledTest {
     private class Setup(
@@ -176,74 +143,26 @@ class IntroPathBundledTest {
 
     /**
      * Every prologue and foundation chapter's end page the walk met (kana prologue through New Housemate, or through
-     * Kenta's Village with -PendPages=all), as the from-zero learner first saw it (#1495), drawn in the real reader on a
-     * small phone at text size 1.0 and 2.0:
-     * 360 × 640 dp, less a 24 dp status bar and a 48 dp three-button navigation bar, as the reader sits inside
-     * safeDrawing, in the app's own font. Each is a line naming the chapter, the text size and how far below the fold
-     * its main button sits; [KNOWN_END] keeps filed ones from failing until they're fixed.
-     *
-     * What counts as seen: the page's main button (Next, or Review or "Good for today" when that leads) whole on the
-     * first screen, unscrolled. Either the button in place lies wholly inside the scrolling page's view, or, when it
-     * doesn't, its pinned copy ([END_PINNED]) is there and lies wholly above the bottom of the screen, with at least
-     * [MIN_PAGE] dp of the page still in view above it, so the summary isn't left a strip too thin to read. Nothing
-     * else is asked of the pinned copy: it's the same button, laid out under the page rather than over it, so it covers
-     * nothing. A page with no main button at all is a miss too. A second button under a leading Review isn't asked to fit.
+     * Kenta's Village with -PendPages=all), as the from-zero learner first saw it (#1495), drawn at text size 1.0 and
+     * 2.0 and held to [EndPageGuard]'s rule. Each miss is a line naming the chapter, the text size and how far below
+     * the fold its main button sits; [KNOWN_END] keeps filed ones from failing until they're fixed. A miss's screen is
+     * saved to app/build/end-pages.
      *
      * The walk's learner never reaches the day's new-word limit (three chapters a day stay under it), so a few of the
      * pages are drawn again with the limit reached, as the soft stop: the reason line, "Good for today", then Next
      * outlined (#1487, #1503). They're held to the same rule, must really show "Good for today" as their main button,
      * and finding none to draw is a miss.
-     *
-     * Text size 2.0 is a linear font scale here; Android 14 and up grow large text less than that, so real phones
-     * draw it smaller and this errs on the safe side.
-     *
-     * One composition draws them all, its state swapped from page to page, which keeps it to a few seconds. A miss's
-     * screen is saved to app/build/end-pages.
      */
     private fun endPageMisses(walk: Walk): List<String> {
         if (walk.endsLeft.isNotEmpty()) return listOf("the walk didn't reach ${walk.endsLeft.joinToString()} by day $END_DAYS")
-        val vm = walk.viewModel
-        var shown by mutableStateOf<Screen.StoryReader?>(null)
-        var scale by mutableFloatStateOf(1f)
-        var view: View? = null
-        compose.setContent {
-            view = LocalView.current
-            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
-                JStudyTheme(ThemeMode.LIGHT) {
-                    WithAppFonts {
-                        Box(Modifier.size(SCREEN_WIDTH.dp, SCREEN_HEIGHT.dp)) { shown?.let { StoryReaderScreen(it, vm) } }
-                    }
-                }
-            }
-        }
-        val d = ApplicationProvider.getApplicationContext<Context>().resources.displayMetrics.density
-        fun top(n: SemanticsNode) = n.positionInRoot.y / d
-        fun bottom(n: SemanticsNode) = (n.positionInRoot.y + n.size.height) / d
+        val guard = EndPageGuard(compose, walk.viewModel)
         val misses = mutableListOf<String>()
         val stops = softStops(walk.ends)
         if (stops.isEmpty()) misses += "no end page could be drawn as the day's soft stop (#1503)"
         val pages = walk.ends.map { (name, end) -> EndPage(name, end) } + stops
         for (size in listOf(1f, 2f)) {
             for ((name, end, stop) in pages) {
-                compose.runOnIdle {
-                    scale = size
-                    shown = end
-                }
-                compose.waitForIdle()
-                fun one(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()
-                val page = one(END_PAGE)
-                val main = one(END_MAIN)
-                val pinned = one(END_PINNED)
-                val stopShown = !stop || compose.onAllNodes(hasText(GOOD_FOR_TODAY) and hasAnyAncestor(hasTestTag(END_MAIN)), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-                val miss = when {
-                    !stopShown -> "its main button isn't \"$GOOD_FOR_TODAY\" at the day's new-word limit"
-                    page == null || (main == null && pinned == null) -> "no main button"
-                    main != null && top(main) >= top(page) && bottom(main) <= bottom(page) -> continue
-                    pinned != null && bottom(pinned) > SCREEN_HEIGHT -> "its main button is ${(bottom(pinned) - SCREEN_HEIGHT).roundToInt()} dp below the fold"
-                    pinned != null && bottom(page) - top(page) < MIN_PAGE -> "only ${(bottom(page) - top(page)).roundToInt()} dp of page left above the pinned button"
-                    pinned != null -> continue
-                    else -> "its main button is ${(bottom(main!!) - bottom(page)).roundToInt()} dp below the fold"
-                }
+                val miss = guard.miss(end, size, stop) ?: continue
                 val id = end.reading.story.pathId
                 val key = if (stop) "$id@$size@stop" else "$id@$size"
                 val what = "$name ($id)${if (stop) " at the day's new-word limit" else ""} at text size $size: $miss"
@@ -254,16 +173,7 @@ class IntroPathBundledTest {
                 }
                 misses += what
                 // The first few only: each takes a second or two.
-                if (misses.size <= END_SHOT_COUNT) {
-                    runCatching {
-                        // Drawn straight from the view: Robolectric's PixelCopy, under captureToImage, never finishes.
-                        val v = view!!
-                        val px = (d * SCREEN_WIDTH).roundToInt() to (d * SCREEN_HEIGHT).roundToInt()
-                        val shot = Bitmap.createBitmap(px.first, px.second, Bitmap.Config.ARGB_8888)
-                        v.draw(Canvas(shot))
-                        File(END_SHOTS, "${id.replace('/', '_')}-$size${if (stop) "-stop" else ""}.png").apply { parentFile!!.mkdirs() }.outputStream().use { shot.compress(Bitmap.CompressFormat.PNG, 100, it) }
-                    }.onFailure { println("no screenshot of $id at $size: $it") }
-                }
+                if (misses.size <= END_SHOT_COUNT) guard.save("${id.replace('/', '_')}-$size${if (stop) "-stop" else ""}")
             }
         }
         println("drew ${walk.ends.size} end pages, and ${stops.size} again as the soft stop, at 2 text sizes, up to ${walk.ends.lastOrNull()?.first}")
@@ -410,26 +320,10 @@ class IntroPathBundledTest {
             return setup.stories.all { it in finishedOn }
         }
 
-        /** A fresh install: the built dictionary copied in as on a first run, and the bundled stories. */
         private fun install() {
-            val context: Context = ApplicationProvider.getApplicationContext()
-            context.deleteDatabase(ProgressStore.NAME)
-            context.deleteDatabase(Dictionary.NAME)
-            BundledAssets.dictionary.copyTo(context.getDatabasePath(Dictionary.NAME), overwrite = true)
-            val identity = Dictionary.identity(
-                bundled = { context.assets.open("databases/${Dictionary.IDENTITY}").bufferedReader().use { it.readText() } },
-                updatedAt = { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime },
-            )
-            context.getSharedPreferences("dictionary", Context.MODE_PRIVATE).edit().putString(DictionaryInstall.COPIED, identity).commit()
-            repo = Repository(context, { name ->
-                if (name.startsWith("stories/")) File(BundledAssets.stories, name.removePrefix("stories/")).inputStream() else context.assets.open(name)
-            }, Random(1267))
-            Repository::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, repo)
-            vm = ViewModelProvider(viewModels, object : ViewModelProvider.Factory {
-                @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                    AppViewModel(ApplicationProvider.getApplicationContext<Application>(), SavedStateHandle()) as T
-            })[AppViewModel::class.java]
+            val app = bundledApp(viewModels, Random(1267))
+            repo = app.first
+            vm = app.second
             vm.clock = { t }
         }
 
@@ -968,38 +862,9 @@ class IntroPathBundledTest {
 
         // ------------------------------------------------------------ waiting
 
-        /**
-         * Waits until the view model's taps' work has all run ([AppViewModel.busy]). It doesn't wait for work the view
-         * model posts to the main thread for later, as the end page's summary after the stamp: [await] that.
-         */
-        private fun settle() {
-            val until = System.nanoTime() + 30_000_000_000L
-            while (true) {
-                shadowOf(Looper.getMainLooper()).idle()
-                if (!vm.busy) {
-                    shadowOf(Looper.getMainLooper()).idle()
-                    if (!vm.busy) return
-                }
-                if (System.nanoTime() > until) throw AssertionError("$where: the view model's work didn't settle, on ${vm.screen.value}")
-                Thread.sleep(1)
-            }
-        }
+        private fun settle() = vm.settle(where)
 
-        /**
-         * Waits for the view model's next screen of type [T] that passes [also], running the main looper (the end
-         * page's summary waits there for the stamp) while its taps' work runs on IO threads.
-         */
-        private inline fun <reified T : Screen> await(what: String, crossinline also: (T) -> Boolean = { true }): T {
-            val until = System.nanoTime() + 30_000_000_000L
-            while (true) {
-                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50))
-                val s = vm.screen.value
-                if (s is T && also(s)) return s
-                if (T::class == Screen::class && vm.limit.value != null) return s as T
-                if (System.nanoTime() > until) throw AssertionError("$where: waited for $what, still on $s")
-                Thread.sleep(1)
-            }
-        }
+        private inline fun <reified T : Screen> await(what: String, crossinline also: (T) -> Boolean = { true }): T = vm.await(where, what, also)
     }
 
     private companion object {
@@ -1014,14 +879,8 @@ class IntroPathBundledTest {
         // The day by which the walk has read every story whose end pages are drawn (#1495).
         const val END_DAYS = 120
         val END_KINDS = setOf(StoryKind.PROLOGUE, StoryKind.FOUNDATION)
-        // A small phone's reader: 360 × 640 dp, less the status bar (24 dp) and three-button navigation (48 dp).
-        const val SCREEN_WIDTH = 360
-        const val SCREEN_HEIGHT = 640 - 24 - 48
-        // The least of the end page left in view above its pinned button: about a quarter of that screen.
-        const val MIN_PAGE = 120f
         // How many of the shortest end pages, and of the longest, are drawn again as the soft stop (#1503).
         const val STOP_PAGES = 3
-        val END_SHOTS = File("build/end-pages")
         const val END_SHOT_COUNT = 8
         // A word crosses mastery 40 about day 4 with its reading shown, and its English → Japanese card frees it the
         // next day; failing that, a hold lets go a week on (#1415). Lesson Planner's day.
