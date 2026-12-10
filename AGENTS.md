@@ -1198,7 +1198,11 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   to you, not ones met in another chapter you've read.
 - Pace (`Pace` in `core/Session.kt`, `Repository.pace`): a soft daily limit, a guide ("about 20 new words a day", never a cap; #876) on new words
   started (`newPerDay`, default 20, from the rollover hour), and a
-  review nudge (`reviewNudge`, default 50 due, 0 for off). "I know this",
+  day's length (`dayMinutes`, Settings' "About how long a day", default 20
+  minutes, 0 for off; until #1655 "Suggest catching up at", 50 due): reviews
+  due that would take half of it at Home's rates lead (`Pace.backlog`, about
+  50 cards), and at the day's stop Home's card is the stop's reviews even past
+  that (#1655). "I know this",
   Renshuu imports and reading-level pre-fill (Daniel,
   2026-10-18) date a word started that day but don't count against the
   limit: the card's `start_source` (`StartSource`) says how it began, and
@@ -1249,15 +1253,21 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   with nothing to tap (#1639); at the new-word stop its card then leads with the
   reason, "22 new words is enough for one day.", before any kana check time.
   When reviews lead the end page, its quiet "or read … · Easy read" link is as
-  before. A day of reviews stops
-  it too (#1611): once today's word-card answers reach one and a half
-  times the review nudge (`Pace.reviewsTookDay`, 75 at the default 50; off
-  at 0), the same stop comes before a chapter with new words (an easy read
-  isn't held back by it, though once the stop has come it holds, #1620), with "You've done a full day of reviews (75
-  answers). The next chapter will keep for tomorrow." on the end page (Lesson Planner). Home's line under
+  before. The day's time used stops
+  it too (#1611, #1655): once today's kana, word cards and reading take the
+  day's minutes (`Pace.reviewsTookDay`, 20 by default; off at 0), at Home's
+  rates (`SittingPace.spent`; reading isn't timed, so each chapter finished
+  today counts 9 s a counted word, `READ_SECONDS_PER_WORD`), the same stop
+  comes before a chapter with new words (an easy read isn't held back by it,
+  though once the stop has come it holds, #1620). Never on a day with nothing
+  read, however heavy its reviews: Jiwa Jiwa is reading-first (JWJ
+  Orchestrator, #1655). "You've done a full day of reviews. The next chapter
+  will keep for tomorrow." on the end page (Lesson Planner). Home's line under
   its card names the same reason as the end page (`DayStop.reason`, #1649): new words when Next would pass
-  the guide, even after a full day of reviews; reviews when they stopped it and Next fits, even at the
-  limit ("75 review answers today, every review done"). Nothing is ever
+  the guide, even after a full day; the day's time when it stopped it and Next fits, even at the
+  limit ("A full day of reviews, every review done"), its reviews card then headed "Nearly done"
+  (#1663). Under Good for today Home offers the next chapter as a quiet link after any easy read,
+  as the end page does (#1661). Nothing is ever
   locked by it. The meter reads "5 of about 20 words today" within the guide and "40 new words today" past it, never "40 of 20" (`Pace.todayLine`); the Read tab's heading for chapters with nothing new is "Easy reads" and Home's card "Next · Easy read", so neither contradicts "That's 21 new today" above it. An open chapter with nothing new is called "Easy read" everywhere it's labelled: Home, the Read cards, the story page, the end page's links and the reader's empty pane (#1131, JWJ Orchestrator); only a line under a grammar lesson says "no new words".
   Unlocked production cards in reviews fill what's left of the limit.
 - The path starts at the first chapter with something new to you: a word

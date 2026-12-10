@@ -23,6 +23,7 @@ import ca.danielpower.jstudy.core.SittingPace
 import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.StopLead
 import ca.danielpower.jstudy.core.StopReason
+import ca.danielpower.jstudy.core.StudySettings
 import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.data.BundledAssets
@@ -220,11 +221,11 @@ class IntroPathBundledTest {
     private fun writeLoad(loads: List<Walk.DayLoad>, broke: Throwable?, seconds: Double) {
         val pace = SittingPace.DEFAULT
         fun min(s: Double) = "%.1f".format(s / 60)
-        val head = listOf("day", "due", "card answers", "card wrong", "card min", "kana answers", "kana min", "review min", "new words", "chapters", "characters")
+        val head = listOf("day", "due", "card answers", "card wrong", "card min", "kana answers", "kana min", "review min", "app min", "stop", "new words", "chapters", "characters")
         val rows = loads.map { l ->
             val cards = l.cardAnswers * pace.cardSeconds
             val kana = l.kanaAnswers * pace.kanaSeconds + l.kanaSets * SittingPace.SET_PAGES_SECONDS
-            listOf("${l.day}", "${l.due}", "${l.cardAnswers}", "${l.cardWrong}", min(cards), "${l.kanaAnswers}", min(kana), min(cards + kana), "${l.newWords}", "${l.chapters}", "${l.characters}")
+            listOf("${l.day}", "${l.due}", "${l.cardAnswers}", "${l.cardWrong}", min(cards), "${l.kanaAnswers}", min(kana), min(cards + kana), "%.1f".format(l.appMinutes), l.stop?.name?.lowercase()?.replace('_', ' ') ?: "", "${l.newWords}", "${l.chapters}", "${l.characters}")
         }
         val dir = File(LOAD_OUT).apply { mkdirs() }
         File(dir, "review-load.csv").writeText((listOf(head) + rows).joinToString("") { it.joinToString(",").replace(" ", "_") + "\n" })
@@ -232,7 +233,8 @@ class IntroPathBundledTest {
             append("# Review load over a from-zero learner's first $LOAD_DAYS days (#1412)\n\n")
             append("One learner (Neither kana, no level) reading to each day's stop, every fifth card Wrong and one miss in each new kana set. ")
             append("\"due\" is Home's count before the day's first sitting; answers count re-asks; minutes are at Home's default rates ")
-            append("(%.1f s a card answer, %.1f s a kana question, %.0f s a new kana set's pages). The walk took %.0f s.\n\n".format(pace.cardSeconds, pace.kanaSeconds, SittingPace.SET_PAGES_SECONDS, seconds))
+            append("(%.1f s a card answer, %.1f s a kana question, %.0f s a new kana set's pages); \"app min\" is the whole day as the app counts it, at the learner's measured pace and with each chapter read at %.0f s a counted word, ".format(pace.cardSeconds, pace.kanaSeconds, SittingPace.SET_PAGES_SECONDS, SittingPace.READ_SECONDS_PER_WORD))
+            append("which once something's read stops the day at %d minutes (#1655), and \"stop\" says which stop came first. The walk took %.0f s.\n\n".format(StudySettings().dayMinutes, seconds))
             broke?.let { append("**The walk broke off after day ${loads.lastOrNull()?.day ?: 0}:** ${it.toString().lines().first()}\n\n") }
             append("| ${head.joinToString(" | ")} |\n|${head.joinToString("") { "---|" }}\n")
             for (r in rows) append("| ${r.joinToString(" | ")} |\n")
@@ -382,6 +384,8 @@ class IntroPathBundledTest {
         // The first days' walk ([Setup.firstDays]): where today's soft stop first showed, whether Home and a finish page
         // each showed it, what's been read past it, the last chapter read, and the day katakana began.
         private var stopSince: String? = null
+        // Why today's stop first showed ([StopReason], #1655): the first days' transcripts and the review-load gauge say it.
+        private var stopWhy: StopReason? = null
         private var homeStop = false
         private var endStop = false
         // Whether today's stop is the warm-ups' (kana), not the new words' or reviews': only then may a finish page
@@ -429,6 +433,9 @@ class IntroPathBundledTest {
             var newWords = 0
             var chapters = 0
             var characters = 0
+            /** Why the day's stop came ([stopWhy]), and the minutes today's practice took as the app counts them (#1655). */
+            var stop: StopReason? = null
+            var appMinutes = 0.0
         }
 
         /** The gauge's days, one each ([Setup.gauge]). */
@@ -450,6 +457,7 @@ class IntroPathBundledTest {
             while (setup.firstDays?.let { day <= it } ?: (day <= DAYS && !pathRead())) {
                 chaptersToday = 0
                 stopSince = null
+                stopWhy = null
                 homeStop = false
                 endStop = false
                 warmUpStop = false
@@ -596,7 +604,15 @@ class IntroPathBundledTest {
             val clear = kana.toLearn.count { kana.stage(it) == KanaStage.CLEAR }
             val words = repo.wordStatuses().values.count { it.state != CardState.NEW }
             line("  End of day $day: " + listOfNotNull("kana $learning learning, $clear clear".takeIf { kana.toLearn.isNotEmpty() }, "$words words started").joinToString("; "))
-            if (setup.firstDays != null) firstDayChecks(kana)
+            if (setup.firstDays != null) {
+                val pace = repo.pace(t)
+                line("  Stop: ${stopWhy?.name?.lowercase() ?: "none"}; %.1f minutes of practice today".format(pace.minutesToday))
+                load?.let {
+                    it.stop = stopWhy
+                    it.appMinutes = pace.minutesToday
+                }
+                firstDayChecks(kana)
+            }
         }
 
         /**
@@ -637,7 +653,16 @@ class IntroPathBundledTest {
             if (homeShowsStop(d)) {
                 homeStop = true
                 if (d.warmUpsDone != null) warmUpStop = true
-                if (stopSince == null) stopSince = "Home, after $lastRead"
+                if (stopSince == null) {
+                    stopSince = "Home, after $lastRead"
+                    val next = d.next
+                    stopWhy = when {
+                        d.warmUpsDone != null -> StopReason.WARM_UPS
+                        next is NextUp.Done -> d.pace.today(next.tomorrow?.newWords ?: 0).reason
+                        next is NextUp.Review -> if (!next.nextWouldPass && d.pace.reviewsTookDay) StopReason.REVIEWS else StopReason.NEW_WORDS
+                        else -> null
+                    }
+                }
             } else if (stopSince != null && !(warmUpStop && nothingToStop(d.next))) {
                 // After the words' or reviews' stop, Home keeps Good for today with a 0-word chapter as its "or" line
                 // (#1620); leading with that chapter is what the hold fixed.
@@ -669,9 +694,9 @@ class IntroPathBundledTest {
             else -> null
         }
 
-        /** Which reason a line gives: today's reviews ("75 review answers today", "a full day of reviews") or new words. */
+        /** Which reason a line gives: the day's time ("A full day of reviews", #1655) or new words. */
         private fun saidReason(line: String): StopReason? = when {
-            "review answers" in line || "full day of reviews" in line -> StopReason.REVIEWS
+            "full day of reviews" in line.lowercase() -> StopReason.REVIEWS
             "new word" in line -> StopReason.NEW_WORDS
             else -> null
         }
@@ -694,7 +719,10 @@ class IntroPathBundledTest {
                 endReason = end.pace?.today(words)?.line?.takeIf { go?.warmUpsDone == null }?.let(::saidReason)
                 endStop = true
                 if (go?.warmUpsDone != null) warmUpStop = true
-                if (stopSince == null) stopSince = "the finish page of $id"
+                if (stopSince == null) {
+                    stopSince = "the finish page of $id"
+                    stopWhy = if (go?.warmUpsDone != null) StopReason.WARM_UPS else end.pace?.today(words)?.reason
+                }
                 // As drawn: "Good for today" (or reviews, past the nudge) is the main button, and at the words' or
                 // reviews' stop Next is still there under it, never taken away (#1487, #1620): outlined, or a quiet link
                 // under the easy read's button, or that button itself when Next is the easy read (#1634). The warm-ups'
@@ -813,7 +841,7 @@ class IntroPathBundledTest {
                 is NextUp.Review -> "Review ${next.due} due" + (if (next.backlog) " (reviews first)" else "") +
                     (next.orRead?.let { " · or ${orKeepReadingLine(it)}" } ?: "") + waits
                 is NextUp.Done -> "Good for today" + (next.tomorrow?.let { " · ${storyChapter(it.item)} tomorrow" } ?: "") +
-                    (next.orRead?.let { " · ${doneLineUnder(it)}" } ?: "") + waits
+                    (doneLineUnder(next)?.let { " · " + it.replace("\n", " · ") } ?: "") + waits
                 is NextUp.Waiting -> "Waiting · ${storyChapter(next.chapter)}"
                 NextUp.AllRead -> "All read"
             }
@@ -1155,7 +1183,10 @@ class IntroPathBundledTest {
                         out.practised += q.unit.text
                         if (wrong) out.missed++
                         if ((answered.step as KanaStep.Ask).result?.correct != !wrong) problem("kana ${q.unit.text} answered ${if (wrong) "wrong" else "right"} was marked otherwise")
-                        t += if (wrong) 3_000 else 600
+                        // At Home's first rates ([SittingPace.DEFAULT]): about 4 s a kana, 5 s more to read a miss's answer, so
+                        // the time today's practice took, which can stop the day (#1655), is a beginner's. The question's
+                        // own 1.5 s keeps it quick (KanaRules' 3 s).
+                        t += if (wrong) 7_500 else 2_500
                         vm.nextKana()
                         settle()
                         s = vm.screen.value
@@ -1212,9 +1243,10 @@ class IntroPathBundledTest {
                         t += 3_000
                         vm.reveal()
                         val revealed = vm.screen.value
-                        t += 2_000
                         reviewAnswers++
                         val ok = reviewAnswers % 5 != 0
+                        // About 10 s a card, 5 s more for a Wrong, as Home's first rates are (#1655).
+                        t += if (ok) 7_000 else 12_000
                         if (ok) right++ else wrong++
                         load?.let {
                             it.cardAnswers++

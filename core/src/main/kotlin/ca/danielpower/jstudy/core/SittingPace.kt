@@ -34,6 +34,15 @@ data class SittingPace(
         return kanaSeconds(kana) + (words * perWord + ahead) * cardSeconds
     }
 
+    /**
+     * Seconds a day's study took at these rates: [kanaAnswers] kana questions, [cardAnswers] word-card answers,
+     * [sets] new kana sets' pages, the same rates as a sitting's estimate ([seconds]), and [readWords] counted words
+     * read in the chapters finished ([READ_SECONDS_PER_WORD]), for the day's stop ([Pace.reviewsTookDay], #1655). A
+     * miss is in each answer's mean time already.
+     */
+    fun spent(kanaAnswers: Int, cardAnswers: Int, sets: Int = 0, readWords: Int = 0): Double =
+        kanaAnswers * kanaSeconds + cardAnswers * cardSeconds + sets * SET_PAGES_SECONDS + readWords * READ_SECONDS_PER_WORD
+
     /** [seconds] in whole minutes, rounded up and at least one. */
     fun minutes(kana: KanaCounts?, words: Int, cards: CardsDue = CardsDue()): Int =
         maxOf(1, ceil(seconds(kana, words, cards) / 60).toInt())
@@ -99,6 +108,13 @@ data class SittingPace(
          * checks, so the gap before a set's first answer isn't theirs.
          */
         const val SET_PAGES_SECONDS = 60.0
+
+        /**
+         * Seconds a counted word of a chapter takes a beginner to read, its pages, lookups and English included: the app
+         * doesn't time reading, so the day's stop estimates it (#1655). JWJ Student's modelled reading (1.2 s a
+         * character and 10 s a page) came to 9.6 s a word over days 22 to 30, The Share House 17 to Summer to Snow 9.
+         */
+        const val READ_SECONDS_PER_WORD = 9.0
 
         /** Reading a missed kana's right answer, on top of the question's own time. */
         const val MISS_SECONDS = 5.0

@@ -279,6 +279,9 @@ data class KanaState(
     fun isNewToday(text: String, today: Long): Boolean =
         stage(text) != KanaStage.CLEAR && progress[text]?.introducedDay == today
 
+    /** How many sets had a kana first practised on [day], each with its pages read ([SittingPace.SET_PAGES_SECONDS]). */
+    fun setsOn(day: Long): Int = sets.count { set -> set.kana.any { progress[it]?.introducedDay == day } }
+
     /**
      * [today]'s new kana in the course's order, laid out as the chart's rows: a set to a row, a set of
      * combinations (きゃ きゅ きょ しゃ しゅ しょ) three to a row.

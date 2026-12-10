@@ -25,29 +25,34 @@ class KnownWordsLineTest {
 
     @Test
     fun `Home's reviews card says that's today's new words only at the limit`() {
-        assertEquals("The next chapter would take you past today's new words", reviewsLine(Pace(17, 20, 5, 50), nextWouldPass = true, StopReason.NEW_WORDS))
-        assertEquals("That's today's new words", reviewsLine(Pace(20, 20, 5, 50), nextWouldPass = true, StopReason.NEW_WORDS))
+        assertEquals("The next chapter would take you past today's new words", reviewsLine(Pace(17, 20, 5, 20), nextWouldPass = true, StopReason.NEW_WORDS))
+        assertEquals("That's today's new words", reviewsLine(Pace(20, 20, 5, 20), nextWouldPass = true, StopReason.NEW_WORDS))
     }
 
     @Test
-    fun `after a day of reviews, Home's lines name the answers, not new words`() {
-        // #1611: 75 answers, one and a half times a nudge of 50, short of the day's new words.
-        val reviewed = Pace(4, 20, 3, 50, reviewedToday = 75)
-        assertEquals("75 review answers today, a few back for another look", reviewsLine(reviewed, nextWouldPass = false, StopReason.REVIEWS))
-        assertEquals("75 review answers today, every review done", doneLine(reviewed.copy(reviewsDue = 0), StopReason.REVIEWS))
+    fun `after a day of reviews, Home's lines say so, not new words`() {
+        // #1611: 21 minutes of kana, cards and reading, past a 20-minute day, short of the day's new words (#1655).
+        val reviewed = Pace(4, 20, 3, 20, minutesToday = 21.0, readToday = true)
+        assertEquals("A full day of reviews, a few back for another look", reviewsLine(reviewed, nextWouldPass = false, StopReason.REVIEWS))
+        assertEquals("A full day of reviews, every review done", doneLine(reviewed.copy(reviewsDue = 0), StopReason.REVIEWS))
+        // Its heading is about the reviews too, not the day's new words (#1663).
+        assertEquals("Nearly done", reviewsTag(reviewed, nextWouldPass = false, StopReason.REVIEWS))
+        assertEquals("Nearly done", reviewsTag(reviewed, nextWouldPass = false, null))
+        assertEquals("4 new words today", reviewsTag(reviewed, nextWouldPass = true, StopReason.NEW_WORDS))
+        assertEquals("4 new words today", reviewsTag(reviewed.copy(readToday = false), nextWouldPass = false, null))
         // The new-word stop keeps its own lines.
         assertEquals("The next chapter would take you past today's new words", reviewsLine(reviewed.copy(newToday = 18), nextWouldPass = true, StopReason.NEW_WORDS))
-        assertEquals("20 new words, every review done", doneLine(Pace(20, 20, 0, 50, reviewedToday = 75), StopReason.NEW_WORDS))
-        assertEquals("4 new words, every review done", doneLine(Pace(4, 20, 0, 50), StopReason.NEW_WORDS))
+        assertEquals("20 new words, every review done", doneLine(Pace(20, 20, 0, 20, minutesToday = 21.0, readToday = true), StopReason.NEW_WORDS))
+        assertEquals("4 new words, every review done", doneLine(Pace(4, 20, 0, 20), StopReason.NEW_WORDS))
     }
 
     @Test
     fun `with no chapter to stop before, Home's reviews line names the reviews that took the day, else the new words`() {
         // #1666: reviews leading with no chapter left to offer carry no stop reason; the line still names what filled the day.
-        assertEquals("75 review answers today, a few back for another look", reviewsLine(Pace(4, 20, 3, 50, reviewedToday = 75), nextWouldPass = false, null))
-        assertEquals("That's today's new words", reviewsLine(Pace(20, 20, 3, 50, reviewedToday = 75), nextWouldPass = false, null))
+        assertEquals("A full day of reviews, a few back for another look", reviewsLine(Pace(4, 20, 3, 20, minutesToday = 21.0, readToday = true), nextWouldPass = false, null))
+        assertEquals("That's today's new words", reviewsLine(Pace(20, 20, 3, 20, minutesToday = 21.0, readToday = true), nextWouldPass = false, null))
         // At the limit the new words win over the reviews unless the stop says reviews (#1649).
-        assertEquals("75 review answers today, a few back for another look", reviewsLine(Pace(20, 20, 3, 50, reviewedToday = 75), nextWouldPass = false, StopReason.REVIEWS))
+        assertEquals("A full day of reviews, a few back for another look", reviewsLine(Pace(20, 20, 3, 20, minutesToday = 21.0, readToday = true), nextWouldPass = false, StopReason.REVIEWS))
     }
 }
 

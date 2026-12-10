@@ -13,7 +13,7 @@ import org.junit.Test
 class SavedKeysTest {
     private val expected = mapOf(
         "DAILY_NEW" to "daily_new",
-        "REVIEW_NUDGE" to "review_nudge",
+        "DAY_MINUTES" to "day_minutes",
         "REVIEW_CAP" to "review_cap",
         "ROLLOVER_HOUR" to "rollover_hour",
         "DAYS_AHEAD" to "days_ahead",
@@ -70,6 +70,7 @@ class SavedKeysTest {
         "RETIRED_SPEECH_NARRATOR" to "speech_narrator",
         "RETIRED_NEW_KANA_PER_DAY" to "new_kana_per_day",
         "RETIRED_START_LEVEL" to "start_level",
+        "RETIRED_REVIEW_NUDGE" to "review_nudge",
     )
 
     private val actual: Map<String, String> = SavedKeys::class.java.declaredFields

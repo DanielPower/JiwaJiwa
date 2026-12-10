@@ -101,16 +101,16 @@ class ReadRowsTest {
 
     @Test
     fun `with nothing read, there's no path bar or new-word meter above the first story (#605)`() {
-        val fresh = Screen.Stories(listOf(warmUps, share), pace = Pace(0, 20, 0, 50), next = warmUps.chapters[0])
+        val fresh = Screen.Stories(listOf(warmUps, share), pace = Pace(0, 20, 0, 20), next = warmUps.chapters[0])
         assertEquals(listOf("title", "label:Next on your path", "lead:warm-ups", "main:share"), keys(fresh))
         // A reading level or an import can leave reviews waiting before any chapter: the nudge still says so.
-        assertEquals(listOf("title", "nudge"), keys(fresh.copy(pace = Pace(0, 20, 80, 50))).take(2))
+        assertEquals(listOf("title", "nudge"), keys(fresh.copy(pace = Pace(0, 20, 80, 20))).take(2))
     }
 
     @Test
     fun `any chapter read brings the path bar and meter back, a kana warm-up too (#605)`() {
         for (read in listOf(series("warm-ups", read = 1, prologue = true), series("arrival", read = 1, atLevel = true))) {
-            val state = Screen.Stories(listOf(read, share), pace = Pace(0, 20, 0, 50))
+            val state = Screen.Stories(listOf(read, share), pace = Pace(0, 20, 0, 20))
             assertEquals(listOf("title", "progress", "pace"), keys(state).take(3))
         }
     }
@@ -161,7 +161,7 @@ class ReadRowsTest {
     fun `a library story among the easy reads is named under Library while it's the only one there (#1437)`() {
         val rush = series("rush", chapters = 1, library = true)
         val state = Screen.Stories(
-            listOf(share, rush), pace = Pace(30, 20, 0, 50), nothingNew = listOf(rush.chapters[0]), genres = genres,
+            listOf(share, rush), pace = Pace(30, 20, 0, 20), nothingNew = listOf(rush.chapters[0]), genres = genres,
         )
         assertEquals(listOf("label:Library", "picks", "above:rush"), keys(state).takeLast(3))
     }
@@ -372,7 +372,7 @@ class ReadRowsTest {
         val state = Screen.Stories(listOf(share, stalls), genres = genres, askGenres = true, libraryNote = true)
         assertEquals(listOf("label:Library", "genre-ask", "library:stalls"), keys(state).dropWhile { it != "label:Library" }.take(3))
         // Not past today's limit, where the list is about what has nothing new.
-        assert("genre-ask" !in keys(state.copy(pace = Pace(20, 20, 0, 50))))
+        assert("genre-ask" !in keys(state.copy(pace = Pace(20, 20, 0, 20))))
     }
 
     @Test
@@ -385,7 +385,7 @@ class ReadRowsTest {
     fun `past the limit, open path stories come first on your path, finished ones last, the library after`() {
         val done = series("done", read = 2)
         val sora = series("sora", library = true)
-        val state = Screen.Stories(listOf(done, sora, share), pace = Pace(20, 20, 0, 50))
+        val state = Screen.Stories(listOf(done, sora, share), pace = Pace(20, 20, 0, 20))
         assertEquals(listOf("path:share", "path:done", "library:sora"), keys(state).filter { it.startsWith("path:") || it.startsWith("library:") })
     }
 
@@ -414,7 +414,7 @@ class ReadRowsTest {
 
     @Test
     fun `past the limit, chapters with nothing new lead and the path is dimmed`() {
-        val state = Screen.Stories(path, pace = Pace(20, 20, 0, 50), nothingNew = listOf(share.chapters[0]))
+        val state = Screen.Stories(path, pace = Pace(20, 20, 0, 20), nothingNew = listOf(share.chapters[0]))
         val rows = readRows(state, atLevelOpen = true, comingUpOpen = true)
         assertEquals(
             listOf("title", "progress", "pace", "nudge", "label:Easy reads", "nothing-new:share/1", "label:Your path"),
@@ -428,8 +428,8 @@ class ReadRowsTest {
         val states = listOf(
             Screen.Stories(path, aside = warmUps, next = ramen.chapters[1], genres = genres, libraryNote = true),
             Screen.Stories(path, genres = genres, askGenres = true),
-            Screen.Stories(path, aside = arrival, pace = Pace(3, 20, 0, 50), nothingNewFirst = true, nothingNew = listOf(share.chapters[0], stalls.chapters[0])),
-            Screen.Stories(path, pace = Pace(20, 20, 80, 50)),
+            Screen.Stories(path, aside = arrival, pace = Pace(3, 20, 0, 20), nothingNewFirst = true, nothingNew = listOf(share.chapters[0], stalls.chapters[0])),
+            Screen.Stories(path, pace = Pace(20, 20, 80, 20)),
             Screen.Stories(path, next = arrival.chapters[0]),
             shelf(16),
             shelf(16, started = 2, past = true),

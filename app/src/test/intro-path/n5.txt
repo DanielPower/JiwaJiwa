@@ -202,11 +202,9 @@ Day 14
     Home: next Summer to Snow 3 · The stalls (1 new word) · or review 7 due
     Read Summer to Snow 3 · The stalls (share-house/the-stalls): 1 new card: 花火; furigana on 3 of 13
     Home: next Summer to Snow 4 · Fireworks (0 new words) · or review 8 due
-    Reviews (from the "or" line): 8 right, 3 wrong; waits 1 min for 1 learning
-    Home: next Summer to Snow 4 · Fireworks (0 new words) · or review 1 due
+    Reviews (from the "or" line): 10 right, 3 wrong; done
+    Home: next Summer to Snow 4 · Fireworks (0 new words)
   19:00
-    Home: next Summer to Snow 4 · Fireworks (0 new words) · or review 1 due
-    Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: next Summer to Snow 4 · Fireworks (0 new words)
   End of day 14: 967 words started
 Day 15
@@ -218,41 +216,41 @@ Day 15
     Home: next Summer to Snow 6 · Kenta's interview (1 new word) · or review 11 due
     Read Summer to Snow 6 · Kenta's interview (share-house/kentas-interview): 1 new card: 頑張る; furigana on 6 of 24
     Home: next Summer to Snow 7 · Autumn (0 new words) · or review 11 due
-    Reviews (from the "or" line): 15 right, 4 wrong; waits 1 min for 1 learning
-    Home: next Summer to Snow 7 · Autumn (0 new words) · or review 1 due
+    Reviews (from the "or" line): 17 right, 4 wrong; done, 1 learning left for later
+    Home: next Summer to Snow 7 · Autumn (0 new words)
   19:00
     Home: next Summer to Snow 7 · Autumn (0 new words) · or review 1 due
-    Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
+    Reviews (from the "or" line): 1 right, 0 wrong; done
     Home: next Summer to Snow 7 · Autumn (0 new words)
   End of day 15: 968 words started
 Day 16
   09:00
-    Home: next Summer to Snow 7 · Autumn (0 new words) · or review 9 due
+    Home: next Summer to Snow 7 · Autumn (0 new words) · or review 11 due
     Read Summer to Snow 7 · Autumn (share-house/autumn): 0 new cards; furigana on 2 of 30
-    Home: next Summer to Snow 8 · A beautiful song (1 new word) · or review 7 due
+    Home: next Summer to Snow 8 · A beautiful song (1 new word) · or review 10 due
     Read Summer to Snow 8 · A beautiful song (share-house/yukis-song): 1 new card: 曲; furigana on 6 of 12
-    Home: next Summer to Snow 9 · Snow (0 new words) · or review 7 due
+    Home: next Summer to Snow 9 · Snow (0 new words) · or review 10 due
     Read Summer to Snow 9 · Snow (share-house/snow): 0 new cards; furigana on 2 of 26
-    Home: next Summer to Snow 10 · The last shift (1 new word) · or review 7 due
-    Reviews (from the "or" line): 11 right, 2 wrong; done
+    Home: next Summer to Snow 10 · The last shift (1 new word) · or review 10 due
+    Reviews (from the "or" line): 14 right, 4 wrong; done
     Home: next Summer to Snow 10 · The last shift (1 new word)
   19:00
     Home: next Summer to Snow 10 · The last shift (1 new word)
   End of day 16: 969 words started
 Day 17
   09:00
-    Home: next Summer to Snow 10 · The last shift (1 new word) · or review 10 due
+    Home: next Summer to Snow 10 · The last shift (1 new word) · or review 7 due
     Read Summer to Snow 10 · The last shift (share-house/the-last-shift): 1 new card: 最後; furigana on 4 of 24
-    Home: next Summer to Snow 11 · Goodbye (2 new words) · or review 10 due
+    Home: next Summer to Snow 11 · Goodbye (2 new words) · or review 8 due
     Read Summer to Snow 11 · Goodbye (share-house/goodbye): 2 new cards: 最初 空港; furigana on 9 of 44
-    Home: lesson New Housemate 1 · The new guy (0 new words, lesson ～んだ / ～の？) · or review 11 due
+    Home: lesson New Housemate 1 · The new guy (0 new words, lesson ～んだ / ～の？) · or review 8 due
     Read New Housemate 1 · The new guy (new-housemate/the-new-guy): lesson ～んだ / ～の？; 0 new cards; furigana on 4 of 32
-    Home: next New Housemate 2 · Sora: Alex's room (0 new words) · or review 11 due
-    Reviews (from the "or" line): 14 right, 4 wrong; done, 1 learning left for later
-    Home: next New Housemate 2 · Sora: Alex's room (0 new words)
+    Home: next New Housemate 2 · Sora: Alex's room (0 new words) · or review 8 due
+    Reviews (from the "or" line): 10 right, 3 wrong; waits 1 min for 1 learning
+    Home: next New Housemate 2 · Sora: Alex's room (0 new words) · or review 1 due
   19:00
     Home: next New Housemate 2 · Sora: Alex's room (0 new words) · or review 1 due
-    Reviews (from the "or" line): 1 right, 0 wrong; done
+    Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: next New Housemate 2 · Sora: Alex's room (0 new words)
   End of day 17: 972 words started
 

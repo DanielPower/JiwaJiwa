@@ -9,7 +9,7 @@ import org.junit.Test
 
 /** Home's review card says about how long the reviews take, not only how many there are (#1547). */
 class ReviewCardTimeTest {
-    private val pace = Pace(newToday = 0, limit = 20, reviewsDue = 52, reviewNudge = 50)
+    private val pace = Pace(newToday = 0, limit = 20, reviewsDue = 52, dayMinutes = 20)
     private val backlog = NextUp.Review<Unit>(52, backlog = true, orRead = null)
 
     // 45 reviews and 7 of yesterday's words, which are answered at each learning step: at the default 1 in 8 missed,

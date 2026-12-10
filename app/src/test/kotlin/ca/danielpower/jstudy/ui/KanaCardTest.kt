@@ -92,31 +92,34 @@ class KanaCardTest {
     @Test
     fun `under Good for today an easy read is said to have no new words (#1634)`() {
         val wait = chapter("The Wait", 1, chapters = 1).copy(newWords = 0, teachesGrammar = false)
-        assertEquals("Time left? The Wait has no new words.", doneLineUnder(wait))
-        assertEquals("Time left? Arrival 9 has no new words.", doneLineUnder(arrival9.copy(newWords = 0, teachesGrammar = false)))
+        // Tomorrow's chapter is offered under it too, never locked, as the finish page's Next is (#1661).
+        assertEquals("Time left? The Wait has no new words.\nor read Arrival 9 now", doneLineUnder(NextUp.Done(arrival9, wait)))
+        val easyNext = arrival9.copy(newWords = 0, teachesGrammar = false)
+        assertEquals("Time left? Arrival 9 has no new words.", doneLineUnder(NextUp.Done(easyNext, easyNext)))
         // With a new word or a lesson it isn't an easy read: the chapter is only offered to read now.
-        assertEquals("or read Arrival 9 now", doneLineUnder(arrival9.copy(newWords = 3)))
-        assertEquals("or read Arrival 9 now", doneLineUnder(arrival9.copy(newWords = 0, teachesGrammar = true)))
+        assertEquals("or read Arrival 9 now", doneLineUnder(NextUp.Done(arrival9, arrival9.copy(newWords = 3))))
+        val lesson = arrival9.copy(newWords = 0, teachesGrammar = true)
+        assertEquals("or read Arrival 9 now", doneLineUnder(NextUp.Done(lesson, lesson)))
     }
 
     @Test
     fun `Home names the stop's reason as the finish page does (#1649)`() {
-        // Case 1: 19 of about 20 and 75 review answers, and Arrival 9 adds 3, past the guide. The finish page blames
+        // Case 1: 19 of about 20 and the day's 20 minutes used, and Arrival 9 adds 3, past the guide. The finish page blames
         // the new words, and so does Home: under Good for today with an easy read, and on the reviews card.
         val wait = chapter("The Wait", 1, chapters = 1).copy(newWords = 0, teachesGrammar = false)
-        val passing = Pace(19, 20, 0, 50, reviewedToday = 75)
+        val passing = Pace(19, 20, 0, 20, minutesToday = 21.0, readToday = true)
         assertEquals("19 new words, every review done", doneSub(Suggest.next(passing, 0, arrival9, wait, anyRead = true) as NextUp.Done, passing, null))
         val due = passing.copy(reviewsDue = 3)
         assertEquals("The next chapter would take you past today's new words", reviewCardWhy(Suggest.next(due, 3, arrival9, wait, anyRead = true), due))
-        // Case 2: at the limit after 75 answers, the stop held, and Next an easy read. The finish page says a full day of
+        // Case 2: at the limit after the day's minutes, the stop held, and Next an easy read. The finish page says a full day of
         // reviews, and so does Home, with or without reviews due; its "or" line is that chapter as the easy read.
         val easy9 = arrival9.copy(newWords = 0, teachesGrammar = false)
-        val held = Pace(20, 20, 0, 50, reviewedToday = 75, stopShown = true)
+        val held = Pace(20, 20, 0, 20, minutesToday = 21.0, readToday = true, stopShown = true)
         val done = Suggest.next(held, 0, easy9, null, anyRead = true) as NextUp.Done
-        assertEquals("75 review answers today, every review done", doneSub(done, held, null))
-        assertEquals("Time left? Arrival 9 has no new words.", doneLineUnder(done.orRead!!))
+        assertEquals("A full day of reviews, every review done", doneSub(done, held, null))
+        assertEquals("Time left? Arrival 9 has no new words.", doneLineUnder(done))
         val heldDue = held.copy(reviewsDue = 3)
-        assertEquals("75 review answers today, a few back for another look", reviewCardWhy(Suggest.next(heldDue, 3, easy9, null, anyRead = true), heldDue))
+        assertEquals("A full day of reviews, a few back for another look", reviewCardWhy(Suggest.next(heldDue, 3, easy9, null, anyRead = true), heldDue))
     }
 
     private fun reviewCardWhy(next: NextUp<ChapterEntry>, pace: Pace) =
@@ -126,13 +129,13 @@ class KanaCardTest {
     fun `at the word stop with no easy read, the card gives the reason before the check time (#1639)`() {
         val stop = NextUp.Done(arrival9, orRead = arrival9)
         val check = "A quick kana check at 12:02 PM"
-        assertEquals("22 new words is enough for one day.\n$check", doneSub(stop, Pace(22, 20, 0, 50), check))
-        assertEquals("17 new words is enough for one day.", doneSub(stop, Pace(17, 20, 0, 50), null))
-        assertEquals("or read Arrival 9 now", doneLineUnder(arrival9))
+        assertEquals("22 new words is enough for one day.\n$check", doneSub(stop, Pace(22, 20, 0, 20), check))
+        assertEquals("17 new words is enough for one day.", doneSub(stop, Pace(17, 20, 0, 20), null))
+        assertEquals("or read Arrival 9 now", doneLineUnder(stop))
         // With an easy read the card is as it was, and so is a day its reviews filled (#1611).
         val easy = chapter("The Wait", 1, chapters = 1).copy(newWords = 0)
-        assertEquals(check, doneSub(NextUp.Done(arrival9, easy), Pace(22, 20, 0, 50), check))
-        assertEquals("75 review answers today, every review done", doneSub(stop, Pace(4, 20, 0, 50, reviewedToday = 75), null))
+        assertEquals(check, doneSub(NextUp.Done(arrival9, easy), Pace(22, 20, 0, 20), check))
+        assertEquals("A full day of reviews, every review done", doneSub(stop, Pace(4, 20, 0, 20, minutesToday = 20.0, readToday = true), null))
     }
 
     @Test

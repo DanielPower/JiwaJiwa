@@ -9,39 +9,60 @@ data class StudySettings(
      * production cards in reviews fill what's left of it.
      */
     val newPerDay: Int = 20,
-    /** Reviews due before the app suggests catching up; 0 for never. */
-    val reviewNudge: Int = 50,
+    /**
+     * About how long a day's study is, in minutes; 0 for no guide. A day whose kana, word cards and reading take it,
+     * with something read, is a full day ([Pace.reviewsTookDay], #1655), and reviews due that would take half of it
+     * come first ([Pace.backlog]). Until #1655 it was "Suggest catching up at", a count of reviews due, saved under
+     * another key, so an old count isn't read as minutes.
+     */
+    val dayMinutes: Int = 20,
     val reviewCap: Int = 200,
     val rolloverHour: Int = 4,
 ) {
     init {
-        require(newPerDay >= 0 && reviewNudge >= 0 && reviewCap >= 0)
+        require(newPerDay >= 0 && dayMinutes >= 0 && reviewCap >= 0)
         require(rolloverHour in 0..23)
     }
 }
 
 /**
- * Today's new words against the daily limit, the reviews waiting and the word-card answers given today
- * ([reviewedToday]). It only shapes suggestions: nothing is locked by it.
+ * Today's new words against the daily limit, the reviews waiting and how long today's practice has taken
+ * ([minutesToday]). It only shapes suggestions: nothing is locked by it.
  */
 data class Pace(
     val newToday: Int,
     val limit: Int,
     val reviewsDue: Int,
-    val reviewNudge: Int,
-    val reviewedToday: Int = 0,
+    /** [StudySettings.dayMinutes], in minutes. */
+    val dayMinutes: Int,
+    /**
+     * Minutes today's kana practice, word-card answers and reading took, at the rates Home's times use, the reading
+     * estimated from the chapters finished ([SittingPace.spent]).
+     */
+    val minutesToday: Double = 0.0,
     /** Whether the day's soft stop ([stopsBefore]) has already come today: it then holds until tomorrow (#1620). */
     val stopShown: Boolean = false,
+    /**
+     * Minutes the [reviewsDue] would take, as Home's reviews card times them ([SittingPace.seconds]); unset, at the
+     * first rates ([SittingPace.DEFAULT]), so a copy with other reviews due is timed afresh.
+     */
+    val dueMinutes: Double? = null,
+    /** Whether a chapter has been finished today: a day with no reading is never a full day (#1655). */
+    val readToday: Boolean = false,
 ) {
+    private val dueTime get() = dueMinutes ?: (SittingPace.DEFAULT.seconds(null, reviewsDue) / 60)
+
     val atLimit get() = newToday >= limit
-    val backlog get() = reviewNudge > 0 && reviewsDue >= reviewNudge
+    /** Reviews due that would take half the day ([dayMinutes]) come first: about 50 at the default 20 minutes. */
+    val backlog get() = dayMinutes > 0 && reviewsDue > 0 && dueTime * 2 >= dayMinutes
 
     /**
-     * Today's reviews took the day (#1611): the word-card answers given today reached one and a half times the review
-     * nudge, the learner's own "this many reviews is a lot" (Lesson Planner). Answers, not cards, as they're the time:
-     * 39 due became 67 answers and 19 minutes. The nudge off (0) never stops the day.
+     * The day's time is used (#1611, #1655): today's kana, word cards and reading together took the day's minutes
+     * ([dayMinutes], about 20), with a chapter read. Jiwa Jiwa is reading-first, so a day with no reading is never a
+     * full day, however heavy its reviews: 107 to 141 answers every morning of the end of N5 stopped a learner before
+     * any reading. Time, not answers, so kana count with the cards (JWJ Orchestrator). The guide off (0) never stops it.
      */
-    val reviewsTookDay get() = reviewNudge > 0 && reviewedToday * 2 >= reviewNudge * 3
+    val reviewsTookDay get() = dayMinutes > 0 && readToday && minutesToday >= dayMinutes
     val nudge get() = atLimit || backlog
 
     /** On a chapter's end page, reviews lead over the next chapter only with a backlog, never for the new-word limit alone (#282). */
@@ -143,7 +164,7 @@ data class Pace(
     private fun endLine(adding: Int): String? = when {
         !stopsBefore(adding) -> null
         // Within the day's new words, it's the reviews that stop it (#1611), or the stop held from earlier (#1620).
-        !over(adding) && reviewsTookDay -> "You've done a full day of reviews ($reviewedToday ${if (reviewedToday == 1) "answer" else "answers"}). The next chapter will keep for tomorrow."
+        !over(adding) && reviewsTookDay -> "You've done a full day of reviews. The next chapter will keep for tomorrow."
         // Held, Next fits within the guide, so the line doesn't say it would pass it (#1620).
         atLimit || !over(adding) -> "${newWords(newToday)} is enough for one day. They'll stick better after a night's sleep."
         newToday == 0 -> "The next chapter would take you past today's new words."

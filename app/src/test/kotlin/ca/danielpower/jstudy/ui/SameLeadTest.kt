@@ -92,7 +92,7 @@ class SameLeadTest {
 
     @Test
     fun `with a backlog of reviews`() {
-        start(reviewNudge = 1)
+        start(dayMinutes = 1)
         // Yesterday's words are due, and one of them (見る) isn't in today's chapter, so reading doesn't clear it.
         read("alpha/one", System.currentTimeMillis() - day)
         assertSameLead("a review backlog", finishing = "alpha/two") { assertTrue("no backlog: $it", it.backlog) }
@@ -114,14 +114,14 @@ class SameLeadTest {
 
     @Test
     fun `after a day of reviews half again the review nudge`() {
-        start(reviewNudge = 2)
-        // Yesterday's words come due today and are each missed, then got, a day of reviews past one and a half times the nudge (#1611).
+        start(dayMinutes = 1)
+        // Yesterday's words come due today and are each missed twice, then got: at Home's rates a day of reviews past one
+        // and a half times the nudge, a minute and a half (#1611, #1655).
         val now = System.currentTimeMillis()
         read("alpha/one", now - day)
         val cards = { fixture.store.cards("direction = ?", arrayOf(Direction.RECOGNITION.value.toString()), "id") }
         val due = cards().filter { it.dueAt <= now }.map { it.id }.toSet()
-        for (card in cards().filter { it.id in due }) fixture.repo.answer(card, false, now)
-        for (card in cards().filter { it.id in due }) fixture.repo.answer(card, true, now)
+        for (ok in listOf(false, false, true)) for (card in cards().filter { it.id in due }) fixture.repo.answer(card, ok, now)
         val (finishPage, home) = leads(finishing = "alpha/two") {
             assertTrue("the reviews didn't take the day, or some are due: $it", it.reviewsTookDay && it.reviewsDue == 0 && !it.today(3).passes)
         }
@@ -212,7 +212,7 @@ class SameLeadTest {
     // ------------------------------------------------------------------ the learner
 
     /** The app after setup, over [stories], with the day's new words and the review nudge as given. */
-    private fun start(stories: RepositoryFixture? = null, newPerDay: Int = 20, reviewNudge: Int = 50) {
+    private fun start(stories: RepositoryFixture? = null, newPerDay: Int = 20, dayMinutes: Int = 50) {
         fixture = stories ?: RepositoryFixture()
         // The view model takes the app's repository from Repository.get: hand it the fixture's.
         Repository::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, fixture.repo)
@@ -235,7 +235,7 @@ class SameLeadTest {
         vm.editSetup { it.copy(kana = KanaKnown.BOTH) }
         vm.finishSetup()
         await<Screen.Home>()
-        fixture.repo.saveSettings(fixture.repo.settings().copy(newPerDay = newPerDay, reviewNudge = reviewNudge))
+        fixture.repo.saveSettings(fixture.repo.settings().copy(newPerDay = newPerDay, dayMinutes = dayMinutes))
     }
 
     private fun read(pathId: String, at: Long = System.currentTimeMillis()) {

@@ -9,7 +9,8 @@ package ca.danielpower.jstudy.data
 internal object SavedKeys {
     // Study settings and "Study more".
     const val DAILY_NEW = "daily_new"
-    const val REVIEW_NUDGE = "review_nudge"
+    /** "About how long a day", in minutes (#1655). */
+    const val DAY_MINUTES = "day_minutes"
     const val REVIEW_CAP = "review_cap"
     const val ROLLOVER_HOUR = "rollover_hour"
     const val DAYS_AHEAD = "days_ahead"
@@ -115,4 +116,8 @@ internal object SavedKeys {
     const val RETIRED_SPEECH_NARRATOR = "speech_narrator"
     const val RETIRED_NEW_KANA_PER_DAY = "new_kana_per_day"
     const val RETIRED_START_LEVEL = "start_level"
+
+    // "Suggest catching up at", a count of reviews due, before it became the day's minutes (#1655). Nothing reads or deletes it:
+    // a saved 50 read as minutes would have been a 50-minute day, so the minutes went under a new key.
+    const val RETIRED_REVIEW_NUDGE = "review_nudge"
 }

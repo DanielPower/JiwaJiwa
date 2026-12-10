@@ -9,6 +9,7 @@ import kotlin.concurrent.thread
 import ca.danielpower.jstudy.core.CastMember
 import ca.danielpower.jstudy.core.Answer
 import ca.danielpower.jstudy.core.Card
+import ca.danielpower.jstudy.core.LogKind
 import ca.danielpower.jstudy.core.PartOfSpeech
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.CardsDue
@@ -171,7 +172,7 @@ class Repository internal constructor(
         return runCatching {
             StudySettings(
                 newPerDay = int(SavedKeys.DAILY_NEW, d.newPerDay),
-                reviewNudge = int(SavedKeys.REVIEW_NUDGE, d.reviewNudge),
+                dayMinutes = int(SavedKeys.DAY_MINUTES, d.dayMinutes),
                 reviewCap = int(SavedKeys.REVIEW_CAP, d.reviewCap),
                 rolloverHour = int(SavedKeys.ROLLOVER_HOUR, d.rolloverHour),
             )
@@ -183,7 +184,7 @@ class Repository internal constructor(
             store.setValues(
                 mapOf(
                     SavedKeys.DAILY_NEW to s.newPerDay.toString(),
-                    SavedKeys.REVIEW_NUDGE to s.reviewNudge.toString(),
+                    SavedKeys.DAY_MINUTES to s.dayMinutes.toString(),
                     SavedKeys.REVIEW_CAP to s.reviewCap.toString(),
                     SavedKeys.ROLLOVER_HOUR to s.rolloverHour.toString(),
                 ),
@@ -382,6 +383,10 @@ class Repository internal constructor(
         val settings = settings()
         val clock = clock(settings)
         val today = clock.dayOf(now)
+        val due = queue(settings, clock, now).total
+        val sitting = sittingPace(now)
+        // The app doesn't time reading, so the chapters finished today are estimated by their counted words (#1655).
+        val read = store.readBetween(clock.startOf(today), clock.startOf(today + 1))
         return Pace(
             newToday = store.count(
                 "SELECT COUNT(*) FROM card WHERE introduced_day = ? AND start_source = 0 AND direction != ?",
@@ -389,11 +394,19 @@ class Repository internal constructor(
                 Direction.PRODUCTION.value,
             ),
             limit = settings.newPerDay,
-            reviewsDue = queue(settings, clock, now).total,
-            reviewNudge = settings.reviewNudge,
-            // Word-card answers today, as the Review tab counts them: past the nudge they've taken the day (#1611).
-            reviewedToday = store.count("SELECT COUNT(*) FROM review_log WHERE day = ? AND kind = 0", today),
+            reviewsDue = due,
+            dayMinutes = settings.dayMinutes,
+            // Today's kana, word cards and reading at Home's rates: the day's minutes used, with something read, is a full day (#1611, #1655).
+            minutesToday = sitting.spent(
+                kanaAnswers = store.count("SELECT COUNT(*) FROM kana_log WHERE day = ?", today),
+                cardAnswers = store.count("SELECT COUNT(*) FROM review_log WHERE day = ? AND kind = ?", today, LogKind.ANSWER.value),
+                sets = kanaState().setsOn(today),
+                readWords = read.sumOf { needs[it]?.running ?: 0 },
+            ) / 60,
             stopShown = store.getValue(SavedKeys.STOP_DAY)?.toLongOrNull() == today,
+            // Catching up is in minutes too, timed as Home's reviews card times them (#1547, #1655).
+            dueMinutes = sitting.seconds(null, due, cardSteps(now)) / 60,
+            readToday = read.isNotEmpty(),
         )
     }
 
