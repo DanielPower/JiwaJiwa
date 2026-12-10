@@ -162,7 +162,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
             val chapter = repo.chapterEntry(story)
             _limit.value = LimitPrompt(
                 id, chapter?.series?.takeIf { it.single }?.title ?: story.title, chapter?.takeIf { !it.series.single }?.let { (if (it.warmUp) "Warm-up" else "Chapter") + " ${it.chapter.number}" },
-                adding, pace.newToday, nothingNew(repo.storyPath()).isNotEmpty(),
+                pace.sheetLine(adding), nothingNew(repo.storyPath()).isNotEmpty(),
             )
             return
         }

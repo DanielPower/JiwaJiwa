@@ -58,6 +58,17 @@ data class Pace(val newToday: Int, val limit: Int, val reviewsDue: Int, val revi
         else -> null
     }
 
+    /**
+     * The "A lot for one day" sheet's line, before a chapter whose [adding] new words would pass the limit ([over]).
+     * Short of the limit it says the meter's count ([todayLine]); "more than a day usually needs" only once you're
+     * at it (#1527). With none started yet, only a chapter bigger than the whole day's limit gets here, so it says that.
+     */
+    fun sheetLine(adding: Int): String = when {
+        atLimit -> "You've started $newToday new ${if (newToday == 1) "word" else "words"} today, more than a day usually needs. This adds $adding more."
+        newToday == 0 -> "This one adds $adding new words, more than the usual $limit or so a day."
+        else -> "You've started $newToday of about $limit new words today. This one adds $adding, past today's new words."
+    }
+
     /** A next chapter's label past the limit says what it adds, "Next: 10. Title · 3 new words"; within it, [label] as is. */
     fun withNew(label: String, adding: Int) = if (over(adding)) "$label · $adding new word${if (adding == 1) "" else "s"}" else label
 }

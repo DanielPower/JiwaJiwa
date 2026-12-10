@@ -196,7 +196,7 @@ private fun SourceRow(source: ChapterEntry, count: Int, vm: AppViewModel) {
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
-/** Past today's limit, a chapter that adds more: something with nothing new first, or read it anyway. */
+/** A chapter that would take you past today's limit: something with nothing new first, or read it anyway. */
 @Composable
 fun LimitSheet(prompt: LimitPrompt, vm: AppViewModel) {
     Column(
@@ -206,7 +206,7 @@ fun LimitSheet(prompt: LimitPrompt, vm: AppViewModel) {
         SectionLabel(listOfNotNull(prompt.chapter, "A lot for one day").joinToString(" · "))
         Text(prompt.title, style = MaterialTheme.typography.titleLarge)
         Text(
-            "You've started ${prompt.newToday} new words today, more than a day usually needs. This adds ${prompt.adding} more.",
+            prompt.line,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

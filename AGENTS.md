@@ -1118,7 +1118,10 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   only story words count. Past either, the Read
   tab leads with open chapters that have nothing new, tapping a chapter
   that adds more shows a sheet suggesting them first ("Read it anyway"
-  carries on). A chapter's end still leads with the next chapter in
+  carries on). Short of the limit the sheet says the meter's count,
+  "You've started 18 of about 20 new words today. This one adds 5, past
+  today's new words."; "more than a day usually needs" only at the limit
+  or past it (core `Pace.sheetLine`, #1527). A chapter's end still leads with the next chapter in
   order, its label counting the new words past the limit ("Next: 10.
   Title · 3 new words"), with reviews under it; past the review nudge,
   reviews lead and Next goes under them (#282: offering a chapter with

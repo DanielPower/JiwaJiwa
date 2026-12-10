@@ -427,14 +427,14 @@ sealed interface KanaStep {
 /** The kana chart: every kana's stage, and today, to pick out the ones met today. */
 data class KanaChart(val state: KanaState, val today: Long)
 
-/** Past today's limit, a story that would add [adding] new words, before it opens. */
+/** A story whose new words would take you past today's limit, before it opens. */
 data class LimitPrompt(
     val storyId: Long,
     val title: String,
     /** "Chapter 2", for a story with more than one. */
     val chapter: String?,
-    val adding: Int,
-    val newToday: Int,
+    /** Today's count and what the story adds to it ([Pace.sheetLine]). */
+    val line: String,
     /** Whether anything with nothing new is open to read instead. */
     val nothingNewOpen: Boolean,
 )
