@@ -1348,7 +1348,17 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   "Saving the House · finished" in place of "Chapter 14 done"; when it
   leaves every foundation and core chapter read (or at your level), the
   page also says "That's every story on the path. From here, read what
-  you like from the Library." (core `Finished`, #951). Next naming a
+  you like from the Library." (core `Finished`, #951). The chapter that
+  leaves the foundation done (each of its chapters read, at your level or
+  passed over; done before it, nothing) marks it once (#1486): under
+  "N5 stories done" ("Beginner stories done" without JLPT levels shown),
+  "You've read the whole N5 path: 190 chapters, 677 words and 61 lessons.",
+  the chapters read and the words and lessons they brought, counted from
+  your own record as a story's totals are, then the path's next core story
+  and the Library ("Next, The Letter starts the N4 stories, and the
+  Library has more to read whenever you like."), never stories not
+  written yet. Home says it once, a quiet line over its card, then gives
+  way (core `FoundationDone`, the `foundation_done` value). Next naming a
   library story names it as the Read tab heads it: "Next on your path:
   The Bakery on the Hill", or "Next to read: …" once the path's read
   (#1425; it was "Library: …", #951). When the story's next chapter is

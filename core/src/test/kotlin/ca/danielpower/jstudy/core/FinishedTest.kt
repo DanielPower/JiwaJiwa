@@ -52,6 +52,35 @@ class FinishedTest {
     }
 
     @Test
+    fun `the chapter that finishes the foundation says so, once`() {
+        val village = story("village", "rr", StoryKind.FOUNDATION)
+        val path = listOf(story("arrival", "rr", StoryKind.FOUNDATION), village, story("letter", "uu"), library)
+        assertEquals(Finished.FOUNDATION, Finished.of(path, "village/2", firstRead = true))
+        // Read again, it's the story's end as any other.
+        assertNull(Finished.of(path, "village/2", firstRead = false))
+        // A foundation story finished while another is left is only that story.
+        val left = listOf(story("arrival", "ru", StoryKind.FOUNDATION), village, story("letter", "uu"), library)
+        assertEquals(Finished.STORY, Finished.of(left, "village/2", firstRead = true))
+    }
+
+    @Test
+    fun `a foundation already behind you isn't finished again`() {
+        // At your level (an N5 entrant reading its last chapter anyway), the chapter finishes only its story.
+        val atLevel = story("village", "ff", StoryKind.FOUNDATION).let { e -> e.copy(chapters = e.chapters.map { it.copy(story = it.story.copy(readAt = 1L)) }) }
+        assertEquals(Finished.STORY, Finished.of(listOf(foundation, atLevel, story("letter", "uu")), "village/2", firstRead = true))
+        // A core story never finishes the foundation, and the whole path's end says that instead.
+        assertEquals(Finished.STORY, Finished.of(listOf(story("arrival", "rr", StoryKind.FOUNDATION), story("letter", "rr"), story("spring", "uu")), "letter/2", firstRead = true))
+        assertEquals(Finished.PATH, Finished.of(listOf(story("arrival", "rr", StoryKind.FOUNDATION), story("letter", "rr"), library), "arrival/2", firstRead = true))
+    }
+
+    @Test
+    fun `what comes after the foundation is the first core story left to read`() {
+        val path = listOf(story("arrival", "rr", StoryKind.FOUNDATION), story("letter", "rr"), story("saturdays", "ru"), library)
+        assertEquals("saturdays", FoundationDone.nextStory(path))
+        assertNull(FoundationDone.nextStory(listOf(story("arrival", "rr", StoryKind.FOUNDATION), story("letter", "rr"), library)))
+    }
+
+    @Test
     fun `a library story finishes only itself, and a one-chapter one nothing`() {
         val path = listOf(foundation, story("spring", "rr"), story("umbrella", "rr", StoryKind.LIBRARY), story("rush", "r", StoryKind.LIBRARY))
         assertEquals(Finished.STORY, Finished.of(path, "umbrella/2", firstRead = true))
@@ -87,5 +116,32 @@ class StoryTotalsTest {
     @Test
     fun `the warm-ups say how many kana they taught`() {
         assertEquals("Your first 25 kana", StoryTotals(5, 0, 25).line())
+    }
+}
+
+class FoundationDoneTest {
+    private val totals = StoryTotals(190, 40, words = 1050)
+
+    @Test
+    fun `finishing the foundation counts what you did and names what comes next`() {
+        val done = FoundationDone(totals, "The Letter", levels = true)
+        assertEquals("N5 stories done", done.title)
+        assertEquals("You've read the whole N5 path: 190 chapters, 1,050 words and 40 lessons.", done.line)
+        assertEquals("Next, The Letter starts the N4 stories, and the Library has more to read whenever you like.", done.nextLine)
+    }
+
+    @Test
+    fun `without JLPT levels shown they're the beginner stories, with no N4`() {
+        val done = FoundationDone(totals, "The Letter", levels = false)
+        assertEquals("Beginner stories done", done.title)
+        assertEquals("You've read the whole beginner path: 190 chapters, 1,050 words and 40 lessons.", done.line)
+        assertEquals("Next, the path goes on with The Letter, and the Library has more to read whenever you like.", done.nextLine)
+    }
+
+    @Test
+    fun `a zero part is left out, and with the core read only the Library is next`() {
+        val done = FoundationDone(StoryTotals(12, 0, words = 1), null, levels = true)
+        assertEquals("You've read the whole N5 path: 12 chapters and 1 word.", done.line)
+        assertEquals("From here, read what you like from the Library.", done.nextLine)
     }
 }

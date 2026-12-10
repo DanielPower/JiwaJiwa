@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -81,6 +82,7 @@ import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.inSentence
 import ca.danielpower.jstudy.core.topicLabel
 import ca.danielpower.jstudy.core.BranchMention
+import ca.danielpower.jstudy.core.FoundationDone
 import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.KanaOffer
@@ -411,6 +413,11 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // Over the card, so the story it offers reads as the way on, not as leaving the path behind (#946).
         d.pathWaits?.let { w -> WaitsLine(w) { vm.showWaiting(w.chapter) } }
+        // Once, after the chapter that finished the foundation, then it gives way (#1486).
+        d.foundationDone?.let { done ->
+            FoundationDoneLine(done)
+            LaunchedEffect(Unit) { vm.foundationNoteShown() }
+        }
         val seal = MaterialTheme.colorScheme.primary
         Row(
             Modifier
@@ -537,6 +544,20 @@ internal fun CardTitle(title: String, unread: Set<String>) {
  * Tapping it opens that sheet, with the words to tap and where to meet them. Ink, its link indigo, as the
  * "or" line's; not a second card, since the card below is what to do.
  */
+/** "N5 stories done: 190 chapters, 1,050 words and 40 lessons. Next, …", a quiet line over Home's card (#1486). */
+@Composable
+internal fun FoundationDoneLine(done: FoundationDone) {
+    Text(
+        buildAnnotatedString {
+            withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)) { append(done.title) }
+            append(": ${done.counted}. ${done.nextLine}")
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 4.dp),
+    )
+}
+
 @Composable
 internal fun WaitsLine(wait: WordsWait, onClick: () -> Unit) {
     val title = wait.story.series.title

@@ -32,6 +32,7 @@ import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.NotReviewed
 import ca.danielpower.jstudy.core.ReadLevel
+import ca.danielpower.jstudy.core.FoundationDone
 import ca.danielpower.jstudy.core.RenshuuImport
 import ca.danielpower.jstudy.core.SittingPace
 import ca.danielpower.jstudy.core.Speech
@@ -843,6 +844,22 @@ class Repository internal constructor(
     fun seenGrammar(): Set<String> = paths.seenGrammar()
     fun learnGrammar(topic: GrammarTopic, now: Long, before: Long) = paths.learnGrammar(topic, now, before)
     fun totals(series: PathSeries): StoryTotals = paths.totals(series, kanaKnown() == KanaKnown.NONE)
+
+    /** What finishing the foundation says (#1486), from [path] as it is now: what it did for you and what comes next. */
+    fun foundationDone(path: List<SeriesEntry>): FoundationDone =
+        FoundationDone(paths.foundationTotals(path), FoundationDone.nextStory(path), readLevel() != ReadLevel.NONE)
+
+    /** A chapter finished the foundation ([Finished.FOUNDATION]): Home says so once ([foundationNote]). */
+    fun markFoundationDone() = store.setValues(mapOf(SavedKeys.FOUNDATION_DONE to FOUNDATION_HOME))
+
+    /** Written when Home's note shows, so it gives way on the next visit. */
+    fun foundationNoteShown() {
+        if (store.getValue(SavedKeys.FOUNDATION_DONE) == FOUNDATION_HOME) store.setValues(mapOf(SavedKeys.FOUNDATION_DONE to NOTE_SEEN))
+    }
+
+    /** Home's one note that the foundation is done, while it's still to show. */
+    private fun foundationNote(path: List<SeriesEntry>): FoundationDone? =
+        if (store.getValue(SavedKeys.FOUNDATION_DONE) == FOUNDATION_HOME) foundationDone(path) else null
     fun follows(path: List<SeriesEntry>): Map<String, String> = paths.follows(path)
     fun sceneWaitNotes(path: List<SeriesEntry>): Map<String, String> = paths.sceneWaitNotes(path)
     fun isBranch(series: PathSeries) = paths.isBranch(series)
@@ -1338,6 +1355,7 @@ class Repository internal constructor(
             startAfter = path.filter { it.atLevel }.singleOrNull()?.series?.title,
             pathAtLevel = path.isNotEmpty() && start.story >= path.size,
             pathWaits = pathWaits(path, next),
+            foundationDone = foundationNote(path),
             unreadKana = if (recent.isNotEmpty() || next is NextUp.Read && next.kind == ReadKind.LESSON) kanaState().unread else emptySet(),
             warmUpsDone = warmUpsDone(next, path, today),
             warmUpRow = (next as? NextUp.Read)?.chapter?.item?.takeIf { it.warmUp && next.kind != ReadKind.CONTINUE }?.let { warmUpKana(it.story) }?.first?.size ?: 0,
@@ -1774,6 +1792,7 @@ class Repository internal constructor(
         /** Values of [SavedKeys.LIBRARY_NOTE]: still to show, or shown. */
         private const val NOTE_SHOW = "show"
         private const val NOTE_SEEN = "seen"
+        private const val FOUNDATION_HOME = "home"
 
         /** [LevelFill.fillKey], where tests ask for it. */
         internal fun fillKey(level: Int, dictionary: String) = LevelFill.fillKey(level, dictionary)
