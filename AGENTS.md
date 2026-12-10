@@ -537,7 +537,8 @@ version 9 deleted the old kana cards):
   days.", and the end page then drops its own "checks them again" sentence
   (#1228, `KanaState.stopOffer`); at twice it, there's no one more warm-up
   and the line ends "More come tomorrow.". Read past the fifth, the stop
-  holds for Arrival 1 on a day that read any warm-up (#1597): Home's card
+  holds for Arrival 1 on a day that read any warm-up (#1597), warning of
+  checks by the same rule with no row left to add (#1638): Home's card
   is "Good for today · Arrival 1 tomorrow" with "or read Arrival 1 now", and
   the end page's Next ("Next story: Arrival") is an outlined button under
   Good for today, as at the new-word stop (`Suggest.warmUpsDone`). Nothing is
