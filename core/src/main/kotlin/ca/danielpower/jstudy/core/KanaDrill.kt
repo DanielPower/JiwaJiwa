@@ -625,11 +625,14 @@ data class KanaState(
      * The [offer] as the day's stop makes it, in Home's "Good for today" and a warm-up's end page (#1228): a day
      * that has only reached its [allowance], as three warm-ups do on the first, gets no warning with it. The
      * caution comes once today's new kana are past it. "Learn 5 more" is offered with [offer] itself, which says
-     * what the extra ones bring before they're tapped.
+     * what the extra ones bring before they're tapped. Past the last warm-up there's no row to add ([adding] 0),
+     * but today's new kana count as much, so it warns as the stop before it did (#1638).
      */
-    fun stopOffer(today: Long, adding: Int): KanaOffer = offer(today, adding).let {
-        if (it.kind == KanaOffer.Kind.REACHED) KanaOffer(it.learned, KanaOffer.Kind.OPEN) else it
-    }
+    fun stopOffer(today: Long, adding: Int): KanaOffer =
+        // As if one more were on offer; after a break, with no row waiting, there's nothing to say about it.
+        offer(today, if (adding > 0 || away(today)) adding else 1).let {
+            if (it.kind == KanaOffer.Kind.REACHED) KanaOffer(it.learned, KanaOffer.Kind.OPEN) else it
+        }
 
     /**
      * The kana "Learn more" would bring in past today's (#1173): the next set of the day's script, once the
