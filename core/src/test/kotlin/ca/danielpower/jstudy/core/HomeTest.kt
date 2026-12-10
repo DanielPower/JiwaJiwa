@@ -578,10 +578,25 @@ class HomeTest {
         assertEquals("warm5", Suggest.warmUpsDone(next(Candidate("warm5", 0, false)), warmUp, readToday = 4))
         // Day 2 starts over: warm-ups 4 and 5, then the stories, which are never held.
         assertNull(Suggest.warmUpsDone(next(warm4), warmUp, readToday = 0))
-        assertNull(Suggest.warmUpsDone(next(ch5), warmUp, readToday = 5))
+        assertNull(Suggest.warmUpsDone(next(ch5), warmUp, readToday = 2))
         // A warm-up opened and left is finished, not more; and reviews are never held.
         assertNull(Suggest.warmUpsDone(next(warm4, ReadKind.CONTINUE), warmUp, readToday = 3))
         assertNull(Suggest.warmUpsDone(NextUp.Review(5, backlog = false, orRead = warm4), warmUp, readToday = 3))
+    }
+
+    @Test
+    fun `all five warm-ups read in a day, the stop holds for the chapter after them (#1597)`() {
+        val warmUp = { c: String -> c.startsWith("warm") }
+        fun next(kind: ReadKind = ReadKind.NEXT): NextUp<String> = NextUp.Read(ch5, kind, orReview = 0)
+        // Day 1, all five read: Arrival 1 is for tomorrow, as warm-up 4 and 5 were.
+        assertEquals(ch5.item, Suggest.warmUpsDone(next(), warmUp, readToday = 5))
+        assertEquals(ch5.item, Suggest.warmUpsDone(next(ReadKind.LESSON), warmUp, readToday = 5))
+        // Past the allowance with a warm-up read today, too.
+        assertEquals(ch5.item, Suggest.warmUpsDone(next(), warmUp, readToday = 1, pastAllowance = true))
+        // A day that read no warm-up never holds the stories, whatever kana practice brought.
+        assertNull(Suggest.warmUpsDone(next(), warmUp, readToday = 0, pastAllowance = true))
+        // A chapter left part way is finished, not more.
+        assertNull(Suggest.warmUpsDone(next(ReadKind.CONTINUE), warmUp, readToday = 5))
     }
 
     @Test

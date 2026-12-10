@@ -465,7 +465,7 @@ data class ReadImpact(
  */
 /**
  * A way on from a chapter's end page. [overLimit] when reading it goes past today's new-word limit, with [nothingNew],
- * Home's pick then, as a quiet second way on (#994). [warmUpsDone] when it's a warm-up and today's are done: Home
+ * Home's pick then, as a quiet second way on (#994). [warmUpsDone] when today's warm-ups are done (#1147, #1597): Home
  * is the main way on, "Good for today", and the warm-up the quiet one (#1147).
  */
 data class NextStep(

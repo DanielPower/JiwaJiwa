@@ -58,7 +58,8 @@ data class Pace(val newToday: Int, val limit: Int, val reviewsDue: Int, val revi
         !stopsBefore(adding) -> null
         atLimit -> "${newWords(newToday)} is enough for one day. They'll stick better after a night's sleep."
         newToday == 0 -> "The next chapter would take you past today's new words."
-        else -> "${newWords(newToday)} is enough for one day. The next chapter would take you past today's. " +
+        // The meter's own guide names what the next chapter would pass: "past today's." alone read unfinished (#1598).
+        else -> "${newWords(newToday)} is enough for one day. The next chapter would take you past about $limit new words today. " +
             "They'll stick better after a night's sleep."
     }
 

@@ -1772,7 +1772,9 @@ class Repository internal constructor(
             afterWarmUps = afterWarmUps(path),
             nextWarmUp = nextWarmUp,
             // Home's own pick, so the tab and Home's card agree on when that's enough for a day.
-            warmUpsDone = nextWarmUp?.let { onePath { warmUpsDone(nextUp(now, Suggest.daysAway(active, today)), path, today) } },
+            // Past the last warm-up too, while the stop holds for the chapter after them (#1597).
+            warmUpsDone = (nextWarmUp ?: afterWarmUps(path)?.takeIf { it.warmUpsRead })
+                ?.let { onePath { warmUpsDone(nextUp(now, Suggest.daysAway(active, today)), path, today) } },
         )
     }
 

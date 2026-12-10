@@ -201,8 +201,11 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                     // Day one's warm-ups are done (#1147): Home leads, as its card does, and the next warm-up is there if wanted.
                     warmUpStopLine(done.newKana, done.offer.kind)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     Main()
+                    // Past the last warm-up Next is the stories, still a button under Good for today, never a lock (#1597).
+                    if (!done.next.warmUp) {
+                        SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                     // Past twice the day's allowance the next warm-up isn't offered (#1198); the Read tab still has it.
-                    if (done.offer.made) {
+                    } else if (done.offer.made) {
                         TextButton(onClick = open, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                             Text(ONE_MORE_WARM_UP, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }

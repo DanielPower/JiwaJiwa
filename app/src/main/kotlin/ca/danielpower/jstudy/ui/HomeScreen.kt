@@ -324,16 +324,23 @@ private const val DOT = " ·\u00A0"
 internal fun warmUpsDoneContent(done: WarmUpsDone, kana: KanaCounts?, pine: Color, open: () -> Unit): NextContent = NextContent(
     GOOD_FOR_TODAY,
     pine,
-    "${shortName(done.next)} tomorrow",
+    "${storyChapter(done.next)} tomorrow",
     listOfNotNull(
         warmUpStopLine(done.newKana, done.offer.kind),
         // After a break nothing new has come yet, so there are no new kana to check tomorrow (#1247).
         kanaCheckLine(kana) ?: "Today's kana come back tomorrow for a quick check".takeIf { done.offer.kind != KanaOffer.Kind.AWAY },
     ).joinToString("\n"),
     null,
-    ONE_MORE_WARM_UP.lowercase().takeIf { done.offer.made },
+    stopWayOn(done)?.replaceFirstChar { it.lowercase() },
     open,
 )
+
+/**
+ * The day's kana stop's quieter way on (#1147): one more warm-up while it's offered (#1198), or past the last
+ * warm-up the chapter after them, now (#1597), as a warm-up's end page and the Review tab offer it too.
+ */
+internal fun stopWayOn(done: WarmUpsDone): String? =
+    if (done.next.warmUp) ONE_MORE_WARM_UP.takeIf { done.offer.made } else "Read ${storyChapter(done.next)} now"
 
 /** Home's card while kana lead (#842): one sitting, the kana then [cards] review cards, and a chapter to [read] instead. */
 internal class KanaCard(val tag: String, val title: String, val sub: String, val cards: Int, val read: ChapterEntry?, val alt: String?)
@@ -376,7 +383,7 @@ internal fun kanaCard(
         listOfNotNull(kanaTimeLine(kana, pace, cards, due), done?.offer?.line).joinToString("\n"),
         cards,
         read?.item,
-        if (done != null) ONE_MORE_WARM_UP.lowercase().takeIf { done.offer.made }
+        if (done != null) stopWayOn(done)?.replaceFirstChar { it.lowercase() }
         else read?.item?.let { "$verb ${storyChapter(it)} first" },
     )
 }
