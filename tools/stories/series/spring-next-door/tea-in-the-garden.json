@@ -28,6 +28,6 @@
     [["風が、また吹いた。", "The wind blew again."], ["暖かい、春の風だ。", "A warm spring wind."], ["木の上に、小さい鳥が来た。", "A small bird landed in the tree."]],
     [["ユキは、明るい空を、ゆっくり見た。", "Yuki looked up at the bright sky for a while."], ["ユキ|「…アレックスにも、見せたいな。」", "\"…I wish Alex could see this too.\""]],
     [["ソラ|「写真、撮りましょう！みんなで！」", "\"Let's take a picture! All of us!\""], ["ソラは、みんなを、木の下に並べた。", "Sora lined everyone up under the tree."]],
-    [["ソラ|「はい、みんな、笑って！」", "\"OK, everyone, smile!\""], ["マルも、木村さんの足の横に座った。", "Maru sat down by Kimura-san's foot too."]]
+    [["ソラ|「はい、みんな、笑って！」", "\"OK, everyone, smile!\"", {"senses": {"笑う": 2}}], ["マルも、木村さんの足の横に座った。", "Maru sat down by Kimura-san's foot too."]]
   ]
 }
