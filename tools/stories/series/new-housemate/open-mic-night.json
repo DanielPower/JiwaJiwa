@@ -7,7 +7,7 @@
     [["ミホ|「ソラさん、ユキ、こっち！」", "\"Sora, Yuki, over here!\""]],
     [["ソラ|「ケンタさんは？」", "\"Where's Kenta?\""], ["ユキ|「まだ仕事。」", "\"Still at work.\""]],
     [["店の人|「こんばんは！オープンマイクです！」", "\"Good evening! It's open mic night!\""]],
-    [["ギターの人が、歌った。", "A guy with a guitar sang."], ["ソラ|「うまい！」", "\"He's good!\""], ["ミホ|「でしょ？」", "\"Right?\""]],
+    [["ギターの人が、歌った。", "A guy with a guitar sang."], ["ソラ|「うまい！」", "\"He's good!\"", {"senses": {"うまい": 1}}], ["ミホ|「でしょ？」", "\"Right?\""]],
     [["ミホ|「私も、歌う！」", "\"I'm singing too!\""]],
     [["ミホさんが歌った。", "Miho sang."], ["マンガの歌だ。", "A song from a manga."]],
     [["ソラ|「ミホさん、すごい！」", "\"Miho, that was great!\""], ["ユキ|「…声、大きいね。」", "\"…She's loud.\""]],
