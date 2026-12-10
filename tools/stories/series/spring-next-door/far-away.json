@@ -2,14 +2,14 @@
   "title": "Far away",
   "plot": "Yuki's on a video call with Alex, where it's still dark and snowing in his small town by the sea; Kenta pushes in, and Kimura-san, who can walk to his garden now, wants to say hello and ask about Canada's high schools.",
   "paragraphs": [
-    [["週末の夜。", "A weekend night."], ["ユキの部屋から、声が聞こえる。", "Voices came from Yuki's room."], ["ユキは、電話中だ。", "Yuki was on the phone."], ["アレックスが帰ってから、二人は、よく電話している。", "Since Alex went home, the two of them had been calling a lot."]],
+    [["週末の夜。", "A weekend night."], ["ユキの部屋から、声が聞こえる。", "Voices came from Yuki's room."], ["ユキは、電話中だ。", "Yuki was on the phone."], ["アレックスが帰ってから、二人は、よく電話している。", "Since Alex went home, the two of them had been calling a lot.", {"senses": {"よく": 2}}]],
     [["スマホの中に、アレックスの顔がある。", "Alex's face was on her phone."], ["ユキ|「もしもし？聞こえる？」", "\"Hello? Can you hear me?\""], ["アレックス|「聞こえるよ！もしもし！」", "\"I can hear you! Hello!\""]],
     [["アレックス|「こっちは、朝。まだ暗いよ。」", "\"It's morning here. Still dark.\""], ["ユキ|「東京は、もう夜だよ。時間が、全然違うね。」", "\"It's night in Tokyo. Our times are completely different.\""]],
     [["アレックス|「町は、まだ雪だよ。」", "\"There's still snow in town.\""], ["アレックスは、窓の外を見せた。", "Alex showed her the view from the window."]],
     [["雪で白い町と、その向こうに、大きな海が見える。", "A town white with snow, and beyond it, a wide sea."], ["ユキ|「海！アレックスの町は、海の近くなんだ。」", "\"The sea! Your town's by the sea.\""]],
-    [["アレックス|「うん。小さい町。東京より、ずっと静か。」", "\"Yeah. A small town. Much quieter than Tokyo.\""]],
+    [["アレックス|「うん。小さい町。東京より、ずっと静か。」", "\"Yeah. A small town. Much quieter than Tokyo.\"", {"senses": {"ずっと": 2}}]],
     [["アレックス|「夏は、海が、すごくきれいだよ。」", "\"The sea's really beautiful in summer.\""], ["ユキ|「行ってみたいな。」", "\"I'd love to see it.\""]],
-    [["ユキ|「カナダは、広いね。」", "\"Canada's so big.\""], ["アレックス|「すごく広いよ。日本より、ずっと大きいから。」", "\"Really big. It's much bigger than Japan.\""]],
+    [["ユキ|「カナダは、広いね。」", "\"Canada's so big.\""], ["アレックス|「すごく広いよ。日本より、ずっと大きいから。」", "\"Really big. It's much bigger than Japan.\"", {"senses": {"ずっと": 2}}]],
     [["アレックス|「でも、人は、東京のほうが多いかも。」", "\"But Tokyo might have more people.\""]],
     [["ユキ|「世界は、広いね。」", "\"The world's a big place.\""], ["アレックス|「うん。でも、電話は、近い。」", "\"Yeah. But a call's close.\""]],
     [["ケンタが、急いで、ユキの部屋に来た。", "Kenta hurried into Yuki's room."], ["ケンタ|「アレックス！？俺も！」", "\"Alex?! Let me in!\""]],
@@ -18,8 +18,8 @@
     [["ミホとソラも、来た。", "Miho and Sora came too."], ["ミホ|「アレックス！元気？」", "\"Alex! How are you?\""], ["アレックス|「元気だよ！ミホは？」", "\"Good! You, Miho?\""]],
     [["ミホ|「元気！マンガ、毎日、描いてる！アレックスの絵も、描いたよ。」", "\"Good! I'm drawing manga every day! I drew you too.\""]],
     [["ソラ|「アレックスさん、こんばんは！…じゃなくて、おはようございます！」", "\"Alex, good evening! …I mean, good morning!\""], ["ソラ|「カナダの冬は、北海道より寒いですか？」", "\"Are Canadian winters colder than Hokkaido's?\""], ["アレックス|「たぶん、同じくらいかな。」", "\"About the same, probably.\""]],
-    [["ケンタ|「アレックス、マルの話、聞いた？」", "\"Alex, did you hear about Maru?\""], ["アレックス|「マル？」", "\"Maru?\""]],
-    [["ケンタ|「木村さんの犬。俺、よく、散歩に行ってるんだ。朝。」", "\"Kimura-san's dog. I walk her a lot. In the mornings.\""], ["アレックス|「ケンタが、朝？本当？」", "\"You? In the morning? Really?\""], ["ケンタ|「本当！」", "\"Really!\""]],
+    [["ケンタ|「アレックス、マルの話、聞いた？」", "\"Alex, did you hear about Maru?\"", {"senses": {"話": 1}}], ["アレックス|「マル？」", "\"Maru?\""]],
+    [["ケンタ|「木村さんの犬。俺、よく、散歩に行ってるんだ。朝。」", "\"Kimura-san's dog. I walk her a lot. In the mornings.\"", {"senses": {"よく": 2}}], ["アレックス|「ケンタが、朝？本当？」", "\"You? In the morning? Really?\""], ["ケンタ|「本当！」", "\"Really!\""]],
     [["ユキ|「先生も、アレックスと話したいって。」", "\"Sensei wants to talk to you too.\""], ["ユキは、スマホを持って、みんなと、隣の家に行った。", "Yuki took her phone next door, and everyone came along."]],
     [["木村さんは、スマホを見て、ちょっと驚いた。", "Kimura-san looked at the phone, a little startled."], ["木村さん|「…アレックスさんの顔が、近いね。」", "\"…Your face is very close, Alex.\""]],
     [["木村さん|「もしもし、アレックスさん？」", "\"Hello, Alex?\""], ["アレックス|「先生！足、大丈夫ですか？」", "\"Sensei! How's your foot?\""]],
@@ -31,7 +31,7 @@
     [["木村さん|「暇な時は、また、電話してね。」", "\"Call again when you're free.\""], ["アレックス|「はい！先生、また。」", "\"I will! See you, Sensei.\""]],
     [["電話の後、ユキは、窓の外を見た。", "After the call, Yuki looked out the window."], ["東京は夜で、アレックスの町は、今、朝だ。", "Night in Tokyo, and morning now in Alex's town."]],
     [["ユキ|「…世界は、広いな。」", "\"…The world's so big.\""]],
-    [["ユキは、ちょっと笑って、スマホを、机の上に置いた。", "Yuki smiled a little and put her phone down on the desk."], ["すぐ、アレックスから、メッセージが来た。", "A message from Alex came right away."]],
+    [["ユキは、ちょっと笑って、スマホを、机の上に置いた。", "Yuki smiled a little and put her phone down on the desk.", {"senses": {"笑う": 2}}], ["すぐ、アレックスから、メッセージが来た。", "A message from Alex came right away."]],
     [["アレックス|「来週も、電話しよう。」", "\"Let's talk next week too.\""], ["ユキ|「…うん。また来週ね。」", "\"…OK. Next week, then.\""]]
   ]
 }
