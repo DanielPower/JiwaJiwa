@@ -410,8 +410,10 @@ class StoryPathTest {
         assertEquals("Follows Yuki's Song · not read yet", catalog.follows(year, emptySet()))
         // Only the story it follows counts, not the ones before that.
         assertNull(catalog.follows(year, read(song)))
-        // Half read isn't read.
-        assertEquals("Follows Yuki's Song · not read yet", catalog.follows(year, setOf("song/a")))
+        // Half read isn't read, but it isn't unread either (#1507).
+        assertEquals("Follows Yuki's Song · not finished yet", catalog.follows(year, setOf("song/a")))
+        // Only chapters you've read count as begun, not ones at your level.
+        assertEquals("Follows Yuki's Song · not read yet", catalog.follows(year, emptySet(), passed = setOf("song/a")))
         // Of several, the latest in path order, however they're written; then the one still to read.
         assertEquals("Follows First Job · not read yet", catalog.follows(song, emptySet()))
         assertEquals("Follows The Band · not read yet", catalog.follows(song, read(job)))

@@ -447,6 +447,8 @@ class ReadRowsTest {
         fun notes(vararg stories: SeriesEntry) = StoryCatalog(stories.map { it.series }, emptyList()).followNotes(stories.toList())
         val next = after(series("next"), "first")
         assertEquals(mapOf("next" to "Follows first · not read yet"), notes(series("first", learn = true), next))
+        // Partly read, you're on your way through it (#1507).
+        assertEquals(mapOf("next" to "Follows first · not finished yet"), notes(series("first", read = 1, learn = true), next))
         // Passed over by Home, with nothing left to learn, it's behind you too (#1294).
         assertEquals(emptyMap<String, String>(), notes(series("first"), next))
         assertEquals(emptyMap<String, String>(), notes(series("first", read = 2), next))
