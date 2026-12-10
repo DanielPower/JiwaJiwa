@@ -165,7 +165,7 @@ internal object Grammar {
         )
         point(
             "ga", "が", 5, "subject marker",
-            "Marks who or what does the action or has the quality, often something new to the talk.",
+            "Marks who or what does the action or has the quality, often something new to the talk. It also goes with words for liking, having and being somewhere.",
             "人が多い！", "So many people!",
             listOf(particle("が", pos2 = "格助詞")),
         )
@@ -319,7 +319,7 @@ internal object Grammar {
         point(
             "na-final", "な / なあ", 5, "…huh (to yourself)",
             "At the end of a sentence, な or a drawn-out なあ is half said to yourself: a feeling or a passing thought (大きいな, it's big, huh). Casual. After a plain verb, a sharp な means \"don't\" (来るな！).",
-            "日本、いいな。", "I love Japan.",
+            "日本、いいな。", "Japan's great, huh.",
             listOf(particle("な", "なあ", pos2 = "終助詞")),
         )
         point(
@@ -622,7 +622,7 @@ internal object Grammar {
         )
         point(
             "te-kudasai", "～てください", 5, "please do",
-            "A polite request: the て form plus ～ください.",
+            "A polite request: the て form plus ください.",
             "食券を出してください。", "Your meal ticket, please.",
             listOf(te, dependentVerb("くださる")),
         )
@@ -730,7 +730,7 @@ internal object Grammar {
         point(
             "te-ageru", "～てあげる", 4, "do for someone",
             "Doing something for someone else. Can sound condescending when said to the person directly.",
-            "ユキを、見ててあげて。", "Keep an eye on Yuki for me.",
+            "ユキを、見ててあげて。", "Look after Yuki.",
             listOf(te, dependentVerb("あげる", "やる")),
         )
         point(
@@ -1008,7 +1008,7 @@ internal object Grammar {
         point(
             "ato-de", "～た後で", 5, "after doing",
             "After a past-form verb, or a noun with の (仕事の後で): once that is done.",
-            "電話が終わった後で、ユキに電話した。", "When the call was over, I called Yuki.",
+            "電話が終わった後で、ユキに電話した。", "After the call ended, I called Yuki.",
             listOf(past, base("後", "あと"), particle("で", "に").optional()),
         )
         // After a noun: 仕事の後で.
