@@ -4,6 +4,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotSelected
@@ -102,6 +103,20 @@ class KanaDonePageTest {
 
     @Test
     fun `at text size 2 the page leads with done and the new kana, and the chart waits under a fold`() = leadsWithDone(2f)
+
+    private fun states() = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.StateDescription))
+        .fetchSemanticsNodes().map { it.config[SemanticsProperties.StateDescription] }
+
+    @Test
+    fun `under New today a kana is just itself and its sound, and the fold says whether it's open`() {
+        show(1f)
+        // Only the fold has a state: the heading has said these kana are new today (#1574).
+        assertEquals(listOf("Collapsed"), states())
+        compose.onNodeWithText("Kana chart", ignoreCase = true).performScrollTo().performClick()
+        assertTrue("Expanded" in states())
+        // The chart still says where each kana is.
+        assertEquals(5, states().count { it == "new today" })
+    }
 
     @Test
     fun `opening the chart shows katakana on a katakana day`() {

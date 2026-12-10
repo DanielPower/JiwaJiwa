@@ -45,6 +45,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -199,7 +200,7 @@ internal fun KanaKnownChips(selected: KanaKnown?, onSelect: (KanaKnown) -> Unit)
 
 /** [text] with its romaji over it while new, then plain once practised. Romaji takes its word's colour, as in stories. */
 @Composable
-private fun RomajiExample(text: String) {
+internal fun RomajiExample(text: String) {
     val word = Romaji.split(text)
     val large = largeText()
     val before: @Composable () -> Unit = {
@@ -214,16 +215,23 @@ private fun RomajiExample(text: String) {
             Help("once practiced")
         }
     }
-    // Large text leaves no room side by side, so the arrow points down from one to the other.
-    if (large) Column(Modifier.padding(top = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        before()
-        // The same arrow turned: the story fonts are cut down to characters already used.
-        Text("→", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.rotate(90f).clearAndSetSemantics {})
-        after()
-    } else Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-        before()
-        Text("→", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 26.dp).clearAndSetSemantics {})
-        after()
+    // One stop: read a piece at a time it's a dozen swipes of loose kana and sounds (#1574).
+    val said = buildAnnotatedString {
+        withStyle(SpanStyle(localeList = WordSpeech.JAPANESE)) { append(text) }
+        append(", with romaji over the kana you don't know yet")
+    }
+    Box(Modifier.padding(top = 4.dp).clearAndSetSemantics { this.text = said }) {
+        // Large text leaves no room side by side, so the arrow points down from one to the other.
+        if (large) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            before()
+            // The same arrow turned: the story fonts are cut down to characters already used.
+            Text("→", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.rotate(90f))
+            after()
+        } else Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+            before()
+            Text("→", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 26.dp))
+            after()
+        }
     }
 }
 

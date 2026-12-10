@@ -554,9 +554,13 @@ class ScreenSemanticsTest {
         assertTrue("the end page's label is a heading", nodes().any { SemanticsProperties.Heading in it.config && "CHAPTER 1 DONE" in it.said() })
         fun states() = nodes().mapNotNull { it.config.getOrNull(SemanticsProperties.StateDescription) }
         assertEquals(emptyList<String>(), states().filter { "known" in it })
-        compose.onAllNodesWithText("I know this").onFirst().performClick()
+        // The group's name and count are one stop, and each button names its word (#1574).
+        assertTrue("the new words' count: ${nodes().map { it.said() }}", nodes().any { it.said() == "3 new words" })
+        val buttons = nodes().map { it.said() }.filter { it.startsWith("I know ") }
+        assertEquals("a button a word: $buttons", 3, buttons.distinct().size)
+        compose.onAllNodes(hasText("I know ", substring = true)).onFirst().performClick()
         compose.waitUntil(5_000) { "Marked as known" in states() }
-        compose.onNodeWithText("Undo").performClick()
+        compose.onNode(hasText("Undo, I know ", substring = true)).performClick()
         compose.waitUntil(5_000) { "Not marked as known" in states() }
     }
 

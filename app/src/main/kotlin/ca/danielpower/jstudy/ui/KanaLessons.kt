@@ -324,13 +324,26 @@ private val SOUNDS = listOf(
     "" to listOf("n", "", "", "", ""),
 )
 
+/** A row of the sound chart as it's said: "k row: ka, ki, ku, ke, ko". The vowels and ん have no consonant. */
+private fun soundRowSaid(consonant: String, cells: List<String>): String {
+    val sounds = cells.filter { it.isNotEmpty() }.map { it.removePrefix("!") }
+    val name = when {
+        consonant.isNotEmpty() -> "$consonant row"
+        sounds.size > 1 -> "Vowels"
+        else -> "On its own"
+    }
+    return "$name: ${sounds.joinToString(", ")}"
+}
+
 @Composable
-private fun SoundChart() {
+internal fun SoundChart() {
     val colors = MaterialTheme.colorScheme
     Column(Modifier.padding(top = 4.dp)) {
         SOUNDS.forEachIndexed { i, (consonant, cells) ->
             if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.outlineVariant))
-            Row(Modifier.heightIn(min = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+            // A row is one stop: a stop a cell puts Practice some sixty swipes away (#1574).
+            val said = soundRowSaid(consonant, cells)
+            Row(Modifier.heightIn(min = 24.dp).clearAndSetSemantics { text = AnnotatedString(said) }, verticalAlignment = Alignment.CenterVertically) {
                 Text(consonant, style = MaterialTheme.typography.bodyMedium, fontSize = 13.sp, color = colors.onSurfaceVariant, modifier = Modifier.width(with(LocalDensity.current) { maxOf(28.dp, 13.sp.toDp() * 2) }))
                 for (cell in cells) {
                     val odd = cell.startsWith("!")
