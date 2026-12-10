@@ -451,7 +451,8 @@ version 9 deleted the old kana cards):
   を, a small っ, or は or へ as a particle, while that kana isn't Clear,
   adds a one-line 注 note after the paragraph it's first in ("は is ha; as
   a particle it's said wa."), unless the chapter's own note says it
-  (core `KanaNotes`, #182). し, ち and つ have none: their set's intro
+  (core `KanaNotes`, #182), or, for は and を, the lesson you read just
+  before the chapter did (#1466). し, ち and つ have none: their set's intro
   already says "except し, said shi" (#1317). Each shows in that one chapter only (the
   `kana_notes` value); chapters read before it count as having shown them.
 - Setup asks Both / Hiragana only / Neither, with none picked: Next
