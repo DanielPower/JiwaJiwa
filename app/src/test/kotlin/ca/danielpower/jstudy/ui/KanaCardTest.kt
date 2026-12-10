@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.ui.graphics.Color
 import ca.danielpower.jstudy.core.CardsDue
 import ca.danielpower.jstudy.core.Candidate
 import ca.danielpower.jstudy.core.Chapter
@@ -242,5 +243,25 @@ class KanaCardTest {
         // Once the day's warm-ups are done, kana due lead (#1147); before a chapter, as ever (#842).
         assertEquals(yesterday, kanaLeading(next, yesterday, warmUpsDone = true, warmUpPractice = true))
         assertEquals(checks, kanaLeading(NextUp.Read(arrival9, ReadKind.NEXT, 0), checks, warmUpsDone = false, warmUpPractice = false))
+    }
+
+    @Test
+    fun `past the last warm-up the stop names the chapter after them for tomorrow and offers it now (#1597)`() {
+        val arrival1 = chapter("Arrival", 1)
+        val done = WarmUpsDone(arrival1.item, newKana = 25)
+        val home = warmUpsDoneContent(done, null, Color.Black) {}
+        assertEquals(GOOD_FOR_TODAY, home.tag)
+        assertEquals("Arrival 1 tomorrow", home.title)
+        assertTrue(home.sub.startsWith("25 new kana is enough for one day."))
+        assertNull(home.onClick)
+        assertEquals("read Arrival 1 now", home.alt)
+        // A warm-up's stop still offers one more, and none past twice the allowance.
+        val warm5 = chapter("Kana Prologue", 5, chapters = 5, prologue = true)
+        assertEquals("Warm-up 5 tomorrow", warmUpsDoneContent(WarmUpsDone(warm5.item, 20), null, Color.Black) {}.title)
+        assertEquals("one more warm-up", warmUpsDoneContent(WarmUpsDone(warm5.item, 20), null, Color.Black) {}.alt)
+        assertNull(stopWayOn(WarmUpsDone(warm5.item, 30, KanaOffer(30, KanaOffer.Kind.STOPPED))))
+        // An evening's check leads the card then, its "or" line the same as the stop's (#1225).
+        val c = kanaCard(checks, Suggest.kanaFirst(NextUp.Read(arrival1, ReadKind.NEXT, orReview = 0), 0), done = done)
+        assertEquals("read Arrival 1 now", c.alt)
     }
 }

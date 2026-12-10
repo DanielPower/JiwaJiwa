@@ -16,6 +16,7 @@ import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.StoryTotals
 import ca.danielpower.jstudy.data.Repository
 import ca.danielpower.jstudy.data.RepositoryFixture
+import ca.danielpower.jstudy.data.WarmUpsDone
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -31,6 +32,7 @@ class EndStopLinksTest {
     private val viewModels = ViewModelStore()
     private lateinit var vm: AppViewModel
     private var page by mutableStateOf<Screen.StoryReader?>(null)
+    private lateinit var fixture: RepositoryFixture
 
     @After
     fun forgetRepository() {
@@ -40,7 +42,7 @@ class EndStopLinksTest {
 
     /** The end page of the fixture's first chapter, at today's new words with 19 reviews due and a Library story just opened. */
     private fun stopPage(): Screen.StoryReader {
-        val fixture = RepositoryFixture()
+        fixture = RepositoryFixture()
         Repository::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, fixture.repo)
         vm = ViewModelProvider(viewModels, object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
@@ -98,6 +100,20 @@ class EndStopLinksTest {
         compose.onNodeWithText(LIBRARY_INTRO_LINE).assertExists()
         show(stop.copy(foundation = done, next = stop.next!!.copy(newWords = 0)))
         compose.onNodeWithText(LIBRARY_INTRO_LINE).assertExists()
+    }
+
+    @Test
+    fun `past the last warm-up Good for today leads and Next is a button under it, never a lock (#1597)`() {
+        val stop = stopPage()
+        // Day one, every warm-up read: the chapter after them is for tomorrow, as the warm-ups' own stop says.
+        val done = WarmUpsDone(fixture.entry("alpha/two"), newKana = 25)
+        val next = stop.next!!.copy(newWords = 0, branch = null, warmUpsDone = done)
+        show(stop.copy(pace = Pace(0, 20, 0, 50), next = next))
+        compose.onNodeWithText(GOOD_FOR_TODAY).assertExists()
+        compose.onNodeWithText("25 new kana is enough for one day. They'll stick better after a night's sleep.").assertExists()
+        // Next is an outlined button across the page, as wide as Good for today; there's no warm-up left to offer.
+        assertTrue(width(next.label) == width(GOOD_FOR_TODAY))
+        compose.onNodeWithText(ONE_MORE_WARM_UP).assertDoesNotExist()
     }
 
     private companion object {

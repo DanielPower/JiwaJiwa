@@ -386,16 +386,16 @@ private fun WarmUpStop(done: WarmUpsDone, open: () -> Unit) {
         warmUpStopLine(done.newKana, done.offer.kind)?.let {
             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
-        if (done.offer.made) {
+        stopWayOn(done)?.let { label ->
             TextButton(onClick = open) {
-                Text(ONE_MORE_WARM_UP, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
 }
 
 // The warm-up's name stays on one line where large text wraps.
-private fun warmUpTomorrow(done: WarmUpsDone): String = "$GOOD_FOR_TODAY · ${shortName(done.next).replace(' ', '\u00A0')} tomorrow"
+private fun warmUpTomorrow(done: WarmUpsDone): String = "$GOOD_FOR_TODAY · ${storyChapter(done.next).replace(' ', '\u00A0')} tomorrow"
 
 /** The link to Stats: 48 dp tall to touch, while the row stays the height of its text. */
 @Composable

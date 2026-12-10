@@ -529,8 +529,12 @@ version 9 deleted the old kana cards):
   are, does the line add "Each new kana adds checks over the next few
   days.", and the end page then drops its own "checks them again" sentence
   (#1228, `KanaState.stopOffer`); at twice it, there's no one more warm-up
-  and the line ends "More come tomorrow.". Nothing is blocked, and a check due that evening
-  leads the card. Day 2 is warm-ups 4 and 5, then Arrival 1; while checks
+  and the line ends "More come tomorrow.". Read past the fifth, the stop
+  holds for Arrival 1 on a day that read any warm-up (#1597): Home's card
+  is "Good for today · Arrival 1 tomorrow" with "or read Arrival 1 now", and
+  the end page's Next ("Next story: Arrival") is an outlined button under
+  Good for today, as at the new-word stop (`Suggest.warmUpsDone`). Nothing is
+  blocked, and a check due that evening leads the card. Day 2 is warm-ups 4 and 5, then Arrival 1; while checks
   are due, its card is "Kana check, then Warm-up 4" over the kana and time
   as the other kana cards give them ("15 kana to check, 5 new · About 4
   minutes", in place of the story's line, #1226). Everyone else never sees them, and the main path doesn't depend on
@@ -1185,8 +1189,8 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   new words past the limit, so the stop comes before the overshoot and a day
   may end at 17 of about 20. "Good for today" (Home) then leads the end page
   over the stop's line ("17 new words is enough for one day. The next
-  chapter would take you past today's. They'll stick better after a night's
-  sleep.", or at the limit just "20 new words is enough…"), with Next
+  chapter would take you past about 20 new words today. They'll stick better
+  after a night's sleep.", naming the guide, #1598; or at the limit just "20 new words is enough…"), with Next
   an outlined button under it and any reviews due under that, as a quiet
   link like the easy read, so Good for today stays the clear end (#1531;
   a warm-up's stop too). With reviews due,

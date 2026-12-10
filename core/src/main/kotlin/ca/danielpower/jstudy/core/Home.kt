@@ -240,11 +240,14 @@ object Suggest {
      * card says "Good for today" instead, with the warm-up as its quieter second choice, so nothing waits.
      * Not one you opened and left: carrying on with it is finishing, not more. Today's new kana past the day's
      * allowance ([pastAllowance], [KanaState.allowance]) say so too, however few warm-ups that took (#1198).
+     * Past the last warm-up the stop holds for the chapter after them on a day that read any (#1597): the learner
+     * who read all five on day one has done the most, and is told to stop too. A day that read none, or too few
+     * to stop, goes on to the stories as before.
      */
     fun <T> warmUpsDone(next: NextUp<T>, warmUp: (T) -> Boolean, readToday: Int, pastAllowance: Boolean = false): T? {
         val read = next as? NextUp.Read ?: return null
         if (readToday < WARM_UPS_A_DAY && !pastAllowance || read.kind == ReadKind.CONTINUE) return null
-        return read.chapter.item.takeIf(warmUp)
+        return read.chapter.item.takeIf { warmUp(it) || readToday > 0 }
     }
 
     /** Chapters a started story may have left with nothing new and still be offered: a quick end to its arc. */
