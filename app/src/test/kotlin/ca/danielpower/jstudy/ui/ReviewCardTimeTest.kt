@@ -69,4 +69,26 @@ class ReviewCardTimeTest {
         val quick = SittingPace(kanaSeconds = 3.0, cardSeconds = 5.0, kanaMisses = 0.1, cardMisses = 0.1)
         assertEquals("52 due today · About 6 minutes", line(backlog, due, yours = quick))
     }
+
+    @Test
+    fun `under a chapter that leads, the or line gives the reviews' time as the review card would`() {
+        // Both kana, day 3 (#1659): no kana card in the morning, 25 due, under the nudge, so Ramen Night 1 leads.
+        val both = CardsDue(fresh = 9, settled = 16)
+        val card = line(NextUp.Review(25, backlog = true, orRead = null), both)
+        assertEquals("review 25 due · ${card.substringAfter("due today · ")}", orReviewLine(25, SittingPace.DEFAULT, both)!!.replace('\u00A0', ' '))
+        assertEquals("review 25 due · About 8 minutes", orReviewLine(25, SittingPace.DEFAULT, both)!!.replace('\u00A0', ' '))
+    }
+
+    @Test
+    fun `a reader at N5 sees the time on the or line on their second morning`() {
+        // Both at N5, day 2 (#1659): 7 due under Summer to Snow 8, the words read on day 1, and the ones the sitting takes ahead.
+        val n5 = CardsDue(fresh = 7, ahead = CardsDue(fresh = 1))
+        assertEquals("review 7 due · About 4 minutes", orReviewLine(7, SittingPace.DEFAULT, n5)!!.replace('\u00A0', ' '))
+    }
+
+    @Test
+    fun `the or line's time stays together, and there's none with nothing due`() {
+        assertEquals("review 52 due ·\u00A0About\u00A013\u00A0minutes", orReviewLine(52, SittingPace.DEFAULT, due))
+        assertEquals(null, orReviewLine(0, SittingPace.DEFAULT, CardsDue()))
+    }
 }

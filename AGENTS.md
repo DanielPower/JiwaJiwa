@@ -826,7 +826,9 @@ Other features (all shipped):
   wait past the review limit ("200 today · 512 more after that"). Either
   reviews card ends its line with about how long today's take ("52 due
   today · About 12 minutes", #1547): the kana card's estimate (core
-  `SittingPace`), every answer a card takes counted.
+  `SittingPace`), every answer a card takes counted. Under a chapter that
+  leads, the "or" line naming the reviews gives the same time ("or review 25
+  due · About 3 minutes", #1659), so a learner with no kana card still sees it.
   Its "or" line names a chapter with its story, "or keep reading Arrival
   9", or "or start The Letter 1" with none of that story read or left part
   way (#1485).
