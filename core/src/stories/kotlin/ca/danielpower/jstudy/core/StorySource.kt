@@ -483,8 +483,10 @@ object StorySource {
      * A line's pin of the sense one word on it means (#888), as a chapter's `senses` pin is written: the word
      * as written or its dictionary form, to a sense's [number] (from 1) or one of its glosses, [gloss]. The
      * line is [sentence], without its speaker, [at] characters into the chapter's read paragraph [paragraph].
+     * It covers every use of the word on the line, or with [use] only that one, counted from 1: written `前#1`,
+     * for a line that means two senses of a word (#1629).
      */
-    data class LinePin(val chapter: String, val paragraph: Int, val at: Int, val sentence: String, val text: String, val number: Int?, val gloss: String?)
+    data class LinePin(val chapter: String, val paragraph: Int, val at: Int, val sentence: String, val text: String, val number: Int?, val gloss: String?, val use: Int? = null)
 
     /** Every chapter's line pins, in reading order. */
     fun linePins(root: File): List<LinePin> = buildList {
@@ -499,7 +501,9 @@ object StorySource {
                     for (l in run) {
                         val sentence = Speech.of(l.jp).text
                         for ((written, pin) in l.pins) {
-                            add(LinePin(id, paragraph, maxOf(0, at - lead), sentence.trim(), written, pin.takeUnless { it.isString }?.content?.toInt(), pin.takeIf { it.isString }?.content))
+                            val use = written.substringAfter('#', "").toIntOrNull()
+                            val word = if (use == null) written else written.substringBefore('#')
+                            add(LinePin(id, paragraph, maxOf(0, at - lead), sentence.trim(), word, pin.takeUnless { it.isString }?.content?.toInt(), pin.takeIf { it.isString }?.content, use))
                         }
                         at += l.jp.length
                     }

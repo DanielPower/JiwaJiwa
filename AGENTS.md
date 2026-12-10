@@ -322,7 +322,9 @@ Study and scheduling:
   (core `MetWord`, the card's nullable `met_spelling`, `met_sense`,
   `met_gloss`, progress DB version 16). A line's pin (#890) is kept
   only on another kanji spelling of the entry (`ReadingWord.linePin`,
-  `"lp"` in `read/`; `MetWord.meeting`, #1583): 速い, in 早い's entry,
+  `"lp"` in `read/`; `MetWord.meeting`, #1583), not one that only writes
+  some of its kanji in kana, as ご飯 for 御飯 (`MetWord.otherSpelling`,
+  #1629): 速い, in 早い's entry,
   is pinned "fast" on every line, so a card first met as 速い asks
   "fast" though 早い's asks "early" (`MetSenseTest` checks every such
   spelling). Both cards then head

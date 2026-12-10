@@ -186,12 +186,15 @@ only reports).
   a third part after its English, shaped as a chapter's `senses`
   (`["リン|「違う。」", "\"No.\"", {"senses": {"違う": "to be wrong"}}]`, #888),
   a sense's number or one of its glosses by the same rules. It sets that
-  line's first use of the word only, overriding the chapter's pin and any
-  repair there: the pane and, when it's the chapter's first use, the end
-  page show it. Cards don't take a line's pin, but for one on another
-  kanji spelling of the entry, which a card first met there is headed
-  with (速い in 早い's entry, #1583): pin every line of such a spelling,
-  as `MetSenseTest` checks. Don't use it in a warm-up.
+  every use of the word on that line (#1629; where a line means two senses,
+  `"前#1"` pins only its first 前, `#2` its second, as in 家の前で、大学に行く前),
+  overriding the chapter's pin and any repair there: the pane and, when it's the chapter's first use,
+  the end page show it. Cards don't take a line's pin, but for one on
+  another kanji spelling of the entry, which a card first met there is
+  headed with (速い in 早い's entry, #1583): pin every line of such a
+  spelling, as `MetSenseTest` checks. The entry's spelling with some kanji
+  in kana (ご飯 for 御飯, 子ども for 子供) isn't another one: pin it as any
+  word. Don't use it in a warm-up.
   The check fails if no word on the line is written that way, if it's
   more than one word, if the sense or gloss isn't the word's, or if the
   line already shows that sense and gloss (the stories' pin, a repair, or

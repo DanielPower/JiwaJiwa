@@ -276,10 +276,11 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     private val entryPinned: Map<String, List<List<ReadingWord>>> by lazy { unpinned.mapValues { pinEntries(it.value) } }
 
     /**
-     * A line's pin of the sense one word on it means (#888, [StorySource.LinePin]), placed: [paragraph] and
-     * [word] are where the word's first use on the line is in its chapter's read text ([text]), null when no
-     * word on the line is written [text] (or the line can't be found, which the check reports), and
-     * [words] the entries written so there. [was] is that use before the pin.
+     * A line's pin of the sense one word on it means (#888, [StorySource.LinePin]), placed: [uses] are the
+     * word's uses on the line that it covers (all of them, or the one [use] names), as they read before the pin,
+     * by their place in the chapter's read paragraph [paragraph] ([text]), none when no word on the line is
+     * written [text] that many times (or the line can't be found, which the check reports), and [words] the
+     * entries written so there.
      */
     data class LinePin(
         val page: String,
@@ -290,8 +291,8 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
         val words: Set<Long>,
         val placed: Boolean,
         val paragraph: Int? = null,
-        val word: Int? = null,
-        val was: ReadingWord? = null,
+        val uses: Map<Int, ReadingWord> = emptyMap(),
+        val use: Int? = null,
     ) {
         /** The pin as a chapter's would be, to check it the same way. */
         val asSense get() = SensePin(page, text, number, words, gloss)
@@ -300,7 +301,7 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     /** Every line pin, placed in its chapter. StoryCheck says what's wrong with them. */
     val linePins: List<LinePin> by lazy {
         StorySource.linePins(root).map { pin ->
-            val base = LinePin(pin.chapter, pin.sentence, pin.text, pin.number, pin.gloss, emptySet(), false)
+            val base = LinePin(pin.chapter, pin.sentence, pin.text, pin.number, pin.gloss, emptySet(), false, use = pin.use)
             val paragraph = entryPinned[pin.chapter]?.getOrNull(pin.paragraph) ?: return@map base
             val starts = paragraph.runningFold(0) { at, w -> at + w.surface.length }
             val joined = paragraph.joinToString("") { it.surface }
@@ -311,20 +312,21 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
             } ?: return@map base
             val on = paragraph.indices.filter { starts[it] >= from && starts[it] < from + pin.sentence.length }
                 .filter { paragraph[it].kind == WordKind.WORD && (paragraph[it].surface == pin.text || paragraph[it].lemma == pin.text) }
-            val first = on.firstOrNull() ?: return@map base.copy(placed = true)
-            base.copy(words = on.mapNotNull { paragraph[it].wordId }.toSet(), placed = true, paragraph = pin.paragraph, word = first, was = paragraph[first])
+                .let { all -> pin.use?.let { n -> listOfNotNull(all.getOrNull(n - 1)) } ?: all }
+            base.copy(words = on.mapNotNull { paragraph[it].wordId }.toSet(), placed = true, paragraph = pin.paragraph, uses = on.associateWith { paragraph[it] })
         }
     }
 
     /**
      * Every chapter and grammar page, read: what the app shows (stories/read), by id. A line's pin sets
-     * the sense and gloss of its word's first use on the line, as a token repair does ([Reader.sense]).
+     * the sense and gloss of every use of its word on the line (#1629), or of the one it names, as a token
+     * repair does ([Reader.sense]).
      */
     val text: Map<String, List<List<ReadingWord>>> by lazy {
-        val pinned = linePins.mapNotNull { pin ->
-            val sense = pinnedSenses(pin.asSense).singleOrNull() ?: return@mapNotNull null
-            if (pin.word == null || pin.page in warmUps) return@mapNotNull null
-            Triple(pin.page to pin.paragraph!!, pin.word, sense - 1 to pin.gloss)
+        val pinned = linePins.flatMap { pin ->
+            val sense = pinnedSenses(pin.asSense).singleOrNull()
+            if (sense == null || pin.page in warmUps) emptyList()
+            else pin.uses.keys.map { Triple(pin.page to pin.paragraph!!, it, sense - 1 to pin.gloss) }
         }.groupBy({ it.first }, { it.second to it.third })
         entryPinned.mapValues { (page, paragraphs) ->
             paragraphs.mapIndexed { p, words ->

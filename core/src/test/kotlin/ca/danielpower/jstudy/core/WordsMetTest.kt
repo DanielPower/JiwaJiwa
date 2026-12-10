@@ -80,6 +80,20 @@ class WordsMetTest {
     }
 
     @Test
+    fun `a line's pin on the entry's spelling with some kanji in kana isn't kept, as on its own spelling`() {
+        // New Year's kentas-box: 卵とご飯の, ご飯 pinned "cooked rice" for the line (#1629). The entry is shown as 御飯.
+        val gohan = word("ご飯", "ご飯", "ごはん", 1270590, sense = 0, gloss = "cooked rice").copy(linePin = true)
+        assertEquals(MetWord("ご飯"), MetWord.firstIn(listOf(listOf(gohan))) { "御飯" }.getValue(1270590))
+        for ((spelling, display) in listOf("ご飯" to "御飯", "お金" to "御金", "子ども" to "子供", "友だち" to "友達", "時どき" to "時々")) {
+            assertEquals(false, MetWord.otherSpelling(spelling, display), "$spelling for $display")
+        }
+        // Other kanji can mean another sense (#1583), even beside kana or a shared kanji.
+        for ((spelling, display) in listOf("速い" to "早い", "空く" to "開く", "遭う" to "会う", "御飯" to "ご飯", "付き合う" to "突き合う", "友逹" to "友達")) {
+            assertEquals(true, MetWord.otherSpelling(spelling, display), "$spelling for $display")
+        }
+    }
+
+    @Test
     fun `names, grammar and words with no entry aren't met`() {
         val name = ReadingWord("ユキ", "ユキ", "ゆき", WordKind.NAME, null, emptyList(), listOf(Ruby("ユキ", null)))
         assertEquals(emptyMap(), MetWord.firstIn(listOf(listOf(name, period))))

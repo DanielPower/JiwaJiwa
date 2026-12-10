@@ -12,7 +12,7 @@ data class MetWord(
     val spelling: String,
     /**
      * The sense that use meant, from 0, where a token repair set one ([ReadingWord.sense]); null for the word's
-     * usual sense. A line's pin (#888) is kept only for another kanji spelling of the entry ([meeting], #1583):
+     * usual sense. A line's pin (#888) is kept only for another kanji spelling of the entry ([otherSpelling], #1583):
      * in the entry's own spelling it says what one line means, not the word.
      */
     val sense: Int? = null,
@@ -111,13 +111,13 @@ data class MetWord(
 
         /**
          * Use [w] as a meeting: its spelling, and the sense a token repair gave it. A line's pin (#888) says what
-         * one line means, so it's kept only where the line is written in another kanji spelling of the entry than
-         * its own, [own] (the dictionary's display spelling, by word id; null when unknown): the card is then
+         * one line means, so it's kept only where the line is written in another spelling of the entry than
+         * its own ([otherSpelling]), [own] (the dictionary's display spelling, by word id; null when unknown): the card is then
          * headed with that spelling, and a card pin is for the entry's own (#1583: 速い shares 早い's entry, whose
          * cards ask "early; soon", and every 速い line pins "fast"). Looked up only for a line-pinned use.
          */
         fun meeting(w: ReadingWord, own: (Long) -> String?): MetWord {
-            val keep = !w.linePin || w.wordId?.let { id -> own(id)?.let { otherKanji(w.lemma, it) } } == true
+            val keep = !w.linePin || w.wordId?.let { id -> own(id)?.let { otherSpelling(w.lemma, it) } } == true
             val sense = w.sense.takeIf { keep }
             return MetWord(w.lemma, sense, w.gloss.takeIf { sense != null })
         }
@@ -125,6 +125,24 @@ data class MetWord(
         /** Whether [spelling] is another spelling of an entry shown as [display] that has kanji (速い for 早い), not a kana one or a noun met as a verb. */
         fun otherKanji(spelling: String, display: String): Boolean =
             spelling != display && !Kana.isKana(spelling) && spelling != display + "する"
+
+        /**
+         * Whether [spelling] writes an entry shown as [display] with other kanji, which can mean another sense
+         * (速い "fast", 早い "early"). One that only writes some of [display]'s kanji in kana (ご飯 for 御飯,
+         * 子ども for 子供) is the entry's own spelling to a line's pin (#1629). JMdict can't tell the two apart:
+         * ご飯 and 速い are both ordinary spellings there, with no tag.
+         */
+        fun otherSpelling(spelling: String, display: String): Boolean =
+            otherKanji(spelling, display) && !someInKana(spelling, display)
+
+        /** Whether [spelling] is [display] with each kanji either kept or written in kana. */
+        private fun someInKana(spelling: String, display: String): Boolean {
+            val pattern = display.map { c ->
+                val own = Regex.escape(c.toString())
+                if (Kana.isKana(c.toString())) own else "(?:$own|[ぁ-ゖァ-ヺー]+)"
+            }
+            return Regex(pattern.joinToString("")).matches(spelling)
+        }
 
         /**
          * The kanji spelling a card heads a word with in place of the dictionary's [display], read [kana]:
