@@ -126,18 +126,18 @@
   },
   {
     "id": "tai", "title": "～たい", "title_en": "Want to", "points": ["tai"],
-    "unmet": ["いる", "帰る"],
-    "unmet_why": "Class examples: いる drops る as 食べる does, and 帰る, which ends -eru, changes its last sound as わかる does.",
+    "unmet": ["いる", "帰る", "行く", "行きたい"],
+    "unmet_why": "Class examples: いる drops る as 食べる does, 帰る, which ends -eru, changes its last sound as わかる does, and 行く, 行きたい is the most common \"want to\".",
     "summary": "～たい on a verb's stem says you want to do it: 食べる, 食べたい, want to eat.",
     "parts": [
       ["ラーメン、食べたい？", "Want some ramen?"],
-      "For the stem, る verbs like 食べる and いる (most that end -eru or -iru) just drop る: 食べ. Most others change their last sound from u to i: わかる, わかりたい."
+      "For the stem, る verbs like 食べる and いる (most that end -eru or -iru) just drop る: 食べ. Most others change their last sound from u to i: 行く, 行きたい."
     ],
     "forms": {
       "head": ["Verb", "Want to"],
       "rows": [
         ["食べる", "食べたい", "eat"],
-        ["わかる", "わかりたい", "understand"]
+        ["行く", "行きたい", "go"]
       ]
     },
     "more": [
@@ -322,7 +322,8 @@
     "more": [
       ["マンガなんだ。", "Oh, it's manga. (So that's what's in it.)"],
       "After a noun or a な word, な comes first: マンガなんだ, 好きなの？",
-      "Use it when there's something to explain or react to. On every sentence it sounds pushy, and ～んですか can sound like a challenge: 本当に行くんですか？, are you really going?"
+      "Use it when there's something to explain or react to. On every sentence it sounds pushy, and ～んですか can sound like a challenge: 本当に行くんですか？, are you really going?",
+      "Some speakers, often older men, ask with plain のか: 帰ってきたのか, so you came back."
     ]
   },
   {
@@ -394,8 +395,8 @@
       ["次は歌うと思う。", "I think I'll sing next time."],
       "What you think comes first, in the plain form, then と思う.",
       ["ユキの歌は、いいと思う。", "I think Yuki's songs are good."],
-      "と also marks the words of a quote, before 言う and verbs like it. The quote can be the exact words, in 「」, or put in your own.",
-      ["ユキは「次は歌う」と言った。", "Yuki said, \"I'll sing next time.\""]
+      "と also marks the words of a quote, before 言う and verbs like it. The quote can be the exact words, in 「」 (『』 inside another quote), or put in your own.",
+      ["ユキさんが『次は歌う』と言った！", "Yuki said she'll sing next time!"]
     ],
     "more": [
       "A noun or な word keeps its だ before と思う: 雨だと思う, I think it's rain."
@@ -597,7 +598,7 @@
     "parts": [
       ["雨みたい。", "Sounds like rain."],
       "みたい is a guess from what you see or hear. It goes straight after a noun, or after the plain form of a verb or adjective: 怒ってるみたい, she seems angry.",
-      ["リン、怒ってるみたい。", "Rin seems angry."],
+      ["ユキ、リン、怒ってるみたい…", "Yuki, Rin seems angry…"],
       ["リンさん、ちょっと怖そう。", "Rin looks a bit scary."],
       "～そう goes on an adjective with its い dropped (怖い, 怖そう; 楽しい, 楽しそう), or on a verb's stem, for what looks about to happen: いい曲になりそう, it looks like it'll be a good song."
     ],
@@ -737,7 +738,7 @@
     "parts": [
       ["見に来る？", "Want to come and see?"],
       "Take a verb's ます stem (食べます, 食べ), add に, then a verb of going: 行く, 来る or 帰る. The に says what the trip is for.",
-      ["ラーメンを食べに行く？", "Want to go get some ramen?"]
+      ["ケンタ、ラーメン、食べに行く？", "Kenta, want to go get ramen?"]
     ],
     "more": [
       ["コンビニへ行った。", "I went to the konbini."],
