@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
@@ -557,7 +558,20 @@ private const val MISS_WAIT = 2500L
 // ------------------------------------------------------------------ done
 
 @Composable
-private fun KanaDone(step: KanaStep.Done, vm: AppViewModel) {
+private fun KanaDone(step: KanaStep.Done, vm: AppViewModel) = KanaDonePage(
+    step,
+    onSay = vm::sayKana,
+    onClose = vm::closeKana,
+    onMain = if (step.cardsNext > 0) vm::kanaThenReview else vm::closeKana,
+    onMore = vm::moreKana,
+)
+
+/**
+ * The end of a kana sitting. It leads with that it's done and what it did, then today's new kana; the whole
+ * chart, its tabs and legend are one tap away under a fold (#1414), opening on today's script.
+ */
+@Composable
+internal fun KanaDonePage(step: KanaStep.Done, onSay: (String) -> Unit, onClose: () -> Unit, onMain: () -> Unit, onMore: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         // A screen reader has Close, then the buttons, then the page: the chart is a stop a kana, and they'd be
         // behind them all (#1154). The chart can't just go last, as it scrolls with the words above it.
@@ -568,36 +582,28 @@ private fun KanaDone(step: KanaStep.Done, vm: AppViewModel) {
             },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            WashiIconButton(WashiIcons.Close, "Close", vm::closeKana)
+            WashiIconButton(WashiIcons.Close, "Close", onClose)
         }
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Kana practice done", style = MaterialTheme.typography.headlineMedium)
+            Text("Kana practice done", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+            kanaDoneLine(step)?.let {
+                Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             // Today's new kana up here, where they're seen without scrolling: katakana comes in the stories'
             // order, so their rows are often far down the chart (#1434).
             val newRows = step.chart.state.newTodayRows(step.chart.today)
-            if (newRows.isNotEmpty()) NewToday(newRows, step.chart, vm::sayKana)
-            Text(
-                listOfNotNull(
-                    listOfNotNull(
-                        step.learned.takeIf { it > 0 }?.let { if (it == 1) "1 new kana" else "$it new kana" },
-                        step.checked.takeIf { it > 0 }?.let { "$it checked" },
-                    ).joinToString(", ").takeIf { it.isNotEmpty() }?.let { "$it." },
-                    "One more quick check of the new kana later today.".takeIf { step.later > 0 },
-                    KanaCounts.CLEAR_HINT.takeIf { step.chart.state.toLearn.none { step.chart.state.stage(it) == KanaStage.CLEAR } },
-                ).joinToString(" "),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            KanaChartView(
+            if (newRows.isNotEmpty()) NewToday(newRows, step.chart, onSay)
+            var chart by rememberSaveable { mutableStateOf(false) }
+            FoldRow("Kana chart", chart) { chart = !chart }
+            if (chart) KanaChartView(
                 step.chart,
-                vm::sayKana,
+                onSay,
                 legend = true,
                 // The script of today's new kana, so the chart has them too.
-                opensOn = newRows.firstOrNull()?.let { KanaCourse.unit(it.first())?.script },
-                modifier = Modifier.padding(top = 8.dp),
+                opensOn = kanaDoneScript(step.chart),
             )
         }
         Column(
@@ -609,9 +615,8 @@ private fun KanaDone(step: KanaStep.Done, vm: AppViewModel) {
         ) {
             // One next step and at most one quiet link (#927): the cards the sitting goes on to, else Done.
             // Leaving before the cards is the close button's job.
-            val (main, onMain) = kanaDoneMain(step.cardsNext).let { it to if (step.cardsNext > 0) vm::kanaThenReview else vm::closeKana }
             PrimaryButton(onClick = onMain, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
-                Text(main, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(kanaDoneMain(step.cardsNext), fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
             // Past the day's allowance, what more costs, or that more come tomorrow in the link's place (#1198).
             step.offer?.line?.let {
@@ -623,10 +628,24 @@ private fun KanaDone(step: KanaStep.Done, vm: AppViewModel) {
                     modifier = Modifier.padding(top = 12.dp),
                 )
             }
-            kanaDoneMore(step.more)?.let { more -> MoreKanaLink(more, Modifier.padding(top = 4.dp), vm::moreKana) }
+            kanaDoneMore(step.more)?.let { more -> MoreKanaLink(more, Modifier.padding(top = 4.dp), onMore) }
         }
     }
 }
+
+/** What the sitting did, under the done page's heading: "5 new kana, 12 checked." and what comes later. */
+internal fun kanaDoneLine(step: KanaStep.Done): String? = listOfNotNull(
+    listOfNotNull(
+        step.learned.takeIf { it > 0 }?.let { if (it == 1) "1 new kana" else "$it new kana" },
+        step.checked.takeIf { it > 0 }?.let { "$it checked" },
+    ).joinToString(", ").takeIf { it.isNotEmpty() }?.let { "$it." },
+    "One more quick check of the new kana later today.".takeIf { step.later > 0 },
+    KanaCounts.CLEAR_HINT.takeIf { step.chart.state.toLearn.none { step.chart.state.stage(it) == KanaStage.CLEAR } },
+).joinToString(" ").takeIf { it.isNotEmpty() }
+
+/** The script the done page's chart opens on: today's new kana's, else the one you're learning. */
+internal fun kanaDoneScript(chart: KanaChart): Script? =
+    chart.state.newTodayRows(chart.today).firstOrNull()?.let { KanaCourse.unit(it.first())?.script }
 
 /** Today's new kana, a chart row each, as the chart draws them. */
 @Composable
