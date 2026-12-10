@@ -79,6 +79,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -1148,7 +1149,18 @@ internal fun DoneScreen(summary: Summary, moreProduction: Boolean, later: Int, f
             }
         }
         Text(reviewDoneTitle(summary, later), style = MaterialTheme.typography.headlineMedium)
-        kanaCheckLine(summary.kana)?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+        // Right under the title, as it's the news on the one day it shows (#1637).
+        firstKnown?.let { line ->
+            Text(
+                wholeNames(line),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.washi.verdigris,
+                textAlign = TextAlign.Center,
+                // Read as written, without the joiners that hold its words together.
+                modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(line) },
+            )
+        }
+        kanaCheckLine(summary.kana)?.let { Text(it, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center) }
         laterLine(later)?.let {
             Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
@@ -1156,10 +1168,8 @@ internal fun DoneScreen(summary: Summary, moreProduction: Boolean, later: Int, f
             Text(
                 doneAnswersLine(summary.reviewedToday, summary.correctToday),
                 style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
             )
-        }
-        firstKnown?.let {
-            Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.washi.verdigris, textAlign = TextAlign.Center)
         }
         Spacer(Modifier.height(8.dp))
         // The screen says to stop, so leaving is the main button and carrying on the quieter one (#606).
