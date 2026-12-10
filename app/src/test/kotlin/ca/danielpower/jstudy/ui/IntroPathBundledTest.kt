@@ -17,6 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -186,6 +189,11 @@ class IntroPathBundledTest {
      * else is asked of the pinned copy: it's the same button, laid out under the page rather than over it, so it covers
      * nothing. A page with no main button at all is a miss too. A second button under a leading Review isn't asked to fit.
      *
+     * The walk's learner never reaches the day's new-word limit (three chapters a day stay under it), so a few of the
+     * pages are drawn again with the limit reached, as the soft stop: the reason line, "Good for today", then Next
+     * outlined (#1487, #1503). They're held to the same rule, must really show "Good for today" as their main button,
+     * and finding none to draw is a miss.
+     *
      * Text size 2.0 is a linear font scale here; Android 14 and up grow large text less than that, so real phones
      * draw it smaller and this errs on the safe side.
      *
@@ -212,8 +220,11 @@ class IntroPathBundledTest {
         fun top(n: SemanticsNode) = n.positionInRoot.y / d
         fun bottom(n: SemanticsNode) = (n.positionInRoot.y + n.size.height) / d
         val misses = mutableListOf<String>()
+        val stops = softStops(walk.ends)
+        if (stops.isEmpty()) misses += "no end page could be drawn as the day's soft stop (#1503)"
+        val pages = walk.ends.map { (name, end) -> EndPage(name, end) } + stops
         for (size in listOf(1f, 2f)) {
-            for ((name, end) in walk.ends) {
+            for ((name, end, stop) in pages) {
                 compose.runOnIdle {
                     scale = size
                     shown = end
@@ -223,7 +234,9 @@ class IntroPathBundledTest {
                 val page = one(END_PAGE)
                 val main = one(END_MAIN)
                 val pinned = one(END_PINNED)
+                val stopShown = !stop || compose.onAllNodes(hasText(GOOD_FOR_TODAY) and hasAnyAncestor(hasTestTag(END_MAIN)), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
                 val miss = when {
+                    !stopShown -> "its main button isn't \"$GOOD_FOR_TODAY\" at the day's new-word limit"
                     page == null || (main == null && pinned == null) -> "no main button"
                     main != null && top(main) >= top(page) && bottom(main) <= bottom(page) -> continue
                     pinned != null && bottom(pinned) > SCREEN_HEIGHT -> "its main button is ${(bottom(pinned) - SCREEN_HEIGHT).roundToInt()} dp below the fold"
@@ -232,8 +245,9 @@ class IntroPathBundledTest {
                     else -> "its main button is ${(bottom(main!!) - bottom(page)).roundToInt()} dp below the fold"
                 }
                 val id = end.reading.story.pathId
-                val what = "$name ($id) at text size $size: $miss"
-                val issue = KNOWN_END["$id@$size"]
+                val key = if (stop) "$id@$size@stop" else "$id@$size"
+                val what = "$name ($id)${if (stop) " at the day's new-word limit" else ""} at text size $size: $miss"
+                val issue = KNOWN_END[key]
                 if (issue != null) {
                     println("known end page miss ($issue): $what")
                     continue
@@ -247,13 +261,30 @@ class IntroPathBundledTest {
                         val px = (d * SCREEN_WIDTH).roundToInt() to (d * SCREEN_HEIGHT).roundToInt()
                         val shot = Bitmap.createBitmap(px.first, px.second, Bitmap.Config.ARGB_8888)
                         v.draw(Canvas(shot))
-                        File(END_SHOTS, "${id.replace('/', '_')}-$size.png").apply { parentFile!!.mkdirs() }.outputStream().use { shot.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                        File(END_SHOTS, "${id.replace('/', '_')}-$size${if (stop) "-stop" else ""}.png").apply { parentFile!!.mkdirs() }.outputStream().use { shot.compress(Bitmap.CompressFormat.PNG, 100, it) }
                     }.onFailure { println("no screenshot of $id at $size: $it") }
                 }
             }
         }
-        println("drew ${walk.ends.size} end pages at 2 text sizes, up to ${walk.ends.lastOrNull()?.first}")
+        println("drew ${walk.ends.size} end pages, and ${stops.size} again as the soft stop, at 2 text sizes, up to ${walk.ends.lastOrNull()?.first}")
         return misses
+    }
+
+    /** An end page to draw, named for its chapter; [stop] when it's drawn as the day's soft stop. */
+    private data class EndPage(val name: String, val screen: Screen.StoryReader, val stop: Boolean = false)
+
+    /**
+     * A few of [ends] as they'd be with today's new words in: of those whose Next adds words, the ones listing the
+     * least and the most, so the stop is drawn on a page it pushes down and on one already long. One review waits, as
+     * it would, too few to lead.
+     */
+    private fun softStops(ends: List<Pair<String, Screen.StoryReader>>): List<EndPage> {
+        val could = ends.filter { (_, end) -> end.pace != null && end.next?.let { it.newWords > 0 && it.warmUpsDone == null } == true }
+            .sortedBy { (_, end) -> end.impact!!.run { seen.size + known.size + mastered.size + lookedUp.size } }
+        return (could.take(STOP_PAGES) + could.takeLast(STOP_PAGES)).distinct().map { (name, end) ->
+            val pace = end.pace!!
+            EndPage(name, end.copy(pace = pace.copy(newToday = pace.limit, reviewsDue = 1)), stop = true)
+        }
     }
 
     /** The transcript against its golden copy, or written over it with -PintroPath=update. */
@@ -988,6 +1019,8 @@ class IntroPathBundledTest {
         const val SCREEN_HEIGHT = 640 - 24 - 48
         // The least of the end page left in view above its pinned button: about a quarter of that screen.
         const val MIN_PAGE = 120f
+        // How many of the shortest end pages, and of the longest, are drawn again as the soft stop (#1503).
+        const val STOP_PAGES = 3
         val END_SHOTS = File("build/end-pages")
         const val END_SHOT_COUNT = 8
         // A word crosses mastery 40 about day 4 with its reading shown, and its English → Japanese card frees it the
@@ -1007,7 +1040,7 @@ class IntroPathBundledTest {
         /** Problems known and filed, each with its issue: reported, but not failed, until it's fixed. */
         val KNOWN: Map<String, String> = mapOf()
 
-        /** End pages known to hide their main button, as "chapter id@text size" to its issue, until it's fixed. */
+        /** End pages known to hide their main button, as "chapter id@text size" ("@stop" after, for the soft stop) to its issue, until it's fixed. */
         val KNOWN_END: Map<String, String> = mapOf()
     }
 }
