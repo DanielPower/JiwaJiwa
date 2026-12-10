@@ -459,6 +459,9 @@ object HorizontalText {
      */
     const val MIN_QUOTE = 8
 
+    /** Under this many characters a wrapped line beside the name is a sliver: the name goes above whatever happens under it. */
+    const val SLIVER = 5
+
     /**
      * Breaks a line of dialogue whose speaker's name takes [column] of the
      * first line, in text [em] wide a character. As a script prints it, the
@@ -472,7 +475,8 @@ object HorizontalText {
      * where the full width wouldn't, the name goes on a line of
      * its own above the quote instead ([SpokenLines.above]), and the quote
      * starts at the margin. So does a name [Speech.nameAbove] puts there,
-     * however much room is left (#1184). Narration (a [column] of 0) is simply
+     * however much room is left (#1184), and a quote that breaks badly both
+     * ways beside a sliver under [SLIVER] characters. Narration (a [column] of 0) is simply
      * [scriptLines]. [margin] is [lines]'.
      */
     fun spoken(words: List<FlowWord>, maxWidth: Float, column: Float, em: Float, margin: Float = 0f): SpokenLines {
@@ -480,14 +484,16 @@ object HorizontalText {
         val hang = em
         val beside = if (Speech.nameAbove(column, maxWidth)) null else scriptLines(words, maxWidth, column, em, margin)
         val besideOk = beside != null && !breaksBadly(words, beside, maxWidth, column, column + em, hang)
-        if (besideOk && maxWidth - column - em >= MIN_QUOTE * em) return SpokenLines(beside!!, above = false)
+        val room = maxWidth - column - em
+        if (besideOk && room >= MIN_QUOTE * em) return SpokenLines(beside!!, above = false)
         val above = lines(words, maxWidth, wrapIndent = em, hang = hang, margin = margin)
         val aboveOk = !breaksBadly(words, above, maxWidth, 0f, em, hang)
         return when {
             beside == null -> SpokenLines(listOf(0 until 0) + above, above = true)
             // Narrow beside the name: under it, unless the name's own line makes the quote taller (#1469).
             besideOk -> if (aboveOk && above.size + 1 <= beside.size) SpokenLines(listOf(0 until 0) + above, above = true) else SpokenLines(beside, above = false)
-            aboveOk -> SpokenLines(listOf(0 until 0) + above, above = true)
+            // Breaking badly either way, a sliver beside the name is the worse of the two.
+            aboveOk || room < SLIVER * em -> SpokenLines(listOf(0 until 0) + above, above = true)
             else -> SpokenLines(beside, above = false)
         }
     }

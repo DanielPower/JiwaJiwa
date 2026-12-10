@@ -285,6 +285,18 @@ class HorizontalTextTest {
     }
 
     @Test
+    fun `puts the name above a word too wide for any line when beside it is a sliver`() {
+        // A column of 3.25 in a line of 9 (short of Speech.nameAbove) leaves wrapped lines 4.75:
+        // いらっしゃいませえええ runs past the margin beside the name and under it, and under it the
+        // rest of the quote at least gets the width.
+        assertFalse(Speech.nameAbove(3.25f, 9f))
+        val words = quote("「", "いらっしゃいませえええ", "」")
+        val spoken = HorizontalText.spoken(words, 9f, 3.25f, em = 1f)
+        assertTrue(spoken.above)
+        assertEquals(listOf(0 until 0) + HorizontalText.lines(words, 9f, wrapIndent = 1f, hang = 1f), spoken.lines)
+    }
+
+    @Test
     fun `sets narration as plain lines`() {
         val words = quote("ユキ", "は", "笑っ", "た", "。")
         assertEquals(HorizontalText.lines(words, 4f), HorizontalText.spoken(words, 4f, 0f, em = 1f).lines)
