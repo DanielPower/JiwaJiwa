@@ -624,7 +624,8 @@ internal fun timeLeftLine(name: String) = "Time left? $name has no new words."
 internal fun CardTitle(title: String, unread: Set<String>) {
     val style = MaterialTheme.typography.titleMedium
     if (romajiPieces(title, unread) == null) {
-        HeldLine(title) { shown, _ -> Text(shown, style = style) }
+        // Its Japanese is held whole too: at large text ～ている broke before its る (#1685).
+        HeldLine(title, hold = { wholeNames(heldLine(it)) }) { shown, _ -> Text(shown, style = style) }
         return
     }
     RomajiText(AnnotatedString(if (largeText()) heldLine(title) else title), unread, style, said = title)

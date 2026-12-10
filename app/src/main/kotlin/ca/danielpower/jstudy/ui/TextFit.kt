@@ -110,12 +110,12 @@ internal fun heldLine(text: String): String = text.replace(" · ", "\u00a0· ").
 private val LAST_NUMBER = Regex(" (?=\\d+(?: first)?$)")
 
 /**
- * [content] draws [line], held together ([heldLine]) at large text, while TalkBack still reads it as written.
+ * [content] draws [line], held together by [hold] at large text, while TalkBack still reads it as written.
  * It puts the modifier it's given on its text; where the line is held, [modifier] goes round it instead.
  */
 @Composable
-internal fun HeldLine(line: String, modifier: Modifier = Modifier, content: @Composable (String, Modifier) -> Unit) {
-    val shown = if (largeText()) heldLine(line) else line
+internal fun HeldLine(line: String, modifier: Modifier = Modifier, hold: (String) -> String = ::heldLine, content: @Composable (String, Modifier) -> Unit) {
+    val shown = if (largeText()) hold(line) else line
     if (shown == line) {
         content(line, modifier)
     } else {
