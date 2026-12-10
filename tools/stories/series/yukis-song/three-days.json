@@ -15,7 +15,7 @@
     [["次の日。", "The day after."], ["リンとダイチが、来た。", "Rin and Daichi came."]],
     [["ダイチ|「ユキ！」", "\"Yuki!\""], ["リン|「…静かに。」", "\"…Quiet.\""], ["ダイチ|「…ユキ。」", "\"…Yuki.\""]],
     [["ダイチ|「スタジオに、田中さんが来てくれた！」", "\"Tanaka-san came to the studio!\""]],
-    [["ダイチ|「ドラム、すごくうまい！俺、ドラムを教えてもらった！」", "\"She's an amazing drummer! She gave me a lesson!\"", {"senses": {"うまい": 1}}], ["ダイチ|「教え方も、うまいんだ！」", "\"She's a great teacher, too!\""]],
+    [["ダイチ|「ドラム、すごくうまい！俺、ドラムを教えてもらった！」", "\"She's an amazing drummer! She gave me a lesson!\"", {"senses": {"うまい": 1}}], ["ダイチ|「教え方も、うまいんだ！」", "\"She's a great teacher, too!\"", {"senses": {"うまい": 1}}]],
     [["リン|「…ダイチより、うまい。」", "\"…Better than Daichi.\"", {"senses": {"うまい": 1}}], ["ダイチ|「…うん。」", "\"…Yeah.\""]],
     [["リン|「…ユキの曲、二人で練習した。」", "\"…The two of us practiced your songs.\""], ["リン|「最後の言葉は？」", "\"The last words?\""]],
     [["ユキ|「…まだ。」", "\"…Not yet.\""], ["ユキ|「…ちょっとだけ、歌ってもいい？」", "\"…Can I sing just a little?\""], ["リン|「…だめ。」", "\"…No.\""]],

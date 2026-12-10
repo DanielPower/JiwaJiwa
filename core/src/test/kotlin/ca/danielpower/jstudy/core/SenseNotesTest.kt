@@ -38,6 +38,19 @@ class SenseNotesTest {
     }
 
     @Test
+    fun `a plain wording keeps the sense's other glosses in the pane, and nothing twice`() {
+        // 帰る's card is "to go home"; its pane still has "to return", without saying "to go home" again.
+        val kaeru = listOf(listOf("to return", "to come home", "to go home", "to go back"))
+        val note = SenseNotes.Note(0, listOf("to return"), null, "to go home")
+        assertEquals("to go home", StoryGloss(kaeru, note = note).brief(keepNotes = true))
+        assertEquals(listOf("to go home", "to return", "to come home", "to go back"), StoryGloss(kaeru, note = note).paneGlosses(0))
+        // A note's own words aren't repeated either: 暇 "free (not busy)".
+        val hima = listOf(listOf("free", "not busy", "unoccupied"))
+        val free = SenseNotes.Note(0, listOf("free"), "not busy")
+        assertEquals(listOf("free (not busy)", "unoccupied"), StoryGloss(hima, note = free).paneGlosses(0))
+    }
+
+    @Test
     fun `a gloss pin still wins`() {
         val pinned = StoryGloss(kimi, pin = "pal", note = SenseNotes.byWord[1247250])
         assertEquals("pal", pinned.brief())
@@ -109,14 +122,14 @@ class SenseNotesTest {
         BundledStories.tools().let { tools ->
             val fronts = mapOf(
                 1497610L to "father (usually my own)", // 父
-                1002590L to "father; dad (anyone's)", // お父さん
+                1002590L to "dad (anyone's)", // お父さん
                 1582920L to "this (before a noun)", // この
                 1006830L to "that (near you, before a noun)", // その
-                1611020L to "why; what for (casual)", // なんで
+                1611020L to "why (casual)", // なんで
                 1483185L to "that way; over there (casual)", // あっち
                 1006780L to "that direction (polite; near you)", // そちら
                 1343460L to "hot (weather)", // 暑い
-                1295510L to "thin; slender (long and slim)", // 細い
+                1295510L to "thin (long and slim)", // 細い
                 1160820L to "one (counting things)", // 一つ
             )
             for ((id, front) in fronts) assertEquals(front, tools.cardQuestion(id), "word $id")
@@ -129,7 +142,7 @@ class SenseNotesTest {
         BundledStories.tools().let { tools ->
             val cards = mapOf(
                 1012480L to ("already; yet; by now (also: more, as in once more)" to "already; yet; by now"), // もう
-                1227560L to ("to rest; to have a break (also: to take a day off)" to "to rest; to have a break"), // 休む
+                1227560L to ("to rest (also: to take a day off)" to "to rest"), // 休む
                 1206050L to ("to remember (also: to memorize)" to "to remember"), // 覚える
                 1410800L to ("thank you (said before eating)" to "thank you"), // いただきます
                 1277450L to ("liked; to like (as in: I like X)" to "liked; to like"), // 好き (#1600)

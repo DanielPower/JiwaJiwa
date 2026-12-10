@@ -2,7 +2,7 @@
   "title": "A call from home",
   "plot": "Alex's mom calls from Canada, and he has to admit the ramen's better in Japan; after the call, the blossoms fall, and the year has only begun.",
   "meets": [{"name": "母", "about": "Alex's mom, back in Canada", "voice": "woman", "pitch": 0.9}],
-  "senses": {"元気": 2, "散る": "to fall (e.g. blossoms, leaves)"},
+  "senses": {"元気": 2},
   "paragraphs": [
     [["今夜、カナダから電話が来た。", "Tonight I got a call from Canada."], ["母だ。", "It was Mom."]],
     {"note": "Talking to her, or of someone else's mother, it's お母さん. Family words often come in pairs like this."},

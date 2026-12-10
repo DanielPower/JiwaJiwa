@@ -1,7 +1,7 @@
 {
   "title": "Welcome home",
   "plot": "Past the little station and over the bridge, a narrow road climbs to Kenta's village. At an old wooden gate at the top, his mother runs out to welcome them, talking fast. Shoes come off in the entryway, Kenta's as messy as when he was a boy, and his father is asleep in his room.",
-  "senses": {"いらっしゃい": 2, "脱ぐ": "to take off (clothes, shoes, etc.)"},
+  "senses": {"いらっしゃい": 2},
   "paragraphs": [
     [["夕方、車は、小さい駅の前に来た。", "In the evening, the car came to a little station.", {"senses": {"前": 1}}], ["後ろで、ケンタが起きた。", "In the back, Kenta woke up."], ["ケンタ|「…あ。この駅、知ってる。電車が一日に二本の駅だよ。」", "\"…Oh. I know this station. It's the one with two trains a day.\""], ["ソラ|「本当に、小さい駅ですね。」", "\"It really is a little station.\""]],
     [["駅の先に、川と古い橋があった。", "Past the station were a river and an old bridge.", {"senses": {"先": 4}}], ["ケンタ|「この橋の向こうが、村の入口。」", "\"The village starts on the other side of this bridge.\""], ["ユキは、車で、ゆっくり橋を渡った。", "Yuki drove slowly over the bridge."]],

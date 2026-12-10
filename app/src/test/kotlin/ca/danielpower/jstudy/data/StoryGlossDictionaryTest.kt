@@ -54,10 +54,11 @@ class StoryGlossDictionaryTest {
     }
 
     @Test
-    fun `without the pin 浴びる's card is the sense's brief, as before`() {
+    fun `without the pin 浴びる's card is its plain meaning`() {
         val word = dictionary(emptyMap()).word(abiru)!!
         assertNull(word.storyGloss)
-        assertEquals("to dash over oneself; to take", cardGloss(word))
+        // Its SenseNotes wording (#1656), which the stories now use in place of the pin.
+        assertEquals("to pour water over oneself", cardGloss(word))
         assertEquals("to eat", cardGloss(dictionary(mapOf(abiru to "to take")).word(taberu)!!))
     }
 
