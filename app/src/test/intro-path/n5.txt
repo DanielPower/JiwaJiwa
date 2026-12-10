@@ -14,7 +14,7 @@ Day 1
     Home: next Arrival 4 · Out the window (0 new words) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done
     Home: next Arrival 4 · Out the window (0 new words)
-  End of day 1: 950 words started
+  End of day 1: 949 words started
 Day 2
   09:00
     Home: next Arrival 4 · Out the window (0 new words)
@@ -30,7 +30,7 @@ Day 2
     Home: next Arrival 7 · Lost (0 new words) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done
     Home: next Arrival 7 · Lost (0 new words)
-  End of day 2: 951 words started
+  End of day 2: 950 words started
 Day 3
   09:00
     Home: next Arrival 7 · Lost (0 new words) · or review 1 due
@@ -42,7 +42,7 @@ Day 3
     Home: next Arrival 10 · Yuki (0 new words)
   19:00
     Home: next Arrival 10 · Yuki (0 new words)
-  End of day 3: 951 words started
+  End of day 3: 950 words started
 Day 4
   09:00
     Home: next Arrival 10 · Yuki (0 new words) · or review 1 due
@@ -54,7 +54,7 @@ Day 4
     Home: next Arrival 13 · Hungry (1 new word)
   19:00
     Home: next Arrival 13 · Hungry (1 new word)
-  End of day 4: 951 words started
+  End of day 4: 950 words started
 Day 5
   09:00
     Home: next Arrival 13 · Hungry (1 new word)
@@ -70,7 +70,7 @@ Day 5
     Home: next Ramen Night 1 · The ticket machine (2 new words) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: next Ramen Night 1 · The ticket machine (2 new words)
-  End of day 5: 952 words started
+  End of day 5: 951 words started
 Day 6
   09:00
     Home: next Ramen Night 1 · The ticket machine (2 new words) · or review 1 due
@@ -86,7 +86,7 @@ Day 6
     Home: next Ramen Night 4 · Slurp (1 new word) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done
     Home: next Ramen Night 4 · Slurp (1 new word)
-  End of day 6: 954 words started
+  End of day 6: 953 words started
 Day 7
   09:00
     Home: next Ramen Night 4 · Slurp (1 new word) · or review 2 due
@@ -102,7 +102,7 @@ Day 7
     Home: next The Share House 1 · Morning (0 new words) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: next The Share House 1 · Morning (0 new words)
-  End of day 7: 957 words started
+  End of day 7: 956 words started
 Day 8
   09:00
     Home: next The Share House 1 · Morning (0 new words) · or review 6 due
@@ -116,7 +116,7 @@ Day 8
     Home: next The Share House 4 · The house bike (0 new words)
   19:00
     Home: next The Share House 4 · The house bike (0 new words)
-  End of day 8: 959 words started
+  End of day 8: 958 words started
 Day 9
   09:00
     Home: next The Share House 4 · The house bike (0 new words) · or review 6 due
@@ -132,7 +132,7 @@ Day 9
     Home: next The Share House 7 · First shift (0 new words) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: next The Share House 7 · First shift (0 new words)
-  End of day 9: 960 words started
+  End of day 9: 959 words started
 Day 10
   09:00
     Home: next The Share House 7 · First shift (0 new words) · or review 10 due
@@ -146,7 +146,7 @@ Day 10
     Home: next The Share House 10 · Alex: The manga shop (0 new words)
   19:00
     Home: next The Share House 10 · Alex: The manga shop (0 new words)
-  End of day 10: 962 words started
+  End of day 10: 961 words started
 Day 11
   09:00
     Home: next The Share House 10 · Alex: The manga shop (0 new words) · or review 4 due
@@ -162,7 +162,7 @@ Day 11
     Home: next The Share House 13 · Laundry day (0 new words) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: next The Share House 13 · Laundry day (0 new words)
-  End of day 11: 964 words started
+  End of day 11: 963 words started
 Day 12
   09:00
     Home: next The Share House 13 · Laundry day (0 new words) · or review 7 due
@@ -176,7 +176,7 @@ Day 12
     Home: next The Share House 16 · Hanami (0 new words)
   19:00
     Home: next The Share House 16 · Hanami (0 new words)
-  End of day 12: 966 words started
+  End of day 12: 965 words started
 Day 13
   09:00
     Home: next The Share House 16 · Hanami (0 new words) · or review 7 due
@@ -192,7 +192,7 @@ Day 13
     Home: next Summer to Snow 1 · Summer (0 new words) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done
     Home: next Summer to Snow 1 · Summer (0 new words)
-  End of day 13: 967 words started
+  End of day 13: 966 words started
 Day 14
   09:00
     Home: next Summer to Snow 1 · Summer (0 new words) · or review 9 due
@@ -208,7 +208,7 @@ Day 14
     Home: next Summer to Snow 4 · Fireworks (0 new words) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: next Summer to Snow 4 · Fireworks (0 new words)
-  End of day 14: 968 words started
+  End of day 14: 967 words started
 Day 15
   09:00
     Home: next Summer to Snow 4 · Fireworks (0 new words) · or review 12 due
@@ -224,7 +224,7 @@ Day 15
     Home: next Summer to Snow 7 · Autumn (0 new words) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done, 1 learning left for later
     Home: next Summer to Snow 7 · Autumn (0 new words)
-  End of day 15: 969 words started
+  End of day 15: 968 words started
 Day 16
   09:00
     Home: next Summer to Snow 7 · Autumn (0 new words) · or review 9 due
@@ -238,7 +238,7 @@ Day 16
     Home: next Summer to Snow 10 · The last shift (1 new word)
   19:00
     Home: next Summer to Snow 10 · The last shift (1 new word)
-  End of day 16: 970 words started
+  End of day 16: 969 words started
 Day 17
   09:00
     Home: next Summer to Snow 10 · The last shift (1 new word) · or review 10 due
@@ -254,7 +254,7 @@ Day 17
     Home: next New Housemate 2 · Sora: Alex's room (0 new words) · or review 1 due
     Reviews (from the "or" line): 1 right, 0 wrong; done
     Home: next New Housemate 2 · Sora: Alex's room (0 new words)
-  End of day 17: 973 words started
+  End of day 17: 972 words started
 
 First reading hidden in a story on day 1
 Arrival read by day 5
