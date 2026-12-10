@@ -59,7 +59,10 @@ sealed interface NextUp<out T> {
         val orRead: Candidate<T>?,
         val welcomeBack: Boolean = false,
         val catchUp: Boolean = false,
-        /** Not a backlog: the chapter you're on would take you past today's new words, so reviews come first (#1472). */
+        /**
+         * Not a backlog: the chapter you're on would take you past today's new words, so reviews come first (#1472).
+         * Unset when only today's reviews stop the day ([Pace.reviewsTookDay], #1611).
+         */
         val nextWouldPass: Boolean = false,
     ) : NextUp<T>
 
@@ -71,7 +74,8 @@ sealed interface NextUp<out T> {
 
     /**
      * Good for today: the chapter you're on, [tomorrow], would take you past today's new words and nothing is due
-     * (#1528). [orRead] is a chapter with nothing new for the "or" line, as the warm-ups' stop offers one more.
+     * (#1528). [orRead] is a chapter with nothing new for the "or" line, as the warm-ups' stop offers one more. When
+     * today's reviews took the day instead ([Pace.reviewsTookDay], #1611), [orRead] is [tomorrow] itself, to read now.
      */
     data class Done<T>(val tomorrow: Candidate<T>?, val orRead: Candidate<T>? = null) : NextUp<T>
 
@@ -114,7 +118,7 @@ object Suggest {
         waiting: T? = null,
         alongside: Candidate<T>? = null,
     ): NextUp<T> {
-        val fits = current?.takeIf { !pace.over(it.newWords) }
+        val fits = current?.takeIf { !pace.stopsBefore(it.newWords) }
         val back = daysAway >= AWAY_DAYS
         if ((pace.backlog || back) && due > 0) {
             return NextUp.Review(due, backlog = true, orRead = fits ?: nothingNew, welcomeBack = back, catchUp = overdue && !back)
@@ -122,8 +126,11 @@ object Suggest {
         if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due, alongside?.takeIf { it.item != fits.item })
         // The day's soft stop, as the end page's ([Pace.stopsBefore], #1529): reviews if any are due, else Good for
         // today with tomorrow's chapter. A chapter with nothing new is the "or" line, not the card (#1528).
+        // Stopped by today's reviews alone (#1611), the chapter itself is the "or" line, as it adds no more than the day allows.
         if (current != null) {
-            return if (due > 0) NextUp.Review(due, backlog = false, orRead = nothingNew, nextWouldPass = true) else NextUp.Done(current, nothingNew)
+            val over = pace.over(current.newWords)
+            return if (due > 0) NextUp.Review(due, backlog = false, orRead = nothingNew, nextWouldPass = over)
+            else NextUp.Done(current, if (over) nothingNew else current)
         }
         if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due)
         if (due > 0) return NextUp.Review(due, backlog = false, orRead = null)

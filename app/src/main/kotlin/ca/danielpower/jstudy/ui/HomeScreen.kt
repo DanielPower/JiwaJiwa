@@ -779,9 +779,9 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             if (next.tomorrow != null) GOOD_FOR_TODAY else doneTitle(d.kana),
             pine,
             doneTomorrow(next),
-            kanaCheckLine(d.kana) ?: "${newWords(newToday)}, every review done",
+            kanaCheckLine(d.kana) ?: doneLine(d.pace),
             null,
-            next.orRead?.let(::easyReadLine),
+            next.orRead?.let { doneOrLine(next, it) },
             { next.orRead?.let { vm.openStory(it.item.story.id) } },
         )
         // Nothing open, and a story waits on its next chapter: say why, and open its lock sheet (#800).
@@ -1299,9 +1299,29 @@ private fun WordsChart(days: List<WordDay>) {
     }
 }
 
-/** The line under Home's reviews card when they lead for want of a chapter within today's new words (#1472). */
-internal fun reviewsLine(pace: Pace, nextWouldPass: Boolean) =
-    if (!pace.atLimit && nextWouldPass) "The next chapter would take you past today's new words" else "Today's new words are in"
+/**
+ * The line under Home's reviews card when they lead for want of a chapter within today's new words (#1472), or
+ * at the stop today's reviews brought, with a few cards due again (#1611).
+ */
+internal fun reviewsLine(pace: Pace, nextWouldPass: Boolean) = when {
+    pace.atLimit -> "Today's new words are in"
+    nextWouldPass -> "The next chapter would take you past today's new words"
+    pace.reviewsTookDay -> "${answersToday(pace.reviewedToday)}, a few back for another look"
+    else -> "Today's new words are in"
+}
+
+/** Under Good for today with nothing due: why the day's done, the new words or the reviews that filled it (#1611). */
+internal fun doneLine(pace: Pace) =
+    if (pace.reviewsTookDay && !pace.atLimit) "${answersToday(pace.reviewedToday)}, every review done" else "${newWords(pace.newToday)}, every review done"
+
+/**
+ * Good for today's "or" line: an easy read at the new-word stop (#1528), else, when today's reviews took the day,
+ * tomorrow's chapter itself, "or read Kenta's Village 6 now", as the warm-ups' stop offers it (#1597, #1611).
+ */
+internal fun doneOrLine(done: NextUp.Done<ChapterEntry>, or: Candidate<ChapterEntry>) =
+    if (or.item == done.tomorrow?.item) orReadLine(or) + " now" else easyReadLine(or)
+
+private fun answersToday(n: Int) = if (n == 1) "1 review answer today" else "$n review answers today"
 
 private fun newWords(n: Int) = if (n == 1) "1 new word" else "$n new words"
 

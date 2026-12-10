@@ -27,6 +27,18 @@ class KnownWordsLineTest {
         assertEquals("The next chapter would take you past today's new words", reviewsLine(Pace(17, 20, 5, 50), nextWouldPass = true))
         assertEquals("Today's new words are in", reviewsLine(Pace(20, 20, 5, 50), nextWouldPass = true))
     }
+
+    @Test
+    fun `after a day of reviews, Home's lines name the answers, not new words`() {
+        // #1611: 75 answers, one and a half times a nudge of 50, short of the day's new words.
+        val reviewed = Pace(4, 20, 3, 50, reviewedToday = 75)
+        assertEquals("75 review answers today, a few back for another look", reviewsLine(reviewed, nextWouldPass = false))
+        assertEquals("75 review answers today, every review done", doneLine(reviewed.copy(reviewsDue = 0)))
+        // The new-word stop keeps its own lines.
+        assertEquals("The next chapter would take you past today's new words", reviewsLine(reviewed.copy(newToday = 18), nextWouldPass = true))
+        assertEquals("20 new words, every review done", doneLine(Pace(20, 20, 0, 50, reviewedToday = 75)))
+        assertEquals("4 new words, every review done", doneLine(Pace(4, 20, 0, 50)))
+    }
 }
 
 class CardsLineTest {

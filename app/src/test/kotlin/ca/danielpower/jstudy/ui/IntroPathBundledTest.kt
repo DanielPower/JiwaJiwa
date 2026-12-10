@@ -544,9 +544,13 @@ class IntroPathBundledTest {
 
         // ------------------------------------------------------------ the first days (#1597)
 
-        /** The day's soft stop on Home: the warm-ups' "Good for today", or the new words' (#1529), reviews first or not. */
+        /**
+         * The day's soft stop on Home: the warm-ups' "Good for today", or the new words' (#1529) or today's reviews'
+         * (#1611), reviews first or not.
+         */
         private fun homeShowsStop(d: Dashboard): Boolean =
-            d.warmUpsDone != null || d.next is NextUp.Done || (d.next as? NextUp.Review)?.nextWouldPass == true
+            d.warmUpsDone != null || d.next is NextUp.Done ||
+                (d.next as? NextUp.Review)?.let { it.nextWouldPass || !it.backlog && d.pace.reviewsTookDay } == true
 
         /**
          * Home in the first days: once the day's stop has shown, anywhere, Home keeps it for the rest of the day, through
@@ -678,7 +682,7 @@ class IntroPathBundledTest {
                 is NextUp.Review -> "Review ${next.due} due" + (if (next.backlog) " (reviews first)" else "") +
                     (next.orRead?.let { " · or ${orKeepReadingLine(it)}" } ?: "") + waits
                 is NextUp.Done -> "Good for today" + (next.tomorrow?.let { " · ${storyChapter(it.item)} tomorrow" } ?: "") +
-                    (next.orRead?.let { " · or ${easyReadLine(it)}" } ?: "") + waits
+                    (next.orRead?.let { " · or ${doneOrLine(next, it)}" } ?: "") + waits
                 is NextUp.Waiting -> "Waiting · ${storyChapter(next.chapter)}"
                 NextUp.AllRead -> "All read"
             }
