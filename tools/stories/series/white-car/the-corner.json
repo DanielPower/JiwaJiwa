@@ -2,7 +2,7 @@
   "title": "The corner",
   "plot": "On the school's course, Yuki can't take a corner: too fast, then too wide, then she brakes too hard. Kobayashi-san says mistakes are fine here, and that she failed her own first test, and on the last try Yuki turns it cleanly.",
   "readings": {"角": "かど"},
-  "senses": {"曲がる": 2},
+  "senses": {"曲がる": 2, "急に": 2},
   "leads": {"te-mo": "失敗しても、大丈夫です。"},
   "paragraphs": [
     [["次のクラス。", "The next class."], ["今日は、教習所の中の、小さい道で練習する。", "Today Yuki was practicing on the little roads inside the school."]],

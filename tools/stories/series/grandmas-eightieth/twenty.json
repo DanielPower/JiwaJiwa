@@ -2,8 +2,7 @@
   "title": "Twenty",
   "plot": "With the lights off, Chie carries in a round cake and everyone sings. The sweater with yellow flowers goes on at once, though Grandma has never worn yellow. Mom and Dad call from abroad. Then Grandma tells them she came to Kanazawa at twenty, knowing no one, and has been here ever since.",
   "senses": {
-    "電気": 2,
-    "つまらない": 2
+    "電気": 2
   },
   "paragraphs": [
     [
@@ -116,7 +115,8 @@
     [
       [
         "ワタル|「おばあちゃん、これ。つまらない物だけど。」",
-        "\"Grandma, this is for you. It's nothing much.\""
+        "\"Grandma, this is for you. It's nothing much.\"",
+        {"senses": {"つまらない": 2}}
       ]
     ],
     [
