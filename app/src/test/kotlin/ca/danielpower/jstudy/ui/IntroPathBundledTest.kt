@@ -91,9 +91,11 @@ import org.robolectric.annotation.GraphicsMode
  * Home mentions ("or New story"), which changes whenever the library grows; that's still checked. The kana
  * drill's own randomness (question order, options) isn't seeded, so nothing it decides is written down.
  *
- * The from-zero learner then walks on, writing and checking nothing more, to the foundation's end (Kenta's Village),
- * and every prologue and foundation chapter's end page it met is drawn on a small phone at text size 1.0 and 2.0, to
- * check its main button shows on the first screen ([endPageMisses], #1495).
+ * Every prologue and foundation chapter's end page the from-zero learner meets is drawn on a small phone at text size
+ * 1.0 and 2.0, to check its main button shows on the first screen ([endPageMisses], #1495). With -PendPages=all (the
+ * nightly run, nightly.yml) the learner then walks on, writing and checking nothing more, to the foundation's end
+ * (Kenta's Village), and those pages are drawn too; without it they stop with the transcript, at New Housemate, as the
+ * walk on takes far longer than the drawing (#1504).
  * Skipped where the dictionary and stories aren't built, as the other bundled tests are.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -116,8 +118,9 @@ class IntroPathBundledTest {
          */
         val kanaBy: Map<String, Int> = emptyMap(),
         /**
-         * Walks on past [stories], quietly, to the foundation's end, keeping each prologue and foundation chapter's end
-         * page as first read, and checks that its main button shows on the first screen ([endPageMisses], #1495).
+         * Keeps each prologue and foundation chapter's end page as first read, and checks that its main button shows on
+         * the first screen ([endPageMisses], #1495). With -PendPages=all, first walks on past [stories], quietly, to
+         * the foundation's end.
          */
         val endPages: Boolean = false,
     )
@@ -169,8 +172,9 @@ class IntroPathBundledTest {
     }
 
     /**
-     * Every prologue and foundation chapter's end page (kana prologue through Kenta's Village), as the from-zero
-     * learner first saw it on the walk (#1495), drawn in the real reader on a small phone at text size 1.0 and 2.0:
+     * Every prologue and foundation chapter's end page the walk met (kana prologue through New Housemate, or through
+     * Kenta's Village with -PendPages=all), as the from-zero learner first saw it (#1495), drawn in the real reader on a
+     * small phone at text size 1.0 and 2.0:
      * 360 × 640 dp, less a 24 dp status bar and a 48 dp three-button navigation bar, as the reader sits inside
      * safeDrawing, in the app's own font. Each is a line naming the chapter, the text size and how far below the fold
      * its main button sits; [KNOWN_END] keeps filed ones from failing until they're fixed.
@@ -189,7 +193,7 @@ class IntroPathBundledTest {
      * screen is saved to app/build/end-pages.
      */
     private fun endPageMisses(walk: Walk): List<String> {
-        if (walk.foundationLeft.isNotEmpty()) return listOf("the walk didn't reach ${walk.foundationLeft.joinToString()} by day $END_DAYS")
+        if (walk.endsLeft.isNotEmpty()) return listOf("the walk didn't reach ${walk.endsLeft.joinToString()} by day $END_DAYS")
         val vm = walk.viewModel
         var shown by mutableStateOf<Screen.StoryReader?>(null)
         var scale by mutableFloatStateOf(1f)
@@ -248,6 +252,7 @@ class IntroPathBundledTest {
                 }
             }
         }
+        println("drew ${walk.ends.size} end pages at 2 text sizes, up to ${walk.ends.lastOrNull()?.first}")
         return misses
     }
 
@@ -312,8 +317,8 @@ class IntroPathBundledTest {
         /** Each prologue and foundation chapter's end page as first read, with the chapter's name ([Setup.endPages]). */
         val ends = mutableListOf<Pair<String, Screen.StoryReader>>()
 
-        /** The prologue and foundation stories not read when the walk stopped, for [Setup.endPages]. */
-        var foundationLeft = emptyList<String>()
+        /** The stories whose end pages are wanted but weren't read when the walk stopped, for [Setup.endPages]. */
+        var endsLeft = emptyList<String>()
             private set
 
         val viewModel: AppViewModel get() = vm
@@ -345,12 +350,17 @@ class IntroPathBundledTest {
             line(if (arrival != null) "Arrival read by day $arrival" else "Arrival not read in $DAYS days")
             for (id in setup.stories.drop(1)) line(finishedOn[id]?.let { "$id read by day $it" } ?: "$id not read in $DAYS days")
             if (!setup.endPages) return
-            // On to the foundation's end for its end pages, writing and checking nothing else: the transcript and its
-            // checks stop where they did, so a story edit past them changes no golden copy.
+            // With -PendPages=all, on to the foundation's end for its end pages, writing and checking nothing else: the
+            // transcript and its checks stop where they did, so a story edit past them changes no golden copy. Without
+            // it, the stories above are all that's wanted, and they're read already.
+            val all = System.getProperty("jstudy.endPages") == "all"
             quiet = true
             while (day <= END_DAYS) {
-                foundationLeft = repo.storyPath().filter { it.series.kind in END_KINDS && !it.chapters.all { c -> c.read || c.atLevel } }.map { it.series.id }
-                if (foundationLeft.isEmpty()) break
+                endsLeft = repo.storyPath().filter {
+                    it.series.kind in END_KINDS && (all || it.series.kind == StoryKind.PROLOGUE || it.series.id in setup.stories) &&
+                        !it.chapters.all { c -> c.read || c.atLevel }
+                }.map { it.series.id }
+                if (endsLeft.isEmpty()) break
                 chaptersToday = 0
                 for (hour in listOf(9, 19)) visit(hour)
                 day++
@@ -970,7 +980,7 @@ class IntroPathBundledTest {
         const val DAYS = 40
         const val PER_DAY = 3
         const val STEPS = 40
-        // How far the walk for end pages goes on to read the foundation (#1495).
+        // The day by which the walk has read every story whose end pages are drawn (#1495).
         const val END_DAYS = 120
         val END_KINDS = setOf(StoryKind.PROLOGUE, StoryKind.FOUNDATION)
         // A small phone's reader: 360 × 640 dp, less the status bar (24 dp) and three-button navigation (48 dp).
