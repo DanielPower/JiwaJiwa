@@ -253,13 +253,12 @@
       "With verbs like 来る, 着く and わかる, it's the state after the change: 来てる, (they're) here; わかってる, I know."
     ],
     "forms": {
-      "head": ["Verb", "-ing"],
+      "head": ["Verb", "～てる"],
       "rows": [
-        ["やる", "やってる", "do"],
-        ["待つ", "待ってる", "wait"],
-        ["食べる", "食べてる", "eat"],
-        ["来る", "来てる", "come (is here)"],
-        ["食べる", "食べてた", "eat (was eating)"]
+        ["やる", "やってる", "doing"],
+        ["待つ", "待ってる", "waiting"],
+        ["食べる", "食べてる", "eating"],
+        ["来る", "来てる", "is here"]
       ]
     },
     "more": [
