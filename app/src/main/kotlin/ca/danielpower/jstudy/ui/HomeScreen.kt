@@ -688,7 +688,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                 },
                 if (d.reviewsLater > 0) "${next.due} today · ${d.reviewsLater} more after that" else "${next.due} due today",
                 vm::startReview,
-                next.orRead?.let { "keep reading ${shortName(it.item)}" },
+                next.orRead?.let(::orKeepReadingLine),
                 { next.orRead?.let { vm.openStory(it.item.story.id) } },
             )
         } else {
@@ -742,6 +742,13 @@ internal fun waitingCardLine(words: Int) = "Waits for ${if (words == 1) "1 more 
 
 /** The "or" line naming another story's chapter (#952): "finish The Umbrella Thief 1" if you left it part way, else "read Spring Again 13". */
 internal fun orReadLine(c: Candidate<ChapterEntry>) = (if (Suggest.unfinished(c) != null) "finish " else "read ") + storyChapter(c.item)
+
+/**
+ * The "or" line under reviews that lead the card: "keep reading Arrival 9", or "start The Letter 1" for a story
+ * you haven't begun, with none of it read or left part way (#1485).
+ */
+internal fun orKeepReadingLine(c: Candidate<ChapterEntry>) =
+    (if (c.storyRead || Suggest.unfinished(c) != null) "keep reading " else "start ") + storyChapter(c.item)
 
 private fun addedTo(e: ChapterEntry) = "Added to ${e.series.title}"
 
