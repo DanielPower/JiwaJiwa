@@ -4,7 +4,7 @@
   "senses": {"大変": 4},
   "paragraphs": [
     [["ライブが、終わった。", "The show was over."], ["店の外は、寒い。", "It was cold outside."], ["雪が、ちょっと降っている。", "A little snow was falling."]],
-    [["アレックスが、大きい荷物と一緒に、店の前で待っていた。", "Alex was waiting outside the live house with his big bag."]],
+    [["アレックスが、大きい荷物と一緒に、店の前で待っていた。", "Alex was waiting outside the live house with his big bag.", {"senses": {"前": 1}}]],
     [["ユキ|「…アレックス。」", "\"…Alex.\""], ["アレックス|「ユキ。久しぶり。元気？」", "\"Yuki. It's been a while. How are you?\""]],
     [["ユキ|「…コートは？」", "\"…Where's your coat?\""], ["アレックス|「荷物の中。走ったから、暑い。」", "\"In my bag. I ran, so I'm hot.\""], ["ユキ|「…出したほうがいいよ。雪だよ。」", "\"…You'd better get it out. It's snowing.\""]],
     [["ユキ|「…嘘でしょ。カナダにいると思った。」", "\"…You're kidding. I thought you were in Canada.\"", {"senses": {"嘘": 4}}]],
@@ -24,7 +24,7 @@
     [["母|「アレックス！ユキの歌、すごくきれい！」", "\"Alex! Yuki's song is so beautiful!\""], ["母|「アレックスも、泣いてる？」", "\"Are you crying too?\""]],
     [["アレックス|「…泣いてない。」", "\"…I'm not crying.\""], ["みんなが、笑った。", "Everyone laughed."]],
     [["ケンタ|「じゃあ、みんなで、店長の店に行こう！」", "\"Right, let's all go to the manager's shop!\""]],
-    [["店長|「アレックス！？」", "\"Alex?!\""], ["店長|「…よく来たね。おかえり。」", "\"…You made it. Welcome back.\""]],
+    [["店長|「アレックス！？」", "\"Alex?!\""], ["店長|「…よく来たね。おかえり。」", "\"…You made it. Welcome back.\"", {"senses": {"よく": 3}}]],
     [["アレックス|「ただいま、店長。」", "\"I'm home, manager.\""]],
     [["それから、みんなで、店長のラーメンを食べた。", "Then we all ate the manager's ramen."]],
     [["夜、遅い時間。", "Late that night."], ["店の外で、アレックスと、二人で雪を見た。", "Outside the shop, Alex and I watched the snow, just the two of us."]],

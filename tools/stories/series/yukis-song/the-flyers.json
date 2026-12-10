@@ -2,7 +2,7 @@
   "title": "Sora: The flyers",
   "plot": "Sora hands out flyers on the streets of Shimokitazawa: most people walk past, one woman knows the festival video, a shop keeps a stack, and the manager puts the poster up.",
   "paragraphs": [
-    [["秋の下北沢。", "Shimokitazawa in autumn."], ["駅の前は、人が多い。", "It's busy outside the station."]],
+    [["秋の下北沢。", "Shimokitazawa in autumn."], ["駅の前は、人が多い。", "It's busy outside the station.", {"senses": {"前": 1}}]],
     [["駅の近くに、ライブハウスや、小さい店が、たくさんある。", "Near the station there are live houses, lots of little shops."]],
     [["僕の手に、チラシがたくさんある。", "I've got a big stack of flyers."], ["ユキさんのライブのチラシだ。", "Flyers for Yuki's show."]],
     [["今日は、大学が休みなので、一人で来た。", "No classes today, so I came on my own."]],
@@ -21,7 +21,7 @@
     [["うれしかった。", "I was so happy."]],
     [["次は、マンガの店に入った。", "Next, I went into a manga shop."]],
     [["ソラ|「すみません。このチラシ、置いてもいいですか？」", "\"Excuse me. Could I leave some of these flyers here?\""]],
-    [["店員|「小さい店なので、ポスターは、ちょっと…」", "\"We're a small shop, so a poster's a bit…\""], ["店員|「でも、チラシは、いいですよ。ここに置きますね。」", "\"But flyers are fine. I'll put them here.\""]],
+    [["店員|「小さい店なので、ポスターは、ちょっと…」", "\"We're a small shop, so a poster's a bit…\"", {"senses": {"ちょっと": 6}}], ["店員|「でも、チラシは、いいですよ。ここに置きますね。」", "\"But flyers are fine. I'll put them here.\""]],
     [["ソラ|「ありがとうございます！」", "\"Thank you!\""]],
     [["ほかの店にも、チラシを置いた。", "I left flyers at other shops too."]],
     [["夜、店長の店に行った。", "In the evening, I went to the manager's shop."], ["ダイチさんもいる。", "Daichi was there too."]],

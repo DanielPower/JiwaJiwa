@@ -4,11 +4,11 @@
   "senses": {"嘘": 1, "まあ": "well ..."},
   "paragraphs": [
     [["もう一人。", "One more."]],
-    [["大きい荷物を、持っている。", "Carrying a big bag."], ["冬なのに、汗がすごい。", "Dripping with sweat, in winter."]],
-    [["その人が、私を見て、ちょっと笑った。", "He looked at me and smiled a little."]],
+    [["大きい荷物を、持っている。", "Carrying a big bag."], ["冬なのに、汗がすごい。", "Dripping with sweat, in winter.", {"senses": {"すごい": 1}}]],
+    [["その人が、私を見て、ちょっと笑った。", "He looked at me and smiled a little.", {"senses": {"笑う": 2}}]],
     [["アレックスだ。", "It was Alex."]],
     [["嘘。", "No way."]],
-    [["私は、マイクの前で、何も言えなかった。", "I stood at the mic and couldn't say a thing."]],
+    [["私は、マイクの前で、何も言えなかった。", "I stood at the mic and couldn't say a thing.", {"senses": {"前": 1}}]],
     [["去年の冬、駅で、アレックスは『来る！本当に！』って言った。", "Last winter, at the station, Alex said, 'I will! Really!'"], ["本当に、来た。", "And he really came."]],
     [["ダイチ|「…ユキ？」", "\"…Yuki?\""], ["リン|「…誰？」", "\"…Who's that?\""], ["ユキ|「…アレックス。」", "\"…Alex.\""]],
     [["ダイチ|「カナダの！？」", "\"From Canada?!\""]],
@@ -21,7 +21,7 @@
     [["ミホ|「マンガの…えーと、主人公の、一番大事な人です！」", "\"He's the manga's… um, the heroine's most important person!\""]],
     [["佐藤|「まあ。」", "\"Oh my.\"", {"senses": {"まあ": 4}}]],
     [["リンが、私を見た。", "Rin looked at me."], ["リン|「…ユキ。歌って。」", "\"…Yuki. Sing.\""]],
-    [["私は、前を見た。", "I looked out front."], ["もう、恥ずかしくない。", "I wasn't embarrassed any more."], ["なぜだろう。", "I wonder why."]],
+    [["私は、前を見た。", "I looked out front.", {"senses": {"前": 4}}], ["もう、恥ずかしくない。", "I wasn't embarrassed any more."], ["なぜだろう。", "I wonder why."]],
     {"note": "With a question word, だろう wonders: なぜだろう, I wonder why."},
     [["ユキ|「…最後の曲です。」", "\"…This is our last song.\""]],
     [["ユキ|「遠い人に、伝えたい気持ちがあって…」", "\"There was something I wanted to tell someone far away…\""], ["ユキ|「この冬、やっと、最後まで書けました。」", "\"And this winter, I finally finished it.\""]],
@@ -46,12 +46,12 @@
     [["そして、拍手。", "Then, applause."], ["小さい店の、大きい拍手。", "Huge applause, in that little room."]],
     [["女の人|「もう一回！」", "\"Encore!\""]],
     [["ダイチ|「…もう一回は、ない！曲が、もうないから！」", "\"…No encores! We're out of songs!\""], ["みんなが、笑った。", "Everyone laughed."]],
-    [["練習したのに、何もうまくいかなかった夜。", "A night where nothing went right, after all that practice."]],
+    [["練習したのに、何もうまくいかなかった夜。", "A night where nothing went right, after all that practice.", {"senses": {"いく": 3, "うまい": 3}}]],
     [["でも、この歌は、届いた。", "But this song got there."], ["カナダじゃない。", "Not to Canada."], ["ここで、アレックスに。", "Here, to Alex."]],
     [["アレックス|「ユキ！」", "\"Yuki!\""]],
     [["アレックスの声。", "Alex's voice."], ["電話の声じゃない。", "Not over the phone."], ["動画の声でもない。", "Not on a video."]],
     [["アレックス|「来たよ！」", "\"I came!\""]],
-    [["私は、マイクの前で、笑った。", "At the mic, I smiled."]],
+    [["私は、マイクの前で、笑った。", "At the mic, I smiled.", {"senses": {"前": 1, "笑う": 2}}]],
     [["ユキ|「…おかえり、アレックス。」", "\"…Welcome back, Alex.\""]]
   ]
 }
