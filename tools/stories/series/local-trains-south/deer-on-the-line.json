@@ -1,6 +1,7 @@
 {
   "title": "Deer on the line",
   "plot": "The wedding day. The first train south winds through the mountains, then stops for a deer on the line. At Miyazaki, Ryo has missed his local train, and the next one won't reach Kagoshima until four. A station worker asks him who made his local-trains-only rule, and Ryo buys a ticket for the limited express.",
+  "senses": {"鹿": "deer"},
   "meets": [
 
   ],

@@ -492,8 +492,11 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
     }
 
     /** What a word's English → Japanese card asks, as the app works it out ([StoryGloss.brief]). */
-    fun cardQuestion(id: Long): String =
-        StoryGloss(lexicon.senseGlosses(id), cards[id]?.sense, glosses[id], SenseNotes.byWord[id]).brief(keepNotes = true)
+    fun cardQuestion(id: Long): String = cardGloss(id).brief(keepNotes = true)
+
+    /** A word's meanings as its cards show them: the stories' sense and pins, and its [SenseNotes] note. */
+    fun cardGloss(id: Long): StoryGloss =
+        StoryGloss(lexicon.senseGlosses(id), cards[id]?.sense, glosses[id], SenseNotes.byWord[id])
 
     /** The sense and gloss each word's card shows, where the stories set them ([StorySenses.forCards]). */
     private val cards: Map<Long, StorySenses.Use> by lazy {

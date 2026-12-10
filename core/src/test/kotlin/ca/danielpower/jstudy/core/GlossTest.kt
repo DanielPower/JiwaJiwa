@@ -99,6 +99,45 @@ class GlossTest {
     }
 
     @Test
+    fun `a question keeps a first gloss that only its notes make long`() {
+        // #1567's table, as the dictionary has each word's first sense: the question fell back to the
+        // sense's shortest gloss, often another word's (来る asked "to arrive", 着く's).
+        val questions = mapOf(
+            listOf("to come (spatially or temporally)", "to approach", "to arrive") to "to come (spatially or temporally)",
+            listOf("to get on (train, plane, bus, ship, etc.)", "to get in", "to board", "to take", "to embark") to
+                "to get on (train, plane, bus, ship, etc.)",
+            listOf("to fall (of rain, snow, ash, etc.)", "to come down") to "to fall (of rain, snow, ash, etc.)",
+            listOf("to wear (from the shoulders down)", "to put on") to "to wear (from the shoulders down)",
+            listOf("to go out (e.g. on an excursion or outing)", "to leave", "to depart", "to start", "to set out") to
+                "to go out (e.g. on an excursion or outing)",
+            listOf("early evening (usu. from 3pm to 6pm)", "dusk") to "early evening (usu. from 3pm to 6pm)",
+            listOf("test (of ability, knowledge, etc.)", "exam", "examination", "quiz") to "test (of ability, knowledge, etc.); exam",
+            listOf("cat (esp. the domestic cat, Felis catus)", "feline") to "cat (esp. the domestic cat, Felis catus)",
+            listOf("illness (usu. excluding minor ailments, e.g. common cold)", "disease", "sickness") to
+                "illness (usu. excluding minor ailments, e.g. common cold)",
+            listOf("to take off (clothes, shoes, etc.)", "to undress") to "to take off (clothes, shoes, etc.)",
+            listOf("I'm off (and will be back later)", "see you later") to "I'm off (and will be back later)",
+        )
+        for ((glosses, question) in questions) assertEquals(question, Gloss.brief(glosses, keepNotes = true))
+    }
+
+    @Test
+    fun `a question drops notes that would bury its gloss`() {
+        // 幼稚園: the note alone is twice a card's question.
+        val kindergarten = listOf("kindergarten (in Japan, non-compulsory education from age 3 until primary school)", "preschool")
+        assertEquals("kindergarten; preschool", Gloss.brief(kindergarten, keepNotes = true))
+    }
+
+    @Test
+    fun `a question still gives way to a short gloss after a description`() {
+        val livehouse = listOf("shop, bar, etc. where live jazz, pop, rock, etc. is performed", "live music club")
+        assertEquals("live music club", Gloss.brief(livehouse, keepNotes = true))
+        // Measured without its notes, a long gloss is still a description.
+        val described = listOf("place where people gather to sing together (karaoke)", "karaoke box")
+        assertEquals("karaoke box", Gloss.brief(described, keepNotes = true))
+    }
+
+    @Test
     fun `a gloss pin names a gloss as the dictionary writes it, or without its notes`() {
         val abiru = listOf("to dash over oneself (e.g. water)", "to take (e.g. shower)", "to bask in (e.g. the sun)")
         assertEquals(1, Gloss.pinned(abiru, "to take (e.g. shower)"))
