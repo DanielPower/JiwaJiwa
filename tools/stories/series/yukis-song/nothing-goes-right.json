@@ -5,6 +5,7 @@
     [["店の後ろの部屋で、ケンタから、メッセージが来た。", "In the room at the back, a message came from Kenta."]],
     [["ケンタ|「ごめん！電車が止まった！」", "\"Sorry! The trains have stopped!\""], ["ケンタ|「田中さんと、駅にいる。急ぐから！」", "\"I'm at the station with Tanaka-san. We'll hurry!\""]],
     [["ソラからは、何もない。", "Nothing from Sora."], ["電話をした。", "I called him."], ["でも、出ない。", "But he didn't pick up."], ["ソラは、どこにいるんだろう。", "Where could he be?"]],
+    {"note": "With a question word, だろう wonders: どこにいるんだろう, where could he be?"},
     [["店の人が、来た。", "The man from the live house came in."]],
     [["店の人|「すみません。最初のバンドが来られないので、順番が変わりました。」", "\"I'm sorry. The opening band can't make it, so the order's changed.\""]],
     [["店の人|「『夏の雪』が、最初です。」", "\"Summer Snow, you're on first.\""]],
