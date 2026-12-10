@@ -59,6 +59,8 @@ sealed interface NextUp<out T> {
         val orRead: Candidate<T>?,
         val welcomeBack: Boolean = false,
         val catchUp: Boolean = false,
+        /** Not a backlog: the chapter you're on would take you past today's new words, so reviews come first (#1472). */
+        val nextWouldPass: Boolean = false,
     ) : NextUp<T>
 
     /**
@@ -116,7 +118,7 @@ object Suggest {
         }
         if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due, alongside?.takeIf { it.item != fits.item })
         if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due, nextWouldPass = current != null)
-        if (due > 0) return NextUp.Review(due, backlog = false, orRead = null)
+        if (due > 0) return NextUp.Review(due, backlog = false, orRead = null, nextWouldPass = current != null)
         if (current != null) return NextUp.Done(current)
         return if (waiting != null) NextUp.Waiting(waiting) else NextUp.AllRead
     }

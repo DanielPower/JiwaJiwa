@@ -94,6 +94,7 @@ import ca.danielpower.jstudy.core.waitsLine
 import ca.danielpower.jstudy.core.wordsWaitedFor
 import ca.danielpower.jstudy.core.KanaFirst
 import ca.danielpower.jstudy.core.NextUp
+import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.Recent
 import ca.danielpower.jstudy.core.RubyPiece
@@ -713,7 +714,8 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
                 { next.orRead?.let { vm.openStory(it.item.story.id) } },
             )
         } else {
-            NextContent("${newWords(newToday)} today", verdigris, "Review ${next.due} due", "Today's new words are in", vm::startReview)
+            // Short of the limit, only the next chapter would pass it, as the meter's "17 of about 20" says (#1472).
+            NextContent("${newWords(newToday)} today", verdigris, "Review ${next.due} due", reviewsLine(d.pace, next.nextWouldPass), vm::startReview)
         }
         is NextUp.Done -> NextContent(
             doneTitle(d.kana),
@@ -1221,6 +1223,10 @@ private fun WordsChart(days: List<WordDay>) {
         }
     }
 }
+
+/** The line under Home's reviews card when they lead for want of a chapter within today's new words (#1472). */
+internal fun reviewsLine(pace: Pace, nextWouldPass: Boolean) =
+    if (!pace.atLimit && nextWouldPass) "The next chapter would take you past today's new words" else "Today's new words are in"
 
 private fun newWords(n: Int) = if (n == 1) "1 new word" else "$n new words"
 

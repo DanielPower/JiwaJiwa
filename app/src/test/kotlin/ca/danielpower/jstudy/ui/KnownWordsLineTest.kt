@@ -1,5 +1,6 @@
 package ca.danielpower.jstudy.ui
 
+import ca.danielpower.jstudy.core.Pace
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -22,9 +23,9 @@ class KnownWordsLineTest {
     }
 
     @Test
-    fun `the limit line doesn't call a chapter that taught nothing today's new words`() {
-        assertEquals("That's today's new words. Reading on adds more.", limitLine(taughtNew = true))
-        assertEquals("You've already met today's new words. The next chapter adds more.", limitLine(taughtNew = false))
+    fun `Home's reviews card says today's new words are in only at the limit`() {
+        assertEquals("The next chapter would take you past today's new words", reviewsLine(Pace(17, 20, 5, 50), nextWouldPass = true))
+        assertEquals("Today's new words are in", reviewsLine(Pace(20, 20, 5, 50), nextWouldPass = true))
     }
 }
 

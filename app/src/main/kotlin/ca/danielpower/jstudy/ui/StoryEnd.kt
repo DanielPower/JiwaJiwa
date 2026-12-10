@@ -102,11 +102,16 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     val review = pace?.takeIf { it.nudge && it.reviewsDue > 0 }
     val reviewFirst = review != null && (go == null || review.reviewsLead)
     val open = go?.let { g -> { vm.openStory(g.storyId, anyway = pace != null) } }
-    // The page's one main button: reviews when they lead, else Home once the day's warm-ups are done, else Next.
+    // The line over Next and the day's soft stop come from the meter's own count, so the page never says today's new
+    // words are in under "17 of about 20" (#1472). At the limit "Good for today" leads and Next is one tap under it (#1487).
+    val words = nextStep?.takeIf { it.warmUpsDone == null }?.newWords ?: 0
+    val limitLine = pace?.endLine(words)
+    val stop = pace?.stopsBefore(words) == true
+    // The page's one main button: reviews when they lead, else Home once the day's warm-ups or new words are done, else Next.
     @Composable fun Primary() {
         when {
             reviewFirst -> EndReview(review, vm, main = true)
-            go?.warmUpsDone != null -> PrimaryButton(onClick = vm::goHome, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(GOOD_FOR_TODAY) }
+            go?.warmUpsDone != null || stop -> PrimaryButton(onClick = vm::goHome, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(GOOD_FOR_TODAY) }
             go != null && open != null -> PrimaryButton(onClick = open, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                 Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             }
@@ -186,7 +191,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             // The story's next chapter is locked, so Next goes elsewhere: say why, with the way to its lock sheet (#633, #1425).
             state.held?.let { held -> NextHeldLine(held) { vm.showWaiting(held.chapter) } }
             // Past today's limit Next is still the path's next, so say why its label counts new words (#994).
-            if (nextStep?.overLimit == true) Text(limitLine(taughtNew = !state.impact?.seen.isNullOrEmpty()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            limitLine?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             if (reviewFirst) Main()
             // The story goes on in the next one (#1356): a quiet line over Next, only when Next is that story.
             if (go === nextStep && go?.warmUpsDone == null) go?.continues?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -203,6 +208,10 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                         }
                     }
                 } else if (reviewFirst) {
+                    SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
+                } else if (stop) {
+                    // Today's new words are in (#1487): Home leads, and Next is still there, never locked.
+                    Main()
                     SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                 } else {
                     Main()
@@ -337,7 +346,7 @@ internal fun LibraryOpenedLink(title: String, modifier: Modifier = Modifier, onC
 /** Said once, under the first "Now open in your Library" link (#1358). */
 internal const val LIBRARY_INTRO_LINE = "The Library holds more stories, opening as you learn. They're optional: your main story carries on either way."
 
-/** The end page's main button once the day's warm-ups are done, as Home's card says (#1147). */
+/** The end page's main button once the day's warm-ups are done, as Home's card says (#1147), or its new words (#1487). */
 internal const val GOOD_FOR_TODAY = "Good for today"
 
 /**
@@ -379,15 +388,6 @@ internal fun endLabel(story: String) = "$story · finished"
 
 /** The end page's line once every story on the path is read (#951). */
 internal const val PATH_DONE = "That's every story on the path. From here, read what you like from the Library."
-
-/**
- * The end page's line over Next when reading it goes past today's new-word limit (#994). "That's today's new
- * words" only fits a chapter that taught some; one that taught none (the page says you knew every word) names the
- * limit as already reached, so the two lines never disagree (#1061).
- */
-internal fun limitLine(taughtNew: Boolean) =
-    if (taughtNew) "That's today's new words. Reading on adds more."
-    else "You've already met today's new words. The next chapter adds more."
 
 /** The first chapter's line under its new words: they're now cards, so the first reviews don't come as a surprise (#1328). */
 internal fun cardsLine(count: Int) =
