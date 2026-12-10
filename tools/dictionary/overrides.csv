@@ -301,3 +301,6 @@ jmdict_seq,field,value
 # (#1631). It's always written in kana now; dropping the kanji spelling takes it off the
 # card and the reader's pane. The word's page still lists it under "Also written".
 1289400,kanji,
+# こんばんは's card said "sometimes 今晩は", read as 今晩, tonight, and は, as こんにちは's
+# was (#1631 review).
+1289480,kanji,

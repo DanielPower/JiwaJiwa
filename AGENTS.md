@@ -214,9 +214,9 @@ Study and scheduling:
 - A word usually written in kana shows "sometimes 何処" on its card's
   back and its word page, not on the card's front, where in week one it
   read as one more thing to learn (#1116); the line's room is kept so the
-  word doesn't move when the answer shows. Not こんにちは: its 今日は read as
-  今日 "today" and は, so `overrides.csv` drops the kanji spelling, which only the word
-  page's "Also written" keeps (#1631).
+  word doesn't move when the answer shows. Not こんにちは or こんばんは: their 今日は and
+  今晩は read as 今日 "today" or 今晩 "tonight" and は, so `overrides.csv` drops
+  the kanji spelling, which only the word page's "Also written" keeps (#1631).
 - When the answer shows, the card scrolls to it if it's past the card's
   foot, no further than that takes, fading out whatever's still below; at
   large text the headword and its furigana stay their normal size and the

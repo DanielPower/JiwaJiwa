@@ -558,9 +558,11 @@ lesson has the same shape, so a reader always knows where to look:
    the end of one with a name or lead-in left off (雨、降ってるよ！ for
    アレックス、雨、降ってるよ！). The check fails a first line that isn't
    one of a chapter's that brings it in.
-   A lesson can open before any chapter that uses its topic (outside side
-   stories), and that chapter's lead line can use any of its points, so
-   the part above More shows every point a lead line uses (#575): in a
+   A lesson can open before any chapter that can bring its topic in on some
+   walk, and that chapter's lead line can use any of its points, so
+   the part above More shows every point such a lead line uses (#575; only
+   those chapters count since #1640, as だ / です opens only before Arrival
+   1, so The string's 静かな doesn't keep な up top): in a
    line, or in a word in the summary, a note or the forms (a lone kana or
    a ～ ending isn't read, so write it in a word: いいじゃん, not ～じゃん).
    The check fails a lead point nothing above More shows, and English
