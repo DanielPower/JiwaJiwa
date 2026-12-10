@@ -435,6 +435,12 @@ internal const val TAP_INTRO = "Tap any word to see what it means, and 注 for a
 /** A warm-up sentence's English under it: a little over half the text's size, and the room after it (#843). */
 internal const val GLOSS_RATIO = 0.6f
 internal val GLOSS_GAP = 8.dp
+/** The English line's height, in its own size. */
+internal const val GLOSS_LINE = 1.4f
+/** The smallest a warm-up's text is set to fit a line and its English on a short page (#1572). */
+internal const val MIN_GLOSSED_SIZE = 12f
+/** How far a warm-up's text may shrink to keep a sentence and its English on one page, before it breaks between lines. */
+internal const val SPLIT_SHRINK = 0.75f
 
 /** What the reader's pane shows: word [i] of paragraph [p], or with [sentence], the sentence around it. */
 internal data class Opened(val p: Int, val i: Int, val sentence: Boolean) {
