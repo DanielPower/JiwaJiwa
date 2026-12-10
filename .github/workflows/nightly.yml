@@ -6,7 +6,8 @@ name: Check every finish page
 # a failure here has no pull request to turn red: it opens an issue instead.
 # Beside it, two from-zero learners walk their first week to each day's soft
 # stop and past it, checking what testers keep checking by hand (#1597). Each
-# job that fails opens or updates an issue of its own.
+# job that fails opens or updates an issue of its own. A third walks the first of them on to day 30 and keeps
+# each day's review load as the review-load artifact (#1412); it's a gauge, so it never fails or opens one.
 
 on:
   schedule:
@@ -99,6 +100,53 @@ jobs:
             app/build/reports/tests/testDebugUnitTest
             app/build/intro-path
           retention-days: 14
+
+  # A gauge, not a check (#1412): the first days' learner on to day 30, writing each day's review load. It never
+  # fails the run or opens an issue; compare its review-load artifact night to night.
+  review-load:
+    name: Review load over a learner's first month
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@v4
+        with:
+          path: tools/dictionary/.cache
+          key: dictionary-sources-${{ hashFiles('tools/dictionary/sources.json') }}
+
+      - name: Build the dictionary
+        continue-on-error: true
+        run: python3 tools/dictionary/build_dictionary.py
+
+      - name: Walk a new learner's first month
+        continue-on-error: true
+        run: ./gradlew -Pbundled=required -PreviewLoad=write :app:testDebugUnitTest --tests '*IntroPathBundledTest.review load*'
+
+      - name: Show the series
+        if: always()
+        run: cat app/build/review-load/review-load.md >> "$GITHUB_STEP_SUMMARY" || echo "No series was written." >> "$GITHUB_STEP_SUMMARY"
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: review-load
+          path: |
+            app/build/review-load
+            app/build/intro-path/review-load.txt
+          if-no-files-found: ignore
+          retention-days: 90
 
   report:
     name: Open an issue on failure
