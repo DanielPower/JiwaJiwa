@@ -8,7 +8,7 @@
     [["アレックス|「ユキ、食券、お願い！」", "\"Yuki, get me a ticket, please!\""]],
     [["ラーメンが、また来た。", "Another bowl came."], ["店長も来た。", "So did the manager."]],
     [["店長|「アレックスさん、ラーメン、うまいですか？」", "\"Alex, how's the ramen?\""]],
-    {"note": "さん after a name is polite, like Mr. or Ms.: the manager says アレックスさん. Friends like Yuki leave it off, and you never say it of yourself."},
+    {"note": "Most people add さん to a name to be polite: the manager says アレックスさん. Close friends like Yuki leave it off, and you never say it of yourself."},
     [["アレックス|「うまい！…あ、うまいです！」", "\"Great! …I mean, it's very good!\""]],
     [["ユキ|「お腹、大きいね。」", "\"Look at that belly.\""], ["アレックス|「…うん。」", "\"…Yeah.\""]],
     [["うまいラーメン。", "Great ramen."], ["いいバイト。", "A good job."], ["日本、いいな。", "I love Japan."]]
