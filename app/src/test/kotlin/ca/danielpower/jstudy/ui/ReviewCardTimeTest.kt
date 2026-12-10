@@ -21,7 +21,14 @@ class ReviewCardTimeTest {
 
     @Test
     fun `the time stays together when the line wraps`() {
-        assertEquals("52 due today · About\u00A013\u00A0minutes", reviewCardLine(backlog, 0, pace, SittingPace.DEFAULT, due))
+        assertEquals("52 due today ·\u00A0About\u00A013\u00A0minutes", reviewCardLine(backlog, 0, pace, SittingPace.DEFAULT, due))
+    }
+
+    @Test
+    fun `no dot is left at a line's end, as each one wraps with what follows it`() {
+        // The only places a line can break are plain spaces, and none comes after a dot (#1575).
+        val line = reviewCardLine(backlog, 512, pace, SittingPace.DEFAULT, due)
+        assertEquals("52 today ·\u00A0512 more after that ·\u00A0About\u00A013\u00A0minutes", line)
     }
 
     @Test

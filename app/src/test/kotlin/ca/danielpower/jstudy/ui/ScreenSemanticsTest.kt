@@ -285,6 +285,18 @@ class ScreenSemanticsTest {
         compose.onNodeWithText("They come back for review now and then", substring = true).assertIsDisplayed()
     }
 
+    @Test
+    fun `what a kana answer does is right under the answers, at large text too`() {
+        launch(fontScale = 2f)
+        vm.editSetup { it.copy(kana = KanaKnown.NONE, page = SetupPage.KANA) }
+        await<Screen.Setup> { it.page == SetupPage.KANA }
+        fun top(text: String) = compose.onNodeWithText(text, substring = true).fetchSemanticsNode().positionInRoot.y
+        val plan = top(KanaKnown.NONE.plan!!.line)
+        assertTrue(top("Neither") < plan)
+        // Above the page's explanation, which fills a screen at this size (#1575).
+        assertTrue(plan < top("Japanese is written with two sets"))
+    }
+
     /** Setup with both kana and N5 picked, once it has worked out that N5 opens the shelf's library stories. */
     private fun launchToGenres() {
         launch(shelf = true)

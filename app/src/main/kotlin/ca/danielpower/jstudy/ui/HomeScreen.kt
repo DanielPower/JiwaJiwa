@@ -27,6 +27,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LocalContentColor
@@ -52,6 +53,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
@@ -300,12 +302,15 @@ private fun aboutMinutes(minutes: Int) = "About $minutes minute" + if (minutes =
 internal fun reviewCardLine(next: NextUp.Review<*>, later: Int, pace: Pace, sittingPace: SittingPace, due: CardsDue): String {
     val why = when {
         !next.backlog -> reviewsLine(pace, next.nextWouldPass)
-        later > 0 -> "${next.due} today · $later more after that"
+        later > 0 -> "${next.due} today$DOT$later more after that"
         else -> "${next.due} due today"
     }
     // The time wraps whole at large text, never "About 13" with "minutes" under it.
-    return "$why · " + aboutMinutes(sittingPace.minutes(null, next.due, due)).replace(' ', '\u00A0')
+    return why + DOT + aboutMinutes(sittingPace.minutes(null, next.due, due)).replace(' ', '\u00A0')
 }
+
+/** A "·" that wraps with what follows it, so large text never leaves it at a line's end (#1575). */
+private const val DOT = " ·\u00A0"
 
 /**
  * Home's card once the day's warm-ups are done (#1147): "Good for today", with a 済 and no button, the next
@@ -977,7 +982,7 @@ internal fun dayLabel(day: Long, today: Long, done: Boolean): String {
 @Composable
 private fun DayDot(letter: Char, label: String?, done: Boolean, isToday: Boolean, future: Boolean) {
     val seal = MaterialTheme.colorScheme.primary
-    val line = MaterialTheme.colorScheme.outlineVariant
+    val line = MaterialTheme.colorScheme.emptyDayRing(future)
     Column(
         // One stop a day: its tick and letter would otherwise be read apart, as "check mark" and "capital M".
         // A day before the first study day says nothing (#1330).
@@ -993,7 +998,7 @@ private fun DayDot(letter: Char, label: String?, done: Boolean, isToday: Boolean
                 done -> dot.background(seal, CircleShape)
                 // Today stays open until something's done; it doesn't break the streak yet.
                 isToday -> dot.dashedOutline(seal, side / 2)
-                future -> dot.alpha(0.5f).dashedOutline(line, side / 2, dash = 2f)
+                future -> dot.dashedOutline(line, side / 2, dash = 2f)
                 else -> dot.border(1.5.dp, line, CircleShape)
             },
             contentAlignment = Alignment.Center,
@@ -1007,6 +1012,18 @@ private fun DayDot(letter: Char, label: String?, done: Boolean, isToday: Boolean
             color = if (isToday) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+/**
+ * The ring of a day with nothing done. In dark theme it's the day letters' ink, faded no further than
+ * the 3:1 a mark needs, as the divider colour all but vanished there (#1575). Light keeps the divider
+ * colour, and fainter still for a day [future]; in dark the dashes alone mark those.
+ */
+internal fun ColorScheme.emptyDayRing(future: Boolean): Color = when {
+    surface.luminance() < 0.5f ->
+        onSurfaceVariant.copy(alpha = legibleAlpha(onSurfaceVariant, 0.3f, CUE_CONTRAST, readingSurfaces()))
+    future -> outlineVariant.copy(alpha = outlineVariant.alpha * 0.5f)
+    else -> outlineVariant
 }
 
 /** "Oct 13 – 19", or "Sep 29 – Oct 5" across months. */

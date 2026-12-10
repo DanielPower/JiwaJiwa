@@ -175,16 +175,17 @@ private fun ColumnScope.KanaPage(state: Screen.Setup, vm: AppViewModel) {
     Example("あい", "Hiragana", "Endings, small words, most of a sentence.")
     Example("アイ", "Katakana", "Names and words from other languages.")
     if (!large) KanaQuestion(state, vm)
-    state.kana?.plan?.let {
-        Help(it.line)
-        RomajiExample(it.example)
-    }
 }
 
 @Composable
 private fun ColumnScope.KanaQuestion(state: Screen.Setup, vm: AppViewModel) {
     SectionLabel("Which can you already read?", Modifier.padding(top = 8.dp))
     KanaKnownChips(state.kana) { known -> vm.editSetup { it.copy(kana = known) } }
+    // What the pick does, right under it wherever the question is, as on the Level page (#1575).
+    state.kana?.plan?.let {
+        Help(it.line)
+        RomajiExample(it.example)
+    }
 }
 
 /** Both, Hiragana only, Neither; in setup, none until one is tapped. */
