@@ -37,10 +37,9 @@
       ["ついに、日本だ！", "Japan, at last!"]
     ],
     "more": [
-      "Before a noun, a describing word like きれい takes な: きれいな部屋, a beautiful room.",
       "Friends often drop だ, and a question never has it: 成田？, Narita?",
       "です is polite だ: strangers and staff say it.",
-      "Words like きれい that take な before a noun are な words; words like 高い that end in い are い words. きれい ends in い but works like a noun: きれいだ, きれいな部屋.",
+      "Words like きれい that take な before a noun are な words; words like 高い that end in い are い words. きれい ends in い but works like a noun: きれいだ, きれいな部屋, a beautiful room.",
       "だ never follows an い word (高い, 多い): say 高い。 or 高いよ, not 高いだ.",
       "Past: 成田だった, it was Narita."
     ]
@@ -342,7 +341,7 @@
       ["最後じゃないです。", "It's not my last."],
       "～じゃない is the negative of だ, the way ～ない is the negative of a verb. With です it's ～じゃないです.",
       ["コンビニじゃない？", "Isn't that a konbini?"],
-      "With a rise, ～じゃない？ asks the listener to agree. Used that way, it can follow an い word too: うまいじゃない？, it's good, isn't it?"
+      "As a question, it can follow an い word too: うまいじゃない？, it's good, isn't it?"
     ],
     "forms": {
       "head": ["Is", "Isn't", "Wasn't"],
@@ -393,7 +392,7 @@
     "summary": "と思う after a plain sentence says what you think: 歌うと思う, I think I'll sing. With strangers, say と思います. The same と quotes words: 「次は歌う」と言った.",
     "parts": [
       ["次は歌うと思う。", "I think I'll sing next time."],
-      "What you think comes first, in the plain form, then と思う. With strangers it's と思います.",
+      "What you think comes first, in the plain form, then と思う.",
       ["ユキの歌は、いいと思う。", "I think Yuki's songs are good."],
       "と also marks the words of a quote, before 言う and verbs like it. The quote can be the exact words, in 「」, or put in your own.",
       ["ユキは「次は歌う」と言った。", "Yuki said, \"I'll sing next time.\""]
@@ -486,7 +485,7 @@
       ["ゲームの写真を、撮らないでください。", "Please don't take pictures of the game."],
       "It's the negative of ～てください: 撮ってください, please take one; 撮らないでください, please don't. Friends stop at ～ないで: 撮らないで！, don't!",
       ["朝も、食べないで会社に来ました。", "I came to work without eating breakfast, too."],
-      "In the middle of a sentence, ～ないで says how the next thing was done: without doing this one, or instead of it."
+      "In the middle of a sentence, it can also mean \"instead of\"."
     ],
     "more": [
       ["食べないで仕事をしてはいけません。", "You mustn't work without eating."]
@@ -573,8 +572,7 @@
     "parts": [
       ["夜になった。", "Night came."],
       ["公園は、人が多くなった。", "The park got crowded."],
-      "An い word swaps い for く before なる: 暑くなる. A noun or な word takes に: 夜になる, きれいになる.",
-      "The same く form, with no なる after it, says how something's done: おいしく, with relish."
+      "An い word swaps い for く before なる: 暑くなる. A noun or な word takes に: 夜になる, きれいになる."
     ],
     "forms": {
       "head": ["Word", "Become"],
@@ -751,7 +749,7 @@
       ["カナダの春より、きれいだね。", "Prettier than spring back home."],
       "Put ～より after what you compare against, then the adjective. You don't need a word for \"more\"; the adjective does the work.",
       ["ラーメンは、日本のほうがうまい。", "The ramen's better in Japan."],
-      "～ほう means side. A noun takes の before it: 日本のほうが. が marks the one that's more so."
+      "～ほう means side. A noun takes の before it: 日本のほうが."
     ],
     "more": [
       "To ask which of two, say どっち: どっちがいい？, which is better? The answer often has のほうが, and sometimes ～より too.",
@@ -849,7 +847,7 @@
     "summary": "ので gives a reason, softer and more formal than ～から: 仕事なので, since I've got work. し adds a reason, hinting at more: 安いし、うまいし, cheap, good.",
     "parts": [
       ["今日は、大学が休みなので、一人で来た。", "The university's closed today, so I came on my own."],
-      "ので goes after a plain verb or adjective: 雨が降っているので, 寒いので. A noun or な word takes な first: 仕事なので, 静かなので. It sounds softer and a little more formal than ～から, so it suits polite explanations and apologies: 仕事があるので、行けません。",
+      "ので goes after a plain verb or adjective: 雨が降っているので, 寒いので. A noun or な word takes な first: 仕事なので, 静かなので. It suits polite explanations and apologies: 仕事があるので、行けません。",
       ["店長のラーメンは、安いし、うまいし、最高。", "The manager's ramen is cheap, it's good, it's the best."],
       "し after a plain form lists a reason, and leaves room for more. Two in a row make a case for something.",
       ["寒いし、もう帰ろう。", "It's cold and all, so let's head home."]
@@ -937,7 +935,7 @@
       ["今日は、三時間くらい練習した。", "We practiced for about three hours today."],
       "～くらい and ～ぐらい are the same; say whichever comes easier. It goes after an amount: a number of hours, days, times or people.",
       ["三日ぐらい、雨だった。", "It rained for about three days."],
-      "～ごろ goes after a point in time instead, a clock time or a date: around then. For an amount, it's ～くらい.",
+      "～ごろ goes after a point in time instead, a clock time or a date. For an amount, it's ～くらい.",
       ["来年の春ごろ、また来る。", "I'll come again around next spring."]
     ],
     "more": [
@@ -946,10 +944,10 @@
   },
   {
     "id": "chuu", "title": "～中", "title_en": "In the middle of", "points": ["chuu"],
-    "summary": "中 after a noun says you're in the middle of it: 仕事中, at work; 練習中, practicing.",
+    "summary": "～中 after a noun says you're in the middle of it: 仕事中, at work; 練習中, practicing.",
     "parts": [
       ["今、練習中！", "I'm practicing!"],
-      "After something you're doing, it's read chuu: in the middle of it. It's short, so it's what people write on a door or call through one.",
+      "After something you're doing, it's read chuu. It's short, so it's what people write on a door or call through one.",
       ["俺、仕事中も、ユキの曲を歌ってるよ。", "I even sing it at work."]
     ],
     "more": [
@@ -963,7 +961,7 @@
       ["免許って、どうすればいい？", "So what do I do to get a license?"],
       "To make it, change a verb's last sound to the え row and add ば: 行く, 行けば; 待つ, 待てば. する becomes すれば. An adjective, or a ～たい form, swaps its い for ～ければ: 休みたい, want a rest, 休みたければ, if you want a rest.",
       ["教習所に行けばいいです。", "You just go to a driving school."],
-      "～ばいい says what to do, or that it's all you need: もっとバイトすればいい, just work more shifts.",
+      "～ばいい can also say it's all you need: もっとバイトすればいい, just work more shifts.",
       ["毎日、練習すれば、できるよ。", "If you practice every day, you can do it."]
     ],
     "forms": {

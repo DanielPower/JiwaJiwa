@@ -6,8 +6,8 @@ import kotlin.test.assertNull
 
 /** When a finish page says the story carries on in the next one (#1356). */
 class ContinuesLineTest {
-    private fun story(id: String, title: String, after: List<String> = emptyList(), continues: String? = null, kind: StoryKind = StoryKind.FOUNDATION) =
-        PathSeries(id, title, "", after, (1..2).map { Chapter(PathStory("$id/$it", "C $it", "", emptyList()), it, null, emptyList()) }, kind = kind, continues = continues)
+    private fun story(id: String, title: String, after: List<String> = emptyList(), continues: String? = null, kind: StoryKind = StoryKind.FOUNDATION, continuesLine: String? = null) =
+        PathSeries(id, title, "", after, (1..2).map { Chapter(PathStory("$id/$it", "C $it", "", emptyList()), it, null, emptyList()) }, kind = kind, continues = continues, continuesLine = continuesLine)
 
     private val house = story("house", "The Share House")
     private val summer = story("summer", "Summer to Snow", listOf("house"), continues = "house")
@@ -21,6 +21,14 @@ class ContinuesLineTest {
     @Test
     fun `the last chapter of a story says it carries on in the story that continues it`() {
         assertEquals("The story carries on in Summer to Snow.", line(house, 2, summer))
+    }
+
+    @Test
+    fun `a story with a line of its own says that in place of carries on`() {
+        val next = story("next", "Next Year", listOf("summer"), continues = "summer", continuesLine = "That's the year. Next Year starts in spring.")
+        val catalog = StoryCatalog(listOf(house, summer, next), emptyList())
+        assertEquals("That's the year. Next Year starts in spring.", catalog.continuesLine(summer, summer.chapters[1], next))
+        assertNull(catalog.continuesLine(summer, summer.chapters[0], next))
     }
 
     @Test

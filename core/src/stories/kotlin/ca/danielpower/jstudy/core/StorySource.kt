@@ -106,6 +106,7 @@ object StorySource {
             meta["premise"]?.let { put("premise", it) }
             meta["premise_short"]?.let { put("premise_short", it) }
             meta["continues"]?.let { put("continues", it) }
+            meta["continues_line"]?.let { put("continues_line", it) }
             put("after", meta["after"] ?: JsonArray(emptyList()))
             putJsonArray("chapters") {
                 for (slug in slugs) {
