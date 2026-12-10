@@ -87,7 +87,7 @@ class SameLeadTest {
         assertTrue(fixture.repo.dashboard(System.currentTimeMillis()).next is NextUp.Done)
         read("easy/1")
         // Easy 3 adds nothing and would fit, but once the stop has come it holds on both screens until tomorrow (#1620).
-        assertSameLead("held at 3 of 4 new words, Next adds 0", finishing = "easy/2") { assertTrue("not held: $it", it.holds && !it.over(0)) }
+        assertSameLead("held at 3 of 4 new words, Next adds 0", finishing = "easy/2") { assertTrue("not held: $it", it.today(0).let { s -> s.held && !s.passes }) }
     }
 
     @Test
@@ -123,7 +123,7 @@ class SameLeadTest {
         for (card in cards().filter { it.id in due }) fixture.repo.answer(card, false, now)
         for (card in cards().filter { it.id in due }) fixture.repo.answer(card, true, now)
         val (finishPage, home) = leads(finishing = "alpha/two") {
-            assertTrue("the reviews didn't take the day, or some are due: $it", it.reviewsTookDay && it.reviewsDue == 0 && !it.over(3))
+            assertTrue("the reviews didn't take the day, or some are due: $it", it.reviewsTookDay && it.reviewsDue == 0 && !it.today(3).passes)
         }
         // Both stop for the day, though Next adds no more than the day's new words allow.
         assertEquals("$GOOD_FOR_TODAY, Beta 1 tomorrow", finishPage)

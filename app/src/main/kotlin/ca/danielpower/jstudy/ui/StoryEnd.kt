@@ -74,7 +74,10 @@ import ca.danielpower.jstudy.core.KanaOffer
 import ca.danielpower.jstudy.core.Library
 import ca.danielpower.jstudy.core.NextHeld
 import ca.danielpower.jstudy.core.MasteryRules
+import ca.danielpower.jstudy.core.NextAs
 import ca.danielpower.jstudy.core.Pace
+import ca.danielpower.jstudy.core.ReviewsAs
+import ca.danielpower.jstudy.core.StopLead
 import ca.danielpower.jstudy.core.Romaji
 import ca.danielpower.jstudy.core.StorySenses
 import ca.danielpower.jstudy.core.ReadingWord
@@ -104,26 +107,24 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     // when they'd go past it, so it opens without asking. With no next chapter, something with nothing new.
     // Reviews come under it at the limit, and lead it only with a backlog past the review nudge.
     val go = nextStep ?: state.rest
-    // The line over Next and the day's soft stop come from the meter's own count, so the page never says today's new
-    // words are in under "17 of about 20" (#1472). Once Next would pass the limit "Good for today" leads and Next is
-    // one tap under it (#1487), by the rule Home's card goes by too, so the stop comes before the overshoot (#1529).
-    val words = nextStep?.takeIf { it.warmUpsDone == null }?.newWords ?: 0
-    val limitLine = pace?.endLine(words)
-    val stop = pace?.stopsBefore(words) == true
-    // Reviews due are offered under it at the stop, as Home then leads with them (#1528).
-    val review = pace?.takeIf { (it.nudge || stop) && it.reviewsDue > 0 }
-    val reviewFirst = review != null && (go == null || review.reviewsLead)
+    // The line over Next, the day's soft stop and what leads all come from one Pace state ([Pace.today]), the one Home's
+    // card reads too: once Next would pass the limit "Good for today" leads and Next is one tap under it (#1487, #1529),
+    // today's warm-ups done stop it the same way (#1147), and reviews due are offered under it (#1528).
+    val day = pace?.today(nextStep?.newWords ?: 0, hasNext = go != null, warmUps = go?.warmUpsDone != null)
+    val limitLine = day?.line
+    val review = pace?.takeIf { day?.reviews != ReviewsAs.NONE }
+    val reviewFirst = day?.reviews == ReviewsAs.MAIN
     val open = go?.let { g -> { vm.openStory(g.storyId, anyway = pace != null) } }
     // Whether "Good for today" is the main button, so what's under it stays quiet: it's the end of the day (#1531).
-    val stopped = !reviewFirst && (go?.warmUpsDone != null || stop)
+    val stopped = day?.stopped == true && !reviewFirst
     // At the stop the easy read, if there is one, takes the button under Good for today and says why it's fine (#1634).
-    val easy = nextStep?.easyRead?.takeIf { stop && !reviewFirst && nextStep.warmUpsDone == null }
+    val easy = nextStep?.easyRead?.takeIf { day?.easyRead == true }
     // The page's one main button: reviews when they lead, else Home once the day's warm-ups or new words are done, else Next.
     @Composable fun Primary() {
-        when {
-            reviewFirst -> EndReview(review, vm, main = true)
-            go?.warmUpsDone != null || stop -> PrimaryButton(onClick = vm::goHome, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(GOOD_FOR_TODAY) }
-            go != null && open != null -> PrimaryButton(onClick = open, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+        when (day?.lead) {
+            StopLead.REVIEWS -> EndReview(review!!, vm, main = true)
+            StopLead.GOOD_FOR_TODAY -> PrimaryButton(onClick = vm::goHome, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(GOOD_FOR_TODAY) }
+            else -> if (go != null && open != null) PrimaryButton(onClick = open, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                 Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             }
         }
@@ -216,7 +217,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                     }
                 } else if (reviewFirst) {
                     SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
-                } else if (stop) {
+                } else if (day?.next == NextAs.OUTLINED) {
                     // Today's new words are in (#1487): Home leads, and Next is still there, never locked.
                     Main()
                     if (easy == null) {
@@ -235,7 +236,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             }
             // At the stop reviews are a quiet link: a second outlined button beside Next made the end a menu (#1531).
             if (review != null && !reviewFirst) {
-                if (stopped) EndLink(reviewLabel(review), Modifier.align(Alignment.CenterHorizontally), vm::startReview)
+                if (day?.reviews == ReviewsAs.LINK) EndLink(reviewLabel(review), Modifier.align(Alignment.CenterHorizontally), vm::startReview)
                 else EndReview(review, vm, main = false)
             }
             // Home's pick past the limit, something with nothing new, and any new story this one opened. With the

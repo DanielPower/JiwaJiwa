@@ -45,7 +45,7 @@ data class Pace(
     val nudge get() = atLimit || backlog
 
     /** On a chapter's end page, reviews lead over the next chapter only with a backlog, never for the new-word limit alone (#282). */
-    val reviewsLead get() = backlog
+    private val reviewsLead get() = backlog
 
     /**
      * The meter's count. The limit is a guide, so within it "5 of about 20 words today" and past it only
@@ -53,8 +53,69 @@ data class Pace(
      */
     val todayLine get() = if (newToday > limit) "$newToday new words today" else "$newToday of about $limit words today"
 
+    /**
+     * The day's stop before a Next that adds [adding] new words, as every surface shows it: the finish page, Home,
+     * the warm-ups' stop, the stop today's reviews bring and the over-limit sheet all read this one value, so a rule
+     * changes in one place ([DayStop]). [hasNext] is whether the finish page has a Next at all; [warmUps] that
+     * today's warm-ups are done ([Suggest.warmUpsDone]), which stops the day on its own, its Next adding no words.
+     * [due] is the reviews a sitting would show now.
+     */
+    fun today(adding: Int, hasNext: Boolean = true, warmUps: Boolean = false, due: Int = reviewsDue): DayStop {
+        // The warm-ups' stop is about kana: its Next is never counted against the day's new words.
+        val words = if (warmUps) 0 else adding
+        val stop = stopsBefore(words)
+        val stopped = warmUps || stop
+        val reason = when {
+            warmUps -> StopReason.WARM_UPS
+            !stop -> null
+            // Within the day's new words, it's the reviews that stop it (#1611), or the stop held from earlier (#1620).
+            !over(words) && reviewsTookDay -> StopReason.REVIEWS
+            else -> StopReason.NEW_WORDS
+        }
+        // The finish page: reviews due are offered at the stop, as Home then leads with them (#1528), and lead it only
+        // with a backlog or with no Next. Good for today is otherwise the end of the day, so what's under it stays quiet (#1531).
+        val offerReviews = (nudge || stop) && due > 0
+        val reviewsFirst = offerReviews && (!hasNext || reviewsLead)
+        val lead = when {
+            reviewsFirst -> StopLead.REVIEWS
+            !hasNext -> StopLead.NONE
+            stopped -> StopLead.GOOD_FOR_TODAY
+            else -> StopLead.NEXT
+        }
+        return DayStop(
+            stopped = stopped,
+            reason = reason,
+            held = holds,
+            keep = stop && !stopShown,
+            passes = over(adding),
+            line = endLine(words),
+            sheet = if (over(adding)) sheetLine(adding) else null,
+            lead = lead,
+            next = when {
+                !hasNext -> NextAs.NONE
+                lead == StopLead.NEXT -> NextAs.MAIN
+                else -> NextAs.OUTLINED
+            },
+            reviews = when {
+                !offerReviews -> ReviewsAs.NONE
+                reviewsFirst -> ReviewsAs.MAIN
+                stopped -> ReviewsAs.LINK
+                else -> ReviewsAs.OUTLINED
+            },
+            // Home's card at the stop is the reviews when any are due, not Good for today: the stop is only about new
+            // words, so the two screens differ there on purpose (#1542).
+            homeLead = when {
+                !stop -> StopLead.NEXT
+                due > 0 -> StopLead.REVIEWS
+                else -> StopLead.GOOD_FOR_TODAY
+            },
+            easyRead = stop && !reviewsFirst && !warmUps,
+            adding = adding,
+        )
+    }
+
     /** Whether learning [adding] more new words now would take you past the limit. */
-    fun over(adding: Int) = adding > 0 && newToday + adding > limit
+    private fun over(adding: Int) = adding > 0 && newToday + adding > limit
 
     /**
      * The day's soft stop (#1487), one rule for the end page and Home (#1529): Next, [adding] new words, would take
@@ -68,17 +129,17 @@ data class Pace(
      * back. A day with no new words yet and reviews that didn't take it has nothing to hold: there only a chapter bigger
      * than the whole limit stopped it.
      */
-    fun stopsBefore(adding: Int) = over(adding) || adding > 0 && reviewsTookDay || holds
+    private fun stopsBefore(adding: Int) = over(adding) || adding > 0 && reviewsTookDay || holds
 
     /** The stop came earlier today and holds ([stopsBefore]). */
-    val holds get() = stopShown && (newToday > 0 || reviewsTookDay)
+    private val holds get() = stopShown && (newToday > 0 || reviewsTookDay)
 
     /**
      * The end page's line over Next when Next adds [adding] new words, from the same count and limit as the meter
      * ([todayLine]), so the two never disagree (#1472): the soft stop's reason ([stopsBefore]), naming the next
      * chapter short of the limit, where the meter alone doesn't say why (#1529); else nothing.
      */
-    fun endLine(adding: Int): String? = when {
+    private fun endLine(adding: Int): String? = when {
         !stopsBefore(adding) -> null
         // Within the day's new words, it's the reviews that stop it (#1611), or the stop held from earlier (#1620).
         !over(adding) && reviewsTookDay -> "You've done a full day of reviews ($reviewedToday ${if (reviewedToday == 1) "answer" else "answers"}). The next chapter will keep for tomorrow."
@@ -95,16 +156,70 @@ data class Pace(
      * Short of the limit it says the meter's count ([todayLine]); "more than a day usually needs" only once you're
      * at it (#1527). With none started yet, only a chapter bigger than the whole day's limit gets here, so it says that.
      */
-    fun sheetLine(adding: Int): String = when {
+    private fun sheetLine(adding: Int): String = when {
         atLimit -> "You've started $newToday new ${if (newToday == 1) "word" else "words"} today, more than a day usually needs. This adds $adding more."
         newToday == 0 -> "This one adds $adding new words, more than the usual $limit or so a day."
         else -> "You've started $newToday of about $limit new words today. This one adds $adding, past today's new words."
     }
 
     private fun newWords(n: Int) = "$n new ${if (n == 1) "word" else "words"}"
+}
 
+/** Why the day's stop came ([DayStop.reason]). */
+enum class StopReason {
+    /** Next would take today's new words past the limit, or the stop came earlier today and holds (#1529, #1620). */
+    NEW_WORDS,
+
+    /** Today's reviews took the day and Next fits within its new words (#1611). */
+    REVIEWS,
+
+    /** Today's kana warm-ups are done ([Suggest.warmUpsDone], #1147, #1597). */
+    WARM_UPS,
+}
+
+/** What leads: the finish page's main button ([DayStop.lead]) or Home's card ([DayStop.homeLead]). */
+enum class StopLead { NONE, NEXT, GOOD_FOR_TODAY, REVIEWS }
+
+/** How the finish page shows Next ([DayStop.next]): the main button, an outlined one under what leads, or not at all. */
+enum class NextAs { MAIN, OUTLINED, NONE }
+
+/** How the finish page offers the reviews due ([DayStop.reviews]): a quiet link at the stop (#1531). */
+enum class ReviewsAs { NONE, MAIN, OUTLINED, LINK }
+
+/**
+ * The day's stop before one Next ([Pace.today]): the one place every surface decides whether Good for today shows,
+ * what leads, how Next and the reviews are offered, and whether opening Next asks first. Nothing is ever locked by it.
+ */
+data class DayStop(
+    /** Good for today: the soft stop before Next ([reason]), or today's warm-ups done. */
+    val stopped: Boolean,
+    /** Why, when [stopped]. */
+    val reason: StopReason?,
+    /** The stop came earlier today and holds whatever Next adds (#1620). */
+    val held: Boolean,
+    /** The soft stop comes now for the first time today: it's kept, so it holds until tomorrow (#1620). */
+    val keep: Boolean,
+    /** Next would take today's new words past the limit: its label counts them, and opening it asks first. */
+    val passes: Boolean,
+    /** The finish page's line over Next, the stop's reason (#1472, #1529). */
+    val line: String?,
+    /** The over-limit sheet's line, shown before Next opens ([passes], #1527); null when it opens without asking. */
+    val sheet: String?,
+    /** The finish page's main button. */
+    val lead: StopLead,
+    /** How the finish page shows Next. */
+    val next: NextAs,
+    /** How the finish page offers the reviews due. */
+    val reviews: ReviewsAs,
+    /** Home's card: the reviews when any are due at the stop, else Good for today with tomorrow's chapter (#1528, #1542). */
+    val homeLead: StopLead,
+    /** At the words' or reviews' stop, an easy read, where there is one, takes the finish page's button under Good for today (#1634). */
+    val easyRead: Boolean,
+    /** The new words Next adds. */
+    val adding: Int,
+) {
     /** A next chapter's label past the limit says what it adds, "Next: 10. Title · 3 new words"; within it, [label] as is. */
-    fun withNew(label: String, adding: Int) = if (over(adding)) "$label · $adding new word${if (adding == 1) "" else "s"}" else label
+    fun withNew(label: String) = if (passes) "$label · $adding new word${if (adding == 1) "" else "s"}" else label
 }
 
 /** The three kinds of card waiting, in the order their counts show. */

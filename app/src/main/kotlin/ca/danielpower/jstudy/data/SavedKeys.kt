@@ -80,7 +80,7 @@ internal object SavedKeys {
     const val FOUNDATION_DONE = "foundation_done"
     /** The study day Home said so: the Read tab's path bar says it for the rest of that day (#1533). */
     const val FOUNDATION_DONE_DAY = "foundation_done_day"
-    /** The study day the day's soft stop last came (`Pace.stopsBefore`): it holds for the rest of that day (#1620). */
+    /** The study day the day's soft stop last came (`DayStop.keep`): it holds for the rest of that day (#1620). */
     const val STOP_DAY = "stop_day"
     /** Whether Read's note about the library is still to show: "show" or "seen". */
     const val LIBRARY_NOTE = "library_note"
