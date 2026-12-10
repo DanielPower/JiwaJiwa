@@ -200,13 +200,11 @@ object KanaCourse {
     fun chartColumns(text: String): Int = if (text.length == 2 && text[1] in "ゃゅょャュョ") 3 else 5
 
     /**
-     * Hand-picked example words, with their meanings: common, concrete and
-     * short, using only kana from its own set or the sets before it, so it
-     * can be read when the set is new. Every plain hiragana has one; a plain
-     * katakana without one shows none, since the katakana lesson pairs each
-     * with its hiragana ([handPicked]). Every kana from the ゜ rows on is
-     * hand-picked too: a word, or none where the sound has no everyday one.
-     * A few ゛ kana have one where the word the app would pick reads oddly.
+     * Each kana's example word, with its meaning, all picked by hand: common
+     * and short, using only kana from its own set or the sets before it, so
+     * it can be read when the set is new. A kana without one shows none: a
+     * plain katakana (the katakana lesson pairs each with its hiragana), a
+     * sound with no everyday word, or one with a note of its own (ぢ, っ).
      */
     val examples: Map<String, Pair<String, String>> = mapOf(
         "あ" to ("あお" to "blue"), "い" to ("いえ" to "house"), "う" to ("うえ" to "above"), "え" to ("え" to "picture"), "お" to ("おい" to "hey!"),
@@ -229,12 +227,27 @@ object KanaCourse {
         "マ" to ("マイク" to "mic"), "ミ" to ("ミス" to "mistake"), "ム" to ("タイム" to "time"), "メ" to ("メモ" to "memo"), "モ" to ("モカ" to "mocha"),
         "ラ" to ("コアラ" to "koala"), "リ" to ("クリア" to "clear"), "レ" to ("レア" to "rare"), "ロ" to ("アロエ" to "aloe"),
         "ワ" to ("ワイン" to "wine"), "ン" to ("エアコン" to "air conditioner"),
-        // ザ's word would be ヤクザ; デザート is readable once ザ comes after ダ (#1374).
-        "ゴ" to ("ゴミ" to "trash"), "ザ" to ("デザート" to "dessert"), "ビ" to ("ビル" to "building"), "ボ" to ("ボタン" to "button"),
         "ヒ" to ("コーヒー" to "coffee"),
-        // From the ゜ rows on, every kana is hand-picked (#1448): words a beginner meets, most of them in the
-        // stories, as the dictionary's pick for a rare sound was a mimetic word (きょとん, ごにょごにょ). A sound
-        // with no everyday word (にょ, ヒュ) has none, and its intro gives just how it's built.
+        // The ゛ rows (#1552): words the stories use, glossed as they use them, as the dictionary's first sense
+        // gave すごい as "terrible". No story word with デ or ゾ can be read when they're new.
+        "が" to ("ありがとう" to "thank you"), "ぎ" to ("つぎ" to "next"), "ぐ" to ("すぐ" to "right away"),
+        "げ" to ("げんき" to "well"), "ご" to ("すごい" to "amazing"),
+        "ざ" to ("ありがとうございます" to "thank you (polite)"), "じ" to ("はじめまして" to "nice to meet you"), "ず" to ("みず" to "water"),
+        "ぜ" to ("ぜんぜん" to "not at all"), "ぞ" to ("かぞく" to "family"),
+        "だ" to ("まだ" to "still"), "で" to ("でも" to "but"), "ど" to ("どこ" to "where"),
+        "ば" to ("がんばる" to "do your best"), "び" to ("はなび" to "fireworks"), "ぶ" to ("たぶん" to "probably"),
+        "べ" to ("たべる" to "eat"), "ぼ" to ("ぼく" to "I (male)"),
+        "ガ" to ("マンガ" to "manga"), "ギ" to ("ギター" to "guitar"), "グ" to ("グレー" to "gray"),
+        "ゲ" to ("ゲーム" to "game"), "ゴ" to ("ゴミ" to "trash"),
+        "バ" to ("バイト" to "part-time job"), "ビ" to ("ビル" to "building"), "ブ" to ("ライブ" to "gig"),
+        "ベ" to ("ベース" to "bass"), "ボ" to ("ボタン" to "button"),
+        "ダ" to ("カナダ" to "Canada"), "デ" to ("デート" to "date"), "ド" to ("ドア" to "door"),
+        // ザ's word would be ヤクザ; デザート is readable once ザ comes after ダ (#1374).
+        "ザ" to ("デザート" to "dessert"), "ジ" to ("ステージ" to "stage"), "ズ" to ("ズボン" to "pants"),
+        "ゼ" to ("ゼロ" to "zero"), "ゾ" to ("ゾウ" to "elephant"),
+        // From the ゜ rows on (#1448): words a beginner meets, most of them in the stories, as the dictionary's
+        // pick for a rare sound was a mimetic word (きょとん, ごにょごにょ). A sound with no everyday word (にょ,
+        // ヒュ) has none, and its intro gives just how it's built.
         "ぱ" to ("しんぱい" to "worry"), "ぴ" to ("えんぴつ" to "pencil"), "ぷ" to ("きっぷ" to "ticket"),
         "ぺ" to ("ぺらぺら" to "fluent"), "ぽ" to ("さんぽ" to "walk"),
         "きゃ" to ("おきゃくさん" to "customer"), "きゅ" to ("きゅう" to "nine"), "きょ" to ("きょう" to "today"),
@@ -263,19 +276,6 @@ object KanaCourse {
         "ティ" to ("パーティー" to "party"), "ディ" to ("ディナー" to "dinner"), "トゥ" to ("タトゥー" to "tattoo"),
         "シェ" to ("シェアハウス" to "share house"), "チェ" to ("チェック" to "check"), "ジェ" to ("プロジェクト" to "project"),
         "ウィ" to ("ハロウィン" to "Halloween"), "ウェ" to ("ウェブ" to "web"), "ウォ" to ("ウォーキング" to "walking"),
-    )
-
-    /**
-     * Whether [text]'s example comes only from [examples]: the plain kana, the ゜ rows, the combinations and
-     * the borrowed sounds, hiragana's and katakana's. Only the ゛ rows' kana take the app's own pick.
-     */
-    fun handPicked(text: String): Boolean =
-        (basic + voiced.takeLast(1) + combined).any { row -> row.any { (kana, _) -> kana == text || Kana.toKatakana(kana) == text } } ||
-            text in borrowed
-
-    /** Words never used as an example, though a story or the dictionary has them: rude, slangy or odd for a first word. */
-    val notExamples: Set<String> = setOf(
-        "ペニス", "パンツ", "ククク", "イキる", "ウザイ", "シュンと", "サボる", "ヒソヒソ", "ハハハ", "マスコミ", "カチカチ", "コツコツ",
     )
 
     fun unit(text: String): KanaUnit? = byText[text]

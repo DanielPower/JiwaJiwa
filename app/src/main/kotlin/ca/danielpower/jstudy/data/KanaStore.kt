@@ -1,6 +1,5 @@
 package ca.danielpower.jstudy.data
 
-import ca.danielpower.jstudy.core.Gloss
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.KanaCourse
 import ca.danielpower.jstudy.core.KanaKnown
@@ -16,22 +15,19 @@ import ca.danielpower.jstudy.core.SittingPace
 import ca.danielpower.jstudy.core.StoryCatalog
 import ca.danielpower.jstudy.core.StoryRef
 import ca.danielpower.jstudy.core.StudyClock
-import ca.danielpower.jstudy.core.WordKind
 
 /**
  * Kana: which you read already, your progress and its clear day, practice sittings, a warm-up's row,
- * examples and clips, and your pace. [Repository] owns one and hands its callers through unchanged (#664); it shares the progress store, the catalog, the dictionary and the chapter reader
+ * examples and clips, and your pace. [Repository] owns one and hands its callers through unchanged (#664); it shares the progress store, the catalog and the chapter reader
  * ([ChapterReader]) with it.
  */
 internal class KanaStore(
     private val store: ProgressStore,
     private val catalogOf: () -> StoryCatalog,
-    private val dictionaryOf: () -> Dictionary,
     private val reader: ChapterReader,
     private val clock: () -> StudyClock,
 ) {
     private val catalog: StoryCatalog get() = catalogOf()
-    private val dictionary: Dictionary get() = dictionaryOf()
 
     // ------------------------------------------------------------ kana
 
@@ -132,48 +128,9 @@ internal class KanaStore(
         return Recording(Recordings.file(key), catalog.voices.gains[voice]?.toFloat() ?: 0f, bundled = true)
     }
 
-    /**
-     * A word with each kana in it, and what it means, for introducing a new
-     * set: "い in いえ, house". The plain kana and every kana from the ゜
-     * rows on have hand-picked words, or none ([KanaCourse.handPicked]);
-     * for the ゛ rows' kana, only a word a learner
-     * can read with this set and the kana they've practised, and never one
-     * of [KanaCourse.notExamples]: from the first stories if one is, else a
-     * common word from the dictionary, else none.
-     */
-    fun kanaExamples(texts: Collection<String>): Map<String, KanaExample> {
-        val kana = kanaState()
-        val out = HashMap<String, KanaExample>()
-        // Most kana have hand-picked words (or none); the ゛ rows' come from the stories or the dictionary.
-        for (t in texts) KanaCourse.examples[t]?.let { (word, meaning) -> out[t] = KanaExample(word, word, meaning) }
-        val left = texts.filterTo(HashSet()) { it !in out && !KanaCourse.handPicked(it) }
-        // Before the learner has met the word: its core meaning, not a story's pin (#808).
-        fun gloss(id: Long) = dictionary.word(id)?.meanings?.unmet()
-        for ((_, chapter) in catalog.chapters.take(KANA_EXAMPLE_CHAPTERS)) {
-            if (left.isEmpty()) break
-            for (word in reader.text(chapter.story.id).flatten()) {
-                val id = word.wordId ?: continue
-                // A conjugated word's meaning is its dictionary form's, and a は said "wa" would teach the wrong sound.
-                if (word.kind != WordKind.WORD || word.conjugated || word.lemma != word.surface || word.particles.isNotEmpty()) continue
-                if (!kana.canRead(word.surface, texts) || word.surface in KanaCourse.notExamples) continue
-                val found = KanaCourse.unitsIn(word.surface).map { it.text }.filter { it in left }
-                if (found.isEmpty()) continue
-                val gloss = gloss(id) ?: continue
-                for (t in found) {
-                    out[t] = KanaExample(word.surface, word.surface, Gloss.plain(gloss))
-                    left.remove(t)
-                }
-            }
-        }
-        for (t in left) {
-            // A long first meaning ("sillago (any fish of genus Sillago, …)") is a word too rare to help.
-            out[t] = dictionary.kanaWords(t, KANA_EXAMPLE_WORDS).firstNotNullOfOrNull { (id, spelled) ->
-                if (!kana.canRead(spelled, texts) || spelled in KanaCourse.notExamples) return@firstNotNullOfOrNull null
-                gloss(id)?.takeIf { it.length <= KANA_EXAMPLE_GLOSS }?.let { KanaExample(spelled, spelled, Gloss.plain(it)) }
-            } ?: continue
-        }
-        return out
-    }
+    /** A word with each kana in it, and what it means, for introducing a new set: "い in いえ, house". */
+    fun kanaExamples(texts: Collection<String>): Map<String, KanaExample> =
+        texts.mapNotNull { t -> KanaCourse.examples[t]?.let { (word, meaning) -> t to KanaExample(word, word, meaning) } }.toMap()
 
     /**
      * The row of kana a warm-up teaches before its lines, as practice brings in a new set: its kana you
@@ -184,12 +141,5 @@ internal class KanaStore(
         val state = kanaState()
         val set = state.warmUpSet(chapter.number) ?: return null
         return state.newIn(set).takeIf { it.isNotEmpty() }?.let { it to state.lessonFor(set) }
-    }
-
-    companion object {
-        /** How far into the stories to look for a word to show a new kana in. */
-        private const val KANA_EXAMPLE_CHAPTERS = 120
-        private const val KANA_EXAMPLE_WORDS = 200
-        private const val KANA_EXAMPLE_GLOSS = 25
     }
 }
