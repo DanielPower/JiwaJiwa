@@ -111,5 +111,37 @@ object SenseNotes {
         1227500L to Note(1, listOf("vacation", "holiday", "absence"), "from work or school", "day off; holiday; break"), // 休み
         // お名前 is only ever someone else's (#1168).
         2853328L to Note(0, listOf("name"), "someone else's", "name", "(someone else's) name"), // お名前
+        // The foundation card audit's pairs (#1566): cards whose English the dictionary gives alike, or nearly.
+        // お父さん and お母さん are said of your own parents too, at home and by younger speakers, so "anyone's".
+        1497610L to Note(0, listOf("father"), "usually my own"), // 父
+        1002590L to Note(0, listOf("father", "dad"), "anyone's"), // お父さん
+        1514990L to Note(0, listOf("mother"), "usually my own"), // 母
+        1002650L to Note(0, listOf("mother", "mom"), "anyone's"), // お母さん
+        1202150L to Note(0, listOf("everyone", "everybody", "all"), "everyday"), // みんな
+        1202170L to Note(0, listOf("all", "everyone", "everybody"), "polite", "everyone; everybody"), // 皆さん
+        1541040L to Note(0, listOf("thank you"), "polite"), // ありがとうございます
+        1611020L to Note(0, listOf("why?", "what for?"), "casual", "why; what for"), // なんで
+        1466940L to Note(1, listOf("why", "for what reason"), "everyday"), // どうして
+        1577120L to Note(0, listOf("why"), "formal"), // なぜ
+        // Both read あつい; 熱い's "(to the touch)" is the dictionary's own.
+        1343460L to Note(0, listOf("hot", "warm"), "weather"), // 暑い
+        // The stories' 細い is a narrow road, which the dictionary's "thin; slender; fine" doesn't say.
+        1295510L to Note(0, listOf("thin", "slender", "fine"), "long and slim", "thin; narrow"), // 細い
+        1475480L to Note(0, listOf("thin (of an object)"), "flat, like paper", "thin"), // 薄い
+        1483185L to Note(0, listOf("that way", "that direction", "over there"), "casual"), // あっち
+        1006780L to Note(0, listOf("that way", "that direction"), "polite"), // そちら
+        1242130L to Note(0, listOf("near", "close"), "an adjective"), // 近い
+        1242160L to Note(0, listOf("near", "neighborhood", "vicinity"), "a noun"), // 近く
+        1012980L to Note(0, listOf("to do"), "casual"), // やる
+        // Counting things, apart from the bare numbers 一, 二 and 三 ("one; 1").
+        1160820L to Note(0, listOf("one"), "counting things"), // 一つ
+        1461160L to Note(0, listOf("two"), "counting things"), // 二つ
+        1299740L to Note(0, listOf("three"), "counting things"), // 三つ
+        // The こ・そ・あ・ど words: this one, or this before a noun.
+        1582920L to Note(0, listOf("this"), "before a noun"), // この
+        1006830L to Note(0, listOf("that", "the"), "before a noun", "that"), // その
+        1000420L to Note(0, listOf("that", "those", "the"), "over there, before a noun", "that"), // あの
+        1000580L to Note(0, listOf("that", "that thing"), "over there"), // あれ
+        1920240L to Note(0, listOf("which"), "before a noun"), // どの
     )
 }
