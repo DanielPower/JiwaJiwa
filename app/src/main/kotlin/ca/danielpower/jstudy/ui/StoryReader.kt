@@ -34,6 +34,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -210,6 +212,11 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     // Asked for the help, looked a word up or turned the page: at large text the pane's premise then makes way for it (#1438).
     var movedOn by remember(reading.story.id) { mutableStateOf(false) }
     DisposableEffect(reading.story.id) { onDispose { vm.stopPlayback() } }
+    // The day's time counts a page only while it's in front of you (#1694): not with the app behind another, the
+    // screen off, or after the reader's left for another screen.
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { vm.readerPaused() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.readerResumed() }
+    DisposableEffect(Unit) { onDispose { vm.readerLeft() } }
     val openWord = open?.let { reading.word(it.p, it.i) }
     val openSentence = open?.takeIf { it.sentence }?.let { reading.sentence(it.p, it.i) }
     // Shaded along with the open word: the rest of its grammar patterns, or the whole sentence.
@@ -282,8 +289,8 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         }
         Unit
     }
-    val pageShown = { page: Int, pages: Int, first: Pair<Int, Int>?, at: Pair<Int, Int>? ->
-        vm.readerAt(page, pages, at)
+    val pageShown = { page: Int, pages: Int, first: Pair<Int, Int>?, at: Pair<Int, Int>?, chars: Int ->
+        vm.readerAt(page, pages, at, chars)
         pageFirst = first
         // The place only moves when the page is turned, not when new text sizes number the pages afresh (#1526).
         val turned = placeNow != null && placeNow != at
@@ -679,7 +686,7 @@ internal fun HorizontalStory(
     onBlank: () -> Unit,
     onFinish: () -> Unit,
     startPage: Int,
-    onPageShown: (page: Int, pages: Int, first: Pair<Int, Int>?, at: Pair<Int, Int>?) -> Unit,
+    onPageShown: (page: Int, pages: Int, first: Pair<Int, Int>?, at: Pair<Int, Int>?, chars: Int) -> Unit,
     modifier: Modifier = Modifier,
     place: MutableState<Pair<Int, Int>?> = rememberSaveable { mutableStateOf<Pair<Int, Int>?>(null) },
 ) {
@@ -735,9 +742,13 @@ internal fun HorizontalStory(
         // The page with the word being read aloud, to turn to.
         val followPage = follow?.let(pageOf)
         val firsts = remember(pages) { pages.map { page -> page.firstOrNull()?.let { it.paragraph to it.words.first } } }
+        // Each page's Japanese characters, which cap the time it counts towards the day (#1694).
+        val chars = remember(pages) {
+            pages.map { page -> page.sumOf { line -> line.words.sumOf { reading.paragraphs.getOrNull(line.paragraph)?.getOrNull(it)?.surface?.length ?: 0 } } }
+        }
         val shown = { page: Int, at: Pair<Int, Int>? ->
             // The finish stamp has the last page to itself.
-            onPageShown(page, pages.size + 1, firsts.getOrNull(page), at)
+            onPageShown(page, pages.size + 1, firsts.getOrNull(page), at, chars.getOrElse(page) { 0 })
         }
         StoryPager(firsts, pageOf, place, reverse = false, startPage, shown, followPage, onFinish) { page ->
             Column(Modifier.fillMaxSize().padding(horizontal = PAGE_PADDING_H, vertical = padding)) {

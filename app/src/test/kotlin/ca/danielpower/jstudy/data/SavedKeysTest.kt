@@ -52,6 +52,8 @@ class SavedKeysTest {
         "FOUNDATION_DONE" to "foundation_done",
         "FOUNDATION_DONE_DAY" to "foundation_done_day",
         "STOP_DAY" to "stop_day",
+        "READ_TODAY" to "read_today",
+        "READ_PACE" to "read_pace",
         "LIBRARY_NOTE" to "library_note",
         "KANA_KNOWN" to "kana_known",
         "KANA_SET_DAY" to "kana_set_day",

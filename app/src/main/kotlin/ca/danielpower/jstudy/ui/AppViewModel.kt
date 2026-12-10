@@ -947,7 +947,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
      * The page the open story has settled on, of [pages] counting the finish stamp's, and its [first] word
      * (none on the stamp's page). For an unfinished chapter it's kept, so Home can come back to it.
      */
-    fun readerAt(page: Int, pages: Int, first: Pair<Int, Int>?) = readerFlow.readerAt(page, pages, first)
+    fun readerAt(page: Int, pages: Int, first: Pair<Int, Int>?, chars: Int = 0) = readerFlow.readerAt(page, pages, first, chars)
+    fun readerPaused() = readerFlow.readerPaused()
+    fun readerResumed() = readerFlow.readerResumed()
+    fun readerLeft() = readerFlow.readerLeft()
 
     /** A sentence on a word's page: its chapter opens on that page with the sentence shown, and Back comes back to the word. */
     fun openStoryAt(use: StoryUse) = launchIo {

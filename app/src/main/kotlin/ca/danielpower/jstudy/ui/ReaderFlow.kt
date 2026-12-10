@@ -10,6 +10,9 @@ import ca.danielpower.jstudy.core.metBefore
 import ca.danielpower.jstudy.data.CastNames
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.NarrationLine
+import ca.danielpower.jstudy.core.PageTime
+import ca.danielpower.jstudy.core.PageTimer
+import ca.danielpower.jstudy.core.TimedPage
 import ca.danielpower.jstudy.core.PhoneVoice
 import ca.danielpower.jstudy.core.Recording
 import ca.danielpower.jstudy.core.SavedStory
@@ -66,6 +69,10 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
     private val lookedUpWords: MutableSet<Long> = ConcurrentHashMap.newKeySet()
     // Home or the Review tab, when the open chapter was started there: Back goes back to it, not to the story's list.
     internal var chapterFrom: Screen? = null
+
+    // Times the reader's pages for the day's time (#1694), on the main thread; what it ends is saved in order.
+    private val pages = PageTimer()
+    private val timedPages = ArrayDeque<PageTime>()
 
     // The chapter open when Android stopped the app in the background, and its page's first word (#462). Saved
     // state outlives that but not closing the app, so a launch from the icon still starts on Home.
@@ -225,7 +232,13 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
      * The page the open story has settled on, of [pages] counting the finish stamp's, and the reader's place
      * [at] it: a word, or [ON_STAMP]. For an unfinished chapter the word is kept, so Home can come back to it.
      */
-    fun readerAt(page: Int, pages: Int, at: Pair<Int, Int>?) {
+    fun readerAt(page: Int, pages: Int, at: Pair<Int, Int>?, chars: Int = 0) {
+        (_screen.value as? Screen.StoryReader)?.takeIf { it.reading.lesson == null }?.let { state ->
+            val story = state.reading.story
+            // The finish stamp's page and the end page aren't reading.
+            val reading = page < pages - 1 && state.impact == null
+            timed(this.pages.show(TimedPage("${story.id}:$page", story.pathId, chars, timed = reading), now()))
+        }
         readerPage = page
         readerPlaceAt = at
         // The stamp's page isn't a place to come back to: the last page of text, seen just before it, is.
@@ -237,10 +250,38 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         viewModelScope.launch(Dispatchers.IO) { repo.saveReaderPlace(place) }
     }
 
+    /** The app went behind another, or the screen off: the page's visit ends (#1694). */
+    fun readerPaused() = timed(pages.pause(now()))
+
+    /** Back in front: the page in view is timed again. */
+    fun readerResumed() = pages.resume(now())
+
+    /** The reader is gone from the screen: nothing is timed until a page shows again. */
+    fun readerLeft() = timed(pages.close(now()))
+
+    /** Keeps [page]'s time, in order, off the main thread. */
+    private fun timed(page: PageTime?) {
+        if (page == null || page.millis <= 0) return
+        synchronized(timedPages) { timedPages.addLast(page) }
+        launchIo { saveTimed() }
+    }
+
+    /** Saves the pages timed so far, each once: before a chapter's finish, so its last page counts towards the stop. */
+    private fun saveTimed() {
+        val at = now()
+        while (true) {
+            val page = synchronized(timedPages) { timedPages.removeFirstOrNull() } ?: return
+            repo.addReadTime(page, at)
+        }
+    }
+
     /** Open a story, or a grammar page; a grammar page leaves the story it was opened from as it was. */
     fun showStory(id: Long, then: NextStep? = null, startAt: Pair<Int, Int>? = null, resume: Pair<Int, Int>? = null) {
         val reading = repo.readStory(id, before = then?.storyId) ?: return showStories()
         reading.kanaNotes?.let(repo::saveKanaNotes)
+        // A lesson is timed as one page from here; a chapter's pages once the pager shows one (#1694).
+        val lesson = reading.lesson?.let { TimedPage("${reading.story.id}:lesson", chapter = null, chars = null) }
+        timed(if (lesson != null) pages.show(lesson, now()) else pages.close(now()))
         val style = repo.readerStyle()
         var startPage = 0
         var resumeAt: Pair<Int, Int>? = null
@@ -328,6 +369,9 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         if (readingFinished) return
         readingFinished = true
         val at = now()
+        // The last page's time is in before the day's time is worked out for the end page (#1694).
+        timed(pages.close(at))
+        saveTimed()
         val story = state.reading.story
         val lookedUp = lookedUpWords.toSet()
         val started = repo.finishChapter(story, at, lookedUp, state.forgotten)

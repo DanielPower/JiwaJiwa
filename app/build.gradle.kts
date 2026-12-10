@@ -236,6 +236,12 @@ findProperty("reviewLoad")?.let { mode ->
     tasks.withType<Test>().configureEach { systemProperty("jstudy.reviewLoad", mode.toString()) }
 }
 
+// -PtesterPace=write walks the testers' two learners at their own paces to the day's stop (#1694), writing where it
+// came to app/build/tester-pace; run by hand.
+findProperty("testerPace")?.let { mode ->
+    tasks.withType<Test>().configureEach { systemProperty("jstudy.testerPace", mode.toString()) }
+}
+
 dependencies {
     implementation(project(":core"))
 

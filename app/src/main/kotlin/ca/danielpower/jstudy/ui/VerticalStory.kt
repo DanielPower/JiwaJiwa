@@ -143,7 +143,7 @@ fun VerticalStory(
     onBlank: () -> Unit,
     onFinish: () -> Unit,
     startPage: Int,
-    onPageShown: (page: Int, pages: Int, first: Pair<Int, Int>?, at: Pair<Int, Int>?) -> Unit,
+    onPageShown: (page: Int, pages: Int, first: Pair<Int, Int>?, at: Pair<Int, Int>?, chars: Int) -> Unit,
     modifier: Modifier = Modifier,
     place: MutableState<Pair<Int, Int>?> = rememberSaveable { mutableStateOf<Pair<Int, Int>?>(null) },
 ) {
@@ -215,9 +215,11 @@ fun VerticalStory(
                 words.firstOrNull { pageOf(it) == n } ?: words.firstOrNull()
             }
         }
+        // Each page's Japanese characters, which cap the time it counts towards the day (#1694).
+        val chars = remember(pages) { pages.map { page -> page.filter { !pieces[it].note }.sumOf { pieces[it].chars.sumOf { c -> c.length } } } }
         val shown = { page: Int, at: Pair<Int, Int>? ->
             // The finish stamp has the last page to itself.
-            onPageShown(page, pages.size + 1, pages.getOrNull(page)?.firstOrNull { !pieces[it].note }?.let { pieces[it].p to pieces[it].i }, at)
+            onPageShown(page, pages.size + 1, pages.getOrNull(page)?.firstOrNull { !pieces[it].note }?.let { pieces[it].p to pieces[it].i }, at, chars.getOrElse(page) { 0 })
         }
         StoryPager(firsts, pageOf, place, reverse = true, startPage, shown, followPage, onFinish) { page ->
             val onPage = pages.getOrNull(page).orEmpty()

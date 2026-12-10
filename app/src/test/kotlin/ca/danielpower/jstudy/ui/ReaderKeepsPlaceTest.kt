@@ -59,7 +59,7 @@ class ReaderKeepsPlaceTest {
         CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
             Box(Modifier.size(320.dp, 480.dp)) {
                 val place = rememberSaveable { mutableStateOf(open) }
-                val onShown = { page: Int, pages: Int, first: Pair<Int, Int>?, at: Pair<Int, Int>? -> shown = Shown(page, pages, first, at) }
+                val onShown = { page: Int, pages: Int, first: Pair<Int, Int>?, at: Pair<Int, Int>?, _: Int -> shown = Shown(page, pages, first, at) }
                 if (vertical) {
                     VerticalStory(
                         reading = reading, size = size, family = FontFamily.Default,

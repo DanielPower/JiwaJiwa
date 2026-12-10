@@ -43,6 +43,28 @@ data class SittingPace(
     fun spent(kanaAnswers: Int, cardAnswers: Int, sets: Int = 0, readWords: Int = 0): Double =
         kanaAnswers * kanaSeconds + cardAnswers * cardSeconds + sets * SET_PAGES_SECONDS + readWords * READ_SECONDS_PER_WORD
 
+    /**
+     * Seconds today's study took as you spent it (#1694), for the day's stop ([Pace.reviewsTookDay]): today's [kana]
+     * and [cards] answers each by the gap since the one before, capped ([StudyTime.answers]), at these rates where
+     * there's no gap to go by; [sets] new kana sets' pages, which aren't timed; and the reading the reader timed
+     * ([read]). A chapter finished today with none of it timed ([untimed]) is counted at your reading pace
+     * ([readPace]), else at [READ_SECONDS_PER_WORD].
+     */
+    fun spentToday(
+        kana: List<KanaAnswer>,
+        cards: List<CardAnswer>,
+        sets: Int,
+        read: ReadToday,
+        untimed: List<ChapterLength> = emptyList(),
+        readPace: ReadingPace = ReadingPace(),
+    ): Double {
+        val perChar = readPace.secondsPerChar
+        return StudyTime.answers(kana.map { it.at }, StudyTime.KANA_CAP_MILLIS, kanaSeconds, kana.map { it.first }) +
+            StudyTime.answers(cards.map { it.at }, StudyTime.CARD_CAP_MILLIS, cardSeconds) +
+            sets * SET_PAGES_SECONDS + read.millis / 1000.0 +
+            untimed.sumOf { c -> perChar?.let { c.chars * it } ?: (c.words * READ_SECONDS_PER_WORD) }
+    }
+
     /** [seconds] in whole minutes, rounded up and at least one. */
     fun minutes(kana: KanaCounts?, words: Int, cards: CardsDue = CardsDue()): Int =
         maxOf(1, ceil(seconds(kana, words, cards) / 60).toInt())
@@ -110,9 +132,10 @@ data class SittingPace(
         const val SET_PAGES_SECONDS = 60.0
 
         /**
-         * Seconds a counted word of a chapter takes a beginner to read, its pages, lookups and English included: the app
-         * doesn't time reading, so the day's stop estimates it (#1655). JWJ Student's modelled reading (1.2 s a
-         * character and 10 s a page) came to 9.6 s a word over days 22 to 30, The Share House 17 to Summer to Snow 9.
+         * Seconds a counted word of a chapter takes a beginner to read, its pages, lookups and English included: only for a
+         * chapter finished with none of it timed by the reader (#1655, #1694), before your own pages say how fast you read
+         * ([ReadingPace]). JWJ Student's modelled reading (1.2 s a character and 10 s a page) came to 9.6 s a word over
+         * days 22 to 30, The Share House 17 to Summer to Snow 9.
          */
         const val READ_SECONDS_PER_WORD = 9.0
 
@@ -139,19 +162,19 @@ data class SittingPace(
          * Your pace from your recent answers: [kana] and [cards], both in time order. A question's time is
          * the gap since the answer before it in the same sitting, so it includes reading the card and its
          * feedback, a miss's too. A sitting's time is the sum of its answers', so the mean gap, not the
-         * median: answer times lean long, and the median left out the slow ones (#1321). A break
-         * ([BREAK_MILLIS]) isn't an answer's time, nor is the gap before a kana's first answer, which holds
+         * median: answer times lean long, and the median left out the slow ones (#1321). A break (a card's gap
+         * over [StudyTime.CARD_CAP_MILLIS], a kana's over [StudyTime.KANA_CAP_MILLIS]) isn't an answer's time, nor is the gap before a kana's first answer, which holds
          * its set's pages ([SET_PAGES_SECONDS]). Each part starts from [DEFAULT], worth [PRIOR_ANSWERS].
          */
         fun measure(kana: List<KanaAnswer>, cards: List<CardAnswer>): SittingPace = SittingPace(
-            kanaSeconds = meanGap(kana.map { it.at }, kana.map { it.first }, DEFAULT.kanaSeconds),
-            cardSeconds = meanGap(cards.map { it.at }, cards.map { false }, DEFAULT.cardSeconds),
+            kanaSeconds = meanGap(kana.map { it.at }, kana.map { it.first }, DEFAULT.kanaSeconds, StudyTime.KANA_CAP_MILLIS),
+            cardSeconds = meanGap(cards.map { it.at }, cards.map { false }, DEFAULT.cardSeconds, StudyTime.CARD_CAP_MILLIS),
             kanaMisses = missRate(kana.map { it.correct }, DEFAULT.kanaMisses),
             cardMisses = missRate(cards.map { it.correct }, DEFAULT.cardMisses),
         )
 
-        private fun meanGap(times: List<Long>, skip: List<Boolean>, prior: Double): Double {
-            val gaps = times.indices.drop(1).filter { !skip[it] }.map { times[it] - times[it - 1] }.filter { it in 1..BREAK_MILLIS }
+        private fun meanGap(times: List<Long>, skip: List<Boolean>, prior: Double, cap: Long): Double {
+            val gaps = times.indices.drop(1).filter { !skip[it] }.map { times[it] - times[it - 1] }.filter { it in 1..cap }
             return (PRIOR_ANSWERS * prior + gaps.sum() / 1000.0) / (PRIOR_ANSWERS + gaps.size)
         }
 
@@ -216,3 +239,6 @@ data class KanaAnswer(val at: Long, val correct: Boolean, val first: Boolean = f
 
 /** A card answered: when, and whether Right. */
 data class CardAnswer(val at: Long, val correct: Boolean)
+
+/** A chapter's length, for estimating one read without the reader's timing: its counted [words] and its [chars]. */
+data class ChapterLength(val words: Int, val chars: Int)
