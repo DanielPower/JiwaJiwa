@@ -385,6 +385,7 @@ class Repository internal constructor(
         val today = clock.dayOf(now)
         val due = queue(settings, clock, now).total
         val sitting = sittingPace(now)
+        val steps = cardSteps(now)
         // The app doesn't time reading, so the chapters finished today are estimated by their counted words (#1655).
         val read = store.readBetween(clock.startOf(today), clock.startOf(today + 1))
         return Pace(
@@ -405,8 +406,9 @@ class Repository internal constructor(
             ) / 60,
             stopShown = store.getValue(SavedKeys.STOP_DAY)?.toLongOrNull() == today,
             // Catching up is in minutes too, timed as Home's reviews card times them (#1547, #1655).
-            dueMinutes = sitting.seconds(null, due, cardSteps(now)) / 60,
+            dueMinutes = sitting.seconds(null, due, steps) / 60,
             readToday = read.isNotEmpty(),
+            reviewsAhead = steps.ahead?.words ?: 0,
         )
     }
 

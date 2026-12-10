@@ -706,9 +706,9 @@ class IntroPathBundledTest {
             else -> null
         }
 
-        /** Which reason a line gives: the day's time ("A full day of reviews", #1655) or new words. */
+        /** Which reason a line gives: the day's time ("A full day's study", #1655, #1680) or new words. */
         private fun saidReason(line: String): StopReason? = when {
-            "full day of reviews" in line.lowercase() -> StopReason.REVIEWS
+            "full day's study" in line.lowercase() -> StopReason.REVIEWS
             "new word" in line -> StopReason.NEW_WORDS
             else -> null
         }

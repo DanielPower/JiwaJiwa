@@ -49,7 +49,12 @@ data class Pace(
     val dueMinutes: Double? = null,
     /** Whether a chapter has been finished today: a day with no reading is never a full day (#1655). */
     val readToday: Boolean = false,
+    /** Learning cards not due yet that a sitting started now takes as well ([CardsDue.ahead]): mostly the words just read. */
+    val reviewsAhead: Int = 0,
 ) {
+    /** The cards a review sitting takes now, as the finish page's Review button names them ([reviewCards], #1681). */
+    val reviewsLabel get() = reviewCards(reviewsDue, reviewsAhead)
+
     private val dueTime get() = dueMinutes ?: (SittingPace.DEFAULT.seconds(null, reviewsDue) / 60)
 
     val atLimit get() = newToday >= limit
@@ -162,7 +167,7 @@ data class Pace(
      */
     private fun endLine(reason: StopReason?, adding: Int): String? = when {
         reason == null || reason == StopReason.WARM_UPS -> null
-        reason == StopReason.REVIEWS -> "You've done a full day of reviews. The next chapter will keep for tomorrow."
+        reason == StopReason.REVIEWS -> "You've done a full day's study. The next chapter will keep for tomorrow."
         // Held, Next fits within the guide, so the line doesn't say it would pass it (#1620).
         atLimit || !over(adding) -> "${newWords(newToday)} is enough for one day. They'll stick better after a night's sleep."
         newToday == 0 -> "The next chapter would take you past today's new words."
@@ -179,7 +184,7 @@ data class Pace(
      * it's the day's time ([reviewsTookDay]) or the stop held from earlier (#1620).
      */
     private fun sheetLine(adding: Int, reason: StopReason?): String = when {
-        reason == StopReason.REVIEWS -> "You've done a full day of reviews. This one adds ${newWords(adding)} and will keep for tomorrow."
+        reason == StopReason.REVIEWS -> "You've done a full day's study. This one adds ${newWords(adding)} and will keep for tomorrow."
         !over(adding) -> "${newWords(newToday)} is enough for one day. This one adds $adding more."
         atLimit -> "You've started $newToday new ${if (newToday == 1) "word" else "words"} today, more than a day usually needs. This adds $adding more."
         newToday == 0 -> "This one adds $adding new words, more than the usual $limit or so a day."
@@ -194,12 +199,24 @@ enum class StopReason {
     /** Next would take today's new words past the limit, or the stop came earlier today and holds (#1529, #1620). */
     NEW_WORDS,
 
-    /** Today's reviews took the day and Next fits within its new words (#1611). */
+    /**
+     * The day's time is used ([Pace.reviewsTookDay]) and Next fits within its new words (#1611). Kana, cards and reading
+     * all count (#1655), so it's "a full day's study", not of reviews (#1680).
+     */
     REVIEWS,
 
     /** Today's kana warm-ups are done ([Suggest.warmUpsDone], #1147, #1597). */
     WARM_UPS,
 }
+
+/**
+ * The cards a review sitting started now takes, in the words Home's reviews card, its "or review" line and the finish
+ * page's Review button share (#1681): "6 due" while they're all due, and with learning cards it takes ahead too ([ahead],
+ * [CardsDue.ahead]), mostly the words just read, "9 cards", the count the sitting's header leads with, its line under
+ * it saying "6 due now, plus 3 coming due in the next few minutes." ([StudySession.comingDueLine]). With none due the
+ * sitting isn't offered, so [ahead] alone counts nothing.
+ */
+fun reviewCards(due: Int, ahead: Int): String = if (due > 0 && ahead > 0) "${due + ahead} cards" else "$due due"
 
 /** What leads: the finish page's main button ([DayStop.lead]) or Home's card ([DayStop.homeLead]). */
 enum class StopLead { NONE, NEXT, GOOD_FOR_TODAY, REVIEWS }

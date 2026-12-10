@@ -846,6 +846,10 @@ Other features (all shipped):
   `SittingPace`), every answer a card takes counted. Under a chapter that
   leads, the "or" line naming the reviews gives the same time ("or review 25
   due · About 3 minutes", #1659), so a learner with no kana card still sees it.
+  Where the sitting would take learning cards ahead (the words just read),
+  Home's card, that line and the end page's Review button count them as the
+  sitting's header does: "Review 9 cards", the header's "6 due now, plus 3
+  coming due…" under its 9 (core `reviewCards`, #1681); all due, it's "6 due".
   Its "or" line names a chapter with its story, "or keep reading Arrival
   9", or "or start The Letter 1" with none of that story read or left part
   way (#1485).
@@ -1267,12 +1271,13 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   comes before a chapter with new words (an easy read isn't held back by it,
   though once the stop has come it holds, #1620). Never on a day with nothing
   read, however heavy its reviews: Jiwa Jiwa is reading-first (JWJ
-  Orchestrator, #1655). "You've done a full day of reviews. The next chapter
-  will keep for tomorrow." on the end page (Lesson Planner). Home's line under
+  Orchestrator, #1655). "You've done a full day's study. The next chapter
+  will keep for tomorrow." on the end page and the over-limit sheet, as kana,
+  cards and reading all count (#1680). Home's line under
   its card names the same reason as the end page (`DayStop.reason`, #1649): new words when Next would pass
   the guide, even after a full day; the day's time when it stopped it and Next fits, even at the
-  limit ("A full day of reviews, every review done"), its reviews card then headed "Nearly done"
-  (#1663). Under Good for today Home offers the next chapter as a quiet link after any easy read,
+  limit ("A full day's study, every review done"), its reviews card then headed "To end the day"
+  (#1663), not "Nearly done", as after reading it's mostly the words just met (#1681). Under Good for today Home offers the next chapter as a quiet link after any easy read,
   as the end page does (#1661). Nothing is ever
   locked by it. The meter reads "5 of about 20 words today" within the guide and "40 new words today" past it, never "40 of 20" (`Pace.todayLine`); the Read tab's heading for chapters with nothing new is "Easy reads" and Home's card "Next · Easy read", so neither contradicts "That's 21 new today" above it. An open chapter with nothing new is called "Easy read" everywhere it's labelled: Home, the Read cards, the story page, the end page's links and the reader's empty pane (#1131, JWJ Orchestrator); only a line under a grammar lesson says "no new words".
   Unlocked production cards in reviews fill what's left of the limit.
