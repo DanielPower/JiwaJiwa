@@ -105,7 +105,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     val pace = state.pace
     // Next is the next chapter in order, whatever the limit (#282): once read, its label counts the new words
     // when they'd go past it, so it opens without asking. With no next chapter, something with nothing new.
-    // Reviews come under it at the limit, and lead it only with a backlog past the review nudge.
+    // Reviews come under it at the limit, and lead it only with a backlog.
     val go = nextStep ?: state.rest
     // The line over Next, the day's soft stop and what leads all come from one Pace state ([Pace.today]), the one Home's
     // card reads too: once Next would pass the limit "Good for today" leads and Next is one tap under it (#1487, #1529),
@@ -115,8 +115,6 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     val review = pace?.takeIf { day?.reviews != ReviewsAs.NONE }
     val reviewFirst = day?.reviews == ReviewsAs.MAIN
     val open = go?.let { g -> { vm.openStory(g.storyId, anyway = pace != null) } }
-    // Whether "Good for today" is the main button, so what's under it stays quiet: it's the end of the day (#1531).
-    val stopped = day?.stopped == true && !reviewFirst
     // At the stop the easy read, if there is one, takes the button under Good for today and says why it's fine (#1634).
     val easy = nextStep?.easyRead?.takeIf { day?.easyRead == true }
     // The page's one main button: reviews when they lead, else Home once the day's warm-ups or new words are done, else Next.
@@ -247,7 +245,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                     LibraryOpenedLink(link.label, Modifier.align(Alignment.CenterHorizontally)) { vm.openLibraryStory(library) }
                     // The page that both stops the day and finishes the foundation keeps to the one line: it has
                     // said the Library is there already. The intro waits for the next time (#1531).
-                    if (link.libraryIntro && !(stopped && foundation != null)) {
+                    if (link.libraryIntro && !(day?.lead == StopLead.GOOD_FOR_TODAY && foundation != null)) {
                         Text(LIBRARY_INTRO_LINE, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                         LaunchedEffect(Unit) { vm.libraryIntroShown() }
                     }
@@ -376,7 +374,7 @@ private fun EndLink(label: String, modifier: Modifier = Modifier, onClick: () ->
     }
 }
 
-/** The end page's reviews button, the main one when a backlog past the review nudge leads. */
+/** The end page's reviews button, the main one when a backlog leads. */
 @Composable
 private fun EndReview(review: Pace?, vm: AppViewModel, main: Boolean) {
     val label = reviewLabel(review)

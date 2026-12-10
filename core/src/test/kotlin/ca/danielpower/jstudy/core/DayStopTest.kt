@@ -2,7 +2,6 @@ package ca.danielpower.jstudy.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -13,8 +12,8 @@ import kotlin.test.assertTrue
  * #1529, #1597, #1611, #1620). Each surface's own tests only check that it draws what this says.
  */
 class DayStopTest {
-    private fun pace(newToday: Int, minutes: Double = 0.0, shown: Boolean = false, due: Int = 0, nudge: Int = 20, limit: Int = 20, read: Boolean = true) =
-        Pace(newToday, limit, due, nudge, minutesToday = minutes, stopShown = shown, readToday = read)
+    private fun pace(newToday: Int, minutes: Double = 0.0, shown: Boolean = false, due: Int = 0, day: Int = 20, limit: Int = 20, read: Boolean = true) =
+        Pace(newToday, limit, due, day, minutesToday = minutes, stopShown = shown, readToday = read)
 
     /** Today's study at Home's first rates ([SittingPace.DEFAULT]), in minutes: [read] counted words of chapters finished. */
     private fun minutes(kana: Int, cards: Int, sets: Int = 0, read: Int = 0) = SittingPace.DEFAULT.spent(kana, cards, sets, read) / 60
@@ -63,8 +62,8 @@ class DayStopTest {
         // reading together, with something read today (#1655).
         Case("the day's time used", pace(0, minutes = 20.0), adding = 4, stopped = true, reason = StopReason.REVIEWS),
         Case("the day's time just short", pace(0, minutes = 19.9), adding = 4, stopped = false),
-        Case("the guide off", pace(0, minutes = 100.0, nudge = 0), adding = 4, stopped = false),
-        Case("a shorter day", pace(0, minutes = 10.0, nudge = 10), adding = 4, stopped = true, reason = StopReason.REVIEWS),
+        Case("the guide off", pace(0, minutes = 100.0, day = 0), adding = 4, stopped = false),
+        Case("a shorter day", pace(0, minutes = 10.0, day = 10), adding = 4, stopped = true, reason = StopReason.REVIEWS),
         // Reading-first: with nothing read today it never stops the day, however heavy the reviews. The end of N5's
         // mornings, 107 to 141 answers before any reading (#1661), lead with the chapter.
         Case("nothing read, a heavy morning", pace(0, minutes = minutes(kana = 0, cards = 141), read = false), adding = 4, stopped = false),
@@ -92,12 +91,12 @@ class DayStopTest {
         // half the day's default 20 (#1655).
         Case("at the stop with a backlog", pace(20, due = 50), adding = 4, stopped = true, reason = StopReason.NEW_WORDS, passes = true, lead = StopLead.REVIEWS, reviews = ReviewsAs.MAIN, homeLead = StopLead.REVIEWS),
         Case("a backlog within the limit", pace(5, due = 50), adding = 3, stopped = false, lead = StopLead.REVIEWS, reviews = ReviewsAs.MAIN),
-        // Reviews lead the finish page only with a backlog, not for the new-word limit alone (#282), nor with the nudge off.
+        // Reviews lead the finish page only with a backlog, not for the new-word limit alone (#282), nor with the guide off.
         Case("past the limit, one short of a backlog", pace(25, due = 49), adding = 3, stopped = true, reason = StopReason.NEW_WORDS, passes = true, reviews = ReviewsAs.LINK, homeLead = StopLead.REVIEWS),
-        Case("past the limit, the nudge off", pace(25, due = 500, nudge = 0), adding = 3, stopped = true, reason = StopReason.NEW_WORDS, passes = true, reviews = ReviewsAs.LINK, homeLead = StopLead.REVIEWS),
+        Case("past the limit, the guide off", pace(25, due = 500, day = 0), adding = 3, stopped = true, reason = StopReason.NEW_WORDS, passes = true, reviews = ReviewsAs.LINK, homeLead = StopLead.REVIEWS),
         // At the limit with an easy read Next, reviews are offered under it, outlined.
         Case("at the limit, an easy read Next and reviews due", pace(20, due = 10), adding = 0, stopped = false, reviews = ReviewsAs.OUTLINED),
-        // Short of the nudge and the stop, reviews due aren't offered on the finish page.
+        // Short of a backlog and the stop, reviews due aren't offered on the finish page.
         Case("reviews due within the limit", pace(17, due = 10), adding = 3, stopped = false),
         // No Next: reviews lead when any are due, else nothing does.
         Case("no Next, reviews due", pace(20, due = 10), adding = 0, stopped = false, lead = StopLead.REVIEWS, next = NextAs.NONE, reviews = ReviewsAs.MAIN, hasNext = false),
@@ -135,7 +134,7 @@ class DayStopTest {
         assertNull(pace(20).today(0).line, "an easy read is never a reason to stop")
         // Today's reviews (#1611).
         assertEquals("You've done a full day of reviews. The next chapter will keep for tomorrow.", pace(0, minutes = 21.5).today(4).line)
-        assertEquals("You've done a full day of reviews. The next chapter will keep for tomorrow.", pace(0, minutes = 1.0, nudge = 1).today(1).line)
+        assertEquals("You've done a full day of reviews. The next chapter will keep for tomorrow.", pace(0, minutes = 1.0, day = 1).today(1).line)
         assertEquals("20 new words is enough for one day. They'll stick better after a night's sleep.", pace(20, minutes = 20.0).today(4).line)
         assertNull(pace(0, minutes = 20.0).today(0).line)
         // Held (#1620): Next fits within the guide, so the line doesn't say it would pass it; past the guide it says so.
@@ -266,7 +265,5 @@ class DayStopTest {
         val easyNext = Candidate("Mountain Day 3", newWords = 0, teachesGrammar = false)
         assertEquals(NextUp.Done(easyNext, easyNext), Suggest.next(held, 0, easyNext, null, anyRead = true))
         assertEquals(NextUp.Done(easyNext, easy), Suggest.next(held, 0, easyNext, easy, anyRead = true))
-        // Before the stop, never: an easy read leads after a day of reviews.
-        assertFalse(pace(0, minutes = 20.0).today(0).stopped)
     }
 }

@@ -136,7 +136,7 @@ class SessionTest {
         assertFalse(pace.copy(reviewsDue = 49).backlog)
         assertTrue(pace.copy(reviewsDue = 20, dueMinutes = 10.0).backlog, "timed at your own pace, slow answers count")
         assertFalse(pace.copy(reviewsDue = 0, dueMinutes = 10.0).backlog, "with nothing due there's nothing to catch up")
-        assertFalse(pace.copy(reviewsDue = 500, dayMinutes = 0).backlog, "0 turns the review nudge off")
+        assertFalse(pace.copy(reviewsDue = 500, dayMinutes = 0).backlog, "0 turns catching up off")
     }
 
     @Test

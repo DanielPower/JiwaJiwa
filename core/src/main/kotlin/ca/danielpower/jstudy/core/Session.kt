@@ -65,9 +65,6 @@ data class Pace(
     val reviewsTookDay get() = dayMinutes > 0 && readToday && minutesToday >= dayMinutes
     val nudge get() = atLimit || backlog
 
-    /** On a chapter's end page, reviews lead over the next chapter only with a backlog, never for the new-word limit alone (#282). */
-    private val reviewsLead get() = backlog
-
     /**
      * The meter's count. The limit is a guide, so within it "5 of about 20 words today" and past it only
      * what you've done, never "40 of 20" (#876).
@@ -95,8 +92,9 @@ data class Pace(
         }
         // The finish page: reviews due are offered at the stop, as Home then leads with them (#1528), and lead it only
         // with a backlog or with no Next. Good for today is otherwise the end of the day, so what's under it stays quiet (#1531).
+        // With a Next they lead only for a backlog, never for the new-word limit alone (#282).
         val offerReviews = (nudge || stop) && due > 0
-        val reviewsFirst = offerReviews && (!hasNext || reviewsLead)
+        val reviewsFirst = offerReviews && (!hasNext || backlog)
         val lead = when {
             reviewsFirst -> StopLead.REVIEWS
             !hasNext -> StopLead.NONE
@@ -109,8 +107,7 @@ data class Pace(
             held = holds,
             keep = stop && !stopShown,
             passes = over(adding),
-            // The warm-ups' stop gives the kana's reason, so no line of the words', even while their stop holds (#1667).
-            line = if (warmUps) null else endLine(words),
+            line = endLine(reason, words),
             sheet = if (over(adding)) sheetLine(adding) else null,
             lead = lead,
             next = when {
@@ -158,13 +155,13 @@ data class Pace(
 
     /**
      * The end page's line over Next when Next adds [adding] new words, from the same count and limit as the meter
-     * ([todayLine]), so the two never disagree (#1472): the soft stop's reason ([stopsBefore]), naming the next
-     * chapter short of the limit, where the meter alone doesn't say why (#1529); else nothing.
+     * ([todayLine]), so the two never disagree (#1472): why the day stops ([reason]), naming the next chapter short of
+     * the limit, where the meter alone doesn't say why (#1529). Nothing without a stop, nor at the warm-ups', which
+     * gives the kana's reason, even while the words' stop holds (#1667).
      */
-    private fun endLine(adding: Int): String? = when {
-        !stopsBefore(adding) -> null
-        // Within the day's new words, it's the reviews that stop it (#1611), or the stop held from earlier (#1620).
-        !over(adding) && reviewsTookDay -> "You've done a full day of reviews. The next chapter will keep for tomorrow."
+    private fun endLine(reason: StopReason?, adding: Int): String? = when {
+        reason == null || reason == StopReason.WARM_UPS -> null
+        reason == StopReason.REVIEWS -> "You've done a full day of reviews. The next chapter will keep for tomorrow."
         // Held, Next fits within the guide, so the line doesn't say it would pass it (#1620).
         atLimit || !over(adding) -> "${newWords(newToday)} is enough for one day. They'll stick better after a night's sleep."
         newToday == 0 -> "The next chapter would take you past today's new words."

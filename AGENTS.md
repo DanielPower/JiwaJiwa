@@ -771,7 +771,7 @@ Other features (all shipped):
   "Reviews" alone would deny the kana ones (`Summary.learnsKana`, #1197).
 - Home (Daniel, 2026-10-17, layout "Journal"): one next-step card with a
   quiet blue "or ..." line under it (`core/Home.kt` `Suggest`): reviews
-  first once due reviews reach the review nudge ("Catch up on reviews" only
+  first with a backlog (`Pace.backlog`, below; "Catch up on reviews" only
   when some were due before today, else "Today's reviews", #325); else the chapter you left
   part way, or the next one in the story you read last, branch or not.
   A library chapter opened and left before any chapter of its story is
@@ -823,9 +823,9 @@ Other features (all shipped):
   story Home's card is on, else the one you're reading (left part way,
   else read last), so a "Nothing new" library chapter or reviews on Home
   don't move it to the first unfinished story on the path (#875).
-  When the chapter you're on would take today's new words past the
-  limit, it's the day's soft stop, by the end page's rule (`Pace.today`,
-  #1529, below): reviews if any are due, else "Good for today" with a
+  At the day's soft stop before the chapter you're on, by the end page's
+  rule (`Pace.today`, #1529, below), it's reviews if any are due, else "Good
+  for today" with a
   grained 済 and no button, naming tomorrow's chapter ("Good for today ·
   Kenta's Village 6 tomorrow"), as the end page's Good for today said one
   tap before (#1528); an open chapter with nothing new is then the quiet
@@ -1221,15 +1221,11 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   today's new words."; "more than a day usually needs" only at the limit
   or past it (core `DayStop.sheet`, #1527). A chapter's end still leads with the next chapter in
   order, its label counting the new words past the limit ("Next: 10.
-  Title · 3 new words"), with reviews under it; past the review nudge,
+  Title · 3 new words"), with reviews under it; with a backlog,
   reviews lead and Next goes under them (#282: offering a chapter with
-  nothing new there skipped ahead in the story). Within the limit Next is
-  Home's card (#828); past it, Next is the chapter Home would lead with
-  within it (the path's next, main line first), under a quiet "That's
-  today's new words. Reading on adds more." (when the chapter taught words;
-  when it taught none and the page says you knew every word, "You've already met
-  today's new words. The next chapter adds more.", so the two lines agree,
-  `limitLine`, #1061), and Home's nothing-new pick is
+  nothing new there skipped ahead in the story). Short of the day's stop Next
+  is Home's card (#828); at it, Next is the chapter you're on (the path's
+  next, main line first), and Home's nothing-new pick is
   a quiet second link, "or read The wait · Easy read" (`Repository.endNext`,
   #994), as it's Home's "or" line. The day's soft stop (#1487, #1529) is one
   rule for the end page and Home, and one state every surface reads (`Pace.today`, a

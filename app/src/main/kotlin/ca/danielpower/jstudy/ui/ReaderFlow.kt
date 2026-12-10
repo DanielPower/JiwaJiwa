@@ -301,7 +301,7 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
             NextStep(it.story.id, "or read $name · Easy read")
         }
         val easyRead = end.easyRead?.let { NextStep(it.story.id, easyReadButton(it)) }
-        val step = NextStep(next.story.id, pace.today(adds(next)).withNew(label), overLimit = end.overLimit, newWords = adds(next), nothingNew = nothingNew, warmUpsDone = end.warmUpsDone, easyRead = easyRead,
+        val step = NextStep(next.story.id, pace.today(adds(next)).withNew(label), newWords = adds(next), nothingNew = nothingNew, warmUpsDone = end.warmUpsDone, easyRead = easyRead,
             continues = if (end.overLimit) null else repo.continuesLine(chapter, next))
         // A story that branches off here, as a quiet second way on (#295); Next stays the main one.
         // A library story isn't Next (#904): the end page points to its page in the library instead.

@@ -75,14 +75,14 @@ sealed interface NextUp<out T> {
      * Read [chapter]; [orReview] is how many reviews could be done instead. [orRead] is another story's chapter
      * for the "or" line, which then names it rather than the reviews ([Suggest.alongside], #952).
      */
-    data class Read<T>(val chapter: Candidate<T>, val kind: ReadKind, val orReview: Int, val orRead: Candidate<T>? = null, val nextWouldPass: Boolean = false) : NextUp<T>
+    data class Read<T>(val chapter: Candidate<T>, val kind: ReadKind, val orReview: Int, val orRead: Candidate<T>? = null) : NextUp<T>
 
     /**
-     * Good for today: the chapter you're on, [tomorrow], would take you past today's new words and nothing is due
+     * Good for today: the day's stop ([Pace.today]) came before the chapter you're on, [tomorrow], and nothing is due
      * (#1528). [orRead] is the easy read for the line under the card ([Suggest.easyRead], #1634), which may be
      * [tomorrow] itself; with none it's [tomorrow], to read now, so Home never leaves nothing to tap (#1639).
      */
-    data class Done<T>(val tomorrow: Candidate<T>?, val orRead: Candidate<T>? = null) : NextUp<T>
+    data class Done<T>(val tomorrow: Candidate<T>, val orRead: Candidate<T>? = null) : NextUp<T>
 
     /**
      * Nothing open to read and nothing due, but a story still has [chapter] to read: it's locked, so the
@@ -102,8 +102,8 @@ data class KanaFirst<out T>(val welcomeBack: Boolean, val then: NextUp<T>?, val 
 
 object Suggest {
     /**
-     * Reviews first once they pile up past the nudge, then the chapter you're
-     * on ([current]), unless it would take you past today's new-word limit:
+     * Reviews first with a backlog ([Pace.backlog]), then the chapter you're
+     * on ([current]), unless the day's stop comes before it ([Pace.today]):
      * then reviews, or with none due Good for today, a chapter with nothing new for you ([nothingNew]) beside either.
      * [due] is what a review session would show now; [anyRead] is whether
      * any chapter has been read, for the very first suggestion. Back after
@@ -127,7 +127,7 @@ object Suggest {
         val stop = current?.let { pace.today(it.newWords, due = due) }
         val fits = current?.takeIf { stop?.homeLead == StopLead.NEXT }
         val back = daysAway >= AWAY_DAYS
-        // At the day's stop the reviews are the stop's card even past the nudge, so the stop holds on Home as it does on
+        // At the day's stop the reviews are the stop's card even with a backlog, so the stop holds on Home as it does on
         // the finish page (#1620): timed, half the day's 20 minutes is about the 20 words a day just started (#1655).
         val atStop = current != null && fits == null
         if ((pace.backlog && !atStop || back) && due > 0) {

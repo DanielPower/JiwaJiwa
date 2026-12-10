@@ -465,25 +465,19 @@ data class ReadImpact(
     val firstWords: Boolean = false,
 )
 
-/** The next chapter to read, and how to name it on the button. */
-/** A chapter to go to, and its button's label; [back] is a quieter link to pick up at your first unread chapter. */
-/** [branch] is a quieter link to a new story finishing the chapter opened. */
 /**
- * A way on from a chapter's end page. A library story it opened ([libraryStory], by story id) is a link to that
- * story's page under the line "Now open in your Library", with its [label] the story's name (#904).
- */
-/**
- * A way on from a chapter's end page. [overLimit] when reading it goes past today's new-word limit, with [nothingNew],
- * Home's pick then, as a quiet second way on (#994). [warmUpsDone] when today's warm-ups are done (#1147, #1597): Home
- * is the main way on, "Good for today", and the warm-up the quiet one (#1147). [easyRead] is the chapter with no new
- * words offered under it at the day's stop (#1634), which may be this one.
+ * A way on from a chapter's end page: a chapter to go to, and how to name it on the button. [branch] is a quieter link
+ * to a new story finishing the chapter opened; a library story ([libraryStory], by story id) is a link to that story's
+ * page under the line "Now open in your Library", with its [label] the story's name (#904). At the day's stop
+ * [nothingNew] is Home's pick, as a quiet second way on (#994), and [easyRead] the chapter with no new words offered
+ * under it (#1634), which may be this one. [warmUpsDone] when today's warm-ups are done (#1147, #1597): Home is the
+ * main way on, "Good for today", and the warm-up the quiet one.
  */
 data class NextStep(
     val storyId: Long,
     val label: String,
     val branch: NextStep? = null,
     val libraryStory: String? = null,
-    val overLimit: Boolean = false,
     /** The new words reading it would start, for the line over it and the day's soft stop ([DayStop.line], #1487). */
     val newWords: Int = 0,
     val nothingNew: NextStep? = null,

@@ -627,7 +627,7 @@ class ScreenSemanticsTest {
         // One tap later Home says the same, with the chapter for tomorrow, not "Next".
         val home = await<Screen.Home>()
         val done = home.dashboard.next as NextUp.Done
-        assertEquals(end.next!!.storyId, done.tomorrow!!.item.story.id)
+        assertEquals(end.next!!.storyId, done.tomorrow.item.story.id)
         compose.waitForIdle()
         compose.onNodeWithText(GOOD_FOR_TODAY.uppercase()).assertExists()
         compose.onNodeWithText("Alpha 2 tomorrow").assertExists()
