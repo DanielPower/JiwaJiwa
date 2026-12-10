@@ -69,8 +69,11 @@ sealed interface NextUp<out T> {
      */
     data class Read<T>(val chapter: Candidate<T>, val kind: ReadKind, val orReview: Int, val orRead: Candidate<T>? = null, val nextWouldPass: Boolean = false) : NextUp<T>
 
-    /** Today's new words are in and nothing is due; [tomorrow] is the chapter waiting. */
-    data class Done<T>(val tomorrow: Candidate<T>?) : NextUp<T>
+    /**
+     * Good for today: the chapter you're on, [tomorrow], would take you past today's new words and nothing is due
+     * (#1528). [orRead] is a chapter with nothing new for the "or" line, as the warm-ups' stop offers one more.
+     */
+    data class Done<T>(val tomorrow: Candidate<T>?, val orRead: Candidate<T>? = null) : NextUp<T>
 
     /**
      * Nothing open to read and nothing due, but a story still has [chapter] to read: it's locked, so the
@@ -117,9 +120,13 @@ object Suggest {
             return NextUp.Review(due, backlog = true, orRead = fits ?: nothingNew, welcomeBack = back, catchUp = overdue && !back)
         }
         if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due, alongside?.takeIf { it.item != fits.item })
-        if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due, nextWouldPass = current != null)
-        if (due > 0) return NextUp.Review(due, backlog = false, orRead = null, nextWouldPass = current != null)
-        if (current != null) return NextUp.Done(current)
+        // The day's soft stop, as the end page's ([Pace.stopsBefore], #1529): reviews if any are due, else Good for
+        // today with tomorrow's chapter. A chapter with nothing new is the "or" line, not the card (#1528).
+        if (current != null) {
+            return if (due > 0) NextUp.Review(due, backlog = false, orRead = nothingNew, nextWouldPass = true) else NextUp.Done(current, nothingNew)
+        }
+        if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due)
+        if (due > 0) return NextUp.Review(due, backlog = false, orRead = null)
         return if (waiting != null) NextUp.Waiting(waiting) else NextUp.AllRead
     }
 
@@ -132,7 +139,7 @@ object Suggest {
     fun <T> kanaFirst(next: NextUp<T>, daysAway: Int): KanaFirst<T> =
         KanaFirst(
             welcomeBack = daysAway >= AWAY_DAYS,
-            then = next.takeIf { it is NextUp.Review || it is NextUp.Read },
+            then = next.takeIf { it is NextUp.Review || it is NextUp.Read || (it is NextUp.Done && it.orRead != null) },
             reviews = when (next) {
                 is NextUp.Read -> next.orReview
                 // Reviews leading go on after the kana in the same sitting (#842).

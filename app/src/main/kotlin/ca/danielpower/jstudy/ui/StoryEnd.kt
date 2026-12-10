@@ -103,14 +103,16 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     // when they'd go past it, so it opens without asking. With no next chapter, something with nothing new.
     // Reviews come under it at the limit, and lead it only with a backlog past the review nudge.
     val go = nextStep ?: state.rest
-    val review = pace?.takeIf { it.nudge && it.reviewsDue > 0 }
-    val reviewFirst = review != null && (go == null || review.reviewsLead)
-    val open = go?.let { g -> { vm.openStory(g.storyId, anyway = pace != null) } }
     // The line over Next and the day's soft stop come from the meter's own count, so the page never says today's new
-    // words are in under "17 of about 20" (#1472). At the limit "Good for today" leads and Next is one tap under it (#1487).
+    // words are in under "17 of about 20" (#1472). Once Next would pass the limit "Good for today" leads and Next is
+    // one tap under it (#1487), by the rule Home's card goes by too, so the stop comes before the overshoot (#1529).
     val words = nextStep?.takeIf { it.warmUpsDone == null }?.newWords ?: 0
     val limitLine = pace?.endLine(words)
     val stop = pace?.stopsBefore(words) == true
+    // Reviews due are offered under it at the stop, as Home then leads with them (#1528).
+    val review = pace?.takeIf { (it.nudge || stop) && it.reviewsDue > 0 }
+    val reviewFirst = review != null && (go == null || review.reviewsLead)
+    val open = go?.let { g -> { vm.openStory(g.storyId, anyway = pace != null) } }
     // The page's one main button: reviews when they lead, else Home once the day's warm-ups or new words are done, else Next.
     @Composable fun Primary() {
         when {

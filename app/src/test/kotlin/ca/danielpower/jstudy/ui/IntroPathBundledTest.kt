@@ -374,6 +374,8 @@ class IntroPathBundledTest {
                         else -> return
                     }
                     is NextUp.Review -> reviews("") { vm.startReview() }
+                    // The day's stop (#1528): the easy read on its "or" line, as Home's card was before.
+                    is NextUp.Done -> next.orRead?.takeIf { chaptersToday < PER_DAY }?.let { read(it.item) } ?: return
                     else -> return
                 }
             }
@@ -428,7 +430,8 @@ class IntroPathBundledTest {
                 }
                 is NextUp.Review -> "Review ${next.due} due" + (if (next.backlog) " (reviews first)" else "") +
                     (next.orRead?.let { " · or ${orKeepReadingLine(it)}" } ?: "") + waits
-                is NextUp.Done -> "Done for today" + (next.tomorrow?.let { " · ${storyChapter(it.item)} tomorrow" } ?: "") + waits
+                is NextUp.Done -> "Good for today" + (next.tomorrow?.let { " · ${storyChapter(it.item)} tomorrow" } ?: "") +
+                    (next.orRead?.let { " · or ${easyReadLine(it)}" } ?: "") + waits
                 is NextUp.Waiting -> "Waiting · ${storyChapter(next.chapter)}"
                 NextUp.AllRead -> "All read"
             }
@@ -447,6 +450,7 @@ class IntroPathBundledTest {
                         next.orRead?.let { add("Home's \"or\" line" to it.item) }
                     }
                     is NextUp.Review -> next.orRead?.let { add("Home's \"or\" line" to it.item) }
+                    is NextUp.Done -> next.orRead?.let { add("Home's \"or\" line" to it.item) }
                     else -> {}
                 }
             }

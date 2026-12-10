@@ -1397,6 +1397,7 @@ class Repository internal constructor(
         val offered = when (next) {
             is NextUp.Read -> next.chapter.item
             is NextUp.Review -> next.orRead?.item
+            is NextUp.Done -> next.orRead?.item
             else -> null
         } ?: return null
         val offMain = path.filter { isBranch(it.series) }.mapTo(HashSet()) { it.series.id }
@@ -1433,7 +1434,8 @@ class Repository internal constructor(
     private fun pickedChapter(next: NextUp<ChapterEntry>): ChapterEntry? = when (next) {
         is NextUp.Read -> next.chapter.item
         is NextUp.Review -> next.orRead?.item
-        is NextUp.Done -> next.tomorrow?.item
+        // At the day's stop Read leads with the easy read Home's "or" line offers, as it did when that was the card (#1528).
+        is NextUp.Done -> (next.orRead ?: next.tomorrow)?.item
         is NextUp.Waiting, NextUp.AllRead -> null
     }
 

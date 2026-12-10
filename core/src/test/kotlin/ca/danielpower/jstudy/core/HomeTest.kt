@@ -393,7 +393,7 @@ class HomeTest {
         assertFalse(BranchMention.fits(next, kanaLeads = false))
         // The same chapter isn't named twice, and past the day's limit the chapter with nothing new has no such line.
         assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 6), Suggest.next(pace(reviewsDue = 6), 6, ch5, easy, anyRead = true, alongside = ch5))
-        assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 6, nextWouldPass = true), Suggest.next(pace(newToday = 20, reviewsDue = 6), 6, ch5, easy, anyRead = true, alongside = other))
+        assertEquals(NextUp.Review(6, backlog = false, orRead = easy, nextWouldPass = true), Suggest.next(pace(newToday = 20, reviewsDue = 6), 6, ch5, easy, anyRead = true, alongside = other))
     }
 
     @Test
@@ -668,8 +668,25 @@ class HomeTest {
     }
 
     @Test
-    fun `past today's limit, a chapter with nothing new comes first`() {
-        assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 14, nextWouldPass = true), Suggest.next(pace(newToday = 18), 14, ch5, easy, anyRead = true))
+    fun `past today's limit, reviews come first and a chapter with nothing new is the or line`() {
+        // The day's stop (#1528): Home's choices are as before, but the easy read is the "or" line, not the card.
+        assertEquals(NextUp.Review(14, backlog = false, orRead = easy, nextWouldPass = true), Suggest.next(pace(newToday = 18), 14, ch5, easy, anyRead = true))
+    }
+
+    @Test
+    fun `at the day's stop with nothing due, it's good for today with tomorrow's chapter and the easy read under it`() {
+        // As the end page's Good for today said one tap before (#1528), and short of the limit too, as it stops there (#1529).
+        assertEquals(NextUp.Done(ch5, orRead = easy), Suggest.next(pace(newToday = 17), 0, ch5, easy, anyRead = true))
+        assertEquals(NextUp.Done(ch5, orRead = easy), Suggest.next(pace(newToday = 20), 0, ch5, easy, anyRead = true))
+        // Within the limit the chapter you're on leads as ever.
+        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 0), Suggest.next(pace(newToday = 16), 0, ch5, easy, anyRead = true))
+        // Kana due lead, with the easy read still there to read first.
+        assertEquals(NextUp.Done(ch5, orRead = easy), Suggest.kanaFirst(Suggest.next(pace(newToday = 20), 0, ch5, easy, anyRead = true), daysAway = 0).then)
+    }
+
+    @Test
+    fun `with no open chapter to stop before, a chapter with nothing new still leads`() {
+        assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 14), Suggest.next(pace(newToday = 20), 14, null, easy, anyRead = true))
     }
 
     @Test
@@ -952,9 +969,10 @@ class HomeTest {
     }
 
     @Test
-    fun `an easy read blames the day's allowance only when an open next chapter would pass it`() {
+    fun `an easy read leads only with no open next chapter, so it never blames the day's allowance`() {
         val big = Candidate("big", newWords = 10, teachesGrammar = false)
-        assertEquals(true, (Suggest.next(pace(newToday = 19), 0, big, easy, anyRead = true) as NextUp.Read).nextWouldPass)
+        // An open next chapter past the allowance is the day's stop, with the easy read under it (#1528).
+        assertEquals(NextUp.Done(big, orRead = easy), Suggest.next(pace(newToday = 19), 0, big, easy, anyRead = true))
         assertEquals(false, (Suggest.next(pace(newToday = 19), 0, null, easy, anyRead = true) as NextUp.Read).nextWouldPass)
     }
 }
