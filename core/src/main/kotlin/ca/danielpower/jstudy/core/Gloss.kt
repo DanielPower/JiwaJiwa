@@ -10,8 +10,15 @@ object Gloss {
     const val BRIEF_CHARS = 40
     private const val BRIEF_GLOSSES = 3
 
-    /** A first gloss longer than this is a description, not a meaning to remember. */
+    /** A first gloss longer than this, without its notes, is a description, not a meaning to remember. */
     const val LONG_CHARS = 30
+
+    /**
+     * About two lines of a card's question: a first gloss whose notes take it past this keeps the
+     * gloss and drops the notes, as 幼稚園's "(in Japan, non-compulsory education from age 3 until
+     * primary school)" would bury "kindergarten" (#1567).
+     */
+    const val NOTED_CHARS = 60
 
     /**
      * [glosses] (one sense's) without bracketed notes, and only as many as fit
@@ -24,14 +31,18 @@ object Gloss {
      * has, and a note is often what tells two words apart, いる's "to be (of
      * animate objects)" from ある's, 寝る's "to sleep (lying down)" from 眠る's.
      *
-     * A first gloss over [LONG_CHARS] gives way to the sense's shortest, alone:
+     * A first gloss over [LONG_CHARS] without its notes gives way to the sense's shortest, alone:
      * ライブハウス is "live music club", not "shop, bar, etc. where live jazz, … is performed" (#609).
+     * Only the gloss is measured, not its notes (#1567): 来る is "to come (spatially or temporally)",
+     * not the shortest, "to arrive", which is 着く's, and 消す "to turn off (a light, TV, heater, etc.)".
+     * A note that would take the question past [NOTED_CHARS] goes, leaving the gloss.
      */
     fun brief(glosses: List<String>, keepNotes: Boolean = false): String {
         val kept = glosses.map { if (keepNotes) it.trim() else plain(it) }.filter { it.isNotEmpty() }.distinct()
         if (kept.isEmpty()) return ""
-        if (kept.first().length > LONG_CHARS) return kept.minBy { it.length }
-        var out = kept.first()
+        val first = plain(kept.first())
+        if (first.length > LONG_CHARS) return kept.minBy { it.length }
+        var out = if (kept.first().length > NOTED_CHARS) first else kept.first()
         for (g in kept.drop(1).take(BRIEF_GLOSSES - 1)) {
             if (out.length + 2 + g.length > BRIEF_CHARS) break
             out += "; $g"

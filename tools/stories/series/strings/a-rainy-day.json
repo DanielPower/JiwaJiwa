@@ -1,6 +1,7 @@
 {
   "title": "A rainy day",
   "plot": "Rain cancels the day's show, so they spend it mending puppets in the room below Nemoto-san's flat. Jinbee asks Otoha to pass him a white thread; she points out she's right there. Over tea, Eiji tells her why Nemoto-san speaks through Jinbee: she couldn't speak in front of people as a child, so twenty years ago she made someone who could. Then Jinbee lets Otoha try his strings.",
+  "senses": {"たぬき": "raccoon dog"},
   "leads": {"nitotte": "あの人にとって、ジンベエは家族なんだ。"},
   "paragraphs": [
     [["次の日は、朝から雨だった。", "The next day, it rained from the morning on."], ["外でやるはずのショーは、なくなった。", "The show that was meant to be outdoors was off."], ["エイジ|「じゃあ、今日は、直す日だね！」", "\"Then today's a fixing day!\""]],
