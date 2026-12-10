@@ -1,5 +1,5 @@
 {
-  "title": "The manga shop",
+  "title": "Alex: The manga shop",
   "plot": "On his day off, Alex finds a manga shop where Miho works.",
   "meets": [{"name": "ミホ", "about": "works at the manga shop, has recommendations", "voice": "woman", "pitch": 1.1}],
   "senses": {"休み": 2},

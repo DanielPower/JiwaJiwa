@@ -139,18 +139,18 @@ Day 10
     Read The Share House 7 · First shift (share-house/first-shift): 0 new cards; furigana on 2 of 13
     Home: next The Share House 8 · Game night (1 new word) · or review 7 due
     Read The Share House 8 · Game night (share-house/game-night): 1 new card: 負ける; furigana on 2 of 12
-    Home: next The Share House 9 · Kenta's side (1 new word) · or review 6 due
-    Read The Share House 9 · Kenta's side (kentas-side/kentas-side): 1 new card: 俺; furigana on 5 of 19
-    Home: next The Share House 10 · The manga shop (0 new words) · or review 7 due
+    Home: next The Share House 9 · Kenta: My side (1 new word) · or review 6 due
+    Read The Share House 9 · Kenta: My side (kentas-side/kentas-side): 1 new card: 俺; furigana on 5 of 19
+    Home: next The Share House 10 · Alex: The manga shop (0 new words) · or review 7 due
     Reviews (from the "or" line): 10 right, 2 wrong; done
-    Home: next The Share House 10 · The manga shop (0 new words)
+    Home: next The Share House 10 · Alex: The manga shop (0 new words)
   19:00
-    Home: next The Share House 10 · The manga shop (0 new words)
+    Home: next The Share House 10 · Alex: The manga shop (0 new words)
   End of day 10: 963 words started
 Day 11
   09:00
-    Home: next The Share House 10 · The manga shop (0 new words) · or review 4 due
-    Read The Share House 10 · The manga shop (share-house/the-manga-shop): 0 new cards; furigana on 0 of 13
+    Home: next The Share House 10 · Alex: The manga shop (0 new words) · or review 4 due
+    Read The Share House 10 · Alex: The manga shop (share-house/the-manga-shop): 0 new cards; furigana on 0 of 13
     Home: next The Share House 11 · Miho's pick (0 new words) · or review 3 due
     Read The Share House 11 · Miho's pick (share-house/mihos-pick): 0 new cards; furigana on 0 of 16
     Home: next The Share House 12 · The bass upstairs (2 new words) · or review 3 due
