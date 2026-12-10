@@ -1227,7 +1227,8 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   before reviews (#1412, JWJ Orchestrator; `Pace.readFirst`): until the day's
   first chapter is finished, Home never runs word reviews ahead of it. A pile
   doesn't lead, and the kana card's sitting stops at the kana (above), so the
-  reviews are the chapter card's quiet "or review 57 due"; once a chapter is
+  reviews are the chapter card's quiet "or review 57 due", a pile named there
+  even in place of another story's chapter (#952's line); once a chapter is
   read they come as before. A return after days away still leads with
   reviews, and with nothing to read they're all there is. A pile every
   morning had taken a tester's whole 20 minutes before any reading, days on

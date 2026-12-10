@@ -348,6 +348,10 @@ class DayStopTest {
             val home = Suggest.next(morning, due, next, easy, anyRead = true)
             assertEquals(NextUp.Read(next, ReadKind.NEXT, due, afterKana = 0), home, "$due due")
             assertEquals(KanaFirst(welcomeBack = false, then = home, reviews = 0), Suggest.kanaFirst(home, daysAway = 0))
+            // A pile is said under the chapter in place of another story's chapter alongside it; a few due leave that line be.
+            val other = Candidate("Rush Hour 1", newWords = 2, teachesGrammar = false)
+            val aside = assertIs<NextUp.Read<String>>(Suggest.next(morning, due, next, easy, anyRead = true, alongside = other), "$due due")
+            assertEquals(if (morning.pile) null else other, aside.orRead, "$due due")
             // So does an easy read, with no chapter you're on.
             val easyFirst = Suggest.next(morning, due, null, easy, anyRead = true)
             assertEquals(0, Suggest.kanaFirst(easyFirst, daysAway = 0).reviews, "$due due")

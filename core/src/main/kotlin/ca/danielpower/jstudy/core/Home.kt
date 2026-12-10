@@ -142,7 +142,9 @@ object Suggest {
         }
         // Before the day's first chapter the kana sitting stops at the kana, and the chapter comes before the cards (#1412).
         val afterKana = if (pace.readFirst) 0 else due
-        if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due, alongside?.takeIf { it.item != fits.item }, afterKana)
+        // A pile waiting on that chapter is named under it, in place of the story alongside, so it's never out of sight.
+        val aside = alongside?.takeIf { it.item != fits?.item && !pace.pile }
+        if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due, aside, afterKana)
         // At the stop: reviews if any are due, else Good for today with tomorrow's chapter. A chapter with nothing new
         // is the "or" line, not the card (#1528); with none, tomorrow's chapter is, to read now, as it's never locked (#1639).
         if (current != null && stop != null) {
