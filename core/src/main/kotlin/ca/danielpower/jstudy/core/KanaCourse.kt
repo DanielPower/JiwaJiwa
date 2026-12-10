@@ -20,9 +20,11 @@ enum class KanaKnown(val value: String) {
         BOTH -> null
         // Katakana's days are 5 to 8 kana, as its rows fill them (KanaDrillTest).
         HIRAGANA -> KanaPlan("You'll learn katakana, about 5 to ${KanaRules.NEW_PER_DAY} new kana a day. $ROMAJI_LINE", "ユキ")
+        // What a daily learner gets, not the allowances (#1554): three warm-ups' rows, then the other two, which
+        // is under day two's allowance, then whole rows up to the day's most, some days only one kana (KanaDrillTest).
         NONE -> KanaPlan(
-            "You'll learn ${KanaRules.allowance(0)} new kana on the first day, ${KanaRules.allowance(1)} on the second, " +
-                "then about ${KanaRules.NEW_PER_DAY} a day. $ROMAJI_LINE",
+            "You'll learn about ${KanaRules.allowance(0)} new kana on the first day, about 10 on the second, " +
+                "then up to about ${KanaRules.NEW_PER_DAY} a day. $ROMAJI_LINE",
             "ついに",
         )
     }

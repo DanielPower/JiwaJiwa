@@ -496,7 +496,7 @@ class KanaDrillTest {
         assertTrue(plan.line.startsWith("You'll learn katakana, about 5 to 8 new kana a day."), plan.line)
         assertEquals(listOf("ユ" to "yu", "キ" to "ki"), Romaji.split(plan.example))
         val beginner = KanaKnown.NONE.plan!!
-        assertTrue(beginner.line.startsWith("You'll learn 15 new kana on the first day, 12 on the second, then about 8 a day."), beginner.line)
+        assertTrue(beginner.line.startsWith("You'll learn about 15 new kana on the first day, about 10 on the second, then up to about 8 a day."), beginner.line)
         assertEquals("ついに", beginner.example)
         assertNull(KanaKnown.BOTH.plan)
     }
@@ -515,6 +515,29 @@ class KanaDrillTest {
         assertEquals(listOf(5, 8, 8, 6, 5), days.take(5))
         // All but one day near the very end, the four of ティ's row.
         assertEquals(listOf(4), days.filter { it !in 5..8 })
+    }
+
+    @Test
+    fun `a beginner gets 15 new kana, then 10, then at most 8 a day, as setup says`() {
+        // Home's path: three warm-ups the first day, the other two the second, then each day's own sets.
+        var state = none()
+        val days = ArrayList<Int>()
+        var on = day
+        for (warmUps in listOf(1..3, 4..5)) {
+            val kana = warmUps.flatMap { KanaCourse.warmUpSet(it)!!.kana }
+            state = state.met(on, kana)
+            assertEquals(emptyList(), state.today(on), "nothing more after the warm-ups")
+            days += kana.size
+            on++
+        }
+        while (state.nextSet(on) != null) {
+            val kana = state.todaysSets(on).flatMap { it.kana }
+            days += kana.size
+            state = state.met(on, kana)
+            on++
+        }
+        assertEquals(listOf(15, 10, 5, 8, 8, 1, 5, 5, 8), days.take(9))
+        assertTrue(days.drop(2).all { it in 1..KanaRules.NEW_PER_DAY }, days.toString())
     }
 
     @Test
