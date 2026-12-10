@@ -794,7 +794,10 @@ Other features (all shipped):
   as chips in plain ink (vermilion is for words, indigo for grammar), each
   opening the Kana chart (core `KanaState.met`); both give way to words. A chapter left part way reopens on the page
   with the first word of the page you left (the `reader_place` value), however the pages
-  fall now; the finish stamp's page is never saved as the place.
+  fall now; the finish stamp's page is never saved as the place. Changing
+the text size, font or direction mid-chapter, in the reader or on the phone,
+shows the page with that word too, and never the stamp unless you were on it
+(#1526; app `StoryPager`'s place, which only a page turn moves).
 - Renshuu import: takes the higher of the two masteries per word, skips
   suspended words, never stores the Renshuu key. Renshuu's `edict_ent` is
   the JMdict id, which is jstudy's word id. Entries without one (kana,

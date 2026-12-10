@@ -15,7 +15,10 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -140,9 +143,9 @@ fun VerticalStory(
     onBlank: () -> Unit,
     onFinish: () -> Unit,
     startPage: Int,
-    onPageShown: (page: Int, pages: Int, first: Pair<Int, Int>?) -> Unit,
+    onPageShown: (page: Int, pages: Int, first: Pair<Int, Int>?, at: Pair<Int, Int>?) -> Unit,
     modifier: Modifier = Modifier,
-    startAt: Pair<Int, Int>? = null,
+    place: MutableState<Pair<Int, Int>?> = rememberSaveable { mutableStateOf<Pair<Int, Int>?>(null) },
 ) {
     val pieces = remember(reading) { pieces(reading) }
     val labelHeight = pageLabelHeight()
@@ -202,16 +205,21 @@ fun VerticalStory(
         val nameCell = cell * NAME_RATIO
         val nameCellDp = with(density) { nameCell.toDp() }
 
-        // The finish stamp has the last page to itself.
-        val count = pages.size + 1
-
         val pageOf = { (p, i): Pair<Int, Int> -> pages.indexOfFirst { page -> page.any { pieces[it].p == p && pieces[it].i == i } }.takeIf { it >= 0 } }
         // The page with the word being read aloud, to turn to.
         val followPage = follow?.let(pageOf)
-        val shown = { page: Int ->
-            onPageShown(page, count, pages.getOrNull(page)?.firstOrNull { !pieces[it].note }?.let { pieces[it].p to pieces[it].i })
+        // Each page's first word that starts there, not one running over from the page before.
+        val firsts = remember(pages) {
+            pages.mapIndexed { n, page ->
+                val words = page.filter { !pieces[it].note }.map { pieces[it].p to pieces[it].i }
+                words.firstOrNull { pageOf(it) == n } ?: words.firstOrNull()
+            }
         }
-        StoryPager(count, reverse = true, startAt?.let(pageOf) ?: startPage, shown, followPage, onFinish) { page ->
+        val shown = { page: Int, at: Pair<Int, Int>? ->
+            // The finish stamp has the last page to itself.
+            onPageShown(page, pages.size + 1, pages.getOrNull(page)?.firstOrNull { !pieces[it].note }?.let { pieces[it].p to pieces[it].i }, at)
+        }
+        StoryPager(firsts, pageOf, place, reverse = true, startPage, shown, followPage, onFinish) { page ->
             val onPage = pages.getOrNull(page).orEmpty()
             // Speakers whose lines start on this page, by the piece their line starts with.
             val names = onPage.filter { pieces[it].paragraphStart && reading.speakers.getOrNull(pieces[it].p) != null }

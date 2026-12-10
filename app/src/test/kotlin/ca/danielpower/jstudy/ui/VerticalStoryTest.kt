@@ -54,7 +54,7 @@ class VerticalStoryTest {
                     reading = reading, size = 22f, family = FontFamily.Default,
                     selected = null, lit = emptySet(), washed = emptySet(), spoken = null, follow = null,
                     onTap = { _, _ -> }, onHold = { _, _ -> }, openNote = null, onNote = {}, onBlank = {}, onFinish = {},
-                    startPage = 0, onPageShown = { _, _, _ -> },
+                    startPage = 0, onPageShown = { _, _, _, _ -> },
                 )
             }
         }
@@ -86,7 +86,7 @@ class VerticalStoryTest {
                     reading = labelled, size = 22f, family = FontFamily.Default,
                     selected = null, lit = emptySet(), washed = emptySet(), spoken = null, follow = null,
                     onTap = { _, _ -> }, onHold = { _, _ -> }, openNote = null, onNote = {}, onBlank = {}, onFinish = {},
-                    startPage = 0, onPageShown = { _, _, _ -> },
+                    startPage = 0, onPageShown = { _, _, _, _ -> },
                 )
             }
         }

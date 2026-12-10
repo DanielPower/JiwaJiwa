@@ -1089,7 +1089,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         when (val current = _screen.value) {
             is Screen.Dictionary -> lastDictionary = current
             // A story comes back on the page you were reading.
-            is Screen.StoryReader -> trail.addLast(current.copy(startPage = readerFlow.readerPage, startAt = null, resumeAt = null))
+            is Screen.StoryReader -> trail.addLast(readerFlow.left(current))
             // Anywhere else (Home's Recent words, a kanji page) is where Back returns.
             else -> trail.addLast(current)
         }
