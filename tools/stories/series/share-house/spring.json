@@ -7,6 +7,7 @@
     [["ケンタ|「…ゲーム、やってる。」", "\"…I'm in the middle of a game.\""], ["ユキ|「ケンタも行くよ！」", "\"You're coming too, Kenta!\""]],
     [["駅の向こうの公園に来た。", "We went to the park past the station."], ["人が多い！", "So many people!"]],
     [["公園で、ビールを飲んでる人も多い。", "Lots of people are drinking beer in the park, too."], ["アレックス|「朝から、ビール！？」", "\"Beer, in the morning?!\""], ["ユキ|「春だよ。」", "\"It's spring.\""]],
+    {"note": "A verb can come before a noun to describe it, as an adjective does: ビールを飲んでる人, people drinking beer."},
     [["桜が、きれいだ。", "The cherry blossoms are beautiful."]],
     [["ケンタ|「…きれいだね。」", "\"…It's pretty, huh.\""], ["ユキ|「でしょ？」", "\"Told you.\""]]
   ]

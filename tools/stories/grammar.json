@@ -222,11 +222,11 @@
     "summary": "A verb's て form plus ください politely asks someone to do something, where friends use the て form alone: 待ってください, please wait.",
     "parts": [
       ["ちょっと待ってください！", "Just a moment, please!"],
-      "て changes a verb just as た does: 待つ, 待った, 待って; 飲む, 飲んだ, 飲んで. With friends, 待って on its own is enough."
+      "て changes a verb just as た does: 待つ, 待った, 待って; 飲む, 飲んだ, 飲んで. With friends, 待って on its own is enough.",
+      ["ラーメンを食べて、ビールを飲む。", "I eat ramen and drink a beer."],
+      "In the middle of a sentence, the て form isn't asking: it means \"and then\", one action, then the next."
     ],
     "more": [
-      ["ラーメンを食べて、ビールを飲む。", "I eat ramen and drink a beer."],
-      "In the middle of a sentence, the て form means \"and then\": one action, then the next.",
       "How the て form is made depends on the verb's last sound. Verbs like 食べる and いる (most that end -eru or -iru) just drop る: 食べて. For the rest, う, つ and る become ～って (買って, 待って, わかって); む, ぶ and ぬ become ～んで (飲んで); く becomes ～いて (すいて), ぐ becomes ～いで; す becomes ～して (出して). 行く is the odd one: 行って. する is して, 来る is 来て, with 来 read き.",
       "Adjectives link the same way. An い word swaps its い for くて: 熱くて、うまい, hot and good. Words like きれい take で: きれいで、おいしい, pretty and tasty."
     ]
@@ -341,7 +341,7 @@
       ["最後じゃないです。", "It's not my last."],
       "～じゃない is the negative of だ, the way ～ない is the negative of a verb. With です it's ～じゃないです.",
       ["コンビニじゃない？", "Isn't that a konbini?"],
-      "With a rise, ～じゃない？ asks the listener to agree."
+      "With a rise, ～じゃない？ asks the listener to agree, and then it can follow an い word too: うまいじゃない？, it's good, isn't it?"
     ],
     "forms": {
       "head": ["Is", "Isn't", "Wasn't"],

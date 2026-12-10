@@ -13,7 +13,7 @@
     [["声が、きれいだ。", "Her voice is beautiful."]],
     [["歌に、『雪』がある。", "\"Snow\" is in the song."], ["冬の歌だ。", "A winter song."]],
     [["僕は、もうマンガを読んでいない。", "I've stopped reading."]],
-    [["ソラ|「ユキさん…歌、うまい…」", "\"Yuki… she can really sing…\""]],
+    [["ソラ|「ユキさん…歌、うまい…」", "\"Yuki… she can really sing…\"", {"senses": {"うまい": 1}}]],
     [["…もう、歌っていない。", "…She's stopped singing."]],
     [["ソラ|「もう一回…」", "\"One more time…\""]]
   ]

@@ -7,11 +7,12 @@
     [["ユキ|「…聞いてたの？」", "\"…You heard?\""], ["ソラ|「はい。すみません。」", "\"Yes. Sorry.\""]],
     [["ユキ|「うるさかった？ごめん。」", "\"Was I loud? Sorry.\""], ["ソラ|「うるさくないです！いい歌です！」", "\"Not at all! It's a great song!\""]],
     [["ユキ|「新しい曲だよ。誰も知らない。」", "\"It's a new song. Nobody knows it.\""]],
+    {"note": "誰も with a negative means nobody: 誰も知らない, nobody knows it. 何も works the same way: 何も言わない, says nothing."},
     [["ソラ|「ユキさん、ライブで歌うんですか？」", "\"Yuki, do you sing at your gigs?\""], ["ユキ|「私は、ベース。」", "\"I play bass.\""]],
     {"note": "私, I, is what most women say, and what anyone says to be polite. 僕 and 俺 are men's words."},
     [["ユキ|「友達のバンドで、ベースをやってるの。」", "\"I play bass in friends' bands.\""], ["ユキ|「私のバンドじゃないよ。」", "\"Not my own band.\""]],
     [["ソラ|「友達のバンドは、ライブ、ありますか？」", "\"Does your friends' band have gigs?\""], ["ユキ|「あるよ。見に来る？」", "\"Yeah. Want to come and see?\""], ["ソラ|「行きます！」", "\"I'll be there!\""]],
-    [["ソラ|「でも、歌、うまいじゃないですか。」", "\"But you're a good singer.\""]],
+    [["ソラ|「でも、歌、うまいじゃないですか。」", "\"But you're a good singer.\"", {"senses": {"うまい": 1}}]],
     [["ユキ|「歌は、部屋で歌うの。」", "\"I just sing in my room.\""]],
     [["ソラ|「ライブで、歌わないんですか？」", "\"You don't sing them at gigs?\""], ["ユキ|「…歌わない。」", "\"…No.\""]],
     [["ユキさんは、コーヒーを飲んだ。", "Yuki drank her coffee."]]
