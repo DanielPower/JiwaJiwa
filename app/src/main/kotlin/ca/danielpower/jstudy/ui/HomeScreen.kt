@@ -312,9 +312,20 @@ internal fun reviewCardLine(next: NextUp.Review<*>, later: Int, pace: Pace, sitt
         later > 0 -> "${next.due} today$DOT$later more after that"
         else -> "${next.due} due today"
     }
-    // The time wraps whole at large text, never "About 13" with "minutes" under it.
-    return why + DOT + aboutMinutes(sittingPace.minutes(null, next.due, due)).replace(' ', '\u00A0')
+    return why + DOT + reviewTime(next.due, sittingPace, due)
 }
+
+/** About how long [due] reviews take at your own pace, every answer counted, held whole: never "About 13" with "minutes" under it. */
+private fun reviewTime(due: Int, sittingPace: SittingPace, cards: CardsDue) =
+    aboutMinutes(sittingPace.minutes(null, due, cards)).replace(' ', '\u00A0')
+
+/**
+ * The "or" line's reviews under a chapter that leads: "review 25 due · About 6 minutes", the time as the review card
+ * gives it ([reviewCardLine]), so a learner with no kana card in the morning still sees how long they take (#1659).
+ * Kana are never in it: while any are due, the kana card leads instead.
+ */
+internal fun orReviewLine(due: Int, sittingPace: SittingPace, cards: CardsDue): String? =
+    if (due > 0) "review $due due" + DOT + reviewTime(due, sittingPace, cards) else null
 
 /** A "·" that wraps with what follows it, so large text never leaves it at a line's end (#1575). */
 private const val DOT = " ·\u00A0"
@@ -689,7 +700,6 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
     val verdigris = MaterialTheme.washi.verdigris
     val pine = MaterialTheme.washi.pine
     val newToday = d.pace.newToday
-    fun reviewAlt(due: Int) = if (due > 0) "review $due due" else null
     return when (next) {
         is NextUp.Read -> {
             val c = next.chapter
@@ -697,7 +707,7 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             val open: () -> Unit = { vm.openStory(e.story.id) }
             // Another story's chapter in place of the reviews: the main line under a library story, or the library story set aside (#952).
             val other = next.orRead?.item
-            val alt = next.orRead?.let(::orReadLine) ?: reviewAlt(next.orReview)
+            val alt = next.orRead?.let(::orReadLine) ?: orReviewLine(next.orReview, d.sittingPace, d.cardsDue)
             val altClick: () -> Unit = if (other != null) ({ vm.openStory(other.story.id) }) else vm::startReview
             val checksFirst = checksThenWarmUp(e, d.kana, d.warmUpRow > 0)
             // A story's first chapter, never read: who it's about (#1286).

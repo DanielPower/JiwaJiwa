@@ -184,11 +184,11 @@ class IntroPathBundledTest {
 
     @Test
     fun `first days, knowing both kana`() =
-        firstDays(Setup("first-days-both", KanaKnown.BOTH, missEachSet = true, fadesBy = null, firstDays = FIRST_DAYS, known = NO_MORNING_TIME))
+        firstDays(Setup("first-days-both", KanaKnown.BOTH, missEachSet = true, fadesBy = null, firstDays = FIRST_DAYS))
 
     @Test
     fun `first days, reading at N5`() =
-        firstDays(Setup("first-days-n5", KanaKnown.BOTH, level = 5, missEachSet = true, fadesBy = null, firstDays = FIRST_DAYS, known = NO_MORNING_TIME))
+        firstDays(Setup("first-days-n5", KanaKnown.BOTH, level = 5, missEachSet = true, fadesBy = null, firstDays = FIRST_DAYS))
 
     /**
      * The review-load gauge (#1412): the first days' learner who stops at each day's stop, on to day [LOAD_DAYS]. A
@@ -651,10 +651,14 @@ class IntroPathBundledTest {
                 kana != null -> kanaCard(kana, Suggest.kanaFirst(next, d.daysAway), d.sittingPace, d.cardsDue, d.warmUpsDone).sub
                 next is NextUp.Review -> reviewCardLine(next, d.reviewsLater, d.pace, d.sittingPace, d.cardsDue)
                 next is NextUp.Read -> d.kana?.takeIf { checksThenWarmUp(next.chapter.item, it, d.warmUpRow > 0) != null }?.let { checksThenWarmUpLine(it, d.warmUpRow, d.sittingPace) }
+                    // A chapter leads with the reviews on its "or" line, which gives their time too (#1659).
+                    ?: next.orRead.let { if (it == null) orReviewLine(next.orReview, d.sittingPace, d.cardsDue) else null }
                 else -> null
             }
             // Only with something to practise: a reader with no kana to learn and nothing due has no time to give.
             if (kana == null && d.cardsDue.words == 0) return
+            // A chapter whose "or" line names another story's chapter offers no reviews on Home, so has no time to give for them.
+            if (kana == null && next is NextUp.Read && next.orRead != null) return
             if (sub == null || !MINUTES.containsMatchIn(sub)) problem("Home's first card this morning gives no time for its reviews: ${describe(d)}")
         }
 
@@ -1327,12 +1331,6 @@ class IntroPathBundledTest {
         /** Problems known and filed, each with its issue: reported, but not failed, until it's fixed. */
         val KNOWN: Map<String, String> = mapOf(
         )
-
-        /**
-         * With no kana to practise and reviews under the nudge, Home leads with a chapter and its "or review 25 due"
-         * line has no time (#1659): known for the entries that read both kana, until it's decided.
-         */
-        val NO_MORNING_TIME = mapOf("Home's first card this morning gives no time for its reviews" to "#1659")
 
         /** End pages known to hide their main button, as "chapter id@text size" ("@stop" after, for the soft stop) to its issue, until it's fixed. */
         val KNOWN_END: Map<String, String> = mapOf()
