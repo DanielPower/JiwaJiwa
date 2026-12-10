@@ -520,6 +520,10 @@ class SessionTest {
         assertEquals(NextUp.Done(next, easy), Suggest.next(held, 0, next, easy, anyRead = true))
         // With reviews due, Home's card is them, as at any stop (#1542).
         assertTrue(Suggest.next(held, 5, next, easy, anyRead = true) is NextUp.Review)
+        // A chapter you're on with nothing new is never held back: with no other easy read, it's the "or" line.
+        val easyNext = Candidate("Mountain Day 3", newWords = 0, teachesGrammar = false)
+        assertEquals(NextUp.Done(easyNext, easyNext), Suggest.next(held, 0, easyNext, null, anyRead = true))
+        assertEquals(NextUp.Done(easyNext, easy), Suggest.next(held, 0, easyNext, easy, anyRead = true))
     }
 
     @Test
