@@ -1,6 +1,7 @@
 {
   "title": "The five o'clock news",
   "plot": "A hot evening at the share house, with the five o'clock news on TV. Kenta's mother calls: his father has hurt his leg at work and can't drive. Kenta hasn't been home in a long time, and the train only runs twice a day, so Yuki offers to drive him in the white car.",
+  "senses": {"病気": "illness"},
   "paragraphs": [
     [["夏の夕方、家の中は、まだ暑い。", "A summer evening, and the house was still hot."], ["エアコンの前で、ソラとケンタが、テレビを見ている。", "Sora and Kenta were in front of the air conditioner, watching TV."]],
     [["テレビでは、五時のニュースが始まった。", "The five o'clock news was starting."], ["女の人|「五時になりました。ニュースです。」", "\"It's five o'clock. Here's the news.\""], ["女の人|「今日も、とても暑い一日でした。」", "\"It was another very hot day.\""], ["女の人|「明日も暑くなるので、水をたくさん飲んでください。」", "\"Tomorrow will be hot too, so please drink plenty of water.\""]],

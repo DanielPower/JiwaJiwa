@@ -3,6 +3,7 @@
   "plot": "Yuki's first drive on real roads, in the white car with Kimura-san beside her and Maru in the back: narrow streets, a cat that won't move, a little bridge she gets out to look at first. She can turn right now too, and they agree she'll drive a little every day.",
   "readings": {"角": "かど"},
   "leads": {"you-ni-naru": "右にも、曲がれるようになった！"},
+  "senses": {"猫": "cat"},
   "paragraphs": [
     [["次の日の夕方。", "The next evening."], ["白い車の前で、木村さんとマルが待っていた。", "Kimura-san and Maru were waiting by the white car."]],
     {"note": "After the course test, a learner gets a provisional license: they may practice on real roads with someone who has had a license for three years or more beside them, and a sign on the car saying so."},

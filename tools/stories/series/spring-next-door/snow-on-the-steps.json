@@ -1,7 +1,7 @@
 {
   "title": "Snow on the steps",
   "plot": "A winter morning, still dark: Kimura-san's dog won't stop barking next door, Yuki finds him sitting on his snowy front steps with a hurt foot, and she and Kenta walk him to the doctor, who tells him to stay home until spring.",
-  "senses": {"足": "foot"},
+  "senses": {"足": "foot", "犬": "dog"},
   "paragraphs": [
     [["冬の朝。", "A winter morning."], ["外は、まだ暗い。", "It was still dark outside."]],
     [["アレックスがカナダに帰ってから、家は、ちょっと静かになった。", "Since Alex went back to Canada, the house had gone a little quiet."]],

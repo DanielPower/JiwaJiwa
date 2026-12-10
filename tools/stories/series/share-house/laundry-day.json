@@ -1,6 +1,7 @@
 {
   "title": "Laundry day",
   "plot": "Rain hits Alex's laundry and he rushes out, too loud for Kenta.",
+  "senses": {"降る": "to fall (of rain, snow, ash, etc.)"},
   "paragraphs": [
     [["今日は休み。", "It's my day off."]],
     [["洗濯は外だ。", "My laundry's hanging outside."]],

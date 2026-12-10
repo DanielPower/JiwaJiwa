@@ -2,6 +2,7 @@
   "title": "Her first drive",
   "plot": "Early evening at Kimura-san's: he tells Yuki how his wife learned to drive when she was young, with him in the seat beside her. She was a terrible driver at first and said it was easy for him to talk, but she kept at it, got used to it, and drove far better than he ever did.",
   "readings": {"角": "かど", "止める": "とめる"},
+  "senses": {"夕方": "early evening"},
   "paragraphs": [
     [["夕方。", "Early evening."], ["ユキは、マルの散歩の後で、木村さんの家に行った。", "After walking Maru, Yuki went over to Kimura-san's."]],
     [["木村さん|「ユキちゃん、教習所は、どう？」", "\"How's driving school, Yuki-chan?\""], ["ユキ|「角が、難しいです。昨日、やっと曲がれました。」", "\"Corners are hard. Yesterday I finally got one.\""]],

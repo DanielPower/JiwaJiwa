@@ -1,7 +1,7 @@
 {
   "title": "Home all day",
   "plot": "Three days on, Kimura-san is bored stiff at home; over Miho's dinner at his house the others learn that Maru was his late wife's dog, and that she still needs her morning walk. Kenta says he'll do it, a little too fast.",
-  "senses": {"ううん": 2, "暇": 5},
+  "senses": {"ううん": 2, "暇": 5, "出かける": "to go out (e.g. on an excursion or outing)"},
   "paragraphs": [
     [["あの朝から、三日。", "Three days since that morning."]],
     [["木村さんは、足が痛くて、一日中、家にいる。", "Kimura-san's foot hurt, and he was home all day."], ["医者も、春まで、出かけないほうがいいと言った。", "The doctor had said he'd better not go out until spring."]],
