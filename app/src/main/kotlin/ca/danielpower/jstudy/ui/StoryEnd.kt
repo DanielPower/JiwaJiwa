@@ -47,7 +47,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -55,6 +57,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import ca.danielpower.jstudy.core.englishBeside
 import ca.danielpower.jstudy.core.Finished
@@ -127,10 +130,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             }
             state.impact?.topic?.let { topic ->
                 SectionLabel("Grammar", Modifier.padding(top = 8.dp))
-                Row(Modifier.readAsTitle(topic.title, topic.titleEn), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    WrittenJapanese(topic.title, state.reading.unreadKana, 20.sp, Gothic, color = MaterialTheme.colorScheme.secondary, weight = FontWeight.Bold)
-                    Text(englishBeside(topic.titleEn), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                EndGrammar(topic.title, topic.titleEn, state.reading.unreadKana)
             }
             if (state.reading.warmUp && chapter != null) {
                 // A warm-up's words aren't learned there, so it says what it did teach: its row of kana.
@@ -227,6 +227,23 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                 Box(Modifier.clearAndSetSemantics { testTag = END_PINNED }.focusProperties { canFocus = false }.padding(horizontal = 24.dp, vertical = 12.dp)) { Primary() }
             }
         }
+    }
+}
+
+/**
+ * The topic the chapter brought in, its English under its title: beside a long one ("～てくれる / ～てあげる /
+ * ～てもらう") it was left a letter's width and ran down the page, pushing Next off it (#1471). The title wraps
+ * between its forms where it's wider than the screen.
+ */
+@Composable
+internal fun EndGrammar(title: String, titleEn: String, unreadKana: Set<String>) {
+    Column(Modifier.readAsTitle(title, titleEn)) {
+        RomajiText(
+            AnnotatedString(title),
+            unreadKana,
+            TextStyle(fontSize = 20.sp, lineHeight = 1.4.em, fontFamily = Gothic, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary),
+        )
+        Text(englishBeside(titleEn), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
