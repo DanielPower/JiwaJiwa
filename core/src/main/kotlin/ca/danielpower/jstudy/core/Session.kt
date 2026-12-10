@@ -24,7 +24,15 @@ data class StudySettings(
  * Today's new words against the daily limit, the reviews waiting and the word-card answers given today
  * ([reviewedToday]). It only shapes suggestions: nothing is locked by it.
  */
-data class Pace(val newToday: Int, val limit: Int, val reviewsDue: Int, val reviewNudge: Int, val reviewedToday: Int = 0) {
+data class Pace(
+    val newToday: Int,
+    val limit: Int,
+    val reviewsDue: Int,
+    val reviewNudge: Int,
+    val reviewedToday: Int = 0,
+    /** Whether the day's soft stop ([stopsBefore]) has already come today: it then holds until tomorrow (#1620). */
+    val stopShown: Boolean = false,
+) {
     val atLimit get() = newToday >= limit
     val backlog get() = reviewNudge > 0 && reviewsDue >= reviewNudge
 
@@ -53,9 +61,17 @@ data class Pace(val newToday: Int, val limit: Int, val reviewsDue: Int, val revi
      * today's past the limit ([over]), so the stop comes before the day overshoots it, not after; the limit is a
      * guide, and a day may end at 17 of about 20. "Good for today" leads, as kana learners' warm-ups do (#1228), and
      * Next is the quieter way on, never locked; on Home it's tomorrow's chapter (#1528). Today's reviews taking the day
-     * ([reviewsTookDay]) stop it too before a chapter with new words; an easy read is never held back (#1611).
+     * ([reviewsTookDay]) stop it too before a chapter with new words (#1611).
+     *
+     * Once it has come ([stopShown]) it holds for the rest of the study day, whatever Next adds (#1620): an easy read
+     * taken from the stop's "or" line could make a one-word chapter Next, and the stop lifted for a chapter, then came
+     * back. A day with no new words yet and reviews that didn't take it has nothing to hold: there only a chapter bigger
+     * than the whole limit stopped it.
      */
-    fun stopsBefore(adding: Int) = over(adding) || adding > 0 && reviewsTookDay
+    fun stopsBefore(adding: Int) = over(adding) || adding > 0 && reviewsTookDay || holds
+
+    /** The stop came earlier today and holds ([stopsBefore]). */
+    val holds get() = stopShown && (newToday > 0 || reviewsTookDay)
 
     /**
      * The end page's line over Next when Next adds [adding] new words, from the same count and limit as the meter
@@ -64,9 +80,10 @@ data class Pace(val newToday: Int, val limit: Int, val reviewsDue: Int, val revi
      */
     fun endLine(adding: Int): String? = when {
         !stopsBefore(adding) -> null
-        // Within the day's new words, it's the reviews that stop it (#1611).
-        !over(adding) -> "You've done a full day of reviews ($reviewedToday ${if (reviewedToday == 1) "answer" else "answers"}). The next chapter will keep for tomorrow."
-        atLimit -> "${newWords(newToday)} is enough for one day. They'll stick better after a night's sleep."
+        // Within the day's new words, it's the reviews that stop it (#1611), or the stop held from earlier (#1620).
+        !over(adding) && reviewsTookDay -> "You've done a full day of reviews ($reviewedToday ${if (reviewedToday == 1) "answer" else "answers"}). The next chapter will keep for tomorrow."
+        // Held, Next fits within the guide, so the line doesn't say it would pass it (#1620).
+        atLimit || !over(adding) -> "${newWords(newToday)} is enough for one day. They'll stick better after a night's sleep."
         newToday == 0 -> "The next chapter would take you past today's new words."
         // The meter's own guide names what the next chapter would pass: "past today's." alone read unfinished (#1598).
         else -> "${newWords(newToday)} is enough for one day. The next chapter would take you past about $limit new words today. " +

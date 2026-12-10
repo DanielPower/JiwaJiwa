@@ -20,6 +20,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.KanaKnown
+import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.data.Repository
 import ca.danielpower.jstudy.data.RepositoryFixture
@@ -76,6 +77,17 @@ class SameLeadTest {
     fun `past the day's new words`() {
         start(newPerDay = 2)
         assertSameLead("3 of 2 new words, Next adds 3", finishing = "alpha/one") { assertEquals(3 to 2, it.newToday to it.limit) }
+    }
+
+    @Test
+    fun `after the day's stop, where Next now fits`() {
+        start(RepositoryFixture(easy = true), newPerDay = 4)
+        read("alpha/one")
+        // Alpha 2 adds 3 to 3 of about 4: Home says Good for today, with Easy 1 the easy read on its "or" line.
+        assertTrue(fixture.repo.dashboard(System.currentTimeMillis()).next is NextUp.Done)
+        read("easy/1")
+        // Easy 3 adds nothing and would fit, but once the stop has come it holds on both screens until tomorrow (#1620).
+        assertSameLead("held at 3 of 4 new words, Next adds 0", finishing = "easy/2") { assertTrue("not held: $it", it.holds && !it.over(0)) }
     }
 
     @Test

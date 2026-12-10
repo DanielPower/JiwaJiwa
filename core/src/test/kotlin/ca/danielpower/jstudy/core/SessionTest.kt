@@ -470,11 +470,11 @@ class SessionTest {
     @Test
     fun `Home and the end page stop for the day by one rule`() {
         // Home's card leaves the chapter you're on for tomorrow exactly when the end page's Good for today leads (#1529).
-        // Today's reviews taking the day stop it by the same rule (#1611).
-        for (newToday in 0..25) for (adding in 0..10) for (reviewed in listOf(0, 74, 75, 112)) {
-            val pace = Pace(newToday, 20, 0, 50, reviewedToday = reviewed)
+        // Today's reviews taking the day stop it by the same rule (#1611), and so does the stop held from earlier (#1620).
+        for (newToday in 0..25) for (adding in 0..10) for (reviewed in listOf(0, 74, 75, 112)) for (shown in listOf(false, true)) {
+            val pace = Pace(newToday, 20, 0, 50, reviewedToday = reviewed, stopShown = shown)
             val home = Suggest.next(pace, 0, Candidate("next", newWords = adding, teachesGrammar = false), null, anyRead = true)
-            assertEquals(pace.stopsBefore(adding), home is NextUp.Done, "$newToday today, Next adds $adding, $reviewed answers")
+            assertEquals(pace.stopsBefore(adding), home is NextUp.Done, "$newToday today, Next adds $adding, $reviewed answers, stop shown $shown")
         }
     }
 
@@ -497,6 +497,48 @@ class SessionTest {
         // Short of the nudge nothing changes, and a nudge of 0 is off.
         assertFalse(Pace(0, 20, 0, 50, reviewedToday = 74).stopsBefore(4))
         assertFalse(Pace(0, 20, 0, 0, reviewedToday = 500).stopsBefore(4))
+    }
+
+    @Test
+    fun `once the day's stop has come it holds until tomorrow whatever Next adds`() {
+        // 19 of about 20: The Band 20 adds 3, so Good for today. The easy read on its "or" line makes Mountain Day 2,
+        // adding 1, Next; that fits, but the stop has come and holds (#1620).
+        val before = Pace(19, 20, 0, 50)
+        assertTrue(before.stopsBefore(3))
+        assertFalse(before.stopsBefore(1), "before the stop has come, a chapter that fits is Next")
+        val held = before.copy(stopShown = true)
+        assertTrue(held.stopsBefore(1))
+        assertTrue(held.stopsBefore(0), "an easy read as Next doesn't lift it either")
+        assertTrue(held.stopsBefore(3))
+        // Its line doesn't say Next would pass the guide, as it wouldn't.
+        assertEquals("19 new words is enough for one day. They'll stick better after a night's sleep.", held.endLine(1))
+        assertEquals("19 new words is enough for one day. They'll stick better after a night's sleep.", held.endLine(0))
+        assertEquals(before.endLine(3), held.endLine(3), "past the guide it says so, as before")
+        // Home leads with Good for today and tomorrow's chapter, and the easy read stays the "or" line.
+        val next = Candidate("Mountain Day 2", newWords = 1, teachesGrammar = false)
+        val easy = Candidate("Late Practice", newWords = 0, teachesGrammar = false)
+        assertEquals(NextUp.Done(next, easy), Suggest.next(held, 0, next, easy, anyRead = true))
+        // With reviews due, Home's card is them, as at any stop (#1542).
+        assertTrue(Suggest.next(held, 5, next, easy, anyRead = true) is NextUp.Review)
+    }
+
+    @Test
+    fun `a stop that came with no new words today doesn't hold`() {
+        // Only a chapter bigger than the whole limit stops a day with none started; once it isn't Next, nothing holds.
+        val none = Pace(0, 20, 0, 50, stopShown = true)
+        assertTrue(none.stopsBefore(25))
+        assertFalse(none.stopsBefore(4))
+        assertNull(none.endLine(4))
+    }
+
+    @Test
+    fun `a stop today's reviews brought holds too, with no new words and before an easy read`() {
+        val reviews = Pace(0, 20, 0, 50, reviewedToday = 75)
+        assertFalse(reviews.stopsBefore(0), "before it has come an easy read isn't held back (#1611)")
+        val held = reviews.copy(stopShown = true)
+        assertTrue(held.stopsBefore(0))
+        assertTrue(held.stopsBefore(4))
+        assertEquals("You've done a full day of reviews (75 answers). The next chapter will keep for tomorrow.", held.endLine(0))
     }
 
     private fun learningAt(id: Long, dueAt: Long) =

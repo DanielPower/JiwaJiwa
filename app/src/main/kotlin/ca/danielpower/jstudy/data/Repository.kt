@@ -393,7 +393,17 @@ class Repository internal constructor(
             reviewNudge = settings.reviewNudge,
             // Word-card answers today, as the Review tab counts them: past the nudge they've taken the day (#1611).
             reviewedToday = store.count("SELECT COUNT(*) FROM review_log WHERE day = ? AND kind = 0", today),
+            stopShown = store.getValue(SavedKeys.STOP_DAY)?.toLongOrNull() == today,
         )
+    }
+
+    /**
+     * Keeps that the day's soft stop came today, when [pace] says it does before [next], so it holds until tomorrow,
+     * across a restart too (#1620). A read that keeps what it worked out: if a write is under way it's kept next time.
+     */
+    private fun keepStop(now: Long, pace: Pace, next: Candidate<ChapterEntry>?) {
+        if (next == null || next.item.warmUp || pace.stopShown || !pace.stopsBefore(next.newWords)) return
+        store.setValuesIfFree(mapOf(SavedKeys.STOP_DAY to clock().dayOf(now).toString()))
     }
 
     fun endOfToday(now: Long): Long {
@@ -1569,6 +1579,7 @@ class Repository internal constructor(
         }
         val pace = pace(now)
         val currentCandidate = current?.let { candidate(it, place, path) }
+        keepStop(now, pace, currentCandidate)
         return Suggest.next(
             pace,
             due = pace.reviewsDue,
