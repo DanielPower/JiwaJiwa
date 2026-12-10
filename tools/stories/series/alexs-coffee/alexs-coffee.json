@@ -7,7 +7,8 @@
     [["ユキ|「これ、ここの自転車だよ。乗る？」", "\"This one's the house bike. Want to ride it?\""], ["アレックス|「乗る！」", "\"Yes!\""]],
     [["下北沢の朝。", "Shimokitazawa in the morning."], ["自転車は、いい！", "Bikes are great!"]],
     [["向こうから、自転車が来た！", "A bike came straight at me!"], ["アレックス|「すみません！」", "\"Sorry!\""]],
-    [["ユキ|「アレックス、あっち！日本は、あっちだよ！」", "\"Alex, the other side! In Japan, bikes keep to the left!\""]],
+    [["ユキ|「アレックス、あっち！日本は、あっちだよ！」", "\"Alex, the other side! In Japan, it's that side!\""]],
+    {"note": "In Japan, traffic keeps to the left, and bikes do too."},
     [["駅の向こうまで、来た。", "We made it to the far side of the station."], ["アレックス|「自転車、すごい！」", "\"Bikes are amazing!\""], ["ユキ|「でしょ？」", "\"Told you.\""]]
   ]
 }
