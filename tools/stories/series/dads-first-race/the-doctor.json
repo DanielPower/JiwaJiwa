@@ -28,7 +28,7 @@
     [["医者|「あと一月ですね。大丈夫ですよ。」", "\"A month to go. You'll be fine.\""], ["医者|「お大事に。」", "\"Take care.\""]],
     {"note": "お大事に is what a doctor, or a friend, says to someone who is sick or hurt: \"take care of yourself\"."},
     [["病院を出て、お母さんが言った。", "Outside the clinic, Mom said:"]],
-    [["ナツキの母|「足が、弱いって。」", "\"The doctor says your legs are weak.\"", {"senses": {"足": 2}}], ["トオル|「…子供のころは、速かった。」", "\"…When I was a kid, I was fast.\""]],
+    [["ナツキの母|「足が、弱いって。」", "\"The doctor says your legs are weak.\"", {"senses": {"足": 2}}], ["トオル|「…子供のころは、速かった。」", "\"…When I was a kid, I was fast.\"", {"senses": {"速い": 1}}]],
     [["ナツキの母|「今は、大人でしょ。」", "\"You're a grown-up now.\""], ["トオル|「大人の足は、弱いのか…。」", "\"So grown-up legs are weak…\"", {"senses": {"足": 2}}]],
     [["ナツキ|「あの人も、去年、10キロ走ったって。」", "\"The doctor ran the 10 km last year too.\""], ["トオル|「だから、大丈夫だ。」", "\"So I'll be fine.\""]],
     [["ナツキの母|「あの人の足は、弱くないでしょ。」", "\"The doctor's legs aren't weak.\"", {"senses": {"足": 2}}], ["お父さんは、何も言わなかった。", "Dad didn't say anything."]],

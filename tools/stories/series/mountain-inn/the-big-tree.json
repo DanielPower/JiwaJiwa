@@ -11,7 +11,7 @@
     [["池の水は、とても冷たそうだ。", "The pond water looked very cold."], ["その上を、鳥が飛んだ。", "A bird flew over it."]],
     [["その道を、ゆっくり登った。", "We climbed the path slowly."]],
     [["原田さんは、時々、止まった。", "Harada-san stopped now and then."], ["でも、とても楽しそうだ。", "But he looked very happy."]],
-    [["原田さん|「結婚した秋に、フミと、初めてここを登りました。」", "\"The autumn we got married, Fumi and I climbed up here for the first time.\""], ["原田さん|「フミは、私より、ずっと速くて。」", "\"She was much faster than me.\""]],
+    [["原田さん|「結婚した秋に、フミと、初めてここを登りました。」", "\"The autumn we got married, Fumi and I climbed up here for the first time.\""], ["原田さん|「フミは、私より、ずっと速くて。」", "\"She was much faster than me.\"", {"senses": {"速い": 1}}]],
     [["山は、朝より、ずっと寒い。", "Up on the mountain it was much colder than it had been that morning."]],
     [["どこかで、鳥の声がする。", "Somewhere, a bird was calling."], ["東京では、鳥の声を、あまり聞かなかった。", "In Tokyo, I hardly ever heard birds."], ["会社の窓からは、ビルしか見えなかった。", "From the office window, all you could see was buildings."]],
     [["そして、大きい木があった。", "And there was the big tree."]],

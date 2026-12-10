@@ -17,7 +17,7 @@
     [["ナツキの母|「水は？」", "\"What about water?\""], ["トオル|「いらない。」", "\"Don't need it.\""]],
     [["ナツキ|「私が、持つよ。」", "\"I'll carry it.\""]],
     [["二人で、外に出た。", "The two of us went out."]],
-    [["お父さんは、速かった。", "Dad was fast."], ["私は、ちょっと驚いた。", "I was a little surprised."]],
+    [["お父さんは、速かった。", "Dad was fast.", {"senses": {"速い": 1}}], ["私は、ちょっと驚いた。", "I was a little surprised."]],
     [["でも、五百メートルぐらいで、お父さんは止まった。", "But after about 500 meters, he stopped."]],
     [["トオル|「…ちょっと、歩く。」", "\"…I'll walk for a bit.\""]],
     [["お父さんは、歩いた。", "Dad walked."], ["私も、歩いた。", "So did I."]],

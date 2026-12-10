@@ -23,7 +23,8 @@
       ],
       [
         "ユキは、みんなのコーヒーを入れている。",
-        "Yuki was making everyone coffee."
+        "Yuki was making everyone coffee.",
+        {"senses": {"入れる": 7}}
       ]
     ],
     [
@@ -83,7 +84,8 @@
       ],
       [
         "ユキは、木村さんに、お茶を入れた。",
-        "Yuki made him some tea."
+        "Yuki made him some tea.",
+        {"senses": {"入れる": 7}}
       ]
     ],
     [

@@ -19,7 +19,7 @@
     [["ケンタは、ちょっと考えて、スマホを出した。", "Kenta thought for a moment, then took out his phone."], ["ケンタ|「…まあ、いいか。」", "\"…Well, why not.\""], ["ケンタは、父に、短いメッセージを送った。", "Kenta sent his dad a short message."]],
     [["ソラ|「じゃあ、ユキさん、問題です！」", "\"Okay, Yuki, quiz time!\""], ["ソラ|「赤の信号で、急いでいるときは？」", "\"The light's red and you're in a hurry?\""], ["ユキ|「…待てばいい。青になるまで。」", "\"…I just wait. Till it turns blue.\""], ["ソラ|「そうです！」", "\"Right!\""]],
     [["ソラ|「じゃあ、前に、マルがいたら？」", "\"And if Maru's in front of you?\""], ["ユキ|「絶対、止まる！」", "\"Definitely stop!\""], ["ミホ|「マルは、大事だからね。」", "\"Maru's important, after all.\""]],
-    [["ケンタのスマホに、すぐ、メッセージが来た。", "A message came to Kenta's phone almost right away."], ["ケンタ|「…早い。父からだ。」", "\"…That was quick. It's from my dad.\""], ["ケンタ|「『安全に。それから、楽しく』って。」", "\"'Drive safe. And have fun.'\""]],
+    [["ケンタのスマホに、すぐ、メッセージが来た。", "A message came to Kenta's phone almost right away."], ["ケンタ|「…早い。父からだ。」", "\"…That was quick. It's from my dad.\"", {"senses": {"早い": 1}}], ["ケンタ|「『安全に。それから、楽しく』って。」", "\"'Drive safe. And have fun.'\""]],
     [["ケンタは、メッセージを、ずっと見ていた。", "Kenta looked at the message for a long moment."], ["ケンタ|「父のメッセージ、本当に久しぶりだ。」", "\"It's been ages since Dad sent me anything.\""], ["ユキ|「…ありがとう、ってお父さんに言って。」", "\"…Tell your dad thanks.\""], ["ケンタ|「うん。」", "\"Will do.\""]],
     [["ミホ|「ケンタのお父さん、優しいね。」", "\"Your dad's sweet.\""], ["ケンタ|「運転のときだけね。」", "\"Only behind the wheel.\""], ["ケンタは、また、メッセージを書いた。", "Kenta wrote back."]],
     [["ケンタ|「ユキ、今夜は、早く寝たほうがいいよ。寝なかったら、明日、運転できないよ。」", "\"You'd better get to bed early tonight, Yuki. If you don't sleep, you won't be able to drive tomorrow.\""], ["ユキ|「ケンタは、いつも、寝ないじゃん。」", "\"You never sleep.\""], ["ミホ|「本当だね。」", "\"She's got a point.\""]],

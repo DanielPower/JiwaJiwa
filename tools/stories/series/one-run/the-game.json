@@ -5,7 +5,7 @@
   "paragraphs": [
     [["日曜日の朝、空は青かった。", "Sunday morning, the sky was blue."], ["大会の場所は、思ったより大きかった。", "The ballpark was bigger than I'd thought."]],
     [["ゴウスケ|「今日は、勝つぞ！」", "\"Today, we win!\""], ["九人で、「はい！」と言った。", "The nine of us said, \"Yes!\""]],
-    [["相手の高校は、すぐに四点取った。", "The other school scored four right away.", {"senses": {"相手": 3}}], ["ボールが速い。", "Their ball was fast."], ["音も違う。", "Even the sound was different."]],
+    [["相手の高校は、すぐに四点取った。", "The other school scored four right away.", {"senses": {"相手": 3}}], ["ボールが速い。", "Their ball was fast.", {"senses": {"速い": 1}}], ["音も違う。", "Even the sound was different."]],
     [["そして、ボールが、右に飛んで来た。", "Then a ball came flying to right."], ["僕は、よく見た。", "I watched it well."], ["ボールは、僕の手に入って……落ちた。", "The ball went into my glove… and fell out."]],
     [["ゴウスケ|「スバル、大丈夫だ！次だぞ！」", "\"Subaru, it's fine! Next one!\""]],
     [["こっちが打つ時は、みんな、打たなかった。", "When we were up, nobody swung."], ["でも、相手には、悪いボールがあまりない。", "But the other team didn't throw many bad balls."], ["フォアボールは、ゴウスケ先輩の一つだけ。", "Just one walk, Gosuke's."], ["そして、すぐにアウト。", "And then we were out, fast."]],

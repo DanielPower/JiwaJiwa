@@ -22,6 +22,6 @@
     [["平田さんは、すぐに、少し赤くなった。", "Hirata-san went a little red right away."], ["平田さん|「…失礼いたしました。」", "\"…Excuse me.\""], ["チサト|「いいえ。ありがとうございます。」", "\"Not at all. Thank you.\""]],
     [["その時、階段の上から、声が聞こえた。", "Just then a voice came from the top of the stairs."]],
     [["「よく頑張ったね！」", "\"You did well!\""]],
-    [["平田さんと私は、顔を見て、一緒に笑った。", "Hirata-san and I looked at each other and laughed."], ["あの鳥は、やっぱり、私たちより早い。", "That bird was still quicker than both of us."]]
+    [["平田さんと私は、顔を見て、一緒に笑った。", "Hirata-san and I looked at each other and laughed."], ["あの鳥は、やっぱり、私たちより早い。", "That bird was still quicker than both of us.", {"senses": {"早い": 1}}]]
   ]
 }
