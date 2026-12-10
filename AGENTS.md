@@ -930,7 +930,11 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   that would take over three eighths of the line (モモのばあちゃん) doesn't
   widen its run and has its quote under it, from the margin; in vertical
   text its quote starts below it and wraps near the top (core
-  `Speech.MAX_NAME`, #1184). The cast speaks only once introduced; staff
+  `Speech.MAX_NAME`, #1184). So does any name where its quote would get
+  under 8 characters a wrapped line beside it (large text), unless the
+  name's own line makes the quote taller: at 2.0 a quote beside ソラ ran
+  six a line and its tail onto a page of its own (`HorizontalText.MIN_QUOTE`,
+  #1469). The cast speaks only once introduced; staff
   and strangers go unnamed or take a description (店員, 男の人), and
   thinking aloud has no name. Names and labels aren't words: not
   tappable, not counted (Daniel, 2026-10-17: fine for now).

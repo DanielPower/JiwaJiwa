@@ -451,33 +451,51 @@ object HorizontalText {
     /** Pages of this many lines or fewer are large text's, where a page's leftover room is worth filling (#955); normal pages break between paragraphs only. */
     const val LARGE_TEXT_LINES = 8
 
-    /** The fewest characters a wrapped line of a quote holds beside its speaker's name, else the name goes above it. */
-    const val MIN_QUOTE = 5
+    /**
+     * The fewest characters a wrapped line of a quote holds beside its
+     * speaker's name, a first line one more, else the name goes above it.
+     * At the largest text a quote beside ソラ held about six, and its lines
+     * ran on to pages of their own (#1469).
+     */
+    const val MIN_QUOTE = 8
+
+    /** Under this many characters a wrapped line beside the name is a sliver: the name goes above whatever happens under it. */
+    const val SLIVER = 5
 
     /**
      * Breaks a line of dialogue whose speaker's name takes [column] of the
      * first line, in text [em] wide a character. As a script prints it, the
      * quote starts beside the name and wrapped lines carry on a character
      * further in. When that leaves a wrapped line under [MIN_QUOTE]
-     * characters (large text on a narrow phone), or breaks badly (a line
+     * characters (large text, a narrow phone) and the quote, with the
+     * name's line, is no taller under the name, or breaks badly (a line
      * ending in 「, a word past the margin, a note's marker alone on a
      * line, #656, or a wrapped line starting with closing punctuation, a small
      * kana or ー, as 」 does when it can't hang after a hanging ！, #972)
      * where the full width wouldn't, the name goes on a line of
      * its own above the quote instead ([SpokenLines.above]), and the quote
      * starts at the margin. So does a name [Speech.nameAbove] puts there,
-     * however much room is left (#1184). Narration (a [column] of 0) is simply
+     * however much room is left (#1184), and a quote that breaks badly both
+     * ways beside a sliver under [SLIVER] characters. Narration (a [column] of 0) is simply
      * [scriptLines]. [margin] is [lines]'.
      */
     fun spoken(words: List<FlowWord>, maxWidth: Float, column: Float, em: Float, margin: Float = 0f): SpokenLines {
         if (column <= 0f || words.isEmpty()) return SpokenLines(scriptLines(words, maxWidth, 0f, em, margin), above = false)
         val hang = em
-        val room = !Speech.nameAbove(column, maxWidth) && maxWidth - column - em >= MIN_QUOTE * em
-        val beside = if (room) scriptLines(words, maxWidth, column, em, margin) else null
-        if (beside != null && !breaksBadly(words, beside, maxWidth, column, column + em, hang)) return SpokenLines(beside, above = false)
+        val beside = if (Speech.nameAbove(column, maxWidth)) null else scriptLines(words, maxWidth, column, em, margin)
+        val besideOk = beside != null && !breaksBadly(words, beside, maxWidth, column, column + em, hang)
+        val room = maxWidth - column - em
+        if (besideOk && room >= MIN_QUOTE * em) return SpokenLines(beside!!, above = false)
         val above = lines(words, maxWidth, wrapIndent = em, hang = hang, margin = margin)
-        return if (beside == null || !breaksBadly(words, above, maxWidth, 0f, em, hang)) SpokenLines(listOf(0 until 0) + above, above = true)
-        else SpokenLines(beside, above = false)
+        val aboveOk = !breaksBadly(words, above, maxWidth, 0f, em, hang)
+        return when {
+            beside == null -> SpokenLines(listOf(0 until 0) + above, above = true)
+            // Narrow beside the name: under it, unless the name's own line makes the quote taller (#1469).
+            besideOk -> if (aboveOk && above.size + 1 <= beside.size) SpokenLines(listOf(0 until 0) + above, above = true) else SpokenLines(beside, above = false)
+            // Breaking badly either way, a sliver beside the name is the worse of the two.
+            aboveOk || room < SLIVER * em -> SpokenLines(listOf(0 until 0) + above, above = true)
+            else -> SpokenLines(beside, above = false)
+        }
     }
 
     /**
