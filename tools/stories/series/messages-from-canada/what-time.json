@@ -8,7 +8,7 @@
     [["アレックス|「朝の九時。」", "\"Nine in the morning.\""]],
     {"note": "九 is said kyuu when you count, but ku before 時: 九時 is nine o'clock."},
     [["ミホ|「東京は、夜の十時だよ。」", "\"It's ten at night in Tokyo.\""]],
-    [["ケンタ|「日本のほうが、十三時間早い。」", "\"Japan's thirteen hours ahead.\""]],
+    [["ケンタ|「日本のほうが、十三時間早い。」", "\"Japan's thirteen hours ahead.\"", {"senses": {"時間": 2}}]],
     {"note": "Numbers past ten are built from parts: 十三 is 十 and 三, ten and three, so thirteen. A number before 十 multiplies it: 三十 is thirty."},
     [["アレックス|「だから、俺の朝は、みんなの夜。」", "\"So my morning is your night.\""]],
     [["ソラ|「アレックスさんが寝る時間に、僕は大学！」", "\"When you go to bed, I'm at university!\""]],
@@ -40,7 +40,7 @@
     [["母|「アレックス、朝から、誰と話してたの？」", "\"Alex, who were you talking to first thing in the morning?\""]],
     [["アレックス|「東京のユキ。東京は、もう夜の十時だよ。」", "\"Yuki, in Tokyo. It's already ten at night there.\""]],
     [["母|「じゃあ、ユキさんは、もう寝る時間ね。」", "\"Then it's time Yuki was in bed.\""]],
-    [["時間は違うけど、同じ話で笑った。", "Different times, but we laughed at the same things."]],
+    [["時間は違うけど、同じ話で笑った。", "Different times, but we laughed at the same things.", {"senses": {"話": 2}}]],
     [["十時に、仕事に行った。", "At ten, I went to work."]]
   ]
 }

@@ -19,7 +19,7 @@
     [["ちょっと考えた。", "I thought about it for a bit."]],
     [["アレックス|「みんなで、店長のラーメンを食べるのが、一番好きだった。」", "\"Eating the manager's ramen with everyone. That was my favorite.\""]],
     [["アレックス|「店長のラーメンは、安くて、うまい！」", "\"His ramen's cheap and so good!\""]],
-    [["アレックス|「あと、ユキのコーヒーを飲むのも。」", "\"And drinking your coffee.\""]],
+    [["アレックス|「あと、ユキのコーヒーを飲むのも。」", "\"And drinking your coffee.\"", {"senses": {"あと": 5}}]],
     [["ユキ|「…私のコーヒー、今は、ソラが飲んでる。」", "\"…Sora drinks my coffee now.\""], ["アレックス|「いいなあ、ソラ！」", "\"Lucky Sora!\""]],
     [["アレックス|「ユキは、今、何をしてるの？」", "\"What are you doing right now?\""]],
     [["ユキ|「コーヒーを入れて、曲を書いてる。」", "\"I made some coffee. I'm writing a song.\"", {"senses": {"入れる": 7}}]],
