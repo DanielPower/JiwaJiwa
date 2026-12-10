@@ -380,7 +380,9 @@ version 9 deleted the old kana cards):
   of checks alone doesn't lose a turn, and once one script has run out the
   other has every day. No day mixes them: "Learn 5 more" takes the next set
   of the day's script. A daily learner meets っ alone on day 6 (が's
-  row has a lesson of its own), ア on day 7 and が on day 8. A set's "New kana · set 13"
+  row has a lesson of its own), ア on day 7 and が on day 8, and those two
+  days' intros say the scripts take turns; later ones don't, as it's no
+  longer news (#1501, `KanaState.introLine`). A set's "New kana · set 13"
   counts the sets met, not its place in the chart (`KanaState.setNumber`).
 - Taught in the standard order, a row of the chart a set (`KanaCourse.sets`,
   Daniel, 2026-10-20): hiragana's rows (あ row to わ row), then small っ, a
