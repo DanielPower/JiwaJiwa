@@ -21,7 +21,7 @@
     [["アレックス|「ユキは、ずっと東京に住むの？」", "\"Are you going to live in Tokyo for good?\""], ["ユキ|「うん。ここが、私の家だから。」", "\"Yeah. This is my home.\""]],
     [["ユキ|「次のライブ、見に来て。」", "\"Come see the next show.\""], ["アレックス|「うん、来年、絶対に行く。」", "\"Yeah, next year, I'll be there. Promise.\""]],
     [["成田に着く前に、ユキは、小さい箱を出した。", "Before they reached Narita, Yuki took out a small box."], ["ユキ|「プレゼント。飛行機の中で、開けて。」", "\"A present. Open it on the plane.\""]],
-    [["アレックス|「ありがとう。ユキが貸したお金、来年、返すね。」", "\"Thank you. I'll pay you back that coin next year.\""], ["ユキは、答えないで、笑っている。", "Yuki didn't answer. She was smiling."]],
+    [["アレックス|「ありがとう。ユキが貸したお金、来年、返すね。」", "\"Thank you. I'll pay you back that coin next year.\""], ["ユキは、答えないで、笑っている。", "Yuki didn't answer. She was smiling.", {"senses": {"笑う": 2}}]],
     [["空港には、人がたくさんいる。", "The airport was full of people."], ["アレックスがここに来た時は、一人だった。", "When Alex first came here, he was alone."], ["今日は、ユキが横にいる。", "Today, Yuki was beside him."]],
     [["アレックス|「ユキ、ありがとう。全部。」", "\"Yuki, thank you. For everything.\""], ["アレックス|「じゃあ、また。」", "\"See you, then.\""], ["ユキ|「うん、また。」", "\"Yeah. See you.\""]],
     [["ユキは、アレックスを、軽く押した。", "Yuki gave Alex a light push."], ["ユキ|「ほら、行って。」", "\"Go on, go.\""]],
