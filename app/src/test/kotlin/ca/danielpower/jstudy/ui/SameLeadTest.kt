@@ -87,7 +87,7 @@ class SameLeadTest {
         assertTrue(fixture.repo.dashboard(System.currentTimeMillis()).next is NextUp.Done)
         read("easy/1")
         // Easy 3 adds nothing and would fit, but once the stop has come it holds on both screens until tomorrow (#1620).
-        assertSameLead("held at 3 of 4 new words, Next adds 0", finishing = "easy/2") { assertTrue("not held: $it", it.today(0).let { s -> s.held && !s.passes }) }
+        assertSameLead("held at 3 of 4 new words, Next adds 0", finishing = "easy/2") { assertTrue("not held: $it", it.today(0).let { s -> s.stopped && !s.passes }) }
     }
 
     @Test

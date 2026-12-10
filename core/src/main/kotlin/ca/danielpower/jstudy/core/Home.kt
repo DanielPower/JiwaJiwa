@@ -82,7 +82,7 @@ sealed interface NextUp<out T> {
      * (#1528). [orRead] is the easy read for the line under the card ([Suggest.easyRead], #1634), which may be
      * [tomorrow] itself; with none it's [tomorrow], to read now, so Home never leaves nothing to tap (#1639).
      */
-    data class Done<T>(val tomorrow: Candidate<T>, val orRead: Candidate<T>? = null) : NextUp<T>
+    data class Done<T>(val tomorrow: Candidate<T>, val orRead: Candidate<T>) : NextUp<T>
 
     /**
      * Nothing open to read and nothing due, but a story still has [chapter] to read: it's locked, so the
@@ -161,7 +161,7 @@ object Suggest {
     fun <T> kanaFirst(next: NextUp<T>, daysAway: Int): KanaFirst<T> =
         KanaFirst(
             welcomeBack = daysAway >= AWAY_DAYS,
-            then = next.takeIf { it is NextUp.Review || it is NextUp.Read || (it is NextUp.Done && it.orRead != null) },
+            then = next.takeIf { it is NextUp.Review || it is NextUp.Read || it is NextUp.Done },
             reviews = when (next) {
                 is NextUp.Read -> next.orReview
                 // Reviews leading go on after the kana in the same sitting (#842).

@@ -84,8 +84,8 @@ class KanaCardTest {
 
     @Test
     fun `the done card names tomorrow's chapter with its story (#1401)`() {
-        assertEquals("Arrival 9 tomorrow", doneTomorrow(NextUp.Done(arrival9)))
-        assertEquals("Warm-up 4 tomorrow", doneTomorrow(NextUp.Done(chapter("kana-prologue", 4, chapters = 5, prologue = true))))
+        assertEquals("Arrival 9 tomorrow", doneTomorrow(NextUp.Done(arrival9, arrival9)))
+        assertEquals("Warm-up 4 tomorrow", doneTomorrow(chapter("kana-prologue", 4, chapters = 5, prologue = true).let { NextUp.Done(it, it) }))
     }
 
     @Test
@@ -143,7 +143,6 @@ class KanaCardTest {
         assertEquals("read The Wait · Easy read", easyReadLine(easy))
         assertEquals("read The Wait first", card(NextUp.Done(arrival9, orRead = easy)).alt)
         assertEquals(easy.item, offered(NextUp.Done(arrival9, orRead = easy)))
-        assertNull(offered(NextUp.Done(arrival9)))
     }
 
     @Test
@@ -183,10 +182,9 @@ class KanaCardTest {
         assertEquals(0, c.cards)
         assertEquals("read Arrival 9 first", c.alt)
         // Nothing at all after the kana: no "or" line.
-        val done = card(NextUp.Done(arrival9))
+        val done = card(NextUp.AllRead)
         assertEquals("Kana", done.title)
         assertNull(done.alt)
-        assertNull(card(NextUp.AllRead).alt)
     }
 
     @Test

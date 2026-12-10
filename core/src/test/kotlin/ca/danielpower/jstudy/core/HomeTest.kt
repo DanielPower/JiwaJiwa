@@ -127,7 +127,7 @@ class HomeTest {
         assertFalse(BranchMention.fits(read(ReadKind.NOTHING_NEW), kanaLeads = false))
         // The reviews card keeps its own "or" line, to start or keep reading.
         assertFalse(BranchMention.fits(NextUp.Review(80, backlog = true, orRead = ch5), kanaLeads = false))
-        assertFalse(BranchMention.fits(NextUp.Done(ch5), kanaLeads = false))
+        assertFalse(BranchMention.fits(NextUp.Done(ch5, ch5), kanaLeads = false))
         assertFalse(BranchMention.fits(NextUp.AllRead, kanaLeads = false))
     }
 
@@ -647,7 +647,7 @@ class HomeTest {
     @Test
     fun `with only kana due, nothing is offered after them`() {
         assertEquals(KanaFirst<String>(welcomeBack = false, then = null), Suggest.kanaFirst(NextUp.AllRead, daysAway = 0))
-        assertEquals(KanaFirst(welcomeBack = true, then = null), Suggest.kanaFirst(NextUp.Done(ch5), daysAway = 5))
+        assertEquals(KanaFirst<String>(welcomeBack = true, then = null), Suggest.kanaFirst(NextUp.AllRead, daysAway = 5))
     }
 
     @Test

@@ -553,7 +553,7 @@ internal fun keptLine(r: Returning): String? {
 internal fun offered(next: NextUp<ChapterEntry>): ChapterEntry? = when (next) {
     is NextUp.Read -> next.chapter.item
     is NextUp.Review -> next.orRead?.item
-    is NextUp.Done -> next.orRead?.item
+    is NextUp.Done -> next.orRead.item
     else -> null
 }
 
@@ -826,8 +826,8 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             doneReadOn(next)?.let(::orReadNowLine),
             // The card has just given the stop's reason, so reading on doesn't ask again, as the end page's Next doesn't (#1626).
             { doneReadOn(next)?.let { vm.openStory(it.item.story.id, anyway = true) } },
-            timeLeft = next.orRead?.takeIf { it.easy }?.let { storyChapter(it.item) },
-            onTimeLeft = { next.orRead?.let { vm.openStory(it.item.story.id) } },
+            timeLeft = next.orRead.takeIf { it.easy }?.let { storyChapter(it.item) },
+            onTimeLeft = { vm.openStory(next.orRead.item.story.id) },
         )
         // Nothing open, and a story waits on its next chapter: say why, and open its lock sheet (#800).
         is NextUp.Waiting -> {
@@ -1395,7 +1395,7 @@ internal fun doneLine(pace: Pace, reason: StopReason?) =
  * itself, "or read Kenta's Village 6 now", as the warm-ups' stop offers it (#1597, #1611, #1639, #1661).
  */
 internal fun doneLineUnder(done: NextUp.Done<ChapterEntry>): String? =
-    listOfNotNull(done.orRead?.takeIf { it.easy }?.let { timeLeftLine(storyChapter(it.item)) }, doneReadOn(done)?.let { "or ${orReadNowLine(it)}" })
+    listOfNotNull(done.orRead.takeIf { it.easy }?.let { timeLeftLine(storyChapter(it.item)) }, doneReadOn(done)?.let { "or ${orReadNowLine(it)}" })
         .joinToString("\n").ifEmpty { null }
 
 /**
@@ -1403,7 +1403,7 @@ internal fun doneLineUnder(done: NextUp.Done<ChapterEntry>): String? =
  * read (#1647), so Home's stop always opens the next chapter too (#1661); an easy read that is tomorrow's is that link.
  */
 internal fun doneReadOn(done: NextUp.Done<ChapterEntry>): Candidate<ChapterEntry>? {
-    val easy = done.orRead?.takeIf { it.easy }
+    val easy = done.orRead.takeIf { it.easy }
     return done.tomorrow.takeUnless { easy != null && it.item == easy.item }
 }
 

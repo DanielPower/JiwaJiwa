@@ -104,7 +104,6 @@ data class Pace(
         return DayStop(
             stopped = stopped,
             reason = reason,
-            held = holds,
             keep = stop && !stopShown,
             passes = over(adding),
             line = endLine(reason, words),
@@ -223,8 +222,6 @@ data class DayStop(
     val stopped: Boolean,
     /** Why, when [stopped]. */
     val reason: StopReason?,
-    /** The stop came earlier today and holds whatever Next adds (#1620). */
-    val held: Boolean,
     /** The soft stop comes now for the first time today: it's kept, so it holds until tomorrow (#1620). */
     val keep: Boolean,
     /** Next would take today's new words past the limit: its label counts them, and opening it asks first. */
