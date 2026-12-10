@@ -210,6 +210,10 @@ Study and scheduling:
   back and its word page, not on the card's front, where in week one it
   read as one more thing to learn (#1116); the line's room is kept so the
   word doesn't move when the answer shows.
+- When the answer shows, the card scrolls to it if it's past the card's
+  foot, no further than that takes, fading out whatever's still below; at
+  large text the headword and its furigana stay their normal size and the
+  space around the question closes up, so both usually fit (#1571).
 - The card back is minimal: word, reading, one English sense (the one the
   stories teach, `Word.storySense`, else the first), a speaker and "Full
   entry →" to the word's page (2026-10-19), plus the mastery bar once

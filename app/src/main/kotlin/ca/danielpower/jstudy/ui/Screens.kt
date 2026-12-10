@@ -1,5 +1,16 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -615,6 +626,8 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
             }
         }
 
+        // At large text the card gives up the air around the question, so it and the answer both fit (#1571).
+        val large = largeText()
         val cardShape = MaterialTheme.shapes.large
         Row(Modifier.weight(1f)) {
             Column(
@@ -664,7 +677,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                                     if (speakerBeside) Spacer(Modifier.width(SpeakerRoom))
                                     val tappable = face.showsKanji && state.current.furigana != FuriganaMode.OFF
                                     if (revealed) {
-                                        AnswerWord(state.current.card.id) { WordFace(face, showFurigana = true, asVerb = state.current.asVerb, romaji = state.current.face) }
+                                        AnswerWord(state.current.card.id) { WordFace(face, showFurigana = true, asVerb = state.current.asVerb, romaji = state.current.face, onCard = true) }
                                     } else {
                                         Box(
                                             modifier = if (!tappable) Modifier.asked(state.current.card.id, actions.reveal) else Modifier.takesFocus(state.current.card.id).clickable(
@@ -675,7 +688,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                                                 onClick = actions.toggleFurigana,
                                             ),
                                         ) {
-                                            WordFace(face, showFurigana = state.furiganaVisible, asVerb = state.current.asVerb, otherSpelling = false, romaji = state.current.face)
+                                            WordFace(face, showFurigana = state.furiganaVisible, asVerb = state.current.asVerb, otherSpelling = false, romaji = state.current.face, onCard = true)
                                         }
                                     }
                                     if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), sayLabel, say)
@@ -693,16 +706,20 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                         }
                     }
                 }
+                // A card of its own starts at the top, wherever the last one was scrolled to.
+                val scroll = remember(state.current.card.id) { ScrollState(0) }
                 val answer: @Composable ColumnScope.() -> Unit = {
-                    if (production) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Bottom) {
-                            if (speakerBeside) Spacer(Modifier.width(SpeakerRoom))
-                            AnswerWord(state.current.card.id) { WordFace(face, showFurigana = true, asVerb = state.current.asVerb, romaji = state.current.face) }
-                            if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), sayLabel, say)
+                    ScrolledIntoView(state.current.card.id) {
+                        if (production) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Bottom) {
+                                if (speakerBeside) Spacer(Modifier.width(SpeakerRoom))
+                                AnswerWord(state.current.card.id) { WordFace(face, showFurigana = true, asVerb = state.current.asVerb, romaji = state.current.face, onCard = true) }
+                                if (speakerBeside) SayButton(Modifier.padding(start = 8.dp, bottom = 14.dp), sayLabel, say)
+                            }
+                            CardRomaji(state.current, revealed = true)
+                        } else {
+                            CardMeaning(word, large = false)
                         }
-                        CardRomaji(state.current, revealed = true)
-                    } else {
-                        CardMeaning(word, large = false)
                     }
                     // Mastery 0 says nothing yet; the bar shows once the word has some.
                     if (state.current.mastery > 0) Row(
@@ -726,7 +743,7 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                     if (maxWidth > maxHeight * 2) {
                         // A phone on its side leaves too little height for the answer under the word, so it goes beside it (#461).
                         Row(
-                            Modifier.verticalScroll(rememberScrollState()).heightIn(min = tall).padding(horizontal = 24.dp, vertical = 12.dp),
+                            Modifier.scrollWithFade(scroll, slack = 12.dp).heightIn(min = tall).padding(horizontal = 24.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             // Each side is read through before the next, or the meaning, sitting higher, comes before the word (#673).
@@ -747,15 +764,15 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
                             }
                         }
                     } else {
-                        Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {
+                        Column(Modifier.scrollWithFade(scroll, slack = 24.dp).padding(24.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 if (revealed && !speakerBeside) SayButton(label = sayLabel, onClick = say)
                                 Spacer(Modifier.weight(1f))
                                 LevelSeal(levelLabel(word.jlpt), tilted = true)
                             }
-                            question(if (production) 160.dp else 200.dp)
+                            question(if (large) 0.dp else if (production) 160.dp else 200.dp)
                             if (revealed) {
-                                HorizontalDivider(Modifier.padding(vertical = 20.dp), color = rule)
+                                HorizontalDivider(Modifier.padding(vertical = if (large) 12.dp else 20.dp), color = rule)
                                 answer()
                             }
                         }
@@ -792,6 +809,25 @@ internal fun ReviewScreen(state: Screen.Review, actions: ReviewActions) {
 @Composable
 private fun AnswerWord(cardId: Long, content: @Composable () -> Unit) {
     Box(Modifier.takesFocus(cardId)) { content() }
+}
+
+/**
+ * The answer's first part (the meaning, or for English → Japanese the word), which the card scrolls to as
+ * it appears when it's past the card's foot, as at large text or on a short phone: the reading above
+ * would pass for the answer, with nothing to say there's more (#1571). It scrolls no further than that
+ * takes, so as much of the question as fits stays in view.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ScrolledIntoView(cardId: Long, content: @Composable ColumnScope.() -> Unit) {
+    val requester = remember { BringIntoViewRequester() }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    // Room under it for the fade over a card with more below.
+    val under = with(LocalDensity.current) { 28.dp.toPx() }
+    LaunchedEffect(cardId, size) {
+        if (size != IntSize.Zero) requester.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + under))
+    }
+    Column(Modifier.fillMaxWidth().bringIntoViewRequester(requester).onSizeChanged { size = it }, content = content)
 }
 
 /**
@@ -865,10 +901,12 @@ private fun QueueCount(label: String, value: Int, color: Color) {
  * A word usually written in kana says "sometimes 何処" under it, unless [otherSpelling] is off: a card's front leaves it
  * out, as in week one it read as one more thing to learn (#1116), but keeps its room so the word doesn't move on reveal.
  * [romaji] is the word cut for romaji over the kana not practised yet ([ReviewCard.face]), drawn in place of its spelling.
+ * [onCard], a review card's, the word and its furigana don't grow with the phone's text size: they're the biggest thing
+ * there already, and the answer needs the room (#1571, as lessons cap their Japanese, #1100).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun WordFace(word: Word, showFurigana: Boolean, asVerb: Boolean = false, otherSpelling: Boolean = true, romaji: List<Pair<FuriganaSegment, String?>>? = null) {
+internal fun WordFace(word: Word, showFurigana: Boolean, asVerb: Boolean = false, otherSpelling: Boolean = true, romaji: List<Pair<FuriganaSegment, String?>>? = null, onCard: Boolean = false) {
     val suffix = WordSuffix.SURU.takeIf { asVerb }
     // The (する) is left out: it's smaller, and the word keeps its size.
     val length = word.display.length
@@ -879,21 +917,27 @@ internal fun WordFace(word: Word, showFurigana: Boolean, asVerb: Boolean = false
         else -> 30.sp
     }
     val segments = word.furigana
+    val density = LocalDensity.current
+    val headword = if (onCard && density.fontScale > 1f) Density(density.density, 1f) else density
     if (word.showsKanji && segments != null) {
-        FuriganaText(romaji?.map { it.first } ?: segments, showFurigana, fontSize = size, suffix = suffix, romaji = romaji?.map { it.second })
+        CompositionLocalProvider(LocalDensity provides headword) {
+            FuriganaText(romaji?.map { it.first } ?: segments, showFurigana, fontSize = size, suffix = suffix, romaji = romaji?.map { it.second })
+        }
     } else {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            if (romaji != null) {
-                // Its unpractised kana with romaji over them, in the reading row a kanji word has.
-                FuriganaText(romaji.map { it.first }, showFurigana, fontSize = size, suffix = suffix, romaji = romaji.map { it.second })
-            } else {
-                // Keep the same height as a word with a reading row.
-                val ruby = size * RUBY_SCALE
-                Text(" ", fontSize = ruby, lineHeight = ruby * 1.15f, modifier = Modifier.clearAndSetSemantics {})
-                // Flowed, so a (する) that doesn't fit goes under the word, not inside it.
-                FlowRow(Modifier.japaneseSpeech(word.kana + suffix?.spoken.orEmpty()), horizontalArrangement = Arrangement.Center) {
-                    Text(word.kana, fontSize = size, lineHeight = size * 1.2f, fontFamily = Gothic, fontWeight = FontWeight.Bold, softWrap = false, modifier = Modifier.alignByBaseline())
-                    if (suffix != null) SuffixText(suffix, size, Modifier.alignByBaseline())
+            CompositionLocalProvider(LocalDensity provides headword) {
+                if (romaji != null) {
+                    // Its unpractised kana with romaji over them, in the reading row a kanji word has.
+                    FuriganaText(romaji.map { it.first }, showFurigana, fontSize = size, suffix = suffix, romaji = romaji.map { it.second })
+                } else {
+                    // Keep the same height as a word with a reading row.
+                    val ruby = size * RUBY_SCALE
+                    Text(" ", fontSize = ruby, lineHeight = ruby * 1.15f, modifier = Modifier.clearAndSetSemantics {})
+                    // Flowed, so a (する) that doesn't fit goes under the word, not inside it.
+                    FlowRow(Modifier.japaneseSpeech(word.kana + suffix?.spoken.orEmpty()), horizontalArrangement = Arrangement.Center) {
+                        Text(word.kana, fontSize = size, lineHeight = size * 1.2f, fontFamily = Gothic, fontWeight = FontWeight.Bold, softWrap = false, modifier = Modifier.alignByBaseline())
+                        if (suffix != null) SuffixText(suffix, size, Modifier.alignByBaseline())
+                    }
                 }
             }
             if (word.usuallyKana && word.kanji != null) {
