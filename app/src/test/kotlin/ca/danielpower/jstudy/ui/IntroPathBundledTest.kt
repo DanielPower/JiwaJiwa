@@ -22,6 +22,7 @@ import ca.danielpower.jstudy.core.SeriesEntry
 import ca.danielpower.jstudy.core.SittingPace
 import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.StopLead
+import ca.danielpower.jstudy.core.StopReason
 import ca.danielpower.jstudy.core.Suggest
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.data.BundledAssets
@@ -357,6 +358,10 @@ class IntroPathBundledTest {
         // Whether today's stop is the warm-ups' (kana), not the new words' or reviews': only then may a finish page
         // whose Next adds no new words go without it, as Pace holds only a stop with words or reviews behind it (#1620).
         private var warmUpStop = false
+        // The reason the last finish page gave for the words' or reviews' stop: Home, opened next, must give the same one
+        // (#1649). How many times they were compared, so the check can't pass by never running.
+        private var endReason: StopReason? = null
+        private var reasonsCompared = 0
         private var readOn = 0
         private var tookMore = false
         private var lastRead = "nothing"
@@ -581,6 +586,14 @@ class IntroPathBundledTest {
          * how long it takes (#1547).
          */
         private fun firstDaysHome(d: Dashboard, kana: KanaCounts?) {
+            // Opened next after a finish page at the words' or reviews' stop, Home names the same reason (#1649).
+            val end = endReason
+            endReason = null
+            val shown = homeReason(d).takeIf { kana == null && homeShowsStop(d) }
+            if (end != null && shown != null) {
+                reasonsCompared++
+                if (shown != end) missHold("Home gives the day's stop as ${shown.name.lowercase()}, the finish page of $lastRead as ${end.name.lowercase()}: ${describe(d)}")
+            }
             if (homeShowsStop(d)) {
                 homeStop = true
                 if (d.warmUpsDone != null) warmUpStop = true
@@ -603,6 +616,20 @@ class IntroPathBundledTest {
             if (sub == null || !MINUTES.containsMatchIn(sub)) problem("Home's first card this morning gives no time for its reviews: ${describe(d)}")
         }
 
+        /** The reason Home's card gives for the words' or reviews' stop, in the line it draws under the card, if any (#1649). */
+        private fun homeReason(d: Dashboard): StopReason? = when (val next = d.next) {
+            is NextUp.Done -> saidReason(doneSub(next, d.pace, null))
+            is NextUp.Review -> if (next.backlog) null else saidReason(reviewsLine(d.pace, next.nextWouldPass, next.reason))
+            else -> null
+        }
+
+        /** Which reason a line gives: today's reviews ("75 review answers today", "a full day of reviews") or new words. */
+        private fun saidReason(line: String): StopReason? = when {
+            "review answers" in line || "full day of reviews" in line -> StopReason.REVIEWS
+            "new word" in line -> StopReason.NEW_WORDS
+            else -> null
+        }
+
         /** Home offering a chapter that adds no new words: after the warm-ups' stop the words' stop rightly isn't there (#1529). */
         private fun nothingToStop(next: NextUp<ChapterEntry>): Boolean =
             next is NextUp.Read && !next.chapter.item.warmUp && next.chapter.newWords == 0
@@ -617,6 +644,8 @@ class IntroPathBundledTest {
             val words = next?.takeIf { it.warmUpsDone == null }?.newWords ?: 0
             val shows = go?.warmUpsDone != null || end.pace?.today(words)?.stopped == true
             if (shows) {
+                // The reason the page gives in words, for Home to match when it's opened next (#1649).
+                endReason = end.pace?.today(words)?.line?.takeIf { go?.warmUpsDone == null }?.let(::saidReason)
                 endStop = true
                 if (go?.warmUpsDone != null) warmUpStop = true
                 if (stopSince == null) stopSince = "the finish page of $id"
@@ -679,6 +708,7 @@ class IntroPathBundledTest {
             line("")
             line("Katakana began " + (katakanaOn?.let { "on day $it" } ?: "after day ${day - 1}"))
             if (setup.readsOn == 0 && !setup.moreKana && katakanaOn != KATAKANA_DAY) problem("katakana began ${katakanaOn?.let { "on day $it" } ?: "later"}, not day $KATAKANA_DAY (#1279)")
+            if (reasonsCompared == 0) problem("Home's reason for the day's stop was never compared with a finish page's (#1649)")
         }
 
         // ------------------------------------------------------------ Home

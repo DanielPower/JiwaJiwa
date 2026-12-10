@@ -308,7 +308,7 @@ private fun aboutMinutes(minutes: Int) = "About $minutes minute" + if (minutes =
  */
 internal fun reviewCardLine(next: NextUp.Review<*>, later: Int, pace: Pace, sittingPace: SittingPace, due: CardsDue): String {
     val why = when {
-        !next.backlog -> reviewsLine(pace, next.nextWouldPass)
+        !next.backlog -> reviewsLine(pace, next.nextWouldPass, next.reason)
         later > 0 -> "${next.due} today$DOT$later more after that"
         else -> "${next.due} due today"
     }
@@ -1336,33 +1336,39 @@ private const val TODAYS_NEW_WORDS = "That's today's new words"
 
 /**
  * The line under Home's reviews card when they lead for want of a chapter within today's new words (#1472), or
- * at the stop today's reviews brought, with a few cards due again (#1611).
+ * at the stop today's reviews brought, with a few cards due again (#1611). At the day's stop it names the stop's
+ * [reason], the one the finish page gives (#1649); with no chapter to stop before, the reviews or the new words.
  */
-internal fun reviewsLine(pace: Pace, nextWouldPass: Boolean) = when {
+internal fun reviewsLine(pace: Pace, nextWouldPass: Boolean, reason: StopReason?) = when {
+    reason == StopReason.REVIEWS -> answersLine(pace)
     pace.atLimit -> TODAYS_NEW_WORDS
     nextWouldPass -> "The next chapter would take you past today's new words"
-    pace.reviewsTookDay -> "${answersToday(pace.reviewedToday)}, a few back for another look"
+    reason == null && pace.reviewsTookDay -> answersLine(pace)
     else -> TODAYS_NEW_WORDS
 }
 
+private fun answersLine(pace: Pace) = "${answersToday(pace.reviewedToday)}, a few back for another look"
+
 /**
  * Good for today's lines. At the new-word stop with no easy read it leads with the stop's reason, as the kana stop's
- * does, over any [kanaCheck] time (#1639); else the check's time, or why the day's done ([doneLine]).
+ * does, over any [kanaCheck] time (#1639); else the check's time, or why the day's done ([doneLine]). The reason is
+ * the finish page's, from the same [Pace.today] the card was built from ([DayStop.reason], #1649).
  */
 internal fun doneSub(done: NextUp.Done<ChapterEntry>, pace: Pace, kanaCheck: String?): String {
     val next = done.tomorrow
-    // Today's reviews alone stopping the day has its own line (#1611), short of the limit ([DayStop.reason]).
-    val words = next != null && done.orRead?.easy != true && (pace.today(next.newWords).reason != StopReason.REVIEWS || pace.atLimit)
-    if (!words) return kanaCheck ?: doneLine(pace)
+    val stop = next?.let { pace.today(it.newWords).reason }
+    // Today's reviews stopping the day have their own line (#1611).
+    val words = next != null && done.orRead?.easy != true && stop != StopReason.REVIEWS
+    if (!words) return kanaCheck ?: doneLine(pace, stop)
     // With none started today, only a chapter bigger than the whole limit stops the day.
     val reason = if (pace.newToday == 0) "The next chapter would take you past today's new words."
     else "${newWords(pace.newToday)} is enough for one day."
     return listOfNotNull(reason, kanaCheck).joinToString("\n")
 }
 
-/** Under Good for today with nothing due: why the day's done, the new words or the reviews that filled it (#1611). */
-internal fun doneLine(pace: Pace) =
-    if (pace.reviewsTookDay && !pace.atLimit) "${answersToday(pace.reviewedToday)}, every review done" else "${newWords(pace.newToday)}, every review done"
+/** Under Good for today with nothing due: why the day's done, the new words or the reviews that filled it ([reason], #1611, #1649). */
+internal fun doneLine(pace: Pace, reason: StopReason?) =
+    if (reason == StopReason.REVIEWS) "${answersToday(pace.reviewedToday)}, every review done" else "${newWords(pace.newToday)}, every review done"
 
 /**
  * The whole line under Good for today: the easy read ([timeLeftLine], #1634), else tomorrow's chapter itself, "or

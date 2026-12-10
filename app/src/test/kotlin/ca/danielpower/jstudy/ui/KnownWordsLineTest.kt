@@ -1,6 +1,7 @@
 package ca.danielpower.jstudy.ui
 
 import ca.danielpower.jstudy.core.Pace
+import ca.danielpower.jstudy.core.StopReason
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -24,20 +25,20 @@ class KnownWordsLineTest {
 
     @Test
     fun `Home's reviews card says that's today's new words only at the limit`() {
-        assertEquals("The next chapter would take you past today's new words", reviewsLine(Pace(17, 20, 5, 50), nextWouldPass = true))
-        assertEquals("That's today's new words", reviewsLine(Pace(20, 20, 5, 50), nextWouldPass = true))
+        assertEquals("The next chapter would take you past today's new words", reviewsLine(Pace(17, 20, 5, 50), nextWouldPass = true, StopReason.NEW_WORDS))
+        assertEquals("That's today's new words", reviewsLine(Pace(20, 20, 5, 50), nextWouldPass = true, StopReason.NEW_WORDS))
     }
 
     @Test
     fun `after a day of reviews, Home's lines name the answers, not new words`() {
         // #1611: 75 answers, one and a half times a nudge of 50, short of the day's new words.
         val reviewed = Pace(4, 20, 3, 50, reviewedToday = 75)
-        assertEquals("75 review answers today, a few back for another look", reviewsLine(reviewed, nextWouldPass = false))
-        assertEquals("75 review answers today, every review done", doneLine(reviewed.copy(reviewsDue = 0)))
+        assertEquals("75 review answers today, a few back for another look", reviewsLine(reviewed, nextWouldPass = false, StopReason.REVIEWS))
+        assertEquals("75 review answers today, every review done", doneLine(reviewed.copy(reviewsDue = 0), StopReason.REVIEWS))
         // The new-word stop keeps its own lines.
-        assertEquals("The next chapter would take you past today's new words", reviewsLine(reviewed.copy(newToday = 18), nextWouldPass = true))
-        assertEquals("20 new words, every review done", doneLine(Pace(20, 20, 0, 50, reviewedToday = 75)))
-        assertEquals("4 new words, every review done", doneLine(Pace(4, 20, 0, 50)))
+        assertEquals("The next chapter would take you past today's new words", reviewsLine(reviewed.copy(newToday = 18), nextWouldPass = true, StopReason.NEW_WORDS))
+        assertEquals("20 new words, every review done", doneLine(Pace(20, 20, 0, 50, reviewedToday = 75), StopReason.NEW_WORDS))
+        assertEquals("4 new words, every review done", doneLine(Pace(4, 20, 0, 50), StopReason.NEW_WORDS))
     }
 }
 

@@ -67,6 +67,8 @@ sealed interface NextUp<out T> {
          * Unset when only today's reviews stop the day ([Pace.reviewsTookDay], #1611).
          */
         val nextWouldPass: Boolean = false,
+        /** Why reviews lead when it's the day's stop ([DayStop.reason]), so Home names the finish page's reason (#1649). */
+        val reason: StopReason? = null,
     ) : NextUp<T>
 
     /**
@@ -132,7 +134,7 @@ object Suggest {
         // At the stop: reviews if any are due, else Good for today with tomorrow's chapter. A chapter with nothing new
         // is the "or" line, not the card (#1528); with none, tomorrow's chapter is, to read now, as it's never locked (#1639).
         if (current != null && stop != null) {
-            return if (stop.homeLead == StopLead.REVIEWS) NextUp.Review(due, backlog = false, orRead = nothingNew, nextWouldPass = stop.passes)
+            return if (stop.homeLead == StopLead.REVIEWS) NextUp.Review(due, backlog = false, orRead = nothingNew, nextWouldPass = stop.passes, reason = stop.reason)
             else NextUp.Done(current, easyRead(current, nothingNew) ?: current)
         }
         if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due)
