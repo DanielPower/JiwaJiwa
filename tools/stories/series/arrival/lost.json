@@ -1,6 +1,7 @@
 {
   "title": "Lost",
   "plot": "Alex is lost in the huge station when Yuki asks where he is, until he spots the sign for Shimokitazawa.",
+  "senses": {"来る": "to come"},
   "paragraphs": [
     [["ここ、どこ？", "Where am I?"]],
     [["ユキ|「どこ？」", "A message from Yuki: \"Where are you?\""]],
