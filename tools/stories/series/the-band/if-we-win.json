@@ -9,7 +9,7 @@
     [["店長|「バンドか！いいね！」", "\"A band, huh! Nice!\""]],
     {"note": "か said flat after something just heard means \"oh, so it's…\": バンドか！, a band, huh."},
     [["ダイチ|「夏の祭りに、出たいんです！」", "\"We want to play the summer festival!\""], ["店長|「公園の祭り？花火の夜の？」", "\"The one in the park? Fireworks night?\""], ["ダイチ|「はい！」", "\"Yes!\""]],
-    [["ダイチ|「祭りの最後に、一番のバンドがわかるんです！」", "\"At the end of the festival, we find out who's best!\""]],
+    [["ダイチ|「祭りの最後に、一番のバンドがわかるんです！」", "\"At the end of the festival, we find out who's number one!\""]],
     [["ダイチ|「もし勝ったら、どうする？」", "\"So what do we do if we win?\""]],
     [["ダイチ|「俺は、ビール！たくさん！」", "\"Beer for me! Lots of it!\""]],
     [["リン|「…ラーメン。」", "\"…Ramen.\""]],
@@ -20,8 +20,8 @@
     [["ユキ|「…動画を、カナダの友達に送りたい。」", "\"…I want to send the video to a friend in Canada.\""]],
     [["ダイチ|「カナダ！いいね！じゃあ、勝つよ！」", "\"Canada! Nice! Then we're winning!\""]],
     [["リン|「…出られたら、ね。」", "\"…If we get in, that is.\""]],
-    [["ダイチ|「出られるよ！このバンド、一番だから！」", "\"We'll get in! This band's the best!\""]],
+    [["ダイチ|「出られるよ！このバンド、一番だから！」", "\"We'll get in! This band's number one!\""]],
     [["リンは何も言わない。", "Rin says nothing."], ["ラーメンを食べている。", "She's eating her ramen."]],
-    [["ユキ|「店長、ラーメン、うまい！」", "\"Manager, the ramen's great!\""], ["ダイチ|「卵！ビール！」", "\"Eggs! Beer!\""], ["リン|「…うるさい。」", "\"…You're loud.\""]]
+    [["ユキ|「店長、ラーメン、うまい！」", "\"Manager, the ramen's delicious!\""], ["ダイチ|「卵！ビール！」", "\"Eggs! Beer!\""], ["リン|「…うるさい。」", "\"…You're loud.\""]]
   ]
 }
