@@ -2,9 +2,9 @@
   "title": "Asleep",
   "plot": "Yuki falls asleep over her notebook still missing the last words; Kenta, on his way to work, tells her how his games end, and she finds them.",
   "paragraphs": [
-    [["夜。", "Night."], ["部屋で、ずっと言葉を考えている。", "I've been in my room, thinking about words, for ages."]],
+    [["夜。", "Night."], ["部屋で、ずっと言葉を考えている。", "I've been in my room the whole time, thinking about words."]],
     [["リンの曲の言葉は、もうたくさんある。", "I've already got lots of words for Rin's song."], ["でも、最後の言葉が、まだない。", "But the last words still aren't there."]],
-    [["書いた。", "I wrote."], ["違う。", "Wrong."], ["また書いた。", "I wrote again."], ["これも、違う。", "Wrong again."]],
+    [["書いた。", "I wrote."], ["違う。", "Wrong.", {"senses": {"違う": "to be wrong"}}], ["また書いた。", "I wrote again."], ["これも、違う。", "Wrong again.", {"senses": {"違う": "to be wrong"}}]],
     [["ソラの部屋は、もう静かだ。", "Sora's room is quiet now."], ["ソラは、もう寝ている。", "He's already asleep."]],
     [["私も、ちょっと眠い。", "I'm a little sleepy too."]],
     [["ちょっと…", "Just for a moment…"]],

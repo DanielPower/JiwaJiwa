@@ -3,8 +3,8 @@
   "plot": "Miho can't get her manga's last page right and asks the band; Daichi wants the heroine to win the festival the band didn't, Rin says she doesn't have to, and Yuki remembers her first time on stage.",
   "paragraphs": [
     [["マンガの話は、最後まで描いた。", "I've drawn the story all the way to the end."], ["絵も、前より、きれいになった。", "The drawings are cleaner than before, too."]],
-    [["でも、最後のページが違う。", "But the last page is wrong."]],
-    [["最後のページを、もう一回、もう一回と描いた。", "I drew the last page over and over."], ["でも、全部違う。", "But every one was wrong."]],
+    [["でも、最後のページが違う。", "But the last page is wrong.", {"senses": {"違う": "to be wrong"}}]],
+    [["最後のページを、もう一回、もう一回と描いた。", "I drew the last page over and over."], ["でも、全部違う。", "But every one was wrong.", {"senses": {"違う": "to be wrong"}}]],
     [["主人公のバンドは、ステージに出る。", "The heroine's band goes on stage."], ["そして…", "And then…"]],
     [["そして、どうなる？", "And then what happens?"], ["わからない。", "I don't know."]],
     [["締め切りまで、もう時間がない。", "There's hardly any time left before the deadline."]],
@@ -31,7 +31,7 @@
     [["ユキ|「最後のページ、見せて。」", "\"Show me the last page.\""], ["ミホ|「描けたら、一番にユキに見せる！」", "\"When it's drawn, you'll be the first to see it!\""]],
     [["帰って、最後のページを描いた。", "I went home and drew the last page."]],
     [["ステージの主人公が、笑っている。", "The heroine on stage is smiling."], ["みんなの顔が、主人公を見ている。", "Everyone's faces are looking up at her."]],
-    [["ユキの顔だ。", "It's Yuki's face."], ["もう、違わない。", "It's not wrong anymore."]],
+    [["ユキの顔だ。", "It's Yuki's face."], ["もう、違わない。", "It's not wrong anymore.", {"senses": {"違う": "to be wrong"}}]],
     [["一番じゃなくてもいい。", "She doesn't have to come first."], ["それが、私のマンガの最後だ。", "That's how my manga ends."]]
   ]
 }
