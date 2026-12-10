@@ -10,14 +10,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -31,10 +34,13 @@ import ca.danielpower.jstudy.core.Lessons
 import ca.danielpower.jstudy.core.PathStory
 import ca.danielpower.jstudy.core.ReadingWord
 import ca.danielpower.jstudy.core.Ruby
+import ca.danielpower.jstudy.core.RubyPiece
 import ca.danielpower.jstudy.core.SavedStory
 import ca.danielpower.jstudy.core.WordKind
 import ca.danielpower.jstudy.data.ReaderStyle
+import ca.danielpower.jstudy.data.RecentItem
 import ca.danielpower.jstudy.data.StoryReading
+import ca.danielpower.jstudy.data.Word
 import ca.danielpower.jstudy.data.WordStatus
 import java.lang.reflect.Proxy
 import org.junit.Assert.assertEquals
@@ -446,4 +452,65 @@ class RubyGapTest {
             },
         )
     }
+
+    private fun recent(title: String, vararg pieces: Pair<String, String?>) = RecentItem.NewWord(
+        Word(1, title, title, false, null, 5, emptyList()), title, pieces.map { RubyPiece(it.first, it.second) }, furigana = true,
+    )
+
+    /** Home's Recent chip for [word] in [width] dp, then [check] with the text size to change. */
+    private fun chip(word: RecentItem.NewWord, width: Int = 328, check: (MutableState<Float>) -> Unit) {
+        val scale = mutableStateOf(1f)
+        compose.setContent {
+            Gothic {
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale.value)) {
+                    Box(Modifier.size(width.dp, 600.dp)) {
+                        Chip(word.title, "Word", Color.Black, Color.Black, word = word, modifier = Modifier.testTag("chip")) {}
+                    }
+                }
+            }
+        }
+        check(scale)
+    }
+
+    private fun joined(word: RecentItem.NewWord) = chip(word) { scale ->
+        for (size in listOf(1f, 2f)) {
+            scale.value = size
+            compose.waitForIdle()
+            val chip = compose.onNodeWithTag("chip").fetchSemanticsNode().boundsInRoot
+            for ((a, b) in word.pieces.zipWithNext()) {
+                // At 14 sp a reading used to leave 3 sp or more here; a text's box is a sp or so wider than its letters.
+                val gap = (bounds(b.base).left - bounds(a.base).right) / sp / size
+                assertTrue("at $size, ${a.base} to ${b.base}: $gap sp", gap <= 1.5f)
+            }
+            for (reading in word.pieces.mapNotNull { it.ruby }) {
+                val r = bounds(reading)
+                assertTrue("at $size, $reading spans ${r.left}..${r.right}, its chip ${chip.left}..${chip.right}", r.left >= chip.left && r.right <= chip.right)
+            }
+        }
+    }
+
+    @Test
+    fun `a Recent chip keeps 早く together under はや`() = joined(recent("早く", "早" to "はや", "く" to null))
+
+    @Test
+    fun `a Recent chip keeps 初めて together under はじ`() = joined(recent("初めて", "初" to "はじ", "めて" to null))
+
+    @Test
+    fun `a Recent chip keeps 思い出す together under おも`() =
+        joined(recent("思い出す", "思" to "おも", "い" to null, "出" to "だ", "す" to null))
+
+    @Test
+    fun `a Recent chip keeps 一緒に together under いっしょ`() = joined(recent("一緒に", "一緒" to "いっしょ", "に" to null))
+
+    @Test
+    fun `a Recent word too long for its chip wraps between pieces`() =
+        chip(recent("思い出す", "思" to "おも", "い" to null, "出" to "だ", "す" to null), width = 80) { scale ->
+            scale.value = 2f
+            compose.waitForIdle()
+            val chip = compose.onNodeWithTag("chip").fetchSemanticsNode().boundsInRoot
+            assertTrue("す is under 思", bounds("す").top >= bounds("思").bottom)
+            for (text in listOf("思", "い", "出", "す")) {
+                assertTrue("$text is inside its chip", bounds(text).left >= chip.left && bounds(text).right <= chip.right)
+            }
+        }
 }
