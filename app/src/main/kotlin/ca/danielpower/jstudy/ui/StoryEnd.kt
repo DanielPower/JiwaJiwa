@@ -168,14 +168,9 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             if (meets.isNotEmpty()) {
                 SectionLabel(if (meets.size == 1) "New face" else "New faces", Modifier.padding(top = 8.dp))
                 for (person in meets) {
-                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(person.name, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                        // In romaji while it has a kana you haven't practised, as over a speaker's name in the text.
-                        state.reading.label(person.name).takeIf { needsRomaji(it, state.reading.unreadKana) }?.let {
-                            Text(labelRomaji(it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Text(person.about, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    // In romaji while it has a kana you haven't practised, as over a speaker's name in the text.
+                    val romaji = state.reading.label(person.name).takeIf { needsRomaji(it, state.reading.unreadKana) }?.let { labelRomaji(it) }
+                    NewFace(person.name, romaji, person.about)
                 }
             }
 
@@ -303,6 +298,36 @@ internal fun EndGrammar(title: String, titleEn: String, unreadKana: Set<String>)
             TextStyle(fontSize = 20.sp, lineHeight = 1.4.em, fontFamily = Gothic, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary),
         )
         Text(englishBeside(titleEn), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/**
+ * Someone the chapter introduced: their name, its [romaji] if it needs any, and who they are, side by side.
+ * At large text who they are goes under the name at full width: beside it, it was left a column a word or two
+ * wide that ran down the page (#1550).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun NewFace(name: String, romaji: String?, about: String) {
+    @Composable fun Name(modifier: Modifier = Modifier) = Text(name, modifier, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+    @Composable fun Romaji(modifier: Modifier = Modifier) {
+        romaji?.let { Text(it, modifier, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+    @Composable fun About() = Text(about, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (largeText()) {
+        Column {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Name(Modifier.align(Alignment.Bottom))
+                Romaji(Modifier.align(Alignment.Bottom))
+            }
+            About()
+        }
+    } else {
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Name()
+            Romaji()
+            About()
+        }
     }
 }
 
