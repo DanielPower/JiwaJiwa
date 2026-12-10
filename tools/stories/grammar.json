@@ -126,8 +126,8 @@
   },
   {
     "id": "tai", "title": "～たい", "title_en": "Want to", "points": ["tai"],
-    "unmet": ["いる", "帰る", "行く", "行きたい"],
-    "unmet_why": "Class examples: いる drops る as 食べる does, 帰る, which ends -eru, changes its last sound as わかる does, and 行く, 行きたい is the most common \"want to\".",
+    "unmet": ["いる", "帰る", "帰りたい", "行く", "行きたい"],
+    "unmet_why": "Class examples: いる drops る as 食べる does; 帰る, which ends -eru, changes its last sound as 行く does; and 行きたい is the most common \"want to\".",
     "summary": "～たい on a verb's stem says you want to do it: 食べる, 食べたい, want to eat.",
     "parts": [
       ["ラーメン、食べたい？", "Want some ramen?"],
@@ -141,7 +141,7 @@
       ]
     },
     "more": [
-      "A few verbs that end -eru or -iru change their last sound as わかる does, such as 帰る.",
+      "A few verbs that end -eru or -iru change their last sound as 行く does: 帰る, 帰りたい.",
       "It changes like an い word: 食べたくない is \"don't want to eat\"."
     ]
   },
