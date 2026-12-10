@@ -824,7 +824,8 @@ private fun nextContent(next: NextUp<ChapterEntry>, d: Dashboard, vm: AppViewMod
             doneSub(next, d.pace, kanaCheckLine(d.kana)),
             null,
             doneReadOn(next)?.let(::orReadNowLine),
-            { doneReadOn(next)?.let { vm.openStory(it.item.story.id) } },
+            // The card has just given the stop's reason, so reading on doesn't ask again, as the end page's Next doesn't (#1626).
+            { doneReadOn(next)?.let { vm.openStory(it.item.story.id, anyway = true) } },
             timeLeft = next.orRead?.takeIf { it.easy }?.let { storyChapter(it.item) },
             onTimeLeft = { next.orRead?.let { vm.openStory(it.item.story.id) } },
         )

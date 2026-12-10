@@ -3,6 +3,7 @@ package ca.danielpower.jstudy.ui
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.FuriganaMode
+import ca.danielpower.jstudy.core.SheetLead
 import ca.danielpower.jstudy.core.SittingCue
 import ca.danielpower.jstudy.core.Genre
 import ca.danielpower.jstudy.core.GrammarTopic
@@ -444,8 +445,8 @@ data class LimitPrompt(
     val chapter: String?,
     /** Today's count and what the story adds to it ([DayStop.sheet]). */
     val line: String,
-    /** Whether anything with nothing new is open to read instead. */
-    val nothingNewOpen: Boolean,
+    /** The main button: an easy read, the reviews due, or Good for today with neither, never a dead end (#1626). */
+    val lead: SheetLead,
 )
 
 /**
