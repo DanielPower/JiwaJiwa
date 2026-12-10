@@ -447,6 +447,17 @@ class SessionTest {
         assertNull(at.endLine(0))
     }
 
+    @Test
+    fun `the limit sheet says the meter's count until today's new words reach the limit`() {
+        // 18 of about 20 and a chapter with 5: it would pass the limit, but 18 isn't more than a day needs (#1527).
+        assertEquals("You've started 18 of about 20 new words today. This one adds 5, past today's new words.", Pace(18, 20, 0, 50).sheetLine(5))
+        assertEquals("You've started 19 of about 20 new words today. This one adds 2, past today's new words.", Pace(19, 20, 0, 50).sheetLine(2))
+        assertEquals("You've started 20 new words today, more than a day usually needs. This adds 5 more.", Pace(20, 20, 0, 50).sheetLine(5))
+        assertEquals("You've started 23 new words today, more than a day usually needs. This adds 5 more.", Pace(23, 20, 0, 50).sheetLine(5))
+        // A limit of one word.
+        assertEquals("You've started 1 new word today, more than a day usually needs. This adds 3 more.", Pace(1, 1, 0, 50).sheetLine(3))
+    }
+
     private fun learningAt(id: Long, dueAt: Long) =
         Card(id = id, wordId = id, direction = Direction.RECOGNITION, state = CardState.LEARNING, step = 0, dueAt = dueAt)
 
