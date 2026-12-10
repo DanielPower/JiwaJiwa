@@ -447,6 +447,9 @@ version 9 deleted the old kana cards):
   vowel, except し, said shi."), and ends with the worst lookalikes, each
   told apart on the later kana's set whatever row the other is in
   (`KanaLooks.notesFor`; Daniel, 2026-10-20: ぬ and め, ね and れ, る and ろ).
+  Small っ's intro has neither that line nor an example, only its row ("っ ·
+  doubles the next sound"): its lesson, just before, has said it all, with
+  きて and きって to hear (#1599, Lesson Planner).
   Katakana's sets also set a katakana beside the hiragana it looks like and
   sounds the same as ("Both ka: カ is か without its last stroke", ヘ and へ,
   ベ and べ; #1375), as the katakana lesson's pairs do; the box's line that

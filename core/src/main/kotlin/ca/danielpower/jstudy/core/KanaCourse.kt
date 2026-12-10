@@ -126,8 +126,7 @@ object KanaCourse {
         // Their examples use only kana taught by the h row, each with its romaji and English (#609).
         "は" to "Said \"wa\" when it marks the topic: あなたは (anata wa), “as for you”.",
         "へ" to "Said \"e\" when it means \"to\": いえへ (ie e), “to the house”.",
-        // The marks' examples are practice words (#285).
-        "っ" to "きって is kitte.",
+        // The marks' examples are practice words (#285). っ has none: its lesson, just before, has きって (#1599).
         "ッ" to "アレックス is arekkusu.",
         "ー" to "ラーメン is raamen.",
         "ヲ" to "Said \"o\". Hardly ever seen.",
@@ -204,7 +203,8 @@ object KanaCourse {
      * and short, using only kana from its own set or the sets before it, so
      * it can be read when the set is new. A kana without one shows none: a
      * plain katakana (the katakana lesson pairs each with its hiragana), a
-     * sound with no everyday word, or one with a note of its own (ぢ, っ).
+     * sound with no everyday word, one with a note of its own (ぢ), or っ, whose
+     * lesson has its words.
      */
     val examples: Map<String, Pair<String, String>> = mapOf(
         "あ" to ("あお" to "blue"), "い" to ("いえ" to "house"), "う" to ("うえ" to "above"), "え" to ("え" to "picture"), "お" to ("おい" to "hey!"),
@@ -381,9 +381,12 @@ object KanaCourse {
      * worked out from the chart, so a kana that bends it is named: "The k
      * row: k + each vowel.", "The s row: s + each vowel, except し, said
      * shi.", "The k row with ゛: k becomes g.", "き and し with small ゃ ゅ ょ."
+     * Empty for っ's set: its lesson, just before, has said it all, so the
+     * intro is only its row (#1599).
      */
     fun introLine(set: KanaSet): String {
         val units = set.kana.mapNotNull { byText[it] }
+        if (units.singleOrNull()?.text == "っ") return ""
         if (units.all { it.mark }) {
             val line = units.joinToString(" and ") { if (it.text == "ー") "the dash ー" else "small ${it.text}" }.replaceFirstChar { it.uppercase() }
             // ッ comes long after っ (#1374), so it's said what it is.
