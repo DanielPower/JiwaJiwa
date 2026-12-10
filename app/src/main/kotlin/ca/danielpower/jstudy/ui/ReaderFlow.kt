@@ -349,10 +349,14 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
         val pace = repo.pace(at)
         // One path for all three, worked out after finishing, so the gate's count has this chapter's words.
         var foundation: FoundationDone? = null
+        // The chapter read again now it's finished, and Next from it, worked out while the stamp lands and set with
+        // the summary in one update, so the end page's first frame has the Next it keeps (#1505).
+        var reread: Pair<StoryReading, ChapterEntry?>? = null
         val (steps, metBefore, firstWords) = repo.onePath {
             // The library stories this chapter opened are noted as opened now, for the library's "New" (#904).
             repo.libraryOpened(repo.storyPath(), at)
-            val next = state.chapter?.let(::nextStep)
+            reread = repo.readStory(story.id, before = state.then?.storyId)?.let { it to repo.chapterEntry(it.story) }
+            val next = (reread?.second ?: state.chapter)?.let(::nextStep)
             // With no next chapter, something with nothing new to read.
             val rest = if (next != null) null else nothingNew(repo.storyPath()).firstOrNull { it.story.id != story.id }?.let {
                 val name = if (it.series.single) it.series.title else "${it.series.title} ${it.chapter.number}"
@@ -378,11 +382,13 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
             delay(summaryAt - now())
             launchIo {
                 // Unless you've left it by now.
-                val open = _screen.value as? Screen.StoryReader
-                if (open == null || open.reading.story.id != story.id || open.impact != null) return@launchIo
-                _screen.value = open.copy(impact = impact.copy(firstWords = firstWords && impact.seen.isNotEmpty() && impact.known.isEmpty() && impact.mastered.isEmpty()), pace = pace, rest = rest, held = held, finished = finished, totals = totals, foundation = foundation, metBefore = metBefore)
-                refreshStory()
-                prefetchClips(open.next)
+                fun left(s: Screen) = s !is Screen.StoryReader || s.reading.story.id != story.id || s.impact != null
+                _screen.update { s ->
+                    if (left(s)) return@update s
+                    val summed = (s as Screen.StoryReader).copy(impact = impact.copy(firstWords = firstWords && impact.seen.isNotEmpty() && impact.known.isEmpty() && impact.mastered.isEmpty()), pace = pace, rest = rest, held = held, finished = finished, totals = totals, foundation = foundation, metBefore = metBefore)
+                    reread?.let { (reading, chapter) -> summed.copy(reading = reading, chapter = chapter, next = next) } ?: summed
+                }
+                prefetchClips((_screen.value as? Screen.StoryReader)?.next)
             }
         }
     }
@@ -499,14 +505,6 @@ internal class ReaderFlow(private val host: FlowHost, private val saved: SavedSt
     private fun setSpeech(settings: SpeechSettings) {
         _speech.value = settings
         launchIo { repo.setSpeechSettings(settings) }
-    }
-
-    private fun refreshStory() {
-        val state = _screen.value as? Screen.StoryReader ?: return
-        val reading = repo.readStory(state.reading.story.id, before = state.then?.storyId) ?: return
-        val chapter = repo.chapterEntry(reading.story)
-        val next = chapter?.let(::nextStep)
-        _screen.update { if (it is Screen.StoryReader) it.copy(reading = reading, chapter = chapter, next = next) else it }
     }
 
     private companion object {
