@@ -4,6 +4,9 @@ name: Check every finish page
 # chapter's finish page keeps its main button on screen (#1495). Check pull
 # request stops at New Housemate, as the rest of the walk is slow (#1504), so
 # a failure here has no pull request to turn red: it opens an issue instead.
+# Beside it, two from-zero learners walk their first week to each day's soft
+# stop and past it, checking what testers keep checking by hand (#1597). Each
+# job that fails opens or updates an issue of its own.
 
 on:
   schedule:
@@ -57,11 +60,51 @@ jobs:
             app/build/end-pages
           retention-days: 14
 
+  first-days:
+    name: A new learner's first week
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@v4
+        with:
+          path: tools/dictionary/.cache
+          key: dictionary-sources-${{ hashFiles('tools/dictionary/sources.json') }}
+
+      - name: Build the dictionary
+        run: python3 tools/dictionary/build_dictionary.py
+
+      # Days 1 to 7 from zero: the day's stop on Home and every finish page, new kana against the day's allowance,
+      # Home's time each morning, katakana's first day and chapters in order (IntroPathBundledTest's first days).
+      - name: Walk a new learner's first week
+        run: ./gradlew -Pbundled=required -PfirstDays=check :app:testDebugUnitTest --tests '*IntroPathBundledTest.first days*'
+
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: first-days-report
+          path: |
+            app/build/reports/tests/testDebugUnitTest
+            app/build/intro-path
+          retention-days: 14
+
   report:
     name: Open an issue on failure
-    needs: end-pages
+    needs: [end-pages, first-days]
     # A timeout cancels the job rather than failing it, so anything but success counts.
-    if: ${{ always() && needs.end-pages.result != 'success' && github.ref == 'refs/heads/main' }}
+    if: ${{ always() && (needs.end-pages.result != 'success' || needs.first-days.result != 'success') && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -70,18 +113,30 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-      TITLE: The nightly finish-page check is failing
+      END_PAGES: ${{ needs.end-pages.result }}
+      FIRST_DAYS: ${{ needs.first-days.result }}
     steps:
-      # One issue while it stays broken: later nights add a comment.
-      - name: Open or update the issue
+      # One issue for each check while it stays broken: later nights add a comment.
+      - name: Open or update the issues
         run: |
-          body="The nightly finish-page check failed on ${GITHUB_SHA:0:7}: $RUN_URL
+          report() {
+            title=$1
+            body=$2
+            number=$(TITLE="$title" gh issue list --state open --search "\"$title\" in:title" --json number,title \
+              --jq "map(select(.title == env.TITLE)) | .[0].number // empty")
+            if [ -n "$number" ]; then
+              gh issue comment "$number" --body "$body"
+            else
+              gh issue create --title "$title" --body "$body" --label needs-triage
+            fi
+          }
+          if [ "$END_PAGES" != success ]; then
+            report "The nightly finish-page check is failing" "The nightly finish-page check failed on ${GITHUB_SHA:0:7}: $RUN_URL
 
           The log names each chapter and text size whose finish page lost its main button, and the run's end-pages-report has their screens. To run it locally: \`./gradlew -Pbundled=required -PendPages=all :app:testDebugUnitTest --tests '*IntroPathBundledTest'\`. Close this once it passes."
-          number=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number,title \
-            --jq "map(select(.title == env.TITLE)) | .[0].number // empty")
-          if [ -n "$number" ]; then
-            gh issue comment "$number" --body "$body"
-          else
-            gh issue create --title "$TITLE" --body "$body" --label needs-triage
+          fi
+          if [ "$FIRST_DAYS" != success ]; then
+            report "The nightly first-week walk is failing" "The nightly walk of a new learner's first week failed on ${GITHUB_SHA:0:7}: $RUN_URL
+
+          The log lists each problem by day and hour, and the run's first-days-report has both learners' transcripts (app/build/intro-path). To run it locally: \`./gradlew -Pbundled=required -PfirstDays=check :app:testDebugUnitTest --tests '*IntroPathBundledTest.first days*'\`. Close this once it passes."
           fi
