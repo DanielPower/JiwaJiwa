@@ -1,5 +1,7 @@
 package ca.danielpower.jstudy.ui
 
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.lifecycle.ViewModelStore
 import ca.danielpower.jstudy.core.Finished
 import ca.danielpower.jstudy.core.KanaKnown
@@ -43,18 +45,36 @@ class N5DoneEndPageBundledTest {
     }
 
     @Test
-    fun `finishing the foundation keeps the end page's main button on the first screen`() {
+    fun `finishing the foundation shows the mark and the main button on the first screen`() {
         BundledAssets.assume()
         val (repo, vm) = bundledApp(viewModels, Random(1504))
         val end = foundationEnd(repo, vm)
         val guard = EndPageGuard(compose, vm)
-        val misses = listOf(1f, 2f).mapNotNull { size ->
-            guard.miss(end, size)?.let {
-                guard.save("n5-done-$size")
-                "at text size $size: $it"
+        // With Next leading, and with a backlog's Review leading as on the issue's phone (#1530).
+        val backlog = end.copy(pace = end.pace!!.copy(reviewsDue = 260))
+        val misses = listOf(end, backlog).flatMap { page ->
+            listOf(1f, 2f).flatMap { size ->
+                listOfNotNull(guard.miss(page, size), guard.markMiss(page, size)).map {
+                    val name = "n5-done-${page.pace!!.reviewsDue}-due-$size"
+                    guard.save(name)
+                    "$name: $it"
+                }
             }
         }
-        assertEquals("The N5-done page (${end.reading.story.pathId}) hides its main button", emptyList<String>(), misses)
+        assertEquals("The N5-done page (${end.reading.story.pathId}) hides its mark or main button", emptyList<String>(), misses)
+        // The mark takes the story header's place, so it's said once.
+        val done = end.foundation!!
+        compose.onAllNodesWithText(done.title).assertCountEquals(1)
+        compose.onAllNodesWithText(done.line).assertCountEquals(1)
+        compose.onAllNodesWithText(done.nextLine).assertCountEquals(1)
+        compose.onAllNodesWithText(endLabel(end.chapter!!.series.title).uppercase()).assertCountEquals(0)
+
+        // Said that once: the chapter read and finished again has an ordinary end page.
+        vm.readAgain()
+        vm.await<Screen.StoryReader>(WHERE, "the chapter again") { it.impact == null }
+        vm.finishStory()
+        val again = vm.await<Screen.StoryReader>(WHERE, "its second end page") { it.impact != null }
+        assertEquals(null, again.foundation)
     }
 
     /**

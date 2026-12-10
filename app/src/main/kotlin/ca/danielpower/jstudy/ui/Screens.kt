@@ -75,6 +75,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.danielpower.jstudy.core.CardCount
@@ -507,13 +508,13 @@ private fun KanaSection(summary: Summary, vm: AppViewModel) {
 
 /** A large 済 ("done") seal, grained like the reader's 読了. */
 @Composable
-private fun DoneSeal() {
+internal fun DoneSeal(size: Dp = 88.dp, kanji: TextUnit = 52.sp, modifier: Modifier = Modifier, line: TextUnit = TextUnit.Unspecified) {
     val seal = MaterialTheme.colorScheme.primary
     Box(
-        Modifier.size(88.dp).stampGrain().border(3.dp, seal, RoundedCornerShape(6.dp)).clearAndSetSemantics {},
+        modifier.size(size).stampGrain().border(3.dp, seal, RoundedCornerShape(6.dp)).clearAndSetSemantics {},
         contentAlignment = Alignment.Center,
     ) {
-        Text("済", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 52.sp, color = seal)
+        Text("済", fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = kanji, lineHeight = line, color = seal)
     }
 }
 

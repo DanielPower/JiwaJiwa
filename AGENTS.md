@@ -1366,12 +1366,14 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   page also says "That's every story on the path. From here, read what
   you like from the Library." (core `Finished`, #951). The chapter that
   leaves the foundation done (each of its chapters read, at your level or
-  passed over; done before it, nothing) marks it once (#1486): under
-  "N5 stories done" ("Beginner stories done" without JLPT levels shown),
-  "You've read the whole N5 path: 190 chapters, 61 lessons and 665 words
-  from the N5 stories.", the chapters read and the lessons and words they
-  brought, counted from your own record as a story's totals are (the words
-  say where they're from, as Home's Words box counts all you've seen, #1533), then the path's next core story
+  passed over; done before it, nothing) marks it once (#1486), at the
+  head of the page in place of the story's (#1530): a 済 seal,
+  "N5 stories done" ("Beginner stories done" without JLPT levels shown)
+  in pine and "You've read the whole N5 path: 190 chapters, 61 lessons and
+  665 words from the N5 stories.", the chapters read and the lessons and
+  words they brought, counted from your own record as a story's totals are
+  (the words say where they're from, as Home's Words box counts all you've
+  seen, #1533). Over the buttons, the path's next core story
   and the Library ("Next, The Letter starts the N4 stories, and the
   Library has more to read whenever you like."), never stories not
   written yet. Home says it once, a quiet line over its card, then gives

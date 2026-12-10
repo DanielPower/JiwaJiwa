@@ -120,6 +120,28 @@ internal class EndPageGuard(private val compose: ComposeContentTestRule, vm: App
         }
     }
 
+    /**
+     * Draws [end] at text size [size] and says how the foundation-done mark heading it is hidden, or null when the
+     * whole of it, seal to count, is on the first screen above any pinned button (#1530).
+     */
+    fun markMiss(end: Screen.StoryReader, size: Float): String? {
+        compose.runOnIdle {
+            scale = size
+            shown = end
+        }
+        compose.waitForIdle()
+        fun one(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()
+        val page = one(END_PAGE) ?: return "no end page"
+        val mark = one(END_FOUNDATION) ?: return "no foundation-done mark"
+        // Its full height, not what's left after clipping.
+        val under = (mark.positionInRoot.y + mark.size.height - page.positionInRoot.y - page.size.height) / d
+        return when {
+            mark.positionInRoot.y < page.positionInRoot.y -> "the mark is scrolled off the top"
+            under > 0 -> "the mark ends ${under.roundToInt()} dp below the fold"
+            else -> null
+        }
+    }
+
     /** Saves the screen as last drawn to app/build/end-pages, as [name]. It takes a second or two. */
     fun save(name: String) {
         runCatching {
