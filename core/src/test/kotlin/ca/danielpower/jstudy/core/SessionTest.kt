@@ -454,6 +454,8 @@ class SessionTest {
         assertEquals("You've started 19 of about 20 new words today. This one adds 2, past today's new words.", Pace(19, 20, 0, 50).sheetLine(2))
         assertEquals("You've started 20 new words today, more than a day usually needs. This adds 5 more.", Pace(20, 20, 0, 50).sheetLine(5))
         assertEquals("You've started 23 new words today, more than a day usually needs. This adds 5 more.", Pace(23, 20, 0, 50).sheetLine(5))
+        // Nothing started yet, and a chapter bigger than the whole day's limit: no "You've started 0".
+        assertEquals("This one adds 27 new words, more than the usual 20 or so a day.", Pace(0, 20, 0, 50).sheetLine(27))
         // A limit of one word.
         assertEquals("You've started 1 new word today, more than a day usually needs. This adds 3 more.", Pace(1, 1, 0, 50).sheetLine(3))
     }
