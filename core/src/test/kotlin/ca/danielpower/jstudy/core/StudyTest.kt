@@ -132,7 +132,7 @@ class StudyTest {
     }
 
     @Test
-    fun `study more pulls schedules a day forward and adds a day of new cards`() {
+    fun `study more pulls schedules a day forward and adds a day of new cards, for that day only`() {
         val settings = StudySettings(newPerDay = 10, reviewCap = 200)
         val now = at("2026-10-10T20:00")
         val today = clock.dayOf(now)
@@ -146,11 +146,13 @@ class StudyTest {
         assertEquals(370, more.reviews)
         assertEquals(clock.startOf(today + 2), more.reviewDueBefore)
 
-        // Tomorrow keeps the shift but gets the normal allowance.
+        // Tomorrow is an ordinary day (#1412): a card answered early today isn't due again early tomorrow morning.
         val tomorrow = at("2026-10-11T09:00")
         val next = DailyLimits.of(settings, ahead, clock, tomorrow, newIntroducedToday = 0, reviewsDoneToday = 0)
         assertEquals(10, next.newCards)
-        assertEquals(clock.startOf(today + 3), next.reviewDueBefore)
+        assertEquals(200, next.reviews)
+        assertEquals(clock.startOf(today + 2), next.reviewDueBefore)
+        assertEquals(next.endOfToday, next.reviewDueBefore, "nothing pulled ahead")
     }
 
     @Test

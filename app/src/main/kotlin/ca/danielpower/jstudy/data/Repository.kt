@@ -194,7 +194,6 @@ class Repository internal constructor(
     }
 
     private fun ahead(): StudyAhead = StudyAhead(
-        daysAhead = store.getValue(SavedKeys.DAYS_AHEAD)?.toIntOrNull() ?: 0,
         day = store.getValue(SavedKeys.AHEAD_DAY)?.toLongOrNull() ?: 0,
         extraDaysToday = store.getValue(SavedKeys.AHEAD_EXTRA)?.toIntOrNull() ?: 0,
     )
@@ -202,7 +201,6 @@ class Repository internal constructor(
     private fun saveAhead(a: StudyAhead) {
         store.setValues(
             mapOf(
-                SavedKeys.DAYS_AHEAD to a.daysAhead.toString(),
                 SavedKeys.AHEAD_DAY to a.day.toString(),
                 SavedKeys.AHEAD_EXTRA to a.extraDaysToday.toString(),
             ),
@@ -1772,10 +1770,10 @@ class Repository internal constructor(
         val fill = IntArray(days)
         val story = IntArray(days)
         val fillNew = IntArray(days)
-        // Study more moves reviews' due days ([StudyAhead.daysAhead]) but not new cards'.
-        for (c in store.upcoming(clock.startOf(today + days + ahead.daysAhead), clock.startOf(today + days))) {
+        // Study more moves today's reviews' due days ([StudyAhead.extraOn]), not later days' nor new cards'.
+        for (c in store.upcoming(clock.startOf(today + days + ahead.extraOn(today)), clock.startOf(today + days))) {
             if (c.review) {
-                val day = if (limits.isDue(c.dueAt, c.lastReviewAt)) 0 else (clock.dayOf(c.dueAt) - ahead.daysAhead - today).toInt().coerceIn(1, days - 1)
+                val day = if (limits.isDue(c.dueAt, c.lastReviewAt)) 0 else (clock.dayOf(c.dueAt) - today).toInt().coerceIn(1, days - 1)
                 (if (c.fill) fill else reviews)[day]++
             } else {
                 val day = if (c.dueAt < limits.newDueBefore) 0 else (clock.dayOf(c.dueAt) - today).toInt().coerceIn(1, days - 1)
@@ -1819,7 +1817,7 @@ class Repository internal constructor(
             reviews = queue.reviews,
             streak = Streak.current(active, today),
             activeToday = today in active,
-            daysAhead = ahead().daysAhead,
+            daysAhead = ahead().extraOn(today),
             reviewedToday = store.count("SELECT COUNT(*) FROM review_log WHERE day = ? AND kind = 0", today),
             correctToday = store.count("SELECT COUNT(*) FROM review_log WHERE day = ? AND correct = 1 AND kind = 0", today),
             today = today,

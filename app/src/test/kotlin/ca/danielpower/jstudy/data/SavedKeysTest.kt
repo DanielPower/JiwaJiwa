@@ -16,7 +16,6 @@ class SavedKeysTest {
         "DAY_MINUTES" to "day_minutes",
         "REVIEW_CAP" to "review_cap",
         "ROLLOVER_HOUR" to "rollover_hour",
-        "DAYS_AHEAD" to "days_ahead",
         "AHEAD_DAY" to "ahead_day",
         "AHEAD_EXTRA" to "ahead_extra",
         "REVIEW_BUDGET" to "review_budget",
@@ -71,6 +70,7 @@ class SavedKeysTest {
         "RETIRED_NEW_KANA_PER_DAY" to "new_kana_per_day",
         "RETIRED_START_LEVEL" to "start_level",
         "RETIRED_REVIEW_NUDGE" to "review_nudge",
+        "RETIRED_DAYS_AHEAD" to "days_ahead",
     )
 
     private val actual: Map<String, String> = SavedKeys::class.java.declaredFields
