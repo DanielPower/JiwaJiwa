@@ -3,8 +3,10 @@ package ca.danielpower.jstudy.core
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Disabled
 
 /**
  * The day's stop ([Pace.today]): every rule that decides whether Good for today shows, what leads on the finish page
@@ -67,6 +69,9 @@ class DayStopTest {
         // Home's card shows them from Suggest.warmUpsDone, not as the words' stop.
         Case("warm-ups done", pace(0), adding = 0, stopped = true, reason = StopReason.WARM_UPS, warmUps = true),
         Case("warm-ups done, Arrival 1 next", pace(0), adding = 15, stopped = true, reason = StopReason.WARM_UPS, warmUps = true),
+        // On a day the words' stop already holds (#1620), the warm-ups' stop is still the reason, and neither keeps it
+        // again nor offers the words' easy read (#1666).
+        Case("warm-ups done, the words' stop held", pace(19, shown = true), adding = 0, stopped = true, reason = StopReason.WARM_UPS, warmUps = true, held = true, homeLead = StopLead.GOOD_FOR_TODAY),
         // Reviews due at the stop: a quiet link under Good for today on the finish page (#1531), Home's card itself (#1542).
         Case("at the stop with reviews due", pace(20, due = 10), adding = 4, stopped = true, reason = StopReason.NEW_WORDS, passes = true, reviews = ReviewsAs.LINK, homeLead = StopLead.REVIEWS),
         // With a backlog they lead both, Next outlined under them.
@@ -187,6 +192,51 @@ class DayStopTest {
         assertEquals(NextUp.Done(easyNext, easyNext), Suggest.next(held.copy(reviewsDue = 0), 0, easyNext, null, anyRead = true))
         // Reviews with no chapter to stop before give no stop reason.
         assertNull((Suggest.next<String>(held, 3, null, null, anyRead = true) as NextUp.Review).reason)
+    }
+
+    @Test
+    fun `Home's card and the finish page agree with reviews due and after a break`() {
+        // #1666: the loop above runs with nothing due. With reviews due, a backlog or days away, Home's card is the
+        // finish page's state as #1542 and #1649 say: a backlog or a return leads with reviews whatever the stop says;
+        // else Read within the day, reviews at the stop when any are due (naming the finish page's reason), else Good
+        // for today with the easy read under it.
+        val easy = Candidate("Late Practice", newWords = 0, teachesGrammar = false)
+        for (newToday in listOf(0, 5, 17, 19, 20, 23)) for (adding in listOf(0, 1, 3, 4, 25)) for (reviewed in listOf(0, 75))
+            for (shown in listOf(false, true)) for (due in listOf(0, 4, 60)) for (away in listOf(0, Suggest.AWAY_DAYS)) for (overdue in listOf(false, true)) {
+                val pace = pace(newToday, reviewed = reviewed, shown = shown, due = due)
+                val current = Candidate("Mountain Day 2", newWords = adding, teachesGrammar = false)
+                val home = Suggest.next(pace, due, current, easy, anyRead = true, daysAway = away, overdue = overdue)
+                val stop = pace.today(adding)
+                val label = "$newToday today, Next adds $adding, $reviewed answers, stop shown $shown, $due due, $away days away, overdue $overdue"
+                val back = away >= Suggest.AWAY_DAYS
+                when {
+                    (pace.backlog || back) && due > 0 -> {
+                        val r = assertIs<NextUp.Review<String>>(home, label)
+                        assertEquals(listOf(true, back, overdue && !back, null), listOf(r.backlog, r.welcomeBack, r.catchUp, r.reason), label)
+                        // The "or" line keeps the chapter while it fits, else the easy read, never a chapter past the stop.
+                        assertEquals(if (stop.homeLead == StopLead.NEXT) current else easy, r.orRead, label)
+                    }
+                    stop.homeLead == StopLead.NEXT -> assertEquals(current, assertIs<NextUp.Read<String>>(home, label).chapter, label)
+                    stop.homeLead == StopLead.REVIEWS -> {
+                        val r = assertIs<NextUp.Review<String>>(home, label)
+                        assertEquals(listOf(false, stop.reason, stop.passes, easy), listOf(r.backlog, r.reason, r.nextWouldPass, r.orRead), label)
+                        // The finish page has Good for today over a quiet reviews link there (#1531); only a backlog leads it with them.
+                        assertEquals(StopLead.GOOD_FOR_TODAY, stop.lead, label)
+                        assertEquals(ReviewsAs.LINK, stop.reviews, label)
+                    }
+                    else -> {
+                        assertEquals(StopLead.GOOD_FOR_TODAY, stop.homeLead, label)
+                        assertEquals(NextUp.Done(current, easy), home, label)
+                    }
+                }
+            }
+    }
+
+    @Disabled("#1667: a warm-up's end page on a day the words' stop held shows the words' line beside the kana's")
+    @Test
+    fun `the warm-ups' stop never shows the words' line, even on a day the words' stop held`() {
+        assertNull(pace(19, shown = true).today(0, warmUps = true).line)
+        assertNull(pace(0, reviewed = 75, shown = true).today(0, warmUps = true).line)
     }
 
     @Test

@@ -25,6 +25,18 @@ class RenshuuImportTest {
     }
 
     @Test
+    fun `a word with a card not started yet is a new word, not a raised one`() {
+        // #1666: a card that exists but was never started (an unlocked or reset card) counts as new on the import screen.
+        val p = plan(
+            listOf(RenshuuTerm(1, 60), RenshuuTerm(2, 60)),
+            mapOf(1L to LocalWord(0, started = false, suspended = false), 2L to LocalWord(10, started = true, suspended = false)),
+        )
+        assertEquals(mapOf(1L to 60, 2L to 60), p.updates)
+        assertEquals(1, p.newWords)
+        assertEquals(1, p.raised)
+    }
+
+    @Test
     fun `skips words jstudy doesn't have`() {
         val p = plan(listOf(RenshuuTerm(1, 50), RenshuuTerm(99, 50), RenshuuTerm(null, 50)))
         assertEquals(mapOf(1L to 50), p.updates)

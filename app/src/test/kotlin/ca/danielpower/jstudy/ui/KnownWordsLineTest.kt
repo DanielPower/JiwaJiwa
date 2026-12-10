@@ -40,6 +40,15 @@ class KnownWordsLineTest {
         assertEquals("20 new words, every review done", doneLine(Pace(20, 20, 0, 50, reviewedToday = 75), StopReason.NEW_WORDS))
         assertEquals("4 new words, every review done", doneLine(Pace(4, 20, 0, 50), StopReason.NEW_WORDS))
     }
+
+    @Test
+    fun `with no chapter to stop before, Home's reviews line names the reviews that took the day, else the new words`() {
+        // #1666: reviews leading with no chapter left to offer carry no stop reason; the line still names what filled the day.
+        assertEquals("75 review answers today, a few back for another look", reviewsLine(Pace(4, 20, 3, 50, reviewedToday = 75), nextWouldPass = false, null))
+        assertEquals("That's today's new words", reviewsLine(Pace(20, 20, 3, 50, reviewedToday = 75), nextWouldPass = false, null))
+        // At the limit the new words win over the reviews unless the stop says reviews (#1649).
+        assertEquals("75 review answers today, a few back for another look", reviewsLine(Pace(20, 20, 3, 50, reviewedToday = 75), nextWouldPass = false, StopReason.REVIEWS))
+    }
 }
 
 class CardsLineTest {
