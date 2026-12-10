@@ -180,7 +180,8 @@
       ],
       [
         "この机で、アレックスに、初めてコーヒーを入れた。",
-        "It was at this table that she'd first made Alex coffee."
+        "It was at this table that she'd first made Alex coffee.",
+        {"senses": {"入れる": 7}}
       ],
       [
         "ユキ|「…もう寝る。ケンタも、寝て。明日、仕事でしょ。」",

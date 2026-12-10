@@ -144,5 +144,21 @@ object SenseNotes {
         1000420L to Note(0, listOf("that", "those", "the"), "over there, before a noun", "that"), // あの
         1000580L to Note(0, listOf("that", "that thing"), "over there"), // あれ
         1920240L to Note(0, listOf("which"), "before a noun"), // どの
+        // The audit's doubtful pairs, as Lesson Planner decided them (#1566): each says what sets it apart from the
+        // card that asks nearly the same (もう一度 and また, やっと and ついに, 大変 and 難しい, 帰る and 戻る, 考える and
+        // 思う, 嫌 and 嫌い, ええ and はい, 玄関 and 入口, 家庭 and 家族, おめでとうございます and おめでとう).
+        2005860L to Note(0, listOf("once more", "again"), "one more time"), // もう一度
+        1012800L to Note(0, listOf("at last", "finally"), "after a struggle"), // やっと
+        1415000L to Note(3, listOf("difficult", "hard", "challenging"), "a lot of work"), // 大変
+        1221270L to Note(0, listOf("to return"), "home"), // 帰る
+        1281020L to Note(0, listOf("to think (about, of)", "to think over"), "think it over", "to think"), // 考える
+        1589350L to Note(0, listOf("to think", "to consider", "to believe"), "have an opinion", "to think"), // 思う
+        1587610L to Note(0, listOf("disliking", "not wanting"), "I don't want to"), // 嫌
+        1001140L to Note(0, listOf("yes"), "softer"), // ええ
+        1263400L to Note(0, listOf("entrance", "front door", "entryway"), "of a house"), // 玄関
+        1192280L to Note(0, listOf("home", "household", "family"), "a household"), // 家庭
+        1001540L to Note(0, listOf("congratulations"), "polite"), // おめでとうございます
+        // Its first sense is "long (distance, length)", but the stories mean time as often ("長い時間").
+        1429750L to Note(0, listOf("long (distance, length)"), "in space or time", "long"), // 長い
     )
 }

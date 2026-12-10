@@ -7,7 +7,7 @@
     [["朝から、アレックスは、帰る準備をしている。", "Since morning, Alex had been getting ready to leave."], ["荷物には、木村さんのお酒も入っていて、重い。", "His bag was heavy, with Kimura-san's sake in it."], ["カナダの両親に、持って帰るお酒だ。", "It was for Alex to take home to his parents in Canada."]],
     [["店の仕事の前に、ミホも、早く来てくれた。", "Miho had come over early too, before work at the shop."], ["ケンタが、部屋から出た。", "Kenta came out of his room."], ["ミホ|「ケンタ、朝なのに、起きてる！」", "\"Kenta, you're up, and it's morning!\""]],
     [["ケンタ|「俺の手紙も、荷物に入れておいたよ。アレックスの両親に。」", "\"I put a letter in your bag too. To your parents.\""], ["ケンタ|「『アレックスは、いい大人です』って。」", "\"It says, 'Alex is a good grown-up.'\""], ["アレックス|「…ありがとう。」", "\"…Thanks.\""], ["ソラ|「僕も、みんなの写真を入れておきました。」", "\"I put in some photos of everyone too.\""]],
-    [["ユキは、静かにコーヒーを入れている。", "Yuki was quietly making coffee."], ["ユキ|「最後のコーヒー。」", "\"Your last coffee.\""], ["アレックス|「最後じゃないよ。また来るから。」", "\"It's not the last one. I'm coming back.\""], ["ユキ|「…今年の、最後。」", "\"…The last one this year.\""]],
+    [["ユキは、静かにコーヒーを入れている。", "Yuki was quietly making coffee.", {"senses": {"入れる": 7}}], ["ユキ|「最後のコーヒー。」", "\"Your last coffee.\""], ["アレックス|「最後じゃないよ。また来るから。」", "\"It's not the last one. I'm coming back.\""], ["ユキ|「…今年の、最後。」", "\"…The last one this year.\""]],
     [["アレックスは、カナダの冬のコートを着た。", "Alex put on his Canadian winter coat."], ["外は、風が冷たい。", "The wind outside was cold."]],
     [["ミホ|「ホテルじゃなくて、楽しかったでしょ？」", "\"More fun than a hotel, right?\""], ["アレックス|「うん。本当に、楽しかった。」", "\"Yeah. It was really fun.\""]],
     [["ケンタ|「でも、短かったね。」", "\"It went by fast, though.\""], ["アレックス|「うん、すごく短かった。」", "\"Yeah. Way too short.\""]],

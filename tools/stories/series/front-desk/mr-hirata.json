@@ -25,7 +25,7 @@
     [["堀田さん|「パンが好きでね。」", "\"It likes bread.\""], ["平田さん|「では、すぐに、パンを用意いたします。」", "\"Then I'll get some bread ready right away.\""], ["平田さんは、台所へ行った。", "Hirata-san went to the kitchen."]],
     [["フロントには、私と、堀田さんと、鳥が残った。", "That left me, Hotta-san and the bird at the desk."], ["鳥は、頭を少し横にして、私を見ている。", "The bird tilted its head a little and looked at me."]],
     [["「召し上がりますか！」", "\"Would you like to eat?\""]],
-    [["堀田さん|「ほら、もう覚えた。」", "\"See, it's learned it already.\""], ["堀田さん|「あなたより、早いね。」", "\"Faster than you.\""], ["チサト|「…はい。私も、頑張ります。」", "\"…Yes. I'll do my best too.\""]],
+    [["堀田さん|「ほら、もう覚えた。」", "\"See, it's learned it already.\""], ["堀田さん|「あなたより、早いね。」", "\"Faster than you.\"", {"senses": {"早い": 1}}], ["チサト|「…はい。私も、頑張ります。」", "\"…Yes. I'll do my best too.\""]],
     [["平田さんが、小さく切ったパンを持って、戻ってきた。", "Hirata-san came back with some bread cut into little pieces."], ["鳥は、うれしそうに、全部食べた。", "The bird happily ate every bit."], ["平田さんは、鳥にも、きれいに頭を下げた。", "Hirata-san gave the bird a neat bow, too."]],
     [["平田さん|「堀田様、鳥様は、よく召し上がりますね。」", "\"Mr. Hotta, the bird has a fine appetite.\""], ["堀田さん|「うん。家より、ここのパンのほうが好きみたいだ。」", "\"Yeah. It seems to like the bread here better than at home.\""]],
     [["昼に、シンゴが来た。", "Shingo came in at noon."], ["シンゴ|「どうだった？平田さん。」", "\"How was it? Hirata-san?\""], ["チサト|「…すごかった。今日は、鳥と一緒に、敬語を勉強した。」", "\"…Something else. Today I studied honorifics alongside a bird.\""]],

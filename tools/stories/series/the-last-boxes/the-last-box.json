@@ -17,7 +17,7 @@
     [["ホノカ|「……なるほど、ヨネさん。」", "\"…So that's it, Yone-san.\""]],
     [["ホノカは、少し泣いて、それから笑った。", "Honoka cried a little, then laughed."]],
     [["午後、ホノカは、黒い傘を持って、ウメさんの家に行った。", "In the afternoon, Honoka took the black umbrella to Ume-san's house."]],
-    [["ホノカ|「ウメさん、傘を返しに来ました。」", "\"Ume-san, I've come to give back your umbrella.\""], ["ウメ|「もう？早いね。」", "\"Already? That was quick.\""], ["ウメ|「入って。ヨネちゃんの話、たくさんあるよ。」", "\"Come in. I've got lots of stories about Yone-chan.\""]],
+    [["ホノカ|「ウメさん、傘を返しに来ました。」", "\"Ume-san, I've come to give back your umbrella.\""], ["ウメ|「もう？早いね。」", "\"Already? That was quick.\"", {"senses": {"早い": 1}}], ["ウメ|「入って。ヨネちゃんの話、たくさんあるよ。」", "\"Come in. I've got lots of stories about Yone-chan.\""]],
     [["その日、ホノカは、夜までウメさんと話した。", "That day, Honoka talked with Ume-san until it got dark."]],
     [["帰るとき、外は、また雨だった。", "When she went to leave, it was raining again."]],
     [["ウメ|「はい、傘。また貸すよ。」", "\"Here, the umbrella. I'll lend it to you again.\""], ["ウメ|「たまに、返しに来てね。」", "\"Come and give it back now and then.\""], ["ホノカ|「……はい。また、返しに来ます。」", "\"…Okay. I'll come and give it back again.\""]],

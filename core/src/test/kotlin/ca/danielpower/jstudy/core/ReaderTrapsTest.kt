@@ -386,9 +386,9 @@ class ReaderTrapsTest {
         Case("何でもいい。", "何でも", "何でも", "なんでも", "なんでも"),
         Case("何でもない。", "何でも", "何でも", "なんでも", "なんでも"),
         Case("なにか食べる？", "なにか", "なにか", "なにか", "なにか"),
-        // 早く on its own is the adverb "early, soon"; before ない or なる it's 早い's form.
-        Case("早く起きた。", "早く", "早く", "はやく", "はやく"),
-        Case("早くして！", "早く", "早く", "はやく", "はやく"),
+        // 早く on its own is the adverb "early, soon", learned as 早い (#1566); before ない or なる it's 早い's form.
+        Case("早く起きた。", "早く", "早い", "はやく", "はやく"),
+        Case("早くして！", "早く", "早い", "はやく", "はやく"),
         Case("早くない。", "早くない", "早い", "はやくない", "はやい", "nai"),
         Case("早くなった。", "早く", "早い", "はやく", "はやい", "naru"),
         // よかったら opening a sentence is "if you like"; after a noun it's 良い and ～たら.

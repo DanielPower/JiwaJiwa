@@ -42,10 +42,11 @@ object LearnedAs {
         1605820L to Word(2820690, "いい", conjugates = true), // 良い (良い一日, よかった), learned as いい
         2846738L to Word(1577100, "何", "なに"), // 何 read なん (何人も), learned as 何
         1500100L to Word(2220600, "お風呂", "おふろ"), // 風呂 (風呂、空いたよ), learned as お風呂, the stories' usual word (#1564)
+        1400150L to Word(1404975, "早い", "はやい"), // 早く (早く起きた), learned as 早い "early; soon", whose adverb form it is (#1566)
     )
 
     /** The JLPT level of each of [WORDS]' own entries: what the reading level would otherwise fill in. */
-    val LEVELS: Map<Long, Int> = mapOf(1163400L to 5, 1430620L to 5, 1163700L to 5, 1523060L to 5, 2133750L to 5, 1605820L to 5, 2846738L to 5, 1500100L to 5)
+    val LEVELS: Map<Long, Int> = mapOf(1163400L to 5, 1430620L to 5, 1163700L to 5, 1523060L to 5, 2133750L to 5, 1605820L to 5, 2846738L to 5, 1500100L to 5, 1400150L to 5)
 
     /** Whether [id] is an entry learned as another, so never a card or a word to fill in of its own. */
     fun has(id: Long?) = id != null && id in WORDS
