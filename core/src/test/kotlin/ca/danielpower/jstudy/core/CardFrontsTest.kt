@@ -5,18 +5,33 @@ import kotlin.test.assertEquals
 
 /** An English → Japanese card is asked by its English alone, so two cards that ask the same can't be told apart. */
 class CardFrontsTest {
-    @Test
-    fun `no two foundation cards ask the same English`() {
-        val tools = BundledStories.tools()
-        val words = tools.catalog.chapters
+    private val tools by lazy { BundledStories.tools() }
+
+    /** Each foundation word's id, with the spelling it's first written in. */
+    private val words by lazy {
+        tools.catalog.chapters
             .filter { it.first.kind == StoryKind.FOUNDATION }
             .flatMap { tools.text.getValue(it.second.story.id).flatten() }
             .filter { it.counts }
             .mapNotNull { w -> w.wordId?.let { it to w.lemma } }
             .distinctBy { it.first }
+    }
+
+    @Test
+    fun `no two foundation cards ask the same English`() {
         val shared = words.groupBy { tools.cardQuestion(it.first) }
             .filterValues { it.size > 1 }
             .map { (front, cards) -> "$front: " + cards.joinToString { "${it.second} ${it.first}" } }
         assertEquals("", shared.joinToString("\n"), "foundation cards sharing an English front (see SenseNotes)")
+    }
+
+    /** A Japanese → English card shows the word alone once its furigana fades (#1546: 家 is いえ and うち). */
+    @Test
+    fun `foundation cards written with the same kanji each have a note`() {
+        val bare = words.filter { (_, lemma) -> lemma.any(Kanjis::isKanji) }
+            .groupBy({ it.second }, { it.first })
+            .filterValues { ids -> ids.size > 1 && ids.none { tools.cardQuestion(it).startsWith("counter for") } }
+            .filterValues { ids -> ids.any { it !in SenseNotes.byWord } }
+        assertEquals(emptyMap(), bare, "foundation cards written alike, with nothing to tell them apart (see SenseNotes)")
     }
 }

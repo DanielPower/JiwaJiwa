@@ -15,6 +15,9 @@ package ca.danielpower.jstudy.core
  * So do お願いします and お願い (#1432), both "please" on a card: one is polite, one casual. And so does
  * every other pair of foundation cards that would ask the same English (#1442), which `CardFrontsTest` holds to.
  *
+ * The two words written 家 look alike once furigana fades (#1546), so each says whose house it is. いえ's
+ * keeps "home": the stories say 家に帰る with it.
+ *
  * 休み's is for plainer English (#1452): the stories mean a day off, which the dictionary's "vacation;
  * holiday; absence" doesn't say.
  */
@@ -101,6 +104,9 @@ object SenseNotes {
         1001830L to Note(0, listOf("older brother", "elder brother"), "usually someone else's"), // お兄さん
         1307630L to Note(0, listOf("older sister", "elder sister"), "usually my own"), // 姉
         1001990L to Note(0, listOf("older sister", "elder sister"), "usually someone else's"), // お姉さん
+        // Both written 家 (#1546).
+        1191740L to Note(0, listOf("one's house", "one's home", "one's family"), "one's own", "home; family"), // 家 うち
+        1191730L to Note(0, listOf("house", "residence", "dwelling", "home"), "any house", "house; home"), // 家 いえ
         // The sense the stories pin for cards (#1452).
         1227500L to Note(1, listOf("vacation", "holiday", "absence"), "from work or school", "day off; holiday; break"), // 休み
         // お名前 is only ever someone else's (#1168).
