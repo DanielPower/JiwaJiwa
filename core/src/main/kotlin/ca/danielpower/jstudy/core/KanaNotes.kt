@@ -10,10 +10,11 @@ package ca.danielpower.jstudy.core
  * rather than not practised, since a kana met in practice a day or two
  * before is still slow to read.
  */
-enum class KanaNote(val id: String, val kana: List<String>) {
-    WA("wa", listOf("は")),
+enum class KanaNote(val id: String, val kana: List<String>, internal val topic: String? = null) {
+    /** [topic] is the grammar lesson that says how the kana's said, so the note isn't needed straight after it (#1466). */
+    WA("wa", listOf("は"), topic = "wa"),
     E("e", listOf("へ")),
-    O("o", listOf("を")),
+    O("o", listOf("を"), topic = "wo"),
     SMALL_TSU("small-tsu", listOf("っ", "ッ")),
     ;
 
@@ -48,7 +49,7 @@ enum class KanaNote(val id: String, val kana: List<String>) {
     }
 }
 
-/** A kana note to show after paragraph [p] of a chapter; no [text] when the chapter's own note already says it. */
+/** A kana note to show after paragraph [p] of a chapter; no [text] when its own note or lesson already says it. */
 data class KanaNoteAt(val note: KanaNote, val p: Int, val text: String?)
 
 object KanaNotes {
@@ -57,8 +58,10 @@ object KanaNotes {
      * note whose kana isn't clear for you yet ([learning], [KanaState.unclear]), at the first
      * paragraph of [paragraphs] that uses one, unless [shown] (each note's
      * id with the chapter it was shown in) gives another chapter. A note the
-     * chapter's own [notes] already give is left to them, with no text. Save
-     * every note returned as shown in [chapter], so later chapters don't repeat them.
+     * chapter's own [notes] already give is left to them, with no text, as is
+     * one whose grammar lesson you read just before this chapter
+     * ([grammarFirst], as [GrammarFirst] saves it). Save every note returned
+     * as shown in [chapter], so later chapters don't repeat them.
      */
     fun pick(
         paragraphs: List<List<ReadingWord>>,
@@ -66,6 +69,7 @@ object KanaNotes {
         shown: Map<String, String>,
         chapter: String,
         notes: List<String> = emptyList(),
+        grammarFirst: Map<String, String> = emptyMap(),
     ): List<KanaNoteAt> = KanaNote.entries.mapNotNull { note ->
         if (shown[note.id].let { it != null && it != chapter }) return@mapNotNull null
         for ((p, words) in paragraphs.withIndex()) {
@@ -73,7 +77,8 @@ object KanaNotes {
                 val k = note.find(words, i) ?: continue
                 if (k !in learning) continue
                 val told = note.told
-                return@mapNotNull KanaNoteAt(note, p, if (told != null && notes.any { told in it }) null else note.text(k, words, i))
+                val said = note.topic?.let { grammarFirst[it] } == chapter || told != null && notes.any { told in it }
+                return@mapNotNull KanaNoteAt(note, p, if (said) null else note.text(k, words, i))
             }
         }
         null

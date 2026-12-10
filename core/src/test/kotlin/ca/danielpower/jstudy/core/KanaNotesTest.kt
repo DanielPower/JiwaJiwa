@@ -68,6 +68,43 @@ class KanaNotesTest {
         assertEquals(listOf("を is said o, like お. It's only used as a particle."), notes.map { it.text })
     }
 
+    // As the first chapters write them: 下北沢は in Arrival 5, 食券を買う in Ramen Night 1.
+    private val tokyo = listOf(listOf(word("下北沢", "しもきたざわ"), topic))
+    private val ticketMachine = listOf(listOf(word("食券", "しょっけん"), word("を"), word("買う", "かう")))
+
+    @Test
+    fun `Arrival 5 has no は note for a learner from zero, who has just read its lesson`() {
+        val fromZero = KanaState(KanaKnown.NONE, emptyMap())
+        val notes = KanaNotes.pick(tokyo, fromZero.unclear, emptyMap(), "arrival/tokyo", grammarFirst = mapOf("wa" to "arrival/tokyo"))
+        // Still returned, so it counts as shown and no later chapter gives it.
+        assertEquals(listOf(KanaNoteAt(KanaNote.WA, 0, null)), notes)
+    }
+
+    @Test
+    fun `Ramen Night 1 has no を note for a learner from zero, who has just read its lesson`() {
+        val fromZero = KanaState(KanaKnown.NONE, emptyMap())
+        val first = mapOf("wa" to "arrival/tokyo", "wo" to "ramen-night/the-ticket-machine")
+        val notes = KanaNotes.pick(ticketMachine, fromZero.unclear, mapOf("wa" to "arrival/tokyo"), "ramen-night/the-ticket-machine", grammarFirst = first)
+        assertEquals(listOf(KanaNoteAt(KanaNote.O, 0, null)), notes)
+    }
+
+    @Test
+    fun `a learner who met は without its lesson still gets the note`() {
+        // A reading level marks the topic seen with no lesson, so it's in no chapter's name.
+        val notes = KanaNotes.pick(tokyo, learning, emptyMap(), "arrival/tokyo", grammarFirst = emptyMap())
+        assertEquals(listOf("は is ha; as a particle it's said wa."), notes.map { it.text })
+    }
+
+    @Test
+    fun `a chapter read before the は or を lesson still gets the note`() {
+        val later = mapOf("wa" to "arrival/tokyo", "wo" to "ramen-night/the-ticket-machine")
+        val notes = KanaNotes.pick(tokyo + ticketMachine, learning, emptyMap(), "a/one", grammarFirst = later)
+        assertEquals(
+            listOf("は is ha; as a particle it's said wa.", "を is said o, like お. It's only used as a particle."),
+            notes.map { it.text },
+        )
+    }
+
     @Test
     fun `し, ち and つ get no note, as their set's intro says how they're said`() {
         assertTrue(KanaNotes.pick(listOf(listOf(word("すし"), word("あつい"), word("ちいさい"))), learning, emptyMap(), "a/one").isEmpty())

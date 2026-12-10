@@ -205,7 +205,7 @@ internal class ChapterReader(
             // A sequence: the pass stops as soon as it can, and only the chapters it reaches are parsed.
             KanaNotes.shownBefore(read.map { (s, c) -> Triple(c.id, text(s.pathId), c.notes.map { n -> n.text }) }, kana.unclear)
         }
-        val picked = KanaNotes.pick(paragraphs, kana.unclear, shown, chapter.id, chapter.notes.map { it.text })
+        val picked = KanaNotes.pick(paragraphs, kana.unclear, shown, chapter.id, chapter.notes.map { it.text }, paths.grammarFirst())
         val toSave = if (saved == null || picked.any { it.note.id !in shown }) {
             KanaNotesSave(from = saved, to = KanaNotes.format(shown + picked.associate { it.note.id to chapter.id }))
         } else null
