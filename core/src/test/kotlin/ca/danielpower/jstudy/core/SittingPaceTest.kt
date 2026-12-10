@@ -17,6 +17,23 @@ class SittingPaceTest {
     private val kana = KanaCounts(new = 0, check = 40, clear = 0, total = 105)
 
     @Test
+    fun `cards the sitting takes ahead add their answers to the time, not to the words`() {
+        val sure = SittingPace.DEFAULT.copy(cardSeconds = 60.0, cardMisses = 0.0)
+        val due = CardsDue(fresh = 2, settled = 3)
+        val both = due.copy(ahead = CardsDue(fresh = 1, stepped = 1))
+        assertEquals(5, both.words)
+        // 2 × 2 + 3 answers due, then 2 + 1 ahead.
+        assertEquals(7, sure.minutes(null, due.words, due))
+        assertEquals(10, sure.minutes(null, both.words, both))
+    }
+
+    @Test
+    fun `a sitting with no cards due never starts on the ones coming due`() {
+        val sure = SittingPace.DEFAULT.copy(cardSeconds = 60.0, cardMisses = 0.0)
+        assertEquals(0.0, sure.seconds(null, 0, CardsDue(ahead = CardsDue(fresh = 4))))
+    }
+
+    @Test
     fun `with too few answers to go by, the default pace counts misses and each card's learning steps`() {
         val pace = SittingPace.measure(emptyList(), emptyList())
         assertEquals(SittingPace.DEFAULT, pace)

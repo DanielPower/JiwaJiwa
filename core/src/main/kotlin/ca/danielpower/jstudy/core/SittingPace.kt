@@ -24,11 +24,14 @@ data class SittingPace(
 
     /**
      * Seconds for a sitting of [kana] and then [words] cards due, when only their count is known: each
-     * answered as often as [cards]' share says, else as a card past its learning steps.
+     * answered as often as [cards]' share says, else as a card past its learning steps. A sitting that
+     * gets to cards takes the ones coming due too ([CardsDue.ahead], #1635), so they're counted on top;
+     * with no [words] it never starts on cards, and they're left out.
      */
     fun seconds(kana: KanaCounts?, words: Int, cards: CardsDue = CardsDue()): Double {
         val perWord = if (cards.words > 0) cardAnswers(cards) / cards.words else settled(cardMisses)
-        return kanaSeconds(kana) + words * perWord * cardSeconds
+        val ahead = if (words > 0) cards.ahead?.let(::cardAnswers) ?: 0.0 else 0.0
+        return kanaSeconds(kana) + (words * perWord + ahead) * cardSeconds
     }
 
     /** [seconds] in whole minutes, rounded up and at least one. */
@@ -183,11 +186,12 @@ data class SittingPace(
 }
 
 /**
- * The word cards a sitting opens with, by where each is in its learning steps: [fresh] (new, or at the first
+ * The word cards due, by where each is in its learning steps: [fresh] (new, or at the first
  * step: a word a chapter started yesterday), [stepped] (past the first step) and [settled] (past its steps,
- * or relearning: one Right and it's done).
+ * or relearning: one Right and it's done). [ahead] are the learning cards not due yet that a sitting takes
+ * as well ([StudySession.LEARN_AHEAD_MILLIS]): they're in its time but not in [words], the due count (#1297).
  */
-data class CardsDue(val fresh: Int = 0, val stepped: Int = 0, val settled: Int = 0) {
+data class CardsDue(val fresh: Int = 0, val stepped: Int = 0, val settled: Int = 0, val ahead: CardsDue? = null) {
     val words get() = fresh + stepped + settled
 }
 
