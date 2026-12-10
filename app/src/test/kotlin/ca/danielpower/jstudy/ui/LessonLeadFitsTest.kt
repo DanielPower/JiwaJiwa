@@ -80,11 +80,11 @@ class LessonLeadFitsTest {
     }
 
     @Test
-    fun `at text size 2 every lesson's first sentence shows on the first screen, but two that are the whole summary`() {
+    fun `at text size 2 every lesson's first sentence shows on the first screen, but one that is the whole summary`() {
         val places = measure(2f)
         val misses = places.filter { it.sentenceBottom > it.fold }
         assertEquals("first sentences under the fold", ONE_LONG_SENTENCE, misses.map { it.id }.toSet())
-        // Those two still show their first lines, which say what the forms are for, above the fold.
+        // It still shows its first lines, which say what the forms are for, above the fold.
         for (place in misses) assertTrue("${place.name}: ${place.fold - place.summaryTop} dp of summary", place.fold - place.summaryTop >= FIRST_LINES)
     }
 
@@ -170,10 +170,10 @@ class LessonLeadFitsTest {
         const val FIRST_LINES = 150f
 
         /**
-         * Lessons whose summary is one long sentence, taller at 2.0 than the room under the pane: ～てくれる / ～てあげる /
-         * ～てもらう and ～始める / ～続ける / ～終わる. Splitting their summaries is the lesson text's call, not the layout's.
+         * A lesson whose summary is one long sentence, taller at 2.0 than the room under the pane: ～始める / ～続ける /
+         * ～終わる. Splitting its summary is the lesson text's call, not the layout's.
          */
-        val ONE_LONG_SENTENCE = setOf("te-kureru", "hajimeru")
+        val ONE_LONG_SENTENCE = setOf("hajimeru")
         val ABBREVIATIONS = setOf("e.g.", "i.e.", "etc.")
     }
 }

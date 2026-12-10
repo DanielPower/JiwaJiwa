@@ -828,16 +828,17 @@
     ]
   },
   {
-    "id": "te-kureru", "title": "～てくれる / ～てあげる / ～てもらう", "title_en": "Doing for someone", "points": ["te-kureru", "te-ageru", "te-morau"], "early": true,
-    "summary": "～てくれる, ～てあげる and ～てもらう say who a favor is for: 作ってくれた, someone made it for me; 作ってあげた, I made it for someone; 作ってもらった, I had someone make it.",
+    "id": "te-kureru", "title": "～てくれる / ～てもらう / ～てあげる", "title_en": "Doing for someone", "points": ["te-kureru", "te-ageru", "te-morau"], "early": true,
+    "summary": "～てくれる says someone did something for me: 見てくれた, they watched it for us. ～てもらう says I got someone to do it: 撮ってもらった. ～てあげる goes the other way: 作ってあげた, I made it for someone.",
     "parts": [
-      ["下北沢のライブハウスが、祭りの動画を見てくれた！", "A live house in Shimokitazawa watched our festival video!"],
-      ["ソラに、コーヒーを入れてあげた。", "I made Sora a coffee."],
-      "～てくれる: someone does something for me, or my side, with a little thanks. ～てあげる goes the other way: I do something for someone else.",
+      ["下北沢のライブハウスが、祭りの動画を見てくれた！", "A live house in Shimokitazawa took the time to watch our festival video!"],
+      "～てくれる: someone does something for me, or my side, with a little thanks.",
       ["ケンタに、写真を撮ってもらった。", "I got Kenta to take a photo."],
-      "～てもらう looks at the same favor from my side: I get it done. The one who does it takes に."
+      "～てもらう looks at the same favor from my side: I get someone to do it. The one who does it takes に."
     ],
     "more": [
+      "～てあげる goes the other way: I do something for someone else.",
+      ["ソラに、コーヒーを入れてあげた。", "I made Sora a coffee."],
       "Said to the person's face, ～てあげる can sound like a big favor, so people often say just 入れるよ instead.",
       "To ask for a favor: 撮ってもらってもいい？, could you take it for me?"
     ]
@@ -859,15 +860,16 @@
   },
   {
     "id": "noni", "title": "～のに", "title_en": "Even though", "points": ["noni"], "early": true,
-    "summary": "のに joins two things where the second isn't what you'd expect: 練習したのに、うまくできなかった, I practiced, and still it didn't go well.",
+    "summary": "のに joins two things where the second isn't what you'd expect: 練習したのに、うまくできなかった, I practiced, and still it didn't go well. Ending a sentence, it's a sigh.",
     "parts": [
+      ["チラシ、たくさん渡したのに…", "And we handed out so many flyers…"],
+      "At the end of a sentence, のに is a sigh about what should have happened, with the rest left unsaid.",
       ["冬なのに、ソラの顔に、汗。", "Even though it's winter, Sora's face is sweaty."],
       "のに goes after a plain verb or adjective. A noun or な word takes な first: 休みなのに, even though it's a day off. It carries a feeling: surprise, disappointment, sometimes a complaint.",
-      ["練習したのに、うまく歌えなかった。", "Even though I practiced, I couldn't sing it well."],
-      ["見たかったのに。", "And I wanted to see it, too."],
-      "At the end of a sentence, のに is a sigh about what should have been, with the rest left unsaid."
+      ["練習したのに、うまく歌えなかった。", "Even though I practiced, I couldn't sing it well."]
     ],
     "more": [
+      ["見たかったのに。", "And I wanted to see it, too."],
       "Compare ～けど: it just says \"but\"; ～のに says it went against what should have happened. Unlike ～けど, ～のに can't lead into a request, a suggestion or a plan: not 雨なのに、行こう, but 雨だけど、行こう."
     ]
   },

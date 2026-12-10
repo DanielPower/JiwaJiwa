@@ -1,5 +1,5 @@
 {
-  "title": "The box",
+  "title": "Sora: The box",
   "plot": "Alex messages Sora alone: the box marked 'ticket' is full and he's bought a plane ticket to Tokyo for the day of the show. Sora promises to keep it secret, and the next morning Yuki won't wake up.",
   "senses": {"守る": 2},
   "paragraphs": [
@@ -11,7 +11,7 @@
     [["アレックス|「やっと、お金ができた。」", "\"I finally have enough.\""]],
     [["アレックス|「飛行機のチケット、買った。」", "\"I bought a plane ticket.\""]],
     [["ソラ|「…飛行機！？どこの！？」", "\"…A plane?! To where?!\""], ["アレックス|「東京！」", "\"Tokyo!\""]],
-    [["アレックス|「ライブの日の午前十一時に、東京に来る。」", "\"I land in Tokyo at eleven in the morning, the day of the show.\""]],
+    [["アレックス|「ライブの日の午前十一時に、東京に着く。」", "\"I land in Tokyo at eleven in the morning, the day of the show.\""]],
     [["ソラ|「本当に！？仕事は！？」", "\"Really?! What about work?!\""]],
     [["アレックス|「店の休みの日と、週末。三日だけ。」", "\"The shop's day off, plus the weekend. Just three days.\""]],
     [["アレックス|「母は、『箱のチケットは、日本のチケットだったの！』って笑ってた。」", "\"Mom laughed: 'So the ticket in the box was a ticket to Japan!'\""]],
@@ -29,7 +29,7 @@
     [["ソラ|「僕が、駅で待ってる。一緒に歩こう。」", "\"I'll wait at the station. We'll walk there together.\""]],
     [["アレックス|「ありがとう！」", "\"Thanks!\""], ["アレックス|「あと、ユキは、大丈夫？」", "\"And is Yuki okay?\""]],
     [["ソラ|「…毎晩、遅くまで練習してる。」", "\"…She's practicing late every night.\""], ["ソラ|「今日も、休まないって。」", "\"She says she's not taking a day off today either.\""]],
-    [["アレックス|「俺は、ユキの歌を聞きに行くのに、ユキの声がなかったら、困る！」", "\"I'm flying all that way to hear her sing. It'll be a problem if she's got no voice!\""]],
+    [["アレックス|「俺は、ユキの歌を聞きに、東京まで行くんだよ！」", "\"I'm going all the way to Tokyo to hear her sing!\""], ["アレックス|「ユキの声が出なかったら、困る！」", "\"If her voice is gone, that's a problem!\""]],
     [["ソラ|「…僕も、困る。」", "\"…It'll be a problem for me too.\""]],
     [["ソラ|「ユキさんに、『休んで』って言う。」", "\"I'll tell her to take a break.\""]],
     [["アレックス|「言ってあげて。ソラは、ユキの家族みたいだから。」", "\"Tell her for me. You're like family to her.\""]],
