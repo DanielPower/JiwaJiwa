@@ -237,6 +237,13 @@ Study and scheduling:
   foundation cards with one front), the two words written 家 (うち "home;
   family (one's own)", いえ "house; home (any house)", #1546), and 休み, whose dictionary English
   doesn't say "day off" ("day off; holiday; break (from work or school)", #1452),
+  and the pairs the foundation card audit found (#1566): parents (父 "father
+  (usually my own)", お父さん "father; dad (anyone's)"), politeness (みんな
+  "(everyday)", 皆さん "(polite)"), counting (一つ "one (counting things)",
+  apart from 一 "one; 1"), この, その, あの and どの "(before a noun)",
+  distance with register (あっち "that way; over there (casual)", そちら
+  "that direction (polite; near you)"), 暑い "hot (weather)" and 細い
+  "thin; slender (long and slim)", not "narrow", which 狭い asks,
   unless a
   chapter pins one gloss, shown as pinned both ways (浴びる "to dash over
   oneself (e.g. water)", `stories/glosses.json`, #768); the word's

@@ -104,6 +104,26 @@ class SenseNotesTest {
     }
 
     @Test
+    fun `the card audit's pairs ask apart`() {
+        // Skipped without the built dictionary, as StoryPathTest is. Each front as an English → Japanese card asks it (#1566).
+        BundledStories.tools().let { tools ->
+            val fronts = mapOf(
+                1497610L to "father (usually my own)", // 父
+                1002590L to "father; dad (anyone's)", // お父さん
+                1582920L to "this (before a noun)", // この
+                1006830L to "that (near you, before a noun)", // その
+                1611020L to "why; what for (casual)", // なんで
+                1483185L to "that way; over there (casual)", // あっち
+                1006780L to "that direction (polite; near you)", // そちら
+                1343460L to "hot (weather)", // 暑い
+                1295510L to "thin; slender (long and slim)", // 細い
+                1160820L to "one (counting things)", // 一つ
+            )
+            for ((id, front) in fronts) assertEquals(front, tools.cardQuestion(id), "word $id")
+        }
+    }
+
+    @Test
     fun `each note leads with its sense's glosses in the dictionary`() {
         // Skipped without the built dictionary, as StoryPathTest is.
         BundledStories.tools().let { tools ->
