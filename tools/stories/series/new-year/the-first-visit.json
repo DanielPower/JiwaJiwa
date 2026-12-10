@@ -21,7 +21,7 @@
     [["ソラ|「この箱に、お金を入れます。」", "\"You put money in this box.\""]],
     [["アレックス|「…あ。」", "\"…Oh.\""], ["アレックス|「お金、家に忘れた。」", "\"I left my money at home.\""]],
     [["ユキは、何も言わないで、アレックスにお金を貸した。", "Without a word, Yuki lent Alex a coin."], ["小さくて、軽いお金だ。", "A small, light coin."]],
-    [["アレックス|「ありがとう。」", "\"Thanks.\""], ["アレックス|「また、箱にお金を入れるね。」", "\"Me, putting money in a box again.\""], ["ユキは、ちょっと笑った。", "Yuki smiled a little."]],
+    [["アレックス|「ありがとう。」", "\"Thanks.\""], ["アレックス|「また、箱にお金を入れるね。」", "\"Me, putting money in a box again.\""], ["アレックス|「カナダの、チケットの箱みたいだ。」", "\"Like my ticket box back in Canada.\""], ["ユキは、ちょっと笑った。", "Yuki smiled a little."]],
     [["みんなで、箱にお金を入れて、お願いをした。", "They all put their coins in the box and made their wishes.", {"senses": {"お願い": "wish"}}], ["静かな時間だ。", "A quiet moment."]],
     [["それから、ダイチが大きな声で聞いた。", "Then Daichi asked loudly,"], ["ダイチ|「何をお願いした？俺は、三つ！」", "\"What did you wish for? I made three!\"", {"senses": {"お願いした": "wish"}}]],
     [["リン|「…多い。私は、言わない。」", "\"…That's a lot. I'm not telling.\""], ["ケンタ|「俺は、肉。」", "\"Meat.\""], ["ミホ|「ケンタ、いつも肉じゃん！お願いの意味がない！」", "\"It's always meat with you, Kenta! That's not what a wish is for!\"", {"senses": {"お願い": "wish"}}]],
