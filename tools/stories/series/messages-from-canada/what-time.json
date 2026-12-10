@@ -6,6 +6,7 @@
     [["ミホ|「おはよう？こっちは、夜だよ！」", "\"Good morning? It's night here!\""]],
     [["ソラ|「アレックスさん、カナダは今、何時？」", "\"Alex, what time is it in Canada now?\""]],
     [["アレックス|「朝の九時。」", "\"Nine in the morning.\""]],
+    {"note": "九 is said kyuu when you count, but ku before 時: 九時 is nine o'clock."},
     [["ミホ|「東京は、夜の十時だよ。」", "\"It's ten at night in Tokyo.\""]],
     [["ケンタ|「日本のほうが、十三時間早い。」", "\"Japan's thirteen hours ahead.\""]],
     {"note": "Numbers past ten are built from parts: 十三 is 十 and 三, ten and three, so thirteen. A number before 十 multiplies it: 三十 is thirty."},

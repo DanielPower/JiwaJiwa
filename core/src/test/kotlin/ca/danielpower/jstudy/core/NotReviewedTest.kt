@@ -63,8 +63,8 @@ class NotReviewedTest {
     @Test
     fun `a level's count leaves out its words never reviewed and those learned as another`() {
         // あ, and 一緒, すぐに, 一人で, 本当 and よろしくお願いします, learned as 一緒に, すぐ, 一人, 本当に and よろしく (#1362),
-        // and 良い and なん, learned as いい and 何 (#1442).
-        assertEquals(mapOf(5 to 805, 4 to 579), NotReviewed.counted(mapOf(5 to 813, 4 to 579)))
+        // 良い and なん, learned as いい and 何 (#1442), and 風呂, learned as お風呂 (#1564).
+        assertEquals(mapOf(5 to 804, 4 to 579), NotReviewed.counted(mapOf(5 to 813, 4 to 579)))
     }
 
     @Test
