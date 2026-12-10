@@ -337,6 +337,8 @@
   },
   {
     "id": "janai", "title": "～じゃない", "title_en": "Isn't", "points": ["janai"],
+    "unmet": ["仕事でもない"],
+    "unmet_why": "でもない is shown whole for its form; ない as a word of its own comes later.",
     "summary": "～じゃない after a noun or な word is the plain \"isn't\": 最後じゃない, it's not the last. Said with a rise, it asks \"isn't it?\".",
     "parts": [
       ["最後じゃないです。", "It's not my last."],
@@ -352,7 +354,8 @@
       ]
     },
     "more": [
-      "An い word's \"not\" is ～くない, not ～じゃない: 寒くない."
+      "An い word's \"not\" is ～くない, not ～じゃない: 寒くない.",
+  "With も, ～でもない says \"isn't … either\": 仕事でもない, it isn't work either."
     ]
   },
   {
@@ -477,6 +480,7 @@
     ],
     "more": [
       "Friends often drop the も: 飲んでいい？, can I have some?",
+  "After a noun it's でもいい, often just でいい: これでいい, this is fine.",
       "Friends shorten ～ては to ～ちゃ, and say ～ちゃだめ for \"you mustn't\"."
     ]
   },
@@ -2438,7 +2442,7 @@
         "私にとっては、仕事ですけど。",
         "To me, it's a job."
       ],
-      "It isn't the \"for\" of doing something for someone. That's ～のために: 家族のために働く, I work for my family."
+      "It isn't the \"for\" of doing something for someone. It says whose view it is: 私にとって、家族が一番大事, for me, family comes first."
     ],
     "more": [
       "It's for what something is or how it seems to someone: 子供にとって難しい, hard for a child."

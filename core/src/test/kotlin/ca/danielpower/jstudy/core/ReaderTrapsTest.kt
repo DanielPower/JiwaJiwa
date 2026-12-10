@@ -84,6 +84,8 @@ class ReaderTrapsTest {
         Case("それはよくないよ。", "よくない", "いい", "よくない", "よい", "nai"),
         Case("いいじゃありませんか。", "いい", "いい", "いい", "いい"),
         // だけじゃない and だけじゃありません: だけ and the negative of だ, plain or polite.
+        // で between a noun and また is the particle, not だ's ～て (#1590).
+        Case("帰って、部屋でまたベースを弾いた。", "で", "で", "で", null, "de"),
         Case("ゲームだけじゃない。", "じゃない", "じゃ", "じゃない", null, "janai"),
         Case("ゲームだけじゃありません。", "じゃありません", "じゃ", "じゃありません", null, "janai"),
         Case("ゲームだけじゃありません。", "だけ", "だけ", "だけ", null, "dake"),

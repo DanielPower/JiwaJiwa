@@ -753,6 +753,20 @@ internal object TokenRepairs {
                 null
             }
         },
+        // で between a place or thing and a verb, adverb or また (部屋でまた弾いた) is the particle, "in, at, with", not
+        // だ's ～て, which the tokenizer reads before また: "it's a room, and" says nothing there (#1590). A な word
+        // (静かで), 中 (仕事中で) and a pause (、) keep だ's.
+        Repair("で between a noun and a verb", "帰って、部屋でまたベースを弾いた。") {
+            val prev = prev
+            val next = next
+            if (t.surface == "で" && t.pos == "助動詞" && t.type == "特殊・ダ" && prev?.pos == "名詞" && prev.pos2 in setOf("一般", "固有名詞", "代名詞") &&
+                next?.pos in setOf("動詞", "副詞", "接続詞")
+            ) {
+                Morpheme("で", "助詞", "格助詞", "一般", "*", "*", "で", "で")
+            } else {
+                null
+            }
+        },
         // 方 after あの, この, その or どの is a person (あの方), not ～のほう.
         Repair("方 after あの", "あの方は先生です。") {
             val prev = prev

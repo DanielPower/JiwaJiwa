@@ -62,6 +62,8 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         MAIN_LINE("main-line"),
         LESSON_WORDS("lesson-words-why", "lesson-words", "lesson-words-unused", "lesson-words-pending"),
         LEAD_POINT("lead-point", "lead-point-put-off"),
+        LESSON_POINTS("lesson-points"),
+        TAGS("tag-de-as-te", "tag-deii-as-te", "tag-node-as-n-desu", "tag-ii-as-te", "tag-temasu-as-te", "tag-de-mo-nai", "tag-demo-in-te", "tag-opening", "tag-noni-after-noun"),
         PLAN("plan-file", "plan-n5-late", "plan-n4-early", "plan-lessons", "plan-ramp", "plan-known"),
         SOLVER("solver");
 
@@ -149,6 +151,8 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
     //   mainLineProblems    the main line alone, from nothing, each chapter within its allowance (#946)
     //   lessonWordProblems  lessons' words (after walkProblems, whose steps it reads)
     //   leadPointProblems   what a lesson shows of its lead lines
+    //   lessonPointProblems the grammar a lesson shows above More, met by the time it opens
+    //   tagProblems         grammar tags the text can't support (GrammarTags)
     //   planProblems        the zero-to-N5 plan (plan.json) along the foundation in path order (#1350)
     //   solverProblems      every chapter reached from knowing nothing
     init {
@@ -182,6 +186,12 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
         // A lesson can open before any chapter that uses its topic, led by that chapter's line (#575), so the
         // part above More explains every point a lead line uses, and promises nothing for later.
         group(Group.LEAD_POINT) { problems += leadPointProblems() }
+
+        // What a lesson shows before More is read before its chapter, so it uses no grammar a reader hasn't met (#1590).
+        group(Group.LESSON_POINTS) { problems += lessonPointProblems() }
+
+        // A tag the text can't support sends the word pane to the wrong lesson (#1590).
+        group(Group.TAGS) { problems += tagProblems() }
 
         // The plan Daniel approved for the first months (#1273), read along the path a learner takes, which no
         // story's own walk is: Kenta's First Job is read before The Band, but isn't on The Band's walk.
@@ -911,6 +921,52 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
                 }
             }.filterIsInstance<LessonPiece.English>().joinToString("") { it.text }
             if (PUT_OFF.containsMatchIn(put)) add(Problem("lead-point-put-off", t.page.id, "the part above More puts something off (\"${PUT_OFF.find(put)!!.value}\"); a lead line can use any point, so explain it up top"))
+        }
+    }
+
+    /**
+     * Grammar a lesson shows above More that a reader hasn't met when it opens (#1590): every point in its lines, and
+     * in the Japanese of its summary, notes and forms, is its own topic's, or one whose topic is met on every walk
+     * that brings the lesson in, before that chapter (for a library story, on the spine up to its `from`). What's
+     * under More may look ahead (～ました in the ～た lesson). A point in no topic is always fine.
+     */
+    private fun lessonPointProblems(): List<Problem> = buildList {
+        val topicOf = HashMap<String, GrammarTopic>()
+        for (t in catalog.grammar) for (p in t.points) topicOf.putIfAbsent(p, t)
+        val metBefore = HashMap<String, Set<String>>()
+        for (series in catalog.series) {
+            val walked = tools.walk(series)
+            for ((i, step) in walked.withIndex()) if (step.own) metBefore[step.chapter.story.id] = walked.getOrNull(i - 1)?.grammar.orEmpty()
+        }
+        fun met(id: String) = libraryOf[id]?.let { s -> tools.walk(s).lastOrNull { !it.own }?.grammar.orEmpty() } ?: metBefore.getValue(id)
+        for (t in catalog.grammar) {
+            val at = tools.introductions[t.id].orEmpty().filter { it in steps }
+            if (at.isEmpty()) continue
+            val known = at.map(::met).reduce { a, b -> a intersect b } + t.points
+            val text = tools.text.getValue(t.page.id)
+            val runs = tools.runs.getValue(Lessons.runsId(t))
+            val shown = Lessons.blocks(t).filter { !it.more }.flatMap { b ->
+                when (b) {
+                    is LessonBlock.Line -> listOf("its line" to text[b.p])
+                    is LessonBlock.Summary -> b.pieces.filterIsInstance<LessonPiece.Japanese>().map { "its summary" to runs[it.run] }
+                    is LessonBlock.Note -> b.pieces.filterIsInstance<LessonPiece.Japanese>().map { "a note" to runs[it.run] }
+                    is LessonBlock.Forms -> b.rows.flatMap { r -> r.cells.map { "its forms" to runs[it.run] } }
+                }
+            }
+            for ((where, words) in shown) {
+                val unmet = words.flatMap { w -> w.grammar.map { it.point.id } }.distinct().filter { it in topicOf && it !in known }
+                if (unmet.isEmpty()) continue
+                val jp = words.joinToString("") { it.surface }
+                add(Problem("lesson-points", t.page.id, "$jp in $where, above More, uses " + unmet.joinToString { "$it (the ${topicOf.getValue(it).title} lesson)" } +
+                    ", not met by ${at.joinToString()}, which it opens before: put it under More, or use grammar a reader has by then"))
+            }
+        }
+    }
+
+    /** Grammar tags in the stories that their text can't support ([GrammarTags]). */
+    private fun tagProblems(): List<Problem> = buildList {
+        for ((_, c) in catalog.chapters) {
+            for (p in tools.text.getValue(c.story.id)) for (m in GrammarTags.find(p)) add(Problem(m.rule, c.story.id, m.text))
         }
     }
 
