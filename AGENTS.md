@@ -463,7 +463,8 @@ version 9 deleted the old kana cards):
   waits for an answer, so the level page is never skipped unasked
   (#656). Unset (older installs) is Both. Settings has the same row. The
   Kana page says what's to come (core `KanaKnown.plan`, #1431): for Neither,
-  15, 12, then about 8 new kana a day, with ついに; for Hiragana only,
+  about 15, about 10, then up to about 8 new kana a day (what a daily learner
+  really gets, not the allowances below, #1554), with ついに; for Hiragana only,
   katakana, about 5 to 8 a day, with ユキ, and its katakana lesson doesn't
   say "Again". Unless Both, setup skips the Level page
   (they start from the first story, no JLPT level) and the Direction page;
