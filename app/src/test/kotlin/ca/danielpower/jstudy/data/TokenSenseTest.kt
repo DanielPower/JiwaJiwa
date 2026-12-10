@@ -20,6 +20,8 @@ class TokenSenseTest {
     private val soon = Sense(emptyList(), listOf("soon", "shortly", "before long", "presently"), null)
     private val more = Sense(emptyList(), listOf("further", "more", "again", "another", "the other"), null)
     private val mou = Word(1012480, null, "もう", true, null, 5, listOf(already, soon, more), storySenseIndex = 0)
+    /** The pane's "already" sense, with the note its card has (#1631). */
+    private val alreadyNoted = listOf("already; yet; by now (also: more, as in once more)", "now", "(not) any more", "(not) any longer")
 
     private fun use(sense: Int?, gloss: String? = null) = ReadingWord("もう", "もう", "もう", WordKind.WORD, mou.id, emptyList(), listOf(Ruby("もう", null)), sense = sense, gloss = gloss)
     private val ikkai = ReadingWord("一回", "一回", "いっかい", WordKind.WORD, 1160850, emptyList(), listOf(Ruby("一回", "いっかい")))
@@ -48,20 +50,21 @@ class TokenSenseTest {
     @Test
     fun `もう一回's pane leads with "more", unnumbered`() {
         val r = reading(listOf(use(2), ikkai))
-        assertEquals(listOf(null to more.glosses, 0 to already.glosses, 1 to soon.glosses), r.paneSenses(mou, use(2)))
+        assertEquals(listOf(null to more.glosses, 0 to alreadyNoted, 1 to soon.glosses), r.paneSenses(mou, use(2)))
     }
 
     @Test
     fun `a plain もう's pane keeps the pin`() {
         val r = reading(listOf(use(null)))
-        assertEquals(listOf(0 to already.glosses, 1 to soon.glosses, 2 to more.glosses), r.paneSenses(mou, use(null)))
-        assertEquals(listOf(0 to already.glosses, 1 to soon.glosses, 2 to more.glosses), r.paneSenses(mou))
+        assertEquals(listOf(0 to alreadyNoted, 1 to soon.glosses, 2 to more.glosses), r.paneSenses(mou, use(null)))
+        assertEquals(listOf(0 to alreadyNoted, 1 to soon.glosses, 2 to more.glosses), r.paneSenses(mou))
     }
 
     @Test
     fun `the end page lists もう in the sense the chapter first used it`() {
         assertEquals("further; more; again", mou.atFirstUse(reading(listOf(use(2), ikkai), listOf(use(null))).senses[mou.id]).briefGloss())
-        assertEquals("already; yet; by now", mou.atFirstUse(reading(listOf(use(null)), listOf(use(2), ikkai)).senses[mou.id]).briefGloss())
+        // A plain もう's carries its card's note, naming the "more" the path meets first (#1631).
+        assertEquals("already; yet; by now (also: more, as in once more)", mou.atFirstUse(reading(listOf(use(null)), listOf(use(2), ikkai)).senses[mou.id]).briefGloss())
     }
 
     @Test
@@ -69,7 +72,7 @@ class TokenSenseTest {
         val r = reading(listOf(use(2, "more"), ikkai), listOf(use(null)))
         assertEquals("more", mou.atFirstUse(r.senses[mou.id]).briefGloss())
         assertEquals("more", mou.atFirstUse(r.senses[mou.id]).briefGloss(keepNotes = true))
-        assertEquals(listOf(null to listOf("more", "further", "again", "another", "the other"), 0 to already.glosses, 1 to soon.glosses), r.paneSenses(mou, use(2, "more")))
+        assertEquals(listOf(null to listOf("more", "further", "again", "another", "the other"), 0 to alreadyNoted, 1 to soon.glosses), r.paneSenses(mou, use(2, "more")))
     }
 
     @Test

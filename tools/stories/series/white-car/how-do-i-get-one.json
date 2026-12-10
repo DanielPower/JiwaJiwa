@@ -15,7 +15,7 @@
     [["ケンタ|「俺も、ゲームを売るよ。少しだけど。」", "\"I'll sell some games too. It won't be much.\""], ["ミホ|「私も、少し出す！」", "\"I'll chip in a little too!\""], ["ソラ|「僕も、少しだけ。」", "\"Me too, just a little.\""]],
     [["ユキ|「みんな…ありがとう。」", "\"You guys… thank you.\""], ["ユキ|「でも、自分のお金で、行きたい。」", "\"But I want to go with my own money.\""]],
     [["ユキ|「店で、もっとバイトする。大丈夫だと思う。」", "\"I'll work more shifts at the shop. I think I'll be okay.\""], ["ユキ|「夏は、まだ先だから。」", "\"Summer's still a ways off.\"", {"senses": {"先": 5}}]],
-    [["ケンタ|「ユキは、頑張りすぎるからな。」", "\"You always push yourself too hard.\""], ["ケンタ|「疲れたら、ちゃんと休んで。無理しないで。」", "\"If you get tired, get some rest. Don't overdo it.\"", {"senses": {"休む": 2, "無理": 5}}]],
+    [["ケンタ|「ユキは、頑張りすぎるからな。」", "\"You always push yourself too hard.\""], ["ケンタ|「疲れたら、ちゃんと休んで。無理しないで。」", "\"If you get tired, get some rest. Don't overdo it.\"", {"senses": {"無理": 5}}]],
     [["その日の午後、ユキは、教習所に、話を聞きに行った。", "That afternoon, Yuki went to the driving school to hear about it.", {"senses": {"話": 1}}]],
     [["教習所の前に、白の小さい車が、たくさん並んでいる。", "Lots of small white cars were lined up out front.", {"senses": {"前": 1}}], ["ユキ|「先生の車と、同じ色だ。」", "\"Same color as Sensei's car.\""], ["ユキ|「ここで、練習するんだ…。」", "\"So this is where I'll practice…\""]],
     [["ユキは、ゆっくり中に入った。", "Yuki went slowly inside."], ["女の人が、笑って、ユキを見た。", "A woman looked up at her with a smile.", {"senses": {"笑う": 2}}], ["ユキ|「あのー、すみません…」", "\"Um, excuse me…\""], ["女の人|「免許のクラスですか？」", "\"Are you here about the license classes?\""], ["ユキ|「はい。」", "\"Yes.\""]],

@@ -78,7 +78,8 @@ class MetCardTest {
         // First met in Game night's もう一回, "more": the card stays on the pin, the sense the stories mostly mean.
         val met = MetWord("もう", 2, "more")
         val shown = reviewCard(Card(3, mou.id, Direction.RECOGNITION), mou.asMet(met), 0, met.spelling, kana)
-        assertEquals("already; yet; by now", cardGloss(shown.word))
+        // Its note names the "more" it was met in (#1631).
+        assertEquals("already; yet; by now (also: more, as in once more)", cardGloss(shown.word))
         assertNull(shown.written)
     }
 

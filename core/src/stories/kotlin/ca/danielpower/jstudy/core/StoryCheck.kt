@@ -892,8 +892,8 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
     /**
      * Lead lines that use a point their lesson leaves to "More" (#575): a lesson opens before whichever
      * chapter first uses its topic, led by that chapter's line ([StepNeeds.leads]), so every point a lead
-     * line of a chapter that can bring the topic in uses (any chapter outside the prologue, side
-     * stories' too since #705) shows above More, in an example or a run of Japanese in the summary, notes or forms
+     * line of a chapter that can bring the topic in uses ([StoryCatalog.introductions], as [lessonPointProblems]
+     * reads them, since #1640; side stories' too since #705) shows above More, in an example or a run of Japanese in the summary, notes or forms
      * ([upTop]). The part above More doesn't put anything off to it or to later, either.
      *
      * It sees a point appear up top, not that the English explains it: a word with the point and no word
@@ -908,6 +908,9 @@ class StoryCheck(private val tools: StoryTools, private val groups: Set<Group>? 
             val text = tools.text.getValue(id)
             for ((topicId, line) in tools.needs.getValue(id).leads) {
                 val topic = catalog.topic(topicId) ?: continue
+                // Only a chapter that can bring the topic in opens its lesson (#1640): The string's 静かな never leads
+                // だ / です, which every walk meets in Arrival 1.
+                if (id !in tools.introductions[topicId].orEmpty()) continue
                 val used = line.words.flatMap { i -> text[line.p][i].grammar.map { it.point.id } }.filter { it in topic.points }.distinct()
                 for (point in used) leads.getOrPut(topicId, ::LinkedHashMap).getOrPut(point, ::ArrayList) += id
             }

@@ -30,7 +30,7 @@
     "id": "da", "title": "だ / です", "title_en": "Is", "points": ["desu", "na"],
     "unmet": ["きれいな部屋", "きれい", "きれいだ", "高い", "多い", "高い。", "高いよ", "高いだ"],
     "unmet_why": "Class examples: how a な word like きれい and an い word like 高い take だ, shown before the stories bring them in.",
-    "summary": "だ ends a sentence that says what something is, among friends: 日本だ, it's Japan. Politely, it's です. A word like きれい takes な before a noun: きれいな部屋.",
+    "summary": "だ ends a sentence that says what something is, among friends: 日本だ, it's Japan. Politely, it's です.",
     "parts": [
       ["日本だ。", "It's Japan."],
       "だ comes last, like \"is\" at the end of the sentence.",
@@ -250,7 +250,7 @@
     "summary": "A verb's て form plus いる says something is going on now, and friends shorten it: やってる for やっている, and やってた, was doing, for やっていた.",
     "parts": [
       ["ゲーム、やってる。", "I'm playing a game here."],
-      "With a verb of change, it's the state it left: 来てる, is here (has come); わかってる, I know (I've got it)."
+      "With verbs like 来る, 着く and わかる, it's the state after the change: 来てる, (they're) here; わかってる, I know."
     ],
     "forms": {
       "head": ["Verb", "-ing"],

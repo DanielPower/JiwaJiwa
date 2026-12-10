@@ -804,8 +804,10 @@ class StoryPathTest {
         }
         story(
             "trip", "",
-            "a" to """"paragraphs": [[["猫だよ。", "It's a cat."]], [["犬だ。", "A dog."]]]""",
+            "a" to """"paragraphs": [[["猫だ。", "A cat."]], [["犬だ。", "A dog."]]]""",
             "b" to """"paragraphs": [[["犬だね。", "A dog, huh."]], [["猫だ。", "A cat."]]]""",
+            // Past b, the topic is met: c can't bring it in, so its lead line isn't counted (#1640).
+            "c" to """"paragraphs": [[["猫だね。", "A cat, huh."]]]""",
         )
         story("side", """"kind": "library", "from": "trip/a",""", "s" to """"paragraphs": [[["猫だね。", "A cat, huh."]]]""")
         StoryTools(root, DriverManager.getConnection("jdbc:sqlite:${db.path}")).use { tools ->
