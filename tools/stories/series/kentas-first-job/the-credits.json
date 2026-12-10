@@ -5,7 +5,7 @@
   "paragraphs": [
     [["夏の夜だ。", "A summer night."], ["新しいゲームが出た。", "The new game is out.", {"senses": {"出る": "to be published"}}]],
     [["ケンタの部屋に、みんなが座っている。", "Everyone's sitting in Kenta's room."]],
-    [["ユキ|「ケンタの部屋が、きれい！」", "\"Kenta's room is clean!\""], ["ケンタ|「…今日は。」", "\"…Today.\""]],
+    [["ユキ|「ケンタの部屋が、きれい！」", "\"Kenta's room is clean!\"", {"senses": {"きれい": 2}}], ["ケンタ|「…今日は。」", "\"…Today.\""]],
     [["ミホ|「ケンタさん、これが新しいゲーム？」", "\"Kenta, is this the new game?\""]],
     [["ケンタ|「うん。もう言ってもいいよ。」", "\"Yep. I'm allowed to talk about it now.\""], ["ユキ|「じゃあ、どんなゲーム？」", "\"So what kind of game is it?\""], ["ケンタ|「…言わない。やって！」", "\"…Not telling. Play it!\""]],
     [["ソラ|「やろう！」", "\"Let's play!\""]],
@@ -26,6 +26,6 @@
     [["田中|「ケンタさんの友達ですか？」", "\"Are these your friends?\""], ["ケンタ|「はい。みんな、友達です。」", "\"Yes. They're all my friends.\""]],
     [["田中|「じゃあ、今日も始めましょうか。次のゲームの仕事です。」", "\"Well then, shall we begin? There's work on the next game.\""]],
     [["ケンタ|「はい！一緒に頑張りましょう！」", "\"Yes! Let's do our best together!\""]],
-    [["田中さんが、また笑った。", "Tanaka smiled again."]]
+    [["田中さんが、また笑った。", "Tanaka smiled again.", {"senses": {"笑う": 2}}]]
   ]
 }

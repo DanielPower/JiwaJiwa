@@ -256,6 +256,12 @@ Study and scheduling:
   "(taken with a camera)" and 絵 "(drawn or painted)"; `CardFrontsTest`
   fails when a foundation card's question leads with a gloss another's
   has and neither has a note, but for the pairs it allows),
+  and three words the stories use in two senses about equally, the card
+  asking one and its note naming the other: 前 "before; earlier;
+  previously (also: in front of)" and だめ "cannot; must not; not allowed
+  (also: no good, useless)", the senses met first, and 笑う "to laugh
+  (also: to smile)", the one used most, though a smile is met first (the
+  foundation pane audit, whose line pins give the other sense its lines),
   unless a
   chapter pins one gloss, shown as pinned both ways (浴びる "to dash over
   oneself (e.g. water)", `stories/glosses.json`, #768); the word's

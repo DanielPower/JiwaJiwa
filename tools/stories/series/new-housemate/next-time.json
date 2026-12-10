@@ -9,7 +9,7 @@
     [["ソラ|「みんな、ユキさんの歌、聞きたいよ！」", "\"Everyone wants to hear you sing!\""]],
     [["ユキ|「そう？」", "\"You think so?\""]],
     [["ソラ|「うん。ユキさんの雪の曲、僕は好きだよ。」", "\"Yeah. I love your snow song.\""]],
-    [["ユキ|「雪の曲は、私も好き。」", "\"I like the snow song too.\""], ["ユキ|「でも、マイクは…ちょっと。」", "\"But a mic… I don't know.\""]],
+    [["ユキ|「雪の曲は、私も好き。」", "\"I like the snow song too.\""], ["ユキ|「でも、マイクは…ちょっと。」", "\"But a mic… I don't know.\"", {"senses": {"ちょっと": 6}}]],
     [["ケンタさんが来た。", "Kenta came in."], ["ケンタ|「おはよう…ユキが歌う？」", "\"Morning… Yuki's singing?\""]],
     [["ソラ|「うん！ユキさんが『次は歌う』と言った！」", "\"Yeah! Yuki said she'll sing next time!\""]],
     [["ケンタ|「いいね。」", "\"Nice.\""]],

@@ -18,7 +18,7 @@
     [["ソラ|「ケンタさんが…」", "\"Kenta told…\""], ["ケンタ|「…ごめん。」", "\"…Sorry.\""]],
     [["ユキ|「この曲は、まだ。でも、歌うと思う。」", "\"Not that one yet. But I think I'll sing it.\""]],
     [["ユキ|「私…私のバンド、やりたい。」", "\"I… I want a band of my own.\""], ["ソラ|「ユキさんのバンド！」", "\"Your own band!\""], ["ケンタ|「最高！」", "\"That's awesome!\""]],
-    [["ソラ|「僕、ライブ、毎日行く！」", "\"I'll come to your gigs every day!\""], ["ユキ|「毎日は、無理でしょ。」", "\"Not every day, you won't.\""]],
+    [["ソラ|「僕、ライブ、毎日行く！」", "\"I'll come to your gigs every day!\""], ["ユキ|「毎日は、無理でしょ。」", "\"Not every day, you won't.\"", {"senses": {"無理": 2}}]],
     [["春に、僕はこの部屋に来た。", "I came to this room in spring."], ["大きい荷物を持って、一人で。", "With a big bag, on my own."]],
     [["今は、一人じゃない。", "I'm not on my own now."]],
     [["ボン、ボン。", "Boom, boom."], ["ドアの向こうから、ユキさんのベースだ。", "Yuki's bass, through the door."]],

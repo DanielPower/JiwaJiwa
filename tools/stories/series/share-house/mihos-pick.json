@@ -4,7 +4,7 @@
   "paragraphs": [
     [["今日も、マンガの店に来た。", "I came to the manga shop again today."], ["アレックス|「こんにちは、ミホさん。」", "\"Hi, Miho.\""], ["ミホ|「こんにちは！」", "\"Hello!\""]],
     [["ミホ|「アレックスさん、マンガは好きですか？」", "\"Alex, do you like manga?\""], ["アレックス|「好きです！」", "\"I love it!\""]],
-    [["ミホ|「ちょっと待ってください。」", "\"One moment, please.\""], ["ミホ|「これは、好きですか？」", "\"Do you like this one?\""], ["アレックス|「好きです！」", "\"I love it!\""]],
+    [["ミホ|「ちょっと待ってください。」", "\"One moment, please.\"", {"senses": {"ちょっと": 2}}], ["ミホ|「これは、好きですか？」", "\"Do you like this one?\""], ["アレックス|「好きです！」", "\"I love it!\""]],
     [["ミホ|「じゃあ、これも。おもしろいですよ。」", "\"Then this one too. It's interesting.\""]],
     [["アレックス|「これもおもしろいですか？」", "\"Is this one interesting too?\""], ["ミホ|「はい、おもしろいです。」", "\"Yes, it is.\""]],
     [["アレックス|「…買いたいです！」", "\"…I want to buy it!\""], ["アレックス|「これも買います！」", "\"This one too!\""], ["アレックス|「これは、ケンタに買います！」", "\"And this one's for Kenta!\""]],
