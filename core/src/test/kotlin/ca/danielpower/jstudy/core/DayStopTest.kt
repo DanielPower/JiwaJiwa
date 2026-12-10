@@ -29,7 +29,6 @@ class DayStopTest {
         val homeLead: StopLead = if (stopped && reason != StopReason.WARM_UPS) StopLead.GOOD_FOR_TODAY else StopLead.NEXT,
         val next: NextAs = if (lead == StopLead.NEXT) NextAs.MAIN else NextAs.OUTLINED,
         val reviews: ReviewsAs = ReviewsAs.NONE,
-        val held: Boolean = false,
         val passes: Boolean = false,
         // At the words' or the reviews' stop with Good for today leading, an easy read takes the button under it (#1634).
         val easyRead: Boolean = stopped && reason != StopReason.WARM_UPS && lead == StopLead.GOOD_FOR_TODAY,
@@ -51,9 +50,9 @@ class DayStopTest {
         Case("a 0-new-word chapter at the limit", pace(20), adding = 0, stopped = false),
         Case("a 0-new-word chapter after a day of reviews", pace(0, minutes = 20.0), adding = 0, stopped = false),
         // Once the stop has come it holds until tomorrow whatever Next adds (#1620), and it's kept only the first time.
-        Case("held, Next fits", pace(19, shown = true), adding = 1, stopped = true, reason = StopReason.NEW_WORDS, held = true),
-        Case("held, Next is an easy read", pace(19, shown = true), adding = 0, stopped = true, reason = StopReason.NEW_WORDS, held = true),
-        Case("held, Next would pass", pace(19, shown = true), adding = 3, stopped = true, reason = StopReason.NEW_WORDS, held = true, passes = true),
+        Case("held, Next fits", pace(19, shown = true), adding = 1, stopped = true, reason = StopReason.NEW_WORDS),
+        Case("held, Next is an easy read", pace(19, shown = true), adding = 0, stopped = true, reason = StopReason.NEW_WORDS),
+        Case("held, Next would pass", pace(19, shown = true), adding = 3, stopped = true, reason = StopReason.NEW_WORDS, passes = true),
         Case("the next study day starts afresh", pace(19), adding = 1, stopped = false),
         // Only a chapter bigger than the whole limit stops a day with none started; once it isn't Next, nothing holds.
         Case("shown with no new words today", pace(0, shown = true), adding = 4, stopped = false),
@@ -76,15 +75,15 @@ class DayStopTest {
         Case("the same day without the set", pace(4, minutes = minutes(kana = 50, cards = 60, read = 34)), adding = 4, stopped = false),
         // Past the day's new words too, the new words are the reason given.
         Case("reviews took the day and Next would pass", pace(20, minutes = 20.0), adding = 4, stopped = true, reason = StopReason.NEW_WORDS, passes = true),
-        Case("reviews took the day, held before an easy read", pace(0, minutes = 20.0, shown = true), adding = 0, stopped = true, reason = StopReason.REVIEWS, held = true),
-        Case("reviews took the day, held", pace(0, minutes = 20.0, shown = true), adding = 4, stopped = true, reason = StopReason.REVIEWS, held = true),
+        Case("reviews took the day, held before an easy read", pace(0, minutes = 20.0, shown = true), adding = 0, stopped = true, reason = StopReason.REVIEWS),
+        Case("reviews took the day, held", pace(0, minutes = 20.0, shown = true), adding = 4, stopped = true, reason = StopReason.REVIEWS),
         // Today's warm-ups done stop the day on their own (#1147), Next's words not counted, so it's kept by no rule here;
         // Home's card shows them from Suggest.warmUpsDone, not as the words' stop.
         Case("warm-ups done", pace(0), adding = 0, stopped = true, reason = StopReason.WARM_UPS, warmUps = true),
         Case("warm-ups done, Arrival 1 next", pace(0), adding = 15, stopped = true, reason = StopReason.WARM_UPS, warmUps = true),
         // On a day the words' stop already holds (#1620), the warm-ups' stop is still the reason, and neither keeps it
         // again nor offers the words' easy read (#1666).
-        Case("warm-ups done, the words' stop held", pace(19, shown = true), adding = 0, stopped = true, reason = StopReason.WARM_UPS, warmUps = true, held = true, homeLead = StopLead.GOOD_FOR_TODAY),
+        Case("warm-ups done, the words' stop held", pace(19, shown = true), adding = 0, stopped = true, reason = StopReason.WARM_UPS, warmUps = true, homeLead = StopLead.GOOD_FOR_TODAY),
         // Reviews due at the stop: a quiet link under Good for today on the finish page (#1531), Home's card itself (#1542).
         Case("at the stop with reviews due", pace(20, due = 10), adding = 4, stopped = true, reason = StopReason.NEW_WORDS, passes = true, reviews = ReviewsAs.LINK, homeLead = StopLead.REVIEWS),
         // With a backlog they lead both, Next outlined under them: 50 due take about 10 minutes at Home's first rates,
@@ -101,7 +100,7 @@ class DayStopTest {
         // No Next: reviews lead when any are due, else nothing does.
         Case("no Next, reviews due", pace(20, due = 10), adding = 0, stopped = false, lead = StopLead.REVIEWS, next = NextAs.NONE, reviews = ReviewsAs.MAIN, hasNext = false),
         // Held with no Next: nothing to put under Good for today, and Home still holds it.
-        Case("held, no Next", pace(19, shown = true), adding = 0, stopped = true, reason = StopReason.NEW_WORDS, held = true, lead = StopLead.NONE, next = NextAs.NONE, easyRead = true, hasNext = false),
+        Case("held, no Next", pace(19, shown = true), adding = 0, stopped = true, reason = StopReason.NEW_WORDS, lead = StopLead.NONE, next = NextAs.NONE, easyRead = true, hasNext = false),
         // The warm-ups' stop with reviews due: only a backlog leads over Good for today.
         Case("warm-ups done, a few reviews due", pace(0, due = 10), adding = 0, stopped = true, reason = StopReason.WARM_UPS, warmUps = true),
         Case("warm-ups done, a backlog", pace(0, due = 50), adding = 0, stopped = true, reason = StopReason.WARM_UPS, warmUps = true, lead = StopLead.REVIEWS, reviews = ReviewsAs.MAIN),
@@ -112,9 +111,9 @@ class DayStopTest {
     fun `every surface's stop comes from one state`() {
         for (c in cases) {
             val s = c.pace.today(c.adding, hasNext = c.hasNext, warmUps = c.warmUps)
-            val expected = listOf(c.stopped, c.reason, c.held, c.passes, c.lead, c.next, c.reviews, c.homeLead, c.easyRead, c.keep)
-            val actual = listOf(s.stopped, s.reason, s.held, s.passes, s.lead, s.next, s.reviews, s.homeLead, s.easyRead, s.keep)
-            assertEquals(expected, actual, "${c.name}: stopped, reason, held, passes, lead, next, reviews, homeLead, easyRead, keep")
+            val expected = listOf(c.stopped, c.reason, c.passes, c.lead, c.next, c.reviews, c.homeLead, c.easyRead, c.keep)
+            val actual = listOf(s.stopped, s.reason, s.passes, s.lead, s.next, s.reviews, s.homeLead, s.easyRead, s.keep)
+            assertEquals(expected, actual, "${c.name}: stopped, reason, passes, lead, next, reviews, homeLead, easyRead, keep")
         }
     }
 

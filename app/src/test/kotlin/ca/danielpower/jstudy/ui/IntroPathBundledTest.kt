@@ -631,7 +631,7 @@ class IntroPathBundledTest {
         private fun stopRead(done: NextUp.Done<ChapterEntry>, pace: Pace): ChapterEntry? {
             val tomorrow = done.tomorrow
             if (pace.reviewsTookDay && !pace.today(tomorrow.newWords).passes) return tomorrow.item
-            return done.orRead?.takeUnless { it.item == tomorrow.item && it.newWords > 0 }?.item
+            return done.orRead.takeUnless { it.item == tomorrow.item && it.newWords > 0 }?.item
         }
 
         // ------------------------------------------------------------ the first days (#1597)
@@ -642,7 +642,7 @@ class IntroPathBundledTest {
          */
         private fun homeShowsStop(d: Dashboard): Boolean =
             d.warmUpsDone != null || d.next is NextUp.Done ||
-                (d.next as? NextUp.Review)?.let { it.nextWouldPass || !it.backlog && (d.pace.reviewsTookDay || d.pace.today(0).held) } == true
+                (d.next as? NextUp.Review)?.let { it.nextWouldPass || !it.backlog && (d.pace.reviewsTookDay || d.pace.today(0).stopped) } == true
 
         /**
          * Home in the first days: no stop of any kind before a chapter has been read that day, however long its kana and
@@ -872,7 +872,7 @@ class IntroPathBundledTest {
                         next.orRead?.let { add("Home's \"or\" line" to it.item) }
                     }
                     is NextUp.Review -> next.orRead?.let { add("Home's \"or\" line" to it.item) }
-                    is NextUp.Done -> next.orRead?.let { add("Home's \"or\" line" to it.item) }
+                    is NextUp.Done -> add("Home's \"or\" line" to next.orRead.item)
                     else -> {}
                 }
             }

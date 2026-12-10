@@ -115,6 +115,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     val review = pace?.takeIf { day?.reviews != ReviewsAs.NONE }
     val reviewFirst = day?.reviews == ReviewsAs.MAIN
     val open = go?.let { g -> { vm.openStory(g.storyId, anyway = pace != null) } }
+    val hasMain = reviewFirst || go != null
     // At the stop the easy read, if there is one, takes the button under Good for today and says why it's fine (#1634).
     val easy = nextStep?.easyRead?.takeIf { day?.easyRead == true }
     // The page's one main button: reviews when they lead, else Home once the day's warm-ups or new words are done, else Next.
@@ -195,16 +196,23 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             state.held?.let { held -> NextHeldLine(held) { vm.showWaiting(held.chapter) } }
             // Past today's limit Next is still the path's next, so say why its label counts new words (#994).
             limitLine?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            if (reviewFirst) Main()
+            // The warm-ups' stop gives its reason over the buttons, as the limit's does (#1147).
+            go?.warmUpsDone?.let { done ->
+                warmUpStopLine(done.newKana, done.offer.kind)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
             // The story goes on in the next one (#1356): a quiet line over Next, only when Next is that story.
-            if (go === nextStep && go?.warmUpsDone == null) go?.continues?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            @Composable fun Continues() {
+                if (go === nextStep && go?.warmUpsDone == null) go?.continues?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+            // The main button is drawn here only, whatever leads (#1678): what follows is the other ways on. Reviews
+            // that lead go over the line about Next, which is then under them.
+            if (!reviewFirst) Continues()
+            if (hasMain) Main()
+            if (reviewFirst) Continues()
             if (go != null && open != null) {
                 val done = go.warmUpsDone
                 if (done != null) {
-                    // Day one's warm-ups are done (#1147): Home leads, as its card does, and the next warm-up is there if wanted.
-                    warmUpStopLine(done.newKana, done.offer.kind)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    Main()
-                    // Past the last warm-up Next is the stories, still a button under Good for today, never a lock (#1597).
+                    // Past the last warm-up Next is the stories, still a button under what leads, never a lock (#1597).
                     if (!done.next.warmUp) {
                         SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                     // Past twice the day's allowance the next warm-up isn't offered (#1198); the Read tab still has it.
@@ -217,7 +225,6 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                     SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                 } else if (day?.next == NextAs.OUTLINED) {
                     // Today's new words are in (#1487): Home leads, and Next is still there, never locked.
-                    Main()
                     if (easy == null) {
                         SecondaryButton(onClick = open, modifier = Modifier.fillMaxWidth()) { Text(go.label, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
                     } else {
@@ -228,8 +235,6 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                         // The next chapter is never locked: where it isn't the easy read, it's a quiet link under it.
                         if (easy.storyId != go.storyId) EndLink(go.label, Modifier.align(Alignment.CenterHorizontally), open)
                     }
-                } else {
-                    Main()
                 }
             }
             // At the stop reviews are a quiet link: a second outlined button beside Next made the end a menu (#1531).
@@ -257,7 +262,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
                 Text("Read it again", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
             }
         }
-        if (pinned && (reviewFirst || go != null)) {
+        if (pinned && hasMain) {
             Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 // Out of TalkBack's way: it reads the page in order and reaches the button in place.

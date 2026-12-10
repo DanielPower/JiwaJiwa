@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -139,10 +141,35 @@ class EndStopLinksTest {
         compose.onNodeWithText(ONE_MORE_WARM_UP).assertDoesNotExist()
     }
 
+    @Test
+    fun `with the warm-ups done and a backlog there's one Review button, the ways on under it (#1678)`() {
+        val stop = stopPage()
+        val chapter = fixture.entry("alpha/two")
+        val warmUp = chapter.copy(series = chapter.series.copy(prologue = true))
+        val kanaLine = "15 new kana is enough for one day. They'll stick better after a night's sleep."
+        // An end page left open until its reviews piled up: Next still has the warm-ups' stop.
+        fun page(done: WarmUpsDone) = stop.copy(pace = Pace(0, 20, 60, 20), next = stop.next!!.copy(newWords = 0, branch = null, warmUpsDone = done))
+        fun top(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
+
+        // Past the last warm-up, Next is a button under Review.
+        val next = page(WarmUpsDone(chapter, newKana = 15))
+        show(next)
+        compose.onAllNodesWithText(BACKLOG).assertCountEquals(1)
+        compose.onNodeWithText(GOOD_FOR_TODAY).assertDoesNotExist()
+        assertTrue(top(kanaLine) < top(BACKLOG))
+        assertTrue(top(BACKLOG) < top(next.next!!.label))
+
+        // With a warm-up still to come, it's the quiet link.
+        show(page(WarmUpsDone(warmUp, newKana = 15)))
+        compose.onAllNodesWithText(BACKLOG).assertCountEquals(1)
+        assertTrue(top(BACKLOG) < top(ONE_MORE_WARM_UP))
+    }
+
     private companion object {
         const val WHERE = "End stop"
         const val EASY_BUTTON = "Read The Wait · no new words"
         const val REVIEW = "Review · 19 due"
+        const val BACKLOG = "Review · 60 due"
         const val LIBRARY_LINK = "Now open in your Library: Rush hour"
     }
 }
