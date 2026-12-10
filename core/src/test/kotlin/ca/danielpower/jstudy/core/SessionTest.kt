@@ -128,7 +128,7 @@ class SessionTest {
 
     @Test
     fun `the daily limit only suggests`() {
-        val pace = Pace(newToday = 18, limit = 20, reviewsDue = 10, dayMinutes = 20)
+        val pace = Pace(newToday = 18, limit = 20, reviewsDue = 10, dayMinutes = 20, readToday = true)
         assertFalse(pace.nudge)
         assertTrue(pace.copy(newToday = 20).atLimit)
         // The day is minutes (#1655): reviews due lead once they'd take half of it, as 50 do at Home's first rates; 49 don't.
@@ -137,19 +137,19 @@ class SessionTest {
         assertTrue(pace.copy(reviewsDue = 20, dueMinutes = 10.0).backlog, "timed at your own pace, slow answers count")
         assertFalse(pace.copy(reviewsDue = 0, dueMinutes = 10.0).backlog, "with nothing due there's nothing to catch up")
         assertFalse(pace.copy(reviewsDue = 500, dayMinutes = 0).backlog, "0 turns catching up off")
+        assertFalse(pace.copy(reviewsDue = 500, readToday = false).backlog, "reviews wait for the day's first chapter (#1412)")
+        assertTrue(pace.copy(readToday = false).readFirst)
     }
 
     @Test
-    fun `study more stacks within a day and the shift carries over`() {
+    fun `study more stacks within a day and is gone the next`() {
         val today = clock.dayOf(at("2026-10-10T20:00"))
         val twice = StudyAhead().studyMore(today).studyMore(today)
-        assertEquals(2, twice.daysAhead)
         assertEquals(2, twice.extraOn(today))
-        assertEquals(0, twice.extraOn(today + 1))
+        assertEquals(0, twice.extraOn(today + 1), "the pull lasts for the day it's tapped only (#1412)")
 
         val tomorrow = twice.studyMore(today + 1)
-        assertEquals(3, tomorrow.daysAhead)
-        assertEquals(1, tomorrow.extraOn(today + 1), "yesterday's extra days don't carry over")
+        assertEquals(1, tomorrow.extraOn(today + 1), "yesterday's taps don't add to today's")
     }
 
     // ------------------------------------------------------------ session

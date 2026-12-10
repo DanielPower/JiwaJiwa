@@ -80,14 +80,16 @@ import org.robolectric.annotation.GraphicsMode
  * there, and one reads on past it ([Setup.readsOn], #1597) and takes "Learn 5 more kana" when offered. Three more
  * stop there too, one for each of setup's other ways in: Hiragana only, Both, and Both at N5. They check the stop
  * holds on Home and on every finish page for the rest of the day, the day's new kana against its allowance (none at
- * all reading both), Home's time each morning, and the day katakana starts ([Setup.katakanaDay], [firstDayChecks]).
+ * all reading both), Home's time each morning, the day's first chapter by [FIRST_READ_BY] minutes on a day that opens
+ * with a pile of reviews (#1412), and the day katakana starts ([Setup.katakanaDay], [firstDayChecks]).
  * Their transcripts are written to app/build/intro-path but never compared.
  *
  * With -PreviewLoad=write (the nightly run only) the first days' learner who stops at the stop walks on to day
  * [LOAD_DAYS], as a gauge of review load for #1412: each day's due cards, the answers they took, their minutes at
  * Home's rates ([SittingPace.DEFAULT]), the new words and chapters, written to app/build/review-load ([writeLoad]).
  * The series never fails anything: what the walk finds is printed. The walk itself fails, once the series is written,
- * on a miss of the day's stop rules ([Walk.stopMisses]) or when it breaks off.
+ * on a miss of the day's stop rules ([Walk.stopMisses]), on a day with a pile of reviews whose first chapter starts
+ * late ([Walk.lateReads], #1412), or when it breaks off.
  *
  * Skipped where the dictionary and stories aren't built, as the other bundled tests are.
  */
@@ -160,7 +162,9 @@ class IntroPathBundledTest {
     fun `no kana, every answer right`() = walk(Setup("neither", KanaKnown.NONE, stories = STORIES + "new-housemate", kanaBy = KANA_BY, endPages = true))
 
     @Test
-    fun `no kana, one miss in each new kana set`() = walk(Setup("neither-misses", KanaKnown.NONE, missEachSet = true, stories = listOf("arrival")))
+    // It ends with Arrival on day 7, before its first fade (#1412 put the day's reviews after its reading, so a word a
+    // review takes over 40 fades from the next day's reading): the walk above checks the fade.
+    fun `no kana, one miss in each new kana set`() = walk(Setup("neither-misses", KanaKnown.NONE, missEachSet = true, stories = listOf("arrival"), fadesBy = null))
 
     @Test
     fun `hiragana only`() = walk(Setup("hiragana", KanaKnown.HIRAGANA))
@@ -213,6 +217,8 @@ class IntroPathBundledTest {
         // it holds (#1620), and Home gives the finish page's reason for it (#1649). Only this walk checks them past day 7,
         // so one that breaks off fails too.
         assertEquals("review-load: ${walk.stopMisses.size} miss(es) of the day's stop rules\n" + walk.stopMisses.joinToString("\n"), emptyList<String>(), walk.stopMisses.toList())
+        // Reading first (#1412): on a day that opens with a pile of reviews, the first chapter still starts early.
+        assertEquals("review-load: ${walk.lateReads.size} day(s) with a pile whose first chapter came late\n" + walk.lateReads.joinToString("\n"), emptyList<String>(), walk.lateReads.toList())
         broke?.let { throw AssertionError("review-load: the walk broke off, so its later days went unchecked: $it", it) }
     }
 
@@ -225,11 +231,11 @@ class IntroPathBundledTest {
     private fun writeLoad(loads: List<Walk.DayLoad>, broke: Throwable?, seconds: Double) {
         val pace = SittingPace.DEFAULT
         fun min(s: Double) = "%.1f".format(s / 60)
-        val head = listOf("day", "due", "card answers", "card wrong", "card min", "kana answers", "kana min", "review min", "app min", "stop", "new words", "chapters", "characters")
+        val head = listOf("day", "due", "card answers", "card wrong", "card min", "kana answers", "kana min", "review min", "app min", "first chapter at", "stop", "new words", "chapters", "characters")
         val rows = loads.map { l ->
             val cards = l.cardAnswers * pace.cardSeconds
             val kana = l.kanaAnswers * pace.kanaSeconds + l.kanaSets * SittingPace.SET_PAGES_SECONDS
-            listOf("${l.day}", "${l.due}", "${l.cardAnswers}", "${l.cardWrong}", min(cards), "${l.kanaAnswers}", min(kana), min(cards + kana), "%.1f".format(l.appMinutes), l.stop?.name?.lowercase()?.replace('_', ' ') ?: "", "${l.newWords}", "${l.chapters}", "${l.characters}")
+            listOf("${l.day}", "${l.due}", "${l.cardAnswers}", "${l.cardWrong}", min(cards), "${l.kanaAnswers}", min(kana), min(cards + kana), "%.1f".format(l.appMinutes), l.firstReadAt?.let { "%.1f".format(it) + if (l.pile) " (pile)" else "" } ?: "", l.stop?.name?.lowercase()?.replace('_', ' ') ?: "", "${l.newWords}", "${l.chapters}", "${l.characters}")
         }
         val dir = File(LOAD_OUT).apply { mkdirs() }
         File(dir, "review-load.csv").writeText((listOf(head) + rows).joinToString("") { it.joinToString(",").replace(" ", "_") + "\n" })
@@ -238,7 +244,7 @@ class IntroPathBundledTest {
             append("One learner (Neither kana, no level) reading to each day's stop, every fifth card Wrong and one miss in each new kana set. ")
             append("\"due\" is Home's count before the day's first sitting; answers count re-asks; minutes are at Home's default rates ")
             append("(%.1f s a card answer, %.1f s a kana question, %.0f s a new kana set's pages); \"app min\" is the whole day as the app counts it, at the learner's measured pace and with each chapter read at %.0f s a counted word, ".format(pace.cardSeconds, pace.kanaSeconds, SittingPace.SET_PAGES_SECONDS, SittingPace.READ_SECONDS_PER_WORD))
-            append("which once something's read stops the day at %d minutes (#1655), and \"stop\" says which stop came first. The walk took %.0f s.\n\n".format(StudySettings().dayMinutes, seconds))
+            append("which once something's read stops the day at %d minutes (#1655); \"first chapter at\" is the app's minutes when the day's first chapter opened, \"(pile)\" on a day whose reviews due would take half of it, when it must be by %.0f (#1412); and \"stop\" says which stop came first. The walk took %.0f s.\n\n".format(StudySettings().dayMinutes, FIRST_READ_BY, seconds))
             broke?.let { append("**The walk broke off after day ${loads.lastOrNull()?.day ?: 0}:** ${it.toString().lines().first()}\n\n") }
             append("| ${head.joinToString(" | ")} |\n|${head.joinToString("") { "---|" }}\n")
             for (r in rows) append("| ${r.joinToString(" | ")} |\n")
@@ -322,7 +328,8 @@ class IntroPathBundledTest {
             .sortedBy { (_, end) -> end.impact!!.run { seen.size + known.size + mastered.size + lookedUp.size } }
         return (could.take(STOP_PAGES) + could.takeLast(STOP_PAGES)).distinct().map { (name, end) ->
             val pace = end.pace!!
-            EndPage(name, end.copy(pace = pace.copy(newToday = pace.limit, reviewsDue = 1)), stop = true)
+            // Their time too: the page's own was for the reviews then due, which since #1412 can be many.
+            EndPage(name, end.copy(pace = pace.copy(newToday = pace.limit, reviewsDue = 1, dueMinutes = null)), stop = true)
         }
     }
 
@@ -368,6 +375,13 @@ class IntroPathBundledTest {
          * finish page or Home (#1620): [problems] too.
          */
         val stopMisses = LinkedHashSet<String>()
+        /**
+         * Days that opened with a pile of reviews ([Pace.pile]) whose first chapter started past [FIRST_READ_BY] minutes of
+         * the day, or never (#1412): Home runs no word reviews ahead of the day's first chapter. [problems] too.
+         */
+        val lateReads = LinkedHashSet<String>()
+        // Whether today opened with a pile ([Pace.pile]), from Home's first look.
+        private var pileToday = false
         // The finish pages at the stop, drawn to read their buttons ([EndPageGuard.buttons]); the first days' walks only.
         private val drawn by lazy { EndPageGuard(compose, vm) }
 
@@ -443,6 +457,9 @@ class IntroPathBundledTest {
             /** Why the day's stop came ([stopWhy]), and the minutes today's practice took as the app counts them (#1655). */
             var stop: StopReason? = null
             var appMinutes = 0.0
+            /** The app's minutes today when the day's first chapter opened, and whether the day opened with a [Pace.pile] (#1412). */
+            var firstReadAt: Double? = null
+            var pile = false
         }
 
         /** The gauge's days, one each ([Setup.gauge]). */
@@ -471,6 +488,7 @@ class IntroPathBundledTest {
                 readOn = 0
                 stopReads = 0
                 tookMore = false
+                pileToday = false
                 if (setup.gauge) load = DayLoad(day).also { loads += it }
                 firstLook = true
                 line("Day $day")
@@ -613,6 +631,7 @@ class IntroPathBundledTest {
             val words = repo.wordStatuses().values.count { it.state != CardState.NEW }
             line("  End of day $day: " + listOfNotNull("kana $learning learning, $clear clear".takeIf { kana.toLearn.isNotEmpty() }, "$words words started").joinToString("; "))
             if (setup.firstDays != null) {
+                if (pileToday && chaptersToday == 0) lateRead("the day opened with a pile of reviews, and no chapter was read (#1412)")
                 val pace = repo.pace(t)
                 line("  Stop: ${stopWhy?.name?.lowercase() ?: "none"}; %.1f minutes of practice today".format(pace.minutesToday))
                 load?.let {
@@ -817,6 +836,8 @@ class IntroPathBundledTest {
             if (firstLook) {
                 firstLook = false
                 load?.due = d.cardsDue.words
+                pileToday = d.pace.pile
+                load?.pile = pileToday
             }
             if (!quiet) {
                 line("    Home: " + describe(d))
@@ -935,6 +956,7 @@ class IntroPathBundledTest {
             }
             if (reader.reading.story.pathId != id) return problem("opening $id opened ${reader.reading.story.pathId}")
             val entry = reader.chapter ?: return problem("$id opened with no chapter")
+            if (chaptersToday == 0) firstChapter(id)
             if (quiet) {
                 // Past the transcript, only its end page is kept.
                 t += 5 * MINUTE
@@ -975,6 +997,24 @@ class IntroPathBundledTest {
             )
             line("    Read $name ($id): ${parts.joinToString("; ")}")
             t += MINUTE
+        }
+
+        /**
+         * The day's first chapter, [id], has opened: on a day that opened with a pile of reviews, by about
+         * [FIRST_READ_BY] minutes of the day as the app counts them, kana included, as Home runs no word reviews ahead of
+         * it (#1412). The first days' walks and the review-load gauge only (nightly).
+         */
+        private fun firstChapter(id: String) {
+            if (setup.firstDays == null) return
+            // Opening it may have run its kana sitting or lesson first: the minutes as it opened are without its reading.
+            val at = repo.pace(t).minutesToday
+            load?.firstReadAt = at
+            if (pileToday && at > FIRST_READ_BY) lateRead("the day opened with a pile of reviews, and its first chapter, $id, started at %.1f minutes, past %.0f".format(at, FIRST_READ_BY))
+        }
+
+        private fun lateRead(s: String) {
+            problem(s)
+            if (!quiet) lateReads += "$where: $s"
         }
 
         /**
@@ -1356,11 +1396,14 @@ class IntroPathBundledTest {
         const val KATAKANA_DAY = 7
         // The review-load gauge (-PreviewLoad=write, #1412): a month, past #1412's day 21.
         const val LOAD_DAYS = 30
+        /** On a day with a pile of reviews, the day's minutes by which its first chapter starts (#1412). */
+        const val FIRST_READ_BY = 10.0
         const val LOAD_OUT = "build/review-load"
         val MINUTES = Regex("About[ \u00A0]\\d+[ \u00A0]minutes?")
         // A word crosses mastery 40 about day 4 with its reading shown, and its English → Japanese card frees it the
-        // next day; failing that, a hold lets go a week on (#1415). Lesson Planner's day.
-        const val FADES_BY = 7
+        // next day; failing that, a hold lets go a week on (#1415). Lesson Planner's day, 7, a day later since the day's
+        // reviews come after its first chapter (#1412): a word they take over 40 fades from the next day's reading.
+        const val FADES_BY = 8
         // The day a daily from-zero learner's katakana practice makes each of the first stories' most used names and
         // words read as kana: core KatakanaWordsTest's days (#1374), and ドア's from #1413, whose chapter is why the
         // walk for this learner goes on through New Housemate; バイト's from #1418 (Alex asks Sora in New Housemate 22).

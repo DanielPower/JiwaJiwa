@@ -64,7 +64,7 @@ python3 tools/dictionary/build_dictionary.py   # needed before assembling an APK
 | `test.yml` (Tests) | every PR, every push to main | core tests, app unit tests, dictionary tests and the workflow scripts' tests (`.github/scripts`), as separate checks |
 | `guard.yml` (Guard pull request) | every PR, and again when its description is edited | fails in seconds if the PR deletes a test (under `src/test` or `src/androidTest`, or a `test_*.py` or `*_test.py`) and its description has no line starting `Deletes tests:` saying why; warns on app `ui/` files the description doesn't name |
 | `check.yml` (Check pull request) | every PR, or by hand on any branch | builds the dictionary, runs the core tests with it (so `StoryPathTest` checks the stories, which it skips in Tests) and the app's bundled-stories tests (`*BundledTest`, `LessonLeadFitsTest`, with `-Pbundled=required`, so they fail rather than skip without the built stories; `IntroPathBundledTest` walks a new learner from setup through Summer to Snow (New Housemate from zero, checking katakana names and words read as kana by their day) and, with `-PintroPath=check` here only, compares it with `app/src/test/intro-path/`, rewritten with `-PintroPath=update`, #1267; each chapter's end page on that walk, and a few again with the day's new-word limit reached, must show its main button, in place or pinned, on the first screen of a 360 × 640 dp phone at text size 1.0 and 2.0, #1495, #1503, screens of misses in `app/build/end-pages`; the rest of the foundation is checked nightly, but for the page that finishes it, which `N5DoneEndPageBundledTest` builds without the walk and holds to the same rule, #1523), checks that a finish page and Home lead with the same thing at, short of and past the day's new words, with a review backlog and while the path waits on words (`SameLeadTest`, #1541), and builds the release + debug APKs; attaches the debug APK (app id `com.crispyumbrella.jiwajiwa.debug`, installs next to the real app as "Jiwa Jiwa Debug") and comments on the PR with a link to it (a run started by hand updates its branch's PR comment too) |
-| `nightly.yml` (Check every finish page) | every night, or by hand | walks `IntroPathBundledTest`'s learner on to Kenta's Village (`-PendPages=all`) and checks every foundation chapter's end page as above (#1504); beside it (`-PfirstDays=check`, about 50 s, so not in Check) two from-zero learners walk days 1 to 7 to each day's soft stop, one reading on past it, and one learner for each of setup's other ways in (Hiragana only, Both, Both at N5) to the stop: no stop shows before a chapter is read that day (#1655), the stop holds on Home and every finish page for the rest of the day, new kana stay within the day's allowance (twice it reading on; none reading both), Home's first card each morning gives a time, katakana starts on day 7 from zero (the day after plain hiragana and っ), day 1 knowing hiragana, never knowing both, chapters open in order; a third job (`-PreviewLoad=write`) walks the learner who stops on to day 30 as a gauge of review load (#1412): each day's due cards, answers, minutes at Home's rates, new words and chapters, in its `review-load` artifact and the run's summary; the series never fails, but the walk does when the day's stop shows before a chapter is read that day, when, once shown, it's gone from a later finish page or Home that day, when Home gives another reason for it than the finish page (#1649), when a finish page at it doesn't lead with Good for today with Next still under it (drawn, #1620, #1634), or when the walk breaks off; a failure of any of the three jobs on main opens an issue for it, or comments on the one already open |
+| `nightly.yml` (Check every finish page) | every night, or by hand | walks `IntroPathBundledTest`'s learner on to Kenta's Village (`-PendPages=all`) and checks every foundation chapter's end page as above (#1504); beside it (`-PfirstDays=check`, about 50 s, so not in Check) two from-zero learners walk days 1 to 7 to each day's soft stop, one reading on past it, and one learner for each of setup's other ways in (Hiragana only, Both, Both at N5) to the stop: no stop shows before a chapter is read that day (#1655), the stop holds on Home and every finish page for the rest of the day, new kana stay within the day's allowance (twice it reading on; none reading both), Home's first card each morning gives a time, katakana starts on day 7 from zero (the day after plain hiragana and っ), day 1 knowing hiragana, never knowing both, chapters open in order; a third job (`-PreviewLoad=write`) walks the learner who stops on to day 30 as a gauge of review load (#1412): each day's due cards, answers, minutes at Home's rates, new words and chapters, in its `review-load` artifact and the run's summary; the series never fails, but the walk does when the day's stop shows before a chapter is read that day, when, once shown, it's gone from a later finish page or Home that day, when Home gives another reason for it than the finish page (#1649), when a finish page at it doesn't lead with Good for today with Next still under it (drawn, #1620, #1634), when a day that opened with a pile of reviews (due that would take half the day) starts its first chapter past 10 minutes of the day at Home's rates, or reads none (#1412, the first-week walks too, `FIRST_READ_BY`), or when the walk breaks off; a failure of any of the three jobs on main opens an issue for it, or comments on the one already open |
 | `audio.yml` (Record story audio) | pushes to main that change `tools/stories/` or `Recordings.kt`, or by hand | records the clips the audio bucket lacks with Fish Audio and uploads them (stops over $5 unless run by hand with a higher limit); runs alongside the release, so a new line plays in the phone's voice until its clip is up |
 | `release.yml` | pushes to main that change more than `.md` files, or by hand on main | tests and builds, sends the signed bundle to Google Play internal testing (with `PLAY_SERVICE_ACCOUNT_JSON` and the signing secrets; `PLAY_RELEASE_STATUS` variable, "What's new" is the PR title), then publishes a GitHub release `v0.1.<run number>` (versionCode is ten times that, plus the attempt) |
 | `story-docs.yml` (Publish story reports) | pushes to main that change the stories, core or the dictionary, or by hand | writes the story summaries and coverage report and force-pushes them to the `generated-docs` branch, keeping only its `coverage/` |
@@ -181,8 +181,13 @@ Study and scheduling:
   known by hand don't count. It's right under the title, ahead of the
   check time and tally, and its words never break inside (`wholeNames`,
   #1637).
-- "Study more" pulls every schedule one day earlier (a `daysAhead` counter)
-  and adds another day's worth of production cards for today. On "Done for
+- "Study more" pulls every schedule one day earlier and adds another day's
+  worth of production cards, for the day it's tapped only (#1412,
+  `StudyAhead.extraOn`): the next day is an ordinary day. It used to carry
+  the pull on every day after (a `days_ahead` count never reset, now left
+  unread), so a card answered early came back early again each morning, as
+  an early answer grows its interval by little; three taps one day left a
+  tester 56 due a morning where 15 were. On "Done for
   today" Home is the main button and Study more the quieter one, and its line
   names English → Japanese cards only when it would bring some in (#606).
 - Interjections of one kana (あ, え, お, む; core `NotReviewed`, a list
@@ -577,7 +582,9 @@ version 9 deleted the old kana cards):
   offers it first while kana are due, as one sitting with one time (#842)
   and the kana it asks (#1198): "Today's practice · Kana, then 34 words ·
   20 kana to check · About 5 minutes", so a day of checks after a big day of new
-  kana isn't a surprise;
+  kana isn't a surprise; it goes on to the cards only once a chapter is read
+  today (reading first, under Pace, #1412), and before then it's "Kana
+  practice" alone, its "or" line the chapter;
   the time counting the cards the tap goes on to (core
   `Suggest.sittingMinutes`) at your own pace: the mean gap between your
   answers in a sitting over the last 14 days (gaps over a minute and the one
@@ -1214,9 +1221,17 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   started (`newPerDay`, default 20, from the rollover hour), and a
   day's length (`dayMinutes`, Settings' "About how long a day", default 20
   minutes, 0 for off; until #1655 "Suggest catching up at", 50 due): reviews
-  due that would take half of it at Home's rates lead (`Pace.backlog`, about
-  50 cards), and at the day's stop Home's card is the stop's reviews even past
-  that (#1655). "I know this",
+  due that would take half of it at Home's rates (`Pace.pile`, about 50 cards)
+  lead once a chapter is read that day (`Pace.backlog`), and at the day's stop
+  Home's card is the stop's reviews even past that (#1655). Reading comes
+  before reviews (#1412, JWJ Orchestrator; `Pace.readFirst`): until the day's
+  first chapter is finished, Home never runs word reviews ahead of it. A pile
+  doesn't lead, and the kana card's sitting stops at the kana (above), so the
+  reviews are the chapter card's quiet "or review 57 due"; once a chapter is
+  read they come as before. A return after days away still leads with
+  reviews, and with nothing to read they're all there is. A pile every
+  morning had taken a tester's whole 20 minutes before any reading, days on
+  end. "I know this",
   Renshuu imports and reading-level pre-fill (Daniel,
   2026-10-18) date a word started that day but don't count against the
   limit: the card's `start_source` (`StartSource`) says how it began, and

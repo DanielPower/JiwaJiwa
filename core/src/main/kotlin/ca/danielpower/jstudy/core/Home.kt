@@ -73,9 +73,16 @@ sealed interface NextUp<out T> {
 
     /**
      * Read [chapter]; [orReview] is how many reviews could be done instead. [orRead] is another story's chapter
-     * for the "or" line, which then names it rather than the reviews ([Suggest.alongside], #952).
+     * for the "or" line, which then names it rather than the reviews ([Suggest.alongside], #952). [afterKana] is the
+     * reviews a kana sitting leading Home goes on to: none before the day's first chapter ([Pace.readFirst], #1412).
      */
-    data class Read<T>(val chapter: Candidate<T>, val kind: ReadKind, val orReview: Int, val orRead: Candidate<T>? = null) : NextUp<T>
+    data class Read<T>(
+        val chapter: Candidate<T>,
+        val kind: ReadKind,
+        val orReview: Int,
+        val orRead: Candidate<T>? = null,
+        val afterKana: Int = orReview,
+    ) : NextUp<T>
 
     /**
      * Good for today: the day's stop ([Pace.today]) came before the chapter you're on, [tomorrow], and nothing is due
@@ -133,14 +140,16 @@ object Suggest {
         if ((pace.backlog && !atStop || back) && due > 0) {
             return NextUp.Review(due, backlog = true, orRead = fits ?: nothingNew, welcomeBack = back, catchUp = overdue && !back)
         }
-        if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due, alongside?.takeIf { it.item != fits.item })
+        // Before the day's first chapter the kana sitting stops at the kana, and the chapter comes before the cards (#1412).
+        val afterKana = if (pace.readFirst) 0 else due
+        if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due, alongside?.takeIf { it.item != fits.item }, afterKana)
         // At the stop: reviews if any are due, else Good for today with tomorrow's chapter. A chapter with nothing new
         // is the "or" line, not the card (#1528); with none, tomorrow's chapter is, to read now, as it's never locked (#1639).
         if (current != null && stop != null) {
             return if (stop.homeLead == StopLead.REVIEWS) NextUp.Review(due, backlog = false, orRead = nothingNew, nextWouldPass = stop.passes, reason = stop.reason)
             else NextUp.Done(current, easyRead(current, nothingNew) ?: current)
         }
-        if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due)
+        if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due, afterKana = afterKana)
         if (due > 0) return NextUp.Review(due, backlog = false, orRead = null)
         return if (waiting != null) NextUp.Waiting(waiting) else NextUp.AllRead
     }
@@ -156,14 +165,15 @@ object Suggest {
      * Home's card while kana are due: kana practice comes first, headed
      * "Welcome back" after a break ([AWAY_DAYS], as for reviews), and [next]'s
      * reviews or chapter is the step offered after it, so neither drops out.
-     * Reviews due under a chapter come after the kana, as Start studying runs them.
+     * Reviews due under a chapter come after the kana, as Start studying runs them, once a chapter is read today
+     * ([NextUp.Read.afterKana], #1412).
      */
     fun <T> kanaFirst(next: NextUp<T>, daysAway: Int): KanaFirst<T> =
         KanaFirst(
             welcomeBack = daysAway >= AWAY_DAYS,
             then = next.takeIf { it is NextUp.Review || it is NextUp.Read || it is NextUp.Done },
             reviews = when (next) {
-                is NextUp.Read -> next.orReview
+                is NextUp.Read -> next.afterKana
                 // Reviews leading go on after the kana in the same sitting (#842).
                 is NextUp.Review -> next.due
                 else -> 0

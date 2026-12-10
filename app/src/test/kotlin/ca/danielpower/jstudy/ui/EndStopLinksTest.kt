@@ -148,7 +148,7 @@ class EndStopLinksTest {
         val warmUp = chapter.copy(series = chapter.series.copy(prologue = true))
         val kanaLine = "15 new kana is enough for one day. They'll stick better after a night's sleep."
         // An end page left open until its reviews piled up: Next still has the warm-ups' stop.
-        fun page(done: WarmUpsDone) = stop.copy(pace = Pace(0, 20, 60, 20), next = stop.next!!.copy(newWords = 0, branch = null, warmUpsDone = done))
+        fun page(done: WarmUpsDone) = stop.copy(pace = Pace(0, 20, 60, 20, readToday = true), next = stop.next!!.copy(newWords = 0, branch = null, warmUpsDone = done))
         fun top(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
 
         // Past the last warm-up, Next is a button under Review.

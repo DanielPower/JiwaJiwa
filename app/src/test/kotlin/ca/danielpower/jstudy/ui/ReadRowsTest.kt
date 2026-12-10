@@ -103,8 +103,10 @@ class ReadRowsTest {
     fun `with nothing read, there's no path bar or new-word meter above the first story (#605)`() {
         val fresh = Screen.Stories(listOf(warmUps, share), pace = Pace(0, 20, 0, 20), next = warmUps.chapters[0])
         assertEquals(listOf("title", "label:Next on your path", "lead:warm-ups", "main:share"), keys(fresh))
-        // A reading level or an import can leave reviews waiting before any chapter: the nudge still says so.
-        assertEquals(listOf("title", "nudge"), keys(fresh.copy(pace = Pace(0, 20, 80, 20))).take(2))
+        // A reading level or an import can leave reviews waiting before any chapter. Reading comes first (#1412): they
+        // don't nudge before the day's first chapter, and once one is read they do.
+        assertEquals(listOf("title", "label:Next on your path"), keys(fresh.copy(pace = Pace(0, 20, 80, 20))).take(2))
+        assertEquals(listOf("title", "nudge"), keys(fresh.copy(pace = Pace(0, 20, 80, 20, readToday = true))).take(2))
     }
 
     @Test

@@ -58,8 +58,20 @@ data class Pace(
     private val dueTime get() = dueMinutes ?: (SittingPace.DEFAULT.seconds(null, reviewsDue) / 60)
 
     val atLimit get() = newToday >= limit
-    /** Reviews due that would take half the day ([dayMinutes]) come first: about 50 at the default 20 minutes. */
-    val backlog get() = dayMinutes > 0 && reviewsDue > 0 && dueTime * 2 >= dayMinutes
+
+    /**
+     * Word reviews wait for the day's first chapter (#1412): Jiwa Jiwa is reading-first, so until a chapter is finished
+     * today Home never runs them ahead of it, neither leading with a [backlog] nor going on to them after the kana in
+     * the kana card's sitting. Kana practice still leads, and the reviews stay a quieter way in ("or review 52 due").
+     * A pile of reviews every morning had taken the whole day before any reading.
+     */
+    val readFirst get() = !readToday
+
+    /** Reviews due that would take half the day ([dayMinutes]): about 50 at the default 20 minutes. */
+    val pile get() = dayMinutes > 0 && reviewsDue > 0 && dueTime * 2 >= dayMinutes
+
+    /** A [pile] of reviews comes first, once something is read today ([readFirst]). */
+    val backlog get() = !readFirst && pile
 
     /**
      * The day's time is used (#1611, #1655): today's kana, word cards and reading together took the day's minutes
@@ -297,19 +309,20 @@ enum class CardCount {
 }
 
 /**
- * "Study more" state. Each use pulls every schedule one more day forward
- * ([daysAhead] is never reset) and adds one more day's worth of new cards
- * and review allowance for the rest of today ([extraDaysToday]).
+ * "Study more" state. Each use pulls every schedule one more day forward and adds one more day's worth of new cards
+ * and review allowance, for the rest of the day it's tapped only ([extraDaysToday]). Until #1412 the pull carried on
+ * every day after (a `days_ahead` count never reset), so a card answered early came back early again each morning and
+ * three taps one day left days of reviews due every day after; the old count is no longer read.
  */
 data class StudyAhead(
-    val daysAhead: Int = 0,
     /** Study day [extraDaysToday] belongs to. */
     val day: Long = 0,
     val extraDaysToday: Int = 0,
 ) {
+    /** Days Study more has pulled [today]'s schedules ahead, and the days' worth of new cards it adds: none on another day. */
     fun extraOn(today: Long) = if (day == today) extraDaysToday else 0
 
-    fun studyMore(today: Long) = StudyAhead(daysAhead + 1, today, extraOn(today) + 1)
+    fun studyMore(today: Long) = StudyAhead(today, extraOn(today) + 1)
 }
 
 /** What today's queue may contain. */
@@ -353,7 +366,7 @@ data class DailyLimits(
             val today = clock.dayOf(now)
             val days = 1 + ahead.extraOn(today)
             return DailyLimits(
-                reviewDueBefore = clock.startOf(today + 1 + ahead.daysAhead),
+                reviewDueBefore = clock.startOf(today + days),
                 newCards = (settings.newPerDay * days - newIntroducedToday).coerceAtLeast(0),
                 reviews = (settings.reviewCap * days - reviewsDoneToday).coerceAtLeast(0),
                 filledNewCards = (ReadLevel.NEW_PRODUCTION_PER_DAY * days - filledIntroducedToday).coerceAtLeast(0),

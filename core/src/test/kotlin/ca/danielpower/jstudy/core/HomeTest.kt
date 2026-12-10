@@ -8,8 +8,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class HomeTest {
-    private fun pace(newToday: Int = 0, limit: Int = 20, reviewsDue: Int = 0, dayMinutes: Int = 20) =
-        Pace(newToday, limit, reviewsDue, dayMinutes)
+    // A chapter is read today unless [read] says not: before the day's first, word reviews wait for it (#1412, DayStopTest).
+    private fun pace(newToday: Int = 0, limit: Int = 20, reviewsDue: Int = 0, dayMinutes: Int = 20, read: Boolean = true) =
+        Pace(newToday, limit, reviewsDue, dayMinutes, readToday = read)
 
     private val ch5 = Candidate("ch5", newWords = 4, teachesGrammar = false)
     private val easy = Candidate("easy", newWords = 0, teachesGrammar = false)

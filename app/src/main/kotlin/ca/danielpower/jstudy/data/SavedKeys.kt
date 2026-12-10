@@ -13,7 +13,6 @@ internal object SavedKeys {
     const val DAY_MINUTES = "day_minutes"
     const val REVIEW_CAP = "review_cap"
     const val ROLLOVER_HOUR = "rollover_hour"
-    const val DAYS_AHEAD = "days_ahead"
     const val AHEAD_DAY = "ahead_day"
     const val AHEAD_EXTRA = "ahead_extra"
 
@@ -120,4 +119,8 @@ internal object SavedKeys {
     // "Suggest catching up at", a count of reviews due, before it became the day's minutes (#1655). Nothing reads or deletes it:
     // a saved 50 read as minutes would have been a 50-minute day, so the minutes went under a new key.
     const val RETIRED_REVIEW_NUDGE = "review_nudge"
+
+    // Study more's days ahead, when its pull carried on every day after (#1412). Nothing reads or deletes it: a stale
+    // count just stops applying, as the pull now lasts only for the day of the tap (`ahead_day`, `ahead_extra`).
+    const val RETIRED_DAYS_AHEAD = "days_ahead"
 }
