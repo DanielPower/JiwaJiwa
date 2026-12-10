@@ -593,7 +593,8 @@ internal fun StoryWord(
             tights += if (n in tight && piece.romaji) placed[k++] else null
         }
         val boxes = pieces.mapIndexed { n, piece -> piece.box(bases[n].width, rubies[n].width, showRuby, tights[n]?.width ?: 0) }
-        val fit = RubyFit.word(boxes, size.toPx() * if (amongEnglish) 2 else 1, after, before, push, pull, clear, limit)
+        val fit = if (amongEnglish) RubyFit.amongEnglish(boxes, size.toPx(), RubySides(after, before, push, pull, clear, limit))
+        else RubyFit.word(boxes, size.toPx(), after, before, push, pull, clear, limit)
         val places = fit.places
         val widths = fit.widths
         val rubyHeight = rubies.maxOfOrNull { it.height } ?: 0

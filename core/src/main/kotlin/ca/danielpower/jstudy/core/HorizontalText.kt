@@ -349,14 +349,27 @@ object RubyFit {
      * right rather than spread 仕事中 apart. The English either side counts as a kana [before] or [after] wide (0
      * where there's none), which the run's readings may overhang (#1170) and, as nothing is drawn over it, run a
      * whole character over: lessons and notes set their readings larger beside their text than a story does, so
-     * れんしゅう and ちゅう need more room past 練習中 than a story's quarter of a character. Its words are placed with
-     * [places] at twice [em], which lets the run's ends overhang the English that far.
+     * れんしゅう and ちゅう need more room past 練習中 than a story's quarter of a character. Its words are then placed
+     * with [amongEnglish], at twice [em], which lets the run's ends overhang the English that far.
      */
     fun run(words: List<List<RubyBox>>, em: Float, before: Float = 0f, after: Float = 0f): List<RubySides> {
         val english = before > 0f || after > 0f
         val sides = line(listOf(listOf(RubyBox(before, 0f, bare = true))) + words + listOf(listOf(RubyBox(after, 0f, bare = true))), em, end = 0f, open = english)
         return sides.subList(1, sides.size - 1)
     }
+
+    /**
+     * A run of Japanese among English ready to draw: each of [words] set as [run] sets it, with [before] and [after]
+     * of English either side, and placed. [em] is the width of a character of the text.
+     */
+    fun amongEnglish(words: List<List<RubyBox>>, em: Float, before: Float, after: Float): List<WordFit> =
+        words.zip(run(words, em, before, after)) { pieces, sides -> amongEnglish(pieces, em, sides) }
+
+    /** One word of a run among English, placed on the [sides] that [run] gave it, [em] still the text's own width. */
+    fun amongEnglish(pieces: List<RubyBox>, em: Float, sides: RubySides): WordFit = word(
+        pieces, em * 2, after = sides.after, before = sides.before, push = sides.push, pull = sides.pull,
+        clear = sides.clear, limit = sides.limit,
+    )
 
     /**
      * A speaker's label set as a word is ([places]: おんな over 女 runs over the の), but its first reading may hang
