@@ -3,7 +3,7 @@
   "plot": "To enter the festival they have to send a video by tomorrow, so Sora comes to the studio to film 'Snow'.",
   "paragraphs": [
     [["スタジオで、ダイチが大きい声で言った。", "At the studio, Daichi announced in a loud voice:"]],
-    [["ダイチ|「祭りに出たいバンドは、動画を送らなきゃいけないんだ！」", "\"Bands that want to play the festival have to send in a video!\""]],
+    [["ダイチ|「祭りに出たいバンドは、動画を送らなきゃいけないんだ！」", "\"Bands that want to play the festival have to send in a video!\"", {"senses": {"出る": 7}}]],
     [["ユキ|「動画？いつまで？」", "\"A video? By when?\""], ["ダイチ|「…明日まで！」", "\"…Tomorrow!\""]],
     [["ユキ|「明日！？」", "\"Tomorrow!?\""], ["リン|「…ダイチ。」", "\"…Daichi.\""]],
     [["ダイチ|「ごめん！忘れてた！」", "\"Sorry! I forgot!\""]],

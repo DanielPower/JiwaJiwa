@@ -19,7 +19,7 @@
     [["大きい花火だ。", "Big fireworks."], ["去年と、同じ花火。", "The same fireworks as last year."]],
     [["でも、今年の私は、ステージの上にいる。", "But this year, I'm up on the stage."]],
     [["ダイチ|「…花火！最高！」", "\"…Fireworks! Amazing!\""], ["ダイチ|「俺たち、勝ったかな？」", "\"Do you think we won?\""], ["ユキ|「…勝ったかも。」", "\"…We might have.\""]],
-    [["花火が終わった。", "The fireworks ended."], ["みんなが、ステージの前を見た。", "Everyone looked to the stage."]],
+    [["花火が終わった。", "The fireworks ended."], ["みんなが、ステージの前を見た。", "Everyone looked to the stage.", {"senses": {"前": 1}}]],
     [["男の人|「今年の一番は…」", "\"And this year's winner is…\""]],
     [["一番は、あの上手なバンドだった。", "First place went to that skilled band."], ["私たちじゃなかった。", "Not us."]],
     [["ダイチが、静かになった。", "Daichi went quiet."]],

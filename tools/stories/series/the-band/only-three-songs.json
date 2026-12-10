@@ -10,7 +10,7 @@
     [["店長|「祭りの日だけ、ここでやってるんだ。」", "\"Only on festival day.\""]],
     [["ダイチとリンも来た。", "Daichi and Rin arrived."], ["リンの荷物は、ギターだけ。", "All Rin's carrying is her guitar."], ["ダイチの荷物は…すごく大きい。", "Daichi's bag is… enormous."]],
     [["ユキ|「ダイチ、それ、何？」", "\"Daichi, what's all that?\""], ["ダイチ|「水と、アイスと、弦！」", "\"Water, ice cream, and strings!\""]],
-    [["ステージの前に、バンドの名前がある。", "In front of the stage, there's a list of the bands."]],
+    [["ステージの前に、バンドの名前がある。", "In front of the stage, there's a list of the bands.", {"senses": {"前": 1}}]],
     [["私たちは、最後だ。", "We're last."]],
     [["ダイチが、ほかのバンドの曲を見た。", "Daichi looked at the other bands' song lists."]],
     [["ダイチ|「ほかのバンドは、曲がたくさん！」", "\"The other bands have lots of songs!\""]],

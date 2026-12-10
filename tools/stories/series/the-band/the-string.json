@@ -3,7 +3,7 @@
   "plot": "A week before the festival, a string on Rin's guitar snaps; while Daichi runs out for a new one, Rin admits stages scare her too.",
   "senses": {"弦": 2, "三本": "three (long cylindrical things)"},
   "paragraphs": [
-    [["夏の祭りが、もう来る。", "The summer festival is nearly here."]],
+    [["夏の祭りが、もう来る。", "The summer festival is nearly here.", {"senses": {"もう": 2}}]],
     [["今日も、スタジオは暑い。", "The studio is hot again today."], ["エアコンは、もう休みじゃない。", "The air conditioner isn't taking the day off anymore."], ["でも、暑い。", "But it's hot."]],
     [["三人で、リンの曲をやった。", "The three of us played Rin's song."]],
     [["バン！", "Twang!"]],
@@ -24,7 +24,7 @@
     [["リン|「…知ってる。動画、見た。」", "\"…I know. I saw the video.\""]],
     [["リン|「でも、ユキは、もう一回歌った。」", "\"But you sang again.\""], ["リン|「ユキの歌、好き。」", "\"I like your songs.\""]],
     [["私は、何も言えなかった。", "I couldn't say anything."], ["ちょっと、うれしかった。", "I was a little happy."]],
-    [["ダイチ|「弦、買った！」", "\"Got the strings!\""], ["ダイチが来た。", "Daichi was back."], ["汗がすごい。", "Dripping with sweat."]],
+    [["ダイチ|「弦、買った！」", "\"Got the strings!\""], ["ダイチが来た。", "Daichi was back."], ["汗がすごい。", "Dripping with sweat.", {"senses": {"すごい": 1}}]],
     [["ダイチの手に、弦が三本。", "In his hand, three strings."]],
     [["リン|「…三本も？」", "\"…Three?\""], ["ダイチ|「また切れたら、どうする！」", "\"What if another one snaps!\""]],
     [["リンが、笑った。", "Rin laughed."], ["大きい声で、笑った。", "A big laugh."]],
