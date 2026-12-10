@@ -277,8 +277,8 @@ internal fun readRows(state: Screen.Stories, atLevelOpen: Boolean, comingUpOpen:
         val (above, open) = shown.filter { it.library }.partition { it.series.id in listed }
         library(state, view, open, above, emptyList(), dimmed = true)
     } else {
-        // Home's pick leads (#295), library story or not, with the path's other open stories right under it (#516),
-        // then the library.
+        // Home's pick leads (#295; at the day's stop the chapter you're on, #1662), library story or not, with the
+        // path's other open stories right under it (#516), then the library.
         val path = shown.filter { !it.library && it.series.id != lead?.series?.id }
         val (upNext, rest) = path.partition { openOnPath(it) }
         // Waiting for more but not finished: still on your path. Finished ones go under the library's "Read".

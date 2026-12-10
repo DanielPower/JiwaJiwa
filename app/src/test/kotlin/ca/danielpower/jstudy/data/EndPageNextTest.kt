@@ -34,7 +34,6 @@ class EndPageNextTest {
         val repo = fixture.repo
         repo.saveSettings(repo.settings().copy(newPerDay = 3))
         repo.finishChapter(fixture.saved("alpha/one"), now, emptySet(), emptySet())
-        assertEquals("lib1/one", repo.suggestedChapter(now)?.chapter?.story?.id)
 
         val end = repo.endNext(now)
         assertEquals("alpha/two", end.chapter?.chapter?.story?.id)
@@ -42,6 +41,20 @@ class EndPageNextTest {
         assertEquals("lib1/one", end.nothingNew?.chapter?.story?.id)
         // The same chapter is the easy read under Good for today, there and on Home (#1634).
         assertEquals("lib1/one", end.easyRead?.chapter?.story?.id)
+    }
+
+    @Test
+    fun `at the day's stop Read leads with the path's next, not the easy read (#1662)`() {
+        // Short of the limit and at it: Alpha 2 would take the day past it either way.
+        for (limit in listOf(5, 3)) {
+            val fixture = RepositoryFixture(library = true, shelf = true)
+            val repo = fixture.repo
+            repo.saveSettings(repo.settings().copy(newPerDay = limit))
+            repo.finishChapter(fixture.saved("alpha/one"), now, emptySet(), emptySet())
+
+            assertEquals("lib1/one", repo.endNext(now).easyRead?.chapter?.story?.id)
+            assertEquals("alpha/two", repo.suggestedChapter(now)?.chapter?.story?.id)
+        }
     }
 
     @Test

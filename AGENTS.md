@@ -829,9 +829,11 @@ Other features (all shipped):
   grained 済 and no button, naming tomorrow's chapter ("Good for today ·
   Kenta's Village 6 tomorrow"), as the end page's Good for today said one
   tap before (#1528); an open chapter with nothing new is then the quiet
-  line under either card, and still Read's "Next on your path": under the
-  reviews "or read The Wait · Easy read", under Good for today "Time left?
-  The Wait has no new words." (#1634, below). With no open chapter to stop before, an
+  line under either card: under the reviews "or read The Wait · Easy
+  read", under Good for today "Time left? The Wait has no new words."
+  (#1634, below). Read's "Next on your path" leads with the chapter you're
+  on there, as the end page's Next does, not that easy read (#1662: at the
+  foundation's end it put The Wait over The Letter). With no open chapter to stop before, an
   open chapter with nothing new leads; then reviews alone; then "Done for
   today" ("Done for now" and the time while today's new kana still have
   their quick check to come, there and wherever a session ends, #301). With every
@@ -1139,7 +1141,8 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   library stories by liked genre, then the shortest chapter. Home, Read's "Nothing new to
   learn" and a chapter's end page go by it.
 - The library (#711, per #684): Read has "Next on your path" (Home's
-  pick, library or not, then the path's open and waiting stories), then
+  pick, library or not, or at the day's stop the end page's Next, #1662,
+  then the path's open and waiting stories), then
   "Library", every library story in one list, best first (core
   `Library.rank`): stories you're reading, then fresh ones, then finished.
   A library story shown higher up (Home's pick, or an easy read) isn't

@@ -1464,21 +1464,22 @@ class Repository internal constructor(
         (store.studyDays() + store.storyReadTimes().map(clock::dayOf) + store.kanaDays()).toSet()
 
     /**
-     * The chapter Home suggests reading, which Read leads with as "Next on your path": the same pick
-     * ([nextUp]), so the two never disagree. Days away only decide whether reviews come first, not the chapter.
+     * The chapter Read leads with as "Next on your path": the finish page's Next ([nextAfter]), so the two never
+     * disagree. That's the chapter Home's card offers, but at the day's stop it's the chapter you're on, not the
+     * easy read Home's "or" line offers, which isn't on your path (#1662).
      */
-    fun suggestedChapter(now: Long): ChapterEntry? = onePath { pickedChapter(nextUp(now, daysAway = 0)) }
+    fun suggestedChapter(now: Long): ChapterEntry? = nextAfter(now)
 
     private fun pickedChapter(next: NextUp<ChapterEntry>): ChapterEntry? = when (next) {
         is NextUp.Read -> next.chapter.item
         is NextUp.Review -> next.orRead?.item
-        // At the day's stop Read leads with the easy read Home's "or" line offers, as it did when that was the card (#1528).
+        // At the day's stop, the easy read Home's "or" line offers (#1528).
         is NextUp.Done -> next.orRead.item
         is NextUp.Waiting, NextUp.AllRead -> null
     }
 
     /**
-     * Where a chapter's end page goes on to: the chapter Home's card offers ([suggestedChapter]), so the end page's Next
+     * Where a chapter's end page goes on to: the chapter Home's card offers, so the end page's Next
      * and Home always name the same one (#828). Home takes its story's next chapter first, passes over stories with
      * nothing new, and stops at a grammar lock for the lesson's chapter, so the end page does too.
      *

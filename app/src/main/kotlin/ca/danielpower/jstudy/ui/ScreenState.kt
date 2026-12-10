@@ -285,7 +285,7 @@ sealed interface Screen {
         val lock: LockInfo? = null,
         /** Each listed chapter's first line: in kana or with romaji under it where it isn't shown as written, and as it's said ([Repository.firstLines]), by chapter id. */
         val lines: Map<String, LinePreview> = emptyMap(),
-        /** The chapter Home suggests, whose story leads the list as "Next on your path". */
+        /** The finish page's Next ([Repository.suggestedChapter]), whose story leads the list as "Next on your path". */
         val next: ChapterEntry? = null,
         /** What each open main-line story follows that you haven't read, by story id ([Repository.follows]). */
         val follows: Map<String, String> = emptyMap(),
