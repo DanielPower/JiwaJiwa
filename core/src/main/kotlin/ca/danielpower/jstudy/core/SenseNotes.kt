@@ -171,7 +171,8 @@ object SenseNotes {
         1416840L to Note(0, listOf("someone", "somebody"), null, "someone"), // 誰か
         1397350L to Note(0, listOf("lovely", "wonderful", "charming"), null, "wonderful"), // 素敵
         1591900L to Note(0, listOf("pretty", "lovely", "beautiful"), "also: clean", "pretty"), // きれい
-        1310460L to Note(1, listOf("delicious", "tasty", "good"), "also: good at", "delicious"), // うまい
+        // うまい parts from おいしい "delicious" by its own word and its register (#1656).
+        1310460L to Note(1, listOf("delicious", "tasty", "good"), "casual", "tasty"), // うまい
         1001090L to Note(0, listOf("yes", "yeah", "uh huh"), "casual", "yeah"), // うん
         1010080L to Note(0, listOf("yes", "that is correct"), "polite", "yes"), // はい
         1583250L to Note(0, listOf("no"), "polite"), // いいえ

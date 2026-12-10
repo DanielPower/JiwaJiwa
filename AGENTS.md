@@ -281,8 +281,9 @@ Study and scheduling:
   piece of music)", 新しい "new", 寂しい "lonely", not the dictionary's
   "new; novel; fresh"), a second only for another meaning the stories use
   (早い "early; soon"), never a synonym, at most one short note with one
-  job (うまい "delicious (also: good at)"), and no "e.g.", "etc." or the
-  like; the pane keeps the other glosses after it. That holds
+  job (うまい "tasty (casual)", apart from おいしい "delicious"), and no
+  "e.g.", "etc." or the like; the pane keeps the other glosses after it.
+  That holds
   unless a
   chapter pins one gloss, shown as pinned both ways (撮る "to take (a
   photograph)", `stories/glosses.json`, #768); the word's
