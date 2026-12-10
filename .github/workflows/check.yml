@@ -77,6 +77,7 @@ jobs:
             core/build/reports/story-path.txt
             app/build/reports/tests/testDebugUnitTest
             app/build/intro-path
+            app/build/end-pages
           retention-days: 14
 
       # The release build runs the same checks as a real release. The debug
