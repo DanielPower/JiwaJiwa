@@ -1465,7 +1465,8 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   so it moves mastery and the words graph but stays out of answer counts,
   recall, the heatmap and the daily review cap. The end page shows how many words were
   seen, moved to known and moved to mastered, the grammar topic, anyone
-  you met, and the next chapter: the first in its story you haven't read,
+  you met (their name with furigana and romaji as a speaker's label has
+  them, #1636), and the next chapter: the first in its story you haven't read,
   never one you have (#374), when it's open, else the story Home would offer next, the same pick as Home's card, so a story with nothing new that Home passes over isn't Next (#800, #828), except past the day's new-word limit (Pace, #994).
   A library story the chapter opened isn't Next: under it, "Now open in
   your Library: Rush hour", the name a link to the story's page (#904); the first time, a line under it says the Library holds more stories, optional ones, and the main story carries on either way (#1358, the `library_intro` value). Not on the page that's both the day's stop and the foundation's end, which keeps to the link; the line comes the next time (#1531).

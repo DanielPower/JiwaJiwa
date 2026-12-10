@@ -77,8 +77,8 @@ import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.core.Romaji
 import ca.danielpower.jstudy.core.StorySenses
-import ca.danielpower.jstudy.core.labelRomaji
-import ca.danielpower.jstudy.core.needsRomaji
+import ca.danielpower.jstudy.core.ReadingWord
+import ca.danielpower.jstudy.data.StoryReading
 import ca.danielpower.jstudy.data.finished
 import ca.danielpower.jstudy.data.Word
 import ca.danielpower.jstudy.data.library
@@ -167,13 +167,14 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
             }
             // Only people new to you: someone met again in a library story, whom you know already, isn't (#684),
             // nor is someone the story's premise introduced before its first line (#1286).
-            val meets = chapter?.chapter?.meets.orEmpty().filter { it.name !in state.metBefore && !it.premise }
+            val meets = chapter?.chapter?.meets.orEmpty().withIndex().filter { (_, it) -> it.name !in state.metBefore && !it.premise }
             if (meets.isNotEmpty()) {
                 SectionLabel(if (meets.size == 1) "New face" else "New faces", Modifier.padding(top = 8.dp))
-                for (person in meets) {
-                    // In romaji while it has a kana you haven't practised, as over a speaker's name in the text.
-                    val romaji = state.reading.label(person.name).takeIf { needsRomaji(it, state.reading.unreadKana) }?.let { labelRomaji(it) }
-                    NewFace(person.name, romaji, person.about)
+                for ((i, person) in meets) {
+                    // Read as the story page's "People so far" reads it, which has a reading even for someone who never speaks.
+                    val faces = state.faces
+                    if (faces != null) NewFace(faces.names[i], faces.reading, person.about)
+                    else NewFace(state.reading.label(person.name), state.reading, person.about)
                 }
             }
 
@@ -318,30 +319,31 @@ internal fun EndGrammar(title: String, titleEn: String, unreadKana: Set<String>)
 }
 
 /**
- * Someone the chapter introduced: their name, its [romaji] if it needs any, and who they are, side by side.
- * At large text who they are goes under the name at full width: beside it, it was left a column a word or two
- * wide that ran down the page (#1550).
+ * Someone the chapter introduced: their name, with the furigana or romaji a speaker's label would have for you
+ * ([SpeakerLabel], #1636), and who they are, side by side. At large text who they are goes under the name at full
+ * width: beside it, it was left a column a word or two wide that ran down the page (#1550).
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun NewFace(name: String, romaji: String?, about: String) {
-    @Composable fun Name(modifier: Modifier = Modifier) = Text(name, modifier, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-    @Composable fun Romaji(modifier: Modifier = Modifier) {
-        romaji?.let { Text(it, modifier, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-    }
+internal fun NewFace(name: List<ReadingWord>, reading: StoryReading, about: String) {
+    @Composable fun Name() = SpeakerLabel(
+        name,
+        reading,
+        TextStyle(fontSize = 18.sp, fontFamily = Gothic, fontWeight = FontWeight.Bold),
+        rubySize = 11.sp,
+        family = Gothic,
+        color = MaterialTheme.colorScheme.onSurface,
+        // The page's margin can't hold a reading's overhang at large text.
+        hangs = false,
+    )
     @Composable fun About() = Text(about, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (largeText()) {
         Column {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Name(Modifier.align(Alignment.Bottom))
-                Romaji(Modifier.align(Alignment.Bottom))
-            }
+            Name()
             About()
         }
     } else {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Name()
-            Romaji()
             About()
         }
     }
