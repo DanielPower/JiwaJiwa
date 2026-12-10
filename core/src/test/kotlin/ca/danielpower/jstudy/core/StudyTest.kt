@@ -218,31 +218,102 @@ class StudyTest {
     }
 
     @Test
-    fun `a learning card answered right says it comes back until one leaves learning`() {
+    fun `only the card that comes back after a right says why, not the cards between`() {
         val now = at("2026-10-10T20:00")
         val endOfDay = clock.startOf(clock.dayOf(now) + 1)
-        val new = Card(id = 1, wordId = 1, direction = Direction.RECOGNITION)
-        // A learning card on its first step, as a story's new words start.
-        val first = reviewer.answer(new, WordProgress(1), false, now - 60_000L)
-        assertEquals(CardState.LEARNING, first.card.state)
-        val session = StudySession(emptyList(), emptyList(), listOf(first.card))
-        assertFalse(session.comesBackHint)
+        // A learning card on its first step, as a story's new words start, and two reviews known for weeks.
+        val learning = reviewer.introduce(Card(id = 1, wordId = 1, direction = Direction.RECOGNITION), now - 120_000L)
+        val reviews = listOf(2L, 3L).map { mature(it) }
+        val session = StudySession(reviews, emptyList(), listOf(learning))
 
-        val shown = session.next(now)!!
-        val again = reviewer.answer(shown, first.progress, true, now)
+        assertEquals(1, session.next(now)!!.id)
+        assertFalse(session.comesBackHint, "not before it has been answered")
+        val again = reviewer.answer(learning, WordProgress(1), true, now)
         session.answered(again.card, endOfDay)
-        // Still learning, so the count stays put: that's when the hint shows.
-        assertEquals(1, session.learningRemaining)
-        assertTrue(session.comesBackHint)
 
-        val last = session.next(now + 20 * 60_000L)!!
-        val done = reviewer.answer(last, again.progress, true, now + 20 * 60_000L).card
-        // "Done for today": the next Right graduates it to a later day.
-        assertTrue(done.dueAt >= endOfDay)
-        session.answered(done, endOfDay)
-        assertEquals(0, session.learningRemaining)
+        assertEquals(2, session.next(now + 1000)!!.id)
+        assertFalse(session.comesBackHint, "a review card has nothing to do with it")
+        session.answered(reviewer.answer(reviews[0], WordProgress(2), true, now + 1000).card, endOfDay)
+
+        // Its step is due: it comes before the last review, and says why it's back.
+        val later = again.card.dueAt
+        assertEquals(1, session.next(later)!!.id)
+        assertTrue(session.comesBackHint)
+        session.answered(reviewer.answer(again.card, again.progress, true, later).card, endOfDay)
+
+        assertEquals(3, session.next(later + 1000)!!.id)
         assertFalse(session.comesBackHint)
     }
+
+    @Test
+    fun `only the first card to come back in a sitting says why`() {
+        val now = at("2026-10-10T20:00")
+        val endOfDay = clock.startOf(clock.dayOf(now) + 1)
+        val a = Card(id = 1, wordId = 1, direction = Direction.RECOGNITION)
+        val b = Card(id = 2, wordId = 2, direction = Direction.RECOGNITION)
+        val session = StudySession(emptyList(), listOf(a, b), emptyList())
+
+        // New cards answered Right start their steps, so both come back.
+        session.answered(reviewer.answer(session.next(now)!!, WordProgress(1), true, now).card, endOfDay)
+        session.answered(reviewer.answer(session.next(now)!!, WordProgress(2), true, now + 1000).card, endOfDay)
+        val first = session.next(now + 2000)!!
+        assertEquals(1, first.id)
+        assertTrue(session.comesBackHint)
+        // Asked for again before it's answered, as when the app is returned to, it still says it.
+        session.restore(first)
+        session.next(now + 2000)
+        assertTrue(session.comesBackHint)
+        session.answered(reviewer.answer(first, WordProgress(1), true, now + 3000).card, endOfDay)
+
+        assertEquals(2, session.next(now + 4000)!!.id)
+        assertFalse(session.comesBackHint)
+    }
+
+    @Test
+    fun `a card back after a wrong doesn't say why`() {
+        val now = at("2026-10-10T20:00")
+        val endOfDay = clock.startOf(clock.dayOf(now) + 1)
+        val missed = mature(1)
+        val other = mature(2)
+        val session = StudySession(listOf(missed, other), emptyList(), emptyList())
+
+        val relearning = reviewer.answer(session.next(now)!!, WordProgress(1), false, now).card
+        session.answered(relearning, endOfDay)
+        session.answered(reviewer.answer(session.next(now + 1000)!!, WordProgress(2), true, now + 1000).card, endOfDay)
+
+        assertEquals(1, session.next(relearning.dueAt)!!.id)
+        assertFalse(session.comesBackHint)
+    }
+
+    @Test
+    fun `undoing the answer on the card with the hint shows it again, and undoing the right before it takes it away`() {
+        val now = at("2026-10-10T20:00")
+        val endOfDay = clock.startOf(clock.dayOf(now) + 1)
+        val learning = reviewer.introduce(Card(id = 1, wordId = 1, direction = Direction.RECOGNITION), now - 120_000L)
+        val review = mature(2)
+        val session = StudySession(listOf(review), emptyList(), listOf(learning))
+
+        val again = reviewer.answer(session.next(now)!!, WordProgress(1), true, now)
+        session.answered(again.card, endOfDay)
+        session.restore(learning)
+        assertEquals(1, session.next(now)!!.id)
+        assertFalse(session.comesBackHint, "that Right was undone, so it isn't back")
+
+        session.answered(again.card, endOfDay)
+        session.answered(reviewer.answer(session.next(now)!!, WordProgress(2), true, now).card, endOfDay)
+        val later = again.card.dueAt
+        assertEquals(1, session.next(later)!!.id)
+        assertTrue(session.comesBackHint)
+        session.answered(reviewer.answer(again.card, again.progress, true, later).card, endOfDay)
+        session.restore(again.card)
+        assertEquals(1, session.next(later)!!.id)
+        assertTrue(session.comesBackHint)
+    }
+
+    private fun mature(id: Long) = Card(
+        id = id, wordId = id, direction = Direction.RECOGNITION, state = CardState.REVIEW,
+        stability = 20.0, difficulty = 5.0, lastReviewAt = at("2026-09-20T09:00"),
+    )
 
     @Test
     fun `undo puts the card back first`() {

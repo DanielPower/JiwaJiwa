@@ -202,12 +202,17 @@ class StudySession(
     }
 
     /**
-     * Whether to say that learning cards come back: from the first one answered Right that stays
-     * in learning (so its count doesn't move) until one leaves it, once a sitting.
+     * Whether to say why the card [next] just gave is back: it was answered Right this sitting and stayed
+     * in its learning steps. Only the first card to come back that way says so, and only while it's the
+     * card showing, so the line never sits over a card it says nothing about (#1470).
      */
     var comesBackHint = false
         private set
-    private var hintShown = false
+    private var hintId: Long? = null
+    private var hintAnswered = false
+
+    /** Cards answered Right this sitting that are still in their learning steps. */
+    private val steppedForward = mutableSetOf<Long>()
 
     /** Whether a card has been answered this sitting, so [comingDue] has had its say. */
     private var answeredAny = false
@@ -253,11 +258,13 @@ class StudySession(
             if (held != null && held.id == heldRightId) {
                 learning.clear()
                 leftForLater++
-                comesBackHint = false
             }
+            comesBackHint = false
             return null
         }
         lastShownId = card.id
+        if (hintId == null && card.id in steppedForward) hintId = card.id
+        comesBackHint = card.id == hintId && !hintAnswered
         return card
     }
 
@@ -271,23 +278,18 @@ class StudySession(
     fun answered(updated: Card, endOfDay: Long) {
         val before = learning.firstOrNull { it.id == updated.id }
         val shown = before ?: main.firstOrNull { it.id == updated.id }
-        val wasLearning = before != null
         answeredAny = true
+        if (updated.id == hintId) hintAnswered = true
         remove(updated.id)
         val staysLearning = updated.state.inSteps && updated.dueAt < endOfDay
         // A Right moves a card on a step; a Wrong puts it back to the first (a new card starts at step 0).
         val stepBefore = if (shown?.state?.inSteps == true) shown.step ?: 0 else if (shown?.state == CardState.NEW) 0 else Int.MAX_VALUE
         heldRightId = if (staysLearning && (updated.step ?: 0) > stepBefore) updated.id else null
+        // A Wrong going back a step explains itself.
+        if (heldRightId != null) steppedForward.add(updated.id) else steppedForward.remove(updated.id)
         if (staysLearning) {
             learning.add(updated)
             learning.sortBy { it.dueAt }
-        }
-        // A step forward is a Right; a Wrong going back a step explains itself.
-        if (staysLearning && (updated.step ?: 0) > (before?.step ?: Int.MAX_VALUE) && !hintShown) {
-            comesBackHint = true
-            hintShown = true
-        } else if (wasLearning && !staysLearning) {
-            comesBackHint = false
         }
     }
 
@@ -302,10 +304,17 @@ class StudySession(
         }
         lastShownId = null
         heldRightId = null
+        // The undone Right never happened; if it answered the card with the hint, that card says it again.
+        steppedForward.remove(card.id)
+        if (card.id == hintId) hintAnswered = false
     }
 
     /** Take a card out of this sitting, as when its word is reset or suspended mid-review. */
-    fun drop(id: Long) = remove(id)
+    fun drop(id: Long) {
+        remove(id)
+        // It left before it was answered, so another card can have the hint.
+        if (id == hintId && !hintAnswered) hintId = null
+    }
 
     private fun remove(id: Long) {
         main.removeAll { it.id == id }
