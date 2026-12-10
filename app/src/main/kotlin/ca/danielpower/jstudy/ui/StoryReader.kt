@@ -502,7 +502,7 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
             } else {
                 // The word you're at, kept however the text is set: across a new size, font or direction,
                 // and the app being rebuilt for the phone's text size (#1526).
-                val place = rememberSaveable { mutableStateOf(state.startAt ?: state.resumeAt) }
+                val place = rememberSaveable(reading.story.id) { mutableStateOf(state.startAt ?: state.resumeAt) }
                 if (style.vertical && !reading.glossed) {
                     VerticalStory(
                         reading = reading,
