@@ -398,7 +398,14 @@ sealed interface KanaStep {
         val examples: Map<String, KanaExample>,
         val carryLine: String = "",
         val rowsLine: String = "",
-    ) : KanaStep
+    ) : KanaStep {
+        /**
+         * Whether the page is its set's intro too and goes on to practice: the vowels', which tells
+         * their lookalike itself, and っ's and ー's while their intro would be only the row (#1669).
+         */
+        val goesToPractice: Boolean
+            get() = lesson == KanaLesson.VOWELS || lesson.isSetIntro && intro.line.isEmpty() && intro.looks.isEmpty()
+    }
 
     /**
      * A question, shown at [shownAt], about a kana from this sitting's new set

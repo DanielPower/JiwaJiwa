@@ -58,7 +58,16 @@ data class KanaUnit(
  * the vowels before the first row, ゛ before the first voiced row, and so on,
  * in the course's order. Saved by name, so the order can change.
  */
-enum class KanaLesson { VOWELS, SMALL_TSU, DAKUTEN, HANDAKUTEN, SMALL_YA, KATAKANA, LONG_VOWEL, BORROWED }
+enum class KanaLesson {
+    VOWELS, SMALL_TSU, DAKUTEN, HANDAKUTEN, SMALL_YA, KATAKANA, LONG_VOWEL, BORROWED;
+
+    /**
+     * Whether the page says all its set's intro would, so it goes straight on
+     * to practice: the vowels' rows, and っ and ー, whose intro would only
+     * say again what the page just did (#1669; #1599 cut it to the row).
+     */
+    val isSetIntro: Boolean get() = this == VOWELS || this == SMALL_TSU || this == LONG_VOWEL
+}
 
 /** Kana learned together: a row of the chart, or two rows of combinations, after its [lesson] if it has one. */
 data class KanaSet(val kana: List<String>, val script: Script, val lesson: KanaLesson? = null)

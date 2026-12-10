@@ -47,8 +47,8 @@ internal val BORROWED_ROWS = listOf("ファ", "フィ", "ティ", "ディ", "ウ
  * A page on what's new in a set, before its intro: the vowels before the
  * first row, ゛ before the first voiced row, and so on. It shows once:
  * gone on from, it's seen (#1118); closed
- * before that, it shows again. The vowels' page is also their set's intro,
- * so it goes straight on to practice.
+ * before that, it shows again. The vowels', っ's and ー's pages are also
+ * their set's intro, so they go straight on to practice (#1669).
  *
  * With [onBack] it's the same page reopened from the kana chart, to read
  * again (#1127): Back in place of Continue or practice, and nothing saved.
@@ -85,7 +85,7 @@ fun KanaLessonPage(step: KanaStep.Lesson, vm: AppViewModel, onBack: (() -> Unit)
                     Text("Back", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 }
             }
-        } else if (step.lesson == KanaLesson.VOWELS) {
+        } else if (step.goesToPractice) {
             PracticeButtons(vm)
         } else {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 4.dp)) {
