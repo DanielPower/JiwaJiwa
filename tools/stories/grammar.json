@@ -359,7 +359,7 @@
     "summary": "Friends end a sentence with じゃん to say something the listener can see too, or should remember: いいじゃん, it's good, see?",
     "parts": [
       ["ダイチが、弦を三本買ったじゃん。", "Daichi bought you three strings, remember?"],
-      "じゃん is short for ～じゃない, said flat, not asked. Friends use it, and it goes after anything: いいじゃん, 言ったじゃん.",
+      "じゃん is short for ～じゃない, said flat, not asked. It goes after anything: いいじゃん, 言ったじゃん.",
       ["いい歌じゃん。", "That's a good song, you know."]
     ]
   },
@@ -420,7 +420,7 @@
     "summary": "かな and ～かも are casual. かな wonders out loud: 大丈夫かな, will it be okay, I wonder. ～かも, short for かもしれない, is \"maybe\": 声が出ないかも, my voice might not come out.",
     "parts": [
       ["俺たち、勝ったかな？", "Do you think we won?"],
-      "かな is か (a question) and な (to yourself): a question you don't expect anyone to answer. It's casual.",
+      "かな is か (a question) and な (to yourself): a question you don't expect anyone to answer.",
       ["勝ったかも。", "We might have won."],
       "～かも is about half sure. It goes after the plain form, or straight after a noun: 無理かも, might be too much."
     ]
@@ -645,7 +645,7 @@
     "summary": "だけ after a word means only that: 一回だけ, just once.",
     "parts": [
       ["ベースと、声だけだ。", "Just the bass and her voice."],
-      "だけ goes right after the word it's about, and says that's all there is: 一回だけ (only once), 僕だけ (only me). Add の to use it before a noun: 僕だけの歌, a song just for me."
+      "It goes right after the word it's about: 僕だけ, only me. Add の to use it before a noun: 僕だけの歌, a song just for me."
     ]
   },
   {
@@ -653,7 +653,7 @@
     "summary": "しか with a negative verb means \"only\", with a feeling of not enough: 三曲しかない, we've only got three songs.",
     "parts": [
       ["今は、絵しかない…", "All I have now is pictures…"],
-      "しか always comes with a negative: しかない (there's only), しか知らない (only know). It says there should be more."
+      "It goes right after what it limits: 絵しかない, nothing but pictures; ちょっとしか食べない, eat only a little."
     ],
     "more": [
       ["三曲だけ。", "Just three songs."],
@@ -692,7 +692,7 @@
     "summary": "～ておく after a verb's て form says you do it ahead of time, so it's ready for later: 買っておく, buy it in advance; 買っておいた, bought it in advance.",
     "parts": [
       ["肉は、俺が買っておいたよ！", "I bought the meat ahead of time!"],
-      "～ておく means doing something ahead of time, or leaving it that way. It changes like 書く: ～ておいた is already done, ～ておく is something you'll do.",
+      "It changes like 書く: ～ておいた is already done, ～ておく is something you'll do.",
       ["ユキさんの部屋も、準備しておいたよ。", "I got Yuki's room ready too."]
     ],
     "forms": {
@@ -705,6 +705,7 @@
       ]
     },
     "more": [
+      "It can also mean leaving something the way it is, ready for later.",
       "Friends often say ～とく: 買っとく, 言っとく."
     ]
   },
@@ -861,7 +862,7 @@
   },
   {
     "id": "noni", "title": "～のに", "title_en": "Even though", "points": ["noni"], "early": true,
-    "summary": "のに joins two things where the second isn't what you'd expect: 練習したのに、うまくできなかった, I practiced, and still it didn't go well. Ending a sentence, it's a sigh.",
+    "summary": "のに joins two things where the second isn't what you'd expect: 練習したのに、うまくできなかった, I practiced, and still it didn't go well.",
     "parts": [
       ["チラシ、たくさん渡したのに…", "And we handed out so many flyers…"],
       "At the end of a sentence, のに is a sigh about what should have happened, with the rest left unsaid.",
@@ -895,7 +896,7 @@
       ["リン、下北沢で、弾いたことがある？", "Rin, have you ever played in Shimokitazawa?"],
       "こと is a thing, an event: 行ったこと, the having gone. ある says there's such a thing in your past. Ask with ある？, and answer ある or ない.",
       ["ステージで歌ったことがない。", "I've never sung on a stage."],
-      "ない says never. は can take the place of が: 見たことはある, I've seen it, at least.",
+      "は can take the place of が: 見たことはある, I've seen it, at least.",
       ["マンガは、読んだことはある。", "Manga, I've read."]
     ],
     "more": [
@@ -1054,7 +1055,7 @@
   },
   {
     "id": "te-kuru", "title": "～てくる / ～ていく", "title_en": "Come and go", "forms_en": ["come", "go"], "points": ["te-kuru", "te-iku"],
-    "summary": "くる or いく after a て form points it toward you or away: 帰ってくる, come home; 持っていく, take along; 行ってくる, go and come back. ～てくる can also say something starts or comes into view.",
+    "summary": "くる or いく after a て form points it toward you or away: 帰ってくる, come home; 持っていく, take along; 行ってくる, go and come back.",
     "parts": [
       ["本当に、帰ってくるの？", "Are you really coming home?"],
       "～てくる is toward you, or toward here and now: 走ってきた, came running. It can also mean going to do something and coming back: ちょっと、行ってくる, I'll be right back. ～ていく is away from you, or on from now: 持っていく, take it along. It can mean doing something before you go: 買っていこう, let's buy some on the way.",
