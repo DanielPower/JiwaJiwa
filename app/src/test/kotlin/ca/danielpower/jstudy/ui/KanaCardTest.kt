@@ -44,23 +44,23 @@ class KanaCardTest {
         assertEquals("Kana, then 34 words", c.title)
         // 20 checks at 4 s and 34 reviews at 10 s, 1 in 8 of each missed, read for 5 s more and asked again (#1114,
         // #1321): 519 s, about 9 minutes, where the kana alone were 2.
-        assertEquals("20 kana to check · About 9 minutes", c.sub)
+        assertEquals("20 kana to check · About\u00A09\u00A0minutes", c.sub)
         assertEquals(34, c.cards)
         assertEquals("read Arrival 9 first", c.alt)
         assertEquals(arrival9.item, c.read)
         // At your own measured pace: quicker answers, fewer misses.
-        assertEquals("About 5 minutes", kanaCard(checks, Suggest.kanaFirst(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), 1), SittingPace(3.0, 6.0, 0.05, 0.05)).sub.substringAfter(" · "))
+        assertEquals("About\u00A05\u00A0minutes", kanaCard(checks, Suggest.kanaFirst(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), 1), SittingPace(3.0, 6.0, 0.05, 0.05)).sub.substringAfter(" · "))
         // Words started yesterday come back at each learning step, so 34 of them take longer (#1114).
         val fresh = kanaCard(checks, Suggest.kanaFirst(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), 1), due = CardsDue(fresh = 34))
         assertEquals("Kana, then 34 words", fresh.title)
-        assertEquals("20 kana to check · About 17 minutes", fresh.sub)
+        assertEquals("20 kana to check · About\u00A017\u00A0minutes", fresh.sub)
     }
 
     @Test
     fun `a set held back for the checks still counts in the time, and the Review tab says it comes after them`() {
         val held = checks.copy(held = 5)
         // 20 checks and 5 new kana asked 3 times at 4 s, with 1 in 8 missed and asked again, plus the set's pages: 249 s.
-        assertEquals("20 kana to check, then 5\u00A0new · About 5 minutes", card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0), kana = held).sub)
+        assertEquals("20 kana to check, then 5\u00A0new · About\u00A05\u00A0minutes", card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0), kana = held).sub)
         assertEquals("20 kana to check, then 5\u00A0new", kanaTodayLine(held))
     }
 
@@ -257,7 +257,7 @@ class KanaCardTest {
     fun `the card counts the kana beside the time, so a big day of checks is no surprise (#1198)`() {
         val c = card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 34), kana = checks.copy(new = 5))
         assertEquals("Kana, then 34 words", c.title)
-        assertTrue(c.sub, c.sub.startsWith("20 kana to check, 5\u00A0new · About "))
+        assertTrue(c.sub, c.sub.startsWith("20 kana to check, 5\u00A0new · About\u00A0"))
         // The first count says what it counts, whichever it is, so none reads as words (#1219).
         assertEquals("5 new kana", kanaCardCount(checks.copy(check = 0, new = 5)))
         assertEquals("1 new kana", kanaCardCount(checks.copy(check = 0, new = 1)))
@@ -267,7 +267,7 @@ class KanaCardTest {
         // The day after taking every kana: 217 checks, each missed 1 in 8 and asked again, at 4 s and 5 s more to read
         // a miss (#1123): about 20 minutes.
         val keen = card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0), kana = checks.copy(check = 217))
-        assertEquals("217 kana to check · About 20 minutes", keen.sub)
+        assertEquals("217 kana to check · About\u00A020\u00A0minutes", keen.sub)
     }
 
     @Test
@@ -275,7 +275,7 @@ class KanaCardTest {
         val c = card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0))
         assertEquals("Kana practice", c.tag)
         assertEquals("Kana", c.title)
-        assertEquals("20 kana to check · About 2 minutes", c.sub)
+        assertEquals("20 kana to check · About\u00A02\u00A0minutes", c.sub)
         assertEquals(0, c.cards)
         assertEquals("read Arrival 9 first", c.alt)
         // Nothing at all after the kana: no "or" line.
@@ -287,7 +287,7 @@ class KanaCardTest {
     @Test
     fun `one word is a word`() {
         assertEquals("Kana, then 1 word", card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 1)).title)
-        assertEquals("3 kana to check · About 1 minute", card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 1), kana = checks.copy(check = 3)).sub)
+        assertEquals("3 kana to check · About\u00A01\u00A0minute", card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 1), kana = checks.copy(check = 3)).sub)
     }
 
     @Test
@@ -354,7 +354,7 @@ class KanaCardTest {
     @Test
     fun `the checks-then-warm-up card counts the kana and the time as the other kana cards do (#1226)`() {
         val yesterday = KanaCounts(new = 5, check = 15, clear = 0, total = 105, learning = 15, sets = 1)
-        assertEquals("15 kana to check, 5\u00A0new · About 4 minutes", checksThenWarmUpLine(yesterday, row = 5))
+        assertEquals("15 kana to check, 5\u00A0new · About\u00A04\u00A0minutes", checksThenWarmUpLine(yesterday, row = 5))
         assertEquals(card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 0), kana = yesterday).sub, checksThenWarmUpLine(yesterday, row = 5))
         // The sitting brings in the warm-up's own row and no other: not today's other sets, held or not.
         assertEquals(checksThenWarmUpLine(yesterday, row = 5), checksThenWarmUpLine(yesterday.copy(new = 0, held = 8, sets = 2), row = 5))
@@ -369,11 +369,11 @@ class KanaCardTest {
         val first = Suggest.kanaFirst(NextUp.Review<ChapterEntry>(17, backlog = true, orRead = null, welcomeBack = true), 6)
         val c = kanaCard(back, first, due = due)
         assertEquals("Welcome back", c.tag)
-        assertEquals("30 kana to check · About 12 minutes", c.sub)
+        assertEquals("30 kana to check · About\u00A012\u00A0minutes", c.sub)
         // The checks alone were 8, four short of the sitting the tap runs.
-        assertEquals("30 kana to check · About 8 minutes", kanaCard(back.copy(awayHeld = 0, awaySets = 0), first, due = due).sub)
+        assertEquals("30 kana to check · About\u00A08\u00A0minutes", kanaCard(back.copy(awayHeld = 0, awaySets = 0), first, due = due).sub)
         // Too many already missed for the set to open today: nothing added.
-        assertEquals("30 kana to check · About 8 minutes", kanaCard(back.copy(awaySlack = -1), first, due = due).sub)
+        assertEquals("30 kana to check · About\u00A08\u00A0minutes", kanaCard(back.copy(awaySlack = -1), first, due = due).sub)
         // A warm-up's checks never go on to the day's set.
         assertEquals(checksThenWarmUpLine(back.copy(awayHeld = 0, awaySets = 0), row = 5), checksThenWarmUpLine(back, row = 5))
     }

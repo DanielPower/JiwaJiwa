@@ -308,7 +308,8 @@ private fun kanaTimeLine(kana: KanaCounts, pace: SittingPace, cards: Int = 0, du
     return listOfNotNull(kanaCardCount(kana), aboutMinutes(Suggest.sittingMinutes(kana, cards, pace, due))).joinToString(" · ")
 }
 
-private fun aboutMinutes(minutes: Int) = "About $minutes minute" + if (minutes == 1) "" else "s"
+/** About how long a sitting takes, held whole as every count with its unit is ([heldCounts]): never "About" with "1 minute" under it (#1813). */
+private fun aboutMinutes(minutes: Int) = heldCounts("About $minutes minute" + if (minutes == 1) "" else "s")
 
 /**
  * Under the review card's title: why it leads, then about how long the [next] reviews take (#1547), the
@@ -327,9 +328,8 @@ internal fun reviewCardLine(next: NextUp.Review<*>, later: Int, pace: Pace, sitt
     return "$why · ${reviewTime(next.due, sittingPace, due)}"
 }
 
-/** About how long [due] reviews take at your own pace, every answer counted, held whole: never "About 13" with "minutes" under it. */
-private fun reviewTime(due: Int, sittingPace: SittingPace, cards: CardsDue) =
-    aboutMinutes(sittingPace.minutes(null, due, cards)).replace(' ', '\u00A0')
+/** About how long [due] reviews take at your own pace, every answer counted, held whole ([aboutMinutes]). */
+private fun reviewTime(due: Int, sittingPace: SittingPace, cards: CardsDue) = aboutMinutes(sittingPace.minutes(null, due, cards))
 
 /**
  * The "or" line's reviews under a chapter that leads: "review 25 due · About 6 minutes", the time as the review card
