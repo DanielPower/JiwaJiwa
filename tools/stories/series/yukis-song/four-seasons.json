@@ -1,6 +1,7 @@
 {
   "title": "Four seasons",
   "plot": "Daichi arrives late and hears about Tanaka-san's drums; after practice Yuki walks home in the cold and writes a line for each season.",
+  "split_from": "the-words",
   "paragraphs": [
     [["ダイチ|「おはよう！遅れて、ごめん！電車が遅れて…」", "\"Morning! Sorry I'm late! The train was late, so…\""]],
     [["ユキ|「ダイチ、ケンタの会社の田中さん、昔、ドラムをやっていたって。」", "\"Daichi, Tanaka-san from Kenta's office used to play drums.\""]],

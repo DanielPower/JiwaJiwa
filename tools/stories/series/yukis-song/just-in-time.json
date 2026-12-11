@@ -1,6 +1,7 @@
 {
   "title": "Just in time",
   "plot": "Yuki's voice cracks on 'Summer Night', and just before the last song the latecomers burst in.",
+  "split_from": "nothing-goes-right",
   "paragraphs": [
     [["次は、『夏の夜』。", "Next, 'Summer Night'."]],
     [["でも、曲の最後で、声が変になった。", "But at the end of the song, my voice went strange."], ["高い音が、出なかった。", "I couldn't hit the high note."]],

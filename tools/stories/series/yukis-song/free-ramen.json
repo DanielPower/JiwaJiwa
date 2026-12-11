@@ -1,6 +1,7 @@
 {
   "title": "Free ramen",
   "plot": "Sora leaves flyers in the shops, and at night the manager puts the poster up and gives Sora a bowl of ramen for making them.",
+  "split_from": "the-flyers",
   "paragraphs": [
     [["次は、マンガの店に入った。", "Next, I went into a manga shop."]],
     [["ソラ|「すみません。このチラシ、置いてもいいですか？」", "\"Excuse me. Could I leave some of these flyers here?\""]],

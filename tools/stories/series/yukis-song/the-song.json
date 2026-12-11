@@ -2,6 +2,7 @@
   "title": "Next Year",
   "plot": "Yuki sings 'Next Year' to the person it was written for.",
   "senses": {"まあ": "well ..."},
+  "split_from": "next-year",
   "paragraphs": [
     [["ミホ|「アレックスさん！？本当に！？」", "\"Alex?! Seriously?!\""], ["佐藤|「…どなたですか？」", "\"…And who might this be?\""]],
     [["ミホ|「マンガの…えーと、主人公の、一番大事な人です！」", "\"He's the manga's… um, the heroine's most important person!\""]],

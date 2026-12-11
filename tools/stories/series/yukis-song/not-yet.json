@@ -2,6 +2,7 @@
   "title": "Not yet",
   "plot": "Yuki won't rest even after a sleepless night for Kenta, and when Sora messages Alex, Alex asks him to look after her, for now.",
   "senses": {"休む": 2},
+  "split_from": "every-night",
   "paragraphs": [
     [["次の朝。", "The next morning."]],
     [["ケンタ|「…ユキ、夜、ずっと歌ってたね。」", "\"…Yuki, you were singing all night.\""]],

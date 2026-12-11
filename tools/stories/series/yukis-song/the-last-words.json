@@ -1,6 +1,7 @@
 {
   "title": "The last words",
   "plot": "The cold is gone, the first snow falls, and Yuki finds the last words of her song, and its name.",
+  "split_from": "three-days",
   "paragraphs": [
     [["その次の日。", "The day after that."]],
     [["風邪が、治った。", "My cold had gone."], ["喉も、もう痛くない。", "My throat didn't hurt any more."], ["でも、今日は、まだ歌わない。", "But I'm still not singing today."]],

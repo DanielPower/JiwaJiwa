@@ -1,6 +1,7 @@
 {
   "title": "I'll be here",
   "plot": "They all go for the manager's ramen, and Yuki tells Alex she'll be waiting here next year.",
+  "split_from": "after-the-show",
   "paragraphs": [
     [["ケンタ|「じゃあ、みんなで、店長の店に行こう！」", "\"Right, let's all go to the manager's shop!\""]],
     [["店長|「アレックス！？」", "\"Alex?!\""], ["店長|「…よく来たね。おかえり。」", "\"…You made it. Welcome back.\"", {"senses": {"よく": 3}}]],

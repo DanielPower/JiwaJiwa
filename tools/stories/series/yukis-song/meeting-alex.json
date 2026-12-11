@@ -2,6 +2,7 @@
   "title": "Meeting Alex",
   "plot": "Tanaka-san, Daichi and Rin meet Alex, and his mother sends a message about the video.",
   "senses": {"大変": 4},
+  "split_from": "after-the-show",
   "paragraphs": [
     [["田中|「アレックスさんですね。田中です。」", "\"You must be Alex. I'm Tanaka.\""], ["アレックス|「あ、ケンタの会社の！よろしくお願いします。」", "\"Oh, from Kenta's company! Nice to meet you.\""]],
     [["田中|「大きい荷物なのに、一番早く走っていましたね。」", "\"You had that huge bag, and you still ran fastest of all.\""], ["田中|「明日は、体が痛いでしょう。」", "\"You'll be sore tomorrow, I expect.\""], ["アレックス|「体より、靴が心配です。」", "\"I'm more worried about my shoes.\""]],

@@ -2,6 +2,7 @@
   "title": "No singing",
   "plot": "The doctor says it's a cold and no singing for three days; Rin tells Yuki not to say sorry, and Sora tells her to sleep.",
   "senses": {"熱": 2},
+  "split_from": "too-much",
   "paragraphs": [
     [["病院に行った。", "We went to the doctor's."]],
     [["病院の人|「風邪ですね。熱も、ちょっと高いです。」", "\"It's a cold. And a bit of a fever.\""]],

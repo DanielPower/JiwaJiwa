@@ -2,6 +2,7 @@
   "title": "Every last flyer",
   "plot": "At lunch Tanaka-san watches the festival video and hands Kenta's flyers round the office, and that night Kenta tells Yuki they're all gone.",
   "senses": {"どうぞ": 3},
+  "split_from": "kentas-office",
   "paragraphs": [
     [["お昼の時間に、田中さんと、祭りの動画を見た。", "At lunch, I watched the festival video with Tanaka-san."]],
     [["田中|「…いい声ですね。歌い方も、いいです。」", "\"…What a voice. I like the way she sings, too.\""], ["田中|「ドラムも、いいです。」", "\"The drummer's good as well.\""]],

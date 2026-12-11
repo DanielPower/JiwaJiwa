@@ -1,6 +1,7 @@
 {
   "title": "Without the mic",
   "plot": "The mic dies halfway through 'Cherry Blossoms', and Yuki sings on without it.",
+  "split_from": "nothing-goes-right",
   "paragraphs": [
     [["三人で、ステージに出た。", "The three of us went out on stage.", {"senses": {"出る": 5}}]],
     [["お客さんは、少ない。", "Not many people."]],
