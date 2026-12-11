@@ -367,10 +367,12 @@ class StoryTools(val root: File, private val conn: Connection) : AutoCloseable {
 
     /**
      * Each grammar point's note and example, read, by [Lessons.pointId], for the word pane's grammar card (#1693). The
-     * points are the app's own, not the stories', so the stories' checks don't read them.
+     * points are the app's own, not the stories', and the stories' check reads them as it does story text (#1712).
      */
     val pointRuns: Map<String, List<List<ReadingWord>>> by lazy {
-        grammarPoints().associate { point -> Lessons.pointId(point) to Lessons.pointRuns(point).map { pinEntries(reader.read(it)).flatten() } }
+        // The examples name the foundation's cast, whose kana names would otherwise read as words (ケンタ).
+        val names = catalog.series.filter { it.kind == StoryKind.FOUNDATION }.flatMap { s -> s.chapters.flatMap { it.story.names } }.toSet()
+        grammarPoints().associate { point -> Lessons.pointId(point) to Lessons.pointRuns(point).map { pinEntries(reader.read(it, emptyMap(), names)).flatten() } }
     }
 
     /**
