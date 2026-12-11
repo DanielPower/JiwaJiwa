@@ -529,7 +529,8 @@ private fun NextCard(d: Dashboard, vm: AppViewModel) {
                 }
                 CardTitle(c.title, c.unreadKana)
                 if (c.sub.isNotEmpty()) {
-                    HeldLine(c.sub) { shown, _ -> Text(shown, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    // A warm-up's kana (あ い う え お) in a Japanese voice (#1793).
+                    HeldLine(c.sub, Modifier.saidJapanese(c.sub)) { shown, held -> Text(shown, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = held) }
                 }
                 c.premise?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 4.dp)) }
             }
@@ -654,17 +655,20 @@ internal fun timeLeftLine(name: String) = "Time left? $name has no new words."
 /**
  * The next-step card's title. A lesson's names its grammar in Japanese ("だ / です, then Ch. 1"), so it gets romaji
  * over the kana in [unread] as the lesson's own header does (#1113), a word at a time so it still wraps. TalkBack
- * hears the title as written.
+ * hears the title as written, not its romaji, with its Japanese in a Japanese voice and no ～ read out, as a
+ * grammar link says it (#1793).
  */
 @Composable
 internal fun CardTitle(title: String, unread: Set<String>) {
     val style = MaterialTheme.typography.titleMedium
-    if (romajiPieces(title, unread) == null) {
-        // Its Japanese is held whole too: at large text ～ている broke before its る (#1685).
-        HeldLine(title, hold = { wholeNames(heldLine(it)) }) { shown, _ -> Text(shown, style = style) }
-        return
+    Box(Modifier.saidJapanese(title)) {
+        if (romajiPieces(title, unread) == null) {
+            // Its Japanese is held whole too: at large text ～ている broke before its る (#1685).
+            HeldLine(title, hold = { wholeNames(heldLine(it)) }) { shown, _ -> Text(shown, style = style) }
+        } else {
+            RomajiText(AnnotatedString(if (largeText()) heldLine(title) else heldDots(title)), unread, style, said = title)
+        }
     }
-    RomajiText(AnnotatedString(if (largeText()) heldLine(title) else heldDots(title)), unread, style, said = title)
 }
 
 /**

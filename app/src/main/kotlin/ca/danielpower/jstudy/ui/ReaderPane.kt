@@ -61,6 +61,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -719,7 +720,8 @@ internal fun Modifier.scrollWithFade(state: ScrollState, fade: Dp = 28.dp, slack
 
 /**
  * A word card's text button, as tall as its speaker rather than the 48dp
- * touch minimum, so a two-line first meaning still fits in the pane.
+ * touch minimum, so a two-line first meaning still fits in the pane. Compose
+ * still gives it 48dp to touch, past what's drawn, where its row leaves room.
  */
 @Composable
 internal fun PaneButton(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
@@ -728,11 +730,21 @@ internal fun PaneButton(onClick: () -> Unit, content: @Composable RowScope.() ->
     }
 }
 
-/** A speaker that says a word's reading. */
+/**
+ * A speaker that says a word's reading. A [label] with Japanese in it is said
+ * with that in a Japanese voice, "Say にほん", as a content description can't
+ * be marked Japanese and an English voice says kana wrong or not at all (#1792).
+ * Drawn 36dp; Compose still gives it 48dp to touch where nothing else is (#1794).
+ */
 @Composable
 internal fun SayButton(modifier: Modifier = Modifier, label: String, onClick: () -> Unit) {
-    Box(modifier.size(36.dp).clip(WashiShape).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
-        Icon(WashiIcons.Sound, contentDescription = label, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+    val said = WordSpeech.marked(label)
+    Box(
+        modifier.size(36.dp).clip(WashiShape).clickable(role = Role.Button, onClick = onClick)
+            .semantics { if (said.spanStyles.isEmpty()) contentDescription = label else text = said },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(WashiIcons.Sound, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
     }
 }
 

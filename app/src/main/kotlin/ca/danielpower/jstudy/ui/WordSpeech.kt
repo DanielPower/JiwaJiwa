@@ -131,6 +131,13 @@ internal object WordSpeech {
 
     fun marked(text: String): AnnotatedString = marked(AnnotatedString(text))
 
+    /**
+     * A line of English with Japanese in it as a screen reader should say it: its Japanese marked,
+     * and without the ～ a voice reads out as a symbol, as [grammarName] says a pattern (#1793):
+     * Home's "～た (past), then Landed?" is said "た (past), then Landed?", た in a Japanese voice.
+     */
+    fun spoken(written: String): AnnotatedString = marked(written.replace("～", ""))
+
     // Kana, kanji and 々, and the word joiner a line puts between kana to keep a word whole.
     private val JAPANESE_RUN = Regex("[\u3005\u3041-\u30ff\u4e00-\u9fff][\u2060\u3005\u3041-\u30ff\u4e00-\u9fff]*")
 }
