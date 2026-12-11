@@ -282,7 +282,9 @@ class Reviewer(
      * the day after the fill: meeting it is evidence you know it (#347).
      */
     fun readCounts(card: Card, now: Long): Boolean = when (card.state) {
-        CardState.REVIEW -> card.dueAt <= now || awaitsFirstReview(card) && lastSeenDay(card)!! < clock.dayOf(now)
+        CardState.REVIEW -> card.dueAt <= now || awaitsFirstReview(card) && lastSeenDay(card)!! < clock.dayOf(now) ||
+            LoadModel.readWithinDays > 0 && card.startSource != StartSource.LEVEL && lastSeenDay(card)!! < clock.dayOf(now) &&
+            card.dueAt <= clock.startOf(clock.dayOf(now) + LoadModel.readWithinDays)
         CardState.LEARNING -> lastSeenDay(card)?.let { it < clock.dayOf(now) } ?: false
         else -> false
     }
@@ -339,7 +341,18 @@ class Reviewer(
         }
         val since = if (read) lastSeenDay(card) else card.lastReviewAt?.let { clock.dayOf(it) }
         val elapsed = since?.let { (today - it).toInt().coerceAtLeast(0) }
-        val result = if (read) fsrs.read(memory, elapsed, READ_SHARE, fuzz) else fsrs.review(memory, rating, elapsed, fuzz)
+        val ungraded = !read && LoadModel.ungradedIntro && rating == Rating.AGAIN && card.direction == Direction.RECOGNITION &&
+            card.state == CardState.LEARNING && card.stability == null && card.startSource == StartSource.STORY
+        val result = when {
+            ungraded -> FsrsResult(FsrsMemory(FsrsState.LEARNING, 0, null, null), FsrsInterval.Minutes(fsrs.learningStepsMinutes.first()))
+            read -> fsrs.read(memory, elapsed, LoadModel.readShare, fuzz)
+            else -> fsrs.review(memory, rating, elapsed, fuzz).let { r ->
+                val i = r.interval
+                if (LoadModel.firstIntervalFloor > 0 && card.direction == Direction.RECOGNITION && card.state == CardState.LEARNING &&
+                    r.memory.state == FsrsState.REVIEW && i is FsrsInterval.Days && i.days < LoadModel.firstIntervalFloor
+                ) r.copy(interval = FsrsInterval.Days(LoadModel.firstIntervalFloor)) else r
+            }
+        }
 
         val dueAt = when (val interval = result.interval) {
             is FsrsInterval.Minutes -> now + (interval.minutes * 60_000).toLong()
@@ -360,7 +373,8 @@ class Reviewer(
         }
         val unlock = unlocks && card.direction == Direction.RECOGNITION &&
             !progress.productionUnlocked &&
-            newMastery >= MasteryRules.PRODUCTION_AT
+            newMastery >= MasteryRules.PRODUCTION_AT &&
+            (LoadModel.productionRights == 0 || LoadModel.rightDays(card.id, today, correct && !read) >= LoadModel.productionRights)
 
         val updated = card.copy(
             state = state,
@@ -390,8 +404,8 @@ class Reviewer(
                 stateBefore = card.state,
                 stateAfter = state,
                 elapsedDays = elapsed,
-                stabilityAfter = result.memory.stability!!,
-                difficultyAfter = result.memory.difficulty!!,
+                stabilityAfter = result.memory.stability ?: 0.0,
+                difficultyAfter = result.memory.difficulty ?: 0.0,
                 dueAt = dueAt,
                 masteryBefore = progress.mastery,
                 masteryAfter = newMastery,
@@ -479,7 +493,8 @@ class Reviewer(
     fun meet(card: Card, progress: WordProgress): WordProgress? =
         progress.copy(productionUnlocked = true).takeIf {
             card.direction == Direction.RECOGNITION && card.state == CardState.REVIEW &&
-                !progress.productionUnlocked && progress.mastery >= MasteryRules.PRODUCTION_AT
+                !progress.productionUnlocked && progress.mastery >= MasteryRules.PRODUCTION_AT &&
+                (LoadModel.productionRights == 0 || LoadModel.rightDays(card.id, Long.MAX_VALUE, false) >= LoadModel.productionRights)
         }
 
     private fun known(card: Card, progress: WordProgress, newMastery: Int, stability: Double, firstDue: Int, now: Long, source: StartSource, unlocks: Boolean = true): Known {

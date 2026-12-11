@@ -10,6 +10,7 @@ import ca.danielpower.jstudy.core.CastMember
 import ca.danielpower.jstudy.core.Answer
 import ca.danielpower.jstudy.core.Card
 import ca.danielpower.jstudy.core.LogKind
+import ca.danielpower.jstudy.core.LoadModel
 import ca.danielpower.jstudy.core.PartOfSpeech
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.CardsDue
@@ -571,7 +572,11 @@ class Repository internal constructor(
                 null
             }
             val changed = recognition?.let {
-                if (reviewer.freesReading(card, answer.log.correct)) {
+                if (LoadModel.productionReviews && answer.log.correct && it.state == CardState.REVIEW) {
+                    val r = reviewer.answer(it, store.progress(it.wordId), true, now, random)
+                    store.saveProgress(db, r.progress)
+                    r.card.copy(readingHeld = false, heldAt = null)
+                } else if (reviewer.freesReading(card, answer.log.correct)) {
                     it.copy(readingHeld = false, heldAt = null).takeIf { _ -> it.readingHeld }
                 } else {
                     reviewer.retest(card, answer.log.correct, it, now, ahead().extraOn(answer.log.day))
@@ -580,13 +585,27 @@ class Repository internal constructor(
             changed?.let { store.updateCard(db, it) }
             val recognitionBefore = recognition?.takeIf { changed != null }
             val production = if (answer.unlockedProduction) {
-                store.insertNewCard(db, card.wordId, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
+                newProduction(db, card.wordId, now, reviewer)
                     .takeIf { it > 0 }
             } else {
                 null
             }
             answer to Undo(card, before, logId, production, first, fillBefore, recognitionBefore)
         }
+
+    /** MODEL BRANCH: a new English → Japanese card, seeded from the recognition card with [LoadModel.productionSeed]. */
+    private fun newProduction(db: android.database.sqlite.SQLiteDatabase, wordId: Long, now: Long, reviewer: Reviewer): Long {
+        val id = store.insertNewCard(db, wordId, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
+        val share = LoadModel.productionSeed
+        if (share <= 0 || id <= 0) return id
+        val rec = store.cards("word_id = ? AND direction = ?", arrayOf("$wordId", "${Direction.RECOGNITION.value}"), "id").firstOrNull() ?: return id
+        val s = rec.stability ?: return id
+        val st = s * share
+        val clk = clock()
+        val card = store.card(id) ?: return id
+        store.updateCard(db, card.copy(state = CardState.REVIEW, step = null, stability = st, difficulty = rec.difficulty, dueAt = clk.startOf(clk.dayOf(now) + Fsrs().nextInterval(st)), lastReviewAt = now))
+        return id
+    }
 
     /** First sight of a word you don't know yet: start learning it, ungraded. */
     private fun introduce(card: Card, now: Long) {
@@ -606,7 +625,7 @@ class Repository internal constructor(
                 store.saveProgress(db, known.progress)
                 store.insertLog(db, known.log)
                 if (known.unlockedProduction) {
-                    store.insertNewCard(db, card.wordId, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
+                    newProduction(db, card.wordId, now, reviewer)
                 }
             }
         }
@@ -1119,7 +1138,7 @@ class Repository internal constructor(
                     }
                     reviewer.meet(card, before)?.let { met ->
                         store.saveProgress(db, met)
-                        store.insertNewCard(db, id, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
+                        newProduction(db, id, now, reviewer)
                         before = met
                     }
                 }
@@ -1129,7 +1148,7 @@ class Repository internal constructor(
                 } else if (!filled) {
                     val met = reviewer.meet(card, before) ?: continue
                     store.saveProgress(db, met)
-                    store.insertNewCard(db, id, Direction.PRODUCTION, now / 1000, dueAt = reviewer.productionDue(now))
+                    newProduction(db, id, now, reviewer)
                 }
             }
         }

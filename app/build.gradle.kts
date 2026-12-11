@@ -274,3 +274,12 @@ dependencies {
     testImplementation(composeBom)
     testImplementation("androidx.compose.ui:ui-test-junit4")
 }
+
+// MODEL BRANCH: IntroPathBundledTest's review-load model runs.
+findProperty("loadModel")?.let { runs ->
+    tasks.withType<Test>().configureEach {
+        systemProperty("jstudy.loadModel", runs.toString())
+        maxParallelForks = (findProperty("forks") ?: "6").toString().toInt()
+        maxHeapSize = "2g"
+    }
+}

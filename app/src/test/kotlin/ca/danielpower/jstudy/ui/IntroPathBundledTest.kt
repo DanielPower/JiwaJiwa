@@ -16,6 +16,8 @@ import ca.danielpower.jstudy.core.KanaStage
 import ca.danielpower.jstudy.core.KanaState
 import ca.danielpower.jstudy.core.KanjiReading
 import ca.danielpower.jstudy.core.LogKind
+import ca.danielpower.jstudy.core.LoadModel
+import ca.danielpower.jstudy.core.StoryPath
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.ReadKind
@@ -111,7 +113,7 @@ private data class WalkSitting(val day: Int, val shown: Double, val blended: Dou
 // For the end pages (Setup.endPages): a small phone, and real text sizes to measure.
 @Config(qualifiers = END_PHONE)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class IntroPathBundledTest {
+open class IntroPathBundledTest {
     private class Setup(
         val name: String,
         val kana: KanaKnown,
@@ -147,6 +149,14 @@ class IntroPathBundledTest {
         val known: Map<String, String> = emptyMap(),
         /** How fast this learner reads and answers, on the walk's clock, which the app times (#1694). */
         val pace: WalkPace = WalkPace.BEGINNER,
+        /** MODEL BRANCH: grade and look words up by a memory model ([TrueLearner]) in place of the fixed rules. */
+        val learner: TrueLearner? = null,
+        /** MODEL BRANCH: the day's new-word guide on each day, for option 4. */
+        val newPerDay: ((Int) -> Int)? = null,
+        /** Easy reads taken from under Good for today, a day (the testers' learners took none). */
+        val easyReads: Int = STOP_READS,
+        /** MODEL BRANCH: the first day a just-met word's first-step misses ([WalkPace.metWrong]) apply (JWJ Student's bot from day 36). */
+        val metFrom: Int = 1,
     ) {
         /**
          * The day katakana's first set comes for a daily learner who stops at each day's stop ([KanaState.scriptOn],
@@ -293,6 +303,67 @@ class IntroPathBundledTest {
     @Test
     fun `the day's time at JWJ Student's pace`() =
         testerPace(Setup("student", KanaKnown.HIRAGANA, missEachSet = true, fadesBy = null, firstDays = 14, gauge = true, pace = WalkPace.STUDENT))
+
+    /**
+     * MODEL BRANCH: one of -PloadModel's comma-separated runs, picked by this class's number (ReviewLoadModel3 runs the
+     * fourth), so Gradle's forks run several at once. A run is "A" (JWJ Returning Student's fresh learner, 84 days) or
+     * "B" (JWJ Student's hiragana-only learner, 90 days), then options joined by "+": p<n> production after n days with
+     * a Right; s<x> a read's share; w<n> reads count for cards due within n days; ui ungraded intro misses; f<n> first
+     * interval floor; n<x> a new-word guide of x for days 1 to 14; d<n> days; and the truth's k<x>, q<x> (production
+     * share), g<x> (read gain), t2 (intro misses ungraded in the truth too), seed<n>.
+     */
+    @Test
+    fun `load model`() {
+        val runs = System.getProperty("jstudy.loadModel")?.split(',')?.filter { it.isNotBlank() }
+        assumeTrue("-PloadModel only", runs != null)
+        val n = this::class.simpleName!!.takeLastWhile { it.isDigit() }.toIntOrNull() ?: 0
+        assumeTrue("no run $n", n < runs!!.size)
+        BundledAssets.assume()
+        val name = runs[n].trim()
+        val parts = name.split('+')
+        val who = parts.first()
+        fun opt(p: String) = parts.drop(1).firstOrNull { it.startsWith(p) && it.drop(p.length).toDoubleOrNull() != null }?.drop(p.length)?.toDouble()
+        val flags = parts.drop(1).toSet()
+        LoadModel.reset()
+        opt("p")?.let { LoadModel.productionRights = it.toInt() }
+        opt("s")?.let { LoadModel.readShare = it }
+        opt("w")?.let { LoadModel.readWithinDays = it.toInt() }
+        LoadModel.ungradedIntro = "ui" in flags
+        LoadModel.productionReviews = "pr" in flags
+        opt("ps")?.let { LoadModel.productionSeed = it }
+        opt("f")?.let { LoadModel.firstIntervalFloor = it.toInt() }
+        val guide = opt("n")?.toInt()
+        val learner = TrueLearner(
+            seed = opt("seed")?.toLong() ?: 1,
+            k = opt("k") ?: 1.0,
+            prodShare = opt("q") ?: 0.5,
+            readGain = opt("g") ?: 0.5,
+            introGraded = "t2" !in flags,
+        )
+        val days = opt("d")?.toInt() ?: if (who == "A") 84 else 90
+        val setup = if (who == "A") {
+            Setup("model-$name", KanaKnown.BOTH, fadesBy = null, firstDays = days, gauge = true, pace = WalkPace.RETURNING.copy(readSecondsPerChar = opt("rs") ?: 0.32), learner = learner, easyReads = 0,
+                newPerDay = guide?.let { g -> { d: Int -> if (d <= 14) g else 20 } })
+        } else {
+            Setup("model-$name", KanaKnown.HIRAGANA, missEachSet = true, fadesBy = null, firstDays = days, gauge = true, pace = WalkPace.STUDENT.copy(metWrong = 2), learner = learner, easyReads = 0, metFrom = opt("mf")?.toInt() ?: 36,
+                newPerDay = guide?.let { g -> { d: Int -> if (d <= 14) g else 20 } })
+        }
+        val walk = Walk(setup)
+        LoadModel.rightDays = { id, today, now -> walk.rightDays(id, today, now) }
+        val began = System.nanoTime()
+        val broke = runCatching { walk.run() }.exceptionOrNull()
+        LoadModel.reset()
+        val head = "day,due,answers,rec,recWrong,prod,prodWrong,cardMin,kanaMin,readMin,appMin,newWords,chapters,seen,known,mastered,tomorrow,week,taps,reads,carriedOut,stop,mix,mixWrong"
+        val rows = walk.loads.joinToString("") { l ->
+            listOf(l.day, l.due, l.cardAnswers, l.recAnswers, l.recWrong, l.prodAnswers, l.prodWrong, "%.2f".format(l.cardMs / 60000.0), "%.2f".format(l.kanaMs / 60000.0),
+                "%.2f".format(l.readMs / 60000.0), "%.2f".format(l.appMinutes), l.newWords, l.chapters, l.seen, l.known, l.mastered, l.tomorrow, l.week, l.taps, l.reads, l.carriedOut,
+                l.stop?.name?.lowercase() ?: "", l.mix.entries.joinToString(" ") { "${it.key}=${it.value}" }, l.mixWrong.entries.joinToString(" ") { "${it.key}=${it.value}" }).joinToString(",") + "\n"
+        }
+        File("build/load-model").apply { mkdirs() }.resolve("$name.csv").writeText(head + "\n" + rows +
+            "# ${"%.0f".format((System.nanoTime() - began) / 1e9)} s" + (broke?.let { "; broke off: ${it.toString().lines().first()}" } ?: "") + "\n")
+        File("build/load-model/$name.txt").writeText(walk.out.toString() + "\n" + walk.problems.joinToString("\n"))
+        broke?.printStackTrace()
+    }
 
     private fun testerPace(setup: Setup) {
         assumeTrue("the testers' paces run by hand, with -PtesterPace=write", System.getProperty("jstudy.testerPace") == "write")
@@ -571,6 +642,16 @@ class IntroPathBundledTest {
 
         val viewModel: AppViewModel get() = vm
 
+        /** MODEL BRANCH: study days with a Right on card [id], up to [today], counting today if [now] is a Right. */
+        fun rightDays(id: Long, today: Long, now: Boolean): Int {
+            val days = repo.store.readableDatabase.rawQuery(
+                "SELECT DISTINCT day FROM review_log WHERE card_id = ? AND kind = 0 AND correct = 1",
+                arrayOf("$id"),
+            ).use { c -> buildSet { while (c.moveToNext()) add(c.getLong(0)) } }
+            val actual = if (today == Long.MAX_VALUE) repo.clock().dayOf(t) else today
+            return days.count { it <= actual } + if (now && actual !in days) 1 else 0
+        }
+
         /** One day's review load, for the gauge ([Setup.gauge], #1412). */
         inner class DayLoad(val day: Int) {
             /** Word cards due at the day's first look at Home, as its count says. */
@@ -596,6 +677,24 @@ class IntroPathBundledTest {
             /** The app's minutes today when the day's first chapter opened, and whether the day opened with a [Pace.pile] (#1412). */
             var firstReadAt: Double? = null
             var pile = false
+            // MODEL BRANCH metrics.
+            var recAnswers = 0
+            var recWrong = 0
+            var prodAnswers = 0
+            var prodWrong = 0
+            var cardMs = 0L
+            var readMs = 0L
+            var kanaMs = 0L
+            var seen = 0
+            var known = 0
+            var mastered = 0
+            var tomorrow = 0
+            var week = 0
+            var taps = 0
+            var reads = 0
+            /** Answers by direction (r/p) and the card's state before it (n new, l learning, v review, x relearning). */
+            val mix = sortedMapOf<String, Int>()
+            val mixWrong = sortedMapOf<String, Int>()
         }
 
         /** The gauge's days, one each ([Setup.gauge]). */
@@ -632,6 +731,7 @@ class IntroPathBundledTest {
                 morningCards = null
                 active = 0L
                 if (setup.gauge) load = DayLoad(day).also { loads += it }
+                setup.newPerDay?.let { f -> repo.saveSettings(repo.settings().copy(newPerDay = f(day))) }
                 firstLook = true
                 line("Day $day")
                 for (hour in listOf(9, 19)) visit(hour)
@@ -749,7 +849,7 @@ class IntroPathBundledTest {
                     is NextUp.Review -> if (d.pace.sittingEnds) return else reviews("") { vm.startReview() }
                     // The day's stop (#1528): the easy read under the card, as Home's card was before.
                     is NextUp.Done -> when {
-                        stopRead(next, d.pace)?.takeIf { it == next.tomorrow.item || setup.firstDays == null || stopReads < STOP_READS } != null && chaptersToday < perDay -> {
+                        stopRead(next, d.pace)?.takeIf { it == next.tomorrow.item || setup.firstDays == null || stopReads < setup.easyReads } != null && chaptersToday < perDay -> {
                             val e = stopRead(next, d.pace)!!
                             if (e != next.tomorrow.item) stopReads++
                             // Home's "or read … now" opens tomorrow's chapter without the sheet, as the card gave the stop's reason (#1626).
@@ -779,6 +879,13 @@ class IntroPathBundledTest {
                 val pace = repo.pace(t)
                 line("  Stop: ${stopWhy?.name?.lowercase() ?: "none"}; %.1f minutes of practice today".format(pace.minutesToday))
                 load?.let {
+                    val st = repo.wordStatuses().values.filter { w -> w.state != CardState.NEW }
+                    it.seen = st.size
+                    it.known = st.count { w -> w.mastery >= MasteryRules.HIDE_AT }
+                    it.mastered = st.count { w -> w.mastery >= MasteryRules.OFF_AT }
+                    val up = repo.summary(t).comingUp
+                    it.tomorrow = up.firstOrNull() ?: 0
+                    it.week = up.take(7).sum()
                     it.stop = stopWhy
                     it.carriedOut = repo.dueBefore(repo.endOfToday(t))
                     it.appMinutes = pace.minutesToday
@@ -1176,6 +1283,17 @@ class IntroPathBundledTest {
             checkKanaBy(reader.reading)
             val before = started()
             readPages(reader)
+            learner?.let { lr ->
+                // Each word's first use in the chapter: recalled, it's read on; not, it's tapped (looked up).
+                for (w in StoryPath.words(reader.reading.paragraphs)) {
+                    val id = w.wordId ?: continue
+                    val card = repo.store.cards("word_id = ? AND direction = ?", arrayOf("$id", "${Direction.RECOGNITION.value}"), "id").firstOrNull() ?: continue
+                    if (card.state == CardState.NEW) continue
+                    val tapped = lr.read(card, t)
+                    load?.let { if (tapped) it.taps++ else it.reads++ }
+                    if (tapped) vm.lookedUp(id)
+                }
+            }
             vm.finishStory()
             val end = await<Screen.StoryReader>("$id's end page") { it.impact != null }
             keepEnd(entry)
@@ -1228,7 +1346,18 @@ class IntroPathBundledTest {
         private fun spend(millis: Long) {
             t += millis
             active += millis
+            load?.let { l ->
+                when (bucket) {
+                    'c' -> l.cardMs += millis
+                    'k' -> l.kanaMs += millis
+                    else -> l.readMs += millis
+                }
+            }
         }
+
+        // MODEL BRANCH: what the walk's time is spent on: 'c' word cards, 'k' kana, 'r' reading and lessons.
+        private var bucket = 'r'
+        private val learner get() = setup.learner
 
         /**
          * The day's first chapter, [id], has opened: on a day that opened with a pile of reviews, by about
@@ -1435,6 +1564,12 @@ class IntroPathBundledTest {
 
         /** Answers a kana sitting from [first] to its done page, or until it leaves for a warm-up's lines. */
         private fun sitting(first: Screen.Kana): Sitting {
+            val was = bucket
+            bucket = 'k'
+            try { return sittingIn(first) } finally { bucket = was }
+        }
+
+        private fun sittingIn(first: Screen.Kana): Sitting {
             val out = Sitting()
             var s: Screen = first
             var miss = false
@@ -1452,6 +1587,7 @@ class IntroPathBundledTest {
                         // A set's pages, which the app doesn't time but counts a minute for: the walk's own count has them
                         // too, though its clock doesn't move for them.
                         active += (SittingPace.SET_PAGES_SECONDS * 1000).toLong()
+                        load?.let { it.kanaMs += (SittingPace.SET_PAGES_SECONDS * 1000).toLong() }
                         miss = setup.missEachSet
                         vm.practiseKana()
                     }
@@ -1514,6 +1650,12 @@ class IntroPathBundledTest {
          * one answered Right is left for a later sitting.
          */
         private fun reviews(how: String, start: () -> Unit) {
+            val was = bucket
+            bucket = 'c'
+            try { reviewsIn(how, start) } finally { bucket = was }
+        }
+
+        private fun reviewsIn(how: String, start: () -> Unit) {
             val sp = repo.sittingPace(t)
             val steps = repo.cardSteps(t)
             val p0 = repo.pace(t)
@@ -1564,10 +1706,18 @@ class IntroPathBundledTest {
                         val revealed = vm.screen.value
                         val card = s.current.card
                         val firstStep = card.direction == Direction.RECOGNITION && (card.state == CardState.NEW || card.state == CardState.LEARNING && (card.step ?: 0) == 0)
-                        val met = firstStep && (metMisses[card.id] ?: 0) < pace.metWrong
+                        val met = firstStep && day >= setup.metFrom && (metMisses[card.id] ?: 0) < pace.metWrong
                         if (!met) reviewAnswers++
-                        val ok = !met && reviewAnswers % pace.wrongEvery != 0
+                        val rule = !met && reviewAnswers % pace.wrongEvery != 0
+                        // Before metFrom, JWJ Student's bot graded by its every-8th rule: the memory takes those answers as given.
+                        val ok = learner?.answer(card, t, forcedWrong = met, scripted = rule.takeIf { day < setup.metFrom }) ?: rule
                         if (met) metMisses[card.id] = (metMisses[card.id] ?: 0) + 1
+                        load?.let { l ->
+                            val key = (if (card.direction == Direction.PRODUCTION) "p" else "r") + when (card.state) { CardState.NEW -> "n"; CardState.LEARNING -> "l"; CardState.REVIEW -> "v"; else -> "x" }
+                            l.mix[key] = (l.mix[key] ?: 0) + 1
+                            if (!ok) l.mixWrong[key] = (l.mixWrong[key] ?: 0) + 1
+                            if (card.direction == Direction.PRODUCTION) { l.prodAnswers++; if (!ok) l.prodWrong++ } else { l.recAnswers++; if (!ok) l.recWrong++ }
+                        }
                         // A beginner's about 10 s a card, 5 s more for a Wrong, as Home's first rates are (#1655).
                         spend(((pace.cardSeconds - 3 + if (ok) 0.0 else pace.missSeconds) * 1000).toLong())
                         if (ok) right++ else wrong++
