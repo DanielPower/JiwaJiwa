@@ -232,7 +232,7 @@ class Reviewer(
      * reading back as any miss does. Never the same day, as the answer was just shown, and never later than it was due:
      * a card in its steps, or due by then, is left alone, so more misses before the rollover change nothing. [extraDays]
      * is Study more's pull on today ([StudyAhead.extraOn]): a card due within it is in today's queue, so the retest goes
-     * past it.
+     * past it. Study more tapped after the miss pulls it in as it does any card due tomorrow, as asked.
      */
     fun retest(card: Card, correct: Boolean, recognition: Card, now: Long, extraDays: Int = 0): Card? {
         if (correct || card.direction != Direction.PRODUCTION) return null
