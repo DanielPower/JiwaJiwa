@@ -17,6 +17,7 @@ Before and after: [https://github.com/DanielPower/JiwaJiwa/blob/DanielPower/larg
 ## Not fixed: one issue each
 
 ### A. A chapter ends on a page of one short line at reader size Largest × 2.0 (the widow rule at the real page height)
+- Filed by the orchestrator as #1812 (being fixed in the widow rule).
 - Kind: layout. Priority: p2. Light (the same in dark).
 - Screen: reader, last page of The Letter, "The group chat".
 - Reproduce: font scale 2.0; reader settings, Size Largest; read The Letter, The group chat to the end. Page 55 of 55 holds only 「…だったから。」」, cut from Alex's 「言わないよ。俺も、同じ」 on page 54.
