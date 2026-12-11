@@ -19,7 +19,8 @@ class LibraryPeekTest {
 
     private fun read(vararg ids: String) = ids.forEachIndexed { i, id -> repo.finishChapter(fixture.saved(id), now + i * 1000L, emptySet(), emptySet()) }
 
-    private fun card() = repo.dashboard(now + 60_000).next as NextUp.Read
+    // The next morning, before any reading: once a chapter is read today the words it started lead as reviews (#1714).
+    private fun card() = repo.dashboard(now + day).next as NextUp.Read
 
     private fun NextUp.Read<ca.danielpower.jstudy.core.ChapterEntry>.lead() = chapter.item.chapter.story.id
     private fun NextUp.Read<ca.danielpower.jstudy.core.ChapterEntry>.or() = orRead?.item?.chapter?.story?.id

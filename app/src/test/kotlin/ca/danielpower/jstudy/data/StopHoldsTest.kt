@@ -56,8 +56,14 @@ class StopHoldsTest {
         val repo = fixture.repo
         repo.saveSettings(repo.settings().copy(newPerDay = 6))
         repo.finishChapter(fixture.saved("alpha/one"), now, emptySet(), emptySet())
-        // 3 of about 6, and Alpha 2 adds 3: within the guide, so Home reads on and nothing is held.
-        assertFalse(stopped(repo.dashboard(now + minute).next))
+        // 3 of about 6, and Alpha 2 adds 3: within the guide, so nothing is held. The words just started are due, so
+        // they lead, with Alpha 2 the "or" line (#1714): reviews after a chapter, not the stop's card.
+        val home = repo.dashboard(now + minute).next
+        assertEquals(NextUp.Review::class, home::class)
+        home as NextUp.Review
+        assertTrue("$home", home.backlog && home.reason == null && !home.nextWouldPass)
+        assertEquals("alpha/two", home.orRead?.item?.chapter?.story?.id)
         assertFalse(repo.pace(now + minute).stopShown)
+        assertFalse(repo.pace(now + minute).today(3).stopped)
     }
 }

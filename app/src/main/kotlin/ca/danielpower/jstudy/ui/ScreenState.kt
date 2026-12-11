@@ -285,7 +285,7 @@ sealed interface Screen {
         val aside: SeriesEntry? = null,
         /** Today's new words against the daily limit, and reviews waiting. */
         val pace: Pace? = null,
-        /** Whether a review was due before today ([Repository.overdue]): only then does the nudge say to catch up (#1697). */
+        /** Whether a review has waited more than a day ([Repository.overdue]): only then does the nudge say to catch up (#1697, #1715). */
         val overdue: Boolean = false,
         /** Open chapters you haven't read that have nothing new to learn. */
         val nothingNew: List<ChapterEntry> = emptyList(),

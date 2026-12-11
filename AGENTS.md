@@ -1242,11 +1242,25 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   first chapter is finished, Home never runs word reviews ahead of it. A pile
   doesn't lead, and the kana card's sitting stops at the kana (above), so the
   reviews are the chapter card's quiet "or review 57 due", a pile named there
-  even in place of another story's chapter (#952's line); once a chapter is
-  read they come as before. A return after days away still leads with
-  reviews, and with nothing to read they're all there is. A pile every
-  morning had taken a tester's whole 20 minutes before any reading, days on
-  end. "I know this",
+  even in place of another story's chapter (#952's line). Once a chapter is
+  read today, any reviews due lead, however few (#1714, JWJ Orchestrator;
+  `Pace.reviewsLead`): Home's card is "Next · Review today's words", sized
+  in minutes, with the next chapter its "or" line, and the finish page leads
+  with Review, Next an outlined button under it. Once after each chapter: a
+  card answered since (`Pace.reviewedSinceRead`) puts the next chapter back
+  in front, so a card a sitting left for later doesn't come back as "Review
+  1 due" over it. Not at the day's stop or the warm-ups' (only a pile leads
+  there, as before), nor with the day's guide off. Waiting for a pile had
+  left a learner who followed Home whole days with no word reviewed. "Catch
+  up on reviews" (Home, Read's nudge) is only for a review more than a day
+  overdue (`Repository.overdue`, #1715). A return after days away still
+  leads with reviews, and with nothing to read they're all there is. A pile
+  every morning had taken a tester's whole 20 minutes before any reading,
+  days on end. Learning cards due later today are today's (#1717): Good for
+  today says "29 cards come back in the next few minutes" (or "later
+  today"), and the Review tab and a sitting's done screen say "Done for now"
+  with the same line; only cards the day's time carries over "keep for
+  tomorrow" (`Pace.leftLine`, `StudySession.comingBackLine`). "I know this",
   Renshuu imports and reading-level pre-fill (Daniel,
   2026-10-18) date a word started that day but don't count against the
   limit: the card's `start_source` (`StartSource`) says how it began, and

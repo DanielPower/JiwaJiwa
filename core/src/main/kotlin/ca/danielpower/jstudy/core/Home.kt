@@ -53,8 +53,9 @@ enum class ReadKind {
 sealed interface NextUp<out T> {
     /**
      * Review [due] cards; [orRead] is a chapter to read instead, if there is one.
-     * [backlog] when reviews come first; [welcomeBack] when that's because you've been away.
-     * [catchUp] when some were due before today: many due today alone isn't falling behind (#325).
+     * [backlog] when reviews come first, ahead of the next chapter ([Pace.reviewsLead]); [welcomeBack] when that's because
+     * you've been away. [catchUp] when some have waited more than a day ([Suggest.next]'s overdue): today's alone, or
+     * yesterday's kept for today, isn't falling behind (#325, #1715).
      */
     data class Review<T>(
         val due: Int,
@@ -122,13 +123,13 @@ data class KanaFirst<out T>(val welcomeBack: Boolean, val then: NextUp<T>?, val 
 
 object Suggest {
     /**
-     * Reviews first with a backlog ([Pace.backlog]), then the chapter you're
+     * Reviews first once a chapter is read today ([Pace.reviewsLead]), then the chapter you're
      * on ([current]), unless the day's stop comes before it ([Pace.today]):
      * then reviews, or with none due Good for today, a chapter with nothing new for you ([nothingNew]) beside either.
      * [due] is what a review session would show now; [anyRead] is whether
      * any chapter has been read, for the very first suggestion. Back after
      * [AWAY_DAYS] or more ([daysAway]), reviews come first too: what's slipping
-     * before anything new, as kana checks do. [overdue] is whether any review was due before today.
+     * before anything new, as kana checks do. [overdue] is whether any review has waited more than a day (#1715).
      * [waiting] is a story's locked next chapter, for when there's nothing else ([NextUp.Waiting]).
      * [alongside] is the chapter the "or" line names under [current] ([Suggest.alongside]).
      */
@@ -152,7 +153,9 @@ object Suggest {
         // At the day's stop the reviews are the stop's card even with a backlog, so the stop holds on Home as it does on
         // the finish page (#1620): timed, half the day's 20 minutes is about the 20 words a day just started (#1655).
         val atStop = current != null && fits == null
-        if ((pace.backlog && !atStop || back) && due > 0) {
+        // Short of it, once a chapter is read today, any reviews due lead, sized in minutes, the next chapter the "or" line
+        // (#1714): waiting for a pile left whole days with no word reviewed. Before the first, reading comes first (#1412).
+        if (((pace.backlog || pace.reviewsLead(due)) && !atStop || back) && due > 0) {
             return NextUp.Review(due, backlog = true, orRead = fits ?: nothingNew, welcomeBack = back, catchUp = overdue && !back, afterKana = afterTime)
         }
         // Before the day's first chapter the kana sitting stops at the kana, and the chapter comes before the cards (#1412);
@@ -303,11 +306,18 @@ object Suggest {
      * Past the last warm-up the stop holds for the chapter after them on a day that read any (#1597): the learner
      * who read all five on day one has done the most, and is told to stop too. A day that read none, or too few
      * to stop, goes on to the stories as before.
+     *
+     * Reviews leading only because a chapter is read today ([Pace.reviewsLead], #1714), not a pile ([pile]) or a return,
+     * give way to it, as the finish page's Good for today holds over them: the chapter they offer is the one checked.
      */
-    fun <T> warmUpsDone(next: NextUp<T>, warmUp: (T) -> Boolean, readToday: Int, pastAllowance: Boolean = false): T? {
-        val read = next as? NextUp.Read ?: return null
-        if (readToday < WARM_UPS_A_DAY && !pastAllowance || read.kind == ReadKind.CONTINUE) return null
-        return read.chapter.item.takeIf { warmUp(it) || readToday > 0 }
+    fun <T> warmUpsDone(next: NextUp<T>, warmUp: (T) -> Boolean, readToday: Int, pastAllowance: Boolean = false, pile: Boolean = true): T? {
+        val chapter = when (next) {
+            is NextUp.Read -> next.chapter.takeIf { next.kind != ReadKind.CONTINUE }
+            is NextUp.Review -> next.orRead.takeIf { next.backlog && !next.welcomeBack && !pile }?.takeIf { unfinished(it) == null }
+            else -> null
+        } ?: return null
+        if (readToday < WARM_UPS_A_DAY && !pastAllowance) return null
+        return chapter.item.takeIf { warmUp(it) || readToday > 0 }
     }
 
     /** Chapters a started story may have left with nothing new and still be offered: a quick end to its arc. */

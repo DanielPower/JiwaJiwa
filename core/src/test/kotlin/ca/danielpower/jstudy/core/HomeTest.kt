@@ -389,11 +389,12 @@ class HomeTest {
     @Test
     fun `a chapter card names the story alongside it in place of the reviews, and no new story then`() {
         val other = Candidate("lib/0", newWords = 2, teachesGrammar = false, resumePage = 2, opened = true)
-        val next = Suggest.next(pace(reviewsDue = 6), 6, ch5, easy, anyRead = true, alongside = other)
-        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 6, other), next)
+        // Before the day's first chapter, as once one is read the reviews lead (#1714).
+        val next = Suggest.next(pace(reviewsDue = 6, read = false), 6, ch5, easy, anyRead = true, alongside = other)
+        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 6, other, afterKana = 0), next)
         assertFalse(BranchMention.fits(next, kanaLeads = false))
         // The same chapter isn't named twice, and past the day's limit the chapter with nothing new has no such line.
-        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 6), Suggest.next(pace(reviewsDue = 6), 6, ch5, easy, anyRead = true, alongside = ch5))
+        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 6, afterKana = 0), Suggest.next(pace(reviewsDue = 6, read = false), 6, ch5, easy, anyRead = true, alongside = ch5))
         assertEquals(NextUp.Review(6, backlog = false, orRead = easy, nextWouldPass = true, reason = StopReason.NEW_WORDS), Suggest.next(pace(newToday = 20, reviewsDue = 6), 6, ch5, easy, anyRead = true, alongside = other))
     }
 
@@ -562,8 +563,9 @@ class HomeTest {
     fun `with nothing open and nothing due, a waiting story is said, not All read`() {
         assertEquals(NextUp.Waiting("arrival/2"), Suggest.next(pace(), 0, null, null, anyRead = true, waiting = "arrival/2"))
         assertEquals(NextUp.AllRead, Suggest.next<String>(pace(), 0, null, null, anyRead = true))
-        // Reviews still come first.
-        assertEquals(NextUp.Review<String>(3, backlog = false, orRead = null), Suggest.next(pace(), 3, null, null, anyRead = true, waiting = "arrival/2"))
+        // Reviews still come first: after a chapter today as any due do (#1714), before one as all there is.
+        assertEquals(NextUp.Review<String>(3, backlog = true, orRead = null), Suggest.next(pace(), 3, null, null, anyRead = true, waiting = "arrival/2"))
+        assertEquals(NextUp.Review<String>(3, backlog = false, orRead = null), Suggest.next(pace(read = false), 3, null, null, anyRead = true, waiting = "arrival/2"))
     }
 
     @Test
@@ -576,7 +578,8 @@ class HomeTest {
 
     @Test
     fun `missing only one day keeps the chapter first`() {
-        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 18), Suggest.next(pace(reviewsDue = 18), 18, ch5, easy, anyRead = true, daysAway = 2))
+        // Away, nothing is read today yet: reading comes first (#1412).
+        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 18, afterKana = 0), Suggest.next(pace(reviewsDue = 18, read = false), 18, ch5, easy, anyRead = true, daysAway = 2))
     }
 
     @Test
@@ -600,6 +603,20 @@ class HomeTest {
         // A warm-up opened and left is finished, not more; and reviews are never held.
         assertNull(Suggest.warmUpsDone(next(warm4, ReadKind.CONTINUE), warmUp, readToday = 3))
         assertNull(Suggest.warmUpsDone(NextUp.Review(5, backlog = false, orRead = warm4), warmUp, readToday = 3))
+    }
+
+    @Test
+    fun `a few reviews leading after a chapter give way to the warm-ups' stop, as the finish page's Good for today holds (#1714)`() {
+        val warmUp = { c: String -> c.startsWith("warm") }
+        // All five warm-ups read today, then Arrival 1 anyway, whose two words are due: the stop holds for the chapter after it.
+        val home = Suggest.next(pace(newToday = 2, reviewsDue = 2), 2, ch5, null, anyRead = true)
+        assertEquals(NextUp.Review(2, backlog = true, orRead = ch5), home)
+        assertEquals(ch5.item, Suggest.warmUpsDone(home, warmUp, readToday = 5, pile = false))
+        // A pile, or a return, still leads over it, as it does on the finish page.
+        assertNull(Suggest.warmUpsDone(home, warmUp, readToday = 5, pile = true))
+        assertNull(Suggest.warmUpsDone(NextUp.Review(2, backlog = true, orRead = ch5, welcomeBack = true), warmUp, readToday = 5, pile = false))
+        val stop = pace(newToday = 2, reviewsDue = 2).today(0, warmUps = true)
+        assertEquals(listOf(StopLead.GOOD_FOR_TODAY, ReviewsAs.NONE), listOf(stop.lead, stop.reviews))
     }
 
     @Test
@@ -652,8 +669,12 @@ class HomeTest {
 
     @Test
     fun `with kana due and a few reviews on a normal day, the reviews follow the kana and the chapter is offered`() {
+        // After the day's first chapter the reviews lead, so the kana go on to them, the chapter the "or" line (#1714).
         val next = Suggest.next(pace(reviewsDue = 12), 12, ch5, easy, anyRead = true, daysAway = 1)
-        assertEquals(KanaFirst(welcomeBack = false, then = NextUp.Read(ch5, ReadKind.NEXT, 12), reviews = 12), Suggest.kanaFirst(next, daysAway = 1))
+        assertEquals(KanaFirst(welcomeBack = false, then = NextUp.Review(12, backlog = true, orRead = ch5), reviews = 12), Suggest.kanaFirst(next, daysAway = 1))
+        // Before it, the chapter comes after the kana, the reviews waiting for it (#1412).
+        val morning = Suggest.next(pace(reviewsDue = 12, read = false), 12, ch5, easy, anyRead = true, daysAway = 1)
+        assertEquals(KanaFirst(welcomeBack = false, then = NextUp.Read(ch5, ReadKind.NEXT, 12, afterKana = 0), reviews = 0), Suggest.kanaFirst(morning, daysAway = 1))
     }
 
     @Test
@@ -676,8 +697,28 @@ class HomeTest {
     }
 
     @Test
-    fun `the next chapter comes first, with due reviews as the other option`() {
-        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 14), Suggest.next(pace(reviewsDue = 14), 14, ch5, easy, anyRead = true))
+    fun `before the day's first chapter, the next chapter comes first, with due reviews as the other option`() {
+        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 14, afterKana = 0), Suggest.next(pace(reviewsDue = 14, read = false), 14, ch5, easy, anyRead = true))
+    }
+
+    @Test
+    fun `once a chapter is read today, any reviews due come first, with the next chapter as the other option (#1714)`() {
+        // However few: waiting for a pile left whole days with no word reviewed.
+        for (due in listOf(1, 3, 14, 49)) {
+            assertEquals(NextUp.Review(due, backlog = true, orRead = ch5), Suggest.next(pace(reviewsDue = due), due, ch5, easy, anyRead = true), "$due due")
+        }
+        // With none due, the chapter.
+        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 0), Suggest.next(pace(), 0, ch5, easy, anyRead = true))
+        // Once a card is answered after the chapter, the next chapter leads again, the rest the "or" line: a card the
+        // sitting left for later isn't put back in front of it a minute on. The next chapter read, they lead again.
+        val reviewed = pace(reviewsDue = 1).copy(reviewedSinceRead = true)
+        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 1), Suggest.next(reviewed, 1, ch5, easy, anyRead = true))
+        assertEquals(ReviewsAs.NONE, reviewed.today(ch5.newWords).reviews)
+        // A pile still leads, as it did.
+        assertEquals(NextUp.Review(64, backlog = true, orRead = ch5), Suggest.next(pace(reviewsDue = 64).copy(reviewedSinceRead = true), 64, ch5, easy, anyRead = true))
+        // The finish page leads with them too, Next an outlined button under them.
+        val stop = pace(newToday = 3, reviewsDue = 3).today(ch5.newWords)
+        assertEquals(listOf(false, StopLead.REVIEWS, NextAs.OUTLINED, ReviewsAs.MAIN, StopLead.NEXT), listOf(stop.stopped, stop.lead, stop.next, stop.reviews, stop.homeLead))
     }
 
     @Test
@@ -759,8 +800,11 @@ class HomeTest {
     }
 
     @Test
-    fun `with no open chapter to stop before, a chapter with nothing new still leads`() {
-        assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 14), Suggest.next(pace(newToday = 20), 14, null, easy, anyRead = true))
+    fun `with no open chapter to stop before, reviews due lead it, and else a chapter with nothing new still leads`() {
+        // After a chapter today the reviews lead, the easy read under them (#1714); before one, the easy read.
+        assertEquals(NextUp.Review(14, backlog = true, orRead = easy), Suggest.next(pace(newToday = 20), 14, null, easy, anyRead = true))
+        assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 14, afterKana = 0), Suggest.next(pace(newToday = 20, read = false), 14, null, easy, anyRead = true))
+        assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 0), Suggest.next(pace(newToday = 20), 0, null, easy, anyRead = true))
     }
 
     @Test

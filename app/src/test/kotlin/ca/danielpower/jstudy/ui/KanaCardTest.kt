@@ -126,6 +126,22 @@ class KanaCardTest {
         assertEquals("A full day's study", reviewCardWhy(Suggest.next(heldKept, 3, easy9, null, anyRead = true), heldKept))
     }
 
+    @Test
+    fun `learning cards coming due in a few minutes come back today, they don't keep for tomorrow (#1717)`() {
+        // Day 43: 17 of about 20, the sitting left with 29 learning cards due in 4 to 9 minutes and none due now, and the
+        // day's time not used. Home said "29 cards keep for tomorrow", then asked for them 12 minutes on.
+        val wait = chapter("The Wait", 1, chapters = 1).copy(newWords = 0, teachesGrammar = false)
+        val left = Pace(17, 20, 0, 20, minutesToday = 12.0, readToday = true, reviewsAhead = 29, aheadLater = 0, reviewedSinceRead = true)
+        val done = Suggest.next(left, 0, arrival9.copy(newWords = 5), wait, anyRead = true) as NextUp.Done
+        assertEquals("17 new words. 29 cards come back in the next few minutes", doneSub(done, left, null))
+        assertEquals("17 new words. 29 cards come back later today", doneSub(done, left.copy(aheadLater = 3), null))
+        // Once due they're offered: the stop's reviews card, not Good for today.
+        assertTrue(Suggest.next(left.copy(reviewsDue = 29, reviewsAhead = 0), 29, arrival9.copy(newWords = 5), wait, anyRead = true) is NextUp.Review)
+        // Only the day's time carries cards over: then, and only then, they keep for tomorrow.
+        val full = left.copy(minutesToday = 21.0)
+        assertEquals("17 new words. 29 cards keep for tomorrow", doneSub(Suggest.next(full, 0, arrival9.copy(newWords = 5), wait, anyRead = true) as NextUp.Done, full, null))
+    }
+
     private fun reviewCardWhy(next: NextUp<ChapterEntry>, pace: Pace) =
         (next as NextUp.Review).let { reviewsLine(pace, it.nextWouldPass, it.reason) }
 

@@ -398,6 +398,8 @@ class Repository internal constructor(
         val timed = readToday(today)
         val readPace = readingPace()
         val untimed = read.filter { it !in timed.chapters }.map { chapterLength(it, readPace.secondsPerChar != null) }
+        val answers = store.cardAnswers(today)
+        val lastRead = store.lastReadBetween(clock.startOf(today), clock.startOf(today + 1))
         return Pace(
             newToday = store.count(
                 "SELECT COUNT(*) FROM card WHERE introduced_day = ? AND start_source = 0 AND direction != ?",
@@ -411,7 +413,7 @@ class Repository internal constructor(
             // read, is a full day (#1611, #1655, #1694).
             minutesToday = sitting.spentToday(
                 kana = store.kanaAnswers(today),
-                cards = store.cardAnswers(today),
+                cards = answers,
                 sets = kanaState().setsOn(today),
                 read = timed,
                 untimed = untimed,
@@ -424,6 +426,10 @@ class Repository internal constructor(
             reviewsAhead = steps.ahead?.words ?: 0,
             keepReviewing = store.getValue(SavedKeys.KEEP_REVIEWING_DAY)?.toLongOrNull() == today,
             cardSeconds = sitting.cardSeconds,
+            // Reviews lead once after each chapter (#1714): a card answered since, and the next chapter leads again.
+            reviewedSinceRead = lastRead != null && answers.any { it.at > lastRead },
+            // Learning cards due past the next few minutes: Good for today says they come back later today (#1717).
+            aheadLater = comingDue(now).later,
         )
     }
 
@@ -1491,7 +1497,7 @@ class Repository internal constructor(
             pathWaits = pathWaits(path, next),
             foundationDone = foundationNote(path),
             unreadKana = if (recent.isNotEmpty() || next is NextUp.Read && next.kind == ReadKind.LESSON) kanaState().unread else emptySet(),
-            warmUpsDone = warmUpsDone(next, path, today),
+            warmUpsDone = warmUpsDone(next, path, today, pace(now)),
             warmUpRow = (next as? NextUp.Read)?.chapter?.item?.takeIf { it.warmUp && next.kind != ReadKind.CONTINUE }?.let { warmUpKana(it.story) }?.first?.size ?: 0,
             returning = if (away >= Suggest.AWAY_DAYS) returning(path, words.lastOrNull()?.seen ?: 0) else null,
         )
@@ -1504,13 +1510,14 @@ class Repository internal constructor(
     }
 
     /** Whether today's warm-ups are done, [next] offering another ([Suggest.warmUpsDone], #1147). */
-    private fun warmUpsDone(next: NextUp<ChapterEntry>, path: List<SeriesEntry>, today: Long): WarmUpsDone? {
+    private fun warmUpsDone(next: NextUp<ChapterEntry>, path: List<SeriesEntry>, today: Long, pace: Pace): WarmUpsDone? {
         val clock = clock()
         val readToday = path.sumOf { s -> s.chapters.count { it.warmUp && it.story.readAt?.let(clock::dayOf) == today } }
         val kana = kanaState()
         val newKana = kana.newOn(today)
         // After a break, the next warm-up's row waits like practice's sets (#1247).
-        val warmUp = Suggest.warmUpsDone(next, { it.warmUp }, readToday, pastAllowance = newKana >= kana.allowance(today) || kana.away(today)) ?: return null
+        val warmUp = Suggest.warmUpsDone(next, { it.warmUp }, readToday, pastAllowance = newKana >= kana.allowance(today) || kana.away(today), pile = pace.backlog)
+            ?: return null
         // One more warm-up is an offer of its row's new kana, with "Learn 5 more"'s stop (#1198), cautioning only past the allowance.
         return WarmUpsDone(warmUp, newKana, kana.stopOffer(today, warmUpKana(warmUp.story)?.first?.size ?: 0))
     }
@@ -1588,7 +1595,7 @@ class Repository internal constructor(
                 easyRead = Suggest.easyRead(current, nothingNew)?.item,
             )
         } else {
-            EndNext(home, overLimit = false, nothingNew = null, warmUpsDone = warmUpsDone(up, storyPath(), clock().dayOf(now)))
+            EndNext(home, overLimit = false, nothingNew = null, warmUpsDone = warmUpsDone(up, storyPath(), clock().dayOf(now), pace))
         }
     }
 
@@ -1717,7 +1724,7 @@ class Repository internal constructor(
             nothingNew = easyCandidate,
             anyRead = chapters.any { it.read },
             daysAway = daysAway,
-            overdue = pace.backlog && overdue(now),
+            overdue = overdue(now),
             // With nothing to offer, the story that waits, in the order Home tries them, so Home says why (#800): one of
             // the foundation or core, or one you've started; a library story you haven't is left to "Opens as you learn".
             // keptOpen, not SeriesEntry.started, agrees here: a story kept open only by its words (#706) fits in order,
@@ -1764,14 +1771,17 @@ class Repository internal constructor(
         entry.missingTopics.firstNotNullOfOrNull { it.second }?.let { (_, c) -> chapters.firstOrNull { it.chapter.story.id == c.story.id } }
             ?.takeIf { c -> chapters.firstOrNull { it.series.id == c.series.id && !it.read && (!it.atLevel || it.added) && !(it.passed && !it.ready) } === c }
 
-    /** Whether a review was due before today, so it slipped past a study day. */
+    /**
+     * Whether a review has waited more than a day: due before yesterday, so it slipped past a whole study day. Only then
+     * is it catching up (#1715): yesterday's, kept for today at the day's end ("34 cards keep for tomorrow"), aren't.
+     */
     fun overdue(now: Long): Boolean {
         val clock = clock()
         return store.count(
             // The level fill's first reviews wait on the budget, so they're never overdue.
             "SELECT EXISTS (SELECT 1 FROM card WHERE state = ? AND due_at < ? AND ${reviewsOf(fill = false)})",
             CardState.REVIEW.value,
-            clock.startOf(clock.dayOf(now)),
+            clock.startOf(clock.dayOf(now) - 1),
         ) > 0
     }
 
@@ -1942,7 +1952,7 @@ class Repository internal constructor(
             // Home's own pick, so the tab and Home's card agree on when that's enough for a day.
             // Past the last warm-up too, while the stop holds for the chapter after them (#1597).
             warmUpsDone = (nextWarmUp ?: afterWarmUps(path)?.takeIf { it.warmUpsRead })
-                ?.let { onePath { warmUpsDone(nextUp(now, Suggest.daysAway(active, today)), path, today) } },
+                ?.let { onePath { warmUpsDone(nextUp(now, Suggest.daysAway(active, today)), path, today, pace(now)) } },
         )
     }
 
