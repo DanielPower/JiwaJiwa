@@ -768,7 +768,7 @@ Other features (all shipped):
   Settings opens from a gear on Home; it's rarely needed. The Review tab
   has today's counts (with none left, "Done for today" and its 済 only once
   something's been answered that day, else "Nothing due yet", #1188), the
-  review heatmap (its line counts word answers, not cards, and kana and
+  review heatmap (a calendar, a row a week, through its first 4 weeks, #1778; its line counts word answers, not cards, and kana and
   reading with no number: "13 answers and some reading today", "Some kana
   today", "Nothing studied today"; #1227, #1250), a link to the Stats page
   (recall, forecast, per-level progress) and Start studying, with the word

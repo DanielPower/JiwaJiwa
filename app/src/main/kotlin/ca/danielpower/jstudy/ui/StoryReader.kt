@@ -222,7 +222,8 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
     val reading = state.reading
     val style = state.style
     // The settings menu shares the pane with words and sentences; opening one closes the other.
-    var menu by remember { mutableStateOf(false) }
+    // It, a note and the speed are saved as the word is (#1701): a new text size rebuilds the app, and closed them (#1774).
+    var menu by rememberSaveable { mutableStateOf(false) }
     var directionNew by remember { mutableStateOf(false) }
     // What the pane shows: a word, or the sentence around it. From a word's page, that word's sentence.
     // On warm-up 1, until you've tapped a word yourself, its first word opens on its own, to show what a tap does (#843).
@@ -233,9 +234,9 @@ fun StoryReaderScreen(state: Screen.StoryReader, vm: AppViewModel) {
         mutableStateOf(state.startAt?.let { Opened(it.first, it.second, sentence = true) } ?: state.tapIntro?.takeIf { intro }?.let { Opened(it.first, it.second, sentence = false) })
     }
     // Or a chapter's note, by the paragraph whose marker opened it.
-    var note by remember(reading.story.id) { mutableStateOf<Int?>(null) }
+    var note by rememberSaveable(reading.story.id) { mutableStateOf<Int?>(null) }
     // Or the reading-aloud speed, from the playback bar.
-    var audio by remember { mutableStateOf(false) }
+    var audio by rememberSaveable { mutableStateOf(false) }
     val voice by vm.voiceState.collectAsState()
     val speech by vm.speech.collectAsState()
     // The line being read aloud, or the one reading stopped at, in this story.

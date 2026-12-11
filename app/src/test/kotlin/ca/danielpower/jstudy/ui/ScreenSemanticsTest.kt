@@ -94,8 +94,9 @@ class ScreenSemanticsTest {
         shelf: Boolean = false,
         fontScale: Float = 1f,
         setContent: (@Composable () -> Unit) -> Unit = compose::setContent,
+        alphaNote: String? = null,
     ) {
-        fixture = RepositoryFixture(extras, shelf = shelf)
+        fixture = RepositoryFixture(extras, shelf = shelf, alphaNote = alphaNote)
         // The view model takes the app's repository from Repository.get: hand it the fixture's.
         Repository::class.java.getDeclaredField("instance").apply { isAccessible = true }.set(null, fixture.repo)
         val factory = object : ViewModelProvider.Factory {
@@ -126,8 +127,9 @@ class ScreenSemanticsTest {
         shelf: Boolean = false,
         fontScale: Float = 1f,
         setContent: (@Composable () -> Unit) -> Unit = compose::setContent,
+        alphaNote: String? = null,
     ) {
-        launch(extras, shelf, fontScale, setContent)
+        launch(extras, shelf, fontScale, setContent, alphaNote)
         vm.editSetup { it.copy(kana = kana, vertical = vertical) }
         vm.finishSetup()
         await<Screen.Home>()
@@ -502,6 +504,36 @@ class ScreenSemanticsTest {
         restoration.emulateSavedInstanceStateRestore()
         compose.waitForIdle()
         assertTrue("still closed", !shows("Full entry") && !shows(TAP_INTRO))
+    }
+
+    @Test
+    fun `an open note, the reader's settings or the speed stay open when the app is rebuilt (#1774)`() {
+        val restoration = StateRestorationTester(compose)
+        start(setContent = restoration::setContent, alphaNote = "Cats come first.")
+        openAlphaOne()
+        fun tap(label: String) = compose.onNode(SemanticsMatcher(label) { label in it.said() }).performClick()
+        fun rebuilt() {
+            // A new text size rebuilds the activity, keeping the view model.
+            restoration.emulateSavedInstanceStateRestore()
+            compose.waitForIdle()
+        }
+        tap("Note")
+        compose.waitForIdle()
+        assertTrue("the note opens", shows("Cats come first."))
+        rebuilt()
+        assertTrue("the note stays open", shows("Cats come first."))
+        tap("Reader settings")
+        compose.waitForIdle()
+        assertTrue("the settings open", !shows("Cats come first.") && shows("Horizontal"))
+        rebuilt()
+        assertTrue("the settings stay open", shows("Horizontal"))
+        // The speed, or what to do with no voice to read with.
+        fun speed() = shows("Speed") || shows("speech settings")
+        tap("Reading speed, ")
+        compose.waitForIdle()
+        assertTrue("the speed opens", speed() && !shows("Horizontal"))
+        rebuilt()
+        assertTrue("the speed stays open", speed() && !shows("Horizontal"))
     }
 
     @Test
