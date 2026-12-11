@@ -263,6 +263,8 @@ class DayStopTest {
         for (newToday in listOf(0, 5, 17, 19, 20, 23)) for (adding in listOf(0, 1, 3, 4, 25)) for (minutes in listOf(0.0, 21.0))
             for (shown in listOf(false, true)) for (due in listOf(0, 4, 60)) for (away in listOf(0, Suggest.AWAY_DAYS)) for (overdue in listOf(false, true))
             for (read in listOf(true, false)) {
+                // A day with a chapter read isn't a return: [Suggest.daysAway] is 0 once anything's done today.
+                if (read && away > 0) continue
                 val pace = pace(newToday, minutes = minutes, shown = shown, due = due, read = read)
                 val current = Candidate("Mountain Day 2", newWords = adding, teachesGrammar = false)
                 val home = Suggest.next(pace, due, current, easy, anyRead = true, daysAway = away, overdue = overdue)
@@ -280,13 +282,17 @@ class DayStopTest {
                     assertEquals(listOf(StopLead.REVIEWS, NextAs.OUTLINED, ReviewsAs.MAIN), listOf(stop.lead, stop.next, stop.reviews), label)
                 }
                 when {
-                    (pace.reviewsLead(due) && stop.homeLead == StopLead.NEXT || back) && due > 0 -> {
+                    pace.reviewsLead(due) && stop.homeLead == StopLead.NEXT && due > 0 -> {
                         val r = assertIs<NextUp.Review<String>>(home, label)
-                        assertEquals(listOf(true, back, overdue && !back, null), listOf(r.backlog, r.welcomeBack, r.catchUp, r.reason), label)
+                        assertEquals(listOf(true, false, overdue, null), listOf(r.backlog, r.welcomeBack, r.catchUp, r.reason), label)
                         // The "or" line keeps the chapter while it fits, else the easy read, never a chapter past the stop.
                         assertEquals(if (stop.homeLead == StopLead.NEXT) current else easy, r.orRead, label)
                     }
-                    stop.homeLead == StopLead.NEXT -> assertEquals(current, assertIs<NextUp.Read<String>>(home, label).chapter, label)
+                    // Back after a break, the chapter still leads, welcomed back, the reviews after it (#1721).
+                    stop.homeLead == StopLead.NEXT -> {
+                        val r = assertIs<NextUp.Read<String>>(home, label)
+                        assertEquals(listOf(current, back, due), listOf(r.chapter, r.welcomeBack, r.orReview), label)
+                    }
                     stop.homeLead == StopLead.REVIEWS -> {
                         val r = assertIs<NextUp.Review<String>>(home, label)
                         assertEquals(listOf(false, stop.reason, stop.passes, easy), listOf(r.backlog, r.reason, r.nextWouldPass, r.orRead), label)
@@ -387,10 +393,15 @@ class DayStopTest {
             assertEquals(NextUp.Review(due, backlog = true, orRead = next), after, "$due due")
             assertEquals(due, Suggest.kanaFirst(after, daysAway = 0).reviews)
         }
-        // A return after days away still starts with what's slipping, as it did.
+        // A return after days away reads first too (#1721): the chapter, welcomed back, the reviews after it.
         val back = Suggest.next(pace(0, due = 57, read = false), 57, next, easy, anyRead = true, daysAway = Suggest.AWAY_DAYS)
-        assertTrue((back as NextUp.Review).welcomeBack)
-        // With nothing to read, the reviews are all there is, so they lead.
+        assertEquals(NextUp.Read(next, ReadKind.NEXT, 57, afterKana = 0, welcomeBack = true), back)
+        assertEquals(KanaFirst(welcomeBack = true, then = back, reviews = 0), Suggest.kanaFirst(back, daysAway = Suggest.AWAY_DAYS))
+        // With nothing to read, the reviews are all there is, so they lead, welcomed back after a break.
         assertEquals(NextUp.Review<String>(57, backlog = false, orRead = null), Suggest.next(pace(0, due = 57, read = false), 57, null, null, anyRead = true))
+        assertEquals(
+            NextUp.Review<String>(57, backlog = true, orRead = null, welcomeBack = true),
+            Suggest.next(pace(0, due = 57, read = false), 57, null, null, anyRead = true, daysAway = Suggest.AWAY_DAYS),
+        )
     }
 }

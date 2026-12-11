@@ -53,8 +53,8 @@ enum class ReadKind {
 sealed interface NextUp<out T> {
     /**
      * Review [due] cards; [orRead] is a chapter to read instead, if there is one.
-     * [backlog] when reviews come first, ahead of the next chapter ([Pace.reviewsLead]); [welcomeBack] when that's because
-     * you've been away. [catchUp] when some have waited more than a day ([Suggest.next]'s overdue): today's alone, or
+     * [backlog] when reviews come first, ahead of the next chapter ([Pace.reviewsLead]); [welcomeBack] when you're back
+     * after a break with nothing to read, so they're all there is ([Suggest.next], #1721). [catchUp] when some have waited more than a day ([Suggest.next]'s overdue): today's alone, or
      * yesterday's kept for today, isn't falling behind (#325, #1715).
      */
     data class Review<T>(
@@ -89,6 +89,8 @@ sealed interface NextUp<out T> {
      * Read [chapter]; [orReview] is how many reviews could be done instead. [orRead] is another story's chapter
      * for the "or" line, which then names it rather than the reviews ([Suggest.alongside], #952). [afterKana] is the
      * reviews a kana sitting leading Home goes on to: none before the day's first chapter ([Pace.readFirst], #1412).
+     * [welcomeBack] on the first day back after a break ([Suggest.AWAY_DAYS]): reading still comes first, the reviews
+     * that waited after it ([Suggest.welcomeBackLine], #1721).
      */
     data class Read<T>(
         val chapter: Candidate<T>,
@@ -96,6 +98,7 @@ sealed interface NextUp<out T> {
         val orReview: Int,
         val orRead: Candidate<T>? = null,
         val afterKana: Int = orReview,
+        val welcomeBack: Boolean = false,
     ) : NextUp<T>
 
     /**
@@ -128,8 +131,10 @@ object Suggest {
      * then reviews, or with none due Good for today, a chapter with nothing new for you ([nothingNew]) beside either.
      * [due] is what a review session would show now; [anyRead] is whether
      * any chapter has been read, for the very first suggestion. Back after
-     * [AWAY_DAYS] or more ([daysAway]), reviews come first too: what's slipping
-     * before anything new, as kana checks do. [overdue] is whether any review has waited more than a day (#1715).
+     * [AWAY_DAYS] or more ([daysAway]), reading still comes first (#1721): the card welcomes you back with the chapter,
+     * and the reviews that waited lead after it as on any day, a day's time of them at a time ([Pace.sittingEnds]).
+     * Leading with them had a 20-minute learner spend the whole first day back on 207 of them with nothing read. With
+     * nothing to read, they lead, welcomed back, as before. [overdue] is whether any review has waited more than a day (#1715).
      * [waiting] is a story's locked next chapter, for when there's nothing else ([NextUp.Waiting]).
      * [alongside] is the chapter the "or" line names under [current] ([Suggest.alongside]).
      */
@@ -155,15 +160,16 @@ object Suggest {
         val atStop = current != null && fits == null
         // Short of it, once a chapter is read today, any reviews due lead, sized in minutes, the next chapter the "or" line
         // (#1714): waiting for a pile left whole days with no word reviewed. Before the first, reading comes first (#1412).
-        if (((pace.backlog || pace.reviewsLead(due)) && !atStop || back) && due > 0) {
-            return NextUp.Review(due, backlog = true, orRead = fits ?: nothingNew, welcomeBack = back, catchUp = overdue && !back, afterKana = afterTime)
+        // A return is never past the day's first chapter: today has nothing done yet ([daysAway]), so it doesn't come here.
+        if ((pace.backlog || pace.reviewsLead(due)) && !atStop && due > 0) {
+            return NextUp.Review(due, backlog = true, orRead = fits ?: nothingNew, catchUp = overdue, afterKana = afterTime)
         }
         // Before the day's first chapter the kana sitting stops at the kana, and the chapter comes before the cards (#1412);
         // so it does once the day's time is used, as a sitting of cards would end at once ([Pace.sittingEnds]).
         val afterKana = if (pace.readFirst || pace.sittingEnds) 0 else due
         // A pile waiting on that chapter is named under it, in place of the story alongside, so it's never out of sight.
         val aside = alongside?.takeIf { it.item != fits?.item && !pace.pile }
-        if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due, aside, afterKana)
+        if (fits != null) return NextUp.Read(fits, kind(fits, anyRead), due, aside, afterKana, welcomeBack = back)
         // At the stop: reviews if any are due, else Good for today with tomorrow's chapter. A chapter with nothing new
         // is the "or" line, not the card (#1528); with none, tomorrow's chapter is, to read now, as it's never locked (#1639).
         if (current != null && stop != null) {
@@ -180,8 +186,9 @@ object Suggest {
                 NextUp.Done(current, easyRead(current, nothingNew) ?: current)
             }
         }
-        if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due, afterKana = afterKana)
-        if (due > 0) return NextUp.Review(due, backlog = false, orRead = null, afterKana = afterTime)
+        if (nothingNew != null) return NextUp.Read(nothingNew, ReadKind.NOTHING_NEW, due, afterKana = afterKana, welcomeBack = back)
+        // Back with nothing to read, the reviews are all there is: they lead, welcomed back, as before (#1721).
+        if (due > 0) return NextUp.Review(due, backlog = back, orRead = null, welcomeBack = back, afterKana = afterTime)
         return if (waiting != null) NextUp.Waiting(waiting) else NextUp.AllRead
     }
 
@@ -318,6 +325,19 @@ object Suggest {
         } ?: return null
         if (readToday < WARM_UPS_A_DAY && !pastAllowance) return null
         return chapter.item.takeIf { warmUp(it) || readToday > 0 }
+    }
+
+    /**
+     * The line under the welcome-back chapter (#1721), or under the kana leading it, when [due] reviews waited: they come
+     * after the chapter. A [pile] (more than half the day's time) is "spread over the next few days", as each day's
+     * sitting ends at the day's time and the rest keep, the most at risk asked first ([StudySession.byRisk]); no number of
+     * days, which turns on how many you answer and miss. Null with none due.
+     */
+    fun welcomeBackLine(due: Int, pile: Boolean): String? = when {
+        due <= 0 -> null
+        pile -> "Your $due reviews come after, spread over the next few days."
+        due == 1 -> "Your 1 review comes after."
+        else -> "Your $due reviews come after."
     }
 
     /** Chapters a started story may have left with nothing new and still be offered: a quick end to its arc. */

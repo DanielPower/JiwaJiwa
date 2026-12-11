@@ -569,11 +569,30 @@ class HomeTest {
     }
 
     @Test
-    fun `back after days away, the overdue reviews come first with a welcome back`() {
+    fun `back after days away, the chapter still comes first with a welcome back, the reviews after it (#1721)`() {
+        // JWJ Returning Student, four days away: 207 due had led, and a 20-minute learner read nothing that day.
+        val away = pace(reviewsDue = 207, read = false)
         assertEquals(
-            NextUp.Review(18, backlog = true, orRead = ch5, welcomeBack = true),
-            Suggest.next(pace(reviewsDue = 18), 18, ch5, easy, anyRead = true, daysAway = 7),
+            NextUp.Read(ch5, ReadKind.NEXT, 207, afterKana = 0, welcomeBack = true),
+            Suggest.next(away, 207, ch5, easy, anyRead = true, daysAway = 7),
         )
+        // With only an easy read, that's the chapter; with nothing to read, the reviews lead, welcomed back as before.
+        assertEquals(NextUp.Read(easy, ReadKind.NOTHING_NEW, 207, afterKana = 0, welcomeBack = true), Suggest.next(away, 207, null, easy, anyRead = true, daysAway = 7))
+        assertEquals(NextUp.Review<String>(207, backlog = true, orRead = null, welcomeBack = true), Suggest.next(away, 207, null, null, anyRead = true, daysAway = 7))
+        // After the chapter it's an ordinary day (nothing is away once something's done today): the reviews lead, as
+        // after any first chapter (#1714), and having waited more than a day, they're catching up (#1715).
+        assertEquals(
+            NextUp.Review(207, backlog = true, orRead = ch5, catchUp = true),
+            Suggest.next(pace(reviewsDue = 207), 207, ch5, easy, anyRead = true, daysAway = 0, overdue = true),
+        )
+    }
+
+    @Test
+    fun `the welcome back's line says the reviews come after, a pile spread over the next few days (#1721)`() {
+        assertEquals("Your 207 reviews come after, spread over the next few days.", Suggest.welcomeBackLine(207, pile = true))
+        assertEquals("Your 12 reviews come after.", Suggest.welcomeBackLine(12, pile = false))
+        assertEquals("Your 1 review comes after.", Suggest.welcomeBackLine(1, pile = false))
+        assertNull(Suggest.welcomeBackLine(0, pile = false))
     }
 
     @Test
@@ -584,7 +603,7 @@ class HomeTest {
 
     @Test
     fun `back after days away with nothing due, the chapter comes first`() {
-        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 0), Suggest.next(pace(), 0, ch5, easy, anyRead = true, daysAway = 7))
+        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 0, afterKana = 0, welcomeBack = true), Suggest.next(pace(read = false), 0, ch5, easy, anyRead = true, daysAway = 7))
     }
 
     @Test
@@ -645,10 +664,13 @@ class HomeTest {
     }
 
     @Test
-    fun `with kana due after a break, kana lead with a welcome back and the reviews follow in the same sitting`() {
-        val next = Suggest.next(pace(reviewsDue = 73), 73, ch5, easy, anyRead = true, daysAway = 4)
-        assertEquals(KanaFirst(welcomeBack = true, then = next, reviews = 73), Suggest.kanaFirst(next, daysAway = 4))
-        assertEquals(NextUp.Review(73, backlog = true, orRead = ch5, welcomeBack = true), next)
+    fun `with kana due after a break, kana lead with a welcome back, then the chapter, the reviews after it (#1721)`() {
+        val next = Suggest.next(pace(reviewsDue = 73, read = false), 73, ch5, easy, anyRead = true, daysAway = 4)
+        assertEquals(KanaFirst(welcomeBack = true, then = next, reviews = 0), Suggest.kanaFirst(next, daysAway = 4))
+        assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 73, afterKana = 0, welcomeBack = true), next)
+        // With nothing to read, the kana go on to the reviews in the same sitting, as before.
+        val nothing = Suggest.next<String>(pace(reviewsDue = 73, read = false), 73, null, null, anyRead = true, daysAway = 4)
+        assertEquals(KanaFirst(welcomeBack = true, then = nothing, reviews = 73), Suggest.kanaFirst(nothing, daysAway = 4))
     }
 
     @Test
@@ -734,8 +756,11 @@ class HomeTest {
         assertEquals(false, (today as NextUp.Review).catchUp)
         val behind = Suggest.next(pace(reviewsDue = 90), 90, ch5, easy, anyRead = true, overdue = true)
         assertEquals(NextUp.Review(90, backlog = true, orRead = ch5, catchUp = true), behind)
-        val back = Suggest.next(pace(reviewsDue = 90), 90, ch5, easy, anyRead = true, daysAway = 7, overdue = true)
-        assertEquals(false, (back as NextUp.Review).catchUp)
+        // Back after a break it's a welcome, not falling behind: the chapter first, the reviews after it (#1721).
+        val back = Suggest.next(pace(reviewsDue = 90, read = false), 90, ch5, easy, anyRead = true, daysAway = 7, overdue = true)
+        assertEquals(true, (back as NextUp.Read).welcomeBack)
+        val nothingToRead = Suggest.next<String>(pace(reviewsDue = 90, read = false), 90, null, null, anyRead = true, daysAway = 7, overdue = true)
+        assertEquals(false, (nothingToRead as NextUp.Review).catchUp)
     }
 
     @Test
@@ -783,8 +808,8 @@ class HomeTest {
         assertEquals(NextUp.Read(ch5, ReadKind.NEXT, 0), Suggest.next(reviewed.copy(minutesToday = 19.9), 0, ch5, easy, anyRead = true))
         // With a backlog too it's Good for today: the pile keeps for tomorrow, the most at risk first (#1412).
         assertEquals(NextUp.Done(ch5, orRead = easy), Suggest.next(reviewed.copy(reviewsDue = 60), 60, ch5, easy, anyRead = true))
-        // Back after days away, they're the welcome back's.
-        assertTrue((Suggest.next(reviewed.copy(reviewsDue = 60), 60, ch5, easy, anyRead = true, daysAway = 7) as NextUp.Review).welcomeBack)
+        // The day's time is never used on a day back, as nothing's done yet; a break never lifts the stop.
+        assertEquals(NextUp.Done(ch5, orRead = easy), Suggest.next(reviewed.copy(reviewsDue = 60), 60, ch5, easy, anyRead = true, daysAway = 7))
         // Short of the stop, a backlog leads as ever.
         assertTrue((Suggest.next(reviewed.copy(reviewsDue = 60, minutesToday = 0.0), 60, ch5, easy, anyRead = true) as NextUp.Review).backlog)
     }

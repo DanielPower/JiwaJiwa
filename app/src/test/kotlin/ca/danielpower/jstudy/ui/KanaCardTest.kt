@@ -253,10 +253,34 @@ class KanaCardTest {
     }
 
     @Test
-    fun `back after a break it says welcome back, with the same title`() {
-        val c = card(NextUp.Review(41, backlog = true, orRead = arrival9, welcomeBack = true), daysAway = 4)
+    fun `back after a break it says welcome back, the chapter after the kana and the reviews after that (#1721)`() {
+        val c = card(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 41, afterKana = 0, welcomeBack = true), daysAway = 4)
         assertEquals("Welcome back", c.tag)
-        assertEquals("Kana, then 41 words", c.title)
+        assertEquals("Kana", c.title)
+        assertEquals(0, c.cards)
+        assertEquals("read Arrival 9 first", c.alt)
+        assertEquals("Your 41 reviews come after.", c.sub.lines().last())
+        val pile = kanaCard(checks, Suggest.kanaFirst(NextUp.Read(arrival9, ReadKind.NEXT, orReview = 207, afterKana = 0, welcomeBack = true), 4), pile = true)
+        assertEquals("Your 207 reviews come after, spread over the next few days.", pile.sub.lines().last())
+        // With nothing to read, the kana go on to the reviews, as before.
+        val nothing = card(NextUp.Review(41, backlog = true, orRead = null, welcomeBack = true), daysAway = 4)
+        assertEquals("Welcome back", nothing.tag)
+        assertEquals("Kana, then 41 words", nothing.title)
+        assertEquals(1, nothing.sub.lines().size)
+    }
+
+    @Test
+    fun `the welcome-back chapter card is headed welcome back and keeps what the chapter is (#1721)`() {
+        fun content(tag: String) = NextContent(tag, Color.Unspecified, "Ch. 9 · The bath", "Arrival · 3 new words", {}, "review 207 due · About 29\u00A0minutes")
+        val next = content("Next").welcomedBack("Your 207 reviews come after, spread over the next few days.")
+        assertEquals("Welcome back", next.tag)
+        assertEquals("Arrival · 3 new words\nYour 207 reviews come after, spread over the next few days.", next.sub)
+        // The reviews stay the "or" line, so both stay a tap away.
+        assertEquals("review 207 due · About 29\u00A0minutes", next.alt)
+        assertEquals("Welcome back · grammar lesson", content("Next · grammar lesson").welcomedBack(null).tag)
+        assertEquals("Welcome back · Easy read", content("Next · Easy read").welcomedBack(null).tag)
+        assertEquals("Welcome back · Continue · page 3 of 8", content("Continue · page 3 of 8").welcomedBack(null).tag)
+        assertEquals("Arrival · 3 new words", content("Next").welcomedBack(null).sub)
     }
 
     @Test
@@ -295,7 +319,7 @@ class KanaCardTest {
         // m and y rows wait until 23 of the 30 are right first time.
         val back = KanaCounts(new = 0, check = 30, clear = 0, total = 105, learning = 30, awayHeld = 8, awaySets = 2, awayChecks = 30, awaySlack = 7)
         val due = CardsDue(fresh = 5, settled = 12)
-        val first = Suggest.kanaFirst(NextUp.Review(17, backlog = true, orRead = arrival9, welcomeBack = true), 6)
+        val first = Suggest.kanaFirst(NextUp.Review<ChapterEntry>(17, backlog = true, orRead = null, welcomeBack = true), 6)
         val c = kanaCard(back, first, due = due)
         assertEquals("Welcome back", c.tag)
         assertEquals("30 kana to check · About 12 minutes", c.sub)
