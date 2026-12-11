@@ -9,7 +9,7 @@ package ca.danielpower.jstudy.core
  * show to tell it from its partner (tools/stories/pairs.json, #544: 起こす is "to wake (someone) up",
  * not 起きる's "to wake up"). Cards and a chapter's end page show [brief];
  * the word's page and the reader's pane list senses with [glosses]; the Dictionary's
- * and a kanji page's rows show [row]; a kana lesson's example, for a word not met yet, shows [unmet].
+ * and a kanji page's rows show [row].
  * A screen that showed a meaning any other way could miss a pin.
  *
  * Every one of them but the word's page shows a sense as [Gloss.tidy] leaves it (#1785): no Latin names, and
@@ -143,11 +143,4 @@ class StoryGloss(
         if (!met || (story == 0 && (pinAt ?: 0) == 0)) return first to null
         return Gloss.tidy(glosses(story), reading).joinToString("; ") to first.takeIf { story != 0 }
     }
-
-    /**
-     * The word's core meaning, for a learner who hasn't met it yet: the dictionary's first gloss, not the
-     * stories' pins, which say what one line needed (そんな is "such", not "no way!"). A kana lesson's
-     * example word says it, without notes (Lesson Planner, #808).
-     */
-    fun unmet(): String? = senses.firstOrNull()?.let { Gloss.tidy(it, reading) }?.firstOrNull()
 }

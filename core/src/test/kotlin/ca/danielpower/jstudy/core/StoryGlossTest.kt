@@ -2,7 +2,6 @@ package ca.danielpower.jstudy.core
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 /**
  * Every screen's meaning for a word comes from [StoryGloss] (#808), so each family of screens
@@ -113,16 +112,9 @@ class StoryGlossTest {
     }
 
     @Test
-    fun `a kana lesson's example word, not met yet, says its core meaning, not a pin`() {
-        assertEquals("operation (of a machine)", StoryGloss(unten, pinnedSense = 1).unmet())
-        assertEquals("to dash over oneself (e.g. water)", StoryGloss(abiru, pinnedSense = 0, pin = "to take").unmet())
-    }
-
-    @Test
     fun `a pin past the senses falls back to the first, and a word with no senses shows nothing`() {
         assertEquals(0, StoryGloss(unten, pinnedSense = 7).sense)
         assertEquals("", StoryGloss(emptyList()).brief())
-        assertNull(StoryGloss(emptyList()).unmet())
         assertEquals(emptyList(), StoryGloss(emptyList()).pane())
     }
 
@@ -137,7 +129,6 @@ class StoryGlossTest {
         assertEquals("fox", gloss.brief(keepNotes = true))
         assertEquals(listOf(0 to listOf("fox"), 1 to listOf("fox (i.e. a sly person)")), gloss.paneLines())
         assertEquals("fox" to null, gloss.row(met = false))
-        assertEquals("fox", gloss.unmet())
         assertEquals(listOf("fox (esp. the red fox, Vulpes vulpes)"), gloss.glosses(0))
         val rice = StoryGloss(sushi)
         assertEquals("sushi", rice.brief(keepNotes = true))

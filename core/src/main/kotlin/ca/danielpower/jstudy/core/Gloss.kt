@@ -96,7 +96,9 @@ object Gloss {
      * - A definition stays when every gloss before it is only the word's own name in romaji ([reading], the
      *   word's kana): 焼酎 is "shochu; Japanese spirit distilled from sweet potatoes, rice, etc.", ラムネ "ramune;
      *   type of lemon soda sold in a Codd-neck bottle", 先生 "sensei; title or form of address for a teacher, …".
-     *   (すし is just "sushi" by its own [SenseNotes] entry, as everyone knows the word.)
+     *   A one-word name that holds the reading counts too, so compounds keep theirs: 鞠 (まり) "kemari", 渋 (しぶ)
+     *   "kakishibu", 握り (にぎり) "nigirizushi". (すし is just "sushi" by its own [SenseNotes] entry, as everyone
+     *   knows the word.)
      * - A gloss ending "etc." is long only past 40 characters ([ETC_CHARS]): 白紙's "lack of prior opinion,
      *   positions, etc." is a second meaning, not a definition.
      * - A verb's meaning, a gloss opening "to ", is never long: 机に向かう keeps "to set to work on revision,
@@ -109,9 +111,20 @@ object Gloss {
         val named = glosses.map(::withoutLatin).filter { it.isNotEmpty() }
         val name = reading?.let { sameName(Romaji.of(it)) }
         val kept = named.filterIndexed { i, g ->
-            !longDefinition(g) || named.take(i).all { longDefinition(it) || (name != null && sameName(plain(it)) == name) }
+            !longDefinition(g) || named.take(i).all { longDefinition(it) || (name != null && isName(plain(it), name)) }
         }
         return kept.ifEmpty { glosses.map { it.trim() } }
+    }
+
+    /**
+     * Whether [gloss] is the word's own name, [name] its reading as [sameName] has it: the same, or one word holding
+     * it, when the reading is long enough (4 letters) not to turn up in other words by chance ("kemari" holds まり's
+     * "mari"). A name changed by the compound's sound (葉蘭 はらん's "baran") isn't caught: guessing those would
+     * match unrelated words too.
+     */
+    private fun isName(gloss: String, name: String): Boolean {
+        val g = sameName(gloss)
+        return g == name || (name.length >= 4 && ' ' !in gloss.trim() && name in g)
     }
 
     /** A gloss ending "etc." past this is a definition, not a short list of uses (#1785). */
@@ -122,9 +135,14 @@ object Gloss {
         java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFD).filter { it in 'a'..'z' }.replace("ou", "o").replace(Regex("([aeiou])\\1+"), "\$1")
 
     /**
-     * [gloss] without the bracketed notes that hold a Latin name ([latinName]), the brackets inside them
-     * too: "dog (Canis (lupus) familiaris)" is "dog". Other notes stay, "(Edo period)" as much as
-     * "(of animate objects)". Empty for a gloss that was all Latin name.
+     * [gloss] without the Latin names in its bracketed notes ([latinName]), each with the lead-in naming its one
+     * species ("esp. the fringed pink,"), and the rest of the note kept in its brackets (UX, #1785):
+     * "daikon (variety of large white Oriental radish, Raphanus sativus var. longipinnatus)" is "daikon
+     * (variety of large white Oriental radish)", "pink (any flower of genus Dianthus, esp. the fringed pink,
+     * Dianthus superbus)" "pink (any flower of genus Dianthus)", so a homograph still says what it is. A note
+     * with nothing else goes, brackets and all: "dog (Canis (lupus) familiaris)" is "dog", "cat (esp. the
+     * domestic cat, Felis catus)" "cat". Other notes stay whole, "(Edo period)" as much as "(of animate
+     * objects)". Empty for a gloss that was all Latin name.
      */
     fun withoutLatin(gloss: String): String {
         val out = StringBuilder()
@@ -136,8 +154,9 @@ object Gloss {
                 c == ')' && depth > 0 -> {
                     depth--
                     if (depth == 0) {
-                        val note = gloss.substring(open, i + 1)
-                        if (!latinName(note.substring(1, note.length - 1))) out.append(note)
+                        val inner = gloss.substring(open + 1, i)
+                        if (!latinName(inner)) out.append('(').append(inner).append(')')
+                        else withoutLatinParts(inner).takeIf { it.isNotEmpty() }?.let { out.append('(').append(it).append(')') }
                     }
                 }
                 depth == 0 -> out.append(c)
@@ -156,11 +175,25 @@ object Gloss {
      * does the species, which isn't one of [notSpecies], English words seen after a Latin-looking name in the
      * dictionary ("Kyoto townhouses", "Shinto shrine"). A few genera fall outside it (Pan, Alligator).
      */
-    fun latinName(note: String): Boolean = parts(note).any { part ->
-        val m = binomial.matchEntire(leadIn.replaceFirst(part.trim(), "")) ?: return@any false
+    fun latinName(note: String): Boolean = parts(note).any { latinPart(it.second) }
+
+    private fun latinPart(part: String): Boolean {
+        val m = binomial.matchEntire(leadIn.replaceFirst(part.trim(), "")) ?: return false
         val (genus, species, sub) = m.destructured
-        genus.contains(genusEnding) &&
-            (species == "sp." || species == "spp." || listOf(species, sub).filter { it.isNotEmpty() }.all { it.contains(speciesEnding) && it !in notSpecies })
+        if (species == "sp." || species == "spp.") return genus.contains(genusEnding) || genus.endsWith("idae")
+        return genus.contains(genusEnding) && listOf(species, sub).filter { it.isNotEmpty() }.all { it.contains(speciesEnding) && it !in notSpecies }
+    }
+
+    /**
+     * A note's text without its Latin parts, nor a part just before one that opens with a lead-in ("esp. the
+     * red-crowned crane" before "Grus japonensis"): the rest joined as the note had it. Empty when that's all.
+     */
+    private fun withoutLatinParts(note: String): String {
+        val all = parts(note)
+        val kept = all.filterIndexed { i, (_, part) ->
+            !latinPart(part) && !(namesOne.containsMatchIn(part.trim()) && all.getOrNull(i + 1)?.let { latinPart(it.second) } == true)
+        }
+        return kept.withIndex().joinToString("") { (i, p) -> if (i == 0) p.second.trim() else "${p.first} ${p.second.trim()}" }
     }
 
     /**
@@ -176,17 +209,24 @@ object Gloss {
         return encyclopedic.containsMatchIn(p) || (p.length > ETC_CHARS && p.endsWith("etc."))
     }
 
-    /** [note] split at its top-level commas and semicolons, so "(Canis (lupus) familiaris)" stays one part. */
-    private fun parts(note: String): List<String> {
-        val out = mutableListOf<String>()
+    /**
+     * [note] split at its top-level commas and semicolons, so "(Canis (lupus) familiaris)" stays one part: each
+     * part with the mark before it (a comma for the first).
+     */
+    private fun parts(note: String): List<Pair<Char, String>> {
+        val out = mutableListOf<Pair<Char, String>>()
         var depth = 0
         var from = 0
+        var mark = ','
         for ((i, c) in note.withIndex()) {
             if (c == '(') depth++ else if (c == ')') depth--
-            else if (depth == 0 && (c == ',' || c == ';')) { out += note.substring(from, i); from = i + 1 }
+            else if (depth == 0 && (c == ',' || c == ';')) { out += mark to note.substring(from, i); from = i + 1; mark = c }
         }
-        return out + note.substring(from)
+        return out + (mark to note.substring(from))
     }
+
+    /** A lead-in naming one species of the gloss's kind: "esp. the fringed pink", "e.g. the …". */
+    private val namesOne = Regex("""^(?:esp|e\.g|incl|usu)\. """)
 
     private val leadIn = Regex("""^(?:(?:esp|e\.g|incl|i\.e|usu|prob|poss)\.|was|formerly|or|and)?\s*(?:the |a |an )?""")
     private val binomial = Regex("""([A-Z][a-z]{2,}) (?:\([a-z]+\) )?([a-z]{3,}|spp?\.)(?: (?:(?:var|ssp|subsp|f|cv)\. )?([a-z]{3,}))?(?: etc\.)?""")

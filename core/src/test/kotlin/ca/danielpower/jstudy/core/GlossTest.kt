@@ -158,10 +158,25 @@ class GlossTest {
         assertEquals("tanuki", Gloss.withoutLatin("tanuki (Nyctereutes procyonoides)"))
         assertEquals("sea bream", Gloss.withoutLatin("sea bream (esp. Pagrus major)"))
         assertEquals("Japanese apricot", Gloss.withoutLatin("Japanese apricot (Prunus mume)"))
-        assertEquals("tuna", Gloss.withoutLatin("tuna (Thunnus spp.; esp. the Pacific bluefin)"))
         assertEquals("Chinese cabbage", Gloss.withoutLatin("Chinese cabbage (Brassica rapa var. pekinensis)"))
         assertEquals("kaki seed", Gloss.withoutLatin("kaki (Diospyros kaki) seed"))
+        assertEquals("mole", Gloss.withoutLatin("mole (Talpidae spp., esp. the small Japanese mole, Mogera imaizumii)"))
         assertEquals("", Gloss.withoutLatin("(Felis catus)"))
+    }
+
+    @Test
+    fun `a note keeps its English when only part of it is a Latin name`() {
+        // UX's review of #1785: the English is often the only meaning, or what tells a homograph apart.
+        val words = mapOf(
+            "daikon (variety of large white Oriental radish, Raphanus sativus var. longipinnatus)" to "daikon (variety of large white Oriental radish)", // 大根
+            "wakame (species of edible brown seaweed, Undaria pinnatifida)" to "wakame (species of edible brown seaweed)", // 若布
+            "hijiki (dark edible seaweed usu. sold in dried black strips; Hizikia fusiformis)" to "hijiki (dark edible seaweed usu. sold in dried black strips)", // ひじき
+            "pink (any flower of genus Dianthus, esp. the fringed pink, Dianthus superbus)" to "pink (any flower of genus Dianthus)", // 撫子
+            "crane (any bird of the family Gruidae, esp. the red-crowned crane, Grus japonensis)" to "crane (any bird of the family Gruidae)", // 鶴
+            "cherry (fruit; esp. of the sweet cherry, Prunus avium)" to "cherry (fruit)", // 桜ん坊
+            "tuna (Thunnus spp.; esp. the Pacific bluefin)" to "tuna (esp. the Pacific bluefin)", // 鮪
+        )
+        for ((gloss, shown) in words) assertEquals(shown, Gloss.withoutLatin(gloss))
     }
 
     @Test
@@ -211,6 +226,13 @@ class GlossTest {
         assertEquals(ramune, Gloss.tidy(ramune, "ラムネ"))
         val sensei = listOf("sensei", "title or form of address for a teacher, master, doctor, lawyer, etc.")
         assertEquals(sensei, Gloss.tidy(sensei, "せんせい"))
+        // A one-word name that holds the reading: kemari for まり, kakishibu for しぶ, nigirizushi for にぎり.
+        val kemari = listOf("kemari", "type of football played by courtiers in ancient Japan")
+        assertEquals(kemari, Gloss.tidy(kemari, "まり"))
+        val shibu = listOf("kakishibu", "astringent persimmon juice used as a dye or to treat wood, paper, etc.")
+        assertEquals(shibu, Gloss.tidy(shibu, "しぶ"))
+        val nigiri = listOf("nigirizushi", "hand-formed sushi with a topping of seafood, etc.")
+        assertEquals(nigiri, Gloss.tidy(nigiri, "にぎり"))
         // 飴's rice-sugar is no name of あめ.
         assertEquals(listOf("rice-sugar"), Gloss.tidy(listOf("rice-sugar", "sugar made from the starch of rice, potatoes, etc."), "あめ"))
     }
