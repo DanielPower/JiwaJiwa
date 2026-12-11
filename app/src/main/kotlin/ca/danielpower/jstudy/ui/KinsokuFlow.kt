@@ -96,6 +96,7 @@ internal class FlowLines(val lines: List<IntRange>, val widths: List<Int>, val c
 
 private class Flow(
     val lines: List<IntRange>, val spoken: Boolean, val above: Boolean, val column: Int, val em: Int, val level: Boolean = false, val scales: List<Float> = emptyList(),
+    val blank: Set<Int> = emptySet(),
 )
 
 /** Where the flow's children break into lines, from their [placeables]' widths and the text [measurables] say they show. */
@@ -126,10 +127,13 @@ private fun MeasureScope.flow(
         else -> SpokenLines(HorizontalText.lines(words, maxWidth), above = false)
     }
     val lines = if (set.above) set.lines.drop(1) else set.lines
-    if (hang <= 0f || !constraints.hasBoundedWidth) return Flow(lines, spoken, set.above, column, em, set.level, scales)
+    // A space a lesson's English starts with after its Japanese (" but said" after は) is a child of its own; where it
+    // starts a wrapped line it isn't drawn, so the line starts at the margin as text's would.
+    val blank = lines.drop(1).filterNot { it.isEmpty() }.map { it.first }.filter { whole[it].text.isNotEmpty() && whole[it].text.isBlank() }.toSet()
+    if (hang <= 0f || !constraints.hasBoundedWidth) return Flow(lines, spoken, set.above, column, em, set.level, scales, blank)
     val starts = lines.indices.map { n -> if (!spoken) 0f else if (n == 0) set.firstStart(column.toFloat(), em.toFloat()) else set.wrapStart(column.toFloat(), em.toFloat()) }
     val kept = HorizontalText.keepHung(words, lines, starts, maxWidth, margin, scales)
-    return Flow(lines, spoken, set.above, column, em, set.level, scales.mapIndexed { i, k -> k * kept[i] })
+    return Flow(lines, spoken, set.above, column, em, set.level, scales.mapIndexed { i, k -> k * kept[i] }, blank)
 }
 
 /** The [placeables] laid out on [flow]'s lines, the first the speaker's name when it's spoken. */
@@ -143,7 +147,8 @@ private fun MeasureScope.place(flow: Flow, placeables: List<Placeable>, constrai
     val top = if (above) name!!.height else 0
     fun indent(n: Int) = if (!flow.spoken) 0 else (if (above) flow.em else column) + if (n == 0 || flow.level) 0 else flow.em
     // A hung 」 is drawn past the edge, without widening the layout.
-    val widest = maxOf(lines.mapIndexed { n, line -> indent(n) + line.sumOf { quote[it].width } }.maxOrNull() ?: column, if (above) column else 0)
+    fun width(i: Int) = if (i in flow.blank) 0 else quote[i].width
+    val widest = maxOf(lines.mapIndexed { n, line -> indent(n) + line.sumOf { width(it) } }.maxOrNull() ?: column, if (above) column else 0)
     val width = widest.coerceIn(constraints.minWidth, constraints.maxWidth)
     val heights = lines.mapIndexed { n, line -> maxOf(line.maxOf { quote[it].height }, if (n == 0 && !above) name?.height ?: 0 else 0) }
     val height = maxOf(constraints.minHeight, if (lines.isEmpty()) name?.height ?: 0 else top + heights.sum())
@@ -153,6 +158,7 @@ private fun MeasureScope.place(flow: Flow, placeables: List<Placeable>, constrai
         lines.forEachIndexed { n, line ->
             var x = indent(n)
             for (i in line) {
+                if (i in flow.blank) continue
                 quote[i].placeRelative(x, y + heights[n] - quote[i].height)
                 x += quote[i].width
             }

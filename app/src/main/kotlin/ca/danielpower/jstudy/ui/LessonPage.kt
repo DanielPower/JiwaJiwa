@@ -17,10 +17,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -31,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.onClick
@@ -203,15 +206,9 @@ internal fun LessonPage(
                     // A word at a time, so the line breaks between words as text would.
                     for (w in Regex("\\S+\\s*|\\s+").findAll(text)) {
                         // A lone kana or ending (る, ～た) gets romaji over it as a word would.
-                        val parts = Lessons.split(w.value)
-                        if (parts.none { it.first }) {
+                        if (Lessons.split(w.value).none { it.first }) {
                             Text(w.value, style = style, color = color, modifier = Modifier.flowText(w.value))
-                        } else Row(Modifier.flowText(w.value), verticalAlignment = Alignment.Bottom) {
-                            for ((japanese, part) in parts) {
-                                if (japanese) WrittenJapanese(part, reading.unreadKana, ((style.fontSize.value + 2) * cap).sp, family, color = color, rubySize = rubySize)
-                                else Text(part, style = style, color = color)
-                            }
-                        }
+                        } else EnglishWithKana(w.value, style, color, ((style.fontSize.value + 2) * cap).sp, family, rubySize, reading.unreadKana, Modifier.flowText(w.value))
                     }
                 }
             }
@@ -343,6 +340,31 @@ internal fun LessonPage(
                 }
             }
             if (blocks.none { it.more }) then?.let { ReadButton(it.label, Modifier) }
+        }
+    }
+}
+
+/**
+ * A word of a lesson's English with a lone kana or ending in it (る, ～た, "た on the end"), the Japanese drawn
+ * [japaneseSize] with romaji over its unread kana. It sits on the English's baseline: at large text the Japanese is
+ * smaller than the English ([japaneseCap]) but kept the English's tall line, and set by its foot it floated above the
+ * words beside it. So it takes its own font's line, on the baseline of a zero-width line of the English (empty text
+ * wouldn't take its line height), which keeps the word's foot where theirs is.
+ */
+@Composable
+internal fun EnglishWithKana(
+    word: String, style: TextStyle, color: Color, japaneseSize: TextUnit, family: FontFamily, rubySize: TextUnit,
+    unread: Set<String>, modifier: Modifier = Modifier,
+) {
+    Row(modifier) {
+        Text("\u200b", style = style, maxLines = 1, modifier = Modifier.alignBy(LastBaseline))
+        for ((japanese, part) in Lessons.split(word)) {
+            // On its own font's line, not the English's taller one, whose room under the baseline set it above the English.
+            // (Provided whole: ProvideTextStyle merges, which keeps a line height.)
+            if (japanese) CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(lineHeight = TextUnit.Unspecified)) {
+                WrittenJapanese(part, unread, japaneseSize, family, Modifier.alignBy(LastBaseline), color = color, rubySize = rubySize)
+            }
+            else Text(part, style = style, color = color, modifier = Modifier.alignBy(LastBaseline))
         }
     }
 }
