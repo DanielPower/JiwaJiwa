@@ -22,15 +22,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.text.style.TextAlign
 import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.format.TextStyle
-import java.util.Locale
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.time.format.TextStyle
+import java.util.Locale
 import kotlin.math.ceil
 
 private val CELL = 13.dp
@@ -98,7 +98,7 @@ fun StudyHeatmap(answersPerDay: Map<Long, Int>, readDays: Set<Long>, kanaDays: S
                     Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(CALENDAR_GAP)) {
                         for (row in 0 until 7) {
                             Text(
-                                DayOfWeek.SUNDAY.plus(row.toLong()).getDisplayName(TextStyle.NARROW, Locale.getDefault()),
+                                DayOfWeek.SUNDAY.plus(row.toLong()).getDisplayName(TextStyle.NARROW, Locale.ENGLISH),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
