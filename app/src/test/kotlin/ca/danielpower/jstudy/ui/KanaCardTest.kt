@@ -171,9 +171,10 @@ class KanaCardTest {
 
     @Test
     fun `a stop before any new word today gives the finish page's reason, not 0 new words, with an easy read too`() {
-        // About 5 a day, nothing started yet, and the chapter you're on adds 7: the day stops before it.
+        // About 5 a day, an easy read read today and nothing started yet, and the chapter you're on adds 7: the day stops
+        // before it. Never before the day's first chapter, which is always offered (#1742).
         val wait = chapter("The Wait", 1, chapters = 1).copy(newWords = 0, teachesGrammar = false)
-        val morning = Pace(0, 5, 0, 20)
+        val morning = Pace(0, 5, 0, 20, readToday = true)
         val done = Suggest.next(morning, 0, arrival9.copy(newWords = 7), wait, anyRead = true) as NextUp.Done
         val reason = "The next chapter would take you past today's new words."
         assertEquals(reason, doneSub(done, morning, null))
@@ -208,7 +209,7 @@ class KanaCardTest {
     @Test
     fun `at the day's stop with reviews due and no easy read, the next chapter is the or line (#1700)`() {
         // Reviews still lead, as the stop names them; the chapter is a quiet link, never locked (#1661).
-        val pace = Pace(22, 20, 40, 20)
+        val pace = Pace(22, 20, 40, 20, readToday = true)
         val next = Suggest.next(pace, 40, arrival9, null, anyRead = true) as NextUp.Review
         assertEquals("read Arrival 9 now", reviewsOrLine(next))
         assertEquals(arrival9.item, offered(next))

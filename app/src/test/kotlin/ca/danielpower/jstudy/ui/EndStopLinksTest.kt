@@ -63,7 +63,7 @@ class EndStopLinksTest {
         compose.setContent { WithDefaultFonts { JStudyTheme(ThemeMode.LIGHT) { page?.let { StoryEnd(it, vm) } } } }
         val next = end.next!!
         val library = NextStep(next.storyId, "Rush hour", libraryStory = "rush-hour", libraryIntro = true)
-        return end.copy(pace = Pace(20, 20, 19, 20), next = next.copy(newWords = 3, branch = library, nothingNew = null, easyRead = null))
+        return end.copy(pace = Pace(20, 20, 19, 20, readToday = true), next = next.copy(newWords = 3, branch = library, nothingNew = null, easyRead = null))
     }
 
     private fun show(state: Screen.StoryReader) {
@@ -117,7 +117,7 @@ class EndStopLinksTest {
         compose.onNodeWithText("or read The Wait · Easy read").assertDoesNotExist()
 
         // When Next is the easy read, it's the one button, with no link beside it.
-        show(stop.copy(next = next.copy(newWords = 0, easyRead = NextStep(next.storyId, EASY_BUTTON)), pace = Pace(19, 20, 0, 20, stopShown = true)))
+        show(stop.copy(next = next.copy(newWords = 0, easyRead = NextStep(next.storyId, EASY_BUTTON)), pace = Pace(19, 20, 0, 20, stopShown = true, readToday = true)))
         compose.onNodeWithText(EASY_BUTTON).assertExists()
         compose.onNodeWithText(next.label).assertDoesNotExist()
 
@@ -133,7 +133,7 @@ class EndStopLinksTest {
         // Day one, every warm-up read: the chapter after them is for tomorrow, as the warm-ups' own stop says.
         val done = WarmUpsDone(fixture.entry("alpha/two"), newKana = 25)
         val next = stop.next!!.copy(newWords = 0, branch = null, warmUpsDone = done)
-        show(stop.copy(pace = Pace(0, 20, 0, 20), next = next))
+        show(stop.copy(pace = Pace(0, 20, 0, 20, readToday = true), next = next))
         compose.onNodeWithText(GOOD_FOR_TODAY).assertExists()
         compose.onNodeWithText("25 new kana is enough for one day. They'll stick better after a night's sleep.").assertExists()
         // Next is an outlined button across the page, as wide as Good for today; there's no warm-up left to offer.
