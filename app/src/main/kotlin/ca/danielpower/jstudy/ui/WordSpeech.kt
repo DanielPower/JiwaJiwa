@@ -114,6 +114,25 @@ internal object WordSpeech {
 
     /** Marks Japanese in a label so a screen reader can read it in a Japanese voice. */
     val JAPANESE = LocaleList("ja")
+
+    /**
+     * [text] with each run of kana or kanji marked [JAPANESE], so a screen reader says
+     * those in a Japanese voice and the English around them in the phone's own: a kana
+     * lesson's "in かお (kao), face", or a kana answer.
+     */
+    fun marked(text: AnnotatedString): AnnotatedString {
+        val runs = JAPANESE_RUN.findAll(text.text).toList()
+        if (runs.isEmpty()) return text
+        return buildAnnotatedString {
+            append(text)
+            for (run in runs) addStyle(SpanStyle(localeList = JAPANESE), run.range.first, run.range.last + 1)
+        }
+    }
+
+    fun marked(text: String): AnnotatedString = marked(AnnotatedString(text))
+
+    // Kana, kanji and 々, and the word joiner a line puts between kana to keep a word whole.
+    private val JAPANESE_RUN = Regex("[\u3005\u3041-\u30ff\u4e00-\u9fff][\u2060\u3005\u3041-\u30ff\u4e00-\u9fff]*")
 }
 
 /**

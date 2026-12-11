@@ -44,6 +44,8 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -113,7 +115,7 @@ fun SetupScreen(state: Screen.Setup, vm: AppViewModel) {
 @Composable
 private fun Title(text: String) {
     // Read as each page comes: focus would otherwise stay on Next, which on the last page is Start (#1151).
-    Text(text, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 40.sp, modifier = Modifier.takesFocus())
+    Text(text, fontFamily = Gothic, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 40.sp, modifier = Modifier.takesFocus().semantics { heading() })
 }
 
 @Composable

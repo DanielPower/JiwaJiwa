@@ -4,6 +4,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -193,7 +195,7 @@ private fun Katakana(carryLine: String, rowsLine: String, vm: AppViewModel) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        Text(tightKana("$hiragana$katakana"), fontFamily = Gothic, fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = 2.sp)
+                        Text(WordSpeech.marked(tightKana("$hiragana$katakana")), fontFamily = Gothic, fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = 2.sp)
                         Text(KanaCourse.unit(hiragana)!!.romaji, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -229,12 +231,12 @@ private fun Borrowed(step: KanaStep.Lesson, vm: AppViewModel) {
 
 @Composable
 private fun Title(text: String) {
-    Text(text, style = MaterialTheme.typography.headlineSmall)
+    Text(WordSpeech.marked(text), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
 }
 
 @Composable
 private fun Heading(text: String) {
-    Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp).wholeAtFold())
+    Text(WordSpeech.marked(text), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp).wholeAtFold().semantics { heading() })
 }
 
 /** A paragraph; [small] for an aside, muted. */
@@ -265,15 +267,16 @@ private fun PairRow(plain: String, marked: String, label: String, line: String?,
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         ) {
-            Text(tightKana(plain), fontFamily = Gothic, fontSize = 34.sp, lineHeight = 50.sp)
+            Text(WordSpeech.marked(tightKana(plain)), fontFamily = Gothic, fontSize = 34.sp, lineHeight = 50.sp)
             Text("→", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics { text = AnnotatedString("to") })
-            Text(tightKana(marked), fontFamily = Gothic, fontSize = 34.sp, lineHeight = 50.sp)
+            Text(WordSpeech.marked(tightKana(marked)), fontFamily = Gothic, fontSize = 34.sp, lineHeight = 50.sp)
         }
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.saidPlainly(label))
             if (line != null) Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.saidPlainly(line))
         }
-        SayButton(label = "Say $plain, $marked", onClick = say)
+        // By their sounds: a label can't be marked as Japanese, and an English voice skips kana (ka, ga).
+        SayButton(label = "Say ${KanaCourse.unit(plain)?.romaji ?: plain}, ${KanaCourse.unit(marked)?.romaji ?: marked}", onClick = say)
     }
 }
 
@@ -297,12 +300,12 @@ private fun Words(words: List<Word>, vm: AppViewModel, top: Dp = 4.dp) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(tightKana(word.text), fontFamily = Gothic, fontSize = 22.sp, lineHeight = 30.sp)
+                Text(WordSpeech.marked(tightKana(word.text)), fontFamily = Gothic, fontSize = 22.sp, lineHeight = 30.sp)
                 Column(Modifier.weight(1f)) {
                     Text(word.romaji, style = MaterialTheme.typography.titleSmall)
                     Text(word.meaning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                SayButton(label = "Say ${word.text}") { vm.sayKana(word.text) }
+                SayButton(label = "Say ${word.romaji}") { vm.sayKana(word.text) }
             }
         }
     }
