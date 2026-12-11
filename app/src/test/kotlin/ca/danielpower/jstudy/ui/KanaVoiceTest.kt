@@ -9,7 +9,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -93,11 +96,26 @@ class KanaVoiceTest {
     }
 
     @Test
-    fun `an end page's new word and its reading are said in Japanese`() {
+    fun `an end page's new word is said once, by its kana in Japanese, then its meaning`() {
         val word = Word(5, "日本", "にほん", false, null, 5, listOf(Sense(emptyList(), listOf("Japan"), null)))
-        compose.setContent { MaterialTheme { WithDefaultFonts { Column { ImpactWord(word, "日本", setOf("ほ"), {}, knew = false) } } } }
-        assertEquals(listOf("日本"), japanese(said("日本")))
-        assertEquals(listOf("にほん"), japanese(said("にほん")))
-        compose.onAllNodesWithText("Japan", useUnmergedTree = true).fetchSemanticsNodes().single()
+        var knew by mutableStateOf(false)
+        compose.setContent { MaterialTheme { WithDefaultFonts { Column { ImpactWord(word, "日本", setOf("ほ"), {}, knew = knew) } } } }
+        // The row is one stop: what TalkBack reads is its merged text, not 日本, にほん, nihon, Japan (#1791).
+        fun row() = compose.onNode(hasClickAction() and !hasText("I know", substring = true)).fetchSemanticsNode().config[SemanticsProperties.Text]
+        val said = row().single()
+        assertEquals("にほん, Japan", said.text)
+        assertEquals(listOf("にほん"), japanese(said))
+        compose.onAllNodesWithText("nihon", substring = true, useUnmergedTree = true).assertCountEquals(0)
+        compose.runOnIdle { knew = true }
+        assertEquals("にほん, known", row().single().text)
+    }
+
+    @Test
+    fun `an end page's kana word is said once too`() {
+        val word = Word(6, null, "ねこ", true, null, 5, listOf(Sense(emptyList(), listOf("cat"), null)))
+        compose.setContent { MaterialTheme { WithDefaultFonts { Column { ImpactWord(word, null, setOf("ね", "こ"), {}) } } } }
+        val said = compose.onNode(hasClickAction()).fetchSemanticsNode().config[SemanticsProperties.Text].single()
+        assertEquals("ねこ, cat", said.text)
+        assertEquals(listOf("ねこ"), japanese(said))
     }
 }

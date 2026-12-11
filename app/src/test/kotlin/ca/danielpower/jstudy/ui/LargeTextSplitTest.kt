@@ -48,7 +48,10 @@ class LargeTextSplitTest {
 
     private fun bounds(text: String) = compose.onNodeWithText(text, useUnmergedTree = true).getUnclippedBoundsInRoot()
 
-    private fun height(text: String) = bounds(text).let { (it.bottom - it.top).value }
+    /** An end page word, or its kana, by the text on screen: TalkBack reads the row its own way (#1791). */
+    private fun shown(text: String) = compose.onNodeWithTag(impactTag(text), useUnmergedTree = true).getUnclippedBoundsInRoot()
+
+    private fun height(text: String) = shown(text).let { (it.bottom - it.top).value }
 
     @Test
     fun `an end page word and its kana stay whole beside their buttons, which go under a long one`() {
@@ -63,11 +66,10 @@ class LargeTextSplitTest {
             }
         }
         val line = height("ねこ")
-        // Found by the text as written, which is what TalkBack is given.
         for (title in listOf("ラーメン", "いらっしゃいませ", "緊張する")) assertEquals("$title is on one line", line, height(title), 1f)
         assertEquals("a long reading is on one line", height("いぬ"), height("きんちょうする"), 1f)
-        assertTrue("a short word keeps its button beside it", bounds("I know ねこ").top < bounds("ねこ").bottom)
-        assertTrue("a long word's button goes under it", bounds("I know いらっしゃいませ").top >= bounds("いらっしゃいませ").bottom)
+        assertTrue("a short word keeps its button beside it", bounds("I know ねこ").top < shown("ねこ").bottom)
+        assertTrue("a long word's button goes under it", bounds("I know いらっしゃいませ").top >= shown("いらっしゃいませ").bottom)
     }
 
     @Test
@@ -88,7 +90,7 @@ class LargeTextSplitTest {
             }
         }
         fun button(w: String) = bounds(if (knew) "Undo, I know $w" else "I know $w")
-        fun under() = words.map { button(it).top >= bounds(it).bottom }
+        fun under() = words.map { button(it).top >= shown(it).bottom }
         for (size in listOf(1f, 1.3f, 2f)) {
             compose.runOnIdle { scale = size; knew = false }
             val before = under()
@@ -96,7 +98,7 @@ class LargeTextSplitTest {
             assertEquals("at text size $size", before, under())
             words.zip(before).filter { it.second }.forEach { (w, _) ->
                 // The button's words sit in its padding, which is less than the hidden meaning's line would be.
-                assertTrue("no blank line between $w and Undo at text size $size", button(w).top - bounds(w).bottom < 16.dp)
+                assertTrue("no blank line between $w and Undo at text size $size", button(w).top - shown(w).bottom < 16.dp)
             }
             if (size == 2f) assertTrue("ラーメン's button is under it", before[1])
         }
@@ -122,7 +124,7 @@ class LargeTextSplitTest {
             for (w in greetings) {
                 assertEquals("$w is on one line", line, height(w), 1f)
                 val button = bounds(if (tapped) "Undo, I know $w" else "I know $w")
-                assertTrue("$w's button is beside it", button.left >= bounds(w).right)
+                assertTrue("$w's button is beside it", button.left >= shown(w).right)
             }
         }
     }

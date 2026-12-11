@@ -636,14 +636,19 @@ internal fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, 
         // A meaning that won't fit on the line beside the word goes under it, up to two lines, rather than being
         // cut short (#302) or squeezed into a narrow column beside it (#378).
         @Composable fun Words(modifier: Modifier) = FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            HeldLine(title, Modifier.alignByBaseline(), ::wholeNames) { shown, modifier ->
-                // Marked as Japanese, as everywhere a word is said, so TalkBack doesn't read it in an English voice.
-                Text(WordSpeech.marked(shown), style = titleStyle, color = LocalContentColor.current.copy(alpha = faded), modifier = modifier)
+            // The word speaks for the row, once (#1791): the kana and romaji under it would say it twice more.
+            val said = impactWordSaid(kana, word.briefGloss().takeIf { knew != true }, known = knew == true)
+            Box(Modifier.alignByBaseline().clearAndSetSemantics { text = said; testTag = impactTag(title) }) {
+                HeldLine(title, hold = ::wholeNames) { shown, modifier ->
+                    Text(shown, style = titleStyle, color = LocalContentColor.current.copy(alpha = faded), modifier = modifier)
+                }
             }
-            if (reading != null) HeldLine(reading, Modifier.alignByBaseline(), ::wholeNames) { shown, modifier ->
-                Text(WordSpeech.marked(shown), style = small, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded), modifier = modifier)
+            if (reading != null) Box(Modifier.alignByBaseline().clearAndSetSemantics { testTag = impactTag(reading) }) {
+                HeldLine(reading, hold = ::wholeNames) { shown, modifier ->
+                    Text(shown, style = small, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded), modifier = modifier)
+                }
             }
-            if (romaji != null) Text(romaji, style = small, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded), modifier = Modifier.alignByBaseline())
+            if (romaji != null) Text(romaji, style = small, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = faded), modifier = Modifier.alignByBaseline().clearAndSetSemantics {})
             // A known word's meaning goes.
             if (knew != true) {
                 Text(
@@ -653,7 +658,7 @@ internal fun ImpactWord(word: Word, written: String?, unclearKana: Set<String>, 
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.alignByBaseline(),
+                    modifier = Modifier.alignByBaseline().clearAndSetSemantics {},
                 )
             }
             if (markUnder) KnownMark(Modifier.fillMaxWidth())
@@ -677,7 +682,8 @@ private val TEXT_BUTTON_SIDE = 12.dp
 
 @Composable
 private fun KnownMark(modifier: Modifier = Modifier) =
-    Text("✓ Known", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
+    // Said with the word, as [impactWordSaid] has it, not as "check mark Known".
+    Text("✓ Known", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier.clearAndSetSemantics {})
 
 /** "I know this" on a new word, or once it's tapped "✓ Known" (unless the row shows that elsewhere, no [mark]) and Undo. */
 @Composable
@@ -698,6 +704,23 @@ private fun KnewButtons(knew: Boolean, title: String, onKnew: () -> Unit, mark: 
         }
     }
 }
+
+/**
+ * An end page word's row as TalkBack says it (#1791): the word once, by its [kana] in a Japanese
+ * voice as the reader's pane says it, then its [gloss] in English, or "known" once marked known.
+ * Not its kanji, its kana again and its romaji: "日本, にほん, nihon, Japan".
+ */
+internal fun impactWordSaid(kana: String, gloss: String?, known: Boolean): AnnotatedString = buildAnnotatedString {
+    withStyle(SpanStyle(localeList = WordSpeech.JAPANESE)) { append(kana.replace("(する)", "する")) }
+    if (gloss != null) {
+        append(", ")
+        append(WordSpeech.marked(gloss))
+    }
+    if (known) append(", known")
+}
+
+/** Finds an end page word, or its kana, by the text on screen, which TalkBack no longer reads as written. */
+internal fun impactTag(written: String) = "impact:$written"
 
 /** A group's label and count in "Your words" as one: "2 new words", "Seen to known, 1 word". */
 internal fun wordGroupSaid(label: String, count: Int, isNew: Boolean): String {
