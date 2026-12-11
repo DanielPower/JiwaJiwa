@@ -579,7 +579,12 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
             val first = wordOf[m.start]
             val last = wordOf[m.end - 1]
             // A word of 敬語 is the point whole (おります, 申します), not a form after its stem (#1168).
-            val at = if (m.point.id in WHOLE_WORD_POINTS) reach(first, m.start) else from(words[first], reach(first, m.start))
+            val at = when {
+                m.point.id in WHOLE_WORD_POINTS -> reach(first, m.start)
+                // A form of the word starts where it leaves its dictionary form: the こ of 行こう, not its う (#1757).
+                m.point.id in FORM_POINTS && m.start > spans[first].first -> reach(first, m.start) - changedTail(tokens[m.start - 1])
+                else -> from(words[first], reach(first, m.start))
+            }
             GrammarUse(m.point, first, last, from = at, to = reach(last, m.end).takeIf { it < words[last].surface.length })
         }
             .filterNot { it.first == it.last && it.first in whole }
@@ -1093,6 +1098,29 @@ class Reader(private val lexicon: Lexicon, private val whole: Set<String>) {
 
         /** Points that are a word itself, not a form of it: none of the word is left out of them as its stem. */
         private val WHOLE_WORD_POINTS = setOf("keigo")
+
+        /**
+         * Points that are a form of the word, which the tokenizer splits into a changed stem and an ending (行こ|う,
+         * 行け|ば, 行か|れる): they start where the word leaves its dictionary form, as the potential and imperative,
+         * one token each, do. An ending added to a stem (～て, ～た, ～ない, ～ます) starts at the ending.
+         */
+        private val FORM_POINTS = setOf("volitional", "you-to-omou", "ba", "passive", "causative")
+
+        /**
+         * How many characters at the end of stem token [t] its form changed from the dictionary form: the vowel
+         * of a う verb (行こ, 行か, 行け), what a る verb adds (食べよ, 食べれ; 食べ adds nothing), what する
+         * and 来る put after their first kana (しよ, すれ, 来よ; する's さ and し whole), and an adjective's けれ (高けれ).
+         */
+        private fun changedTail(t: Morpheme): Int = when {
+            t.pos !in setOf("動詞", "形容詞", "助動詞") -> 0
+            t.form.startsWith("仮定形") -> if (t.surface.endsWith("けれ")) 2 else 1
+            t.type.startsWith("五段") -> 1
+            // される and させる share nothing with する, so they're the form whole; しよう is よう, as 来よう is.
+            t.type.startsWith("サ変") && !t.form.startsWith("未然ウ") -> t.surface.length
+            t.type.startsWith("サ変") || t.type.startsWith("カ変") -> t.surface.length - 1
+            t.type.startsWith("一段") -> if (t.form.startsWith("未然ウ")) 1 else 0
+            else -> 0
+        }.coerceIn(0, t.surface.length)
 
         private val AUXILIARY_VERBS = mapOf(
             "いる" to "ongoing or resulting state",
