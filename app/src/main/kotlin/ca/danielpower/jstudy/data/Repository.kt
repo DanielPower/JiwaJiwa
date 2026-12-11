@@ -560,7 +560,7 @@ class Repository internal constructor(
                 if (reviewer.freesReading(card, answer.log.correct)) {
                     it.copy(readingHeld = false, heldAt = null).takeIf { _ -> it.readingHeld }
                 } else {
-                    reviewer.retest(card, answer.log.correct, it, now)
+                    reviewer.retest(card, answer.log.correct, it, now, ahead().extraOn(answer.log.day))
                 }
             }
             changed?.let { store.updateCard(db, it) }

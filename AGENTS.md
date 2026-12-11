@@ -132,7 +132,8 @@ Study and scheduling:
   schedule their own card but don't change mastery.
   A Wrong on an English → Japanese card changes no mastery, furigana or
   hold; it brings the word's Japanese → English card due at the next
-  rollover (never the same day; not one in its steps or due by then), where
+  rollover, past any Study more that day (never the same day; not one in
+  its steps or due by then), where
   a miss brings the reading back as any miss does (#1751, `Reviewer.retest`).
 - Target retention and the mastery thresholds (furigana and production)
   are fixed constants (`MasteryRules`), not settings, so users aren't

@@ -133,6 +133,11 @@ class CardsTest {
         val learning = recognition.copy(state = CardState.RELEARNING, step = 0, dueAt = now + 10 * 60_000)
         assertNull(reviewer.retest(production, correct = false, recognition = learning, now = now))
         assertNull(reviewer.retest(production, correct = false, recognition = learning.copy(state = CardState.LEARNING), now = now))
+        // After Study more, a card due within its pull is in today's queue, so the retest goes past it.
+        assertEquals(clock.startOf(clock.dayOf(now) + 2), reviewer.retest(production, correct = false, recognition = recognition, now = now, extraDays = 1)!!.dueAt)
+        // A miss before the 4am rollover is on the day before: its retest is at 4am that morning, the next study day.
+        val late = at("2026-10-15T02:00")
+        assertEquals(at("2026-10-15T04:00"), reviewer.retest(production, correct = false, recognition = recognition, now = late)!!.dueAt)
     }
 
     @Test

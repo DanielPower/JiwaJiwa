@@ -231,6 +231,20 @@ class ReadingHeldTest {
     }
 
     @Test
+    fun `after study more, an english to japanese wrong never brings the retest into today's queue`() {
+        reviewCard(60.0, daysAgo = 1)
+        store.writableDatabase.execSQL("UPDATE card SET due_at = ${now + 30 * day} WHERE word_id = $cat AND direction = 0")
+        val production = production()
+        repo.studyMore(now)
+        val due = repo.cardsDue(now)
+        repo.answer(production, correct = false, now = now)
+        // The English → Japanese card itself waits for its learning step; the Japanese → English card isn't due today.
+        assertTrue(store.card(production.id)!!.dueAt > now)
+        assertEquals(due - 1, repo.cardsDue(now))
+        assertTrue(card().dueAt >= repo.endOfToday(now) + day)
+    }
+
+    @Test
     fun `a hold lets go a week after it was set, once home shows`() {
         shownRightAcross()
         repo.dashboard(now + Reviewer.HOLD_MILLIS - 60_000)
