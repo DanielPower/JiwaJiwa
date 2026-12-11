@@ -139,19 +139,48 @@ class SameLeadTest {
         read("alpha/one", System.currentTimeMillis() - day)
         fixture.repo.addReadTime(PageTime("alpha/two", 150, 2 * 60_000L), System.currentTimeMillis())
         var keep: String? = null
+        var cards = 0
         assertSameLead("past the day's time, reviews due", finishing = "alpha/two") {
             assertTrue("not past the day's time with reviews due: $it", it.sittingEnds && it.reviewsDue > 0)
             keep = it.keepReviewingLabel
+            cards = it.sittingCards
             // The finish page offers them as Keep reviewing.
             compose.onNodeWithText(keep!!).assertExists()
         }
-        // The Review tab's button says so too, and gives cards, not Good for today at once.
+        // The Review tab agrees the day is done (#1761): the cards keep for tomorrow, in the count every screen gives,
+        // Keep reviewing is the quieter outlined choice, and the tab's badge doesn't count them as owed.
         vm.openReviewTab()
         await<Screen.ReviewTab>()
+        assertEquals("Keep reviewing · ${if (cards == 1) "1 card" else "$cards cards"}", keep)
+        compose.onNodeWithText("Done for today").assertExists()
+        compose.onNodeWithText("${if (cards == 1) "1 card keeps" else "$cards cards keep"} for tomorrow.").assertExists()
+        compose.onNodeWithTag(REVIEW_TAB_MAIN).assertDoesNotExist()
+        assertEquals(0, vm.due.value.cards)
+        // The Review tab's button says so too, and gives cards, not Good for today at once.
         compose.onNodeWithText(keep!!).performClick()
         compose.waitUntil(5_000) { vm.screen.value !is Screen.ReviewTab }
         assertTrue("Keep reviewing on the Review tab gave ${vm.screen.value}", vm.screen.value is Screen.Review)
         assertTrue(fixture.repo.pace(System.currentTimeMillis()).keepReviewing)
+    }
+
+    @Test
+    fun `every screen counts the reviews as the sitting takes them, the words just read too (#1762)`() {
+        start()
+        // Yesterday's words are due; one is missed now, so it waits in its learning step, ahead of its time.
+        val now = System.currentTimeMillis()
+        read("alpha/one", now - day)
+        val due = fixture.store.cards("direction = ?", arrayOf(Direction.RECOGNITION.value.toString()), "id").filter { it.dueAt <= now }
+        fixture.repo.answer(due.first(), false, now)
+        val pace = fixture.repo.pace(now)
+        assertTrue("no card due with one ahead: $pace", pace.reviewsDue > 0 && pace.reviewsAhead > 0)
+        // The Read tab's nudge, the badge, the kana card's "Now N cards" and the Review tab all give the sitting's count.
+        assertEquals(pace.reviewsDue + pace.reviewsAhead, pace.sittingCards)
+        assertEquals(pace.sittingCards, fixture.repo.sittingCardsNow(now))
+        assertEquals("${pace.sittingCards} reviews waiting", backlogNudge(pace, overdue = true).first)
+        vm.openReviewTab()
+        await<Screen.ReviewTab>()
+        compose.onNodeWithText("${pace.sittingCards} cards").assertExists()
+        assertEquals(pace.sittingCards, vm.due.value.cards)
     }
 
     @Test

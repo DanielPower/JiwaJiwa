@@ -66,6 +66,12 @@ data class Pace(
     /** The cards a review sitting takes now, as the finish page's Review button names them ([reviewCards], #1681). */
     val reviewsLabel get() = reviewCards(reviewsDue, reviewsAhead)
 
+    /**
+     * How many cards a review sitting started now takes ([sittingCards]): the one count Home, the finish page, the Review
+     * tab and its badge, and the Read tab's nudge give, so none says 53 where the others say 56 (#1762).
+     */
+    val sittingCards get() = sittingCards(reviewsDue, reviewsAhead)
+
     private val dueTime get() = dueMinutes ?: (SittingPace.DEFAULT.seconds(null, reviewsDue) / 60)
 
     val atLimit get() = newToday >= limit

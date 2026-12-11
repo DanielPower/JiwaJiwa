@@ -286,7 +286,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     /** Recount the Review tab's badge. Most screens do this on the way in. */
     private fun refreshBadge(at: Long = now()) {
-        _due.value = TabBadge(repo.sittingCardsNow(at), (repo.kanaCounts(at)?.due ?: 0) > 0)
+        // Past the day's time the cards keep for tomorrow, as Home and the Review tab say, so the badge doesn't count them (#1761).
+        val pace = repo.pace(at)
+        _due.value = TabBadge(if (pace.sittingEnds) 0 else pace.sittingCards, (repo.kanaCounts(at)?.due ?: 0) > 0)
         _showLevels.value = repo.readLevel() != ReadLevel.NONE
     }
 
@@ -362,7 +364,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         trail.clear()
         session = null
         undo = null
-        _screen.value = Screen.ReviewTab(repo.summary(now()), repo.pace(now()).keepReviewingLabel)
+        val at = now()
+        _screen.value = Screen.ReviewTab(repo.summary(at), repo.pace(at))
     }
 
     /**

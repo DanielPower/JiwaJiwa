@@ -82,6 +82,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -97,7 +98,7 @@ import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.FuriganaMode
 import ca.danielpower.jstudy.core.KanaCounts
 import ca.danielpower.jstudy.core.StudySession
-import ca.danielpower.jstudy.core.sittingCards
+import ca.danielpower.jstudy.core.Pace
 import ca.danielpower.jstudy.data.FuriganaSegment
 import ca.danielpower.jstudy.data.Summary
 import ca.danielpower.jstudy.data.Word
@@ -160,7 +161,7 @@ fun App(vm: AppViewModel, screen: Screen) {
                         CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                     }
                     is Screen.Home -> HomeScreen(screen.dashboard, vm)
-                    is Screen.ReviewTab -> ReviewTabScreen(screen.summary, vm, screen.keepReviewing)
+                    is Screen.ReviewTab -> ReviewTabScreen(screen.summary, screen.pace, vm)
                     is Screen.Review -> ReviewScreen(
                         screen,
                         ReviewActions(vm::reveal, vm::toggleFurigana, vm::answer, vm::sayWord, vm::openWord, vm::closeReview, vm::undoLast),
@@ -220,11 +221,16 @@ fun App(vm: AppViewModel, screen: Screen) {
 
 /** Today's cards, study days, and the way into a review session. */
 @Composable
-private fun ReviewTabScreen(summary: Summary, vm: AppViewModel, keepReviewing: String? = null) {
-    // What the sitting takes, the words just read coming due too, as Home's card and the sitting's header count it (#1696).
+private fun ReviewTabScreen(summary: Summary, pace: Pace, vm: AppViewModel) {
+    // What the sitting takes, the words just read coming due too: the one count Home, the finish page and Read's nudge
+    // give too (#1696, #1762).
     val dueNow = summary.newCards + summary.learning + summary.reviews
-    val due = sittingCards(dueNow, summary.learningAhead.total)
-    val ahead = due - dueNow
+    val due = pace.sittingCards
+    val ahead = (due - dueNow).coerceAtLeast(0)
+    // Past the day's time the cards keep for tomorrow, as Home and the sitting's end say: the day reads as done, and
+    // Keep reviewing is the quieter way on (#1412, #1720, #1761).
+    val keepReviewing = pace.keepReviewingLabel
+    val carriedOver = keepReviewing != null
     val kanaDue = summary.kana?.due ?: 0
     val answered = summary.reviewedToday.takeIf { it > 0 }?.let { "$it answered so far, ${100 * summary.correctToday / it}% right" }
     // Before any word's been started there's nothing to review yet, rather than nothing left.
@@ -265,15 +271,14 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel, keepReviewing: S
                 stop?.let { WarmUpStop(it) { vm.openStory(it.next.story.id) } }
             } else if (due == 0 && kanaDue > 0) {
                 Text("No cards due", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.wholeAtFold())
-            } else if (due == 0) {
-                // Nothing due: the same 済 as Home's Done card, once something's been done today.
+            } else if (due == 0 || carriedOver) {
+                // Nothing due, or past the day's time: the same 済 as Home's Done card, once something's been done today.
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (!summary.nothingDueYet) DoneSeal(modifier = Modifier.wholeAtFold())
-                    // Past the day's time ([keepReviewing] set) they keep for tomorrow, as Home says (#1720).
-                    val carriedOver = keepReviewing != null
+                    if (carriedOver || !summary.nothingDueYet) DoneSeal(modifier = Modifier.wholeAtFold())
                     Text(reviewDoneTitle(summary, carriedOver), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.wholeAtFold())
-                    // Learning cards due later today are today's: they come back here then (#1717).
-                    StudySession.comingBackLine(summary.learningAhead, carriedOver)?.let {
+                    // Learning cards due later today are today's: they come back here then (#1717). Past the day's time
+                    // every card left keeps for tomorrow, counted as Home's Good for today counts them (#1720, #1761).
+                    reviewTabLeftLine(summary, pace)?.let {
                         Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.wholeAtFold())
                     }
                     answered?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.wholeAtFold()) }
@@ -345,7 +350,7 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel, keepReviewing: S
         MoreBelow(scroll)
         if (kanaDue > 0) {
             // Kana first, then the cards, so a beginner always has the one thing to press.
-            PrimaryButton(onClick = vm::startStudy, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
+            PrimaryButton(onClick = vm::startStudy, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp).testTag(REVIEW_TAB_MAIN)) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(kanaButton(kanaFirst), fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     // Past the day's time the cards keep for tomorrow: the kana sitting ends at the kana (#1412).
@@ -367,10 +372,15 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel, keepReviewing: S
             }
         } else if (beforeFirst) {
             // No button: nothing's left to push today.
+        } else if (due > 0 && keepReviewing != null) {
+            // Past the day's time keeping on is the quieter choice, as on Home and the sitting's end (#1412, #1703, #1761),
+            // and choosing it carries on, so the sitting doesn't end before its first card.
+            SecondaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                HeldLine(keepReviewing) { shown, _ -> Text(shown, fontSize = 16.sp) }
+            }
         } else if (due > 0) {
-            // Past the day's time it's keeping on, so the sitting doesn't end before its first card (#1412).
-            PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
-                HeldLine(keepReviewing ?: "Start studying") { shown, _ -> Text(shown, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+            PrimaryButton(onClick = vm::startReview, modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp).testTag(REVIEW_TAB_MAIN)) {
+                Text("Start studying", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -397,6 +407,9 @@ private fun ReviewTabScreen(summary: Summary, vm: AppViewModel, keepReviewing: S
         }
     }
 }
+
+/** The Review tab's filled button into kana or cards, for tests: past the day's time it isn't there for cards (#1761). */
+internal const val REVIEW_TAB_MAIN = "review-tab-main"
 
 /**
  * "Good for today", as Home's card and a warm-up's end page put it (#1147, #1229): which warm-up is for
@@ -1128,12 +1141,22 @@ internal fun doneTitle(kana: KanaCounts?): String = if ((kana?.later ?: 0) > 0) 
 
 /** [doneTitle], but "Nothing due yet" on a day with nothing answered: there's nothing to have finished (#1188). */
 internal fun reviewDoneTitle(summary: Summary, carriedOver: Boolean = false): String = when {
-    summary.nothingDueYet -> "Nothing due yet"
+    // Past the day's time a chapter's been read and the day is full, answered or not (#1761).
+    summary.nothingDueYet && !carriedOver -> "Nothing due yet"
     // Learning cards still to come back today, as one a sitting left for later does (#1291, #1717): the day isn't done,
     // as with a kana check to come. Past the day's time they keep for tomorrow ([carriedOver], #1720).
     summary.learningAhead.total > 0 && !carriedOver -> "Done for now"
     else -> doneTitle(summary.kana)
 }
+
+/**
+ * The Review tab's line under its done title: past the day's time ([Pace.sittingEnds]), every card left keeping for
+ * tomorrow, "28 cards keep for tomorrow.", counted as Home's Good for today and the sitting's end count them
+ * ([Pace.leftLine], #1761); short of it, the learning cards that come back later today (#1717).
+ */
+internal fun reviewTabLeftLine(summary: Summary, pace: Pace): String? =
+    if (pace.sittingEnds && pace.sittingCards > 0) pace.leftLine?.let { "$it." }
+    else StudySession.comingBackLine(summary.learningAhead, pace.sittingEnds)
 
 /** "A quick kana check at 1:10 PM", in the phone's time format, while one is still to come today. */
 internal fun kanaCheckLine(kana: KanaCounts?): String? = kana?.laterAt?.let {

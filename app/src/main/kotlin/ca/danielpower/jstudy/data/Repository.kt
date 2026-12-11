@@ -1916,8 +1916,11 @@ class Repository internal constructor(
         return queue(settings, clock(settings), now).total
     }
 
-    /** The cards a review sitting started now takes ([sittingCards]): the due count and the learning cards it takes ahead, for the Review badge (#1696). */
-    fun sittingCardsNow(now: Long): Int = sittingCards(cardsDue(now), comingDue(now).total)
+    /**
+     * The cards a review sitting started now takes ([sittingCards]): the due count and the learning cards it takes ahead,
+     * counted from [cardSteps] as [pace] counts them ([Pace.sittingCards]), so every screen gives one number (#1696, #1762).
+     */
+    fun sittingCardsNow(now: Long): Int = cardSteps(now).let { sittingCards(it.words, it.ahead?.words ?: 0) }
 
     /**
      * The learning cards not due yet that a sitting started now takes as well, mostly the words just read: [cardSteps]'s

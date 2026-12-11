@@ -1079,7 +1079,8 @@ internal fun PaceMeter(pace: Pace, stop: DayStop?) {
 }
 
 /**
- * The nudge's title and line over a [Pace.backlog]. "Catch up" only when some reviews have waited more than a day
+ * The nudge's title and line over a [Pace.backlog], [due] the cards the sitting takes, as every screen counts them
+ * ([Pace.sittingCards], #1762). "Catch up" only when some reviews have waited more than a day
  * ([overdue]), as Home's card says (#325): today's alone isn't falling behind, and Home offers "keep reading"
  * beside them, so this does too (#1697).
  */
@@ -1091,6 +1092,9 @@ internal fun backlogNudge(due: Int, overdue: Boolean): Pair<String, String> {
         "$reviews due today" to "Review them now, or keep reading and come back to them later today."
     }
 }
+
+/** [backlogNudge] over the cards a sitting started now takes, the count Home and the Review tab give (#1762). */
+internal fun backlogNudge(pace: Pace, overdue: Boolean) = backlogNudge(pace.sittingCards, overdue)
 
 /** Why the list leads with stories that have nothing new: reviews piling up, or the day's [stop] (#1741). */
 @Composable
@@ -1107,7 +1111,7 @@ private fun NudgeCard(pace: Pace, overdue: Boolean, stop: DayStop?, onReview: ()
         Box(Modifier.width(3.dp).fillMaxHeight().background(if (pace.backlog) MaterialTheme.washi.verdigris else MaterialTheme.colorScheme.primary))
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (pace.backlog) {
-                val (title, line) = backlogNudge(pace.reviewsDue, overdue)
+                val (title, line) = backlogNudge(pace, overdue)
                 Text(title, style = MaterialTheme.typography.titleMedium)
                 Text(
                     line,
