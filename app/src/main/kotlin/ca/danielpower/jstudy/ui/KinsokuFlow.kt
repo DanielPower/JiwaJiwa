@@ -15,7 +15,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.isSpecified
 import ca.danielpower.jstudy.core.FlowWord
 import ca.danielpower.jstudy.core.HorizontalText
-import ca.danielpower.jstudy.core.Speech
+import ca.danielpower.jstudy.core.SpokenLines
+import kotlin.math.floor
 
 /**
  * Lays its children out in lines like a FlowRow, but breaks them as the
@@ -24,10 +25,11 @@ import ca.danielpower.jstudy.core.Speech
  * breaks anywhere. Children in a line sit on its bottom.
  *
  * Given a [quoteSize], it's a line of dialogue set as the reader sets one
- * ([HorizontalText.scriptLines]): the first child is the speaker's name, and
+ * ([HorizontalText.spoken]): the first child is the speaker's name, and
  * the quote after it, in text that size, wraps a character in from where it
- * started rather than under the name. A name [Speech.nameAbove] sets apart
- * goes above the quote, which is still set as speech, a character in, as in the reader (#1184, #1752).
+ * started rather than under the name. Where the quote would break badly
+ * beside the name, or be too narrow there, the name goes above it and the
+ * quote is still set as speech, a character in, as in the reader (#1184, #1752, #1787).
  */
 @Composable
 internal fun KinsokuFlow(modifier: Modifier = Modifier, quoteSize: TextUnit = TextUnit.Unspecified, content: @Composable () -> Unit) {
@@ -41,17 +43,21 @@ internal fun KinsokuFlow(modifier: Modifier = Modifier, quoteSize: TextUnit = Te
  * A [KinsokuFlow] whose children are told which line each is on: [content] is composed once with null and broken
  * into lines, then again with those [FlowLines] and drawn on them, so a word can be set for its own line as the story
  * reader sets one ([ca.danielpower.jstudy.core.RubyFit.line], #1511). Its children must come out the same in both,
- * and no wider the second time.
+ * and no wider the second time. Where it [shrinks], a word wider than a line is broken on as drawn shrunk to fit one, as the
+ * reader draws it ([HorizontalText.shrink], #1346, #1787): its child draws it so, by [FlowLines.scale].
  */
 @Composable
-internal fun KinsokuLines(modifier: Modifier = Modifier, quoteSize: TextUnit = TextUnit.Unspecified, content: @Composable (FlowLines?) -> Unit) {
+internal fun KinsokuLines(
+    modifier: Modifier = Modifier, quoteSize: TextUnit = TextUnit.Unspecified, shrinks: Boolean = false, content: @Composable (FlowLines?) -> Unit,
+) {
     SubcomposeLayout(modifier) { constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val measurables = subcompose(MEASURE) { content(null) }
         val measured = measurables.map { it.measure(loose) }
-        val flow = flow(measurables, measured, constraints, quoteSize)
-        val widths = measured.drop(if (flow.spoken) 1 else 0).map { it.width }
-        place(flow, subcompose(DRAW) { content(FlowLines(flow.lines, widths, if (constraints.hasBoundedWidth) constraints.maxWidth else Int.MAX_VALUE)) }.map { it.measure(loose) }, constraints)
+        val flow = flow(measurables, measured, constraints, quoteSize, shrinks)
+        val widths = measured.drop(if (flow.spoken) 1 else 0).mapIndexed { i, p -> flow.scales.getOrElse(i) { 1f }.let { k -> if (k < 1f) floor(p.width * k).toInt() else p.width } }
+        val column = if (constraints.hasBoundedWidth) constraints.maxWidth else Int.MAX_VALUE
+        place(flow, subcompose(DRAW) { content(FlowLines(flow.lines, widths, column, flow.scales)) }.map { it.measure(loose) }, constraints)
     }
 }
 
@@ -60,9 +66,12 @@ private const val DRAW = "draw"
 
 /**
  * Which line each child of a [KinsokuLines] is on: [lines] of the quote's children, a speaker's name not counted,
- * the [widths] they were broken on and the [column] they were broken for.
+ * the [widths] they were broken on and the [column] they were broken for, and the [scales] each is drawn at.
  */
-internal class FlowLines(val lines: List<IntRange>, val widths: List<Int>, val column: Int) {
+internal class FlowLines(val lines: List<IntRange>, val widths: List<Int>, val column: Int, val scales: List<Float> = emptyList()) {
+    /** How much child [i] of the quote is drawn shrunk, 1 for most. */
+    fun scale(i: Int): Float = scales.getOrElse(i) { 1f }
+
     /** The line child [i] of the quote is on. */
     fun of(i: Int): IntRange? = lines.firstOrNull { i in it }
 
@@ -72,27 +81,29 @@ internal class FlowLines(val lines: List<IntRange>, val widths: List<Int>, val c
     /** The room left at the end of [line]. A spoken line's indent isn't counted, as lessons' Japanese is never spoken among English. */
     fun left(line: IntRange): Float = (column - width(line.first, line.last)).coerceAtLeast(0f)
 
-    override fun equals(other: Any?) = other is FlowLines && other.lines == lines && other.widths == widths && other.column == column
-    override fun hashCode() = (31 * lines.hashCode() + widths.hashCode()) * 31 + column
+    override fun equals(other: Any?) = other is FlowLines && other.lines == lines && other.widths == widths && other.column == column && other.scales == scales
+    override fun hashCode() = ((31 * lines.hashCode() + widths.hashCode()) * 31 + column) * 31 + scales.hashCode()
 }
 
-private class Flow(val lines: List<IntRange>, val spoken: Boolean, val above: Boolean, val column: Int, val em: Int, val level: Boolean = false)
+private class Flow(
+    val lines: List<IntRange>, val spoken: Boolean, val above: Boolean, val column: Int, val em: Int, val level: Boolean = false, val scales: List<Float> = emptyList(),
+)
 
 /** Where the flow's children break into lines, from their [placeables]' widths and the text [measurables] say they show. */
-private fun MeasureScope.flow(measurables: List<Measurable>, placeables: List<Placeable>, constraints: Constraints, quoteSize: TextUnit): Flow {
+private fun MeasureScope.flow(measurables: List<Measurable>, placeables: List<Placeable>, constraints: Constraints, quoteSize: TextUnit, shrinks: Boolean = false): Flow {
     val spoken = quoteSize.isSpecified && placeables.isNotEmpty()
     val column = if (spoken) placeables.first().width else 0
     val em = if (spoken) quoteSize.roundToPx() else 0
     val first = if (spoken) 1 else 0
-    val words = placeables.drop(first).mapIndexed { i, p -> FlowWord((measurables[first + i].parentData as? FlowText)?.text.orEmpty(), p.width.toFloat()) }
+    val whole = placeables.drop(first).mapIndexed { i, p -> FlowWord((measurables[first + i].parentData as? FlowText)?.text.orEmpty(), p.width.toFloat()) }
     val maxWidth = if (constraints.hasBoundedWidth) constraints.maxWidth.toFloat() else Float.MAX_VALUE
-    val apart = spoken && words.isNotEmpty() && Speech.nameAbove(column.toFloat(), maxWidth)
-    if (apart) {
-        val set = HorizontalText.spoken(words, maxWidth, column.toFloat(), em.toFloat())
-        return Flow(if (set.above) set.lines.drop(1) else set.lines, spoken, set.above, column, em, set.level)
-    }
-    val lines = if (words.isEmpty()) emptyList() else HorizontalText.scriptLines(words, maxWidth, column.toFloat(), em.toFloat())
-    return Flow(lines, spoken, above = false, column, em)
+    if (whole.isEmpty()) return Flow(emptyList(), spoken, above = false, column, em)
+    val scales = if (shrinks && constraints.hasBoundedWidth) HorizontalText.shrink(whole, HorizontalText.wordRoom(maxWidth, column.toFloat(), em.toFloat())) else List(whole.size) { 1f }
+    val words = whole.mapIndexed { i, w -> if (scales[i] < 1f) FlowWord(w.text, floor(w.width * scales[i])) else w }
+    // Spoken, it's set by the reader's own rule, so a line that would break badly beside the name (a 」 or ！ alone
+    // on a line) has the name go above it, as in a story (#1787); narration is simply broken into lines.
+    val set = if (spoken) HorizontalText.spoken(words, maxWidth, column.toFloat(), em.toFloat()) else SpokenLines(HorizontalText.lines(words, maxWidth), above = false)
+    return Flow(if (set.above) set.lines.drop(1) else set.lines, spoken, set.above, column, em, set.level, scales)
 }
 
 /** The [placeables] laid out on [flow]'s lines, the first the speaker's name when it's spoken. */

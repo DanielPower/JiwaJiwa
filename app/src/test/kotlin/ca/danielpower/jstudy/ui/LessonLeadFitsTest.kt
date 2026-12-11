@@ -29,6 +29,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import ca.danielpower.jstudy.core.KanaKnown
+import ca.danielpower.jstudy.core.Kinsoku
 import ca.danielpower.jstudy.core.StoryPath
 import ca.danielpower.jstudy.data.BundledAssets
 import ca.danielpower.jstudy.data.Dictionary
@@ -88,10 +89,49 @@ class LessonLeadFitsTest {
         for (place in misses) assertTrue("${place.name}: ${place.fold - place.summaryTop} dp of summary", place.fold - place.summaryTop >= FIRST_LINES)
     }
 
+    @Test
+    fun `at normal text no lesson line runs past its box or starts with closing punctuation`() = linesFit(1f)
+
+    @Test
+    fun `at text size 1_3 no lesson line runs past its box or starts with closing punctuation`() = linesFit(1.3f)
+
+    @Test
+    fun `at text size 2 no lesson line runs past its box or starts with closing punctuation`() = linesFit(2f)
+
+    /**
+     * Each lesson's lines of Japanese as drawn, in the app's font (#1787): no word's right edge past its line's box (a
+     * word too wide for a line is drawn shrunk, as the reader draws it, #1346), and no wrapped line of only closing
+     * punctuation (。」 alone under 撮らないでください). LessonLayoutTest sweeps every line with estimated widths; this
+     * measures the glyphs.
+     */
+    private fun linesFit(scale: Float) {
+        val d = ApplicationProvider.getApplicationContext<Context>().resources.displayMetrics.density
+        val bad = ArrayList<String>()
+        measure(scale) { id ->
+            for (tag in listOf(LESSON_LEAD, LESSON_LINE)) for (box in compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()) {
+                val leaves = leaves(box).filter { it.size.width > 0 }
+                val texts = leaves.map { it.config.getOrNull(SemanticsProperties.Text)?.joinToString("")?.trim().orEmpty() }
+                val right = box.boundsInRoot.right
+                for (i in leaves.indices) {
+                    val over = (leaves[i].boundsInRoot.right - right) / d
+                    if (over > 1f && !Kinsoku.mayHang(texts[i])) bad += "$id: ${texts[i]} runs ${"%.1f".format(over)} dp past its box"
+                }
+                // A row is the leaves that end level; past the first, none may hold only closing punctuation.
+                val rows = leaves.indices.groupBy { Math.round(leaves[it].boundsInRoot.bottom / (4 * d)) }.values.sortedBy { leaves[it.first()].boundsInRoot.top }
+                for (row in rows.drop(1)) if (row.all { texts[it].isEmpty() || Kinsoku.mayHang(texts[it]) } && row.any { texts[it].isNotEmpty() }) {
+                    bad += "$id: ${row.joinToString("") { texts[it] }} alone on a line"
+                }
+            }
+        }
+        assertEquals("lines at $scale", emptyList<String>(), bad.distinct())
+    }
+
+    private fun leaves(node: SemanticsNode): List<SemanticsNode> = node.children.flatMap { if (it.children.isEmpty()) listOf(it) else leaves(it) }
+
     /** Where things fall on a lesson's first screen, in dp from the top of the window. */
     private class Place(val id: String, val name: String, val summaryTop: Float, val sentenceBottom: Float, val leadTop: Float, val fold: Float)
 
-    private fun measure(scale: Float): List<Place> {
+    private fun measure(scale: Float, each: (String) -> Unit = {}): List<Place> {
         val built = File("../core/build/generated/storyAssets")
         val dictionary = File("../app/src/main/assets/databases/dictionary.db")
         BundledAssets.assume()
@@ -138,6 +178,7 @@ class LessonLeadFitsTest {
             // The note on ～ shows once, on the first lesson with one; every other opening has it seen.
             compose.runOnIdle { shown = Screen.StoryReader(reading, repo.readerStyle(), then = if (before == null) null else NextStep(before, "Read chapter"), tildeSeen = true) }
             compose.waitForIdle()
+            each(topic.id)
             val summary = compose.onAllNodesWithTag(LESSON_SUMMARY, useUnmergedTree = true).fetchSemanticsNodes().single()
             val lead = compose.onAllNodesWithTag(LESSON_LEAD, useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()
             val bar = compose.onAllNodesWithContentDescription("Read aloud", useUnmergedTree = true).fetchSemanticsNodes().first()

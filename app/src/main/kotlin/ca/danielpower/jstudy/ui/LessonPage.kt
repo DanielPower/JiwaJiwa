@@ -127,32 +127,35 @@ internal fun LessonPage(
         }
         words.forEachIndexed { i, word ->
             Box(Modifier.flowText(word.surface)) {
-                StoryWord(
-                    word = word,
-                    next = words.getOrNull(i + 1),
-                    previous = words.getOrNull(i - 1),
-                    // Said with the paragraph, line or cell it's part of ([readAsOne]), never as a stop of its own.
-                    heard = null,
-                    reading = reading,
-                    selected = selected == (p to i),
-                    lit = (p to i) in lit,
-                    washed = (p to i) in washed,
-                    spoken = spoken == (p to i),
-                    onTap = { if (word.tappable()) onTap(p to i) else onBlank() },
-                    onHold = { onHold(p to i) },
-                    size = textSize.sp,
-                    rubySize = ruby,
-                    family = family,
-                    plain = plain,
-                    cue = cue && word.tappable(),
-                    after = sides[i].after,
-                    before = sides[i].before,
-                    push = sides[i].push,
-                    pull = sides[i].pull,
-                    clear = sides[i].clear,
-                    amongEnglish = english != null && (english.from < at || english.until > at + words.size),
-                    places = sides[i].places,
-                )
+                // A word too wide for its line is drawn shrunk to fit one, as the reader draws it (#1346, #1787).
+                Shrunk(lines?.scale(at + i) ?: 1f) {
+                    StoryWord(
+                        word = word,
+                        next = words.getOrNull(i + 1),
+                        previous = words.getOrNull(i - 1),
+                        // Said with the paragraph, line or cell it's part of ([readAsOne]), never as a stop of its own.
+                        heard = null,
+                        reading = reading,
+                        selected = selected == (p to i),
+                        lit = (p to i) in lit,
+                        washed = (p to i) in washed,
+                        spoken = spoken == (p to i),
+                        onTap = { if (word.tappable()) onTap(p to i) else onBlank() },
+                        onHold = { onHold(p to i) },
+                        size = textSize.sp,
+                        rubySize = ruby,
+                        family = family,
+                        plain = plain,
+                        cue = cue && word.tappable(),
+                        after = sides[i].after,
+                        before = sides[i].before,
+                        push = sides[i].push,
+                        pull = sides[i].pull,
+                        clear = sides[i].clear,
+                        amongEnglish = english != null && (english.from < at || english.until > at + words.size),
+                        places = sides[i].places,
+                    )
+                }
             }
         }
     }
@@ -248,7 +251,7 @@ internal fun LessonPage(
                 when (block) {
                     is LessonBlock.Summary -> Box(Modifier.testTag(LESSON_SUMMARY)) { Rich(block.pieces, body) }
                     is LessonBlock.Note -> Rich(block.pieces, body)
-                    is LessonBlock.Line -> Column(Modifier.then(if (block.p == 0) Modifier.testTag(LESSON_LEAD) else Modifier), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    is LessonBlock.Line -> Column(Modifier.testTag(if (block.p == 0) LESSON_LEAD else LESSON_LINE), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         val speaker = reading.speakers.getOrNull(block.p)
                         val label = reading.labels.getOrNull(block.p)
                         val line = reading.paragraphs.getOrNull(block.p).orEmpty()
@@ -259,6 +262,7 @@ internal fun LessonPage(
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow, WashiShape)
                                 .padding(horizontal = 16.dp, vertical = 10.dp),
                             quoteSize = if (speaker != null) jaSize.sp else TextUnit.Unspecified,
+                            shrinks = true,
                         ) { lines ->
                             // A lead line from a chapter (#534) says who speaks it, as "From your stories" does.
                             label?.let {
@@ -318,6 +322,7 @@ internal fun LessonPage(
                                         newWords(line.words.filter(reading::isUnknown)), onSentence = { onHold(place to 0) },
                                     ),
                                     quoteSize = if (line.speaker != null) lineSize.sp else TextUnit.Unspecified,
+                                    shrinks = true,
                                 ) { lines ->
                                     line.label?.let {
                                         val name = TextStyle(fontSize = (lineSize * NAME_RATIO).sp, fontFamily = family)
@@ -345,6 +350,9 @@ internal const val JAPANESE_SCALE_MOST = 1.3f
 /** Test tags for the lesson's summary and the line it leads with, which large text must keep on the first screen (#1100). */
 internal const val LESSON_SUMMARY = "lesson summary"
 internal const val LESSON_LEAD = "lesson lead"
+
+/** A lesson's other lines, which LessonLeadFitsTest measures with its lead (#1787). */
+internal const val LESSON_LINE = "lesson line"
 
 /**
  * Japanese written out rather than read as words (a lesson's る, a topic's
