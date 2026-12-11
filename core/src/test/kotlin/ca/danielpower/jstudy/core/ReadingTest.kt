@@ -410,4 +410,44 @@ class ReadingTest {
         val words = listOf(ReadingWord("もう", "もう", "もう", WordKind.WORD, 1012480, emptyList(), listOf(Ruby("もう", null)), sense = 2, gloss = "more"))
         assertEquals(listOf(words), StoryText.parse(StoryText.write(mapOf("a/b" to listOf(words))).values.single()).getValue("a/b"))
     }
+
+    /** The part of [text] its first use of [point] colours. */
+    private fun coloured(text: String, point: String): String {
+        val words = reader.words(text)
+        val use = words.flatMap { it.grammar }.first { it.point.id == point }
+        val span = (use.first..use.last).joinToString("") { words[it].surface }
+        val last = words[use.last].surface
+        return span.substring(use.from, span.length - last.length + (use.to ?: last.length))
+    }
+
+    @Test
+    fun `a volitional is coloured from where the verb leaves its dictionary form`() {
+        // A う verb of each ending row: the vowel that changes and the う after it (#1757).
+        val godan = mapOf(
+            "買おう。" to "おう", "行こう。" to "こう", "いこう。" to "こう", "泳ごう。" to "ごう", "話そう。" to "そう",
+            "待とう。" to "とう", "死のう。" to "のう", "遊ぼう。" to "ぼう", "飲もう。" to "もう", "帰ろう。" to "ろう", "やろう。" to "ろう",
+        )
+        // A る verb adds よう to its stem; する and 来る change whole, so よう is the part to notice.
+        val others = mapOf(
+            "食べよう。" to "よう", "見よう。" to "よう", "しよう。" to "よう", "勉強しよう。" to "よう", "来よう。" to "よう", "こよう。" to "よう",
+        )
+        val wanted = godan + others
+        assertEquals(wanted, wanted.mapValues { (text, _) -> coloured(text, "volitional") })
+        assertEquals("ようと思う", coloured("見ようと思う。", "you-to-omou"))
+    }
+
+    @Test
+    fun `the other forms split from their stem start where the word changes, and endings at the ending`() {
+        val forms = mapOf(
+            ("行けば" to "ba") to "けば", ("食べれば" to "ba") to "れば", ("すれば" to "ba") to "れば", ("来れば" to "ba") to "れば",
+            ("高ければ" to "ba") to "ければ",
+            ("行かれる。" to "passive") to "かれる", ("言われた。" to "passive") to "われた", ("される。" to "passive") to "される", ("勉強される。" to "passive") to "される",
+            ("行かせる。" to "causative") to "かせる", ("食べさせる。" to "causative") to "させる", ("させる。" to "causative") to "させる",
+            ("来させる。" to "causative") to "させる",
+            // An ending added to a stem is the ending alone, as before.
+            ("行って" to "te") to "て", ("食べて" to "te") to "て", ("行った" to "ta") to "た", ("行かない" to "nai") to "ない",
+            ("行きます" to "masu") to "ます", ("行きましょう" to "mashou") to "ましょう", ("行け" to "imperative") to "け",
+        )
+        assertEquals(forms, forms.mapValues { (key, _) -> coloured(key.first, key.second) })
+    }
 }
