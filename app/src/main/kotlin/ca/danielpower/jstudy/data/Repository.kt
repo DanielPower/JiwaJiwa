@@ -331,7 +331,10 @@ class Repository internal constructor(
             *newDueArgs(limits).toTypedArray(),
         )
         val storyWaiting = newWaiting(false)
-        val story = minOf(limits.newCards, storyWaiting)
+        // Reading comes first (#1412): before the day's first chapter, the words it will start have the first claim on
+        // the day's new words, so the English → Japanese cards counted now are the ones a sitting after it asks (#1800).
+        val firstRead = if (storyWaiting > 0 && limits.newCards > 0) firstReadWords(clock, today) else 0
+        val story = minOf((limits.newCards - firstRead).coerceAtLeast(0), storyWaiting)
         val fillWaiting = reviewsDue(true)
         val fillNewWaiting = newWaiting(true)
         val fillLeft = store.count("SELECT COUNT(*) FROM card WHERE ${reviewsOf(fill = true)}")
@@ -348,6 +351,17 @@ class Repository internal constructor(
             reviewsLeft = limits.reviews - reviews,
         )
         return Plan(limits, due, reviews, learning, learningNow, storyWaiting, story, fillWaiting, fillNewWaiting, fill, fillLeft)
+    }
+
+    /**
+     * The new words the day's first chapter will start, while none is read today ([Pace.readFirst]): the chapter Home's
+     * card leads with then ([homeBasis]), as reading comes first (#1412) and reviews lead once it's read (#1714). Its
+     * words take the day's new-word limit before any English → Japanese card does, whether a sitting comes before it or
+     * after, so every screen counts the cards the sitting asks (#1800). A warm-up starts none.
+     */
+    private fun firstReadWords(clock: StudyClock, today: Long): Int {
+        if (store.readBetween(clock.startOf(today), clock.startOf(today + 1)).isNotEmpty()) return 0
+        return homeBasis().current?.takeIf { !it.warmUp }?.gap?.newWords ?: 0
     }
 
     fun session(now: Long): StudySession {
@@ -1527,6 +1541,60 @@ class Repository internal constructor(
         )
     }
 
+    /** What Home's card is worked out from, its chapter ([HomeBasis.current]) before the pace: [homePicks], and [firstReadWords]. */
+    private data class HomeBasis(
+        val path: List<SeriesEntry>,
+        val chapters: List<ChapterEntry>,
+        val place: ReaderPlace?,
+        val current: ChapterEntry?,
+        val left: ChapterEntry?,
+        val resumed: ChapterEntry?,
+        val lastSeries: String?,
+        val unread: Set<String>,
+        val liked: Set<String>,
+        val order: List<Int>,
+        val onPath: ChapterEntry?,
+    )
+
+    private fun homeBasis(): HomeBasis {
+        val path = storyPath()
+        val chapters = path.flatMap { it.chapters }
+        val place = readerPlace()
+        val bySeries = path.associateBy { it.series.id }
+        // A story waiting on the scene it carries on from is never suggested ([SeriesEntry.waitsOnScene]).
+        fun ready(c: ChapterEntry) = c.ready && bySeries[c.series.id]?.waitsOnScene != true
+        val left = resumed(chapters, place)
+        fun library(c: ChapterEntry) = c.series.kind == StoryKind.LIBRARY
+        // A library chapter opened and left, its story not started, is a look: the story you were reading leads (#952).
+        val resumed = left?.takeIf { Suggest.carriesOn(it, ::library) { c -> bySeries.getValue(c.series.id).readCount > 0 } }
+        val lastSeries = chapters.filter { it.read }.maxByOrNull { it.story.readAt ?: 0 }?.series?.id
+        // Kana you haven't practised count as something new, as they do for where the path starts.
+        val unread = kanaState().unread
+        val liked = likedGenres()
+        val order = suggestOrder(path, liked, place)
+        // The story on your path waiting on new words alone takes its turn with the chapter that teaches the most of them (#1428).
+        val onPath = pathWaitsOnWords(path, path.filter { isBranch(it.series) }.mapTo(HashSet()) { it.series.id }, reading(path, place))?.chapter
+        // The chapter you left part way, else the next kana warm-up while there is one, else as Suggest.current picks.
+        val current = Suggest.current(
+            path.map { it.chapters },
+            start = startOf(path),
+            open = ::ready,
+            read = { it.read },
+            last = path.indexOfFirst { it.series.id == lastSeries }.takeIf { it >= 0 },
+            // A chapter added behind you comes next once, so it isn't missed (#374).
+            resumed = resumed ?: chapters.firstOrNull { it.warmUp && !it.read } ?: chapters.firstOrNull { it.added },
+            new = { !it.nothingToLearn || unread.isNotEmpty() && hasKana(it.chapter.story.id, unread) },
+            branch = { isBranch(path[it].series) },
+            waits = { waitsOnGrammar(it) || it === onPath },
+            via = { lessonFor(it, chapters) ?: wordsTeacher(it, path, ::ready) },
+            // Past the foundation and core, the library's best for you (#707).
+            order = order,
+            passed = { it.passed },
+        ) // Else a chapter at your level, read for the story: any open one is its story's first unread (#800).
+            ?: chapters.firstOrNull { ready(it) && !it.read }
+        return HomeBasis(path, chapters, place, current, left, resumed, lastSeries, unread, liked, order, onPath)
+    }
+
     /** What a learner back after a break had done, and the chapter they read last (#1248, #1249). */
     private fun returning(path: List<SeriesEntry>, words: Int): Returning {
         val read = path.flatMap { it.chapters }.filter { it.read && !it.warmUp }
@@ -1709,41 +1777,11 @@ class Repository internal constructor(
      * best other chapter with nothing new.
      */
     private fun homePicks(now: Long, daysAway: Int): Triple<NextUp<ChapterEntry>, Candidate<ChapterEntry>?, Candidate<ChapterEntry>?> {
-        val path = storyPath()
-        val chapters = path.flatMap { it.chapters }
-        val place = readerPlace()
+        val (path, chapters, place, current, left, resumed, lastSeries, unread, liked, order, onPath) = homeBasis()
         val bySeries = path.associateBy { it.series.id }
         // A story waiting on the scene it carries on from is never suggested ([SeriesEntry.waitsOnScene]).
         fun ready(c: ChapterEntry) = c.ready && bySeries[c.series.id]?.waitsOnScene != true
-        val left = resumed(chapters, place)
         fun library(c: ChapterEntry) = c.series.kind == StoryKind.LIBRARY
-        // A library chapter opened and left, its story not started, is a look: the story you were reading leads (#952).
-        val resumed = left?.takeIf { Suggest.carriesOn(it, ::library) { c -> bySeries.getValue(c.series.id).readCount > 0 } }
-        val lastSeries = chapters.filter { it.read }.maxByOrNull { it.story.readAt ?: 0 }?.series?.id
-        // Kana you haven't practised count as something new, as they do for where the path starts.
-        val unread = kanaState().unread
-        val liked = likedGenres()
-        val order = suggestOrder(path, liked, place)
-        // The story on your path waiting on new words alone takes its turn with the chapter that teaches the most of them (#1428).
-        val onPath = pathWaitsOnWords(path, path.filter { isBranch(it.series) }.mapTo(HashSet()) { it.series.id }, reading(path, place))?.chapter
-        // The chapter you left part way, else the next kana warm-up while there is one, else as Suggest.current picks.
-        val current = Suggest.current(
-            path.map { it.chapters },
-            start = startOf(path),
-            open = ::ready,
-            read = { it.read },
-            last = path.indexOfFirst { it.series.id == lastSeries }.takeIf { it >= 0 },
-            // A chapter added behind you comes next once, so it isn't missed (#374).
-            resumed = resumed ?: chapters.firstOrNull { it.warmUp && !it.read } ?: chapters.firstOrNull { it.added },
-            new = { !it.nothingToLearn || unread.isNotEmpty() && hasKana(it.chapter.story.id, unread) },
-            branch = { isBranch(path[it].series) },
-            waits = { waitsOnGrammar(it) || it === onPath },
-            via = { lessonFor(it, chapters) ?: wordsTeacher(it, path, ::ready) },
-            // Past the foundation and core, the library's best for you (#707).
-            order = order,
-            passed = { it.passed },
-        ) // Else a chapter at your level, read for the story: any open one is its story's first unread (#800).
-            ?: chapters.firstOrNull { ready(it) && !it.read }
         // Any story's next chapter with nothing new for you, worked out from what you know (#705), best first (#707).
         val nothingNew = nothingNew(path, liked, place).firstOrNull { it.story.id != current?.story?.id }
         // The "or" line (#952): under a library story, the main line's next; under the main line, the library story

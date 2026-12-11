@@ -1,12 +1,10 @@
 package ca.danielpower.jstudy.ui
 
-import android.content.Context
-import androidx.test.core.app.ApplicationProvider
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.SittingPace
-import ca.danielpower.jstudy.data.Repository
+import ca.danielpower.jstudy.data.RepositoryFixture
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -22,8 +20,8 @@ import kotlin.math.ceil
  */
 @RunWith(RobolectricTestRunner::class)
 class ReviewTimeAtYourPaceTest {
-    private val context: Context = ApplicationProvider.getApplicationContext()
-    private val repo = Repository.get(context)
+    // A repository with a story path: before the day's first chapter, the plan asks Home's chapter for its words (#1800).
+    private val repo = RepositoryFixture().repo
     private val store = repo.store
     private val day = 86_400_000L
     private val today = 20_000 * day + 9 * 3_600_000L

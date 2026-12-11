@@ -15,12 +15,14 @@ import ca.danielpower.jstudy.core.Script
 import ca.danielpower.jstudy.core.KanaStage
 import ca.danielpower.jstudy.core.KanaState
 import ca.danielpower.jstudy.core.KanjiReading
+import ca.danielpower.jstudy.core.LogKind
 import ca.danielpower.jstudy.core.MasteryRules
 import ca.danielpower.jstudy.core.NextUp
 import ca.danielpower.jstudy.core.ReadKind
 import ca.danielpower.jstudy.core.ReadLevel
 import ca.danielpower.jstudy.core.SeriesEntry
 import ca.danielpower.jstudy.core.SittingPace
+import ca.danielpower.jstudy.core.StartSource
 import ca.danielpower.jstudy.core.StoryKind
 import ca.danielpower.jstudy.core.StopLead
 import ca.danielpower.jstudy.core.StopReason
@@ -95,6 +97,13 @@ import org.robolectric.annotation.GraphicsMode
  * Skipped where the dictionary and stories aren't built, as the other bundled tests are.
  */
 /** A review sitting on a walk: Home's minutes for it at its start, the walk's minutes in it, its answers, and how it ended. */
+/**
+ * Home's morning count against the day's first card sitting (#1800): [home] cards at Home's first look, [read] of them
+ * counted as reviewed by the reading before the sitting and so no longer due today, [started] words that reading started, and [asked] the cards the
+ * sitting opened with. Every screen counts what the sitting asks, so [asked] less [started] is [home] less [read].
+ */
+private data class MorningCount(val day: Int, val home: Int, val read: Int, val started: Int, val asked: Int)
+
 private data class WalkSitting(val day: Int, val shown: Double, val blended: Double, val cards: Int, val spent: Double, val answers: Int, val wrong: Int, val cardSeconds: Double, val misses: Double, val due: String, val ended: String)
 
 @RunWith(RobolectricTestRunner::class)
@@ -260,6 +269,8 @@ class IntroPathBundledTest {
         assertEquals("review-load: ${walk.lateReads.size} day(s) with a pile whose first chapter came late\n" + walk.lateReads.joinToString("\n"), emptyList<String>(), walk.lateReads.toList())
         // A sitting ends at the day's time (#1412): none runs more than a card past it, as the walk never keeps reviewing.
         assertEquals("review-load: ${walk.pastTime.size} sitting(s) past the day's time\n" + walk.pastTime.joinToString("\n"), emptyList<String>(), walk.pastTime.toList())
+        // Home's morning count is what the day's first sitting asks, but for what the reading before it changed (#1800).
+        assertEquals("review-load: ${walk.morningMisses.size} morning(s) whose count wasn't the sitting's\n" + walk.morningMisses.joinToString("\n"), emptyList<String>(), walk.morningMisses.toList())
         broke?.let { throw AssertionError("review-load: the walk broke off, so its later days went unchecked: $it", it) }
     }
 
@@ -293,6 +304,8 @@ class IntroPathBundledTest {
         }
         md.append("\n| day | shown min | one miss rate min | cards | spent min | answers | wrong | s/answer | miss | due | ended |\n|---|---|---|---|---|---|---|---|---|---|---|\n")
         for (x in walk.sittings) md.append("| ${x.day} | %.1f | %.1f | ${x.cards} | %.1f | ${x.answers} | ${x.wrong} | %.2f | %.3f | ${x.due} | ${x.ended} |\n".format(x.shown, x.blended, x.spent, x.cardSeconds, x.misses))
+        md.append("\n| day | Home's morning count | reviewed by reading | sitting opened with | words read since | the morning's cards it asked |\n|---|---|---|---|---|---|\n")
+        for (m in walk.mornings) md.append("| ${m.day} | ${m.home} | ${m.read} | ${m.asked} | ${m.started} | ${m.asked - m.started} |\n")
         File("build/tester-pace").apply { mkdirs() }.resolve("${setup.name}.md").writeText(md.toString())
         println(md)
         // Home's minutes for a review sitting are the sitting's at this learner's own pace (#1782): each of 20 cards or more
@@ -300,7 +313,8 @@ class IntroPathBundledTest {
         // Home counted.
         val offTime = walk.sittings.filter { it.cards >= 20 && it.ended.startsWith("done") && abs(it.shown - it.spent) > 0.1 * it.spent }
             .map { "day ${it.day}: Home said %.1f min for a sitting of ${it.cards} cards that took %.1f (#1782)".format(it.shown, it.spent) }
-        val misses = walk.stopMisses.toList() + walk.lateReads + walk.pastTime + offTime + listOfNotNull(broke?.let { "the walk broke off: $it" })
+        // Home's morning count is the cards the day's first sitting asks, but for what the reading before it changed (#1800).
+        val misses = walk.stopMisses.toList() + walk.lateReads + walk.pastTime + offTime + walk.morningMisses + listOfNotNull(broke?.let { "the walk broke off: $it" })
         assertEquals(emptyList<String>(), misses)
     }
 
@@ -467,6 +481,19 @@ class IntroPathBundledTest {
          * chooses Keep reviewing, so each must end at it. [problems] too.
          */
         val pastTime = LinkedHashSet<String>()
+        /** Days whose first card sitting asked other cards than Home's morning count, the reading's own changes apart (#1800). */
+        val morningMisses = LinkedHashSet<String>()
+        /**
+         * Each day's first card sitting against Home's morning count (#1800): what Home counted at its first look, the
+         * cards the reading before the sitting counted as reviewed, the words it started, and the sitting's own count
+         * of its cards as it opened.
+         */
+        val mornings = mutableListOf<MorningCount>()
+        // Home's count at the day's first look, when, and the word cards due today then, until the day's first card
+        // sitting is checked against it.
+        private var morningCards: Int? = null
+        private var morningAt = 0L
+        private var morningDue = emptySet<Long>()
         // Whether today opened with a pile ([Pace.pile]), from Home's first look.
         private var pileToday = false
         // The finish pages at the stop, drawn to read their buttons ([EndPageGuard.buttons]); the first days' walks only.
@@ -592,6 +619,7 @@ class IntroPathBundledTest {
                 stopReads = 0
                 tookMore = false
                 pileToday = false
+                morningCards = null
                 active = 0L
                 if (setup.gauge) load = DayLoad(day).also { loads += it }
                 firstLook = true
@@ -971,6 +999,9 @@ class IntroPathBundledTest {
                 load?.carriedIn = repo.dueBefore(repo.clock().let { it.startOf(it.dayOf(t)) })
                 pileToday = d.pace.pile
                 load?.pile = pileToday
+                morningCards = d.pace.sittingCards
+                morningAt = t
+                morningDue = dueToday().keys
             }
             if (!quiet) {
                 line("    Home: " + describe(d))
@@ -1454,6 +1485,25 @@ class IntroPathBundledTest {
                 .let { sp.copy(cardMisses = it.cardMisses, newWordMisses = it.cardMisses) }
             val blended = one.seconds(null, p0.reviewsDue, steps.copy(knownFresh = 0, knownStepped = 0, ahead = steps.ahead?.copy(knownFresh = 0, knownStepped = 0))) / 60
             val began = t
+            // Home's morning count, for the day's first card sitting (#1800): what the reading since changed, worked
+            // out from what it saved, as the sitting begins.
+            val morning = morningCards?.let { home ->
+                morningCards = null
+                val today = repo.clock().dayOf(t)
+                // Cards due this morning that the reading counted as reviewed and moved past today: a level's filled word
+                // read keeps its day, so it isn't one.
+                val readIds = repo.store.readableDatabase.rawQuery(
+                    "SELECT DISTINCT card_id FROM review_log WHERE day = ? AND kind = ? AND reviewed_at >= ?",
+                    arrayOf("$today", "${LogKind.READ.value}", "$morningAt"),
+                ).use { c -> buildSet { while (c.moveToNext()) add(c.getLong(0)) } }
+                val read = (morningDue intersect readIds).let { ids -> dueToday().let { due -> ids.count { it !in due } } }
+                val started = repo.store.count(
+                    "SELECT COUNT(*) FROM card WHERE introduced_day = ? AND direction = ? AND start_source = ? AND state = ? AND suspended = 0",
+                    today, Direction.RECOGNITION.value, StartSource.STORY.value, CardState.LEARNING.value,
+                )
+                MorningCount(day, home, read, started, 0)
+            }
+            var opened: ReviewCounts? = null
             start()
             settle()
             var right = 0
@@ -1466,6 +1516,7 @@ class IntroPathBundledTest {
             while (true) {
                 when (val s = vm.screen.value) {
                     is Screen.Review -> {
+                        if (opened == null) opened = s.counts
                         if (!quiet) checkCard(s)
                         if (repo.pace(t).sittingEnds) past++
                         if (s.current.card.id == lastId) problem("card ${s.current.word.kanji ?: s.current.word.kana} asked twice in a row")
@@ -1543,6 +1594,15 @@ class IntroPathBundledTest {
                 }
             }
             line("    Reviews${if (how.isEmpty()) "" else " ($how)"}: $right right, $wrong wrong; $ended")
+            if (morning != null && opened != null) {
+                val m = morning.copy(asked = opened!!.let { it.new + it.learning + it.review })
+                mornings += m
+                if (m.asked - m.started != m.home - m.read) {
+                    val miss = "Home's morning said ${m.home} cards; the sitting opened with ${m.asked}, ${m.started} of them words read since and ${m.read} reviewed by reading (#1800)"
+                    problem(miss)
+                    if (!quiet) morningMisses += "$where: $miss"
+                }
+            }
             sittings += WalkSitting(day, shown, blended, p0.reviewsDue + p0.reviewsAhead, (t - began) / 60_000.0, right + wrong, wrong, sp.cardSeconds, sp.cardMisses, "$steps", ended)
             if (past > 1) {
                 val miss = "$where: a review sitting${if (how.isEmpty()) "" else " ($how)"} ran $past cards past the day's time (#1412)"
@@ -1551,6 +1611,13 @@ class IntroPathBundledTest {
             }
             t += MINUTE
         }
+
+        /** The word cards due before today ends, by id, in review or their learning steps. */
+        private fun dueToday(): Map<Long, Long> = repo.store.cards(
+            "state IN (?, ?, ?) AND suspended = 0 AND due_at < ?",
+            arrayOf("${CardState.REVIEW.value}", "${CardState.LEARNING.value}", "${CardState.RELEARNING.value}", "${repo.endOfToday(t)}"),
+            "id",
+        ).associate { it.id to it.dueAt }
 
         /** A card's front shows furigana while its mastery is under 40. */
         private fun checkCard(s: Screen.Review) {

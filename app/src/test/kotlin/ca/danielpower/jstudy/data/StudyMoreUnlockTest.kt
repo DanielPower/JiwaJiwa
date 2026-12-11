@@ -1,7 +1,5 @@
 package ca.danielpower.jstudy.data
 
-import android.content.Context
-import androidx.test.core.app.ApplicationProvider
 import ca.danielpower.jstudy.core.CardState
 import ca.danielpower.jstudy.core.Direction
 import ca.danielpower.jstudy.core.WordProgress
@@ -18,8 +16,8 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class StudyMoreUnlockTest {
-    private val context: Context = ApplicationProvider.getApplicationContext()
-    private val repo = Repository.get(context)
+    // A repository with a story path: before the day's first chapter, the plan asks Home's chapter for its words (#1800).
+    private val repo = RepositoryFixture().repo
     private val store = repo.store
     private val day = 86_400_000L
     private val minute = 60_000L
