@@ -1,0 +1,63 @@
+package ca.danielpower.jstudy.ui
+
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/** A scrolling page shows no half line at its foot (#1732). */
+@RunWith(RobolectricTestRunner::class)
+class FoldTest {
+    @get:Rule
+    val compose = composeRuleWithActivity()
+
+    @Test
+    fun `a line the foot would cut waits below it`() {
+        val lines = listOf(0 to 20, 40 to 60, 80 to 100)
+        // Cut in half: the page stops above it.
+        assertEquals(80, foldCut(lines, 90))
+        // Between lines, or at a line's edge, nothing is cut.
+        assertEquals(70, foldCut(lines, 70))
+        assertEquals(60, foldCut(lines, 60))
+        assertEquals(80, foldCut(lines, 80))
+    }
+
+    @Test
+    fun `stopping above one line doesn't cut the one beside it`() {
+        // The study days' line, two lines tall, beside its key: the page stops above both.
+        assertEquals(30, foldCut(listOf(40 to 80, 30 to 50), 70))
+    }
+
+    @Test
+    fun `a column knows where its marked lines are, and leaves out one that's gone`() {
+        val lines = FoldLines()
+        val shown = mutableStateOf(true)
+        var px = 0f
+        compose.setContent {
+            px = LocalDensity.current.density
+            FoldColumn(ScrollState(0), Modifier.size(100.dp), lines = lines) {
+                Spacer(Modifier.height(90.dp))
+                if (shown.value) Spacer(Modifier.fillMaxWidth().height(20.dp).wholeAtFold())
+            }
+        }
+        compose.waitForIdle()
+        val (top, bottom) = lines.spans.values.single()
+        assertEquals((90 * px).toInt(), top)
+        assertEquals((110 * px).toInt(), bottom)
+        // It crosses the foot at 100 dp, so the page stops above it.
+        assertEquals(top, foldCut(lines.spans.values, (100 * px).toInt()))
+        shown.value = false
+        compose.waitForIdle()
+        assertEquals(0, lines.spans.size)
+    }
+}

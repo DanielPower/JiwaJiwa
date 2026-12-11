@@ -762,7 +762,9 @@ Other features (all shipped):
   today", "Nothing studied today"; #1227, #1250), a link to the Stats page
   (recall, forecast, per-level progress) and Start studying, with the word
   cards due as a badge on the tab; kana are never added in, and while
-  only kana wait it's a dot (app `TabBadge`, #927). Its "Word reviews coming up" and the Stats
+  only kana wait it's a dot (app `TabBadge`, #927). Its page never shows a
+  half line over its button: a line the fold would cut waits below it, under
+  a quiet "More below ↓" (app `FoldColumn`, `wholeAtFold`, #1732). Its "Word reviews coming up" and the Stats
   forecast count every card a day would open with, new English → Japanese
   cards and the budget too, so "48 tomorrow" is tomorrow's queue once
   today's is done (#752). Kana checks aren't in it, as they turn on how you
@@ -1324,8 +1326,9 @@ Story path (Daniel, 2026-10-14; chapters since 2026-10-15; merged into main 2026
   another story's chapter with nothing new, else the one you're on when it has
   no new words and no lesson. With none, the end page keeps Next as its button,
   and Home's Good for today offers "or read Arrival 9 now", so it's never left
-  with nothing to tap (#1639); at the new-word stop its card then leads with the
-  reason, "22 new words is enough for one day.", before any kana check time.
+  with nothing to tap (#1639). At the new-word stop its card leads with the
+  reason, "22 new words is enough for one day.", before any kana check time,
+  with an easy read or without (#1731).
   Home's reviews card at the stop does the same: with no easy read, its quiet
   line is "or read Summer to Snow 11 now", the reviews still leading
   (`NextUp.Review.readOn`, #1700).
