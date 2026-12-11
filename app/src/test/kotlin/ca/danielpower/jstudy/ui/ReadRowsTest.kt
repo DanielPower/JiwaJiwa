@@ -137,6 +137,9 @@ class ReadRowsTest {
         assertEquals("nudge", keys(state)[3])
         val nudge = readRows(state, false, false).filterIsInstance<ReadRow.Nudge>().single()
         assertEquals("A full day's study", nudge.stop?.title)
+        // The meter over it says what the day gave, from the same stop (#1753).
+        val meter = readRows(state, false, false).filterIsInstance<ReadRow.PaceMeter>().single()
+        assertEquals("4 new words today", meter.pace.meterLine(meter.stop))
         assertEquals("The next chapter will keep for tomorrow.", nudge.stop?.nudgeLine)
     }
 
