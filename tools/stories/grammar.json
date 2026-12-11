@@ -342,9 +342,7 @@
     "summary": "～じゃない after a noun or な word is the plain \"isn't\": 最後じゃない, it's not the last. Said with a rise, it asks \"isn't it?\".",
     "parts": [
       ["最後じゃないです。", "It's not my last."],
-      "～じゃない is the negative of だ, the way ～ない is the negative of a verb. With です it's ～じゃないです.",
-      ["コンビニじゃない？", "Isn't that a konbini?"],
-      "As a question, it can follow an い word too: うまいじゃない？, it's good, isn't it?"
+      "～じゃない is the negative of だ, the way ～ない is the negative of a verb. With です it's ～じゃないです."
     ],
     "forms": {
       "head": ["Is", "Isn't", "Wasn't"],
@@ -354,6 +352,8 @@
       ]
     },
     "more": [
+      ["コンビニじゃない？", "Isn't that a konbini?"],
+      "As a question, it can follow an い word too: うまいじゃない？, it's good, isn't it?",
       "An い word's \"not\" is ～くない, not ～じゃない: 寒くない.",
   "With も, ～でもない says \"isn't … either\": 仕事でもない, it isn't work either."
     ]
@@ -385,11 +385,15 @@
     "summary": "～おう / ～よう on a verb is a casual \"let's\": 行こう, let's go. Said about yourself, it's what you've decided: 歌おう, I'll sing.",
     "parts": [
       ["あ…ゲーム、しよう！", "Oh… let's play!"],
+      "る verbs swap る for ～よう. Other verbs change their last sound to the お row and add う.",
+      "Among friends it's how you suggest anything; ～ましょう is the polite version."
+    ],
+    "forms": {"head": ["Verb", "Let's"], "rows": [["行く", "行こう", "go"], ["歌う", "歌おう", "sing"], ["食べる", "食べよう", "eat"], ["する", "しよう", "do"], ["来る", "来よう", "come"]]},
+    "more": [
       "る verbs swap る for ～よう: 食べる, 食べよう. Other verbs change their last sound to the お row and add う: 行く, 行こう; 歌う, 歌おう.",
       ["一緒に歌おう！", "Let's sing together!"],
-      "する and 来る have their own: しよう, 来よう. Among friends it's how you suggest anything; ～ましょう is the polite version."
-    ],
-    "forms": {"head": ["Verb", "Let's"], "rows": [["行く", "行こう", "go"], ["歌う", "歌おう", "sing"], ["食べる", "食べよう", "eat"], ["する", "しよう", "do"], ["来る", "来よう", "come"]]}
+      "する and 来る have their own: しよう, 来よう."
+    ]
   },
   {
     "id": "to-omou", "title": "～と思う / ～と", "title_en": "I think, said", "forms_en": ["I think", "said"], "points": ["to-omou", "to-quote"], "early": true,
@@ -458,12 +462,12 @@
     "summary": "～ましょう is the polite \"let's\": 行きましょう, let's go. ～ませんか invites: 飲みませんか, won't you have some? Add か to ～ましょう for \"shall we?\" or \"shall I?\": 帰りましょうか, shall we head home?",
     "parts": [
       ["じゃあ、一緒に聞きましょう！", "Then let's listen together!"],
-      "ましょう goes on the same stem as ます. It's how polite speakers, staff and strangers suggest doing something together.",
-      ["ソラさんも、一緒に行きませんか？", "Sora, why don't you come too?"],
-      "～ませんか is a negative question, \"won't you…?\", which makes it a soft invitation: it leaves room to say no."
+      "ましょう goes on the same stem as ます. It's how polite speakers, staff and strangers suggest doing something together."
     ],
     "forms": {"head": ["ます", "Let's"], "rows": [["行きます", "行きましょう", "go"], ["食べます", "食べましょう", "eat"]]},
     "more": [
+      ["ソラさんも、一緒に行きませんか？", "Sora, why don't you come too?"],
+      "～ませんか is a negative question, \"won't you…?\", which makes it a soft invitation: it leaves room to say no.",
       ["じゃあ、帰りましょうか。", "Well, shall we head home?"],
       "With か on the end, ～ましょうか asks: shall we, or shall I?",
       "Friends invite with a plain negative question: 行かない？"
@@ -474,11 +478,11 @@
     "summary": "A verb's て form plus ～もいい gives or asks permission: 飲んでもいい, it's okay to drink. Plus ～はいけない, it forbids: うるさくしてはいけない, you mustn't make noise.",
     "parts": [
       ["僕も、コーヒー、飲んでもいいですか？", "Could I have some coffee too?"],
-      "てもいい is \"even if you do, it's fine\". As a question, ～てもいいですか asks \"may I?\", and the answer is often just いいよ. Friends say ～てもいい？",
-      ["夜は、うるさくしてはいけないよね。", "You're not supposed to make noise at night, I know."],
-      "～てはいけない is \"if you do, it won't do\": it isn't allowed. Politely it's ～てはいけません."
+      "てもいい is \"even if you do, it's fine\". As a question, ～てもいいですか asks \"may I?\", and the answer is often just いいよ. Friends say ～てもいい？"
     ],
     "more": [
+      ["夜は、うるさくしてはいけないよね。", "You're not supposed to make noise at night, I know."],
+      "～てはいけない is \"if you do, it won't do\": it isn't allowed. Politely it's ～てはいけません.",
       "Friends often drop the も: 飲んでいい？, can I have some?",
   "After a noun it's でもいい, often just でいい: これでいい, this is fine.",
       "Friends shorten ～ては to ～ちゃ, and say ～ちゃだめ for \"you mustn't\"."
@@ -502,10 +506,8 @@
     "summary": "～える / ～られる on a verb says you can: 歌える, can sing; 出られる, can take part.",
     "parts": [
       ["「ベースを弾いて、歌も歌える！最高！」", "You play bass and you can sing! Amazing!"],
-      "る verbs take ～られる: 出る, 出られる, often just 出れる in speech. Other verbs change their last sound to the え row and add る: 行く, 行ける; 歌う, 歌える.",
-      ["歌えるよ！", "Sure you can!"],
-      "The new verb changes like a る verb: 行けない (can't go), 歌えた (could sing). 来る becomes 来られる (in speech, often 来れる), and する becomes できる, which you know already.",
-      ["明日は行けない。", "I can't go tomorrow."]
+      "る verbs take ～られる: 出る, 出られる, often just 出れる in speech. Other verbs change their last sound to the え row and add る.",
+      "The new verb changes like a る verb: 行けない (can't go), 歌えた (could sing)."
     ],
     "forms": {
       "head": ["Verb", "Can"],
@@ -518,6 +520,10 @@
       ]
     },
     "more": [
+      "る verbs take ～られる: 出る, 出られる, often just 出れる in speech. Other verbs change their last sound to the え row and add る: 行く, 行ける; 歌う, 歌える.",
+      ["歌えるよ！", "Sure you can!"],
+      "来る becomes 来られる (in speech, often 来れる), and する becomes できる, which you know already.",
+      ["明日は行けない。", "I can't go tomorrow."],
       "With this form, what you can do often takes が: ラーメンが食べられる."
     ]
   },
@@ -602,12 +608,12 @@
     "summary": "In conversation, みたい after a noun or a plain verb says it seems so: 雨みたい, sounds like rain. ～そう on an adjective's or a verb's stem says how it looks: 怖そう, she looks scary.",
     "parts": [
       ["雨みたい。", "Sounds like rain."],
-      "みたい is a guess from what you see or hear. It goes straight after a noun, or after the plain form of a verb or adjective: 怒ってるみたい, she seems angry.",
-      ["ユキ、リン、怒ってるみたい…", "Yuki, Rin seems angry…"],
-      ["リンさん、ちょっと怖そう。", "Rin looks a bit scary."],
-      "～そう goes on an adjective with its い dropped (怖い, 怖そう; 楽しい, 楽しそう), or on a verb's stem, for what looks about to happen: いい曲になりそう, it looks like it'll be a good song."
+      "みたい is a guess from what you see or hear. It goes straight after a noun, or after the plain form of a verb or adjective: 怒ってるみたい, she seems angry."
     ],
     "more": [
+      ["ユキ、リン、怒ってるみたい…", "Yuki, Rin seems angry…"],
+      ["リンさん、ちょっと怖そう。", "Rin looks a bit scary."],
+      "～そう goes on an adjective with its い dropped (怖い, 怖そう; 楽しい, 楽しそう), or on a verb's stem, for what looks about to happen: いい曲になりそう, it looks like it'll be a good song.",
       "いい becomes よさそう: it looks good.",
       "Before a noun it's みたいな: 雨みたいな曲, a song like rain. In writing and formal talk it's ～ようだ.",
       "On a verb, ～そう often means \"about to\": 負けそう, about to lose; 終わりそう, about to end."
@@ -618,10 +624,7 @@
     "summary": "～てしまう on a verb says it's done and over, often when you didn't want it, and friends shorten it: 切れてしまった, or 切れちゃった, it went and snapped.",
     "parts": [
       ["切れちゃった。", "It snapped."],
-      "～てしまう shrinks to ～ちゃう: 忘れちゃう. In the past, it's ～ちゃった.",
-      ["歌、忘れちゃった。", "I forgot the song."],
-      "It's often a small \"oops\": it happened, and it can't be undone. It can also just say something's done completely, or can't be helped.",
-      ["私、緊張しちゃう。", "I can't help getting nervous."]
+      "In the past, it's ～ちゃった."
     ],
     "forms": {
       "head": ["て form", "Done, oops"],
@@ -631,6 +634,10 @@
       ]
     },
     "more": [
+      "～てしまう shrinks to ～ちゃう: 忘れちゃう.",
+      ["歌、忘れちゃった。", "I forgot the song."],
+      "It's often a small \"oops\": it happened, and it can't be undone. It can also just say something's done completely, or can't be helped.",
+      ["私、緊張しちゃう。", "I can't help getting nervous."],
       "After a verb whose て form ends in で, ～でしまう shrinks to ～じゃう: 飲んじゃう, 飲んじゃった.",
       "The full てしまう is for writing and polite talk: 切れてしまいました."
     ]
@@ -799,11 +806,11 @@
     "summary": "や lists a few nouns out of more: ビールやコーヒー, beer, coffee and so on. ～たり does the same for things you do: 見たり、飲んだり.",
     "parts": [
       ["日本では、春は、桜を見たり、ビールを飲んだりするよ。", "Spring in Japan is looking at the blossoms, drinking beer, that kind of thing."],
-      "Take a verb's past form (見た, 飲んだ) and add り: 見たり, 飲んだり. Give two or so, then する in whatever form the sentence needs.",
-      ["ビールやコーヒー、買いました！", "I bought beer, coffee and stuff!"],
-      "や joins nouns like と, but と gives the whole list, and や only a few: ビールやコーヒー is those and more."
+      "Take a verb's past form (見た, 飲んだ) and add り: 見たり, 飲んだり. Give two or so, then する in whatever form the sentence needs."
     ],
     "more": [
+      ["ビールやコーヒー、買いました！", "I bought beer, coffee and stuff!"],
+      "や joins nouns like と, but と gives the whole list, and や only a few: ビールやコーヒー is those and more.",
       "Friends often say とか for both: ビールとか、コーヒーとか."
     ]
   },
@@ -856,12 +863,12 @@
     "summary": "ので gives a reason, softer and more formal than ～から: 仕事なので, since I've got work. し adds a reason, hinting at more: 安いし、うまいし, cheap, good.",
     "parts": [
       ["今日は、大学が休みなので、一人で来た。", "The university's closed today, so I came on my own."],
-      "ので goes after a plain verb or adjective: 雨が降っているので, 寒いので. A noun or な word takes な first: 仕事なので, 静かなので. It suits polite explanations and apologies: 仕事があるので、行けません。",
-      ["店長のラーメンは、安いし、うまいし、最高。", "The manager's ramen is cheap, it's good, it's the best."],
-      "し after a plain form lists a reason, and leaves room for more. Two in a row make a case for something.",
-      ["寒いし、もう帰ろう。", "It's cold and all, so let's head home."]
+      "ので goes after a plain verb or adjective: 雨が降っているので, 寒いので. A noun or な word takes な first: 仕事なので, 静かなので. It suits polite explanations and apologies: 仕事があるので、行けません。"
     ],
     "more": [
+      ["店長のラーメンは、安いし、うまいし、最高。", "The manager's ramen is cheap, it's good, it's the best."],
+      "し after a plain form lists a reason, and leaves room for more. Two in a row make a case for something.",
+      ["寒いし、もう帰ろう。", "It's cold and all, so let's head home."],
       "Among friends, ～から is the usual one.",
       "Just one し says \"for one thing\": the rest go unsaid."
     ]
@@ -886,12 +893,12 @@
     "summary": "～ほうがいい gives advice: 寝たほうがいい, you'd better get some sleep. ～すぎる after a stem says too much: 飲みすぎた, I drank too much.",
     "parts": [
       ["病院に、行ったほうがいいよ。", "You should go to the doctor."],
-      "For doing something, the verb before ～ほうがいい is usually past: 行ったほうがいい, you should go. For not doing it, use ～ない: 行かないほうがいい, better not go.",
-      ["夜、ビールを飲みすぎた。", "I drank too much beer last night."],
-      "～すぎる goes on a verb's stem (飲みすぎ, 食べすぎ) or an adjective without its い (高い, 高すぎる; 静か, 静かすぎる), and changes like 食べる: ～すぎた, ～すぎない.",
-      ["このラーメン、熱すぎる。", "This ramen's too hot."]
+      "For doing something, the verb before ～ほうがいい is usually past: 行ったほうがいい, you should go. For not doing it, use ～ない: 行かないほうがいい, better not go."
     ],
     "more": [
+      ["夜、ビールを飲みすぎた。", "I drank too much beer last night."],
+      "～すぎる goes on a verb's stem (飲みすぎ, 食べすぎ) or an adjective without its い (高い, 高すぎる; 静か, 静かすぎる), and changes like 食べる: ～すぎた, ～すぎない.",
+      ["このラーメン、熱すぎる。", "This ramen's too hot."],
       "It's the ～ほう of のほうが: of the two ways, this one's better.",
       "Its stem works as a noun on its own: 飲みすぎ, too much drinking; 練習しすぎ, too much practice."
     ]
