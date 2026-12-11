@@ -148,8 +148,10 @@ class SenseNotesTest {
                 1294330L to "wife (usually my own)", // 妻
                 1179330L to "wife (usually someone else's)", // 奥さん
                 1396860L to "grandmother (usually my own)", // 祖母
-                1002330L to "grandmother (usually someone else's)", // おばあさん
+                1002330L to "grandmother (also: old woman)", // おばあさん
                 1002320L to "grandfather (also: old man)", // おじいさん
+                2009460L to "granny; grandma", // おばあちゃん
+                2009465L to "gran (rougher, casual)", // ばあちゃん
             )
             for ((id, front) in fronts) assertEquals(front, tools.cardQuestion(id), "word $id")
         }

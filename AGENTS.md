@@ -287,9 +287,10 @@ Study and scheduling:
   いただきます "thank you (said before eating)".
   Family words in the library's stories say whose relative they mean too
   (#1738): 息子 "son (usually my own)", 息子さん "son (someone else's)", the
-  same for 娘 and 娘さん; 妻 and 奥さん, 祖母 and おばあさん "(usually my own)"
-  and "(usually someone else's)"; and おじいさん, with no 祖父, "grandfather
-  (also: old man)".
+  same for 娘 and 娘さん; 妻 "wife (usually my own)", 奥さん "(usually someone
+  else's)"; 祖母 "grandmother (usually my own)", おばあさん "(also: old
+  woman)", as おじいさん is "grandfather (also: old man)"; and おばあちゃん
+  "granny; grandma", ばあちゃん "gran (rougher, casual)".
   Every foundation card leads with one plain meaning (#1656, `SenseNotes`,
   where a note may be left out): the word a learner would say (曲 "song (a
   piece of music)", 新しい "new", 寂しい "lonely", not the dictionary's
