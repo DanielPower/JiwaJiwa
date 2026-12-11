@@ -15,6 +15,8 @@ internal object SavedKeys {
     const val ROLLOVER_HOUR = "rollover_hour"
     const val AHEAD_DAY = "ahead_day"
     const val AHEAD_EXTRA = "ahead_extra"
+    /** When Study more was last tapped (`StudyAhead.at`, #1730). */
+    const val AHEAD_AT = "ahead_at"
 
     /** "day:room": what the day's review budget left for the level fill when the day began (`Repository.budgetRoom`). */
     const val REVIEW_BUDGET = "review_budget"

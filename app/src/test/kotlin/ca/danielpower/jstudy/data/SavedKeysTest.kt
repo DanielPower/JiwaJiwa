@@ -18,6 +18,7 @@ class SavedKeysTest {
         "ROLLOVER_HOUR" to "rollover_hour",
         "AHEAD_DAY" to "ahead_day",
         "AHEAD_EXTRA" to "ahead_extra",
+        "AHEAD_AT" to "ahead_at",
         "REVIEW_BUDGET" to "review_budget",
         "READ_LEVEL" to "read_level",
         "LEVEL_WORDS" to "level_words",

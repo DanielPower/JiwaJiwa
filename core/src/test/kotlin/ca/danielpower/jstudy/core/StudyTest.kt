@@ -132,6 +132,21 @@ class StudyTest {
     }
 
     @Test
+    fun `study more brings in production cards unlocked before it, not ones its own sitting unlocks`() {
+        val tap = at("2026-10-10T20:00")
+        val today = clock.dayOf(tap)
+        val due = reviewer.productionDue(tap)
+        val limits = DailyLimits.of(StudySettings(), StudyAhead().studyMore(today, tap), clock, tap + 60_000, newIntroducedToday = 0, reviewsDoneToday = 0)
+        assertTrue(limits.isNewDue(due, unlockedAt = tap - 60_000), "unlocked before the tap")
+        assertFalse(limits.isNewDue(due, unlockedAt = tap + 30_000), "unlocked in its sitting waits for the rollover (#1730)")
+        assertTrue(limits.isNewDue(at("2026-10-10T04:00"), unlockedAt = tap + 30_000), "due today is due whenever it was unlocked")
+        val again = DailyLimits.of(StudySettings(), StudyAhead().studyMore(today, tap).studyMore(today, tap + 120_000), clock, tap + 180_000, 0, 0)
+        assertTrue(again.isNewDue(due, unlockedAt = tap + 30_000), "the next Study more brings it in")
+        val unknown = DailyLimits.of(StudySettings(), StudyAhead(today, 1), clock, tap, 0, 0)
+        assertTrue(unknown.isNewDue(due, unlockedAt = tap + 30_000), "a tap saved before its time was kept brings in every one, as before")
+    }
+
+    @Test
     fun `study more pulls schedules a day forward and adds a day of new cards, for that day only`() {
         val settings = StudySettings(newPerDay = 10, reviewCap = 200)
         val now = at("2026-10-10T20:00")

@@ -201,6 +201,7 @@ class Repository internal constructor(
     private fun ahead(): StudyAhead = StudyAhead(
         day = store.getValue(SavedKeys.AHEAD_DAY)?.toLongOrNull() ?: 0,
         extraDaysToday = store.getValue(SavedKeys.AHEAD_EXTRA)?.toIntOrNull() ?: 0,
+        at = store.getValue(SavedKeys.AHEAD_AT)?.toLongOrNull() ?: Long.MAX_VALUE,
     )
 
     private fun saveAhead(a: StudyAhead) {
@@ -208,6 +209,7 @@ class Repository internal constructor(
             mapOf(
                 SavedKeys.AHEAD_DAY to a.day.toString(),
                 SavedKeys.AHEAD_EXTRA to a.extraDaysToday.toString(),
+                SavedKeys.AHEAD_AT to a.at.toString(),
             ),
         )
     }
@@ -325,7 +327,7 @@ class Repository internal constructor(
             "SELECT COUNT(*) FROM card WHERE ${newProduction(filled)}",
             CardState.NEW.value,
             Direction.PRODUCTION.value,
-            limits.newDueBefore,
+            *newDueArgs(limits).toTypedArray(),
         )
         val storyWaiting = newWaiting(false)
         val story = minOf(limits.newCards, storyWaiting)
@@ -369,7 +371,7 @@ class Repository internal constructor(
         // filled-in words' under their own cap and the budget.
         fun newWords(filled: Boolean, limit: Int) = store.cards(
             newProduction(filled),
-            arrayOf(CardState.NEW.value.toString(), Direction.PRODUCTION.value.toString(), limits.newDueBefore.toString()),
+            arrayOf(CardState.NEW.value.toString(), Direction.PRODUCTION.value.toString(), *newDueArgs(limits).map(Long::toString).toTypedArray()),
             "sort_key, id",
             limit,
         )
@@ -618,7 +620,7 @@ class Repository internal constructor(
     fun studyMore(now: Long) {
         store.writing {
             val clock = clock()
-            saveAhead(ahead().studyMore(clock.dayOf(now)))
+            saveAhead(ahead().studyMore(clock.dayOf(now), now))
         }
     }
 
@@ -627,7 +629,7 @@ class Repository internal constructor(
         val settings = settings()
         val clock = clock(settings)
         // Only unlocked production cards are new in reviews.
-        return queue(settings, clock, now, ahead().studyMore(clock.dayOf(now))).newCards > 0
+        return queue(settings, clock, now, ahead().studyMore(clock.dayOf(now), now)).newCards > 0
     }
 
     // ------------------------------------------------------------ dictionary
@@ -1871,7 +1873,7 @@ class Repository internal constructor(
                 val day = if (limits.isDue(c.dueAt, c.lastReviewAt)) 0 else (clock.dayOf(c.dueAt) - today).toInt().coerceIn(1, days - 1)
                 (if (c.fill) fill else reviews)[day]++
             } else {
-                val day = if (c.dueAt < limits.newDueBefore) 0 else (clock.dayOf(c.dueAt) - today).toInt().coerceIn(1, days - 1)
+                val day = if (limits.isNewDue(c.dueAt, c.unlockedAt)) 0 else (clock.dayOf(c.dueAt) - today).toInt().coerceIn(1, days - 1)
                 (if (c.fill) fillNew else story)[day]++
             }
         }
@@ -1960,6 +1962,11 @@ class Repository internal constructor(
     private fun reviewDueArgs(limits: DailyLimits) =
         listOf(limits.endOfToday, limits.reviewDueBefore, limits.answeredSince)
 
+    /** [NEW_DUE]'s arguments, as [DailyLimits.isNewDue] reads them: unlocked before, in whole seconds, rounded up. */
+    private fun newDueArgs(limits: DailyLimits) = limits.unlockedBefore.let { at ->
+        listOf(limits.endOfToday, limits.newDueBefore, at / 1000 + if (at % 1000 != 0L) 1 else 0)
+    }
+
     companion object {
         /**
          * Review cards not suspended that are the level fill's first reviews ([ProgressStore.FILL_FIRST]),
@@ -1973,10 +1980,10 @@ class Repository internal constructor(
 
         /**
          * An unlocked English → Japanese card waiting, a [filled] word's or a story word's: args its
-         * state, direction and the instant it's due before.
+         * state, direction and [newDueArgs].
          */
         private fun newProduction(filled: Boolean) =
-            "state = ? AND direction = ? AND due_at < ? AND suspended = 0 AND NOT ${ProgressStore.FILL_KNOWN} AND ${if (filled) "" else "NOT "}$FILLED"
+            "state = ? AND direction = ? AND $NEW_DUE AND suspended = 0 AND NOT ${ProgressStore.FILL_KNOWN} AND ${if (filled) "" else "NOT "}$FILLED"
 
 
         /** Set once you've tapped a word in a story yourself ([showsTapIntro]); see [SavedKeys.WORD_TAPPED]. */
@@ -1988,6 +1995,9 @@ class Repository internal constructor(
 
         /** [LevelFill.fillKey], where tests ask for it. */
         internal fun fillKey(level: Int, dictionary: String) = LevelFill.fillKey(level, dictionary)
+
+        /** [DailyLimits.isNewDue] in SQL: a card's sort key is when it was unlocked, in seconds ([newDueArgs]). */
+        private const val NEW_DUE = "(due_at < ? OR (due_at < ? AND sort_key < ?))"
 
         /** DailyLimits.isDue in SQL. */
         private const val REVIEW_DUE =

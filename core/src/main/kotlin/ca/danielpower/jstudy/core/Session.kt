@@ -428,11 +428,17 @@ data class StudyAhead(
     /** Study day [extraDaysToday] belongs to. */
     val day: Long = 0,
     val extraDaysToday: Int = 0,
+    /**
+     * When Study more was last tapped. It brings in English → Japanese cards unlocked before then, not ones its own
+     * sitting unlocks, which wait for the rollover as any sitting's do (#116), so "Done for now" isn't followed at once
+     * by "Review 6 due" (#1730). Unknown (saved before it was kept), it brings in every one, as it did.
+     */
+    val at: Long = Long.MAX_VALUE,
 ) {
     /** Days Study more has pulled [today]'s schedules ahead, and the days' worth of new cards it adds: none on another day. */
     fun extraOn(today: Long) = if (day == today) extraDaysToday else 0
 
-    fun studyMore(today: Long) = StudyAhead(today, extraOn(today) + 1)
+    fun studyMore(today: Long, now: Long = Long.MAX_VALUE) = StudyAhead(today, extraOn(today) + 1, now)
 }
 
 /** What today's queue may contain. */
@@ -457,7 +463,13 @@ data class DailyLimits(
      * unlocked today waits for the rollover, so "Done for today" stays true.
      */
     val newDueBefore: Long = endOfToday,
+    /** Study more brings in only cards unlocked before this, when it was last tapped ([StudyAhead.at]). */
+    val unlockedBefore: Long = Long.MAX_VALUE,
 ) {
+    /** Whether an unlocked English → Japanese card first due at [dueAt], unlocked at [unlockedAt], is in today's queue. */
+    fun isNewDue(dueAt: Long, unlockedAt: Long): Boolean =
+        dueAt < endOfToday || (dueAt < newDueBefore && unlockedAt < unlockedBefore)
+
     /** Whether a review card due at [dueAt], last answered at [lastReviewAt], is in today's queue. */
     fun isDue(dueAt: Long, lastReviewAt: Long?): Boolean =
         dueAt < endOfToday || (dueAt < reviewDueBefore && (lastReviewAt == null || lastReviewAt < answeredSince))
@@ -483,6 +495,7 @@ data class DailyLimits(
                 answeredSince = clock.startOf(today),
                 endOfToday = clock.startOf(today + 1),
                 newDueBefore = clock.startOf(today + days),
+                unlockedBefore = ahead.at,
             )
         }
     }
