@@ -1,6 +1,7 @@
 {
   "title": "Not going home",
   "plot": "The night before the game comes out, the flying bug is back; Kenta stays to fix it with Tanaka-san, and she smiles.",
+  "senses": {"戻る": 2},
   "paragraphs": [
     [["夏だ。", "Summer."], ["新しいゲームが出る前の夜だ。", "The night before the new game comes out.", {"senses": {"出る": "to be published"}}]],
     [["会社には、ケンタと田中さんがいる。", "Kenta and Tanaka are at the office."]],
@@ -9,7 +10,7 @@
     [["ケンタ|「このキャラ、また空に飛びます。」", "\"This character is flying off into the sky again.\""], ["田中|「…問題ですね。」", "\"…That is a problem.\""]],
     [["田中|「ケンタさん、ご飯は食べましたか？」", "\"Kenta, have you eaten?\""], ["ケンタ|「…まだです。」", "\"…Not yet.\""]],
     [["田中|「食べないで仕事をしてはいけません。コンビニに、ご飯を買いに行きましょう。」", "\"You mustn't work without eating. Let's go get something at the konbini.\""]],
-    [["コンビニのラーメンを食べた。", "They ate konbini ramen."], ["田中|「…おいしいですね。」", "\"…It's good.\""], ["ケンタ|「おいしいです。」", "\"It is.\""]],
+    [["会社に戻って、コンビニのラーメンを食べた。", "Back at the office, they ate konbini ramen."], ["田中|「…おいしいですね。」", "\"…It's good.\""], ["ケンタ|「おいしいです。」", "\"It is.\""]],
     [["田中|「ケンタさんは、帰ってもいいですよ。」", "\"You can go home, Kenta.\""]],
     [["ケンタ|「帰りません。」", "\"I'm not going home.\""], ["ケンタ|「一緒にやりましょう。」", "\"Let's do it together.\""]],
     [["田中さんは、ちょっとケンタを見た。", "Tanaka looked at Kenta for a moment."], ["田中|「…ありがとうございます。」", "\"…Thank you.\""]],

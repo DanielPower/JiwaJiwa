@@ -1,21 +1,25 @@
 {
   "title": "Lunch",
-  "plot": "Tanaka-san invites Kenta to lunch, and it turns out she plays games every night too.",
-  "senses": {"今度": 2, "戻る": 2},
+  "plot": "A big bundle on Tanaka-san's desk turns out to be her lunch; she notices Kenta has forgotten his again, shares hers, and it turns out she plays games every night too.",
+  "senses": {"今度": 2},
   "paragraphs": [
+    [["朝だ。", "Morning."], ["田中さんは、電話中だ。", "Tanaka's on the phone."]],
+    [["田中さんの机に、荷物がある。", "There's a bundle on Tanaka's desk."], ["ちょっと大きい。", "A fairly big one."]],
+    [["電話が終わった。", "The call ended."]],
+    [["ケンタ|「田中さん、これは何ですか？」", "\"Tanaka-san, what's this?\""]],
+    [["田中|「触ってはいけません。」", "\"You must not touch that.\""]],
+    [["ケンタ|「…新しいゲームですか？」", "\"…Is it the new game?\""]],
+    [["田中|「私の、お昼です。」", "\"It's my lunch.\""], ["ケンタ|「お昼…」", "\"Lunch…\""]],
     [["お昼だ。", "Lunchtime."], ["ケンタは、まだゲームをしている。", "Kenta's still playing the game."]],
-    [["田中|「ケンタさん、お昼、一緒に食べに行きませんか？」", "\"Kenta, would you like to go out for lunch together?\""]],
-    [["ケンタ|「あ…はい！行きます！」", "\"Oh… yes! I'd love to!\""]],
-    [["田中|「ラーメンは好きですか？」", "\"Do you like ramen?\""], ["ケンタ|「好きです！」", "\"I do!\""]],
-    [["田中|「じゃあ、行きましょう。」", "\"Then let's go.\""]],
-    [["会社の外に、ラーメン屋がある。", "There's a ramen shop outside the office."]],
-    [["田中|「私は、いつもここで食べています。」", "\"I always eat here.\""]],
-    [["ラーメンが来た。", "The ramen came."]],
+    [["田中|「ケンタさん、お昼ですよ。」", "\"Kenta, it's lunchtime.\""], ["ケンタ|「あ…お昼、忘れました。」", "\"Oh… I forgot my lunch.\""]],
+    [["田中|「また、ですか。」", "\"Again?\""], ["ケンタ|「…すみません。」", "\"…Sorry.\""]],
+    [["田中さんのお昼は、本当に大きい。", "Tanaka's lunch really is big."]],
+    [["田中|「ケンタさん、卵、食べませんか？」", "\"Kenta, would you like an egg?\""], ["ケンタ|「…食べてもいいんですか？」", "\"…I'm allowed?\""]],
+    [["田中|「触ってはいけません。でも、食べてもいいですよ。」", "\"No touching. But eating is fine.\""], ["ケンタ|「…おいしいです！」", "\"…It's good!\""]],
     [["ケンタ|「田中さんは、ゲーム、好きですか？」", "\"Do you like games, Tanaka-san?\""], ["田中|「好きですよ。」", "\"I do.\""]],
     [["田中|「夜は、いつもゲームをしています。」", "\"I always play games at night.\""], ["ケンタ|「僕もです！」", "\"Me too!\""]],
     [["ケンタ|「今度、一緒にやりませんか？」", "\"Want to play together sometime?\""], ["田中|「いいですね。」", "\"That sounds nice.\""]],
-    [["田中|「でも、今は仕事です。」", "\"But right now, it's work.\""], ["田中|「会社に戻りましょうか。」", "\"Shall we head back to the office?\""]],
-    [["ケンタ|「はい！」", "\"Okay!\""]],
-    [["ケンタは、今度が楽しみだ。", "Kenta's looking forward to next time."]]
+    [["田中|「でも、今は仕事です。」", "\"But right now, it's work.\""], ["田中|「明日も、お昼は一緒に食べましょう。」", "\"And tomorrow, let's have lunch together too.\""]],
+    [["ケンタ|「はい！」", "\"Okay!\""]]
   ]
 }
