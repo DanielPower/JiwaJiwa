@@ -10,7 +10,11 @@ import org.json.JSONObject
 class RenshuuException(message: String) : Exception(message)
 
 /** Reads your studied vocabulary from the Renshuu API (https://api.renshuu.org/docs/). */
-class RenshuuClient(private val apiKey: String) {
+class RenshuuClient(
+    private val apiKey: String,
+    /** How a request is opened; a test answers in Renshuu's place. */
+    private val open: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
+) {
 
     /**
      * Every vocabulary word you've studied, with its mastery. [onPage] is
@@ -41,7 +45,7 @@ class RenshuuClient(private val apiKey: String) {
 
     private fun get(path: String): JSONObject {
         val connection = try {
-            (URL(BASE + path).openConnection() as HttpURLConnection).apply {
+            open(URL(BASE + path)).apply {
                 connectTimeout = TIMEOUT_MS
                 readTimeout = TIMEOUT_MS
                 setRequestProperty("Authorization", "Bearer $apiKey")
