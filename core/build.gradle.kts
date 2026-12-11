@@ -50,6 +50,16 @@ tasks.register<JavaExec>("stories") {
     args(rootDir, findProperty("chapter")?.toString().orEmpty())
 }
 
+// Plans a long chapter's split at a scene break (#1747): each place it could break, each part's minutes at a
+// beginner's pace, running and new words, lesson, and the story check's rules a part would fail. Needs the dictionary built.
+tasks.register<JavaExec>("splitPlan") {
+    group = "stories"
+    description = "Lists where a chapter could split and what each part would be (-Pchapter=story/slug, and -Pat=5,12 for given breaks). Needs the dictionary built."
+    classpath = stories.runtimeClasspath
+    mainClass.set("ca.danielpower.jstudy.core.SplitPlanKt")
+    args(rootDir, findProperty("chapter")?.toString().orEmpty(), findProperty("at")?.toString().orEmpty())
+}
+
 // The stories' vocabulary coverage, by JLPT level and where it's met, as one CSV row with its header
 // (build/reports/coverage/coverage.csv), for the coverage chart CI publishes (#1046). Needs the dictionary built.
 tasks.register<JavaExec>("coverage") {

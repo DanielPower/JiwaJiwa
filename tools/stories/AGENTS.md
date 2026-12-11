@@ -22,7 +22,7 @@ has no tokenizer of its own: what the check passes is exactly what it shows.
 | `names.json` | What each name in the stories is, in a line, shown when it's tapped: `{"成田": "Narita, Tokyo's main international airport"}`. Places, sounds written as names (ボン), titles after a name (さん) and so on; the cast say what they are by the `about` of the chapter that introduces them, capitalized. The check fails on a name with no line here (numbers in digits need none), and on a line for a name no story has. |
 | `voices.json` | The Fish Audio voices the stories are recorded in: `model`, the usual `narrator`, each of the `cast` by name, and `labels`, a voice for each kind (`woman`, `man`, `child`) for unnamed speakers. A blank id isn't recorded; the phone reads those lines. Someone new to the cast gets an entry here, and a row in `VOICES.md`, which says whether each voice is a Fish official or a community voice (community voices must be re-cast or get Fish's written OK before launch, DAN-50). Changing a voice records all of its lines again. |
 | `pairs.json` | Transitive and intransitive verbs the dictionary glosses alike, so an English → Japanese card would take either (#544): 起こす is "to wake; to wake up", 起きる "to wake up". Each pair is two verbs, as the dictionary writes them (with the reading in brackets where the stories have two words written so: `開く (あく)`), each `null` or the English its cards show in place of the dictionary's, with the sense it rewords, counting from 1: `{"起こす": {"sense": 2, "en": "to wake (someone) up"}, "起きる": null}`. See "Conventions" below. |
-| `series/<id>/<slug>.json` | One chapter each, named by its slug (lowercase words joined by hyphens, usually from its title: `trash-day.json`): `title`, a one-line `plot`, optional `topic` (a word topic it teaches: counting or これ / それ only, see "Writing a grammar lesson"), optional `leads` (the line a lesson opens with before this chapter, `{"tara": "もし勝ったら、どうする？"}`, in place of the one the tools pick), `meets` (people it introduces, `{"name", "about", "voice", "pitch"}`: `voice` is `woman`, `man` or `child`, and the optional `pitch` (about 0.85 to 1.15) sets them apart from others of their kind, since phones have only a few Japanese voices; the same person keeps the same voice wherever they're met; in a library story, someone met before its `from` is met again with `"cameo": true`, see "Library stories"; someone the story's `premise` introduces is met in its first chapter with `"premise": true`, so no end page calls them a new face), `readings`, `entries` and `senses` (see below), and `paragraphs`, each a list of `[Japanese sentence, English]` (optionally with a third part, the line's own `{"senses": …}`, see below), or a note (`{"note": "English…"}`) between two of them. Its id is the story's id and its slug (`share-house/trash-day`), which saved progress uses. To add or move a chapter, add its file and put its slug where it goes in `chapters`; never rename a slug or delete a chapter people may have read. |
+| `series/<id>/<slug>.json` | One chapter each, named by its slug (lowercase words joined by hyphens, usually from its title: `trash-day.json`): `title`, a one-line `plot`, optional `topic` (a word topic it teaches: counting or これ / それ only, see "Writing a grammar lesson"), optional `leads` (the line a lesson opens with before this chapter, `{"tara": "もし勝ったら、どうする？"}`, in place of the one the tools pick), `meets` (people it introduces, `{"name", "about", "voice", "pitch"}`: `voice` is `woman`, `man` or `child`, and the optional `pitch` (about 0.85 to 1.15) sets them apart from others of their kind, since phones have only a few Japanese voices; the same person keeps the same voice wherever they're met; in a library story, someone met before its `from` is met again with `"cameo": true`, see "Library stories"; someone the story's `premise` introduces is met in its first chapter with `"premise": true`, so no end page calls them a new face), `readings`, `entries` and `senses` (see below), an optional `split_from` (on a later part of a chapter split in two or more: the slug of the chapter it came out of, see "Splitting a long chapter"), and `paragraphs`, each a list of `[Japanese sentence, English]` (optionally with a third part, the line's own `{"senses": …}`, see below), or a note (`{"note": "English…"}`) between two of them. Its id is the story's id and its slug (`share-house/trash-day`), which saved progress uses. To add or move a chapter, add its file and put its slug where it goes in `chapters`; never rename a slug or delete a chapter people may have read (the Guard pull request check fails a deleted or renamed chapter file unless the description has a line starting `Removes chapters:` saying why). |
 | `plan.json` | The zero-to-N5 plan the check holds the foundation to: see "The zero-to-N5 plan" below. |
 | `PLAN.md` | The approved plan for the stories being written next: grammar topics in order, and each story's cast and outline. |
 
@@ -546,6 +546,57 @@ alone is five. Don't add to the list.
 
 Every story is held to this, the old side stories too (#705). Each story's
 summary says which kana each chapter introduces.
+
+## Splitting a long chapter
+
+A foundation chapter a from-zero beginner takes over 12 minutes to read is a
+warning (`chapter-long`): at 1.2 s a character and 10 s a page, each page set
+as `StoryLayoutTest` sets it at text size 26 and system text 1.0
+(core `ChapterTime`; JWJ Student's pace, the walk's `WalkPace.BEGINNER`).
+`:core:stories` ends its warnings with the count and the longest. Split one
+at a scene break, a story at a time (#1747):
+
+1. Plan the breaks: `./gradlew -PcoreOnly=true :core:splitPlan
+   -Pchapter=yukis-song/the-box` lists every place the chapter could break
+   in two, each part's minutes, running words and new words of those
+   allowed, the lesson it brings in, and the rules a part would fail
+   (`walk-short`, `walk-allowance`, `walk-topics`, `walk-topics-adjacent`,
+   a lesson's notes over its budget), read on the story's walk as the check
+   reads it; ✓ marks a break whose parts pass at 12 minutes or under.
+   `-Pat=24` (or `-Pat=12,30` for three parts) gives one split's details.
+   It reads the chapter as written now: split the chapters before it first,
+   as shorter chapters before it lower the median `walk-short` measures.
+2. The first part keeps the chapter's file and slug, so saved progress
+   keeps it. Each later part is a new file with a new slug, listed right
+   after it in `chapters`, in order, and names it: `"split_from": "the-box"`.
+3. Move each `meets`, `leads`, `senses`, `readings` and `entries` pin to the
+   part with its words or people, and give each part its own `title` and
+   `plot`.
+4. Whatever named the whole chapter as where something starts or ends names
+   its last part: a library story's `from`, a checkpoint in
+   `stories.json`'s `points`, a story's `after`.
+5. Run `:core:stories` and `:core:test`.
+
+What the check catches (the `split-*` rules, once parts name `split_from`):
+a part not right after its chapter or out of order, or naming a chapter
+that isn't there or is in another story (`split-from`); a library story's
+`from`, a checkpoint, an `after` or `plan.json` naming a split chapter's
+first part, which moves where a story starts or ends (`split-ref`); a
+`readings` pin a part needs but another part kept, as a chapter's readings
+hold only in it (`split-reading`); a part that `meets` someone who's only
+in another part (`split-meets`). The rest is derived from the text and
+already checked: ids and order (a slug listed twice, or a file not listed,
+fails the build), new words, lessons and kana against each part's
+allowance, someone speaking before they're met, pins whose word left the
+chapter, a lesson's notes against its chapter's length. Furigana fades by
+reading, so a split changes nothing to keep in step by hand.
+
+Still by hand: choosing the breaks, titles and plots, word swaps that get a
+part under its allowance, `"split_from"` itself, and prose elsewhere that
+counts chapters or names one by number ("Yuki's Song 8" in AGENTS.md, a
+test's comment). A learner who had read past a split chapter sees its later
+parts once as new chapters (`AddedChapters`) and reads them again; nothing
+credits them yet.
 
 ## Writing a grammar lesson
 

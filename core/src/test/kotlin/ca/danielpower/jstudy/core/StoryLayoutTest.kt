@@ -37,27 +37,16 @@ class StoryLayoutTest {
         return to[i] + (sp - from[i]) / (from[i + 1] - from[i]) * (to[i + 1] - to[i])
     }
 
-    /**
-     * A phone's reading area in dp: the emulator's 411 wide less PAGE_PADDING_H on each
-     * side and the 2dp spare, as StoryPages takes it, and about the height of its page.
-     */
-    private val width = 411f - 2 * 24f - 2f
-    private val height = 640f
+    // The page and its numbers are ChapterTime's, which the long-chapter warning and the split planner time.
+    private val width = ChapterTime.WIDTH
+    private val height = ChapterTime.HEIGHT
+    private val rubyRatio = ChapterTime.RUBY_RATIO
+    private val nameRatio = ChapterTime.NAME_RATIO
+    private val nameGap = ChapterTime.NAME_GAP
+    private val pagePadding = ChapterTime.PAGE_PADDING
+    private val paragraphGap = ChapterTime.PARAGRAPH_GAP
 
-    /** RUBY_RATIO. */
-    private val rubyRatio = 10f / 22f
-
-    /** NAME_RATIO and NAME_GAP: a speaker's name, and the space after it, in ems. */
-    private val nameRatio = 0.7f
-    private val nameGap = 0.25f
-
-    /** PAGE_PADDING (vertical pages, and above and below horizontal ones) and PARAGRAPH_GAP. */
-    private val pagePadding = 16f
-    private val paragraphGap = 16f
-
-    private fun charWidth(c: Int, em: Float) = if (c < 0x2000 || c in 0xff61..0xff9f) em * 0.55f else em
-
-    private fun textWidth(text: String, em: Float) = text.codePoints().toArray().sumOf { charWidth(it, em).toDouble() }.toFloat()
+    private fun textWidth(text: String, em: Float) = ChapterTime.textWidth(text, em)
 
     private fun starts(text: String) = text.isNotEmpty() && !Kinsoku.mayBreak("", text)
 
@@ -88,13 +77,7 @@ class StoryLayoutTest {
 
     /** The first line or page that starts with closing punctuation, as the horizontal reader sets it. */
     private fun horizontal(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, em: Float, ruby: Boolean, where: String): String? {
-        val flows = paragraphs.map { words ->
-            words.mapIndexed { i, word ->
-                val boxes = boxes(word, em, ruby)
-                val after = RubyFit.after(words.getOrNull(i + 1)?.let { boxes(it, em, ruby).firstOrNull() })
-                FlowWord(word.surface, RubyFit.places(boxes, em, after).sumOf { it.width.toDouble() }.toFloat(), overhang = RubyFit.overhang(boxes, em, after))
-            }
-        }
+        val flows = ChapterTime.flows(paragraphs, em, ruby)
         val columns = Speech.columns(speakers.take(paragraphs.size), Speech.longestName(width)) { textWidth(it, em * nameRatio) + em * nameGap }
         val spoken = flows.mapIndexed { p, flow -> HorizontalText.spoken(flow, width, columns.getOrNull(p) ?: 0f, em, margin = 24f) }
         for ((p, set) in spoken.withIndex()) {
@@ -106,8 +89,7 @@ class StoryLayoutTest {
             if (n == 0 || line.isEmpty() || !starts(flows[p][line.first].text) || nothingToCarry(flows[p], paragraph[n - 1])) continue
             return "a line starts with ${text(flows[p], line)}: " + paragraph.joinToString(" / ") { text(flows[p], it) }
         }
-        // RUBY_LINE and TEXT_LINE.
-        val lineHeight = em * rubyRatio * 1.2f + em * 1.5f
+        val lineHeight = ChapterTime.lineHeight(em)
         HorizontalText.pages(flows, lines, lineHeight, paragraphGap, height).forEachIndexed { k, page ->
             val first = page.firstOrNull { !it.words.isEmpty() } ?: return@forEachIndexed
             // A paragraph may open with …; only a page breaking one may not.
@@ -144,10 +126,7 @@ class StoryLayoutTest {
         return (line.first + 1..end).none { Kinsoku.mayBreak(flow[it - 1].text, flow[it].text) }
     }
 
-    private fun boxes(word: ReadingWord, em: Float, ruby: Boolean) = word.ruby.map { part ->
-        val reading = part.ruby?.takeIf { ruby }
-        RubyBox(textWidth(part.base, em), reading?.let { it.codePointCount(0, it.length) * em * rubyRatio } ?: 0f, bare = part.ruby == null)
-    }
+    private fun boxes(word: ReadingWord, em: Float, ruby: Boolean) = ChapterTime.boxes(word, em, ruby)
 
     /** The first column or page that starts with closing punctuation, as the vertical reader sets it. */
     private fun vertical(paragraphs: List<List<ReadingWord>>, speakers: List<String?>, em: Float, ruby: Boolean): String? {
