@@ -119,6 +119,11 @@ data class StoryReading(
     val notes: Map<Int, List<List<LessonPiece>>> = emptyMap(),
     /** The Japanese in a chapter's notes, read ([Lessons.noteRuns]), so it shows furigana and romaji as the story does. */
     val noteRuns: List<List<ReadingWord>> = emptyList(),
+    /**
+     * The Japanese in the note and example of each grammar point the text's words carry, by point id, read
+     * ([Lessons.pointRuns]): the word pane's grammar card shows them with furigana and romaji as the story does (#1693).
+     */
+    val pointRuns: Map<String, List<List<ReadingWord>>> = emptyMap(),
     /** The `kana_notes` change to save once this chapter is opened ([Repository.saveKanaNotes]), or null when it's current. */
     val kanaNotes: KanaNotesSave? = null,
     /** The saved page of the grammar topic each grammar point belongs to, by point id. */

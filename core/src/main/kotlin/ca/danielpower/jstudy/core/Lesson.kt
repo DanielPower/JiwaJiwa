@@ -195,6 +195,26 @@ object Lessons {
     fun notesId(story: PathStory) = story.id + "/notes"
 
     /**
+     * A grammar point's note, as the word pane's grammar card shows it, cut into English and Japanese as a chapter's
+     * notes are ([notes]), so its Japanese shows furigana and romaji as the story's does (#1693). Its runs are numbered
+     * from 0, and its example is the run after them ([pointRuns]).
+     */
+    fun pointNote(point: GrammarPoint): List<LessonPiece> = pieces(point.note, 0).fold(ArrayList<LessonPiece>()) { out, piece ->
+        // A kana named as itself (Written を but read お) is English: one piece with the English around it, so its
+        // line breaks between words as text does.
+        val last = out.lastOrNull()
+        if (piece is LessonPiece.English && last is LessonPiece.English) out[out.size - 1] = LessonPiece.English(last.text + piece.text) else out += piece
+        out
+    }
+
+    /** Every run of Japanese in [point]'s note, numbered as [pointNote] numbers them, then its example. */
+    fun pointRuns(point: GrammarPoint): List<String> =
+        pointNote(point).filterIsInstance<LessonPiece.Japanese>().map { it.text } + point.example
+
+    /** The id the story tools give [point]'s runs, read: all of them in one small file, read once a grammar card needs one. */
+    fun pointId(point: GrammarPoint) = "_points/" + point.id
+
+    /**
      * Readings written in brackets after a word in a note, 母 (はは): the app
      * shows a word's reading itself. A kana named as a sound (ends in い) isn't one.
      */

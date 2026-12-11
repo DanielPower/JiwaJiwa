@@ -959,7 +959,10 @@ shows the page with that word too, and never the stamp unless you were on it
   conjugation line ("食べたい: ～たい want to ›"), each opening the point in
   the pane with a back link, followed by any conjugation label no point
   explains ("· past" in 切れちゃった); Daniel picked this over tabs,
-  2026-10-17. The meaning opens in a
+  2026-10-17. A grammar point's example, and the Japanese in its note, have
+  furigana and romaji as the reader gives them you (#1693): read by the
+  story tools (`Lessons.pointRuns`, `_points` in `stories/read/`), drawn as
+  a chapter's note is, the example breaking between words. The meaning opens in a
   pane fixed at the top of the reader, always visible with the story below
   it so it never covers the text (as in Yomu Yomu), not a popover. Long-pressing a word shows its sentence's English,
   bundled with the story. The pane and the end page's word lists

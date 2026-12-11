@@ -85,4 +85,20 @@ class LessonTest {
         assertEquals(0, none.filterIsInstance<LessonPiece.Japanese>().size)
         assertNull(Lessons.tildeNote(topic("だ / です")))
     }
+
+    @Test
+    fun `a grammar point's note is read a run of Japanese at a time, and its example after them`() {
+        val point = GrammarPoint("ni", "に", 5, "at", "Where you go (駅に来る, come to the station). After a な word, きれいに.", "店に来た。", "I came to the shop.")
+        val note = Lessons.pointNote(point)
+        assertEquals(listOf("駅に来る", "きれいに"), note.filterIsInstance<LessonPiece.Japanese>().map { it.text })
+        assertEquals(listOf(0, 1), note.filterIsInstance<LessonPiece.Japanese>().map { it.run })
+        assertEquals(listOf("駅に来る", "きれいに", "店に来た。"), Lessons.pointRuns(point))
+    }
+
+    @Test
+    fun `a kana a grammar point's note names as itself stays in its English, one piece with it`() {
+        val point = GrammarPoint("wo", "を", 5, "object", "Written を but read お.", "食券を買う。", "We buy meal tickets.")
+        assertEquals(listOf(LessonPiece.English("Written を but read お.")), Lessons.pointNote(point))
+        assertEquals(listOf("食券を買う。"), Lessons.pointRuns(point))
+    }
 }

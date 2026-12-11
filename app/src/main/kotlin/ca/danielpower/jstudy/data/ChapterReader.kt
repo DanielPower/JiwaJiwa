@@ -84,9 +84,13 @@ internal class ChapterReader(
         // Not before a chapter, where the page has none; never the line it leads with.
         val fromStories = if (before != null) emptyList() else topic?.let { storyLines(it, lead, saved) }.orEmpty()
         val extra = runs + fromStories.map { it.words }
+        // The note and example of each grammar point a word here can open in the pane (#1693): read at build time,
+        // all in one small file read once, so opening a chapter only looks up a few more words.
+        val pointRuns = (paragraphs + extra).asSequence().flatten().flatMap { it.grammar }.map { it.point }.distinctBy { it.id }
+            .associate { it.id to text(Lessons.pointId(it)) }.filterValues { it.isNotEmpty() }
         // With the entries words learned as another are read as (#1362), whose meanings the pane shows.
         val ids = HashSet<Long>()
-        for (p in paragraphs + extra) for (w in p) {
+        for (p in paragraphs + extra + pointRuns.values.flatten()) for (w in p) {
             w.wordId?.let(ids::add)
             w.entry?.let(ids::add)
         }
@@ -106,6 +110,7 @@ internal class ChapterReader(
             notes = notes.first,
             kanaNotes = notes.second,
             noteRuns = chapterOf(story)?.let { text(Lessons.notesId(it)) }.orEmpty(),
+            pointRuns = pointRuns,
             lessons = lessons(),
             extra = extra,
             fromStories = fromStories,

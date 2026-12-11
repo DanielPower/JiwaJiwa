@@ -29,7 +29,7 @@ fun main(args: Array<String>) {
         for ((file, text) in texts) File(out, "text/$file").writeText(text)
         File(out, "needs.bin").writeBytes(StoryPath.writeNeeds(tools.needs))
         val firsts = StoryText.firstLines(tools.catalog.chapters.map { it.second.story.id }, tools.text, tools.labels)
-        for ((file, text) in StoryText.write(tools.text + tools.runs + tools.labels + tools.castNames + firsts)) File(out, "read/$file").writeText(text)
+        for ((file, text) in StoryText.write(tools.text + tools.runs + tools.pointRuns + tools.labels + tools.castNames + firsts)) File(out, "read/$file").writeText(text)
         File(out, "lines.json").writeText(TopicLines.write(tools.lines))
         File(out, "senses.json").writeText(StorySenses.write(tools.senses))
         File(out, "glosses.json").writeText(StorySenses.writeGlosses(tools.glosses))
