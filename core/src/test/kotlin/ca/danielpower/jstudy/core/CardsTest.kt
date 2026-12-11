@@ -141,6 +141,74 @@ class CardsTest {
     }
 
     @Test
+    fun `an english to japanese right answers the japanese to english card too, logged apart, and frees its reading`() {
+        // #1820: both cards climbed their own ladders, so a word known both ways came up about twice as often.
+        val now = at("2026-10-14T12:00")
+        val recognition = Card(
+            id = 1, wordId = 7, direction = Direction.RECOGNITION, state = CardState.REVIEW, stability = 10.0, difficulty = 5.0,
+            lastReviewAt = at("2026-10-06T12:00"), dueAt = at("2026-10-16T04:00"), readingHeld = true, heldAt = at("2026-10-06T12:00"),
+        )
+        val production = Card(id = 2, wordId = 7, direction = Direction.PRODUCTION, state = CardState.REVIEW, stability = 3.0, difficulty = 5.0, lastReviewAt = at("2026-10-11T12:00"))
+        val progress = WordProgress(7, mastery = MasteryRules.fromStability(10.0), productionUnlocked = true)
+
+        val produced = reviewer.produced(production, correct = true, recognition = recognition, progress = progress, now = now)!!
+        val answered = reviewer.answer(recognition, progress, correct = true, now = now)
+        assertEquals(answered.card.stability, produced.card.stability, "the same as a Right on the card itself")
+        assertEquals(answered.progress.mastery, produced.progress.mastery)
+        assertTrue(produced.progress.mastery > progress.mastery)
+        assertEquals(LogKind.PRODUCED, produced.log.kind)
+        assertEquals(recognition.id, produced.log.cardId)
+        assertFalse(produced.card.readingHeld)
+        assertNull(produced.card.heldAt)
+        assertTrue(produced.card.dueAt > recognition.dueAt, "never sooner")
+        assertFalse(produced.unlockedProduction)
+
+        // A Wrong is the retest's (#1751); a card in its steps, or a Japanese → English answer, is left alone.
+        assertNull(reviewer.produced(production, correct = false, recognition = recognition, progress = progress, now = now))
+        assertNull(reviewer.produced(production, correct = true, recognition = recognition.copy(state = CardState.RELEARNING, step = 0), progress = progress, now = now))
+        assertNull(reviewer.produced(recognition, correct = true, recognition = recognition, progress = progress, now = now))
+        assertEquals(LogKind.PRODUCED, LogKind.of(3))
+    }
+
+    @Test
+    fun `a new english to japanese card's first right starts in review from half its word's japanese to english stability`() {
+        // #1820 (3c): the word is known by then, so its steps and first short intervals asked again what reading had shown.
+        val now = at("2026-10-14T12:00")
+        val recognition = Card(id = 1, wordId = 7, direction = Direction.RECOGNITION, state = CardState.REVIEW, stability = 12.0, difficulty = 4.2)
+        val production = Card(id = 2, wordId = 7, direction = Direction.PRODUCTION)
+        val progress = WordProgress(7, mastery = MasteryRules.fromStability(12.0), productionUnlocked = true)
+
+        val right = reviewer.answer(production, progress, correct = true, now = now, recognition = recognition)
+        assertEquals(CardState.REVIEW, right.card.state)
+        assertEquals(6.0, right.card.stability)
+        assertEquals(4.2, right.card.difficulty)
+        assertEquals(clock.startOf(clock.dayOf(now) + Fsrs().nextInterval(6.0)), right.card.dueAt)
+        assertEquals(clock.dayOf(now), right.card.introducedDay)
+        assertEquals(1, right.card.reps)
+        assertEquals(progress, right.progress, "mastery follows the Japanese → English card")
+        assertEquals(CardState.NEW, right.log.stateBefore)
+        assertEquals(CardState.REVIEW, right.log.stateAfter)
+        assertEquals(LogKind.ANSWER, right.log.kind)
+
+        // Never less than a new card's own first Right gives, as a lapsed word's stability may be small.
+        val lapsed = reviewer.answer(production, progress, correct = true, now = now, recognition = recognition.copy(stability = 0.5))
+        val plain = reviewer.answer(production, progress, correct = true, now = now)
+        assertEquals(plain.card.stability, lapsed.card.stability)
+
+        // A miss takes the learning steps, as before; so does a word whose Japanese → English card is in its own.
+        assertEquals(CardState.LEARNING, reviewer.answer(production, progress, correct = false, now = now, recognition = recognition).card.state)
+        val relearning = recognition.copy(state = CardState.RELEARNING, step = 0)
+        assertEquals(CardState.LEARNING, reviewer.answer(production, progress, correct = true, now = now, recognition = relearning).card.state)
+        // A word your level, an import or "I know this" started has a guessed stability: its card takes the steps (#793).
+        for (source in listOf(StartSource.LEVEL, StartSource.IMPORT, StartSource.KNOWN)) {
+            assertEquals(CardState.LEARNING, reviewer.answer(production, progress, correct = true, now = now, recognition = recognition.copy(startSource = source)).card.state)
+        }
+        // Only a new card: one in its steps goes on through them.
+        val stepped = reviewer.answer(production, progress, correct = false, now = now, recognition = recognition).card
+        assertEquals(CardState.LEARNING, reviewer.answer(stepped, progress, correct = true, now = stepped.dueAt, recognition = recognition).card.state)
+    }
+
+    @Test
     fun `an english to japanese miss leaves the word's furigana, and a miss on the japanese to english card it brings due shows it again`() {
         val now = at("2026-10-14T12:00")
         val word = ReadingWord("来年", "来年", "らいねん", WordKind.WORD, 7, emptyList(), listOf(Ruby("来年", "らいねん")))
@@ -521,7 +589,7 @@ class CardsTest {
     }
 
     @Test
-    fun `an English to Japanese card goes through its steps, whoever filled in its word`() {
+    fun `an English to Japanese card goes through its steps, whoever filled in its word, without its Japanese to English card`() {
         val now = at("2026-10-12T20:00")
         val card = Card(id = 2, wordId = 7, direction = Direction.PRODUCTION)
         val progress = WordProgress(7, mastery = 70, productionUnlocked = true)

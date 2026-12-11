@@ -626,7 +626,8 @@ class StudySession(
         main.sumOf { asks(it) } + learning.filter { it.dueAt <= now + learnAheadMillis }.sumOf { asks(it) }
 
     private fun asks(card: Card): Int = when (card.state) {
-        CardState.NEW -> learningSteps
+        // A new English → Japanese card's first Right takes it to review (Reviewer.seeded, #1820).
+        CardState.NEW -> if (card.direction == Direction.PRODUCTION) 1 else learningSteps
         CardState.LEARNING -> (learningSteps - (card.step ?: 0)).coerceAtLeast(1)
         CardState.RELEARNING -> (relearningSteps - (card.step ?: 0)).coerceAtLeast(1)
         CardState.REVIEW -> 1

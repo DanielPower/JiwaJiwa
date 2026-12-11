@@ -54,6 +54,11 @@ class SessionTest {
         // A review 1, a new card its two steps, the learning card its last step, the relearning card its one;
         // not the card due hours on, past the learn-ahead window, which the sitting ends before.
         assertEquals(5, s.asksLeft(at("2026-10-05T09:05")))
+        // A new English → Japanese card is one: its first Right takes it to review (#1820).
+        val production = newCard(6).copy(direction = Direction.PRODUCTION)
+        assertEquals(6, StudySession(listOf(review(1)), listOf(newCard(2), production), listOf(learning, relearning, later)).asksLeft(at("2026-10-05T09:05")))
+        val sure = SittingPace.DEFAULT.copy(cardMisses = 0.0, newWordMisses = 0.0)
+        assertEquals(sure.cardAnswers(CardsDue(fresh = 1, knownFresh = 1, knownNew = 1)), 1.0, 1e-9)
     }
 
     @Test

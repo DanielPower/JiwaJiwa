@@ -545,7 +545,9 @@ class Repository internal constructor(
         val row = store.fillRow(card.wordId)
         val first = card.direction == Direction.RECOGNITION && card.startSource == StartSource.LEVEL && row?.answered == null
         val filled = first && row == null
-        save(card, before, reviewer.answer(card, before, correct, now, random, filled, bare), reviewer, now, first, row)
+        // A new English → Japanese card's first Right starts from its Japanese → English card (#1820).
+        val recognition = if (card.direction == Direction.PRODUCTION && card.state == CardState.NEW) recognitionCard(card.wordId) else null
+        save(card, before, reviewer.answer(card, before, correct, now, random, filled, bare, recognition), reviewer, now, first, row)
     }
 
     /** Saves [answer]; [first] says it was a filled word's first answer ([ProgressStore.answerFirst]), its row [fillBefore]. */
@@ -563,14 +565,14 @@ class Repository internal constructor(
             store.saveProgress(db, answer.progress)
             val logId = store.insertLog(db, answer.log)
             if (first) store.answerFirst(db, card.wordId, FillStatus.answered(answer.log.correct), answer.log.day)
-            // An English → Japanese answer can change the word's Japanese → English card: a Right frees its reading for
-            // stories (#1415), a Wrong brings it due at the next rollover (#1751). Undo puts it back.
-            val recognition = if (card.direction == Direction.PRODUCTION) {
-                store.cards("word_id = ? AND direction = ?", arrayOf(card.wordId.toString(), Direction.RECOGNITION.value.toString()), "id").firstOrNull()
-            } else {
-                null
-            }
-            val changed = recognition?.let {
+            // An English → Japanese answer can change the word's Japanese → English card: a Right answers it and frees its
+            // reading for stories (#1820, #1415), a Wrong brings it due at the next rollover (#1751). Undo puts it back.
+            val recognition = if (card.direction == Direction.PRODUCTION) recognitionCard(card.wordId) else null
+            // A Right answers the Japanese → English card too, moving the word's mastery (#1820), and is logged apart.
+            val produced = recognition?.let { reviewer.produced(card, answer.log.correct, it, answer.progress, now, random) }
+            produced?.let { store.saveProgress(db, it.progress) }
+            val producedLogId = produced?.let { store.insertLog(db, it.log) }
+            val changed = produced?.card ?: recognition?.let {
                 if (reviewer.freesReading(card, answer.log.correct)) {
                     it.copy(readingHeld = false, heldAt = null).takeIf { _ -> it.readingHeld }
                 } else {
@@ -585,7 +587,8 @@ class Repository internal constructor(
             } else {
                 null
             }
-            answer to Undo(card, before, logId, production, first, fillBefore, recognitionBefore)
+            (produced?.let { answer.copy(progress = it.progress) } ?: answer) to
+                Undo(card, before, logId, production, first, fillBefore, recognitionBefore, producedLogId)
         }
 
     /** First sight of a word you don't know yet: start learning it, ungraded. */
@@ -620,6 +623,7 @@ class Repository internal constructor(
             undo.productionCardId?.let { store.deleteCard(db, it) }
             if (undo.firstFill) store.unanswerFirst(db, undo.cardBefore.wordId, undo.fillBefore)
             undo.recognitionBefore?.let { store.updateCard(db, it) }
+            undo.producedLogId?.let { store.deleteLog(db, it) }
         }
     }
 
@@ -1365,6 +1369,7 @@ class Repository internal constructor(
             ),
             knownFresh = queue.newCards + learning(CardState.LEARNING, known, Long.MIN_VALUE, counted) - knownStepped,
             knownStepped = knownStepped,
+            knownNew = queue.newCards,
         )
     }
     fun kanaCounts(now: Long, state: KanaState = kanaState()): KanaCounts? = kanaStore.kanaCounts(now, state)

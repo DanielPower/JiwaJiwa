@@ -14,7 +14,7 @@ class WordReplayTest {
         val level = words.filter { it.source == StartSource.LEVEL }.mapTo(HashSet()) { it.wordId }
         for (change in changes) {
             // A level's word is only your own once answered (#1187).
-            val used = if (change.wordId in level) change.kind == LogKind.ANSWER else change.kind != LogKind.KNOWN
+            val used = if (change.wordId in level) change.kind == LogKind.ANSWER || change.kind == LogKind.PRODUCED else change.kind != LogKind.KNOWN
             if (used) firstUse.putIfAbsent(change.wordId, change.day)
         }
         val started = buildMap {
