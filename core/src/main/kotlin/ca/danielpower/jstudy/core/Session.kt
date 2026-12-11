@@ -164,7 +164,7 @@ data class Pace(
         return when {
             left == 0 -> null
             sittingEnds -> "${cards(left)} ${if (left == 1) "keeps" else "keep"} for tomorrow"
-            else -> "${cards(left)} ${if (left == 1) "comes" else "come"} back ${if (aheadLater == 0) "in the next few minutes" else "later today"}"
+            else -> "${cards(left)} ${if (left == 1) "comes" else "come"} back ${StudySession.ComingDue(left - aheadLater, aheadLater).whenBack}"
         }
     }
 
@@ -701,6 +701,12 @@ class StudySession(
     /** Learning cards counted but not due yet: [soon] within the learn-ahead window, [later] past it. */
     data class ComingDue(val soon: Int, val later: Int) {
         val total get() = soon + later
+
+        /**
+         * When they come back, the one phrase every screen gives for it (#1725): "in the next few minutes" only while
+         * none is due past the learn-ahead window.
+         */
+        val whenBack get() = if (later == 0) "in the next few minutes" else "later today"
     }
 
     companion object {
@@ -711,8 +717,8 @@ class StudySession(
          * Null when every card counted is due.
          */
             /**
-         * Under the Review tab's and a done screen's title while nothing is due but learning cards come due later
-         * today (#1717): they're today's, not tomorrow's. Null with none. Once the day's time is used ([Pace.sittingEnds],
+         * Under the Review tab's and a sitting's done screen's title while nothing is due but learning cards come due
+         * later today (#1717, #1725): they're today's, not tomorrow's. Null with none. Once the day's time is used ([Pace.sittingEnds],
          * [carriedOver]), a sitting would end before asking them, so they keep for tomorrow, as Home's Good for today
          * says ([Pace.leftLine], #1720).
          */
@@ -720,18 +726,15 @@ class StudySession(
             coming.total == 0 -> null
             carriedOver && coming.total == 1 -> "1 card you're learning keeps for tomorrow."
             carriedOver -> "${coming.total} cards you're learning keep for tomorrow."
-            coming.total == 1 -> "1 card you're learning comes back ${coming.by}."
-            else -> "${coming.total} cards you're learning come back ${coming.by}."
+            coming.total == 1 -> "1 card you're learning comes back ${coming.whenBack}."
+            else -> "${coming.total} cards you're learning come back ${coming.whenBack}."
         }
-
-        private val ComingDue.by get() = if (later == 0) "in the next few minutes" else "later today"
 
         fun comingDueLine(counted: Int, coming: ComingDue): String? {
             if (coming.total == 0) return null
             val due = counted - coming.total
-            val by = coming.by
-            return if (due > 0) "$due due now, plus ${coming.total} coming due $by."
-            else "${if (coming.total == 1) "This one comes" else "These ${coming.total} come"} due $by."
+            return if (due > 0) "$due due now, plus ${coming.total} coming due ${coming.whenBack}."
+            else "${if (coming.total == 1) "This one comes" else "These ${coming.total} come"} due ${coming.whenBack}."
         }
 
         /**

@@ -60,6 +60,11 @@ class LearningDueCountTest {
         session.answered(answer.card, repo.endOfToday(now))
         assertNull(session.next(now + 1_000))
         assertEquals(1, session.leftForLater)
+        // The done screen says when it comes back, as the Review tab and Home do (#1725).
+        assertEquals(
+            "1 card you're learning comes back in the next few minutes.",
+            StudySession.comingBackLine(repo.comingDue(now + 1_000)),
+        )
         // Home, the badge and Today's practice don't offer it straight back.
         assertEquals(0, repo.cardsDue(now + 1_000))
         assertEquals(0, repo.cardSteps(now + 1_000).words)

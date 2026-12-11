@@ -172,7 +172,11 @@ Study and scheduling:
   miss waits for its learning step on the wait screen, and a first Right ends
   the sitting (Done for now), leaving the card due for the next sitting
   (#1291; core `StudySession.next`, `leftForLater`; the done screen's line
-  "1 card you're learning comes back for another look later.").
+  "1 card you're learning comes back in the next few minutes."). Every
+  screen says when a learning card comes back in the same words (#1725,
+  core `StudySession.ComingDue.whenBack`): "in the next few minutes" when
+  all are due within the learn-ahead window, else "later today"; past the
+  day's time they "keep for tomorrow".
 - The first time reviews make words known (mastery 40), the review done
   screen says so, once: "Your first 5 words are known: 猫, 犬, 見る and 2
   more." (#1433; core `FirstKnown`, the `first_known` value). Never to a

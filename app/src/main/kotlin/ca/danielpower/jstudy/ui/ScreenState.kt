@@ -151,7 +151,8 @@ sealed interface Screen {
     /** [moreProduction]: whether "Study more" would bring in English → Japanese cards. */
     /** [later]: learning cards the sitting left due for the next one, answered Right as the last card (#1291). */
     /** [firstKnown]: the one-time line saying your first words are known (#1433). */
-    data class Done(val summary: Summary, val moreProduction: Boolean, val later: Int = 0, val firstKnown: String? = null) : Screen
+    /** [carriedOver]: the day's time is used, so any learning cards left keep for tomorrow (#1720, #1725). */
+    data class Done(val summary: Summary, val moreProduction: Boolean, val later: Int = 0, val firstKnown: String? = null, val carriedOver: Boolean = false) : Screen
 
     /**
      * A sitting ended at the day's time (core `Pace.sittingEnds`, #1412): Good for today, with Keep reviewing the

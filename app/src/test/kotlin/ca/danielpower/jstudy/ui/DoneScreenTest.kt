@@ -32,7 +32,7 @@ class DoneScreenTest {
 
     @Test
     fun `the first words known come right under the title, read as written`() {
-        compose.setContent { WithDefaultFonts { DoneScreen(summary, false, 0, line, {}, {}) } }
+        compose.setContent { WithDefaultFonts { DoneScreen(summary, false, line, {}, {}) } }
 
         val texts = read(compose.onRoot().fetchSemanticsNode())
         assertEquals(
