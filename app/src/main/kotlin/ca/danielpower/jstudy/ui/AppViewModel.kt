@@ -221,6 +221,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
      */
     internal var clock: () -> Long = System::currentTimeMillis
 
+    /** Renshuu, read with an API key; a test answers in its place (SetupImportTest, #1666). */
+    internal var renshuu: (String) -> RenshuuClient = { RenshuuClient(it) }
+
     init {
         launchIo {
             repo = Repository.get(getApplication())
@@ -757,7 +760,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         importJob = viewModelScope.launch {
             try {
                 val terms = withContext(Dispatchers.IO) {
-                    RenshuuClient(key).studiedVocab { page, pages ->
+                    renshuu(key).studiedVocab { page, pages ->
                         ensureActive()
                         importStep(ImportStep.Fetching(page, pages))
                     }
