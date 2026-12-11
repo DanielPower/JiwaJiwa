@@ -170,6 +170,21 @@ class KanaCardTest {
     }
 
     @Test
+    fun `a stop before any new word today gives the finish page's reason, not 0 new words, with an easy read too`() {
+        // About 5 a day, nothing started yet, and the chapter you're on adds 7: the day stops before it.
+        val wait = chapter("The Wait", 1, chapters = 1).copy(newWords = 0, teachesGrammar = false)
+        val morning = Pace(0, 5, 0, 20)
+        val done = Suggest.next(morning, 0, arrival9.copy(newWords = 7), wait, anyRead = true) as NextUp.Done
+        val reason = "The next chapter would take you past today's new words."
+        assertEquals(reason, doneSub(done, morning, null))
+        // As the finish page before it says, and as Home already said with no easy read.
+        assertEquals(reason, morning.today(7).line)
+        assertEquals(reason, doneSub(NextUp.Done(arrival9.copy(newWords = 7), arrival9.copy(newWords = 7)), morning, null))
+        // Learning cards to come back don't bring "0 new words" back either.
+        assertEquals(reason, doneSub(done, morning.copy(reviewsAhead = 3), null))
+    }
+
+    @Test
     fun `a full day gives its reason, then the kana check's time (#1698)`() {
         val full = Pace(4, 20, 0, 20, minutesToday = 20.0, readToday = true)
         val check = "A quick kana check at 12:05 PM"

@@ -109,7 +109,7 @@ internal fun StoryEnd(state: Screen.StoryReader, vm: AppViewModel) {
     val pace = state.pace
     // Next is the next chapter in order, whatever the limit (#282): once read, its label counts the new words
     // when they'd go past it, so it opens without asking. With no next chapter, something with nothing new.
-    // Reviews come under it at the limit, and lead it only with a backlog.
+    // Where the reviews go ([DayStop.reviews]) is the day's stop's to say, below.
     val go = nextStep ?: state.rest
     // The line over Next, the day's soft stop and what leads all come from one Pace state ([Pace.today]), the one Home's
     // card reads too: once Next would pass the limit "Good for today" leads and Next is one tap under it (#1487, #1529),

@@ -1472,13 +1472,16 @@ class Repository internal constructor(
         val earlyKana = if ((words.lastOrNull()?.seen ?: 0) == 0) kanaState() else null
         val away = Suggest.daysAway(active, today)
         val next = nextUp(now, away)
+        // Once Home's card is worked out, as it keeps the day's stop ([keepStop]): the card's lines and the warm-ups' stop
+        // read this one, which is on the cold start's path.
+        val pace = pace(now)
         val settings = settings()
         val path = storyPath()
         val start = startOf(path)
         return Dashboard(
             today = today,
             next = next,
-            pace = pace(now),
+            pace = pace,
             activeDays = active,
             streak = Streak.current(active, today),
             words = words,
@@ -1499,7 +1502,7 @@ class Repository internal constructor(
             pathWaits = pathWaits(path, next),
             foundationDone = foundationNote(path),
             unreadKana = if (recent.isNotEmpty() || next is NextUp.Read && next.kind == ReadKind.LESSON) kanaState().unread else emptySet(),
-            warmUpsDone = warmUpsDone(next, path, today, pace(now)),
+            warmUpsDone = warmUpsDone(next, path, today, pace),
             warmUpRow = (next as? NextUp.Read)?.chapter?.item?.takeIf { it.warmUp && next.kind != ReadKind.CONTINUE }?.let { warmUpKana(it.story) }?.first?.size ?: 0,
             returning = if (away >= Suggest.AWAY_DAYS) returning(path, words.lastOrNull()?.seen ?: 0) else null,
         )
@@ -1803,7 +1806,10 @@ class Repository internal constructor(
 
     private fun candidate(entry: ChapterEntry, place: ReaderPlace?, path: List<SeriesEntry>) = Candidate(
         entry,
-        newWords = entry.gap.words.size,
+        // The words reading it starts as cards, as the finish page's Next and the over-limit sheet count them, so the
+        // day's stop ([Pace.today]) is worked out from one count everywhere. A word with no dictionary entry would differ,
+        // and the story check allows none in a chapter.
+        newWords = entry.gap.newWords,
         teachesGrammar = entry.newTopic != null,
         // A place saved under another text size or font has pages that no longer line up (#955): only the chapter is known.
         resumePage = place?.takeIf { it.storyId == entry.story.id }?.let { if (pagesStillFit()) it.page else -1 } ?: 0,
