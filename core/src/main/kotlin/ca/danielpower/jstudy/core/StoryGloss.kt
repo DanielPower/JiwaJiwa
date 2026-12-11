@@ -59,10 +59,10 @@ class StoryGloss(
     fun paneGlosses(index: Int): List<String> {
         val all = glosses(index)
         val n = note?.takeIf { it.sense == index && all.take(it.glosses.size) == it.glosses } ?: return all
-        // A plain wording with no note (#1656) keeps every other gloss after it, as a note's own wording
-        // replaces the glosses it stands for; neither repeats what its first line already says (帰る's "to go home").
+        // A plain wording with no note (#1656) keeps every other gloss after it, unless it [replaces] them, as a
+        // note's own wording does; neither repeats what its first line already says (帰る's "to go home").
         val said = (n.shown.split("; ") + listOfNotNull(n.note)).map(::same).toSet()
-        val rest = if (n.note == null) all else all.drop(n.glosses.size)
+        val rest = if (n.replaces) all.drop(n.glosses.size) else all
         return listOf(n.text) + rest.filter { same(it) !in said }
     }
 

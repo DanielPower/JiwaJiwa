@@ -32,7 +32,8 @@ object SenseNotes {
      * sense's first [glosses], as the dictionary writes them, which the dictionary test checks:
      * お前ら's "you (plural)" is shown "you all". [text] is the two together; a note that reads before
      * the meaning gives its own ("(someone else's) name"). The pane lists only this sense when [alone]: 申す's
-     * other sense, "to do", is いたす's, and next to it would say they're the same word (#1168).
+     * other sense, "to do", is いたす's, and next to it would say they're the same word (#1168). A note always
+     * takes its [glosses]' place in the pane; a plain wording keeps them after it unless [replaces].
      */
     data class Note(
         val sense: Int,
@@ -43,6 +44,7 @@ object SenseNotes {
         /** "I; me (male, gentle)". */
         val text: String = if (note == null) shown else "$shown ($note)",
         val alone: Boolean = false,
+        val replaces: Boolean = note != null,
     )
 
     /** By word id. */
@@ -272,7 +274,7 @@ object SenseNotes {
         1579110L to Note(0, listOf("today"), null), // 今日
         1369900L to Note(0, listOf("rubbish", "trash"), null, "trash"), // ゴミ
         1463770L to Note(0, listOf("day"), null), // 日
-        1486650L to Note(0, listOf("good(-tasting)", "nice", "delicious"), null, "delicious"), // おいしい
+        1486650L to Note(0, listOf("good(-tasting)", "nice", "delicious"), null, "delicious", replaces = true), // おいしい
         1347750L to Note(0, listOf("small"), null), // 小さい
         1497980L to Note(0, listOf("to lose"), null), // 負ける
         1161310L to Note(0, listOf("once"), null), // 一回
@@ -456,6 +458,11 @@ object SenseNotes {
         1188770L to Note(0, listOf("what time"), null), // 何時
         1578150L to Note(0, listOf("nine"), null), // 九
         2020680L to Note(0, listOf("hour", "o'clock"), null, "o'clock"), // 時
+        // The warm-ups' dictionary leftovers (#1775): Latin names, and すし's definition ending in "etc.".
+        1380890L to Note(0, listOf("watermelon (Citrullus lanatus)"), null, "watermelon"), // 西瓜
+        1467640L to Note(0, listOf("cat (esp. the domestic cat, Felis catus)"), null, "cat"), // 猫
+        1258330L to Note(0, listOf("dog (Canis (lupus) familiaris)"), null, "dog"), // 犬
+        1595650L to Note(0, listOf("sushi", "range of dishes made with vinegared rice combined with fish, vegetables, egg, etc."), null, "sushi", replaces = true), // 寿司
         1579840L to Note(0, listOf("ten"), null), // 十
         1160790L to Note(0, listOf("one"), null), // 一
         1268990L to Note(0, listOf("afternoon", "p.m."), "after noon", "p.m."), // 午後

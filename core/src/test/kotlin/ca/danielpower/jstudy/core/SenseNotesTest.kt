@@ -178,6 +178,26 @@ class SenseNotesTest {
     }
 
     @Test
+    fun `the warm-ups' words read in plain English, with no Latin names or definitions`() {
+        // Skipped without the built dictionary, as StoryPathTest is (#1775).
+        BundledStories.tools().let { tools ->
+            val words = mapOf(
+                1380890L to ("watermelon" to listOf("watermelon")), // 西瓜
+                1467640L to ("cat" to listOf("cat", "feline")), // 猫
+                1258330L to ("dog" to listOf("dog", "canine")), // 犬
+                1595650L to ("sushi" to listOf("sushi")), // 寿司
+                1486650L to ("delicious" to listOf("delicious", "tasty")), // おいしい
+            )
+            for ((id, shown) in words) {
+                val gloss = tools.cardGloss(id)
+                assertEquals(shown.first, tools.cardQuestion(id), "word $id's question")
+                assertEquals(shown.first, gloss.brief(), "word $id's back")
+                assertEquals(shown.second, gloss.paneGlosses(0), "word $id's pane")
+            }
+        }
+    }
+
+    @Test
     fun `each note leads with its sense's glosses in the dictionary`() {
         // Skipped without the built dictionary, as StoryPathTest is.
         BundledStories.tools().let { tools ->
